@@ -154,6 +154,202 @@ cuts:
         gate: "Release-wide and publication gate, not cut-2 closure or a C1 prerequisite. Remaining lane work is uncut; this is ownership, not an executable implementation ticket."
     close_review: "Closed 2026-10-28 after both finding-free independent Codex Type 1 close reviews. Workstream 2 accepts native oracle freeze 2499dc58; workstream 3 accepts baseline 9137a722 over reviewed range 891c23c8..9137a722. C1's two evidence prerequisites are satisfied; product deletion still needs its own accepted WS4 cut. Snapshot/config/store identity impact none; no product/API/dependency change. Actual review count: three cut-stage Claude invocations (initial, focused re-review, maintainer-directed fresh-harness review) plus one Codex close review per workstream = 5/6 completed tickets = 0.833, measured not gated. Implementation close reviews had zero findings/correction rounds and no further design decision turns. Measured baseline: ten processes, twenty valid clocks, zero failed/censored/rejected attempts, zero automatic retries. Independent reruns: WS2 native/guts/whole A0/governance; WS3 record checker/guts/measured-source native oracle/extra unpromoted installed worker. Development failures and rejection reasons remain in the inventory and cut-review records. No batch evidence essay."
 
+  - id: 3
+    name: "WS3 complete peer suite and Quarto report"
+    cut: "2026-10-28"
+    status: "open"
+    accepted: "2026-10-28 by the maintainer, revision 2, after independent Codex focused round 2 PASS. Acceptance includes the corrected scaling-input contract, whole-suite WS5 migration, concrete source/detector plan and cumulative 1800-line R cap (1639 planned, 161 reserve). Implementation starts with LDG-3139; no implementation completion is claimed."
+    revision: "2, accepted 2026-10-28; applies cut_review_3.md scaling, migration and budget findings; maintainer-authorized budget exception"
+    opening: >-
+      Drafted by Codex at the maintainer's request after cut 2 closed at 765c4e31. This owns
+      the actual remaining suite: six peers, five lanes, per-row memory, self-contained Quarto
+      HTML, release-generation reruns and legacy retirement. The maintainer requested
+      independent Codex subagent cut review and iteration. Review is Type 1 accepted-
+      requirement coverage then Type 2 grouping, dependencies, inputs and boundaries. Green
+      review does not itself accept the cut or authorize implementation. The maintainer has
+      now accepted revision 2; this cut and its tickets are the operative implementation brief.
+    cut_review: >-
+      Round 1 ACCEPT_AFTER_CHANGES in cut_review_3.md, independent clean-context Codex
+      /root/cut3_review, Type 1 coverage then Type 2 design. Required scaling-input, complete
+      WS5 migration and concrete allocation findings applied in revision2; response
+      cut_review_3_response.md and cut3_peer_suite_file_plan.md preserve their dispositions.
+      Maintainer explicitly allowed the larger 1639-line estimate on 2026-10-28; cumulative
+      cap1800/reserve161. Focused round2 PASS at HEAD1dc32dd2 plus the uncommitted corrected
+      proposal/file plan/response. Reviewer reran native planning scratch diff/gut,
+      independently qualified transformed10x7200 inputs and inspected full-shape
+      source/summaries. All three findings closed, no further patches or report required. Two
+      independent cut-review invocations, one correction round. Review itself authorizes no
+      implementation; maintainer acceptance is recorded separately above.
+    authority: >-
+      Accepted rfc_peer_benchmark_suite_v0_2_3_synthesis.md D1-D11, Sections 5-6 and Amendment
+      1; macro_plan.md WS3 and rules 2/4/5/6; ledgr_roadmap.md peer-suite decision 2026-10-28;
+      contracts.md#contract-execution-fold-core, #contract-execution-window-start, #contract-
+      strategy-outputs and #contract-result-state-reconstruction; spike_protocol.md and
+      benchmark_methodology.qmd. Their rules bind unchanged. tickets.yml alone sequences this
+      cut after acceptance.
+    measured_input: >-
+      Accepted native oracle 2499dc58 and public baseline 9137a722, measured product 891c23c8,
+      R/src unchanged from 7879e8ba. Planning-only dev/spikes/peer_suite_cut3/ executed that
+      installed product: rank 139 fills/90 pulses, public PIT bundle four fills/22 pulses/117
+      diagnostics; exact scratch diff and real flat-target gut pass. These do not qualify
+      peers/monthly portfolio/survivor/minute/memory workflows. Historical seven-rule bt/PMwR
+      evidence on spike/strategy-grammar is a labelled old-generation input, not current
+      fills. Default Python currently has backtrader 1.9.78.123 and uv 0.11.17; no peer is
+      thereby qualified. Quarto exists at the RStudio installation. Versions, ties, native
+      execution and compatibility of every assigned peer remain to execute.
+    identity_and_release_impact: >-
+      Snapshot identity none; configuration identity none; store format fingerprint none. No
+      product R/src/NAMESPACE/DESCRIPTION/runtime dependency edit, new engine/mode branch,
+      compatibility reader or provenance registry. Impact: benchmark tools and isolated peer
+      dependencies, synthetic records/examples, manual/README/NEWS and HTML artifact. Peer
+      provisioners never mutate the user library. Product/contract defects stop for their
+      owning cut; no engine patch to manufacture parity. This cut produces an artifact, never
+      publishes/sends/uploads it.
+    sequencing: >-
+      Workstream 4 establishes native comparison/clocks/sampler and the first preliminary
+      render. Workstreams 5-6 use the accepted shared measurement surface; PIT and current authoring may start from LDG-3139 without waiting for all peer environments. LDG-3151 reruns all
+      lanes after accepted WS4; LDG-3150 migrates source only after accepted WS5 runtime.
+      LDG-3152 reruns after accepted WS8 and source migration. Workstream 9's independent
+      complete-record/report acceptance precedes workstream 10 retirement. Each workstream
+      gets one independent Type 1 close review; design concerns return NEEDS_TYPE_2. These
+      tickets do not block WS4/WS8: cut 2 completed their only WS3 evidence prerequisites.
+      External milestones are explicit ticket start conditions, not invented IDs. A pending
+      milestone blocks final readiness, not earlier construction.
+    workload_contract: >-
+      Dense 12x90 qualification and headline 500x1260 keep their immutable raw public
+      bars/seed 20260530/21:00 UTC/cash 1e7/zero-cost unit transition-SMA5/10 contract. Scaling
+      uses the separately declared common synthetic transformation: first low=min(raw low,raw
+      open,raw close), then each OHLC price=100+log(raw price); preserve IDs/volumes and map
+      only declared geometry timestamps. Require finite positive source/transformed prices and
+      valid transformed OHLC before snapshot/native execution. This input repair is not a
+      product fix or a C1 shape-loss/censor. Keep cash 1e7 and unit targets. In per-ID
+      chronological open/close path O1,C1,O2,C2,... let V=sum absolute adjacent changes and
+      G=I*max(all path prices); require 2*(G+V)<cash. For zero-fee long-only holdings in
+      {0,1}, G bounds inventory cost and V bounds all possible round-trip losses; this is an
+      input funding envelope, not simulated accounting or a strategy using future prices.
+      Planning scaling_probe.R executes all four fixed shapes and records this guard/validity.
+      Native requests/cash are still checked. Fix all workflow
+      keys/calendar/warmup/NA/intent/timing/results before outcomes; observe
+      scores/selection/intent separately if tracing perturbs clocks and prove validation/timed
+      economics agree. No adapter fills/funding/accounting, target lag or restamping; first
+      divergence is keyed by ID/UTC, never positional rows.
+    numeric_contract: >-
+      Ledgr internal/oracle/generation checks stay lossless identical. Peer decisions,
+      masks/NA locations, keys, sessions, quantities and selections are exact; zero-cost fees
+      exactly zero. Peer scalar bound: abs(a-b)<=A+R*max(abs(a),abs(b)); u=2^-53, R=8*u,
+      gamma(k)=k*u/(1-k*u). Price A=8*u USD. SMA A=gamma(8*S+64)*max(1 USD, max absolute input
+      close), S=declared input pulses (23400, not 60, for minute geometry), conservatively
+      covering rolling/prefix arithmetic. 252-session return scores are fractions, not
+      percentages: A=gamma(16)*max(1, max absolute current/lag close ratio), R=8*u
+      (dimensionless), covering subtraction/division and input conversion on positive closes.
+      Cash/equity A=gamma(8*F+8*H+64)*(initial cash + sum absolute native fill notionals +
+      fees + held marks), F=already-exact agreed fill count, H=maximum held IDs. Retain terms;
+      k*u must be <1. Native qualification checks pinned arithmetic/output precision fits
+      these predeclared operation bounds before comparative outcomes; otherwise the claim
+      stops for disposition. Never widen after failure or tolerate different trades. Other
+      indicator bounds require a recorded cut amendment before those outcomes if this
+      derivation does not apply. Near-bound score differences still require identical
+      decisions, never a new exclusion.
+    portfolio_contract: >-
+      Required ledgr/PyBroker pair: public 30x504 daily fixture/seed 20260530, cash 1e7, zero
+      cost/no risk, highest 252-session returns, top five at first session each month, one
+      share each. Predeclare one equal-score group and missing-score interval via valid
+      minimal common-input transformations. Tie order is descending score then ascending ASCII
+      ID (ledgr C-locale); observe PyBroker default and enforce the common order in documented
+      selection callbacks. Exclude missing/unbuyable candidate buys, explicitly hold unknown
+      held IDs. Bound prices/gaps/requests so buys are affordable without same-pulse sale
+      proceeds; verify actual requests/cash/fills. Native cadence/session/next-open behavior
+      must qualify before a ratio; no shortfall-policy implementation here.
+    pit_authoring_contract: >-
+      PIT uses one coherent public four-ID January 2020 ledgr_sim_pit_inputs bundle/seed
+      20260530 and explicit native facts. Contrast eligible-member one-share holdings with an
+      explicitly labelled end-of-sample-survivor counterfactual consistently derived from that
+      same unit; show opportunities, knowledge/membership/terminal events, holdings/outcomes,
+      never rank it. Authoring is all seven prior rules for ledgr and six peers: monthly top-
+      ten 12-month return/equal weights; monthly SPY/AGG 60/40; SPY above SMA200; sleeves
+      preserving gold; unknown-signal preservation; add $500 on positive momentum; trailing
+      stop/cooldown. Show/count full native setup, registrations, shared dictionaries and
+      storage details, not just callback lines. Execute expressible rules; unsupported is a
+      pinned-workflow finding retained in scope. TradeStation/Pine/AmiBroker remain non-
+      executed references. Record maintainer cold reads, not a reader-study score. Current
+      ledgr uses public alias-aware access; final WS5 generation is labelled and economically
+      checked, with no retired-reader/prototype fallback.
+    clocks_memory_limits: >-
+      D7 public cold/warm endpoints include materialized fills/equity/cash/asset holdings,
+      qualified independent books and native reuse/JIT. Use installed pinned products, five
+      isolated processes per ordinary assignment, High performance, inherited/observed 0xFFFF,
+      declared threads/background load, counterbalanced engines and alternating before/after
+      trees. Unavailable phases have reasons, never zero. One shared whole-descendant-tree
+      sampler measures retained baseline plus preparation/warm working-set and private-byte
+      peaks; default 250ms interval, sampled lower-bound/shared-page limits, no combined-peer
+      or unique-physical-memory claim. Validate real child allocation/attribution before
+      measurement. Ordinary attempt 20 minutes; stress one descriptive repeat, 120 minutes and
+      16 GiB private commit per tree, no precise ranking. Host budgets: dense 240 minutes;
+      scaling/stress/sessions 600; portfolio 120; PIT/authoring 60. Each later full generation
+      has explicit 960-minute total and the same lane/attempt limits. Keep all
+      censored/invalid/partial results; no automatic retries/favourable subset or smaller
+      replacement. Bad host stops its window. Per-row cap may censor remaining repetitions;
+      missing required native qualification still blocks suite completion. No optimization
+      round.
+    scope_and_budget: >-
+      Fresh sources remain in suite/ and existing dense/ helpers; no importing/copying
+      executable old peer/A0 infrastructure, even by subprocess. Locked runtime metadata may
+      inform pins only after compatibility checks. cut3_peer_suite_file_plan.md gives concrete
+      paths/responsibilities, all-consumer migration inventory and ten shared new detectors.
+      Maintainer 2026-10-28 explicitly allowed the concrete estimate above 1500: cumulative R
+      cap 1800, planned 1639 including inherited 795, reserve 161. This is a cut-3 exception only,
+      no per-lane reset or packing/foreign-language evasion. Every
+      helper/child/recipe/executable Qmd chunk counts. Native Python cap 1200 (planned 1060); PS
+      cap 650 including inherited 157 (planned 547); non-R Qmd/CSS cap 450 (planned 350). Frozen
+      record/lock metadata is not executable infrastructure. LDG-3139 checks this file plan
+      against actual minimal native interfaces before expected data; new/unallocated helper or
+      estimate/actual cap overrun stops for disposition. Each lane retains runner/scratch
+      diff/gut inventory, no invented expected numbers or registry; the ten inherited
+      detectors stay unchanged.
+    report_and_completion: >-
+      peer_suite.qmd renders reports/<record-id>/peer_suite.html, embed-resources true, one
+      explicit -P record:<id>, no latest fallback. Render only reads committed compact
+      evidence, never installs/benchmarks/network. First preliminary render accompanies first
+      native peer records. Headline-first: disjoint per-peer decision-only versus
+      trade/balance coverage over all predeclared required assignments, attempted/missing/non-
+      equivalent outcomes, absolute warm runtimes/eligible ratios with min/median/max, phase
+      memory and scope/versions/date/record ID. Show slower ledgr rows equally and full
+      comparable rows adjacent; no universal speedup or attempted-only denominator. Expand
+      methods/source/cold/session/JIT/retention/residual details. Ratios require matched full
+      trade/balance economics and lifecycles. Final external readiness requires six completed
+      informative native peers, every lane's accepted outcomes, WS4/WS8 reruns, WS5 generation
+      and independent offline HTML/replacement review. Scaling/stress censors stay in
+      coverage, not a fabricated pass; unattempted required assignments cannot be declared
+      complete when a budget expires. Final report acceptance precedes removing old commands;
+      A0/historical evidence stay intact.
+    review_lifecycle: >-
+      Cut review checks accepted coverage then challenges design/inputs/dependencies/budgets.
+      Workstream Type 1 reviews execute rerun/gut/diff and independently check inputs; a
+      design concern returns NEEDS_TYPE_2. Two correction rounds maximum; then maintainer
+      disposition. Findings live in one-page packet reviews; finding-free PASS is one ticket-
+      ready line. Actual invocation/rerun/rejection counts are recorded, never gated. Green
+      review required maintainer acceptance before implementation; acceptance is now recorded
+      above. All new tickets remain planned until their work is executed.
+    out_of_scope: >-
+      Product execution/API/contracts/identity/precision/economics/RNG changes; private lake;
+      memory placement/worker defaults; intraday/exchange-calendar product support;
+      vectorbt/LEAN; forced six-peer trade equivalence; publication; generic provenance
+      frameworks. Oracle 2499dc58 and baseline 9137a722 remain immutable. A0 remains
+      independent, and the old peer driver stays maintained until accepted replacement
+      coverage/retirement.
+    workstreams: [4, 5, 6, 7, 8, 9, 10]
+    required_assignments:
+      dense_native: [ledgr, quantstrat, PMwR, backtrader, bt, zipline-reloaded, PyBroker]
+      headline_500x1260: [ledgr, quantstrat, PMwR, backtrader, bt, zipline-reloaded, PyBroker]
+      scaling_10x7200: [ledgr, PMwR, backtrader]
+      scaling_1166x252: [ledgr, PMwR, PyBroker]
+      geometry_20x23400: [ledgr, backtrader, PyBroker]
+      stress_1166x7200: [ledgr, backtrader, PyBroker]
+      sessions_12x90_N10_N100_N1000: [ledgr, PMwR, PyBroker]
+      portfolio_30x504_top5: [ledgr, PyBroker]
+      pit_factual_and_survivors: [ledgr]
+      authoring_seven_rules: [ledgr, quantstrat, PMwR, backtrader, bt, zipline-reloaded, PyBroker]
+
 review_gate:
   status: "retired"
   authority: "inst/design/rfc/rfc_governance_lifecycle_v0_2_2_synthesis.md Section 5, accepted 2026-10-14"
@@ -195,6 +391,56 @@ workstreams:
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "after LDG-3137, before C1 consumes the timing baseline", reason: "One claim: complete reproducible baseline clocks include real public execution and required results under declared preparation, host and repeat policies. Inspect timer boundaries, installed source identity, per-process economic controls, raw repetitions, JIT/reuse and censoring; run the record checker and its guts. Review the benchmark manual, README and NEWS diffs against those implemented clocks and labels. Do not rank tiny fixtures, require a speedup or certify future peer comparisons."}
     close_review: "PASS on 2026-10-28, independent clean-context Codex /root/ws3_review, range 891c23c8..9137a722; accepts immutable baseline 9137a722 for C1's timing prerequisite. All 20 clocks/native controls validate; four timing guts detect intended failures; the measured-source nine-arm oracle has an empty diff; an extra unpromoted installed worker reproduces controls with independently reset cold/warm runs. Clock/source/install/host/JIT/reuse/limit/docs and remaining routes satisfy the accepted brief. Finding-free PASS requires no separate report under rfc_cycle.md. One independent close-review invocation, zero correction rounds; two tickets complete. The oracle freeze remains 2499dc58."
+
+  - id: 4
+    name: "Native dense peers, matched measurement and first report"
+    cut: 3
+    status: "planned"
+    depends_on_workstream: null
+    requires_review_acceptance: true
+    review: {"mode": "Type 1", "point": "LDG-3143", "reason": "Independently verify all six native workflows/provisioners, numeric/session/label contracts, reset/clocks, whole-tree sampler and preliminary report. Rerun small native paths, gut comparison/reuse/child attribution and diff actual evidence; unavailable qualification is not completion."}
+  - id: 5
+    name: "Scaling geometry, stress and repeated sessions"
+    cut: 3
+    status: "planned"
+    depends_on_workstream: 4
+    requires_review_acceptance: true
+    review: {"mode": "Type 1", "point": "LDG-3145", "reason": "Verify assigned geometry, actual session batches, matched economics/clocks/memory and honest resource outcomes. Rerun a small geometry/session path, gut its evidence and inspect raw attempts; a lost ledgr shape needs its receiving-cut decision, not a skip."}
+  - id: 6
+    name: "Whole-universe ledgr and PyBroker portfolio"
+    cut: 3
+    status: "planned"
+    depends_on_workstream: 4
+    requires_review_acceptance: true
+    review: {"mode": "Type 1", "point": "LDG-3147", "reason": "Independently establish native PyBroker ranking/tie/cadence/next-bar behavior and affordability. Rerun the pair, reverse a tie in scratch, diff decisions/holdings/fills/balances before accepting parity."}
+  - id: 7
+    name: "Point-in-time factual and survivor demonstration"
+    cut: 3
+    status: "planned"
+    depends_on_workstream: null
+    requires_review_acceptance: true
+    review: {"mode": "Type 1", "point": "LDG-3148", "reason": "Inspect coherent public input/fact/calendar and hindsight construction; rerun both cases, gut the survivor label/selection and diff native decisions/terminal outcomes. No timing rank or cross-peer PIT guarantee."}
+  - id: 8
+    name: "Native authoring and whole-suite WS5 migration"
+    cut: 3
+    status: "planned"
+    depends_on_workstream: null
+    requires_review_acceptance: true
+    review: {"mode": "Type 1", "point": "LDG-3150", "reason": "Verify seven-rule full setup/labels/indirections/cold reads AND every active dense/timing/geometry/session/portfolio/PIT/setup/evidence consumer migration. Rerun migrated native paths, gut an omitted consumer and independently diff unchanged economics or owning-cut decisions; no retired-reader fallback."}
+  - id: 9
+    name: "Release-generation records and external report readiness"
+    cut: 3
+    status: "planned"
+    depends_on_workstream: [4, 5, 6, 7]
+    requires_review_acceptance: true
+    review: {"mode": "Type 1", "point": "LDG-3153, before retirement", "reason": "Verify six informative peers, five accepted lanes, WS4/WS8 reruns and WS5 source generation, exact denominators/matched ratios and offline self-contained HTML. Rerun render/check/gut from committed records, reject wrong/missing generations/peers and accept replacement coverage before deletion."}
+  - id: 10
+    name: "Retire the replaced active peer driver"
+    cut: 3
+    status: "planned"
+    depends_on_workstream: 9
+    requires_review_acceptance: true
+    review: {"mode": "Type 1", "point": "LDG-3154", "reason": "Execute replacements/callers, inspect every retained or retired comparison against accepted coverage and gut an unmapped caller. A0, historical records/reports and reproducible old source remain intact; no compatibility driver or weakened package oracle."}
 
 tickets:
   - id: "LDG-3126"
@@ -538,3 +784,376 @@ tickets:
       - "tests/testthat/test-governance-report.R:1076 verifies both nonclosed cuts, complete and review_pending lower tickets, closed history exclusion and the valid case; the old highest-cut selector fails three assertions, and the fixed selector passes the entire file (R 4.6.1, command: testthat::test_file with reporter summary)."
       - "tools/governance-report.R:1093 now scans all nonclosed workstreams; the explicit inst/design/ledgr_v0_2_3_spec_packet scan returns no findings, and cut 1 data is unchanged."
       - "7879e8ba preserves both dev/spikes/peer_suite_seed/ and dev/spikes/peer_suite_response/ unchanged, their historical IDs, accepted synthesis Amendment 1 and companion reviews; no package-runtime or stored-format change was introduced."
+  - id: "LDG-3139"
+    title: "Freeze assignments, native contracts and the file plan"
+    workstream: 4
+    status: "planned"
+    priority: "P0"
+    effort: "M"
+    dependencies: []
+    scope: >-
+      Create suite/protocol.md and assignment inputs before comparative outcomes. Fix
+      rule/session/UTC/indicator/warmup/NA/opening/cost/risk/quantity/output contracts and
+      numeric bounds/operation derivations. Pin official public docs/source before each native
+      workflow; no unexecuted limitation claim. Verify cut3_peer_suite_file_plan.md against
+      the smallest native interfaces, accounting for every
+      runner/provisioner/extractor/checker/recipe/counting/generation/Qmd helper. The
+      maintainer allowed the 1639-line estimate; cumulative R cap is 1800 with reserve161, no
+      packing or hidden reset. Any new unallocated helper or over-cap estimate stops for
+      disposition before code. Preserve the executed probe and cut-2 provenance. Build the
+      smallest evidence-reading/preliminary-render fork from actual data before expected
+      report answers; unrun peers remain explicit. Native validation and timed source
+      differences need actual economic equality, not narration.
+    acceptance:
+      - "Every required assignment/denominator and native field/session/numeric contract is fixed before comparative outcomes."
+      - "The actual file/size plan stays within all cumulative caps without hidden helpers or budget resets."
+      - "Pinned native workflow questions and plain record/report inputs are reproducible; a preliminary reader can show incomplete scope honestly."
+    evidence: []
+  - id: "LDG-3140"
+    title: "Provision and qualify the two native R peers"
+    workstream: 4
+    status: "planned"
+    priority: "P0"
+    effort: "M"
+    dependencies: ["LDG-3139"]
+    scope: >-
+      Provide isolated reproducible PMwR and quantstrat setup/source pins and native recipes,
+      outside DESCRIPTION/user libraries. Execute the pinned public 12x90 transition workflow;
+      observe scores/NA masks/intent and native fills/session/fees/cash/equity/holdings.
+      Qualify native preparation and independent warm-book reset. Numeric bounds and UTC keys
+      are fixed before these outcomes. Different timing is classified, never restamped or
+      emulated. Build a runnable native pair before expected records; commit provider-derived
+      evidence, scratch diff and sensitive gut. Export the first native records for an
+      immediate preliminary render; do not wait for the remaining lanes. An unavailable
+      selected peer stays incomplete.
+    acceptance:
+      - "Both R peers install reproducibly and execute informative nonzero native rows with pinned docs/source/environment."
+      - "Native timing/reset/outputs justify the disjoint agreement labels with no adapter execution or tolerance widening."
+      - "Native scratch diff and changed-output gut are sensitive; every required peer remains visible."
+    evidence: []
+  - id: "LDG-3141"
+    title: "Provision and qualify the four native Python peers"
+    workstream: 4
+    status: "planned"
+    priority: "P0"
+    effort: "M"
+    dependencies: ["LDG-3139"]
+    scope: >-
+      Create pinned isolated backtrader, bt, zipline-reloaded and PyBroker v2
+      recipes/provisioners. Environment separation follows tested compatibility; old uv
+      runtime metadata may inform pins, old executable adapters cannot be copied/imported.
+      Execute each public transition workflow, verifying native bt/zipline timing and
+      independently keyed calendar mappings before naming limitations. Retain
+      scores/masks/intent and nonzero native economic outputs. Qualify warm
+      reuse/reset/materialization; a documented next-open hypothesis is not parity.
+      Unsupported timing gets decision-only/residual, never manufactured fills/funding or
+      lagged targets. Supply preliminary-record inputs as they land; all four need an
+      informative completed native row.
+    acceptance:
+      - "Four native Python peers execute reproducibly with pinned public docs/source/environments and full native output evidence."
+      - "Native timing/calendar limitations and agreement labels are executed findings, with no positional mapping or emulated trades."
+      - "Scratch rerun/diff and native-output guts work; unavailable qualification remains in scope and blocks completion."
+    evidence: []
+  - id: "LDG-3142"
+    title: "Build matched clocks, one sampler and the first HTML"
+    workstream: 4
+    status: "planned"
+    priority: "P0"
+    effort: "M"
+    dependencies: ["LDG-3139"]
+    scope: >-
+      Extend fresh dense/ helpers and suite/ only, preserving cut-2 commands/records.
+      Implement the D7 matched public lifecycles and four required result surfaces; qualify
+      native preparation/reset and first-use JIT before timing. Implement one full-descendant-
+      tree working-set/private-byte sampler with phase markers and 250ms interval; execute
+      real child allocation and show loss of attribution fails. Deliver shared runner/scratch
+      diff/gut before new expected data. Add peer_suite.qmd and render existing evidence as
+      preliminary, then the first peer records as soon as available; other peers remain not-
+      run/unavailable, never disappear. Render reads one explicit committed record, offline,
+      no install/benchmark. This ticket can proceed alongside peer qualification; LDG-3143
+      waits for all three.
+    acceptance:
+      - "Clock/result/reuse/reset/host/source evidence matches native workflows; unavailable phases have reasons rather than fabricated zero."
+      - "The single sampler measures descendants/phase peaks and detects a lost child with interval/shared-page limitations disclosed."
+      - "An explicit incomplete record renders to self-contained preliminary HTML offline; record/report guts reject false equivalence or omitted peers."
+    evidence: []
+  - id: "LDG-3143"
+    title: "Record dense peer agreement and headline timing"
+    workstream: 4
+    status: "planned"
+    priority: "P0"
+    effort: "M"
+    dependencies: ["LDG-3140", "LDG-3141", "LDG-3142"]
+    scope: >-
+      Execute the declared 500x1260 headline assignment for ledgr and all six peers after
+      native qualification, on a named product generation. Five cold/warm processes per
+      qualified engine under common order/host/240-minute lane limits. Compare actual native
+      controls before ratios; decision-only/residual rows get no trade-equivalent ratio.
+      Preserve every repeat/status/censor and no favourable replacement. A capped row may stop
+      remaining repetitions with their explicit unrun-after-limit status; an unattempted
+      required assignment cannot become complete. Every selected peer still needs its
+      informative native qualification. Commit compact records/full-native links,
+      min/median/max, phase memory and first preliminary report; request workstream 4
+      independent close review.
+    acceptance:
+      - "All dense assignments have executed or explicitly bounded outcomes and all six peers have completed informative native qualifications."
+      - "Only matched trade/balance/lifecycle/output rows enter ratios; disjoint coverage and every repeat/residual/censor remain visible."
+      - "Independent workstream 4 review accepts comparison, clocks/sampler and preliminary report with cut-2 data unchanged."
+    evidence: []
+  - id: "LDG-3144"
+    title: "Qualify geometry and repeated native research sessions"
+    workstream: 5
+    status: "planned"
+    priority: "P0"
+    effort: "M"
+    dependencies: ["LDG-3143"]
+    scope: >-
+      Create the fixed 10x7200,1166x252,20x23400 and1166x7200 scaling inputs from public
+      ledgr_sim_bars, seed20260530, using the declared common price transformation before
+      comparative outcomes: repair only low=min(raw low,raw open,raw close), then
+      OHLC=100+log(raw price). Preserve IDs/volumes and only map the declared geometry labels.
+      Execute positivity/finite/OHLC checks and the per-ID interleaved open/close input
+      envelope 2*(I*max(path)+sum absolute adjacent variation)<cash1e7. Retain all bound
+      terms; this is not simulated accounting or a future-price strategy. Planning
+      scaling_probe.R/check.R --scaling already qualify all four shapes; dense headline
+      bars/capital stay unchanged. Malformed raw data is neither C1 loss nor a runtime censor.
+      Minute geometry is exactly60 synthetic sessions with390 minute-end labels14:31..21:00
+      UTC each, no product intraday/calendar claim. Qualify each assigned native
+      geometry/session workflow and affordability before timing; no position-zipped dates or
+      mode branch. A formerly runnable native ledgr shape later lost still needs its
+      receiving-cut decision.
+    acceptance:
+      - "Inputs have exact declared dimensions/keys, valid minimal transformations and affordable native requests."
+      - "Assigned workflows qualify or retain executed limitations; unsupported is not guessed from documentation."
+      - "N = 10/100/1000 session batches have qualified reusable prep, independent books and observed actual counts."
+    evidence: []
+  - id: "LDG-3145"
+    title: "Measure scaling, stress, memory and sessions"
+    workstream: 5
+    status: "planned"
+    priority: "P0"
+    effort: "M"
+    dependencies: ["LDG-3144"]
+    scope: >-
+      Execute the fixed scaling matrix under 600 minutes. Ordinary shapes have five
+      repeats/20-minute attempts; stress one descriptive repeat/tree, 120 minutes/16 GiB
+      private commit, never precise ranking. Sessions N = 10/100/1000 use 12x90 for
+      ledgr/PMwR/PyBroker, five attempts where feasible and 20-minute per-batch caps. Retain
+      actual completion counts and censor/not-measured reasons; projections never substitute
+      for feasible measurements or appear as measured speed. Use the shared phase sampler and
+      exact native controls. Add compact records and preliminary report panels without
+      changing required assignments. Preserve every slower/failed/censored outcome and C1
+      shape decision; request workstream 5 review.
+    acceptance:
+      - "Every assigned shape/stress/session has raw measured or explicitly bounded status, native controls and memory/clock provenance."
+      - "No changed trades, geometry, projected counts or censored runtime becomes an equivalence speed ratio."
+      - "Independent workstream 5 review accepts the lane and report; no useful ledgr shape silently vanishes."
+    evidence: []
+  - id: "LDG-3146"
+    title: "Qualify ledgr and PyBroker top-five rotation"
+    workstream: 6
+    status: "planned"
+    priority: "P0"
+    effort: "M"
+    dependencies: ["LDG-3143"]
+    scope: >-
+      Execute the fixed 30x504 shared252-return/month-first-session/top5/unit-quantity
+      portfolio. Build the common causal scores/masks and valid equal-score/missing intervals.
+      Observe PyBroker default ties, then implement the stated ASCII-ID tie order in
+      documented native selection. Do not introduce a surrogate portfolio executor. Verify
+      actual requests/cash/fills/holdings and affordability without same-pulse sales. Fix
+      native cadence/UTC/next-open contract before a ratio. Freeze complete native
+      score/mask/selection/intent and economic records only after the small native pair runs.
+      Reverse tie order in actual scratch execution and detect changed selection/holdings.
+    acceptance:
+      - "Native recipes implement the same declared ranking/tie/missing/unbuyable/cadence rule with no future-price/sale-proceeds dependency."
+      - "Observed native session/timing and holdings/fills/cash/equity justify its agreement label."
+      - "The real tie-order gut changes native selection/holdings and fails scratch comparison."
+    evidence: []
+  - id: "LDG-3147"
+    title: "Measure and explain the native portfolio pair"
+    workstream: 6
+    status: "planned"
+    priority: "P0"
+    effort: "M"
+    dependencies: ["LDG-3146"]
+    scope: >-
+      Run five installed/native isolated cold/warm pairs per engine, matched results and
+      shared phase memory, under 120-minute lane/20-minute attempt limits. Retain native
+      controls before ratios; unqualified differences remain classified rather than changing
+      allocation. Commit compact/full-native records, complete strategy source and preliminary
+      report panel; request independent workstream 6 review.
+    acceptance:
+      - "Portfolio actions/results are nonvacuous and correctly qualified through matched native result endpoints."
+      - "Warm clocks/memory expose whole-universe work; all attempts/residuals remain in coverage."
+      - "Independent workstream 6 review accepts native ranking and economic evidence before a portfolio-parity claim."
+    evidence: []
+  - id: "LDG-3148"
+    title: "Execute and explain the PIT survivor counterfactual"
+    workstream: 7
+    status: "planned"
+    priority: "P0"
+    effort: "M"
+    dependencies: ["LDG-3139"]
+    scope: >-
+      Build the stated factual and labelled survivor cases from one public simulator unit and
+      explicit native calendar/fact constructors. The counterfactual consistently excludes
+      end-of-sample non-survivors with hindsight disclosed; never overlay facts on unrelated
+      bars. Run native decision-time-only strategies and retain
+      opportunity/membership/target/event/holding/equity evidence and first consequential
+      divergence, including delisted holdings and terminal policy. Do not replace a
+      null/negative result with a favourable fixture. Panel is explanatory, never ranked or a
+      cross-peer PIT guarantee. Execute a survivor-selection/label gut, commit runner/scratch
+      diff/native inventory and report panel when the shared renderer is available, then request workstream 7 review.
+    acceptance:
+      - "Both cases execute with coherent causal inputs/native outcomes and the hindsight distinction explicit."
+      - "The panel explains decisions and economic consequences without a speed rank or fabricated peer guarantee."
+      - "Independent workstream 7 review reruns/diffs and detects the survivor-selection/label gut."
+    evidence: []
+  - id: "LDG-3149"
+    title: "Write and execute the seven-rule native authoring comparison"
+    workstream: 8
+    status: "planned"
+    priority: "P0"
+    effort: "M"
+    dependencies: ["LDG-3139"]
+    scope: >-
+      Begin ledgr/current-source examples and cold reads without waiting for all peer installations. For all six peers and current public ledgr, write the seven paragraphs in idiomatic
+      pinned official workflows with full features/params/schedule/opening/cost/experiment
+      setup visible. Run expressible examples; unsupported native requirements need a pinned-
+      workflow probe and stay in the seven-by-six denominator. Cite exact docs/version per
+      source and label TradeStation/Pine/AmiBroker non-executed. Only attributed historical
+      strategy bodies may be reused, never old benchmark infrastructure or prototype grammar
+      on current product. Report full source/registrations/shared stores and reproducible
+      conceptual-indirection/line counts, including opening-book adapters. Record maintainer
+      cold reads as qualitative evidence, not a reader-study score. This compares
+      rules/readability, not differently executed fills.
+    acceptance:
+      - "Seven-by-six peer assignments and seven ledgr examples have full native source/setup and executed or precisely qualified outcomes; non-executed references are labelled."
+      - "Counts expose every conceptual label/container/registration/shared store/storage detail and complete setup."
+      - "Current-generation native records, limits and maintainer cold reads are preserved for the WS5 comparison."
+    evidence: []
+  - id: "LDG-3150"
+    title: "Migrate every suite strategy and setup consumer to WS5"
+    workstream: 8
+    status: "planned"
+    priority: "P0"
+    effort: "M"
+    dependencies: ["LDG-3149"]
+    scope: >-
+      Start only after accepted WS5 runtime is available on a named integration revision.
+      Inventory and migrate EVERY active ledgr consumer in cut3_peer_suite_file_plan.md:
+      dense/recipes.R, dense/timing.R and PS source selection; scaling/session, portfolio, PIT
+      and authoring callbacks; feature maps, params/state/schedule/opening/cost/experiment
+      setup; evidence inspection/result readers and executable report/article consumers. Seven
+      displayed examples do not discharge this inventory. Each row names old/new source and
+      product generations, accepted public replacement, owning rule and actual exact
+      native-economic comparison. Migrate active source in place; historical first-state
+      bodies run only on their pinned old product and remain unchanged in Git/oracle2499dc58.
+      New generation records retain all new source/config identities. Rerun every migrated
+      lane and setup path and compare economics exactly against the appropriate old
+      generation; only explicit owning-cut definition/representation decisions may explain
+      changes. No current ctx$vec/state_prev/retired-reader/prototype fallback or mode branch.
+      Update complete setup/counts/article links and maintainer cold reads. Workstream8
+      accepts the all-consumer inventory before LDG-3152. The pattern article does not wait
+      for all six peer environments.
+    acceptance:
+      - "Every active suite strategy/setup/result consumer has an executed inventory row, accepted WS5 replacement and exact unchanged-economics evidence or an explicit owning-cut field/definition decision."
+      - "Final taught source uses the accepted grammar, exposes complete setup and has no retired/prototype fallback."
+      - "Maintainer cold reads and independent workstream 8 review accept the final comparison."
+    evidence: []
+  - id: "LDG-3151"
+    title: "Rerun the complete current-source suite after WS4"
+    workstream: 9
+    status: "planned"
+    priority: "P0"
+    effort: "M"
+    dependencies: ["LDG-3143", "LDG-3145", "LDG-3147", "LDG-3148", "LDG-3149"]
+    scope: >-
+      Start after accepted WS4 closes on a named product revision; this cut never blocks WS4.
+      Rerun all five lane assignments on that pinned post-WS4 generation with appropriate
+      current-source recipes and the same clocks/outputs/budgets. If WS5 has landed elsewhere,
+      execute the pinned WS4/current-source checkout rather than restore retired APIs. Compare
+      native controls/full oracle/representation before before-after ratios; only owning WS4
+      decisions can change calendar/stamp/history/diagnostic/identity meaning. Oracle 2499dc58
+      and baseline 9137a722 remain immutable. Missing/lost required native shapes or
+      unexplained changes stop for owning disposition. Commit the complete post-WS4 record and
+      preliminary render, not a selective subset.
+    acceptance:
+      - "All five lanes have a pinned post-WS4 generation with complete assignment outcomes and native controls."
+      - "Changed native fields/identities are unchanged or explicitly decided by the owning cut before ratios."
+      - "No historical oracle/baseline/report or retired API was altered to pass."
+    evidence: []
+  - id: "LDG-3152"
+    title: "Rerun the final integrated suite after WS8"
+    workstream: 9
+    status: "planned"
+    priority: "P0"
+    effort: "M"
+    dependencies: ["LDG-3151", "LDG-3150"]
+    scope: >-
+      Start only after accepted WS8 closes on the integrated candidate AND workstream8 accepts
+      the complete all-consumer WS5 inventory/migration. Reject a missing
+      dense/timing/scaling/session/portfolio/PIT/setup consumer even when all seven authoring
+      examples pass. Rerun all five lanes with every selected peer pinned and informative
+      qualification complete. Use fixed assignments, matched clocks/results/memory and
+      per-lane/960-minute generation budgets; retain all failed/censored/invalid observations,
+      no retries or projected measurement. Missing required native peer/assignment leaves
+      readiness incomplete. Check exact native controls and explicitly owned
+      precision/identity changes before ratios; never widen numeric bounds or scope after
+      outcomes. Commit one explicit final compact record with all source generations, no
+      latest selector or hash registry.
+    acceptance:
+      - "Final integrated generation follows accepted WS8/WS5 and includes all required peers/lanes/assignments."
+      - "Native field/lifecycle contracts govern labels/ratios; failed/missing/censored outcomes remain visible."
+      - "Pinned environments/common inputs reproduce the final record without rewriting historical evidence."
+    evidence: []
+  - id: "LDG-3153"
+    title: "Render and independently accept the full external artifact"
+    workstream: 9
+    status: "planned"
+    priority: "P0"
+    effort: "M"
+    dependencies: ["LDG-3152"]
+    scope: >-
+      Render peer_suite.qmd from that one final record to committed
+      reports/<id>/peer_suite.html, offline/self-contained, no
+      latest/install/network/benchmark fallback. Follow the headline/expandable methods
+      contract: required versus attempted denominators, disjoint labels, eligible ratios,
+      slower rows, spread, phase memory, versions/scope and linked full recipes. Gut
+      wrong/stale record selection, an omitted peer denominator and false ratio through shared
+      validators within the ten-new-detector cap. Verify embedded resources and offline
+      reproducibility. Obtain independent workstream 9 acceptance of the full suite/replacement
+      coverage before any old command is removed. Artifact is external-ready only after this
+      acceptance; do not publish/send/upload it.
+    acceptance:
+      - "Committed HTML is informative, headline-first, self-contained and reproducibly rendered offline from one explicit final record."
+      - "All six native peers, accepted lanes/generations/coverage/claim conditions hold; partial records remain preliminary."
+      - "Independent workstream 9 review accepts complete replacement coverage before retirement; no hidden selection or universal speedup."
+    evidence: []
+  - id: "LDG-3154"
+    title: "Retire the replaced driver and close suite obligations"
+    workstream: 10
+    status: "planned"
+    priority: "P0"
+    effort: "M"
+    dependencies: ["LDG-3153"]
+    scope: >-
+      Start only after workstream 9 independent replacement/report acceptance. Inventory every
+      old active driver/CLI, wrapper/renderer, private handler oracle, runtime/provisioning
+      consumer and maintained documentation caller. Map useful comparisons including
+      compiled/sweep diagnostics to accepted equivalent/improved coverage or an explicit
+      reviewed retirement reason. Migrate retained callers/runtime metadata and retire old
+      active peer_benchmark.R/renderer commands with README redirects, no permanent parallel
+      driver or compatibility shim. Preserve A0/fixtures/records/checks separately and
+      historical reports/source on their named Git generations. A registered source-pin test
+      needs its stated retirement reason and preserved semantic claim, never a product-oracle
+      change to hide failure. Execute replacements/callers, gut an unmapped caller, update
+      manual/README/NEWS/source links and request workstream 10 review. Then discharge owned
+      pipeline/release-gate obligations with stable pointers and actual review counts in
+      tickets; no batch essay.
+    acceptance:
+      - "Every active old command/caller/useful measurement is replaced or explicitly retired behind accepted coverage."
+      - "A0/frozen evidence survive; replacement callers/docs execute and an unmapped-caller gut fails."
+      - "Independent workstream 10 review accepts retirement and complete suite/report obligations; no hidden dependency/identity/publication change."
+    evidence: []

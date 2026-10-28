@@ -2,7 +2,8 @@
 
 Role: living; current packet front door.
 Status: implementation; macro plan accepted 2026-10-28; cut 1 (one output handler) accepted 2026-10-28 in `tickets.yml`.
-Cut 2 (WS3 dense oracle and current-tree timing) closed on 2026-10-28 after independent Codex Type 1 PASS for both workstreams: native oracle **2499dc58**, public cold/warm baseline **9137a722**, and the measurement-manual update. The two C1 evidence prerequisites are complete; the remaining peer suite and Quarto report are still uncut. A0 stays independent and the old peer driver remains maintained until replacement coverage is accepted. `tickets.yml` records the close reviews and review counts.
+Cut 2 (WS3 dense oracle and current-tree timing) closed on 2026-10-28 after independent Codex Type 1 PASS for both workstreams: native oracle **2499dc58**, public cold/warm baseline **9137a722**, and the measurement-manual update. The two C1 evidence prerequisites are complete; the remaining peer suite and Quarto report are owned by accepted cut 3. A0 stays independent and the old peer driver remains maintained until replacement coverage is accepted. `tickets.yml` records the close reviews and review counts.
+Cut 3 (complete peer suite and Quarto report) was accepted by the maintainer on 2026-10-28, revision 2, after independent Codex focused PASS and one correction round: seven workstreams, LDG-3139 through LDG-3154. Implementation is unstarted; LDG-3139 is first. The concrete cumulative R plan is 1639 lines under the maintainer-authorized 1800 cap.
 Authority: routing only. The roadmap binds release scope, accepted RFCs bind
 design, contracts bind shipped behavior, and `tickets.yml` is the sole
 implementation and sequencing authority for accepted cuts.

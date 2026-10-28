@@ -8,7 +8,9 @@ records live under `records/<record-id>/`; full native oracle data lives under
 is accepted at **9137a722** after independent Codex Type 1 PASS, recorded in
 workstream 3's `tickets.yml` close_review; its README's candidate label is the
 historical capture status. Native oracle **2499dc58** is also accepted. These
-internal records make no peer or speed claim; the rest of the suite is uncut.
+internal records make no peer or speed claim. The rest of the suite is owned
+by accepted [cut 3](../../../inst/design/ledgr_v0_2_3_spec_packet/tickets.yml),
+LDG-3139 through LDG-3154; implementation is unstarted.
 
 The commands and reports below belong to the **legacy peer driver**, which
 stays maintained until the replacement suite's coverage and consumers are
