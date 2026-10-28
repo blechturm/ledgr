@@ -265,7 +265,7 @@ tickets:
   - id: "LDG-3133"
     title: "Declare the dense witness contracts and coverage reuse"
     workstream: 2
-    status: "planned"
+    status: "complete"
     priority: "P0"
     effort: "S"
     dependencies: ["LDG-3138"]
@@ -308,7 +308,10 @@ tickets:
       - "Every synthesis D4 requirement has a native surface and an owning witness/table, or a precise A0 reuse pointer; event order, diagnostics/conditions, state and per-asset quantities are explicit."
       - "The protocol separates historical first-state and new transition-only recipes, data versus scoring start, and economic versus representation comparison; no C1 difference is pre-accepted."
       - "The seven new configurations, three independent A0 reference controls, four-family bound, file plan and public execution paths are declared before recording; no expected numeric table is authored before the runnable core."
-    evidence: []
+    evidence:
+      - "dev/bench/peer_benchmark/dense/protocol.md names exact native economic/representation surfaces, keys, exclusions and A0 file families; the public-run core executed on 11261960 and exposed no durable features table, so only supported native outputs are claimed."
+      - "dev/bench/peer_benchmark/dense/protocol.md preserves historical first-state source and separate dense/fact-bearing history arms; contracts.md#contract-execution-window-start remains binding with no accepted C1 difference."
+      - "dev/bench/peer_benchmark/dense/protocol.md declares seven fresh configurations, three A0 controls, four recipe families plus the cost control, a 1220-line whole-cut file plan and the legacy-retirement route before expected native records exist."
   - id: "LDG-3134"
     title: "Run the native witnesses and freeze complete current outputs"
     workstream: 2
