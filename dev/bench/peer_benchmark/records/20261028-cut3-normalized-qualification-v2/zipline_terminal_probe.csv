@@ -1,0 +1,3 @@
+auto_close_policy,fills,terminal_quantity,terminal_cash,terminal_equity
+after_end,5,1,9999887.7400000002,10000002.563000001
+at_end,6,0,10000002.563000001,10000002.563000001

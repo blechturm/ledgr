@@ -19,7 +19,7 @@ class SyntheticWeekdays(ExchangeCalendar):
     open_times = ((None, time(14,30)),)
     close_times = ((None, time(21,0)),)
 
-def prepare(bars, out):
+def prepare(bars, out, auto_close_at_end=False):
     os.environ["ZIPLINE_ROOT"] = str(out / "zipline")
     days = pd.DatetimeIndex(sorted(bars.ts_utc.dt.normalize().unique())).tz_localize(None)
     calendar = SyntheticWeekdays(start=days.min()-pd.Timedelta(days=30), end=days.max()+pd.Timedelta(days=10))
@@ -34,7 +34,7 @@ def prepare(bars, out):
     def bundle(environ, asset_db_writer, minute_bar_writer, daily_bar_writer,
                adjustment_writer, calendar, start_session, end_session, cache, show_progress, output_dir):
         metadata = pd.DataFrame(dict(symbol=names, start_date=days.min(),end_date=days.max(),
-            auto_close_date=days.max()+pd.Timedelta(days=1),exchange="SYNTHETIC"),index=range(len(names)))
+            auto_close_date=days.max()+pd.Timedelta(days=0 if auto_close_at_end else 1),exchange="SYNTHETIC"),index=range(len(names)))
         exchanges = pd.DataFrame(dict(exchange=["SYNTHETIC"],canonical_name=["SYNTHETIC"],country_code=["US"]))
         asset_db_writer.write(equities=metadata,exchanges=exchanges)
         daily_bar_writer.write(iter(frames.items()),show_progress=False)
@@ -84,3 +84,24 @@ def run(prepared, trace=False):
     return dict(fills=fills,equity=equity,holdings=holdings,
         scores=pd.DataFrame(scores,columns=["ts_utc","instrument_id","fast","slow"]) if trace else None,
         intent=pd.DataFrame(intent,columns=["ts_utc","instrument_id","target"]) if trace else None)
+
+def terminal_probe(bars, out):
+    """Native metadata sensitivity witness; no transaction or price is manufactured."""
+    subset = bars[bars.instrument_id=="P11"].copy()
+    rows, intents = [], []
+    for policy, at_end in (("after_end",False),("at_end",True)):
+        directory = out / policy
+        directory.mkdir()
+        native = run(prepare(subset,directory,auto_close_at_end=at_end),trace=True)
+        end = pd.to_datetime(native["equity"].ts_utc,utc=True).max()
+        holdings = native["holdings"]
+        quantity = holdings.loc[pd.to_datetime(holdings.ts_utc,utc=True)==end,"qty"].sum()
+        rows.append(dict(auto_close_policy=policy,fills=len(native["fills"]),terminal_quantity=quantity,
+                         terminal_cash=native["equity"].cash.iloc[-1],terminal_equity=native["equity"].equity.iloc[-1]))
+        intents.append(native["intent"])
+        for name,frame in native.items():
+            frame.to_csv(directory/(name+".csv"),index=False,float_format="%.17g")
+    assert intents[0].equals(intents[1]), "metadata probe must keep the strategy's native intent unchanged"
+    assert rows[0]["terminal_quantity"]>0 and rows[1]["terminal_quantity"]==0
+    assert rows[1]["fills"]>rows[0]["fills"], "forced liquidation must appear as an actual native transaction"
+    pd.DataFrame(rows).to_csv(out/"terminal_probe.csv",index=False,float_format="%.17g")

@@ -3,7 +3,8 @@ param(
   [ValidateSet('qualify','measure')][string]$Mode='qualify',
   [ValidateSet('dense','scaling')][string]$Lane='dense',
   [string]$QualifyShape='12x90',
-  [string]$Inputs='C:/Users/maxth/AppData/Local/Temp/ledgr-peer-suite-cut3-inputs',
+  [string[]]$OnlyEngines=@(),
+  [string]$Inputs='C:/Users/maxth/AppData/Local/Temp/ledgr-peer-suite-cut3-normalized-inputs',
   [string]$Python='C:/Users/maxth/AppData/Local/Temp/ledgr-peer-suite-cut3-python/Scripts/python.exe',
   [string]$Library='C:/Users/maxth/AppData/Local/Temp/ledgr-peer-suite-cut3-r-library',
   [string]$ProductLibrary='C:/Users/maxth/AppData/Local/Temp/ledgr-ws3-library-891c23c8'
@@ -47,12 +48,15 @@ function Assert-Host {
 if (Test-Path -LiteralPath $Out) { throw 'Output must be new; no automatic overwrite/retry.' }
 [void](New-Item -ItemType Directory -Path $Out)
 $engines=@('ledgr','quantstrat','pmwr','backtrader','bt','zipline','pybroker')
+if ($Mode -eq 'measure') { $engines=@('ledgr','ledgr_ephemeral','ledgr_spot_fifo','quantstrat','pmwr','backtrader','bt','zipline','pybroker') }
 $shapes=if ($Mode -eq 'qualify') { @($QualifyShape) } else { @('500x1260') }
 if ($Lane -eq 'scaling') { $shapes=@('10x7200','1166x252','20x23400','1166x7200') }
 $assignments=@{
   '10x7200'=@('ledgr','pmwr','backtrader'); '1166x252'=@('ledgr','pmwr','pybroker');
   '20x23400'=@('ledgr','backtrader','pybroker'); '1166x7200'=@('ledgr','backtrader','pybroker')
 }
+$Root=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../../..'))
+$HarnessRevision=(& 'C:/Program Files/Git/cmd/git.exe' -C $Root rev-parse HEAD).Trim()
 $attempts=New-Object 'System.Collections.Generic.List[object]'
 $batch=[Diagnostics.Stopwatch]::StartNew()
 $budget=if ($Lane -eq 'dense') { 14400 } else { 36000 }
@@ -61,6 +65,8 @@ $stopWindow=$false
 $censored=@{}
 foreach ($shape in $shapes) {
   $assigned=if ($assignments.ContainsKey($shape)) { $assignments[$shape] } else { $engines }
+  if ($Lane -eq 'scaling' -and $Mode -eq 'measure') { $assigned=@('ledgr','ledgr_ephemeral','ledgr_spot_fifo')+@($assigned | Where-Object { $_ -ne 'ledgr' }) }
+  if ($OnlyEngines.Count -gt 0) { $assigned=@($assigned | Where-Object { $_ -in $OnlyEngines }) }
   $limit=if ($shape -eq '1166x7200') { 7200 } else { 1200 }
   $reps=if ($shape -eq '1166x7200') { 1 } else { $repetitions }
   for ($rep=1; $rep -le $reps; $rep++) {
@@ -69,12 +75,15 @@ foreach ($shape in $shapes) {
     if ($offset -gt 0) { $order+=@($assigned[0..($offset-1)]) }
     if ($rep%2 -eq 0) { [array]::Reverse($order) }
     foreach ($engine in $order) {
+      $framework=if ($engine -like 'ledgr*') { 'ledgr' } else { $engine }
+      $workflow=switch ($engine) { 'ledgr_ephemeral' { 'ephemeral' }; 'ledgr_spot_fifo' { 'spot_fifo' }; default { 'durable' } }
       $id='{0}_{1}_{2:00}' -f $shape,$engine,$rep
       $directory=Join-Path $Out $id
-      $a=[ordered]@{ id=$id; engine=$engine; shape=$shape; repetition=$rep;
+      $a=[ordered]@{ id=$id; engine=$framework; workflow=$workflow; shape=$shape; repetition=$rep;
         mode=$Mode; status='not_started'; directory=$directory; exit_code=-1;
         power_plan=''; affinity=0; background_before=0.0; background_after=0.0;
-        elapsed_sec=0.0; source_product='891c23c8'; sampler_interval_ms=250 }
+        elapsed_sec=0.0; root_pid=0; source_product='891c23c8'; harness_revision=$HarnessRevision;
+        started_utc=[DateTime]::UtcNow.ToString('o'); sampler_interval_ms=250 }
       if ($stopWindow -or $censored.ContainsKey($shape+':'+$engine) -or $batch.Elapsed.TotalSeconds -ge $budget) {
         $a.status='unrun_after_limit'
         $attempts.Add($a)
@@ -85,14 +94,14 @@ foreach ($shape in $shapes) {
         $a.background_before=Background-Load
         if ($a.background_before -gt 1) { throw 'Host unavailable: background load exceeds one core.' }
       }
-      $isR=$engine -in @('ledgr','pmwr','quantstrat')
+      $isR=$framework -in @('ledgr','pmwr','quantstrat')
       $start=New-Object Diagnostics.ProcessStartInfo
       $start.FileName=if ($isR) { $Rscript } else { $Python }
       $script=Join-Path $PSScriptRoot $(if ($isR) { 'run.R' } else { 'python/record_io.py' })
-      $start.Arguments='"{0}" --engine={1} "--input={2}" "--out={3}"' -f $script,$engine,(Join-Path $Inputs ($shape+'.csv')),$directory
+      $start.Arguments='"{0}" --engine={1} "--input={2}" "--out={3}"' -f $script,$framework,(Join-Path $Inputs ($shape+'.csv')),$directory
       if ($isR) {
-        $lib=if ($engine -eq 'ledgr') { $ProductLibrary } else { $Library }
-        $start.Arguments='--vanilla '+$start.Arguments+(' "--library={0}"' -f $lib)
+        $lib=if ($framework -eq 'ledgr') { $ProductLibrary } else { $Library }
+        $start.Arguments='--vanilla '+$start.Arguments+(' "--library={0}" --workflow={1}' -f $lib,$workflow)
       }
       if ($Mode -eq 'qualify') { $start.Arguments+= $(if ($isR) { ' --trace=true' } else { ' --trace' }) }
       $launch=([DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()/1000).ToString('R',[Globalization.CultureInfo]::InvariantCulture)
@@ -103,6 +112,7 @@ foreach ($shape in $shapes) {
       $start.RedirectStandardError=$true
       $watch=[Diagnostics.Stopwatch]::StartNew()
       $process=[Diagnostics.Process]::Start($start)
+      $a.root_pid=$process.Id
       $a.affinity=$process.ProcessorAffinity.ToInt64()
       $stdout=$process.StandardOutput.ReadToEndAsync()
       $stderr=$process.StandardError.ReadToEndAsync()
@@ -113,6 +123,15 @@ foreach ($shape in $shapes) {
         if ([string]::IsNullOrWhiteSpace($phase)) { $phase='transition_unobserved' }
         $tree=@(Get-TreeMemory $process.Id $phase)
         foreach ($sample in $tree) { $samples.Add($sample) }
+        if ($Mode -eq 'measure') {
+          $treeIds=@($tree | Select-Object -ExpandProperty pid)
+          $otherR=@(Get-Process -Name R,Rscript,Rterm,Rgui,rsession -ErrorAction SilentlyContinue | Where-Object { $_.Id -notin $treeIds -and $_.Id -ne $process.Id })
+          if ($otherR.Count -gt 0 -or @($tree | Where-Object affinity -ne 65535).Count -gt 0) {
+            & taskkill /PID $process.Id /T /F | Out-Null
+            $a.status='host_invalid'
+            break
+          }
+        }
         $treePrivate=($tree | Measure-Object private_bytes -Sum).Sum
         if ($watch.Elapsed.TotalSeconds -ge $limit -or $batch.Elapsed.TotalSeconds -ge $budget -or
             ($shape -eq '1166x7200' -and $treePrivate -gt 16GB)) {

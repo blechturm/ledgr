@@ -1,6 +1,15 @@
 # Native quantstrat registrations; blotter owns transactions and valuation.
 suite_prepare <- function(bars,out) {
-  split(bars, factor(bars$instrument_id,levels=sort(unique(bars$instrument_id),method="radix")))
+  frames <- split(bars,factor(bars$instrument_id,levels=sort(unique(bars$instrument_id),method="radix")))
+  FinancialInstrument::currency("USD")
+  lapply(names(frames),function(id) {
+    FinancialInstrument::stock(id,currency="USD",multiplier=1)
+    frame <- frames[[id]]
+    x <- xts::xts(as.matrix(frame[c("open","high","low","close","volume")]),order.by=frame$ts_utc)
+    colnames(x) <- paste0(id,c(".Open",".High",".Low",".Close",".Volume"))
+    assign(id,x,envir=.GlobalEnv)
+  })
+  frames
 }
 suite_cross <- function(label,data=mktdata,direction) {
   above <- data[,"SMA.fast"] > data[,"SMA.slow"]
@@ -13,17 +22,9 @@ suite_cross <- function(label,data=mktdata,direction) {
 suite_run <- function(prepared,trace=FALSE) {
   name <- "suite_transition"
   suppressWarnings(try(quantstrat::rm.strat(name),silent=TRUE))
-  FinancialInstrument::currency("USD")
   ids <- names(prepared)
   times <- prepared[[1L]]$ts_utc
   start <- min(times)-86400
-  for(id in ids) {
-    FinancialInstrument::stock(id,currency="USD",multiplier=1)
-    frame <- prepared[[id]]
-    x <- xts::xts(as.matrix(frame[c("open","high","low","close","volume")]),order.by=frame$ts_utc)
-    colnames(x) <- paste0(id,c(".Open",".High",".Low",".Close",".Volume"))
-    assign(id,x,envir=.GlobalEnv)
-  }
   blotter::initPortf(name,symbols=ids,initDate=start,currency="USD")
   blotter::initAcct(name,portfolios=name,initDate=start,initEq=1e7,currency="USD")
   quantstrat::initOrders(name,initDate=start)

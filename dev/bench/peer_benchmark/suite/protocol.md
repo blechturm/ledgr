@@ -136,3 +136,30 @@ threads1 are fixed before launch; loaded DuckDB threads are observed, not
 changed through a private connection policy. Python requirements.lock captures
 the tested complete shared environment. Source/product versions and raw attempts
 are retained; no favourable retry is permitted for measured rows.
+
+## Accepted workflow and budget amendments,2026-10-29
+
+Maintainer requested canonical ephemeral and spot-FIFO workflow rows in dense,
+scaling and sessions; assignments.csv now explicitly includes their18 required
+slots. These are public one-candidate ledgr_sweep calls with retained equity/
+returns and closed-trade PnL, not full fill/cash/position outputs. Their retained
+series and closed-trade PnL matched the durable public run exactly on12x90
+(90 equity observations,51 closed trades). They have no full-output peer ratio.
+The maintainer explicitly allowed2000 cumulative R lines; forecast1852/reserve148.
+
+R native captures now use uncompressed RDS3, preserving native primitive types
+and floating values without a large all-row CSV formatting allocation before
+the warm retained-memory sample. Python captures remain lossless CSV. The
+framework selects its declared capture format; old R CSV captures remain tied
+to source1acdb21b, with no current-format fallback. Record export has its own
+phase outside the clocks and execution-memory phases. Compact comparison and
+measurement CSVs remain review inputs. Frozen cut2 artifacts are unchanged.
+
+Quantstrat quote xts objects and immutable instrument definitions belong to
+reusable native preparation; each warm iteration still creates a new native
+portfolio/account/orderbook, registers the strategy and recomputes indicators.
+The preparation-boundary change preserves exact native small-fixture economics.
+Clocks are persisted at each completed arm before export, so a later censor
+cannot erase a completed cold observation. A captured partial clock is not
+promoted into a completed cold/warm pair. Current R peer dependency versions
+are checked against r_requirements.csv after isolated provisioning.

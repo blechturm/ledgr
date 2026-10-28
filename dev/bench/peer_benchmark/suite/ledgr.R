@@ -4,7 +4,7 @@ suite_prepare <- function(bars,out) {
   ledgr_snapshot_from_df(bars,db_path=file.path(out,"snapshot.duckdb"),
     snapshot_id="suite_transition",price_basis="split_adjusted")
 }
-suite_run <- function(prepared,trace=FALSE,opening_cash=1e7) {
+suite_run <- function(prepared,trace=FALSE,opening_cash=1e7,workflow="durable") {
   strategy <- dense_transition
   if(trace) body(strategy) <- substitute({
     result <- BODY
@@ -17,6 +17,17 @@ suite_run <- function(prepared,trace=FALSE,opening_cash=1e7) {
     fast=ledgr_ind_ttr("SMA",input="close",id="fast",n=5L),
     slow=ledgr_ind_ttr("SMA",input="close",id="slow",n=10L)),
     opening=ledgr_opening(cash=opening_cash),cost_model=ledgr_cost_zero(),risk_chain=ledgr_risk_none())
+  if(workflow!="durable") {
+    candidate <- suppressWarnings(ledgr_sweep(exp,ledgr_grid_named(baseline=list()),
+      retain=ledgr_sweep_retention(returns="completed",trades="closed"),workers=1L,
+      seed=20260530L,stop_on_error=TRUE,
+      compiled_accounting_model=if(workflow=="spot_fifo") "spot_fifo" else NULL))
+    stopifnot(nrow(candidate)==1L,candidate$status=="DONE")
+    returns <- as.data.frame(ledgr_sweep_returns(candidate))
+    trades <- as.data.frame(ledgr_sweep_trades(candidate))
+    return(list(equity=returns[c("ts_utc","equity")],
+      closed_trades=trades[c("close_ts_utc","realized_pnl")]))
+  }
   bt <- suppressWarnings(ledgr_run(exp,seed=20260530L))
   on.exit(close(bt),add=TRUE)
   f <- as.data.frame(ledgr_results(bt,"fills"))
@@ -40,6 +51,7 @@ suite_run <- function(prepared,trace=FALSE,opening_cash=1e7) {
     "ORDER BY a.ts_utc,a.instrument_id"),params=list(bt$run_id))
   stopifnot(identical(as.numeric(tail(holdings$qty,nrow(rebuilt$positions))),as.numeric(rebuilt$positions$qty)))
   list(fills=fills,equity=equity[c("ts_utc","cash","equity")],holdings=holdings,
+    closed_trades=data.frame(close_ts_utc=f$ts_utc[f$action=="CLOSE"],realized_pnl=f$realized_pnl[f$action=="CLOSE"]),
     state=if(trace) DBI::dbGetQuery(con,"SELECT ts_utc,state_json FROM strategy_state WHERE run_id=? ORDER BY ts_utc",params=list(bt$run_id)),identity=data.frame(
       snapshot_hash=ledgr_snapshot_info(prepared)$snapshot_hash,
       duckdb_threads=DBI::dbGetQuery(con,"SELECT current_setting('threads') AS n")$n,

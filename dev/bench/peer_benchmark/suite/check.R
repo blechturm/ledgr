@@ -13,7 +13,7 @@ if(!is.null(scratch)) {
   stopifnot(code==0L)
   fields <- c("fills","equity","holdings","scores","intent","state")
   diffs <- lapply(names(record$native),function(engine) {
-    actual <- suite_read(file.path(scratch,paste0("12x90_",engine,"_01")))
+    actual <- suite_read(file.path(scratch,paste0("12x90_",engine,"_01")),engine=engine)
     selected <- intersect(fields,names(record$native[[engine]]))
     dense_diff(record$native[[engine]][selected],actual[selected],engine)
   })
@@ -28,6 +28,9 @@ if(identical(dense_arg("gut"),"true")) {
   bad$fills$qty[1L] <- bad$fills$qty[1L]+1
   stopifnot(nrow(dense_diff(record$native$ledgr,bad))>0L,
     identical(record$native$ledgr$equity,bad$equity))
+  bad <- record
+  bad$timings <- data.frame(clock_sec=0)
+  stopifnot(fails(suite_validate(bad,bad$id)))
   bad <- record
   i <- which(bad$comparisons$engine=="pmwr")
   bad$comparisons$ratio_eligible[i] <- TRUE

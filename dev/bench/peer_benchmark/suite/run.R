@@ -10,6 +10,7 @@ phase <- function(name) writeLines(name,file.path(out,"phase.txt"))
 phase("import")
 .libPaths(c(dense_arg("library"),.libPaths()))
 engine <- dense_arg("engine")
+workflow <- dense_arg("workflow","durable")
 package <- switch(engine,ledgr="ledgr",pmwr="PMwR",quantstrat="quantstrat")
 suppressPackageStartupMessages(library(package,character.only=TRUE))
 source(file.path(here,if(engine=="ledgr") "ledgr.R" else paste0("r_peers/",engine,".R")))
@@ -33,24 +34,19 @@ for (arm in c("cold","warm")) {
   start <- proc.time()[["elapsed"]]
   reused <- engine=="ledgr" && arm=="warm" && identical(dense_arg("gut"),"reuse")
   result <- if(reused) suite_run(prepared,trace=FALSE,opening_cash=prior_cash) else
+    if(engine=="ledgr") suite_run(prepared,trace=identical(dense_arg("trace"),"true"),workflow=workflow) else
     suite_run(prepared,trace=identical(dense_arg("trace"),"true"))
   finish <- proc.time()[["elapsed"]]
-  timing[[arm]] <- list(arm=arm,
+  phase("record")
+  timing[[arm]] <- list(arm=arm,workflow=workflow,
     clock_sec=if(arm=="cold") entered-as.numeric(dense_arg("launch"))+finish-entered_elapsed else finish-start,
     startup_sec=if(arm=="cold") entered-as.numeric(dense_arg("launch")) else NULL,
     import_sec=if(arm=="cold") imported-entered_elapsed else NULL,
     input_sec=if(arm=="cold") input_end-imported else NULL,
     preparation_sec=if(arm=="cold") prep_end-input_end else NULL,
-    iteration_sec=finish-start,pid=Sys.getpid(),outputs="fills;equity;cash;asset_holdings")
-  for(name in names(result)) if(!is.null(result[[name]])) {
-    x <- result[[name]]
-    if("ts_utc" %in% names(x) && inherits(x$ts_utc,"POSIXt")) {
-      x$ts_utc <- format(x$ts_utc,"%Y-%m-%dT%H:%M:%SZ",tz="UTC")
-    }
-    for(n in names(x)) if(is.numeric(x[[n]])) x[[n]] <- sprintf("%.17g",x[[n]])
-    write.table(x,file.path(out,paste0(arm,"_",name,".csv")),sep=",",
-      row.names=FALSE,quote=TRUE,qmethod="double",na="NA")
-  }
+    iteration_sec=finish-start,pid=Sys.getpid(),outputs=if(workflow=="durable") "fills;equity;cash;asset_holdings" else "equity;closed_trade_pnl")
+  jsonlite::write_json(unname(timing),file.path(out,"timing.json"),auto_unbox=TRUE,digits=NA,pretty=TRUE)
+  saveRDS(result,file.path(out,paste0(arm,"_native.rds")),compress=FALSE,version=3L)
   prior_cash <- tail(result$equity$cash,1L)
   rm(result)
 }

@@ -1,29 +1,38 @@
 # Keyed native evidence only: no fill, funding or accounting simulator.
+suite_assignment_path <- file.path(dirname(normalizePath(sys.frame(1)$ofile,winslash="/")),"assignments.csv")
 suite_stamp <- function(x) {
-  x <- sub("T"," ",sub("(Z|\\+00:00)$","",as.character(x)))
-  format(as.POSIXct(x,tz="UTC"),"%Y-%m-%dT%H:%M:%SZ",tz="UTC")
+  keys <- as.character(x)
+  unique_keys <- unique(keys)
+  values <- sub("T"," ",sub("(Z|\\+00:00)$","",unique_keys))
+  stamps <- format(as.POSIXct(values,tz="UTC"),"%Y-%m-%dT%H:%M:%SZ",tz="UTC")
+  stamps[match(keys,unique_keys)]
 }
-suite_read <- function(path,arm="cold") {
-  files <- list.files(path,pattern=paste0("^",arm,"_.*[.]csv$"),full.names=TRUE)
-  out <- lapply(files,function(file) {
-    x <- read.csv(file,check.names=FALSE,na.strings=c("NA","NaN",""))
+suite_read <- function(path,arm="cold",engine="ledgr") {
+  if(engine %in% c("ledgr","pmwr","quantstrat")) {
+    out <- readRDS(file.path(path,paste0(arm,"_native.rds")))
+  } else {
+    files <- list.files(path,pattern=paste0("^",arm,"_.*[.]csv$"),full.names=TRUE)
+    out <- lapply(files,read.csv,check.names=FALSE,na.strings=c("NA","NaN",""))
+    names(out) <- sub(paste0("^",arm,"_"),"",sub("[.]csv$","",basename(files)))
+  }
+  for(name in names(out)) if(!is.null(out[[name]])) {
+    x <- out[[name]]
     if("ts_utc" %in% names(x)) x$ts_utc <- suite_stamp(x$ts_utc)
-    if(grepl("_fills[.]csv$",file)) x <- x[order(x$ts_utc,seq_len(nrow(x))),,drop=FALSE]
+    if(name=="fills") x <- x[order(x$ts_utc,seq_len(nrow(x))),,drop=FALSE]
     rownames(x) <- NULL
-    x
-  })
-  names(out) <- sub(paste0("^",arm,"_"),"",sub("[.]csv$","",basename(files)))
+    out[[name]] <- x
+  }
   out
 }
 suite_scores <- function(native) {
   if(!is.null(native$scores)) return(native$scores)
-  states <- lapply(native$state$state_json,jsonlite::fromJSON,simplifyVector=FALSE)
-  do.call(rbind,lapply(seq_along(states),function(i) {
-    x <- states[[i]]
-    ids <- names(x$above)
-    number <- function(v) vapply(ids,function(id) if(is.null(v[[id]])) NA_real_ else as.numeric(v[[id]]),numeric(1L))
-    data.frame(ts_utc=native$state$ts_utc[i],instrument_id=ids,fast=number(x$fast),slow=number(x$slow),target=number(x$targets))
-  }))
+  con <- textConnection(paste(native$state$state_json,collapse="\n"))
+  on.exit(close(con),add=TRUE)
+  state <- jsonlite::stream_in(con,verbose=FALSE)
+  ids <- names(state$above)
+  data.frame(ts_utc=rep(native$state$ts_utc,length(ids)),instrument_id=rep(ids,each=nrow(state)),
+    fast=as.numeric(as.matrix(state$fast)),slow=as.numeric(as.matrix(state$slow)),
+    target=as.numeric(as.matrix(state$targets)))
 }
 suite_positions <- function(native,bars,sparse=FALSE) {
   x <- native$holdings
@@ -98,12 +107,23 @@ suite_compare <- function(expected,actual,bars,engine="") {
     reason=if(full) "Scores, native fill order/quantities/prices/fees, full holdings and balances qualify" else if(!numeric) "Native score precision exceeds the fixed bound" else if(!intent_ok) "Native target-intent timelines differ" else if(!quantity) "Native execution sessions differ" else if(!price_ok) "Native reported execution prices differ" else if(!fill_keys) "Native within-pulse fill order differs" else "Native holdings or balances differ")
 }
 suite_validate <- function(record,id) {
-  stopifnot(identical(record$id,id),!is.null(record$assignments),!anyDuplicated(record$assignments$key))
+  stopifnot(identical(record$id,id),!is.null(record$assignments),!anyDuplicated(record$assignments$key),
+    setequal(record$assignments$key,read.csv(suite_assignment_path)$key))
   peers <- c("ledgr","quantstrat","pmwr","backtrader","bt","zipline","pybroker")
   stopifnot(setequal(record$assignments$engine[record$assignments$lane=="dense_native"],peers))
   stopifnot(setequal(record$coverage$engine,peers),all(record$coverage$required==
     as.integer(table(record$assignments$engine)[record$coverage$engine])))
   if(nrow(record$timings)) stopifnot(all(record$timings$clock_sec>0),all(is.finite(record$timings$clock_sec)))
+  if(!is.null(record$attempts)) {
+    a <- record$attempts
+    stopifnot(!anyDuplicated(a$id),all(a$mode=="measure"),all(a$harness_revision!=""))
+    complete <- a$status=="complete"
+    stopifnot(all(a$affinity[complete]==65535),all(a$background_before[complete]<=1),all(a$background_after[complete]<=1))
+    counts <- table(record$timings$id)
+    stopifnot(setequal(names(counts),a$id[complete]),all(counts==2L))
+    controls <- record$controls$control[match(record$timings$key,record$controls$key)]
+    stopifnot(!anyNA(controls),identical(controls,record$timings$native_control))
+  }
   if(nrow(record$comparisons)) {
     flags <- c("intent_agreement","score_agreement","discrete_above_agreement","fill_order_agreement",
       "quantity_agreement","price_agreement","holdings_agreement","balance_agreement")
@@ -116,11 +136,11 @@ suite_validate <- function(record,id) {
 
 suite_collect <- function(raw,out,id,base,inputs) {
   attempts <- jsonlite::fromJSON(file.path(raw,"attempts.json"))
-  stopifnot(all(attempts$status=="complete"),all(attempts$mode=="qualify"))
-  native <- lapply(attempts$directory,suite_read)
+  stopifnot(nrow(attempts)==7L,setequal(attempts$engine,c("ledgr","quantstrat","pmwr","backtrader","bt","zipline","pybroker")),all(attempts$status=="complete"),all(attempts$mode=="qualify"))
+  native <- Map(function(path,engine) suite_read(path,engine=engine),attempts$directory,attempts$engine)
   names(native) <- attempts$engine
   reset <- vapply(seq_along(native),function(i) {
-    warm <- suite_read(attempts$directory[i],"warm")
+    warm <- suite_read(attempts$directory[i],"warm",attempts$engine[i])
     fields <- c("fills","equity","holdings")
     all(vapply(fields,function(field) identical(native[[i]][[field]],warm[[field]]),logical(1L)))
   },logical(1L))
@@ -128,7 +148,7 @@ suite_collect <- function(raw,out,id,base,inputs) {
   bars <- read.csv(file.path(inputs,"12x90.csv"))
   peers <- setdiff(names(native),"ledgr")
   comparisons <- do.call(rbind,lapply(peers,function(peer) {
-    data.frame(engine=peer,suite_compare(native$ledgr,native[[peer]],bars,peer),ratio_eligible=FALSE)
+    data.frame(engine=peer,shape="12x90",suite_compare(native$ledgr,native[[peer]],bars,peer),ratio_eligible=FALSE)
   }))
   assignments <- read.csv(file.path(base,"suite/assignments.csv"))
   coverage <- do.call(rbind,lapply(unique(assignments$engine),function(engine) {
@@ -146,5 +166,85 @@ suite_collect <- function(raw,out,id,base,inputs) {
   saveRDS(record,file.path(out,"suite.rds"),version=3L)
   write.csv(comparisons,file.path(out,"comparisons.csv"),row.names=FALSE)
   write.csv(coverage,file.path(out,"coverage.csv"),row.names=FALSE)
+  record
+}
+
+# Lossless financial projection: capture container/type differences do not change values.
+suite_financial <- function(native,bars,engine) {
+  fills <- native$fills[c("ts_utc","instrument_id","qty","price","fee")]
+  fills$instrument_id <- as.character(fills$instrument_id)
+  for(name in c("qty","price","fee")) fills[[name]] <- as.numeric(fills[[name]])
+  stamps <- sort(unique(suite_stamp(bars$ts_utc)))
+  equity <- native$equity[match(stamps,native$equity$ts_utc),c("ts_utc","cash","equity")]
+  stopifnot(!anyNA(equity),all(fills$fee==0),all(equity$cash>=0))
+  for(name in c("cash","equity")) equity[[name]] <- as.numeric(equity[[name]])
+  rownames(fills) <- rownames(equity) <- NULL
+  list(fills=fills,equity=equity,holdings=suite_positions(native,bars,engine=="zipline"))
+}
+suite_control <- function(native,bars,engine,workflow="durable") {
+  if(workflow=="durable") return(digest::digest(suite_financial(native,bars,engine),algo="sha256"))
+  equity <- native$equity[c("ts_utc","equity")]
+  equity$ts_utc <- suite_stamp(equity$ts_utc)
+  trades <- native$closed_trades[c("close_ts_utc","realized_pnl")]
+  trades$close_ts_utc <- suite_stamp(trades$close_ts_utc)
+  rownames(equity) <- rownames(trades) <- NULL
+  digest::digest(list(equity=equity,closed_trades=trades),algo="sha256")
+}
+suite_measure <- function(record,raw,controls,inputs,lane="headline") {
+  attempts <- jsonlite::fromJSON(file.path(raw,"attempts.json"))
+  stopifnot(!anyDuplicated(attempts$id),all(attempts$mode=="measure"))
+  timings <- memory <- list()
+  for(i in seq_len(nrow(attempts))) {
+    a <- attempts[i,]
+    key <- paste(lane,a$shape,a$engine,a$workflow,sep=":")
+    ref <- controls[controls$key==key,]
+    stopifnot(nrow(ref)==1L)
+    if(a$status!="complete") next
+    stopifnot(grepl("8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c",a$power_plan),
+      a$affinity==65535,a$background_before<=1,a$background_after<=1)
+    bars <- read.csv(file.path(inputs,paste0(a$shape,".csv")))
+    clocks <- jsonlite::fromJSON(file.path(a$directory,"timing.json"))
+    stopifnot(identical(clocks$arm,c("cold","warm")),all(clocks$clock_sec>0))
+    for(j in seq_len(nrow(clocks))) {
+      clock <- clocks[j,]
+      native <- suite_read(a$directory,clock$arm,a$engine)
+      actual <- suite_control(native,bars,a$engine,a$workflow)
+      stopifnot(identical(actual,ref$control[[1L]]))
+      timings[[length(timings)+1L]] <- data.frame(key=key,id=a$id,engine=a$engine,workflow=a$workflow,
+        shape=a$shape,repetition=a$repetition,arm=clock$arm,clock_sec=clock$clock_sec,
+        iteration_sec=clock$iteration_sec,outputs=clock$outputs,native_control=actual)
+    }
+    phases <- read.csv(file.path(raw,paste0(a$id,".phases.csv")))
+    phases$key <- key
+    phases$id <- a$id
+    phases$engine <- a$engine
+    phases$workflow <- a$workflow
+    phases$shape <- a$shape
+    memory[[length(memory)+1L]] <- phases
+  }
+  slots <- table(paste(attempts$shape,attempts$engine,attempts$workflow))
+  stopifnot(all(slots==5L),setequal(attempts$engine,c("ledgr","quantstrat","pmwr","backtrader","bt","zipline","pybroker")))
+  record$attempts <- attempts
+  record$controls <- controls
+  record$timings <- do.call(rbind,timings)
+  record$memory <- do.call(rbind,memory)
+  record$comparisons <- rbind(record$comparisons,attr(controls,"comparisons"))
+  c <- record$comparisons
+  full <- attempts$status=="complete" & attempts$workflow=="durable"
+  eligible <- paste(attempts$shape[full],attempts$engine[full])
+  c$ratio_eligible <- c$agreement=="same trades and balances" & paste(c$shape,c$engine) %in% eligible
+  record$comparisons <- c
+  record$coverage <- do.call(rbind,lapply(unique(record$assignments$engine),function(engine) {
+    required <- record$assignments[record$assignments$engine==engine,]
+    measured <- attempts[attempts$engine==engine & attempts$status=="complete",]
+    done <- nrow(unique(measured[c("shape","workflow")]))+1L
+    cp <- c[c$engine==engine,]
+    data.frame(engine=engine,required=nrow(required),executed=done,
+      trade_balance_agreement=sum(cp$agreement=="same trades and balances"),
+      decision_only_agreement=sum(cp$agreement=="same decisions only"),
+      classified_residual=sum(cp$agreement=="classified residual"),not_run=nrow(required)-done)
+  }))
+  record$date <- as.character(Sys.Date())
+  suite_validate(record,record$id)
   record
 }

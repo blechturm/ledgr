@@ -233,6 +233,13 @@ cuts:
       scores/selection/intent separately if tracing perturbs clocks and prove validation/timed
       economics agree. No adapter fills/funding/accounting, target lag or restamping; first
       divergence is keyed by ID/UTC, never positional rows.
+    workflow_amendment: >-
+      Maintainer requested on 2026-10-29: add public one-candidate canonical and spot-FIFO
+      ledgr_sweep rows, retaining equity/returns and closed-trade PnL. Compare those retained
+      outputs exactly with durable public outputs; label the reduced output scope as workflow
+      diagnostics. No private execution API, product edit or trade-equivalent ratio against
+      full-output peers. Include these workflows in the current dense/scaling/session run.
+      Maintainer explicitly allowed cumulative R cap2000 on 2026-10-29; forecast1852/reserve148.
     fixture_amendment: >-
       Maintainer accepted on 2026-10-28 after native qualification exposed snapshot
       normalization: common peer inputs round OHLC and volume to eight decimal places once
@@ -305,7 +312,9 @@ cuts:
       inform pins only after compatibility checks. cut3_peer_suite_file_plan.md gives concrete
       paths/responsibilities, all-consumer migration inventory and ten shared new detectors.
       Maintainer 2026-10-28 explicitly allowed the concrete estimate above 1500: cumulative R
-      cap 1800, planned 1639 including inherited 795, reserve 161. This is a cut-3 exception only,
+      cap 2000, revised forecast 1852 including inherited 795, reserve 148. The maintainer
+      explicitly raised the prior 1800 cap to 2000 on 2026-10-29 after requesting canonical
+      ephemeral and spot-FIFO workflow rows; no other language or measurement cap changes. This is a cut-3 exception only,
       no per-lane reset or packing/foreign-language evasion. Every
       helper/child/recipe/executable Qmd chunk counts. Native Python cap 1200 (planned 1060); PS
       cap 650 including inherited 157 (planned 547); non-R Qmd/CSS cap 450 (planned 350). Frozen

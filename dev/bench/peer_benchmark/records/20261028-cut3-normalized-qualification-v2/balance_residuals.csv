@@ -1,0 +1,7 @@
+engine,terminal_cash_difference,terminal_equity_difference,first_material_balance_difference
+quantstrat,7.4505805969238281e-09,7.4505805969238281e-09,none above fixed bound
+pmwr,5.5879354476928711e-09,5.5879354476928711e-09,none above fixed bound
+backtrader,0,0,none above fixed bound
+bt,3.3468881659209728,3.3468881659209728,2020-01-15 21:00:00+00:00
+zipline,-1.9647194370627403,-1.9652176275849342,2020-01-16 21:00:00+00:00
+pybroker,7.4505805969238281e-09,7.4505805969238281e-09,none above fixed bound

@@ -17,6 +17,7 @@ def main():
     for key in ("engine", "input", "out", "launch"):
         parser.add_argument("--" + key, required=True)
     parser.add_argument("--trace", action="store_true")
+    parser.add_argument("--probe", choices=["terminal"])
     args = parser.parse_args()
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=False)
@@ -33,6 +34,9 @@ def main():
     bars = pd.read_csv(args.input, float_precision="round_trip")
     bars["ts_utc"] = pd.to_datetime(bars.ts_utc, utc=True)
     input_end = time.perf_counter()
+    if args.probe=="terminal":
+        adapter.terminal_probe(bars,out)
+        return
     phase("preparation")
     prepared = adapter.prepare(bars, out)
     prep_end = time.perf_counter()
@@ -53,6 +57,8 @@ def main():
                           input_sec=input_end-imported if arm=="cold" else None,
                           preparation_sec=prep_end-input_end if arm=="cold" else None,
                           iteration_sec=finish-start, pid=os.getpid(), outputs="fills;equity;cash;asset_holdings"))
+        (out / "timing.json").write_text(json.dumps(times, indent=2), encoding="utf-8")
+        phase("record")
         for name, frame in result.items():
             if frame is not None:
                 frame.to_csv(out / (arm+"_"+name+".csv"), index=False, float_format="%.17g")

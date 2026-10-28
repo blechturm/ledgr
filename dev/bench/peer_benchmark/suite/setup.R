@@ -16,6 +16,10 @@ for (name in names(pins)) {
   install.packages(archive, lib = lib, repos = NULL, type = "source", INSTALL_opts = "--preclean")
   stopifnot(requireNamespace(name, quietly = TRUE))
 }
+file <- sub("^--file=","",grep("^--file=",commandArgs(FALSE),value=TRUE)[1L])
+lock <- read.csv(file.path(dirname(normalizePath(file)),"r_requirements.csv"))
+actual <- installed.packages()[lock$package,"Version"]
+stopifnot(identical(unname(actual),lock$version))
 write.csv(installed.packages(lib.loc = .libPaths())[, c("Package", "Version", "LibPath")],
   file.path(lib, "environment.csv"), row.names = FALSE)
 writeLines(capture.output(sessionInfo()), file.path(lib, "session.txt"))

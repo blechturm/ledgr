@@ -123,3 +123,37 @@ The larger worker and comparator use reserve; no helper is omitted, packed,
 or moved to another language to evade the cap. Measure collection/session
 extensions must fit the remaining reserve or stop for disposition. Python
 and PowerShell remain below their cumulative caps. Final close records actuals.
+
+## Budget disposition needed after the added ephemeral workflows (2026-10-29)
+
+Maintained R including executable Qmd chunks is now1277 lines (795 inherited).
+The existing future recipe/portfolio/PIT/count/generation allocation is494.
+The remaining concrete work through workstream5 needs these source allocations:
+
+| Existing allocated file | Additional forecast | Remaining responsibility |
+| --- | ---: | --- |
+| suite/records.R | 43 | Collect measured repetitions/phase memory and compare real timed native outputs with validation before ratios. |
+| suite/check.R | 24 | Clock/host/partial-row checks and exact canonical/spot-FIFO retained-output checks and guts. |
+| suite/run.R | 8 | Execute/count independent native session iterations and retain per-iteration economic controls. |
+| peer_suite.qmd executable R | 6 | Compact measured-time/memory figures and financial-difference magnitude. |
+| **Completion forecast** | **81** | Existing files only, no hidden helper. |
+
+Full-cut forecast:1277+81+494=1852, above the accepted1800 cap. Current source
+has not exceeded the cap. Further implementation stops for maintainer disposition
+under cut3 scope_and_budget. Proposed revised cap2000 gives148 reserve against
+this forecast. Other language caps and measurement limits stay unchanged.
+This is a proposal, not an accepted allowance. No check is dropped or packed to
+fit1800. The added public ephemeral/spot-FIFO rows were requested by the maintainer;
+they retain equity/returns and closed-trade PnL, and are separate workflow diagnostics.
+
+Maintainer disposition,2026-10-29: explicitly allowed2000 R lines. The1852
+forecast and148 reserve are now accepted; implementation may resume. Earlier
+1800-cap figures above are the historical cut allocation. All new workflow
+rows, per-process capture code and executable report code remain counted.
+
+Pre-measurement checkpoint: cumulative R including executable Qmd is1381;
+Python346; PowerShell409 including inherited157. Native
+control/clock collection now lives in the already allocated records.R and
+check.R. The494-line future-lane allocation still counts: combined R
+forecast1875 before the remaining session/check/report additions,
+under the accepted2000 cap. No source or frozen cut2 witness is excluded.
