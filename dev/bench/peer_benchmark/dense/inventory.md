@@ -1,10 +1,12 @@
 # Dense native oracle inventory (workstream 2)
 
 Candidate oracle freeze: **2499dc58**, product/recorder source **500b5f67**
-(R/src identical to **7879e8ba**). Intended independent reviewer:
-**clean-context Codex /root/ws2_review; acceptance pending**. No C1 consumption
-until its Type 1 review accepts this immutable commit. Expected bytes have
-not changed since the freeze. [Protocol](protocol.md) owns inputs/projections.
+(R/src identical to **7879e8ba**). Independent clean-context Codex
+**/root/ws2_review returned Type 1 PASS**, 2026-10-28, reviewed range
+7879e8ba..5fc65f47, and accepts **2499dc58** for C1's oracle prerequisite.
+The finding-free verdict is recorded in workstream 2's close_review in
+[tickets.yml](../../../../inst/design/ledgr_v0_2_3_spec_packet/tickets.yml).
+Expected bytes have not changed. [Protocol](protocol.md) owns inputs/projections.
 
 | Native arm | Fills | Exits | Diagnostic rows | State rows |
 | --- | ---: | ---: | ---: | ---: |
@@ -45,8 +47,10 @@ dense_dividend_state/run (opening/dividend/state), failures/run_abort
 (refusal). [Standalone implementer command/result](evidence/a0_implementer.txt)
 loads this pinned root, writes both output and agreement to scratch, and
 passes every frozen byte. [Agreement](evidence/a0_implementer_agreement.csv)
-preserves four already-recorded differences in 213 checks. The reviewer must
-independently rerun the whole A0 checker; no new driver invokes/imports it.
+preserves four already-recorded differences in 213 checks. The reviewer independently
+reran the whole A0 checker, nine-arm native check and all six guts, all PASS;
+its scratch original-selector probe independently reproduced the governance
+failure sensitivity. No new driver invokes/imports A0.
 
 Reproduce from any cwd (use a new scratch --out each time):
 

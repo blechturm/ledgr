@@ -9,3 +9,11 @@ Observed stdout (startup locale warnings omitted):
 a0 agreement: 213 checks, 4 differ (written to C:/Users/maxth/AppData/Local/Temp/ledgr-ws3-a0-implementer-agreement.csv)
 a0 check: PASS, every record is byte-identical
 Exit status: 0. This is a correctness check, not a measured performance clock.
+
+Independent clean-context Type 1 reviewer /root/ws2_review, 2026-10-28:
+Reviewed range: 7879e8ba..5fc65f47, oracle immutable since 2499dc58.
+Loaded root: C:/Users/maxth/ledgr-wt/ws3-peer-oracle; same native record environment.
+Reviewer standalone command:
+& 'C:/Program Files/R/R-4.6.1/bin/x64/Rscript.exe' --vanilla C:/Users/maxth/ledgr-wt/ws3-peer-oracle/dev/bench/v0_2_3_output_freeze/check.R --pkg=C:/Users/maxth/ledgr-wt/ws3-peer-oracle --records=C:/Users/maxth/ledgr-wt/ws3-peer-oracle/dev/bench/v0_2_3_output_freeze/records --out=C:/Users/maxth/AppData/Local/Temp/ledgr-ws2-review-a0-20261028a --agreement=C:/Users/maxth/AppData/Local/Temp/ledgr-ws2-review-a0-agreement-20261028a.csv
+Reviewer result: whole A0 passes byte-identically, 213 agreement checks with four already-recorded differences. Also reran native check and gut in ledgr-ws2-review-check-20261028a and ledgr-ws2-review-gut-20261028a under the same Temp directory; nine native arms exact, control passes and six intended corruptions fail. No oracle byte changes; no timing claim.
+Verdict: PASS; accepts 2499dc58 for C1's oracle prerequisite.
