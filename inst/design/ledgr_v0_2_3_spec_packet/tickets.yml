@@ -180,7 +180,7 @@ workstreams:
   - id: 2
     name: "Dense native deletion oracle (macro WS3)"
     cut: 2
-    status: "planned"
+    status: "open"
     depends_on_workstream: null
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "after LDG-3135, before C1 consumes the oracle", reason: "One claim: frozen native evidence detects unchanged-meaning economic differences, retains representation/state/refusal evidence and does not silently exempt known path differences. Rerun scratch diff, gut the observed surfaces, rerun the separate A0 invocation, check the three reference pointers and exact projection coverage, and verify no fixture/oracle/source identity was weakened. Also verify LDG-3138's small evidence-scan preparation and focused two-open-cut regression tests; it keeps cut 1 visible without changing cut 1."}
@@ -315,7 +315,7 @@ tickets:
   - id: "LDG-3134"
     title: "Run the native witnesses and freeze complete current outputs"
     workstream: 2
-    status: "planned"
+    status: "complete"
     priority: "P0"
     effort: "M"
     dependencies: ["LDG-3133"]
@@ -353,7 +353,10 @@ tickets:
       - "All seven fresh configurations execute with observed native evidence, including the cost/final-pulse control needed by the warning-suppression gut; three separate A0 reference controls retain exact input/table pointers and independent-check evidence. No missing/unexplained output or hand-narrated oracle."
       - "Full native evidence and exact projections are reviewable, include per-asset holdings and state/condition evidence, and name the actual source revision plus native identities."
       - "The two historical SMA arm pairs retain their separate outputs and first divergence evidence; no mapping or normalization turns their known differences into a pass."
-    evidence: []
+    evidence:
+      - "dev/bench/peer_benchmark/dense/oracles/20261028-pre-c1/summary.csv records nine successful native arms across seven fresh configurations, nonzero buys/exits where required and cost/final-pulse warning evidence; the separate whole A0 checker passed byte-identically with 213 cross-handler checks and four already-recorded differences."
+      - "dev/bench/peer_benchmark/dense/oracles/20261028-pre-c1/ retains complete native.rds and readable CSVs per arm, with exact RDS round trips, native snapshot/config identities and source/environment on 500b5f67 (R/src unchanged from 7879e8ba); its projection reproduces the independent scratch execution exactly. Intended reviewer is clean-context Codex /root/ws2_review, acceptance pending."
+      - "dev/bench/peer_benchmark/dense/oracles/20261028-pre-c1/historical_late_dense/fills.csv and historical_late_facts/fills.csv preserve 87 versus 89 fills; start arms retain 121 each with distinct stamps/diagnostics. No arm was normalized or refrozen to agree; LDG-3135 records first divergences and the immutable freeze SHA."
   - id: "LDG-3135"
     title: "Make the oracle reject corruption and hand it to C1"
     workstream: 2
