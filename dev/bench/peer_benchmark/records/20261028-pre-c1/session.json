@@ -1,0 +1,7 @@
+{
+    "attempt_limit_sec":  1200,
+    "harness_revision":  "1cd474aab7dc9b03b8da6ad64f739dff4e5bdf30",
+    "measurement_window_sec":  325.5443193,
+    "repetitions":  5,
+    "source_revision":  "891c23c85d97cf193083ed266276efb090722b4d"
+}

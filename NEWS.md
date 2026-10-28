@@ -1,3 +1,7 @@
+# ledgr 0.2.3 (development)
+
+- Added internal dense-oracle and public cold/warm baseline tooling with exact native economic checks; peer comparisons remain separate.
+
 # ledgr 0.2.2
 
 ## Upgrading from 0.2.1.0

@@ -411,7 +411,7 @@ tickets:
   - id: "LDG-3136"
     title: "Freeze public cold/warm timing boundaries and build the runner"
     workstream: 3
-    status: "in_progress"
+    status: "complete"
     priority: "P0"
     effort: "M"
     dependencies: ["LDG-3135"]
@@ -459,11 +459,14 @@ tickets:
       - "The installed product revision, two input shapes, seeds, SMA rule, required outputs, five cold/warm pairs, timers, host policy and limits are frozen before a baseline is promoted."
       - "The runner uses public ledgr_run and separate books, proves reuse is limited to unchanged native preparation, includes every required result in both clocks and records raw seconds at full precision."
       - "A record checker rejects missing/duplicate cells, non-finite/non-positive times, bad host/JIT/reuse provenance, incomplete/unexpected skips, absent required output/phase evidence and differing economic controls across cold/warm and the five processes; demonstrations cover a missing cell, invalid host, failed/censored execution and altered terminal asset quantity with times/equity unchanged. Six oracle and four timing corruptions total ten detectors."
-    evidence: []
+    evidence:
+      - "dev/bench/peer_benchmark/dense/timing_protocol.md and runner commit 1cd474aa froze exact source 891c23c8, both shapes/seeds, cold/warm endpoints, five pairs each, required outputs and host/resource policy before measurement; the installed-product small core first matched the frozen native transition economics."
+      - "dev/bench/peer_benchmark/records/20261028-pre-c1/record.rds records 20 public-run clocks with fresh books, same sealed snapshot, feature hydration inside each run, all required result objects and exact economic controls; raw.csv, per-process environments and installation transcript retain source/clock/JIT/reuse evidence."
+      - "dev/bench/peer_benchmark/records/20261028-pre-c1/gut_results.csv records all four intended corruptions rejected on the actual measured record while its control passes; timing_check.R checks complete schemas/cells, host/JIT/source/reuse, phases and lossless economic controls, including asset quantity with equity/times unchanged."
   - id: "LDG-3137"
     title: "Record and review the runtime baseline and route the remaining suite"
     workstream: 3
-    status: "planned"
+    status: "review_pending"
     priority: "P0"
     effort: "M"
     dependencies: ["LDG-3136"]
@@ -493,7 +496,10 @@ tickets:
       - "The committed baseline names exact inputs/source/toolchain/host and all five cold/warm pairs for both shapes; checker and its guts pass, or an explicitly linked maintainer disposition leaves readiness accurately incomplete."
       - "Documentation/NEWS and pipeline ownership agree with the fresh-harness scope and delayed old-peer-driver retirement; A0 stays independent, snapshot/config/store identity impact is none and no product/schema/dependency/example change is claimed."
       - "Workstream 3 close review accepts the measurement; the C1 readiness record points to both accepted workstream reviews and immutable oracle/baseline inputs, while every remaining suite obligation retains an owner."
-    evidence: []
+    evidence:
+      - "dev/bench/peer_benchmark/records/20261028-pre-c1/README.md reports medians/min/max for all five cold/warm pairs per shape, all valid/complete with no retries; the window was 325.5443 seconds. oracle_check.txt records the exact measured-revision nine-arm native rerun passing with an empty diff."
+      - "dev/bench/peer_benchmark/README.md, inst/design/manual/benchmark_methodology.qmd and its markdown view disclose fresh public clocks, exact internal controls and maintained legacy status; NEWS.md records tooling only. Snapshot/config/store identity impact is none; no product/dependency/API/example change or peer/speed claim."
+      - "dev/bench/peer_benchmark/records/20261028-pre-c1/README.md retains native oracle freeze 2499dc58 and all remaining WS4/WS8/WS5/peer/provisioning/report/retirement routes. Independent clean-context Codex /root/ws3_review close review is pending; cut 2 readiness remains open until accepted."
   - id: "LDG-3138"
     title: "Keep every open cut visible and preserve the prerequisite evidence"
     workstream: 2

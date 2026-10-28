@@ -1,7 +1,17 @@
 # Peer Parity And Performance Benchmark
 
-This is the current ledgr peer benchmark. It has two separate
-outputs:
+The fresh suite is under construction. Its first maintained component is the
+[dense native oracle](dense/inventory.md) and the
+[public cold/warm baseline](dense/timing_protocol.md). New compact timing
+records live under `records/<record-id>/`; full native oracle data lives under
+`dense/oracles/<record-id>/`. These internal records make no peer or speed claim.
+
+The commands and reports below belong to the **legacy peer driver**, which
+stays maintained until the replacement suite's coverage and consumers are
+reviewed. Existing commands remain supported; historical reports/records are
+preserved. A0 remains a separate regression harness and is not deprecated.
+
+The legacy driver has two separate outputs:
 
 - a parity benchmark: do peer engines agree with the ledgr canonical row?
 - a performance benchmark: how long did each local same-host row take under its

@@ -30,7 +30,7 @@ ledgr has two benchmark families:
 - **Self-profiling workload grid:** `dev/bench/shared/run_benchmarks.R`
   measures package-owned scenarios and splits durable run and sweep rows into
   setup, engine, results, fill-extraction, and per-fill surfaces.
-- **Peer benchmark:** `dev/bench/peer_benchmark/peer_benchmark.R` runs a shared
+- **Legacy peer benchmark:** `dev/bench/peer_benchmark/peer_benchmark.R` runs a shared
   SMA crossover fixture across ledgr surfaces and optional peers, then writes
   parity, performance, status, divergence, and environment artifacts. Each
   completed row separates reusable snapshot preparation, experiment setup,
@@ -65,7 +65,7 @@ experiments over one unchanged snapshot, the workflow interpretation is:
 workflow_total(N) = snapshot_prepare + N * warm_research_iteration
 ```
 
-The peer harness records these four measured phase fields:
+The legacy peer harness records these four measured phase fields:
 
 ```text
 snapshot_prepare_sec
@@ -98,6 +98,55 @@ Release-gate benchmark review asks:
 3. Are phase boundaries explicit?
 4. Is parity checked before performance is interpreted?
 5. Are public speed claims absent unless explicitly scoped?
+
+## Fresh Dense Oracle And Public-Run Baseline (v0.2.3)
+
+The fresh harness at `dev/bench/peer_benchmark/dense/` is the first component
+of the accepted peer-suite replacement. It uses public `ledgr_run()` and
+native result facts, with an exact lossless deletion oracle. A0 remains an
+independent check; the new driver never executes/imports it. The old peer
+driver remains maintained until the later full-suite replacement review.
+
+The new timing clocks differ from the legacy four-phase aggregate below:
+
+| Clock | Start | End / included work |
+| --- | --- | --- |
+| Process cold | Parent launches isolated R | Installed-package import/bootstrap, raw input IO, snapshot creation/sealing, new experiment, run, fills/equity/cash/terminal asset holdings |
+| Warm iteration | New experiment on the same unchanged sealed snapshot | New opening/book, feature declaration/hydration, run and the same required result materialization |
+
+Installation, ordinary package byte compilation and common synthetic input
+generation are outside both clocks. Cold is process-cold, not a claim of an
+empty OS disk cache. Warm retains loaded namespaces and first-use work but
+no precomputed feature payload or previous strategy/book state. Record
+writing, control validation, closing handles and inter-book gc are untimed.
+Phases include setup/run/results in both clocks, plus cold startup/import/
+input/snapshot and an explicit residual. Excluded warm preparation is NA,
+not an invented measured zero. Engine-only time remains diagnostic.
+
+The fixed baseline uses transition-only SMA5/10, seed 20260530, cash 1e7,
+zero cost/no risk and one-share positions: 12 x 90 is a fixed-overhead
+check, 500 x 1260 is the daily anchor. Five separate processes per shape
+run cold then independently reset warm. Shapes are counterbalanced across
+repetitions. High performance and actual inherited 0xFFFF masks are required;
+thread/JIT settings, background load and other-R checks are retained. There
+are no automatic retries or speed threshold; invalid/censored rows remain
+visible and leave readiness incomplete. Limits are 20 minutes per process
+and 90 minutes for the measured window.
+
+Each process retains native full-precision controls for fills, terminal cash/
+equity, all asset quantities, opening/state reset and snapshot/config hashes.
+Cold/warm and all repetitions must be identical before any future ratio.
+RDS is the lossless primary record; readable CSV times use 17 digits. A small
+row also checks the frozen native oracle; the large row is timing-only and
+is not a claim of full-path parity. Observed persisted strategy-state and
+equity rows report decision callbacks/pulses without timing instrumentation.
+
+See `dense/timing_protocol.md` for exact commands and endpoint definitions;
+`dense/timing_check.R --records=<record-dir> --gut` validates a record and
+demonstrates four timing failures. The six oracle corruptions remain separate.
+New timing records use `dev/bench/peer_benchmark/records/<id>/`; full native
+records use `dense/oracles/<id>/`. The complete peer suite and Quarto report
+remain required before any external parity, speed or memory claim.
 
 ## Record Generation Workflow
 

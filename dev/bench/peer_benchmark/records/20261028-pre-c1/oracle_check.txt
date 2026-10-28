@@ -1,0 +1,7 @@
+Measured product source: 891c23c85d97cf193083ed266276efb090722b4d
+Native oracle freeze: 2499dc58
+Loaded source root: C:/Users/maxth/AppData/Local/Temp/ledgr-ws3-oracle-source-891c23c8 (detached git worktree at measured revision)
+Command:
+& 'C:/Program Files/R/R-4.6.1/bin/x64/Rscript.exe' --vanilla C:/Users/maxth/ledgr-wt/ws3-peer-oracle/dev/bench/peer_benchmark/dense/check.R --pkg=C:/Users/maxth/AppData/Local/Temp/ledgr-ws3-oracle-source-891c23c8 --out=C:/Users/maxth/AppData/Local/Temp/ledgr-ws3-measured-revision-oracle-check
+Observed result: native recorder ran all nine arms; dense native check: PASS; nine native arms identical, A0 pointers resolve, scope unchanged. Exit status 0.
+This is a correctness check, not a timing clock. Environment/native config and types match the frozen oracle projections; source provenance names the exact measured revision.
