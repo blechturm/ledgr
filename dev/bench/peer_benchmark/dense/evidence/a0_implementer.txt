@@ -1,0 +1,11 @@
+Implementer independent A0 check, 2026-10-28.
+Loaded package root: C:/Users/maxth/ledgr-wt/ws3-peer-oracle
+Invocation started at 937de0b8; package R/src unchanged from 7879e8ba.
+Recorder/native source later committed at 500b5f67; no product files changed.
+Environment: Windows, R 4.6.1; full dependency versions in the native oracle RDS provenance.
+Command (standalone, outside the fresh runner/checker):
+& 'C:/Program Files/R/R-4.6.1/bin/x64/Rscript.exe' --vanilla C:/Users/maxth/ledgr-wt/ws3-peer-oracle/dev/bench/v0_2_3_output_freeze/check.R --pkg=C:/Users/maxth/ledgr-wt/ws3-peer-oracle --records=C:/Users/maxth/ledgr-wt/ws3-peer-oracle/dev/bench/v0_2_3_output_freeze/records --out=C:/Users/maxth/AppData/Local/Temp/ledgr-ws3-a0-implementer --agreement=C:/Users/maxth/AppData/Local/Temp/ledgr-ws3-a0-implementer-agreement.csv
+Observed stdout (startup locale warnings omitted):
+a0 agreement: 213 checks, 4 differ (written to C:/Users/maxth/AppData/Local/Temp/ledgr-ws3-a0-implementer-agreement.csv)
+a0 check: PASS, every record is byte-identical
+Exit status: 0. This is a correctness check, not a measured performance clock.
