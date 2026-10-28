@@ -4,7 +4,11 @@ The fresh suite is under construction. Its first maintained component is the
 [dense native oracle](dense/inventory.md) and the
 [public cold/warm baseline](dense/timing_protocol.md). New compact timing
 records live under `records/<record-id>/`; full native oracle data lives under
-`dense/oracles/<record-id>/`. These internal records make no peer or speed claim.
+`dense/oracles/<record-id>/`. The [pre-C1 baseline](records/20261028-pre-c1/README.md)
+is accepted at **9137a722** after independent Codex Type 1 PASS, recorded in
+workstream 3's `tickets.yml` close_review; its README's candidate label is the
+historical capture status. Native oracle **2499dc58** is also accepted. These
+internal records make no peer or speed claim; the rest of the suite is uncut.
 
 The commands and reports below belong to the **legacy peer driver**, which
 stays maintained until the replacement suite's coverage and consumers are

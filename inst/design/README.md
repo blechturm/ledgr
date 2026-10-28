@@ -8,8 +8,9 @@ This file does not create package behavior, accept a decision or authorize
 implementation.
 Current packet: [ledgr v0.2.3](ledgr_v0_2_3_spec_packet/README.md).
 Cuts 1 (one output handler) and 2 (WS3 dense oracle/current-tree timing) were
-accepted on 2026-10-28. The packet's `tickets.yml` is their sole ticket and
-sequencing authority; acceptance does not claim implementation.
+accepted on 2026-10-28. Cut 2 closed after independent Type 1 PASS for its
+native oracle and runtime baseline; the remaining peer suite is still uncut.
+The packet's `tickets.yml` is the sole ticket and sequencing authority.
 
 Use this page to identify the shortest authoritative route. Do not infer
 authority from a filename, version number, modification date or proximity to

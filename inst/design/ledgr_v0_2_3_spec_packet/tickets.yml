@@ -17,7 +17,7 @@ cuts:
   - id: 2
     name: "WS3 dense oracle and current-tree timing"
     cut: "2026-10-28"
-    status: "open"
+    status: "closed"
     accepted: "2026-10-28 by the maintainer, revision 3.1, after independent Claude reviews and application of the fresh-harness review's exact N1/N2 patches. Acceptance adopts the fresh peer harness/independent A0 direction, N1's implementer-plus-reviewer execution variant, and the stated scope, budget and retirement gates. Implementation begins with LDG-3138; this acceptance commits the supporting RFC and probe evidence."
     opening: >-
       Written by Codex at the maintainer's request, 2026-10-28. This cut owns
@@ -152,6 +152,8 @@ cuts:
           update the manual when first implemented; complete accepted suite
           and reproducible self-contained Quarto report precede external claims.
         gate: "Release-wide and publication gate, not cut-2 closure or a C1 prerequisite. Remaining lane work is uncut; this is ownership, not an executable implementation ticket."
+    close_review: "Closed 2026-10-28 after both finding-free independent Codex Type 1 close reviews. Workstream 2 accepts native oracle freeze 2499dc58; workstream 3 accepts baseline 9137a722 over reviewed range 891c23c8..9137a722. C1's two evidence prerequisites are satisfied; product deletion still needs its own accepted WS4 cut. Snapshot/config/store identity impact none; no product/API/dependency change. Actual review count: three cut-stage Claude invocations (initial, focused re-review, maintainer-directed fresh-harness review) plus one Codex close review per workstream = 5/6 completed tickets = 0.833, measured not gated. Implementation close reviews had zero findings/correction rounds and no further design decision turns. Measured baseline: ten processes, twenty valid clocks, zero failed/censored/rejected attempts, zero automatic retries. Independent reruns: WS2 native/guts/whole A0/governance; WS3 record checker/guts/measured-source native oracle/extra unpromoted installed worker. Development failures and rejection reasons remain in the inventory and cut-review records. No batch evidence essay."
+
 review_gate:
   status: "retired"
   authority: "inst/design/rfc/rfc_governance_lifecycle_v0_2_2_synthesis.md Section 5, accepted 2026-10-14"
@@ -188,10 +190,12 @@ workstreams:
   - id: 3
     name: "Current-tree public-run runtime baseline (macro WS3)"
     cut: 2
-    status: "open"
+    status: "complete"
     depends_on_workstream: 2
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "after LDG-3137, before C1 consumes the timing baseline", reason: "One claim: complete reproducible baseline clocks include real public execution and required results under declared preparation, host and repeat policies. Inspect timer boundaries, installed source identity, per-process economic controls, raw repetitions, JIT/reuse and censoring; run the record checker and its guts. Review the benchmark manual, README and NEWS diffs against those implemented clocks and labels. Do not rank tiny fixtures, require a speedup or certify future peer comparisons."}
+    close_review: "PASS on 2026-10-28, independent clean-context Codex /root/ws3_review, range 891c23c8..9137a722; accepts immutable baseline 9137a722 for C1's timing prerequisite. All 20 clocks/native controls validate; four timing guts detect intended failures; the measured-source nine-arm oracle has an empty diff; an extra unpromoted installed worker reproduces controls with independently reset cold/warm runs. Clock/source/install/host/JIT/reuse/limit/docs and remaining routes satisfy the accepted brief. Finding-free PASS requires no separate report under rfc_cycle.md. One independent close-review invocation, zero correction rounds; two tickets complete. The oracle freeze remains 2499dc58."
+
 tickets:
   - id: "LDG-3126"
     title: "Activate the v0.2.3 ticket authority"
@@ -466,7 +470,7 @@ tickets:
   - id: "LDG-3137"
     title: "Record and review the runtime baseline and route the remaining suite"
     workstream: 3
-    status: "review_pending"
+    status: "complete"
     priority: "P0"
     effort: "M"
     dependencies: ["LDG-3136"]
@@ -499,7 +503,7 @@ tickets:
     evidence:
       - "dev/bench/peer_benchmark/records/20261028-pre-c1/README.md reports medians/min/max for all five cold/warm pairs per shape, all valid/complete with no retries; the window was 325.5443 seconds. oracle_check.txt records the exact measured-revision nine-arm native rerun passing with an empty diff."
       - "dev/bench/peer_benchmark/README.md, inst/design/manual/benchmark_methodology.qmd and its markdown view disclose fresh public clocks, exact internal controls and maintained legacy status; NEWS.md records tooling only. Snapshot/config/store identity impact is none; no product/dependency/API/example change or peer/speed claim."
-      - "dev/bench/peer_benchmark/records/20261028-pre-c1/README.md retains native oracle freeze 2499dc58 and all remaining WS4/WS8/WS5/peer/provisioning/report/retirement routes. Independent clean-context Codex /root/ws3_review close review is pending; cut 2 readiness remains open until accepted."
+      - "dev/bench/peer_benchmark/records/20261028-pre-c1/README.md retains native oracle freeze 2499dc58 and all remaining WS4/WS8/WS5/peer/provisioning/report/retirement routes. Independent clean-context Codex /root/ws3_review returned finding-free PASS over 891c23c8..9137a722 and accepts baseline 9137a722; its measured-source native rerun and extra installed worker pass. Both accepted workstream close reviews now satisfy the C1 evidence prerequisite and close cut 2; the remaining suite gate stays open."
   - id: "LDG-3138"
     title: "Keep every open cut visible and preserve the prerequisite evidence"
     workstream: 2
