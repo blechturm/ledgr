@@ -2,7 +2,7 @@
 
 Accepted with cut 3 revision 2 by the maintainer on 2026-10-28. This is its
 source allocation, not a second sequence. `tickets.yml` owns every dependency
-and acceptance condition. Implementation remains unstarted.
+and acceptance condition. Workstream 4 implementation is in progress.
 Maintainer, 2026-10-28: explicitly allowed the concrete 1639-line cumulative
 R estimate to exceed the former 1500 allowance. The cut records an 1800-line
 cap (161 reserve), not a per-file reset. No packing or moving R logic into
@@ -112,3 +112,14 @@ unchanged economics exactly; only already-decided owning-cut field changes
 are allowed. The accepted all-consumer inventory and workstream-8 review are
 hard prerequisites of LDG-3152. WS4 reruns may use their correct old generation
 before WS5; WS8 final runs must use the fully migrated one.
+
+## Workstream 4 implementation allocation check
+
+The minimal native interfaces have now executed for all six peers. Current
+maintained R plus executable report chunks: 1265 lines before measurement
+collection; remaining unimplemented recipe/portfolio/PIT/count/generation
+allocations total494. Combined current forecast1759, under1800 with41 reserve.
+The larger worker and comparator use reserve; no helper is omitted, packed,
+or moved to another language to evade the cap. Measure collection/session
+extensions must fit the remaining reserve or stop for disposition. Python
+and PowerShell remain below their cumulative caps. Final close records actuals.

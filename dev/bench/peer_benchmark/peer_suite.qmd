@@ -1,0 +1,113 @@
+---
+title: "ledgr and its peers"
+subtitle: "Native results, research time and memory"
+format:
+  html:
+    embed-resources: true
+    toc: false
+    theme: cosmo
+    code-fold: true
+params:
+  record: null
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+```{r}
+base <- dirname(normalizePath(knitr::current_input(dir=TRUE),winslash="/"))
+source(file.path(base,"suite/records.R"))
+id <- params$record
+if(is.null(id) || !grepl("^[A-Za-z0-9_-]+$",id)) stop("Supply one explicit -P record:<id>")
+r <- readRDS(file.path(base,"records",id,"suite.rds"))
+suite_validate(r,id)
+```
+
+::: {.callout-note}
+**Preliminary ? qualification evidence, not a public performance claim.**
+This report names the native result differences. It never treats matching
+trade counts as matching results. The complete suite and release reruns
+remain prerequisites for external performance claims.
+:::
+
+## What has actually run
+
+```{r}
+knitr::kable(r$coverage[c("engine","required","executed","trade_balance_agreement","decision_only_agreement","classified_residual")],caption=paste("Record",r$id,"?",r$date,"? product",r$product))
+```
+
+Each denominator includes every predeclared assignment for that engine,
+including the later lanes. ?Classified residual? is a completed observation,
+not an agreement pass. The ledgr row is the reference, not a peer-agreement vote.
+
+## Research time
+
+```{r}
+if(nrow(r$timings)) knitr::kable(r$timings) else cat("Headline and scaling timings have not been promoted. Small qualification clocks are deliberately excluded.")
+```
+
+Only rows with matching decisions, trades, balances, required outputs and
+lifecycle boundaries may have a speed ratio. Absolute diagnostic runtimes
+remain separately labelled when those conditions fail. Cold includes process
+launch, imports, native input preparation and first-use compilation; warm
+starts a fresh experiment/book on unchanged prepared native data.
+
+## Memory
+
+```{r}
+if(nrow(r$memory)) knitr::kable(r$memory) else cat("No measured peer memory rows have been promoted.")
+```
+
+One sampler observes each engine?s whole descendant tree, at a target 250 ms
+interval. Peaks are sampled lower bounds. Summed working sets include shared
+pages; they are not unique physical memory. Retained baseline, preparation
+and warm peaks are separate. A real allocating-child corruption checks attribution.
+
+## Do the native results agree?
+
+```{r}
+knitr::kable(r$comparisons[c("engine","agreement","reason")])
+```
+
+<details>
+<summary>Rule, precision and interpretation</summary>
+
+All peers receive the same public synthetic OHLC inputs, normalized once to
+eight decimal places with ledgr?s existing snapshot-adapter rule. Start with USD10m
+cash and no positions. On two consecutive usable closes, enter one share when
+SMA5 crosses above SMA10; exit on the reverse. No entry is inferred from the
+first usable score. Unknown scores hold. Native engines own every order,
+fill and balance; no adapter simulates accounting or moves a target in time.
+
+The first raw-input qualification exposed different input precision. The
+maintainer approved a common eight-decimal fixture before the new qualification.
+The fixed numeric bounds are unchanged. Zipline?s native daily bundle still
+has its own price precision; that residual remains visible.
+PMwR?s native journal price and its OHLC execution/wealth path are checked
+separately. A reported trade count alone cannot establish equivalence.
+
+This is synthetic workload evidence, not an investment-performance backtest.
+It does not establish that peers lack point-in-time capabilities. Portfolio,
+PIT and authoring lanes are separate from the currently executed scope.
+
+```{r}
+knitr::kable(r$comparisons,digits=12)
+```
+
+</details>
+
+<details>
+<summary>Reproduce and inspect the evidence</summary>
+
+The record is selected explicitly; there is no ?latest? fallback. Rendering
+reads this committed compact evidence only: it does not install packages,
+fetch data or run a benchmark. Native source pins and numeric/lifecycle
+contracts are in `suite/protocol.md`; assignments are in `suite/assignments.csv`.
+Environment and full-native record pointers accompany the selected record.
+
+```{r}
+knitr::kable(r$provenance)
+```
+
+</details>

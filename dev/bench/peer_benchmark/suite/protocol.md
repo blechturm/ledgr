@@ -1,0 +1,138 @@
+# Cut 3 workstream 4: frozen native contract
+
+Accepted authority: tickets.yml cut 3, LDG-3139--3143; synthesis D1--D11.
+Frozen before peer comparative outcomes. Source product 891c23c8 (installed
+public ledgr, R/src identical to cut acceptance 8e3ec0d8). Fresh suite only;
+no legacy/A0 executable adapter is sourced or copied. Frozen cut-2 witnesses stay intact.
+
+## Common rule and inputs
+
+Public ledgr_sim_bars(seed=20260530, start=2020-01-01, prefix=P), daily
+weekdays at 21:00 UTC. Qualification 12 instruments x90 pulses; headline
+500x1260. Raw OHLC/volume unchanged; cash USD10,000,000, initially flat,
+zero fees/slippage/risk, desired quantity zero or one. Native SMA5 and SMA10
+of closes. First usable pair seeds state without trading; enter only on a
+subsequent usable transition from fast<=slow to fast>slow, exit on reverse.
+Unknown scores keep holdings. Signal known at close; ledgr fills next input
+bar open and marks that recording pulse's next-open position at its current
+close (native dense behavior). Final-pulse orders have no next-bar fill.
+This native alignment is compared explicitly, never restamped into parity.
+
+OHLC/session keys are (ASCII instrument ID, exact UTC input pulse).
+Peer calendar labels must map by an explicit date/time join, with equal
+sets and unique keys; no positional zip. The custom Zipline weekday calendar
+is a synthetic input calendar, not an exchange-calendar claim. No target lag,
+adapter fill/funding/accounting or silent forced final liquidation.
+Native outputs: signed fills with native execution UTC, decision UTC where
+native evidence proves it, event order, ID, quantity, price, fee; per-pulse
+equity/cash and asset holdings. Qualification additionally retains native
+scores, usable masks and sparse entry/exit intent. Pure keyed projections
+of native output are allowed; adapter accounting is not.
+
+## Numeric contract (fixed before outcomes)
+
+u=2^-53; gamma(k)=k*u/(1-k*u); k*u<1; scalar test abs(a-b)<=A+R*max(abs(a),abs(b)).
+Keys, masks, decisions, quantities and sessions exact, fees exactly zero.
+R=8*u throughout. Price A=8*u USD. SMA A=gamma(8*S+64)*max(1,max(abs(close)))
+USD; S=input pulses. Cash/equity A=gamma(8*F+8*H+64)*(initial_cash + sum(abs(native
+fill notionals)) + fees + held marks) USD; F=exact agreed fill count,H=max held IDs.
+Native arithmetic/output precision must fit before claiming equivalence.
+NA masks exact, nonfinite nonmissing values refuse. No widened bound,
+percentage-of-capital tolerance, near-tie exclusion or different-trade tolerance.
+First divergence order: scores/masks, intent, fills/sessions/order, holdings,
+cash, equity. Same decisions only and same trades/balances are disjoint;
+only fully matched economics AND lifecycle/output clocks yield ratios.
+
+## Measurement
+
+Five isolated processes per engine/shape; rotated then reversed engine order.
+Cold launch/import/common input IO/native reusable preparation/first-use through
+materialized fills,equity,cash,asset holdings. Warm new independent book,
+experiment setup/run/materialization on unchanged prepared native data.
+No reusable indicator/signal payload; validation tracing is outside timing,
+with exact within-engine economic equality required. All first-use JIT is cold;
+actual warmed process is reused. Installation/common simulation outside clocks.
+Phase marker: import, input, preparation, cold, retained, warm, complete.
+One descendant-tree sampler,250ms,working set/private bytes; retain baseline
+and phase peaks. Sampled lower bounds; working-set sums include shared pages,
+not unique physical memory. Observe descendant P-core affinity and threads.
+High performance/P-core0xFFFF, single external math threads, idle host,
+background CPU recorded; invalid host stops its window.20min/attempt,
+240min dense lane total,no automatic retry; preserve failed/censored attempts,
+mark remaining repetitions explicitly. No optimization round.
+
+## Public native workflow sources and pins
+
+- PMwR1.3-0: https://search.r-project.org/CRAN/refmans/PMwR/html/btest.html
+  OHLC list,lag1,trade.at.open,Portfolio,Time,Globals,journal/native histories.
+- quantstrat1114e4a1a8a3b68d2fb7a62b52d743cbc5e4b39f:
+  https://github.com/braverock/quantstrat/blob/1114e4a1a8a3b68d2fb7a62b52d743cbc5e4b39f/README.md
+  strategy/add.indicator/add.signal/add.rule/applyStrategy; ruleSignal prefer Open.
+- backtrader1.9.78.123: https://www.backtrader.com/docu/order-creation-execution/order-creation-execution/
+  native SMA,Strategy.next,market order,broker/notify_order.
+- bt1.4.1: https://pmorissette.github.io/bt/docs/source/overview.html
+  Algo/Strategy/Backtest,Security.transact for quantity sizing,native current-close execution.
+- zipline-reloaded3.2.1: https://zipline.ml4trading.io/bundles.html and
+  https://zipline.ml4trading.io/api-reference.html ; native bundle,history/order_target,
+  native daily execution observed before limitation classification.
+- PyBroker2.0.2: https://www.pybroker.com/en/latest/reference/pybroker.strategy.html
+  and https://www.pybroker.com/en/latest/reference/pybroker.config.html ;
+  Strategy/add_execution,delay1,PriceType.OPEN,unrounded result/fill prices.
+
+Python3.12.13 shared environment resolved all four pins and imported them
+successfully; separate environments are unnecessary on this tested resolution.
+R peers use isolated temporary library; upstream FinancialInstrument/blotter
+pins in setup.R. Full transitive environment is frozen after qualification.
+
+## Scope, source budget and report
+
+cut3_peer_suite_file_plan.md allocates every source; cumulative caps unchanged.
+Actual minimal native interfaces are qualified before any expected records.
+No new/unallocated helper; new estimate/actual cap overrun stops for disposition.
+Assignment CSV includes every lane and peer, including seven authoring rules;
+missing peers remain in required denominators. Preliminary HTML reads one
+explicit committed record, offline,never benchmarks/installs. False equivalence,
+omitted peer and wrong record selector must fail. Full-suite readiness remains
+with later workstreams; no external claim or legacy retirement here.
+
+## Maintainer amendment: common native price precision, 2026-10-28
+
+Accepted after the first raw-input qualification: round OHLC and volume to
+8 decimal places once with R round(x,8), before giving the common fixture to
+any engine. This is ledgr's existing snapshot-adapter normalization
+(R/snapshot_adapters.R:123--127), not a change to execution or tolerances.
+For scaling apply it after low-floor repair and 100+log(price). Preserve
+lossless CSV numbers. The raw qualification record remains historical;
+freeze/rerun the normalized qualification before headline clocks. The native
+cut-2 oracle and baseline remain byte-for-byte unchanged. Native precision or
+execution differences that remain are classified without any adapter fix.
+
+## Qualified projection and lifecycle details
+
+Full per-pulse ledgr holdings materialize inside the clock by a SQL running
+sum over native FILL quantities, then an ASOF join to native snapshot bars;
+terminal quantities must equal public ledgr_state_reconstruct. This is native
+ledger extraction, not an adapter filling, cash or PnL engine. Other engines
+materialize their native per-pulse position histories; Zipline's documented
+held-position lists are sparse, so absent entries mean no native holding.
+Quantstrat cash projects native account End.Eq minus native portfolio Net.Value;
+no trade is replayed by the adapter. Extra native initial-account rows before
+input start are disclosed and outside the keyed comparison window.
+
+Fill tables project into chronological execution-session order, preserving
+native within-pulse order. Cross-peer checks never reorder a pulse by asset
+ID to create agreement. Intents compare full desired-quantity timelines on
+the common decision window through the penultimate input pulse (PMwR does
+not invoke a final close signal without a following execution bar). Expanding
+a native desired quantity through holds is only a decision-trace projection;
+it creates no fill, cash, funding or execution delay.
+
+Clocks use a monotonic process timer; cold adds observed UTC process startup.
+The adapter return boundary includes native book/connection close where the
+adapter performs it. Record writing and explicit between-book collection are
+outside clocks. First-use process state is warm; OS/filesystem or persistent
+Numba cache coldness is not claimed. Hash seed0 and external math/Numba
+threads1 are fixed before launch; loaded DuckDB threads are observed, not
+changed through a private connection policy. Python requirements.lock captures
+the tested complete shared environment. Source/product versions and raw attempts
+are retained; no favourable retry is permitted for measured rows.

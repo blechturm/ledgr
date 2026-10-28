@@ -233,6 +233,14 @@ cuts:
       scores/selection/intent separately if tracing perturbs clocks and prove validation/timed
       economics agree. No adapter fills/funding/accounting, target lag or restamping; first
       divergence is keyed by ID/UTC, never positional rows.
+    fixture_amendment: >-
+      Maintainer accepted on 2026-10-28 after native qualification exposed snapshot
+      normalization: common peer inputs round OHLC and volume to eight decimal places once
+      before any engine receives them, using R's existing snapshot-adapter rule. Apply after
+      the declared scaling transformation. Preserve exact round-trip serialization and verify
+      native ingestion. This amends raw-input wording for peer fixtures only; no tolerance
+      widening, target lag, engine accounting patch or change to frozen cut-2 data. Historical
+      raw qualification remains labelled and cannot supply current agreement or ratios.
     numeric_contract: >-
       Ledgr internal/oracle/generation checks stay lossless identical. Peer decisions,
       masks/NA locations, keys, sessions, quantities and selections are exact; zero-cost fees

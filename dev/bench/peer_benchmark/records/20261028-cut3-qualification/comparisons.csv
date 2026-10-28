@@ -1,0 +1,7 @@
+"engine","score_mask","score_bound","max_score_difference","score_agreement","discrete_above_agreement","fill_order_agreement","quantity_agreement","max_price_difference","price_agreement","agreement","reason","ratio_eligible"
+"quantstrat",TRUE,1.03489215534244e-11,3.65191965556733e-09,FALSE,TRUE,FALSE,TRUE,4.95840879466414e-09,FALSE,"classified residual","Native score precision exceeds the fixed bound; no agreement or ratio claim",FALSE
+"pmwr",TRUE,1.03489215534244e-11,3.65191965556733e-09,FALSE,TRUE,TRUE,TRUE,3.03996444379021,FALSE,"classified residual","Native score precision exceeds the fixed bound; no agreement or ratio claim",FALSE
+"backtrader",TRUE,1.03489215534244e-11,3.65186281214847e-09,FALSE,TRUE,TRUE,TRUE,4.95840879466414e-09,FALSE,"classified residual","Native score precision exceeds the fixed bound; no agreement or ratio claim",FALSE
+"bt",TRUE,1.03489215534244e-11,3.65184860129375e-09,FALSE,TRUE,FALSE,FALSE,NA,FALSE,"classified residual","Native score precision exceeds the fixed bound; no agreement or ratio claim",FALSE
+"zipline",TRUE,1.03489215534244e-11,0.0003576599999775,FALSE,TRUE,TRUE,TRUE,3.04025593,FALSE,"classified residual","Native score precision exceeds the fixed bound; no agreement or ratio claim",FALSE
+"pybroker",TRUE,1.03489215534244e-11,3.65184860129375e-09,FALSE,TRUE,FALSE,TRUE,4.95840879466414e-09,FALSE,"classified residual","Native score precision exceeds the fixed bound; no agreement or ratio claim",FALSE
