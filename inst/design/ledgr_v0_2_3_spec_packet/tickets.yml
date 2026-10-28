@@ -188,7 +188,7 @@ workstreams:
   - id: 3
     name: "Current-tree public-run runtime baseline (macro WS3)"
     cut: 2
-    status: "planned"
+    status: "open"
     depends_on_workstream: 2
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "after LDG-3137, before C1 consumes the timing baseline", reason: "One claim: complete reproducible baseline clocks include real public execution and required results under declared preparation, host and repeat policies. Inspect timer boundaries, installed source identity, per-process economic controls, raw repetitions, JIT/reuse and censoring; run the record checker and its guts. Review the benchmark manual, README and NEWS diffs against those implemented clocks and labels. Do not rank tiny fixtures, require a speedup or certify future peer comparisons."}
@@ -411,7 +411,7 @@ tickets:
   - id: "LDG-3136"
     title: "Freeze public cold/warm timing boundaries and build the runner"
     workstream: 3
-    status: "planned"
+    status: "in_progress"
     priority: "P0"
     effort: "M"
     dependencies: ["LDG-3135"]
