@@ -1,0 +1,8 @@
+engine,shape,native_directory,native_capture,product,qualification_clocks_promoted
+ledgr,500x1260,C:/Users/maxth/AppData/Local/Temp/ledgr-peer-suite-cut3-large-validation-1/500x1260_ledgr_01,CSV; own reader pinned at 1acdb21b,891c23c8,False
+quantstrat,500x1260,C:/Users/maxth/AppData/Local/Temp/ledgr-peer-suite-cut3-large-validation-1/500x1260_quantstrat_01,CSV; own reader pinned at 1acdb21b,891c23c8,False
+pmwr,500x1260,C:/Users/maxth/AppData/Local/Temp/ledgr-peer-suite-cut3-large-validation-1/500x1260_pmwr_01,CSV; own reader pinned at 1acdb21b,891c23c8,False
+backtrader,500x1260,C:/Users/maxth/AppData/Local/Temp/ledgr-peer-suite-cut3-large-validation-1/500x1260_backtrader_01,CSV; own reader pinned at 1acdb21b,891c23c8,False
+bt,500x1260,C:/Users/maxth/AppData/Local/Temp/ledgr-peer-suite-cut3-large-validation-1/500x1260_bt_01,CSV; own reader pinned at 1acdb21b,891c23c8,False
+zipline,500x1260,C:/Users/maxth/AppData/Local/Temp/ledgr-peer-suite-cut3-large-validation-remaining/500x1260_zipline_01,CSV; own reader pinned at 1acdb21b,891c23c8,False
+pybroker,500x1260,C:/Users/maxth/AppData/Local/Temp/ledgr-peer-suite-cut3-large-validation-remaining/500x1260_pybroker_01,CSV; own reader pinned at 1acdb21b,891c23c8,False
