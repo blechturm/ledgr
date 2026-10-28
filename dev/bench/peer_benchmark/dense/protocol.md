@@ -53,7 +53,7 @@ close_day5=FALSE, last_bar_qty=3; a fresh target function expresses this case.
 ## Native surfaces and exact comparison
 
 Read-only DBI extraction of native runs, ledger_events, strategy_state,
-equity_curve, run_diagnostics and run_completion; public ledgr_results fills
+equity_curve, run_diagnostics, run_completion and run_provenance; public ledgr_results fills
 and trades; public ledgr_state_reconstruct positions, cash, pnl, equity.
 Capture emitted warning classes/messages (including final-pulse no-fill).
 Features are not a durable results table in this product: native config
@@ -82,7 +82,7 @@ economics. Terminal quantities are supplemented by the complete native ledger.
 Representation projection also compares the complete frames in their native
 sequence: execution stamps, diagnostics (diagnostic_seq), completion, warning
 order/classes/messages, event IDs, every payload and schema attribute.
-Only runs.created_at_utc is omitted; runs.config_json is parsed to remove
+Only runs.created_at_utc and run_provenance.created_at_utc are omitted; runs.config_json is parsed to remove
 exactly db_path and data.snapshot_db_path. All other config fields/hashes
 and run metadata are checked. Originals remain stored. No numeric tolerance,
 NA/Inf normalization, timestamp mapping or cross-arm equality is permitted.
