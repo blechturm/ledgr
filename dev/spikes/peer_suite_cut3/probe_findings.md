@@ -28,3 +28,16 @@ records on spike/strategy-grammar are historical inputs, not current fills.
 ```powershell
 & 'C:/Program Files/R/R-4.6.1/bin/x64/Rscript.exe' --vanilla C:/Users/maxth/ledgr-wt/ws3-peer-oracle/dev/spikes/peer_suite_cut3/check.R
 ```
+
+Revision after cut review P1: `scaling_probe.R` generates all four declared
+shapes. First repair only the synthetic low floor with min(low,open,close),
+then apply the common geometry price map 100+log(price) to OHLC. All 8,395,200
+stress bars are positive/valid; 197,574 raw rows needed the low-floor repair.
+For a per-ID interleaved open/close path, G=I*max(price), V=total absolute
+variation. One-unit zero-fee inventory plus all round-trip losses is bounded
+by G+V; every shape passes 2*(G+V)<cash1e7. Stress bound is 266,935.278,
+well below the fixed cash. This is input qualification, not native trades,
+performance, a new generator or a C1 failure. Dense headline inputs stay raw.
+`check.R --scaling` reproduces the small summary into scratch and diffs it;
+no 8-million-row dataset is committed. Full numeric values are in
+scaling_inputs.rds and readable scaling_inputs.csv.

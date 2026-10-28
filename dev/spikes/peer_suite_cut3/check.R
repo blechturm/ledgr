@@ -16,3 +16,11 @@ status <- system2(r, c("--vanilla", shQuote(file.path(base, "probe.R")), shQuote
 stopifnot(status != 0L, nrow(readRDS(file.path(gut, "rank.rds"))$fills) == 0L,
   identical(before, scope()))
 cat("Planning probe: exact scratch diff PASS; executed flat-target gut removes rank fills and fails.\n")
+
+if ("--scaling" %in% commandArgs(TRUE)) {
+  scaling <- tempfile("cut3-scaling-check-")
+  status <- system2(r,c("--vanilla",shQuote(file.path(base,"scaling_probe.R")),shQuote(scaling)))
+  stopifnot(status==0L,identical(readRDS(file.path(base,"evidence/scaling_inputs.rds")),
+    readRDS(file.path(scaling,"scaling_inputs.rds"))),identical(before,scope()))
+  cat("Scaling input qualification: exact scratch summary diff PASS.\n")
+}
