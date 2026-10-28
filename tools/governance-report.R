@@ -1090,8 +1090,13 @@ governance_scan_ticket_evidence <- function(root, current_packet) {
   if (!any(!is.na(cut_ids))) {
     governance_abort("current packet tickets.yml has no numbered cut")
   }
-  current_cut <- packet$cuts[[which.max(cut_ids)]]
-  workstreams <- as.integer(unlist(current_cut$workstreams))
+  active <- vapply(packet$cuts, function(cut) {
+    status <- if (is.null(cut$status)) "" else tolower(as.character(cut$status))
+    !identical(status, "closed")
+  }, logical(1L))
+  workstreams <- unique(as.integer(unlist(lapply(
+    packet$cuts[active], function(cut) cut$workstreams
+  ))))
   lines <- governance_read_lines(path)
   findings <- list()
   for (ticket in packet$tickets) {

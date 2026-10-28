@@ -1072,3 +1072,47 @@ testthat::test_that("[LTB-0275] horizon classification drift stays report-only a
     1L
   )
 })
+
+
+testthat::test_that("[LTB-0273] evidence scanning covers every nonclosed cut", {
+  root <- normalizePath(testthat::test_path("..", ".."), winslash = "/")
+  tool <- file.path(root, "tools/governance-report.R")
+  testthat::skip_if_not(file.exists(tool), "source-only governance tool")
+  guard <- new.env(parent = globalenv())
+  sys.source(tool, guard)
+  scratch <- tempfile("open-cut-scan-")
+  dir.create(scratch)
+  on.exit(unlink(scratch, recursive = TRUE), add = TRUE)
+  ticket <- function(id, stream, status, evidence) list(
+    id = id, workstream = stream, status = status,
+    acceptance = list("The evidence is complete."), evidence = evidence
+  )
+  scan <- function(lower_status = "open", bad_lower = TRUE,
+                   bad_higher = FALSE, ticket_status = "complete") {
+    good <- list("tools/governance-report.R:1072 records the completed evidence scan.")
+    packet <- list(
+      cuts = list(
+        list(id = 1L, status = lower_status, workstreams = list(1L)),
+        list(id = 2L, status = "proposed", workstreams = list(2L, 3L))
+      ),
+      tickets = list(
+        ticket("LOWER", 1L, ticket_status, if (bad_lower) list("bad") else good),
+        ticket("HIGHER", 2L, "review_pending", if (bad_higher) list() else good),
+        ticket("THIRD", 3L, "complete", good)
+      )
+    )
+    yaml::write_yaml(packet, file.path(scratch, "tickets.yml"))
+    guard$governance_scan_ticket_evidence(scratch, ".")
+  }
+  for (status in c("complete", "review_pending")) {
+    findings <- scan(ticket_status = status)
+    testthat::expect_true(any(findings$kind == "malformed_ticket_evidence" &
+      findings$target == "LOWER:evidence:1"))
+  }
+  both <- scan(bad_higher = TRUE)
+  testthat::expect_true(any(both$target == "LOWER:evidence:1"))
+  testthat::expect_true(any(both$target == "HIGHER" &
+    both$kind == "incomplete_ticket_evidence"))
+  testthat::expect_equal(nrow(scan(lower_status = "closed")), 0L)
+  testthat::expect_equal(nrow(scan(bad_lower = FALSE)), 0L)
+})

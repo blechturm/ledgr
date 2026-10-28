@@ -487,7 +487,7 @@ tickets:
   - id: "LDG-3138"
     title: "Keep every open cut visible and preserve the prerequisite evidence"
     workstream: 2
-    status: "planned"
+    status: "complete"
     priority: "P0"
     effort: "S"
     dependencies: []
@@ -514,4 +514,7 @@ tickets:
       - "The focused governance tests pass, and the lower-numbered open-cut corruption is detected; reverting the selection fix makes that test fail."
       - "Both accepted cut 1's data and its ticket evidence checks remain covered; closed-cut history is untouched and the current packet scan has no unexplained findings."
       - "Both prerequisite probe directories are committed unchanged and their stable commit is recorded before LDG-3133 starts; no package-runtime, identity or stored-format change is introduced."
-    evidence: []
+    evidence:
+      - "tests/testthat/test-governance-report.R:1076 verifies both nonclosed cuts, complete and review_pending lower tickets, closed history exclusion and the valid case; the old highest-cut selector fails three assertions, and the fixed selector passes the entire file (R 4.6.1, command: testthat::test_file with reporter summary)."
+      - "tools/governance-report.R:1093 now scans all nonclosed workstreams; the explicit inst/design/ledgr_v0_2_3_spec_packet scan returns no findings, and cut 1 data is unchanged."
+      - "7879e8ba preserves both dev/spikes/peer_suite_seed/ and dev/spikes/peer_suite_response/ unchanged, their historical IDs, accepted synthesis Amendment 1 and companion reviews; no package-runtime or stored-format change was introduced."
