@@ -210,3 +210,25 @@ persists its clock before native export. The failed Windows binary-basename
 provisioning trial is retained; a new complete isolated restore and native
 scratch diff pass. Current cumulative R1498 (38 Qmd), Python346, PS520,
 non-R Qmd155; future494+8 gives2000/reserve0. No source cap is reset.
+
+
+## Maintainer-requested optional vectorbt/PMwR dense measurement,2026-10-29
+
+The maintainer requested a vectorbt measurement specifically against PMwR.
+This is a bounded additional dense diagnostic, not an expansion of the six
+required peers/five lanes/105 assignments or a waiver of WS4's missing clocks.
+Cheaper prerequisite: the documented native vectorbt next-open unit transition
+recipe must execute and expose the same decision/wealth/holding facts; any
+native output difference remains classified. No claimed winner is preselected.
+
+Allocate suite/python/vectorbt.py at most110 Python lines for that native
+adapter and suite/python/vectorbt_check.py at most200 for scratch native diff,
+within-engine controls, the real changed-execution gut and compact evidence.
+Reuse record_io.py and the existing sampler/launcher; at most15 additional PS
+lines select an explicit optional two-framework diagnostic. Ordinary separate
+Python dependency lock is data; no shared measured environment is mutated.
+Current346+310 forecast656 Python under1200; PS520+15 under650. R stays1498
+and its full-cut forecast2000 unchanged. The existing dense240-minute budget
+continues with prior work charged; stop on failed native qualification, host
+violation or limits. No favourable automatic retry, product change, new R
+helper, required-assignment edit or public performance claim.

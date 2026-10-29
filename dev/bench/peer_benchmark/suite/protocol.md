@@ -256,3 +256,50 @@ financial/record/cash/DONE-run/insufficient-repeat controls. Host boundaries
 pass in C:/Users/maxth/AppData/Local/Temp/ledgr-peer-ws4-correction1-host-guts.
 These correctness probes do not restart headline clocks. The measured runtime
 remains bbfdba14, with18 completed pairs and no eligible ratio.
+
+
+## Optional vectorbt/PMwR dense diagnostic,2026-10-29
+
+Maintainer request: add a vectorbt measurement specifically against PMwR.
+This is a bounded additional dense pair, not an eighth required framework,
+new five-lane assignment, completion of the missing original WS4 repeats or
+permission for external claims. Existing six-peer/105 assignments stay fixed.
+- DiagnosticPair vectorbt selects only PMwR/vectorbt in the shared runner;
+normal runs are unchanged. The same250ms sampler, host guards, cold/warm
+endpoints, five pairs, fixed numeric bounds and cumulative dense budget apply.
+
+Vectorbt1.2.0 core, explicitly engine=numba, Numba0.68.1, Python3.12.13,
+separate70-dependency environment in python/vectorbt_requirements.lock;
+optional Rust/PRO are not measured. Public native MA.run computes fresh SMA5/10
+per arm. Portfolio.from_signals uses the documented shifted close-signal /
+explicit open-price recipe: this is native next-open execution, not fabricated
+fills or accounting. Shared USD1e7 cash, unit size, long-only, no accumulation,
+partial fill, fees or slippage; final signals have no following input fill.
+Native orders/cash/value/assets expose all four required full-output surfaces.
+
+Primary workflow references: https://vectorbt.dev/getting-started/features/
+and https://vectorbt.dev/api/portfolio/base/ ; package pin from
+https://pypi.org/pypi/vectorbt/1.2.0/json . Reproduce the separate environment:
+uv venv --python 3.12.13 <new-temp-env>, then uv pip sync --python <python.exe>
+suite/python/vectorbt_requirements.lock. The measured existing Python and R
+libraries remain unchanged. PMwR uses the independently restored isolated R
+library already qualified by WS4 review.
+
+Small native cold/warm fork qualifies; fresh scratch diff and actual same-bar
+execution gut pass. Large native qualification matches cash/equity exactly,
+unit holdings, signal decisions and native fill keys/quantities. PMwR's journal
+reports close prices while vectorbt reports execution opens; retain decision-
+only classification and no trade-equivalent speed ratio. Within-engine hashes
+normalize only lossless numeric types and UTC units. The rdata reader projects
+native RDS facts without new R code or a compatibility path in product code.
+The first extraction incorrectly supplied group_by to Portfolio.assets;
+its stopped qualification is retained and the public assets() reader fixed it.
+
+Full local qualification: TEMP/ledgr-vectorbt-qualification-2 (12x90),
+TEMP/ledgr-vectorbt-large-qualification-1 (500x1260); checks/scratch/gut:
+TEMP/ledgr-vectorbt-check-small-1 and TEMP/ledgr-vectorbt-scratch-1.
+Compact qualification controls are frozen in records/20261029-vectorbt-pmwr.
+The new controlled pair window charges11200 prior seconds against14400,
+conservatively covering previous windows, qualification/review probes and
+this added native work. It is a new maintainer-requested comparison, not an
+automatic retry of the stopped nine-workflow window.

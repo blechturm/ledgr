@@ -1,0 +1,2 @@
+score_agreement,max_score_difference,score_bound,intent_agreement,fill_keys,quantity_agreement,reported_price_agreement,holdings_agreement,balance_agreement,balance_bound,max_equity_difference,max_cash_difference,agreement
+True,3.836930773104541e-13,1.0348921553210223e-11,True,True,True,False,True,True,1.1291101074337696e-06,0,0,same decisions only

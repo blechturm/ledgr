@@ -4,6 +4,7 @@ param(
   [ValidateSet('dense','scaling')][string]$Lane='dense',
   [string]$QualifyShape='12x90',
   [double]$PriorLaneSeconds=0,
+  [ValidateSet('none','vectorbt')][string]$DiagnosticPair='none',
   [string[]]$OnlyEngines=@(),
   [string]$Inputs='C:/Users/maxth/AppData/Local/Temp/ledgr-peer-suite-cut3-normalized-inputs',
   [string]$Python='C:/Users/maxth/AppData/Local/Temp/ledgr-peer-suite-cut3-python/Scripts/python.exe',
@@ -49,6 +50,7 @@ function Get-HostState {
 if (Test-Path -LiteralPath $Out) { throw 'Output must be new; no automatic overwrite/retry.' }
 [void](New-Item -ItemType Directory -Path $Out)
 $engines=@('ledgr','ledgr_ephemeral','ledgr_spot_fifo','quantstrat','pmwr','backtrader','bt','zipline','pybroker')
+if ($DiagnosticPair -eq 'vectorbt') { $engines=@('pmwr','vectorbt') }
 $shapes=if ($Mode -eq 'qualify') { @($QualifyShape) } else { @('500x1260') }
 if ($Lane -eq 'scaling') { $shapes=@('10x7200','1166x252','20x23400','1166x7200') }
 $assignments=@{
