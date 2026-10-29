@@ -303,3 +303,21 @@ The new controlled pair window charges11200 prior seconds against14400,
 conservatively covering previous windows, qualification/review probes and
 this added native work. It is a new maintainer-requested comparison, not an
 automatic retry of the stopped nine-workflow window.
+
+
+## Maintainer correction: native CSV and trace-only PMwR evidence
+
+Ledgr preparation now calls public ledgr_snapshot_from_csv directly. There
+is no preceding base-R CSV parse; parsing/normalization/sealing are one native
+cold preparation surface, with no separately available input_sec. Warm still
+runs from the same sealed snapshot. R peers retain independent input loading.
+The worker's callback/equity-row check avoids a second ledgr bars read; the
+collector's actual-input pulse-count check stays intact. Small CSV/from_df
+hash parity, all-nine scratch native diff and all existing guts pass.
+
+PMwR intent-matrix/index extraction executes only in trace mode; required
+results and every indicator calculation stay timed. No package/strategy change
+or promised warm gain. Source R/PS line counts do not increase. Two-engine
+order now truly alternates, correcting rotate+reverse cancellation; nine-
+workflow order stays unchanged. Any new measurements use a new explicit source
+and window; older clocks are not pooled into a before/after speedup claim.

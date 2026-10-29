@@ -76,7 +76,7 @@ foreach ($shape in $shapes) {
     $offset=($rep-1)%$assigned.Count
     $order=@($assigned[$offset..($assigned.Count-1)])
     if ($offset -gt 0) { $order+=@($assigned[0..($offset-1)]) }
-    if ($rep%2 -eq 0) { [array]::Reverse($order) }
+    if ($rep%2 -eq 0 -and $assigned.Count -gt 2) { [array]::Reverse($order) }
     foreach ($engine in $order) {
       $framework=if ($engine -like 'ledgr*') { 'ledgr' } else { $engine }
       $workflow=switch ($engine) { 'ledgr_ephemeral' { 'ephemeral' }; 'ledgr_spot_fifo' { 'spot_fifo' }; default { 'durable' } }

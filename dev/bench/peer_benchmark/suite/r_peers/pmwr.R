@@ -32,8 +32,8 @@ suite_run <- function(prepared, trace=FALSE) {
   fills <- data.frame(ts_utc=j$timestamp,instrument_id=j$instrument,qty=j$amount,price=j$price,fee=0)
   equity <- data.frame(ts_utc=native$timestamp,cash=native$cash,equity=native$wealth)
   holdings <- data.frame(ts_utc=native$timestamp,native$position,check.names=FALSE)
-  suggested <- native$suggested.position[-1L,,drop=FALSE]
-  changes <- which(suggested!=native$position[-nrow(close),,drop=FALSE],arr.ind=TRUE)
+  suggested <- if(trace) native$suggested.position[-1L,,drop=FALSE]
+  changes <- if(trace) which(suggested!=native$position[-nrow(close),,drop=FALSE],arr.ind=TRUE)
   list(fills=fills,equity=equity,holdings=holdings,
     scores=if(trace) data.frame(ts_utc=rep(prepared$times,length(prepared$ids)),instrument_id=rep(prepared$ids,each=length(prepared$times)),fast=c(fast),slow=c(slow)),
     intent=if(trace) data.frame(ts_utc=prepared$times[changes[,1]],instrument_id=prepared$ids[changes[,2]],target=as.numeric(suggested[changes])))

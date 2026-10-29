@@ -1,7 +1,7 @@
 # Installed public ledgr; no internal handler API or alternative reconstruction.
 source(file.path(here,"../dense/recipes.R"))
-suite_prepare <- function(bars,out) {
-  ledgr_snapshot_from_df(bars,db_path=file.path(out,"snapshot.duckdb"),
+suite_prepare <- function(csv_path,out) {
+  ledgr_snapshot_from_csv(csv_path,db_path=file.path(out,"snapshot.duckdb"),
     snapshot_id="suite_transition",price_basis="split_adjusted")
 }
 suite_run <- function(prepared,trace=FALSE,opening_cash=1e7,workflow="durable",run_id=NULL) {
