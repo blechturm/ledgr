@@ -1,0 +1,34 @@
+{
+    "phase":  "preflight",
+    "host":  {
+                 "power_plan":  "Power Scheme GUID: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c  (High performance)",
+                 "other_R":  [
+                                 {
+                                     "ProcessId":  56516,
+                                     "ParentProcessId":  36468,
+                                     "Name":  "Rscript.exe",
+                                     "CreationDate":  "\/Date(1793272982245)\/"
+                                 },
+                                 {
+                                     "ProcessId":  19220,
+                                     "ParentProcessId":  56516,
+                                     "Name":  "R.exe",
+                                     "CreationDate":  "\/Date(1793273016199)\/"
+                                 },
+                                 {
+                                     "ProcessId":  52952,
+                                     "ParentProcessId":  47164,
+                                     "Name":  "Rterm.exe",
+                                     "CreationDate":  "\/Date(1793273016220)\/"
+                                 },
+                                 {
+                                     "ProcessId":  57696,
+                                     "ParentProcessId":  52952,
+                                     "Name":  "Rterm.exe",
+                                     "CreationDate":  "\/Date(1793273020913)\/"
+                                 }
+                             ],
+                 "valid":  false
+             },
+    "background":  0.48826804196800538
+}
