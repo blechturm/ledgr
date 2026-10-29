@@ -412,7 +412,7 @@ workstreams:
   - id: 4
     name: "Native dense peers, matched measurement and first report"
     cut: 3
-    status: "planned"
+    status: "open"
     depends_on_workstream: null
     requires_review_acceptance: true
     review: {"mode": "Type 1", "point": "LDG-3143", "reason": "Independently verify all six native workflows/provisioners, numeric/session/label contracts, reset/clocks, whole-tree sampler and preliminary report. Rerun small native paths, gut comparison/reuse/child attribution and diff actual evidence; unavailable qualification is not completion."}
@@ -804,7 +804,7 @@ tickets:
   - id: "LDG-3139"
     title: "Freeze assignments, native contracts and the file plan"
     workstream: 4
-    status: "planned"
+    status: "review_pending"
     priority: "P0"
     effort: "M"
     dependencies: []
@@ -825,11 +825,14 @@ tickets:
       - "Every required assignment/denominator and native field/session/numeric contract is fixed before comparative outcomes."
       - "The actual file/size plan stays within all cumulative caps without hidden helpers or budget resets."
       - "Pinned native workflow questions and plain record/report inputs are reproducible; a preliminary reader can show incomplete scope honestly."
-    evidence: []
+    evidence:
+      - "dev/bench/peer_benchmark/suite/protocol.md and suite/assignments.csv freeze the native rule, keys, fixed field bounds and105 required assignments before promoted comparisons; the common eight-decimal input amendment is maintainer-approved and cut2 remains unchanged."
+      - "inst/design/ledgr_v0_2_3_spec_packet/cut3_peer_suite_file_plan.md records1498 current R lines including38 executable Qmd, inherited795 and494 future allocation plus8 remaining session lines; forecast2000/reserve0 under the maintainer-authorized2000 cap, Python346/1200, PS437/650, non-R Qmd153/450. The completed diagnostic is reproducible at7c6984e1 and retired, without hidden active code."
+      - "dev/bench/peer_benchmark/records/20261029-ws4-qualification/README.md records all nine executed native workflows, scratch/guts and isolated pins; peer_suite.qmd reads one explicit record and preserves incomplete scope. All105 assignments remain visible."
   - id: "LDG-3140"
     title: "Provision and qualify the two native R peers"
     workstream: 4
-    status: "planned"
+    status: "review_pending"
     priority: "P0"
     effort: "M"
     dependencies: ["LDG-3139"]
@@ -847,11 +850,14 @@ tickets:
       - "Both R peers install reproducibly and execute informative nonzero native rows with pinned docs/source/environment."
       - "Native timing/reset/outputs justify the disjoint agreement labels with no adapter execution or tolerance widening."
       - "Native scratch diff and changed-output gut are sensitive; every required peer remains visible."
-    evidence: []
+    evidence:
+      - "dev/bench/peer_benchmark/suite/setup.R and suite/r_requirements.csv pin isolated PMwR1.3-0 and the immutable quantstrat/blotter/FinancialInstrument source stack with19 verified R dependency versions; records/20261029-ws4-qualification/suite.rds retains both informative native cold/warm qualifications."
+      - "dev/bench/peer_benchmark/records/20261029-ws4-headline/comparisons.csv records exact native reset and scores/intent: quantstrat full trade/balance agreement; PMwR decision-only because its pinned journal reports close prices while its open-execution wealth agrees. No execution or tolerance repair."
+      - "dev/bench/peer_benchmark/records/20261029-ws4-headline/README.md links close-scratch: all nine workflows reproduce with empty exact diff; shared changed-fill/same-equity, false-equivalence, omitted-peer and wrong-record guts pass."
   - id: "LDG-3141"
     title: "Provision and qualify the four native Python peers"
     workstream: 4
-    status: "planned"
+    status: "review_pending"
     priority: "P0"
     effort: "M"
     dependencies: ["LDG-3139"]
@@ -870,11 +876,14 @@ tickets:
       - "Four native Python peers execute reproducibly with pinned public docs/source/environments and full native output evidence."
       - "Native timing/calendar limitations and agreement labels are executed findings, with no positional mapping or emulated trades."
       - "Scratch rerun/diff and native-output guts work; unavailable qualification remains in scope and blocks completion."
-    evidence: []
+    evidence:
+      - "dev/bench/peer_benchmark/suite/setup.ps1 and suite/python/requirements.lock provide the tested isolated Python3.12.13 shared environment for backtrader1.9.78.123,bt1.4.1,zipline-reloaded3.2.1,PyBroker2.0.2; records/20261029-ws4-qualification/suite.rds retains all four informative native qualifications."
+      - "dev/bench/peer_benchmark/records/20261029-ws4-headline/comparisons.csv classifies backtrader full agreement, bt current-close execution and PyBroker within-bar order as decision-only, Zipline native daily precision/decision residual. Calendar labels join exact UTC keys; the terminal metadata probe preserves intent and detects forced liquidation."
+      - "dev/bench/peer_benchmark/records/20261029-ws4-headline/README.md links the fresh close-scratch empty native diff and corruption evidence. All four Python peers and all required denominators remain visible, with no fabricated fills or accounting."
   - id: "LDG-3142"
     title: "Build matched clocks, one sampler and the first HTML"
     workstream: 4
-    status: "planned"
+    status: "review_pending"
     priority: "P0"
     effort: "M"
     dependencies: ["LDG-3139"]
@@ -893,7 +902,10 @@ tickets:
       - "Clock/result/reuse/reset/host/source evidence matches native workflows; unavailable phases have reasons rather than fabricated zero."
       - "The single sampler measures descendants/phase peaks and detects a lost child with interval/shared-page limitations disclosed."
       - "An explicit incomplete record renders to self-contained preliminary HTML offline; record/report guts reject false equivalence or omitted peers."
-    evidence: []
+    evidence:
+      - "dev/bench/peer_benchmark/suite/protocol.md records actual fresh-book run IDs/state counts and reduced sweep scope; records/20261029-ws4-headline/suite.rds$lifecycle retains actual identities. All36 completed-arm financial controls match exactly. DONE-run cache reuse found by the completed speed diagnosis invalidates the prior8.33s durable warm figure; it is withdrawn, not promoted."
+      - "dev/bench/peer_benchmark/records/20261029-ws4-headline/memory_guard_gut.csv detects a real128MiB descendant omitted from attribution and its deliberately wrong affinity. Shared memory.ps1 records PID/name/creation/parent, actual intervals, working-set/private phase peaks and lower-bound/shared-page limits; current stopped-window host_failure.json retains actual unrelated R processes."
+      - "dev/bench/peer_benchmark/peer_suite.qmd reads one explicit committed record offline, discloses all required assignments and incomplete phases, and uses the shared validator that rejects false ratios, omitted peers, wrong selectors and financial corruption. Current headline rendering is pending; independent workstream close review is pending."
   - id: "LDG-3143"
     title: "Record dense peer agreement and headline timing"
     workstream: 4

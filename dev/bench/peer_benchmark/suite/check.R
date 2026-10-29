@@ -8,13 +8,15 @@ before <- dense_scope(root)
 records <- dense_arg("records")
 id <- basename(normalizePath(records,mustWork=FALSE,winslash="/"))
 if(!is.null(dense_arg("qualification"))) {
-  record <- suite_collect(dense_arg("qualification"),records,id,dirname(here),dense_arg("inputs"))
+  if(dir.exists(records)) stop("Collected record output must be new")
+  record <- suite_collect(dense_arg("qualification"),id,dirname(here),dense_arg("inputs"))
   if(!is.null(dense_arg("measurement"))) record <- suite_measure(record,dense_arg("measurement"),
     readRDS(dense_arg("controls")),dense_arg("inputs"))
   if(!is.null(dense_arg("previous"))) {
     record$previous_attempts <- jsonlite::fromJSON(file.path(dense_arg("previous"),"attempts.json"))
     record$previous_unrun <- 5L*sum(record$assignments$lane=="headline")-nrow(record$previous_attempts)
   }
+  dir.create(records,recursive=TRUE)
   saveRDS(record,file.path(records,"suite.rds"),version=3L)
   for(name in c("comparisons","coverage","timings","memory","financial")) if(!is.null(record[[name]]))
     write.csv(record[[name]],file.path(records,paste0(name,".csv")),row.names=FALSE)

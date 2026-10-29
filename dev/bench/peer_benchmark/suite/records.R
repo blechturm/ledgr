@@ -106,6 +106,16 @@ suite_compare <- function(expected,actual,bars,engine="") {
     agreement=if(full) "same trades and balances" else if(!numeric || !discrete || !intent_ok) "classified residual" else "same decisions only",
     reason=if(full) "Scores, native fill order/quantities/prices/fees, full holdings and balances qualify" else if(!numeric) "Native score precision exceeds the fixed bound" else if(!intent_ok) "Native target-intent timelines differ" else if(!quantity) "Native execution sessions differ" else if(!price_ok) "Native reported execution prices differ" else if(!fill_keys) "Native within-pulse fill order differs" else "Native holdings or balances differ")
 }
+suite_coverage <- function(assignments,comparisons,executed) {
+  do.call(rbind,lapply(names(executed),function(engine) {
+    x <- comparisons[comparisons$engine==engine,]
+    required <- sum(assignments$engine==engine)
+    data.frame(engine=engine,required=required,executed=executed[[engine]],
+      trade_balance_agreement=sum(x$agreement=="same trades and balances"),
+      decision_only_agreement=sum(x$agreement=="same decisions only"),
+      classified_residual=sum(x$agreement=="classified residual"),not_run=required-executed[[engine]])
+  }))
+}
 suite_validate <- function(record,id) {
   stopifnot(identical(record$id,id),!is.null(record$assignments),!anyDuplicated(record$assignments$key),
     setequal(record$assignments$key,read.csv(suite_assignment_path)$key))
@@ -138,7 +148,7 @@ suite_validate <- function(record,id) {
   invisible(TRUE)
 }
 
-suite_collect <- function(raw,out,id,base,inputs) {
+suite_collect <- function(raw,id,base,inputs) {
   attempts <- jsonlite::fromJSON(file.path(raw,"attempts.json"))
   stopifnot(nrow(attempts)==9L,setequal(attempts$engine,c("ledgr","quantstrat","pmwr","backtrader","bt","zipline","pybroker")),all(attempts$status=="complete"),all(attempts$mode=="qualify"))
   all_attempts <- attempts
@@ -164,23 +174,15 @@ suite_collect <- function(raw,out,id,base,inputs) {
     data.frame(engine=peer,shape="12x90",suite_compare(native$ledgr,native[[peer]],bars,peer),ratio_eligible=FALSE)
   }))
   assignments <- read.csv(file.path(base,"suite/assignments.csv"))
-  coverage <- do.call(rbind,lapply(unique(assignments$engine),function(engine) {
-    completed <- if(engine=="ledgr") 3L else 1L
-    data.frame(engine=engine,required=sum(assignments$engine==engine),executed=completed,
-      trade_balance_agreement=sum(comparisons$engine==engine & comparisons$agreement=="same trades and balances"),
-      decision_only_agreement=sum(comparisons$engine==engine & comparisons$agreement=="same decisions only"),
-      classified_residual=sum(comparisons$engine==engine & comparisons$agreement=="classified residual"),not_run=sum(assignments$engine==engine)-completed)
-  }))
+  executed <- stats::setNames(rep(1L,length(native)),names(native))
+  executed[["ledgr"]] <- 3L
+  coverage <- suite_coverage(assignments,comparisons,executed)
   record <- list(id=id,date=as.character(Sys.Date()),product="891c23c8",assignments=assignments,
     comparisons=comparisons,coverage=coverage,timings=data.frame(),memory=data.frame(),bars=bars,workflows=workflows,
     qualification_controls=vapply(names(native),function(engine) suite_control(native[[engine]],bars,engine),""),
     workflow_provenance=flow_attempts,provenance=data.frame(engine=attempts$engine,native_directory=attempts$directory,
       reset_identical=reset,qualification_only=TRUE),native=native)
   suite_validate(record,id)
-  dir.create(out,recursive=TRUE,showWarnings=FALSE)
-  saveRDS(record,file.path(out,"suite.rds"),version=3L)
-  write.csv(comparisons,file.path(out,"comparisons.csv"),row.names=FALSE)
-  write.csv(coverage,file.path(out,"coverage.csv"),row.names=FALSE)
   record
 }
 
@@ -208,7 +210,7 @@ suite_control <- function(native,bars,engine,workflow="durable") {
 suite_measure <- function(record,raw,controls,inputs,lane="headline") {
   attempts <- jsonlite::fromJSON(file.path(raw,"attempts.json"))
   stopifnot(!anyDuplicated(attempts$id),all(attempts$mode=="measure"))
-  timings <- memory <- equities <- list()
+  timings <- memory <- equities <- lifecycle <- list()
   shapes <- unique(attempts$shape)
   bar_inputs <- stats::setNames(lapply(shapes,function(shape) read.csv(file.path(inputs,paste0(shape,".csv")))),shapes)
   for(i in seq_len(nrow(attempts))) {
@@ -226,6 +228,7 @@ suite_measure <- function(record,raw,controls,inputs,lane="headline") {
       clock <- clocks[j,]
       native <- suite_read(a$directory,clock$arm,a$engine)
       if(a$engine=="ledgr") {
+        lifecycle[[a$id]][[clock$arm]] <- native$identity
         stopifnot(identical(native$identity$run_id,paste0("suite_",clock$arm)))
         if(a$workflow=="durable") stopifnot(native$identity$state_rows==length(unique(bars$ts_utc))) else
           stopifnot(native$identity$returned_pulses==length(unique(bars$ts_utc)),native$identity$t_engine>0)
@@ -249,6 +252,7 @@ suite_measure <- function(record,raw,controls,inputs,lane="headline") {
   stopifnot(all(slots==5L),setequal(attempts$engine,c("ledgr","quantstrat","pmwr","backtrader","bt","zipline","pybroker")))
   record$attempts <- attempts
   record$controls <- controls
+  record$lifecycle <- lifecycle
   record$timings <- do.call(rbind,timings)
   record$memory <- do.call(rbind,memory)
   record$comparisons <- rbind(record$comparisons,attr(controls,"comparisons"))
@@ -258,16 +262,11 @@ suite_measure <- function(record,raw,controls,inputs,lane="headline") {
   c$ratio_eligible <- c$agreement=="same trades and balances" &
     paste(c$shape,c$engine,"durable") %in% eligible & paste(c$shape,"ledgr","durable") %in% eligible
   record$comparisons <- c
-  record$coverage <- do.call(rbind,lapply(unique(record$assignments$engine),function(engine) {
-    required <- record$assignments[record$assignments$engine==engine,]
-    measured <- attempts[attempts$engine==engine & attempts$status=="complete",]
-    done <- nrow(unique(measured[c("shape","workflow")]))+if(engine=="ledgr") 3L else 1L
-    cp <- c[c$engine==engine,]
-    data.frame(engine=engine,required=nrow(required),executed=done,
-      trade_balance_agreement=sum(cp$agreement=="same trades and balances"),
-      decision_only_agreement=sum(cp$agreement=="same decisions only"),
-      classified_residual=sum(cp$agreement=="classified residual"),not_run=nrow(required)-done)
-  }))
+  measured <- attempts[attempts$status=="complete",]
+  executed <- 1L+vapply(names(record$native),function(engine)
+    nrow(unique(measured[measured$engine==engine,c("shape","workflow")])),integer(1L))
+  executed[["ledgr"]] <- executed[["ledgr"]]+2L
+  record$coverage <- suite_coverage(record$assignments,c,executed)
   reference <- equities$ledgr
   record$financial <- do.call(rbind,lapply(names(equities),function(engine) {
     x <- equities[[engine]][match(reference$ts_utc,equities[[engine]]$ts_utc),]

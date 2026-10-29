@@ -10,7 +10,11 @@ workstream 3's `tickets.yml` close_review; its README's candidate label is the
 historical capture status. Native oracle **2499dc58** is also accepted. These
 internal records make no peer or speed claim. The rest of the suite is owned
 by accepted [cut 3](../../../inst/design/ledgr_v0_2_3_spec_packet/tickets.yml),
-LDG-3139 through LDG-3154; implementation is unstarted.
+LDG-3139 through LDG-3154. Workstream4 qualification and its corrected
+headline measurements are in progress; independent close review is pending.
+The current native workflow and clock boundaries are in
+[suite/protocol.md](suite/protocol.md). Scaling and the later lanes remain
+pending; the legacy driver is still active.
 
 The commands and reports below belong to the **legacy peer driver**, which
 stays maintained until the replacement suite's coverage and consumers are

@@ -22,92 +22,170 @@ id <- params$record
 if(is.null(id) || !grepl("^[A-Za-z0-9_-]+$",id)) stop("Supply one explicit -P record:<id>")
 r <- readRDS(file.path(base,"records",id,"suite.rds"))
 suite_validate(r,id)
+times <- if(nrow(r$timings)) aggregate(clock_sec~engine+workflow+shape+arm,r$timings,
+  function(x) c(n=length(x),median=median(x),min=min(x),max=max(x)))
+warm <- if(!is.null(times)) subset(times,arm=="warm" & shape=="500x1260")
 ```
 
 ::: {.callout-note}
-**Preliminary ? qualification evidence, not a public performance claim.**
-This report names the native result differences. It never treats matching
-trade counts as matching results. The complete suite and release reruns
-remain prerequisites for external performance claims.
+**Preliminary workstream-4 evidence.** This is the dense daily comparison,
+not the completed release suite. Scaling, portfolio, PIT, authoring and later
+release-generation runs remain visible in the required-assignment counts.
+This artifact supports internal review; external performance claims require
+acceptance of the complete suite.
 :::
 
-## What has actually run
+## Warm research time
+
+500 instruments, 1,260 daily bars, the same SMA5/10 transition rule. Each
+point is a median; the line shows the minimum and maximum. The label shows the number of completed repeats; all attempts remain
+in the record. The axis is logarithmic; open circles mark reduced-output sweeps.
 
 ```{r}
-knitr::kable(r$coverage[c("engine","required","executed","trade_balance_agreement","decision_only_agreement","classified_residual")],caption=paste("Record",r$id,"?",r$date,"? product",r$product))
+if(!is.null(warm)) {
+  m <- warm$clock_sec
+  y <- seq_len(nrow(warm))
+  par(mar=c(4,12,1,1))
+  plot(m[,"median"],y,log="x",xlim=range(m[,c("min","max")]),yaxt="n",ylab="",xlab="Seconds (log scale)",pch=ifelse(warm$workflow=="durable",19,1))
+  axis(2,at=y,labels=paste(warm$engine,warm$workflow),las=1,cex.axis=0.8)
+  segments(m[,"min"],y,m[,"max"],y,lwd=2)
+  text(m[,"median"],y,labels=sprintf("%.2f s (n=%d)",m[,"median"],m[,"n"]),pos=3,cex=0.8)
+} else cat("No headline clocks have been promoted from this qualification record.")
 ```
 
-Each denominator includes every predeclared assignment for that engine,
-including the later lanes. ?Classified residual? is a completed observation,
-not an agreement pass. The ledgr row is the reference, not a peer-agreement vote.
+Durable ledgr and the six peers materialize fills, cash, equity and full
+asset holdings. **Canonical ephemeral and spot-FIFO sweeps retain equity
+and closed-trade P&L.** Their absolute times describe those public workflows;
+they have no full-output peer speed ratio. Warm means a fresh independent
+book on already prepared native input, with indicator calculation included.
 
-## Research time
+## Do the results agree?
+
+Every run opens flat with USD10,000,000 cash and targets zero or one share
+per asset. Dollar differences below describe this synthetic rule, including
+its idle cash; they are not return forecasts or a percentage tolerance.
+"Same decisions only" and "same trades and balances" are disjoint labels.
 
 ```{r}
-if(nrow(r$timings)) knitr::kable(r$timings) else cat("Headline and scaling timings have not been promoted. Small qualification clocks are deliberately excluded.")
+a <- subset(r$comparisons,shape=="500x1260",select=c(engine,agreement))
+if(!is.null(r$financial)) knitr::kable(merge(a,r$financial[c("engine","final_equity_difference","max_equity_difference")]),digits=8,
+  caption=paste("USD differences from ledgr; ledgr's rule profit:",round(r$financial$profit[r$financial$engine=="ledgr"],2))) else
+  knitr::kable(r$comparisons[c("engine","agreement","reason")])
 ```
 
-Only rows with matching decisions, trades, balances, required outputs and
-lifecycle boundaries may have a speed ratio. Absolute diagnostic runtimes
-remain separately labelled when those conditions fail. Cold includes process
-launch, imports, native input preparation and first-use compilation; warm
-starts a fresh experiment/book on unchanged prepared native data.
+PMwR's wealth path and its reported journal prices are checked separately.
+Its pinned journal reports closing prices in this open-execution recipe.
+PyBroker's native within-bar fill order differs; bt uses current-close
+execution; Zipline's daily bundle price precision leaves a score residual.
+These observations remain classified, with no adapter-generated fills,
+shifted targets or widened numeric bounds.
 
-## Memory
+Only fully qualified full-output rows with five valid repeats enter the
+following ratio. A value above one means that peer took longer than durable
+ledgr on this workload. It is not a universal engine ranking.
 
 ```{r}
-if(nrow(r$memory)) knitr::kable(r$memory) else cat("No measured peer memory rows have been promoted.")
+e <- subset(r$comparisons,shape=="500x1260" & ratio_eligible)
+if(nrow(e)) knitr::kable(data.frame(peer=e$engine,peer_time_over_ledgr=vapply(e$engine,
+  function(engine) m[warm$engine==engine & warm$workflow=="durable","median"],numeric(1))/m[warm$engine=="ledgr" & warm$workflow=="durable","median"]),digits=2)
 ```
 
-One sampler observes each engine?s whole descendant tree, at a target 250 ms
-interval. Peaks are sampled lower bounds. Summed working sets include shared
-pages; they are not unique physical memory. Retained baseline, preparation
-and warm peaks are separate. A real allocating-child corruption checks attribution.
-
-## Do the native results agree?
+## Coverage so far
 
 ```{r}
-knitr::kable(r$comparisons[c("engine","agreement","reason")])
+knitr::kable(r$coverage,caption=paste("Record",r$id,"-",r$date,"- product",r$product))
 ```
+
+## Memory during the warm run
+
+The table shows private-byte peaks (median, range) and median working-set
+peaks in MiB. The count
+is the number of runs whose warm phase was sampled. A short phase can fall
+between samples; missing observations are not zero memory. Working-set
+sums include shared pages and do not measure unique physical memory.
+
+```{r}
+mem <- if(nrow(r$memory)) aggregate(cbind(peak_private_bytes,peak_working_set)~engine+workflow+phase,r$memory,
+  function(x) c(sampled_runs=length(x),median_MiB=median(x)/2^20,min_MiB=min(x)/2^20,max_MiB=max(x)/2^20))
+if(!is.null(mem)) knitr::kable(merge(warm[c("engine","workflow")],
+  data.frame(subset(mem,phase=="warm")[1:2],subset(mem,phase=="warm")$peak_private_bytes,
+    working_set_MiB=subset(mem,phase=="warm")$peak_working_set[,"median_MiB"]),
+  all.x=TRUE),digits=1)
+```
+
+One shared sampler observes the complete descendant tree. The target
+interval is 250 ms; raw timestamps preserve the actual intervals. Peaks
+are sampled lower bounds. Preparation, retained baseline, execution and
+untimed export/validation phases are recorded separately. A real allocating
+child tests attribution, and a deliberate affinity change tests the guard.
 
 <details>
-<summary>Rule, precision and interpretation</summary>
+<summary>Cold clocks, repeats and coverage</summary>
 
-All peers receive the same public synthetic OHLC inputs, normalized once to
-eight decimal places with ledgr?s existing snapshot-adapter rule. Start with USD10m
-cash and no positions. On two consecutive usable closes, enter one share when
-SMA5 crosses above SMA10; exit on the reverse. No entry is inferred from the
-first usable score. Unknown scores hold. Native engines own every order,
-fill and balance; no adapter simulates accounting or moves a target in time.
-
-The first raw-input qualification exposed different input precision. The
-maintainer approved a common eight-decimal fixture before the new qualification.
-The fixed numeric bounds are unchanged. Zipline?s native daily bundle still
-has its own price precision; that residual remains visible.
-PMwR?s native journal price and its OHLC execution/wealth path are checked
-separately. A reported trade count alone cannot establish equivalence.
-
-This is synthetic workload evidence, not an investment-performance backtest.
-It does not establish that peers lack point-in-time capabilities. Portfolio,
-PIT and authoring lanes are separate from the currently executed scope.
+Cold starts at process launch and includes imports, common CSV reading,
+parsing, native preparation, first-use work and required result materialization.
+It does not claim an empty operating-system cache. Warm reuses prepared
+input, loaded namespaces and first-use compilation, but no finished backtest
+or precomputed signal payload. All three ledgr workflows execute new books.
 
 ```{r}
-knitr::kable(r$comparisons,digits=12)
+if(!is.null(times)) knitr::kable(data.frame(times[1:4],times$clock_sec),digits=2)
 ```
+
+Coverage counts required workflow assignments, not individual repeats.
+The ledgr row is the reference; its two reduced-output workflows are counted
+as executions without becoming full-output peer-agreement votes. Later
+lanes remain in each denominator. Six peers are required even when their
+native execution or output convention differs.
+
+```{r}
+if(!is.null(r$attempts)) knitr::kable(r$attempts[c("engine","workflow","repetition","status","affinity","elapsed_sec")],digits=3)
+if(!is.null(r$previous_attempts)) knitr::kable(as.data.frame(table(r$previous_attempts$status)),caption=paste("Prior stopped window, not promoted; additional unrun slots:",r$previous_unrun))
+```
+
+The previous d3373cd7 window completed 41 pairs, stopped on a descendant
+affinity violation and left three slots unrun. Its durable warm calls reused
+completed runs, so the earlier 8.33-second durable warm figure is withdrawn.
+The corrected record does not replace or silently mix those observations.
+Earlier work is charged to the same 240-minute lane budget.
 
 </details>
 
 <details>
-<summary>Reproduce and inspect the evidence</summary>
+<summary>Methods, native differences and reproducibility</summary>
 
-The record is selected explicitly; there is no ?latest? fallback. Rendering
-reads this committed compact evidence only: it does not install packages,
-fetch data or run a benchmark. Native source pins and numeric/lifecycle
-contracts are in `suite/protocol.md`; assignments are in `suite/assignments.csv`.
-Environment and full-native record pointers accompany the selected record.
+The public synthetic OHLC fixture uses seed20260530 and common UTC input
+keys. OHLC and volume are rounded to eight decimal places once before any
+engine receives them, following ledgr's snapshot normalization. Native price
+precision differences remain visible. The rule needs two usable SMA pairs;
+the first usable pair seeds state without entry. Unknown signals hold.
+Native engines own every fill, balance and execution convention.
+
+Five isolated cold/warm processes are counterbalanced across the nine
+workflows. High performance and P-core mask0xFFFF are required. External
+math/Numba thread counts are1; native DuckDB thread settings are observed,
+not privately overridden. Export, inter-book gc and the extra recovery
+assertion are untimed. The recovery assertion uses a disposable copy after
+both arms. Native fills, balances and quantities are checked exactly against
+that engine's validation controls before interpreting timing.
 
 ```{r}
-knitr::kable(r$provenance)
+knitr::kable(r$comparisons,digits=12)
+knitr::kable(r$provenance,caption=paste("Observed ledgr DuckDB threads:",r$native$ledgr$identity$duckdb_threads))
+knitr::kable(r$workflow_provenance[c("engine","workflow","directory")])
 ```
+
+The report reads one explicit committed record. Rendering never installs
+packages, downloads inputs or runs a benchmark. Frozen product891c23c8 and
+all dependency pins are declared in the [native protocol](../../suite/protocol.md).
+R peers are PMwR1.3-0 and the pinned quantstrat/blotter stack; Python peers
+are backtrader1.9.78.123, bt1.4.1, zipline-reloaded3.2.1 and PyBroker2.0.2.
+The record's native paths, actual attempt metadata and source revisions
+support inspection. Native data remains local; this self-contained HTML
+contains the displayed results and graphics.
+
+This dense workload does not demonstrate peer PIT equivalence. The separate
+portfolio, PIT, authoring and scaling lanes retain their own questions and
+acceptance conditions. Product optimization is outside this measurement cut.
 
 </details>

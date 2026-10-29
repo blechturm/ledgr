@@ -145,7 +145,8 @@ slots. These are public one-candidate ledgr_sweep calls with retained equity/
 returns and closed-trade PnL, not full fill/cash/position outputs. Their retained
 series and closed-trade PnL matched the durable public run exactly on12x90
 (90 equity observations,51 closed trades). They have no full-output peer ratio.
-The maintainer explicitly allowed2000 cumulative R lines; forecast1852/reserve148.
+The maintainer explicitly allowed2000 cumulative R lines. The current
+completion forecast is2000/reserve0; the file plan records its full accounting.
 
 R native captures now use uncompressed RDS3, preserving native primitive types
 and floating values without a large all-row CSV formatting allocation before
@@ -212,3 +213,15 @@ are non-promoted harness failures (read-only recovery and unnamed grid call).
 Corrected-qualification-3 and final-scratch each complete all nine workflows;
 exact native diffs and financial/lifecycle corruptions pass. Product R/src,
 registered fixtures and frozen cut2 sources/records remain unchanged.
+
+## Corrected window stopped by unrelated R work
+
+The bbfdba14 window completed two pairs for all nine workflows, then stopped
+at spot-FIFO repetition3 startup. Its failure metadata identifies three
+unrelated Rscript/Rterm processes, with no affinity violation.18 pairs are
+complete, one is host_invalid and26 remaining slots are explicit unrun.
+All36 completed-arm native financial controls match exactly. No five-repeat
+ratio is eligible. This is a stopped window, not completion of planned clocks;
+no automatic retry or clock mixture occurs. Prior7928 plus2633.027492 seconds
+remain charged to the same14400-second lane budget. Maintainer disposition
+of a further reserved-host window is pending.
