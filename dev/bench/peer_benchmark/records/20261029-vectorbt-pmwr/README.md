@@ -97,3 +97,10 @@ Source-cap disposition, independent optional-comparison review and full-suite
 integration remain pending. No new implementation or helper was added for
 the authorized retry. Original six-peer/105 scope and WS4's missing clocks
 remain unchanged; the earlier host failure is not rewritten.
+
+
+Rendered static evidence: [standalone Quarto HTML](../../reports/20261029-vectorbt-pmwr/peer_comparison.html).
+It renders the committed measured_retry1/report.md and embedded observed
+figure without running/installing a benchmark. It labels independent review
+and integration pending. Both numerical medians and absence of remote runtime
+resource attributes were checked after render.
