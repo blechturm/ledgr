@@ -27,3 +27,10 @@ foreign-R-invalid attempt,26 explicit unrun slots. No ratio is reported, no
 prior clock is mixed in and no automatic timing retry is made. Maintainer
 host-window disposition remains pending; focused review may accept the five
 implementation corrections without declaring LDG-3143 or WS4 complete.
+
+
+Existing-requirement documentation follow-through: benchmark_methodology.qmd
+now defines the disjoint peer labels, full/reduced output boundaries,
+five-pair ratio qualification, stopped-window status/memory rules and explicit
+offline report inputs. This fulfils synthesis Section6(5)/D11; the frozen
+cut2 baseline section is preserved. It adds no new design decision or R code.

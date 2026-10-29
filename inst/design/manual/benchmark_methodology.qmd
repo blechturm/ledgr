@@ -148,6 +148,62 @@ New timing records use `dev/bench/peer_benchmark/records/<id>/`; full native
 records use `dense/oracles/<id>/`. The complete peer suite and Quarto report
 remain required before any external parity, speed or memory claim.
 
+## Fresh Native Peer Comparisons (v0.2.3 WS4)
+
+The peer lane under `dev/bench/peer_benchmark/suite/` extends the fresh
+harness; it does not replace the frozen cut-2 oracle/baseline definitions
+above. All six peers execute their documented native workflows. Comparison
+uses common keyed inputs and fixed field-specific bounds, without adapter
+fills, accounting, shifted targets or widened tolerances.
+
+- **Same trades and balances:** scores, masks, decisions, native fill
+  sessions/order/quantities/prices/fees, per-pulse holdings, cash and equity
+  all qualify under the declared comparison contract.
+- **Same decisions only:** scores/masks/intent qualify but some native
+  execution or output convention does not. This label is disjoint from the
+  full agreement label; wealth agreement alone does not promote a row.
+- A score/decision failure stays a classified residual. Missing or unrun
+  assignments stay in the predeclared required denominator.
+
+The full-output headline uses public durable `ledgr_run()` versus peers
+materializing fills, per-pulse equity/cash and full asset quantities. Public
+one-candidate canonical ephemeral and spot-FIFO sweeps retain equity and
+closed-trade PnL as separately labelled workflow diagnostics; their absolute
+clocks have no full-output peer ratio.
+
+Cold starts at process launch, including imports, common CSV input/parsing,
+native reusable preparation and first execution/result materialization. Warm
+starts a new independent book on prepared unchanged native data, including
+fresh indicator calculation, strategy setup, execution and the same required
+outputs. No precomputed signals or completed-run cache hit substitutes for
+execution. Adapters' native closure belongs to their return boundary; capture
+serialization, between-book gc and extra correctness assertions are untimed.
+The ledgr terminal recovery assertion runs after both arms on a disposable
+ledger copy, without warming the second arm through extra recovery work.
+
+Only full-agreement rows with five valid independent cold/warm pairs on both
+sides, qualified fresh-book lifecycle and matching outputs enter a runtime
+ratio. Show absolute times, repeat counts and min/median/max for every row;
+do not pool mismatched workflows into a universal speedup. Host-invalid,
+failed, censored and remaining unrun slots are retained, never zero clocks
+or favourable automatic replacements. A stopped window leaves planned
+measurement incomplete. The accepted dense-lane240-minute budget includes
+prior charged windows;20 minutes per attempt still applies.
+
+One descendant-tree sampler targets250ms and records actual sample times,
+working set/private bytes and phase peaks. Missing short phases are missing
+observations; peaks are sampled lower bounds and summed working sets count
+shared pages. Record host/power/affinity/thread/source identities and verify
+real child attribution plus pre/post host-stop persistence.
+
+The self-contained Quarto report reads one explicit committed record, with
+headline figures first, agreement/required coverage and folded detail. It
+never installs, benchmarks or silently chooses a latest record. Incomplete
+renders are preliminary; full accepted suite coverage remains necessary for
+external parity, speed or memory claims. Exact commands, native differences,
+provider pins and endpoint/guard definitions live in the
+[native suite protocol](../../../dev/bench/peer_benchmark/suite/protocol.md).
+
 ## Record Generation Workflow
 
 Use smoke rows while editing. Use record rows only when a ticket or release gate
