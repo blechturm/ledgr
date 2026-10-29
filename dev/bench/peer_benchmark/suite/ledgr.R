@@ -18,7 +18,7 @@ suite_run <- function(prepared,trace=FALSE,opening_cash=1e7,workflow="durable",r
     slow=ledgr_ind_ttr("SMA",input="close",id="slow",n=10L)),
     opening=ledgr_opening(cash=opening_cash),cost_model=ledgr_cost_zero(),risk_chain=ledgr_risk_none())
   if(workflow!="durable") {
-    candidate <- suppressWarnings(ledgr_sweep(exp,ledgr_grid_named(baseline=list()),
+    candidate <- suppressWarnings(ledgr_sweep(exp,do.call(ledgr_grid_named,stats::setNames(list(list()),run_id)),
       retain=ledgr_sweep_retention(returns="completed",trades="closed"),workers=1L,
       seed=20260530L,stop_on_error=TRUE,
       compiled_accounting_model=if(workflow=="spot_fifo") "spot_fifo" else NULL))
@@ -26,7 +26,9 @@ suite_run <- function(prepared,trace=FALSE,opening_cash=1e7,workflow="durable",r
     returns <- as.data.frame(ledgr_sweep_returns(candidate))
     trades <- as.data.frame(ledgr_sweep_trades(candidate))
     return(list(equity=returns[c("ts_utc","equity")],
-      closed_trades=trades[c("close_ts_utc","realized_pnl")]))
+      closed_trades=trades[c("close_ts_utc","realized_pnl")],
+      identity=data.frame(run_id=candidate$candidate_id,returned_pulses=nrow(returns),
+        execution_seed=candidate$execution_seed,t_engine=candidate$t_engine)))
   }
   bt <- suppressWarnings(ledgr_run(exp,run_id=run_id,seed=20260530L))
   on.exit(close(bt),add=TRUE)
@@ -34,7 +36,6 @@ suite_run <- function(prepared,trace=FALSE,opening_cash=1e7,workflow="durable",r
   equity <- as.data.frame(ledgr_results(bt,"equity"))
   con <- ledgr_db_init(bt$db_path)
   on.exit(DBI::dbDisconnect(con,shutdown=TRUE),add=TRUE)
-  rebuilt <- ledgr_state_reconstruct(bt$run_id,con)
   fills <- data.frame(ts_utc=as.POSIXct(f$ts_utc,tz="UTC"),instrument_id=f$instrument_id,
     qty=ifelse(f$side=="BUY",f$qty,-f$qty),price=f$price,fee=f$fee,
     recording_pulse=f$recording_pulse_ts_utc)
@@ -49,7 +50,6 @@ suite_run <- function(prepared,trace=FALSE,opening_cash=1e7,workflow="durable",r
     "FROM snapshot_bars a ASOF LEFT JOIN movement m",
     "ON a.instrument_id=m.instrument_id AND a.ts_utc>=m.ts_utc",
     "ORDER BY a.ts_utc,a.instrument_id"),params=list(bt$run_id))
-  stopifnot(identical(as.numeric(tail(holdings$qty,nrow(rebuilt$positions))),as.numeric(rebuilt$positions$qty)))
   list(fills=fills,equity=equity[c("ts_utc","cash","equity")],holdings=holdings,
     closed_trades=data.frame(close_ts_utc=f$ts_utc[f$action=="CLOSE"],realized_pnl=f$realized_pnl[f$action=="CLOSE"]),
     state=if(trace) DBI::dbGetQuery(con,"SELECT ts_utc,state_json FROM strategy_state WHERE run_id=? ORDER BY ts_utc",params=list(bt$run_id)),identity=data.frame(
@@ -58,4 +58,16 @@ suite_run <- function(prepared,trace=FALSE,opening_cash=1e7,workflow="durable",r
       snapshot_hash=ledgr_snapshot_info(prepared)$snapshot_hash,
       duckdb_threads=DBI::dbGetQuery(con,"SELECT current_setting('threads') AS n")$n,
       config_hash=DBI::dbGetQuery(con,"SELECT config_hash FROM runs WHERE run_id=?",params=list(bt$run_id))$config_hash))
+}
+
+# Full recovery is an untimed correctness check, after both native arms finish.
+suite_validate_terminal <- function(prepared,native) {
+  clone <- tempfile("recovery_check_",tmpdir=dirname(prepared$db_path),fileext=".duckdb")
+  stopifnot(file.copy(prepared$db_path,clone))
+  con <- ledgr_db_init(clone)
+  on.exit({DBI::dbDisconnect(con,shutdown=TRUE); unlink(clone)},add=TRUE)
+  rebuilt <- ledgr_state_reconstruct(native$identity$run_id,con)$positions
+  last <- tail(native$holdings,length(unique(native$holdings$instrument_id)))
+  qty <- last$qty[match(rebuilt$instrument_id,last$instrument_id)]
+  stopifnot(identical(as.numeric(qty),as.numeric(rebuilt$qty)))
 }

@@ -1,0 +1,24 @@
+source,seconds,kind
+C:\Users\maxth\AppData\Local\Temp\ledgr-peer-fresh-book-worker-check,3.4390223,recorded controller elapsed
+C:\Users\maxth\AppData\Local\Temp\ledgr-peer-suite-cut3-current-large-ledgr,54.1544914,recorded controller elapsed
+C:\Users\maxth\AppData\Local\Temp\ledgr-peer-suite-cut3-headline-measured-d3373cd7,5271.1308571,recorded controller elapsed
+C:\Users\maxth\AppData\Local\Temp\ledgr-peer-suite-cut3-large-validation-1,1108.9963019,recorded controller elapsed
+C:\Users\maxth\AppData\Local\Temp\ledgr-peer-suite-cut3-large-validation-remaining,290.2293372,recorded controller elapsed
+C:\Users\maxth\AppData\Local\Temp\ledgr-peer-suite-cut3-native-qualification-2,11.972269399999998,recorded controller elapsed
+C:\Users\maxth\AppData\Local\Temp\ledgr-peer-suite-cut3-native-qualification-3,20.2470413,recorded controller elapsed
+C:\Users\maxth\AppData\Local\Temp\ledgr-peer-suite-cut3-native-qualification-4,20.1231539,recorded controller elapsed
+C:\Users\maxth\AppData\Local\Temp\ledgr-peer-suite-cut3-native-scratch-1,19.8781462,recorded controller elapsed
+C:\Users\maxth\AppData\Local\Temp\ledgr-peer-suite-cut3-normalized-qualification-1,20.163947699999998,recorded controller elapsed
+C:\Users\maxth\AppData\Local\Temp\ledgr-peer-suite-cut3-qualification-1,20.12541,recorded controller elapsed
+C:\Users\maxth\AppData\Local\Temp\ledgr-peer-suite-cut3-quant-prep-validation,2.7422483,recorded controller elapsed
+C:\Users\maxth\AppData\Local\Temp\ledgr-peer-suite-cut3-rds-qualification-1,20.3952748,recorded controller elapsed
+C:\Users\maxth\AppData\Local\Temp\ledgr-peer-suite-cut3-rds-scratch-1,19.4680034,recorded controller elapsed
+C:\Users\maxth\AppData\Local\Temp\ledgr-peer-ws4-corrected-qualification,3.1061674,recorded controller elapsed
+C:\Users\maxth\AppData\Local\Temp\ledgr-peer-ws4-corrected-qualification-2,4.4097837,recorded controller elapsed
+C:\Users\maxth\AppData\Local\Temp\ledgr-peer-ws4-corrected-qualification-3,31.7116941,recorded controller elapsed
+C:\Users\maxth\AppData\Local\Temp\ledgr-peer-ws4-final-scratch,25.1828401,recorded controller elapsed
+C:\Users\maxth\AppData\Local\Temp\ledgr-peer-speed-diagnosis-20261029-1,100.13332915306091,diagnostic native-output span
+C:\Users\maxth\AppData\Local\Temp\ledgr-peer-speed-diagnosis-20261029-fresh-1,125.42842435836792,diagnostic native-output span
+C:\Users\maxth\AppData\Local\Temp\ledgr-peer-speed-diagnosis-20261029-fresh-scratch,123.96569180488586,diagnostic native-output span
+offline large-native audit and small direct probes,600,conservative reserved allowance; not a performance observation
+final post-stop/rounding and review allowance,30.996564483685688,reserved allowance

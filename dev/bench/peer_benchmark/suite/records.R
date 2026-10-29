@@ -113,6 +113,10 @@ suite_validate <- function(record,id) {
   stopifnot(setequal(record$assignments$engine[record$assignments$lane=="dense_native"],peers))
   stopifnot(setequal(record$coverage$engine,peers),all(record$coverage$required==
     as.integer(table(record$assignments$engine)[record$coverage$engine])))
+  if(!is.null(record$native)) {
+    observed <- vapply(names(record$native),function(engine) suite_control(record$native[[engine]],record$bars,engine),"")
+    stopifnot(identical(observed,record$qualification_controls),setequal(names(record$workflows),c("ephemeral","spot_fifo")))
+  }
   if(nrow(record$timings)) stopifnot(all(record$timings$clock_sec>0),all(is.finite(record$timings$clock_sec)))
   if(!is.null(record$attempts)) {
     a <- record$attempts
@@ -136,7 +140,9 @@ suite_validate <- function(record,id) {
 
 suite_collect <- function(raw,out,id,base,inputs) {
   attempts <- jsonlite::fromJSON(file.path(raw,"attempts.json"))
-  stopifnot(nrow(attempts)==7L,setequal(attempts$engine,c("ledgr","quantstrat","pmwr","backtrader","bt","zipline","pybroker")),all(attempts$status=="complete"),all(attempts$mode=="qualify"))
+  stopifnot(nrow(attempts)==9L,setequal(attempts$engine,c("ledgr","quantstrat","pmwr","backtrader","bt","zipline","pybroker")),all(attempts$status=="complete"),all(attempts$mode=="qualify"))
+  all_attempts <- attempts
+  attempts <- attempts[attempts$workflow=="durable",]
   native <- Map(function(path,engine) suite_read(path,engine=engine),attempts$directory,attempts$engine)
   names(native) <- attempts$engine
   reset <- vapply(seq_along(native),function(i) {
@@ -146,20 +152,29 @@ suite_collect <- function(raw,out,id,base,inputs) {
   },logical(1L))
   stopifnot(all(reset))
   bars <- read.csv(file.path(inputs,"12x90.csv"))
+  flow_attempts <- all_attempts[all_attempts$workflow!="durable",]
+  workflows <- stats::setNames(lapply(flow_attempts$directory,suite_read),flow_attempts$workflow)
+  for(i in seq_len(nrow(flow_attempts))) for(arm in c("cold","warm")) {
+    x <- suite_read(flow_attempts$directory[i],arm)
+    stopifnot(identical(x$identity$run_id,paste0("suite_",arm)),x$identity$returned_pulses==length(unique(bars$ts_utc)),x$identity$t_engine>0,
+      identical(suite_control(x,bars,"ledgr",flow_attempts$workflow[i]),suite_control(native$ledgr,bars,"ledgr",flow_attempts$workflow[i])))
+  }
   peers <- setdiff(names(native),"ledgr")
   comparisons <- do.call(rbind,lapply(peers,function(peer) {
     data.frame(engine=peer,shape="12x90",suite_compare(native$ledgr,native[[peer]],bars,peer),ratio_eligible=FALSE)
   }))
   assignments <- read.csv(file.path(base,"suite/assignments.csv"))
   coverage <- do.call(rbind,lapply(unique(assignments$engine),function(engine) {
-    data.frame(engine=engine,required=sum(assignments$engine==engine),executed=1L,
+    completed <- if(engine=="ledgr") 3L else 1L
+    data.frame(engine=engine,required=sum(assignments$engine==engine),executed=completed,
       trade_balance_agreement=sum(comparisons$engine==engine & comparisons$agreement=="same trades and balances"),
       decision_only_agreement=sum(comparisons$engine==engine & comparisons$agreement=="same decisions only"),
-      classified_residual=sum(comparisons$engine==engine & comparisons$agreement=="classified residual"),not_run=sum(assignments$engine==engine)-1L)
+      classified_residual=sum(comparisons$engine==engine & comparisons$agreement=="classified residual"),not_run=sum(assignments$engine==engine)-completed)
   }))
-  record <- list(id=id,date="2026-10-28",product="891c23c8",assignments=assignments,
-    comparisons=comparisons,coverage=coverage,timings=data.frame(),memory=data.frame(),
-    provenance=data.frame(engine=attempts$engine,native_directory=attempts$directory,
+  record <- list(id=id,date=as.character(Sys.Date()),product="891c23c8",assignments=assignments,
+    comparisons=comparisons,coverage=coverage,timings=data.frame(),memory=data.frame(),bars=bars,workflows=workflows,
+    qualification_controls=vapply(names(native),function(engine) suite_control(native[[engine]],bars,engine),""),
+    workflow_provenance=flow_attempts,provenance=data.frame(engine=attempts$engine,native_directory=attempts$directory,
       reset_identical=reset,qualification_only=TRUE),native=native)
   suite_validate(record,id)
   dir.create(out,recursive=TRUE,showWarnings=FALSE)
@@ -193,7 +208,9 @@ suite_control <- function(native,bars,engine,workflow="durable") {
 suite_measure <- function(record,raw,controls,inputs,lane="headline") {
   attempts <- jsonlite::fromJSON(file.path(raw,"attempts.json"))
   stopifnot(!anyDuplicated(attempts$id),all(attempts$mode=="measure"))
-  timings <- memory <- list()
+  timings <- memory <- equities <- list()
+  shapes <- unique(attempts$shape)
+  bar_inputs <- stats::setNames(lapply(shapes,function(shape) read.csv(file.path(inputs,paste0(shape,".csv")))),shapes)
   for(i in seq_len(nrow(attempts))) {
     a <- attempts[i,]
     key <- paste(lane,a$shape,a$engine,a$workflow,sep=":")
@@ -202,14 +219,18 @@ suite_measure <- function(record,raw,controls,inputs,lane="headline") {
     if(a$status!="complete") next
     stopifnot(grepl("8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c",a$power_plan),
       a$affinity==65535,a$background_before<=1,a$background_after<=1)
-    bars <- read.csv(file.path(inputs,paste0(a$shape,".csv")))
+    bars <- bar_inputs[[a$shape]]
     clocks <- jsonlite::fromJSON(file.path(a$directory,"timing.json"))
     stopifnot(identical(clocks$arm,c("cold","warm")),all(clocks$clock_sec>0))
     for(j in seq_len(nrow(clocks))) {
       clock <- clocks[j,]
       native <- suite_read(a$directory,clock$arm,a$engine)
-      if(a$engine=="ledgr" && a$workflow=="durable")
-        stopifnot(identical(native$identity$run_id,paste0("suite_",clock$arm)),native$identity$state_rows==length(unique(bars$ts_utc)))
+      if(a$engine=="ledgr") {
+        stopifnot(identical(native$identity$run_id,paste0("suite_",clock$arm)))
+        if(a$workflow=="durable") stopifnot(native$identity$state_rows==length(unique(bars$ts_utc))) else
+          stopifnot(native$identity$returned_pulses==length(unique(bars$ts_utc)),native$identity$t_engine>0)
+      }
+      if(a$repetition==1L && j==1L && a$workflow=="durable") equities[[a$engine]] <- native$equity
       actual <- suite_control(native,bars,a$engine,a$workflow)
       stopifnot(identical(actual,ref$control[[1L]]))
       timings[[length(timings)+1L]] <- data.frame(key=key,id=a$id,engine=a$engine,workflow=a$workflow,
@@ -232,20 +253,29 @@ suite_measure <- function(record,raw,controls,inputs,lane="headline") {
   record$memory <- do.call(rbind,memory)
   record$comparisons <- rbind(record$comparisons,attr(controls,"comparisons"))
   c <- record$comparisons
-  full <- attempts$status=="complete" & attempts$workflow=="durable"
-  eligible <- paste(attempts$shape[full],attempts$engine[full])
-  c$ratio_eligible <- c$agreement=="same trades and balances" & paste(c$shape,c$engine) %in% eligible
+  counts <- table(paste(attempts$shape,attempts$engine,attempts$workflow)[attempts$status=="complete"])
+  eligible <- names(counts)[counts==5L]
+  c$ratio_eligible <- c$agreement=="same trades and balances" &
+    paste(c$shape,c$engine,"durable") %in% eligible & paste(c$shape,"ledgr","durable") %in% eligible
   record$comparisons <- c
   record$coverage <- do.call(rbind,lapply(unique(record$assignments$engine),function(engine) {
     required <- record$assignments[record$assignments$engine==engine,]
     measured <- attempts[attempts$engine==engine & attempts$status=="complete",]
-    done <- nrow(unique(measured[c("shape","workflow")]))+1L
+    done <- nrow(unique(measured[c("shape","workflow")]))+if(engine=="ledgr") 3L else 1L
     cp <- c[c$engine==engine,]
     data.frame(engine=engine,required=nrow(required),executed=done,
       trade_balance_agreement=sum(cp$agreement=="same trades and balances"),
       decision_only_agreement=sum(cp$agreement=="same decisions only"),
       classified_residual=sum(cp$agreement=="classified residual"),not_run=nrow(required)-done)
   }))
+  reference <- equities$ledgr
+  record$financial <- do.call(rbind,lapply(names(equities),function(engine) {
+    x <- equities[[engine]][match(reference$ts_utc,equities[[engine]]$ts_utc),]
+    data.frame(engine=engine,final_equity=tail(x$equity,1L),profit=tail(x$equity,1L)-1e7,
+      final_equity_difference=tail(x$equity-reference$equity,1L),
+      max_equity_difference=max(abs(x$equity-reference$equity)),max_cash_difference=max(abs(x$cash-reference$cash)))
+  }))
+  record$measurement_directory <- raw
   record$date <- as.character(Sys.Date())
   suite_validate(record,record$id)
   record

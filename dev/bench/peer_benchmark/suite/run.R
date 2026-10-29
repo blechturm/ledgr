@@ -33,14 +33,15 @@ for (arm in c("cold","warm")) {
   phase(arm)
   start <- proc.time()[["elapsed"]]
   reused <- engine=="ledgr" && arm=="warm" && identical(dense_arg("gut"),"reuse")
-  result <- if(reused) suite_run(prepared,trace=FALSE,opening_cash=prior_cash,run_id=paste0("suite_",arm)) else
-    if(engine=="ledgr") suite_run(prepared,trace=identical(dense_arg("trace"),"true"),workflow=workflow,run_id=paste0("suite_",arm)) else
+  run_label <- if(arm=="warm" && identical(dense_arg("gut"),"completed")) "suite_cold" else paste0("suite_",arm)
+  result <- if(reused) suite_run(prepared,trace=FALSE,opening_cash=prior_cash,run_id=run_label) else
+    if(engine=="ledgr") suite_run(prepared,trace=identical(dense_arg("trace"),"true"),workflow=workflow,run_id=run_label) else
     suite_run(prepared,trace=identical(dense_arg("trace"),"true"))
   finish <- proc.time()[["elapsed"]]
   phase("record")
-  if(engine=="ledgr" && workflow=="durable") {
-    stopifnot(result$identity$state_rows==length(unique(bars$ts_utc)))
-    if(arm=="warm") stopifnot(result$identity$run_id!=prior_run_id)
+  if(engine=="ledgr") {
+    if(workflow=="durable") stopifnot(result$identity$state_rows==length(unique(bars$ts_utc)))
+    if(arm=="warm" && identical(result$identity$run_id,prior_run_id)) stop("Completed-run reuse detected")
     prior_run_id <- result$identity$run_id
   }
   timing[[arm]] <- list(arm=arm,workflow=workflow,
@@ -55,6 +56,9 @@ for (arm in c("cold","warm")) {
   prior_cash <- tail(result$equity$cash,1L)
   rm(result)
 }
+phase("validation")
+if(engine=="ledgr" && workflow=="durable") for(arm in c("cold","warm"))
+  suite_validate_terminal(prepared,readRDS(file.path(out,paste0(arm,"_native.rds"))))
 phase("complete")
 jsonlite::write_json(unname(timing),file.path(out,"timing.json"),
   auto_unbox=TRUE,digits=NA,pretty=TRUE)

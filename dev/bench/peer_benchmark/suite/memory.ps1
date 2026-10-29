@@ -1,24 +1,43 @@
 param([ValidateSet('functions','witness','child')][string]$SamplerMode='functions', [string]$WitnessOut)
 $ErrorActionPreference = 'Stop'
 function Get-TreeMemory([int]$RootId, [string]$Phase) {
-  $processRows = @(Get-CimInstance Win32_Process | Select-Object ProcessId,ParentProcessId)
+  $processRows = @(Get-CimInstance Win32_Process | Select-Object ProcessId,ParentProcessId,Name,CreationDate)
+  $script:MemoryProcessRows=$processRows
+  $byId=@{}
+  foreach ($row in $processRows) { $byId[[int]$row.ProcessId]=$row }
   $ids = New-Object 'System.Collections.Generic.HashSet[int]'
   [void]$ids.Add($RootId)
   do {
     $count = $ids.Count
     foreach ($row in $processRows) {
-      if ($ids.Contains([int]$row.ParentProcessId)) { [void]$ids.Add([int]$row.ProcessId) }
+      $parent=$byId[[int]$row.ParentProcessId]
+      if ($ids.Contains([int]$row.ParentProcessId) -and $null -ne $parent -and
+          $row.CreationDate -ge $parent.CreationDate) { [void]$ids.Add([int]$row.ProcessId) }
     }
   } while ($ids.Count -ne $count)
   $stamp = [DateTime]::UtcNow.ToString('o')
   foreach ($processId in $ids) {
+    if ($null -eq $byId[$processId]) { continue }
     $p = Get-Process -Id $processId -ErrorAction SilentlyContinue
     if ($null -ne $p) {
       try { $affinity=$p.ProcessorAffinity.ToInt64() } catch { continue }
       [pscustomobject]@{ utc=$stamp; phase=$Phase; root_pid=$RootId; pid=$processId;
+        name=$byId[$processId].Name; parent_pid=$byId[$processId].ParentProcessId;
+        created_utc=$byId[$processId].CreationDate.ToUniversalTime().ToString("o");
         working_set=[double]$p.WorkingSet64; private_bytes=[double]$p.PrivateMemorySize64;
         affinity=$affinity; cpu_sec=[double]$p.CPU }
     }
+  }
+}
+function Get-HostViolation($Samples,[int]$RootId) {
+  $ids=@($Samples | Select-Object -ExpandProperty pid)
+  $foreign=@($script:MemoryProcessRows | Where-Object {
+    $_.Name -in @('R.exe','Rscript.exe','Rterm.exe','Rgui.exe','rsession.exe') -and
+    $_.ProcessId -notin $ids -and $_.ProcessId -ne $RootId
+  })
+  $affinity=@($Samples | Where-Object affinity -ne 65535)
+  if ($foreign.Count -gt 0 -or $affinity.Count -gt 0) {
+    [pscustomobject]@{ other_R=$foreign; affinity=$affinity }
   }
 }
 function Get-MemoryPhases($Samples) {
@@ -36,6 +55,7 @@ function Get-MemoryPhases($Samples) {
   })
 }
 if ($SamplerMode -eq 'child') {
+  [Diagnostics.Process]::GetCurrentProcess().ProcessorAffinity=[IntPtr]0xFFFFFF
   $buffer = New-Object byte[] (128MB)
   for ($i=0; $i -lt $buffer.Length; $i+=4096) { $buffer[$i]=1 }
   [IO.File]::WriteAllText((Join-Path $WitnessOut 'allocated.txt'),[string]$PID)
@@ -43,6 +63,8 @@ if ($SamplerMode -eq 'child') {
   [GC]::KeepAlive($buffer)
 }
 if ($SamplerMode -eq 'witness') {
+  [Diagnostics.Process]::GetCurrentProcess().ProcessorAffinity=[IntPtr]0xFFFF
+  $affinityDetected=$false
   [void](New-Item -ItemType Directory -Path $WitnessOut)
   $start = New-Object Diagnostics.ProcessStartInfo
   $start.FileName = 'C:/Windows/System32/WindowsPowerShell/v1.0/powershell.exe'
@@ -52,17 +74,19 @@ if ($SamplerMode -eq 'witness') {
   $child = [Diagnostics.Process]::Start($start)
   $samples = New-Object 'System.Collections.Generic.List[object]'
   while (-not $child.HasExited) {
-    foreach ($sample in @(Get-TreeMemory $PID 'witness')) { $samples.Add($sample) }
+    $tree=@(Get-TreeMemory $PID 'witness')
+    foreach ($sample in $tree) { $samples.Add($sample) }
+    if ($null -ne (Get-HostViolation $tree $PID)) { $affinityDetected=$true }
     Start-Sleep -Milliseconds 250
   }
   $all = @(Get-MemoryPhases $samples.ToArray())
   $gutted = @(Get-MemoryPhases @($samples | Where-Object pid -ne $child.Id))
   $detected = $all[0].peak_private_bytes-$gutted[0].peak_private_bytes -gt 100MB
-  if (-not $detected -or $all[0].max_processes -lt 2) { throw 'Allocating descendant attribution witness failed' }
+  if (-not $detected -or -not $affinityDetected -or $all[0].max_processes -lt 2) { throw 'Allocating descendant attribution witness failed' }
   $samples.ToArray() | Export-Csv -NoTypeInformation -Path (Join-Path $WitnessOut 'samples.csv')
   [pscustomobject]@{ child_pid=$child.Id; allocated_bytes=128MB;
     peak_with_child=$all[0].peak_private_bytes; peak_without_child=$gutted[0].peak_private_bytes;
-    omitted_child_detected=$detected; interval_ms=250 } |
+    omitted_child_detected=$detected; affinity_violation_detected=$affinityDetected; interval_ms=250 } |
     Export-Csv -NoTypeInformation -Path (Join-Path $WitnessOut 'gut.csv')
   Write-Host 'PASS: real 128MiB descendant omitted by gut; attribution difference detected.'
 }

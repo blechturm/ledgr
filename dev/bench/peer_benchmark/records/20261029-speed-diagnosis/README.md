@@ -8,7 +8,12 @@ these compact CSVs are direct copies, not replacement timing samples.
 - Fresh-ID profile and native controls: C:/Users/maxth/AppData/Local/Temp/ledgr-peer-speed-diagnosis-20261029-fresh-1
 - Independent scratch rerun/diff: C:/Users/maxth/AppData/Local/Temp/ledgr-peer-speed-diagnosis-20261029-fresh-scratch
 
-Run with the pinned Python environment:
+The completed diagnostic runner is archived at commit **7c6984e1**. Run the
+commands below from that source checkout with the pinned Python environment;
+the current maintained suite retains its lifecycle and financial corruption
+checks. No compatibility adapter is restored on a current product.
+
+Historical commands:
 
 ```powershell
 & 'C:/Users/maxth/AppData/Local/Temp/ledgr-peer-suite-cut3-python/Scripts/python.exe' 'C:/Users/maxth/ledgr-wt/ws3-peer-oracle/dev/bench/peer_benchmark/suite/python/diagnose.py' --out '<new-absolute-directory>'

@@ -180,3 +180,35 @@ IDs and captures native run IDs/state-row counts. Separate profiles will
 check fresh execution and gut completed-run reuse; no controlled timing
 window is restarted by this diagnosis. Reduced-output sweep observations
 are separate from the durable cache defect.
+
+## Corrected WS4 clock and guard candidate
+
+Fresh durable arms explicitly use suite_cold and suite_warm; the worker and
+collector require distinct native IDs and the full native strategy-state row
+count. Sweep candidates use those same explicit labels; returned pulse counts,
+positive native t_engine and actual execution seeds are retained. The master
+seed stays20260530; the public sweep derives its candidate seed from its label.
+The pure rule's retained economics remain exact against the frozen controls.
+
+Required fills/equity/cash/full holdings remain inside the durable clock.
+The extra terminal recovery assertion runs after both arms, in phase validation.
+Recovery mutates derived tables, so it operates on a disposable full ledger copy;
+the measured ledger is unchanged. Export, validation and inter-arm gc stay outside
+clocks; their memory is separate from preparation/cold/retained/warm phases.
+
+The shared sampler now retains process names, creation times and parent IDs.
+Descendant links require a child born no earlier than its claimed live parent;
+foreign-R detection uses the same process snapshot as descendant collection.
+The original failed window cannot identify PID47644's image retrospectively;
+its24-CPU affinity violation remains invalid and is never waived. A real child
+allocation with deliberately changed affinity exercises the live shared guard.
+The scheduled250ms poll records actual timestamps; unobserved short phases are
+missing observations, never zero memory. Stopped windows retain every remaining
+slot explicitly. PriorLaneSeconds charges earlier work against the same240-minute
+lane budget. The maintainer authorized completing the corrected window on2026-10-29.
+
+Qualification attempts corrected-qualification and corrected-qualification-2
+are non-promoted harness failures (read-only recovery and unnamed grid call).
+Corrected-qualification-3 and final-scratch each complete all nine workflows;
+exact native diffs and financial/lifecycle corruptions pass. Product R/src,
+registered fixtures and frozen cut2 sources/records remain unchanged.

@@ -3,6 +3,7 @@ param(
   [ValidateSet('qualify','measure')][string]$Mode='qualify',
   [ValidateSet('dense','scaling')][string]$Lane='dense',
   [string]$QualifyShape='12x90',
+  [double]$PriorLaneSeconds=0,
   [string[]]$OnlyEngines=@(),
   [string]$Inputs='C:/Users/maxth/AppData/Local/Temp/ledgr-peer-suite-cut3-normalized-inputs',
   [string]$Python='C:/Users/maxth/AppData/Local/Temp/ledgr-peer-suite-cut3-python/Scripts/python.exe',
@@ -47,8 +48,7 @@ function Assert-Host {
 }
 if (Test-Path -LiteralPath $Out) { throw 'Output must be new; no automatic overwrite/retry.' }
 [void](New-Item -ItemType Directory -Path $Out)
-$engines=@('ledgr','quantstrat','pmwr','backtrader','bt','zipline','pybroker')
-if ($Mode -eq 'measure') { $engines=@('ledgr','ledgr_ephemeral','ledgr_spot_fifo','quantstrat','pmwr','backtrader','bt','zipline','pybroker') }
+$engines=@('ledgr','ledgr_ephemeral','ledgr_spot_fifo','quantstrat','pmwr','backtrader','bt','zipline','pybroker')
 $shapes=if ($Mode -eq 'qualify') { @($QualifyShape) } else { @('500x1260') }
 if ($Lane -eq 'scaling') { $shapes=@('10x7200','1166x252','20x23400','1166x7200') }
 $assignments=@{
@@ -62,6 +62,7 @@ $batch=[Diagnostics.Stopwatch]::StartNew()
 $budget=if ($Lane -eq 'dense') { 14400 } else { 36000 }
 $repetitions=if ($Mode -eq 'qualify') { 1 } else { 5 }
 $stopWindow=$false
+$stopReason="limit"
 $censored=@{}
 foreach ($shape in $shapes) {
   $assigned=if ($assignments.ContainsKey($shape)) { $assignments[$shape] } else { $engines }
@@ -84,8 +85,8 @@ foreach ($shape in $shapes) {
         power_plan=''; affinity=0; background_before=0.0; background_after=0.0;
         elapsed_sec=0.0; root_pid=0; source_product='891c23c8'; harness_revision=$HarnessRevision;
         started_utc=[DateTime]::UtcNow.ToString('o'); sampler_interval_ms=250 }
-      if ($stopWindow -or $censored.ContainsKey($shape+':'+$engine) -or $batch.Elapsed.TotalSeconds -ge $budget) {
-        $a.status='unrun_after_limit'
+      if ($stopWindow -or $censored.ContainsKey($shape+':'+$engine) -or ($PriorLaneSeconds+$batch.Elapsed.TotalSeconds) -ge $budget) {
+        $a.status='unrun_after_'+$stopReason
         $attempts.Add($a)
         continue
       }
@@ -118,28 +119,29 @@ foreach ($shape in $shapes) {
       $stderr=$process.StandardError.ReadToEndAsync()
       $samples=New-Object 'System.Collections.Generic.List[object]'
       while (-not $process.HasExited) {
+        $poll=[Diagnostics.Stopwatch]::StartNew()
         $phaseFile=Join-Path $directory 'phase.txt'
         $phase=if (Test-Path -LiteralPath $phaseFile) { ([string](Get-Content -LiteralPath $phaseFile -Raw)).Trim() } else { 'startup' }
         if ([string]::IsNullOrWhiteSpace($phase)) { $phase='transition_unobserved' }
         $tree=@(Get-TreeMemory $process.Id $phase)
         foreach ($sample in $tree) { $samples.Add($sample) }
         if ($Mode -eq 'measure') {
-          $treeIds=@($tree | Select-Object -ExpandProperty pid)
-          $otherR=@(Get-Process -Name R,Rscript,Rterm,Rgui,rsession -ErrorAction SilentlyContinue | Where-Object { $_.Id -notin $treeIds -and $_.Id -ne $process.Id })
-          if ($otherR.Count -gt 0 -or @($tree | Where-Object affinity -ne 65535).Count -gt 0) {
+          $violation=Get-HostViolation $tree $process.Id
+          if ($null -ne $violation) {
             & taskkill /PID $process.Id /T /F | Out-Null
             $a.status='host_invalid'
+            Write-Json (Join-Path $Out ($id+'.host_failure.json')) $violation
             break
           }
         }
         $treePrivate=($tree | Measure-Object private_bytes -Sum).Sum
-        if ($watch.Elapsed.TotalSeconds -ge $limit -or $batch.Elapsed.TotalSeconds -ge $budget -or
+        if ($watch.Elapsed.TotalSeconds -ge $limit -or ($PriorLaneSeconds+$batch.Elapsed.TotalSeconds) -ge $budget -or
             ($shape -eq '1166x7200' -and $treePrivate -gt 16GB)) {
           & taskkill /PID $process.Id /T /F | Out-Null
           $a.status='censored'
           break
         }
-        Start-Sleep -Milliseconds 250
+        Start-Sleep -Milliseconds ([Math]::Max(1,250-$poll.ElapsedMilliseconds))
       }
       $process.WaitForExit()
       $a.exit_code=$process.ExitCode
@@ -157,11 +159,13 @@ foreach ($shape in $shapes) {
       $attempts.Add($a)
       Write-Json (Join-Path $Out 'attempts.json') @($attempts.ToArray())
       Write-Host $id $a.status $a.elapsed_sec
-      if ($a.status -in @('failed','host_invalid')) { throw 'Native failure or invalid host: preserved attempt; stop for disposition.' }
+      if ($a.status -in @('failed','host_invalid')) { $stopWindow=$true; $stopReason=$a.status }
       if ($a.status -eq 'censored') { $censored[$shape+':'+$engine]=$true }
     }
   }
 }
 Write-Json (Join-Path $Out 'attempts.json') @($attempts.ToArray())
 Write-Json (Join-Path $Out 'session.json') @{ mode=$Mode; lane=$Lane; elapsed_sec=$batch.Elapsed.TotalSeconds;
-  budget_sec=$budget; source_product='891c23c8'; repetitions=$repetitions; threads='OMP=1;OPENBLAS=1;MKL=1;NUMEXPR=1' }
+  budget_sec=$budget; prior_lane_sec=$PriorLaneSeconds; stopped=$stopWindow; source_product='891c23c8'; repetitions=$repetitions; threads='OMP=1;OPENBLAS=1;MKL=1;NUMEXPR=1' }
+
+if ($stopWindow) { throw "Window stopped for disposition: $stopReason; all remaining slots are explicit." }

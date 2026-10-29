@@ -3,8 +3,23 @@ file <- sub("^--file=","",grep("^--file=",commandArgs(FALSE),value=TRUE)[1L])
 here <- dirname(normalizePath(file,winslash="/"))
 source(file.path(here,"../dense/native.R"))
 source(file.path(here,"records.R"))
-record <- readRDS(file.path(dense_arg("records"),"suite.rds"))
-suite_validate(record,record$id)
+root <- normalizePath(file.path(here,"../../../.."),winslash="/")
+before <- dense_scope(root)
+records <- dense_arg("records")
+id <- basename(normalizePath(records,mustWork=FALSE,winslash="/"))
+if(!is.null(dense_arg("qualification"))) {
+  record <- suite_collect(dense_arg("qualification"),records,id,dirname(here),dense_arg("inputs"))
+  if(!is.null(dense_arg("measurement"))) record <- suite_measure(record,dense_arg("measurement"),
+    readRDS(dense_arg("controls")),dense_arg("inputs"))
+  if(!is.null(dense_arg("previous"))) {
+    record$previous_attempts <- jsonlite::fromJSON(file.path(dense_arg("previous"),"attempts.json"))
+    record$previous_unrun <- 5L*sum(record$assignments$lane=="headline")-nrow(record$previous_attempts)
+  }
+  saveRDS(record,file.path(records,"suite.rds"),version=3L)
+  for(name in c("comparisons","coverage","timings","memory","financial")) if(!is.null(record[[name]]))
+    write.csv(record[[name]],file.path(records,paste0(name,".csv")),row.names=FALSE)
+} else record <- readRDS(file.path(records,"suite.rds"))
+suite_validate(record,id)
 scratch <- dense_arg("scratch")
 if(!is.null(scratch)) {
   powershell <- "C:/Windows/System32/WindowsPowerShell/v1.0/powershell.exe"
@@ -17,6 +32,10 @@ if(!is.null(scratch)) {
     selected <- intersect(fields,names(record$native[[engine]]))
     dense_diff(record$native[[engine]][selected],actual[selected],engine)
   })
+  for(flow in names(record$workflows)) {
+    x <- suite_read(file.path(scratch,paste0("12x90_ledgr_",flow,"_01")))
+    diffs[[length(diffs)+1L]] <- dense_diff(record$workflows[[flow]][c("equity","closed_trades")],x[c("equity","closed_trades")],flow)
+  }
   diff <- do.call(rbind,diffs)
   write.csv(diff,file.path(scratch,"diff.csv"),row.names=FALSE)
   stopifnot(nrow(diff)==0L)
@@ -28,6 +47,9 @@ if(identical(dense_arg("gut"),"true")) {
   bad$fills$qty[1L] <- bad$fills$qty[1L]+1
   stopifnot(nrow(dense_diff(record$native$ledgr,bad))>0L,
     identical(record$native$ledgr$equity,bad$equity))
+  altered <- record
+  altered$native$ledgr <- bad
+  stopifnot(fails(suite_validate(altered,altered$id)))
   bad <- record
   bad$timings <- data.frame(clock_sec=0)
   stopifnot(fails(suite_validate(bad,bad$id)))
@@ -39,7 +61,20 @@ if(identical(dense_arg("gut"),"true")) {
   bad <- record
   bad$coverage <- bad$coverage[bad$coverage$engine!="pmwr",]
   stopifnot(fails(suite_validate(bad,bad$id)))
-  reuse <- dense_arg("reuse")
-  stopifnot(!is.null(reuse),fails(stopifnot(identical(suite_read(reuse)$equity,suite_read(reuse,"warm")$equity))))
+  guts <- dense_arg("gut-dir")
+  stopifnot(!is.null(guts),!dir.exists(guts))
+  dir.create(guts,recursive=TRUE)
+  for(kind in c("reuse","completed")) {
+    out <- file.path(guts,kind)
+    status <- system2("C:/Program Files/R/R-4.6.1/bin/x64/Rscript.exe",c("--vanilla",shQuote(file.path(here,"run.R")),
+      "--engine=ledgr",paste0("--gut=",kind),paste0("--out=",shQuote(out)),
+      paste0("--input=",shQuote(file.path(dense_arg("inputs"),"12x90.csv"))),
+      "--library=C:/Users/maxth/AppData/Local/Temp/ledgr-ws3-library-891c23c8"),
+      stdout=file.path(guts,paste0(kind,".stdout")),stderr=file.path(guts,paste0(kind,".stderr")))
+    if(kind=="reuse") stopifnot(status==0L,!identical(suite_read(out)$equity,suite_read(out,"warm")$equity)) else
+      stopifnot(status!=0L,any(grepl("Completed-run reuse detected",readLines(file.path(guts,paste0(kind,".stderr"))))))
+  }
   cat("PASS: changed fill with unchanged equity; false equivalence; wrong record; omitted peer; actual warm-book cash reuse detected.\n")
 }
+
+stopifnot(identical(before,dense_scope(root)))

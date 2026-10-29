@@ -178,3 +178,19 @@ before the remaining session/check/report estimate38; forecast1987/reserve13.
 Diagnostic R is65 lines and its Python runner93. Budget stops remain binding.
 The extra native run-identity assertions are in already allocated adapters,
 worker and records.R. No source is excluded and no product path is changed.
+
+## WS4 corrected completion forecast
+
+The completed speed diagnostic is preserved at7c6984e1 and its two executable
+files are retired from the maintained harness. Its fresh-book corruption is
+now in the shared checker. This retires an answered research probe; it does
+not hide active source in a record or another language. Reproduction uses its
+named historical source, not a compatibility path in current product code.
+
+Current cumulative R1469 includes executable Qmd; Python346; PowerShell437.
+The remaining full-cut allocation494 is unchanged. Forecast an additional20
+executable report lines and8 session lines:1991 R/reserve9 under2000. The
+corrected collector/checker already consume the earlier measurement-check
+allocation. All changes remain in previously allocated current suite files;
+actual/forecast overrun still stops. The retired diagnostic had65 R/93 Python
+lines at its source checkpoint and remains inspectable there.
