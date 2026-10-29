@@ -251,3 +251,12 @@ nine unrun slots are retained; there are no valid timing observations and no
 automatic retry. This source-budget stop and the independent host-window
 question remain open. Native small/large qualifications and sensitive scratch/
 gut evidence remain available; they do not close measurement or review.
+
+
+Maintainer then explicitly authorized retrying the existing measurement on
+2026-10-29. One new window at source6abce650 completed five pairs for each
+framework,20 exact within-engine validated arm clocks, with no guard changes
+or failures. This execution-only instruction is not interpreted as a1400-line
+Python-cap amendment; integration/implementation review still wait for that
+source-budget disposition. No additional source/helper was written. The
+original failed window and cumulative charges are preserved separately.

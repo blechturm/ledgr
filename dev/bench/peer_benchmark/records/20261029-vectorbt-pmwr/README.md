@@ -64,3 +64,36 @@ contract. Source/environment pins and native workflow links are in protocol.md.
 The claimed2008 PMwR date was not substantiated; the oldest entry found in
 https://cloud.r-project.org/src/contrib/Archive/PMwR/ is dated2018-10-28.
 That is archive evidence, not a claim about the project's first development.
+
+
+## Maintainer-authorized retry: five valid pairs per framework
+
+The maintainer said "lets try again" on2026-10-29. This authorizes one new
+execution attempt with the existing code/thresholds; it does not silently
+increase the global Python cap or close the original WS4 lane. Runtime6abce650,
+raw TEMP/ledgr-vectorbt-measured-6abce650-retry1, precharged11212.1608375
+seconds against the original14400-second lane budget, including the first
+failed12.1608375-second pair window. Both windows remain separate; no clocks
+are pooled, replaced or silently discarded.
+
+All10 new processes complete: five pairs per framework,20 valid arm clocks,
+zero host violations/censors/unrun slots. Existing collector confirms every
+native financial control, and its recomputed qualification controls match
+the committed qualification_large/controls.json exactly. Cash/equity/holdings
+and decisions match across frameworks; native reported journal prices do not.
+The disjoint label stays same decisions only; no trade-equivalent ratio.
+
+| Framework | Warm median seconds | Cold median seconds |
+| --- | ---: | ---: |
+| PMwR1.3-0 | 0.260000 | 6.058735 |
+| vectorbt1.2.0/Numba | 0.178938 | 6.946035 |
+
+Measured_retry1 holds exact clocks, min/median/max summaries, session/attempt
+metadata and a static report/figure from observed data. Cold is process-cold,
+not empty disk/Numba cache; warm recomputes MA/signals and constructs a fresh
+native portfolio, materializing all four output surfaces. Five repetitions
+support these workload-specific observations, not a language-wide claim.
+Source-cap disposition, independent optional-comparison review and full-suite
+integration remain pending. No new implementation or helper was added for
+the authorized retry. Original six-peer/105 scope and WS4's missing clocks
+remain unchanged; the earlier host failure is not rewritten.
