@@ -103,3 +103,9 @@ explicit-record Quarto render and independent workstream close review.
 
 The host also has unrelated R timing-check processes on2026-10-29; no new
 measured window is attempted while they run. LDG-3143 and WS4 stay open.
+
+
+The independent optional-extension review subsequently completed its small
+native rerun/gut/diff and scoped PASS after report corrections; that closes
+the optional implementation-review blocker. It does not supply a fresh
+headline clock, waive the cumulative cap or close LDG-3143/WS4.

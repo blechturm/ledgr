@@ -114,7 +114,7 @@ def report(path, timing, comparison, attempts):
                 "Counterbalanced two-framework ordering is present." if len(set(orders))>1 else
                 f"Non-counterbalanced observations: {orders[0][0]} ran first in every complete repetition. Do not infer a PMwR trace-cleanup speedup from these clocks.")
     lines=["---",'title: "PMwR and vectorbt: a matched-rule probe"',"format:","  html:","    embed-resources: true","---","",
-        "**Provisional internal evidence; optional independent review and suite integration remain pending.**", "", order_note, "",
+        "**Provisional internal evidence; see the record README for independent review and suite integration status.**", "", order_note, "",
         "500 instruments,1,260 daily bars; native SMA5/10 transition, one share, USD10 million shared cash, zero costs. Both recipes execute next open and materialize native fills, equity, cash and full holdings.","",
         "![Warm research time](warm.svg)" if not timing.empty else "**No valid timing observations: the host guard stopped this window.**","","| Framework | Clock | Valid pairs | Median s | Min s | Max s |","|---|---|---:|---:|---:|---:|"]
     for (engine,arm),row in summary.iterrows():

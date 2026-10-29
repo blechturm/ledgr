@@ -281,3 +281,11 @@ independent reviews and external-claim readiness remain binding. The required
 six peers/five lanes/105 assignments and ticket/workstream numbers do not
 change. This records budget authority, not acceptance of pending review or
 completion of the missing WS4 timing record.
+
+
+Optional review correction actuals: seven added Python report lines give582
+current plus714 remaining planned =1296 full forecast,704 reserve under2000.
+The current report and generator expose the discovered PMwR-first ordering
+and actual attempt counts. Independent scoped review passes; cumulative
+dense timing allowance and the missing main headline evidence remain open
+as recorded in records/20261029-native-csv/README.md.

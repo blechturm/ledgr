@@ -1,8 +1,8 @@
 # Optional vectorbt versus PMwR dense diagnostic
 
 **Current budget disposition:** the maintainer approved Python2000 on2026-10-29;
-the earlier source-cap stop is cleared. Independent review and full-suite
-integration remain pending. Historical stop/attempt records below are preserved.
+the earlier source-cap stop is cleared. Independent scoped review passed after
+correction; full-suite integration and current headline timing remain pending. Historical stop/attempt records below are preserved.
 
 Maintainer requested an additional vectorbt measurement,2026-10-29.
 Native qualification exists before timing: small and large control JSON/CSV
@@ -135,3 +135,15 @@ reserve under2000. R1498/full2000 and other limits are unchanged. The
 requested WS4 finish is separately blocked by the cumulative dense timing
 allowance; records/20261029-native-csv/README.md gives the retained-run
 estimate and proposed narrow disposition. No new benchmark window launched.
+
+
+Final scoped review: PASS after one correction, independent clean-context
+Codex /root/optional_pair_close_review. The small native scratch rerun has an
+empty exact five-surface diff; the real same-bar gut changes the first P05
+fill from January16/open74.21064469 to January15/open74.09008862. Independent
+HTML inspection finds one embedded image, zero remote runtime resources, all
+20 original clocks and displayed summaries unchanged, actual complete:10
+status, and visible PMwR-first/non-counterbalanced/no-cleanup-speedup caveats.
+The initial findings and final review are preserved in the packet review.
+No new controlled timing was performed; full integration and WS4's missing
+headline evidence remain open.

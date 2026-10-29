@@ -5,7 +5,7 @@ format:
     embed-resources: true
 ---
 
-**Historical, provisional and non-counterbalanced observations; optional independent verification and full-suite integration remain pending.**
+**Historical, provisional and non-counterbalanced observations. Native recipe and historical evidence passed independent review; full-suite integration and fresh headline timing remain pending.**
 
 PMwR ran first in every repetition. The scheduler has since been corrected; these clocks predate the PMwR trace cleanup. No cleanup speedup has been measured. All original clocks and attempts are unchanged.
 
