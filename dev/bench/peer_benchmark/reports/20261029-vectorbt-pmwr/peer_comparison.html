@@ -3070,7 +3070,8 @@ vertical-align: -.125em;
 </header>
 
 
-<p><strong>Provisional internal measurement; independent review and full-suite integration remain pending.</strong></p>
+<p><strong>Historical, provisional and non-counterbalanced observations. Native recipe and historical evidence passed independent review; full-suite integration and fresh headline timing remain pending.</strong></p>
+<p>PMwR ran first in every repetition. The scheduler has since been corrected; these clocks predate the PMwR trace cleanup. No cleanup speedup has been measured. All original clocks and attempts are unchanged.</p>
 <p>500 instruments,1,260 daily bars; native SMA5/10 transition, one share, USD10 million shared cash, zero costs. Both recipes execute next open and materialize native fills, equity, cash and full holdings.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
@@ -3127,14 +3128,14 @@ vertical-align: -.125em;
 <section id="native-result-agreement" class="level2">
 <h2 class="anchored" data-anchor-id="native-result-agreement">Native result agreement</h2>
 <p>Classification: <strong>same decisions only</strong>. Native reported execution prices agree: <strong>False</strong>. Maximum equity difference: USD0; maximum cash difference: USD0. Holdings agree: True; decisions agree: True.</p>
-<p>PMwR1.3-0 reports closing prices in this recipe?s journal while its open-execution wealth agrees. This discrepancy remains visible; no trade-equivalent speed ratio or universal winner is claimed.</p>
+<p>PMwR1.3-0 reports closing prices in this recipe journal while its open-execution wealth agrees. This discrepancy remains visible; no trade-equivalent speed ratio or universal winner is claimed.</p>
 </section>
 <section id="clock-and-scope" class="level2">
 <h2 class="anchored" data-anchor-id="clock-and-scope">Clock and scope</h2>
 <p>Cold includes launch/imports, CSV parsing, native preparation, first-use compilation and required results. Warm includes fresh indicators, signals, independent portfolio construction/execution and all required outputs on prepared OHLC. Export and correctness checks are untimed. No prior signals or finished portfolio enter warm. Process-cold does not claim an empty OS or persistent Numba disk cache.</p>
-<p>PMwR1.3-0/R4.6.1/TTR0.24.4 versus vectorbt1.2.0/Python3.12.13/Numba0.68.1; core Num?ba backend explicitly selected, optional Rust/PRO not measured. High performance,0xFFFF affinity, external math threads1; existing process-tree sampler/host guard. Raw attempts retain every invalid/unrun slot.</p>
-<p>Observed attempt statuses: {str(k):int(v) for k,v in pd.Series([a[“status”] for a in attempts]).value_counts().items()}. This is an additional dense diagnostic; the required six-peer suite and WS4?s missing repetitions are unchanged. Internal preliminary evidence, not a publication-ready suite claim.</p>
-<p><a href="https://vectorbt.dev/getting-started/features/">Native vectorbt workflow</a> ? <a href="https://vectorbt.dev/api/portfolio/base/">Portfolio API</a> ? <a href="https://search.r-project.org/CRAN/refmans/PMwR/html/btest.html">PMwR btest</a></p>
+<p>PMwR1.3-0/R4.6.1/TTR0.24.4 versus vectorbt1.2.0/Python3.12.13/Numba0.68.1; core Numba backend explicitly selected, optional Rust/PRO not measured. High performance,0xFFFF affinity, external math threads1; existing process-tree sampler/host guard. Raw attempts retain every invalid/unrun slot.</p>
+<p>Observed attempt statuses: {‘complete’: 10}. This is an additional dense diagnostic; the required six-peer suite and WS4 missing repetitions are unchanged. Internal preliminary evidence, not a publication-ready suite claim.</p>
+<p><a href="https://vectorbt.dev/getting-started/features/">Native vectorbt workflow</a> | <a href="https://vectorbt.dev/api/portfolio/base/">Portfolio API</a> | <a href="https://search.r-project.org/CRAN/refmans/PMwR/html/btest.html">PMwR btest</a></p>
 </section>
 
 </main>
