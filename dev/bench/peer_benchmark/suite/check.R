@@ -61,6 +61,12 @@ if(identical(dense_arg("gut"),"true")) {
   bad$comparisons$agreement[i] <- "same trades and balances"
   stopifnot(fails(suite_validate(bad,bad$id)),fails(suite_validate(record,"wrong-record")))
   bad <- record
+  bad$attempts <- if(is.null(record$attempts)) NULL else subset(record$attempts,repetition<=2L)
+  bad$timings <- record$timings[record$timings$id %in% bad$attempts$id,,drop=FALSE]
+  bad$lifecycle <- record$lifecycle[intersect(names(record$lifecycle),bad$attempts$id)]
+  bad$comparisons$ratio_eligible[tail(which(bad$comparisons$engine=="quantstrat"),1L)] <- TRUE
+  stopifnot(fails(suite_validate(bad,bad$id)))
+  bad <- record
   bad$coverage <- bad$coverage[bad$coverage$engine!="pmwr",]
   stopifnot(fails(suite_validate(bad,bad$id)))
   guts <- dense_arg("gut-dir")
@@ -76,7 +82,7 @@ if(identical(dense_arg("gut"),"true")) {
     if(kind=="reuse") stopifnot(status==0L,!identical(suite_read(out)$equity,suite_read(out,"warm")$equity)) else
       stopifnot(status!=0L,any(grepl("Completed-run reuse detected",readLines(file.path(guts,paste0(kind,".stderr"))))))
   }
-  cat("PASS: changed fill with unchanged equity; false equivalence; wrong record; omitted peer; actual warm-book cash reuse detected.\n")
+  cat("PASS: changed fill with unchanged equity; false equivalence; wrong record; omitted peer; insufficient-repeat ratio; actual cash and completed-run reuse detected.\n")
 }
 
 stopifnot(identical(before,dense_scope(root)))

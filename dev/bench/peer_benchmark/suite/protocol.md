@@ -225,3 +225,34 @@ ratio is eligible. This is a stopped window, not completion of planned clocks;
 no automatic retry or clock mixture occurs. Prior7928 plus2633.027492 seconds
 remain charged to the same14400-second lane budget. Maintainer disposition
 of a further reserved-host window is pending.
+
+
+## WS4 independent review correction round1
+
+The first Type1 review returned five implementation findings, retained in
+cut3_workstream4_review.md. The R dependency lock now gives exact native URLs
+for all19 packages, installed in dependency order and checked together in
+an explicit temporary library; user/site libraries are excluded for R peers.
+The measured original library remains unchanged. The corrected default is
+C:/Users/maxth/AppData/Local/Temp/ledgr-peer-suite-cut3-r-library-isolated;
+setup.R takes that path as its first argument. Source archives require the
+recorded Windows R/Rtools toolchain. Missing archives or mismatched versions
+fail rather than replacing pins with current versions.
+
+Host preflight and postflight now return recorded invalid outcomes rather
+than throwing before persistence. memory.ps1 -SamplerMode hostwitness
+-WitnessOut <new-directory> exercises both using actual foreign R processes;
+each case retains one invalid plus four unrun slots and its stopped session.
+The launch epoch is cast to double before round-trip formatting, including
+exact seconds. The renderer independently checks five complete native pairs
+on both sides, required outputs, actual ledgr book IDs and financial controls
+before accepting a ratio flag. The shared D2 gut covers insufficient repeats.
+Zipline's next-session CLOSE execution is disclosed alongside bundle rounding.
+
+Correction qualification: C:/Users/maxth/AppData/Local/Temp/ledgr-peer-ws4-correction1-scratch
+has an empty all-nine native diff using the fully restored R peer library;
+C:/Users/maxth/AppData/Local/Temp/ledgr-peer-ws4-correction1-guts passes all
+financial/record/cash/DONE-run/insufficient-repeat controls. Host boundaries
+pass in C:/Users/maxth/AppData/Local/Temp/ledgr-peer-ws4-correction1-host-guts.
+These correctness probes do not restart headline clocks. The measured runtime
+remains bbfdba14, with18 completed pairs and no eligible ratio.

@@ -1,4 +1,5 @@
-param([ValidateSet('functions','witness','child')][string]$SamplerMode='functions', [string]$WitnessOut)
+param([ValidateSet('functions','witness','child','hostwitness')][string]$SamplerMode='functions', [string]$WitnessOut,
+  [string]$PeerLibrary='C:/Users/maxth/AppData/Local/Temp/ledgr-peer-suite-cut3-r-library-isolated')
 $ErrorActionPreference = 'Stop'
 function Get-TreeMemory([int]$RootId, [string]$Phase) {
   $processRows = @(Get-CimInstance Win32_Process | Select-Object ProcessId,ParentProcessId,Name,CreationDate)
@@ -89,4 +90,73 @@ if ($SamplerMode -eq 'witness') {
     omitted_child_detected=$detected; affinity_violation_detected=$affinityDetected; interval_ms=250 } |
     Export-Csv -NoTypeInformation -Path (Join-Path $WitnessOut 'gut.csv')
   Write-Host 'PASS: real 128MiB descendant omitted by gut; attribution difference detected.'
+}
+
+if ($SamplerMode -eq 'hostwitness') {
+  [Diagnostics.Process]::GetCurrentProcess().ProcessorAffinity=[IntPtr]0xFFFF
+  [void](New-Item -ItemType Directory -Path $WitnessOut)
+  $checks=New-Object 'System.Collections.Generic.List[object]'
+  function Start-ForeignR {
+    $info=New-Object Diagnostics.ProcessStartInfo
+    $info.FileName='C:/Program Files/R/R-4.6.1/bin/x64/Rscript.exe'
+    $info.Arguments='--vanilla -e "Sys.sleep(30)"'
+    $info.UseShellExecute=$false
+    $info.CreateNoWindow=$true
+    [Diagnostics.Process]::Start($info)
+  }
+  foreach ($boundary in @('preflight','postflight')) {
+    $foreign=$null
+    $controller=$null
+    $directory=Join-Path $WitnessOut $boundary
+    try {
+      if ($boundary -eq 'preflight') {
+        $foreign=Start-ForeignR
+        Start-Sleep -Milliseconds 500
+      }
+      $info=New-Object Diagnostics.ProcessStartInfo
+      $info.FileName='C:/Windows/System32/WindowsPowerShell/v1.0/powershell.exe'
+      $info.Arguments='-NoProfile -File "{0}" -Mode measure -OnlyEngines pmwr -Out "{1}" -Library "{2}"' -f
+        (Join-Path $PSScriptRoot 'run_suite.ps1'),$directory,$PeerLibrary
+      $info.UseShellExecute=$false
+      $info.CreateNoWindow=$true
+      $info.RedirectStandardOutput=$true
+      $info.RedirectStandardError=$true
+      $controller=[Diagnostics.Process]::Start($info)
+      $stdout=$controller.StandardOutput.ReadToEndAsync()
+      $stderr=$controller.StandardError.ReadToEndAsync()
+      if ($boundary -eq 'postflight') {
+        $phase=Join-Path $directory '500x1260_pmwr_01/phase.txt'
+        $watch=[Diagnostics.Stopwatch]::StartNew()
+        do {
+          if ($controller.HasExited -or $watch.Elapsed.TotalSeconds -gt 60) { throw 'Postflight witness did not reach worker completion' }
+          Start-Sleep -Milliseconds 10
+        } while (-not (Test-Path -LiteralPath $phase) -or (Get-Content -LiteralPath $phase -Raw).Trim() -ne 'complete')
+        do {
+          $tree=@(Get-TreeMemory $controller.Id 'hostwitness')
+          $native=@($tree | Where-Object name -in @('R.exe','Rscript.exe','Rterm.exe'))
+          if ($watch.Elapsed.TotalSeconds -gt 60) { throw 'Postflight worker did not exit' }
+        } while ($native.Count -gt 0)
+        $foreign=Start-ForeignR
+      }
+      if (-not $controller.WaitForExit(60000)) { throw "Host witness controller did not finish" }
+      [IO.File]::WriteAllText((Join-Path $WitnessOut ($boundary+'.stdout.txt')),$stdout.GetAwaiter().GetResult())
+      [IO.File]::WriteAllText((Join-Path $WitnessOut ($boundary+'.stderr.txt')),$stderr.GetAwaiter().GetResult())
+      $attempts=Get-Content -LiteralPath (Join-Path $directory 'attempts.json') -Raw | ConvertFrom-Json
+      $failure=Get-Content -LiteralPath (Join-Path $directory '500x1260_pmwr_01.host_failure.json') -Raw | ConvertFrom-Json
+      $session=Get-Content -LiteralPath (Join-Path $directory 'session.json') -Raw | ConvertFrom-Json
+      $remaining=@($attempts | Where-Object status -eq 'unrun_after_host_invalid').Count
+      if ($controller.ExitCode -eq 0 -or $attempts.Count -ne 5 -or $remaining -ne 4 -or
+          $attempts[0].status -ne 'host_invalid' -or $failure.phase -ne $boundary -or -not $session.stopped) {
+        throw ('Host failure preservation witness failed at '+$boundary)
+      }
+      $checks.Add([pscustomobject]@{ boundary=$boundary; slots=$attempts.Count; remaining=$remaining;
+        status=$attempts[0].status; persisted=$true; controller_exit=$controller.ExitCode })
+    } finally {
+      foreach ($owned in @($foreign,$controller)) {
+        if ($null -ne $owned -and -not $owned.HasExited) { & taskkill /PID $owned.Id /T /F | Out-Null }
+      }
+    }
+  }
+  $checks.ToArray() | Export-Csv -NoTypeInformation -Path (Join-Path $WitnessOut 'host_gut.csv')
+  Write-Host 'PASS: real foreign R at preflight and postflight preserves invalid and all unrun slots.'
 }

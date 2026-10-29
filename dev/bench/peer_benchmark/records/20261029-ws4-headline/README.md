@@ -56,3 +56,21 @@ score/decision/execution residual. Dollar disagreements are in financial.csv.
 No tolerance was widened. All six peers remain in105 required assignments.
 Scaling, sessions, portfolio, PIT, authoring and later product-generation
 runs are pending. This record makes no external comparative claim.
+
+
+## Independent review correction round1
+
+Initial review ac323b9f: CHANGES_REQUIRED; the five findings and their focused
+corrections are retained in the packet's cut3_workstream4_review.md and
+cut3_workstream4_review_response.md. New native scratch/guts are
+TEMP/ledgr-peer-ws4-correction1-scratch and TEMP/ledgr-peer-ws4-correction1-guts.
+The fully restored library is TEMP/ledgr-peer-suite-cut3-r-library-isolated;
+restored_r_environment.csv proves all19 packages are physically isolated.
+The original measured library and raw bbfdba14 captures are unchanged.
+An earlier installer trial in TEMP/ledgr-peer-ws4-clean-r-library failed on a
+Windows archive basename; preserving package_version.zip fixed the installer,
+and two fresh complete restores succeeded. Native economics reproduce exactly.
+Host-boundary corruption evidence is in host_boundary_gut.csv; full logs are
+TEMP/ledgr-peer-ws4-correction1-host-guts. The renderer now rejects a forged
+insufficient-repeat ratio flag, and discloses Zipline next-close execution.
+No new headline window or missing-repeat acceptance is claimed.

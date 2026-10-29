@@ -827,7 +827,7 @@ tickets:
       - "Pinned native workflow questions and plain record/report inputs are reproducible; a preliminary reader can show incomplete scope honestly."
     evidence:
       - "dev/bench/peer_benchmark/suite/protocol.md and suite/assignments.csv freeze the native rule, keys, fixed field bounds and105 required assignments before promoted comparisons; the common eight-decimal input amendment is maintainer-approved and cut2 remains unchanged."
-      - "inst/design/ledgr_v0_2_3_spec_packet/cut3_peer_suite_file_plan.md records1498 current R lines including38 executable Qmd, inherited795 and494 future allocation plus8 remaining session lines; forecast2000/reserve0 under the maintainer-authorized2000 cap, Python346/1200, PS437/650, non-R Qmd153/450. The completed diagnostic is reproducible at7c6984e1 and retired, without hidden active code."
+      - "inst/design/ledgr_v0_2_3_spec_packet/cut3_peer_suite_file_plan.md records1498 current R lines including38 executable Qmd, inherited795 and494 future allocation plus8 remaining session lines; forecast2000/reserve0 under the maintainer-authorized2000 cap, Python346/1200, PS520/650, non-R Qmd155/450. The completed diagnostic is reproducible at7c6984e1 and retired, without hidden active code."
       - "dev/bench/peer_benchmark/records/20261029-ws4-qualification/README.md records all nine executed native workflows, scratch/guts and isolated pins; peer_suite.qmd reads one explicit record and preserves incomplete scope. All105 assignments remain visible."
   - id: "LDG-3140"
     title: "Provision and qualify the two native R peers"
@@ -851,7 +851,7 @@ tickets:
       - "Native timing/reset/outputs justify the disjoint agreement labels with no adapter execution or tolerance widening."
       - "Native scratch diff and changed-output gut are sensitive; every required peer remains visible."
     evidence:
-      - "dev/bench/peer_benchmark/suite/setup.R and suite/r_requirements.csv pin isolated PMwR1.3-0 and the immutable quantstrat/blotter/FinancialInstrument source stack with19 verified R dependency versions; records/20261029-ws4-qualification/suite.rds retains both informative native cold/warm qualifications."
+      - "dev/bench/peer_benchmark/suite/setup.R and suite/r_requirements.csv restore isolated PMwR1.3-0 and the immutable quantstrat/blotter/FinancialInstrument stack from19 exact dependency URLs, with user/site resolution excluded; records/20261029-ws4-qualification/suite.rds retains both informative native cold/warm qualifications."
       - "dev/bench/peer_benchmark/records/20261029-ws4-headline/comparisons.csv records exact native reset and scores/intent: quantstrat full trade/balance agreement; PMwR decision-only because its pinned journal reports close prices while its open-execution wealth agrees. No execution or tolerance repair."
       - "dev/bench/peer_benchmark/records/20261029-ws4-headline/README.md links close-scratch: all nine workflows reproduce with empty exact diff; shared changed-fill/same-equity, false-equivalence, omitted-peer and wrong-record guts pass."
   - id: "LDG-3141"
@@ -909,7 +909,7 @@ tickets:
   - id: "LDG-3143"
     title: "Record dense peer agreement and headline timing"
     workstream: 4
-    status: "planned"
+    status: "open"
     priority: "P0"
     effort: "M"
     dependencies: ["LDG-3140", "LDG-3141", "LDG-3142"]

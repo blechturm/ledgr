@@ -132,18 +132,23 @@ suite_validate <- function(record,id) {
     a <- record$attempts
     stopifnot(!anyDuplicated(a$id),all(a$mode=="measure"),all(a$harness_revision!=""))
     complete <- a$status=="complete"
+    stopifnot(setequal(names(record$lifecycle),a$id[complete & a$engine=="ledgr"]),all(vapply(record$lifecycle,function(book) identical(c(book$cold$run_id,book$warm$run_id),c("suite_cold","suite_warm")),logical(1L))))
     stopifnot(all(a$affinity[complete]==65535),all(a$background_before[complete]<=1),all(a$background_after[complete]<=1))
-    counts <- table(record$timings$id)
-    stopifnot(setequal(names(counts),a$id[complete]),all(counts==2L))
+    pairs <- tapply(record$timings$arm,record$timings$id,function(x) identical(x,c("cold","warm")))
+    stopifnot(setequal(names(pairs),a$id[complete]),all(pairs))
     controls <- record$controls$control[match(record$timings$key,record$controls$key)]
-    stopifnot(!anyNA(controls),identical(controls,record$timings$native_control))
+    stopifnot(!anyNA(controls),identical(controls,record$timings$native_control),
+      all(record$timings$outputs==ifelse(record$timings$workflow=="durable","fills;equity;cash;asset_holdings","equity;closed_trade_pnl")))
   }
   if(nrow(record$comparisons)) {
     flags <- c("intent_agreement","score_agreement","discrete_above_agreement","fill_order_agreement",
       "quantity_agreement","price_agreement","holdings_agreement","balance_agreement")
     eligible <- record$comparisons$ratio_eligible
+    paired <- function(peer,shape) sum(a$engine==peer & a$shape==shape & a$workflow=="durable" & a$status=="complete")==5L
     stopifnot(!any(eligible & record$comparisons$agreement!="same trades and balances"),
-      !any(eligible) || (nrow(record$timings)>0L && all(as.matrix(record$comparisons[eligible,flags]))))
+      !any(eligible) || (!is.null(record$attempts) && all(as.matrix(record$comparisons[eligible,flags])) &&
+        all(vapply(which(eligible),function(i) paired(record$comparisons$engine[i],record$comparisons$shape[i]) &&
+          paired("ledgr",record$comparisons$shape[i]),logical(1L)))))
   }
   invisible(TRUE)
 }

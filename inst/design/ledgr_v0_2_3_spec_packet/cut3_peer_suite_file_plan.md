@@ -188,9 +188,25 @@ not hide active source in a record or another language. Reproduction uses its
 named historical source, not a compatibility path in current product code.
 
 Current cumulative R1498 includes38 executable Qmd lines; Python346;
-PowerShell437; non-R Qmd153. The remaining full-cut allocation494 is
+PowerShell520; non-R Qmd155. The remaining full-cut allocation494 is
 unchanged. Forecast another8 session lines:2000 R/reserve0 under2000. The
 corrected collector/checker already consume the earlier measurement-check
 allocation. All changes remain in previously allocated current suite files;
 actual/forecast overrun still stops. The retired diagnostic had65 R/93 Python
 lines at its source checkpoint and remains inspectable there.
+
+
+## WS4 review correction round1
+
+The ordinary19-package dependency CSV now supplies exact native archive URLs
+in dependency order; setup.R installs every row into an explicit temporary
+library and validates all versions once. R peer workers exclude user/site
+libraries. This replaces incomplete ambient checks, without another installer
+framework or an executable helper hidden in metadata. Existing sampler source
+owns a real foreign-R preflight/postflight preservation witness; the exact-
+second epoch formatter and report ratio validator are repaired in place.
+The redundant final timing JSON rewrite is removed; each completed arm still
+persists its clock before native export. The failed Windows binary-basename
+provisioning trial is retained; a new complete isolated restore and native
+scratch diff pass. Current cumulative R1498 (38 Qmd), Python346, PS520,
+non-R Qmd155; future494+8 gives2000/reserve0. No source cap is reset.

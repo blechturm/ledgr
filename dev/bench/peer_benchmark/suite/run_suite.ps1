@@ -7,7 +7,7 @@ param(
   [string[]]$OnlyEngines=@(),
   [string]$Inputs='C:/Users/maxth/AppData/Local/Temp/ledgr-peer-suite-cut3-normalized-inputs',
   [string]$Python='C:/Users/maxth/AppData/Local/Temp/ledgr-peer-suite-cut3-python/Scripts/python.exe',
-  [string]$Library='C:/Users/maxth/AppData/Local/Temp/ledgr-peer-suite-cut3-r-library',
+  [string]$Library='C:/Users/maxth/AppData/Local/Temp/ledgr-peer-suite-cut3-r-library-isolated',
   [string]$ProductLibrary='C:/Users/maxth/AppData/Local/Temp/ledgr-ws3-library-891c23c8'
 )
 $ErrorActionPreference='Stop'
@@ -38,13 +38,13 @@ function Background-Load {
     ForEach-Object { $seconds += [Math]::Max(0,$_.CPU-$before[$_.Id]) }
   $seconds/$watch.Elapsed.TotalSeconds
 }
-function Assert-Host {
+function Get-HostState {
   $power=(powercfg /getactivescheme | Out-String).Trim()
-  $other=@(Get-Process -Name R,Rscript,Rterm,Rgui,rsession -ErrorAction SilentlyContinue).Count
-  if ($power -notmatch '8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c' -or $other -ne 0) {
-    throw 'Host unavailable: High performance and no other R required.'
-  }
-  $power
+  $other=@(Get-CimInstance Win32_Process | Where-Object {
+    $_.Name -in @('R.exe','Rscript.exe','Rterm.exe','Rgui.exe','rsession.exe')
+  } | Select-Object ProcessId,ParentProcessId,Name,CreationDate)
+  [pscustomobject]@{ power_plan=$power; other_R=$other;
+    valid=($power -match '8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c' -and $other.Count -eq 0) }
 }
 if (Test-Path -LiteralPath $Out) { throw 'Output must be new; no automatic overwrite/retry.' }
 [void](New-Item -ItemType Directory -Path $Out)
@@ -91,9 +91,17 @@ foreach ($shape in $shapes) {
         continue
       }
       if ($Mode -eq 'measure') {
-        $a.power_plan=Assert-Host
+        $hostState=Get-HostState
+        $a.power_plan=$hostState.power_plan
         $a.background_before=Background-Load
-        if ($a.background_before -gt 1) { throw 'Host unavailable: background load exceeds one core.' }
+        if (-not $hostState.valid -or $a.background_before -gt 1) {
+          $a.status='host_invalid'
+          Write-Json (Join-Path $Out ($id+'.host_failure.json')) @{ phase='preflight'; host=$hostState; background=$a.background_before }
+          $attempts.Add($a)
+          $stopWindow=$true
+          $stopReason='host_invalid'
+          continue
+        }
       }
       $isR=$framework -in @('ledgr','pmwr','quantstrat')
       $start=New-Object Diagnostics.ProcessStartInfo
@@ -105,7 +113,7 @@ foreach ($shape in $shapes) {
         $start.Arguments='--vanilla '+$start.Arguments+(' "--library={0}" --workflow={1}' -f $lib,$workflow)
       }
       if ($Mode -eq 'qualify') { $start.Arguments+= $(if ($isR) { ' --trace=true' } else { ' --trace' }) }
-      $launch=([DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()/1000).ToString('R',[Globalization.CultureInfo]::InvariantCulture)
+      $launch=([double]([DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()/1000)).ToString('R',[Globalization.CultureInfo]::InvariantCulture)
       $start.Arguments+=' --launch='+$launch
       $start.UseShellExecute=$false
       $start.CreateNoWindow=$true
@@ -153,8 +161,13 @@ foreach ($shape in $shapes) {
       @(Get-MemoryPhases $samples.ToArray()) | Export-Csv -NoTypeInformation -Path (Join-Path $Out ($id+'.phases.csv'))
       if ($Mode -eq 'measure') {
         $a.background_after=Background-Load
-        $null=Assert-Host
-        if ($a.affinity -ne 65535 -or $a.background_after -gt 1) { $a.status='host_invalid' }
+        $hostState=Get-HostState
+        if (-not $hostState.valid -or $a.affinity -ne 65535 -or $a.background_after -gt 1) {
+          if ($a.status -ne 'host_invalid') {
+            Write-Json (Join-Path $Out ($id+'.host_failure.json')) @{ phase='postflight'; host=$hostState; background=$a.background_after }
+          }
+          $a.status='host_invalid'
+        }
       }
       $attempts.Add($a)
       Write-Json (Join-Path $Out 'attempts.json') @($attempts.ToArray())

@@ -76,7 +76,8 @@ if(!is.null(r$financial)) knitr::kable(merge(a,r$financial[c("engine","final_equ
 PMwR's wealth path and its reported journal prices are checked separately.
 Its pinned journal reports closing prices in this open-execution recipe.
 PyBroker's native within-bar fill order differs; bt uses current-close
-execution; Zipline's daily bundle price precision leaves a score residual.
+execution; Zipline's native daily execution uses the following session's
+close, and daily-bundle price precision also changes scores and some decisions.
 These observations remain classified, with no adapter-generated fills,
 shifted targets or widened numeric bounds.
 
