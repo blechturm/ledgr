@@ -1,0 +1,17 @@
+"step","expression","elapsed_sec"
+1,"strategy <- dense_transition",0
+2,"if (trace) body(strategy) <- substitute({",0
+3,"exp <- ledgr_experiment(prepared, strategy, features = ledgr_feature_map(fast = ledgr_ind_ttr(""SMA"", ",0.0600000000000023
+4,"if (workflow != ""durable"") {",0
+5,"bt <- suppressWarnings(ledgr_run(exp, seed = 20260530L))",0.0600000000000023
+6,"on.exit(close(bt), add = TRUE)",0
+7,"f <- as.data.frame(ledgr_results(bt, ""fills""))",4.47
+8,"equity <- as.data.frame(ledgr_results(bt, ""equity""))",0.0499999999999972
+9,"con <- ledgr_db_init(bt$db_path)",0.0300000000000011
+10,"on.exit(DBI::dbDisconnect(con, shutdown = TRUE), add = TRUE)",0
+11,"rebuilt <- ledgr_state_reconstruct(bt$run_id, con)",4.36
+12,"fills <- data.frame(ts_utc = as.POSIXct(f$ts_utc, tz = ""UTC""), instrument_id = f$instrument_id, qty = ifelse(f$side == ",0
+13,"equity$ts_utc <- as.POSIXct(equity$ts_utc, tz = ""UTC"")",0
+14,"holdings <- DBI::dbGetQuery(con, paste(""WITH movement AS (SELECT ts_utc,instrument_id,"", ""SUM(CASE WHEN side='BUY' THEN qty ELSE -qty END) OVER"", ",0.109999999999999
+15,"stopifnot(identical(as.numeric(tail(holdings$qty, nrow(rebuilt$positions))), as.numeric(rebuilt$positions$qty)))",0
+16,"list(fills = fills, equity = equity[c(""ts_utc"", ""cash"", ""equity"")], holdings = holdings, closed_trades = data.frame(close_ts_utc = f$ts_utc[f$action == ",0.0300000000000011

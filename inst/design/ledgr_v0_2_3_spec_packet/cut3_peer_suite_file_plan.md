@@ -157,3 +157,24 @@ control/clock collection now lives in the already allocated records.R and
 check.R. The494-line future-lane allocation still counts: combined R
 forecast1875 before the remaining session/check/report additions,
 under the accepted2000 cap. No source or frozen cut2 witness is excluded.
+
+## Maintainer-requested speed diagnosis,2026-10-29
+
+Question: which measured work explains the warm ledgr/bt/PMwR gap on the
+unchanged headline rule? Reuse the installed products, common fixture and
+existing adapters. Separate profiles are diagnostic, never replacement
+benchmark samples; no product optimization or measured-window retry.
+Allocate suite/diagnose.R at most70 R lines and suite/python/diagnose.py at
+most100 Python lines for runner, exact-output checker and the shared changed-
+fill gut. Current1381+70+494 future-lane allocation=1945 R lines, leaving55
+under the accepted2000 cap before the remaining session/check/report work.
+The new files wrap existing native adapters; they do not own execution or
+accounting. Stop on a changed financial control. Outputs live in a new named
+temporary directory; one-page findings cite those executed records.
+
+Diagnosis close actuals: R1455 including12 executable Qmd lines, Python439,
+PowerShell409. Existing future-lane R allocation494 remains counted, giving1949
+before the remaining session/check/report estimate38; forecast1987/reserve13.
+Diagnostic R is65 lines and its Python runner93. Budget stops remain binding.
+The extra native run-identity assertions are in already allocated adapters,
+worker and records.R. No source is excluded and no product path is changed.

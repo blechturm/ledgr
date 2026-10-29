@@ -1,0 +1,3 @@
+"run_id","state_rows","snapshot_hash","duckdb_threads","config_hash"
+"suite_cold",90,"5eb5afcfd727435530bbe3dba4a6fa3f2b108a108fa271d759bb544fb6d3a46d",16,"b122961eba3f0a4f0eec0f712a4605cac8776b4ba4b9378c98fa2451fcb75d70"
+"suite_warm",90,"5eb5afcfd727435530bbe3dba4a6fa3f2b108a108fa271d759bb544fb6d3a46d",16,"b122961eba3f0a4f0eec0f712a4605cac8776b4ba4b9378c98fa2451fcb75d70"

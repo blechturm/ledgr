@@ -33,11 +33,16 @@ for (arm in c("cold","warm")) {
   phase(arm)
   start <- proc.time()[["elapsed"]]
   reused <- engine=="ledgr" && arm=="warm" && identical(dense_arg("gut"),"reuse")
-  result <- if(reused) suite_run(prepared,trace=FALSE,opening_cash=prior_cash) else
-    if(engine=="ledgr") suite_run(prepared,trace=identical(dense_arg("trace"),"true"),workflow=workflow) else
+  result <- if(reused) suite_run(prepared,trace=FALSE,opening_cash=prior_cash,run_id=paste0("suite_",arm)) else
+    if(engine=="ledgr") suite_run(prepared,trace=identical(dense_arg("trace"),"true"),workflow=workflow,run_id=paste0("suite_",arm)) else
     suite_run(prepared,trace=identical(dense_arg("trace"),"true"))
   finish <- proc.time()[["elapsed"]]
   phase("record")
+  if(engine=="ledgr" && workflow=="durable") {
+    stopifnot(result$identity$state_rows==length(unique(bars$ts_utc)))
+    if(arm=="warm") stopifnot(result$identity$run_id!=prior_run_id)
+    prior_run_id <- result$identity$run_id
+  }
   timing[[arm]] <- list(arm=arm,workflow=workflow,
     clock_sec=if(arm=="cold") entered-as.numeric(dense_arg("launch"))+finish-entered_elapsed else finish-start,
     startup_sec=if(arm=="cold") entered-as.numeric(dense_arg("launch")) else NULL,

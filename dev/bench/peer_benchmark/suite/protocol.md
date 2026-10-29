@@ -163,3 +163,20 @@ Clocks are persisted at each completed arm before export, so a later censor
 cannot erase a completed cold observation. A captured partial clock is not
 promoted into a completed cold/warm pair. Current R peer dependency versions
 are checked against r_requirements.csv after isolated provisioning.
+
+## Discovered lifecycle defect,2026-10-29 (speed diagnosis)
+
+The d3373cd7 durable warm observations are invalid as fresh research
+iterations. The adapter omitted run_id on both arms; product registration
+maps equal config/seed to one run ID and returns a DONE run without executing
+the fold (run-registration.R:14-23; backtest-runner.R:787-789). Profiling
+observed ledgr_run return in0.06s while fill reading and state reconstruction
+took4.47s and4.36s. Exact economics alone did not detect this reuse.
+The prior8.33s durable warm figure and its comparative interpretation are
+withdrawn. Raw records remain unchanged. The frozen cut2 timing worker
+already supplies distinct timing_cold/timing_warm IDs and is unaffected.
+The candidate harness correction supplies explicit suite_cold/suite_warm
+IDs and captures native run IDs/state-row counts. Separate profiles will
+check fresh execution and gut completed-run reuse; no controlled timing
+window is restarted by this diagnosis. Reduced-output sweep observations
+are separate from the durable cache defect.

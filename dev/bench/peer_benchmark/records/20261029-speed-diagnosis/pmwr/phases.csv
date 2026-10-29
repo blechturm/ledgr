@@ -1,0 +1,14 @@
+"step","expression","elapsed_sec"
+1,"close <- prepared$prices[[4L]]",0
+2,"fast <- apply(close, 2L, TTR::SMA, n = 5L)",0.0299999999999994
+3,"slow <- apply(close, 2L, TTR::SMA, n = 10L)",0.0600000000000005
+4,"above <- fast > slow",0.0199999999999996
+5,"signal <- function() {",0
+6,"native <- PMwR::btest(prepared$prices, signal, timestamp = prepared$times, instrument = prepared$ids, ",0.23
+7,"j <- as.data.frame(PMwR::journal(native))",0
+8,"fills <- data.frame(ts_utc = j$timestamp, instrument_id = j$instrument, qty = j$amount, price = j$price, ",0
+9,"equity <- data.frame(ts_utc = native$timestamp, cash = native$cash, equity = native$wealth)",0
+10,"holdings <- data.frame(ts_utc = native$timestamp, native$position, check.names = FALSE)",0
+11,"suggested <- native$suggested.position[-1L, , drop = FALSE]",0
+12,"changes <- which(suggested != native$position[-nrow(close), , drop = FALSE], arr.ind = TRUE)",0.0199999999999996
+13,"list(fills = fills, equity = equity, holdings = holdings, scores = if (trace) data.frame(ts_utc = rep(prepared$times, ",0

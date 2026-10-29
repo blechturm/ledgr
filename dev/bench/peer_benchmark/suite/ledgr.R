@@ -4,7 +4,7 @@ suite_prepare <- function(bars,out) {
   ledgr_snapshot_from_df(bars,db_path=file.path(out,"snapshot.duckdb"),
     snapshot_id="suite_transition",price_basis="split_adjusted")
 }
-suite_run <- function(prepared,trace=FALSE,opening_cash=1e7,workflow="durable") {
+suite_run <- function(prepared,trace=FALSE,opening_cash=1e7,workflow="durable",run_id=NULL) {
   strategy <- dense_transition
   if(trace) body(strategy) <- substitute({
     result <- BODY
@@ -28,7 +28,7 @@ suite_run <- function(prepared,trace=FALSE,opening_cash=1e7,workflow="durable") 
     return(list(equity=returns[c("ts_utc","equity")],
       closed_trades=trades[c("close_ts_utc","realized_pnl")]))
   }
-  bt <- suppressWarnings(ledgr_run(exp,seed=20260530L))
+  bt <- suppressWarnings(ledgr_run(exp,run_id=run_id,seed=20260530L))
   on.exit(close(bt),add=TRUE)
   f <- as.data.frame(ledgr_results(bt,"fills"))
   equity <- as.data.frame(ledgr_results(bt,"equity"))
@@ -53,6 +53,8 @@ suite_run <- function(prepared,trace=FALSE,opening_cash=1e7,workflow="durable") 
   list(fills=fills,equity=equity[c("ts_utc","cash","equity")],holdings=holdings,
     closed_trades=data.frame(close_ts_utc=f$ts_utc[f$action=="CLOSE"],realized_pnl=f$realized_pnl[f$action=="CLOSE"]),
     state=if(trace) DBI::dbGetQuery(con,"SELECT ts_utc,state_json FROM strategy_state WHERE run_id=? ORDER BY ts_utc",params=list(bt$run_id)),identity=data.frame(
+      run_id=bt$run_id,
+      state_rows=DBI::dbGetQuery(con,"SELECT COUNT(*) AS n FROM strategy_state WHERE run_id=?",params=list(bt$run_id))$n,
       snapshot_hash=ledgr_snapshot_info(prepared)$snapshot_hash,
       duckdb_threads=DBI::dbGetQuery(con,"SELECT current_setting('threads') AS n")$n,
       config_hash=DBI::dbGetQuery(con,"SELECT config_hash FROM runs WHERE run_id=?",params=list(bt$run_id))$config_hash))

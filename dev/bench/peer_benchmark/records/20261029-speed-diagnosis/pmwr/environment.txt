@@ -1,0 +1,26 @@
+R version 4.6.1 (2026-06-24 ucrt)
+Platform: x86_64-w64-mingw32/x64
+Running under: Windows 11 x64 (build 26200)
+
+Matrix products: default
+  LAPACK version 3.12.1
+
+locale:
+[1] C
+system code page: 65001
+
+time zone: UTC
+tzcode source: internal
+
+attached base packages:
+[1] stats     graphics  grDevices utils     datasets  methods   base     
+
+other attached packages:
+[1] PMwR_1.3-0
+
+loaded via a namespace (and not attached):
+ [1] datetimeutils_0.6-6 zoo_1.9-0           compiler_4.6.1     
+ [4] parallel_4.6.1      xts_0.14.3          curl_8.0.0         
+ [7] fastmatch_1.1-8     NMOF_2.12-0         grid_4.6.1         
+[10] TTR_0.24.4          orgutils_0.5-4      digest_0.6.39      
+[13] textutils_0.4-3     lattice_0.22-9     

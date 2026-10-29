@@ -208,6 +208,8 @@ suite_measure <- function(record,raw,controls,inputs,lane="headline") {
     for(j in seq_len(nrow(clocks))) {
       clock <- clocks[j,]
       native <- suite_read(a$directory,clock$arm,a$engine)
+      if(a$engine=="ledgr" && a$workflow=="durable")
+        stopifnot(identical(native$identity$run_id,paste0("suite_",clock$arm)),native$identity$state_rows==length(unique(bars$ts_utc)))
       actual <- suite_control(native,bars,a$engine,a$workflow)
       stopifnot(identical(actual,ref$control[[1L]]))
       timings[[length(timings)+1L]] <- data.frame(key=key,id=a$id,engine=a$engine,workflow=a$workflow,
