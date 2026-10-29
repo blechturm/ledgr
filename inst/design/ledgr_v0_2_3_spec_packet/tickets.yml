@@ -905,7 +905,7 @@ tickets:
     evidence:
       - "dev/bench/peer_benchmark/suite/protocol.md records actual fresh-book run IDs/state counts and reduced sweep scope; records/20261029-ws4-headline/suite.rds$lifecycle retains actual identities. All36 completed-arm financial controls match exactly. DONE-run cache reuse found by the completed speed diagnosis invalidates the prior8.33s durable warm figure; it is withdrawn, not promoted."
       - "dev/bench/peer_benchmark/records/20261029-ws4-headline/memory_guard_gut.csv detects a real128MiB descendant omitted from attribution and its deliberately wrong affinity. Shared memory.ps1 records PID/name/creation/parent, actual intervals, working-set/private phase peaks and lower-bound/shared-page limits; current stopped-window host_failure.json retains actual unrelated R processes."
-      - "dev/bench/peer_benchmark/peer_suite.qmd reads one explicit committed record offline, discloses all required assignments and incomplete phases, and uses the shared validator that rejects false ratios, omitted peers, wrong selectors and financial corruption. Current headline rendering is pending; independent workstream close review is pending."
+      - "dev/bench/peer_benchmark/peer_suite.qmd reads one explicit committed record offline, discloses all required assignments and incomplete phases, and uses the shared validator that rejects false ratios, omitted peers, wrong selectors and financial corruption. reports/20261029-ws4-headline/peer_suite.html renders self-contained from the committed record; embedded headline labels are legible and no remote resource URL is required. Independent workstream close review is pending."
   - id: "LDG-3143"
     title: "Record dense peer agreement and headline timing"
     workstream: 4

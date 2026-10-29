@@ -1,5 +1,5 @@
 # Keyed native evidence only: no fill, funding or accounting simulator.
-suite_assignment_path <- file.path(dirname(normalizePath(sys.frame(1)$ofile,winslash="/")),"assignments.csv")
+suite_assignment_path <- normalizePath("assignments.csv",winslash="/")
 suite_stamp <- function(x) {
   keys <- as.character(x)
   unique_keys <- unique(keys)

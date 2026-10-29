@@ -2,7 +2,7 @@
 file <- sub("^--file=","",grep("^--file=",commandArgs(FALSE),value=TRUE)[1L])
 here <- dirname(normalizePath(file,winslash="/"))
 source(file.path(here,"../dense/native.R"))
-source(file.path(here,"records.R"))
+source(file.path(here,"records.R"),chdir=TRUE)
 root <- normalizePath(file.path(here,"../../../.."),winslash="/")
 before <- dense_scope(root)
 records <- dense_arg("records")

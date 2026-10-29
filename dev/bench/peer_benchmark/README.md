@@ -11,7 +11,10 @@ historical capture status. Native oracle **2499dc58** is also accepted. These
 internal records make no peer or speed claim. The rest of the suite is owned
 by accepted [cut 3](../../../inst/design/ledgr_v0_2_3_spec_packet/tickets.yml),
 LDG-3139 through LDG-3154. Workstream4 qualification and its corrected
-headline measurements are in progress; independent close review is pending.
+headline window is recorded with two completed pairs per workflow and an
+explicit foreign-R interruption; independent close review is pending. The
+[preliminary HTML](reports/20261029-ws4-headline/peer_suite.html) includes
+spot-FIFO, native disagreements, cold/warm timings and phase memory.
 The current native workflow and clock boundaries are in
 [suite/protocol.md](suite/protocol.md). Scaling and the later lanes remain
 pending; the legacy driver is still active.

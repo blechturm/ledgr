@@ -17,7 +17,7 @@ execute:
 
 ```{r}
 base <- dirname(normalizePath(knitr::current_input(dir=TRUE),winslash="/"))
-source(file.path(base,"suite/records.R"))
+source(file.path(base,"suite/records.R"),chdir=TRUE)
 id <- params$record
 if(is.null(id) || !grepl("^[A-Za-z0-9_-]+$",id)) stop("Supply one explicit -P record:<id>")
 r <- readRDS(file.path(base,"records",id,"suite.rds"))
@@ -46,8 +46,8 @@ if(!is.null(warm)) {
   m <- warm$clock_sec
   y <- seq_len(nrow(warm))
   par(mar=c(4,12,1,1))
-  plot(m[,"median"],y,log="x",xlim=range(m[,c("min","max")]),yaxt="n",ylab="",xlab="Seconds (log scale)",pch=ifelse(warm$workflow=="durable",19,1))
-  axis(2,at=y,labels=paste(warm$engine,warm$workflow),las=1,cex.axis=0.8)
+  plot(m[,"median"],y,log="x",xlim=range(m[,c("min","max")])*c(0.45,3),ylim=c(0.5,nrow(warm)+0.8),yaxt="n",ylab="",xlab="Seconds (log scale)",pch=ifelse(warm$workflow=="durable",19,1))
+  axis(2,at=y,labels=ifelse(warm$engine=="ledgr",paste(warm$engine,warm$workflow),warm$engine),las=1,cex.axis=0.8)
   segments(m[,"min"],y,m[,"max"],y,lwd=2)
   text(m[,"median"],y,labels=sprintf("%.2f s (n=%d)",m[,"median"],m[,"n"]),pos=3,cex=0.8)
 } else cat("No headline clocks have been promoted from this qualification record.")
@@ -81,7 +81,8 @@ These observations remain classified, with no adapter-generated fills,
 shifted targets or widened numeric bounds.
 
 Only fully qualified full-output rows with five valid repeats enter the
-following ratio. A value above one means that peer took longer than durable
+following ratio, when eligible rows exist. With fewer repeats, no ratio is
+reported. A value above one means that peer took longer than durable
 ledgr on this workload. It is not a universal engine ranking.
 
 ```{r}
