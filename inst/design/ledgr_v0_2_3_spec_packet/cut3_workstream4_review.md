@@ -109,3 +109,49 @@ scratch diff/gut run, clean-library restoration/imports, both host-stop
 persistence paths, exact-second formatting and two-repeat ratio corruption,
 then rerender the explanatory correction. It must keep missing five-repeat
 evidence visible until separately disposed.
+
+## Focused correction review - invocation2, correction round1
+
+2026-10-29, independent Codex `/root/ws4_review`; implementation reviewed at
+`48e34b92`, final documentation at `302fb2a7`. **PASS for F1--F5 and the
+implementation/preliminary-report acceptance of LDG-3139--3142.** No remaining
+implementation finding or Type2 concern was found. This is not an overall
+workstream close PASS: **LDG-3143 and WS4 remain open** because the five-repeat
+headline measurement is incomplete, pending maintainer host-window disposition.
+No headline retry, requirement relaxation or prior-clock mixture was performed.
+
+Independent execution, all under C:/Users/maxth/AppData/Local/Temp:
+
+- Exact-second double-cast reproduction returns1700000000 without exception.
+- `ledgr-peer-ws4-independent-correction1-r-library`: current setup.R restored
+  all19 locked dependencies from scratch; all19 namespaces import with only
+  that library and base R available. Stored versions and physical package
+  paths match the lock, recorded in independent_import_check.csv. An initial
+  reviewer assertion using packageVersion normalized hyphens into dots;
+  checking actual stored Version fields corrected that assertion, with no
+  product/provisioner change or altered pins.
+- `ledgr-peer-ws4-independent-correction1-scratch` and matching `-guts`:
+  current checker completes all nine cold/warm workflows, exact native diff
+  is empty, and changed-fill/same-equity, false-equivalence, record selector,
+  omitted peer, coherent two-repeat ratio, prior-cash and completed-run reuse
+  guts all pass. The original flag-only quantstrat/500x1260 corruption against
+  the actual stopped record is independently rejected too.
+- `ledgr-peer-ws4-independent-correction1-host-guts`: actual foreign R at both
+  preflight and postflight yields one host_invalid and four explicit unrun
+  slots, stopped session metadata and nonzero controller exit, as required.
+  Postflight uses the reviewer's newly restored clean peer library.
+- `ledgr-peer-ws4-independent-correction1-review.html`: explicit-record Quarto
+  render succeeds without resource-fetch warnings. It and committed HTML
+  have no remote script/image/link resource tags and both disclose Zipline
+  next-session close execution plus daily precision/decision changes.
+- Current counts independently remain1498 R including38 executable Qmd,
+  Python346 and PS520; future494+8 still reaches the2000 R cap exactly.
+  Product/dense/frozen pre-C1 diff against765c4e31 remains empty.
+
+The manual-only follow-through at302fb2a7 satisfies synthesis Section6(5):
+its new fresh-peer section documents the disjoint labels, full versus reduced
+outputs, independent-book endpoints, five-pair eligibility, sampler and explicit
+record/report limitations while preserving the cut2 baseline. Existing first-
+round failed scratch and all historical measurement records remain evidence.
+The current record still has18 completed pairs, one invalid and26 unrun slots;
+no eligible ratio or complete measurement claim is accepted.

@@ -74,3 +74,10 @@ Host-boundary corruption evidence is in host_boundary_gut.csv; full logs are
 TEMP/ledgr-peer-ws4-correction1-host-guts. The renderer now rejects a forged
 insufficient-repeat ratio flag, and discloses Zipline next-close execution.
 No new headline window or missing-repeat acceptance is claimed.
+
+
+Focused independent Codex review invocation2/correctionround1 PASS at302fb2a7
+accepts implementation/preliminary report (LDG3139--3142). Its addendum in
+cut3_workstream4_review.md retains fresh independent proofs. Missing five-
+repeat evidence keeps LDG3143 and overall WS4 OPEN; no ratio or full
+workstream acceptance follows from the implementation pass.

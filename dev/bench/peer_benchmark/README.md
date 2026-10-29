@@ -12,7 +12,9 @@ internal records make no peer or speed claim. The rest of the suite is owned
 by accepted [cut 3](../../../inst/design/ledgr_v0_2_3_spec_packet/tickets.yml),
 LDG-3139 through LDG-3154. Workstream4 qualification and its corrected
 headline window is recorded with two completed pairs per workflow and an
-explicit foreign-R interruption; independent close review is pending. The
+explicit foreign-R interruption. Independent Codex review accepts the native
+implementation and preliminary report after one correction round; WS4 and
+its headline-measurement ticket remain open for missing five-repeat evidence. The
 [preliminary HTML](reports/20261029-ws4-headline/peer_suite.html) includes
 spot-FIFO, native disagreements, cold/warm timings and phase memory.
 The current native workflow and clock boundaries are in

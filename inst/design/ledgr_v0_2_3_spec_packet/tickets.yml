@@ -416,6 +416,7 @@ workstreams:
     depends_on_workstream: null
     requires_review_acceptance: true
     review: {"mode": "Type 1", "point": "LDG-3143", "reason": "Independently verify all six native workflows/provisioners, numeric/session/label contracts, reset/clocks, whole-tree sampler and preliminary report. Rerun small native paths, gut comparison/reuse/child attribution and diff actual evidence; unavailable qualification is not completion."}
+    implementation_review: "Partial acceptance,2026-10-29: independent clean-context Codex /root/ws4_review invocation1 CHANGES_REQUIRED; invocation2 after correctionround1 PASS at302fb2a7 accepts LDG-3139--3142 and the preliminary HTML. All five findings closed; no Type2 concern. Independent fresh9-workflow exact diff/guts, clean19-dependency restore/imports, epoch edge case, two-repeat ratio corruption, real child/affinity and pre/post host persistence plus offline render pass. cut3_workstream4_review.md retains both rounds. Two review invocations/four completed tickets=0.5, recorded not gated. LDG-3143 and overall WS4 remain OPEN:18 complete pairs,one foreign-R-invalid,26 explicit unrun; no five-repeat ratio, automatic retry or false close acceptance. Maintainer host-window disposition pending."
   - id: 5
     name: "Scaling geometry, stress and repeated sessions"
     cut: 3
@@ -804,7 +805,7 @@ tickets:
   - id: "LDG-3139"
     title: "Freeze assignments, native contracts and the file plan"
     workstream: 4
-    status: "review_pending"
+    status: "complete"
     priority: "P0"
     effort: "M"
     dependencies: []
@@ -832,7 +833,7 @@ tickets:
   - id: "LDG-3140"
     title: "Provision and qualify the two native R peers"
     workstream: 4
-    status: "review_pending"
+    status: "complete"
     priority: "P0"
     effort: "M"
     dependencies: ["LDG-3139"]
@@ -857,7 +858,7 @@ tickets:
   - id: "LDG-3141"
     title: "Provision and qualify the four native Python peers"
     workstream: 4
-    status: "review_pending"
+    status: "complete"
     priority: "P0"
     effort: "M"
     dependencies: ["LDG-3139"]
@@ -883,7 +884,7 @@ tickets:
   - id: "LDG-3142"
     title: "Build matched clocks, one sampler and the first HTML"
     workstream: 4
-    status: "review_pending"
+    status: "complete"
     priority: "P0"
     effort: "M"
     dependencies: ["LDG-3139"]
@@ -905,7 +906,7 @@ tickets:
     evidence:
       - "dev/bench/peer_benchmark/suite/protocol.md records actual fresh-book run IDs/state counts and reduced sweep scope; records/20261029-ws4-headline/suite.rds$lifecycle retains actual identities. All36 completed-arm financial controls match exactly. DONE-run cache reuse found by the completed speed diagnosis invalidates the prior8.33s durable warm figure; it is withdrawn, not promoted."
       - "dev/bench/peer_benchmark/records/20261029-ws4-headline/memory_guard_gut.csv detects a real128MiB descendant omitted from attribution and its deliberately wrong affinity. Shared memory.ps1 records PID/name/creation/parent, actual intervals, working-set/private phase peaks and lower-bound/shared-page limits; current stopped-window host_failure.json retains actual unrelated R processes."
-      - "dev/bench/peer_benchmark/peer_suite.qmd reads one explicit committed record offline, discloses all required assignments and incomplete phases, and uses the shared validator that rejects false ratios, omitted peers, wrong selectors and financial corruption. reports/20261029-ws4-headline/peer_suite.html renders self-contained from the committed record; embedded headline labels are legible and no remote resource URL is required. Independent workstream close review is pending."
+      - "dev/bench/peer_benchmark/peer_suite.qmd reads one explicit committed record offline, discloses all required assignments and incomplete phases, and uses the shared validator that rejects false ratios, omitted peers, wrong selectors and financial corruption. reports/20261029-ws4-headline/peer_suite.html renders self-contained from the committed record; embedded headline labels are legible and no remote resource URL is required. Independent Codex /root/ws4_review invocation2/correctionround1 PASS accepts LDG-3139--3142 at302fb2a7; cut3_workstream4_review.md retains both rounds. LDG-3143 and WS4 remain open for missing five-repeat clocks."
   - id: "LDG-3143"
     title: "Record dense peer agreement and headline timing"
     workstream: 4
