@@ -242,6 +242,16 @@ cuts:
       Maintainer explicitly allowed cumulative R cap2000 on 2026-10-29; forecast1852/reserve148.
       Maintainer then explicitly directed "python also gets 2K": cumulative Python cap2000, including all helpers/children and remaining planned suite work; current full forecast1289/reserve711. This clears the optional comparison source-budget stop. R cap2000, PS650, markup450, host/timing limits and required assignments are unchanged; review/integration and missing timing evidence remain open.
       Optional review report-only correction adds7 Python lines: current582 plus714 remaining planned gives full forecast1296/reserve704. Independent optional review initial CHANGES_REQUIRED and scoped PASS after one report correction are retained in cut3_workstream4_optional_review.md; actual small native scratch/gut/diff and offline HTML checks pass. Overall WS4 timing remains open under the unchanged cumulative cap.
+    dense_finish_amendment: >-
+      Maintainer accepted on2026-10-29: raise this current dense generation's
+      cumulative allowance from240 to360 minutes (21600 seconds) to finish WS4.
+      All earlier work remains charged; next window conservatively precharges11800
+      seconds, including11602.4450681 prior and subsequent small review work.
+      Five fresh cold/warm processes for all nine workflows; no clock mixture,
+      per-attempt limit/host/affinity/economic-rule change or automatic retry.
+      The suite runner's default remains14400; this specific window explicitly
+      supplies DenseBudgetSeconds21600. Other lanes and later generations keep
+      their accepted limits. One added PowerShell parameter line stays within650.
     fixture_amendment: >-
       Maintainer accepted on 2026-10-28 after native qualification exposed snapshot
       normalization: common peer inputs round OHLC and volume to eight decimal places once

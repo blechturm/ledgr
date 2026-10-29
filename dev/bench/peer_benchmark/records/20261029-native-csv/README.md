@@ -109,3 +109,10 @@ The independent optional-extension review subsequently completed its small
 native rerun/gut/diff and scoped PASS after report corrections; that closes
 the optional implementation-review blocker. It does not supply a fresh
 headline clock, waive the cumulative cap or close LDG-3143/WS4.
+
+
+Maintainer disposition: accepted the proposed360-minute cumulative dense
+allowance on2026-10-29 ("yes"). Current-generation finish uses21600 seconds
+with conservative11800-second precharge, unchanged host/per-attempt/repeat
+requirements and no prior-clock pooling. See tickets.yml dense_finish_amendment.
+This supersedes the pending timing-budget proposal above, not its history.

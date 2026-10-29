@@ -4,6 +4,7 @@ param(
   [ValidateSet('dense','scaling')][string]$Lane='dense',
   [string]$QualifyShape='12x90',
   [double]$PriorLaneSeconds=0,
+  [ValidateSet(14400,21600)][int]$DenseBudgetSeconds=14400,
   [ValidateSet('none','vectorbt')][string]$DiagnosticPair='none',
   [string[]]$OnlyEngines=@(),
   [string]$Inputs='C:/Users/maxth/AppData/Local/Temp/ledgr-peer-suite-cut3-normalized-inputs',
@@ -61,7 +62,7 @@ $Root=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../../..'))
 $HarnessRevision=(& 'C:/Program Files/Git/cmd/git.exe' -C $Root rev-parse HEAD).Trim()
 $attempts=New-Object 'System.Collections.Generic.List[object]'
 $batch=[Diagnostics.Stopwatch]::StartNew()
-$budget=if ($Lane -eq 'dense') { 14400 } else { 36000 }
+$budget=if ($Lane -eq 'dense') { $DenseBudgetSeconds } else { 36000 }
 $repetitions=if ($Mode -eq 'qualify') { 1 } else { 5 }
 $stopWindow=$false
 $stopReason="limit"

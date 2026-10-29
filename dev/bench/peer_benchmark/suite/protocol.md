@@ -321,3 +321,15 @@ or promised warm gain. Source R/PS line counts do not increase. Two-engine
 order now truly alternates, correcting rotate+reverse cancellation; nine-
 workflow order stays unchanged. Any new measurements use a new explicit source
 and window; older clocks are not pooled into a before/after speedup claim.
+
+
+## Maintainer-authorized WS4 finish window,2026-10-29
+
+The maintainer accepted360 cumulative dense minutes for this current product
+generation only, retaining all historical charges and unchanged20-minute
+attempt/host/five-repeat/economic rules. The new all-nine window explicitly
+uses -DenseBudgetSeconds21600 -PriorLaneSeconds11800. The precharge rounds
+up11602.4450681 plus subsequent small independent review work. No older
+clock is pooled with the fresh45 cold/warm processes. The runner defaults
+to14400 for other windows; other lane and future-generation limits stay fixed.
+An invalid host stops this window, with no automatic retry.
