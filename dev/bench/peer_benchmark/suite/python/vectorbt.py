@@ -37,7 +37,7 @@ def run(prepared, trace=False, delay=1):
                               equity=portfolio.value().to_numpy()))
     holdings = portfolio.assets().rename_axis(index="ts_utc",columns="instrument_id")
     holdings = holdings.reset_index().melt(id_vars="ts_utc",var_name="instrument_id",value_name="qty")
-    rows, cols = np.where((entries | exits).to_numpy())
+    if trace: rows, cols = np.where((entries | exits).to_numpy())
     scores = pd.DataFrame(dict(ts_utc=np.tile(close.index,len(close.columns)),
         instrument_id=np.repeat(close.columns,len(close)),fast=fast.to_numpy().T.ravel(),slow=slow.to_numpy().T.ravel())) if trace else None
     intent = pd.DataFrame(dict(ts_utc=close.index.take(rows),instrument_id=close.columns.take(cols),

@@ -95,6 +95,7 @@ def report(path, timing, comparison, attempts):
     import matplotlib.pyplot as plt
     summary=timing.groupby(["engine","arm"]).seconds.agg(["count","median","min","max"])
     summary=summary.reindex(pd.MultiIndex.from_product([["pmwr","vectorbt"],["cold","warm"]],names=["engine","arm"]))
+    summary["count"]=summary["count"].fillna(0).astype(int)
     summary.to_csv(path/"summary.csv",float_format="%.17g")
     warm=summary.xs("warm",level="arm")
     fig,axis=plt.subplots(figsize=(7,2.4),layout="constrained")
@@ -108,7 +109,7 @@ def report(path, timing, comparison, attempts):
     plt.close(fig)
     lines=["---",'title: "PMwR and vectorbt: a matched-rule probe"',"format:","  html:","    embed-resources: true","---","",
         "500 instruments,1,260 daily bars; native SMA5/10 transition, one share, USD10 million shared cash, zero costs. Both recipes execute next open and materialize native fills, equity, cash and full holdings.","",
-        "![Warm research time](warm.svg)","","| Framework | Clock | Valid pairs | Median s | Min s | Max s |","|---|---|---:|---:|---:|---:|"]
+        "![Warm research time](warm.svg)" if not timing.empty else "**No valid timing observations: the host guard stopped this window.**","","| Framework | Clock | Valid pairs | Median s | Min s | Max s |","|---|---|---:|---:|---:|---:|"]
     for (engine,arm),row in summary.iterrows():
         lines.append(f'| {engine} | {arm} | {row["count"]} | {row["median"]:.4f} | {row["min"]:.4f} | {row["max"]:.4f} |')
     lines += ["","## Native result agreement","",f'Classification: **{comparison["agreement"]}**. Native reported execution prices agree: **{comparison["reported_price_agreement"]}**.',
@@ -116,7 +117,7 @@ def report(path, timing, comparison, attempts):
         "PMwR1.3-0 reports closing prices in this recipe?s journal while its open-execution wealth agrees. This discrepancy remains visible; no trade-equivalent speed ratio or universal winner is claimed.","",
         "## Clock and scope","","Cold includes launch/imports, CSV parsing, native preparation, first-use compilation and required results. Warm includes fresh indicators, signals, independent portfolio construction/execution and all required outputs on prepared OHLC. Export and correctness checks are untimed. No prior signals or finished portfolio enter warm. Process-cold does not claim an empty OS or persistent Numba disk cache.","",
         "PMwR1.3-0/R4.6.1/TTR0.24.4 versus vectorbt1.2.0/Python3.12.13/Numba0.68.1; core Num?ba backend explicitly selected, optional Rust/PRO not measured. High performance,0xFFFF affinity, external math threads1; existing process-tree sampler/host guard. Raw attempts retain every invalid/unrun slot.","",
-        f'Observed attempt statuses: {dict(pd.Series([a["status"] for a in attempts]).value_counts())}. This is an additional dense diagnostic; the required six-peer suite and WS4?s missing repetitions are unchanged. Internal preliminary evidence, not a publication-ready suite claim.',"",
+        f'Observed attempt statuses: {{str(k):int(v) for k,v in pd.Series([a["status"] for a in attempts]).value_counts().items()}}. This is an additional dense diagnostic; the required six-peer suite and WS4?s missing repetitions are unchanged. Internal preliminary evidence, not a publication-ready suite claim.',"",
         "[Native vectorbt workflow](https://vectorbt.dev/getting-started/features/) ? [Portfolio API](https://vectorbt.dev/api/portfolio/base/) ? [PMwR btest](https://search.r-project.org/CRAN/refmans/PMwR/html/btest.html)"]
     (path/"report.md").write_text("\n".join(lines),encoding="utf-8")
 
@@ -171,6 +172,7 @@ def main():
                 assert control(read(Path(a["directory"]),a["engine"],c["arm"]))==controls[a["engine"]]
                 rows.append(dict(engine=a["engine"],repetition=a["repetition"],arm=c["arm"],seconds=c["clock_sec"]))
         timing=pd.DataFrame(rows,columns=["engine","repetition","arm","seconds"])
+        timing["seconds"]=pd.to_numeric(timing.seconds)
         timing.to_csv(args.out/"timings.csv",index=False,float_format="%.17g")
         report(args.out,timing,comparison,measured)
         (args.out/"attempts.json").write_text(json.dumps(measured,indent=2))

@@ -232,3 +232,22 @@ and its full-cut forecast2000 unchanged. The existing dense240-minute budget
 continues with prior work charged; stop on failed native qualification, host
 violation or limits. No favourable automatic retry, product change, new R
 helper, required-assignment edit or public performance claim.
+
+
+### Optional diagnostic STOP: full Python forecast correction
+
+The initial optional allocation counted only current Python source. That was
+incomplete: original planned Python1060 minus existing346 leaves714 lines of
+already planned peer-recipe/helper work. Current575 includes the new45-line
+adapter and184-line checker. Full actual-based forecast575+714=1289 exceeds
+the accepted1200 cap; the optional310-line allocation estimate would give1370.
+Implementation/review/timing retry stop pending maintainer disposition. A1400
+cap is requested, not assumed; R2000 and all other limits stay unchanged.
+No code is hidden, packed, reclassified or prematurely retired to evade this.
+
+The new controlled window also stopped after its first PMwR pair because
+postflight background load was1.484 cores (limit1). One host_invalid plus
+nine unrun slots are retained; there are no valid timing observations and no
+automatic retry. This source-budget stop and the independent host-window
+question remain open. Native small/large qualifications and sensitive scratch/
+gut evidence remain available; they do not close measurement or review.
