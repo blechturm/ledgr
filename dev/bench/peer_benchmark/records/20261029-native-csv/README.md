@@ -72,3 +72,9 @@ claimed. The previous PMwR0.260s/vectorbt0.179s observations remain historical
 and provisional. A reserved host is needed for a new counterbalanced timing
 record. CSV loading is outside warm; only the separate trace cleanup could
 affect PMwR warm execution.
+
+
+Subsequent maintainer disposition,2026-10-29: Python also receives a2000-line
+cumulative allowance. The previously noted optional Python-cap question is
+resolved; R remains2000. Missing controlled timing and optional integration/
+review are separate outstanding items, with no host-policy change.

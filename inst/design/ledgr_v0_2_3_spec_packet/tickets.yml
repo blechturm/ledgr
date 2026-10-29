@@ -240,6 +240,7 @@ cuts:
       diagnostics. No private execution API, product edit or trade-equivalent ratio against
       full-output peers. Include these workflows in the current dense/scaling/session run.
       Maintainer explicitly allowed cumulative R cap2000 on 2026-10-29; forecast1852/reserve148.
+      Maintainer then explicitly directed "python also gets 2K": cumulative Python cap2000, including all helpers/children and remaining planned suite work; current full forecast1289/reserve711. This clears the optional comparison source-budget stop. R cap2000, PS650, markup450, host/timing limits and required assignments are unchanged; review/integration and missing timing evidence remain open.
     fixture_amendment: >-
       Maintainer accepted on 2026-10-28 after native qualification exposed snapshot
       normalization: common peer inputs round OHLC and volume to eight decimal places once
@@ -316,7 +317,7 @@ cuts:
       explicitly raised the prior 1800 cap to 2000 on 2026-10-29 after requesting canonical
       ephemeral and spot-FIFO workflow rows; no other language or measurement cap changes. This is a cut-3 exception only,
       no per-lane reset or packing/foreign-language evasion. Every
-      helper/child/recipe/executable Qmd chunk counts. Native Python cap 1200 (planned 1060); PS
+      helper/child/recipe/executable Qmd chunk counts. Native Python cap 2000 (maintainer,2026-10-29; original plan1060, current full forecast1289/reserve711); PS
       cap 650 including inherited 157 (planned 547); non-R Qmd/CSS cap 450 (planned 350). Frozen
       record/lock metadata is not executable infrastructure. LDG-3139 checks this file plan
       against actual minimal native interfaces before expected data; new/unallocated helper or

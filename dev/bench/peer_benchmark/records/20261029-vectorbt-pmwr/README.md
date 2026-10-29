@@ -1,5 +1,9 @@
 # Optional vectorbt versus PMwR dense diagnostic
 
+**Current budget disposition:** the maintainer approved Python2000 on2026-10-29;
+the earlier source-cap stop is cleared. Independent review and full-suite
+integration remain pending. Historical stop/attempt records below are preserved.
+
 Maintainer requested an additional vectorbt measurement,2026-10-29.
 Native qualification exists before timing: small and large control JSON/CSV
 come from actual native forks. Small scratch diff is empty; actual same-bar
@@ -104,3 +108,10 @@ It renders the committed measured_retry1/report.md and embedded observed
 figure without running/installing a benchmark. It labels independent review
 and integration pending. Both numerical medians and absence of remote runtime
 resource attributes were checked after render.
+
+
+Maintainer budget amendment,2026-10-29: "python also gets 2K" authorizes a
+cumulative2000-line Python cap. The recorded full forecast1289 has711 reserve;
+R stays2000. This clears only the source-budget blocker. It neither accepts
+this optional comparison nor relaxes timing/host/review requirements or
+changes the required peer/assignment set.

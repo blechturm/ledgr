@@ -1,7 +1,8 @@
 # Cut 3 concrete source and detector allocation (accepted)
 
 Accepted with cut 3 revision 2 by the maintainer on 2026-10-28. This is its
-source allocation, not a second sequence. `tickets.yml` owns every dependency
+source allocation, not a second sequence. Dated amendments below own the
+current caps; the initial allocation and earlier stop records remain history. `tickets.yml` owns every dependency
 and acceptance condition. Workstream 4 implementation is in progress.
 Maintainer, 2026-10-28: explicitly allowed the concrete 1639-line cumulative
 R estimate to exceed the former 1500 allowance. The cut records an 1800-line
@@ -260,3 +261,23 @@ or failures. This execution-only instruction is not interpreted as a1400-line
 Python-cap amendment; integration/implementation review still wait for that
 source-budget disposition. No additional source/helper was written. The
 original failed window and cumulative charges are preserved separately.
+
+
+## Maintainer disposition,2026-10-29: Python cap2000
+
+The maintainer explicitly directed "python also gets 2K". The cumulative
+Python allowance is now2000 lines, including native adapters, helpers,
+children and the remaining planned suite work. This supersedes the original
+1200 cap and the unaccepted request for1400; neither is the active cap.
+The recorded full-cut forecast1289 leaves711 lines reserve. Even the
+optional allocation's conservative1370 estimate fits, with630 reserve.
+The Python source-budget stop is cleared for review/integration to proceed.
+
+R remains a separate2000-line cumulative cap. PowerShell650 and non-R
+markup450 remain unchanged. No packing, hidden helpers, inherited-code
+exemptions or automatic budget resets are introduced. Host checks, timing
+windows/cumulative charges, no automatic retries, native-economic validation,
+independent reviews and external-claim readiness remain binding. The required
+six peers/five lanes/105 assignments and ticket/workstream numbers do not
+change. This records budget authority, not acceptance of pending review or
+completion of the missing WS4 timing record.
