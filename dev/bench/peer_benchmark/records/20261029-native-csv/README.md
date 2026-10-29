@@ -78,3 +78,28 @@ Subsequent maintainer disposition,2026-10-29: Python also receives a2000-line
 cumulative allowance. The previously noted optional Python-cap question is
 resolved; R remains2000. Missing controlled timing and optional integration/
 review are separate outstanding items, with no host-policy change.
+
+
+## Requested WS4 finish: bounded next action,2026-10-29
+
+The maintainer asked to finish the workstream after approving both source
+caps. The last stopped session charges11600+2.4450681 seconds to the14400
+second dense lane, leaving2797.5549319 seconds (46.6 minutes). From the actual
+18 completed process durations in TEMP/ledgr-peer-ws4-headline-bbfdba14,
+five times the sum of each workflow's mean duration is6379.17377925 seconds
+(106.3 minutes), before additional guard overhead. This is a scheduling
+estimate from retained observations, not a new timing result.
+
+A fresh all-nine/five-repeat window cannot fit that remainder. Mixing older
+clocks, reducing repeats, omitting quantstrat, or pretending the source-cap
+increase also extends timing would change the accepted measurement. No such
+change is made. Proposed narrow maintainer disposition: allow360 minutes
+cumulative for this dense generation (21600 seconds), with all prior charges,
+unchanged20-minute per-attempt limit, host/affinity/no-retry rules, fixed
+inputs/native controls, five repeats and all nine workflows. This proposal is
+not active authority. The run is ready through the existing run_suite.ps1,
+then check.R --qualification/--measurement/--controls, the existing guts,
+explicit-record Quarto render and independent workstream close review.
+
+The host also has unrelated R timing-check processes on2026-10-29; no new
+measured window is attempted while they run. LDG-3143 and WS4 stay open.

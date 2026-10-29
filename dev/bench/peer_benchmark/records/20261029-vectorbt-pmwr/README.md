@@ -115,3 +115,23 @@ cumulative2000-line Python cap. The recorded full forecast1289 has711 reserve;
 R stays2000. This clears only the source-budget blocker. It neither accepts
 this optional comparison nor relaxes timing/host/review requirements or
 changes the required peer/assignment set.
+
+
+## Independent optional review and report correction,2026-10-29
+
+Independent clean-context Codex /root/optional_pair_close_review returned
+CHANGES_REQUIRED for two presentation findings, preserved in
+cut3_workstream4_optional_review.md: the visible HTML must disclose that all
+five historical repetitions ran PMwR first, and the generator must render
+actual attempt statuses instead of a literal expression. Generator/source
+and report text now disclose the non-counterbalanced historical order and
+absence of measured PMwR cleanup speedup; original clocks/controls remain
+unchanged. Focused presentation verification and actual native scratch/gut
+remain pending while another session's R timing checks occupy the host.
+
+The generator correction adds7 Python lines in an already allocated file:
+Python582 actual plus714 remaining planned gives1296 full forecast,704
+reserve under2000. R1498/full2000 and other limits are unchanged. The
+requested WS4 finish is separately blocked by the cumulative dense timing
+allowance; records/20261029-native-csv/README.md gives the retained-run
+estimate and proposed narrow disposition. No new benchmark window launched.
