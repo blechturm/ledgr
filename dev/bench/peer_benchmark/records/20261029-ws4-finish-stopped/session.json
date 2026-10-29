@@ -1,0 +1,11 @@
+{
+    "mode":  "measure",
+    "elapsed_sec":  59.294823199999996,
+    "budget_sec":  21600,
+    "stopped":  true,
+    "source_product":  "891c23c8",
+    "prior_lane_sec":  11800,
+    "repetitions":  5,
+    "threads":  "OMP=1;OPENBLAS=1;MKL=1;NUMEXPR=1",
+    "lane":  "dense"
+}
