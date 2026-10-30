@@ -40,3 +40,17 @@ Demoted: R-presence and one-core-load rejection. Preserved: power, owned
 identity/affinity, descendant attribution, native economics and every timing
 attempt. Learned: the peer runner retained a policy already retired by the
 shared harness. Independent review is pending before a new headline window.
+
+
+Independent clean-context Codex /root/host_guard_review: scoped PASS after
+one P3 correction, preserved in cut3_host_guard_review.md. Filter zero CPU
+increments before retaining the top five; background_increment_probe.json
+executes the corrected function on labelled synthetic counters, preserving
+positive activity and an empty idle list. Earlier captured host lists are
+not rewritten. Independent live guard/reader corruptions and recomputation
+of all20 native controls pass. The reviewer did not independently rerun the
+full native nine-workflow path or real-child allocation; its scope/approval
+limits are explicit in the review. No other job was stopped or modified.
+
+Current source counts: R1498 including38 executable Qmd lines/full forecast
+2000; Python582/full1296; PowerShell536. Caps2000/2000/650 unchanged.

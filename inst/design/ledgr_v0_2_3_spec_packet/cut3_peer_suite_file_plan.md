@@ -300,3 +300,11 @@ recorded at pre/post boundaries; its owned sleep jobs exit naturally. The
 fixture expectation changes because the maintainer deliberately changed the
 host policy, not to conceal a product failure. Source counts remain within
 R2000/Python2000/PowerShell650; the actuals are recorded with the probe.
+
+
+Host correction close actuals: R1498 including38 executable report lines,
+full forecast2000; Python582/full1296; PowerShell536/650. One existing
+pipeline filters positive CPU increments after independent review. No new
+helper, hidden source, budget reset or changed required assignment.
+cut3_host_guard_review.md accepts this correction only; full WS4 awaits
+new headline evidence.

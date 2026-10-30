@@ -141,7 +141,7 @@ lanes remain in each denominator. Six peers are required even when their
 native execution or output convention differs.
 
 ```{r}
-if(!is.null(r$attempts)) knitr::kable(r$attempts[c("engine","workflow","repetition","status","affinity","elapsed_sec")],digits=3)
+if(!is.null(r$attempts)) knitr::kable(r$attempts[c("engine","workflow","repetition","status","affinity","background_before","background_after","elapsed_sec")],digits=3)
 if(!is.null(r$previous_attempts)) knitr::kable(as.data.frame(table(r$previous_attempts$status)),caption=paste("Prior stopped window, not promoted; additional unrun slots:",r$previous_unrun))
 ```
 

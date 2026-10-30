@@ -43,7 +43,7 @@ function Background-Load {
       if ($before.ContainsKey($key)) { $activity.Add([pscustomobject]@{ id=$key; name=$_.ProcessName; cpu_sec=[Math]::Max(0,$_.CPU-$before[$key]) }) }
     } catch {}
   }
-  $script:BackgroundTop=@($activity | Sort-Object cpu_sec -Descending | Select-Object -First 5)
+  $script:BackgroundTop=@($activity | Where-Object cpu_sec -gt 0 | Sort-Object cpu_sec -Descending | Select-Object -First 5)
   ($activity | Measure-Object cpu_sec -Sum).Sum/$watch.Elapsed.TotalSeconds
 }
 function Get-HostState {

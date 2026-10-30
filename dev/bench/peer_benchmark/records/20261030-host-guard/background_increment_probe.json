@@ -1,0 +1,13 @@
+{
+    "kind":  "synthetic counter probe, not native performance",
+    "zero_increment_top_count":  0,
+    "positive_increment_retained":  [
+                                        {
+                                            "id":  "123@637134336000000000",
+                                            "name":  "fixture",
+                                            "cpu_sec":  3
+                                        }
+                                    ],
+    "observed_busy_cores":  1.4931303313151687,
+    "passed":  true
+}
