@@ -47,3 +47,41 @@ The existing memory.ps1 -SamplerMode lifetimewitness owns the reproducible
 control/gut; no new helper or product/frozen input change. A complete fresh
 qualification under the corrected observer is required; partial old data
 will not be silently combined into a measured cohort.
+
+## Maintainer hold, 2026-10-30
+
+Finish the active c6e0e9a0 single-observation geometry run only, including
+the remaining Backtrader and PyBroker stress cases, then release the host.
+Repeated measurements and all session tests are deferred until the
+maintainer resumes them. No follow-on benchmark is authorized by completion
+of this run. WS5/LDG-3144 remain open and LDG-3145 is not started.
+Process completion does not replace pending native financial comparisons,
+independent WS5 review or repeated performance evidence.
+
+## Completed single-observation execution
+
+The corrected observer run at c6e0e9a0 finished on 2026-10-30: all20
+processes completed with exit0, exactly five workflows on each of the four
+shapes. All40 cold/warm clocks are finite and positive; all terminal phase
+markers say complete. No process was failed, censored, host-invalid or unrun.
+The runner exited normally and started no repeated measurement/session job.
+
+geometry_attempts.json and geometry_session.json are exact copies of the raw
+runner records. geometry_clocks.csv and geometry_memory_phases.csv project
+the actual native clocks and existing sampled phase summaries.
+geometry_clock_sources.json retains each original parsed timing record,
+raw path and timing/phase-file SHA256. Full native outputs, logs and raw
+process samples remain in TEMP/ledgr-peer-ws5-geometry-qualification-c6e0e9a0;
+they have not been deleted or merged with the earlier failed cohort.
+
+These are traced qualification observations, not five-repeat medians or
+financial-equivalence claims. Native geometry financial comparisons and
+independent WS5 acceptance remain pending. The smaller shapes each have one
+observation; the stress shape remains descriptive. Sampling gaps are
+retained per attempt; memory figures are sampled peaks, not exact maxima.
+
+This run elapsed4945.0847304seconds, with1800 prior lane seconds recorded:
+6745.0847304 charged against the36000-second lane cap, leaving
+29254.9152696seconds. This is the runner ledger; no budget resets or
+additional windows are implied. Repeated measurements and all session
+tests remain deferred by the maintainer; WS5 and LDG-3144 stay open.

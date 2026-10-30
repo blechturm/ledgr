@@ -1,0 +1,630 @@
+[
+  {
+    "id": "10x7200_ledgr_01",
+    "raw_directory": "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-geometry-qualification-c6e0e9a0\\10x7200_ledgr_01",
+    "timing_sha256": "b9a73392cd1dd54e9c763dcfe08589f58e8fb488579e4bc5c86928e1d5686d1c",
+    "phases_sha256": "b1d3e89f10a659ec36f48211c55936b25183e6839d29611f454ecd0d27ce8bd6",
+    "timing": [
+      {
+        "arm": "cold",
+        "workflow": "durable",
+        "clock_sec": 13.8584739875793,
+        "startup_sec": 0.138473987579346,
+        "import_sec": 0.37,
+        "input_sec": {},
+        "preparation_sec": 0.63,
+        "iteration_sec": 12.7,
+        "pid": 23488,
+        "outputs": "fills;equity;cash;asset_holdings"
+      },
+      {
+        "arm": "warm",
+        "workflow": "durable",
+        "clock_sec": 12.37,
+        "startup_sec": {},
+        "import_sec": {},
+        "input_sec": {},
+        "preparation_sec": {},
+        "iteration_sec": 12.37,
+        "pid": 23488,
+        "outputs": "fills;equity;cash;asset_holdings"
+      }
+    ]
+  },
+  {
+    "id": "10x7200_ledgr_ephemeral_01",
+    "raw_directory": "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-geometry-qualification-c6e0e9a0\\10x7200_ledgr_ephemeral_01",
+    "timing_sha256": "d51feb366bb51c9fb9b1a4b6c190d8a02f3b5502e59b6a3a64219388f320b898",
+    "phases_sha256": "0dee749e91ee12164aef654108bf20fe5a5b3f9024c6282ecd0306944c49f1b9",
+    "timing": [
+      {
+        "arm": "cold",
+        "workflow": "ephemeral",
+        "clock_sec": 11.4149561309814,
+        "startup_sec": 0.124956130981445,
+        "import_sec": 0.31,
+        "input_sec": {},
+        "preparation_sec": 0.6,
+        "iteration_sec": 10.36,
+        "pid": 61568,
+        "outputs": "equity;closed_trade_pnl"
+      },
+      {
+        "arm": "warm",
+        "workflow": "ephemeral",
+        "clock_sec": 10.92,
+        "startup_sec": {},
+        "import_sec": {},
+        "input_sec": {},
+        "preparation_sec": {},
+        "iteration_sec": 10.92,
+        "pid": 61568,
+        "outputs": "equity;closed_trade_pnl"
+      }
+    ]
+  },
+  {
+    "id": "10x7200_ledgr_spot_fifo_01",
+    "raw_directory": "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-geometry-qualification-c6e0e9a0\\10x7200_ledgr_spot_fifo_01",
+    "timing_sha256": "0137aca373a35c55b422a1e7d14e116b217a3b832216020178e84d142e3f9f33",
+    "phases_sha256": "5e8683d80b829bc331e70b463e0cf67974ec135a52a59d79cbcd160b7642547b",
+    "timing": [
+      {
+        "arm": "cold",
+        "workflow": "spot_fifo",
+        "clock_sec": 13.8792429065704,
+        "startup_sec": 0.119242906570435,
+        "import_sec": 0.34,
+        "input_sec": {},
+        "preparation_sec": 0.62,
+        "iteration_sec": 12.76,
+        "pid": 17484,
+        "outputs": "equity;closed_trade_pnl"
+      },
+      {
+        "arm": "warm",
+        "workflow": "spot_fifo",
+        "clock_sec": 12.35,
+        "startup_sec": {},
+        "import_sec": {},
+        "input_sec": {},
+        "preparation_sec": {},
+        "iteration_sec": 12.35,
+        "pid": 17484,
+        "outputs": "equity;closed_trade_pnl"
+      }
+    ]
+  },
+  {
+    "id": "10x7200_pmwr_01",
+    "raw_directory": "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-geometry-qualification-c6e0e9a0\\10x7200_pmwr_01",
+    "timing_sha256": "f522dacc45298f46dd93b0a786b0fe4e99ea1e6ba94b439fec557bd3ba1681b2",
+    "phases_sha256": "437bcf81d7035f767802e7c76fa3cb9865393d444442c25475b76348135a477c",
+    "timing": [
+      {
+        "arm": "cold",
+        "workflow": "durable",
+        "clock_sec": 0.868762969970703,
+        "startup_sec": 0.118762969970703,
+        "import_sec": 0.06,
+        "input_sec": 0.42,
+        "preparation_sec": 0.02,
+        "iteration_sec": 0.24,
+        "pid": 12164,
+        "outputs": "fills;equity;cash;asset_holdings"
+      },
+      {
+        "arm": "warm",
+        "workflow": "durable",
+        "clock_sec": 0.14,
+        "startup_sec": {},
+        "import_sec": {},
+        "input_sec": {},
+        "preparation_sec": {},
+        "iteration_sec": 0.14,
+        "pid": 12164,
+        "outputs": "fills;equity;cash;asset_holdings"
+      }
+    ]
+  },
+  {
+    "id": "10x7200_backtrader_01",
+    "raw_directory": "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-geometry-qualification-c6e0e9a0\\10x7200_backtrader_01",
+    "timing_sha256": "dda706b470b00aa2ab399635be5a527e833ad8f86c4d21a49875151afa079470",
+    "phases_sha256": "8e2a531a6ef13977bcf2a9df7c108518294355f551157a9a6e39e96daecfb8a9",
+    "timing": [
+      {
+        "arm": "cold",
+        "clock_sec": 6.5017895888886414,
+        "import_sec": 0.7893820999888703,
+        "startup_sec": 0.09517788887023926,
+        "input_sec": 0.13961050001671538,
+        "preparation_sec": 0.009806199988815933,
+        "iteration_sec": 5.467371799983084,
+        "pid": 5128,
+        "outputs": "fills;equity;cash;asset_holdings"
+      },
+      {
+        "arm": "warm",
+        "clock_sec": 5.342957100016065,
+        "import_sec": null,
+        "startup_sec": null,
+        "input_sec": null,
+        "preparation_sec": null,
+        "iteration_sec": 5.342957100016065,
+        "pid": 5128,
+        "outputs": "fills;equity;cash;asset_holdings"
+      }
+    ]
+  },
+  {
+    "id": "1166x252_ledgr_01",
+    "raw_directory": "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-geometry-qualification-c6e0e9a0\\1166x252_ledgr_01",
+    "timing_sha256": "3d10e109954c41506c31e67d4d5830ddb37610c2f7c263f2d408a44a880144db",
+    "phases_sha256": "c5e4bd3fe234fbd8dba4e7d184b0d854a22e1902cbd0bfc74c86b666b8715655",
+    "timing": [
+      {
+        "arm": "cold",
+        "workflow": "durable",
+        "clock_sec": 17.5722760295868,
+        "startup_sec": 0.162276029586792,
+        "import_sec": 0.36,
+        "input_sec": {},
+        "preparation_sec": 1.23,
+        "iteration_sec": 15.78,
+        "pid": 49220,
+        "outputs": "fills;equity;cash;asset_holdings"
+      },
+      {
+        "arm": "warm",
+        "workflow": "durable",
+        "clock_sec": 12.31,
+        "startup_sec": {},
+        "import_sec": {},
+        "input_sec": {},
+        "preparation_sec": {},
+        "iteration_sec": 12.31,
+        "pid": 49220,
+        "outputs": "fills;equity;cash;asset_holdings"
+      }
+    ]
+  },
+  {
+    "id": "1166x252_ledgr_ephemeral_01",
+    "raw_directory": "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-geometry-qualification-c6e0e9a0\\1166x252_ledgr_ephemeral_01",
+    "timing_sha256": "c4ac0f1b4f1fe1b5d29c5977004f05a0ed854032b9ddc49d4c40c706af84c70a",
+    "phases_sha256": "d215f1659bb57f49d4b9cafc33cf430f2485c3d4db80ef807a4031bc1b01ddc5",
+    "timing": [
+      {
+        "arm": "cold",
+        "workflow": "ephemeral",
+        "clock_sec": 12.031738910675,
+        "startup_sec": 0.121738910675049,
+        "import_sec": 0.33,
+        "input_sec": {},
+        "preparation_sec": 1.25,
+        "iteration_sec": 10.32,
+        "pid": 57000,
+        "outputs": "equity;closed_trade_pnl"
+      },
+      {
+        "arm": "warm",
+        "workflow": "ephemeral",
+        "clock_sec": 6.76,
+        "startup_sec": {},
+        "import_sec": {},
+        "input_sec": {},
+        "preparation_sec": {},
+        "iteration_sec": 6.76,
+        "pid": 57000,
+        "outputs": "equity;closed_trade_pnl"
+      }
+    ]
+  },
+  {
+    "id": "1166x252_ledgr_spot_fifo_01",
+    "raw_directory": "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-geometry-qualification-c6e0e9a0\\1166x252_ledgr_spot_fifo_01",
+    "timing_sha256": "cecc4f080fd505041d38e78b1f573c8876baa54f2af3b4b36fd282d73bfa4bcd",
+    "phases_sha256": "c9a6c904783183572c4dc3368305311be1e650049bacdb5cc57aa77feafb88a9",
+    "timing": [
+      {
+        "arm": "cold",
+        "workflow": "spot_fifo",
+        "clock_sec": 10.1286978816986,
+        "startup_sec": 0.118697881698608,
+        "import_sec": 0.36,
+        "input_sec": {},
+        "preparation_sec": 1.28,
+        "iteration_sec": 8.34,
+        "pid": 45524,
+        "outputs": "equity;closed_trade_pnl"
+      },
+      {
+        "arm": "warm",
+        "workflow": "spot_fifo",
+        "clock_sec": 4.38,
+        "startup_sec": {},
+        "import_sec": {},
+        "input_sec": {},
+        "preparation_sec": {},
+        "iteration_sec": 4.38,
+        "pid": 45524,
+        "outputs": "equity;closed_trade_pnl"
+      }
+    ]
+  },
+  {
+    "id": "1166x252_pmwr_01",
+    "raw_directory": "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-geometry-qualification-c6e0e9a0\\1166x252_pmwr_01",
+    "timing_sha256": "b91841c3f31f1b996f97f2f49e62c287934a250c906db554760cdc327d59c5ad",
+    "phases_sha256": "c569115a14a5d6652ee2c1d60cae77d71fdcfa6cd705503d2ccbe69b5dac2157",
+    "timing": [
+      {
+        "arm": "cold",
+        "workflow": "durable",
+        "clock_sec": 2.87190794944763,
+        "startup_sec": 0.121907949447632,
+        "import_sec": 0.06,
+        "input_sec": 2.31,
+        "preparation_sec": 0.04,
+        "iteration_sec": 0.33,
+        "pid": 3616,
+        "outputs": "fills;equity;cash;asset_holdings"
+      },
+      {
+        "arm": "warm",
+        "workflow": "durable",
+        "clock_sec": 0.3,
+        "startup_sec": {},
+        "import_sec": {},
+        "input_sec": {},
+        "preparation_sec": {},
+        "iteration_sec": 0.3,
+        "pid": 3616,
+        "outputs": "fills;equity;cash;asset_holdings"
+      }
+    ]
+  },
+  {
+    "id": "1166x252_pybroker_01",
+    "raw_directory": "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-geometry-qualification-c6e0e9a0\\1166x252_pybroker_01",
+    "timing_sha256": "798a01d3e78a4737f26fd432bb39c692498638efa128a6442bd0d1f713c403f9",
+    "phases_sha256": "8930266c7fc8cfbe9c1d7880ea1454e882db208c70f3d01f0ae1940f5c1dd869",
+    "timing": [
+      {
+        "arm": "cold",
+        "clock_sec": 8.835285610402934,
+        "import_sec": 1.5363775999867357,
+        "startup_sec": 0.08874011039733887,
+        "input_sec": 0.3618162000202574,
+        "preparation_sec": 0.00899350002873689,
+        "iteration_sec": 6.838963099988177,
+        "pid": 42876,
+        "outputs": "fills;equity;cash;asset_holdings"
+      },
+      {
+        "arm": "warm",
+        "clock_sec": 6.411409799999092,
+        "import_sec": null,
+        "startup_sec": null,
+        "input_sec": null,
+        "preparation_sec": null,
+        "iteration_sec": 6.411409799999092,
+        "pid": 42876,
+        "outputs": "fills;equity;cash;asset_holdings"
+      }
+    ]
+  },
+  {
+    "id": "20x23400_ledgr_01",
+    "raw_directory": "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-geometry-qualification-c6e0e9a0\\20x23400_ledgr_01",
+    "timing_sha256": "56c4796876adc36963fb96be791ba9cd6f616c59a052f85fe1d5ac243e0c4bba",
+    "phases_sha256": "3dc74dd3e3fc563e0e9c05d330d1da1f7595c5856fb9be8019a9a7c7fa5db677",
+    "timing": [
+      {
+        "arm": "cold",
+        "workflow": "durable",
+        "clock_sec": 56.1276729106903,
+        "startup_sec": 0.127672910690308,
+        "import_sec": 0.34,
+        "input_sec": {},
+        "preparation_sec": 1.75,
+        "iteration_sec": 53.88,
+        "pid": 39816,
+        "outputs": "fills;equity;cash;asset_holdings"
+      },
+      {
+        "arm": "warm",
+        "workflow": "durable",
+        "clock_sec": 54.22,
+        "startup_sec": {},
+        "import_sec": {},
+        "input_sec": {},
+        "preparation_sec": {},
+        "iteration_sec": 54.22,
+        "pid": 39816,
+        "outputs": "fills;equity;cash;asset_holdings"
+      }
+    ]
+  },
+  {
+    "id": "20x23400_ledgr_ephemeral_01",
+    "raw_directory": "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-geometry-qualification-c6e0e9a0\\20x23400_ledgr_ephemeral_01",
+    "timing_sha256": "8edacbf016f740e431feb48d19b111d19f744e3d8a61ae69813bc239979ca95e",
+    "phases_sha256": "b4c506b25c43f2f3b07d946310c54298cf582570325248614e08899a95db3991",
+    "timing": [
+      {
+        "arm": "cold",
+        "workflow": "ephemeral",
+        "clock_sec": 50.318870973587,
+        "startup_sec": 0.118870973587036,
+        "import_sec": 0.33,
+        "input_sec": {},
+        "preparation_sec": 1.75,
+        "iteration_sec": 48.11,
+        "pid": 42028,
+        "outputs": "equity;closed_trade_pnl"
+      },
+      {
+        "arm": "warm",
+        "workflow": "ephemeral",
+        "clock_sec": 49.04,
+        "startup_sec": {},
+        "import_sec": {},
+        "input_sec": {},
+        "preparation_sec": {},
+        "iteration_sec": 49.04,
+        "pid": 42028,
+        "outputs": "equity;closed_trade_pnl"
+      }
+    ]
+  },
+  {
+    "id": "20x23400_ledgr_spot_fifo_01",
+    "raw_directory": "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-geometry-qualification-c6e0e9a0\\20x23400_ledgr_spot_fifo_01",
+    "timing_sha256": "5c020bd9da3e3759ba53290b9d303f0cf8abdcd4bfb0400cdf57f95256ddd60b",
+    "phases_sha256": "07b7dad34d15016b85053f4d63a20c34f54302136fef9575d862f9cf9d405162",
+    "timing": [
+      {
+        "arm": "cold",
+        "workflow": "spot_fifo",
+        "clock_sec": 69.756501083374,
+        "startup_sec": 0.126501083374023,
+        "import_sec": 0.36,
+        "input_sec": {},
+        "preparation_sec": 1.75,
+        "iteration_sec": 67.5,
+        "pid": 17016,
+        "outputs": "equity;closed_trade_pnl"
+      },
+      {
+        "arm": "warm",
+        "workflow": "spot_fifo",
+        "clock_sec": 68.64,
+        "startup_sec": {},
+        "import_sec": {},
+        "input_sec": {},
+        "preparation_sec": {},
+        "iteration_sec": 68.64,
+        "pid": 17016,
+        "outputs": "equity;closed_trade_pnl"
+      }
+    ]
+  },
+  {
+    "id": "20x23400_backtrader_01",
+    "raw_directory": "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-geometry-qualification-c6e0e9a0\\20x23400_backtrader_01",
+    "timing_sha256": "87a2addd330972c7be5eb56fa7f4ea15b808655bc29e4c0b58a5f5178497f2b1",
+    "phases_sha256": "749eddb1fba20049ed4d9ad98ad1b127052295384c25aad7a82687051a65a4d9",
+    "timing": [
+      {
+        "arm": "cold",
+        "clock_sec": 38.1432277688873,
+        "import_sec": 0.829228799964767,
+        "startup_sec": 0.12068986892700195,
+        "input_sec": 0.8549026999971829,
+        "preparation_sec": 0.03527380002196878,
+        "iteration_sec": 36.30269229999976,
+        "pid": 48368,
+        "outputs": "fills;equity;cash;asset_holdings"
+      },
+      {
+        "arm": "warm",
+        "clock_sec": 34.97946519998368,
+        "import_sec": null,
+        "startup_sec": null,
+        "input_sec": null,
+        "preparation_sec": null,
+        "iteration_sec": 34.97946519998368,
+        "pid": 48368,
+        "outputs": "fills;equity;cash;asset_holdings"
+      }
+    ]
+  },
+  {
+    "id": "20x23400_pybroker_01",
+    "raw_directory": "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-geometry-qualification-c6e0e9a0\\20x23400_pybroker_01",
+    "timing_sha256": "a279456bea62d559a5aeb641712ba4c7902942c69be8906ad667ec3772e488f5",
+    "phases_sha256": "04da3e336c889095d179ce6eb56eae25c19c14afd4e17d7344ba2bc5af273bad",
+    "timing": [
+      {
+        "arm": "cold",
+        "clock_sec": 14.341130819404498,
+        "import_sec": 1.5955354999750853,
+        "startup_sec": 0.0957341194152832,
+        "input_sec": 0.8435375000117347,
+        "preparation_sec": 0.01256689999718219,
+        "iteration_sec": 11.793175400001928,
+        "pid": 55672,
+        "outputs": "fills;equity;cash;asset_holdings"
+      },
+      {
+        "arm": "warm",
+        "clock_sec": 11.140294200042263,
+        "import_sec": null,
+        "startup_sec": null,
+        "input_sec": null,
+        "preparation_sec": null,
+        "iteration_sec": 11.140294200042263,
+        "pid": 55672,
+        "outputs": "fills;equity;cash;asset_holdings"
+      }
+    ]
+  },
+  {
+    "id": "1166x7200_ledgr_01",
+    "raw_directory": "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-geometry-qualification-c6e0e9a0\\1166x7200_ledgr_01",
+    "timing_sha256": "c0a834697231e19d82762574f0ac5143f8f1714f156d1fbd4c833ac8e5cd0d81",
+    "phases_sha256": "152cfb01a12069b6d1a70e52a0942e1df74ac4a71e87639a58879b5ff08e012b",
+    "timing": [
+      {
+        "arm": "cold",
+        "workflow": "durable",
+        "clock_sec": 558.400111227035,
+        "startup_sec": 0.120111227035522,
+        "import_sec": 0.34,
+        "input_sec": {},
+        "preparation_sec": 25.44,
+        "iteration_sec": 532.48,
+        "pid": 22272,
+        "outputs": "fills;equity;cash;asset_holdings"
+      },
+      {
+        "arm": "warm",
+        "workflow": "durable",
+        "clock_sec": 473.9,
+        "startup_sec": {},
+        "import_sec": {},
+        "input_sec": {},
+        "preparation_sec": {},
+        "iteration_sec": 473.9,
+        "pid": 22272,
+        "outputs": "fills;equity;cash;asset_holdings"
+      }
+    ]
+  },
+  {
+    "id": "1166x7200_ledgr_ephemeral_01",
+    "raw_directory": "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-geometry-qualification-c6e0e9a0\\1166x7200_ledgr_ephemeral_01",
+    "timing_sha256": "d5e1905f42ea6b96d404a72f59141aab1554c33f9c32ee43d1c0388cd7ef7389",
+    "phases_sha256": "392d08120db5403ead6509322f92e392d69a04daf09d2c7f8a1a9f39758eb056",
+    "timing": [
+      {
+        "arm": "cold",
+        "workflow": "ephemeral",
+        "clock_sec": 323.639179954529,
+        "startup_sec": 0.129179954528809,
+        "import_sec": 0.34,
+        "input_sec": {},
+        "preparation_sec": 26,
+        "iteration_sec": 297.15,
+        "pid": 59260,
+        "outputs": "equity;closed_trade_pnl"
+      },
+      {
+        "arm": "warm",
+        "workflow": "ephemeral",
+        "clock_sec": 282.78,
+        "startup_sec": {},
+        "import_sec": {},
+        "input_sec": {},
+        "preparation_sec": {},
+        "iteration_sec": 282.78,
+        "pid": 59260,
+        "outputs": "equity;closed_trade_pnl"
+      }
+    ]
+  },
+  {
+    "id": "1166x7200_ledgr_spot_fifo_01",
+    "raw_directory": "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-geometry-qualification-c6e0e9a0\\1166x7200_ledgr_spot_fifo_01",
+    "timing_sha256": "9094d2f0c264673c079e552663d7b8eb0c6443204d2a6e46e668c3a953b3b69c",
+    "phases_sha256": "a3bf0623053ad9ea0e7aa4702d1bac07c604efa44946d9df50dcf06d0239f2ef",
+    "timing": [
+      {
+        "arm": "cold",
+        "workflow": "spot_fifo",
+        "clock_sec": 323.491723880768,
+        "startup_sec": 0.131723880767822,
+        "import_sec": 0.35,
+        "input_sec": {},
+        "preparation_sec": 26.95,
+        "iteration_sec": 296.04,
+        "pid": 59040,
+        "outputs": "equity;closed_trade_pnl"
+      },
+      {
+        "arm": "warm",
+        "workflow": "spot_fifo",
+        "clock_sec": 279.85,
+        "startup_sec": {},
+        "import_sec": {},
+        "input_sec": {},
+        "preparation_sec": {},
+        "iteration_sec": 279.85,
+        "pid": 59040,
+        "outputs": "equity;closed_trade_pnl"
+      }
+    ]
+  },
+  {
+    "id": "1166x7200_backtrader_01",
+    "raw_directory": "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-geometry-qualification-c6e0e9a0\\1166x7200_backtrader_01",
+    "timing_sha256": "93644dc3d6b03b7fe3c67660e0a9a63ae4f6af3a30e9c9ff6df96ba95b62b979",
+    "phases_sha256": "79f752e97af2e9420e0f09eb006d075eedbc11252466f45825b9e012def6cc41",
+    "timing": [
+      {
+        "arm": "cold",
+        "clock_sec": 680.0077786199399,
+        "import_sec": 0.9297301999758929,
+        "startup_sec": 0.14798521995544434,
+        "input_sec": 14.846531099989079,
+        "preparation_sec": 0.8992360000265762,
+        "iteration_sec": 663.1836926999968,
+        "pid": 16512,
+        "outputs": "fills;equity;cash;asset_holdings"
+      },
+      {
+        "arm": "warm",
+        "clock_sec": 684.7698223000043,
+        "import_sec": null,
+        "startup_sec": null,
+        "input_sec": null,
+        "preparation_sec": null,
+        "iteration_sec": 684.7698223000043,
+        "pid": 16512,
+        "outputs": "fills;equity;cash;asset_holdings"
+      }
+    ]
+  },
+  {
+    "id": "1166x7200_pybroker_01",
+    "raw_directory": "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-geometry-qualification-c6e0e9a0\\1166x7200_pybroker_01",
+    "timing_sha256": "ced3767147ce22ccf0b2da370f7d5f81eb9f0e65573de5c4ec4c4311c6885c99",
+    "phases_sha256": "11032f931bfcb7a0a126d5fa53c435ab19aff05a6858248ebfbd463bdf3c72f7",
+    "timing": [
+      {
+        "arm": "cold",
+        "clock_sec": 219.30162982753245,
+        "import_sec": 1.6774575000163168,
+        "startup_sec": 0.09124922752380371,
+        "input_sec": 15.151058399991598,
+        "preparation_sec": 0.19977230002405122,
+        "iteration_sec": 202.1814967999817,
+        "pid": 36588,
+        "outputs": "fills;equity;cash;asset_holdings"
+      },
+      {
+        "arm": "warm",
+        "clock_sec": 202.0893839999917,
+        "import_sec": null,
+        "startup_sec": null,
+        "input_sec": null,
+        "preparation_sec": null,
+        "iteration_sec": 202.0893839999917,
+        "pid": 36588,
+        "outputs": "fills;equity;cash;asset_holdings"
+      }
+    ]
+  }
+]

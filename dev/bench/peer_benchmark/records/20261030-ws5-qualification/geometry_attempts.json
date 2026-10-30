@@ -1,0 +1,782 @@
+[
+    {
+        "id":  "10x7200_ledgr_01",
+        "engine":  "ledgr",
+        "workflow":  "durable",
+        "shape":  "10x7200",
+        "repetition":  1,
+        "mode":  "qualify",
+        "status":  "complete",
+        "directory":  "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-geometry-qualification-c6e0e9a0\\10x7200_ledgr_01",
+        "exit_code":  0,
+        "power_plan":  "",
+        "affinity":  65535,
+        "background_before":  0,
+        "background_after":  0,
+        "elapsed_sec":  28.9273734,
+        "root_pid":  23488,
+        "source_product":  "891c23c8",
+        "harness_revision":  "c6e0e9a04286a8b78ef14b957ecd10d4776bdf3e",
+        "started_utc":  "2026-10-30T09:55:44.0651928Z",
+        "sampler_interval_ms":  250,
+        "host_policy":  "background_observed_v1",
+        "other_R_before":  [
+
+                           ],
+        "other_R_during":  [
+
+                           ],
+        "other_R_after":  [
+
+                          ],
+        "background_top_before":  [
+
+                                  ],
+        "background_top_after":  [
+
+                                 ],
+        "root_created_utc":  "2026-10-30T09:55:44.0907013Z",
+        "sampler_gap_polls":  0
+    },
+    {
+        "id":  "10x7200_ledgr_ephemeral_01",
+        "engine":  "ledgr",
+        "workflow":  "ephemeral",
+        "shape":  "10x7200",
+        "repetition":  1,
+        "mode":  "qualify",
+        "status":  "complete",
+        "directory":  "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-geometry-qualification-c6e0e9a0\\10x7200_ledgr_ephemeral_01",
+        "exit_code":  0,
+        "power_plan":  "",
+        "affinity":  65535,
+        "background_before":  0,
+        "background_after":  0,
+        "elapsed_sec":  23.2085367,
+        "root_pid":  61568,
+        "source_product":  "891c23c8",
+        "harness_revision":  "c6e0e9a04286a8b78ef14b957ecd10d4776bdf3e",
+        "started_utc":  "2026-10-30T09:56:13.0964107Z",
+        "sampler_interval_ms":  250,
+        "host_policy":  "background_observed_v1",
+        "other_R_before":  [
+
+                           ],
+        "other_R_during":  [
+
+                           ],
+        "other_R_after":  [
+
+                          ],
+        "background_top_before":  [
+
+                                  ],
+        "background_top_after":  [
+
+                                 ],
+        "root_created_utc":  "2026-10-30T09:56:13.0978127Z",
+        "sampler_gap_polls":  0
+    },
+    {
+        "id":  "10x7200_ledgr_spot_fifo_01",
+        "engine":  "ledgr",
+        "workflow":  "spot_fifo",
+        "shape":  "10x7200",
+        "repetition":  1,
+        "mode":  "qualify",
+        "status":  "complete",
+        "directory":  "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-geometry-qualification-c6e0e9a0\\10x7200_ledgr_spot_fifo_01",
+        "exit_code":  0,
+        "power_plan":  "",
+        "affinity":  65535,
+        "background_before":  0,
+        "background_after":  0,
+        "elapsed_sec":  27.0632345,
+        "root_pid":  17484,
+        "source_product":  "891c23c8",
+        "harness_revision":  "c6e0e9a04286a8b78ef14b957ecd10d4776bdf3e",
+        "started_utc":  "2026-10-30T09:56:36.3227728Z",
+        "sampler_interval_ms":  250,
+        "host_policy":  "background_observed_v1",
+        "other_R_before":  [
+
+                           ],
+        "other_R_during":  [
+
+                           ],
+        "other_R_after":  [
+
+                          ],
+        "background_top_before":  [
+
+                                  ],
+        "background_top_after":  [
+
+                                 ],
+        "root_created_utc":  "2026-10-30T09:56:36.3236511Z",
+        "sampler_gap_polls":  0
+    },
+    {
+        "id":  "10x7200_pmwr_01",
+        "engine":  "pmwr",
+        "workflow":  "durable",
+        "shape":  "10x7200",
+        "repetition":  1,
+        "mode":  "qualify",
+        "status":  "complete",
+        "directory":  "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-geometry-qualification-c6e0e9a0\\10x7200_pmwr_01",
+        "exit_code":  0,
+        "power_plan":  "",
+        "affinity":  65535,
+        "background_before":  0,
+        "background_after":  0,
+        "elapsed_sec":  1.8309906,
+        "root_pid":  12164,
+        "source_product":  "891c23c8",
+        "harness_revision":  "c6e0e9a04286a8b78ef14b957ecd10d4776bdf3e",
+        "started_utc":  "2026-10-30T09:57:03.4066028Z",
+        "sampler_interval_ms":  250,
+        "host_policy":  "background_observed_v1",
+        "other_R_before":  [
+
+                           ],
+        "other_R_during":  [
+
+                           ],
+        "other_R_after":  [
+
+                          ],
+        "background_top_before":  [
+
+                                  ],
+        "background_top_after":  [
+
+                                 ],
+        "root_created_utc":  "2026-10-30T09:57:03.4090515Z",
+        "sampler_gap_polls":  0
+    },
+    {
+        "id":  "10x7200_backtrader_01",
+        "engine":  "backtrader",
+        "workflow":  "durable",
+        "shape":  "10x7200",
+        "repetition":  1,
+        "mode":  "qualify",
+        "status":  "complete",
+        "directory":  "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-geometry-qualification-c6e0e9a0\\10x7200_backtrader_01",
+        "exit_code":  0,
+        "power_plan":  "",
+        "affinity":  65535,
+        "background_before":  0,
+        "background_after":  0,
+        "elapsed_sec":  13.3205037,
+        "root_pid":  2444,
+        "source_product":  "891c23c8",
+        "harness_revision":  "c6e0e9a04286a8b78ef14b957ecd10d4776bdf3e",
+        "started_utc":  "2026-10-30T09:57:05.2462630Z",
+        "sampler_interval_ms":  250,
+        "host_policy":  "background_observed_v1",
+        "other_R_before":  [
+
+                           ],
+        "other_R_during":  [
+
+                           ],
+        "other_R_after":  [
+
+                          ],
+        "background_top_before":  [
+
+                                  ],
+        "background_top_after":  [
+
+                                 ],
+        "root_created_utc":  "2026-10-30T09:57:05.2476366Z",
+        "sampler_gap_polls":  1
+    },
+    {
+        "id":  "1166x252_ledgr_01",
+        "engine":  "ledgr",
+        "workflow":  "durable",
+        "shape":  "1166x252",
+        "repetition":  1,
+        "mode":  "qualify",
+        "status":  "complete",
+        "directory":  "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-geometry-qualification-c6e0e9a0\\1166x252_ledgr_01",
+        "exit_code":  0,
+        "power_plan":  "",
+        "affinity":  65535,
+        "background_before":  0,
+        "background_after":  0,
+        "elapsed_sec":  35.319550299999996,
+        "root_pid":  49220,
+        "source_product":  "891c23c8",
+        "harness_revision":  "c6e0e9a04286a8b78ef14b957ecd10d4776bdf3e",
+        "started_utc":  "2026-10-30T09:57:18.5800308Z",
+        "sampler_interval_ms":  250,
+        "host_policy":  "background_observed_v1",
+        "other_R_before":  [
+
+                           ],
+        "other_R_during":  [
+
+                           ],
+        "other_R_after":  [
+
+                          ],
+        "background_top_before":  [
+
+                                  ],
+        "background_top_after":  [
+
+                                 ],
+        "root_created_utc":  "2026-10-30T09:57:18.5809337Z",
+        "sampler_gap_polls":  0
+    },
+    {
+        "id":  "1166x252_ledgr_ephemeral_01",
+        "engine":  "ledgr",
+        "workflow":  "ephemeral",
+        "shape":  "1166x252",
+        "repetition":  1,
+        "mode":  "qualify",
+        "status":  "complete",
+        "directory":  "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-geometry-qualification-c6e0e9a0\\1166x252_ledgr_ephemeral_01",
+        "exit_code":  0,
+        "power_plan":  "",
+        "affinity":  65535,
+        "background_before":  0,
+        "background_after":  0,
+        "elapsed_sec":  19.549229399999998,
+        "root_pid":  57000,
+        "source_product":  "891c23c8",
+        "harness_revision":  "c6e0e9a04286a8b78ef14b957ecd10d4776bdf3e",
+        "started_utc":  "2026-10-30T09:57:53.9276240Z",
+        "sampler_interval_ms":  250,
+        "host_policy":  "background_observed_v1",
+        "other_R_before":  [
+
+                           ],
+        "other_R_during":  [
+
+                           ],
+        "other_R_after":  [
+
+                          ],
+        "background_top_before":  [
+
+                                  ],
+        "background_top_after":  [
+
+                                 ],
+        "root_created_utc":  "2026-10-30T09:57:53.9288229Z",
+        "sampler_gap_polls":  1
+    },
+    {
+        "id":  "1166x252_ledgr_spot_fifo_01",
+        "engine":  "ledgr",
+        "workflow":  "spot_fifo",
+        "shape":  "1166x252",
+        "repetition":  1,
+        "mode":  "qualify",
+        "status":  "complete",
+        "directory":  "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-geometry-qualification-c6e0e9a0\\1166x252_ledgr_spot_fifo_01",
+        "exit_code":  0,
+        "power_plan":  "",
+        "affinity":  65535,
+        "background_before":  0,
+        "background_after":  0,
+        "elapsed_sec":  15.368495,
+        "root_pid":  45524,
+        "source_product":  "891c23c8",
+        "harness_revision":  "c6e0e9a04286a8b78ef14b957ecd10d4776bdf3e",
+        "started_utc":  "2026-10-30T09:58:13.4915995Z",
+        "sampler_interval_ms":  250,
+        "host_policy":  "background_observed_v1",
+        "other_R_before":  [
+
+                           ],
+        "other_R_during":  [
+
+                           ],
+        "other_R_after":  [
+
+                          ],
+        "background_top_before":  [
+
+                                  ],
+        "background_top_after":  [
+
+                                 ],
+        "root_created_utc":  "2026-10-30T09:58:13.4933329Z",
+        "sampler_gap_polls":  1
+    },
+    {
+        "id":  "1166x252_pmwr_01",
+        "engine":  "pmwr",
+        "workflow":  "durable",
+        "shape":  "1166x252",
+        "repetition":  1,
+        "mode":  "qualify",
+        "status":  "complete",
+        "directory":  "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-geometry-qualification-c6e0e9a0\\1166x252_pmwr_01",
+        "exit_code":  0,
+        "power_plan":  "",
+        "affinity":  65535,
+        "background_before":  0,
+        "background_after":  0,
+        "elapsed_sec":  4.0097201999999994,
+        "root_pid":  3616,
+        "source_product":  "891c23c8",
+        "harness_revision":  "c6e0e9a04286a8b78ef14b957ecd10d4776bdf3e",
+        "started_utc":  "2026-10-30T09:58:28.8792676Z",
+        "sampler_interval_ms":  250,
+        "host_policy":  "background_observed_v1",
+        "other_R_before":  [
+
+                           ],
+        "other_R_during":  [
+
+                           ],
+        "other_R_after":  [
+
+                          ],
+        "background_top_before":  [
+
+                                  ],
+        "background_top_after":  [
+
+                                 ],
+        "root_created_utc":  "2026-10-30T09:58:28.8802528Z",
+        "sampler_gap_polls":  0
+    },
+    {
+        "id":  "1166x252_pybroker_01",
+        "engine":  "pybroker",
+        "workflow":  "durable",
+        "shape":  "1166x252",
+        "repetition":  1,
+        "mode":  "qualify",
+        "status":  "complete",
+        "directory":  "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-geometry-qualification-c6e0e9a0\\1166x252_pybroker_01",
+        "exit_code":  0,
+        "power_plan":  "",
+        "affinity":  65535,
+        "background_before":  0,
+        "background_after":  0,
+        "elapsed_sec":  18.1890169,
+        "root_pid":  20996,
+        "source_product":  "891c23c8",
+        "harness_revision":  "c6e0e9a04286a8b78ef14b957ecd10d4776bdf3e",
+        "started_utc":  "2026-10-30T09:58:32.9002672Z",
+        "sampler_interval_ms":  250,
+        "host_policy":  "background_observed_v1",
+        "other_R_before":  [
+
+                           ],
+        "other_R_during":  [
+
+                           ],
+        "other_R_after":  [
+
+                          ],
+        "background_top_before":  [
+
+                                  ],
+        "background_top_after":  [
+
+                                 ],
+        "root_created_utc":  "2026-10-30T09:58:32.9015967Z",
+        "sampler_gap_polls":  1
+    },
+    {
+        "id":  "20x23400_ledgr_01",
+        "engine":  "ledgr",
+        "workflow":  "durable",
+        "shape":  "20x23400",
+        "repetition":  1,
+        "mode":  "qualify",
+        "status":  "complete",
+        "directory":  "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-geometry-qualification-c6e0e9a0\\20x23400_ledgr_01",
+        "exit_code":  0,
+        "power_plan":  "",
+        "affinity":  65535,
+        "background_before":  0,
+        "background_after":  0,
+        "elapsed_sec":  119.5878213,
+        "root_pid":  39816,
+        "source_product":  "891c23c8",
+        "harness_revision":  "c6e0e9a04286a8b78ef14b957ecd10d4776bdf3e",
+        "started_utc":  "2026-10-30T09:58:51.1052017Z",
+        "sampler_interval_ms":  250,
+        "host_policy":  "background_observed_v1",
+        "other_R_before":  [
+
+                           ],
+        "other_R_during":  [
+
+                           ],
+        "other_R_after":  [
+
+                          ],
+        "background_top_before":  [
+
+                                  ],
+        "background_top_after":  [
+
+                                 ],
+        "root_created_utc":  "2026-10-30T09:58:51.1065184Z",
+        "sampler_gap_polls":  1
+    },
+    {
+        "id":  "20x23400_ledgr_ephemeral_01",
+        "engine":  "ledgr",
+        "workflow":  "ephemeral",
+        "shape":  "20x23400",
+        "repetition":  1,
+        "mode":  "qualify",
+        "status":  "complete",
+        "directory":  "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-geometry-qualification-c6e0e9a0\\20x23400_ledgr_ephemeral_01",
+        "exit_code":  0,
+        "power_plan":  "",
+        "affinity":  65535,
+        "background_before":  0,
+        "background_after":  0,
+        "elapsed_sec":  100.2202562,
+        "root_pid":  42028,
+        "source_product":  "891c23c8",
+        "harness_revision":  "c6e0e9a04286a8b78ef14b957ecd10d4776bdf3e",
+        "started_utc":  "2026-10-30T10:00:50.7704183Z",
+        "sampler_interval_ms":  250,
+        "host_policy":  "background_observed_v1",
+        "other_R_before":  [
+
+                           ],
+        "other_R_during":  [
+
+                           ],
+        "other_R_after":  [
+
+                          ],
+        "background_top_before":  [
+
+                                  ],
+        "background_top_after":  [
+
+                                 ],
+        "root_created_utc":  "2026-10-30T10:00:50.7721195Z",
+        "sampler_gap_polls":  1
+    },
+    {
+        "id":  "20x23400_ledgr_spot_fifo_01",
+        "engine":  "ledgr",
+        "workflow":  "spot_fifo",
+        "shape":  "20x23400",
+        "repetition":  1,
+        "mode":  "qualify",
+        "status":  "complete",
+        "directory":  "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-geometry-qualification-c6e0e9a0\\20x23400_ledgr_spot_fifo_01",
+        "exit_code":  0,
+        "power_plan":  "",
+        "affinity":  65535,
+        "background_before":  0,
+        "background_after":  0,
+        "elapsed_sec":  139.2298896,
+        "root_pid":  17016,
+        "source_product":  "891c23c8",
+        "harness_revision":  "c6e0e9a04286a8b78ef14b957ecd10d4776bdf3e",
+        "started_utc":  "2026-10-30T10:02:31.0561006Z",
+        "sampler_interval_ms":  250,
+        "host_policy":  "background_observed_v1",
+        "other_R_before":  [
+
+                           ],
+        "other_R_during":  [
+
+                           ],
+        "other_R_after":  [
+
+                          ],
+        "background_top_before":  [
+
+                                  ],
+        "background_top_after":  [
+
+                                 ],
+        "root_created_utc":  "2026-10-30T10:02:31.0577714Z",
+        "sampler_gap_polls":  0
+    },
+    {
+        "id":  "20x23400_backtrader_01",
+        "engine":  "backtrader",
+        "workflow":  "durable",
+        "shape":  "20x23400",
+        "repetition":  1,
+        "mode":  "qualify",
+        "status":  "complete",
+        "directory":  "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-geometry-qualification-c6e0e9a0\\20x23400_backtrader_01",
+        "exit_code":  0,
+        "power_plan":  "",
+        "affinity":  65535,
+        "background_before":  0,
+        "background_after":  0,
+        "elapsed_sec":  77.297557,
+        "root_pid":  48428,
+        "source_product":  "891c23c8",
+        "harness_revision":  "c6e0e9a04286a8b78ef14b957ecd10d4776bdf3e",
+        "started_utc":  "2026-10-30T10:04:50.3751332Z",
+        "sampler_interval_ms":  250,
+        "host_policy":  "background_observed_v1",
+        "other_R_before":  [
+
+                           ],
+        "other_R_during":  [
+
+                           ],
+        "other_R_after":  [
+
+                          ],
+        "background_top_before":  [
+
+                                  ],
+        "background_top_after":  [
+
+                                 ],
+        "root_created_utc":  "2026-10-30T10:04:50.3769412Z",
+        "sampler_gap_polls":  0
+    },
+    {
+        "id":  "20x23400_pybroker_01",
+        "engine":  "pybroker",
+        "workflow":  "durable",
+        "shape":  "20x23400",
+        "repetition":  1,
+        "mode":  "qualify",
+        "status":  "complete",
+        "directory":  "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-geometry-qualification-c6e0e9a0\\20x23400_pybroker_01",
+        "exit_code":  0,
+        "power_plan":  "",
+        "affinity":  65535,
+        "background_before":  0,
+        "background_after":  0,
+        "elapsed_sec":  29.889975099999997,
+        "root_pid":  48908,
+        "source_product":  "891c23c8",
+        "harness_revision":  "c6e0e9a04286a8b78ef14b957ecd10d4776bdf3e",
+        "started_utc":  "2026-10-30T10:06:07.7249035Z",
+        "sampler_interval_ms":  250,
+        "host_policy":  "background_observed_v1",
+        "other_R_before":  [
+
+                           ],
+        "other_R_during":  [
+
+                           ],
+        "other_R_after":  [
+
+                          ],
+        "background_top_before":  [
+
+                                  ],
+        "background_top_after":  [
+
+                                 ],
+        "root_created_utc":  "2026-10-30T10:06:07.7280123Z",
+        "sampler_gap_polls":  1
+    },
+    {
+        "id":  "1166x7200_ledgr_01",
+        "engine":  "ledgr",
+        "workflow":  "durable",
+        "shape":  "1166x7200",
+        "repetition":  1,
+        "mode":  "qualify",
+        "status":  "complete",
+        "directory":  "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-geometry-qualification-c6e0e9a0\\1166x7200_ledgr_01",
+        "exit_code":  0,
+        "power_plan":  "",
+        "affinity":  65535,
+        "background_before":  0,
+        "background_after":  0,
+        "elapsed_sec":  1168.3513659,
+        "root_pid":  22272,
+        "source_product":  "891c23c8",
+        "harness_revision":  "c6e0e9a04286a8b78ef14b957ecd10d4776bdf3e",
+        "started_utc":  "2026-10-30T10:06:37.6436683Z",
+        "sampler_interval_ms":  250,
+        "host_policy":  "background_observed_v1",
+        "other_R_before":  [
+
+                           ],
+        "other_R_during":  [
+
+                           ],
+        "other_R_after":  [
+
+                          ],
+        "background_top_before":  [
+
+                                  ],
+        "background_top_after":  [
+
+                                 ],
+        "root_created_utc":  "2026-10-30T10:06:37.6449065Z",
+        "sampler_gap_polls":  1
+    },
+    {
+        "id":  "1166x7200_ledgr_ephemeral_01",
+        "engine":  "ledgr",
+        "workflow":  "ephemeral",
+        "shape":  "1166x7200",
+        "repetition":  1,
+        "mode":  "qualify",
+        "status":  "complete",
+        "directory":  "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-geometry-qualification-c6e0e9a0\\1166x7200_ledgr_ephemeral_01",
+        "exit_code":  0,
+        "power_plan":  "",
+        "affinity":  65535,
+        "background_before":  0,
+        "background_after":  0,
+        "elapsed_sec":  607.9529021,
+        "root_pid":  59260,
+        "source_product":  "891c23c8",
+        "harness_revision":  "c6e0e9a04286a8b78ef14b957ecd10d4776bdf3e",
+        "started_utc":  "2026-10-30T10:26:07.3945141Z",
+        "sampler_interval_ms":  250,
+        "host_policy":  "background_observed_v1",
+        "other_R_before":  [
+
+                           ],
+        "other_R_during":  [
+
+                           ],
+        "other_R_after":  [
+
+                          ],
+        "background_top_before":  [
+
+                                  ],
+        "background_top_after":  [
+
+                                 ],
+        "root_created_utc":  "2026-10-30T10:26:07.3962890Z",
+        "sampler_gap_polls":  1
+    },
+    {
+        "id":  "1166x7200_ledgr_spot_fifo_01",
+        "engine":  "ledgr",
+        "workflow":  "spot_fifo",
+        "shape":  "1166x7200",
+        "repetition":  1,
+        "mode":  "qualify",
+        "status":  "complete",
+        "directory":  "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-geometry-qualification-c6e0e9a0\\1166x7200_ledgr_spot_fifo_01",
+        "exit_code":  0,
+        "power_plan":  "",
+        "affinity":  65535,
+        "background_before":  0,
+        "background_after":  0,
+        "elapsed_sec":  604.6153885,
+        "root_pid":  59040,
+        "source_product":  "891c23c8",
+        "harness_revision":  "c6e0e9a04286a8b78ef14b957ecd10d4776bdf3e",
+        "started_utc":  "2026-10-30T10:36:15.8848280Z",
+        "sampler_interval_ms":  250,
+        "host_policy":  "background_observed_v1",
+        "other_R_before":  [
+
+                           ],
+        "other_R_during":  [
+
+                           ],
+        "other_R_after":  [
+
+                          ],
+        "background_top_before":  [
+
+                                  ],
+        "background_top_after":  [
+
+                                 ],
+        "root_created_utc":  "2026-10-30T10:36:15.8856438Z",
+        "sampler_gap_polls":  1
+    },
+    {
+        "id":  "1166x7200_backtrader_01",
+        "engine":  "backtrader",
+        "workflow":  "durable",
+        "shape":  "1166x7200",
+        "repetition":  1,
+        "mode":  "qualify",
+        "status":  "complete",
+        "directory":  "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-geometry-qualification-c6e0e9a0\\1166x7200_backtrader_01",
+        "exit_code":  0,
+        "power_plan":  "",
+        "affinity":  65535,
+        "background_before":  0,
+        "background_after":  0,
+        "elapsed_sec":  1423.2464244999999,
+        "root_pid":  50776,
+        "source_product":  "891c23c8",
+        "harness_revision":  "c6e0e9a04286a8b78ef14b957ecd10d4776bdf3e",
+        "started_utc":  "2026-10-30T10:46:21.0179602Z",
+        "sampler_interval_ms":  250,
+        "host_policy":  "background_observed_v1",
+        "other_R_before":  [
+
+                           ],
+        "other_R_during":  [
+
+                           ],
+        "other_R_after":  [
+
+                          ],
+        "background_top_before":  [
+
+                                  ],
+        "background_top_after":  [
+
+                                 ],
+        "root_created_utc":  "2026-10-30T10:46:21.0196060Z",
+        "sampler_gap_polls":  0
+    },
+    {
+        "id":  "1166x7200_pybroker_01",
+        "engine":  "pybroker",
+        "workflow":  "durable",
+        "shape":  "1166x7200",
+        "repetition":  1,
+        "mode":  "qualify",
+        "status":  "complete",
+        "directory":  "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-geometry-qualification-c6e0e9a0\\1166x7200_pybroker_01",
+        "exit_code":  0,
+        "power_plan":  "",
+        "affinity":  65535,
+        "background_before":  0,
+        "background_after":  0,
+        "elapsed_sec":  482.54102309999996,
+        "root_pid":  49576,
+        "source_product":  "891c23c8",
+        "harness_revision":  "c6e0e9a04286a8b78ef14b957ecd10d4776bdf3e",
+        "started_utc":  "2026-10-30T11:10:06.2577284Z",
+        "sampler_interval_ms":  250,
+        "host_policy":  "background_observed_v1",
+        "other_R_before":  [
+
+                           ],
+        "other_R_during":  [
+
+                           ],
+        "other_R_after":  [
+
+                          ],
+        "background_top_before":  [
+
+                                  ],
+        "background_top_after":  [
+
+                                 ],
+        "root_created_utc":  "2026-10-30T11:10:06.2590948Z",
+        "sampler_gap_polls":  1
+    }
+]
