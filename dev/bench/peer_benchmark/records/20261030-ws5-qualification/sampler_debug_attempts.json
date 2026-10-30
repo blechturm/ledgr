@@ -1,0 +1,41 @@
+[
+    {
+        "id":  "1166x252_pybroker_01",
+        "engine":  "pybroker",
+        "workflow":  "durable",
+        "shape":  "1166x252",
+        "repetition":  1,
+        "mode":  "qualify",
+        "status":  "complete",
+        "directory":  "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-sampler-debug-pybroker-20261030\\1166x252_pybroker_01",
+        "exit_code":  0,
+        "power_plan":  "",
+        "affinity":  65535,
+        "background_before":  0,
+        "background_after":  0,
+        "elapsed_sec":  18.2978107,
+        "root_pid":  4308,
+        "source_product":  "891c23c8",
+        "harness_revision":  "7b546d6a3501844db240915bf82c84c84c1a4238",
+        "started_utc":  "2026-10-30T09:39:43.6602499Z",
+        "sampler_interval_ms":  250,
+        "host_policy":  "background_observed_v1",
+        "other_R_before":  [
+
+                           ],
+        "other_R_during":  [
+
+                           ],
+        "other_R_after":  [
+
+                          ],
+        "background_top_before":  [
+
+                                  ],
+        "background_top_after":  [
+
+                                 ],
+        "root_created_utc":  "2026-10-30T09:39:43.6842104Z",
+        "sampler_gap_polls":  0
+    }
+]

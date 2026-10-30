@@ -1,0 +1,21 @@
+id,status,evidence_kind,performance_admissible
+10x7200_ledgr_01,complete,actual persisted supervisor outcome,False
+10x7200_ledgr_ephemeral_01,complete,actual persisted supervisor outcome,False
+10x7200_ledgr_spot_fifo_01,complete,actual persisted supervisor outcome,False
+10x7200_pmwr_01,complete,actual persisted supervisor outcome,False
+10x7200_backtrader_01,complete,actual persisted supervisor outcome,False
+1166x252_ledgr_01,complete,actual persisted supervisor outcome,False
+1166x252_ledgr_ephemeral_01,complete,actual persisted supervisor outcome,False
+1166x252_ledgr_spot_fifo_01,complete,actual persisted supervisor outcome,False
+1166x252_pmwr_01,complete,actual persisted supervisor outcome,False
+1166x252_pybroker_01,sampler_failed_after_start,"native directory present, no supervised exit outcome",False
+20x23400_ledgr_01,unrun_after_sampler_failure,declared plan and absent native directory,False
+20x23400_ledgr_ephemeral_01,unrun_after_sampler_failure,declared plan and absent native directory,False
+20x23400_ledgr_spot_fifo_01,unrun_after_sampler_failure,declared plan and absent native directory,False
+20x23400_backtrader_01,unrun_after_sampler_failure,declared plan and absent native directory,False
+20x23400_pybroker_01,unrun_after_sampler_failure,declared plan and absent native directory,False
+1166x7200_ledgr_01,unrun_after_sampler_failure,declared plan and absent native directory,False
+1166x7200_ledgr_ephemeral_01,unrun_after_sampler_failure,declared plan and absent native directory,False
+1166x7200_ledgr_spot_fifo_01,unrun_after_sampler_failure,declared plan and absent native directory,False
+1166x7200_backtrader_01,unrun_after_sampler_failure,declared plan and absent native directory,False
+1166x7200_pybroker_01,unrun_after_sampler_failure,declared plan and absent native directory,False

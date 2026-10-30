@@ -20,3 +20,30 @@ The full20-workflow native geometry qualification follows before measured
 outcomes or new frozen control tables. Research sweeps must qualify at the
 actual shape as well as public durable runs. Native geometry/session
 controls, runner extensions, timings, scratch/guts and WS5 review are pending.
+
+
+## Observed sampler failure and correction
+
+The first whole-geometry qualification at7b546d6a persisted nine complete
+processes, then hit a null-valued method error while the1166x252 PyBroker
+worker was starting/running. The failing live inventory was not retained;
+the exact transient node cannot be recovered. A direct injected missing CIM
+creation timestamp reproduces the error at Get-TreeMemory line25. This is
+an observer defect, not a native strategy/geometry limitation. The original
+raw directory and persisted outcomes remain unchanged. sampler_failure/
+outcome_inventory.csv explicitly labels nine supervised complete outcomes,
+one started/unsupervised case and ten unrun plan slots; no clock is promoted.
+
+The sampler now drops unknown/reused identities and records a sampling-gap
+flag, compares actual OS and CIM creation identities, and pins its expected
+root creation time to the launched process. It invents neither dates nor
+zero-memory observations. The existing runner retains unexpected-error
+stack context if another unrelated unhandled fault occurs. Current tests:
+missing/reused-root injection, recovery, real128MiB child/affinity witness,
+and a fresh affected PyBroker1166x252 process all pass. Current sampler
+proofs/actual debug metadata are copied here. No process was terminated.
+
+The existing memory.ps1 -SamplerMode lifetimewitness owns the reproducible
+control/gut; no new helper or product/frozen input change. A complete fresh
+qualification under the corrected observer is required; partial old data
+will not be silently combined into a measured cohort.

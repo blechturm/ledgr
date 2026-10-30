@@ -316,3 +316,12 @@ measurement. The generator retains full-precision input-bound terms in an
 ordinary RDS sidecar, replacing its rounded console summary; input values/
 transforms do not change. Existing output-directory creation moves before
 that write. Both edits add zero physical source lines; no new helper.
+
+
+WS5 observed sampler correction stays in memory.ps1/run_suite.ps1: missing
+CIM creation time reproduced a null method failure after nine native cells.
+Record observation gaps and reject reused identities, with the expected root
+birth passed from its actual process handle. lifetimewitness in the existing
+sampler provides control/gut/recovery; unexpected observer errors retain
+stack context. Existing native adapters/inputs are unchanged. PowerShell
+actuals and remaining-session estimate stay below650; R remains1498/full2000.

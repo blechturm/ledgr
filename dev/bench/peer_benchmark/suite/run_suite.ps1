@@ -67,6 +67,13 @@ $assignments=@{
 $Root=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../../..'))
 $HarnessRevision=(& 'C:/Program Files/Git/cmd/git.exe' -C $Root rev-parse HEAD).Trim()
 $attempts=New-Object 'System.Collections.Generic.List[object]'
+trap {
+  if (-not $stopWindow) {
+    Write-Json (Join-Path $Out 'unexpected_error.json') @{ error=$_.Exception.Message; stack=$_.ScriptStackTrace;
+      current_id=$a.id; persisted_attempts=$attempts.Count; phase='harness'; source_product='891c23c8' }
+  }
+  break
+}
 $batch=[Diagnostics.Stopwatch]::StartNew()
 $budget=if ($Lane -eq 'dense') { $DenseBudgetSeconds } else { 36000 }
 $repetitions=if ($Mode -eq 'qualify') { 1 } else { 5 }
@@ -94,7 +101,8 @@ foreach ($shape in $shapes) {
         power_plan=''; affinity=0; background_before=0.0; background_after=0.0;
         elapsed_sec=0.0; root_pid=0; source_product='891c23c8'; harness_revision=$HarnessRevision;
         started_utc=[DateTime]::UtcNow.ToString('o'); sampler_interval_ms=250; host_policy='background_observed_v1';
-        other_R_before=@(); other_R_during=@(); other_R_after=@(); background_top_before=@(); background_top_after=@() }
+        other_R_before=@(); other_R_during=@(); other_R_after=@(); background_top_before=@(); background_top_after=@();
+        root_created_utc=''; sampler_gap_polls=0 }
       if ($stopWindow -or $censored.ContainsKey($shape+':'+$engine) -or ($PriorLaneSeconds+$batch.Elapsed.TotalSeconds) -ge $budget) {
         $a.status='unrun_after_'+$stopReason
         $attempts.Add($a)
@@ -134,6 +142,8 @@ foreach ($shape in $shapes) {
       $watch=[Diagnostics.Stopwatch]::StartNew()
       $process=[Diagnostics.Process]::Start($start)
       $a.root_pid=$process.Id
+      $rootCreated=$process.StartTime.ToUniversalTime()
+      $a.root_created_utc=$rootCreated.ToString('o')
       $a.affinity=$process.ProcessorAffinity.ToInt64()
       $stdout=$process.StandardOutput.ReadToEndAsync()
       $stderr=$process.StandardError.ReadToEndAsync()
@@ -144,7 +154,8 @@ foreach ($shape in $shapes) {
         $phaseFile=Join-Path $directory 'phase.txt'
         $phase=if (Test-Path -LiteralPath $phaseFile) { ([string](Get-Content -LiteralPath $phaseFile -Raw)).Trim() } else { 'startup' }
         if ([string]::IsNullOrWhiteSpace($phase)) { $phase='transition_unobserved' }
-        $tree=@(Get-TreeMemory $process.Id $phase)
+        $tree=@(Get-TreeMemory $process.Id $phase $rootCreated)
+        if ($script:MemorySampleGap) { $a.sampler_gap_polls++ }
         foreach ($sample in $tree) { $samples.Add($sample) }
         if ($Mode -eq 'measure') {
           $violation=Get-HostViolation $tree $process.Id

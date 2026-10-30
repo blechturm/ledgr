@@ -1,27 +1,42 @@
-param([ValidateSet('functions','witness','child','hostwitness')][string]$SamplerMode='functions', [string]$WitnessOut,
+param([ValidateSet('functions','witness','child','hostwitness','lifetimewitness')][string]$SamplerMode='functions', [string]$WitnessOut,
   [string]$PeerLibrary='C:/Users/maxth/AppData/Local/Temp/ledgr-peer-suite-cut3-r-library-isolated')
 $ErrorActionPreference = 'Stop'
-function Get-TreeMemory([int]$RootId, [string]$Phase) {
+function Get-TreeMemory([int]$RootId, [string]$Phase, $ExpectedRootCreated=$null) {
+  $script:MemorySampleGap=$false
   $processRows = @(Get-CimInstance Win32_Process | Select-Object ProcessId,ParentProcessId,Name,CreationDate)
   $script:MemoryProcessRows=$processRows
   $byId=@{}
   foreach ($row in $processRows) { $byId[[int]$row.ProcessId]=$row }
+  $rootRow=$byId[$RootId]
+  if ($null -ne $ExpectedRootCreated -and $null -ne $rootRow.CreationDate -and
+      ([DateTimeOffset]$rootRow.CreationDate).ToUnixTimeMilliseconds() -ne ([DateTimeOffset]$ExpectedRootCreated).ToUnixTimeMilliseconds()) {
+    $script:MemorySampleGap=$true
+    return
+  }
   $ids = New-Object 'System.Collections.Generic.HashSet[int]'
   [void]$ids.Add($RootId)
   do {
     $count = $ids.Count
     foreach ($row in $processRows) {
       $parent=$byId[[int]$row.ParentProcessId]
-      if ($ids.Contains([int]$row.ParentProcessId) -and $null -ne $parent -and
-          $row.CreationDate -ge $parent.CreationDate) { [void]$ids.Add([int]$row.ProcessId) }
+      if ($ids.Contains([int]$row.ParentProcessId) -and $null -ne $parent) {
+        if ($null -eq $row.CreationDate -or $null -eq $parent.CreationDate) { $script:MemorySampleGap=$true; continue }
+        if ($row.CreationDate -ge $parent.CreationDate) { [void]$ids.Add([int]$row.ProcessId) }
+      }
     }
   } while ($ids.Count -ne $count)
   $stamp = [DateTime]::UtcNow.ToString('o')
   foreach ($processId in $ids) {
-    if ($null -eq $byId[$processId]) { continue }
+    if ($null -eq $byId[$processId].CreationDate) { $script:MemorySampleGap=$true; continue }
     $p = Get-Process -Id $processId -ErrorAction SilentlyContinue
     if ($null -ne $p) {
-      try { $affinity=$p.ProcessorAffinity.ToInt64() } catch { continue }
+      try {
+        $affinity=$p.ProcessorAffinity.ToInt64()
+        if (([DateTimeOffset]$p.StartTime).ToUnixTimeMilliseconds() -ne ([DateTimeOffset]$byId[$processId].CreationDate).ToUnixTimeMilliseconds()) {
+          $script:MemorySampleGap=$true
+          continue
+        }
+      } catch { $script:MemorySampleGap=$true; continue }
       [pscustomobject]@{ utc=$stamp; phase=$Phase; root_pid=$RootId; pid=$processId;
         name=$byId[$processId].Name; parent_pid=$byId[$processId].ParentProcessId;
         created_utc=$byId[$processId].CreationDate.ToUniversalTime().ToString("o");
@@ -158,4 +173,31 @@ if ($SamplerMode -eq 'hostwitness') {
   }
   $checks.ToArray() | Export-Csv -NoTypeInformation -Path (Join-Path $WitnessOut 'host_gut.csv')
   Write-Host 'PASS: real idle R at preflight and postflight is recorded; all native pairs complete; no process terminated.'
+}
+
+
+# CIM may lose creation-time fields while a process is starting/exiting.
+# Unknown/reused identities are omitted and explicitly reported, never zeroed.
+if ($SamplerMode -eq 'lifetimewitness') {
+  [void](New-Item -ItemType Directory -Path $WitnessOut)
+  $script:lifetimeRows=@(Get-CimInstance Win32_Process | Select-Object ProcessId,ParentProcessId,Name,CreationDate)
+  function Get-CimInstance { $script:lifetimeRows }
+  $normal=@(Get-TreeMemory $PID 'control')
+  $normalGap=$script:MemorySampleGap
+  $own=$script:lifetimeRows | Where-Object ProcessId -eq $PID
+  $born=$own.CreationDate
+  $own.CreationDate=$null
+  $missing=@(Get-TreeMemory $PID 'missing_birth' $born)
+  $missingGap=$script:MemorySampleGap
+  $own.CreationDate=$born
+  $recovered=@(Get-TreeMemory $PID 'recovered' $born)
+  $recoveredGap=$script:MemorySampleGap
+  $reused=@(Get-TreeMemory $PID 'different_root' $born.AddSeconds(-1))
+  $reuseGap=$script:MemorySampleGap
+  if ($normal.Count -lt 1 -or $normalGap -or $missing.Count -ne 0 -or -not $missingGap -or
+      $recovered.Count -lt 1 -or $recoveredGap -or $reused.Count -ne 0 -or -not $reuseGap) { throw 'Sampler lifetime control/gut failed' }
+  [pscustomobject]@{ control_rows=$normal.Count; missing_birth_rows=$missing.Count; missing_identity_reported=$missingGap;
+    recovered_rows=$recovered.Count; reused_root_rows=$reused.Count; root_mismatch_reported=$reuseGap } |
+    Export-Csv -NoTypeInformation -Path (Join-Path $WitnessOut 'lifetime_gut.csv')
+  Write-Host 'PASS: missing/reused identities emit no invented rows, gaps are explicit, valid sampling recovers.'
 }
