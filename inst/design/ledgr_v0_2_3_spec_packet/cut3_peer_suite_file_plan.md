@@ -308,3 +308,11 @@ pipeline filters positive CPU increments after independent review. No new
 helper, hidden source, budget reset or changed required assignment.
 cut3_host_guard_review.md accepts this correction only; full WS4 awaits
 new headline evidence.
+
+
+WS5 qualification reuses existing geometry.R and run_suite.ps1. Include the
+two declared research workflows during scaling qualification as well as
+measurement. The generator retains full-precision input-bound terms in an
+ordinary RDS sidecar, replacing its rounded console summary; input values/
+transforms do not change. Existing output-directory creation moves before
+that write. Both edits add zero physical source lines; no new helper.

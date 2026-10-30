@@ -75,7 +75,7 @@ $stopReason="limit"
 $censored=@{}
 foreach ($shape in $shapes) {
   $assigned=if ($assignments.ContainsKey($shape)) { $assignments[$shape] } else { $engines }
-  if ($Lane -eq 'scaling' -and $Mode -eq 'measure') { $assigned=@('ledgr','ledgr_ephemeral','ledgr_spot_fifo')+@($assigned | Where-Object { $_ -ne 'ledgr' }) }
+  if ($Lane -eq 'scaling') { $assigned=@('ledgr','ledgr_ephemeral','ledgr_spot_fifo')+@($assigned | Where-Object { $_ -ne 'ledgr' }) }
   if ($OnlyEngines.Count -gt 0) { $assigned=@($assigned | Where-Object { $_ -in $OnlyEngines }) }
   $limit=if ($shape -eq '1166x7200') { 7200 } else { 1200 }
   $reps=if ($shape -eq '1166x7200') { 1 } else { $repetitions }

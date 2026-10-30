@@ -5,6 +5,7 @@ suppressPackageStartupMessages(library(ledgr))
 shape <- strsplit(args[2L],"x",fixed=TRUE)[[1L]]
 I <- as.integer(shape[1L])
 S <- as.integer(shape[2L])
+dir.create(dirname(args[4L]),recursive=TRUE,showWarnings=FALSE)
 bars <- ledgr_sim_bars(I,S,seed=20260530L,start="2020-01-01",instrument_prefix="P")
 if(args[3L]=="scaling") {
   bars$low <- pmin(bars$low,bars$open,bars$close)
@@ -20,7 +21,7 @@ if(args[3L]=="scaling") {
   V <- sum(abs(diff(path))[diff(boundaries)==0L])
   G <- I*max(path)
   stopifnot(2*(G+V)<1e7)
-  cat("Input funding envelope:",G,V,2*(G+V),"< 1e7\n")
+  saveRDS(data.frame(shape=args[2L],instruments=I,pulses=S,G=G,V=V,bound=2*(G+V),cash=1e7),paste0(args[4L],".funding.rds"),version=3L)
 }
 if(args[2L]=="20x23400") {
   days <- sort(unique(bars$ts_utc))[seq_len(60L)]
@@ -29,5 +30,4 @@ if(args[2L]=="20x23400") {
 } else bars$ts_utc <- bars$ts_utc+21*3600
 bars$ts_utc <- format(bars$ts_utc,"%Y-%m-%dT%H:%M:%SZ",tz="UTC")
 for(name in c("open","high","low","close","volume")) bars[[name]] <- sprintf("%.17g",bars[[name]])
-dir.create(dirname(args[4L]),recursive=TRUE,showWarnings=FALSE)
 write.table(bars,args[4L],sep=",",row.names=FALSE,quote=FALSE)
