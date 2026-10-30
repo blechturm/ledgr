@@ -149,7 +149,8 @@ The previous d3373cd7 window completed 41 pairs, stopped on a descendant
 affinity violation and left three slots unrun. Its durable warm calls reused
 completed runs, so the earlier 8.33-second durable warm figure is withdrawn.
 The corrected record does not replace or silently mix those observations.
-Earlier work is charged to the same 240-minute lane budget.
+Earlier work is charged to the same cumulative lane budget; the maintainer
+extended this current dense generation to360 minutes.
 
 </details>
 
@@ -167,7 +168,10 @@ Five isolated cold/warm processes are counterbalanced across the nine
 workflows. High performance and P-core mask0xFFFF are required. External
 math/Numba thread counts are1; native DuckDB thread settings are observed,
 not privately overridden. Export, inter-book gc and the extra recovery
-assertion are untimed. The recovery assertion uses a disposable copy after
+assertion are untimed. New host-policy records observe background CPU and
+other R processes without rejecting them; High performance and owned-tree
+affinity remain enforced. Boundary samples do not certify a contention-free
+host. Every repeat stays visible. The recovery assertion uses a disposable copy after
 both arms. Native fills, balances and quantities are checked exactly against
 that engine's validation controls before interpreting timing.
 

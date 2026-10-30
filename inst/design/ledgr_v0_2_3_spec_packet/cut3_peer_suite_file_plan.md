@@ -289,3 +289,14 @@ The current report and generator expose the discovered PMwR-first ordering
 and actual attempt counts. Independent scoped review passes; cumulative
 dense timing allowance and the missing main headline evidence remain open
 as recorded in records/20261029-native-csv/README.md.
+
+
+Host-policy redesign,2026-10-30: modify only existing suite/run_suite.ps1,
+memory.ps1, records.R and python/vectorbt_check.py plus documentation. No
+new helper/module or native adapter. The two background vetoes become
+annotations, using PID/creation identities; power/owned-tree affinity stay
+hard requirements. Existing hostwitness now proves idle R is accepted and
+recorded at pre/post boundaries; its owned sleep jobs exit naturally. The
+fixture expectation changes because the maintainer deliberately changed the
+host policy, not to conceal a product failure. Source counts remain within
+R2000/Python2000/PowerShell650; the actuals are recorded with the probe.

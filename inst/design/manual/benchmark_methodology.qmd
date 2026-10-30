@@ -150,6 +150,15 @@ remain required before any external parity, speed or memory claim.
 
 ## Fresh Native Peer Comparisons (v0.2.3 WS4)
 
+Host-policy amendment,2026-10-30: the active fresh peer suite follows the
+shared timing policy at0de48f7f. High performance and owned-tree0xFFFF are
+hard requirements. Background CPU/top process increments and other R
+presence are observations; they never refuse, stop or invalidate an attempt.
+No other job is terminated. Every repeat, timing spread and observed host
+context stays in the evidence. Sampling does not certify a quiet host, and
+older invalid windows are neither rehabilitated nor pooled. The frozen
+cut2 baseline above keeps its original historical protocol.
+
 The peer lane under `dev/bench/peer_benchmark/suite/` extends the fresh
 harness; it does not replace the frozen cut-2 oracle/baseline definitions
 above. All six peers execute their documented native workflows. Comparison

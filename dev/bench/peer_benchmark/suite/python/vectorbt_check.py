@@ -171,7 +171,7 @@ def main():
         rows=[]
         for a in measured:
             if a["status"]!="complete": continue
-            assert a["affinity"]==65535 and a["background_before"]<=1 and a["background_after"]<=1
+            assert a["affinity"]==65535 and "8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c" in a["power_plan"]
             clocks=json.loads((Path(a["directory"])/"timing.json").read_text())
             assert [c["arm"] for c in clocks]==["cold","warm"]
             for c in clocks:

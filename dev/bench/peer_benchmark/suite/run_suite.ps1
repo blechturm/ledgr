@@ -31,14 +31,20 @@ function Write-Json($Path,$Value) {
 }
 function Background-Load {
   $before=@{}
-  Get-Process | Where-Object { $_.ProcessName -ne 'Idle' -and $null -ne $_.CPU } |
-    ForEach-Object { $before[$_.Id]=$_.CPU }
+  Get-Process | Where-Object { $_.ProcessName -ne 'Idle' -and $null -ne $_.CPU } | ForEach-Object {
+    try { $before[('{0}@{1}' -f $_.Id,$_.StartTime.ToUniversalTime().Ticks)]=$_.CPU } catch {}
+  }
   $watch=[Diagnostics.Stopwatch]::StartNew()
   Start-Sleep -Seconds 2
-  $seconds=0.0
-  Get-Process | Where-Object { $before.ContainsKey($_.Id) -and $null -ne $_.CPU } |
-    ForEach-Object { $seconds += [Math]::Max(0,$_.CPU-$before[$_.Id]) }
-  $seconds/$watch.Elapsed.TotalSeconds
+  $activity=New-Object 'System.Collections.Generic.List[object]'
+  Get-Process | Where-Object { $_.ProcessName -ne 'Idle' -and $null -ne $_.CPU } | ForEach-Object {
+    try {
+      $key='{0}@{1}' -f $_.Id,$_.StartTime.ToUniversalTime().Ticks
+      if ($before.ContainsKey($key)) { $activity.Add([pscustomobject]@{ id=$key; name=$_.ProcessName; cpu_sec=[Math]::Max(0,$_.CPU-$before[$key]) }) }
+    } catch {}
+  }
+  $script:BackgroundTop=@($activity | Sort-Object cpu_sec -Descending | Select-Object -First 5)
+  ($activity | Measure-Object cpu_sec -Sum).Sum/$watch.Elapsed.TotalSeconds
 }
 function Get-HostState {
   $power=(powercfg /getactivescheme | Out-String).Trim()
@@ -46,7 +52,7 @@ function Get-HostState {
     $_.Name -in @('R.exe','Rscript.exe','Rterm.exe','Rgui.exe','rsession.exe')
   } | Select-Object ProcessId,ParentProcessId,Name,CreationDate)
   [pscustomobject]@{ power_plan=$power; other_R=$other;
-    valid=($power -match '8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c' -and $other.Count -eq 0) }
+    valid=($power -match '8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c') }
 }
 if (Test-Path -LiteralPath $Out) { throw 'Output must be new; no automatic overwrite/retry.' }
 [void](New-Item -ItemType Directory -Path $Out)
@@ -87,7 +93,8 @@ foreach ($shape in $shapes) {
         mode=$Mode; status='not_started'; directory=$directory; exit_code=-1;
         power_plan=''; affinity=0; background_before=0.0; background_after=0.0;
         elapsed_sec=0.0; root_pid=0; source_product='891c23c8'; harness_revision=$HarnessRevision;
-        started_utc=[DateTime]::UtcNow.ToString('o'); sampler_interval_ms=250 }
+        started_utc=[DateTime]::UtcNow.ToString('o'); sampler_interval_ms=250; host_policy='background_observed_v1';
+        other_R_before=@(); other_R_during=@(); other_R_after=@(); background_top_before=@(); background_top_after=@() }
       if ($stopWindow -or $censored.ContainsKey($shape+':'+$engine) -or ($PriorLaneSeconds+$batch.Elapsed.TotalSeconds) -ge $budget) {
         $a.status='unrun_after_'+$stopReason
         $attempts.Add($a)
@@ -97,7 +104,9 @@ foreach ($shape in $shapes) {
         $hostState=Get-HostState
         $a.power_plan=$hostState.power_plan
         $a.background_before=Background-Load
-        if (-not $hostState.valid -or $a.background_before -gt 1) {
+        $a.background_top_before=$script:BackgroundTop
+        $a.other_R_before=$hostState.other_R
+        if (-not $hostState.valid) {
           $a.status='host_invalid'
           Write-Json (Join-Path $Out ($id+'.host_failure.json')) @{ phase='preflight'; host=$hostState; background=$a.background_before }
           $attempts.Add($a)
@@ -129,6 +138,7 @@ foreach ($shape in $shapes) {
       $stdout=$process.StandardOutput.ReadToEndAsync()
       $stderr=$process.StandardError.ReadToEndAsync()
       $samples=New-Object 'System.Collections.Generic.List[object]'
+      $otherRSeen=@{}
       while (-not $process.HasExited) {
         $poll=[Diagnostics.Stopwatch]::StartNew()
         $phaseFile=Join-Path $directory 'phase.txt'
@@ -138,6 +148,7 @@ foreach ($shape in $shapes) {
         foreach ($sample in $tree) { $samples.Add($sample) }
         if ($Mode -eq 'measure') {
           $violation=Get-HostViolation $tree $process.Id
+          foreach ($r in $script:ForeignRSeen) { $otherRSeen[('{0}@{1:o}' -f $r.ProcessId,$r.CreationDate)]=$r }
           if ($null -ne $violation) {
             & taskkill /PID $process.Id /T /F | Out-Null
             $a.status='host_invalid'
@@ -155,6 +166,7 @@ foreach ($shape in $shapes) {
         Start-Sleep -Milliseconds ([Math]::Max(1,250-$poll.ElapsedMilliseconds))
       }
       $process.WaitForExit()
+      $a.other_R_during=@($otherRSeen.Values)
       $a.exit_code=$process.ExitCode
       $a.elapsed_sec=$watch.Elapsed.TotalSeconds
       if ($a.status -eq 'not_started') { $a.status=if ($process.ExitCode -eq 0) { 'complete' } else { 'failed' } }
@@ -164,8 +176,10 @@ foreach ($shape in $shapes) {
       @(Get-MemoryPhases $samples.ToArray()) | Export-Csv -NoTypeInformation -Path (Join-Path $Out ($id+'.phases.csv'))
       if ($Mode -eq 'measure') {
         $a.background_after=Background-Load
+        $a.background_top_after=$script:BackgroundTop
         $hostState=Get-HostState
-        if (-not $hostState.valid -or $a.affinity -ne 65535 -or $a.background_after -gt 1) {
+        $a.other_R_after=$hostState.other_R
+        if (-not $hostState.valid -or $a.affinity -ne 65535) {
           if ($a.status -ne 'host_invalid') {
             Write-Json (Join-Path $Out ($id+'.host_failure.json')) @{ phase='postflight'; host=$hostState; background=$a.background_after }
           }
@@ -182,6 +196,6 @@ foreach ($shape in $shapes) {
 }
 Write-Json (Join-Path $Out 'attempts.json') @($attempts.ToArray())
 Write-Json (Join-Path $Out 'session.json') @{ mode=$Mode; lane=$Lane; elapsed_sec=$batch.Elapsed.TotalSeconds;
-  budget_sec=$budget; prior_lane_sec=$PriorLaneSeconds; stopped=$stopWindow; source_product='891c23c8'; repetitions=$repetitions; threads='OMP=1;OPENBLAS=1;MKL=1;NUMEXPR=1' }
+  budget_sec=$budget; prior_lane_sec=$PriorLaneSeconds; stopped=$stopWindow; host_policy='background_observed_v1'; source_product='891c23c8'; repetitions=$repetitions; threads='OMP=1;OPENBLAS=1;MKL=1;NUMEXPR=1' }
 
 if ($stopWindow) { throw "Window stopped for disposition: $stopReason; all remaining slots are explicit." }

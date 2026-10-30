@@ -36,8 +36,9 @@ function Get-HostViolation($Samples,[int]$RootId) {
     $_.Name -in @('R.exe','Rscript.exe','Rterm.exe','Rgui.exe','rsession.exe') -and
     $_.ProcessId -notin $ids -and $_.ProcessId -ne $RootId
   })
+  $script:ForeignRSeen=$foreign
   $affinity=@($Samples | Where-Object affinity -ne 65535)
-  if ($foreign.Count -gt 0 -or $affinity.Count -gt 0) {
+  if ($affinity.Count -gt 0) {
     [pscustomobject]@{ other_R=$foreign; affinity=$affinity }
   }
 }
@@ -138,25 +139,23 @@ if ($SamplerMode -eq 'hostwitness') {
         } while ($native.Count -gt 0)
         $foreign=Start-ForeignR
       }
-      if (-not $controller.WaitForExit(60000)) { throw "Host witness controller did not finish" }
+      if (-not $controller.WaitForExit(120000)) { throw "Host witness controller did not finish" }
       [IO.File]::WriteAllText((Join-Path $WitnessOut ($boundary+'.stdout.txt')),$stdout.GetAwaiter().GetResult())
       [IO.File]::WriteAllText((Join-Path $WitnessOut ($boundary+'.stderr.txt')),$stderr.GetAwaiter().GetResult())
       $attempts=Get-Content -LiteralPath (Join-Path $directory 'attempts.json') -Raw | ConvertFrom-Json
-      $failure=Get-Content -LiteralPath (Join-Path $directory '500x1260_pmwr_01.host_failure.json') -Raw | ConvertFrom-Json
       $session=Get-Content -LiteralPath (Join-Path $directory 'session.json') -Raw | ConvertFrom-Json
-      $remaining=@($attempts | Where-Object status -eq 'unrun_after_host_invalid').Count
-      if ($controller.ExitCode -eq 0 -or $attempts.Count -ne 5 -or $remaining -ne 4 -or
-          $attempts[0].status -ne 'host_invalid' -or $failure.phase -ne $boundary -or -not $session.stopped) {
-        throw ('Host failure preservation witness failed at '+$boundary)
-      }
-      $checks.Add([pscustomobject]@{ boundary=$boundary; slots=$attempts.Count; remaining=$remaining;
-        status=$attempts[0].status; persisted=$true; controller_exit=$controller.ExitCode })
+      $completed=@($attempts | Where-Object status -eq 'complete').Count
+      $observed=if ($boundary -eq 'preflight') { @($attempts[0].other_R_before.ProcessId) } else { @($attempts[0].other_R_after.ProcessId) }
+      if ($controller.ExitCode -ne 0 -or $attempts.Count -ne 5 -or $completed -ne 5 -or
+          $foreign.Id -notin $observed -or $session.stopped) { throw ('Idle-R annotation witness failed at '+$boundary) }
+      $checks.Add([pscustomobject]@{ boundary=$boundary; slots=$attempts.Count; completed=$completed;
+        status='complete'; idle_R_recorded=$true; controller_exit=$controller.ExitCode })
     } finally {
       foreach ($owned in @($foreign,$controller)) {
-        if ($null -ne $owned -and -not $owned.HasExited) { & taskkill /PID $owned.Id /T /F | Out-Null }
+        if ($null -ne $owned -and -not $owned.HasExited) { $owned.WaitForExit() }
       }
     }
   }
   $checks.ToArray() | Export-Csv -NoTypeInformation -Path (Join-Path $WitnessOut 'host_gut.csv')
-  Write-Host 'PASS: real foreign R at preflight and postflight preserves invalid and all unrun slots.'
+  Write-Host 'PASS: real idle R at preflight and postflight is recorded; all native pairs complete; no process terminated.'
 }

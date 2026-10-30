@@ -333,3 +333,25 @@ up11602.4450681 plus subsequent small independent review work. No older
 clock is pooled with the fresh45 cold/warm processes. The runner defaults
 to14400 for other windows; other lane and future-generation limits stay fixed.
 An invalid host stops this window, with no automatic retry.
+
+
+## Active host-policy replacement,2026-10-30
+
+Maintainer directed redesign after idle R sessions repeatedly blocked useful
+work. This supersedes the R-presence and one-core-background vetoes above
+for new peer records only, aligning with shared timing commit0de48f7f.
+
+- Enforce High performance and0xFFFF on the measured process tree.
+- Observe background CPU and other R; neither refuses nor invalidates a run.
+  Boundary CPU samples retain the top five positive increments, using
+  PID/creation identity; before/during/after R observations are retained.
+  Short-lived processes between samples and continuous contention are not
+  fully observed. Background context and timing spread remain visible.
+- Keep all repeats and every attempted outcome. No outlier deletion,
+  favourable retry or claim that a normal desktop is contention-free.
+- Leave other sessions alone. Native correctness, reset, output, attempt/
+  lane/memory limits and source identities are unchanged.
+
+Historical stopped windows keep their original status. New attempts declare
+background_observed_v1. The existing sampler/runner/checkers implement this
+policy; no new harness or imported old execution infrastructure is introduced.

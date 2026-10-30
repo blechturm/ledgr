@@ -133,7 +133,7 @@ suite_validate <- function(record,id) {
     stopifnot(!anyDuplicated(a$id),all(a$mode=="measure"),all(a$harness_revision!=""))
     complete <- a$status=="complete"
     stopifnot(setequal(names(record$lifecycle),a$id[complete & a$engine=="ledgr"]),all(vapply(record$lifecycle,function(book) identical(c(book$cold$run_id,book$warm$run_id),c("suite_cold","suite_warm")),logical(1L))))
-    stopifnot(all(a$affinity[complete]==65535),all(a$background_before[complete]<=1),all(a$background_after[complete]<=1))
+    stopifnot(all(a$affinity[complete]==65535),all(grepl("8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c",a$power_plan[complete])))
     pairs <- tapply(record$timings$arm,record$timings$id,function(x) identical(x,c("cold","warm")))
     stopifnot(setequal(names(pairs),a$id[complete]),all(pairs))
     controls <- record$controls$control[match(record$timings$key,record$controls$key)]
@@ -225,7 +225,7 @@ suite_measure <- function(record,raw,controls,inputs,lane="headline") {
     stopifnot(nrow(ref)==1L)
     if(a$status!="complete") next
     stopifnot(grepl("8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c",a$power_plan),
-      a$affinity==65535,a$background_before<=1,a$background_after<=1)
+      a$affinity==65535)
     bars <- bar_inputs[[a$shape]]
     clocks <- jsonlite::fromJSON(file.path(a$directory,"timing.json"))
     stopifnot(identical(clocks$arm,c("cold","warm")),all(clocks$clock_sec>0))

@@ -252,6 +252,22 @@ cuts:
       The suite runner's default remains14400; this specific window explicitly
       supplies DenseBudgetSeconds21600. Other lanes and later generations keep
       their accepted limits. One added PowerShell parameter line stays within650.
+    host_policy_amendment: >-
+      Maintainer directed host-guard redesign on2026-10-30, explicitly refusing
+      termination of other jobs. Align active peer measurement with the shared
+      timing policy at0de48f7f: background load and foreign process presence are
+      recorded observations, never a refusal/stop/invalidation reason. Enforce
+      High performance and actual owned-tree affinity0xFFFF; retain native
+      economic checks, repeat/reset/output requirements, time/memory caps and
+      no automatic/favourable retries. Process observations use PID/creation
+      identity and record top CPU increments plus other R before/during/after.
+      CPU observations cover declared boundary samples, not continuous or
+      contention-free certification. Leave other sessions alone. Historical
+      invalid windows remain invalid under their original policy; no clocks
+      are rehabilitated or pooled. New attempts declare background_observed_v1.
+      Probes: records/20261030-host-guard; actual idle-R pre/post runner paths
+      complete all ten processes and20 financial controls match the frozen
+      PMwR control. Power/affinity and economic/repeat corruptions still fail.
     fixture_amendment: >-
       Maintainer accepted on 2026-10-28 after native qualification exposed snapshot
       normalization: common peer inputs round OHLC and volume to eight decimal places once

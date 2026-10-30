@@ -1,0 +1,646 @@
+[
+    {
+        "id":  "500x1260_pmwr_01",
+        "engine":  "pmwr",
+        "workflow":  "durable",
+        "shape":  "500x1260",
+        "repetition":  1,
+        "mode":  "measure",
+        "status":  "complete",
+        "directory":  "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-guard-observed-host-probe-20261030-2\\postflight\\500x1260_pmwr_01",
+        "exit_code":  0,
+        "power_plan":  "Power Scheme GUID: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c  (High performance)",
+        "affinity":  65535,
+        "background_before":  0.48050629218184554,
+        "background_after":  0,
+        "elapsed_sec":  7.4126236999999993,
+        "root_pid":  43600,
+        "source_product":  "891c23c8",
+        "harness_revision":  "6b37ad1779732fc62911b7b8654acca3fb92516b",
+        "started_utc":  "2026-10-30T06:25:14.6311410Z",
+        "sampler_interval_ms":  250,
+        "host_policy":  "background_observed_v1",
+        "other_R_before":  [
+                               {
+                                   "ProcessId":  61860,
+                                   "ParentProcessId":  42696,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292920637)\/"
+                               },
+                               {
+                                   "ProcessId":  54644,
+                                   "ParentProcessId":  63220,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292943835)\/"
+                               }
+                           ],
+        "other_R_during":  [
+                               {
+                                   "ProcessId":  54644,
+                                   "ParentProcessId":  63220,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292943835)\/"
+                               },
+                               {
+                                   "ProcessId":  61860,
+                                   "ParentProcessId":  42696,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292920637)\/"
+                               }
+                           ],
+        "other_R_after":  [
+                              {
+                                  "ProcessId":  61860,
+                                  "ParentProcessId":  42696,
+                                  "Name":  "Rscript.exe",
+                                  "CreationDate":  "\/Date(1793292920637)\/"
+                              },
+                              {
+                                  "ProcessId":  54644,
+                                  "ParentProcessId":  63220,
+                                  "Name":  "Rscript.exe",
+                                  "CreationDate":  "\/Date(1793292943835)\/"
+                              },
+                              {
+                                  "ProcessId":  30968,
+                                  "ParentProcessId":  36480,
+                                  "Name":  "Rscript.exe",
+                                  "CreationDate":  "\/Date(1793341524594)\/"
+                              }
+                          ],
+        "background_top_before":  [
+                                      {
+                                          "id":  "48408@639289151212031866",
+                                          "name":  "remoting_network",
+                                          "cpu_sec":  1
+                                      },
+                                      {
+                                          "id":  "42160@639285560617043128",
+                                          "name":  "Positron",
+                                          "cpu_sec":  0
+                                      },
+                                      {
+                                          "id":  "41496@639285560617070833",
+                                          "name":  "Positron",
+                                          "cpu_sec":  0
+                                      },
+                                      {
+                                          "id":  "40704@639285561148240268",
+                                          "name":  "Positron",
+                                          "cpu_sec":  0
+                                      },
+                                      {
+                                          "id":  "40756@639285560658654030",
+                                          "name":  "Positron",
+                                          "cpu_sec":  0
+                                      }
+                                  ],
+        "background_top_after":  [
+                                     {
+                                         "id":  "42160@639285560617043128",
+                                         "name":  "Positron",
+                                         "cpu_sec":  0
+                                     },
+                                     {
+                                         "id":  "42828@639285560742657619",
+                                         "name":  "Positron",
+                                         "cpu_sec":  0
+                                     },
+                                     {
+                                         "id":  "40756@639285560658654030",
+                                         "name":  "Positron",
+                                         "cpu_sec":  0
+                                     },
+                                     {
+                                         "id":  "41496@639285560617070833",
+                                         "name":  "Positron",
+                                         "cpu_sec":  0
+                                     },
+                                     {
+                                         "id":  "43432@639285561124976802",
+                                         "name":  "Positron",
+                                         "cpu_sec":  0
+                                     }
+                                 ]
+    },
+    {
+        "id":  "500x1260_pmwr_02",
+        "engine":  "pmwr",
+        "workflow":  "durable",
+        "shape":  "500x1260",
+        "repetition":  2,
+        "mode":  "measure",
+        "status":  "complete",
+        "directory":  "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-guard-observed-host-probe-20261030-2\\postflight\\500x1260_pmwr_02",
+        "exit_code":  0,
+        "power_plan":  "Power Scheme GUID: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c  (High performance)",
+        "affinity":  65535,
+        "background_before":  0,
+        "background_after":  0,
+        "elapsed_sec":  7.3700426,
+        "root_pid":  41452,
+        "source_product":  "891c23c8",
+        "harness_revision":  "6b37ad1779732fc62911b7b8654acca3fb92516b",
+        "started_utc":  "2026-10-30T06:25:26.8081853Z",
+        "sampler_interval_ms":  250,
+        "host_policy":  "background_observed_v1",
+        "other_R_before":  [
+                               {
+                                   "ProcessId":  61860,
+                                   "ParentProcessId":  42696,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292920637)\/"
+                               },
+                               {
+                                   "ProcessId":  54644,
+                                   "ParentProcessId":  63220,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292943835)\/"
+                               },
+                               {
+                                   "ProcessId":  30968,
+                                   "ParentProcessId":  36480,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793341524594)\/"
+                               }
+                           ],
+        "other_R_during":  [
+                               {
+                                   "ProcessId":  30968,
+                                   "ParentProcessId":  36480,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793341524594)\/"
+                               },
+                               {
+                                   "ProcessId":  54644,
+                                   "ParentProcessId":  63220,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292943835)\/"
+                               },
+                               {
+                                   "ProcessId":  61860,
+                                   "ParentProcessId":  42696,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292920637)\/"
+                               }
+                           ],
+        "other_R_after":  [
+                              {
+                                  "ProcessId":  61860,
+                                  "ParentProcessId":  42696,
+                                  "Name":  "Rscript.exe",
+                                  "CreationDate":  "\/Date(1793292920637)\/"
+                              },
+                              {
+                                  "ProcessId":  54644,
+                                  "ParentProcessId":  63220,
+                                  "Name":  "Rscript.exe",
+                                  "CreationDate":  "\/Date(1793292943835)\/"
+                              },
+                              {
+                                  "ProcessId":  30968,
+                                  "ParentProcessId":  36480,
+                                  "Name":  "Rscript.exe",
+                                  "CreationDate":  "\/Date(1793341524594)\/"
+                              }
+                          ],
+        "background_top_before":  [
+                                      {
+                                          "id":  "42828@639285560742657619",
+                                          "name":  "Positron",
+                                          "cpu_sec":  0
+                                      },
+                                      {
+                                          "id":  "43432@639285561124976802",
+                                          "name":  "Positron",
+                                          "cpu_sec":  0
+                                      },
+                                      {
+                                          "id":  "41496@639285560617070833",
+                                          "name":  "Positron",
+                                          "cpu_sec":  0
+                                      },
+                                      {
+                                          "id":  "42160@639285560617043128",
+                                          "name":  "Positron",
+                                          "cpu_sec":  0
+                                      },
+                                      {
+                                          "id":  "44156@639285560629367191",
+                                          "name":  "Positron",
+                                          "cpu_sec":  0
+                                      }
+                                  ],
+        "background_top_after":  [
+                                     {
+                                         "id":  "42828@639285560742657619",
+                                         "name":  "Positron",
+                                         "cpu_sec":  0
+                                     },
+                                     {
+                                         "id":  "43432@639285561124976802",
+                                         "name":  "Positron",
+                                         "cpu_sec":  0
+                                     },
+                                     {
+                                         "id":  "41496@639285560617070833",
+                                         "name":  "Positron",
+                                         "cpu_sec":  0
+                                     },
+                                     {
+                                         "id":  "42160@639285560617043128",
+                                         "name":  "Positron",
+                                         "cpu_sec":  0
+                                     },
+                                     {
+                                         "id":  "44156@639285560629367191",
+                                         "name":  "Positron",
+                                         "cpu_sec":  0
+                                     }
+                                 ]
+    },
+    {
+        "id":  "500x1260_pmwr_03",
+        "engine":  "pmwr",
+        "workflow":  "durable",
+        "shape":  "500x1260",
+        "repetition":  3,
+        "mode":  "measure",
+        "status":  "complete",
+        "directory":  "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-guard-observed-host-probe-20261030-2\\postflight\\500x1260_pmwr_03",
+        "exit_code":  0,
+        "power_plan":  "Power Scheme GUID: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c  (High performance)",
+        "affinity":  65535,
+        "background_before":  0,
+        "background_after":  0,
+        "elapsed_sec":  7.6600132999999992,
+        "root_pid":  47328,
+        "source_product":  "891c23c8",
+        "harness_revision":  "6b37ad1779732fc62911b7b8654acca3fb92516b",
+        "started_utc":  "2026-10-30T06:25:38.7872697Z",
+        "sampler_interval_ms":  250,
+        "host_policy":  "background_observed_v1",
+        "other_R_before":  [
+                               {
+                                   "ProcessId":  61860,
+                                   "ParentProcessId":  42696,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292920637)\/"
+                               },
+                               {
+                                   "ProcessId":  54644,
+                                   "ParentProcessId":  63220,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292943835)\/"
+                               },
+                               {
+                                   "ProcessId":  30968,
+                                   "ParentProcessId":  36480,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793341524594)\/"
+                               }
+                           ],
+        "other_R_during":  [
+                               {
+                                   "ProcessId":  30968,
+                                   "ParentProcessId":  36480,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793341524594)\/"
+                               },
+                               {
+                                   "ProcessId":  54644,
+                                   "ParentProcessId":  63220,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292943835)\/"
+                               },
+                               {
+                                   "ProcessId":  61860,
+                                   "ParentProcessId":  42696,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292920637)\/"
+                               }
+                           ],
+        "other_R_after":  [
+                              {
+                                  "ProcessId":  61860,
+                                  "ParentProcessId":  42696,
+                                  "Name":  "Rscript.exe",
+                                  "CreationDate":  "\/Date(1793292920637)\/"
+                              },
+                              {
+                                  "ProcessId":  54644,
+                                  "ParentProcessId":  63220,
+                                  "Name":  "Rscript.exe",
+                                  "CreationDate":  "\/Date(1793292943835)\/"
+                              },
+                              {
+                                  "ProcessId":  30968,
+                                  "ParentProcessId":  36480,
+                                  "Name":  "Rscript.exe",
+                                  "CreationDate":  "\/Date(1793341524594)\/"
+                              }
+                          ],
+        "background_top_before":  [
+                                      {
+                                          "id":  "42828@639285560742657619",
+                                          "name":  "Positron",
+                                          "cpu_sec":  0
+                                      },
+                                      {
+                                          "id":  "43432@639285561124976802",
+                                          "name":  "Positron",
+                                          "cpu_sec":  0
+                                      },
+                                      {
+                                          "id":  "41496@639285560617070833",
+                                          "name":  "Positron",
+                                          "cpu_sec":  0
+                                      },
+                                      {
+                                          "id":  "42160@639285560617043128",
+                                          "name":  "Positron",
+                                          "cpu_sec":  0
+                                      },
+                                      {
+                                          "id":  "44156@639285560629367191",
+                                          "name":  "Positron",
+                                          "cpu_sec":  0
+                                      }
+                                  ],
+        "background_top_after":  [
+                                     {
+                                         "id":  "42828@639285560742657619",
+                                         "name":  "Positron",
+                                         "cpu_sec":  0
+                                     },
+                                     {
+                                         "id":  "43432@639285561124976802",
+                                         "name":  "Positron",
+                                         "cpu_sec":  0
+                                     },
+                                     {
+                                         "id":  "41496@639285560617070833",
+                                         "name":  "Positron",
+                                         "cpu_sec":  0
+                                     },
+                                     {
+                                         "id":  "42160@639285560617043128",
+                                         "name":  "Positron",
+                                         "cpu_sec":  0
+                                     },
+                                     {
+                                         "id":  "44156@639285560629367191",
+                                         "name":  "Positron",
+                                         "cpu_sec":  0
+                                     }
+                                 ]
+    },
+    {
+        "id":  "500x1260_pmwr_04",
+        "engine":  "pmwr",
+        "workflow":  "durable",
+        "shape":  "500x1260",
+        "repetition":  4,
+        "mode":  "measure",
+        "status":  "complete",
+        "directory":  "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-guard-observed-host-probe-20261030-2\\postflight\\500x1260_pmwr_04",
+        "exit_code":  0,
+        "power_plan":  "Power Scheme GUID: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c  (High performance)",
+        "affinity":  65535,
+        "background_before":  0,
+        "background_after":  0,
+        "elapsed_sec":  7.6548359999999995,
+        "root_pid":  56792,
+        "source_product":  "891c23c8",
+        "harness_revision":  "6b37ad1779732fc62911b7b8654acca3fb92516b",
+        "started_utc":  "2026-10-30T06:25:51.1058276Z",
+        "sampler_interval_ms":  250,
+        "host_policy":  "background_observed_v1",
+        "other_R_before":  [
+                               {
+                                   "ProcessId":  61860,
+                                   "ParentProcessId":  42696,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292920637)\/"
+                               },
+                               {
+                                   "ProcessId":  54644,
+                                   "ParentProcessId":  63220,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292943835)\/"
+                               },
+                               {
+                                   "ProcessId":  30968,
+                                   "ParentProcessId":  36480,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793341524594)\/"
+                               }
+                           ],
+        "other_R_during":  [
+                               {
+                                   "ProcessId":  30968,
+                                   "ParentProcessId":  36480,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793341524594)\/"
+                               },
+                               {
+                                   "ProcessId":  54644,
+                                   "ParentProcessId":  63220,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292943835)\/"
+                               },
+                               {
+                                   "ProcessId":  61860,
+                                   "ParentProcessId":  42696,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292920637)\/"
+                               }
+                           ],
+        "other_R_after":  [
+                              {
+                                  "ProcessId":  61860,
+                                  "ParentProcessId":  42696,
+                                  "Name":  "Rscript.exe",
+                                  "CreationDate":  "\/Date(1793292920637)\/"
+                              },
+                              {
+                                  "ProcessId":  54644,
+                                  "ParentProcessId":  63220,
+                                  "Name":  "Rscript.exe",
+                                  "CreationDate":  "\/Date(1793292943835)\/"
+                              }
+                          ],
+        "background_top_before":  [
+                                      {
+                                          "id":  "42828@639285560742657619",
+                                          "name":  "Positron",
+                                          "cpu_sec":  0
+                                      },
+                                      {
+                                          "id":  "43432@639285561124976802",
+                                          "name":  "Positron",
+                                          "cpu_sec":  0
+                                      },
+                                      {
+                                          "id":  "41496@639285560617070833",
+                                          "name":  "Positron",
+                                          "cpu_sec":  0
+                                      },
+                                      {
+                                          "id":  "42160@639285560617043128",
+                                          "name":  "Positron",
+                                          "cpu_sec":  0
+                                      },
+                                      {
+                                          "id":  "44156@639285560629367191",
+                                          "name":  "Positron",
+                                          "cpu_sec":  0
+                                      }
+                                  ],
+        "background_top_after":  [
+                                     {
+                                         "id":  "42828@639285560742657619",
+                                         "name":  "Positron",
+                                         "cpu_sec":  0
+                                     },
+                                     {
+                                         "id":  "43432@639285561124976802",
+                                         "name":  "Positron",
+                                         "cpu_sec":  0
+                                     },
+                                     {
+                                         "id":  "41496@639285560617070833",
+                                         "name":  "Positron",
+                                         "cpu_sec":  0
+                                     },
+                                     {
+                                         "id":  "42160@639285560617043128",
+                                         "name":  "Positron",
+                                         "cpu_sec":  0
+                                     },
+                                     {
+                                         "id":  "44156@639285560629367191",
+                                         "name":  "Positron",
+                                         "cpu_sec":  0
+                                     }
+                                 ]
+    },
+    {
+        "id":  "500x1260_pmwr_05",
+        "engine":  "pmwr",
+        "workflow":  "durable",
+        "shape":  "500x1260",
+        "repetition":  5,
+        "mode":  "measure",
+        "status":  "complete",
+        "directory":  "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-guard-observed-host-probe-20261030-2\\postflight\\500x1260_pmwr_05",
+        "exit_code":  0,
+        "power_plan":  "Power Scheme GUID: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c  (High performance)",
+        "affinity":  65535,
+        "background_before":  0,
+        "background_after":  0,
+        "elapsed_sec":  7.3647205,
+        "root_pid":  49072,
+        "source_product":  "891c23c8",
+        "harness_revision":  "6b37ad1779732fc62911b7b8654acca3fb92516b",
+        "started_utc":  "2026-10-30T06:26:03.3285415Z",
+        "sampler_interval_ms":  250,
+        "host_policy":  "background_observed_v1",
+        "other_R_before":  [
+                               {
+                                   "ProcessId":  61860,
+                                   "ParentProcessId":  42696,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292920637)\/"
+                               },
+                               {
+                                   "ProcessId":  54644,
+                                   "ParentProcessId":  63220,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292943835)\/"
+                               }
+                           ],
+        "other_R_during":  [
+                               {
+                                   "ProcessId":  54644,
+                                   "ParentProcessId":  63220,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292943835)\/"
+                               },
+                               {
+                                   "ProcessId":  61860,
+                                   "ParentProcessId":  42696,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292920637)\/"
+                               }
+                           ],
+        "other_R_after":  [
+                              {
+                                  "ProcessId":  61860,
+                                  "ParentProcessId":  42696,
+                                  "Name":  "Rscript.exe",
+                                  "CreationDate":  "\/Date(1793292920637)\/"
+                              },
+                              {
+                                  "ProcessId":  54644,
+                                  "ParentProcessId":  63220,
+                                  "Name":  "Rscript.exe",
+                                  "CreationDate":  "\/Date(1793292943835)\/"
+                              }
+                          ],
+        "background_top_before":  [
+                                      {
+                                          "id":  "42828@639285560742657619",
+                                          "name":  "Positron",
+                                          "cpu_sec":  0
+                                      },
+                                      {
+                                          "id":  "43432@639285561124976802",
+                                          "name":  "Positron",
+                                          "cpu_sec":  0
+                                      },
+                                      {
+                                          "id":  "41496@639285560617070833",
+                                          "name":  "Positron",
+                                          "cpu_sec":  0
+                                      },
+                                      {
+                                          "id":  "42160@639285560617043128",
+                                          "name":  "Positron",
+                                          "cpu_sec":  0
+                                      },
+                                      {
+                                          "id":  "44156@639285560629367191",
+                                          "name":  "Positron",
+                                          "cpu_sec":  0
+                                      }
+                                  ],
+        "background_top_after":  [
+                                     {
+                                         "id":  "42828@639285560742657619",
+                                         "name":  "Positron",
+                                         "cpu_sec":  0
+                                     },
+                                     {
+                                         "id":  "43432@639285561124976802",
+                                         "name":  "Positron",
+                                         "cpu_sec":  0
+                                     },
+                                     {
+                                         "id":  "41496@639285560617070833",
+                                         "name":  "Positron",
+                                         "cpu_sec":  0
+                                     },
+                                     {
+                                         "id":  "42160@639285560617043128",
+                                         "name":  "Positron",
+                                         "cpu_sec":  0
+                                     },
+                                     {
+                                         "id":  "44156@639285560629367191",
+                                         "name":  "Positron",
+                                         "cpu_sec":  0
+                                     }
+                                 ]
+    }
+]
