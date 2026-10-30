@@ -960,7 +960,10 @@ tickets:
       - "All dense assignments have executed or explicitly bounded outcomes and all six peers have completed informative native qualifications."
       - "Only matched trade/balance/lifecycle/output rows enter ratios; disjoint coverage and every repeat/residual/censor remain visible."
       - "Independent workstream 4 review accepts comparison, clocks/sampler and preliminary report with cut-2 data unchanged."
-    evidence: []
+    evidence:
+      - "records/20261030-ws4-observed: runtime3e3fe561/product891c23c8,45 complete fresh processes,90 cold/warm native financial controls exactly match frozen per-workflow references; zero failures, censors, invalid or unrun slots. Source/host/native book facts, all raw timings, phase memory and min/median/max retained; historical stopped clocks not pooled. Window6396.0145833+12500 prior against21600, observed-background policy; other R jobs left alone."
+      - "All six peers retain informative native qualification: quantstrat/Backtrader full trade/balance matches; PMwR/PyBroker/bt decision-only; Zipline residual. Only the two qualified full-output five-repeat rows admit ratios. Canonical ephemeral/spot-FIFO have reduced-output diagnostics only; every required assignment remains in105 denominator."
+      - "reports/20261030-ws4-observed/peer_suite.html: explicit committed record renders offline, embedded assets, nine legible n=5 workflow labels and background observations. Fresh executor all-nine scratch exact diff and existing economic/reuse/repeat guts pass under994c388a; host correction independent scoped PASS in cut3_host_guard_review.md. Full WS4 close review pending, so this ticket/workstream remain open."
   - id: "LDG-3144"
     title: "Qualify geometry and repeated native research sessions"
     workstream: 5

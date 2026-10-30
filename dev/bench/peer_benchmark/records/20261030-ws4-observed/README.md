@@ -47,3 +47,12 @@ This is the dense WS4 result, not full-suite external readiness. Scaling,
 memory/session extensions, portfolio, PIT, authoring and later source-generation
 reruns remain pending. Independent close review and explicit-record offline
 Quarto render follow collection; no package, frozen fixture or baseline edit.
+
+
+Explicit-record Quarto render completed from committedbbadf885 evidence,
+with no resource-fetch warnings. Artifact:
+reports/20261030-ws4-observed/peer_suite.html. Runtime resources and the
+headline PNG are embedded, zero remote script/image/link resources; plot
+labels were visually inspected (nine workflows, n=5, full/reduced markers).
+The first eligible full-output ratio path now renders quantstrat and
+Backtrader only. Workstream-close review is still pending.
