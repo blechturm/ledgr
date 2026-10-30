@@ -54,3 +54,13 @@ limits are explicit in the review. No other job was stopped or modified.
 
 Current source counts: R1498 including38 executable Qmd lines/full forecast
 2000; Python582/full1296; PowerShell536. Caps2000/2000/650 unchanged.
+
+
+After scope clarification, executor fresh all-nine native rerun and existing
+guts also complete under994c388a. Scratch:
+TEMP/ledgr-peer-guard-final-native-scratch-20261030, exact native diff empty.
+Guts: TEMP/ledgr-peer-guard-final-native-guts-20261030; changed fill, false
+equivalence, record selector, missing peer, insufficient repeats, prior cash
+and completed-run reuse are detected. This is executor evidence; it does not
+rewrite the independent review's earlier execution limitation or close WS4.
+The two ambient R jobs were left running throughout.
