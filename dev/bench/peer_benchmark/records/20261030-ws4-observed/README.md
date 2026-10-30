@@ -1,4 +1,4 @@
-# WS4 complete headline window, pending independent close review
+# WS4 complete headline window: independently accepted
 
 Product891c23c8, frozen oracle2499dc58 and baseline9137a722 unchanged.
 Runtime3e3fe561; common500x1260 fixture/seed20260530, USD10million, zero
@@ -56,3 +56,16 @@ headline PNG are embedded, zero remote script/image/link resources; plot
 labels were visually inspected (nine workflows, n=5, full/reduced markers).
 The first eligible full-output ratio path now renders quantstrat and
 Backtrader only. Workstream-close review is still pending.
+
+
+Independent close: PASS,2026-10-30, clean-context Codex
+/root/ws4_final_close_review, candidatef31dc295. All90 raw native controls,
+45 clock/source/reset/host facts, six native comparisons and every memory
+phase independently recomputed; all-nine native scratch/guts pass. Real
+child/affinity and idle-R observations accepted, no other job touched. Offline
+render tables/plot byte-identical, zero remote runtime resources, nine n5
+labels and only16.14/2.03 full-output ratios. Regenerated fixture has zero
+key/numeric differences; integral volume storage class alone differed.
+Finding-free invocation1, no correction/Type2 concern; accepts full WS4/
+LDG3139--3143, not full-suite readiness. Evidence at
+TEMP/ledgr-peer-ws4-final-independent-*; tickets.yml owns completion.
