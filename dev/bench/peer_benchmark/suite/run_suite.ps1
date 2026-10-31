@@ -154,7 +154,15 @@ foreach ($shape in $shapes) {
       $start.RedirectStandardOutput=$true
       $start.RedirectStandardError=$true
       $watch=[Diagnostics.Stopwatch]::StartNew()
-      $process=[Diagnostics.Process]::Start($start)
+      try { $process=[Diagnostics.Process]::Start($start) } catch {
+        $a.status='failed'
+        $a.elapsed_sec=$watch.Elapsed.TotalSeconds
+        Write-Json (Join-Path $Out ($id+'.launch_failure.json')) @{ phase='launch'; executable=$start.FileName; error=$_.Exception.Message }
+        $attempts.Add($a)
+        $stopWindow=$true
+        $stopReason='failed_launch'
+        continue
+      }
       $a.root_pid=$process.Id
       $rootCreated=$process.StartTime.ToUniversalTime()
       $a.root_created_utc=$rootCreated.ToString('o')
