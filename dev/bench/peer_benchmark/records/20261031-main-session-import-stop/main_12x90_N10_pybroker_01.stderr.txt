@@ -1,0 +1,26 @@
+Traceback (most recent call last):
+  File "C:\Users\maxth\ledgr-wt\ws3-peer-oracle\dev\bench\peer_benchmark\suite\python\record_io.py", line 112, in <module>
+    main()
+  File "C:\Users\maxth\ledgr-wt\ws3-peer-oracle\dev\bench\peer_benchmark\suite\python\record_io.py", line 31, in main
+    import pandas as pd
+  File "C:\Users\maxth\AppData\Local\Temp\ledgr-peer-suite-cut3-python\Lib\site-packages\pandas\__init__.py", line 61, in <module>
+    from pandas.core.api import (
+  File "C:\Users\maxth\AppData\Local\Temp\ledgr-peer-suite-cut3-python\Lib\site-packages\pandas\core\api.py", line 1, in <module>
+    from pandas._libs import (
+  File "C:\Users\maxth\AppData\Local\Temp\ledgr-peer-suite-cut3-python\Lib\site-packages\pandas\_libs\__init__.py", line 18, in <module>
+    from pandas._libs.interval import Interval
+  File "pandas/_libs/interval.pyx", line 1, in init pandas._libs.interval
+  File "pandas/_libs/hashtable.pyx", line 1, in init pandas._libs.hashtable
+  File "pandas/_libs/missing.pyx", line 1, in init pandas._libs.missing
+  File "C:\Users\maxth\AppData\Local\Temp\ledgr-peer-suite-cut3-python\Lib\site-packages\pandas\_libs\tslibs\__init__.py", line 40, in <module>
+    from pandas._libs.tslibs.conversion import localize_pydatetime
+  File "pandas/_libs/tslibs/conversion.pyx", line 1, in init pandas._libs.tslibs.conversion
+  File "pandas/_libs/tslibs/offsets.pyx", line 1, in init pandas._libs.tslibs.offsets
+  File "pandas/_libs/tslibs/timestamps.pyx", line 1, in init pandas._libs.tslibs.timestamps
+  File "pandas/_libs/tslibs/timedeltas.pyx", line 1, in init pandas._libs.tslibs.timedeltas
+  File "pandas/_libs/tslibs/timezones.pyx", line 24, in init pandas._libs.tslibs.timezones
+  File "C:\Users\maxth\AppData\Local\Temp\ledgr-peer-suite-cut3-python\Lib\site-packages\dateutil\tz\__init__.py", line 6, in <module>
+    from .tz import *
+  File "C:\Users\maxth\AppData\Local\Temp\ledgr-peer-suite-cut3-python\Lib\site-packages\dateutil\tz\tz.py", line 21, in <module>
+    import six
+ModuleNotFoundError: No module named 'six'
