@@ -1,0 +1,86 @@
+[
+    {
+        "id":  "12x90_vectorbt_01",
+        "engine":  "vectorbt",
+        "workflow":  "durable",
+        "shape":  "12x90",
+        "repetition":  1,
+        "mode":  "qualify",
+        "requested":  1,
+        "completed_cold":  0,
+        "completed_warm":  0,
+        "status":  "failed",
+        "directory":  "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-launch-failure-gut-20261031\\12x90_vectorbt_01",
+        "exit_code":  -1,
+        "power_plan":  "",
+        "affinity":  0,
+        "background_before":  0,
+        "background_after":  0,
+        "elapsed_sec":  0.0039551,
+        "root_pid":  0,
+        "source_product":  "891c23c8",
+        "harness_revision":  "324b8deb6d89b596c31634640570a3ef301c372d",
+        "started_utc":  "2026-10-31T17:02:43.9446908Z",
+        "sampler_interval_ms":  250,
+        "host_policy":  "background_observed_v1",
+        "other_R_before":  [
+
+                           ],
+        "other_R_during":  [
+
+                           ],
+        "other_R_after":  [
+
+                          ],
+        "background_top_before":  [
+
+                                  ],
+        "background_top_after":  [
+
+                                 ],
+        "root_created_utc":  "",
+        "sampler_gap_polls":  0
+    },
+    {
+        "id":  "500x1260_vectorbt_01",
+        "engine":  "vectorbt",
+        "workflow":  "durable",
+        "shape":  "500x1260",
+        "repetition":  1,
+        "mode":  "qualify",
+        "requested":  1,
+        "completed_cold":  0,
+        "completed_warm":  0,
+        "status":  "unrun_after_failed_launch",
+        "directory":  "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-launch-failure-gut-20261031\\500x1260_vectorbt_01",
+        "exit_code":  -1,
+        "power_plan":  "",
+        "affinity":  0,
+        "background_before":  0,
+        "background_after":  0,
+        "elapsed_sec":  0,
+        "root_pid":  0,
+        "source_product":  "891c23c8",
+        "harness_revision":  "324b8deb6d89b596c31634640570a3ef301c372d",
+        "started_utc":  "2026-10-31T17:02:44.0002298Z",
+        "sampler_interval_ms":  250,
+        "host_policy":  "background_observed_v1",
+        "other_R_before":  [
+
+                           ],
+        "other_R_during":  [
+
+                           ],
+        "other_R_after":  [
+
+                          ],
+        "background_top_before":  [
+
+                                  ],
+        "background_top_after":  [
+
+                                 ],
+        "root_created_utc":  "",
+        "sampler_gap_polls":  0
+    }
+]

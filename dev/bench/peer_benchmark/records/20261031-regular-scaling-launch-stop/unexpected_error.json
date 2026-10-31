@@ -1,0 +1,8 @@
+{
+    "source_product":  "891c23c8",
+    "error":  "The system cannot find the file specified",
+    "persisted_attempts":  31,
+    "current_id":  "paired_1166x7200_vectorbt_01",
+    "phase":  "harness",
+    "stack":  "at \u003cScriptBlock\u003e, C:\\Users\\maxth\\ledgr-wt\\ws3-peer-oracle\\dev\\bench\\peer_benchmark\\suite\\run_suite.ps1: line 157"
+}
