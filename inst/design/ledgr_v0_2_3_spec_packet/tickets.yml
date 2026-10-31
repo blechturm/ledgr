@@ -453,6 +453,8 @@ workstreams:
     name: "Scaling geometry, stress and repeated sessions"
     cut: 3
     status: "open"
+    maintainer_resume: "2026-10-31: finish WS5, including deferred measurements and session tests, against the frozen installed product while development proceeds in parallel. Prior host hold is lifted; background activity is observed, not a refusal reason. Unrelated processes stay untouched."
+    source_budget_stop: "2026-10-31: actual R1498; concrete remaining WS5 allocation120 plus unchanged future494 gives2112, above accepted2000. cut3_peer_suite_file_plan.md records the file-level proposal and request for2300/reserve188. No new executable helper/source or timing window authored/launched; existing native financial projections have checked all20 saved geometry workflows successfully. Await maintainer budget disposition, not a host-idleness veto."
     maintainer_hold: "2026-10-30: finish only the active single-observation geometry run at c6e0e9a0, including Backtrader and PyBroker stress cases, then release the host. Repeated measurements and all session tests are deferred until the maintainer resumes them. WS5 and LDG-3144 remain open; LDG-3145 is not started. No completion or performance-ratio claim follows from these qualification clocks."
     depends_on_workstream: 4
     requires_review_acceptance: true
@@ -996,6 +998,7 @@ tickets:
       - "records/20261030-ws5-qualification/input_qualification.rds and.csv derive from actual generated CSVs: exact four dimensions/unique keys, finite positive/valid OHLC and full G/V/2*(G+V)<cash terms pass;20x23400 is exactly60 synthetic sessions of390 labels14:31--21:00UTC. Existing geometry.R owns generation/bounds with zero source-line growth."
       - "TEMP/ledgr-peer-ws5-first-native-10x7200-20261030 completes native ledgr cold/warm on10x7200; full geometry/research-workflow and N10/100/1000 qualification remains pending. Qualification clocks are not promoted."
       - "2026-10-30: c6e0e9a0 single-observation geometry execution completed20/20 processes and40 finite positive cold/warm clocks, all terminal phases complete, no failures/censors/unrun. records/20261030-ws5-qualification/geometry_* retains actual runner metadata, clock/phase projections and timing hashes; full native/raw samples remain in the named TEMP directory. Financial geometry comparisons and independent WS5 review remain pending. Maintainer deferred all repeats and session tests; runner exited and no follow-on benchmark was launched. WS5/LDG-3144 remain open and LDG-3145 is not started."
+      - "2026-10-31: existing native financial functions verify all20 geometry workflows: cold/warm fields and controls identical; all eight reduced-output ledgr observations exactly match durable retained equity/closed-trade PnL. Committed per-shape controls/comparisons retain Backtrader trade/balance agreement and PMwR/PyBroker decision-only classifications under unchanged bounds. No new timing window; session/report/measurement/checker implementation is stopped by the concrete2112 R forecast pending proposed2300-cap disposition. Maintainer resumed the host-deferred work; this stop concerns the accepted source budget, not background activity. WS5 stays open."
   - id: "LDG-3145"
     title: "Measure scaling, stress, memory and sessions"
     workstream: 5

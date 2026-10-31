@@ -325,3 +325,44 @@ birth passed from its actual process handle. lifetimewitness in the existing
 sampler provides control/gut/recovery; unexpected observer errors retain
 stack context. Existing native adapters/inputs are unchanged. PowerShell
 actuals and remaining-session estimate stay below650; R remains1498/full2000.
+
+
+## WS5 resumption and completion forecast, 2026-10-31 (proposed)
+
+The maintainer resumed WS5, including deferred measurements and sessions.
+The existing frozen product and native adapters stay fixed; unrelated host
+processes are observed and left alone. No new timing window has started.
+The saved geometry outputs are being checked using the existing native
+financial projection and predeclared peer comparator, before new controls.
+
+Recount: maintained R1498 including38 executable Qmd lines; Python582;
+PowerShell589. Existing unimplemented recipe/portfolio/PIT/count/generation
+allocation remains494 R lines. The former session estimate of8 lines does
+not cover actual completion counts, independently identified books, per-book
+financial reset checks and partial-batch evidence. The collector also still
+assumes the seven-peer headline matrix and exactly five repeats everywhere;
+it cannot accept the existing shape assignments or descriptive stress case.
+
+Concrete additional completion allocation, all in already allocated files:
+
+| Existing file | Additional R forecast | Remaining work |
+| --- | ---: | --- |
+| suite/run.R | 30 | Execute actual N books per arm; retain observed completion/identity records and per-book financial reset checks; preserve partial progress. Supersedes the old8-line estimate. |
+| suite/records.R | 60 | Reuse native projections for geometry/session controls, append lane records, validate shape/N lifecycle and declared ordinary/stress repetitions. |
+| suite/check.R | 18 | Scratch rerun/diff and shared changed-book/count/ratio guts for the new lane. |
+| peer_suite.qmd executable R | 12 | Separate shape/session timing and phase-memory panels, actual counts and bounded outcomes. |
+| **Total** | **120** | No new R helper, engine, packing or hidden source. |
+
+Full-cut forecast1498+120+494=2112 exceeds the accepted2000 R cap by112.
+Proposed cumulative cap2300 leaves188 reserve against this concrete forecast.
+This is a request, not an accepted allowance; implementation and new timing
+windows stop for maintainer disposition. No existing gate/recipe is retired
+to manufacture room. Current maintained R is still1498.
+
+Native Python record_io.py session execution/count/control capture adds at
+most45 lines:582+45+714 existing future allocation=1341, within2000.
+Existing run_suite.ps1 session dispatch/observed progress and budgets adds at
+most45 lines:589+45=634, within650. No R responsibility moves to Python.
+Non-R report text remains within450. The600-minute lane budget and all
+native economics, fixed numeric bounds, no-retry and independent-review
+requirements stay unchanged. No product file or frozen oracle changes.

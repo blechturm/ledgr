@@ -1,0 +1,3 @@
+"engine","shape","intent_agreement","score_mask","score_bound","max_score_difference","score_agreement","discrete_above_agreement","fill_order_agreement","quantity_agreement","max_price_difference","price_agreement","holdings_agreement","balance_bound","max_balance_difference","balance_agreement","agreement","reason","ratio_eligible"
+"pmwr","1166x252",TRUE,TRUE,2.5377037141722e-11,0,TRUE,TRUE,TRUE,TRUE,0.070096730000003,FALSE,TRUE,0.000353415429348973,8.19563865661621e-08,TRUE,"same decisions only","Native reported execution prices differ",FALSE
+"pybroker","1166x252",TRUE,TRUE,2.5377037141722e-11,3.41060513164848e-13,TRUE,TRUE,FALSE,TRUE,0,TRUE,TRUE,0.000353415429348973,8.00937414169312e-08,TRUE,"same decisions only","Native within-pulse fill order differs",FALSE

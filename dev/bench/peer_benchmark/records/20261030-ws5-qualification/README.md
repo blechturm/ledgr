@@ -85,3 +85,29 @@ This run elapsed4945.0847304seconds, with1800 prior lane seconds recorded:
 29254.9152696seconds. This is the runner ledger; no budget resets or
 additional windows are implied. Repeated measurements and all session
 tests remain deferred by the maintainer; WS5 and LDG-3144 stay open.
+
+## Saved-output financial verification, 2026-10-31
+
+Executed the existing suite_read, suite_control and suite_compare functions
+on every saved native geometry output. All20 workflows have identical
+cold/warm financial fields and identical financial projection controls.
+All eight reduced-output ledgr cases match the durable reference's retained
+equity/closed-trade PnL exactly. For all assigned shapes, Backtrader qualifies
+as same trades and balances, PMwR as same decisions only (native journal
+execution prices), and PyBroker as same decisions only (within-pulse order).
+All comparison bounds and classifications are the existing predeclared ones;
+no adapter, oracle, price or numeric tolerance was changed.
+
+The four shape_controls.rds and shape_comparisons.csv files are actual
+executed observations, not independent acceptance or performance promotion.
+The original checker command invoked the current shared projection functions
+against the original run directories; no new maintained executable helper
+was authored. Full raw outputs stay in their named TEMP directory. Pending
+work is now session implementation/qualification, measured windows, shared
+collector/checker/report extensions and independent WS5 review.
+
+The maintainer resumed WS5 on2026-10-31. A concrete completion-source forecast
+is2112 R lines including unchanged494 future lines, exceeding the accepted
+2000. cut3_peer_suite_file_plan.md records a proposed2300 cap, not permission
+to use it. Implementation/new timing windows stop for budget disposition.
+Python/PowerShell/timing caps and every economic check remain unchanged.
