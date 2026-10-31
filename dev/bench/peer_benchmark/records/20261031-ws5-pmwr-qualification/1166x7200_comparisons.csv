@@ -1,0 +1,2 @@
+"engine","shape","intent_agreement","score_mask","score_bound","max_score_difference","score_agreement","discrete_above_agreement","fill_order_agreement","quantity_agreement","max_price_difference","price_agreement","holdings_agreement","balance_bound","max_balance_difference","balance_agreement","agreement","reason","ratio_eligible"
+"pmwr","1166x7200",TRUE,TRUE,8.33008022909074e-10,0,TRUE,TRUE,TRUE,TRUE,0.0751400700000033,FALSE,TRUE,0.0833369464759104,7.37607479095459e-07,TRUE,"same decisions only","Native reported execution prices differ",FALSE

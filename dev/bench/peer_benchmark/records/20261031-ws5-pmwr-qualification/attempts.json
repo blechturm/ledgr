@@ -1,0 +1,86 @@
+[
+    {
+        "id":  "20x23400_pmwr_01",
+        "engine":  "pmwr",
+        "workflow":  "durable",
+        "shape":  "20x23400",
+        "repetition":  1,
+        "mode":  "qualify",
+        "requested":  1,
+        "completed_cold":  0,
+        "completed_warm":  0,
+        "status":  "complete",
+        "directory":  "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-pmwr-qualification-ba247869\\20x23400_pmwr_01",
+        "exit_code":  0,
+        "power_plan":  "",
+        "affinity":  65535,
+        "background_before":  0,
+        "background_after":  0,
+        "elapsed_sec":  6.3584188,
+        "root_pid":  30596,
+        "source_product":  "891c23c8",
+        "harness_revision":  "a6a6c42f78aaf2b79f66ac3ed2f07c2ee699faca",
+        "started_utc":  "2026-10-31T15:00:43.4917268Z",
+        "sampler_interval_ms":  250,
+        "host_policy":  "background_observed_v1",
+        "other_R_before":  [
+
+                           ],
+        "other_R_during":  [
+
+                           ],
+        "other_R_after":  [
+
+                          ],
+        "background_top_before":  [
+
+                                  ],
+        "background_top_after":  [
+
+                                 ],
+        "root_created_utc":  "2026-10-31T15:00:43.5148962Z",
+        "sampler_gap_polls":  1
+    },
+    {
+        "id":  "1166x7200_pmwr_01",
+        "engine":  "pmwr",
+        "workflow":  "durable",
+        "shape":  "1166x7200",
+        "repetition":  1,
+        "mode":  "qualify",
+        "requested":  1,
+        "completed_cold":  0,
+        "completed_warm":  0,
+        "status":  "complete",
+        "directory":  "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-pmwr-qualification-ba247869\\1166x7200_pmwr_01",
+        "exit_code":  0,
+        "power_plan":  "",
+        "affinity":  65535,
+        "background_before":  0,
+        "background_after":  0,
+        "elapsed_sec":  118.6151187,
+        "root_pid":  34828,
+        "source_product":  "891c23c8",
+        "harness_revision":  "a6a6c42f78aaf2b79f66ac3ed2f07c2ee699faca",
+        "started_utc":  "2026-10-31T15:00:49.9275444Z",
+        "sampler_interval_ms":  250,
+        "host_policy":  "background_observed_v1",
+        "other_R_before":  [
+
+                           ],
+        "other_R_during":  [
+
+                           ],
+        "other_R_after":  [
+
+                          ],
+        "background_top_before":  [
+
+                                  ],
+        "background_top_after":  [
+
+                                 ],
+        "root_created_utc":  "2026-10-31T15:00:49.9287683Z",
+        "sampler_gap_polls":  0
+    }
+]
