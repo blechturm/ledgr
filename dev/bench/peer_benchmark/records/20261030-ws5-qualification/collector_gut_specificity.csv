@@ -1,0 +1,4 @@
+"detector","control_pass","corruption_rejected","clock_guard_removed_accepts"
+"zero_clock",TRUE,TRUE,TRUE
+"insufficient_repeats",TRUE,TRUE,NA
+"withdrawn_clock_promotion",TRUE,TRUE,NA

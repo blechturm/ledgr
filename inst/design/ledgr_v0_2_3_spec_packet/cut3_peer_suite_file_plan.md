@@ -433,3 +433,17 @@ source, after the in-flight window to avoid self-contention. New collection
 combines disjoint assignments, retaining each native directory/source and
 original metadata. It never replaces old clocks or repeats a covered case.
 Independent WS5 review includes this maintainer-amended coverage.
+
+
+WS5 final evidence integration allocation,2026-10-31: reserve another12 R
+lines in existing check.R,4 in records.R and4 executable Qmd lines. This
+attaches the entire withdrawn-source attempt/clock set to the final record
+and folded report, rejects clock promotion, and makes existing zero-clock
+and insufficient-repeat guts predicate-specific. The zero-clock gut now
+changes one observed value rather than destroying the table schema; the
+repeat gut first validates the otherwise-consistent partial record, including
+session books. This strengthens D1/D2, with no product/oracle change or new
+detector. Current1692 plus20 and unchanged future494 forecasts2206/2300.
+One extra Qmd line beyond its earlier +20 forecast comes from this reserve;
+remaining future-lane allocation494 is unchanged. No timing worker, adapter,
+sampler or required economic output changes.

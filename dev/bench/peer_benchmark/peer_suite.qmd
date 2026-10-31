@@ -221,6 +221,20 @@ The corrected record does not replace or silently mix those observations.
 Earlier work is charged to the same cumulative lane budget; the maintainer
 extended this current dense generation to360 minutes.
 
+The separate b385551e scaling window was withdrawn after an actual-worker
+probe found the cold Python capture still resident before warm. All26 completed
+processes, the intentional before-work stop and53 unrun slots are preserved;
+none of its52 clocks enters the tables above. Result-reference cleanup was
+corrected before a wholly new window; no clock was selected by its speed.
+The following original clocks are excluded evidence, not framework failures.
+
+```{r}
+if(!is.null(r$withdrawn)) {
+  knitr::kable(as.data.frame(table(r$withdrawn$attempts$status)),caption="Withdrawn scaling window: original statuses")
+  knitr::kable(r$withdrawn$clocks,digits=3,caption="Withdrawn clocks: all excluded")
+}
+```
+
 </details>
 
 <details>

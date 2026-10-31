@@ -10,16 +10,19 @@ workstream 3's `tickets.yml` close_review; its README's candidate label is the
 historical capture status. Native oracle **2499dc58** is also accepted. These
 internal records make no peer or speed claim. The rest of the suite is owned
 by accepted [cut 3](../../../inst/design/ledgr_v0_2_3_spec_packet/tickets.yml),
-LDG-3139 through LDG-3154. Workstream4 qualification and its corrected
-headline window is recorded with two completed pairs per workflow and an
-explicit foreign-R interruption. Independent Codex review accepts the native
-implementation and preliminary report after one correction round; WS4 and
-its headline-measurement ticket remain open for missing five-repeat evidence. The
-[preliminary HTML](reports/20261029-ws4-headline/peer_suite.html) includes
-spot-FIFO, native disagreements, cold/warm timings and phase memory.
-The current native workflow and clock boundaries are in
-[suite/protocol.md](suite/protocol.md). Scaling and the later lanes remain
-pending; the legacy driver is still active.
+LDG-3139 through LDG-3154. Workstream4 is complete after independent
+Codex review:45 fresh processes and90 financially checked cold/warm clocks,
+five repeats for all nine workflows. Its [reviewed preliminary HTML](reports/20261030-ws4-observed/peer_suite.html)
+shows full-output durable ledgr and separate canonical ephemeral/spot-FIFO
+workflows, native disagreements, phase memory and observed background activity.
+Workstream5 scaling/stress/session measurements and review are in progress.
+Maintainer2026-10-31 requires PMwR on every WS5 shape, adding20x23400 and
+1166x7200 and raising the required assignment matrix to107. The original
+80-slot measured window is retained; only the six missing PMwR observations
+are added under the same cumulative budget and native contract.
+Current workflow and clock boundaries are in [suite/protocol.md](suite/protocol.md).
+Later lanes and integrated release reruns remain pending; the legacy driver
+stays active until the replacement suite is accepted.
 
 The commands and reports below belong to the **legacy peer driver**, which
 stays maintained until the replacement suite's coverage and consumers are

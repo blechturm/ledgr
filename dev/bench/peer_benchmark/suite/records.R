@@ -148,6 +148,9 @@ suite_validate <- function(record,id) {
     stopifnot(!anyNA(controls),identical(controls,record$timings$native_control),
       all(record$timings$outputs==ifelse(record$timings$workflow=="durable","fills;equity;cash;asset_holdings","equity;closed_trade_pnl")))
   }
+  if(!is.null(record$withdrawn)) stopifnot(identical(record$withdrawn$note$performance_admissible,FALSE),
+    all(toupper(record$withdrawn$clocks$performance_admissible)=="FALSE"),
+    !any(record$withdrawn$attempts$directory %in% record$attempts$directory))
   if(nrow(record$comparisons)) {
     flags <- c("intent_agreement","score_agreement","discrete_above_agreement","fill_order_agreement",
       "quantity_agreement","price_agreement","holdings_agreement","balance_agreement")

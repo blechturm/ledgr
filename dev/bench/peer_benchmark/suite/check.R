@@ -19,6 +19,13 @@ if(!is.null(dense_arg("qualification")) || !is.null(dense_arg("append"))) {
     record$previous_attempts <- jsonlite::fromJSON(file.path(dense_arg("previous"),"attempts.json"))
     record$previous_unrun <- 5L*sum(record$assignments$lane=="headline")-nrow(record$previous_attempts)
   }
+  if(!is.null(dense_arg("withdrawn"))) {
+    withdrawn <- dense_arg("withdrawn")
+    record$withdrawn <- list(attempts=jsonlite::fromJSON(file.path(withdrawn,"attempts.json")),
+      session=jsonlite::fromJSON(file.path(withdrawn,"session.json")),
+      clocks=read.csv(file.path(withdrawn,"captured_clocks.csv")),
+      note=jsonlite::fromJSON(file.path(withdrawn,"executor_stop_note.json")))
+  }
   dir.create(records,recursive=TRUE)
   saveRDS(record,file.path(records,"suite.rds"),version=3L)
   for(name in c("comparisons","coverage","timings","memory","financial")) if(!is.null(record[[name]]))
@@ -83,7 +90,7 @@ if(identical(dense_arg("gut"),"true")) {
   altered$native$ledgr <- bad
   stopifnot(fails(suite_validate(altered,altered$id)))
   bad <- record
-  bad$timings <- data.frame(clock_sec=0)
+  bad$timings$clock_sec[1L] <- 0
   stopifnot(fails(suite_validate(bad,bad$id)))
   bad <- record
   i <- which(bad$comparisons$engine=="pmwr")
@@ -94,6 +101,9 @@ if(identical(dense_arg("gut"),"true")) {
   bad$attempts <- if(is.null(record$attempts)) NULL else subset(record$attempts,repetition<=2L)
   bad$timings <- record$timings[record$timings$id %in% bad$attempts$id,,drop=FALSE]
   bad$lifecycle <- record$lifecycle[intersect(names(record$lifecycle),bad$attempts$id)]
+  bad$books <- record$books[intersect(names(record$books),bad$attempts$id)]
+  bad$comparisons$ratio_eligible <- FALSE
+  suite_validate(bad,bad$id)
   bad$comparisons$ratio_eligible[tail(which(bad$comparisons$engine=="quantstrat"),1L)] <- TRUE
   stopifnot(fails(suite_validate(bad,bad$id)))
   bad <- record
