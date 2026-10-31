@@ -98,6 +98,7 @@ base$comparisons <- suite_rows(subset(base$comparisons,engine!="pmwr"),subset(co
 base$pair_comparisons <- do.call(rbind,pair)
 base$assignments <- read.csv(suite_assignment_path)
 base$id <- basename(out)
+base$date <- as.character(Sys.Date())
 executed <- 1L+vapply(names(base$native),function(engine) nrow(unique(base$attempts[base$attempts$engine==engine,c("shape","workflow")])),integer(1L))
 executed[["ledgr"]] <- executed[["ledgr"]]+2L
 base$coverage <- suite_coverage(base$assignments,base$comparisons,executed)
