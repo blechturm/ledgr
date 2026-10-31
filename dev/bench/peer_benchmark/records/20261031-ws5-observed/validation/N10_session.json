@@ -1,0 +1,12 @@
+{
+    "mode":  "qualify",
+    "elapsed_sec":  55.324889399999996,
+    "budget_sec":  36000,
+    "source_product":  "891c23c8",
+    "stopped":  false,
+    "host_policy":  "background_observed_v1",
+    "prior_lane_sec":  0,
+    "repetitions":  1,
+    "threads":  "OMP=1;OPENBLAS=1;MKL=1;NUMEXPR=1",
+    "lane":  "sessions"
+}

@@ -1,0 +1,30 @@
+{
+  "retained_first_window": "ledgr-peer-ws5-main-sessions-measured-20261031",
+  "R_window": "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-r-sessions-measured-resumed-20261031",
+  "Python_window": "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-pybroker-sessions-measured-stable-20261031",
+  "R_session": {
+    "mode": "measure",
+    "elapsed_sec": 8203.7152094,
+    "budget_sec": 36000,
+    "source_product": "891c23c8",
+    "stopped": true,
+    "host_policy": "background_observed_v1",
+    "prior_lane_sec": 23275.1328305,
+    "repetitions": 5,
+    "threads": "OMP=1;OPENBLAS=1;MKL=1;NUMEXPR=1",
+    "lane": "sessions"
+  },
+  "Python_session": {
+    "mode": "measure",
+    "elapsed_sec": 511.8594803,
+    "budget_sec": 36000,
+    "source_product": "891c23c8",
+    "stopped": false,
+    "host_policy": "background_observed_v1",
+    "prior_lane_sec": 22763.2733502,
+    "repetitions": 5,
+    "threads": "OMP=1;OPENBLAS=1;MKL=1;NUMEXPR=1",
+    "lane": "sessions"
+  },
+  "view_has_no_new_clock": true
+}

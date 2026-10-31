@@ -1,0 +1,2239 @@
+[
+    {
+        "id":  "main_12x90_N10_pybroker_01",
+        "engine":  "pybroker",
+        "workflow":  "durable",
+        "shape":  "12x90_N10",
+        "repetition":  1,
+        "mode":  "measure",
+        "requested":  10,
+        "completed_cold":  10,
+        "completed_warm":  10,
+        "status":  "complete",
+        "directory":  "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-pybroker-sessions-measured-stable-20261031\\main_12x90_N10_pybroker_01",
+        "exit_code":  0,
+        "power_plan":  "Power Scheme GUID: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c  (High performance)",
+        "affinity":  65535,
+        "background_before":  1.4375297029574874,
+        "background_after":  1.940391653502322,
+        "elapsed_sec":  4.0250617,
+        "root_pid":  26220,
+        "source_product":  "891c23c8",
+        "harness_revision":  "d03b8fe1e1c3f610029e6e79b539c771142a3d4f",
+        "started_utc":  "2026-10-31T17:50:38.4807829Z",
+        "sampler_interval_ms":  250,
+        "host_policy":  "background_observed_v1",
+        "other_R_before":  [
+                               {
+                                   "ProcessId":  61860,
+                                   "ParentProcessId":  42696,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292920637)\/"
+                               },
+                               {
+                                   "ProcessId":  54644,
+                                   "ParentProcessId":  63220,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292943835)\/"
+                               },
+                               {
+                                   "ProcessId":  44616,
+                                   "ParentProcessId":  35136,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793468899271)\/"
+                               },
+                               {
+                                   "ProcessId":  57288,
+                                   "ParentProcessId":  44616,
+                                   "Name":  "R.exe",
+                                   "CreationDate":  "\/Date(1793468919371)\/"
+                               },
+                               {
+                                   "ProcessId":  35972,
+                                   "ParentProcessId":  57288,
+                                   "Name":  "Rterm.exe",
+                                   "CreationDate":  "\/Date(1793468919379)\/"
+                               }
+                           ],
+        "other_R_during":  [
+                               {
+                                   "ProcessId":  37028,
+                                   "ParentProcessId":  35972,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793469041862)\/"
+                               },
+                               {
+                                   "ProcessId":  61860,
+                                   "ParentProcessId":  42696,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292920637)\/"
+                               },
+                               {
+                                   "ProcessId":  54644,
+                                   "ParentProcessId":  63220,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292943835)\/"
+                               },
+                               {
+                                   "ProcessId":  50436,
+                                   "ParentProcessId":  35972,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793469041866)\/"
+                               },
+                               {
+                                   "ProcessId":  35972,
+                                   "ParentProcessId":  57288,
+                                   "Name":  "Rterm.exe",
+                                   "CreationDate":  "\/Date(1793468919379)\/"
+                               },
+                               {
+                                   "ProcessId":  57288,
+                                   "ParentProcessId":  44616,
+                                   "Name":  "R.exe",
+                                   "CreationDate":  "\/Date(1793468919371)\/"
+                               },
+                               {
+                                   "ProcessId":  44616,
+                                   "ParentProcessId":  35136,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793468899271)\/"
+                               }
+                           ],
+        "other_R_after":  [
+                              {
+                                  "ProcessId":  61860,
+                                  "ParentProcessId":  42696,
+                                  "Name":  "Rscript.exe",
+                                  "CreationDate":  "\/Date(1793292920637)\/"
+                              },
+                              {
+                                  "ProcessId":  54644,
+                                  "ParentProcessId":  63220,
+                                  "Name":  "Rscript.exe",
+                                  "CreationDate":  "\/Date(1793292943835)\/"
+                              },
+                              {
+                                  "ProcessId":  44616,
+                                  "ParentProcessId":  35136,
+                                  "Name":  "Rscript.exe",
+                                  "CreationDate":  "\/Date(1793468899271)\/"
+                              },
+                              {
+                                  "ProcessId":  57288,
+                                  "ParentProcessId":  44616,
+                                  "Name":  "R.exe",
+                                  "CreationDate":  "\/Date(1793468919371)\/"
+                              },
+                              {
+                                  "ProcessId":  35972,
+                                  "ParentProcessId":  57288,
+                                  "Name":  "Rterm.exe",
+                                  "CreationDate":  "\/Date(1793468919379)\/"
+                              },
+                              {
+                                  "ProcessId":  37028,
+                                  "ParentProcessId":  35972,
+                                  "Name":  "Rscript.exe",
+                                  "CreationDate":  "\/Date(1793469041862)\/"
+                              },
+                              {
+                                  "ProcessId":  50436,
+                                  "ParentProcessId":  35972,
+                                  "Name":  "Rscript.exe",
+                                  "CreationDate":  "\/Date(1793469041866)\/"
+                              }
+                          ],
+        "background_top_before":  [
+                                      {
+                                          "id":  "35972@639290657193791166",
+                                          "name":  "Rterm",
+                                          "cpu_sec":  3
+                                      }
+                                  ],
+        "background_top_after":  [
+                                     {
+                                         "id":  "50436@639290658418662229",
+                                         "name":  "Rscript",
+                                         "cpu_sec":  2
+                                     },
+                                     {
+                                         "id":  "37028@639290658418623069",
+                                         "name":  "Rscript",
+                                         "cpu_sec":  2
+                                     }
+                                 ],
+        "root_created_utc":  "2026-10-31T17:50:40.9061307Z",
+        "sampler_gap_polls":  1
+    },
+    {
+        "id":  "main_12x90_N10_pybroker_02",
+        "engine":  "pybroker",
+        "workflow":  "durable",
+        "shape":  "12x90_N10",
+        "repetition":  2,
+        "mode":  "measure",
+        "requested":  10,
+        "completed_cold":  10,
+        "completed_warm":  10,
+        "status":  "complete",
+        "directory":  "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-pybroker-sessions-measured-stable-20261031\\main_12x90_N10_pybroker_02",
+        "exit_code":  0,
+        "power_plan":  "Power Scheme GUID: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c  (High performance)",
+        "affinity":  65535,
+        "background_before":  1.9453289612064932,
+        "background_after":  0.97249525701906969,
+        "elapsed_sec":  3.6850516,
+        "root_pid":  17956,
+        "source_product":  "891c23c8",
+        "harness_revision":  "d03b8fe1e1c3f610029e6e79b539c771142a3d4f",
+        "started_utc":  "2026-10-31T17:50:47.3035237Z",
+        "sampler_interval_ms":  250,
+        "host_policy":  "background_observed_v1",
+        "other_R_before":  [
+                               {
+                                   "ProcessId":  61860,
+                                   "ParentProcessId":  42696,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292920637)\/"
+                               },
+                               {
+                                   "ProcessId":  54644,
+                                   "ParentProcessId":  63220,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292943835)\/"
+                               },
+                               {
+                                   "ProcessId":  44616,
+                                   "ParentProcessId":  35136,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793468899271)\/"
+                               },
+                               {
+                                   "ProcessId":  57288,
+                                   "ParentProcessId":  44616,
+                                   "Name":  "R.exe",
+                                   "CreationDate":  "\/Date(1793468919371)\/"
+                               },
+                               {
+                                   "ProcessId":  35972,
+                                   "ParentProcessId":  57288,
+                                   "Name":  "Rterm.exe",
+                                   "CreationDate":  "\/Date(1793468919379)\/"
+                               },
+                               {
+                                   "ProcessId":  37028,
+                                   "ParentProcessId":  35972,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793469041862)\/"
+                               },
+                               {
+                                   "ProcessId":  50436,
+                                   "ParentProcessId":  35972,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793469041866)\/"
+                               }
+                           ],
+        "other_R_during":  [
+                               {
+                                   "ProcessId":  37028,
+                                   "ParentProcessId":  35972,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793469041862)\/"
+                               },
+                               {
+                                   "ProcessId":  61860,
+                                   "ParentProcessId":  42696,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292920637)\/"
+                               },
+                               {
+                                   "ProcessId":  54644,
+                                   "ParentProcessId":  63220,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292943835)\/"
+                               },
+                               {
+                                   "ProcessId":  50436,
+                                   "ParentProcessId":  35972,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793469041866)\/"
+                               },
+                               {
+                                   "ProcessId":  35972,
+                                   "ParentProcessId":  57288,
+                                   "Name":  "Rterm.exe",
+                                   "CreationDate":  "\/Date(1793468919379)\/"
+                               },
+                               {
+                                   "ProcessId":  57288,
+                                   "ParentProcessId":  44616,
+                                   "Name":  "R.exe",
+                                   "CreationDate":  "\/Date(1793468919371)\/"
+                               },
+                               {
+                                   "ProcessId":  44616,
+                                   "ParentProcessId":  35136,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793468899271)\/"
+                               }
+                           ],
+        "other_R_after":  [
+                              {
+                                  "ProcessId":  61860,
+                                  "ParentProcessId":  42696,
+                                  "Name":  "Rscript.exe",
+                                  "CreationDate":  "\/Date(1793292920637)\/"
+                              },
+                              {
+                                  "ProcessId":  54644,
+                                  "ParentProcessId":  63220,
+                                  "Name":  "Rscript.exe",
+                                  "CreationDate":  "\/Date(1793292943835)\/"
+                              },
+                              {
+                                  "ProcessId":  44616,
+                                  "ParentProcessId":  35136,
+                                  "Name":  "Rscript.exe",
+                                  "CreationDate":  "\/Date(1793468899271)\/"
+                              },
+                              {
+                                  "ProcessId":  57288,
+                                  "ParentProcessId":  44616,
+                                  "Name":  "R.exe",
+                                  "CreationDate":  "\/Date(1793468919371)\/"
+                              },
+                              {
+                                  "ProcessId":  35972,
+                                  "ParentProcessId":  57288,
+                                  "Name":  "Rterm.exe",
+                                  "CreationDate":  "\/Date(1793468919379)\/"
+                              }
+                          ],
+        "background_top_before":  [
+                                      {
+                                          "id":  "50436@639290658418662229",
+                                          "name":  "Rscript",
+                                          "cpu_sec":  2
+                                      },
+                                      {
+                                          "id":  "37028@639290658418623069",
+                                          "name":  "Rscript",
+                                          "cpu_sec":  2
+                                      }
+                                  ],
+        "background_top_after":  [
+                                     {
+                                         "id":  "35972@639290657193791166",
+                                         "name":  "Rterm",
+                                         "cpu_sec":  2
+                                     }
+                                 ],
+        "root_created_utc":  "2026-10-31T17:50:49.6202064Z",
+        "sampler_gap_polls":  1
+    },
+    {
+        "id":  "main_12x90_N10_pybroker_03",
+        "engine":  "pybroker",
+        "workflow":  "durable",
+        "shape":  "12x90_N10",
+        "repetition":  3,
+        "mode":  "measure",
+        "requested":  10,
+        "completed_cold":  10,
+        "completed_warm":  10,
+        "status":  "complete",
+        "directory":  "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-pybroker-sessions-measured-stable-20261031\\main_12x90_N10_pybroker_03",
+        "exit_code":  0,
+        "power_plan":  "Power Scheme GUID: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c  (High performance)",
+        "affinity":  65535,
+        "background_before":  1.4573038392523916,
+        "background_after":  0.96983624993805184,
+        "elapsed_sec":  3.7072434,
+        "root_pid":  32524,
+        "source_product":  "891c23c8",
+        "harness_revision":  "d03b8fe1e1c3f610029e6e79b539c771142a3d4f",
+        "started_utc":  "2026-10-31T17:50:55.6223617Z",
+        "sampler_interval_ms":  250,
+        "host_policy":  "background_observed_v1",
+        "other_R_before":  [
+                               {
+                                   "ProcessId":  61860,
+                                   "ParentProcessId":  42696,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292920637)\/"
+                               },
+                               {
+                                   "ProcessId":  54644,
+                                   "ParentProcessId":  63220,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292943835)\/"
+                               },
+                               {
+                                   "ProcessId":  44616,
+                                   "ParentProcessId":  35136,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793468899271)\/"
+                               },
+                               {
+                                   "ProcessId":  57288,
+                                   "ParentProcessId":  44616,
+                                   "Name":  "R.exe",
+                                   "CreationDate":  "\/Date(1793468919371)\/"
+                               },
+                               {
+                                   "ProcessId":  35972,
+                                   "ParentProcessId":  57288,
+                                   "Name":  "Rterm.exe",
+                                   "CreationDate":  "\/Date(1793468919379)\/"
+                               }
+                           ],
+        "other_R_during":  [
+                               {
+                                   "ProcessId":  61860,
+                                   "ParentProcessId":  42696,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292920637)\/"
+                               },
+                               {
+                                   "ProcessId":  54644,
+                                   "ParentProcessId":  63220,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292943835)\/"
+                               },
+                               {
+                                   "ProcessId":  35972,
+                                   "ParentProcessId":  57288,
+                                   "Name":  "Rterm.exe",
+                                   "CreationDate":  "\/Date(1793468919379)\/"
+                               },
+                               {
+                                   "ProcessId":  57288,
+                                   "ParentProcessId":  44616,
+                                   "Name":  "R.exe",
+                                   "CreationDate":  "\/Date(1793468919371)\/"
+                               },
+                               {
+                                   "ProcessId":  44616,
+                                   "ParentProcessId":  35136,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793468899271)\/"
+                               }
+                           ],
+        "other_R_after":  [
+                              {
+                                  "ProcessId":  61860,
+                                  "ParentProcessId":  42696,
+                                  "Name":  "Rscript.exe",
+                                  "CreationDate":  "\/Date(1793292920637)\/"
+                              },
+                              {
+                                  "ProcessId":  54644,
+                                  "ParentProcessId":  63220,
+                                  "Name":  "Rscript.exe",
+                                  "CreationDate":  "\/Date(1793292943835)\/"
+                              },
+                              {
+                                  "ProcessId":  44616,
+                                  "ParentProcessId":  35136,
+                                  "Name":  "Rscript.exe",
+                                  "CreationDate":  "\/Date(1793468899271)\/"
+                              },
+                              {
+                                  "ProcessId":  57288,
+                                  "ParentProcessId":  44616,
+                                  "Name":  "R.exe",
+                                  "CreationDate":  "\/Date(1793468919371)\/"
+                              },
+                              {
+                                  "ProcessId":  35972,
+                                  "ParentProcessId":  57288,
+                                  "Name":  "Rterm.exe",
+                                  "CreationDate":  "\/Date(1793468919379)\/"
+                              }
+                          ],
+        "background_top_before":  [
+                                      {
+                                          "id":  "35972@639290657193791166",
+                                          "name":  "Rterm",
+                                          "cpu_sec":  3
+                                      }
+                                  ],
+        "background_top_after":  [
+                                     {
+                                         "id":  "35972@639290657193791166",
+                                         "name":  "Rterm",
+                                         "cpu_sec":  2
+                                     }
+                                 ],
+        "root_created_utc":  "2026-10-31T17:50:57.9105499Z",
+        "sampler_gap_polls":  0
+    },
+    {
+        "id":  "main_12x90_N10_pybroker_04",
+        "engine":  "pybroker",
+        "workflow":  "durable",
+        "shape":  "12x90_N10",
+        "repetition":  4,
+        "mode":  "measure",
+        "requested":  10,
+        "completed_cold":  10,
+        "completed_warm":  10,
+        "status":  "complete",
+        "directory":  "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-pybroker-sessions-measured-stable-20261031\\main_12x90_N10_pybroker_04",
+        "exit_code":  0,
+        "power_plan":  "Power Scheme GUID: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c  (High performance)",
+        "affinity":  65535,
+        "background_before":  0.97481140932920851,
+        "background_after":  0.97241255847481378,
+        "elapsed_sec":  3.7000211999999997,
+        "root_pid":  50164,
+        "source_product":  "891c23c8",
+        "harness_revision":  "d03b8fe1e1c3f610029e6e79b539c771142a3d4f",
+        "started_utc":  "2026-10-31T17:51:03.9608659Z",
+        "sampler_interval_ms":  250,
+        "host_policy":  "background_observed_v1",
+        "other_R_before":  [
+                               {
+                                   "ProcessId":  61860,
+                                   "ParentProcessId":  42696,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292920637)\/"
+                               },
+                               {
+                                   "ProcessId":  54644,
+                                   "ParentProcessId":  63220,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292943835)\/"
+                               },
+                               {
+                                   "ProcessId":  44616,
+                                   "ParentProcessId":  35136,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793468899271)\/"
+                               },
+                               {
+                                   "ProcessId":  57288,
+                                   "ParentProcessId":  44616,
+                                   "Name":  "R.exe",
+                                   "CreationDate":  "\/Date(1793468919371)\/"
+                               },
+                               {
+                                   "ProcessId":  35972,
+                                   "ParentProcessId":  57288,
+                                   "Name":  "Rterm.exe",
+                                   "CreationDate":  "\/Date(1793468919379)\/"
+                               }
+                           ],
+        "other_R_during":  [
+                               {
+                                   "ProcessId":  61860,
+                                   "ParentProcessId":  42696,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292920637)\/"
+                               },
+                               {
+                                   "ProcessId":  54644,
+                                   "ParentProcessId":  63220,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292943835)\/"
+                               },
+                               {
+                                   "ProcessId":  35972,
+                                   "ParentProcessId":  57288,
+                                   "Name":  "Rterm.exe",
+                                   "CreationDate":  "\/Date(1793468919379)\/"
+                               },
+                               {
+                                   "ProcessId":  57288,
+                                   "ParentProcessId":  44616,
+                                   "Name":  "R.exe",
+                                   "CreationDate":  "\/Date(1793468919371)\/"
+                               },
+                               {
+                                   "ProcessId":  44616,
+                                   "ParentProcessId":  35136,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793468899271)\/"
+                               }
+                           ],
+        "other_R_after":  [
+                              {
+                                  "ProcessId":  61860,
+                                  "ParentProcessId":  42696,
+                                  "Name":  "Rscript.exe",
+                                  "CreationDate":  "\/Date(1793292920637)\/"
+                              },
+                              {
+                                  "ProcessId":  54644,
+                                  "ParentProcessId":  63220,
+                                  "Name":  "Rscript.exe",
+                                  "CreationDate":  "\/Date(1793292943835)\/"
+                              },
+                              {
+                                  "ProcessId":  44616,
+                                  "ParentProcessId":  35136,
+                                  "Name":  "Rscript.exe",
+                                  "CreationDate":  "\/Date(1793468899271)\/"
+                              },
+                              {
+                                  "ProcessId":  57288,
+                                  "ParentProcessId":  44616,
+                                  "Name":  "R.exe",
+                                  "CreationDate":  "\/Date(1793468919371)\/"
+                              },
+                              {
+                                  "ProcessId":  35972,
+                                  "ParentProcessId":  57288,
+                                  "Name":  "Rterm.exe",
+                                  "CreationDate":  "\/Date(1793468919379)\/"
+                              }
+                          ],
+        "background_top_before":  [
+                                      {
+                                          "id":  "35972@639290657193791166",
+                                          "name":  "Rterm",
+                                          "cpu_sec":  2
+                                      }
+                                  ],
+        "background_top_after":  [
+                                     {
+                                         "id":  "35972@639290657193791166",
+                                         "name":  "Rterm",
+                                         "cpu_sec":  2
+                                     }
+                                 ],
+        "root_created_utc":  "2026-10-31T17:51:06.2499015Z",
+        "sampler_gap_polls":  0
+    },
+    {
+        "id":  "main_12x90_N10_pybroker_05",
+        "engine":  "pybroker",
+        "workflow":  "durable",
+        "shape":  "12x90_N10",
+        "repetition":  5,
+        "mode":  "measure",
+        "requested":  10,
+        "completed_cold":  10,
+        "completed_warm":  10,
+        "status":  "complete",
+        "directory":  "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-pybroker-sessions-measured-stable-20261031\\main_12x90_N10_pybroker_05",
+        "exit_code":  0,
+        "power_plan":  "Power Scheme GUID: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c  (High performance)",
+        "affinity":  65535,
+        "background_before":  1.4526631552570064,
+        "background_after":  0.9704007866845098,
+        "elapsed_sec":  3.6900231999999997,
+        "root_pid":  15712,
+        "source_product":  "891c23c8",
+        "harness_revision":  "d03b8fe1e1c3f610029e6e79b539c771142a3d4f",
+        "started_utc":  "2026-10-31T17:51:12.2667045Z",
+        "sampler_interval_ms":  250,
+        "host_policy":  "background_observed_v1",
+        "other_R_before":  [
+                               {
+                                   "ProcessId":  61860,
+                                   "ParentProcessId":  42696,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292920637)\/"
+                               },
+                               {
+                                   "ProcessId":  54644,
+                                   "ParentProcessId":  63220,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292943835)\/"
+                               },
+                               {
+                                   "ProcessId":  44616,
+                                   "ParentProcessId":  35136,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793468899271)\/"
+                               },
+                               {
+                                   "ProcessId":  57288,
+                                   "ParentProcessId":  44616,
+                                   "Name":  "R.exe",
+                                   "CreationDate":  "\/Date(1793468919371)\/"
+                               },
+                               {
+                                   "ProcessId":  35972,
+                                   "ParentProcessId":  57288,
+                                   "Name":  "Rterm.exe",
+                                   "CreationDate":  "\/Date(1793468919379)\/"
+                               }
+                           ],
+        "other_R_during":  [
+                               {
+                                   "ProcessId":  61860,
+                                   "ParentProcessId":  42696,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292920637)\/"
+                               },
+                               {
+                                   "ProcessId":  54644,
+                                   "ParentProcessId":  63220,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292943835)\/"
+                               },
+                               {
+                                   "ProcessId":  35972,
+                                   "ParentProcessId":  57288,
+                                   "Name":  "Rterm.exe",
+                                   "CreationDate":  "\/Date(1793468919379)\/"
+                               },
+                               {
+                                   "ProcessId":  57288,
+                                   "ParentProcessId":  44616,
+                                   "Name":  "R.exe",
+                                   "CreationDate":  "\/Date(1793468919371)\/"
+                               },
+                               {
+                                   "ProcessId":  44616,
+                                   "ParentProcessId":  35136,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793468899271)\/"
+                               }
+                           ],
+        "other_R_after":  [
+                              {
+                                  "ProcessId":  61860,
+                                  "ParentProcessId":  42696,
+                                  "Name":  "Rscript.exe",
+                                  "CreationDate":  "\/Date(1793292920637)\/"
+                              },
+                              {
+                                  "ProcessId":  54644,
+                                  "ParentProcessId":  63220,
+                                  "Name":  "Rscript.exe",
+                                  "CreationDate":  "\/Date(1793292943835)\/"
+                              },
+                              {
+                                  "ProcessId":  44616,
+                                  "ParentProcessId":  35136,
+                                  "Name":  "Rscript.exe",
+                                  "CreationDate":  "\/Date(1793468899271)\/"
+                              },
+                              {
+                                  "ProcessId":  57288,
+                                  "ParentProcessId":  44616,
+                                  "Name":  "R.exe",
+                                  "CreationDate":  "\/Date(1793468919371)\/"
+                              },
+                              {
+                                  "ProcessId":  35972,
+                                  "ParentProcessId":  57288,
+                                  "Name":  "Rterm.exe",
+                                  "CreationDate":  "\/Date(1793468919379)\/"
+                              }
+                          ],
+        "background_top_before":  [
+                                      {
+                                          "id":  "35972@639290657193791166",
+                                          "name":  "Rterm",
+                                          "cpu_sec":  3
+                                      }
+                                  ],
+        "background_top_after":  [
+                                     {
+                                         "id":  "35972@639290657193791166",
+                                         "name":  "Rterm",
+                                         "cpu_sec":  2
+                                     }
+                                 ],
+        "root_created_utc":  "2026-10-31T17:51:14.6132003Z",
+        "sampler_gap_polls":  1
+    },
+    {
+        "id":  "main_12x90_N100_pybroker_01",
+        "engine":  "pybroker",
+        "workflow":  "durable",
+        "shape":  "12x90_N100",
+        "repetition":  1,
+        "mode":  "measure",
+        "requested":  100,
+        "completed_cold":  100,
+        "completed_warm":  100,
+        "status":  "complete",
+        "directory":  "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-pybroker-sessions-measured-stable-20261031\\main_12x90_N100_pybroker_01",
+        "exit_code":  0,
+        "power_plan":  "Power Scheme GUID: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c  (High performance)",
+        "affinity":  65535,
+        "background_before":  0.9711308060754722,
+        "background_after":  0.97382703507452317,
+        "elapsed_sec":  10.34239,
+        "root_pid":  52320,
+        "source_product":  "891c23c8",
+        "harness_revision":  "d03b8fe1e1c3f610029e6e79b539c771142a3d4f",
+        "started_utc":  "2026-10-31T17:51:20.5934923Z",
+        "sampler_interval_ms":  250,
+        "host_policy":  "background_observed_v1",
+        "other_R_before":  [
+                               {
+                                   "ProcessId":  61860,
+                                   "ParentProcessId":  42696,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292920637)\/"
+                               },
+                               {
+                                   "ProcessId":  54644,
+                                   "ParentProcessId":  63220,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292943835)\/"
+                               },
+                               {
+                                   "ProcessId":  44616,
+                                   "ParentProcessId":  35136,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793468899271)\/"
+                               },
+                               {
+                                   "ProcessId":  57288,
+                                   "ParentProcessId":  44616,
+                                   "Name":  "R.exe",
+                                   "CreationDate":  "\/Date(1793468919371)\/"
+                               },
+                               {
+                                   "ProcessId":  35972,
+                                   "ParentProcessId":  57288,
+                                   "Name":  "Rterm.exe",
+                                   "CreationDate":  "\/Date(1793468919379)\/"
+                               }
+                           ],
+        "other_R_during":  [
+                               {
+                                   "ProcessId":  61860,
+                                   "ParentProcessId":  42696,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292920637)\/"
+                               },
+                               {
+                                   "ProcessId":  54644,
+                                   "ParentProcessId":  63220,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292943835)\/"
+                               },
+                               {
+                                   "ProcessId":  35972,
+                                   "ParentProcessId":  57288,
+                                   "Name":  "Rterm.exe",
+                                   "CreationDate":  "\/Date(1793468919379)\/"
+                               },
+                               {
+                                   "ProcessId":  57288,
+                                   "ParentProcessId":  44616,
+                                   "Name":  "R.exe",
+                                   "CreationDate":  "\/Date(1793468919371)\/"
+                               },
+                               {
+                                   "ProcessId":  44616,
+                                   "ParentProcessId":  35136,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793468899271)\/"
+                               }
+                           ],
+        "other_R_after":  [
+                              {
+                                  "ProcessId":  61860,
+                                  "ParentProcessId":  42696,
+                                  "Name":  "Rscript.exe",
+                                  "CreationDate":  "\/Date(1793292920637)\/"
+                              },
+                              {
+                                  "ProcessId":  54644,
+                                  "ParentProcessId":  63220,
+                                  "Name":  "Rscript.exe",
+                                  "CreationDate":  "\/Date(1793292943835)\/"
+                              },
+                              {
+                                  "ProcessId":  44616,
+                                  "ParentProcessId":  35136,
+                                  "Name":  "Rscript.exe",
+                                  "CreationDate":  "\/Date(1793468899271)\/"
+                              },
+                              {
+                                  "ProcessId":  57288,
+                                  "ParentProcessId":  44616,
+                                  "Name":  "R.exe",
+                                  "CreationDate":  "\/Date(1793468919371)\/"
+                              },
+                              {
+                                  "ProcessId":  35972,
+                                  "ParentProcessId":  57288,
+                                  "Name":  "Rterm.exe",
+                                  "CreationDate":  "\/Date(1793468919379)\/"
+                              }
+                          ],
+        "background_top_before":  [
+                                      {
+                                          "id":  "35972@639290657193791166",
+                                          "name":  "Rterm",
+                                          "cpu_sec":  2
+                                      }
+                                  ],
+        "background_top_after":  [
+                                     {
+                                         "id":  "35972@639290657193791166",
+                                         "name":  "Rterm",
+                                         "cpu_sec":  2
+                                     }
+                                 ],
+        "root_created_utc":  "2026-10-31T17:51:22.8537152Z",
+        "sampler_gap_polls":  1
+    },
+    {
+        "id":  "main_12x90_N100_pybroker_02",
+        "engine":  "pybroker",
+        "workflow":  "durable",
+        "shape":  "12x90_N100",
+        "repetition":  2,
+        "mode":  "measure",
+        "requested":  100,
+        "completed_cold":  100,
+        "completed_warm":  100,
+        "status":  "complete",
+        "directory":  "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-pybroker-sessions-measured-stable-20261031\\main_12x90_N100_pybroker_02",
+        "exit_code":  0,
+        "power_plan":  "Power Scheme GUID: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c  (High performance)",
+        "affinity":  65535,
+        "background_before":  0.97565720635291386,
+        "background_after":  1.4592998357217533,
+        "elapsed_sec":  10.2856358,
+        "root_pid":  47288,
+        "source_product":  "891c23c8",
+        "harness_revision":  "d03b8fe1e1c3f610029e6e79b539c771142a3d4f",
+        "started_utc":  "2026-10-31T17:51:35.4986781Z",
+        "sampler_interval_ms":  250,
+        "host_policy":  "background_observed_v1",
+        "other_R_before":  [
+                               {
+                                   "ProcessId":  61860,
+                                   "ParentProcessId":  42696,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292920637)\/"
+                               },
+                               {
+                                   "ProcessId":  54644,
+                                   "ParentProcessId":  63220,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292943835)\/"
+                               },
+                               {
+                                   "ProcessId":  44616,
+                                   "ParentProcessId":  35136,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793468899271)\/"
+                               },
+                               {
+                                   "ProcessId":  57288,
+                                   "ParentProcessId":  44616,
+                                   "Name":  "R.exe",
+                                   "CreationDate":  "\/Date(1793468919371)\/"
+                               },
+                               {
+                                   "ProcessId":  35972,
+                                   "ParentProcessId":  57288,
+                                   "Name":  "Rterm.exe",
+                                   "CreationDate":  "\/Date(1793468919379)\/"
+                               }
+                           ],
+        "other_R_during":  [
+                               {
+                                   "ProcessId":  61860,
+                                   "ParentProcessId":  42696,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292920637)\/"
+                               },
+                               {
+                                   "ProcessId":  54644,
+                                   "ParentProcessId":  63220,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292943835)\/"
+                               },
+                               {
+                                   "ProcessId":  35972,
+                                   "ParentProcessId":  57288,
+                                   "Name":  "Rterm.exe",
+                                   "CreationDate":  "\/Date(1793468919379)\/"
+                               },
+                               {
+                                   "ProcessId":  57288,
+                                   "ParentProcessId":  44616,
+                                   "Name":  "R.exe",
+                                   "CreationDate":  "\/Date(1793468919371)\/"
+                               },
+                               {
+                                   "ProcessId":  44616,
+                                   "ParentProcessId":  35136,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793468899271)\/"
+                               }
+                           ],
+        "other_R_after":  [
+                              {
+                                  "ProcessId":  61860,
+                                  "ParentProcessId":  42696,
+                                  "Name":  "Rscript.exe",
+                                  "CreationDate":  "\/Date(1793292920637)\/"
+                              },
+                              {
+                                  "ProcessId":  54644,
+                                  "ParentProcessId":  63220,
+                                  "Name":  "Rscript.exe",
+                                  "CreationDate":  "\/Date(1793292943835)\/"
+                              },
+                              {
+                                  "ProcessId":  44616,
+                                  "ParentProcessId":  35136,
+                                  "Name":  "Rscript.exe",
+                                  "CreationDate":  "\/Date(1793468899271)\/"
+                              },
+                              {
+                                  "ProcessId":  57288,
+                                  "ParentProcessId":  44616,
+                                  "Name":  "R.exe",
+                                  "CreationDate":  "\/Date(1793468919371)\/"
+                              },
+                              {
+                                  "ProcessId":  35972,
+                                  "ParentProcessId":  57288,
+                                  "Name":  "Rterm.exe",
+                                  "CreationDate":  "\/Date(1793468919379)\/"
+                              }
+                          ],
+        "background_top_before":  [
+                                      {
+                                          "id":  "35972@639290657193791166",
+                                          "name":  "Rterm",
+                                          "cpu_sec":  2
+                                      }
+                                  ],
+        "background_top_after":  [
+                                     {
+                                         "id":  "35972@639290657193791166",
+                                         "name":  "Rterm",
+                                         "cpu_sec":  3
+                                     }
+                                 ],
+        "root_created_utc":  "2026-10-31T17:51:37.8054781Z",
+        "sampler_gap_polls":  0
+    },
+    {
+        "id":  "main_12x90_N100_pybroker_03",
+        "engine":  "pybroker",
+        "workflow":  "durable",
+        "shape":  "12x90_N100",
+        "repetition":  3,
+        "mode":  "measure",
+        "requested":  100,
+        "completed_cold":  100,
+        "completed_warm":  100,
+        "status":  "complete",
+        "directory":  "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-pybroker-sessions-measured-stable-20261031\\main_12x90_N100_pybroker_03",
+        "exit_code":  0,
+        "power_plan":  "Power Scheme GUID: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c  (High performance)",
+        "affinity":  65535,
+        "background_before":  0.97360503209708049,
+        "background_after":  1.4579187781785328,
+        "elapsed_sec":  10.4165792,
+        "root_pid":  58992,
+        "source_product":  "891c23c8",
+        "harness_revision":  "d03b8fe1e1c3f610029e6e79b539c771142a3d4f",
+        "started_utc":  "2026-10-31T17:51:50.4383284Z",
+        "sampler_interval_ms":  250,
+        "host_policy":  "background_observed_v1",
+        "other_R_before":  [
+                               {
+                                   "ProcessId":  61860,
+                                   "ParentProcessId":  42696,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292920637)\/"
+                               },
+                               {
+                                   "ProcessId":  54644,
+                                   "ParentProcessId":  63220,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292943835)\/"
+                               },
+                               {
+                                   "ProcessId":  44616,
+                                   "ParentProcessId":  35136,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793468899271)\/"
+                               },
+                               {
+                                   "ProcessId":  57288,
+                                   "ParentProcessId":  44616,
+                                   "Name":  "R.exe",
+                                   "CreationDate":  "\/Date(1793468919371)\/"
+                               },
+                               {
+                                   "ProcessId":  35972,
+                                   "ParentProcessId":  57288,
+                                   "Name":  "Rterm.exe",
+                                   "CreationDate":  "\/Date(1793468919379)\/"
+                               }
+                           ],
+        "other_R_during":  [
+                               {
+                                   "ProcessId":  61860,
+                                   "ParentProcessId":  42696,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292920637)\/"
+                               },
+                               {
+                                   "ProcessId":  54644,
+                                   "ParentProcessId":  63220,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292943835)\/"
+                               },
+                               {
+                                   "ProcessId":  35972,
+                                   "ParentProcessId":  57288,
+                                   "Name":  "Rterm.exe",
+                                   "CreationDate":  "\/Date(1793468919379)\/"
+                               },
+                               {
+                                   "ProcessId":  57288,
+                                   "ParentProcessId":  44616,
+                                   "Name":  "R.exe",
+                                   "CreationDate":  "\/Date(1793468919371)\/"
+                               },
+                               {
+                                   "ProcessId":  44616,
+                                   "ParentProcessId":  35136,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793468899271)\/"
+                               }
+                           ],
+        "other_R_after":  [
+                              {
+                                  "ProcessId":  61860,
+                                  "ParentProcessId":  42696,
+                                  "Name":  "Rscript.exe",
+                                  "CreationDate":  "\/Date(1793292920637)\/"
+                              },
+                              {
+                                  "ProcessId":  54644,
+                                  "ParentProcessId":  63220,
+                                  "Name":  "Rscript.exe",
+                                  "CreationDate":  "\/Date(1793292943835)\/"
+                              },
+                              {
+                                  "ProcessId":  44616,
+                                  "ParentProcessId":  35136,
+                                  "Name":  "Rscript.exe",
+                                  "CreationDate":  "\/Date(1793468899271)\/"
+                              },
+                              {
+                                  "ProcessId":  57288,
+                                  "ParentProcessId":  44616,
+                                  "Name":  "R.exe",
+                                  "CreationDate":  "\/Date(1793468919371)\/"
+                              },
+                              {
+                                  "ProcessId":  35972,
+                                  "ParentProcessId":  57288,
+                                  "Name":  "Rterm.exe",
+                                  "CreationDate":  "\/Date(1793468919379)\/"
+                              }
+                          ],
+        "background_top_before":  [
+                                      {
+                                          "id":  "35972@639290657193791166",
+                                          "name":  "Rterm",
+                                          "cpu_sec":  2
+                                      }
+                                  ],
+        "background_top_after":  [
+                                     {
+                                         "id":  "35972@639290657193791166",
+                                         "name":  "Rterm",
+                                         "cpu_sec":  3
+                                     }
+                                 ],
+        "root_created_utc":  "2026-10-31T17:51:52.7492779Z",
+        "sampler_gap_polls":  1
+    },
+    {
+        "id":  "main_12x90_N100_pybroker_04",
+        "engine":  "pybroker",
+        "workflow":  "durable",
+        "shape":  "12x90_N100",
+        "repetition":  4,
+        "mode":  "measure",
+        "requested":  100,
+        "completed_cold":  100,
+        "completed_warm":  100,
+        "status":  "complete",
+        "directory":  "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-pybroker-sessions-measured-stable-20261031\\main_12x90_N100_pybroker_04",
+        "exit_code":  0,
+        "power_plan":  "Power Scheme GUID: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c  (High performance)",
+        "affinity":  65535,
+        "background_before":  0.970817233947537,
+        "background_after":  0.96615071642007921,
+        "elapsed_sec":  10.355764299999999,
+        "root_pid":  14284,
+        "source_product":  "891c23c8",
+        "harness_revision":  "d03b8fe1e1c3f610029e6e79b539c771142a3d4f",
+        "started_utc":  "2026-10-31T17:52:05.5173657Z",
+        "sampler_interval_ms":  250,
+        "host_policy":  "background_observed_v1",
+        "other_R_before":  [
+                               {
+                                   "ProcessId":  61860,
+                                   "ParentProcessId":  42696,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292920637)\/"
+                               },
+                               {
+                                   "ProcessId":  54644,
+                                   "ParentProcessId":  63220,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292943835)\/"
+                               },
+                               {
+                                   "ProcessId":  44616,
+                                   "ParentProcessId":  35136,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793468899271)\/"
+                               },
+                               {
+                                   "ProcessId":  57288,
+                                   "ParentProcessId":  44616,
+                                   "Name":  "R.exe",
+                                   "CreationDate":  "\/Date(1793468919371)\/"
+                               },
+                               {
+                                   "ProcessId":  35972,
+                                   "ParentProcessId":  57288,
+                                   "Name":  "Rterm.exe",
+                                   "CreationDate":  "\/Date(1793468919379)\/"
+                               }
+                           ],
+        "other_R_during":  [
+                               {
+                                   "ProcessId":  61860,
+                                   "ParentProcessId":  42696,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292920637)\/"
+                               },
+                               {
+                                   "ProcessId":  54644,
+                                   "ParentProcessId":  63220,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292943835)\/"
+                               },
+                               {
+                                   "ProcessId":  35972,
+                                   "ParentProcessId":  57288,
+                                   "Name":  "Rterm.exe",
+                                   "CreationDate":  "\/Date(1793468919379)\/"
+                               },
+                               {
+                                   "ProcessId":  57288,
+                                   "ParentProcessId":  44616,
+                                   "Name":  "R.exe",
+                                   "CreationDate":  "\/Date(1793468919371)\/"
+                               },
+                               {
+                                   "ProcessId":  44616,
+                                   "ParentProcessId":  35136,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793468899271)\/"
+                               }
+                           ],
+        "other_R_after":  [
+                              {
+                                  "ProcessId":  61860,
+                                  "ParentProcessId":  42696,
+                                  "Name":  "Rscript.exe",
+                                  "CreationDate":  "\/Date(1793292920637)\/"
+                              },
+                              {
+                                  "ProcessId":  54644,
+                                  "ParentProcessId":  63220,
+                                  "Name":  "Rscript.exe",
+                                  "CreationDate":  "\/Date(1793292943835)\/"
+                              },
+                              {
+                                  "ProcessId":  44616,
+                                  "ParentProcessId":  35136,
+                                  "Name":  "Rscript.exe",
+                                  "CreationDate":  "\/Date(1793468899271)\/"
+                              },
+                              {
+                                  "ProcessId":  57288,
+                                  "ParentProcessId":  44616,
+                                  "Name":  "R.exe",
+                                  "CreationDate":  "\/Date(1793468919371)\/"
+                              },
+                              {
+                                  "ProcessId":  35972,
+                                  "ParentProcessId":  57288,
+                                  "Name":  "Rterm.exe",
+                                  "CreationDate":  "\/Date(1793468919379)\/"
+                              }
+                          ],
+        "background_top_before":  [
+                                      {
+                                          "id":  "35972@639290657193791166",
+                                          "name":  "Rterm",
+                                          "cpu_sec":  2
+                                      }
+                                  ],
+        "background_top_after":  [
+                                     {
+                                         "id":  "35972@639290657193791166",
+                                         "name":  "Rterm",
+                                         "cpu_sec":  2
+                                     }
+                                 ],
+        "root_created_utc":  "2026-10-31T17:52:07.8430530Z",
+        "sampler_gap_polls":  1
+    },
+    {
+        "id":  "main_12x90_N100_pybroker_05",
+        "engine":  "pybroker",
+        "workflow":  "durable",
+        "shape":  "12x90_N100",
+        "repetition":  5,
+        "mode":  "measure",
+        "requested":  100,
+        "completed_cold":  100,
+        "completed_warm":  100,
+        "status":  "complete",
+        "directory":  "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-pybroker-sessions-measured-stable-20261031\\main_12x90_N100_pybroker_05",
+        "exit_code":  0,
+        "power_plan":  "Power Scheme GUID: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c  (High performance)",
+        "affinity":  65535,
+        "background_before":  0.97001602854485569,
+        "background_after":  0.97496594565822559,
+        "elapsed_sec":  10.003294799999999,
+        "root_pid":  45668,
+        "source_product":  "891c23c8",
+        "harness_revision":  "d03b8fe1e1c3f610029e6e79b539c771142a3d4f",
+        "started_utc":  "2026-10-31T17:52:20.5599550Z",
+        "sampler_interval_ms":  250,
+        "host_policy":  "background_observed_v1",
+        "other_R_before":  [
+                               {
+                                   "ProcessId":  61860,
+                                   "ParentProcessId":  42696,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292920637)\/"
+                               },
+                               {
+                                   "ProcessId":  54644,
+                                   "ParentProcessId":  63220,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292943835)\/"
+                               },
+                               {
+                                   "ProcessId":  44616,
+                                   "ParentProcessId":  35136,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793468899271)\/"
+                               },
+                               {
+                                   "ProcessId":  57288,
+                                   "ParentProcessId":  44616,
+                                   "Name":  "R.exe",
+                                   "CreationDate":  "\/Date(1793468919371)\/"
+                               },
+                               {
+                                   "ProcessId":  35972,
+                                   "ParentProcessId":  57288,
+                                   "Name":  "Rterm.exe",
+                                   "CreationDate":  "\/Date(1793468919379)\/"
+                               }
+                           ],
+        "other_R_during":  [
+                               {
+                                   "ProcessId":  61860,
+                                   "ParentProcessId":  42696,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292920637)\/"
+                               },
+                               {
+                                   "ProcessId":  54644,
+                                   "ParentProcessId":  63220,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292943835)\/"
+                               },
+                               {
+                                   "ProcessId":  35972,
+                                   "ParentProcessId":  57288,
+                                   "Name":  "Rterm.exe",
+                                   "CreationDate":  "\/Date(1793468919379)\/"
+                               },
+                               {
+                                   "ProcessId":  57288,
+                                   "ParentProcessId":  44616,
+                                   "Name":  "R.exe",
+                                   "CreationDate":  "\/Date(1793468919371)\/"
+                               },
+                               {
+                                   "ProcessId":  44616,
+                                   "ParentProcessId":  35136,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793468899271)\/"
+                               }
+                           ],
+        "other_R_after":  [
+                              {
+                                  "ProcessId":  61860,
+                                  "ParentProcessId":  42696,
+                                  "Name":  "Rscript.exe",
+                                  "CreationDate":  "\/Date(1793292920637)\/"
+                              },
+                              {
+                                  "ProcessId":  54644,
+                                  "ParentProcessId":  63220,
+                                  "Name":  "Rscript.exe",
+                                  "CreationDate":  "\/Date(1793292943835)\/"
+                              },
+                              {
+                                  "ProcessId":  44616,
+                                  "ParentProcessId":  35136,
+                                  "Name":  "Rscript.exe",
+                                  "CreationDate":  "\/Date(1793468899271)\/"
+                              },
+                              {
+                                  "ProcessId":  57288,
+                                  "ParentProcessId":  44616,
+                                  "Name":  "R.exe",
+                                  "CreationDate":  "\/Date(1793468919371)\/"
+                              },
+                              {
+                                  "ProcessId":  35972,
+                                  "ParentProcessId":  57288,
+                                  "Name":  "Rterm.exe",
+                                  "CreationDate":  "\/Date(1793468919379)\/"
+                              }
+                          ],
+        "background_top_before":  [
+                                      {
+                                          "id":  "35972@639290657193791166",
+                                          "name":  "Rterm",
+                                          "cpu_sec":  2
+                                      }
+                                  ],
+        "background_top_after":  [
+                                     {
+                                         "id":  "35972@639290657193791166",
+                                         "name":  "Rterm",
+                                         "cpu_sec":  2
+                                     }
+                                 ],
+        "root_created_utc":  "2026-10-31T17:52:22.8558290Z",
+        "sampler_gap_polls":  1
+    },
+    {
+        "id":  "main_12x90_N1000_pybroker_01",
+        "engine":  "pybroker",
+        "workflow":  "durable",
+        "shape":  "12x90_N1000",
+        "repetition":  1,
+        "mode":  "measure",
+        "requested":  1000,
+        "completed_cold":  1000,
+        "completed_warm":  1000,
+        "status":  "complete",
+        "directory":  "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-pybroker-sessions-measured-stable-20261031\\main_12x90_N1000_pybroker_01",
+        "exit_code":  0,
+        "power_plan":  "Power Scheme GUID: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c  (High performance)",
+        "affinity":  65535,
+        "background_before":  0,
+        "background_after":  0.97256004500618876,
+        "elapsed_sec":  73.1172807,
+        "root_pid":  59220,
+        "source_product":  "891c23c8",
+        "harness_revision":  "d03b8fe1e1c3f610029e6e79b539c771142a3d4f",
+        "started_utc":  "2026-10-31T17:52:35.2246823Z",
+        "sampler_interval_ms":  250,
+        "host_policy":  "background_observed_v1",
+        "other_R_before":  [
+                               {
+                                   "ProcessId":  61860,
+                                   "ParentProcessId":  42696,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292920637)\/"
+                               },
+                               {
+                                   "ProcessId":  54644,
+                                   "ParentProcessId":  63220,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292943835)\/"
+                               },
+                               {
+                                   "ProcessId":  44616,
+                                   "ParentProcessId":  35136,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793468899271)\/"
+                               },
+                               {
+                                   "ProcessId":  57288,
+                                   "ParentProcessId":  44616,
+                                   "Name":  "R.exe",
+                                   "CreationDate":  "\/Date(1793468919371)\/"
+                               },
+                               {
+                                   "ProcessId":  35972,
+                                   "ParentProcessId":  57288,
+                                   "Name":  "Rterm.exe",
+                                   "CreationDate":  "\/Date(1793468919379)\/"
+                               }
+                           ],
+        "other_R_during":  [
+                               {
+                                   "ProcessId":  60668,
+                                   "ParentProcessId":  50636,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793469197909)\/"
+                               },
+                               {
+                                   "ProcessId":  60584,
+                                   "ParentProcessId":  4688,
+                                   "Name":  "Rterm.exe",
+                                   "CreationDate":  "\/Date(1793469219046)\/"
+                               },
+                               {
+                                   "ProcessId":  43468,
+                                   "ParentProcessId":  35972,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793469157842)\/"
+                               },
+                               {
+                                   "ProcessId":  35408,
+                                   "ParentProcessId":  25172,
+                                   "Name":  "Rterm.exe",
+                                   "CreationDate":  "\/Date(1793469198576)\/"
+                               },
+                               {
+                                   "ProcessId":  45276,
+                                   "ParentProcessId":  35408,
+                                   "Name":  "Rterm.exe",
+                                   "CreationDate":  "\/Date(1793469218171)\/"
+                               },
+                               {
+                                   "ProcessId":  4688,
+                                   "ParentProcessId":  60668,
+                                   "Name":  "R.exe",
+                                   "CreationDate":  "\/Date(1793469219038)\/"
+                               },
+                               {
+                                   "ProcessId":  44176,
+                                   "ParentProcessId":  60668,
+                                   "Name":  "R.exe",
+                                   "CreationDate":  "\/Date(1793469218877)\/"
+                               },
+                               {
+                                   "ProcessId":  35972,
+                                   "ParentProcessId":  57288,
+                                   "Name":  "Rterm.exe",
+                                   "CreationDate":  "\/Date(1793468919379)\/"
+                               },
+                               {
+                                   "ProcessId":  44616,
+                                   "ParentProcessId":  35136,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793468899271)\/"
+                               },
+                               {
+                                   "ProcessId":  57288,
+                                   "ParentProcessId":  44616,
+                                   "Name":  "R.exe",
+                                   "CreationDate":  "\/Date(1793468919371)\/"
+                               },
+                               {
+                                   "ProcessId":  21732,
+                                   "ParentProcessId":  35408,
+                                   "Name":  "Rterm.exe",
+                                   "CreationDate":  "\/Date(1793469203550)\/"
+                               },
+                               {
+                                   "ProcessId":  7908,
+                                   "ParentProcessId":  60668,
+                                   "Name":  "R.exe",
+                                   "CreationDate":  "\/Date(1793469198075)\/"
+                               },
+                               {
+                                   "ProcessId":  54644,
+                                   "ParentProcessId":  63220,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292943835)\/"
+                               },
+                               {
+                                   "ProcessId":  17648,
+                                   "ParentProcessId":  60668,
+                                   "Name":  "R.exe",
+                                   "CreationDate":  "\/Date(1793469198539)\/"
+                               },
+                               {
+                                   "ProcessId":  57836,
+                                   "ParentProcessId":  35408,
+                                   "Name":  "Rterm.exe",
+                                   "CreationDate":  "\/Date(1793469217836)\/"
+                               },
+                               {
+                                   "ProcessId":  61860,
+                                   "ParentProcessId":  42696,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292920637)\/"
+                               },
+                               {
+                                   "ProcessId":  51888,
+                                   "ParentProcessId":  44176,
+                                   "Name":  "Rterm.exe",
+                                   "CreationDate":  "\/Date(1793469218886)\/"
+                               }
+                           ],
+        "other_R_after":  [
+                              {
+                                  "ProcessId":  61860,
+                                  "ParentProcessId":  42696,
+                                  "Name":  "Rscript.exe",
+                                  "CreationDate":  "\/Date(1793292920637)\/"
+                              },
+                              {
+                                  "ProcessId":  54644,
+                                  "ParentProcessId":  63220,
+                                  "Name":  "Rscript.exe",
+                                  "CreationDate":  "\/Date(1793292943835)\/"
+                              },
+                              {
+                                  "ProcessId":  60668,
+                                  "ParentProcessId":  50636,
+                                  "Name":  "Rscript.exe",
+                                  "CreationDate":  "\/Date(1793469197909)\/"
+                              },
+                              {
+                                  "ProcessId":  4688,
+                                  "ParentProcessId":  60668,
+                                  "Name":  "R.exe",
+                                  "CreationDate":  "\/Date(1793469219038)\/"
+                              },
+                              {
+                                  "ProcessId":  60584,
+                                  "ParentProcessId":  4688,
+                                  "Name":  "Rterm.exe",
+                                  "CreationDate":  "\/Date(1793469219046)\/"
+                              }
+                          ],
+        "background_top_before":  [
+
+                                  ],
+        "background_top_after":  [
+                                     {
+                                         "id":  "60584@639290660190460598",
+                                         "name":  "Rterm",
+                                         "cpu_sec":  2
+                                     }
+                                 ],
+        "root_created_utc":  "2026-10-31T17:52:37.5259246Z",
+        "sampler_gap_polls":  1
+    },
+    {
+        "id":  "main_12x90_N1000_pybroker_02",
+        "engine":  "pybroker",
+        "workflow":  "durable",
+        "shape":  "12x90_N1000",
+        "repetition":  2,
+        "mode":  "measure",
+        "requested":  1000,
+        "completed_cold":  1000,
+        "completed_warm":  1000,
+        "status":  "complete",
+        "directory":  "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-pybroker-sessions-measured-stable-20261031\\main_12x90_N1000_pybroker_02",
+        "exit_code":  0,
+        "power_plan":  "Power Scheme GUID: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c  (High performance)",
+        "affinity":  65535,
+        "background_before":  0.973975567628091,
+        "background_after":  1.4581159120495588,
+        "elapsed_sec":  74.8343817,
+        "root_pid":  56968,
+        "source_product":  "891c23c8",
+        "harness_revision":  "d03b8fe1e1c3f610029e6e79b539c771142a3d4f",
+        "started_utc":  "2026-10-31T17:53:53.0697918Z",
+        "sampler_interval_ms":  250,
+        "host_policy":  "background_observed_v1",
+        "other_R_before":  [
+                               {
+                                   "ProcessId":  61860,
+                                   "ParentProcessId":  42696,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292920637)\/"
+                               },
+                               {
+                                   "ProcessId":  54644,
+                                   "ParentProcessId":  63220,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292943835)\/"
+                               },
+                               {
+                                   "ProcessId":  60668,
+                                   "ParentProcessId":  50636,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793469197909)\/"
+                               },
+                               {
+                                   "ProcessId":  4688,
+                                   "ParentProcessId":  60668,
+                                   "Name":  "R.exe",
+                                   "CreationDate":  "\/Date(1793469219038)\/"
+                               },
+                               {
+                                   "ProcessId":  60584,
+                                   "ParentProcessId":  4688,
+                                   "Name":  "Rterm.exe",
+                                   "CreationDate":  "\/Date(1793469219046)\/"
+                               }
+                           ],
+        "other_R_during":  [
+                               {
+                                   "ProcessId":  61860,
+                                   "ParentProcessId":  42696,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292920637)\/"
+                               },
+                               {
+                                   "ProcessId":  54644,
+                                   "ParentProcessId":  63220,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292943835)\/"
+                               },
+                               {
+                                   "ProcessId":  42464,
+                                   "ParentProcessId":  60584,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793469301209)\/"
+                               },
+                               {
+                                   "ProcessId":  60584,
+                                   "ParentProcessId":  4688,
+                                   "Name":  "Rterm.exe",
+                                   "CreationDate":  "\/Date(1793469219046)\/"
+                               },
+                               {
+                                   "ProcessId":  54788,
+                                   "ParentProcessId":  60584,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793469263676)\/"
+                               },
+                               {
+                                   "ProcessId":  60668,
+                                   "ParentProcessId":  50636,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793469197909)\/"
+                               },
+                               {
+                                   "ProcessId":  4688,
+                                   "ParentProcessId":  60668,
+                                   "Name":  "R.exe",
+                                   "CreationDate":  "\/Date(1793469219038)\/"
+                               }
+                           ],
+        "other_R_after":  [
+                              {
+                                  "ProcessId":  61860,
+                                  "ParentProcessId":  42696,
+                                  "Name":  "Rscript.exe",
+                                  "CreationDate":  "\/Date(1793292920637)\/"
+                              },
+                              {
+                                  "ProcessId":  54644,
+                                  "ParentProcessId":  63220,
+                                  "Name":  "Rscript.exe",
+                                  "CreationDate":  "\/Date(1793292943835)\/"
+                              },
+                              {
+                                  "ProcessId":  60668,
+                                  "ParentProcessId":  50636,
+                                  "Name":  "Rscript.exe",
+                                  "CreationDate":  "\/Date(1793469197909)\/"
+                              },
+                              {
+                                  "ProcessId":  4688,
+                                  "ParentProcessId":  60668,
+                                  "Name":  "R.exe",
+                                  "CreationDate":  "\/Date(1793469219038)\/"
+                              },
+                              {
+                                  "ProcessId":  60584,
+                                  "ParentProcessId":  4688,
+                                  "Name":  "Rterm.exe",
+                                  "CreationDate":  "\/Date(1793469219046)\/"
+                              }
+                          ],
+        "background_top_before":  [
+                                      {
+                                          "id":  "60584@639290660190460598",
+                                          "name":  "Rterm",
+                                          "cpu_sec":  2
+                                      }
+                                  ],
+        "background_top_after":  [
+                                     {
+                                         "id":  "60584@639290660190460598",
+                                         "name":  "Rterm",
+                                         "cpu_sec":  3
+                                     }
+                                 ],
+        "root_created_utc":  "2026-10-31T17:53:55.3910419Z",
+        "sampler_gap_polls":  1
+    },
+    {
+        "id":  "main_12x90_N1000_pybroker_03",
+        "engine":  "pybroker",
+        "workflow":  "durable",
+        "shape":  "12x90_N1000",
+        "repetition":  3,
+        "mode":  "measure",
+        "requested":  1000,
+        "completed_cold":  1000,
+        "completed_warm":  1000,
+        "status":  "complete",
+        "directory":  "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-pybroker-sessions-measured-stable-20261031\\main_12x90_N1000_pybroker_03",
+        "exit_code":  0,
+        "power_plan":  "Power Scheme GUID: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c  (High performance)",
+        "affinity":  65535,
+        "background_before":  0.96784087379771189,
+        "background_after":  0.97337431888132053,
+        "elapsed_sec":  75.4052919,
+        "root_pid":  9248,
+        "source_product":  "891c23c8",
+        "harness_revision":  "d03b8fe1e1c3f610029e6e79b539c771142a3d4f",
+        "started_utc":  "2026-10-31T17:55:12.6175033Z",
+        "sampler_interval_ms":  250,
+        "host_policy":  "background_observed_v1",
+        "other_R_before":  [
+                               {
+                                   "ProcessId":  61860,
+                                   "ParentProcessId":  42696,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292920637)\/"
+                               },
+                               {
+                                   "ProcessId":  54644,
+                                   "ParentProcessId":  63220,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292943835)\/"
+                               },
+                               {
+                                   "ProcessId":  60668,
+                                   "ParentProcessId":  50636,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793469197909)\/"
+                               },
+                               {
+                                   "ProcessId":  4688,
+                                   "ParentProcessId":  60668,
+                                   "Name":  "R.exe",
+                                   "CreationDate":  "\/Date(1793469219038)\/"
+                               },
+                               {
+                                   "ProcessId":  60584,
+                                   "ParentProcessId":  4688,
+                                   "Name":  "Rterm.exe",
+                                   "CreationDate":  "\/Date(1793469219046)\/"
+                               }
+                           ],
+        "other_R_during":  [
+                               {
+                                   "ProcessId":  61860,
+                                   "ParentProcessId":  42696,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292920637)\/"
+                               },
+                               {
+                                   "ProcessId":  54644,
+                                   "ParentProcessId":  63220,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292943835)\/"
+                               },
+                               {
+                                   "ProcessId":  60584,
+                                   "ParentProcessId":  4688,
+                                   "Name":  "Rterm.exe",
+                                   "CreationDate":  "\/Date(1793469219046)\/"
+                               },
+                               {
+                                   "ProcessId":  27436,
+                                   "ParentProcessId":  60584,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793469352053)\/"
+                               },
+                               {
+                                   "ProcessId":  60668,
+                                   "ParentProcessId":  50636,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793469197909)\/"
+                               },
+                               {
+                                   "ProcessId":  4688,
+                                   "ParentProcessId":  60668,
+                                   "Name":  "R.exe",
+                                   "CreationDate":  "\/Date(1793469219038)\/"
+                               },
+                               {
+                                   "ProcessId":  5040,
+                                   "ParentProcessId":  60584,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793469352043)\/"
+                               }
+                           ],
+        "other_R_after":  [
+                              {
+                                  "ProcessId":  61860,
+                                  "ParentProcessId":  42696,
+                                  "Name":  "Rscript.exe",
+                                  "CreationDate":  "\/Date(1793292920637)\/"
+                              },
+                              {
+                                  "ProcessId":  54644,
+                                  "ParentProcessId":  63220,
+                                  "Name":  "Rscript.exe",
+                                  "CreationDate":  "\/Date(1793292943835)\/"
+                              },
+                              {
+                                  "ProcessId":  60668,
+                                  "ParentProcessId":  50636,
+                                  "Name":  "Rscript.exe",
+                                  "CreationDate":  "\/Date(1793469197909)\/"
+                              },
+                              {
+                                  "ProcessId":  4688,
+                                  "ParentProcessId":  60668,
+                                  "Name":  "R.exe",
+                                  "CreationDate":  "\/Date(1793469219038)\/"
+                              },
+                              {
+                                  "ProcessId":  60584,
+                                  "ParentProcessId":  4688,
+                                  "Name":  "Rterm.exe",
+                                  "CreationDate":  "\/Date(1793469219046)\/"
+                              }
+                          ],
+        "background_top_before":  [
+                                      {
+                                          "id":  "60584@639290660190460598",
+                                          "name":  "Rterm",
+                                          "cpu_sec":  2
+                                      }
+                                  ],
+        "background_top_after":  [
+                                     {
+                                         "id":  "60584@639290660190460598",
+                                         "name":  "Rterm",
+                                         "cpu_sec":  2
+                                     }
+                                 ],
+        "root_created_utc":  "2026-10-31T17:55:14.9208760Z",
+        "sampler_gap_polls":  1
+    },
+    {
+        "id":  "main_12x90_N1000_pybroker_04",
+        "engine":  "pybroker",
+        "workflow":  "durable",
+        "shape":  "12x90_N1000",
+        "repetition":  4,
+        "mode":  "measure",
+        "requested":  1000,
+        "completed_cold":  1000,
+        "completed_warm":  1000,
+        "status":  "complete",
+        "directory":  "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-pybroker-sessions-measured-stable-20261031\\main_12x90_N1000_pybroker_04",
+        "exit_code":  0,
+        "power_plan":  "Power Scheme GUID: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c  (High performance)",
+        "affinity":  65535,
+        "background_before":  0.9753276723039469,
+        "background_after":  0,
+        "elapsed_sec":  75.0873051,
+        "root_pid":  49976,
+        "source_product":  "891c23c8",
+        "harness_revision":  "d03b8fe1e1c3f610029e6e79b539c771142a3d4f",
+        "started_utc":  "2026-10-31T17:56:32.6988619Z",
+        "sampler_interval_ms":  250,
+        "host_policy":  "background_observed_v1",
+        "other_R_before":  [
+                               {
+                                   "ProcessId":  61860,
+                                   "ParentProcessId":  42696,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292920637)\/"
+                               },
+                               {
+                                   "ProcessId":  54644,
+                                   "ParentProcessId":  63220,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292943835)\/"
+                               },
+                               {
+                                   "ProcessId":  60668,
+                                   "ParentProcessId":  50636,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793469197909)\/"
+                               },
+                               {
+                                   "ProcessId":  4688,
+                                   "ParentProcessId":  60668,
+                                   "Name":  "R.exe",
+                                   "CreationDate":  "\/Date(1793469219038)\/"
+                               },
+                               {
+                                   "ProcessId":  60584,
+                                   "ParentProcessId":  4688,
+                                   "Name":  "Rterm.exe",
+                                   "CreationDate":  "\/Date(1793469219046)\/"
+                               }
+                           ],
+        "other_R_during":  [
+                               {
+                                   "ProcessId":  61860,
+                                   "ParentProcessId":  42696,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292920637)\/"
+                               },
+                               {
+                                   "ProcessId":  54644,
+                                   "ParentProcessId":  63220,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292943835)\/"
+                               },
+                               {
+                                   "ProcessId":  60584,
+                                   "ParentProcessId":  4688,
+                                   "Name":  "Rterm.exe",
+                                   "CreationDate":  "\/Date(1793469219046)\/"
+                               },
+                               {
+                                   "ProcessId":  60668,
+                                   "ParentProcessId":  50636,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793469197909)\/"
+                               },
+                               {
+                                   "ProcessId":  4688,
+                                   "ParentProcessId":  60668,
+                                   "Name":  "R.exe",
+                                   "CreationDate":  "\/Date(1793469219038)\/"
+                               }
+                           ],
+        "other_R_after":  [
+                              {
+                                  "ProcessId":  61860,
+                                  "ParentProcessId":  42696,
+                                  "Name":  "Rscript.exe",
+                                  "CreationDate":  "\/Date(1793292920637)\/"
+                              },
+                              {
+                                  "ProcessId":  54644,
+                                  "ParentProcessId":  63220,
+                                  "Name":  "Rscript.exe",
+                                  "CreationDate":  "\/Date(1793292943835)\/"
+                              },
+                              {
+                                  "ProcessId":  60668,
+                                  "ParentProcessId":  50636,
+                                  "Name":  "Rscript.exe",
+                                  "CreationDate":  "\/Date(1793469197909)\/"
+                              },
+                              {
+                                  "ProcessId":  4688,
+                                  "ParentProcessId":  60668,
+                                  "Name":  "R.exe",
+                                  "CreationDate":  "\/Date(1793469219038)\/"
+                              },
+                              {
+                                  "ProcessId":  60584,
+                                  "ParentProcessId":  4688,
+                                  "Name":  "Rterm.exe",
+                                  "CreationDate":  "\/Date(1793469219046)\/"
+                              }
+                          ],
+        "background_top_before":  [
+                                      {
+                                          "id":  "60584@639290660190460598",
+                                          "name":  "Rterm",
+                                          "cpu_sec":  2
+                                      }
+                                  ],
+        "background_top_after":  [
+
+                                 ],
+        "root_created_utc":  "2026-10-31T17:56:34.9818657Z",
+        "sampler_gap_polls":  1
+    },
+    {
+        "id":  "main_12x90_N1000_pybroker_05",
+        "engine":  "pybroker",
+        "workflow":  "durable",
+        "shape":  "12x90_N1000",
+        "repetition":  5,
+        "mode":  "measure",
+        "requested":  1000,
+        "completed_cold":  1000,
+        "completed_warm":  1000,
+        "status":  "complete",
+        "directory":  "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-pybroker-sessions-measured-stable-20261031\\main_12x90_N1000_pybroker_05",
+        "exit_code":  0,
+        "power_plan":  "Power Scheme GUID: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c  (High performance)",
+        "affinity":  65535,
+        "background_before":  0.972199091985492,
+        "background_after":  0.97092143696955235,
+        "elapsed_sec":  73.2514889,
+        "root_pid":  50236,
+        "source_product":  "891c23c8",
+        "harness_revision":  "d03b8fe1e1c3f610029e6e79b539c771142a3d4f",
+        "started_utc":  "2026-10-31T17:57:52.4223853Z",
+        "sampler_interval_ms":  250,
+        "host_policy":  "background_observed_v1",
+        "other_R_before":  [
+                               {
+                                   "ProcessId":  61860,
+                                   "ParentProcessId":  42696,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292920637)\/"
+                               },
+                               {
+                                   "ProcessId":  54644,
+                                   "ParentProcessId":  63220,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292943835)\/"
+                               },
+                               {
+                                   "ProcessId":  60668,
+                                   "ParentProcessId":  50636,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793469197909)\/"
+                               },
+                               {
+                                   "ProcessId":  4688,
+                                   "ParentProcessId":  60668,
+                                   "Name":  "R.exe",
+                                   "CreationDate":  "\/Date(1793469219038)\/"
+                               },
+                               {
+                                   "ProcessId":  60584,
+                                   "ParentProcessId":  4688,
+                                   "Name":  "Rterm.exe",
+                                   "CreationDate":  "\/Date(1793469219046)\/"
+                               }
+                           ],
+        "other_R_during":  [
+                               {
+                                   "ProcessId":  61860,
+                                   "ParentProcessId":  42696,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292920637)\/"
+                               },
+                               {
+                                   "ProcessId":  54644,
+                                   "ParentProcessId":  63220,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292943835)\/"
+                               },
+                               {
+                                   "ProcessId":  6420,
+                                   "ParentProcessId":  56808,
+                                   "Name":  "Rterm.exe",
+                                   "CreationDate":  "\/Date(1793469532527)\/"
+                               },
+                               {
+                                   "ProcessId":  60584,
+                                   "ParentProcessId":  4688,
+                                   "Name":  "Rterm.exe",
+                                   "CreationDate":  "\/Date(1793469219046)\/"
+                               },
+                               {
+                                   "ProcessId":  43952,
+                                   "ParentProcessId":  62300,
+                                   "Name":  "R.exe",
+                                   "CreationDate":  "\/Date(1793469532498)\/"
+                               },
+                               {
+                                   "ProcessId":  49996,
+                                   "ParentProcessId":  62300,
+                                   "Name":  "R.exe",
+                                   "CreationDate":  "\/Date(1793469531937)\/"
+                               },
+                               {
+                                   "ProcessId":  20476,
+                                   "ParentProcessId":  6420,
+                                   "Name":  "Rterm.exe",
+                                   "CreationDate":  "\/Date(1793469537963)\/"
+                               },
+                               {
+                                   "ProcessId":  62300,
+                                   "ParentProcessId":  55964,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793469531786)\/"
+                               },
+                               {
+                                   "ProcessId":  60668,
+                                   "ParentProcessId":  50636,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793469197909)\/"
+                               },
+                               {
+                                   "ProcessId":  4688,
+                                   "ParentProcessId":  60668,
+                                   "Name":  "R.exe",
+                                   "CreationDate":  "\/Date(1793469219038)\/"
+                               }
+                           ],
+        "other_R_after":  [
+                              {
+                                  "ProcessId":  61860,
+                                  "ParentProcessId":  42696,
+                                  "Name":  "Rscript.exe",
+                                  "CreationDate":  "\/Date(1793292920637)\/"
+                              },
+                              {
+                                  "ProcessId":  54644,
+                                  "ParentProcessId":  63220,
+                                  "Name":  "Rscript.exe",
+                                  "CreationDate":  "\/Date(1793292943835)\/"
+                              },
+                              {
+                                  "ProcessId":  62300,
+                                  "ParentProcessId":  55964,
+                                  "Name":  "Rscript.exe",
+                                  "CreationDate":  "\/Date(1793469531786)\/"
+                              },
+                              {
+                                  "ProcessId":  43952,
+                                  "ParentProcessId":  62300,
+                                  "Name":  "R.exe",
+                                  "CreationDate":  "\/Date(1793469532498)\/"
+                              },
+                              {
+                                  "ProcessId":  6420,
+                                  "ParentProcessId":  56808,
+                                  "Name":  "Rterm.exe",
+                                  "CreationDate":  "\/Date(1793469532527)\/"
+                              },
+                              {
+                                  "ProcessId":  20476,
+                                  "ParentProcessId":  6420,
+                                  "Name":  "Rterm.exe",
+                                  "CreationDate":  "\/Date(1793469537963)\/"
+                              }
+                          ],
+        "background_top_before":  [
+                                      {
+                                          "id":  "60584@639290660190460598",
+                                          "name":  "Rterm",
+                                          "cpu_sec":  2
+                                      }
+                                  ],
+        "background_top_after":  [
+                                     {
+                                         "id":  "20476@639290663379638509",
+                                         "name":  "Rterm",
+                                         "cpu_sec":  2
+                                     }
+                                 ],
+        "root_created_utc":  "2026-10-31T17:57:54.7535376Z",
+        "sampler_gap_polls":  1
+    }
+]

@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "C:\Users\maxth\ledgr-wt\ws3-peer-oracle\dev\bench\peer_benchmark\suite\python\record_io.py", line 112, in <module>
+    main()
+  File "C:\Users\maxth\ledgr-wt\ws3-peer-oracle\dev\bench\peer_benchmark\suite\python\record_io.py", line 56, in main
+    raise RuntimeError("Cold result retained before warm execution")
+RuntimeError: Cold result retained before warm execution

@@ -1,0 +1,26 @@
+{
+  "performance_clock": false,
+  "dense": {
+    "limit_seconds": 21600,
+    "carried_prior_seconds": 19250,
+    "balanced_headline_seconds": 146.0832328,
+    "debit_seconds": 19396.0832328
+  },
+  "scaling_sessions": {
+    "limit_seconds": 36000,
+    "carried_prior_before_current_R_window": 23275.1328305,
+    "current_R_window_seconds": 8203.7152094,
+    "debit_before_final_verification": 31478.848039899996,
+    "postprocess_review_reserve_already_in_prior": 2400,
+    "conservative_postprocess_used_before_final_verification": 2032.5698433,
+    "new_final_verification_review_precharge": 900,
+    "additional_debit_above_included_reserve": 532.5698432999998,
+    "conservative_total_debit_seconds": 32011.417883199996
+  },
+  "maintainer_curtailment": "Stop remaining N1000 ledgr repeats after active durable repetition3; keep all complete observations and operator-unrun rows. No running process terminated; no completed observation rerun.",
+  "old_main_window_import_failure_seconds_already_charged": 49.2046729,
+  "stable_PyBroker_qualification_seconds_already_charged": 23.1011415,
+  "scaling_launch_loss_upper_debit_seconds_already_charged": 490,
+  "proposed_660_minute_extension": "not used; existing600-minute limit remains",
+  "final_verification_note": "900 seconds is a conservative debit, not a performance observation; retain it even if final checks/review finish sooner. If verification exceeds it, charge the excess before closure."
+}

@@ -1,0 +1,4 @@
+C:\Users\maxth\CACHE~1\LEDGR-~1\NATIVE~1\Lib\site-packages\backtrader\cerebro.py:675: SyntaxWarning: invalid escape sequence '\*'
+  - callback(msg, \*args, \*\*kwargs)
+C:\Users\maxth\CACHE~1\LEDGR-~1\NATIVE~1\Lib\site-packages\backtrader\cerebro.py:717: SyntaxWarning: invalid escape sequence '\*'
+  - callback(data, status, \*args, \*\*kwargs)
