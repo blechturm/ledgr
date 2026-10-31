@@ -3,7 +3,7 @@
 Accepted with cut 3 revision 2 by the maintainer on 2026-10-28. This is its
 source allocation, not a second sequence. Dated amendments below own the
 current caps; the initial allocation and earlier stop records remain history. `tickets.yml` owns every dependency
-and acceptance condition. Workstream 4 implementation is in progress.
+and acceptance condition. Workstream4 is reviewed and complete; workstream5 measurement and review are in progress.
 Maintainer, 2026-10-28: explicitly allowed the concrete 1639-line cumulative
 R estimate to exceed the former 1500 allowance. The cut records an 1800-line
 cap (161 reserve), not a per-file reset. No packing or moving R logic into

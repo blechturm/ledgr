@@ -20,8 +20,10 @@ Maintainer2026-10-31 requires PMwR on every WS5 shape, adding20x23400 and
 1166x7200. The accepted quantitative-only vectorbt addition raises the matrix
 to116. Its existing Numba adapter covers native/headline/scaling/session
 clocks and memory; rotation/authoring/custom callbacks/PIT remain deferred. The original
-80-slot measured window is retained; only the six missing PMwR observations
-are added under the same cumulative budget and native contract.
+80-slot measured window is retained. Its70 non-PMwR observations combine
+with32 new balanced PMwR/vectorbt scaling observations; the10 older PMwR
+observations remain unpooled history. Session batches run actual N books
+under the same cumulative budget and native contract.
 Current workflow and clock boundaries are in [suite/protocol.md](suite/protocol.md).
 Later lanes and integrated release reruns remain pending; the legacy driver
 stays active until the replacement suite is accepted.

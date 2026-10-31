@@ -248,6 +248,20 @@ unrun; its two clocks also remain excluded. The same pins were restored to
 a task-owned copy-mode environment and native outputs were requalified.
 The combined table below retains both stopped windows and their source names.
 
+Later, vectorbt's TEMP executable disappeared after31 scaling processes
+completed. Those31 observations are retained; only the never-executed final
+stress worker ran from an identical pinned environment outside TEMP. A main
+session window then retained three complete R observations before PyBroker
+failed importing a missing dependency, before any native book. Those three
+observations are retained, and only missing cases run from the restored pins.
+The controller's retained-observation control starts zero workers and leaves
+the complete metadata unchanged. Both original failures, all unrun slots
+and elapsed charges remain in the linked local records:
+[scaling launch stop](../../records/20261031-regular-scaling-launch-stop/README.md)
+and [session import stop](../../records/20261031-main-session-import-stop/README.md).
+The filesystem losses remain unattributed. No completed observation is rerun
+or selected by its timing, and no native financial control changes.
+
 ```{r}
 if(!is.null(r$withdrawn)) {
   knitr::kable(as.data.frame(table(r$withdrawn$attempts$status)),caption="Withdrawn scaling window: original statuses")
