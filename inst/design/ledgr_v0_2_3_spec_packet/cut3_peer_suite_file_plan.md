@@ -3,7 +3,7 @@
 Accepted with cut 3 revision 2 by the maintainer on 2026-10-28. This is its
 source allocation, not a second sequence. Dated amendments below own the
 current caps; the initial allocation and earlier stop records remain history. `tickets.yml` owns every dependency
-and acceptance condition. Workstream4 is reviewed and complete; workstream5 measurement and review are in progress.
+and acceptance condition. Workstreams4 and5 are reviewed and complete; later workstreams retain their allocated scope.
 Maintainer, 2026-10-28: explicitly allowed the concrete 1639-line cumulative
 R estimate to exceed the former 1500 allowance. The cut records an 1800-line
 cap (161 reserve), not a per-file reset. No packing or moving R logic into
@@ -514,3 +514,12 @@ The standard/scaling matrix and completed peer batches stay intact. No
 worker is terminated or completed observation repeated. Native code/source
 allocations and the600-minute allowance do not change; the proposed660-minute
 extension is unnecessary. Independent WS5 review and rendered report follow.
+
+
+WS5 close,2026-10-31: independent clean-context Codex Type1 PASS at1ce7b507,
+first invocation/no corrections. Actual R1788 including62 executable Qmd
+lines +494 future =2282/2300; Python619+714 future=1333/2000; PS642/650;
+non-R Qmd266/450. Future allocations are unchanged. Report and235 complete
+processes/470 clocks preserve seven maintainer-curtailed N1000 repeats.
+The independent rerun/gut/diff, raw clocks/books/memory, restored pins and
+offline render pass. Source/product/frozen paths stay unchanged.

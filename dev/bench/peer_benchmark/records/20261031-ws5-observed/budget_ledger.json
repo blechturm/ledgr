@@ -22,5 +22,14 @@
   "stable_PyBroker_qualification_seconds_already_charged": 23.1011415,
   "scaling_launch_loss_upper_debit_seconds_already_charged": 490,
   "proposed_660_minute_extension": "not used; existing600-minute limit remains",
-  "final_verification_note": "900 seconds is a conservative debit, not a performance observation; retain it even if final checks/review finish sooner. If verification exceeds it, charge the excess before closure."
+  "final_verification_note": "900 seconds is a conservative debit, not a performance observation; retain it even if final checks/review finish sooner. If verification exceeds it, charge the excess before closure.",
+  "independent_review": {
+    "verdict": "PASS",
+    "round": 1,
+    "findings": 0,
+    "candidate": "1ce7b507",
+    "native_review_seconds_upper_bound": 150,
+    "covered_by_final_precharge": true,
+    "additional_debit_needed": false
+  }
 }

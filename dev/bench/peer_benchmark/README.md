@@ -15,7 +15,12 @@ Codex review:45 fresh processes and90 financially checked cold/warm clocks,
 five repeats for all nine workflows. Its [reviewed preliminary HTML](reports/20261030-ws4-observed/peer_suite.html)
 shows full-output durable ledgr and separate canonical ephemeral/spot-FIFO
 workflows, native disagreements, phase memory and observed background activity.
-Workstream5 scaling/stress/session measurements and review are in progress.
+Workstream5 is complete after independent Codex Type1 PASS, first round with no findings. Its
+[scaling, memory and session report](reports/20261031-ws5-observed/peer_suite.html)
+contains235 completed processes/470 checked cold/warm clocks and seven
+operator-unrun repeats. The maintainer curtailed the remaining N1000 ledgr
+repeats: durable3, ephemeral2, spot-FIFO3; assigned peers have five. Ordinary
+headline/scaling cells retain five observations, stress one descriptive case.
 Maintainer2026-10-31 requires PMwR on every WS5 shape, adding20x23400 and
 1166x7200. The accepted quantitative-only vectorbt addition raises the matrix
 to116. Its existing Numba adapter covers native/headline/scaling/session

@@ -1,6 +1,7 @@
 # WS5 scaling, stress, memory and research sessions
 
-**Candidate:** executed checks pass; independent Type1 close review pending.
+**Accepted preliminary WS5 evidence:** independent Codex Type1 PASS, round1,
+no findings. [Review](../../../../../inst/design/ledgr_v0_2_3_spec_packet/cut3_workstream5_review.md).
 Frozen product891c23c8; common unit SMA5/10 transition rule, zero costs,
 USD10,000,000 opening cash. [Protocol](../../suite/protocol.md).
 
