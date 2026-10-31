@@ -505,3 +505,12 @@ measurements, not finished books in a new timing call. Runtime/phase/source
 paths stay original, elapsed time charges only new work, and old window
 elapsed remains in the prior debit. Failed/unrun rows remain history.
 No new helper, native adapter, R line or time allowance.
+
+
+Maintainer curtailment,2026-10-31: stop remaining N1000 ledgr repeats after
+the active durable repetition3, using the existing StopFile. Retain all
+complete observations and explicit operator-unrun slots with actual counts.
+The standard/scaling matrix and completed peer batches stay intact. No
+worker is terminated or completed observation repeated. Native code/source
+allocations and the600-minute allowance do not change; the proposed660-minute
+extension is unnecessary. Independent WS5 review and rendered report follow.

@@ -141,6 +141,11 @@ Per-book progress recording and identity checks are inside the batch clock.
 A resource-censored batch reports actual returned-book counts, not requested
 counts as completions; any captured partial clocks stay excluded from medians.
 
+The maintainer curtailed the remaining ledgr N1000 repeats. Completed
+observations remain in the tables; operator-unrun rows identify that decision.
+They are not engine failures or resource-limit claims. Other assigned peers
+completed their planned session repeats.
+
 ```{r}
 session_times <- if(!is.null(times)) subset(times,arm=="warm" & grepl("_N",shape))
 if(!is.null(session_times) && nrow(session_times)) knitr::kable(data.frame(session_times[c("shape","engine","workflow")],session_times$clock_sec),digits=2)
