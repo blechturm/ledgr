@@ -383,3 +383,11 @@ checks, explicit bounded outcomes and scratch/gut/report code readable.
 No new helper file, source exclusion, packing or language transfer is planned.
 Python +45/full forecast1341 and PowerShell +45/forecast634 stay unchanged.
 Implementation and measurements may resume against the frozen product.
+
+
+WS5 pre-measurement checkpoint: actual R1628 including52 executable Qmd lines;
+unchanged remaining future494 gives2122/reserve178 under2300. Python607 plus
+future714 gives1321 under2000. PowerShell613 under650; non-R Qmd210 under450.
+Current allocated files own all session/count/partial/gut/report extensions.
+The real empty-phase fault and zero-prefix probe corrections are preserved
+in qualification evidence; no product/frozen source or detector count changed.

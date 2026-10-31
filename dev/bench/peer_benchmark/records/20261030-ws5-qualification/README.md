@@ -139,3 +139,18 @@ verification upper allowance +180 interrupted N100 upper allowance +120
 small checks/witness allowance =7985.2919911seconds. The upper allowances
 are budget debits, not measured performance observations. All subsequent
 qualifier/measured windows add actual elapsed seconds; cap36000 unchanged.
+
+The fresh complete qualification launch has an explicit source correction
+in session_qualification_source_note.json: the freeze commit initially failed
+because one new witness was unstaged, and launch proceeded before that result
+was inspected. Source22a566e3 subsequently committed exactly the already-present
+runtime bytes; no runtime source changed during the cohort. Original launch
+HEAD metadata is retained rather than rewritten. These qualification clocks
+are excluded from performance evidence. Measured windows require the source
+commit to succeed before launch. The shared baseline regression reproduces
+every stored native/workflow/control exactly, and reviewed WS4 still validates.
+
+An actual-book partial-prefix probe also exposed R paste0's nonempty result
+with a zero-length suffix. The validator now names the expected ID vector
+and uses character() for zero returned books. Executed zero-prefix acceptance
+and invented-count refusal pass; the shared scratch checker owns that case.

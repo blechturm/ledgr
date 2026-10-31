@@ -28,9 +28,9 @@ warm <- if(!is.null(times)) subset(times,arm=="warm" & shape=="500x1260")
 ```
 
 ::: {.callout-note}
-**Preliminary workstream-4 evidence.** This is the dense daily comparison,
-not the completed release suite. Scaling, portfolio, PIT, authoring and later
-release-generation runs remain visible in the required-assignment counts.
+**Preliminary peer-suite evidence.** Only lanes present in this explicit
+record have measured results. Portfolio, PIT, authoring and later release-
+generation work remain visible in the required-assignment counts.
 This artifact supports internal review; external performance claims require
 acceptance of the complete suite.
 :::
@@ -92,6 +92,71 @@ if(nrow(e)) knitr::kable(data.frame(peer=e$engine,peer_time_over_ledgr=vapply(e$
   function(engine) m[warm$engine==engine & warm$workflow=="durable","median"],numeric(1))/m[warm$engine=="ledgr" & warm$workflow=="durable","median"]),digits=2)
 ```
 
+## Scaling: instruments and pulses
+
+The daily shapes vary breadth and length. The20x23400 shape uses60 synthetic
+sessions of390 minute-end labels; this tests many pulses, not exchange-calendar
+or production intraday support. Values below are warm seconds, with actual
+repeat count, median and range. Missing peers were not assigned to that shape.
+The same named native output differences continue to govern agreement.
+
+```{r}
+geometry <- if(!is.null(times)) subset(times,arm=="warm" & shape %in% c("10x7200","1166x252","20x23400"))
+if(!is.null(geometry) && nrow(geometry)) knitr::kable(data.frame(geometry[c("shape","engine","workflow")],geometry$clock_sec),digits=2)
+```
+
+## Large stress case
+
+1166 instruments x7200 bars. One descriptive observation per workflow;
+**no precise ranking or speed ratio**. The cap is120 minutes or16 GiB of
+sampled tree private bytes. Censored outcomes remain visible below.
+
+```{r}
+stress <- if(!is.null(times)) subset(times,arm=="warm" & shape=="1166x7200")
+if(!is.null(stress) && nrow(stress)) knitr::kable(data.frame(stress[c("engine","workflow")],stress$clock_sec),digits=2)
+```
+
+<details>
+<summary>Repeated research sessions: actual batches and completion counts</summary>
+
+Each N is the number of fresh experiments **per arm**, on the same12x90
+prepared input. Cold includes preparation plus N independent books; warm
+runs another N independent books. These are measured batch totals, never
+projections from one run. Each book recalculates signals and materializes its
+workflow's required outputs. Books are retained through the batch for untimed
+exact financial reset checks; only prepared input is reused between arms.
+Per-book progress recording and identity checks are inside the batch clock.
+A resource-censored batch reports actual returned-book counts, not requested
+counts as completions; any captured partial clocks stay excluded from medians.
+
+```{r}
+session_times <- if(!is.null(times)) subset(times,arm=="warm" & grepl("_N",shape))
+if(!is.null(session_times) && nrow(session_times)) knitr::kable(data.frame(session_times[c("shape","engine","workflow")],session_times$clock_sec),digits=2)
+sessions <- if(!is.null(r$attempts)) subset(r$attempts,grepl("_N",shape))
+if(!is.null(sessions) && nrow(sessions)) knitr::kable(sessions[c("shape","engine","workflow","repetition","status","requested","completed_cold","completed_warm","elapsed_sec")],digits=2)
+```
+
+</details>
+
+<details>
+<summary>Scaling, stress and session memory</summary>
+
+Sampled process-tree private and working-set peaks in GiB, grouped by shape,
+workflow and completion status. Censored-phase samples are retained separately;
+they are lower bounds for an unfinished workload. Output retention and tracing
+affect memory, so these are workflow observations, not intrinsic engine limits.
+
+```{r}
+extra_memory <- if(nrow(r$memory)) subset(r$memory,shape!="500x1260" & phase=="warm")
+if(!is.null(extra_memory) && nrow(extra_memory)) {
+  extra_memory$status <- r$attempts$status[match(extra_memory$id,r$attempts$id)]
+  phases <- aggregate(cbind(peak_private_bytes,peak_working_set)~shape+engine+workflow+status,extra_memory,function(x) c(n=length(x),median_GiB=median(x)/2^30,min_GiB=min(x)/2^30,max_GiB=max(x)/2^30))
+  knitr::kable(data.frame(phases[1:4],private=phases$peak_private_bytes,working_set=phases$peak_working_set),digits=3)
+}
+```
+
+</details>
+
 ## Coverage so far
 
 ```{r}
@@ -107,7 +172,7 @@ between samples; missing observations are not zero memory. Working-set
 sums include shared pages and do not measure unique physical memory.
 
 ```{r}
-mem <- if(nrow(r$memory)) aggregate(cbind(peak_private_bytes,peak_working_set)~engine+workflow+phase,r$memory,
+mem <- if(nrow(r$memory)) aggregate(cbind(peak_private_bytes,peak_working_set)~engine+workflow+phase,subset(r$memory,shape=="500x1260"),
   function(x) c(sampled_runs=length(x),median_MiB=median(x)/2^20,min_MiB=min(x)/2^20,max_MiB=max(x)/2^20))
 if(!is.null(mem)) knitr::kable(merge(warm[c("engine","workflow")],
   data.frame(subset(mem,phase=="warm")[1:2],subset(mem,phase=="warm")$peak_private_bytes,
@@ -191,7 +256,7 @@ support inspection. Native data remains local; this self-contained HTML
 contains the displayed results and graphics.
 
 This dense workload does not demonstrate peer PIT equivalence. The separate
-portfolio, PIT, authoring and scaling lanes retain their own questions and
+portfolio, PIT and authoring lanes retain their own questions and
 acceptance conditions. Product optimization is outside this measurement cut.
 
 </details>

@@ -1,0 +1,15 @@
+{
+  "mode": "qualification_only",
+  "launcher_recorded_head": "baa9aba6",
+  "actual_runtime_source": "22a566e3",
+  "reason": "Freeze commit initially failed because a new witness file was unstaged; qualification launched before the failure result was inspected. Commit22a566e3 then committed exactly the already-present runtime files; no runtime bytes were edited during the cohort. Original attempts/session metadata is preserved. No qualification clock will be promoted or pooled with measured records.",
+  "runtime_files": [
+    "suite/run_suite.ps1",
+    "suite/memory.ps1",
+    "suite/run.R",
+    "suite/ledgr.R",
+    "suite/python/record_io.py",
+    "suite/python/pybroker.py",
+    "suite/r_peers/pmwr.R"
+  ]
+}

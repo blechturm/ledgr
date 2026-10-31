@@ -63,6 +63,12 @@ if(!is.null(scratch)) {
     bad <- attempts[1L,]
     bad$completed_warm <- bad$completed_warm-1L
     stopifnot(inherits(try(suite_books(bad),silent=TRUE),"try-error"))
+    partial <- attempts[1L,]
+    partial$status <- "censored"
+    partial$completed_warm <- 0L
+    books <- suite_books(attempts[1L,])
+    books$warm <- books$warm[FALSE,]
+    suite_books(partial,books)
   }
   cat("PASS: exact native scratch diff, selected peers and requested session books.\n")
 }
@@ -100,7 +106,8 @@ if(identical(dense_arg("gut"),"true")) {
     status <- system2("C:/Program Files/R/R-4.6.1/bin/x64/Rscript.exe",c("--vanilla",shQuote(file.path(here,"run.R")),
       "--engine=ledgr",paste0("--gut=",kind),paste0("--out=",shQuote(out)),
       paste0("--input=",shQuote(file.path(dense_arg("inputs"),"12x90.csv"))),
-      "--library=C:/Users/maxth/AppData/Local/Temp/ledgr-ws3-library-891c23c8"),
+      "--library=C:/Users/maxth/AppData/Local/Temp/ledgr-ws3-library-891c23c8",
+      if(identical(dense_arg("session-scratch"),"true")) "--iterations=10"),
       stdout=file.path(guts,paste0(kind,".stdout")),stderr=file.path(guts,paste0(kind,".stderr")))
     if(kind=="reuse") stopifnot(status==0L,!identical(suite_read(out)$equity,suite_read(out,"warm")$equity)) else
       stopifnot(status!=0L,any(grepl("Completed-run reuse detected",readLines(file.path(guts,paste0(kind,".stderr"))))))

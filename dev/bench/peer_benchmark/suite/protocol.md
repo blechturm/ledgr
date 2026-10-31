@@ -355,3 +355,54 @@ for new peer records only, aligning with shared timing commit0de48f7f.
 Historical stopped windows keep their original status. New attempts declare
 background_observed_v1. The existing sampler/runner/checkers implement this
 policy; no new harness or imported old execution infrastructure is introduced.
+
+
+## WS5 geometry and actual research sessions, 2026-10-31
+
+The accepted assignment CSV owns the exact four geometries and peers, plus
+three ledgr workflows on each. Scaling inputs repair low=min(low,open,close),
+then transform OHLC=100+log(price), round8 and preserve volumes/IDs. The
+funding envelope, valid OHLC, unique keys and declared dimensions were
+executed on all four actual CSVs before native outcomes. The20x23400 labels
+are exactly60 synthetic390-minute sessions14:31--21:00UTC, not product
+exchange-calendar/intraday support. Cash remains1e7 and quantities0/1.
+
+Ordinary geometries have five isolated cold/warm processes;1166x7200 has
+one descriptive process,120-minute/16GiB tree-private caps and no precise
+ranking or ratio. Sessions use unchanged raw12x90 input and N10/100/1000
+fresh experiments per arm for ledgr durable/canonical ephemeral/spot-FIFO,
+PMwR and PyBroker. Session processes have20-minute caps, five attempts where
+feasible, and the shared600-minute scaling/stress/session budget. Prior
+qualification, debugging and verification charges are retained. No automatic
+retry, projected completed counts, reduced replacement or product optimization.
+
+Each session arm executes the actual N public native calls. Every call
+recalculates indicators and materializes the declared workflow outputs.
+Only unchanged native prepared input is shared; ledgr supplies a distinct
+native book/candidate ID each time, and Python constructs a new native
+Strategy/portfolio. Explicit progress writes, identity and engine-work checks
+are inside the batch clock. All N native results stay resident until the arm
+finishes; exact within-engine financial equality is checked outside that
+clock before exporting the final native book. The other arm's results are
+released before its retained-input sample. Snapshot/run storage accumulated
+by the public durable workflow remains part of its observed session cost.
+
+Cold is launch/input/preparation plus N experiments; warm is another N
+experiments on prepared input. Neither is a multiplication-based estimate.
+Per-book CSVs retain actual returned calls/IDs, verified financial-equality
+flags after a completed arm, and positive engine seconds for every sweep
+book. Censored prefixes retain observed completion counts even when financial
+verification is unfinished; they never become complete-pair medians or ratios.
+Original partial clocks and sampled memory remain recorded with their status.
+
+All completed timed native controls must match the executed shape/reference
+controls. Scores, native fill order and balances use the same fixed bounds;
+no precision relaxation or agreement promotion is introduced. The shared
+checker reruns actual N10 books, diffs their native results, corrupts an
+observed count and runs real cash/DONE-book reuse guts. Empty phase reads are
+marked transition_unobserved, with no invented phase or memory attribution.
+
+Maintainer explicitly raised the cumulative R source cap to2300 on2026-10-31.
+Other source, time and memory caps remain unchanged. Full WS5 acceptance
+requires its independent Type1 rerun/gut/diff review; later lanes, integrated
+release generations and external-report readiness remain separate obligations.

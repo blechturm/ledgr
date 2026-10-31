@@ -178,9 +178,10 @@ suite_books <- function(a,books=NULL) {
   }),c("cold","warm"))
   for(arm in names(books)) {
     b <- books[[arm]]
+    expected_ids <- if(nrow(b)) paste0("suite_",arm,"_",sprintf("%04d",seq_len(nrow(b)))) else character()
     stopifnot(nrow(b)==a[[paste0("completed_",arm)]],nrow(b)<=requested,
       identical(as.integer(b$iteration),seq_len(nrow(b))),
-      identical(as.character(b$run_id),paste0("suite_",arm,"_",sprintf("%04d",seq_len(nrow(b))))))
+      identical(as.character(b$run_id),expected_ids))
     if(a$engine=="ledgr" && a$workflow!="durable" && nrow(b))
       stopifnot("engine_sec" %in% names(b),all(is.finite(b$engine_sec)),all(b$engine_sec>0))
     if(a$status=="complete") stopifnot(nrow(b)==requested,isTRUE(all(toupper(as.character(b$financial_identical))=="TRUE")))
@@ -262,7 +263,7 @@ suite_measure <- function(record,raw,controls,inputs,lane="headline") {
   attempts <- jsonlite::fromJSON(file.path(raw,"attempts.json"))
   stopifnot(!anyDuplicated(attempts$id),all(attempts$mode=="measure"))
   timings <- memory <- equities <- lifecycle <- list()
-  books <- list()
+  books <- partial <- list()
   shapes <- unique(attempts$shape)
   bar_inputs <- stats::setNames(lapply(shapes,function(shape) read.csv(file.path(inputs,paste0(sub("_N[0-9]+$","",shape),".csv")))),shapes)
   for(i in seq_len(nrow(attempts))) {
@@ -271,12 +272,27 @@ suite_measure <- function(record,raw,controls,inputs,lane="headline") {
     ref <- controls[controls$key==key,]
     stopifnot(nrow(ref)==1L)
     if(grepl("_N",a$shape)) books[[a$id]] <- suite_books(a)
-    if(a$status!="complete") next
+    phase_path <- file.path(raw,paste0(a$id,".phases.csv"))
+    if(file.exists(phase_path) && file.info(phase_path)$size>0) {
+    phases <- read.csv(phase_path)
+    phases$key <- key
+    phases$id <- a$id
+    phases$engine <- a$engine
+    phases$workflow <- a$workflow
+    phases$shape <- a$shape
+    memory[[length(memory)+1L]] <- phases
+    }
+    if(a$status!="complete") {
+      path <- file.path(a$directory,"timing.json")
+      if(file.exists(path)) partial[[a$id]] <- jsonlite::fromJSON(path)
+      next
+    }
     stopifnot(grepl("8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c",a$power_plan),
       a$affinity==65535)
     bars <- bar_inputs[[a$shape]]
     clocks <- jsonlite::fromJSON(file.path(a$directory,"timing.json"))
     stopifnot(identical(clocks$arm,c("cold","warm")),all(clocks$clock_sec>0))
+    if(grepl("_N",a$shape)) stopifnot(all(clocks$requested==a$requested),all(clocks$completed==a$requested))
     for(j in seq_len(nrow(clocks))) {
       clock <- clocks[j,]
       native <- suite_read(a$directory,clock$arm,a$engine)
@@ -294,13 +310,7 @@ suite_measure <- function(record,raw,controls,inputs,lane="headline") {
         shape=a$shape,repetition=a$repetition,arm=clock$arm,clock_sec=clock$clock_sec,
         iteration_sec=clock$iteration_sec,outputs=clock$outputs,native_control=actual)
     }
-    phases <- read.csv(file.path(raw,paste0(a$id,".phases.csv")))
-    phases$key <- key
-    phases$id <- a$id
-    phases$engine <- a$engine
-    phases$workflow <- a$workflow
-    phases$shape <- a$shape
-    memory[[length(memory)+1L]] <- phases
+
   }
   slots <- table(paste(attempts$shape,attempts$engine,attempts$workflow))
   required <- record$assignments[record$assignments$lane==lane,]
@@ -310,6 +320,7 @@ suite_measure <- function(record,raw,controls,inputs,lane="headline") {
   record$controls <- suite_rows(record$controls,controls)
   record$lifecycle <- c(record$lifecycle,lifecycle)
   record$books <- c(record$books,books)
+  record$partial_clocks <- c(record$partial_clocks,partial)
   record$timings <- suite_rows(record$timings,do.call(rbind,timings))
   record$memory <- suite_rows(record$memory,do.call(rbind,memory))
   record$comparisons <- suite_rows(record$comparisons,attr(controls,"comparisons"))
