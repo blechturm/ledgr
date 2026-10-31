@@ -406,3 +406,27 @@ Maintainer explicitly raised the cumulative R source cap to2300 on2026-10-31.
 Other source, time and memory caps remain unchanged. Full WS5 acceptance
 requires its independent Type1 rerun/gut/diff review; later lanes, integrated
 release generations and external-report readiness remain separate obligations.
+
+
+## WS5 executed cold-capture correction
+
+The b385551e measurement window was deliberately stopped after an actual
+worker inspection showed the Python post-batch loop retaining a cold-result
+reference into warm. Backtrader's pinned metabase.findowner also reads caller
+frame locals; simple del alone left cached references resident on Python3.12.
+The worker now deletes every result/loop reference and synchronizes locals
+outside the clock. Its --probe retention control proves the actual cold
+equity object is gone before warm; --probe retention-gut deliberately keeps
+it and must fail. Shared D3 owns this lifecycle check; native strategies,
+prices, input data, targets, fees and financial oracles do not change.
+
+The defective window's entire actual clock/status set is preserved and
+excluded, not pooled or selected by runtime. Its existing no-overwrite guard
+was used to stop before the next native workload, with an explicit executor
+note; current work finished naturally and no process was killed. This is
+an executor stop before work, not a native framework limitation. Corrected
+measurements require a successfully committed source and the same600-minute
+cumulative budget, including the stopped window's elapsed time. The shared
+runner now accepts -StopFile <absolute-path>: an operator-created file stops
+new workers after the current one and persists all remaining unrun slots,
+without an artificial failure or terminating processes. It never auto-resumes.

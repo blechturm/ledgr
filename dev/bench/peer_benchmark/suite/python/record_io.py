@@ -19,7 +19,7 @@ def main():
         parser.add_argument("--" + key, required=True)
     parser.add_argument("--trace", action="store_true")
     parser.add_argument("--iterations", type=int, default=1)
-    parser.add_argument("--probe", choices=["terminal"])
+    parser.add_argument("--probe", choices=["terminal", "retention", "retention-gut"])
     args = parser.parse_args()
     if args.iterations < 1:
         parser.error("iterations must be positive")
@@ -49,6 +49,11 @@ def main():
         if arm == "warm":
             import gc
             gc.collect()
+            if args.probe in ("retention", "retention-gut"):
+                retained = cold_equity() is not None
+                (out / "retention_probe.json").write_text(json.dumps(dict(cold_capture_retained=retained)), encoding="utf-8")
+                if retained:
+                    raise RuntimeError("Cold result retained before warm execution")
             phase("retained")
             time.sleep(0.6)
         phase(arm)
@@ -88,7 +93,14 @@ def main():
             if frame is not None:
                 frame.to_csv(out / (arm+"_"+name+".csv"), index=False, float_format="%.17g")
         # Serialization is outside the clock; no indicator payload or old book enters warm.
-        del result, results
+        if arm == "cold" and args.probe in ("retention", "retention-gut"):
+            import weakref
+            cold_equity = weakref.ref(result["equity"])
+            if args.probe == "retention-gut":
+                kept_cold = result
+        del result, results, native, frame
+        # Backtrader inspects caller frames; refresh its cached locals after deletion.
+        locals()
     phase("complete")
     (out / "timing.json").write_text(json.dumps(times, indent=2), encoding="utf-8")
     import importlib.metadata as metadata

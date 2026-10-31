@@ -112,7 +112,16 @@ if(identical(dense_arg("gut"),"true")) {
     if(kind=="reuse") stopifnot(status==0L,!identical(suite_read(out)$equity,suite_read(out,"warm")$equity)) else
       stopifnot(status!=0L,any(grepl("Completed-run reuse detected",readLines(file.path(guts,paste0(kind,".stderr"))))))
   }
-  cat("PASS: changed fill with unchanged equity; false equivalence; wrong record; omitted peer; insufficient-repeat ratio; actual cash and completed-run reuse detected.\n")
+  for(kind in c("retention","retention-gut")) {
+    status <- system2(dense_arg("python","C:/Users/maxth/AppData/Local/Temp/ledgr-peer-suite-cut3-python/Scripts/python.exe"),
+      c(shQuote(file.path(here,"python/record_io.py")),"--engine=backtrader",paste0("--probe=",kind),
+        paste0("--input=",shQuote(file.path(dense_arg("inputs"),"12x90.csv"))),
+        paste0("--out=",shQuote(file.path(guts,kind))),paste0("--launch=",format(as.numeric(Sys.time()),scientific=FALSE,digits=16))),
+      stdout=file.path(guts,paste0(kind,".stdout")),stderr=file.path(guts,paste0(kind,".stderr")))
+    observed <- jsonlite::fromJSON(file.path(guts,kind,"retention_probe.json"))
+    stopifnot(status==if(kind=="retention") 0L else 1L,identical(observed$cold_capture_retained,kind=="retention-gut"))
+  }
+  cat("PASS: changed fill with unchanged equity; false equivalence; wrong record; omitted peer; insufficient-repeat ratio; actual cash/DONE reuse and Python cold-capture lifetime detected.\n")
 }
 
 stopifnot(identical(before,dense_scope(root)))

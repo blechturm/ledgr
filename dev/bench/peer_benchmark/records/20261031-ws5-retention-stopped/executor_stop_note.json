@@ -1,0 +1,9 @@
+{
+  "reason": "confirmed Python last-cold-result retention violates the declared warm memory boundary",
+  "stop_method": "Reserve the next unstarted output directory; the existing no-overwrite guard exits before native work, then the controller persists failed/unrun slots and exits. Current worker finishes naturally. No process is killed.",
+  "marker_case": "1166x252_ledgr_ephemeral_01",
+  "actual_defect_probe": "C:/Users/maxth/AppData/Local/Temp/ledgr-peer-ws5-python-retention-before-20261031/retained_reference.json",
+  "source": "b385551e",
+  "performance_admissible": false,
+  "interpretation": "Intentional executor-requested stop before work, not a native framework failure. Entire defective-source window remains non-promoted; original metadata/clocks are preserved."
+}

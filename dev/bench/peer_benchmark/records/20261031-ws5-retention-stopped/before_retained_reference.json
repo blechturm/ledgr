@@ -1,0 +1,9 @@
+[
+  {
+    "arm": "warm",
+    "cold_native_dict_retained": true,
+    "cold_equity_rows": 90,
+    "result_name_present": false,
+    "results_name_present": false
+  }
+]

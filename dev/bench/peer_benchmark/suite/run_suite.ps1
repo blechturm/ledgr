@@ -4,6 +4,7 @@ param(
   [ValidateSet('dense','scaling','sessions')][string]$Lane='dense',
   [string]$QualifyShape='12x90',
   [double]$PriorLaneSeconds=0,
+  [string]$StopFile='',
   [ValidateSet(14400,21600)][int]$DenseBudgetSeconds=14400,
   [ValidateSet('none','vectorbt')][string]$DiagnosticPair='none',
   [string[]]$OnlyEngines=@(),
@@ -108,6 +109,7 @@ foreach ($shape in $shapes) {
         started_utc=[DateTime]::UtcNow.ToString('o'); sampler_interval_ms=250; host_policy='background_observed_v1';
         other_R_before=@(); other_R_during=@(); other_R_after=@(); background_top_before=@(); background_top_after=@();
         root_created_utc=''; sampler_gap_polls=0 }
+      if ($StopFile -and (Test-Path -LiteralPath $StopFile)) { $stopWindow=$true; $stopReason='executor_requested_stop' }
       if ($stopWindow -or $censored.ContainsKey($shape+':'+$engine) -or ($PriorLaneSeconds+$batch.Elapsed.TotalSeconds) -ge $budget) {
         $a.status='unrun_after_'+$stopReason
         $attempts.Add($a)

@@ -391,3 +391,22 @@ future714 gives1321 under2000. PowerShell613 under650; non-R Qmd210 under450.
 Current allocated files own all session/count/partial/gut/report extensions.
 The real empty-phase fault and zero-prefix probe corrections are preserved
 in qualification evidence; no product/frozen source or detector count changed.
+
+
+WS5 cold-capture correction,2026-10-31: actual-worker inspection found a
+Python cold capture retained by the post-batch validation loop and cached
+frame locals. A stopped b385551e measurement window is retained in full;
+no clock is promoted. Allocate another12 R lines in existing suite/check.R
+for the shared D3 actual-worker weak-reference control/gut; existing
+record_io.py +15 Python lines stays within its additional45 allocation.
+run_suite.ps1 +2 lines supports an explicit after-current-worker StopFile,
+within the existing additional45 PS allocation. No product, fixture,
+financial bound or native recipe changes. R forecast remains below2300;
+actual counts are recorded again after the exercised correction.
+
+The retention stop preserves26 completed/one explicit before-work stop/53
+unrun slots, with no promoted clocks or killed process. The control/gut is
+executed against the actual worker; source cleanup is outside timed native
+calls. Corrected measurement starts from a new committed source and charges
+the stopped window plus120 correction seconds. See records/20261031-ws5-
+retention-stopped/README.md; native inputs/economics/controls stay unchanged.
