@@ -26,3 +26,14 @@ Budget: prior13291.3655706 + stopped elapsed566.1472224 +120
 correction/check allowance =13977.5127930/36000 seconds. The earlier2400-second
 processing/review reserve remains included. A complete corrected-source
 measurement is required; there is no outlier selection or rehabilitation.
+
+
+Corrected-source verification at e3a3f311: full fresh five-workflow N10
+scratch diff is empty; all cash/DONE/count/partial-prefix and cold-capture
+lifetime guts pass. Actual Backtrader before/after financial diff is empty;
+both corrected PyBroker N10 arms match the existing baseline control exactly.
+The shared retention control reports false, the intentional retention gut
+reports true and fails before warm. The explicit StopFile test records one
+unrun slot with root_pid0 and starts no native process. The old N1000 native
+financial qualification remains valid: cleanup changes no public backtest
+call, signal or required result. Its qualification clocks were never promoted.

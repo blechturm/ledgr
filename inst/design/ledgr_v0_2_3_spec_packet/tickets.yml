@@ -1022,7 +1022,8 @@ tickets:
       - "Every assigned shape/stress/session has raw measured or explicitly bounded status, native controls and memory/clock provenance."
       - "No changed trades, geometry, projected counts or censored runtime becomes an equivalence speed ratio."
       - "Independent workstream 5 review accepts the lane and report; no useful ledgr shape silently vanishes."
-    evidence: []
+    evidence:
+      - "b385551e scaling window withdrawn for an executed Python cold-capture lifecycle defect:26 completed/one explicit executor stop before work/53 unrun; all52 clocks preserved and excluded. No process killed. records/20261031-ws5-retention-stopped records the actual worker probe, strict empty before/after financial diff, corrected full N10 scratch/reuse/count/retention guts and explicit zero-worker StopFile outcome. e3a3f311 fixes result/loop and cached-frame-local references outside the clock, without native economic changes. Corrected-window debit13977.5127930/36000 includes the whole stopped window and120 correction seconds; review reserve remains included. No time-selected subset or old clock is promoted."
   - id: "LDG-3146"
     title: "Qualify ledgr and PyBroker top-five rotation"
     workstream: 6

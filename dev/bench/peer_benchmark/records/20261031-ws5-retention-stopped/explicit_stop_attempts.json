@@ -1,0 +1,44 @@
+[
+    {
+        "id":  "12x90_N10_pmwr_01",
+        "engine":  "pmwr",
+        "workflow":  "durable",
+        "shape":  "12x90_N10",
+        "repetition":  1,
+        "mode":  "qualify",
+        "requested":  10,
+        "completed_cold":  0,
+        "completed_warm":  0,
+        "status":  "unrun_after_executor_requested_stop",
+        "directory":  "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-stop-control-20261031\\12x90_N10_pmwr_01",
+        "exit_code":  -1,
+        "power_plan":  "",
+        "affinity":  0,
+        "background_before":  0,
+        "background_after":  0,
+        "elapsed_sec":  0,
+        "root_pid":  0,
+        "source_product":  "891c23c8",
+        "harness_revision":  "e3a3f311c267698e4c26714f985909ebbbde9166",
+        "started_utc":  "2026-10-31T13:00:54.4964859Z",
+        "sampler_interval_ms":  250,
+        "host_policy":  "background_observed_v1",
+        "other_R_before":  [
+
+                           ],
+        "other_R_during":  [
+
+                           ],
+        "other_R_after":  [
+
+                          ],
+        "background_top_before":  [
+
+                                  ],
+        "background_top_after":  [
+
+                                 ],
+        "root_created_utc":  "",
+        "sampler_gap_polls":  0
+    }
+]
