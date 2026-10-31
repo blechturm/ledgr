@@ -1,0 +1,26 @@
+{
+  "original": "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-paired-scaling-measured-20261031",
+  "original_launch_error": {
+    "source_product": "891c23c8",
+    "error": "The system cannot find the file specified",
+    "persisted_attempts": 31,
+    "current_id": "paired_1166x7200_vectorbt_01",
+    "phase": "harness",
+    "stack": "at <ScriptBlock>, C:\\Users\\maxth\\ledgr-wt\\ws3-peer-oracle\\dev\\bench\\peer_benchmark\\suite\\run_suite.ps1: line 157"
+  },
+  "original_budget_debit_upper_sec": 490,
+  "missing_case": "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-missing-vectorbt-stress-measured-20261031",
+  "missing_case_session": {
+    "mode": "measure",
+    "elapsed_sec": 74.4944525,
+    "budget_sec": 36000,
+    "source_product": "891c23c8",
+    "stopped": false,
+    "host_policy": "background_observed_v1",
+    "prior_lane_sec": 22013.4349273,
+    "repetitions": 5,
+    "threads": "OMP=1;OPENBLAS=1;MKL=1;NUMEXPR=1",
+    "lane": "scaling"
+  },
+  "rule": "All31 completed cases kept; only the never-executed final worker is added. Native directories/source/memory phase files unchanged."
+}
