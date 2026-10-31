@@ -17,7 +17,9 @@ shows full-output durable ledgr and separate canonical ephemeral/spot-FIFO
 workflows, native disagreements, phase memory and observed background activity.
 Workstream5 scaling/stress/session measurements and review are in progress.
 Maintainer2026-10-31 requires PMwR on every WS5 shape, adding20x23400 and
-1166x7200 and raising the required assignment matrix to107. The original
+1166x7200. The accepted quantitative-only vectorbt addition raises the matrix
+to116. Its existing Numba adapter covers native/headline/scaling/session
+clocks and memory; rotation/authoring/custom callbacks/PIT remain deferred. The original
 80-slot measured window is retained; only the six missing PMwR observations
 are added under the same cumulative budget and native contract.
 Current workflow and clock boundaries are in [suite/protocol.md](suite/protocol.md).

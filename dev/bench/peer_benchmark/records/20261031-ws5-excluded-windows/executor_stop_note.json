@@ -1,0 +1,8 @@
+{
+  "performance_admissible": false,
+  "reason": "Two stopped source/environment windows; all54 captured clocks excluded. Original records retained separately.",
+  "sources": [
+    "20261031-ws5-retention-stopped",
+    "20261031-regular-pair-stopped-env"
+  ]
+}

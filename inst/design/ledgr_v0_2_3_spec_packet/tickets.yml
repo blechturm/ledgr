@@ -406,7 +406,7 @@ cuts:
     out_of_scope: >-
       Product execution/API/contracts/identity/precision/economics/RNG changes; private lake;
       memory placement/worker defaults; intraday/exchange-calendar product support;
-      vectorbt/LEAN; forced six-peer trade equivalence; publication; generic provenance
+      vectorbt rotation/authoring/custom callbacks/PIT; LEAN; forced peer trade equivalence; publication; generic provenance
       frameworks. Oracle 2499dc58 and baseline 9137a722 remain immutable. A0 remains
       independent, and the old peer driver stays maintained until accepted replacement
       coverage/retirement.
@@ -1002,7 +1002,7 @@ tickets:
   - id: "LDG-3144"
     title: "Qualify geometry and repeated native research sessions"
     workstream: 5
-    status: "open"
+    status: "complete"
     priority: "P0"
     effort: "M"
     dependencies: ["LDG-3143"]
@@ -1032,6 +1032,7 @@ tickets:
       - "2026-10-31: existing native financial functions verify all20 geometry workflows: cold/warm fields and controls identical; all eight reduced-output ledgr observations exactly match durable retained equity/closed-trade PnL. Committed per-shape controls/comparisons retain Backtrader trade/balance agreement and PMwR/PyBroker decision-only classifications under unchanged bounds. No new timing window; session/report/measurement/checker implementation is stopped by the concrete2112 R forecast pending proposed2300-cap disposition. Maintainer resumed the host-deferred work; this stop concerns the accepted source budget, not background activity. WS5 stays open."
       - "Qualification complete2026-10-31: corrected full session cohort15/15 processes, actual N10/100/1000 books per cold/warm arm for all five workflows; native controls match the original independent-book reference. session_books/ and session_controls.rds retain actual evidence, not projected counts. Fresh N10 scratch exact diff and actual cash/DONE reuse/count/partial-prefix guts pass; real128MiB child-specific allocation/affinity witness passes. Historical observer failures and the qualification source-note mistake remain excluded and explicit. Qualification is executed completion, not independent workstream acceptance; LDG-3145 and WS5 review remain pending."
       - "2026-10-31: qualification reopened only for the maintainer-added PMwR20x23400/1166x7200 rows; previous20 geometry and15 session qualifications remain exact and retained. Tiny PMwR shape-selector fork completes normally; no new large clocks or full added qualification claimed yet."
+      - "Regular pair qualification complete2026-10-31:18 native processes, nine cases including actual N10/100/1000 per arm; every native cold/warm diff empty and changed-fill gut detected. All nine paired cash/equity/holdings/decisions and fill keys/quantities match exactly, dollar differences0; reported prices remain different. records/20261031-regular-pair-qualification-2 freezes controls, actual paths, valid historical PMwR clocks unpooled and116-assignment seed. First checker trace-reference error retained separately; no native value/oracle changed. New environment requalification and independent WS5 review remain separately recorded. Qualification completion is execution, not workstream acceptance."
   - id: "LDG-3145"
     title: "Measure scaling, stress, memory and sessions"
     workstream: 5
@@ -1055,6 +1056,7 @@ tickets:
       - "Independent workstream 5 review accepts the lane and report; no useful ledgr shape silently vanishes."
     evidence:
       - "b385551e scaling window withdrawn for an executed Python cold-capture lifecycle defect:26 completed/one explicit executor stop before work/53 unrun; all52 clocks preserved and excluded. No process killed. records/20261031-ws5-retention-stopped records the actual worker probe, strict empty before/after financial diff, corrected full N10 scratch/reuse/count/retention guts and explicit zero-worker StopFile outcome. e3a3f311 fixes result/loop and cached-frame-local references outside the clock, without native economic changes. Corrected-window debit13977.5127930/36000 includes the whole stopped window and120 correction seconds; review reserve remains included. No time-selected subset or old clock is promoted."
+      - "First regular-pair timing window dd6a91e9 stopped before vectorbt native execution: previously qualified environment lost six.py/METADATA. One completed PMwR/one import failure/eight unrun; both clocks excluded, records/20261031-regular-pair-stopped-env. Same70 pins restored offline with copy-mode to task-owned environment; actual small native diff/same-bar gut pass. No native code/value/bound or cap changes; full headline requalification precedes a new controlled source cohort. Dense debit19051.3475228 before recovery checks; no automatic or timing-selected retry. Aggregate excluded-window data retains both90 statuses/54 clocks for the final report."
   - id: "LDG-3146"
     title: "Qualify ledgr and PyBroker top-five rotation"
     workstream: 6

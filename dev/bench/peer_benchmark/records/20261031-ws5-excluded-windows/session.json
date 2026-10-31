@@ -1,0 +1,32 @@
+[
+  {
+    "window": "20261031-ws5-retention-stopped",
+    "session": {
+      "mode": "measure",
+      "elapsed_sec": 566.1472223999999,
+      "budget_sec": 36000,
+      "source_product": "891c23c8",
+      "stopped": true,
+      "host_policy": "background_observed_v1",
+      "prior_lane_sec": 13291.3655706,
+      "repetitions": 5,
+      "threads": "OMP=1;OPENBLAS=1;MKL=1;NUMEXPR=1",
+      "lane": "scaling"
+    }
+  },
+  {
+    "window": "20261031-regular-pair-stopped-env",
+    "session": {
+      "mode": "measure",
+      "elapsed_sec": 17.0157293,
+      "budget_sec": 21600,
+      "source_product": "891c23c8",
+      "stopped": true,
+      "host_policy": "background_observed_v1",
+      "prior_lane_sec": 19034.3317935,
+      "repetitions": 5,
+      "threads": "OMP=1;OPENBLAS=1;MKL=1;NUMEXPR=1",
+      "lane": "dense"
+    }
+  }
+]

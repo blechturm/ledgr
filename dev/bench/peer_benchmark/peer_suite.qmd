@@ -241,6 +241,13 @@ none of its52 clocks enters the tables above. Result-reference cleanup was
 corrected before a wholly new window; no clock was selected by its speed.
 The following original clocks are excluded evidence, not framework failures.
 
+A separate first regular-pair headline attempt stopped before vectorbt's
+native run because its previously qualified environment lost a dependency.
+One PMwR process completed, vectorbt's import failed and eight slots stayed
+unrun; its two clocks also remain excluded. The same pins were restored to
+a task-owned copy-mode environment and native outputs were requalified.
+The combined table below retains both stopped windows and their source names.
+
 ```{r}
 if(!is.null(r$withdrawn)) {
   knitr::kable(as.data.frame(table(r$withdrawn$attempts$status)),caption="Withdrawn scaling window: original statuses")
