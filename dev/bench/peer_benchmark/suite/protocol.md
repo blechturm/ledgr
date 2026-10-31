@@ -430,3 +430,20 @@ cumulative budget, including the stopped window's elapsed time. The shared
 runner now accepts -StopFile <absolute-path>: an operator-created file stops
 new workers after the current one and persists all remaining unrun slots,
 without an artificial failure or terminating processes. It never auto-resumes.
+
+
+## Maintainer-amended PMwR coverage, 2026-10-31
+
+PMwR is required on every WS5 shape. Add20x23400 and1166x7200 to the
+assignment CSV (107 required rows). Use -Lane scaling -OnlyEngines pmwr
+-OnlyShapes '20x23400,1166x7200': first qualify, then measure five ordinary
+processes and one descriptive stress process, with unchanged cold/warm
+outputs, pinned adapter, inputs, host/sampler rules and resource bounds.
+Both windows charge the existing600-minute ledger. The original in-flight
+80-slot window remains intact; the six new measured assignments retain
+their own source/window and are collected together without overlapping IDs.
+suite/pmwr_shapes.R compares qualification to executed ledgr references
+under unchanged numeric bounds and freezes PMwR's exact native financial
+controls before measurement. A changed fill with unchanged equity must fail.
+Launch after the current measured window to avoid self-contention. All
+other shapes already have required PMwR measurements or session assignments.

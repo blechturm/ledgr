@@ -260,7 +260,7 @@ suite_control <- function(native,bars,engine,workflow="durable") {
   digest::digest(list(equity=equity,closed_trades=trades),algo="sha256")
 }
 suite_measure <- function(record,raw,controls,inputs,lane="headline") {
-  attempts <- jsonlite::fromJSON(file.path(raw,"attempts.json"))
+  attempts <- do.call(rbind,lapply(raw,function(path) jsonlite::fromJSON(file.path(path,"attempts.json"))))
   stopifnot(!anyDuplicated(attempts$id),all(attempts$mode=="measure"))
   timings <- memory <- equities <- lifecycle <- list()
   books <- partial <- list()
@@ -272,7 +272,7 @@ suite_measure <- function(record,raw,controls,inputs,lane="headline") {
     ref <- controls[controls$key==key,]
     stopifnot(nrow(ref)==1L)
     if(grepl("_N",a$shape)) books[[a$id]] <- suite_books(a)
-    phase_path <- file.path(raw,paste0(a$id,".phases.csv"))
+    phase_path <- file.path(dirname(a$directory),paste0(a$id,".phases.csv"))
     if(file.exists(phase_path) && file.info(phase_path)$size>0) {
     phases <- read.csv(phase_path)
     phases$key <- key

@@ -5,6 +5,7 @@ param(
   [string]$QualifyShape='12x90',
   [double]$PriorLaneSeconds=0,
   [string]$StopFile='',
+  [string]$OnlyShapes='',
   [ValidateSet(14400,21600)][int]$DenseBudgetSeconds=14400,
   [ValidateSet('none','vectorbt')][string]$DiagnosticPair='none',
   [string[]]$OnlyEngines=@(),
@@ -64,9 +65,10 @@ if ($Lane -eq 'scaling') { $shapes=@('10x7200','1166x252','20x23400','1166x7200'
 if ($Lane -eq 'sessions') {
   $shapes=if ($PSBoundParameters.ContainsKey('QualifyShape')) { @($QualifyShape) } else { @('12x90_N10','12x90_N100','12x90_N1000') }
 }
+if ($OnlyShapes) { $shapes=@($OnlyShapes -split ',') }
 $assignments=@{
   '10x7200'=@('ledgr','pmwr','backtrader'); '1166x252'=@('ledgr','pmwr','pybroker');
-  '20x23400'=@('ledgr','backtrader','pybroker'); '1166x7200'=@('ledgr','backtrader','pybroker')
+  '20x23400'=@('ledgr','backtrader','pybroker','pmwr'); '1166x7200'=@('ledgr','backtrader','pybroker','pmwr')
 }
 $Root=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../../..'))
 $HarnessRevision=(& 'C:/Program Files/Git/cmd/git.exe' -C $Root rev-parse HEAD).Trim()

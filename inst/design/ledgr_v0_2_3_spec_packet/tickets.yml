@@ -268,6 +268,18 @@ cuts:
       Probes: records/20261030-host-guard; actual idle-R pre/post runner paths
       complete all ten processes and20 financial controls match the frozen
       PMwR control. Power/affinity and economic/repeat corruptions still fail.
+    pmwr_shape_amendment: >-
+      Maintainer,2026-10-31: PMwR must run on every WS5 shape. Add20x23400
+      (five ordinary processes) and1166x7200 (one descriptive stress process),
+      raising required assignments105 to107. Existing PMwR geometry/session
+      assignments stay unchanged. Qualify the additions against frozen native
+      ledgr references before timing, using the unchanged native PMwR adapter,
+      inputs, result scope, numeric bounds, host/sampler policy and cumulative
+      600-minute budget. The in-flight80-slot d68ac43d window remains intact;
+      six disjoint new observations retain their own committed source and raw
+      window. No covered case is rerun or replaced. File-plan allocation adds
+      at most75 R/3 PS lines; forecast stays within2300/650. Independent WS5
+      review includes the amended107-assignment denominator and both additions.
     fixture_amendment: >-
       Maintainer accepted on 2026-10-28 after native qualification exposed snapshot
       normalization: common peer inputs round OHLC and volume to eight decimal places once
@@ -388,8 +400,8 @@ cuts:
       headline_500x1260: [ledgr, quantstrat, PMwR, backtrader, bt, zipline-reloaded, PyBroker]
       scaling_10x7200: [ledgr, PMwR, backtrader]
       scaling_1166x252: [ledgr, PMwR, PyBroker]
-      geometry_20x23400: [ledgr, backtrader, PyBroker]
-      stress_1166x7200: [ledgr, backtrader, PyBroker]
+      geometry_20x23400: [ledgr, backtrader, PyBroker, PMwR]
+      stress_1166x7200: [ledgr, backtrader, PyBroker, PMwR]
       sessions_12x90_N10_N100_N1000: [ledgr, PMwR, PyBroker]
       portfolio_30x504_top5: [ledgr, PyBroker]
       pit_factual_and_survivors: [ledgr]
@@ -454,6 +466,7 @@ workstreams:
     cut: 3
     status: "open"
     source_budget_disposition: "2026-10-31: maintainer explicitly accepted cumulative2300 R lines. Prior forecast stop resolved. Refined allocated completion200 plus existing1498 and unchanged future494 gives2192/reserve108. All other language/host/time budgets and semantic checks remain unchanged; proceed to WS5 completion and independent review."
+    pmwr_shape_amendment: "2026-10-31: maintainer requires PMwR on every WS5 shape, including previously omitted20x23400 and1166x7200. Original window stays intact; execute native qualification and disjoint five-repeat ordinary/one-observation stress additions before closing LDG3144/3145. Required assignment denominator becomes107; no other budget or policy changes."
     maintainer_resume: "2026-10-31: finish WS5, including deferred measurements and session tests, against the frozen installed product while development proceeds in parallel. Prior host hold is lifted; background activity is observed, not a refusal reason. Unrelated processes stay untouched."
     source_budget_stop: "2026-10-31: actual R1498; concrete remaining WS5 allocation120 plus unchanged future494 gives2112, above accepted2000. cut3_peer_suite_file_plan.md records the file-level proposal and request for2300/reserve188. No new executable helper/source or timing window authored/launched; existing native financial projections have checked all20 saved geometry workflows successfully. Await maintainer budget disposition, not a host-idleness veto."
     maintainer_hold: "2026-10-30: finish only the active single-observation geometry run at c6e0e9a0, including Backtrader and PyBroker stress cases, then release the host. Repeated measurements and all session tests are deferred until the maintainer resumes them. WS5 and LDG-3144 remain open; LDG-3145 is not started. No completion or performance-ratio claim follows from these qualification clocks."
@@ -972,7 +985,7 @@ tickets:
   - id: "LDG-3144"
     title: "Qualify geometry and repeated native research sessions"
     workstream: 5
-    status: "complete"
+    status: "open"
     priority: "P0"
     effort: "M"
     dependencies: ["LDG-3143"]
@@ -1001,6 +1014,7 @@ tickets:
       - "2026-10-30: c6e0e9a0 single-observation geometry execution completed20/20 processes and40 finite positive cold/warm clocks, all terminal phases complete, no failures/censors/unrun. records/20261030-ws5-qualification/geometry_* retains actual runner metadata, clock/phase projections and timing hashes; full native/raw samples remain in the named TEMP directory. Financial geometry comparisons and independent WS5 review remain pending. Maintainer deferred all repeats and session tests; runner exited and no follow-on benchmark was launched. WS5/LDG-3144 remain open and LDG-3145 is not started."
       - "2026-10-31: existing native financial functions verify all20 geometry workflows: cold/warm fields and controls identical; all eight reduced-output ledgr observations exactly match durable retained equity/closed-trade PnL. Committed per-shape controls/comparisons retain Backtrader trade/balance agreement and PMwR/PyBroker decision-only classifications under unchanged bounds. No new timing window; session/report/measurement/checker implementation is stopped by the concrete2112 R forecast pending proposed2300-cap disposition. Maintainer resumed the host-deferred work; this stop concerns the accepted source budget, not background activity. WS5 stays open."
       - "Qualification complete2026-10-31: corrected full session cohort15/15 processes, actual N10/100/1000 books per cold/warm arm for all five workflows; native controls match the original independent-book reference. session_books/ and session_controls.rds retain actual evidence, not projected counts. Fresh N10 scratch exact diff and actual cash/DONE reuse/count/partial-prefix guts pass; real128MiB child-specific allocation/affinity witness passes. Historical observer failures and the qualification source-note mistake remain excluded and explicit. Qualification is executed completion, not independent workstream acceptance; LDG-3145 and WS5 review remain pending."
+      - "2026-10-31: qualification reopened only for the maintainer-added PMwR20x23400/1166x7200 rows; previous20 geometry and15 session qualifications remain exact and retained. Tiny PMwR shape-selector fork completes normally; no new large clocks or full added qualification claimed yet."
   - id: "LDG-3145"
     title: "Measure scaling, stress, memory and sessions"
     workstream: 5

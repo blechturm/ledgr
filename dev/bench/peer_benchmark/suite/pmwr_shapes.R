@@ -1,0 +1,51 @@
+# Additional PMwR geometry qualification; shared native comparator and D1 gut.
+file <- sub("^--file=","",grep("^--file=",commandArgs(FALSE),value=TRUE)[1L])
+here <- dirname(normalizePath(file,winslash="/"))
+source(file.path(here,"../dense/native.R"))
+source(file.path(here,"records.R"),chdir=TRUE)
+root <- normalizePath(file.path(here,"../../../.."),winslash="/")
+before <- dense_scope(root)
+raw <- dense_arg("qualification")
+out <- dense_arg("out")
+stopifnot(!dir.exists(out))
+dir.create(out,recursive=TRUE)
+a <- jsonlite::fromJSON(file.path(raw,"attempts.json"))
+stopifnot(nrow(a)==2L,setequal(a$shape,c("20x23400","1166x7200")),
+  all(a$engine=="pmwr"),all(a$workflow=="durable"),all(a$mode=="qualify"),all(a$status=="complete"))
+prior <- readRDS(dense_arg("prior-controls"))
+comparisons <- attr(prior,"comparisons")
+added <- diffs <- list()
+for(i in seq_len(nrow(a))) {
+  shape <- a$shape[i]
+  bars <- read.csv(file.path(dense_arg("inputs"),paste0(shape,".csv")))
+  reference <- suite_read(file.path(dense_arg("reference"),paste0(shape,"_ledgr_01")))
+  key <- paste("scaling",shape,"ledgr","durable",sep=":")
+  stopifnot(identical(suite_control(reference,bars,"ledgr"),prior$control[match(key,prior$key)]))
+  cold <- suite_read(a$directory[i],engine="pmwr")
+  warm <- suite_read(a$directory[i],"warm","pmwr")
+  diff <- dense_diff(cold,warm,"pmwr")
+  write.csv(diff,file.path(out,paste0(shape,"_diff.csv")),row.names=FALSE)
+  stopifnot(nrow(diff)==0L)
+  comparison <- data.frame(engine="pmwr",shape=shape,suite_compare(reference,cold,bars,"pmwr"),ratio_eligible=FALSE)
+  write.csv(comparison,file.path(out,paste0(shape,"_comparisons.csv")),row.names=FALSE)
+  comparisons <- suite_rows(comparisons,comparison)
+  control <- suite_control(cold,bars,"pmwr")
+  added[[i]] <- data.frame(key=paste("scaling",shape,"pmwr","durable",sep=":"),control=control)
+  bad <- cold
+  bad$fills$qty[1L] <- bad$fills$qty[1L]+1
+  gut <- dense_diff(cold,bad,"pmwr")
+  stopifnot(identical(cold$equity,bad$equity),nrow(gut)>0L,
+    !identical(control,suite_control(bad,bars,"pmwr")))
+  write.csv(gut,file.path(out,paste0(shape,"_gut.csv")),row.names=FALSE)
+  diffs[[i]] <- data.frame(shape=shape,differences=nrow(diff),changed_fill_detected=nrow(gut)>0L)
+  rm(bars,reference,cold,warm,bad)
+  invisible(gc())
+}
+controls <- suite_rows(prior,do.call(rbind,added))
+attr(controls,"comparisons") <- comparisons
+stopifnot(!anyDuplicated(controls$key),nrow(controls)==22L)
+saveRDS(controls,file.path(out,"controls.rds"),version=3L)
+write.csv(do.call(rbind,diffs),file.path(out,"checks.csv"),row.names=FALSE)
+file.copy(file.path(raw,c("attempts.json","session.json")),out)
+stopifnot(identical(before,dense_scope(root)))
+cat("PASS: both added PMwR shapes, exact native cold/warm diff and changed-fill gut.\n")

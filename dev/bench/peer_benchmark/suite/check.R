@@ -12,7 +12,8 @@ if(!is.null(dense_arg("qualification")) || !is.null(dense_arg("append"))) {
   record <- if(is.null(dense_arg("append"))) suite_collect(dense_arg("qualification"),id,dirname(here),dense_arg("inputs")) else
     readRDS(file.path(dense_arg("append"),"suite.rds"))
   record$id <- id
-  if(!is.null(dense_arg("measurement"))) record <- suite_measure(record,dense_arg("measurement"),
+  record$assignments <- read.csv(suite_assignment_path)
+  if(!is.null(dense_arg("measurement"))) record <- suite_measure(record,c(dense_arg("measurement"),dense_arg("measurement-extra")),
     readRDS(dense_arg("controls")),dense_arg("inputs"),lane=dense_arg("lane","headline"))
   if(!is.null(dense_arg("previous"))) {
     record$previous_attempts <- jsonlite::fromJSON(file.path(dense_arg("previous"),"attempts.json"))

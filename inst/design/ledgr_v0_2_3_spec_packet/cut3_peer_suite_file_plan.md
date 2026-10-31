@@ -410,3 +410,26 @@ executed against the actual worker; source cleanup is outside timed native
 calls. Corrected measurement starts from a new committed source and charges
 the stopped window plus120 correction seconds. See records/20261031-ws5-
 retention-stopped/README.md; native inputs/economics/controls stay unchanged.
+
+
+## Maintainer-requested PMwR shape coverage, 2026-10-31
+
+The maintainer explicitly requires PMwR on every WS5 shape. Add the missing
+20x23400 and1166x7200 assignments:107 required rows, up from105. Existing
+PMwR ordinary/session rows already cover the other shapes. Qualify the two
+additions, then five ordinary repeats and one descriptive stress process,
+with the pinned native adapter, unchanged inputs/results and shared sampler.
+Allocate suite/pmwr_shapes.R at most70 R lines for native qualification,
+exact cold/warm financial diff and the existing changed-fill gut; existing
+collector/checker gain at most5 R lines for two raw measured windows and
+the explicit amended assignment map. Existing PS adds at most3 lines for
+an explicit shape selector; ordinary/stress repetition rules stay unchanged.
+Current1640 R plus75 and unchanged future494 forecasts2209/2300. Python
+is unchanged; PS616+3 forecasts619/650. No source is excluded or packed.
+Qualification/measurement charge the existing600-minute ledger. The
+in-flight d68ac43d window keeps its original80 slots/source; its worker
+and sampler bytes remain unchanged. New PMwR windows use a newly committed
+source, after the in-flight window to avoid self-contention. New collection
+combines disjoint assignments, retaining each native directory/source and
+original metadata. It never replaces old clocks or repeats a covered case.
+Independent WS5 review includes this maintainer-amended coverage.
