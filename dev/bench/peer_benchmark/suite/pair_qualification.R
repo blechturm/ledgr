@@ -23,7 +23,7 @@ for(shape in shapes) {
   bars <- read.csv(file.path(dense_arg("inputs"),paste0(input_shape,".csv")))
   lane <- if(shape=="12x90") "dense_native" else if(shape=="500x1260") "headline" else if(grepl("_N",shape)) "sessions" else "scaling"
   reference <- if(input_shape=="12x90") base$native$ledgr else if(shape=="500x1260")
-    suite_read(base$attempts$directory[which(base$attempts$engine=="ledgr" & base$attempts$workflow=="durable")[1L]]) else
+    suite_read(file.path(dense_arg("headline-reference"),"500x1260_ledgr_01")) else
     suite_read(file.path(dense_arg("reference"),paste0(shape,"_ledgr_01")))
   reference_control <- if(input_shape=="12x90") base$qualification_controls[["ledgr"]] else prior$control[match(paste(lane,shape,"ledgr","durable",sep=":"),prior$key)]
   stopifnot(identical(suite_control(reference,bars,"ledgr"),reference_control))
