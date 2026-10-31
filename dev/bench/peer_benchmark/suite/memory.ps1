@@ -1,6 +1,12 @@
 param([ValidateSet('functions','witness','child','hostwitness','lifetimewitness')][string]$SamplerMode='functions', [string]$WitnessOut,
   [string]$PeerLibrary='C:/Users/maxth/AppData/Local/Temp/ledgr-peer-suite-cut3-r-library-isolated')
 $ErrorActionPreference = 'Stop'
+function Get-ObservedPhase([string]$Path) {
+  if (-not (Test-Path -LiteralPath $Path)) { return 'startup' }
+  $value=Get-Content -LiteralPath $Path -Raw
+  if ([string]::IsNullOrWhiteSpace($value)) { return 'transition_unobserved' }
+  ([string]$value).Trim()
+}
 function Get-TreeMemory([int]$RootId, [string]$Phase, $ExpectedRootCreated=$null) {
   $script:MemorySampleGap=$false
   $processRows = @(Get-CimInstance Win32_Process | Select-Object ProcessId,ParentProcessId,Name,CreationDate)
@@ -146,7 +152,7 @@ if ($SamplerMode -eq 'hostwitness') {
         do {
           if ($controller.HasExited -or $watch.Elapsed.TotalSeconds -gt 60) { throw 'Postflight witness did not reach worker completion' }
           Start-Sleep -Milliseconds 10
-        } while (-not (Test-Path -LiteralPath $phase) -or (Get-Content -LiteralPath $phase -Raw).Trim() -ne 'complete')
+        } while (-not (Test-Path -LiteralPath $phase) -or (Get-ObservedPhase $phase) -ne 'complete')
         do {
           $tree=@(Get-TreeMemory $controller.Id 'hostwitness')
           $native=@($tree | Where-Object name -in @('R.exe','Rscript.exe','Rterm.exe'))
@@ -199,5 +205,14 @@ if ($SamplerMode -eq 'lifetimewitness') {
   [pscustomobject]@{ control_rows=$normal.Count; missing_birth_rows=$missing.Count; missing_identity_reported=$missingGap;
     recovered_rows=$recovered.Count; reused_root_rows=$reused.Count; root_mismatch_reported=$reuseGap } |
     Export-Csv -NoTypeInformation -Path (Join-Path $WitnessOut 'lifetime_gut.csv')
+  $phasePath=Join-Path $WitnessOut 'phase.txt'
+  $beforePhase=Get-ObservedPhase $phasePath
+  [IO.File]::WriteAllText($phasePath,'')
+  $emptyPhase=Get-ObservedPhase $phasePath
+  [IO.File]::WriteAllText($phasePath,"warm`n")
+  $afterPhase=Get-ObservedPhase $phasePath
+  if ($beforePhase -ne 'startup' -or $emptyPhase -ne 'transition_unobserved' -or $afterPhase -ne 'warm') { throw 'Phase transition observation failed' }
+  [pscustomobject]@{ before=$beforePhase; empty=$emptyPhase; recovered=$afterPhase } |
+    Export-Csv -NoTypeInformation -Path (Join-Path $WitnessOut 'phase_gut.csv')
   Write-Host 'PASS: missing/reused identities emit no invented rows, gaps are explicit, valid sampling recovers.'
 }

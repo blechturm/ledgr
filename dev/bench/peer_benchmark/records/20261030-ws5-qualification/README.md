@@ -111,3 +111,31 @@ is2112 R lines including unchanged494 future lines, exceeding the accepted
 2000. cut3_peer_suite_file_plan.md records a proposed2300 cap, not permission
 to use it. Implementation/new timing windows stop for budget disposition.
 Python/PowerShell/timing caps and every economic check remain unchanged.
+
+## Native session fork and phase-reader correction, 2026-10-31
+
+The first N10 session fork completed all five workflows,10 actual books per
+arm each. The shared collector compared all financial controls against the
+original12x90 independent-book reference successfully. The subsequent N100
+attempt hit a phase-file reader error at run_suite.ps1 line161 after its
+ledgr worker completed100 cold and100 warm books. The observer trimmed an
+empty phase read before testing for null/whitespace. No attempt/session
+supervisor record was written. session_phase_failure/ preserves the error
+stack and one completed-unsupervised/four unrun inventory; all performance
+admission is false. Original native data/metadata remain in the named TEMP
+folder. No measured window had begun; these are qualification debug trials.
+
+The shared reader now checks an absent/empty value before trimming. The
+existing lifetime witness executes absent, empty and restored phase files;
+phase_gut.csv records startup/transition_unobserved/warm. It still verifies
+missing/reused process identities. Per-book sweep captures additionally retain
+positive native engine seconds and returned-pulse checks. A fresh complete
+session qualification is required after these source changes; old trials
+are retained separately and never pooled with measured results.
+
+Conservative cumulative lane ledger before that fresh qualification:
+6745.0847304 original charged seconds +40.2072607 N10 fork +900 financial
+verification upper allowance +180 interrupted N100 upper allowance +120
+small checks/witness allowance =7985.2919911seconds. The upper allowances
+are budget debits, not measured performance observations. All subsequent
+qualifier/measured windows add actual elapsed seconds; cap36000 unchanged.

@@ -181,6 +181,8 @@ suite_books <- function(a,books=NULL) {
     stopifnot(nrow(b)==a[[paste0("completed_",arm)]],nrow(b)<=requested,
       identical(as.integer(b$iteration),seq_len(nrow(b))),
       identical(as.character(b$run_id),paste0("suite_",arm,"_",sprintf("%04d",seq_len(nrow(b))))))
+    if(a$engine=="ledgr" && a$workflow!="durable" && nrow(b))
+      stopifnot("engine_sec" %in% names(b),all(is.finite(b$engine_sec)),all(b$engine_sec>0))
     if(a$status=="complete") stopifnot(nrow(b)==requested,isTRUE(all(toupper(as.character(b$financial_identical))=="TRUE")))
   }
   stopifnot(identical(names(books),c("cold","warm")))

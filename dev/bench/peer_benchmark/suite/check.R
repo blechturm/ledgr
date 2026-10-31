@@ -7,11 +7,13 @@ root <- normalizePath(file.path(here,"../../../.."),winslash="/")
 before <- dense_scope(root)
 records <- dense_arg("records")
 id <- basename(normalizePath(records,mustWork=FALSE,winslash="/"))
-if(!is.null(dense_arg("qualification"))) {
+if(!is.null(dense_arg("qualification")) || !is.null(dense_arg("append"))) {
   if(dir.exists(records)) stop("Collected record output must be new")
-  record <- suite_collect(dense_arg("qualification"),id,dirname(here),dense_arg("inputs"))
+  record <- if(is.null(dense_arg("append"))) suite_collect(dense_arg("qualification"),id,dirname(here),dense_arg("inputs")) else
+    readRDS(file.path(dense_arg("append"),"suite.rds"))
+  record$id <- id
   if(!is.null(dense_arg("measurement"))) record <- suite_measure(record,dense_arg("measurement"),
-    readRDS(dense_arg("controls")),dense_arg("inputs"))
+    readRDS(dense_arg("controls")),dense_arg("inputs"),lane=dense_arg("lane","headline"))
   if(!is.null(dense_arg("previous"))) {
     record$previous_attempts <- jsonlite::fromJSON(file.path(dense_arg("previous"),"attempts.json"))
     record$previous_unrun <- 5L*sum(record$assignments$lane=="headline")-nrow(record$previous_attempts)
@@ -22,26 +24,47 @@ if(!is.null(dense_arg("qualification"))) {
     write.csv(record[[name]],file.path(records,paste0(name,".csv")),row.names=FALSE)
 } else record <- readRDS(file.path(records,"suite.rds"))
 suite_validate(record,id)
+if(!is.null(dense_arg("qualify-matrix"))) {
+  raw <- dense_arg("qualify-matrix")
+  shapes <- unique(jsonlite::fromJSON(file.path(raw,"attempts.json"))$shape)
+  controls <- lapply(shapes,function(shape) suite_collect(raw,id,dirname(here),dense_arg("inputs"),shape,
+    reference=if(grepl("_N",shape)) record else NULL))
+  comparisons <- do.call(rbind,lapply(controls,attr,"comparisons"))
+  controls <- do.call(rbind,controls)
+  attr(controls,"comparisons") <- comparisons
+  stopifnot(!file.exists(dense_arg("controls")))
+  saveRDS(controls,dense_arg("controls"),version=3L)
+}
 scratch <- dense_arg("scratch")
 if(!is.null(scratch)) {
   powershell <- "C:/Windows/System32/WindowsPowerShell/v1.0/powershell.exe"
   code <- system2(powershell,c("-NoProfile","-File",shQuote(file.path(here,"run_suite.ps1")),
-    "-Mode qualify","-Out",shQuote(scratch),"-Inputs",shQuote(dense_arg("inputs"))))
+    "-Mode qualify","-Out",shQuote(scratch),"-Inputs",shQuote(dense_arg("inputs")),
+    if(identical(dense_arg("session-scratch"),"true")) "-Lane sessions -QualifyShape 12x90_N10"))
   stopifnot(code==0L)
   fields <- c("fills","equity","holdings","scores","intent","state")
-  diffs <- lapply(names(record$native),function(engine) {
-    actual <- suite_read(file.path(scratch,paste0("12x90_",engine,"_01")),engine=engine)
+  engines <- if(identical(dense_arg("session-scratch"),"true")) c("ledgr","pmwr","pybroker") else names(record$native)
+  diffs <- lapply(engines,function(engine) {
+    actual <- suite_read(file.path(scratch,paste0(if(identical(dense_arg("session-scratch"),"true")) "12x90_N10_" else "12x90_",engine,"_01")),engine=engine)
     selected <- intersect(fields,names(record$native[[engine]]))
     dense_diff(record$native[[engine]][selected],actual[selected],engine)
   })
   for(flow in names(record$workflows)) {
-    x <- suite_read(file.path(scratch,paste0("12x90_ledgr_",flow,"_01")))
+    x <- suite_read(file.path(scratch,paste0(if(identical(dense_arg("session-scratch"),"true")) "12x90_N10_ledgr_" else "12x90_ledgr_",flow,"_01")))
     diffs[[length(diffs)+1L]] <- dense_diff(record$workflows[[flow]][c("equity","closed_trades")],x[c("equity","closed_trades")],flow)
   }
   diff <- do.call(rbind,diffs)
   write.csv(diff,file.path(scratch,"diff.csv"),row.names=FALSE)
   stopifnot(nrow(diff)==0L)
-  cat("PASS: exact native scratch diff, all selected peers.\n")
+  if(identical(dense_arg("session-scratch"),"true")) {
+    controls <- suite_collect(scratch,id,dirname(here),dense_arg("inputs"),"12x90_N10",reference=record)
+    stopifnot(nrow(controls)==5L)
+    attempts <- jsonlite::fromJSON(file.path(scratch,"attempts.json"))
+    bad <- attempts[1L,]
+    bad$completed_warm <- bad$completed_warm-1L
+    stopifnot(inherits(try(suite_books(bad),silent=TRUE),"try-error"))
+  }
+  cat("PASS: exact native scratch diff, selected peers and requested session books.\n")
 }
 if(identical(dense_arg("gut"),"true")) {
   fails <- function(code) inherits(try(force(code),silent=TRUE),"try-error")

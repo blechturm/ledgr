@@ -1,0 +1,6 @@
+shape,engine,workflow,status,performance_admissible
+12x90_N100,ledgr,durable,native_completed_unsupervised,False
+12x90_N100,ledgr,ephemeral,unrun_after_harness_error,False
+12x90_N100,ledgr,spot_fifo,unrun_after_harness_error,False
+12x90_N100,pmwr,durable,unrun_after_harness_error,False
+12x90_N100,pybroker,durable,unrun_after_harness_error,False

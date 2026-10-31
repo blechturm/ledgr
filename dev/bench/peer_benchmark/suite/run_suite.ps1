@@ -158,8 +158,7 @@ foreach ($shape in $shapes) {
       while (-not $process.HasExited) {
         $poll=[Diagnostics.Stopwatch]::StartNew()
         $phaseFile=Join-Path $directory 'phase.txt'
-        $phase=if (Test-Path -LiteralPath $phaseFile) { ([string](Get-Content -LiteralPath $phaseFile -Raw)).Trim() } else { 'startup' }
-        if ([string]::IsNullOrWhiteSpace($phase)) { $phase='transition_unobserved' }
+        $phase=Get-ObservedPhase $phaseFile
         $tree=@(Get-TreeMemory $process.Id $phase $rootCreated)
         if ($script:MemorySampleGap) { $a.sampler_gap_polls++ }
         foreach ($sample in $tree) { $samples.Add($sample) }

@@ -45,13 +45,15 @@ for (arm in c("cold","warm")) {
       if(engine=="ledgr") suite_run(prepared,trace=identical(dense_arg("trace"),"true"),workflow=workflow,run_id=run_label) else
       suite_run(prepared,trace=identical(dense_arg("trace"),"true"))
     if(engine=="ledgr") {
-      if(workflow=="durable") stopifnot(result$identity$state_rows==nrow(result$equity))
+      if(workflow=="durable") stopifnot(result$identity$state_rows==nrow(result$equity)) else
+        stopifnot(result$identity$t_engine>0,result$identity$returned_pulses==nrow(result$equity))
       if(result$identity$run_id %in% seen) stop("Completed-run reuse detected")
       seen <- c(seen,result$identity$run_id)
     }
     results[[iteration]] <- result
     book_rows[[iteration]] <- data.frame(iteration=iteration,
-      run_id=if(engine=="ledgr") result$identity$run_id else run_label,financial_identical=NA)
+      run_id=if(engine=="ledgr") result$identity$run_id else run_label,
+      engine_sec=if(engine=="ledgr" && workflow!="durable") result$identity$t_engine else NA_real_,financial_identical=NA)
     if(iterations>1L) write.table(book_rows[[iteration]],file.path(out,paste0(arm,"_books.csv")),
       sep=",",row.names=FALSE,col.names=iteration==1L,append=iteration>1L)
   }
