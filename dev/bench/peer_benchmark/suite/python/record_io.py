@@ -1,5 +1,6 @@
 """Native adapter entry point; no fills, funding or accounting implementation."""
 import argparse
+import csv
 import importlib.util
 import json
 import os
@@ -17,8 +18,11 @@ def main():
     for key in ("engine", "input", "out", "launch"):
         parser.add_argument("--" + key, required=True)
     parser.add_argument("--trace", action="store_true")
+    parser.add_argument("--iterations", type=int, default=1)
     parser.add_argument("--probe", choices=["terminal"])
     args = parser.parse_args()
+    if args.iterations < 1:
+        parser.error("iterations must be positive")
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=False)
     def phase(name):
@@ -49,9 +53,21 @@ def main():
             time.sleep(0.6)
         phase(arm)
         start = time.perf_counter()
-        result = adapter.run(prepared, trace=args.trace)
+        results, books = [], []
+        progress = out / (arm + "_books.csv")
+        for iteration in range(1, args.iterations + 1):
+            result = adapter.run(prepared, trace=args.trace)
+            results.append(result)
+            book = dict(iteration=iteration, run_id=f"suite_{arm}_{iteration:04d}", financial_identical="")
+            books.append(book)
+            if args.iterations > 1:
+                with progress.open("w" if iteration == 1 else "a", newline="", encoding="utf-8") as stream:
+                    writer = csv.DictWriter(stream, fieldnames=book)
+                    if iteration == 1:
+                        writer.writeheader()
+                    writer.writerow(book)
         finish = time.perf_counter()
-        times.append(dict(arm=arm, clock_sec=ENTERED-float(args.launch)+finish-ENTRY_MONOTONIC if arm=="cold" else finish-start,
+        times.append(dict(arm=arm, requested=args.iterations, completed=len(books), clock_sec=ENTERED-float(args.launch)+finish-ENTRY_MONOTONIC if arm=="cold" else finish-start,
                           import_sec=imported-ENTRY_MONOTONIC if arm=="cold" else None,
                           startup_sec=ENTERED-float(args.launch) if arm=="cold" else None,
                           input_sec=input_end-imported if arm=="cold" else None,
@@ -59,11 +75,20 @@ def main():
                           iteration_sec=finish-start, pid=os.getpid(), outputs="fills;equity;cash;asset_holdings"))
         (out / "timing.json").write_text(json.dumps(times, indent=2), encoding="utf-8")
         phase("record")
+        for book, native in zip(books, results):
+            book["financial_identical"] = all(native[name].equals(results[0][name]) for name in ("fills", "equity", "holdings"))
+        if args.iterations > 1:
+            with progress.open("w", newline="", encoding="utf-8") as stream:
+                writer = csv.DictWriter(stream, fieldnames=books[0])
+                writer.writeheader()
+                writer.writerows(books)
+        if not all(book["financial_identical"] for book in books):
+            raise RuntimeError("Independent session books changed native financial results")
         for name, frame in result.items():
             if frame is not None:
                 frame.to_csv(out / (arm+"_"+name+".csv"), index=False, float_format="%.17g")
         # Serialization is outside the clock; no indicator payload or old book enters warm.
-        del result
+        del result, results
     phase("complete")
     (out / "timing.json").write_text(json.dumps(times, indent=2), encoding="utf-8")
     import importlib.metadata as metadata

@@ -366,3 +366,20 @@ most45 lines:589+45=634, within650. No R responsibility moves to Python.
 Non-R report text remains within450. The600-minute lane budget and all
 native economics, fixed numeric bounds, no-retry and independent-review
 requirements stay unchanged. No product file or frozen oracle changes.
+
+
+## Maintainer disposition, 2026-10-31: R cap2300
+
+The maintainer explicitly accepted the proposed cumulative2300 R cap.
+The forecast stop is resolved. All earlier caps/stop records remain history;
+no timing, Python2000, PowerShell650 or non-R Qmd450 limit changes.
+
+Before authoring, refine completion allocations within the accepted reserve:
+suite/run.R +45; suite/records.R +100; suite/check.R +35; executable Qmd +20.
+These replace the preceding120-line forecast, not add to it. Current1498 +
+200 remaining WS5 +494 unchanged future =2192, reserve108 under2300.
+The additional room makes observed per-book completion/identity/financial
+checks, explicit bounded outcomes and scratch/gut/report code readable.
+No new helper file, source exclusion, packing or language transfer is planned.
+Python +45/full forecast1341 and PowerShell +45/forecast634 stay unchanged.
+Implementation and measurements may resume against the frozen product.

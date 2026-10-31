@@ -340,7 +340,7 @@ cuts:
       inform pins only after compatibility checks. cut3_peer_suite_file_plan.md gives concrete
       paths/responsibilities, all-consumer migration inventory and ten shared new detectors.
       Maintainer 2026-10-28 explicitly allowed the concrete estimate above 1500: cumulative R
-      cap 2000, revised forecast 1852 including inherited 795, reserve 148. The maintainer
+      cap 2300 (maintainer,2026-10-31), current refined forecast2192 including inherited795, reserve108. Earlier2000-cap and1852-forecast records below are historical. The maintainer
       explicitly raised the prior 1800 cap to 2000 on 2026-10-29 after requesting canonical
       ephemeral and spot-FIFO workflow rows; no other language or measurement cap changes. This is a cut-3 exception only,
       no per-lane reset or packing/foreign-language evasion. Every
@@ -453,6 +453,7 @@ workstreams:
     name: "Scaling geometry, stress and repeated sessions"
     cut: 3
     status: "open"
+    source_budget_disposition: "2026-10-31: maintainer explicitly accepted cumulative2300 R lines. Prior forecast stop resolved. Refined allocated completion200 plus existing1498 and unchanged future494 gives2192/reserve108. All other language/host/time budgets and semantic checks remain unchanged; proceed to WS5 completion and independent review."
     maintainer_resume: "2026-10-31: finish WS5, including deferred measurements and session tests, against the frozen installed product while development proceeds in parallel. Prior host hold is lifted; background activity is observed, not a refusal reason. Unrelated processes stay untouched."
     source_budget_stop: "2026-10-31: actual R1498; concrete remaining WS5 allocation120 plus unchanged future494 gives2112, above accepted2000. cut3_peer_suite_file_plan.md records the file-level proposal and request for2300/reserve188. No new executable helper/source or timing window authored/launched; existing native financial projections have checked all20 saved geometry workflows successfully. Await maintainer budget disposition, not a host-idleness veto."
     maintainer_hold: "2026-10-30: finish only the active single-observation geometry run at c6e0e9a0, including Backtrader and PyBroker stress cases, then release the host. Repeated measurements and all session tests are deferred until the maintainer resumes them. WS5 and LDG-3144 remain open; LDG-3145 is not started. No completion or performance-ratio claim follows from these qualification clocks."

@@ -1,7 +1,7 @@
 param(
   [Parameter(Mandatory=$true)][string]$Out,
   [ValidateSet('qualify','measure')][string]$Mode='qualify',
-  [ValidateSet('dense','scaling')][string]$Lane='dense',
+  [ValidateSet('dense','scaling','sessions')][string]$Lane='dense',
   [string]$QualifyShape='12x90',
   [double]$PriorLaneSeconds=0,
   [ValidateSet(14400,21600)][int]$DenseBudgetSeconds=14400,
@@ -60,6 +60,9 @@ $engines=@('ledgr','ledgr_ephemeral','ledgr_spot_fifo','quantstrat','pmwr','back
 if ($DiagnosticPair -eq 'vectorbt') { $engines=@('pmwr','vectorbt') }
 $shapes=if ($Mode -eq 'qualify') { @($QualifyShape) } else { @('500x1260') }
 if ($Lane -eq 'scaling') { $shapes=@('10x7200','1166x252','20x23400','1166x7200') }
+if ($Lane -eq 'sessions') {
+  $shapes=if ($PSBoundParameters.ContainsKey('QualifyShape')) { @($QualifyShape) } else { @('12x90_N10','12x90_N100','12x90_N1000') }
+}
 $assignments=@{
   '10x7200'=@('ledgr','pmwr','backtrader'); '1166x252'=@('ledgr','pmwr','pybroker');
   '20x23400'=@('ledgr','backtrader','pybroker'); '1166x7200'=@('ledgr','backtrader','pybroker')
@@ -81,8 +84,10 @@ $stopWindow=$false
 $stopReason="limit"
 $censored=@{}
 foreach ($shape in $shapes) {
-  $assigned=if ($assignments.ContainsKey($shape)) { $assignments[$shape] } else { $engines }
-  if ($Lane -eq 'scaling') { $assigned=@('ledgr','ledgr_ephemeral','ledgr_spot_fifo')+@($assigned | Where-Object { $_ -ne 'ledgr' }) }
+  $iterations=if ($Lane -eq 'sessions') { [int]($shape -replace '^.*_N','') } else { 1 }
+  $inputShape=$shape -replace '_N[0-9]+$',''
+  $assigned=if ($Lane -eq 'sessions') { @('ledgr','pmwr','pybroker') } elseif ($assignments.ContainsKey($shape)) { $assignments[$shape] } else { $engines }
+  if ($Lane -in @('scaling','sessions')) { $assigned=@('ledgr','ledgr_ephemeral','ledgr_spot_fifo')+@($assigned | Where-Object { $_ -ne 'ledgr' }) }
   if ($OnlyEngines.Count -gt 0) { $assigned=@($assigned | Where-Object { $_ -in $OnlyEngines }) }
   $limit=if ($shape -eq '1166x7200') { 7200 } else { 1200 }
   $reps=if ($shape -eq '1166x7200') { 1 } else { $repetitions }
@@ -97,7 +102,7 @@ foreach ($shape in $shapes) {
       $id='{0}_{1}_{2:00}' -f $shape,$engine,$rep
       $directory=Join-Path $Out $id
       $a=[ordered]@{ id=$id; engine=$framework; workflow=$workflow; shape=$shape; repetition=$rep;
-        mode=$Mode; status='not_started'; directory=$directory; exit_code=-1;
+        mode=$Mode; requested=$iterations; completed_cold=0; completed_warm=0; status='not_started'; directory=$directory; exit_code=-1;
         power_plan=''; affinity=0; background_before=0.0; background_after=0.0;
         elapsed_sec=0.0; root_pid=0; source_product='891c23c8'; harness_revision=$HarnessRevision;
         started_utc=[DateTime]::UtcNow.ToString('o'); sampler_interval_ms=250; host_policy='background_observed_v1';
@@ -127,11 +132,12 @@ foreach ($shape in $shapes) {
       $start=New-Object Diagnostics.ProcessStartInfo
       $start.FileName=if ($isR) { $Rscript } else { $Python }
       $script=Join-Path $PSScriptRoot $(if ($isR) { 'run.R' } else { 'python/record_io.py' })
-      $start.Arguments='"{0}" --engine={1} "--input={2}" "--out={3}"' -f $script,$framework,(Join-Path $Inputs ($shape+'.csv')),$directory
+      $start.Arguments='"{0}" --engine={1} "--input={2}" "--out={3}"' -f $script,$framework,(Join-Path $Inputs ($inputShape+'.csv')),$directory
       if ($isR) {
         $lib=if ($framework -eq 'ledgr') { $ProductLibrary } else { $Library }
         $start.Arguments='--vanilla '+$start.Arguments+(' "--library={0}" --workflow={1}' -f $lib,$workflow)
       }
+      $start.Arguments+=' --iterations='+$iterations
       if ($Mode -eq 'qualify') { $start.Arguments+= $(if ($isR) { ' --trace=true' } else { ' --trace' }) }
       $launch=([double]([DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()/1000)).ToString('R',[Globalization.CultureInfo]::InvariantCulture)
       $start.Arguments+=' --launch='+$launch
@@ -177,6 +183,10 @@ foreach ($shape in $shapes) {
         Start-Sleep -Milliseconds ([Math]::Max(1,250-$poll.ElapsedMilliseconds))
       }
       $process.WaitForExit()
+      foreach ($arm in @('cold','warm')) {
+        $bookPath=Join-Path $directory ($arm+'_books.csv')
+        if (Test-Path -LiteralPath $bookPath) { $a['completed_'+$arm]=@(Import-Csv -LiteralPath $bookPath).Count }
+      }
       $a.other_R_during=@($otherRSeen.Values)
       $a.exit_code=$process.ExitCode
       $a.elapsed_sec=$watch.Elapsed.TotalSeconds
