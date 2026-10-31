@@ -106,3 +106,12 @@ sessions:12x90_N1000:ledgr:ephemeral,sessions,12x90_N1000,ledgr,ephemeral
 sessions:12x90_N1000:ledgr:spot_fifo,sessions,12x90_N1000,ledgr,spot_fifo
 scaling:20x23400:pmwr,scaling,20x23400,pmwr,durable
 scaling:1166x7200:pmwr,scaling,1166x7200,pmwr,durable
+dense_native:12x90:vectorbt,dense_native,12x90,vectorbt,durable
+headline:500x1260:vectorbt,headline,500x1260,vectorbt,durable
+scaling:10x7200:vectorbt,scaling,10x7200,vectorbt,durable
+scaling:1166x252:vectorbt,scaling,1166x252,vectorbt,durable
+scaling:20x23400:vectorbt,scaling,20x23400,vectorbt,durable
+scaling:1166x7200:vectorbt,scaling,1166x7200,vectorbt,durable
+sessions:12x90_N10:vectorbt,sessions,12x90_N10,vectorbt,durable
+sessions:12x90_N100:vectorbt,sessions,12x90_N100,vectorbt,durable
+sessions:12x90_N1000:vectorbt,sessions,12x90_N1000,vectorbt,durable

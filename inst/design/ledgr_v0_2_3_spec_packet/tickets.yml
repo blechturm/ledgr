@@ -280,6 +280,22 @@ cuts:
       window. No covered case is rerun or replaced. File-plan allocation adds
       at most75 R/3 PS lines; forecast stays within2300/650. Independent WS5
       review includes the amended107-assignment denominator and both additions.
+    vectorbt_timing_amendment: >-
+      Maintainer accepted2026-10-31: seventh regular peer only for standard timing
+      shapes, cold/warm, independent session batches and process-tree memory.
+      Add native12x90,headline500x1260,four scaling shapes and three session sizes:
+      nine rows,116 required assignments. Existing native Numba adapter and
+      isolated environment only; no new semantic framework adapters. Rotation,
+      seven authoring recipes, custom stateful callbacks and PIT capability are
+      expressly deferred until a specific ledgr capability needs them. Record
+      exact cash/equity/holdings/decisions separately from reported fill-price
+      convention; no parity-forcing accounting/price rewrite. New ordinary PMwR/
+      vectorbt processes alternate first position; stress stays one descriptive
+      observation with actual order and no ranking/ratio. Old valid PMwR clocks
+      remain unpooled history, superseded only for the requested balanced cohort.
+      Existing cap/time allowances remain; file-plan forecast2288/2300 R and628/650
+      PS. Independent WS5 review includes this accepted scope/budget amendment;
+      no RFC/product semantic amendment or external publication is authorized.
     fixture_amendment: >-
       Maintainer accepted on 2026-10-28 after native qualification exposed snapshot
       normalization: common peer inputs round OHLC and volume to eight decimal places once
@@ -396,13 +412,13 @@ cuts:
       coverage/retirement.
     workstreams: [4, 5, 6, 7, 8, 9, 10]
     required_assignments:
-      dense_native: [ledgr, quantstrat, PMwR, backtrader, bt, zipline-reloaded, PyBroker]
-      headline_500x1260: [ledgr, quantstrat, PMwR, backtrader, bt, zipline-reloaded, PyBroker]
-      scaling_10x7200: [ledgr, PMwR, backtrader]
-      scaling_1166x252: [ledgr, PMwR, PyBroker]
-      geometry_20x23400: [ledgr, backtrader, PyBroker, PMwR]
-      stress_1166x7200: [ledgr, backtrader, PyBroker, PMwR]
-      sessions_12x90_N10_N100_N1000: [ledgr, PMwR, PyBroker]
+      dense_native: [ledgr, quantstrat, PMwR, backtrader, bt, zipline-reloaded, PyBroker, vectorbt]
+      headline_500x1260: [ledgr, quantstrat, PMwR, backtrader, bt, zipline-reloaded, PyBroker, vectorbt]
+      scaling_10x7200: [ledgr, PMwR, backtrader, vectorbt]
+      scaling_1166x252: [ledgr, PMwR, PyBroker, vectorbt]
+      geometry_20x23400: [ledgr, backtrader, PyBroker, PMwR, vectorbt]
+      stress_1166x7200: [ledgr, backtrader, PyBroker, PMwR, vectorbt]
+      sessions_12x90_N10_N100_N1000: [ledgr, PMwR, PyBroker, vectorbt]
       portfolio_30x504_top5: [ledgr, PyBroker]
       pit_factual_and_survivors: [ledgr]
       authoring_seven_rules: [ledgr, quantstrat, PMwR, backtrader, bt, zipline-reloaded, PyBroker]
@@ -466,6 +482,7 @@ workstreams:
     cut: 3
     status: "open"
     source_budget_disposition: "2026-10-31: maintainer explicitly accepted cumulative2300 R lines. Prior forecast stop resolved. Refined allocated completion200 plus existing1498 and unchanged future494 gives2192/reserve108. All other language/host/time budgets and semantic checks remain unchanged; proceed to WS5 completion and independent review."
+    vectorbt_timing_amendment: "2026-10-31: maintainer accepts seventh peer for quantitative timing/session/memory only, nine added assignments116 total. Balance fresh PMwR/vectorbt ordinary order and record exact portfolio-state fields separately from fill prices. Rotation/authoring/custom callbacks/PIT deferred. Existing source/time caps stay; concrete allocation and independent WS5 review bind."
     pmwr_shape_amendment: "2026-10-31: maintainer requires PMwR on every WS5 shape, including previously omitted20x23400 and1166x7200. Original window stays intact; execute native qualification and disjoint five-repeat ordinary/one-observation stress additions before closing LDG3144/3145. Required assignment denominator becomes107; no other budget or policy changes."
     maintainer_resume: "2026-10-31: finish WS5, including deferred measurements and session tests, against the frozen installed product while development proceeds in parallel. Prior host hold is lifted; background activity is observed, not a refusal reason. Unrelated processes stay untouched."
     source_budget_stop: "2026-10-31: actual R1498; concrete remaining WS5 allocation120 plus unchanged future494 gives2112, above accepted2000. cut3_peer_suite_file_plan.md records the file-level proposal and request for2300/reserve188. No new executable helper/source or timing window authored/launched; existing native financial projections have checked all20 saved geometry workflows successfully. Await maintainer budget disposition, not a host-idleness veto."

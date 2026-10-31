@@ -452,3 +452,40 @@ The two added PMwR assignments run in a later PMwR-only window. They are
 not counterbalanced against already collected peers. Retain actual ordering,
 source and background observations and report absolute workflow clocks.
 No existing peer or covered PMwR case is rerun to change this ordering.
+
+
+## Active quantitative vectorbt amendment, 2026-10-31
+
+Maintainer accepts vectorbt as seventh regular quantitative peer: native
+12x90, headline500x1260, all four scaling shapes, N10/100/1000 sessions,
+cold/warm and process-tree memory. Matrix116 supersedes107. Rotation,
+seven authoring recipes, custom stateful callbacks and PIT capability are
+explicitly deferred. Existing core1.2.0/Numba adapter/environment only;
+no new semantic adapter, product change, price/accounting rewrite or RFC.
+
+Use DiagnosticPair vectorbt for paired windows on every quantitative lane.
+Ordinary process order alternates PMwR/vectorbt first; five repeats give3/2
+first-position counts. Stress remains one descriptive process per engine,
+with actual order disclosed and no ranking/ratio. AttemptPrefix paired_
+keeps original IDs unambiguous. VectorbtPython selects its existing isolated
+environment; other Python peers stay in their own pinned environment.
+Main sessions use OnlyEngines ledgr,ledgr_ephemeral,ledgr_spot_fifo,pybroker;
+paired sessions use PMwR/vectorbt, each actual N fresh books per arm.
+
+The unified pair_qualification.R replaces the narrow PMwR qualification
+wrapper (history at2f39a913). Same primary field bounds, native projections,
+exact cold/warm economic diff, book checks and changed-fill gut. It retains
+old valid PMwR headline/scaling clocks in previous_pmwr, unpooled, solely
+because the maintainer requests balanced new observations. The original
+80-slot raw window is unchanged. Its70 non-PMwR rows are an explicit data
+view whose native directories/source/phase samples remain original.
+New pair controls and normal collector admit all required116 assignments.
+
+Exact paired cash, equity, holdings and decision agreement are separate
+fields, alongside native reported-price agreement and observed dollar
+differences. Exact failure remains false; no forced fill-price parity or
+widened bound. The portfolio-state fields describe this crossover only.
+No new top-five, custom callback, authoring or PIT comparison is implied.
+Historical PMwR-first optional records remain historical. No source/time
+allowance resets: current dense21600/scaling36000-second caps and all prior
+charges remain. Whole WS5 still needs independent rerun/gut/diff review.

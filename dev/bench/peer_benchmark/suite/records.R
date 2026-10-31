@@ -119,11 +119,12 @@ suite_coverage <- function(assignments,comparisons,executed) {
 suite_validate <- function(record,id) {
   stopifnot(identical(record$id,id),!is.null(record$assignments),!anyDuplicated(record$assignments$key),
     setequal(record$assignments$key,read.csv(suite_assignment_path)$key))
-  peers <- c("ledgr","quantstrat","pmwr","backtrader","bt","zipline","pybroker")
+  peers <- record$assignments$engine[record$assignments$lane=="dense_native"]
   stopifnot(setequal(record$assignments$engine[record$assignments$lane=="dense_native"],peers))
   stopifnot(setequal(record$coverage$engine,peers),all(record$coverage$required==
     as.integer(table(record$assignments$engine)[record$coverage$engine])))
   if(!is.null(record$native)) {
+    stopifnot(setequal(names(record$native),peers))
     observed <- vapply(names(record$native),function(engine) suite_control(record$native[[engine]],record$bars,engine),"")
     stopifnot(identical(observed,record$qualification_controls),setequal(names(record$workflows),c("ephemeral","spot_fifo")))
   }
@@ -315,8 +316,10 @@ suite_measure <- function(record,raw,controls,inputs,lane="headline") {
     }
 
   }
-  slots <- table(paste(attempts$shape,attempts$engine,attempts$workflow))
   required <- record$assignments[record$assignments$lane==lane,]
+  combined <- suite_rows(record$attempts,attempts)
+  selected <- combined[combined$shape %in% required$shape,]
+  slots <- table(paste(selected$shape,selected$engine,selected$workflow))
   stopifnot(setequal(names(slots),paste(required$shape,required$engine,required$workflow)),
     all(as.integer(slots)==ifelse(grepl("^1166x7200 ",names(slots)),1L,5L)))
   record$attempts <- suite_rows(record$attempts,attempts)
@@ -339,13 +342,17 @@ suite_measure <- function(record,raw,controls,inputs,lane="headline") {
     nrow(unique(measured[measured$engine==engine,c("shape","workflow")])),integer(1L))
   executed[["ledgr"]] <- executed[["ledgr"]]+2L
   record$coverage <- suite_coverage(record$assignments,c,executed)
+  if(lane=="headline") {
+  if(is.null(equities$ledgr)) equities$ledgr <- suite_read(a$directory[which(a$engine=="ledgr" & a$workflow=="durable" & a$shape=="500x1260" & a$status=="complete")[1L]])$equity
   reference <- equities$ledgr
-  if(lane=="headline") record$financial <- do.call(rbind,lapply(names(equities),function(engine) {
+  updated <- do.call(rbind,lapply(names(equities),function(engine) {
     x <- equities[[engine]][match(reference$ts_utc,equities[[engine]]$ts_utc),]
     data.frame(engine=engine,final_equity=tail(x$equity,1L),profit=tail(x$equity,1L)-1e7,
       final_equity_difference=tail(x$equity-reference$equity,1L),
       max_equity_difference=max(abs(x$equity-reference$equity)),max_cash_difference=max(abs(x$cash-reference$cash)))
   }))
+  record$financial <- suite_rows(record$financial[!record$financial$engine %in% names(equities),],updated)
+  }
   record$measurement_directory <- raw
   record$date <- as.character(Sys.Date())
   suite_validate(record,record$id)

@@ -51,7 +51,7 @@ if(!is.null(scratch)) {
     if(identical(dense_arg("session-scratch"),"true")) "-Lane sessions -QualifyShape 12x90_N10"))
   stopifnot(code==0L)
   fields <- c("fills","equity","holdings","scores","intent","state")
-  engines <- if(identical(dense_arg("session-scratch"),"true")) c("ledgr","pmwr","pybroker") else names(record$native)
+  engines <- if(identical(dense_arg("session-scratch"),"true")) c("ledgr","pmwr","pybroker","vectorbt") else names(record$native)
   diffs <- lapply(engines,function(engine) {
     actual <- suite_read(file.path(scratch,paste0(if(identical(dense_arg("session-scratch"),"true")) "12x90_N10_" else "12x90_",engine,"_01")),engine=engine)
     selected <- intersect(fields,names(record$native[[engine]]))
@@ -66,7 +66,7 @@ if(!is.null(scratch)) {
   stopifnot(nrow(diff)==0L)
   if(identical(dense_arg("session-scratch"),"true")) {
     controls <- suite_collect(scratch,id,dirname(here),dense_arg("inputs"),"12x90_N10",reference=record)
-    stopifnot(nrow(controls)==5L)
+    stopifnot(nrow(controls)==6L)
     attempts <- jsonlite::fromJSON(file.path(scratch,"attempts.json"))
     bad <- attempts[1L,]
     bad$completed_warm <- bad$completed_warm-1L

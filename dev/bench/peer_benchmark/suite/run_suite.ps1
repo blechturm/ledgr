@@ -6,6 +6,8 @@ param(
   [double]$PriorLaneSeconds=0,
   [string]$StopFile='',
   [string]$OnlyShapes='',
+  [string]$AttemptPrefix='',
+  [string]$VectorbtPython='C:/Users/maxth/AppData/Local/Temp/ledgr-vectorbt-python-1.2.0/Scripts/python.exe',
   [ValidateSet(14400,21600)][int]$DenseBudgetSeconds=14400,
   [ValidateSet('none','vectorbt')][string]$DiagnosticPair='none',
   [string[]]$OnlyEngines=@(),
@@ -58,17 +60,18 @@ function Get-HostState {
 }
 if (Test-Path -LiteralPath $Out) { throw 'Output must be new; no automatic overwrite/retry.' }
 [void](New-Item -ItemType Directory -Path $Out)
-$engines=@('ledgr','ledgr_ephemeral','ledgr_spot_fifo','quantstrat','pmwr','backtrader','bt','zipline','pybroker')
+$engines=@('ledgr','ledgr_ephemeral','ledgr_spot_fifo','quantstrat','pmwr','backtrader','bt','zipline','pybroker','vectorbt')
 if ($DiagnosticPair -eq 'vectorbt') { $engines=@('pmwr','vectorbt') }
 $shapes=if ($Mode -eq 'qualify') { @($QualifyShape) } else { @('500x1260') }
 if ($Lane -eq 'scaling') { $shapes=@('10x7200','1166x252','20x23400','1166x7200') }
 if ($Lane -eq 'sessions') {
   $shapes=if ($PSBoundParameters.ContainsKey('QualifyShape')) { @($QualifyShape) } else { @('12x90_N10','12x90_N100','12x90_N1000') }
 }
+if ($OnlyEngines.Count -eq 1) { $OnlyEngines=@($OnlyEngines[0] -split ',') }
 if ($OnlyShapes) { $shapes=@($OnlyShapes -split ',') }
 $assignments=@{
-  '10x7200'=@('ledgr','pmwr','backtrader'); '1166x252'=@('ledgr','pmwr','pybroker');
-  '20x23400'=@('ledgr','backtrader','pybroker','pmwr'); '1166x7200'=@('ledgr','backtrader','pybroker','pmwr')
+  '10x7200'=@('ledgr','pmwr','backtrader','vectorbt'); '1166x252'=@('ledgr','pmwr','pybroker','vectorbt');
+  '20x23400'=@('ledgr','backtrader','pybroker','pmwr','vectorbt'); '1166x7200'=@('ledgr','backtrader','pybroker','pmwr','vectorbt')
 }
 $Root=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../../..'))
 $HarnessRevision=(& 'C:/Program Files/Git/cmd/git.exe' -C $Root rev-parse HEAD).Trim()
@@ -89,8 +92,9 @@ $censored=@{}
 foreach ($shape in $shapes) {
   $iterations=if ($Lane -eq 'sessions') { [int]($shape -replace '^.*_N','') } else { 1 }
   $inputShape=$shape -replace '_N[0-9]+$',''
-  $assigned=if ($Lane -eq 'sessions') { @('ledgr','pmwr','pybroker') } elseif ($assignments.ContainsKey($shape)) { $assignments[$shape] } else { $engines }
+  $assigned=if ($Lane -eq 'sessions') { @('ledgr','pmwr','pybroker','vectorbt') } elseif ($assignments.ContainsKey($shape)) { $assignments[$shape] } else { $engines }
   if ($Lane -in @('scaling','sessions')) { $assigned=@('ledgr','ledgr_ephemeral','ledgr_spot_fifo')+@($assigned | Where-Object { $_ -ne 'ledgr' }) }
+  if ($DiagnosticPair -eq 'vectorbt') { $assigned=@('pmwr','vectorbt') }
   if ($OnlyEngines.Count -gt 0) { $assigned=@($assigned | Where-Object { $_ -in $OnlyEngines }) }
   $limit=if ($shape -eq '1166x7200') { 7200 } else { 1200 }
   $reps=if ($shape -eq '1166x7200') { 1 } else { $repetitions }
@@ -102,7 +106,7 @@ foreach ($shape in $shapes) {
     foreach ($engine in $order) {
       $framework=if ($engine -like 'ledgr*') { 'ledgr' } else { $engine }
       $workflow=switch ($engine) { 'ledgr_ephemeral' { 'ephemeral' }; 'ledgr_spot_fifo' { 'spot_fifo' }; default { 'durable' } }
-      $id='{0}_{1}_{2:00}' -f $shape,$engine,$rep
+      $id='{0}{1}_{2}_{3:00}' -f $AttemptPrefix,$shape,$engine,$rep
       $directory=Join-Path $Out $id
       $a=[ordered]@{ id=$id; engine=$framework; workflow=$workflow; shape=$shape; repetition=$rep;
         mode=$Mode; requested=$iterations; completed_cold=0; completed_warm=0; status='not_started'; directory=$directory; exit_code=-1;
@@ -134,7 +138,7 @@ foreach ($shape in $shapes) {
       }
       $isR=$framework -in @('ledgr','pmwr','quantstrat')
       $start=New-Object Diagnostics.ProcessStartInfo
-      $start.FileName=if ($isR) { $Rscript } else { $Python }
+      $start.FileName=if ($isR) { $Rscript } elseif ($framework -eq 'vectorbt') { $VectorbtPython } else { $Python }
       $script=Join-Path $PSScriptRoot $(if ($isR) { 'run.R' } else { 'python/record_io.py' })
       $start.Arguments='"{0}" --engine={1} "--input={2}" "--out={3}"' -f $script,$framework,(Join-Path $Inputs ($inputShape+'.csv')),$directory
       if ($isR) {

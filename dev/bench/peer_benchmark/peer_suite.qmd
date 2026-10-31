@@ -53,7 +53,7 @@ if(!is.null(warm)) {
 } else cat("No headline clocks have been promoted from this qualification record.")
 ```
 
-Durable ledgr and the six peers materialize fills, cash, equity and full
+Durable ledgr and the seven quantitative peers materialize fills, cash, equity and full
 asset holdings. **Canonical ephemeral and spot-FIFO sweeps retain equity
 and closed-trade P&L.** Their absolute times describe those public workflows;
 they have no full-output peer speed ratio. Warm means a fresh independent
@@ -71,6 +71,13 @@ a <- subset(r$comparisons,shape=="500x1260",select=c(engine,agreement))
 if(!is.null(r$financial)) knitr::kable(merge(a,r$financial[c("engine","final_equity_difference","max_equity_difference")]),digits=8,
   caption=paste("USD differences from ledgr; ledgr's rule profit:",round(r$financial$profit[r$financial$engine=="ledgr"],2))) else
   knitr::kable(r$comparisons[c("engine","agreement","reason")])
+```
+
+The maintained PMwR/vectorbt pair also checks portfolio state exactly,
+without a numeric tolerance. Reported prices have their own field:
+
+```{r}
+if(!is.null(r$pair_comparisons)) knitr::kable(subset(r$pair_comparisons,shape=="500x1260",select=c(cash_exact,equity_exact,holdings_exact,decisions_exact,reported_prices_exact)))
 ```
 
 PMwR's wealth path and its reported journal prices are checked separately.
@@ -99,10 +106,10 @@ sessions of390 minute-end labels; this tests many pulses, not exchange-calendar
 or production intraday support. Values below are warm seconds, with actual
 repeat count, median and range. Missing peers were not assigned to that shape.
 The same named native output differences continue to govern agreement.
-PMwR on20x23400 and1166x7200 was added at the maintainer's request and
-runs in a later PMwR-only window, without counterbalancing against the
-already collected peers. Its source, ordering and host observations remain
-recorded; these are absolute clocks with the stated agreement labels.
+PMwR and vectorbt run in later paired windows: first position alternates
+across ordinary repeats. Other frameworks retain their original windows.
+Actual source, ordering and host observations remain recorded. Historical
+PMwR clocks are preserved separately and never pooled with the new pairs.
 
 ```{r}
 geometry <- if(!is.null(times)) subset(times,arm=="warm" & shape %in% c("10x7200","1166x252","20x23400"))
@@ -210,11 +217,13 @@ if(!is.null(times)) knitr::kable(data.frame(times[1:4],times$clock_sec),digits=2
 Coverage counts required workflow assignments, not individual repeats.
 The ledgr row is the reference; its two reduced-output workflows are counted
 as executions without becoming full-output peer-agreement votes. Later
-lanes remain in each denominator. Six peers are required even when their
-native execution or output convention differs.
+lanes remain in each denominator. Seven quantitative peers are required even when their
+native execution or output convention differs. Vectorbt rotation, authoring,
+custom stateful callbacks and PIT capability remain outside this amendment.
 
 ```{r}
 if(!is.null(r$attempts)) knitr::kable(r$attempts[c("engine","workflow","repetition","status","affinity","background_before","background_after","elapsed_sec")],digits=3)
+if(!is.null(r$previous_pmwr)) knitr::kable(r$previous_pmwr$clocks,digits=3,caption="Valid historical PMwR clocks: superseded only for balanced ordering, not pooled")
 if(!is.null(r$previous_attempts)) knitr::kable(as.data.frame(table(r$previous_attempts$status)),caption=paste("Prior stopped window, not promoted; additional unrun slots:",r$previous_unrun))
 ```
 
@@ -251,8 +260,11 @@ precision differences remain visible. The rule needs two usable SMA pairs;
 the first usable pair seeds state without entry. Unknown signals hold.
 Native engines own every fill, balance and execution convention.
 
-Five isolated cold/warm processes are counterbalanced across the nine
-workflows. High performance and P-core mask0xFFFF are required. External
+The original nine-workflow cohort used five isolated cold/warm processes
+with rotated/reversed order. Its non-PMwR rows remain. Fresh PMwR/vectorbt
+windows alternate first position across five ordinary repeats (3/2 first-
+position counts); their clocks replace no raw history and are not pooled
+with it. Stress retains one descriptive observation with its order disclosed. High performance and P-core mask0xFFFF are required. External
 math/Numba thread counts are1; native DuckDB thread settings are observed,
 not privately overridden. Export, inter-book gc and the extra recovery
 assertion are untimed. New host-policy records observe background CPU and
@@ -264,6 +276,7 @@ that engine's validation controls before interpreting timing.
 
 ```{r}
 knitr::kable(r$comparisons,digits=12)
+if(!is.null(r$pair_comparisons)) knitr::kable(r$pair_comparisons,digits=12)
 knitr::kable(r$provenance,caption=paste("Observed ledgr DuckDB threads:",r$native$ledgr$identity$duckdb_threads))
 knitr::kable(r$workflow_provenance[c("engine","workflow","directory")])
 ```
@@ -272,7 +285,7 @@ The report reads one explicit committed record. Rendering never installs
 packages, downloads inputs or runs a benchmark. Frozen product891c23c8 and
 all dependency pins are declared in the [native protocol](../../suite/protocol.md).
 R peers are PMwR1.3-0 and the pinned quantstrat/blotter stack; Python peers
-are backtrader1.9.78.123, bt1.4.1, zipline-reloaded3.2.1 and PyBroker2.0.2.
+are backtrader1.9.78.123, bt1.4.1, zipline-reloaded3.2.1 and PyBroker2.0.2; vectorbt1.2.0 uses its separate pinned Numba environment.
 The record's native paths, actual attempt metadata and source revisions
 support inspection. Native data remains local; this self-contained HTML
 contains the displayed results and graphics.

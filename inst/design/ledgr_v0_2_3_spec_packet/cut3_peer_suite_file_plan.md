@@ -447,3 +447,51 @@ detector. Current1692 plus20 and unchanged future494 forecasts2206/2300.
 One extra Qmd line beyond its earlier +20 forecast comes from this reserve;
 remaining future-lane allocation494 is unchanged. No timing worker, adapter,
 sampler or required economic output changes.
+
+
+## Accepted vectorbt quantitative-only extension, 2026-10-31
+
+Maintainer accepts vectorbt as seventh regular peer for native qualification,
+headline/all four timing shapes, cold/warm, N10/100/1000 independent sessions
+and process-tree memory. Add nine required assignments:116 total. Portfolio
+state checks concern the existing crossover: cash/equity/holdings/decisions,
+with reported fill prices classified separately. Rotation, seven authoring
+recipes, custom stateful callbacks and PIT capability are expressly deferred.
+No RFC/product semantic change or new native adapter. Existing vectorbt1.2.0
+Numba adapter and isolated environment stay pinned. Actual N10 prerequisite
+returns10 independent books per arm, exactly matches the reviewed five native
+surfaces and releases its cold result. Fresh12x90/500x1260 pair qualification
+also executes; expected financial controls are frozen only after checking.
+
+Amend the existing native-qualification role, not add a parallel framework:
+rename/extend suite/pmwr_shapes.R (51 lines) to pair_qualification.R, at most
+120 R lines. Reuse primary native projections/comparator/book checker and
+changed-fill gut. It augments the existing record with vectorbt, retains old
+valid PMwR clocks as unpooled history, and supplies ordinary RDS/JSON controls
+to the existing collector. Allocate records.R +8, check.R +4 and executable
+Qmd +4 R lines; PS launcher +10 for isolated environment, pair/shape selection
+and distinct attempt prefixes. Python native code stays unchanged. Forecast:
+1709-51+120+8+4+4+494 unchanged future =2288/2300; reserve12. PS618+10=628/650;
+Python619+714 unchanged future=1333/2000. Stop on a forecast/actual overrun.
+
+Fresh ordinary paired windows alternate PMwR-first/vectorbt-first; do not
+pool historical always-PMwR-first clocks. Five repeats give3/2 first-position
+counts; stress stays one descriptive observation, with order disclosed and
+no ratio. Existing non-PMwR observations stay intact. Main session windows
+run the other four workflows; paired session windows run PMwR/vectorbt.
+Old headline/scaling PMwR clocks remain visible as valid historical evidence
+superseded solely for the maintainer-requested balanced cohort. No framework
+failure, outlier deletion, favourable retry or forced price parity.
+
+Existing source caps and dense21600/scaling36000-second cumulative allowances
+stay fixed, with prior qualification/measurement/debugging/verification
+charged. Independent WS5 close review includes the amendment and explicit
+portfolio-state/fill-price fields. No external claim or extra authoring/PIT
+obligation is inferred. Native qualification and real feasible measurements
+precede prose; resource limits keep honest completion counts/statuses.
+
+Before completing collection, transfer the unused check.R +4 allocation to
+records.R: +12 records.R, +0 check.R, +4 Qmd. The2288 forecast is unchanged.
+This keeps existing non-PMwR headline financial rows while adding paired
+PMwR/vectorbt rows against the same executed ledgr reference. No native
+workflow or comparison bound changes.
