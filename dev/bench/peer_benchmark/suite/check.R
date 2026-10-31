@@ -124,7 +124,7 @@ if(identical(dense_arg("gut"),"true")) {
       stopifnot(status!=0L,any(grepl("Completed-run reuse detected",readLines(file.path(guts,paste0(kind,".stderr"))))))
   }
   for(kind in c("retention","retention-gut")) {
-    status <- system2(dense_arg("python","C:/Users/maxth/AppData/Local/Temp/ledgr-peer-suite-cut3-python/Scripts/python.exe"),
+    status <- system2(dense_arg("python","C:/Users/maxth/.cache/ledgr-peer-benchmark/native-python-ws5-20261031/Scripts/python.exe"),
       c(shQuote(file.path(here,"python/record_io.py")),"--engine=backtrader",paste0("--probe=",kind),
         paste0("--input=",shQuote(file.path(dense_arg("inputs"),"12x90.csv"))),
         paste0("--out=",shQuote(file.path(guts,kind))),paste0("--launch=",format(as.numeric(Sys.time()),scientific=FALSE,digits=16))),

@@ -501,3 +501,14 @@ balanced cohort. The controller never automatically retries. The optional
 checker now passes the explicit VectorbtPython selector it already owns.
 No native adapter, value, expected financial control, bound or time cap
 changes. This is an environment correction, not timing-selected resampling.
+
+
+Stable runtime correction,2026-10-31: later TEMP file losses affected the
+vectorbt launcher and the primary Python dependency tree. Their deleting
+actor remains unattributed. Exact70/106 pins were restored offline as copies
+under ~/.cache/ledgr-peer-benchmark/, outside TEMP, and actual native outputs
+were requalified. The runner and common Python corruption-probe defaults
+use those stable paths. No native adapter, input, financial oracle or bound
+changes. All31 completed scaling observations and three completed R session
+observations are retained with original metadata; only missing workers run.
+The stopped source windows and every elapsed charge remain explicit history.
