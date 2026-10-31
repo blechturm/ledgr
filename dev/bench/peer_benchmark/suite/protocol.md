@@ -447,3 +447,8 @@ under unchanged numeric bounds and freezes PMwR's exact native financial
 controls before measurement. A changed fill with unchanged equity must fail.
 Launch after the current measured window to avoid self-contention. All
 other shapes already have required PMwR measurements or session assignments.
+
+The two added PMwR assignments run in a later PMwR-only window. They are
+not counterbalanced against already collected peers. Retain actual ordering,
+source and background observations and report absolute workflow clocks.
+No existing peer or covered PMwR case is rerun to change this ordering.

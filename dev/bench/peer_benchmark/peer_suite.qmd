@@ -99,6 +99,10 @@ sessions of390 minute-end labels; this tests many pulses, not exchange-calendar
 or production intraday support. Values below are warm seconds, with actual
 repeat count, median and range. Missing peers were not assigned to that shape.
 The same named native output differences continue to govern agreement.
+PMwR on20x23400 and1166x7200 was added at the maintainer's request and
+runs in a later PMwR-only window, without counterbalancing against the
+already collected peers. Its source, ordering and host observations remain
+recorded; these are absolute clocks with the stated agreement labels.
 
 ```{r}
 geometry <- if(!is.null(times)) subset(times,arm=="warm" & shape %in% c("10x7200","1166x252","20x23400"))
