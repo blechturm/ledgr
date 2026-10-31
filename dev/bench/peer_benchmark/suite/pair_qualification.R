@@ -76,6 +76,11 @@ comparisons <- do.call(rbind,comparisons)
 base$previous_pmwr <- list(reason="Valid historical clocks superseded only for the maintainer-requested balanced cohort; never pooled.",
   attempts=subset(base$attempts,engine=="pmwr"),timings=subset(base$timings,engine=="pmwr"),memory=subset(base$memory,engine=="pmwr"))
 old <- jsonlite::fromJSON(file.path(dense_arg("original-scaling"),"attempts.json"))
+for(i in which(old$engine=="pmwr")) for(arm in c("cold","warm")) {
+  bars <- read.csv(file.path(dense_arg("inputs"),paste0(old$shape[i],".csv")))
+  key <- paste("scaling",old$shape[i],"pmwr","durable",sep=":")
+  stopifnot(identical(suite_control(suite_read(old$directory[i],arm,"pmwr"),bars,"pmwr"),scaling$control[match(key,scaling$key)]))
+}
 base$previous_pmwr$scaling_attempts <- subset(old,engine=="pmwr")
 base$previous_pmwr$scaling_clocks <- stats::setNames(lapply(base$previous_pmwr$scaling_attempts$directory,
   function(path) jsonlite::fromJSON(file.path(path,"timing.json"))),base$previous_pmwr$scaling_attempts$id)
@@ -92,6 +97,11 @@ base$controls <- base$controls[!grepl(":pmwr:",base$controls$key),]
 base$comparisons <- suite_rows(subset(base$comparisons,engine!="pmwr"),subset(comparisons,shape=="12x90"))
 base$pair_comparisons <- do.call(rbind,pair)
 base$assignments <- read.csv(suite_assignment_path)
+base$id <- basename(out)
+executed <- 1L+vapply(names(base$native),function(engine) nrow(unique(base$attempts[base$attempts$engine==engine,c("shape","workflow")])),integer(1L))
+executed[["ledgr"]] <- executed[["ledgr"]]+2L
+base$coverage <- suite_coverage(base$assignments,base$comparisons,executed)
+suite_validate(base,base$id)
 saveRDS(base,file.path(out,"suite.rds"),version=3L)
 for(lane in c("headline","scaling","sessions")) {
   existing <- switch(lane,headline=NULL,scaling=scaling,sessions=sessions)
