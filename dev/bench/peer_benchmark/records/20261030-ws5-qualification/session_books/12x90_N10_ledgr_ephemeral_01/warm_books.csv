@@ -1,0 +1,11 @@
+"iteration","run_id","engine_sec","financial_identical"
+1,"suite_warm_0001",0.11,TRUE
+2,"suite_warm_0002",0.0800000000000001,TRUE
+3,"suite_warm_0003",0.0899999999999999,TRUE
+4,"suite_warm_0004",0.0999999999999996,TRUE
+5,"suite_warm_0005",0.0999999999999996,TRUE
+6,"suite_warm_0006",0.0899999999999999,TRUE
+7,"suite_warm_0007",0.0900000000000007,TRUE
+8,"suite_warm_0008",0.100000000000001,TRUE
+9,"suite_warm_0009",0.0999999999999996,TRUE
+10,"suite_warm_0010",0.11,TRUE

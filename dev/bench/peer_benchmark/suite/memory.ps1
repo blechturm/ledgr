@@ -99,7 +99,8 @@ if ($SamplerMode -eq 'witness') {
   while (-not $child.HasExited) {
     $tree=@(Get-TreeMemory $PID 'witness')
     foreach ($sample in $tree) { $samples.Add($sample) }
-    if ($null -ne (Get-HostViolation $tree $PID)) { $affinityDetected=$true }
+    $violation=Get-HostViolation $tree $PID
+    if ($null -ne $violation -and $child.Id -in @($violation.affinity.pid)) { $affinityDetected=$true }
     Start-Sleep -Milliseconds 250
   }
   $all = @(Get-MemoryPhases $samples.ToArray())

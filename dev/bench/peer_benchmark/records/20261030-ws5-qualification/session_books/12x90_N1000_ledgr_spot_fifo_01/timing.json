@@ -1,0 +1,30 @@
+[
+  {
+    "arm": "cold",
+    "workflow": "spot_fifo",
+    "requested": 1000,
+    "completed": 1000,
+    "clock_sec": 328.250808124542,
+    "startup_sec": 0.120808124542236,
+    "import_sec": 0.35,
+    "input_sec": {},
+    "preparation_sec": 0.31,
+    "iteration_sec": 327.44,
+    "pid": 42988,
+    "outputs": "equity;closed_trade_pnl"
+  },
+  {
+    "arm": "warm",
+    "workflow": "spot_fifo",
+    "requested": 1000,
+    "completed": 1000,
+    "clock_sec": 354.42,
+    "startup_sec": {},
+    "import_sec": {},
+    "input_sec": {},
+    "preparation_sec": {},
+    "iteration_sec": 354.42,
+    "pid": 42988,
+    "outputs": "equity;closed_trade_pnl"
+  }
+]

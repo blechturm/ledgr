@@ -123,7 +123,8 @@ Each N is the number of fresh experiments **per arm**, on the same12x90
 prepared input. Cold includes preparation plus N independent books; warm
 runs another N independent books. These are measured batch totals, never
 projections from one run. Each book recalculates signals and materializes its
-workflow's required outputs. Books are retained through the batch for untimed
+workflow's required outputs. Sweeps are repeated one-candidate calls, not one
+N-candidate grid call. Books are retained through the batch for untimed
 exact financial reset checks; only prepared input is reused between arms.
 Per-book progress recording and identity checks are inside the batch clock.
 A resource-censored batch reports actual returned-book counts, not requested
@@ -151,7 +152,10 @@ extra_memory <- if(nrow(r$memory)) subset(r$memory,shape!="500x1260" & phase=="w
 if(!is.null(extra_memory) && nrow(extra_memory)) {
   extra_memory$status <- r$attempts$status[match(extra_memory$id,r$attempts$id)]
   phases <- aggregate(cbind(peak_private_bytes,peak_working_set)~shape+engine+workflow+status,extra_memory,function(x) c(n=length(x),median_GiB=median(x)/2^30,min_GiB=min(x)/2^30,max_GiB=max(x)/2^30))
-  knitr::kable(data.frame(phases[1:4],private=phases$peak_private_bytes,working_set=phases$peak_working_set),digits=3)
+  expected <- unique(r$attempts[r$attempts$shape!="500x1260",c("shape","engine","workflow","status")])
+  memory_table <- merge(expected,data.frame(phases[1:4],private=phases$peak_private_bytes,working_set=phases$peak_working_set),all.x=TRUE)
+  memory_table$observation <- ifelse(is.na(memory_table$private.n),"no warm sample; see status","sampled lower bound")
+  knitr::kable(memory_table,digits=3)
 }
 ```
 

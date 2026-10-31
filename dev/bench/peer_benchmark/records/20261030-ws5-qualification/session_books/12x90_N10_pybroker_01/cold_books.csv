@@ -1,0 +1,11 @@
+iteration,run_id,financial_identical
+1,suite_cold_0001,True
+2,suite_cold_0002,True
+3,suite_cold_0003,True
+4,suite_cold_0004,True
+5,suite_cold_0005,True
+6,suite_cold_0006,True
+7,suite_cold_0007,True
+8,suite_cold_0008,True
+9,suite_cold_0009,True
+10,suite_cold_0010,True

@@ -1,0 +1,28 @@
+[
+  {
+    "arm": "cold",
+    "requested": 10,
+    "completed": 10,
+    "clock_sec": 2.5434349898132496,
+    "import_sec": 1.607030000013765,
+    "startup_sec": 0.09995388984680176,
+    "input_sec": 0.007583700004033744,
+    "preparation_sec": 0.0009383999858982861,
+    "iteration_sec": 0.8276159999659285,
+    "pid": 44916,
+    "outputs": "fills;equity;cash;asset_holdings"
+  },
+  {
+    "arm": "warm",
+    "requested": 10,
+    "completed": 10,
+    "clock_sec": 0.3572155000292696,
+    "import_sec": null,
+    "startup_sec": null,
+    "input_sec": null,
+    "preparation_sec": null,
+    "iteration_sec": 0.3572155000292696,
+    "pid": 44916,
+    "outputs": "fills;equity;cash;asset_holdings"
+  }
+]
