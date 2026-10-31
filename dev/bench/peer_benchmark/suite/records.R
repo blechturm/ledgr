@@ -351,7 +351,7 @@ suite_measure <- function(record,raw,controls,inputs,lane="headline") {
       final_equity_difference=tail(x$equity-reference$equity,1L),
       max_equity_difference=max(abs(x$equity-reference$equity)),max_cash_difference=max(abs(x$cash-reference$cash)))
   }))
-  record$financial <- suite_rows(record$financial[!record$financial$engine %in% names(equities),],updated)
+  record$financial <- suite_rows(if(is.null(record$financial)) NULL else record$financial[!record$financial$engine %in% names(equities),],updated)
   }
   record$measurement_directory <- raw
   record$date <- as.character(Sys.Date())

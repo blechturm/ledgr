@@ -15,7 +15,7 @@ prior <- suite_rows(base$controls,suite_rows(scaling,sessions))
 raw <- strsplit(dense_arg("qualification"),",",fixed=TRUE)[[1L]]
 a <- do.call(rbind,lapply(raw,function(path) jsonlite::fromJSON(file.path(path,"attempts.json"))))
 shapes <- c("12x90","500x1260","10x7200","1166x252","20x23400","1166x7200","12x90_N10","12x90_N100","12x90_N1000")
-stopifnot(nrow(a)==18L,setequal(a$shape,shapes),all(a$status=="complete"),all(a$mode=="qualify"),
+stopifnot(nrow(a)==18L,setequal(a$shape,shapes),all(a$status=="complete"),all(a$mode=="qualify"),all(a$workflow=="durable"),
   setequal(paste(a$shape,a$engine),as.vector(outer(shapes,c("pmwr","vectorbt"),paste))))
 controls <- comparisons <- pair <- list()
 for(shape in shapes) {
