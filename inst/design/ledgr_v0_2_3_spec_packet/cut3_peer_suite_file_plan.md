@@ -495,3 +495,13 @@ records.R: +12 records.R, +0 check.R, +4 Qmd. The2288 forecast is unchanged.
 This keeps existing non-PMwR headline financial rows while adding paired
 PMwR/vectorbt rows against the same executed ledgr reference. No native
 workflow or comparison bound changes.
+
+
+Observed launch/import losses,2026-10-31: current PS630 after preserving
+Process.Start failures. Allocate at most14 further PS lines, forecasting644
+under650, to retain previously complete metadata and skip those exact IDs
+when finishing the remaining R session observations. This reuses actual
+measurements, not finished books in a new timing call. Runtime/phase/source
+paths stay original, elapsed time charges only new work, and old window
+elapsed remains in the prior debit. Failed/unrun rows remain history.
+No new helper, native adapter, R line or time allowance.

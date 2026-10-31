@@ -7,12 +7,13 @@ param(
   [string]$StopFile='',
   [string]$OnlyShapes='',
   [string]$AttemptPrefix='',
+  [string]$CompletedAttempts='',
   [string]$VectorbtPython='C:/Users/maxth/.cache/ledgr-peer-benchmark/vectorbt-ws5-20261031/Scripts/python.exe',
   [ValidateSet(14400,21600)][int]$DenseBudgetSeconds=14400,
   [ValidateSet('none','vectorbt')][string]$DiagnosticPair='none',
   [string[]]$OnlyEngines=@(),
   [string]$Inputs='C:/Users/maxth/AppData/Local/Temp/ledgr-peer-suite-cut3-normalized-inputs',
-  [string]$Python='C:/Users/maxth/AppData/Local/Temp/ledgr-peer-suite-cut3-python/Scripts/python.exe',
+  [string]$Python='C:/Users/maxth/.cache/ledgr-peer-benchmark/native-python-ws5-20261031/Scripts/python.exe',
   [string]$Library='C:/Users/maxth/AppData/Local/Temp/ledgr-peer-suite-cut3-r-library-isolated',
   [string]$ProductLibrary='C:/Users/maxth/AppData/Local/Temp/ledgr-ws3-library-891c23c8'
 )
@@ -76,6 +77,16 @@ $assignments=@{
 $Root=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../../..'))
 $HarnessRevision=(& 'C:/Program Files/Git/cmd/git.exe' -C $Root rev-parse HEAD).Trim()
 $attempts=New-Object 'System.Collections.Generic.List[object]'
+$retainedIds=New-Object 'System.Collections.Generic.List[string]'
+if ($CompletedAttempts) {
+  foreach ($item in (Get-Content -LiteralPath $CompletedAttempts -Raw | ConvertFrom-Json)) {
+    if ($item.status -eq 'complete') {
+      if ($item.mode -ne $Mode) { throw 'Retained observations must have the same measurement mode.' }
+      $attempts.Add($item)
+      $retainedIds.Add($item.id)
+    }
+  }
+}
 trap {
   if (-not $stopWindow) {
     Write-Json (Join-Path $Out 'unexpected_error.json') @{ error=$_.Exception.Message; stack=$_.ScriptStackTrace;
@@ -107,6 +118,7 @@ foreach ($shape in $shapes) {
       $framework=if ($engine -like 'ledgr*') { 'ledgr' } else { $engine }
       $workflow=switch ($engine) { 'ledgr_ephemeral' { 'ephemeral' }; 'ledgr_spot_fifo' { 'spot_fifo' }; default { 'durable' } }
       $id='{0}{1}_{2}_{3:00}' -f $AttemptPrefix,$shape,$engine,$rep
+      if ($retainedIds.Contains($id)) { continue }
       $directory=Join-Path $Out $id
       $a=[ordered]@{ id=$id; engine=$framework; workflow=$workflow; shape=$shape; repetition=$rep;
         mode=$Mode; requested=$iterations; completed_cold=0; completed_warm=0; status='not_started'; directory=$directory; exit_code=-1;
