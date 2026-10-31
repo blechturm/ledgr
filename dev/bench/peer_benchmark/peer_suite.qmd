@@ -96,7 +96,7 @@ ledgr on this workload. It is not a universal engine ranking.
 ```{r}
 e <- subset(r$comparisons,shape=="500x1260" & ratio_eligible)
 if(nrow(e)) knitr::kable(data.frame(peer=e$engine,peer_time_over_ledgr=vapply(e$engine,
-  function(engine) m[warm$engine==engine & warm$workflow=="durable","median"],numeric(1))/m[warm$engine=="ledgr" & warm$workflow=="durable","median"]),digits=2)
+  function(engine) m[warm$engine==engine & warm$workflow=="durable","median"],numeric(1))/m[warm$engine=="ledgr" & warm$workflow=="durable","median"]),digits=4)
 ```
 
 ## Scaling: instruments and pulses
@@ -151,11 +151,13 @@ if(!is.null(sessions) && nrow(sessions)) knitr::kable(sessions[c("shape","engine
 </details>
 
 <details>
-<summary>Scaling, stress and session memory</summary>
+<summary>Warm memory across scaling, stress and sessions</summary>
 
-Sampled process-tree private and working-set peaks in GiB, grouped by shape,
+Warm-phase sampled process-tree private and working-set peaks in GiB, grouped by shape,
 workflow and completion status. Censored-phase samples are retained separately;
-they are lower bounds for an unfinished workload. Output retention and tracing
+they are lower bounds for an unfinished workload. A process that never reaches
+warm has no warm sample. Preparation, cold and export samples remain in the
+record. Output retention and tracing
 affect memory, so these are workflow observations, not intrinsic engine limits.
 
 ```{r}
@@ -261,10 +263,13 @@ and elapsed charges remain in the linked local records:
 and [session import stop](../../records/20261031-main-session-import-stop/README.md).
 The filesystem losses remain unattributed. No completed observation is rerun
 or selected by its timing, and no native financial control changes.
+Following the import stop, remaining ledgr and PyBroker session observations
+run in separate windows; their cross-framework order is not balanced.
+PMwR/vectorbt pairs retain alternation.
 
 ```{r}
 if(!is.null(r$withdrawn)) {
-  knitr::kable(as.data.frame(table(r$withdrawn$attempts$status)),caption="Withdrawn scaling window: original statuses")
+  knitr::kable(as.data.frame(table(r$withdrawn$attempts$status)),caption="Withdrawn windows: original statuses")
   knitr::kable(r$withdrawn$clocks,digits=3,caption="Withdrawn clocks: all excluded")
 }
 ```
