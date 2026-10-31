@@ -222,7 +222,7 @@ native execution or output convention differs. Vectorbt rotation, authoring,
 custom stateful callbacks and PIT capability remain outside this amendment.
 
 ```{r}
-if(!is.null(r$attempts)) knitr::kable(r$attempts[c("engine","workflow","repetition","status","affinity","background_before","background_after","elapsed_sec")],digits=3)
+if(!is.null(r$attempts)) knitr::kable(r$attempts[c("shape","engine","workflow","repetition","status","started_utc","affinity","background_before","background_after","elapsed_sec")],digits=3)
 if(!is.null(r$previous_pmwr)) knitr::kable(r$previous_pmwr$clocks,digits=3,caption="Valid historical PMwR clocks: superseded only for balanced ordering, not pooled")
 if(!is.null(r$previous_attempts)) knitr::kable(as.data.frame(table(r$previous_attempts$status)),caption=paste("Prior stopped window, not promoted; additional unrun slots:",r$previous_unrun))
 ```
