@@ -7,7 +7,7 @@ param(
   [string]$StopFile='',
   [string]$OnlyShapes='',
   [string]$AttemptPrefix='',
-  [string]$VectorbtPython='C:/Users/maxth/AppData/Local/Temp/ledgr-vectorbt-python-1.2.0/Scripts/python.exe',
+  [string]$VectorbtPython='C:/Users/maxth/AppData/Local/Temp/ledgr-peer-ws5-vectorbt-locked-20261031/Scripts/python.exe',
   [ValidateSet(14400,21600)][int]$DenseBudgetSeconds=14400,
   [ValidateSet('none','vectorbt')][string]$DiagnosticPair='none',
   [string[]]$OnlyEngines=@(),

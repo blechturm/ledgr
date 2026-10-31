@@ -489,3 +489,15 @@ No new top-five, custom callback, authoring or PIT comparison is implied.
 Historical PMwR-first optional records remain historical. No source/time
 allowance resets: current dense21600/scaling36000-second caps and all prior
 charges remain. Whole WS5 still needs independent rerun/gut/diff review.
+
+
+Environment repair,2026-10-31: the first paired headline window stopped
+before vectorbt ran because the previously qualified environment lost six.py
+and package metadata. All10 statuses/two excluded PMwR clocks remain in
+records/20261031-regular-pair-stopped-env;17.0157293 seconds stay charged.
+Use a new task-owned copy-mode environment from the unchanged70-package
+lock, requalify native outputs against frozen controls, then a wholly new
+balanced cohort. The controller never automatically retries. The optional
+checker now passes the explicit VectorbtPython selector it already owns.
+No native adapter, value, expected financial control, bound or time cap
+changes. This is an environment correction, not timing-selected resampling.

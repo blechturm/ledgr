@@ -150,7 +150,7 @@ def main():
     (args.out/"controls.json").write_text(json.dumps(controls,indent=2))
     if args.scratch:
         subprocess.run(["powershell","-NoProfile","-File",str(HERE.parent/"run_suite.ps1"),"-Mode","qualify",
-            "-DiagnosticPair","vectorbt","-QualifyShape",shape,"-Python",sys.executable,"-Out",str(args.scratch)],check=True)
+            "-DiagnosticPair","vectorbt","-QualifyShape",shape,"-VectorbtPython",sys.executable,"-Out",str(args.scratch)],check=True)
         for engine in native:
             actual=read(args.scratch/(shape+"_"+engine+"_01"),engine)
             for field in ("fills","equity","holdings","scores","intent"):

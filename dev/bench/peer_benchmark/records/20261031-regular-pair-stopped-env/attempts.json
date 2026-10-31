@@ -1,0 +1,488 @@
+[
+    {
+        "id":  "paired_500x1260_pmwr_01",
+        "engine":  "pmwr",
+        "workflow":  "durable",
+        "shape":  "500x1260",
+        "repetition":  1,
+        "mode":  "measure",
+        "requested":  1,
+        "completed_cold":  0,
+        "completed_warm":  0,
+        "status":  "complete",
+        "directory":  "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-paired-headline-measured-20261031\\paired_500x1260_pmwr_01",
+        "exit_code":  0,
+        "power_plan":  "Power Scheme GUID: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c  (High performance)",
+        "affinity":  65535,
+        "background_before":  0,
+        "background_after":  0,
+        "elapsed_sec":  7.1376504,
+        "root_pid":  35196,
+        "source_product":  "891c23c8",
+        "harness_revision":  "dd6a91e9822d60febbc0b7667c3df391b53411dd",
+        "started_utc":  "2026-10-31T15:56:21.9306210Z",
+        "sampler_interval_ms":  250,
+        "host_policy":  "background_observed_v1",
+        "other_R_before":  [
+                               {
+                                   "ProcessId":  61860,
+                                   "ParentProcessId":  42696,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292920637)\/"
+                               },
+                               {
+                                   "ProcessId":  54644,
+                                   "ParentProcessId":  63220,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292943835)\/"
+                               }
+                           ],
+        "other_R_during":  [
+                               {
+                                   "ProcessId":  54644,
+                                   "ParentProcessId":  63220,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292943835)\/"
+                               },
+                               {
+                                   "ProcessId":  61860,
+                                   "ParentProcessId":  42696,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292920637)\/"
+                               }
+                           ],
+        "other_R_after":  [
+                              {
+                                  "ProcessId":  61860,
+                                  "ParentProcessId":  42696,
+                                  "Name":  "Rscript.exe",
+                                  "CreationDate":  "\/Date(1793292920637)\/"
+                              },
+                              {
+                                  "ProcessId":  54644,
+                                  "ParentProcessId":  63220,
+                                  "Name":  "Rscript.exe",
+                                  "CreationDate":  "\/Date(1793292943835)\/"
+                              }
+                          ],
+        "background_top_before":  [
+
+                                  ],
+        "background_top_after":  [
+
+                                 ],
+        "root_created_utc":  "2026-10-31T15:56:24.4008899Z",
+        "sampler_gap_polls":  0
+    },
+    {
+        "id":  "paired_500x1260_vectorbt_01",
+        "engine":  "vectorbt",
+        "workflow":  "durable",
+        "shape":  "500x1260",
+        "repetition":  1,
+        "mode":  "measure",
+        "requested":  1,
+        "completed_cold":  0,
+        "completed_warm":  0,
+        "status":  "failed",
+        "directory":  "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-paired-headline-measured-20261031\\paired_500x1260_vectorbt_01",
+        "exit_code":  1,
+        "power_plan":  "Power Scheme GUID: 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c  (High performance)",
+        "affinity":  65535,
+        "background_before":  0,
+        "background_after":  0,
+        "elapsed_sec":  0.53314549999999994,
+        "root_pid":  30760,
+        "source_product":  "891c23c8",
+        "harness_revision":  "dd6a91e9822d60febbc0b7667c3df391b53411dd",
+        "started_utc":  "2026-10-31T15:56:33.8596190Z",
+        "sampler_interval_ms":  250,
+        "host_policy":  "background_observed_v1",
+        "other_R_before":  [
+                               {
+                                   "ProcessId":  61860,
+                                   "ParentProcessId":  42696,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292920637)\/"
+                               },
+                               {
+                                   "ProcessId":  54644,
+                                   "ParentProcessId":  63220,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292943835)\/"
+                               }
+                           ],
+        "other_R_during":  [
+                               {
+                                   "ProcessId":  54644,
+                                   "ParentProcessId":  63220,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292943835)\/"
+                               },
+                               {
+                                   "ProcessId":  61860,
+                                   "ParentProcessId":  42696,
+                                   "Name":  "Rscript.exe",
+                                   "CreationDate":  "\/Date(1793292920637)\/"
+                               }
+                           ],
+        "other_R_after":  [
+                              {
+                                  "ProcessId":  61860,
+                                  "ParentProcessId":  42696,
+                                  "Name":  "Rscript.exe",
+                                  "CreationDate":  "\/Date(1793292920637)\/"
+                              },
+                              {
+                                  "ProcessId":  54644,
+                                  "ParentProcessId":  63220,
+                                  "Name":  "Rscript.exe",
+                                  "CreationDate":  "\/Date(1793292943835)\/"
+                              }
+                          ],
+        "background_top_before":  [
+
+                                  ],
+        "background_top_after":  [
+
+                                 ],
+        "root_created_utc":  "2026-10-31T15:56:36.1288999Z",
+        "sampler_gap_polls":  1
+    },
+    {
+        "id":  "paired_500x1260_vectorbt_02",
+        "engine":  "vectorbt",
+        "workflow":  "durable",
+        "shape":  "500x1260",
+        "repetition":  2,
+        "mode":  "measure",
+        "requested":  1,
+        "completed_cold":  0,
+        "completed_warm":  0,
+        "status":  "unrun_after_failed",
+        "directory":  "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-paired-headline-measured-20261031\\paired_500x1260_vectorbt_02",
+        "exit_code":  -1,
+        "power_plan":  "",
+        "affinity":  0,
+        "background_before":  0,
+        "background_after":  0,
+        "elapsed_sec":  0,
+        "root_pid":  0,
+        "source_product":  "891c23c8",
+        "harness_revision":  "dd6a91e9822d60febbc0b7667c3df391b53411dd",
+        "started_utc":  "2026-10-31T15:56:38.9319020Z",
+        "sampler_interval_ms":  250,
+        "host_policy":  "background_observed_v1",
+        "other_R_before":  [
+
+                           ],
+        "other_R_during":  [
+
+                           ],
+        "other_R_after":  [
+
+                          ],
+        "background_top_before":  [
+
+                                  ],
+        "background_top_after":  [
+
+                                 ],
+        "root_created_utc":  "",
+        "sampler_gap_polls":  0
+    },
+    {
+        "id":  "paired_500x1260_pmwr_02",
+        "engine":  "pmwr",
+        "workflow":  "durable",
+        "shape":  "500x1260",
+        "repetition":  2,
+        "mode":  "measure",
+        "requested":  1,
+        "completed_cold":  0,
+        "completed_warm":  0,
+        "status":  "unrun_after_failed",
+        "directory":  "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-paired-headline-measured-20261031\\paired_500x1260_pmwr_02",
+        "exit_code":  -1,
+        "power_plan":  "",
+        "affinity":  0,
+        "background_before":  0,
+        "background_after":  0,
+        "elapsed_sec":  0,
+        "root_pid":  0,
+        "source_product":  "891c23c8",
+        "harness_revision":  "dd6a91e9822d60febbc0b7667c3df391b53411dd",
+        "started_utc":  "2026-10-31T15:56:38.9319020Z",
+        "sampler_interval_ms":  250,
+        "host_policy":  "background_observed_v1",
+        "other_R_before":  [
+
+                           ],
+        "other_R_during":  [
+
+                           ],
+        "other_R_after":  [
+
+                          ],
+        "background_top_before":  [
+
+                                  ],
+        "background_top_after":  [
+
+                                 ],
+        "root_created_utc":  "",
+        "sampler_gap_polls":  0
+    },
+    {
+        "id":  "paired_500x1260_pmwr_03",
+        "engine":  "pmwr",
+        "workflow":  "durable",
+        "shape":  "500x1260",
+        "repetition":  3,
+        "mode":  "measure",
+        "requested":  1,
+        "completed_cold":  0,
+        "completed_warm":  0,
+        "status":  "unrun_after_failed",
+        "directory":  "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-paired-headline-measured-20261031\\paired_500x1260_pmwr_03",
+        "exit_code":  -1,
+        "power_plan":  "",
+        "affinity":  0,
+        "background_before":  0,
+        "background_after":  0,
+        "elapsed_sec":  0,
+        "root_pid":  0,
+        "source_product":  "891c23c8",
+        "harness_revision":  "dd6a91e9822d60febbc0b7667c3df391b53411dd",
+        "started_utc":  "2026-10-31T15:56:38.9319020Z",
+        "sampler_interval_ms":  250,
+        "host_policy":  "background_observed_v1",
+        "other_R_before":  [
+
+                           ],
+        "other_R_during":  [
+
+                           ],
+        "other_R_after":  [
+
+                          ],
+        "background_top_before":  [
+
+                                  ],
+        "background_top_after":  [
+
+                                 ],
+        "root_created_utc":  "",
+        "sampler_gap_polls":  0
+    },
+    {
+        "id":  "paired_500x1260_vectorbt_03",
+        "engine":  "vectorbt",
+        "workflow":  "durable",
+        "shape":  "500x1260",
+        "repetition":  3,
+        "mode":  "measure",
+        "requested":  1,
+        "completed_cold":  0,
+        "completed_warm":  0,
+        "status":  "unrun_after_failed",
+        "directory":  "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-paired-headline-measured-20261031\\paired_500x1260_vectorbt_03",
+        "exit_code":  -1,
+        "power_plan":  "",
+        "affinity":  0,
+        "background_before":  0,
+        "background_after":  0,
+        "elapsed_sec":  0,
+        "root_pid":  0,
+        "source_product":  "891c23c8",
+        "harness_revision":  "dd6a91e9822d60febbc0b7667c3df391b53411dd",
+        "started_utc":  "2026-10-31T15:56:38.9319020Z",
+        "sampler_interval_ms":  250,
+        "host_policy":  "background_observed_v1",
+        "other_R_before":  [
+
+                           ],
+        "other_R_during":  [
+
+                           ],
+        "other_R_after":  [
+
+                          ],
+        "background_top_before":  [
+
+                                  ],
+        "background_top_after":  [
+
+                                 ],
+        "root_created_utc":  "",
+        "sampler_gap_polls":  0
+    },
+    {
+        "id":  "paired_500x1260_vectorbt_04",
+        "engine":  "vectorbt",
+        "workflow":  "durable",
+        "shape":  "500x1260",
+        "repetition":  4,
+        "mode":  "measure",
+        "requested":  1,
+        "completed_cold":  0,
+        "completed_warm":  0,
+        "status":  "unrun_after_failed",
+        "directory":  "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-paired-headline-measured-20261031\\paired_500x1260_vectorbt_04",
+        "exit_code":  -1,
+        "power_plan":  "",
+        "affinity":  0,
+        "background_before":  0,
+        "background_after":  0,
+        "elapsed_sec":  0,
+        "root_pid":  0,
+        "source_product":  "891c23c8",
+        "harness_revision":  "dd6a91e9822d60febbc0b7667c3df391b53411dd",
+        "started_utc":  "2026-10-31T15:56:38.9329036Z",
+        "sampler_interval_ms":  250,
+        "host_policy":  "background_observed_v1",
+        "other_R_before":  [
+
+                           ],
+        "other_R_during":  [
+
+                           ],
+        "other_R_after":  [
+
+                          ],
+        "background_top_before":  [
+
+                                  ],
+        "background_top_after":  [
+
+                                 ],
+        "root_created_utc":  "",
+        "sampler_gap_polls":  0
+    },
+    {
+        "id":  "paired_500x1260_pmwr_04",
+        "engine":  "pmwr",
+        "workflow":  "durable",
+        "shape":  "500x1260",
+        "repetition":  4,
+        "mode":  "measure",
+        "requested":  1,
+        "completed_cold":  0,
+        "completed_warm":  0,
+        "status":  "unrun_after_failed",
+        "directory":  "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-paired-headline-measured-20261031\\paired_500x1260_pmwr_04",
+        "exit_code":  -1,
+        "power_plan":  "",
+        "affinity":  0,
+        "background_before":  0,
+        "background_after":  0,
+        "elapsed_sec":  0,
+        "root_pid":  0,
+        "source_product":  "891c23c8",
+        "harness_revision":  "dd6a91e9822d60febbc0b7667c3df391b53411dd",
+        "started_utc":  "2026-10-31T15:56:38.9329036Z",
+        "sampler_interval_ms":  250,
+        "host_policy":  "background_observed_v1",
+        "other_R_before":  [
+
+                           ],
+        "other_R_during":  [
+
+                           ],
+        "other_R_after":  [
+
+                          ],
+        "background_top_before":  [
+
+                                  ],
+        "background_top_after":  [
+
+                                 ],
+        "root_created_utc":  "",
+        "sampler_gap_polls":  0
+    },
+    {
+        "id":  "paired_500x1260_pmwr_05",
+        "engine":  "pmwr",
+        "workflow":  "durable",
+        "shape":  "500x1260",
+        "repetition":  5,
+        "mode":  "measure",
+        "requested":  1,
+        "completed_cold":  0,
+        "completed_warm":  0,
+        "status":  "unrun_after_failed",
+        "directory":  "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-paired-headline-measured-20261031\\paired_500x1260_pmwr_05",
+        "exit_code":  -1,
+        "power_plan":  "",
+        "affinity":  0,
+        "background_before":  0,
+        "background_after":  0,
+        "elapsed_sec":  0,
+        "root_pid":  0,
+        "source_product":  "891c23c8",
+        "harness_revision":  "dd6a91e9822d60febbc0b7667c3df391b53411dd",
+        "started_utc":  "2026-10-31T15:56:38.9329036Z",
+        "sampler_interval_ms":  250,
+        "host_policy":  "background_observed_v1",
+        "other_R_before":  [
+
+                           ],
+        "other_R_during":  [
+
+                           ],
+        "other_R_after":  [
+
+                          ],
+        "background_top_before":  [
+
+                                  ],
+        "background_top_after":  [
+
+                                 ],
+        "root_created_utc":  "",
+        "sampler_gap_polls":  0
+    },
+    {
+        "id":  "paired_500x1260_vectorbt_05",
+        "engine":  "vectorbt",
+        "workflow":  "durable",
+        "shape":  "500x1260",
+        "repetition":  5,
+        "mode":  "measure",
+        "requested":  1,
+        "completed_cold":  0,
+        "completed_warm":  0,
+        "status":  "unrun_after_failed",
+        "directory":  "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-peer-ws5-paired-headline-measured-20261031\\paired_500x1260_vectorbt_05",
+        "exit_code":  -1,
+        "power_plan":  "",
+        "affinity":  0,
+        "background_before":  0,
+        "background_after":  0,
+        "elapsed_sec":  0,
+        "root_pid":  0,
+        "source_product":  "891c23c8",
+        "harness_revision":  "dd6a91e9822d60febbc0b7667c3df391b53411dd",
+        "started_utc":  "2026-10-31T15:56:38.9339015Z",
+        "sampler_interval_ms":  250,
+        "host_policy":  "background_observed_v1",
+        "other_R_before":  [
+
+                           ],
+        "other_R_during":  [
+
+                           ],
+        "other_R_after":  [
+
+                          ],
+        "background_top_before":  [
+
+                                  ],
+        "background_top_after":  [
+
+                                 ],
+        "root_created_utc":  "",
+        "sampler_gap_polls":  0
+    }
+]
