@@ -202,11 +202,9 @@ ledgr_facts_moved <- function(facts_state, i, before, after) {
 # The position changes of pulses a..b in time order: P1 changes of pulse p
 # at slot 2 (p - a) + 2, before p's fills at 2 (p - a) + 3 (slot 1 is the
 # carry entering a); record order within a slot. `fl` holds the typed fill
-# records, `fr` their rows in a..b.
-ledgr_facts_moves <- function(facts_state, fl, fr, a, b) {
-  p <- facts_state$mv$pulse[seq_len(facts_state$nmv)]   # pulse-ordered: the rows of a..b by two binary searches
-  lo <- findInterval(a - 1L, p)
-  t <- lo + seq_len(findInterval(b, p) - lo)
+# records, `fr` their rows in a..b, and `t` the P1 change rows of a..b,
+# selected from the terminal layout's per-pulse offsets (holistic A H10).
+ledgr_facts_moves <- function(facts_state, fl, fr, t, a) {
   slot <- c(2L * (facts_state$mv$pulse[t] - a) + 2L, 2L * (fl$pulse[fr] - a) + 3L)
   o <- order(slot, method = "radix")
   list(k = c(facts_state$mv$pos[t], fl$pos[fr])[o], slot = slot[o], v = c(facts_state$mv$net[t], fl$net_after[fr])[o])
@@ -352,10 +350,13 @@ ledgr_facts_emit <- function(h, fl, ids, fr, ca, cur, bound, tick) {
 }
 
 # Writes accepted rows `cur`.. numbered below `below` to `h`, in appends of at
-# most `bound` rows; returns the next row to write.
+# most `bound` rows; returns the next row to write. `ca$event_seq` is
+# immutable and increasing (blocks are accepted in event_seq order; asserted
+# once in debug by the terminal transfer), so the search skips findInterval's
+# whole-vector checks (holistic A H10).
 ledgr_facts_emit_ca <- function(h, ca, cur, below, bound, tick) {
   if (is.null(ca)) return(cur)
-  last <- findInterval(below - 1, ca$event_seq)
+  last <- findInterval(below - 1, ca$event_seq, checkSorted = FALSE, checkNA = FALSE)
   while (cur <= last) {
     e <- min(last, cur + bound - 1L)
     tick()

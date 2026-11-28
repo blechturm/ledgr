@@ -800,9 +800,16 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
     cur <- 1L
     carry <- state0$positions
     cs <- cumsum(lay$rows)
+    # `cs` and the accepted rows' event_seq are fixed and increasing, so their
+    # searches skip findInterval's whole-vector checks; asserted once here in
+    # debug (holistic A H10).
+    if (.ledgr_debug && (anyNA(cs) || is.unsorted(cs) ||
+        (!is.null(ca) && (anyNA(ca$event_seq) || is.unsorted(ca$event_seq))))) {
+      stop("loop_publish: the row bounds or the accepted event_seq are not increasing", call. = FALSE)
+    }
     a <- 1L
     while (a <= lay$np) {
-      b <- max(a, findInterval(cs[[a]] - lay$rows[[a]] + bound, cs))
+      b <- max(a, findInterval(cs[[a]] - lay$rows[[a]] + bound, cs, checkSorted = FALSE, checkNA = FALSE))
       ex <- loop_expand(a, b, lay, carry)
       carry <- ex$carry
       cur <- ledgr_facts_emit(output_handler, fl, ids, ex$fill_rows, ca, cur, bound, tick)
@@ -858,13 +865,27 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
     xf_p <- tabulate(fl$pulse[seq_len(nf)][!fl$clean[seq_len(nf)]], np)
     rows <- nopen + hd_pre[p] + nd_p + nrisk + hd_nrej[p] + xf_p + nrec + nstop + hd_nfill[p] +
       if (can_encode) nctx * !hd_all_explicit[p] else 0L
+    # Each pulse-ordered record's rows before pulse p, prepared once
+    # (holistic A H10): pulse p's rows are off[p] + 1 .. off[p + 1], so a
+    # range is selected without a search over the record. Rows of a pulse
+    # past n_done (none are expanded) follow off[np + 1].
+    mv_pulse <- facts_state$mv$pulse[seq_len(facts_state$nmv)]
+    xr_pulse <- marks_state$xr$pulse[seq_len(marks_state$nx)]
+    if (.ledgr_debug && (is.unsorted(szr$pulse[seq_len(nsz)]) || is.unsorted(dr$pulse[seq_len(nd)]) ||
+        is.unsorted(xr_pulse) || is.unsorted(rj$pulse[seq_len(nrj)]) || is.unsorted(fl$pulse[seq_len(nf)]) ||
+        is.unsorted(mv_pulse))) {
+      stop("loop_layout: a fold record is not in pulse order", call. = FALSE)
+    }
+    off <- list(sz = c(0L, cumsum(tabulate(szr$pulse[seq_len(nsz)], np))), dr = c(0L, cumsum(nd_p)),
+      xr = c(0L, cumsum(tabulate(xr_pulse, np))), rj = c(0L, cumsum(hd_nrej[p])), fl = c(0L, cumsum(hd_nfill[p])),
+      mv = c(0L, cumsum(tabulate(mv_pulse, np))))
     list(np = np, logical_per = logical_per, base = base, pre0 = pre0, dec0 = dec0, risk0 = dec0 + ndec,
-         rej0 = rej0, fill0 = fill0, stop0 = fill0 + hd_nfill[p] + nrec, rows = rows, nctx = nctx)
+         rej0 = rej0, fill0 = fill0, stop0 = fill0 + hd_nfill[p] + nrec, rows = rows, nctx = nctx, off = off)
   }
-  # Rows of a pulse-ordered record whose pulse lies in [a, b].
-  rows_in <- function(pulse, a, b) {
-    lo <- findInterval(a - 1L, pulse) + 1L
-    hi <- findInterval(b, pulse)
+  # Rows of pulses a..b of a record from its prepared offsets `off`.
+  rows_in <- function(off, a, b) {
+    lo <- off[[a]] + 1L
+    hi <- off[[b + 1L]]
     if (hi >= lo) seq.int(lo, hi) else integer()
   }
   # Expands pulses a..b of the committed records into the writer's explicit
@@ -881,16 +902,16 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
     sz <- p[hd_sizing[p]]
     if (length(sz)) add(lay$pre0[sz] + as.integer(!is.na(hd_intent[sz])) + 1L, sz, list(stage = "sizing",
       outcome = "unavailable", reason_code = "sizing_intent_unavailable", reasons = "raw_quantity_targets"))
-    sr <- rows_in(szr$pulse[seq_len(nsz)], a, b)
+    sr <- rows_in(lay$off$sz, a, b)
     if (length(sr)) {
       sp <- szr$pulse[sr]
-      within <- seq_along(sr) - match(sp, sp) + 1L
+      within <- sr - lay$off$sz[sp]
       add(lay$pre0[sp] + as.integer(!is.na(hd_intent[sp])) + within, sp, list(instrument_id = szr$id[sr],
         stage = "sizing", outcome = "recorded", reason_code = szr$reason[sr], reasons = szr$reasons[sr],
         target = szr$target[sr], quantity = szr$quantity[sr], price = szr$price[sr],
         target_before_risk = szr$requested[sr], position_before = szr$before[sr]))
     }
-    r <- rows_in(dr$pulse[seq_len(nd)], a, b)
+    r <- rows_in(lay$off$dr, a, b)
     if (length(r)) {
       dp <- dr$pulse[r]; dk <- dr$k[r]
       mf <- if (is.null(marks_state$state)) c(list(mark = bars$close[cbind(dk, pulse_cols[dp])]), ledgr_marks_current) else
@@ -902,18 +923,18 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
         position_before = dr$position[r], position_after = dr$position[r]))
     }
     xr <- marks_state$xr
-    xx <- rows_in(xr$pulse[seq_len(marks_state$nx)], a, b)
+    xx <- rows_in(lay$off$xr, a, b)
     if (length(xx)) add(ledgr_marks_part_seq(xr$pulse[xx], xr$part[xx], lay), xr$pulse[xx], lapply(xr[-(1:2)], `[`, xx))
-    rr <- rows_in(rj$pulse[seq_len(nrj)], a, b)
+    rr <- rows_in(lay$off$rj, a, b)
     if (length(rr)) {
       rp <- rj$pulse[rr]
-      within <- stats::ave(rp, rp, FUN = seq_along)
+      within <- rr - lay$off$rj[rp]
       add(lay$rej0[rp] + within, rp, list(instrument_id = ids[rj$pos[rr]], stage = "execution", outcome = "no_fill",
         reason_code = rj$primary[rr], reasons = rj$reasons[rr], target = rj$target[rr], quantity = rj$position[rr],
         price = rj$resolved_price[rr], execution_ts_utc = rj$exec_ts[rr], target_before_risk = rj$strategy_target[rr],
         target_after_risk = rj$target[rr], position_before = rj$position[rr], position_after = rj$position[rr]))
     }
-    fr <- rows_in(fl$pulse[seq_len(nf)], a, b)
+    fr <- rows_in(lay$off$fl, a, b)
     xf <- fr[!fl$clean[fr]]
     if (length(xf)) {
       fp <- fl$pulse[xf]
@@ -945,7 +966,7 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
     # holds: every decision cell of a..b that is neither explicit nor a clean
     # fill; a cell is (context ordinal, pulse), its run position ledgr_facts_rpos()
     # The position changes of a..b: P1 settlements and fills.
-    ev <- ledgr_facts_moves(facts_state, fl, fr, a, b)
+    ev <- ledgr_facts_moves(facts_state, fl, fr, rows_in(lay$off$mv, a, b), a)
     implicit <- NULL
     if (can_encode) {
       hold <- outer(seq_len(n), lay$nctx[p], "<=")
