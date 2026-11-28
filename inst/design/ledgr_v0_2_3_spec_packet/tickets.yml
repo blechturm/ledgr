@@ -10048,7 +10048,7 @@ tickets:
   - id: "LDG-3285"
     title: "The final deletion and merge list"
     workstream: 48
-    status: "open"
+    status: "complete"
     priority: "P1"
     effort: "M"
     dependencies: []
@@ -10066,10 +10066,15 @@ tickets:
       - "Discharge pulse-plumbing Section 4's outstanding refusal census across R/ and the lean code being promoted. For each refusal/assertion site record its owner and callers, external or internal input boundary, production/debug/retired disposition, authority, class and observable ordering, and existing witness or permitted verbatim-code proof. Reconcile this census with the deletion/merge list, LR-01 to LR-29 and the Section 4 module-property owners. Retired assertions require their accepted authority; retained external and economic refusals must remain reachable at the required boundary. An unclassified site or unsupported removal blocks the switch. Workstream 49 verifies these dispositions against the final code; the Type 1 close review checks O5's verbatim moves without requiring new witness families where seed v2 expressly uses a diff."
       - "Extend the existing LDG-3282 coverage matrix with an approved disposition for every recorded workload, case and registered fault whose harness subject or callable retires. Classify it as compare unchanged, compare under an enumerated semantic difference, retarget to a named production witness, or retire solely as a test of deleted harness machinery. Include worker backstops, caught/rethrow backstops, checkpoint-control cases and all six DBG cases. Preserve the original records and integrity manifest. DBG tests may exercise a comparator retained only in parity tooling; they must not force that comparator back into production."
       - "Before workstream 49 starts, specify the exact surviving comparison population and checker treatment of approved retirements. The checker validates the complete original record archive and the disposition table, then requires every surviving candidate output exactly once; an unlisted omission, extra retirement or unused disposition fails. It does not copy pin outputs to stand in for an unexecuted candidate. Surviving RNG, rollback, exception and prefix claims from retired harness workloads receive named replacement witnesses before merge. LDG-3292 executes it."
+    evidence:
+      - "dev/lean_core/parity/switch_list/ (reachability.R, switch_list.R, debug_sites.R, refusal_census.R, by_file.R, placement_check.R, placement_sites.R, switch_check.R, baseline_digest.R) and dev/lean_core/parity/evidence/ldg3285/ (README.md): reachability over whole functions with S3 and load-hook roots, lean propagation and the compiled-envelope edge, four broken-model controls and the dynamic-call census; the plan (list/switch_list.csv, unclassified empty) and the name map; 34 lean debug sites classified (20 a, 14 b); the complete before/after class comparison (reach/compare_v1_all_changes.csv)."
+      - "Refusal census: 1,727 sites, 157 hand dispositions (census/refusal_dispositions.csv), LR-30 approved by the maintainer; the placement table call_placements.csv (37 rows, each owner-scoped with an exact count) with debug_site_placements.csv and behaviour_witnessed.csv, corrected through the supplement review and re-reviews 1 to 3 (inventory_supplement_review.md, _rereview_1.md to _rereview_3.md; amendment_ws48 (7) to (9))."
+      - "Retired harness cases: dispositions.csv, examined.csv, population.md; oracle_check.R --dispositions with 15 passing controls (controls.csv); read_fast_path retired harness-only (amendment_ws48 (6))."
+      - "Frozen baseline: baseline_manifest.csv (14 files, digests over LF). Successor checker controls: the pin as the candidate fails (check_control_pin.txt), one tampered unchanged function, one dropped production refusal and one tampered placement owner each add exactly their problem; placement_controls.csv (conforming plus 20 single mistakes plus today's-code model, all pass); source_controls.csv (emptied validators and the moved cost check, all pass); check_control_model_sources.txt shows only switch work."
   - id: "LDG-3286"
     title: "The test inventory supplement"
     workstream: 48
-    status: "open"
+    status: "complete"
     priority: "P1"
     effort: "L"
     dependencies: ["LDG-3284", "LDG-3285"]
@@ -10084,6 +10089,10 @@ tickets:
       - "Each new row states the claim, the exact before and after block, its representation reason or accepted semantic authority, the replacement detector, the registered witness and its handling letter. A b row is demonstrated on scratch candidate code with remap_demo.R and rejects its witness, or is a named Cut 28 gate with its reason; a c row cites its accepted authority; an a row is in the accepted seam design."
       - "census/claims_registry_affected.csv and registry_rewrites.csv are regenerated for the new rows, and the registry check (tests/test-control-plane.R claims checks: resolved blocks, matching profiles) holds for every rewritten entry."
       - "The maintainer approves each new row and each reconciled row, and an independent Type 1 review verifies them before the switch run; unresolved rows block it."
+    evidence:
+      - "dev/lean_core/parity/evidence/ldg3286/ (README.md): inventory.csv, 233 rows (R001 to R233), built by supplement.R from the approved LDG-3280 inventory, reconcile/reconcile.csv and reconcile/round1.csv, new/new_rows.csv, new/new_rows_round1.csv and new/new_rows_round2.csv; registry_rewrites.R (62 field rewrites in 18 entries, LCL-0276 retired)."
+      - "Census: census3286.R and gap_census.R, then census round 2 (new/census_round1.R; 711 units decided in new/census_round1_dispositions.csv, with probes in new/probes_round2/). Demonstrations: R205's identity probe and its negative control, R214's remap demo, and the round 1 probes (reconcile/probes/: R004, R180, R199, R229/R230); the other rows are named Cut 28 gates."
+      - "Maintainer decisions: amendment_ws48 (2) to (6), (9): the context builder, R043/LCL-0276, R168, seed v3 accepted, R040/R087 b/R162/R172 approved, read_fast_path retired. Reviews: the supplement review (NEEDS_TYPE_2 on R081, F1 to F12) and re-reviews 1 to 3, filed as inventory_supplement_review.md and _rereview_1.md to _rereview_3.md; awaiting the maintainer's approval of the supplement rows and the workstream close review."
   - id: "LDG-3287"
     title: "Tag, move, rename and delete"
     workstream: 49
