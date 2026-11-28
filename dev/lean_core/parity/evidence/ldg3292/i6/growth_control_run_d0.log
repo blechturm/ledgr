@@ -1,0 +1,3 @@
+candidate: C:/Users/maxth/ledgr-wt/cut28-lib-final/ledgr; observed debug mode: FALSE
+i6_reject_heavy                    OK   entries 1 bound 65536 range<=200 append<=3451 oversized 0 window 1/1/0    4.3 s
+POINTS growth_control: 1 workloads, 1 OK

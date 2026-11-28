@@ -1,0 +1,16 @@
+candidate C:/Users/maxth/ledgr-wt/cut28-lib-final/ledgr, observed debug TRUE
+prep_fixture: 768 reads in 2s; identical
+prep_intraday_1x100k: 7740 reads in 33s; identical
+prep_intraday_5x100k: 7740 reads in 40s; identical
+prep_intraday_20x50k: 3870 reads in 35s; identical
+             workload debug reads pin_reads differing_reads first_difference
+         prep_fixture     1   768       768               0               NA
+ prep_intraday_1x100k     1  7740      7740               0               NA
+ prep_intraday_5x100k     1  7740      7740               0               NA
+ prep_intraday_20x50k     1  3870      3870               0               NA
+ manifest_match   verdict seconds
+           TRUE identical       2
+           TRUE identical      33
+           TRUE identical      40
+           TRUE identical      35
+DIGESTS IDENTICAL

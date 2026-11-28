@@ -1,0 +1,122 @@
+ control                workload            bound
+ expand_whole           crossover_3x40          1
+ expand_whole           tight_cash              1
+ expand_extra           crossover_3x40          1
+ expand_extra           tight_cash              1
+ nonfill_block_unsplit  s4_dividend_mixed       1
+ store_poke             crossover_3x40          8
+ store_poke             reconciliation_stop     8
+ store_poke             tight_cash              8
+ sink_poke              crossover_3x40          8
+ sink_poke              reconciliation_stop     8
+ sink_poke              tight_cash              8
+ hold_poke              crossover_3x40          8
+ hold_poke              reconciliation_stop     8
+ hold_poke              tight_cash              8
+ finalizer_poke         crossover_3x40          8
+ inert_fill_price_ulp   crossover_3x40      65536
+ early_publication      crossover_3x40          8
+ no_unwind_close        witness_capacity    65536
+ caught_error           crossover_3x40      65536
+ cleanup_success        crossover_3x40          1
+ cleanup_stop           reconciliation_stop     1
+ cleanup_escaping_error witness_capacity        1
+ fault_first            crossover_3x40          1
+ fault_middle           crossover_3x40          1
+ fault_final            crossover_3x40          1
+ fault_before_append    crossover_3x40          1
+ fault_batch_fault      crossover_3x40          8
+ fault_before_append    crossover_3x40          8
+ fault_first            reconciliation_stop     1
+ fault_middle           reconciliation_stop     1
+ fault_before_append    reconciliation_stop     1
+ fault_batch_fault      reconciliation_stop     8
+ fault_before_append    reconciliation_stop     8
+ fault_first            tight_cash              1
+ fault_middle           tight_cash              1
+ fault_final            tight_cash              1
+ fault_before_append    tight_cash              1
+ fault_batch_fault      tight_cash              8
+ fault_before_append    tight_cash              8
+ seen                                                                                                                                                                                                                                                                                                                                                                                                                           
+ max range 40, reach 1, tables identical                                                                                                                                                                                                                                                                                                                                                                                        
+ max range 10, reach 1, tables identical                                                                                                                                                                                                                                                                                                                                                                                        
+ max range 40, reach 1, tables identical                                                                                                                                                                                                                                                                                                                                                                                        
+ max range 10, reach 1, tables identical                                                                                                                                                                                                                                                                                                                                                                                        
+ max append 8, max durable event delivery 8, reach 3, tables identical                                                                                                                                                                                                                                                                                                                                                          
+ store [duckdb:::rapi_prepare;duckdb:::rapi_execute;duckdb:::rapi_release] sink [NA] holds in window 0, reach 7, tables identical                                                                                                                                                                                                                                                                                               
+ store [duckdb:::rapi_prepare;duckdb:::rapi_execute;duckdb:::rapi_release] sink [NA] holds in window 0, reach 1, tables identical                                                                                                                                                                                                                                                                                               
+ store [duckdb:::rapi_prepare;duckdb:::rapi_execute;duckdb:::rapi_release] sink [NA] holds in window 0, reach 4, tables identical                                                                                                                                                                                                                                                                                               
+ store [NA] sink [pending_event_count] holds in window 0, reach 7, tables identical                                                                                                                                                                                                                                                                                                                                             
+ store [NA] sink [pending_event_count] holds in window 0, reach 1, tables identical                                                                                                                                                                                                                                                                                                                                             
+ store [NA] sink [pending_event_count] holds in window 0, reach 4, tables identical                                                                                                                                                                                                                                                                                                                                             
+ store [NA] sink [diagnostic_keep] holds in window 1, reach 40, tables identical                                                                                                                                                                                                                                                                                                                                                
+ store [NA] sink [diagnostic_keep] holds in window 1, reach 1, tables identical                                                                                                                                                                                                                                                                                                                                                 
+ store [NA] sink [diagnostic_keep] holds in window 1, reach 10, tables identical                                                                                                                                                                                                                                                                                                                                                
+ finalizers in window 3, store [NA], reach 7, verdict OK                                                                                                                                                                                                                                                                                                                                                                        
+ reach 1, tables differ                                                                                                                                                                                                                                                                                                                                                                                                         
+ sink [diagnostic_keep;flush_pulse_events;pending_event_count;write_run_diagnostics;write_run_diagnostic_implicit;write_diagnostic_coverage;write_diagnostic_summary;write_run_evidence] store [ledgr::ledgr_store_append;duckdb:::rapi_prepare;duckdb:::rapi_execute;duckdb:::rapi_release;duckdb:::rapi_connection_valid;duckdb:::rapi_register_df;duckdb:::rapi_unregister_df;duckdb:::rapi_bind] holds in window 1, reach 40
+ opens 1, closed 0/0, sink [write_exception_diagnostic], store [duckdb:::rapi_prepare;duckdb:::rapi_execute;duckdb:::rapi_release;duckdb:::rapi_bind;ledgr::ledgr_store_append;duckdb:::rapi_connection_valid;duckdb:::rapi_register_df;duckdb:::rapi_unregister_df]                                                                                                                                                            
+ opens 1, closed 1/0, reach 40, tables identical                                                                                                                                                                                                                                                                                                                                                                                
+ opens 1, closed 1/0, verdict OK                                                                                                                                                                                                                                                                                                                                                                                                
+ opens 1, closed 1/0, verdict OK                                                                                                                                                                                                                                                                                                                                                                                                
+ opens 1, closed 0/1, verdict OK                                                                                                                                                                                                                                                                                                                                                                                                
+ fired after 1 appends, events left 0, tables differ, message TRUE                                                                                                                                                                                                                                                                                                                                                              
+ fired after 4 appends, events left 0, tables differ, message TRUE                                                                                                                                                                                                                                                                                                                                                              
+ fired after 7 appends, events left 0, tables differ, message TRUE                                                                                                                                                                                                                                                                                                                                                              
+ fired after 0 appends, events left 0, tables differ, message TRUE                                                                                                                                                                                                                                                                                                                                                              
+ fired after 1 appends, events left 0, tables differ, message TRUE                                                                                                                                                                                                                                                                                                                                                              
+ fired after 0 appends, events left 0, tables differ, message TRUE                                                                                                                                                                                                                                                                                                                                                              
+ fired after 1 appends, events left 0, tables differ, message TRUE                                                                                                                                                                                                                                                                                                                                                              
+ fired after 2 appends, events left 0, tables differ, message TRUE                                                                                                                                                                                                                                                                                                                                                              
+ fired after 0 appends, events left 0, tables differ, message TRUE                                                                                                                                                                                                                                                                                                                                                              
+ fired after 1 appends, events left 0, tables differ, message TRUE                                                                                                                                                                                                                                                                                                                                                              
+ fired after 0 appends, events left 0, tables differ, message TRUE                                                                                                                                                                                                                                                                                                                                                              
+ fired after 1 appends, events left 0, tables differ, message TRUE                                                                                                                                                                                                                                                                                                                                                              
+ fired after 3 appends, events left 0, tables differ, message TRUE                                                                                                                                                                                                                                                                                                                                                              
+ fired after 5 appends, events left 0, tables differ, message TRUE                                                                                                                                                                                                                                                                                                                                                              
+ fired after 0 appends, events left 0, tables differ, message TRUE                                                                                                                                                                                                                                                                                                                                                              
+ fired after 1 appends, events left 0, tables differ, message TRUE                                                                                                                                                                                                                                                                                                                                                              
+ fired after 0 appends, events left 0, tables differ, message TRUE                                                                                                                                                                                                                                                                                                                                                              
+ verdict
+ CAUGHT 
+ CAUGHT 
+ CAUGHT 
+ CAUGHT 
+ CAUGHT 
+ CAUGHT 
+ CAUGHT 
+ CAUGHT 
+ CAUGHT 
+ CAUGHT 
+ CAUGHT 
+ CAUGHT 
+ CAUGHT 
+ CAUGHT 
+ CAUGHT 
+ CAUGHT 
+ CAUGHT 
+ CAUGHT 
+ CAUGHT 
+ CAUGHT 
+ CAUGHT 
+ CAUGHT 
+ CAUGHT 
+ CAUGHT 
+ CAUGHT 
+ CAUGHT 
+ CAUGHT 
+ CAUGHT 
+ CAUGHT 
+ CAUGHT 
+ CAUGHT 
+ CAUGHT 
+ CAUGHT 
+ CAUGHT 
+ CAUGHT 
+ CAUGHT 
+ CAUGHT 
+ CAUGHT 
+ CAUGHT 
+39 controls, 39 CAUGHT
+BOUND CONTROLS PASS

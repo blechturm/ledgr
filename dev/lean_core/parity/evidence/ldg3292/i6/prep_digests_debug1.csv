@@ -1,0 +1,5 @@
+"workload","debug","reads","pin_reads","differing_reads","first_difference","manifest_match","verdict","seconds"
+"prep_fixture",1,768,768,0,NA,TRUE,"identical",2
+"prep_intraday_1x100k",1,7740,7740,0,NA,TRUE,"identical",33
+"prep_intraday_5x100k",1,7740,7740,0,NA,TRUE,"identical",40
+"prep_intraday_20x50k",1,3870,3870,0,NA,TRUE,"identical",35

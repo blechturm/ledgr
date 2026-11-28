@@ -1,0 +1,15 @@
+candidate: C:/Users/maxth/ledgr-wt/cut28-lib-final/ledgr; observed debug mode: TRUE
+dense_cost                         OK   entries 9 bound 65536 range<=8 append<=16 oversized 0 window 9/9/0 plan 15    6.9 s
+dense_risk_features                OK   entries 4 bound 65536 range<=8 append<=17 oversized 0 window 4/4/0 plan 28    4.8 s
+dense_dividend_state               OK   entries 4 bound 65536 range<=4 append<=5 oversized 0 window 4/4/0 plan 2    3.2 s
+avail_terminal_resume              OK   entries 4 bound 65536 range<=6 append<=24 oversized 0 window 4/3/1 plan 6    6.0 s
+avail_acquisition                  OK   entries 4 bound 65536 range<=3 append<=6 oversized 0 window 4/4/0 plan 2    3.3 s
+avail_incomplete                   OK   entries 4 bound 65536 range<=3 append<=4 oversized 0 window 4/4/0 plan 4    5.2 s
+walk_forward                       OK   entries 10 bound 65536 range<=10 append<=18 oversized 0 window 10/10/0 plan 9    7.0 s
+failures                           OK   entries 4 bound 65536 range<=4 append<=7 oversized 0 window 4/2/2 plan 4    5.1 s
+momentum_40x504                    OK   entries 1 bound 65536 range<=504 append<=1284 oversized 0 window 1/1/0 plan 21    2.7 s
+fill_heavy_500x1260                OK   entries 1 bound 65536 range<=119 append<=65536 oversized 0 window 1/1/0 plan 1250   75.5 s
+prep_fixture                       OK   entries 1 bound 65536 range<=48 append<=237 oversized 0 window 1/1/0 plan 38    2.7 s
+crossover_10x7200                  OK   entries 1 bound 65536 range<=5409 append<=65536 oversized 0 window 1/1/0 plan 4911   17.1 s
+crossover_500x1260                 OK   entries 1 bound 65536 range<=119 append<=65536 oversized 0 window 1/1/0 plan 1250   70.9 s
+POINTS plan: 13 workloads, 13 OK

@@ -1,0 +1,7 @@
+subset: 1 workloads, 16 tables, 2 acceptances
+ACCEPTED 2, FAIL 1, IDENTICAL 13
+ kind             key path           table status
+ gate i6_reject_heavy  run run_diagnostics   FAIL
+                                detail
+ different, not an accepted difference
+ORACLE CHECK FAIL

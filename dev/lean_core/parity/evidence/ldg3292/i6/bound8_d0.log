@@ -1,0 +1,5 @@
+candidate: C:/Users/maxth/ledgr-wt/cut28-lib-final/ledgr; observed debug mode: FALSE
+crossover_3x40                     OK   entries 1 bound 8 range<=2 append<=8 oversized 0 window 1/1/0    3.3 s
+reconciliation_stop                OK   entries 1 bound 8 range<=1 append<=6 oversized 0 window 1/1/0    1.7 s
+tight_cash                         OK   entries 1 bound 8 range<=2 append<=8 oversized 1 window 1/1/0    3.0 s
+POINTS bound8: 3 workloads, 3 OK

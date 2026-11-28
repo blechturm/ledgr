@@ -1,0 +1,6 @@
+"check","ok","detail"
+"growth",TRUE,"5 growths: 64 > 128 > 256 > 512 > 1024 > 2048"
+"final_capacity",TRUE,"used 1600 of 2048 (initial 64)"
+"used_prefix",TRUE,"columns 2048 long, prefix 1600, sum(hd_nrej) 1600, 448 unused rows all NA: TRUE"
+"ordering",TRUE,"pulse-ordered TRUE; early before affordability in 200 of 200 pulses; early 58, affordability 1542"
+"against_pin",TRUE,"pin no_fill rows 1600, prefix 1600; differing fields: none"
