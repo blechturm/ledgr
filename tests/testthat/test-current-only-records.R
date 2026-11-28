@@ -22,7 +22,7 @@ testthat::test_that("[LTB-0264] stored record readers are current-only", {
     testthat::expect_no_match(source, token, fixed = TRUE)
   }
 
-  testthat::expect_identical(ledgr:::ledgr_identity_rule_version, 5L)
+  testthat::expect_identical(ledgr:::ledgr_identity_rule_version, 6L)
   testthat::expect_identical(
     ledgr:::ledgr_saved_sweep_schema_version,
     6L
@@ -37,7 +37,7 @@ testthat::test_that("[LTB-0264] stored record readers are current-only", {
   )
 
   current <- list(
-    identity_rule_version = 5L,
+    identity_rule_version = 6L,
     data = list(snapshot_id = "local-id", snapshot_hash = "content-hash"),
     risk_chain = ledgr:::ledgr_config_risk_identity(),
     history = ledgr:::ledgr_history_policy_identity(ledgr_history_policy())
@@ -89,7 +89,7 @@ testthat::test_that("[LTB-0264] stored record readers are current-only", {
   round_trip <- ledgr:::ledgr_json_read_config(
     ledgr:::canonical_json(config)
   )
-  testthat::expect_identical(round_trip$identity_rule_version, 5L)
+  testthat::expect_identical(round_trip$identity_rule_version, 6L)
 
   invalid_configs <- list(
     missing_identity_rule = function(x) {
@@ -110,6 +110,10 @@ testthat::test_that("[LTB-0264] stored record readers are current-only", {
     },
     former_identity_rule = function(x) {
       x$identity_rule_version <- 4L
+      x
+    },
+    retired_identity_rule = function(x) {
+      x$identity_rule_version <- 5L
       x
     },
     double_identity_rule = function(x) {
@@ -169,15 +173,17 @@ testthat::test_that("[LTB-0264] stored record readers are current-only", {
   con <- ledgr:::get_connection(snapshot)
   resume_cases <- invalid_configs[c(
     "missing_identity_rule", "old_identity_rule", "preceding_identity_rule",
-    "double_identity_rule", "character_identity_rule",
+    "retired_identity_rule", "double_identity_rule", "character_identity_rule",
     "missing_snapshot_hash", "missing_history"
   )]
+  history_substrate <- ledgr_test_config_substrate(config)
   for (case_name in names(resume_cases)) {
     run_id <- paste0("current-only-", case_name)
     ledgr:::ledgr_run_fold(
       config,
       run_id = run_id,
-      control = list(max_pulses = 1L)
+      control = list(max_pulses = 1L),
+      history_substrate = history_substrate
     )
     stored <- DBI::dbGetQuery(
       con,
@@ -193,13 +199,13 @@ testthat::test_that("[LTB-0264] stored record readers are current-only", {
       params = list(as.character(ledgr:::canonical_json(record)), run_id)
     )
     testthat::expect_error(
-      ledgr:::ledgr_run_config(config, run_id = run_id),
+      ledgr:::ledgr_run_config(config, run_id = run_id, history_substrate = history_substrate),
       class = "ledgr_invalid_config",
       info = case_name
     )
   }
 
-  ledgr_run_config(config, run_id = "current-only-open")
+  ledgr_run_config(config, run_id = "current-only-open", history_substrate = history_substrate)
   current_info <- ledgr_run_info(snapshot, "current-only-open")
   testthat::expect_identical(current_info$telemetry_missing, FALSE)
   DBI::dbExecute(
