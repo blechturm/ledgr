@@ -16,54 +16,6 @@ ledgr_availability_marked_gross <- function(q, m) {
   if (anyNA(v) || !all(is.finite(v))) NA_real_ else sum(v)
 }
 
-# --- context reads (maintainer, 2026-11-10) ---------------------------------
-# While the lean loop is installed, `$` on the pulse context takes this
-# method: a stored field, a cached lazy field or a feature column is read
-# directly; everything else (retired and unknown names, NULL fields, dot
-# fields, asset fields) goes to the pin's method, so its values, caching,
-# counts and refusals are the pin's. The strategy-state view keeps the pin's
-# method (a lean one saved no time).
-
-ledgr_name_set <- function(x) list2env(stats::setNames(as.list(rep(TRUE, length(x))), x), parent = emptyenv())
-ledgr_ctx_retired_set <- ledgr_name_set(setdiff(ledgr_pulse_context_retired_fields(), "position"))
-ledgr_ctx_asset_set <- ledgr_name_set(ledgr_pulse_context_asset_fields())
-
-lean_ctx_dollar <- function(x, name) {
-  if (!is.character(name) || length(name) != 1L || is.na(name) || !nzchar(name)) return(lean_pin_ctx_dollar(x, name))
-  if (!is.null(ledgr_ctx_retired_set[[name]])) return(lean_pin_ctx_dollar(x, name))
-  v <- .subset2(x, name)
-  if (!is.null(v) && !startsWith(name, ".")) return(v)
-  lookup <- .subset2(x, ".pulse_lookup")
-  if (is.environment(lookup) && is.environment(cache <- lookup$cache)) {
-    hit <- get0(name, envir = cache, inherits = FALSE)
-    if (!is.null(hit)) return(hit)
-    prepared <- lookup$feature_lookup
-    if (is.null(ledgr_ctx_asset_set[[name]]) && is.list(prepared) && is.environment(prepared$readable_env) &&
-        exists(name, envir = prepared$readable_env, inherits = FALSE)) {
-      value <- stats::setNames(as.numeric(lookup$feature_vector(name)), as.character(lookup$universe %||% character()))
-      return(ledgr_pulse_context_cache_set(lookup, name, value))
-    }
-  }
-  lean_pin_ctx_dollar(x, name)
-}
-
-# Fast path for the pin's ledgr_strategy_state_view(), which copies every
-# field (x[]) under a class: a list whose only attribute is its names (the
-# fold's declared state, empty or not) is shared instead. Values are never
-# written in place, so R's copy-on-modify keeps a retained view frozen; any
-# other input goes to the pin.
-lean_strategy_view <- function(values) {
-  if (is.list(values) && identical(names(attributes(values)), "names")) {
-    view <- values
-    class(view) <- c("ledgr_strategy_state_view", "list")
-    if (.ledgr_debug && !identical(view, ledgr_strategy_state_view(values))) {
-      rlang::abort("Lean state view differs from the pin's.", class = "ledgr_internal_error")
-    }
-    return(view)
-  }
-  ledgr_strategy_state_view(values)
-}
-
 # flat() is the pin's; hold() returns the aligned finite positions directly.
 ledgr_pulse_context_helpers <- function(lookup) {
   force(lookup)
@@ -305,7 +257,7 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
       run_id = run_id, ts_utc = pulses_iso[[i]], universe = u, .positions = positions_snapshot,
       cash = cash, equity = cash + pv, seed = seed,
       pulse_seed = if (is.null(pulse_seeds)) NULL else pulse_seeds[[i]],
-      state = lean_strategy_view(strategy_state), .safety_state = "GREEN", .schedule_query = schedule_fn(i),
+      state = ledgr_strategy_state_view(strategy_state), .safety_state = "GREEN", .schedule_query = schedule_fn(i),
       members = if (is.null(marks)) members0 else marks$p2$members, .history = history_reader$view(i),
       .pulse_lookup = lookup, flat = helpers$flat, hold = helpers$hold, .feature_vector = fv,
       .notes = pulse_notes)

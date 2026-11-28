@@ -198,6 +198,14 @@ ledgr_strategy_state_defaults <- function(declaration, axis,
 }
 
 ledgr_strategy_state_view <- function(values) {
+  # Fast path (deletion-readiness addendum 1 rule 2): a list whose only
+  # attribute is its names (the fold's declared state, empty or not) is shared
+  # under the class instead of copied. Values are never written in place, so
+  # copy-on-modify keeps a retained view frozen.
+  if (is.list(values) && identical(names(attributes(values)), "names")) {
+    class(values) <- c("ledgr_strategy_state_view", "list")
+    return(values)
+  }
   structure(lapply(values, function(x) {
     if (is.atomic(x)) x[] else x
   }), class = c("ledgr_strategy_state_view", "list"))

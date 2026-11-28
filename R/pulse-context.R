@@ -55,6 +55,12 @@ ledgr_pulse_context_retired_fields <- function() {
   )
 }
 
+# The read method's name sets, built once (environments, so a lookup is one
+# hash probe).
+ledgr_name_set <- function(x) list2env(stats::setNames(as.list(rep(TRUE, length(x))), x), parent = emptyenv())
+ledgr_ctx_retired_set <- ledgr_name_set(setdiff(ledgr_pulse_context_retired_fields(), "position"))
+ledgr_ctx_asset_set <- ledgr_name_set(ledgr_pulse_context_asset_fields())
+
 ledgr_pulse_context_reserved_fields <- function() {
   unique(c(
     "run_id", "ts_utc", "universe", "members", "cash", "equity", "seed",
@@ -164,6 +170,27 @@ ledgr_pulse_context_lazy_field <- function(x, name) {
 
 #' @export
 `$.ledgr_pulse_context` <- function(x, name) {
+  # Fast path (deletion-readiness addendum 1 rule 1): a stored field, a
+  # cached lazy field or a readable feature column is read directly. Every
+  # other name (retired and unknown names, NULL fields, dot fields, asset
+  # fields not yet cached, a name that is not one string) takes the handling
+  # below, with its values, caching and refusals.
+  if (is.character(name) && length(name) == 1L && !is.na(name) && nzchar(name) &&
+      is.null(ledgr_ctx_retired_set[[name]])) {
+    v <- .subset2(x, name)
+    if (!is.null(v) && !startsWith(name, ".")) return(v)
+    lookup <- .subset2(x, ".pulse_lookup")
+    if (is.environment(lookup) && is.environment(cache <- lookup$cache)) {
+      hit <- get0(name, envir = cache, inherits = FALSE)
+      if (!is.null(hit)) return(hit)
+      prepared <- lookup$feature_lookup
+      if (is.null(ledgr_ctx_asset_set[[name]]) && is.list(prepared) && is.environment(prepared$readable_env) &&
+          exists(name, envir = prepared$readable_env, inherits = FALSE)) {
+        value <- stats::setNames(as.numeric(lookup$feature_vector(name)), as.character(lookup$universe %||% character()))
+        return(ledgr_pulse_context_cache_set(lookup, name, value))
+      }
+    }
+  }
   raw <- unclass(x)
   if (name %in% ledgr_pulse_context_retired_fields() &&
       !name %in% c("position")) {
