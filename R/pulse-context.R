@@ -523,13 +523,6 @@ ledgr_attach_feature_helpers <- function(ctx,
 }
 
 
-ledgr_filtered_feature_vector <- function(feature_vector, context_index) {
-  force(feature_vector)
-  force(context_index)
-  function(feature_name, default = NA_real_) {
-    feature_vector(feature_name, default = default)[context_index]
-  }
-}
 
 
 ledgr_pulse_context_helper_bundle <- function(lookup) {
