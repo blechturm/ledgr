@@ -459,3 +459,28 @@ testthat::test_that("[LTB-0538] walk-forward resets declared state for every run
     testthat::expect_gt(nrow(ledgr_results(run, "fills")), 0L)
   }
 })
+
+# LDG-3286 row R230 (CW-10 state_view_fast; deletion-readiness addendum 1
+# rule 2): the shared-view branch of the merged state-view constructor keeps
+# the list class, on the direct call and on a run's ctx$state.
+# ledgr-test-profile: fast
+testthat::test_that("[R230] the shared state view keeps the list class", {
+  testthat::expect_identical(
+    class(ledgr:::ledgr_strategy_state_view(list(month = "2026-10", count = 2L))),
+    c("ledgr_strategy_state_view", "list")
+  )
+  seen <- new.env(parent = emptyenv())
+  seen$classes <- list()
+  strategy <- function(ctx, params) {
+    seen$classes[[length(seen$classes) + 1L]] <- class(ctx$state)
+    ledgr_strategy_result(ctx$hold(), count = ctx$state$count + 1L)
+  }
+  fixture <- ws17_dense_fixture(strategy, portfolio_state = list(count = 0L))
+  on.exit(ledgr_snapshot_close(fixture$snapshot), add = TRUE)
+  run <- ledgr_run(fixture$exp, run_id = "ws17-state-view-class")
+  on.exit(close(run), add = TRUE, after = FALSE)
+  testthat::expect_gt(length(seen$classes), 0L)
+  for (cls in seen$classes) {
+    testthat::expect_identical(cls, c("ledgr_strategy_state_view", "list"))
+  }
+})
