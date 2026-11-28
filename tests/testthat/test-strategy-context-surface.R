@@ -157,16 +157,18 @@ strategy_context_surface_shape_matches <- function(observed, documented) {
 }
 
 strategy_context_run_capture_updates <- function(experiment, seen) {
-  original <- ledgr:::ledgr_fold_stage_decide
-  testthat::with_mocked_bindings(
-    ledgr_run(experiment),
-    ledgr_fold_stage_decide = function(...) {
-      decision <- original(...)
-      seen$state <- append(seen$state, list(unclass(decision$state_update)))
-      decision
-    },
-    .package = "ledgr"
-  )
+  # Seam seed v3 Section 7.2 (LDG-3286 rows R107-R109): an S2 wrap of the
+  # envelope's p2_decide keeps, at each decided exit (not a skip or stop), a
+  # copy of the returned state update.
+  rec <- ledgr_test_fold_probe(wrap = list(p2_decide = list(exit = function(ev, value) {
+    if (!isTRUE(value$skip) && !isTRUE(value$stop)) {
+      seen$state <- append(seen$state, list(unclass(value$result$state_update)))
+    }
+    value
+  })))
+  out <- ledgr_run(experiment)
+  ledgr_test_probe_check(rec, fired = "p2_decide")
+  out
 }
 
 testthat::test_that("[LTB-0091] authored surface table matches real callback contexts", {

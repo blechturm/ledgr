@@ -578,6 +578,11 @@ ledgr_test_context_build <- function(ctx,
     availability = availability
   )
   raw <- unclass(ctx)
+  if (!is.null(projection)) {
+    # The lookup carries the pulse clock, as the envelope's lookup carries
+    # ts_num[[i]]; a fixture context's clock is its ts_utc.
+    raw$.pulse_lookup$cutoff_num <- ledgr:::ledgr_pulse_context_fixture_cutoff(raw$ts_utc)
+  }
   safety_state <- if (is.null(raw$.safety_state)) "GREEN" else raw$.safety_state
   ledgr:::ledgr_pulse_context_build(
     raw$run_id, raw$ts_utc, universe, raw$.pulse_lookup, positions,

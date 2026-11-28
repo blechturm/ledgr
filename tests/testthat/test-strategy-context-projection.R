@@ -39,16 +39,18 @@ strategy_context_projection_capture <- function(ctx, params) {
 }
 
 strategy_context_projection_run <- function(experiment, seen) {
-  original <- ledgr:::ledgr_fold_stage_decide
-  testthat::with_mocked_bindings(
-    ledgr_run(experiment),
-    ledgr_fold_stage_decide = function(...) {
-      decision <- original(...)
-      seen$state <- append(seen$state, list(unclass(decision$state_update)))
-      decision
-    },
-    .package = "ledgr"
-  )
+  # Seam seed v3 Section 7.2 (LDG-3286 rows R107-R109): an S2 wrap of the
+  # envelope's p2_decide keeps, at each decided exit (not a skip or stop), a
+  # copy of the returned state update.
+  rec <- ledgr_test_fold_probe(wrap = list(p2_decide = list(exit = function(ev, value) {
+    if (!isTRUE(value$skip) && !isTRUE(value$stop)) {
+      seen$state <- append(seen$state, list(unclass(value$result$state_update)))
+    }
+    value
+  })))
+  out <- ledgr_run(experiment)
+  ledgr_test_probe_check(rec, fired = "p2_decide")
+  out
 }
 
 testthat::test_that("[LTB-0089] strategy contexts expose only current feature values", {
@@ -71,7 +73,7 @@ testthat::test_that("[LTB-0089] strategy contexts expose only current feature va
     "bounded", pulses[[1L]], c("AAA", "BBB"), bars,
     cash = 100, equity = 100
   )
-  ctx <- ledgr:::ledgr_update_pulse_context_helpers(
+  ctx <- ledgr_test_context_build(
     ctx,
     bars = bars,
     universe = c("AAA", "BBB"),
@@ -105,7 +107,7 @@ testthat::test_that("[LTB-0089] strategy contexts expose only current feature va
   # The retired feature frame no longer supplies the fixture pulse clock;
   # advance the context scalar before the primitive helper lookup is refreshed.
   second$ts_utc <- ledgr_iso_utc(pulses[[2L]])
-  second <- ledgr:::ledgr_update_pulse_context_helpers(
+  second <- ledgr_test_context_build(
     second,
     bars = second_bars,
     universe = c("AAA", "BBB"),
@@ -118,10 +120,19 @@ testthat::test_that("[LTB-0089] strategy contexts expose only current feature va
   testthat::expect_true(all(second_table$ts_utc == pulses[[2L]]))
   testthat::expect_equal(second_table$feature_value, c(11, 21))
 
-  filtered <- ledgr:::ledgr_filter_pulse_context_features(
-    second,
-    universe = "AAA",
-    private_universe = c("AAA", "BBB")
+  # LDG-3286 row R107: the filtered context comes from the fold's context
+  # builder with the fold's filtered-context inputs: the context IDs and the
+  # feature vector read at their positions in the private universe.
+  raw <- unclass(second)
+  context_pos <- match("AAA", c("AAA", "BBB"))
+  filtered_vector <- function(feature_name, default = NA_real_) {
+    raw$.feature_vector(feature_name, default = default)[context_pos]
+  }
+  raw$.pulse_lookup$feature_vector <- filtered_vector
+  filtered <- ledgr:::ledgr_pulse_context_build(
+    raw$run_id, raw$ts_utc, "AAA", raw$.pulse_lookup, raw$.positions[context_pos],
+    raw$cash, raw$equity, raw$state,
+    feature_vector = filtered_vector
   )
   filtered_table <- ledgr_pulse_features(filtered)
   testthat::expect_identical(unique(filtered_table$instrument_id), "AAA")
