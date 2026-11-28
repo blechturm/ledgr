@@ -81,12 +81,21 @@ ledgr_facts_accept <- function(facts_state, rows) {
   if (is.null(rows) || nrow(rows) == 0L) return(invisible(TRUE))
   # ledgr's own P1 rows: the generic accounting validator runs in debug only
   # (pulse plumbing R4; amendment_ws48 (7)); production advances the carried
-  # sequence and time boundary from the rows themselves.
+  # sequence and time boundary from the rows themselves. One economic refusal
+  # stays in production (amendment_ws49b (1)): a non-finite cash or position
+  # delta, such as a dividend whose cash overflows, is refused here with the
+  # validator's own class and message, in both modes.
   if (.ledgr_debug) {
     p <- ledgr_validate_accounting_append(rows, prior_event_seq = facts_state$bseq, prior_ts_utc = facts_state$bts)
     facts_state$bseq <- utils::tail(p$event_seq, 1L)
     facts_state$bts <- utils::tail(p$ts_utc, 1L)
   } else {
+    if (!all(is.finite(rows$cash_delta)) || !all(is.finite(rows$position_delta))) {
+      ledgr_accounting_event_error(
+        "Accounting event metadata must provide finite cash_delta and position_delta values.",
+        "ledgr_invalid_ledger_meta"
+      )
+    }
     facts_state$bseq <- as.integer(utils::tail(rows$event_seq, 1L))
     facts_state$bts <- .POSIXct(as.numeric(utils::tail(rows$ts_utc, 1L)), tz = "UTC")
   }
