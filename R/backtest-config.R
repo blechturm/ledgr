@@ -113,7 +113,8 @@ ledgr_refuse_dots <- function(dot_names, n, fn) {
   ledgr_refuse_retired_controls(dot_names, sprintf("supplied to %s", fn))
   shown <- ifelse(nzchar(dot_names), paste0("`", dot_names, "`"), "an unnamed argument")
   rlang::abort(
-    sprintf("Unused argument%s in %s: %s.", if (n == 1L) "" else "s", fn, paste(shown, collapse = ", ")),
+    # Base R's wording for an unused argument, as before `...` was added.
+    sprintf("unused argument%s in %s: %s.", if (n == 1L) "" else "s", fn, paste(shown, collapse = ", ")),
     class = "ledgr_invalid_args"
   )
 }
