@@ -7,7 +7,6 @@
 # header per pulse; it writes no store and builds no hold row. After the loop
 # it expands the committed records and hands them to the handler and the
 # diagnostic writer in bounded batches (diagnostic-records D3 synthesis).
-
 # The marked gross exposure without ifelse(): a zero quantity contributes
 # exactly 0.
 ledgr_availability_marked_gross <- function(q, m) {
@@ -15,7 +14,6 @@ ledgr_availability_marked_gross <- function(q, m) {
   v[which(q == 0)] <- 0
   if (anyNA(v) || !all(is.finite(v))) NA_real_ else sum(v)
 }
-
 # flat() is the pin's; hold() returns the aligned finite positions directly.
 ledgr_pulse_context_helpers <- function(lookup) {
   force(lookup)
@@ -27,9 +25,7 @@ ledgr_pulse_context_helpers <- function(lookup) {
       else ledgr_pulse_context_current_targets(lookup)
     })
 }
-
 # --- the loop ---------------------------------------------------------------
-
 # The envelope's body. ledgr_fold_envelope (at the end of this file) runs it
 # in a hashed frame, or calls this function as it stands with debug on.
 ledgr_fold_envelope_plain <- function(execution, output_handler) {
@@ -54,7 +50,6 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
   def_ids <- if (length(feature_defs) > 0L) vapply(feature_defs, function(def) def$id, character(1)) else character()
   active_alias_map <- ledgr_normalize_alias_map(execution$active_alias_map)
   cost_resolver <- execution$cost_resolver
-  cost_steps <- lean_cost_steps(cost_resolver)  # checks.R: NULL keeps the pin's resolver
   # The pin's compiled risk plan, validated once in E as the pin does
   # (slice 2, Section 19.9).
   risk_plan <- ledgr_risk_validate_compiled_plan(execution$risk_plan)
@@ -121,7 +116,6 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
   can_encode <- isTRUE(writer_probe$can_encode)
   keep_fn <- writer_probe$keep
   writer_probe$release()
-
   # Run-long state (Section 19.3).
   live <- new.env(parent = emptyenv())
   live$cur_ts <- NA_real_                 # epoch seconds
@@ -192,9 +186,7 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
   capacity <- as.integer(max_events)
   pre_events <- facts_state$pre                # the handler's entry events, read once (fold-facts.R)
   retains <- facts_state$retains
-
   grow <- function(x, cap) lapply(x, function(v) { length(v) <- cap; v })
-
   # P2 constants of a fixed basket: the availability view is built once;
   # each pulse copies it and sets `held` and `risk_mark`.
   ctx_pos <- seq_len(n)
@@ -229,7 +221,6 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
       as.numeric(mat[, pidx])[cp]
     }
   }
-
   # The pulse context: the pin's class, raw-field order and lookup service,
   # filled directly from the prepared planes; on a marked run (`marks`) its
   # universe is the pulse's context, rows ctx_pos.
@@ -264,7 +255,6 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
     class(ctx) <- "ledgr_pulse_context"
     ctx
   }
-
   # Declared-state patch (checks.R, lean_state_apply): the field records
   # looked up once, the state's own names checked once (they change only by
   # reset or replacement, which the patch path re-checks each pulse).
@@ -274,12 +264,10 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
   state_names <- names(strategy_state)
   state_names_ok <- length(state_names) > 0L && !anyNA(state_names) && all(nzchar(state_names)) &&
     !anyDuplicated(state_names) && all(state_names %in% names(state_fields))
-
   # --- the pulse stages ----------------------------------------------------
   # Each stage takes the pulse index and what the earlier stages of the same
   # pulse returned, and writes by index into the run-long state above. The
   # loop body only calls them in order.
-
   # A settlement's returned state installed by the pin's own installer
   # (cash, positions, lot book; position facts of changed positions), its
   # position changes recorded for the implicit records and
@@ -295,7 +283,6 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
     event_seq <<- next_seq
     list(cash = cash, positions = pos, lot_state = book, seq = event_seq)
   }
-
   # P1: corporate actions (slice 4), then valuation at the marks (the close,
   # or on a marked run the pin's marks: the valuation stop, the frozen set's
   # rows) and the equity row.
@@ -366,7 +353,6 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
     n_done <<- i
     list(col = col, close = close, pv = pv, mk = mk, m = m, stop = FALSE)
   }
-
   # P2: a fresh context (Section 19.4), the strategy call, the checks on its
   # output, the pin's risk plan (slice 2) and the short-exposure refusal.
   # Shared envelope state (stage_state.R):
@@ -433,14 +419,14 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
     raw_targets <- result$targets
     # Targets (checks.R, lean_targets): the plain and helper accept paths,
     # or the pin's validator.
-    targets <- lean_targets(raw_targets, ids, ids_attr, ids_ok)
+    targets <- ledgr_validate_strategy_targets(raw_targets, ids, allow_empty = TRUE, axis_ok = ids_ok, axis_attr = ids_attr)
     sq <- as.numeric(targets)
     pre <- 0L
     if (!is.null(intent_reason)) { hd_intent[[i]] <<- intent_reason; pre <- pre + 1L }
     # Sizing evidence (Section 19.9; checks.R, lean_sizing_evidence): the
     # validated evidence, or NULL (none, or stale) for the raw path; zero
     # rows write nothing.
-    sizing_evidence <- lean_sizing_evidence(sizing_evidence, targets, ids, pos, mk)
+    sizing_evidence <- ledgr_validate_sizing_evidence(sizing_evidence, targets = targets, context_ids = ids, position = pos, mark = mk)
     # On complete planes no sizing helper can skip an instrument (Section
     # 19.9); on a marked run a skip is the pin's sizing_unavailable path.
     if (.ledgr_debug && is.null(marks) && length(pulse_notes$sizing_skipped) > 0L) {
@@ -484,9 +470,11 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
       }
       live$cur_stage <- "risk"
       if (has_risk) {
-        tq <- lean_risk_targets(sq, targets, pos, positions_snapshot, risk_steps, cash + pv, mk, ids, risk_plan, ctx)
+        tq <- ledgr_apply_risk_plan(sq, risk_steps, cash + pv, mk, ids)
+        ledgr_availability_validate_post_risk(stats::setNames(tq, ids), targets)
+        ledgr_availability_validate_short_exposure(stats::setNames(tq, ids), positions_snapshot)
         if (.ledgr_debug) ledgr_validate_post_risk_quantities(stats::setNames(tq, ids), n)
-      } else if (any(sq < 0 & sq < pos)) ledgr_availability_validate_short_exposure(targets, positions_snapshot)
+      } else ledgr_availability_validate_short_exposure(targets, positions_snapshot)
     }
     fields <- NULL
     risk_ids <- character()
@@ -502,7 +490,6 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
     if (n == 0L) ledgr_marks_add_rows(marks_state, i, 2L, ledgr_marks_group("", "decision", "recorded", "empty_public_domain"))
     list(result = result, sq = sq, tq = tq, pos_start = pos_start, fields = fields, risk_ids = risk_ids, stop = FALSE)
   }
-
   # P3: the order plan, or the affordability reconciliation stop (the whole
   # decision segment is staged, then the stop row; no P4 or P5). Returns the plan's batch and whether the run stops here.
   # Shared envelope state (stage_state.R):
@@ -533,7 +520,7 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
         actionable_k = actionable, member = if (is.null(marks)) member_all else marks$columns$member, exec_ts = exec_ts,
         next_open = if (has_next) bars$open[, next_col] else rep(NA_real_, n),
         execution_view = view, epoch_valid = i > length(epochs) || epoch_valid[[i]],
-        cost_resolver = cost_resolver, cash = cash, instrument_ids = ids, cost_steps = cost_steps)
+        cost_resolver = cost_resolver, cash = cash, instrument_ids = ids)
       fill <- batch$fill
       recorded <- cash + sum(fill$cash_delta)
       if (!isTRUE(recorded == batch$expected_final_cash) &&
@@ -551,7 +538,6 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
     }
     list(batch = batch, stop = FALSE)
   }
-
   # P4: the plan's fills applied to the book and the fill records, its
   # rejections, and the explicit decision rows (every target that differs
   # from the position, clean fills taken out). Returns the fill count.
@@ -657,7 +643,6 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
     }
     n_fill
   }
-
   # P5: the capacity refusal, commitment, the reconciliation record and the
   # declared-state update.
   # Shared envelope state (stage_state.R):
@@ -702,15 +687,15 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
       strategy_state <<- ledgr_strategy_state_defaults(state_declaration, ids, default_scalars = state_defaults)
     } else if (inherits(state_update, "ledgr_strategy_state_patch")) {
       update <- unclass(state_update)
-      strategy_state <<- lean_state_apply(update, strategy_state, state_fields, state_defaults, state_declaration, ids,
-        ids_attr, state_names, state_names_ok)
+      strategy_state <<- ledgr_strategy_state_apply_values(strategy_state, update, state_declaration, ids, patch = TRUE,
+        default_scalars = state_defaults, fields = state_fields, axis_attr = ids_attr, state_names = state_names,
+        names_ok = state_names_ok)
     } else if (!is.null(state_update)) {
       strategy_state <<- ledgr_strategy_state_apply_values(strategy_state, state_update,
         state_declaration, ids, patch = FALSE, default_scalars = state_defaults)
     }
     invisible(NULL)
   }
-
   # E: counts the pulse; FALSE once max_pulses is reached.
   # Shared envelope state (stage_state.R):
   #   reads: full_run, max_pulses, processed.
@@ -724,7 +709,6 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
     }
     TRUE
   }
-
   # E: the pulse loop inside the run transaction, then the terminal transfer.
   run_loop <- function() {
     # The first pulse's entitled holder of record.
@@ -743,7 +727,6 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
     loop_publish()
     invisible(NULL)
   }
-
   loop_add_sizing <- function(e, intent, i, m) {
     rows <- nsz + seq_len(m)
     if (nsz + m > scap) {
@@ -761,7 +744,6 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
     szr$before[rows] <<- e$position_before
     nsz <<- nsz + m
   }
-
   # Explicit decision rows; `fields` (marks.R) carries a marked pulse's
   # per-cell mark, source, age and reasons, NULL the current close's.
   loop_add_decisions <- function(k, i, sq, tq, position, fields = NULL) {
@@ -786,7 +768,6 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
     }
     nd <<- nd + m
   }
-
   # --- after the loop (Section 19.5; D3 Sections 1-3) ---------------------
   # The committed records go to the pin's handler and writer in bounded
   # terminal batches: pulse ranges whose rows fit the batch bound are
@@ -845,7 +826,6 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
     }
     writer$release()
   }
-
   # Per pulse: logical rows and sequence offsets, and the rows a pulse can
   # expand to (an upper bound: every decision cell may be a hold).
   loop_layout <- function() {
@@ -874,14 +854,12 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
     list(np = np, logical_per = logical_per, base = base, pre0 = pre0, dec0 = dec0, risk0 = dec0 + ndec,
          rej0 = rej0, fill0 = fill0, stop0 = fill0 + hd_nfill[p] + nrec, rows = rows, nctx = nctx)
   }
-
   # Rows of a pulse-ordered record whose pulse lies in [a, b].
   rows_in <- function(pulse, a, b) {
     lo <- findInterval(a - 1L, pulse) + 1L
     hi <- findInterval(b, pulse)
     if (hi >= lo) seq.int(lo, hi) else integer()
   }
-
   # Expands pulses a..b of the committed records into the writer's explicit
   # block (diagnostic sequence order) and implicit block (pulse-major, fills
   # then holds). `carry` holds each instrument's position entering pulse a;
@@ -957,7 +935,6 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
     # memory sink (no codec) never keeps a current-close decision row or a
     # fill row in slice 1, so holds and clean fills are not built for it.
     if (!is.null(keep_fn)) explicit <- loop_keep(explicit)
-
     # holds: every decision cell of a..b that is neither explicit nor a clean
     # fill; a cell is (context ordinal, pulse), its run position ledgr_facts_rpos()
     # The position changes of a..b: P1 settlements and fills.
@@ -1005,13 +982,11 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
     carry[ev$k] <- ev$v
     list(explicit = explicit, implicit = implicit, fill_rows = fr, carry = carry)
   }
-
   loop_keep <- function(block) {
     if (length(block$diagnostic_seq) == 0L) return(block)
     k <- keep_fn(block, length(block$diagnostic_seq))
     lapply(block, function(v) v[k])
   }
-
   loop_explicit_block <- function(parts) {
     names_out <- names(ledgr_availability_diagnostic_columns(0L))
     if (length(parts) == 0L) {
@@ -1048,7 +1023,6 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
     }
     out[names_out]
   }
-
   loop_start <- ledgr_time_now()
   fold_error <- tryCatch({
     output_handler$run_transaction(run_loop)
@@ -1081,7 +1055,6 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
     equity_facts = equity
   )
 }
-
 # --- the hashed frame (interface Section 19.12) -----------------------------
 #
 # Why. R searches an ordinary function frame name by name. The envelope's
@@ -1120,7 +1093,6 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
 # Pattern and caveats: inst/design/manual/optimization_coding_style.qmd, "The
 # hashed-frame pattern".
 ledgr_fold_envelope_code <- compiler::compile(body(ledgr_fold_envelope_plain), env = environment(ledgr_fold_envelope_plain))
-
 ledgr_fold_envelope <- function(execution, output_handler) {
   if (.ledgr_debug) return(ledgr_fold_envelope_plain(execution, output_handler))
   eval(ledgr_fold_envelope_code, new.env(hash = TRUE, parent = environment()))

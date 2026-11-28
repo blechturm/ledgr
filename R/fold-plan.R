@@ -147,7 +147,7 @@ ledgr_plan_result <- function(groups, kinds, final_cash, context_pos, actionable
 }
 
 ledgr_plan_pulse <- function(context_pos, target_qty, position, actionable_k, member, exec_ts, next_open,
-                            execution_view, epoch_valid, cost_resolver, cash, instrument_ids, cost_steps = NULL) {
+                            execution_view, epoch_valid, cost_resolver, cash, instrument_ids) {
   k <- actionable_k
   n <- length(k)
   pos <- context_pos[k]
@@ -169,19 +169,7 @@ ledgr_plan_pulse <- function(context_pos, target_qty, position, actionable_k, me
   bad_open <- !is.finite(open) | open <= 0
   bad_delta <- !is.finite(delta)
   passed <- which(!bad_open & !bad_delta & epoch_valid)
-  # The run's cost steps in lean (checks.R), or the package's resolver.
-  resolved <- if (is.null(cost_steps)) {
-    ledgr_plan_resolve(cost_resolver, side[passed], qty[passed], open[passed])
-  } else if (.ledgr_debug) {
-    # Debug: the lean columns through the pin's output-shape assertion (its
-    # original class), then compared with the pin's resolver.
-    lean_cols <- ledgr_plan_resolve(function(side, qty, open) lean_cost_resolve(cost_steps, side, qty, open),
-      side[passed], qty[passed], open[passed])
-    if (!identical(lean_cols, ledgr_plan_resolve(cost_resolver, side[passed], qty[passed], open[passed]))) {
-      rlang::abort("Lean cost resolution differs from the pin's.", class = "ledgr_internal_error")
-    }
-    lean_cols
-  } else lean_cost_resolve(cost_steps, side[passed], qty[passed], open[passed])
+  resolved <- cost_resolver(side[passed], qty[passed], open[passed])
   price <- rep(NA_real_, n)
   fee <- rep(NA_real_, n)
   price[passed] <- resolved$price

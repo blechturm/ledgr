@@ -367,7 +367,20 @@ ledgr_cost_step_from_payload <- function(step) {
 
 ledgr_cost_resolver_from_model <- function(cost_model, price_round_digits = 8L) {
   cost_model <- ledgr_cost_validate_model(cost_model)
-  steps <- ledgr_cost_flat_steps(cost_model)
+  # The steps compiled once (deletion-readiness seed v2 Section 4.4): the
+  # spread as its buy and sell multipliers, each fee as its amount or rate.
+  steps <- lapply(ledgr_cost_flat_steps(cost_model), function(step) {
+    if (identical(step$type_id, "spread_bps")) {
+      bps <- as.numeric(step$args$bps)
+      list(kind = 1L, up = 1 + bps / 20000, down = 1 - bps / 20000)
+    } else if (identical(step$type_id, "fixed_fee")) {
+      list(kind = 2L, amount = as.numeric(step$args$amount))
+    } else if (identical(step$type_id, "notional_bps_fee")) {
+      list(kind = 3L, bps = as.numeric(step$args$bps))
+    } else {
+      list(kind = 0L)
+    }
+  })
   force(steps)
   force(price_round_digits)
   # A batch resolver: one call prices every fill of a pulse.
@@ -411,24 +424,22 @@ ledgr_cost_model_resolve <- function(side,
   }
   price <- as.numeric(open)
   fee <- numeric(length(price))
-
   for (step in steps) {
-    if (identical(step$type_id, "spread_bps")) {
-      bps <- as.numeric(step$args$bps)
-      multiplier <- rep(1 - bps / 20000, length(price))
-      multiplier[side > 0L] <- 1 + bps / 20000
-      price <- price * multiplier
-    } else if (identical(step$type_id, "fixed_fee")) {
-      fee <- fee + as.numeric(step$args$amount)
-    } else if (identical(step$type_id, "notional_bps_fee")) {
+    if (step$kind == 1L) {
+      price <- price * ifelse(side > 0L, step$up, step$down)
+    } else if (step$kind == 2L) {
+      fee <- fee + step$amount
+    } else if (step$kind == 3L) {
       # Notional fees use the spread-adjusted pre-rounding price. The exposed
       # fill price is rounded separately below for ledger cash arithmetic.
-      fee <- fee + abs(as.numeric(qty) * as.numeric(price)) * as.numeric(step$args$bps) / 10000
+      fee <- fee + abs(as.numeric(qty) * price) * step$bps / 10000
     }
   }
-
-  list(
-    price = round(as.numeric(price), digits = as.integer(price_round_digits)),
-    fee = as.numeric(fee)
-  )
+  price <- round(price, digits = as.integer(price_round_digits))
+  # The output shape, a check on ledgr's own resolve (seed v2 Section 4.4).
+  if (.ledgr_debug && (length(price) != length(qty) || length(fee) != length(qty))) {
+    rlang::abort("The cost resolver must return one price and one fee per fill.",
+                 class = c("ledgr_invalid_pulse_plan", "ledgr_invalid_fold_execution"))
+  }
+  list(price = price, fee = fee)
 }
