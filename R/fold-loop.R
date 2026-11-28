@@ -165,10 +165,14 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
              position = numeric(dcap), mark = numeric(dcap), source = character(dcap), age = integer(dcap),
              reason = character(dcap), reasons = character(dcap))
   nd <- 0L
-  # rejections
-  rj <- list(pulse = integer(), k = integer(), pos = integer(), primary = character(), reasons = character(),
-             target = numeric(), strategy_target = numeric(), position = numeric(), resolved_price = numeric(),
-             exec_ts = numeric())
+  # rejections: typed columns, doubling capacity, `nrj` used (holistic A H9,
+  # B H4); pulse-ordered, each pulse's early rejections before its
+  # affordability rejections, as the plan lists them
+  rcap <- 64L
+  rj <- list(pulse = integer(rcap), k = integer(rcap), pos = integer(rcap), primary = character(rcap),
+             reasons = character(rcap), target = numeric(rcap), strategy_target = numeric(rcap),
+             position = numeric(rcap), resolved_price = numeric(rcap), exec_ts = numeric(rcap))
+  nrj <- 0L
   # per pulse headers
   hd_pre <- integer(n_pulse)          # intent + sizing rows before the decision segment
   hd_intent <- rep(NA_character_, n_pulse)
@@ -540,10 +544,10 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
   # from the position, clean fills taken out). Returns the fill count.
   # Shared envelope state:
   #   reads: book, can_encode, cash, ctx_pos, event_seq, facts_state, fcap, fill_axis, fl,
-  #       hd_fill_start, hd_nfill, hd_nrej, ids, last_executed, live, n_pulse, nf, pos,
-  #       position_facts, rj.
+  #       hd_fill_start, hd_nfill, hd_nrej, ids, last_executed, live, n_pulse, nf, nrj, pos,
+  #       position_facts, rcap, rj.
   #   writes: book, cash, event_seq, fcap, fl, hd_fill_start, hd_nfill, hd_nrej, last_executed,
-  #       live, nf, pos, position_facts, rj.
+  #       live, nf, nrj, pos, position_facts, rcap, rj.
   #   environments (written by reference, here or in the helpers it calls): facts_state, live.
   p4_apply <- function(i, v1, v2, batch) {
     close <- v1$close
@@ -622,16 +626,22 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
       rejection <- batch$rejection
       rr <- ledgr_carrier_segment_text(rejection$reason_offset, rejection$reason_count,
         rejection$reason_code, .ledgr_plan_reason_levels)
-      rj$pulse <<- c(rj$pulse, rep(i, n_rej))
-      rj$k <<- c(rj$k, rejection$k)
-      rj$pos <<- c(rj$pos, rejection$pos)
-      rj$primary <<- c(rj$primary, .ledgr_plan_reason_levels[rejection$primary])
-      rj$reasons <<- c(rj$reasons, rr$reasons)
-      rj$target <<- c(rj$target, tq[rejection$k])
-      rj$strategy_target <<- c(rj$strategy_target, sq[rejection$k])
-      rj$position <<- c(rj$position, rejection$position)
-      rj$resolved_price <<- c(rj$resolved_price, rejection$resolved_price)
-      rj$exec_ts <<- c(rj$exec_ts, rejection$exec_ts)
+      rows <- nrj + seq_len(n_rej)
+      if (nrj + n_rej > rcap) {
+        while (nrj + n_rej > rcap) rcap <<- rcap * 2L
+        rj <<- grow(rj, rcap)
+      }
+      rj$pulse[rows] <<- i
+      rj$k[rows] <<- rejection$k
+      rj$pos[rows] <<- rejection$pos
+      rj$primary[rows] <<- .ledgr_plan_reason_levels[rejection$primary]
+      rj$reasons[rows] <<- rr$reasons
+      rj$target[rows] <<- tq[rejection$k]
+      rj$strategy_target[rows] <<- sq[rejection$k]
+      rj$position[rows] <<- rejection$position
+      rj$resolved_price[rows] <<- rejection$resolved_price
+      rj$exec_ts[rows] <<- rejection$exec_ts
+      nrj <<- nrj + n_rej
       hd_nrej[[i]] <<- n_rej
     }
     explicit_k <- if (length(clean_k)) differs[match(differs, clean_k, 0L) == 0L] else differs
@@ -894,7 +904,7 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
     xr <- marks_state$xr
     xx <- rows_in(xr$pulse[seq_len(marks_state$nx)], a, b)
     if (length(xx)) add(ledgr_marks_part_seq(xr$pulse[xx], xr$part[xx], lay), xr$pulse[xx], lapply(xr[-(1:2)], `[`, xx))
-    rr <- rows_in(rj$pulse, a, b)
+    rr <- rows_in(rj$pulse[seq_len(nrj)], a, b)
     if (length(rr)) {
       rp <- rj$pulse[rr]
       within <- stats::ave(rp, rp, FUN = seq_along)
