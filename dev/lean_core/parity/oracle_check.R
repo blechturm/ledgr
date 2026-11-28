@@ -45,12 +45,63 @@
 #   comparison of its workload or case is ACCEPTED through --accepted.
 # Fault rows are checked for form only here; O6 (LDG-3292) executes them.
 # Without --dispositions the checker behaves exactly as before.
+#
+# Scoped acceptances (LDG-3292, its second acceptance item): when the
+# --accepted table has a `rules` column, every row is a scoped acceptance and
+# must carry rules (an unscoped row fails). `rules` lists the row's exact
+# affected fields and their independently specified transformations, items
+# separated by ";", each `field|op|arg|AUTHORITY`. `field` is a column, or
+# `value[<key>]` for the value cells of a key/value table's row <key> (the
+# key is the table's first column). The record's table is transformed item by
+# item; environment items (env_*) normalize the named field on both sides; then
+# the transformed record must be identical() to the normalized candidate, so
+# every other field, value, type, attribute, order and population is held
+# identical; after that the row's candidate_sha256 must equal the digest of
+# the normalized candidate table (an integrity check, not an authorization).
+# Each item must apply (an item that changes no cell fails). Each AUTHORITY
+# must be a code of the registry below, and the row's `authority` column must
+# equal its items' codes, sorted and joined by "+" (an unknown or unlisted
+# authority fails). Ops:
+#   drop_column           the record's column is removed (with its a0_types entry)
+#   map        old>new    every cell must be `old` and becomes `new`
+#   json_drop  name       each cell loses its one JSON member "name":<scalar>
+#   json_map   name:o>n   each cell's one member "name":o becomes "name":n
+#   a0_drop    name       an a0-encoded list cell loses its one character
+#                         element `name`; its length prefix drops by one
+#   bijection  class      identity-derived values: record value v becomes the
+#                         candidate's w, where v -> w is one injective mapping
+#                         per workload and class across every table and field
+#                         that names the class (consistency of dependent fields)
+#   wf_prefix  class      walk-forward run ids `wf_<12 hex>_...` (also comma
+#                         lists, event ids and run ids inside a config; a cell
+#                         naming no run id must be unchanged): the 12-hex prefix is mapped by
+#                         the injective mapping <class>12, which must equal
+#                         the first 12 characters of the <class> bijection
+#   env_tmp               environment: the R session temp directory and the
+#                         runner's work directory name in a path,
+#                         Rtmp<id>/(loop_parity|oracle_candidate)/, become
+#                         <SESSION_TMP>/ on both sides
+#   env_clock             environment: a wall-clock UTC timestamp
+#                         (YYYY-MM-DDTHH:MM:SSZ) becomes <WALL_CLOCK> on both sides
+# --gate-only=1: the cut18 records are still checked against the manifest,
+# but their comparisons are left to O4 (reported SKIPPED, not compared).
 local({
   argv <- commandArgs(TRUE)
   arg <- function(n, d = NULL) { v <- grep(paste0("^--", n, "="), argv, value = TRUE); if (length(v)) sub(paste0("^--", n, "="), "", v[[1L]]) else d }
   assign("ck", list(records = arg("records"), manifest = arg("manifest"), candidate = arg("candidate"),
-                    out = arg("out"), accepted = arg("accepted", ""), dispositions = arg("dispositions", "")), globalenv())
+                    out = arg("out"), accepted = arg("accepted", ""), dispositions = arg("dispositions", ""),
+                    gate_only = identical(arg("gate-only", "0"), "1")), globalenv())
 })
+# The authorities a scoped acceptance may name (LDG-3292).
+authority_registry <- c(
+  IDENTITY_RULE_6 = "identity rule 6 (pulse plumbing synthesis Section 5 Q4; LR-12, LR-20): config identity drops the retired execution-mode and checkpoint fields; identity_rule_version 6; identity-derived hashes and ids follow",
+  STORE_SCHEMA_126 = "store schema 126 (pulse plumbing synthesis Section 5 Q4; LR-12, LR-20)",
+  EXECUTION_MODE_REMOVED = "the retired execution_mode (LR-12): the runs and run_telemetry column and the execution-assumptions element",
+  FEATURE_ENGINE_VERSION = "feature_engine_version moves with the bound preparation helpers (Cut 28 decision 7; holistic A H1)",
+  FEE_SPLIT = "the stored fills reader splits leg fees with ledgr_fill_leg_fees() (amendment fee split)",
+  Q3 = "deletion-readiness seed v2 Q3 (Cut 28 decision 5)",
+  ENV_DB_PATH = "environment: the database path's R session temp directory and the runner's work directory name",
+  ENV_WALL_CLOCK = "environment: the wall-clock walk_forward/wf_folds selected_at_utc (RNG cut decision 17)")
 sha <- function(x) digest::digest(x, algo = "sha256")
 sha_file <- function(f) digest::digest(file = f, algo = "sha256")
 rec <- utils::read.csv(file.path(ck$manifest, "oracle_records.csv"), stringsAsFactors = FALSE)
@@ -59,6 +110,8 @@ acc <- if (nzchar(ck$accepted)) utils::read.csv(ck$accepted, stringsAsFactors = 
   data.frame(kind = character(), key = character(), path = character(), table = character(),
              authority = character(), candidate_sha256 = character())
 acc$used <- rep(FALSE, nrow(acc))
+scoped <- "rules" %in% names(acc)
+if (scoped) acc$rules[is.na(acc$rules)] <- ""
 out <- list()
 note <- function(kind, key, path, table, status, detail = "") {
   out[[length(out) + 1L]] <<- data.frame(kind = kind, key = key, path = path, table = table, status = status,
@@ -130,8 +183,154 @@ accept <- function(kind, key, path, table, cand) {
   acc$used[[j]] <<- TRUE
   if (identical(acc$candidate_sha256[[j]], sha(cand))) acc$authority[[j]] else NA_character_
 }
+# --- scoped acceptances -----------------------------------------------------
+idmaps <- new.env(parent = emptyenv())   # per workload and class: old -> new
+idmap_pair <- function(key, class, old, new) {
+  m <- if (exists(paste(key, class), envir = idmaps)) get(paste(key, class), envir = idmaps) else character()
+  bad <- character()
+  for (i in seq_along(old)) {
+    o <- old[[i]]; n <- new[[i]]
+    if (is.na(o) || is.na(n)) { if (!identical(is.na(o), is.na(n))) bad <- c(bad, "NA on one side only"); next }
+    if (o %in% names(m)) { if (!identical(m[[o]], n)) bad <- c(bad, sprintf("%s maps to two values", o)) }
+    else if (n %in% m) bad <- c(bad, sprintf("%s is the image of two values", n))
+    else m[[o]] <- n
+  }
+  assign(paste(key, class), m, envir = idmaps)
+  unique(bad)
+}
+env_tmp_re <- "Rtmp[A-Za-z0-9]+(/|\\\\+)(loop_parity|oracle_candidate)(/|\\\\+)"
+env_ops <- c("env_tmp", "env_clock")
+# Applies one rule item to cells `x` (a character or other atomic column, or
+# the selected value cells); returns list(x, problems, changed).
+rule_cells <- function(x, op, arg, side, key) {
+  p <- character(); changed <- 0L
+  chr <- function() if (!is.character(x)) p <<- c(p, sprintf("%s applies to character cells only", op))
+  if (op == "map") {
+    oe <- strsplit(arg, ">", fixed = TRUE)[[1L]]
+    if (length(oe) != 2L) return(list(x = x, problems = "map needs old>new", changed = 0L))
+    if (!all(as.character(x) == oe[[1L]], na.rm = FALSE) || anyNA(x)) p <- c(p, sprintf("a cell is not %s", oe[[1L]]))
+    changed <- sum(as.character(x) != oe[[2L]], na.rm = TRUE)
+    x[] <- if (is.character(x)) oe[[2L]] else methods::as(oe[[2L]], class(x)[[1L]])
+  } else if (op %in% c("json_drop", "json_map")) {
+    chr()
+    if (op == "json_drop") {
+      re <- sprintf('"%s":(-?[0-9.eE+]+|"[^"]*"|true|false|null),|,"%s":(-?[0-9.eE+]+|"[^"]*"|true|false|null)', arg, arg)
+      to <- ""
+    } else {
+      nm <- sub(":.*$", "", arg); oe <- strsplit(sub("^[^:]*:", "", arg), ">", fixed = TRUE)[[1L]]
+      re <- sprintf('"%s":\\Q%s\\E(?=[,}])', nm, oe[[1L]])
+      to <- sprintf('"%s":%s', nm, oe[[2L]])
+    }
+    hits <- vapply(gregexpr(re, x, perl = TRUE), function(g) sum(g > 0L), integer(1L))
+    if (any(hits != 1L)) p <- c(p, sprintf("%s %s: a cell has %s matches, not exactly one", op, arg, paste(unique(hits[hits != 1L]), collapse = "/")))
+    x <- sub(re, to, x, perl = TRUE); changed <- sum(hits)
+  } else if (op == "a0_drop") {
+    chr()
+    re <- sprintf("@%d:%sA9:character\\[1\\]\\(\\d+:[^)]*\\)", nchar(arg), arg)
+    hits <- vapply(gregexpr(re, x, perl = TRUE), function(g) sum(g > 0L), integer(1L))
+    lens <- suppressWarnings(as.integer(sub("^L4:list\\[([0-9]+)\\]\\(.*$", "\\1", x)))
+    if (any(hits != 1L) || anyNA(lens)) p <- c(p, sprintf("a0_drop %s: a cell is not an a0 list with exactly one such element", arg))
+    else x <- paste0("L4:list[", lens - 1L, "](", sub("^L4:list\\[[0-9]+\\]\\(", "", sub(re, "", x, perl = TRUE)))
+    changed <- sum(hits)
+  } else if (op == "env_tmp") {
+    chr()
+    hits <- vapply(gregexpr(env_tmp_re, x, perl = TRUE), function(g) sum(g > 0L), integer(1L))
+    x <- gsub(env_tmp_re, "<SESSION_TMP>/", x, perl = TRUE); changed <- sum(hits)
+  } else if (op == "env_clock") {
+    chr()
+    ok <- !is.na(x) & grepl("^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$", x)
+    if (!all(ok)) p <- c(p, "env_clock: a cell is not a UTC timestamp")
+    x[ok] <- "<WALL_CLOCK>"; changed <- sum(ok)
+  } else {
+    p <- c(p, sprintf("unknown op '%s'", op))
+  }
+  list(x = x, problems = p, changed = changed)
+}
+# The scoped comparison of record table `a` with candidate table `b` under the
+# acceptance row `r`; returns list(ok, detail).
+scoped_compare <- function(key, a, b, r) {
+  items <- strsplit(strsplit(r$rules, ";", fixed = TRUE)[[1L]], "|", fixed = TRUE)
+  p <- character()
+  if (!length(items)) return(list(ok = FALSE, detail = "unscoped acceptance: no rules"))
+  if (any(lengths(items) != 4L)) return(list(ok = FALSE, detail = "a rule item is not field|op|arg|AUTHORITY"))
+  auths <- vapply(items, `[[`, "", 4L)
+  if (length(u <- setdiff(auths, names(authority_registry)))) p <- c(p, paste("unknown authority:", paste(u, collapse = ", ")))
+  if (!identical(paste(sort(unique(auths)), collapse = "+"), r$authority)) {
+    p <- c(p, sprintf("authority '%s' is not the items' authorities '%s'", r$authority, paste(sort(unique(auths)), collapse = "+")))
+  }
+  if (!is.data.frame(a) || !is.data.frame(b)) return(list(ok = FALSE, detail = "a scoped acceptance compares data frames only"))
+  ta <- a; nb <- b
+  for (it in items) {
+    field <- it[[1L]]; op <- it[[2L]]; arg <- it[[3L]]
+    kv <- regmatches(field, regexec("^value\\[(.+)\\]$", field))[[1L]]
+    col <- if (length(kv)) "value" else field
+    if (op == "drop_column") {
+      if (!col %in% names(ta)) { p <- c(p, sprintf("drop_column %s: not a record column", col)); next }
+      if (col %in% names(nb)) p <- c(p, sprintf("drop_column %s: the candidate still has it", col))
+      keep <- names(ta) != col
+      types <- attr(ta, "a0_types", exact = TRUE)
+      ta <- ta[, keep, drop = FALSE]
+      if (!is.null(types)) attr(ta, "a0_types") <- types[keep]
+      for (nm in setdiff(names(attributes(a)), c("names", "row.names", "class", "a0_types"))) attr(ta, nm) <- attr(a, nm)
+      next
+    }
+    if (!col %in% names(ta) || !col %in% names(nb)) { p <- c(p, sprintf("%s: not a column on both sides", col)); next }
+    rows_a <- rows_b <- seq_len(nrow(ta))
+    if (length(kv)) {
+      rows_a <- which(as.character(ta[[1L]]) == kv[[2L]]); rows_b <- which(as.character(nb[[1L]]) == kv[[2L]])
+      if (!length(rows_a) || !identical(rows_a, rows_b)) { p <- c(p, sprintf("%s: key rows differ or are absent", field)); next }
+    } else if (nrow(ta) != nrow(nb)) { p <- c(p, sprintf("%s: row counts differ", field)); next }
+    if (op %in% c("bijection", "wf_prefix")) {
+      av <- as.character(ta[[col]][rows_a]); bv <- as.character(nb[[col]][rows_b])
+      if (identical(av, bv)) { p <- c(p, sprintf("%s %s: changes no cell (unused item)", op, field)); next }
+      if (op == "bijection") {
+        p <- c(p, idmap_pair(key, arg, av, bv))
+        ta[[col]][rows_a] <- nb[[col]][rows_b]
+      } else {
+        re <- "wf_([0-9a-f]{12})_"
+        ga <- regmatches(av, gregexpr(re, av)); gb <- regmatches(bv, gregexpr(re, bv))
+        # cells naming no run id stay as they are (grid labels)
+        if (!identical(lengths(ga), lengths(gb)) || any(lengths(ga) == 0L & av != bv)) {
+          p <- c(p, sprintf("wf_prefix %s: cells without matching run-id prefixes", col)); next
+        }
+        pa <- substr(unlist(ga), 4L, 15L); pb <- substr(unlist(gb), 4L, 15L)
+        p <- c(p, idmap_pair(key, paste0(arg, "12"), pa, pb))
+        m <- get(paste(key, paste0(arg, "12")), envir = idmaps)
+        tv <- av
+        for (o in unique(pa)) if (o %in% names(m)) tv <- gsub(paste0("wf_", o, "_"), paste0("wf_", m[[o]], "_"), tv, fixed = TRUE)
+        ta[[col]][rows_a] <- tv
+      }
+      next
+    }
+    ra <- rule_cells(ta[[col]][rows_a], op, arg, "record", key)
+    p <- c(p, ra$problems)
+    ta[[col]][rows_a] <- ra$x
+    if (op %in% env_ops) {
+      rb <- rule_cells(nb[[col]][rows_b], op, arg, "candidate", key)
+      p <- c(p, rb$problems)
+      nb[[col]][rows_b] <- rb$x
+      if (rb$changed == 0L) p <- c(p, sprintf("%s %s: no candidate cell to normalize (unused item)", op, field))
+    } else if (ra$changed == 0L) p <- c(p, sprintf("%s %s: changes no cell (unused item)", op, field))
+  }
+  if (length(p)) return(list(ok = FALSE, detail = paste(unique(p), collapse = "; ")))
+  if (!identical(ta, nb)) {
+    cols <- union(names(ta), names(nb))
+    d <- cols[!vapply(cols, function(cn) identical(ta[[cn]], nb[[cn]]), logical(1L))]
+    return(list(ok = FALSE, detail = paste0("after the scoped transformation the tables still differ",
+      if (length(d)) paste0(" in: ", paste(d, collapse = ", ")) else " (attributes or order)")))
+  }
+  if (!identical(sha(nb), r$candidate_sha256)) return(list(ok = FALSE, detail = "the scoped transformation holds, but the candidate's table digest differs"))
+  list(ok = TRUE, detail = paste0(r$authority, ": ", r$rules))
+}
 compare <- function(kind, key, path, table, a, b) {
   if (identical(a, b)) return(note(kind, key, path, table, "IDENTICAL"))
+  if (scoped) {
+    j <- which(acc$kind == kind & acc$key == key & acc$path == path & acc$table == table)
+    if (length(j) != 1L) return(note(kind, key, path, table, "FAIL", "different, not an accepted difference"))
+    acc$used[[j]] <<- TRUE
+    s <- scoped_compare(key, a, b, acc[j, ])
+    return(note(kind, key, path, table, if (s$ok) "ACCEPTED" else "FAIL", s$detail))
+  }
   auth <- accept(kind, key, path, table, b)
   if (is.na(auth)) note(kind, key, path, table, "FAIL", "accepted difference listed, but the candidate's table digest differs")
   else if (nzchar(auth)) note(kind, key, path, table, "ACCEPTED", auth)
@@ -168,6 +367,7 @@ for (i in which(ok_rec)) {
         !identical(vapply(names(pin), function(k) sha(pin[[k]]), ""), stats::setNames(expect$sha256, expect$path)[names(pin)])) {
       note("cut18", r$key, "", "", "FAIL", "record cases disagree with oracle_tables.csv"); next
     }
+    if (ck$gate_only) { note("cut18", r$key, "", "", "SKIPPED", "--gate-only: the cut18 cases are compared by O4"); next }
     for (d in c("d0", "d1")) {
       cf <- file.path(ck$candidate, "cut18", paste0("cut18_lean_", d, ".rds"))
       if (!file.exists(cf)) { note("cut18", d, "", "", "FAIL", "candidate output missing"); next }
@@ -186,6 +386,20 @@ for (i in which(ok_rec)) {
   }
 }
 for (j in which(!acc$used)) note(acc$kind[[j]], acc$key[[j]], acc$path[[j]], acc$table[[j]], "FAIL", "accepted difference not observed")
+if (scoped) {
+  dk <- paste(acc$kind, acc$key, acc$path, acc$table)
+  for (j in which(duplicated(dk))) note(acc$kind[[j]], acc$key[[j]], acc$path[[j]], acc$table[[j]], "FAIL", "an acceptance is listed twice")
+  # A walk-forward prefix mapping must be the first 12 characters of its
+  # session bijection.
+  for (nm in grep("12$", ls(idmaps), value = TRUE)) {
+    m12 <- get(nm, envir = idmaps); base <- sub("12$", "", nm)
+    m <- if (exists(base, envir = idmaps)) get(base, envir = idmaps) else character()
+    pre <- stats::setNames(substr(m, 1L, 12L), substr(names(m), 1L, 12L))
+    bad <- names(m12)[!names(m12) %in% names(pre) | m12[names(m12)] != pre[names(m12)]]
+    if (length(bad)) note("gate", sub(" .*$", "", nm), "", "", "FAIL",
+      sprintf("walk-forward run-id prefixes are not their session ids' prefixes (%s)", paste(bad, collapse = ", ")))
+  }
+}
 for (j in seq_len(NROW(differ_rows))) {
   d <- differ_rows[j, ]
   so_far <- do.call(rbind, out)
@@ -201,5 +415,5 @@ utils::write.csv(res, ck$out, row.names = FALSE)
 cat(sprintf("%s\n", paste(names(table(res$status)), table(res$status), sep = " ", collapse = ", ")))
 bad <- res[res$status == "FAIL", ]
 if (nrow(bad)) print(utils::head(bad, 20), row.names = FALSE)
-cat(if (nrow(bad)) "ORACLE CHECK FAIL\n" else "ORACLE CHECK PASS\n")
+cat(if (nrow(bad)) "ORACLE CHECK FAIL\n" else if (ck$gate_only) "ORACLE CHECK PASS (gate only)\n" else "ORACLE CHECK PASS\n")
 quit(save = "no", status = if (nrow(bad)) 1L else 0L)

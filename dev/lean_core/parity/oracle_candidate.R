@@ -4,15 +4,22 @@
 # (<out>/gate/<workload>_lean.rds). One arm, the package itself: no pin, no
 # dev/lean_core loader. The workload definitions are loop_parity.R's; the
 # harness they once probed (lw_lean_installed(), the lean_entry seams) is
-# reported absent, which is how the pin's recorded arm ran them.
+# reported absent, which is how the pin's recorded arm ran them, except for
+# the workloads that read the committed prefix or lower the fill-event
+# limit: those run under the seam seed's observation points (a) and (b)
+# (oracle_points.R), which replace the retired hooks test-side.
 #
 #   LEDGR_INTERNAL_DEBUG=0|1 Rscript oracle_candidate.R --lib=<installed switched library>
 #     --out=<dir> [--workloads=<id,...>] [--records=<pin outcomes dir>]
+#     [--dispositions=<ldg3285 dispositions.csv>]
 #
 # Without --workloads it runs every workload with a recorded gate output under
-# --records (default: none; then the full workload list). The run works in a
+# --records (default: none; then the full workload list), less the workloads
+# --dispositions retargets or retires. The run works in a
 # fresh directory outside any ledgr source package, so sweep workers load the
-# installed build; each worker's ledgr origin is checked against it.
+# installed build; each worker's ledgr origin is checked against it. Writes
+# <out>/points_debug<d>.csv (one row per observed workload) and exits 1 when a
+# point check fails.
 here <- dirname(normalizePath(sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)[[1L]]), winslash = "/"))
 arg <- function(name, default = NULL) {
   hit <- grep(paste0("^--", name, "="), commandArgs(TRUE), value = TRUE)
@@ -111,13 +118,39 @@ extra <- c(list(
                  params = utils::modifyList(lc_prep_fixture_params, list(trade = TRUE, lookback = 10L, n = 3L)))
   }
 ), loop_constructed, loop_witnesses, loop_slice2, loop_slice3, loop_slice4, loop_slice5, loop_overflow, loop_features)
+source(file.path(here, "oracle_points.R"))
 all_ids <- c(names(a0_workloads), names(extra))
+if (length(bad <- setdiff(o1_observed, all_ids))) stop("observed workload(s) not defined: ", paste(bad, collapse = ", "), call. = FALSE)
 recorded <- if (nzchar(records)) sub("[.]rds$", "", list.files(file.path(records, "gate"), pattern = "[.]rds$")) else all_ids
 recorded <- recorded[!grepl("__workers$|_lean$", recorded)]
+# --dispositions (LDG-3285): a workload whose disposition retargets or retires
+# it is not a surviving output and is not run.
+dispositions <- arg("dispositions", "")
+if (nzchar(dispositions)) {
+  disp <- utils::read.csv(dispositions, stringsAsFactors = FALSE, colClasses = "character", na.strings = character())
+  retired <- disp$id[disp$kind == "workload" & disp$disposition %in% c("retarget", "retire_harness_only")]
+  recorded <- setdiff(recorded, retired)
+}
 ids <- strsplit(arg("workloads", paste(intersect(all_ids, recorded), collapse = ",")), ",")[[1L]]
 if (length(bad <- setdiff(ids, all_ids))) stop("unknown workload(s): ", paste(bad, collapse = ", "), call. = FALSE)
-run_tables <- function(id) {
+run_base <- function(id) {
   if (id %in% names(a0_workloads)) a0_run_workload(id, work)$tables else extra[[id]]()
+}
+points <- list()
+run_tables <- function(id) {
+  if (!id %in% o1_observed) return(run_base(id))
+  r <- tryCatch(o1_run_observed(id, function() run_base(id)), error = function(e) {
+    points[[length(points) + 1L]] <<- data.frame(workload = id, debug = debug, entries = NA_integer_,
+      capacity_k = NA_integer_, declared = "", strategy_reads = NA_integer_, reconciliation_reads = NA_integer_,
+      branch = NA, verdict = "FAIL", problems = paste("escaped:", conditionMessage(e)), stringsAsFactors = FALSE)
+    stop(e)
+  })
+  if (!o1_restored()) {
+    r$row$verdict <- "FAIL"
+    r$row$problems <- paste(c(if (nzchar(r$row$problems)) r$row$problems, "the probed bindings were not restored"), collapse = "; ")
+  }
+  points[[length(points) + 1L]] <<- r$row
+  r$tables
 }
 escaped <- function(e) list(escaped = list(error = data.frame(class = class(e)[[1L]], message = conditionMessage(e),
                                                               stringsAsFactors = FALSE)))
@@ -134,4 +167,12 @@ for (id in ids) {
   cat(sprintf("%-40s %6.1f s%s\n", id, log[[length(log)]]$seconds, if (!is.null(value$escaped)) "  (escaped)" else ""))
 }
 utils::write.csv(do.call(rbind, log), file.path(out, sprintf("candidate_debug%d.csv", as.integer(debug))), row.names = FALSE)
+pts <- do.call(rbind, points)
+point_fail <- NROW(pts) > 0L && any(pts$verdict != "OK")
+if (NROW(pts)) {
+  utils::write.csv(pts, file.path(out, sprintf("points_debug%d.csv", as.integer(debug))), row.names = FALSE)
+  cat(sprintf("POINTS: %d observed workloads, %d OK\n", nrow(pts), sum(pts$verdict == "OK")))
+  if (point_fail) print(pts[pts$verdict != "OK", c("workload", "problems")], row.names = FALSE)
+}
 cat("CANDIDATE DONE:", length(ids), "workloads\n")
+if (point_fail) quit(save = "no", status = 1L)
