@@ -139,7 +139,7 @@ ws4a_hits <- function(fns, check) {
 ws4a_kernel_names <- c(
   "ledgr_lot_apply", "ledgr_lot_opening", "ledgr_lot_fill",
   "ledgr_lot_disposition", "ledgr_lot_input", "ledgr_lot_applied",
-  "ledgr_lot_blocks", "ledgr_lot_add_realized", "ledgr_lot_dust_tolerance_rows",
+  "ledgr_lot_blocks",
   "ledgr_lot_simple", "ledgr_lot_general", "ledgr_lot_first_failure", "ledgr_lot_fill_checked"
 )
 

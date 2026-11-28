@@ -212,18 +212,6 @@ ledgr_lot_book_live <- function(book, pos = seq_along(book$offset)) {
 }
 
 
-# Row-wise form of ledgr_lot_dust_tolerance(): element k uses the k-th value
-# of each argument. On scalar arguments the two agree exactly.
-ledgr_lot_dust_tolerance_rows <- function(...) {
-  scale <- 1
-  for (value in list(...)) {
-    value <- abs(as.numeric(value))
-    value[!is.finite(value)] <- 0
-    scale <- pmax(scale, value)
-  }
-  .Machine$double.eps * scale
-}
-
 # The canonical leg-fee split of each fill row: the closing leg takes the fee
 # in proportion to its quantity, the opening leg the rest; a row with no
 # positive finite quantity splits nothing.
@@ -240,15 +228,6 @@ ledgr_fill_leg_fees <- function(fee, close_qty, open_qty) {
   opening <- split & open_qty > 0
   open_fee[opening] <- fee[opening] - close_fee[opening]
   list(close = close_fee, open = open_fee)
-}
-
-# One compensated (Kahan) realized-P&L step: returns the new realized value
-# and compensation. Fills and dispositions take one step each, in event
-# order; openings take none.
-ledgr_lot_add_realized <- function(realized, comp, delta) {
-  y <- delta - comp
-  t <- realized + y
-  c(t, (t - realized) - y)
 }
 
 # Cash after each effect, added in event order. cumsum() accumulates in long
@@ -447,7 +426,7 @@ ledgr_lot_book_asof <- function(con, run_id, instrument_ids, ts_utc) {
 .ledgr_lot_eps <- .Machine$double.eps
 
 # Row-wise dust tolerance: eps * max(1, |a|, |b|, |c|, |d|) per row, where a
-# non-finite value counts as 0 (the rule of ledgr_lot_dust_tolerance_rows()).
+# non-finite value counts as 0.
 # pmax() of finite values is exact in any order, so the common case is one
 # call; only a row with a non-finite value takes the second pass.
 ledgr_lot_tol <- function(a, b = 0, c = 0, d = 0) {
