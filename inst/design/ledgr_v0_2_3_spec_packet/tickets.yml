@@ -4926,6 +4926,264 @@ cuts:
     cut_review: "CHANGES_REQUIRED in cut_review_27.md (independent clean-context Codex CLI, gpt-6.1-sol/high, Type 2, at 8363e4f0): R1-R7 required, R8 advisory, each applied in revision 2 (0725ca51) with the reviewer's text: R1 the multi-fill overflow precedence (an earlier infinite cash delta before a later lot overflow refuses as the pin, found by the reviewer's probe) with five witnesses and three variants; R2 the narrow pulse-plumbing amendment to R4 and LR-26 as actual contract text; R3 the 14 ledger entries audited against the pin and the existing contract; R4 the test inventory from a source and caller census including passing blocks (test-fold-phase-contract.R); R5 the feature bridge routes end to end before it retires (LDG-3281); R6 the preparation proofs and a debug-on suite with a demonstrably loaded candidate; R7 the recorded oracle as a Section 5 coverage matrix with a pin-free checker (LDG-3282); R8 the spike prerequisite and stop. Re-review 1 (cut_review_27_rereview_1.md, at 0725ca51): R1-R8 applied faithfully; CHANGES_REQUIRED, S1 the oracle completes after the audit, inventory and feature routes settle its inputs, S2 the close claim keeps named Cut 28 gates, S3 (advisory) the spike may end red or inconclusive after a green prerequisite; applied in revision 3 (abfdc491). Re-review 2 (cut_review_27_rereview_2.md, at abfdc491): PASS, S1-S3 applied faithfully, no new finding."
     amendment_test_inventory: "2026-11-27 by the maintainer, on LDG-3280's census (dev/lean_core/parity/evidence/ldg3280/census: 173 affected test blocks and 196 rows, not the probe's 41; 71 mechanical remaps, 63 authorized semantic changes, 26 needing a lean injection or observation point, 2 resolved, 11 needing the maintainer), all as Claude recommended. (1) The staging-capacity refusal (pulse-plumbing R3 retains it; the lean core has none and no ledger entry covers it): Claude first establishes whether a public input reaches it; if one does, the lean core restores it as LDG-3276 did the overflow refusal; if none does, it is recorded as an LR change for the maintainer's approval. (2) Sampled fold-loop telemetry (telemetry_stride, which the lean core ignores) retires with an LR entry as a change; WS14's phase clocks replace it. (3) 'Fixed baskets use the canonical valuation-state service' splits: an owner test of the service stays, and the fold-calls-it half retires under interface Section 19.11's fast path. (4) LTB-0293 is rebuilt as 'one history reader built at entry; stages read immutable planes by index'. (5) LTB-0279 and tools/check-fold-phase-contract.R are rebuilt in Cut 28 on the lean stages' read and write sets (stage_state.R) with an allowed-writes table and the 13 mutation kinds as lean fixtures, so the ownership guard does not pass vacuously. (6) LTB-0281 keeps the stage order and the plan-batch field sets (identical in plan.R) and retires the packet field sets as representation-only. (7) WS4a D7 (no opening Kahan step): R/lot-accounting.R stays the owner for replay, import and recovery; the witness also covers the lean lean_lot_opening through a seam. (8) rng-isolation 'past the default checkpoint' is resized to cross a terminal batch boundary (LR-20). (9) Settled by decision 10: the compiled-FIFO R wrappers stay inert until WS14 although c_reachability.csv lists them as reachable only through the old fold; their three blocks get 'kept until WS14' rows. (10) Scope: LDG-3280 delivers the full inventory with these decisions and the mechanical remaps demonstrated on scratch code; the 26 rows needing a lean injection or observation point, and the convention for test seams into the lean stages (closures inside the envelope that test mocks cannot reach), move to Cut 28 as an explicit design item with its own review."
     amendment_fee_split: "2026-11-27 by the maintainer ('fix it'), on the LDG-3279 audit's finding: the shipped package splits a fill's fee between its close and open legs in two ways. The fold uses ledgr_fill_leg_fees() (fee * close_qty / total), as contracts.md requires (contract-execution-accounting-events: split only by ledgr_fill_leg_fees()); the stored-run fills reader (R/accounting-replay.R:689-694) computes fee * (close_qty / total) and takes the whole fee for a pure close. dev/lean_core/parity/evidence/ldg3279/fee_split_probe.R on the pin 7f65733f: on 99,778 two-leg fills the closing-leg fee differs in the last bit on 34,118 (largest 7.11e-15), and on 13 of 222 pure closes the fold split is not the fee exactly, so a sweep candidate's fills and the same candidate's stored fills can differ. Routed to Cut 28 (it changes R/): the stored-run reader calls ledgr_fill_leg_fees(), one implementation of the rule, with a witness comparing a run's fold leg fees and its stored fills reader exactly; stored readers' leg fees may change in the last bit, recorded as Cut 28's identity and release impact. LDG-3283 writes it into the macro plan with decision 10's amendments."
+  - id: 28
+    name: "The lean-core switch: one engine in R/, the old fold and kernel deleted (macro WS14a, WS16)"
+    cut: "2026-11-28"
+    status: "proposed"
+    opening: >-
+      Written by Claude on 2026-11-28 at the maintainer's request ("please
+      write the cut"), after Cut 27 closed, the two holistic WS14a reviews,
+      the inventory row review (closed PASS_AFTER_PATCHES at 5dd9e3ae) and
+      the maintainer's decisions of 2026-11-28. This is the atomic switch
+      (macro WS14a, "Lean core switch"): the lean core moves from
+      dev/lean_core/ into R/ as the package's one fold engine, and the old
+      fold, the old lot kernel and the temporary AGENTS.md note are deleted
+      in the same cut, with no shim, fallback or dormant mode.
+      The cut has two workstreams. Workstream 48 settles what the switch
+      needs decided first and changes nothing in R/ or tests/: the test
+      seams into the lean stages, the final deletion and merge list, and
+      the test inventory's supplement. Workstream 49 is the switch itself,
+      merged once, after its whole gate passes. This entry, workstreams 48
+      and 49 and LDG-3284 to LDG-3293 become the operative brief once the
+      cut review passes and the maintainer accepts. tickets.yml is the sole
+      ticket and sequencing authority.
+    authority: >-
+      macro_plan.md WS14a ("Lean core switch"; the switch obligations from
+      lean-owned replacements 1-6; the amendments of 2026-11-27, Cut 27
+      decision 10 and amendment_fee_split, and of 2026-11-28; "Old-code
+      citations"; "Subtraction cut"; "Order") and planning rules 5, 6, 15,
+      16 and 17; the lean fold core synthesis Section 5 (switch entry and
+      proof), Section 6 (Q3 remaps, atomic promotion) and its amendments
+      A3 (the rules ledger) and the pin record (7f65733f); the
+      pulse-plumbing synthesis Sections 4, 5 (Question 4: identity rule 6,
+      the store successor) and 7 (switch-cut obligations), with its
+      amendments D3, the compiled selector and the overflow refusal;
+      lean_core_rules_ledger.md (LR-01 to LR-29, none pending);
+      lean_core_interface.md Section 19 (19.10, 19.12, 19.14 switch
+      obligations 1-6, 19.15); the deletion-readiness seed v2 (Q1-Q4) and
+      its addendum 1 (accepted 2026-11-28); the LDG-3280 inventory with its
+      row review and re-reviews 1 and 2; the LDG-3282 coverage matrix and
+      its obligations O1-O8; the holistic reviews holistic_review_codex.md
+      and holistic_review_claude.md as routed on 2026-11-28; AGENTS.md
+      (one fold core, no backward compatibility, never change a registered
+      test's oracle to pass, the optimization coding style on fold paths);
+      inst/design/manual/optimization_coding_style.qmd.
+    measured_input: >-
+      (a) Cut 27's records: the gate on the pin 7f65733f, 3,585 tables
+      identical with debug off and on, every frozen path checked; the
+      recorded oracle (C:/Users/maxth/ledgr-wt/pin-outcomes-7f65733f) and
+      its pin-free checker (oracle_check.R) with controls; the suite run of
+      record (1,366 tests, 39 failing blocks, all with inventory rows); the
+      integrated preparation-feature-fold run, whose only difference is the
+      feature_engine_version digest.
+      (b) The deletion list measured again (dev/spikes/cut28_probe,
+      2026-11-28, reachability_v2.R; input, not evidence), because holistic
+      review B H2 showed the switch probe's list wrong in both directions:
+      after the switch 42 package functions (2,005 code lines) are reached
+      only through the old fold, 5 (87 lines) only from lean debug sites,
+      and 47 (1,446 lines) are reached by no export or registered S3
+      method even today; 14 functions changed class against the list the
+      LDG-3280 census used, 9 of them from kept to old fold only
+      (compare_v1.csv), so inventory rows that assumed them kept must be
+      reconciled.
+      (c) The holistic reviews' size estimates: about 304 lines of plan.R's
+      old P3 seat, about 100 lines of debug comparators in loop.R, about
+      320 lines of the old lot kernel, about 135 lines of package code
+      under addendum 1's replacements, and the routed Cut 28 findings.
+      The six lean fold modules plus prepare.R hold about 2,370 production
+      lines that move into R/.
+    decisions: >-
+      (1) One engine at every installable revision. Workstream 49 is
+      developed on its own branch and merged once, after its whole gate
+      passes. Nothing in R/ ever calls dev/lean_core/; no revision of the
+      release branch holds two fold engines or a dispatch between them.
+      Workstream 48 changes no file under R/, tests/, vignettes/, src/,
+      DESCRIPTION or NAMESPACE.
+      (2) The old core is tagged first. Before workstream 49 deletes
+      anything, the last release-branch commit with the old fold is tagged
+      pre-lean-core and pushed with the maintainer's yes, and
+      inst/design/README.md gains the sentence that code citations in
+      documents dated before the switch refer to that tag (macro
+      "Old-code citations"). decisions.md and other living indexes are
+      repointed; historical records are not edited; the design manual is
+      rewritten later as its own documentation work.
+      (3) Names. The moved lean functions take the package prefix: each
+      lean_<concept> becomes ledgr_<concept>, unless a deletion-readiness
+      merge gives it the name of the package function it merges into. One
+      committed name map (dev/lean_core/parity/evidence/ldg3287/name_map.csv,
+      old name, new name, file, reason) is the only source for the rename.
+      The inventory rows and their remaps are applied through it, and
+      every lean name the rows cite resolves through it; a name the map
+      lacks fails the application.
+      (4) What is deleted. Exactly the final list of LDG-3285, rerun by
+      script on the final code: the old fold's functions; plan.R's old P3
+      seat (lean_plan_clean, lean_plan_stage, lean_stage_plan,
+      lean_plan_install); the harness modules (loop_harness.R,
+      loop_workers.R, load.R and every *_install, the hook and backstop
+      seams, interface 19.14 obligations 1 and 5); every lean debug site
+      that compares the lean result with a second package implementation
+      (holistic B H2 class (b)) and the package functions only such sites
+      reach; the live dispatch and writer paths (pulse plumbing Section 7,
+      LR-12), ledgr_write_fill_events included; the old lot kernel's body
+      (decision 6). Kept although only the old fold reached them: the
+      compiled FIFO's R wrappers and spot_fifo.cpp, inert until WS14 (Cut
+      27 decision 10). Debug property checks on the lean code's own output
+      stay (pulse plumbing R1; B H2 class (a)), including
+      ledgr_carrier_plan and, by LR-29, ledgr_fold_plan_event_kinds, which
+      moves beside lean P3. A function the list does not name is not
+      deleted in this cut; the 47 functions unreached today go to the test
+      cut and the product cleanup cut unless this cut deletes them for its
+      own stated reason. dev/lean_core/parity/ stays as the oracle and
+      parity tooling; the moved module files leave dev/lean_core/.
+      (5) The merges land here (deletion-readiness Q4): seed v2 Section
+      4's five merges with their Retain, Delete and Q3 decisions, and
+      addendum 1's eight classifications. A merge moves the fallback's
+      refusal code verbatim (seed v2 rule 3): same class, message, payload
+      and precedence; a refusal no witness exercises is checked by a diff
+      of the moved code (obligation O5). No compatibility wrapper,
+      forwarder or alias keeps an old internal signature (seed v2 rule 1).
+      Q3: compiling a risk plan whose parameter value is itself an
+      unresolved ledgr_param() reference refuses at setup with
+      ledgr_invalid_risk_plan, shown through ledgr_run() and ledgr_sweep(),
+      one case each, plus one case where another input is also invalid
+      (macro switch obligation 5); it is recorded as a deliberate
+      difference from the pin.
+      (6) One lot kernel (maintainer, 2026-11-28; addendum 1 rule 8 and
+      Section 3 (b)). fifo.R's kernel becomes the body of
+      ledgr_lot_apply(), ledgr_lot_opening(), ledgr_lot_fill() and
+      ledgr_lot_disposition() and the block driver, under the package
+      names; opening import, replay and terminal dispositions use it; the
+      old body, its dust helpers and lean_fill_leg_fees go;
+      ledgr_lot_input stays only as the debug branch of the merged input
+      boundary. The FIFO parity check (fifo_check.R, the LDG-3214 gate)
+      is extended to the opening-import and terminal-disposition streams
+      and passes bit for bit against the pin's captures (obligation O3).
+      D25 then scans the whole fold kernel, with each loop listed as an
+      approved exception with its reason or rewritten (row R135, decision
+      (a)).
+      (7) Retired controls, identity and format, as accepted: execution
+      mode and event mode (LR-12) with db_live and the live writer;
+      checkpoint_every and its entry refusal (LR-20); telemetry_stride and
+      its validator (LR-27); the staging buffer and its capacity refusal
+      (LR-28); pulse-plan event kinds checked only in debug in lean P3
+      (LR-29). The identity rule goes from 5 to 6 and the store schema and
+      fingerprint go to the successor of 125 (pulse plumbing Question 4):
+      both mode fields leave config and walk-forward identity, the retired
+      control key is refused, older stores and configs refuse with the
+      existing classed current-store and current-identity conditions, and
+      no migration or default is kept (AGENTS.md). The stored fills reader
+      calls ledgr_fill_leg_fees(), the fold's one split rule (amendment
+      fee split). Lean preparation becomes the package's
+      ledgr_history_substrate_for_experiment() in one function, and its
+      helpers enter the feature-engine fingerprint census (holistic A H1),
+      which changes feature_engine_version. Exact successor numbers are
+      settled against the switch baseline, not invented here.
+      (8) Contracts and registry. contracts.md is rewritten where pulse
+      plumbing Section 7's table says (Fold Core And Output Handlers,
+      Typed Fold Carrier, Event Staging And Parallel Sweeps, Cost
+      Resolution And Accounting Events, Fill And Lot Validity,
+      Affordability And Reason Codes, Fold Evidence And Early Exit,
+      Telemetry And Recovery, Execution And Feature Identity, Current Store
+      Format, Construction And Validation), with LR-28's staging-capacity
+      sentence and the one-lot-kernel sentence made true. tests/claims.yml
+      takes census/registry_rewrites.csv exactly (row R195). Exports,
+      formals, roxygen, examples, vignettes and NEWS.md follow the API and
+      identity break.
+      (9) The holistic findings routed to Cut 28 (macro amendment of
+      2026-11-28): the runner requires a prepared substrate and its second
+      preparation path goes (A H4, B H7); the fold history service loses
+      its bar-packet arm and read counter (A H5); the execution spec keeps
+      only what the fold reads (A H6, B H6's dead fields); the compiled
+      risk plan is checked by the spec validator once, with the standalone
+      constructor and direct fold-entry refusals kept (A H8); rejections
+      get a typed, grown, indexed record (A H9, B H4); terminal batches
+      prepare their per-pulse offsets once (A H10); the diagnostic writer
+      no longer allocates buffers only to read two flags (B H5); the stage
+      headers record writes made through helper closures (B H12). B H6's
+      proposal to move the rest of the spec validation to debug is not
+      taken: A H8's placement keeps the spec validator as the owner.
+      (10) Tests. The suite stays frozen except for: the approved LDG-3280
+      rows (197) and their maintainer decisions of 2026-11-28; the
+      supplement rows of LDG-3286, approved and Type 1 verified before the
+      switch run; the seams of the accepted LDG-3284 design. Every row is
+      applied as written; a row that cannot be applied as written stops
+      the work and goes back to the maintainer, and no oracle, fixture or
+      witness is weakened to pass (AGENTS.md). The 14 named gates and every
+      row marked as a Cut 28 gate are demonstrated on the switched package:
+      the block passes and rejects its registered witness.
+      (11) The proof. Public parity on the recorded oracle: a candidate
+      runner on the switched package writes every recorded workload's
+      outputs and oracle_check.R compares them with no unlisted
+      difference; the accepted differences are enumerated in one
+      --accepted file, each with its authority and exact digest (the
+      LR-12/LR-20 identity and format changes, the feature_engine_version
+      digest, the stored-reader leg fees, the Q3 setup refusal), and an
+      unused acceptance fails. Obligations O1 and O3 to O8 complete;
+      obligation O2, the private Sharadar reference, is run by the
+      maintainer on the live pin and the candidate before the merge. The
+      deferred resource gates are taken on the final candidate and the new
+      pin before deletion is accepted (WS9b's integrated parent, worker and
+      resource evidence, the first checkpoint's residuals, D3's capacity,
+      terminal, finalization and reader peaks); the earlier single-cell
+      memory waiver is not generalized. The full suite passes with lean
+      debug off and on, and R CMD check passes. The live pin stays until
+      every obligation is complete.
+      (12) Performance. No timing or memory gate (rule 16); WS16's budgets
+      closed with its families. The switch records one timing run on the
+      shared harness (dev/bench/timing, a Cut 28 protocol folder) against
+      the pin on the published shapes, as evidence for WS14, and the
+      subtraction evidence: removed and added line counts by file and the
+      hot-path scan (dev/bench/v0_2_3_hot_path_scan) rerun on the switched
+      fold, each remaining entry with its reason.
+    identity_and_release_impact: >-
+      Rule 5: snapshot content identity unchanged; run configuration
+      identity changes (identity rule 6: the mode fields leave config and
+      walk-forward session identity; feature_engine_version changes with
+      the fingerprint census); store format fingerprint changes (the
+      successor of schema 125); older stores and configs are refused with
+      their existing classed conditions. Stored-reader leg fees may change
+      in the last bit (amendment fee split). Rule 6: product code, tests,
+      documentation and NEWS.md; the API break removes the execution_mode,
+      event mode, db_live, checkpoint_every and telemetry_stride controls
+      and the sampled telemetry buckets of ledgr_backtest_bench(); an
+      unresolved risk parameter refuses at setup. No dependency change.
+      Release evidence: the oracle comparison with its accepted-differences
+      file, the obligation records O1-O8, the resource-gate records and
+      the switch's timing record.
+    sequencing: >-
+      Workstream 48 first. LDG-3284 (the seam design, with its own Type 2
+      review), LDG-3285 (the final deletion and merge list) and LDG-3286
+      (the inventory supplement, Type 1 verified) are accepted by the
+      maintainer before workstream 49 starts; LDG-3286 depends on the
+      other two. Workstream 49 runs on one branch: LDG-3287 (tag, move,
+      rename, delete) and LDG-3288 (merges and kernel) first, then
+      LDG-3289 (controls, identity, format, contracts) and LDG-3290 (the
+      holistic findings), then LDG-3291 (tests), then LDG-3292 (the
+      proof), then LDG-3293 (close). Cheap proofs run per change; the full
+      debug-on proof set and the gate run once on the final code (Cut 18
+      amendment, tiered proofs). The merge to release/v0.2.3 happens once,
+      after the close review passes and the maintainer accepts.
+    out_of_scope: >-
+      The fold-core test rebuild and the suite subtraction (the test cut
+      that follows, with the product frozen); the product cleanup cut after
+      it (macro amendment of 2026-11-28: A H2, H3, H11-H14; B H8, H9, H11,
+      H13, H14); the store-write levers and the stored-format question
+      (their own cut and RFC); the compiled FIFO, which stays inert until
+      WS14; the sweep-architecture seed; the 47 functions unreached today,
+      unless deleted here for a stated reason; repairing CI on
+      release/v0.2.3, which is known red and is fixed after the switch.
+    workstreams: [48, 49]
+    review_lifecycle: >-
+      An independent clean-context Codex Type 2 cut review of this entry,
+      workstreams 48 and 49 and LDG-3284 to LDG-3293, with correction
+      rounds until it passes; a third correction round stops for the
+      maintainer. LDG-3284's seam design gets its own Type 2 review.
+      LDG-3286's supplement gets an independent Type 1 review, as the
+      LDG-3280 rows did. Each workstream closes with an independent Type 1
+      close review, wrong answers only, which also asks whether the inputs
+      are right; a design concern returns NEEDS_TYPE_2. Findings, reviewed
+      ranges and consequential rejection reasons are kept under
+      rfc_cycle.md's record rule.
 review_gate:
   status: "retired"
   authority: "inst/design/rfc/rfc_governance_lifecycle_v0_2_2_synthesis.md Section 5, accepted 2026-10-14"
@@ -5358,6 +5616,20 @@ workstreams:
     depends_on_workstream: 46
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "close of workstream 47, after LDG-3283", reason: "Every covered workload stays identical to the advanced pin 7f65733f with debug off and on, at batch one and with inert hooks, and every frozen path matches; the overflow refusal and its multi-fill precedence are the pin's on run and sweep; the clarity pass changes no table, refusal or path; each of the 14 pending ledger entries is a written contract describing shipped behaviour, with its address, source and witness, or an approved change; every affected test, helper and detector has an inventoried handling and execution status; each remap demonstrable in Cut 27 has a passing replacement detector and rejects its original registered witness; each proof requiring Cut 28's actual API or format removal remains an individually named gate before switch acceptance, with mapping approval and independent Type 1 verification required before the switch; semantic changes cite their accepted disposition; the feature routes run end to end; the recorded oracle covers every Section 5 family or names its switch-entry obligation, and its checker passes its controls; nothing in R/ or tests/ changes."}
+  - id: 48
+    name: "Switch design: test seams, the final deletion list and the inventory supplement"
+    cut: 28
+    status: "open"
+    depends_on_workstream: 47
+    requires_review_acceptance: true
+    review: {mode: "Type 1", point: "close of workstream 48, after LDG-3286", reason: "The seam design is accepted after its own Type 2 review and maps every row that needs a point inside a stage closure to a named seam with no production cost; the final deletion and merge list is produced by script, classifies every lean debug site, and agrees with seed v2, addendum 1 and Cut 27 decision 10; every test change the switch makes beyond the approved LDG-3280 rows has a supplement row with its authority, demonstrated or named as a gate, approved by the maintainer and verified by an independent Type 1 review; nothing in R/ or tests/ changes."}
+  - id: 49
+    name: "The lean-core switch"
+    cut: 28
+    status: "open"
+    depends_on_workstream: 48
+    requires_review_acceptance: true
+    review: {mode: "Type 1", point: "close of workstream 49, after LDG-3293", reason: "One engine at every revision; the deleted set equals LDG-3285's list on the final code; every merge moves its refusals verbatim and passes its witnesses against the recorded pin outcomes; one lot kernel serves every consumer and the FIFO check passes on all its streams; the retired controls, identity rule 6 and the store successor refuse old inputs with their classed conditions and no fallback; contracts.md and tests/claims.yml say what the code does; every approved inventory and supplement row is applied as written and every gate demonstrated; oracle_check.R finds no unlisted difference; O1-O8 and the resource gates are complete or explicitly with the maintainer; the full suite passes with debug off and on, and R CMD check passes."}
 tickets:
   - id: "LDG-3126"
     title: "Activate the v0.2.3 ticket authority"
@@ -9727,3 +9999,171 @@ tickets:
       - "Two Type 2 holistic review briefs are drafted for the maintainer's approval: holistic_review_brief_codex.md and holistic_review_brief_claude.md (the latter cold-reads loop.R)."
       - "macro_plan.md records decision 10's amendments and the fee-split fix (Cut 28). lean_core_interface.md Section 19.14 confirms the inert compiled FIFO wrappers and adds the Cut 28 test-seam item."
       - "Type 1 close review of workstream 47: see the workstream's close_review."
+  - id: "LDG-3284"
+    title: "Test seams into the lean stages"
+    workstream: 48
+    status: "open"
+    priority: "P1"
+    effort: "M"
+    dependencies: []
+    scope: >-
+      Cut 27 amendment_test_inventory (10) and interface 19.14 obligation 6:
+      how tests inject faults and observe values inside the lean stages
+      once the harness hooks are gone. A design choice, so an RFC seed
+      under inst/design/rfc/ with its own review, not a packet note.
+    acceptance:
+      - "A seed (inst/design/rfc/rfc_lean_core_test_seams_v0_2_3_seed.md) chooses the seam shape for the rows of dev/lean_core/parity/evidence/ldg3280/cut28_design_item.md that need a point inside a stage closure (22 rows today), states its production cost and its debug/production split, and keeps the hot path free of test-only branches (pulse plumbing R3, R4). It does not reinstate the harness hooks, and a seam no test exercises cannot let a block pass vacuously."
+      - "For each such row the seed names its seam point, the remapped block's text in outline and the registered witness the remapped block must still reject. Rows that go through a top-level lean function (8 rows, the design item's first table) are confirmed as mocks of the package function after the switch, through the decision-3 name map, with no seam."
+      - "The seed gets an independent Type 2 review with correction rounds until it passes, and the maintainer accepts it before workstream 49 starts. The accepted text and the rows' seam points bind LDG-3291."
+  - id: "LDG-3285"
+    title: "The final deletion and merge list"
+    workstream: 48
+    status: "open"
+    priority: "P1"
+    effort: "M"
+    dependencies: []
+    scope: >-
+      Deletion-readiness Q2 and rule 2, holistic B H2: the scripted list of
+      what the switch deletes, merges, replaces and keeps, measured on the
+      release branch and rerun on workstream 49's final code.
+    acceptance:
+      - "dev/spikes/cut28_probe/reachability_v2.R (or its successor under dev/lean_core/parity/) produces the list: every R/ function with its status after the switch, its code lines, its file and, where it is reached only from lean debug sites, those sites. Roots are the exports, every registered S3 method and .onLoad/.onAttach; the old P3 seat and the harness are excluded; debug-only branches are cut from production bodies."
+      - "Every .lean_debug site in the lean modules is classified, with its file and function: (a) a property check on the lean code's own output, kept in debug (pulse plumbing R1), or (b) a comparison with a second package implementation, deleted with it. The classification agrees with LR-29 (ledgr_fold_plan_event_kinds kept and moved) and with addendum 1's classes."
+      - "The list joins seed v2 Section 4 and addendum 1: each merged, replaced, retained and deleted function is named with its class and owner file; Cut 27 decision 10's inert compiled-FIFO wrappers are kept; the 47 functions unreached today are listed for the test cut and the cleanup cut, except those this cut deletes for a stated reason (ledgr_write_fill_events, pulse plumbing Section 7)."
+      - "The decision-3 name map is drafted from the list: every moved lean function, its package name, and the merged names."
+      - "A function the list cannot classify blocks the switch (macro switch obligation 3). Workstream 49 reruns the script on its final code and the deleted set must equal the list, or the difference is explained and approved."
+  - id: "LDG-3286"
+    title: "The test inventory supplement"
+    workstream: 48
+    status: "open"
+    priority: "P1"
+    effort: "L"
+    dependencies: ["LDG-3284", "LDG-3285"]
+    scope: >-
+      Every test change the switch makes that the approved LDG-3280 rows do
+      not cover, on the same standard: lean fold core synthesis Q3 and
+      LDG-3280's acceptance; tests/ unchanged in this workstream.
+    acceptance:
+      - "Reconcile the LDG-3280 rows with LDG-3285's list. Each row whose block calls, mocks or scans a function whose class changed since the census (dev/spikes/cut28_probe/out/compare_v1.csv: 14 functions, 9 of them from kept to old fold only, such as ledgr_fold_stop_result and ledgr_fold_diagnostic_rows, which R043 keeps a direct test of) is corrected, or confirmed with its reason."
+      - "Add rows (R198 onward, stable ids) for the blocks, helpers and detectors that the following change and that no row covers: addendum 1's merges and replacements (including ledgr_pulse_context() rebuilt on the fold's context builder and the five test files that call it); the runner's prepared-substrate requirement (A H4, B H7: the 44 test calls of the NULL-substrate path); the execution-spec fields removed (A H6) and the compiled-plan check placement (A H8); the history service's bar-packet arm (A H5); the diagnostic writer's flags (B H5); the one lot kernel (decision 6); the name map (decision 3). Find them by a source and caller census over tests/, as LDG-3280 did, not from failure messages."
+      - "Each new row states the claim, the exact before and after block, its representation reason or accepted semantic authority, the replacement detector, the registered witness and its handling letter. A b row is demonstrated on scratch candidate code with remap_demo.R and rejects its witness, or is a named Cut 28 gate with its reason; a c row cites its accepted authority; an a row is in the accepted seam design."
+      - "census/claims_registry_affected.csv and registry_rewrites.csv are regenerated for the new rows, and the registry check (tests/test-control-plane.R claims checks: resolved blocks, matching profiles) holds for every rewritten entry."
+      - "The maintainer approves each new row and each reconciled row, and an independent Type 1 review verifies them before the switch run; unresolved rows block it."
+  - id: "LDG-3287"
+    title: "Tag, move, rename and delete"
+    workstream: 49
+    status: "open"
+    priority: "P1"
+    effort: "L"
+    dependencies: ["LDG-3284", "LDG-3285", "LDG-3286"]
+    scope: >-
+      Cut 28 decisions 1-4: the old core tagged, the lean modules moved into
+      R/ under the name map, and exactly the listed code deleted.
+    acceptance:
+      - "The tag pre-lean-core names the last release-branch commit with the old fold before any deletion (pushed with the maintainer's yes). inst/design/README.md says that code citations in documents dated before the switch refer to it; decisions.md and the other living indexes are repointed."
+      - "The lean modules (loop.R, plan.R, fifo.R, marks.R, facts.R, checks.R, prepare.R) move into R/ under the committed name map (dev/lean_core/parity/evidence/ldg3287/name_map.csv). The rename is applied from the map only; a name outside it fails the application. The moved module files leave dev/lean_core/; dev/lean_core/parity/ stays."
+      - "Deleted: the functions LDG-3285 lists for deletion, plan.R's old P3 seat, the harness modules and installers, the hook and backstop seams, the class (b) debug comparators and the package functions only they reach, and the live dispatch and writer paths. The compiled-FIFO wrappers and spot_fifo.cpp stay, inert. The AGENTS.md lean-core note is removed in the same commit range."
+      - "LDG-3285's script, rerun on the final code, gives a deleted set equal to its list, or each difference is explained and approved. R/ holds one fold engine, and nothing in R/ references dev/."
+      - "The moved code follows the optimization coding style on fold paths (no new R-level iteration over growing collections, prepared indexes, typed buffers), and the stage headers record their reads and writes, including those made through helper closures (holistic B H12)."
+  - id: "LDG-3288"
+    title: "The merges and the one lot kernel"
+    workstream: 49
+    status: "open"
+    priority: "P1"
+    effort: "L"
+    dependencies: ["LDG-3287"]
+    scope: >-
+      Cut 28 decisions 5 and 6: deletion-readiness seed v2's five merges,
+      addendum 1's eight classifications and the lot-kernel merge.
+    acceptance:
+      - "Each merge puts the fast path first in the package function that owns the rule, in its owner file, and moves the fallback's refusal code verbatim (class, message, payload, precedence). A diff per merged function shows the moved refusal code unchanged; a refusal no witness exercises (risk close shape; cost proposal and context shapes) is checked by that diff, which the close review verifies (obligation O5)."
+      - "Replacements (addendum rules 4-6): the lean body becomes the package function under its package name; ledgr_pulse_context() is rebuilt on the fold's context builder with its signature and its ledgr_validate_pulse_context() call; ledgr_filter_pulse_context_features() and lean_loop_pin_ctx go."
+      - "Q3: an unresolved ledgr_param() reference in a risk plan refuses at setup with ledgr_invalid_risk_plan, naming the parameter; shown through ledgr_run() and ledgr_sweep(), one case each, and one case where another input is also invalid, which fixes the precedence. Recorded as an accepted difference from the pin."
+      - "One lot kernel: fifo.R's kernel is the body of the package's lot functions under their names; opening import (ledgr_lot_book_from_opening), replay (R/accounting-replay.R) and terminal dispositions (ledgr_disposition_post) call it; the old body, the dust helpers and lean_fill_leg_fees are deleted; ledgr_lot_input stays only as the debug branch of the merged input boundary. contracts.md's 'one typed lot implementation' holds."
+      - "cut18_witness.R's calls are retargeted to the merged functions, dump their outcomes, and oracle_check.R matches cut18_pin.rds with no unlisted difference (obligation O4), with debug off and on."
+      - "The FIFO corpus reruns against the merged kernel: fifo_parity.R on the captures, fifo_simple_cases.R, fifo_population.R, with fifo_check.R extended to the opening-import and terminal-disposition streams, every call and stream step identical to the pin's captures (obligation O3)."
+  - id: "LDG-3289"
+    title: "Retired controls, identity rule 6, the store successor and the contracts"
+    workstream: 49
+    status: "open"
+    priority: "P1"
+    effort: "L"
+    dependencies: ["LDG-3287"]
+    scope: >-
+      Cut 28 decisions 7 and 8: the accepted retirements, the identity and
+      format break, the fee split, the feature fingerprint, contracts.md
+      and the claims registry.
+    acceptance:
+      - "Removed with their validation, entry refusals, telemetry, readers, printing and teaching: execution_mode and event mode in both config locations and in walk-forward identity (LR-12); db_live and the live writer; checkpoint_every (LR-20); telemetry_stride and the sampled telemetry buckets (LR-27); the staging buffer and its capacity refusal (LR-28). The retired control keys are refused, not silently dropped."
+      - "LR-29: lean P3 calls ledgr_fold_plan_event_kinds() and, under spot_fifo, ledgr_require_compiled_spot_fifo_event_kinds() on the plan's kinds in debug only; ledgr_fold_plan_event_kinds() is moved unchanged out of R/fold-engine.R beside lean P3."
+      - "The identity rule is 6 and the store schema and fingerprint are the successor of 125, each number settled against the switch baseline; canonical config, session and reproduction validation and their fixtures follow; each affected dependent identity is recorded; older stores and configs refuse with the existing classed current-store and current-identity conditions; no migration, old-format reader or default remains."
+      - "The stored fills reader calls ledgr_fill_leg_fees() (amendment fee split), with a witness comparing a run's fold leg fees with its stored fills reader exactly."
+      - "ledgr_history_substrate_for_experiment() is the one preparation function, with chunked hydration, and its helpers are in the feature-engine fingerprint census (holistic A H1); the dependency-replacement proof covers the promoted path, including a helper change that alters admitted cells or query boundaries. feature_engine_version changes and is recorded."
+      - "contracts.md is rewritten as pulse plumbing Section 7's table requires, with LR-28's staging sentence and the one-lot-kernel sentence true; every LR entry the switch makes shipped is cited at its rule-group address. tests/claims.yml takes census/registry_rewrites.csv exactly, and the claims checks pass."
+      - "Exports, formals, roxygen, examples, vignettes and NEWS.md describe the break; executed vignette chunks still run."
+  - id: "LDG-3290"
+    title: "The holistic findings routed to the switch"
+    workstream: 49
+    status: "open"
+    priority: "P1"
+    effort: "M"
+    dependencies: ["LDG-3287"]
+    scope: >-
+      Cut 28 decision 9 (macro amendment of 2026-11-28): the review findings
+      tied to the switch, each with no behaviour change beyond the cut's
+      accepted ones.
+    acceptance:
+      - "A H4, B H7: the private runner requires a prepared substrate; its NULL alternatives, hydration block and the repeated coverage check on the ledgr_run path go; the owner and coverage check on a supplied substrate and every snapshot verification before content use stay."
+      - "A H5: the fold history service keeps the mapped columns and the history-view service; its bar-packet builder, bar-reader closure and unused statistics go; public dynamic-history request validation stays at its entry."
+      - "A H6: the execution spec drops the fields, arguments, validation and constant callback branch the fold does not read; the schedule mask and the persisted schedule counts stay; start_idx leaves only the fold spec (the corporate-action plan keeps its own)."
+      - "A H8: ledgr_validate_execution_spec() owns the compiled-plan check; a NULL plan becomes the ordinary empty compiled plan at assembly; E reads the accepted plan after its spec check; the standalone constructor and direct fold-entry refusals stay."
+      - "A H9, B H4: rejections use a typed, geometrically grown, indexed record with a used count, read by the terminal expansion; early rejections still precede affordability rejections within each pulse."
+      - "A H10: terminal layout prepares per-pulse offsets and counts once and every range is selected from them; order assertions on immutable sequence vectors run in debug only; stored-data entry validation is unchanged."
+      - "B H5: the fold reads can_encode and keep from the output handler directly, sizes the publish writer's chunk to the rows it writes, and release() drops its buffers."
+      - "Each change keeps every gate workload identical to the recorded oracle (LDG-3292)."
+  - id: "LDG-3291"
+    title: "Tests: the approved rows, the gates and the seams"
+    workstream: 49
+    status: "open"
+    priority: "P1"
+    effort: "L"
+    dependencies: ["LDG-3288", "LDG-3289", "LDG-3290"]
+    scope: >-
+      Cut 28 decision 10: the frozen suite changes only by approved rows.
+    acceptance:
+      - "Every LDG-3280 row (with the maintainer's decisions of 2026-11-28) and every LDG-3286 supplement row is applied as written, through the decision-3 name map; the test changes are listed per row in the ticket evidence, each with its stated reason. A row that cannot be applied as written stops the work and goes to the maintainer; no fixture, oracle or registered witness is weakened."
+      - "Every row named as a Cut 28 gate (among them R087, R091-R094, R104, R106, R111, R117, R118, R149, R153, R154, R175, R180, R185, R135's merged-kernel scan, R132 and the writer rows) is demonstrated on the switched package: its block passes and rejects its registered witness, shown by a mutation of the switched code."
+      - "The accepted LDG-3284 seams are installed and each seamed row's block rejects its registered witness. LTB-0279 and tools/check-fold-phase-contract.R are rebuilt on the lean stages' read and write sets with the allowed-writes table and the 13 mutation kinds as lean fixtures, each shown caught (amendment_test_inventory (5))."
+      - "Every pulse-plumbing Section 4 property has a module-test owner, run with suite debug on (AGENTS.md)."
+      - "The full suite passes with lean debug off and with debug on; R CMD check --no-manual passes; baseline failures, if any, are listed with their disposition, not passed silently."
+  - id: "LDG-3292"
+    title: "The switch proof"
+    workstream: 49
+    status: "open"
+    priority: "P1"
+    effort: "L"
+    dependencies: ["LDG-3291"]
+    scope: >-
+      Cut 28 decisions 11 and 12: public parity against the recorded
+      oracle, obligations O1-O8, the resource gates, and the switch's
+      timing and subtraction records.
+    acceptance:
+      - "O1: a candidate runner on the switched package writes the outputs of every recorded gate workload, and oracle_check.R compares them with the records with no unlisted difference. The --accepted file lists each accepted difference with its authority and exact digest (identity rule 6 and the store successor, feature_engine_version, the stored-reader leg fees, the Q3 setup refusal); an unused acceptance fails. Debug off and on."
+      - "O3 and O4 as in LDG-3288; O6: the gate variants are rehosted on the switched package and each makes oracle_check.R fail on its workload; O7: an invariant check on the recorded workloads (cash conservation, positions equal to their lots, fee reconciliation) and a no-lookahead check (perturbing later bars changes no earlier decision); O8: the four open D3 rows (INCOMPLETE with a zero-valued equity row; immutable recorder captures and pre-commit leg visibility; leg-level handler exceptions; real interrupts) each witnessed or dispositioned."
+      - "O2: the maintainer runs the private Sharadar reference on the live pin and the candidate before the merge and records the result; its records stay private."
+      - "Resource gates on the final candidate and the pin: WS9b's integrated parent, worker and resource evidence; the first checkpoint's residuals; D3's capacity, terminal, finalization and reader peaks. Each passes or has the maintainer's explicit disposition; the earlier single-cell memory waiver is not generalized."
+      - "Records, no gate: one timing run on the shared harness (dev/bench/timing, a Cut 28 protocol folder) against the pin on the published shapes; removed and added code lines by file; the hot-path scan rerun on the switched fold, each remaining entry with its reason."
+      - "The live pin library and source archive stay until every obligation above is complete."
+  - id: "LDG-3293"
+    title: "Close: documents and the close reviews"
+    workstream: 49
+    status: "open"
+    priority: "P1"
+    effort: "S"
+    dependencies: ["LDG-3292"]
+    scope: >-
+      The living documents after the switch and the Type 1 close review of
+      workstream 49, then the one merge.
+    acceptance:
+      - "lean_core_interface.md and lean_core_rules_ledger.md record the switch (each obligation of Section 19.14 discharged or carried with its owner); the rfc/README.md rows for the lean fold core, pulse plumbing and deletion readiness name their implemented state; macro_plan.md records the switch closed and the test cut as next."
+      - "Type 1 close review of workstream 49 (review_lifecycle); after it passes and the maintainer accepts, workstream 49's branch merges into release/v0.2.3 once, and nothing is pushed without the maintainer's yes."

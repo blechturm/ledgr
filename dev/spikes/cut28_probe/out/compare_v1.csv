@@ -1,0 +1,48 @@
+"fn","status_v1","file","lines","status_v2","test_files","named_in_inventory","changed"
+"ledgr_availability_marked_gross","kept","availability-economics.R",6,"after the switch, reached only from lean debug sites","",FALSE,TRUE
+"ledgr_plan_affordability","kept","availability-economics.R",23,"after the switch, reached only from lean debug sites","test-ws4a-carrier.R",FALSE,TRUE
+"ledgr_carrier_execution_view","kept","fold-carrier.R",30,"after the switch, reached only from lean debug sites","test-ws4a-carrier.R",TRUE,TRUE
+"ledgr_carrier_plan","kept","fold-carrier.R",3,"after the switch, reached only from lean debug sites","",FALSE,TRUE
+"ledgr_validate_post_risk_quantities","kept","risk-model.R",25,"after the switch, reached only from lean debug sites","test-risk-fold.R test-ws4a-carrier.R",TRUE,TRUE
+"ledgr_diagnostic_implicit_block","kept","diagnostic-codec.R",32,"old fold only","",FALSE,TRUE
+"ledgr_diagnostic_implicit_hold_block","kept","diagnostic-codec.R",28,"old fold only","",FALSE,TRUE
+"ledgr_diagnostic_segment_at","kept","diagnostic-codec.R",4,"old fold only","",FALSE,TRUE
+"ledgr_fold_diagnostic_rows","kept","fold-carrier.R",20,"old fold only","test-availability-diagnostic-production.R test-fold-phase-contract.R test-ws4a-carrier.R",TRUE,TRUE
+"ledgr_fold_diagnostic_segment","kept","fold-carrier.R",27,"old fold only","test-diagnostic-decoder.R",TRUE,TRUE
+"ledgr_fold_staging_write","kept","fold-carrier.R",20,"old fold only","test-ws4a-carrier.R",FALSE,TRUE
+"ledgr_plan_kind_text","kept","fold-carrier.R",6,"old fold only","test-ws4a-carrier.R",FALSE,TRUE
+"ledgr_fold_plan_event_kinds","kept","fold-engine.R",22,"old fold only","test-ws4a-carrier.R",TRUE,TRUE
+"ledgr_fold_stop_result","kept","fold-phase-contract.R",27,"old fold only","test-fold-phase-contract.R test-ws4a-carrier.R",TRUE,TRUE
+"ledgr_fold_build_availability_pulse_plan","old fold only","availability-economics.R",82,"old fold only","test-availability-economics.R test-execution-spec.R test-fill-model.R test-ws4a-carrier.R",TRUE,FALSE
+"ledgr_carrier_compiled_pack","old fold only","compiled-spot-fifo.R",8,"old fold only","test-ws4a-carrier.R",TRUE,FALSE
+"ledgr_carrier_compiled_unpack","old fold only","compiled-spot-fifo.R",17,"old fold only","test-cross-asset-corrections.R test-ws4a-carrier.R",TRUE,FALSE
+"ledgr_compiled_spot_fifo_suspect","old fold only","compiled-spot-fifo.R",9,"old fold only","",FALSE,FALSE
+"ledgr_run_compiled_spot_fifo_batch","old fold only","compiled-spot-fifo.R",82,"old fold only","test-cross-asset-corrections.R test-ws4a-carrier.R",TRUE,FALSE
+"ledgr_diagnostic_clean_fill","old fold only","diagnostic-codec.R",26,"old fold only","test-diagnostic-decoder.R",TRUE,FALSE
+"ledgr_diagnostic_clean_hold","old fold only","diagnostic-codec.R",23,"old fold only","test-diagnostic-decoder.R",TRUE,FALSE
+"ledgr_carrier_decision","old fold only","fold-carrier.R",3,"old fold only","test-ws4a-carrier.R",TRUE,FALSE
+"ledgr_carrier_packet","old fold only","fold-carrier.R",6,"old fold only","test-fill-model.R test-ws4a-carrier.R",TRUE,FALSE
+"ledgr_fold_diagnostic_block","old fold only","fold-carrier.R",38,"old fold only","test-availability-diagnostic-production.R test-one-execution-path.R test-ws4a-carrier.R",TRUE,FALSE
+"ledgr_fold_diagnostic_capacity","old fold only","fold-carrier.R",4,"old fold only","test-ws4a-carrier.R",FALSE,FALSE
+"ledgr_fold_diagnostic_staging","old fold only","fold-carrier.R",10,"old fold only","test-ws4a-carrier.R",TRUE,FALSE
+"ledgr_fold_equity_append","old fold only","fold-carrier.R",13,"old fold only","test-fold-phase-contract.R test-ledger-writer.R test-sweep.R test-ws4a-carrier.R",TRUE,FALSE
+"ledgr_fold_equity_prefix","old fold only","fold-carrier.R",7,"old fold only","test-fold-phase-contract.R test-ledger-writer.R test-sweep.R test-ws4a-carrier.R",TRUE,FALSE
+"ledgr_fold_staging_add","old fold only","fold-carrier.R",12,"old fold only","test-ws4a-carrier.R",TRUE,FALSE
+"ledgr_fold_staging_add_residual","old fold only","fold-carrier.R",14,"old fold only","test-diagnostic-decoder.R",TRUE,FALSE
+"ledgr_plan_groups","old fold only","fold-carrier.R",24,"old fold only","helper-fixtures.R test-ws4a-carrier.R",TRUE,FALSE
+"ledgr_carrier_result_state","old fold only","fold-engine.R",7,"old fold only","test-ws4a-carrier.R",FALSE,FALSE
+"ledgr_context_preparation_increment","old fold only","fold-engine.R",5,"old fold only","test-position-facts-context.R",TRUE,FALSE
+"ledgr_fold_fill_candidate","old fold only","fold-engine.R",26,"old fold only","test-execution-spec.R test-ws4a-carrier.R",TRUE,FALSE
+"ledgr_fold_flush_pulse_block","old fold only","fold-engine.R",27,"old fold only","test-ws4a-carrier.R",TRUE,FALSE
+"ledgr_fold_scheduled_skip_decision","old fold only","fold-engine.R",36,"old fold only","test-ws4a-carrier.R",TRUE,FALSE
+"ledgr_fold_scheduled_skip_plan","old fold only","fold-engine.R",22,"old fold only","test-ws4a-carrier.R",TRUE,FALSE
+"ledgr_fold_stage_apply","old fold only","fold-engine.R",121,"old fold only","test-cross-asset-corrections.R test-execution-spec.R test-fold-phase-contract.R test-history-integration.R test-history-substrate.R test-risk-fold.R test-strategy-schedule.R test-ws4a-carrier.R",TRUE,FALSE
+"ledgr_fold_stage_commit","old fold only","fold-engine.R",134,"old fold only","test-fold-phase-contract.R test-history-integration.R test-history-substrate.R test-one-execution-path.R test-risk-fold.R test-strategy-schedule.R test-ws4a-carrier.R",TRUE,FALSE
+"ledgr_fold_stage_decide","old fold only","fold-engine.R",335,"old fold only","test-context-frame-retirement.R test-fold-phase-contract.R test-pulse-seed-v2.R test-risk-fold.R test-strategy-context-projection.R test-strategy-context-surface.R test-strategy-schedule.R test-ws4a-carrier.R",TRUE,FALSE
+"ledgr_fold_stage_observe_settle","old fold only","fold-engine.R",342,"old fold only","test-fold-phase-contract.R test-risk-fold.R test-strategy-schedule.R test-ws4a-carrier.R",TRUE,FALSE
+"ledgr_fold_stage_plan","old fold only","fold-engine.R",243,"old fold only","test-fill-model.R test-fold-phase-contract.R test-history-integration.R test-history-substrate.R test-risk-fold.R test-strategy-schedule.R test-ws4a-carrier.R",TRUE,FALSE
+"ledgr_fold_apply_stop","old fold only","fold-phase-contract.R",14,"old fold only","test-ws4a-carrier.R",TRUE,FALSE
+"ledgr_fold_state_new","old fold only","fold-phase-contract.R",55,"old fold only","test-fold-phase-contract.R test-ws4a-carrier.R",TRUE,FALSE
+"ledgr_fold_state_validate","old fold only","fold-phase-contract.R",64,"old fold only","test-ws4a-carrier.R",TRUE,FALSE
+"ledgr_is_fold_stop_result","old fold only","fold-phase-contract.R",3,"old fold only","test-fold-phase-contract.R test-ws4a-carrier.R",TRUE,FALSE
+"ledgr_pulse_seed_at","old fold only","rng.R",7,"old fold only","test-pulse-seed-v2.R",TRUE,FALSE
