@@ -32,7 +32,7 @@ ticket. This file is the README for the dispositions.
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Workloads (235) | 51 | 0 | 2 | 0 | 182 |
 | Cases (145) | 0 | 0 | 2 | 6 | 137 |
-| Faults (139) | 20 | 0 | 27 | 9 | 83 |
+| Faults (139) | 20 | 0 | 24 | 12 | 83 |
 
 - **The backstop workloads compare unchanged.** This covers witness_backstop,
   _sweep, _kind, the caught and rethrow ones, witness_outer_handler and the

@@ -392,7 +392,7 @@
 "fault","fault_before_append","loop_parity.R","yes","retarget","Harness subject or callable retires; see dispositions.csv: a terminal fault before any events append (control of the rollback signal)"
 "fault","patch_container","loop_parity.R","no","","Mutation site in lean code that moves into R/ (name map); its detector is the oracle comparison or a retained property check, at the default bound. O6 rehosts it unchanged."
 "fault","zero_pulse_completion","loop_parity.R","no","","Mutation site in lean code that moves into R/ (name map); its detector is the oracle comparison or a retained property check, at the default bound. O6 rehosts it unchanged."
-"fault","read_fast_path","loop_parity.R","yes","retarget","Harness subject or callable retires; see dispositions.csv: the context read fast path's name guard narrowed"
+"fault","read_fast_path","loop_parity.R","yes","retire_harness_only","Harness subject or callable retires; see dispositions.csv: the context read fast path's name guard narrowed"
 "fault","entry_guard_off","loop_parity.R","yes","retire_harness_only","Harness subject or callable retires; see dispositions.csv: the harness entry refusal of a checkpoint_every key disabled"
 "fault","backstop_off","loop_parity.R","yes","retire_harness_only","Harness subject or callable retires; see dispositions.csv: the harness rerun after a marked attempt skipped"
 "fault","capacity_late","loop_parity.R","yes","compare_unchanged","Harness subject or callable retires; see dispositions.csv: the P5 capacity refusal skipped"

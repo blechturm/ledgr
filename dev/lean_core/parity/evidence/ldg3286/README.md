@@ -112,11 +112,18 @@ the CW-10 replacement witnesses); `supplement.R` applies both after the
 decisions. Seed v3 of the seam design was accepted by the maintainer on
 2026-11-28, so the seam rows bind.
 
-Open, waiting on the maintainer (`supplement.R` prints them):
-- R040 and R087 b: the companion setups;
-- R162: the added premature-write control;
+Decided by the maintainer on 2026-11-28 ('b', then 'yes to the others as
+well'; tickets.yml Cut 28 amendment_ws48 (6)):
+- R040 and R087 b: the companion setups are approved, each beside its
+  original fixture;
+- R162: the added premature-write control is approved;
 - R172: the caller-scan half retires, replaced by the rebuilt ownership check;
-- R229: the CW-10 read_fast_path witness's oracle.
+- R229: the CW-10 fault read_fast_path retires harness-only, because no
+  public call reaches the narrowed name guard (`../ldg3285/dispositions.csv`).
+  R229 stays as the record, with no block. R230 keeps state_view_fast's
+  witness.
+
+Nothing waits on the maintainer (`supplement.R` prints the list).
 
 Settled earlier: R168 was settled by the maintainer on 2026-11-28: R9 is amended to the lean P4 order (pulse plumbing amendment "the order inside P4"), with no code change.
 

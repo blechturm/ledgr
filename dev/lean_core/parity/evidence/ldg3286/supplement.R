@@ -107,10 +107,28 @@ for (d in c("inv", "new")) {
 }
 i <- match("R198", new$row_id); stopifnot(new$question[i] == "Accepted only with the seed; the helper's exact text is LDG-3291's.")
 new$question[i] <- "The helper's exact text is LDG-3291's (seed v3 accepted 2026-11-28)."
+# The maintainer's answers on review round 1 (2026-11-28: 'b' on R229, then
+# 'yes to the others as well'; tickets.yml Cut 28 amendment_ws48 (6)).
+DEC1 <- "maintainer decision 2026-11-28 (WS48 review round 1, 'yes to the others as well'; amendment_ws48 (6))"
+for (id in c("R040", "R087", "R162", "R172")) {
+  i <- match(id, inv$row_id); stopifnot(nzchar(inv$question[i]))
+  inv$target_or_authority[i] <- paste0(inv$target_or_authority[i], " Approved (", DEC1, "): ",
+    switch(id, R040 = "the companion run.", R087 = "the b companion fold.", R162 = "the added fl/nf premature-write control.",
+      R172 = "the caller-scan half retires, replaced by the rebuilt ownership check."))
+  inv$question[i] <- ""; inv$ldg3286[i] <- paste0(inv$ldg3286[i], "; decided: ", DEC1)
+}
+i <- match("R229", new$row_id); stopifnot(nzchar(new$question[i]))
+new$handling[i] <- "c"
+new$test[i] <- "[no block] the context read method's name guard on invalid names (CW-10 read_fast_path)"
+new$target_or_authority[i] <- paste("Retired, no block written: maintainer decision 2026-11-28 (WS48 review round 1, option b; amendment_ws48 (6)).",
+  "No public call can pass these names (a $ call cannot pass NA, an empty string, two names or a number), so the read_fast_path fault retires harness-only",
+  "(ldg3285 dispositions.csv). The probe that found this stays as evidence: reconcile/probes/R229_R230/cw10_probe.csv.")
+for (f in c("asserts", "after_block", "replacement_detector", "registered_witness", "demonstration")) new[[f]][i] <- "(none: retired)"
+new$question[i] <- ""; new$ldg3286[i] <- paste0(new$ldg3286[i], "; decided: retired harness-only (option b)")
 # The question column of an LDG-3280 row keeps the question its recorded
 # decision answered (the decision is in target_or_authority), and a new row's
 # question can be a condition LDG-3291 checks. These rows wait on the maintainer.
-AWAITING <- c("R040", "R087", "R162", "R172", "R229")
+AWAITING <- character()
 cols <- c(names(inv))
 for (c in setdiff(cols, names(new))) new[[c]] <- ""
 out <- rbind(inv[, cols], new[, cols])
@@ -120,6 +138,6 @@ utils::write.csv(extra, file.path(here, "new_rows_blocks.csv"), row.names = FALS
 letters_n <- table(unlist(strsplit(out$handling, ",")))
 cat("rows", nrow(out), "; letters:", paste(names(letters_n), letters_n, collapse = ", "), "\n")
 stopifnot(all(nzchar(out$question[match(AWAITING, out$row_id)])))
-cat("awaiting the maintainer:", paste(AWAITING, collapse = " "), "\n")
+cat("awaiting the maintainer:", if (length(AWAITING)) paste(AWAITING, collapse = " ") else "none", "\n")
 cat("question text kept (answered decisions or LDG-3291 conditions):", paste(setdiff(out$row_id[nzchar(out$question)], AWAITING), collapse = " "), "\n")
 print(table(sub(":.*", "", out$ldg3286)))

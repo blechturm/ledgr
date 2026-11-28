@@ -93,7 +93,7 @@ witness in the tree today. The CW items are Cut 28 deliverables.
 | CW-7 | a reach marker for rehosted variants in place of `lean_entry$variant_reached` | LDG-3292 O6 |
 | CW-8 | retired-control witness: `checkpoint_every` key (10000 and NULL) refused at entry through ledgr_run and ledgr_sweep | LDG-3289 |
 | CW-9 | Q3 cases: `ledgr_invalid_risk_plan` at setup through ledgr_run and ledgr_sweep, and the precedence case | LDG-3288 |
-| CW-10 | supplement rows: direct `$.ledgr_pulse_context` calls on invalid names; `class(ctx$state)` on the shared-view path | LDG-3286 |
+| CW-10 | supplement row R230: `class(ctx$state)` on the shared-view path (read_fast_path retires harness-only, maintainer 2026-11-28) | LDG-3286 |
 | CW-11 | `control_unreached` re-sited in a retained debug-only property check | LDG-3292 O6 |
 | CW-12 | `reason_levels_swapped` rehosted on the package's reason levels | LDG-3292 O6 |
 | CW-13 | a foreign-resolver case through the merged `ledgr_cost_model_resolve`, against the pin's `ledgr_plan_resolve` | LDG-3288 |
