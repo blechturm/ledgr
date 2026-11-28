@@ -209,11 +209,13 @@ testthat::test_that("restart rebuilds position facts from pulse one", {
   config <- setup$config
   close(setup)
   seen$rows <- list()
+  # The private runner takes a prepared substrate (LDG-3286 row R210).
+  substrate <- ledgr_test_config_substrate(config)
   partial <- ledgr:::ledgr_run_fold(
-    config, run_id = "facts-resume", control = list(max_pulses = 3L)
+    config, run_id = "facts-resume", control = list(max_pulses = 3L), history_substrate = substrate
   )
   before <- length(seen$rows)
-  ledgr_run_config(config, run_id = "facts-resume")
+  ledgr_run_config(config, run_id = "facts-resume", history_substrate = substrate)
   restarted <- seen$rows[(before + 1L):length(seen$rows)]
   testthat::expect_length(restarted, length(dates))
   testthat::expect_identical(restarted[[1L]]$ts, "2020-01-01T00:00:00Z")
@@ -275,14 +277,16 @@ testthat::test_that("durable restart preserves carried opening anchors", {
   close(seed_run)
 
   seen$rows <- list()
-  live <- ledgr_run_config(config, run_id = "carried-facts-live")
+  # The private runner takes a prepared substrate (LDG-3286 row R210).
+  substrate <- ledgr_test_config_substrate(config)
+  live <- ledgr_run_config(config, run_id = "carried-facts-live", history_substrate = substrate)
   live_rows <- seen$rows
   seen$rows <- list()
   partial <- ledgr:::ledgr_run_fold(
-    config, run_id = "carried-facts-resume", control = list(max_pulses = 2L)
+    config, run_id = "carried-facts-resume", control = list(max_pulses = 2L), history_substrate = substrate
   )
   prefix_n <- length(seen$rows)
-  ledgr_run_config(config, run_id = "carried-facts-resume")
+  ledgr_run_config(config, run_id = "carried-facts-resume", history_substrate = substrate)
   restarted_rows <- seen$rows[(prefix_n + 1L):length(seen$rows)]
   testthat::expect_equal(restarted_rows, live_rows)
 })
@@ -367,12 +371,29 @@ testthat::test_that("position facts build only on first read and services prepar
     ctx$flat()
   }
   exp <- ledgr_experiment(opening = ledgr_opening(cash = 100000), snapshot, strategy, cost_model = ledgr_cost_zero())
-  no_read <- ledgr_run(exp, params = list(read = FALSE), run_id = "facts-lazy-none")
+  # The run's preparation sites, counted at the preparers the fold calls in
+  # E: the fold service (its schedule query), the feature resolver and the
+  # fill-axis map.
+  preparations <- new.env(parent = emptyenv())
+  count <- function(name, f) {
+    force(f)
+    function(...) {
+      preparations[[name]] <- as.integer(preparations[[name]] %||% 0L) + 1L
+      f(...)
+    }
+  }
+  no_read <- testthat::with_mocked_bindings(
+    ledgr_run(exp, params = list(read = FALSE), run_id = "facts-lazy-none"),
+    ledgr_strategy_schedule_query = count("service", ledgr:::ledgr_strategy_schedule_query),
+    ledgr_projection_feature_lookup_state = count("feature_resolver", ledgr:::ledgr_projection_feature_lookup_state),
+    ledgr_position_fact_fill_axis = count("fill_axis_map", ledgr:::ledgr_position_fact_fill_axis),
+    .package = "ledgr"
+  )
   close(no_read)
   lookup <- unclass(counters$ctx)[[".pulse_lookup"]]
   testthat::expect_false(exists("entry_price", lookup$build_counts, inherits = FALSE))
   testthat::expect_identical(
-    mget(c("service", "feature_resolver", "fill_axis_map"), lookup$preparation_counts),
+    mget(c("service", "feature_resolver", "fill_axis_map"), preparations),
     list(service = 1L, feature_resolver = 1L, fill_axis_map = 1L)
   )
   read <- ledgr_run(exp, params = list(read = TRUE), run_id = "facts-lazy-read")
@@ -386,12 +407,20 @@ testthat::test_that("preparation counters increment at one site per run and cand
   snapshot <- ledgr_snapshot_from_df(ledgr_test_make_bars("AAA", dates))
   on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
   observed <- new.env(parent = emptyenv())
-  original <- ledgr:::ledgr_context_preparation_increment
-  testthat::local_mocked_bindings(
-    ledgr_context_preparation_increment = function(counts, name) {
+  # The preparation sites, counted at the preparers the fold calls in E: the
+  # fold service (its schedule query), the feature resolver and the
+  # fill-axis map.
+  count <- function(name, f) {
+    force(f)
+    function(...) {
       observed[[name]] <- as.integer(observed[[name]] %||% 0L) + 1L
-      original(counts, name)
-    },
+      f(...)
+    }
+  }
+  testthat::local_mocked_bindings(
+    ledgr_strategy_schedule_query = count("service", ledgr:::ledgr_strategy_schedule_query),
+    ledgr_projection_feature_lookup_state = count("feature_resolver", ledgr:::ledgr_projection_feature_lookup_state),
+    ledgr_position_fact_fill_axis = count("fill_axis_map", ledgr:::ledgr_position_fact_fill_axis),
     .package = "ledgr"
   )
   strategy <- function(ctx, params) {
