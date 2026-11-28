@@ -1,0 +1,7 @@
+positive           status 0  OK
+extra_field        status 1  OK
+wrong_call         status 1  OK
+unaccepted_case    status 1  OK
+unknown_authority  status 1  OK
+unused_acceptance  status 1  OK
+O4 ACCEPT CONTROLS PASS

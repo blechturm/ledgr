@@ -96,3 +96,28 @@ brief's authorities and the difference is debug-mode dependent, so no
 acceptance was added; it needs a maintainer disposition. (The acceptance
 rows for this workload's runs and run_telemetry were built from its
 debug-on run.)
+
+## Rerun after amendment_ws49b (`o1_final/`, `o4_final/`)
+
+Candidate `C:/Users/maxth/ledgr-wt/cut28-lib-final` (installed from aeeb87d7;
+read only). One driver, `oracle_rerun_driver.R`; outputs in
+`cut28-scratch/rerun_final`; `rerun_summary.csv` all 0.
+
+- O1, same frozen `accepted.csv` (489 rows; copied to `o1_final/`):
+  debug off and debug on each 3,064 identical, 489 accepted, 2 retired,
+  ORACLE CHECK PASS (gate only). s4_cash_overflow is now identical to the
+  pin in debug off (amendment_ws49b (1), 7b0fe10a). Points 38 of 38 OK,
+  point controls 5 of 5, acceptance controls 11 of 11, per mode.
+- Worker origin (new, `oracle_workers.R`; interface 19.14 switch obligation
+  1): 18 workloads ran sweep workers in each mode; every evaluated candidate
+  reported its worker's ledgr origin (cut28-lib-final) and debug mode, all
+  equal to the parent's (`workers_debug<d>.csv`). Worker controls 4 of 4 per
+  mode (`worker_controls_d<d>.csv`): tampered origin, tampered debug mode
+  and workers started on another installed ledgr (cut28-lib-o1) are caught.
+- O4: cut18_witness.R in each mode (136 cases; the nine retired or
+  retargeted cases, now including R1|steps_unsupported_type, not produced),
+  o34_cut18_check.R with `o4_final/accepted_cut18.csv` (8 rows: the call
+  field of the four R1 risk refusals per mode, RISK_MERGE_CALL):
+  264 identical, 8 accepted, 18 retired, ORACLE CHECK PASS. Controls 6 of 6
+  (`accept_controls_cut18.csv`): an extra changed field, a wrong call, an
+  unaccepted case, an unknown authority and an unused acceptance fail.

@@ -1,0 +1,5 @@
+positive       OK  C:/Users/maxth/ledgr-wt/cut28-lib-final/ledgr | NA
+origin_value   OK  C:/elsewhere/ledgr; C:/Users/maxth/ledgr-wt/cut28-lib-final/ledgr | a worker's ledgr origin is C:/elsewhere/ledgr, not the parent's C:/Users/maxth/ledgr-wt/cut28-lib-final/ledgr
+debug_value    OK  C:/Users/maxth/ledgr-wt/cut28-lib-final/ledgr | a worker's debug mode is not the parent's (FALSE)
+other_lib      OK  C:/Users/maxth/ledgr-wt/cut28-lib-o1/ledgr | a worker's ledgr origin is C:/Users/maxth/ledgr-wt/cut28-lib-o1/ledgr, not the parent's C:/Users/maxth/ledgr-wt/cut28-lib-final/ledgr
+WORKER CONTROLS PASS

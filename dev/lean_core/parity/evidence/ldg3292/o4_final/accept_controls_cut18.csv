@@ -1,0 +1,7 @@
+"scenario","status","n_fail","first_fail","verdict"
+"positive",0,0,"","OK"
+"extra_field",1,1,"after the scoped transformation the case outcomes still differ","OK"
+"wrong_call",1,1,"after the scoped transformation the case outcomes still differ","OK"
+"unaccepted_case",1,1,"different, not an accepted difference","OK"
+"unknown_authority",1,1,"unknown authority: NOT_AN_AUTHORITY","OK"
+"unused_acceptance",1,1,"accepted difference not observed","OK"
