@@ -201,8 +201,56 @@ ledgr_test_snapshot_backed_config <- function(cfg, bars_df, snapshot_id = NULL) 
     snapshot_db_path = snapshot$db_path,
     snapshot_hash = ledgr_snapshot_info(snapshot)$snapshot_hash[[1L]]
   )
-  cfg$identity_rule_version <- 5L
+  cfg$identity_rule_version <- 6L
   ledgr_test_modernize_config(cfg)
+}
+
+# The private runner requires a prepared history substrate (holistic A H4,
+# B H7; LDG-3286 row R202). This builds it for a hand-built run config through
+# the package's one preparation function, ledgr_history_substrate_for_experiment(),
+# as ledgr_run_experiment() does for an experiment: the config's snapshot,
+# universe, availability and history policy, from the snapshot start to the
+# run's history end, coverage checked from the scoring start. The runner's
+# owner and range check on the supplied substrate is unchanged.
+ledgr_test_config_substrate <- function(cfg) {
+  if (is.character(cfg)) cfg <- ledgr:::ledgr_json_read_config(cfg)
+  snapshot <- ledgr:::new_ledgr_snapshot(
+    ledgr:::ledgr_snapshot_db_path_from_config(cfg, cfg$db_path),
+    cfg$data$snapshot_id
+  )
+  on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
+  availability <- if (ledgr:::ledgr_availability_config_active(cfg)) cfg$availability else list(active = FALSE)
+  exp <- structure(
+    list(
+      snapshot = snapshot,
+      universe = cfg$universe$instrument_ids,
+      availability = availability,
+      universe_rule = availability$universe_rule,
+      valuation_policy = availability$valuation_policy,
+      history_policy = ledgr:::ledgr_history_identity_require_current(cfg$history)
+    ),
+    class = "ledgr_experiment"
+  )
+  end <- cfg$backtest$end_ts_utc
+  final_execution <- cfg$backtest$final_execution_ts_utc
+  if (!is.null(final_execution)) {
+    if (isTRUE(availability$active)) {
+      sessions <- ledgr:::ledgr_availability_provider_data(
+        ledgr:::get_connection(snapshot), snapshot$snapshot_id
+      )$sessions
+      end <- ledgr:::ledgr_availability_continuation(sessions, final_execution)$close
+    } else {
+      end <- max(
+        as.POSIXct(end, tz = "UTC"),
+        as.POSIXct(final_execution, tz = "UTC")
+      )
+    }
+  }
+  ledgr:::ledgr_history_substrate_for_experiment(
+    exp,
+    end = end,
+    coverage_start = cfg$backtest$start_ts_utc
+  )
 }
 
 ledgr_test_store_tables <- function(con) {
@@ -235,7 +283,7 @@ ledgr_test_modernize_config <- function(cfg, cost_model = ledgr_cost_zero()) {
   cfg$corporate_actions <- ledgr:::ledgr_corporate_action_policy_identity(
     ledgr_corporate_actions_research()
   )
-  cfg$identity_rule_version <- 5L
+  cfg$identity_rule_version <- 6L
   cfg$history <- ledgr:::ledgr_history_policy_identity(ledgr_history_policy())
   if (is.null(cfg$strategy_state)) {
     cfg$strategy_state <- ledgr:::ledgr_strategy_state_identity(
