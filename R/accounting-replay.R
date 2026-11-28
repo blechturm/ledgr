@@ -683,15 +683,14 @@ ledgr_accounting_fills_from_replay <- function(replay,
     return(ledgr_empty_fills_table())
   }
 
-  close_total <- replay$close_qty[source]
-  open_total <- replay$open_qty[source]
-  total <- close_total + open_total
-  close_fee <- ifelse(
-    open_total <= 0,
+  # The fold's one leg-fee split rule (contract-execution-accounting-events).
+  fees <- ledgr_fill_leg_fees(
     prepared$fee[source],
-    ifelse(close_total <= 0, 0, prepared$fee[source] * (close_total / total))
+    replay$close_qty[source],
+    replay$open_qty[source]
   )
-  fee <- ifelse(close_leg, close_fee, prepared$fee[source] - close_fee)
+  fee <- fees$open
+  fee[close_leg] <- fees$close[close_leg]
   out <- tibble::tibble(
     event_seq = as.integer(prepared$event_seq[source]),
     ts_utc = as.POSIXct(prepared$ts_utc[source], tz = "UTC"),
