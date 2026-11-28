@@ -51,6 +51,9 @@ if (!identical(origin, normalizePath(file.path(lib, "ledgr"), winslash = "/"))) 
 debug <- get(".ledgr_debug", envir = ns)
 if (!identical(debug, identical(debug_arg, "1"))) stop("observed debug mode differs from --debug", call. = FALSE)
 cat(sprintf("candidate %s, observed .ledgr_debug = %s\n", origin, debug))
+# O6 (LDG-3292): --pre=<file> is sourced here, after the candidate loads and
+# before any case runs (o6_cut18_pre.R installs one registered fault).
+if (nzchar(opt("pre", ""))) source(opt("pre"), local = FALSE)
 
 # Registered faults of the deleted checks.R (O6 rehosts them; not run here).
 cut18_witness_mutations <- list(
@@ -433,4 +436,5 @@ if (!is.null(pin)) {
 }
 if (length(missing)) cat("missing:", missing, "\n")
 if (length(extra)) cat("unlisted:", extra, "\n")
+if (exists("o6_reached", mode = "function")) cat("O6 REACHED:", o6_reached(), "\n")
 quit(status = if (!length(missing) && !length(extra) && !length(dup)) 0L else 1L)

@@ -10,9 +10,9 @@
 #     --work=<dir> --evidence=<dir>
 local({
   argv <- commandArgs(TRUE)
-  arg <- function(n) sub(paste0("^--", n, "="), "", grep(paste0("^--", n, "="), argv, value = TRUE)[[1L]])
+  arg <- function(n, d = NULL) { v <- grep(paste0("^--", n, "="), argv, value = TRUE); if (length(v)) sub(paste0("^--", n, "="), "", v[[1L]]) else d }
   here <- dirname(normalizePath(sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)[[1L]]), winslash = "/"))
-  assign("dv", list(here = here, lib = arg("lib"), records = arg("records"), work = arg("work"), evidence = arg("evidence")), globalenv())
+  assign("dv", list(here = here, lib = arg("lib"), records = arg("records"), work = arg("work"), evidence = arg("evidence"), commit = arg("commit", "")), globalenv())
 })
 rscript <- file.path(R.home("bin"), "Rscript.exe")
 dir.create(dv$evidence, recursive = TRUE, showWarnings = FALSE)
@@ -48,7 +48,7 @@ for (d in 0:1) {
   Sys.setenv(LEDGR_INTERNAL_DEBUG = as.character(d))
   s5 <- step(sprintf("worker controls d%d", d), c(file.path(dv$here, "oracle_workers_controls.R"), paste0("--lib=", dv$lib),
     paste0("--scratch=", file.path(dv$work, sprintf("worker_controls_d%d", d))),
-    paste0("--out=", file.path(dv$evidence, sprintf("worker_controls_d%d.csv", d)))), file.path(dv$evidence, sprintf("worker_controls_d%d.log", d)))
+    paste0("--out=", file.path(dv$evidence, sprintf("worker_controls_d%d.csv", d))), if (nzchar(dv$commit)) paste0("--commit=", dv$commit)), file.path(dv$evidence, sprintf("worker_controls_d%d.log", d)))
   Sys.unsetenv("LEDGR_INTERNAL_DEBUG")
   if (file.exists(file.path(out, sprintf("workers_debug%d.csv", d)))) {
     file.copy(file.path(out, sprintf("workers_debug%d.csv", d)), file.path(dv$evidence, sprintf("workers_debug%d.csv", d)), overwrite = TRUE)

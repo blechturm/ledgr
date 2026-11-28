@@ -26,11 +26,11 @@
 # load another installed ledgr).
 
 o1w_control <- arg("workers-control", "")
-if (!o1w_control %in% c("", "origin_value", "debug_value", "other_lib")) stop("unknown --workers-control: ", o1w_control, call. = FALSE)
+if (!o1w_control %in% c("", "origin_value", "debug_value", "other_lib", "record_dropped", "record_duplicated", "fold_unobserved")) stop("unknown --workers-control: ", o1w_control, call. = FALSE)
 o1w <- new.env(parent = emptyenv())
 o1w_reset <- function() {
   o1w$calls <- 0L; o1w$submitted <- 0L; o1w$valued <- 0L; o1w$origins <- list(); o1w$problems <- character()
-  o1w$reached <- FALSE
+  o1w$reached <- FALSE; o1w$dropped <- FALSE
   o1w$parent_entries <- 0L
 }
 o1w_reset()
@@ -65,11 +65,25 @@ local({
         seat <- get("ledgr_fold_envelope", envir = wns)
         counted <- function(execution, output_handler) { entered <<- entered + 1L; seat(execution, output_handler) }
         unlockBinding("ledgr_fold_envelope", wns); assign("ledgr_fold_envelope", counted, envir = wns); lockBinding("ledgr_fold_envelope", wns)
+        # Persistent writes (item 5): every DuckDB backend bridge (rapi_*,
+        # through which every DBI statement, registration and relation
+        # passes) and the package writer are counted while the task runs.
+        dns <- asNamespace("duckdb"); store <- character(); olds <- list()
+        watch <- function(home, nm, label) {
+          f <- get(nm, envir = home); olds[[label]] <<- list(home = home, nm = nm, f = f)
+          g <- function(...) { store <<- c(store, label); f(...) }
+          unlockBinding(nm, home); assign(nm, g, envir = home); lockBinding(nm, home)
+        }
+        for (nm in grep("^rapi_", ls(dns), value = TRUE)) watch(dns, nm, paste0("duckdb:::", nm))
+        watch(wns, "ledgr_store_append", "ledgr:::ledgr_store_append")
         result <- tryCatch(get("ledgr_sweep_worker_eval_candidate_task", envir = wns)(task),
-          finally = { unlockBinding("ledgr_fold_envelope", wns); assign("ledgr_fold_envelope", seat, envir = wns); lockBinding("ledgr_fold_envelope", wns) })
+          finally = {
+            unlockBinding("ledgr_fold_envelope", wns); assign("ledgr_fold_envelope", seat, envir = wns); lockBinding("ledgr_fold_envelope", wns)
+            for (o in olds) { unlockBinding(o$nm, o$home); assign(o$nm, o$f, envir = o$home); lockBinding(o$nm, o$home) }
+          })
         list(o1w_result = result, o1w_origin = list(path = normalizePath(getNamespaceInfo("ledgr", "path"), winslash = "/"),
           debug = isTRUE(get(".ledgr_debug", envir = wns)), pid = Sys.getpid(), fold_entries = entered,
-          reached = exists(".o6_reached", envir = .GlobalEnv, inherits = FALSE)))
+          store_calls = unique(store), reached = exists(".o6_reached", envir = .GlobalEnv, inherits = FALSE)))
       }, task = task, mut = mut, bind = o6_bind)
     }
     value <- function(promise) {
@@ -82,8 +96,11 @@ local({
       o <- r$o1w_origin
       if (length(o1w$origins) == 0L && identical(o1w_control, "origin_value")) o$path <- "C:/elsewhere/ledgr"
       if (length(o1w$origins) == 0L && identical(o1w_control, "debug_value")) o$debug <- !o$debug
+      if (length(o1w$origins) == 0L && identical(o1w_control, "fold_unobserved")) o$fold_entries <- NULL
       if (isTRUE(o$reached)) o1w$reached <- TRUE
+      if (identical(o1w_control, "record_dropped") && length(o1w$origins) == 0L && !isTRUE(o1w$dropped)) { o1w$dropped <- TRUE; return(r$o1w_result) }
       o1w$origins[[length(o1w$origins) + 1L]] <- o
+      if (identical(o1w_control, "record_duplicated") && length(o1w$origins) == 1L) o1w$origins[[2L]] <- o
       r$o1w_result
     }
     before <- o1w$valued
@@ -121,8 +138,10 @@ o1w_end <- function(id) {
   entries <- vapply(o1w$origins, function(o) as.integer(o$fold_entries %||% NA_integer_), integer(1L))
   if (anyNA(entries)) p <- c(p, "a worker task reported no fold-entry count")
   if (length(entries) && sum(entries, na.rm = TRUE) == 0L) p <- c(p, "no worker task entered the fold")
+  store <- unique(unlist(lapply(o1w$origins, function(o) o$store_calls)))
+  if (length(store)) p <- c(p, sprintf("a worker made store calls while its task ran: %s", paste(store, collapse = ", ")))
   data.frame(workload = id, debug = o1w_parent$debug, parallel_calls = o1w$calls, submitted = o1w$submitted,
     valued = o1w$valued, workers_seen = length(unique(pids)), worker_fold_entries = sum(entries, na.rm = TRUE),
-    tasks_without_fold = sum(entries == 0L, na.rm = TRUE), origins = paste(unique(paths), collapse = "; "),
+    tasks_without_fold = sum(entries == 0L, na.rm = TRUE), worker_store_calls = paste(store, collapse = "; "), origins = paste(unique(paths), collapse = "; "),
     verdict = if (length(p)) "FAIL" else "OK", problems = paste(unique(p), collapse = "; "), stringsAsFactors = FALSE)
 }

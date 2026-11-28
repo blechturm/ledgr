@@ -1,0 +1,44 @@
+"mutation","expect","edit","old_file","old_fn","file","fn","where","at","lines","status","note","error","tables"
+"state_broadcast_accepted","differ",1,"checks.R","lean_state_value","R/strategy-state.R","ledgr_strategy_state_validate_value","replace","  plain <- if (identical(field$scope, ""asset"")) identical(attributes(value), axis_attr %||% list(names = axis)) else","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+  plain <- if (identical(field$scope, ""asset"")) (identical(attributes(value), axis_attr %||% list(names = axis)) || length(value) == 1L) else","reanchored","","",""
+"state_nan_accepted","differ",1,"checks.R","lean_state_value","R/strategy-state.R","ledgr_strategy_state_validate_value","replace","  if (plain && typed && !(is.double(value) && any(is.nan(value) | is.infinite(value)))) return(value)","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+  if (plain && typed) return(value)","reanchored","","",""
+"state_reset_skipped","differ",1,"checks.R","lean_state_apply","R/strategy-state.R","ledgr_strategy_state_apply_values","replace","        if (any(reset)) value[reset] <- default_scalars[[name]]","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+        NULL","reanchored","","",""
+"risk_cap_order","differ",1,"checks.R","lean_risk_apply","R/risk-model.R","ledgr_apply_risk_plan","replace","    cap <- (s$max_weight * equity) / close[nonzero]","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+    cap <- s$max_weight * (equity / close[nonzero])","reanchored","","",""
+"risk_steps_reversed","differ",1,"checks.R","lean_risk_apply","R/risk-model.R","ledgr_apply_risk_plan","replace","  for (s in steps) {","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+  for (s in rev(steps)) {","reanchored","","",""
+"risk_price_refusal_skipped","differ",1,"checks.R","lean_risk_apply","R/risk-model.R","ledgr_apply_risk_plan","replace","    if (any(invalid_price)) {","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+    if (FALSE) {","reanchored","","",""
+"afford_generators_last","differ",1,"plan.R","lean_plan_affordability","R/fold-plan.R","ledgr_plan_affordability","replace","    c(o[generator[o]], o[!generator[o]])","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+    c(o[!generator[o]], o[generator[o]])","reanchored","","",""
+"afford_axis_order","differ",1,"plan.R","lean_plan_affordability","R/fold-plan.R","ledgr_plan_affordability","replace","    o <- match(id_perm, axis_pos, 0L)   # each ID-ordered axis position's candidate, or 0","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+    o <- match(seq_along(id_perm), axis_pos, 0L)","reanchored","","",""
+"risk_short_check_skipped","differ",1,"checks.R","lean_risk_targets","R/availability-economics.R","ledgr_availability_validate_short_exposure","replace","  if (any(bad)) {","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+  if (FALSE) {","reanchored","","",""
+"cost_notional_reassociated","differ",1,"checks.R","lean_cost_resolve","R/cost-model.R","ledgr_cost_model_resolve","replace","      fee <- fee + abs(as.numeric(qty) * price) * step$bps / 10000","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+      fee <- fee + abs(as.numeric(qty) * price) * (step$bps / 10000)","reanchored","","",""
+"cost_rounding_skipped","differ",1,"checks.R","lean_cost_resolve","R/cost-model.R","ledgr_cost_model_resolve","replace","  price <- round(price, digits = as.integer(price_round_digits))","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+  price <- price","reanchored","","",""
+"targets_helper_reorder_accepted","differ",1,"checks.R","lean_targets","R/strategy-contracts.R","ledgr_validate_strategy_targets","replace","      if (is.numeric(u) && identical(names(u), universe) && all(is.finite(u))) return(u[universe])","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+      if (is.numeric(u) && setequal(names(u), universe) && all(is.finite(u))) return(u)","reanchored","","",""
+"targets_helper_attributes_kept","differ",1,"checks.R","lean_targets","R/strategy-contracts.R","ledgr_validate_strategy_targets","replace","      if (is.numeric(u) && identical(names(u), universe) && all(is.finite(u))) return(u[universe])","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+      if (is.numeric(u) && identical(names(u), universe) && all(is.finite(u))) return(u)","reanchored","","",""
+"targets_axis_check_skipped","differ",1,"checks.R","lean_targets","R/strategy-contracts.R","ledgr_validate_strategy_targets","replace","  if (isTRUE(axis_ok) && isTRUE(allow_empty)) {","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+  if (isTRUE(allow_empty)) {","reanchored","","",""
+"targets_empty_helper_taken","differ",1,"checks.R","lean_targets","R/strategy-contracts.R","ledgr_validate_strategy_targets","replace","    if (length(universe) > 0L && identical(class(targets), c(""ledgr_target"", ""numeric""))) {","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+    if (identical(class(targets), c(""ledgr_target"", ""numeric""))) {","reanchored","","",""
+"sizing_stale_not_detected","differ",1,"checks.R","lean_sizing_evidence","R/sizing-evidence.R","ledgr_validate_sizing_evidence","replace","      return(if (stale) NULL else x)","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+      return(x)","reanchored","","",""
+"sizing_unavailable_on_plain_path","differ",1,"checks.R","lean_sizing_evidence","R/sizing-evidence.R","ledgr_validate_sizing_evidence","replace","    all(rc %in% .ledgr_sizing_reason_codes) && !any(rc == ""sizing_unavailable"")","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+    all(rc %in% .ledgr_sizing_reason_codes)","reanchored","","",""
+"sizing_field_before_shape","differ",1,"checks.R","lean_sizing_evidence","R/sizing-evidence.R","ledgr_validate_sizing_evidence","replace","  id <- if (ok) x$instrument_id","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+  id <- x$instrument_id","reanchored","","",""
+"sizing_classed_column_taken","differ",1,"checks.R","lean_sizing_evidence","R/sizing-evidence.R","ledgr_validate_sizing_evidence","replace","    !is.object(x$instrument_id) && !is.object(x$requested_quantity) && !is.object(x$pre_floor_quantity) &&","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+    TRUE &&","reanchored","","",""
+"sizing_requested_unchecked","differ",1,"checks.R","lean_sizing_evidence","R/sizing-evidence.R","ledgr_validate_sizing_evidence","replace","    if (all(is.finite(x$rounded_quantity)) && all(is.finite(x$position_before)) && all(is.finite(x$requested_quantity)) &&","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+    if (all(is.finite(x$rounded_quantity)) && all(is.finite(x$position_before)) &&","reanchored","","",""
+"cost_fees_presummed","differ",1,"checks.R","lean_cost_resolve","R/cost-model.R","ledgr_cost_model_resolve","replace","  fee <- numeric(length(price))","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+  fee <- numeric(length(price)) + sum(vapply(Filter(function(s) s$kind == 2L, steps), function(s) s$amount, 0))","reanchored","","",""
+"cost_fees_presummed","differ",2,"checks.R","lean_cost_resolve","R/cost-model.R","ledgr_cost_model_resolve","replace","      fee <- fee + step$amount","      NULL","reanchored","","",""

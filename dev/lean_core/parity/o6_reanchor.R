@@ -47,7 +47,13 @@ rows <- list(
     c(mk, "  facts_state$hmax <- as.integer(max_events)"), "replace",
     "the capacity hook retired; the statement holds max_events directly (seam seed 4.3)"),
   r("worker_capacity_lowered", 1, "R/fold-loop.R", "ledgr_fold_envelope_plain", "  capacity <- as.integer(max_events)",
-    c(mk, "  capacity <- 1L"), "after", "the capacity hook retired (seam seed 4.3)")
+    c(mk, "  capacity <- 1L"), "after", "the capacity hook retired (seam seed 4.3)"),
+  # CW-6 (retarget): the terminal transfer also writes a persistent DuckDB
+  # store; in a sweep worker the runner's no-persistent-write detector must
+  # catch it (oracle_workers_controls.R).
+  r("worker_terminal_write", 1, "R/fold-loop.R", "run_loop", "    loop_publish()",
+    c(mk, "    local({ con <- DBI::dbConnect(duckdb::duckdb(), tempfile(fileext = \".duckdb\")); DBI::dbExecute(con, \"CREATE TABLE o6_probe (x INTEGER)\"); DBI::dbDisconnect(con, shutdown = TRUE) })"),
+    "after", "hooks$publish (the harness's publication seam) retired; the write follows the publication it wrapped")
 )
 out <- do.call(rbind, rows)
 utils::write.csv(out, sub("^--out=", "", grep("^--out=", commandArgs(TRUE), value = TRUE)[[1L]]), row.names = FALSE)

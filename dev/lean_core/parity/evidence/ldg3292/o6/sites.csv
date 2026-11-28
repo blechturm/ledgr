@@ -204,11 +204,8 @@
 "worker_backstop_rerun_skipped","differ",1,"loop_harness.R","lean_loop_run",NA,NA,"replace","  if (length(lean_entry$backstop) > 0L) {","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
   if (FALSE) {","harness","reads a retired harness binding","The lean loop does not cover test seam: backstop",""
 "worker_rng_restore_skipped","differ",1,"loop_harness.R","lean_loop_run",NA,NA,"replace","    ledgr_rng_restore(rng)","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)","function_missing","no new name for lean_loop_run","","^rng_(entry|after)$"
-"worker_terminal_write","store",1,"loop.R","run_loop",NA,"run_loop","after","    hooks$publish(loop_publish)","    base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
-    scratch <- DBI::dbConnect(duckdb::duckdb())
-    DBI::dbExecute(scratch, ""CREATE TABLE probe (value INTEGER)"")
-    ledgr_store_append(scratch, ""probe"", data.frame(value = 1L))
-    DBI::dbDisconnect(scratch, shutdown = TRUE)","harness","reads a retired harness binding","","^$"
+"worker_terminal_write","store",1,"loop.R","run_loop","R/fold-loop.R","run_loop","after","    loop_publish()","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+    local({ con <- DBI::dbConnect(duckdb::duckdb(), tempfile(fileext = "".duckdb"")); DBI::dbExecute(con, ""CREATE TABLE o6_probe (x INTEGER)""); DBI::dbDisconnect(con, shutdown = TRUE) })","reanchored","hooks$publish (the harness's publication seam) retired; the write follows the publication it wrapped","","^$"
 "worker_capacity_lowered","differ",1,"loop.R","lean_fold_envelope_plain","R/fold-loop.R","ledgr_fold_envelope_plain","after","  capacity <- as.integer(max_events)","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
   capacity <- 1L","reanchored","the capacity hook retired (seam seed 4.3)","exceeded the run's maximum event capacity","^sweep"
 "compiled_dispatch_skipped","differ",1,"loop.R","lean_fold_envelope_plain","R/fold-loop.R","ledgr_fold_envelope_plain","replace","    ledgr_require_compiled_spot_fifo_dispatch(execution, output_handler)","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)","ok","","","^sweep"

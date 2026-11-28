@@ -21,3 +21,5 @@
   facts_state$hmax <- as.integer(max_events)","replace","the capacity hook retired; the statement holds max_events directly (seam seed 4.3)","",""
 "worker_capacity_lowered","1","R/fold-loop.R","ledgr_fold_envelope_plain","  capacity <- as.integer(max_events)","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
   capacity <- 1L","after","the capacity hook retired (seam seed 4.3)","",""
+"worker_terminal_write","1","R/fold-loop.R","run_loop","    loop_publish()","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+    local({ con <- DBI::dbConnect(duckdb::duckdb(), tempfile(fileext = "".duckdb"")); DBI::dbExecute(con, ""CREATE TABLE o6_probe (x INTEGER)""); DBI::dbDisconnect(con, shutdown = TRUE) })","after","hooks$publish (the harness's publication seam) retired; the write follows the publication it wrapped","",""

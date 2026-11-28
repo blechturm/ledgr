@@ -22,13 +22,13 @@
 #
 #   Rscript o6_driver.R --lib=<library> --records=<pin outcomes> --commit=<sha>
 #     --work=<dir outside the repository> --evidence=<evidence/ldg3292/o6>
-#     [--mutations=<a,b>]
+#     [--mutations=<a,b>] [--extra=<mutation:workload:debug:bound,...>]
 local({
   argv <- commandArgs(TRUE)
   arg <- function(n, d = NULL) { v <- grep(paste0("^--", n, "="), argv, value = TRUE); if (length(v)) sub(paste0("^--", n, "="), "", v[[1L]]) else d }
   here <- dirname(normalizePath(sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)[[1L]]), winslash = "/"))
   assign("dv", list(here = here, lib = arg("lib"), records = arg("records"), commit = arg("commit"), repo = arg("repo", normalizePath(file.path(here, "..", "..", ".."), winslash = "/")), work = arg("work"),
-                    evidence = arg("evidence"), only = arg("mutations", "")), globalenv())
+                    evidence = arg("evidence"), only = arg("mutations", ""), extra = arg("extra", "")), globalenv())
 })
 rscript <- file.path(R.home("bin"), "Rscript.exe")
 rd <- function(f) utils::read.csv(f, stringsAsFactors = FALSE, colClasses = "character", na.strings = character())
@@ -44,6 +44,16 @@ sites <- rd(file.path(dv$evidence, "sites.csv"))
 sited <- tapply(sites$status, sites$mutation, function(s) all(s %in% c("ok", "reanchored")))
 run <- man[man$disposition != "retire_harness_only" & man$expect == "differ", ]
 if (nzchar(dv$only)) run <- run[run$mutation %in% strsplit(dv$only, ",")[[1L]], ]
+# --extra=<mutation:workload:debug:bound,...>: rows beyond the manifest (a
+# registered fault at another debug setting), reported with disposition
+# "extra:<the fault's disposition>".
+if (nzchar(dv$extra)) {
+  ex <- do.call(rbind, lapply(strsplit(strsplit(dv$extra, ",")[[1L]], ":", fixed = TRUE), function(p)
+    data.frame(mutation = p[[1L]], workload = p[[2L]], debug = p[[3L]], batch_rows = p[[4L]], expect = "differ", stringsAsFactors = FALSE)))
+  ex$disposition <- paste0("extra:", fd$disposition[match(ex$mutation, fd$id)])
+  ex$disposition[ex$disposition == "extra:NA"] <- "extra:unaffected"
+  run <- rbind(if (nzchar(dv$only)) run else run[0, ], ex[, names(run)])
+}
 unsited <- unique(run$mutation[!run$mutation %in% names(sited)[sited]])
 run <- run[run$mutation %in% names(sited)[sited], ]
 dir.create(dv$work, recursive = TRUE, showWarnings = FALSE)
@@ -81,7 +91,9 @@ check_subset <- function(dir) {
   st <- suppressWarnings(system2(rscript, c(file.path(dv$here, "oracle_check.R"), paste0("--records=", file.path(s, "records")),
     paste0("--manifest=", file.path(s, "manifest")), paste0("--candidate=", dir), paste0("--accepted=", file.path(s, "accepted.csv")),
     paste0("--out=", out)), stdout = file.path(dir, "check.log"), stderr = file.path(dir, "check.log")))
-  list(status = st, res = utils::read.csv(out, stringsAsFactors = FALSE))
+  res <- tryCatch(utils::read.csv(out, stringsAsFactors = FALSE), error = function(e)
+    data.frame(kind = character(), key = character(), path = character(), table = character(), status = character()))
+  list(status = st, res = res)
 }
 # condition messages: run_conditions/condition rows, run and sweep error
 # messages, parents and escaped errors (diagnostic detail is data, not a condition)
