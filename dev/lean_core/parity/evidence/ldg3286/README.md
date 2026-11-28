@@ -100,7 +100,7 @@ Settled here, each recorded in its row:
 - **R199:** the mode proof uses a pass-through mock of `ledgr_carrier_plan()`.
 
 Open:
-- **R168:** the maintainer's choice of R9's order (seam seed review S4).
+- none. R168 was settled by the maintainer on 2026-11-28: R9 is amended to the lean P4 order (pulse plumbing amendment "the order inside P4"), with no code change.
 
 R203, R204, R211 and R219 carry checks for the implementer. They are not
 maintainer questions. The question fields of rows R013 to R196 are the

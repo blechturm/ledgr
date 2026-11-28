@@ -748,3 +748,26 @@ superseded text stays where it is, with a local notice.
 
 LR-15 is narrowed by LR-26 (`lean_core_rules_ledger.md`). LR-26's contract
 text is in `contracts.md` under contract-execution-accounting-events.
+
+## Amendment: the order inside P4 (Cut 28, 2026-11-28)
+
+- Status: accepted by the maintainer on 2026-11-28 ("agreed"), on the test-seam
+  seed review's finding S4 (`rfc_lean_core_test_seams_v0_2_3_review.md`) and
+  inventory row R168.
+- Why: the lean P4 writes each fill's leg columns with its compact row, before
+  it advances the event sequence (`dev/lean_core/loop.R`, P4). R9 as amended
+  by D3-A listed "advances accepted sequence/time metadata and event sequence,
+  records legs". Nothing reads between those statements, no output depends on
+  their order, and every parity run matches the pin. R9's wording follows the
+  code; the code does not change.
+- The change: in D3-A's R9, the first two sentences become, exactly:
+
+  > Failed candidate calculation changes no handler state. P4 installs the
+  > successful book, reserves/writes compact owned rows including their leg
+  > columns, advances accepted sequence/time metadata and event sequence, then
+  > installs lot-derived positions and ordered cash, in that order.
+
+  The rest of R9 is unchanged, including P5's commitment and leg visibility.
+- Consequence: inventory row R168 checks the order book and rows with legs,
+  sequence, positions, cash, through actual state observations (the seam
+  seed's "required under either choice" text).

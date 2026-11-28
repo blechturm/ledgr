@@ -38,8 +38,10 @@ k <- match("R172", rec$row_id)
 set("R172", "target_or_authority", paste(rec$target_or_authority[k], "Settled by the seam seed's review (S9): exact counts, clean (2,2,2) and the processed-increment mutant (2,2,4), a separate duplicated-stopped-row control, and the caller scan replaced by the rebuilt stage ownership check."))
 set("R172", "question", ""); set("R172", "ldg3286", "settled by the seam seed review S9")
 k <- match("R168", rec$row_id)
-set("R168", "target_or_authority", rec$target_or_authority[k]); set("R168", "question", rec$question[k])
-set("R168", "ldg3286", "OPEN: the maintainer's R9 order choice (seam seed review S4)")
+set("R168", "target_or_authority", paste(rec$target_or_authority[k],
+  "Decided (maintainer 2026-11-28, 'agreed'; pulse plumbing amendment 'the order inside P4'): R9 is amended so P4 writes the leg columns with the compact rows before the sequence advances; no code change. The block checks book and rows with legs, sequence, positions, cash through actual state observations, keeps the early sequence and early positions controls (including an early positions write that leaves the later assignment intact), adds moved-statement controls, and rebuilds the swapped-pair comparator for the final field set (seam seed v2 Section 7, R168)."))
+set("R168", "question", "")
+set("R168", "ldg3286", "decided: the maintainer's R9 amendment (2026-11-28)")
 # Cross-links the census found.
 for (id in c("R022", "R078", "R079")) {
   add(id, "target_or_authority", "Also (LDG-3286 census): the block calls the private runner without a prepared substrate, so it uses R202's helper (holistic A H4, B H7).")
