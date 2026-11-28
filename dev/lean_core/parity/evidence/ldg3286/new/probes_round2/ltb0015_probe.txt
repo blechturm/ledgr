@@ -1,0 +1,17 @@
+          ledgr_execution_spec             ledgr_execute_fold 
+                             2                              2 
+ledgr_walk_forward_base_config 
+                             0 
+ok   pin: ledgr_execution_spec entered twice (run + sweep)
+ok   pin: ledgr_execute_fold entered twice (run + sweep)
+ok   pin control: a function off the run and sweep path (walk-forward base config) counts 0, so the counting can fail
+ok   baseline: ledgr_execution_spec reached in production after the switch
+ok   plan: ledgr_execution_spec is change (kept body, not deleted or replaced)
+ok   baseline: ledgr_execute_fold reached in production after the switch
+ok   plan: ledgr_execute_fold is unchanged (kept body, not deleted or replaced)
+ok   baseline: ledgr_run_fold_impl reached in production after the switch
+ok   plan: ledgr_run_fold_impl is change (kept body, not deleted or replaced)
+ok   baseline: ledgr_sweep_candidate_execution reached in production after the switch
+ok   plan: ledgr_sweep_candidate_execution is change (kept body, not deleted or replaced)
+ok   source: ledgr_execute_fold is the 3-line wrapper (unchanged plan) the lean envelope replaces underneath
+all assertions hold

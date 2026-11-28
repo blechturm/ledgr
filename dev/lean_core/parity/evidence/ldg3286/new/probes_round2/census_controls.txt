@@ -1,0 +1,16 @@
+ok   LTB-0015: captured value ledgr:::ledgr_execution_spec found
+ok   LTB-0015: mock binding name found
+ok   LTB-0021: changed fills reader call found
+ok   LTB-0485: body-occurrence scan of ledgr_run_store_fetch found
+ok   scan constant ws4a_kernel_names is a unit with subject hits
+ok   scan constant ws4a_d3_whole is a unit with subject hits
+ok   scan constant ws4a_d3_region is a unit with subject hits
+ok   scan constant ws4a_d11_sources is a unit with subject hits
+ok   scan constant ws4a_d2_examined is a unit with subject hits
+ok   scan constant ws4a_pub_closures is a unit with subject hits
+ok   ^\[LTB-0015\] absent from census.csv and gap_census.csv
+ok   ^\[LTB-0021\] absent from census.csv and gap_census.csv
+ok   ^\[LTB-0485\] absent from census.csv and gap_census.csv
+ok   census.csv has no constant units
+ok   census3286.R's 'ledgr_execution_spec\(' pattern cannot match LTB-0015; its value spelling is there
+all assertions hold

@@ -1,0 +1,24 @@
+ok   R232: D11 predicate clean on settlement_install today
+ok   R232: the three named sources are writes today
+ok   R232 witness: an added non-net positions write in settlement_install is caught
+ok   R232: located the shape check statement
+ok   R232: with the check in a debug branch, the three sources stay writes and the predicate stays clean
+ok   R232 gate: dropping the as.numeric() coercion breaks D11's exactness check
+ok   R233: the three kept members are parsed
+ok   R233: D2 predicate clean on the kept members today
+ok   R233 witness: the injection into ledgr_columnar_diagnostic_writer is caught
+ok   R233: the same injection into ledgr_output_handler is caught (the kept handler stays covered)
+R231 terminal-transfer entries parsed: lean_facts_emit, lean_fold_envelope_plain/lean_loop_publish 
+ok   R231: lean_facts_emit and lean_fold_envelope_plain/lean_loop_publish are parsed by the D9 parser
+R231 current D9 hits on the candidate transfer (8):
+  lean_facts_emit: for (r in split(seq_along(fr), cumsum(c(TRUE, diff(ev) != 1L)))) {     cur <- le
+  lean_facts_emit: split(seq_along(fr), cumsum(c(TRUE, diff(ev) != 1L)))
+  lean_facts_emit: for (s in seq.int(1L, length(r), by = bound)) {     tick()     rows <- fr[r[seq.
+  lean_fold_envelope_plain/lean_loop_publish: lapply(seq.int(1L, m, by = bound), function(s) seq.int(s, min(m, s + bound - 1L)
+  lean_fold_envelope_plain/lean_loop_publish: while (a <= lay$np) {     b <- max(a, findInterval(cs[[a]] - lay$rows[[a]] + bou
+  lean_fold_envelope_plain/lean_loop_publish: lapply(ex$explicit, `[`, r)
+  lean_fold_envelope_plain/lean_loop_publish: for (r in pieces(if (is.null(imp)) 0L else imp$n)) {     tick()     writer$appen
+  lean_fold_envelope_plain/lean_loop_publish: lapply(imp[names(imp) != "n"], `[`, r)
+ok   R231 witness: a per-fill list built in the transfer is caught beyond the current hits
+ok   R231: the candidate transfer has batch-level list hits, so the allow-list must be re-derived (maintainer)
+all assertions hold

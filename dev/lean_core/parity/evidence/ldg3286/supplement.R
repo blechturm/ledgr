@@ -125,6 +125,25 @@ new$target_or_authority[i] <- paste("Retired, no block written: maintainer decis
   "(ldg3285 dispositions.csv). The probe that found this stays as evidence: reconcile/probes/R229_R230/cw10_probe.csv.")
 for (f in c("asserts", "after_block", "replacement_detector", "registered_witness", "demonstration")) new[[f]][i] <- "(none: retired)"
 new$question[i] <- ""; new$ldg3286[i] <- paste0(new$ldg3286[i], "; decided: retired harness-only (option b)")
+# The census's round 2 (new/census_round1_README.md): the plan=change subjects,
+# value and string spellings and top-level scan constants the first census
+# missed. 711 units decided (new/census_round1_dispositions.csv); three new
+# rows. Their two questions are settled by the rule that no detector is
+# weakened (AGENTS.md): each alternative would narrow an existing scan.
+n2 <- rd(file.path(here, "new", "new_rows_round2.csv"))
+stopifnot(identical(n2$row_id, c("R231", "R232", "R233")), !any(n2$row_id %in% c(inv$row_id, new$row_id)))
+n2$ldg3286 <- "new row (census round 2)"
+stopifnot(setequal(names(n2), names(new)))
+new <- rbind(new, n2[, names(new)])
+settle2 <- function(id, text) { i <- match(id, new$row_id); stopifnot(nzchar(new$question[i])); new$question[i] <<- ""
+  new$target_or_authority[i] <<- paste(new$target_or_authority[i], text); new$ldg3286[i] <<- paste0(new$ldg3286[i], "; settled: no detector weakened") }
+settle2("R231", paste("Settled (LDG-3286): D9 extends to the terminal transfer as R158 extends D1, under R158's approved rule; keeping D9 on its five",
+  "functions would drop its publication claim without authority. The eight batch-level list sites found on the candidate today",
+  "(new/probes_round2/ws4a_rows_probe.txt) are judged on LDG-3290's final terminal code: each kept one stays per batch of at most 'bound'",
+  "rows, never per fill, and any new one goes to the maintainer. The split by contiguous event runs in ledgr_facts_emit is checked there",
+  "for a fill population whose events interleave with other kinds, where runs could shrink toward one fill."))
+settle2("R233", paste("Settled (LDG-3286): R170's retarget adds the lean functions and keeps the three kept members; dropping them would narrow the scan",
+  "without authority."))
 # The question column of an LDG-3280 row keeps the question its recorded
 # decision answered (the decision is in target_or_authority), and a new row's
 # question can be a condition LDG-3291 checks. These rows wait on the maintainer.

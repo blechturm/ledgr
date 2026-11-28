@@ -9,10 +9,10 @@ approved. This directory holds the inventory Cut 28 applies.
 
 | File | What it is |
 | --- | --- |
-| `inventory.csv` | The supplemented inventory: 230 rows, R001 to R230 (`supplement.R`). Column `ldg3286` says what this ticket did to each row. |
+| `inventory.csv` | The supplemented inventory: 233 rows, R001 to R233 (`supplement.R`). Column `ldg3286` says what this ticket did to each row. |
 | `census.csv` (`census3286.R`) | The source and caller census over tests/testthat, with the final plan's subjects (LDG-3285) as patterns. |
 | `reconcile/` | The 197 existing rows checked against the final plan. |
-| `new/` | The census units examined and the new rows R198 to R230 (R229 and R230 from review round 1). |
+| `new/` | The census units examined and the new rows R198 to R233 (R229 and R230 from review round 1, R231 to R233 from census round 2). |
 | `reconcile/round1.csv`, `reconcile/round1_README.md`, `reconcile/probes/` | Review round 1: the supplement review's F1 to F3 and F5 to F12, 25 corrected rows and their probes. |
 | `registry_rewrites.R`, `registry_rewrites.csv`, `claims_registry_affected.csv` | The claims-registry text Cut 28 writes, for the supplemented inventory. |
 
@@ -124,6 +124,25 @@ well'; tickets.yml Cut 28 amendment_ws48 (6)):
   witness.
 
 Nothing waits on the maintainer (`supplement.R` prints the list).
+
+## Census round 2 (`new/census_round1*`, `new/new_rows_round2.csv`)
+
+The first review also found the census was not a completeness proof: it
+missed the plan=change subjects, functions spelled as values or strings
+(`original <- ledgr:::f`, mock names, body-occurrence checks), and top-level
+scan constants. `new/census_round1.R` adds all three. 711 units have a new
+subject pair; each has a decision in `new/census_round1_dispositions.csv`
+(619 no change, 86 covered by existing rows, 6 to new rows), with the method
+and the mechanical rule in `new/census_round1_README.md` and its controls in
+`new/probes_round2/`. LTB-0015, LTB-0021 and LTB-0485 are no change, each
+with its reason.
+
+New rows R231 (D9 extends to the terminal transfer, as R158 extends D1),
+R232 (D11's settlement entries re-derived on the changed function) and R233
+(D2 keeps its three kept members beside R170's retarget). Their two
+questions are settled because each alternative would narrow an existing
+scan; R231's eight batch-level list sites are judged on the final terminal
+code at Cut 28 under R158's rule.
 
 Settled earlier: R168 was settled by the maintainer on 2026-11-28: R9 is amended to the lean P4 order (pulse plumbing amendment "the order inside P4"), with no code change.
 
