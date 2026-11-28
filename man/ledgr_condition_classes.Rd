@@ -12,6 +12,8 @@
 \alias{ledgr_unresolved_feature_id}
 \alias{ledgr_run_window_too_short}
 \alias{ledgr_retired_control}
+\alias{ledgr_invalid_internal_debug}
+\alias{ledgr_internal_debug_mismatch}
 \alias{ledgr_invalid_lot_fill}
 \alias{ledgr_snapshot_hash_invalid_timestamp}
 \alias{ledgr_snapshot_hash_rule_unsupported}
@@ -442,6 +444,12 @@ control read by \code{ledgr_run()}, \code{ledgr_sweep()} and \code{ledgr_walk_fo
 or a run configuration, also when its value is \code{NULL}. ledgr runs one
 execution and write path; the control is refused before any fold runs,
 never dropped.
+
+\code{ledgr_invalid_internal_debug} is raised at namespace load when the
+contributor flag \code{LEDGR_INTERNAL_DEBUG} is set to anything but unset, \code{"0"}
+or \code{"1"}. \code{ledgr_internal_debug_mismatch} is raised when a parallel worker
+loads ledgr in a different debug mode from its parent session. Users do not
+set this flag; it switches on internal assertions for development.
 }
 
 \section{Accounting classes}{

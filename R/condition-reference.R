@@ -38,6 +38,12 @@
 #' execution and write path; the control is refused before any fold runs,
 #' never dropped.
 #'
+#' `ledgr_invalid_internal_debug` is raised at namespace load when the
+#' contributor flag `LEDGR_INTERNAL_DEBUG` is set to anything but unset, `"0"`
+#' or `"1"`. `ledgr_internal_debug_mismatch` is raised when a parallel worker
+#' loads ledgr in a different debug mode from its parent session. Users do not
+#' set this flag; it switches on internal assertions for development.
+#'
 #' @section Accounting classes:
 #' `ledgr_invalid_lot_fill` is raised when the lot-accounting layer receives an
 #' invalid fill side, quantity, price, fee, or instrument id. Invalid lot input
@@ -549,6 +555,7 @@
 #' @aliases ledgr_invalid_fill_context ledgr_run_not_found
 #' @aliases ledgr_unresolved_feature_id ledgr_run_window_too_short
 #' @aliases ledgr_retired_control
+#' @aliases ledgr_invalid_internal_debug ledgr_internal_debug_mismatch
 #' @aliases ledgr_invalid_lot_fill
 #' @aliases ledgr_snapshot_hash_invalid_timestamp
 #' @aliases ledgr_snapshot_hash_rule_unsupported
