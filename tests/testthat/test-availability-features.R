@@ -299,14 +299,18 @@ testthat::test_that("[LTB-0073] strict feature matrices survive every execution 
     )
   }
 
+  # The private runner takes a prepared substrate (LDG-3286 row R206).
+  substrate <- ledgr_test_config_substrate(direct_cold$value$config)
   partial <- availability_strict_capture(ledgr:::ledgr_run_fold(
     direct_cold$value$config,
     run_id = "strict-resume",
-    control = list(max_pulses = 3L)
+    control = list(max_pulses = 3L),
+    history_substrate = substrate
   ))
   resumed <- availability_strict_capture(ledgr_run_config(
     direct_cold$value$config,
-    run_id = "strict-resume"
+    run_id = "strict-resume",
+    history_substrate = substrate
   ))
   resume_messages <- c(partial$messages, resumed$messages)
 
@@ -730,14 +734,18 @@ testthat::test_that("[LTB-0074] public TTR SMA shares the strict-window contract
     tolerance = 1e-8
   )
 
+  # The private runner takes a prepared substrate (LDG-3286 row R206).
+  ttr_substrate <- ledgr_test_config_substrate(ttr_cold$value$config)
   partial <- availability_strict_capture(ledgr:::ledgr_run_fold(
     ttr_cold$value$config,
     run_id = "strict-ttr-resume",
-    control = list(max_pulses = 3L)
+    control = list(max_pulses = 3L),
+    history_substrate = ttr_substrate
   ))
   resumed <- availability_strict_capture(ledgr_run_config(
     ttr_cold$value$config,
-    run_id = "strict-ttr-resume"
+    run_id = "strict-ttr-resume",
+    history_substrate = ttr_substrate
   ))
   ttr_restart_expected <- availability_carry_expected(2L)
   ttr_restart_expected <- rbind(
