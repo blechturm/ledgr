@@ -1,5 +1,5 @@
 # ledgr-test-profile: review
-testthat::test_that("[LTB-0258] current schema definition matches the schema-125 catalogue", {
+testthat::test_that("[LTB-0258] current schema definition matches the schema-126 catalogue", {
   connect <- function(path = ":memory:") {
     DBI::dbConnect(duckdb::duckdb(shared_home = FALSE), dbdir = path)
   }
@@ -21,7 +21,7 @@ testthat::test_that("[LTB-0258] current schema definition matches the schema-125
   # The fixtures record the duckdb version that generated them; the catalogue
   # rows and digests below are the guard, so any duckdb at or above the
   # DESCRIPTION floor may run this test (Cut 25, LDG-3267).
-  testthat::expect_identical(unique(golden$schema_version), 125L)
+  testthat::expect_identical(unique(golden$schema_version), 126L)
   golden_rows <- utils::read.csv(
     file.path(
       root, "tests", "testthat", "fixtures",
@@ -30,7 +30,7 @@ testthat::test_that("[LTB-0258] current schema definition matches the schema-125
     stringsAsFactors = FALSE,
     check.names = FALSE
   )
-  testthat::expect_identical(unique(golden_rows$schema_version), 125L)
+  testthat::expect_identical(unique(golden_rows$schema_version), 126L)
   golden_rows$schema_version <- NULL
   golden_rows$duckdb_version <- NULL
   expected_rows <- ledgr:::ledgr_schema_catalogue_rows(expected)
@@ -51,7 +51,7 @@ testthat::test_that("[LTB-0258] current schema definition matches the schema-125
     nrow(missing),
     0L,
     info = paste(
-      "missing schema-125 catalogue rows:",
+      "missing schema-126 catalogue rows:",
       paste(paste(missing$dimension, missing$object), collapse = ", ")
     )
   )

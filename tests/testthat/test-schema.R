@@ -490,7 +490,6 @@ testthat::test_that("validator fails if runs.status does not accept DONE", {
       archived BOOLEAN,
       archived_at_utc TIMESTAMP,
       archive_reason TEXT,
-      execution_mode TEXT,
       schema_version INTEGER,
       metric_context_json TEXT,
       metric_context_hash TEXT,

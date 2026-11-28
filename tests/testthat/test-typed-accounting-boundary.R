@@ -69,7 +69,7 @@ testthat::test_that("[LTB-0550] typed accounting carrier owns fields and block b
     "disposition_basis", "mark_source", "mark_source_ts_utc", "mark_age",
     "haircut_fraction", "position_before", "realized_model_pnl"
   )
-  testthat::expect_identical(ledgr:::ledgr_experiment_store_schema_version, 125L)
+  testthat::expect_identical(ledgr:::ledgr_experiment_store_schema_version, 126L)
   testthat::expect_identical(ledgr:::ledgr_accounting_event_columns(), literal_columns)
   ddl <- unname(
     ledgr:::ledgr_current_schema_definition()$tables[["ledger_events"]]
@@ -100,24 +100,25 @@ testthat::test_that("[LTB-0550] typed accounting carrier owns fields and block b
     testthat::expect_no_match(source, "ledgr_json_read_nested", fixed = TRUE, info = name)
   }
 
+  # Cut 28 deletes the db_live writer (ledgr_write_fill_events and its
+  # publication-row INSERT; LR-12 / R8): fills reach the store only through
+  # the handler's write_fill_events() (payload, validate_append) and the
+  # DuckDB sink's one append. The census is re-derived on the switched R/.
   boundary_calls <- list(
     ledgr_write_opening_position_events = c(
       "ledgr_opening_position_event_rows", "ledgr_validate_accounting_append",
       "ledgr_store_append"
     ),
-    ledgr_write_fill_events = c(
-      "ledgr_fill_event_payload", "ledgr_validate_accounting_append",
-      "ledgr_write_fill_publication_row"
-    ),
-    ledgr_write_fill_publication_row = "INSERT INTO ledger_events",
-    ledgr_output_sink_duckdb = c(
-      "ledgr_store_append(con, \"ledger_events\"", "ledgr_write_fill_publication_row"
-    ),
+    ledgr_output_sink_duckdb = "ledgr_store_append(con, \"ledger_events\"",
     ledgr_output_handler = c(
-      "append_compiled_spot_batch", "ledgr_accounting_rows", "validate_append"
+      "append_compiled_spot_batch", "ledgr_accounting_rows", "validate_append",
+      "ledgr_fill_event_payload"
     ),
     ledgr_run_restart_nonterminal = "ledgr_write_opening_position_events"
   )
+  for (removed in c("ledgr_write_fill_events", "ledgr_write_fill_publication_row")) {
+    testthat::expect_false(exists(removed, envir = asNamespace("ledgr"), inherits = FALSE), info = removed)
+  }
   for (name in names(boundary_calls)) {
     source <- paste(deparse(body(get(name, envir = asNamespace("ledgr")))), collapse = "\n")
     for (needle in boundary_calls[[name]]) {
@@ -146,9 +147,9 @@ testthat::test_that("[LTB-0550] typed accounting carrier owns fields and block b
   }))
   rownames(direct_sites) <- NULL
   expected_sites <- data.frame(
-    path = c("R/backtest-runner.R", "R/ledger-writer.R", "R/output-handler.R"),
-    pattern = c("append", "insert", "append"),
-    count = c(1L, 1L, 1L),
+    path = c("R/backtest-runner.R", "R/output-handler.R"),
+    pattern = c("append", "append"),
+    count = c(1L, 1L),
     stringsAsFactors = FALSE
   )
   testthat::expect_identical(direct_sites, expected_sites)
@@ -344,56 +345,63 @@ testthat::test_that("[LTB-0550] typed accounting carrier owns fields and block b
     )
   }
 
-  handler <- ledgr:::ledgr_output_handler(
-    ledgr:::ledgr_output_sink_memory("typed-accounting")
-  )
-  handler$init_buffers(4L)
-  handler$append_event_rows(typed_accounting_opening(1L))
-  duplicate_append <- typed_accounting_opening(1L)
-  testthat::expect_error(
-    handler$append_event_rows(duplicate_append),
-    class = "ledgr_invalid_accounting_event"
-  )
-  decreasing_append <- typed_accounting_opening(2L)
-  decreasing_append$ts_utc <- as.POSIXct("2019-12-31", tz = "UTC")
-  testthat::expect_error(
-    handler$append_event_rows(decreasing_append),
-    class = "ledgr_invalid_accounting_event"
-  )
+  # Trusted-write assertions (R4 / LR-15 narrowed by LR-26; pulse plumbing
+  # Section 7): the handler's append validation on ledgr-owned rows runs in
+  # debug only, so these refusals are explicit debug witnesses (the suite
+  # runs debug on); production keeps only LR-26's non-finite refusal.
+  if (get(".ledgr_debug", envir = asNamespace("ledgr"))) {
+    handler <- ledgr:::ledgr_output_handler(
+      ledgr:::ledgr_output_sink_memory("typed-accounting")
+    )
+    handler$init_buffers(4L)
+    handler$append_event_rows(typed_accounting_opening(1L))
+    duplicate_append <- typed_accounting_opening(1L)
+    testthat::expect_error(
+      handler$append_event_rows(duplicate_append),
+      class = "ledgr_invalid_accounting_event"
+    )
+    decreasing_append <- typed_accounting_opening(2L)
+    decreasing_append$ts_utc <- as.POSIXct("2019-12-31", tz = "UTC")
+    testthat::expect_error(
+      handler$append_event_rows(decreasing_append),
+      class = "ledgr_invalid_accounting_event"
+    )
 
-  resumed <- ledgr:::ledgr_output_handler(
-    ledgr:::ledgr_output_sink_memory("typed-accounting")
-  )
-  resumed$seed_event_boundary(8L, as.POSIXct("2020-01-08", tz = "UTC"))
-  resumed$init_buffers(2L)
-  stale_sequence <- typed_accounting_opening(8L)
-  stale_sequence$ts_utc <- as.POSIXct("2020-01-09", tz = "UTC")
-  testthat::expect_error(
-    resumed$append_event_rows(stale_sequence),
-    class = "ledgr_invalid_accounting_event"
-  )
-  stale_time <- typed_accounting_opening(9L)
-  stale_time$ts_utc <- as.POSIXct("2020-01-07", tz = "UTC")
-  testthat::expect_error(
-    resumed$append_event_rows(stale_time),
-    class = "ledgr_invalid_accounting_event"
-  )
+    resumed <- ledgr:::ledgr_output_handler(
+      ledgr:::ledgr_output_sink_memory("typed-accounting")
+    )
+    resumed$seed_event_boundary(8L, as.POSIXct("2020-01-08", tz = "UTC"))
+    resumed$init_buffers(2L)
+    stale_sequence <- typed_accounting_opening(8L)
+    stale_sequence$ts_utc <- as.POSIXct("2020-01-09", tz = "UTC")
+    testthat::expect_error(
+      resumed$append_event_rows(stale_sequence),
+      class = "ledgr_invalid_accounting_event"
+    )
+    stale_time <- typed_accounting_opening(9L)
+    stale_time$ts_utc <- as.POSIXct("2020-01-07", tz = "UTC")
+    testthat::expect_error(
+      resumed$append_event_rows(stale_time),
+      class = "ledgr_invalid_accounting_event"
+    )
 
-  live_sink <- ledgr:::ledgr_output_sink_memory("typed-accounting")
-  live_sink$write_fill_live <- function(...) {
-    structure(list(status = "WROTE"), class = "ledgr_ledger_write_result")
+    # The live sink is retired with db_live (LR-12 / R8): the same wrong
+    # carried cash effect goes through the memory write path.
+    memory <- ledgr:::ledgr_output_handler(
+      ledgr:::ledgr_output_sink_memory("typed-accounting")
+    )
+    memory$init_buffers(1L)
+    invalid_fill <- list(
+      side = 1L, qty = 1, price = 100, fee = 0,
+      cash_delta = -99, position_delta = 1,
+      exec_ts = as.numeric(as.POSIXct("2020-01-02", tz = "UTC"))
+    )
+    testthat::expect_error(
+      memory$write_fill_events(
+        invalid_fill, 1L, "AAA", 1L,
+        use_transaction = FALSE, stage = TRUE
+      ),
+      class = "ledgr_invalid_accounting_event"
+    )
   }
-  live <- ledgr:::ledgr_output_handler(live_sink)
-  invalid_live_fill <- list(
-    side = 1L, qty = 1, price = 100, fee = 0,
-    cash_delta = -99, position_delta = 1,
-    exec_ts = as.numeric(as.POSIXct("2020-01-02", tz = "UTC"))
-  )
-  testthat::expect_error(
-    live$write_fill_events(
-      invalid_live_fill, 1L, "AAA", 1L,
-      use_transaction = TRUE, stage = TRUE
-    ),
-    class = "ledgr_invalid_accounting_event"
-  )
 })
