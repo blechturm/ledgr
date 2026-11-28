@@ -5645,7 +5645,8 @@ workstreams:
   - id: 48
     name: "Switch design: test seams, the final deletion list and the inventory supplement"
     cut: 28
-    status: "open"
+    status: "complete"
+    accepted: "2026-11-28 by the maintainer ('accepted, please push'), after the close review passed at re-review 1; this accepts LDG-3285's final list and placement table and approves LDG-3286's 233-row supplement as a whole."
     close_review: "Independent clean-context Codex CLI (gpt-6.1-sol/high), Type 1; reports in this packet. Round 1 (ws48_close_review_round1.md, at d962d101): CHANGES_REQUIRED, C1-C3 blocking: C1 the source-control runner miscounted R's startup locale warnings; C2 R086 still required a cost resolve on hold pulses, against seam seed v3 Section 7.2; C3 R214 counted a positive remap as a demonstration. Fixed as written in bc7d4add (R214 becomes a Cut 28 gate with a named general-kernel sign mutation). Re-review 1 (ws48_close_rereview_1.md, at bc7d4add): PASS, no new findings; its probe shows the R214 mutation reaches ledgr_lot_general and fails LTB-0019's deep-book predicate. Before the close: the supplement review and re-reviews 1 to 3 (inventory_supplement_review.md, _rereview_1.md to _rereview_3.md), with the maintainer's scope decisions amendment_ws48 (8) and (9). Nothing in R/, tests/ or src/ changed (git diff 196b2ae0..bc7d4add)."
     depends_on_workstream: 47
     requires_review_acceptance: true
@@ -10093,7 +10094,7 @@ tickets:
     evidence:
       - "dev/lean_core/parity/evidence/ldg3286/ (README.md): inventory.csv, 233 rows (R001 to R233), built by supplement.R from the approved LDG-3280 inventory, reconcile/reconcile.csv and reconcile/round1.csv, new/new_rows.csv, new/new_rows_round1.csv and new/new_rows_round2.csv; registry_rewrites.R (62 field rewrites in 18 entries, LCL-0276 retired)."
       - "Census: census3286.R and gap_census.R, then census round 2 (new/census_round1.R; 711 units decided in new/census_round1_dispositions.csv, with probes in new/probes_round2/). Demonstrations: R205's identity probe and its negative control, R214's remap demo, and the round 1 probes (reconcile/probes/: R004, R180, R199, R229/R230); the other rows are named Cut 28 gates."
-      - "Maintainer decisions: amendment_ws48 (2) to (6), (9): the context builder, R043/LCL-0276, R168, seed v3 accepted, R040/R087 b/R162/R172 approved, read_fast_path retired. Reviews: the supplement review (NEEDS_TYPE_2 on R081, F1 to F12) and re-reviews 1 to 3, filed as inventory_supplement_review.md and _rereview_1.md to _rereview_3.md; awaiting the maintainer's approval of the supplement rows and the workstream close review."
+      - "Maintainer decisions: amendment_ws48 (2) to (6), (9): the context builder, R043/LCL-0276, R168, seed v3 accepted, R040/R087 b/R162/R172 approved, read_fast_path retired. Reviews: the supplement review (NEEDS_TYPE_2 on R081, F1 to F12) and re-reviews 1 to 3, filed as inventory_supplement_review.md and _rereview_1.md to _rereview_3.md; the supplement rows approved by the maintainer on 2026-11-28 with workstream 48 (close review PASS at re-review 1)."
   - id: "LDG-3287"
     title: "Tag, move, rename and delete"
     workstream: 49
