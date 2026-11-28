@@ -4929,7 +4929,8 @@ cuts:
   - id: 28
     name: "The lean-core switch: one engine in R/, the old fold and kernel deleted (macro WS14a, WS16)"
     cut: "2026-11-28"
-    status: "proposed"
+    status: "accepted"
+    accepted: "2026-11-28 by the maintainer (\"accepted, start the workstream\"), after the cut review passed at re-review 1 (cut_review_28_rereview_1.md, PASS_AFTER_PATCHES, patches applied verbatim). Standing instruction: implement workstream 48, then iterate the Codex close review to green."
     opening: >-
       Written by Claude on 2026-11-28 at the maintainer's request ("please
       write the cut"), after Cut 27 closed, the two holistic WS14a reviews,
