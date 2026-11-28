@@ -52,9 +52,10 @@ ledgr_diagnostic_implicit_columns <- function(n) {
 # stable preallocated vectors, and every column, character included, is
 # written in place with collapse::setv(). The writer accepts one typed block
 # per pulse: append_block() fills bounded chunks, splitting a block across a
-# chunk boundary. A flush or release replaces the buffers with fresh vectors,
-# so a frame handed to the output handler never shares a buffer that a later
-# write changes.
+# chunk boundary. A flush replaces the buffers with fresh vectors, so a frame
+# handed to the output handler never shares a buffer that a later write
+# changes; release() drops them (holistic B H5), after which drain() returns
+# an empty frame.
 ledgr_columnar_diagnostic_writer <- function(run_id,
                                              output_handler,
                                              chunk_rows = 4096L) {
@@ -199,7 +200,9 @@ ledgr_columnar_diagnostic_writer <- function(run_id,
     },
     drain = drain,
     release = function() {
-      reset()
+      empty <- ledgr_availability_diagnostic_columns(0L)
+      for (nm in column_names) assign(nm, empty[[nm]], envir = cols)
+      n <<- 0L
       implicit_n <<- 0L
       implicit_cols <<- if (can_encode) new.env(parent = emptyenv()) else NULL
       logical_count <<- 0L

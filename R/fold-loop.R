@@ -112,10 +112,10 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
   strategy_params <- execution$strategy_params
   strategy_signature <- execution$strategy_call_signature
   bar_axis <- substrate$axis
-  writer_probe <- ledgr_fold_diagnostic_writer(run_id, output_handler)
-  can_encode <- isTRUE(writer_probe$can_encode)
-  keep_fn <- writer_probe$keep
-  writer_probe$release()
+  # The handler's codec and keep rule, read directly (holistic B H5): the
+  # diagnostic writer computes exactly these from the handler.
+  can_encode <- is.function(output_handler$write_run_diagnostic_implicit)
+  keep_fn <- output_handler$diagnostic_keep
   # Run-long state (Section 19.3).
   live <- new.env(parent = emptyenv())
   live$cur_ts <- NA_real_                 # epoch seconds
@@ -785,14 +785,18 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
   loop_publish <- function() {
     if (n_pulse == 0L) {
       # No pulse: drain the empty writer, no completion evidence.
-      writer <- ledgr_fold_diagnostic_writer(run_id, output_handler)
+      writer <- ledgr_fold_diagnostic_writer(run_id, output_handler, chunk_rows = 1L)
       output_handler$write_run_diagnostics(writer$drain())
       writer$release()
       return(invisible(NULL))
     }
     lay <- loop_layout()
     bound <- 65536L
-    writer <- ledgr_fold_diagnostic_writer(run_id, output_handler, chunk_rows = bound)
+    # The writer's chunk holds at most the rows this fold can write (the
+    # layout's upper bound), never more than the batch bound (holistic B H5);
+    # with fewer rows than the bound nothing flushes before drain(), as before.
+    writer <- ledgr_fold_diagnostic_writer(run_id, output_handler,
+      chunk_rows = max(1L, min(bound, sum(lay$rows))))
     pieces <- function(m) if (m > 0L) lapply(seq.int(1L, m, by = bound), function(s) seq.int(s, min(m, s + bound - 1L))) else list()
     tick <- function() {
     }
