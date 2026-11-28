@@ -3,7 +3,9 @@ ledgr_feature_engine_version <- function() {
   # body of every ledgr helper whose code can change prepared feature values,
   # evidence planes, refusals or the prepared representation, from the run,
   # sweep, explicit precompute and pulse-inspection preparation roots
-  # (substrate construction and calculation bounds included) and the emitted
+  # (substrate construction, the chunked bar hydration and bar axis of
+  # ledgr_history_substrate_for_experiment(), and calculation bounds
+  # included) and the emitted
   # built-in and adapter closures. Each helper is named here or in its feature
   # adapter's `bind` (R/feature-adapters.R; Cut 24); the helpers it calls
   # are bound by their own entries, never by a recursive walk. The census
@@ -24,7 +26,8 @@ ledgr_feature_engine_version <- function() {
     "ledgr_history_segments_materialize", "ledgr_history_substrate_fact_plane",
     "ledgr_history_substrate_expected_at", "ledgr_history_substrate_terminal_planes",
     "ledgr_history_substrate", "ledgr_history_substrate_for_experiment",
-    "ledgr_history_substrate_bar_matrices", "ledgr_history_lifetime_resolve_applicable",
+    "ledgr_history_substrate_bar_matrices", "ledgr_prepare_bars", "ledgr_bar_axis",
+    "ledgr_hydrate", "ledgr_chunk_width", "ledgr_history_lifetime_resolve_applicable",
     "ledgr_history_segment_dictionary", "ledgr_history_segment_epoch_cells",
     "ledgr_history_segment_bind", "ledgr_history_epoch_start", "ledgr_history_observation_breaks",
     "ledgr_history_sparse_fact_segments", "ledgr_history_fact_segments_by_instrument",
