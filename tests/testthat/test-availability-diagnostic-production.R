@@ -15,25 +15,39 @@ diagnostic_production_handler <- function() {
 # LDG-3168 (ws4a_carrier_design.md Section 5, category 1): the same segment
 # becomes a typed block of the pulse staging schema and is drained into the
 # writer's block, with the same run, sequence and pulse-time columns.
+# LDG-3291 rows R004-R006: ledgr_fold_diagnostic_rows() and
+# ledgr_fold_diagnostic_block() are deleted with the old fold; the typed block
+# is written literally, with the 22 writer columns and storage types the
+# fold's terminal expansion hands to writer$append_block() (the builder of
+# dev/lean_core/parity/evidence/ldg3286/reconcile/probes/R004/after_1.R,
+# identical() to the pin's block for the four fixture calls).
 diagnostic_production_block <- function(n, first_seq = 1L, id_offset = 0L) {
-  ts_utc <- as.POSIXct("2020-01-02 21:00:00", tz = "UTC")
-  rows <- ledgr:::ledgr_fold_diagnostic_rows(
-    list(
-      n = n,
-      instrument_id = sprintf("I%02d", id_offset + seq_len(n)),
-      stage = "decision",
-      outcome = "observed",
-      reason_code = "member_asserted",
-      target = seq_len(n),
-      mark_age = seq_len(n) - 1L
-    ),
-    ts_utc
-  )
-  ledgr:::ledgr_fold_diagnostic_block(
-    rows,
-    run_id = "diagnostic-production",
-    ts = ts_utc,
-    first_seq = first_seq
+  ts_num <- as.numeric(as.POSIXct("2020-01-02 21:00:00", tz = "UTC"))
+  utc <- function(x) .POSIXct(x, tz = "UTC")
+  na_num <- rep(NA_real_, n)
+  list(
+    run_id = rep("diagnostic-production", n),
+    diagnostic_seq = as.integer(first_seq) + seq_len(n) - 1L,
+    ts_utc = utc(rep(ts_num, n)),
+    instrument_id = sprintf("I%02d", id_offset + seq_len(n)),
+    stage = rep("decision", n),
+    outcome = rep("observed", n),
+    reason_code = rep("member_asserted", n),
+    reasons = rep("member_asserted", n),
+    target = as.numeric(seq_len(n)),
+    quantity = na_num,
+    price = na_num,
+    mark_source = rep("", n),
+    mark_age = seq_len(n) - 1L,
+    decision_ts_utc = utc(rep(ts_num, n)),
+    execution_ts_utc = utc(na_num),
+    event_seq = rep(NA_integer_, n),
+    target_before_risk = na_num,
+    target_after_risk = na_num,
+    position_before = na_num,
+    position_after = na_num,
+    feature_identity_json = rep(NA_character_, n),
+    detail_json = rep("{}", n)
   )
 }
 
