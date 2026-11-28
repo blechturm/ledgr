@@ -288,9 +288,11 @@ testthat::test_that("[LTB-0001] tamper detection fails loud when SEALED snapshot
   con <- DBI::dbConnect(drv, dbdir = fx$path)
   on.exit(DBI::dbDisconnect(con, shutdown = TRUE), add = TRUE)
   on.exit(duckdb::duckdb_shutdown(drv), add = TRUE)
+  # Cut 28 amendment_ws49 (3), option (a), LDG-3286 row R211: the tamper is
+  # refused at preparation, before the run is registered, so no FAILED run
+  # row is written.
   run <- DBI::dbGetQuery(con, "SELECT status, error_msg FROM runs WHERE run_id = ?", params = list("run-snapshot-tamper"))
-  testthat::expect_identical(run$status[[1]], "FAILED")
-  testthat::expect_true(grepl("LEDGR_SNAPSHOT_CORRUPTED", run$error_msg[[1]], fixed = TRUE))
+  testthat::expect_identical(nrow(run), 0L)
 })
 
 testthat::test_that("coverage validation fails loud for ragged per-instrument coverage", {
@@ -343,9 +345,13 @@ testthat::test_that("coverage validation fails loud for ragged per-instrument co
   Sys.sleep(0.05)
 
   cfg <- runner_snapshot_config(path, snapshot_id, universe_ids = c("AAA", "BBB"))
+  # Cut 28 amendment_ws49 (2), LDG-3286 row R211: the private runner requires
+  # a prepared substrate (holistic A H4), and preparation refuses ragged
+  # coverage first with the snapshot-coverage class, before the runner's
+  # ledgr_missing_bars check could run.
   testthat::expect_error(
     ledgr_run_config(cfg, run_id = "run-snapshot-coverage", history_substrate = ledgr_test_config_substrate(cfg)),
-    class = "ledgr_missing_bars"
+    class = "LEDGR_SNAPSHOT_COVERAGE_ERROR"
   )
 })
 

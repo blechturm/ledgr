@@ -312,6 +312,10 @@ testthat::test_that("a seeded ambient-RNG fold agrees between ledgr_run and ledg
   # pulse loop in batches of at most 65,536 rows; four instruments over 10,010
   # sessions give 70,161 terminal rows, two batches (one instrument gave
   # 25,006 rows, one batch).
+  # Cut 28 amendment_ws49 (1): the resized block guards RNG neutrality inside
+  # the pulse loop. RNG neutrality of the terminal store writes holds by
+  # construction: every store write follows the last strategy call and the
+  # caller's RNG state is restored at fold exit, so no witness can reject it.
   days <- 10010L
   ts <- as.POSIXct("1990-01-01", tz = "UTC") + 86400 * (seq_len(days) - 1L)
   ids <- sprintf("L%02d", 1:4)

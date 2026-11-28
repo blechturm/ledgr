@@ -332,9 +332,13 @@ testthat::test_that("AT9: Per-instrument coverage validation fails on ragged cov
   Sys.sleep(0.05)
 
   cfg <- v011_make_runner_cfg(db_path, snapshot_id, universe_ids = c("AAA", "BBB"), start_ts_utc = "2020-01-01T00:00:00Z", end_ts_utc = "2023-01-01T00:00:00Z")
+  # Cut 28 amendment_ws49 (2), LDG-3286 row R204: the private runner requires
+  # a prepared substrate (holistic A H4), and preparation refuses ragged
+  # coverage first with the snapshot-coverage class, before the runner's
+  # ledgr_missing_bars check could run.
   testthat::expect_error(
     ledgr_run_config(cfg, run_id = "run-v011-coverage", history_substrate = ledgr_test_config_substrate(cfg)),
-    class = "ledgr_missing_bars"
+    class = "LEDGR_SNAPSHOT_COVERAGE_ERROR"
   )
 })
 

@@ -1,0 +1,10 @@
+decision,row,file,block,edit
+1,R097,test-rng-isolation.R,a seeded ambient-RNG fold agrees between ledgr_run and ledgr_sweep past the default checkpoint,comment only: terminal-write RNG neutrality recorded as holding by construction
+2,R204,test-acceptance-v0.1.1.R,AT9: Per-instrument coverage validation fails on ragged coverage,expected class ledgr_missing_bars -> LEDGR_SNAPSHOT_COVERAGE_ERROR (preparation refuses first; holistic A H4)
+2,R211,test-runner-snapshots.R,coverage validation fails loud for ragged per-instrument coverage,expected class ledgr_missing_bars -> LEDGR_SNAPSHOT_COVERAGE_ERROR (preparation refuses first; holistic A H4)
+3,R211,test-runner-snapshots.R,[LTB-0001] tamper detection fails loud when SEALED snapshot is mutated after seal,option (a): refusal asserted unchanged; FAILED run row assertions -> no run row exists
+4,R141,test-ws4a-carrier.R,[WS4a D4] the strategy return is normalized once per decided pulse,added fixture with ledgr_risk_long_only(); positive and second-validation control on it; the two controls on fixtures without a risk step (where the merged risk function never runs) removed
+5,R167,test-ws4a-carrier.R,[WS4a U-3168 U-3167 construction] staging segments and empty blocks are validated where built,payload event_seq refusal half runs only with .ledgr_debug (LR-18)
+6,R170 R233,test-ws4a-carrier.R,[WS4a D2] the pulse staging is typed drained whole and never retained across pulses,ws4a_d2_allowed: loop_expand parts list and ledgr_marks_frozen groups; texts taken from the scan (cut28-scratch/ws4a_allow.R)
+7,R231,test-ws4a-carrier.R,[WS4a D9] publication stages no per-fill or per-leg list; the routed metadata is retained,ws4a_d9_allowed gains ledgr_facts_emit's three per-run sites; texts taken from the scan
+8,R015,test-codebase-contracts.R,[LTB-0331] execution-mode branches match the committed census record,R/fold-engine.R leaves the required-site list; every R/fold-*.R file must hold no mode branch

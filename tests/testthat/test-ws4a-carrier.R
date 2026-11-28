@@ -1521,8 +1521,24 @@ testthat::test_that("[WS4a D4] the strategy return is normalized once per decide
   }
   testthat::expect_true(once(counts(ws4a_v201_run)))
   testthat::expect_true(once(counts(dense)))
-  testthat::expect_false(once(counts(ws4a_v201_run, second = TRUE)))
-  testthat::expect_false(once(counts(dense, second = TRUE)))
+  # Cut 28 amendment_ws49 (4), LDG-3286 row R141: the control wraps the merged
+  # risk function, which runs only for a plan with a risk step (the fast path
+  # skips an empty plan), so one fixture carries a risk step and the control
+  # fires on it, as R040's companion does.
+  with_risk <- function() {
+    snapshot <- ledgr_snapshot_from_df(ledgr_test_compact_bars(), db_path = tempfile(fileext = ".duckdb"))
+    on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
+    exp <- ledgr_experiment(opening = ledgr_opening(cash = 100000), snapshot, function(ctx, params) {
+      target <- ctx$hold()
+      target[[1L]] <- 1
+      target
+    }, cost_model = ledgr_cost_zero(), risk_chain = ledgr_risk_chain(ledgr_risk_long_only()))
+    close(ledgr_run(exp, run_id = "d4-risk"))
+  }
+  risk_counts <- counts(with_risk)
+  testthat::expect_true(once(risk_counts))
+  testthat::expect_identical(risk_counts$risk, risk_counts$decided)
+  testthat::expect_false(once(counts(with_risk, second = TRUE)))
   # Static: P2 calls the normalizer once and no longer calls the deleted
   # post-risk revalidation; an injected second call is found.
   fns <- ws4a_sources()
@@ -2510,7 +2526,15 @@ ws4a_d9_allowed <- c(
   "while (a <= lay$np) {     b <- max(a, findInterval(cs[[a]] - lay$rows[[a]] + bound, cs, checkSorted = FALSE, checkNA = FALSE))     ex <- loop_expand(a, b, lay, carry)     carry <- ex$carry     cur <- ledgr_facts_emit(output_handler, fl, ids, ex$fill_rows, ca, cur, bound, tick)     for (r in pieces(length(ex$explicit$diagnostic_seq))) {         tick()         writer$append_block(lapply(ex$explicit, `[`, r))     }     imp <- ex$implicit     for (r in pieces(if (is.null(imp))          0L     else imp$n)) {         tick()         writer$append_implicit(c(list(n = length(r)), lapply(imp[names(imp) != \"n\"], `[`, r)))     }     a <- b + 1L }",
   "lapply(ex$explicit, `[`, r)",
   "for (r in pieces(if (is.null(imp)) 0L else imp$n)) {     tick()     writer$append_implicit(c(list(n = length(r)), lapply(imp[names(imp) != \"n\"], `[`, r))) }",
-  "lapply(imp[names(imp) != \"n\"], `[`, r)"
+  "lapply(imp[names(imp) != \"n\"], `[`, r)",
+  # ledgr_facts_emit's three per-run sites (Cut 28 amendment_ws49 (7), LDG-3286
+  # row R231, D9): it splits the run's accepted fills into runs of consecutive
+  # event sequences and writes each run in pieces of at most `bound` rows. A
+  # run of fills is broken only by a corporate-action posting, so the lists
+  # are bounded by postings, not fills (R158's D1 allowances admit them).
+  "for (r in split(seq_along(fr), cumsum(c(TRUE, diff(ev) != 1L)))) {     cur <- ledgr_facts_emit_ca(h, ca, cur, ev[[r[[1L]]]], bound, tick)     for (s in seq.int(1L, length(r), by = bound)) {         tick()         rows <- fr[r[seq.int(s, min(length(r), s + bound - 1L))]]         block <- h$write_fill_events(fill = fl, i = rows, instrument_id = ids[fl$pos[rows]], event_seq = fl$evseq[[rows[[1L]]]], use_transaction = FALSE)         if (is.function(h$record_accounting_fact)) {             h$record_accounting_fact(block = block, applied = list(close_qty = fl$close_qty[rows], open_qty = fl$open_qty[rows], realized_close = fl$realized_close[rows]))         }         h$flush_pulse_events()         if (h$pending_event_count() > 0L)              h$flush_pending()     } }",
+  "split(seq_along(fr), cumsum(c(TRUE, diff(ev) != 1L)))",
+  "for (s in seq.int(1L, length(r), by = bound)) {     tick()     rows <- fr[r[seq.int(s, min(length(r), s + bound - 1L))]]     block <- h$write_fill_events(fill = fl, i = rows, instrument_id = ids[fl$pos[rows]], event_seq = fl$evseq[[rows[[1L]]]], use_transaction = FALSE)     if (is.function(h$record_accounting_fact)) {         h$record_accounting_fact(block = block, applied = list(close_qty = fl$close_qty[rows], open_qty = fl$open_qty[rows], realized_close = fl$realized_close[rows]))     }     h$flush_pulse_events()     if (h$pending_event_count() > 0L)          h$flush_pending() }"
 )
 ws4a_d9_hits <- function(fns) {
   unlist(lapply(names(fns), function(nm) {
@@ -3173,8 +3197,13 @@ testthat::test_that("[WS4a U-3168 U-3167 construction] staging segments and empt
   # The empty publication: an event sequence of 0 is the argument refusal
   # (before: a NO_OP block with next_event_seq 0, which the publication
   # validator refuses); a numeric sequence is normalized to an integer.
-  testthat::expect_error(ns$ledgr_fill_event_payload("review", NULL, integer(), character(), 0L),
-    "`event_seq` must be an integer >= 1.", fixed = TRUE, class = "ledgr_invalid_args")
+  # Cut 28 amendment_ws49 (5), LDG-3286 row R167: the event-sequence check is
+  # an internal hand-off check, placed in debug (LR-18), so the refusal half
+  # runs only with debug on.
+  if (ns$.ledgr_debug) {
+    testthat::expect_error(ns$ledgr_fill_event_payload("review", NULL, integer(), character(), 0L),
+      "`event_seq` must be an integer >= 1.", fixed = TRUE, class = "ledgr_invalid_args")
+  }
   empty <- ns$ledgr_fill_event_payload("review", NULL, integer(), character(), 3)
   testthat::expect_identical(empty$status, "NO_OP")
   testthat::expect_identical(empty$next_event_seq, 3L)
@@ -3475,6 +3504,13 @@ ws4a_d2_examined <- c("ledgr_availability_marked_gross", "ledgr_pulse_context_he
   paste0("ledgr_facts_", c("run_state", "accept", "capacity", "fills_accepted", "post", "debug_settled", "context",
     "rpos", "moved", "moves", "positions_at", "align", "dispose", "debug_posted", "rows", "emit", "emit_ca")),
   "ledgr_columnar_diagnostic_writer", "ledgr_output_handler", "ledgr_output_sink_memory")
+# The accepted list growth (Cut 28 amendment_ws49 (6), LDG-3286 rows R170 and
+# R233): loop_expand's per-range parts list, one entry per record kind at the
+# terminal transfer, and ledgr_marks_frozen's groups, at most two per pulse.
+ws4a_d2_allowed <- c(
+  "parts[[length(parts) + 1L]] <<- c(list(seq = seq, pulse = pulse), fields)",
+  "groups[[length(groups) + 1L]] <- ledgr_marks_group(exited, \"valuation\", \"exited\", \"valuation_freeze_exited\", quantity = q, price = as.numeric(v$mark[exited]), mark_source = src, mark_age = as.integer(v$age[exited]), position_before = q, position_after = q)"
+)
 # A `list(...)` call with an unnamed element: a list of segments or rows,
 # not a record of named fields.
 ws4a_unnamed_list <- function(e) {
@@ -3491,6 +3527,7 @@ ws4a_d2_hits <- function(fns) {
         (is.call(rhs) && ws4a_head(rhs) %in% c("c", "append") && ws4a_unnamed_list(rhs)) ||
         (grepl("pending_segments", ws4a_txt(lhs), fixed = TRUE) && is.call(rhs) && ws4a_head(rhs) == "list")
     }, ws4a_assigns(fns[[nm]])), ws4a_txt, "")
+    h <- setdiff(h, ws4a_d2_allowed)
     if (length(h)) paste0(nm, ": ", substr(h, 1L, 80L))
   }))
 }
