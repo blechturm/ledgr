@@ -242,7 +242,7 @@ ledgr_run_fold <- function(config,
                            run_id = NULL,
                            control = list(),
                            metric_context = NULL,
-                           history_substrate = NULL) {
+                           history_substrate) {
   exit_state <- new.env(parent = emptyenv())
   exit_state$condition <- NULL
   exit_state$returned <- FALSE
@@ -310,8 +310,13 @@ ledgr_run_fold_impl <- function(config,
                                 control,
                                 metric_context,
                                 exit_state,
-                                history_substrate = NULL) {
+                                history_substrate) {
   prepared <- ledgr_run_prepare_config(config)
+  # The private runner consumes a prepared substrate and builds none
+  # (holistic A H4, B H7): ledgr_run_experiment() prepares it through
+  # ledgr_history_substrate_for_experiment(); its owner check follows the
+  # snapshot verification below.
+  ledgr_history_substrate_require(history_substrate)
   cfg <- prepared$config
   db_path <- prepared$db_path
   instrument_ids <- prepared$instrument_ids
@@ -408,15 +413,8 @@ ledgr_run_fold_impl <- function(config,
   snapshot_hash_for_features <- snapshot$snapshot_hash
   history_policy <- ledgr_history_identity_require_current(cfg$history)
   corporate_action_rows <- ledgr_corporate_action_rows(con, snapshot_id)
-  availability_data <- if (is.null(history_substrate)) {
-    ledgr_availability_provider_data(con, snapshot_id)
-  } else {
-    NULL
-  }
-  availability_provider <- NULL
   # A continued carry window executes its final decision at the next session
   # open, so its history reaches that session's close.
-  continuation <- NULL
   history_end_ts_utc <- end_ts_utc
   if (!declared_sessions && !is.null(final_execution_ts_utc)) {
     history_end_ts_utc <- max(
@@ -424,43 +422,21 @@ ledgr_run_fold_impl <- function(config,
       as.POSIXct(final_execution_ts_utc, tz = "UTC")
     )
   }
-  availability_sessions <- {
-    sessions <- if (is.null(history_substrate)) {
-      availability_data$sessions
-    } else {
-      history_substrate$sessions
-    }
-    if (!declared_sessions && is.null(history_substrate)) {
-      axis <- ledgr_run_snapshot_calendar(
-        con, instrument_ids,
-        ledgr_run_snapshot_history_start(con, snapshot_id),
-        history_end_ts_utc
-      )$pulses_posix
-      sessions <- ledgr_bar_native_sessions(axis)
-      availability_data$sessions <- sessions
-    }
-    continuation <- ledgr_availability_continuation(sessions, final_execution_ts_utc)
-    if (!is.null(continuation)) history_end_ts_utc <- continuation$close
-    if (!is.null(history_substrate)) {
-      history_start <- ledgr_run_snapshot_history_start(con, snapshot_id)
-      ledgr_history_substrate_validate_owner(
-        history_substrate,
-        snapshot_hash = snapshot_hash_for_features,
-        history_policy = history_policy,
-        instrument_ids = instrument_ids,
-        required_start = as.POSIXct(history_start, tz = "UTC"),
-        required_end = history_end_ts_utc
-      )
-    }
-    sessions
-  }
-
-  if (declared_sessions) {
-    ledgr_availability_require_coverage(
-      list(sessions = availability_sessions),
-      ledgr_snapshot_bar_range(con, snapshot_id, start_ts_utc, end_ts_utc)
-    )
-  }
+  # The supplied substrate was prepared, with its declared-session coverage
+  # check, over a range containing this run's (holistic A H4, B H7); the
+  # runner checks only that it belongs to this snapshot, policy, universe
+  # and history range.
+  availability_sessions <- history_substrate$sessions
+  continuation <- ledgr_availability_continuation(availability_sessions, final_execution_ts_utc)
+  if (!is.null(continuation)) history_end_ts_utc <- continuation$close
+  ledgr_history_substrate_validate_owner(
+    history_substrate,
+    snapshot_hash = snapshot_hash_for_features,
+    history_policy = history_policy,
+    instrument_ids = instrument_ids,
+    required_start = as.POSIXct(ledgr_run_snapshot_history_start(con, snapshot_id), tz = "UTC"),
+    required_end = history_end_ts_utc
+  )
   calendar <- ledgr_availability_run_calendar(
     list(sessions = availability_sessions),
     start_ts_utc,
@@ -470,16 +446,7 @@ ledgr_run_fold_impl <- function(config,
   pulses <- calendar$pulses
   pulses_posix <- calendar$pulses_posix
   pulses_iso <- calendar$pulses_iso
-  history_axis <- if (is.null(history_substrate)) {
-    history_start <- ledgr_run_snapshot_history_start(con, snapshot_id)
-    ledgr_availability_calendar(
-      list(sessions = availability_sessions),
-      as.POSIXct(history_start, tz = "UTC"),
-      history_end_ts_utc
-    )$pulses_posix
-  } else {
-    history_substrate$axis
-  }
+  history_axis <- history_substrate$axis
 
   terminal_completion <- if (is_resume) {
     ledgr_run_completion_read(
@@ -583,50 +550,6 @@ ledgr_run_fold_impl <- function(config,
   run_feature_series <- NULL
   run_feature_matrix <- NULL
   runtime_projection <- NULL
-  if (is.null(history_substrate)) {
-      preparation_start <- history_axis[[1L]]
-      preparation_end <- history_axis[[length(history_axis)]]
-      start_iso <- ledgr_normalize_ts_utc(preparation_start)
-      end_iso <- ledgr_normalize_ts_utc(preparation_end)
-      start_ts <- as.POSIXct(start_iso, tz = "UTC", format = "%Y-%m-%dT%H:%M:%SZ")
-      end_ts <- as.POSIXct(end_iso, tz = "UTC", format = "%Y-%m-%dT%H:%M:%SZ")
-      ids_sql <- paste(DBI::dbQuoteString(con, instrument_ids), collapse = ", ")
-      bars_all <- DBI::dbGetQuery(
-        con,
-        paste0(
-          "SELECT instrument_id, ts_utc, open, high, low, close, volume, ",
-          "CAST('NONE' AS TEXT) AS gap_type, ",
-          "CAST(FALSE AS BOOLEAN) AS is_synthetic ",
-          "FROM snapshot_bars ",
-          "WHERE snapshot_id = ? ",
-          "AND instrument_id IN (", ids_sql, ") ",
-          "AND ts_utc >= ? AND ts_utc <= ? ",
-          "ORDER BY instrument_id, ts_utc"
-        ),
-        params = list(snapshot_id, start_ts, end_ts)
-      )
-      if (nrow(bars_all) == 0) {
-        fail_run("No bars found for feature hydration.", class = "ledgr_missing_bars")
-      }
-      availability_config <- ledgr_execution_provider_config_from_config(
-        cfg,
-        if (declared_sessions) "declared_sessions" else "bar_native"
-      )
-      availability_config$history_policy <- history_policy
-      history_substrate <- ledgr_history_substrate(
-        bars = bars_all,
-        instrument_ids = instrument_ids,
-        axis = history_axis,
-        availability_data = availability_data,
-        availability_config = availability_config,
-        snapshot_hash = snapshot_hash_for_features,
-        source_start_utc = as.POSIXct(history_start, tz = "UTC"),
-        clock_kind = if (declared_sessions) "declared_sessions" else "bar_native"
-      )
-      ledgr_history_substrate_require_rectangular(history_substrate)
-  }
-
-  bars_mat <- history_substrate$bars
   feature_engine_version <- ledgr_feature_engine_version()
   if (length(feature_defs) > 0) {
     def_ids <- vapply(feature_defs, function(d) d$id, character(1))

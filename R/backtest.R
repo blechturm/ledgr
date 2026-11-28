@@ -1,7 +1,7 @@
 ledgr_run_config <- function(config,
                              run_id = NULL,
                              metric_context = NULL,
-                             history_substrate = NULL) {
+                             history_substrate) {
   control <- list()
   if (is.list(config) &&
     is.list(config$engine) &&
