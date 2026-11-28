@@ -1,116 +1,20 @@
 # ledgr-test-file-profile: review
 
-testthat::test_that("[LTB-0278] fold state and stop results have one closed typed shape", {
-  # LDG-3164 (decision 10, categories 1 and 5): the fold state is built from
-  # a typed lot book, and positions are the unnamed run-axis vector the book
-  # defines (Synthesis 3.1).
-  book_aaa <- ledgr_lot_opening(ledgr_lot_book(2L), 1L, 1, 10)$book
-  book_one <- ledgr_lot_opening(ledgr_lot_book(1L), 1L, 1, 10)$book
-  state <- ledgr_fold_state_new(
-    cash = 100,
-    positions = c(1, 0),
-    lot_state = book_aaa,
-    strategy_state = list(month = "2026-10"),
-    state_axis = c("AAA", "BBB"),
-    event_seq = 3L
-  )
-  testthat::expect_true(is.environment(state))
-  testthat::expect_true(environmentIsLocked(state))
-  testthat::expect_setequal(ls(state, all.names = TRUE), .ledgr_fold_state_slots)
-  testthat::expect_false(any(vapply(
-    mget(.ledgr_fold_state_slots, envir = state, inherits = FALSE),
-    is.data.frame,
-    logical(1L)
-  )))
-  state$cash <- 90
-  testthat::expect_identical(state$cash, 90)
-  testthat::expect_error(state$undeclared <- 1, "locked environment")
-  testthat::expect_error(
-    ledgr_fold_state_new(
-      cash = 100,
-      positions = 1,
-      lot_state = book_one,
-      strategy_state = data.frame(value = 1)
-    ),
-    class = "ledgr_internal_error"
-  )
-  testthat::expect_error(
-    ledgr_fold_state_new(
-      cash = 100,
-      positions = 1,
-      lot_state = book_one,
-      strategy_state = 5
-    ),
-    class = "ledgr_internal_error"
-  )
-  # LDG-3168 (decision 10, categories 1 and 5): the fold-owned equity record
-  # replaces the accumulator (Synthesis 3.6). It keeps the appended facts in
-  # order, hands out only its valued prefix and refuses a write beyond its
-  # capacity with the same class.
-  facts <- ledgr_fold_equity_record(2L)
-  facts <- ledgr_fold_equity_append(facts, 1, 100, 0, 0, 0)
-  testthat::expect_identical(ledgr_fold_equity_prefix(facts)$cash, 100)
-  facts <- ledgr_fold_equity_append(facts, 2, 101, 0, 0, 0)
-  testthat::expect_identical(
-    ledgr_fold_equity_prefix(facts)[c("ts", "cash")],
-    list(ts = c(1, 2), cash = c(100, 101))
-  )
-  testthat::expect_error(
-    ledgr_fold_equity_append(facts, 3, 102, 0, 0, 0),
-    class = "ledgr_internal_error"
-  )
-  # Inverted by LDG-3164: unnamed run-axis positions are the carrier shape;
-  # named positions and positions of the wrong length are refused.
-  testthat::expect_no_error(
-    ledgr_fold_state_new(
-      cash = 100,
-      positions = unname(c(AAA = 1)),
-      lot_state = book_one
-    )
-  )
-  testthat::expect_error(
-    ledgr_fold_state_new(
-      cash = 100,
-      positions = c(AAA = 1),
-      lot_state = book_one
-    ),
-    class = "ledgr_internal_error"
-  )
-  testthat::expect_error(
-    ledgr_fold_state_new(
-      cash = 100,
-      positions = c(1, 0),
-      lot_state = book_one
-    ),
-    class = "ledgr_internal_error"
-  )
-
-  # LDG-3168 (category 1): the stop's diagnostics are a typed block of the
-  # staging schema instead of a list of segments.
-  stop <- ledgr_fold_stop_result(
-    status = "INCOMPLETE",
-    reason_code = "risk_mark_unavailable",
-    affected_instrument_ids = "AAA",
-    affected_exposure = list(value = 10),
-    diagnostics = ledgr_fold_diagnostic_rows(list(n = 1L, stage = "risk"), 0),
-    counts_processed = TRUE
-  )
-  testthat::expect_true(ledgr_is_fold_stop_result(stop))
-  testthat::expect_identical(
-    names(stop),
-    c(
-      "status", "reason_code", "affected_instrument_ids",
-      "affected_exposure", "diagnostics", "counts_processed"
-    )
-  )
-  testthat::expect_true(stop$counts_processed)
-  testthat::expect_error(
-    ledgr_fold_stop_result("INCOMPLETE", NA_character_),
-    class = "ledgr_internal_error"
-  )
-})
+# LDG-3291 row R043 (amendment_ws48 (3), LR-17, LR-30): the block
+# "[LTB-0278] fold state and stop results have one closed typed shape"
+# retired whole. Its subjects were the old fold's locked state environment,
+# its equity accumulator and ledgr_fold_stop_result(), deleted with the old
+# fold; the state and equity refusals retire under LR-17 and LR-30. Each
+# stop applying once is witnessed by R172, and the stages' state by the
+# rebuilt LTB-0279 below. Claims-registry entry LCL-0276 retires with it.
 
 testthat::test_that("[LTB-0279] fold phase ownership rejects structural boundary drift", {
+  # LDG-3291 rows R044 and R196 (amendment_test_inventory (5)): the checker
+  # is rebuilt on the lean stages' read and write sets, including writes made
+  # through the envelope's helper closures (holistic B H12), with an
+  # allowed-writes table per stage and the service-owner rules mapped to the
+  # lean call sites. The 13 mutation kinds are lean fixtures: each is the
+  # switched envelope (R/fold-loop.R) with one defect, and each is caught.
   repository <- ledgr_test_source_root()
   checker_path <- file.path(repository, "tools", "check-fold-phase-contract.R")
   testthat::expect_true(file.exists(checker_path))
@@ -118,76 +22,130 @@ testthat::test_that("[LTB-0279] fold phase ownership rejects structural boundary
   sys.source(checker_path, envir = checker_env)
   testthat::expect_silent(checker_env$ledgr_fold_phase_check(repository))
 
-  check_fixture <- function(lines) {
+  paths <- list.files(file.path(repository, "R"), pattern = "\\.R$", full.names = TRUE)
+  envelope <- checker_env$ledgr_fold_phase_function_sources(paths)$ledgr_fold_envelope_plain
+  testthat::expect_false(is.null(envelope))
+  # The check is not vacuous: every stage is present with its read and
+  # write sets, and the writes made through helpers are attributed.
+  sets <- checker_env$ledgr_fold_phase_stage_sets(paths)
+  testthat::expect_identical(sets$stage, checker_env$ledgr_fold_phase_stages)
+  writes <- stats::setNames(strsplit(sets$writes, " ", fixed = TRUE), sets$stage)
+  testthat::expect_true(all(c("cash", "pos", "book", "position_facts") %in% writes$p1_value))
+  testthat::expect_true(all(c("dr", "nd", "szr", "nsz") %in% writes$p2_decide))
+  testthat::expect_true(all(c("dr", "nd") %in% writes$p3_plan))
+  testthat::expect_true(all(c("dr", "nd", "fl", "nf") %in% writes$p4_apply))
+  testthat::expect_true(all(lengths(strsplit(sets$reads, " ", fixed = TRUE)) > 0L))
+
+  check_fixture <- function(fn) {
     path <- tempfile(fileext = ".R")
     on.exit(unlink(path), add = TRUE)
-    writeLines(lines, path)
+    writeLines(c("ledgr_fold_envelope_plain <-", deparse(fn, width.cutoff = 500L)), path)
     checker_env$ledgr_fold_phase_source_findings(path)
   }
-  base_stages <- c(
-    "ledgr_fold_stage_observe_settle <- function(fold_state, services, pulse_idx) NULL",
-    "ledgr_fold_stage_decide <- function(fold_state, services, pulse_idx) NULL",
-    "ledgr_fold_stage_plan <- function(fold_state, services, pulse_idx) NULL",
-    "ledgr_fold_stage_apply <- function(fold_state, services, pulse_idx) NULL",
-    "ledgr_fold_stage_commit <- function(fold_state, services, pulse_idx) NULL"
-  )
+  # The closure `name` of the envelope, edited by f(closure).
+  in_closure <- function(fn, name, f) {
+    body <- fn[[3L]]
+    hit <- 0L
+    for (k in seq_along(body)[-1L]) {
+      s <- body[[k]]
+      if (is.call(s) && identical(s[[1L]], as.name("<-")) && identical(s[[2L]], as.name(name))) {
+        body[[k]][[3L]] <- f(s[[3L]])
+        hit <- hit + 1L
+      }
+    }
+    stopifnot(hit == 1L)
+    fn[[3L]] <- body
+    fn
+  }
+  prepend <- function(fn, name, stmt) {
+    in_closure(fn, name, function(cl) {
+      cl[[3L]] <- as.call(c(list(as.name("{")), list(stmt), as.list(cl[[3L]])[-1L]))
+      cl
+    })
+  }
+  # Every subexpression identical to `old` (exactly one) replaced by `new`.
+  replace_expr <- function(fn, old, new) {
+    hits <- 0L
+    walk <- function(x) {
+      if (identical(x, old)) {
+        hits <<- hits + 1L
+        return(new)
+      }
+      if (is.call(x)) for (k in seq_along(x)) {
+        v <- x[[k]]
+        if (!missing(v) && !is.null(v)) x[[k]] <- walk(v)
+      }
+      x
+    }
+    out <- walk(fn)
+    stopifnot(hits == 1L)
+    out
+  }
+  testthat::expect_identical(check_fixture(envelope), character())
+  p4p5 <- ledgr_test_probe_strip(quote({
+    n_fill <- p4_apply(i, v1, v2, v3$batch)
+    p5_commit(i, v1, v2, v3$batch, n_fill)
+  }))
+  loop_body <- ledgr_test_probe_strip(quote({
+    v1 <- p1_value(i)
+    if (v1$stop) break
+    v2 <- p2_decide(i, v1)
+    if (v2$stop) break
+    v3 <- p3_plan(i, v1, v2)
+    if (v3$stop) break
+    n_fill <- p4_apply(i, v1, v2, v3$batch)
+    p5_commit(i, v1, v2, v3$batch, n_fill)
+    if (!e_advance()) break
+  }))
+  edit_loop <- function(stmts) replace_expr(envelope, loop_body, as.call(c(list(as.name("{")), stmts)))
+  loop_stmts <- as.list(loop_body)[-1L]
   mutations <- list(
-    data_frame_argument = "ledgr_fold_stage_decide <- function(fold_state, services, bars) NULL",
-    data_frame_slot = "ledgr_fold_stage_decide <- function(fold_state, services) fold_state$cash <- data.frame(x = 1)",
-    second_mutable_aggregate = "ledgr_fold_stage_decide <- function(fold_state, services) state_copy <- fold_state",
-    ctx_references_carrier = "ledgr_fold_stage_decide <- function(fold_state, services) ctx$private <- fold_state",
-    slot_owner = "ledgr_fold_stage_decide <- function(fold_state, services) fold_state$cash <- 1",
-    service_owner = "ledgr_fold_stage_decide <- function(fold_state, services) valuation_state$advance(1)",
-    history_service_owner =
-      "ledgr_fold_stage_decide <- function(fold_state, services) services$history_reader$bars(1)",
-    substrate_reference =
-      "ledgr_fold_stage_decide <- function(fold_state, services) services$history_substrate$bars",
-    duplicated_inline_stage_body = c(
-      base_stages,
-      "ledgr_fold_envelope <- function(execution, output_handler) output_handler$write_fill_events(data.frame())"
-    ),
-    environment_vector_write =
-      "ledgr_fold_stage_apply <- function(fold_state, services) fold_state$positions[[1L]] <- 1",
-    returned_data_frame =
-      "ledgr_fold_stage_decide <- function(fold_state, services) list(value = data.frame(x = 1))",
-    stage_call_count = c(
-      base_stages,
-      "ledgr_fold_envelope <- function(execution, output_handler) { ledgr_fold_stage_observe_settle(); ledgr_fold_stage_decide(); ledgr_fold_stage_plan(); ledgr_fold_stage_apply() }"
-    ),
-    stage_call_order = c(
-      base_stages,
-      "ledgr_fold_envelope <- function(execution, output_handler) { ledgr_fold_stage_decide(); ledgr_fold_stage_observe_settle(); ledgr_fold_stage_plan(); ledgr_fold_stage_apply(); ledgr_fold_stage_commit() }"
-    ),
-    envelope_slot_owner = c(
-      base_stages,
-      "ledgr_fold_envelope <- function(execution, output_handler) { fold_state$cash <- 1; ledgr_fold_stage_observe_settle(); ledgr_fold_stage_decide(); ledgr_fold_stage_plan(); ledgr_fold_stage_apply(); ledgr_fold_stage_commit() }"
-    )
+    data_frame_argument = in_closure(envelope, "p2_decide", function(cl) {
+      cl[[2L]] <- as.pairlist(alist(i = , v1 = , bars = ))
+      cl
+    }),
+    data_frame_slot = prepend(envelope, "p4_apply", quote(fl <<- data.frame(x = 1))),
+    second_mutable_aggregate = prepend(envelope, "p2_decide", quote(state_copy <- new.env())),
+    ctx_references_carrier = prepend(envelope, "p2_decide", quote(ctx$private <- live)),
+    slot_owner = prepend(envelope, "p2_decide", quote(cash <<- 1)),
+    service_owner = prepend(envelope, "p2_decide", quote(ledgr_marks_pulse(provider, marks_state$state, i, pulses_posix[[i]], pos, ids))),
+    history_service_owner = prepend(envelope, "p3_plan", quote(history_reader$view(i))),
+    substrate_reference = prepend(envelope, "p3_plan", quote(planes <- substrate$bars)),
+    duplicated_inline_stage_body = edit_loop(c(loop_stmts[1:3],
+      list(quote(ledgr_call_strategy_fn(strategy_fn, NULL, strategy_params, strategy_signature))), loop_stmts[-(1:3)])),
+    environment_vector_write = prepend(envelope, "p4_apply", quote(collapse::setv(pos, 1L, 1))),
+    returned_data_frame = in_closure(envelope, "p3_plan", function(cl) {
+      b <- as.list(cl[[3L]])
+      b[[length(b)]] <- quote(list(batch = data.frame(x = 1), stop = FALSE))
+      cl[[3L]] <- as.call(b)
+      cl
+    }),
+    stage_call_count = edit_loop(loop_stmts[-8L]),
+    stage_call_order = edit_loop(c(loop_stmts[1:6], loop_stmts[[8L]], loop_stmts[[7L]], loop_stmts[-(1:8)])),
+    envelope_slot_owner = prepend(envelope, "run_loop", quote(cash <<- 1))
   )
   for (kind in names(mutations)) {
     findings <- check_fixture(mutations[[kind]])
-    expected_kind <- if (identical(kind, "history_service_owner")) {
-      "service_owner"
-    } else {
-      kind
-    }
-    testthat::expect_true(
-      any(startsWith(findings, paste0(expected_kind, ":"))),
-      info = kind
-    )
+    expected_kind <- if (identical(kind, "history_service_owner")) "service_owner" else kind
+    testthat::expect_true(any(startsWith(findings, paste0(expected_kind, ":"))), info = kind)
   }
-  duplicate_findings <- check_fixture(c(
-    base_stages,
-    paste0(
-      "ledgr_fold_envelope <- function(execution, output_handler) { ",
-      "ledgr_fold_stage_observe_settle(); ",
-      "ledgr_fold_stage_decide(); ledgr_fold_stage_decide(); ",
-      "ledgr_fold_stage_plan(); ledgr_fold_stage_apply(); ",
-      "ledgr_fold_stage_commit() }"
-    )
-  ))
-  testthat::expect_true(any(startsWith(
-    duplicate_findings,
-    "stage_call_count:"
-  )))
-
+  # The P4/P5 swap above reaches only the order rule, not the count rule.
+  swapped <- check_fixture(mutations$stage_call_order)
+  testthat::expect_false(any(startsWith(swapped, "stage_call_count:")))
+  testthat::expect_identical(loop_stmts[7:8], as.list(p4p5)[-1L])
+  # A write moved into a helper closure stays visible (B H12): cash written
+  # in loop_add_sizing is a P2 write outside its allowed writes.
+  helper_write <- check_fixture(prepend(envelope, "loop_add_sizing", quote(cash <<- 1)))
+  testthat::expect_true("slot_owner:ledgr_fold_envelope_plain/p2_decide:cash" %in% helper_write)
+  # The alias form of a second mutable aggregate.
+  alias <- check_fixture(prepend(envelope, "p2_decide", quote(state_copy <- live)))
+  testthat::expect_true(any(startsWith(alias, "second_mutable_aggregate:")))
+  # A stage called twice.
+  duplicate_findings <- check_fixture(edit_loop(c(loop_stmts[1:3], loop_stmts[3L], loop_stmts[-(1:3)])))
+  testthat::expect_true(any(startsWith(duplicate_findings, "stage_call_count:")))
+  # No envelope is a finding, never a pass.
+  empty <- tempfile(fileext = ".R")
+  on.exit(unlink(empty), add = TRUE)
+  writeLines("ledgr_other <- function() NULL", empty)
+  testthat::expect_identical(checker_env$ledgr_fold_phase_source_findings(empty), "envelope_missing:ledgr_fold_envelope_plain")
 })
