@@ -49,7 +49,7 @@
 "R/indicator-bundle.R",94,"abort_dynamic","unique(c(class, ""ledgr_invalid_args""))","runtime_class_expression","The class is supplied by a validated caller, wrapper formal, or caught runtime condition and cannot be enumerated at this site."
 "R/indicator-dev.R",70,"stop","stop(err)","base_condition","Base R condition without a ledgr public class-vector element."
 "R/indicator-history.R",25,"abort_dynamic","c(if (isTRUE(contradiction)) ""ledgr_indicator_history_contradiction"", ""ledgr_invalid_indicator_declaration"", ""ledgr_invalid_args"")","runtime_class_expression","The class is supplied by a validated caller, wrapper formal, or caught runtime condition and cannot be enumerated at this site."
-"R/lot-accounting.R",607,"stop","stop(failed$error)","base_condition","Base R condition without a ledgr public class-vector element."
+"R/lot-accounting.R",586,"stop","stop(failed$error)","base_condition","Base R condition without a ledgr public class-vector element."
 "R/output-handler.R",581,"abort_dynamic","class","runtime_class_expression","The class is supplied by a validated caller, wrapper formal, or caught runtime condition and cannot be enumerated at this site."
 "R/output-handler.R",72,"abort_wrapper_dynamic","ledgr_carrier_new(legs, ""leg"", NA_integer_)","runtime_class_expression","The class is supplied by a validated caller, wrapper formal, or caught runtime condition and cannot be enumerated at this site."
 "R/parallel-workers.R",338,"stop","stop(sprintf(""Worker package `%s` is not installed."", .ledgr_worker_package), call. = FALSE)","base_condition","Base R condition without a ledgr public class-vector element."

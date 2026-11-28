@@ -354,30 +354,30 @@
 "R/backtest-config.R",11,"abort_class","ledgr_invalid_args",TRUE,"""ledgr_invalid_args""",TRUE,TRUE,FALSE
 "R/backtest-config.R",115,"abort_class","ledgr_invalid_args",TRUE,"""ledgr_invalid_args""",TRUE,TRUE,FALSE
 "R/backtest-config.R",14,"abort_class","ledgr_invalid_args",TRUE,"""ledgr_invalid_args""",TRUE,TRUE,FALSE
-"R/backtest-config.R",153,"abort_class","ledgr_invalid_args",TRUE,"""ledgr_invalid_args""",TRUE,TRUE,FALSE
-"R/backtest-config.R",156,"abort_class","ledgr_invalid_args",TRUE,"""ledgr_invalid_args""",TRUE,TRUE,FALSE
-"R/backtest-config.R",159,"abort_class","ledgr_invalid_args",TRUE,"""ledgr_invalid_args""",TRUE,TRUE,FALSE
-"R/backtest-config.R",163,"abort_class","ledgr_invalid_args",TRUE,"""ledgr_invalid_args""",TRUE,TRUE,FALSE
-"R/backtest-config.R",166,"abort_class","ledgr_invalid_args",TRUE,"""ledgr_invalid_args""",TRUE,TRUE,FALSE
+"R/backtest-config.R",154,"abort_class","ledgr_invalid_args",TRUE,"""ledgr_invalid_args""",TRUE,TRUE,FALSE
+"R/backtest-config.R",157,"abort_class","ledgr_invalid_args",TRUE,"""ledgr_invalid_args""",TRUE,TRUE,FALSE
+"R/backtest-config.R",160,"abort_class","ledgr_invalid_args",TRUE,"""ledgr_invalid_args""",TRUE,TRUE,FALSE
+"R/backtest-config.R",164,"abort_class","ledgr_invalid_args",TRUE,"""ledgr_invalid_args""",TRUE,TRUE,FALSE
+"R/backtest-config.R",167,"abort_class","ledgr_invalid_args",TRUE,"""ledgr_invalid_args""",TRUE,TRUE,FALSE
 "R/backtest-config.R",17,"abort_class","ledgr_invalid_args",TRUE,"""ledgr_invalid_args""",TRUE,TRUE,FALSE
-"R/backtest-config.R",173,"abort_class","ledgr_invalid_args",TRUE,"""ledgr_invalid_args""",TRUE,TRUE,FALSE
+"R/backtest-config.R",174,"abort_class","ledgr_invalid_args",TRUE,"""ledgr_invalid_args""",TRUE,TRUE,FALSE
 "R/backtest-config.R",27,"abort_class","ledgr_invalid_args",TRUE,"""ledgr_invalid_args""",TRUE,TRUE,FALSE
-"R/backtest-config.R",343,"abort_class","ledgr_invalid_args",TRUE,"""ledgr_invalid_args""",TRUE,TRUE,FALSE
-"R/backtest-config.R",347,"abort_class","ledgr_invalid_args",TRUE,"""ledgr_invalid_args""",TRUE,TRUE,FALSE
-"R/backtest-config.R",351,"abort_class","ledgr_invalid_args",TRUE,"""ledgr_invalid_args""",TRUE,TRUE,FALSE
-"R/backtest-config.R",365,"abort_class","ledgr_invalid_args",TRUE,"""ledgr_invalid_args""",TRUE,TRUE,FALSE
-"R/backtest-config.R",369,"abort_class","ledgr_invalid_args",TRUE,"""ledgr_invalid_args""",TRUE,TRUE,FALSE
-"R/backtest-config.R",373,"abort_class","ledgr_invalid_args",TRUE,"""ledgr_invalid_args""",TRUE,TRUE,FALSE
-"R/backtest-config.R",391,"abort_class","ledgr_invalid_args",TRUE,"""ledgr_invalid_args""",TRUE,TRUE,FALSE
-"R/backtest-config.R",394,"abort_class","ledgr_invalid_args",TRUE,"""ledgr_invalid_args""",TRUE,TRUE,FALSE
-"R/backtest-config.R",454,"abort_class","ledgr_invalid_config",TRUE,"c(""ledgr_invalid_opening"", ""ledgr_invalid_config"")",TRUE,TRUE,FALSE
-"R/backtest-config.R",454,"abort_class","ledgr_invalid_opening",TRUE,"c(""ledgr_invalid_opening"", ""ledgr_invalid_config"")",TRUE,TRUE,FALSE
-"R/backtest-config.R",471,"abort_class","ledgr_invalid_config",TRUE,"c(""ledgr_invalid_opening"", ""ledgr_invalid_config"")",TRUE,TRUE,FALSE
-"R/backtest-config.R",471,"abort_class","ledgr_invalid_opening",TRUE,"c(""ledgr_invalid_opening"", ""ledgr_invalid_config"")",TRUE,TRUE,FALSE
-"R/backtest-config.R",495,"abort_class","ledgr_invalid_config",TRUE,"c(""ledgr_invalid_opening"", ""ledgr_invalid_config"")",TRUE,TRUE,FALSE
-"R/backtest-config.R",495,"abort_class","ledgr_invalid_opening",TRUE,"c(""ledgr_invalid_opening"", ""ledgr_invalid_config"")",TRUE,TRUE,FALSE
-"R/backtest-config.R",520,"abort_class","ledgr_invalid_config",TRUE,"c(""ledgr_invalid_opening"", ""ledgr_invalid_config"")",TRUE,TRUE,FALSE
-"R/backtest-config.R",520,"abort_class","ledgr_invalid_opening",TRUE,"c(""ledgr_invalid_opening"", ""ledgr_invalid_config"")",TRUE,TRUE,FALSE
+"R/backtest-config.R",344,"abort_class","ledgr_invalid_args",TRUE,"""ledgr_invalid_args""",TRUE,TRUE,FALSE
+"R/backtest-config.R",348,"abort_class","ledgr_invalid_args",TRUE,"""ledgr_invalid_args""",TRUE,TRUE,FALSE
+"R/backtest-config.R",352,"abort_class","ledgr_invalid_args",TRUE,"""ledgr_invalid_args""",TRUE,TRUE,FALSE
+"R/backtest-config.R",366,"abort_class","ledgr_invalid_args",TRUE,"""ledgr_invalid_args""",TRUE,TRUE,FALSE
+"R/backtest-config.R",370,"abort_class","ledgr_invalid_args",TRUE,"""ledgr_invalid_args""",TRUE,TRUE,FALSE
+"R/backtest-config.R",374,"abort_class","ledgr_invalid_args",TRUE,"""ledgr_invalid_args""",TRUE,TRUE,FALSE
+"R/backtest-config.R",392,"abort_class","ledgr_invalid_args",TRUE,"""ledgr_invalid_args""",TRUE,TRUE,FALSE
+"R/backtest-config.R",395,"abort_class","ledgr_invalid_args",TRUE,"""ledgr_invalid_args""",TRUE,TRUE,FALSE
+"R/backtest-config.R",455,"abort_class","ledgr_invalid_config",TRUE,"c(""ledgr_invalid_opening"", ""ledgr_invalid_config"")",TRUE,TRUE,FALSE
+"R/backtest-config.R",455,"abort_class","ledgr_invalid_opening",TRUE,"c(""ledgr_invalid_opening"", ""ledgr_invalid_config"")",TRUE,TRUE,FALSE
+"R/backtest-config.R",472,"abort_class","ledgr_invalid_config",TRUE,"c(""ledgr_invalid_opening"", ""ledgr_invalid_config"")",TRUE,TRUE,FALSE
+"R/backtest-config.R",472,"abort_class","ledgr_invalid_opening",TRUE,"c(""ledgr_invalid_opening"", ""ledgr_invalid_config"")",TRUE,TRUE,FALSE
+"R/backtest-config.R",496,"abort_class","ledgr_invalid_config",TRUE,"c(""ledgr_invalid_opening"", ""ledgr_invalid_config"")",TRUE,TRUE,FALSE
+"R/backtest-config.R",496,"abort_class","ledgr_invalid_opening",TRUE,"c(""ledgr_invalid_opening"", ""ledgr_invalid_config"")",TRUE,TRUE,FALSE
+"R/backtest-config.R",521,"abort_class","ledgr_invalid_config",TRUE,"c(""ledgr_invalid_opening"", ""ledgr_invalid_config"")",TRUE,TRUE,FALSE
+"R/backtest-config.R",521,"abort_class","ledgr_invalid_opening",TRUE,"c(""ledgr_invalid_opening"", ""ledgr_invalid_config"")",TRUE,TRUE,FALSE
 "R/backtest-config.R",62,"abort_class","ledgr_invalid_args",TRUE,"""ledgr_invalid_args""",TRUE,TRUE,FALSE
 "R/backtest-config.R",77,"abort_class","ledgr_invalid_args",TRUE,"""ledgr_invalid_args""",TRUE,TRUE,FALSE
 "R/backtest-config.R",8,"abort_class","ledgr_invalid_args",TRUE,"""ledgr_invalid_args""",TRUE,TRUE,FALSE
@@ -1193,7 +1193,7 @@
 "R/indicator.R",490,"abort_class","ledgr_invalid_args",TRUE,"""ledgr_invalid_args""",TRUE,TRUE,FALSE
 "R/indicator.R",506,"abort_class","ledgr_invalid_args",TRUE,"""ledgr_invalid_args""",TRUE,TRUE,FALSE
 "R/indicator.R",537,"abort_class","ledgr_invalid_args",TRUE,"""ledgr_invalid_args""",TRUE,TRUE,FALSE
-"R/internal-debug.R",20,"abort_class","ledgr_invalid_internal_debug",TRUE,"""ledgr_invalid_internal_debug""",FALSE,FALSE,FALSE
+"R/internal-debug.R",20,"abort_class","ledgr_invalid_internal_debug",TRUE,"""ledgr_invalid_internal_debug""",TRUE,TRUE,FALSE
 "R/ledger-writer.R",36,"abort_class","ledgr_invalid_fill_intent",TRUE,"""ledgr_invalid_fill_intent""",TRUE,TRUE,FALSE
 "R/lot-accounting.R",143,"abort_class","ledgr_invalid_state",TRUE,"c(""ledgr_lot_state_invariant"", ""ledgr_invalid_state"")",TRUE,TRUE,FALSE
 "R/lot-accounting.R",143,"abort_class","ledgr_lot_state_invariant",TRUE,"c(""ledgr_lot_state_invariant"", ""ledgr_invalid_state"")",TRUE,TRUE,FALSE
@@ -1201,21 +1201,21 @@
 "R/lot-accounting.R",156,"abort_class","ledgr_lot_state_invariant",TRUE,"c(""ledgr_lot_state_invariant"", ""ledgr_invalid_state"")",TRUE,TRUE,FALSE
 "R/lot-accounting.R",181,"abort_class","ledgr_invalid_state",TRUE,"c(""ledgr_lot_state_invariant"", ""ledgr_invalid_state"")",TRUE,TRUE,FALSE
 "R/lot-accounting.R",181,"abort_class","ledgr_lot_state_invariant",TRUE,"c(""ledgr_lot_state_invariant"", ""ledgr_invalid_state"")",TRUE,TRUE,FALSE
-"R/lot-accounting.R",324,"abort_class","ledgr_invalid_state",TRUE,"c(""ledgr_lot_state_invariant"", ""ledgr_invalid_state"")",TRUE,TRUE,FALSE
-"R/lot-accounting.R",324,"abort_class","ledgr_lot_state_invariant",TRUE,"c(""ledgr_lot_state_invariant"", ""ledgr_invalid_state"")",TRUE,TRUE,FALSE
-"R/lot-accounting.R",376,"abort_class","ledgr_invalid_state",TRUE,"c(""ledgr_lot_state_invariant"", ""ledgr_invalid_state"")",TRUE,TRUE,FALSE
-"R/lot-accounting.R",376,"abort_class","ledgr_lot_state_invariant",TRUE,"c(""ledgr_lot_state_invariant"", ""ledgr_invalid_state"")",TRUE,TRUE,FALSE
-"R/lot-accounting.R",474,"abort_class","ledgr_invalid_lot_fill",TRUE,"""ledgr_invalid_lot_fill""",TRUE,TRUE,FALSE
-"R/lot-accounting.R",478,"abort_class","ledgr_invalid_state",TRUE,"c(""ledgr_lot_state_invariant"", ""ledgr_invalid_state"")",TRUE,TRUE,FALSE
-"R/lot-accounting.R",478,"abort_class","ledgr_lot_state_invariant",TRUE,"c(""ledgr_lot_state_invariant"", ""ledgr_invalid_state"")",TRUE,TRUE,FALSE
-"R/lot-accounting.R",491,"abort_class","ledgr_invalid_lot_fill",TRUE,"""ledgr_invalid_lot_fill""",TRUE,TRUE,FALSE
-"R/lot-accounting.R",607,"stop","",FALSE,"stop(failed$error)",FALSE,FALSE,FALSE
-"R/lot-accounting.R",618,"abort_wrapper_class","ledgr_invalid_accounting_event",TRUE,"ledgr_accounting_event_error(""Accounting event metadata must provide finite cash_delta and position_delta values."", ""ledgr_invalid_ledger_meta"")",TRUE,TRUE,FALSE
-"R/lot-accounting.R",618,"abort_wrapper_class","ledgr_invalid_ledger_meta",TRUE,"ledgr_accounting_event_error(""Accounting event metadata must provide finite cash_delta and position_delta values."", ""ledgr_invalid_ledger_meta"")",TRUE,TRUE,FALSE
-"R/lot-accounting.R",632,"abort_class","ledgr_internal_error",TRUE,"""ledgr_internal_error""",FALSE,FALSE,TRUE
-"R/lot-accounting.R",744,"abort_class","ledgr_invalid_lot_fill",TRUE,"""ledgr_invalid_lot_fill""",TRUE,TRUE,FALSE
-"R/lot-accounting.R",932,"abort_wrapper_class","ledgr_invalid_accounting_event",TRUE,"ledgr_accounting_event_error(""DISPOSITION realized model PnL does not match canonical FIFO realization."", ""ledgr_invalid_ledger_meta"")",TRUE,TRUE,FALSE
-"R/lot-accounting.R",932,"abort_wrapper_class","ledgr_invalid_ledger_meta",TRUE,"ledgr_accounting_event_error(""DISPOSITION realized model PnL does not match canonical FIFO realization."", ""ledgr_invalid_ledger_meta"")",TRUE,TRUE,FALSE
+"R/lot-accounting.R",303,"abort_class","ledgr_invalid_state",TRUE,"c(""ledgr_lot_state_invariant"", ""ledgr_invalid_state"")",TRUE,TRUE,FALSE
+"R/lot-accounting.R",303,"abort_class","ledgr_lot_state_invariant",TRUE,"c(""ledgr_lot_state_invariant"", ""ledgr_invalid_state"")",TRUE,TRUE,FALSE
+"R/lot-accounting.R",355,"abort_class","ledgr_invalid_state",TRUE,"c(""ledgr_lot_state_invariant"", ""ledgr_invalid_state"")",TRUE,TRUE,FALSE
+"R/lot-accounting.R",355,"abort_class","ledgr_lot_state_invariant",TRUE,"c(""ledgr_lot_state_invariant"", ""ledgr_invalid_state"")",TRUE,TRUE,FALSE
+"R/lot-accounting.R",453,"abort_class","ledgr_invalid_lot_fill",TRUE,"""ledgr_invalid_lot_fill""",TRUE,TRUE,FALSE
+"R/lot-accounting.R",457,"abort_class","ledgr_invalid_state",TRUE,"c(""ledgr_lot_state_invariant"", ""ledgr_invalid_state"")",TRUE,TRUE,FALSE
+"R/lot-accounting.R",457,"abort_class","ledgr_lot_state_invariant",TRUE,"c(""ledgr_lot_state_invariant"", ""ledgr_invalid_state"")",TRUE,TRUE,FALSE
+"R/lot-accounting.R",470,"abort_class","ledgr_invalid_lot_fill",TRUE,"""ledgr_invalid_lot_fill""",TRUE,TRUE,FALSE
+"R/lot-accounting.R",586,"stop","",FALSE,"stop(failed$error)",FALSE,FALSE,FALSE
+"R/lot-accounting.R",597,"abort_wrapper_class","ledgr_invalid_accounting_event",TRUE,"ledgr_accounting_event_error(""Accounting event metadata must provide finite cash_delta and position_delta values."", ""ledgr_invalid_ledger_meta"")",TRUE,TRUE,FALSE
+"R/lot-accounting.R",597,"abort_wrapper_class","ledgr_invalid_ledger_meta",TRUE,"ledgr_accounting_event_error(""Accounting event metadata must provide finite cash_delta and position_delta values."", ""ledgr_invalid_ledger_meta"")",TRUE,TRUE,FALSE
+"R/lot-accounting.R",611,"abort_class","ledgr_internal_error",TRUE,"""ledgr_internal_error""",FALSE,FALSE,TRUE
+"R/lot-accounting.R",723,"abort_class","ledgr_invalid_lot_fill",TRUE,"""ledgr_invalid_lot_fill""",TRUE,TRUE,FALSE
+"R/lot-accounting.R",911,"abort_wrapper_class","ledgr_invalid_accounting_event",TRUE,"ledgr_accounting_event_error(""DISPOSITION realized model PnL does not match canonical FIFO realization."", ""ledgr_invalid_ledger_meta"")",TRUE,TRUE,FALSE
+"R/lot-accounting.R",911,"abort_wrapper_class","ledgr_invalid_ledger_meta",TRUE,"ledgr_accounting_event_error(""DISPOSITION realized model PnL does not match canonical FIFO realization."", ""ledgr_invalid_ledger_meta"")",TRUE,TRUE,FALSE
 "R/metric-context.R",228,"abort_class","ledgr_invalid_args",TRUE,"c(""ledgr_missing_metric_context"", ""ledgr_invalid_args"")",TRUE,TRUE,FALSE
 "R/metric-context.R",228,"abort_class","ledgr_missing_metric_context",TRUE,"c(""ledgr_missing_metric_context"", ""ledgr_invalid_args"")",TRUE,TRUE,FALSE
 "R/metric-context.R",251,"abort_class","ledgr_invalid_args",TRUE,"c(""ledgr_missing_metric_context"", ""ledgr_invalid_args"")",TRUE,TRUE,FALSE
@@ -1266,7 +1266,7 @@
 "R/parallel-workers.R",131,"abort_class","ledgr_parallel_error",TRUE,"c(""ledgr_invalid_worker_dependencies"", ""ledgr_parallel_error"")",TRUE,TRUE,FALSE
 "R/parallel-workers.R",149,"abort_class","ledgr_parallel_error",TRUE,"c(""ledgr_parallel_worker_package_missing"", ""ledgr_parallel_error"")",TRUE,TRUE,FALSE
 "R/parallel-workers.R",149,"abort_class","ledgr_parallel_worker_package_missing",TRUE,"c(""ledgr_parallel_worker_package_missing"", ""ledgr_parallel_error"")",TRUE,TRUE,FALSE
-"R/parallel-workers.R",304,"abort_class","ledgr_internal_debug_mismatch",TRUE,"""ledgr_internal_debug_mismatch""",FALSE,FALSE,TRUE
+"R/parallel-workers.R",304,"abort_class","ledgr_internal_debug_mismatch",TRUE,"""ledgr_internal_debug_mismatch""",TRUE,TRUE,TRUE
 "R/parallel-workers.R",33,"abort_class","ledgr_invalid_parallel_backend",TRUE,"c(""ledgr_invalid_parallel_backend"", ""ledgr_parallel_error"")",TRUE,TRUE,FALSE
 "R/parallel-workers.R",33,"abort_class","ledgr_parallel_error",TRUE,"c(""ledgr_invalid_parallel_backend"", ""ledgr_parallel_error"")",TRUE,TRUE,FALSE
 "R/parallel-workers.R",338,"stop","",FALSE,"stop(sprintf(""Worker package `%s` is not installed."", .ledgr_worker_package), call. = FALSE)",FALSE,FALSE,FALSE

@@ -1,7 +1,7 @@
 "family","rows","findings"
 "condition_call_sites",2458,79
-"condition_classes",399,1
+"condition_classes",399,0
 "connections",71,0
-"helpers",2028,5
+"helpers",2027,3
 "run_configs",87,0
 "versions",176,13
