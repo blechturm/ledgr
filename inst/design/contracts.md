@@ -651,6 +651,12 @@ Accepted change pending: [OMS order lifecycle](decisions.md#oms-order-lifecycle)
   refusal; j's own lot refusal comes before any publication check on row j.
   This one refusal stays in production although the generic producer
   accounting check does not (LR-26, narrowing LR-15).
+- A P1 row (a corporate-action posting) whose cash or position delta is not
+  finite (a dividend whose cash overflows, for example) refuses when P1
+  accepts it, in its pulse's valuation stage, on run and sweep alike, with
+  the same classes and message as a fill row. This refusal also stays in
+  production, so the refusal and its stage do not depend on the internal
+  debug mode (LR-31, narrowing LR-15; v0.2.3 Cut 28 `amendment_ws49b`).
 
 <a id="contract-execution-compiled-accounting"></a>
 ### Compiled Accounting Dispatch
