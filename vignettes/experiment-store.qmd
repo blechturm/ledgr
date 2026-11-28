@@ -172,7 +172,7 @@ a tibble and select the columns you want.
 
 ledgr_run_list(snapshot) |>
   as_tibble() |>
-  select(run_id, label, tags, status, final_equity, execution_mode)
+  select(run_id, label, tags, status, final_equity, pulse_count)
 ```
 
 ## Inspect And Compare
@@ -184,8 +184,8 @@ info <- ledgr_run_info(snapshot, "trend_qty_5")
 info
 ```
 
-`ledgr_run_info()` is the detailed metadata view. It includes execution
-mode, compact telemetry, status, identity hashes, and reproducibility tier. The
+`ledgr_run_info()` is the detailed metadata view. It includes compact
+telemetry, status, identity hashes, and reproducibility tier. The
 hashes identify every input and are the same whenever the same inputs run;
 `Elapsed Sec` describes how this execution went on this machine and can differ
 between otherwise identical runs.
@@ -199,7 +199,7 @@ Useful fields include:
 | `strategy_source_hash`, `strategy_params_hash`, `config_hash` | strategy, parameter, and run-configuration identity |
 | `strategy_schedule`, `schedule_hash` | canonical decision schedule and its identity |
 | `reproducibility_level` | strategy preflight tier recorded with the run |
-| `execution_mode`, `elapsed_sec`, `pulse_count` | execution telemetry |
+| `elapsed_sec`, `pulse_count` | execution telemetry |
 | `decision_pulse_count`, `scheduled_skip_count` | invoked decisions and schedule-controlled skips |
 | `error_msg` | failure diagnostic for non-completed runs |
 
