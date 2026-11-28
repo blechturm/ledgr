@@ -1,0 +1,6 @@
+candidate C:/Users/maxth/ledgr-wt/cut28-lib-final/ledgr; requested debug TRUE; observed .ledgr_debug TRUE
+count runs
+reach runs
+site runs
+witness: 49 rows, 49 pass, 0 fail (22 s)
+controls: 23, informative 8, rejected 8, not rejected 0
