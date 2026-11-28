@@ -1,25 +1,36 @@
 # dev/lean_core
 
-The lean fold core grows here beside the pinned build `d5b3a151` (macro
-WS16). Nothing in `R/` calls this directory, and `dev/` is excluded from the
-package. Authority: `inst/design/ledgr_v0_2_3_spec_packet/lean_core_interface.md`
-(Sections 8, 9, 14 and 17).
+The lean fold core grew here beside a pinned build (macro WS16) until Cut 28
+(workstream 49, the switch) moved it into `R/` as the package's one fold
+engine. The lean files (`fifo.R`, `plan.R`, the loop files) and the loader
+`load.R` are gone from this directory; the mapping from each lean name to
+its package name is
+`parity/evidence/ldg3287/name_map.csv`, and the pre-switch tree is the tag
+`pre-lean-core`. `dev/` is excluded from the package and nothing in `R/`
+calls it.
 
-## Loading
+What stays here is evidence tooling:
 
-```r
-source("dev/lean_core/load.R")
-lean <- lean_core_load("<pinned library>", debug = FALSE)
-```
+- `recorder/` and most `parity/` scripts were written against the pin plus
+  the deleted dev loader. They document how each family was proved and are
+  read with the pre-switch tree (`git show pre-lean-core:<path>`); most do
+  not run on the switched package.
+- The post-switch runners read the installed package: `parity/oracle_candidate.R`
+  runs the workloads on an installed build, and `parity/oracle_check.R`
+  compares its outcomes with the recorded pin outcomes (manifest
+  `parity/evidence/ldg3282`, dispositions `parity/evidence/ldg3285`).
+  Cut 28 evidence is under `parity/evidence/ldg3287/` to `ldg3292/`.
 
-`lean_core_load()` refuses any build but the pin. An installed library must
-hold `LEDGR_INSTALLED_FROM_COMMIT` = `d5b3a151`, and the ledgr namespace must
-load from exactly `<lib>/ledgr`, checked before and after loading. A source
-archive (the test-suite capture) must hold `LEDGR_SOURCE_COMMIT` =
-`d5b3a151`, is loaded with `pkgload`, and must be the namespace's own path.
-Lean files (`dev/lean_core/*.R` except `load.R`) are sourced into one
-environment whose parent is the ledgr namespace; `debug` is stored there as
-`.lean_debug`.
+Authority: `inst/design/ledgr_v0_2_3_spec_packet/lean_core_interface.md`.
+The sections below describe the pre-switch layout and are kept as the
+record of what each family's tooling did.
+
+## Loading (pre-switch, retired)
+
+`lean_core_load(<pinned library>, debug)` sourced the lean files into one
+environment whose parent was the pinned ledgr namespace, refusing any build
+but the pin. It was deleted at the switch; the package's debug mode
+(`LEDGR_INTERNAL_DEBUG`, `R/internal-debug.R`) replaces its `debug` flag.
 
 ## Recorder (LDG-3212)
 
