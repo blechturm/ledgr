@@ -286,14 +286,12 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
   # P1: corporate actions, then valuation at the marks (the close, or on a
   # marked run the valuation state's marks: the valuation stop, the frozen
   # set's rows) and the equity row.
-  # Shared envelope state:
-  #   reads: bars, book, cash, ctx_pos, eq, event_seq, execution, facts_state, hd_all_explicit,
-  #       ids, last_fully_valued, live, marks_state, n, n_done, n_eq, pos, provider, pulse_cols,
-  #       pulses_posix, run_id, state_declaration, status, stop_reason, strategy_state, ts_num.
-  #   writes: ctx_pos, eq, event_seq, hd_all_explicit, last_fully_valued, live, marks_state,
-  #       n_done, n_eq, status, stop_reason, strategy_state.
-  #   environments (written by reference, here or in the helpers it calls): facts_state, live,
-  #       marks_state.
+  # Shared envelope state, including through settle:
+  #   reads: bars, book, cash, ctx_pos, event_seq, execution, facts_state, ids, marks_state, n,
+  #      n_eq, pos, position_facts, projection_idx, provider, pulse_cols, pulses_posix, run_id,
+  #      state_declaration, strategy_state, ts_num.
+  #   writes: book, cash, ctx_pos, eq, event_seq, facts_state, hd_all_explicit, last_fully_valued,
+  #      live, marks_state, n_done, n_eq, pos, position_facts, status, stop_reason, strategy_state.
   p1_value <- function(i) {
     ts <- ts_num[[i]]
     live$cur_ts <- ts
@@ -355,16 +353,15 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
   }
   # P2: a fresh context (Section 19.4), the strategy call, the checks on its
   # output, the risk plan and the short-exposure refusal.
-  # Shared envelope state:
-  #   reads: cash, counts, ctx_pos, facts_state, has_risk, hd_all_explicit, hd_intent, hd_pre,
-  #       hd_sizing, history_reader, ids, ids_attr, ids_ok, live, marks_state, members0, n, pos,
-  #       processed, provider, pulse_notes, pulses_posix, risk_plan, risk_steps, status,
-  #       stop_reason, strategy_fn, strategy_params, strategy_signature,
-  #       substrate, ts_num, view0.
-  #   writes: hd_all_explicit, hd_intent, hd_pre, hd_sizing, live, processed, pulse_notes,
-  #       status, stop_reason.
-  #   environments (written by reference, here or in the helpers it calls): facts_state, live,
-  #       marks_state, pulse_notes.
+  # Shared envelope state, including through pulse_context, loop_add_sizing, loop_add_decisions, feature_fn, schedule_fn, grow:
+  #   reads: bar_axis, bars, book, cash, counts, ctx_pos, dcap, dr, facts_state,
+  #      feature_lookup_state, feature_values, has_risk, history_reader, id_to_idx, ids,
+  #      marks_state, members0, n_proj, name_lookup, nd, no_basis, nsz, pos, position_facts,
+  #      processed, projection_idx, pulse_cols, pulse_notes, pulse_seeds, pulses_iso, pulses_posix,
+  #      risk_steps, run_id, scap, seed, strategy_fn, strategy_params, strategy_signature,
+  #      strategy_state, szr, ts_num, view0.
+  #   writes: dcap, dr, hd_all_explicit, hd_intent, hd_pre, hd_sizing, live, marks_state, nd, nsz,
+  #      processed, pulse_notes, scap, status, stop_reason, szr.
   p2_decide <- function(i, v1) {
     marks <- v1$m
     # P2 runs on the pulse's decision axis: the run axis, or on a marked run
@@ -487,12 +484,11 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
   }
   # P3: the order plan, or the affordability reconciliation stop (the whole
   # decision segment is staged, then the stop row; no P4 or P5). Returns the plan's batch and whether the run stops here.
-  # Shared envelope state:
-  #   reads: act_tol, bar_axis, bars, cash, cost_resolver, cost_steps, ctx_pos, epoch_valid,
-  #       epochs, hd_all_explicit, hd_stop_detail, ids, live, member_all, n, n_pulse, pos,
-  #       processed, provider, pulse_cols, status, stop_reason.
-  #   writes: hd_all_explicit, hd_stop_detail, live, processed, status, stop_reason.
-  #   environments (written by reference, here or in the helpers it calls): live.
+  # Shared envelope state, including through exec_view, loop_add_decisions, grow:
+  #   reads: act_tol, bar_axis, bars, cash, cost_resolver, ctx_pos, dcap, dr, epoch_valid, epochs,
+  #      ids, marks_state, member_all, n, n_pulse, nd, pos, processed, provider, pulse_cols,
+  #      use_compiled_spot_fifo.
+  #   writes: dcap, dr, hd_all_explicit, hd_stop_detail, live, nd, processed, status, stop_reason.
   p3_plan <- function(i, v1, v2) {
     col <- v1$col
     sq <- v2$sq
@@ -542,13 +538,12 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
   # P4: the plan's fills applied to the book and the fill records, its
   # rejections, and the explicit decision rows (every target that differs
   # from the position, clean fills taken out). Returns the fill count.
-  # Shared envelope state:
-  #   reads: book, can_encode, cash, ctx_pos, event_seq, facts_state, fcap, fill_axis, fl,
-  #       hd_fill_start, hd_nfill, hd_nrej, ids, last_executed, live, n_pulse, nf, nrj, pos,
-  #       position_facts, rcap, rj.
-  #   writes: book, cash, event_seq, fcap, fl, hd_fill_start, hd_nfill, hd_nrej, last_executed,
-  #       live, nf, nrj, pos, position_facts, rcap, rj.
-  #   environments (written by reference, here or in the helpers it calls): facts_state, live.
+  # Shared envelope state, including through grow, loop_add_decisions:
+  #   reads: bars, book, can_encode, cash, ctx_pos, dcap, dr, event_seq, facts_state, fcap,
+  #      fill_axis, fl, ids, last_executed, marks_state, n_pulse, nd, nf, nrj, pos, position_facts,
+  #      pulse_cols, rcap, rj.
+  #   writes: book, cash, dcap, dr, event_seq, facts_state, fcap, fl, hd_fill_start, hd_nfill,
+  #      hd_nrej, last_executed, live, nd, nf, nrj, pos, position_facts, rcap, rj.
   p4_apply <- function(i, v1, v2, batch) {
     close <- v1$close
     sq <- v2$sq
@@ -653,11 +648,9 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
   # P5: the capacity refusal, commitment, the reconciliation record and the
   # declared-state update.
   # Shared envelope state:
-  #   reads: capacity, cash, ctx_pos, facts_state, has_risk, hd_has_recon, hd_recon, ids,
-  #       ids_attr, live, n_committed, nf, pos, state_declaration, state_defaults, state_fields,
-  #       state_names, state_names_ok, strategy_state.
+  #   reads: capacity, cash, ctx_pos, facts_state, has_risk, nf, pos, state_declaration,
+  #      state_defaults, state_fields, state_names, state_names_ok, strategy_state.
   #   writes: facts_state, hd_has_recon, hd_recon, live, n_committed, strategy_state.
-  #   environments (written by reference, here or in the helpers it calls): facts_state, live.
   p5_commit <- function(i, v1, v2, batch, n_fill) {
     close <- v1$mk   # gross exposures at the decision marks
     sq <- v2$sq
@@ -705,9 +698,8 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
   }
   # E: counts the pulse; FALSE once max_pulses is reached.
   # Shared envelope state:
-  #   reads: full_run, max_pulses, processed.
+  #   reads: max_pulses, processed.
   #   writes: full_run, processed.
-  #   environments (written by reference, here or in the helpers it calls): none.
   e_advance <- function() {
     processed <<- processed + 1L
     if (processed >= max_pulses) {
