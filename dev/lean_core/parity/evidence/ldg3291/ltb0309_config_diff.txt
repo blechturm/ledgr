@@ -1,0 +1,9 @@
+LTB-0309 run config, pin 7f65733f vs switched build (cut28-lib-suite), canonical_json(bt$config) flattened:
+config_hash pin:      6cde2b07001dd5b46928ee93e0b7e63b8a7732fe8637df8c984f55e1c72ed609
+config_hash switched: b2b42019eec198c31bd00af286e36c534a5dbad889a0a62ca669349f5148eb06
+Fields that differ:
+  engine.checkpoint_every : 10000 -> absent
+  engine.execution_mode   : audit_log -> absent
+  identity_rule_version   : 5 -> 6
+  data.snapshot_db_path, db_path, data.snapshot_id : per-process temp values (not hashed; the pin reproduces 6cde2b07 across processes)
+Script: C:/Users/maxth/ledgr-wt/cut28-scratch/ltb0309_cfg.R <lib> <out.json>
