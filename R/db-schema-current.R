@@ -44,14 +44,11 @@ ledgr_current_schema_definition <- function() {
         "\"label\" VARCHAR,",
         "archived BOOLEAN DEFAULT(CAST('f' AS BOOLEAN)) NOT NULL,",
         "archived_at_utc TIMESTAMP, archive_reason VARCHAR,",
-        "execution_mode VARCHAR,",
         "schema_version INTEGER DEFAULT(109) NOT NULL,",
         "metric_context_json VARCHAR, metric_context_hash VARCHAR,",
         "metric_context_version INTEGER,",
         "CHECK((status IN",
-        "('CREATED', 'RUNNING', 'DONE', 'INCOMPLETE', 'FAILED'))),",
-        "CHECK(((execution_mode IS NULL) OR",
-        "(execution_mode IN ('audit_log', 'db_live')))))"
+        "('CREATED', 'RUNNING', 'DONE', 'INCOMPLETE', 'FAILED'))))"
       ),
       bars = sql(
         "CREATE TABLE bars(",
@@ -113,12 +110,10 @@ ledgr_current_schema_definition <- function() {
       ),
       run_telemetry = sql(
         "CREATE TABLE run_telemetry(",
-        "run_id VARCHAR PRIMARY KEY, status VARCHAR, execution_mode VARCHAR,",
+        "run_id VARCHAR PRIMARY KEY, status VARCHAR,",
         "elapsed_sec DOUBLE, pulse_count INTEGER,",
         "decision_pulse_count INTEGER, scheduled_skip_count INTEGER,",
-        "updated_at_utc TIMESTAMP,",
-        "CHECK(((execution_mode IS NULL) OR",
-        "(execution_mode IN ('audit_log', 'db_live')))))"
+        "updated_at_utc TIMESTAMP)"
       ),
       run_tags = sql(
         "CREATE TABLE run_tags(",
