@@ -1,0 +1,13 @@
+  case original_ok exact16_identical default8_identical original_fills
+1    1        TRUE              TRUE               TRUE              2
+2    2        TRUE              TRUE               TRUE              2
+3    3        TRUE              TRUE              FALSE              1
+4    4        TRUE              TRUE               TRUE              0
+5    5        TRUE              TRUE               TRUE              1
+  original_cash default8_fills default8_cash
+1         0e+00              2             0
+2         0e+00              2             0
+3        -5e-09              0             0
+4         0e+00              0             0
+5         0e+00              1             0
+R180 PASS: five calls identical at price_round_digits = 16L; default 8 digits differs on case 3 only

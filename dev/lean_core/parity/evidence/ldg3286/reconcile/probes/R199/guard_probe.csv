@@ -1,0 +1,3 @@
+"mode","outcome","message"
+"debug on","ledgr_invalid_pulse_plan ledgr_invalid_fold_execution rlang_error error condition","Invalid internal plan: `economic_event_kinds` is not a plain integer vector."
+"debug off","returned",""

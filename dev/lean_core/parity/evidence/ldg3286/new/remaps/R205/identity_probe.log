@@ -3,7 +3,7 @@ Tracing function "ledgr_history_substrate" in package
 [1] "ledgr_history_substrate"
 Untracing function "ledgr_history_substrate" in package
 "namespace:ledgr"
-fixtures: ws43_plain=ok; ws43_gaps=ok; ws43_panel=ok; ws41=ok; ws42_hostile=ok; execution_spec=ok; risk_fold=error: argument "strategy" is missing, with no default 
+fixtures: ws43_plain=ok; ws43_gaps=ok; ws43_panel=ok; ws41=ok; ws42_hostile=ok; execution_spec=ok; risk_fold=ok 
 captured constructor calls: 7 
   call n_inst n_axis bar_rows identical equal_no_env pin_twice_identical
 1    1      1     12       12     FALSE         TRUE               FALSE
@@ -19,3 +19,4 @@ captured constructor calls: 7
                                                                duplicate_refusal
 1 ledgr_history_duplicate_bar ledgr_invalid_snapshot rlang_error error condition
 2                                                                       no error
+R205 PASS: 7 substrates equal to the pin's, duplicate refusal class kept, both witnesses rejected

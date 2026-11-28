@@ -9,10 +9,11 @@ approved. This directory holds the inventory Cut 28 applies.
 
 | File | What it is |
 | --- | --- |
-| `inventory.csv` | The supplemented inventory: 228 rows, R001 to R228 (`supplement.R`). Column `ldg3286` says what this ticket did to each row. |
+| `inventory.csv` | The supplemented inventory: 230 rows, R001 to R230 (`supplement.R`). Column `ldg3286` says what this ticket did to each row. |
 | `census.csv` (`census3286.R`) | The source and caller census over tests/testthat, with the final plan's subjects (LDG-3285) as patterns. |
 | `reconcile/` | The 197 existing rows checked against the final plan. |
-| `new/` | The census units examined and the new rows R198 to R228. |
+| `new/` | The census units examined and the new rows R198 to R230 (R229 and R230 from review round 1). |
+| `reconcile/round1.csv`, `reconcile/round1_README.md`, `reconcile/probes/` | Review round 1: the supplement review's F1 to F3 and F5 to F12, 25 corrected rows and their probes. |
 | `registry_rewrites.R`, `registry_rewrites.csv`, `claims_registry_affected.csv` | The claims-registry text Cut 28 writes, for the supplemented inventory. |
 
 ## The census (`census.csv`, `new/census_dispositions.csv`, `new/gap_census.csv`)
@@ -97,10 +98,27 @@ Settled here, each recorded in its row:
   is the authority: applied-row checks run in debug only.
 - **R226:** class `c("ledgr_retired_control", "ledgr_invalid_args")`, naming
   the key, from every entry. A key passed through `...` is checked by name.
-- **R199:** the mode proof uses a pass-through mock of `ledgr_carrier_plan()`.
+- **R199:** the mode proof uses the debug guard in `ledgr_plan_result` with a malformed plan (review round 1, F7); the pass-through mock of `ledgr_carrier_plan()` is kept as extra evidence.
 
-Open:
-- none. R168 was settled by the maintainer on 2026-11-28: R9 is amended to the lean P4 order (pulse plumbing amendment "the order inside P4"), with no code change.
+## Review round 1
+
+The supplement's Type 1 review (Codex, at adbf6f56) returned NEEDS_TYPE_2
+on R081 and findings F1 to F12. F4 (R081, the LR-18 placements inside
+unchanged functions) is fixed in the LDG-3285 refusal census
+(`../ldg3285/placement_check.R`, `call_placements.csv`); R081 is restored to
+its approved disposition. F1 to F3 and F5 to F12 are answered in
+`reconcile/round1.csv` (25 rows) and `new/new_rows_round1.csv` (R229 and R230,
+the CW-10 replacement witnesses); `supplement.R` applies both after the
+decisions. Seed v3 of the seam design was accepted by the maintainer on
+2026-11-28, so the seam rows bind.
+
+Open, waiting on the maintainer (`supplement.R` prints them):
+- R040 and R087 b: the companion setups;
+- R162: the added premature-write control;
+- R172: the caller-scan half retires, replaced by the rebuilt ownership check;
+- R229: the CW-10 read_fast_path witness's oracle.
+
+Settled earlier: R168 was settled by the maintainer on 2026-11-28: R9 is amended to the lean P4 order (pulse plumbing amendment "the order inside P4"), with no code change.
 
 R203, R204, R211 and R219 carry checks for the implementer. They are not
 maintainer questions. The question fields of rows R013 to R196 are the

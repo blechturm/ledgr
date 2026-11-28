@@ -1,0 +1,31 @@
+  row  case            
+1 R229 na              
+2 R229 empty           
+3 R229 two             
+4 R229 number          
+5 R230 named state list
+  expected                                                     
+1 ledgr_unknown_context_field Unknown pulse context field `NA`.
+2 simpleError invalid first argument                           
+3 simpleError 'length = 2' in coercion to 'logical(1)'         
+4 simpleError invalid first argument                           
+5 ledgr_strategy_state_view list                               
+  pin                                                          
+1 ledgr_unknown_context_field Unknown pulse context field `NA`.
+2 simpleError invalid first argument                           
+3 simpleError 'length = 2' in coercion to 'logical(1)'         
+4 simpleError invalid first argument                           
+5 ledgr_strategy_state_view list                               
+  candidate                                                    
+1 ledgr_unknown_context_field Unknown pulse context field `NA`.
+2 simpleError invalid first argument                           
+3 simpleError 'length = 2' in coercion to 'logical(1)'         
+4 simpleError invalid first argument                           
+5 ledgr_strategy_state_view list                               
+  narrowed_fault                                               
+1 ledgr_unknown_context_field Unknown pulse context field `NA`.
+2 simpleError invalid first argument                           
+3 simpleError wrong arguments for subsetting an environment    
+4 simpleError wrong arguments for subsetting an environment    
+5 ledgr_strategy_state_view                                    
+CW-10 PASS: expected outcomes hold on the pin and the candidate; both faults are rejected

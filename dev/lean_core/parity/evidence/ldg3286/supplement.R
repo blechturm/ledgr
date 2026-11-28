@@ -71,6 +71,46 @@ decide("R205", "Decided (LDG-3286): in-memory fixtures use the test-side hydrate
 for (id in c("R216", "R217", "R218")) decide(id, "Authority: pulse plumbing Section 4, row Lot input/book/applied ('applied-row self-consistency ... debug-only'); the merged kernel calls ledgr_lot_applied() in debug only, and the function itself is unchanged.")
 decide("R226", "Decided (LDG-3286): the retired-key refusal raises class c('ledgr_retired_control', 'ledgr_invalid_args'), naming the key and its retirement, from ledgr_experiment(), ledgr_config() and the run and sweep entries; an argument passed through ... is checked by name, so no retired key is silently swallowed.")
 decide("R199", "Decided (LDG-3286): the observed-mode proof runs a pass-through S1 mock of ledgr_carrier_plan() (a class (a) debug check on the plan): it is called with debug on and not with debug off.")
+# Review round 1 (supplement review F1-F3, F5-F12; reconcile/round1_README.md):
+# the corrected rows replace their fields (an empty field leaves it), and the
+# two CW-10 replacement witnesses R229 and R230 are appended. A field the
+# LDG-3280 columns lack (an old row's demonstration) is appended to its target.
+r1 <- rd(file.path(here, "reconcile", "round1.csv"))
+n1 <- rd(file.path(here, "new", "new_rows_round1.csv"))
+stopifnot(!any(n1$row_id %in% c(inv$row_id, new$row_id)), all(r1$row_id %in% c(inv$row_id, new$row_id)), !anyDuplicated(r1$row_id))
+n1$ldg3286 <- "new row (review round 1)"
+stopifnot(setequal(names(n1), names(new)))
+new <- rbind(new, n1[, names(new)])
+for (k in seq_len(nrow(r1))) {
+  id <- r1$row_id[k]; old <- id %in% inv$row_id
+  d <- if (old) inv else new
+  i <- match(id, d$row_id)
+  for (f in setdiff(names(r1), c("row_id", "status", "reason"))) {
+    v <- r1[[f]][k]
+    if (!nzchar(v)) next
+    if (f %in% names(d)) d[[f]][i] <- v
+    else d$target_or_authority[i] <- trimws(paste0(d$target_or_authority[i], " ", tools::toTitleCase(gsub("_", " ", f)), " (review round 1): ", v))
+  }
+  prev <- d$ldg3286[i]
+  note <- paste("corrected in review round 1:", r1$reason[k])
+  d$ldg3286[i] <- if (startsWith(prev, "decided") || startsWith(prev, "settled") || startsWith(prev, "restored")) paste0(prev, "; ", note) else note
+  if (old) inv <- d else new <- d
+}
+# Seed v3 accepted by the maintainer on 2026-11-28 ('1: accepted').
+SEED_OPEN <- "Seam rows bind only once the maintainer accepts seam seed v3 (LDG-3284)."
+SEED_DONE <- "Seam seed v3 accepted by the maintainer on 2026-11-28 (LDG-3284)."
+for (d in c("inv", "new")) {
+  z <- get(d)
+  for (f in names(z)) z[[f]] <- gsub(SEED_OPEN, SEED_DONE, z[[f]], fixed = TRUE)
+  z$question <- trimws(gsub("Seam rows also await seed v3's acceptance.", "", z$question, fixed = TRUE))
+  assign(d, z)
+}
+i <- match("R198", new$row_id); stopifnot(new$question[i] == "Accepted only with the seed; the helper's exact text is LDG-3291's.")
+new$question[i] <- "The helper's exact text is LDG-3291's (seed v3 accepted 2026-11-28)."
+# The question column of an LDG-3280 row keeps the question its recorded
+# decision answered (the decision is in target_or_authority), and a new row's
+# question can be a condition LDG-3291 checks. These rows wait on the maintainer.
+AWAITING <- c("R040", "R087", "R162", "R172", "R229")
 cols <- c(names(inv))
 for (c in setdiff(cols, names(new))) new[[c]] <- ""
 out <- rbind(inv[, cols], new[, cols])
@@ -79,5 +119,7 @@ utils::write.csv(out, file.path(here, "inventory.csv"), row.names = FALSE, fileE
 utils::write.csv(extra, file.path(here, "new_rows_blocks.csv"), row.names = FALSE, fileEncoding = "UTF-8")
 letters_n <- table(unlist(strsplit(out$handling, ",")))
 cat("rows", nrow(out), "; letters:", paste(names(letters_n), letters_n, collapse = ", "), "\n")
-cat("open questions:", paste(out$row_id[nzchar(out$question)], collapse = " "), "\n")
+stopifnot(all(nzchar(out$question[match(AWAITING, out$row_id)])))
+cat("awaiting the maintainer:", paste(AWAITING, collapse = " "), "\n")
+cat("question text kept (answered decisions or LDG-3291 conditions):", paste(setdiff(out$row_id[nzchar(out$question)], AWAITING), collapse = " "), "\n")
 print(table(sub(":.*", "", out$ldg3286)))

@@ -1,0 +1,6 @@
+"case","call","original_ok","exact16_identical","default8_identical","original_fills","original_cash","default8_fills","default8_cash"
+1,"availability_plan(ids, c(0, 10, 0), c(10, 0, 1), c(10, 10, 10), cash = 0)",TRUE,TRUE,TRUE,2,0,2,0
+2,"availability_plan(rev(ids), c(0, 10, 0), c(1, 0, 10), c(10, 10, 10), cash = 0)",TRUE,TRUE,TRUE,2,0,2,0
+3,"availability_plan(""BUY_EXACT"", 0, 1, 5e-09, cash = 0)",TRUE,TRUE,FALSE,1,-5e-09,0,0
+4,"availability_plan(""BUY_EXACT"", 0, 10, 10, cash = 0, blocked = ""BUY_EXACT"")",TRUE,TRUE,TRUE,0,0,0,0
+5,"availability_plan(""AAA"", -2, -1, 100, cash = 100)",TRUE,TRUE,TRUE,1,0,1,0

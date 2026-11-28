@@ -1,0 +1,6 @@
+"row","case","expected","pin","candidate","narrowed_fault"
+"R229","na","ledgr_unknown_context_field Unknown pulse context field `NA`.","ledgr_unknown_context_field Unknown pulse context field `NA`.","ledgr_unknown_context_field Unknown pulse context field `NA`.","ledgr_unknown_context_field Unknown pulse context field `NA`."
+"R229","empty","simpleError invalid first argument","simpleError invalid first argument","simpleError invalid first argument","simpleError invalid first argument"
+"R229","two","simpleError 'length = 2' in coercion to 'logical(1)'","simpleError 'length = 2' in coercion to 'logical(1)'","simpleError 'length = 2' in coercion to 'logical(1)'","simpleError wrong arguments for subsetting an environment"
+"R229","number","simpleError invalid first argument","simpleError invalid first argument","simpleError invalid first argument","simpleError wrong arguments for subsetting an environment"
+"R230","named state list","ledgr_strategy_state_view list","ledgr_strategy_state_view list","ledgr_strategy_state_view list","ledgr_strategy_state_view"

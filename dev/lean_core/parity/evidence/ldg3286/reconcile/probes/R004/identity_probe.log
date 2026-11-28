@@ -1,0 +1,7 @@
+                                      call identical writer_columns
+1                                 list(2L)      TRUE           TRUE
+2                                list(10L)      TRUE           TRUE
+3                              list(4099L)      TRUE           TRUE
+4 list(1L, first_seq = 3L, id_offset = 2L)      TRUE           TRUE
+negative control (seq_len made double) detected: TRUE 
+R004-R006 PASS: the literal builder is identical() to the pin's block on all four fixture calls

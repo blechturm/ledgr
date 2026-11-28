@@ -1,0 +1,25 @@
+Tracing function "ledgr_history_substrate" in package
+"namespace:ledgr"
+[1] "ledgr_history_substrate"
+Untracing function "ledgr_history_substrate" in package
+"namespace:ledgr"
+fixtures: ws43_plain=ok; ws43_gaps=ok; ws43_panel=ok; ws41=ok; ws42_hostile=ok; execution_spec=ok; risk_fold=ok 
+captured constructor calls: 7 
+  call n_inst n_axis bar_rows identical equal_no_env pin_twice_identical
+1    1      1     12       12     FALSE        FALSE               FALSE
+2    2      1      6        3     FALSE        FALSE               FALSE
+3    3      2      5        8     FALSE        FALSE               FALSE
+4    4      2      7       11     FALSE        FALSE               FALSE
+5    5      3     10       22     FALSE        FALSE               FALSE
+6    6      2      2        4     FALSE        FALSE               FALSE
+7    7      2      3        6     FALSE        FALSE               FALSE
+             mutation fixtures_differing
+1     transposed_cell                  7
+2 lost_duplicate_flag                  7
+                                                               duplicate_refusal
+1 ledgr_history_duplicate_bar ledgr_invalid_snapshot rlang_error error condition
+2                                                                       no error
+R205 FAIL:
+ - substrates DIFFERENT for calls 1,2,3,4,5,6,7
+- transposed_cell: expected exactly 5 differing fixtures
+- lost_duplicate_flag: expected no fixture difference and the duplicate refusal lost 
