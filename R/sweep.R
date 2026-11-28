@@ -1726,10 +1726,8 @@ ledgr_sweep_candidate_execution <- function(exp,
     strategy_fn = strategy_fn,
     strategy_params = params,
     strategy_call_signature = signature,
-    strategy_is_functional = TRUE,
     pulses_posix = pulses_posix,
     pulses_iso = pulses_iso,
-    start_idx = 1L,
     max_pulses = Inf,
     state = list(cash = exp$opening$cash, positions = initial_positions, lot_state = initial_lot_state),
     strategy_state = list(
@@ -1757,9 +1755,7 @@ ledgr_sweep_candidate_execution <- function(exp,
     corporate_action_policy = exp$corporate_action_policy,
     schedule_sessions = schedule_sessions,
     schedule_params = params,
-    decision_due = schedule$decision_due,
-    decision_pulse_count = schedule$decision_pulse_count,
-    scheduled_skip_count = schedule$scheduled_skip_count
+    decision_due = schedule$decision_due
   )
   list(
     execution = execution,

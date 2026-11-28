@@ -52,5 +52,5 @@ ledgr_run_restart_nonterminal <- function(con,
   } else {
     restart()
   }
-  list(start_idx = 1L, next_event_seq = next_event_seq)
+  list(next_event_seq = next_event_seq)
 }

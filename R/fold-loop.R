@@ -110,7 +110,6 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
   strategy_fn <- execution$strategy_fn
   strategy_params <- execution$strategy_params
   strategy_signature <- execution$strategy_call_signature
-  strategy_functional <- isTRUE(execution$strategy_is_functional)
   bar_axis <- substrate$axis
   writer_probe <- ledgr_fold_diagnostic_writer(run_id, output_handler)
   can_encode <- isTRUE(writer_probe$can_encode)
@@ -355,7 +354,7 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
   #   reads: cash, counts, ctx_pos, facts_state, has_risk, hd_all_explicit, hd_intent, hd_pre,
   #       hd_sizing, history_reader, ids, ids_attr, ids_ok, live, marks_state, members0, n, pos,
   #       processed, provider, pulse_notes, pulses_posix, risk_plan, risk_steps, status,
-  #       stop_reason, strategy_fn, strategy_functional, strategy_params, strategy_signature,
+  #       stop_reason, strategy_fn, strategy_params, strategy_signature,
   #       substrate, ts_num, view0.
   #   writes: hd_all_explicit, hd_intent, hd_pre, hd_sizing, live, processed, pulse_notes,
   #       status, stop_reason.
@@ -396,11 +395,7 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
     pulse_notes$sizing_skipped <- character()
     result <- tryCatch({
       live$cur_stage <- "strategy"
-      if (strategy_functional) {
-        ledgr_call_strategy_fn(strategy_fn, ctx, strategy_params, strategy_signature)
-      } else {
-        strategy_fn(ctx)
-      }
+      ledgr_call_strategy_fn(strategy_fn, ctx, strategy_params, strategy_signature)
     }, error = function(e) {
       ledgr_abort_strategy_error(e, ctx)
     })

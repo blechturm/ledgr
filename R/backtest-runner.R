@@ -493,10 +493,7 @@ ledgr_run_fold_impl <- function(config,
   )
 
   restart <- if (isTRUE(terminal_recovery)) {
-    list(
-      start_idx = 1L,
-      next_event_seq = NA_integer_
-    )
+    list(next_event_seq = NA_integer_)
   } else {
     ledgr_run_restart_nonterminal(
       con = con,
@@ -508,7 +505,6 @@ ledgr_run_fold_impl <- function(config,
       opening_lots = opening_carried$lots
     )
   }
-  start_idx <- restart$start_idx
   next_event_seq <- restart$next_event_seq
   if (!is.na(next_event_seq) && next_event_seq > 1L) {
     output_handler$seed_event_boundary(next_event_seq - 1L, start_ts_utc)
@@ -519,8 +515,6 @@ ledgr_run_fold_impl <- function(config,
   cost_resolver <- ledgr_cost_resolver_from_plan_json(cfg$cost_model$cost_plan_json)
 
   processed <- 0L
-  total_pulses <- length(pulses) - start_idx + 1L
-  if (total_pulses < 0) total_pulses <- 0L
   # Run-level clocks only; sampled per-stage fold telemetry is retired (LR-27).
   telemetry <- new.env(parent = emptyenv())
   telemetry$t_pre <- NA_real_
@@ -632,7 +626,6 @@ ledgr_run_fold_impl <- function(config,
 
   strategy <- ledgr_strategy_from_config(cfg)
   strategy_fn <- strategy$fn
-  strategy_is_functional <- TRUE
   if (!is.function(strategy_fn)) {
     rlang::abort("Strategy is not a function; check strategy configuration.", class = "ledgr_invalid_strategy")
   }
@@ -685,10 +678,8 @@ ledgr_run_fold_impl <- function(config,
     strategy_fn = strategy_fn,
     strategy_params = strategy_params,
     strategy_call_signature = strategy_call_signature,
-    strategy_is_functional = strategy_is_functional,
     pulses_posix = pulses_posix,
     pulses_iso = pulses_iso,
-    start_idx = start_idx,
     max_pulses = max_pulses,
     state = state_env$current,
     strategy_state = strategy_state_mem,
@@ -723,8 +714,6 @@ ledgr_run_fold_impl <- function(config,
     schedule_sessions = ledgr_strategy_schedule_sessions(history_substrate),
     schedule_params = schedule_params,
     decision_due = schedule$decision_due,
-    decision_pulse_count = schedule$decision_pulse_count,
-    scheduled_skip_count = schedule$scheduled_skip_count,
     raw_sizing_notice_written = raw_sizing_notice_written
   )
 
