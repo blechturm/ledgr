@@ -567,7 +567,8 @@ ledgr_test_context_build <- function(ctx,
                                      availability = NULL) {
   ctx <- ledgr:::ledgr_ensure_pulse_context_accessors(ctx)
   if (!is.null(features)) {
-    ctx <- ledgr:::ledgr_attach_feature_helpers(ctx, features, universe = universe)
+    ctx <- ledgr:::ledgr_attach_feature_helpers(ctx, features, universe = universe,
+                                                active_alias_map = active_alias_map)
   }
   ctx <- ledgr:::ledgr_refresh_pulse_context_lookup(
     ctx,
