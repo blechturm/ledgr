@@ -43,8 +43,9 @@ New rows: 31 (R198 to R228).
 - **Demonstrated:**
   - R205: identity probe. 7 of 7 fixture substrates equal the pin's, and
     two witnesses are rejected.
-  - R214: remap_demo.R, no witness run.
-- **Named Cut 28 gates:** the other 29 rows. Each row says why: the code it
+  - R214: remap_demo.R, positive preparatory evidence only, no witness run;
+    its final demonstration is a Cut 28 gate (WS48 close review C3).
+- **Named Cut 28 gates:** the other 29 rows and R214. Each row says why: the code it
   needs exists only after LDG-3287 to LDG-3290 (the merged kernel, the
   rebuilt context builder, the successor schema, the new engine digest, the
   retired-key refusal, the seam helpers).

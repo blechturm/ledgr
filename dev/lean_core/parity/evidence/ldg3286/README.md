@@ -66,13 +66,14 @@ replacement detector and its registered witness:
   retired-key refusal, the stored reader's fee split, and the Q3 setup
   refusal.
 
-Demonstrated:
-- R205, by an identity probe: all seven fixture substrates are identical to
-  the pin's apart from environment identity, and both witnesses are
-  rejected;
-- R214, by remap_demo.
+Demonstrated: R205, by an identity probe. All seven fixture substrates are
+identical to the pin's apart from environment identity, and both witnesses
+are rejected.
 
-The other 29 are named Cut 28 gates, each stating the code it needs.
+The other 30 are named Cut 28 gates, each stating the code it needs. R214's
+remap_demo run is positive preparatory evidence only. Its gate runs the
+remapped LTB-0019 on the final merged kernel and rejects its named mutation,
+a sign flip in the general kernel's consumption step (WS48 close review C3).
 
 ## Decisions
 

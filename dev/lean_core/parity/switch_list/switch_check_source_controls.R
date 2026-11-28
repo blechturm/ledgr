@@ -13,7 +13,9 @@ check <- file.path(repo, "dev/lean_core/parity/switch_list/switch_check.R")
 run <- function(tree) {
   o <- suppressWarnings(system2(file.path(R.home("bin"), "Rscript.exe"), c(check, paste0("--baseline=", base), paste0("--candidate-tree=", tree), "--sources-only=1"),
     stdout = TRUE, stderr = TRUE))
-  o[!startsWith(o, "[1]") & !startsWith(o, "switch check:") & !grepl("^Warning|^In |setting|LC_", o)]
+  # Drop printed vectors (the scanner's summary is [n] after startup warnings),
+  # the startup-warning header, the status line and locale warnings (WS48 close review C1).
+  o[!grepl("^\\[[0-9]+\\]|^During startup - Warning messages:", o) & !startsWith(o, "switch check:") & !grepl("^Warning|^In |setting|LC_", o)]
 }
 # A copy of the model with one top-level definition replaced (in the files
 # matching files_like: "^zz_" for the lean definition the model takes last).
