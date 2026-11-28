@@ -570,7 +570,7 @@ ledgr_test_probe_build_fold <- function(plain, spec) {
   body(probed) <- b
   code <- new.env(parent = emptyenv())
   code_get <- function() {
-    if (is.null(code$code)) code$code <- compiler::compile(b, env = environment(plain))
+    if (is.null(code$code)) code$code <- asNamespace("ledgr")$ledgr_fold_envelope_compile(b)
     code$code
   }
   list(plain = probed, code_get = code_get, slot = slot, body = b)
@@ -722,7 +722,7 @@ ledgr_test_mutate <- function(name, replace, .env = parent.frame()) {
   body(mutated) <- b
   if (envelope) {
     # Named arguments, not do.call(): a bytecode value placed in a call runs.
-    code <- compiler::compile(b, env = environment(fn))
+    code <- asNamespace("ledgr")$ledgr_fold_envelope_compile(b)
     testthat::local_mocked_bindings(ledgr_fold_envelope_plain = mutated, ledgr_fold_envelope_code = code,
                                     .package = "ledgr", .env = .env)
   } else {

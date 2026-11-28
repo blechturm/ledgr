@@ -1116,7 +1116,15 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
 #
 # Pattern and caveats: inst/design/manual/optimization_coding_style.qmd, "The
 # hashed-frame pattern".
-ledgr_fold_envelope_code <- compiler::compile(body(ledgr_fold_envelope_plain), env = environment(ledgr_fold_envelope_plain))
+# The body is compiled for a local frame below the namespace, as it runs: the
+# seat evaluates it in a hashed frame below its own frame. Compiled against
+# the namespace itself, the body's locals would count as namespace variables,
+# and a call to one (schedule_query, a closure) sends the compiler through
+# the namespace imports, which fails under pkgload::load_all().
+ledgr_fold_envelope_compile <- function(b) {
+  compiler::compile(b, env = new.env(parent = environment(ledgr_fold_envelope_plain)))
+}
+ledgr_fold_envelope_code <- ledgr_fold_envelope_compile(body(ledgr_fold_envelope_plain))
 ledgr_fold_envelope <- function(execution, output_handler) {
   if (.ledgr_debug) return(ledgr_fold_envelope_plain(execution, output_handler))
   eval(ledgr_fold_envelope_code, new.env(hash = TRUE, parent = environment()))
