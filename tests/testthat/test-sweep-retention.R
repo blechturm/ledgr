@@ -240,6 +240,8 @@ testthat::test_that("completed retention exposes long and wide return series", {
   testthat::expect_identical(names(projected_frame), c("b", "a"))
   testthat::expect_equal(projected_frame$b, only_b$period_return[-1L], tolerance = 1e-12)
 
+  # LR-25: the compiled selector is inert until WS14, so this equality is
+  # vacuous for the compiled kernel (both runs use the R lot kernel).
   compiled <- ledgr_sweep(
     exp,
     grid,

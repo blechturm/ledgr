@@ -82,7 +82,7 @@ ws41_history_fixture <- function(segment_limit = NULL) {
     data = data,
     config = config,
     substrate = ledgr:::ledgr_history_substrate(
-      bars = bars,
+      bars = ledgr_test_hydrated_bars(bars, c("AAA", "BBB"), axis),
       instrument_ids = c("AAA", "BBB"),
       axis = axis,
       availability_data = data,
@@ -952,7 +952,7 @@ testthat::test_that("[LTB-0292] history treatment is causal, bounded and disclos
   nondefault <- fixture
   nondefault$config$history_policy <- ledgr_history_policy(price_carry = 1L)
   nondefault$substrate <- ledgr:::ledgr_history_substrate(
-    bars = fixture$bars,
+    bars = ledgr_test_hydrated_bars(fixture$bars, c("AAA", "BBB"), fixture$axis),
     instrument_ids = c("AAA", "BBB"),
     axis = fixture$axis,
     availability_data = fixture$data,
@@ -1014,7 +1014,7 @@ testthat::test_that("[LTB-0292] history treatment is causal, bounded and disclos
   declared_config <- fixture$config
   declared_config$data <- list(price_basis = "split_adjusted")
   assumed_substrate <- ledgr:::ledgr_history_substrate(
-    bars = fixture$bars,
+    bars = ledgr_test_hydrated_bars(fixture$bars, c("AAA", "BBB"), fixture$axis),
     instrument_ids = c("AAA", "BBB"),
     axis = fixture$axis,
     availability_data = action_data,
@@ -1022,7 +1022,7 @@ testthat::test_that("[LTB-0292] history treatment is causal, bounded and disclos
     snapshot_hash = "assumed-basis"
   )
   declared_substrate <- ledgr:::ledgr_history_substrate(
-    bars = fixture$bars,
+    bars = ledgr_test_hydrated_bars(fixture$bars, c("AAA", "BBB"), fixture$axis),
     instrument_ids = c("AAA", "BBB"),
     axis = fixture$axis,
     availability_data = action_data,
@@ -1139,27 +1139,46 @@ testthat::test_that("[LTB-0292] history treatment is causal, bounded and disclos
 # ledgr-test-profile: review
 testthat::test_that("[LTB-0293] availability fold ownership has one history reader", {
   repository <- ledgr_test_source_root()
-  fold <- paste(readLines(file.path(repository, "R", "fold-engine.R")), collapse = "\n")
   runner <- paste(readLines(file.path(repository, "R", "backtest-runner.R")), collapse = "\n")
   sweep <- paste(readLines(file.path(repository, "R", "sweep.R")), collapse = "\n")
 
-  testthat::expect_length(gregexpr(
-    "services$history_reader$bars(pulse_idx)", fold,
-    fixed = TRUE
-  )[[1L]], 1L)
-  testthat::expect_false(grepl(
-    "ledgr_history_substrate_bar_frame", fold,
-    fixed = TRUE
-  ))
-  testthat::expect_false(grepl(
-    "history_substrate = history_substrate", paste(
-      deparse(ledgr:::ledgr_fold_stage_plan),
-      deparse(ledgr:::ledgr_fold_stage_apply),
-      deparse(ledgr:::ledgr_fold_stage_commit),
-      collapse = "\n"
-    ),
-    fixed = TRUE
-  ))
+  # Cut 28 (amendment_test_inventory (4)): one history reader is built at
+  # fold entry (E); no stage receives the substrate object; the stages read
+  # the immutable prepared planes by index.
+  envelope <- as.list(body(ledgr:::ledgr_fold_envelope_plain))[-1L]
+  closure_name <- function(s) {
+    if (is.call(s) && identical(s[[1L]], as.name("<-")) && is.name(s[[2L]]) &&
+        is.call(s[[3L]]) && identical(s[[3L]][[1L]], as.name("function"))) {
+      as.character(s[[2L]])
+    } else {
+      NA_character_
+    }
+  }
+  closures <- vapply(envelope, closure_name, character(1))
+  entry <- envelope[is.na(closures)]
+  calls_of <- function(stmts, name) {
+    sum(vapply(stmts, function(s) sum(all.names(s) == name), integer(1)))
+  }
+  testthat::expect_identical(calls_of(envelope, "ledgr_history_substrate_fold_reader"), 1L)
+  testthat::expect_identical(calls_of(entry, "ledgr_history_substrate_fold_reader"), 1L)
+  stage_text <- function(name) {
+    paste(deparse(envelope[[which(closures == name)]][[3L]]), collapse = "\n")
+  }
+  stages <- c("pulse_context", "p1_value", "p2_decide", "p3_plan", "p4_apply", "p5_commit",
+              "settle", "e_advance", "run_loop")
+  for (stage in stages) {
+    used <- all.names(envelope[[which(closures == stage)]][[3L]])
+    testthat::expect_false(any(c("substrate", "history_substrate") %in% used), info = stage)
+    testthat::expect_false(
+      any(c("ledgr_history_substrate_fold_reader", "ledgr_history_substrate_bar_frame",
+            "ledgr_history_substrate_bar_packet") %in% used),
+      info = stage
+    )
+  }
+  testthat::expect_match(stage_text("p1_value"), "close <- bars$close[, col]", fixed = TRUE)
+  testthat::expect_match(stage_text("pulse_context"), "bars$open[r, col]", fixed = TRUE)
+  testthat::expect_match(stage_text("pulse_context"), "history_reader$view(i)", fixed = TRUE)
+  testthat::expect_match(stage_text("p3_plan"), "bars$open[, next_col]", fixed = TRUE)
   testthat::expect_match(
     runner, "ledgr_availability_provider_from_substrate", fixed = TRUE
   )
@@ -1837,14 +1856,10 @@ testthat::test_that("[LTB-0332] removed history representations stay removed", {
   )))
   testthat::expect_false("sessions" %in% names(substrate$provider_plan))
 
-  # The per-pulse packet carries only what P1-P4 read. AAA has no bar at
-  # session 2; the flat context consumes these primitives without a frame.
-  packet <- ledgr:::ledgr_history_substrate_bar_packet(substrate, 2L)
-  testthat::expect_identical(
-    names(packet),
-    c("ts_utc", "instrument_id", "open", "high", "low", "close", "volume", "observed")
-  )
-  testthat::expect_identical(is.na(packet$close), c(TRUE, FALSE))
+  # The fold reads the prepared bar planes by index; no per-pulse packet is
+  # built (Cut 28, holistic A H5). AAA has no bar at session 2.
+  testthat::expect_identical(is.na(substrate$bars$close[, 2L]), c(TRUE, FALSE))
+  testthat::expect_identical(substrate$bars$observed[, 2L], c(FALSE, TRUE))
 
   provider <- ledgr:::ledgr_availability_provider_from_substrate(
     substrate, fixture$config, "ws41"
@@ -1855,6 +1870,7 @@ testthat::test_that("[LTB-0332] removed history representations stay removed", {
   ns <- asNamespace("ledgr")
   for (removed in c(
     "ledgr_history_bar_packet_frame",
+    "ledgr_history_substrate_bar_packet",
     "ledgr_history_substrate_bar_frame",
     "ledgr_history_substrate_instrument_frame",
     "ledgr_history_substrate_history_reader",

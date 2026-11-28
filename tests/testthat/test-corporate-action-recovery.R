@@ -106,11 +106,12 @@ testthat::test_that("[LTB-0054] durable resume after disposition is exactly once
     function(ctx, params) ctx$hold()
   )
   config <- corporate_action_recovery_config(exp)
-  ledgr_run_config(config, run_id = "disposition-clean")
+  ledgr_run_config(config, run_id = "disposition-clean", history_substrate = ledgr_test_config_substrate(config))
   partial <- ledgr:::ledgr_run_fold(
     config,
     run_id = "disposition-resumed",
-    control = list(max_pulses = 2L)
+    control = list(max_pulses = 2L),
+    history_substrate = ledgr_test_config_substrate(config)
   )
   if (inherits(partial, "ledgr_backtest")) close(partial)
   opened <- ledgr:::ledgr_snapshot_connection(fixture$snapshot)
@@ -122,7 +123,7 @@ testthat::test_that("[LTB-0054] durable resume after disposition is exactly once
     )
   )$n[[1L]]
   testthat::expect_identical(as.integer(partial_count), 1L)
-  ledgr_run_config(config, run_id = "disposition-resumed")
+  ledgr_run_config(config, run_id = "disposition-resumed", history_substrate = ledgr_test_config_substrate(config))
 
   clean <- ledgr_run_open(fixture$snapshot, "disposition-clean")
   resumed <- ledgr_run_open(fixture$snapshot, "disposition-resumed")
@@ -153,15 +154,29 @@ testthat::test_that("[LTB-0054] durable resume after disposition is exactly once
 testthat::test_that("[LTB-0055] memory failure discards disposition artifacts only for that candidate", {
   fixture <- corporate_action_recovery_fixture()
   withr::defer(ledgr_snapshot_close(fixture$snapshot))
+  # Seam seed v3 Section 7.1 (R020): an S1 wrapping mock of ledgr_facts_accept
+  # observes each candidate's in-memory DISPOSITION capture; an S1 wrapping
+  # mock of the output handler's append_event_rows counts the terminal
+  # DISPOSITION deliveries. Run IDs correlate the two.
   observed <- character()
+  accepted_runs <- character()
+  delivered_runs <- character()
+  original_accept <- ledgr:::ledgr_facts_accept
   original_handler <- ledgr:::ledgr_output_handler
   testthat::local_mocked_bindings(
+    ledgr_facts_accept = function(facts_state, rows) {
+      if (!is.null(rows) && any(rows$event_type == "DISPOSITION")) {
+        observed <<- c(observed, "DISPOSITION")
+        accepted_runs <<- c(accepted_runs, unique(rows$run_id[rows$event_type == "DISPOSITION"]))
+      }
+      original_accept(facts_state, rows)
+    },
     ledgr_output_handler = function(...) {
       handler <- original_handler(...)
       append <- handler$append_event_rows
       handler$append_event_rows <- function(rows) {
         if (any(rows$event_type == "DISPOSITION")) {
-          observed <<- c(observed, "DISPOSITION")
+          delivered_runs <<- c(delivered_runs, rows$run_id[rows$event_type == "DISPOSITION"])
         }
         append(rows)
       }
@@ -192,6 +207,9 @@ testthat::test_that("[LTB-0055] memory failure discards disposition artifacts on
   testthat::expect_true(is.finite(sweep$final_equity[[1L]]))
   testthat::expect_true(is.na(sweep$final_equity[[2L]]))
   testthat::expect_identical(observed, c("DISPOSITION", "DISPOSITION"))
+  testthat::expect_identical(accepted_runs, c("sibling", "failed"))
+  # Exactly one terminal DISPOSITION delivery, the successful sibling's.
+  testthat::expect_identical(delivered_runs, accepted_runs[sweep$status == "DONE"])
   retained <- ledgr_sweep_returns(sweep)
   testthat::expect_identical(unique(retained$candidate_id), "sibling")
   testthat::expect_error(

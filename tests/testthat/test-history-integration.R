@@ -302,14 +302,30 @@ testthat::test_that("[LTB-0302] pulse inspection is external, P1/P2-only and gat
     }, numeric(1))
   }
   before <- rows()
-  # P3 to P5 never run: replacing them with failures leaves inspection intact.
-  testthat::local_mocked_bindings(
-    ledgr_fold_stage_plan = function(...) stop("P3 ran during inspection"),
-    ledgr_fold_stage_apply = function(...) stop("P4 ran during inspection"),
-    ledgr_fold_stage_commit = function(...) stop("P5 ran during inspection"),
-    .package = "ledgr"
-  )
+  # P3 to P5 never run: entering any of them raises a test-only fault, and
+  # inspection stays intact (S2 fold probe, seam seed v3 Section 7.2, R046;
+  # ledgr_pulse_snapshot() reaches the probed seat through ledgr_execute_fold()).
+  stage_fault <- function(stage) {
+    function(ev) {
+      rlang::abort(paste(stage, "ran during inspection"), class = "ledgr_test_inspection_fault")
+    }
+  }
+  rec <- ledgr_test_fold_probe(wrap = list(
+    p1_value = list(), p2_decide = list(),
+    p3_plan = list(enter = stage_fault("P3")),
+    p4_apply = list(enter = stage_fault("P4")),
+    p5_commit = list(enter = stage_fault("P5"))
+  ))
   ctx <- ledgr_pulse_snapshot(fixture$exp, ts_utc = fixture$axis[[6L]])
+  ledgr_test_probe_check(
+    rec,
+    fired = c("p1_value", "p2_decide"),
+    silent = c("p3_plan", "p4_apply", "p5_commit")
+  )
+  # The capture signal propagates out of P2: its last call never returns.
+  invocations <- ledgr_test_probe_invocations(rec)
+  decide <- invocations[invocations$scope == "p2_decide", , drop = FALSE]
+  testthat::expect_true(is.na(decide$outcome[[nrow(decide)]]))
   testthat::expect_identical(ctx$cash, 1001)
   testthat::expect_identical(rows(), before)
   testthat::expect_false(any(c("exp", "experiment", "history_policy", "snapshot") %in% names(ctx)))

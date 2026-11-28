@@ -199,6 +199,9 @@ testthat::test_that("[LTB-0017] retained series match inline-memory summary on c
   on.exit(ledgr_snapshot_close(fixture$snapshot), add = TRUE)
   on.exit(unlink(fixture$db_path), add = TRUE)
 
+  # LR-25: the compiled selector is inert until WS14, so this block runs the R
+  # lot kernel under the spot_fifo selector; LTB-0017's compiled-arm claim is
+  # suspended until WS14 installs or retires the compiled FIFO (LCL-0014).
   ledgr_sweep_persistence_expect_summary_parity(fixture$sweep)
   testthat::expect_identical(
     attr(fixture$sweep, "execution_assumptions")$compiled_accounting_model,
@@ -235,6 +238,8 @@ testthat::test_that("[LTB-0014] retained series match ordered-event reconstructi
   # retains OPEN, REDUCE and CLOSE transitions; open_end retains a live lot at
   # the horizon. LTB-0017 keeps the full flat/partial/open_end, eight-pulse
   # compiled retained-series matrix in review.
+  # LR-25: while the compiled selector is inert (until WS14) this compares the
+  # R lot kernel with R reconstruction; the old compiled arm is not reproduced.
   for (candidate_id in as.character(fixture$sweep$candidate_id)) {
     ledgr_sweep_persistence_expect_ordered_event_parity(fixture, candidate_id, "compiled-reconstructed")
   }

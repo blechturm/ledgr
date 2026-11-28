@@ -160,8 +160,18 @@ testthat::test_that("[LTB-0526] target-change tolerance keeps its relative and a
 
 # ledgr-test-profile: fast
 testthat::test_that("[LTB-0527] reconciliation formatting stays outside the pulse stage", {
-  stage <- paste(deparse(body(ledgr:::ledgr_fold_stage_commit)), collapse = "\n")
-  drain <- paste(deparse(body(ledgr:::ledgr_fold_diagnostic_block)), collapse = "\n")
+  # Cut 28: the commit stage is the envelope's P5 closure (p5_commit) and the
+  # detail is formatted at the after-loop expansion (loop_expand).
+  envelope_closure <- function(name) {
+    for (s in as.list(body(ledgr:::ledgr_fold_envelope_plain))[-1L]) {
+      if (is.call(s) && identical(s[[1L]], as.name("<-")) && identical(s[[2L]], as.name(name))) {
+        return(paste(deparse(s[[3L]]), collapse = "\n"))
+      }
+    }
+    stop("no envelope closure ", name)
+  }
+  stage <- envelope_closure("p5_commit")
+  drain <- envelope_closure("loop_expand")
   target <- paste(deparse(body(ledgr:::ledgr_fold_target_changed)), collapse = "\n")
 
   testthat::expect_no_match(stage, "ledgr_fold_reconciliation_detail", fixed = TRUE)
