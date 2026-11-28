@@ -48,8 +48,11 @@ for (d in 0:1) {
   Sys.unsetenv("LEDGR_INTERNAL_DEBUG")
   summary[[length(summary) + 1L]] <- data.frame(debug = d, candidate_exit = s1, check_exit = s2, point_controls_exit = s4)
 }
+# The acceptance controls need a candidate whose positive check passes: the
+# debug-on outputs (debug off carries s4_cash_overflow's unattributed
+# difference, which confounds the positive scenario).
 s3 <- step("acceptance controls", c(file.path(dv$here, "oracle_accept_controls.R"), paste0("--records=", dv$records),
-  paste0("--manifest=", manifest), paste0("--candidate=", file.path(dv$work, "final_d0")), paste0("--accepted=", accepted),
+  paste0("--manifest=", manifest), paste0("--candidate=", file.path(dv$work, "final_d1")), paste0("--accepted=", accepted),
   paste0("--dispositions=", dispositions), paste0("--scratch=", file.path(dv$work, "controls")),
   paste0("--out=", file.path(dv$evidence, "accept_controls.csv"))), file.path(dv$evidence, "accept_controls.log"))
 s <- do.call(rbind, summary)
