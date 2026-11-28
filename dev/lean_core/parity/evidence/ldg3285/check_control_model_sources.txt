@@ -1,5 +1,5 @@
 [1] "sites 1727 in 779 functions; 0 in lean modules, 13 debug-only"
-switch check: 54 problems
+switch check: 55 problems
 placement runs in production, debug expected: ledgr_fill_event_payload -> ledgr_fill_input_check
 placement runs in production, debug expected: ledgr_fill_event_payload -> rlang::abort (`event_seq` must be an integer >= 1.)
 placement runs in production, debug expected: ledgr_fill_event_payload -> ledgr_assert_whole_second_utc
@@ -13,6 +13,8 @@ placement runs in production, debug expected: ledgr_carrier_provider_view/plane 
 placement runs in production, debug expected: ledgr_columnar_diagnostic_writer/append_block -> rlang::abort (Diagnostic block columns differ from the)
 placement runs in production, debug expected: ledgr_columnar_diagnostic_writer/append_implicit -> rlang::abort (Implicit diagnostics require a durable c)
 placement has 0 sites, 1 expected: ledgr_fold_envelope_plain/p3_plan -> ledgr_fold_plan_event_kinds
+placement has 0 sites, 1 expected: ledgr_fold_envelope_plain/p3_plan -> ledgr_require_compiled_spot_fifo_event_kinds
+placement has 0 sites, 1 expected: ledgr_cost_model_resolve -> rlang::abort (The cost resolver must return one price )
 retired refusal still raised: R/backtest-config.R::ledgr_config#6
 retired refusal still raised: R/backtest-config.R::ledgr_config#7
 retired refusal still raised: R/backtest-config.R::ledgr_config#8
@@ -24,8 +26,7 @@ retired refusal still raised: R/compiled-spot-fifo.R::ledgr_require_compiled_spo
 retired refusal still raised: R/experiment.R::ledgr_experiment#5
 retired refusal still raised: R/experiment.R::ledgr_experiment#6
 retired refusal still raised: R/fold-carrier.R::ledgr_carrier_packet#1
-debug-only refusal missing from its owner's debug branch: R/fold-carrier.R::ledgr_plan_resolve#1 (owner ledgr_plan_resolve)
-debug-only refusal raised in production by its owner: R/fold-carrier.R::ledgr_plan_resolve#1 (owner ledgr_plan_resolve)
+debug-only refusal missing from its owner: R/fold-carrier.R::ledgr_plan_resolve#1 (owner ledgr_cost_model_resolve)
 retired refusal still raised: R/fold-carrier.R::ledgr_fold_diagnostic_segment#1
 retired refusal still raised: R/fold-carrier.R::ledgr_fold_staging_write#1
 retired refusal still raised: R/fold-carrier.R::ledgr_fold_equity_append#1

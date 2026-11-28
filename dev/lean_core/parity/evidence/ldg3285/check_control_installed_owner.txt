@@ -1,5 +1,5 @@
 [1] "sites 1689 in 759 functions; 0 in lean modules, 0 debug-only"
-switch check: 180 problems
+switch check: 186 problems
 planned deletion still present: ledgr_fold_build_availability_pulse_plan
 planned deletion still present: ledgr_diagnostic_clean_fill
 planned deletion still present: ledgr_diagnostic_clean_hold
@@ -139,6 +139,8 @@ placement has 0 sites, 1 expected: ledgr_lot_apply -> rlang::abort (Lean simple 
 placement owner missing: ledgr_hydrate -> stop
 placement has 0 sites, 1 expected: ledgr_history_substrate_bar_matrices -> stop
 placement owner missing: ledgr_fold_envelope_plain/p3_plan -> ledgr_fold_plan_event_kinds
+placement owner missing: ledgr_fold_envelope_plain/p3_plan -> ledgr_require_compiled_spot_fifo_event_kinds
+placement has 0 sites, 1 expected: ledgr_cost_model_resolve -> rlang::abort (The cost resolver must return one price )
 retired refusal still raised: R/backtest-config.R::ledgr_config#6
 retired refusal still raised: R/backtest-config.R::ledgr_config#7
 retired refusal still raised: R/backtest-config.R::ledgr_config#8
@@ -150,8 +152,7 @@ retired refusal still raised: R/compiled-spot-fifo.R::ledgr_require_compiled_spo
 retired refusal still raised: R/experiment.R::ledgr_experiment#5
 retired refusal still raised: R/experiment.R::ledgr_experiment#6
 retired refusal still raised: R/fold-carrier.R::ledgr_carrier_packet#1
-debug-only refusal missing from its owner's debug branch: R/fold-carrier.R::ledgr_plan_resolve#1 (owner ledgr_plan_resolve)
-debug-only refusal raised in production by its owner: R/fold-carrier.R::ledgr_plan_resolve#1 (owner ledgr_plan_resolve)
+debug-only refusal missing from its owner: R/fold-carrier.R::ledgr_plan_resolve#1 (owner ledgr_cost_model_resolve)
 retired refusal still raised: R/fold-carrier.R::ledgr_fold_diagnostic_segment#1
 retired refusal still raised: R/fold-carrier.R::ledgr_fold_staging_write#1
 retired refusal still raised: R/fold-carrier.R::ledgr_fold_equity_append#1
@@ -171,12 +172,17 @@ retired refusal still raised: R/run-prepare.R::ledgr_run_prepare_engine#1
 retired refusal still raised: R/run-prepare.R::ledgr_run_prepare_telemetry_stride#1
 refusal no longer raised in production by its owner ledgr_fold_envelope_plain: dev/lean_core/loop.R::lean_fold_envelope_plain#1 (ledgr_invalid_fold_execution | Runtime projection must cover every fold pulse.)
 refusal no longer raised in production by its owner ledgr_fold_envelope_plain: dev/lean_core/loop.R::lean_fold_envelope_plain#6 (ledgr_invalid_strategy_result | Strategy must return %s or a list with `targets`)
-debug-only refusal missing from its owner's debug branch: dev/lean_core/loop.R::lean_fold_envelope_plain#7 (owner ledgr_fold_envelope_plain)
+debug-only refusal missing from its owner: dev/lean_core/loop.R::lean_fold_envelope_plain#7 (owner ledgr_fold_envelope_plain)
 refusal no longer raised in production by its owner ledgr_fold_envelope_plain: dev/lean_core/loop.R::lean_fold_envelope_plain#9 (ledgr_event_buffer_capacity_exceeded | Ledger event buffer exceeded the run's ma)
 refusal no longer raised in production by its owner ledgr_fold_envelope_plain: dev/lean_core/loop.R::lean_fold_envelope_plain#10 (ledgr_affordability_reconciliation_failed ledgr_invalid_fold_execution | Recorde)
 refusal no longer raised in production by its owner ledgr_invalid_input: dev/lean_core/fifo.R::lean_invalid_input#1 (ledgr_invalid_lot_fill | Invalid fill input for lot accounting.)
 refusal no longer raised in production by its owner ledgr_state_invariant: dev/lean_core/fifo.R::lean_state_invariant#1 (ledgr_lot_state_invariant ledgr_invalid_state | )
 refusal no longer raised in production by its owner ledgr_fill_deltas_finite: dev/lean_core/fifo.R::lean_fill_deltas_finite#1 ( | Accounting event metadata must provide finite cash_delta and position_delta v)
+debug-only refusal missing from its owner: dev/lean_core/fifo.R::lean_lot_apply#1 (owner ledgr_lot_apply)
 refusal no longer raised in production by its owner ledgr_lot_general: dev/lean_core/fifo.R::lean_lot_general#1 (ledgr_invalid_lot_fill | A lot operation names a position outside the book axis.)
 refusal no longer raised in production by its owner ledgr_lot_general: dev/lean_core/fifo.R::lean_lot_general#2 ( | DISPOSITION realized model PnL does not match canonical FIFO realization.)
+debug-only refusal missing from its owner: dev/lean_core/facts.R::lean_facts_debug_settled#1 (owner ledgr_facts_debug_settled)
 refusal no longer raised in production by its owner ledgr_bar_axis: dev/lean_core/prepare.R::lean_bar_axis#1 (ledgr_precomputed_coverage_error | No snapshot bars cover the requested precompu)
+debug-only refusal missing from its owner: dev/lean_core/prepare.R::lean_hydrate#1 (owner ledgr_hydrate)
+debug-only refusal missing from its owner: dev/lean_core/prepare.R::lean_hydrate#2 (owner ledgr_hydrate)
+debug-only refusal missing from its owner: dev/lean_core/prepare.R::ledgr_history_substrate_bar_matrices#1 (owner ledgr_history_substrate_bar_matrices)

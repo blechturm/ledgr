@@ -31,7 +31,7 @@
 "Lot input/book/applied, settlement (R/lot-accounting.R:286,3","R/fold-engine.R",200,"ledgr_carrier_import_state","unchanged"
 "Lot input/book/applied, settlement (R/lot-accounting.R:286,3","R/fold-engine.R",229,"ledgr_carrier_settlement_install","change"
 "Lot input/book/applied, settlement (R/lot-accounting.R:286,3","R/terminal-outcomes.R",145,"ledgr_disposition_post","unchanged"
-"Legs (R/output-handler.R:44; R/fold-carrier.R:423)","R/output-handler.R",44,"ledgr_fill_leg_block","unchanged"
+"Legs (R/output-handler.R:44; R/fold-carrier.R:423)","R/output-handler.R",44,"ledgr_fill_leg_block","change"
 "Legs (R/output-handler.R:44; R/fold-carrier.R:423)","R/fold-carrier.R",423,"ledgr_carrier_problem","unchanged"
 "Diagnostics/equity/stop/state (R/fold-carrier.R:437,821,876,","R/fold-carrier.R",437,"ledgr_carrier_problem","unchanged"
 "Diagnostics/equity/stop/state (R/fold-carrier.R:437,821,876,","R/fold-carrier.R",821,"ledgr_fold_diagnostic_segment","delete"

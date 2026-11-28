@@ -99,12 +99,17 @@ adds <- if (!is.null(add_path)) utils::read.csv(add_path, stringsAsFactors = FAL
 for (f in setdiff(cf, union(known, adds))) fail("a candidate function the baseline does not account for: ", f)
 # 2b. The placement owners checked from the candidate tree are the installed
 # ones: each owner's source definition, evaluated, deparses as the installed
-# function does (supplement re-review 2, P5).
+# function does (supplement re-review 2, P5). The validators a placement row
+# calls in debug are included, so their refusals are checked on the installed
+# body too (supplement re-review 3, Q3).
 src_defs <- placement_parse(list.files(file.path(cand_tree, "R"), pattern = "[.]R$", full.names = TRUE))
-for (f in unique(sub("/.*", "", cp0$owner))) {
+vc0 <- unlist(strsplit(cp0$census_site_ids[cp0$branch == "debug" & nzchar(cp0$census_site_ids)], " "))
+vc_rows <- cen[cen$site_id %in% vc0, ]
+vc_owners <- ifelse(startsWith(vc_rows$file, "dev/"), nm$new_name[match(vc_rows$fn, nm$lean_fn)], vc_rows$fn)
+vc_owners[vc_rows$file == "R/fold-carrier.R" & vc_rows$fn == "ledgr_plan_resolve"] <- "ledgr_cost_model_resolve"
+for (f in unique(c(sub("/.*", "", cp0$owner), vc_owners[!is.na(vc_owners)]))) {
   if (is.null(src_defs[[f]]) || is.null(cand$bodies[[f]])) next   # a missing owner is reported by the placement check
-  s <- paste(deparse(eval(src_defs[[f]], baseenv()), width.cutoff = 500L), collapse = "
-")
+  s <- paste(deparse(eval(src_defs[[f]], baseenv()), width.cutoff = 500L), collapse = "\n")
   if (!identical(s, cand$bodies[[f]])) fail("installed placement owner differs from the candidate tree: ", f)
 }
 }
@@ -128,6 +133,9 @@ owner_of <- function(file, fn) {
     j <- match(fn, nm$lean_fn)
     return(if (is.na(j) || !nzchar(nm$new_name[j])) NA_character_ else nm$new_name[j])
   }
+  # Deletion-readiness seed v2 Section 4.4 deletes ledgr_plan_resolve and keeps
+  # its output-shape assertion in debug on the merged resolve (re-review 3, Q2).
+  if (identical(file, "R/fold-carrier.R") && identical(fn, "ledgr_plan_resolve")) return("ledgr_cost_model_resolve")
   j <- match(fn, pl$fn)
   if (!is.na(j) && pl$plan[j] == "merged_into") return(pl$target[j])
   fn
@@ -149,6 +157,14 @@ prod_required <- paste(mapply(owner_of, cen$file[keep_prod], cen$fn[keep_prod]),
 for (k in seq_len(nrow(cen))) {
   if (!nzchar(cen$message[k]) && !nzchar(cen$class[k])) next   # no literal to look for; the verbatim diff (O5) covers it
   kk <- key(cen$class[k], cen$message[k])
+  # A lean site's message or class may name a lean_ function or class that the
+  # switch renames to ledgr_ (name map rule; R205): the renamed spelling counts
+  # as the same refusal in its owner, and nothing else does.
+  if (startsWith(cen$file[k], "dev/")) {
+    kr <- gsub("\\blean_", "ledgr_", kk, perl = TRUE)
+    o0 <- owner_of(cen$file[k], cen$fn[k])
+    if (!paste(o0, kk, sep = " :: ") %in% c(own_keys, own_debug_keys) && paste(o0, kr, sep = " :: ") %in% c(own_keys, own_debug_keys)) kk <- kr
+  }
   disp <- cen$disposition[k]
   if (disp %in% c("production_unchanged", "production_moved_verbatim")) {
     o <- owner_of(cen$file[k], cen$fn[k])
@@ -157,15 +173,18 @@ for (k in seq_len(nrow(cen))) {
   }
   if (disp == "production_retained_elsewhere" && !kk %in% prod_keys)
     fail("refusal no longer raised in production: ", cen$site_id[k], " (", substr(kk, 1L, 80L), ")")
-  # A debug-only refusal its placement row or a behaviour witness does not
-  # cover must sit in its owner's debug branch, and not in the owner's
-  # production code unless another census row keeps the same refusal there
-  # (supplement re-review 2, P4).
-  if (disp == "debug_only" && !cen$site_id[k] %in% c(via_call, behaviour_witnessed)) {
+  # A debug-only refusal must still exist in its final owner, whatever places
+  # it (supplement re-review 3, Q3). A refusal its placement row covers may be
+  # unguarded inside a validator called only in debug; any other must sit in
+  # its owner's debug branch, and not in the owner's production code unless
+  # another census row keeps the same refusal there (re-review 2, P4). The
+  # behaviour-witnessed sites are LDG-3292's.
+  if (disp == "debug_only" && !cen$site_id[k] %in% behaviour_witnessed) {
     o <- owner_of(cen$file[k], cen$fn[k])
     ok <- paste(o, kk, sep = " :: ")
-    if (is.na(o)) fail("debug-only refusal has no owner after the switch: ", cen$site_id[k])
-    else {
+    if (is.na(o) || !ok %in% union(own_keys, own_debug_keys)) {
+      fail("debug-only refusal missing from its owner: ", cen$site_id[k], " (owner ", o, ")")
+    } else if (!cen$site_id[k] %in% via_call) {
       if (!ok %in% own_debug_keys) fail("debug-only refusal missing from its owner's debug branch: ", cen$site_id[k], " (owner ", o, ")")
       if (ok %in% own_keys && !ok %in% prod_required) fail("debug-only refusal raised in production by its owner: ", cen$site_id[k], " (owner ", o, ")")
     }

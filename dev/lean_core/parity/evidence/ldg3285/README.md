@@ -67,13 +67,13 @@ Each rule names its authority, and `unclassified.csv` is empty.
 
 | Package functions | Count | Code lines |
 | --- | ---: | ---: |
-| unchanged | 1,919 | 47,628 |
+| unchanged | 1,912 | 47,318 |
 | delete | 43 | 2,027 |
 | merged into an owner | 7 | 95 |
 | merge owner (receives the fast path) | 10 | 340 |
 | body replaced by the lean body | 11 | 851 |
 | rebuilt (`ledgr_pulse_context`) | 1 | 36 |
-| changed (retirements, holistic findings, fee split) | 25 | 3,442 |
+| changed (retirements, holistic findings, fee split, debug placements) | 32 | 3,752 |
 | kept inert (compiled FIFO, decision 10) | 4 | 116 |
 | kept as a debug check | 3 | 79 |
 | kept and moved (`ledgr_fold_plan_event_kinds`, LR-29) | 1 | 22 |
@@ -117,9 +117,9 @@ every refusal and assertion site in R/ and the moving lean code: 1,727
 sites, each a call to rlang::abort(), stop(), stopifnot() or a ledgr
 condition constructor. `refusal_census.R` joins each site with its
 function's plan:
-- 1,577 sites sit in functions the switch leaves unchanged, and keep their
+- 1,570 sites sit in functions the switch leaves unchanged (3 of them in the inert compiled-FIFO wrappers), and keep their
   production refusal and tests;
-- 150 have a hand-written disposition (`census/write_dispositions.R`, then
+- 157 have a hand-written disposition (`census/write_dispositions.R`, then
   `census/refusal_dispositions.csv`), each with its boundary (external,
   internal, economic), its authority and its witness.
 
@@ -127,8 +127,8 @@ function's plan:
 | --- | ---: |
 | production, moved verbatim to its owner | 41 |
 | production, retained at another boundary | 16 |
-| production, unchanged inside a function that changes | 35 |
-| debug only | 14 |
+| production, unchanged inside a function that changes | 36 |
+| debug only | 20 |
 | retired, with its authority | 41 |
 | not a refusal (facts.R's local stop-result constructor) | 3 |
 
@@ -224,25 +224,50 @@ pass. The maintainer chose to fix the substance and keep the checker simple
   as nested owners and negated or reassigned flags. LDG-3292's behaviour
   witnesses cover the placements on the installed candidate instead.
 
+Re-review 3 (`inventory_supplement_rereview_3.md`) found five more. The
+maintainer had them applied as written, with no fourth review; the
+workstream 48 close review checks them (amendment_ws48 (9)):
+- **Q1:** LR-29's second kind check,
+  `ledgr_require_compiled_spot_fifo_event_kinds`, runs in P3 in debug under
+  spot_fifo. It has a row.
+- **Q2:** the cost resolver's shape assertion. `ledgr_plan_resolve` is
+  deleted, and the assertion is checked in debug on the merged
+  `ledgr_cost_model_resolve` (seed v2 Section 4.4). It has a row, and
+  `owner_of()` maps it.
+- **Q3:** a debug-only refusal must still exist in its final owner, even
+  when a placement row places it through a guarded call. The validators those
+  rows call are compared with their installed definitions too. A lean site's
+  message may name its function by the renamed ledgr_ spelling.
+- **Q4:** LDG-3292's behaviour-witness item uses the review's wording:
+  per-site coverage, and violating fixtures for direct assertions.
+- **Q5:** `placement_check.csv` and this README's counts are refreshed.
+
 Controls:
 - **`switch_list/placement_sites_controls.R` and `placement_controls.csv`:**
-  - a synthetic candidate meeting all 35 rows passes;
-  - 16 single mistakes each fail with exactly their expected problem. The
+  - a synthetic candidate meeting all 37 rows passes;
+  - 20 single mistakes each fail with exactly their expected problem. The
     eight from re-review 1 are: the owner missing, the site absent, a call
     left unguarded, the whole installer call guarded, a same-message debug
     assertion elsewhere, an extra site, the coercion dropped, and the flag
     alias. Round 3 adds: a mandatory check removed, the epoch check removed,
     the provider assertion and conversion, the leg, writer and plan-result
     checks left in production, and the kernel comparison moved out of its
-    debug condition.
+    debug condition. Round 4 adds: the compiled kind check unguarded or
+    omitted, and the merged cost check deleted or left in production.
   - A model of today's code (R/ plus the lean modules renamed through the
-    name map) fails on exactly the 13 placements the switch still has to
+    name map) fails on exactly the 15 placements the switch still has to
     make.
-- **`check_control_model_sources.txt`:** the same model as a candidate tree
-  (`--sources-only=1`). Besides the placements and the retired refusals
-  still in the old code, it shows only switch work: the merged cost
-  resolver's shape check (seed v2 4.4) and the risk-step merges.
-- **On the pin as the candidate:** 30 of the 35 rows are unmet.
+- **`switch_list/switch_check_source_controls.R` and `source_controls.csv`:**
+  on copies of the model:
+  - emptying `ledgr_fill_input_check` or `ledgr_facts_debug_settled` adds
+    exactly its missing-refusal problem;
+  - moving the cost check into the merged resolver removes exactly its two
+    problems.
+- **`check_control_model_sources.txt`:** the model as a candidate tree
+  (`--sources-only=1`). Besides the 15 placements and the retired refusals
+  still in the old code, it shows only switch work: the cost check moving
+  into the merged resolver, and the risk-step merges.
+- **On the pin as the candidate:** 32 of the 37 rows are unmet.
 - **`check_control_installed_owner.txt`:** tampering with one installed
   placement owner (`--tamper=ledgr_fill_event_payload`) adds exactly that
   problem. On the pin, no owner differs from its source.
@@ -277,7 +302,7 @@ Controls:
 
 | Control | Result |
 | --- | --- |
-| the pin as the candidate (`check_control_pin.txt`) | fails: the pin is the candidate; 50 planned deletions present; 58 moved names missing; 25 retired refusals raised; 13 production refusals not raised by their owner; 3 debug-only refusals misplaced; 30 of 35 placements unmet |
+| the pin as the candidate (`check_control_pin.txt`) | fails: the pin is the candidate; 50 planned deletions present; 58 moved names missing; 25 retired refusals raised; 13 production refusals not raised by their owner; 7 debug-only refusals missing or misplaced; 32 of 37 placements unmet |
 | one unchanged function tampered (`--tamper=ledgr_run`, `check_control_tamper.txt`) | fails on exactly that function |
 | one production refusal dropped from a copy of R/ (`check_control_dropped_refusal.txt`) | fails on exactly that site. An earlier version keyed refusals by class and message only; another function raising the same message masked the drop. It now keys each refusal to its owner. |
 

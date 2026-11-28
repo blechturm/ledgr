@@ -1,0 +1,5 @@
+"control","expected","got","ok"
+"model","","55 problems",TRUE
+"input_check_noop","+ debug-only refusal missing from its owner: R/ledger-writer.R::ledgr_fill_input_check#1 (owner ledgr_fill_input_check) | - ","+ debug-only refusal missing from its owner: R/ledger-writer.R::ledgr_fill_input_check#1 (owner ledgr_fill_input_check) | - ",TRUE
+"settled_witness_noop","+ debug-only refusal missing from its owner: dev/lean_core/facts.R::lean_facts_debug_settled#1 (owner ledgr_facts_debug_settled) | - ","+ debug-only refusal missing from its owner: dev/lean_core/facts.R::lean_facts_debug_settled#1 (owner ledgr_facts_debug_settled) | - ",TRUE
+"cost_check_moved","+  | - debug-only refusal missing from its owner: R/fold-carrier.R::ledgr_plan_resolve#1 (owner ledgr_cost_model_resolve) | - placement has 0 sites, 1 expected: ledgr_cost_model_resolve -> rlang::abort (The cost resolver must return one price )","+  | - placement has 0 sites, 1 expected: ledgr_cost_model_resolve -> rlang::abort (The cost resolver must return one price ) | - debug-only refusal missing from its owner: R/fold-carrier.R::ledgr_plan_resolve#1 (owner ledgr_cost_model_resolve)",TRUE

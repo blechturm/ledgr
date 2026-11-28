@@ -41,7 +41,12 @@ good <- c(
   '    if (.ledgr_debug && i < 0L) rlang::abort(sprintf("Lean sizing skipped an instrument at pulse %d, unreachable in slice 2.", i), class = "ledgr_internal_error")',
   '    if (.ledgr_debug) ledgr_validate_post_risk_quantities(tq, n)',
   '  }',
-  '  p3_plan <- function(i) { batch <- ledgr_plan_result(g, k); if (.ledgr_debug) ledgr_fold_plan_event_kinds(batch); batch }',
+  '  p3_plan <- function(i) {',
+  '    batch <- ledgr_plan_result(g, k)',
+  '    if (.ledgr_debug) ledgr_fold_plan_event_kinds(batch)',
+  '    if (.ledgr_debug && use_compiled) ledgr_require_compiled_spot_fifo_event_kinds(kinds)',
+  '    batch',
+  '  }',
   '  p5_commit <- function(i) ledgr_fold_reconciliation_check(1, 2, 3, 4, 5, 6)',
   '  eq <- list(n = 1L)',
   '  equity <- if (.ledgr_debug) ledgr_carrier_new(eq, "equity", NA_integer_) else eq',
@@ -105,6 +110,11 @@ good <- c(
   '  if (.ledgr_debug) ledgr_carrier_new(x, "execution_view", NA_integer_) else x',
   '}',
   'ledgr_plan_result <- function(groups, kinds) { x <- list(fill = groups$fill); if (.ledgr_debug) ledgr_carrier_plan(x, 1L, 1L, 1L) else x }',
+  'ledgr_cost_model_resolve <- function(steps, side, qty, open) {',
+  '  cols <- list(price = open, fee = 0 * qty)',
+  '  if (.ledgr_debug && length(cols$price) != length(qty)) rlang::abort("The cost resolver must return one price and one fee per fill.", class = c("ledgr_invalid_pulse_plan", "ledgr_invalid_fold_execution"))',
+  '  cols',
+  '}',
   'ledgr_hydrate <- function(r, v) {',
   '  if (.ledgr_debug && anyNA(r)) stop("ledgr_hydrate: a fetched bar is outside the universe", call. = FALSE)',
   '  if (.ledgr_debug && any(v)) stop("ledgr_hydrate: a chunk wrote a cell an earlier chunk wrote", call. = FALSE)',
@@ -153,6 +163,15 @@ controls <- list(
     in_prod("ledgr_plan_result", "ledgr_carrier_plan")),
   # A call in a debug condition's && tail runs only in debug; the same call
   # moved into a production condition is caught.
+  # Re-review 3, Q1 and Q2: the compiled kind check and the merged cost check.
+  compiled_kinds_unguarded = list(edit(good, "if (.ledgr_debug && use_compiled) ledgr_require_compiled_spot_fifo_event_kinds(kinds)", "if (use_compiled) ledgr_require_compiled_spot_fifo_event_kinds(kinds)"),
+    in_prod("ledgr_fold_envelope_plain/p3_plan", "ledgr_require_compiled_spot_fifo_event_kinds")),
+  compiled_kinds_omitted = list(edit(good, "if (.ledgr_debug && use_compiled) ledgr_require_compiled_spot_fifo_event_kinds(kinds)", "NULL"),
+    count(0, 1, "ledgr_fold_envelope_plain/p3_plan", "ledgr_require_compiled_spot_fifo_event_kinds")),
+  cost_assertion_deleted = list(edit(good, "if (.ledgr_debug && length(cols$price) != length(qty)) rlang::abort", "if (FALSE) NULL else if (.ledgr_debug) invisible"),
+    count(0, 1, "ledgr_cost_model_resolve", "rlang::abort")),
+  cost_assertion_production = list(edit(good, "if (.ledgr_debug && length(cols$price) != length(qty)) rlang::abort", "if (length(cols$price) != length(qty)) rlang::abort"),
+    in_prod("ledgr_cost_model_resolve", "rlang::abort")),
   comparison_production = list(edit(good, "if (.ledgr_debug && !identical(simple, ledgr_lot_general(book, input))) rlang::abort", "if (!identical(simple, ledgr_lot_general(book, input))) rlang::abort"),
     in_prod("ledgr_lot_apply", "rlang::abort")))
 
@@ -198,7 +217,9 @@ model_expected <- c(
   in_prod(P, "rlang::abort"),
   in_prod("ledgr_columnar_diagnostic_writer/append_block", "rlang::abort"),
   in_prod("ledgr_columnar_diagnostic_writer/append_implicit", "rlang::abort"),
-  count(0, 1, "ledgr_fold_envelope_plain/p3_plan", "ledgr_fold_plan_event_kinds"))
+  count(0, 1, "ledgr_fold_envelope_plain/p3_plan", "ledgr_fold_plan_event_kinds"),
+  count(0, 1, "ledgr_fold_envelope_plain/p3_plan", "ledgr_require_compiled_spot_fifo_event_kinds"),
+  count(0, 1, "ledgr_cost_model_resolve", "rlang::abort"))
 got <- placement_problems(model_files, cp)
 res$todays_code_model <- data.frame(control = "todays_code_model", expected = paste(model_expected, collapse = " | "), got = paste(got, collapse = " | "), ok = setequal(got, model_expected))
 res <- do.call(rbind, res)
