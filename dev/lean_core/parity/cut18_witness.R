@@ -398,6 +398,9 @@ disp_file <- opt("dispositions", file.path(here, "evidence", "ldg3285", "disposi
 disp <- utils::read.csv(disp_file, stringsAsFactors = FALSE, colClasses = "character")
 gone <- disp$id[disp$kind == "case" & disp$disposition %in% c("retarget", "retire_harness_only")]
 listed <- setdiff(paste(manifest$replacement, manifest$case, sep = "|"), gone)
+# a grid case the dispositions retire or retarget is not produced (amendment_ws49b (3):
+# R1|steps_unsupported_type stays in the grid as the record's subject)
+cases <- Filter(function(k) !paste(k$replacement, k$id, sep = "|") %in% gone, cases)
 ids_grid <- vapply(cases, function(k) paste(k$replacement, k$id, sep = "|"), "")
 pin <- if (nzchar(opt("pin", ""))) readRDS(opt("pin")) else NULL
 dumped <- list()

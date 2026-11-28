@@ -1,8 +1,8 @@
 # LDG-3292 O1: the frozen final run. One driver, so nothing waits between
 # steps: the candidate runner on every surviving recorded gate workload with
 # LEDGR_INTERNAL_DEBUG=0 and =1, oracle_check.R on each with the approved
-# dispositions and the frozen scoped acceptances, the observation-point
-# controls in each mode, and the acceptance controls.
+# dispositions and the frozen scoped acceptances, the observation-point and
+# worker-origin controls in each mode, and the acceptance controls.
 # Writes the result files to --evidence (small CSVs and logs) and the
 # candidate outputs to --work (outside the repository).
 #
@@ -45,8 +45,16 @@ for (d in 0:1) {
   s4 <- step(sprintf("point controls d%d", d), c(file.path(dv$here, "oracle_points_controls.R"), paste0("--lib=", dv$lib),
     paste0("--records=", dv$records), paste0("--scratch=", file.path(dv$work, sprintf("point_controls_d%d", d))),
     paste0("--out=", file.path(dv$evidence, sprintf("point_controls_d%d.csv", d)))), file.path(dv$evidence, sprintf("point_controls_d%d.log", d)))
+  Sys.setenv(LEDGR_INTERNAL_DEBUG = as.character(d))
+  s5 <- step(sprintf("worker controls d%d", d), c(file.path(dv$here, "oracle_workers_controls.R"), paste0("--lib=", dv$lib),
+    paste0("--scratch=", file.path(dv$work, sprintf("worker_controls_d%d", d))),
+    paste0("--out=", file.path(dv$evidence, sprintf("worker_controls_d%d.csv", d)))), file.path(dv$evidence, sprintf("worker_controls_d%d.log", d)))
   Sys.unsetenv("LEDGR_INTERNAL_DEBUG")
-  summary[[length(summary) + 1L]] <- data.frame(debug = d, candidate_exit = s1, check_exit = s2, point_controls_exit = s4)
+  if (file.exists(file.path(out, sprintf("workers_debug%d.csv", d)))) {
+    file.copy(file.path(out, sprintf("workers_debug%d.csv", d)), file.path(dv$evidence, sprintf("workers_debug%d.csv", d)), overwrite = TRUE)
+  }
+  summary[[length(summary) + 1L]] <- data.frame(debug = d, candidate_exit = s1, check_exit = s2, point_controls_exit = s4,
+    worker_controls_exit = s5)
 }
 # The acceptance controls need a candidate whose positive check passes: the
 # debug-on outputs (debug off carries s4_cash_overflow's unattributed
@@ -59,4 +67,4 @@ s <- do.call(rbind, summary)
 s$controls_exit <- s3
 utils::write.csv(s, file.path(dv$evidence, "driver_summary.csv"), row.names = FALSE)
 print(s)
-cat(if (all(c(s$candidate_exit, s$check_exit, s$point_controls_exit, s3) == 0)) "O1 DRIVER DONE: all steps passed\n" else "O1 DRIVER DONE WITH FAILURES\n")
+cat(if (all(c(s$candidate_exit, s$check_exit, s$point_controls_exit, s$worker_controls_exit, s3) == 0)) "O1 DRIVER DONE: all steps passed\n" else "O1 DRIVER DONE WITH FAILURES\n")

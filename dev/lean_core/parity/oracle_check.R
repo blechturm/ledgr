@@ -83,6 +83,10 @@
 #                         <SESSION_TMP>/ on both sides
 #   env_clock             environment: a wall-clock UTC timestamp
 #                         (YYYY-MM-DDTHH:MM:SSZ) becomes <WALL_CLOCK> on both sides
+#   path_map   old>new    a cut18 case outcome (kind cut18, key d0/d1, path the
+#                         case): `field` is a "/"-separated path into the nested
+#                         outcome (error/fields/call) holding the character
+#                         scalar `old`, which becomes `new`; the case's only items
 # --gate-only=1: the cut18 records are still checked against the manifest,
 # but their comparisons are left to O4 (reported SKIPPED, not compared).
 local({
@@ -101,12 +105,13 @@ authority_registry <- c(
   FEE_SPLIT = "the stored fills reader splits leg fees with ledgr_fill_leg_fees() (amendment fee split)",
   Q3 = "deletion-readiness seed v2 Q3 (Cut 28 decision 5)",
   ENV_DB_PATH = "environment: the database path's R session temp directory and the runner's work directory name",
-  ENV_WALL_CLOCK = "environment: the wall-clock walk_forward/wf_folds selected_at_utc (RNG cut decision 17)")
+  ENV_WALL_CLOCK = "environment: the wall-clock walk_forward/wf_folds selected_at_utc (RNG cut decision 17)",
+  RISK_MERGE_CALL = "a risk refusal's condition call names ledgr_apply_risk_plan(), the one risk application the helpers merged into (deletion-readiness seed v2 Section 4.3; Cut 28 amendment_ws49b (2))")
 sha <- function(x) digest::digest(x, algo = "sha256")
 sha_file <- function(f) digest::digest(file = f, algo = "sha256")
 rec <- utils::read.csv(file.path(ck$manifest, "oracle_records.csv"), stringsAsFactors = FALSE)
 tab <- utils::read.csv(file.path(ck$manifest, "oracle_tables.csv"), stringsAsFactors = FALSE, na.strings = "NA")
-acc <- if (nzchar(ck$accepted)) utils::read.csv(ck$accepted, stringsAsFactors = FALSE) else
+acc <- if (nzchar(ck$accepted)) utils::read.csv(ck$accepted, stringsAsFactors = FALSE, colClasses = "character", na.strings = character()) else
   data.frame(kind = character(), key = character(), path = character(), table = character(),
              authority = character(), candidate_sha256 = character())
 acc$used <- rep(FALSE, nrow(acc))
@@ -258,7 +263,25 @@ scoped_compare <- function(key, a, b, r) {
   if (!identical(paste(sort(unique(auths)), collapse = "+"), r$authority)) {
     p <- c(p, sprintf("authority '%s' is not the items' authorities '%s'", r$authority, paste(sort(unique(auths)), collapse = "+")))
   }
-  if (!is.data.frame(a) || !is.data.frame(b)) return(list(ok = FALSE, detail = "a scoped acceptance compares data frames only"))
+  if (!is.data.frame(a) || !is.data.frame(b)) {
+    # A recorded case outcome (cut18): only path_map items, each changing one
+    # character scalar at a path of the nested outcome.
+    if (!all(vapply(items, `[[`, "", 2L) == "path_map")) return(list(ok = FALSE, detail = "a case outcome takes path_map items only"))
+    ta <- a
+    for (it in items) {
+      path <- strsplit(it[[1L]], "/", fixed = TRUE)[[1L]]
+      oe <- strsplit(it[[3L]], ">", fixed = TRUE)[[1L]]
+      v <- tryCatch(ta[[path]], error = function(e) NULL)
+      if (length(oe) != 2L || !is.character(v) || length(v) != 1L || !identical(v, oe[[1L]])) {
+        p <- c(p, sprintf("path_map %s: the record's value is not the character scalar %s", it[[1L]], oe[[1L]])); next
+      }
+      ta[[path]] <- oe[[2L]]
+    }
+    if (length(p)) return(list(ok = FALSE, detail = paste(unique(p), collapse = "; ")))
+    if (!identical(ta, b)) return(list(ok = FALSE, detail = "after the scoped transformation the case outcomes still differ"))
+    if (!identical(sha(b), r$candidate_sha256)) return(list(ok = FALSE, detail = "the scoped transformation holds, but the candidate's table digest differs"))
+    return(list(ok = TRUE, detail = paste0(r$authority, ": ", r$rules)))
+  }
   ta <- a; nb <- b
   for (it in items) {
     field <- it[[1L]]; op <- it[[2L]]; arg <- it[[3L]]

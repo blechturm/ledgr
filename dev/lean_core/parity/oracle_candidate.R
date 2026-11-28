@@ -17,9 +17,11 @@
 # --records (default: none; then the full workload list), less the workloads
 # --dispositions retargets or retires. The run works in a
 # fresh directory outside any ledgr source package, so sweep workers load the
-# installed build; each worker's ledgr origin is checked against it. Writes
-# <out>/points_debug<d>.csv (one row per observed workload) and exits 1 when a
-# point check fails.
+# installed build; each worker's ledgr origin and debug mode are checked
+# against the parent's (oracle_workers.R; until 2026-11-28 only the parent's
+# origin was checked). Writes <out>/points_debug<d>.csv (one row per observed
+# workload) and <out>/workers_debug<d>.csv (one row per workload that ran
+# sweep workers), and exits 1 when a point or worker check fails.
 here <- dirname(normalizePath(sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)[[1L]]), winslash = "/"))
 arg <- function(name, default = NULL) {
   hit <- grep(paste0("^--", name, "="), commandArgs(TRUE), value = TRUE)
@@ -119,6 +121,7 @@ extra <- c(list(
   }
 ), loop_constructed, loop_witnesses, loop_slice2, loop_slice3, loop_slice4, loop_slice5, loop_overflow, loop_features)
 source(file.path(here, "oracle_points.R"))
+source(file.path(here, "oracle_workers.R"))
 all_ids <- c(names(a0_workloads), names(extra))
 if (length(bad <- setdiff(o1_observed, all_ids))) stop("observed workload(s) not defined: ", paste(bad, collapse = ", "), call. = FALSE)
 recorded <- if (nzchar(records)) sub("[.]rds$", "", list.files(file.path(records, "gate"), pattern = "[.]rds$")) else all_ids
@@ -155,11 +158,14 @@ run_tables <- function(id) {
 escaped <- function(e) list(escaped = list(error = data.frame(class = class(e)[[1L]], message = conditionMessage(e),
                                                               stringsAsFactors = FALSE)))
 log <- list()
+worker_rows <- list()
 for (id in ids) {
   entry_rng <- loop_entry_rng[[id]] %||% function() NULL
   entry_rng()
   t0 <- proc.time()[["elapsed"]]
+  o1w_begin()
   value <- tryCatch(run_tables(id), error = escaped)
+  worker_rows[[length(worker_rows) + 1L]] <- o1w_end(id)
   if (!is.null(loop_entry_rng[[id]])) RNGkind("default", "default", "default")
   saveRDS(value, file.path(out, "gate", paste0(id, "_lean.rds")))
   log[[length(log) + 1L]] <- data.frame(workload = id, debug = debug, seconds = round(proc.time()[["elapsed"]] - t0, 2),
@@ -174,5 +180,12 @@ if (NROW(pts)) {
   cat(sprintf("POINTS: %d observed workloads, %d OK\n", nrow(pts), sum(pts$verdict == "OK")))
   if (point_fail) print(pts[pts$verdict != "OK", c("workload", "problems")], row.names = FALSE)
 }
+wk <- do.call(rbind, worker_rows)
+worker_fail <- NROW(wk) > 0L && any(wk$verdict != "OK")
+if (NROW(wk)) {
+  utils::write.csv(wk, file.path(out, sprintf("workers_debug%d.csv", as.integer(debug))), row.names = FALSE)
+  cat(sprintf("WORKERS: %d workloads ran sweep workers, %d OK\n", nrow(wk), sum(wk$verdict == "OK")))
+  if (worker_fail) print(wk[wk$verdict != "OK", c("workload", "problems")], row.names = FALSE)
+}
 cat("CANDIDATE DONE:", length(ids), "workloads\n")
-if (point_fail) quit(save = "no", status = 1L)
+if (point_fail || worker_fail) quit(save = "no", status = 1L)

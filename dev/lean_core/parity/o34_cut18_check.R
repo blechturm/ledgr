@@ -5,7 +5,11 @@
 # record, then runs oracle_check.R unchanged.
 #
 #   Rscript o34_cut18_check.R --records=<pin outcomes dir> --candidate=<dir with cut18/>
-#     --work=<empty dir> --out=<csv>
+#     --work=<empty dir> --out=<csv> [--accepted=<csv>]
+#
+# --accepted (LDG-3292 O4 rerun, amendment_ws49b (2)): passed to
+# oracle_check.R unchanged (evidence/ldg3292/o4_final/accepted_cut18.csv: the
+# four call-field acceptances in each mode).
 #
 # Scoping: oracle_records.csv and oracle_tables.csv keep their kind == "cut18"
 # rows; the record cut18/cut18_pin.rds is copied into <work>/records and must
@@ -36,5 +40,6 @@ utils::write.csv(disp[disp$kind != "workload", ], file.path(work, "dispositions.
 status <- system2(file.path(R.home("bin"), "Rscript"),
   c(file.path(here, "oracle_check.R"), paste0("--records=", file.path(work, "records")),
     paste0("--manifest=", file.path(work, "manifest")), paste0("--candidate=", arg("candidate")),
-    paste0("--out=", arg("out")), paste0("--dispositions=", file.path(work, "dispositions.csv"))))
+    paste0("--out=", arg("out")), paste0("--dispositions=", file.path(work, "dispositions.csv")),
+    if (length(grep("^--accepted=", commandArgs(TRUE)))) paste0("--accepted=", arg("accepted"))))
 quit(save = "no", status = status)
