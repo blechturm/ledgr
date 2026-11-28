@@ -281,26 +281,22 @@ testthat::test_that("an ambient-RNG strategy gives identical results across stor
   ledgr_rng_test_local_restore()
   fx <- ledgr_rng_test_experiment(ledgr_rng_test_ambient_strategy, ids = sprintf("S%02d", 1:4), snapshot_id = "rng_store")
   on.exit(ledgr_snapshot_close(fx$snapshot), add = TRUE)
-  backtest_equity <- function(ck) {
-    set.seed(1L, kind = "Mersenne-Twister", normal.kind = "Inversion", sample.kind = "Rejection")
-    bt <- suppressWarnings(ledgr_test_run(snapshot = fx$snapshot, strategy = ledgr_rng_test_ambient_strategy,
-      strategy_params = list(qty = 10), cost_model = ledgr_cost_zero(), checkpoint_every = ck,
-      run_id = paste0("store-ck", ck)))
-    on.exit(close(bt))
-    list(equity = as.data.frame(ledgr_results(bt, "equity"))$equity, fills = ledgr_rng_test_fills(bt))
-  }
-  ck_large <- backtest_equity(10000L)
-  ck_small <- backtest_equity(3L)
-  testthat::expect_gt(nrow(ck_large$fills), 5L)
-  testthat::expect_identical(ck_small$equity, ck_large$equity)
-  testthat::expect_identical(ck_small$fills, ck_large$fills)
+  # LDG-3291 row R096 (LR-20): the store checkpoint arm (checkpoint_every
+  # 10000 against 3) retired with the in-fold checkpoint flush; the backtest,
+  # ledgr_run and ledgr_sweep RNG equivalence stays.
+  set.seed(1L, kind = "Mersenne-Twister", normal.kind = "Inversion", sample.kind = "Rejection")
+  bt <- suppressWarnings(ledgr_test_run(snapshot = fx$snapshot, strategy = ledgr_rng_test_ambient_strategy,
+    strategy_params = list(qty = 10), cost_model = ledgr_cost_zero(), run_id = "store-backtest"))
+  backtest <- list(fills = ledgr_rng_test_fills(bt))
+  close(bt)
+  testthat::expect_gt(nrow(backtest$fills), 5L)
 
   set.seed(1L, kind = "Mersenne-Twister", normal.kind = "Inversion", sample.kind = "Rejection")
   run <- suppressWarnings(ledgr_run(fx$exp, params = list(qty = 10), run_id = "store-run"))
   run_fills <- ledgr_rng_test_fills(run)
   run_equity <- as.data.frame(ledgr_results(run, "equity"))$equity
   close(run)
-  testthat::expect_identical(run_fills, ck_large$fills)
+  testthat::expect_identical(run_fills, backtest$fills)
 
   set.seed(1L, kind = "Mersenne-Twister", normal.kind = "Inversion", sample.kind = "Rejection")
   sw <- suppressWarnings(ledgr_sweep(fx$exp, ledgr_grid_named(a = list(strategy = list(qty = 10))),
@@ -311,11 +307,19 @@ testthat::test_that("an ambient-RNG strategy gives identical results across stor
 # ledgr-test-profile: review
 testthat::test_that("a seeded ambient-RNG fold agrees between ledgr_run and ledgr_sweep past the default checkpoint", {
   ledgr_rng_test_local_restore()
+  # LDG-3291 row R097 (amendment_test_inventory (8), LR-20): resized to cross
+  # a terminal batch boundary. The committed run writes its records after the
+  # pulse loop in batches of at most 65,536 rows; four instruments over 10,010
+  # sessions give 70,161 terminal rows, two batches (one instrument gave
+  # 25,006 rows, one batch).
   days <- 10010L
   ts <- as.POSIXct("1990-01-01", tz = "UTC") + 86400 * (seq_len(days) - 1L)
-  close <- 100 + 5 * sin(seq_len(days) / 50)
-  bars <- data.frame(instrument_id = "L01", ts_utc = ts, open = close, high = close + 1, low = close - 1,
-    close = close, volume = 1e5)
+  ids <- sprintf("L%02d", 1:4)
+  bars <- do.call(rbind, lapply(seq_along(ids), function(j) {
+    close <- 100 + 5 * sin(seq_len(days) / 50 + j)
+    data.frame(instrument_id = ids[[j]], ts_utc = ts, open = close, high = close + 1, low = close - 1,
+      close = close, volume = 1e5)
+  }))
   snapshot <- ledgr_snapshot_from_df(bars, db_path = tempfile(fileext = ".duckdb"), snapshot_id = "rng_store_long")
   on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
   exp <- ledgr_experiment(snapshot, ledgr_rng_test_ambient_strategy, opening = ledgr_opening(cash = 1e5),
