@@ -137,10 +137,17 @@ testthat::test_that("direct persisted rows match the reviewed baseline", {
       # 123 (LDG-3064 retired the stored hydration column; Cut 17 LDG-3085
       # changed corporate-action knowledge provenance). The frozen evidence remains unchanged; all other persisted
       # identity fields stay under exact comparison below.
+      # Cut 28 (pulse plumbing Section 5 Q4 and R8, LR-12; LDG-3286 row R011)
+      # advances the current-only schema to 126 and removes the runs
+      # execution_mode column with the retired modes: the frozen run records
+      # audit_log there, the current run has no such column.
       testthat::expect_identical(expected$schema_version, "118")
-      testthat::expect_identical(actual$schema_version, "125")
+      testthat::expect_identical(actual$schema_version, "126")
       actual$schema_version <- NULL
       expected$schema_version <- NULL
+      testthat::expect_identical(expected$execution_mode, "audit_log")
+      testthat::expect_false("execution_mode" %in% names(actual))
+      expected$execution_mode <- NULL
       # LDG-2851 renamed `ctx$positions` to `ctx$position` after the
       # freeze, so the witness strategy's source differs by exactly that
       # rename, and so do the values derived from it: the source hash, the
@@ -215,7 +222,15 @@ testthat::test_that("direct persisted rows match the reviewed baseline", {
       # retention identity, binds function captures, and retains the sealed hash;
       # the frozen rule-1 run has neither.
       testthat::expect_null(expected_config$identity_rule_version)
-      testthat::expect_identical(as.integer(actual_config$identity_rule_version), 5L)
+      testthat::expect_identical(as.integer(actual_config$identity_rule_version), 6L)
+      # Identity rule 6 (Cut 28; LR-12, LR-20) carries no mode or checkpoint
+      # field: the frozen run's engine.execution_mode and
+      # engine.checkpoint_every are absent from the current config.
+      testthat::expect_identical(expected_config$engine$execution_mode, "audit_log")
+      testthat::expect_identical(as.integer(expected_config$engine$checkpoint_every), 10000L)
+      testthat::expect_false(any(c("execution_mode", "checkpoint_every") %in% names(actual_config$engine)))
+      expected_config$engine$execution_mode <- NULL
+      expected_config$engine$checkpoint_every <- NULL
       testthat::expect_null(expected_config$history)
       testthat::expect_identical(
         actual_config$history,

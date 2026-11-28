@@ -157,10 +157,12 @@ testthat::test_that("[LTB-0064] incomplete completion evidence matches persisted
     "Run ID:", "Label:", "Status:", "Archived:", "Tags:", "Snapshot:",
     "Snapshot Hash:", "Feature Set Hash:", "Risk Chain Hash:",
     "Config Hash:", "Strategy Hash:", "Params Hash:", "Reproducibility:",
-    "Execution Mode:", "Fill Timing:", "Timing Version:", "Elapsed Sec:"
+    "Fill Timing:", "Timing Version:", "Elapsed Sec:"
   )) {
     testthat::expect_true(any(grepl(label, info_output, fixed = TRUE)))
   }
+  # The execution mode retired with db_live (LR-12; LDG-3286 row R012).
+  testthat::expect_false(any(grepl("Execution Mode:", info_output, fixed = TRUE)))
   calls_after_first <- calls$n
   before <- availability_store_contents(path, first$run_id)
 
