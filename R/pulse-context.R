@@ -466,56 +466,6 @@ ledgr_attach_feature_helpers <- function(ctx,
   ctx
 }
 
-ledgr_update_pulse_context_helpers <- function(ctx,
-                                               bars = NULL,
-                                               features = NULL,
-                                               positions = ctx$.positions,
-                                               universe = ctx$universe,
-                                               projection = NULL,
-                                               pulse_idx = NULL,
-                                               cutoff_num = NULL,
-                                               feature_ids = NULL,
-                                               active_alias_map = NULL,
-                                               feature_name_state = NULL,
-                                               feature_lookup_state = NULL,
-                                               id_to_idx = NULL,
-                                               availability = NULL,
-                                               position_facts = NULL,
-                                               build_counts = NULL,
-                                               preparation_counts = NULL,
-                                               bars_aligned = FALSE,
-                                               positions_aligned = FALSE,
-                                               availability_aligned = FALSE) {
-  ctx <- ledgr_ensure_pulse_context_accessors(ctx)
-  if (!is.null(projection) || !is.null(features)) {
-    ctx <- ledgr_attach_feature_helpers(
-      ctx,
-      features,
-      universe = universe,
-      projection = projection,
-      pulse_idx = pulse_idx,
-      cutoff_num = cutoff_num,
-      feature_ids = feature_ids,
-      active_alias_map = active_alias_map,
-      feature_name_state = feature_name_state,
-      feature_lookup_state = feature_lookup_state
-    )
-  }
-  ledgr_refresh_pulse_context_lookup(
-    ctx,
-    bars = bars,
-    positions = positions,
-    universe = universe,
-    id_to_idx = id_to_idx,
-    availability = availability,
-    position_facts = position_facts,
-    build_counts = build_counts,
-    preparation_counts = preparation_counts,
-    bars_aligned = bars_aligned,
-    positions_aligned = positions_aligned,
-    availability_aligned = availability_aligned
-  )
-}
 
 ledgr_filtered_feature_vector <- function(feature_vector, context_index) {
   force(feature_vector)
@@ -525,20 +475,6 @@ ledgr_filtered_feature_vector <- function(feature_vector, context_index) {
   }
 }
 
-ledgr_filter_pulse_context_features <- function(ctx, universe, private_universe,
-                                                context_pos = NULL) {
-  universe <- as.character(universe)
-  private_universe <- as.character(private_universe)
-  feature_vector <- unclass(ctx)[[".feature_vector"]]
-  context_index <- context_pos %||% match(universe, private_universe)
-  ctx$universe <- universe
-  ctx$.feature_vector <- ledgr_filtered_feature_vector(
-    feature_vector,
-    context_index
-  )
-  ctx$.pulse_lookup$feature_vector <- ctx$.feature_vector
-  ctx
-}
 
 ledgr_pulse_context_helper_bundle <- function(lookup) {
   flat <- function(default = 0) ledgr_pulse_context_targets(lookup, default = default)

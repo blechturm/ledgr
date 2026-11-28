@@ -14,7 +14,7 @@
 # - lean_lot_input() is the trusted boundary. It keeps the economic input
 #   rules in production; shape, type and distinct-position checks run only in
 #   debug (LR-18).
-# - lean_lot_apply() keeps every contracted refusal: position outside the
+# - ledgr_lot_apply() keeps every contracted refusal: position outside the
 #   axis, fill overflow, opening through an opposing lot, disposition
 #   exhaustion, replay witness, capacity, and a non-finite result from a
 #   corrupt book. The applied-row self-check (LR-13) and the book check after
@@ -26,43 +26,40 @@
 # the finiteness predicates evaluated only when one cheap sum() says some
 # value is not finite.
 #
-# `.lean_debug` is set by lean_core_load() in the environment this file is
+# `.ledgr_debug` is set by lean_core_load() in the environment this file is
 # sourced into.
 
-.lean_eps <- .Machine$double.eps
-.lean_fill <- 1L
-.lean_opening <- 3L
-.lean_disposition <- 4L
+.ledgr_lot_eps <- .Machine$double.eps
 
 # Row-wise dust tolerance: eps * max(1, |a|, |b|, |c|, |d|) per row, where a
 # non-finite value counts as 0 (the pinned ledgr_lot_dust_tolerance_rows()).
 # pmax() of finite values is exact in any order, so the common case is one
 # call; only a row with a non-finite value takes the second pass.
-lean_lot_tol <- function(a, b = 0, c = 0, d = 0) {
+ledgr_lot_tol <- function(a, b = 0, c = 0, d = 0) {
   s <- pmax(1, abs(a), abs(b), abs(c), abs(d))
-  if (is.finite(sum(s))) return(.lean_eps * s)
+  if (is.finite(sum(s))) return(.ledgr_lot_eps * s)
   fin <- function(v) {
     v <- abs(v)
     v[!is.finite(v)] <- 0
     v
   }
-  .lean_eps * pmax(1, fin(a), fin(b), fin(c), fin(d))
+  .ledgr_lot_eps * pmax(1, fin(a), fin(b), fin(c), fin(d))
 }
 
 # The sign of each row's head lot (0 when the row's segment is empty).
 # Debug only: it feeds the applied-row self-check.
-lean_lot_head_sign <- function(q, off, pos, head, tail) {
+ledgr_lot_head_sign <- function(q, off, pos, head, tail) {
   s <- numeric(length(pos))
   held <- which(head <= tail)
   s[held] <- sign(q[off[pos[held]] + head[held]])
   s
 }
 
-lean_invalid_input <- function() {
+ledgr_invalid_input <- function() {
   rlang::abort("Invalid fill input for lot accounting.", class = "ledgr_invalid_lot_fill")
 }
 
-lean_state_invariant <- function(message) {
+ledgr_state_invariant <- function(message) {
   rlang::abort(message, class = c("ledgr_lot_state_invariant", "ledgr_invalid_state"))
 }
 
@@ -73,7 +70,7 @@ lean_state_invariant <- function(message) {
 # distinct-position checks with the same class and message.
 lean_lot_input <- function(operation, pos, side, qty, price, fee = 0,
                            position_before = NA_real_, realized_model_pnl = NA_real_) {
-  if (.lean_debug) ledgr_lot_input(operation, pos, side, qty, price, fee, position_before, realized_model_pnl)
+  if (.ledgr_debug) ledgr_lot_input(operation, pos, side, qty, price, fee, position_before, realized_model_pnl)
   m <- length(pos)
   fee <- rep_len(fee, m)
   # One message for every rule, so their order is free. min() and one sum()
@@ -85,34 +82,34 @@ lean_lot_input <- function(operation, pos, side, qty, price, fee = 0,
        (any(!is.finite(qty)) || any(!is.finite(price)) || any(!is.finite(fee)))) ||
     min(fee) < 0)
   if (!bad) {
-    bad <- if (identical(operation, .lean_opening)) {
+    bad <- if (identical(operation, .ledgr_lot_opening)) {
       m > 0L && (any(side != 0L) || any(qty == 0) || any(fee != 0))
-    } else if (identical(operation, .lean_fill)) {
+    } else if (identical(operation, .ledgr_lot_fill)) {
       m > 0L && (any(side != 1L & side != -1L) || min(qty) <= 0 || min(price) <= 0)
-    } else if (identical(operation, .lean_disposition)) {
+    } else if (identical(operation, .ledgr_lot_disposition)) {
       m > 0L && (any(side != 1L & side != -1L) || min(qty) <= 0 || min(price) < 0 || any(fee != 0))
     } else {
       TRUE
     }
   }
-  if (bad) lean_invalid_input()
+  if (bad) ledgr_invalid_input()
   list(operation = rep_len(operation, m), pos = pos, side = side, qty = qty, price = price,
        fee = fee, position_before = rep_len(position_before, m),
        realized_model_pnl = rep_len(realized_model_pnl, m))
 }
 
 # The three operations, as the pinned wrappers build their input.
-lean_lot_opening <- function(book, pos, qty, price) {
-  lean_lot_apply(book, lean_lot_input(.lean_opening, pos, rep_len(0L, length(pos)), qty, price))
+ledgr_lot_opening <- function(book, pos, qty, price) {
+  ledgr_lot_apply(book, lean_lot_input(.ledgr_lot_opening, pos, rep_len(0L, length(pos)), qty, price))
 }
 
-lean_lot_fill <- function(book, pos, side, qty, price, fee = 0) {
-  lean_lot_apply(book, lean_lot_input(.lean_fill, pos, side, qty, price, fee))
+ledgr_lot_fill <- function(book, pos, side, qty, price, fee = 0) {
+  ledgr_lot_apply(book, lean_lot_input(.ledgr_lot_fill, pos, side, qty, price, fee))
 }
 
-lean_lot_disposition <- function(book, pos, side, qty, price,
+ledgr_lot_disposition <- function(book, pos, side, qty, price,
                                  position_before = NA_real_, realized_model_pnl = NA_real_) {
-  lean_lot_apply(book, lean_lot_input(.lean_disposition, pos, side, qty, price, 0,
+  ledgr_lot_apply(book, lean_lot_input(.ledgr_lot_disposition, pos, side, qty, price, 0,
                                       position_before = position_before,
                                       realized_model_pnl = realized_model_pnl))
 }
@@ -120,10 +117,10 @@ lean_lot_disposition <- function(book, pos, side, qty, price,
 # The first failing row of a refused fill batch and its condition, found by
 # prefix bisection as the package's fold finds it (ledgr_fold_fill_candidate):
 # about log2(n) kernel calls, on the refusal path only.
-lean_lot_first_failure <- function(book, fill, error) {
+ledgr_lot_first_failure <- function(book, fill, error) {
   prefix <- function(m) {
     j <- seq_len(m)
-    tryCatch(lean_lot_fill(book, fill$pos[j], fill$side[j], fill$qty[j], fill$price[j], fill$fee[j]),
+    tryCatch(ledgr_lot_fill(book, fill$pos[j], fill$side[j], fill$qty[j], fill$price[j], fill$fee[j]),
              error = identity)
   }
   ok <- 0L
@@ -144,21 +141,21 @@ lean_lot_first_failure <- function(book, fill, error) {
 # A pulse's fill batch through the lot kernel with the fill-delta refusal
 # (LR-26): a refused batch checks the rows before its first failing row,
 # then raises that row's lot refusal; a successful one checks all its rows.
-lean_lot_fill_checked <- function(book, fill) {
-  applied <- tryCatch(lean_lot_fill(book, fill$pos, fill$side, fill$qty, fill$price, fill$fee), error = identity)
+ledgr_lot_fill_checked <- function(book, fill) {
+  applied <- tryCatch(ledgr_lot_fill(book, fill$pos, fill$side, fill$qty, fill$price, fill$fee), error = identity)
   if (inherits(applied, "error")) {
-    failed <- lean_lot_first_failure(book, fill, applied)
-    lean_fill_deltas_finite(fill, seq_len(failed$row - 1L))
+    failed <- ledgr_lot_first_failure(book, fill, applied)
+    ledgr_fill_deltas_finite(fill, seq_len(failed$row - 1L))
     stop(failed$error)
   }
-  lean_fill_deltas_finite(fill, seq_along(fill$k))
+  ledgr_fill_deltas_finite(fill, seq_along(fill$k))
   applied
 }
 
 # The fill-delta finiteness refusal the package's accounting-event check
 # makes on publication (LR-26): every published fill row needs a finite cash
 # and position delta. One vectorised test over the rows.
-lean_fill_deltas_finite <- function(fill, rows) {
+ledgr_fill_deltas_finite <- function(fill, rows) {
   if (length(rows) && !all(is.finite(fill$cash_delta[rows]) & is.finite(fill$position_delta[rows]))) {
     ledgr_accounting_event_error("Accounting event metadata must provide finite cash_delta and position_delta values.",
                                  "ledgr_invalid_ledger_meta")
@@ -166,28 +163,14 @@ lean_fill_deltas_finite <- function(fill, rows) {
   invisible(NULL)
 }
 
-# Close/open leg fees of fill rows: the closing leg takes the fee in
-# proportion to its quantity, the opening leg the rest (CLOSE before OPEN).
-# A row with no positive finite quantity splits nothing.
-lean_fill_leg_fees <- function(fee, close_qty, open_qty) {
-  total <- close_qty + open_qty
-  split <- is.finite(total) & total > 0
-  close_fee <- numeric(length(fee))
-  open_fee <- numeric(length(fee))
-  closing <- split & close_qty > 0
-  close_fee[closing] <- fee[closing] * close_qty[closing] / total[closing]
-  opening <- split & open_qty > 0
-  open_fee[opening] <- fee[opening] - close_fee[opening]
-  list(close = close_fee, open = open_fee)
-}
 
-# The kernel: lean_lot_simple() when it admits the block, else the general
+# The kernel: ledgr_lot_simple() when it admits the block, else the general
 # kernel; in debug a served block is also run through the general kernel and
 # the two results must be identical.
-lean_lot_apply <- function(book, input) {
-  simple <- lean_lot_simple(book, input)
-  if (is.null(simple)) return(lean_lot_general(book, input))
-  if (.lean_debug && !identical(simple, lean_lot_general(book, input))) {
+ledgr_lot_apply <- function(book, input) {
+  simple <- ledgr_lot_simple(book, input)
+  if (is.null(simple)) return(ledgr_lot_general(book, input))
+  if (.ledgr_debug && !identical(simple, ledgr_lot_general(book, input))) {
     rlang::abort("Lean simple lot path differs from the general kernel.", class = "ledgr_internal_error")
   }
   simple
@@ -200,11 +183,11 @@ lean_lot_apply <- function(book, input) {
 # these rows, operation for operation (one consumption step, no remainder,
 # no compaction, no growth); a value that is not finite returns NULL, so
 # the general kernel refuses or reports it.
-lean_lot_simple <- function(book, input) {
+ledgr_lot_simple <- function(book, input) {
   pos <- input$pos
   m <- length(pos)
   op <- input$operation
-  if (m == 0L || !all(op == .lean_fill) || max(pos) > length(book$offset) || anyDuplicated(pos)) return(NULL)
+  if (m == 0L || !all(op == .ledgr_lot_fill) || max(pos) > length(book$offset) || anyDuplicated(pos)) return(NULL)
   side <- input$side
   quantity <- input$qty
   price <- input$price
@@ -256,7 +239,7 @@ lean_lot_simple <- function(book, input) {
   }
   realized_delta <- realized_close - fee
   new_basis <- old_basis + basis_delta
-  tol <- lean_lot_tol(new_basis, net, quantity, price)
+  tol <- ledgr_lot_tol(new_basis, net, quantity, price)
   new_basis[abs(new_basis) <= tol] <- 0
   total <- book$total_cost_basis
   realized <- book$realized_pnl
@@ -296,7 +279,7 @@ lean_lot_simple <- function(book, input) {
 # an instrument (the depth loop); total basis and realized P&L are one scalar
 # scan in row order, the canonical event order. Returns list(book, applied);
 # the input book is not modified (copy on modify).
-lean_lot_general <- function(book, input) {
+ledgr_lot_general <- function(book, input) {
   pos <- input$pos
   m <- length(pos)
   if (m > 0L && max(pos) > length(book$offset)) {
@@ -308,9 +291,9 @@ lean_lot_general <- function(book, input) {
   quantity <- input$qty
   price <- input$price
   fee <- input$fee
-  opening <- op == .lean_opening
+  opening <- op == .ledgr_lot_opening
   consuming <- !opening
-  debug <- .lean_debug
+  debug <- .ledgr_debug
 
   q <- book$lot_qty
   p <- book$lot_price
@@ -324,7 +307,7 @@ lean_lot_general <- function(book, input) {
   old_basis <- book$cost_basis_by_inst[pos]
   position_before <- net
   if (debug) {
-    before <- lean_lot_head_sign(q, off, pos, head, tail)
+    before <- ledgr_lot_head_sign(q, off, pos, head, tail)
     steps <- integer(m)
   }
 
@@ -356,7 +339,7 @@ lean_lot_general <- function(book, input) {
     # Dust snap: a remainder or lot within eps * scale of zero is zero. The
     # pinned scale also takes |take| and |left|; both are at most the row's
     # quantity (take <= remaining <= quantity), so they never set the max.
-    tol <- lean_lot_tol(quantity[a], current)
+    tol <- ledgr_lot_tol(quantity[a], current)
     left[abs(left) <= tol] <- 0
     remaining[a] <- left
     consumed <- current <= tol
@@ -407,7 +390,7 @@ lean_lot_general <- function(book, input) {
   net[consuming & head > tail & !appending] <- 0
   f <- which(consuming)
   if (length(f) > 0L) {
-    tol <- lean_lot_tol(new_basis[f], net[f], quantity[f], price[f])
+    tol <- ledgr_lot_tol(new_basis[f], net[f], quantity[f], price[f])
     new_basis[f[abs(new_basis[f]) <= tol]] <- 0
   }
 
@@ -440,7 +423,7 @@ lean_lot_general <- function(book, input) {
     !is.finite(sum(position_before, net, close_qty, open_qty, realized_close,
                    realized_delta, event_realized, event_cost_basis, new_basis, comp))
   if (nonfinite) {
-    fill <- op == .lean_fill
+    fill <- op == .ledgr_lot_fill
     closing_overflow <- if (closing_nonfinite) {
       fill & !(is.finite(realized_delta) & is.finite(basis_closing) & is.finite(net_closing))
     } else {
@@ -465,7 +448,7 @@ lean_lot_general <- function(book, input) {
     front <- sign(q[base[through] + head[through]])
     bad_through <- through[is.na(front) | front != side[through]]
   }
-  d <- which(op == .lean_disposition)
+  d <- which(op == .ledgr_lot_disposition)
   if (length(bad_through) > 0L || length(d) > 0L || length(overflow) > 0L) {
     fail <- integer(m)
     fail[bad_through] <- 1L
@@ -475,7 +458,7 @@ lean_lot_general <- function(book, input) {
       # The replay witness matches the FIFO realization at dust tolerance
       # (all.equal() semantics on scalars).
       target <- realized_delta[d]
-      tol <- lean_lot_tol(target)
+      tol <- ledgr_lot_tol(target)
       diff <- abs(target - witness[d])
       relative <- is.finite(abs(target)) & abs(target) > tol
       diff[relative] <- diff[relative] / abs(target[relative])
@@ -486,14 +469,14 @@ lean_lot_general <- function(book, input) {
     first <- which(fail > 0L)
     if (length(first) > 0L) {
       k <- first[[1L]]
-      if (fail[[k]] == 4L) lean_invalid_input()
+      if (fail[[k]] == 4L) ledgr_invalid_input()
       if (fail[[k]] == 3L) {
         ledgr_accounting_event_error(
           "DISPOSITION realized model PnL does not match canonical FIFO realization.",
           "ledgr_invalid_ledger_meta"
         )
       }
-      lean_state_invariant(
+      ledgr_state_invariant(
         if (fail[[k]] == 1L) {
           "Lot accounting cannot open through an unconsumed opposing lot."
         } else if (is.na(witness[[k]])) {
@@ -533,7 +516,7 @@ lean_lot_general <- function(book, input) {
     new_cap <- cap
     new_cap[pos[grow]] <- pmax(4L, 2L * cap[pos[grow]])
     if (sum(as.numeric(new_cap)) > .Machine$integer.max) {
-      lean_state_invariant("Lot book capacity exceeds the integer slot range.")
+      ledgr_state_invariant("Lot book capacity exceeds the integer slot range.")
     }
     size <- length(new_cap)
     new_off <- c(0L, cumsum(new_cap)[-size])
@@ -574,13 +557,13 @@ lean_lot_general <- function(book, input) {
   # A non-finite applied value with no refusal above (an opening or
   # disposition overflow, or any overflow from a corrupt book).
   if (nonfinite && !all(is.finite(unlist(applied, use.names = FALSE)))) {
-    lean_state_invariant("Invalid applied lot rows.")
+    ledgr_state_invariant("Invalid applied lot rows.")
   }
   if (debug) {
     ledgr_lot_applied(input, position_before, net, close_qty, open_qty, realized_close,
                       realized_delta, event_realized, event_cost_basis,
                       lots = list(steps = steps, before = before,
-                                  after = lean_lot_head_sign(q, off, pos, head, tail),
+                                  after = ledgr_lot_head_sign(q, off, pos, head, tail),
                                   appended = tail > tail_before_append))
     ledgr_lot_book_validate(book, reduction = FALSE)
   }
@@ -592,7 +575,7 @@ lean_lot_general <- function(book, input) {
 # are never reordered and repeated openings stay successive lots). Each
 # block takes its first row's operation. Returns the final book and the
 # applied rows in input order.
-lean_lot_apply_blocks <- function(book, operation, pos, side, qty, price,
+ledgr_lot_apply_blocks <- function(book, operation, pos, side, qty, price,
                                   fee, realized_model_pnl, new_run) {
   m <- length(pos)
   applied <- list(position_before = numeric(m), position_after = numeric(m),
@@ -606,12 +589,12 @@ lean_lot_apply_blocks <- function(book, operation, pos, side, qty, price,
   for (b in seq_along(starts)) {
     j <- seq.int(starts[[b]], ends[[b]])
     op <- operation[[starts[[b]]]]
-    res <- if (op == .lean_opening) {
-      lean_lot_opening(book, pos[j], qty[j], price[j])
-    } else if (op == .lean_fill) {
-      lean_lot_fill(book, pos[j], side[j], qty[j], price[j], fee[j])
+    res <- if (op == .ledgr_lot_opening) {
+      ledgr_lot_opening(book, pos[j], qty[j], price[j])
+    } else if (op == .ledgr_lot_fill) {
+      ledgr_lot_fill(book, pos[j], side[j], qty[j], price[j], fee[j])
     } else {
-      lean_lot_disposition(book, pos[j], side[j], qty[j], price[j],
+      ledgr_lot_disposition(book, pos[j], side[j], qty[j], price[j],
                            realized_model_pnl = realized_model_pnl[j])
     }
     book <- res$book

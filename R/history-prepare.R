@@ -13,25 +13,19 @@
 # Nothing is written into the ledgr namespace except by
 # lean_prepare_install(), which only harnesses call.
 
-lean_prep <- new.env(parent = emptyenv())
-lean_prep$chunk <- NULL  # sessions per bar query; NULL: lean_chunk_width() of the run
+.ledgr_prep <- list2env(list(chunk = NULL), parent = emptyenv())
 
 # Section 12.3: 4 x max(252, ceiling(126,000 / instruments)) sessions.
-lean_chunk_width <- function(n_instruments) {
+ledgr_chunk_width <- function(n_instruments) {
   4L * max(252L, as.integer(ceiling(126000 / max(1L, n_instruments))))
 }
 
-lean_pinned <- function(name) {
-  f <- get(name, envir = asNamespace("ledgr"))
-  environment(f) <- environment(lean_pinned)
-  f
-}
 
 # The bar-native axis: the distinct bar times of the universe in range, read
 # through the verified handle (the pin derives it from the long bar frame).
 # With distinct = FALSE it only refuses, as the pin's bar query does, when no
 # bar is in range.
-lean_bar_axis <- function(snapshot, universe, start, end, distinct = TRUE) {
+ledgr_bar_axis <- function(snapshot, universe, start, end, distinct = TRUE) {
   release <- ledgr_snapshot_hold(snapshot)
   on.exit(release(), add = TRUE)
   con <- get_connection(snapshot)
@@ -56,10 +50,10 @@ lean_bar_axis <- function(snapshot, universe, start, end, distinct = TRUE) {
 # planes' rows, and the query's instrument filter), `axis` UTC POSIXct, and
 # the fetched frame carries character ids, UTC POSIXct times and double
 # fields (the sealed schema), so nothing is converted here.
-lean_hydrate <- function(snapshot, universe, start, end, axis) {
+ledgr_hydrate <- function(snapshot, universe, start, end, axis) {
   n <- length(universe)
   t <- length(axis)
-  chunk <- lean_prep$chunk %||% lean_chunk_width(n)
+  chunk <- .ledgr_prep$chunk %||% ledgr_chunk_width(n)
   fields <- c("open", "high", "low", "close", "volume")
   # One binding per plane: taking a plane out, writing it and putting it back
   # leaves one reference, so each write modifies the matrix in place.
@@ -82,12 +76,12 @@ lean_hydrate <- function(snapshot, universe, start, end, axis) {
     c <- collapse::fmatch(rows$ts_utc, axis[c0:c1])
     keep <- !is.na(c)
     if (!any(keep)) next
-    if (.lean_debug && anyNA(r)) stop("lean_hydrate: a fetched bar is outside the universe", call. = FALSE)
+    if (.ledgr_debug && anyNA(r)) stop("ledgr_hydrate: a fetched bar is outside the universe", call. = FALSE)
     lin <- r[keep] + (c[keep] + c0 - 2L) * n
     if (anyDuplicated(lin)) duplicate <- TRUE
     v <- planes$observed
     planes$observed <- NULL
-    if (.lean_debug && any(v[lin])) stop("lean_hydrate: a chunk wrote a cell an earlier chunk wrote", call. = FALSE)
+    if (.ledgr_debug && any(v[lin])) stop("ledgr_hydrate: a chunk wrote a cell an earlier chunk wrote", call. = FALSE)
     v[lin] <- TRUE
     planes$observed <- v
     for (f in fields) {
@@ -99,7 +93,7 @@ lean_hydrate <- function(snapshot, universe, start, end, axis) {
     rm(v)
   }
   structure(list(planes = mget(c(fields, "observed"), envir = planes), duplicate = duplicate, fetched = fetched),
-            class = "lean_bars")
+            class = "ledgr_bars")
 }
 
 # The axis and the hydrated bars, in the pin's order: the bar query's
@@ -107,15 +101,15 @@ lean_hydrate <- function(snapshot, universe, start, end, axis) {
 # (the pinned coverage check and calendar); on the bar-native clock, the
 # distinct bar times. The parity runner calls this with the captured
 # calendar, so the axis it compares is the one lean builds.
-lean_prepare_bars <- function(snapshot, universe, start, end, clock_kind, declared_axis) {
-  bar_axis <- lean_bar_axis(snapshot, universe, start, end, identical(clock_kind, "bar_native"))
+ledgr_prepare_bars <- function(snapshot, universe, start, end, clock_kind, declared_axis) {
+  bar_axis <- ledgr_bar_axis(snapshot, universe, start, end, identical(clock_kind, "bar_native"))
   axis <- if (identical(clock_kind, "declared_sessions")) declared_axis() else bar_axis
-  list(axis = axis, bars = lean_hydrate(snapshot, universe, start, end, axis))
+  list(axis = axis, bars = ledgr_hydrate(snapshot, universe, start, end, axis))
 }
 
 # The package's ledgr_history_substrate_for_experiment() with chunked
 # hydration in place of the long bar frame.
-lean_history_substrate_for_experiment <- function(exp, meta = NULL, end = NULL, coverage_start = NULL) {
+ledgr_history_substrate_for_experiment <- function(exp, meta = NULL, end = NULL, coverage_start = NULL) {
   if (!inherits(exp, "ledgr_experiment")) {
     rlang::abort("Execution-substrate preparation requires one ledgr experiment.",
                  class = c("ledgr_invalid_history_substrate", "ledgr_invalid_experiment"))
@@ -128,7 +122,7 @@ lean_history_substrate_for_experiment <- function(exp, meta = NULL, end = NULL, 
   data <- ledgr_availability_provider_data(con, exp$snapshot$snapshot_id)
   config <- ledgr_execution_provider_config(exp)
   clock_kind <- if (isTRUE(exp$availability$active)) "declared_sessions" else "bar_native"
-  prepared <- lean_prepare_bars(exp$snapshot, exp$universe, meta$start, end, clock_kind, function() {
+  prepared <- ledgr_prepare_bars(exp$snapshot, exp$universe, meta$start, end, clock_kind, function() {
     ledgr_availability_require_coverage(
       list(sessions = data$sessions),
       ledgr_snapshot_bar_range(con, exp$snapshot$snapshot_id, coverage_start, end)
@@ -148,7 +142,7 @@ lean_history_substrate_for_experiment <- function(exp, meta = NULL, end = NULL, 
 
 # Called by the pinned constructor; the pin's duplicate refusal, at its place.
 ledgr_history_substrate_bar_matrices <- function(bars, instrument_ids, axis) {
-  if (.lean_debug && !inherits(bars, "lean_bars")) stop("lean preparation takes bars from lean_hydrate()", call. = FALSE)
+  if (.ledgr_debug && !inherits(bars, "ledgr_bars")) stop("lean preparation takes bars from ledgr_hydrate()", call. = FALSE)
   if (bars$duplicate) {
     rlang::abort("History preparation found duplicate instrument/session bars.",
                  class = c("ledgr_history_duplicate_bar", "ledgr_invalid_snapshot"))
@@ -156,20 +150,4 @@ ledgr_history_substrate_bar_matrices <- function(bars, instrument_ids, axis) {
   bars$planes
 }
 
-ledgr_history_substrate <- lean_pinned("ledgr_history_substrate")
 
-# Harness only (end-to-end runs, intraday digests, the timing candidate arm):
-# binds lean preparation into the ledgr namespace and returns a function
-# that restores the pinned binding. Nothing in R/ calls it.
-lean_prepare_install <- function() {
-  ns <- asNamespace("ledgr")
-  name <- "ledgr_history_substrate_for_experiment"
-  pinned <- get(name, envir = ns)
-  bind <- function(value) {
-    unlockBinding(name, ns)
-    assign(name, value, envir = ns)
-    lockBinding(name, ns)
-  }
-  bind(lean_history_substrate_for_experiment)
-  function() bind(pinned)
-}

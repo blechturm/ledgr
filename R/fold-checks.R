@@ -7,33 +7,13 @@
 # message, payload and precedence. With debug on, the loop compares each
 # result with the package's on every pulse.
 
-# Debug only: the lean call's outcome against the package's function on the same
-# inputs. A value must be identical; a refusal must carry the same class
-# vector, message, `reason`, `instrument_ids` and parent condition. A
-# difference aborts with ledgr_internal_error; otherwise the lean value is
-# returned or the lean condition re-signalled.
-lean_debug_same <- function(lean, pin, what, i) {
-  run <- function(f) tryCatch(list(value = f()), error = function(e) list(error = e))
-  sig <- function(o) {
-    if (is.null(o$error)) return(list(value = o$value))
-    e <- o$error
-    list(class = class(e), message = conditionMessage(e), reason = e$reason, ids = e$instrument_ids,
-         parent = if (inherits(e$parent, "condition")) list(class(e$parent), conditionMessage(e$parent)))
-  }
-  a <- run(lean)
-  if (!identical(sig(a), sig(run(pin)))) {
-    rlang::abort(sprintf("Lean %s differs from the pin's at pulse %d.", what, i), class = "ledgr_internal_error")
-  }
-  if (!is.null(a$error)) stop(a$error)
-  a$value
-}
 
 # The compiled risk plan as plain steps, once per run; NULL (the package's
 # path for the whole run) for a step the lean path does not take: a type
 # other than long_only and max_weight, or a max_weight argument the package's
 # ledgr_risk_validate_max_weight() would not return as a finite number in
 # (0, 1].
-lean_risk_steps <- function(risk_plan) {
+ledgr_risk_compile_steps <- function(risk_plan) {
   steps <- list()
   for (s in risk_plan$steps) {
     if (identical(s$type_id, "long_only")) {
@@ -91,41 +71,7 @@ lean_risk_targets <- function(sq, targets, pos, held, steps, equity, close, ids,
   tq
 }
 
-# The package's path (the fallback, and the debug comparison).
-lean_risk_pin <- function(targets, held, risk_plan, ctx) {
-  risked <- ledgr_apply_risk_plan(targets, risk_plan, ctx)
-  tq <- as.numeric(risked)
-  ledgr_availability_validate_post_risk(risked, targets)
-  if (any(tq < 0 & tq < as.numeric(held))) ledgr_availability_validate_short_exposure(risked, held)
-  tq
-}
 
-# The run's cost resolver as plain steps, once per run. The lean path takes
-# the package's own resolver closure (ledgr_cost_resolver_from_model(),
-# recognised by its body) whose steps carry numeric scalar arguments; NULL
-# (the package's resolver for the whole run) otherwise. Step types the
-# package ignores stay out, as in the package.
-lean_cost_steps <- function(resolver) {
-  ref <- ledgr_cost_resolver_from_model(ledgr::ledgr_cost_zero())
-  e <- environment(resolver)
-  if (!inherits(resolver, "ledgr_cost_resolver") || !identical(body(resolver), body(ref)) || !is.list(e$steps)) return(NULL)
-  num <- function(x) is.numeric(x) && length(x) == 1L
-  steps <- list()
-  for (s in e$steps) {
-    if (identical(s$type_id, "spread_bps")) {
-      if (!num(s$args$bps)) return(NULL)
-      bps <- as.numeric(s$args$bps)
-      steps[[length(steps) + 1L]] <- list(kind = 1L, up = 1 + bps / 20000, down = 1 - bps / 20000)
-    } else if (identical(s$type_id, "fixed_fee")) {
-      if (!num(s$args$amount)) return(NULL)
-      steps[[length(steps) + 1L]] <- list(kind = 2L, amount = as.numeric(s$args$amount))
-    } else if (identical(s$type_id, "notional_bps_fee")) {
-      if (!num(s$args$bps)) return(NULL)
-      steps[[length(steps) + 1L]] <- list(kind = 3L, bps = as.numeric(s$args$bps))
-    }
-  }
-  list(steps = steps, digits = as.integer(e$price_round_digits))
-}
 
 # The package's ledgr_cost_model_resolve() for one batch, the steps in their
 # compiled order on whole columns: the spread multiplies the price, each
@@ -170,7 +116,7 @@ lean_targets <- function(raw, ids, ids_attr, ids_ok) {
 
 # The package's universe predicate in ledgr_validate_strategy_targets()
 # (allow_empty = TRUE), for the run's fixed axis.
-lean_targets_axis_ok <- function(ids) {
+ledgr_targets_axis_ok <- function(ids) {
   is.character(ids) && !anyNA(ids) && all(nzchar(ids)) && !anyDuplicated(ids)
 }
 
@@ -185,12 +131,12 @@ lean_targets_axis_ok <- function(ids) {
 # before the container's shape holds (a list of exactly the helper's class
 # and fields), and takes only columns without a class, on which these
 # operations equal the package's. Anything else goes to the package.
-lean_sizing_fields <- c("instrument_id", "requested_quantity", "pre_floor_quantity", "rounded_quantity", "price",
+ledgr_sizing_fast_fields <- c("instrument_id", "requested_quantity", "pre_floor_quantity", "rounded_quantity", "price",
                         "position_before", "reason_code")
-lean_sizing_priced_codes <- c("sizing_rounded", "sizing_rounded_to_zero_addition", "sizing_rounded_to_zero_liquidation")
+ledgr_sizing_fast_priced_codes <- c("sizing_rounded", "sizing_rounded_to_zero_addition", "sizing_rounded_to_zero_liquidation")
 lean_sizing_evidence <- function(x, targets, ids, position, mark) {
   if (is.null(x)) return(NULL)
-  ok <- is.list(x) && identical(class(x), "ledgr_sizing_evidence") && identical(names(x), lean_sizing_fields) &&
+  ok <- is.list(x) && identical(class(x), "ledgr_sizing_evidence") && identical(names(x), ledgr_sizing_fast_fields) &&
     !is.object(x$instrument_id) && !is.object(x$requested_quantity) && !is.object(x$pre_floor_quantity) &&
     !is.object(x$rounded_quantity) && !is.object(x$price) && !is.object(x$position_before) && !is.object(x$reason_code)
   id <- if (ok) x$instrument_id
@@ -203,7 +149,7 @@ lean_sizing_evidence <- function(x, targets, ids, position, mark) {
   if (ok && !anyNA(k)) {
     priced <- is.finite(x$price) & x$price > 0
     if (all(is.finite(x$rounded_quantity)) && all(is.finite(x$position_before)) && all(is.finite(x$requested_quantity)) &&
-        all(is.finite(x$pre_floor_quantity)) && all(priced[rc %in% lean_sizing_priced_codes]) && all(is.na(x$price[!priced]))) {
+        all(is.finite(x$pre_floor_quantity)) && all(priced[rc %in% ledgr_sizing_fast_priced_codes]) && all(is.na(x$price[!priced]))) {
       free <- rep(TRUE, length(ids))
       free[k] <- FALSE
       stale <- !identical(as.numeric(x$rounded_quantity), as.numeric(targets[k])) ||

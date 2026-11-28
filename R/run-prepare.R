@@ -71,19 +71,3 @@ ledgr_run_prepare_control <- function(control) {
   list(max_pulses = max_pulses)
 }
 
-ledgr_run_prepare_telemetry_stride <- function(control) {
-  telemetry_stride <- control$telemetry_stride
-  if (is.null(telemetry_stride)) telemetry_stride <- 100L
-  if (!is.numeric(telemetry_stride) ||
-    length(telemetry_stride) != 1L ||
-    is.na(telemetry_stride) ||
-    !is.finite(telemetry_stride) ||
-    telemetry_stride < 0 ||
-    (telemetry_stride %% 1) != 0) {
-    rlang::abort(
-      "`control$telemetry_stride` must be an integer >= 0.",
-      class = "ledgr_invalid_args"
-    )
-  }
-  telemetry_stride
-}

@@ -13,7 +13,7 @@
 # advanced by accepted fills too) before the plan installs its settlement
 # state, so a refused append raises the package's condition in P1. Accepted
 # blocks are kept in a list grown by doubling and published after the loop
-# in event_seq order with the fills (lean_facts_emit_ca), and read by the
+# in event_seq order with the fills (ledgr_facts_emit_ca), and read by the
 # committed-prefix reader as soon as they are accepted.
 
 # `handler` is the fold's own output handler after init_buffers(), before any
@@ -35,8 +35,8 @@
 # (NULL on other runs, whose context is the run axis), and `axis`, the axis
 # the strategy state is aligned to (the run axis after the envelope's first
 # alignment). On every run `mv` records the P1 position changes
-# (lean_facts_moved), and the constants the dispositions need.
-lean_facts_run_state <- function(execution, handler, ids, marked, max_events, cap = 4L) {
+# (ledgr_facts_moved), and the constants the dispositions need.
+ledgr_facts_run_state <- function(execution, handler, ids, marked, max_events, cap = 4L) {
   facts_state <- new.env(parent = emptyenv())
   facts_state$plan <- execution$corporate_action_plan
   facts_state$policy <- execution$corporate_action_policy   # the terminal policy
@@ -48,7 +48,7 @@ lean_facts_run_state <- function(execution, handler, ids, marked, max_events, ca
   facts_state$run_id <- execution$run_id
   facts_state$pulses <- execution$pulses_posix
   facts_state$ids <- facts_state$axis <- ids
-  facts_state$ok <- lean_targets_axis_ok(ids)   # the target check's universe predicate on that axis (checks.R)
+  facts_state$ok <- ledgr_targets_axis_ok(ids)   # the target check's universe predicate on that axis (checks.R)
   facts_state$mv <- list(pulse = integer(cap), pos = integer(cap), net = numeric(cap))   # P1 position changes
   facts_state$nmv <- 0L
   if (marked) {
@@ -70,19 +70,19 @@ lean_facts_run_state <- function(execution, handler, ids, marked, max_events, ca
   facts_state$nrows <- 0L
   facts_state$calls <- 0L      # debug witness: post calls and the returned state this pulse
   facts_state$posted <- NULL
-  facts_state$capture <- list(append_event_rows = function(rows) lean_facts_accept(facts_state, rows))
+  facts_state$capture <- list(append_event_rows = function(rows) ledgr_facts_accept(facts_state, rows))
   facts_state
 }
 
 # The capture's append: validate, advance the boundary, keep the block. The
 # block list is detached while written, so the write does not copy it
 # (optimization coding style, shape 7; as marks.R's row buffer).
-lean_facts_accept <- function(facts_state, rows) {
+ledgr_facts_accept <- function(facts_state, rows) {
   if (is.null(rows) || nrow(rows) == 0L) return(invisible(TRUE))
   p <- ledgr_validate_accounting_append(rows, prior_event_seq = facts_state$bseq, prior_ts_utc = facts_state$bts)
   facts_state$bseq <- utils::tail(p$event_seq, 1L)
   facts_state$bts <- utils::tail(p$ts_utc, 1L)
-  lean_facts_capacity(facts_state, facts_state$nfc, nrow(rows))   # then the buffer's room, as the package's append
+  ledgr_facts_capacity(facts_state, facts_state$nfc, nrow(rows))   # then the buffer's room, as the package's append
   blocks <- facts_state$blocks
   facts_state$blocks <- NULL
   if (facts_state$nb == facts_state$cap) {
@@ -103,7 +103,7 @@ lean_facts_accept <- function(facts_state, rows) {
 # corporate-action rows to the store, outside its count, so its fills keep
 # the loop's own check.
 # Returns `fills`.
-lean_facts_capacity <- function(facts_state, fills, incoming = 0L) {
+ledgr_facts_capacity <- function(facts_state, fills, incoming = 0L) {
   if (facts_state$retains && facts_state$nrows + incoming > 0L) {
     ledgr_event_buffer_next_capacity(0L, facts_state$entry + facts_state$nrows + incoming + fills, facts_state$hmax)
   }
@@ -112,7 +112,7 @@ lean_facts_capacity <- function(facts_state, fills, incoming = 0L) {
 
 # Accepted fills advance the boundary as the package's staged fill block
 # does.
-lean_facts_fills_accepted <- function(facts_state, last_seq, last_ts) {
+ledgr_facts_fills_accepted <- function(facts_state, last_seq, last_ts) {
   facts_state$bseq <- as.integer(last_seq)
   facts_state$bts <- .POSIXct(last_ts, tz = "UTC")
 }
@@ -120,12 +120,12 @@ lean_facts_fills_accepted <- function(facts_state, last_seq, last_ts) {
 # P1's corporate-action step: the plan's clocks and cash posting into the
 # capture, at the pulse's current closes. The caller
 # installs the returned state and checks the quantity effects.
-lean_facts_post <- function(facts_state, i, run_id, event_seq, cash, pos, book, ids, close) {
+ledgr_facts_post <- function(facts_state, i, run_id, event_seq, cash, pos, book, ids, close) {
   facts_state$plan$check_clocks(i)
   posted <- facts_state$plan$post(index = i, run_id = run_id, event_seq = event_seq, output_handler = facts_state$capture,
     state_value = list(cash = cash, positions = stats::setNames(pos, ids), lot_state = book),
     marks = stats::setNames(as.numeric(close), ids))
-  if (.lean_debug) {
+  if (.ledgr_debug) {
     facts_state$calls <- facts_state$calls + 1L
     facts_state$posted <- posted$state
   }
@@ -136,7 +136,7 @@ lean_facts_post <- function(facts_state, i, run_id, event_seq, cash, pos, book, 
 # exactly one post call this pulse and its returned state installed before
 # valuation. The witness is reset here and set only by the call itself, so
 # an omitted call or an omitted installation fails this check.
-lean_facts_debug_settled <- function(facts_state, i, cash, pos, book) {
+ledgr_facts_debug_settled <- function(facts_state, i, cash, pos, book) {
   fail <- function(what) rlang::abort(sprintf("Lean corporate-action settlement %s at pulse %d.", what, i),
                                       class = "ledgr_internal_error")
   calls <- facts_state$calls
@@ -154,7 +154,7 @@ lean_facts_debug_settled <- function(facts_state, i, cash, pos, book) {
 # Records pulse i's context (its run positions in context order) in the typed
 # columns: written by index, the vector doubled when full and detached while
 # written (shape 7), so the write does not copy it.
-lean_facts_context <- function(facts_state, i, cp) {
+ledgr_facts_context <- function(facts_state, i, cp) {
   m <- length(cp)
   cx <- facts_state$cx
   facts_state$cx <- NULL
@@ -170,7 +170,7 @@ lean_facts_context <- function(facts_state, i, cp) {
 
 # Run positions of context ordinals `k` on pulses `p` (vectorised): the
 # ordinal itself on a run whose context is the run axis.
-lean_facts_rpos <- function(facts_state, k, p) if (is.null(facts_state$cxi)) k else facts_state$cx[facts_state$cxi[1L, p] + k]
+ledgr_facts_rpos <- function(facts_state, k, p) if (is.null(facts_state$cxi)) k else facts_state$cx[facts_state$cxi[1L, p] + k]
 
 # --- the position history ------------------------------------------------------
 
@@ -178,7 +178,7 @@ lean_facts_rpos <- function(facts_state, k, p) if (is.null(facts_state$cxi)) k e
 # installed book nets and pulse (the stage is P1: fills are in the fill
 # records), typed, written by index, doubled when full and detached while
 # written.
-lean_facts_moved <- function(facts_state, i, before, after) {
+ledgr_facts_moved <- function(facts_state, i, before, after) {
   k <- which(before != after)
   if (length(k) == 0L) return(invisible(NULL))
   mv <- facts_state$mv
@@ -196,7 +196,7 @@ lean_facts_moved <- function(facts_state, i, before, after) {
 # at slot 2 (p - a) + 2, before p's fills at 2 (p - a) + 3 (slot 1 is the
 # carry entering a); record order within a slot. `fl` holds the typed fill
 # records, `fr` their rows in a..b.
-lean_facts_moves <- function(facts_state, fl, fr, a, b) {
+ledgr_facts_moves <- function(facts_state, fl, fr, a, b) {
   p <- facts_state$mv$pulse[seq_len(facts_state$nmv)]   # pulse-ordered: the rows of a..b by two binary searches
   lo <- findInterval(a - 1L, p)
   t <- lo + seq_len(findInterval(b, p) - lo)
@@ -207,10 +207,10 @@ lean_facts_moves <- function(facts_state, fl, fr, a, b) {
 
 # Positions of run positions `rk` entering the decisions of pulses `hp` (a <=
 # hp <= b), for the holds of one expansion range (moved from loop.R): the
-# book net after the latest change `ev` (lean_facts_moves) on rk at a P1 of
+# book net after the latest change `ev` (ledgr_facts_moves) on rk at a P1 of
 # a pulse up to hp or a fill of an earlier pulse, else its position entering
 # a (`carry`); never a sum of deltas.
-lean_facts_positions_at <- function(ev, rk, hp, a, b, carry) {
+ledgr_facts_positions_at <- function(ev, rk, hp, a, b, carry) {
   out <- carry[rk]
   if (length(ev$k) == 0L || length(rk) == 0L) return(out)
   n <- length(carry)
@@ -229,17 +229,17 @@ lean_facts_positions_at <- function(ev, rk, hp, a, b, carry) {
 }
 
 # The strategy state aligned to a changed context, from the axis it is on; the target check's axis predicate follows the context.
-lean_facts_align <- function(facts_state, values, declaration, cids, defaults) {
+ledgr_facts_align <- function(facts_state, values, declaration, cids, defaults) {
   out <- ledgr_strategy_state_align(values, declaration, facts_state$axis, cids, default_scalars = defaults)
   facts_state$axis <- cids
-  facts_state$ok <- lean_targets_axis_ok(cids)
+  facts_state$ok <- ledgr_targets_axis_ok(cids)
   out
 }
 
 # P1 after the corporate-action posting: the dispositions, then the one P1
 # stop path for a corporate-action refusal (`refused`), a blocked
 # disposition or the valuation horizon, with the package's rows, reason and
-# affected exposure (lean_marks_valuation_stop).
+# affected exposure (ledgr_marks_valuation_stop).
 # `state` is the fold's cash, positions, book and event_seq, and
 # `settle(value, next_seq)` installs a settlement and returns the new state.
 # Returns the pulse's marks `m` (re-read after a disposition) and the stop or
@@ -250,20 +250,20 @@ lean_facts_align <- function(facts_state, values, declaration, cids, defaults) {
 # with their valuation/disposed rows and the view re-read. Each posting
 # goes through the capture and is installed before the next view, checked
 # in debug.
-lean_facts_dispose <- function(marks_state, facts_state, m, i, refused, state, settle) {
+ledgr_facts_dispose <- function(marks_state, facts_state, m, i, refused, state, settle) {
   ts <- facts_state$pulses[[i]]
   stop <- function(ids, reason, reasons) {
-    list(m = m, stop = lean_marks_valuation_stop(m, ts, ids, reason, rep_len(reasons, length(ids))))
+    list(m = m, stop = ledgr_marks_valuation_stop(m, ts, ids, reason, rep_len(reasons, length(ids))))
   }
   if (!is.null(refused)) return(stop(refused$ids, refused$reason_code, refused$reasons))
-  reread <- function() lean_marks_pulse(facts_state$provider, marks_state$state, i, ts, state$positions, facts_state$ids)
+  reread <- function() ledgr_marks_pulse(facts_state$provider, marks_state$state, i, ts, state$positions, facts_state$ids)
   plan <- facts_state$plan
   if (!is.null(plan) && isTRUE(plan$has_disposition())) {
     d <- plan$post_disposition(index = i, run_id = facts_state$run_id, event_seq = state$seq, output_handler = facts_state$capture,
       state_value = ledgr_carrier_settlement_state(state, facts_state$ids), valuation = m$valuation)
-    if (.lean_debug) lean_facts_debug_posted(facts_state, d$state)
+    if (.ledgr_debug) ledgr_facts_debug_posted(facts_state, d$state)
     state <- settle(d$state, d$next_event_seq)
-    if (.lean_debug) lean_facts_debug_settled(facts_state, i, state$cash, state$positions, state$lot_state)
+    if (.ledgr_debug) ledgr_facts_debug_settled(facts_state, i, state$cash, state$positions, state$lot_state)
     if (!is.null(d$stopped)) return(stop(d$stopped$ids, d$stopped$reason_code, d$stopped$reasons))
     if (d$dispositions > 0L) m <- reread()
   }
@@ -291,27 +291,27 @@ lean_facts_dispose <- function(marks_state, facts_state, m, i, refused, state, s
       haircut_fraction = ifelse(r$choice == "haircut", r$haircut, NA_real_), ts = ts, run_id = facts_state$run_id,
       event_seq = state$seq, output_handler = facts_state$capture, state_value = ledgr_carrier_settlement_state(state, facts_state$ids),
       instrument_ids = facts_state$ids, exposure_mark = r$reference)
-    if (.lean_debug) lean_facts_debug_posted(facts_state, p$state)
+    if (.ledgr_debug) ledgr_facts_debug_posted(facts_state, p$state)
     state <- settle(p$state, p$next_event_seq)
-    if (.lean_debug) lean_facts_debug_settled(facts_state, i, state$cash, state$positions, state$lot_state)
-    lean_marks_add_rows(marks_state, i, 1L, lean_marks_group(inactive, "valuation", "disposed", "terminal_disposition",
+    if (.ledgr_debug) ledgr_facts_debug_settled(facts_state, i, state$cash, state$positions, state$lot_state)
+    ledgr_marks_add_rows(marks_state, i, 1L, ledgr_marks_group(inactive, "valuation", "disposed", "terminal_disposition",
       reasons = paste("terminal_disposition", r$choice, r$basis, sep = "|"), quantity = abs(p$before), price = r$price,
       mark_source = mm$source, mark_age = mm$age, event_seq = p$event_seq, position_before = p$before, position_after = 0))
     m <- reread()
   }
-  list(m = m, stop = lean_marks_valuation_stop(m, ts))
+  list(m = m, stop = ledgr_marks_valuation_stop(m, ts))
 }
 
 # Debug only: the witness of one disposition posting and its returned state,
-# checked after installation by lean_facts_debug_settled().
-lean_facts_debug_posted <- function(facts_state, value) {
+# checked after installation by ledgr_facts_debug_settled().
+ledgr_facts_debug_posted <- function(facts_state, value) {
   facts_state$calls <- facts_state$calls + 1L
   facts_state$posted <- value
 }
 
 # The accepted rows as one frame, in event_seq order (blocks are accepted in
 # increasing event_seq), or NULL.
-lean_facts_rows <- function(facts_state) {
+ledgr_facts_rows <- function(facts_state) {
   if (facts_state$nb == 0L) return(NULL)
   out <- do.call(rbind, facts_state$blocks[seq_len(facts_state$nb)])
   rownames(out) <- NULL
@@ -323,11 +323,11 @@ lean_facts_rows <- function(facts_state) {
 # `bound` rows, preceded by the accepted corporate-action rows `ca` numbered
 # below it, from row `cur`. Returns the next corporate-action
 # row. Loops over runs and batches, not over events.
-lean_facts_emit <- function(h, fl, ids, fr, ca, cur, bound, tick) {
+ledgr_facts_emit <- function(h, fl, ids, fr, ca, cur, bound, tick) {
   if (length(fr) == 0L) return(cur)
   ev <- fl$evseq[fr]
   for (r in split(seq_along(fr), cumsum(c(TRUE, diff(ev) != 1L)))) {
-    cur <- lean_facts_emit_ca(h, ca, cur, ev[[r[[1L]]]], bound, tick)
+    cur <- ledgr_facts_emit_ca(h, ca, cur, ev[[r[[1L]]]], bound, tick)
     for (s in seq.int(1L, length(r), by = bound)) {
       tick()
       rows <- fr[r[seq.int(s, min(length(r), s + bound - 1L))]]
@@ -346,7 +346,7 @@ lean_facts_emit <- function(h, fl, ids, fr, ca, cur, bound, tick) {
 
 # Writes accepted rows `cur`.. numbered below `below` to `h`, in appends of at
 # most `bound` rows; returns the next row to write.
-lean_facts_emit_ca <- function(h, ca, cur, below, bound, tick) {
+ledgr_facts_emit_ca <- function(h, ca, cur, below, bound, tick) {
   if (is.null(ca)) return(cur)
   last <- findInterval(below - 1, ca$event_seq)
   while (cur <= last) {
