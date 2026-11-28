@@ -771,7 +771,41 @@ CRAN release.
   in the [vignette styleguide](../vignette_styleguide.md) with the final
   contracts before applying its rules. Give each key concept one teaching
   home and link to it from later examples.
-  - In Strategy Authoring Tools, use one starting book with cash, a holding
+  - **Article routing (maintainer, 2026-11-28).** Take the agreed article
+    roles and destinations into the existing
+    [R2 decision](../rfc/README.md#documentation-roles-pin-reset). Give each
+    page one teaching job. Place exact behavior in reference help before
+    removing it from a tutorial, and preserve its detecting checks.
+    - Move Why ledgr is built in R, Design Philosophy: From Research to
+      Production and Who ledgr is for to the maintainer's blog. Keep a short
+      statement of audience and supported uses on the pkgdown homepage and
+      link to the published essays.
+    - Build one learning path with the same small dataset and strategy.
+      Quickstart runs one backtest and inspects its first fill. Strategy
+      Basics edits that strategy and explains the context, parameters and
+      desired holdings. Portfolio Targets takes over the sizing and intent
+      material from Strategy Authoring Tools. Teach sweeps and promotion
+      in the sweep guide after readers can inspect a single run.
+    - Keep Minimum Variance focused on causal returns, optimizer weights and
+      share targets. Introduce declarative scheduling there. Keep Survivorship
+      Bias focused on the same strategy across two universes and one held
+      index leaver. Teach strategy memory in an optional worked pattern after
+      the first stateless strategy.
+    - Put the TTR example in Indicators and the supported-function catalogue
+      in help. Rename The Accounting Model to Reading a Run and bring in the
+      target-to-next-open-fill example from How Targets Become Fills and one
+      worked metric-convention comparison. Move exact execution rules and
+      metric formulas and options into help. Retire the standalone TTR,
+      execution semantics and metric conventions guides after their content
+      has a home.
+    - Replace the standalone Research Workflow guide with a short map on
+      the article index linking single runs, code comparisons, sweeps and
+      held-out evaluation. Keep task guides for data import, indicators
+      and custom indicators, causal history, point-in-time inputs, sessions,
+      corporate actions and adapter authoring, risk and costs, the experiment
+      store, sweeps, selection integrity, walk-forward, look-ahead and
+      reproducibility. Use task names readers can recognize in navigation.
+  - In Portfolio Targets, use one starting book with cash, a holding
     to keep and holdings to resize or sell. Show the resulting share targets
     for a full rebalance, a rebalance around a named holding and an adjustment
     to selected positions. Hold the weights and `invest_fraction` fixed while
@@ -779,10 +813,24 @@ CRAN release.
     `keep` and `weights` refuses, including a zero weight. Prefer a named
     `weights` intermediate in the first example. Teach index-leaver policy
     on the actual membership change in Survivorship Bias.
-  - Render the changed articles on the final core and run the documentation
-    contracts. In the maintainer's cold read, check that a reader can predict
-    which holdings are kept, resized or targeted to zero, and explain the
-    budget before seeing the output.
+  - Teach the split-adjusted price and share model in Importing And Sealing
+    Market Data. Replace the README's blanket split wording with a short
+    statement that splits are represented through adjusted units, and that
+    historical fills and positions are reported in those units. Show a
+    2-for-1 split: 10 shares at the as-traded $100 become 20 shares at $50,
+    with $1,000 of exposure in either representation. The adjusted history
+    already shows $50 before the split, so a $75 minimum-price screen can
+    make a different decision while split-adjusted returns remain comparable.
+    Name the implications for whole-share sizing, per-share fees and
+    reverse-split cash in lieu. Link to the [price-basis contract](../contracts.md#contract-availability-units-and-universe)
+    and the [as-traded model in Horizon](../horizon.md#2026-10-20-data-raw-bars-with-point-in-time-adjustment).
+  - Render and execute the changed articles on the final core and run the
+    documentation contracts. Check site and installed vignette links, and
+    redirect moved article URLs when their destinations are ready. In the
+    maintainer's cold read, check that a reader can explain the first fill,
+    predict which holdings are kept, resized or targeted to zero and why,
+    explain the budget before seeing the output, and find the guide for
+    importing their own data.
 
 ### WS13. Release-candidate certification (R1, M4)
 
@@ -1589,6 +1637,12 @@ product change.
 WS3 reruns the affected peer cells after any product change. Release
 certification records the final targets, results and any consciously accepted
 semantic premium; it may not describe an uninvestigated miss as unavoidable.
+
+Publish the final peer benchmark on [blechturm.com](https://blechturm.com/)
+alongside the v0.2.3 release, and feature it in the release announcement. Use
+the final WS14 record after any affected peer cells have been rerun. Explain
+which workloads are comparable, distinguish end-to-end and warm timings, and
+link the methodology and reproducible records.
 
 - **Amendment (maintainer, 2026-11-02, ID matching):** no per-pulse ID
   matching inside the fold. Internal reads use integer positions prepared once
