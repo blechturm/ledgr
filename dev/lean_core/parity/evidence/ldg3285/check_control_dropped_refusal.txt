@@ -1,6 +1,5 @@
-[1] "sites 1689 in 759 functions; 0 in lean modules, 0 debug-only"
-switch check: 154 problems
-the candidate is the pin (C:/Users/maxth/ledgr-wt/pin-lib-7f65733f/ledgr)
+[1] "sites 1688 in 759 functions; 0 in lean modules, 0 debug-only"
+switch check: 172 problems
 planned deletion still present: ledgr_fold_build_availability_pulse_plan
 planned deletion still present: ledgr_diagnostic_clean_fill
 planned deletion still present: ledgr_diagnostic_clean_hold
@@ -51,6 +50,8 @@ planned deletion still present: ledgr_risk_context_equity
 planned deletion still present: ledgr_risk_context_prices
 planned deletion still present: ledgr_unwrap_strategy_target
 planned deletion still present: ledgr_strategy_state_field
+unchanged function differs from the pin: ledgr_run
+moved or merged name missing: ledgr_risk_compile_steps
 moved or merged name missing: ledgr_targets_axis_ok
 moved or merged name missing: ledgr_facts_accept
 moved or merged name missing: ledgr_facts_align
@@ -80,6 +81,7 @@ moved or merged name missing: ledgr_lot_tol
 moved or merged name missing: ledgr_state_invariant
 moved or merged name missing: ledgr_pulse_context_helpers
 moved or merged name missing: ledgr_fold_envelope_plain
+moved or merged name missing: ledgr_pulse_context_build
 moved or merged name missing: ledgr_name_set
 moved or merged name missing: ledgr_marks_add_rows
 moved or merged name missing: ledgr_marks_clean
@@ -107,6 +109,22 @@ moved or merged name missing: ledgr_bar_axis
 moved or merged name missing: ledgr_chunk_width
 moved or merged name missing: ledgr_hydrate
 moved or merged name missing: ledgr_prepare_bars
+placement runs in production, debug expected: ledgr_fill_event_payload -> ledgr_fill_input_check
+placement runs in production, debug expected: ledgr_fill_event_payload -> rlang::abort (`event_seq` must be an integer >= 1.)
+placement runs in production, debug expected: ledgr_fill_event_payload -> ledgr_assert_whole_second_utc
+placement runs in production, debug expected: ledgr_fill_event_payload -> ledgr_carrier_new (publication)
+placement owner missing: ledgr_fold_envelope_plain -> ledgr_carrier_new (equity)
+placement owner missing: ledgr_fold_envelope_plain/settle -> ledgr_carrier_settlement_install
+placement runs in production, debug expected: ledgr_carrier_settlement_install -> rlang::abort (Settlement returned positions that are n)
+placement owner missing: ledgr_fold_envelope_plain/p5_commit -> ledgr_fold_reconciliation_check
+placement owner missing: ledgr_fold_envelope_plain -> ledgr_carrier_import_state
+placement owner missing: ledgr_facts_dispose -> ledgr_disposition_post
+placement owner missing: ledgr_lot_general -> ledgr_lot_applied
+placement owner missing: ledgr_lot_general -> ledgr_lot_book_validate
+placement runs in production, debug expected: ledgr_output_handler -> ledgr_validate_accounting_append
+placement owner missing: ledgr_facts_accept -> ledgr_validate_accounting_append
+debug-only refusal raised in production: R/availability-diagnostic-writer.R::ledgr_columnar_diagnostic_writer#2
+debug-only refusal raised in production: R/availability-diagnostic-writer.R::ledgr_columnar_diagnostic_writer#3
 refusal no longer raised in production by its owner ledgr_config: R/backtest-config.R::ledgr_config#1 (ledgr_invalid_args | `snapshot` must be a ledgr_snapshot object.)
 retired refusal still raised: R/backtest-config.R::ledgr_config#6
 retired refusal still raised: R/backtest-config.R::ledgr_config#7

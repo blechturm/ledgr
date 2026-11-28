@@ -144,6 +144,22 @@ questions are settled because each alternative would narrow an existing
 scan; R231's eight batch-level list sites are judged on the final terminal
 code at Cut 28 under R158's rule.
 
+## Re-review 1
+
+The reviews are filed in the packet:
+`inst/design/ledgr_v0_2_3_spec_packet/inventory_supplement_review.md` and
+`inventory_supplement_rereview_1.md`. Re-review 1 (at dcba50b9) was
+CHANGES_REQUIRED: F1 to F3 and F5 to F12 were resolved, and F4 was not.
+
+- **N1 and N2:** the placement checker. These are fixed in LDG-3285:
+  `call_placements.csv` now names each site, `switch_list/placement_sites.R`
+  checks every row, and the README section "Placement rules inside
+  unchanged functions" has the details. R232 keeps all three settlement
+  sources, because LR-18 moves only the shape assertion.
+- **N3 (optional):** the census rule's stated limits are corrected in
+  `new/census_round1_README.md`. The output handler's LR-15 change is
+  recorded in the plan, and its 18 rule units were re-read.
+
 Settled earlier: R168 was settled by the maintainer on 2026-11-28: R9 is amended to the lean P4 order (pulse plumbing amendment "the order inside P4"), with no code change.
 
 R203, R204, R211 and R219 carry checks for the implementer. They are not

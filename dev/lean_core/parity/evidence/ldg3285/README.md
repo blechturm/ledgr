@@ -160,11 +160,51 @@ were "unchanged", and the lean fold calls five of them in production
 - imported state (`ledgr_carrier_import_state`), the reconciliation stop
   (LR-14) and the disposition's economic rules stay in production.
 
-`call_placements.csv` records each of these. The three functions with
-debug-placed checks are now "change" in the plan, and their sites are
-debug_only in the census. `switch_check.R` checks that every call placed in
-debug sits in a debug branch on the candidate. On the pin it flags both
-call-placed sites, as it should before the switch.
+`call_placements.csv` records each placement as one site: its owner (a
+function, or `outer/closure`), the call or the specific refusal inside it,
+optionally the literal that picks it out (a group name, a message), the
+exact number of such sites, and the branch they must sit in. A row governs
+only its owner, so shared functions such as `ledgr_carrier_new` and
+`ledgr_assert_whole_second_utc` keep their other production callers.
+`switch_list/placement_sites.R` checks every row at its site; `switch_check.R`
+runs it on the candidate.
+
+The supplement's re-review 1 corrected the first version, which turned a
+refusal-site ID into a callee and checked only two rows:
+- **N1:** LR-18 moves only the settlement installer's shape assertion. The
+  installation, its coercion and its position-facts update stay in
+  production, and the table checks both sides.
+- **N2:** every row is checked, and the missing placements are added: the
+  payload's two publication-group validations, and the lot kernel's
+  applied-row and book checks (with the kernel's local `debug` flag, which
+  must be assigned from `.ledgr_debug`).
+- **N3:** `ledgr_output_handler` also changes under LR-15: the generic
+  accounting validator on write runs in debug only. Its plan authority now
+  names LR-15, and the table checks it.
+
+One row is open for the maintainer: the lean capture of P1 posts
+(`ledgr_facts_accept`, facts.R:82) runs the validator in production, while R4
+lists P1 producers as appending without it. The table keeps it in production,
+the fail-closed reading of today's gated code, until decided.
+
+Controls (`switch_list/placement_sites_controls.R`, `placement_controls.csv`):
+a synthetic candidate meeting every row passes, and each of eight mistakes
+fails with exactly its expected problem:
+- the owner missing;
+- the site absent;
+- a call left unguarded;
+- the whole installer call guarded (N1);
+- an unguarded owner beside a debug-guarded assertion with the same message
+  elsewhere;
+- an extra site;
+- the coercion dropped;
+- the kernel's flag not assigned from `.ledgr_debug`.
+
+A model of today's code (R/ plus the lean modules, renamed) fails on exactly
+the seven placements the switch still has to make. On the pin as the
+candidate, switch_check.R reports 14 of the 16 rows unmet, absent or in the
+wrong branch; the two that hold are the installer's production coercion and
+position-facts update.
 
 ## The frozen baseline and the successor checker
 
@@ -191,7 +231,7 @@ Controls:
 
 | Control | Result |
 | --- | --- |
-| the pin as the candidate (`check_control_pin.txt`) | fails: the pin is the candidate; 50 planned deletions present; 56 moved names missing; 25 retired refusals raised; 8 debug-only refusals in production; 13 owners missing |
+| the pin as the candidate (`check_control_pin.txt`) | fails: the pin is the candidate; 50 planned deletions present; 58 moved names missing; 25 retired refusals raised; 10 debug-only refusals in production; 14 placements unmet |
 | one unchanged function tampered (`--tamper=ledgr_run`, `check_control_tamper.txt`) | fails on exactly that function |
 | one production refusal dropped from a copy of R/ (`check_control_dropped_refusal.txt`) | fails on exactly that site. An earlier version keyed refusals by class and message only; another function raising the same message masked the drop. It now keys each refusal to its owner. |
 

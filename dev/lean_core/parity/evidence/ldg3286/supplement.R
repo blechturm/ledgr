@@ -142,7 +142,19 @@ settle2("R231", paste("Settled (LDG-3286): D9 extends to the terminal transfer a
   "(new/probes_round2/ws4a_rows_probe.txt) are judged on LDG-3290's final terminal code: each kept one stays per batch of at most 'bound'",
   "rows, never per fill, and any new one goes to the maintainer. The split by contiguous event runs in ledgr_facts_emit is checked there",
   "for a fill population whose events interleave with other kinds, where runs could shrink toward one fill."))
-settle2("R233", paste("Settled (LDG-3286): R170's retarget adds the lean functions and keeps the three kept members; dropping them would narrow the scan",
+# Supplement re-review 1, N1: LR-18 moves only the installer's shape
+# assertion; the installation, its coercion and its three position sources
+# stay in production (ldg3285 call_placements.csv checks both).
+i <- match("R232", new$row_id)
+new$after_block[i] <- paste("The same three entries, all kept: LR-18 wraps only the shape assertion in debug; the installation, the as.numeric() coercion and",
+  "the positions assignment stay in production. Any other representation change needs its own authority. Plus",
+  "testthat::expect_gt(length(ws4a_d11_hits(list(ledgr_carrier_settlement_install = ws4a_inject(fns$ledgr_carrier_settlement_install, \"fold_state$positions <- planned\")))), 0L)")
+new$target_or_authority[i] <- paste(sub("Re-derive the three settlement_install entries on the switched function, by the rule R133 applies to the rejection source: an entry whose statement leaves with the debug-only check leaves the list with that reason; an entry that stays stays; a new positions write that does not read net_by_inst goes to the maintainer.",
+  "Keep the three settlement_install entries: LR-18 moves only the shape assertion into debug, and no source statement leaves with it (supplement re-review 1, N1); a new positions write that does not read net_by_inst goes to the maintainer.",
+  new$target_or_authority[i], fixed = TRUE), "The production call of the installer and the debug placement of its assertion are checked by ldg3285 call_placements.csv (switch_check.R).")
+stopifnot(grepl("supplement re-review 1, N1", new$target_or_authority[i], fixed = TRUE))
+new$ldg3286[i] <- paste0(new$ldg3286[i], "; corrected in re-review 1 (N1)")
+settle2("R233",paste("Settled (LDG-3286): R170's retarget adds the lean functions and keeps the three kept members; dropping them would narrow the scan",
   "without authority."))
 # The question column of an LDG-3280 row keeps the question its recorded
 # decision answered (the decision is in target_or_authority), and a new row's

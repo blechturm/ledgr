@@ -13,6 +13,8 @@
 #   elsewhere or unchanged) whose class and message the candidate's R/ no
 #   longer raises in production, or a debug_only one it raises in
 #   production, or a retired one it still raises;
+# - a placement in call_placements.csv missing at its owner, with the wrong
+#   number of sites, or in the wrong branch (placement_sites.R);
 # - a baseline file whose digest differs from the manifest.
 #   Rscript switch_check.R --baseline=<ldg3285 dir> --pin=<pin library>
 #     --candidate=<candidate library> --candidate-tree=<candidate repository>
@@ -100,31 +102,15 @@ owner_of <- function(file, fn) {
   fn
 }
 own_keys <- paste(cs$fn, key(cs$class, cs$message), sep = " :: ")[!cs$debug_only]
-# Sites placed in debug through their call (call_placements.csv): every call
-# of the callee in the candidate's R/ must sit in a debug branch.
-cp <- utils::read.csv(file.path(base, "call_placements.csv"), stringsAsFactors = FALSE)
-via_call <- unlist(strsplit(cp$site_ids[cp$after_switch == "debug" & nzchar(cp$site_ids)], " "))
-calls_outside_debug <- function(callee) {
-  bad <- character()
-  is_debug <- function(e) { while (is.call(e) && identical(e[[1L]], as.name("&&"))) e <- e[[2L]]; identical(e, as.name(".ledgr_debug")) }
-  for (f in list.files(file.path(cand_tree, "R"), pattern = "[.]R$", full.names = TRUE)) {
-    for (e in parse(f, keep.source = FALSE)) {
-      walk <- function(x, dbg) {
-        if (!is.call(x)) return(invisible())
-        if (identical(x[[1L]], as.name("if")) && is_debug(x[[2L]])) { walk(x[[3L]], TRUE); if (length(x) == 4L) walk(x[[4L]], dbg); return(invisible()) }
-        if (identical(x[[1L]], as.name(callee)) && !dbg) bad <<- c(bad, basename(f))
-        for (k in seq_along(x)[-1L]) if (!identical(x[[k]], quote(expr = ))) walk(x[[k]], dbg)
-      }
-      if (is.call(e) && as.character(e[[1L]])[1L] %in% c("<-", "=") && length(e) == 3L && !identical(e[[2L]], as.name(callee))) walk(e[[3L]], FALSE)
-    }
-  }
-  unique(bad)
-}
-for (sid in via_call) {
-  callee <- sub("#[0-9]+$", "", sub("^.*::", "", sid))
-  out_debug <- calls_outside_debug(callee)
-  if (length(out_debug)) fail("a call placed in debug runs in production: ", callee, " in ", paste(out_debug, collapse = ", "), " (", sid, ")")
-}
+# Placements (call_placements.csv): each row is checked at its own site, its
+# owner, by placement_sites.R: the site exists the expected number of times
+# and sits in its branch (debug or production). A row governs only its owner,
+# so shared functions keep their other production callers. Census sites a
+# debug row names are checked there, not by global class and message.
+source(file.path(here, "placement_sites.R"))
+cp <- utils::read.csv(file.path(base, "call_placements.csv"), stringsAsFactors = FALSE, colClasses = "character", na.strings = character())
+for (p in placement_problems(list.files(file.path(cand_tree, "R"), pattern = "[.]R$", full.names = TRUE), cp)) fail(p)
+via_call <- unlist(strsplit(cp$census_site_ids[cp$branch == "debug" & nzchar(cp$census_site_ids)], " "))
 for (k in seq_len(nrow(cen))) {
   if (!nzchar(cen$message[k]) && !nzchar(cen$class[k])) next   # no literal to look for; the verbatim diff (O5) covers it
   kk <- key(cen$class[k], cen$message[k])

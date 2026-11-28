@@ -56,11 +56,27 @@ Rscript dev/lean_core/parity/evidence/ldg3286/new/probes_round2/census_controls.
     retired controls (switch_list.csv: "a function that carries a retired
     control"). If the unit names a retired control, census.csv already
     holds it under retired_control, and that decision covers the change.
-  - `rc_rule_plain_use`: the unit uses the function plainly, and with its
-    helpers it names no retired control, scans or mocks no body, pins no
-    hash literal and makes no print or column-shape assertion on an
-    experiment, run info, run list or comparison. No change (rule RC in the
-    dispositions).
+  - `rc_rule_plain_use`: the unit uses the function plainly: neither it nor
+    its helpers name a retired control, and the unit's own text scans or mocks
+    no body, pins no hash literal and makes no print or column-shape assertion
+    on an experiment, run info, run list or comparison. No change (rule RC in
+    the dispositions).
+
+    Limits (supplement re-review 1, N3): only the retired-control flag
+    propagates through helpers. The shape, hash and scan/mock flags read the
+    unit's own text, and helpers are not checked for shape or hash. A helper
+    that asserts an exact print shape is therefore not routed to reading. A
+    wrong no_change of that kind fails loudly in LDG-3291's suite runs; it
+    cannot pass silently, because the oracle still asserts the old shape.
+    The rule is a triage, not a completeness proof. The review found no wrong
+    decision in its samples.
+
+    `ledgr_output_handler` also changes under LR-15 (the write validator runs
+    in debug only). Its 18 rule units were re-read for an expected validation
+    refusal on a handler write, and none has one. The single expect_error
+    among them is a sweep summary's own refusal on unsorted events, so their
+    decisions stand. Its plan authority now names LR-15 (ldg3285
+    switch_list.csv).
   - `read`: everything else. Each of these units was read with its subject's
     code (R/, and dev/lean_core where the subject moves) and decided by hand
     in `build_round2.R`.

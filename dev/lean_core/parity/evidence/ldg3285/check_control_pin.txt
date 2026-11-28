@@ -1,5 +1,5 @@
 [1] "sites 1689 in 759 functions; 0 in lean modules, 0 debug-only"
-switch check: 160 problems
+switch check: 171 problems
 the candidate is the pin (C:/Users/maxth/ledgr-wt/pin-lib-7f65733f/ledgr)
 planned deletion still present: ledgr_fold_build_availability_pulse_plan
 planned deletion still present: ledgr_diagnostic_clean_fill
@@ -109,8 +109,20 @@ moved or merged name missing: ledgr_bar_axis
 moved or merged name missing: ledgr_chunk_width
 moved or merged name missing: ledgr_hydrate
 moved or merged name missing: ledgr_prepare_bars
-a call placed in debug runs in production: ledgr_fill_input_check in backtest-runner.R, ledger-writer.R (R/ledger-writer.R::ledgr_fill_input_check#1)
-a call placed in debug runs in production: ledgr_carrier_settlement_install in fold-engine.R (R/fold-engine.R::ledgr_carrier_settlement_install#1)
+placement runs in production, debug expected: ledgr_fill_event_payload -> ledgr_fill_input_check
+placement runs in production, debug expected: ledgr_fill_event_payload -> rlang::abort (`event_seq` must be an integer >= 1.)
+placement runs in production, debug expected: ledgr_fill_event_payload -> ledgr_assert_whole_second_utc
+placement runs in production, debug expected: ledgr_fill_event_payload -> ledgr_carrier_new (publication)
+placement owner missing: ledgr_fold_envelope_plain -> ledgr_carrier_new (equity)
+placement owner missing: ledgr_fold_envelope_plain/settle -> ledgr_carrier_settlement_install
+placement runs in production, debug expected: ledgr_carrier_settlement_install -> rlang::abort (Settlement returned positions that are n)
+placement owner missing: ledgr_fold_envelope_plain/p5_commit -> ledgr_fold_reconciliation_check
+placement owner missing: ledgr_fold_envelope_plain -> ledgr_carrier_import_state
+placement owner missing: ledgr_facts_dispose -> ledgr_disposition_post
+placement owner missing: ledgr_lot_general -> ledgr_lot_applied
+placement owner missing: ledgr_lot_general -> ledgr_lot_book_validate
+placement runs in production, debug expected: ledgr_output_handler -> ledgr_validate_accounting_append
+placement owner missing: ledgr_facts_accept -> ledgr_validate_accounting_append
 debug-only refusal raised in production: R/availability-diagnostic-writer.R::ledgr_columnar_diagnostic_writer#2
 debug-only refusal raised in production: R/availability-diagnostic-writer.R::ledgr_columnar_diagnostic_writer#3
 retired refusal still raised: R/backtest-config.R::ledgr_config#6
@@ -119,7 +131,6 @@ retired refusal still raised: R/backtest-config.R::ledgr_config#8
 retired refusal still raised: R/backtest-config.R::ledgr_config#10
 retired refusal still raised: R/backtest-config.R::ledgr_config#11
 retired refusal still raised: R/backtest-config.R::ledgr_config#12
-debug-only refusal raised in production: R/backtest-runner.R::ledgr_fill_event_payload#1
 retired refusal still raised: R/backtest-runner.R::ledgr_run_fold_impl#1
 retired refusal still raised: R/compiled-spot-fifo.R::ledgr_require_compiled_spot_fifo_dispatch#1
 retired refusal still raised: R/experiment.R::ledgr_experiment#5
