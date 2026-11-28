@@ -4,23 +4,10 @@ ledgr_finalize_fold_telemetry <- function(output_handler,
                                           processed,
                                           strict = TRUE) {
   if (!is.null(telemetry)) {
-    samples <- as.integer(telemetry$telemetry_samples %||% 0L)
-    keep <- if (samples > 0L) seq_len(samples) else integer()
+    # The run-level clocks, as a named list in name order (no sampled
+    # per-stage buckets remain to trim, LR-27).
     telemetry_names <- ls(telemetry, all.names = TRUE)
-    telemetry_scalars <- c(
-      "t_pre",
-      "t_post",
-      "t_loop",
-      "telemetry_stride",
-      "telemetry_samples"
-    )
-    trimmed <- lapply(telemetry_names, function(name) {
-      x <- telemetry[[name]]
-      if (name %in% telemetry_scalars) {
-        return(x)
-      }
-      x[keep]
-    })
+    trimmed <- lapply(telemetry_names, function(name) telemetry[[name]])
     names(trimmed) <- telemetry_names
     output_handler$store_session_telemetry(trimmed)
     telemetry <- trimmed

@@ -142,6 +142,7 @@ ledgr_run_experiment <- function(exp,
   if (!inherits(exp, "ledgr_experiment")) {
     rlang::abort("`exp` must be a ledgr_experiment object.", class = "ledgr_invalid_args")
   }
+  ledgr_refuse_retired_controls(names(exp$control), "in the experiment control")
   release <- ledgr_snapshot_hold(exp$snapshot)
   on.exit(release(), add = TRUE)
   compiled_accounting_model <- ledgr_public_compiled_accounting_model(compiled_accounting_model)
@@ -211,7 +212,6 @@ ledgr_run_experiment <- function(exp,
     features = feature_result$features,
     alias_map = feature_result$alias_map,
     alias_identity_map = feature_result$alias_identity_map,
-    execution_mode = exp$execution_mode,
     timing_model = exp$timing_model,
     cost_model_hash = exp$cost_model_hash,
     cost_plan_json = exp$cost_plan_json,

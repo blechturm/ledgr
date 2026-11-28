@@ -155,7 +155,6 @@ ledgr_get_run_telemetry <- function(run_id) {
 ledgr_write_run_telemetry <- function(con,
                                       run_id,
                                       status,
-                                      execution_mode,
                                       elapsed_sec,
                                       pulse_count,
                                       decision_pulse_count = NA_integer_,
@@ -166,18 +165,16 @@ ledgr_write_run_telemetry <- function(con,
     INSERT OR REPLACE INTO run_telemetry (
       run_id,
       status,
-      execution_mode,
       elapsed_sec,
       pulse_count,
       decision_pulse_count,
       scheduled_skip_count,
       updated_at_utc
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    ) VALUES (?, ?, ?, ?, ?, ?, ?)
     ",
     params = list(
       run_id,
       status,
-      execution_mode,
       elapsed_sec,
       pulse_count,
       as.integer(decision_pulse_count),
@@ -331,8 +328,6 @@ ledgr_run_fold_impl <- function(config,
   run_wall_start <- ledgr_time_now()
 
   engine <- ledgr_run_prepare_engine(cfg, db_path)
-  execution_mode <- engine$execution_mode
-  checkpoint_every <- engine$checkpoint_every
   snapshot_id <- engine$snapshot_id
   snapshot_db_path <- engine$snapshot_db_path
   snapshot_hash_for_features <- NULL
@@ -380,8 +375,7 @@ ledgr_run_fold_impl <- function(config,
   output_handler <- ledgr_output_handler(ledgr_output_sink_duckdb(
     con = con,
     run_id = run_id,
-    run_wall_start = run_wall_start,
-    execution_mode = execution_mode
+    run_wall_start = run_wall_start
   ))
   guard_handler <- output_handler
   fail_run <- output_handler$abort_run
@@ -527,12 +521,9 @@ ledgr_run_fold_impl <- function(config,
   }
   DBI::dbExecute(
     con,
-    "UPDATE runs SET execution_mode = ?, schema_version = ? WHERE run_id = ?",
-    params = list(execution_mode, ledgr_experiment_store_schema_version, run_id)
+    "UPDATE runs SET schema_version = ? WHERE run_id = ?",
+    params = list(ledgr_experiment_store_schema_version, run_id)
   )
-  if (!is.finite(checkpoint_every) || is.na(checkpoint_every) || checkpoint_every < 1 || (checkpoint_every %% 1) != 0) {
-    rlang::abort("engine.checkpoint_every must be an integer >= 1.", class = "ledgr_invalid_config")
-  }
 
   restart <- if (isTRUE(terminal_recovery)) {
     list(
@@ -563,33 +554,12 @@ ledgr_run_fold_impl <- function(config,
   processed <- 0L
   total_pulses <- length(pulses) - start_idx + 1L
   if (total_pulses < 0) total_pulses <- 0L
-  telemetry_stride <- 0L   # LR-27: sampled fold telemetry retired; the control itself retires in LDG-3289
-  pulse_limit <- total_pulses
-  if (is.finite(max_pulses)) {
-    pulse_limit <- min(pulse_limit, as.integer(max_pulses))
-  }
-  telemetry_cap <- if (telemetry_stride > 0) {
-    as.integer(ceiling(pulse_limit / telemetry_stride))
-  } else {
-    0L
-  }
+  # Run-level clocks only; sampled per-stage fold telemetry is retired (LR-27).
   telemetry <- new.env(parent = emptyenv())
   telemetry$t_pre <- NA_real_
   telemetry$t_post <- NA_real_
   telemetry$t_loop <- NA_real_
-  telemetry$telemetry_stride <- as.integer(telemetry_stride)
   telemetry$telemetry_samples <- 0L
-  telemetry$t_pulse <- if (telemetry_cap > 0) rep(NA_real_, telemetry_cap) else numeric(0)
-  telemetry$t_bars <- if (telemetry_cap > 0) rep(NA_real_, telemetry_cap) else numeric(0)
-  telemetry$t_ctx <- if (telemetry_cap > 0) rep(NA_real_, telemetry_cap) else numeric(0)
-  telemetry$t_fill <- if (telemetry_cap > 0) rep(NA_real_, telemetry_cap) else numeric(0)
-  telemetry$t_state <- if (telemetry_cap > 0) rep(NA_real_, telemetry_cap) else numeric(0)
-  telemetry$t_feats <- if (telemetry_cap > 0) rep(NA_real_, telemetry_cap) else numeric(0)
-  telemetry$t_strat <- if (telemetry_cap > 0) rep(NA_real_, telemetry_cap) else numeric(0)
-  telemetry$t_target <- if (telemetry_cap > 0) rep(NA_real_, telemetry_cap) else numeric(0)
-  telemetry$t_event <- if (telemetry_cap > 0) rep(NA_real_, telemetry_cap) else numeric(0)
-  telemetry$t_exec <- if (telemetry_cap > 0) rep(NA_real_, telemetry_cap) else numeric(0)
-  telemetry_idx <- 0L
 
   state_env <- new.env(parent = emptyenv())
   initial_lot_state <- ledgr_lot_book_from_opening(
@@ -601,16 +571,12 @@ ledgr_run_fold_impl <- function(config,
   position_facts <- ledgr_position_facts_from_carried(
     opening_carried, instrument_ids, history_axis
   )
-  if (identical(execution_mode, "audit_log")) {
-    initial_positions <- rep(0, length(instrument_ids))
-    names(initial_positions) <- instrument_ids
-    if (length(opening_positions) > 0L) {
-      initial_positions[names(opening_positions)] <- as.numeric(opening_positions)
-    }
-    state_env$current <- list(cash = as.numeric(initial_cash), positions = initial_positions, lot_state = initial_lot_state)
-  } else {
-    state_env$current <- list(cash = as.numeric(initial_cash), positions = opening_positions, lot_state = initial_lot_state)
+  initial_positions <- rep(0, length(instrument_ids))
+  names(initial_positions) <- instrument_ids
+  if (length(opening_positions) > 0L) {
+    initial_positions[names(opening_positions)] <- as.numeric(opening_positions)
   }
+  state_env$current <- list(cash = as.numeric(initial_cash), positions = initial_positions, lot_state = initial_lot_state)
   instrument_index <- seq_along(instrument_ids)
   names(instrument_index) <- instrument_ids
   preflight_start <- ledgr_time_now()
@@ -801,8 +767,6 @@ ledgr_run_fold_impl <- function(config,
     pulses_iso = pulses_iso,
     start_idx = start_idx,
     max_pulses = max_pulses,
-    checkpoint_every = checkpoint_every,
-    telemetry_stride = telemetry_stride,
     state = state_env$current,
     strategy_state = strategy_state_mem,
     strategy_state_declaration = strategy_state_declaration,
@@ -816,7 +780,6 @@ ledgr_run_fold_impl <- function(config,
     event_seq_start = next_event_seq,
     telemetry = telemetry,
     seed = seed,
-    event_mode = if (identical(execution_mode, "db_live")) "live" else "buffered",
     compiled_accounting_model = compiled_accounting_model,
     availability_provider = availability_provider,
     execution_opportunities_posix = calendar$execution_opportunities_posix,

@@ -30,6 +30,14 @@
 #' two executable pulses. Next-bar fill semantics require a decision pulse and a
 #' later execution pulse.
 #'
+#' `ledgr_retired_control` (with `ledgr_invalid_args`) is raised when a retired
+#' run control, `execution_mode`, `event_mode`, `db_live`, `checkpoint_every`
+#' or `telemetry_stride`, is supplied to `ledgr_experiment()`, the experiment
+#' control read by `ledgr_run()`, `ledgr_sweep()` and `ledgr_walk_forward()`,
+#' or a run configuration, also when its value is `NULL`. ledgr runs one
+#' execution and write path; the control is refused before any fold runs,
+#' never dropped.
+#'
 #' @section Accounting classes:
 #' `ledgr_invalid_lot_fill` is raised when the lot-accounting layer receives an
 #' invalid fill side, quantity, price, fee, or instrument id. Invalid lot input
@@ -540,6 +548,7 @@
 #' @aliases ledgr_invalid_timing_model ledgr_invalid_fill_proposal
 #' @aliases ledgr_invalid_fill_context ledgr_run_not_found
 #' @aliases ledgr_unresolved_feature_id ledgr_run_window_too_short
+#' @aliases ledgr_retired_control
 #' @aliases ledgr_invalid_lot_fill
 #' @aliases ledgr_snapshot_hash_invalid_timestamp
 #' @aliases ledgr_snapshot_hash_rule_unsupported

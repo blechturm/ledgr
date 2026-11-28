@@ -56,16 +56,6 @@ ledgr_require_compiled_spot_fifo_dispatch <- function(execution, output_handler)
   if (!identical(model, "spot_fifo")) {
     return(invisible(FALSE))
   }
-  if (!identical(execution$event_mode, "buffered")) {
-    ledgr_compiled_spot_fifo_unavailable_error(
-      paste0(
-        "`compiled_accounting_model = \"spot_fifo\"` currently supports ",
-        "buffered ephemeral folds only. Durable compiled integration is ",
-        "deferred. Default execution (compiled_accounting_model = NULL) uses ",
-        "canonical R and works everywhere."
-      )
-    )
-  }
   if (!is.function(output_handler$append_compiled_spot_batch)) {
     ledgr_compiled_spot_fifo_unavailable_error(
       paste0(

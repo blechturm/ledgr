@@ -11,6 +11,7 @@
 \alias{ledgr_run_not_found}
 \alias{ledgr_unresolved_feature_id}
 \alias{ledgr_run_window_too_short}
+\alias{ledgr_retired_control}
 \alias{ledgr_invalid_lot_fill}
 \alias{ledgr_snapshot_hash_invalid_timestamp}
 \alias{ledgr_snapshot_hash_rule_unsupported}
@@ -434,6 +435,14 @@ tests of that seam.
 \code{ledgr_run_window_too_short} is raised when a run window contains fewer than
 two executable pulses. Next-bar fill semantics require a decision pulse and a
 later execution pulse.
+
+\code{ledgr_retired_control} (with \code{ledgr_invalid_args}) is raised when a retired
+run control, \code{execution_mode}, \code{event_mode}, \code{db_live}, \code{checkpoint_every}
+or \code{telemetry_stride}, is supplied to \code{ledgr_experiment()}, the experiment
+control read by \code{ledgr_run()}, \code{ledgr_sweep()} and \code{ledgr_walk_forward()},
+or a run configuration, also when its value is \code{NULL}. ledgr runs one
+execution and write path; the control is refused before any fold runs,
+never dropped.
 }
 
 \section{Accounting classes}{

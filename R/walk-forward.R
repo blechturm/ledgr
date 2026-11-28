@@ -115,6 +115,7 @@ ledgr_walk_forward_impl <- function(exp,
                                     worker_packages,
                                     ...) {
   workers <- ledgr_parallel_workers_normalize(workers)
+  ledgr_refuse_retired_controls(...names(), "supplied to ledgr_walk_forward()")
   dots <- list(...)
   if (length(dots) > 0L) {
     rlang::abort("`...` is reserved for future walk-forward options.", class = "ledgr_invalid_args")
@@ -122,6 +123,7 @@ ledgr_walk_forward_impl <- function(exp,
   if (!inherits(exp, "ledgr_experiment")) {
     rlang::abort("`exp` must be a ledgr_experiment object.", class = "ledgr_invalid_args")
   }
+  ledgr_refuse_retired_controls(names(exp$control), "in the experiment control")
   grid <- ledgr_executable_grid_normalize(grid, arg = "grid")
   release <- ledgr_snapshot_hold(exp$snapshot)
   on.exit(release(), add = TRUE)
@@ -444,7 +446,6 @@ ledgr_walk_forward_base_config <- function(exp, meta) {
     ),
     snapshot_hash = meta$snapshot_hash,
     features = list(),
-    execution_mode = exp$execution_mode,
     timing_model = exp$timing_model,
     cost_model_hash = exp$cost_model_hash,
     cost_plan_json = exp$cost_plan_json,

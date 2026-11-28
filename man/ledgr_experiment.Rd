@@ -17,11 +17,11 @@ ledgr_experiment(
   timing_model = ledgr_timing_next_open(),
   cost_model,
   risk_chain = ledgr_risk_none(),
-  execution_mode = "audit_log",
   metric_context = NULL,
   risk_free_rate = NULL,
   corporate_action_policy = ledgr_corporate_actions_research(),
-  history_policy = ledgr_history_policy()
+  history_policy = ledgr_history_policy(),
+  ...
 )
 }
 \arguments{
@@ -68,8 +68,6 @@ trip crosses approximately \code{spread_bps} basis points before explicit fees.}
 \item{risk_chain}{Target-risk chain object. Defaults to
 \code{ledgr_risk_none()} for explicit no-risk execution.}
 
-\item{execution_mode}{Execution mode (\code{"audit_log"} or \code{"db_live"}).}
-
 \item{metric_context}{Optional \code{ledgr_metric_context} object or scalar
 annual risk-free rate shorthand. \code{NULL} uses the default metric context.}
 
@@ -82,6 +80,11 @@ to \code{\link[=ledgr_corporate_actions_research]{ledgr_corporate_actions_resear
 \item{history_policy}{Causal history policy from \code{\link[=ledgr_history_policy]{ledgr_history_policy()}}.
 The default enables five expected sessions of price-input carry, no output
 carry, and the default segment guard. It is part of execution identity.}
+
+\item{...}{Takes no further arguments. The retired controls
+\code{execution_mode}, \code{event_mode}, \code{db_live}, \code{checkpoint_every} and
+\code{telemetry_stride} are refused with class \code{ledgr_retired_control}: ledgr
+runs one execution and write path.}
 }
 \value{
 A \code{ledgr_experiment} object. Its \code{data_identity$price_basis} field

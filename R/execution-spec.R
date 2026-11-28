@@ -52,8 +52,6 @@ ledgr_execution_spec <- function(run_id,
                                  pulses_iso,
                                  start_idx,
                                  max_pulses,
-                                 checkpoint_every,
-                                 telemetry_stride,
                                  state,
                                  strategy_state,
                                  strategy_state_declaration,
@@ -68,7 +66,6 @@ ledgr_execution_spec <- function(run_id,
                                  event_seq_start,
                                  telemetry,
                                  seed = NULL,
-                                 event_mode = c("live", "buffered"),
                                  compiled_accounting_model = NULL,
                                  availability_provider,
                                  execution_opportunities_posix = NULL,
@@ -82,7 +79,6 @@ ledgr_execution_spec <- function(run_id,
                                  decision_pulse_count = NULL,
                                  scheduled_skip_count = NULL,
                                  raw_sizing_notice_written = FALSE) {
-  event_mode <- match.arg(event_mode)
   id_to_idx <- ledgr_execution_id_to_idx(instrument_ids)
   compiled_accounting_model <- ledgr_normalize_compiled_accounting_model(compiled_accounting_model)
   if (is.null(strategy_state_default_scalars)) {
@@ -103,8 +99,6 @@ ledgr_execution_spec <- function(run_id,
     pulses_iso = pulses_iso,
     start_idx = as.integer(start_idx),
     max_pulses = max_pulses,
-    checkpoint_every = as.integer(checkpoint_every),
-    telemetry_stride = as.integer(telemetry_stride),
     state = state,
     strategy_state = strategy_state,
     strategy_state_declaration = strategy_state_declaration,
@@ -119,7 +113,6 @@ ledgr_execution_spec <- function(run_id,
     event_seq_start = as.integer(event_seq_start),
     telemetry = telemetry,
     seed = seed,
-    event_mode = event_mode,
     compiled_accounting_model = compiled_accounting_model
   )
   if (!is.null(corporate_action_plan)) {
@@ -240,14 +233,6 @@ ledgr_validate_execution_spec <- function(spec) {
     "`execution$max_pulses` must be a non-negative integer-like scalar or Inf."
   )
   ledgr_execution_spec_check(
-    ledgr_execution_spec_is_integer_like(spec$checkpoint_every, min = 0L),
-    "`execution$checkpoint_every` must be an integer-like scalar >= 0."
-  )
-  ledgr_execution_spec_check(
-    ledgr_execution_spec_is_integer_like(spec$telemetry_stride, min = 0L),
-    "`execution$telemetry_stride` must be an integer-like scalar >= 0."
-  )
-  ledgr_execution_spec_check(
       is.list(spec$state) &&
       is.numeric(spec$state$cash) &&
       length(spec$state$cash) == 1L &&
@@ -354,10 +339,6 @@ ledgr_validate_execution_spec <- function(spec) {
     is.null(spec$seed) ||
       ledgr_execution_spec_is_integer_like(spec$seed),
     "`execution$seed` must be NULL or an integer-like scalar."
-  )
-  ledgr_execution_spec_check(
-    identical(spec$event_mode, "live") || identical(spec$event_mode, "buffered"),
-    "`execution$event_mode` must be \"live\" or \"buffered\"."
   )
   ledgr_normalize_compiled_accounting_model(
     spec$compiled_accounting_model

@@ -1,6 +1,7 @@
-# Production diagnostic accumulation for availability-aware folds: the fold
-# drains each pulse's typed staging (ledgr_fold_diagnostic_block()) into
-# bounded typed column buffers. The durable output handler still owns the
+# Production diagnostic accumulation for availability-aware folds: after the
+# loop, the fold hands its run-long diagnostic records, expanded in bounded
+# terminal batches, to bounded typed column buffers (no per-pulse staging,
+# LR-28). The durable output handler still owns the
 # transaction and assigns diagnostic_seq at write time. Chunk capacity is an
 # unexported constructor seam used by tests; ordinary folds use 65,536 rows.
 
