@@ -42,6 +42,17 @@ set("R168", "target_or_authority", paste(rec$target_or_authority[k],
   "Decided (maintainer 2026-11-28, 'agreed'; pulse plumbing amendment 'the order inside P4'): R9 is amended so P4 writes the leg columns with the compact rows before the sequence advances; no code change. The block checks book and rows with legs, sequence, positions, cash through actual state observations, keeps the early sequence and early positions controls (including an early positions write that leaves the later assignment intact), adds moved-statement controls, and rebuilds the swapped-pair comparator for the final field set (seam seed v2 Section 7, R168)."))
 set("R168", "question", "")
 set("R168", "ldg3286", "decided: the maintainer's R9 amendment (2026-11-28)")
+# R081 (supplement review F4): the approved LR-18 disposition stands. The
+# reconciliation had followed the refusal census's first version, which kept
+# the payload checks in production by default; the census now follows LR-18
+# (ldg3285 placement_check.R, call_placements.csv).
+k <- match("R081", rec$row_id); i <- match("R081", inv$row_id)
+a0 <- rd(file.path(here, "..", "ldg3280", "census", "inventory.csv"))
+j <- match("R081", a0$row_id)
+set("R081", "handling", a0$handling[j]); set("R081", "target_or_authority", paste(a0$target_or_authority[j],
+  "Confirmed by the supplement review (F4): the refusal census places R/backtest-runner.R::ledgr_fill_event_payload#1 and R/ledger-writer.R::ledgr_fill_input_check#1 in debug under LR-18 and pulse plumbing Section 4 (Publication and append)."))
+set("R081", "justification", a0$justification[j])
+set("R081", "ldg3286", "restored to its approved LR-18 disposition (supplement review F4)")
 # Cross-links the census found.
 for (id in c("R022", "R078", "R079")) {
   add(id, "target_or_authority", "Also (LDG-3286 census): the block calls the private runner without a prepared substrate, so it uses R202's helper (holistic A H4, B H7).")

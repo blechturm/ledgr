@@ -1,0 +1,9 @@
+caller,callee,site_ids,after_switch,authority
+ledgr_fill_event_payload (R/backtest-runner.R),ledgr_fill_input_check,R/ledger-writer.R::ledgr_fill_input_check#1,debug,"LR-18: the duplicate fill-payload input check on ledgr-owned values runs in debug only (supplement review F4)"
+ledgr_fill_event_payload (R/backtest-runner.R),ledgr_assert_whole_second_utc,,debug,"pulse plumbing Section 4, Publication and append: prepared epochs are not reparsed; the function itself keeps its production callers"
+ledgr_fold_envelope_plain (lean finalize),ledgr_carrier_new (group equity),,debug,"LR-17: equity schema/value/used-prefix assertions on the fold's own record run in debug only; ledgr_carrier_new keeps its production callers for external data"
+ledgr_fold_envelope_plain/settle (lean),ledgr_carrier_settlement_install,R/fold-engine.R::ledgr_carrier_settlement_install#1,debug,"LR-18: settlement-adapter shape checks on ledgr-owned values run in debug only"
+ledgr_fold_envelope_plain/p5_commit (lean),ledgr_fold_reconciliation_check,,production,"LR-14 (contract): the reconciliation stop stays in production"
+ledgr_fold_envelope_plain (lean E),ledgr_carrier_import_state,,production,"pulse plumbing Section 4: imported or replayed state is checked at entry"
+lean_facts_dispose (lean),ledgr_disposition_post,,production,"pulse plumbing Section 4: kernel economic disposition and exhaustion rules stay"
+output handler record_accounting_fact,ledgr_fill_leg_block,,unchanged,"no refusal site; pulse plumbing Section 4 Legs: arithmetic, fee split and leg visibility unchanged"

@@ -83,6 +83,7 @@ ret_fns <- setdiff(ret_fns, c(pkg$fn[pkg$reach == "old fold only"], "ledgr_fold_
 set_pkg(ret_fns, "change", "LR-12, LR-20, LR-27 (pulse plumbing Section 7 code ownership; a function that carries a retired control)")
 set_pkg("ledgr_accounting_fills_from_replay", "change", "amendment fee split (the stored fills reader calls ledgr_fill_leg_fees())")
 set_pkg(c("ledgr_fold_diagnostic_writer", "ledgr_columnar_diagnostic_writer"), "change", "holistic B H5 (the publish writer's chunk sized to its rows; release() drops its buffers); found by the LDG-3286 row reconciliation")
+set_pkg(c("ledgr_fill_event_payload", "ledgr_fill_input_check", "ledgr_carrier_settlement_install"), "change", "LR-18 and pulse plumbing Section 4 (Publication and append; Lot input/book/applied, settlement): their checks on ledgr-owned values run in debug only; found by the supplement review F4 (placement_check.R)")
 # The old envelope binding and the old plan-group builder take the lean bodies (same rule, same name).
 set_pkg("ledgr_fold_envelope", "replace_body", "Cut 28 decision 4 (the lean envelope under the package binding)", target = "lean_fold_envelope")
 set_pkg("ledgr_plan_groups", "replace_body", "Cut 28 decision 3 (the lean plan-group builder under the package name)", target = "lean_plan_groups")

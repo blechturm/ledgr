@@ -129,5 +129,16 @@ set("R/availability-diagnostic-writer.R::ledgr_columnar_diagnostic_writer#1", "p
 set(c("R/availability-diagnostic-writer.R::ledgr_columnar_diagnostic_writer#2", "R/availability-diagnostic-writer.R::ledgr_columnar_diagnostic_writer#3"),
     "debug_only", "internal", "LR-17 (writer-block assertions debug-only); the package writer still raises them in production, and LDG-3290's B H5 change makes them debug-only",
     "existing writer tests, run with suite debug on")
+# LR-18 and pulse plumbing Section 4 placements inside package functions the
+# fold calls in production (supplement review F4; placement_check.R).
+set("R/backtest-runner.R::ledgr_fill_event_payload#1", "debug_only", "internal",
+    "pulse plumbing Section 4, Publication and append ('Generated IDs/status/next ... debug-only'); the fold passes its own event sequence",
+    "the recorded oracle (O1) and the suite with debug on")
+set("R/ledger-writer.R::ledgr_fill_input_check#1", "debug_only", "internal",
+    "LR-18 (duplicate fill-payload input checks on ledgr-owned values debug-only); after the live writer goes, the payload builder is its only caller and calls it in debug",
+    "R081's debug witness")
+set("R/fold-engine.R::ledgr_carrier_settlement_install#1", "debug_only", "internal",
+    "LR-18 (settlement-adapter shape checks on ledgr-owned values debug-only); after the old fold goes, the lean fold is its only caller",
+    "the suite with debug on")
 utils::write.csv(d, file.path(ev, "census", "refusal_dispositions.csv"), row.names = FALSE)
 cat("dispositions written:", nrow(d), "; empty:", sum(!nzchar(d$disposition)), "\n")

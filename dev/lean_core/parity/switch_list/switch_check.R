@@ -100,6 +100,31 @@ owner_of <- function(file, fn) {
   fn
 }
 own_keys <- paste(cs$fn, key(cs$class, cs$message), sep = " :: ")[!cs$debug_only]
+# Sites placed in debug through their call (call_placements.csv): every call
+# of the callee in the candidate's R/ must sit in a debug branch.
+cp <- utils::read.csv(file.path(base, "call_placements.csv"), stringsAsFactors = FALSE)
+via_call <- unlist(strsplit(cp$site_ids[cp$after_switch == "debug" & nzchar(cp$site_ids)], " "))
+calls_outside_debug <- function(callee) {
+  bad <- character()
+  is_debug <- function(e) { while (is.call(e) && identical(e[[1L]], as.name("&&"))) e <- e[[2L]]; identical(e, as.name(".ledgr_debug")) }
+  for (f in list.files(file.path(cand_tree, "R"), pattern = "[.]R$", full.names = TRUE)) {
+    for (e in parse(f, keep.source = FALSE)) {
+      walk <- function(x, dbg) {
+        if (!is.call(x)) return(invisible())
+        if (identical(x[[1L]], as.name("if")) && is_debug(x[[2L]])) { walk(x[[3L]], TRUE); if (length(x) == 4L) walk(x[[4L]], dbg); return(invisible()) }
+        if (identical(x[[1L]], as.name(callee)) && !dbg) bad <<- c(bad, basename(f))
+        for (k in seq_along(x)[-1L]) if (!identical(x[[k]], quote(expr = ))) walk(x[[k]], dbg)
+      }
+      if (is.call(e) && as.character(e[[1L]])[1L] %in% c("<-", "=") && length(e) == 3L && !identical(e[[2L]], as.name(callee))) walk(e[[3L]], FALSE)
+    }
+  }
+  unique(bad)
+}
+for (sid in via_call) {
+  callee <- sub("#[0-9]+$", "", sub("^.*::", "", sid))
+  out_debug <- calls_outside_debug(callee)
+  if (length(out_debug)) fail("a call placed in debug runs in production: ", callee, " in ", paste(out_debug, collapse = ", "), " (", sid, ")")
+}
 for (k in seq_len(nrow(cen))) {
   if (!nzchar(cen$message[k]) && !nzchar(cen$class[k])) next   # no literal to look for; the verbatim diff (O5) covers it
   kk <- key(cen$class[k], cen$message[k])
@@ -111,7 +136,7 @@ for (k in seq_len(nrow(cen))) {
   }
   if (disp == "production_retained_elsewhere" && !kk %in% prod_keys)
     fail("refusal no longer raised in production: ", cen$site_id[k], " (", substr(kk, 1L, 80L), ")")
-  if (disp == "debug_only" && kk %in% prod_keys && !kk %in% debug_keys)
+  if (disp == "debug_only" && !cen$site_id[k] %in% via_call && kk %in% prod_keys && !kk %in% debug_keys)
     fail("debug-only refusal raised in production: ", cen$site_id[k])
   if (disp == "retired" && (kk %in% prod_keys || kk %in% debug_keys) &&
       !any(cen$disposition[key(cen$class, cen$message) == kk] %in% c("production_unchanged", "production_moved_verbatim", "production_retained_elsewhere", "debug_only")))

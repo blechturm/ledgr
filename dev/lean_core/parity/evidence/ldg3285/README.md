@@ -141,6 +141,31 @@ equity record at one row per pulse and add at most one row per pulse, so no
 input can reach it. It is rules-ledger entry **LR-30**, approved by the
 maintainer on 2026-11-28 ("retire it"), on the pattern of LR-28.
 
+### Placement rules inside unchanged functions (supplement review F4)
+
+The census first kept every refusal of an "unchanged" function in
+production. But LR-13 to LR-18 and pulse plumbing Section 4 move some checks
+to debug inside package functions the fold calls. The supplement review
+found this through row R081.
+
+`switch_list/placement_check.R` lists every source address those rules cite
+(41 addresses in 21 functions; `placement_check.csv`). Ten cited functions
+were "unchanged", and the lean fold calls five of them in production
+(call-site scan):
+- `ledgr_fill_event_payload`: its event-sequence check, its input check
+  (`ledgr_fill_input_check`) and its re-parse of prepared epochs go to debug
+  (LR-18; Section 4, Publication and append);
+- `ledgr_carrier_settlement_install`: its shape check goes to debug (LR-18);
+- the fold's own equity-carrier validation goes to debug (LR-17);
+- imported state (`ledgr_carrier_import_state`), the reconciliation stop
+  (LR-14) and the disposition's economic rules stay in production.
+
+`call_placements.csv` records each of these. The three functions with
+debug-placed checks are now "change" in the plan, and their sites are
+debug_only in the census. `switch_check.R` checks that every call placed in
+debug sits in a debug branch on the candidate. On the pin it flags both
+call-placed sites, as it should before the switch.
+
 ## The frozen baseline and the successor checker
 
 `baseline_manifest.csv` freezes the inputs workstream 49 is checked against,
