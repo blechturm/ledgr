@@ -1,0 +1,4 @@
+"workload","path","kind","run_id","events","fills","equity_rows","opening_cash","verdict","problems"
+"tight_cash","run","run","lw-lw_tight_cash",5,5,10,TRUE,"FAIL","fees: 1 FILL events whose cash_delta is not -side*qty*price - fee; fees: fill legs' fees do not add up to their event's fee"
+"witness_sweep","sweep","sweep","a",32,32,14,FALSE,"OK",""
+"witness_sweep","sweep","sweep","b",32,32,14,FALSE,"OK",""

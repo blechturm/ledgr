@@ -18,12 +18,15 @@
 # Tolerance: 1e-9 relative (stored values are printed at 17 digits).
 #
 #   Rscript o7_invariants.R --candidate=<dir with gate/> --out=<csv> [--control=<name>]
+#     [--only=<workload,...>]
 #
-# --control corrupts a copy of one table before the checks (cash_delta,
-# lot_qty, fee); the check must then fail on it.
+# --control corrupts, in memory, the first run or candidate with a FILL
+# event (cash_delta, lot_qty, fee); the check must then fail on it (a
+# control that finds nothing to corrupt stops). --only restricts the
+# workloads read.
 argv <- commandArgs(TRUE)
 arg <- function(n, d = NULL) { v <- grep(paste0("^--", n, "="), argv, value = TRUE); if (length(v)) sub(paste0("^--", n, "="), "", v[[1L]]) else d }
-cand <- arg("candidate"); control <- arg("control", "")
+cand <- arg("candidate"); control <- arg("control", ""); only <- arg("only", ""); applied <- FALSE
 num <- function(x) as.numeric(x)
 near <- function(a, b) abs(a - b) <= 1e-9 * pmax(1, abs(a), abs(b))
 sgn <- function(side) ifelse(side == "BUY", 1, ifelse(side == "SELL", -1, 0))
@@ -87,6 +90,7 @@ check_run <- function(ev, fl, eq, cash0, rid) {
 }
 rows <- list()
 files <- list.files(file.path(cand, "gate"), pattern = "_lean[.]rds$")
+if (nzchar(only)) files <- intersect(files, paste0(strsplit(only, ",")[[1L]], "_lean.rds"))
 for (f in files) {
   id <- sub("_lean[.]rds$", "", f)
   b <- readRDS(file.path(cand, "gate", f))
@@ -109,7 +113,8 @@ for (f in files) {
         eq = t$memory_equity[t$memory_equity$run_id == rid, , drop = FALSE], cash0 = NULL)
     }
     for (s in sets) {
-      if (nzchar(control) && length(rows) == 0L && nrow(s$ev[s$ev$event_type == "FILL", , drop = FALSE]) > 0L) {
+      if (nzchar(control) && !applied && nrow(s$ev[s$ev$event_type == "FILL", , drop = FALSE]) > 0L) {
+        applied <- TRUE
         k <- which(s$ev$event_type == "FILL")[[1L]]
         if (control == "cash_delta") s$ev$cash_delta[[k]] <- as.character(num(s$ev$cash_delta[[k]]) + 0.01)
         if (control == "fee") s$ev$fee[[k]] <- as.character(num(s$ev$fee[[k]]) + 0.01)
@@ -123,6 +128,7 @@ for (f in files) {
     }
   }
 }
+if (nzchar(control) && !applied) stop("control ", control, ": no FILL event to corrupt", call. = FALSE)
 res <- do.call(rbind, rows)
 utils::write.csv(res, arg("out"), row.names = FALSE)
 cat(sprintf("%d runs and candidates over %d workloads: %d OK, %d FAIL\n", nrow(res), length(files), sum(res$verdict == "OK"), sum(res$verdict == "FAIL")))
