@@ -1,70 +1,20 @@
-# Compact-state lean loop, slices 1-3 (interface Sections 19, 19.9 and 19.11).
+# The fold engine (lean fold core synthesis; interface Sections 19, 19.9 and
+# 19.11; pulse plumbing).
 #
-# ledgr_fold_envelope(execution, output_handler) takes the seat of the package's
-# ledgr_fold_envelope() through lean_loop_install(), which only harnesses call. It returns the pin's list and
-# leaves the pin's handler effects, inside output_handler$run_transaction().
-#
-# During the pulse loop it keeps its own position-indexed state and records
-# only exceptions, fills and one compact header per pulse; it writes no store
-# and builds no hold row. After the loop it expands the committed records and
-# hands them to the pin's handler and diagnostic writer in bounded batches
-# (diagnostic-records D3 synthesis, accepted 2026-11-10).
-#
-# Coverage (Section 19.2): anything outside slices 1-3 and the slice-4 parts
-# covered (Section 19.13: opening positions and carried openings, corporate
-# actions, facts, the per-pulse views and the context axis, dispositions and
-# terminal stops) is refused before the first pulse with `ledgr_lean_not_covered`; the harness
-# then runs the pin.
+# ledgr_fold_envelope(execution, output_handler) runs one fold inside
+# output_handler$run_transaction(). During the pulse loop it keeps its own
+# position-indexed state and records only exceptions, fills and one compact
+# header per pulse; it writes no store and builds no hold row. After the loop
+# it expands the committed records and hands them to the handler and the
+# diagnostic writer in bounded batches (diagnostic-records D3 synthesis).
 
-# The pin's marked gross exposure (ledgr_availability_marked_gross) without
-# ifelse(): a zero quantity contributes exactly 0.
+# The marked gross exposure without ifelse(): a zero quantity contributes
+# exactly 0.
 ledgr_availability_marked_gross <- function(q, m) {
   v <- abs(q * m)
   v[which(q == 0)] <- 0
   if (anyNA(v) || !all(is.finite(v))) NA_real_ else sum(v)
 }
-
-lean_not_covered <- function(feature) {
-  rlang::abort(sprintf("The lean loop does not cover %s (slice 1).", feature),
-               class = c("ledgr_lean_not_covered", "ledgr_lean_coverage"), feature = feature)
-}
-
-
-
-# --- coverage ---------------------------------------------------------------
-# Slice 3 (Section 19.11): declared session calendars and history reads in
-# the strategy are covered; no strategy body is scanned any more.
-
-lean_loop_coverage <- function(execution, entry = NULL) {
-  if (!is.null(entry)) lean_not_covered(entry)
-  substrate <- execution$history_substrate
-  pulses <- execution$pulses_posix
-  # The compiled selector is covered (the E stage runs its admission
-  # checks, then the lean R FIFO), and so is restart: every fold invocation
-  # starts at pulse one since pulse-level resume was retired
-  # (ledgr_run_restart_nonterminal() returns start_idx = 1L).
-  if (!identical(execution$event_mode, "buffered")) lean_not_covered("db_live")
-  # D3 Section 2: only the pin's default (a control key is an entry refusal); a sweep candidate
-  # carries the sweep's own 0L.
-  if (!(as.integer(execution$checkpoint_every) %in% c(10000L, 0L))) {
-    lean_not_covered("a checkpoint_every control")
-  }
-  # Corporate actions are covered (facts.R), with their scheduled
-  # dispositions.
-  # Opening positions and carried openings are covered:
-  # positions, lots, position facts and the opening event_seq come in
-  # through execution; the frozen set and the unknown-basis mask below.
-  # Membership, status and lifetime facts and execution restrictions are
-  # covered: such a run takes the marked path, with the
-  # provider's views each pulse; without them the constant views hold
-  # (checked per pulse in debug).
-  cols <- unname(substrate$pulse_index[ledgr_projection_pulse_names(as.POSIXct(pulses, tz = "UTC"))])
-  if (anyNA(cols)) lean_not_covered("pulses outside the prepared axis")
-  # Missing bars and closes are covered (slice 3): the run takes its marks
-  # from the pin's valuation state (marks.R).
-  invisible(cols)
-}
-
 
 # --- context reads (maintainer, 2026-11-10) ---------------------------------
 # While the lean loop is installed, `$` on the pulse context takes this
@@ -132,14 +82,10 @@ ledgr_pulse_context_helpers <- function(lookup) {
 # in a hashed frame, or calls this function as it stands with debug on.
 ledgr_fold_envelope_plain <- function(execution, output_handler) {
   execution <- ledgr_validate_execution_spec(execution)
-  # A refusal before the first pulse runs the fold on the pin (19.2).
-  hooks <- lean_hooks
-  pulse_cols <- tryCatch(lean_loop_coverage(execution, hooks$entry_refusal()),
-                         ledgr_lean_not_covered = function(c) c)
-  if (inherits(pulse_cols, "condition")) {
-    hooks$refused(pulse_cols$feature)
-    return(lean_pin_envelope(execution, output_handler))
-  }
+  # The pulses' columns on the prepared axis. A pulse outside the axis is
+  # refused at E by ledgr_history_substrate_fold_reader() below.
+  pulse_cols <- unname(execution$history_substrate$pulse_index[
+    ledgr_projection_pulse_names(as.POSIXct(execution$pulses_posix, tz = "UTC"))])
   run_id <- execution$run_id
   ids <- execution$instrument_ids
   n <- length(ids)
@@ -228,13 +174,6 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
   live <- new.env(parent = emptyenv())
   live$cur_ts <- NA_real_                 # epoch seconds
   live$cur_stage <- "fold"
-  live$in_pulses <- FALSE
-  live$batches <- 0L
-  live$ranges <- 0L
-  live$max_range_pulses <- 0L
-  end_fold <- hooks$fold_start(live)
-  on.exit(end_fold(), add = TRUE)
-  output_handler <- hooks$handler(output_handler, live)
   pos <- state0$positions
   cash <- state0$cash
   book <- state0$lot_state
@@ -297,32 +236,10 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
   hd_stop_detail <- rep(NA_character_, n_pulse)
   n_done <- 0L                        # pulses with a header
   n_committed <- 0L                   # fill events of completed P5s
-  # The run's fill-event limit, as the pin hands it to init_buffers()
-  # (D3-B; a harness may lower it through the hooks).
-  capacity <- as.integer(hooks$capacity(max_events))
-  # Reads during the run see the committed prefix (D3 Section 1;
-  # maintainer 2026-11-10: the lean records answer them, the pin's
-  # handler stays the terminal sink). The prefix starts with the events a
-  # retaining handler already holds at entry (a sweep's opening rows); a
-  # draining handler's opening
-  # rows are in the store and are not part of its pending count. Accepted
-  # corporate-action rows join it at once (P1, before that pulse's strategy
-  # call); a draining handler appends them to the store, outside its count.
-  pre_events <- facts_state$pre                # its entry events, read once (facts.R)
+  # The run's fill-event limit, as handed to init_buffers() (D3-B).
+  capacity <- as.integer(max_events)
+  pre_events <- facts_state$pre                # the handler's entry events, read once (fold-facts.R)
   retains <- facts_state$retains
-  hooks$committed(list(
-    count = function() NROW(pre_events) + retains * facts_state$nrows + n_committed,
-    events = function() {
-      h <- lean_pin_output_handler(ledgr_output_sink_memory(run_id))
-      h$init_buffers(max(1L, NROW(pre_events) + facts_state$nrows + n_committed))
-      h$append_event_rows(pre_events)
-      ca <- ledgr_facts_rows(facts_state)
-      all <- max(1L, facts_state$nrows + n_committed)
-      cur <- ledgr_facts_emit(h, fl, ids, seq_len(n_committed), ca, 1L, all, function() NULL)
-      ledgr_facts_emit_ca(h, ca, cur, .Machine$integer.max, all, function() NULL)
-      h$events()
-    }))
-  on.exit(hooks$committed(NULL), add = TRUE)
 
   grow <- function(x, cap) lapply(x, function(v) { length(v) <- cap; v })
 
@@ -396,71 +313,6 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
     ctx
   }
 
-  # Debug only: the package's context builder for the same pulse, on its
-  # context.
-  lean_loop_pin_ctx <- function(i, col, close, pv, positions_snapshot, p2) {
-    cids <- ids[ctx_pos]
-    pf_source <- ledgr_position_fact_source(position_facts, book, pos, current_bar = projection_idx[[i]],
-      bar_axis = bar_axis, context_pos = ctx_pos, unknown_basis = no_basis)
-    ctx <- list(
-      run_id = run_id, ts_utc = pulses_iso[[i]], universe = cids, .positions = positions_snapshot,
-      cash = cash, equity = cash + pv, seed = seed,
-      pulse_seed = if (is.null(pulse_seeds)) NULL else pulse_seeds[[i]],
-      state = ledgr_strategy_state_view(strategy_state), .safety_state = "GREEN",
-      .schedule_query = schedule_fn(i))
-    ctx$members <- p2$members
-    ctx$.history <- history_reader$view(i)
-    class(ctx) <- "ledgr_pulse_context"
-    ctx <- ledgr_update_pulse_context_helpers(ctx,
-      bars = list(open = bars$open[ctx_pos, col], high = bars$high[ctx_pos, col], low = bars$low[ctx_pos, col],
-                  close = close[ctx_pos], volume = bars$volume[ctx_pos, col]),
-      features = data.frame(), positions = positions_snapshot, universe = cids, projection = projection,
-      pulse_idx = projection_idx[[i]], cutoff_num = ts_num[[i]], feature_ids = def_ids,
-      active_alias_map = active_alias_map, feature_name_state = feature_name_state,
-      feature_lookup_state = feature_lookup_state, id_to_idx = NULL, availability = p2$view,
-      position_facts = pf_source, build_counts = NULL, preparation_counts = NULL,
-      bars_aligned = TRUE, positions_aligned = TRUE, availability_aligned = TRUE)
-    ctx <- ledgr_filter_pulse_context_features(ctx, cids, ids, context_pos = ctx_pos)
-    ctx$.notes <- pulse_notes
-    ctx
-  }
-
-  # Debug only: the two contexts agree on raw fields, lookup entries and
-  # every public read (asset fields, feature columns, flat(), hold()).
-  lean_loop_debug_ctx <- function(a, b, i) {
-    fail <- function(what) rlang::abort(sprintf("Lean context %s differs from the pin's at pulse %d.", what, i),
-                                        class = "ledgr_internal_error")
-    ra <- unclass(a); rb <- unclass(b)
-    if (!identical(names(ra), names(rb))) fail("raw field order")
-    for (nm in names(ra)) {
-      if (!is.function(ra[[nm]]) && !is.environment(ra[[nm]]) && !identical(ra[[nm]], rb[[nm]])) fail(nm)
-    }
-    la <- ra$.pulse_lookup; lb <- rb$.pulse_lookup
-    if (!identical(sort(ls(la, all.names = TRUE)), sort(ls(lb, all.names = TRUE)))) fail("lookup names")
-    for (nm in setdiff(ls(la, all.names = TRUE), c("cache", "feature_vector", "build_counts", "preparation_counts"))) {
-      if (!identical(la[[nm]], lb[[nm]])) fail(paste0("lookup `", nm, "`"))
-    }
-    # every public read, twice (the second is the cache path), and two refusals
-    caught <- function(expr) tryCatch(expr, error = function(e) list(class(e), conditionMessage(e)))
-    for (nm in c(lapply(setdiff(c(names(a), feature_lookup_state$readable_names), c("flat", "hold")), identity),
-                 list("bars", "lean_no_such_field", ".notes", "", NULL, character(), NA_character_, c("a", "b"), 1L))) {
-      for (rep in 1:2) {
-        if (!identical(caught(lean_ctx_dollar(a, nm)), caught(lean_pin_ctx_dollar(b, nm)))) {
-          fail(paste0("field `", paste(format(nm), collapse = ","), "`"))
-        }
-      }
-    }
-    if (!identical(ra$flat(), rb$flat()) || !identical(ra$hold(), rb$hold())) fail("flat()/hold()")
-    # the readable names, then names the resolver refuses
-    for (nm in c(lapply(feature_lookup_state$readable_names, identity),
-                 list("lean_no_such_feature", "", NA_character_, c("a", "b"), 1L, NULL))) {
-      if (!identical(caught(ra$.feature_vector(nm)), caught(rb$.feature_vector(nm)))) {
-        fail(paste0(".feature_vector(", paste(format(nm), collapse = ","), ")"))
-      }
-    }
-    invisible(TRUE)
-  }
-
   # Declared-state patch (checks.R, lean_state_apply): the field records
   # looked up once, the state's own names checked once (they change only by
   # reset or replacement, which the patch path re-checks each pulse).
@@ -470,12 +322,6 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
   state_names <- names(strategy_state)
   state_names_ok <- length(state_names) > 0L && !anyNA(state_names) && all(nzchar(state_names)) &&
     !anyDuplicated(state_names) && all(state_names %in% names(state_fields))
-
-  # A stub reached during the callback outranks how the callback ended.
-  check_uncovered <- function() {
-    u <- hooks$uncovered()
-    if (length(u)) lean_not_covered(u[[1L]])
-  }
 
   # --- the pulse stages ----------------------------------------------------
   # Each stage takes the pulse index and what the earlier stages of the same
@@ -611,25 +457,6 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
       view$risk_mark[] <- close
     } else {
       view <- marks$p2$view
-      if (.ledgr_debug) lean_loop_debug_ctx(ledgr_pulse_context_build(i, col, close, pv, positions_snapshot, view, NULL, marks),
-        lean_loop_pin_ctx(i, col, close, pv, positions_snapshot, marks$p2), i)
-    }
-    if (.ledgr_debug && is.null(marks)) {
-      packet <- list(
-        pulse_idx = i, ts = ts_num[[i]], context_pos = ctx_pos, cash = cash, positions_value = pv,
-        position = pos, member = rep(TRUE, n), held = pos != 0, buyable = rep(TRUE, n),
-        target_restricted = rep(FALSE, n), restriction_offset = integer(n), restriction_count = integer(n),
-        restriction_code = integer(), status = rep(3L, n), lifetime = rep(1L, n),
-        terminal_event = rep("", n), lifetime_fact_id = rep("", n), mark = close, reference = close,
-        source_ts = rep(ts_num[[i]], n), mark_age = integer(n), mark_source = rep(3L, n),
-        priced = rep(TRUE, n), permissible = rep(TRUE, n), frozen = rep(FALSE, n))
-      lean_loop_debug_packet(packet, provider, pulses_posix[[i]], pos, ids, i, substrate, history_reader)
-      p2 <- ledgr_carrier_p2_input(packet, ids)
-      if (!identical(p2$view, view) || !identical(p2$members, members0)) {
-        rlang::abort(sprintf("Lean availability view differs from the pin's at pulse %d.", i), class = "ledgr_internal_error")
-      }
-      lean_loop_debug_ctx(ledgr_pulse_context_build(i, col, close, pv, positions_snapshot, view, NULL),
-        lean_loop_pin_ctx(i, col, close, pv, positions_snapshot, p2), i)
     }
     ctx <- ledgr_pulse_context_build(i, col, close, pv, positions_snapshot, view, counts, marks)
     pulse_notes$sizing_skipped <- character()
@@ -641,12 +468,8 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
         strategy_fn(ctx)
       }
     }, error = function(e) {
-      # a stub reached in this callback outranks whatever error followed it
-      if (inherits(e, "ledgr_lean_coverage")) rlang::cnd_signal(e)
-      check_uncovered()
       ledgr_abort_strategy_error(e, ctx)
     })
-    check_uncovered()
     if (is.object(result) && ledgr_is_strategy_intermediate(result)) ledgr_abort_intermediate_strategy_result(result)
     if (is.numeric(result)) result <- list(targets = result, state_update = NULL)
     if (!is.list(result) || is.null(result$targets)) {
@@ -658,21 +481,14 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
     raw_targets <- result$targets
     # Targets (checks.R, lean_targets): the plain and helper accept paths,
     # or the pin's validator.
-    targets <- if (.ledgr_debug) {
-      lean_debug_same(function() lean_targets(raw_targets, ids, ids_attr, ids_ok),
-        function() ledgr_validate_strategy_targets(raw_targets, ids, allow_empty = TRUE), "target validation", i)
-    } else lean_targets(raw_targets, ids, ids_attr, ids_ok)
+    targets <- lean_targets(raw_targets, ids, ids_attr, ids_ok)
     sq <- as.numeric(targets)
     pre <- 0L
     if (!is.null(intent_reason)) { hd_intent[[i]] <<- intent_reason; pre <- pre + 1L }
     # Sizing evidence (Section 19.9; checks.R, lean_sizing_evidence): the
     # validated evidence, or NULL (none, or stale) for the raw path; zero
     # rows write nothing.
-    sizing_evidence <- if (.ledgr_debug) {
-      lean_debug_same(function() lean_sizing_evidence(sizing_evidence, targets, ids, pos, mk),
-        function() ledgr_validate_sizing_evidence(sizing_evidence, targets = targets, context_ids = ids, position = pos,
-          mark = mk), "sizing evidence", i)
-    } else lean_sizing_evidence(sizing_evidence, targets, ids, pos, mk)
+    sizing_evidence <- lean_sizing_evidence(sizing_evidence, targets, ids, pos, mk)
     # On complete planes no sizing helper can skip an instrument (Section
     # 19.9); on a marked run a skip is the pin's sizing_unavailable path.
     if (.ledgr_debug && is.null(marks) && length(pulse_notes$sizing_skipped) > 0L) {
@@ -716,10 +532,7 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
       }
       live$cur_stage <- "risk"
       if (has_risk) {
-        tq <- if (.ledgr_debug) {
-          lean_debug_same(function() lean_risk_targets(sq, targets, pos, positions_snapshot, risk_steps, cash + pv, mk, ids,
-            risk_plan, ctx), function() lean_risk_pin(targets, positions_snapshot, risk_plan, ctx), "risk plan", i)
-        } else lean_risk_targets(sq, targets, pos, positions_snapshot, risk_steps, cash + pv, mk, ids, risk_plan, ctx)
+        tq <- lean_risk_targets(sq, targets, pos, positions_snapshot, risk_steps, cash + pv, mk, ids, risk_plan, ctx)
         if (.ledgr_debug) ledgr_validate_post_risk_quantities(stats::setNames(tq, ids), n)
       } else if (any(sq < 0 & sq < pos)) ledgr_availability_validate_short_exposure(targets, positions_snapshot)
     }
@@ -764,12 +577,6 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
       # view of the actionable instruments and the context's membership.
       view <- if (is.na(exec_ts)) NULL else if (is.null(marks)) exec_view(length(actionable)) else
         lean_plan_execution_view(provider, exec_ts, ids[ctx_pos[actionable]])
-      if (.ledgr_debug && !is.na(exec_ts)) {
-        pv_view <- ledgr_carrier_execution_view(provider, exec_ts, ids[ctx_pos[actionable]])
-        if (!identical(lapply(unclass(pv_view)[names(view)], unname), lapply(view, unname))) {
-          rlang::abort(sprintf("Lean execution view differs from the provider's at pulse %d.", i), class = "ledgr_internal_error")
-        }
-      }
       batch <- ledgr_plan_pulse(context_pos = ctx_pos, target_qty = tq, position = pos,
         actionable_k = actionable, member = if (is.null(marks)) member_all else marks$columns$member, exec_ts = exec_ts,
         next_open = if (has_next) bars$open[, next_col] else rep(NA_real_, n),
@@ -936,12 +743,6 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
       cash,
       expected)
     ledgr_fold_reconciliation_check(recon[[2L]], recon[[6L]], recon[[5L]], recon[[3L]], recon[[4L]], recon[[1L]])
-    # (as.numeric: on an empty axis the pin's gross is the integer 0, stored
-    # in its double staging column.)
-    if (.ledgr_debug && !identical(recon[c(1L, 3L, 4L)], as.numeric(c(ledgr_availability_marked_gross(pos, close),
-        ledgr_availability_marked_gross(sq, close), ledgr_availability_marked_gross(tq, close))))) {
-      rlang::abort(sprintf("Lean gross exposure differs from the pin's at pulse %d.", i), class = "ledgr_internal_error")
-    }
     hd_recon[i, ] <<- recon
     hd_has_recon[[i]] <<- TRUE
     state_update <- v2$result$state_update
@@ -949,14 +750,8 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
       strategy_state <<- ledgr_strategy_state_defaults(state_declaration, ids, default_scalars = state_defaults)
     } else if (inherits(state_update, "ledgr_strategy_state_patch")) {
       update <- unclass(state_update)
-      strategy_state <<- if (.ledgr_debug) {
-        lean_debug_same(function() lean_state_apply(update, strategy_state, state_fields, state_defaults, state_declaration,
-          ids, ids_attr, state_names, state_names_ok), function() ledgr_strategy_state_apply_values(strategy_state, update,
-          state_declaration, ids, patch = TRUE, default_scalars = state_defaults), "state patch", i)
-      } else {
-        lean_state_apply(update, strategy_state, state_fields, state_defaults, state_declaration, ids, ids_attr,
-          state_names, state_names_ok)
-      }
+      strategy_state <<- lean_state_apply(update, strategy_state, state_fields, state_defaults, state_declaration, ids,
+        ids_attr, state_names, state_names_ok)
     } else if (!is.null(state_update)) {
       strategy_state <<- ledgr_strategy_state_apply_values(strategy_state, state_update,
         state_declaration, ids, patch = FALSE, default_scalars = state_defaults)
@@ -980,9 +775,6 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
 
   # E: the pulse loop inside the run transaction, then the terminal transfer.
   run_loop <- function() {
-    live$t_start <- ledgr_time_now()
-    live$in_pulses <- TRUE
-    on.exit(live$in_pulses <- FALSE)   # also when an error unwinds the loop, before rollback
     # The first pulse's entitled holder of record.
     if (!is.null(facts_state$plan) && n_pulse > 0L) facts_state$plan$bind_boundary(1L, ledgr_fold_positions_snapshot(pos, ids))
     for (i in seq_len(n_pulse)) {
@@ -996,11 +788,7 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
       p5_commit(i, v1, v2, v3$batch, n_fill)
       if (!e_advance()) break
     }
-    live$in_pulses <- FALSE
-    live$t_pulses <- ledgr_time_elapsed(live$t_start, ledgr_time_now())
-    t_pub <- ledgr_time_now()
-    hooks$publish(loop_publish)
-    live$t_publish <- ledgr_time_elapsed(t_pub, ledgr_time_now())
+    loop_publish()
     invisible(NULL)
   }
 
@@ -1063,11 +851,10 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
       return(invisible(NULL))
     }
     lay <- loop_layout()
-    bound <- as.integer(hooks$batch_rows())
+    bound <- 65536L
     writer <- ledgr_fold_diagnostic_writer(run_id, output_handler, chunk_rows = bound)
     pieces <- function(m) if (m > 0L) lapply(seq.int(1L, m, by = bound), function(s) seq.int(s, min(m, s + bound - 1L))) else list()
     tick <- function() {
-      live$batches <- live$batches + 1L
     }
     ca <- ledgr_facts_rows(facts_state)   # accepted corporate-action rows (slice 4)
     cur <- 1L
@@ -1148,8 +935,6 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
   # then holds). `carry` holds each instrument's position entering pulse a;
   # the returned carry enters pulse b + 1.
   loop_expand <- function(a, b, lay, carry) {
-    live$ranges <- live$ranges + 1L
-    live$max_range_pulses <- max(live$max_range_pulses, b - a + 1L)
     p <- seq.int(a, b)
     parts <- list()
     add <- function(seq, pulse, fields) parts[[length(parts) + 1L]] <<- c(list(seq = seq, pulse = pulse), fields)
@@ -1234,7 +1019,6 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
       if (length(cf)) hold[cbind(fl$k[cf], fl$pulse[cf] - a + 1L)] <- FALSE
       if (length(rr)) hold[cbind(rj$k[rr], rj$pulse[rr] - a + 1L)] <- FALSE
       hc <- which(hold)
-      hooks$hold_expansion(isTRUE(live$in_pulses), length(hc))
       hk <- (hc - 1L) %% n + 1L
       hp <- (hc - 1L) %/% n + a
       rk <- ledgr_facts_rpos(facts_state, hk, hp)
@@ -1319,12 +1103,6 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
     NULL
   }, error = function(e) e)
   if (!is.null(fold_error)) {
-    # A coverage condition mid-run aborts the whole lean attempt: no
-    # exception row; the harness reruns the workload on the pin (19.2).
-    live$in_pulses <- FALSE
-    if (inherits(fold_error, "ledgr_lean_not_covered")) {
-      rlang::cnd_signal(fold_error)
-    }
     if (is.function(output_handler$write_exception_diagnostic)) {
       reason <- as.character(fold_error$reason %||% "")
       if (!nzchar(reason)) reason <- "fold_exception"
@@ -1336,13 +1114,6 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
     rlang::cnd_signal(fold_error)
   }
   telemetry$t_loop <- ledgr_time_elapsed(loop_start, ledgr_time_now())
-  hooks$fold_end(list(pulses = live$t_pulses, publish = live$t_publish,
-    capacity = c(fills_used = nf, fills_allocated = fcap, decisions_used = nd, decisions_allocated = dcap,
-      sizing_used = nsz, sizing_allocated = scap, slice3_rows_used = marks_state$nx, slice3_rows_allocated = marks_state$xcap,
-      capture_blocks_used = facts_state$nb, capture_blocks_allocated = facts_state$cap, context_used = facts_state$ncx %||% 0L, context_allocated = length(facts_state$cx),
-      moves_used = facts_state$nmv, moves_allocated = length(facts_state$mv$pulse),
-      rejections = length(rj$k), pulse_headers = n_pulse, batches = live$batches, ranges = live$ranges,
-      max_range_pulses = live$max_range_pulses)))
   telemetry$telemetry_samples <- as.integer(telemetry$telemetry_samples %||% 0L)
   equity <- ledgr_carrier_new(list(ts = eq$ts[seq_len(n_eq)], cash = eq$cash[seq_len(n_eq)],
     positions_value = eq$positions_value[seq_len(n_eq)], realized_pnl = eq$realized_pnl[seq_len(n_eq)],
@@ -1368,14 +1139,12 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
 # Evaluating the envelope's compiled body in one saved 40-47 us per pulse on
 # the comparison shapes with identical results (dev/spikes/hashed_frame).
 #
-# Form. ledgr_fold_envelope keeps the seat's name, so lean_loop_install(), the
-# installed check and the pin seat are unchanged. With debug off it evaluates
-# ledgr_fold_envelope_code, the plain function's body compiled once below, in a
+# Form. With debug off ledgr_fold_envelope() evaluates ledgr_fold_envelope_code,
+# the plain function's body compiled once when the package is installed, in a
 # hashed child of its own call frame (so `execution` and `output_handler`
-# resolve as arguments). With debug on it calls ledgr_fold_envelope_plain
-# itself: every debug-on parity run checks the plain form, every debug-off run
-# the hashed one, and parity/hashed_frame_witness.R runs the hashed body with
-# the debug assertions on.
+# resolve as arguments). With debug on it calls ledgr_fold_envelope_plain()
+# itself, the path debug() can step through (seed v3 Section 8.4). The
+# hashed-frame witness runs the compiled body with the debug assertions on.
 #
 # Inside the evaluated body, on.exit() is registered on the eval context and
 # runs when that context exits, normally or during unwinding; return() exits
@@ -1391,26 +1160,14 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
 # environment before treating it as a compared or persisted result. The
 # witness's static scan of the six calls does not prove those indirect cases.
 #
-# Debugging. Load with debug on (lean_core_load(lib, debug = TRUE)), then
-# debug() or debugonce() on lean_fold_envelope_plain. With debug off,
-# traceback() shows two eval() lines between ledgr_fold_envelope and the
-# stage, and recover() can still open the hashed frame and read its state.
+# Debugging. Set LEDGR_INTERNAL_DEBUG=1 before ledgr loads, then debug() or
+# debugonce() on ledgr_fold_envelope_plain. With debug off, traceback() shows
+# two eval() lines between ledgr_fold_envelope and the stage, and recover()
+# can still open the hashed frame and read its state.
 #
-# Compiling. sys.source() (lean_core_load, the timing protocols) sets the
-# topLevelEnvironment option to the lean environment, and the compiler then
-# refuses the namespace above it; the option is cleared for the compile.
-# A text edit to the plain function (a parity variant) is compiled with it.
-#
-# Switch obligation: when the loop moves into R/, the body is compiled when
-# the package is installed, this workaround goes, and the package's debug
-# mechanism keeps the plain function as the path that can be stepped through.
 # Pattern and caveats: inst/design/manual/optimization_coding_style.qmd, "The
 # hashed-frame pattern".
-ledgr_fold_envelope_code <- local({
-  op <- options(topLevelEnvironment = NULL)
-  on.exit(options(op))
-  compiler::compile(body(ledgr_fold_envelope_plain), env = environment(ledgr_fold_envelope_plain))
-})
+ledgr_fold_envelope_code <- compiler::compile(body(ledgr_fold_envelope_plain), env = environment(ledgr_fold_envelope_plain))
 
 ledgr_fold_envelope <- function(execution, output_handler) {
   if (.ledgr_debug) return(ledgr_fold_envelope_plain(execution, output_handler))

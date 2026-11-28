@@ -291,11 +291,26 @@ ledgr_parallel_ledgr_load_action <- function(source_path) {
 }
 
 ledgr_parallel_ledgr_load_expr <- function(source_path) {
+  # The parent's observed debug mode, as a constant (seed v3 Section 8.3):
+  # a worker loads in that mode and refuses a namespace in another.
+  debug <- isTRUE(get(".ledgr_debug", envir = asNamespace("ledgr")))
   substitute(
     {
       .ledgr_lib_paths <- LIB_PATHS
       if (is.character(.ledgr_lib_paths) && length(.ledgr_lib_paths) > 0L) {
         .libPaths(unique(c(.ledgr_lib_paths, .libPaths())))
+      }
+      .ledgr_debug_mismatch <- function(observed) {
+        rlang::abort(
+          sprintf("A ledgr worker runs with debug mode %s; the parent runs with %s.", observed, DEBUG),
+          class = "ledgr_internal_debug_mismatch"
+        )
+      }
+      if ("ledgr" %in% loadedNamespaces()) {
+        .ledgr_observed <- isTRUE(get(".ledgr_debug", envir = asNamespace("ledgr")))
+        if (!identical(.ledgr_observed, DEBUG)) .ledgr_debug_mismatch(.ledgr_observed)
+      } else {
+        Sys.setenv(LEDGR_INTERNAL_DEBUG = if (DEBUG) "1" else "0")
       }
       .ledgr_source_path <- SOURCE_PATH
       if (is.character(.ledgr_source_path) &&
@@ -307,9 +322,11 @@ ledgr_parallel_ledgr_load_expr <- function(source_path) {
       } else {
         library(ledgr)
       }
+      .ledgr_observed <- isTRUE(get(".ledgr_debug", envir = asNamespace("ledgr")))
+      if (!identical(.ledgr_observed, DEBUG)) .ledgr_debug_mismatch(.ledgr_observed)
       TRUE
     },
-    list(SOURCE_PATH = source_path %||% "", LIB_PATHS = .libPaths())
+    list(SOURCE_PATH = source_path %||% "", LIB_PATHS = .libPaths(), DEBUG = debug)
   )
 }
 

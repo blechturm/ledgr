@@ -59,7 +59,7 @@ ledgr_facts_run_state <- function(execution, handler, ids, marked, max_events, c
   facts_state$retains <- is.function(handler$events)
   facts_state$pre <- ev <- if (facts_state$retains) handler$events()
   facts_state$entry <- NROW(ev)
-  facts_state$hmax <- facts_state$entry + as.integer(lean_hooks$capacity(max_events))
+  facts_state$hmax <- facts_state$entry + as.integer(max_events)
   seq0 <- as.integer(execution$event_seq_start) - 1L
   facts_state$bseq <- if (facts_state$entry > 0L) as.integer(ev$event_seq[[facts_state$entry]]) else if (isTRUE(seq0 > 0L)) seq0
   facts_state$bts <- if (facts_state$entry > 0L) ev$ts_utc[[facts_state$entry]]
