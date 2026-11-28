@@ -149,6 +149,7 @@ if (nzchar(mutate)) {
   if (is.null(mutations[[mutate]])) stop("unknown --mutate: ", mutate, call. = FALSE)
   opts$mutate <- mutations[[mutate]]
 }
+opts$registered <- arg("registered", "")   # a registered loop_parity.R fault rehosted at its site (i6_probe_core.R ip_registered)
 opts$growth <- identical(arg("growth", "0"), "1")   # the rejection record's growth witness (i6_points.R)
 tag <- arg("tag", if (is.null(opts$bound)) "normal" else paste0("bound", opts$bound))
 plan_count <- identical(arg("plan-count", "0"), "1")
@@ -185,5 +186,5 @@ all_cols <- unique(unlist(lapply(rows, names)))
 pts <- do.call(rbind, lapply(rows, function(x) { for (c in setdiff(all_cols, names(x))) x[[c]] <- NA; x[all_cols] }))
 utils::write.csv(pts, file.path(out, sprintf("points_%s_debug%d.csv", tag, as.integer(debug))), row.names = FALSE)
 cat(sprintf("POINTS %s: %d workloads, %d OK\n", tag, nrow(pts), sum(pts$verdict == "OK")))
-positive <- !nzchar(opts$control) && is.null(opts$fault) && is.null(opts$mutate)
+positive <- !nzchar(opts$control) && is.null(opts$fault) && is.null(opts$mutate) && !nzchar(opts$registered)
 if (positive && any(pts$verdict != "OK")) quit(save = "no", status = 1L)

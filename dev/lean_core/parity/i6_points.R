@@ -129,14 +129,15 @@ local({
     if (!is.null(submit) || !is.null(value)) stop("i6w: a caller passed its own submit or value", call. = FALSE)
     i6w$calls <- i6w$calls + 1L
     bound <- ip$bound
+    registered <- ip$registered
     submit <- function(task) {
       i6w$submitted <- i6w$submitted + 1L
       mirai_fn({
         if (!exists("i6_worker_eval", envir = globalenv(), inherits = FALSE)) {
           sys.source(i6_helper, envir = globalenv()); sys.source(i6_core, envir = globalenv())
         }
-        get("i6_worker_eval", envir = globalenv())(task, i6_bound)
-      }, task = task, i6_helper = helper_file, i6_core = core_file, i6_bound = bound)
+        get("i6_worker_eval", envir = globalenv())(task, i6_bound, i6_registered)
+      }, task = task, i6_helper = helper_file, i6_core = core_file, i6_bound = bound, i6_registered = registered)
     }
     value <- function(promise) {
       r <- promise[]
@@ -176,9 +177,12 @@ i6w_summary <- function(bound) {
   win <- paste(unique(c(g("store_window", ""), g("sink_window", ""))), collapse = ";")
   if (nzchar(gsub(";", "", win)) || sum(g("holds_in_window", integer(1L))) > 0L) p <- c(p, "a worker's store, sink or hold detector fired while pulses ran")
   if (any(g("window_left_open", logical(1L)))) p <- c(p, "a worker's pulse window was left open")
+  sp <- function(f) paste(setdiff(unique(unlist(strsplit(g(f, ""), ";", fixed = TRUE))), ""), collapse = ";")
   list(problems = unique(p), text = sprintf("calls %d, tasks %d/%d, workers %d, entries %d, bounds %s, max range %d, max delivery %d",
     i6w$calls, i6w$valued, i6w$submitted, length(unique(pids)), sum(entries),
-    paste(unique(unlist(lapply(r, `[[`, "bounds"))), collapse = "/"), maxr, maxd))
+    paste(unique(unlist(lapply(r, `[[`, "bounds"))), collapse = "/"), maxr, maxd),
+    store = sp("store_window"), sink = sp("sink_window"), holds = sum(g("holds_in_window", integer(1L))),
+    reach = sum(g("fault_reach", integer(1L))), max_range = maxr, workers = length(unique(pids)))
 }
 
 # Runs one workload under one fold probe carrying (a)/(b) where the workload
@@ -187,7 +191,7 @@ i6w_summary <- function(bound) {
 i6_run <- function(id, run, opts = list()) {
   invisible(gc())   # earlier workloads' abandoned objects are finalized here, outside any pulse window
   ip_reset()
-  ip$bound <- opts$bound; ip$control <- opts$control %||% ""; ip$fault <- opts$fault
+  ip$bound <- opts$bound; ip$control <- opts$control %||% ""; ip$fault <- opts$fault; ip$registered <- opts$registered %||% ""
   i6w_reset()
   mrec <- NULL
   mut_marks <- list()
@@ -308,7 +312,10 @@ i6_run <- function(id, run, opts = list()) {
   branch <- if (is.null(loop_reach[[id]])) NA else tryCatch(isTRUE(loop_reach[[id]](tables)), error = function(e) FALSE)
   if (identical(branch, FALSE)) problems <- c(problems, "the workload's branch predicate (loop_reach) fails on the candidate's tables")
   row <- data.frame(workload = id, debug = debug, bound = bound, control = ip$control,
-    fault = if (is.null(ip$fault)) "" else ip$fault$label, entries = rec$entries, run_loops = s$run_loops,
+    fault = if (is.null(ip$fault)) "" else ip$fault$label, registered = ip$registered, fault_reach = s$fault_reach,
+    worker_store = if (is.null(w)) "" else w$store, worker_sink = if (is.null(w)) "" else w$sink, worker_holds = if (is.null(w)) 0L else w$holds,
+    worker_reach = if (is.null(w)) 0L else w$reach, worker_max_range = if (is.null(w)) 0L else w$max_range,
+    entries = rec$entries, run_loops = s$run_loops,
     publishes = s$publishes, publishes_with_pulses = s$publishes_with_pulses, bounds = paste(unique(s$bounds), collapse = "/"),
     expansions = s$expansions, max_range_pulses = s$max_range_pulses, oversized_pulses = s$oversized_pulses,
     appends_post = s$appends_post, max_append_rows = s$max_append_rows, append_tables = s$append_tables, events_appends = s$events_appends,
