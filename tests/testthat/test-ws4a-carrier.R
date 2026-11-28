@@ -3300,221 +3300,180 @@ testthat::test_that("[WS4a W1] P4 installs the book, publishes, advances, record
 # --- LDG-3168: diagnostics staging, equity record, stop results ------------
 
 # Runs the 3166 fixture (availability or dense; durable run and memory sweep)
-# and observes the fold's typed carrier at its boundaries: at every P1 call
-# the staged rows on entry and the equity rows written; at every drain the
-# staged rows, the rows handed to the writer (and how many are stopped
-# rows), the rows left after and the staging's validity; every stop E
-# applies, with the processed count it adds; every frozen equity prefix.
-# `stop_at` perturbs the availability plan's expected cash on that pulse (a
-# P3 affordability stop, as C8a). `mutate` replaces a carrier function by a
-# mutant of the original.
-ws4a_3168_capture <- function(avail, paths = c("run", "sweep"), stop_at = NA_integer_, mutate = list()) {
+# and observes the fold at its boundaries (Cut 28, LDG-3286 R191; seam seed
+# v3 Section 7.2): the five stages of the envelope (S2 wraps) with
+# `processed` and `n_eq` at enter and exit, each exit's stop flag, P1's
+# equity rows, the terminal transfer (loop_publish) and the seat result's
+# equity record; the terminal writer (S1, wrapping ledgr_fold_diagnostic_
+# writer) records each explicit block's sequences and outcomes before
+# forwarding (with `dup_stopped`, it counts each stopped row twice, still
+# forwarding the block unchanged), each implicit block's decision and
+# execution sequences, and the logical coverage. `stop_at` perturbs the
+# planner's expected cash when the fold's latest P3 entry is that pulse (a
+# P3 affordability stop, as C8a; S1 on ledgr_plan_pulse), with its reach
+# counted. `replace` is a list of S2 replace edits (product controls).
+ws4a_3168_stages <- c("p1_value", "p2_decide", "p3_plan", "p4_apply", "p5_commit")
+ws4a_3168_capture <- function(avail, paths = c("run", "sweep"), stop_at = NA_integer_, replace = list(),
+                              dup_stopped = FALSE, fixture = NULL) {
   ns <- ws4a_ns()
   seen <- new.env()
-  for (f in c("p1", "drains", "stops", "prefixes")) seen[[f]] <- list()
-  add <- function(field, x) seen[[field]][[length(seen[[field]]) + 1L]] <- x
-  impl <- function(name) {
-    original <- ns[[name]]
-    if (is.null(mutate[[name]])) original else mutate[[name]](original)
-  }
-  plan <- ns$ledgr_fold_build_availability_pulse_plan
-  observe <- impl("ledgr_fold_stage_observe_settle")
-  flush <- impl("ledgr_fold_flush_pulse_block")
-  apply_stop <- impl("ledgr_fold_apply_stop")
-  prefix <- ns$ledgr_fold_equity_prefix
-  pulse <- 0L
+  seen$exits <- list()
+  seen$handed <- list()
+  seen$implicit <- list()
+  seen$coverage <- list()
+  seen$p3_i <- NA_integer_
+  seen$reached <- 0L
+  wrap <- lapply(stats::setNames(nm = ws4a_3168_stages), function(s) list(observe = c("processed", "n_eq"),
+    exit = function(ev, value) {
+      seen$exits[[length(seen$exits) + 1L]] <- list(scope = ev$scope, entry = ev$entry, invocation = ev$invocation,
+        i = ev$i, stop = is.list(value) && isTRUE(value$stop))
+      value
+    }))
+  wrap$p1_value$observe <- c("processed", "n_eq", "eq")
+  wrap$p3_plan$enter <- function(ev) seen$p3_i <- ev$i
+  wrap$loop_publish <- list()
+  rec <- ledgr_test_fold_probe(wrap = wrap, replace = replace, result = "equity_facts")
+  plan <- ns$ledgr_plan_pulse
+  writer <- ns$ledgr_fold_diagnostic_writer
   testthat::local_mocked_bindings(
-    ledgr_fold_build_availability_pulse_plan = function(...) {
+    ledgr_plan_pulse = function(...) {
       out <- plan(...)
-      if (identical(pulse, stop_at)) out$expected_final_cash <- out$expected_final_cash + 1
+      if (identical(seen$p3_i, stop_at)) {
+        out$expected_final_cash <- out$expected_final_cash + 1
+        seen$reached <- seen$reached + 1L
+      }
       out
     },
-    ledgr_fold_stage_observe_settle = function(fold_state, services, pulse_idx, ...) {
-      pulse <<- pulse_idx
-      staged <- fold_state$pending_segments$n
-      rows <- fold_state$equity_facts$n
-      out <- observe(fold_state, services, pulse_idx, ...)
-      add("p1", list(staged = staged, written = fold_state$equity_facts$n - rows,
-        stopped = ns$ledgr_is_fold_stop_result(out), services = names(services)))
-      out
+    ledgr_fold_diagnostic_writer = function(...) {
+      w <- writer(...)
+      append_block <- w$append_block
+      append_implicit <- w$append_implicit
+      record_coverage <- w$record_coverage
+      w$append_block <- function(block) {
+        handed <- seq_along(block$diagnostic_seq)
+        if (dup_stopped) handed <- c(handed, which(block$outcome %in% "stopped"))
+        seen$handed[[length(seen$handed) + 1L]] <- list(entry = rec$entries, seq = block$diagnostic_seq[handed],
+          outcome = block$outcome[handed])
+        append_block(block)
+      }
+      w$append_implicit <- function(block) {
+        seen$implicit[[length(seen$implicit) + 1L]] <- list(entry = rec$entries, decision_seq = block$decision_seq,
+          execution_seq = block$execution_seq)
+        append_implicit(block)
+      }
+      w$record_coverage <- function(n) {
+        seen$coverage[[length(seen$coverage) + 1L]] <- list(entry = rec$entries, n = as.integer(n),
+          codec = isTRUE(w$can_encode))
+        record_coverage(n)
+      }
+      w
     },
-    ledgr_fold_flush_pulse_block = function(fold_state, diagnostic_writer, ...) {
-      staged <- fold_state$pending_segments$n
-      logical_staged <- fold_state$pending_segments$logical_n
-      sequence_before <- fold_state$diagnostic_seq
-      problem <- ns$ledgr_carrier_problem(fold_state$pending_segments, "diagnostics", NA_integer_)
-      handed <- c(rows = 0L, stopped = 0L)
-      writer <- list(
-        keep = diagnostic_writer$keep,
-        can_encode = diagnostic_writer$can_encode,
-        append_block = function(block) {
-          handed <<- c(rows = length(block$diagnostic_seq), stopped = sum(block$outcome %in% "stopped"))
-          diagnostic_writer$append_block(block)
-        },
-        append_implicit = diagnostic_writer$append_implicit,
-        record_coverage = diagnostic_writer$record_coverage
-      )
-      flush(fold_state, writer, ...)
-      add("drains", list(staged = staged, handed = handed, after = fold_state$pending_segments$n,
-        advanced = fold_state$diagnostic_seq - sequence_before,
-        logical_staged = logical_staged,
-        capacity = fold_state$pending_segments$capacity, problem = problem))
-    },
-    ledgr_fold_apply_stop = function(fold_state, stop) {
-      processed <- fold_state$processed
-      apply_stop(fold_state, stop)
-      add("stops", list(n = stop$diagnostics$n, problem = ns$ledgr_carrier_problem(stop, "stop", NA_integer_),
-        counted = fold_state$processed - processed))
-    },
-    ledgr_fold_equity_prefix = function(record) {
-      out <- prefix(record)
-      add("prefixes", out)
-      out
-    },
-    ledgr_fold_equity_append = impl("ledgr_fold_equity_append"),
     .package = "ledgr"
   )
-  fx <- ws4a_3166_fixture(avail)
-  on.exit(ledgr_snapshot_close(fx$snap), add = TRUE)
   out <- list()
-  if ("run" %in% paths) {
-    out$run <- tryCatch({
-      close(suppressWarnings(ledgr_run(fx$exp(), params = fx$params, run_id = "ws4a-3168-run", seed = 1L)))
-      "returned"
-    }, error = identity)
+  if (is.null(fixture)) {
+    fx <- ws4a_3166_fixture(avail)
+    on.exit(ledgr_snapshot_close(fx$snap), add = TRUE)
+    if ("run" %in% paths) {
+      out$run <- tryCatch({
+        close(suppressWarnings(ledgr_run(fx$exp(), params = fx$params, run_id = "ws4a-3168-run", seed = 1L)))
+        "returned"
+      }, error = identity)
+    }
+    if ("sweep" %in% paths) {
+      out$sweep <- tryCatch(suppressWarnings(ledgr_sweep(fx$exp(), ledgr_grid_named(c = list(strategy = fx$params)),
+        seed = 1L)), error = identity)
+    }
+  } else {
+    out$run <- fixture()
   }
-  if ("sweep" %in% paths) {
-    out$sweep <- suppressWarnings(ledgr_sweep(fx$exp(), ledgr_grid_named(c = list(strategy = fx$params)), seed = 1L))
-  }
-  c(out, as.list(seen))
+  if (!is.na(stop_at)) testthat::expect_gt(seen$reached, 0L)
+  ledgr_test_probe_check(rec, fired = c(ws4a_3168_stages, "loop_publish", vapply(replace, function(r) r$id, "")))
+  c(out, list(rec = rec), as.list(seen))
+}
+# Each stage invocation's processed and n_eq at enter and exit and its stop
+# flag.
+ws4a_3168_steps <- function(got) {
+  ev <- ledgr_test_probe_events(got$rec, ws4a_3168_stages, c("enter", "exit"))
+  key <- function(e) paste(e$scope, e$entry, e$invocation)
+  enters <- Filter(function(e) e$phase == "enter", ev)
+  exits <- Filter(function(e) e$phase == "exit", ev)
+  stops <- vapply(got$exits, function(x) isTRUE(x$stop), NA)
+  stop_key <- vapply(got$exits, function(x) paste(x$scope, x$entry, x$invocation), "")
+  lapply(exits, function(x) {
+    b <- enters[[match(key(x), vapply(enters, key, ""))]]
+    list(scope = x$scope, entry = x$entry, i = x$i, stop = stops[[match(key(x), stop_key)]],
+      processed = x$observed$processed - b$observed$processed, n_eq = x$observed$n_eq - b$observed$n_eq,
+      eq = x$observed$eq, n_eq_after = x$observed$n_eq)
+  })
 }
 
-# D2 (runtime): every pulse starts with an empty staging; every drain hands
-# the writer exactly its used rows and leaves none; capacity never changes.
+# D2 (runtime, Cut 28: LDG-3286 R170; D3-A amended R10, LR-20): the pulse
+# loop drains into owned in-memory records and the terminal transfer hands
+# them to the writer after the loop. Each committed logical row is handed
+# once: per fold, the explicit blocks' sequences and the implicit blocks'
+# decision and execution sequences hold no duplicate and lie within the
+# recorded coverage, and a fold that hands its holds and clean fills (a
+# codec sink) covers every logical row.
 ws4a_d2_runtime <- function(got) {
-  staged <- vapply(got$p1, `[[`, 0L, "staged")
-  c(sprintf("a pulse starts with %d staged rows", staged[staged != 0L]),
-    unlist(lapply(got$drains, function(d) {
-      if (d$handed[["rows"]] > d$staged || d$after != 0L ||
-          d$advanced != d$logical_staged) {
-        sprintf(
-          "a drain of %d physical/%d logical rows hands %d, advances %d and keeps %d",
-          d$staged, d$logical_staged, d$handed[["rows"]], d$advanced, d$after
-        )
-      }
-    })),
-    if (length(unique(vapply(got$drains, `[[`, 0L, "capacity"))) > 1L) "the staging capacity changed")
+  entries <- vapply(got$coverage, `[[`, 0L, "entry")
+  unlist(lapply(seq_along(got$coverage), function(k) {
+    e <- entries[[k]]
+    n <- got$coverage[[k]]$n
+    explicit <- unlist(lapply(Filter(function(h) h$entry == e, got$handed), `[[`, "seq"))
+    imp <- Filter(function(h) h$entry == e, got$implicit)
+    implicit <- unlist(lapply(imp, function(h) c(h$decision_seq, h$execution_seq[!is.na(h$execution_seq)])))
+    all <- c(explicit, implicit)
+    c(if (anyDuplicated(all)) sprintf("fold %d hands a logical row twice", e),
+      if (any(all < 1L | all > n)) sprintf("fold %d hands a row outside its %d logical rows", e, n),
+      if (got$coverage[[k]]$codec && !identical(sort(all), seq_len(n))) sprintf("fold %d hands %d of its %d logical rows", e,
+        length(unique(all)), n))
+  }))
 }
-# D10 (runtime): P1 writes exactly one equity row on every valued pulse and
-# none on a stop; no service slot holds equity; the frozen prefixes hold
-# exactly the valued rows.
+# D10 (runtime, Cut 28: LDG-3286 R171): P1 writes exactly one equity row on
+# every valued pulse and none on a stop; the fold's returned equity record
+# holds exactly the valued rows, as P1 wrote them.
 ws4a_d10_runtime <- function(got) {
-  written <- vapply(got$p1, `[[`, 0L, "written")
-  valued <- !vapply(got$p1, `[[`, NA, "stopped")
-  c(if (!identical(written, as.integer(valued))) paste("P1 equity writes per call:", paste(written, collapse = ",")),
-    if (any(grepl("equity", unlist(lapply(got$p1, `[[`, "services"))))) "a service slot holds equity",
-    if (sum(vapply(got$prefixes, `[[`, 0L, "n")) != sum(valued)) "the frozen prefixes do not hold the valued rows")
+  steps <- Filter(function(s) s$scope == "p1_value", ws4a_3168_steps(got))
+  fields <- c("ts", "cash", "positions_value", "realized_pnl", "cost_basis")
+  c(unlist(lapply(steps, function(s) {
+      want <- if (s$stop) 0L else 1L
+      if (!identical(s$n_eq, want)) sprintf("P1 of pulse %d (fold %d) writes %d equity rows", s$i, s$entry, s$n_eq)
+    })),
+    unlist(lapply(unique(vapply(steps, `[[`, 0L, "entry")), function(e) {
+      valued <- Filter(function(s) s$entry == e && !s$stop, steps)
+      rows <- lapply(stats::setNames(nm = fields), function(f) vapply(valued, function(s) {
+        if (s$n_eq_after >= 1L) s$eq[[f]][[s$n_eq_after]] else NA_real_
+      }, 0))
+      record <- if (length(got$rec$results) >= e) got$rec$results[[e]]$equity_facts
+      if (is.null(record) || !identical(record$n, length(valued)) || !identical(record[fields], rows)) {
+        sprintf("fold %d's equity record does not hold exactly its valued rows", e)
+      }
+    })))
 }
 
-testthat::test_that("[WS4a V-diagnostics V-equity V-stop U-3168] staging, equity and stop payloads are typed and refuse the controls", {
-  ns <- ws4a_ns()
-  got <- ws4a_3168_capture(TRUE, stop_at = 3L)
-  # Production: every drained staging, stop payload and frozen prefix validates.
-  testthat::expect_gt(length(got$drains), 4L)
-  testthat::expect_true(all(vapply(got$drains, function(d) is.null(d$problem), NA)))
-  testthat::expect_length(got$stops, 2L)
-  testthat::expect_true(all(vapply(got$stops, function(s) is.null(s$problem) && s$n == 1L, NA)))
-  testthat::expect_true(all(vapply(got$prefixes, function(p) is.null(ns$ledgr_carrier_problem(p, "equity", NA_integer_)), NA)))
-  ok <- function(x, group) is.null(ns$ledgr_carrier_problem(x, group, NA_integer_))
-  set <- function(x, field, value) {
-    x[[field]] <- value
-    x
-  }
-  # A staging with two used rows of capacity four, a two-row record of
-  # capacity three, a stop carrying one row; and their typed empty forms.
-  state <- ns$ledgr_fold_state_new(cash = 100, positions = 0, lot_state = ns$ledgr_lot_book(1L),
-    pending_segments = ns$ledgr_fold_diagnostic_staging(4L), equity_facts = ns$ledgr_fold_equity_record(3L))
-  ns$ledgr_fold_staging_add(state, list(n = 2L, instrument_id = c("A", "B"), stage = "decision", outcome = "recorded",
-    reason_code = "decision_recorded", quantity = c(1, 2), mark_age = c(0L, NA)), 86400)
-  staging <- state$pending_segments
-  equity <- ns$ledgr_fold_equity_append(ns$ledgr_fold_equity_record(3L), 1, 100, 5, 0, 4)
-  equity <- ns$ledgr_fold_equity_append(equity, 2, 101, 6, 0, 4)
-  stop <- ns$ledgr_fold_stop_result("INCOMPLETE", "risk_mark_unavailable", "A", list(value = 1),
-    ns$ledgr_fold_diagnostic_rows(list(n = 1L, instrument_id = "A", stage = "risk", outcome = "stopped",
-      reason_code = "risk_mark_unavailable"), 86400), TRUE)
-  testthat::expect_identical(staging$n, 2L)
-  testthat::expect_identical(staging$reasons[1:2], c("decision_recorded", "decision_recorded"))
-  testthat::expect_identical(staging$decision_ts_utc[1:2], c(86400, 86400))
-  for (x in list(list(staging, "diagnostics"), list(equity, "equity"), list(stop, "stop"),
-    list(ns$ledgr_fold_diagnostic_staging(0L), "diagnostics"), list(ns$ledgr_fold_equity_record(0L), "equity"),
-    list(ns$ledgr_fold_stop_result("INCOMPLETE", "x"), "stop"))) {
-    testthat::expect_true(ok(x[[1L]], x[[2L]]))
-  }
-  # The four universal controls per group: storage type, a shortened column,
-  # a bound, an untyped empty column.
-  empty_staging <- ns$ledgr_fold_diagnostic_staging(0L)
-  empty_equity <- ns$ledgr_fold_equity_record(0L)
-  refused <- list(
-    diagnostics_storage = list(set(staging, "mark_age", as.numeric(staging$mark_age)), "diagnostics"),
-    diagnostics_shortened = list(set(staging, "stage", staging$stage[-1L]), "diagnostics"),
-    diagnostics_bound = list(set(staging, "n", 5L), "diagnostics"),
-    diagnostics_untyped_empty = list(set(empty_staging, "reasons", list()), "diagnostics"),
-    equity_storage = list(set(equity, "ts", as.integer(equity$ts)), "equity"),
-    equity_shortened = list(set(equity, "cash", equity$cash[-1L]), "equity"),
-    equity_bound = list(set(equity, "n", 4L), "equity"),
-    equity_untyped_empty = list(set(empty_equity, "cost_basis", list()), "equity"),
-    stop_storage = list(set(stop, "counts_processed", 1L), "stop"),
-    stop_shortened = list(set(stop, "status", c("INCOMPLETE", "INCOMPLETE")), "stop"),
-    stop_bound = list(set(stop, "diagnostics", set(stop$diagnostics, "n", 0L)), "stop"),
-    stop_untyped_empty = list(set(stop, "affected_instrument_ids", list()), "stop"),
-    # Section 3.2: F4.43 an NA reason code; F4.45 an NA decision time; F4.48
-    # n beyond capacity; out-of-order valued pulses; a negative mark age.
-    f4_43_na_reason = list(set(staging, "reason_code", replace(staging$reason_code, 2L, NA)), "diagnostics"),
-    f4_45_na_decision_time = list(set(staging, "decision_ts_utc", replace(staging$decision_ts_utc, 1L, NA)), "diagnostics"),
-    f4_48_beyond_capacity = list(set(equity, "n", 9L), "equity"),
-    equity_order = list(set(equity, "ts", c(2, 1, 0)), "equity"),
-    negative_age = list(set(staging, "mark_age", replace(staging$mark_age, 1L, -1L)), "diagnostics")
-  )
-  for (name in names(refused)) {
-    testthat::expect_false(ok(refused[[name]][[1L]], refused[[name]][[2L]]), info = name)
-  }
-  # Only the used prefix is checked: an NA reason code in an unused row passes.
-  testthat::expect_true(ok(set(staging, "reason_code", replace(staging$reason_code, 3L, NA)), "diagnostics"))
-  # V-stop refuses at construction (F4.49: a non-logical counts_processed).
-  testthat::expect_error(ns$ledgr_fold_stop_result("INCOMPLETE", "x", counts_processed = 1L), class = "ledgr_internal_error")
-  # The E and stop validator refuses a wrong-length diagnostic staging column
-  # and a wrong-type equity column (acceptance 3).
-  testthat::expect_no_error(ns$ledgr_fold_state_validate(state))
-  state$pending_segments <- refused$diagnostics_shortened[[1L]]
-  testthat::expect_error(ns$ledgr_fold_state_validate(state), "pending diagnostics", class = "ledgr_internal_error")
-  state$pending_segments <- staging
-  state$equity_facts <- refused$equity_storage[[1L]]
-  testthat::expect_error(ns$ledgr_fold_state_validate(state), "equity record", class = "ledgr_internal_error")
-  state$equity_facts <- equity
-  # The pinned capacity (design note 2.4), its overflow refusal and the
-  # existing segment-length refusal.
-  testthat::expect_identical(ns$ledgr_fold_diagnostic_capacity(4L, NULL), 28L)
-  plan <- list(state = list(disposition_due_by_pulse = list(`2` = 1:9, `5` = 1:40)))
-  testthat::expect_identical(ns$ledgr_fold_diagnostic_capacity(4L, plan), 40L)
-  testthat::expect_error(
-    ns$ledgr_fold_staging_add(state, list(n = 3L, stage = "risk"), 86400),
-    "exceeded its capacity", class = "ledgr_invalid_fold_execution"
-  )
-  testthat::expect_error(
-    ns$ledgr_fold_diagnostic_rows(list(n = 2L, stage = c("a", "b", "c")), 0),
-    "Diagnostic block field `stage` has length 3 for a segment of 2 rows.", fixed = TRUE,
-    class = "ledgr_invalid_fold_execution"
-  )
-})
+# [WS4a V-diagnostics V-equity V-stop U-3168] retired at Cut 28 (LDG-3286
+# R169): the staging buffer and its capacity refusal retired under LR-28
+# (dev/lean_core/parity/staging_reach_probe.R: no public input reached it);
+# the staging, equity and stop group assertions are debug-only under LR-17
+# (the envelope checks its equity record in debug), and the capture used
+# deleted functions.
 
-# D2 (static): no list-segment staging in the stages, E, the skip helpers
-# and the staging functions: no list append (`x[[length(x) + 1L]] <-`), no
-# `c(x, list(...))` growth, no staging slot reset to a list. The bounded
-# writer and the memory sink's filtered retained chunks are accepted.
-ws4a_d2_examined <- c(paste0("ledgr_fold_stage_", c("observe_settle", "decide", "plan", "apply", "commit")),
-  "ledgr_fold_envelope", "ledgr_fold_scheduled_skip_decision", "ledgr_fold_scheduled_skip_plan",
-  "ledgr_fold_staging_add", "ledgr_fold_staging_write", "ledgr_fold_diagnostic_rows",
-  "ledgr_fold_diagnostic_block", "ledgr_fold_flush_pulse_block", "ledgr_fold_apply_stop",
+# D2 (static): no list-segment staging in the fold's pulse loop, its marks
+# and corporate-action records, the terminal writer and the handler and
+# memory sink: no list append (`x[[length(x) + 1L]] <-`), no `c(x,
+# list(...))` growth, no staging slot reset to a list. The bounded writer and
+# the memory sink's filtered retained chunks are accepted. Cut 28 (LDG-3286
+# R170, R233): the functions of R/fold-loop.R, R/fold-marks.R and
+# R/fold-facts.R replace the old stages, envelope and staging functions; the
+# kept columnar writer, handler and memory sink stay examined on their
+# switched bodies.
+ws4a_d2_examined <- c("ledgr_availability_marked_gross", "ledgr_pulse_context_helpers", "ledgr_fold_envelope_plain",
+  "ledgr_fold_envelope", paste0("ledgr_marks_", c("run_state", "add_rows", "stop", "needed", "state", "pulse", "group",
+    "valuation_stop", "frozen", "decision_fields", "skip_rows", "clean", "part_counts", "part_seq", "risk_stop",
+    "stale_rows")),
+  paste0("ledgr_facts_", c("run_state", "accept", "capacity", "fills_accepted", "post", "debug_settled", "context",
+    "rpos", "moved", "moves", "positions_at", "align", "dispose", "debug_posted", "rows", "emit", "emit_ca")),
   "ledgr_columnar_diagnostic_writer", "ledgr_output_handler", "ledgr_output_sink_memory")
 # A `list(...)` call with an unnamed element: a list of segments or rows,
 # not a record of named fields.
@@ -3543,48 +3502,67 @@ testthat::test_that("[WS4a D2] the pulse staging is typed, drained whole and nev
   # The retired list-of-segments block builder is gone.
   testthat::expect_false("ledgr_availability_diagnostic_block" %in% names(fns))
   hit <- function(nm, stmt) length(ws4a_d2_hits(ws4a_inject_into(fns, nm, stmt))) > 0L
-  testthat::expect_true(hit("ledgr_fold_stage_observe_settle",
+  testthat::expect_true(hit("ledgr_fold_envelope_plain",
     "fold_state$pending_segments[[length(fold_state$pending_segments) + 1L]] <- segment"))
-  testthat::expect_true(hit("ledgr_fold_stage_plan", "segments[[length(segments) + 1L]] <<- segment"))
-  testthat::expect_true(hit("ledgr_fold_envelope", "fold_state$pending_segments <- list()"))
-  testthat::expect_true(hit("ledgr_fold_staging_write", "pending <- c(pending, list(rows))"))
-  # Runtime, both producers, durable run and memory sweep.
+  testthat::expect_true(hit("ledgr_fold_envelope_plain", "segments[[length(segments) + 1L]] <<- segment"))
+  testthat::expect_true(hit("ledgr_fold_envelope_plain", "fold_state$pending_segments <- list()"))
+  testthat::expect_true(hit("ledgr_marks_add_rows", "pending <- c(pending, list(rows))"))
+  # The kept columnar writer on its switched body (LDG-3286 R233).
+  testthat::expect_true(hit("ledgr_columnar_diagnostic_writer", "pending <- c(pending, list(rows))"))
+  # Runtime, both producers, durable run and memory sweep: each committed
+  # logical row is handed to the writer once.
   for (avail in c(TRUE, FALSE)) {
     got <- ws4a_3168_capture(avail, stop_at = if (avail) 3L else NA_integer_)
-    testthat::expect_gt(length(got$drains), 0L)
+    testthat::expect_length(got$coverage, 2L)
+    testthat::expect_gt(length(got$handed), 0L)
     testthat::expect_length(ws4a_d2_runtime(got), 0L)
   }
-  # Controls: a drain that keeps a row for the next pulse, and one that hands
-  # out the unused capacity, each fail the runtime predicate.
-  retain <- function(original) function(fold_state, ...) {
-    kept <- fold_state$pending_segments$n
-    original(fold_state, ...)
-    fold_state$pending_segments$n <- min(1L, kept)
-  }
-  whole <- function(original) function(fold_state, ...) {
-    if (fold_state$pending_segments$n > 0L) {
-      fold_state$pending_segments$n <- fold_state$pending_segments$capacity
-      fold_state$pending_segments$logical_n <- fold_state$pending_segments$capacity
-    }
-    original(fold_state, ...)
-  }
-  for (mutant in list(retain, whole)) {
-    got <- ws4a_3168_capture(TRUE, paths = "sweep", mutate = list(ledgr_fold_flush_pulse_block = mutant))
+  # Controls: the terminal transfer handing an explicit piece twice, and
+  # dropping the implicit blocks, each fail the runtime predicate.
+  explicit <- quote(writer$append_block(lapply(ex$explicit, `[`, r)))
+  implicit <- quote(writer$append_implicit(c(list(n = length(r)), lapply(imp[names(imp) != "n"], `[`, r))))
+  controls <- list(
+    list(id = "twice", where = "loop_publish", old = explicit, new = list(explicit, explicit)),
+    list(id = "dropped", where = "loop_publish", old = implicit, new = quote(NULL)))
+  for (control in controls) {
+    got <- ws4a_3168_capture(TRUE, paths = "run", stop_at = 3L, replace = list(control))
     testthat::expect_gt(length(ws4a_d2_runtime(got)), 0L)
   }
 })
 
-# D10 (static): one equity writer site, P1's write of the fold-owned record;
-# no accumulator, sink equity method or sink-held equity buffer.
-ws4a_d10_examined <- c(paste0("ledgr_fold_stage_", c("observe_settle", "decide", "plan", "apply", "commit")),
-  "ledgr_fold_envelope", "ledgr_output_handler", "ledgr_output_sink_memory", "ledgr_output_sink_duckdb")
+# D10 (static): one equity writer, P1's write of the fold-owned record; no
+# accumulator, sink equity method or sink-held equity buffer. Cut 28
+# (LDG-3286 R171): the fold's record is the envelope's `eq`, allocated by E
+# (the envelope's own statements) and written by P1 (p1_value: `n_eq` and
+# `eq$<field>[[n_eq]]`); the examined scopes are the envelope's closures, its
+# own statements, the handler and the sinks.
+ws4a_d10_sources <- function(src) {
+  envelope <- src$ledgr_fold_envelope_plain
+  closures <- grep("^ledgr_fold_envelope_plain/", names(src), value = TRUE)
+  own <- envelope
+  own[[3L]] <- as.call(Filter(function(s) {
+    !(is.call(s) && identical(s[[1L]], as.name("<-")) && is.symbol(s[[2L]]) && is.call(s[[3L]]) &&
+      identical(s[[3L]][[1L]], as.name("function")))
+  }, as.list(envelope[[3L]])))
+  c(src[closures], list("ledgr_fold_envelope_plain/<envelope>" = own),
+    src[c("ledgr_output_handler", "ledgr_output_sink_memory", "ledgr_output_sink_duckdb")])
+}
 ws4a_d10_hits <- function(fns, all = NULL) {
   targets <- lapply(fns, function(e) vapply(ws4a_assigns(e), function(a) ws4a_txt(a[[2L]]), ""))
-  writers <- unlist(Map(function(nm, t) rep(nm, sum(startsWith(t, "fold_state$equity_facts"))), names(fns), targets))
-  c(if (!identical(unname(writers), "ledgr_fold_stage_observe_settle")) paste("equity writers:", paste(writers, collapse = ", ")),
+  writes <- function(t) sum(startsWith(t, "eq$") | t %in% c("eq", "n_eq"))
+  writers <- unlist(Map(function(nm, t) rep(nm, writes(t)), names(fns), targets))
+  p1 <- "ledgr_fold_envelope_plain/p1_value"
+  # E allocates the record and initializes the count, once each.
+  e <- "ledgr_fold_envelope_plain/<envelope>"
+  c(if (!all(writers %in% c(p1, e)) || !identical(sum(writers == e), 2L) || !any(writers == p1)) {
+      paste("equity writers:", paste(writers, collapse = ", "))
+    },
     unlist(lapply(names(fns), function(nm) {
+      # The equity-named storage check reads the handler and the sinks; E's
+      # own `equity` is the record it returns, built from `eq`.
+      sink <- nm %in% c("ledgr_output_handler", "ledgr_output_sink_memory", "ledgr_output_sink_duckdb")
       h <- c(intersect(all.names(fns[[nm]]), c("equity_fact_accumulator", "record_equity_fact")),
-        grep("^equity(\\$| *$)", targets[[nm]], value = TRUE))
+        if (sink) grep("^equity(\\$| *$)", targets[[nm]], value = TRUE))
       if (length(h)) paste0(nm, ": ", h)
     })),
     ws4a_d10_storage_hits(fns, all))
@@ -3594,8 +3572,8 @@ ws4a_d10_hits <- function(fns, all = NULL) {
 # vapply template) and every self-growth (`x <- c(x, ...)`) that the sinks or
 # the handler hold is one of the census below; extra storage, such as a
 # sink-held equity record, fails under any name. Ownership: across the whole
-# package, only P1 appends to the fold's equity record and only E (and the
-# routed terminal recovery, WS7) allocate one.
+# package only the routed terminal recovery (WS7) allocates an equity record
+# through ledgr_fold_equity_record (the fold allocates its own, `eq`).
 ws4a_d10_storage <- c(
   ledgr_output_handler = "state", ledgr_output_handler = "cols",
   ledgr_output_handler = "cols$qty", ledgr_output_handler = "pending_fills[[name]]",
@@ -3633,86 +3611,105 @@ ws4a_d10_storage_hits <- function(fns, all = NULL) {
   all[names(fns)] <- fns
   callers <- function(f) names(Filter(function(e) f %in% ws4a_heads(e), all))
   c(extra,
-    if (!identical(callers("ledgr_fold_equity_append"), "ledgr_fold_stage_observe_settle")) {
-      paste("equity appenders:", paste(callers("ledgr_fold_equity_append"), collapse = ", "))
-    },
-    if (!all(callers("ledgr_fold_equity_record") %in% c("ledgr_fold_envelope", "ledgr_run_terminal_recovery_equity"))) {
+    if (!all(callers("ledgr_fold_equity_record") %in% "ledgr_run_terminal_recovery_equity")) {
       paste("equity record owners:", paste(callers("ledgr_fold_equity_record"), collapse = ", "))
     })
 }
 
 testthat::test_that("[WS4a D10] P1 writes one fold-owned equity row per valued pulse on both producers", {
   src <- ws4a_sources()
-  fns <- src[ws4a_d10_examined]
+  fns <- ws4a_d10_sources(src)
+  testthat::expect_true(all(paste0("ledgr_fold_envelope_plain/", ws4a_3168_stages) %in% names(fns)))
   testthat::expect_length(ws4a_d10_hits(fns, all = src), 0L)
   inject <- function(nm, stmt) {
     candidate <- fns
     candidate[[nm]] <- ws4a_inject(candidate[[nm]], stmt)
     length(ws4a_d10_hits(candidate, all = src)) > 0L
   }
-  testthat::expect_true(inject("ledgr_fold_stage_observe_settle", "services$equity_fact_accumulator$append(x)"))
+  p <- function(stage) paste0("ledgr_fold_envelope_plain/", stage)
+  testthat::expect_true(inject(p("p1_value"), "services$equity_fact_accumulator$append(x)"))
   testthat::expect_true(inject("ledgr_output_sink_memory", "equity <- new.env(parent = emptyenv())"))
-  testthat::expect_true(inject("ledgr_fold_stage_commit",
-    "fold_state$equity_facts <- ledgr_fold_equity_append(fold_state$equity_facts, ts, 0, 0, 0, 0)"))
+  testthat::expect_true(inject(p("p5_commit"), "eq$cash[[n_eq]] <<- cash"))
   # WS13 close review F4: extra equity storage and writer ownership fail
   # whatever their names; a sink-held record (the review's exact control),
-  # renamed, grown by c(), or a second appender or record owner elsewhere.
+  # renamed, grown by c(), or a second writer or record owner elsewhere.
   testthat::expect_true(inject("ledgr_output_sink_memory",
     "sink$equity <- list(n = 0L, ts = numeric(1024L), cash = numeric(1024L))"))
   testthat::expect_true(inject("ledgr_output_sink_memory", "sink$vals <- list(n = 0L, a = numeric(1024L))"))
   testthat::expect_true(inject("ledgr_output_handler", "kept <<- c(kept, fold_cash)"))
   testthat::expect_true(inject("ledgr_output_sink_duckdb", "series <- new.env(parent = emptyenv())"))
+  testthat::expect_true(inject(p("loop_publish"), "n_eq <<- n_eq + 1L"))
   other <- function(nm, stmt) {
     src[[nm]] <- ws4a_inject(src[[nm]], stmt)
     length(ws4a_d10_hits(fns, all = src)) > 0L
   }
-  testthat::expect_true(other("ledgr_run_finalize",
-    "rec <- ledgr_fold_equity_append(rec, 1, 0, 0, 0, 0)"))
   testthat::expect_true(other("ledgr_sweep_candidate_execution", "rec <- ledgr_fold_equity_record(10L)"))
   # Passing controls: a local temporary that is not held, a vapply template,
   # and the census's own event column.
   testthat::expect_false(inject("ledgr_output_handler", "x <- vapply(meta, length, integer(1))"))
   testthat::expect_false(inject("ledgr_output_handler", "cols$qty <- numeric(capacity)"))
   testthat::expect_false(inject("ledgr_output_sink_memory", "rows <- nrow(block)"))
-  # Runtime: availability (with a stop) and dense, durable run and sweep.
+  # Runtime: availability (with a P3 stop) and dense, durable run and sweep;
+  # the valuation-stop run of the v0.2.0.1 witness gives the P1 stop
+  # population.
+  steps <- list()
   for (avail in c(TRUE, FALSE)) {
     got <- ws4a_3168_capture(avail, stop_at = if (avail) 3L else NA_integer_)
     testthat::expect_length(ws4a_d10_runtime(got), 0L)
-    testthat::expect_true(all(vapply(got$prefixes, `[[`, 0L, "n") > 0L))
+    steps <- c(steps, Filter(function(s) s$scope == "p1_value", ws4a_3168_steps(got)))
   }
-  # Controls: a duplicate and a missing writer fail the runtime predicate.
-  twice <- function(original) function(record, ...) original(original(record, ...), ...)
-  never <- function(original) function(record, ...) record
-  for (mutant in list(twice, never)) {
-    got <- ws4a_3168_capture(FALSE, paths = "sweep", mutate = list(ledgr_fold_equity_append = mutant))
+  v201 <- ws4a_3168_capture(TRUE, fixture = ws4a_v201_run)
+  testthat::expect_length(ws4a_d10_runtime(v201), 0L)
+  steps <- c(steps, Filter(function(s) s$scope == "p1_value", ws4a_3168_steps(v201)))
+  testthat::expect_true(any(vapply(steps, `[[`, NA, "stop")) && any(!vapply(steps, `[[`, NA, "stop")))
+  # Controls: a duplicate and a missing equity row in P1 fail the runtime
+  # predicate.
+  equity_block <- list(quote(n_eq <<- n_eq + 1L), quote(eq$ts[[n_eq]] <<- ts_num[[i]]), quote(eq$cash[[n_eq]] <<- cash),
+    quote(eq$positions_value[[n_eq]] <<- pv), quote(eq$realized_pnl[[n_eq]] <<- book$realized_pnl),
+    quote(eq$cost_basis[[n_eq]] <<- book$total_cost_basis))
+  controls <- list(
+    list(id = "twice", where = "p1_value", old = quote(n_eq <<- n_eq + 1L), new = quote(n_eq <<- n_eq + 2L)),
+    list(id = "never", where = "p1_value", old = equity_block, new = quote(NULL)))
+  for (control in controls) {
+    got <- ws4a_3168_capture(FALSE, paths = "sweep", replace = list(control))
     testthat::expect_gt(length(ws4a_d10_runtime(got)), 0L)
   }
 })
 
 testthat::test_that("[WS4a F4.49 O3.78] E applies each stop result once; its rows and count are installed once", {
-  callers <- names(Filter(function(e) "ledgr_fold_apply_stop" %in% ws4a_heads(e), ws4a_sources()))
-  testthat::expect_identical(callers, "ledgr_fold_envelope")
-  # The application counter: per stopped fold one application, whose
-  # stopped rows reach the writer once and whose pulse counts once.
+  # Cut 28 (LDG-3286 R172): an application is a stage exit with a stop (P1,
+  # P2, P3), counted is that exit's change of `processed`, stopped rows are
+  # the rows of outcome "stopped" handed to the terminal writer. The old
+  # caller scan ('only the envelope calls ledgr_fold_apply_stop') retired
+  # with that function; the stage ownership and write-set check rebuilt in
+  # tools/check-fold-phase-contract.R (LTB-0279; rows R044/R196) owns where
+  # `processed` and the stop fields are written.
   counter <- function(got) {
-    c(applications = length(got$stops),
-      stopped_rows = sum(vapply(got$drains, function(d) d$handed[["stopped"]], 0L)),
-      counted = sum(vapply(got$stops, `[[`, 0L, "counted")))
+    stops <- Filter(function(s) s$stop, ws4a_3168_steps(got))
+    c(applications = length(stops),
+      stopped_rows = sum(vapply(got$handed, function(h) sum(h$outcome %in% "stopped"), 0L)),
+      counted = sum(vapply(stops, `[[`, 0L, "processed")))
   }
   got <- ws4a_3168_capture(TRUE, stop_at = 3L)
   testthat::expect_identical(got$run, "returned")
+  testthat::expect_identical(got$sweep$status[[1L]], "INCOMPLETE")
   testthat::expect_identical(counter(got), c(applications = 2L, stopped_rows = 2L, counted = 2L))
-  # Control: E invoking the stop application twice.
-  twice <- function(original) function(fold_state, stop) {
-    original(fold_state, stop)
-    original(fold_state, stop)
-  }
-  bad <- ws4a_3168_capture(TRUE, stop_at = 3L, mutate = list(ledgr_fold_apply_stop = twice))
-  testthat::expect_identical(counter(bad), c(applications = 2L, stopped_rows = 4L, counted = 4L))
+  # The P3 stops count their pulse; a P1 valuation stop does not.
+  testthat::expect_true(all(vapply(Filter(function(s) s$stop, ws4a_3168_steps(got)), `[[`, "", "scope") == "p3_plan"))
+  v201 <- Filter(function(s) s$stop, ws4a_3168_steps(ws4a_3168_capture(TRUE, fixture = ws4a_v201_run)))
+  testthat::expect_identical(vapply(v201, `[[`, "", "scope"), "p1_value")
+  testthat::expect_identical(vapply(v201, `[[`, 0L, "processed"), 0L)
+  # Control: the P3 stop counted twice.
+  twice <- list(id = "twice", where = "p3_plan", old = quote(processed <<- processed + 1L),
+    new = quote(processed <<- processed + 2L))
+  bad <- ws4a_3168_capture(TRUE, stop_at = 3L, replace = list(twice))
+  testthat::expect_identical(counter(bad), c(applications = 2L, stopped_rows = 2L, counted = 4L))
+  # Control: the stopped rows handed twice at the terminal writer.
+  dup <- ws4a_3168_capture(TRUE, stop_at = 3L, dup_stopped = TRUE)
+  testthat::expect_identical(counter(dup), c(applications = 2L, stopped_rows = 4L, counted = 2L))
   # A full run applies none.
-  testthat::expect_length(ws4a_3168_capture(FALSE, paths = "sweep")$stops, 0L)
+  testthat::expect_length(Filter(function(s) s$stop, ws4a_3168_steps(ws4a_3168_capture(FALSE, paths = "sweep"))), 0L)
 })
-
 # Close re-review 1, N1: the P3 expected-cash domain is finite, NA or +Inf.
 testthat::test_that("[WS4a expected cash domain] only finite, NA and positive infinity pass", {
   p <- ws4a_3166_plan()
