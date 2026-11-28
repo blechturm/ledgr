@@ -140,5 +140,8 @@ set("R/ledger-writer.R::ledgr_fill_input_check#1", "debug_only", "internal",
 set("R/fold-engine.R::ledgr_carrier_settlement_install#1", "debug_only", "internal",
     "LR-18 (settlement-adapter shape checks on ledgr-owned values debug-only); after the old fold goes, the lean fold is its only caller",
     "the suite with debug on")
+set("R/fold-carrier.R::ledgr_carrier_provider_view#1", "debug_only", "internal",
+    "LR-13 and pulse plumbing Section 4, Packet/data/execution (internal key assertions debug-only); the lean marks stage calls this adapter in production (marks.R:99); the plane conversion stays (supplement re-review 2, P1)",
+    "the suite with debug on")
 utils::write.csv(d, file.path(ev, "census", "refusal_dispositions.csv"), row.names = FALSE)
 cat("dispositions written:", nrow(d), "; empty:", sum(!nzchar(d$disposition)), "\n")

@@ -1,5 +1,5 @@
 [1] "sites 1689 in 759 functions; 0 in lean modules, 0 debug-only"
-switch check: 171 problems
+switch check: 180 problems
 planned deletion still present: ledgr_fold_build_availability_pulse_plan
 planned deletion still present: ledgr_diagnostic_clean_fill
 planned deletion still present: ledgr_diagnostic_clean_hold
@@ -121,10 +121,24 @@ placement owner missing: ledgr_fold_envelope_plain -> ledgr_carrier_import_state
 placement owner missing: ledgr_facts_dispose -> ledgr_disposition_post
 placement owner missing: ledgr_lot_general -> ledgr_lot_applied
 placement owner missing: ledgr_lot_general -> ledgr_lot_book_validate
-placement runs in production, debug expected: ledgr_output_handler -> ledgr_validate_accounting_append
+placement runs in production, debug expected: ledgr_output_handler/validate_append -> ledgr_validate_accounting_append
 placement owner missing: ledgr_facts_accept -> ledgr_validate_accounting_append
-debug-only refusal raised in production: R/availability-diagnostic-writer.R::ledgr_columnar_diagnostic_writer#2
-debug-only refusal raised in production: R/availability-diagnostic-writer.R::ledgr_columnar_diagnostic_writer#3
+placement runs in production, debug expected: ledgr_fill_leg_block -> ledgr_carrier_new (leg)
+placement runs in production, debug expected: ledgr_carrier_provider_view/plane -> rlang::abort (Provider and valuation outputs must be k)
+placement runs in production, debug expected: ledgr_columnar_diagnostic_writer/append_block -> rlang::abort (Diagnostic block columns differ from the)
+placement runs in production, debug expected: ledgr_columnar_diagnostic_writer/append_implicit -> rlang::abort (Implicit diagnostics require a durable c)
+placement runs in production, debug expected: ledgr_carrier_execution_view -> rlang::abort (The execution view must be keyed by the )
+placement runs in production, debug expected: ledgr_carrier_execution_view -> ledgr_carrier_new (execution_view)
+placement owner missing: ledgr_plan_result -> ledgr_carrier_plan
+placement owner missing: ledgr_fold_envelope_plain/p2_decide -> ledgr_validate_post_risk_quantities
+placement owner missing: ledgr_fold_envelope_plain/p2_decide -> sprintf (Lean sizing skipped an instrument at pul)
+placement owner missing: ledgr_fold_envelope_plain/p1_value -> ledgr_facts_debug_settled
+placement owner missing: ledgr_facts_dispose -> ledgr_facts_debug_posted
+placement owner missing: ledgr_facts_dispose -> ledgr_facts_debug_settled
+placement has 0 sites, 1 expected: ledgr_lot_apply -> rlang::abort (Lean simple lot path differs from the ge)
+placement owner missing: ledgr_hydrate -> stop
+placement has 0 sites, 1 expected: ledgr_history_substrate_bar_matrices -> stop
+placement owner missing: ledgr_fold_envelope_plain/p3_plan -> ledgr_fold_plan_event_kinds
 retired refusal still raised: R/backtest-config.R::ledgr_config#6
 retired refusal still raised: R/backtest-config.R::ledgr_config#7
 retired refusal still raised: R/backtest-config.R::ledgr_config#8
@@ -136,13 +150,11 @@ retired refusal still raised: R/compiled-spot-fifo.R::ledgr_require_compiled_spo
 retired refusal still raised: R/experiment.R::ledgr_experiment#5
 retired refusal still raised: R/experiment.R::ledgr_experiment#6
 retired refusal still raised: R/fold-carrier.R::ledgr_carrier_packet#1
-debug-only refusal raised in production: R/fold-carrier.R::ledgr_carrier_execution_view#1
-debug-only refusal raised in production: R/fold-carrier.R::ledgr_plan_resolve#1
+debug-only refusal missing from its owner's debug branch: R/fold-carrier.R::ledgr_plan_resolve#1 (owner ledgr_plan_resolve)
+debug-only refusal raised in production by its owner: R/fold-carrier.R::ledgr_plan_resolve#1 (owner ledgr_plan_resolve)
 retired refusal still raised: R/fold-carrier.R::ledgr_fold_diagnostic_segment#1
 retired refusal still raised: R/fold-carrier.R::ledgr_fold_staging_write#1
 retired refusal still raised: R/fold-carrier.R::ledgr_fold_equity_append#1
-debug-only refusal raised in production: R/fold-engine.R::ledgr_fold_plan_event_kinds#1
-debug-only refusal raised in production: R/fold-engine.R::ledgr_fold_plan_event_kinds#2
 retired refusal still raised: R/fold-phase-contract.R::ledgr_fold_state_validate#1
 retired refusal still raised: R/fold-phase-contract.R::ledgr_fold_stop_result#1
 retired refusal still raised: R/ledger-writer.R::ledgr_write_fill_events#4
@@ -151,20 +163,17 @@ retired refusal still raised: R/ledger-writer.R::ledgr_write_fill_events#6
 retired refusal still raised: R/ledger-writer.R::ledgr_write_fill_events#7
 retired refusal still raised: R/ledger-writer.R::ledgr_write_fill_events#8
 retired refusal still raised: R/ledger-writer.R::ledgr_write_fill_events#9
-debug-only refusal raised in production: R/lot-accounting.R::ledgr_lot_input#1
 retired refusal still raised: R/risk-model.R::ledgr_apply_risk_step#1
 refusal no longer raised in production by its owner ledgr_apply_risk_plan: R/risk-model.R::ledgr_apply_risk_step_max_weight#1 (ledgr_invalid_risk_context ledgr_risk_application_error | Cannot apply `ledgr_ri)
 refusal no longer raised in production by its owner ledgr_apply_risk_plan: R/risk-model.R::ledgr_risk_context_equity#1 (ledgr_invalid_risk_context ledgr_risk_application_error | `ctx$equity` must be a)
 refusal no longer raised in production by its owner ledgr_apply_risk_plan: R/risk-model.R::ledgr_risk_context_prices#1 (ledgr_invalid_risk_context ledgr_risk_application_error | Risk application requi)
-debug-only refusal raised in production: R/risk-model.R::ledgr_validate_post_risk_quantities#1
-debug-only refusal raised in production: R/risk-model.R::ledgr_validate_post_risk_quantities#2
 retired refusal still raised: R/run-prepare.R::ledgr_run_prepare_engine#1
 retired refusal still raised: R/run-prepare.R::ledgr_run_prepare_telemetry_stride#1
 refusal no longer raised in production by its owner ledgr_fold_envelope_plain: dev/lean_core/loop.R::lean_fold_envelope_plain#1 (ledgr_invalid_fold_execution | Runtime projection must cover every fold pulse.)
 refusal no longer raised in production by its owner ledgr_fold_envelope_plain: dev/lean_core/loop.R::lean_fold_envelope_plain#6 (ledgr_invalid_strategy_result | Strategy must return %s or a list with `targets`)
+debug-only refusal missing from its owner's debug branch: dev/lean_core/loop.R::lean_fold_envelope_plain#7 (owner ledgr_fold_envelope_plain)
 refusal no longer raised in production by its owner ledgr_fold_envelope_plain: dev/lean_core/loop.R::lean_fold_envelope_plain#9 (ledgr_event_buffer_capacity_exceeded | Ledger event buffer exceeded the run's ma)
 refusal no longer raised in production by its owner ledgr_fold_envelope_plain: dev/lean_core/loop.R::lean_fold_envelope_plain#10 (ledgr_affordability_reconciliation_failed ledgr_invalid_fold_execution | Recorde)
-debug-only refusal raised in production: dev/lean_core/plan.R::lean_plan_execution_view#1
 refusal no longer raised in production by its owner ledgr_invalid_input: dev/lean_core/fifo.R::lean_invalid_input#1 (ledgr_invalid_lot_fill | Invalid fill input for lot accounting.)
 refusal no longer raised in production by its owner ledgr_state_invariant: dev/lean_core/fifo.R::lean_state_invariant#1 (ledgr_lot_state_invariant ledgr_invalid_state | )
 refusal no longer raised in production by its owner ledgr_fill_deltas_finite: dev/lean_core/fifo.R::lean_fill_deltas_finite#1 ( | Accounting event metadata must provide finite cash_delta and position_delta v)

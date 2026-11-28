@@ -16,30 +16,50 @@
 # - a placement in call_placements.csv missing at its owner, with the wrong
 #   number of sites, or in the wrong branch (placement_sites.R);
 # - a baseline file whose digest differs from the manifest.
+# - an installed placement owner whose definition differs from the candidate
+#   tree's, a class (a) debug site with no placement or exclusion, or a
+#   debug-only refusal missing from its owner's debug branch.
 #   Rscript switch_check.R --baseline=<ldg3285 dir> --pin=<pin library>
 #     --candidate=<candidate library> --candidate-tree=<candidate repository>
 #     [--additions=<csv>] [--tamper=<fn>]   (--tamper: a control that edits one
-#     unchanged function in the loaded candidate, which must fail the check)
+#     function in the loaded candidate, which must fail the check)
+#   Rscript switch_check.R --baseline=<dir> --candidate-tree=<tree> --sources-only=1
+#     (a control: the source checks alone, on a model tree, no libraries)
 arg <- function(n, d = NULL) { v <- grep(paste0("^--", n, "="), commandArgs(TRUE), value = TRUE); if (length(v)) sub(paste0("^--", n, "="), "", v[[1L]]) else d }
 base <- normalizePath(arg("baseline"), winslash = "/", mustWork = TRUE)
-pin_lib <- normalizePath(arg("pin"), winslash = "/", mustWork = TRUE)
-cand_lib <- normalizePath(arg("candidate"), winslash = "/", mustWork = TRUE)
+sources_only <- identical(arg("sources-only", ""), "1")   # a control: the source checks alone, on a model tree
+if (!sources_only) { pin_lib <- normalizePath(arg("pin"), winslash = "/", mustWork = TRUE); cand_lib <- normalizePath(arg("candidate"), winslash = "/", mustWork = TRUE) }
 cand_tree <- normalizePath(arg("candidate-tree"), winslash = "/", mustWork = TRUE)
 here <- dirname(normalizePath(sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)[[1L]]), winslash = "/"))
 problems <- character()
 fail <- function(...) problems <<- c(problems, paste0(...))
 
-# 1. The baseline is the frozen one.
+# 1. The baseline is the frozen one (digests over LF line ends, baseline_digest.R).
+source(file.path(here, "baseline_digest.R"))
 man <- utils::read.csv(file.path(base, "baseline_manifest.csv"), stringsAsFactors = FALSE)
 for (k in seq_len(nrow(man))) {
   f <- file.path(base, man$file[k])
   if (!file.exists(f)) fail("baseline file missing: ", man$file[k])
-  else if (!identical(unname(tools::md5sum(f)), man$md5[k])) fail("baseline file changed since it was frozen: ", man$file[k])
+  else if (!identical(md5_lf(f), man$md5[k])) fail("baseline file changed since it was frozen: ", man$file[k])
+}
+# Every class (a) debug site has a placement row or a stated exclusion
+# (debug_site_placements.csv), and each named placement exists.
+dcls <- utils::read.csv(file.path(base, "classify_debug_sites.csv"), stringsAsFactors = FALSE)
+dsp <- utils::read.csv(file.path(base, "debug_site_placements.csv"), stringsAsFactors = FALSE, na.strings = character())
+cp0 <- utils::read.csv(file.path(base, "call_placements.csv"), stringsAsFactors = FALSE, colClasses = "character", na.strings = character())
+for (s in setdiff(dcls$site_id[dcls$class == "a"], dsp$site_id)) fail("class (a) debug site without a placement or exclusion: ", s)
+for (k in seq_len(nrow(dsp))) {
+  if (identical(dsp$placement[k], "excluded")) { if (!nzchar(dsp$reason[k])) fail("exclusion without a reason: ", dsp$site_id[k]); next }
+  for (p in trimws(strsplit(dsp$placement[k], ";", fixed = TRUE)[[1L]])) {
+    if (!p %in% paste(cp0$owner, "->", cp0$target)) fail("debug site ", dsp$site_id[k], " names a placement the table lacks: ", p)
+  }
 }
 pl <- utils::read.csv(file.path(base, "list", "switch_list.csv"), stringsAsFactors = FALSE)
 nm <- utils::read.csv(file.path(base, "list", "name_map.csv"), stringsAsFactors = FALSE)
 cen <- utils::read.csv(file.path(base, "census", "refusal_census.csv"), stringsAsFactors = FALSE)
 
+source(file.path(here, "placement_sites.R"))
+if (!sources_only) {
 # 2. Function bodies: the pin's and the candidate's, each in its own process.
 bodies_of <- function(lib) {
   script <- gsub("\\\\", "/", tempfile(fileext = ".R")); outf <- gsub("\\\\", "/", tempfile(fileext = ".rds"))
@@ -77,6 +97,17 @@ known <- union(union(pl$fn, moved), nm$new_name)
 add_path <- arg("additions")
 adds <- if (!is.null(add_path)) utils::read.csv(add_path, stringsAsFactors = FALSE)$fn else character()
 for (f in setdiff(cf, union(known, adds))) fail("a candidate function the baseline does not account for: ", f)
+# 2b. The placement owners checked from the candidate tree are the installed
+# ones: each owner's source definition, evaluated, deparses as the installed
+# function does (supplement re-review 2, P5).
+src_defs <- placement_parse(list.files(file.path(cand_tree, "R"), pattern = "[.]R$", full.names = TRUE))
+for (f in unique(sub("/.*", "", cp0$owner))) {
+  if (is.null(src_defs[[f]]) || is.null(cand$bodies[[f]])) next   # a missing owner is reported by the placement check
+  s <- paste(deparse(eval(src_defs[[f]], baseenv()), width.cutoff = 500L), collapse = "
+")
+  if (!identical(s, cand$bodies[[f]])) fail("installed placement owner differs from the candidate tree: ", f)
+}
+}
 
 # 3. Refusals: the candidate's R/ sites, found as refusal_sites.R finds them.
 sites_csv <- tempfile(fileext = ".csv")
@@ -107,10 +138,14 @@ own_keys <- paste(cs$fn, key(cs$class, cs$message), sep = " :: ")[!cs$debug_only
 # and sits in its branch (debug or production). A row governs only its owner,
 # so shared functions keep their other production callers. Census sites a
 # debug row names are checked there, not by global class and message.
-source(file.path(here, "placement_sites.R"))
 cp <- utils::read.csv(file.path(base, "call_placements.csv"), stringsAsFactors = FALSE, colClasses = "character", na.strings = character())
 for (p in placement_problems(list.files(file.path(cand_tree, "R"), pattern = "[.]R$", full.names = TRUE), cp)) fail(p)
 via_call <- unlist(strsplit(cp$census_site_ids[cp$branch == "debug" & nzchar(cp$census_site_ids)], " "))
+bw <- utils::read.csv(file.path(base, "behaviour_witnessed.csv"), stringsAsFactors = FALSE)
+behaviour_witnessed <- bw$site_id
+own_debug_keys <- paste(cs$fn, key(cs$class, cs$message), sep = " :: ")[cs$debug_only]
+keep_prod <- cen$disposition %in% c("production_unchanged", "production_moved_verbatim") & (nzchar(cen$message) | nzchar(cen$class))
+prod_required <- paste(mapply(owner_of, cen$file[keep_prod], cen$fn[keep_prod]), key(cen$class[keep_prod], cen$message[keep_prod]), sep = " :: ")
 for (k in seq_len(nrow(cen))) {
   if (!nzchar(cen$message[k]) && !nzchar(cen$class[k])) next   # no literal to look for; the verbatim diff (O5) covers it
   kk <- key(cen$class[k], cen$message[k])
@@ -122,8 +157,19 @@ for (k in seq_len(nrow(cen))) {
   }
   if (disp == "production_retained_elsewhere" && !kk %in% prod_keys)
     fail("refusal no longer raised in production: ", cen$site_id[k], " (", substr(kk, 1L, 80L), ")")
-  if (disp == "debug_only" && !cen$site_id[k] %in% via_call && kk %in% prod_keys && !kk %in% debug_keys)
-    fail("debug-only refusal raised in production: ", cen$site_id[k])
+  # A debug-only refusal its placement row or a behaviour witness does not
+  # cover must sit in its owner's debug branch, and not in the owner's
+  # production code unless another census row keeps the same refusal there
+  # (supplement re-review 2, P4).
+  if (disp == "debug_only" && !cen$site_id[k] %in% c(via_call, behaviour_witnessed)) {
+    o <- owner_of(cen$file[k], cen$fn[k])
+    ok <- paste(o, kk, sep = " :: ")
+    if (is.na(o)) fail("debug-only refusal has no owner after the switch: ", cen$site_id[k])
+    else {
+      if (!ok %in% own_debug_keys) fail("debug-only refusal missing from its owner's debug branch: ", cen$site_id[k], " (owner ", o, ")")
+      if (ok %in% own_keys && !ok %in% prod_required) fail("debug-only refusal raised in production by its owner: ", cen$site_id[k], " (owner ", o, ")")
+    }
+  }
   if (disp == "retired" && (kk %in% prod_keys || kk %in% debug_keys) &&
       !any(cen$disposition[key(cen$class, cen$message) == kk] %in% c("production_unchanged", "production_moved_verbatim", "production_retained_elsewhere", "debug_only")))
     fail("retired refusal still raised: ", cen$site_id[k])

@@ -160,6 +160,15 @@ CHANGES_REQUIRED: F1 to F3 and F5 to F12 were resolved, and F4 was not.
   `new/census_round1_README.md`. The output handler's LR-15 change is
   recorded in the plan, and its 18 rule units were re-read.
 
+## Re-review 2
+
+Re-review 2 (at 93d31b6d, `inventory_supplement_rereview_2.md`) was
+CHANGES_REQUIRED. Its findings P1 to P6 are all on the LDG-3285 placement
+table and checker; no inventory row changed. The third correction round
+went to the maintainer, who chose the scope (tickets.yml amendment_ws48
+(8)). The fixes are in `../ldg3285/README.md`, section "Placement rules
+inside unchanged functions".
+
 Settled earlier: R168 was settled by the maintainer on 2026-11-28: R9 is amended to the lean P4 order (pulse plumbing amendment "the order inside P4"), with no code change.
 
 R203, R204, R211 and R219 carry checks for the implementer. They are not

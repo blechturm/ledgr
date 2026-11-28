@@ -18,7 +18,7 @@ is_site <- function(head) {
 }
 debug_cond <- function(e) {
   while (is.call(e) && identical(e[[1L]], as.name("&&"))) e <- e[[2L]]
-  identical(e, as.name(".lean_debug")) || identical(e, as.name("debug"))
+  identical(e, as.name(".lean_debug")) || identical(e, as.name(".ledgr_debug")) || identical(e, as.name("debug"))
 }
 lit <- function(e) {
   if (is.character(e)) return(paste(e, collapse = " "))

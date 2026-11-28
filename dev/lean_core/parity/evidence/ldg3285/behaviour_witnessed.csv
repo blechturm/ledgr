@@ -1,0 +1,2 @@
+site_id,reason
+R/lot-accounting.R::ledgr_lot_input#1,"the merge (addendum 1) folds the package shape checks into ledgr_lot_input behind the fast path; the merged body is LDG-3288's and raises the same message in production for the economic rules, so a source check cannot tell the two apart; the behaviour witnesses at the switch (amendment_ws48 (8)) check the debug placement and R216 the refusals"

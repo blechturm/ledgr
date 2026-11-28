@@ -35,6 +35,7 @@
 "R/experiment.R::ledgr_experiment#6","retired","external","LR-12 (execution_mode retired); Cut 28 decision 7: the retired control key is refused instead (LDG-3289)","the new retired-key refusal's witness (LDG-3289, inventory rows of LDG-3286)"
 "R/experiment.R::print.ledgr_experiment#1","production_unchanged","as before","the function changes for its plan (switch_list.csv); this refusal is not touched","existing tests of the function"
 "R/fold-carrier.R::ledgr_carrier_packet#1","retired","internal","LR-13 (carrier group assertions); the P1 packet is deleted with the old fold","existing tests of the function"
+"R/fold-carrier.R::ledgr_carrier_provider_view#1","debug_only","internal","LR-13 and pulse plumbing Section 4, Packet/data/execution (internal key assertions debug-only); the lean marks stage calls this adapter in production (marks.R:99); the plane conversion stays (supplement re-review 2, P1)","the suite with debug on"
 "R/fold-carrier.R::ledgr_carrier_execution_view#1","debug_only","internal","addendum 1 rule 7 and the interface P3 placement ('key and group checks debug-only')","R146's direct test, run with suite debug on"
 "R/fold-carrier.R::ledgr_carrier_execution_view#2","production_moved_verbatim","internal","addendum 1 rule 7 and the interface P3 placement ('dictionary refusal kept')","R146's direct test"
 "R/fold-carrier.R::ledgr_plan_resolve#1","debug_only","internal","seed v2 4.4 ('the output-shape assertion stays as a debug check on the merged resolve')","cut18 cost cases (O4)"

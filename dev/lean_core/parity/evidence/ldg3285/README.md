@@ -187,24 +187,65 @@ validator in production, while R4 lists P1 producers as appending without it.
 The maintainer decided on 2026-11-28 that it follows R4 (amendment_ws48 (7)):
 the switch moves it to debug, and the table checks that.
 
-Controls (`switch_list/placement_sites_controls.R`, `placement_controls.csv`):
-a synthetic candidate meeting every row passes, and each of eight mistakes
-fails with exactly its expected problem:
-- the owner missing;
-- the site absent;
-- a call left unguarded;
-- the whole installer call guarded (N1);
-- an unguarded owner beside a debug-guarded assertion with the same message
-  elsewhere;
-- an extra site;
-- the coercion dropped;
-- the kernel's flag not assigned from `.ledgr_debug`.
+Re-review 2 found the table still incomplete and the checker too easy to
+pass. The maintainer chose to fix the substance and keep the checker simple
+(amendment_ws48 (8)):
+- **P1, the missing placements:**
+  - the leg builder's group check;
+  - the provider adapter's key assertion, keeping its conversion;
+  - the diagnostic writer's two block assertions, keeping its `chunk_rows`
+    admission;
+  - the execution view's key and group checks, keeping its dictionary
+    refusal;
+  - the plan result's carrier check;
+  - P2's post-risk quantity check (LR-16);
+  - LR-29's kind check in P3, which Cut 28 adds.
 
-A model of today's code (R/ plus the lean modules, renamed) fails on exactly
-the eight placements the switch still has to make. On the pin as the
-candidate, switch_check.R reports 14 of the 16 rows unmet, absent or in the
-wrong branch; the two that hold are the installer's production coercion and
-position-facts update.
+  `ledgr_fill_leg_block` and `ledgr_carrier_provider_view` are now
+  "change", and the provider assertion is debug_only in the census.
+  `debug_site_placements.csv` maps each of the 20 class (a) debug sites to
+  its row or to a stated exclusion: the debug wrapper, bookkeeping, or the
+  merged lot input. switch_check.R fails on an unmapped site.
+- **P3:** every mandatory row has an exact count. Removing a debug check
+  entirely fails.
+- **P4:**
+  - refusal_sites.R recognizes `.ledgr_debug`;
+  - a debug-only refusal that no placement row covers must sit in its
+    owner's debug branch, and not in the owner's production code unless
+    another census row keeps the same refusal there;
+  - `behaviour_witnessed.csv` names the one site this cannot check: the
+    merged `ledgr_lot_input` shape check, whose message the economic
+    refusal shares.
+- **P5:** each placement owner's installed definition must equal the
+  candidate tree's.
+- **P6:** digests read CRLF as LF (`switch_list/baseline_digest.R`, which
+  also freezes), so Windows and Unix checkouts agree.
+- **Not done, P2:** the checker is not hardened against lexical tricks such
+  as nested owners and negated or reassigned flags. LDG-3292's behaviour
+  witnesses cover the placements on the installed candidate instead.
+
+Controls:
+- **`switch_list/placement_sites_controls.R` and `placement_controls.csv`:**
+  - a synthetic candidate meeting all 35 rows passes;
+  - 16 single mistakes each fail with exactly their expected problem. The
+    eight from re-review 1 are: the owner missing, the site absent, a call
+    left unguarded, the whole installer call guarded, a same-message debug
+    assertion elsewhere, an extra site, the coercion dropped, and the flag
+    alias. Round 3 adds: a mandatory check removed, the epoch check removed,
+    the provider assertion and conversion, the leg, writer and plan-result
+    checks left in production, and the kernel comparison moved out of its
+    debug condition.
+  - A model of today's code (R/ plus the lean modules renamed through the
+    name map) fails on exactly the 13 placements the switch still has to
+    make.
+- **`check_control_model_sources.txt`:** the same model as a candidate tree
+  (`--sources-only=1`). Besides the placements and the retired refusals
+  still in the old code, it shows only switch work: the merged cost
+  resolver's shape check (seed v2 4.4) and the risk-step merges.
+- **On the pin as the candidate:** 30 of the 35 rows are unmet.
+- **`check_control_installed_owner.txt`:** tampering with one installed
+  placement owner (`--tamper=ledgr_fill_event_payload`) adds exactly that
+  problem. On the pin, no owner differs from its source.
 
 ## The frozen baseline and the successor checker
 
@@ -212,8 +253,13 @@ position-facts update.
 with their md5 digests:
 - the reachability outputs;
 - the plan and the name map;
-- the debug classification;
-- the refusal sites and the census.
+- the debug classification and its placement map (`debug_site_placements.csv`);
+- the refusal sites and the census;
+- the placement table and its behaviour-witnessed sites (`call_placements.csv`,
+  `behaviour_witnessed.csv`).
+
+The digests read CRLF as LF (`switch_list/baseline_digest.R`, which also
+re-freezes).
 
 `switch_list/switch_check.R` compares that baseline with an installed
 candidate build and its R/ sources. It does not source dev/lean_core and
@@ -231,7 +277,7 @@ Controls:
 
 | Control | Result |
 | --- | --- |
-| the pin as the candidate (`check_control_pin.txt`) | fails: the pin is the candidate; 50 planned deletions present; 58 moved names missing; 25 retired refusals raised; 10 debug-only refusals in production; 14 placements unmet |
+| the pin as the candidate (`check_control_pin.txt`) | fails: the pin is the candidate; 50 planned deletions present; 58 moved names missing; 25 retired refusals raised; 13 production refusals not raised by their owner; 3 debug-only refusals misplaced; 30 of 35 placements unmet |
 | one unchanged function tampered (`--tamper=ledgr_run`, `check_control_tamper.txt`) | fails on exactly that function |
 | one production refusal dropped from a copy of R/ (`check_control_dropped_refusal.txt`) | fails on exactly that site. An earlier version keyed refusals by class and message only; another function raising the same message masked the drop. It now keys each refusal to its owner. |
 

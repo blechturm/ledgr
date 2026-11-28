@@ -1,0 +1,21 @@
+site_id,placement,reason
+loop.R::lean_fold_envelope_plain/lean_p1_value#1,ledgr_fold_envelope_plain/p1_value -> ledgr_facts_debug_settled,
+loop.R::lean_fold_envelope_plain/lean_p2_decide#5,ledgr_fold_envelope_plain/p2_decide -> sprintf,
+loop.R::lean_fold_envelope_plain/lean_p2_decide#7,ledgr_fold_envelope_plain/p2_decide -> ledgr_validate_post_risk_quantities,
+loop.R::lean_fold_envelope#1,excluded,"the debug execution wrapper (debug runs the plain body), not a validation site; the observed-mode proof (R199, LDG-3292 CW-6) checks it"
+plan.R::lean_plan_execution_view#1,ledgr_carrier_execution_view -> rlang::abort,
+plan.R::lean_plan_execution_view#2,ledgr_carrier_execution_view -> ledgr_carrier_new,
+plan.R::lean_plan_result#1,ledgr_plan_result -> ledgr_carrier_plan,
+fifo.R::lean_lot_input#1,excluded,"the merge (addendum 1) folds this self-call into ledgr_lot_input, whose final shape LDG-3288 writes; its debug placement is checked by the behaviour witnesses at the switch (amendment_ws48 (8)) and its refusals by R216"
+fifo.R::lean_lot_apply#1,ledgr_lot_apply -> rlang::abort,
+fifo.R::lean_lot_general#1,excluded,"bookkeeping for the debug checks of #3 (head signs and step counters), not a validation site; covered by the debug_flag rule of the ledgr_lot_general rows"
+fifo.R::lean_lot_general#2,excluded,"bookkeeping (the step counter for ledgr_lot_applied), not a validation site"
+fifo.R::lean_lot_general#3,ledgr_lot_general -> ledgr_lot_applied; ledgr_lot_general -> ledgr_lot_book_validate,
+facts.R::lean_facts_post#1,excluded,"bookkeeping (the debug witness counters read by the settled and posted checks), not a validation site"
+facts.R::lean_facts_dispose#1,ledgr_facts_dispose -> ledgr_facts_debug_posted,
+facts.R::lean_facts_dispose#2,ledgr_facts_dispose -> ledgr_facts_debug_settled,
+facts.R::lean_facts_dispose#3,ledgr_facts_dispose -> ledgr_facts_debug_posted,
+facts.R::lean_facts_dispose#4,ledgr_facts_dispose -> ledgr_facts_debug_settled,
+prepare.R::lean_hydrate#1,ledgr_hydrate -> stop,
+prepare.R::lean_hydrate#2,ledgr_hydrate -> stop,
+prepare.R::ledgr_history_substrate_bar_matrices#1,ledgr_history_substrate_bar_matrices -> stop,

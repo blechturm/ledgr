@@ -59,7 +59,8 @@ placement_sites <- function(fn, target, literal, flag) {
   walk <- function(x, dbg) {
     if (!is.call(x)) return(invisible())
     if (identical(x[[1L]], as.name("if")) && is_debug(x[[2L]])) {
-      walk(x[[2L]], dbg); walk(x[[3L]], TRUE); if (length(x) == 4L) walk(x[[4L]], dbg)
+      # The condition's && tail runs only when the flag is set (short circuit).
+      walk(x[[2L]], TRUE); walk(x[[3L]], TRUE); if (length(x) == 4L) walk(x[[4L]], dbg)
       return(invisible())
     }
     if (placement_target_matches(x, target, literal)) out <<- c(out, dbg)

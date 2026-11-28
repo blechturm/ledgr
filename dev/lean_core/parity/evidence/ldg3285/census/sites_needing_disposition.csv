@@ -35,6 +35,7 @@
 "R/experiment.R","ledgr_experiment","","rlang::abort","ledgr_invalid_experiment","`execution_mode` must be ""audit_log"" or ""db_live"".",FALSE,6,"R/experiment.R::ledgr_experiment#6","change","",""
 "R/experiment.R","print.ledgr_experiment","","rlang::abort","ledgr_invalid_experiment","`x` must be a ledgr_experiment object.",FALSE,1,"R/experiment.R::print.ledgr_experiment#1","change","",""
 "R/fold-carrier.R","ledgr_carrier_packet","","rlang::abort","ledgr_internal_error","Unknown carrier packet group.",FALSE,1,"R/fold-carrier.R::ledgr_carrier_packet#1","delete","",""
+"R/fold-carrier.R","ledgr_carrier_provider_view","plane","rlang::abort","ledgr_internal_error","Provider and valuation outputs must be keyed by the decision axis in axis order.",FALSE,1,"R/fold-carrier.R::ledgr_carrier_provider_view#1","change","",""
 "R/fold-carrier.R","ledgr_carrier_execution_view","plane","rlang::abort","ledgr_internal_error","The execution view must be keyed by the candidate IDs in order.",FALSE,1,"R/fold-carrier.R::ledgr_carrier_execution_view#1","merge_owner","",""
 "R/fold-carrier.R","ledgr_carrier_execution_view","","rlang::abort","ledgr_invalid_pulse_plan ledgr_invalid_fold_execution","An execution-view reason is outside the pulse-plan dictionary.",FALSE,2,"R/fold-carrier.R::ledgr_carrier_execution_view#2","merge_owner","",""
 "R/fold-carrier.R","ledgr_plan_resolve","","rlang::abort","ledgr_invalid_pulse_plan ledgr_invalid_fold_execution","The cost resolver must return one price and one fee per fill.",FALSE,1,"R/fold-carrier.R::ledgr_plan_resolve#1","delete","",""

@@ -1,0 +1,56 @@
+[1] "sites 1727 in 779 functions; 0 in lean modules, 13 debug-only"
+switch check: 54 problems
+placement runs in production, debug expected: ledgr_fill_event_payload -> ledgr_fill_input_check
+placement runs in production, debug expected: ledgr_fill_event_payload -> rlang::abort (`event_seq` must be an integer >= 1.)
+placement runs in production, debug expected: ledgr_fill_event_payload -> ledgr_assert_whole_second_utc
+placement runs in production, debug expected: ledgr_fill_event_payload -> ledgr_carrier_new (publication)
+placement runs in production, debug expected: ledgr_fold_envelope_plain -> ledgr_carrier_new (equity)
+placement runs in production, debug expected: ledgr_carrier_settlement_install -> rlang::abort (Settlement returned positions that are n)
+placement runs in production, debug expected: ledgr_output_handler/validate_append -> ledgr_validate_accounting_append
+placement runs in production, debug expected: ledgr_facts_accept -> ledgr_validate_accounting_append
+placement runs in production, debug expected: ledgr_fill_leg_block -> ledgr_carrier_new (leg)
+placement runs in production, debug expected: ledgr_carrier_provider_view/plane -> rlang::abort (Provider and valuation outputs must be k)
+placement runs in production, debug expected: ledgr_columnar_diagnostic_writer/append_block -> rlang::abort (Diagnostic block columns differ from the)
+placement runs in production, debug expected: ledgr_columnar_diagnostic_writer/append_implicit -> rlang::abort (Implicit diagnostics require a durable c)
+placement has 0 sites, 1 expected: ledgr_fold_envelope_plain/p3_plan -> ledgr_fold_plan_event_kinds
+retired refusal still raised: R/backtest-config.R::ledgr_config#6
+retired refusal still raised: R/backtest-config.R::ledgr_config#7
+retired refusal still raised: R/backtest-config.R::ledgr_config#8
+retired refusal still raised: R/backtest-config.R::ledgr_config#10
+retired refusal still raised: R/backtest-config.R::ledgr_config#11
+retired refusal still raised: R/backtest-config.R::ledgr_config#12
+retired refusal still raised: R/backtest-runner.R::ledgr_run_fold_impl#1
+retired refusal still raised: R/compiled-spot-fifo.R::ledgr_require_compiled_spot_fifo_dispatch#1
+retired refusal still raised: R/experiment.R::ledgr_experiment#5
+retired refusal still raised: R/experiment.R::ledgr_experiment#6
+retired refusal still raised: R/fold-carrier.R::ledgr_carrier_packet#1
+debug-only refusal missing from its owner's debug branch: R/fold-carrier.R::ledgr_plan_resolve#1 (owner ledgr_plan_resolve)
+debug-only refusal raised in production by its owner: R/fold-carrier.R::ledgr_plan_resolve#1 (owner ledgr_plan_resolve)
+retired refusal still raised: R/fold-carrier.R::ledgr_fold_diagnostic_segment#1
+retired refusal still raised: R/fold-carrier.R::ledgr_fold_staging_write#1
+retired refusal still raised: R/fold-carrier.R::ledgr_fold_equity_append#1
+retired refusal still raised: R/fold-phase-contract.R::ledgr_fold_state_validate#1
+retired refusal still raised: R/fold-phase-contract.R::ledgr_fold_stop_result#1
+retired refusal still raised: R/ledger-writer.R::ledgr_write_fill_events#4
+retired refusal still raised: R/ledger-writer.R::ledgr_write_fill_events#5
+retired refusal still raised: R/ledger-writer.R::ledgr_write_fill_events#6
+retired refusal still raised: R/ledger-writer.R::ledgr_write_fill_events#7
+retired refusal still raised: R/ledger-writer.R::ledgr_write_fill_events#8
+retired refusal still raised: R/ledger-writer.R::ledgr_write_fill_events#9
+retired refusal still raised: R/risk-model.R::ledgr_apply_risk_step#1
+refusal no longer raised in production by its owner ledgr_apply_risk_plan: R/risk-model.R::ledgr_apply_risk_step_max_weight#1 (ledgr_invalid_risk_context ledgr_risk_application_error | Cannot apply `ledgr_ri)
+refusal no longer raised in production by its owner ledgr_apply_risk_plan: R/risk-model.R::ledgr_risk_context_equity#1 (ledgr_invalid_risk_context ledgr_risk_application_error | `ctx$equity` must be a)
+refusal no longer raised in production by its owner ledgr_apply_risk_plan: R/risk-model.R::ledgr_risk_context_prices#1 (ledgr_invalid_risk_context ledgr_risk_application_error | Risk application requi)
+retired refusal still raised: R/run-prepare.R::ledgr_run_prepare_engine#1
+retired refusal still raised: R/run-prepare.R::ledgr_run_prepare_telemetry_stride#1
+retired refusal still raised: dev/lean_core/loop.R::lean_not_covered#1
+retired refusal still raised: dev/lean_core/loop.R::lean_loop_debug_packet#1
+retired refusal still raised: dev/lean_core/loop.R::lean_strategy_view#1
+retired refusal still raised: dev/lean_core/loop.R::lean_fold_envelope_plain#2
+retired refusal still raised: dev/lean_core/loop.R::lean_fold_envelope_plain#3
+retired refusal still raised: dev/lean_core/loop.R::lean_fold_envelope_plain#8
+retired refusal still raised: dev/lean_core/loop.R::lean_fold_envelope_plain#11
+retired refusal still raised: dev/lean_core/plan.R::lean_plan_pulse#1
+retired refusal still raised: dev/lean_core/plan.R::lean_plan_pulse#2
+retired refusal still raised: dev/lean_core/plan.R::lean_stage_plan#1
+retired refusal still raised: dev/lean_core/checks.R::lean_debug_same#1
