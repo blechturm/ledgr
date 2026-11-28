@@ -63,6 +63,7 @@ library(ledgr)
 library(dplyr)
 library(tibble)
 library(qlcal)
+#> Warning: package 'qlcal' was built under R version 4.6.2
 ```
 
 ## Step 1: Declare What Sessions Existed
@@ -250,8 +251,8 @@ feed gap or warmup rarely justifies.
 This uses one singular feature name over the full decision axis. That
 name may be a concrete engine ID or an active feature-map alias. In a
 sweep, the alias stays fixed while each candidate resolves it to its
-concrete feature. Read each required alias once through
-its flat named feature column.
+concrete feature. Read each required alias once as its flat named
+feature column.
 
 This is stricter than a generic warmup check in one useful way: it says
 what the strategy actually needs at this pulse. See
@@ -342,7 +343,7 @@ columns. Four of them carry the decision inputs this article needs:
 - `close` — what current close, if any, is known for explicit sizing?
 
 The strategy below buys ten units of everything it is allowed to buy.
-`ctx$hold()` starts from the positions already held, while `ctx$buyable`
+`ctx$hold()` starts from positions already held, while `ctx$buyable`
 returns the current members that are admissible and priced. Anything
 halted, unlisted, frozen or unpriced therefore stays at its current
 quantity without a strategy-side eligibility reconstruction.
@@ -406,11 +407,15 @@ tight_run
 #>
 #> Run ID:                            tolerance-one
 #> Period:                            2020-01-13T21:00:00Z to 2020-01-24T21:00:00Z
+#> Execution Clock:                   declared_sessions
 #> Opening Cash:                      $100000.00
 #> Final Equity:                      $100140.00
 #> Total Return:                      0.14%
 #> Max Drawdown:                      0.00%
 #> Closed Trades:                     0
+#> Sizing coverage (pooled):          N/A
+#> Final actual invested exposure:    1.68%
+#> Sizing intent coverage:            unavailable (raw quantity targets)
 #> Metric Calendar:                   US equity daily (default) (252 days/year * 1 bars/day = 252 bars/year)
 #>
 #> Economic events: NOT SUPPLIED - returns may omit distributions

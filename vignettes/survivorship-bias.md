@@ -27,18 +27,17 @@ library(ledgr)
 library(dplyr)
 ```
 
-<div class="ledgr-callout ledgr-callout-warning">
+> [!WARNING]
+>
+> ### Survivorship bias
+>
+> Selection on what remained observable. When a sample is truncated by
+> survival, the surviving history can show returns the strategy could not
+> have earned. Brown, Goetzmann, Ibbotson, and Ross (1992) measured the
+> effect on performance studies. Shumway (1997) documented the related
+> delisting bias that appears when large negative delisting returns are
+> missing from equity data.
 
-**Survivorship bias**
-
-Selection on what remained observable. When a sample is truncated by
-survival, the surviving history can show returns the strategy could not
-have earned. Brown, Goetzmann, Ibbotson, and Ross (1992) measured the
-effect on performance studies. Shumway (1997) documented the related
-delisting bias that appears when large negative delisting returns are
-missing from equity data.
-
-</div>
 
 By the end of this article you will be able to declare a universe-aware
 experiment, explain the assumptions it rests on, and say why its
@@ -108,17 +107,16 @@ entire feed is absent on January 9 even though the venue was open. Both
 instruments resume on January 10, but `AAA` stops printing prices after
 that session while `BBB` continues.
 
-<div class="ledgr-callout ledgr-callout-note">
+> [!NOTE]
+>
+> ### A missing price is not a reason
+>
+> Nothing in this table says *why* an observation is absent. A delisting,
+> a trading halt, and a vendor feed gap all look identical here. This
+> example declares no lifetime or trading-status facts, so ledgr is never
+> told which one occurred. The prose below supplies that story; the data
+> does not.
 
-**A missing price is not a reason**
-
-Nothing in this table says *why* an observation is absent. A delisting,
-a trading halt, and a vendor feed gap all look identical here. This
-example declares no lifetime or trading-status facts, so ledgr is never
-told which one occurred. The prose below supplies that story; the data
-does not.
-
-</div>
 
 ## The Selection Problem
 
@@ -312,29 +310,28 @@ decided, announced, and takes effect on three separate days. A
 downloaded constituent list carries neither timestamp, which is why it
 leaks.
 
-<div class="ledgr-callout ledgr-callout-tip">
+> [!TIP]
+>
+> ### Which timestamp goes in `knowledge_time`?
+>
+> Record when the assertion became available to the research process you
+> are modelling:
+>
+> - The provider timestamps the announcement: use that.
+> - The file has a publication or delivery date: use that.
+> - You only know when you downloaded it: use the download time. It
+>   establishes receipt, not historical publication, so disclose it as the
+>   assumption it is.
+>
+> The two timestamps may legitimately coincide when the evidence supports
+> it, as the January 13 removal does here: it was announced the day it
+> took effect. What you cannot do is copy `effective_from` as a default,
+> because that asserts every change was knowable the instant it took
+> effect. That is a different leak from survivorship: it makes information
+> available too early, while survivorship removes opportunities the
+> strategy really had. The two often travel together, but neither requires
+> the other.
 
-**Which timestamp goes in `knowledge_time`?**
-
-Record when the assertion became available to the research process you
-are modelling:
-
-- The provider timestamps the announcement: use that.
-- The file has a publication or delivery date: use that.
-- You only know when you downloaded it: use the download time. It
-  establishes receipt, not historical publication, so disclose it as the
-  assumption it is.
-
-The two timestamps may legitimately coincide when the evidence supports
-it, as the January 13 removal does here: it was announced the day it
-took effect. What you cannot do is copy `effective_from` as a default,
-because that asserts every change was knowable the instant it took
-effect. That is a different leak from survivorship: it makes information
-available too early, while survivorship removes opportunities the
-strategy really had. The two often travel together, but neither requires
-the other.
-
-</div>
 
 ``` r
 membership_facts <- ledgr_facts_membership_snapshots(
@@ -644,7 +641,7 @@ ledgr_experiment_plan(point_in_time_experiment)
 #> Price basis:  split_adjusted (declared)
 #> Metrics:      US equity daily (default) (252 days/year * 1 bars/day = 252 bars/year)
 #> Opening:      supplied; cash=10000, positions=0
-#> Costs:        supplied (zero)
+#> Costs:        supplied; ledgr cost model: zero cost (hash 4011132b5979)
 #> Strategy schedule: explicit dates (2)
 #> Universe:     membership
 #> Valuation:    stale-mark horizon 2 sessions (declared)
@@ -723,22 +720,21 @@ budget on 11 more `BBB` shares. Each fill’s read-only
 January 7 for the first two rows and January 14 for the third, where the
 resulting account state appears on the equity curve.
 
-<div class="ledgr-callout ledgr-callout-note">
+> [!NOTE]
+>
+> ### Two clocks in one fill row
+>
+> - `ts_utc` and `price` identify the **open** of the next session. That
+>   is where execution happened.
+> - `recording_pulse_ts_utc` is that session’s **close**, the accounting
+>   pulse to which the fill belongs.
+>
+> A target decided at session *t* is evaluated and priced at session
+> *t+1*’s open. Strategy code still sees only decision-time evidence. To
+> align fills with equity, aggregate fills by recording pulse first;
+> joining raw economic timestamps to close-stamped equity is not session
+> alignment.
 
-**Two clocks in one fill row**
-
-- `ts_utc` and `price` identify the **open** of the next session. That
-  is where execution happened.
-- `recording_pulse_ts_utc` is that session’s **close**, the accounting
-  pulse to which the fill belongs.
-
-A target decided at session *t* is evaluated and priced at session
-*t+1*’s open. Strategy code still sees only decision-time evidence. To
-align fills with equity, aggregate fills by recording pulse first;
-joining raw economic timestamps to close-stamped equity is not session
-alignment.
-
-</div>
 
 ``` r
 fills_by_pulse <- ledgr_results(point_in_time, "fills") |>
@@ -780,15 +776,15 @@ instruments fill at the same opening.
 run_inventory <- ledgr_run_list(snapshot)
 run_inventory
 #> # ledgr run list
-#> # A tibble: 2 x 11
+#> # A tibble: 2 x 10
 #>   run_id            label tags  status final_equity total_return complete_performance
 #>   <chr>             <chr> <chr> <chr>         <dbl> <chr>        <lgl>
 #> 1 pit-universe      <NA>  <NA>  DONE           8593 -14.1%       TRUE
 #> 2 survivor-universe <NA>  <NA>  DONE          11425 +14.3%       TRUE
-#>   achieved_end_utc    valuation_state execution_mode reproducibility_level
-#>   <dttm>              <chr>           <chr>          <chr>
-#> 1 2020-01-17 21:00:00 frozen          audit_log      tier_1
-#> 2 2020-01-17 21:00:00 stale           audit_log      tier_1
+#>   achieved_end_utc    valuation_state reproducibility_level
+#>   <dttm>              <chr>           <chr>
+#> 1 2020-01-17 21:00:00 frozen          tier_1
+#> 2 2020-01-17 21:00:00 stale           tier_1
 #>
 #> # i 2 runs attempted: 2 done, 0 incomplete, 0 failed.
 #> # i Of the done runs, 1 froze a holding and 0 used an assumed terminal outcome; see valuation_state and assumed_terminal_outcomes.
@@ -890,33 +886,31 @@ equity curve at its January 10 close, but that value is now an
 assumption rather than an observation, and `admissible` is `FALSE`
 because ledgr will not size new exposure on it.
 
-<div class="ledgr-callout ledgr-callout-note">
+> [!NOTE]
+>
+> ### `priced = TRUE` is not a tradable price
+>
+> A permissible mark values a holding on the equity curve. It says nothing
+> about whether an executable price exists. Fills come only from observed
+> bars.
 
-**`priced = TRUE` is not a tradable price**
 
-A permissible mark values a holding on the equity curve. It says nothing
-about whether an executable price exists. Fills come only from observed
-bars.
+> [!TIP]
+>
+> ### Try it: preserve a held nonmember
+>
+> At the January 13 pulse, compare `ctx$hold()` with a target built only
+> from `ctx$members`. Which one preserves `AAA`? Then remove one current
+> bar for a still-held instrument and seal the changed bars under a new
+> `snapshot_id`. A feed gap must not become an accidental liquidation;
+> start from holdings and change only the positions your rule intends to
+> change.
+>
+> Expected result: `ctx$hold()` retains the nonzero `AAA` position.
+> Replacing it with a member-only zero vector requests an exit, but with
+> no observed execution bar that request cannot fill and does not become a
+> standing order.
 
-</div>
-
-<div class="ledgr-callout ledgr-callout-tip">
-
-**Try it: preserve a held nonmember**
-
-At the January 13 pulse, compare `ctx$hold()` with a target built only
-from `ctx$members`. Which one preserves `AAA`? Then remove one current
-bar for a still-held instrument and seal the changed bars under a new
-`snapshot_id`. A feed gap must not become an accidental liquidation;
-start from holdings and change only the positions your rule intends to
-change.
-
-Expected result: `ctx$hold()` retains the nonzero `AAA` position.
-Replacing it with a member-only zero vector requests an exit, but with
-no observed execution bar that request cannot fill and does not become a
-standing order.
-
-</div>
 
 <div id="fig-timeline">
 
@@ -953,6 +947,8 @@ point_in_time
 #> Total Return:                      -14.07%
 #> Max Drawdown:                      -18.90%
 #> Closed Trades:                     0
+#> Sizing coverage (pooled):          99.71%
+#> Final actual invested exposure:    92.39%
 #> Strategy schedule: explicit dates (2)
 #> Decision pulses: 2; scheduled skips: 8
 #> Metric Calendar:                   US equity daily (default) (252 days/year * 1 bars/day = 252 bars/year)
@@ -1003,20 +999,19 @@ that holding paid nothing. It is a bound for the long-only case, not a
 corrected return: Sharpe ratio and drawdown still follow the assumed
 path.
 
-<div class="ledgr-callout ledgr-callout-important">
+> [!IMPORTANT]
+>
+> ### Frozen equity is an estimate
+>
+> During a freeze, cash, quantity and the ledger stay exact; the equity
+> number does not. It assumes the last close still holds. If the holding
+> later trades again, the whole price move lands on the session it
+> resumes, so the endpoint return converges, provided the carried mark
+> changed no decision in between, but the path statistics stay distorted.
+> A run that ends with a holding still frozen is a complete run built on a
+> stated assumption, which is why every result surface carries
+> `valuation_state`.
 
-**Frozen equity is an estimate**
-
-During a freeze, cash, quantity and the ledger stay exact; the equity
-number does not. It assumes the last close still holds. If the holding
-later trades again, the whole price move lands on the session it
-resumes, so the endpoint return converges, provided the carried mark
-changed no decision in between, but the path statistics stay distorted.
-A run that ends with a holding still frozen is a complete run built on a
-stated assumption, which is why every result surface carries
-`valuation_state`.
-
-</div>
 
 If you would rather have no number than an assumed one, say so:
 `ledgr_valuation_stale(max_sessions = 2, exhausted = "refuse")` stops
@@ -1030,20 +1025,19 @@ order-management behaviour, and general imputation are outside this
 availability surface. Cash distributions are modelled, as
 `vignette("corporate-action-cash", package = "ledgr")` shows.
 
-<div class="ledgr-callout ledgr-callout-tip">
+> [!TIP]
+>
+> ### Try it: move the valuation boundary
+>
+> Rebuild `point_in_time_experiment` with
+> `ledgr_valuation_stale(max_sessions = 1)`, use a new `run_id`, and rerun
+> it. Predict first: does freezing start earlier, later, or on the same
+> session? Then compare `frozen_instrument_sessions` in
+> `ledgr_valuation_summary()`. Finally add `exhausted = "refuse"` and
+> compare `achieved_end_utc` with the frozen run’s. One fewer permitted
+> stale session moves the boundary. It does not change when `AAA` was
+> delisted.
 
-**Try it: move the valuation boundary**
-
-Rebuild `point_in_time_experiment` with
-`ledgr_valuation_stale(max_sessions = 1)`, use a new `run_id`, and rerun
-it. Predict first: does freezing start earlier, later, or on the same
-session? Then compare `frozen_instrument_sessions` in
-`ledgr_valuation_summary()`. Finally add `exhausted = "refuse"` and
-compare `achieved_end_utc` with the frozen run’s. One fewer permitted
-stale session moves the boundary. It does not change when `AAA` was
-delisted.
-
-</div>
 
 ## Telling ledgr What Happened To AAA
 
@@ -1145,6 +1139,8 @@ written_off
 #> Total Return:                      -33.87%
 #> Max Drawdown:                      -37.80%
 #> Closed Trades:                     0
+#> Sizing coverage (pooled):          99.71%
+#> Final actual invested exposure:    90.11%
 #> Strategy schedule: explicit dates (2)
 #> Decision pulses: 2; scheduled skips: 8
 #> Metric Calendar:                   US equity daily (default) (252 days/year * 1 bars/day = 252 bars/year)
@@ -1294,28 +1290,27 @@ bars while the expected session stays on the calendar. For that
 workflow, read
 `vignette("missing-data-and-sessions", package = "ledgr")`.
 
-<div class="ledgr-callout ledgr-callout-tip">
+> [!TIP]
+>
+> ### Try it: spend the whole account
+>
+> The snapshot above has been closed, so first point `snapshot` at the
+> reopened handle with `snapshot <- reopened_snapshot`, then call
+> `universe_experiment(c("BBB"))`. Rerun the survivor experiment with
+> `params = list(invested = 1)` and a new `run_id`. Predict first: does
+> its single target fill? Sizing uses the January 6 close of 50, so the
+> whole account asks for 200 shares, but execution happens at the January
+> 7 open where `BBB` costs 51 and those shares now cost 10,200. Check
+> `ledgr_results(run, "diagnostics")` for the execution row and its reason
+> code.
+>
+> Then try the same on `point_in_time`. Its two targets cost 9,700 at that
+> same opening and both fill, because `AAA` fell overnight while `BBB`
+> rose. Full allocation is not what rejects an order; the overnight move
+> against you is. This is the availability-aware execution outcome in this
+> experiment, not a universal statement about every ledgr path or future
+> broker policy.
 
-**Try it: spend the whole account**
-
-The snapshot above has been closed, so first point `snapshot` at the
-reopened handle with `snapshot <- reopened_snapshot`, then call
-`universe_experiment(c("BBB"))`. Rerun the survivor experiment with
-`params = list(invested = 1)` and a new `run_id`. Predict first: does
-its single target fill? Sizing uses the January 6 close of 50, so the
-whole account asks for 200 shares, but execution happens at the January
-7 open where `BBB` costs 51 and those shares now cost 10,200. Check
-`ledgr_results(run, "diagnostics")` for the execution row and its reason
-code.
-
-Then try the same on `point_in_time`. Its two targets cost 9,700 at that
-same opening and both fill, because `AAA` fell overnight while `BBB`
-rose. Full allocation is not what rejects an order; the overnight move
-against you is. This is the availability-aware execution outcome in this
-experiment, not a universal statement about every ledgr path or future
-broker policy.
-
-</div>
 
 ## Where This Fits
 
@@ -1374,18 +1369,17 @@ their checks remain omitted. The gap shown here belongs to one synthetic
 example chosen to make the mechanism legible; it is not an estimate of
 survivorship bias in any real index.
 
-<div class="ledgr-callout ledgr-callout-warning">
+> [!WARNING]
+>
+> ### A carried price is not a missing price
+>
+> Freezing starts only when a bar is absent. Halts and untraded sessions
+> that a data source encodes as zero-volume bars carrying the previous
+> close, as the reference Sharadar data does, are still read as observed
+> prices: they can fill and they bypass valuation ageing and freezing. If
+> your source fills untraded sessions that way, remove those rows or mark
+> the instrument halted with a trading-status fact before you seal.
 
-**A carried price is not a missing price**
-
-Freezing starts only when a bar is absent. Halts and untraded sessions
-that a data source encodes as zero-volume bars carrying the previous
-close, as the reference Sharadar data does, are still read as observed
-prices: they can fill and they bypass valuation ageing and freezing. If
-your source fills untraded sessions that way, remove those rows or mark
-the instrument halted with a trading-status fact before you seal.
-
-</div>
 
 For sealing details, read
 `vignette("data-input-and-snapshots", package = "ledgr")`. For execution

@@ -143,9 +143,11 @@ exp
     Universe:    2 instruments
     Features:    2 mapped
     Opening:     cash=10000, positions=0
-    Mode:        audit_log
+    Costs:       supplied; ledgr cost model: zero cost (hash 4011132b5979)
+    Clock:       bar_native
     Price basis: <undeclared>
     Metrics:     US equity daily (default) (252 days/year * 1 bars/day = 252 bars/year)
+    Strategy schedule: every pulse
 
 The strategy function itself does not change across candidates. At each
 pulse, ledgr calls the same `function(ctx, params)`: `ctx` contains the
@@ -167,10 +169,10 @@ code stays fixed while feature parameters vary.
 
 An **active alias** is a stable strategy-facing feature name whose
 concrete indicator can vary by candidate. The strategy can keep reading
-`ctx$fast` and `ctx$slow` even when one candidate uses
-SMA(5) and SMA(20) and another candidate uses SMA(10) and SMA(40). The
-alias is the strategy-facing contract. The concrete feature IDs and
-fingerprints are provenance.
+`ctx$fast` and `ctx$slow` even when one candidate uses SMA(5) and
+SMA(20) and another candidate uses SMA(10) and SMA(40). The alias is the
+strategy-facing contract. The concrete feature IDs and fingerprints are
+provenance.
 
 Feature parameters vary the knobs exposed by a feature constructor. For
 `ledgr_ind_sma()`, the knob is `n`, the moving-average window. For
@@ -360,7 +362,7 @@ sweep <- ledgr_sweep(
 sweep
 ```
 
-    # ledgr sweep -- sweep_22261a7c7fc7e3a8
+    # ledgr sweep -- sweep_954b2260850a7f4c
     # A tibble: 16 x 10
        strategy_params           feature_params candidate_id candidate_row status sharpe_ratio
        <chr>                     <chr>          <chr>                <int> <chr>         <dbl>
@@ -391,7 +393,7 @@ sweep
     # i Metric context hash: 794b69bd7f9c704447d4b0208b8420cdf132ec7bd6582eaa037bf1066133c1bb.
     # i Saved artifact: not saved.
     # i Rows are printed in their current table order; rank or arrange explicitly before selecting candidates.
-    # i Hidden columns (24): completion_json, stop_reason, affected_instrument_ids, valuation_state, frozen_instrument_sessions, max_frozen_equity_weight, frozen_at_end_value, assumed_terminal_outcomes, final_equity, annualized_return, volatility, win_rate, avg_trade, time_in_market, error_class, error_msg, params, warnings, feature_fingerprints, risk_chain_hash, provenance, t_engine, t_results, t_fills_extract
+    # i Hidden columns (25): completion_json, stop_reason, affected_instrument_ids, valuation_state, frozen_instrument_sessions, max_frozen_equity_weight, frozen_at_end_value, assumed_terminal_outcomes, final_equity, annualized_return, volatility, win_rate, avg_trade, time_in_market, error_class, error_msg, params, warnings, diagnostics, feature_fingerprints, risk_chain_hash, provenance, t_engine, t_results, t_fills_extract
 
 ``` r
 candidate_table <- bind_cols(
@@ -472,14 +474,14 @@ retained_long |>
     # A tibble: 8 x 5
       sweep_id               candidate_id             ts_utc              equity period_return
       <chr>                  <chr>                    <dttm>               <dbl>         <dbl>
-    1 sweep_891dc08c997a9d8e feature_9a29b31dae19/st~ 2019-01-01 00:00:00  10000            NA
-    2 sweep_891dc08c997a9d8e feature_9a29b31dae19/st~ 2019-01-02 00:00:00  10000             0
-    3 sweep_891dc08c997a9d8e feature_9a29b31dae19/st~ 2019-01-03 00:00:00  10000             0
-    4 sweep_891dc08c997a9d8e feature_9a29b31dae19/st~ 2019-01-04 00:00:00  10000             0
-    5 sweep_891dc08c997a9d8e feature_9a29b31dae19/st~ 2019-01-07 00:00:00  10000             0
-    6 sweep_891dc08c997a9d8e feature_9a29b31dae19/st~ 2019-01-08 00:00:00  10000             0
-    7 sweep_891dc08c997a9d8e feature_9a29b31dae19/st~ 2019-01-09 00:00:00  10000             0
-    8 sweep_891dc08c997a9d8e feature_9a29b31dae19/st~ 2019-01-10 00:00:00  10000             0
+    1 sweep_44191e91b91d794c feature_9a29b31dae19/st~ 2019-01-01 00:00:00  10000            NA
+    2 sweep_44191e91b91d794c feature_9a29b31dae19/st~ 2019-01-02 00:00:00  10000             0
+    3 sweep_44191e91b91d794c feature_9a29b31dae19/st~ 2019-01-03 00:00:00  10000             0
+    4 sweep_44191e91b91d794c feature_9a29b31dae19/st~ 2019-01-04 00:00:00  10000             0
+    5 sweep_44191e91b91d794c feature_9a29b31dae19/st~ 2019-01-07 00:00:00  10000             0
+    6 sweep_44191e91b91d794c feature_9a29b31dae19/st~ 2019-01-08 00:00:00  10000             0
+    7 sweep_44191e91b91d794c feature_9a29b31dae19/st~ 2019-01-09 00:00:00  10000             0
+    8 sweep_44191e91b91d794c feature_9a29b31dae19/st~ 2019-01-10 00:00:00  10000             0
 
 Each `candidate_id` here is a row of `candidate_table` above, which
 lists the parameters that produced it.
@@ -566,7 +568,7 @@ ledgr_sweep_list(snapshot)
     # A tibble: 1 x 8
       sweep_id           created_at_utc      sweep_schema_version n_candidates n_completed
       <chr>              <dttm>                             <int>        <int>       <int>
-    1 sma_retained_sweep 2026-10-26 21:30:15                    6           16          16
+    1 sma_retained_sweep 2026-11-28 22:00:25                    6           16          16
     # i 3 more variables: retention_returns <chr>, retention_trades <chr>, note <chr>
 
     # i Open one saved sweep with ledgr_sweep_open(snapshot, sweep_id).
@@ -593,7 +595,7 @@ ledgr_sweep_info(reopened_sweep)
     Feature Union:     8dcc07d45aaa9cfcc74ef1d6cd33e51cae4af2cc1c06b345152c443ae5c303dc
 
     Saved artifact
-    Created At:        2026-10-26 21:30:15.43301
+    Created At:        2026-11-28 22:00:25.377939
     Schema Version:    6
     Engine Version:    0.2.2
     Note:              Exploratory SMA sweep with retained return series.
@@ -892,8 +894,37 @@ summary(promoted_run)
     Exposure:
       Time in Market:      63.57%
 
+    Sizing Evidence:
+      Decision clock:                    accepted decision mark
+      Currency:                          USD
+      Aggregation:                       exposure-weighted across priced sizing rows
+      Evidenced decisions (may overlap): 0
+      Decisions with unavailable intent: 129
+      Decisions with no sizing instruction: 0
+      Rounded-to-zero instructions:      0
+      Coverage (pooled):                 N/A
+      Coverage (minimum decision):       N/A
+      Coverage (last decision):          N/A
+      Final actual invested exposure:    0.00% (final valued pulse)
+      Decision-exposure diagnostics (cross-decision sums; not portfolio exposure or P&L):
+        Requested value:                 NA
+        Post-guard pre-floor value:       NA
+        Rounded value:                   NA
+        Rounding difference:             NA
+
     Execution Evidence:
+      Execution Clock:      bar_native
       Fill Timing:         dense_bar_timestamp
+
+    Completion Evidence:
+      Status:           DONE
+      Requested Window: 2019-01-01T00:00:00Z to 2019-06-28T00:00:00Z
+      Achieved Window:  2019-01-01T00:00:00Z to 2019-06-28T00:00:00Z
+      Stop Reason:      none
+      Last Fully Valued: 2019-06-28T00:00:00Z
+      Last Executed:    2019-06-04T00:00:00Z
+      Performance:       complete
+      Affected IDs:      none recorded
 
     Corporate-Action Evidence:
     Economic events: NOT SUPPLIED - returns may omit distributions
@@ -927,16 +958,13 @@ ledgr_run_list(snapshot)
 ```
 
     # ledgr run list
-    # A tibble: 1 x 11
+    # A tibble: 1 x 10
       run_id                      label tags  status final_equity total_return
       <chr>                       <chr> <chr> <chr>         <dbl> <chr>
     1 workflow_promoted_candidate <NA>  <NA>  DONE         10225. +2.3%
-      complete_performance achieved_end_utc valuation_state execution_mode
-      <lgl>                <dttm>           <chr>           <chr>
-    1 NA                   NA               <NA>            audit_log
-      reproducibility_level
-      <chr>
-    1 tier_1
+      complete_performance achieved_end_utc    valuation_state reproducibility_level
+      <lgl>                <dttm>              <chr>           <chr>
+    1 TRUE                 2019-06-28 00:00:00 current         tier_1
 
     # i 1 runs attempted: 1 done, 0 incomplete, 0 failed.
     # i INCOMPLETE metrics describe the achieved prefix only.
@@ -953,11 +981,15 @@ reopened
 
     Run ID:                            workflow_promoted_candidate
     Period:                            2019-01-01 to 2019-06-28
+    Execution Clock:                   bar_native
     Opening Cash:                      $10000.00
     Final Equity:                      $10225.14
     Total Return:                      2.25%
     Max Drawdown:                      -0.64%
     Closed Trades:                     3
+    Sizing coverage (pooled):          N/A
+    Final actual invested exposure:    0.00%
+    Sizing intent coverage:            unavailable (raw quantity targets)
     Metric Calendar:                   US equity daily (default) (252 days/year * 1 bars/day = 252 bars/year)
 
     Economic events: NOT SUPPLIED - returns may omit distributions

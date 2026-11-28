@@ -69,9 +69,11 @@ ledgr calls the one-argument form with a bounded historical window
 ending at the current bar. When the function declares a second argument,
 ledgr also supplies the indicator’s deterministic `params`. Before
 `stable_after`, ledgr returns `NA_real_` for that feature. After warmup,
-the scalar result must be one finite numeric value. Put configuration in
-`params` so it is part of feature identity; use the two-argument form
-when the calculation needs that configuration.
+the scalar result must be one numeric value: a finite number, or
+`NA_real_` when the indicator is undefined at that bar. `NaN` and
+infinite values are errors. Put configuration in `params` so it is part
+of feature identity; use the two-argument form when the calculation
+needs that configuration.
 
 This path is easy to reason about because the function receives only
 historical rows up to the current decision point. It is the right first
@@ -131,7 +133,9 @@ The `series_fn(bars, params)` contract is strict:
 - the return length must equal `nrow(bars)`;
 - output position `i` belongs to input row `i`;
 - warmup rows before `stable_after` are normalized to `NA_real_`;
-- post-warmup `NA`, `NaN`, and infinite values are errors.
+- post-warmup `NA_real_` marks a bar where the indicator is undefined,
+  as in the scalar form;
+- post-warmup `NaN` and infinite values are errors.
 
 The example uses `sides = 1`, so row `i` is computed from row `i` and
 earlier rows only. That is the causal alignment a vectorized feature
@@ -174,8 +178,11 @@ treats rows before `stable_after` as warmup and exposes them as
 `NA_real_`. `stable_after` is the first valid row, not a promise that a
 recursive indicator has converged.
 
-Warmup `NA` is expected. Post-warmup `NA`, `NaN`, or infinite values
-mean the feature did not satisfy its contract.
+Warmup `NA` is expected. After warmup, `NA` says the indicator is
+undefined at that bar: the strategy reads `NA`, and the history evidence
+reports the cell as `calculation_non_finite` rather than refusing the
+run. `NaN` or infinite values mean the feature did not satisfy its
+contract, and preparation refuses them.
 
 ## Fingerprints
 
@@ -295,10 +302,10 @@ ledgr_feature_id(features)
 #> [1] "range_3"
 ```
 
-Inside the strategy, `ctx[["range_3"]]` reads the
-exact feature ID for the whole decision axis in one call. Unknown IDs
-fail loudly; warmup for a known feature is `NA_real_`, which
-`missing = "exclude"` leaves unselected.
+Inside the strategy, `ctx[["range_3"]]` reads the exact feature ID for
+the whole decision axis in one call. Unknown IDs fail loudly; warmup for
+a known feature is `NA_real_`, which `missing = "exclude"` leaves
+unselected.
 
 Run the experiment and inspect the event-derived result tables just as
 you would for built-in indicators:
@@ -322,11 +329,15 @@ custom_bt
 #>
 #> Run ID:                            custom-indicators-run
 #> Period:                            2019-01-01 to 2019-02-28
+#> Execution Clock:                   bar_native
 #> Opening Cash:                      $10000.00
 #> Final Equity:                      $10054.88
 #> Total Return:                      0.55%
 #> Max Drawdown:                      -0.65%
 #> Closed Trades:                     11
+#> Sizing coverage (pooled):          N/A
+#> Final actual invested exposure:    6.66%
+#> Sizing intent coverage:            unavailable (raw quantity targets)
 #> Metric Calendar:                   US equity daily (default) (252 days/year * 1 bars/day = 252 bars/year)
 #>
 #> Economic events: NOT SUPPLIED - returns may omit distributions
