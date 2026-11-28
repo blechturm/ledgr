@@ -1,0 +1,1 @@
+CHECK PASSED: the test-suite populations agree; every compared call, kernel stream step and opening-import and terminal-disposition step is identical to the pin's with debug off and on; every mutation fails parity; the kernel calls only its own functions and the shared validators

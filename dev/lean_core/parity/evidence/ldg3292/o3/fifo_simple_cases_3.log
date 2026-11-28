@@ -1,0 +1,44 @@
+                    case debug simple_expected simple_taken pin_refused
+             empty_block     0           FALSE        FALSE       FALSE
+  open_flat_capacity_one     0            TRUE         TRUE       FALSE
+ open_flat_capacity_zero     0           FALSE        FALSE       FALSE
+        close_exact_long     0            TRUE         TRUE       FALSE
+       close_exact_short     0            TRUE         TRUE       FALSE
+           close_partial     0           FALSE        FALSE       FALSE
+           close_through     0           FALSE        FALSE       FALSE
+             add_to_long     0           FALSE        FALSE       FALSE
+           two_live_lots     0           FALSE        FALSE       FALSE
+           sell_then_buy     0            TRUE         TRUE       FALSE
+           buy_then_sell     0            TRUE         TRUE       FALSE
+      one_row_not_simple     0           FALSE        FALSE       FALSE
+     close_one_ulp_short     0           FALSE        FALSE       FALSE
+      close_one_ulp_over     0           FALSE        FALSE       FALSE
+      basis_dust_snapped     0            TRUE         TRUE       FALSE
+             fee_on_both     0            TRUE         TRUE       FALSE
+    flat_with_cached_net     0           FALSE        FALSE       FALSE
+           open_overflow     0           FALSE        FALSE        TRUE
+          close_overflow     0           FALSE        FALSE        TRUE
+           invalid_price     0              NA           NA        TRUE
+   position_outside_axis     0           FALSE        FALSE        TRUE
+ identical   ok
+      TRUE TRUE
+      TRUE TRUE
+      TRUE TRUE
+      TRUE TRUE
+      TRUE TRUE
+      TRUE TRUE
+      TRUE TRUE
+      TRUE TRUE
+      TRUE TRUE
+      TRUE TRUE
+      TRUE TRUE
+      TRUE TRUE
+      TRUE TRUE
+      TRUE TRUE
+      TRUE TRUE
+      TRUE TRUE
+      TRUE TRUE
+      TRUE TRUE
+      TRUE TRUE
+      TRUE TRUE
+      TRUE TRUE
