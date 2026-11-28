@@ -248,3 +248,39 @@ ledgr_run_compiled_spot_fifo_batch <- function(run_id,
   batch$next_event_seq <- as.integer(batch$next_event_seq[[1]])
   batch
 }
+
+# The candidate lot block of a pulse's fills (Synthesis 3.5): one typed fill
+# operation over the whole batch, whose instruments are distinct (V-fill), so
+# the batch is one conflict-free block; the input book is not modified.
+# Returns the operation's `book` and `applied` rows, or, when it refuses,
+# `failed` (the earliest failing fill) and that fill's own `error`, as the
+# per-fill application raised it. Row j's outcome depends only on its own
+# instrument and on rows before it (the ordered aggregate scan), so a prefix
+# of the batch fails exactly when it contains a failing row. On the refusal
+# path only, the shortest failing prefix is bisected, one block per step.
+ledgr_fold_fill_candidate <- function(book, fill) {
+  prefix <- function(m) {
+    j <- seq_len(m)
+    tryCatch(
+      ledgr_lot_fill(book, fill$pos[j], fill$side[j], fill$qty[j], fill$price[j], fill$fee[j]),
+      error = identity
+    )
+  }
+  n <- length(fill$k)
+  out <- prefix(n)
+  if (!inherits(out, "error")) return(out)
+  error <- out
+  ok <- 0L
+  failed <- n
+  while (failed - ok > 1L) {
+    mid <- (ok + failed) %/% 2L
+    out <- prefix(mid)
+    if (inherits(out, "error")) {
+      failed <- mid
+      error <- out
+    } else {
+      ok <- mid
+    }
+  }
+  list(failed = failed, error = error)
+}

@@ -378,35 +378,15 @@ ledgr_history_substrate_fold_reader <- function(substrate,
       class = c("ledgr_history_outside_axis", "ledgr_invalid_fold_execution")
     )
   }
-  reads <- 0L
+  # The mapped columns and the history-view service (holistic A H5): the
+  # stages read the prepared planes by index, so no bar packet is built.
   list(
     pulse_columns = as.integer(pulse_columns),
-    bars = function(pulse_idx) {
-      reads <<- reads + 1L
-      pulse_idx <- as.integer(pulse_idx)
-      current <- ledgr_history_substrate_bar_packet(
-        substrate, pulse_columns[[pulse_idx]]
-      )
-      # The final pulse of a continued carry window executes at the next
-      # prepared session's open, which lies beyond the fold's own pulses.
-      next_column <- if (pulse_idx < length(pulse_columns)) {
-        pulse_columns[[pulse_idx + 1L]]
-      } else {
-        pulse_columns[[pulse_idx]] + 1L
-      }
-      next_packet <- if (next_column <= length(substrate$axis)) {
-        ledgr_history_substrate_bar_packet(substrate, next_column)
-      } else {
-        NULL
-      }
-      list(current = current, next_bar = next_packet)
-    },
     # The cutoff-bound history view P2 places on the strategy context. It
     # records only the pulse column; values are read when a strategy asks.
     view = function(pulse_idx) {
       ledgr_history_view(service, pulse_columns[[as.integer(pulse_idx)]])
-    },
-    stats = function() list(reads = reads)
+    }
   )
 }
 

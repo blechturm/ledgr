@@ -564,7 +564,7 @@ ledgr_run_fold_impl <- function(config,
   processed <- 0L
   total_pulses <- length(pulses) - start_idx + 1L
   if (total_pulses < 0) total_pulses <- 0L
-  telemetry_stride <- ledgr_run_prepare_telemetry_stride(control)
+  telemetry_stride <- 0L   # LR-27: sampled fold telemetry retired; the control itself retires in LDG-3289
   pulse_limit <- total_pulses
   if (is.finite(max_pulses)) {
     pulse_limit <- min(pulse_limit, as.integer(max_pulses))

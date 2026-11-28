@@ -205,10 +205,6 @@ ledgr_plan_pulse <- function(context_pos, target_qty, position, actionable_k, me
     effects$cash_delta >= 0 & !blocked
   scan <- ledgr_plan_affordability(effects$cash_delta, blocked, generator,
     instrument_ids[pos[candidates]], cash, ledgr_plan_id_perm(instrument_ids), pos[candidates])
-  if (.ledgr_debug && !identical(scan, ledgr_plan_affordability(effects$cash_delta, blocked, generator,
-                                                               instrument_ids[pos[candidates]], cash))) {
-    rlang::abort("Lean P3 affordability scan differs from the pin's.", class = "ledgr_internal_error")
-  }
   fills <- candidates[scan$accepted]
   late <- candidates[!scan$accepted]
 
@@ -227,3 +223,37 @@ ledgr_plan_pulse <- function(context_pos, target_qty, position, actionable_k, me
 
 
 
+
+# P3's event-kind gate (before any mutation): a plan with fills declares
+# FILL; canonical R accounting executes only `canonical_event_kinds`.
+ledgr_fold_plan_event_kinds <- function(plan, canonical_event_kinds = NULL) {
+  kinds <- unique(plan$economic_event_kinds)
+  if (length(plan$fill$k) > 0L && !1L %in% kinds) {
+    rlang::abort(
+      "A pulse plan containing fills must declare the FILL economic-event kind.",
+      class = c("ledgr_invalid_pulse_plan", "ledgr_invalid_fold_execution")
+    )
+  }
+  if (!is.null(canonical_event_kinds)) {
+    unsupported <- setdiff(kinds, canonical_event_kinds)
+    if (length(unsupported) > 0L) {
+      rlang::abort(
+        paste0(
+          "Canonical R accounting cannot execute pulse-plan economic event ",
+          "kind(s): ", paste(ledgr_plan_kind_text(unsupported), collapse = ", "), "."
+        ),
+        class = c("ledgr_invalid_pulse_plan", "ledgr_invalid_fold_execution")
+      )
+    }
+  }
+  ledgr_plan_kind_text(kinds)
+}
+
+# The economic event kinds as their tokens; a code outside the dictionary
+# shows as its number.
+ledgr_plan_kind_text <- function(kinds) {
+  out <- as.character(kinds)
+  known <- kinds %in% seq_along(.ledgr_plan_kind_levels)
+  out[known] <- .ledgr_plan_kind_levels[kinds[known]]
+  out
+}

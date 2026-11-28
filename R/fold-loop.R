@@ -224,7 +224,7 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
   # The pulse context: the pin's class, raw-field order and lookup service,
   # filled directly from the prepared planes; on a marked run (`marks`) its
   # universe is the pulse's context, rows ctx_pos.
-  ledgr_pulse_context_build <- function(i, col, close, pv, positions_snapshot, view, counts, marks = NULL) {
+  pulse_context <- function(i, col, close, pv, positions_snapshot, view, counts, marks = NULL) {
     fv <- feature_fn(projection_idx[[i]], ctx_pos)
     r <- if (is.null(marks)) TRUE else ctx_pos
     u <- if (is.null(marks)) ids else marks$cids
@@ -243,17 +243,11 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
       cache = new.env(parent = emptyenv())), parent = emptyenv())
     lookup$build_counts <- counts$build
     lookup$preparation_counts <- counts$prep
-    helpers <- ledgr_pulse_context_helpers(lookup)
-    ctx <- list(
-      run_id = run_id, ts_utc = pulses_iso[[i]], universe = u, .positions = positions_snapshot,
-      cash = cash, equity = cash + pv, seed = seed,
+    ledgr_pulse_context_build(run_id, pulses_iso[[i]], u, lookup, positions_snapshot, cash, cash + pv,
+      ledgr_strategy_state_view(strategy_state), seed = seed,
       pulse_seed = if (is.null(pulse_seeds)) NULL else pulse_seeds[[i]],
-      state = ledgr_strategy_state_view(strategy_state), .safety_state = "GREEN", .schedule_query = schedule_fn(i),
-      members = if (is.null(marks)) members0 else marks$p2$members, .history = history_reader$view(i),
-      .pulse_lookup = lookup, flat = helpers$flat, hold = helpers$hold, .feature_vector = fv,
-      .notes = pulse_notes)
-    class(ctx) <- "ledgr_pulse_context"
-    ctx
+      members = if (is.null(marks)) members0 else marks$p2$members, schedule_query = schedule_fn(i),
+      history = history_reader$view(i), notes = pulse_notes, feature_vector = fv)
   }
   # Declared-state patch (checks.R, lean_state_apply): the field records
   # looked up once, the state's own names checked once (they change only by
@@ -396,7 +390,7 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
     } else {
       view <- marks$p2$view
     }
-    ctx <- ledgr_pulse_context_build(i, col, close, pv, positions_snapshot, view, counts, marks)
+    ctx <- pulse_context(i, col, close, pv, positions_snapshot, view, counts, marks)
     pulse_notes$sizing_skipped <- character()
     result <- tryCatch({
       live$cur_stage <- "strategy"

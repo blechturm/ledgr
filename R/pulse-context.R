@@ -1,3 +1,45 @@
+# The pulse context (deletion-readiness addendum 1 rule 4): the context the
+# fold builds on every pulse, and the one ledgr_pulse_context() builds for a
+# fixture. `lookup` is the pulse-local lookup environment (bars, positions,
+# availability, position facts, counters); the stored fields keep the fold's
+# raw order. With `projection`, the feature lookup and accessor are prepared
+# here from the projection's pulse `pulse_idx`, its `feature_ids` and the
+# active alias map, which is normalised (and refused) at entry; otherwise
+# `feature_vector` is the caller's prepared accessor, or none. NULL dot fields
+# (a fixture's schedule, history and notes) are left out.
+ledgr_pulse_context_build <- function(run_id, ts_utc, universe, lookup, positions, cash, equity, state,
+                                      seed = NULL, pulse_seed = NULL, members = universe,
+                                      safety_state = "GREEN", schedule_query = NULL, history = NULL,
+                                      notes = NULL, feature_vector = NULL, projection = NULL,
+                                      pulse_idx = NULL, feature_ids = NULL, active_alias_map = NULL) {
+  if (!is.null(projection)) {
+    active_alias_map <- ledgr_normalize_alias_map(active_alias_map)
+    prepared <- ledgr_projection_feature_lookup_state(projection, feature_ids = feature_ids,
+      universe = universe, active_alias_map = active_alias_map)
+    feature_vector <- ledgr_projection_feature_vector_accessor(projection, pulse_idx,
+      feature_ids = feature_ids, prepared = prepared)
+    lookup$feature_lookup <- prepared
+    lookup$feature_vector <- feature_vector
+    lookup$projection_idx <- as.integer(pulse_idx)
+    lookup$readable_feature_names <- prepared$readable_names
+  }
+  helpers <- ledgr_pulse_context_helpers(lookup)
+  ctx <- list(
+    run_id = run_id, ts_utc = ts_utc, universe = universe, .positions = positions,
+    cash = cash, equity = equity, seed = seed, pulse_seed = pulse_seed, state = state,
+    .safety_state = safety_state, .schedule_query = schedule_query, members = members,
+    .history = history, .pulse_lookup = lookup, flat = helpers$flat, hold = helpers$hold,
+    .feature_vector = feature_vector, .notes = notes)
+  drop <- c(is.null(schedule_query), is.null(history), is.null(feature_vector), is.null(notes))
+  if (any(drop)) ctx <- ctx[setdiff(names(ctx), c(".schedule_query", ".history", ".feature_vector", ".notes")[drop])]
+  class(ctx) <- "ledgr_pulse_context"
+  ctx
+}
+
+# A pulse context built by hand (tests and fixtures), on the fold's builder
+# (deletion-readiness addendum 1 rule 4). The fixture's lookup comes from the
+# lookup helpers, with their refusals: `bars` and `features` as tables keyed
+# by instrument, `positions` named by instrument.
 ledgr_pulse_context <- function(run_id,
                                 ts_utc,
                                 universe,
@@ -10,28 +52,15 @@ ledgr_pulse_context <- function(run_id,
                                 pulse_seed = NULL,
                                 state = ledgr_strategy_state_view(list()),
                                 safety_state = "GREEN") {
-  ctx <- list(
-    run_id = run_id,
-    ts_utc = ledgr_normalize_ts_utc(ts_utc),
-    universe = universe,
-    .positions = positions,
-    cash = cash,
-    equity = equity,
-    seed = seed,
-    pulse_seed = pulse_seed,
-    state = state,
-    members = universe,
-    .safety_state = safety_state
-  )
-
-  class(ctx) <- "ledgr_pulse_context"
-  ctx <- ledgr_update_pulse_context_helpers(
-    ctx,
-    bars = bars,
-    features = features,
-    positions = positions,
-    universe = universe
-  )
+  ts_utc <- ledgr_normalize_ts_utc(ts_utc)
+  shell <- list(run_id = run_id, ts_utc = ts_utc, universe = universe, .positions = positions)
+  class(shell) <- "ledgr_pulse_context"
+  shell <- ledgr_ensure_pulse_context_accessors(shell)
+  shell <- ledgr_attach_feature_helpers(shell, features, universe = universe)
+  shell <- ledgr_refresh_pulse_context_lookup(shell, bars = bars, positions = positions, universe = universe)
+  raw <- unclass(shell)
+  ctx <- ledgr_pulse_context_build(run_id, ts_utc, universe, raw$.pulse_lookup, positions, cash, equity, state,
+    seed = seed, pulse_seed = pulse_seed, safety_state = safety_state, feature_vector = raw$.feature_vector)
   ledgr_validate_pulse_context(ctx)
   ctx
 }

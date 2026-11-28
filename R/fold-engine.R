@@ -162,30 +162,6 @@ ledgr_plan_refuse_inputs <- function(delta, open, epoch_valid, exec_ts, open_lab
   )
 }
 
-# P3's event-kind gate (before any mutation): a plan with fills declares
-# FILL; canonical R accounting executes only `canonical_event_kinds`.
-ledgr_fold_plan_event_kinds <- function(plan, canonical_event_kinds = NULL) {
-  kinds <- unique(plan$economic_event_kinds)
-  if (length(plan$fill$k) > 0L && !1L %in% kinds) {
-    rlang::abort(
-      "A pulse plan containing fills must declare the FILL economic-event kind.",
-      class = c("ledgr_invalid_pulse_plan", "ledgr_invalid_fold_execution")
-    )
-  }
-  if (!is.null(canonical_event_kinds)) {
-    unsupported <- setdiff(kinds, canonical_event_kinds)
-    if (length(unsupported) > 0L) {
-      rlang::abort(
-        paste0(
-          "Canonical R accounting cannot execute pulse-plan economic event ",
-          "kind(s): ", paste(ledgr_plan_kind_text(unsupported), collapse = ", "), "."
-        ),
-        class = c("ledgr_invalid_pulse_plan", "ledgr_invalid_fold_execution")
-      )
-    }
-  }
-  ledgr_plan_kind_text(kinds)
-}
 
 # E import boundary (Synthesis 3.1): opening or carried state into
 # the fold's typed state. Named or run-aligned positions become the unnamed
