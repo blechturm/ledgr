@@ -138,8 +138,8 @@ site without a disposition.
 One retirement had no accepted authority: the pin's equity capacity refusal
 ("Internal equity record exceeded its capacity."). Both cores size the
 equity record at one row per pulse and add at most one row per pulse, so no
-input can reach it. It is drafted as rules-ledger entry **LR-30**, for the
-maintainer's approval, on the pattern of LR-28.
+input can reach it. It is rules-ledger entry **LR-30**, approved by the
+maintainer on 2026-11-28 ("retire it"), on the pattern of LR-28.
 
 ## The frozen baseline and the successor checker
 

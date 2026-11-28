@@ -37,7 +37,7 @@ set(c("R/fold-carrier.R::ledgr_fold_diagnostic_segment#1", "R/fold-carrier.R::le
     "LR-17 (diagnostic segment and staging assertions); their subject, the old staging, is deleted (LR-28)")
 set("R/fold-carrier.R::ledgr_fold_staging_write#1", "retired", "internal", "LR-28 (staging capacity refusal retired)")
 set("R/fold-carrier.R::ledgr_fold_equity_append#1", "retired", "internal",
-    "LR-30 (drafted for the maintainer's approval): one equity row per pulse against a capacity of one row per pulse, in both cores",
+    "LR-30 (approved by the maintainer 2026-11-28): one equity row per pulse against a capacity of one row per pulse, in both cores",
     "none needed: unreachable by construction (lean loop.R P1, the one n_eq increment)")
 set(c("R/fold-engine.R::ledgr_fold_stage_decide#1", "R/fold-engine.R::ledgr_fold_stage_decide#2", "R/fold-engine.R::ledgr_fold_stage_decide#3"),
     "production_retained_elsewhere", "external", "the strategy return check at the callback boundary (pulse plumbing R1: external entry checked); lean P2 raises the same conditions",
