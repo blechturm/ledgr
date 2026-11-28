@@ -545,3 +545,45 @@ ledgr_test_hydrated_bars <- function(bars, instrument_ids, axis) {
   }
   structure(list(planes = planes, duplicate = duplicate, fetched = fetched), class = "ledgr_bars")
 }
+
+# A hand-built pulse context rebuilt on the fold's context builder,
+# ledgr_pulse_context_build() (amendment_ws48 (2); deletion-readiness
+# addendum 1 rule 4; LDG-3286 rows R035, R107, R222 to R225), composed as the
+# rebuilt ledgr_pulse_context() composes it: the context's feature helpers and
+# lookup refreshed with the given bars, features, positions and availability
+# view through the package's lookup helpers (with their refusals), then the
+# builder with the optional feature projection (projection, pulse index,
+# feature IDs, alias map) and context universe. It takes the inputs the deleted
+# ledgr_update_pulse_context_helpers() took.
+ledgr_test_context_build <- function(ctx,
+                                     bars = NULL,
+                                     features = NULL,
+                                     positions = ctx$.positions,
+                                     universe = ctx$universe,
+                                     projection = NULL,
+                                     pulse_idx = NULL,
+                                     feature_ids = NULL,
+                                     active_alias_map = NULL,
+                                     availability = NULL) {
+  ctx <- ledgr:::ledgr_ensure_pulse_context_accessors(ctx)
+  if (!is.null(features)) {
+    ctx <- ledgr:::ledgr_attach_feature_helpers(ctx, features, universe = universe)
+  }
+  ctx <- ledgr:::ledgr_refresh_pulse_context_lookup(
+    ctx,
+    bars = bars,
+    positions = positions,
+    universe = universe,
+    availability = availability
+  )
+  raw <- unclass(ctx)
+  safety_state <- if (is.null(raw$.safety_state)) "GREEN" else raw$.safety_state
+  ledgr:::ledgr_pulse_context_build(
+    raw$run_id, raw$ts_utc, universe, raw$.pulse_lookup, positions,
+    raw$cash, raw$equity, raw$state,
+    seed = raw$seed, pulse_seed = raw$pulse_seed, safety_state = safety_state,
+    feature_vector = raw$.feature_vector, projection = projection,
+    pulse_idx = pulse_idx, feature_ids = feature_ids,
+    active_alias_map = active_alias_map
+  )
+}

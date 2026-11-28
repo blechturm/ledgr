@@ -98,7 +98,7 @@ testthat::test_that("[LTB-0139] prepared feature accessors preserve calls and pr
     },
     .package = "ledgr"
   )
-  fast <- ledgr:::ledgr_update_pulse_context_helpers(
+  fast <- ledgr_test_context_build(
     context,
     projection = projection,
     pulse_idx = 1L,
@@ -134,10 +134,12 @@ testthat::test_that("[LTB-0139] prepared feature accessors preserve calls and pr
   )
   testthat::expect_identical(lookup_a$name_lookup, lookup_b$name_lookup)
   testthat::expect_identical(lookup_a$known_features, lookup_b$known_features)
-  fold_source <- paste(deparse(body(ledgr:::ledgr_fold_envelope)), collapse = "\n")
+  # LDG-3286 row R035: the plain envelope passes the shared name state into
+  # its one lookup preparation.
+  fold_source <- ledgr_test_candidate_source("ledgr_fold_envelope_plain")
   testthat::expect_match(
     fold_source,
-    "feature_name_state = availability_feature_name_state",
+    "ledgr_projection_feature_lookup_state(projection, feature_ids = def_ids, universe = ids, active_alias_map = active_alias_map, feature_name_state = feature_name_state)",
     fixed = TRUE
   )
 
@@ -166,7 +168,7 @@ testthat::test_that("[LTB-0139] prepared feature accessors preserve calls and pr
   testthat::expect_false(grepl("%in%", bundle_source, fixed = TRUE))
 
   testthat::expect_error(
-    ledgr:::ledgr_update_pulse_context_helpers(
+    ledgr_test_context_build(
       ledgr:::ledgr_pulse_context(
         "invalid-alias", pulse_ts, c("AAA", "BBB"), bars,
         cash = 1000, equity = 1000
@@ -444,12 +446,17 @@ testthat::test_that("[LTB-0189] availability folds prepare hashed feature lookup
     direct_equity$equity[[nrow(direct_equity)]]
   )
 
-  fold_source <- paste(deparse(body(ledgr:::ledgr_fold_envelope)), collapse = "\n")
-  testthat::expect_match(
-    fold_source,
-    "feature_lookup_state = availability_feature_lookup_state",
-    fixed = TRUE
+  # LDG-3286 row R036: E assigns the prepared lookup state once, and the
+  # context hands that one state to ledgr_pulse_context_build in its lookup.
+  fold_source <- ledgr_test_candidate_source("ledgr_fold_envelope_plain")
+  testthat::expect_identical(
+    lengths(regmatches(fold_source, gregexpr("feature_lookup_state <- ledgr_projection_feature_lookup_state(",
+                                             fold_source, fixed = TRUE))),
+    1L
   )
+  context_source <- ledgr_test_candidate_source("pulse_context")
+  testthat::expect_match(context_source, "feature_lookup = feature_lookup_state", fixed = TRUE)
+  testthat::expect_match(context_source, "ledgr_pulse_context_build(run_id, pulses_iso[[i]], u, lookup,", fixed = TRUE)
 })
 
 # ledgr-test-profile: review

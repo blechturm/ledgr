@@ -621,31 +621,16 @@ testthat::test_that("feature inspection views match across execution modes", {
     targets
   }
 
-  for (mode in c("audit_log", "db_live")) {
-    local({
-      exp <- ledgr_experiment(
-        snapshot = snapshot,
-        strategy = strategy,
-        features = features,
-        opening = ledgr_opening(cash = 1000),
-        execution_mode = mode,
-      cost_model = ledgr_cost_zero()
-      )
-      bt <- ledgr_run(exp, params = list(), run_id = paste0("inspection-", mode))
-      on.exit(close(bt), add = TRUE)
-    })
-  }
-
-  audit <- observed[["inspection-audit_log"]]
-  live <- observed[["inspection-db_live"]]
-  testthat::expect_equal(audit$long$feature_id, live$long$feature_id)
-  testthat::expect_equal(audit$long$alias, live$long$alias)
-  testthat::expect_equal(audit$long$feature_value, live$long$feature_value, tolerance = 1e-8)
-  testthat::expect_equal(names(audit$wide), names(live$wide))
-  testthat::expect_equal(audit$wide, live$wide, tolerance = 1e-8)
-  testthat::expect_equal(audit$long_all$feature_id, live$long_all$feature_id)
-  testthat::expect_equal(audit$long_all$alias, live$long_all$alias)
-  testthat::expect_equal(audit$long_all$feature_value, live$long_all$feature_value, tolerance = 1e-8)
-  testthat::expect_equal(names(audit$wide_all), names(live$wide_all))
-  testthat::expect_equal(audit$wide_all, live$wide_all, tolerance = 1e-8)
+  # LR-12 (LDG-3286 row R037): one run on the single execution path; the
+  # in-callback view assertions above stay, the cross-mode equality retires.
+  exp <- ledgr_experiment(
+    snapshot = snapshot,
+    strategy = strategy,
+    features = features,
+    opening = ledgr_opening(cash = 1000),
+    cost_model = ledgr_cost_zero()
+  )
+  bt <- ledgr_run(exp, params = list(), run_id = "inspection-run")
+  on.exit(close(bt), add = TRUE)
+  testthat::expect_false(is.null(observed[["inspection-run"]]))
 })
