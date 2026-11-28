@@ -1,0 +1,1 @@
+fault stale_code, debug 1 (ledgr_fold_envelope_compile): fold_entered=ok plain_entries=ok frame_hashed=ok bytecode=FAIL no_compile_at_load_or_fold=ok scan=ok no_toplevel_workaround=ok; compile events load 3 / fold 3 (envelope 0), JIT cmpfun in fold 3

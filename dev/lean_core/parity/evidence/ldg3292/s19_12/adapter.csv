@@ -1,0 +1,10 @@
+"mode","workload","tables","different","escaped","message","adapter_entries","as_expected","exit"
+"pass","crossover_3x40",16,0,FALSE,NA,3,TRUE,0
+"pass","s2_sizing_rebalance",16,0,FALSE,NA,3,TRUE,0
+"pass","s3_freeze_exit",16,0,FALSE,NA,3,TRUE,0
+"fault","crossover_3x40",1,NA,FALSE,"Invalid internal equity: `n` is not a used-row count within the capacity.",3,TRUE,0
+"fault","s2_sizing_rebalance",1,NA,FALSE,"Invalid internal equity: `n` is not a used-row count within the capacity.",3,TRUE,0
+"fault","s3_freeze_exit",1,NA,FALSE,"Invalid internal equity: `n` is not a used-row count within the capacity.",3,TRUE,0
+"fault_production","crossover_3x40",1,NA,FALSE,"Current equity evidence contains an out-of-calendar pulse.",0,TRUE,0
+"fault_production","s2_sizing_rebalance",1,NA,FALSE,"Current equity evidence contains an out-of-calendar pulse.",0,TRUE,0
+"fault_production","s3_freeze_exit",1,NA,FALSE,"Current equity evidence contains an out-of-calendar pulse.",0,TRUE,0
