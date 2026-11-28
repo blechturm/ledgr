@@ -1,0 +1,7 @@
+"row","file","desc","debug","expectations","passed","failed","skipped","error","verdict"
+"Real interrupts","test-run-continuity.R","[LTB-0202] a mid-loop interrupt restarts cleanly and an INCOMPLETE row is never rewritten",FALSE,11,11,0,0,FALSE,"PASS"
+"Real interrupts","test-pit-consistency.R","[LTB-0245] interrupted availability runs restart to what the uninterrupted run stores",FALSE,12,12,0,0,FALSE,"PASS"
+"Real interrupts","test-run-continuity-ii.R","[LTB-0205] an interrupted walk-forward restarts its test run on rerun",FALSE,9,9,0,0,FALSE,"PASS"
+"Real interrupts","test-walk-forward-orchestrator.R","walk-forward interrupt after a completed fold persists a partial session",FALSE,6,6,0,0,FALSE,"PASS"
+"Real interrupts","test-sweep-parallel.R","parallel task interruption discards partial results",FALSE,4,4,0,0,FALSE,"PASS"
+"Real interrupts","test-rng-isolation.R","wrapped exports restore the caller's RNG on setup failure and interrupt",FALSE,126,126,0,0,FALSE,"PASS"

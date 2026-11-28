@@ -21,5 +21,7 @@
   facts_state$hmax <- as.integer(max_events)","replace","the capacity hook retired; the statement holds max_events directly (seam seed 4.3)","",""
 "worker_capacity_lowered","1","R/fold-loop.R","ledgr_fold_envelope_plain","  capacity <- as.integer(max_events)","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
   capacity <- 1L","after","the capacity hook retired (seam seed 4.3)","",""
+"control_unreached","1","R/fold-loop.R","loop_publish","    if (.ledgr_debug && (anyNA(cs) || is.unsorted(cs) ||","    if (.ledgr_debug && { base::assign("".o6_reached"", TRUE, envir = .GlobalEnv); stop(""control: never reached with debug off"") }) NULL
+    if (.ledgr_debug && (anyNA(cs) || is.unsorted(cs) ||","replace","lean_loop_debug_packet (a class (b) comparator) is deleted (CW-11)","",""
 "worker_terminal_write","1","R/fold-loop.R","run_loop","    loop_publish()","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
     local({ con <- DBI::dbConnect(duckdb::duckdb(), tempfile(fileext = "".duckdb"")); DBI::dbExecute(con, ""CREATE TABLE o6_probe (x INTEGER)""); DBI::dbDisconnect(con, shutdown = TRUE) })","after","hooks$publish (the harness's publication seam) retired; the write follows the publication it wrapped","",""

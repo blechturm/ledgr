@@ -43,6 +43,16 @@ o6_bind <- function(defs, nsx) {
   invisible(TRUE)
 }
 
+# CW-12 (plan_parity.R's reason_levels_swapped, retargeted): the package's
+# rejection reason dictionary with its second and third levels swapped
+# (execution_bar_missing and insufficient_cash), a value binding, not an edit.
+if (identical(o6_mutation, "reason_levels_swapped")) {
+  lv <- get(".ledgr_plan_reason_levels", envir = ns)
+  unlockBinding(".ledgr_plan_reason_levels", ns); assign(".ledgr_plan_reason_levels", replace(lv, 2:3, lv[3:2]), envir = ns)
+  lockBinding(".ledgr_plan_reason_levels", ns)
+  cat("o6: mutation reason_levels_swapped installed: .ledgr_plan_reason_levels\n")
+  o6_mutation <- ""
+}
 if (nzchar(o6_mutation) || nzchar(o6_bound)) {
   if (!nzchar(o6_commit)) stop("o6: --commit= is required with --mutation or --bound", call. = FALSE)
   edit_env <- new.env()

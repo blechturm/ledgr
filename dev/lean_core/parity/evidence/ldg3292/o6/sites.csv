@@ -172,8 +172,8 @@
   DBI::dbExecute(scratch, ""CREATE TABLE probe (value INTEGER)"")
   stmt <- DBI::dbSendStatement(scratch, ""INSERT INTO probe VALUES (?)"")","anchor_missing","anchor matches 0 times; nearest line:     live$cur_ts <- ts","","^$"
 "control_wrong_store_path","store",2,"loop.R","lean_p4_apply","R/fold-loop.R","p4_apply","after","      last_executed <<- max(last_executed, fill$exec_ts, na.rm = TRUE)","      if (nf == n_fill) { base::assign("".o6_reached"", TRUE, envir = .GlobalEnv); if (FALSE) DBI::dbBind(stmt, list(7L)); DBI::dbExecute(scratch, ""INSERT INTO probe VALUES (3)"") }","ok","","","^$"
-"control_unreached","differ",1,"loop.R","lean_loop_debug_packet",NA,NA,"before","  full <- stats::setNames(pos, ids)","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
-  stop(""control: never reached with debug off"")","function_missing","no new name for lean_loop_debug_packet","",""
+"control_unreached","differ",1,"loop.R","lean_loop_debug_packet","R/fold-loop.R","loop_publish","replace","    if (.ledgr_debug && (anyNA(cs) || is.unsorted(cs) ||","    if (.ledgr_debug && { base::assign("".o6_reached"", TRUE, envir = .GlobalEnv); stop(""control: never reached with debug off"") }) NULL
+    if (.ledgr_debug && (anyNA(cs) || is.unsorted(cs) ||","reanchored","lean_loop_debug_packet (a class (b) comparator) is deleted (CW-11)","",""
 "feat_value_perturbed","differ",1,"loop.R","feature_fn","R/fold-loop.R","feature_fn","replace","      as.numeric(mat[, pidx])[cp]","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
       v <- as.numeric(mat[, pidx])[cp]
       k <- which(is.finite(v) & v != 0)

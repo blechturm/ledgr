@@ -54,8 +54,11 @@ if (nzchar(dv$extra)) {
   ex$disposition[ex$disposition == "extra:NA"] <- "extra:unaffected"
   run <- rbind(if (nzchar(dv$only)) run else run[0, ], ex[, names(run)])
 }
-unsited <- unique(run$mutation[!run$mutation %in% names(sited)[sited]])
-run <- run[run$mutation %in% names(sited)[sited], ]
+# value-binding faults (o6_mutate.R) have no edit sites; their reach is read
+# from the record (CW-12: a rejection carrying one of the swapped levels)
+value_faults <- "reason_levels_swapped"
+unsited <- unique(run$mutation[!run$mutation %in% c(names(sited)[sited], value_faults)])
+run <- run[run$mutation %in% c(names(sited)[sited], value_faults), ]
 dir.create(dv$work, recursive = TRUE, showWarnings = FALSE)
 dir.create(dv$evidence, recursive = TRUE, showWarnings = FALSE)
 accepted <- file.path(dirname(dv$evidence), "o1", "accepted.csv")
@@ -134,6 +137,8 @@ for (g in groups) {
   for (w in g$workload) {
     l <- if (is.null(lg)) NULL else lg[lg$workload == w, ]
     reached <- !is.null(l) && nrow(l) == 1L && (isTRUE(l$reached) || isTRUE(l$workers_reached))
+    if (m %in% value_faults) reached <- any(grepl("insufficient_cash|execution_bar_missing",
+      unlist(readRDS(file.path(dv$records, "gate", paste0(w, ".rds"))))))
     f <- if (is.null(ck)) NULL else ck$res[ck$res$kind == "gate" & ck$res$key == w & ck$res$status == "FAIL", ]
     detected <- NROW(f) > 0L
     new_msgs <- character()

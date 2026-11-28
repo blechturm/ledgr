@@ -48,6 +48,14 @@ rows <- list(
     "the capacity hook retired; the statement holds max_events directly (seam seed 4.3)"),
   r("worker_capacity_lowered", 1, "R/fold-loop.R", "ledgr_fold_envelope_plain", "  capacity <- as.integer(max_events)",
     c(mk, "  capacity <- 1L"), "after", "the capacity hook retired (seam seed 4.3)"),
+  # CW-11 (retarget of the negative control control_unreached): its site, the
+  # deleted debug packet, re-sited in a retained debug-only property check
+  # (loop_publish's sorted-bounds assertion); with debug off the fault never
+  # runs, so the driver must report UNREACHED and not count it.
+  r("control_unreached", 1, "R/fold-loop.R", "loop_publish", "    if (.ledgr_debug && (anyNA(cs) || is.unsorted(cs) ||",
+    c(paste0("    if (.ledgr_debug && { ", mk, "; stop(\"control: never reached with debug off\") }) NULL"),
+      "    if (.ledgr_debug && (anyNA(cs) || is.unsorted(cs) ||"), "replace",
+    "lean_loop_debug_packet (a class (b) comparator) is deleted (CW-11)"),
   # CW-6 (retarget): the terminal transfer also writes a persistent DuckDB
   # store; in a sweep worker the runner's no-persistent-write detector must
   # catch it (oracle_workers_controls.R).
