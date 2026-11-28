@@ -182,10 +182,10 @@ refusal-site ID into a callee and checked only two rows:
   accounting validator on write runs in debug only. Its plan authority now
   names LR-15, and the table checks it.
 
-One row is open for the maintainer: the lean capture of P1 posts
-(`ledgr_facts_accept`, facts.R:82) runs the validator in production, while R4
-lists P1 producers as appending without it. The table keeps it in production,
-the fail-closed reading of today's gated code, until decided.
+The lean capture of P1 posts (`ledgr_facts_accept`, facts.R:82) ran the
+validator in production, while R4 lists P1 producers as appending without it.
+The maintainer decided on 2026-11-28 that it follows R4 (amendment_ws48 (7)):
+the switch moves it to debug, and the table checks that.
 
 Controls (`switch_list/placement_sites_controls.R`, `placement_controls.csv`):
 a synthetic candidate meeting every row passes, and each of eight mistakes
@@ -201,7 +201,7 @@ fails with exactly its expected problem:
 - the kernel's flag not assigned from `.ledgr_debug`.
 
 A model of today's code (R/ plus the lean modules, renamed) fails on exactly
-the seven placements the switch still has to make. On the pin as the
+the eight placements the switch still has to make. On the pin as the
 candidate, switch_check.R reports 14 of the 16 rows unmet, absent or in the
 wrong branch; the two that hold are the installer's production coercion and
 position-facts update.

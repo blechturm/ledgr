@@ -54,7 +54,7 @@ good <- c(
   '  validate_append <- function(rows) if (.ledgr_debug) ledgr_validate_accounting_append(rows)',
   '  list(append = function(rows) { validate_append(rows); sink$append(rows) })',
   '}',
-  'ledgr_facts_accept <- function(facts_state, rows) ledgr_validate_accounting_append(rows, prior_event_seq = facts_state$bseq)',
+  'ledgr_facts_accept <- function(facts_state, rows) { if (.ledgr_debug) ledgr_validate_accounting_append(rows, prior_event_seq = facts_state$bseq); facts_state$bseq <- max(rows$event_seq) }',
   '# Shared functions keep their other production callers.',
   'ledgr_import_external <- function(x) { ledgr_assert_whole_second_utc(x, label = "y"); ledgr_carrier_new(x, "equity", NA_integer_) }')
 
@@ -110,6 +110,7 @@ model_expected <- c(
   "placement runs in production, debug expected: ledgr_fill_event_payload -> ledgr_carrier_new (publication)",
   "placement runs in production, debug expected: ledgr_fold_envelope_plain -> ledgr_carrier_new (equity)",
   "placement runs in production, debug expected: ledgr_output_handler -> ledgr_validate_accounting_append",
+  "placement runs in production, debug expected: ledgr_facts_accept -> ledgr_validate_accounting_append",
   "placement runs in production, debug expected: ledgr_carrier_settlement_install -> rlang::abort (Settlement returned positions that are n)")
 got <- placement_problems(model_files, cp)
 res$todays_code_model <- data.frame(control = "todays_code_model", expected = paste(model_expected, collapse = " | "), got = paste(got, collapse = " | "), ok = setequal(got, model_expected))
