@@ -1,0 +1,23 @@
+"mutation","edit","file","fn","at","lines","where","reason","error_override","tables_override"
+"fill_price_ulp","1","R/fold-loop.R","loop_publish","    ca <- ledgr_facts_rows(facts_state)   # accepted corporate-action rows","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+    if (nf > 0L) fl$price[[1L]] <<- fl$price[[1L]] * (1 + .Machine$double.eps)","after","the anchor's comment lost '(slice 4)' at the switch","",""
+"patch_container","1","R/strategy-state.R","ledgr_strategy_state_apply_values","  if (!is.list(update) || is.data.frame(update) ||","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+  if (FALSE) if (!is.list(update) || is.data.frame(update) ||","replace","the merged owner's container check spans three lines (seed v2 4.5 merge); the fault still skips it","",""
+"commit_late","1","R/fold-loop.R","p5_commit","    n_committed <<- nf                # the pulse's fills are committed here, before reconciliation","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)","replace","the anchor's comment was reworded at the switch","",""
+"reused_lookup","1","R/fold-loop.R","pulse_context","      cache = new.env(parent = emptyenv())), parent = emptyenv())","      cache = {base::assign("".o6_reached"", TRUE, envir = .GlobalEnv); if (!exists("".o6_cache"", envir = .GlobalEnv)) assign("".o6_cache"", new.env(parent = emptyenv()), envir = .GlobalEnv);
+        get("".o6_cache"", envir = .GlobalEnv)}), parent = emptyenv())","replace","the shared cache lived in the retired harness entry (lean_entry$shared_cache); a session-global cache shares it the same way",".",""
+"live_positions","1","R/fold-loop.R","pulse_context","    lookup$preparation_counts <- counts$prep","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+    rm(""positions"", envir = lookup)
+    makeActiveBinding(""positions"", function() { p <- pos; names(p) <- ids; p }, lookup)","after","lean_context became the envelope closure pulse_context (name map)","",""
+"state_view_fast","1","R/strategy-state.R","ledgr_strategy_state_view","    class(values) <- c(""ledgr_strategy_state_view"", ""list"")","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+    class(values) <- ""ledgr_strategy_state_view""","replace","the view's fast path names its value `values` in the merged owner",".",""
+"cost_columns_short","1","R/cost-model.R","ledgr_cost_model_resolve","  price <- round(price, digits = as.integer(price_round_digits))","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+  fee <- fee[-1L]","after","the merged resolve checks its own output shape (debug) before returning, so the short fee column is made before that check","",""
+"targets_wrong_refusal","1","R/strategy-contracts.R","ledgr_validate_strategy_targets","    if (is.numeric(targets) && identical(attributes(targets), axis_attr) && all(is.finite(targets))) return(targets)","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+    rlang::abort(""wrong target refusal"", class = ""ledgr_invalid_strategy_result"")","replace","lean_targets' plain accept path merged into the package validator (seed v2 4.1)","wrong target refusal",""
+"capture_validation_deferred","1","R/fold-facts.R","ledgr_facts_accept","    p <- ledgr_validate_accounting_append(rows, prior_event_seq = facts_state$bseq, prior_ts_utc = facts_state$bts)","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+    p <- list(event_seq = rows$event_seq, ts_utc = rows$ts_utc)","replace","the generic validator now runs in debug only (amendment_ws48 (7)), inside its debug branch","",""
+"room_without_entry","1","R/fold-facts.R","ledgr_facts_run_state","  facts_state$hmax <- facts_state$entry + as.integer(max_events)","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+  facts_state$hmax <- as.integer(max_events)","replace","the capacity hook retired; the statement holds max_events directly (seam seed 4.3)","",""
+"worker_capacity_lowered","1","R/fold-loop.R","ledgr_fold_envelope_plain","  capacity <- as.integer(max_events)","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+  capacity <- 1L","after","the capacity hook retired (seam seed 4.3)","",""

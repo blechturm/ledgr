@@ -120,8 +120,9 @@ extra <- c(list(
                  params = utils::modifyList(lc_prep_fixture_params, list(trade = TRUE, lookback = 10L, n = 3L)))
   }
 ), loop_constructed, loop_witnesses, loop_slice2, loop_slice3, loop_slice4, loop_slice5, loop_overflow, loop_features)
+source(file.path(here, "o6_mutate.R"))   # O6: --mutation / --bound (inert without them)
+source(file.path(here, "oracle_workers.R"))   # before the points: their restore check reads the counted seat
 source(file.path(here, "oracle_points.R"))
-source(file.path(here, "oracle_workers.R"))
 all_ids <- c(names(a0_workloads), names(extra))
 if (length(bad <- setdiff(o1_observed, all_ids))) stop("observed workload(s) not defined: ", paste(bad, collapse = ", "), call. = FALSE)
 recorded <- if (nzchar(records)) sub("[.]rds$", "", list.files(file.path(records, "gate"), pattern = "[.]rds$")) else all_ids
@@ -164,12 +165,14 @@ for (id in ids) {
   entry_rng()
   t0 <- proc.time()[["elapsed"]]
   o1w_begin()
+  o6_reset()
   value <- tryCatch(run_tables(id), error = escaped)
   worker_rows[[length(worker_rows) + 1L]] <- o1w_end(id)
   if (!is.null(loop_entry_rng[[id]])) RNGkind("default", "default", "default")
   saveRDS(value, file.path(out, "gate", paste0(id, "_lean.rds")))
   log[[length(log) + 1L]] <- data.frame(workload = id, debug = debug, seconds = round(proc.time()[["elapsed"]] - t0, 2),
-    escaped = !is.null(value$escaped))
+    escaped = !is.null(value$escaped), reached = o6_reached(), workers_reached = o1w$reached,
+    parent_fold_entries = o1w$parent_entries + if (length(points) && identical(points[[length(points)]]$workload, id)) points[[length(points)]]$entries else 0L)
   cat(sprintf("%-40s %6.1f s%s\n", id, log[[length(log)]]$seconds, if (!is.null(value$escaped)) "  (escaped)" else ""))
 }
 utils::write.csv(do.call(rbind, log), file.path(out, sprintf("candidate_debug%d.csv", as.integer(debug))), row.names = FALSE)

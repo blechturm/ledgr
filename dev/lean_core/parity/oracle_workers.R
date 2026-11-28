@@ -30,9 +30,19 @@ if (!o1w_control %in% c("", "origin_value", "debug_value", "other_lib")) stop("u
 o1w <- new.env(parent = emptyenv())
 o1w_reset <- function() {
   o1w$calls <- 0L; o1w$submitted <- 0L; o1w$valued <- 0L; o1w$origins <- list(); o1w$problems <- character()
+  o1w$reached <- FALSE
+  o1w$parent_entries <- 0L
 }
 o1w_reset()
 o1w_parent <- list(path = origin, debug = debug)
+# Parent fold entries (item 5): the installed seat, counted. An observed
+# workload's probe seat replaces it for that workload and counts its own
+# entries (points_debug<d>.csv); the runner adds the two.
+local({
+  seat <- get("ledgr_fold_envelope", envir = ns)
+  counted <- function(execution, output_handler) { o1w$parent_entries <- o1w$parent_entries + 1L; seat(execution, output_handler) }
+  unlockBinding("ledgr_fold_envelope", ns); assign("ledgr_fold_envelope", counted, envir = ns); lockBinding("ledgr_fold_envelope", ns)
+})
 
 local({
   inner <- get("ledgr_sweep_eval_candidate_tasks_parallel", envir = ns)
@@ -42,11 +52,25 @@ local({
     o1w$calls <- o1w$calls + 1L
     submit <- function(task) {
       o1w$submitted <- o1w$submitted + 1L
+      # O6: an installed mutation is bound in the worker too, before its task,
+      # and the worker reports whether its marker ran (o6_mutate.R).
+      mut <- if (exists("o6_installed", envir = globalenv())) get("o6_installed", envir = globalenv()) else list()
       mirai_fn({
-        result <- get("ledgr_sweep_worker_eval_candidate_task", envir = asNamespace("ledgr"))(task)
+        wns <- asNamespace("ledgr")
+        if (length(mut)) {
+          if (exists(".o6_reached", envir = .GlobalEnv, inherits = FALSE)) rm(".o6_reached", envir = .GlobalEnv)
+          bind(mut, wns)
+        }
+        entered <- 0L
+        seat <- get("ledgr_fold_envelope", envir = wns)
+        counted <- function(execution, output_handler) { entered <<- entered + 1L; seat(execution, output_handler) }
+        unlockBinding("ledgr_fold_envelope", wns); assign("ledgr_fold_envelope", counted, envir = wns); lockBinding("ledgr_fold_envelope", wns)
+        result <- tryCatch(get("ledgr_sweep_worker_eval_candidate_task", envir = wns)(task),
+          finally = { unlockBinding("ledgr_fold_envelope", wns); assign("ledgr_fold_envelope", seat, envir = wns); lockBinding("ledgr_fold_envelope", wns) })
         list(o1w_result = result, o1w_origin = list(path = normalizePath(getNamespaceInfo("ledgr", "path"), winslash = "/"),
-          debug = isTRUE(get(".ledgr_debug", envir = asNamespace("ledgr"))), pid = Sys.getpid()))
-      }, task = task)
+          debug = isTRUE(get(".ledgr_debug", envir = wns)), pid = Sys.getpid(), fold_entries = entered,
+          reached = exists(".o6_reached", envir = .GlobalEnv, inherits = FALSE)))
+      }, task = task, mut = mut, bind = o6_bind)
     }
     value <- function(promise) {
       r <- promise[]
@@ -58,6 +82,7 @@ local({
       o <- r$o1w_origin
       if (length(o1w$origins) == 0L && identical(o1w_control, "origin_value")) o$path <- "C:/elsewhere/ledgr"
       if (length(o1w$origins) == 0L && identical(o1w_control, "debug_value")) o$debug <- !o$debug
+      if (isTRUE(o$reached)) o1w$reached <- TRUE
       o1w$origins[[length(o1w$origins) + 1L]] <- o
       r$o1w_result
     }
@@ -93,7 +118,11 @@ o1w_end <- function(id) {
                                                      paste(unique(paths[paths != o1w_parent$path]), collapse = ", "), o1w_parent$path))
   if (any(dbg != o1w_parent$debug)) p <- c(p, sprintf("a worker's debug mode is not the parent's (%s)", o1w_parent$debug))
   if (any(pids == Sys.getpid())) p <- c(p, "a task ran in the parent process")
+  entries <- vapply(o1w$origins, function(o) as.integer(o$fold_entries %||% NA_integer_), integer(1L))
+  if (anyNA(entries)) p <- c(p, "a worker task reported no fold-entry count")
+  if (length(entries) && sum(entries, na.rm = TRUE) == 0L) p <- c(p, "no worker task entered the fold")
   data.frame(workload = id, debug = o1w_parent$debug, parallel_calls = o1w$calls, submitted = o1w$submitted,
-    valued = o1w$valued, workers_seen = length(unique(pids)), origins = paste(unique(paths), collapse = "; "),
+    valued = o1w$valued, workers_seen = length(unique(pids)), worker_fold_entries = sum(entries, na.rm = TRUE),
+    tasks_without_fold = sum(entries == 0L, na.rm = TRUE), origins = paste(unique(paths), collapse = "; "),
     verdict = if (length(p)) "FAIL" else "OK", problems = paste(unique(p), collapse = "; "), stringsAsFactors = FALSE)
 }
