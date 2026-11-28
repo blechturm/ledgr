@@ -50,8 +50,9 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
   def_ids <- if (length(feature_defs) > 0L) vapply(feature_defs, function(def) def$id, character(1)) else character()
   active_alias_map <- ledgr_normalize_alias_map(execution$active_alias_map)
   cost_resolver <- execution$cost_resolver
-  # The compiled risk plan, validated once in E (Section 19.9).
-  risk_plan <- ledgr_risk_validate_compiled_plan(execution$risk_plan)
+  # The compiled risk plan, accepted by the spec check above (Section 19.9;
+  # holistic A H8): ledgr_validate_execution_spec() owns the plan rule.
+  risk_plan <- execution$risk_plan
   has_risk <- length(risk_plan$steps) > 0L
   risk_steps <- ledgr_risk_compile_steps(risk_plan)  # risk-model.R: the plan's steps, compiled once
   provider <- execution$availability_provider

@@ -96,7 +96,9 @@ ledgr_execution_spec <- function(run_id,
     history_substrate = history_substrate,
     feature_defs = feature_defs,
     active_alias_map = active_alias_map,
-    risk_plan = ledgr_risk_validate_compiled_plan(risk_plan),
+    # A NULL plan is the ordinary empty compiled plan; the spec check below
+    # validates it (holistic A H8).
+    risk_plan = risk_plan %||% ledgr_risk_plan_compile(NULL, params = list()),
     cost_resolver = cost_resolver,
     event_seq_start = as.integer(event_seq_start),
     telemetry = telemetry,
@@ -134,6 +136,10 @@ ledgr_validate_execution_spec <- function(spec) {
     inherits(spec, "ledgr_execution_spec"),
     "`execution` must be a ledgr_execution_spec object."
   )
+  # The compiled-plan rule, owned here (holistic A H8). It runs before the
+  # field checks, the place the constructor's own plan check had, so a
+  # malformed plan keeps refusing before other malformed fields.
+  ledgr_risk_validate_compiled_plan(spec$risk_plan)
   ledgr_execution_spec_check(
     identical(spec$spec_version, ledgr_execution_spec_version()),
     "`execution$spec_version` is not supported."
@@ -275,7 +281,6 @@ ledgr_validate_execution_spec <- function(spec) {
     is.list(spec$feature_defs),
     "`execution$feature_defs` must be a list."
   )
-  ledgr_risk_validate_compiled_plan(spec$risk_plan)
   ledgr_execution_spec_check(
     is.function(spec$cost_resolver),
     "`execution$cost_resolver` must be a function."
