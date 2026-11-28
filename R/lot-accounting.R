@@ -1018,8 +1018,10 @@ ledgr_lot_general <- function(book, input) {
     ledgr_state_invariant("Invalid applied lot rows.")
   }
   if (debug) {
-    ledgr_lot_applied(input, position_before, net, close_qty, open_qty, realized_close,
-                      realized_delta, event_realized, event_cost_basis,
+    ledgr_lot_applied(input = input, position_before = position_before, position_after = net,
+                      close_qty = close_qty, open_qty = open_qty, realized_close = realized_close,
+                      realized_delta = realized_delta, event_realized = event_realized,
+                      event_cost_basis = event_cost_basis,
                       lots = list(steps = steps, before = before,
                                   after = ledgr_lot_head_sign(q, off, pos, head, tail),
                                   appended = tail > tail_before_append))

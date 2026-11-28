@@ -139,7 +139,8 @@ ledgr_plan_pulse <- function(context_pos, target_qty, position, actionable_k, me
   bad_open <- !is.finite(open) | open <= 0
   bad_delta <- !is.finite(delta)
   passed <- which(!bad_open & !bad_delta & epoch_valid)
-  resolved <- cost_resolver(side[passed], qty[passed], open[passed])
+  resolved <- if (length(passed) == 0L) list(price = numeric(), fee = numeric()) else
+    cost_resolver(side[passed], qty[passed], open[passed])
   price <- rep(NA_real_, n)
   fee <- rep(NA_real_, n)
   price[passed] <- resolved$price

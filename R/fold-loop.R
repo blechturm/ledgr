@@ -623,7 +623,7 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
         rejection$reason_code, .ledgr_plan_reason_levels)
       rows <- nrj + seq_len(n_rej)
       if (nrj + n_rej > rcap) {
-        while (nrj + n_rej > rcap) rcap <<- rcap * 2L
+        rcap <<- max(2L * rcap, nrj + n_rej)
         rj <<- grow(rj, rcap)
       }
       rj$pulse[rows] <<- i
