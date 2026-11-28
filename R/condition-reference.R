@@ -59,7 +59,7 @@
 #' `ledgr_corporate_action_clock_missing` is raised, at its knowledge cutoff,
 #' for a knowable corporate action with neither entitlement nor effective time.
 #' `ledgr_corporate_action_entitlement_missing` is raised, at the pulse it would
-#' act on and in every execution mode, for a complete `ordinary_cash_dividend`,
+#' act on, in runs, sweeps and walk-forward alike, for a complete `ordinary_cash_dividend`,
 #' `cash_acquisition`, `stock_acquisition`, `mixed_acquisition` or `spin_off`
 #' row with an effective clock but no entitlement clock; it carries the fact and instrument IDs, the subtype and
 #' the effective and knowledge clocks, and the user supplies the entitlement
@@ -1004,7 +1004,6 @@
 #'   use.
 #' - `ledgr_unsupported_param_placement` reports unsupported param placement
 #'   use.
-#' - `ledgr_unsupported_risk_step` reports unsupported risk step use.
 #' - `ledgr_walk_forward_cold_start_warning` reports the walk forward cold
 #'   start warning boundary.
 #' - `ledgr_walk_forward_gap_not_supported` reports the walk forward gap not
@@ -1248,7 +1247,6 @@
 #' @aliases ledgr_unsupported_accounting_model
 #' @aliases ledgr_unsupported_execution_start
 #' @aliases ledgr_unsupported_param_placement
-#' @aliases ledgr_unsupported_risk_step
 #' @aliases ledgr_validation_cluster_invalid_returns
 #' @aliases ledgr_validation_cluster_invalid_threshold
 #' @aliases ledgr_validation_cluster_too_few_candidates

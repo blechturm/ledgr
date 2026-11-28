@@ -27,7 +27,7 @@
 #' the declaration. On a non-decision pulse ledgr skips decision-context
 #' construction, callback invocation and execution planning, but still performs
 #' observation, economic-event settlement, reconciliation, strategy-state
-#' persistence, interruption checks, checkpoints and commit processing. This
+#' persistence and commit processing. This
 #' `scheduled_skip` is distinct from an explicit `ctx$hold()` returned by an
 #' invoked strategy.
 #'

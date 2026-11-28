@@ -367,7 +367,6 @@
 \alias{ledgr_unsupported_accounting_model}
 \alias{ledgr_unsupported_execution_start}
 \alias{ledgr_unsupported_param_placement}
-\alias{ledgr_unsupported_risk_step}
 \alias{ledgr_validation_cluster_invalid_returns}
 \alias{ledgr_validation_cluster_invalid_threshold}
 \alias{ledgr_validation_cluster_too_few_candidates}
@@ -469,7 +468,7 @@ applies the same refusal to an availability-aware execution boundary.
 \code{ledgr_corporate_action_clock_missing} is raised, at its knowledge cutoff,
 for a knowable corporate action with neither entitlement nor effective time.
 \code{ledgr_corporate_action_entitlement_missing} is raised, at the pulse it would
-act on and in every execution mode, for a complete \code{ordinary_cash_dividend},
+act on, in runs, sweeps and walk-forward alike, for a complete \code{ordinary_cash_dividend},
 \code{cash_acquisition}, \code{stock_acquisition}, \code{mixed_acquisition} or \code{spin_off}
 row with an effective clock but no entitlement clock; it carries the fact and instrument IDs, the subtype and
 the effective and knowledge clocks, and the user supplies the entitlement
@@ -1315,7 +1314,6 @@ model use.
 use.
 \item \code{ledgr_unsupported_param_placement} reports unsupported param placement
 use.
-\item \code{ledgr_unsupported_risk_step} reports unsupported risk step use.
 \item \code{ledgr_walk_forward_cold_start_warning} reports the walk forward cold
 start warning boundary.
 \item \code{ledgr_walk_forward_gap_not_supported} reports the walk forward gap not

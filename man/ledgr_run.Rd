@@ -33,10 +33,9 @@ kind and \code{.Random.seed} are restored when the call returns or fails; the
 reproducibility article (see Articles) states the boundary.}
 
 \item{compiled_accounting_model}{Optional accounting accelerator selector.
-\code{NULL} uses the canonical R accounting path. \code{"spot_fifo"} is a scoped
-spot-asset FIFO accelerator for memory-backed sweep execution; committed
-durable runs currently fail closed because durable compiled integration is
-deferred.}
+\code{NULL} uses the canonical R accounting path. \code{"spot_fifo"} is accepted
+only by memory-backed sweep execution (\code{\link[=ledgr_sweep]{ledgr_sweep()}}); committed
+durable runs fail closed with \code{ledgr_compiled_spot_fifo_unavailable}.}
 }
 \value{
 A \code{ledgr_backtest} object.

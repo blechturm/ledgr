@@ -294,7 +294,9 @@ ledgr_compute_equity_curve_impl <- function(bt, con = NULL) {
 #'
 #' @param bt A `ledgr_backtest` object. This function does not accept a DuckDB
 #'   file path; use `ledgr_run_info()` for persisted run-level telemetry.
-#' @return A tibble with mean/median/p99 values per telemetry component.
+#' @return A tibble with one row per clock (`t_pre`, `t_post`, `t_loop`) and
+#'   its `mean`, `median` and `p99`. Each clock is one value per run, so the
+#'   three columns agree.
 #' @details
 #' This is a diagnostic helper for engine profiling. It only reports
 #' telemetry captured for runs executed in the current R session: the

@@ -37,10 +37,9 @@ ledgr_run_config <- function(config,
 #'   kind and `.Random.seed` are restored when the call returns or fails; the
 #'   reproducibility article (see Articles) states the boundary.
 #' @param compiled_accounting_model Optional accounting accelerator selector.
-#'   `NULL` uses the canonical R accounting path. `"spot_fifo"` is a scoped
-#'   spot-asset FIFO accelerator for memory-backed sweep execution; committed
-#'   durable runs currently fail closed because durable compiled integration is
-#'   deferred.
+#'   `NULL` uses the canonical R accounting path. `"spot_fifo"` is accepted
+#'   only by memory-backed sweep execution ([ledgr_sweep()]); committed
+#'   durable runs fail closed with `ledgr_compiled_spot_fifo_unavailable`.
 #' @return A `ledgr_backtest` object.
 #' @section Early exit:
 #' If a run stops by an error or an interrupt after its row was created, for

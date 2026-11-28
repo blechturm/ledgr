@@ -32,7 +32,10 @@
 #'   history-worker support claim. Worker count is not research identity.
 #' @param worker_packages Optional character vector of packages to attach on
 #'   parallel training workers for unqualified package calls in strategy code.
-#' @param ... Reserved for later walk-forward options.
+#' @param ... Reserved for later walk-forward options; any argument refuses
+#'   with `ledgr_invalid_args`. A retired run control (`execution_mode`,
+#'   `event_mode`, `db_live`, `checkpoint_every`, `telemetry_stride`) refuses
+#'   by name with class `ledgr_retired_control`.
 #' @return A `ledgr_walk_forward_results` list with `folds`, `scores`,
 #'   `selected`, `degradation`, and selected test-run handles.
 #' @details

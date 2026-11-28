@@ -11,7 +11,9 @@ ledgr_backtest_bench(bt)
 file path; use \code{ledgr_run_info()} for persisted run-level telemetry.}
 }
 \value{
-A tibble with mean/median/p99 values per telemetry component.
+A tibble with one row per clock (\code{t_pre}, \code{t_post}, \code{t_loop}) and
+its \code{mean}, \code{median} and \code{p99}. Each clock is one value per run, so the
+three columns agree.
 }
 \description{
 Summarize run telemetry

@@ -206,7 +206,8 @@ print.ledgr_opening <- function(x, ...) {
 #' @param ... Takes no further arguments. The retired controls
 #'   `execution_mode`, `event_mode`, `db_live`, `checkpoint_every` and
 #'   `telemetry_stride` are refused with class `ledgr_retired_control`: ledgr
-#'   runs one execution and write path.
+#'   runs one execution and write path. Any other argument refuses with
+#'   `ledgr_invalid_args`.
 #' @return A `ledgr_experiment` object. Its `data_identity$price_basis` field
 #'   records `"split_adjusted"` or `NULL` when the sealed bars did not declare
 #'   a basis; an availability-aware experiment on undeclared bars runs on the

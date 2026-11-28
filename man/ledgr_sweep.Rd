@@ -46,8 +46,11 @@ through the optional \code{mirai} backend.}
 parallel workers for unqualified package calls in strategy code.}
 
 \item{compiled_accounting_model}{Optional accounting accelerator selector.
-\code{NULL} uses the canonical R accounting path. \code{"spot_fifo"} opts into the
-scoped spot-asset FIFO accelerator for memory-backed sweep candidates.}
+\code{NULL} uses the canonical R accounting path. \code{"spot_fifo"} keeps the
+selector's admission checks for memory-backed sweep candidates (fill
+events only; availability-aware experiments refuse), then accounts with
+the same canonical R FIFO: in this version it selects no compiled code
+and gives no speedup.}
 }
 \value{
 A \code{ledgr_sweep_results} tibble. Each row keeps its \code{status} and

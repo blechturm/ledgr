@@ -84,7 +84,8 @@ carry, and the default segment guard. It is part of execution identity.}
 \item{...}{Takes no further arguments. The retired controls
 \code{execution_mode}, \code{event_mode}, \code{db_live}, \code{checkpoint_every} and
 \code{telemetry_stride} are refused with class \code{ledgr_retired_control}: ledgr
-runs one execution and write path.}
+runs one execution and write path. Any other argument refuses with
+\code{ledgr_invalid_args}.}
 }
 \value{
 A \code{ledgr_experiment} object. Its \code{data_identity$price_basis} field

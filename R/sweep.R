@@ -30,8 +30,11 @@
 #' @param worker_packages Optional character vector of packages to attach on
 #'   parallel workers for unqualified package calls in strategy code.
 #' @param compiled_accounting_model Optional accounting accelerator selector.
-#'   `NULL` uses the canonical R accounting path. `"spot_fifo"` opts into the
-#'   scoped spot-asset FIFO accelerator for memory-backed sweep candidates.
+#'   `NULL` uses the canonical R accounting path. `"spot_fifo"` keeps the
+#'   selector's admission checks for memory-backed sweep candidates (fill
+#'   events only; availability-aware experiments refuse), then accounts with
+#'   the same canonical R FIFO: in this version it selects no compiled code
+#'   and gives no speedup.
 #' @return A `ledgr_sweep_results` tibble. Each row keeps its `status` and
 #'   `completion_json`; the columns directly after `completion_json` are
 #'   derived from it: `stop_reason`, `affected_instrument_ids`, and the

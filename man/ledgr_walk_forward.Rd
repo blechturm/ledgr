@@ -53,7 +53,10 @@ history-worker support claim. Worker count is not research identity.}
 \item{worker_packages}{Optional character vector of packages to attach on
 parallel training workers for unqualified package calls in strategy code.}
 
-\item{...}{Reserved for later walk-forward options.}
+\item{...}{Reserved for later walk-forward options; any argument refuses
+with \code{ledgr_invalid_args}. A retired run control (\code{execution_mode},
+\code{event_mode}, \code{db_live}, \code{checkpoint_every}, \code{telemetry_stride}) refuses
+by name with class \code{ledgr_retired_control}.}
 }
 \value{
 A \code{ledgr_walk_forward_results} list with \code{folds}, \code{scores},
