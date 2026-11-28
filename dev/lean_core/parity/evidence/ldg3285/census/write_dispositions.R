@@ -123,5 +123,11 @@ set(c("dev/lean_core/plan.R::lean_plan_execution_view#2", "dev/lean_core/prepare
     "the merged or moved owner keeps the refusal (addendum 1 rule 7; holistic B H7)", "existing tests; the recorded oracle")
 set("dev/lean_core/plan.R::lean_stage_plan#1", "retired", "internal", "in the old P3 seat, deleted with it; class (b) (classify_debug_sites.csv)")
 set("dev/lean_core/loop.R::lean_fold_envelope_plain#1", "production_moved_verbatim", "internal", "the lean envelope's E refusal moves with it", "existing tests")
+# The diagnostic writers change for holistic B H5 (found by the LDG-3286 row reconciliation).
+set("R/availability-diagnostic-writer.R::ledgr_columnar_diagnostic_writer#1", "production_unchanged", "internal",
+    "the constructor's own argument check, once per fold; B H5 does not touch it")
+set(c("R/availability-diagnostic-writer.R::ledgr_columnar_diagnostic_writer#2", "R/availability-diagnostic-writer.R::ledgr_columnar_diagnostic_writer#3"),
+    "debug_only", "internal", "LR-17 (writer-block assertions debug-only); the package writer still raises them in production, and LDG-3290's B H5 change makes them debug-only",
+    "existing writer tests, run with suite debug on")
 utils::write.csv(d, file.path(ev, "census", "refusal_dispositions.csv"), row.names = FALSE)
 cat("dispositions written:", nrow(d), "; empty:", sum(!nzchar(d$disposition)), "\n")

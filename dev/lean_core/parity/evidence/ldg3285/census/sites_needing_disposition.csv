@@ -1,4 +1,7 @@
 "file","fn","inner","call","class","message","debug_only","site","site_id","plan","disposition","authority"
+"R/availability-diagnostic-writer.R","ledgr_columnar_diagnostic_writer","","rlang::abort","ledgr_invalid_args","`chunk_rows` must be a positive integer.",FALSE,1,"R/availability-diagnostic-writer.R::ledgr_columnar_diagnostic_writer#1","change","",""
+"R/availability-diagnostic-writer.R","ledgr_columnar_diagnostic_writer","append_block","rlang::abort","ledgr_invalid_fold_execution","Diagnostic block columns differ from the writer schema.",FALSE,2,"R/availability-diagnostic-writer.R::ledgr_columnar_diagnostic_writer#2","change","",""
+"R/availability-diagnostic-writer.R","ledgr_columnar_diagnostic_writer","append_implicit","rlang::abort","ledgr_internal_error","Implicit diagnostics require a durable codec writer.",FALSE,3,"R/availability-diagnostic-writer.R::ledgr_columnar_diagnostic_writer#3","change","",""
 "R/backtest-config.R","ledgr_config","","rlang::abort","ledgr_invalid_args","`snapshot` must be a ledgr_snapshot object.",FALSE,1,"R/backtest-config.R::ledgr_config#1","change","",""
 "R/backtest-config.R","ledgr_config","","rlang::abort","ledgr_invalid_args","`universe` must be a non-empty character vector.",FALSE,2,"R/backtest-config.R::ledgr_config#2","change","",""
 "R/backtest-config.R","ledgr_config","","rlang::abort","ledgr_invalid_args","`backtest` must be a list from ledgr_backtest_config().",FALSE,3,"R/backtest-config.R::ledgr_config#3","change","",""

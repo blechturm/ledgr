@@ -1,4 +1,7 @@
 "site_id","disposition","boundary","authority","witness"
+"R/availability-diagnostic-writer.R::ledgr_columnar_diagnostic_writer#1","production_unchanged","internal","the constructor's own argument check, once per fold; B H5 does not touch it","existing tests of the function"
+"R/availability-diagnostic-writer.R::ledgr_columnar_diagnostic_writer#2","debug_only","internal","LR-17 (writer-block assertions debug-only); the package writer still raises them in production, and LDG-3290's B H5 change makes them debug-only","existing writer tests, run with suite debug on"
+"R/availability-diagnostic-writer.R::ledgr_columnar_diagnostic_writer#3","debug_only","internal","LR-17 (writer-block assertions debug-only); the package writer still raises them in production, and LDG-3290's B H5 change makes them debug-only","existing writer tests, run with suite debug on"
 "R/backtest-config.R::ledgr_config#1","production_unchanged","as before","the function changes for its plan (switch_list.csv); this refusal is not touched","existing tests of the function"
 "R/backtest-config.R::ledgr_config#2","production_unchanged","as before","the function changes for its plan (switch_list.csv); this refusal is not touched","existing tests of the function"
 "R/backtest-config.R::ledgr_config#3","production_unchanged","as before","the function changes for its plan (switch_list.csv); this refusal is not touched","existing tests of the function"
