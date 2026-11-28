@@ -1,0 +1,8 @@
+"fixture","status"
+"ws43_plain","ok"
+"ws43_gaps","ok"
+"ws43_panel","ok"
+"ws41","ok"
+"ws42_hostile","ok"
+"execution_spec","ok"
+"risk_fold","error: argument ""strategy"" is missing, with no default"

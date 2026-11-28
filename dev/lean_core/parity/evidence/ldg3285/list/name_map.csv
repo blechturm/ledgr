@@ -52,7 +52,7 @@
 "lean_fold_envelope_plain/check_uncovered","loop.R","closure","closure","ledgr_fold_envelope_plain/check_uncovered","Cut 28 decision 3: a stage closure keeps its place and drops the lean_ prefix"
 "lean_fold_envelope_plain/feature_fn","loop.R","closure","closure","ledgr_fold_envelope_plain/feature_fn","Cut 28 decision 3: a stage closure keeps its place and drops the lean_ prefix"
 "lean_fold_envelope_plain/grow","loop.R","closure","closure","ledgr_fold_envelope_plain/grow","Cut 28 decision 3: a stage closure keeps its place and drops the lean_ prefix"
-"lean_fold_envelope_plain/lean_context","loop.R","closure","closure","ledgr_fold_envelope_plain/context","Cut 28 decision 3: a stage closure keeps its place and drops the lean_ prefix"
+"lean_fold_envelope_plain/lean_context","loop.R","closure","move","ledgr_pulse_context_build","maintainer decision 2026-11-28 (LDG-3286 R035/R107, option a): the context builder becomes an internal package function; addendum 1 rule 4 builds ledgr_pulse_context() on it"
 "lean_fold_envelope_plain/lean_e_advance","loop.R","closure","closure","ledgr_fold_envelope_plain/e_advance","Cut 28 decision 3: a stage closure keeps its place and drops the lean_ prefix"
 "lean_fold_envelope_plain/lean_exec_view","loop.R","closure","closure","ledgr_fold_envelope_plain/exec_view","Cut 28 decision 3: a stage closure keeps its place and drops the lean_ prefix"
 "lean_fold_envelope_plain/lean_loop_add_decisions","loop.R","closure","closure","ledgr_fold_envelope_plain/loop_add_decisions","Cut 28 decision 3: a stage closure keeps its place and drops the lean_ prefix"

@@ -1,0 +1,2 @@
+"file","note","pass","witness"
+"test-accounting-core-consolidation.R","The deleted dust helper ledgr_lot_dust_tolerance() (addendum 1 rule 8) is replaced by its own body inlined (eps * max(1, finite |values|)), so the bound is the same number; the kernel calls and every other assertion are unchanged. No witness run: the kernel under test is package code the candidate does not replace before Cut 28; the original witness carries.","[LTB-0019] flat lot carrier preserves independent FIFO arithmetic",""

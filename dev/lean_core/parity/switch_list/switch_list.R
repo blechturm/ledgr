@@ -149,6 +149,13 @@ closures <- unlist(lapply(as.list(plain[[3L]])[-1L], function(s) {
 cl <- data.frame(lean_fn = paste0("lean_fold_envelope_plain/", closures), file = "loop.R", reached = "closure", plan = "closure",
                  new_name = paste0("ledgr_fold_envelope_plain/", sub("^lean_", "", closures)),
                  authority = "Cut 28 decision 3: a stage closure keeps its place and drops the lean_ prefix", stringsAsFactors = FALSE)
+# The context builder leaves the envelope (maintainer decision 2026-11-28, on
+# LDG-3286 rows R035/R107): an internal package function that the envelope and
+# the rebuilt ledgr_pulse_context() both call, with an optional feature projection.
+ctx <- cl$lean_fn == "lean_fold_envelope_plain/lean_context"
+stopifnot(sum(ctx) == 1L)
+cl$plan[ctx] <- "move"; cl$new_name[ctx] <- "ledgr_pulse_context_build"
+cl$authority[ctx] <- "maintainer decision 2026-11-28 (LDG-3286 R035/R107, option a): the context builder becomes an internal package function; addendum 1 rule 4 builds ledgr_pulse_context() on it"
 gone <- cl$lean_fn %in% paste0("lean_fold_envelope_plain/", c("lean_loop_pin_ctx", "lean_loop_debug_ctx"))
 cl$plan[gone] <- "delete"; cl$new_name[gone] <- ""
 cl$authority[gone] <- "holistic B H2 class (b): the package-context comparison, deleted with the package builder (addendum 1 rule 4)"

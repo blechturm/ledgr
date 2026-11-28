@@ -58,6 +58,14 @@ The classes are seed v2's (Section 2): Retain, Merge, Replace, Delete.
    second one. Its signature and its `ledgr_validate_pulse_context()` call
    stay. `ledgr_filter_pulse_context_features()` and the debug comparator
    `lean_loop_pin_ctx` are deleted.
+   Refined by the maintainer on 2026-11-28 (LDG-3286 rows R035 and R107).
+   `lean_context` is a closure inside the envelope, so "the same builder"
+   needs it as a function. The builder becomes an internal package function,
+   `ledgr_pulse_context_build()`. The envelope and `ledgr_pulse_context()`
+   both call it, and it takes an optional feature projection. So the direct
+   tests that called `ledgr_update_pulse_context_helpers()` keep their
+   fixtures, and the `ledgr_invalid_alias_map` refusal keeps a witness at the
+   builder's entry.
 5. **Replace.** The lean body (a zero quantity contributes exactly 0,
    without `ifelse()`) becomes `ledgr_availability_marked_gross()`'s body,
    under the package name, and `lean_gross` and its debug comparator go.

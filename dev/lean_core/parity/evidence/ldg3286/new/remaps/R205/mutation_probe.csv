@@ -1,0 +1,3 @@
+"name","old","new"
+"transposed_cell","lin <- row[keep] + (col[keep] - 1L) * n","lin <- col[keep] + (row[keep] - 1L) * t"
+"lost_duplicate_flag","duplicate <- anyDuplicated(lin) > 0L","duplicate <- FALSE"
