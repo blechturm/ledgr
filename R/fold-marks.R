@@ -1,17 +1,17 @@
-# Slice 3 (Section 19.11): marks on a run whose prepared planes hold a
-# missing bar or a non-finite close, schedules and the slice-3 records.
-# The loop (loop.R) holds the slice-3 run state as one environment,
+# Section 19.11: marks on a run whose prepared planes hold a missing bar or
+# a non-finite close, schedules and the mark records.
+# The fold (fold-loop.R) holds this run state as one environment,
 # `marks_state` (ledgr_marks_run_state); the other helpers are pure. The mark
-# rule itself is the package's (ledgr_availability_valuation_state(), the
-# provider's decision view, ledgr_availability_restrict_frozen() and
-# ledgr_carrier_provider_view()); nothing here copies it.
+# rule itself lives in ledgr_availability_valuation_state(), the provider's
+# decision view, ledgr_availability_restrict_frozen() and
+# ledgr_carrier_provider_view(); nothing here copies it.
 
-# The slice-3 run state. One environment, so slice 3 adds one binding to the
+# The marks run state. One environment, so it adds one binding to the
 # loop's frame: R searches that frame's bindings one by one for every name a
 # pulse stage looks up, and twelve more cost about 12 us per pulse
-# (measured). Fields: the package's valuation state on a marked run (NULL
+# (measured). Fields: the valuation state on a marked run (NULL
 # otherwise), the schedule's decision flags (NULL: every pulse is decided),
-# the frozen set, the stop's affected exposure, and the slice-3 rows, typed
+# the frozen set, the stop's affected exposure, and the mark rows, typed
 # and preallocated: valuation, risk and stop rows, pulse-ordered and within
 # a pulse in logical order (part 1 opens the pulse: valuation, scheduled-skip
 # and evidence rows; part 2 follows the decision cells: stale-mark risk rows;
@@ -19,8 +19,8 @@
 ledgr_marks_run_state <- function(bars, ids, substrate, provider, history_reader, due, frozen = character(),
                                  marked = FALSE) {
   marks_state <- new.env(parent = emptyenv())
-  # A carried opening's frozen holdings start the frozen set, as the
-  # package's fold state does, so freeze entry is not recorded twice; such a
+  # A carried opening's frozen holdings start the frozen set, so freeze
+  # entry is not recorded twice; such a
   # run takes the marked path, since only the valuation state can exit or
   # keep a frozen holding. So does a run with a corporate-action plan: its
   # refusal stops at the valuation; and one that declares a fact family
@@ -43,8 +43,8 @@ ledgr_marks_run_state <- function(bars, ids, substrate, provider, history_reader
 }
 
 # Appends a group of rows of one part, written by index, the buffer doubled
-# when full; a field the group does not carry takes the package's diagnostic
-# default. The buffer is detached while written, so its columns change in
+# when full; a field the group does not carry takes the diagnostic default
+# (.ledgr_diagnostic_defaults). The buffer is detached while written, so its columns change in
 # place.
 ledgr_marks_add_rows <- function(marks_state, i, part, g) {
   m <- length(g$instrument_id)
@@ -62,7 +62,7 @@ ledgr_marks_add_rows <- function(marks_state, i, part, g) {
   marks_state$nx <- marks_state$nx + m
 }
 
-# A slice-3 stop: its rows close the pulse, and the completion row records
+# A marks stop: its rows close the pulse, and the completion row records
 # its affected exposure.
 ledgr_marks_stop <- function(marks_state, i, s) {
   ledgr_marks_add_rows(marks_state, i, 3L, s$rows)
@@ -70,14 +70,13 @@ ledgr_marks_stop <- function(marks_state, i, s) {
 }
 
 # TRUE when any prepared bar is unobserved or any prepared close is not
-# finite. Such a run takes its marks from the package's valuation state; a run
+# finite. Such a run takes its marks from the valuation state; a run
 # with complete planes keeps the constant fixed-basket packet, whose marks
 # are the current closes.
 ledgr_marks_needed <- function(bars) !all(bars$observed) || !all(is.finite(bars$close))
 
-# The package's valuation state for the run, built once in E as the package
-# builds it: the full prepared bars and session axis and the history
-# reader's pulse columns.
+# The valuation state for the run, built once in E from the full prepared
+# bars and session axis and the history reader's pulse columns.
 ledgr_marks_state <- function(bars, ids, substrate, provider, history_reader) {
   ledgr_availability_valuation_state(bars, ids, substrate$axis, as.integer(provider$valuation_policy$max_sessions),
     ledgr_availability_exhausted_choice(provider$valuation_policy), pulse_columns = history_reader$pulse_columns)
@@ -85,7 +84,7 @@ ledgr_marks_state <- function(bars, ids, substrate, provider, history_reader) {
 
 # One pulse's marks: the provider's decision view on the run's positions,
 # the valuation state advanced to the pulse with the held set, the frozen
-# restriction and the carrier's provider view (the package's P1 order).
+# restriction and the carrier's provider view, in P1's order.
 # Returns the view columns, the valuation, the named full positions, the
 # restricted view (lifetime and terminal facts), the context ids `cids` (the
 # decision axis: members, then held nonmembers, as the prepared provider
@@ -101,13 +100,13 @@ ledgr_marks_pulse <- function(provider, vs, i, ts_posix, pos, ids) {
        p2 = ledgr_carrier_p2_input(columns, axis))
 }
 
-# A group of diagnostic rows (one per entry of `ids`), with the package's
-# segment default: `reasons` is the reason code unless given.
+# A group of diagnostic rows (one per entry of `ids`), with the segment
+# default: `reasons` is the reason code unless given.
 ledgr_marks_group <- function(ids, stage, outcome, reason_code, ..., reasons = reason_code) {
   c(list(instrument_id = ids, stage = stage, outcome = outcome, reason_code = reason_code, reasons = reasons), list(...))
 }
 
-# A P1 stop (the package's stop_valuation): by default the valuation-horizon
+# A P1 stop: by default the valuation-horizon
 # stop, the held instruments without a usable mark, NULL when every holding
 # is priced; or a given stop, such as a corporate-action refusal. Its rows,
 # reason and the affected exposure the completion row records.
@@ -151,8 +150,8 @@ ledgr_marks_frozen <- function(m, before) {
   list(set = now, groups = groups)
 }
 
-# The decision rows' per-cell fields on a marked pulse (the package's
-# append_decision_trace): the mark, its source and age, and the reason: a
+# The decision rows' per-cell fields on a marked pulse: the mark, its
+# source and age, and the reason: a
 # restriction's reasons, or sizing_unavailable for an instrument a sizing
 # helper skipped.
 ledgr_marks_decision_fields <- function(m, ids, skipped_ids) {
@@ -185,8 +184,8 @@ ledgr_marks_skip_rows <- function(m, ids, pos) {
 }
 
 # LR-23 on marks: a decision cell is clean only on a current-close mark of
-# age 0 with the plain decision reason and no risk row (the package's
-# ledgr_diagnostic_clean_hold() and _fill()). With no marks (`d` NULL) the
+# age 0 with the plain decision reason and no risk row. With no marks (`d`
+# NULL) the
 # cell's close is the current close.
 ledgr_marks_clean <- function(d, close, ids, risk_ids) {
   if (is.null(d)) return(is.finite(close))
@@ -199,7 +198,7 @@ ledgr_marks_clean <- function(d, close, ids, risk_ids) {
 # The decision fields of a cell on complete planes, apart from its mark.
 ledgr_marks_current <- list(source = "current_close", age = 0L, reason = "decision_recorded", reasons = "decision_recorded")
 
-# The slice-3 rows of pulses 1..np by part (1 opens the pulse, 2 follows the
+# The mark rows of pulses 1..np by part (1 opens the pulse, 2 follows the
 # decision cells, 3 closes it), and the pulses without decision cells: a
 # scheduled skip and a P1 stop (any reason: the valuation horizon, a
 # corporate-action refusal), each recognised by its row.
@@ -212,7 +211,7 @@ ledgr_marks_part_counts <- function(marks_state, np) {
        stop = tabulate(pulse[part == 3L], np), no_decision = tabulate(pulse[none], np) > 0L)
 }
 
-# Logical sequence numbers of slice-3 rows: rows of one (pulse, part) are
+# Logical sequence numbers of mark rows: rows of one (pulse, part) are
 # contiguous and in order, each part starting at its pulse offset.
 ledgr_marks_part_seq <- function(pulse, part, lay) {
   key <- pulse * 4L + part

@@ -414,17 +414,16 @@ ledgr_lot_book_asof <- function(con, run_id, instrument_ids, ts_utc) {
   ledgr_lot_book_from_events(rows, instrument_ids = instrument_ids)
 }
 
-# Lean FIFO lot kernel: the one R implementation of opening, fill and
+# The FIFO lot kernel: the one R implementation of opening, fill and
 # disposition over the typed lot book, for the fold (P4), replay, opening
 # import and terminal disposition callers. It is the executable oracle for
 # any later compiled kernel.
 #
-# It reproduces the package's ledgr_lot_apply() bit for bit: the same
-# floating-point operations in the same order, the same refusals in the same
-# order. It never calls the package's kernel, its operation wrappers or its
-# arithmetic helpers; it shares only boundary validators and condition
-# constructors (ledgr_lot_input, ledgr_lot_applied,
-# ledgr_lot_book_problem, ledgr_accounting_event_error, ledgr_lot_blocks).
+# It keeps the lot accounting behaviour bit for bit: the same floating-point
+# operations in the same order, the same refusals in the same order. Its
+# boundary validators and condition constructors are ledgr_lot_input,
+# ledgr_lot_applied, ledgr_lot_book_problem, ledgr_accounting_event_error
+# and ledgr_lot_blocks.
 #
 # Validation (interface table Section 11):
 # - ledgr_lot_input() is the trusted boundary. It keeps the economic input
@@ -436,19 +435,19 @@ ledgr_lot_book_asof <- function(con, run_id, instrument_ids, ts_utc) {
 #   corrupt book. The applied-row self-check (LR-13) and the book check after
 #   the call run only in debug.
 #
-# Differences from the pinned code that do not change any bit: masked
-# assignment instead of ifelse(), the dust tolerance computed with one pmax()
-# (exact for finite values, falling back to the pinned rule otherwise), and
-# the finiteness predicates evaluated only when one cheap sum() says some
-# value is not finite.
+# Choices that do not change any bit: masked assignment instead of
+# ifelse(), the dust tolerance computed with one pmax() (exact for finite
+# values, falling back to the row-wise rule otherwise), and the finiteness
+# predicates evaluated only when one cheap sum() says some value is not
+# finite.
 #
-# `.ledgr_debug` is set by lean_core_load() in the environment this file is
-# sourced into.
+# `.ledgr_debug` is the package debug flag, read from LEDGR_INTERNAL_DEBUG
+# at load (R/internal-debug.R).
 
 .ledgr_lot_eps <- .Machine$double.eps
 
 # Row-wise dust tolerance: eps * max(1, |a|, |b|, |c|, |d|) per row, where a
-# non-finite value counts as 0 (the pinned ledgr_lot_dust_tolerance_rows()).
+# non-finite value counts as 0 (the rule of ledgr_lot_dust_tolerance_rows()).
 # pmax() of finite values is exact in any order, so the common case is one
 # call; only a row with a non-finite value takes the second pass.
 ledgr_lot_tol <- function(a, b = 0, c = 0, d = 0) {
@@ -535,7 +534,7 @@ ledgr_lot_input <- function(operation, pos, side, qty, price, fee = 0,
   # One message for every rule, so their order is free. min() and one sum()
   # (non-finite or overflowing) replace the element-wise predicates; the
   # exact finiteness checks run only when the sum is not finite or a value
-  # is not double (a mistyped value still refuses here, as pinned).
+  # is not double (a mistyped value still refuses here).
   bad <- m > 0L && (anyNA(pos) || anyNA(side) || min(pos) < 1L ||
     (!(is.double(qty) && is.double(price) && is.double(fee) && is.finite(sum(qty, price, fee))) &&
        (any(!is.finite(qty)) || any(!is.finite(price)) || any(!is.finite(fee)))) ||
@@ -557,7 +556,7 @@ ledgr_lot_input <- function(operation, pos, side, qty, price, fee = 0,
        realized_model_pnl = rep_len(realized_model_pnl, m))
 }
 
-# The three operations, as the pinned wrappers build their input.
+# The three operations, each building its input with ledgr_lot_input().
 ledgr_lot_opening <- function(book, pos, qty, price) {
   ledgr_lot_apply(book, ledgr_lot_input(.ledgr_lot_opening, pos, rep_len(0L, length(pos)), qty, price))
 }
@@ -574,7 +573,7 @@ ledgr_lot_disposition <- function(book, pos, side, qty, price,
 }
 
 # The first failing row of a refused fill batch and its condition, found by
-# prefix bisection as the package's fold finds it (ledgr_fold_fill_candidate):
+# prefix bisection, as ledgr_fold_fill_candidate() finds it:
 # about log2(n) kernel calls, on the refusal path only.
 ledgr_lot_first_failure <- function(book, fill, error) {
   prefix <- function(m) {
@@ -611,8 +610,8 @@ ledgr_lot_fill_checked <- function(book, fill) {
   applied
 }
 
-# The fill-delta finiteness refusal the package's accounting-event check
-# makes on publication (LR-26): every published fill row needs a finite cash
+# The fill-delta finiteness refusal of the accounting-event check on
+# publication (LR-26): every published fill row needs a finite cash
 # and position delta. One vectorised test over the rows.
 ledgr_fill_deltas_finite <- function(fill, rows) {
   if (length(rows) && !all(is.finite(fill$cash_delta[rows]) & is.finite(fill$position_delta[rows]))) {
@@ -789,14 +788,14 @@ ledgr_lot_general <- function(book, input) {
     take <- pmin(current, remaining[a])
     # Buy closes a short: (old price - price) * take; sell: (price - old) *
     # take. The side (+1 or -1) carries the sign: negation and a product
-    # with +-1 are exact, so these are the pinned operations bit for bit.
+    # with +-1 are exact, so these equal the per-side formulas bit for bit.
     realized_close[a] <- realized_close[a] + ((price[a] - old_price) * -s) * take
     basis_delta[a] <- basis_delta[a] + s * (take * old_price)
     current <- current - take
     left <- remaining[a] - take
     close_qty[a] <- close_qty[a] + take
     # Dust snap: a remainder or lot within eps * scale of zero is zero. The
-    # pinned scale also takes |take| and |left|; both are at most the row's
+    # full scale also takes |take| and |left|; both are at most the row's
     # quantity (take <= remaining <= quantity), so they never set the max.
     tol <- ledgr_lot_tol(quantity[a], current)
     left[abs(left) <= tol] <- 0

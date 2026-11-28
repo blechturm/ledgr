@@ -1,17 +1,15 @@
-# Lean preparation: the pinned substrate, fold reader and history reads over
-# whole planes (interface table Section 12.3).
+# Preparation: the substrate, fold reader and history reads over whole
+# planes (interface table Section 12.3).
 #
 # Each bar field and `observed` is one instruments x sessions matrix,
 # allocated once at full size and filled in place from one bar query per
 # chunk of sessions, so no whole-history long bar frame is held. Everything
 # after hydration (gap runs, masks, carry planes, barriers, feature series,
-# fold-reader packets, history reads) is the pinned code over these matrices.
+# fold-reader packets, history reads) works on these matrices.
 #
-# The pinned substrate constructor runs as a copy whose environment is this
-# lean environment (lean_pinned()), so its call to
-# ledgr_history_substrate_bar_matrices() reaches the definition below.
-# Nothing is written into the ledgr namespace except by
-# lean_prepare_install(), which only harnesses call.
+# The substrate constructor, ledgr_history_substrate()
+# (history-substrate.R), takes the planes through
+# ledgr_history_substrate_bar_matrices() below.
 
 .ledgr_prep <- list2env(list(chunk = NULL), parent = emptyenv())
 
@@ -22,9 +20,8 @@ ledgr_chunk_width <- function(n_instruments) {
 
 
 # The bar-native axis: the distinct bar times of the universe in range, read
-# through the verified handle (the pin derives it from the long bar frame).
-# With distinct = FALSE it only refuses, as the pin's bar query does, when no
-# bar is in range.
+# through the verified handle. With distinct = FALSE it only refuses when
+# no bar is in range.
 ledgr_bar_axis <- function(snapshot, universe, start, end, distinct = TRUE) {
   release <- ledgr_snapshot_hold(snapshot)
   on.exit(release(), add = TRUE)
@@ -44,8 +41,9 @@ ledgr_bar_axis <- function(snapshot, universe, start, end, distinct = TRUE) {
 # Fills the six bar planes in place, one query per chunk of sessions. Chunk
 # [c0, c1] queries [its first session, the next chunk's first session), with
 # whole-second times, the first chunk from `start` and the last to `end`, so
-# every row of the pin's long query is fetched exactly once. A duplicate
-# instrument/session bar is flagged and refused where the pin refuses it.
+# every bar row in [start, end] is fetched exactly once. A duplicate
+# instrument/session bar is flagged here and refused in
+# ledgr_history_substrate_bar_matrices().
 # Trusted inputs: `universe` is the experiment's character universe (the
 # planes' rows, and the query's instrument filter), `axis` UTC POSIXct, and
 # the fetched frame carries character ids, UTC POSIXct times and double
@@ -96,19 +94,18 @@ ledgr_hydrate <- function(snapshot, universe, start, end, axis) {
             class = "ledgr_bars")
 }
 
-# The axis and the hydrated bars, in the pin's order: the bar query's
+# The axis and the hydrated bars, in this order: the bar query's
 # empty-range refusal first; then, on declared sessions, `declared_axis()`
-# (the pinned coverage check and calendar); on the bar-native clock, the
-# distinct bar times. The parity runner calls this with the captured
-# calendar, so the axis it compares is the one lean builds.
+# (the coverage check and calendar); on the bar-native clock, the
+# distinct bar times.
 ledgr_prepare_bars <- function(snapshot, universe, start, end, clock_kind, declared_axis) {
   bar_axis <- ledgr_bar_axis(snapshot, universe, start, end, identical(clock_kind, "bar_native"))
   axis <- if (identical(clock_kind, "declared_sessions")) declared_axis() else bar_axis
   list(axis = axis, bars = ledgr_hydrate(snapshot, universe, start, end, axis))
 }
 
-# The package's ledgr_history_substrate_for_experiment() with chunked
-# hydration in place of the long bar frame.
+# The execution substrate for one experiment, with chunked hydration (no
+# long bar frame).
 ledgr_history_substrate_for_experiment <- function(exp, meta = NULL, end = NULL, coverage_start = NULL) {
   if (!inherits(exp, "ledgr_experiment")) {
     rlang::abort("Execution-substrate preparation requires one ledgr experiment.",
@@ -140,7 +137,8 @@ ledgr_history_substrate_for_experiment <- function(exp, meta = NULL, end = NULL,
   substrate
 }
 
-# Called by the pinned constructor; the pin's duplicate refusal, at its place.
+# Called by the substrate constructor; the duplicate-bar refusal keeps its
+# place in the refusal order.
 ledgr_history_substrate_bar_matrices <- function(bars, instrument_ids, axis) {
   if (.ledgr_debug && !inherits(bars, "ledgr_bars")) stop("lean preparation takes bars from ledgr_hydrate()", call. = FALSE)
   if (bars$duplicate) {

@@ -1,7 +1,7 @@
 # Typed fold carrier: the P1 observation and P2 decision groups
 # (rfc/rfc_typed_fold_carrier_v0_2_3_synthesis.md Sections 3.1-3.2 and the
 # carrier contract table of Section 4; ledgr_v0_2_3_spec_packet/
-# ws4a_carrier_design.md Sections 2 and 3.2, LDG-3165).
+# ws4a_carrier_design.md Sections 2 and 3.2).
 #
 # Four groups, each a plain list of typed columns validated once at
 # construction:
@@ -16,8 +16,8 @@
 # - decision (P2 -> P5): strategy and post-risk target quantities on the
 #   context axis and the actionable context ordinals. Dense joins here with
 #   the identity context axis (Synthesis 3.1, Q1).
-# LDG-3166 adds the P3 groups (Synthesis 3.3): the execution view (P3 only),
-# and the plan with its fill and rejection groups (P3 -> P5), one row per
+# The P3 groups (Synthesis 3.3): the execution view (P3 only), and the plan
+# with its fill and rejection groups (P3 -> P5), one row per
 # actionable context ordinal, validated once by ledgr_carrier_plan().
 
 # Dictionaries (design note Sections 2.1-2.2). A code is a position in its
@@ -81,7 +81,7 @@
     actionable_k = "integer:any:none",
     state_update = "opaque:any:-", intent_reason = "opaque:any:-"
   ),
-  # P3 (LDG-3166, Synthesis 3.3). Axis `row` is the group's own rows: the
+  # P3 (Synthesis 3.3). Axis `row` is the group's own rows: the
   # candidate IDs of the execution view, the fills or the rejections.
   execution_view = c(
     member = "logical:row:none", restricted = "logical:row:none",
@@ -111,7 +111,7 @@
     expected_final_cash = "double:scalar:any", economic_event_kinds = "integer:any:none",
     fill = "opaque:any:-", rejection = "opaque:any:-"
   ),
-  # P4 (LDG-3167, Synthesis 3.5): one published fill block and its legs; the
+  # P4 (Synthesis 3.5): one published fill block and its legs; the
   # row axis is the block's events or legs. `cash_delta` admits the overflow
   # the fill carried (`inf`); evidence fields are typed and missing on fills.
   publication = c(
@@ -136,7 +136,7 @@
     action = "character:row:none", ts_utc = "double:row:none", qty = "double:row:none",
     price = "double:row:none", fee = "double:row:none", realized_pnl = "double:row:none"
   ),
-  # LDG-3168 (Synthesis 3.6): the pulse diagnostic staging, its row axis
+  # Synthesis 3.6: the pulse diagnostic staging, its row axis
   # preallocated to `capacity` rows of which the first `n` are staged, and
   # the per-row columns in the writer's order; run_id, diagnostic_seq and
   # ts_utc are the pulse's constants and logical sequence, added at drain.
@@ -217,7 +217,7 @@ ledgr_carrier_problem <- function(x, group, n_run, plan_axis = NULL) {
   } else {
     NA_integer_
   }
-  # The staging and equity groups (LDG-3168) first bound their used-row
+  # The staging and equity groups first bound their used-row
   # count by the row axis; missingness then applies to the used prefix.
   used <- NULL
   if (group %in% c("diagnostics", "equity")) {
@@ -528,7 +528,7 @@ ledgr_carrier_segment_rows <- function(offset, count, code, idx) {
   list(offset = c(0L, cumsum(count))[seq_along(idx)], count = count, code = code[at])
 }
 
-# Transitional provider adapter (remover WS4b): the provider's decision view
+# The provider adapter: the provider's decision view
 # and the valuation state of one produced view, both keyed by the view's own
 # axis in axis order, become the decision packet's provider and valuation
 # columns. It reuses that mapping (the valuation's `source_row` is the run
@@ -604,7 +604,7 @@ ledgr_carrier_segment_text <- function(offset, count, code, levels) {
   list(reason = reason, reasons = reasons)
 }
 
-# Transitional execution-view adapter (remover WS4b), the declared P3
+# The execution-view adapter, the declared P3
 # service: the provider's execution view of the candidate IDs at the pulse's
 # execution epoch, keyed by those IDs in order, becomes the typed view on the
 # candidate axis. A restricted candidate carries its blocking reasons as an
@@ -705,7 +705,7 @@ ledgr_carrier_p2_valuation <- function(packet, context_ids) {
   )
 }
 
-# --- LDG-3168: diagnostics staging, equity record, stop results -----------
+# --- diagnostics staging, equity record, stop results ---------------------
 # (Synthesis 3.6 and Section 4; design note Sections 2.4 and 3.2.)
 
 # The per-row staging columns, their defaults and the epoch columns.

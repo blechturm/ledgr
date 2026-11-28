@@ -1,19 +1,17 @@
-# Lean P3, the order planner (chosen by the per-stage profile).
+# P3, the order planner.
 #
-# lean_stage_plan() replaces the package's ledgr_fold_stage_plan() inside an
-# otherwise pinned run, through lean_plan_install(), which only harnesses
-# call. It reads and writes the pin's fold state and stage groups unchanged: the plan (`batch`) it returns
-# is the pin's, field for field, and it stages the same diagnostic rows and
-# implicit blocks in the same order.
+# ledgr_plan_pulse() returns the plan (`batch`) that P3 (p3_plan() in
+# fold-loop.R) hands on: the fill and rejection groups with their reason
+# segments, the economic event kinds and the expected final cash.
 #
-# What changes (profile: dev/bench/v0_2_3_ws16_stage_profile/):
+# Checks and shortcuts (profile: dev/bench/v0_2_3_ws16_stage_profile/):
 #   - internal hand-offs are checked only in debug (AGENTS.md, interface
 #     Section 13): the execution view, plan, fill and rejection carriers, the
 #     staged diagnostic rows and the event-kind gates, whose inputs are this
 #     stage's own output (kinds are {} or FILL);
 #   - empty reason segments are built directly;
 #   - fill and rejection diagnostic segments are built only when a row of
-#     them is staged; logical positions advance as before;
+#     them is staged; logical positions still advance;
 #   - the reconciliation compares exactly first and calls all.equal() only
 #     when the sums differ.
 # Kept in production: the cost resolver's shape refusal, the target-delta,
@@ -33,7 +31,7 @@ ledgr_plan_segment_rows <- function(segment, idx) {
 }
 
 
-# The fill and rejection groups (the package's ledgr_plan_groups()).
+# The fill and rejection groups.
 ledgr_plan_groups <- function(k, pos, side, qty, price, fee, exec_ts, before, segment,
                              fills, effects, rejected, emit, resolved_price) {
   info <- ledgr_plan_segment_rows(segment, fills)
@@ -59,14 +57,13 @@ ledgr_plan_groups <- function(k, pos, side, qty, price, fee, exec_ts, before, se
   )
 }
 
-# The affordability scan (the package's ledgr_plan_affordability()), a
-# justified sequential loop. The package orders generators first, then
-# stable ID; candidates are distinct instruments, so the stable IDs have no
-# ties: generators, then the rest, each in the run's radix ID order (id_perm,
-# walked by the candidates' axis positions) is the package's permutation.
-# Zero or one candidate needs no order. A missing generator flag (an
-# undefined cash effect) keeps the package's formula, which leaves that row
-# out of the scan.
+# The affordability scan, a justified sequential loop. The scan order is
+# generators first, then stable ID; candidates are distinct instruments, so
+# the stable IDs have no ties: generators, then the rest, each in the run's
+# radix ID order (id_perm, walked by the candidates' axis positions) is that
+# permutation. Zero or one candidate needs no order. A missing generator
+# flag (an undefined cash effect) takes the general order() formula, which
+# leaves that row out of the scan.
 ledgr_plan_affordability <- function(cash_delta, blocked, generator, stable_id, cash, id_perm, axis_pos,
                                     tolerance = ledgr_availability_cash_tolerance) {
   n <- length(cash_delta)
@@ -110,10 +107,10 @@ ledgr_plan_id_perm <- function(ids) {
   ledgr_plan_rank_cache$perm
 }
 
-# The availability planner (the package's
-# ledgr_fold_build_availability_pulse_plan()), same order of checks and rows.
-# The plan from its groups (one function, not a closure built on
-# every ledgr_plan_pulse() call); with debug on the pin checks its carrier.
+# The availability planner, ledgr_plan_pulse(), with a fixed order of checks
+# and rows. The plan from its groups (one function, not a closure built on
+# every ledgr_plan_pulse() call); with debug on ledgr_carrier_plan() checks
+# its carrier.
 ledgr_plan_result <- function(groups, kinds, final_cash, context_pos, actionable_k, n_ids) {
   x <- list(expected_final_cash = as.numeric(final_cash), economic_event_kinds = kinds, fill = groups$fill, rejection = groups$rejection)
   if (.ledgr_debug) ledgr_carrier_plan(x, context_pos, actionable_k, n_ids) else x

@@ -1,30 +1,30 @@
-# Slice 4 (interface Section 19.13): stateless helpers for the lean loop's
-# corporate actions, its context axis and its dispositions, terminal stops
-# and position history. The loop keeps one slice-4 environment,
-# `facts_state` (as slice 3 keeps `marks_state`), so the envelope frame
-# grows by one binding.
+# Interface Section 19.13: stateless helpers for the fold's corporate
+# actions, its context axis and its dispositions, terminal stops and
+# position history. The fold keeps one environment for them, `facts_state`
+# (as fold-marks.R keeps `marks_state`), so the envelope frame grows by one
+# binding.
 #
-# The package's corporate-action plan (R/corporate-action-settlement.R) is
-# called, not copied. It posts its event rows through an output handler;
-# the lean loop hands it a capture instead (no store write in the loop).
-# The capture is the in-memory acceptance boundary: each append is checked
-# by the package's accounting append validator against the boundary the
-# package's handler would hold (its last accepted event_seq and timestamp,
-# advanced by accepted fills too) before the plan installs its settlement
-# state, so a refused append raises the package's condition in P1. Accepted
+# The corporate-action plan (R/corporate-action-settlement.R) is called, not
+# copied. It posts its event rows through an output handler; the fold hands
+# it a capture instead (no store write in the loop).
+# The capture is the in-memory acceptance boundary: it advances the boundary
+# the output handler would hold (its last accepted event_seq and timestamp,
+# advanced by accepted fills too) and checks the handler's room before the
+# plan installs its settlement state; in debug the accounting append
+# validator also checks each append. Accepted
 # blocks are kept in a list grown by doubling and published after the loop
 # in event_seq order with the fills (ledgr_facts_emit_ca), and read by the
 # committed-prefix reader as soon as they are accepted.
 
-# `handler` is the fold's own output handler after init_buffers(), before any
-# harness wrapper, and `max_events` the room the loop passed to it. The
+# `handler` is the fold's own output handler after init_buffers(), and
+# `max_events` the room the loop passed to it. The
 # capture's append boundary and the retaining handler's room come from facts
 # the loop owns and the handler's public surface, never from a method's
 # closure: a handler with events() retains; its entry events are the rows it
-# holds at init, its room their count plus max_events as the fold's capacity
-# hook gives it (as the package's output handler counts it), its boundary its
+# holds at init, its room their count plus max_events, as the output
+# handler counts it, its boundary its
 # last entry event. With no entry event the boundary is the event before
-# execution$event_seq_start, as the package's run seeds it; its seeded
+# execution$event_seq_start, as the run seeds it; its seeded
 # timestamp is the run's start,
 # which no pulse precedes, so no captured row can fall before it and that
 # bound is left open.
@@ -48,7 +48,7 @@ ledgr_facts_run_state <- function(execution, handler, ids, marked, max_events, c
   facts_state$run_id <- execution$run_id
   facts_state$pulses <- execution$pulses_posix
   facts_state$ids <- facts_state$axis <- ids
-  facts_state$ok <- ledgr_targets_axis_ok(ids)   # the target check's universe predicate on that axis (checks.R)
+  facts_state$ok <- ledgr_targets_axis_ok(ids)   # the target check's universe predicate on that axis (strategy-contracts.R)
   facts_state$mv <- list(pulse = integer(cap), pos = integer(cap), net = numeric(cap))   # P1 position changes
   facts_state$nmv <- 0L
   if (marked) {
@@ -76,7 +76,7 @@ ledgr_facts_run_state <- function(execution, handler, ids, marked, max_events, c
 
 # The capture's append: validate, advance the boundary, keep the block. The
 # block list is detached while written, so the write does not copy it
-# (optimization coding style, shape 7; as marks.R's row buffer).
+# (optimization coding style, shape 7; as fold-marks.R's row buffer).
 ledgr_facts_accept <- function(facts_state, rows) {
   if (is.null(rows) || nrow(rows) == 0L) return(invisible(TRUE))
   # ledgr's own P1 rows: the generic accounting validator runs in debug only
@@ -90,7 +90,7 @@ ledgr_facts_accept <- function(facts_state, rows) {
     facts_state$bseq <- as.integer(utils::tail(rows$event_seq, 1L))
     facts_state$bts <- .POSIXct(as.numeric(utils::tail(rows$ts_utc, 1L)), tz = "UTC")
   }
-  ledgr_facts_capacity(facts_state, facts_state$nfc, nrow(rows))   # then the buffer's room, as the package's append
+  ledgr_facts_capacity(facts_state, facts_state$nfc, nrow(rows))   # then the buffer's room, as the handler's append checks it
   blocks <- facts_state$blocks
   facts_state$blocks <- NULL
   if (facts_state$nb == facts_state$cap) {
@@ -106,8 +106,8 @@ ledgr_facts_accept <- function(facts_state, rows) {
 
 # A retaining handler's room: its entry events, the accepted
 # corporate-action rows, `incoming` rows and `fills` held fills against its
-# maximum, refused by the package's owner with its condition
-# (ledgr_event_buffer_next_capacity()). A draining handler appends
+# maximum, refused by its owner, ledgr_event_buffer_next_capacity(), with
+# its condition. A draining handler appends
 # corporate-action rows to the store, outside its count, so its fills keep
 # the loop's own check.
 # Returns `fills`.
@@ -118,8 +118,7 @@ ledgr_facts_capacity <- function(facts_state, fills, incoming = 0L) {
   fills
 }
 
-# Accepted fills advance the boundary as the package's staged fill block
-# does.
+# Accepted fills advance the boundary, as a staged fill block does.
 ledgr_facts_fills_accepted <- function(facts_state, last_seq, last_ts) {
   facts_state$bseq <- as.integer(last_seq)
   facts_state$bts <- .POSIXct(last_ts, tz = "UTC")
@@ -214,7 +213,7 @@ ledgr_facts_moves <- function(facts_state, fl, fr, a, b) {
 }
 
 # Positions of run positions `rk` entering the decisions of pulses `hp` (a <=
-# hp <= b), for the holds of one expansion range (moved from loop.R): the
+# hp <= b), for the holds of one expansion range: the
 # book net after the latest change `ev` (ledgr_facts_moves) on rk at a P1 of
 # a pulse up to hp or a fill of an earlier pulse, else its position entering
 # a (`carry`); never a sum of deltas.
@@ -246,12 +245,12 @@ ledgr_facts_align <- function(facts_state, values, declaration, cids, defaults) 
 
 # P1 after the corporate-action posting: the dispositions, then the one P1
 # stop path for a corporate-action refusal (`refused`), a blocked
-# disposition or the valuation horizon, with the package's rows, reason and
-# affected exposure (ledgr_marks_valuation_stop).
+# disposition or the valuation horizon, with its rows, reason and affected
+# exposure (ledgr_marks_valuation_stop).
 # `state` is the fold's cash, positions, book and event_seq, and
 # `settle(value, next_seq)` installs a settlement and returns the new state.
 # Returns the pulse's marks `m` (re-read after a disposition) and the stop or
-# NULL. In the package's order: the plan's scheduled dispositions,
+# NULL. In this order: the plan's scheduled dispositions,
 # with the view re-read after any; then the held lifetime-inactive
 # instruments resolved by ledgr_terminal_resolve(), all stopped when any is
 # blocked (no partial disposition), else posted by ledgr_disposition_post()
@@ -283,7 +282,7 @@ ledgr_facts_dispose <- function(marks_state, facts_state, m, i, refused, state, 
     r$outcome[!nzchar(labels)] <- "unlabeled"
     blocked <- r$outcome != "dispose"
     if (any(blocked)) {
-      # The package's terminal stop.
+      # The terminal stop.
       reasons <- ifelse(r$outcome == "unlabeled", "terminal_settlement_unsupported|terminal_label_missing",
         ifelse(r$outcome == "refuse", ifelse(r$basis == "frozen_fallback",
           "terminal_settlement_unsupported|frozen_terminal_refuse", "terminal_settlement_unsupported"),
