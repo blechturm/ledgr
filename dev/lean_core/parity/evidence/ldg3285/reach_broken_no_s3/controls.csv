@@ -1,0 +1,6 @@
+"control","expected","actual","pass"
+"an invoked default: ledgr_current_schema_definition() is the default of ledgr_current_schema_statements()","kept","kept",TRUE
+"an S3 root: print.ledgr_backtest is reached only as a registered method","kept","unreached today",FALSE
+"a debug-only helper: lean_debug_same is reached only from debug branches","debug only","debug only",TRUE
+"a condition that also runs in production: .lean_debug || !is.null(marks) keeps ledgr_availability_validate_strategy_targets","kept","kept",TRUE
+"the compiled envelope body: lean_p4_apply is reached in production through lean_envelope_code","production","production (closure of the envelope)",TRUE

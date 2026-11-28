@@ -1,0 +1,142 @@
+[1] "sites 1689 in 759 functions; 0 in lean modules, 0 debug-only"
+switch check: 140 problems
+planned deletion still present: ledgr_fold_build_availability_pulse_plan
+planned deletion still present: ledgr_diagnostic_clean_fill
+planned deletion still present: ledgr_diagnostic_clean_hold
+planned deletion still present: ledgr_diagnostic_implicit_block
+planned deletion still present: ledgr_diagnostic_implicit_hold_block
+planned deletion still present: ledgr_diagnostic_segment_at
+planned deletion still present: ledgr_carrier_decision
+planned deletion still present: ledgr_carrier_packet
+planned deletion still present: ledgr_fold_diagnostic_block
+planned deletion still present: ledgr_fold_diagnostic_capacity
+planned deletion still present: ledgr_fold_diagnostic_rows
+planned deletion still present: ledgr_fold_diagnostic_segment
+planned deletion still present: ledgr_fold_diagnostic_staging
+planned deletion still present: ledgr_fold_equity_append
+planned deletion still present: ledgr_fold_equity_prefix
+planned deletion still present: ledgr_fold_staging_add
+planned deletion still present: ledgr_fold_staging_add_residual
+planned deletion still present: ledgr_fold_staging_write
+planned deletion still present: ledgr_plan_kind_text
+planned deletion still present: ledgr_plan_resolve
+planned deletion still present: ledgr_carrier_result_state
+planned deletion still present: ledgr_context_preparation_increment
+planned deletion still present: ledgr_fold_fill_candidate
+planned deletion still present: ledgr_fold_flush_pulse_block
+planned deletion still present: ledgr_fold_scheduled_skip_decision
+planned deletion still present: ledgr_fold_scheduled_skip_plan
+planned deletion still present: ledgr_fold_stage_apply
+planned deletion still present: ledgr_fold_stage_commit
+planned deletion still present: ledgr_fold_stage_decide
+planned deletion still present: ledgr_fold_stage_observe_settle
+planned deletion still present: ledgr_fold_stage_plan
+planned deletion still present: ledgr_fold_apply_stop
+planned deletion still present: ledgr_fold_state_new
+planned deletion still present: ledgr_fold_state_validate
+planned deletion still present: ledgr_fold_stop_result
+planned deletion still present: ledgr_is_fold_stop_result
+planned deletion still present: ledgr_history_substrate_bar_packet
+planned deletion still present: ledgr_write_fill_events
+planned deletion still present: ledgr_lot_dust_tolerance
+planned deletion still present: ledgr_filter_pulse_context_features
+planned deletion still present: ledgr_update_pulse_context_helpers
+planned deletion still present: ledgr_pulse_seed_at
+planned deletion still present: ledgr_run_prepare_telemetry_stride
+planned deletion still present: ledgr_apply_risk_step
+planned deletion still present: ledgr_apply_risk_step_long_only
+planned deletion still present: ledgr_apply_risk_step_max_weight
+planned deletion still present: ledgr_risk_context_equity
+planned deletion still present: ledgr_risk_context_prices
+planned deletion still present: ledgr_unwrap_strategy_target
+planned deletion still present: ledgr_strategy_state_field
+unchanged function differs from the pin: ledgr_run
+moved or merged name missing: ledgr_targets_axis_ok
+moved or merged name missing: ledgr_facts_accept
+moved or merged name missing: ledgr_facts_align
+moved or merged name missing: ledgr_facts_capacity
+moved or merged name missing: ledgr_facts_context
+moved or merged name missing: ledgr_facts_debug_posted
+moved or merged name missing: ledgr_facts_debug_settled
+moved or merged name missing: ledgr_facts_dispose
+moved or merged name missing: ledgr_facts_emit
+moved or merged name missing: ledgr_facts_emit_ca
+moved or merged name missing: ledgr_facts_fills_accepted
+moved or merged name missing: ledgr_facts_moved
+moved or merged name missing: ledgr_facts_moves
+moved or merged name missing: ledgr_facts_positions_at
+moved or merged name missing: ledgr_facts_post
+moved or merged name missing: ledgr_facts_rows
+moved or merged name missing: ledgr_facts_rpos
+moved or merged name missing: ledgr_facts_run_state
+moved or merged name missing: ledgr_fill_deltas_finite
+moved or merged name missing: ledgr_invalid_input
+moved or merged name missing: ledgr_lot_fill_checked
+moved or merged name missing: ledgr_lot_first_failure
+moved or merged name missing: ledgr_lot_general
+moved or merged name missing: ledgr_lot_head_sign
+moved or merged name missing: ledgr_lot_simple
+moved or merged name missing: ledgr_lot_tol
+moved or merged name missing: ledgr_state_invariant
+moved or merged name missing: ledgr_pulse_context_helpers
+moved or merged name missing: ledgr_fold_envelope_plain
+moved or merged name missing: ledgr_name_set
+moved or merged name missing: ledgr_marks_add_rows
+moved or merged name missing: ledgr_marks_clean
+moved or merged name missing: ledgr_marks_decision_fields
+moved or merged name missing: ledgr_marks_frozen
+moved or merged name missing: ledgr_marks_group
+moved or merged name missing: ledgr_marks_needed
+moved or merged name missing: ledgr_marks_part_counts
+moved or merged name missing: ledgr_marks_part_seq
+moved or merged name missing: ledgr_marks_pulse
+moved or merged name missing: ledgr_marks_risk_stop
+moved or merged name missing: ledgr_marks_run_state
+moved or merged name missing: ledgr_marks_skip_rows
+moved or merged name missing: ledgr_marks_stale_rows
+moved or merged name missing: ledgr_marks_state
+moved or merged name missing: ledgr_marks_stop
+moved or merged name missing: ledgr_marks_valuation_stop
+moved or merged name missing: ledgr_plan_empty_segments
+moved or merged name missing: ledgr_plan_id_perm
+moved or merged name missing: ledgr_plan_pulse
+moved or merged name missing: ledgr_plan_result
+moved or merged name missing: ledgr_plan_segment_rows
+moved or merged name missing: ledgr_plan_segments
+moved or merged name missing: ledgr_bar_axis
+moved or merged name missing: ledgr_chunk_width
+moved or merged name missing: ledgr_hydrate
+moved or merged name missing: ledgr_prepare_bars
+retired refusal still raised: R/backtest-config.R::ledgr_config#6
+retired refusal still raised: R/backtest-config.R::ledgr_config#7
+retired refusal still raised: R/backtest-config.R::ledgr_config#8
+retired refusal still raised: R/backtest-config.R::ledgr_config#10
+retired refusal still raised: R/backtest-config.R::ledgr_config#11
+retired refusal still raised: R/backtest-config.R::ledgr_config#12
+retired refusal still raised: R/backtest-runner.R::ledgr_run_fold_impl#1
+retired refusal still raised: R/compiled-spot-fifo.R::ledgr_require_compiled_spot_fifo_dispatch#1
+retired refusal still raised: R/experiment.R::ledgr_experiment#5
+retired refusal still raised: R/experiment.R::ledgr_experiment#6
+retired refusal still raised: R/fold-carrier.R::ledgr_carrier_packet#1
+debug-only refusal raised in production: R/fold-carrier.R::ledgr_carrier_execution_view#1
+debug-only refusal raised in production: R/fold-carrier.R::ledgr_plan_resolve#1
+retired refusal still raised: R/fold-carrier.R::ledgr_fold_diagnostic_segment#1
+retired refusal still raised: R/fold-carrier.R::ledgr_fold_staging_write#1
+retired refusal still raised: R/fold-carrier.R::ledgr_fold_equity_append#1
+debug-only refusal raised in production: R/fold-engine.R::ledgr_fold_plan_event_kinds#1
+debug-only refusal raised in production: R/fold-engine.R::ledgr_fold_plan_event_kinds#2
+retired refusal still raised: R/fold-phase-contract.R::ledgr_fold_state_validate#1
+retired refusal still raised: R/fold-phase-contract.R::ledgr_fold_stop_result#1
+retired refusal still raised: R/ledger-writer.R::ledgr_write_fill_events#4
+retired refusal still raised: R/ledger-writer.R::ledgr_write_fill_events#5
+retired refusal still raised: R/ledger-writer.R::ledgr_write_fill_events#6
+retired refusal still raised: R/ledger-writer.R::ledgr_write_fill_events#7
+retired refusal still raised: R/ledger-writer.R::ledgr_write_fill_events#8
+retired refusal still raised: R/ledger-writer.R::ledgr_write_fill_events#9
+debug-only refusal raised in production: R/lot-accounting.R::ledgr_lot_input#1
+retired refusal still raised: R/risk-model.R::ledgr_apply_risk_step#1
+debug-only refusal raised in production: R/risk-model.R::ledgr_validate_post_risk_quantities#1
+debug-only refusal raised in production: R/risk-model.R::ledgr_validate_post_risk_quantities#2
+retired refusal still raised: R/run-prepare.R::ledgr_run_prepare_engine#1
+retired refusal still raised: R/run-prepare.R::ledgr_run_prepare_telemetry_stride#1
+debug-only refusal raised in production: dev/lean_core/plan.R::lean_plan_execution_view#1

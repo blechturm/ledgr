@@ -1,0 +1,16 @@
+namespace functions: 2024 ; roots: 183 (S3 methods 99 ) ; lean production functions: 90 ; package functions lean production calls: 117 ; only from lean debug sites: 8 
+                                               status Freq lines
+ after the switch, reached only from lean debug sites    5    87
+                                                 kept 1740 48118
+                                        old fold only   42  2005
+                                      unreached today  229  4252
+                       unreached today, reached after    8   174
+dynamic call sites with a computed target: 56 
+   expected                               actual  pass
+       kept                                 kept  TRUE
+       kept                      unreached today FALSE
+ debug only                           debug only  TRUE
+       kept                                 kept  TRUE
+ production production (closure of the envelope)  TRUE
+Error: a reachability control failed
+Execution halted

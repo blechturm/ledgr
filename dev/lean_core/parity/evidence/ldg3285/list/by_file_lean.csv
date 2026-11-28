@@ -1,0 +1,26 @@
+"file","plan","lines"
+"loop.R","decided_by_seam_design",7
+"checks.R","delete",43
+"fifo.R","delete",11
+"loop.R","delete",19
+"prepare.R","delete",6
+"checks.R","merge",119
+"fifo.R","merge",72
+"loop.R","merge",34
+"plan.R","merge",77
+"prepare.R","merge",38
+"checks.R","move",3
+"facts.R","move",234
+"fifo.R","move",390
+"loop.R","move",1028
+"marks.R","move",154
+"plan.R","move",102
+"prepare.R","move",64
+"checks.R","not a lean function (harness, top-level value or old seat)",3
+"fifo.R","not a lean function (harness, top-level value or old seat)",4
+"loop.R","not a lean function (harness, top-level value or old seat)",11
+"marks.R","not a lean function (harness, top-level value or old seat)",1
+"plan.R","not a lean function (harness, top-level value or old seat)",281
+"prepare.R","not a lean function (harness, top-level value or old seat)",14
+"loop.R","refusal_census",16
+"loop.R","replace",4

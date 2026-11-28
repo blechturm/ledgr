@@ -1,0 +1,19 @@
+There were 50 or more warnings (use warnings() to see the first 50)
+Warning message:
+<anonymous>: ... may be used in an incorrect context: 'list(...)'
+ 
+namespace functions: 2024 ; roots: 282 (S3 methods 99 ) ; lean production functions: 90 ; package functions lean production calls: 117 ; only from lean debug sites: 8 
+                                               status Freq lines
+ after the switch, reached only from lean debug sites    5    87
+                                                 kept 1930 51098
+                                        old fold only   42  2005
+                                      unreached today   47  1446
+dynamic call sites with a computed target: 56 
+   expected                               actual  pass
+       kept                      unreached today FALSE
+       kept                                 kept  TRUE
+ debug only                           debug only  TRUE
+       kept                                 kept  TRUE
+ production production (closure of the envelope)  TRUE
+Error: a reachability control failed
+Execution halted

@@ -1,0 +1,35 @@
+site_id,class,reason
+loop.R::lean_strategy_view#1,b,compares the lean view with ledgr_strategy_state_view(); the merge (addendum rule 2) leaves one implementation
+loop.R::lean_fold_envelope_plain/lean_p1_value#1,a,the corporate-action settled witness on the lean fold's own facts (lean_facts_debug_settled; holistic B H2 lists facts.R's witness as a property check)
+loop.R::lean_fold_envelope_plain/lean_p2_decide#1,b,builds the package context (lean_loop_pin_ctx) and compares it with the lean context (lean_loop_debug_ctx); the package builder is replaced (addendum rule 4)
+loop.R::lean_fold_envelope_plain/lean_p2_decide#2,b,compares the lean P1 packet with the package's (lean_loop_debug_packet over ledgr_carrier_p2_input)
+loop.R::lean_fold_envelope_plain/lean_p2_decide#3,b,lean_debug_same of lean_targets() against ledgr_validate_strategy_targets(); merged (seed v2 4.1)
+loop.R::lean_fold_envelope_plain/lean_p2_decide#4,b,lean_debug_same of lean_sizing_evidence() against ledgr_validate_sizing_evidence(); merged (seed v2 4.2)
+loop.R::lean_fold_envelope_plain/lean_p2_decide#5,a,an invariant on the lean fold's own sizing notes (no skip on complete planes)
+loop.R::lean_fold_envelope_plain/lean_p2_decide#6,b,lean_debug_same of lean_risk_targets() against lean_risk_pin(); merged (seed v2 4.3)
+loop.R::lean_fold_envelope_plain/lean_p2_decide#7,a,the post-risk quantity check on the lean targets; debug-only by LR-16
+loop.R::lean_fold_envelope_plain/lean_p3_plan#1,b,compares the lean execution view with ledgr_carrier_execution_view(); merged (addendum rule 7)
+loop.R::lean_fold_envelope_plain/lean_p5_commit#1,b,compares lean_gross() with ledgr_availability_marked_gross(); replaced (addendum rule 5)
+loop.R::lean_fold_envelope_plain/lean_p5_commit#2,b,lean_debug_same of lean_state_apply() against ledgr_strategy_state_apply_values(); merged (seed v2 4.5)
+loop.R::lean_fold_envelope#1,a,selects the plain step-through path in debug (interface 19.12); not a comparison
+plan.R::lean_plan_execution_view#1,a,the key-order check on the provider's view (interface P3 placement: key and group checks debug-only)
+plan.R::lean_plan_execution_view#2,a,validates the lean execution view's carrier (ledgr_carrier_new)
+plan.R::lean_plan_result#1,a,validates the lean plan's carrier (ledgr_carrier_plan)
+plan.R::lean_plan_pulse#1,b,compares lean_cost_resolve() with ledgr_plan_resolve(); merged and deleted (seed v2 4.4)
+plan.R::lean_plan_pulse#2,b,compares lean_plan_affordability() with ledgr_plan_affordability(); replaced (addendum rule 6)
+plan.R::lean_plan_stage#1,b,in the old P3 seat (lean_plan_stage); deleted with the seat
+plan.R::lean_stage_plan#1,b,in the old P3 seat (lean_stage_plan); deleted with the seat. LR-29 adds the same kind checks to lean_p3_plan in debug as a class (a) site
+plan.R::lean_stage_plan#2,b,in the old P3 seat; compares the implicit blocks with the package's builders
+fifo.R::lean_lot_input#1,a,the package's ledgr_lot_input() as the debug branch of the merged input boundary (addendum rule 8)
+fifo.R::lean_lot_apply#1,a,checks the simple path against the general path of the same lean kernel; both are lean
+fifo.R::lean_lot_general#1,a,a lot-book property on the lean kernel's own state (lean_lot_head_sign)
+fifo.R::lean_lot_general#2,a,a lot-book property on the lean kernel's own state
+fifo.R::lean_lot_general#3,a,the applied-row and book checks on the lean kernel's own output (ledgr_lot_applied; ledgr_lot_book_validate)
+facts.R::lean_facts_post#1,a,bookkeeping for the corporate-action posted witness
+facts.R::lean_facts_dispose#1,a,the corporate-action posted witness on the lean facts
+facts.R::lean_facts_dispose#2,a,the corporate-action settled witness on the lean facts
+facts.R::lean_facts_dispose#3,a,the corporate-action posted witness on the lean facts
+facts.R::lean_facts_dispose#4,a,the corporate-action settled witness on the lean facts
+prepare.R::lean_hydrate#1,a,a hydration property on lean preparation's own planes
+prepare.R::lean_hydrate#2,a,a hydration property on lean preparation's own planes
+prepare.R::ledgr_history_substrate_bar_matrices#1,a,checks that the bars come from lean preparation
