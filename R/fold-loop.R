@@ -509,7 +509,7 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
       # marked run the provider's execution
       # view of the actionable instruments and the context's membership.
       view <- if (is.na(exec_ts)) NULL else if (is.null(marks)) exec_view(length(actionable)) else
-        lean_plan_execution_view(provider, exec_ts, ids[ctx_pos[actionable]])
+        ledgr_carrier_execution_view(provider, exec_ts, ids[ctx_pos[actionable]])
       batch <- ledgr_plan_pulse(context_pos = ctx_pos, target_qty = tq, position = pos,
         actionable_k = actionable, member = if (is.null(marks)) member_all else marks$columns$member, exec_ts = exec_ts,
         next_open = if (has_next) bars$open[, next_col] else rep(NA_real_, n),

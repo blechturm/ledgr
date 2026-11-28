@@ -32,33 +32,6 @@ ledgr_plan_segment_rows <- function(segment, idx) {
   ledgr_carrier_segment_rows(segment$offset, segment$count, segment$code, idx)
 }
 
-# The provider's execution view of the candidates as the typed view
-# (the package's ledgr_carrier_execution_view()).
-lean_plan_execution_view <- function(provider, exec_ts, ids) {
-  view <- provider$execution_view(.POSIXct(exec_ts, tz = "UTC"), ids)
-  if (.ledgr_debug && !(identical(names(view$member), ids) && identical(names(view$restricted), ids) &&
-                       identical(names(view$reasons), ids))) {
-    rlang::abort("The execution view must be keyed by the candidate IDs in order.", class = "ledgr_internal_error")
-  }
-  n <- length(ids)
-  restricted <- unname(view$restricted)
-  segment <- if (anyNA(restricted) || any(restricted)) {
-    tokens <- strsplit(unname(view$reasons)[restricted], "|", fixed = TRUE)
-    code <- match(unlist(tokens, use.names = FALSE), .ledgr_plan_reason_levels)
-    if (anyNA(code)) {
-      rlang::abort(
-        "An execution-view reason is outside the pulse-plan dictionary.",
-        class = c("ledgr_invalid_pulse_plan", "ledgr_invalid_fold_execution")
-      )
-    }
-    ledgr_carrier_segments(n, rep.int(which(restricted), lengths(tokens)), code)
-  } else {
-    ledgr_plan_empty_segments(n)
-  }
-  x <- list(member = unname(view$member), restricted = restricted,
-            reason_offset = segment$offset, reason_count = segment$count, reason_code = segment$code)
-  if (.ledgr_debug) ledgr_carrier_new(x, "execution_view", NA_integer_) else x
-}
 
 # The fill and rejection groups (the package's ledgr_plan_groups()).
 ledgr_plan_groups <- function(k, pos, side, qty, price, fee, exec_ts, before, segment,

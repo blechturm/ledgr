@@ -609,34 +609,29 @@ ledgr_carrier_segment_text <- function(offset, count, code, levels) {
 # candidate axis. A restricted candidate carries its blocking reasons as an
 # ordered, deduplicated segment; a token outside the P3 dictionary refuses.
 ledgr_carrier_execution_view <- function(provider, exec_ts, ids) {
-  ids <- as.character(ids)
   view <- provider$execution_view(.POSIXct(exec_ts, tz = "UTC"), ids)
-  plane <- function(x) {
-    if (!identical(names(x), ids)) {
+  if (.ledgr_debug && !(identical(names(view$member), ids) && identical(names(view$restricted), ids) &&
+                       identical(names(view$reasons), ids))) {
+    rlang::abort("The execution view must be keyed by the candidate IDs in order.", class = "ledgr_internal_error")
+  }
+  n <- length(ids)
+  restricted <- unname(view$restricted)
+  segment <- if (anyNA(restricted) || any(restricted)) {
+    tokens <- strsplit(unname(view$reasons)[restricted], "|", fixed = TRUE)
+    code <- match(unlist(tokens, use.names = FALSE), .ledgr_plan_reason_levels)
+    if (anyNA(code)) {
       rlang::abort(
-        "The execution view must be keyed by the candidate IDs in order.",
-        class = "ledgr_internal_error"
+        "An execution-view reason is outside the pulse-plan dictionary.",
+        class = c("ledgr_invalid_pulse_plan", "ledgr_invalid_fold_execution")
       )
     }
-    unname(x)
+    ledgr_carrier_segments(n, rep.int(which(restricted), lengths(tokens)), code)
+  } else {
+    ledgr_plan_empty_segments(n)
   }
-  restricted <- plane(view$restricted)
-  tokens <- strsplit(plane(view$reasons)[restricted], "|", fixed = TRUE)
-  code <- match(unlist(tokens, use.names = FALSE), .ledgr_plan_reason_levels)
-  if (anyNA(code)) {
-    rlang::abort(
-      "An execution-view reason is outside the pulse-plan dictionary.",
-      class = c("ledgr_invalid_pulse_plan", "ledgr_invalid_fold_execution")
-    )
-  }
-  segment <- ledgr_carrier_segments(length(ids), rep.int(which(restricted), lengths(tokens)), code)
-  ledgr_carrier_new(list(
-    member = plane(view$member),
-    restricted = restricted,
-    reason_offset = segment$offset,
-    reason_count = segment$count,
-    reason_code = segment$code
-  ), "execution_view", NA_integer_)
+  x <- list(member = unname(view$member), restricted = restricted,
+            reason_offset = segment$offset, reason_count = segment$count, reason_code = segment$code)
+  if (.ledgr_debug) ledgr_carrier_new(x, "execution_view", NA_integer_) else x
 }
 
 # Execution epochs of the prepared opportunity axis (the next pulse on dense,
