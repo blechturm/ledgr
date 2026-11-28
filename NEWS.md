@@ -1,5 +1,61 @@
 # ledgr (development version)
 
+## One fold engine
+
+ledgr now has one fold engine. During the pulse loop it keeps compact
+records in memory, writes nothing to a store, and writes every run, sweep
+candidate and walk-forward window once after the loop in bounded batches.
+Run, sweep and walk-forward results are unchanged except as listed below.
+
+- The run controls `execution_mode` (with `"audit_log"`, `"db_live"` and
+  event mode), `checkpoint_every` and `telemetry_stride` are removed. Each
+  is refused by name, also when its value is `NULL`, with the new condition
+  class `ledgr_retired_control` (also `ledgr_invalid_args`): as an argument
+  to `ledgr_experiment()`, the internal `ledgr_config()` or
+  `ledgr_walk_forward()`, in `ledgr_config(control = )`, and in an
+  experiment's control at `ledgr_run()`, `ledgr_sweep()` and
+  `ledgr_walk_forward()`. `ledgr_experiment()` and `ledgr_config()` gain
+  `...` for this check; any other unknown argument refuses with
+  `ledgr_invalid_args`. Remove these arguments; there is no replacement.
+- Execution identity advances to rule 6: the execution-mode and checkpoint
+  fields leave the run config and the walk-forward experiment payload, so
+  `config_hash`, default run IDs, the walk-forward `experiment_hash` and
+  `session_id` change. A config that still carries one of those fields is
+  refused with `ledgr_invalid_config`.
+- Experiment-store schema 126 drops the `execution_mode` columns from `runs`
+  and `run_telemetry`. `ledgr_run_info()`, `ledgr_run_list()`, run
+  comparison and their prints no longer report an execution mode.
+  Schema-125 and older stores refuse with `ledgr_store_rebuild_required`;
+  rebuild them from source inputs.
+- `ledgr_backtest_bench()` reports three run clocks, `t_pre`, `t_loop` and
+  `t_post`. The ten sampled per-stage clocks (`t_pulse`, `t_bars`, `t_ctx`,
+  `t_fill`, `t_state`, `t_feats`, `t_strat`, `t_target`, `t_event`,
+  `t_exec`) are gone. The compact stored `run_telemetry` is unchanged apart
+  from the dropped mode column.
+- The stored fills reader splits a fill's fee between its closing and
+  opening legs with the fold's own rule. A stored leg fee can differ from
+  before in the last bit; cash, lots, realized P&L and trade metrics are
+  unchanged.
+- The feature engine version changes, because the bar preparation helpers
+  now enter it. Objects from `ledgr_precompute_features()` made before this
+  change must be regenerated; `ledgr_sweep()` refuses them with
+  `ledgr_precomputed_engine_mismatch`.
+- A risk parameter whose value is itself an unresolved `ledgr_param()`
+  reference now refuses at setup with `ledgr_invalid_risk_plan`, naming the
+  parameter. Before, the run failed at its first risk pulse with
+  `ledgr_invalid_post_risk_targets`.
+- `compiled_accounting_model = "spot_fifo"` in `ledgr_sweep()` keeps its
+  admission checks but accounts with the canonical R lot kernel, with the
+  same results; it no longer selects compiled code or gives a speedup.
+- ledgr no longer re-checks values its own fold stages hand to each other.
+  Inputs (snapshot data, feature outputs, strategy returns, state updates,
+  imported state, stored ledgers) and every documented economic refusal are
+  checked as before. Two internal refusals that no input could reach are
+  gone: the pulse diagnostic staging-capacity refusal and the equity-record
+  capacity refusal.
+
+## Other changes
+
 - An indicator's `series_fn`, and a TTR-backed indicator, may now return `NA`
   after warmup where the indicator is undefined, as the scalar `fn` already
   could: the strategy reads `NA` and the history evidence reports
