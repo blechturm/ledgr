@@ -207,7 +207,9 @@ settlement, net cash, tax correctness, or exact recipient exposure.
 ## Strict Refusal
 
 The strict preset uses the same facts and refuses to model the cash
-effect.
+effect. The refusal does not raise an error: the run stops at the
+dividend’s pulse, posts nothing for it, keeps the result up to that
+point and finishes `INCOMPLETE`, with the refusal as its stop reason.
 
 ``` r
 strict <- ledgr_experiment(
@@ -217,33 +219,12 @@ strict <- ledgr_experiment(
   corporate_action_policy = ledgr_corporate_actions_strict(),
   cost_model = ledgr_cost_zero()
 )
-strict_result <- tryCatch(
-  ledgr_run(strict, run_id = "dividend-strict"),
-  ledgr_corporate_action_unsupported = function(error) {
-    paste("Strict policy refused:", conditionMessage(error))
-  }
-)
-strict_result
-#> ledgr Backtest Results
-#> ======================
-#>
-#> Run ID:                            dividend-strict
-#> Period:                            2020-01-01T16:00:00Z to 2020-01-01T16:00:00Z
-#> Execution Clock:                   bar_native
-#> Opening Cash:                      $1000.00
-#> Final Equity:                      $1100.00
-#> Total Return (achieved prefix):    0.00%
-#> Max Drawdown (achieved prefix):    0.00%
-#> Closed Trades:                     0
-#> Sizing coverage (pooled):          N/A
-#> Final actual invested exposure:    9.09%
-#> Sizing intent coverage:            unavailable (raw quantity targets)
-#> Metric Calendar:                   US equity daily (default) (252 days/year * 1 bars/day = 252 bars/year)
-#>
-#> Economic events: UNSUPPORTED - supplied effects were not represented
-#> Price basis: split_adjusted (declared)
-#>
-#> Use summary(bt) for metrics and evidence
+strict_run <- ledgr_run(strict, run_id = "dividend-strict")
+strict_info <- ledgr_run_info(snapshot, "dividend-strict")
+strict_info$status
+#> [1] "INCOMPLETE"
+strict_info$stop_reason
+#> [1] "corporate_action_cash_refused"
 ```
 
 ## Where This Fits

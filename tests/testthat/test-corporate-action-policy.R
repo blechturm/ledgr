@@ -104,7 +104,13 @@ testthat::test_that("[LTB-0037] cash-distribution vignette records both presets"
     "cash_amount.gross: 1",
     "cash_posting.effective_close: 1",
     "Gross cash posted:           2.5",
-    "Strict policy refused: Corporate-action cash settlement is refused by the selected policy."
+    # Cut 28 amendment_ws49c (A), stated reason: since Cut 12 (LDG-2997;
+    # contracts.md corporate_action_cash_refused) the strict preset's cash
+    # refusal is a valuation stop that finalizes INCOMPLETE, not an error. The
+    # committed article output still showed the old error until its Cut 28
+    # re-render; the article now prints the run's status and stop reason.
+    "#> [1] \"INCOMPLETE\"",
+    "#> [1] \"corporate_action_cash_refused\""
   )
   testthat::expect_true(all(vapply(
     expected_output,

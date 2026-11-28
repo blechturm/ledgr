@@ -63,7 +63,6 @@ library(ledgr)
 library(dplyr)
 library(tibble)
 library(qlcal)
-#> Warning: package 'qlcal' was built under R version 4.6.2
 ```
 
 ## Step 1: Declare What Sessions Existed
