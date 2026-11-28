@@ -449,6 +449,20 @@ testthat::test_that("execution specs validate before fold entry", {
     ledgr_test_execution_spec(risk_plan = malformed_step_plan),
     class = "ledgr_invalid_risk_plan"
   )
+  # Cut 28 amendment_ws49b (3): a well-formed compiled step of an unknown type
+  # is refused at the spec, before any fold, so the fold's step compiler never
+  # sees one (it replaces the cut18 case R1|steps_unsupported_type, the lean
+  # core's retired decline; deletion-readiness seed v2 Section 4.3, F1).
+  valid_plan <- ledgr:::ledgr_risk_plan_compile(ledgr_risk_chain(ledgr_risk_long_only()), params = list())
+  testthat::expect_s3_class(ledgr_test_execution_spec(risk_plan = valid_plan), "ledgr_execution_spec")
+  unknown_type_plan <- valid_plan
+  unknown_type_plan$steps[[1L]]$type_id <- "other"
+  testthat::expect_true(inherits(unknown_type_plan$steps[[1L]], "ledgr_compiled_risk_step"))
+  testthat::expect_error(
+    ledgr_test_execution_spec(risk_plan = unknown_type_plan),
+    "`risk_plan` contains an invalid compiled risk step.", fixed = TRUE,
+    class = "ledgr_invalid_risk_plan"
+  )
 })
 
 testthat::test_that("availability execution specs require aligned opening opportunities", {
