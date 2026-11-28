@@ -80,7 +80,7 @@ testthat::test_that("changing and holdings-only axes retain exact flat names", {
     risk_mark = c(AAA = 10, OLD = 20),
     mark_source = c(AAA = "current_close", OLD = "current_close")
   )
-  ctx <- ledgr:::ledgr_update_pulse_context_helpers(ctx, availability = availability)
+  ctx <- ledgr_test_context_build(ctx, availability = availability)
   testthat::expect_identical(names(ctx$member), c("AAA", "OLD"))
   testthat::expect_identical(ctx$member, c(AAA = TRUE, OLD = FALSE))
   testthat::expect_identical(ctx$held, c(AAA = FALSE, OLD = TRUE))
