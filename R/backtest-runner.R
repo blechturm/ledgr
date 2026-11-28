@@ -94,28 +94,29 @@ ledgr_fill_event_payload <- function(run_id,
                                      i,
                                      instrument_id,
                                      event_seq) {
+  # The fold hands its own values: the input, sequence, epoch and group checks
+  # run in debug only (LR-18; pulse plumbing Section 4, Publication and append).
   n <- length(i)
-  if (n > 0L) ledgr_fill_input_check(fill, i)
-  if (!is.numeric(event_seq) || length(event_seq) != 1 || is.na(event_seq) || !is.finite(event_seq) ||
-    event_seq < 1 || (event_seq %% 1) != 0) {
+  if (.ledgr_debug && n > 0L) ledgr_fill_input_check(fill, i)
+  if (.ledgr_debug && (!is.numeric(event_seq) || length(event_seq) != 1 || is.na(event_seq) || !is.finite(event_seq) ||
+    event_seq < 1 || (event_seq %% 1) != 0)) {
     rlang::abort("`event_seq` must be an integer >= 1.", class = "ledgr_invalid_args")
   }
   if (n == 0L) {
-    # The typed empty block, validated at construction like a written one.
+    # The typed empty block.
     empty <- ledgr_accounting_empty_columns()
     empty$ts_utc <- numeric()
     empty$mark_source_ts_utc <- numeric()
-    return(ledgr_carrier_new(c(
-      list(status = "NO_OP", next_event_seq = as.integer(event_seq)),
-      empty
-    ), "publication", NA_integer_))
+    x <- c(list(status = "NO_OP", next_event_seq = as.integer(event_seq)), empty)
+    return(if (.ledgr_debug) ledgr_carrier_new(x, "publication", NA_integer_) else x)
   }
 
-  ts_exec <- ledgr_assert_whole_second_utc(
-    .POSIXct(fill$exec_ts[i], tz = "UTC"),
-    label = "`fill_intent$ts_exec_utc`",
-    class = "ledgr_invalid_fill_intent"
-  )
+  # The prepared execution epochs are whole UTC seconds; debug re-asserts it.
+  if (.ledgr_debug) {
+    ledgr_assert_whole_second_utc(.POSIXct(fill$exec_ts[i], tz = "UTC"),
+      label = "`fill_intent$ts_exec_utc`", class = "ledgr_invalid_fill_intent")
+  }
+  ts_exec <- fill$exec_ts[i]
   fee <- fill$fee[i]
   cash_delta <- fill$cash_delta[i]
   position_delta <- fill$position_delta[i]
@@ -134,10 +135,8 @@ ledgr_fill_event_payload <- function(run_id,
   rows$cash_delta <- cash_delta
   rows$position_delta <- position_delta
   rows$mark_source_ts_utc <- as.numeric(rows$mark_source_ts_utc)
-  ledgr_carrier_new(c(
-    list(status = "WROTE", next_event_seq = seq[[n]] + 1L),
-    rows
-  ), "publication", NA_integer_)
+  x <- c(list(status = "WROTE", next_event_seq = seq[[n]] + 1L), rows)
+  if (.ledgr_debug) ledgr_carrier_new(x, "publication", NA_integer_) else x
 }
 
 ledgr_store_run_telemetry <- function(run_id, telemetry) {
@@ -1177,4 +1176,3 @@ ledgr_strategy_ts_rule <- function(ctx, params) {
     list(targets = after, state_update = list())
   }
 }
-

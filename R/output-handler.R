@@ -57,7 +57,7 @@ ledgr_fill_leg_block <- function(block, applied) {
   fee[open] <- fees$open[row[open]]
   realized_pnl <- applied$realized_close[row]
   realized_pnl[open] <- 0
-  ledgr_carrier_new(list(
+  legs <- list(
     event_seq = block$event_seq[row],
     instrument_id = block$instrument_id[row],
     side = block$side[row],
@@ -67,7 +67,9 @@ ledgr_fill_leg_block <- function(block, applied) {
     price = block$price[row],
     fee = fee,
     realized_pnl = realized_pnl
-  ), "leg", NA_integer_)
+  )
+  # The fold's own legs: the group's assertions run in debug only (LR-13).
+  if (.ledgr_debug) ledgr_carrier_new(legs, "leg", NA_integer_) else legs
 }
 
 # DuckDB sink: the run store of one run. Durable appends, transactions with
@@ -463,18 +465,28 @@ ledgr_output_handler <- function(sink, .event_initial_capacity = 1024L) {
     inherits(write_res, "ledgr_ledger_write_result") && identical(write_res$status, "WROTE")
   }
 
+  # ledgr's own rows: the generic accounting validator runs in debug only
+  # (LR-15, pulse plumbing R4); production advances the carried sequence and
+  # time boundary from the rows themselves.
   validate_append <- function(rows,
                               commit_boundary = TRUE) {
-    prepared <- ledgr_validate_accounting_append(
-      rows,
-      prior_event_seq = state$last_event_seq,
-      prior_ts_utc = state$last_event_ts_utc
-    )
-    if (isTRUE(commit_boundary) && length(prepared$event_seq) > 0L) {
-      state$last_event_seq <- utils::tail(prepared$event_seq, 1L)
-      state$last_event_ts_utc <- utils::tail(prepared$ts_utc, 1L)
+    if (.ledgr_debug) {
+      prepared <- ledgr_validate_accounting_append(
+        rows,
+        prior_event_seq = state$last_event_seq,
+        prior_ts_utc = state$last_event_ts_utc
+      )
+      seq_values <- prepared$event_seq
+      ts_values <- prepared$ts_utc
+    } else {
+      seq_values <- as.integer(rows$event_seq)
+      ts_values <- .POSIXct(as.numeric(rows$ts_utc), tz = "UTC")
     }
-    prepared
+    if (isTRUE(commit_boundary) && length(seq_values) > 0L) {
+      state$last_event_seq <- utils::tail(seq_values, 1L)
+      state$last_event_ts_utc <- utils::tail(ts_values, 1L)
+    }
+    invisible(NULL)
   }
 
   handler$init_buffers <- function(max_events) {

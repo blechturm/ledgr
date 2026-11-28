@@ -78,7 +78,8 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
   epoch_valid <- ledgr_plan_epoch_valid(epochs)
   # The compiled selector selects nothing: its admission checks run where the
   # package's fold envelope runs them; every fold uses the lean R FIFO.
-  if (identical(ledgr_normalize_compiled_accounting_model(execution$compiled_accounting_model), "spot_fifo")) {
+  use_compiled_spot_fifo <- identical(ledgr_normalize_compiled_accounting_model(execution$compiled_accounting_model), "spot_fifo")
+  if (use_compiled_spot_fifo) {
     ledgr_require_compiled_spot_fifo_dispatch(execution, output_handler)
     if (!is.null(execution$corporate_action_plan)) {
       ledgr_require_compiled_spot_fifo_event_kinds(execution$corporate_action_plan$event_kinds())
@@ -515,6 +516,12 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
         next_open = if (has_next) bars$open[, next_col] else rep(NA_real_, n),
         execution_view = view, epoch_valid = i > length(epochs) || epoch_valid[[i]],
         cost_resolver = cost_resolver, cash = cash, instrument_ids = ids)
+      # LR-29: the plan's economic event kinds, checked in debug only; under
+      # spot_fifo also the compiled selector's admission of those kinds.
+      if (.ledgr_debug) {
+        kinds <- ledgr_fold_plan_event_kinds(batch, canonical_event_kinds = if (use_compiled_spot_fifo) NULL else 1:2)
+        if (use_compiled_spot_fifo) ledgr_require_compiled_spot_fifo_event_kinds(kinds)
+      }
       fill <- batch$fill
       recorded <- cash + sum(fill$cash_delta)
       if (!isTRUE(recorded == batch$expected_final_cash) &&
@@ -1035,9 +1042,11 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
   }
   telemetry$t_loop <- ledgr_time_elapsed(loop_start, ledgr_time_now())
   telemetry$telemetry_samples <- as.integer(telemetry$telemetry_samples %||% 0L)
-  equity <- ledgr_carrier_new(list(ts = eq$ts[seq_len(n_eq)], cash = eq$cash[seq_len(n_eq)],
+  # The fold's own equity record: its assertions run in debug only (LR-17).
+  equity <- list(ts = eq$ts[seq_len(n_eq)], cash = eq$cash[seq_len(n_eq)],
     positions_value = eq$positions_value[seq_len(n_eq)], realized_pnl = eq$realized_pnl[seq_len(n_eq)],
-    cost_basis = eq$cost_basis[seq_len(n_eq)], n = n_eq), "equity", NA_integer_)
+    cost_basis = eq$cost_basis[seq_len(n_eq)], n = n_eq)
+  if (.ledgr_debug) equity <- ledgr_carrier_new(equity, "equity", NA_integer_)
   list(
     status = status,
     processed = processed,

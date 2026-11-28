@@ -79,9 +79,17 @@ ledgr_facts_run_state <- function(execution, handler, ids, marked, max_events, c
 # (optimization coding style, shape 7; as marks.R's row buffer).
 ledgr_facts_accept <- function(facts_state, rows) {
   if (is.null(rows) || nrow(rows) == 0L) return(invisible(TRUE))
-  p <- ledgr_validate_accounting_append(rows, prior_event_seq = facts_state$bseq, prior_ts_utc = facts_state$bts)
-  facts_state$bseq <- utils::tail(p$event_seq, 1L)
-  facts_state$bts <- utils::tail(p$ts_utc, 1L)
+  # ledgr's own P1 rows: the generic accounting validator runs in debug only
+  # (pulse plumbing R4; amendment_ws48 (7)); production advances the carried
+  # sequence and time boundary from the rows themselves.
+  if (.ledgr_debug) {
+    p <- ledgr_validate_accounting_append(rows, prior_event_seq = facts_state$bseq, prior_ts_utc = facts_state$bts)
+    facts_state$bseq <- utils::tail(p$event_seq, 1L)
+    facts_state$bts <- utils::tail(p$ts_utc, 1L)
+  } else {
+    facts_state$bseq <- as.integer(utils::tail(rows$event_seq, 1L))
+    facts_state$bts <- .POSIXct(as.numeric(utils::tail(rows$ts_utc, 1L)), tz = "UTC")
+  }
   ledgr_facts_capacity(facts_state, facts_state$nfc, nrow(rows))   # then the buffer's room, as the package's append
   blocks <- facts_state$blocks
   facts_state$blocks <- NULL

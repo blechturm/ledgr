@@ -538,7 +538,8 @@ ledgr_carrier_segment_rows <- function(offset, count, code, idx) {
 ledgr_carrier_provider_view <- function(view, valuation) {
   axis <- as.character(view$axis)
   plane <- function(x) {
-    if (!identical(names(x), axis)) {
+    # The key assertion on ledgr's own provider output runs in debug only (LR-13).
+    if (.ledgr_debug && !identical(names(x), axis)) {
       rlang::abort(
         "Provider and valuation outputs must be keyed by the decision axis in axis order.",
         class = "ledgr_internal_error"
@@ -744,5 +745,4 @@ ledgr_fold_equity_record <- function(capacity) {
     realized_pnl = numeric(capacity), cost_basis = numeric(capacity), n = 0L
   ), "equity", NA_integer_)
 }
-
 

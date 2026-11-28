@@ -199,7 +199,8 @@ ledgr_carrier_settlement_state <- function(fold_state, instrument_ids) {
 
 ledgr_carrier_settlement_install <- function(fold_state, value, bar_index = NULL) {
   positions <- value$positions
-  if (!is.double(positions) || length(positions) != length(fold_state$positions)) {
+  # The fold's own settlement value: its shape check runs in debug only (LR-18).
+  if (.ledgr_debug && (!is.double(positions) || length(positions) != length(fold_state$positions))) {
     rlang::abort(
       "Settlement returned positions that are not on the run axis.",
       class = "ledgr_invalid_fold_execution"
@@ -235,4 +236,3 @@ ledgr_carrier_settlement_install <- function(fold_state, value, bar_index = NULL
 ledgr_execute_fold <- function(execution, output_handler) {
   ledgr_fold_envelope(execution, output_handler)
 }
-

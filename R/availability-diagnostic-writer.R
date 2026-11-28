@@ -130,7 +130,7 @@ ledgr_columnar_diagnostic_writer <- function(run_id,
     invisible(NULL)
   }
   append_block <- function(fields) {
-    if (!identical(names(fields), column_names)) {
+    if (.ledgr_debug && !identical(names(fields), column_names)) {
       rlang::abort("Diagnostic block columns differ from the writer schema.", class = "ledgr_invalid_fold_execution")
     }
     total <- length(fields$diagnostic_seq)
@@ -153,7 +153,7 @@ ledgr_columnar_diagnostic_writer <- function(run_id,
     invisible(NULL)
   }
   append_implicit <- function(fields) {
-    if (!can_encode) {
+    if (.ledgr_debug && !can_encode) {
       rlang::abort("Implicit diagnostics require a durable codec writer.", class = "ledgr_internal_error")
     }
     total <- fields$n
