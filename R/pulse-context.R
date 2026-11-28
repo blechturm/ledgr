@@ -13,7 +13,7 @@ ledgr_pulse_context_build <- function(run_id, ts_utc, universe, lookup, position
                                       notes = NULL, feature_vector = NULL, projection = NULL,
                                       pulse_idx = NULL, feature_ids = NULL, active_alias_map = NULL) {
   if (!is.null(projection)) {
-    active_alias_map <- ledgr_normalize_alias_map(active_alias_map)
+    # The lookup state normalises (and refuses) the alias map once.
     prepared <- ledgr_projection_feature_lookup_state(projection, feature_ids = feature_ids,
       universe = universe, active_alias_map = active_alias_map)
     feature_vector <- ledgr_projection_feature_vector_accessor(projection, pulse_idx,
