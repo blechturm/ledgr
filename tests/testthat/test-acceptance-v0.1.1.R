@@ -30,7 +30,7 @@ v011_make_runner_cfg <- function(db_path, snapshot_id, universe_ids, start_ts_ut
     features = list(enabled = FALSE, defs = list()),
     strategy = list(id = "hold_zero", params = list())
   ))
-  cfg$identity_rule_version <- 5L
+  cfg$identity_rule_version <- 6L
   if (is.null(cfg$data$snapshot_hash)) {
     stop("test helper failed to obtain the current snapshot hash", call. = FALSE)
   }
@@ -251,7 +251,7 @@ testthat::test_that("AT7: Tamper detection on load (runner)", {
   # boundary. Model the cold process promised by LCL-0001 before loading.
   ledgr:::ledgr_snapshot_verified_reset()
   cfg <- v011_make_runner_cfg(db_path, snapshot_id, universe_ids = c("AAA"), start_ts_utc = "2020-01-01T00:00:00Z", end_ts_utc = "2020-01-02T00:00:00Z")
-  testthat::expect_error(ledgr_run_config(cfg, run_id = "run-v011-tamper"), class = "LEDGR_SNAPSHOT_CORRUPTED")
+  testthat::expect_error(ledgr_run_config(cfg, run_id = "run-v011-tamper", history_substrate = ledgr_test_config_substrate(cfg)), class = "LEDGR_SNAPSHOT_CORRUPTED")
 })
 
 # ledgr-test-profile: review
@@ -286,7 +286,7 @@ testthat::test_that("AT8: Subset universe allowed", {
   Sys.sleep(0.05)
 
   cfg <- v011_make_runner_cfg(db_path, snapshot_id, universe_ids = c("AAA", "CCC"), start_ts_utc = "2020-01-01T00:00:00Z", end_ts_utc = "2020-01-02T00:00:00Z")
-  out <- ledgr_run_config(cfg, run_id = "run-v011-subset")
+  out <- ledgr_run_config(cfg, run_id = "run-v011-subset", history_substrate = ledgr_test_config_substrate(cfg))
   testthat::expect_identical(out$run_id, "run-v011-subset")
 })
 
@@ -333,7 +333,7 @@ testthat::test_that("AT9: Per-instrument coverage validation fails on ragged cov
 
   cfg <- v011_make_runner_cfg(db_path, snapshot_id, universe_ids = c("AAA", "BBB"), start_ts_utc = "2020-01-01T00:00:00Z", end_ts_utc = "2023-01-01T00:00:00Z")
   testthat::expect_error(
-    ledgr_run_config(cfg, run_id = "run-v011-coverage"),
+    ledgr_run_config(cfg, run_id = "run-v011-coverage", history_substrate = ledgr_test_config_substrate(cfg)),
     class = "ledgr_missing_bars"
   )
 })

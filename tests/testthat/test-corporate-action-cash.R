@@ -386,9 +386,10 @@ testthat::test_that("[LTB-0036] public run posts one gross dividend and reports 
   ledgr:::ledgr_run_fold(
     config,
     run_id = "corporate-action-cash-resume",
-    control = list(max_pulses = 1L)
+    control = list(max_pulses = 1L),
+    history_substrate = ledgr_test_config_substrate(config)
   )
-  ledgr_run_config(config, run_id = "corporate-action-cash-resume")
+  ledgr_run_config(config, run_id = "corporate-action-cash-resume", history_substrate = ledgr_test_config_substrate(config))
   reopened <- ledgr_run_open(snapshot, "corporate-action-cash-resume")
   withr::defer(close(reopened))
   reopened_summary <- ledgr:::ledgr_corporate_action_summary(reopened)
@@ -501,12 +502,14 @@ testthat::test_that("[LTB-0036] public run posts one gross dividend and reports 
   partial <- ledgr:::ledgr_run_fold(
     late_config,
     run_id = "corporate-action-ex-date-resume",
-    control = list(max_pulses = 2L)
+    control = list(max_pulses = 2L),
+    history_substrate = ledgr_test_config_substrate(late_config)
   )
   if (inherits(partial, "ledgr_backtest")) close(partial)
   ledgr_run_config(
     late_config,
-    run_id = "corporate-action-ex-date-resume"
+    run_id = "corporate-action-ex-date-resume",
+    history_substrate = ledgr_test_config_substrate(late_config)
   )
   resumed_boundary <- ledgr_run_open(
     late_snapshot,
