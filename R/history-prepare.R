@@ -5,7 +5,7 @@
 # allocated once at full size and filled in place from one bar query per
 # chunk of sessions, so no whole-history long bar frame is held. Everything
 # after hydration (gap runs, masks, carry planes, barriers, feature series,
-# fold-reader packets, history reads) works on these matrices.
+# the fold's indexed plane reads, history reads) works on these matrices.
 #
 # The substrate constructor, ledgr_history_substrate()
 # (history-substrate.R), takes the planes through
