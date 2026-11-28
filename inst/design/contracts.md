@@ -100,8 +100,6 @@ Accepted change pending: [OMS order lifecycle](decisions.md#oms-order-lifecycle)
 <a id="contract-execution-fold-core"></a>
 ### Fold Core And Output Handlers
 
-Accepted change pending: [lean core pulse plumbing](decisions.md#lean-core-pulse-plumbing-checks).
-
 - The fold-core/output-handler boundary is a required architecture
   contract before sweep mode. The fold core is the deterministic per-pulse
   execution engine: pulse calendar order, context construction, feature lookup,
@@ -134,12 +132,17 @@ Accepted change pending: [lean core pulse plumbing](decisions.md#lean-core-pulse
   tradability and valuation planes over the ordered distinct sealed bar
   timestamps. Declared sessions compile their point-in-time planes over the
   authoritative session axis.
-- P1 (observe and settle) is the sole fold-stage substrate reader. P2 (decide)
-  adapts the primitive packet returned by P1 into the strategy context and
-  feature views. P3 through P5 receive neither a history frame nor a substrate
-  reference. Cursor-bearing provider and history readers are declared fold
-  services and remain local to one daemon/consumer; they are not stored in or
-  shared through the immutable substrate.
+- The stages read the substrate's immutable prepared planes by pulse column
+  and copy no N-wide packet per pulse. P1 (observe and settle) reads the
+  pulse's closes and, on a run valued from the valuation state, the
+  provider's decision view and marks. P2 (decide) builds the strategy context
+  from the pulse's column, the prepared feature projection and the
+  cutoff-bound history view. P3 reads only the next bar's open on the run
+  axis, for execution pricing. No stage reads a later column for a decision,
+  and P2 receives no execution data. Cursor-bearing provider and history
+  readers are declared fold services and remain local to one
+  daemon/consumer; they are not stored in or shared through the immutable
+  substrate.
 - A declared strategy schedule is compiled once against the authoritative
   parent session axis before fold entry. On a due pulse P1 through P5 run as
   usual. On a scheduled skip P1 still observes and settles, P4 still binds the
@@ -166,104 +169,146 @@ Accepted change pending: [lean core pulse plumbing](decisions.md#lean-core-pulse
   session on the parent axis is unproved and contributes no decision. Their
   normalized argument remains in compiled identity; no pulse evaluates civil
   calendar rules.
-- The fold state is one locked environment that E (`ledgr_fold_envelope()`)
-  creates with exactly the slots of `.ledgr_fold_state_slots`; data-frame
-  slots are refused. Positions are an unnamed finite double vector on the
-  fixed run axis (`execution$instrument_ids`), `lot_state` is the typed lot
-  book, `pending_segments` the typed pulse diagnostic staging and
-  `equity_facts` the fold equity record. `ledgr_fold_state_validate()` checks
-  the state when E creates it and after E installs a stop result. The groups
-  that pass between stages are the typed column groups of the
-  [Typed Fold Carrier](#contract-execution-fold-carrier) rule group (v0.2.3
-  cut 5, LDG-3164 to LDG-3168).
-- P1 returns the observation and the execution packet on every clock. The
-  observation carries the decision packet (membership, eligibility and
-  valuation planes on the context axis) and decision data for P2; the private
-  execution packet carries the next bar on the run axis with an explicit
-  `has_next` and reaches P3 only. P2 receives no execution-packet field, and E
-  removes decision data before P3. Fixed-basket planes are prepared constants;
-  declared-session planes may vary by pulse. Neither case selects another
-  stage implementation.
+- E (`ledgr_fold_envelope()`) owns the fold's state for one invocation:
+  cash, positions as an unnamed double vector on the fixed run axis
+  (`execution$instrument_ids`), the typed lot book, position facts, the
+  declared strategy state, the event sequence, the fold equity record and
+  the run-long output records. E checks the imported opening state once, at
+  entry: an invalid typed lot book refuses with `ledgr_lot_state_invariant`
+  (`ledgr_carrier_import_state()`). State the stages assemble from accepted
+  values is not revalidated in production (LR-17). The groups that pass
+  between stages are the typed column groups of the
+  [Typed Fold Carrier](#contract-execution-fold-carrier) rule group.
+- A run whose prepared planes are complete (no missing bar or non-finite
+  close, no declared fact family other than sessions, no corporate-action
+  plan and no frozen opening holding) values at the pulse close and builds
+  its P2 availability view once, setting only `held` and the risk mark per
+  pulse. Any other run takes its marks, decision axis, membership and
+  restrictions per pulse from the valuation state and the provider's
+  decision view (`ledgr_carrier_provider_view()`). Both kinds run the same
+  stages.
 - P2 normalizes the strategy return once per decided pulse, on the complete
   context axis (`ledgr_validate_strategy_targets()`); a missing target is
-  refused, never zero-filled. After the risk chain only the transformed
-  quantities are checked (`ledgr_validate_post_risk_quantities()`: numeric,
-  context length and finite, class `ledgr_invalid_post_risk_targets` with
-  parent `ledgr_invalid_strategy_result`); the risk-mark, equity and
-  short-exposure checks stay. E validates the compiled risk plan once per
-  fold.
-- P3 returns one plan batch per pulse on both producers, validated once by
-  `ledgr_carrier_plan()`. Its fill and rejection rows hold each actionable
+  refused, never zero-filled. The intent reason and sizing evidence are
+  checked at the same return (`ledgr_validate_sizing_evidence()`: malformed
+  evidence refuses, stale but well-formed evidence is discarded), and on a
+  run valued from the valuation state so are the restricted-target and
+  nonmember-exposure rules. After the risk chain ledgr checks post-risk
+  admissibility (`ledgr_post_risk_inadmissible`) and short exposure
+  (`ledgr_short_exposure_unsupported`), and risk application keeps its
+  equity and decision-mark refusals (`ledgr_invalid_risk_context`). The
+  transformed quantities are not rechecked for type, length or finiteness in
+  production; `ledgr_validate_post_risk_quantities()` runs only in the
+  internal debug mode (LR-16). E validates the compiled risk plan once per
+  fold, and setup refuses an unresolved `ledgr_param()` reference in a risk
+  plan with `ledgr_invalid_risk_plan` before any pulse runs.
+- P3 returns one plan per pulse that has an actionable decision
+  (`ledgr_plan_pulse()`). Its fill and rejection rows hold each actionable
   context ordinal exactly once; fills are in decision order, and early
   rejections precede affordability rejections, each in decision order. Cost
-  steps apply to the batch's columns in their compiled order.
+  steps apply to the plan's columns in their compiled order.
   `ledgr_fill_publication_deltas()` runs once per pulse in the planner, and
   affordability, both reconciliation sums, P4 cash and every sink reuse its
   result. E computes the execution epochs once from the prepared opportunity
-  axis; a planner refuses an invalid epoch where the per-fill path parsed it,
-  with the same class and message. A scheduled skip returns an empty plan at
-  the fold cash and runs no planning. Planned after-positions are diagnostic
-  evidence only.
-- P4 binds the next corporate-action boundary, then computes the candidate
-  lot block of the whole fill batch through the typed fill operation
-  (`ledgr_fold_fill_candidate()`) without changing the fold's book. A
-  refusal in that calculation leaves the book, cash, positions, event
-  sequence and output buffers unchanged. The batch reports its earliest
-  failing fill with that fill's own condition, after any publication refusal
-  of an earlier fill, as per-fill application did. Otherwise P4 installs the
-  candidate book, publishes the event block, advances the event sequence,
-  records the accounting facts and legs, then installs positions from the
-  lot-derived net and cash by an ordered scan of P3's cash effects
-  (`ledgr_cash_scan()`). An append, accounting-fact or flush failure after a
-  successful calculation aborts: durable writes of the whole invocation roll
-  back and a failed memory candidate exposes no successful result; private
-  state and buffers already changed are not restored. The compiled
-  spot-FIFO branch keeps its state-before-append order.
-- Stages reserve logical pulse diagnostics in emission order. P2 carries
-  normal decision and risk segments unexpanded to P3; after planning, P3
-  certifies exact clean decision/fill and clean-hold forms by context ordinal.
-  Only residual indices enter the general row expansion. The typed staging
-  tracks logical offsets separately from its physical used prefix.
-  Its capacity is fixed in E at `max(6N + 4, Q_pulse)` rows (`N` run
-  instruments, `Q_pulse` the most disposition rows due on one pulse); a row
-  beyond it refuses with `ledgr_invalid_fold_execution`. P5, or E on a stop,
-  hands the physical residual rows to the existing bounded diagnostic writer
-  as one block and the compact implicit columns to its bounded codec buffer
-  and resets the used count, so no staged row survives its pulse and no
-  run-long diagnostic buffer exists; the memory sink's filter and sequence
-  gaps are unchanged. P1 writes one equity row per valued pulse on both
-  producers into the fold equity record, preallocated to the pulse count. E
-  hands its frozen used prefix to finalization and to the memory sink's
-  inline summary; the memory sink holds no equity buffer. Every producer and
-  sink finalizes from the fold equity record.
-- A stage's stop result (`ledgr_fold_stop_result()`) keeps its class, its
-  affected exposure and whether it counts a processed pulse, and carries its
-  diagnostics as one fully used staging block. E alone installs a stop
-  result, once (`ledgr_fold_apply_stop()`), then drains the staging.
+  axis; the planner refuses an invalid epoch, a non-finite target delta and
+  new short exposure for the first failing row, with the classes and
+  messages of the per-fill checks. The plan's carrier is checked only in
+  debug (`ledgr_carrier_plan()`, LR-13). A scheduled skip has no actionable
+  decision and runs no planning. Planned after-positions are diagnostic
+  evidence only. When the pulse's recorded cash (fold cash plus the accepted
+  fills' cash effects) does not reconcile with the affordability scan's cash
+  within the fixed tolerance, P3 stops the run `INCOMPLETE` with
+  `affordability_reconciliation_failed`; the pulse counts as processed and
+  gets no P4 or P5 effects (LR-14).
+- P4 binds the next corporate-action boundary, then applies the whole fill
+  batch to the lot book with the typed fill operation
+  (`ledgr_lot_fill_checked()`). A refusal leaves the book, cash, positions,
+  event sequence and records unchanged; the batch refuses with its earliest
+  failing fill's own condition, after the fill-delta finiteness refusal of
+  an earlier fill ([accounting events](#contract-execution-accounting-events),
+  LR-26). Otherwise P4 installs the book, writes the fills' compact owned
+  rows including their leg columns, advances the event sequence, then
+  installs positions from the lot-derived net and cash by an ordered scan of
+  P3's cash effects (`ledgr_cash_scan()`), in that order. No store is written
+  during the pulse loop. An error during the loop or the terminal transfer
+  aborts: durable writes of the whole invocation roll back and a failed
+  memory candidate exposes no successful result; private state already
+  changed is not restored.
+- P5 checks the run's fill-event limit
+  ([event staging](#contract-execution-event-staging)), commits the pulse's
+  fills, refuses a recorded cash that differs from the affordability scan's
+  cash (`ledgr_affordability_reconciliation_failed`) and a non-finite
+  reconciliation value (`ledgr_config_non_finite`), records the
+  reconciliation values and applies the declared-state update, in that order
+  (LR-14).
+- During the loop the fold records diagnostics only as exceptions to the
+  certified clean forms, in run-long typed records: one header per pulse
+  (intent, raw-sizing notice, counts, reconciliation values, stop detail),
+  sizing rows, explicit decision residuals, rejections, fills, and the
+  valuation, risk and stop rows of a run valued from the valuation state.
+  It certifies exact clean decision/fill and clean-hold forms by context
+  ordinal (LR-23) and builds no hold row. Each pulse's logical diagnostic
+  sequence follows from its counts in emission order. There is no per-pulse
+  staging buffer and no staging-capacity refusal (LR-28). After the loop the
+  committed records are expanded by pulse range and written in batches of at
+  most 65,536 rows: physical residual rows to the bounded diagnostic writer
+  and, when the sink has a codec, the certified implicit clean pairs and
+  holds to its codec buffer; the memory sink's keep filter and sequence gaps
+  are unchanged. P1 writes one equity row per valued pulse into the fold
+  equity record, preallocated to the pulse count, which cannot overflow and
+  has no capacity refusal (LR-30). E hands its used prefix to finalization
+  and to the memory sink's inline summary; the memory sink holds no equity
+  buffer. Every producer and sink finalizes from the fold equity record.
+- A stop is installed once and ends the loop: P1's corporate-action,
+  terminal-settlement and valuation stops (before the pulse's equity row;
+  the pulse is not counted as processed), P2's risk-mark stop and P3's
+  affordability reconciliation stop (both counted). It sets status
+  `INCOMPLETE` and its reason, keeps its affected exposure, records the
+  stopped pulse's rows as explicit physical rows and creates no P4 or P5
+  effect on that pulse. When `max_pulses` is reached, P5 commits the last
+  permitted pulse and the loop ends without completion evidence. In every
+  case the accepted prefix is materialized after the loop, before any
+  completion evidence and fold transaction success, with distinct last-valued and
+  last-executed clocks.
+- Internal hand-offs between ledgr's own stages are checked only in the
+  internal debug mode: carrier groups, the plan, the settlement value's
+  shape, applied-row self-checks, assembled state, diagnostic and equity
+  records, and the generic accounting validator on ledgr's own appends
+  (LR-13, LR-15 to LR-18). Production keeps every external-entry check
+  (snapshot data, feature outputs, strategy returns, sizing evidence, state
+  updates, imported state, stored rows) and every contracted economic
+  refusal. The mode is a contributor setting, `LEDGR_INTERNAL_DEBUG=1` read
+  once when ledgr loads; it changes assertions only, never arithmetic,
+  ownership, publication or identity, and a parallel worker whose mode
+  differs from its parent's refuses with `ledgr_internal_debug_mismatch`.
 
 <a id="contract-execution-fold-carrier"></a>
 ### Typed Fold Carrier
 
-Accepted change pending: [lean core pulse plumbing](decisions.md#lean-core-pulse-plumbing-checks).
-
 The carrier contract of the typed-fold-carrier synthesis (Section 4) as
 implemented in v0.2.3 cut 5 (LDG-3164 to LDG-3168), extended by the Cut 11
-diagnostic codec. It changes no public API or run identity; the codec is a
-store-format binding.
+diagnostic codec and by the one fold engine of Cut 28 (pulse plumbing R1-R13
+with its amendments). The codec is a store-format binding.
 
 - Every typed column is a plain vector without attributes, of storage type
   double, integer, logical or character, and of exactly its axis length:
   scalar, the run axis, a group's context or row axis, or a code segment's
   total. Empty groups hold typed length-zero columns. Times inside the
   carrier are UTC epoch seconds stored as doubles; POSIXct appears only at
-  the output boundaries. Each group is validated once where it is
-  constructed (`ledgr_carrier_problem()`): exact field set and order,
-  storage types, axis lengths, missingness, finiteness, dictionary bounds
-  and the group invariants below. The execution view, fill, rejection and
+  the output boundaries. These rules and the group invariants below are
+  guarantees of ledgr's own producers, covered by module tests. In
+  production no internal group is revalidated (LR-13). In the internal
+  debug mode ([Fold Core](#contract-execution-fold-core)) each group is
+  checked where it is constructed (`ledgr_carrier_problem()`) for its exact
+  field set and order, storage types, axis lengths, missingness, finiteness,
+  dictionary bounds and invariants; the execution view, fill, rejection and
   plan groups refuse with `ledgr_invalid_pulse_plan` (parent
   `ledgr_invalid_fold_execution`), the lot book and applied rows with
-  `ledgr_lot_state_invariant`, lot input with `ledgr_invalid_lot_fill`, and
-  every other group, including the fold state, with `ledgr_internal_error`.
+  `ledgr_lot_state_invariant`, and every other group with
+  `ledgr_internal_error`. Production keeps the entry checks: the imported
+  lot book at fold entry (`ledgr_lot_state_invariant`), the
+  lot kernel's economic input rules (`ledgr_invalid_lot_fill`) and the
+  applied rows' non-finite refusal (LR-22).
 - Code dictionaries keep today's tokens in their order of first emission,
   and code 0 decodes to the empty string. Restriction codes:
   `trading_halted`, `quotation_only`, `status_unknown`,
@@ -281,30 +326,28 @@ store-format binding.
 
 | Group | Fields | Rules | Writer; lifetime |
 | --- | --- | --- | --- |
-| state | the fold-state slots ([Fold Core](#contract-execution-fold-core)) | cash finite; positions unnamed, finite, run axis; next event sequence at least 1; diagnostic sequence, processed count and telemetry index non-negative; existing tokens, clocks, exposure and frozen set | E, P1, P4 and P5 by slot; run |
 | book | `offset`, `capacity`, `head`, `tail`; `lot_qty`, `lot_price`; `net_by_inst`, `cost_basis_by_inst`; `total_cost_basis`, `realized_pnl`, `realized_comp` | disjoint prefix segments in axis order; live lots `head..tail` in FIFO order, finite; dead slots NA; an empty segment has head 1 and tail 0; finite aggregates and totals; a flat instrument's net is exactly 0 | E, P1, P4 and replay through the lot operations; run |
-| decision packet | `pulse_idx`, `ts`, `context_pos`, `cash`, `positions_value`, `position`, `member`, `held`, `buyable`, `target_restricted`, `restriction_offset`, `restriction_count`, `restriction_code`, `status`, `lifetime`, `terminal_event`, `lifetime_fact_id`, `mark`, `reference`, `source_ts`, `mark_age`, `mark_source`, `priced`, `permissible`, `frozen` | `context_pos` unique run positions in prepared decision order; buyable implies member; `target_restricted` exactly when a restriction segment is non-empty; `priced` exactly when the mark is finite; a missing mark keeps its age, source and reference; non-negative mark age; valuation reductions keep run order; cash, positions and marks finite where present, while the derived `positions_value` admits Inf and arithmetic NaN (never NA) and is carried to the base refusal point | P1, once per produced view through `ledgr_carrier_provider_view()`; through P5 |
-| decision data | `open`, `high`, `low`, `close`, `volume`, `observed`, `source_row`, `source_column`, `history` | current bar only, missing cells NA; `source_row` run positions and `source_column` the prepared pulse column; `history` the existing cutoff-bound handle | P1; P2 only |
-| execution packet | `exec_ts`, `has_next`; `open`, `high`, `low`, `close`, `volume` on the run axis | an absent next bar carries no values and an NA epoch | P1; P3 only |
-| decision | `context_pos`, `strategy_qty`, `target_qty`, `actionable_k`, `state_update`, `intent_reason` | finite targets on the context axis; `actionable_k` strictly increasing context ordinals; `intent_reason` NULL or one non-empty string; `state_update` opaque | P2; P5 |
-| execution view | `member`, `restricted`, `reason_offset`, `reason_count`, `reason_code` | contiguous code segments; restricted exactly when a segment is non-empty | P3 through `ledgr_carrier_execution_view()`; P3 |
+| decision packet | `context_pos`, `member`, `held`, `buyable`, `target_restricted`, `restriction_offset`, `restriction_count`, `restriction_code`, `status`, `lifetime`, `terminal_event`, `lifetime_fact_id`, `mark`, `reference`, `source_ts`, `mark_age`, `mark_source`, `priced`, `permissible`, `frozen` | `context_pos` unique run positions in prepared decision order; buyable implies member; `target_restricted` exactly when a restriction segment is non-empty; `priced` exactly when the mark is finite; a missing mark keeps its age, source and reference; non-negative mark age; marks finite where present | P1, once per produced view through `ledgr_carrier_provider_view()`, on a run valued from the valuation state; through P5 |
+| execution view | `member`, `restricted`, `reason_offset`, `reason_count`, `reason_code` | contiguous code segments; restricted exactly when a segment is non-empty | P3 through `ledgr_carrier_execution_view()` on a run valued from the valuation state, else a constant unrestricted view; P3 |
 | plan | `expected_final_cash`, `economic_event_kinds`, `fill`, `rejection` | distinct kind codes; `FILL` declared exactly when the plan has fills; an empty plan declares no kind; one row per actionable ordinal; `expected_final_cash` is the affordability scan's cash, which an accepted sale's infinite proceeds may carry to Inf; the acceptance mask and priority permutation stay private to `ledgr_plan_affordability()` | P3; P5 |
 | fill | `k`, `pos`, `side`, `qty`, `price`, `fee`, `cash_delta`, `position_delta`, `exec_ts`, `position_before`, `planned_position_after`, `info_offset`, `info_count`, `info_code` | `pos = context_pos[k]`, distinct, in decision order; side +1 or -1; positive quantity and price; `position_delta = side * qty`; `planned_position_after` is diagnostic only; `fee` and `cash_delta` admit infinities and arithmetic NaN (NaN cash only with a non-finite fee), which accounting refuses as before, but never NA | P3; P5 |
-| rejection | `k`, `pos`, `emit`, `primary`, `reason_offset`, `reason_count`, `reason_code`, `resolved_price`, `exec_ts`, `position` | `emit` 1 (early) before 2 (affordability), each in decision order; at least one reason, `primary` the first; resolved price NA exactly for early rows; epoch NA exactly for `final_pulse_no_execution`; finite position | P3; P5 |
+| rejection | `k`, `pos`, `emit`, `primary`, `reason_offset`, `reason_count`, `reason_code`, `resolved_price`, `exec_ts`, `position` | `emit` 1 (early) before 2 (affordability), each in decision order; at least one reason, `primary` the first; resolved price NA exactly for early rows; epoch NA exactly for `final_pulse_no_execution`; finite position | P3; P4 |
 | lot input | `operation` (1 fill, 3 opening, 4 disposition), `pos`, `side`, `qty`, `price`, `fee`, `position_before`, `realized_model_pnl` | distinct positions in one call; an opening has side 0, a signed non-zero quantity and a finite basis of either sign; a fill has side +1 or -1, positive quantity and price and a finite non-negative fee; a disposition has a non-negative price, zero fee and an optional replay witness | E, P1, P4 and the replay preparer; one kernel call |
-| applied row | `position_before`, `position_after`, `close_qty`, `open_qty`, `realized_close`, `realized_delta`, `event_realized`, `event_cost_basis` | finite; actual positions from lots; an opening closes and opens nothing and takes no Kahan step; the close/open split is checked against the lots before and after | the lot kernel; the calling boundary |
-| publication | `status`, `next_event_seq` and the ordered typed `ledger_events` columns: common identity/execution, `cash_delta`, `position_delta`, `source`, `source_fact_id`, corporate-cash evidence and disposition evidence | `WROTE` exactly when the block has rows, else `NO_OP`; contiguous sequences; IDs formatted once per block from run and sequence; existing tokens; `position_delta` the signed quantity; non-applicable evidence is typed missing; no accounting JSON or metadata list | `ledgr_fill_event_payload()` at P4; the handler retains it |
-| leg | `event_seq`, `instrument_id`, `side`, `action`, `ts_utc`, `qty`, `price`, `fee`, `realized_pnl` | event order with CLOSE before OPEN, once each; the canonical fee split (`ledgr_fill_leg_fees()`); an OPEN leg realizes 0 | `ledgr_fill_leg_block()` at P4; the memory sink retains it |
-| diagnostics (staging) | physical `n`, logical `logical_n`, `capacity`, `logical_offset` and the writer's per-row columns: `instrument_id`, `stage`, `outcome`, `reason_code`, `reasons`, `target`, `quantity`, `price`, `mark_source`, `mark_age`, `decision_ts_utc`, `execution_ts_utc`, `event_seq`, `target_before_risk`, `target_after_risk`, `position_before`, `position_after`, `feature_identity_json`, `detail_json` | physical `n` at most `capacity`; logical offsets are unique positions within the pulse and `logical_n` includes certified implicit rows; rules apply to the physical used prefix only; persisted defaults and missingness are unchanged; `run_id`, logical `diagnostic_seq` and `ts_utc` are added at drain | P1, P2, P3, the scheduled skip, P5 and E's stop installation; one pulse |
-| equity | `ts`, `cash`, `positions_value`, `realized_pnl`, `cost_basis`, `n` | rows preallocated to the pulse count; only the first `n` are valid, in strictly increasing time; values as valued | P1; E hands a frozen prefix |
-| stop | `status`, `reason_code`, `affected_instrument_ids`, `affected_exposure`, `diagnostics`, `counts_processed` | non-empty status and reason; `diagnostics` one fully used staging block | P1, P2 or P3; E applies it once |
+| applied row | `position_before`, `position_after`, `close_qty`, `open_qty`, `realized_close`, `realized_delta`, `event_realized`, `event_cost_basis` | finite, and a non-finite value refuses in production (LR-22); actual positions from lots; an opening closes and opens nothing and takes no Kahan step; the close/open split against the lots before and after is checked in debug only | the lot kernel; the calling boundary |
+| fill record | `pulse`, `k`, `pos`, `side`, `qty`, `price`, `fee`, `cash_delta`, `position_delta`, `exec_ts`, `position_before`, `planned_position_after`, `clean`, `info`, `infos`, `target`, `strategy_target`, `close_qty`, `open_qty`, `realized_close`, `net_after`, `evseq` | one row per accepted fill, in pulse and event order, written by index and grown by doubling; P3's effects carried unchanged; `close_qty`, `open_qty` and `realized_close` are the applied rows' leg columns and `net_after` the installed book net; a pulse's rows are committed at its P5 and published once, at the terminal transfer | P4; run, through the terminal transfer |
+| diagnostic records | one header per pulse; typed sizing, decision-residual, rejection and mark (valuation, risk, stop) rows | pulse order; only exceptions to the certified clean forms; each pulse's logical diagnostic sequence follows from its counts; persisted defaults and missingness are unchanged; `run_id`, `diagnostic_seq` and `ts_utc` are added at expansion | P1, P2, P3, the scheduled skip, P4 and the stops; run, through the terminal transfer |
+| publication | `status`, `next_event_seq` and the ordered typed `ledger_events` columns: common identity/execution, `cash_delta`, `position_delta`, `source`, `source_fact_id`, corporate-cash evidence and disposition evidence | `WROTE` exactly when the block has rows, else `NO_OP`; contiguous sequences; IDs formatted once per block from run and sequence; existing tokens; `position_delta` the signed quantity; non-applicable evidence is typed missing; no accounting JSON or metadata list | `ledgr_fill_event_payload()` at the terminal transfer, from the fill record, at most 65,536 rows per block; the handler retains it |
+| leg | `event_seq`, `instrument_id`, `side`, `action`, `ts_utc`, `qty`, `price`, `fee`, `realized_pnl` | event order with CLOSE before OPEN, once each; the canonical fee split (`ledgr_fill_leg_fees()`); an OPEN leg realizes 0 | `ledgr_fill_leg_block()` at the terminal transfer, from the fill record; the memory sink retains it |
+| equity | `ts`, `cash`, `positions_value`, `realized_pnl`, `cost_basis`, `n` | rows preallocated to the pulse count, at most one per pulse; only the first `n` are valid, in strictly increasing time; values as valued | P1; E hands its used prefix |
 
-- Stage timing samples and run telemetry keep their present scalar and array
-  types. Every execution clock emits the same carrier groups.
-- One typed lot implementation serves every consumer: the fold, replay, the
-  chunked fills reader, opening initialisation, walk-forward
-  carry and as-of state, terminal dispositions and recovery, the handler's
-  accounting fact and the compiled pack and unpack. Its operations are
+- The fold samples no stage clocks. It records the loop total `t_loop` and
+  `telemetry_samples = 0`; compact `run_telemetry` is unchanged (LR-27).
+  Every execution clock emits the same carrier groups.
+- One typed lot implementation serves every consumer: the fold (also when a
+  sweep selects `compiled_accounting_model = "spot_fifo"`, LR-25), replay,
+  the chunked fills reader, opening initialisation, walk-forward carry and
+  as-of state, terminal dispositions and recovery and the handler's
+  accounting fact. No fold calls the compiled spot-FIFO batch. Its operations are
   opening, fill and disposition (`ledgr_lot_opening()`, `ledgr_lot_fill()`,
   `ledgr_lot_disposition()`). Within one call FIFO consumption is sequential
   per instrument and vectorized across the call's distinct instruments; the
@@ -312,8 +355,7 @@ store-format binding.
   scan in event order. The kernel computes no cash: cash is a separate
   ordered scan of already computed effects, and replay adds each published
   effect exactly once. Replay applies consecutive conflict-free blocks
-  without reordering. Compiled pack and unpack gather the typed lots and keep
-  the aggregate and Kahan state; the C++ is unchanged. Each ordered scan (the
+  without reordering. Each ordered scan (the
   cash scan, the affordability scan and the kernel's event-order cost-basis
   total) adds one already computed value at a time in double precision, in
   its stated order; an extended-precision accumulation such as R's `cumsum()`
@@ -325,18 +367,18 @@ store-format binding.
   happens only at named boundaries: the opening import
   (`ledgr_carrier_import_state()`, `ledgr_lot_book_from_opening()`), the
   replay preparer, the P2 input and return (`ledgr_carrier_p2_input()`,
-  `ledgr_validate_strategy_targets()`), the publication input (one instrument
-  ID per fill row), the result state (`ledgr_carrier_result_state()`) and
-  the walk-forward carry. Transitional adapters name their removers:
+  `ledgr_validate_strategy_targets()`), the publication input at the
+  terminal transfer (one instrument ID per fill row), the fold's returned
+  state (positions named by instrument) and the walk-forward carry.
+  Transitional adapters name their removers:
   `ledgr_carrier_provider_view()` and `ledgr_carrier_execution_view()`
-  (WS4b), `ledgr_carrier_settlement_state()` and
-  `ledgr_carrier_settlement_install()` (WS8), and
-  `ledgr_carrier_compiled_pack()` and `ledgr_carrier_compiled_unpack()` (the
-  compiled-envelope RFC).
-- The fold owns its state and transient batches, the handler owns event and
-  leg retention, and the diagnostic writer owns bounded chunks. Mutable
-  buffers are exclusive; retained context views, compiled
-  inputs and returned values are copied or never written again. The lot
+  (WS4b), and `ledgr_carrier_settlement_state()` and
+  `ledgr_carrier_settlement_install()` (WS8).
+- The fold owns its state and its run-long records through the terminal
+  transfer, the handler owns event and leg retention, and the diagnostic
+  writer owns bounded chunks. Mutable records have one owner and are written
+  by index; retained context views and returned values are copied or never
+  written again. The lot
   kernel copies on modify and writes no book column by reference.
   Candidates and workers never share a book.
 - Accepted validation limits. Imported positions are kept as given: the
@@ -348,9 +390,10 @@ store-format binding.
   net and cost basis equal the exact left-to-right reductions of the live
   lots only for a book built by openings, where that is checked; a book
   reached by fills or dispositions carries history-dependent rounding, so
-  state validation checks only that a flat instrument's net is exactly 0,
-  and each transition is checked by its applied rows (workstream 12 close
-  review F3, accepted residual).
+  book validation checks only that a flat instrument's net is exactly 0,
+  and each transition's applied rows refuse a non-finite value in
+  production, their split and slack being checked in debug only (workstream
+  12 close review F3, accepted residual; LR-22).
 
 <a id="contract-execution-window-start"></a>
 ### Scoring And Feature Start
@@ -479,23 +522,34 @@ store-format binding.
 <a id="contract-execution-event-staging"></a>
 ### Event Staging And Parallel Sweeps
 
-Accepted change pending: [lean core pulse plumbing](decisions.md#lean-core-pulse-plumbing-checks).
-
-- The canonical R fold publishes a pulse's fills as one typed block
-  (`ledgr_fill_event_payload()`): event IDs formatted once per block,
-  contiguous event sequences and P3's carried cash and position effects. The
-  output handler holds that pending block until `flush_pulse_events()` writes
-  it by index into the event buffer and publishes the complete pulse. No code
-  may read the pending block before that flush except the handler-local
-  `record_accounting_fact()` for that same block, which stages only its
-  event-order fill legs (`ledgr_fill_leg_block()`); every durable accounting
-  effect and evidence value already lives in the typed publication block.
-  Publication stages no per-fill, per-leg or accounting-metadata list. A
-  handler with no pending block treats the flush as a no-op. Live database
-  writes keep one insert per fill through `ledgr_write_fill_events()`,
-  compiled-accounting publication is unchanged, and P1's non-fill builders
-  keep their order and write their typed columns by index, so event order
-  and meaning stay common.
+- ledgr has one write path (LR-12, LR-20). During the pulse loop the fold
+  writes no store and no handler buffer. P4 writes each accepted fill's
+  compact owned row, with P3's carried cash and position effects and its leg
+  columns, into the run-long fill record; a pulse's fills are committed at
+  its P5. P1's corporate-action and disposition rows are accepted at their
+  pulse through an in-memory capture, which advances the carried event
+  sequence and time boundary before the settlement state is installed.
+- After the loop, at a normal end, an `INCOMPLETE` stop or `max_pulses`,
+  the committed records are transferred exactly once, in event-sequence
+  order and in batches of at most 65,536 rows: fill rows as typed
+  publication blocks through the handler's `write_fill_events()`
+  (`ledgr_fill_event_payload()`: event IDs formatted once per block,
+  contiguous sequences, the carried effects), each with its event-order legs
+  (`ledgr_fill_leg_block()`) on the memory sink, and the accepted P1 rows
+  through `append_event_rows()`. The durable sink appends each batch to the
+  store inside the fold's one transaction; a batch is neither a pulse
+  publication nor a transaction commit, and one pulse's fills may span
+  batches, but only committed pulses are transferred. The transfer computes no economic
+  value, and publication stages no per-fill, per-leg or accounting-metadata
+  list. There is no execution mode, live per-fill insert or checkpoint
+  flush.
+- The run's fill-event limit is `max(1, pulses x instruments)`, counted
+  cumulatively over fill events only. P5 checks it before committing the
+  pulse's fills and refuses with `ledgr_event_buffer_capacity_exceeded`;
+  the terminal transfer neither enforces it nor resets the count. On a
+  memory sink a run that can post corporate-action or terminal rows also
+  counts those accepted rows, with the sink's entry events, against the
+  sink's room (LR-19).
 - Parallel sweep is candidate-level dispatch over the same fold core. Workers
   return compact candidate result rows to the orchestrator; they must not write
   candidate ledgers, equity curves, feature panels, run telemetry, or promotion
@@ -541,28 +595,28 @@ Accepted change pending: [lean core pulse plumbing](decisions.md#lean-core-pulse
 
 Accepted change pending: [OMS order lifecycle](decisions.md#oms-order-lifecycle).
 
-Accepted change pending: [lean core pulse plumbing](decisions.md#lean-core-pulse-plumbing-checks).
-
 - Cost resolution belongs inside the fold before any output handler sees
   events. Output handlers must not resolve, reinterpret, or rewrite fill
-  prices, fees, cash deltas, or cost metadata. On the canonical R path a fill
-  row's cash and position deltas come only from the one publication
-  computation, `ledgr_fill_publication_deltas()`, which P3 applies once per
-  pulse to the resolved sides, quantities, prices and fees of its typed fill
-  rows; every handler and sink publishes those carried effects and computes
-  none. On that path a resolved fee is split across the fill's close and open
-  legs only by `ledgr_fill_leg_fees()`. These are row projections of the
-  resolved fill, not a second economic computation. The compiled spot-FIFO
-  wrapper reads the same fill rows, publishes P3's carried cash and position
-  effects and installs the cash they imply in fill order; its native lot
-  calculation, lot positions and leg fees are unchanged and the handler
-  publishes them unchanged. This changes neither compiled arithmetic nor its
-  parity obligations against canonical R.
+  prices, fees, cash deltas, or cost metadata. A fill row's cash and
+  position deltas come only from the one publication computation,
+  `ledgr_fill_publication_deltas()`, which P3 applies once per pulse to the
+  resolved sides, quantities, prices and fees of its typed fill rows; the
+  fill record carries them unchanged, and every handler and sink publishes
+  those carried effects and computes none. A resolved fee is split across
+  the fill's close and open legs only by `ledgr_fill_leg_fees()`, in the
+  fold's leg group and in the stored fills reader alike. These are row
+  projections of the resolved fill, not a second economic computation. A
+  sweep that selects `compiled_accounting_model = "spot_fifo"` uses the same
+  path (LR-25).
 - A pulse plan declares every economic-event kind it carries, as codes of
   the closed kind dictionary (`FILL`, `CASHFLOW`, `DISPOSITION`); `FILL` is
-  declared exactly when the plan has fills, and an empty plan declares none. Each accounting arm must handle every declared
-  kind or fail closed before accounting; neither canonical nor compiled
-  execution may complete after silently dropping one.
+  declared exactly when the plan has fills, and an empty plan declares none.
+  The planner declares its kinds from that rule alone, so every kind a plan
+  declares is handled; the plan-kind check (`ledgr_fold_plan_event_kinds()`,
+  and under `spot_fifo` the selector's FILL-only check of those kinds) runs
+  only in the internal debug mode (LR-29). Under `spot_fifo` the
+  corporate-action plan's kinds are refused at fold entry in production
+  (`ledgr_compiled_spot_fifo_unavailable` for any kind other than `FILL`).
 - A terminal outcome, modeled or evidenced, posts one `DISPOSITION` event at
   the effective pulse before the strategy decision. It is not a fill and uses
   no fill timing or cost model. The event, its lot close, its cash change and
@@ -573,15 +627,20 @@ Accepted change pending: [lean core pulse plumbing](decisions.md#lean-core-pulse
   `lifetime_terminal_disposition`), source fact, terminal event, matched label,
   choice, basis (`label`, `default`, `frozen_fallback` or `evidence`), policy
   identity, haircut fraction, mark provenance, cash delta and realized model
-  P&L. Replay validates those columns directly before append; accounting events
-  have no JSON evidence envelope or compatibility decoder.
+  P&L. Stored rows are validated on read before replay; ledgr producers are
+  asserted only in debug under R4. Accounting events have no JSON evidence
+  envelope or compatibility decoder.
 - `ledger_events` is one ordered wide typed table. Every producer publishes the
   common columns, finite `cash_delta` and `position_delta`, a bound source when
   the event kind requires one, and only the evidence columns permitted for
-  that kind. Durable and memory sinks carry the same columns; public ledger
-  reads are `SELECT *` in event-sequence order. Resume deduplication uses the
-  typed `(source, source_fact_id)` pair and never derives accounting state by
-  parsing persisted payloads.
+  that kind. ledgr's own producers (P1 rows, openings and fills) append
+  without the generic accounting validator in production; it runs in the
+  internal debug mode without advancing the carried boundary on failure, and
+  every stored-ledger read validates its rows with their carried sequence
+  and time boundary (LR-15). Durable and memory sinks carry the same columns;
+  public ledger reads are `SELECT *` in event-sequence order. Resume
+  deduplication uses the typed `(source, source_fact_id)` pair and never
+  derives accounting state by parsing persisted payloads.
 - A fill row whose cash or position delta is not finite (an overflowing
   sale's proceeds, for example) refuses at its pulse's P4 publication
   boundary, on run and sweep alike, with `ledgr_invalid_accounting_event`
@@ -601,10 +660,17 @@ Accepted change pending: [lean core pulse plumbing](decisions.md#lean-core-pulse
   `compiled_accounting_model = "spot_fifo"` for memory-backed sweep execution;
   `NULL` means the canonical R fold path and remains the default. Unsupported
   accounting-model values must fail closed with a named
-  unsupported-accounting-model error before compiled work runs. The spot-FIFO
-  accelerator is not a derivatives, margin, options, or general instrument
-  accounting engine. Committed durable `ledgr_run()` execution must fail closed
-  for `"spot_fifo"` until a separate durable compiled-integration gate lands.
+  unsupported-accounting-model error before compiled work runs. Committed
+  durable `ledgr_run()` execution fails closed for `"spot_fifo"` with
+  `ledgr_compiled_spot_fifo_unavailable`.
+- A sweep that selects `"spot_fifo"` keeps the selector's two admission
+  checks at fold entry (`ledgr_require_compiled_spot_fifo_dispatch()`,
+  `ledgr_require_compiled_spot_fifo_event_kinds()`), which refuse as before,
+  and then accounts with the one R lot kernel: it produces the canonical
+  tables and selects no compiled code, so it neither reproduces the earlier
+  compiled arm's state-before-append order nor its speed (LR-25). The
+  compiled C++ batch is not a derivatives, margin, options, or general
+  instrument accounting engine.
   The `ledgr.internal.compiled_accounting_model` option is an internal legacy
   hook and must not influence public `compiled_accounting_model = NULL`
   execution.
@@ -659,6 +725,10 @@ Accepted change pending: [OMS order lifecycle](decisions.md#oms-order-lifecycle)
   `risk_chain = ledgr_risk_none()` normalize to the same no-op risk plan for
   new configs. Parameterized risk arguments use `ledgr_param()` and resolve
   through ordinary candidate params; there is no separate risk-parameter grid.
+  A parameter whose value is itself an unresolved `ledgr_param()` reference,
+  and a compiled step that still carries one, refuse at setup before any
+  pulse with `ledgr_invalid_risk_plan`; a sweep candidate with such a value
+  fails at setup.
 - Target risk does not implement affordability enforcement, cash-floor checks,
   silent buy scaling, portfolio optimization, margin, shorting or borrow
   policy, liquidity/capacity modeling, OMS lifecycle behavior, broker-grade
@@ -677,8 +747,6 @@ Accepted change pending: [OMS order lifecycle](decisions.md#oms-order-lifecycle)
 
 Accepted change pending:
 [objective-filtered walk-forward identity](decisions.md#objective-filtered-walk-forward-identity).
-
-Accepted change pending: [lean core pulse plumbing](decisions.md#lean-core-pulse-plumbing-checks).
 
 - Walk-forward evidence adds two identity layers over existing run and sweep
   identity. `candidate_key` identifies one fold/window/candidate evaluation and
@@ -701,18 +769,28 @@ Accepted change pending: [lean core pulse plumbing](decisions.md#lean-core-pulse
   `config_hash` identifies the logical execution config after removing
   store-local and run-local fields such as DuckDB paths, `run_id`, and
   declaration-order diagnostics. Every run records `identity_rule_version`.
-  Under identity rule 5 the config carries the sealed
+  Under identity rule 6 the config carries the sealed
   `data.snapshot_hash` and `config_hash` drops the store-local
   `data.snapshot_id`, so identical content sealed under two snapshot IDs gives
   equal identity and different content under one reused ID does not; the
   walk-forward `experiment_hash` and `session_id` follow, and each session
-  records the rule in its `meta_json`. Rule 5 retains rule 4's removal of the
+  records the rule in its `meta_json`. Rule 6 retains rule 4's removal of the
   feature-retention switch and deterministic direct captures of indicator
-  functions. It additionally binds the causal-history policy, axis, cutoff and
-  treatment rule versions. Declared and assumed price bases remain distinct;
-  worker and resource controls are excluded. Every config and session carries
-  identity rule 5 as the exact integer `5L`; a missing, differently typed or
-  different rule is refused rather than coerced, inferred or migrated.
+  functions and rule 5's binding of the causal-history policy, axis, cutoff
+  and treatment rule versions. It removes the execution-mode and checkpoint
+  fields (`engine.execution_mode`, `engine.checkpoint_every`, and an
+  execution-mode or checkpoint key in `engine.control`) from the config, and
+  the execution mode from the walk-forward experiment payload, so
+  `config_hash`, the walk-forward `experiment_hash` and `session_id`, and
+  identities derived from them change; snapshot, feature, cost, risk and
+  policy identities are unchanged (LR-12,
+  LR-20). A config that still carries a retired `engine` field refuses with
+  `ledgr_invalid_config`, and a retired key in `engine.control` with
+  `ledgr_retired_control`; neither is dropped silently. Declared and assumed
+  price bases remain distinct; worker and resource controls are excluded.
+  Every config and session carries identity rule 6 as the exact integer
+  `6L`; a missing, differently typed or different rule is refused rather
+  than coerced, inferred or migrated.
   `feature_set_hash` identifies resolved
   concrete feature definitions by feature fingerprints. `feature_params_hash`
   identifies user-supplied feature parameter values. `alias_map_hash`
@@ -749,8 +827,8 @@ Accepted change pending: [lean core pulse plumbing](decisions.md#lean-core-pulse
   window's final fill has no later pulse in its run and reaches the next
   window through that window's opening (LR-10).
 - FIFO lot accounting must pop machine-epsilon-scale fractional dust that
-  remains after a close operation in both the canonical R replay path and the
-  compiled spot-FIFO path. This tolerance is only a representation cleanup for
+  remains after a close operation in the one R lot kernel, which the fold
+  and replay share. This tolerance is only a representation cleanup for
   arithmetic residue after matched close quantities; it is not a new
   affordability rule, quantity granularity, liquidity policy, or identity
   component.
@@ -759,37 +837,32 @@ Accepted change pending: [lean core pulse plumbing](decisions.md#lean-core-pulse
   require a finite positive price. A terminal `DISPOSITION` alone
   (`ledgr_lot_disposition()`, zero fee) may close lots at a finite zero
   price; a negative or non-finite price always fails. Invalid transitions
-  fail closed with a classed condition aligned with the compiled lot kernel
-  on its supported fill subset.
+  fail closed with a classed condition.
 - A fill from a valid book whose lot accounting overflows to a non-finite
   value from finite inputs (its realized P&L, closing or opened cost basis,
   position, or the event-order cost-basis, realized or compensation totals;
   for example buying 1e308 units at a price of 10) is refused as invalid fill
   input: `ledgr_invalid_lot_fill`, message
   `Invalid fill input for lot accounting.`, the refusal an overflowing fee
-  already gets on the canonical path. Runs and sweeps both refuse, on the
-  canonical R path and on the compiled `spot_fifo` path, and the earliest
-  failing fill of a batch refuses; nothing of a refused batch is installed or
-  published. The compiled path keeps its C++ batch unchanged: its R wrapper
-  screens each batch for a possible overflow (the native call refused, a
-  returned realized total, net or compensation is non-finite, or the batch's
-  reachable cost basis is not bounded below half the double range) and only
-  then asks the canonical typed fill operation for the earliest failing
-  fill, preserving any earlier canonical transition refusal and its
-  condition; a native input refusal keeps its own condition when its fill comes
-  first or is the same fill. A non-finite result from a corrupt book stays
-  `ledgr_lot_state_invariant`. Openings and dispositions are not covered by
-  this refusal (v0.2.3 cut 5 `amendment_overflow`). A non-finite applied
-  value that no earlier refusal caught (an opening's or a disposition's
-  overflow, or any overflow from a corrupt book) refuses with
-  `ledgr_lot_state_invariant`, message `Invalid applied lot rows.` (LR-22).
+  already gets. Runs and sweeps both refuse, also under
+  `compiled_accounting_model = "spot_fifo"`, which uses the same kernel
+  (LR-25). The earliest failing fill of a batch refuses, found by prefix
+  bisection; nothing of a refused batch is installed or published. A
+  non-finite result from a corrupt book stays `ledgr_lot_state_invariant`.
+  Openings and dispositions are not covered by this refusal (v0.2.3 cut 5
+  `amendment_overflow`). A non-finite applied value that no earlier refusal
+  caught (an opening's or a disposition's overflow, or any overflow from a
+  corrupt book) refuses with `ledgr_lot_state_invariant`, message
+  `Invalid applied lot rows.` (LR-22).
 - A valuation is not a fill. When finite admitted holdings value to a
   non-finite run-order `positions_value` (for example 1e308 units marked at
   10), the fold carries it, and the run fails or completes where the
-  accounting reaches it: P5's typed reconciliation check or a fill's metadata
-  refuses as `ledgr_config_non_finite`. A fill that follows still
-  refuses as above when its own lot accounting overflows (v0.2.3 cut 5
-  `amendment_valuation`).
+  accounting reaches it: P5's reconciliation check refuses a non-finite
+  reconciliation value as `ledgr_config_non_finite` (LR-14). A fill that
+  follows still refuses as above when its own lot accounting overflows, and
+  a fill whose cash or position delta is not finite refuses at P4
+  ([accounting events](#contract-execution-accounting-events), LR-26)
+  (v0.2.3 cut 5 `amendment_valuation`).
 
 ## Sweep Promotion Contract
 
@@ -884,6 +957,15 @@ Accepted change pending: [lean core pulse plumbing](decisions.md#lean-core-pulse
 - `validate_ledgr_config()` is the internal validator used by execution code.
 - Direct config construction is not exported. Public workflows start with
   `ledgr_experiment()` and run with `ledgr_run()`.
+- The run controls `execution_mode`, `event_mode`, `db_live`,
+  `checkpoint_every` and `telemetry_stride` are retired (LR-12, LR-20,
+  LR-27). Each is refused by name, also when its value is `NULL`, with class
+  `ledgr_retired_control` (also `ledgr_invalid_args`): as an argument to
+  `ledgr_experiment()`, `ledgr_config()` or `ledgr_walk_forward()`, in
+  `ledgr_config(control = )`, and in an experiment's control at the run,
+  sweep and walk-forward entries. `ledgr_experiment()` and `ledgr_config()`
+  take `...` only for this check; any other unused argument refuses with
+  `ledgr_invalid_args`.
 - Every current config carries the canonical causal-history identity produced
   by `ledgr_history_policy()`. Missing or non-current history identity refuses;
   it is not inferred from other config fields.
@@ -1477,7 +1559,12 @@ Accepted change pending: [lean core pulse plumbing](decisions.md#lean-core-pulse
   after the accepted fills booked fill by fill in event (decision-axis)
   order; the two are compared at that tolerance and may differ in the last
   bits. Its `cash_before` is the recorded cash less the pulse's summed fill
-  cash effects (LR-03).
+  cash effects (LR-03). A failed reconciliation stops at P3 as
+  `affordability_reconciliation_failed` before any fill is applied; P5's
+  cash equality refusal (`ledgr_affordability_reconciliation_failed`) and
+  its non-finite reconciliation value refusal (`ledgr_config_non_finite`)
+  stay in production with their classes and order, and the reconciliation
+  row remains (LR-14).
 - The durable availability reason-code vocabulary is closed for this schema.
   The table binds each exact token to its stage and public interpretation:
 
@@ -1536,9 +1623,7 @@ Accepted change pending: [lean core pulse plumbing](decisions.md#lean-core-pulse
 <a id="contract-persistence-current-format"></a>
 ### Current Store Format
 
-Accepted change pending: [lean core pulse plumbing](decisions.md#lean-core-pulse-plumbing-checks).
-
-- Experiment-store schema 125 is the sole current store schema. It replaces
+- Experiment-store schema 126 is the sole current store schema. It replaces
   the accounting event JSON envelope with the typed `ledger_events` columns
   bound by the accounting contract, and retains the canonical
   strategy-schedule declaration and hash in `run_provenance` and
@@ -1551,8 +1636,9 @@ Accepted change pending: [lean core pulse plumbing](decisions.md#lean-core-pulse
   codec evidence refuses and no compatibility reader exists. It stores no
   `walk_forward_folds.hydration_start_utc` column, and its sealed
   corporate-action provenance distinguishes assumed from evidenced knowledge
-  (Cut 17 LDG-3085). Schema-120 through schema-124 stores are older
-  stores. One opener and
+  (Cut 17 LDG-3085). Neither `runs` nor `run_telemetry` has an
+  `execution_mode` column (LR-12). Schema-120 through schema-125 stores are
+  older stores. One opener and
   one gate compare its version and canonical format fingerprint before any
   package-owned persistent read or write. `mode = "create"` may initialize an
   empty file transactionally with the marker written last; every non-empty
@@ -1633,11 +1719,12 @@ Accepted change pending: [lean core pulse plumbing](decisions.md#lean-core-pulse
   transaction
   rolls the transaction back and is then re-raised, so the invocation ends
   `FAILED` rather than finalizing the rolled-back pulses as a completed run.
-- Pulse-level fill staging does not create a partial-flush persistence promise.
-  The fold transaction remains the durable atomicity boundary: an unexpected
-  exception before or after a pulse flush rolls back all fill rows from that
-  invocation, and a failed in-memory sweep candidate exposes none of its
-  staged rows to another candidate.
+- The fold writes no store during the pulse loop and makes no partial
+  persistence promise. The fold transaction remains the durable atomicity
+  boundary: an unexpected exception during the loop or the terminal transfer
+  rolls back every row of that invocation, including batches already
+  transferred, preserving the original condition, and a failed in-memory
+  sweep candidate exposes none of its rows to another candidate.
 
 <a id="contract-persistence-completion-evidence"></a>
 ### Completion And Resume Evidence
@@ -1742,7 +1829,8 @@ Accepted change pending: [lean core pulse plumbing](decisions.md#lean-core-pulse
   (Cut 12 LDG-3003). Walk-forward test-window metrics inherit the rule.
 - `print.ledgr_run_info()` presents status and any recorded completion evidence
   before identity and telemetry fields without removing any field from the
-  record.
+  record. Neither the run list, run info, run comparison nor their prints
+  carries an execution mode (LR-12).
 - The backtest summary labels `n_trades` as `Closed Trades`, because that
   statistic counts closed trade rows rather than fill rows. The computation is
   unchanged.
@@ -1755,11 +1843,12 @@ Accepted change pending: [lean core pulse plumbing](decisions.md#lean-core-pulse
 <a id="contract-persistence-telemetry-and-recovery"></a>
 ### Telemetry And Recovery
 
-Accepted change pending: [lean core pulse plumbing](decisions.md#lean-core-pulse-plumbing-checks).
-
-- Completed and failed runs persist compact `run_telemetry`:
-  `status`, `execution_mode`, elapsed seconds, and pulse count. Detailed per-component telemetry remains
-  session-scoped through `ledgr_backtest_bench()`.
+- Completed and failed runs persist compact `run_telemetry`: `status`,
+  elapsed seconds, pulse count and the decision-pulse and scheduled-skip
+  counts. Detailed telemetry remains session-scoped through
+  `ledgr_backtest_bench()`: the run's preparation, loop and finalization
+  clocks (`t_pre`, `t_loop`, `t_post`), one value each per run. The fold
+  records no sampled per-stage clocks (LR-27).
 - A failure after the fold has committed but before equity and `DONE`
   finalization records `FAILED` with the original error. Valid committed
   completion evidence permits publication recovery without strategy execution;
@@ -2244,9 +2333,9 @@ and `AAA` a held nonmember, each holding 5:
   (DuckDB's nonempty `dbAppendTable()` draws to name a temporary view) goes
   through one helper that leaves `.Random.seed`, or its absence, as it was, on
   normal and error exits. A strategy's draws therefore see the same stream
-  whether or not ledgr wrote between pulses, so its results do not depend on
-  `checkpoint_every` (which controls event-buffer flushing, not durable pulse
-  recovery) or on `ledgr_run()` versus `ledgr_sweep()`. The strategy
+  whether or not ledgr writes to a store (a fold writes none until its pulse
+  loop ends), so its results do not depend on `ledgr_run()` versus
+  `ledgr_sweep()`. The strategy
   and the fold themselves are not wrapped.
 - Caller restore: ledgr restores the caller's RNG kind and `.Random.seed` (or
   their absence) around its own work (store writes, seeding, worker start and
@@ -2676,7 +2765,7 @@ and `AAA` a held nonmember, each holding 5:
   constructor-owned captured values through `params$data_hash`; public source or
   adapter labels do not authorize that private route.
 - Bar-native indicator fingerprints omit declared-session history
-  declarations. Under identity rule 5 a declared-session feature fingerprint binds the bar-native
+  declarations. Under identity rule 6, as under rule 5, a declared-session feature fingerprint binds the bar-native
   fingerprint (functions, captures, `id`, `requires_bars`, `stable_after` and
   `params`, which carry the TTR version and algorithm arguments) together with
   the history class, gap behavior, required fields, input-carry family,
@@ -3044,10 +3133,11 @@ and `AAA` a held nonmember, each holding 5:
 - When one source fill reverses a position and projects to derived CLOSE and
   OPEN rows, its fee is allocated pro rata by the non-negative absolute leg
   quantities. The derived fees for that event must sum to its source fee in
-  durable, reconstructed, memory-backed, and compiled spot-FIFO projections.
+  durable, reconstructed and memory-backed projections.
   This projection rule must not change cash, lot state, realized PnL, or closed
-  trade metrics. The fold's leg group splits each fill row's fee once
-  (`ledgr_fill_leg_fees()`): the closing leg takes
+  trade metrics. The fold's leg group and the stored fills reader split each
+  fill row's fee with the one rule (`ledgr_fill_leg_fees()`): the closing
+  leg takes
   `fee * close_qty / (close_qty + open_qty)` and the opening leg the fee less
   that amount, and a row without a positive finite total leg quantity
   assigns no leg fee. The lot kernel's realized P&L delta for a fill
