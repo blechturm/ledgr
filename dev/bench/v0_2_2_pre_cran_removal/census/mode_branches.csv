@@ -25,15 +25,6 @@
 "R/backtest-runner.R","ledgr_feature_defs_from_config","flow","ledgr_availability_config_active()","assign:availability_active",1
 "R/backtest-runner.R","ledgr_run_fold_impl","branch","alias:declared_sessions","if: !declared_sessions && !is.null(final_execution_ts_utc)",1
 "R/backtest-runner.R","ledgr_run_fold_impl","branch","alias:declared_sessions","if: declared_sessions",1
-"R/backtest-runner.R","ledgr_run_fold_impl","branch","alias:declared_sessions","if: declared_sessions",2
-"R/backtest-runner.R","ledgr_run_fold_impl","branch","alias:declared_sessions","if: declared_sessions",3
-"R/backtest-runner.R","ledgr_run_fold_impl","branch","alias:declared_sessions","if: declared_sessions",4
-"R/backtest-runner.R","ledgr_run_fold_impl","branch","alias:declared_sessions+is.null(history_substrate)","if: !declared_sessions && is.null(history_substrate)",1
-"R/backtest-runner.R","ledgr_run_fold_impl","branch","is.null(history_substrate)","if: !is.null(history_substrate)",1
-"R/backtest-runner.R","ledgr_run_fold_impl","branch","is.null(history_substrate)","if: is.null(history_substrate)",1
-"R/backtest-runner.R","ledgr_run_fold_impl","branch","is.null(history_substrate)","if: is.null(history_substrate)",2
-"R/backtest-runner.R","ledgr_run_fold_impl","branch","is.null(history_substrate)","if: is.null(history_substrate)",3
-"R/backtest-runner.R","ledgr_run_fold_impl","branch","is.null(history_substrate)","if: is.null(history_substrate)",4
 "R/backtest-runner.R","ledgr_run_fold_impl","flow","alias:declared_sessions","arg:ledgr_run_snapshot_guard:availability_active",1
 "R/backtest-runner.R","ledgr_run_fold_impl","flow","alias:declared_sessions","assign_target",1
 "R/backtest-runner.R","ledgr_run_fold_impl","flow","ledgr_availability_config_active()","assign:declared_sessions",1
@@ -58,7 +49,13 @@
 "R/experiment.R","ledgr_experiment","branch","availability$active","if: isTRUE(availability$active) && !is.null(opening$date_civil)",1
 "R/experiment.R","print.ledgr_experiment","branch","availability$active","if: is.null(x$data_identity$price_basis) && !isTRUE(x$availability$active)",1
 "R/experiment.R","print.ledgr_experiment","branch","availability$active","if: isTRUE(x$availability$active)",1
-"R/fold-engine.R","ledgr_fold_envelope","branch","is.null(history_substrate)","if: is.null(history_substrate) || is.null(execution$availability_provider)",1
+"R/history-prepare.R","ledgr_history_substrate_for_experiment","branch","availability$active","if: isTRUE(exp$availability$active)",1
+"R/history-prepare.R","ledgr_history_substrate_for_experiment","branch","clock_kind","if: identical(clock_kind, ""bar_native"")",1
+"R/history-prepare.R","ledgr_history_substrate_for_experiment","flow","clock_kind","arg:ledgr_history_substrate:clock_kind",1
+"R/history-prepare.R","ledgr_history_substrate_for_experiment","flow","clock_kind","arg:ledgr_prepare_bars:5",1
+"R/history-prepare.R","ledgr_history_substrate_for_experiment","flow","clock_kind","assign_target",1
+"R/history-prepare.R","ledgr_prepare_bars","branch","clock_kind","if: identical(clock_kind, ""declared_sessions"")",1
+"R/history-prepare.R","ledgr_prepare_bars","flow","clock_kind","arg:identical:1",1
 "R/history-substrate.R","ledgr_execution_clock_kind_from_config","branch","ledgr_availability_config_active()","if: isTRUE(ledgr_availability_config_active(config))",1
 "R/history-substrate.R","ledgr_execution_provider_config","branch","alias:active","if: active",1
 "R/history-substrate.R","ledgr_execution_provider_config","branch","alias:active","if: active",2
@@ -72,12 +69,6 @@
 "R/history-substrate.R","ledgr_history_substrate","flow","clock_kind","arg:list:clock_kind",1
 "R/history-substrate.R","ledgr_history_substrate","flow","clock_kind","arg:match.arg:1",1
 "R/history-substrate.R","ledgr_history_substrate","flow","clock_kind","assign_target",1
-"R/history-substrate.R","ledgr_history_substrate_for_experiment","branch","availability$active","if: isTRUE(exp$availability$active)",1
-"R/history-substrate.R","ledgr_history_substrate_for_experiment","branch","clock_kind","if: identical(clock_kind, ""bar_native"")",1
-"R/history-substrate.R","ledgr_history_substrate_for_experiment","branch","clock_kind","if: identical(clock_kind, ""declared_sessions"")",1
-"R/history-substrate.R","ledgr_history_substrate_for_experiment","branch","clock_kind","if: identical(clock_kind, ""declared_sessions"")",2
-"R/history-substrate.R","ledgr_history_substrate_for_experiment","flow","clock_kind","arg:ledgr_history_substrate:clock_kind",1
-"R/history-substrate.R","ledgr_history_substrate_for_experiment","flow","clock_kind","assign_target",1
 "R/history-substrate.R","ledgr_history_substrate_require_rectangular","branch","$clock_kind","if: !identical(substrate$clock_kind, ""bar_native"")",1
 "R/precompute-features.R","ledgr_precompute_features_impl","flow","$clock_kind","arg:list:clock_kind",1
 "R/precompute-features.R","ledgr_precompute_scoring_range","branch","availability$active","if: !is.null(exp) && isTRUE(exp$availability$active)",1
