@@ -54,7 +54,7 @@ ws43_history_substrate <- function(close,
     history_policy = policy
   )
   ledgr:::ledgr_history_substrate(
-    bars = bars,
+    bars = ledgr_test_hydrated_bars(bars, instrument_id, axis),
     instrument_ids = instrument_id,
     axis = axis,
     availability_data = data,
