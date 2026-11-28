@@ -32,14 +32,18 @@ stopifnot(identical(normalizePath(getNamespaceInfo("ledgr", "path"), winslash = 
 ns <- asNamespace("ledgr")
 fns <- Filter(function(n) is.function(get(n, envir = ns)), ls(ns, all.names = TRUE))
 
-names_in <- function(expr) {
-  g <- tryCatch(codetools::findGlobals(eval(call("function", NULL, expr)), merge = TRUE), error = function(e) all.names(expr))
-  s <- unique(unlist(regmatches(paste(deparse(expr), collapse = "\n"),
-    gregexpr("\"[A-Za-z._$][A-Za-z0-9._$]*\"", paste(deparse(expr), collapse = "\n")))))
+
+# Names a function refers to: the globals of the whole function (formals and
+# their defaults included, nested closures included) plus string literals
+# (do.call, get, match.fun, registerS3method). Cut 28 review round 1, R1: an
+# earlier version read the body only and missed default-argument calls.
+names_of_fn <- function(f) {
+  g <- tryCatch(codetools::findGlobals(f, merge = TRUE), error = function(e) all.names(body(f)))
+  txt <- paste(deparse(f), collapse = "\n")
+  s <- unique(unlist(regmatches(txt, gregexpr("\"[A-Za-z._$][A-Za-z0-9._$]*\"", txt))))
   unique(c(g, gsub("\"", "", s)))
 }
-refs <- function(f) intersect(names_in(body(f)), fns)
-edges <- lapply(stats::setNames(fns, fns), function(n) refs(get(n, envir = ns)))
+edges <- lapply(stats::setNames(fns, fns), function(n) intersect(names_of_fn(get(n, envir = ns)), fns))
 
 # Lean production functions, each split into production and debug parts.
 lean_dir <- file.path(tree, "dev", "lean_core")
@@ -79,21 +83,26 @@ split_debug <- function(e) {
   prod <- walk(e)
   list(prod = prod, debug = dbg)
 }
-lean_rows <- list()
-lean_prod_refs <- character()
-debug_sites <- list()
+# A lean function is node "L:<name>"; a name defined in the lean files means
+# the lean definition (prepare.R's ledgr_history_substrate_bar_matrices too).
+lean_node <- function(n) paste0("L:", n)
+resolve <- function(nms) {
+  nms <- c(nms, unname(alias[intersect(names(alias), nms)]))
+  c(lean_node(intersect(nms, lean_fns)), setdiff(intersect(nms, fns), lean_fns))
+}
+lean_prod <- list(); lean_dbg <- list(); lean_rows <- list()
 for (n in lean_fns) {
-  sp <- split_debug(body(lean_env[[n]]))
-  p <- names_in(sp$prod)
-  p <- c(p, unname(alias[intersect(names(alias), p)]))
-  lean_prod_refs <- union(lean_prod_refs, intersect(p, fns))
-  d <- unique(unlist(lapply(sp$debug, names_in)))
-  d <- intersect(c(d, unname(alias[intersect(names(alias), d)])), fns)
-  for (g in d) debug_sites[[g]] <- c(debug_sites[[g]], n)
+  f <- lean_env[[n]]
+  sp <- split_debug(body(f))
+  fp <- f; body(fp) <- if (is.null(sp$prod)) quote(NULL) else sp$prod
+  lean_prod[[lean_node(n)]] <- resolve(names_of_fn(fp))
+  lean_dbg[[lean_node(n)]] <- resolve(unique(unlist(lapply(sp$debug, function(d) names_of_fn(eval(call("function", NULL, d)))))))
   lean_rows[[n]] <- data.frame(lean_fn = n, file = lean_file_of[[n]], debug_sites = length(sp$debug), stringsAsFactors = FALSE)
 }
-lean_debug_refs <- names(debug_sites)
 
+# Production runs lean_envelope_code, the compiled body of lean_fold_envelope_plain
+# (loop.R, the hashed-frame pattern); the plain function itself is the debug path.
+lean_prod[[lean_node("lean_fold_envelope")]] <- union(lean_prod[[lean_node("lean_fold_envelope")]], lean_node("lean_fold_envelope_plain"))
 ex <- getNamespaceExports(ns)
 s3 <- getNamespaceInfo(ns, "S3methods")
 s3_names <- ifelse(is.na(s3[, 3L]), paste(s3[, 1L], s3[, 2L], sep = "."), s3[, 3L])
@@ -108,15 +117,30 @@ reach <- function(edges, roots) {
   seen
 }
 before <- reach(edges, roots)
-after_edges <- function(lean) {
-  e <- edges
-  e[["ledgr_fold_envelope"]] <- lean
-  e[["ledgr_history_substrate_for_experiment"]] <- lean
-  e[["$.ledgr_pulse_context"]] <- union(e[["$.ledgr_pulse_context"]], lean)
+# After the switch: the envelope and preparation bindings are the lean entry
+# points, and the context method gains the lean fast path (addendum rule 1).
+after_graph <- function(with_debug) {
+  e <- c(edges, lean_prod)
+  if (with_debug) for (k in names(lean_dbg)) e[[k]] <- union(e[[k]], lean_dbg[[k]])
+  e[["ledgr_fold_envelope"]] <- lean_node("lean_fold_envelope")
+  e[["ledgr_history_substrate_for_experiment"]] <- lean_node("lean_history_substrate_for_experiment")
+  e[["$.ledgr_pulse_context"]] <- union(e[["$.ledgr_pulse_context"]], lean_node("lean_ctx_dollar"))
   e
 }
-after_prod <- reach(after_edges(lean_prod_refs), roots)
-after_all <- reach(after_edges(union(lean_prod_refs, lean_debug_refs)), roots)
+after_prod_all <- reach(after_graph(FALSE), roots)
+after_dbg_all <- reach(after_graph(TRUE), roots)
+after_prod <- intersect(after_prod_all, fns)
+after_all <- intersect(after_dbg_all, fns)
+lean_reached_prod <- sub("^L:", "", grep("^L:", after_prod_all, value = TRUE))
+lean_reached_dbg <- sub("^L:", "", grep("^L:", after_dbg_all, value = TRUE))
+lean_prod_refs <- intersect(unique(unlist(lean_prod[lean_node(lean_reached_prod)])), fns)
+# The debug sites through which each package function is reached only in debug.
+debug_sites <- list()
+for (n in lean_reached_dbg) for (g in intersect(lean_dbg[[lean_node(n)]], fns)) debug_sites[[g]] <- c(debug_sites[[g]], n)
+for (n in names(lean_rows)) {
+  lean_rows[[n]]$reached <- if (n %in% lean_reached_prod) "production" else if (n %in% lean_reached_dbg) "debug only" else "not reached"
+}
+lean_debug_refs <- names(debug_sites)
 
 # code lines per function, from R/ (non-blank, non-comment)
 lines_of <- list(); file_of <- list()

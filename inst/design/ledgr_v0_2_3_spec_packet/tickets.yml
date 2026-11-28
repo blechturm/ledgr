@@ -4979,19 +4979,28 @@ cuts:
       (b) The deletion list measured again (dev/spikes/cut28_probe,
       2026-11-28, reachability_v2.R; input, not evidence), because holistic
       review B H2 showed the switch probe's list wrong in both directions:
-      after the switch 42 package functions (2,005 code lines) are reached
-      only through the old fold, 5 (87 lines) only from lean debug sites,
-      and 47 (1,446 lines) are reached by no export or registered S3
-      method even today; 14 functions changed class against the list the
-      LDG-3280 census used, 9 of them from kept to old fold only
-      (compare_v1.csv), so inventory rows that assumed them kept must be
-      reconciled.
+      the committed v2 probe, corrected after the cut review's round 1 (R1:
+      it now reads whole functions, defaults included, and propagates
+      production and debug reach through the lean helpers), reports 42
+      old-fold-only functions (2,005 lines), 5 debug-only functions (87
+      lines) and 42 unreached functions (1,001 lines). These are
+      reproducible model outputs, not a validated deletion list. The
+      complete comparison with the list the LDG-3280 census used has 177
+      class changes (compare_v1_all_changes.csv): 163 from unreached to
+      kept (the S3 roots) and 14 deletion-related, 9 of them from kept to
+      old fold only (compare_v1.csv), so inventory rows that assumed them
+      kept must be reconciled. LDG-3285 corrects and controls the graph and
+      records the complete comparison before LDG-3286 uses it. Decisions 4,
+      out_of_scope and LDG-3285 route only the corrected, verified
+      unreached set to later work.
       (c) The holistic reviews' size estimates: about 304 lines of plan.R's
       old P3 seat, about 100 lines of debug comparators in loop.R, about
       320 lines of the old lot kernel, about 135 lines of package code
       under addendum 1's replacements, and the routed Cut 28 findings.
-      The six lean fold modules plus prepare.R hold about 2,370 production
-      lines that move into R/.
+      The older six-module switch probe estimated about 2,370 added
+      production lines (dev/spikes/switch_probe/README.md:76); that is not
+      a current census of those modules plus prepare.R. LDG-3285 records
+      the current moved and deleted code by file.
     decisions: >-
       (1) One engine at every installable revision. Workstream 49 is
       developed on its own branch and merged once, after its whole gate
@@ -5014,7 +5023,12 @@ cuts:
       old name, new name, file, reason) is the only source for the rename.
       The inventory rows and their remaps are applied through it, and
       every lean name the rows cite resolves through it; a name the map
-      lacks fails the application.
+      lacks fails the application. The map resolves final owners rather
+      than prefixing blindly: a lean name whose prefixed form already
+      names a package function (for example the public ledgr_cost_steps,
+      R/cost-model.R) takes its accepted merge or retirement and never
+      replaces that function. The map does not establish that an old test
+      detector still applies; LDG-3286 does (R132 shows why).
       (4) What is deleted. Exactly the final list of LDG-3285, rerun by
       script on the final code: the old fold's functions; plan.R's old P3
       seat (lean_plan_clean, lean_plan_stage, lean_stage_plan,
@@ -5031,9 +5045,9 @@ cuts:
       stay (pulse plumbing R1; B H2 class (a)), including
       ledgr_carrier_plan and, by LR-29, ledgr_fold_plan_event_kinds, which
       moves beside lean P3. A function the list does not name is not
-      deleted in this cut; the 47 functions unreached today go to the test
-      cut and the product cleanup cut unless this cut deletes them for its
-      own stated reason. dev/lean_core/parity/ stays as the oracle and
+      deleted in this cut; the corrected, verified unreached set (LDG-3285)
+      goes to the test cut and the product cleanup cut unless this cut
+      deletes a function for its own stated reason. dev/lean_core/parity/ stays as the oracle and
       parity tooling; the moved module files leave dev/lean_core/.
       (5) The merges land here (deletion-readiness Q4): seed v2 Section
       4's five merges with their Retain, Delete and Q3 decisions, and
@@ -5114,27 +5128,36 @@ cuts:
       (11) The proof. Public parity on the recorded oracle: a candidate
       runner on the switched package writes every recorded workload's
       outputs and oracle_check.R compares them with no unlisted
-      difference; the accepted differences are enumerated in one
-      --accepted file, each with its authority and exact digest (the
-      LR-12/LR-20 identity and format changes, the feature_engine_version
-      digest, the stored-reader leg fees, the Q3 setup refusal), and an
-      unused acceptance fails. Obligations O1 and O3 to O8 complete;
-      obligation O2, the private Sharadar reference, is run by the
-      maintainer on the live pin and the candidate before the merge. The
+      difference. The allowed changes are the enumerated identity/format,
+      feature-version, reader-fee and Q3 differences, plus the individually
+      approved harness-case dispositions in the coverage matrix.
+      Retirements are separate from value acceptances. Any further
+      difference requires its own authority and review before the frozen
+      final run; it is not admitted by adding an arbitrary digest during
+      that run. A differing table is accepted only through its scoped diff
+      (LDG-3292), and an unused acceptance fails. Obligations O1 and O3 to
+      O8 complete; obligation O2, the private Sharadar reference and the
+      outstanding private H1 preparation check, is run by the maintainer on
+      the live pin and the candidate before the merge. The
       deferred resource gates are taken on the final candidate and the new
       pin before deletion is accepted (WS9b's integrated parent, worker and
       resource evidence, the first checkpoint's residuals, D3's capacity,
       terminal, finalization and reader peaks); the earlier single-cell
-      memory waiver is not generalized. The full suite passes with lean
-      debug off and on, and R CMD check passes. The live pin stays until
-      every obligation is complete.
+      memory waiver is not generalized. The non-table proofs (worker origin
+      and debug mode, path reach, mechanism faults, the hashed-frame body,
+      preparation and boundary checks) are rehosted on the installed
+      package (LDG-3292). The full suite passes with lean debug off and on,
+      and R CMD check passes. The live pin stays until every obligation is
+      complete.
       (12) Performance. No timing or memory gate (rule 16); WS16's budgets
       closed with its families. The switch records one timing run on the
       shared harness (dev/bench/timing, a Cut 28 protocol folder) against
       the pin on the published shapes, as evidence for WS14, and the
       subtraction evidence: removed and added line counts by file and the
       hot-path scan (dev/bench/v0_2_3_hot_path_scan) rerun on the switched
-      fold, each remaining entry with its reason.
+      fold, each remaining entry with its reason. Decision 12 means no new
+      timing or memory budget; it does not waive the deferred resource
+      gates of decision 11.
     identity_and_release_impact: >-
       Rule 5: snapshot content identity unchanged; run configuration
       identity changes (identity rule 6: the mode fields leave config and
@@ -10012,8 +10035,9 @@ tickets:
       once the harness hooks are gone. A design choice, so an RFC seed
       under inst/design/rfc/ with its own review, not a packet note.
     acceptance:
-      - "A seed (inst/design/rfc/rfc_lean_core_test_seams_v0_2_3_seed.md) chooses the seam shape for the rows of dev/lean_core/parity/evidence/ldg3280/cut28_design_item.md that need a point inside a stage closure (22 rows today), states its production cost and its debug/production split, and keeps the hot path free of test-only branches (pulse plumbing R3, R4). It does not reinstate the harness hooks, and a seam no test exercises cannot let a block pass vacuously."
-      - "For each such row the seed names its seam point, the remapped block's text in outline and the registered witness the remapped block must still reject. Rows that go through a top-level lean function (8 rows, the design item's first table) are confirmed as mocks of the package function after the switch, through the decision-3 name map, with no seam."
+      - "A seed (inst/design/rfc/rfc_lean_core_test_seams_v0_2_3_seed.md) chooses the seam shape for the rows of dev/lean_core/parity/evidence/ldg3280/cut28_design_item.md that need a point inside a stage closure, states its production cost and its debug/production split, and keeps the hot path free of test-only branches (pulse plumbing R3, R4). It does not reinstate the harness hooks, and a seam no test exercises cannot let a block pass vacuously. Use the current design item's row lists, reconciled by LDG-3286; its current tables have seven top-level entries and 24 internal entries, with rows shared between tables. The accepted design lists every distinct row and every required observation, including R132's corrected detector."
+      - "For each such row the seed names its seam point, the remapped block's text in outline and the registered witness the remapped block must still reject. Rows that go through a top-level lean function (the design item's first table) are confirmed as mocks of the package function after the switch, through the decision-3 name map, with no seam."
+      - "The seed also specifies how the installed package's internal debug mode is initialized and selected in parent and worker processes after load.R retires. It preserves assertions-only behavior, the plain step-through path and the production hashed path. It introduces no persisted user control or second execution engine. The proof observes the selected mode; requesting debug on is not itself evidence that assertions ran."
       - "The seed gets an independent Type 2 review with correction rounds until it passes, and the maintainer accepts it before workstream 49 starts. The accepted text and the rows' seam points bind LDG-3291."
   - id: "LDG-3285"
     title: "The final deletion and merge list"
@@ -10027,11 +10051,15 @@ tickets:
       what the switch deletes, merges, replaces and keeps, measured on the
       release branch and rerun on workstream 49's final code.
     acceptance:
-      - "dev/spikes/cut28_probe/reachability_v2.R (or its successor under dev/lean_core/parity/) produces the list: every R/ function with its status after the switch, its code lines, its file and, where it is reached only from lean debug sites, those sites. Roots are the exports, every registered S3 method and .onLoad/.onAttach; the old P3 seat and the harness are excluded; debug-only branches are cut from production bodies."
+      - "The reachability script analyzes complete function definitions, including defaults and nested closures, with exports, registered S3 methods and load hooks as roots. It propagates production and debug reach through lean helpers, retaining production branches such as .lean_debug || x. Captured/rebound functions and string/dynamic calls are accounted for or explicitly marked unresolved; unresolved deletion candidates block the switch. Controls cover an invoked default, an S3 root, a debug-only helper and a condition that also runs in production. Commit the complete before/after class comparison before applying a deletion-related filter."
       - "Every .lean_debug site in the lean modules is classified, with its file and function: (a) a property check on the lean code's own output, kept in debug (pulse plumbing R1), or (b) a comparison with a second package implementation, deleted with it. The classification agrees with LR-29 (ledgr_fold_plan_event_kinds kept and moved) and with addendum 1's classes."
-      - "The list joins seed v2 Section 4 and addendum 1: each merged, replaced, retained and deleted function is named with its class and owner file; Cut 27 decision 10's inert compiled-FIFO wrappers are kept; the 47 functions unreached today are listed for the test cut and the cleanup cut, except those this cut deletes for a stated reason (ledgr_write_fill_events, pulse plumbing Section 7)."
+      - "The list joins seed v2 Section 4 and addendum 1: each merged, replaced, retained and deleted function is named with its class and owner file; Cut 27 decision 10's inert compiled-FIFO wrappers are kept; the corrected, verified unreached set is listed for the test cut and the cleanup cut, except functions this cut deletes for a stated reason (ledgr_write_fill_events, pulse plumbing Section 7). The current moved and deleted code is recorded by file."
       - "The decision-3 name map is drafted from the list: every moved lean function, its package name, and the merged names."
-      - "A function the list cannot classify blocks the switch (macro switch obligation 3). Workstream 49 reruns the script on its final code and the deleted set must equal the list, or the difference is explained and approved."
+      - "A function the list cannot classify blocks the switch (macro switch obligation 3)."
+      - "Before workstream 49, freeze the baseline function inventory, classifications, name map and planned deletions. A successor checker compares that baseline with the final installed candidate and its R/ sources through the name map, without sourcing deleted dev modules or measuring the pin as the candidate. It verifies every retained/moved owner and every actual deletion; unexplained differences block acceptance."
+      - "Discharge pulse-plumbing Section 4's outstanding refusal census across R/ and the lean code being promoted. For each refusal/assertion site record its owner and callers, external or internal input boundary, production/debug/retired disposition, authority, class and observable ordering, and existing witness or permitted verbatim-code proof. Reconcile this census with the deletion/merge list, LR-01 to LR-29 and the Section 4 module-property owners. Retired assertions require their accepted authority; retained external and economic refusals must remain reachable at the required boundary. An unclassified site or unsupported removal blocks the switch. Workstream 49 verifies these dispositions against the final code; the Type 1 close review checks O5's verbatim moves without requiring new witness families where seed v2 expressly uses a diff."
+      - "Extend the existing LDG-3282 coverage matrix with an approved disposition for every recorded workload, case and registered fault whose harness subject or callable retires. Classify it as compare unchanged, compare under an enumerated semantic difference, retarget to a named production witness, or retire solely as a test of deleted harness machinery. Include worker backstops, caught/rethrow backstops, checkpoint-control cases and all six DBG cases. Preserve the original records and integrity manifest. DBG tests may exercise a comparator retained only in parity tooling; they must not force that comparator back into production."
+      - "Before workstream 49 starts, specify the exact surviving comparison population and checker treatment of approved retirements. The checker validates the complete original record archive and the disposition table, then requires every surviving candidate output exactly once; an unlisted omission, extra retirement or unused disposition fails. It does not copy pin outputs to stand in for an unexecuted candidate. Surviving RNG, rollback, exception and prefix claims from retired harness workloads receive named replacement witnesses before merge. LDG-3292 executes it."
   - id: "LDG-3286"
     title: "The test inventory supplement"
     workstream: 48
@@ -10044,8 +10072,9 @@ tickets:
       not cover, on the same standard: lean fold core synthesis Q3 and
       LDG-3280's acceptance; tests/ unchanged in this workstream.
     acceptance:
-      - "Reconcile the LDG-3280 rows with LDG-3285's list. Each row whose block calls, mocks or scans a function whose class changed since the census (dev/spikes/cut28_probe/out/compare_v1.csv: 14 functions, 9 of them from kept to old fold only, such as ledgr_fold_stop_result and ledgr_fold_diagnostic_rows, which R043 keeps a direct test of) is corrected, or confirmed with its reason."
-      - "Add rows (R198 onward, stable ids) for the blocks, helpers and detectors that the following change and that no row covers: addendum 1's merges and replacements (including ledgr_pulse_context() rebuilt on the fold's context builder and the five test files that call it); the runner's prepared-substrate requirement (A H4, B H7: the 44 test calls of the NULL-substrate path); the execution-spec fields removed (A H6) and the compiled-plan check placement (A H8); the history service's bar-packet arm (A H5); the diagnostic writer's flags (B H5); the one lot kernel (decision 6); the name map (decision 3). Find them by a source and caller census over tests/, as LDG-3280 did, not from failure messages."
+      - "Reconcile every existing LDG-3280 row against the final planned owners, signatures, bodies, validation placement and source anchors, as well as the complete reachability comparison and name map. An unchanged package name or reachability class is not evidence that the detector still applies. Correct or confirm each affected row with its reason; this includes R026, R043, R132, R135, R150 and all affected helpers, scan sets and registry fields. Preserve row IDs and approved semantic oracles."
+      - "The census covers every Cut 28 change: seed v2, all addendum classifications, all holistic findings routed here (including provenance, rejection storage, terminal indexes and stage-state tooling), retirements, rename and the one lot kernel. Add R198 onward only for subjects not already rowed; reconcile existing rows otherwise. Every listed change has affected rows or an explicit source/caller-census result showing no test change is needed."
+      - "R132 receives a representation remap for the merged kernel. Retain its starting book, exact realized-value/compensation assertions, both opening-step witnesses including the discarded-step witness, and the one-step fill claim. LDG-3284 settles any observation point needed to detect the merged kernel's inline steps; the unchanged block is not assumed applicable merely because the package operation names survive. Demonstrate the remapped block passing and rejecting each registered witness on the final kernel. Do not keep a compatibility helper solely to satisfy the old mock. R135 lists every final kernel function it actually scans, including simple/general implementations, through the name map."
       - "Each new row states the claim, the exact before and after block, its representation reason or accepted semantic authority, the replacement detector, the registered witness and its handling letter. A b row is demonstrated on scratch candidate code with remap_demo.R and rejects its witness, or is a named Cut 28 gate with its reason; a c row cites its accepted authority; an a row is in the accepted seam design."
       - "census/claims_registry_affected.csv and registry_rewrites.csv are regenerated for the new rows, and the registry check (tests/test-control-plane.R claims checks: resolved blocks, matching profiles) holds for every rewritten entry."
       - "The maintainer approves each new row and each reconciled row, and an independent Type 1 review verifies them before the switch run; unresolved rows block it."
@@ -10065,6 +10094,7 @@ tickets:
       - "Deleted: the functions LDG-3285 lists for deletion, plan.R's old P3 seat, the harness modules and installers, the hook and backstop seams, the class (b) debug comparators and the package functions only they reach, and the live dispatch and writer paths. The compiled-FIFO wrappers and spot_fifo.cpp stay, inert. The AGENTS.md lean-core note is removed in the same commit range."
       - "LDG-3285's script, rerun on the final code, gives a deleted set equal to its list, or each difference is explained and approved. R/ holds one fold engine, and nothing in R/ references dev/."
       - "The moved code follows the optimization coding style on fold paths (no new R-level iteration over growing collections, prepared indexes, typed buffers), and the stage headers record their reads and writes, including those made through helper closures (holistic B H12)."
+      - "Discharge interface 19.12: the installed package contains the compiled envelope body produced at installation, removes the development topLevelEnvironment workaround, uses the hashed frame in production and retains the plain function for debugging. A fresh-process installed-package proof verifies the bytecode, frame type and dispatch in both modes, with no compilation at namespace load or fold entry. Rehost the hashed-frame witness, including the compiled body with retained assertions enabled, its discriminating faults and the return/on.exit/error-unwinding checks. Its approved expected differences remain limited to the existing call/frame-inspection exclusions. LDG-3292 owns this final proof."
   - id: "LDG-3288"
     title: "The merges and the one lot kernel"
     workstream: 49
@@ -10148,10 +10178,14 @@ tickets:
       oracle, obligations O1-O8, the resource gates, and the switch's
       timing and subtraction records.
     acceptance:
-      - "O1: a candidate runner on the switched package writes the outputs of every recorded gate workload, and oracle_check.R compares them with the records with no unlisted difference. The --accepted file lists each accepted difference with its authority and exact digest (identity rule 6 and the store successor, feature_engine_version, the stored-reader leg fees, the Q3 setup refusal); an unused acceptance fails. Debug off and on."
-      - "O3 and O4 as in LDG-3288; O6: the gate variants are rehosted on the switched package and each makes oracle_check.R fail on its workload; O7: an invariant check on the recorded workloads (cash conservation, positions equal to their lots, fee reconciliation) and a no-lookahead check (perturbing later bars changes no earlier decision); O8: the four open D3 rows (INCOMPLETE with a zero-valued equity row; immutable recorder captures and pre-commit leg visibility; leg-level handler exceptions; real interrupts) each witnessed or dispositioned."
-      - "O2: the maintainer runs the private Sharadar reference on the live pin and the candidate before the merge and records the result; its records stay private."
-      - "Resource gates on the final candidate and the pin: WS9b's integrated parent, worker and resource evidence; the first checkpoint's residuals; D3's capacity, terminal, finalization and reader peaks. Each passes or has the maintainer's explicit disposition; the earlier single-cell memory waiver is not generalized."
+      - "O1: a candidate runner on the switched package writes the outputs of every surviving recorded gate workload, and oracle_check.R compares them with the records with no unlisted difference, debug off and on. The allowed changes are the enumerated identity/format, feature-version, reader-fee and Q3 differences, plus the individually approved harness-case dispositions in the coverage matrix (LDG-3285). Retirements are separate from value acceptances. Any further difference requires its own authority and review before the frozen final run; it is not admitted by adding an arbitrary digest during that run."
+      - "Before accepting a differing table or condition, verify its complete ordered diff against the named authority. Record the exact affected keys/fields and the independently specified transformation or expected condition; all other fields, values, types, order and populations remain identical. Identity changes must be consistent across dependent fields; fee changes must follow the one split rule. A whole-table digest is retained as an integrity check after this scoped comparison, not as authorization for arbitrary table contents. Freeze these acceptances before mutation runs and never regenerate them from mutated output. Controls must reject an unrelated changed cell in an otherwise legitimately accepted table, an unknown authority, a wrong digest and an unused acceptance."
+      - "O3 and O4 as in LDG-3288. O7: an invariant check on the recorded workloads (cash conservation, positions equal to their lots, fee reconciliation) and a no-lookahead check (perturbing later bars changes no earlier decision). O8: the four open D3 rows (INCOMPLETE with a zero-valued equity row; immutable recorder captures and pre-commit leg visibility; leg-level handler exceptions; real interrupts) stay separately witnessed or explicitly dispositioned."
+      - "O6: rehost every surviving registered gate, cut18, FIFO and planner fault on the installed candidate. The coverage matrix names each fault's final mutation site, reach predicate and intended detector. Output-changing faults must fail oracle comparison using the same frozen acceptances as the positive run. Mechanism/worker faults must fail their independent detector even when tables remain identical. Unreached mutations, missing/duplicate worker records and unrelated errors do not count as detection; retired harness-only faults require LDG-3285's explicit disposition."
+      - "The positive runner verifies candidate origin and actual fold entry in parent and workers, explicit debug mode in every worker, and the required workload/path predicates. A retained debug-only assertion is shown firing in an actual worker. Missing/wrong-build/wrong-debug observations fail closed. No worker performs persistent writes."
+      - "Map and rerun the surviving preparation boundary/refusal, hydration-chunk, edge and digest proofs; planner and dispatch witnesses; and the boundary-specific batch-one/normal-bound proofs on the final installed package. Preserve durable and memory failure-prefix coverage, oversized pulses, committed-prefix reads, first/middle/final terminal faults and their existing controls. Retarget an obsolete mechanism only through an approved disposition; retain its semantic witness. Add or identify a rejection-heavy growth witness for the new record and verify its used prefix and ordering."
+      - "O2 includes both the private Sharadar reference and the outstanding private H1 preparation check, run by the maintainer on the pin and final candidate, with the result recorded before merge."
+      - "Resource gates on the final candidate and the pin: WS9b's integrated parent, worker and resource evidence; the first checkpoint's residuals; D3's capacity, terminal, finalization and reader peaks. They retain their original pass criteria or explicit maintainer disposition; the earlier single-cell memory waiver is not generalized. Decision 12 means no new timing or memory budget; it does not waive these deferred resource gates. Cheap checks run per change and the complete final proof set runs once after the code and approved mappings settle."
       - "Records, no gate: one timing run on the shared harness (dev/bench/timing, a Cut 28 protocol folder) against the pin on the published shapes; removed and added code lines by file; the hot-path scan rerun on the switched fold, each remaining entry with its reason."
       - "The live pin library and source archive stay until every obligation above is complete."
   - id: "LDG-3293"

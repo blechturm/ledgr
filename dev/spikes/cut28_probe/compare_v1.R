@@ -8,6 +8,13 @@ out <- arg("out")
 v1 <- read.csv(file.path(tree, "dev/spikes/switch_probe/c_reachability.csv"), stringsAsFactors = FALSE)
 v2 <- read.csv(file.path(out, "reachability_v2.csv"), stringsAsFactors = FALSE)
 m <- merge(v1[, c("fn", "status")], v2[, c("fn", "file", "lines", "status")], by = "fn", suffixes = c("_v1", "_v2"))
+# The complete comparison first (cut review round 1, R1), then the
+# deletion-related subset with its test callers.
+moved <- m[m$status_v1 != m$status_v2, ]
+utils::write.csv(moved[order(moved$status_v1, moved$status_v2, moved$fn), ], file.path(out, "compare_v1_all_changes.csv"), row.names = FALSE)
+cat("complete comparison:", nrow(m), "functions,", nrow(moved), "changed class\n")
+print(as.data.frame(table(v1 = moved$status_v1, v2 = moved$status_v2), responseName = "functions")[
+  as.data.frame(table(v1 = moved$status_v1, v2 = moved$status_v2))$Freq > 0, ], row.names = FALSE)
 gone <- c("old fold only", "after the switch, reached only from lean debug sites")
 m <- m[m$status_v2 %in% gone | m$status_v1 == "old fold only", ]
 tests <- list.files(file.path(tree, "tests", "testthat"), pattern = "[.]R$", full.names = TRUE)

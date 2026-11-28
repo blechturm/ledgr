@@ -21,17 +21,32 @@ Holistic review B, H2, found the switch probe's list
 - each lean function's debug-only branches (`if (.lean_debug ...)`, and
   fifo.R's local `debug`) are cut from its production body. A branch whose
   condition also runs in production (`.lean_debug || x`) stays;
-- prepare.R is part of the lean node, replacing
+- prepare.R is part of the lean core, replacing
   `ledgr_history_substrate_for_experiment`.
+
+Corrected after the Cut 28 cut review, round 1 (R1):
+- it reads whole functions, formals and defaults included. The first
+  version read bodies only and missed calls in default arguments, so five
+  live schema and session helpers looked unreached;
+- each lean function is its own node, and production and debug reach
+  propagate through lean helpers from the entry points: the envelope, which
+  in production runs the compiled body of `lean_fold_envelope_plain`, the
+  context method's fast path and lean preparation.
+
+The graph does not model top-level initialisers in the lean files: a helper
+called only while a file is sourced (`lean_name_set`, `lean_hooks_inert`)
+shows as not reached in `out/lean_functions.csv`. The graph is static.
+Dynamic calls it cannot see make "unreached" an upper bound. LDG-3285 owns
+the controls and the final list.
 
 ## Result (`out/reachability_v2.csv`, `out/lean_functions.csv`)
 
 | Status after the switch | Functions | Code lines |
 | --- | ---: | ---: |
-| kept | 1,930 | 51,098 |
+| kept | 1,935 | 51,543 |
 | old fold only | 42 | 2,005 |
 | reached only from lean debug sites | 5 | 87 |
-| unreached today | 47 | 1,446 |
+| unreached today | 42 | 1,001 |
 
 - **Old fold only (42).** These are R/fold-engine.R's stages and helpers,
   most of R/fold-phase-contract.R, the fold carrier's staging, diagnostic
@@ -46,15 +61,21 @@ Holistic review B, H2, found the switch probe's list
     (pulse plumbing R1);
   - `ledgr_validate_post_risk_quantities`: debug only by deletion-readiness
     Q3.
-- **Unreached today (47).** Test-only production functions, among them
+- **Unreached today (42).** Test-only production functions, among them
   `ledgr_write_fill_events`, the feature-accessor states and
   `ledgr_pulse_context`'s neighbours. These go to the test cut and the
   product cleanup cut, not to Cut 28, except where Cut 28 deletes them for
   its own reasons (`ledgr_write_fill_events`, pulse plumbing Section 7).
 
-## What changed against the list the census used (`compare_v1.R`, `out/compare_v1.csv`)
+## What changed against the list the census used (`compare_v1.R`, `out/compare_v1_all_changes.csv`, `out/compare_v1.csv`)
 
-14 functions changed class:
+The complete comparison covers 2,024 functions, of which 177 changed class:
+- 163 from "unreached today" to "kept": the S3 roots;
+- 14 related to deletion, below.
+
+No function moved from "kept" to "unreached".
+
+The 14 deletion-related changes:
 - 5 "kept" are now reached only from debug sites (above);
 - 9 "kept" are now old fold only: `ledgr_diagnostic_implicit_block`,
   `ledgr_diagnostic_implicit_hold_block`, `ledgr_diagnostic_segment_at`,
