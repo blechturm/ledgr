@@ -12,8 +12,6 @@ the execution contracts in `inst/design/contracts.md`.
   semantics: do not add a new execution-mode branch (`availability_active` or
   equivalent) to fold, run, sweep or walk-forward code. Dense mode is frozen
   until the execution-core consolidation removes it (macro plan, 2026-10-14).
-  A lean core grows under `dev/lean_core/` as a parity harness; nothing in
-  `R/` calls it; its switch cut deletes the current fold and this note.
 - Do not bypass snapshot creation, sealing, hash verification, or no-lookahead
   pulse execution.
 - Interactive tools must remain read-only against persistent ledgr tables.
@@ -48,7 +46,7 @@ the execution contracts in `inst/design/contracts.md`.
   rejection reasons, cite stable contract rule-group addresses, and do not
   treat acceptance alone as a change to shipped behavior.
 - Contracts and specifications define semantics; canonical R is the normative executable oracle for optimized or compiled paths; runtime default is separate and divergence fails closed pending RFC.
-  In the lean core, validate external entry and retain contracted refusals in production; check internal hand-offs only in debug.
+  In the fold core, validate external entry and retain contracted refusals in production; check internal hand-offs only in debug.
   [Pulse plumbing](inst/design/rfc/rfc_lean_core_pulse_plumbing_v0_2_3_synthesis.md) binds module-property tests, suite debug-on and parity debug-on/off.
 - Code on ingest, seal, fold, hydration, finalisation, or result-reader paths
   follows the optimization coding style in
