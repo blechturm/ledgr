@@ -123,7 +123,6 @@ ws42_with_schedule <- function(exp, schedule, strategy = NULL) {
     timing_model = exp$timing_model,
     cost_model = exp$cost_model,
     risk_chain = exp$risk_chain,
-    execution_mode = exp$execution_mode,
     metric_context = exp$metric_context,
     corporate_action_policy = exp$corporate_action_policy,
     history_policy = exp$history_policy,

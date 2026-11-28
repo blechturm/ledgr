@@ -166,7 +166,9 @@ ledgr_test_next_open_fill <- function(desired_qty_delta,
   )
   side <- ledgr:::ledgr_plan_side(desired_qty_delta)
   qty <- abs(as.numeric(desired_qty_delta))
-  resolved <- ledgr:::ledgr_plan_resolve(resolver, side, qty, as.numeric(next_open_price))
+  # The merged batch cost resolve (deletion-readiness seed v2 Section 4.4),
+  # called as the fold's P3 calls it (LDG-3286 row R175).
+  resolved <- resolver(side, qty, as.numeric(next_open_price))
   effects <- ledgr:::ledgr_fill_publication_deltas(side, qty, resolved$price, resolved$fee)
   groups <- ledgr:::ledgr_plan_groups(
     1L, 1L, side, qty, resolved$price, resolved$fee, epoch, 0,
@@ -426,8 +428,6 @@ ledgr_test_run <- function(snapshot = NULL,
                            timing_model = ledgr_timing_next_open(),
                            cost_model,
                            risk_chain = ledgr_risk_none(),
-                           execution_mode = "audit_log",
-                           checkpoint_every = 10000L,
                            db_path = NULL,
                            control = list(),
                            run_id = NULL,
@@ -468,7 +468,6 @@ ledgr_test_run <- function(snapshot = NULL,
     timing_model = timing_model,
     cost_model = cost_model,
     risk_chain = risk_chain,
-    execution_mode = control$execution_mode %||% execution_mode,
     corporate_action_policy = corporate_action_policy,
     asset_state = asset_state,
     portfolio_state = portfolio_state
@@ -513,4 +512,36 @@ ledgr_test_complete_fill_rows <- function(rows) {
     ledgr:::ledgr_accounting_rows,
     c(as.list(rows), list(.n = nrow(rows)))
   )
+}
+
+# In-memory hydrated bars for substrate fixtures: the instruments x axis
+# planes the substrate constructor takes after the switch (lean preparation,
+# B H7), filled from a long bar frame exactly as the pin's
+# ledgr_history_substrate_bar_matrices() filled them. Rows off the universe
+# or the axis are dropped; a repeated instrument/session cell sets
+# `duplicate`, which the constructor refuses with ledgr_history_duplicate_bar.
+# The class is the hydrated-bars class of the switched package (the package's "ledgr_bars",
+# renamed from the candidate's "lean_bars" by the name map; LDG-3286 row R205).
+ledgr_test_hydrated_bars <- function(bars, instrument_ids, axis) {
+  instrument_ids <- as.character(instrument_ids)
+  axis <- as.POSIXct(axis, tz = "UTC")
+  n <- length(instrument_ids)
+  t <- length(axis)
+  planes <- list(open = matrix(NA_real_, n, t), high = matrix(NA_real_, n, t),
+                 low = matrix(NA_real_, n, t), close = matrix(NA_real_, n, t),
+                 volume = matrix(NA_real_, n, t), observed = matrix(FALSE, n, t))
+  duplicate <- FALSE
+  fetched <- if (is.data.frame(bars)) nrow(bars) else 0L
+  if (is.data.frame(bars) && nrow(bars) > 0L && t > 0L) {
+    row <- match(as.character(bars$instrument_id), instrument_ids)
+    col <- match(as.numeric(as.POSIXct(bars$ts_utc, tz = "UTC")), as.numeric(axis))
+    keep <- !is.na(row) & !is.na(col)
+    lin <- row[keep] + (col[keep] - 1L) * n
+    duplicate <- anyDuplicated(lin) > 0L
+    for (f in c("open", "high", "low", "close", "volume")) {
+      if (f %in% names(bars)) planes[[f]][lin] <- as.numeric(bars[[f]][keep])
+    }
+    planes$observed[lin] <- TRUE
+  }
+  structure(list(planes = planes, duplicate = duplicate, fetched = fetched), class = "ledgr_bars")
 }
