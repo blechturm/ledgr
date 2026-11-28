@@ -50,6 +50,32 @@ fake_write_result <- function(run_id, i) {
   )
 }
 
+# LDG-3291 rows R049, R059-R062 (pulse plumbing Section 7; LR-12 / R8): the
+# immediate db_live writer ledgr_write_fill_events() is deleted with the
+# switch. The writer blocks publish the same one-row fill group through the
+# surviving durable path, as the fold's terminal transfer does
+# (ledgr_facts_emit(), R/fold-facts.R): the durable output handler's
+# write_fill_events(), then flush_pulse_events() and flush_pending(), and
+# read ledger_events; fixtures and row oracles are unchanged.
+durable_fill_handler <- function(con, run_id, max_events = 1L) {
+  handler <- ledgr:::ledgr_output_handler(
+    ledgr:::ledgr_output_sink_duckdb(
+      con = con,
+      run_id = run_id,
+      run_wall_start = as.POSIXct("2020-01-01 00:00:00", tz = "UTC")
+    )
+  )
+  handler$init_buffers(max_events)
+  handler
+}
+
+publish_durable_fill <- function(handler, fill, i, instrument_id, event_seq) {
+  res <- handler$write_fill_events(fill, i, instrument_id, event_seq, use_transaction = FALSE)
+  handler$flush_pulse_events()
+  if (handler$pending_event_count() > 0L) handler$flush_pending()
+  res
+}
+
 testthat::test_that("BUY fill writes a correct FILL ledger event", {
   con <- DBI::dbConnect(duckdb::duckdb(), dbdir = ":memory:")
   on.exit(DBI::dbDisconnect(con, shutdown = TRUE), add = TRUE)
@@ -65,7 +91,7 @@ testthat::test_that("BUY fill writes a correct FILL ledger event", {
     commission_fixed = 1.25
   )
 
-  res <- ledgr:::ledgr_write_fill_events(con, run_id, fill$fill, fill$i, fill$instrument_id, event_seq_start = 1L)
+  res <- publish_durable_fill(durable_fill_handler(con, run_id), fill$fill, fill$i, fill$instrument_id, 1L)
   testthat::expect_identical(res$status, "WROTE")
   testthat::expect_identical(res$event_id, "run-ledger-1_00000001")
   testthat::expect_identical(res$event_seq, 1L)
@@ -105,8 +131,7 @@ testthat::test_that("persistent output handler preserves buffered fill writes", 
     ledgr:::ledgr_output_sink_duckdb(
       con = con,
       run_id = run_id,
-      run_wall_start = as.POSIXct("2020-01-01 00:00:00", tz = "UTC"),
-      execution_mode = "audit_log"
+      run_wall_start = as.POSIXct("2020-01-01 00:00:00", tz = "UTC")
     )
   )
   handler$init_buffers(1L)
@@ -167,8 +192,7 @@ testthat::test_that("[LTB-0138] exception diagnostics continue the durable seque
   sink <- ledgr:::ledgr_output_sink_duckdb(
     con = con,
     run_id = run_id,
-    run_wall_start = as.POSIXct("2020-01-01", tz = "UTC"),
-    execution_mode = "audit_log"
+    run_wall_start = as.POSIXct("2020-01-01", tz = "UTC")
   )
   handler <- ledgr:::ledgr_output_handler(sink)
   # A failed pulse has already advanced the handler's in-memory counter, but
@@ -279,8 +303,7 @@ testthat::test_that("[LTB-0135] pulse fill rows stay hidden and flush in exact o
     ledgr:::ledgr_output_sink_duckdb(
       con = con,
       run_id = "pulse-durable",
-      run_wall_start = as.POSIXct("2020-01-01", tz = "UTC"),
-      execution_mode = "audit_log"
+      run_wall_start = as.POSIXct("2020-01-01", tz = "UTC")
     ),
     .event_initial_capacity = 1L
   )
@@ -376,8 +399,7 @@ testthat::test_that("persistent output handler grows event buffer without changi
     ledgr:::ledgr_output_sink_duckdb(
       con = con,
       run_id = run_id,
-      run_wall_start = as.POSIXct("2020-01-01 00:00:00", tz = "UTC"),
-      execution_mode = "audit_log"
+      run_wall_start = as.POSIXct("2020-01-01 00:00:00", tz = "UTC")
     )
   )
   n_events <- 1025L
@@ -414,8 +436,7 @@ testthat::test_that("persistent output handler preserves all pending event colum
     ledgr:::ledgr_output_sink_duckdb(
       con = con,
       run_id = run_id,
-      run_wall_start = as.POSIXct("2020-01-01 00:00:00", tz = "UTC"),
-      execution_mode = "audit_log"
+      run_wall_start = as.POSIXct("2020-01-01 00:00:00", tz = "UTC")
     )
   )
   handler$init_buffers(3L)
@@ -465,8 +486,7 @@ testthat::test_that("persistent output handler preserves full columns across gro
     ledgr:::ledgr_output_sink_duckdb(
       con = con,
       run_id = run_id,
-      run_wall_start = as.POSIXct("2020-01-01 00:00:00", tz = "UTC"),
-      execution_mode = "audit_log"
+      run_wall_start = as.POSIXct("2020-01-01 00:00:00", tz = "UTC")
     )
   )
   n_events <- 1025L
@@ -527,8 +547,7 @@ testthat::test_that("persistent output handler enforces hard event cap", {
     ledgr:::ledgr_output_sink_duckdb(
       con = NULL,
       run_id = "run-ledger-buffered-cap",
-      run_wall_start = as.POSIXct("2020-01-01 00:00:00", tz = "UTC"),
-      execution_mode = "audit_log"
+      run_wall_start = as.POSIXct("2020-01-01 00:00:00", tz = "UTC")
     )
   )
   handler$init_buffers(1L)
@@ -621,8 +640,7 @@ testthat::test_that("both event handlers preserve rows across two injected growt
     ledgr:::ledgr_output_sink_duckdb(
       con = con,
       run_id = "linear-durable",
-      run_wall_start = as.POSIXct("2020-01-01 00:00:00", tz = "UTC"),
-      execution_mode = "audit_log"
+      run_wall_start = as.POSIXct("2020-01-01 00:00:00", tz = "UTC")
     ),
     .event_initial_capacity = 2L
   )
@@ -676,8 +694,7 @@ testthat::test_that("failed event-buffer writes do not expose a partial active r
     ledgr:::ledgr_output_sink_duckdb(
       con = con,
       run_id = "linear-failure-durable",
-      run_wall_start = as.POSIXct("2020-01-01 00:00:00", tz = "UTC"),
-      execution_mode = "audit_log"
+      run_wall_start = as.POSIXct("2020-01-01 00:00:00", tz = "UTC")
     ),
     .event_initial_capacity = 2L
   )
@@ -759,7 +776,7 @@ testthat::test_that("SELL fill writes correct deltas", {
     commission_fixed = 2
   )
 
-  ledgr:::ledgr_write_fill_events(con, run_id, fill$fill, fill$i, fill$instrument_id, event_seq_start = 1L)
+  publish_durable_fill(durable_fill_handler(con, run_id), fill$fill, fill$i, fill$instrument_id, 1L)
 
   row <- DBI::dbGetQuery(con, "SELECT * FROM ledger_events WHERE run_id = ?", params = list(run_id))
   testthat::expect_equal(nrow(row), 1L)
@@ -792,8 +809,11 @@ testthat::test_that("event_seq increments across multiple writes", {
     commission_fixed = 0
   )
 
-  r1 <- ledgr:::ledgr_write_fill_events(con, run_id, fill1$fill, fill1$i, fill1$instrument_id, event_seq_start = 1L)
-  r2 <- ledgr:::ledgr_write_fill_events(con, run_id, fill2$fill, fill2$i, fill2$instrument_id, event_seq_start = r1$next_event_seq)
+  # Row R060 (row review F7): the second write is numbered from the first
+  # write's returned next_event_seq, so the 2L oracle can still fail.
+  handler <- durable_fill_handler(con, run_id, max_events = 2L)
+  r1 <- publish_durable_fill(handler, fill1$fill, fill1$i, fill1$instrument_id, 1L)
+  r2 <- publish_durable_fill(handler, fill2$fill, fill2$i, fill2$instrument_id, r1$next_event_seq)
 
   testthat::expect_identical(r2$event_seq, 2L)
 
@@ -817,7 +837,7 @@ testthat::test_that("fill_none is a no-op (no ledger rows written)", {
     desired_qty_delta = 1,
     next_bar = list(instrument_id = "AAA", ts_utc = "2020-01-02T00:00:00Z", open = 10)
   )
-  res <- ledgr:::ledgr_write_fill_events(con, run_id, fill$fill, integer(), fill$instrument_id, event_seq_start = 1L)
+  res <- publish_durable_fill(durable_fill_handler(con, run_id), fill$fill, integer(), fill$instrument_id, 1L)
   testthat::expect_identical(res$status, "NO_OP")
 
   after <- DBI::dbGetQuery(con, "SELECT COUNT(*) AS n FROM ledger_events WHERE run_id = ?", params = list(run_id))$n[[1]]
@@ -839,41 +859,25 @@ testthat::test_that("append-only: duplicate (run_id, event_seq) fails and does n
     commission_fixed = 0
   )
 
-  ledgr:::ledgr_write_fill_events(con, run_id, fill$fill, fill$i, fill$instrument_id, event_seq_start = 1L)
+  publish_durable_fill(durable_fill_handler(con, run_id), fill$fill, fill$i, fill$instrument_id, 1L)
   before <- DBI::dbGetQuery(con, "SELECT COUNT(*) AS n FROM ledger_events WHERE run_id = ?", params = list(run_id))$n[[1]]
 
+  # Row R062: the same one-row block with the same event_seq through a second
+  # durable handler; the store's UNIQUE(run_id, event_seq) refuses the append.
   testthat::expect_error(
-    ledgr:::ledgr_write_fill_events(con, run_id, fill$fill, fill$i, fill$instrument_id, event_seq_start = 1L)
+    publish_durable_fill(durable_fill_handler(con, run_id), fill$fill, fill$i, fill$instrument_id, 1L)
   )
 
   after <- DBI::dbGetQuery(con, "SELECT COUNT(*) AS n FROM ledger_events WHERE run_id = ?", params = list(run_id))$n[[1]]
   testthat::expect_identical(before, after)
 })
 
-testthat::test_that("transactionality: failed insert leaves no partial row", {
-  con <- DBI::dbConnect(duckdb::duckdb(), dbdir = ":memory:")
-  on.exit(DBI::dbDisconnect(con, shutdown = TRUE), add = TRUE)
-  ledgr_create_schema(con)
-
-  run_id <- "run-ledger-6"
-  insert_test_run(con, run_id)
-
-  fill <- ledgr_test_next_open_fill(
-    desired_qty_delta = 1,
-    next_bar = list(instrument_id = "AAA", ts_utc = "2020-01-02T00:00:00Z", open = 10),
-    spread_bps = 0,
-    commission_fixed = 0
-  )
-
-  testthat::expect_error(
-    ledgr:::ledgr_write_fill_events(con, run_id, fill$fill, fill$i, fill$instrument_id, event_seq_start = 0L),
-    "event_seq_start",
-    fixed = TRUE
-  )
-  n <- DBI::dbGetQuery(con, "SELECT COUNT(*) AS n FROM ledger_events WHERE run_id = ?", params = list(run_id))$n[[1]]
-  testthat::expect_identical(n, 0)
-})
-
+# LDG-3291 row R063 (LR-12 / pulse plumbing R8 and Section 7): the block
+# "transactionality: failed insert leaves no partial row" retired with the
+# immediate writer. Its refusal was that writer's own event_seq_start
+# argument check, which no surviving producer takes; the no-partial-row
+# property is witnessed on the one path by the fold-transaction rollback
+# blocks (test-risk-fold.R LTB-0280 and LTB-0137).
 
 testthat::test_that("[LTB-0515] fill-row publication deltas are computed once for every publication path", {
   # LDG-3166 (design note Section 5, category 5; Synthesis 3.3): the deltas
@@ -933,39 +937,29 @@ testthat::test_that("[LTB-0515] fill-row publication deltas are computed once fo
     on.exit(DBI::dbDisconnect(con, shutdown = TRUE), add = TRUE)
     ledgr_create_schema(con)
     insert_test_run(con, "r3-durable")
-    insert_test_run(con, "r3-live")
     durable <- ledgr:::ledgr_output_handler(
       ledgr:::ledgr_output_sink_duckdb(
         con = con,
         run_id = "r3-durable",
-        run_wall_start = as.POSIXct("2020-01-01 00:00:00", tz = "UTC"),
-        execution_mode = "audit_log"
+        run_wall_start = as.POSIXct("2020-01-01 00:00:00", tz = "UTC")
       )
     )
     durable$init_buffers(8L)
-    live <- ledgr:::ledgr_output_handler(
-      ledgr:::ledgr_output_sink_duckdb(
-        con = con,
-        run_id = "r3-live",
-        run_wall_start = as.POSIXct("2020-01-01 00:00:00", tz = "UTC"),
-        execution_mode = "db_live"
-      )
-    )
-    live$init_buffers(8L)
+    # LDG-3291 row R064 (pulse plumbing Section 7, LCL-0506; LR-12 / R8): the
+    # db_live arm retired with the db_live sink path; the durable and memory
+    # arms, the oracle, the NO_OP cases and the perturbation stay.
     memory <- ledgr:::ledgr_output_handler(ledgr:::ledgr_output_sink_memory("r3-memory"))
     memory$init_buffers(8L)
-    out <- list(durable = list(), live = list(), memory = list())
+    out <- list(durable = list(), memory = list())
     seq_no <- 1L
     for (name in names(fills)) {
       out$durable[[name]] <- durable$write_fill_events(fills[[name]]$fill, fills[[name]]$i, fills[[name]]$instrument_id, seq_no, use_transaction = FALSE)
-      out$live[[name]] <- live$write_fill_events(fills[[name]]$fill, fills[[name]]$i, fills[[name]]$instrument_id, seq_no, use_transaction = TRUE)
       out$memory[[name]] <- memory$write_fill_events(fills[[name]]$fill, fills[[name]]$i, fills[[name]]$instrument_id, seq_no, use_transaction = FALSE)
       seq_no <- seq_no + 1L
     }
     # The no-op: a zero-length row index.
     none <- fills[[1L]]
     out$durable_none <- durable$write_fill_events(none$fill, integer(), none$instrument_id, seq_no, use_transaction = FALSE)
-    out$live_none <- live$write_fill_events(none$fill, integer(), none$instrument_id, seq_no, use_transaction = TRUE)
     out$memory_none <- memory$write_fill_events(none$fill, integer(), none$instrument_id, seq_no, use_transaction = FALSE)
     durable$flush_pulse_events()
     durable$flush_pending()
@@ -981,7 +975,6 @@ testthat::test_that("[LTB-0515] fill-row publication deltas are computed once fo
       )
     }
     out$durable_effects <- read_effects("r3-durable")
-    out$live_effects <- read_effects("r3-live")
     events <- memory$typed_events()
     out$memory_cash <- events$cash_delta
     out$memory_position <- events$position_delta
@@ -993,34 +986,31 @@ testthat::test_that("[LTB-0515] fill-row publication deltas are computed once fo
       name <- names(fills)[[k]]
       want <- oracle(fills[[name]])
       want$cash_delta <- want$cash_delta + shift
-      for (path in c("durable", "live", "memory")) {
+      for (path in c("durable", "memory")) {
         res <- out[[path]][[name]]
         testthat::expect_identical(res$status, "WROTE", info = paste(path, name))
         testthat::expect_identical(res$cash_delta, want$cash_delta, info = paste(path, name))
         testthat::expect_identical(res$position_delta, want$position_delta, info = paste(path, name))
       }
-      for (path in c("durable_effects", "live_effects")) {
-        effects <- out[[path]]
-        testthat::expect_identical(effects$cash_delta[[k]], want$cash_delta, info = paste(path, name))
-        testthat::expect_identical(effects$position_delta[[k]], want$position_delta, info = paste(path, name))
-        testthat::expect_identical(effects$fee[[k]], as.numeric(fills[[name]]$fill$fee), info = paste(path, name))
-      }
+      effects <- out$durable_effects
+      testthat::expect_identical(effects$cash_delta[[k]], want$cash_delta, info = paste("durable_effects", name))
+      testthat::expect_identical(effects$position_delta[[k]], want$position_delta, info = paste("durable_effects", name))
+      testthat::expect_identical(effects$fee[[k]], as.numeric(fills[[name]]$fill$fee), info = paste("durable_effects", name))
       testthat::expect_identical(out$memory_cash[[k]], want$cash_delta, info = paste("memory", name))
       testthat::expect_identical(out$memory_position[[k]], want$position_delta, info = paste("memory", name))
     }
-    for (path in c("durable_none", "live_none", "memory_none")) {
+    for (path in c("durable_none", "memory_none")) {
       testthat::expect_identical(out[[path]]$status, "NO_OP", info = path)
       testthat::expect_identical(out[[path]]$next_event_seq, 4L, info = path)
     }
     testthat::expect_identical(nrow(out$durable_effects), 3L)
-    testthat::expect_identical(nrow(out$live_effects), 3L)
     testthat::expect_length(out$memory_cash, 3L)
   }
 
   check(publish(), shift = 0)
 
-  # Perturb the one P3 computation and its validation oracle together. All
-  # three sinks must publish the same shifted typed effects without another
+  # Perturb the one P3 computation and its validation oracle together. Both
+  # sinks must publish the same shifted typed effects without another
   # computation; the independent wrong-effect refusal lives in LTB-0550.
   original <- ledgr:::ledgr_fill_publication_deltas
   calls <- 0L
@@ -1043,93 +1033,13 @@ testthat::test_that("[LTB-0515] fill-row publication deltas are computed once fo
   testthat::expect_identical(calls, 3L)
 })
 
-testthat::test_that("[LTB-0516] the db_live writer keeps its validation and transaction behavior around the shared deltas", {
-  con <- DBI::dbConnect(duckdb::duckdb(), dbdir = ":memory:")
-  on.exit(DBI::dbDisconnect(con, shutdown = TRUE), add = TRUE)
-  ledgr_create_schema(con)
-  run_id <- "r3-live-writer"
-  insert_test_run(con, run_id)
-  count <- function() {
-    as.integer(DBI::dbGetQuery(
-      con,
-      "SELECT COUNT(*) AS n FROM ledger_events WHERE run_id = ?",
-      params = list(run_id)
-    )$n[[1L]])
-  }
-  fill <- ledgr_test_next_open_fill(
-    desired_qty_delta = 2,
-    next_bar = list(instrument_id = "AAA", ts_utc = "2020-01-02T00:00:00Z", open = 10),
-    spread_bps = 0,
-    commission_fixed = 0.75
-  )
-
-  calls <- 0L
-  original <- ledgr:::ledgr_fill_publication_deltas
-  testthat::local_mocked_bindings(
-    ledgr_fill_publication_deltas = function(...) {
-      calls <<- calls + 1L
-      original(...)
-    },
-    .package = "ledgr"
-  )
-
-  # LDG-3166 (design note Section 5, categories 1 and 5): the writer takes the
-  # typed fill columns and reuses their computed effects; it computes none.
-  # Validation writes nothing.
-  bad_side <- fill
-  bad_side$fill$side <- 0L
-  testthat::expect_error(
-    ledgr:::ledgr_write_fill_events(con, run_id, bad_side$fill, bad_side$i, bad_side$instrument_id, event_seq_start = 1L),
-    class = "ledgr_invalid_fill_intent"
-  )
-  bad_fee <- fill
-  bad_fee$fill$fee <- -1
-  testthat::expect_error(
-    ledgr:::ledgr_write_fill_events(con, run_id, bad_fee$fill, bad_fee$i, bad_fee$instrument_id, event_seq_start = 1L),
-    class = "ledgr_invalid_fill_intent"
-  )
-  testthat::expect_error(
-    ledgr:::ledgr_write_fill_events(con, "no-such-run", fill$fill, fill$i, fill$instrument_id, event_seq_start = 1L),
-    class = "ledgr_invalid_args"
-  )
-  testthat::expect_identical(calls, 0L)
-  testthat::expect_identical(count(), 0L)
-
-  # NO_OP (a zero-length row index) short-circuits before validation.
-  testthat::expect_identical(
-    ledgr:::ledgr_write_fill_events(con, run_id, fill$fill, integer(), fill$instrument_id, event_seq_start = 5L)$next_event_seq,
-    5L
-  )
-  testthat::expect_identical(calls, 0L)
-
-  # A transactional write commits one row; its sequence is chosen from the
-  # table when no start is given.
-  first <- ledgr:::ledgr_write_fill_events(con, run_id, fill$fill, fill$i, fill$instrument_id, use_transaction = TRUE)
-  testthat::expect_identical(first$event_seq, 1L)
-  second <- ledgr:::ledgr_write_fill_events(con, run_id, fill$fill, fill$i, fill$instrument_id, use_transaction = TRUE)
-  testthat::expect_identical(second$event_seq, 2L)
-  testthat::expect_identical(calls, 0L)
-  testthat::expect_identical(count(), 2L)
-  effects <- DBI::dbGetQuery(
-    con,
-    paste(
-      "SELECT cash_delta, position_delta FROM ledger_events",
-      "WHERE run_id = ? AND event_seq = 1"
-    ),
-    params = list(run_id)
-  )
-  testthat::expect_identical(
-    effects$cash_delta[[1L]],
-    -(as.numeric(fill$fill$qty) * as.numeric(fill$fill$price) + as.numeric(fill$fill$fee))
-  )
-  testthat::expect_identical(effects$position_delta[[1L]], as.numeric(fill$fill$qty))
-
-  # A failed transactional insert leaves no partial row.
-  testthat::expect_error(
-    ledgr:::ledgr_write_fill_events(con, run_id, fill$fill, fill$i, fill$instrument_id, event_seq_start = 2L, use_transaction = TRUE)
-  )
-  testthat::expect_identical(count(), 2L)
-})
+# LDG-3291 row R065 (pulse plumbing Section 7, LCL-0506 / LTB-0515-0516; LR-12 / R8):
+# the block "[LTB-0516] the db_live writer keeps its validation and transaction
+# behavior around the shared deltas" retired with the immediate writer: every
+# assertion was about that writer. The transaction witness is the durable
+# fold-transaction rollback (test-risk-fold.R LTB-0280, LTB-0137); under LR-18
+# any remaining production producer of ledgr_invalid_fill_intent keeps its own
+# witness.
 
 testthat::test_that("[LTB-0518] one output handler exposes exactly each storage kind's methods and owns the shared mechanisms", {
   duckdb_methods <- c(
@@ -1162,17 +1072,19 @@ testthat::test_that("[LTB-0518] one output handler exposes exactly each storage 
 
   con <- DBI::dbConnect(duckdb::duckdb(), dbdir = ":memory:")
   on.exit(DBI::dbDisconnect(con, shutdown = TRUE), add = TRUE)
-  for (mode in c("audit_log", "db_live")) {
-    durable <- ledgr:::ledgr_output_handler(ledgr:::ledgr_output_sink_duckdb(
-      con = con,
-      run_id = paste0("method-set-", mode),
-      run_wall_start = as.POSIXct("2020-01-01", tz = "UTC"),
-      execution_mode = mode
-    ))
-    testthat::expect_s3_class(durable, "ledgr_output_handler")
-    testthat::expect_identical(sort(names(durable)), sort(duckdb_methods), info = mode)
-    testthat::expect_true(all(vapply(durable, is.function, logical(1))), info = mode)
-  }
+  # LDG-3291 row R066 (pulse plumbing Section 7, LCL-0508 / LTB-0518): one
+  # durable construction replaces the audit_log/db_live loop, and the two
+  # frozen sets are the post-switch sets recorded on the switched handler at
+  # Cut 28. Cut 28 removed no handler method with db_live (no method was
+  # live-only), so both sets are unchanged.
+  durable <- ledgr:::ledgr_output_handler(ledgr:::ledgr_output_sink_duckdb(
+    con = con,
+    run_id = "method-set-durable",
+    run_wall_start = as.POSIXct("2020-01-01", tz = "UTC")
+  ))
+  testthat::expect_s3_class(durable, "ledgr_output_handler")
+  testthat::expect_identical(sort(names(durable)), sort(duckdb_methods))
+  testthat::expect_true(all(vapply(durable, is.function, logical(1))))
   memory <- ledgr:::ledgr_output_handler(ledgr:::ledgr_output_sink_memory("method-set-memory"))
   testthat::expect_s3_class(memory, "ledgr_output_handler")
   testthat::expect_identical(sort(names(memory)), sort(memory_methods))
@@ -1194,6 +1106,12 @@ testthat::test_that("[LTB-0521] typed equity and diagnostic stores keep values, 
   # rows of the fold's preallocated equity record (Synthesis 3.6), so the
   # sink's doubling growth is retired; the record holds 300 valued rows of a
   # larger capacity and the summary reads its frozen prefix.
+  # LDG-3291 row R067: ledgr_fold_equity_append() and
+  # ledgr_fold_equity_prefix() are deleted with the old fold; the fixture is
+  # the equity record as the fold hands it to the runner (R/fold-loop.R, the
+  # envelope's return: ledgr_carrier_new(<valued columns, n>, "equity",
+  # NA_integer_), the constructor the deleted prefix returned). Same values,
+  # same oracle.
   memory <- ledgr:::ledgr_output_handler(ledgr:::ledgr_output_sink_memory("growth-memory"))
   n <- 300L
   ts <- as.POSIXct("2020-01-01", tz = "UTC") + 86400 * (seq_len(n) - 1L)
@@ -1201,15 +1119,17 @@ testthat::test_that("[LTB-0521] typed equity and diagnostic stores keep values, 
   value <- 50 + sqrt(seq_len(n))
   realized <- seq_len(n) / 3
   basis <- 40 + seq_len(n) / 11
-  record <- ledgr:::ledgr_fold_equity_record(n + 12L)
-  for (i in seq_len(n)) {
-    record <- ledgr:::ledgr_fold_equity_append(record, ts[[i]], cash[[i]], value[[i]], realized[[i]], basis[[i]])
+  equity_record <- function(ts, cash, positions_value, realized_pnl, cost_basis) {
+    ledgr:::ledgr_carrier_new(list(
+      ts = as.numeric(ts), cash = as.numeric(cash), positions_value = as.numeric(positions_value),
+      realized_pnl = as.numeric(realized_pnl), cost_basis = as.numeric(cost_basis), n = length(ts)
+    ), "equity", NA_integer_)
   }
   kernel <- ledgr:::ledgr_metric_kernel(context = ledgr_metric_context(), pulses = ts)
   summary <- memory$inline_summary(
     run_id = "growth-memory",
     metric_kernel = kernel,
-    equity = ledgr:::ledgr_fold_equity_prefix(record)
+    equity = equity_record(ts, cash, value, realized, basis)
   )
   expected <- data.frame(
     run_id = rep("growth-memory", n),
@@ -1228,7 +1148,7 @@ testthat::test_that("[LTB-0521] typed equity and diagnostic stores keep values, 
   empty_summary <- empty$inline_summary(
     run_id = "growth-empty",
     metric_kernel = kernel,
-    equity = ledgr:::ledgr_fold_equity_prefix(ledgr:::ledgr_fold_equity_record(4L))
+    equity = equity_record(numeric(), numeric(), numeric(), numeric(), numeric())
   )
   testthat::expect_identical(empty_summary$equity, ledgr:::ledgr_empty_equity_curve())
   testthat::expect_identical(empty_summary$final_equity, NA_real_)
