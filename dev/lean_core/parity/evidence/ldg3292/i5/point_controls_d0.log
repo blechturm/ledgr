@@ -1,0 +1,6 @@
+positive             OK  exit 0; points OK/OK
+k_mismatch           OK  declared capacity 2, point (a) uses 3
+no_capacity_point    OK  an effective envelope capacity differs from k; the envelope replacement did not run at every seat entry; the capture's room (hmax - entry) differs from k at a seat entry
+reader_count_off     OK  exit 0; prefix_reads differs from the record
+recon_refusal        OK  reads: 2021-01-04T00:00:00Z, reconciliation, 2021-01-05T00:00:00Z; condition: o1_control_refusal/rlang_error/error/condition
+POINT CONTROLS PASS
