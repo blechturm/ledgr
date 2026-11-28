@@ -1,9 +1,10 @@
 # Lean Core Test Seams And The Package Debug Mode: Seed v3
 
 - Author: Claude, 2026-11-28, at the maintainer's request.
-- Status: draft seed v3, for the maintainer's acceptance, after re-review 1
-  PASS_AFTER_PATCHES with its patches applied verbatim. Implements
-  nothing. R168's R9 choice is decided (option B, Section 7.3).
+- Status: accepted by the maintainer on 2026-11-28 ('1: accepted'), after
+  re-review 1 PASS_AFTER_PATCHES with its patches applied verbatim.
+  Implements nothing; binds LDG-3291 and LDG-3287's debug mechanism.
+  R168's R9 choice is decided (option B, Section 7.3).
 - Required by: LDG-3284 (Cut 28, workstream 48); interface Section 19.14
   switch obligation 6; Cut 27 amendment_test_inventory (10); cut review 28
   findings R3 (R132's detector) and R7 (the package debug mechanism).

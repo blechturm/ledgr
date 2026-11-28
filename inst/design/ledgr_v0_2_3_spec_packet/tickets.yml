@@ -10028,7 +10028,7 @@ tickets:
   - id: "LDG-3284"
     title: "Test seams into the lean stages"
     workstream: 48
-    status: "open"
+    status: "complete"
     priority: "P1"
     effort: "M"
     dependencies: []
@@ -10042,6 +10042,9 @@ tickets:
       - "For each such row the seed names its seam point, the remapped block's text in outline and the registered witness the remapped block must still reject. Rows that go through a top-level lean function (the design item's first table) are confirmed as mocks of the package function after the switch, through the decision-3 name map, with no seam."
       - "The seed also specifies how the installed package's internal debug mode is initialized and selected in parent and worker processes after load.R retires. It preserves assertions-only behavior, the plain step-through path and the production hashed path. It introduces no persisted user control or second execution engine. The proof observes the selected mode; requesting debug on is not itself evidence that assertions ran."
       - "The seed gets an independent Type 2 review with correction rounds until it passes, and the maintainer accepts it before workstream 49 starts. The accepted text and the rows' seam points bind LDG-3291."
+    evidence:
+      - "Seed v1 inst/design/rfc/rfc_lean_core_test_seams_v0_2_3_seed.md; Type 2 review rfc_lean_core_test_seams_v0_2_3_review.md (CHANGES_REQUIRED, S1-S12); seed v2; focused Type 2 re-review 1 rfc_lean_core_test_seams_v0_2_3_rereview_1.md (PASS_AFTER_PATCHES, T1-T6); seed v3 rfc_lean_core_test_seams_v0_2_3_seed_v3.md applies T1-T6 verbatim and R168 option B (pulse plumbing amendment 'the order inside P4', 30342ce6)."
+      - "Accepted by the maintainer on 2026-11-28 ('1: accepted'). Seams: S1 mocks of package functions, S2 the fold probe on the plain envelope body; the package debug flag .ledgr_debug from LEDGR_INTERNAL_DEBUG, read once at .onLoad in parent and workers; every seam asserts it fired. The accepted text and the rows' seam points bind LDG-3291."
   - id: "LDG-3285"
     title: "The final deletion and merge list"
     workstream: 48
