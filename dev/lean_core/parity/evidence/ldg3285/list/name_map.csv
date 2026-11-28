@@ -4,7 +4,7 @@
 "lean_debug_same","checks.R","debug only","delete","","holistic B H2 class (b): a comparison with a second package implementation; parity tooling may keep a copy (LDG-3285 dispositions)"
 "lean_risk_apply","checks.R","production","merge","ledgr_apply_risk_plan","deletion-readiness seed v2 Section 4 4.3"
 "lean_risk_pin","checks.R","production","delete","","deletion-readiness seed v2 Section 4 4.3 (the fallback to the pin goes with the merge)"
-"lean_risk_steps","checks.R","production","merge","ledgr_apply_risk_plan","deletion-readiness seed v2 Section 4 4.3"
+"lean_risk_steps","checks.R","production","move","ledgr_risk_compile_steps","deletion-readiness seed v2 Section 4 4.3 (steps compiled once per run; a function of its own, so a cut18 case can call it, LDG-3285 dispositions Q4)"
 "lean_risk_targets","checks.R","production","merge","ledgr_apply_risk_plan","deletion-readiness seed v2 Section 4 4.3"
 "lean_sizing_evidence","checks.R","production","merge","ledgr_validate_sizing_evidence","deletion-readiness seed v2 Section 4 4.2"
 "lean_state_apply","checks.R","production","merge","ledgr_strategy_state_apply_values","deletion-readiness seed v2 Section 4 4.5"

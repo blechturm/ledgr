@@ -1,0 +1,17 @@
+baseline                 exit 0 (expected 0, 'ORACLE CHECK PASS'): OK
+correct                  exit 0 (expected 0, 'ORACLE CHECK PASS'): OK
+full_candidate           exit 1 (expected 1, 'extra retirement'): OK
+extra_retirement         exit 1 (expected 1, 'extra retirement'): OK
+unlisted_omission        exit 1 (expected 1, 'candidate output missing'): OK
+unlisted_omission_case   exit 1 (expected 1, 'case only in the record'): OK
+unused_disposition       exit 1 (expected 1, 'unused disposition'): OK
+used_difference          exit 0 (expected 0, 'ACCEPTED 1'): OK
+unknown_id               exit 1 (expected 1, 'unknown id'): OK
+unknown_fault            exit 1 (expected 1, 'unknown fault id'): OK
+duplicate                exit 1 (expected 1, 'duplicate disposition'): OK
+bad_class                exit 1 (expected 1, 'unknown disposition class'): OK
+retarget_no_witness      exit 1 (expected 1, 'without a replacement witness'): OK
+duplicate_output         exit 1 (expected 1, 'given twice'): OK
+[1] TRUE
+unknown_output           exit 1 (expected 1, 'candidate output for no recorded workload'): OK
+CONTROLS PASS
