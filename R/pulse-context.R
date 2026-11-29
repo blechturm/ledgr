@@ -798,12 +798,20 @@ ledgr_pulse_context_targets <- function(lookup, default = 0) {
 }
 
 ledgr_pulse_context_current_targets <- function(lookup) {
+  # Fast path (deletion-readiness addendum 1 rule 3): positions already
+  # aligned to the universe, finite and of double type are the current
+  # targets as they stand. Every other input reaches the refusals below.
+  positions <- lookup$positions
+  if (is.double(positions) &&
+      identical(attributes(positions), list(names = lookup$universe)) &&
+      all(is.finite(positions))) {
+    return(positions)
+  }
   universe <- lookup$universe
   if (is.null(universe)) universe <- character(0)
   universe <- as.character(universe)
 
   out <- stats::setNames(rep(0, length(universe)), universe)
-  positions <- lookup$positions
   if (is.null(positions) || length(positions) == 0L) {
     return(out)
   }

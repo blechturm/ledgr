@@ -14,16 +14,14 @@ ledgr_availability_marked_gross <- function(q, m) {
   v[which(q == 0)] <- 0
   if (anyNA(v) || !all(is.finite(v))) NA_real_ else sum(v)
 }
-# flat() reads the targets through ledgr_pulse_context_targets(); hold() returns the aligned finite positions directly.
+# The context helpers call their semantic owners: flat() reads the targets
+# through ledgr_pulse_context_targets(), hold() the positions through
+# ledgr_pulse_context_current_targets() (deletion-readiness addendum 1 rule 3).
 ledgr_pulse_context_helpers <- function(lookup) {
   force(lookup)
   list(
     flat = function(default = 0) ledgr_pulse_context_targets(lookup, default = default),
-    hold = function() {
-      p <- lookup$positions
-      if (is.double(p) && identical(attributes(p), list(names = lookup$universe)) && all(is.finite(p))) p
-      else ledgr_pulse_context_current_targets(lookup)
-    })
+    hold = function() ledgr_pulse_context_current_targets(lookup))
 }
 # --- the loop ---------------------------------------------------------------
 # The envelope's body. ledgr_fold_envelope (at the end of this file) runs it
