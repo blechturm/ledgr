@@ -1809,5 +1809,25 @@ Gate (LDG-3292; evidence under `dev/lean_core/parity/evidence/ldg3292/`):
     - The sweep workers take 0.60 to 0.62 of the pin's task time, so the
       switch adds no sweep-only cost.
     - This is WS14 input.
-- Resource gates (item 8) and the timing record (item 9): PENDING.
-- Suite with debug off and on, and R CMD check: PENDING on the final code.
+- Timing record (item 9; `dev/bench/timing/records/cut28-switch-1/`). This
+  is a record, not a gate. It times `aeeb87d7`.
+  - `ledgr_run()` on the WS16 tuning shapes: 0.20 to 0.36 of v0.2.2's time,
+    0.14 to 0.70 of the pin's, and 0.94 to 1.04 of the lean core's in the
+    harness at `pre-lean-core`.
+  - The 2 to 4 percent against lean on the two long narrow shapes matches
+    the switch cost audit's per-pulse additions, which are routed to the
+    cleanup cut.
+  - Production R/ is 624 lines smaller across the switch.
+  - The dense peer lane is stale and did not run, and the hot-path scan
+    needed new roots. Both are routed.
+- Resource gates (item 8; `evidence/ldg3292/i8/`): PENDING the
+  maintainer's dispositions.
+- Final correctness batch on the patched build `bc3791bd`
+  (`evidence/ldg3292/final2/`, `o1_final2`, `o4_final2`,
+  `switch_check_final2`, `probes_final2`):
+  - Suite: 0 failing with debug off and on. R CMD check: Status OK.
+  - LTB-0570 fails on `aeeb87d7` and passes on the patched build.
+  - O1 and O4 pass in both modes.
+  - `switch_check` gives exactly the 33 approved differences.
+  - The 113 retired-control, identity and store-version probes per mode
+    refuse as contracted.
