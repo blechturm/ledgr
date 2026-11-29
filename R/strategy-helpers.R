@@ -655,7 +655,9 @@ ledgr_target_size <- function(ctx,
       }
       requested_value <- weights[positive_ids[valid]] * invest_fraction * base
       skipped_held <- skipped_weight[position[skipped_weight] != 0]
-      unavailable_value <- if (length(skipped_held) == 0L) 0 else {
+      unavailable_value <- if (length(skipped_held) == 0L) {
+        0
+      } else {
         value <- holding_value[skipped_held]
         if (any(!is.finite(value))) {
           bad <- skipped_held[which(!is.finite(value))[[1L]]]

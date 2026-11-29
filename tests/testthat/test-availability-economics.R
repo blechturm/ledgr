@@ -982,9 +982,11 @@ testthat::test_that("[LTB-0282] availability exception stages retain baseline la
 
   state_experiment <- ledgr_experiment(opening = ledgr_opening(cash = 100000),
     snapshot,
-    function(ctx, params) list(
-      targets = ctx$hold(), state_update = list(step = 1L)
-    ),
+    function(ctx, params) {
+      list(
+        targets = ctx$hold(), state_update = list(step = 1L)
+      )
+    },
     valuation_policy = ledgr_valuation_stale(1),
     cost_model = ledgr_cost_zero(),
     portfolio_state = list(step = 0L)

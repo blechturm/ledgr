@@ -49,8 +49,16 @@ cut24_hostile_witnesses <- function() {
   ns <- cut24_ns()
   sma3 <- function() cut24_def(ledgr::ledgr_ind_sma(3L))
   list(
-    wrong_width = { d <- sma3(); d$params$n <- 5L; d },
-    edited_id = { d <- sma3(); d$id <- "renamed_sma"; d },
+    wrong_width = {
+      d <- sma3()
+      d$params$n <- 5L
+      d
+    },
+    edited_id = {
+      d <- sma3()
+      d$id <- "renamed_sma"
+      d
+    },
     copied_functions = cut24_def(ledgr::ledgr_indicator(
       "copy_sma", fn = ledgr::ledgr_ind_sma(3L)$fn, series_fn = ledgr::ledgr_ind_sma(3L)$series_fn,
       requires_bars = 3L, params = list(n = 3L))),
@@ -70,16 +78,32 @@ cut24_hostile_witnesses <- function() {
       d
     },
     # RSI3's identity under its own ID: matches no candidate of this ID.
-    sma3_rsi3_claim_other_id = { d <- sma3(); d$fingerprint <- cut24_def(ledgr::ledgr_ind_rsi(3L))$fingerprint; d },
-    carry_contradiction = { d <- cut24_def(ledgr::ledgr_ind_ttr("SMA", input = "close", n = 3L)); d$input_carry <- "excluded"; d },
+    sma3_rsi3_claim_other_id = {
+      d <- sma3()
+      d$fingerprint <- cut24_def(ledgr::ledgr_ind_rsi(3L))$fingerprint
+      d
+    },
+    carry_contradiction = {
+      d <- cut24_def(ledgr::ledgr_ind_ttr("SMA", input = "close", n = 3L))
+      d$input_carry <- "excluded"
+      d
+    },
     unregistered_argument = cut24_def(ledgr::ledgr_ind_ttr("SMA", input = "close", n = 3L, requires_bars = 5L,
                                                            id = "ttr_sma_unregistered")),
     unregistered_output = cut24_def(ledgr::ledgr_ind_ttr("ATR", input = "hlc", output = "atr", n = 3L, maType = "EMA")),
     roc_invalid_type = cut24_unvalidated_ttr("ROC", input = "close", n = 3L, type = "invalid"),
     macd_100_3_2 = cut24_unvalidated_ttr("MACD", input = "close", output = "macd", nFast = 100L, nSlow = 3L, nSig = 2L),
     sma_max = cut24_def(ledgr::ledgr_ind_sma(.Machine$integer.max)),
-    sma3_renamed_max = { d <- sma3(); d$id <- "sma_2147483647"; d },
-    sma3_renamed_0 = { d <- sma3(); d$id <- "sma_0"; d },
+    sma3_renamed_max = {
+      d <- sma3()
+      d$id <- "sma_2147483647"
+      d
+    },
+    sma3_renamed_0 = {
+      d <- sma3()
+      d$id <- "sma_0"
+      d
+    },
     runsd_1 = cut24_def(ledgr::ledgr_ind_ttr("runSD", input = "close", n = 1L))
   )
 }

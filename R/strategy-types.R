@@ -112,9 +112,11 @@ ledgr_strategy_context_parts <- function(ctx, helper) {
   }
   position <- tryCatch(
     ctx$position,
-    error = function(err) ledgr_strategy_context_abort(
-      sprintf("Flat context columns are unavailable for `%s()`.", helper)
-    )
+    error = function(err) {
+      ledgr_strategy_context_abort(
+        sprintf("Flat context columns are unavailable for `%s()`.", helper)
+      )
+    }
   )
   if (!identical(names(position), axis)) {
     ledgr_strategy_context_abort(sprintf("Flat context columns must match `ctx$universe` for `%s()`.", helper))

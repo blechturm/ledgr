@@ -894,28 +894,30 @@ testthat::test_that("[LTB-0515] fill-row publication deltas are computed once fo
       list(cash_delta = q * p - f, position_delta = -q)
     }
   }
-  make_fills <- function() list(
-    buy = ledgr_test_next_open_fill(
-      desired_qty_delta = 3,
-      next_bar = list(instrument_id = "AAA", ts_utc = "2020-01-02T00:00:00Z", open = 101.37),
-      spread_bps = 7,
-      commission_fixed = 1.25
-    ),
-    sell = ledgr_test_next_open_fill(
-      desired_qty_delta = -2,
-      next_bar = list(instrument_id = "AAA", ts_utc = "2020-01-03T00:00:00Z", open = 99.11),
-      spread_bps = 7,
-      commission_fixed = 0.5
-    ),
-    no_fee = ledgr_test_next_open_fill(
-      desired_qty_delta = 4,
-      # The three fixture fills are appended to the same handler in order;
-      # Jan 4 keeps the append-boundary timestamp monotone after Jan 2/3.
-      next_bar = list(instrument_id = "BBB", ts_utc = "2020-01-04T00:00:00Z", open = 50),
-      spread_bps = 0,
-      commission_fixed = 0
+  make_fills <- function() {
+    list(
+      buy = ledgr_test_next_open_fill(
+        desired_qty_delta = 3,
+        next_bar = list(instrument_id = "AAA", ts_utc = "2020-01-02T00:00:00Z", open = 101.37),
+        spread_bps = 7,
+        commission_fixed = 1.25
+      ),
+      sell = ledgr_test_next_open_fill(
+        desired_qty_delta = -2,
+        next_bar = list(instrument_id = "AAA", ts_utc = "2020-01-03T00:00:00Z", open = 99.11),
+        spread_bps = 7,
+        commission_fixed = 0.5
+      ),
+      no_fee = ledgr_test_next_open_fill(
+        desired_qty_delta = 4,
+        # The three fixture fills are appended to the same handler in order;
+        # Jan 4 keeps the append-boundary timestamp monotone after Jan 2/3.
+        next_bar = list(instrument_id = "BBB", ts_utc = "2020-01-04T00:00:00Z", open = 50),
+        spread_bps = 0,
+        commission_fixed = 0
+      )
     )
-  )
+  }
   fills <- make_fills()
   testthat::expect_identical(fills$buy$fill$side, 1L)
   testthat::expect_identical(fills$sell$fill$side, -1L)

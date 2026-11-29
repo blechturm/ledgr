@@ -26,11 +26,9 @@ output_arg <- value_arg(
 output <- normalizePath(output_arg, winslash = "/", mustWork = FALSE)
 source_commit <- value_arg("source-commit", "working-tree")
 fail_on_findings <- logical_arg("fail-on-findings", FALSE)
-config_name <- value_arg("config", ".lintr")
-lint_name <- value_arg(
-  "name",
-  if (identical(config_name, ".lintr-semantic")) "semantic" else "formatting"
-)
+# One config: lintr::lint() below reads the repository's .lintr itself.
+config_name <- ".lintr"
+lint_name <- "formatting"
 
 if (!requireNamespace("lintr", quietly = TRUE)) {
   stop("The advisory lint runner requires the lintr package.", call. = FALSE)
