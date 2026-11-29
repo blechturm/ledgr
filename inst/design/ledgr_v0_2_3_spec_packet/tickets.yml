@@ -5222,6 +5222,212 @@ cuts:
     amendment_ws49i: "2026-11-29 by the maintainer, during workstream 49 ('yes'): after item 9, a worker-side profile of the private H1 sweep on the pin and the switched candidate (Rprof inside each worker; per candidate E, P1-P5, state setup and transport) records whether the switch added a sweep-only cost; WS14 input, not a gate. It runs before item 8."
     amendment_ws49j: "2026-11-29 by the maintainer, on LDG-3292 item 8 (evidence/ldg3292/i8/): (1) the W3 preparation-peak miss on momentum 500 x 1,260 (candidate 429.7 against pin 415.4 MiB in one process, 1.034; 1.104 with two harness processes; 0.83-0.97 on 2,520 and 5,040 sessions) is accepted for that cell only; its peak sits in the store-wide order validation before fold entry and routes to LDG-3210. The earlier single-cell waiver is not generalized. (2) The H1 transport ratio of about 0.126 (v0.2.2: 0.122) is recorded as known input to the post-switch sweep-architecture RFC; shared memory for worker inputs (the mori package, with mirai) is named as a candidate design; nothing is decided here. (3) The private H1 preparation-peak (G3) and read-side peak (G13) cells run before the merge. (4) G7, retained views on the r1-r6 workload, is recorded as not measurable on the switched package (its harness binds pin internals) and routes to WS9b. (5) The observations without a criterion (G5, G6, G8, G9, G14, G16-G19) are recorded; the higher validation peak rise (1,426 against 1,037 MiB) and process peak with reads (2,096 against 1,829 MiB) on momentum 5,040 route to LDG-3210 with these numbers; no new bound. (6) Explicit DuckDB driver shutdown (about half the drivers are finalized by garbage collection, identically on both arms) routes to the cleanup cut."
     amendment_ws49k: "2026-11-29 by the maintainer, after the workstream 49 close re-review 1 (CHANGES_REQUIRED, R1-R3; both recommendations accepted): (R1) the portable item 8 resource cells (evidence/ldg3292/i8/) measured the switch build aeeb87d7 (cut28-lib-final), before the C1 fix; they are accepted as valid for the final build, since C1 changes only which function ctx$hold() calls and moves no preparation, write or read work (as amendment_ws49h for the timing and H1 records); the private G3 and G13 cells ran on bc3791bd. (R2) the dense peer cells of amendment_ws49g (SMA 5/10 at 12 x 90 and 500 x 1,260, cold and warm, on v0.2.2, the pin and the switched candidate) did not run, because the dense peer lane is stale against v0.2.3 on every build; they are deferred to the WS3 peer-suite repair and run there, before any peer rerun or publication. (R3) fixed in the cut: the masking probe and its final-build log are in evidence/ldg3293/."
+  - id: 29
+    name: "The test cut: the fold-core suite rebuilt from the contracts, the rest pruned (macro WS14a)"
+    cut: "2026-11-29"
+    status: "proposed"
+    opening: >-
+      Written by Claude on 2026-11-29 at the maintainer's request, after
+      Cut 28 closed and CI on release/v0.2.3 went green again (48a68e7c).
+      This is the test cut of macro WS14a ("Test suite", "Fold-core tests
+      are rebuilt, not pruned", "Self-documenting", "Proof before
+      retirement", "Order"): with the product frozen, the fold-core tests
+      are written again from the contracts in one self-documenting form,
+      and the rest of the suite is pruned to the blocks that detect
+      something no other block detects. The goal is a suite a reader can
+      follow from the tests alone, that runs fast, and that carries no
+      block without a reason. The cut has three workstreams: workstream 50
+      measures and reviews the current suite and changes no test;
+      workstream 51 writes the first fold-core file and the shared
+      fixtures, which every later file copies; workstream 52 rebuilds the
+      fold core on that pattern and prunes the rest. This entry,
+      workstreams 50 to 52 and LDG-3294 to LDG-3299 become the operative
+      brief once the cut review passes and the maintainer accepts.
+      tickets.yml is the sole ticket and sequencing authority.
+    authority: >-
+      macro_plan.md WS14a ("Test suite (maintainer, 2026-11-02)", "Fold-core
+      tests are rebuilt, not pruned", "Self-documenting", "Proof before
+      retirement", "Order", the amendment of 2026-11-27 retiring A0 as an
+      anchor) and planning rules 5 and 6; AGENTS.md (never change a
+      registered test's setup, fixture or oracle to make a product failure
+      pass; a test change needs its own stated reason; no generated
+      artifacts committed); tests/README.md (profiles, the fast gate, the
+      frozen-fixture rule); tests/test-gates.yml; tests/claims.yml;
+      inst/design/contracts.md (the topics the files are named after); the
+      maintainer's decisions of 2026-11-29 recorded below.
+    measured_input: >-
+      (a) The suite on release/v0.2.3 at 48a68e7c (2026-11-29): 257 R
+      files under tests/testthat (236 test files), 91,660 lines against
+      66,661 lines under R/; 1,369 blocks and 24,699 expectations; 429
+      registered claims in tests/claims.yml. The full suite on the
+      installed package takes 1,646 s with debug off and 1,654 s with debug
+      on; the 15 slowest files take 39% of that, test-ws4a-carrier.R alone
+      92 s. The ordinary fast lane on GitHub (run 46294229844) executes 647
+      blocks in 417.3 s against the registered 112 s bound, which hosted
+      CI applies as advisory.
+      (b) Snapshots: the suite calls ledgr_snapshot_from_df() or a seal
+      537 times in 153 files. On the current build a small snapshot (3 x
+      20 or 10 x 250 bars) builds and seals in 0.2 s, reopens in 0.04 s and
+      copies in 0.01 s, so building costs about 110 s of the full suite;
+      repeated small runs cost more.
+      (c) The shared-fixture probe (2026-11-29, scratch, re-recorded by
+      LDG-3296): a file copy of a sealed snapshot keeps its snapshot ID and
+      hash, and runs on two copies give identical equity and config_hash;
+      runs are written into the snapshot's own file, so a shared file
+      would collect every test's runs; a copy tampered before its first
+      run refuses with LEDGR_SNAPSHOT_CORRUPTED, while a copy already run in
+      the same process, and the master sealed in it, are not rehashed
+      (the contracted process-local verified entry, Snapshot Contract,
+      Identity And Verification); a write-protected master refuses to
+      open, and file.copy() carries the read-only flag unless copy.mode =
+      FALSE; results stay readable after a run handle is closed.
+      (d) The registered faults: LDG-3292 O6 rehosted the registered
+      faults on the switched package (evidence/ldg3292/o6/faults.csv, 139
+      rows: 111 CAUGHT by the oracle, 12 routed to item 6, 13 retired, 3
+      controls), with their sites in sites.csv as text anchors. The
+      formatting-lint repair (464ea74f, 257618ea) changed layout in
+      R/fold-loop.R, fold-facts.R and fold-marks.R, so some anchors may no
+      longer match.
+    decisions: >-
+      (1) The product is frozen. No change under R/, src/, vignettes/,
+      DESCRIPTION or NAMESPACE. A test that exposes a product defect is
+      reported and routed to its owner, not fixed here, and the block that
+      found it stays.
+      (2) The fault check is a one-off measurement for this cut, run twice,
+      never a CI gate and not repeated after the cut (maintainer,
+      2026-11-29). The fault set is the registered faults LDG-3292
+      rehosted on the switched package: O6's CAUGHT rows and item 6's
+      registered faults, each with its site re-anchored on the current
+      tree; a fault whose site cannot be re-anchored is listed with its
+      reason. No generated mutant batch. Run 1 runs the old suite once per
+      fault and records every block that fails; it covers the test files
+      whose blocks enter the fold (found by one traced suite run, the list
+      recorded). Run 2 runs the new suite once per fault and stops at the
+      first failing block. The tooling lives under dev/test_cut/; its
+      lines are reported beside the cut's budgets, not inside them.
+      (3) The suite review (maintainer, 2026-11-29: option a). Two
+      independent clean-context reviewers, one Claude and one Codex, read
+      the suite by contract topic with run 1's table, the claims registry
+      and the per-file times, under a Type 2 brief Claude drafts and the
+      maintainer approves. Each block is marked keep, merge, move to the
+      review profile, or delete, with a reason. The keep rule is the
+      macro's: a block stays when it detects a registered claim or a
+      registered fault that no other kept block detects. The reviewers
+      look in particular at tests of the build process (governance
+      report, ticket evidence, review records), tests that read source
+      text where a behaviour test or an executed article covers the rule,
+      documentation-text checks that executed articles already gate,
+      tests that count internal calls or check helper shapes where a
+      behaviour test can see the rule, and files named after a ticket,
+      workstream or version. Each reviewer writes one findings file; the
+      maintainer dispositions both together into one disposition table.
+      (4) The form. One file per contract topic, named after its
+      contracts.md section (for example test-fold-accounting.R,
+      test-snapshot-identity.R); no ticket, workstream or version ID in a
+      file name or block title; history stays in git. A block's title
+      states its claim as a sentence. Its first line declares its metadata
+      in code: claim ID, contract rule-group address, kind (reference,
+      invariant or negative), the registered faults it is expected to
+      catch and, where it guards a past defect, one line on that defect.
+      A failing assertion says which rule broke. An index generated from
+      those declarations is checked for drift and is the claims record for
+      every converted block; tests/claims.yml keeps only blocks not yet
+      converted, and a claim ID lives in exactly one of the two.
+      (5) The fold core has three layers and nothing else. Reference runs:
+      a few named fixtures, run and compared exactly with recorded
+      outcomes whose values come from the recorded pin outcomes (pin
+      7f65733f, the old engine; dev/lean_core/parity/evidence/ldg3282)
+      under their scoped acceptances, frozen as test fixtures with that
+      provenance and never regenerated from the code under test (the
+      tests/README.md frozen-fixture rule); a deliberate behaviour change
+      updates them only under its own authority. Invariants: one shared
+      checker runs on every reference run: cash conservation, positions
+      equal to their lots, fee reconciliation, and no lookahead (perturbing
+      later bars changes no earlier decision). Negative witnesses: one
+      block per refusal claim, with its literal message and class.
+      (6) Fixtures and snapshot reuse (maintainer, 2026-11-29). One helper
+      file defines at most eight named fixtures, each small and described
+      where it is built. (a) Each fixture's master snapshot is built once
+      per test session, lazily, in the session temporary directory, and
+      write-protected. (b) Every test gets its own copy through the
+      helper (copy.mode = FALSE); nothing opens a master, and no test calls
+      file.copy() on a fixture itself. (c) A test that tampers or corrupts
+      a store does so on a fresh copy before any use of it. (d) Each
+      fixture's reference run is computed once per session; its results are
+      read into plain data frames and its handle closed, and tests see only
+      those data frames. Tests of snapshot creation and tests built around
+      one odd input build their own data.
+      (7) The first file (maintainer, 2026-11-29: option b, with Codex in
+      the loop). Claude drafts the fixture helper, the metadata
+      declaration, the index generator and the first fold-core file under
+      this entry; an independent Codex Type 1 review reads them; Claude
+      fixes its findings; the maintainer reviews them line by line. Nothing
+      else is converted before the maintainer accepts them; later files
+      copy their form.
+      (8) Proof before retirement. An old fold-core file is deleted only
+      when run 2 shows every fault the old suite caught is caught by the
+      new suite or carries an accepted reason (for example an equivalent
+      fault), the reference layer matches, and every registered claim the
+      old file held is detected by a kept or new block. That record is the
+      stated reason AGENTS.md requires.
+      (9) Pruning the rest follows the disposition table. Each removed,
+      merged or moved block is listed with its reason in the ticket
+      evidence. A kept block's setup, fixture and oracle do not change to
+      make it pass; a file touched for another reason takes the form of
+      decision 4.
+      (10) Speed (maintainer, 2026-11-29: option a). Blocks that need real
+      data, parallel workers or long durable runs move to the review
+      profile with a stated reason. The fast lane's target is the
+      registered 112 s on the GitHub runner; after the cut the bound is
+      reset from the measured result by the existing tests/test-gates.yml
+      rule (three runs, median plus fixed headroom). A shortfall goes to
+      the maintainer with the remaining slowest files. Each fast file's
+      time is recorded.
+      (11) Budgets. At close, tests/ holds fewer lines than R/, and the
+      fold-core layer (new plus kept blocks) holds fewer lines than the old
+      fold-core files it replaces, counted by LDG-3294. Tooling and fixture
+      data are reported beside these, not inside them. An overrun is the
+      maintainer's call.
+      (12) One branch, merged once into release/v0.2.3 after the last
+      close review passes and the maintainer accepts; nothing is pushed
+      without the maintainer's yes.
+    identity_and_release_impact: >-
+      Rule 5: no product change, so snapshot, run configuration and store
+      identity are unchanged. Rule 6: tests, the test fixtures, the claims
+      record (tests/claims.yml and the generated index), tests/README.md,
+      tests/test-gates.yml (the reset fast bound) and the test-runner tools
+      change; no exported API, documentation article or NEWS.md entry
+      changes beyond a NEWS line on the rebuilt suite. Release evidence:
+      the two fault-check records, the disposition table, the line and
+      time counts.
+    sequencing: >-
+      Serial. Workstream 50 first: LDG-3294 (the fault check, run 1, and
+      the counts), then LDG-3295 (the suite review and the disposition
+      table, accepted by the maintainer). Then workstream 51: LDG-3296 (the
+      first file and the fixtures, accepted by the maintainer). Then
+      workstream 52: LDG-3297 (the fold-core rebuild and run 2), LDG-3298
+      (pruning the rest), LDG-3299 (close). Cheap checks per change; the
+      full suite with debug off and on, R CMD check and the fast-lane
+      record once on the final code.
+    out_of_scope: >-
+      Any product change, including the product cleanup cut that follows
+      (macro amendment of 2026-11-28) and the routed Cut 28 findings
+      (dev/lean_core/parity/evidence/ldg3293/routed.md); WS14; the WS3
+      peer-suite repair; a generated mutant batch or any recurring fault
+      check; CI workflow changes beyond the reset fast bound; the heavy
+      protocols in tests/heavy-protocols.yml, which keep their owners.
+    workstreams: [50, 51, 52]
+    review_lifecycle: >-
+      An independent clean-context Codex Type 2 cut review of this entry,
+      workstreams 50 to 52 and LDG-3294 to LDG-3299, with correction rounds
+      until it passes; a third correction round stops for the maintainer.
+      LDG-3295's two reviews are the suite review of decision 3. LDG-3296
+      gets an independent Codex Type 1 review before the maintainer's line
+      review. Each workstream closes with an independent Type 1 close
+      review, wrong answers only, which also asks whether the inputs are
+      right; a design concern returns NEEDS_TYPE_2. Findings, reviewed
+      ranges and consequential rejection reasons are kept under
+      rfc_cycle.md's record rule.
 review_gate:
   status: "retired"
   authority: "inst/design/rfc/rfc_governance_lifecycle_v0_2_2_synthesis.md Section 5, accepted 2026-10-14"
@@ -5672,6 +5878,27 @@ workstreams:
     depends_on_workstream: 48
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "close of workstream 49, after LDG-3293", reason: "One engine at every revision; the deleted set equals LDG-3285's list on the final code; every merge moves its refusals verbatim and passes its witnesses against the recorded pin outcomes; one lot kernel serves every consumer and the FIFO check passes on all its streams; the retired controls, identity rule 6 and the store successor refuse old inputs with their classed conditions and no fallback; contracts.md and tests/claims.yml say what the code does; every approved inventory and supplement row is applied as written and every gate demonstrated; oracle_check.R finds no unlisted difference; O1-O8 and the resource gates are complete or explicitly with the maintainer; the full suite passes with debug off and on, and R CMD check passes."}
+  - id: 50
+    name: "Test cut: measure and review the suite"
+    cut: 29
+    status: "open"
+    depends_on_workstream: 49
+    requires_review_acceptance: true
+    review: {mode: "Type 1", point: "close of workstream 50, after LDG-3295", reason: "Run 1's table records, for every fault in the set, every block of the in-scope files that fails, on the current tree with each site re-anchored or listed; the counts and times are reproducible from the committed records; both suite reviews cover every block; the disposition table applies the keep rule as written and the maintainer has accepted it; no file under tests/ or R/ changed."}
+  - id: 51
+    name: "Test cut: the first fold-core file and the shared fixtures"
+    cut: 29
+    status: "open"
+    depends_on_workstream: 50
+    requires_review_acceptance: true
+    review: {mode: "Type 1", point: "close of workstream 51, after LDG-3296", reason: "The fixture helper applies decision 6's four rules and the probe that motivates them is re-recorded; the first file follows decision 4's form and decision 5's three layers; its reference values come from the recorded pin outcomes, not from the code under test; the generated index matches the declarations; the Codex review's findings are fixed and the maintainer has accepted the files after the line review."}
+  - id: 52
+    name: "Test cut: rebuild the fold core and prune the rest"
+    cut: 29
+    status: "open"
+    depends_on_workstream: 51
+    requires_review_acceptance: true
+    review: {mode: "Type 1", point: "close of workstream 52, after LDG-3299", reason: "Every converted file copies the accepted form; every old fold-core file was deleted only after run 2 and the claims check allowed it; every removed, merged or moved block carries its reason and matches the disposition table; no kept block's setup, fixture or oracle changed to pass; the budgets and the fast-lane record are met or with the maintainer; the full suite passes with debug off and on, R CMD check passes and CI is green."}
 tickets:
   - id: "LDG-3126"
     title: "Activate the v0.2.3 ticket authority"
@@ -10262,3 +10489,98 @@ tickets:
       - "lean_core_interface.md Section 19.16 (the switch record: where the fold lives, debug mode, Section 19.14's obligations 1-6, the gate results O1-O8 and items 5-10); lean_core_rules_ledger.md closed (93ab0fce); rfc/README.md and decisions.md rows implemented by Cut 28 and macro_plan.md revision 18 (391c7197)."
       - "The findings routed out of the cut: dev/lean_core/parity/evidence/ldg3293/routed.md, with the masking probe and its final-build log."
       - "The close reviews: ws49_close_review_round1.md and ws49_close_rereview_1.md; the maintainer's decisions amendment_ws49 to amendment_ws49k."
+  - id: "LDG-3294"
+    title: "The fault check, run 1, and the suite counts"
+    workstream: 50
+    status: "open"
+    priority: "P1"
+    effort: "M"
+    dependencies: []
+    scope: >-
+      Cut 29 decision 2 and the counts decision 11 needs: which blocks of
+      the current suite catch which registered faults, what each file
+      costs, and how many lines the old fold-core files hold.
+    acceptance:
+      - "The fault set is taken from LDG-3292's records (evidence/ldg3292/o6/faults.csv CAUGHT rows and item 6's registered faults) and each site is re-anchored on the release head; the set, each re-anchored site and each fault that could not be re-anchored (with its reason) are committed. No fault is invented."
+      - "Each re-anchored fault is shown to change behaviour on the installed package (the run that hosts it fails, or its recorded detector fires) before run 1 uses it; a fault that changes nothing is listed, not counted."
+      - "One traced suite run lists the test files whose blocks enter the fold envelope; run 1 covers exactly those files, from a neutral working directory, against the installed release head, debug off, one fresh process per fault, records every failing block per fault, and is reproducible from its committed driver."
+      - "Committed records: the block-by-fault table; per block its file, title, registered claims, profile and time; per file its fast-lane and full times; the line count of the old fold-core files (the files whose blocks run 1 covers, as the cut defines them) and of tests/ and R/."
+      - "The tooling (dev/test_cut/) is small: a runner, a site re-anchoring step and a summary, with their lines reported. It changes nothing under R/ or tests/ and is not wired into CI."
+  - id: "LDG-3295"
+    title: "The suite review and the disposition table"
+    workstream: 50
+    status: "open"
+    priority: "P1"
+    effort: "M"
+    dependencies: ["LDG-3294"]
+    scope: >-
+      Cut 29 decision 3: two independent reviews of the whole suite on
+      LDG-3294's records, and the maintainer's disposition of every block.
+    acceptance:
+      - "The Type 2 brief is drafted by Claude and approved by the maintainer before either review starts; both reviewers get the same brief and LDG-3294's records."
+      - "One Claude and one Codex reviewer, each clean-context and independent of the other, mark every block of every test file keep, merge, move to the review profile, or delete, each with a reason under the keep rule; each writes one findings file in the packet."
+      - "The maintainer dispositions both files together into one table (block, file, decision, reason, target file for a merge); every block appears exactly once; disagreements between the reviewers are listed with the maintainer's choice."
+      - "No file under tests/ or R/ changes in this ticket."
+  - id: "LDG-3296"
+    title: "The first fold-core file and the shared fixtures"
+    workstream: 51
+    status: "open"
+    priority: "P1"
+    effort: "M"
+    dependencies: ["LDG-3295"]
+    scope: >-
+      Cut 29 decisions 4 to 7: the pattern every later file copies.
+    acceptance:
+      - "The fixture helper defines at most eight named fixtures, each described where it is built, and applies decision 6 (a) to (d); a probe committed with it re-records measured input (c) on the installed release head, and a negative test shows that opening a master and tampering a used copy are each prevented or refused by the helper."
+      - "The metadata declaration and the index generator exist; the generated index matches every declaration in the converted files, and the drift check fails when a declaration and the index disagree (shown by a mutation)."
+      - "The first fold-core file covers one contract topic, chosen in the disposition table, in decision 5's three layers. Its reference values are frozen from the recorded pin outcomes with their provenance (pin, workload, scoped acceptance); none is generated by the code under test. The invariant checker runs on every reference run of the file."
+      - "An independent Codex Type 1 review of the helper, generator and first file returns its findings in the packet; Claude fixes them; the maintainer reviews the files line by line and accepts them before LDG-3297 starts."
+      - "The full suite still passes with debug off and on; the first file's blocks are in the fast profile unless decision 10 moves them."
+  - id: "LDG-3297"
+    title: "The fold-core rebuild and run 2"
+    workstream: 52
+    status: "open"
+    priority: "P1"
+    effort: "L"
+    dependencies: ["LDG-3296"]
+    scope: >-
+      Cut 29 decisions 4, 5 and 8: the rest of the fold core in the
+      accepted form, and the proof that lets the old fold-core files go.
+    acceptance:
+      - "Each fold-core contract topic has one file in the accepted form, copying LDG-3296's helper and declaration; no new fixture is added outside the helper."
+      - "Run 2 runs the new suite once per fault in LDG-3294's set and stops at the first failing block; every fault run 1 found caught is caught, or carries a reason the maintainer accepts; the record is committed."
+      - "Every registered claim held by an old fold-core file is detected by a kept or new block, shown by the claims check; the generated index and tests/claims.yml hold each claim ID exactly once."
+      - "Only then are the old fold-core files deleted; the list, with run 2 and the claims check as the stated reason, is in the ticket evidence."
+      - "The fold-core layer's lines (new plus kept) are fewer than the old fold-core files' lines LDG-3294 counted."
+  - id: "LDG-3298"
+    title: "Prune the rest of the suite"
+    workstream: 52
+    status: "open"
+    priority: "P1"
+    effort: "M"
+    dependencies: ["LDG-3297"]
+    scope: >-
+      Cut 29 decisions 9 and 10: the disposition table applied outside the
+      fold core, and the fast lane.
+    acceptance:
+      - "Every keep, merge, move and delete decision of the disposition table outside the fold core is applied as written; each removed, merged or moved block is listed with its reason; a decision that cannot be applied as written stops and goes to the maintainer."
+      - "Files touched here take decision 4's form, including their claims moving to the generated index; untouched files keep their claims in tests/claims.yml."
+      - "Fixture builds in touched files use the helper where decision 6 allows."
+      - "No kept block's setup, fixture or oracle changes to make it pass."
+      - "The fast lane's time per file is recorded on the local reference host after the pruning; the slowest remaining files are listed."
+  - id: "LDG-3299"
+    title: "Close: budgets, the fast bound, documents and the close reviews"
+    workstream: 52
+    status: "open"
+    priority: "P1"
+    effort: "S"
+    dependencies: ["LDG-3298"]
+    scope: >-
+      Cut 29 decisions 10 to 12: the final record, the reset bound and the
+      one merge.
+    acceptance:
+      - "Budgets: tests/ holds fewer lines than R/; the counts of files, blocks, expectations and lines before and after are recorded; tooling and fixture data are reported beside them."
+      - "The fast lane runs three times on the GitHub runner on the final branch; tests/test-gates.yml takes the bound the existing rule gives (median plus fixed headroom), with the runs cited; a result above 112 s goes to the maintainer with the slowest files before the bound is set."
+      - "The full suite passes with debug off and with debug on; R CMD check --no-manual passes; CI is green on the branch."
+      - "tests/README.md describes the form, the fixture helper and the generated index; NEWS.md has one line on the rebuilt suite."
+      - "Type 1 close reviews of workstreams 50 to 52 (review_lifecycle) pass; after the maintainer accepts, the branch merges into release/v0.2.3 once, and nothing is pushed without the maintainer's yes."
