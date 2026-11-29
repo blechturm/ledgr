@@ -1,0 +1,15 @@
+1. files after build, before close: a.duckdb 
+   files after close: a.duckdb 
+2. snapshot_id equal: TRUE; hash equal: TRUE 
+3. equity identical: TRUE; config_hash identical: TRUE 
+   runs listed in b: 1, c: 1 
+   runs listed in the original a: 0 
+4. copy while a is open: TRUE 
+   open that copy: ok 
+5. results from a closed handle: 30 
+6. reopen after tampering a verified copy (table snapshot_bars): opened (tamper NOT detected) 
+   tables: bars, equity_curve, instruments, ledger_events, ledgr_schema_metadata, run_completion, run_diagnostic_coverage, run_diagnostic_implicit, run_diagnostic_summary, run_diagnostics, run_promotion_context, run_provenance, run_tags, run_telemetry, runs, snapshot_bars, snapshot_equity_corporate_actions, snapshot_fact_families, snapshot_instruments, snapshot_lifetime, snapshot_membership, snapshot_membership_sets, snapshot_observation_quarantine, snapshot_sessions, snapshot_trading_status, snapshots, sweep_candidates, sweep_returns, sweep_trades, sweeps, walk_forward_folds, walk_forward_scores, walk_forward_sessions 
+6b. tamper before first open: opened (tamper NOT detected) 
+In system2(file.path(R.home("bin"), "Rscript"), c("-e", shQuote(sprintf(".libPaths(c('C:/Users/maxth/ledgr-wt/cut28-scratch/lib-ci', .libPaths())); suppressPackageStartupMessages(library(ledgr)); cat(tryCatch({ s <- ledgr_snapshot_open('%s'); close(s); 'opened' }, error = function(e) paste('refused:', class(e)[1])))",  :
+  running command '"C:/PROGRA~1/R/R-46~1.1/bin/x64/Rscript" -e ".libPaths(c('C:/Users/maxth/ledgr-wt/cut28-scratch/lib-ci', .libPaths())); suppressPackageStartupMessages(library(ledgr)); cat(tryCatch({ s <- ledgr_snapshot_open('C:\Users\maxth\AppData\Local\Temp\Rtmp4YPW2Z\fx88f83f046ff7/f.duckdb'); close(s); 'opened' }, error = function(e) paste('refused:', class(e)[1])))"' had status 1
+6c. the tampered copy f in a fresh process:  

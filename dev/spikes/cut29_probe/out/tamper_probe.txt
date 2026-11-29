@@ -1,0 +1,4 @@
+A. fresh copy tampered, then run: refused: LEDGR_SNAPSHOT_CORRUPTED 
+B. copy run once: ran 
+   then tampered and run again in the same process: ran 
+C. the original after sealing in this process, tampered, run: ran 

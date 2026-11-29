@@ -5256,7 +5256,7 @@ cuts:
       inst/design/contracts.md (the topics the files are named after); the
       maintainer's decisions of 2026-11-29 recorded below.
     measured_input: >-
-      (a) The suite on release/v0.2.3 at 48a68e7c (2026-11-29): 257 R
+      (a) The suite on release/v0.2.3 at 48a68e7c (2026-11-29; dev/spikes/cut29_probe/README.md and out/): 257 R
       files under tests/testthat (236 test files), 91,660 lines against
       66,661 lines under R/; 1,369 blocks and 24,699 expectations; 429
       registered claims in tests/claims.yml. The full suite on the
@@ -5265,12 +5265,12 @@ cuts:
       92 s. The ordinary fast lane on GitHub (run 46294229844) executes 647
       blocks in 417.3 s against the registered 112 s bound, which hosted
       CI applies as advisory.
-      (b) Snapshots: the suite calls ledgr_snapshot_from_df() or a seal
+      (b) Snapshots (dev/spikes/cut29_probe/out/snap_cost.txt): the suite calls ledgr_snapshot_from_df() or a seal
       537 times in 153 files. On the current build a small snapshot (3 x
       20 or 10 x 250 bars) builds and seals in 0.2 s, reopens in 0.04 s and
       copies in 0.01 s, so building costs about 110 s of the full suite;
       repeated small runs cost more.
-      (c) The shared-fixture probe (2026-11-29, scratch, re-recorded by
+      (c) The shared-fixture probe (2026-11-29, dev/spikes/cut29_probe/, re-recorded by
       LDG-3296): a file copy of a sealed snapshot keeps its snapshot ID and
       hash, and runs on two copies give identical equity and config_hash;
       runs are written into the snapshot's own file, so a shared file

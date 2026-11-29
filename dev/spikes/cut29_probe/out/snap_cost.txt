@@ -1,0 +1,5 @@
+build 3x20:   0.19 s
+build 10x250: 0.19 s
+open 3x20:    0.05 s
+open 10x250:  0.05 s
+file copy:    0 s

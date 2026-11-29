@@ -1,0 +1,5 @@
+master writable after chmod: FALSE 
+open the write-protected master directly: refused: IO Error: Cannot open file "C:\Users\maxth\AppData\Local\Temp\RtmpUhSojH\fxd750565a295b\master.duckdb": Access  
+copy with default copy.mode writable: FALSE 
+copy with copy.mode = FALSE writable: TRUE 
+run on the writable copy: ok
