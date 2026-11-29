@@ -1821,7 +1821,9 @@ Gate (LDG-3292; evidence under `dev/lean_core/parity/evidence/ldg3292/`):
   - The dense peer lane is stale and did not run, and the hot-path scan
     needed new roots. Both are routed.
 - Resource gates (item 8; `evidence/ldg3292/i8/`, the maintainer's
-  dispositions in amendment_ws49j):
+  dispositions in amendment_ws49j). The portable cells measured the switch
+  build `aeeb87d7` (`cut28-lib-final`), before the C1 fix; the private G3
+  and G13 cells measured `bc3791bd`.
   - Every gate with a numeric criterion passes but one: the W3
     preparation peak on momentum 500 x 1,260 (429.7 against 415.4 MiB,
     1.034; 1.104 with two harness processes). It is accepted for that cell

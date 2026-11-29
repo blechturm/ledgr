@@ -1,0 +1,9 @@
+debug: FALSE  ledger_events append calls: 1 
+user sees class: duckdb_error rlang_error error condition 
+user sees message: Constraint Error: PRIMARY KEY or UNIQUE constraint violation: duplicate key "1"
+ℹ Context: rapi_execute
+ℹ Error type: CONSTRAINT 
+store run row: FAILED | Constraint Error: PRIMARY KEY or UNIQUE constraint violation: duplicate key "1"
+ℹ Context: rapi_execute
+ℹ Error type: CONSTRAINT 
+ledger rows kept: 0 

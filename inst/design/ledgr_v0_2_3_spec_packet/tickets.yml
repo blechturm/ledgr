@@ -10237,7 +10237,7 @@ tickets:
     evidence:
       - "O1: README_o1.md, o1_final2/ (PASS debug off and on, workers 18 of 18 from the candidate). O3/O4: README_o34.md, o4_final2/. O6, O7, O8 and item 5: README_o6_o7_o8_i5.md, dispositions in amendment_ws49d and ws49e. Item 6: i6/. Item 10: i10/."
       - "O2 (private, ledgr-research): part A 10b39b4; part B, the H1 paired resource check, on the corrected rerun 3abf009 (first record e836cb7 superseded; launcher guard be582db); profiles 8d65a09 and 2905c4a."
-      - "Resource gates (item 8): i8/ (bc3791bd) with the maintainer's dispositions in amendment_ws49j; the private G3 and G13 cells as recorded in lean_core_interface.md Section 19.16."
+      - "Resource gates (item 8): i8/ (recorded at bc3791bd; the portable cells measured the switch build aeeb87d7, installed at cut28-lib-final, before the C1 fix) with the maintainer's dispositions in amendment_ws49j; the private G3 and G13 cells as recorded in lean_core_interface.md Section 19.16."
       - "Records, no gate (item 9): dev/bench/timing/protocols/cut28-switch-1/ and records/cut28-switch-1/ (81148bce); the switch cost audit switch_cost_audit/ (amendment_ws49f)."
       - "Final correctness batch on bc3791bd: final2/, o1_final2/, o4_final2/, switch_check_final2/, probes_final2/. Findings routed out of the cut: dev/lean_core/parity/evidence/ldg3293/routed.md."
   - id: "LDG-3293"

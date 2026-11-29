@@ -12,9 +12,12 @@ maintainer's item 8 dispositions (amendment_ws49j).
 2. `ledgr_store_append()` loses the first error. After a constraint error,
    DuckDB's `dbAppendTable` cleanup (`rapi_unregister_df`) raises "Current
    transaction is aborted", and that replaces the error the user should
-   see. Seen in item 6 `write_in_loop` with debug off; `mask_probe.R` shows
-   that a `dbExecute` refusal reports the original error. Fix: keep the
-   first error (amendment_ws49d (10)).
+   see. Seen in item 6 `write_in_loop` with debug off
+   (`ldg3292/i6/registered_faults_d0.csv`: `first_append_error` against
+   `user_condition_message`). `mask_probe.R` here, run on the final build
+   (`mask_probe_final2.log`), shows that a `dbExecute` refusal at the same
+   point reports the original constraint error and keeps no ledger rows.
+   Fix: keep the first error (amendment_ws49d (10)).
 3. Per-pulse work added by the switch (`ldg3292/switch_cost_audit/`):
    - Restore the three risk-step guards at `R/fold-loop.R:465-469` (A1-A3):
      call the validators only when a guard fails, and move `setNames`
