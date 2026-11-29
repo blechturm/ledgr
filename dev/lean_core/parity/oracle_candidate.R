@@ -145,7 +145,7 @@ run_tables <- function(id) {
   if (!id %in% o1_observed) return(run_base(id))
   r <- tryCatch(o1_run_observed(id, function() run_base(id)), error = function(e) {
     points[[length(points) + 1L]] <<- data.frame(workload = id, debug = debug, entries = NA_integer_,
-      capacity_k = NA_integer_, declared = "", strategy_reads = NA_integer_, reconciliation_reads = NA_integer_,
+      capacity_k = NA_integer_, declared = "", strategy_reads = NA_integer_, reconciliation_reads = NA_integer_, handler_legs_max = NA_integer_,
       branch = NA, verdict = "FAIL", problems = paste("escaped:", conditionMessage(e)), stringsAsFactors = FALSE)
     stop(e)
   })

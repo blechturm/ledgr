@@ -38,6 +38,17 @@
 #     callback results). The runner's lw_prefix_reads below replaces
 #     loop_workloads.R's for the observed workloads; the workload files are
 #     not edited.
+#     Pre-commit leg visibility (Cut 28 amendment_ws49d (6), LDG-3292 O8): a
+#     third mark, b_handler, after `output_handler$init_buffers(max_events)`
+#     in the envelope wraps the handler's leg and event methods
+#     (write_fill_events, append_event_rows, record_accounting_fact,
+#     append_compiled_spot_batch) with a call counter; each strategy and
+#     reconciliation read also records the output handler's FILL events (a
+#     retaining handler), its pending event count and that counter. Every
+#     read must take that observation and see 0: no fill row or leg reaches
+#     the handler before the terminal transfer (row column
+#     handler_legs_max). The immutable-recorder half of the D3 row is
+#     retired (amendment_ws49d (6)).
 #
 # Points (c) and (d) (batch bound, pulse window) are not implemented here.
 #
@@ -105,6 +116,7 @@ o1$active <- NULL      # list(id, rec, frec) while an observed workload runs
 o1$reading <- NULL     # list(memory) while lw_prefix_reads runs
 o1$calls <- 0L         # lw_prefix_reads calls in the active workload
 o1$declared <- list()  # values the workload assigned to lean$lean_entry$capacity
+o1$leg_calls <- 0L    # leg and event method calls of the active fold's output handler (b_handler)
 
 # The workloads' harness view: lean$lean_entry$capacity is an active binding
 # that records each declaration; lw_lean_installed() is TRUE only while an
@@ -147,6 +159,37 @@ o1_read <- function(kind, frame) {
   o1_facts_emit_ca(h, ca, cur, .Machine$integer.max, all, function() NULL)
   events <- h$events()
   data.frame(ts_utc = ts, events = nrow(events), digest = digest::digest(as.data.frame(events)), stringsAsFactors = FALSE)
+}
+
+# Pre-commit leg visibility (Cut 28 amendment_ws49d (6)): the fill events
+# and legs the fold's own output handler holds at a point (b) mark (its FILL
+# events, for a retaining handler, and its pending events). Publication is
+# after the loop, so this is zero at every mark.
+# A fill block the handler stages (write_fill_events) is closure-local until
+# its flush, so the handler's leg and event methods are also observed: at
+# the envelope's `output_handler$init_buffers(max_events)` (mark b_handler)
+# a forwarding wrapper of each counts its calls (o1$leg_calls); a call
+# before a later point (b) mark is a leg made visible before the terminal
+# transfer.
+o1_leg_methods <- c("write_fill_events", "append_event_rows", "record_accounting_fact", "append_compiled_spot_batch")
+o1_wrap_handler <- function(frame) {
+  e <- frame
+  while (!exists("output_handler", envir = e, inherits = FALSE)) e <- parent.env(e)
+  h <- get("output_handler", envir = e, inherits = FALSE)
+  o1$leg_calls <- 0L
+  for (nm in intersect(o1_leg_methods, names(h))) if (is.function(h[[nm]])) local({
+    f <- h[[nm]]
+    h[[nm]] <<- function(...) { o1$leg_calls <- o1$leg_calls + 1L; f(...) }
+  })
+  assign("output_handler", h, envir = e)
+  TRUE
+}
+o1_handler_legs <- function(frame) {
+  # the envelope's argument: in its frame (debug on), or in the seat's frame
+  # above the hashed body frame (debug off)
+  h <- get("output_handler", envir = parent.env(frame), inherits = TRUE)
+  fills <- if (is.function(h$events)) sum(h$events()$event_type == "FILL") else 0L
+  as.integer(fills + h$pending_event_count() + o1$leg_calls)
 }
 
 o1_recon_stmt <- quote(recon <- c(
@@ -195,9 +238,11 @@ o1_run_observed <- function(id, run, extra_replace = list()) {
   if (prefix) {
     mark <- c(mark, list(
       list(id = "b_strategy", where = "p2_decide", after = quote(pulse_notes$sizing_skipped <- character()),
-           callbacks = list(read = function(frame) o1_read("strategy", frame))),
+           callbacks = list(read = function(frame) o1_read("strategy", frame), legs = function(frame) o1_handler_legs(frame))),
       list(id = "b_reconciliation", where = "p5_commit", after = o1_recon_stmt,
-           callbacks = list(read = function(frame) o1_read("reconciliation", frame)))))
+           callbacks = list(read = function(frame) o1_read("reconciliation", frame), legs = function(frame) o1_handler_legs(frame))),
+      list(id = "b_handler", where = "<envelope>", after = quote(output_handler$init_buffers(max_events)),
+           callbacks = list(wrap = function(frame) o1_wrap_handler(frame)))))
   }
   if (install_a) {
     new_cap <- bquote(capacity <- as.integer(.(k)))
@@ -250,11 +295,21 @@ o1_run_observed <- function(id, run, extra_replace = list()) {
       problems <- c(problems, "the capture's room (hmax - entry) differs from k at a seat entry")
     }
   }
+  # Pre-commit leg visibility (amendment_ws49d (6)): at every point (b) read
+  # the fold's own output handler holds no fill event or leg yet.
+  legs_seen <- if (prefix) unlist(lapply(Filter(function(ev) ev$phase == "mark" && ev$site %in% c("b_strategy", "b_reconciliation"),
+    rec$events), function(ev) ev$callbacks$legs)) else integer()
+  # one observation at every point (b) mark (none on a workload refused
+  # before its first strategy call, s4_capacity_prefix and s4_wrap_plan_p1)
+  if (prefix && length(legs_seen) != n_strategy + n_recon) problems <- c(problems, "a point (b) mark took no pre-commit leg observation")
+  if (length(legs_seen) && any(legs_seen > 0L)) problems <- c(problems,
+    sprintf("fill events or legs are visible in the output handler before the terminal transfer (up to %d)", max(legs_seen)))
   branch <- if (is.null(loop_reach[[id]])) NA else tryCatch(isTRUE(loop_reach[[id]](tables)), error = function(e) FALSE)
   if (identical(branch, FALSE)) problems <- c(problems, "the workload's branch predicate (loop_reach) fails on the candidate's tables")
   row <- data.frame(workload = id, debug = isTRUE(get(".ledgr_debug", envir = ns)), entries = rec$entries,
     capacity_k = if (is.null(k)) NA_integer_ else k, declared = paste(declared, collapse = "/"),
-    strategy_reads = n_strategy, reconciliation_reads = n_recon, branch = branch,
+    strategy_reads = n_strategy, reconciliation_reads = n_recon,
+    handler_legs_max = if (length(legs_seen)) max(legs_seen) else NA_integer_, branch = branch,
     verdict = if (length(problems)) "FAIL" else "OK", problems = paste(problems, collapse = "; "), stringsAsFactors = FALSE)
   list(tables = tables, row = row)
 }

@@ -2,7 +2,8 @@
 # evidence/ldg3285/examined.csv: loop_parity.R, cut18_witness.R,
 # fifo_parity.R, plan_parity.R) with its disposition, how it was rehosted on
 # the installed candidate and its verdict, from the result files of the O6
-# runs. Loads no ledgr.
+# runs, with the maintainer decisions of amendment_ws49d applied last
+# (o6/ws49d_decisions.csv). Loads no ledgr.
 #
 #   Rscript o6_summary.R --evidence=<evidence/ldg3292> --out=<faults.csv>
 argv <- commandArgs(TRUE)
@@ -74,5 +75,17 @@ for (k in seq_len(nrow(ex))) {
     detail = substr(detail, 1, 900), stringsAsFactors = FALSE)
 }
 out <- do.call(rbind, rows)
+# Cut 28 amendment_ws49d (1)-(4): the maintainer's decisions on the six faults
+# left open, applied over the rows above (o6/ws49d_decisions.csv)
+ws <- file.path(ev, "o6", "ws49d_decisions.csv")
+if (file.exists(ws)) {
+  dec <- rd(ws)
+  for (k in seq_len(nrow(dec))) {
+    i <- which(out$id == dec$id[[k]] & out$recorded_in == "loop_parity.R")
+    if (length(i) != 1L) stop("ws49d decision for an unknown fault: ", dec$id[[k]], call. = FALSE)
+    out$disposition[[i]] <- dec$disposition[[k]]; out$route[[i]] <- dec$route[[k]]; out$verdict[[i]] <- dec$verdict[[k]]
+    out$detail[[i]] <- substr(paste0(dec$authority[[k]], ": ", dec$evidence[[k]], " (before: ", out$detail[[i]], ")"), 1, 900)
+  }
+}
 utils::write.csv(out, arg("out"), row.names = FALSE)
 print(table(out$recorded_in, out$verdict))
