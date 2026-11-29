@@ -1725,3 +1725,69 @@ Switch obligations:
   is asserted at stage "accounting" on its pulse.
 - Variants: ovf_delta_check_omitted, ovf_check_too_early and
   ovf_earlier_rows_skipped.
+
+### 19.16 The switch (Cut 28)
+
+- Status: Cut 28 (workstreams 48 and 49, LDG-3284 to LDG-3293). The lean
+  core is the package's one fold engine. The old fold, its FIFO kernel and
+  the harness loader are deleted with no shim. The pre-switch tree is the
+  tag `pre-lean-core` (`0277f184`). The maintainer's decisions during
+  workstream 49 are `amendment_ws49` to `amendment_ws49d` in tickets.yml.
+- Where the fold lives: `R/fold-loop.R` (the envelope, E and the pulse
+  loop), `R/fold-plan.R`, `R/fold-facts.R`, `R/fold-marks.R`,
+  `R/history-prepare.R`, and one lot kernel in `R/lot-accounting.R`. The
+  lean-name to package-name map is
+  `dev/lean_core/parity/evidence/ldg3287/name_map.csv`.
+- Debug mode: `LEDGR_INTERNAL_DEBUG` (`R/internal-debug.R`) replaces the
+  harness `debug` flag. A bad value refuses with
+  `ledgr_invalid_internal_debug`. A sweep worker whose setting differs from
+  the parent's refuses with `ledgr_internal_debug_mismatch`
+  (`R/parallel-workers.R`). The checks moved by the switch run where
+  `call_placements.csv` (`evidence/ldg3285/`) puts them: production or debug
+  only.
+- Rules: the rules ledger is closed. LR-31 (the P1 non-finite delta
+  refusal, kept in production by amendment_ws49b) was the last entry and is
+  in `contracts.md` beside LR-26.
+
+Section 19.14's switch obligations:
+
+1. **Worker channel: discharged.** `loop_workers.R` and the worker binding
+   in `lean_loop_install()` are deleted with the loader. Workers load the
+   fold with the package. The worker-origin check stays in the harness that
+   remains (`parity/oracle_workers.R`; LDG-3292 O1, 18 of 18 worker records
+   from the candidate build).
+2. **Compiled selector: carried, owner WS14.** The two admission helpers
+   (`R/compiled-spot-fifo.R`) are called from `R/fold-loop.R` E and P3, then
+   the R FIFO runs (LR-25). The compiled FIFO's R wrappers and
+   `src/spot_fifo.cpp` stay inert with their direct tests (LDG-3280 rows
+   R021, R136, R137). WS14 either installs one compiled FIFO or retires the
+   selector with `spot_fifo.cpp`.
+3. **Checkpoint control: discharged.** `checkpoint_every`, `execution_mode`,
+   `event_mode`, `db_live` and `telemetry_stride` are removed (LR-12, LR-20,
+   LR-27, LR-28). A retired key refuses by name with `ledgr_retired_control`
+   at `ledgr_experiment()`, `ledgr_config()`, the run and the sweep
+   (`R/backtest-config.R`).
+4. **Integrated feature path: discharged by Cut 27** (LDG-3281), as
+   recorded in Section 19.14. LDG-3292 O1 reran those workloads on the
+   switched package.
+5. **Backstop seam: discharged.** The seam left with the harness entry;
+   nothing in `R/` or `tests/` names it.
+6. **Test seams: discharged.** The seams were designed in the accepted
+   [test-seams seed v3](../rfc/rfc_lean_core_test_seams_v0_2_3_seed_v3.md)
+   and installed by LDG-3287 and LDG-3291: `ledgr_test_fold_probe()`
+   (`tests/testthat/helper-fold-probe.R`) compiles a test copy of the
+   envelope with `ledgr_fold_envelope_compile()`, and
+   `ledgr_test_context_build()` builds contexts on
+   `ledgr_pulse_context_build()`. Observation points (a) to (d) (seed v3
+   Section 4.4) run in `parity/oracle_points.R`.
+
+Gate (LDG-3292; evidence under `dev/lean_core/parity/evidence/ldg3292/`):
+
+- Recorded pin outcomes (`parity/oracle_check.R`, pin `7f65733f`): O1
+  passes with debug off and on (3,064 identical, 489 accepted, 2 retired);
+  O3, O4, O7, Section 19.12 and items 5, 6 and 10 pass. O6 and O8 are
+  dispositioned under amendment_ws49d.
+- Private Sharadar reference (O2, `ledgr-research`): PENDING (part A
+  rerun under amendment_ws49d (11); part B, the H1 protocol).
+- Resource gates (item 8) and the timing record (item 9): PENDING.
+- Suite with debug off and on, and R CMD check: PENDING on the final code.

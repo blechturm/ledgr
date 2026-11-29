@@ -69,6 +69,9 @@ Revision 17 records the maintainer's 2026-11-27 direction on portfolio
 transition policies: extend the existing U2 and U3 design scenarios and the
 post-switch sweep-architecture seed's design inputs, without adding a
 workstream or authorizing a learning framework or session API.
+Revision 18 records the switch closed (Cut 28, workstreams 48 and 49): the
+lean core is the package's one fold engine and the old fold is deleted. The
+WS14a test cut is next, then the product cleanup cut, then WS14.
 Inputs: the roadmap and the [inventory reconciliation](https://github.com/blechturm/ledgr/blob/ea580bc6b1d345f7aae9e6836b4f12fe94e18afe/inst/design/ledgr_v0_2_3_spec_packet/inventory_reconciliation.md).
 
 **Release goal:** a coherent, readable path from declared features to
@@ -1307,6 +1310,10 @@ execution-sensitive economics cuts are held to rule 17 instead.
   reference. Structural tests that only detect old helper shapes may be
   remapped individually under synthesis Q3, each approved by the
   maintainer. The test cut follows as below.
+  **Closed by Cut 28** (workstreams 48 and 49, LDG-3284 to LDG-3293): the
+  switch, its gate and the obligations are recorded in
+  [interface Section 19.16](lean_core_interface.md#1916-the-switch-cut-28).
+  The test cut is next.
 - **Switch obligations from lean-owned replacements (maintainer,
   2026-11-14; Cut 18 `amendment_lean_owned`; corrected after workstream 36's
   close review round 1).** Before the switch, the lean core owns fast paths
