@@ -1,0 +1,18 @@
+archive bc3791bd75e37b3b44185ca77b16aa00753ff0a1: 23 entries
+install exit 0
+** testing if installed package keeps a record of temporary installation path
+* DONE (ledgr)
+0.2.2 
+LTB-0570 on cut28-lib-final:
+mode 0: 1 files, 1 blocks, 1 failing, 0 skipped, 0 s
+  FAIL test-hold-owner.R: [LTB-0570] ctx$hold() reaches its one owner through both helper constructors
+LTB-0570 on cut28-lib-final2:
+mode 0: 1 files, 1 blocks, 0 failing, 0 skipped, 0 s
+mode 0: 236 files, 1369 blocks, 0 failing, 3 skipped, 2981 s
+mode 1: 236 files, 1369 blocks, 0 failing, 1 skipped, 3012 s
+build exit 0
+* checking for empty or unneeded directories
+* building 'ledgr_0.2.2.tar.gz'
+
+Status: OK
+FINAL2_DONE
