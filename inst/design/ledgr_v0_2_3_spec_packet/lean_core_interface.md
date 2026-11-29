@@ -1787,7 +1787,17 @@ Gate (LDG-3292; evidence under `dev/lean_core/parity/evidence/ldg3292/`):
   passes with debug off and on (3,064 identical, 489 accepted, 2 retired);
   O3, O4, O7, Section 19.12 and items 5, 6 and 10 pass. O6 and O8 are
   dispositioned under amendment_ws49d.
-- Private Sharadar reference (O2, `ledgr-research`): PENDING (part A
-  rerun under amendment_ws49d (11); part B, the H1 protocol).
+- Private Sharadar reference (O2, `ledgr-research`), pin `7f65733f`
+  against candidate `aeeb87d7`:
+  - Part A: 193 tables identical, 14 accepted under identity rule 6 (with
+    amendment_ws49d (11)), 0 differ (ledgr-research `10b39b4`).
+  - Part B, the H1 paired resource check: passes, with the five parent
+    ratios between 0.96 and 1.04 and exact fills, equity and sweep-candidate
+    agreement (`e836cb7`).
+  - Reported, not gated: `ledgr_run()` 44.25 s to 29.61 s (0.67), and the
+    two-worker sweep 26.94 s to 26.56 s (0.99).
+  - The per-stage profile (`8d65a09`) puts the remaining single-run time in
+    snapshot verification, the store append, P1 valuation and feature
+    preparation. P2 to P5 and E together take under 3 s. This is WS14 input.
 - Resource gates (item 8) and the timing record (item 9): PENDING.
 - Suite with debug off and on, and R CMD check: PENDING on the final code.
