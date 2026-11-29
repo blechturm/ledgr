@@ -101,11 +101,13 @@ testthat::test_that("future facts change identity without rewriting prior contex
     out$observed <- logical()
     out
   })
-  strategy_for <- function(index) function(ctx, params) {
-    seen[[index]]$observed <- c(
-      seen[[index]]$observed, unname(ctx$buyable[["AAA"]])
-    )
-    ledgr_strategy_result(ctx$hold(), observed = unname(ctx$buyable[["AAA"]]))
+  strategy_for <- function(index) {
+    function(ctx, params) {
+      seen[[index]]$observed <- c(
+        seen[[index]]$observed, unname(ctx$buyable[["AAA"]])
+      )
+      ledgr_strategy_result(ctx$hold(), observed = unname(ctx$buyable[["AAA"]]))
+    }
   }
   runs <- lapply(seq_along(snapshots), function(index) {
     snapshot <- snapshots[[index]]

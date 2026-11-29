@@ -175,14 +175,18 @@ testthat::test_that("[LTB-0546] flat contexts retire frames across all entrances
     testthat::expect_error(from_snapshot[[removed]], class = "ledgr_unknown_context_field")
   }
 
-  expected_close <- stats::setNames(vapply(ids, function(id) bars$close[
-    bars$instrument_id == id & bars$ts_utc == target_ts
-  ], numeric(1)), ids)
+  expected_close <- stats::setNames(vapply(ids, function(id) {
+    bars$close[
+      bars$instrument_id == id & bars$ts_utc == target_ts
+    ]
+  }, numeric(1)), ids)
   testthat::expect_identical(ctx$close, expected_close)
   unread_ts <- as.POSIXct(dates[[2L]], tz = "UTC")
-  unread_close <- stats::setNames(vapply(ids, function(id) bars$close[
-    bars$instrument_id == id & bars$ts_utc == unread_ts
-  ], numeric(1)), ids)
+  unread_close <- stats::setNames(vapply(ids, function(id) {
+    bars$close[
+      bars$instrument_id == id & bars$ts_utc == unread_ts
+    ]
+  }, numeric(1)), ids)
   testthat::expect_identical(captured$unread_ctx$close, unread_close)
   saved_long <- captured$long
   saved_wide <- captured$wide

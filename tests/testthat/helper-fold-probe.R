@@ -161,7 +161,9 @@ ledgr_test_probe_defs <- function(body) {
     if (is.call(s) && (identical(s[[1L]], as.name("<-")) || identical(s[[1L]], as.name("="))) &&
         is.name(s[[2L]]) && is.call(s[[3L]]) && identical(s[[3L]][[1L]], as.name("function"))) {
       as.character(s[[2L]])
-    } else NA_character_
+    } else {
+      NA_character_
+    }
   }, character(1))
 }
 

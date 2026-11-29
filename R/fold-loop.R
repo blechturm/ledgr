@@ -188,7 +188,12 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
   capacity <- as.integer(max_events)
   pre_events <- facts_state$pre                # the handler's entry events, read once (fold-facts.R)
   retains <- facts_state$retains
-  grow <- function(x, cap) lapply(x, function(v) { length(v) <- cap; v })
+  grow <- function(x, cap) {
+    lapply(x, function(v) {
+      length(v) <- cap
+      v
+    })
+  }
   # P2 constants of a fixed basket: the availability view is built once;
   # each pulse copies it and sets `held` and `risk_mark`.
   ctx_pos <- seq_len(n)
@@ -196,8 +201,10 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
   member_all <- rep(TRUE, n)                  # a fixed basket's membership, for the planner
   ids_ok <- ledgr_targets_axis_ok(ids)          # strategy-contracts.R: the target check's universe predicate, once
   act_tol <- sqrt(.Machine$double.eps)
-  exec_view <- function(m) list(member = rep(TRUE, m), restricted = rep(FALSE, m),
-    reason_offset = integer(m), reason_count = integer(m), reason_code = integer())
+  exec_view <- function(m) {
+    list(member = rep(TRUE, m), restricted = rep(FALSE, m),
+      reason_offset = integer(m), reason_count = integer(m), reason_code = integer())
+  }
   p2_0 <- ledgr_carrier_p2_input(list(member = rep(TRUE, n), held = rep(FALSE, n),
     target_restricted = rep(FALSE, n), restriction_offset = integer(n), restriction_count = integer(n),
     restriction_code = integer(), priced = rep(TRUE, n), mark_age = integer(n), mark = rep(NA_real_, n),
@@ -210,7 +217,10 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
   n_proj <- length(projection$instrument_index)
   no_basis <- ids %in% execution$position_fact_unknown_basis   # the unknown-basis mask
   counts <- list(build = context_build_counts, prep = context_preparation_counts)
-  schedule_fn <- function(i) { force(i); function(schedule) schedule_query(schedule, i) }
+  schedule_fn <- function(i) {
+    force(i)
+    function(schedule) schedule_query(schedule, i)
+  }
   # The projection accessor composed with its context filter, bound to
   # the pulse's context positions (a retained context reads its own).
   feature_fn <- function(pidx, cp) {
@@ -365,7 +375,10 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
     # P2 runs on the pulse's decision axis: the run axis, or on a marked run
     # its context, bound here; targets and records stay on it.
     if (!is.null(marks)) {
-      ids <- marks$cids; ids_attr <- list(names = ids); ids_ok <- facts_state$ok; n <- length(ids)
+      ids <- marks$cids
+      ids_attr <- list(names = ids)
+      ids_ok <- facts_state$ok
+      n <- length(ids)
       pos <- pos[ctx_pos]
     }
     if (!is.null(marks_state$due) && !isTRUE(marks_state$due[[i]])) {
@@ -413,7 +426,10 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
     targets <- ledgr_validate_strategy_targets(raw_targets, ids, allow_empty = TRUE, axis_ok = ids_ok, axis_attr = ids_attr)
     sq <- as.numeric(targets)
     pre <- 0L
-    if (!is.null(intent_reason)) { hd_intent[[i]] <<- intent_reason; pre <- pre + 1L }
+    if (!is.null(intent_reason)) {
+      hd_intent[[i]] <<- intent_reason
+      pre <- pre + 1L
+    }
     # Sizing evidence (Section 19.9; sizing-evidence.R): the
     # validated evidence, or NULL (none, or stale) for the raw path; zero
     # rows write nothing.
@@ -464,7 +480,9 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
         ledgr_availability_validate_post_risk(stats::setNames(tq, ids), targets)
         ledgr_availability_validate_short_exposure(stats::setNames(tq, ids), positions_snapshot)
         if (.ledgr_debug) ledgr_validate_post_risk_quantities(stats::setNames(tq, ids), n)
-      } else ledgr_availability_validate_short_exposure(targets, positions_snapshot)
+      } else {
+        ledgr_availability_validate_short_exposure(targets, positions_snapshot)
+      }
     }
     fields <- NULL
     risk_ids <- character()
@@ -565,7 +583,9 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
         is.finite(sq[k]) & cleanc[k] & is.finite(fill$position_before) &
           pc[k] == fill$position_before & is.finite(fill$planned_position_after) &
           sq[k] == fill$planned_position_after & tq[k] == sq[k] & !nzchar(fr$reason) & !nzchar(fr$reasons)
-      } else rep(FALSE, n_fill)
+      } else {
+        rep(FALSE, n_fill)
+      }
       clean[is.na(clean)] <- FALSE
       clean_k <- k[clean]
       live$cur_stage <- "accounting"
@@ -654,7 +674,11 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
     sq <- v2$sq
     tq <- v2$tq
     # Gross and the state update on the decision axis (P2).
-    if (!is.null(v1$m)) { pos <- pos[ctx_pos]; ids <- v1$m$cids; ids_attr <- list(names = ids) }
+    if (!is.null(v1$m)) {
+      pos <- pos[ctx_pos]
+      ids <- v1$m$cids
+      ids_attr <- list(names = ids)
+    }
     live$cur_stage <- "accounting"
     if (nf > capacity) {
       rlang::abort("Ledger event buffer exceeded the run's maximum event capacity.",
@@ -907,7 +931,8 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
     }
     r <- rows_in(lay$off$dr, a, b)
     if (length(r)) {
-      dp <- dr$pulse[r]; dk <- dr$k[r]
+      dp <- dr$pulse[r]
+      dk <- dr$k[r]
       mf <- if (is.null(marks_state$state)) c(list(mark = bars$close[cbind(dk, pulse_cols[dp])]), ledgr_marks_current) else
         list(mark = dr$mark[r], source = dr$source[r], age = dr$age[r], reason = dr$reason[r], reasons = dr$reasons[r])
       add(lay$dec0[dp] + dk, dp, list(instrument_id = ids[ledgr_facts_rpos(facts_state, dk, dp)], stage = "decision", outcome = "recorded",
@@ -941,10 +966,12 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
     }
     rc <- p[hd_has_recon[p]]
     if (length(rc)) {
-      detail <- vapply(rc, function(j) ledgr_fold_reconciliation_detail(
-        cash_before = hd_recon[j, 2L], virtual_final_cash = hd_recon[j, 6L], recorded_final_cash = hd_recon[j, 5L],
-        intended_gross_exposure = hd_recon[j, 3L], post_risk_gross_exposure = hd_recon[j, 4L],
-        actual_gross_exposure = hd_recon[j, 1L]), character(1L))
+      detail <- vapply(rc, function(j) {
+        ledgr_fold_reconciliation_detail(
+          cash_before = hd_recon[j, 2L], virtual_final_cash = hd_recon[j, 6L], recorded_final_cash = hd_recon[j, 5L],
+          intended_gross_exposure = hd_recon[j, 3L], post_risk_gross_exposure = hd_recon[j, 4L],
+          actual_gross_exposure = hd_recon[j, 1L])
+      }, character(1L))
       add(lay$fill0[rc] + hd_nfill[rc] + 1L, rc, list(stage = "reconciliation", outcome = "reconciled",
         reason_code = "affordability_reconciled", reasons = "affordability_reconciled", detail_json = detail))
     }
@@ -974,7 +1001,8 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
       hp <- (hc - 1L) %/% n + a
       rk <- ledgr_facts_rpos(facts_state, hk, hp)
       hpos <- ledgr_facts_positions_at(ev, rk, hp, a, b, carry)
-      fk <- fl$k[cf]; fpl <- fl$pulse[cf]
+      fk <- fl$k[cf]
+      fpl <- fl$pulse[cf]
       ord <- order(c(fpl, hp), c(rep(0L, length(cf)), rep(1L, length(hc))), method = "radix")
       kk <- c(fk, hk)[ord]
       rq <- c(fl$pos[cf], rk)[ord]

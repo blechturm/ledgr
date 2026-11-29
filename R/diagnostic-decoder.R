@@ -324,7 +324,9 @@ ledgr_diagnostic_require_coverage <- function(con, run_ids) {
   missing <- setdiff(run_ids, as.character(coverage$run_id))
   if (length(missing) > 0L ||
       any(coverage$codec_rule_version != ledgr_diagnostic_codec_rule_version)) {
-    affected <- if (length(missing) > 0L) missing[[1L]] else {
+    affected <- if (length(missing) > 0L) {
+      missing[[1L]]
+    } else {
       as.character(coverage$run_id[
         coverage$codec_rule_version != ledgr_diagnostic_codec_rule_version
       ][[1L]])
@@ -476,8 +478,11 @@ ledgr_diagnostic_decode <- function(con, run_ids, stage = NULL, outcome = NULL,
     where <<- result$where
     params <<- result$params
   }
-  add("run_id", run_ids); add("stage", stage); add("outcome", outcome)
-  add("reason_code", reason_code); add("mark_source", mark_source)
+  add("run_id", run_ids)
+  add("stage", stage)
+  add("outcome", outcome)
+  add("reason_code", reason_code)
+  add("mark_source", mark_source)
   if (!is.null(instrument_id)) {
     if (length(instrument_id) != 1L || is.na(instrument_id)) {
       rlang::abort("`instrument_id` must be one non-missing value.", class = "ledgr_internal_error")

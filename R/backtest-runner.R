@@ -882,7 +882,9 @@ ledgr_state_asof <- function(con, run_id, initial_cash, ts_utc,
     positions = pos,
     equity = cash + positions_value,
     lot_state = replay$lot_state,
-    position_facts = if (is.null(bar_axis)) NULL else {
+    position_facts = if (is.null(bar_axis)) {
+      NULL
+    } else {
       ledgr_position_facts_from_replay(
         replay, bar_axis, initial_state = initial_position_facts
       )

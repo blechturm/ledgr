@@ -153,8 +153,10 @@ ledgr_facts_post <- function(facts_state, i, run_id, event_seq, cash, pos, book,
 # valuation. The witness is reset here and set only by the call itself, so
 # an omitted call or an omitted installation fails this check.
 ledgr_facts_debug_settled <- function(facts_state, i, cash, pos, book) {
-  fail <- function(what) rlang::abort(sprintf("Lean corporate-action settlement %s at pulse %d.", what, i),
-                                      class = "ledgr_internal_error")
+  fail <- function(what) {
+    rlang::abort(sprintf("Lean corporate-action settlement %s at pulse %d.", what, i),
+                 class = "ledgr_internal_error")
+  }
   calls <- facts_state$calls
   posted <- facts_state$posted
   facts_state$calls <- 0L
@@ -199,7 +201,10 @@ ledgr_facts_moved <- function(facts_state, i, before, after) {
   if (length(k) == 0L) return(invisible(NULL))
   mv <- facts_state$mv
   facts_state$mv <- NULL
-  while (facts_state$nmv + length(k) > length(mv$pulse)) mv <- lapply(mv, function(v) { length(v) <- 2L * length(v); v })
+  while (facts_state$nmv + length(k) > length(mv$pulse)) mv <- lapply(mv, function(v) {
+    length(v) <- 2L * length(v)
+    v
+  })
   r <- facts_state$nmv + seq_along(k)
   mv$pulse[r] <- i
   mv$pos[r] <- k

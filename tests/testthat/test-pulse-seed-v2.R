@@ -235,9 +235,18 @@ testthat::test_that("the pulse-seed path computes one vector per fold with no ha
   orig_derive <- ns$ledgr_derive_seed
   orig_json <- ns$canonical_json
   testthat::local_mocked_bindings(
-    ledgr_pulse_seeds = function(...) { calls$vectors <- calls$vectors + 1L; orig_seeds(...) },
-    ledgr_derive_seed = function(...) { calls$derive <- calls$derive + 1L; orig_derive(...) },
-    canonical_json = function(...) { calls$json <- calls$json + 1L; orig_json(...) },
+    ledgr_pulse_seeds = function(...) {
+      calls$vectors <- calls$vectors + 1L
+      orig_seeds(...)
+    },
+    ledgr_derive_seed = function(...) {
+      calls$derive <- calls$derive + 1L
+      orig_derive(...)
+    },
+    canonical_json = function(...) {
+      calls$json <- calls$json + 1L
+      orig_json(...)
+    },
     .package = "ledgr"
   )
   count_run <- function(n, seed, id) {
@@ -613,8 +622,14 @@ ps2_expect_refused <- function(exp, candidate, run_id) {
   orig_hold <- ledgr:::ledgr_snapshot_hold
   orig_run <- ledgr:::ledgr_run
   testthat::local_mocked_bindings(
-    ledgr_snapshot_hold = function(...) { holds <<- holds + 1L; orig_hold(...) },
-    ledgr_run = function(...) { runs <<- runs + 1L; orig_run(...) },
+    ledgr_snapshot_hold = function(...) {
+      holds <<- holds + 1L
+      orig_hold(...)
+    },
+    ledgr_run = function(...) {
+      runs <<- runs + 1L
+      orig_run(...)
+    },
     .package = "ledgr"
   )
   before <- ledgr_run_list(exp$snapshot)$run_id
@@ -765,7 +780,11 @@ testthat::test_that("seeded configuration identity changes by the rule field onl
   # identity rule 6: each payload equals the rule-5 one without its rule and
   # mode fields (rule 5 gave 2256b708..., 2748c490..., 8e110242...).
   base_seeded_hash <- "148ceda6e55e53f772b181626fc80dfeb8ff2e7a1d089d662caa3d9be3487bc6"
-  strategy <- function(ctx, params) { targets <- ctx$flat(); targets[[1L]] <- params$qty; targets }
+  strategy <- function(ctx, params) {
+    targets <- ctx$flat()
+    targets[[1L]] <- params$qty
+    targets
+  }
   snapshot <- ledgr_snapshot_from_df(ledgr_rng_test_bars("AAA", 12L), db_path = tempfile(fileext = ".duckdb"),
     snapshot_id = "id_cfg")
   on.exit(ledgr_snapshot_close(snapshot), add = TRUE)

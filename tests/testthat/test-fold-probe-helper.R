@@ -272,7 +272,7 @@ testthat::test_that("[R199] the fold reaches ledgr_carrier_plan with debug on on
   control <- function() {
     ledgr_test_mutate("ledgr_plan_result", replace = list(list(
       old = quote(if (.ledgr_debug) ledgr_carrier_plan(x, context_pos, actionable_k, n_ids) else x),
-      new = quote(if (.ledgr_debug) {
+      new = quote(if (.ledgr_debug) { # nolint: brace_linter. A mutation pattern: its layout is the fixture.
         stop("control: never reached with debug off")
         ledgr_carrier_plan(x, context_pos, actionable_k, n_ids)
       } else x))))

@@ -7,7 +7,6 @@
 ^\.git$
 ^\.git-blame-ignore-revs$
 ^\.lintr$
-^\.lintr-semantic$
 ^\.claude$
 ^\.understand-anything$
 ^docs$

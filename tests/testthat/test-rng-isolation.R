@@ -131,10 +131,22 @@ testthat::test_that("rng helpers pin the kind and restore present and absent cal
     ledgr_rng_test_set_state(state)
     kind <- RNGkind()
     seed <- ledgr_rng_test_seed()
-    testthat::expect_identical(ledgr:::ledgr_rng_preserve_caller({ ledgr:::ledgr_rng_seed_pinned(1L); stats::runif(1); 3 }), 3)
+    testthat::expect_identical(ledgr:::ledgr_rng_preserve_caller({
+      ledgr:::ledgr_rng_seed_pinned(1L)
+      stats::runif(1)
+      3
+    }), 3)
     testthat::expect_identical(withVisible(ledgr:::ledgr_rng_preserve_caller(invisible(4)))$visible, FALSE)
-    testthat::expect_error(ledgr:::ledgr_rng_preserve_caller({ ledgr:::ledgr_rng_seed_pinned(1L); stats::runif(1); stop("boom") }), "boom")
-    caught <- tryCatch(ledgr:::ledgr_rng_preserve_caller({ ledgr:::ledgr_rng_seed_pinned(1L); stats::runif(1); rlang::interrupt() }),
+    testthat::expect_error(ledgr:::ledgr_rng_preserve_caller({
+      ledgr:::ledgr_rng_seed_pinned(1L)
+      stats::runif(1)
+      stop("boom")
+    }), "boom")
+    caught <- tryCatch(ledgr:::ledgr_rng_preserve_caller({
+      ledgr:::ledgr_rng_seed_pinned(1L)
+      stats::runif(1)
+      rlang::interrupt()
+    }),
       interrupt = function(e) "interrupted")
     testthat::expect_identical(caught, "interrupted")
     testthat::expect_identical(RNGkind(), kind, info = state)
@@ -389,17 +401,23 @@ testthat::test_that("every wrapped export restores the caller's RNG on success",
   feature_exp <- ledgr_experiment(fx$snapshot, ledgr_rng_test_flat_strategy, features = list(draw_indicator),
     opening = ledgr_opening(cash = 1e5), cost_model = ledgr_cost_zero())
   ledgr_rng_expect_caller_unchanged(function() ledgr_precompute_features(feature_exp, data.frame(qty = 1)), "ledgr_precompute_features")
-  ledgr_rng_expect_caller_unchanged(function() close(ledgr_pulse_snapshot(fx$snapshot, universe = c("AAA", "BBB"),
-    ts_utc = "2021-01-05T00:00:00Z", features = list(draw_indicator))), "ledgr_pulse_snapshot")
+  ledgr_rng_expect_caller_unchanged(function() {
+    close(ledgr_pulse_snapshot(fx$snapshot, universe = c("AAA", "BBB"),
+      ts_utc = "2021-01-05T00:00:00Z", features = list(draw_indicator)))
+  }, "ledgr_pulse_snapshot")
 
   ledgr_rng_expect_caller_unchanged(function() ledgr_sim_bars(n_instruments = 2, n_days = 10, seed = 4L), "ledgr_sim_bars")
-  ledgr_rng_expect_caller_unchanged(function() ledgr_sim_pit_inputs(c("A1", "A2", "A3", "A4"), from = "2020-01-01",
-    to = "2020-01-31", seed = 4L), "ledgr_sim_pit_inputs")
+  ledgr_rng_expect_caller_unchanged(function() {
+    ledgr_sim_pit_inputs(c("A1", "A2", "A3", "A4"), from = "2020-01-01",
+      to = "2020-01-31", seed = 4L)
+  }, "ledgr_sim_pit_inputs")
 
   ledgr_rng_expect_caller_unchanged(function() ledgr_sweep_review(sw, rank_by = desc(sharpe_ratio) + 0 * stats::runif(length(sharpe_ratio))),
     "ledgr_sweep_review")
-  ledgr_rng_expect_caller_unchanged(function() ledgr_pbo(ledgr_rng_test_panel(), S = 4L,
-    metric = function(m) colMeans(m) + 0 * stats::runif(ncol(m))), "ledgr_pbo")
+  ledgr_rng_expect_caller_unchanged(function() {
+    ledgr_pbo(ledgr_rng_test_panel(), S = 4L,
+      metric = function(m) colMeans(m) + 0 * stats::runif(ncol(m)))
+  }, "ledgr_pbo")
   ledgr_rng_expect_caller_unchanged(function() ledgr_strategy_grid(qty = 1:3, .filter = qty > 1), "ledgr_strategy_grid")
   ledgr_rng_expect_caller_unchanged(function() ledgr_feature_grid(n = 1:3, .filter = n > 1), "ledgr_feature_grid")
 
@@ -440,8 +458,10 @@ testthat::test_that("wrapped exports restore the caller's RNG on setup failure a
       paste("ledgr_run failure", label), expect_condition = "error")
     ledgr_rng_expect_caller_unchanged(function() ledgr_run(exp_interrupt, run_id = next_id("intr"), seed = seed),
       paste("ledgr_run interrupt", label), expect_condition = "interrupt")
-    ledgr_rng_expect_caller_unchanged(function() ledgr_sweep(fx$exp, ledgr_grid_named(a = list(strategy = list())),
-      seed = seed, stop_on_error = TRUE), paste("ledgr_sweep failure", label), expect_condition = "error")
+    ledgr_rng_expect_caller_unchanged(function() {
+      ledgr_sweep(fx$exp, ledgr_grid_named(a = list(strategy = list())),
+        seed = seed, stop_on_error = TRUE)
+    }, paste("ledgr_sweep failure", label), expect_condition = "error")
   }
   # No-draw guard: this validation error precedes seeding.
   ledgr_rng_expect_caller_unchanged(function() ledgr_sim_bars(n_instruments = 2, n_days = 10, seed = 4L, instrument_prefix = ""),
@@ -461,8 +481,10 @@ testthat::test_that("two-worker sweeps restore the caller's RNG after daemon sta
     "ledgr_sweep two workers")
   # A worker-side failure with stop_on_error: worker stop runs, then restore.
   failing_grid <- ledgr_grid_named(a = list(strategy = list(k = 99, qty = 1)))
-  ledgr_rng_expect_caller_unchanged(function() suppressWarnings(ledgr_sweep(fx$exp, failing_grid, seed = 7L, workers = 2L,
-    stop_on_error = TRUE)), "ledgr_sweep two workers failure", states = c("mt", "absent_lecuyer"), expect_condition = "error")
+  ledgr_rng_expect_caller_unchanged(function() {
+    suppressWarnings(ledgr_sweep(fx$exp, failing_grid, seed = 7L, workers = 2L,
+      stop_on_error = TRUE))
+  }, "ledgr_sweep two workers failure", states = c("mt", "absent_lecuyer"), expect_condition = "error")
   # A setup failure after daemon start consumed caller RNG: a precomputed
   # payload from another snapshot is refused after the workers are up.
   ind <- ledgr_indicator(id = "rng_setup_mean", fn = function(window) mean(window$close), requires_bars = 2L)
@@ -474,8 +496,10 @@ testthat::test_that("two-worker sweeps restore the caller's RNG after daemon sta
   other_exp <- ledgr_experiment(other$snapshot, ledgr_rng_test_recipe_strategy, features = list(ind),
     opening = ledgr_opening(cash = 1e5), cost_model = ledgr_cost_zero())
   foreign <- ledgr_precompute_features(other_exp, grid)
-  ledgr_rng_expect_caller_unchanged(function() suppressWarnings(ledgr_sweep(feature_exp, grid, seed = 7L, workers = 2L,
-    precomputed_features = foreign)), "ledgr_sweep two workers setup failure", states = c("mt", "absent_lecuyer"),
+  ledgr_rng_expect_caller_unchanged(function() {
+    suppressWarnings(ledgr_sweep(feature_exp, grid, seed = 7L, workers = 2L,
+      precomputed_features = foreign))
+  }, "ledgr_sweep two workers setup failure", states = c("mt", "absent_lecuyer"),
     expect_condition = "error")
 })
 
@@ -530,9 +554,19 @@ testthat::test_that("captured service expressions and returned helpers restore t
   sw <- ledgr_sweep(fx$exp, ledgr_grid_named(a = list(strategy = list(qty = 1)), b = list(strategy = list(qty = 2))),
     retain = ledgr_sweep_retention(returns = "completed"))
 
-  ledgr_rng_expect_caller_unchanged(function() ledgr_sweep_review(sw, rank_by = { stats::runif(1); stop("boom") }),
+  ledgr_rng_expect_caller_unchanged(function() {
+    ledgr_sweep_review(sw, rank_by = {
+      stats::runif(1)
+      stop("boom")
+    })
+  },
     "rank_by error after a draw", expect_condition = "ledgr_invalid_sweep_review_rank")
-  ledgr_rng_expect_caller_unchanged(function() ledgr_sweep_review(sw, rank_by = { stats::runif(1); rlang::interrupt() }),
+  ledgr_rng_expect_caller_unchanged(function() {
+    ledgr_sweep_review(sw, rank_by = {
+      stats::runif(1)
+      rlang::interrupt()
+    })
+  },
     "rank_by interrupt after a draw", expect_condition = "interrupt")
 
   # A rank_by that calls a helper doing a real worker operation and store write.
@@ -558,13 +592,33 @@ testthat::test_that("captured service expressions and returned helpers restore t
   dates <- c("2021-01-05T00:00:00Z", "2021-01-07T00:00:00Z")
   ledgr_rng_expect_caller_unchanged(function() utils::capture.output(dev$test(function(w) sample.int(100, 1))), "dev$test")
   ledgr_rng_expect_caller_unchanged(function() dev$test_dates(function(w) sample.int(100, 1), dates), "dev$test_dates")
-  ledgr_rng_expect_caller_unchanged(function() dev$test(function(w) { sample.int(100, 1); stop("boom") }),
+  ledgr_rng_expect_caller_unchanged(function() {
+    dev$test(function(w) {
+      sample.int(100, 1)
+      stop("boom")
+    })
+  },
     "dev$test error", expect_condition = "error")
-  ledgr_rng_expect_caller_unchanged(function() dev$test_dates(function(w) { sample.int(100, 1); stop("boom") }, dates),
+  ledgr_rng_expect_caller_unchanged(function() {
+    dev$test_dates(function(w) {
+      sample.int(100, 1)
+      stop("boom")
+    }, dates)
+  },
     "dev$test_dates error", expect_condition = "error")
-  ledgr_rng_expect_caller_unchanged(function() dev$test(function(w) { sample.int(100, 1); rlang::interrupt() }),
+  ledgr_rng_expect_caller_unchanged(function() {
+    dev$test(function(w) {
+      sample.int(100, 1)
+      rlang::interrupt()
+    })
+  },
     "dev$test interrupt", expect_condition = "interrupt")
-  ledgr_rng_expect_caller_unchanged(function() dev$test_dates(function(w) { sample.int(100, 1); rlang::interrupt() }, dates),
+  ledgr_rng_expect_caller_unchanged(function() {
+    dev$test_dates(function(w) {
+      sample.int(100, 1)
+      rlang::interrupt()
+    }, dates)
+  },
     "dev$test_dates interrupt", expect_condition = "interrupt")
 
   testthat::expect_error(ledgr_strategy_grid(qty = 1:3, .filter = runif(1) > 0), class = "ledgr_grid_filter_invalid")
@@ -596,7 +650,10 @@ testthat::test_that("unwrapped exports evaluate draws in arguments and user meth
   invisible(sample.int(100, 1))
   expected <- stats::runif(1)
   set.seed(1L)
-  ledgr_utc({ invisible(sample.int(100, 1)); "2020-01-01T00:00:00Z" })
+  ledgr_utc({
+    invisible(sample.int(100, 1))
+    "2020-01-01T00:00:00Z"
+  })
   testthat::expect_identical(stats::runif(1), expected)
 
   ledgr_metric_context.review_rng <- function(x, ...) {
@@ -638,7 +695,10 @@ testthat::test_that("draws in ordinary arguments advance the caller's stream", {
   expected <- stats::runif(1)
   set.seed(1L)
   invisible(ledgr_sweep(fx$exp, ledgr_grid_named(a = list(strategy = list(qty = 1))), seed = 7L,
-    retain = { stats::runif(1); ledgr_sweep_retention() }))
+    retain = {
+      stats::runif(1)
+      ledgr_sweep_retention()
+    }))
   testthat::expect_identical(stats::runif(1), expected)
 
   # Missing arguments and defaults behave as before; an argument error comes

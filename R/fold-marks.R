@@ -53,7 +53,10 @@ ledgr_marks_add_rows <- function(marks_state, i, part, g) {
   marks_state$xr <- NULL
   if (marks_state$nx + m > marks_state$xcap) {
     while (marks_state$nx + m > marks_state$xcap) marks_state$xcap <- marks_state$xcap * 2L
-    xr <- lapply(xr, function(v) { length(v) <- marks_state$xcap; v })
+    xr <- lapply(xr, function(v) {
+      length(v) <- marks_state$xcap
+      v
+    })
   }
   xr$pulse[rows] <- i
   xr$part[rows] <- part
