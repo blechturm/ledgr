@@ -1638,6 +1638,48 @@ WS3 reruns the affected peer cells after any product change. Release
 certification records the final targets, results and any consciously accepted
 semantic premium; it may not describe an uninvestigated miss as unavoidable.
 
+**Sharadar stage profile (2026-11-29).** Use the Cut 28 H1 profile
+(ledgr-research commit 8d65a09,
+`experiments/v0_2_2-reference/data/h1_cut28/profile.csv`) to pick measurements
+for the final checkpoint. One profiled monthly momentum run on the switched
+core took 43.1 s end to end. Three costs account for about 26 s:
+
+- Cold snapshot open and verification, 10.4 s. Separate DuckDB ordering and
+  retrieval from encoding and hashing. Compare a fresh process with repeats on
+  the same open snapshot to measure proof reuse. If a part-wise approach would
+  change the guarantee of a verified open, route it through a focused design
+  decision before implementation.
+- P1 valuation and settlement, 9.1 s in the single run and 9.84 s of the
+  slower worker's 14.53 s task in the corrected sweep profile
+  (ledgr-research commit 2905c4a,
+  `experiments/v0_2_2-reference/data/h1_cut28/profile_workers.csv`). Profile
+  mark preparation, corporate actions and strategy-view construction
+  separately. Measure these R changes against the same workload:
+  - Prepare the plan's disposition eligibility once and consult the due-pulse
+    index before entering disposition posting. The current per-pulse
+    `any(disposition_eligible)` scans a fixed vector. On the 57,593-row
+    Sharadar cash-dividend plan over 7,213 sessions, an all-false vector
+    costs about 415 million flag inspections per worker.
+  - Skip settlement installation when the plan returns the unchanged book.
+    On cash-only postings, update cash and the event sequence directly.
+    Preserve clock refusals, posting order and position-change records.
+  - Build the full named strategy view only when a decision is due. Use
+    prepared mark columns for valuation and scheduled-skip evidence.
+  - Carry integer instrument positions and mark/restriction codes through
+    P1 so provider and valuation outputs need one representation. Measure
+    summing held positions directly in the existing run-axis order.
+  Check exact marks, ledger, equity, stop conditions and diagnostic records
+  on the single run and sweep. Consider a narrow compiled mark kernel if
+  mark computation still dominates after these R changes.
+- Feature and history preparation, about 6.5 s (4.17 s feature calculation and
+  evidence, 2.35 s bar/history substrate). Attribute gap treatment, evidence
+  construction and causality checks. Compare warm sweeps with and without
+  reusing the output of `ledgr_precompute_features()`.
+
+Recheck the attribution on a real-data minimum-variance run and include it
+in the existing cold, warm and sweep comparisons before choosing the
+bounded optimization work.
+
 Publish the final peer benchmark on [blechturm.com](https://blechturm.com/)
 alongside the v0.2.3 release, and feature it in the release announcement. Use
 the final WS14 record after any affected peer cells have been rerun. Explain
