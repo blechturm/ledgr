@@ -188,10 +188,12 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
   capacity <- as.integer(max_events)
   pre_events <- facts_state$pre                # the handler's entry events, read once (fold-facts.R)
   retains <- facts_state$retains
-  grow <- function(x, cap) lapply(x, function(v) {
-    length(v) <- cap
-    v
-  })
+  grow <- function(x, cap) {
+    lapply(x, function(v) {
+      length(v) <- cap
+      v
+    })
+  }
   # P2 constants of a fixed basket: the availability view is built once;
   # each pulse copies it and sets `held` and `risk_mark`.
   ctx_pos <- seq_len(n)
