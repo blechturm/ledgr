@@ -48,7 +48,7 @@ ws43_panel_substrate <- function(close) {
     history_policy = ledgr_history_policy(price_carry = NULL)
   )
   ledgr:::ledgr_history_substrate(
-    bars = bars, instrument_ids = ids, axis = axis, availability_data = data,
+    bars = ledgr_test_hydrated_bars(bars, ids, axis), instrument_ids = ids, axis = axis, availability_data = data,
     availability_config = config, snapshot_hash = "ws43-panel"
   )
 }

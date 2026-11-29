@@ -435,6 +435,24 @@ validate_ledgr_config <- function(config) {
       class = "ledgr_invalid_config"
     )
   }
+  # Identity rule 6 has no mode or checkpoint field (LR-12, LR-20): a config
+  # carrying one is not a current-rule config, and is refused, not trimmed.
+  if (is.list(config$engine)) {
+    stale <- intersect(names(config$engine), ledgr_retired_control_keys)
+    if (length(stale) > 0L) {
+      rlang::abort(
+        sprintf(
+          "Config field engine.%s is retired; a current identity rule %d config does not carry it.",
+          stale[[1L]],
+          ledgr_identity_rule_version
+        ),
+        class = "ledgr_invalid_config"
+      )
+    }
+    if (is.list(config$engine$control)) {
+      ledgr_refuse_retired_controls(names(config$engine$control), "in config field engine.control")
+    }
+  }
   assert_scalar_chr(config$data$snapshot_hash, "data.snapshot_hash")
 
   ledgr_history_identity_require_current(config$history)

@@ -117,8 +117,37 @@ summary(research_run)
 #> Exposure:
 #>   Time in Market:      100.00%
 #>
+#> Sizing Evidence:
+#>   Decision clock:                    accepted decision mark
+#>   Currency:                          USD
+#>   Aggregation:                       exposure-weighted across priced sizing rows
+#>   Evidenced decisions (may overlap): 0
+#>   Decisions with unavailable intent: 4
+#>   Decisions with no sizing instruction: 0
+#>   Rounded-to-zero instructions:      0
+#>   Coverage (pooled):                 N/A
+#>   Coverage (minimum decision):       N/A
+#>   Coverage (last decision):          N/A
+#>   Final actual invested exposure:    8.86% (final valued pulse)
+#>   Decision-exposure diagnostics (cross-decision sums; not portfolio exposure or P&L):
+#>     Requested value:                 NA
+#>     Post-guard pre-floor value:       NA
+#>     Rounded value:                   NA
+#>     Rounding difference:             NA
+#>
 #> Execution Evidence:
+#>   Execution Clock:      bar_native
 #>   Fill Timing:         dense_bar_timestamp
+#>
+#> Completion Evidence:
+#>   Status:           DONE
+#>   Requested Window: 2020-01-01T16:00:00Z to 2020-01-04T16:00:00Z
+#>   Achieved Window:  2020-01-01T16:00:00Z to 2020-01-04T16:00:00Z
+#>   Stop Reason:      none
+#>   Last Fully Valued: 2020-01-04T16:00:00Z
+#>   Last Executed:    unknown
+#>   Performance:       complete
+#>   Affected IDs:      none recorded
 #>
 #> Corporate-Action Evidence:
 #> Economic events: MODELED - configured settlement conventions were exercised
@@ -178,7 +207,9 @@ settlement, net cash, tax correctness, or exact recipient exposure.
 ## Strict Refusal
 
 The strict preset uses the same facts and refuses to model the cash
-effect.
+effect. The refusal does not raise an error: the run stops at the
+dividend’s pulse, posts nothing for it, keeps the result up to that
+point and finishes `INCOMPLETE`, with the refusal as its stop reason.
 
 ``` r
 strict <- ledgr_experiment(
@@ -188,14 +219,12 @@ strict <- ledgr_experiment(
   corporate_action_policy = ledgr_corporate_actions_strict(),
   cost_model = ledgr_cost_zero()
 )
-strict_result <- tryCatch(
-  ledgr_run(strict, run_id = "dividend-strict"),
-  ledgr_corporate_action_unsupported = function(error) {
-    paste("Strict policy refused:", conditionMessage(error))
-  }
-)
-strict_result
-#> [1] "Strict policy refused: Corporate-action cash settlement is refused by the selected policy."
+strict_run <- ledgr_run(strict, run_id = "dividend-strict")
+strict_info <- ledgr_run_info(snapshot, "dividend-strict")
+strict_info$status
+#> [1] "INCOMPLETE"
+strict_info$stop_reason
+#> [1] "corporate_action_cash_refused"
 ```
 
 ## Where This Fits

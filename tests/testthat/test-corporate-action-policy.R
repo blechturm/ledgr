@@ -47,7 +47,7 @@ testthat::test_that("[LTB-0032] corporate-action policy is closed and versioned"
     list(
       corporate_actions = ledgr:::ledgr_corporate_action_policy_identity(policy),
       data = list(source = "snapshot", snapshot_hash = "test-hash"),
-      identity_rule_version = 5L,
+      identity_rule_version = 6L,
       history = ledgr:::ledgr_history_policy_identity(ledgr_history_policy()),
       risk_chain = ledgr:::ledgr_config_risk_identity()
     )
@@ -104,7 +104,13 @@ testthat::test_that("[LTB-0037] cash-distribution vignette records both presets"
     "cash_amount.gross: 1",
     "cash_posting.effective_close: 1",
     "Gross cash posted:           2.5",
-    "Strict policy refused: Corporate-action cash settlement is refused by the selected policy."
+    # Cut 28 amendment_ws49c (A), stated reason: since Cut 12 (LDG-2997;
+    # contracts.md corporate_action_cash_refused) the strict preset's cash
+    # refusal is a valuation stop that finalizes INCOMPLETE, not an error. The
+    # committed article output still showed the old error until its Cut 28
+    # re-render; the article now prints the run's status and stop reason.
+    "#> [1] \"INCOMPLETE\"",
+    "#> [1] \"corporate_action_cash_refused\""
   )
   testthat::expect_true(all(vapply(
     expected_output,

@@ -1,0 +1,6 @@
+"scenario","debug","cutoff","early_identical","perturbation_reached","expected","verdict"
+"run",FALSE,"2021-02-26T00:00:00Z",TRUE,TRUE,"identical before T","OK"
+"sweep_two_workers",FALSE,"2021-02-26T00:00:00Z",TRUE,TRUE,"identical before T","OK"
+"walk_forward",FALSE,"2021-02-26T00:00:00Z",TRUE,TRUE,"identical before T","OK"
+"control_peeking_run",FALSE,"2021-02-26T00:00:00Z",FALSE,TRUE,"differs before T (control)","OK"
+"control_peeking_sweep",FALSE,"2021-02-26T00:00:00Z",FALSE,TRUE,"differs before T (control)","OK"

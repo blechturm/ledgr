@@ -86,7 +86,7 @@ The feature path has five steps:
 
 <div class="ledgr-diagram ledgr-feature-lifecycle">
 
-``` mermaid
+```mermaid
 
 flowchart LR
   declare["declare<br/>indicator or map"]
@@ -286,14 +286,13 @@ ledgr_passed_warmup(x)
 produce a usable value. A warmup `NA` is not an unknown feature; it is a
 known feature that is not ready yet.
 
-<div class="ledgr-callout ledgr-callout-tip">
+> [!TIP]
+>
+> ### Try it
+>
+> Change the lookup to `pulse[["returns_5"]]`. Why does that fail while
+> `pulse[[ids[["ret_5"]]]]` works?
 
-**Try it**
-
-Change the lookup to `pulse[["returns_5"]]`. Why does that fail while
-`pulse[[ids[["ret_5"]]]]` works?
-
-</div>
 
 A strategy decides for every instrument at once. One flat feature-column
 read returns a named value for every instrument in `ctx$universe` order:

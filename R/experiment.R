@@ -199,11 +199,15 @@ print.ledgr_opening <- function(x, ...) {
 #'   trip crosses approximately `spread_bps` basis points before explicit fees.
 #' @param risk_chain Target-risk chain object. Defaults to
 #'   `ledgr_risk_none()` for explicit no-risk execution.
-#' @param execution_mode Execution mode (`"audit_log"` or `"db_live"`).
 #' @param metric_context Optional `ledgr_metric_context` object or scalar
 #'   annual risk-free rate shorthand. `NULL` uses the default metric context.
 #' @param risk_free_rate Optional shorthand for the annual risk-free rate.
 #'   Supply either `metric_context` or `risk_free_rate`, not both.
+#' @param ... Takes no further arguments. The retired controls
+#'   `execution_mode`, `event_mode`, `db_live`, `checkpoint_every` and
+#'   `telemetry_stride` are refused with class `ledgr_retired_control`: ledgr
+#'   runs one execution and write path. Any other argument refuses with
+#'   `ledgr_invalid_args`.
 #' @return A `ledgr_experiment` object. Its `data_identity$price_basis` field
 #'   records `"split_adjusted"` or `NULL` when the sealed bars did not declare
 #'   a basis; an availability-aware experiment on undeclared bars runs on the
@@ -252,11 +256,12 @@ ledgr_experiment <- function(snapshot,
                              timing_model = ledgr_timing_next_open(),
                              cost_model,
                              risk_chain = ledgr_risk_none(),
-                             execution_mode = "audit_log",
                              metric_context = NULL,
                              risk_free_rate = NULL,
                              corporate_action_policy = ledgr_corporate_actions_research(),
-                             history_policy = ledgr_history_policy()) {
+                             history_policy = ledgr_history_policy(),
+                             ...) {
+  ledgr_refuse_dots(...names(), ...length(), "ledgr_experiment()")
   if (missing(opening) || is.null(opening)) {
     rlang::abort(
       "`opening` is required because it describes the investor's starting capital. Supply `opening = ledgr_opening(cash = ...)`.",
@@ -352,13 +357,6 @@ ledgr_experiment <- function(snapshot,
     risk_plan_json = ledgr_risk_plan_json(risk_chain)
   )
 
-  if (!is.character(execution_mode) || length(execution_mode) != 1L || is.na(execution_mode) || !nzchar(execution_mode)) {
-    rlang::abort("`execution_mode` must be a non-empty character scalar.", class = "ledgr_invalid_experiment")
-  }
-  if (!execution_mode %in% c("audit_log", "db_live")) {
-    rlang::abort("`execution_mode` must be \"audit_log\" or \"db_live\".", class = "ledgr_invalid_experiment")
-  }
-
   out <- list(
       snapshot = snapshot,
       strategy = strategy,
@@ -374,7 +372,6 @@ ledgr_experiment <- function(snapshot,
       risk_chain = risk_chain,
       risk_chain_hash = risk_identity$risk_chain_hash,
       risk_plan_json = risk_identity$risk_plan_json,
-      execution_mode = execution_mode,
       metric_context = metric_context,
       corporate_action_policy = corporate_action_policy,
       history_policy = history_policy,
@@ -694,7 +691,6 @@ print.ledgr_experiment <- function(x, ...) {
     "\n",
     sep = ""
   )
-  cat("Mode:        ", x$execution_mode, "\n", sep = "")
   cat("Clock:       ", if (isTRUE(x$availability$active)) "declared_sessions" else "bar_native", "\n", sep = "")
   cat(
     "Price basis: ",

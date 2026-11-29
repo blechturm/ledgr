@@ -416,6 +416,8 @@ testthat::test_that("[LTB-0498] R and compiled FIFO share the dust boundary", {
     public_grid <- ledgr_grid_named(
       one = list(strategy = c(case, list(first_date = "2020-01-01")))
     )
+    # LR-25: the compiled selector is inert until WS14, so the public sweep
+    # comparisons are selector-equality witnesses (both run the R kernel).
     canonical_sweep <- ledgr_sweep(public_exp, public_grid, seed = 59L)
     compiled_sweep <- ledgr_sweep(
       public_exp,
@@ -466,7 +468,12 @@ testthat::test_that("[LTB-0498] R and compiled FIFO share the dust boundary", {
     as.data.frame(public_r)[public_stable]
   )
 
-  fold_source <- paste(deparse(body(ledgr:::ledgr_fold_stage_apply)), collapse = "\n")
+  # Cut 28: P4 is the envelope's p4_apply closure (ledgr_fold_envelope_plain).
+  p4_apply <- Filter(function(s) {
+    is.call(s) && identical(s[[1L]], as.name("<-")) && identical(s[[2L]], as.name("p4_apply"))
+  }, as.list(body(ledgr:::ledgr_fold_envelope_plain))[-1L])
+  testthat::expect_length(p4_apply, 1L)
+  fold_source <- paste(deparse(p4_apply[[1L]][[3L]]), collapse = "\n")
   replay_source <- paste(
     deparse(body(ledgr:::ledgr_replay_accounting_events)),
     collapse = "\n"
@@ -476,7 +483,7 @@ testthat::test_that("[LTB-0498] R and compiled FIFO share the dust boundary", {
   # lot-derived net; replay from the applied rows' lot-derived position.
   # LDG-3167 (design note Section 5, category 3): P4 reads the net of every
   # fill's instrument from the batch's candidate book.
-  testthat::expect_match(fold_source, "positions[fill$pos] <- candidate$book$net_by_inst[fill$pos]", fixed = TRUE)
+  testthat::expect_match(fold_source, "pos[fill$pos] <<- book$net_by_inst[fill$pos]", fixed = TRUE)
   testthat::expect_match(replay_source, "applied$position_after", fixed = TRUE)
   testthat::expect_match(
     cpp_source,

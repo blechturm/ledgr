@@ -1,0 +1,229 @@
+22:22:46 pinlive.log: status 0 
+[1] 0
+22:24:29 snapshots_prep_fixture_prep_500x1260_prep_500x2520_prep_500x5040_prep_intraday_1x100k_prep_intraday_5x100k_prep_intraday_20x50k.log: status 0 
+22:24:29 launched prep_fixture_c8_d0_none.csv 
+22:24:29 launched prep_fixture_c8_d1_none.csv 
+22:24:29 launched prep_fixture_c8_d0_chunk_edge_bar_dropped.csv 
+22:24:36 launched prep_fixture_c8_d1_chunk_edge_bar_dropped.csv 
+22:24:36 launched prep_fixture_c8_d0_chunk_edge_bar_fetched_twice.csv 
+22:24:36 launched prep_fixture_c8_d1_chunk_edge_bar_fetched_twice.csv 
+22:24:40 launched prep_fixture_c8_d0_duplicate_within_chunk_not_refused.csv 
+22:24:42 launched prep_fixture_c8_d1_duplicate_within_chunk_not_refused.csv 
+22:24:42 launched prep_fixture_c12_d0_none.csv 
+22:24:46 launched prep_fixture_c12_d1_none.csv 
+22:24:48 launched prep_fixture_c12_d0_chunk_edge_bar_dropped.csv 
+22:24:48 launched prep_fixture_c12_d1_chunk_edge_bar_dropped.csv 
+22:24:52 launched prep_fixture_c12_d0_chunk_edge_bar_fetched_twice.csv 
+22:24:52 launched prep_fixture_c12_d1_chunk_edge_bar_fetched_twice.csv 
+22:24:52 launched prep_fixture_c12_d0_duplicate_within_chunk_not_refused.csv 
+22:24:58 launched prep_fixture_c12_d1_duplicate_within_chunk_not_refused.csv 
+22:24:58 launched prep_500x1260_crun_d0_none.csv 
+22:24:58 launched prep_500x1260_crun_d1_none.csv 
+22:25:04 launched prep_500x2520_crun_d0_none.csv 
+22:25:19 launched prep_intraday_1x100k_crun_d0_none.csv 
+22:25:19 launched prep_intraday_1x100k_crun_d1_none.csv 
+22:25:25 launched prep_intraday_1x100k_crun_d0_axis_last_session_dropped.csv 
+22:25:25 launched prep_intraday_1x100k_crun_d1_axis_last_session_dropped.csv 
+22:25:27 launched prep_intraday_1x100k_crun_d0_duplicate_within_chunk_not_refused.csv 
+22:25:27 launched prep_intraday_1x100k_crun_d1_duplicate_within_chunk_not_refused.csv 
+22:25:33 launched prep_intraday_5x100k_crun_d0_none.csv 
+22:25:33 launched prep_intraday_5x100k_crun_d1_none.csv 
+22:25:39 launched prep_intraday_5x100k_crun_d0_axis_last_session_dropped.csv 
+22:25:41 launched prep_intraday_5x100k_crun_d1_axis_last_session_dropped.csv 
+22:25:41 launched prep_intraday_5x100k_crun_d0_duplicate_within_chunk_not_refused.csv 
+22:25:43 launched prep_intraday_5x100k_crun_d1_duplicate_within_chunk_not_refused.csv 
+22:25:50 launched prep_intraday_20x50k_crun_d0_none.csv 
+22:25:52 launched prep_intraday_20x50k_crun_d1_none.csv 
+22:25:56 launched prep_500x2520_crun_d1_none.csv 
+22:25:56 launched prep_intraday_20x50k_crun_d0_axis_last_session_dropped.csv 
+22:25:58 launched prep_intraday_20x50k_crun_d1_axis_last_session_dropped.csv 
+22:26:00 launched prep_intraday_20x50k_crun_d0_chunk_edge_bar_dropped.csv 
+22:26:02 launched prep_intraday_20x50k_crun_d1_chunk_edge_bar_dropped.csv 
+22:26:06 launched prep_intraday_20x50k_crun_d0_chunk_edge_bar_fetched_twice.csv 
+22:26:08 launched prep_intraday_20x50k_crun_d1_chunk_edge_bar_fetched_twice.csv 
+22:26:12 launched prep_intraday_20x50k_crun_d0_duplicate_within_chunk_not_refused.csv 
+22:26:14 launched prep_intraday_20x50k_crun_d1_duplicate_within_chunk_not_refused.csv 
+22:26:43 launched prep_500x5040_crun_d0_none.csv 
+22:29:18 launched prep_500x5040_crun_d1_none.csv 
+ capture              chunk debug observed_debug
+ prep_fixture         8     0     0             
+ prep_fixture         8     1     1             
+ prep_fixture         8     0     0             
+ prep_fixture         8     1     1             
+ prep_fixture         8     0     0             
+ prep_fixture         8     1     1             
+ prep_fixture         8     0     0             
+ prep_fixture         8     1     1             
+ prep_fixture         12    0     0             
+ prep_fixture         12    1     1             
+ prep_fixture         12    0     0             
+ prep_fixture         12    1     1             
+ prep_fixture         12    0     0             
+ prep_fixture         12    1     1             
+ prep_fixture         12    0     0             
+ prep_fixture         12    1     1             
+ prep_500x1260        run   0     0             
+ prep_500x1260        run   1     1             
+ prep_500x2520        run   0     0             
+ prep_500x2520        run   1     1             
+ prep_500x5040        run   0     0             
+ prep_500x5040        run   1     1             
+ prep_intraday_1x100k run   0     0             
+ prep_intraday_1x100k run   1     1             
+ prep_intraday_1x100k run   0     0             
+ prep_intraday_1x100k run   1     1             
+ prep_intraday_1x100k run   0     0             
+ prep_intraday_1x100k run   1     1             
+ prep_intraday_5x100k run   0     0             
+ prep_intraday_5x100k run   1     1             
+ prep_intraday_5x100k run   0     0             
+ prep_intraday_5x100k run   1     1             
+ prep_intraday_5x100k run   0     0             
+ prep_intraday_5x100k run   1     1             
+ prep_intraday_20x50k run   0     0             
+ prep_intraday_20x50k run   1     1             
+ prep_intraday_20x50k run   0     0             
+ prep_intraday_20x50k run   1     1             
+ prep_intraday_20x50k run   0     0             
+ prep_intraday_20x50k run   1     1             
+ prep_intraday_20x50k run   0     0             
+ prep_intraday_20x50k run   1     1             
+ prep_intraday_20x50k run   0     0             
+ prep_intraday_20x50k run   1     1             
+ mutation                           checks calls 
+ none                               13       1926
+ none                               13       1926
+ chunk_edge_bar_dropped             13       1926
+ chunk_edge_bar_dropped             13       1926
+ chunk_edge_bar_fetched_twice       13       1926
+ chunk_edge_bar_fetched_twice       13       1926
+ duplicate_within_chunk_not_refused 13       1926
+ duplicate_within_chunk_not_refused 13       1926
+ none                               13       1926
+ none                               13       1926
+ chunk_edge_bar_dropped             13       1926
+ chunk_edge_bar_dropped             13       1926
+ chunk_edge_bar_fetched_twice       13       1926
+ chunk_edge_bar_fetched_twice       13       1926
+ duplicate_within_chunk_not_refused 13       1926
+ duplicate_within_chunk_not_refused 13       1926
+ none                               13       5730
+ none                               13       5730
+ none                               13      11466
+ none                               13      11466
+ none                               13      22938
+ none                               13      22938
+ none                               10     201247
+ none                               10     201247
+ axis_last_session_dropped           1          1
+ axis_last_session_dropped           1          1
+ duplicate_within_chunk_not_refused 10     201247
+ duplicate_within_chunk_not_refused 10     201247
+ none                               10     201247
+ none                               10     201247
+ axis_last_session_dropped           1          1
+ axis_last_session_dropped           1          1
+ duplicate_within_chunk_not_refused 10     201247
+ duplicate_within_chunk_not_refused 10     201247
+ none                               10     100627
+ none                               10     100627
+ axis_last_session_dropped           1          1
+ axis_last_session_dropped           1          1
+ chunk_edge_bar_dropped             10     100627
+ chunk_edge_bar_dropped             10     100627
+ chunk_edge_bar_fetched_twice       10     100627
+ chunk_edge_bar_fetched_twice       10     100627
+ duplicate_within_chunk_not_refused 10     100627
+ duplicate_within_chunk_not_refused 10     100627
+ failing_checks                                                         
+                                                                        
+                                                                        
+ substrate;features;projection;history_read;history_frame;history_matrix
+ substrate;features;projection;history_read;history_frame;history_matrix
+ hydrate_rows                                                           
+ hydrate_rows                                                           
+ duplicate_refused                                                      
+ duplicate_refused                                                      
+                                                                        
+                                                                        
+ substrate;features;projection;history_read;history_frame;history_matrix
+ substrate;features;projection;history_read;history_frame;history_matrix
+ hydrate_rows                                                           
+ hydrate_rows                                                           
+ duplicate_refused                                                      
+ duplicate_refused                                                      
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+                                                                        
+ axis                                                                   
+ axis                                                                   
+ duplicate_refused                                                      
+ duplicate_refused                                                      
+                                                                        
+                                                                        
+ axis                                                                   
+ axis                                                                   
+ duplicate_refused                                                      
+ duplicate_refused                                                      
+                                                                        
+                                                                        
+ axis                                                                   
+ axis                                                                   
+ substrate;features;projection                                          
+ substrate;features;projection                                          
+ hydrate_rows                                                           
+ hydrate_rows                                                           
+ duplicate_refused                                                      
+ duplicate_refused                                                      
+ verdict matches_record ok  
+ pass    TRUE           TRUE
+ pass    TRUE           TRUE
+ caught  TRUE           TRUE
+ caught  TRUE           TRUE
+ caught  TRUE           TRUE
+ caught  TRUE           TRUE
+ caught  TRUE           TRUE
+ caught  TRUE           TRUE
+ pass    TRUE           TRUE
+ pass    TRUE           TRUE
+ caught  TRUE           TRUE
+ caught  TRUE           TRUE
+ caught  TRUE           TRUE
+ caught  TRUE           TRUE
+ caught  TRUE           TRUE
+ caught  TRUE           TRUE
+ pass    TRUE           TRUE
+ pass    TRUE           TRUE
+ pass    TRUE           TRUE
+ pass    TRUE           TRUE
+ pass    TRUE           TRUE
+ pass    TRUE           TRUE
+ pass    TRUE           TRUE
+ pass    TRUE           TRUE
+ caught  TRUE           TRUE
+ caught  TRUE           TRUE
+ caught  TRUE           TRUE
+ caught  TRUE           TRUE
+ pass    TRUE           TRUE
+ pass    TRUE           TRUE
+ caught  TRUE           TRUE
+ caught  TRUE           TRUE
+ caught  TRUE           TRUE
+ caught  TRUE           TRUE
+ pass    TRUE           TRUE
+ pass    TRUE           TRUE
+ caught  TRUE           TRUE
+ caught  TRUE           TRUE
+ caught  TRUE           TRUE
+ caught  TRUE           TRUE
+ caught  TRUE           TRUE
+ caught  TRUE           TRUE
+ caught  TRUE           TRUE
+ caught  TRUE           TRUE
+22:31:54 44 runs in 444 s; 44 ok 
+PREP CHECK PASS

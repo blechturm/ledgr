@@ -1,0 +1,10 @@
+ACCEPTED 488, DISPOSITION 56, FAIL 3, IDENTICAL 3062, RETIRED 2, SKIPPED 1
+ kind              key path           table status
+ gate s4_cash_overflow  run run_diagnostics   FAIL
+ gate s4_cash_overflow  run            runs   FAIL
+ gate s4_cash_overflow  run  run_conditions   FAIL
+                                                                detail
+                                 different, not an accepted difference
+ after the scoped transformation the tables still differ in: error_msg
+                                 different, not an accepted difference
+ORACLE CHECK FAIL

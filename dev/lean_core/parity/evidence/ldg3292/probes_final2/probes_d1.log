@@ -1,0 +1,8 @@
+ledgr from C:/Users/maxth/ledgr-wt/cut28-lib-final2/ledgr, debug TRUE, wd C:/Users/maxth/ledgr-wt/cut28-scratch/final2_wd
+               
+                INFO OK
+  control          0  2
+  retired         10 50
+  store            0 43
+  stored_config    0  8
+PROBES DONE: all OK

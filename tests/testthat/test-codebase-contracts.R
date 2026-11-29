@@ -119,9 +119,14 @@ testthat::test_that("[LTB-0331] execution-mode branches match the committed cens
   testthat::expect_gt(sum(sites$kind == "branch"), 0L)
   testthat::expect_gt(sum(sites$kind == "flow"), 0L)
   testthat::expect_true(all(
-    c("R/fold-engine.R", "R/backtest-runner.R", "R/sweep.R", "R/walk-forward.R") %in%
-      sites$file
+    c("R/backtest-runner.R", "R/sweep.R", "R/walk-forward.R") %in% sites$file
   ))
+  # Cut 28 amendment_ws49 (8), LDG-3286 row R015: the switch left one fold
+  # engine with no execution-mode branch, so the fold files are no longer a
+  # required site; they must hold none.
+  fold_files <- file.path("R", list.files(file.path(root, "R"), "^fold-.*[.]R$"))
+  testthat::expect_true(all(c("R/fold-engine.R", "R/fold-loop.R", "R/fold-plan.R") %in% fold_files))
+  testthat::expect_length(intersect(fold_files, sites$file), 0L)
 
   if (ledgr_test_checkout_context(root)) {
     record <- utils::read.csv(

@@ -198,6 +198,14 @@ ledgr_strategy_state_defaults <- function(declaration, axis,
 }
 
 ledgr_strategy_state_view <- function(values) {
+  # Fast path (deletion-readiness addendum 1 rule 2): a list whose only
+  # attribute is its names (the fold's declared state, empty or not) is shared
+  # under the class instead of copied. Values are never written in place, so
+  # copy-on-modify keeps a retained view frozen.
+  if (is.list(values) && identical(names(attributes(values)), "names")) {
+    class(values) <- c("ledgr_strategy_state_view", "list")
+    return(values)
+  }
   structure(lapply(values, function(x) {
     if (is.atomic(x)) x[] else x
   }), class = c("ledgr_strategy_state_view", "list"))
@@ -228,17 +236,19 @@ ledgr_strategy_state_view <- function(values) {
   value
 }
 
-ledgr_strategy_state_field <- function(declaration, name) {
-  names <- vapply(declaration$fields, `[[`, character(1L), "name")
-  i <- match(name, names)
-  if (is.na(i)) ledgr_strategy_state_abort(sprintf(
-    "Unknown declared strategy-state field `%s`.", name
-  ))
-  declaration$fields[[i]]
-}
 
 ledgr_strategy_state_validate_value <- function(value, field, axis,
-                                                allow_broadcast = TRUE) {
+                                                allow_broadcast = TRUE, axis_attr = NULL) {
+  # Fast path (deletion-readiness seed v2 Section 4.5): a value returned
+  # unchanged below is returned at once: an attribute-free scalar of the
+  # declared type for a portfolio field, or a vector of the declared type
+  # named exactly by the axis for an asset field (`axis_attr`, list(names =
+  # axis), computed when not given), with no NaN or infinity in a double.
+  plain <- if (identical(field$scope, "asset")) identical(attributes(value), axis_attr %||% list(names = axis)) else
+    is.null(attributes(value)) && length(value) == 1L
+  typed <- switch(field$type, numeric = is.double(value), integer = is.integer(value), logical = is.logical(value),
+                  character = is.character(value), FALSE)
+  if (plain && typed && !(is.double(value) && any(is.nan(value) | is.infinite(value)))) return(value)
   if (is.object(value) || (!is.null(attributes(value)) &&
       !identical(names(attributes(value)), "names"))) {
     ledgr_strategy_state_abort(sprintf(
@@ -308,7 +318,30 @@ ledgr_strategy_state_align <- function(values, declaration, from_axis, to_axis,
 
 ledgr_strategy_state_apply_values <- function(previous, update, declaration,
                                               axis, patch = FALSE,
-                                              default_scalars = NULL) {
+                                              default_scalars = NULL, fields = NULL, axis_attr = NULL,
+                                              state_names = NULL, names_ok = FALSE) {
+  # Fast path (deletion-readiness seed v2 Section 4.5), for a patch from a
+  # caller that passes the declaration's fields as a named list, the axis
+  # attribute, and its run-constant name check: the state's own names
+  # (`state_names`) passed the name predicate (`names_ok`), so a patch naming
+  # exactly those fields in that order, on a state still named so, needs no
+  # further name check; any other uniquely named patch of declared fields
+  # takes the same per-field path. Anything else takes the checks below.
+  if (isTRUE(patch) && !is.null(fields) && is.list(update) && !is.data.frame(update)) {
+    nm <- names(update)
+    if ((names_ok && identical(nm, state_names) && identical(names(previous), state_names)) ||
+        !(length(update) == 0L || is.null(nm) || anyNA(nm) || !all(nzchar(nm)) || anyDuplicated(nm) ||
+          !all(nm %in% names(previous)) || !all(nm %in% names(fields)))) {
+      if (is.null(default_scalars)) default_scalars <- ledgr_strategy_state_default_scalars(declaration)
+      for (name in nm) {
+        value <- ledgr_strategy_state_validate_value(update[[name]], fields[[name]], axis, axis_attr = axis_attr)
+        reset <- is.na(value)
+        if (any(reset)) value[reset] <- default_scalars[[name]]
+        previous[[name]] <- value
+      }
+      return(previous)
+    }
+  }
   if (!is.list(update) || is.data.frame(update) ||
       (length(update) > 0L && (is.null(names(update)) || anyNA(names(update)) ||
         any(!nzchar(names(update))) || anyDuplicated(names(update))))) {
@@ -325,7 +358,13 @@ ledgr_strategy_state_apply_values <- function(previous, update, declaration,
     declaration, axis, default_scalars = default_scalars
   )
   for (name in names(update)) {
-    field <- ledgr_strategy_state_field(declaration, name)
+    # The field lookup, with its refusal.
+    field_names <- vapply(declaration$fields, `[[`, character(1L), "name")
+    field_i <- match(name, field_names)
+    if (is.na(field_i)) ledgr_strategy_state_abort(sprintf(
+      "Unknown declared strategy-state field `%s`.", name
+    ))
+    field <- declaration$fields[[field_i]]
     value <- ledgr_strategy_state_validate_value(update[[name]], field, axis)
     reset <- is.na(value)
     if (any(reset)) {

@@ -61,6 +61,8 @@ bt
     Total Return:                      7.54%
     Max Drawdown:                      -6.50%
     Closed Trades:                     369
+    Sizing coverage (pooled):          99.87%
+    Final actual invested exposure:    94.90%
     Metric Calendar:                   US equity daily (default) (252 days/year * 1 bars/day = 252 bars/year)
 
     Economic events: NONE - supplied facts did not affect held instruments
@@ -739,6 +741,9 @@ estimated
     Total Return:                      14.20%
     Max Drawdown:                      -3.81%
     Closed Trades:                     865
+    Sizing coverage (pooled):          99.75%
+    Final actual invested exposure:    94.82%
+    Sizing intent coverage:            unavailable (raw quantity targets)
     Metric Calendar:                   US equity daily (default) (252 days/year * 1 bars/day = 252 bars/year)
 
     Economic events: MODELED - configured settlement conventions were exercised

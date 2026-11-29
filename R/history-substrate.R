@@ -300,68 +300,6 @@ ledgr_history_substrate_validate_owner <- function(substrate,
   invisible(substrate)
 }
 
-ledgr_history_substrate_for_experiment <- function(exp,
-                                                   meta = NULL,
-                                                   end = NULL,
-                                                   coverage_start = NULL) {
-  if (!inherits(exp, "ledgr_experiment")) {
-    rlang::abort(
-      "Execution-substrate preparation requires one ledgr experiment.",
-      class = c("ledgr_invalid_history_substrate", "ledgr_invalid_experiment")
-    )
-  }
-  ledgr_snapshot_ensure_handle(exp$snapshot)
-  if (is.null(meta)) meta <- ledgr_precompute_snapshot_meta(exp$snapshot)
-  if (is.null(end)) end <- meta$end
-  if (is.null(coverage_start)) coverage_start <- meta$start
-  con <- get_connection(exp$snapshot)
-  data <- ledgr_availability_provider_data(con, exp$snapshot$snapshot_id)
-  config <- ledgr_execution_provider_config(exp)
-  bars <- ledgr_precompute_fetch_bars_frame(
-    exp$snapshot, exp$universe, meta$start, end
-  )
-  clock_kind <- if (isTRUE(exp$availability$active)) {
-    "declared_sessions"
-  } else {
-    "bar_native"
-  }
-  if (identical(clock_kind, "declared_sessions")) {
-    ledgr_availability_require_coverage(
-      list(sessions = data$sessions),
-      ledgr_snapshot_bar_range(
-        con,
-        exp$snapshot$snapshot_id,
-        coverage_start,
-        end
-      )
-    )
-  }
-  axis <- if (identical(clock_kind, "declared_sessions")) {
-    ledgr_availability_calendar(
-      list(sessions = data$sessions), meta$start, end
-    )$pulses_posix
-  } else {
-    sort(unique(as.POSIXct(bars$ts_utc, tz = "UTC")))
-  }
-  if (identical(clock_kind, "bar_native")) {
-    data$sessions <- ledgr_bar_native_sessions(axis)
-  }
-  substrate <- ledgr_history_substrate(
-    bars = bars,
-    instrument_ids = exp$universe,
-    axis = axis,
-    availability_data = data,
-    availability_config = config,
-    snapshot_hash = meta$snapshot_hash,
-    source_start_utc = meta$start,
-    clock_kind = clock_kind
-  )
-  ledgr_history_substrate_require_rectangular(
-    substrate,
-    coverage_start = coverage_start
-  )
-  substrate
-}
 
 # The instant from which every availability entry point calculates feature
 # state: one rule shared by runs, sweeps, windows, explicit precompute and
@@ -419,71 +357,7 @@ ledgr_history_substrate_bind_features <- function(substrate, projection) {
   out
 }
 
-ledgr_history_substrate_bar_matrices <- function(bars,
-                                                 instrument_ids,
-                                                 axis) {
-  instrument_ids <- as.character(instrument_ids)
-  axis <- as.POSIXct(axis, tz = "UTC")
-  n_inst <- length(instrument_ids)
-  n_axis <- length(axis)
-  numeric_matrix <- function() matrix(NA_real_, nrow = n_inst, ncol = n_axis)
-  out <- list(
-    open = numeric_matrix(),
-    high = numeric_matrix(),
-    low = numeric_matrix(),
-    close = numeric_matrix(),
-    volume = numeric_matrix(),
-    observed = matrix(FALSE, nrow = n_inst, ncol = n_axis)
-  )
-  if (!is.data.frame(bars) || nrow(bars) == 0L || n_axis == 0L) {
-    return(out)
-  }
-  row <- match(as.character(bars$instrument_id), instrument_ids)
-  col <- match(as.numeric(as.POSIXct(bars$ts_utc, tz = "UTC")), as.numeric(axis))
-  keep <- !is.na(row) & !is.na(col)
-  if (!any(keep)) return(out)
-  row <- row[keep]
-  col <- col[keep]
-  linear <- row + (col - 1L) * n_inst
-  if (anyDuplicated(linear)) {
-    rlang::abort(
-      "History preparation found duplicate instrument/session bars.",
-      class = c("ledgr_history_duplicate_bar", "ledgr_invalid_snapshot")
-    )
-  }
-  assign_numeric <- function(name) {
-    value <- if (name %in% names(bars)) as.numeric(bars[[name]][keep]) else rep(NA_real_, length(row))
-    out[[name]][linear] <<- value
-  }
-  for (name in c("open", "high", "low", "close", "volume")) assign_numeric(name)
-  out$observed[linear] <- TRUE
-  out
-}
 
-# One pulse column of the bar planes. P1 reads `close` for marks, P2 binds the
-# aligned OHLCV primitives and P3/P4 fill at the next packet's OHLCV.
-ledgr_history_substrate_bar_packet <- function(substrate, pulse_idx) {
-  ledgr_history_substrate_require(substrate)
-  pulse_idx <- as.integer(pulse_idx)
-  if (length(pulse_idx) != 1L || is.na(pulse_idx) ||
-      pulse_idx < 1L || pulse_idx > length(substrate$axis)) {
-    rlang::abort(
-      "History bar pulse is outside the prepared axis.",
-      class = c("ledgr_history_outside_axis", "ledgr_invalid_args")
-    )
-  }
-  bars <- substrate$bars
-  list(
-    ts_utc = substrate$axis[[pulse_idx]],
-    instrument_id = substrate$instrument_ids,
-    open = as.numeric(bars$open[, pulse_idx]),
-    high = as.numeric(bars$high[, pulse_idx]),
-    low = as.numeric(bars$low[, pulse_idx]),
-    close = as.numeric(bars$close[, pulse_idx]),
-    volume = as.numeric(bars$volume[, pulse_idx]),
-    observed = as.logical(bars$observed[, pulse_idx])
-  )
-}
 
 ledgr_history_substrate_fold_reader <- function(substrate,
                                                 pulses_posix,
@@ -504,35 +378,15 @@ ledgr_history_substrate_fold_reader <- function(substrate,
       class = c("ledgr_history_outside_axis", "ledgr_invalid_fold_execution")
     )
   }
-  reads <- 0L
+  # The mapped columns and the history-view service (holistic A H5): the
+  # stages read the prepared planes by index, so no bar packet is built.
   list(
     pulse_columns = as.integer(pulse_columns),
-    bars = function(pulse_idx) {
-      reads <<- reads + 1L
-      pulse_idx <- as.integer(pulse_idx)
-      current <- ledgr_history_substrate_bar_packet(
-        substrate, pulse_columns[[pulse_idx]]
-      )
-      # The final pulse of a continued carry window executes at the next
-      # prepared session's open, which lies beyond the fold's own pulses.
-      next_column <- if (pulse_idx < length(pulse_columns)) {
-        pulse_columns[[pulse_idx + 1L]]
-      } else {
-        pulse_columns[[pulse_idx]] + 1L
-      }
-      next_packet <- if (next_column <= length(substrate$axis)) {
-        ledgr_history_substrate_bar_packet(substrate, next_column)
-      } else {
-        NULL
-      }
-      list(current = current, next_bar = next_packet)
-    },
     # The cutoff-bound history view P2 places on the strategy context. It
     # records only the pulse column; values are read when a strategy asks.
     view = function(pulse_idx) {
       ledgr_history_view(service, pulse_columns[[as.integer(pulse_idx)]])
-    },
-    stats = function() list(reads = reads)
+    }
   )
 }
 

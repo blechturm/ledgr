@@ -1,24 +1,31 @@
-# The adapter with its deliberate fault (Cut 20, cut review R1), sourced by
-# loop_parity.R --witness= instead of hashed_frame_adapter.R. It loads the
-# adapter, then recompiles lean_envelope_code from loop.R with one change:
-# the hashed code alone builds the lean context with .safety_state "RED"
-# instead of "GREEN" (the plain function is untouched and refused by the
-# adapter). With debug assertions on, the existing context comparison must
-# fail on it; the adapter without this file passes (hashed_frame_witness.R).
-sys.source(file.path(.lean_home, "parity", "hashed_frame_adapter.R"), envir = environment(), keep.source = FALSE)
-local({
-  lean <- parent.env(environment())
-  from <- "state = lean_strategy_view(strategy_state), .safety_state = \"GREEN\""
-  to <- "state = lean_strategy_view(strategy_state), .safety_state = \"RED\""
-  x <- readLines(file.path(lean$.lean_home, "loop.R"))
-  if (sum(grepl(from, x, fixed = TRUE)) != 1L) stop("adapter fault: anchor not found once", call. = FALSE)
-  ex <- parse(text = sub(from, to, x, fixed = TRUE), keep.source = FALSE)
-  hit <- Filter(function(e) is.call(e) && identical(e[[1L]], as.name("<-")) &&
-                  identical(e[[2L]], as.name("lean_fold_envelope_plain")), as.list(ex))
-  if (length(hit) != 1L) stop("adapter fault: lean_fold_envelope_plain not found once", call. = FALSE)
-  op <- options(topLevelEnvironment = NULL)
-  on.exit(options(op))
-  # The function expression's body, compiled against the lean environment as loop.R does.
-  lean$lean_envelope_code <- compiler::compile(hit[[1L]][[3L]][[3L]], env = lean)
-  lean$lean_entry$adapter_fault <- TRUE
-})
+# The adapter's deliberate fault (Cut 20, cut review R1; rehosted on the
+# installed package at the switch by LDG-3292), sourced by
+# hashed_frame_adapter.R for its fault modes. It compiles a copy of the
+# installed plain body, in the package's compile form, with one change in the
+# compiled code only: the fold's equity record claims one row more than it
+# holds (n = n_eq + 1L). With debug on, the retained equity-carrier assertion
+# (ledgr_carrier_new, LR-17) refuses it; with debug off it does not run.
+# (The pre-switch fault, `.safety_state` "RED" in the lean context, was
+# caught by the lean-versus-pin context comparison, which the switch
+# deleted.)
+adapter_fault_signal <- "Invalid internal equity: `n` is not a used-row count within the capacity."
+adapter_faulty_code <- function(ns) {
+  old <- str2lang(paste("equity <- list(ts = eq$ts[seq_len(n_eq)], cash = eq$cash[seq_len(n_eq)],",
+    "positions_value = eq$positions_value[seq_len(n_eq)], realized_pnl = eq$realized_pnl[seq_len(n_eq)],",
+    "cost_basis = eq$cost_basis[seq_len(n_eq)], n = n_eq)"))
+  new <- old
+  new[[3L]]$n <- quote(n_eq + 1L)
+  hits <- 0L
+  edit <- function(x) {
+    if (identical(x, old)) { hits <<- hits + 1L; return(new) }
+    if (is.call(x)) for (k in seq_along(x)) {
+      if (is.null(x[[k]]) || (is.symbol(x[[k]]) && !nzchar(as.character(x[[k]])))) next
+      x[[k]] <- edit(x[[k]])
+    }
+    x
+  }
+  b <- edit(body(ns$ledgr_fold_envelope_plain))
+  if (hits != 1L) stop("adapter fault: the equity record was found ", hits, " times", call. = FALSE)
+  if (exists("ledgr_fold_envelope_compile", envir = ns, inherits = FALSE)) ns$ledgr_fold_envelope_compile(b)
+  else compiler::compile(b, env = environment(ns$ledgr_fold_envelope_plain))
+}

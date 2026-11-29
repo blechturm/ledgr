@@ -314,15 +314,14 @@ availability_plan <- function(ids, current, target, price, cash, blocked = chara
   n <- length(ids)
   restricted <- ids %in% blocked
   view <- ledgr:::ledgr_carrier_segments(n, which(restricted), rep(5L, sum(restricted)))
-  ledgr:::ledgr_fold_build_availability_pulse_plan(
+  ledgr:::ledgr_plan_pulse(
     context_pos = seq_len(n), target_qty = target, position = current, actionable_k = seq_len(n),
     member = rep(TRUE, n),
-    execution = list(exec_ts = 1577923200, has_next = TRUE, open = price, high = price, low = price,
-      close = price, volume = rep(1, n)),
+    exec_ts = 1577923200, next_open = price,
     execution_view = list(member = rep(TRUE, n), restricted = restricted, reason_offset = view$offset,
       reason_count = view$count, reason_code = view$code),
     epoch_valid = TRUE,
-    cost_resolver = function(side, qty, open) list(price = open, fee = numeric(length(open))),
+    cost_resolver = ledgr:::ledgr_cost_resolver_from_model(ledgr_cost_zero(), price_round_digits = 16L),
     cash = cash,
     instrument_ids = ids
   )
@@ -944,16 +943,42 @@ testthat::test_that("[LTB-0282] availability exception stages retain baseline la
     valuation_policy = ledgr_valuation_stale(1),
     cost_model = ledgr_cost_zero()
   )
+  # Seam seed v3 Section 7.2 R009: the fold's one context builder,
+  # ledgr_pulse_context_build (S1), raises the test-only context fault on its
+  # first call inside an active P2 window (S2 p2_decide). The fault comes
+  # before live$cur_stage becomes "strategy", so the stored stage stays
+  # "valuation". Builder calls outside the fold window are not counted.
+  original_build <- ledgr:::ledgr_pulse_context_build
+  in_p2 <- FALSE
+  fold_builds <- 0L
+  rec <- ledgr_test_fold_probe(wrap = list(p2_decide = list(
+    enter = function(ev) in_p2 <<- TRUE,
+    exit = function(ev, value) {
+      in_p2 <<- FALSE
+      value
+    }
+  )))
   testthat::expect_error(
     testthat::with_mocked_bindings(
       ledgr_run(hold_experiment, run_id = "p2-context-stage"),
-      ledgr_update_pulse_context_helpers = function(...) {
-        rlang::abort("injected context failure", class = "ledgr_test_context_failure")
+      ledgr_pulse_context_build = function(...) {
+        if (in_p2) {
+          fold_builds <<- fold_builds + 1L
+          rlang::abort("injected context failure", class = "ledgr_test_context_failure")
+        }
+        original_build(...)
       },
       .package = "ledgr"
     ),
     class = "ledgr_test_context_failure"
   )
+  ledgr_test_probe_check(rec, fired = "p2_decide", counts = c(p2_decide = 1L))
+  # Builder calls in the active fold through the fault equal the decided
+  # pulses reached.
+  testthat::expect_identical(fold_builds, length(ledgr_test_probe_events(rec, "p2_decide", "enter")))
+  p2_errors <- ledgr_test_probe_events(rec, "p2_decide", "error")
+  testthat::expect_length(p2_errors, 1L)
+  testthat::expect_true("ledgr_test_context_failure" %in% p2_errors[[1L]]$error$class)
 
   state_experiment <- ledgr_experiment(opening = ledgr_opening(cash = 100000),
     snapshot,
@@ -1069,33 +1094,16 @@ testthat::test_that("prepared valuation and linear event growth coexist in one e
     opening = ledgr_opening(cash = 1000)
   )
 
-  original_handler <- ledgr:::ledgr_output_handler
-  original_capacity <- ledgr:::ledgr_event_buffer_next_capacity
+  # Seam seed v3 Section 7.2 R010: the fold's run-long fill record starts at
+  # capacity 2 (S2 envelope replace of fcap) and its growths are counted on
+  # the grow closure (S2 wrap; calls whose record is the fill record).
   growths <- 0L
-  testthat::local_mocked_bindings(
-    ledgr_output_handler = function(sink,
-                                    .event_initial_capacity = 1024L) {
-      original_handler(
-        sink,
-        .event_initial_capacity = 2L
-      )
-    },
-    ledgr_event_buffer_next_capacity = function(current_capacity,
-                                                 required,
-                                                 max_events,
-                                                 initial_capacity) {
-      next_capacity <- original_capacity(
-        current_capacity,
-        required,
-        max_events,
-        initial_capacity
-      )
-      if (current_capacity > 0L && next_capacity > current_capacity) {
-        growths <<- growths + 1L
-      }
-      next_capacity
-    },
-    .package = "ledgr"
+  rec <- ledgr_test_fold_probe(
+    replace = list(list(id = "fcap", where = "<envelope>", old = quote(fcap <- 1024L), new = quote(fcap <- 2L))),
+    wrap = list(grow = list(exit = function(ev, value) {
+      if ("evseq" %in% names(value)) growths <<- growths + 1L
+      value
+    }))
   )
 
   bt <- ledgr_run(experiment, run_id = "combined-linear-corrections")
@@ -1107,6 +1115,7 @@ testthat::test_that("prepared valuation and linear event growth coexist in one e
     "terminal_settlement_unsupported"
   )
   testthat::expect_gte(growths, 2L)
+  ledgr_test_probe_check(rec, fired = c("fcap", "grow"), counts = c(fcap = 1L))
   fills <- stored$events[stored$events$event_type == "FILL", , drop = FALSE]
   testthat::expect_equal(nrow(fills), 5L)
   testthat::expect_true(all(fills$fee == 0.5))

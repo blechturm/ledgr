@@ -1,0 +1,5 @@
+"scenario","debug","status","verdict","detail"
+"positive","1",0,"OK","C:/Users/maxth/ledgr-wt/cut28-lib-final/ledgr | NA"
+"origin_value","1",1,"OK","C:/elsewhere/ledgr; C:/Users/maxth/ledgr-wt/cut28-lib-final/ledgr | a worker's ledgr origin is C:/elsewhere/ledgr, not the parent's C:/Users/maxth/ledgr-wt/cut28-lib-final/ledgr"
+"debug_value","1",1,"OK","C:/Users/maxth/ledgr-wt/cut28-lib-final/ledgr | a worker's debug mode is not the parent's (TRUE)"
+"other_lib","1",1,"OK","C:/Users/maxth/ledgr-wt/cut28-lib-o1/ledgr | a worker's ledgr origin is C:/Users/maxth/ledgr-wt/cut28-lib-o1/ledgr, not the parent's C:/Users/maxth/ledgr-wt/cut28-lib-final/ledgr"

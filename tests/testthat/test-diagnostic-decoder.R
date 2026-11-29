@@ -27,12 +27,19 @@ testthat::test_that("[LTB-0554] logical diagnostics own every production read", 
     run_id = "decoder-boundary"
   )
   on.exit(close(bt), add = TRUE)
+  # LDG-3291 row R024 (seam seed v3 Section 7.1, S1): the fold certifies a
+  # decision cell and its fill through ledgr_marks_clean() (P4); the mock
+  # returns the real result with every element FALSE, so every decision cell
+  # and fill is explicit. The old ledgr_diagnostic_clean_fill/_hold mocks go
+  # with the old fold. The block asserts its mock ran.
+  original_marks_clean <- ledgr:::ledgr_marks_clean
+  marks_clean_calls <- 0L
   testthat::local_mocked_bindings(
-    ledgr_diagnostic_clean_fill = function(decision, risk, fill, fill_reason) {
-      rep(FALSE, length(fill$k))
-    },
-    ledgr_diagnostic_clean_hold = function(decision, risk, excluded_k = integer()) {
-      rep(FALSE, decision$n)
+    ledgr_marks_clean = function(...) {
+      marks_clean_calls <<- marks_clean_calls + 1L
+      clean <- original_marks_clean(...)
+      clean[] <- FALSE
+      clean
     },
     .package = "ledgr"
   )
@@ -46,6 +53,7 @@ testthat::test_that("[LTB-0554] logical diagnostics own every production read", 
     run_id = "decoder-all-explicit"
   )
   on.exit(close(bt_explicit), add = TRUE)
+  testthat::expect_gt(marks_clean_calls, 0L)
   calls_after_run <- calls$n
 
   opened <- ledgr:::ledgr_backtest_read_connection(bt)
@@ -217,50 +225,44 @@ testthat::test_that("[LTB-0554] logical diagnostics own every production read", 
     any(grepl("run_diagnostics", readLines(path, warn = FALSE), fixed = TRUE))
   }, logical(1))
   readers <- sort(basename(r_files[hits]), method = "radix")
+  # Row R024 (Cut 28 gate): the census is the post-switch file list; the fold
+  # engine's diagnostic writes moved from fold-engine.R to fold-loop.R.
   testthat::expect_identical(
     readers,
     sort(c(
       "availability-diagnostic-writer.R", "availability-results.R",
       "db-schema-current.R",
       "diagnostic-codec.R", "diagnostic-decoder.R",
-      "fold-engine.R", "output-handler.R",
+      "fold-loop.R", "output-handler.R",
       "run-resume.R"
     ), method = "radix")
   )
 })
 
 testthat::test_that("[LTB-0556] implicit certification is exact and missing-safe", {
-  decision <- ledgr:::ledgr_fold_diagnostic_segment(list(
-    n = 1L,
-    instrument_id = "AAA",
-    stage = "decision",
-    outcome = "recorded",
-    reason_code = "decision_recorded",
-    reasons = "decision_recorded",
-    target = 1,
-    quantity = 0,
-    price = 10,
-    mark_source = "current_close",
-    mark_age = 0L,
-    target_before_risk = 1,
-    target_after_risk = 1,
-    position_before = 0,
-    position_after = 0
-  ), as.POSIXct("2020-01-01", tz = "UTC"))
-  fill <- list(
-    k = 1L, position_before = 0, planned_position_after = 1,
-    qty = 1, price = 11, exec_ts = as.numeric(as.POSIXct("2020-01-02", tz = "UTC"))
-  )
-  reason <- list(reason = "", reasons = "")
-  testthat::expect_true(ledgr:::ledgr_diagnostic_clean_fill(decision, NULL, fill, reason))
-  changed <- decision
-  changed$target_after_risk <- 1 + 1e-12
-  testthat::expect_false(ledgr:::ledgr_diagnostic_clean_fill(changed, NULL, fill, reason))
-  missing <- decision
-  missing$target_after_risk <- NA_real_
-  clean <- ledgr:::ledgr_diagnostic_clean_fill(missing, NULL, fill, reason)
-  clean[is.na(clean)] <- FALSE
-  testthat::expect_false(clean)
+  # LDG-3291 row R025, direct half (seam seed v3 Section 7.1; LR-23): the
+  # certification rule is ledgr_marks_clean(), called with decision-cell
+  # fields built here (ledgr_fold_diagnostic_segment() and
+  # ledgr_diagnostic_clean_fill() are deleted with the old fold). A cell is
+  # clean only on a current-close mark of age exactly 0 with the plain
+  # decision reason and no risk row; the exact (1e-12) and missing controls
+  # stay.
+  cell <- list(mark = 10, source = "current_close", age = 0L,
+               reason = "decision_recorded", reasons = "decision_recorded")
+  testthat::expect_true(ledgr:::ledgr_marks_clean(cell, 10, "AAA", character()))
+  changed <- cell
+  changed$age <- 0 + 1e-12
+  testthat::expect_false(ledgr:::ledgr_marks_clean(changed, 10, "AAA", character()))
+  missing <- cell
+  missing$age <- NA_integer_
+  testthat::expect_false(ledgr:::ledgr_marks_clean(missing, 10, "AAA", character()))
+  missing <- cell
+  missing$mark <- NA_real_
+  testthat::expect_false(ledgr:::ledgr_marks_clean(missing, 10, "AAA", character()))
+  # With no marks a cell's close is the current close: a missing close is
+  # not clean.
+  testthat::expect_identical(ledgr:::ledgr_marks_clean(NULL, c(10, NA_real_), c("AAA", "BBB"), character()),
+                             c(TRUE, FALSE))
 
   bars <- data.frame(
     ts_utc = as.POSIXct("2020-01-01", tz = "UTC") + 86400 * 0:2,
@@ -273,22 +275,36 @@ testthat::test_that("[LTB-0556] implicit certification is exact and missing-safe
   )
   snapshot <- ledgr_snapshot_from_df(bars)
   on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
+  # Order half (seam seed v3 Section 7.2, S1): a wrapping mock of
+  # ledgr_marks_clean() records "certified" and asserts the pulse's strategy
+  # call has happened (the strategy below sets the flag); a wrapping mock of
+  # ledgr_fold_diagnostic_writer() records "expanded" on its writer's
+  # append_block() and append_implicit(). The ledgr_diagnostic_clean_hold
+  # and ledgr_fold_staging_add_residual mocks go with the old fold.
   order_witness <- new.env(parent = emptyenv())
   order_witness$p2 <- FALSE
-  order_witness$certified <- 0L
-  order_witness$expanded <- 0L
-  original_clean_hold <- ledgr:::ledgr_diagnostic_clean_hold
-  original_add_residual <- ledgr:::ledgr_fold_staging_add_residual
+  order_witness$events <- character()
+  original_marks_clean <- ledgr:::ledgr_marks_clean
+  original_writer <- ledgr:::ledgr_fold_diagnostic_writer
   testthat::local_mocked_bindings(
-    ledgr_diagnostic_clean_hold = function(...) {
+    ledgr_marks_clean = function(...) {
       testthat::expect_true(order_witness$p2)
-      order_witness$certified <- order_witness$certified + 1L
-      original_clean_hold(...)
+      order_witness$events <- c(order_witness$events, "certified")
+      original_marks_clean(...)
     },
-    ledgr_fold_staging_add_residual = function(...) {
-      testthat::expect_gt(order_witness$certified, 0L)
-      order_witness$expanded <- order_witness$expanded + 1L
-      original_add_residual(...)
+    ledgr_fold_diagnostic_writer = function(...) {
+      writer <- original_writer(...)
+      append_block <- writer$append_block
+      append_implicit <- writer$append_implicit
+      writer$append_block <- function(...) {
+        order_witness$events <- c(order_witness$events, "expanded")
+        append_block(...)
+      }
+      writer$append_implicit <- function(...) {
+        order_witness$events <- c(order_witness$events, "expanded")
+        append_implicit(...)
+      }
+      writer
     },
     .package = "ledgr"
   )
@@ -306,8 +322,13 @@ testthat::test_that("[LTB-0556] implicit certification is exact and missing-safe
     cost_model = ledgr_cost_zero()
   ), run_id = "certify-before-expand")
   on.exit(close(bt), add = TRUE)
-  testthat::expect_gt(order_witness$certified, 0L)
-  testthat::expect_gt(order_witness$expanded, 0L)
+  certified <- which(order_witness$events == "certified")
+  expanded <- which(order_witness$events == "expanded")
+  testthat::expect_gt(length(certified), 0L)
+  testthat::expect_gt(length(expanded), 0L)
+  # Every certification precedes the first expansion, one per pulse.
+  testthat::expect_lt(max(certified), min(expanded))
+  testthat::expect_identical(length(certified), length(unique(bars$ts_utc)))
 })
 
 testthat::test_that("[LTB-0557] registered nonterminal runs publish empty evidence", {

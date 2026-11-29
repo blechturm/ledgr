@@ -131,7 +131,7 @@ testthat::test_that("ledgr_run_info returns printable diagnostics and tolerates 
   testthat::expect_identical(info$run_id, "info-run")
   testthat::expect_identical(info$status, "DONE")
   testthat::expect_identical(info$telemetry_missing, FALSE)
-  testthat::expect_identical(info$execution_mode, "audit_log")
+  testthat::expect_false("execution_mode" %in% names(info))
   testthat::expect_true(is.finite(info$elapsed_sec))
   testthat::expect_match(info$strategy_source_hash, "^[0-9a-f]{64}$")
   testthat::expect_true("config_json" %in% names(info))

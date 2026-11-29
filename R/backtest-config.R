@@ -80,6 +80,45 @@ ledgr_strategy_spec <- function(strategy) {
   )
 }
 
+# Retired run controls (rules ledger LR-12, LR-20, LR-27): ledgr has one
+# execution path, one write path and no sampled fold telemetry. A retired key
+# is refused by name wherever a caller can supply it, also when its value is
+# NULL; it is never dropped silently.
+ledgr_retired_control_keys <- c(
+  "execution_mode", "event_mode", "db_live", "checkpoint_every", "telemetry_stride"
+)
+
+ledgr_refuse_retired_controls <- function(keys, where) {
+  retired <- intersect(as.character(keys), ledgr_retired_control_keys)
+  if (length(retired) > 0L) {
+    rlang::abort(
+      sprintf(
+        "%s %s retired and no longer accepted (%s); ledgr runs one execution and write path. Remove %s.",
+        paste0("`", retired, "`", collapse = ", "),
+        if (length(retired) == 1L) "is" else "are",
+        where,
+        if (length(retired) == 1L) "it" else "them"
+      ),
+      class = c("ledgr_retired_control", "ledgr_invalid_args")
+    )
+  }
+  invisible(TRUE)
+}
+
+# `...` of an entry that takes no further arguments: a retired control key is
+# refused by name, any other argument as unused.
+ledgr_refuse_dots <- function(dot_names, n, fn) {
+  if (n == 0L) return(invisible(TRUE))
+  if (is.null(dot_names)) dot_names <- rep("", n)
+  ledgr_refuse_retired_controls(dot_names, sprintf("supplied to %s", fn))
+  shown <- ifelse(nzchar(dot_names), paste0("`", dot_names, "`"), "an unnamed argument")
+  rlang::abort(
+    # Base R's wording for an unused argument, as before `...` was added.
+    sprintf("unused argument%s in %s: %s.", if (n == 1L) "" else "s", fn, paste(shown, collapse = ", ")),
+    class = "ledgr_invalid_args"
+  )
+}
+
 ledgr_config <- function(snapshot,
                          universe,
                          strategy,
@@ -89,8 +128,6 @@ ledgr_config <- function(snapshot,
                          feature_params = list(),
                          alias_map = NULL,
                          alias_identity_map = NULL,
-                         execution_mode = "audit_log",
-                         checkpoint_every = 10000L,
                          timing_model = ledgr_timing_next_open(),
                          cost_model_hash = NULL,
                          cost_plan_json = NULL,
@@ -109,7 +146,10 @@ ledgr_config <- function(snapshot,
                           history_policy = ledgr_history_policy(),
                           strategy_state = ledgr_strategy_state_normalize(),
                           price_basis = ledgr_snapshot_execution_price_basis(snapshot),
-                          snapshot_hash = ledgr_snapshot_stored_hash(snapshot)) {
+                          snapshot_hash = ledgr_snapshot_stored_hash(snapshot),
+                         ...) {
+  ledgr_refuse_dots(...names(), ...length(), "ledgr_config()")
+  if (is.list(control)) ledgr_refuse_retired_controls(names(control), "in `control`")
   if (!inherits(snapshot, "ledgr_snapshot")) {
     rlang::abort("`snapshot` must be a ledgr_snapshot object.", class = "ledgr_invalid_args")
   }
@@ -130,16 +170,6 @@ ledgr_config <- function(snapshot,
     )
   }
   features <- ledgr_flatten_feature_list(features, context = "`features`")
-  if (!is.character(execution_mode) || length(execution_mode) != 1 || is.na(execution_mode) || !nzchar(execution_mode)) {
-    rlang::abort("`execution_mode` must be a non-empty character scalar.", class = "ledgr_invalid_args")
-  }
-  if (!execution_mode %in% c("db_live", "audit_log")) {
-    rlang::abort("`execution_mode` must be \"db_live\" or \"audit_log\".", class = "ledgr_invalid_args")
-  }
-  if (!is.numeric(checkpoint_every) || length(checkpoint_every) != 1 || is.na(checkpoint_every) ||
-      !is.finite(checkpoint_every) || checkpoint_every < 1 || (checkpoint_every %% 1) != 0) {
-    rlang::abort("`checkpoint_every` must be an integer >= 1.", class = "ledgr_invalid_args")
-  }
   if (!is.list(control)) {
     rlang::abort("`control` must be a list.", class = "ledgr_invalid_args")
   }
@@ -151,23 +181,6 @@ ledgr_config <- function(snapshot,
   # Experiments pass the basis they already read, so the snapshot is not reopened.
   force(price_basis)
   force(snapshot_hash)
-
-  if (!is.null(control$execution_mode)) {
-    execution_mode <- control$execution_mode
-    if (!is.character(execution_mode) || length(execution_mode) != 1 || is.na(execution_mode) || !nzchar(execution_mode)) {
-      rlang::abort("control$execution_mode must be a non-empty character scalar.", class = "ledgr_invalid_args")
-    }
-    if (!execution_mode %in% c("db_live", "audit_log")) {
-      rlang::abort("control$execution_mode must be \"db_live\" or \"audit_log\".", class = "ledgr_invalid_args")
-    }
-  }
-  if (!is.null(control$checkpoint_every)) {
-    checkpoint_every <- control$checkpoint_every
-    if (!is.numeric(checkpoint_every) || length(checkpoint_every) != 1 || is.na(checkpoint_every) ||
-        !is.finite(checkpoint_every) || checkpoint_every < 1 || (checkpoint_every %% 1) != 0) {
-      rlang::abort("control$checkpoint_every must be an integer >= 1.", class = "ledgr_invalid_args")
-    }
-  }
 
   timing_model <- ledgr_experiment_normalize_timing_model(timing_model)
   cost_identity <- ledgr_config_cost_identity(cost_model_hash, cost_plan_json)
@@ -188,8 +201,6 @@ ledgr_config <- function(snapshot,
   engine <- list(
     seed = seed,
     tz = "UTC",
-    execution_mode = execution_mode,
-    checkpoint_every = as.integer(checkpoint_every),
     control = control
   )
   # A seeded run records the pulse-seed rule it ran under; an unseeded

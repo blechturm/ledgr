@@ -91,11 +91,15 @@ single_run
 #>
 #> Run ID:                            quickstart_run
 #> Period:                            2019-01-01 to 2019-06-28
+#> Execution Clock:                   bar_native
 #> Opening Cash:                      $10000.00
 #> Final Equity:                      $10041.77
 #> Total Return:                      0.42%
 #> Max Drawdown:                      -0.50%
 #> Closed Trades:                     12
+#> Sizing coverage (pooled):          N/A
+#> Final actual invested exposure:    0.00%
+#> Sizing intent coverage:            unavailable (raw quantity targets)
 #> Metric Calendar:                   US equity daily (default) (252 days/year * 1 bars/day = 252 bars/year)
 #>
 #> Economic events: NOT SUPPLIED - returns may omit distributions
@@ -159,7 +163,7 @@ candidate
 #> Candidate ID:     strategy_7ccbbefd14d1
 #> Status:           DONE
 #> Execution seed:   603352633
-#> Strategy:         89fb9e6adb02
+#> Strategy:         cc83c7e600af
 #> Snapshot hash:    1f315cc620d0849849114d32cb44b042ec567f9512db99ad802c4ac89efe3a43
 #> Feature-set hash: 790156753ee13f87911742cd1a70cfcf05124271e95c0f352b4ca10370601860
 #> Evaluation scope: exploratory
@@ -186,11 +190,15 @@ promoted
 #>
 #> Run ID:                            quickstart_promoted
 #> Period:                            2019-01-01 to 2019-06-28
+#> Execution Clock:                   bar_native
 #> Opening Cash:                      $10000.00
 #> Final Equity:                      $10052.86
 #> Total Return:                      0.53%
 #> Max Drawdown:                      -0.53%
 #> Closed Trades:                     11
+#> Sizing coverage (pooled):          N/A
+#> Final actual invested exposure:    0.00%
+#> Sizing intent coverage:            unavailable (raw quantity targets)
 #> Metric Calendar:                   US equity daily (default) (252 days/year * 1 bars/day = 252 bars/year)
 #>
 #> Economic events: NOT SUPPLIED - returns may omit distributions

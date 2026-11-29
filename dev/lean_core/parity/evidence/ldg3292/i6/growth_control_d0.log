@@ -1,0 +1,13 @@
+ check          ok   
+ growth          TRUE
+ final_capacity  TRUE
+ used_prefix     TRUE
+ ordering        TRUE
+ against_pin    FALSE
+ detail                                                                                           
+ 5 growths: 64 > 128 > 256 > 512 > 1024 > 2048                                                    
+ used 1600 of 2048 (initial 64)                                                                   
+ columns 2048 long, prefix 1600, sum(hd_nrej) 1600, 448 unused rows all NA: TRUE                  
+ pulse-ordered TRUE; early before affordability in 200 of 200 pulses; early 58, affordability 1542
+ pin no_fill rows 1600, prefix 1600; differing fields: instrument_id, price (first at row 63)     
+GROWTH CONTROL CAUGHT

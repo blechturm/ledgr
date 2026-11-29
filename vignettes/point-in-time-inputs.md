@@ -402,7 +402,7 @@ are different scopes.
 
 <div class="ledgr-diagram ledgr-input-entities">
 
-``` mermaid
+```mermaid
 erDiagram
   SNAPSHOT ||--o{ INSTRUMENT : contains
   INSTRUMENT ||--o{ BAR : observed_as

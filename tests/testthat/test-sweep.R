@@ -232,16 +232,10 @@ testthat::test_that("inline accounting summary matches reconstruction with openi
     cost_basis = c(AAA = 10)
   )
   # LDG-3168 (category 1): the equity facts are rows of a typed equity
-  # record, handed to the inline summary as the fold's frozen prefix.
-  equity <- ledgr:::ledgr_fold_equity_record(2L)
-  equity <- ledgr:::ledgr_fold_equity_append(
-    equity,
-    ts = pulses[[1L]],
-    cash = 1000,
-    positions_value = 20,
-    realized_pnl = lot_state$realized_pnl,
-    cost_basis = lot_state$total_cost_basis
-  )
+  # record, handed to the inline summary as the fold's frozen prefix. Cut 28:
+  # the two rows are built directly as the equity carrier the fold returns.
+  realized_1 <- lot_state$realized_pnl
+  cost_basis_1 <- lot_state$total_cost_basis
 
   # LDG-3166 (design note Section 5, category 1): a one-row typed fill.
   fill <- ledgr_test_next_open_fill(
@@ -261,14 +255,14 @@ testthat::test_that("inline accounting summary matches reconstruction with openi
   write_res <- handler$write_fill_events(fill$fill, fill$i, fill$instrument_id, 2L)
   handler$record_accounting_fact(write_res, lot_res$applied)
   handler$flush_pulse_events()
-  equity <- ledgr:::ledgr_fold_equity_append(
-    equity,
-    ts = pulses[[2L]],
-    cash = 1000 + write_res$cash_delta,
-    positions_value = -12,
-    realized_pnl = lot_state$realized_pnl,
-    cost_basis = lot_state$total_cost_basis
-  )
+  equity <- ledgr:::ledgr_carrier_new(list(
+    ts = as.numeric(pulses),
+    cash = c(1000, 1000 + write_res$cash_delta),
+    positions_value = c(20, -12),
+    realized_pnl = c(realized_1, lot_state$realized_pnl),
+    cost_basis = c(cost_basis_1, lot_state$total_cost_basis),
+    n = 2L
+  ), "equity", NA_integer_)
 
   events <- handler$typed_events()
   close_mat <- matrix(c(10, 12), nrow = 1L, dimnames = list("AAA", NULL))
@@ -282,7 +276,7 @@ testthat::test_that("inline accounting summary matches reconstruction with openi
     run_id = run_id,
     metric_kernel = metric_kernel
   )
-  inline <- handler$inline_summary(run_id, metric_kernel, ledgr:::ledgr_fold_equity_prefix(equity))
+  inline <- handler$inline_summary(run_id, metric_kernel, equity)
 
   testthat::expect_equal(inline$equity, reconstructed$equity)
   testthat::expect_equal(inline$fills, reconstructed$fills)
@@ -294,8 +288,11 @@ testthat::test_that("inline accounting summary matches reconstruction with openi
   testthat::expect_equal(inline$fills$qty, c(2, 1))
 })
 
+# LR-25: the compiled selector is inert until WS14 (both selectors run the R
+# lot kernel), so this block witnesses that the selector is accepted, recorded
+# and admission-checked and equals the R path; it exercises no compiled arm.
 # ledgr-test-profile: heavy_protocol
-testthat::test_that("sweep public compiled accounting opt-in dispatches spot FIFO path", {
+testthat::test_that("sweep public compiled accounting selector is accepted, recorded and admission-checked, and equals the R path", {
   db_path <- tempfile(fileext = ".duckdb")
   on.exit(unlink(db_path), add = TRUE)
   pulses <- as.POSIXct("2020-01-01", tz = "UTC") + 86400 * 0:3
@@ -360,6 +357,8 @@ testthat::test_that("sweep public compiled accounting opt-in dispatches spot FIF
   )
 })
 
+# LR-25: while the compiled selector is inert (until WS14) the compared arms
+# coincide; the block is kept as a selector and admission witness.
 # ledgr-test-profile: heavy_protocol
 testthat::test_that("sweep public compiled accounting preserves risk parity", {
   snapshot <- ledgr_snapshot_from_df(ledgr_sweep_test_bars())

@@ -105,15 +105,15 @@ ledgr_run_list(snapshot)
 ```
 
     # ledgr run list
-    # A tibble: 2 x 11
+    # A tibble: 2 x 10
       run_id       label tags  status final_equity total_return complete_performance
       <chr>        <chr> <chr> <chr>         <dbl> <chr>        <lgl>
-    1 trend_qty_5  <NA>  <NA>  DONE         10042. +0.4%        NA
-    2 trend_qty_15 <NA>  <NA>  DONE         10125. +1.3%        NA
-      achieved_end_utc valuation_state execution_mode reproducibility_level
-      <dttm>           <chr>           <chr>          <chr>
-    1 NA               <NA>            audit_log      tier_1
-    2 NA               <NA>            audit_log      tier_1
+    1 trend_qty_5  <NA>  <NA>  DONE         10042. +0.4%        TRUE
+    2 trend_qty_15 <NA>  <NA>  DONE         10125. +1.3%        TRUE
+      achieved_end_utc    valuation_state reproducibility_level
+      <dttm>              <chr>           <chr>
+    1 2019-06-28 00:00:00 current         tier_1
+    2 2019-06-28 00:00:00 current         tier_1
 
     # i 2 runs attempted: 2 done, 0 incomplete, 0 failed.
     # i INCOMPLETE metrics describe the achieved prefix only.
@@ -138,19 +138,15 @@ ledgr_run_list(snapshot)
 ```
 
     # ledgr run list
-    # A tibble: 2 x 11
+    # A tibble: 2 x 10
       run_id       label             tags               status final_equity total_return
       <chr>        <chr>             <chr>              <chr>         <dbl> <chr>
     1 trend_qty_5  Baseline quantity baseline, trend    DONE         10042. +0.4%
     2 trend_qty_15 <NA>              larger-size, trend DONE         10125. +1.3%
-      complete_performance achieved_end_utc valuation_state execution_mode
-      <lgl>                <dttm>           <chr>           <chr>
-    1 NA                   NA               <NA>            audit_log
-    2 NA                   NA               <NA>            audit_log
-      reproducibility_level
-      <chr>
-    1 tier_1
-    2 tier_1
+      complete_performance achieved_end_utc    valuation_state reproducibility_level
+      <lgl>                <dttm>              <chr>           <chr>
+    1 TRUE                 2019-06-28 00:00:00 current         tier_1
+    2 TRUE                 2019-06-28 00:00:00 current         tier_1
 
     # i 2 runs attempted: 2 done, 0 incomplete, 0 failed.
     # i INCOMPLETE metrics describe the achieved prefix only.
@@ -166,14 +162,14 @@ convert to a tibble and select the columns you want.
 ``` r
 ledgr_run_list(snapshot) |>
   as_tibble() |>
-  select(run_id, label, tags, status, final_equity, execution_mode)
+  select(run_id, label, tags, status, final_equity, pulse_count)
 ```
 
     # A tibble: 2 x 6
-      run_id       label             tags               status final_equity execution_mode
-      <chr>        <chr>             <chr>              <chr>         <dbl> <chr>
-    1 trend_qty_5  Baseline quantity baseline, trend    DONE         10042. audit_log
-    2 trend_qty_15 <NA>              larger-size, trend DONE         10125. audit_log
+      run_id       label             tags               status final_equity pulse_count
+      <chr>        <chr>             <chr>              <chr>         <dbl>       <int>
+    1 trend_qty_5  Baseline quantity baseline, trend    DONE         10042.         129
+    2 trend_qty_15 <NA>              larger-size, trend DONE         10125.         129
 
 ## Inspect And Compare
 
@@ -190,24 +186,34 @@ info
     Status:           DONE
     Archived:         FALSE
     Tags:             baseline, trend
+
+    Completion Evidence:
+      Status:           DONE
+      Requested Window: 2019-01-01T00:00:00Z to 2019-06-28T00:00:00Z
+      Achieved Window:  2019-01-01T00:00:00Z to 2019-06-28T00:00:00Z
+      Stop Reason:      none
+      Last Fully Valued: 2019-06-28T00:00:00Z
+      Last Executed:    2019-06-05T00:00:00Z
+      Performance:       complete
+      Affected IDs:      none recorded
+
     Snapshot:         store_demo_snapshot
     Snapshot Hash:    1f315cc620d0849849114d32cb44b042ec567f9512db99ad802c4ac89efe3a43
     Feature Set Hash: 790156753ee13f87911742cd1a70cfcf05124271e95c0f352b4ca10370601860
     Risk Chain Hash:  71863d276abfadf01e5451b8feb3ae38690b42c350db22b2740bf990358c0a11
-    Config Hash:      1909d4e5ecf028b692d41d85bee64ea4e5a1bf880aee5afb3d485b733f5caf99
-    Strategy Hash:    2e232e77ee059fecf01d125877ea3b9bca61e6a484825fd059ddd3d50985f3fc
+    Config Hash:      5ddda9dfa29268b1e101c3cdc3fbf266e397da45f87c1cea9260158a5944ceb3
+    Strategy Hash:    9a45781308ca40a59b51ee10b4a4039f520322cc511b5dfa3e11ba34b5fb5b87
     Params Hash:      69e7ad01d1e85237d7f1593f9505f7c45d29bb55766b05abe6c067f0324ba47e
     Reproducibility:  tier_1
-    Execution Mode:   audit_log
     Fill Timing:      dense_bar_timestamp
     Timing Version:   N/A
-    Elapsed Sec:      1.060
+    Elapsed Sec:      1.770
 
-`ledgr_run_info()` is the detailed metadata view. It includes execution
-mode, compact telemetry, status, identity hashes, and reproducibility
-tier. The hashes identify every input and are the same whenever the same
-inputs run; `Elapsed Sec` describes how this execution went on this
-machine and can differ between otherwise identical runs.
+`ledgr_run_info()` is the detailed metadata view. It includes compact
+telemetry, status, identity hashes, and reproducibility tier. The hashes
+identify every input and are the same whenever the same inputs run;
+`Elapsed Sec` describes how this execution went on this machine and can
+differ between otherwise identical runs.
 
 Useful fields include:
 
@@ -218,7 +224,7 @@ Useful fields include:
 | `strategy_source_hash`, `strategy_params_hash`, `config_hash` | strategy, parameter, and run-configuration identity |
 | `strategy_schedule`, `schedule_hash` | canonical decision schedule and its identity |
 | `reproducibility_level` | strategy preflight tier recorded with the run |
-| `execution_mode`, `elapsed_sec`, `pulse_count` | execution telemetry |
+| `elapsed_sec`, `pulse_count` | execution telemetry |
 | `decision_pulse_count`, `scheduled_skip_count` | invoked decisions and schedule-controlled skips |
 | `error_msg` | failure diagnostic for non-completed runs |
 
@@ -366,8 +372,37 @@ summary(reopened)
     Exposure:
       Time in Market:      66.67%
 
+    Sizing Evidence:
+      Decision clock:                    accepted decision mark
+      Currency:                          USD
+      Aggregation:                       exposure-weighted across priced sizing rows
+      Evidenced decisions (may overlap): 0
+      Decisions with unavailable intent: 129
+      Decisions with no sizing instruction: 0
+      Rounded-to-zero instructions:      0
+      Coverage (pooled):                 N/A
+      Coverage (minimum decision):       N/A
+      Coverage (last decision):          N/A
+      Final actual invested exposure:    0.00% (final valued pulse)
+      Decision-exposure diagnostics (cross-decision sums; not portfolio exposure or P&L):
+        Requested value:                 NA
+        Post-guard pre-floor value:       NA
+        Rounded value:                   NA
+        Rounding difference:             NA
+
     Execution Evidence:
+      Execution Clock:      bar_native
       Fill Timing:         dense_bar_timestamp
+
+    Completion Evidence:
+      Status:           DONE
+      Requested Window: 2019-01-01T00:00:00Z to 2019-06-28T00:00:00Z
+      Achieved Window:  2019-01-01T00:00:00Z to 2019-06-28T00:00:00Z
+      Stop Reason:      none
+      Last Fully Valued: 2019-06-28T00:00:00Z
+      Last Executed:    2019-06-05T00:00:00Z
+      Performance:       complete
+      Affected IDs:      none recorded
 
     Corporate-Action Evidence:
     Economic events: NOT SUPPLIED - returns may omit distributions
@@ -449,16 +484,13 @@ ledgr_run_list(snapshot)
 ```
 
     # ledgr run list
-    # A tibble: 1 x 11
+    # A tibble: 1 x 10
       run_id      label             tags            status final_equity total_return
       <chr>       <chr>             <chr>           <chr>         <dbl> <chr>
     1 trend_qty_5 Baseline quantity baseline, trend DONE         10042. +0.4%
-      complete_performance achieved_end_utc valuation_state execution_mode
-      <lgl>                <dttm>           <chr>           <chr>
-    1 NA                   NA               <NA>            audit_log
-      reproducibility_level
-      <chr>
-    1 tier_1
+      complete_performance achieved_end_utc    valuation_state reproducibility_level
+      <lgl>                <dttm>              <chr>           <chr>
+    1 TRUE                 2019-06-28 00:00:00 current         tier_1
 
     # i 1 runs attempted: 1 done, 0 incomplete, 0 failed.
     # i INCOMPLETE metrics describe the achieved prefix only.

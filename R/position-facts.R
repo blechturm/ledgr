@@ -213,20 +213,6 @@ ledgr_position_facts_apply <- function(state, pos, before, after, bar, fill) {
   state
 }
 
-ledgr_position_fact_source <- function(state, book, position, current_bar, bar_axis,
-                                       context_pos = seq_along(position),
-                                       unknown_basis = rep(FALSE, length(position))) {
-  list(
-    entry_bar = state$entry_bar,
-    exit_bar = state$exit_bar,
-    cost_basis = book$cost_basis_by_inst,
-    position = position,
-    current_bar = as.integer(current_bar),
-    bar_axis = bar_axis,
-    context_pos = as.integer(context_pos),
-    unknown_basis = rep_len(as.logical(unknown_basis), length(position))
-  )
-}
 
 ledgr_position_fact_field <- function(source, name) {
   pos <- source$context_pos

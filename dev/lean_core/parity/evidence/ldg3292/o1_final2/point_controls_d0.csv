@@ -1,0 +1,6 @@
+"scenario","debug","verdict","detail"
+"positive","0","OK","exit 0; points OK/OK"
+"k_mismatch","0","OK","declared capacity 2, point (a) uses 3"
+"no_capacity_point","0","OK","an effective envelope capacity differs from k; the envelope replacement did not run at every seat entry; the capture's room (hmax - entry) differs from k at a seat entry"
+"reader_count_off","0","OK","exit 0; prefix_reads differs from the record"
+"recon_refusal","0","OK","reads: 2021-01-04T00:00:00Z, reconciliation, 2021-01-05T00:00:00Z; condition: o1_control_refusal/rlang_error/error/condition"

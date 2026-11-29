@@ -2,36 +2,11 @@
 # starting book and steps; a step names an operation ("opening", "fill",
 # "disposition", "apply_blocks", the raw kernel "apply", or "input" for the
 # input boundary alone) and its arguments, or a function of the pinned book
-# that returns them. Both sides run the same steps, each from its own book.
-
-fifo_run_stream <- function(stream, ns, env) {
-  pin_book <- lean_book <- stream$book
-  same <- rows <- refusals <- 0L
-  messages <- character()
-  for (s in stream$steps) {
-    args <- if (is.function(s$args)) s$args(pin_book) else s$args
-    if (identical(s$op, "input")) {
-      pin <- outcome(do.call(ns$ledgr_lot_input, args))
-      got <- outcome(do.call(env$lean_lot_input, args))
-    } else {
-      pin <- outcome(do.call(ns[[paste0("ledgr_lot_", s$op)]], c(list(pin_book), args)))
-      got <- outcome(do.call(env[[paste0("lean_lot_", s$op)]], c(list(lean_book), args)))
-    }
-    ok <- identical(got, pin)
-    if (ok && identical(s$op, "fill") && !refused(pin)) {
-      fee <- rep_len(args$fee %||% 0, length(args$pos))
-      ok <- identical(env$lean_fill_leg_fees(fee, got$applied$close_qty, got$applied$open_qty),
-                      ns$ledgr_fill_leg_fees(fee, pin$applied$close_qty, pin$applied$open_qty))
-    }
-    same <- same + ok
-    rows <- rows + length(args$pos %||% args$input$pos)
-    refusals <- refusals + refused(pin)
-    if (refused(got)) messages <- c(messages, got$message)
-    if (!refused(pin) && !identical(s$op, "input")) pin_book <- pin$book
-    if (!refused(got) && !identical(s$op, "input")) lean_book <- got$book
-  }
-  list(same = same, rows = rows, refusals = refusals, messages = messages)
-}
+# that returns them. Since the switch (Cut 28, LDG-3292) the pin side runs
+# alone: fifo_pin_capture.R builds and runs the streams on the pin library
+# and records each step; fifo_parity.R replays the records on the switched
+# package (its run_stream() replaced fifo_run_stream(), which ran both sides
+# in one process).
 
 # A book holding the given lots per instrument (a list of list(qty, price)),
 # laid out as the kernel lays it out; cached net and basis are the

@@ -1,0 +1,8 @@
+prep_check: status 1, 0 s; Execution halted 
+prep_edges_d0: status 0, 0 s; PASS: 19 events, all 11 listed kinds, each within one session of an edge at widths 8 and 12 
+prep_edges_d1: status 0, 0 s; PASS: 19 events, all 11 listed kinds, each within one session of an edge at widths 8 and 12 
+prep_digests_d0: status 0, 98 s; DIGESTS IDENTICAL 
+prep_digests_d1: status 0, 110 s; DIGESTS IDENTICAL 
+PREP DRIVER DONE 
+prep_check: status 0, 559 s; PREP CHECK PASS 
+PREP DRIVER DONE 

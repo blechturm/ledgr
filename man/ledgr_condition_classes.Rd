@@ -11,6 +11,9 @@
 \alias{ledgr_run_not_found}
 \alias{ledgr_unresolved_feature_id}
 \alias{ledgr_run_window_too_short}
+\alias{ledgr_retired_control}
+\alias{ledgr_invalid_internal_debug}
+\alias{ledgr_internal_debug_mismatch}
 \alias{ledgr_invalid_lot_fill}
 \alias{ledgr_snapshot_hash_invalid_timestamp}
 \alias{ledgr_snapshot_hash_rule_unsupported}
@@ -366,7 +369,6 @@
 \alias{ledgr_unsupported_accounting_model}
 \alias{ledgr_unsupported_execution_start}
 \alias{ledgr_unsupported_param_placement}
-\alias{ledgr_unsupported_risk_step}
 \alias{ledgr_validation_cluster_invalid_returns}
 \alias{ledgr_validation_cluster_invalid_threshold}
 \alias{ledgr_validation_cluster_too_few_candidates}
@@ -434,6 +436,20 @@ tests of that seam.
 \code{ledgr_run_window_too_short} is raised when a run window contains fewer than
 two executable pulses. Next-bar fill semantics require a decision pulse and a
 later execution pulse.
+
+\code{ledgr_retired_control} (with \code{ledgr_invalid_args}) is raised when a retired
+run control, \code{execution_mode}, \code{event_mode}, \code{db_live}, \code{checkpoint_every}
+or \code{telemetry_stride}, is supplied to \code{ledgr_experiment()}, the experiment
+control read by \code{ledgr_run()}, \code{ledgr_sweep()} and \code{ledgr_walk_forward()},
+or a run configuration, also when its value is \code{NULL}. ledgr runs one
+execution and write path; the control is refused before any fold runs,
+never dropped.
+
+\code{ledgr_invalid_internal_debug} is raised at namespace load when the
+contributor flag \code{LEDGR_INTERNAL_DEBUG} is set to anything but unset, \code{"0"}
+or \code{"1"}. \code{ledgr_internal_debug_mismatch} is raised when a parallel worker
+loads ledgr in a different debug mode from its parent session. Users do not
+set this flag; it switches on internal assertions for development.
 }
 
 \section{Accounting classes}{
@@ -460,7 +476,7 @@ applies the same refusal to an availability-aware execution boundary.
 \code{ledgr_corporate_action_clock_missing} is raised, at its knowledge cutoff,
 for a knowable corporate action with neither entitlement nor effective time.
 \code{ledgr_corporate_action_entitlement_missing} is raised, at the pulse it would
-act on and in every execution mode, for a complete \code{ordinary_cash_dividend},
+act on, in runs, sweeps and walk-forward alike, for a complete \code{ordinary_cash_dividend},
 \code{cash_acquisition}, \code{stock_acquisition}, \code{mixed_acquisition} or \code{spin_off}
 row with an effective clock but no entitlement clock; it carries the fact and instrument IDs, the subtype and
 the effective and knowledge clocks, and the user supplies the entitlement
@@ -1306,7 +1322,6 @@ model use.
 use.
 \item \code{ledgr_unsupported_param_placement} reports unsupported param placement
 use.
-\item \code{ledgr_unsupported_risk_step} reports unsupported risk step use.
 \item \code{ledgr_walk_forward_cold_start_warning} reports the walk forward cold
 start warning boundary.
 \item \code{ledgr_walk_forward_gap_not_supported} reports the walk forward gap not

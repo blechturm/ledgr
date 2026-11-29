@@ -21,17 +21,22 @@ ledgr_abort_intermediate_strategy_result <- function(x) {
   )
 }
 
-ledgr_unwrap_strategy_target <- function(targets) {
-  if (ledgr_is_strategy_intermediate(targets)) {
-    ledgr_abort_intermediate_strategy_result(targets)
-  }
-  if (inherits(targets, "ledgr_target")) {
-    targets <- unclass(targets)
-  }
-  targets
-}
 
-ledgr_validate_strategy_targets <- function(targets, universe, allow_empty = FALSE) {
+ledgr_validate_strategy_targets <- function(targets, universe, allow_empty = FALSE, axis_ok = FALSE, axis_attr = NULL) {
+  # Fast path (deletion-readiness seed v2 Section 4.1), for a caller that
+  # passes its run-constant universe predicate `axis_ok`
+  # (ledgr_targets_axis_ok(universe)) and `axis_attr` (list(names = universe)):
+  # a numeric vector whose only attribute is the axis as names is returned
+  # as it is (targets[universe] of it is identical), and a helper's
+  # ledgr_target with finite values named exactly by a non-empty axis is
+  # returned unclassed, as below. Anything else takes the checks below.
+  if (isTRUE(axis_ok) && isTRUE(allow_empty)) {
+    if (is.numeric(targets) && identical(attributes(targets), axis_attr) && all(is.finite(targets))) return(targets)
+    if (length(universe) > 0L && identical(class(targets), c("ledgr_target", "numeric"))) {
+      u <- unclass(targets)
+      if (is.numeric(u) && identical(names(u), universe) && all(is.finite(u))) return(u[universe])
+    }
+  }
   if (!is.character(universe) || (!isTRUE(allow_empty) && length(universe) < 1L) ||
       anyNA(universe) || any(!nzchar(universe))) {
     rlang::abort("`universe` must be a character vector.", class = "ledgr_invalid_strategy_result")
@@ -40,7 +45,13 @@ ledgr_validate_strategy_targets <- function(targets, universe, allow_empty = FAL
     rlang::abort("`universe` must not contain duplicates.", class = "ledgr_invalid_strategy_result")
   }
 
-  targets <- ledgr_unwrap_strategy_target(targets)
+  # The intermediate refusal and the helper's normalisation (the unwrap step).
+  if (ledgr_is_strategy_intermediate(targets)) {
+    ledgr_abort_intermediate_strategy_result(targets)
+  }
+  if (inherits(targets, "ledgr_target")) {
+    targets <- unclass(targets)
+  }
   if (!is.numeric(targets) || (!isTRUE(allow_empty) && length(targets) < 1L)) {
     rlang::abort(
       sprintf(
@@ -123,4 +134,10 @@ ledgr_strategy_echo <- function(ctx, params) {
   if (is.null(state_update)) state_update <- list()
   ledgr_validate_strategy_targets(targets, ctx$universe)
   list(targets = targets, state_update = state_update)
+}
+
+# The target check's universe predicate (allow_empty = TRUE), once per run
+# for the fold's fixed axis.
+ledgr_targets_axis_ok <- function(ids) {
+  is.character(ids) && !anyNA(ids) && all(nzchar(ids)) && !anyDuplicated(ids)
 }

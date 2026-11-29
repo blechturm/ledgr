@@ -1,0 +1,1 @@
+mode 0: 236 files, 1369 blocks, 0 failing, 3 skipped, 2981 s

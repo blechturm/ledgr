@@ -209,13 +209,14 @@ testthat::test_that("pulse_seed strategies reproduce across continuous and resum
     cost_plan_json = ledgr:::ledgr_cost_plan_json(ledgr_cost_zero())
   )
 
-  suppressWarnings(ledgr_run_config(cfg_clean, run_id = "pulse-seed-clean"))
+  suppressWarnings(ledgr_run_config(cfg_clean, run_id = "pulse-seed-clean", history_substrate = ledgr_test_config_substrate(cfg_clean)))
   ledgr:::ledgr_run_fold(
     cfg_resume,
     run_id = "pulse-seed-resume",
-    control = list(max_pulses = 2L)
+    control = list(max_pulses = 2L),
+    history_substrate = ledgr_test_config_substrate(cfg_resume)
   )
-  suppressWarnings(ledgr_run_config(cfg_resume, run_id = "pulse-seed-resume"))
+  suppressWarnings(ledgr_run_config(cfg_resume, run_id = "pulse-seed-resume", history_substrate = ledgr_test_config_substrate(cfg_resume)))
 
   clean <- ledgr:::new_ledgr_backtest("pulse-seed-clean", db_clean, cfg_clean)
   resumed <- ledgr:::new_ledgr_backtest("pulse-seed-resume", db_resume, cfg_resume)
@@ -269,11 +270,12 @@ testthat::test_that("seeded ambient RNG strategies restart from pulse one", {
   ledgr:::ledgr_run_fold(
     cfg,
     run_id = "ambient-rng-resume",
-    control = list(max_pulses = 2L)
+    control = list(max_pulses = 2L),
+    history_substrate = ledgr_test_config_substrate(cfg)
   )
 
-  ledgr_run_config(cfg, run_id = "ambient-rng-resume")
-  ledgr_run_config(cfg, run_id = "ambient-rng-clean")
+  ledgr_run_config(cfg, run_id = "ambient-rng-resume", history_substrate = ledgr_test_config_substrate(cfg))
+  ledgr_run_config(cfg, run_id = "ambient-rng-clean", history_substrate = ledgr_test_config_substrate(cfg))
   restarted <- ledgr:::new_ledgr_backtest("ambient-rng-resume", db_path, cfg)
   clean <- ledgr:::new_ledgr_backtest("ambient-rng-clean", db_path, cfg)
   on.exit(close(restarted), add = TRUE)

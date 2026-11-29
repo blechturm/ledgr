@@ -166,7 +166,9 @@ ledgr_test_next_open_fill <- function(desired_qty_delta,
   )
   side <- ledgr:::ledgr_plan_side(desired_qty_delta)
   qty <- abs(as.numeric(desired_qty_delta))
-  resolved <- ledgr:::ledgr_plan_resolve(resolver, side, qty, as.numeric(next_open_price))
+  # The merged batch cost resolve (deletion-readiness seed v2 Section 4.4),
+  # called as the fold's P3 calls it (LDG-3286 row R175).
+  resolved <- resolver(side, qty, as.numeric(next_open_price))
   effects <- ledgr:::ledgr_fill_publication_deltas(side, qty, resolved$price, resolved$fee)
   groups <- ledgr:::ledgr_plan_groups(
     1L, 1L, side, qty, resolved$price, resolved$fee, epoch, 0,
@@ -201,8 +203,56 @@ ledgr_test_snapshot_backed_config <- function(cfg, bars_df, snapshot_id = NULL) 
     snapshot_db_path = snapshot$db_path,
     snapshot_hash = ledgr_snapshot_info(snapshot)$snapshot_hash[[1L]]
   )
-  cfg$identity_rule_version <- 5L
+  cfg$identity_rule_version <- 6L
   ledgr_test_modernize_config(cfg)
+}
+
+# The private runner requires a prepared history substrate (holistic A H4,
+# B H7; LDG-3286 row R202). This builds it for a hand-built run config through
+# the package's one preparation function, ledgr_history_substrate_for_experiment(),
+# as ledgr_run_experiment() does for an experiment: the config's snapshot,
+# universe, availability and history policy, from the snapshot start to the
+# run's history end, coverage checked from the scoring start. The runner's
+# owner and range check on the supplied substrate is unchanged.
+ledgr_test_config_substrate <- function(cfg) {
+  if (is.character(cfg)) cfg <- ledgr:::ledgr_json_read_config(cfg)
+  snapshot <- ledgr:::new_ledgr_snapshot(
+    ledgr:::ledgr_snapshot_db_path_from_config(cfg, cfg$db_path),
+    cfg$data$snapshot_id
+  )
+  on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
+  availability <- if (ledgr:::ledgr_availability_config_active(cfg)) cfg$availability else list(active = FALSE)
+  exp <- structure(
+    list(
+      snapshot = snapshot,
+      universe = cfg$universe$instrument_ids,
+      availability = availability,
+      universe_rule = availability$universe_rule,
+      valuation_policy = availability$valuation_policy,
+      history_policy = ledgr:::ledgr_history_identity_require_current(cfg$history)
+    ),
+    class = "ledgr_experiment"
+  )
+  end <- cfg$backtest$end_ts_utc
+  final_execution <- cfg$backtest$final_execution_ts_utc
+  if (!is.null(final_execution)) {
+    if (isTRUE(availability$active)) {
+      sessions <- ledgr:::ledgr_availability_provider_data(
+        ledgr:::get_connection(snapshot), snapshot$snapshot_id
+      )$sessions
+      end <- ledgr:::ledgr_availability_continuation(sessions, final_execution)$close
+    } else {
+      end <- max(
+        as.POSIXct(end, tz = "UTC"),
+        as.POSIXct(final_execution, tz = "UTC")
+      )
+    }
+  }
+  ledgr:::ledgr_history_substrate_for_experiment(
+    exp,
+    end = end,
+    coverage_start = cfg$backtest$start_ts_utc
+  )
 }
 
 ledgr_test_store_tables <- function(con) {
@@ -235,7 +285,7 @@ ledgr_test_modernize_config <- function(cfg, cost_model = ledgr_cost_zero()) {
   cfg$corporate_actions <- ledgr:::ledgr_corporate_action_policy_identity(
     ledgr_corporate_actions_research()
   )
-  cfg$identity_rule_version <- 5L
+  cfg$identity_rule_version <- 6L
   cfg$history <- ledgr:::ledgr_history_policy_identity(ledgr_history_policy())
   if (is.null(cfg$strategy_state)) {
     cfg$strategy_state <- ledgr:::ledgr_strategy_state_identity(
@@ -378,8 +428,6 @@ ledgr_test_run <- function(snapshot = NULL,
                            timing_model = ledgr_timing_next_open(),
                            cost_model,
                            risk_chain = ledgr_risk_none(),
-                           execution_mode = "audit_log",
-                           checkpoint_every = 10000L,
                            db_path = NULL,
                            control = list(),
                            run_id = NULL,
@@ -420,7 +468,6 @@ ledgr_test_run <- function(snapshot = NULL,
     timing_model = timing_model,
     cost_model = cost_model,
     risk_chain = risk_chain,
-    execution_mode = control$execution_mode %||% execution_mode,
     corporate_action_policy = corporate_action_policy,
     asset_state = asset_state,
     portfolio_state = portfolio_state
@@ -464,5 +511,85 @@ ledgr_test_complete_fill_rows <- function(rows) {
   do.call(
     ledgr:::ledgr_accounting_rows,
     c(as.list(rows), list(.n = nrow(rows)))
+  )
+}
+
+# In-memory hydrated bars for substrate fixtures: the instruments x axis
+# planes the substrate constructor takes after the switch (lean preparation,
+# B H7), filled from a long bar frame exactly as the pin's
+# ledgr_history_substrate_bar_matrices() filled them. Rows off the universe
+# or the axis are dropped; a repeated instrument/session cell sets
+# `duplicate`, which the constructor refuses with ledgr_history_duplicate_bar.
+# The class is the hydrated-bars class of the switched package (the package's "ledgr_bars",
+# renamed from the candidate's "lean_bars" by the name map; LDG-3286 row R205).
+ledgr_test_hydrated_bars <- function(bars, instrument_ids, axis) {
+  instrument_ids <- as.character(instrument_ids)
+  axis <- as.POSIXct(axis, tz = "UTC")
+  n <- length(instrument_ids)
+  t <- length(axis)
+  planes <- list(open = matrix(NA_real_, n, t), high = matrix(NA_real_, n, t),
+                 low = matrix(NA_real_, n, t), close = matrix(NA_real_, n, t),
+                 volume = matrix(NA_real_, n, t), observed = matrix(FALSE, n, t))
+  duplicate <- FALSE
+  fetched <- if (is.data.frame(bars)) nrow(bars) else 0L
+  if (is.data.frame(bars) && nrow(bars) > 0L && t > 0L) {
+    row <- match(as.character(bars$instrument_id), instrument_ids)
+    col <- match(as.numeric(as.POSIXct(bars$ts_utc, tz = "UTC")), as.numeric(axis))
+    keep <- !is.na(row) & !is.na(col)
+    lin <- row[keep] + (col[keep] - 1L) * n
+    duplicate <- anyDuplicated(lin) > 0L
+    for (f in c("open", "high", "low", "close", "volume")) {
+      if (f %in% names(bars)) planes[[f]][lin] <- as.numeric(bars[[f]][keep])
+    }
+    planes$observed[lin] <- TRUE
+  }
+  structure(list(planes = planes, duplicate = duplicate, fetched = fetched), class = "ledgr_bars")
+}
+
+# A hand-built pulse context rebuilt on the fold's context builder,
+# ledgr_pulse_context_build() (amendment_ws48 (2); deletion-readiness
+# addendum 1 rule 4; LDG-3286 rows R035, R107, R222 to R225), composed as the
+# rebuilt ledgr_pulse_context() composes it: the context's feature helpers and
+# lookup refreshed with the given bars, features, positions and availability
+# view through the package's lookup helpers (with their refusals), then the
+# builder with the optional feature projection (projection, pulse index,
+# feature IDs, alias map) and context universe. It takes the inputs the deleted
+# ledgr_update_pulse_context_helpers() took.
+ledgr_test_context_build <- function(ctx,
+                                     bars = NULL,
+                                     features = NULL,
+                                     positions = ctx$.positions,
+                                     universe = ctx$universe,
+                                     projection = NULL,
+                                     pulse_idx = NULL,
+                                     feature_ids = NULL,
+                                     active_alias_map = NULL,
+                                     availability = NULL) {
+  ctx <- ledgr:::ledgr_ensure_pulse_context_accessors(ctx)
+  if (!is.null(features)) {
+    ctx <- ledgr:::ledgr_attach_feature_helpers(ctx, features, universe = universe,
+                                                active_alias_map = active_alias_map)
+  }
+  ctx <- ledgr:::ledgr_refresh_pulse_context_lookup(
+    ctx,
+    bars = bars,
+    positions = positions,
+    universe = universe,
+    availability = availability
+  )
+  raw <- unclass(ctx)
+  if (!is.null(projection)) {
+    # The lookup carries the pulse clock, as the envelope's lookup carries
+    # ts_num[[i]]; a fixture context's clock is its ts_utc.
+    raw$.pulse_lookup$cutoff_num <- ledgr:::ledgr_pulse_context_fixture_cutoff(raw$ts_utc)
+  }
+  safety_state <- if (is.null(raw$.safety_state)) "GREEN" else raw$.safety_state
+  ledgr:::ledgr_pulse_context_build(
+    raw$run_id, raw$ts_utc, universe, raw$.pulse_lookup, positions,
+    raw$cash, raw$equity, raw$state,
+    seed = raw$seed, pulse_seed = raw$pulse_seed, safety_state = safety_state,
+    feature_vector = raw$.feature_vector, projection = projection,
+    pulse_idx = pulse_idx, feature_ids = feature_ids,
+    active_alias_map = active_alias_map
   )
 }

@@ -290,15 +290,18 @@ ledgr_compute_equity_curve_impl <- function(bt, con = NULL) {
   tibble::as_tibble(equity)
 }
 
-#' Summarize per-pulse telemetry
+#' Summarize run telemetry
 #'
 #' @param bt A `ledgr_backtest` object. This function does not accept a DuckDB
 #'   file path; use `ledgr_run_info()` for persisted run-level telemetry.
-#' @return A tibble with mean/median/p99 values per telemetry component.
+#' @return A tibble with one row per clock (`t_pre`, `t_post`, `t_loop`) and
+#'   its `mean`, `median` and `p99`. Each clock is one value per run, so the
+#'   three columns agree.
 #' @details
-#' This is a diagnostic helper for engine profiling. It only reports detailed
-#' telemetry captured for runs executed in the current R session. Timing
-#' components are reported in seconds.
+#' This is a diagnostic helper for engine profiling. It only reports
+#' telemetry captured for runs executed in the current R session: the
+#' preparation (`t_pre`), fold-loop (`t_loop`) and finalization (`t_post`)
+#' clocks, in seconds. ledgr does not sample per-stage fold clocks.
 #' The compact telemetry persisted in durable experiment stores is available
 #' through `ledgr_run_info()`.
 #'
@@ -345,17 +348,7 @@ ledgr_backtest_bench <- function(bt) {
   components <- c(
     "t_pre",
     "t_post",
-    "t_loop",
-    "t_pulse",
-    "t_bars",
-    "t_ctx",
-    "t_fill",
-    "t_state",
-    "t_feats",
-    "t_strat",
-    "t_target",
-    "t_event",
-    "t_exec"
+    "t_loop"
   )
   out <- lapply(components, function(name) summarize_vec(telemetry[[name]]))
 

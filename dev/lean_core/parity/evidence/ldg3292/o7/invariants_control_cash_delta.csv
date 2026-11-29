@@ -1,0 +1,4 @@
+"workload","path","kind","run_id","events","fills","equity_rows","opening_cash","verdict","problems"
+"tight_cash","run","run","lw-lw_tight_cash",5,5,10,TRUE,"FAIL","cash: 8 equity rows differ from opening cash plus cash_delta (first 2021-01-06T00:00:00Z); fees: 1 FILL events whose cash_delta is not -side*qty*price - fee"
+"witness_sweep","sweep","sweep","a",32,32,14,FALSE,"OK",""
+"witness_sweep","sweep","sweep","b",32,32,14,FALSE,"OK",""

@@ -34,7 +34,7 @@ result that trades on every bar.
 
 <div class="ledgr-diagram ledgr-execution-diagram">
 
-``` mermaid
+```mermaid
 %%{init: {"theme": "base", "flowchart": {"nodeSpacing": 22, "rankSpacing": 24, "curve": "linear"}, "themeVariables": {"fontFamily": "system-ui, -apple-system, Segoe UI, sans-serif", "fontSize": "22px", "primaryColor": "#f8fafc", "primaryTextColor": "#1f2937", "primaryBorderColor": "#64748b", "lineColor": "#64748b", "tertiaryColor": "#eef2ff", "tertiaryTextColor": "#1f2937", "tertiaryBorderColor": "#64748b"}}}%%
 
 flowchart LR
@@ -178,7 +178,7 @@ bar – not at January 8’s close. When the target went flat on January 10,
 the sell filled at January 11’s open.
 
 The price you decide on is never the price you get. That is why a
-strategy should read `ctx$close` and feature values as pulse-known
+strategy should read `ctx$close` and feature columns as pulse-known
 *information*, not as executable prices. Each fill also carries a fee
 set by the cost model; this article keeps costs at zero to isolate
 timing (see `vignette("risk-and-cost", package = "ledgr")`).
@@ -342,17 +342,16 @@ unrealized loss that no trade has booked yet.
 
 ## Try It
 
-<div class="ledgr-callout ledgr-callout-tip">
+> [!TIP]
+>
+> ### Try it
+>
+> In the momentum comparison above, replace `lead(close)` and `lead(open)`
+> with a two-bar lead (`lead(close, 2)`, `lead(open, 2)`). Does the
+> next-open win rate stay near a coin flip? Then change the signal to
+> `close < open` (hold on down bars). Does the same-bar rule still win 100
+> percent of the time, and why?
 
-**Try it**
-
-In the momentum comparison above, replace `lead(close)` and `lead(open)`
-with a two-bar lead (`lead(close, 2)`, `lead(open, 2)`). Does the
-next-open win rate stay near a coin flip? Then change the signal to
-`close < open` (hold on down bars). Does the same-bar rule still win 100
-percent of the time, and why?
-
-</div>
 
 ## Where Next
 

@@ -107,13 +107,20 @@ testthat::test_that("[LTB-0546] flat contexts retire frames across all entrances
     cost_model = ledgr_cost_zero()
   )
   name_preparations <- 0L
+  lookup_preparations <- 0L
   original_name_state <- ledgr:::ledgr_projection_feature_name_state
+  original_lookup_state <- ledgr:::ledgr_projection_feature_lookup_state
+  count_lookup_state <- function(...) {
+    lookup_preparations <<- lookup_preparations + 1L
+    original_lookup_state(...)
+  }
   run <- testthat::with_mocked_bindings(
     ledgr_run(experiment, run_id = "ws20-frame-retirement"),
     ledgr_projection_feature_name_state = function(...) {
       name_preparations <<- name_preparations + 1L
       original_name_state(...)
     },
+    ledgr_projection_feature_lookup_state = count_lookup_state,
     .package = "ledgr"
   )
   on.exit(close(run), add = TRUE)
@@ -199,13 +206,19 @@ testthat::test_that("[LTB-0546] flat contexts retire frames across all entrances
   testthat::expect_match(printed, "Daxis:     2 instruments", fixed = TRUE)
   testthat::expect_match(printed, "Features:  2 columns", fixed = TRUE)
 
-  before <- ctx$.pulse_lookup$preparation_counts$feature_resolver
-  invisible(names(ctx))
-  invisible(names(ctx))
-  invisible(ctx$z_ret)
-  invisible(ctx$return_1)
+  before <- lookup_preparations
+  testthat::with_mocked_bindings(
+    {
+      invisible(names(ctx))
+      invisible(names(ctx))
+      invisible(ctx$z_ret)
+      invisible(ctx$return_1)
+    },
+    ledgr_projection_feature_lookup_state = count_lookup_state,
+    .package = "ledgr"
+  )
   testthat::expect_identical(
-    ctx$.pulse_lookup$preparation_counts$feature_resolver,
+    lookup_preparations,
     before
   )
   testthat::expect_identical(before, 1L)
@@ -254,7 +267,14 @@ testthat::test_that("[LTB-0546] flat contexts retire frames across all entrances
 
 # ledgr-test-profile: fast
 testthat::test_that("[LTB-0547] P2 reuses prepared primitives and manifests no frame", {
-  decide_source <- paste(deparse(ledgr:::ledgr_fold_stage_decide), collapse = "\n")
+  # LDG-3286 row R018: P2 is the envelope's p2_decide; the context it builds
+  # comes from the envelope's pulse_context closure and the package builder
+  # ledgr_pulse_context_build (the lean context, split by the name map).
+  decide_source <- paste(c(
+    ledgr_test_candidate_source("p2_decide"),
+    ledgr_test_candidate_source("pulse_context"),
+    ledgr_test_candidate_source("ledgr_pulse_context_build")
+  ), collapse = "\n")
   for (forbidden in c(
     "ledgr_history_bar_packet_frame", "ledgr_projection_feature_table",
     "ledgr_projection_features_wide", "feature_table =", "features_wide ="
@@ -265,7 +285,7 @@ testthat::test_that("[LTB-0547] P2 reuses prepared primitives and manifests no f
     testthat::expect_false(grepl(forbidden, decide_source, fixed = TRUE), info = forbidden)
   }
   testthat::expect_true(
-    grepl("cutoff_num = packet$ts", decide_source, fixed = TRUE)
+    grepl("cutoff_num = ts_num[[i]]", decide_source, fixed = TRUE)
   )
   attach_source <- paste(deparse(ledgr:::ledgr_attach_feature_helpers), collapse = "\n")
   testthat::expect_false(

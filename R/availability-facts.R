@@ -66,7 +66,7 @@ ledgr_fact_schema_version <- 1L
 #' complete `ordinary_cash_dividend`, `cash_acquisition`, `stock_acquisition`,
 #' `mixed_acquisition` or `spin_off` row with an effective clock but no
 #' entitlement clock refuses with `ledgr_corporate_action_entitlement_missing`
-#' at the pulse it would act on, in every execution mode.
+#' at the pulse it would act on, in runs, sweeps and walk-forward alike.
 #' Clock order and interval bounds are checked on resolved instants, so a Date
 #' field is compared only after it resolves to its session.
 #'

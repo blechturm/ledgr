@@ -1,0 +1,4 @@
+"mode","workload","tables","different","escaped","message","adapter_entries","as_expected"
+"fault","crossover_3x40",1,NA,FALSE,"Invalid internal equity: `n` is not a used-row count within the capacity.",3,TRUE
+"fault","s2_sizing_rebalance",1,NA,FALSE,"Invalid internal equity: `n` is not a used-row count within the capacity.",3,TRUE
+"fault","s3_freeze_exit",1,NA,FALSE,"Invalid internal equity: `n` is not a used-row count within the capacity.",3,TRUE

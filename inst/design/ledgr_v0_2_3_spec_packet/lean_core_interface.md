@@ -1725,3 +1725,131 @@ Switch obligations:
   is asserted at stage "accounting" on its pulse.
 - Variants: ovf_delta_check_omitted, ovf_check_too_early and
   ovf_earlier_rows_skipped.
+
+### 19.16 The switch (Cut 28)
+
+- Status: Cut 28 (workstreams 48 and 49, LDG-3284 to LDG-3293). The lean
+  core is the package's one fold engine. The old fold, its FIFO kernel and
+  the harness loader are deleted with no shim. The pre-switch tree is the
+  tag `pre-lean-core` (`0277f184`). The maintainer's decisions during
+  workstream 49 are `amendment_ws49` to `amendment_ws49k` in tickets.yml.
+- Where the fold lives: `R/fold-loop.R` (the envelope, E and the pulse
+  loop), `R/fold-plan.R`, `R/fold-facts.R`, `R/fold-marks.R`,
+  `R/history-prepare.R`, and one lot kernel in `R/lot-accounting.R`. The
+  lean-name to package-name map is
+  `dev/lean_core/parity/evidence/ldg3287/name_map.csv`.
+- Debug mode: `LEDGR_INTERNAL_DEBUG` (`R/internal-debug.R`) replaces the
+  harness `debug` flag. A bad value refuses with
+  `ledgr_invalid_internal_debug`. A sweep worker whose setting differs from
+  the parent's refuses with `ledgr_internal_debug_mismatch`
+  (`R/parallel-workers.R`). The checks moved by the switch run where
+  `call_placements.csv` (`evidence/ldg3285/`) puts them: production or debug
+  only.
+- Rules: the rules ledger is closed. LR-31 (the P1 non-finite delta
+  refusal, kept in production by amendment_ws49b) was the last entry and is
+  in `contracts.md` beside LR-26.
+
+Section 19.14's switch obligations:
+
+1. **Worker channel: discharged.** `loop_workers.R` and the worker binding
+   in `lean_loop_install()` are deleted with the loader. Workers load the
+   fold with the package. The worker-origin check stays in the harness that
+   remains (`parity/oracle_workers.R`; LDG-3292 O1, 18 of 18 worker records
+   from the candidate build).
+2. **Compiled selector: carried, owner WS14.** The two admission helpers
+   (`R/compiled-spot-fifo.R`) are called from `R/fold-loop.R` E and P3, then
+   the R FIFO runs (LR-25). The compiled FIFO's R wrappers and
+   `src/spot_fifo.cpp` stay inert with their direct tests (LDG-3280 rows
+   R021, R136, R137). WS14 either installs one compiled FIFO or retires the
+   selector with `spot_fifo.cpp`.
+3. **Checkpoint control: discharged.** `checkpoint_every`, `execution_mode`,
+   `event_mode`, `db_live` and `telemetry_stride` are removed (LR-12, LR-20,
+   LR-27, LR-28). A retired key refuses by name with `ledgr_retired_control`
+   at `ledgr_experiment()`, `ledgr_config()`, the run and the sweep
+   (`R/backtest-config.R`).
+4. **Integrated feature path: discharged by Cut 27** (LDG-3281), as
+   recorded in Section 19.14. LDG-3292 O1 reran those workloads on the
+   switched package.
+5. **Backstop seam: discharged.** The seam left with the harness entry;
+   nothing in `R/` or `tests/` names it.
+6. **Test seams: discharged.** The seams were designed in the accepted
+   [test-seams seed v3](../rfc/rfc_lean_core_test_seams_v0_2_3_seed_v3.md)
+   and installed by LDG-3287 and LDG-3291: `ledgr_test_fold_probe()`
+   (`tests/testthat/helper-fold-probe.R`) compiles a test copy of the
+   envelope with `ledgr_fold_envelope_compile()`, and
+   `ledgr_test_context_build()` builds contexts on
+   `ledgr_pulse_context_build()`. Observation points (a) to (d) (seed v3
+   Section 4.4) run in `parity/oracle_points.R`.
+
+Gate (LDG-3292; evidence under `dev/lean_core/parity/evidence/ldg3292/`):
+
+- Recorded pin outcomes (`parity/oracle_check.R`, pin `7f65733f`): O1
+  passes with debug off and on (3,064 identical, 489 accepted, 2 retired);
+  O3, O4, O7, Section 19.12 and items 5, 6 and 10 pass. O6 and O8 are
+  dispositioned under amendment_ws49d.
+- Private Sharadar reference (O2, `ledgr-research`), pin `7f65733f`
+  against candidate `aeeb87d7`:
+  - Part A: 193 tables identical, 14 accepted under identity rule 6 (with
+    amendment_ws49d (11)), 0 differ (ledgr-research `10b39b4`).
+  - Part B, the H1 paired resource check: passes on the corrected rerun
+    (`3abf009`). The five parent ratios are 0.990, 0.787, 1.004, 1.004 and
+    1.003, with exact fills, equity and sweep-candidate agreement.
+    - The first record (`e836cb7`) is superseded. It was launched from a
+      ledgr source tree, so `ledgr_parallel_ledgr_source_path()` made both
+      arms' sweep workers `load_all` the candidate tree. Its two-worker
+      ratios and sweep timings compared the candidate with itself.
+    - The launchers now refuse a source-tree working directory (`be582db`).
+      The product defect is routed to the cleanup cut.
+  - Reported, not gated: `ledgr_run()` 44.25 s to 29.61 s (0.67), and the
+    process walls of the rerun 55.69 s to 41.20 s (0.74) for the single run
+    and 44.22 s to 35.62 s (0.81) for the two-worker sweep.
+  - The per-stage profiles (`8d65a09`, workers `2905c4a`) put the remaining
+    time in snapshot verification, the store append, P1 valuation and
+    feature preparation. P2 to P5 and E together take under 3 s.
+    - The sweep workers take 0.60 to 0.62 of the pin's task time, so the
+      switch adds no sweep-only cost.
+    - This is WS14 input.
+- Timing record (item 9; `dev/bench/timing/records/cut28-switch-1/`). This
+  is a record, not a gate. It times `aeeb87d7`.
+  - `ledgr_run()` on the WS16 tuning shapes: 0.20 to 0.36 of v0.2.2's time,
+    0.14 to 0.70 of the pin's, and 0.94 to 1.04 of the lean core's in the
+    harness at `pre-lean-core`.
+  - The 2 to 4 percent against lean on the two long narrow shapes matches
+    the switch cost audit's per-pulse additions, which are routed to the
+    cleanup cut.
+  - Production R/ is 624 lines smaller across the switch.
+  - The dense peer lane is stale and did not run, and the hot-path scan
+    needed new roots. Both are routed. The dense peer cells of
+    amendment_ws49g are deferred to the WS3 peer-suite repair
+    (amendment_ws49k (R2)).
+- Resource gates (item 8; `evidence/ldg3292/i8/`, the maintainer's
+  dispositions in amendment_ws49j). The portable cells measured the switch
+  build `aeeb87d7` (`cut28-lib-final`), before the C1 fix, and are
+  accepted for the final build (amendment_ws49k (R1)); the private G3 and
+  G13 cells measured `bc3791bd`.
+  - Every gate with a numeric criterion passes but one: the W3
+    preparation peak on momentum 500 x 1,260 (429.7 against 415.4 MiB,
+    1.034; 1.104 with two harness processes). It is accepted for that cell
+    only and routes to LDG-3210; the earlier waiver is not generalized.
+  - The private H1 cells, pin `7f65733f` against `bc3791bd` (ledgr-research
+    `d51ebe6`), three alternating repetitions, all 18 workers loading their
+    arm's library:
+    - G3, the preparation peak, passes: 0.652 of the pin with one worker
+      (1,641.7 against 2,519.6 MiB) and 0.651 with two.
+    - G13, the read-side peak of the diagnostics and both explanations, is
+      an observation: 1.016 by maximum, 0.932 by median, within the 10%
+      spread between repetitions.
+  - G7 routes to WS9b. The observations without a criterion are recorded;
+    the higher validation and read peaks on momentum 5,040 route to
+    LDG-3210. About half the DuckDB drivers are left to garbage collection,
+    the same on both arms; explicit shutdown routes to the cleanup cut.
+- Routed findings: `dev/lean_core/parity/evidence/ldg3293/routed.md`.
+- Final correctness batch on the patched build `bc3791bd`
+  (`evidence/ldg3292/final2/`, `o1_final2`, `o4_final2`,
+  `switch_check_final2`, `probes_final2`):
+  - Suite: 0 failing with debug off and on. R CMD check: Status OK.
+  - LTB-0570 fails on `aeeb87d7` and passes on the patched build.
+  - O1 and O4 pass in both modes.
+  - `switch_check` gives exactly the 33 approved differences.
+  - The 113 retired-control, identity and store-version probes per mode
+    refuse as contracted.

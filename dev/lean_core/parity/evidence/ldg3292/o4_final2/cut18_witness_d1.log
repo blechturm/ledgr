@@ -1,0 +1,18 @@
+candidate C:/Users/maxth/ledgr-wt/cut28-lib-final2/ledgr, observed .ledgr_debug = TRUE
+136 cases (debug 1); 9 retired or retargeted not produced; manifest missing 0, unlisted 0, duplicated 0
+against the record: fold form 4 differ, package form 4 differ
+ replacement                             case debug
+          R1       max_weight_equity_negative     1
+          R1             max_weight_equity_na     1
+          R1  max_weight_price_zero_on_target     1
+          R1 order_max_weight_first_bad_price     1
+                             outcome fold_identical_pin
+ refusal: ledgr_invalid_risk_context              FALSE
+ refusal: ledgr_invalid_risk_context              FALSE
+ refusal: ledgr_invalid_risk_context              FALSE
+ refusal: ledgr_invalid_risk_context              FALSE
+ package_form_identical_pin
+                      FALSE
+                      FALSE
+                      FALSE
+                      FALSE

@@ -1,0 +1,4 @@
+"mode","workload","tables","different","escaped","message","adapter_entries","as_expected"
+"fault_production","crossover_3x40",1,NA,FALSE,"Current equity evidence contains an out-of-calendar pulse.",0,TRUE
+"fault_production","s2_sizing_rebalance",1,NA,FALSE,"Current equity evidence contains an out-of-calendar pulse.",0,TRUE
+"fault_production","s3_freeze_exit",1,NA,FALSE,"Current equity evidence contains an out-of-calendar pulse.",0,TRUE

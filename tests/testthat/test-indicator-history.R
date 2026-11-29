@@ -467,10 +467,15 @@ testthat::test_that("[LTB-0309] rule-4 feature identity binds every history decl
     # Cut 17 LDG-3089 moved the unsupported_quantity identity to v002. The
     # earlier Cut 7 experiment contract then added opening and declared
     # strategy state to configuration identity; LDG-3187's store-format
-    # binding does not participate in config_hash().
+    # binding does not participate in config_hash(). Cut 28 (LDG-3289,
+    # identity rule 6) removed engine.execution_mode and engine.checkpoint_every
+    # and advanced identity_rule_version 5 -> 6; the pin 7f65733f's config for
+    # this run differs from the switched build's in exactly those three fields
+    # (evidence/ldg3291/ltb0309_config_diff.txt), so the expected hash moves
+    # from 6cde2b07...ed609 to the value below.
     testthat::expect_identical(
       config_hash(bt$config),
-      "6cde2b07001dd5b46928ee93e0b7e63b8a7732fe8637df8c984f55e1c72ed609"
+      "b2b42019eec198c31bd00af286e36c534a5dbad889a0a62ca669349f5148eb06"
     )
   }
 })

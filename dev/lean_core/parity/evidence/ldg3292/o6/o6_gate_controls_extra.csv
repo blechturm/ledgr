@@ -1,0 +1,6 @@
+"debug","batch_rows","workloads","candidate_exit","check_exit","verdict"
+1,1,1,0,0,"PASS"
+1,65536,2,0,0,"PASS"
+0,65536,1,0,0,"PASS"
+1,65536,1,0,0,"PASS"
+0,65536,1,0,0,"PASS"

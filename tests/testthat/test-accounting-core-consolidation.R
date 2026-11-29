@@ -90,9 +90,10 @@ testthat::test_that("[LTB-0019] flat lot carrier preserves independent FIFO arit
     live <- ledgr_test_book_lots(fractional)$qty
     testthat::expect_lte(
       abs(fractional$net_by_inst[[1L]] - sum(live)),
-      4 * ledgr:::ledgr_lot_dust_tolerance(
-        fractional$net_by_inst[[1L]], live
-      )
+      {
+        scale <- abs(c(fractional$net_by_inst[[1L]], live))
+        4 * .Machine$double.eps * max(c(1, scale[is.finite(scale)]))
+      }
     )
     testthat::expect_lte(length(unique(sign(live))), 1L)
   }

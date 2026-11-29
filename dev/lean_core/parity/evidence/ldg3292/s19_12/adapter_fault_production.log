@@ -1,0 +1,17 @@
+candidate: C:/Users/maxth/ledgr-wt/cut28-lib-o34/ledgr; observed debug mode: FALSE
+crossover_3x40                              1.4 s
+s2_sizing_rebalance                         1.6 s
+s3_freeze_exit                              1.5 s
+CANDIDATE DONE: 3 workloads
+             mode            workload tables different escaped
+ fault_production      crossover_3x40      1        NA   FALSE
+ fault_production s2_sizing_rebalance      1        NA   FALSE
+ fault_production      s3_freeze_exit      1        NA   FALSE
+                                                    message adapter_entries
+ Current equity evidence contains an out-of-calendar pulse.               0
+ Current equity evidence contains an out-of-calendar pulse.               0
+ Current equity evidence contains an out-of-calendar pulse.               0
+ as_expected
+        TRUE
+        TRUE
+        TRUE

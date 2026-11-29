@@ -1,0 +1,5 @@
+3 runs and candidates over 2 workloads: 2 OK, 1 FAIL
+   workload path           run_id
+ tight_cash  run lw-lw_tight_cash
+                                                                                                                    problems
+ fees: 1 FILL events whose cash_delta is not -side*qty*price - fee; fees: fill legs' fees do not add up to their event's fee

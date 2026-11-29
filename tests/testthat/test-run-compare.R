@@ -65,9 +65,10 @@ testthat::test_that("ledgr_run_compare compares stored completed runs without re
     "final_equity", "total_return", "annualized_return", "volatility",
     "sharpe_ratio", "max_drawdown", "n_trades", "win_rate", "avg_trade",
     "time_in_market",
-    "execution_mode", "elapsed_sec", "strategy_source_hash",
+    "elapsed_sec", "strategy_source_hash",
     "strategy_params_hash", "config_hash", "snapshot_hash"
   ) %in% names(cmp)))
+  testthat::expect_false("execution_mode" %in% names(cmp))
   testthat::expect_true(all(cmp$status == "DONE"))
   testthat::expect_true(all(is.finite(cmp$final_equity)))
   testthat::expect_type(cmp$total_return, "double")

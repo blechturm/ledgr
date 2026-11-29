@@ -30,8 +30,7 @@ fifo_opening_setup <- function(prices_by_instrument) {
 fifo_opening_config <- function(snapshot,
                                 strategy,
                                 opening,
-                                cost_model = ledgr_cost_zero(),
-                                execution_mode = "audit_log") {
+                                cost_model = ledgr_cost_zero()) {
   con <- ledgr:::ledgr_snapshot_connection(snapshot)$con
   universe <- DBI::dbGetQuery(
     con,
@@ -48,7 +47,6 @@ fifo_opening_config <- function(snapshot,
       initial_cash = opening$cash
     ),
     features = list(),
-    execution_mode = execution_mode,
     timing_model = ledgr_timing_next_open(),
     cost_model_hash = ledgr:::ledgr_cost_model_hash(cost_model),
     cost_plan_json = ledgr:::ledgr_cost_plan_json(cost_model),
@@ -62,14 +60,12 @@ fifo_opening_run <- function(snapshot,
                              strategy,
                              opening,
                              run_id,
-                             cost_model = ledgr_cost_zero(),
-                             execution_mode = "audit_log") {
+                             cost_model = ledgr_cost_zero()) {
   exp <- ledgr_experiment(
     snapshot = snapshot,
     strategy = strategy,
     opening = opening,
-    cost_model = cost_model,
-    execution_mode = execution_mode
+    cost_model = cost_model
   )
   ledgr_run(exp, run_id = run_id)
 }
@@ -120,10 +116,12 @@ testthat::test_that("[LTB-0023] resume after partial opening-position liquidatio
     opening = ledgr_opening(cash = 10000, positions = c(AAA = 100), cost_basis = c(AAA = 50))
   )
 
-  ledgr:::ledgr_run_fold(cfg, run_id = run_id, control = list(max_pulses = 1L))
+  # The private runner takes a prepared substrate (LDG-3286 row R209).
+  substrate <- ledgr_test_config_substrate(cfg)
+  ledgr:::ledgr_run_fold(cfg, run_id = run_id, control = list(max_pulses = 1L), history_substrate = substrate)
   gc()
   Sys.sleep(0.05)
-  ledgr_run_config(cfg, run_id = run_id)
+  ledgr_run_config(cfg, run_id = run_id, history_substrate = substrate)
 
   bt <- ledgr:::new_ledgr_backtest(run_id, setup$db_path, cfg)
   on.exit(close(bt), add = TRUE)
@@ -267,41 +265,5 @@ testthat::test_that("opening-position liquidation cannot flip into a short lot",
       run_id = "fifo-opening-flip"
     ),
     class = "ledgr_short_exposure_unsupported"
-  )
-})
-
-# ledgr-test-profile: review
-testthat::test_that("db_live and audit_log opening-position accounting agree", {
-  run_mode <- function(mode) {
-    setup <- fifo_opening_setup(list(AAA = c(60, 60, 60)))
-    on.exit(ledgr_snapshot_close(setup$snapshot), add = TRUE)
-    on.exit(unlink(setup$db_path), add = TRUE)
-
-    strategy <- function(ctx, params) ctx$flat()
-    bt <- fifo_opening_run(
-      setup$snapshot,
-      strategy = strategy,
-      opening = ledgr_opening(cash = 10000, positions = c(AAA = 100), cost_basis = c(AAA = 50)),
-      execution_mode = mode,
-      run_id = paste0("fifo-opening-", mode)
-    )
-    on.exit(close(bt), add = TRUE)
-
-    list(
-      fills = ledgr_results(bt, what = "fills")[, c("instrument_id", "side", "qty", "price", "fee", "realized_pnl", "action")],
-      equity = fifo_opening_equity_detail(setup$db_path, bt$run_id)[, c("cash", "positions_value", "equity", "realized_pnl", "unrealized_pnl")],
-      rebuilt = fifo_opening_reconstruct(setup$db_path, bt$run_id)
-    )
-  }
-
-  audit_log <- run_mode("audit_log")
-  db_live <- run_mode("db_live")
-
-  testthat::expect_equal(db_live$fills, audit_log$fills)
-  testthat::expect_equal(db_live$equity, audit_log$equity)
-  testthat::expect_equal(db_live$rebuilt$positions, audit_log$rebuilt$positions)
-  testthat::expect_equal(
-    db_live$rebuilt$equity_curve[, c("cash", "positions_value", "equity", "realized_pnl", "unrealized_pnl")],
-    audit_log$rebuilt$equity_curve[, c("cash", "positions_value", "equity", "realized_pnl", "unrealized_pnl")]
   )
 })

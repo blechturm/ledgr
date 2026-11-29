@@ -5,6 +5,15 @@
 
 # The canonical planner on one fixed-basket decision pulse: `open` is the
 # prepared next-open matrix and `delta` the context targets from flat positions.
+# LDG-3291 row R185: ledgr_fold_build_availability_pulse_plan() is deleted
+# with the old fold; the helper calls its successor ledgr_plan_pulse(), with
+# the execution packet's exec_ts and open as its exec_ts and next_open
+# arguments (as P3 calls it, R/fold-loop.R) and the merged batch cost
+# resolver (deletion-readiness seed v2 Section 4.4).
+# P3's next-bar column statement (R/fold-loop.R, p3_plan), the S2 mark anchor
+# of rows R040 and R041 (seam seed v3 Section 7.2).
+fill_model_next_col <- quote(next_col <- if (i < n_pulse) pulse_cols[[i + 1L]] else col + 1L)
+
 ledgr_test_dense_plan <- function(open,
                                   delta,
                                   context_pos = seq_along(delta),
@@ -18,17 +27,14 @@ ledgr_test_dense_plan <- function(open,
     rep(NA_real_, nrow(open))
   }
   n <- length(delta)
-  ledgr:::ledgr_fold_build_availability_pulse_plan(
+  ledgr:::ledgr_plan_pulse(
     context_pos = as.integer(context_pos),
     target_qty = as.numeric(delta),
     position = numeric(length(delta)),
     actionable_k = seq_along(delta),
     member = rep(TRUE, length(delta)),
-    execution = list(
-      exec_ts = if (has_next) exec_ts else NA_real_,
-      has_next = isTRUE(has_next),
-      open = next_open
-    ),
+    exec_ts = if (has_next) exec_ts else NA_real_,
+    next_open = next_open,
     execution_view = list(
       member = rep(TRUE, n), restricted = rep(FALSE, n),
       reason_offset = rep(0L, n), reason_count = rep(0L, n),
@@ -126,27 +132,70 @@ testthat::test_that("the availability execution packet projects the next bar ont
   snapshot <- ledgr_snapshot_from_df(bars, instruments_df = data.frame(instrument_id = c("AAA", "BBB")),
     facts = ledgr_facts(sessions), price_basis = "split_adjusted", db_path = tempfile(fileext = ".duckdb"))
   on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
-  packets <- list()
-  packet <- ledgr:::ledgr_carrier_packet
-  testthat::local_mocked_bindings(
-    ledgr_carrier_packet = function(x, group, n_run) {
-      if (identical(group, "execution_packet") && isTRUE(x$has_next)) packets[[length(packets) + 1L]] <<- x
-      packet(x, group, n_run)
-    },
-    .package = "ledgr"
-  )
-  exp <- ledgr_experiment(snapshot, function(ctx, params) {
+  # LDG-3291 row R040 (seam seed v3 Section 7.2; amendment_ws48 (6)): the old
+  # fold's execution packet (ledgr_carrier_packet) is gone. P3 projects the
+  # next bar through `next_col`, computed only for actionable work: an S2
+  # mark after that statement reads the next bar's five fields from the
+  # prepared planes, in run-axis order, with the pulse's exec_ts; an S1
+  # wrapping mock of ledgr_plan_pulse() keeps the planner's next_open and
+  # exec_ts. The original run buys BBB once and then holds, so it reaches
+  # one projection; a companion run on the same bars whose BBB target rises
+  # every pulse reaches the projection on all three pulses with a next bar.
+  fields <- c("open", "high", "low", "close", "volume")
+  projection_probe <- function(env = parent.frame()) {
+    ledgr_test_fold_probe(mark = list(list(id = "next_col", where = "p3_plan", after = fill_model_next_col,
+      observe = c("next_col", "i"), callbacks = list(packet = function(frame) {
+        nc <- get("next_col", envir = frame)
+        b <- get("bars", envir = frame)
+        has_next <- nc <= length(get("bar_axis", envir = frame))
+        p <- list(has_next = has_next, exec_ts = get("exec_ts", envir = frame), ids = get("ids", envir = frame))
+        for (f in fields) p[[f]] <- if (has_next) as.numeric(b[[f]][, nc]) else NULL
+        p
+      }))), .env = env)
+  }
+  planner_capture <- function(env = parent.frame()) {
+    seen <- new.env()
+    seen$calls <- list()
+    plan_pulse <- ledgr:::ledgr_plan_pulse
+    testthat::local_mocked_bindings(
+      ledgr_plan_pulse = function(context_pos, target_qty, position, actionable_k, member, exec_ts, next_open,
+                                  execution_view, epoch_valid, cost_resolver, cash, instrument_ids) {
+        seen$calls[[length(seen$calls) + 1L]] <- list(exec_ts = exec_ts, next_open = next_open)
+        plan_pulse(context_pos, target_qty, position, actionable_k, member, exec_ts, next_open,
+                   execution_view, epoch_valid, cost_resolver, cash, instrument_ids)
+      },
+      .package = "ledgr", .env = env
+    )
+    seen
+  }
+  projected <- function(p) {
+    next_day <- bars[as.Date(bars$ts_utc) == as.Date(.POSIXct(p$exec_ts, tz = "UTC")), ]
+    all(vapply(fields, function(f) identical(p[[f]], next_day[[f]][match(p$ids, next_day$instrument_id)]), logical(1)))
+  }
+  run_packets <- function(strategy, run_id) {
+    rec <- projection_probe()
+    seen <- planner_capture()
+    exp <- ledgr_experiment(snapshot, strategy, cost_model = ledgr_cost_zero(), opening = ledgr_opening(cash = 1000))
+    close(ledgr_run(exp, run_id = run_id, seed = 1L))
+    ledgr_test_probe_check(rec, fired = "next_col")
+    marks <- ledgr_test_probe_events(rec, "next_col", "mark")
+    testthat::expect_identical(length(seen$calls), length(marks))
+    packets <- lapply(marks, function(ev) ev$callbacks$packet)
+    # Each reached projection is the planner's next open at the planner's
+    # execution time.
+    for (k in seq_along(packets)) {
+      testthat::expect_identical(packets[[k]]$exec_ts, seen$calls[[k]]$exec_ts)
+      if (packets[[k]]$has_next) testthat::expect_identical(packets[[k]]$open, seen$calls[[k]]$next_open)
+    }
+    Filter(function(p) isTRUE(p$has_next), packets)
+  }
+  packets <- run_packets(function(ctx, params) {
     target <- ctx$hold()
     target[["BBB"]] <- 1
     target
-  }, cost_model = ledgr_cost_zero(), opening = ledgr_opening(cash = 1000))
-  close(ledgr_run(exp, run_id = "fill-model-packet", seed = 1L))
-  testthat::expect_length(packets, 3L)
-  fields <- c("open", "high", "low", "close", "volume")
-  projected <- function(p) {
-    next_day <- bars[as.Date(bars$ts_utc) == as.Date(.POSIXct(p$exec_ts, tz = "UTC")), ]
-    all(vapply(fields, function(f) identical(p[[f]], next_day[[f]][match(c("AAA", "BBB"), next_day$instrument_id)]), logical(1)))
-  }
+  }, "fill-model-packet")
+  testthat::expect_length(packets, 1L)
+  testthat::expect_identical(packets[[1L]]$ids, c("AAA", "BBB"))
   testthat::expect_true(all(vapply(packets, projected, logical(1))))
   # Controls: a corrupted instrument mapping and each corrupted bar field.
   swapped <- packets[[1L]]
@@ -157,6 +206,15 @@ testthat::test_that("the availability execution packet projects the next bar ont
     bad[[f]][[2L]] <- bad[[f]][[2L]] + 1
     testthat::expect_false(projected(bad), info = f)
   }
+  # Companion run (approved, amendment_ws48 (6)): BBB's target rises every
+  # pulse, so the three pulses with a next bar all reach the projection.
+  rising <- run_packets(function(ctx, params) {
+    target <- ctx$hold()
+    target[["BBB"]] <- target[["BBB"]] + 1
+    target
+  }, "fill-model-packet-rising")
+  testthat::expect_length(rising, 3L)
+  testthat::expect_true(all(vapply(rising, projected, logical(1))))
 })
 
 # LDG-3166 correction round 1 (ws13_checkpoint_review.md F5): the registered
@@ -195,27 +253,41 @@ testthat::test_that("next-open proposal and public cost resolver preserve fill i
   bar <- list(open = 100, high = 101, low = 99, close = 100.5, volume = 100000)
   snapshot <- ledgr_test_next_bar_snapshot(bar, avail = TRUE)
   on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
+  # LDG-3291 row R041 (seam seed v3 Sections 7.1 and 7.2): an S1 wrapping
+  # mock of ledgr_plan_pulse() keeps the first non-empty returned fill and
+  # the instrument_ids argument; the bar half reads the projected next bar
+  # (volume 100000 included) from the prepared planes at R040's S2 mark of
+  # next_col. The old ledgr_carrier_packet and ledgr_fold_stage_plan mocks go
+  # with the old fold.
   seen <- new.env()
-  packet <- ledgr:::ledgr_carrier_packet
-  plan <- ledgr:::ledgr_fold_stage_plan
+  plan_pulse <- ledgr:::ledgr_plan_pulse
   testthat::local_mocked_bindings(
-    ledgr_carrier_packet = function(x, group, n_run) {
-      if (identical(group, "execution_packet") && is.null(seen$packet)) seen$packet <- x
-      packet(x, group, n_run)
-    },
-    ledgr_fold_stage_plan = function(fold_state, services, ...) {
-      out <- plan(fold_state, services, ...)
-      if (is.null(seen$fill) && length(out$batch$fill$k)) {
-        seen$fill <- out$batch$fill
-        seen$ids <- services$instrument_ids
+    ledgr_plan_pulse = function(context_pos, target_qty, position, actionable_k, member, exec_ts, next_open,
+                                execution_view, epoch_valid, cost_resolver, cash, instrument_ids) {
+      out <- plan_pulse(context_pos, target_qty, position, actionable_k, member, exec_ts, next_open,
+                        execution_view, epoch_valid, cost_resolver, cash, instrument_ids)
+      if (is.null(seen$fill) && length(out$fill$k)) {
+        seen$fill <- out$fill
+        seen$ids <- instrument_ids
       }
       out
     },
     .package = "ledgr"
   )
+  fields <- c("open", "high", "low", "close", "volume")
+  rec <- ledgr_test_fold_probe(mark = list(list(id = "next_col", where = "p3_plan", after = fill_model_next_col,
+    observe = c("next_col", "i"), callbacks = list(packet = function(frame) {
+      nc <- get("next_col", envir = frame)
+      b <- get("bars", envir = frame)
+      p <- list()
+      for (f in fields) p[[f]] <- as.numeric(b[[f]][, nc])
+      p
+    }))))
   exp <- ledgr_experiment(snapshot, ledgr_test_first_day(c(AAA = 10)), opening = ledgr_opening(cash = 1e4),
     cost_model = ledgr_cost_chain(ledgr_cost_spread_bps(7), ledgr_cost_fixed_fee(1.25)))
   close(ledgr_run(exp, run_id = "fill-model-proposal-witness", seed = 1L))
+  ledgr_test_probe_check(rec, fired = "next_col")
+  seen$packet <- ledgr_test_probe_events(rec, "next_col", "mark")[[1L]]$callbacks$packet
   fill <- seen$fill
   fields <- c("open", "high", "low", "close", "volume")
   projected <- function(p, ids) {
@@ -253,22 +325,21 @@ testthat::test_that("next-open planning consumes the prepared execution open", {
   bar <- list(open = 101, high = 102, low = 99, close = 100.5, volume = 100000)
   snapshot <- ledgr_test_next_bar_snapshot(bar, avail = FALSE)
   on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
+  # LDG-3291 row R042 (seam seed v3 Section 7.1, S1): a wrapping mock of
+  # ledgr_plan_pulse() keeps next_open, the instrument_ids argument and the
+  # first non-empty fill (the old ledgr_fold_stage_plan and
+  # ledgr_fold_build_availability_pulse_plan mocks go with the old fold).
   seen <- new.env()
-  build <- ledgr:::ledgr_fold_build_availability_pulse_plan
-  plan <- ledgr:::ledgr_fold_stage_plan
+  plan_pulse <- ledgr:::ledgr_plan_pulse
   testthat::local_mocked_bindings(
-    ledgr_fold_stage_plan = function(fold_state, services, ...) {
-      seen$ids <- services$instrument_ids
-      plan(fold_state, services, ...)
-    },
-    ledgr_fold_build_availability_pulse_plan = function(context_pos, target_qty, position, actionable_k,
-                                                        member, execution, execution_view, epoch_valid,
-                                                        cost_resolver, cash, instrument_ids) {
-      out <- build(context_pos, target_qty, position, actionable_k, member, execution,
-        execution_view, epoch_valid, cost_resolver, cash, instrument_ids)
+    ledgr_plan_pulse = function(context_pos, target_qty, position, actionable_k, member, exec_ts, next_open,
+                                execution_view, epoch_valid, cost_resolver, cash, instrument_ids) {
+      out <- plan_pulse(context_pos, target_qty, position, actionable_k, member, exec_ts, next_open,
+                        execution_view, epoch_valid, cost_resolver, cash, instrument_ids)
       if (is.null(seen$fill) && length(out$fill$k)) {
         seen$fill <- out$fill
-        seen$open <- execution$open
+        seen$open <- next_open
+        seen$ids <- instrument_ids
       }
       out
     },

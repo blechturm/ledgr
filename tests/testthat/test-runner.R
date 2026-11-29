@@ -60,7 +60,7 @@ testthat::test_that("runner executes a minimal end-to-end run and writes outputs
   db_path <- make_runner_fixture_db()
   cfg <- ledgr_test_snapshot_backed_config(base_runner_config(db_path), attr(db_path, "bars"))
 
-  out <- ledgr_run_config(cfg)
+  out <- ledgr_run_config(cfg, history_substrate = ledgr_test_config_substrate(cfg))
   testthat::expect_true(is.list(out))
   testthat::expect_true(nzchar(out$run_id))
   testthat::expect_identical(out$db_path, db_path)
@@ -99,7 +99,7 @@ testthat::test_that("low-level runner rejects opening positions outside the univ
   )
 
   testthat::expect_error(
-    ledgr_run_config(cfg),
+    ledgr_run_config(cfg, history_substrate = ledgr_test_config_substrate(cfg)),
     "opening.positions contains instruments outside universe.instrument_ids",
     fixed = TRUE,
     class = "ledgr_invalid_config"
@@ -123,7 +123,8 @@ testthat::test_that("runner resume appends ledger events without duplicate event
   cfg <- ledgr_test_modernize_config(cfg)
 
   run_id <- "run-resume-1"
-  ledgr:::ledgr_run_fold(cfg, run_id = run_id, control = list(max_pulses = 1L))
+  ledgr:::ledgr_run_fold(cfg, run_id = run_id, control = list(max_pulses = 1L),
+    history_substrate = ledgr_test_config_substrate(cfg))
   gc()
   Sys.sleep(0.05)
 
@@ -134,7 +135,7 @@ testthat::test_that("runner resume appends ledger events without duplicate event
   before <- DBI::dbGetQuery(con, "SELECT event_seq, ts_utc FROM ledger_events WHERE run_id = ? ORDER BY event_seq", params = list(run_id))
   testthat::expect_equal(nrow(before), 1L)
 
-  ledgr_run_config(cfg, run_id = run_id)
+  ledgr_run_config(cfg, run_id = run_id, history_substrate = ledgr_test_config_substrate(cfg))
 
   after <- DBI::dbGetQuery(con, "SELECT event_seq, ts_utc FROM ledger_events WHERE run_id = ? ORDER BY event_seq", params = list(run_id))
   testthat::expect_equal(nrow(after), 2L)
@@ -150,7 +151,7 @@ testthat::test_that("runner refuses to resume on config hash mismatch", {
   cfg <- ledgr_test_snapshot_backed_config(base_runner_config(db_path), attr(db_path, "bars"))
 
   run_id <- "run-mismatch-1"
-  ledgr_run_config(cfg, run_id = run_id)
+  ledgr_run_config(cfg, run_id = run_id, history_substrate = ledgr_test_config_substrate(cfg))
   gc()
   Sys.sleep(0.05)
 
@@ -162,7 +163,7 @@ testthat::test_that("runner refuses to resume on config hash mismatch", {
   )
 
   testthat::expect_error(
-    ledgr_run_config(cfg2, run_id = run_id),
+    ledgr_run_config(cfg2, run_id = run_id, history_substrate = ledgr_test_config_substrate(cfg2)),
     class = "ledgr_run_hash_mismatch"
   )
 })
@@ -239,7 +240,8 @@ testthat::test_that("[LTB-0007] post-fold failure preserves evidence and resumes
   run_id <- "post-fold-finalization-recovery"
   clean <- run_without_last_bar_warning(ledgr_run_config(
     ledgr_test_modernize_config(clean_cfg),
-    run_id = run_id
+    run_id = run_id,
+    history_substrate = ledgr_test_config_substrate(ledgr_test_modernize_config(clean_cfg))
   ))
   clean_rows <- read_artifacts(clean_path, run_id)
 
@@ -278,7 +280,8 @@ testthat::test_that("[LTB-0007] post-fold failure preserves evidence and resumes
     testthat::expect_error(
       run_without_last_bar_warning(ledgr_run_config(
         ledgr_test_modernize_config(resumed_cfg),
-        run_id = run_id
+        run_id = run_id,
+        history_substrate = ledgr_test_config_substrate(ledgr_test_modernize_config(resumed_cfg))
       )),
       "injected finalization failure",
       fixed = TRUE
@@ -298,7 +301,8 @@ testthat::test_that("[LTB-0007] post-fold failure preserves evidence and resumes
 
   resumed <- run_without_last_bar_warning(ledgr_run_config(
     ledgr_test_modernize_config(resumed_cfg),
-    run_id = run_id
+    run_id = run_id,
+    history_substrate = ledgr_test_config_substrate(ledgr_test_modernize_config(resumed_cfg))
   ))
   resumed_rows <- read_artifacts(resumed_path, run_id)
   testthat::expect_identical(resumed$run_id, clean$run_id)

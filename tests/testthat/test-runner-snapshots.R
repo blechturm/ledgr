@@ -67,7 +67,7 @@ runner_snapshot_config <- function(db_path, snapshot_id, universe_ids, snapshot_
     features = list(enabled = FALSE, defs = list()),
     strategy = list(id = "hold_zero", params = list())
   ))
-  cfg$identity_rule_version <- 5L
+  cfg$identity_rule_version <- 6L
   if (!is.character(cfg$data$snapshot_hash) ||
       length(cfg$data$snapshot_hash) != 1L ||
       is.na(cfg$data$snapshot_hash) ||
@@ -81,7 +81,7 @@ testthat::test_that("runner can use a SEALED snapshot and a subset universe; run
   fx <- make_snapshot_runner_db(status = "SEALED")
   cfg <- runner_snapshot_config(fx$path, fx$snapshot_id, universe_ids = c("AAA"))
 
-  out <- ledgr_run_config(cfg, run_id = "run-snapshot-1")
+  out <- ledgr_run_config(cfg, run_id = "run-snapshot-1", history_substrate = ledgr_test_config_substrate(cfg))
   testthat::expect_identical(out$run_id, "run-snapshot-1")
   gc()
   Sys.sleep(0.05)
@@ -107,7 +107,7 @@ testthat::test_that("[LTB-0564] runner validates split run and snapshot stores o
     snapshot_db_path = fx$path
   )
 
-  out <- ledgr_run_config(cfg, run_id = "run-snapshot-split-db")
+  out <- ledgr_run_config(cfg, run_id = "run-snapshot-split-db", history_substrate = ledgr_test_config_substrate(cfg))
   testthat::expect_identical(out$db_path, run_path)
   bt <- ledgr:::new_ledgr_backtest(
     run_id = out$run_id,
@@ -278,7 +278,7 @@ testthat::test_that("[LTB-0001] tamper detection fails loud when SEALED snapshot
 
   cfg <- runner_snapshot_config(fx$path, fx$snapshot_id, universe_ids = c("AAA"))
   testthat::expect_error(
-    ledgr_run_config(cfg, run_id = "run-snapshot-tamper"),
+    ledgr_run_config(cfg, run_id = "run-snapshot-tamper", history_substrate = ledgr_test_config_substrate(cfg)),
     class = "LEDGR_SNAPSHOT_CORRUPTED"
   )
   gc()
@@ -288,9 +288,11 @@ testthat::test_that("[LTB-0001] tamper detection fails loud when SEALED snapshot
   con <- DBI::dbConnect(drv, dbdir = fx$path)
   on.exit(DBI::dbDisconnect(con, shutdown = TRUE), add = TRUE)
   on.exit(duckdb::duckdb_shutdown(drv), add = TRUE)
+  # Cut 28 amendment_ws49 (3), option (a), LDG-3286 row R211: the tamper is
+  # refused at preparation, before the run is registered, so no FAILED run
+  # row is written.
   run <- DBI::dbGetQuery(con, "SELECT status, error_msg FROM runs WHERE run_id = ?", params = list("run-snapshot-tamper"))
-  testthat::expect_identical(run$status[[1]], "FAILED")
-  testthat::expect_true(grepl("LEDGR_SNAPSHOT_CORRUPTED", run$error_msg[[1]], fixed = TRUE))
+  testthat::expect_identical(nrow(run), 0L)
 })
 
 testthat::test_that("coverage validation fails loud for ragged per-instrument coverage", {
@@ -343,9 +345,13 @@ testthat::test_that("coverage validation fails loud for ragged per-instrument co
   Sys.sleep(0.05)
 
   cfg <- runner_snapshot_config(path, snapshot_id, universe_ids = c("AAA", "BBB"))
+  # Cut 28 amendment_ws49 (2), LDG-3286 row R211: the private runner requires
+  # a prepared substrate (holistic A H4), and preparation refuses ragged
+  # coverage first with the snapshot-coverage class, before the runner's
+  # ledgr_missing_bars check could run.
   testthat::expect_error(
-    ledgr_run_config(cfg, run_id = "run-snapshot-coverage"),
-    class = "ledgr_missing_bars"
+    ledgr_run_config(cfg, run_id = "run-snapshot-coverage", history_substrate = ledgr_test_config_substrate(cfg)),
+    class = "LEDGR_SNAPSHOT_COVERAGE_ERROR"
   )
 })
 
@@ -354,7 +360,7 @@ testthat::test_that("runner rejects non-SEALED snapshots", {
   cfg <- runner_snapshot_config(fx$path, fx$snapshot_id, universe_ids = c("AAA"))
 
   testthat::expect_error(
-    ledgr_run_config(cfg, run_id = "run-snapshot-not-sealed"),
+    ledgr_run_config(cfg, run_id = "run-snapshot-not-sealed", history_substrate = ledgr_test_config_substrate(cfg)),
     class = "LEDGR_SNAPSHOT_NOT_SEALED"
   )
 })

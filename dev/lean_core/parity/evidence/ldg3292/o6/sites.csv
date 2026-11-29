@@ -1,0 +1,230 @@
+"mutation","expect","edit","old_file","old_fn","file","fn","where","at","lines","status","note","error","tables"
+"fill_price_ulp","differ",1,"loop.R","lean_loop_publish","R/fold-loop.R","loop_publish","after","    ca <- ledgr_facts_rows(facts_state)   # accepted corporate-action rows","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+    if (nf > 0L) fl$price[[1L]] <<- fl$price[[1L]] * (1 + .Machine$double.eps)","reanchored","the anchor's comment lost '(slice 4)' at the switch","FILL cash and position deltas do not reconcile",""
+"drop_hold","differ",1,"loop.R","lean_loop_expand","R/fold-loop.R","loop_expand","before","      hc <- which(hold)","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+      if (a == 1L && any(hold)) hold[which(hold)[[1L]]] <- FALSE","ok","","Diagnostic codec coverage is corrupt",""
+"hold_position","differ",1,"loop.R","lean_loop_expand","R/fold-loop.R","loop_expand","after","      hpos <- ledgr_facts_positions_at(ev, rk, hp, a, b, carry)","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+      if (a == 1L && length(hpos)) hpos[[1L]] <- hpos[[1L]] + 1","ok","","","^run_diagnostic_implicit$"
+"write_in_loop","sink",1,"loop.R","lean_p4_apply","R/fold-loop.R","p4_apply","after","      last_executed <<- max(last_executed, fill$exec_ts, na.rm = TRUE)","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+      if (nf == n_fill) output_handler$write_fill_events(fill = fill, i = seq_len(n_fill),
+        instrument_id = ids[fill$pos], event_seq = event_seq - n_fill, use_transaction = FALSE)","ok","","event_seq values must be integral and strictly increasing",""
+"store_execute","store",1,"loop.R","lean_fold_envelope_plain","R/fold-loop.R","ledgr_fold_envelope_plain","after","  live$batches <- 0L","  scratch <- DBI::dbConnect(duckdb::duckdb())
+  DBI::dbExecute(scratch, ""CREATE TABLE probe (value INTEGER)"")","anchor_missing","anchor matches 0 times; nearest line:     live$cur_ts <- ts","","^$"
+"store_execute","store",2,"loop.R","lean_p4_apply","R/fold-loop.R","p4_apply","after","      last_executed <<- max(last_executed, fill$exec_ts, na.rm = TRUE)","      if (nf == n_fill) { base::assign("".o6_reached"", TRUE, envir = .GlobalEnv); DBI::dbExecute(scratch, ""INSERT INTO probe VALUES (1)"") }","ok","","","^$"
+"store_bind","store",1,"loop.R","lean_fold_envelope_plain","R/fold-loop.R","ledgr_fold_envelope_plain","after","  live$batches <- 0L","  scratch <- DBI::dbConnect(duckdb::duckdb())
+  DBI::dbExecute(scratch, ""CREATE TABLE probe (value INTEGER)"")
+  stmt <- DBI::dbSendStatement(scratch, ""INSERT INTO probe VALUES (?)"")","anchor_missing","anchor matches 0 times; nearest line:     live$cur_ts <- ts","","^$"
+"store_bind","store",2,"loop.R","lean_p4_apply","R/fold-loop.R","p4_apply","after","      last_executed <<- max(last_executed, fill$exec_ts, na.rm = TRUE)","      if (nf == n_fill) { base::assign("".o6_reached"", TRUE, envir = .GlobalEnv); DBI::dbBind(stmt, list(7L)) }","ok","","","^$"
+"store_query","store",1,"loop.R","lean_fold_envelope_plain","R/fold-loop.R","ledgr_fold_envelope_plain","after","  live$batches <- 0L","  scratch <- DBI::dbConnect(duckdb::duckdb())
+  DBI::dbExecute(scratch, ""CREATE TABLE probe (value INTEGER)"")","anchor_missing","anchor matches 0 times; nearest line:     live$cur_ts <- ts","","^$"
+"store_query","store",2,"loop.R","lean_p4_apply","R/fold-loop.R","p4_apply","after","      last_executed <<- max(last_executed, fill$exec_ts, na.rm = TRUE)","      if (nf == n_fill) { base::assign("".o6_reached"", TRUE, envir = .GlobalEnv); DBI::dbGetQuery(scratch, ""INSERT INTO probe VALUES (2) RETURNING value"") }","ok","","","^$"
+"store_append","store",1,"loop.R","lean_fold_envelope_plain","R/fold-loop.R","ledgr_fold_envelope_plain","after","  live$batches <- 0L","  scratch <- DBI::dbConnect(duckdb::duckdb())
+  DBI::dbExecute(scratch, ""CREATE TABLE probe (value INTEGER)"")","anchor_missing","anchor matches 0 times; nearest line:     live$cur_ts <- ts","","^$"
+"store_append","store",2,"loop.R","lean_p4_apply","R/fold-loop.R","p4_apply","after","      last_executed <<- max(last_executed, fill$exec_ts, na.rm = TRUE)","      if (nf == n_fill) { base::assign("".o6_reached"", TRUE, envir = .GlobalEnv); ledgr_store_append(scratch, ""probe"", data.frame(value = 1L)) }","ok","","","^$"
+"hold_in_loop","hold",1,"loop.R","lean_p5_commit","R/fold-loop.R","p5_commit","after","    hd_has_recon[[i]] <<- TRUE","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+    if (i == 1L) loop_expand(1L, 1L, loop_layout(), state0$positions)","ok","","","^$"
+"batch_fault","rollback",1,"loop.R","tick",NA,"tick","after","      live$batches <- live$batches + 1L","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+      if (""ledger_events"" %in% lean_entry$terminal_appends) stop(""lean witness: batch fault"")","harness","reads a retired harness binding","lean witness: batch fault",""
+"fault_before_append","fault_without_append",1,"loop.R","tick","R/fold-loop.R","tick","after","      live$batches <- live$batches + 1L","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+      stop(""lean witness: early batch fault"")","anchor_missing","anchor matches 0 times; nearest line:     tick <- function() {","lean witness: early batch fault",""
+"patch_container","differ",1,"checks.R","lean_state_apply","R/strategy-state.R","ledgr_strategy_state_apply_values","replace","  if (!is.list(update) || is.data.frame(update) ||","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+  if (FALSE) if (!is.list(update) || is.data.frame(update) ||","reanchored","the merged owner's container check spans three lines (seed v2 4.5 merge); the fault still skips it","",""
+"zero_pulse_completion","differ",1,"loop.R","lean_loop_publish","R/fold-loop.R","loop_publish","replace","    if (n_pulse == 0L) {","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+    if (FALSE) {","ok","","","^zero_pulses_aligned$"
+"read_fast_path","differ",1,"loop.R","lean_ctx_dollar",NA,"$.ledgr_pulse_context","replace","  if (!is.character(name) || length(name) != 1L || is.na(name) || !nzchar(name)) return(lean_pin_ctx_dollar(x, name))","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+  if (identical(name, """")) return(lean_pin_ctx_dollar(x, name))","function_missing","$.ledgr_pulse_context is assigned once in 0 R/ files","Lean context field .* differs from the pin's",""
+"entry_guard_off","unrefused",1,"loop.R","lean_loop_coverage",NA,NA,"replace","  if (!is.null(entry)) lean_not_covered(entry)","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)","function_missing","no new name for lean_loop_coverage","","^$"
+"backstop_off","differ",1,"loop_harness.R","lean_loop_run",NA,NA,"replace","  if (length(lean_entry$backstop) > 0L) {","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+  if (FALSE) {","harness","reads a retired harness binding","The lean loop does not cover .* [(]slice 1[)]",""
+"capacity_late","differ",1,"loop.R","lean_p5_commit","R/fold-loop.R","p5_commit","replace","    if (nf > capacity) {","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+    if (FALSE) {","ok","","",""
+"commit_late","differ",1,"loop.R","lean_p5_commit","R/fold-loop.R","p5_commit","replace","    n_committed <<- nf                # the pulse's fills are committed here, before reconciliation","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)","reanchored","the anchor's comment was reworded at the switch","","^prefix_reads$"
+"commit_late","differ",2,"loop.R","lean_p5_commit","R/fold-loop.R","p5_commit","before","    invisible(NULL)","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+    n_committed <<- nf","ok","","","^prefix_reads$"
+"expand_whole","unbounded",1,"loop.R","lean_loop_publish","R/fold-loop.R","loop_publish","replace","      b <- max(a, findInterval(cs[[a]] - lay$rows[[a]] + bound, cs))","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+      b <- lay$np","anchor_missing","anchor matches 0 times; nearest line:       b <- max(a, findInterval(cs[[a]] - lay$rows[[a]] + bound, cs, checkSorted = FALSE, checkNA = FALSE))","","^$"
+"expand_extra","unbounded",1,"loop.R","lean_loop_publish","R/fold-loop.R","loop_publish","after","    lay <- loop_layout()","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+    whole_run_temporary <- loop_expand(1L, lay$np, lay, state0$positions)","ok","","","^$"
+"rng_restore_off","differ",1,"loop_harness.R","lean_loop_run",NA,NA,"replace","    ledgr_rng_restore(rng)","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)","function_missing","no new name for lean_loop_run","","^rng_(entry|after)$|^sweep$"
+"zero_pulse_align","differ",1,"loop.R","lean_fold_envelope_plain","R/fold-loop.R","ledgr_fold_envelope_plain","replace","  if (n_pulse > 0L && !identical(ids, state_axis)) {","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+  if (!identical(ids, state_axis)) {","ok","","","^zero_pulses_reordered$"
+"early_wrap","differ",1,"loop.R","lean_p2_decide","R/fold-loop.R","p2_decide","replace","    result <- tryCatch({","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+    result <- withCallingHandlers({","ok","","cleanup failure|Strategy error","^error_boundary$"
+"lost_parent","differ",1,"loop.R","lean_p2_decide","R/fold-loop.R","p2_decide","replace","      ledgr_abort_strategy_error(e, ctx)","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+      ledgr_abort_strategy_error(simpleError(conditionMessage(e)), ctx)","ok","","Strategy error at","^error_boundary$"
+"reused_lookup","differ",1,"loop.R","lean_context","R/fold-loop.R","pulse_context","replace","      cache = new.env(parent = emptyenv())), parent = emptyenv())","      cache = {base::assign("".o6_reached"", TRUE, envir = .GlobalEnv); if (!exists("".o6_cache"", envir = .GlobalEnv)) assign("".o6_cache"", new.env(parent = emptyenv()), envir = .GlobalEnv);
+        get("".o6_cache"", envir = .GlobalEnv)}), parent = emptyenv())","reanchored","the shared cache lived in the retired harness entry (lean_entry$shared_cache); a session-global cache shares it the same way",".","^run_diagnostic"
+"live_positions","differ",1,"loop.R","lean_context","R/fold-loop.R","pulse_context","after","    lookup$preparation_counts <- counts$prep","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+    rm(""positions"", envir = lookup)
+    makeActiveBinding(""positions"", function() { p <- pos; names(p) <- ids; p }, lookup)","reanchored","lean_context became the envelope closure pulse_context (name map)","","^run_diagnostic"
+"state_view_fast","differ",1,"loop.R","lean_strategy_view","R/strategy-state.R","ledgr_strategy_state_view","replace","    class(values) <- c(""ledgr_strategy_state_view"", ""list"")","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+    class(values) <- ""ledgr_strategy_state_view""","reanchored","the view's fast path names its value `values` in the merged owner",".",""
+"risk_not_applied","differ",1,"checks.R","lean_risk_apply","R/risk-model.R","ledgr_apply_risk_plan","replace","  for (s in steps) {","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+  for (s in list()) {","ok","","Lean risk plan differs from the pin's","^fills$|^ledger_events$|^run_diagnostic"
+"implicit_row_old_rule","differ",1,"loop.R","lean_p4_apply","R/fold-loop.R","p4_apply","replace","    differs <- if (isTRUE(v2$skip)) integer() else which(!(is.finite(sq) & sq == pc & tq == sq & cleanc))","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+    differs <- if (isTRUE(v2$skip)) integer() else which(!(is.finite(sq) & sq == pc & cleanc))","ok","","Diagnostic codec coverage is corrupt","^run_diagnostic"
+"cost_columns_short","differ",1,"checks.R","lean_cost_resolve","R/cost-model.R","ledgr_cost_model_resolve","after","  price <- round(price, digits = as.integer(price_round_digits))","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+  fee <- fee[-1L]","reanchored","the merged resolve checks its own output shape (debug) before returning, so the short fee column is made before that check","The cost resolver must return one price and one fee per fill",""
+"targets_wrong_refusal","differ",1,"checks.R","lean_targets","R/strategy-contracts.R","ledgr_validate_strategy_targets","replace","    if (is.numeric(targets) && identical(attributes(targets), axis_attr) && all(is.finite(targets))) return(targets)","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+    rlang::abort(""wrong target refusal"", class = ""ledgr_invalid_strategy_result"")","reanchored","lean_targets' plain accept path merged into the package validator (seed v2 4.1)","wrong target refusal",""
+"resolved_price_ignored","differ",1,"plan.R","lean_plan_pulse","R/fold-plan.R","ledgr_plan_pulse","replace","  price[passed] <- resolved$price","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+  price[passed] <- open[passed]","ok","","","^fills$|^ledger_events$"
+"resolved_fees_ignored","differ",1,"plan.R","lean_plan_pulse","R/fold-plan.R","ledgr_plan_pulse","replace","  fee[passed] <- resolved$fee","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+  fee[passed] <- 0 * resolved$fee","ok","","","^fills$|^ledger_events$"
+"sizing_rows_after_decisions","differ",1,"loop.R","lean_loop_expand","R/fold-loop.R","loop_expand","replace","      add(lay$pre0[sp] + as.integer(!is.na(hd_intent[sp])) + within, sp, list(instrument_id = szr$id[sr],","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+      add(lay$dec0[sp] + n + within, sp, list(instrument_id = szr$id[sr],","ok","","Current transaction is aborted","^run_diagnostic"
+"sizing_intent_dropped","differ",1,"loop.R","lean_loop_add_sizing","R/fold-loop.R","loop_add_sizing","replace","    szr$reasons[rows] <<- if (is.null(intent)) """" else intent","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+    szr$reasons[rows] <<- """"","ok","","","^run_diagnostics$"
+"raw_notice_with_evidence","differ",1,"loop.R","lean_p2_decide","R/fold-loop.R","p2_decide","before","      loop_add_sizing(sizing_evidence, intent_reason, i, m)","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+      if (!isTRUE(pulse_notes$raw_sizing_notice_written)) {
+        hd_sizing[[i]] <<- TRUE; pre <- pre + 1L; pulse_notes$raw_sizing_notice_written <- TRUE
+      }","ok","","Current transaction is aborted","^run_diagnostic"
+"sizing_skip_recorded","differ",1,"loop.R","lean_p2_decide","R/fold-loop.R","p2_decide","before","    if (.ledgr_debug && is.null(marks) && length(pulse_notes$sizing_skipped) > 0L) {","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+    pulse_notes$sizing_skipped <- ids[[1L]]","ok","","Lean sizing skipped an instrument",""
+"marks_from_close","differ",1,"loop.R","lean_p1_value","R/fold-loop.R","p1_value","replace","      mk <- m$columns$mark","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+      mk <- close","ok","",".","."
+"frozen_restriction_dropped","differ",1,"marks.R","lean_marks_pulse","R/fold-marks.R","ledgr_marks_pulse","replace","  view <- ledgr_availability_restrict_frozen(view, valuation)","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)","ok","",".",""
+"valuation_stop_counts_pulse","differ",1,"loop.R","lean_p1_value","R/fold-loop.R","p1_value","before","        stop_reason <<- st$reason","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+        processed <<- processed + 1L","ok","","","^run_telemetry$|^runs$|^run_completion$"
+"stop_affected_unspecified","differ",1,"marks.R","lean_marks_stop","R/fold-marks.R","ledgr_marks_stop","replace","  marks_state$affected <- s$affected","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)","ok","","","^run_completion$"
+"stale_risk_rows_dropped","differ",1,"loop.R","lean_p2_decide","R/fold-loop.R","p2_decide","replace","        ledgr_marks_add_rows(marks_state, i, 2L, sr)","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)","ok","",".","^run_diagnostic"
+"clean_rule_ignores_marks","differ",1,"marks.R","lean_marks_clean","R/fold-marks.R","ledgr_marks_clean","replace","  x <- d$source == ""current_close"" & !is.na(d$age) & d$age == 0L & is.finite(d$mark) &","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+  x <- is.finite(d$mark) &","ok","",".","^run_diagnostic"
+"reasons_not_defaulted","differ",1,"marks.R","lean_marks_group","R/fold-marks.R","ledgr_marks_group","replace","  c(list(instrument_id = ids, stage = stage, outcome = outcome, reason_code = reason_code, reasons = reasons), list(...))","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+  c(list(instrument_id = ids, stage = stage, outcome = outcome, reason_code = reason_code, reasons = if (missing(reasons)) """" else reasons), list(...))","ok","","","^run_diagnostics$"
+"frozen_opening_ignored","differ",1,"marks.R","lean_marks_run_state","R/fold-marks.R","ledgr_marks_run_state","replace","  marks_state$frozen <- frozen","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+  marks_state$frozen <- character()","ok","","","^run_diagnostic"
+"post_omitted","differ",1,"loop.R","lean_p1_value","R/fold-loop.R","p1_value","replace","      posted <- ledgr_facts_post(facts_state, i, run_id, event_seq, cash, pos, book, ids, close)","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+      posted <- list(state = list(cash = cash, positions = stats::setNames(pos, ids), lot_state = book), next_event_seq = event_seq)","ok","","Lean corporate-action settlement ran 0 post calls","^ledger_events$"
+"post_cash_not_installed","differ",1,"loop.R","lean_p1_value","R/fold-loop.R","p1_value","replace","      settle(posted$state, i)","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+      settle(utils::modifyList(posted$state, list(cash = cash)), i)","ok","","Lean corporate-action settlement was not installed","^equity_curve$"
+"captured_row_dropped","differ",1,"facts.R","lean_facts_accept","R/fold-facts.R","ledgr_facts_accept","replace","  blocks[[facts_state$nb]] <- rows","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+  blocks[[facts_state$nb]] <- rows[-1L, , drop = FALSE]","ok","","","^ledger_events$"
+"captured_row_duplicated","differ",1,"loop.R","lean_loop_publish","R/fold-loop.R","loop_publish","after","    ledgr_facts_emit_ca(output_handler, ca, cur, .Machine$integer.max, bound, tick)   # rows after the last fill","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+    if (!is.null(ca)) ledgr_facts_emit_ca(output_handler, ca, nrow(ca), .Machine$integer.max, bound, tick)","ok","","strictly increasing","^ledger_events$"
+"corporate_rows_after_fills","differ",1,"facts.R","lean_facts_emit","R/fold-facts.R","ledgr_facts_emit","replace","    cur <- ledgr_facts_emit_ca(h, ca, cur, ev[[r[[1L]]]], bound, tick)","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)","ok","","strictly increasing","^ledger_events$"
+"fill_seq_contiguous","differ",1,"loop.R","lean_p4_apply","R/fold-loop.R","p4_apply","replace","      fl$evseq[rows] <<- event_seq + seq_len(n_fill) - 1L","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+      fl$evseq[rows] <<- as.integer(execution$event_seq_start) + rows - 1L","ok","",".","^ledger_events$"
+"capture_validation_deferred","differ",1,"facts.R","lean_facts_accept","R/fold-facts.R","ledgr_facts_accept","replace","    p <- ledgr_validate_accounting_append(rows, prior_event_seq = facts_state$bseq, prior_ts_utc = facts_state$bts)","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+    p <- list(event_seq = rows$event_seq, ts_utc = rows$ts_utc)","reanchored","the generic validator now runs in debug only (amendment_ws48 (7)), inside its debug branch",".","^run_conditions$"
+"nonfill_commit_late","differ",1,"loop.R","lean_fold_envelope_plain","R/fold-loop.R","ledgr_fold_envelope_plain","replace","    count = function() NROW(pre_events) + retains * facts_state$nrows + n_committed,","    count = function() NROW(pre_events) + n_committed,","anchor_missing","anchor matches 0 times; nearest line:   retains <- facts_state$retains","","^prefix_reads$"
+"nonfill_commit_late","differ",2,"loop.R","lean_fold_envelope_plain","R/fold-loop.R","ledgr_fold_envelope_plain","replace","      ca <- ledgr_facts_rows(facts_state)","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+      ca <- NULL","anchor_missing","anchor matches 0 times; nearest line:       rk <- ledgr_facts_rpos(facts_state, hk, hp)","","^prefix_reads$"
+"capture_lost_at_growth","differ",1,"facts.R","lean_facts_accept","R/fold-facts.R","ledgr_facts_accept","replace","    length(blocks) <- facts_state$cap","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+    blocks <- vector(""list"", facts_state$cap)","ok","",".","^ledger_events$"
+"nonfill_block_unsplit","unbounded",1,"facts.R","lean_facts_emit_ca","R/fold-facts.R","ledgr_facts_emit_ca","replace","    e <- min(last, cur + bound - 1L)","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+    e <- last","ok","","","^$"
+"capacity_check_dropped","differ",1,"facts.R","lean_facts_capacity","R/fold-facts.R","ledgr_facts_capacity","replace","  if (facts_state$retains && facts_state$nrows + incoming > 0L) {","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+  if (FALSE) {","ok","",".","^sweep|^prefix_reads$"
+"execution_view_fixed","differ",1,"loop.R","lean_p3_plan","R/fold-loop.R","p3_plan","after","        ledgr_carrier_execution_view(provider, exec_ts, ids[ctx_pos[actionable]])","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+      if (!is.na(exec_ts)) view <- exec_view(length(actionable))","ok","",".","^run_diagnostic|^fills$|^ledger_events$"
+"decision_on_run_axis","differ",1,"loop.R","lean_loop_expand","R/fold-loop.R","loop_expand","replace","      add(lay$dec0[dp] + dk, dp, list(instrument_id = ids[ledgr_facts_rpos(facts_state, dk, dp)], stage = ""decision"", outcome = ""recorded"",","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+      add(lay$dec0[dp] + ledgr_facts_rpos(facts_state, dk, dp), dp, list(instrument_id = ids[ledgr_facts_rpos(facts_state, dk, dp)], stage = ""decision"", outcome = ""recorded"",","ok","",".","^run_diagnostic"
+"decision_order_run_axis","differ",1,"loop.R","lean_loop_expand","R/fold-loop.R","loop_expand","replace","        decision_order = as.numeric((kk - 1) * n + rq),   # (ordinal - 1) x axis size + run position","        decision_order = as.numeric((kk - 1) * n + kk + 0 * {base::assign("".o6_reached"", TRUE, envir = .GlobalEnv); 0}),","ok","","decision-order evidence is corrupt","^run_diagnostic"
+"state_not_aligned","differ",1,"loop.R","lean_p1_value","R/fold-loop.R","p1_value","replace","      if (!identical(m$cids, facts_state$axis)) strategy_state <<- ledgr_facts_align(facts_state, strategy_state, state_declaration,","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+      if (FALSE) strategy_state <<- ledgr_facts_align(facts_state, strategy_state, state_declaration,","ok","",".","."
+"empty_domain_row_dropped","differ",1,"loop.R","lean_p2_decide","R/fold-loop.R","p2_decide","replace","    if (n == 0L) ledgr_marks_add_rows(marks_state, i, 2L, ledgr_marks_group("""", ""decision"", ""recorded"", ""empty_public_domain""))","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)","ok","",".","^run_diagnostic"
+"outside_context_actionable","differ",1,"loop.R","lean_p3_plan","R/fold-loop.R","p3_plan","replace","      batch <- ledgr_plan_pulse(context_pos = ctx_pos, target_qty = tq, position = pos,","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+      batch <- ledgr_plan_pulse(context_pos = seq_along(tq), target_qty = tq, position = pos,","ok","",".","^fills$|^ledger_events$"
+"context_lost_at_growth","differ",1,"facts.R","lean_facts_context","R/fold-facts.R","ledgr_facts_context","replace","  while (facts_state$ncx + m > length(cx)) length(cx) <- 2L * length(cx)","  while (facts_state$ncx + m > length(cx)) { length(cx) <- 2L * length(cx); base::assign("".o6_reached"", TRUE, envir = .GlobalEnv); if (facts_state$ncx > 0L) cx[[facts_state$ncx]] <- NA_integer_ }","ok","",".","^run_diagnostic"
+"disposition_skipped","differ",1,"facts.R","lean_facts_dispose","R/fold-facts.R","ledgr_facts_dispose","replace","  if (!is.null(plan) && isTRUE(plan$has_disposition())) {","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+  if (FALSE) {","ok","",".","^ledger_events$"
+"terminal_stop_counts_pulse","differ",1,"loop.R","lean_p1_value","R/fold-loop.R","p1_value","after","        stop_reason <<- st$reason","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+        if (startsWith(st$reason, ""terminal"")) processed <<- processed + 1L","ok","","","^run_telemetry$|^runs$|^run_completion$"
+"lifetime_after_blocked_scheduled","differ",1,"facts.R","lean_facts_dispose","R/fold-facts.R","ledgr_facts_dispose","replace","    if (!is.null(d$stopped)) return(stop(d$stopped$ids, d$stopped$reason_code, d$stopped$reasons))","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)","ok","",".","^ledger_events$"
+"blocked_group_partial_disposal","differ",1,"facts.R","lean_facts_dispose","R/fold-facts.R","ledgr_facts_dispose","after","    blocked <- r$outcome != ""dispose""","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+    if (any(blocked) && any(!blocked)) {
+      keep <- !blocked; inactive <- inactive[keep]; labels <- labels[keep]
+      r <- lapply(r, function(v) if (length(v) == length(keep)) v[keep] else v); blocked <- blocked[keep]
+    }","ok","",".","^ledger_events$"
+"entitlement_bound_after_fills","differ",1,"loop.R","lean_p4_apply","R/fold-loop.R","p4_apply","replace","    if (!is.null(facts_state$plan) && i < n_pulse) facts_state$plan$bind_boundary(i + 1L, ledgr_fold_positions_snapshot(pos, ids))","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)","ok","",".","^ledger_events$"
+"entitlement_bound_after_fills","differ",2,"loop.R","lean_p4_apply","R/fold-loop.R","p4_apply","before","    explicit_k <- if (length(clean_k)) differs[match(differs, clean_k, 0L) == 0L] else differs","    if (!is.null(facts_state$plan) && i < n_pulse) facts_state$plan$bind_boundary(i + 1L, ledgr_fold_positions_snapshot(pos, ids))","ok","",".","^ledger_events$"
+"nonfill_position_history_ignored","differ",1,"loop.R","lean_settle","R/fold-loop.R","settle","replace","    ledgr_facts_moved(facts_state, i, pos, fs$positions)","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)","ok","",".","^run_diagnostic"
+"moves_lost_at_growth","differ",1,"facts.R","lean_facts_moved","R/fold-facts.R","ledgr_facts_moved","replace","  while (facts_state$nmv + length(k) > length(mv$pulse)) mv <- lapply(mv, function(v) { length(v) <- 2L * length(v); v })","  while (facts_state$nmv + length(k) > length(mv$pulse)) {
+    mv <- lapply(mv, function(v) { length(v) <- 2L * length(v); v })
+    base::assign("".o6_reached"", TRUE, envir = .GlobalEnv); mv$net[[facts_state$nmv]] <- NA_real_
+  }","ok","",".","^run_diagnostic"
+"lifetime_capture_population_dropped","differ",1,"facts.R","lean_facts_run_state","R/fold-facts.R","ledgr_facts_run_state","replace","  facts_state$captures <- !is.null(facts_state$plan) || ""lifetime"" %in% facts_state$provider$identity()$declared_families","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+  facts_state$captures <- !is.null(facts_state$plan)","ok","",".","^sweep|^prefix_reads$"
+"handler_state_via_init","differ",1,"facts.R","lean_facts_run_state","R/fold-facts.R","ledgr_facts_run_state","replace","  facts_state$retains <- is.function(handler$events)","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+  facts_state$retains <- is.function(handler$events) && is.environment(get0(""state"", envir = environment(handler$init_buffers), inherits = FALSE))","ok","",".","^sweep|^prefix_reads$"
+"retains_via_append_closure","differ",1,"facts.R","lean_facts_run_state","R/fold-facts.R","ledgr_facts_run_state","replace","  facts_state$retains <- is.function(handler$events)","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+  facts_state$retains <- is.function(handler$events) && is.environment(get0(""state"", envir = environment(handler$append_event_rows), inherits = FALSE))","ok","",".","^sweep|^prefix_reads$"
+"room_without_entry","differ",1,"facts.R","lean_facts_run_state","R/fold-facts.R","ledgr_facts_run_state","replace","  facts_state$hmax <- facts_state$entry + as.integer(max_events)","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+  facts_state$hmax <- as.integer(max_events)","reanchored","the capacity hook retired; the statement holds max_events directly (seam seed 4.3)",".","^sweep|^prefix_reads$"
+"wrong_origin","differ",1,"marks.R","lean_marks_state","R/fold-marks.R","ledgr_marks_state","before","  ledgr_availability_valuation_state(bars, ids, substrate$axis, as.integer(provider$valuation_policy$max_sessions),","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+  history_reader$pulse_columns <- seq_along(history_reader$pulse_columns)","ok","",".","."
+"mark_metadata","differ",1,"marks.R","lean_marks_decision_fields","R/fold-marks.R","ledgr_marks_decision_fields","replace","  list(mark = m$columns$mark, source = m$p2$mark_source, age = m$columns$mark_age, reason = reason, reasons = reasons)","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+  list(mark = m$columns$mark, source = m$p2$mark_source, age = m$columns$mark_age + 1L, reason = reason, reasons = reasons)","ok","",".","^run_diagnostics$"
+"transition_groups_interleaved","differ",1,"marks.R","lean_marks_frozen","R/fold-marks.R","ledgr_marks_frozen","replace","  list(set = now, groups = groups)","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+  list(set = now, groups = rev(groups))","ok","","","^run_diagnostics$"
+"affected_contribution_dropped","differ",1,"marks.R","lean_marks_valuation_stop","R/fold-marks.R","ledgr_marks_valuation_stop","replace","  list(reason = reason_code, affected = c(affected, list(ts_utc = ts_posix, specified = TRUE)),","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+  list(reason = reason_code, affected = c(ledgr_availability_affected_exposure(ids[-1L], m$full, v), list(ts_utc = ts_posix, specified = TRUE)),","ok","","","^run_completion$"
+"record_lost_at_growth","differ",1,"marks.R","lean_marks_add_rows","R/fold-marks.R","ledgr_marks_add_rows","after","    xr <- lapply(xr, function(v) { length(v) <- marks_state$xcap; v })","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+    xr <- lapply(xr, function(v) { v[[marks_state$nx]] <- v[[length(v)]]; v })","ok","",".","^run_diagnostic"
+"skip_calls_strategy","differ",1,"loop.R","lean_p2_decide","R/fold-loop.R","p2_decide","replace","    if (!is.null(marks_state$due) && !isTRUE(marks_state$due[[i]])) {","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+    if (FALSE) {","ok","",".","^run_diagnostic"
+"skip_evidence_dropped","differ",1,"marks.R","lean_marks_skip_rows","R/fold-marks.R","ledgr_marks_skip_rows","replace","  if (length(ev) > 0L) {","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+  if (FALSE) {","ok","",".","^run_diagnostic"
+"control_unrelated","differ",1,"loop.R","lean_p4_apply","R/fold-loop.R","p4_apply","after","      last_executed <<- max(last_executed, fill$exec_ts, na.rm = TRUE)","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+      stop(""control: an unrelated error"")","ok","","",""
+"control_wrong_store_path","store",1,"loop.R","lean_fold_envelope_plain","R/fold-loop.R","ledgr_fold_envelope_plain","after","  live$batches <- 0L","  scratch <- DBI::dbConnect(duckdb::duckdb())
+  DBI::dbExecute(scratch, ""CREATE TABLE probe (value INTEGER)"")
+  stmt <- DBI::dbSendStatement(scratch, ""INSERT INTO probe VALUES (?)"")","anchor_missing","anchor matches 0 times; nearest line:     live$cur_ts <- ts","","^$"
+"control_wrong_store_path","store",2,"loop.R","lean_p4_apply","R/fold-loop.R","p4_apply","after","      last_executed <<- max(last_executed, fill$exec_ts, na.rm = TRUE)","      if (nf == n_fill) { base::assign("".o6_reached"", TRUE, envir = .GlobalEnv); if (FALSE) DBI::dbBind(stmt, list(7L)); DBI::dbExecute(scratch, ""INSERT INTO probe VALUES (3)"") }","ok","","","^$"
+"control_unreached","differ",1,"loop.R","lean_loop_debug_packet","R/fold-loop.R","loop_publish","replace","    if (.ledgr_debug && (anyNA(cs) || is.unsorted(cs) ||","    if (.ledgr_debug && { base::assign("".o6_reached"", TRUE, envir = .GlobalEnv); stop(""control: never reached with debug off"") }) NULL
+    if (.ledgr_debug && (anyNA(cs) || is.unsorted(cs) ||","reanchored","lean_loop_debug_packet (a class (b) comparator) is deleted (CW-11)","",""
+"feat_value_perturbed","differ",1,"loop.R","feature_fn","R/fold-loop.R","feature_fn","replace","      as.numeric(mat[, pidx])[cp]","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+      v <- as.numeric(mat[, pidx])[cp]
+      k <- which(is.finite(v) & v != 0)
+      if (length(k)) v[[k[[1L]]]] <- v[[k[[1L]]]] * 2
+      v","ok","","Lean context field .* differs from the pin's",""
+"feat_alias_swapped","differ",1,"loop.R","lean_fold_envelope_plain","R/fold-loop.R","ledgr_fold_envelope_plain","after","  active_alias_map <- ledgr_normalize_alias_map(execution$active_alias_map)","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+  if (length(active_alias_map) > 1L) active_alias_map[c(1L, 2L)] <- active_alias_map[c(2L, 1L)]","ok","","",""
+"ovf_delta_check_omitted","differ",1,"fifo.R","lean_lot_fill_checked","R/lot-accounting.R","ledgr_lot_fill_checked","replace","    ledgr_fill_deltas_finite(fill, seq_len(failed$row - 1L))","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)","ok","","canonical_json[(][)] does not allow non-finite|Invalid fill input for lot accounting",""
+"ovf_delta_check_omitted","differ",2,"fifo.R","lean_lot_fill_checked","R/lot-accounting.R","ledgr_lot_fill_checked","replace","  ledgr_fill_deltas_finite(fill, seq_along(fill$k))","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)","ok","","canonical_json[(][)] does not allow non-finite|Invalid fill input for lot accounting",""
+"ovf_check_too_early","differ",1,"fifo.R","lean_lot_fill_checked","R/lot-accounting.R","ledgr_lot_fill_checked","before","  applied <- tryCatch(ledgr_lot_fill(book, fill$pos, fill$side, fill$qty, fill$price, fill$fee), error = identity)","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+  ledgr_fill_deltas_finite(fill, seq_along(fill$k))","ok","","finite cash_delta and position_delta",""
+"ovf_earlier_rows_skipped","differ",1,"fifo.R","lean_lot_fill_checked","R/lot-accounting.R","ledgr_lot_fill_checked","replace","    ledgr_fill_deltas_finite(fill, seq_len(failed$row - 1L))","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)","ok","","Invalid fill input for lot accounting",""
+"worker_lean_not_installed","worker",1,"loop_workers.R","lean_worker_start",NA,NA,"replace","  lean_loop_install(hooks = identical(spec$hooks, ""harness""))","  base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)","function_missing","no new name for lean_worker_start","","^$"
+"worker_record_dropped","worker",1,"loop_workers.R","lean_worker_task",NA,NA,"replace","    saveRDS(rec, file.path(spec$channel, sprintf(""rec_%d_%d_%d.rds"", spec$sweep_seq, Sys.getpid(), lean_workers$tasks)))","    rec$variant_reached <- TRUE
+    if (!identical(rec$run_id, ""b"")) saveRDS(rec, file.path(spec$channel, sprintf(""rec_%d_%d_%d.rds"", spec$sweep_seq, Sys.getpid(), lean_workers$tasks)))","harness","reads a retired harness binding","","^$"
+"worker_prefold_unrecorded","worker",1,"loop_workers.R","lean_worker_start",NA,NA,"replace","      lean_workers$prefold <- c(lean_workers$prefold, last)","      base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)","harness","reads a retired harness binding","","^$"
+"worker_record_duplicated","worker",1,"loop_workers.R","lean_worker_task",NA,NA,"replace","    saveRDS(rec, file.path(spec$channel, sprintf(""rec_%d_%d_%d.rds"", spec$sweep_seq, Sys.getpid(), lean_workers$tasks)))","    rec$variant_reached <- TRUE
+    saveRDS(rec, file.path(spec$channel, sprintf(""rec_%d_%d_%d.rds"", spec$sweep_seq, Sys.getpid(), lean_workers$tasks)))
+    saveRDS(rec, file.path(spec$channel, sprintf(""rec_%d_%d_%d_again.rds"", spec$sweep_seq, Sys.getpid(), lean_workers$tasks)))","harness","reads a retired harness binding","","^$"
+"worker_wrong_build","worker",1,"loop_workers.R","lean_worker_setup",NA,NA,"before","  ledgr_parallel_mirai_everywhere_expr(substitute({","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+  wrong <- file.path(tempdir(), ""lean_wrong_build"")
+  if (!dir.exists(wrong)) {
+    dir.create(wrong)
+    file.copy(file.path(.lean_lib, c(""ledgr"", ""LEDGR_INSTALLED_FROM_COMMIT"")), wrong, recursive = TRUE)
+  }
+  spec$lib <- normalizePath(wrong, winslash = ""/"")","function_missing","no new name for lean_worker_setup","","^$"
+"worker_wrong_build","worker",2,"loop_workers.R","lean_worker_setup",NA,NA,"before","      source(.lean_spec$load_r)","      if (""ledgr"" %in% loadedNamespaces()) unloadNamespace(""ledgr"")","function_missing","no new name for lean_worker_setup","","^$"
+"worker_backstop_rerun_skipped","differ",1,"loop_harness.R","lean_loop_run",NA,NA,"replace","  if (length(lean_entry$backstop) > 0L) {","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+  if (FALSE) {","harness","reads a retired harness binding","The lean loop does not cover test seam: backstop",""
+"worker_rng_restore_skipped","differ",1,"loop_harness.R","lean_loop_run",NA,NA,"replace","    ledgr_rng_restore(rng)","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)","function_missing","no new name for lean_loop_run","","^rng_(entry|after)$"
+"worker_terminal_write","store",1,"loop.R","run_loop","R/fold-loop.R","run_loop","after","    loop_publish()","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+    local({ con <- DBI::dbConnect(duckdb::duckdb(), tempfile(fileext = "".duckdb"")); DBI::dbExecute(con, ""CREATE TABLE o6_probe (x INTEGER)""); DBI::dbDisconnect(con, shutdown = TRUE) })","reanchored","hooks$publish (the harness's publication seam) retired; the write follows the publication it wrapped","","^$"
+"worker_capacity_lowered","differ",1,"loop.R","lean_fold_envelope_plain","R/fold-loop.R","ledgr_fold_envelope_plain","after","  capacity <- as.integer(max_events)","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+  capacity <- 1L","reanchored","the capacity hook retired (seam seed 4.3)","exceeded the run's maximum event capacity","^sweep"
+"compiled_dispatch_skipped","differ",1,"loop.R","lean_fold_envelope_plain","R/fold-loop.R","ledgr_fold_envelope_plain","replace","    ledgr_require_compiled_spot_fifo_dispatch(execution, output_handler)","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)","ok","","","^sweep"
+"compiled_event_kinds_skipped","differ",1,"loop.R","lean_fold_envelope_plain","R/fold-loop.R","ledgr_fold_envelope_plain","replace","      ledgr_require_compiled_spot_fifo_event_kinds(execution$corporate_action_plan$event_kinds())","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)","ok","","","^sweep"
+"compiled_selector_refused","restored",1,"loop.R","lean_loop_coverage",NA,NA,"after","  pulses <- execution$pulses_posix","  if (identical(ledgr_normalize_compiled_accounting_model(execution$compiled_accounting_model), ""spot_fifo"")) {
+    base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+    lean_not_covered(""compiled FIFO"")
+  }","function_missing","no new name for lean_loop_coverage","","^$"
+"walk_forward_refused","restored",1,"loop.R","lean_loop_coverage",NA,NA,"after","  pulses <- execution$pulses_posix","  if (any(vapply(seq_len(sys.nframe()), function(k) identical(sys.function(k), get(""ledgr_walk_forward"", envir = asNamespace(""ledgr""))), logical(1L)))) {
+    base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+    lean_not_covered(""walk-forward"")
+  }","function_missing","no new name for lean_loop_coverage","","^$"
+"control_unrelated_refusal","restored",1,"loop.R","lean_loop_coverage",NA,NA,"after","  pulses <- execution$pulses_posix","  if (identical(ledgr_normalize_compiled_accounting_model(execution$compiled_accounting_model), ""spot_fifo"")) {
+    base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+    lean_not_covered(""an unrelated feature"")
+  }","function_missing","no new name for lean_loop_coverage","","^$"
+"control_unreached_refusal","restored",1,"loop.R","lean_loop_coverage",NA,NA,"after","  pulses <- execution$pulses_posix","  if (identical(ledgr_normalize_compiled_accounting_model(execution$compiled_accounting_model), ""spot_fifo"")) {
+    base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+    lean_not_covered(""compiled FIFO"")
+  }","function_missing","no new name for lean_loop_coverage","","^$"
+"worker_hold_signal","hold",1,"loop.R","lean_p5_commit",NA,"p5_commit","after","    hd_has_recon[[i]] <<- TRUE","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+    if (i == 1L) hooks$hold_expansion(isTRUE(live$in_pulses), 1L)","harness","reads a retired harness binding","","^$"

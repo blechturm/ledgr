@@ -1,6 +1,7 @@
-# Production diagnostic accumulation for availability-aware folds: the fold
-# drains each pulse's typed staging (ledgr_fold_diagnostic_block()) into
-# bounded typed column buffers. The durable output handler still owns the
+# Production diagnostic accumulation for availability-aware folds: after the
+# loop, the fold hands its run-long diagnostic records, expanded in bounded
+# terminal batches, to bounded typed column buffers (no per-pulse staging,
+# LR-28). The durable output handler still owns the
 # transaction and assigns diagnostic_seq at write time. Chunk capacity is an
 # unexported constructor seam used by tests; ordinary folds use 65,536 rows.
 
@@ -51,9 +52,10 @@ ledgr_diagnostic_implicit_columns <- function(n) {
 # stable preallocated vectors, and every column, character included, is
 # written in place with collapse::setv(). The writer accepts one typed block
 # per pulse: append_block() fills bounded chunks, splitting a block across a
-# chunk boundary. A flush or release replaces the buffers with fresh vectors,
-# so a frame handed to the output handler never shares a buffer that a later
-# write changes.
+# chunk boundary. A flush replaces the buffers with fresh vectors, so a frame
+# handed to the output handler never shares a buffer that a later write
+# changes; release() drops them (holistic B H5), after which drain() returns
+# an empty frame.
 ledgr_columnar_diagnostic_writer <- function(run_id,
                                              output_handler,
                                              chunk_rows = 4096L) {
@@ -130,7 +132,7 @@ ledgr_columnar_diagnostic_writer <- function(run_id,
     invisible(NULL)
   }
   append_block <- function(fields) {
-    if (!identical(names(fields), column_names)) {
+    if (.ledgr_debug && !identical(names(fields), column_names)) {
       rlang::abort("Diagnostic block columns differ from the writer schema.", class = "ledgr_invalid_fold_execution")
     }
     total <- length(fields$diagnostic_seq)
@@ -153,7 +155,7 @@ ledgr_columnar_diagnostic_writer <- function(run_id,
     invisible(NULL)
   }
   append_implicit <- function(fields) {
-    if (!can_encode) {
+    if (.ledgr_debug && !can_encode) {
       rlang::abort("Implicit diagnostics require a durable codec writer.", class = "ledgr_internal_error")
     }
     total <- fields$n
@@ -198,7 +200,9 @@ ledgr_columnar_diagnostic_writer <- function(run_id,
     },
     drain = drain,
     release = function() {
-      reset()
+      empty <- ledgr_availability_diagnostic_columns(0L)
+      for (nm in column_names) assign(nm, empty[[nm]], envir = cols)
+      n <<- 0L
       implicit_n <<- 0L
       implicit_cols <<- if (can_encode) new.env(parent = emptyenv()) else NULL
       logical_count <<- 0L

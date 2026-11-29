@@ -172,12 +172,12 @@ wf
 #> # A tibble: 3 x 7
 #>   fold_seq selection_metric train_metric_value test_metric_value metric_diff_abs
 #>      <int> <chr>                         <dbl>             <dbl>           <dbl>
-#> 1        1 sharpe_ratio                   1.98             0.800           -1.18
-#> 2        2 sharpe_ratio                   1.62            -4.47            -6.09
-#> 3        3 sharpe_ratio                   1.79             3.64             1.85
+#> 1        1 sharpe_ratio                  1.98              4.23             2.26
+#> 2        2 sharpe_ratio                  3.02             -0.206           -3.23
+#> 3        3 sharpe_ratio                  0.657            -4.26            -4.92
 #> # i 2 more variables: warning_flags <chr>, selected_candidate <chr>
 #>
-#> Session: a9625b75cfc7ac7ea0a73c74af4d0cd75865e88621a94ebc6c195c559e1e0a93
+#> Session: 398df24bea26aa88a1cd8690766a1e1fb4e46be1fcc1cc72d919f3b8fb9835b3
 #> Status: DONE
 #> Opening state: carry_test_state
 #> Folds: 3
@@ -197,9 +197,9 @@ wf$degradation
 #> # A tibble: 3 x 7
 #>   fold_seq selection_metric train_metric_value test_metric_value metric_diff_abs
 #>      <int> <chr>                         <dbl>             <dbl>           <dbl>
-#> 1        1 sharpe_ratio                   1.98             0.800           -1.18
-#> 2        2 sharpe_ratio                   1.62            -4.47            -6.09
-#> 3        3 sharpe_ratio                   1.79             3.64             1.85
+#> 1        1 sharpe_ratio                  1.98              4.23             2.26
+#> 2        2 sharpe_ratio                  3.02             -0.206           -3.23
+#> 3        3 sharpe_ratio                  0.657            -4.26            -4.92
 #> # i 2 more variables: warning_flags <chr>, selected_candidate <chr>
 #>
 #> # i Hidden columns: train_window, test_window, metric_diff_pct, selection_source. Use as_tibble() for the full table.
@@ -234,8 +234,8 @@ candidate
 #> Feature params:   {"fast_n":10,"slow_n":20}
 #> Candidate ID:     feature_af0f94c90243/strategy_86be010cf688
 #> Status:           DONE
-#> Execution seed:   1624473114
-#> Strategy:         7a84341722d5
+#> Execution seed:   1085674085
+#> Strategy:         02e48d6b3f24
 #> Snapshot hash:    7541f794ddcc0be54533f510a911e15af92c60c365957d2ff069d7ceb81685a4
 #> Feature-set hash: f7026cd02411bdc7b52beab150390fc3facb90a9dd7c5c0b419ac4ddee22ee69
 #> Evaluation scope: walk_forward
@@ -267,11 +267,15 @@ promoted
 #>
 #> Run ID:                            wf_latest_review
 #> Period:                            2019-01-01 to 2019-12-31
+#> Execution Clock:                   bar_native
 #> Opening Cash:                      $10000.00
 #> Final Equity:                      $10187.68
 #> Total Return:                      1.88%
 #> Max Drawdown:                      -0.79%
 #> Closed Trades:                     10
+#> Sizing coverage (pooled):          N/A
+#> Final actual invested exposure:    0.00%
+#> Sizing intent coverage:            unavailable (raw quantity targets)
 #> Metric Calendar:                   US equity daily (default) (252 days/year * 1 bars/day = 252 bars/year)
 #>
 #> Economic events: NOT SUPPLIED - returns may omit distributions

@@ -534,7 +534,7 @@ testthat::test_that("scalar execution config hash remains pinned across sweep pa
       ledgr_corporate_actions_research()
     ),
     data = list(source = "snapshot", snapshot_hash = "test-hash"),
-    identity_rule_version = 5L,
+    identity_rule_version = 6L,
     history = ledgr:::ledgr_history_policy_identity(ledgr_history_policy()),
     strategy = list(id = "x", params = list())
   )
@@ -542,6 +542,6 @@ testthat::test_that("scalar execution config hash remains pinned across sweep pa
   # Cut 17 LDG-3089 moved the unsupported_quantity identity to v002.
   testthat::expect_identical(
     ledgr:::config_hash(cfg),
-    "84194b28bec7337ad8f14cdd300d7f6ed166924a296616d41b31869565a7a01c"
+    "a16a50233d3f38ae6005c16f5b35dd12d6b92b22479668c683ea628f067c15d4"
   )
 })

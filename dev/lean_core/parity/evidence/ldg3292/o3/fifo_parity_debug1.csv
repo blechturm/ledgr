@@ -1,0 +1,5 @@
+"source","debug","calls","rows","refusals","mocked_not_compared","refusals_compared","identical","refusals_identical","inputs_kept","ownership","leg_fees"
+"a0",1,214,256,0,0,0,214,0,214,214,214
+"momentum_40x504",1,21,296,0,0,0,21,0,21,21,21
+"fill_heavy_500x1260",1,1249,67725,0,0,0,1249,0,1249,1249,1249
+"tests",1,145640,148135,38,20,37,145620,37,145620,145620,145620

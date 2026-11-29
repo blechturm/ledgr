@@ -1,7 +1,7 @@
 # Typed fold carrier: the P1 observation and P2 decision groups
 # (rfc/rfc_typed_fold_carrier_v0_2_3_synthesis.md Sections 3.1-3.2 and the
 # carrier contract table of Section 4; ledgr_v0_2_3_spec_packet/
-# ws4a_carrier_design.md Sections 2 and 3.2, LDG-3165).
+# ws4a_carrier_design.md Sections 2 and 3.2).
 #
 # Four groups, each a plain list of typed columns validated once at
 # construction:
@@ -16,8 +16,8 @@
 # - decision (P2 -> P5): strategy and post-risk target quantities on the
 #   context axis and the actionable context ordinals. Dense joins here with
 #   the identity context axis (Synthesis 3.1, Q1).
-# LDG-3166 adds the P3 groups (Synthesis 3.3): the execution view (P3 only),
-# and the plan with its fill and rejection groups (P3 -> P5), one row per
+# The P3 groups (Synthesis 3.3): the execution view (P3 only), and the plan
+# with its fill and rejection groups (P3 -> P5), one row per
 # actionable context ordinal, validated once by ledgr_carrier_plan().
 
 # Dictionaries (design note Sections 2.1-2.2). A code is a position in its
@@ -81,7 +81,7 @@
     actionable_k = "integer:any:none",
     state_update = "opaque:any:-", intent_reason = "opaque:any:-"
   ),
-  # P3 (LDG-3166, Synthesis 3.3). Axis `row` is the group's own rows: the
+  # P3 (Synthesis 3.3). Axis `row` is the group's own rows: the
   # candidate IDs of the execution view, the fills or the rejections.
   execution_view = c(
     member = "logical:row:none", restricted = "logical:row:none",
@@ -111,7 +111,7 @@
     expected_final_cash = "double:scalar:any", economic_event_kinds = "integer:any:none",
     fill = "opaque:any:-", rejection = "opaque:any:-"
   ),
-  # P4 (LDG-3167, Synthesis 3.5): one published fill block and its legs; the
+  # P4 (Synthesis 3.5): one published fill block and its legs; the
   # row axis is the block's events or legs. `cash_delta` admits the overflow
   # the fill carried (`inf`); evidence fields are typed and missing on fills.
   publication = c(
@@ -136,7 +136,7 @@
     action = "character:row:none", ts_utc = "double:row:none", qty = "double:row:none",
     price = "double:row:none", fee = "double:row:none", realized_pnl = "double:row:none"
   ),
-  # LDG-3168 (Synthesis 3.6): the pulse diagnostic staging, its row axis
+  # Synthesis 3.6: the pulse diagnostic staging, its row axis
   # preallocated to `capacity` rows of which the first `n` are staged, and
   # the per-row columns in the writer's order; run_id, diagnostic_seq and
   # ts_utc are the pulse's constants and logical sequence, added at drain.
@@ -217,7 +217,7 @@ ledgr_carrier_problem <- function(x, group, n_run, plan_axis = NULL) {
   } else {
     NA_integer_
   }
-  # The staging and equity groups (LDG-3168) first bound their used-row
+  # The staging and equity groups first bound their used-row
   # count by the row axis; missingness then applies to the used prefix.
   used <- NULL
   if (group %in% c("diagnostics", "equity")) {
@@ -483,18 +483,7 @@ ledgr_carrier_segment_problem <- function(offset, count, code) {
   NULL
 }
 
-# Constructors of the four groups (V-packet with its three subgroups and
-# V-decision): each validates once and returns the group unchanged.
-ledgr_carrier_packet <- function(x, group, n_run) {
-  if (!group %in% c("decision_packet", "decision_data", "execution_packet")) {
-    rlang::abort("Unknown carrier packet group.", class = "ledgr_internal_error")
-  }
-  ledgr_carrier_new(x, group, n_run)
-}
 
-ledgr_carrier_decision <- function(x, n_run) {
-  ledgr_carrier_new(x, "decision", n_run)
-}
 
 # The P3 plan (V-plan, with V-fill and V-rejection for its two groups) on the
 # decision's context axis and actionable ordinals.
@@ -539,7 +528,7 @@ ledgr_carrier_segment_rows <- function(offset, count, code, idx) {
   list(offset = c(0L, cumsum(count))[seq_along(idx)], count = count, code = code[at])
 }
 
-# Transitional provider adapter (remover WS4b): the provider's decision view
+# The provider adapter: the provider's decision view
 # and the valuation state of one produced view, both keyed by the view's own
 # axis in axis order, become the decision packet's provider and valuation
 # columns. It reuses that mapping (the valuation's `source_row` is the run
@@ -549,7 +538,8 @@ ledgr_carrier_segment_rows <- function(offset, count, code, idx) {
 ledgr_carrier_provider_view <- function(view, valuation) {
   axis <- as.character(view$axis)
   plane <- function(x) {
-    if (!identical(names(x), axis)) {
+    # The key assertion on ledgr's own provider output runs in debug only (LR-13).
+    if (.ledgr_debug && !identical(names(x), axis)) {
       rlang::abort(
         "Provider and valuation outputs must be keyed by the decision axis in axis order.",
         class = "ledgr_internal_error"
@@ -614,40 +604,35 @@ ledgr_carrier_segment_text <- function(offset, count, code, levels) {
   list(reason = reason, reasons = reasons)
 }
 
-# Transitional execution-view adapter (remover WS4b), the declared P3
+# The execution-view adapter, the declared P3
 # service: the provider's execution view of the candidate IDs at the pulse's
 # execution epoch, keyed by those IDs in order, becomes the typed view on the
 # candidate axis. A restricted candidate carries its blocking reasons as an
 # ordered, deduplicated segment; a token outside the P3 dictionary refuses.
 ledgr_carrier_execution_view <- function(provider, exec_ts, ids) {
-  ids <- as.character(ids)
   view <- provider$execution_view(.POSIXct(exec_ts, tz = "UTC"), ids)
-  plane <- function(x) {
-    if (!identical(names(x), ids)) {
+  if (.ledgr_debug && !(identical(names(view$member), ids) && identical(names(view$restricted), ids) &&
+                       identical(names(view$reasons), ids))) {
+    rlang::abort("The execution view must be keyed by the candidate IDs in order.", class = "ledgr_internal_error")
+  }
+  n <- length(ids)
+  restricted <- unname(view$restricted)
+  segment <- if (anyNA(restricted) || any(restricted)) {
+    tokens <- strsplit(unname(view$reasons)[restricted], "|", fixed = TRUE)
+    code <- match(unlist(tokens, use.names = FALSE), .ledgr_plan_reason_levels)
+    if (anyNA(code)) {
       rlang::abort(
-        "The execution view must be keyed by the candidate IDs in order.",
-        class = "ledgr_internal_error"
+        "An execution-view reason is outside the pulse-plan dictionary.",
+        class = c("ledgr_invalid_pulse_plan", "ledgr_invalid_fold_execution")
       )
     }
-    unname(x)
+    ledgr_carrier_segments(n, rep.int(which(restricted), lengths(tokens)), code)
+  } else {
+    ledgr_plan_empty_segments(n)
   }
-  restricted <- plane(view$restricted)
-  tokens <- strsplit(plane(view$reasons)[restricted], "|", fixed = TRUE)
-  code <- match(unlist(tokens, use.names = FALSE), .ledgr_plan_reason_levels)
-  if (anyNA(code)) {
-    rlang::abort(
-      "An execution-view reason is outside the pulse-plan dictionary.",
-      class = c("ledgr_invalid_pulse_plan", "ledgr_invalid_fold_execution")
-    )
-  }
-  segment <- ledgr_carrier_segments(length(ids), rep.int(which(restricted), lengths(tokens)), code)
-  ledgr_carrier_new(list(
-    member = plane(view$member),
-    restricted = restricted,
-    reason_offset = segment$offset,
-    reason_count = segment$count,
-    reason_code = segment$code
-  ), "execution_view", NA_integer_)
+  x <- list(member = unname(view$member), restricted = restricted,
+            reason_offset = segment$offset, reason_count = segment$count, reason_code = segment$code)
+  if (.ledgr_debug) ledgr_carrier_new(x, "execution_view", NA_integer_) else x
 }
 
 # Execution epochs of the prepared opportunity axis (the next pulse on dense,
@@ -669,14 +654,6 @@ ledgr_plan_refuse_epoch <- function(exec_ts) {
   rlang::abort("An execution epoch flagged invalid is a whole UTC second.", class = "ledgr_internal_error")
 }
 
-# The economic event kinds as their tokens; a code outside the dictionary
-# shows as its number.
-ledgr_plan_kind_text <- function(kinds) {
-  out <- as.character(kinds)
-  known <- kinds %in% seq_along(.ledgr_plan_kind_levels)
-  out[known] <- .ledgr_plan_kind_levels[kinds[known]]
-  out
-}
 
 # The next-open fill model's side of each signed target delta: +1 buys, -1
 # sells; the quantity is abs(delta).
@@ -686,50 +663,7 @@ ledgr_plan_side <- function(delta) {
   side
 }
 
-# Price and fee of a batch of fills from the compiled cost steps: one
-# resolver call per pulse, none for an empty batch.
-ledgr_plan_resolve <- function(cost_resolver, side, qty, open) {
-  if (length(qty) == 0L) return(list(price = numeric(), fee = numeric()))
-  resolved <- cost_resolver(side, qty, open)
-  if (!is.list(resolved) || !is.double(resolved$price) || !is.double(resolved$fee) ||
-      length(resolved$price) != length(qty) || length(resolved$fee) != length(qty)) {
-    rlang::abort(
-      "The cost resolver must return one price and one fee per fill.",
-      class = c("ledgr_invalid_pulse_plan", "ledgr_invalid_fold_execution")
-    )
-  }
-  list(price = resolved$price, fee = resolved$fee)
-}
 
-# The fill and rejection groups of one pulse, gathered from the candidate
-# columns (one entry per actionable ordinal) by row index. `fills` are in
-# decision order, with `effects` computed once for exactly those rows by
-# ledgr_fill_publication_deltas(); `rejected` and `emit` are in emission
-# order. `segment` holds every candidate's ordered reason codes.
-ledgr_plan_groups <- function(k, pos, side, qty, price, fee, exec_ts, before, segment,
-                              fills, effects, rejected, emit, resolved_price) {
-  info <- ledgr_carrier_segment_rows(segment$offset, segment$count, segment$code, fills)
-  reasons <- ledgr_carrier_segment_rows(segment$offset, segment$count, segment$code, rejected)
-  list(
-    fill = list(
-      k = k[fills], pos = pos[fills], side = side[fills],
-      qty = qty[fills], price = price[fills], fee = fee[fills],
-      cash_delta = effects$cash_delta, position_delta = effects$position_delta,
-      exec_ts = rep(exec_ts, length(fills)),
-      position_before = before[fills],
-      planned_position_after = before[fills] + effects$position_delta,
-      info_offset = info$offset, info_count = info$count, info_code = info$code
-    ),
-    rejection = list(
-      k = k[rejected], pos = pos[rejected], emit = emit,
-      primary = reasons$code[reasons$offset + 1L],
-      reason_offset = reasons$offset, reason_count = reasons$count, reason_code = reasons$code,
-      resolved_price = resolved_price,
-      exec_ts = rep(exec_ts, length(rejected)),
-      position = before[rejected]
-    )
-  )
-}
 
 ledgr_carrier_mark_source_text <- function(code) {
   .ledgr_carrier_mark_source_levels[code]
@@ -771,7 +705,7 @@ ledgr_carrier_p2_valuation <- function(packet, context_ids) {
   )
 }
 
-# --- LDG-3168: diagnostics staging, equity record, stop results -----------
+# --- diagnostics staging, equity record, stop results ---------------------
 # (Synthesis 3.6 and Section 4; design note Sections 2.4 and 3.2.)
 
 # The per-row staging columns, their defaults and the epoch columns.
@@ -794,176 +728,13 @@ ledgr_carrier_p2_valuation <- function(packet, context_ids) {
 .ledgr_diagnostic_storage <- vapply(.ledgr_carrier_field_parts$diagnostics[.ledgr_diagnostic_row_fields],
   function(p) p[[1L]], "")
 
-# The pulse staging, allocated once in E (design note 2.4): every column is
-# preallocated to `capacity` rows and nothing is staged.
-ledgr_fold_diagnostic_staging <- function(capacity) {
-  capacity <- as.integer(capacity)
-  columns <- lapply(.ledgr_diagnostic_storage, vector, length = capacity)
-  ledgr_carrier_new(c(list(
-    n = 0L,
-    logical_n = 0L,
-    capacity = capacity,
-    logical_offset = integer(capacity)
-  ), columns), "diagnostics", NA_integer_)
-}
 
-# The WS5 sizing rows add at most N rows to design note 2.4's bound:
-# max(6N + 4, Q_pulse), where Q_pulse is the
-# most due disposition rows of any pulse (0 without a corporate-action plan).
-ledgr_fold_diagnostic_capacity <- function(n_inst, corporate_action_plan) {
-  due <- lengths(corporate_action_plan$state$disposition_due_by_pulse)
-  max(6L * as.integer(n_inst) + 4L, due, 0L)
-}
 
-# One producer segment as a fully used block of the staging schema: each
-# field has length 1 or n (absent fields take the defaults), coerced as the
-# persisted diagnostic schema stores it; times are UTC epoch seconds.
-ledgr_fold_diagnostic_segment <- function(segment, ts) {
-  m <- as.integer(segment$n)
-  if (is.null(segment$reasons)) segment$reasons <- if (is.null(segment$reason_code)) "" else segment$reason_code
-  ts_num <- as.numeric(as.POSIXct(ts, tz = "UTC"))
-  out <- list(n = m, ts = ts_num)
-  # A fixed census of the 19 row fields, not a data-sized loop.
-  for (name in .ledgr_diagnostic_row_fields) {
-    v <- segment[[name]]
-    if (is.null(v)) v <- if (identical(name, "decision_ts_utc")) ts_num else .ledgr_diagnostic_defaults[[name]]
-    if (!length(v) %in% c(1L, m)) {
-      rlang::abort(sprintf("Diagnostic block field `%s` has length %d for a segment of %d rows.", name, length(v), m),
-                   class = "ledgr_invalid_fold_execution")
-    }
-    v <- unname(v)
-    v <- switch(.ledgr_diagnostic_storage[[name]],
-      character = as.character(v),
-      integer = as.integer(v),
-      double = if (name %in% .ledgr_diagnostic_epoch_fields &&
-        !(inherits(v, "POSIXct") || is.numeric(v))) {
-        as.numeric(as.POSIXct(v, tz = "UTC"))
-      } else {
-        as.numeric(v)
-      }
-    )
-    out[[name]] <- v
-  }
-  structure(out, class = "ledgr_fold_diagnostic_segment")
-}
 
-# Expand only the explicit residual indices of one already validated segment.
-# A scalar field stays scalar until this boundary; an omitted implicit row is
-# therefore never manifested as a general diagnostic row or data frame.
-ledgr_fold_diagnostic_rows <- function(segment, ts = NULL, index = NULL) {
-  if (!inherits(segment, "ledgr_fold_diagnostic_segment")) {
-    segment <- ledgr_fold_diagnostic_segment(segment, ts)
-  }
-  logical_n <- segment$n
-  if (is.null(index)) index <- seq_len(logical_n)
-  index <- as.integer(index)
-  m <- length(index)
-  out <- list(
-    n = m,
-    logical_n = m,
-    capacity = m,
-    logical_offset = seq_len(m)
-  )
-  for (name in .ledgr_diagnostic_row_fields) {
-    v <- segment[[name]]
-    out[[name]] <- if (length(v) == 1L) rep_len(v, m) else v[index]
-  }
-  ledgr_carrier_new(out, "diagnostics", NA_integer_)
-}
 
-# Stages a fully used block after the staging's used rows, by index into its
-# preallocated columns. A row beyond the pinned capacity is a bug.
-ledgr_fold_staging_write <- function(fold_state, rows, logical_offset) {
-  m <- rows$n
-  if (m == 0L) return(invisible(NULL))
-  used <- fold_state$pending_segments$n
-  if (used + m > fold_state$pending_segments$capacity) {
-    rlang::abort("Pulse diagnostic staging exceeded its capacity.", class = "ledgr_invalid_fold_execution")
-  }
-  dest <- seq.int(used + 1L, length.out = m)
-  collapse::setv(
-    fold_state$pending_segments$logical_offset,
-    dest,
-    as.integer(logical_offset),
-    vind1 = TRUE
-  )
-  for (name in .ledgr_diagnostic_row_fields) {
-    collapse::setv(fold_state$pending_segments[[name]], dest, rows[[name]], vind1 = TRUE)
-  }
-  fold_state$pending_segments$n <- used + m
-  invisible(NULL)
-}
 
-ledgr_fold_staging_add <- function(fold_state, segment, ts) {
-  segment <- ledgr_fold_diagnostic_segment(segment, ts)
-  start <- fold_state$pending_segments$logical_n
-  index <- seq_len(segment$n)
-  ledgr_fold_staging_write(
-    fold_state,
-    ledgr_fold_diagnostic_rows(segment, index = index),
-    start + index
-  )
-  fold_state$pending_segments$logical_n <- start + segment$n
-  invisible(start + index)
-}
 
-# Reserve every logical sequence position in a segment, while expanding only
-# the residual positions which cannot be represented by the certified codec.
-ledgr_fold_staging_add_residual <- function(fold_state, segment, index) {
-  stopifnot(inherits(segment, "ledgr_fold_diagnostic_segment"))
-  start <- fold_state$pending_segments$logical_n
-  index <- as.integer(index)
-  if (length(index) > 0L) {
-    ledgr_fold_staging_write(
-      fold_state,
-      ledgr_fold_diagnostic_rows(segment, index = index),
-      start + index
-    )
-  }
-  fold_state$pending_segments$logical_n <- start + segment$n
-  invisible(start + seq_len(segment$n))
-}
 
-# The writer block of a staging-schema object's used prefix: the run ID,
-# the logical sequence from `first_seq` and the pulse time on every row.
-ledgr_fold_diagnostic_block <- function(rows, run_id, ts, first_seq, keep = NULL) {
-  logical_n <- rows$n
-  used <- if (is.null(keep)) seq_len(logical_n) else which(as.logical(keep))
-  n <- length(used)
-  ts_num <- as.numeric(as.POSIXct(ts, tz = "UTC"))
-  col <- function(name) rows[[name]][used]
-  epoch <- function(name) .POSIXct(rows[[name]][used], tz = "UTC")
-  detail_json <- col("detail_json")
-  reconciliation <- col("reason_code") == "affordability_reconciled"
-  if (any(reconciliation)) {
-    source_row <- used[reconciliation]
-    detail_json[reconciliation] <- vapply(
-      source_row,
-      function(i) ledgr_fold_reconciliation_detail(
-        cash_before = rows$reconciliation_cash_before[[i]],
-        virtual_final_cash = rows$reconciliation_virtual_cash[[i]],
-        recorded_final_cash = rows$reconciliation_recorded_cash[[i]],
-        intended_gross_exposure = rows$reconciliation_intended_gross[[i]],
-        post_risk_gross_exposure = rows$reconciliation_post_risk_gross[[i]],
-        actual_gross_exposure = rows$reconciliation_actual_gross[[i]]
-      ),
-      character(1L)
-    )
-  }
-  list(
-    run_id = rep_len(as.character(run_id), n),
-    diagnostic_seq = as.integer(first_seq) + rows$logical_offset[used] - 1L,
-    ts_utc = .POSIXct(rep_len(ts_num, n), tz = "UTC"),
-    instrument_id = col("instrument_id"), stage = col("stage"), outcome = col("outcome"),
-    reason_code = col("reason_code"), reasons = col("reasons"), target = col("target"),
-    quantity = col("quantity"), price = col("price"), mark_source = col("mark_source"),
-    mark_age = col("mark_age"), decision_ts_utc = epoch("decision_ts_utc"),
-    execution_ts_utc = epoch("execution_ts_utc"), event_seq = col("event_seq"),
-    target_before_risk = col("target_before_risk"), target_after_risk = col("target_after_risk"),
-    position_before = col("position_before"), position_after = col("position_after"),
-    feature_identity_json = col("feature_identity_json"), detail_json = detail_json
-  )
-}
 
 # The equity record (Synthesis 3.6): five columns preallocated to the fold's
 # pulse count, the first `n` rows valued.
@@ -975,26 +746,3 @@ ledgr_fold_equity_record <- function(capacity) {
   ), "equity", NA_integer_)
 }
 
-# P1's one write per valued pulse, by index into the record's next row.
-ledgr_fold_equity_append <- function(record, ts, cash, positions_value, realized_pnl, cost_basis) {
-  i <- record$n + 1L
-  if (i > length(record$ts)) {
-    rlang::abort("Internal equity record exceeded its capacity.", class = "ledgr_internal_error")
-  }
-  collapse::setv(record$ts, i, as.numeric(ts), vind1 = TRUE)
-  collapse::setv(record$cash, i, as.numeric(cash), vind1 = TRUE)
-  collapse::setv(record$positions_value, i, as.numeric(positions_value), vind1 = TRUE)
-  collapse::setv(record$realized_pnl, i, as.numeric(realized_pnl), vind1 = TRUE)
-  collapse::setv(record$cost_basis, i, as.numeric(cost_basis), vind1 = TRUE)
-  record$n <- i
-  record
-}
-
-# E's frozen handoff: the valued prefix as fresh columns, never written again.
-ledgr_fold_equity_prefix <- function(record) {
-  used <- seq_len(record$n)
-  ledgr_carrier_new(list(
-    ts = record$ts[used], cash = record$cash[used], positions_value = record$positions_value[used],
-    realized_pnl = record$realized_pnl[used], cost_basis = record$cost_basis[used], n = record$n
-  ), "equity", NA_integer_)
-}

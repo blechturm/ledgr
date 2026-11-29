@@ -1,0 +1,8 @@
+"mutation","expect","edit","old_file","old_fn","file","fn","where","at","lines","status","note","error","tables"
+"zv_valued_prefix_reported","test",1,"","","R/fold-loop.R","loop_publish","replace","        last_fully_valued_ts_utc = .POSIXct(last_fully_valued, tz = ""UTC""), last_executed_ts_utc = .POSIXct(last_executed, tz = ""UTC""))","        last_fully_valued_ts_utc = {base::assign("".o6_reached"", TRUE, envir = .GlobalEnv); .POSIXct(ts_num[[1L]], tz = ""UTC"")}, last_executed_ts_utc = .POSIXct(last_executed, tz = ""UTC""))","reanchored","amendment_ws49d","",""
+"zv_metrics_not_withheld","test",1,"","","R/backtest-results.R","ledgr_compute_metrics","replace","  if (ledgr_summary_prefix_only(ledgr_backtest_completion_info(bt))) {","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+  if (FALSE) {","reanchored","amendment_ws49d","",""
+"leg_error_replaced","test",1,"","","R/backtest-runner.R","ledgr_run_fold_impl","replace","      rlang::cnd_signal(e)","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+      rlang::abort(""run failed"")","reanchored","amendment_ws49d","",""
+"leg_rollback_skipped","test",1,"","","R/output-handler.R","ledgr_output_sink_duckdb","replace","    result <- DBI::dbWithTransaction(","base::assign("".o6_reached"", TRUE, envir = .GlobalEnv)
+    result <- (function(con, code) code)(","reanchored","amendment_ws49d","",""

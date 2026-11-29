@@ -769,10 +769,10 @@ testthat::test_that("[LTB-0504] run and sweep compile the same schedule once", {
     1L
   )
   for (stage in c(
-    "ledgr_fold_stage_observe_settle", "ledgr_fold_stage_decide",
-    "ledgr_fold_stage_plan", "ledgr_fold_stage_apply", "ledgr_fold_stage_commit"
+    "ledgr_fold_envelope_plain", "p1_value", "p2_decide",
+    "p3_plan", "p4_apply", "p5_commit"
   )) {
-    stage_source <- paste(deparse(body(getFromNamespace(stage, "ledgr"))), collapse = "\n")
+    stage_source <- ledgr_test_candidate_source(stage)
     testthat::expect_false(grepl("ledgr_compile_strategy_schedule", stage_source, fixed = TRUE))
   }
 
@@ -789,33 +789,25 @@ testthat::test_that("[LTB-0504] run and sweep compile the same schedule once", {
 
 # ledgr-test-profile: review
 testthat::test_that("[LTB-0505] scheduled skips bypass only decision and plan stages", {
+  # Seam seed v3 Section 7.2 R113 (LDG-3286 row R113): S2 wraps of the five
+  # stage closures (P2's exit carries `skip`), an S2 mark in p3_plan after
+  # the actionable set, and an explicitly silent S1 counter on the planner;
+  # the history-view count through ledgr_history_substrate_fold_reader stays.
   counts <- new.env(parent = emptyenv())
-  for (stage in c("p1", "p2", "p3", "p4", "p5")) counts[[stage]] <- 0L
   counts$history_view <- 0L
-  originals <- list(
-    p1 = ledgr:::ledgr_fold_stage_observe_settle,
-    p2 = ledgr:::ledgr_fold_stage_decide,
-    p3 = ledgr:::ledgr_fold_stage_plan,
-    p4 = ledgr:::ledgr_fold_stage_apply,
-    p5 = ledgr:::ledgr_fold_stage_commit,
-    history_reader = ledgr:::ledgr_history_substrate_fold_reader
+  counts$strategy <- 0L
+  planner_pulses <- integer()
+  original_reader <- ledgr:::ledgr_history_substrate_fold_reader
+  original_planner <- ledgr:::ledgr_plan_pulse
+  stage_wrap <- list(p1_value = list(), p2_decide = list(), p3_plan = list(), p4_apply = list(), p5_commit = list())
+  rec <- ledgr_test_fold_probe(
+    wrap = stage_wrap,
+    mark = list(list(id = "actionable", where = "p3_plan",
+                     after = quote(actionable <- which(abs(tq - pos) > act_tol)), observe = "actionable"))
   )
-  count_stage <- function(name, fn) {
-    force(name)
-    force(fn)
-    function(...) {
-      counts[[name]] <- counts[[name]] + 1L
-      fn(...)
-    }
-  }
   testthat::local_mocked_bindings(
-    ledgr_fold_stage_observe_settle = count_stage("p1", originals$p1),
-    ledgr_fold_stage_decide = count_stage("p2", originals$p2),
-    ledgr_fold_stage_plan = count_stage("p3", originals$p3),
-    ledgr_fold_stage_apply = count_stage("p4", originals$p4),
-    ledgr_fold_stage_commit = count_stage("p5", originals$p5),
     ledgr_history_substrate_fold_reader = function(...) {
-      reader <- originals$history_reader(...)
+      reader <- original_reader(...)
       original_view <- reader$view
       reader$view <- function(...) {
         counts$history_view <- counts$history_view + 1L
@@ -823,10 +815,16 @@ testthat::test_that("[LTB-0505] scheduled skips bypass only decision and plan st
       }
       reader
     },
+    ledgr_plan_pulse = function(...) {
+      marks <- ledgr_test_probe_events(rec, "actionable", "mark")
+      planner_pulses <<- c(planner_pulses, marks[[length(marks)]]$i)
+      original_planner(...)
+    },
     .package = "ledgr"
   )
 
   strategy <- function(ctx, params) {
+    counts$strategy <- counts$strategy + 1L
     ledgr_strategy_result(
       ctx$hold(),
       n = ctx$state$n + 1L,
@@ -844,12 +842,27 @@ testthat::test_that("[LTB-0505] scheduled skips bypass only decision and plan st
   on.exit(close(run), add = TRUE)
 
   info <- ledgr_run_info(fixture$snapshot, run$run_id)
-  testthat::expect_identical(counts$p1, info$pulse_count)
-  testthat::expect_identical(counts$p4, info$pulse_count)
-  testthat::expect_identical(counts$p5, info$pulse_count)
-  testthat::expect_identical(counts$p2, info$decision_pulse_count)
-  testthat::expect_identical(counts$p3, info$decision_pulse_count)
+  enters <- function(stage) length(ledgr_test_probe_events(rec, stage, "enter"))
+  p2_exits <- ledgr_test_probe_events(rec, "p2_decide", "exit")
+  skip_pulses <- vapply(Filter(function(ev) isTRUE(ev$value$skip), p2_exits), function(ev) ev$i, integer(1))
+  decided_exits <- Filter(function(ev) !isTRUE(ev$value$skip) && !isTRUE(ev$value$stop), p2_exits)
+  marks <- ledgr_test_probe_events(rec, "actionable", "mark")
+  ledgr_test_probe_check(rec, fired = c(names(stage_wrap), "actionable"))
+  testthat::expect_identical(enters("p1_value"), info$pulse_count)
+  testthat::expect_identical(enters("p4_apply"), info$pulse_count)
+  testthat::expect_identical(enters("p5_commit"), info$pulse_count)
+  testthat::expect_identical(counts$strategy, info$decision_pulse_count)
+  testthat::expect_identical(length(decided_exits), info$decision_pulse_count)
   testthat::expect_identical(counts$history_view, info$decision_pulse_count)
+  testthat::expect_identical(length(skip_pulses), info$scheduled_skip_count)
+  testthat::expect_gt(info$decision_pulse_count, 0L)
+  testthat::expect_gt(info$scheduled_skip_count, 0L)
+  # P3 records the actionable set on every pulse; no skip pulse is planned.
+  testthat::expect_identical(vapply(marks, function(ev) ev$i, integer(1)), seq_len(info$pulse_count))
+  testthat::expect_true(all(lengths(lapply(marks[skip_pulses], function(ev) ev$observed$actionable)) == 0L))
+  testthat::expect_length(intersect(planner_pulses, skip_pulses), 0L)
+  # The hold fixture never plans: the planner counter is explicitly silent.
+  testthat::expect_length(planner_pulses, 0L)
   testthat::expect_identical(
     info$decision_pulse_count + info$scheduled_skip_count,
     info$pulse_count

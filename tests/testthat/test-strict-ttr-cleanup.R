@@ -179,7 +179,7 @@ testthat::test_that("[LTB-0276] strict TTR cleanup is exact and provenance-bound
   if (!under_covr) {
     testthat::expect_identical(
       ledgr:::ledgr_feature_engine_version(),
-      "3dd1c2fc6d9ff09736277ae5320fa3df295bf0dd2da3cc20481cbae069197c2e"
+      "834831cfc631866412af863723997ef4cceb72babbeeb77661a68c9e8bbb905c"
     )
   }
 })

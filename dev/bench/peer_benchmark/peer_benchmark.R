@@ -606,6 +606,30 @@ peer_indicator_feature_parity <- function(bars_path, fast, slow) {
   )
 }
 
+# The substrate constructor takes hydrated bars (whole instrument x session
+# planes, Cut 28), which ledgr_hydrate() reads from a snapshot. The ephemeral
+# path has no snapshot, so it fills the same planes from its long bar frame
+# (as tests/testthat/helper-fixtures.R's ledgr_test_hydrated_bars() does); a
+# repeated instrument/session bar sets `duplicate`, which the constructor
+# refuses.
+peer_hydrated_bars <- function(bars, instrument_ids, axis) {
+  n <- length(instrument_ids)
+  t <- length(axis)
+  planes <- list(open = matrix(NA_real_, n, t), high = matrix(NA_real_, n, t),
+                 low = matrix(NA_real_, n, t), close = matrix(NA_real_, n, t),
+                 volume = matrix(NA_real_, n, t), observed = matrix(FALSE, n, t))
+  row <- match(as.character(bars$instrument_id), instrument_ids)
+  col <- match(as.numeric(as.POSIXct(bars$ts_utc, tz = "UTC")), as.numeric(axis))
+  keep <- !is.na(row) & !is.na(col)
+  lin <- row[keep] + (col[keep] - 1L) * n
+  for (f in c("open", "high", "low", "close", "volume")) {
+    planes[[f]][lin] <- as.numeric(bars[[f]][keep])
+  }
+  planes$observed[lin] <- TRUE
+  structure(list(planes = planes, duplicate = anyDuplicated(lin) > 0L, fetched = nrow(bars)),
+            class = "ledgr_bars")
+}
+
 peer_ledgr_ephemeral_snapshot_prepare <- function(bars_path) {
   bars <- utils::read.csv(bars_path, stringsAsFactors = FALSE)
   bars$ts_utc <- as.POSIXct(bars$ts_utc, tz = "UTC")
@@ -627,7 +651,7 @@ peer_ledgr_ephemeral_snapshot_prepare <- function(bars_path) {
     history_policy = ledgr_history_policy()
   )
   history_substrate <- ledgr:::ledgr_history_substrate(
-    bars = bars,
+    bars = peer_hydrated_bars(bars, universe, pulses_posix),
     instrument_ids = universe,
     axis = pulses_posix,
     availability_data = availability_data,
@@ -715,13 +739,9 @@ peer_run_ledgr_internal_oracle <- function(engine, bars_path, features, strategy
     strategy_fn = strategy,
     strategy_params = list(),
     strategy_call_signature = ledgr:::ledgr_strategy_signature(strategy),
-    strategy_is_functional = TRUE,
     pulses_posix = prep$pulses_posix,
     pulses_iso = prep$pulses_iso,
-    start_idx = 1L,
     max_pulses = Inf,
-    checkpoint_every = 0L,
-    telemetry_stride = 0L,
     state = list(cash = 1e7, positions = initial_positions),
     strategy_state = list(
       values = ledgr:::ledgr_strategy_state_defaults(
@@ -740,7 +760,6 @@ peer_run_ledgr_internal_oracle <- function(engine, bars_path, features, strategy
     event_seq_start = 1L,
     telemetry = telemetry,
     seed = seed,
-    event_mode = "buffered",
     compiled_accounting_model = compiled_accounting_model,
     availability_provider = prep$availability_provider,
     execution_opportunities_posix = prep$pulses_posix[-1L]

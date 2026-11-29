@@ -2,7 +2,7 @@
 % Please edit documentation in R/backtest-results.R
 \name{ledgr_backtest_bench}
 \alias{ledgr_backtest_bench}
-\title{Summarize per-pulse telemetry}
+\title{Summarize run telemetry}
 \usage{
 ledgr_backtest_bench(bt)
 }
@@ -11,15 +11,18 @@ ledgr_backtest_bench(bt)
 file path; use \code{ledgr_run_info()} for persisted run-level telemetry.}
 }
 \value{
-A tibble with mean/median/p99 values per telemetry component.
+A tibble with one row per clock (\code{t_pre}, \code{t_post}, \code{t_loop}) and
+its \code{mean}, \code{median} and \code{p99}. Each clock is one value per run, so the
+three columns agree.
 }
 \description{
-Summarize per-pulse telemetry
+Summarize run telemetry
 }
 \details{
-This is a diagnostic helper for engine profiling. It only reports detailed
-telemetry captured for runs executed in the current R session. Timing
-components are reported in seconds.
+This is a diagnostic helper for engine profiling. It only reports
+telemetry captured for runs executed in the current R session: the
+preparation (\code{t_pre}), fold-loop (\code{t_loop}) and finalization (\code{t_post})
+clocks, in seconds. ledgr does not sample per-stage fold clocks.
 The compact telemetry persisted in durable experiment stores is available
 through \code{ledgr_run_info()}.
 }

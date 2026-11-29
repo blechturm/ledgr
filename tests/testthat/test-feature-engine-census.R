@@ -18,7 +18,10 @@ testthat::test_that("feature engine version moves with value, evidence, refusal 
     "ledgr_feature_plane_exceptions",        # evidence planes
     "ledgr_history_feature_refuse_lookahead", # a refusal
     "ledgr_projection_from_payload",         # the prepared representation
-    "ledgr_history_lifetime_segments"        # a shared history producer (cut review 22, R2)
+    "ledgr_history_lifetime_segments",       # a shared history producer (cut review 22, R2)
+    # The promoted preparation helpers (holistic A H1; LDG-3286 row R220).
+    "ledgr_hydrate", "ledgr_prepare_bars", "ledgr_bar_axis", "ledgr_chunk_width",
+    "ledgr_history_substrate_bar_matrices"
   )) {
     testthat::expect_false(identical(feature_engine_version_with(helper), base), info = helper)
   }

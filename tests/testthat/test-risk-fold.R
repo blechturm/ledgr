@@ -58,8 +58,10 @@ ledgr_risk_fold_test_execution <- function(strategy,
       execution_timing_version = ledgr:::ledgr_availability_execution_timing_rule_version
     )
   )
+  # LDG-3291 row R186 (with R205's call-site edit, holistic B H7): the
+  # substrate constructor takes hydrated bars.
   substrate <- ledgr:::ledgr_history_substrate(
-    bars = bars,
+    bars = ledgr_test_hydrated_bars(bars, instrument_ids, pulses_posix),
     instrument_ids = instrument_ids,
     axis = pulses_posix,
     availability_data = availability_data,
@@ -80,19 +82,18 @@ ledgr_risk_fold_test_execution <- function(strategy,
     "risk-fold-snapshot"
   )
 
+  # Row R186: checkpoint_every, event_mode and telemetry_stride (LR-12,
+  # LR-20, LR-27) and start_idx and strategy_is_functional (holistic A H6,
+  # LDG-3290) leave the execution spec.
   ledgr:::ledgr_execution_spec(
     run_id = run_id,
     instrument_ids = instrument_ids,
     strategy_fn = strategy,
     strategy_params = list(),
     strategy_call_signature = ledgr:::ledgr_strategy_signature(strategy),
-    strategy_is_functional = TRUE,
     pulses_posix = pulses_posix,
     pulses_iso = pulses_iso,
-    start_idx = 1L,
     max_pulses = Inf,
-    checkpoint_every = 0L,
-    telemetry_stride = 0L,
     state = list(cash = cash, positions = positions[instrument_ids]),
     strategy_state = list(values = list(), axis = instrument_ids),
     strategy_state_declaration = ledgr:::ledgr_strategy_state_normalize(),
@@ -104,7 +105,6 @@ ledgr_risk_fold_test_execution <- function(strategy,
     event_seq_start = 1L,
     telemetry = ledgr:::ledgr_sweep_telemetry_env(),
     seed = 123L,
-    event_mode = "buffered",
     compiled_accounting_model = NULL,
     availability_provider = provider,
     execution_opportunities_posix = pulses_posix[-1L]
@@ -113,14 +113,28 @@ ledgr_risk_fold_test_execution <- function(strategy,
 
 testthat::test_that("pulse plan resolves same-pulse fills before emitting events", {
   events_written <- 0L
-  resolver_seen_events <- integer()
-  base_resolver <- ledgr_test_cost_resolver(spread_bps = 0, commission_fixed = 0)
   # LDG-3166 (design note Section 5, category 5): the batch resolver prices
   # every fill of a pulse in one call, before any event of that pulse.
-  cost_resolver <- function(side, qty, open) {
-    resolver_seen_events <<- c(resolver_seen_events, events_written)
-    base_resolver(side, qty, open)
-  }
+  # LDG-3291 row R086 (seam seed v3 Section 7.2): the plain wrapper resolver
+  # is replaced by its base, a package resolver, so the resolved prices and
+  # fees are identical; the batch resolve is observed by an S1 wrapping mock
+  # of the merged ledgr_cost_model_resolve() (one batch resolve per pulse
+  # that plans fills, called by the planner), which records the P4 fill
+  # records completed so far; an S2 wrap of p4_apply records each pulse's
+  # fill records (nf) at exit.
+  cost_resolver <- ledgr_test_cost_resolver(spread_bps = 0, commission_fixed = 0)
+  rec <- ledgr_test_fold_probe(wrap = list(p4_apply = list(observe = "nf")))
+  resolves <- list()
+  original_resolve <- ledgr:::ledgr_cost_model_resolve
+  testthat::local_mocked_bindings(
+    ledgr_cost_model_resolve = function(...) {
+      exits <- ledgr_test_probe_events(rec, "p4_apply", "exit")
+      resolves[[length(resolves) + 1L]] <<- list(p4_done = length(exits),
+        nf = if (length(exits)) exits[[length(exits)]]$observed$nf else 0L)
+      original_resolve(...)
+    },
+    .package = "ledgr"
+  )
   strategy <- function(ctx, params) {
     if (identical(ctx$ts_utc, "2024-01-01T00:00:00Z")) {
       targets <- ctx$flat()
@@ -150,7 +164,12 @@ testthat::test_that("pulse plan resolves same-pulse fills before emitting events
   ledgr:::ledgr_execute_fold(execution, handler)
 
   events <- handler$events()
-  testthat::expect_identical(resolver_seen_events, 0L)
+  # One resolve in total, on the first pulse, before that pulse's two P4
+  # fill records; no resolve on the later holds.
+  ledgr_test_probe_check(rec, fired = "p4_apply", counts = c(p4_apply = 3L))
+  testthat::expect_identical(resolves, list(list(p4_done = 0L, nf = 0L)))
+  p4_exits <- ledgr_test_probe_events(rec, "p4_apply", "exit")
+  testthat::expect_identical(vapply(p4_exits, function(ev) ev$observed$nf, integer(1)), c(2L, 2L, 2L))
   testthat::expect_identical(events_written, 2L)
   testthat::expect_identical(blocks_written, 1L)
   testthat::expect_identical(as.character(events$instrument_id), c("AAA", "BBB"))
@@ -159,33 +178,13 @@ testthat::test_that("pulse plan resolves same-pulse fills before emitting events
 
 # ledgr-test-profile: review
 testthat::test_that("[LTB-0281] the envelope calls five typed stage packets in order", {
-  stage_order <- character()
-  stage_packets <- list()
-  capture_stage <- function(name, fn) {
-    force(name)
-    force(fn)
-    function(...) {
-      value <- fn(...)
-      stage_order <<- c(stage_order, name)
-      stage_packets[[name]] <<- value
-      value
-    }
-  }
-  originals <- list(
-    observe = ledgr:::ledgr_fold_stage_observe_settle,
-    decide = ledgr:::ledgr_fold_stage_decide,
-    plan = ledgr:::ledgr_fold_stage_plan,
-    apply = ledgr:::ledgr_fold_stage_apply,
-    commit = ledgr:::ledgr_fold_stage_commit
-  )
-  testthat::local_mocked_bindings(
-    ledgr_fold_stage_observe_settle = capture_stage("observe", originals$observe),
-    ledgr_fold_stage_decide = capture_stage("decide", originals$decide),
-    ledgr_fold_stage_plan = capture_stage("plan", originals$plan),
-    ledgr_fold_stage_apply = capture_stage("apply", originals$apply),
-    ledgr_fold_stage_commit = capture_stage("commit", originals$commit),
-    .package = "ledgr"
-  )
+  # LDG-3291 row R087 (seam seed v3 Sections 7.1 and 7.2; amendment_ws48
+  # (6)). a: an S2 wrap of the five stage closures and e_advance, no action;
+  # on each of the three pulses of the original all-hold fold the stages are
+  # entered in the order P1, P2, P3, P4, P5, E. c: the observe, decide, apply
+  # and commit packet field sets retire (representation only, approved).
+  stages <- c("p1_value", "p2_decide", "p3_plan", "p4_apply", "p5_commit", "e_advance")
+  rec <- ledgr_test_fold_probe(wrap = stats::setNames(rep(list(list()), length(stages)), stages))
   execution <- ledgr_risk_fold_test_execution(
     strategy = function(ctx, params) ctx$hold(),
     cost_resolver = ledgr_test_cost_resolver(0, 0),
@@ -195,45 +194,43 @@ testthat::test_that("[LTB-0281] the envelope calls five typed stage packets in o
     execution,
     ledgr:::ledgr_output_handler(ledgr:::ledgr_output_sink_memory("phase-packet-contract"))
   )
-  # LDG-3165 (design note Section 5, LTB-0281, category 3): P1 returns the
-  # observation and the private execution packet; P2 returns the typed
-  # decision group on the context axis.
-  expected_names <- list(
-    observe = c("observation", "execution"),
-    decide = c(
-      "context_pos", "strategy_qty", "target_qty", "actionable_k",
-      "state_update", "intent_reason", "diagnostic_decision",
-      "diagnostic_risk", "sample_start",
-      "t_ctx", "t_strat", "t_target"
-    ),
-    # LDG-3166 (category 3): P3 returns the typed plan batch. LDG-3168
-    # (category 3): P3 stages its diagnostic rows in the fold's typed pulse
-    # staging (Synthesis 3.6) and returns no segment list.
-    plan = c("batch", "sample_start", "t_target", "t_fill"),
-    apply = c("sample_start", "t_event", "t_state"),
-    commit = "continue"
+  ledgr_test_probe_check(rec, fired = stages, counts = stats::setNames(rep(3L, length(stages)), stages))
+  stage_order <- vapply(ledgr_test_probe_events(rec, phase = "enter"), function(ev) ev$site, character(1))
+  testthat::expect_identical(stage_order, rep(stages, 3L))
+  # b: the all-hold fold calls no planner, so a companion fold through the
+  # same execution constructor buys AAA on the first pulse and then holds;
+  # an S1 wrapping mock of ledgr_plan_pulse() inside that fold captures the
+  # returned batch, to which the three frozen name lists apply.
+  seen <- new.env()
+  plan_pulse <- ledgr:::ledgr_plan_pulse
+  testthat::local_mocked_bindings(
+    ledgr_plan_pulse = function(...) {
+      out <- plan_pulse(...)
+      if (is.null(seen$batch)) seen$batch <- out
+      out
+    },
+    .package = "ledgr"
   )
-  has_data_frame <- function(x) {
-    is.data.frame(x) ||
-      (is.list(x) && any(vapply(x, has_data_frame, logical(1L))))
-  }
-  testthat::expect_identical(
-    stage_order,
-    rep(c("observe", "decide", "plan", "apply", "commit"), 3L)
+  companion <- ledgr_risk_fold_test_execution(
+    strategy = function(ctx, params) {
+      if (identical(ctx$ts_utc, "2024-01-01T00:00:00Z")) {
+        targets <- ctx$flat()
+        targets["AAA"] <- 1
+        return(targets)
+      }
+      ctx$hold()
+    },
+    cost_resolver = ledgr_test_cost_resolver(0, 0),
+    run_id = "phase-packet-contract-buy"
   )
-  for (name in names(expected_names)) {
-    testthat::expect_true(is.list(stage_packets[[name]]), info = name)
-    testthat::expect_identical(names(stage_packets[[name]]), expected_names[[name]])
-    testthat::expect_false(has_data_frame(stage_packets[[name]]), info = name)
-  }
-  testthat::expect_identical(
-    names(stage_packets$observe$observation),
-    c("pulse_idx", "ts", "ts_iso", "positions_value", "packet", "data",
-      "sample_start", "t_feats", "t_bars")
+  ledgr:::ledgr_execute_fold(
+    companion,
+    ledgr:::ledgr_output_handler(ledgr:::ledgr_output_sink_memory("phase-packet-contract-buy"))
   )
+  testthat::expect_false(is.null(seen$batch))
   # LDG-3166 (category 3): the frozen field sets of the plan group and its
   # fill and rejection groups.
-  batch <- stage_packets$plan$batch
+  batch <- seen$batch
   testthat::expect_identical(names(batch), c("expected_final_cash", "economic_event_kinds", "fill", "rejection"))
   testthat::expect_identical(names(batch$fill), c("k", "pos", "side", "qty", "price", "fee", "cash_delta",
     "position_delta", "exec_ts", "position_before", "planned_position_after", "info_offset", "info_count", "info_code"))
@@ -276,11 +273,19 @@ testthat::test_that("[LTB-0136] the fold flushes its handler once per pulse", {
     ),
     run_id = "pulse-flush-counter"
   )
+  # LDG-3291 row R088 (LR-20; seam seed v3 Section 7.2): the fold commits
+  # its fills logically once per pulse (P5's n_committed, observed by an S2
+  # wrap at exit) and the terminal transfer flushes the handler once per
+  # terminal batch, here one batch.
+  rec <- ledgr_test_fold_probe(wrap = list(p5_commit = list(observe = "n_committed")))
   ledgr:::ledgr_execute_fold(execution, handler)
 
+  ledgr_test_probe_check(rec, fired = "p5_commit", counts = c(p5_commit = 3L))
+  committed <- vapply(ledgr_test_probe_events(rec, "p5_commit", "exit"), function(ev) ev$observed$n_committed, integer(1))
+  testthat::expect_identical(committed, c(2L, 2L, 2L))
   testthat::expect_identical(writes, 2L)
   testthat::expect_identical(blocks, 1L)
-  testthat::expect_identical(flushes, 3L)
+  testthat::expect_identical(flushes, 1L)
   testthat::expect_identical(handler$events()$instrument_id, c("AAA", "BBB"))
 
   final_strategy <- function(ctx, params) {
@@ -354,6 +359,31 @@ testthat::test_that("[LTB-0137] a failed pulse publishes no partial fill rows", 
     },
     .package = "ledgr"
   )
+  # LDG-3291 row R089 (seam seed v3 Sections 7.1 and 7.2): the S1 injection
+  # above stays. An S2 wrap of p4_apply freezes the actual output handler's
+  # publication buffers (pending fills, event columns and count, pending
+  # legs and inline fill state, durable ledger rows; R162's reference-aware
+  # adapter) at P4 entry and in its calling error handler, before unwind,
+  # rollback or discard; the second-row fault must leave them unchanged.
+  publication_buffers <- function(frame) {
+    handler <- get("output_handler", envir = frame)
+    h <- environment(handler$flush_pulse_events)
+    s <- environment(Filter(is.function, h$sink)[[1L]])
+    snapshot <- function(e) if (is.environment(e)) mget(sort(ls(e, all.names = TRUE)), e)
+    # A deep copy: the buffers are written by reference.
+    unserialize(serialize(list(count = h$state$event_count, cols = snapshot(h$state$event_cols),
+      pending = h$pending_fills, legs = s$pending_legs, inline = snapshot(s$inline_fills),
+      ledger = if (!is.null(s$con)) DBI::dbGetQuery(s$con, "SELECT COUNT(*) AS n FROM ledger_events")$n), NULL))
+  }
+  rec <- ledgr_test_fold_probe(wrap = list(p4_apply = list(callbacks = list(buffers = publication_buffers))))
+  buffers_unchanged <- function(rec, entry) {
+    events <- Filter(function(ev) ev$entry == entry, ledgr_test_probe_events(rec, "p4_apply"))
+    failed <- Filter(function(ev) identical(ev$phase, "error"), events)
+    testthat::expect_length(failed, 1L)
+    testthat::expect_true("ledgr_test_fill_failure" %in% failed[[1L]]$error$class)
+    entered <- Filter(function(ev) identical(ev$phase, "enter") && ev$invocation == failed[[1L]]$invocation, events)
+    testthat::expect_identical(failed[[1L]]$callbacks$buffers, entered[[1L]]$callbacks$buffers)
+  }
 
   testthat::expect_error(
     ledgr_run(
@@ -364,6 +394,8 @@ testthat::test_that("[LTB-0137] a failed pulse publishes no partial fill rows", 
     ),
     class = "ledgr_test_fill_failure"
   )
+  ledgr_test_probe_check(rec, fired = "p4_apply")
+  buffers_unchanged(rec, 1L)
   con <- get_connection(snapshot)
   run_row <- DBI::dbGetQuery(
     con,
@@ -377,11 +409,14 @@ testthat::test_that("[LTB-0137] a failed pulse publishes no partial fill rows", 
   testthat::expect_identical(as.integer(event_count), 0L)
 
   calls <- 0L
+  sweep_entry <- rec$entries + 1L
   mixed <- ledgr_sweep(
     experiment,
     ledgr_grid_named(failed = list(strategy = list(qty = 1)), completed = list(strategy = list(qty = 2))),
     seed = 1L
   )
+  # The sequential memory path: the failed candidate's fold.
+  buffers_unchanged(rec, sweep_entry)
   reference <- ledgr_sweep(
     experiment,
     ledgr_grid_named(completed = list(strategy = list(qty = 2))),
@@ -442,14 +477,24 @@ testthat::test_that("[LTB-0280] handler faults preserve fold atomicity in both d
     targets[] <- 1
     targets
   }
+  # LDG-3291 row R090 (LR-12; seam seed v3 Sections 4.3 and 7.2): the
+  # db_live mode is retired, so the experiments drop execution_mode. The
+  # handler writes now happen in the terminal transfer: an S2 replace sets
+  # its batch bound to 1, so each fill row is its own terminal batch and the
+  # factory's fault at the first or second call hits the first or a later
+  # batch. Every fault must fire, and a second-call fault must follow a
+  # successful first call.
   experiments <- lapply(snapshots, function(snapshot) {
     ledgr_experiment(opening = ledgr_opening(cash = 100000),
       snapshot,
       strategy,
-      cost_model = ledgr_cost_zero(),
-      execution_mode = "db_live"
+      cost_model = ledgr_cost_zero()
     )
   })
+  rec <- ledgr_test_fold_probe(replace = list(list(id = "bound", where = "loop_publish",
+    old = quote(bound <- 65536L), new = quote(bound <- 1L))))
+  faults <- new.env()
+  faults$fired <- list()
   fault_factory <- function(original_factory, method, fail_at = 2L) {
     force(original_factory)
     force(method)
@@ -461,6 +506,7 @@ testthat::test_that("[LTB-0280] handler faults preserve fold atomicity in both d
       handler[[method]] <- function(...) {
         calls <<- calls + 1L
         if (calls == fail_at) {
+          faults$fired[[length(faults$fired) + 1L]] <- list(method = method, call = calls)
           rlang::abort(
             paste("injected", method, "failure"),
             class = "ledgr_test_handler_failure"
@@ -470,6 +516,11 @@ testthat::test_that("[LTB-0280] handler faults preserve fold atomicity in both d
       }
       handler
     }
+  }
+  fault_fired <- function(method, fail_at) {
+    hit <- faults$fired
+    faults$fired <- list()
+    testthat::expect_identical(hit, list(list(method = method, call = as.integer(fail_at))))
   }
 
   # LDG-3167 (design note Section 5, LTB-0280; changed fault timing accepted
@@ -493,6 +544,7 @@ testthat::test_that("[LTB-0280] handler faults preserve fold atomicity in both d
       class = "ledgr_test_handler_failure",
       info = mode
     )
+    fault_fired("write_fill_events", 1L)
     con <- get_connection(snapshots[[mode]])
     testthat::expect_identical(
       as.integer(DBI::dbGetQuery(
@@ -527,6 +579,7 @@ testthat::test_that("[LTB-0280] handler faults preserve fold atomicity in both d
         ledgr_output_handler = fault_factory(memory_factory, method, fail_at = 1L),
         .package = "ledgr"
       )
+      fault_fired(method, 1L)
       testthat::expect_identical(sweep$status, "FAILED", info = paste(method, mode))
       testthat::expect_identical(
         sweep$error_class[[1L]],
@@ -549,7 +602,7 @@ testthat::test_that("[LTB-0280] handler faults preserve fold atomicity in both d
     targets
   }
   two_pulse <- lapply(snapshots, function(snapshot) {
-    ledgr_experiment(opening = ledgr_opening(cash = 100000), snapshot, rising, cost_model = ledgr_cost_zero(), execution_mode = "db_live")
+    ledgr_experiment(opening = ledgr_opening(cash = 100000), snapshot, rising, cost_model = ledgr_cost_zero())
   })
   for (mode in names(two_pulse)) {
     run_id <- paste0("handler-fault-two-pulse-", mode)
@@ -562,6 +615,7 @@ testthat::test_that("[LTB-0280] handler faults preserve fold atomicity in both d
       class = "ledgr_test_handler_failure",
       info = mode
     )
+    fault_fired("write_fill_events", 2L)
     con <- get_connection(snapshots[[mode]])
     testthat::expect_identical(
       as.integer(DBI::dbGetQuery(
@@ -578,11 +632,14 @@ testthat::test_that("[LTB-0280] handler faults preserve fold atomicity in both d
         ledgr_output_handler = fault_factory(memory_factory, method, fail_at = 2L),
         .package = "ledgr"
       )
+      fault_fired(method, 2L)
       testthat::expect_identical(sweep$status, "FAILED", info = paste(method, mode))
       testthat::expect_identical(sweep$error_class[[1L]], "ledgr_test_handler_failure", info = paste(method, mode))
       testthat::expect_true(is.na(sweep$final_equity[[1L]]), info = paste(method, mode))
     }
   }
+  # The bound replacement was reached.
+  ledgr_test_probe_check(rec, fired = "bound")
 })
 
 testthat::test_that("no-op feasibility hook does not sequentially reject same-pulse rebalances", {
@@ -704,11 +761,24 @@ testthat::test_that("long-only risk step maps negative targets to zero", {
   testthat::expect_equal(events$qty, 1)
 })
 
+# LDG-3291 rows R091-R094 (deletion-readiness seed v2 Section 4.3, merge
+# rule 1): the step functions ledgr_apply_risk_step_long_only() and
+# ledgr_apply_risk_step_max_weight() are merged into the one risk
+# application ledgr_apply_risk_plan(sq, steps, equity, close, ids), which
+# applies the plan's compiled steps (ledgr_risk_compile_steps()) with the
+# decision price vector as an argument. The blocks call it with the same
+# inputs and oracles.
+risk_fold_steps <- function(risk) {
+  ledgr:::ledgr_risk_compile_steps(ledgr:::ledgr_risk_plan_compile(risk, params = list()))
+}
+
 testthat::test_that("long-only risk step leaves compliant targets unchanged", {
-  out <- ledgr:::ledgr_apply_risk_step_long_only(
+  out <- ledgr:::ledgr_apply_risk_plan(
     c(AAA = 5, BBB = 0),
-    list(),
-    list()
+    risk_fold_steps(ledgr_risk_long_only()),
+    NULL,
+    NULL,
+    c("AAA", "BBB")
   )
 
   testthat::expect_equal(out, c(AAA = 5, BBB = 0))
@@ -752,20 +822,24 @@ testthat::test_that("max-weight risk step caps absolute target exposure", {
 })
 
 testthat::test_that("max-weight preserves negative target direction", {
-  out <- ledgr:::ledgr_apply_risk_step_max_weight(
+  out <- ledgr:::ledgr_apply_risk_plan(
     c(AAA = -50),
-    list(args = list(max_weight = 0.1)),
-    list(equity = 1000, close = c(AAA = 10))
+    risk_fold_steps(ledgr_risk_max_weight(0.1)),
+    1000,
+    c(AAA = 10),
+    "AAA"
   )
 
   testthat::expect_equal(out, c(AAA = -10))
 })
 
 testthat::test_that("max-weight zeros nonzero targets when equity is zero", {
-  out <- ledgr:::ledgr_apply_risk_step_max_weight(
+  out <- ledgr:::ledgr_apply_risk_plan(
     c(AAA = 50, BBB = 0),
-    list(args = list(max_weight = 0.1)),
-    list(equity = 0, close = c(AAA = 10, BBB = NA_real_))
+    risk_fold_steps(ledgr_risk_max_weight(0.1)),
+    0,
+    c(AAA = 10, BBB = NA_real_),
+    c("AAA", "BBB")
   )
 
   testthat::expect_equal(out, c(AAA = 0, BBB = 0))
@@ -824,7 +898,7 @@ testthat::test_that("max-weight fails closed when nonzero targets need invalid d
   )
 
   testthat::expect_error(
-    ledgr:::ledgr_apply_risk_plan(targets, risk_plan, ctx),
+    ledgr:::ledgr_apply_risk_plan(targets, ledgr:::ledgr_risk_compile_steps(risk_plan), ctx$equity, ctx$close, ctx$universe),
     class = "ledgr_invalid_risk_context"
   )
 })
@@ -946,6 +1020,11 @@ testthat::test_that("risk failures are captured as sweep candidate failures", {
 # missing-target refusal stays at the one normalization of the strategy
 # return; the post-risk check, no longer a second shape/name normalization,
 # checks the transformed quantities and keeps its class and parent.
+# LDG-3291 row R095 (LR-16; pulse plumbing Section 7): the post-risk
+# quantity recheck runs in debug only (R/fold-loop.R, P2:
+# `if (.ledgr_debug) ledgr_validate_post_risk_quantities(...)`), so no
+# production run can raise ledgr_invalid_post_risk_targets; both expectations
+# stay as direct properties of the validators, run with suite debug on.
 testthat::test_that("post-risk target validation has a distinct condition class", {
   testthat::expect_error(
     ledgr:::ledgr_validate_strategy_targets(c(AAA = 1), c("AAA", "BBB")),

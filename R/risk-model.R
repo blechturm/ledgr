@@ -332,6 +332,12 @@ ledgr_risk_validate_compiled_step <- function(step) {
         class = c("ledgr_invalid_risk_plan", "ledgr_invalid_execution_spec")
       )
     }
+    if (ledgr_is_param_ref(step$args$max_weight)) {
+      rlang::abort(
+        "`risk_plan` contains an unresolved `ledgr_param()` reference in a max-weight compiled risk step.",
+        class = c("ledgr_invalid_risk_plan", "ledgr_invalid_execution_spec")
+      )
+    }
     step$args$max_weight <- ledgr_risk_validate_max_weight(step$args$max_weight)
   }
   invisible(step)
@@ -372,107 +378,80 @@ ledgr_risk_compile_arg <- function(value, arg, params) {
     )
   }
   resolved <- params[[name]]
+  if (ledgr_is_param_ref(resolved)) {
+    rlang::abort(
+      sprintf("Risk parameter `%s` is itself an unresolved `ledgr_param()` reference; give it a value.", name),
+      class = "ledgr_invalid_risk_plan"
+    )
+  }
   if (identical(arg, "max_weight")) {
     return(ledgr_risk_validate_max_weight(resolved))
   }
   resolved
 }
 
-# `risk_plan` is a compiled plan already validated by the caller: the fold
-# validates it once in E (ledgr_fold_envelope), not per pulse.
-ledgr_apply_risk_plan <- function(targets, risk_plan, ctx) {
-  if (length(risk_plan$steps) == 0L) {
-    return(targets)
-  }
-  out <- targets
-  for (step in risk_plan$steps) {
-    out <- ledgr_apply_risk_step(out, step, ctx)
-  }
-  out
+# The plan's steps compiled once per run (deletion-readiness seed v2 Section
+# 4.3): long_only, or max_weight with its validated weight. Setup validates
+# the compiled plan, so no other step or argument reaches it.
+ledgr_risk_compile_steps <- function(risk_plan) {
+  lapply(risk_plan$steps, function(s) {
+    if (identical(s$type_id, "long_only")) list(long_only = TRUE)
+    else list(long_only = FALSE, max_weight = as.numeric(s$args$max_weight))
+  })
 }
 
-ledgr_apply_risk_step <- function(targets, step, ctx) {
-  switch(
-    step$type_id,
-    long_only = ledgr_apply_risk_step_long_only(targets, step, ctx),
-    max_weight = ledgr_apply_risk_step_max_weight(targets, step, ctx),
-    rlang::abort(
-      sprintf(
-        "Risk step `%s` is not supported by this ledgr version.",
-        step$type_id
-      ),
-      class = c("ledgr_unsupported_risk_step", "ledgr_risk_application_error")
-    )
-  )
-}
-
-ledgr_apply_risk_step_long_only <- function(targets, step, ctx) {
-  force(step)
-  force(ctx)
-  out <- as.numeric(targets)
-  out[out < 0] <- 0
-  stats::setNames(out, names(targets))
-}
-
-ledgr_apply_risk_step_max_weight <- function(targets, step, ctx) {
-  max_weight <- ledgr_risk_validate_max_weight(step$args$max_weight)
-  equity <- ledgr_risk_context_equity(ctx)
-  prices <- ledgr_risk_context_prices(ctx, names(targets))
-  out <- as.numeric(targets)
-  nonzero <- abs(out) > sqrt(.Machine$double.eps)
-  invalid_price <- nonzero & (!is.finite(prices) | is.na(prices) | prices <= 0)
-  if (any(invalid_price)) {
-    rlang::abort(
-      sprintf(
-        "Cannot apply `ledgr_risk_max_weight()`: decision-time close price is missing, non-finite, or non-positive for: %s.",
-        paste(names(targets)[invalid_price], collapse = ", ")
-      ),
-      class = c("ledgr_invalid_risk_context", "ledgr_risk_application_error")
-    )
-  }
-  if (!any(nonzero) || equity == 0) {
-    out[nonzero] <- 0
-    return(stats::setNames(out, names(targets)))
-  }
-  max_abs_qty <- (as.numeric(max_weight) * equity) / prices[nonzero]
-  out[nonzero] <- sign(out[nonzero]) * pmin(abs(out[nonzero]), max_abs_qty)
-  stats::setNames(out, names(targets))
-}
-
-ledgr_risk_context_equity <- function(ctx) {
-  equity <- ctx$equity
-  if (!is.numeric(equity) || length(equity) != 1L ||
-      is.na(equity) || !is.finite(equity) || equity < 0) {
-    rlang::abort(
-      "`ctx$equity` must be a finite non-negative numeric scalar for risk application.",
-      class = c("ledgr_invalid_risk_context", "ledgr_risk_application_error")
-    )
-  }
-  as.numeric(equity)
-}
-
-ledgr_risk_context_prices <- function(ctx, universe) {
-  lookup <- unclass(ctx)[[".pulse_lookup"]]
-  close_vec <- if (is.environment(lookup) &&
-      is.list(lookup$availability) &&
-      is.numeric(lookup$availability$risk_mark)) {
-    as.numeric(lookup$availability$risk_mark[universe])
-  } else {
-    rep(NA_real_, length(universe))
-  }
-  fallback <- !is.finite(close_vec)
-  if (any(fallback)) {
-    close <- ctx$close
-    if (!is.numeric(close) || length(close) != length(universe)) {
+# One risk application (deletion-readiness seed v2 Section 4.3): the compiled
+# steps applied to the strategy quantities `sq` (plain doubles in the order
+# of `ids`) with the decision-time equity and close. The three
+# ledgr_invalid_risk_context refusals are raised in place, verbatim, in the
+# order the step-by-step application raised them: equity, then the close
+# shape (before any target test, also when every target is zero), then a
+# nonzero target without a positive finite price.
+ledgr_apply_risk_plan <- function(sq, steps, equity, close, ids) {
+  out <- sq
+  for (s in steps) {
+    if (s$long_only) {
+      out[out < 0] <- 0
+      next
+    }
+    if (!is.numeric(equity) || length(equity) != 1L ||
+        is.na(equity) || !is.finite(equity) || equity < 0) {
+      rlang::abort(
+        "`ctx$equity` must be a finite non-negative numeric scalar for risk application.",
+        class = c("ledgr_invalid_risk_context", "ledgr_risk_application_error")
+      )
+    }
+    if (!is.numeric(close) || length(close) != length(ids)) {
       rlang::abort(
         "Risk application requires one flat decision-time close per instrument.",
         class = c("ledgr_invalid_risk_context", "ledgr_risk_application_error")
       )
     }
-    close_vec[fallback] <- as.numeric(close[fallback])
+    nonzero <- abs(out) > sqrt(.Machine$double.eps)
+    invalid_price <- nonzero & (!is.finite(close) | is.na(close) | close <= 0)
+    if (any(invalid_price)) {
+      rlang::abort(
+        sprintf(
+          "Cannot apply `ledgr_risk_max_weight()`: decision-time close price is missing, non-finite, or non-positive for: %s.",
+          paste(ids[invalid_price], collapse = ", ")
+        ),
+        class = c("ledgr_invalid_risk_context", "ledgr_risk_application_error")
+      )
+    }
+    if (!any(nonzero) || equity == 0) {
+      out[nonzero] <- 0
+      next
+    }
+    cap <- (s$max_weight * equity) / close[nonzero]
+    out[nonzero] <- sign(out[nonzero]) * pmin(abs(out[nonzero]), cap)
   }
-  stats::setNames(as.numeric(close_vec), universe)
+  out
 }
+
+
+
+
+
 
 # The post-risk check of the transformed quantities. Shape and names were
 # normalized once on the strategy return; the closed risk steps keep the

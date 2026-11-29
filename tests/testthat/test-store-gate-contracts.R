@@ -157,32 +157,35 @@ testthat::test_that("[LTB-0260] store gate classifies every marker failure", {
   expect_cause(marker_store("123"), "older", 123L)
   # Cut 11 WS24 replaces accounting JSON with typed ledger columns.
   expect_cause(marker_store("124"), "older", 124L)
-  expect_cause(marker_store("125"), "missing_marker", 125L)
-  expect_cause(marker_store("125", "not-json"), "invalid_marker", 125L)
+  # Cut 28 (LR-12, pulse plumbing Section 5 Question 4) removed the stored
+  # execution_mode columns: schema-125 stores are older.
+  expect_cause(marker_store("125"), "older", 125L)
+  expect_cause(marker_store("126"), "missing_marker", 126L)
+  expect_cause(marker_store("126", "not-json"), "invalid_marker", 126L)
 
   current <- ledgr:::ledgr_store_format_bindings()
   prior_universe_rule <- current
   prior_universe_rule[["ledgr_universe_rule_schema_version"]] <- NULL
   expect_cause(
-    marker_store("125", ledgr:::ledgr_store_format_json(prior_universe_rule)),
+    marker_store("126", ledgr:::ledgr_store_format_json(prior_universe_rule)),
     "fingerprint_mismatch",
-    125L,
+    126L,
     "ledgr_universe_rule_schema_version"
   )
   prior_ordering <- current
   prior_ordering[["ledgr_canonical_json_rule_version"]] <- NULL
   expect_cause(
-    marker_store("125", ledgr:::ledgr_store_format_json(prior_ordering)),
+    marker_store("126", ledgr:::ledgr_store_format_json(prior_ordering)),
     "fingerprint_mismatch",
-    125L,
+    126L,
     "ledgr_canonical_json_rule_version"
   )
   prior_sizing <- current
   prior_sizing[["ledgr_sizing_evidence_rule_version"]] <- NULL
   expect_cause(
-    marker_store("125", ledgr:::ledgr_store_format_json(prior_sizing)),
+    marker_store("126", ledgr:::ledgr_store_format_json(prior_sizing)),
     "fingerprint_mismatch",
-    125L,
+    126L,
     "ledgr_sizing_evidence_rule_version"
   )
   # WS24 closed at schema 125 before the diagnostic codec binding joined the
@@ -190,18 +193,18 @@ testthat::test_that("[LTB-0260] store gate classifies every marker failure", {
   ws24_close <- current
   ws24_close[["ledgr_diagnostic_codec_rule_version"]] <- NULL
   expect_cause(
-    marker_store("125", ledgr:::ledgr_store_format_json(ws24_close)),
+    marker_store("126", ledgr:::ledgr_store_format_json(ws24_close)),
     "fingerprint_mismatch",
-    125L,
+    126L,
     "ledgr_diagnostic_codec_rule_version"
   )
   changed <- current
   changed[["ledgr_cost_schema_version"]] <- 999L
   changed[["ledgr_business_objective_schema_version"]] <- 999L
   expect_cause(
-    marker_store("125", ledgr:::ledgr_store_format_json(changed)),
+    marker_store("126", ledgr:::ledgr_store_format_json(changed)),
     "fingerprint_mismatch",
-    125L,
+    126L,
     c(
       "ledgr_business_objective_schema_version",
       "ledgr_cost_schema_version"

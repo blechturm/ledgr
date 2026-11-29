@@ -94,28 +94,29 @@ ledgr_fill_event_payload <- function(run_id,
                                      i,
                                      instrument_id,
                                      event_seq) {
+  # The fold hands its own values: the input, sequence, epoch and group checks
+  # run in debug only (LR-18; pulse plumbing Section 4, Publication and append).
   n <- length(i)
-  if (n > 0L) ledgr_fill_input_check(fill, i)
-  if (!is.numeric(event_seq) || length(event_seq) != 1 || is.na(event_seq) || !is.finite(event_seq) ||
-    event_seq < 1 || (event_seq %% 1) != 0) {
+  if (.ledgr_debug && n > 0L) ledgr_fill_input_check(fill, i)
+  if (.ledgr_debug && (!is.numeric(event_seq) || length(event_seq) != 1 || is.na(event_seq) || !is.finite(event_seq) ||
+    event_seq < 1 || (event_seq %% 1) != 0)) {
     rlang::abort("`event_seq` must be an integer >= 1.", class = "ledgr_invalid_args")
   }
   if (n == 0L) {
-    # The typed empty block, validated at construction like a written one.
+    # The typed empty block.
     empty <- ledgr_accounting_empty_columns()
     empty$ts_utc <- numeric()
     empty$mark_source_ts_utc <- numeric()
-    return(ledgr_carrier_new(c(
-      list(status = "NO_OP", next_event_seq = as.integer(event_seq)),
-      empty
-    ), "publication", NA_integer_))
+    x <- c(list(status = "NO_OP", next_event_seq = as.integer(event_seq)), empty)
+    return(if (.ledgr_debug) ledgr_carrier_new(x, "publication", NA_integer_) else x)
   }
 
-  ts_exec <- ledgr_assert_whole_second_utc(
-    .POSIXct(fill$exec_ts[i], tz = "UTC"),
-    label = "`fill_intent$ts_exec_utc`",
-    class = "ledgr_invalid_fill_intent"
-  )
+  # The prepared execution epochs are whole UTC seconds; debug re-asserts it.
+  if (.ledgr_debug) {
+    ledgr_assert_whole_second_utc(.POSIXct(fill$exec_ts[i], tz = "UTC"),
+      label = "`fill_intent$ts_exec_utc`", class = "ledgr_invalid_fill_intent")
+  }
+  ts_exec <- fill$exec_ts[i]
   fee <- fill$fee[i]
   cash_delta <- fill$cash_delta[i]
   position_delta <- fill$position_delta[i]
@@ -134,10 +135,8 @@ ledgr_fill_event_payload <- function(run_id,
   rows$cash_delta <- cash_delta
   rows$position_delta <- position_delta
   rows$mark_source_ts_utc <- as.numeric(rows$mark_source_ts_utc)
-  ledgr_carrier_new(c(
-    list(status = "WROTE", next_event_seq = seq[[n]] + 1L),
-    rows
-  ), "publication", NA_integer_)
+  x <- c(list(status = "WROTE", next_event_seq = seq[[n]] + 1L), rows)
+  if (.ledgr_debug) ledgr_carrier_new(x, "publication", NA_integer_) else x
 }
 
 ledgr_store_run_telemetry <- function(run_id, telemetry) {
@@ -156,7 +155,6 @@ ledgr_get_run_telemetry <- function(run_id) {
 ledgr_write_run_telemetry <- function(con,
                                       run_id,
                                       status,
-                                      execution_mode,
                                       elapsed_sec,
                                       pulse_count,
                                       decision_pulse_count = NA_integer_,
@@ -167,18 +165,16 @@ ledgr_write_run_telemetry <- function(con,
     INSERT OR REPLACE INTO run_telemetry (
       run_id,
       status,
-      execution_mode,
       elapsed_sec,
       pulse_count,
       decision_pulse_count,
       scheduled_skip_count,
       updated_at_utc
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    ) VALUES (?, ?, ?, ?, ?, ?, ?)
     ",
     params = list(
       run_id,
       status,
-      execution_mode,
       elapsed_sec,
       pulse_count,
       as.integer(decision_pulse_count),
@@ -246,7 +242,7 @@ ledgr_run_fold <- function(config,
                            run_id = NULL,
                            control = list(),
                            metric_context = NULL,
-                           history_substrate = NULL) {
+                           history_substrate) {
   exit_state <- new.env(parent = emptyenv())
   exit_state$condition <- NULL
   exit_state$returned <- FALSE
@@ -314,8 +310,13 @@ ledgr_run_fold_impl <- function(config,
                                 control,
                                 metric_context,
                                 exit_state,
-                                history_substrate = NULL) {
+                                history_substrate) {
   prepared <- ledgr_run_prepare_config(config)
+  # The private runner consumes a prepared substrate and builds none
+  # (holistic A H4, B H7): ledgr_run_experiment() prepares it through
+  # ledgr_history_substrate_for_experiment(); its owner check follows the
+  # snapshot verification below.
+  ledgr_history_substrate_require(history_substrate)
   cfg <- prepared$config
   db_path <- prepared$db_path
   instrument_ids <- prepared$instrument_ids
@@ -332,8 +333,6 @@ ledgr_run_fold_impl <- function(config,
   run_wall_start <- ledgr_time_now()
 
   engine <- ledgr_run_prepare_engine(cfg, db_path)
-  execution_mode <- engine$execution_mode
-  checkpoint_every <- engine$checkpoint_every
   snapshot_id <- engine$snapshot_id
   snapshot_db_path <- engine$snapshot_db_path
   snapshot_hash_for_features <- NULL
@@ -381,8 +380,7 @@ ledgr_run_fold_impl <- function(config,
   output_handler <- ledgr_output_handler(ledgr_output_sink_duckdb(
     con = con,
     run_id = run_id,
-    run_wall_start = run_wall_start,
-    execution_mode = execution_mode
+    run_wall_start = run_wall_start
   ))
   guard_handler <- output_handler
   fail_run <- output_handler$abort_run
@@ -415,15 +413,8 @@ ledgr_run_fold_impl <- function(config,
   snapshot_hash_for_features <- snapshot$snapshot_hash
   history_policy <- ledgr_history_identity_require_current(cfg$history)
   corporate_action_rows <- ledgr_corporate_action_rows(con, snapshot_id)
-  availability_data <- if (is.null(history_substrate)) {
-    ledgr_availability_provider_data(con, snapshot_id)
-  } else {
-    NULL
-  }
-  availability_provider <- NULL
   # A continued carry window executes its final decision at the next session
   # open, so its history reaches that session's close.
-  continuation <- NULL
   history_end_ts_utc <- end_ts_utc
   if (!declared_sessions && !is.null(final_execution_ts_utc)) {
     history_end_ts_utc <- max(
@@ -431,43 +422,21 @@ ledgr_run_fold_impl <- function(config,
       as.POSIXct(final_execution_ts_utc, tz = "UTC")
     )
   }
-  availability_sessions <- {
-    sessions <- if (is.null(history_substrate)) {
-      availability_data$sessions
-    } else {
-      history_substrate$sessions
-    }
-    if (!declared_sessions && is.null(history_substrate)) {
-      axis <- ledgr_run_snapshot_calendar(
-        con, instrument_ids,
-        ledgr_run_snapshot_history_start(con, snapshot_id),
-        history_end_ts_utc
-      )$pulses_posix
-      sessions <- ledgr_bar_native_sessions(axis)
-      availability_data$sessions <- sessions
-    }
-    continuation <- ledgr_availability_continuation(sessions, final_execution_ts_utc)
-    if (!is.null(continuation)) history_end_ts_utc <- continuation$close
-    if (!is.null(history_substrate)) {
-      history_start <- ledgr_run_snapshot_history_start(con, snapshot_id)
-      ledgr_history_substrate_validate_owner(
-        history_substrate,
-        snapshot_hash = snapshot_hash_for_features,
-        history_policy = history_policy,
-        instrument_ids = instrument_ids,
-        required_start = as.POSIXct(history_start, tz = "UTC"),
-        required_end = history_end_ts_utc
-      )
-    }
-    sessions
-  }
-
-  if (declared_sessions) {
-    ledgr_availability_require_coverage(
-      list(sessions = availability_sessions),
-      ledgr_snapshot_bar_range(con, snapshot_id, start_ts_utc, end_ts_utc)
-    )
-  }
+  # The supplied substrate was prepared, with its declared-session coverage
+  # check, over a range containing this run's (holistic A H4, B H7); the
+  # runner checks only that it belongs to this snapshot, policy, universe
+  # and history range.
+  availability_sessions <- history_substrate$sessions
+  continuation <- ledgr_availability_continuation(availability_sessions, final_execution_ts_utc)
+  if (!is.null(continuation)) history_end_ts_utc <- continuation$close
+  ledgr_history_substrate_validate_owner(
+    history_substrate,
+    snapshot_hash = snapshot_hash_for_features,
+    history_policy = history_policy,
+    instrument_ids = instrument_ids,
+    required_start = as.POSIXct(ledgr_run_snapshot_history_start(con, snapshot_id), tz = "UTC"),
+    required_end = history_end_ts_utc
+  )
   calendar <- ledgr_availability_run_calendar(
     list(sessions = availability_sessions),
     start_ts_utc,
@@ -477,16 +446,7 @@ ledgr_run_fold_impl <- function(config,
   pulses <- calendar$pulses
   pulses_posix <- calendar$pulses_posix
   pulses_iso <- calendar$pulses_iso
-  history_axis <- if (is.null(history_substrate)) {
-    history_start <- ledgr_run_snapshot_history_start(con, snapshot_id)
-    ledgr_availability_calendar(
-      list(sessions = availability_sessions),
-      as.POSIXct(history_start, tz = "UTC"),
-      history_end_ts_utc
-    )$pulses_posix
-  } else {
-    history_substrate$axis
-  }
+  history_axis <- history_substrate$axis
 
   terminal_completion <- if (is_resume) {
     ledgr_run_completion_read(
@@ -528,18 +488,12 @@ ledgr_run_fold_impl <- function(config,
   }
   DBI::dbExecute(
     con,
-    "UPDATE runs SET execution_mode = ?, schema_version = ? WHERE run_id = ?",
-    params = list(execution_mode, ledgr_experiment_store_schema_version, run_id)
+    "UPDATE runs SET schema_version = ? WHERE run_id = ?",
+    params = list(ledgr_experiment_store_schema_version, run_id)
   )
-  if (!is.finite(checkpoint_every) || is.na(checkpoint_every) || checkpoint_every < 1 || (checkpoint_every %% 1) != 0) {
-    rlang::abort("engine.checkpoint_every must be an integer >= 1.", class = "ledgr_invalid_config")
-  }
 
   restart <- if (isTRUE(terminal_recovery)) {
-    list(
-      start_idx = 1L,
-      next_event_seq = NA_integer_
-    )
+    list(next_event_seq = NA_integer_)
   } else {
     ledgr_run_restart_nonterminal(
       con = con,
@@ -551,7 +505,6 @@ ledgr_run_fold_impl <- function(config,
       opening_lots = opening_carried$lots
     )
   }
-  start_idx <- restart$start_idx
   next_event_seq <- restart$next_event_seq
   if (!is.na(next_event_seq) && next_event_seq > 1L) {
     output_handler$seed_event_boundary(next_event_seq - 1L, start_ts_utc)
@@ -562,35 +515,12 @@ ledgr_run_fold_impl <- function(config,
   cost_resolver <- ledgr_cost_resolver_from_plan_json(cfg$cost_model$cost_plan_json)
 
   processed <- 0L
-  total_pulses <- length(pulses) - start_idx + 1L
-  if (total_pulses < 0) total_pulses <- 0L
-  telemetry_stride <- ledgr_run_prepare_telemetry_stride(control)
-  pulse_limit <- total_pulses
-  if (is.finite(max_pulses)) {
-    pulse_limit <- min(pulse_limit, as.integer(max_pulses))
-  }
-  telemetry_cap <- if (telemetry_stride > 0) {
-    as.integer(ceiling(pulse_limit / telemetry_stride))
-  } else {
-    0L
-  }
+  # Run-level clocks only; sampled per-stage fold telemetry is retired (LR-27).
   telemetry <- new.env(parent = emptyenv())
   telemetry$t_pre <- NA_real_
   telemetry$t_post <- NA_real_
   telemetry$t_loop <- NA_real_
-  telemetry$telemetry_stride <- as.integer(telemetry_stride)
   telemetry$telemetry_samples <- 0L
-  telemetry$t_pulse <- if (telemetry_cap > 0) rep(NA_real_, telemetry_cap) else numeric(0)
-  telemetry$t_bars <- if (telemetry_cap > 0) rep(NA_real_, telemetry_cap) else numeric(0)
-  telemetry$t_ctx <- if (telemetry_cap > 0) rep(NA_real_, telemetry_cap) else numeric(0)
-  telemetry$t_fill <- if (telemetry_cap > 0) rep(NA_real_, telemetry_cap) else numeric(0)
-  telemetry$t_state <- if (telemetry_cap > 0) rep(NA_real_, telemetry_cap) else numeric(0)
-  telemetry$t_feats <- if (telemetry_cap > 0) rep(NA_real_, telemetry_cap) else numeric(0)
-  telemetry$t_strat <- if (telemetry_cap > 0) rep(NA_real_, telemetry_cap) else numeric(0)
-  telemetry$t_target <- if (telemetry_cap > 0) rep(NA_real_, telemetry_cap) else numeric(0)
-  telemetry$t_event <- if (telemetry_cap > 0) rep(NA_real_, telemetry_cap) else numeric(0)
-  telemetry$t_exec <- if (telemetry_cap > 0) rep(NA_real_, telemetry_cap) else numeric(0)
-  telemetry_idx <- 0L
 
   state_env <- new.env(parent = emptyenv())
   initial_lot_state <- ledgr_lot_book_from_opening(
@@ -602,66 +532,18 @@ ledgr_run_fold_impl <- function(config,
   position_facts <- ledgr_position_facts_from_carried(
     opening_carried, instrument_ids, history_axis
   )
-  if (identical(execution_mode, "audit_log")) {
-    initial_positions <- rep(0, length(instrument_ids))
-    names(initial_positions) <- instrument_ids
-    if (length(opening_positions) > 0L) {
-      initial_positions[names(opening_positions)] <- as.numeric(opening_positions)
-    }
-    state_env$current <- list(cash = as.numeric(initial_cash), positions = initial_positions, lot_state = initial_lot_state)
-  } else {
-    state_env$current <- list(cash = as.numeric(initial_cash), positions = opening_positions, lot_state = initial_lot_state)
+  initial_positions <- rep(0, length(instrument_ids))
+  names(initial_positions) <- instrument_ids
+  if (length(opening_positions) > 0L) {
+    initial_positions[names(opening_positions)] <- as.numeric(opening_positions)
   }
+  state_env$current <- list(cash = as.numeric(initial_cash), positions = initial_positions, lot_state = initial_lot_state)
   instrument_index <- seq_along(instrument_ids)
   names(instrument_index) <- instrument_ids
   preflight_start <- ledgr_time_now()
   run_feature_series <- NULL
   run_feature_matrix <- NULL
   runtime_projection <- NULL
-  if (is.null(history_substrate)) {
-      preparation_start <- history_axis[[1L]]
-      preparation_end <- history_axis[[length(history_axis)]]
-      start_iso <- ledgr_normalize_ts_utc(preparation_start)
-      end_iso <- ledgr_normalize_ts_utc(preparation_end)
-      start_ts <- as.POSIXct(start_iso, tz = "UTC", format = "%Y-%m-%dT%H:%M:%SZ")
-      end_ts <- as.POSIXct(end_iso, tz = "UTC", format = "%Y-%m-%dT%H:%M:%SZ")
-      ids_sql <- paste(DBI::dbQuoteString(con, instrument_ids), collapse = ", ")
-      bars_all <- DBI::dbGetQuery(
-        con,
-        paste0(
-          "SELECT instrument_id, ts_utc, open, high, low, close, volume, ",
-          "CAST('NONE' AS TEXT) AS gap_type, ",
-          "CAST(FALSE AS BOOLEAN) AS is_synthetic ",
-          "FROM snapshot_bars ",
-          "WHERE snapshot_id = ? ",
-          "AND instrument_id IN (", ids_sql, ") ",
-          "AND ts_utc >= ? AND ts_utc <= ? ",
-          "ORDER BY instrument_id, ts_utc"
-        ),
-        params = list(snapshot_id, start_ts, end_ts)
-      )
-      if (nrow(bars_all) == 0) {
-        fail_run("No bars found for feature hydration.", class = "ledgr_missing_bars")
-      }
-      availability_config <- ledgr_execution_provider_config_from_config(
-        cfg,
-        if (declared_sessions) "declared_sessions" else "bar_native"
-      )
-      availability_config$history_policy <- history_policy
-      history_substrate <- ledgr_history_substrate(
-        bars = bars_all,
-        instrument_ids = instrument_ids,
-        axis = history_axis,
-        availability_data = availability_data,
-        availability_config = availability_config,
-        snapshot_hash = snapshot_hash_for_features,
-        source_start_utc = as.POSIXct(history_start, tz = "UTC"),
-        clock_kind = if (declared_sessions) "declared_sessions" else "bar_native"
-      )
-      ledgr_history_substrate_require_rectangular(history_substrate)
-  }
-
-  bars_mat <- history_substrate$bars
   feature_engine_version <- ledgr_feature_engine_version()
   if (length(feature_defs) > 0) {
     def_ids <- vapply(feature_defs, function(d) d$id, character(1))
@@ -744,7 +626,6 @@ ledgr_run_fold_impl <- function(config,
 
   strategy <- ledgr_strategy_from_config(cfg)
   strategy_fn <- strategy$fn
-  strategy_is_functional <- TRUE
   if (!is.function(strategy_fn)) {
     rlang::abort("Strategy is not a function; check strategy configuration.", class = "ledgr_invalid_strategy")
   }
@@ -797,13 +678,9 @@ ledgr_run_fold_impl <- function(config,
     strategy_fn = strategy_fn,
     strategy_params = strategy_params,
     strategy_call_signature = strategy_call_signature,
-    strategy_is_functional = strategy_is_functional,
     pulses_posix = pulses_posix,
     pulses_iso = pulses_iso,
-    start_idx = start_idx,
     max_pulses = max_pulses,
-    checkpoint_every = checkpoint_every,
-    telemetry_stride = telemetry_stride,
     state = state_env$current,
     strategy_state = strategy_state_mem,
     strategy_state_declaration = strategy_state_declaration,
@@ -817,7 +694,6 @@ ledgr_run_fold_impl <- function(config,
     event_seq_start = next_event_seq,
     telemetry = telemetry,
     seed = seed,
-    event_mode = if (identical(execution_mode, "db_live")) "live" else "buffered",
     compiled_accounting_model = compiled_accounting_model,
     availability_provider = availability_provider,
     execution_opportunities_posix = calendar$execution_opportunities_posix,
@@ -838,8 +714,6 @@ ledgr_run_fold_impl <- function(config,
     schedule_sessions = ledgr_strategy_schedule_sessions(history_substrate),
     schedule_params = schedule_params,
     decision_due = schedule$decision_due,
-    decision_pulse_count = schedule$decision_pulse_count,
-    scheduled_skip_count = schedule$scheduled_skip_count,
     raw_sizing_notice_written = raw_sizing_notice_written
   )
 
@@ -1177,4 +1051,3 @@ ledgr_strategy_ts_rule <- function(ctx, params) {
     list(targets = after, state_update = list())
   }
 }
-

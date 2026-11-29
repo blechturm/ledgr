@@ -1,0 +1,18 @@
+candidate: C:/Users/maxth/ledgr-wt/cut28-lib-o34/ledgr; observed debug mode: TRUE
+crossover_3x40                              1.9 s
+s2_sizing_rebalance                         2.1 s
+s3_freeze_exit                              1.9 s
+CANDIDATE DONE: 3 workloads
+candidate: C:/Users/maxth/ledgr-wt/cut28-lib-o34/ledgr; observed debug mode: TRUE
+crossover_3x40                              1.7 s
+s2_sizing_rebalance                         1.6 s
+s3_freeze_exit                              1.7 s
+CANDIDATE DONE: 3 workloads
+ mode            workload tables different escaped message adapter_entries
+ pass      crossover_3x40     16         0   FALSE    <NA>               3
+ pass s2_sizing_rebalance     16         0   FALSE    <NA>               3
+ pass      s3_freeze_exit     16         0   FALSE    <NA>               3
+ as_expected
+        TRUE
+        TRUE
+        TRUE

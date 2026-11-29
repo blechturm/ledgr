@@ -98,8 +98,26 @@ testthat::test_that("derived state reconstructs positions, cash, and equity_curv
     commission_fixed = 1
   )
 
-  ledgr:::ledgr_write_fill_events(con, run_id, fill_buy$fill, fill_buy$i, fill_buy$instrument_id, event_seq_start = 1L)
-  ledgr:::ledgr_write_fill_events(con, run_id, fill_sell$fill, fill_sell$i, fill_sell$instrument_id, event_seq_start = 2L)
+  # Cut 28 deletes the db_live writer ledgr_write_fill_events() (pulse
+  # plumbing Section 7): the same one-row fill groups are published through
+  # the surviving durable path, the output handler's write_fill_events() then
+  # flush_pulse_events() and flush_pending(), as the fold's terminal transfer
+  # does (ledgr_facts_emit(), R/fold-facts.R).
+  handler <- ledgr:::ledgr_output_handler(
+    ledgr:::ledgr_output_sink_duckdb(
+      con = con,
+      run_id = run_id,
+      run_wall_start = as.POSIXct("2020-01-01 00:00:00", tz = "UTC")
+    )
+  )
+  handler$init_buffers(2L)
+  publish <- function(fill, event_seq) {
+    handler$write_fill_events(fill$fill, fill$i, fill$instrument_id, event_seq, use_transaction = FALSE)
+    handler$flush_pulse_events()
+    if (handler$pending_event_count() > 0L) handler$flush_pending()
+  }
+  publish(fill_buy, 1L)
+  publish(fill_sell, 2L)
 
   before_ledger <- DBI::dbGetQuery(con, "SELECT * FROM ledger_events WHERE run_id = ? ORDER BY event_seq", params = list(run_id))
 

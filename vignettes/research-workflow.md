@@ -148,11 +148,15 @@ run_v1
 
     Run ID:                            momentum_v1
     Period:                            2019-01-01 to 2019-12-31
+    Execution Clock:                   bar_native
     Opening Cash:                      $10000.00
     Final Equity:                      $10432.35
     Total Return:                      4.32%
     Max Drawdown:                      -1.69%
     Closed Trades:                     29
+    Sizing coverage (pooled):          N/A
+    Final actual invested exposure:    0.00%
+    Sizing intent coverage:            unavailable (raw quantity targets)
     Metric Calendar:                   US equity daily (default) (252 days/year * 1 bars/day = 252 bars/year)
 
     Economic events: NOT SUPPLIED - returns may omit distributions

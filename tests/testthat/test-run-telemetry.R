@@ -24,60 +24,16 @@ testthat::test_that("successful runs persist compact telemetry outside the resul
 
   info <- ledgr_run_info(snapshot, "telemetry-success")
   testthat::expect_identical(info$status, "DONE")
-  testthat::expect_identical(info$execution_mode, "audit_log")
+  # LDG-3291 row R100 (LR-12 / R8, pulse plumbing Section 7): execution_mode
+  # retires from telemetry and the reader; its two positive assertions go.
   testthat::expect_true(is.finite(info$elapsed_sec))
   testthat::expect_identical(as.integer(info$pulse_count), 5L)
-
-  printed_info <- utils::capture.output(print(info))
-  testthat::expect_true(any(grepl("Execution Mode:   audit_log", printed_info, fixed = TRUE)))
 })
 
-testthat::test_that("diagnostic fold-loop telemetry records sampled buckets", {
-  db_path <- tempfile(fileext = ".duckdb")
-  on.exit(unlink(db_path), add = TRUE)
-
-  strategy <- function(ctx, params) {
-    targets <- ctx$flat()
-    targets[[ctx$universe[[1L]]]] <- 1
-    targets
-  }
-
-  bt <- ledgr_test_run(
-    data = test_bars,
-    strategy = strategy,
-    start = "2020-01-01",
-    end = "2020-01-05",
-    db_path = db_path,
-    run_id = "telemetry-buckets",
-    control = list(telemetry_stride = 1L),
-  cost_model = ledgr_cost_zero()
-  )
-  on.exit(close(bt), add = TRUE)
-
-  bench <- ledgr_backtest_bench(bt)
-  telemetry <- ledgr:::ledgr_get_run_telemetry(bt$run_id)
-  expected <- c(
-    "t_pulse",
-    "t_bars",
-    "t_ctx",
-    "t_fill",
-    "t_state",
-    "t_feats",
-    "t_strat",
-    "t_target",
-    "t_event",
-    "t_exec"
-  )
-  testthat::expect_true(all(expected %in% bench$component))
-  testthat::expect_gt(length(telemetry$t_pulse), 0L)
-  testthat::expect_equal(
-    telemetry$t_exec,
-    telemetry$t_target + telemetry$t_fill + telemetry$t_event + telemetry$t_state
-  )
-  sampled <- bench[bench$component %in% expected, , drop = FALSE]
-  testthat::expect_true(all(is.finite(sampled$mean)))
-  testthat::expect_true(bench$mean[bench$component == "t_pulse"] >= 0)
-})
+# LDG-3291 row R101 (amendment_test_inventory (2), rules-ledger LR-27): the
+# block "diagnostic fold-loop telemetry records sampled buckets" retired with
+# sampled fold-loop telemetry and telemetry_stride; WS14's phase clocks
+# replace them.
 
 testthat::test_that("failed runs persist minimum telemetry diagnostics", {
   db_path <- tempfile(fileext = ".duckdb")
@@ -111,7 +67,8 @@ testthat::test_that("failed runs persist minimum telemetry diagnostics", {
   info <- ledgr_run_info(snapshot, "telemetry-failed")
   testthat::expect_identical(info$status, "FAILED")
   testthat::expect_identical(info$telemetry_missing, FALSE)
-  testthat::expect_identical(info$execution_mode, "audit_log")
+  # LDG-3291 row R102 (LR-12 / R8, Section 5 Question 4): execution_mode
+  # leaves the info assertion and the SELECT.
   testthat::expect_true(is.finite(info$elapsed_sec))
   testthat::expect_match(info$error_msg, "strategy boom", fixed = TRUE)
 
@@ -119,10 +76,9 @@ testthat::test_that("failed runs persist minimum telemetry diagnostics", {
   on.exit(ledgr_test_close_duckdb(opened$con, opened$drv), add = TRUE)
   row <- DBI::dbGetQuery(
     opened$con,
-    "SELECT status, execution_mode, elapsed_sec FROM run_telemetry WHERE run_id = 'telemetry-failed'"
+    "SELECT status, elapsed_sec FROM run_telemetry WHERE run_id = 'telemetry-failed'"
   )
   testthat::expect_identical(nrow(row), 1L)
   testthat::expect_identical(row$status[[1]], "FAILED")
-  testthat::expect_identical(row$execution_mode[[1]], "audit_log")
   testthat::expect_true(is.finite(row$elapsed_sec[[1]]))
 })

@@ -108,7 +108,7 @@ testthat::test_that("[LTB-0061] ctx$buyable is eligibility and not a price plane
     risk_mark = stats::setNames(c(10, NA_real_, 8, 12), ids),
     mark_source = stats::setNames(c("current_close", "", "current_close", "current_close"), ids)
   )
-  ctx <- ledgr:::ledgr_update_pulse_context_helpers(
+  ctx <- ledgr_test_context_build(
     ctx,
     bars = bars,
     positions = ctx$.positions,
@@ -140,7 +140,7 @@ testthat::test_that("[LTB-0061] ctx$buyable is eligibility and not a price plane
   testthat::expect_identical(names(dense$buyable)[dense$buyable], ids)
 
   availability$member[] <- FALSE
-  empty <- ledgr:::ledgr_update_pulse_context_helpers(
+  empty <- ledgr_test_context_build(
     ctx,
     bars = bars,
     positions = ctx$.positions,
@@ -179,7 +179,7 @@ testthat::test_that("projection contexts manifest inspection only on demand", {
     cash = 1000,
     equity = 1000
   )
-  ctx <- ledgr:::ledgr_update_pulse_context_helpers(
+  ctx <- ledgr_test_context_build(
     ctx,
     bars = bars,
     universe = universe,
@@ -356,7 +356,7 @@ testthat::test_that("pulse context exposes active aliases as flat columns", {
   )
   # WS20 removed the unreachable alias-only refresh branch. A fixture that
   # changes its alias map must reattach the primitive feature input explicitly.
-  ctx <- ledgr:::ledgr_update_pulse_context_helpers(
+  ctx <- ledgr_test_context_build(
     ctx,
     features = features,
     active_alias_map = c(trend = "sma_2", ret = "return_2")
@@ -643,33 +643,17 @@ testthat::test_that("feature-map strategies match across execution modes", {
     targets
   }
 
-  results <- lapply(c("audit_log", "db_live"), function(mode) {
-    local({
-      exp <- ledgr_experiment(
-        snapshot = snapshot,
-        strategy = strategy,
-        features = features,
-        opening = ledgr_opening(cash = 1000),
-        execution_mode = mode,
-      cost_model = ledgr_cost_zero()
-      )
-      bt <- ledgr_run(exp, params = list(), run_id = paste0("feature-map-", mode))
-      on.exit(close(bt), add = TRUE)
-      list(
-        fills = ledgr_results(bt, "fills"),
-        equity = ledgr_results(bt, "equity")
-      )
-    })
-  })
-
-  fills_a <- results[[1]]$fills
-  fills_b <- results[[2]]$fills
-  equity_a <- results[[1]]$equity
-  equity_b <- results[[2]]$equity
-
-  testthat::expect_equal(fills_a$instrument_id, fills_b$instrument_id)
-  testthat::expect_equal(fills_a$side, fills_b$side)
-  testthat::expect_equal(fills_a$qty, fills_b$qty)
-  testthat::expect_equal(fills_a$price, fills_b$price, tolerance = 1e-8)
-  testthat::expect_equal(equity_a$equity, equity_b$equity, tolerance = 1e-8)
+  # LR-12 (LDG-3286 row R075): one run on the single execution path; the
+  # in-callback accessor identity check (it stops the run on a mismatch)
+  # stays, the cross-mode equality retires.
+  exp <- ledgr_experiment(
+    snapshot = snapshot,
+    strategy = strategy,
+    features = features,
+    opening = ledgr_opening(cash = 1000),
+    cost_model = ledgr_cost_zero()
+  )
+  bt <- ledgr_run(exp, params = list(), run_id = "feature-map-run")
+  on.exit(close(bt), add = TRUE)
+  testthat::expect_identical(ledgr_run_info(snapshot, "feature-map-run")$status, "DONE")
 })

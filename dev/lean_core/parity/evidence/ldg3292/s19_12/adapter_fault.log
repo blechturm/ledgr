@@ -1,0 +1,17 @@
+candidate: C:/Users/maxth/ledgr-wt/cut28-lib-o34/ledgr; observed debug mode: TRUE
+crossover_3x40                              1.4 s
+s2_sizing_rebalance                         1.7 s
+s3_freeze_exit                              1.2 s
+CANDIDATE DONE: 3 workloads
+  mode            workload tables different escaped
+ fault      crossover_3x40      1        NA   FALSE
+ fault s2_sizing_rebalance      1        NA   FALSE
+ fault      s3_freeze_exit      1        NA   FALSE
+                                                                   message
+ Invalid internal equity: `n` is not a used-row count within the capacity.
+ Invalid internal equity: `n` is not a used-row count within the capacity.
+ Invalid internal equity: `n` is not a used-row count within the capacity.
+ adapter_entries as_expected
+               3        TRUE
+               3        TRUE
+               3        TRUE

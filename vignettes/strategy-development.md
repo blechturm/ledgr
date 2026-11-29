@@ -85,22 +85,21 @@ full future dataset.
 
 For the installed accessor reference, see `?ledgr_strategy_context`.
 
-<div class="ledgr-callout ledgr-callout-tip">
+> [!TIP]
+>
+> ### One instrument or everyone
+>
+> Flat context columns return one named vector over the whole universe in
+> one read. Index that vector only after you have singled out an
+> instrument. `vignette("strategy-authoring-tools", package = "ledgr")`
+> shows this pattern.
 
-**One instrument or everyone**
-
-Flat context columns return one named vector over the whole universe in
-one read. Index that vector only after you have singled out an
-instrument. `vignette("strategy-authoring-tools", package = "ledgr")`
-shows this pattern.
-
-</div>
 
 The pulse loop is the contract in motion:
 
 <div class="ledgr-diagram ledgr-pulse-loop">
 
-``` mermaid
+```mermaid
 
 flowchart TB
   state_t["pulse t state<br/>bars through t<br/>positions, cash, equity"]
@@ -180,18 +179,17 @@ A target is intent: the layers after the strategy decide what is
 allowed, when it executes and what it costs, as
 `vignette("risk-and-cost", package = "ledgr")` explains.
 
-<div class="ledgr-callout ledgr-callout-warning">
+> [!WARNING]
+>
+> ### Affordability is not automatic
+>
+> The target vector is intent, not a promise that every fill can execute.
+> ledgr applies risk, execution and affordability after the strategy
+> returns; a cash-consuming fill that the account cannot fund is rejected
+> with `insufficient_cash`.
+> `vignette("execution-semantics", package = "ledgr")` walks through the
+> boundary.
 
-**Affordability is not automatic**
-
-The target vector is intent, not a promise that every fill can execute.
-ledgr applies risk, execution and affordability after the strategy
-returns; a cash-consuming fill that the account cannot fund is rejected
-with `insufficient_cash`.
-`vignette("execution-semantics", package = "ledgr")` walks through the
-boundary.
-
-</div>
 
 ## A First Trading Rule
 
@@ -229,15 +227,14 @@ rank instruments or size positions from the account, the helper pipeline
 in `vignette("strategy-authoring-tools", package = "ledgr")` does that
 work.
 
-<div class="ledgr-callout ledgr-callout-tip">
+> [!TIP]
+>
+> ### Try it
+>
+> Change `buy_if_up()` so it starts from `ctx$hold()` instead of
+> `ctx$flat()`. Which positions would persist after a down bar, and why
+> does that change the economic meaning of the strategy?
 
-**Try it**
-
-Change `buy_if_up()` so it starts from `ctx$hold()` instead of
-`ctx$flat()`. Which positions would persist after a down bar, and why
-does that change the economic meaning of the strategy?
-
-</div>
 
 ## Why `params` Exists
 

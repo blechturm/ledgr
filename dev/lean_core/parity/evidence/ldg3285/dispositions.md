@@ -144,3 +144,7 @@ CONTROLS PASS, 15 of 15 (`controls.csv`, `controls.log`). The stray
   walk_forward_refused are retargeted to an O1 differ detector, which
   assumes the refusal census keeps lean_not_covered as a product refusal.
   If the census deletes it as unreachable, they retire.
+
+## Proof-check dispositions (Cut 28, LDG-3292 item 6)
+
+`check_dispositions.csv` (same columns) retires three harness proof checks whose mechanism the switch deleted; `oracle_check.R` does not read it, because they are checks on preparation and dispatch internals, not recorded oracle outputs. Approved by the maintainer on 2026-11-28 (Cut 28 `amendment_ws49c` (B) and (C)).

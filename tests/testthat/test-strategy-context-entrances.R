@@ -49,7 +49,7 @@ strategy_context_entrance_fixture <- function(availability = FALSE,
     risk_mark = stats::setNames(c(10, 20), ids),
     mark_source = stats::setNames(c("current_close", "current_close"), ids)
   )
-  ctx <- ledgr:::ledgr_update_pulse_context_helpers(
+  ctx <- ledgr_test_context_build(
     ctx,
     bars = bars,
     features = features,
@@ -96,7 +96,7 @@ strategy_context_empty_axis_fixture <- function() {
     members = character()
   )
   class(empty_axis) <- "ledgr_pulse_context"
-  ledgr:::ledgr_update_pulse_context_helpers(
+  ledgr_test_context_build(
     empty_axis,
     bars = empty_bars,
     features = data.frame(),
@@ -970,7 +970,7 @@ testthat::test_that("[LTB-0122] the signal wrapper maps eligible instruments and
     members = character()
   )
   class(empty_axis) <- "ledgr_pulse_context"
-  empty_axis <- ledgr:::ledgr_update_pulse_context_helpers(
+  empty_axis <- ledgr_test_context_build(
     empty_axis,
     bars = empty_bars,
     features = data.frame(),

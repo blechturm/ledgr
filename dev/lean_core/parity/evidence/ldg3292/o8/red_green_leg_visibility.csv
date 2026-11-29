@@ -1,0 +1,3 @@
+"item","debug","clean_workloads","clean_ok","clean_legs_max","fault","fault_workload","fault_verdict","fault_legs_max","fault_reached","verdict"
+"O8 (6)",0,29,29,0,"write_in_loop","witness_prefix_reads","FAIL",1,TRUE,"OK"
+"O8 (6)",1,29,29,0,"write_in_loop","witness_prefix_reads","FAIL",1,TRUE,"OK"

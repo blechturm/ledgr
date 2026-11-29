@@ -13,10 +13,6 @@ ledgr_execution_spec_is_character_scalar <- function(x) {
   is.character(x) && length(x) == 1L && !is.na(x) && nzchar(x)
 }
 
-ledgr_execution_spec_is_logical_scalar <- function(x) {
-  is.logical(x) && length(x) == 1L && !is.na(x)
-}
-
 ledgr_execution_spec_is_integer_like <- function(x,
                                                  allow_infinite = FALSE,
                                                  min = NULL) {
@@ -38,22 +34,18 @@ ledgr_execution_spec_check <- function(ok, message) {
   }
 }
 
-ledgr_execution_id_to_idx <- function(instrument_ids) {
-  stats::setNames(as.integer(seq_along(instrument_ids)), as.character(instrument_ids))
-}
-
+# The fold's inputs, and only those (holistic A H6): the fold prepares its
+# own context lookup, starts every attempt at pulse one, always calls the
+# strategy through ledgr_call_strategy_fn(), and the schedule counts reach
+# the telemetry owner before the spec is built (set_schedule_counts()).
 ledgr_execution_spec <- function(run_id,
                                  instrument_ids,
                                  strategy_fn,
                                  strategy_params,
                                  strategy_call_signature,
-                                 strategy_is_functional,
                                  pulses_posix,
                                  pulses_iso,
-                                 start_idx,
                                  max_pulses,
-                                 checkpoint_every,
-                                 telemetry_stride,
                                  state,
                                  strategy_state,
                                  strategy_state_declaration,
@@ -68,7 +60,6 @@ ledgr_execution_spec <- function(run_id,
                                  event_seq_start,
                                  telemetry,
                                  seed = NULL,
-                                 event_mode = c("live", "buffered"),
                                  compiled_accounting_model = NULL,
                                  availability_provider,
                                  execution_opportunities_posix = NULL,
@@ -79,11 +70,7 @@ ledgr_execution_spec <- function(run_id,
                                  schedule_sessions = NULL,
                                  schedule_params = list(),
                                  decision_due = NULL,
-                                 decision_pulse_count = NULL,
-                                 scheduled_skip_count = NULL,
                                  raw_sizing_notice_written = FALSE) {
-  event_mode <- match.arg(event_mode)
-  id_to_idx <- ledgr_execution_id_to_idx(instrument_ids)
   compiled_accounting_model <- ledgr_normalize_compiled_accounting_model(compiled_accounting_model)
   if (is.null(strategy_state_default_scalars)) {
     strategy_state_default_scalars <- ledgr_strategy_state_default_scalars(
@@ -94,17 +81,12 @@ ledgr_execution_spec <- function(run_id,
     spec_version = ledgr_execution_spec_version(),
     run_id = run_id,
     instrument_ids = instrument_ids,
-    id_to_idx = id_to_idx,
     strategy_fn = strategy_fn,
     strategy_params = strategy_params,
     strategy_call_signature = strategy_call_signature,
-    strategy_is_functional = strategy_is_functional,
     pulses_posix = pulses_posix,
     pulses_iso = pulses_iso,
-    start_idx = as.integer(start_idx),
     max_pulses = max_pulses,
-    checkpoint_every = as.integer(checkpoint_every),
-    telemetry_stride = as.integer(telemetry_stride),
     state = state,
     strategy_state = strategy_state,
     strategy_state_declaration = strategy_state_declaration,
@@ -114,12 +96,13 @@ ledgr_execution_spec <- function(run_id,
     history_substrate = history_substrate,
     feature_defs = feature_defs,
     active_alias_map = active_alias_map,
-    risk_plan = ledgr_risk_validate_compiled_plan(risk_plan),
+    # A NULL plan is the ordinary empty compiled plan; the spec check below
+    # validates it (holistic A H8).
+    risk_plan = risk_plan %||% ledgr_risk_plan_compile(NULL, params = list()),
     cost_resolver = cost_resolver,
     event_seq_start = as.integer(event_seq_start),
     telemetry = telemetry,
     seed = seed,
-    event_mode = event_mode,
     compiled_accounting_model = compiled_accounting_model
   )
   if (!is.null(corporate_action_plan)) {
@@ -140,8 +123,6 @@ ledgr_execution_spec <- function(run_id,
   }
   if (!is.null(decision_due)) {
     spec$decision_due <- decision_due
-    spec$decision_pulse_count <- as.integer(decision_pulse_count)
-    spec$scheduled_skip_count <- as.integer(scheduled_skip_count)
   }
   if (isTRUE(raw_sizing_notice_written)) {
     spec$raw_sizing_notice_written <- TRUE
@@ -155,6 +136,10 @@ ledgr_validate_execution_spec <- function(spec) {
     inherits(spec, "ledgr_execution_spec"),
     "`execution` must be a ledgr_execution_spec object."
   )
+  # The compiled-plan rule, owned here (holistic A H8). It runs before the
+  # field checks, the place the constructor's own plan check had, so a
+  # malformed plan keeps refusing before other malformed fields.
+  ledgr_risk_validate_compiled_plan(spec$risk_plan)
   ledgr_execution_spec_check(
     identical(spec$spec_version, ledgr_execution_spec_version()),
     "`execution$spec_version` is not supported."
@@ -172,13 +157,6 @@ ledgr_validate_execution_spec <- function(spec) {
     "`execution$instrument_ids` must be unique non-empty character values."
   )
   ledgr_execution_spec_check(
-    is.integer(spec$id_to_idx) &&
-      length(spec$id_to_idx) == length(spec$instrument_ids) &&
-      identical(names(spec$id_to_idx), as.character(spec$instrument_ids)) &&
-      identical(as.integer(spec$id_to_idx), as.integer(seq_along(spec$instrument_ids))),
-    "`execution$id_to_idx` must map instrument_ids to 1-based integer positions."
-  )
-  ledgr_execution_spec_check(
     is.function(spec$strategy_fn),
     "`execution$strategy_fn` must be a function."
   )
@@ -189,10 +167,6 @@ ledgr_validate_execution_spec <- function(spec) {
   ledgr_execution_spec_check(
     ledgr_execution_spec_is_character_scalar(spec$strategy_call_signature),
     "`execution$strategy_call_signature` must be a non-empty character scalar."
-  )
-  ledgr_execution_spec_check(
-    ledgr_execution_spec_is_logical_scalar(spec$strategy_is_functional),
-    "`execution$strategy_is_functional` must be TRUE or FALSE."
   )
   ledgr_execution_spec_check(
     inherits(spec$pulses_posix, "POSIXct"),
@@ -213,39 +187,14 @@ ledgr_validate_execution_spec <- function(spec) {
         !anyNA(spec$decision_due),
       "`execution$decision_due` must be a non-missing logical vector aligned to pulses."
     )
-    ledgr_execution_spec_check(
-      ledgr_execution_spec_is_integer_like(spec$decision_pulse_count, min = 0L) &&
-        identical(as.integer(spec$decision_pulse_count), as.integer(sum(spec$decision_due))),
-      "`execution$decision_pulse_count` must count scheduled decision pulses."
-    )
-    ledgr_execution_spec_check(
-      ledgr_execution_spec_is_integer_like(spec$scheduled_skip_count, min = 0L) &&
-        identical(
-          as.integer(spec$scheduled_skip_count),
-          as.integer(length(spec$decision_due) - sum(spec$decision_due))
-        ),
-      "`execution$scheduled_skip_count` must count scheduled skips."
-    )
   }
   ledgr_execution_spec_check(
     is.character(spec$pulses_iso) && length(spec$pulses_iso) == length(spec$pulses_posix),
     "`execution$pulses_iso` must align with `execution$pulses_posix`."
   )
   ledgr_execution_spec_check(
-    ledgr_execution_spec_is_integer_like(spec$start_idx, min = 1L),
-    "`execution$start_idx` must be an integer-like scalar >= 1."
-  )
-  ledgr_execution_spec_check(
     ledgr_execution_spec_is_integer_like(spec$max_pulses, allow_infinite = TRUE, min = 0L),
     "`execution$max_pulses` must be a non-negative integer-like scalar or Inf."
-  )
-  ledgr_execution_spec_check(
-    ledgr_execution_spec_is_integer_like(spec$checkpoint_every, min = 0L),
-    "`execution$checkpoint_every` must be an integer-like scalar >= 0."
-  )
-  ledgr_execution_spec_check(
-    ledgr_execution_spec_is_integer_like(spec$telemetry_stride, min = 0L),
-    "`execution$telemetry_stride` must be an integer-like scalar >= 0."
   )
   ledgr_execution_spec_check(
       is.list(spec$state) &&
@@ -332,7 +281,6 @@ ledgr_validate_execution_spec <- function(spec) {
     is.list(spec$feature_defs),
     "`execution$feature_defs` must be a list."
   )
-  ledgr_risk_validate_compiled_plan(spec$risk_plan)
   ledgr_execution_spec_check(
     is.function(spec$cost_resolver),
     "`execution$cost_resolver` must be a function."
@@ -354,10 +302,6 @@ ledgr_validate_execution_spec <- function(spec) {
     is.null(spec$seed) ||
       ledgr_execution_spec_is_integer_like(spec$seed),
     "`execution$seed` must be NULL or an integer-like scalar."
-  )
-  ledgr_execution_spec_check(
-    identical(spec$event_mode, "live") || identical(spec$event_mode, "buffered"),
-    "`execution$event_mode` must be \"live\" or \"buffered\"."
   )
   ledgr_normalize_compiled_accounting_model(
     spec$compiled_accounting_model

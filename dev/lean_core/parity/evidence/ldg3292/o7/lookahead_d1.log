@@ -1,0 +1,10 @@
+run                          early identical TRUE, later differs TRUE: OK
+sweep_two_workers            early identical TRUE, later differs TRUE: OK
+walk_forward                 early identical TRUE, later differs TRUE: OK
+  differs before T in: events (shape) 
+  differs before T in: equity cash positions_value equity realized_pnl unrealized_pnl 
+  differs before T in: decisions (shape) 
+control_peeking_run          early identical FALSE, later differs TRUE: OK
+  differs before T in: returns equity period_return 
+control_peeking_sweep        early identical FALSE, later differs TRUE: OK
+NO-LOOKAHEAD PASS

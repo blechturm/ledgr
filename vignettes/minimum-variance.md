@@ -53,15 +53,14 @@ For the preparation workflow, read
 meaning of a causal history window, read
 `vignette("causal-history", package = "ledgr")`.
 
-<div class="ledgr-callout ledgr-callout-note">
+> [!NOTE]
+>
+> ### Demo data
+>
+> The snapshot is synthetic. One asset deliberately resembles a high-beta
+> version of another so the long-only constraint becomes visible. The
+> example proves the workflow, not an investment result.
 
-**Demo data**
-
-The snapshot is synthetic. One asset deliberately resembles a high-beta
-version of another so the long-only constraint becomes visible. The
-example proves the workflow, not an investment result.
-
-</div>
 
 ## State The Research Choices
 
@@ -297,6 +296,9 @@ bt
     Total Return:                      9.19%
     Max Drawdown:                      -6.68%
     Closed Trades:                     68
+    Sizing coverage (pooled):          99.75%
+    Final actual invested exposure:    94.77%
+    Sizing intent coverage:            unavailable (raw quantity targets)
     Strategy schedule: month start
     Decision pulses: 35; scheduled skips: 748
     Metric Calendar:                   US equity daily (default) (252 days/year * 1 bars/day = 252 bars/year)
@@ -374,16 +376,15 @@ a shrinkage value from the same period used to report it would overstate
 the evidence. For held-out evaluation, continue with
 `vignette("walk-forward", package = "ledgr")`.
 
-<div class="ledgr-callout ledgr-callout-tip">
+> [!TIP]
+>
+> ### Try it
+>
+> Which shrinkage value has the highest in-sample Sharpe ratio in the
+> compact table? Replace the three `lookback` values with `126L` and rerun
+> the sweep. Does the ranking change, and why would neither ranking by
+> itself validate the choice?
 
-**Try it**
-
-Which shrinkage value has the highest in-sample Sharpe ratio in the
-compact table? Replace the three `lookback` values with `126L` and rerun
-the sweep. Does the ranking change, and why would neither ranking by
-itself validate the choice?
-
-</div>
 
 ## What This Article Deliberately Leaves Elsewhere
 

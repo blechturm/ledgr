@@ -133,10 +133,9 @@ testthat::test_that("rule v2 edge cases: seeds, pulse indices and refusals", {
     testthat::expect_error(ledgr:::ledgr_pulse_seeds(7L, bad), class = "ledgr_invalid_args",
       info = paste(format(bad), collapse = " "))
   }
-  # The accessor returns NULL for an unseeded fold and one element otherwise.
-  testthat::expect_null(ledgr:::ledgr_pulse_seed_at(list(pulse_seeds = NULL), 3L))
-  five <- ledgr:::ledgr_pulse_seeds(7L, 1:5)
-  testthat::expect_identical(ledgr:::ledgr_pulse_seed_at(list(pulse_seeds = five), 3L), five[[3L]])
+  # The per-pulse read (NULL for an unseeded fold, element i otherwise) is the
+  # fold context's inline index read; 'a straight run reads the v2 vector
+  # over its own calendar' witnesses its values and the all-NA unseeded run.
 })
 
 testthat::test_that("rule v2 meets the frozen bounds B1-B6 and every control fails", {
@@ -194,15 +193,23 @@ testthat::test_that("the pulse-seed path computes one vector per fold with no ha
     }
     unique(seen)
   }
-  reached <- reach(c("ledgr_pulse_seeds", "ledgr_pulse_seed_at"))
+  reached <- reach(c("ledgr_pulse_seeds", "ledgr_pulse_context_build"))
   forbidden <- c("canonical_json", "ledgr_canonical_json_encode", "ledgr_json_write_canonical_v2",
     "digest", "sha256", "ledgr_derive_seed", "serialize")
   testthat::expect_identical(intersect(reached, forbidden), character())
 
   # The context reads one element by index; the envelope builds the vector
   # once, outside any loop.
-  decide <- paste(deparse(body(ns$ledgr_fold_stage_decide), width.cutoff = 500L), collapse = "\n")
-  testthat::expect_match(decide, "pulse_seed = ledgr_pulse_seed_at(services, pulse_idx)", fixed = TRUE)
+  # LDG-3286 row R077: P2, the envelope's pulse_context and the context
+  # builder; the index read occurs exactly once across them (deparse line
+  # breaks joined).
+  decide <- gsub("\\s*\n\\s*", " ", paste(c(
+    ledgr_test_candidate_source("p2_decide"),
+    ledgr_test_candidate_source("pulse_context"),
+    ledgr_test_candidate_source("ledgr_pulse_context_build")
+  ), collapse = "\n"))
+  anchor <- "pulse_seed = if (is.null(pulse_seeds)) NULL else pulse_seeds[[i]]"
+  testthat::expect_identical(lengths(regmatches(decide, gregexpr(anchor, decide, fixed = TRUE))), 1L)
   loops <- c("for", "while", "repeat", "lapply", "vapply", "sapply", "Map", "mapply")
   hits <- list()
   walk <- function(e, in_loop) {
@@ -214,24 +221,21 @@ testthat::test_that("the pulse-seed path computes one vector per fold with no ha
     for (part in as.list(e)[-1L]) if (!missing(part)) walk(part, now_loop)
     invisible(NULL)
   }
-  walk(body(ns$ledgr_fold_envelope), FALSE)
+  walk(parse(text = ledgr_test_candidate_source("ledgr_fold_envelope_plain"), keep.source = FALSE)[[1L]], FALSE)
   testthat::expect_identical(unlist(hits), FALSE)
 
-  # At run time: one vector per seeded fold, none unseeded, one indexed read
-  # per decision pulse, and no derived-seed hash; JSON work does not grow with
-  # pulses when a seed is added.
+  # At run time: one vector per seeded fold, none unseeded, and no
+  # derived-seed hash; JSON work does not grow with pulses when a seed is
+  # added. The per-pulse read is the context's index read (anchor above).
   calls <- new.env(parent = emptyenv())
   calls$vectors <- 0L
-  calls$reads <- 0L
   calls$derive <- 0L
   calls$json <- 0L
   orig_seeds <- ns$ledgr_pulse_seeds
-  orig_at <- ns$ledgr_pulse_seed_at
   orig_derive <- ns$ledgr_derive_seed
   orig_json <- ns$canonical_json
   testthat::local_mocked_bindings(
     ledgr_pulse_seeds = function(...) { calls$vectors <- calls$vectors + 1L; orig_seeds(...) },
-    ledgr_pulse_seed_at = function(...) { calls$reads <- calls$reads + 1L; orig_at(...) },
     ledgr_derive_seed = function(...) { calls$derive <- calls$derive + 1L; orig_derive(...) },
     canonical_json = function(...) { calls$json <- calls$json + 1L; orig_json(...) },
     .package = "ledgr"
@@ -239,17 +243,17 @@ testthat::test_that("the pulse-seed path computes one vector per fold with no ha
   count_run <- function(n, seed, id) {
     fx <- ledgr_rng_test_experiment(ledgr_rng_test_flat_strategy, n = n, snapshot_id = paste0("ps2_cost_", id))
     on.exit(ledgr_snapshot_close(fx$snapshot), add = TRUE)
-    for (field in c("vectors", "reads", "derive", "json")) calls[[field]] <- 0L
+    for (field in c("vectors", "derive", "json")) calls[[field]] <- 0L
     bt <- suppressWarnings(ledgr_run(fx$exp, params = list(qty = 1), run_id = paste0("ps2-cost-", id), seed = seed))
     close(bt)
-    c(vectors = calls$vectors, reads = calls$reads, derive = calls$derive, json = calls$json)
+    c(vectors = calls$vectors, derive = calls$derive, json = calls$json)
   }
   s10 <- count_run(10L, 7L, "s10")
   u10 <- count_run(10L, NULL, "u10")
   s30 <- count_run(30L, 7L, "s30")
   u30 <- count_run(30L, NULL, "u30")
-  testthat::expect_identical(unname(s10[c("vectors", "reads", "derive")]), c(1L, 10L, 0L))
-  testthat::expect_identical(unname(s30[c("vectors", "reads", "derive")]), c(1L, 30L, 0L))
+  testthat::expect_identical(unname(s10[c("vectors", "derive")]), c(1L, 0L))
+  testthat::expect_identical(unname(s30[c("vectors", "derive")]), c(1L, 0L))
   testthat::expect_identical(unname(u10[c("vectors", "derive")]), c(0L, 0L))
   testthat::expect_identical(unname(u30[c("vectors", "derive")]), c(0L, 0L))
   testthat::expect_identical(s30[["json"]] - u30[["json"]], s10[["json"]] - u10[["json"]])
@@ -304,7 +308,6 @@ testthat::test_that("restart reads the same pulse seeds as a straight run on the
         initial_cash = 1e5
       ),
       db_path = db_path,
-      checkpoint_every = 1L,
       seed = 7L,
       strategy_state = ledgr:::ledgr_strategy_state_normalize(
         portfolio_state = list(n = 0L)
@@ -320,22 +323,28 @@ testthat::test_that("restart reads the same pulse seeds as a straight run on the
   on.exit(ledgr_snapshot_close(resume$snapshot), add = TRUE)
   testthat::expect_identical(clean$cfg$engine$pulse_seed_rule, 2L)
 
+  # The private runner takes a prepared substrate (LDG-3286 rows R078, R079).
+  clean_substrate <- ledgr_test_config_substrate(ledgr_test_modernize_config(clean$cfg))
+  resume_substrate <- ledgr_test_config_substrate(ledgr_test_modernize_config(resume$cfg))
   suppressWarnings(ledgr:::ledgr_run_config(
     ledgr_test_modernize_config(clean$cfg),
-    run_id = "ps2-resume-clean"
+    run_id = "ps2-resume-clean",
+    history_substrate = clean_substrate
   ))
   straight <- ps2_seeds_by_ts(rec)
   ps2_clear(rec)
   ledgr:::ledgr_run_fold(
     ledgr_test_modernize_config(resume$cfg),
     run_id = "ps2-resume",
-    control = list(max_pulses = 3L)
+    control = list(max_pulses = 3L),
+    history_substrate = resume_substrate
   )
   first_part <- ps2_seeds_by_ts(rec)
   ps2_clear(rec)
   suppressWarnings(ledgr:::ledgr_run_config(
     ledgr_test_modernize_config(resume$cfg),
-    run_id = "ps2-resume"
+    run_id = "ps2-resume",
+    history_substrate = resume_substrate
   ))
   second_part <- ps2_seeds_by_ts(rec)
 
@@ -493,7 +502,7 @@ testthat::test_that("actual draws agree for continuous, restarted and windowed r
       snapshot = snapshot, universe = "AAA", strategy = drawing, strategy_params = list(),
       backtest = ledgr_backtest_config(start = snapshot$metadata$start_date, end = snapshot$metadata$end_date,
         initial_cash = 1e5),
-      db_path = db_path, checkpoint_every = 1L, seed = 13L,
+      db_path = db_path, seed = 13L,
       strategy_state = ledgr:::ledgr_strategy_state_normalize(
         portfolio_state = list(n = 0L)
       ),
@@ -506,19 +515,25 @@ testthat::test_that("actual draws agree for continuous, restarted and windowed r
   resume <- make_cfg("ps2_draw_resume")
   on.exit(ledgr_snapshot_close(clean$snapshot), add = TRUE)
   on.exit(ledgr_snapshot_close(resume$snapshot), add = TRUE)
+  # The private runner takes a prepared substrate (LDG-3286 rows R078, R079).
+  clean_substrate <- ledgr_test_config_substrate(ledgr_test_modernize_config(clean$cfg))
+  resume_substrate <- ledgr_test_config_substrate(ledgr_test_modernize_config(resume$cfg))
   suppressWarnings(ledgr:::ledgr_run_config(
     ledgr_test_modernize_config(clean$cfg),
-    run_id = "ps2-draw"
+    run_id = "ps2-draw",
+    history_substrate = clean_substrate
   ))
   ledgr:::ledgr_run_fold(
     ledgr_test_modernize_config(resume$cfg),
     run_id = "ps2-draw",
-    control = list(max_pulses = 5L)
+    control = list(max_pulses = 5L),
+    history_substrate = resume_substrate
   )
   calls$n <- 0L
   suppressWarnings(ledgr:::ledgr_run_config(
     ledgr_test_modernize_config(resume$cfg),
-    run_id = "ps2-draw"
+    run_id = "ps2-draw",
+    history_substrate = resume_substrate
   ))
   # The failed attempt is discarded; the replacement executes all 12 pulses.
   testthat::expect_identical(calls$n, 12L)
@@ -745,8 +760,11 @@ testthat::test_that("identical canonical input keeps its snapshot hash", {
 testthat::test_that("seeded configuration identity changes by the rule field only", {
   # The typed empty state declaration is part of every current configuration.
   # Within that identity the seeded form differs only by
-  # engine.pulse_seed_rule and the seed itself.
-  base_seeded_hash <- "2256b7084dc2dbfd63bac5f678cb8fe21b4e25fdc9a96e61b42c3b021b955ab8"
+  # engine.pulse_seed_rule and the seed itself. Cut 28 (pulse plumbing Section
+  # 5 Q4; LDG-3286 row R080) re-records the four hashes and two run IDs for
+  # identity rule 6: each payload equals the rule-5 one without its rule and
+  # mode fields (rule 5 gave 2256b708..., 2748c490..., 8e110242...).
+  base_seeded_hash <- "148ceda6e55e53f772b181626fc80dfeb8ff2e7a1d089d662caa3d9be3487bc6"
   strategy <- function(ctx, params) { targets <- ctx$flat(); targets[[1L]] <- params$qty; targets }
   snapshot <- ledgr_snapshot_from_df(ledgr_rng_test_bars("AAA", 12L), db_path = tempfile(fileext = ".duckdb"),
     snapshot_id = "id_cfg")
@@ -758,11 +776,11 @@ testthat::test_that("seeded configuration identity changes by the rule field onl
   on.exit(close(unseeded), add = TRUE)
   unseeded_hash <- ledgr_run_info(snapshot, unseeded$run_id)$config_hash
   seeded_hash <- ledgr_run_info(snapshot, seeded$run_id)$config_hash
-  testthat::expect_identical(unseeded_hash, "2748c490f1ace13090ac25d245324ad3e8e3057d39354c9133d7102be74a904a")
-  testthat::expect_identical(unseeded$run_id, "run_ac6959065ddab7ba")
+  testthat::expect_identical(unseeded_hash, "7f63d302fc6aee671266d1e7d731541d88ff388156ef0117d7f979fcca6879ca")
+  testthat::expect_identical(unseeded$run_id, "run_6ee9bc447ae23ad1")
   testthat::expect_false(identical(seeded_hash, base_seeded_hash))
-  testthat::expect_identical(seeded_hash, "8e11024215c2a4871dd1225520d1ac01f49c3a068aa1c3f5fffd885a70325493")
-  testthat::expect_identical(seeded$run_id, "run_7818fbdff98433e0")
+  testthat::expect_identical(seeded_hash, "df3d281f7601d566f20477766fd9d80dab4e6bc00c7550a1d2791f3f0fa3551a")
+  testthat::expect_identical(seeded$run_id, "run_ba2d8279bdc8cf77")
   # Removing the one field restores the base seeded hash.
   base_form <- seeded$config
   base_form$engine$pulse_seed_rule <- NULL

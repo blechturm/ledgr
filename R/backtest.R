@@ -1,7 +1,7 @@
 ledgr_run_config <- function(config,
                              run_id = NULL,
                              metric_context = NULL,
-                             history_substrate = NULL) {
+                             history_substrate) {
   control <- list()
   if (is.list(config) &&
     is.list(config$engine) &&
@@ -37,10 +37,9 @@ ledgr_run_config <- function(config,
 #'   kind and `.Random.seed` are restored when the call returns or fails; the
 #'   reproducibility article (see Articles) states the boundary.
 #' @param compiled_accounting_model Optional accounting accelerator selector.
-#'   `NULL` uses the canonical R accounting path. `"spot_fifo"` is a scoped
-#'   spot-asset FIFO accelerator for memory-backed sweep execution; committed
-#'   durable runs currently fail closed because durable compiled integration is
-#'   deferred.
+#'   `NULL` uses the canonical R accounting path. `"spot_fifo"` is accepted
+#'   only by memory-backed sweep execution ([ledgr_sweep()]); committed
+#'   durable runs fail closed with `ledgr_compiled_spot_fifo_unavailable`.
 #' @return A `ledgr_backtest` object.
 #' @section Early exit:
 #' If a run stops by an error or an interrupt after its row was created, for
@@ -142,6 +141,7 @@ ledgr_run_experiment <- function(exp,
   if (!inherits(exp, "ledgr_experiment")) {
     rlang::abort("`exp` must be a ledgr_experiment object.", class = "ledgr_invalid_args")
   }
+  ledgr_refuse_retired_controls(names(exp$control), "in the experiment control")
   release <- ledgr_snapshot_hold(exp$snapshot)
   on.exit(release(), add = TRUE)
   compiled_accounting_model <- ledgr_public_compiled_accounting_model(compiled_accounting_model)
@@ -211,7 +211,6 @@ ledgr_run_experiment <- function(exp,
     features = feature_result$features,
     alias_map = feature_result$alias_map,
     alias_identity_map = feature_result$alias_identity_map,
-    execution_mode = exp$execution_mode,
     timing_model = exp$timing_model,
     cost_model_hash = exp$cost_model_hash,
     cost_plan_json = exp$cost_plan_json,

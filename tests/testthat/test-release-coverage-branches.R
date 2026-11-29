@@ -123,18 +123,22 @@ testthat::test_that("fill event row helper covers no-op and validation branches"
   testthat::expect_identical(out$status, "NO_OP")
   testthat::expect_length(out$event_seq, 0L)
 
-  testthat::expect_error(
-    ledgr:::ledgr_fill_event_payload("run-1", list(), 1L, "AAA", 1L),
-    class = "ledgr_invalid_fill_intent"
-  )
-  testthat::expect_error(
-    ledgr:::ledgr_fill_event_payload("run-1", buy$fill, 0L, "AAA", 1L),
-    class = "ledgr_invalid_fill_intent"
-  )
-  testthat::expect_error(
-    ledgr:::ledgr_fill_event_payload("run-1", buy$fill, 1L, "AAA", 0L),
-    class = "ledgr_invalid_args"
-  )
+  # LR-18: the builder's input checks on ledgr-owned fill groups run in debug
+  # only, so these refusals are debug witnesses (the suite runs debug on).
+  if (get(".ledgr_debug", envir = asNamespace("ledgr"))) {
+    testthat::expect_error(
+      ledgr:::ledgr_fill_event_payload("run-1", list(), 1L, "AAA", 1L),
+      class = "ledgr_invalid_fill_intent"
+    )
+    testthat::expect_error(
+      ledgr:::ledgr_fill_event_payload("run-1", buy$fill, 0L, "AAA", 1L),
+      class = "ledgr_invalid_fill_intent"
+    )
+    testthat::expect_error(
+      ledgr:::ledgr_fill_event_payload("run-1", buy$fill, 1L, "AAA", 0L),
+      class = "ledgr_invalid_args"
+    )
+  }
 
   row <- ledgr:::ledgr_fill_event_payload("run-1", buy$fill, 1L, "AAA", 3L)
   testthat::expect_identical(row$status, "WROTE")

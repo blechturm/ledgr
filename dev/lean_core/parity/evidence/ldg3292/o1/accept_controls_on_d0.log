@@ -1,0 +1,12 @@
+positive                 status 1  CONTROL FAILED
+unrelated_cell           status 1  OK
+unrelated_cell_kv        status 1  OK
+unknown_authority        status 1  OK
+authority_mismatch       status 1  OK
+wrong_digest             status 1  OK
+unused_acceptance        status 1  OK
+unused_item              status 1  OK
+unscoped_row             status 1  OK
+identity_inconsistent    status 1  OK
+wrong_transformation     status 1  OK
+ACCEPT CONTROLS FAIL

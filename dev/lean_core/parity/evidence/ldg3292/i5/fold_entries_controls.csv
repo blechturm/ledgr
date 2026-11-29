@@ -1,0 +1,3 @@
+"control","change to a copy of the records","expected","observed"
+"no_entry","crossover_3x40's parent_fold_entries set to 0 (debug off)","exit 1, one FAIL","exit 1, 1 FAIL (debug 0)"
+"entered_refusal","s5_compiled_durable's parent_fold_entries set to 1 (a refusal-before-fold workload that entered)","exit 1, one FAIL","exit 1, 1 FAIL (debug 0)"

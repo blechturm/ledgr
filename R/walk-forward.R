@@ -32,7 +32,10 @@
 #'   history-worker support claim. Worker count is not research identity.
 #' @param worker_packages Optional character vector of packages to attach on
 #'   parallel training workers for unqualified package calls in strategy code.
-#' @param ... Reserved for later walk-forward options.
+#' @param ... Reserved for later walk-forward options; any argument refuses
+#'   with `ledgr_invalid_args`. A retired run control (`execution_mode`,
+#'   `event_mode`, `db_live`, `checkpoint_every`, `telemetry_stride`) refuses
+#'   by name with class `ledgr_retired_control`.
 #' @return A `ledgr_walk_forward_results` list with `folds`, `scores`,
 #'   `selected`, `degradation`, and selected test-run handles.
 #' @details
@@ -115,6 +118,7 @@ ledgr_walk_forward_impl <- function(exp,
                                     worker_packages,
                                     ...) {
   workers <- ledgr_parallel_workers_normalize(workers)
+  ledgr_refuse_retired_controls(...names(), "supplied to ledgr_walk_forward()")
   dots <- list(...)
   if (length(dots) > 0L) {
     rlang::abort("`...` is reserved for future walk-forward options.", class = "ledgr_invalid_args")
@@ -122,6 +126,7 @@ ledgr_walk_forward_impl <- function(exp,
   if (!inherits(exp, "ledgr_experiment")) {
     rlang::abort("`exp` must be a ledgr_experiment object.", class = "ledgr_invalid_args")
   }
+  ledgr_refuse_retired_controls(names(exp$control), "in the experiment control")
   grid <- ledgr_executable_grid_normalize(grid, arg = "grid")
   release <- ledgr_snapshot_hold(exp$snapshot)
   on.exit(release(), add = TRUE)
@@ -444,7 +449,6 @@ ledgr_walk_forward_base_config <- function(exp, meta) {
     ),
     snapshot_hash = meta$snapshot_hash,
     features = list(),
-    execution_mode = exp$execution_mode,
     timing_model = exp$timing_model,
     cost_model_hash = exp$cost_model_hash,
     cost_plan_json = exp$cost_plan_json,

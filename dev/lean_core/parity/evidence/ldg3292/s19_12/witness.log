@@ -1,0 +1,34 @@
+A scan cases: 6 names x 22 spellings found, 7 controls not found; 174 of 174 as expected -> as expected
+A none                   debug 0: all checks pass -> as expected
+A none                   debug 1: all checks pass -> as expected
+A flag                   debug 0: all checks pass -> as expected
+A flag                   debug 1: fails plain_entries,frame_hashed -> as expected
+A unhashed               debug 0: fails frame_hashed -> as expected
+A unhashed               debug 1: all checks pass -> as expected
+A stale_code             debug 0: fails bytecode -> as expected
+A stale_code             debug 1: fails bytecode -> as expected
+A compile_at_entry       debug 0: fails no_compile_at_load_or_fold -> as expected
+A compile_at_entry       debug 1: all checks pass -> as expected
+A syscall                debug 0: fails scan -> as expected
+A syscall                debug 1: fails scan -> as expected
+A syscall_qualified      debug 0: fails scan -> as expected
+A syscall_qualified      debug 1: fails scan -> as expected
+A syscall_parens         debug 0: fails scan -> as expected
+A syscall_parens         debug 1: fails scan -> as expected
+A syscall_function_head  debug 0: fails scan -> as expected
+A syscall_function_head  debug 1: fails scan -> as expected
+A syscall_paren_operator debug 0: fails scan -> as expected
+A syscall_paren_operator debug 1: fails scan -> as expected
+A nested_control         debug 0: all checks pass -> as expected
+A nested_control         debug 1: all checks pass -> as expected
+B pass             crossover_3x40       16 tables, 0 different, adapter entries 3, no refusal -> as expected
+B pass             s2_sizing_rebalance  16 tables, 0 different, adapter entries 3, no refusal -> as expected
+B pass             s3_freeze_exit       16 tables, 0 different, adapter entries 3, no refusal -> as expected
+B fault            crossover_3x40       1 tables, NA different, adapter entries 3, Invalid internal equity: `n` is not a used-row count within the capacity. -> as expected
+B fault            s2_sizing_rebalance  1 tables, NA different, adapter entries 3, Invalid internal equity: `n` is not a used-row count within the capacity. -> as expected
+B fault            s3_freeze_exit       1 tables, NA different, adapter entries 3, Invalid internal equity: `n` is not a used-row count within the capacity. -> as expected
+B fault_production crossover_3x40       1 tables, NA different, adapter entries 0, Current equity evidence contains an out-of-calendar pulse. -> as expected
+B fault_production s2_sizing_rebalance  1 tables, NA different, adapter entries 0, Current equity evidence contains an out-of-calendar pulse. -> as expected
+B fault_production s3_freeze_exit       1 tables, NA different, adapter entries 0, Current equity evidence contains an out-of-calendar pulse. -> as expected
+C 10 cases, 60 fields: 55 equal, 5 expected differences (top_stop_exiting, top_stop_calling, top_abort_exiting, top_abort_calling, caller_inspection); as expected
+hashed-frame witness: PASS

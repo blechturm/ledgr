@@ -1,0 +1,42 @@
+lists: batch1 68, normal 37, bound8 3, plan 13, extra 4 
+batch1_d0: status 0, 172 s; POINTS batch1: 68 workloads, 68 OK 
+normal_d0: status 0, 91 s; POINTS normal: 37 workloads, 37 OK 
+bound8_d0: status 0, 9 s; POINTS bound8: 3 workloads, 3 OK 
+plan_d0: status 0, 229 s; POINTS plan: 13 workloads, 13 OK 
+extra_d0: status 0, 168 s; POINTS extra: 4 workloads, 4 OK 
+check_batch1_d0: status 1, 0 s; Execution halted 
+check_normal_d0: status 1, 0 s; Execution halted 
+check_bound8_d0: status 1, 0 s; Execution halted 
+check_plan_d0: status 1, 0 s; Execution halted 
+check_extra_d0: status 0, 4 s; ORACLE CHECK PASS 
+growth_d0: status 0, 0 s; GROWTH WITNESS PASS 
+growth_control_run_d0: status 0, 5 s; POINTS growth_control: 1 workloads, 1 OK 
+growth_control_d0: status 0, 0 s; GROWTH CONTROL CAUGHT 
+growth_control_oracle_d0: status 1, 1 s; ORACLE CHECK FAIL 
+controls_d0: status 1, 146 s; 39 controls, 24 CAUGHT 
+dispatch_d0: status 0, 3 s; DISPATCH OK 
+batch1_d1: status 0, 146 s; POINTS batch1: 68 workloads, 68 OK 
+normal_d1: status 0, 73 s; POINTS normal: 37 workloads, 37 OK 
+bound8_d1: status 0, 8 s; POINTS bound8: 3 workloads, 3 OK 
+plan_d1: status 0, 224 s; POINTS plan: 13 workloads, 13 OK 
+extra_d1: status 0, 169 s; POINTS extra: 4 workloads, 4 OK 
+check_batch1_d1: status 0, 1 s; ORACLE CHECK PASS 
+check_normal_d1: status 0, 1 s; ORACLE CHECK PASS 
+check_bound8_d1: status 0, 1 s; ORACLE CHECK PASS 
+check_plan_d1: status 0, 22 s; ORACLE CHECK PASS 
+check_extra_d1: status 0, 3 s; ORACLE CHECK PASS 
+growth_d1: status 0, 0 s; GROWTH WITNESS PASS 
+growth_control_run_d1: status 0, 4 s; POINTS growth_control: 1 workloads, 1 OK 
+growth_control_d1: status 0, 0 s; GROWTH CONTROL CAUGHT 
+growth_control_oracle_d1: status 1, 1 s; ORACLE CHECK FAIL 
+controls_d1: status 0, 131 s; BOUND CONTROLS PASS 
+dispatch_d1: status 0, 3 s; DISPATCH OK 
+BOUND DRIVER DONE 
+lists: batch1 68, normal 37, bound8 3, plan 13, extra 4 
+check_batch1_d0: status 0, 1 s; ORACLE CHECK PASS 
+check_normal_d0: status 0, 1 s; ORACLE CHECK PASS 
+check_bound8_d0: status 0, 1 s; ORACLE CHECK PASS 
+check_plan_d0: status 0, 22 s; ORACLE CHECK PASS 
+check_extra_d0: status 0, 4 s; ORACLE CHECK PASS 
+controls_d0: status 0, 140 s; BOUND CONTROLS PASS 
+BOUND DRIVER DONE 

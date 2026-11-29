@@ -217,7 +217,6 @@ testthat::test_that("exported API surface is locked", {
     "ledgr_run_prepare_config",
     "ledgr_run_prepare_engine",
     "ledgr_run_prepare_control",
-    "ledgr_run_prepare_telemetry_stride",
     "ledgr_run_snapshot_guard",
     "ledgr_run_snapshot_calendar",
     "ledgr_execute_fold",

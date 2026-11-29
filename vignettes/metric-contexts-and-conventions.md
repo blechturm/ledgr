@@ -321,7 +321,26 @@ summary(bt)
 #> Exposure:
 #>   Time in Market:      20.00%
 #>
+#> Sizing Evidence:
+#>   Decision clock:                    accepted decision mark
+#>   Currency:                          USD
+#>   Aggregation:                       exposure-weighted across priced sizing rows
+#>   Evidenced decisions (may overlap): 0
+#>   Decisions with unavailable intent: 5
+#>   Decisions with no sizing instruction: 0
+#>   Rounded-to-zero instructions:      0
+#>   Coverage (pooled):                 N/A
+#>   Coverage (minimum decision):       N/A
+#>   Coverage (last decision):          N/A
+#>   Final actual invested exposure:    0.00% (final valued pulse)
+#>   Decision-exposure diagnostics (cross-decision sums; not portfolio exposure or P&L):
+#>     Requested value:                 NA
+#>     Post-guard pre-floor value:       NA
+#>     Rounded value:                   NA
+#>     Rounding difference:             NA
+#>
 #> Execution Evidence:
+#>   Execution Clock:      bar_native
 #>   Fill Timing:         dense_bar_timestamp
 #>
 #> Completion Evidence:

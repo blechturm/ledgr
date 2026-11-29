@@ -139,6 +139,9 @@ settlement, net cash, tax correctness, or exact recipient exposure.
 ## Strict Refusal
 
 The strict preset uses the same facts and refuses to model the cash effect.
+The refusal does not raise an error: the run stops at the dividend's pulse,
+posts nothing for it, keeps the result up to that point and finishes
+`INCOMPLETE`, with the refusal as its stop reason.
 
 ```{r}
 #| label: strict-preset
@@ -150,13 +153,10 @@ strict <- ledgr_experiment(
   corporate_action_policy = ledgr_corporate_actions_strict(),
   cost_model = ledgr_cost_zero()
 )
-strict_result <- tryCatch(
-  ledgr_run(strict, run_id = "dividend-strict"),
-  ledgr_corporate_action_unsupported = function(error) {
-    paste("Strict policy refused:", conditionMessage(error))
-  }
-)
-strict_result
+strict_run <- ledgr_run(strict, run_id = "dividend-strict")
+strict_info <- ledgr_run_info(snapshot, "dividend-strict")
+strict_info$status
+strict_info$stop_reason
 ```
 
 ## Where This Fits

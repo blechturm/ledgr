@@ -1,0 +1,16 @@
+candidate d0: exit 0, 17.7 min
+oracle_check d0: exit 0, 0.8 min
+point controls d0: exit 0, 0.4 min
+worker controls d0: exit 0, 0.3 min
+candidate d1: exit 0, 16.4 min
+oracle_check d1: exit 0, 0.9 min
+point controls d1: exit 0, 0.4 min
+worker controls d1: exit 0, 0.3 min
+acceptance controls: exit 0, 9.5 min
+  debug candidate_exit check_exit point_controls_exit worker_controls_exit
+1     0              0          0                   0                    0
+2     1              0          0                   0                    0
+  controls_exit
+1             0
+2             0
+O1 DRIVER DONE: all steps passed

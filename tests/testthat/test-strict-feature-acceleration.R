@@ -202,7 +202,7 @@ testthat::test_that("[LTB-0144] strict helper provenance is availability-only", 
   if (!under_covr) {
     testthat::expect_identical(
       ledgr:::ledgr_feature_engine_version(),
-      "100eff97cee267e26dcf91215512572115e67af7b4fc5ebec0b6dfd7f29e5e67"
+      "09e7379dc0edb47e0c77a427624d3d467a56653709000494a8ae8419d03ba40d"
     )
     testthat::expect_identical(
       ledgr:::ledgr_indicator_fingerprint(ledgr_ind_sma(20L)),

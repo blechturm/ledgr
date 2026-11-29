@@ -30,6 +30,20 @@
 #' two executable pulses. Next-bar fill semantics require a decision pulse and a
 #' later execution pulse.
 #'
+#' `ledgr_retired_control` (with `ledgr_invalid_args`) is raised when a retired
+#' run control, `execution_mode`, `event_mode`, `db_live`, `checkpoint_every`
+#' or `telemetry_stride`, is supplied to `ledgr_experiment()`, the experiment
+#' control read by `ledgr_run()`, `ledgr_sweep()` and `ledgr_walk_forward()`,
+#' or a run configuration, also when its value is `NULL`. ledgr runs one
+#' execution and write path; the control is refused before any fold runs,
+#' never dropped.
+#'
+#' `ledgr_invalid_internal_debug` is raised at namespace load when the
+#' contributor flag `LEDGR_INTERNAL_DEBUG` is set to anything but unset, `"0"`
+#' or `"1"`. `ledgr_internal_debug_mismatch` is raised when a parallel worker
+#' loads ledgr in a different debug mode from its parent session. Users do not
+#' set this flag; it switches on internal assertions for development.
+#'
 #' @section Accounting classes:
 #' `ledgr_invalid_lot_fill` is raised when the lot-accounting layer receives an
 #' invalid fill side, quantity, price, fee, or instrument id. Invalid lot input
@@ -51,7 +65,7 @@
 #' `ledgr_corporate_action_clock_missing` is raised, at its knowledge cutoff,
 #' for a knowable corporate action with neither entitlement nor effective time.
 #' `ledgr_corporate_action_entitlement_missing` is raised, at the pulse it would
-#' act on and in every execution mode, for a complete `ordinary_cash_dividend`,
+#' act on, in runs, sweeps and walk-forward alike, for a complete `ordinary_cash_dividend`,
 #' `cash_acquisition`, `stock_acquisition`, `mixed_acquisition` or `spin_off`
 #' row with an effective clock but no entitlement clock; it carries the fact and instrument IDs, the subtype and
 #' the effective and knowledge clocks, and the user supplies the entitlement
@@ -540,6 +554,8 @@
 #' @aliases ledgr_invalid_timing_model ledgr_invalid_fill_proposal
 #' @aliases ledgr_invalid_fill_context ledgr_run_not_found
 #' @aliases ledgr_unresolved_feature_id ledgr_run_window_too_short
+#' @aliases ledgr_retired_control
+#' @aliases ledgr_invalid_internal_debug ledgr_internal_debug_mismatch
 #' @aliases ledgr_invalid_lot_fill
 #' @aliases ledgr_snapshot_hash_invalid_timestamp
 #' @aliases ledgr_snapshot_hash_rule_unsupported
@@ -995,7 +1011,6 @@
 #'   use.
 #' - `ledgr_unsupported_param_placement` reports unsupported param placement
 #'   use.
-#' - `ledgr_unsupported_risk_step` reports unsupported risk step use.
 #' - `ledgr_walk_forward_cold_start_warning` reports the walk forward cold
 #'   start warning boundary.
 #' - `ledgr_walk_forward_gap_not_supported` reports the walk forward gap not
@@ -1239,7 +1254,6 @@
 #' @aliases ledgr_unsupported_accounting_model
 #' @aliases ledgr_unsupported_execution_start
 #' @aliases ledgr_unsupported_param_placement
-#' @aliases ledgr_unsupported_risk_step
 #' @aliases ledgr_validation_cluster_invalid_returns
 #' @aliases ledgr_validation_cluster_invalid_threshold
 #' @aliases ledgr_validation_cluster_too_few_candidates

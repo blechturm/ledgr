@@ -1,0 +1,4 @@
+"file","sha256","source"
+"oracle_accept_build.R","1c29a95bcb00e9fb330abaed70f1c0178250cd7e34f5d91346787c48aaa3d28e","dev/lean_core/parity (working tree, copied 2026-11-28 22:45)"
+"oracle_check.R","d2e8094177f7ca4e1cac57c7201872e479a53359b24b7d2a9d17b1e17289f2e5","dev/lean_core/parity (working tree, copied 2026-11-28 22:45)"
+"oracle_manifest.R","29fa0a88a91665fccda59d545b7341e02c26303ac8ab9cbf0d08b3651f6f8390","dev/lean_core/parity (working tree, copied 2026-11-28 22:45)"

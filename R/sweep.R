@@ -30,8 +30,11 @@
 #' @param worker_packages Optional character vector of packages to attach on
 #'   parallel workers for unqualified package calls in strategy code.
 #' @param compiled_accounting_model Optional accounting accelerator selector.
-#'   `NULL` uses the canonical R accounting path. `"spot_fifo"` opts into the
-#'   scoped spot-asset FIFO accelerator for memory-backed sweep candidates.
+#'   `NULL` uses the canonical R accounting path. `"spot_fifo"` keeps the
+#'   selector's admission checks for memory-backed sweep candidates (fill
+#'   events only; availability-aware experiments refuse), then accounts with
+#'   the same canonical R FIFO: in this version it selects no compiled code
+#'   and gives no speedup.
 #' @return A `ledgr_sweep_results` tibble. Each row keeps its `status` and
 #'   `completion_json`; the columns directly after `completion_json` are
 #'   derived from it: `stop_reason`, `affected_instrument_ids`, and the
@@ -163,6 +166,7 @@ ledgr_sweep_impl <- function(exp,
   if (!inherits(exp, "ledgr_experiment")) {
     rlang::abort("`exp` must be a ledgr_experiment object.", class = "ledgr_invalid_args")
   }
+  ledgr_refuse_retired_controls(names(exp$control), "in the experiment control")
   param_grid <- ledgr_executable_grid_normalize(param_grid)
   release <- ledgr_snapshot_hold(exp$snapshot)
   on.exit(release(), add = TRUE)
@@ -424,7 +428,6 @@ ledgr_sweep_impl <- function(exp,
     attr(out, "sweep_trades") <- ledgr_sweep_collect_retained_trades(results, sweep_id)
   }
   execution_assumptions <- list(
-    execution_mode = exp$execution_mode,
     timing_model = exp$timing_model,
     execution_timing_version = if (availability_active) {
       ledgr_availability_execution_timing_rule_version
@@ -1726,13 +1729,9 @@ ledgr_sweep_candidate_execution <- function(exp,
     strategy_fn = strategy_fn,
     strategy_params = params,
     strategy_call_signature = signature,
-    strategy_is_functional = TRUE,
     pulses_posix = pulses_posix,
     pulses_iso = pulses_iso,
-    start_idx = 1L,
     max_pulses = Inf,
-    checkpoint_every = 0L,
-    telemetry_stride = 0L,
     state = list(cash = exp$opening$cash, positions = initial_positions, lot_state = initial_lot_state),
     strategy_state = list(
       values = ledgr_strategy_state_defaults(
@@ -1752,7 +1751,6 @@ ledgr_sweep_candidate_execution <- function(exp,
     event_seq_start = as.integer(nrow(opening_rows)) + 1L,
     telemetry = telemetry,
     seed = if (is.na(execution_seed)) NULL else execution_seed,
-    event_mode = "buffered",
     compiled_accounting_model = compiled_accounting_model,
     availability_provider = availability_provider,
     execution_opportunities_posix = execution_opportunities_posix,
@@ -1760,9 +1758,7 @@ ledgr_sweep_candidate_execution <- function(exp,
     corporate_action_policy = exp$corporate_action_policy,
     schedule_sessions = schedule_sessions,
     schedule_params = params,
-    decision_due = schedule$decision_due,
-    decision_pulse_count = schedule$decision_pulse_count,
-    scheduled_skip_count = schedule$scheduled_skip_count
+    decision_due = schedule$decision_due
   )
   list(
     execution = execution,
@@ -2138,18 +2134,7 @@ ledgr_sweep_telemetry_env <- function() {
   telemetry$t_engine <- NA_real_
   telemetry$t_results <- NA_real_
   telemetry$t_fills_extract <- NA_real_
-  telemetry$telemetry_stride <- 0L
   telemetry$telemetry_samples <- 0L
-  telemetry$t_pulse <- numeric()
-  telemetry$t_bars <- numeric()
-  telemetry$t_ctx <- numeric()
-  telemetry$t_fill <- numeric()
-  telemetry$t_state <- numeric()
-  telemetry$t_feats <- numeric()
-  telemetry$t_strat <- numeric()
-  telemetry$t_target <- numeric()
-  telemetry$t_event <- numeric()
-  telemetry$t_exec <- numeric()
   telemetry
 }
 

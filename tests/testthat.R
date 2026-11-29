@@ -7,6 +7,10 @@
 # * https://testthat.r-lib.org/articles/special-files.html
 
 library(testthat)
+# R CMD check runs the suite with ledgr's internal debug mode on (seam seed v3
+# Section 8.5); a set LEDGR_INTERNAL_DEBUG is kept. helper-debug-mode.R records
+# the observed mode.
+if (!nzchar(Sys.getenv("LEDGR_INTERNAL_DEBUG"))) Sys.setenv(LEDGR_INTERNAL_DEBUG = "1")
 library(ledgr)
 
 source("test-control-plane.R", local = TRUE)

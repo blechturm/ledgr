@@ -261,7 +261,7 @@ ws42_hostile_substrate <- function(policy = ledgr_history_policy(price_carry = 2
   list(
     axis = axis,
     substrate = ledgr:::ledgr_history_substrate(
-      bars = bars, instrument_ids = c("AAA", "BBB", "CCC"), axis = axis,
+      bars = ledgr_test_hydrated_bars(bars, c("AAA", "BBB", "CCC"), axis), instrument_ids = c("AAA", "BBB", "CCC"), axis = axis,
       availability_data = data, availability_config = config, snapshot_hash = "ws42"
     )
   )

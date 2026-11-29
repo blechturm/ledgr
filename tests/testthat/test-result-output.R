@@ -66,7 +66,6 @@ testthat::test_that("[LTB-0106] curated result prints respect selected columns",
       total_return = 0.1,
       complete_performance = TRUE,
       achieved_end_utc = as.POSIXct("2020-01-02", tz = "UTC"),
-      execution_mode = "audit_log",
       reproducibility_level = "full",
       strategy_source_hash = "source-hash",
       stringsAsFactors = FALSE
@@ -376,7 +375,6 @@ testthat::test_that("[LTB-0111] metadata prints align and bound elapsed precisio
       strategy_source_hash = "source-hash",
       strategy_params_hash = "params-hash",
       reproducibility_level = "full",
-      execution_mode = "audit_log",
       execution_timing_convention = "dense_bar_timestamp",
       execution_timing_version = NA_character_,
       elapsed_sec = 0.430000000000001,
@@ -390,7 +388,7 @@ testthat::test_that("[LTB-0111] metadata prints align and bound elapsed precisio
   testthat::expect_true("Elapsed Sec:      0.430" %in% info_output)
   metadata_lines <- info_output[grepl("^[^:]+:", info_output)]
   metadata_columns <- value_columns(metadata_lines)
-  testthat::expect_length(metadata_lines, 17L)
+  testthat::expect_length(metadata_lines, 16L)
   testthat::expect_identical(length(unique(metadata_columns)), 1L)
   testthat::expect_false(any(grepl("0.430000000000001", info_output, fixed = TRUE)))
   testthat::expect_identical(info$elapsed_sec, stored_elapsed)

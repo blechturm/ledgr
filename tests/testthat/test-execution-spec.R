@@ -33,7 +33,7 @@ ledgr_test_execution_substrate <- function(bars_by_id, instrument_ids, pulses_po
     history_policy = ledgr_history_policy()
   )
   substrate <- ledgr:::ledgr_history_substrate(
-    bars = bars,
+    bars = ledgr_test_hydrated_bars(bars, instrument_ids, pulses_posix),
     instrument_ids = instrument_ids,
     axis = pulses_posix,
     availability_data = data,
@@ -109,13 +109,9 @@ ledgr_test_execution_spec <- function(...) {
       strategy_fn = strategy,
       strategy_params = list(),
       strategy_call_signature = ledgr:::ledgr_strategy_signature(strategy),
-      strategy_is_functional = TRUE,
       pulses_posix = pulses_posix,
       pulses_iso = pulses_iso,
-      start_idx = 1L,
       max_pulses = Inf,
-      checkpoint_every = 0L,
-      telemetry_stride = 0L,
       state = list(cash = 1000, positions = stats::setNames(c(0, 0), instrument_ids)),
       strategy_state = list(values = list(), axis = instrument_ids),
       strategy_state_declaration = ledgr:::ledgr_strategy_state_normalize(),
@@ -130,7 +126,6 @@ ledgr_test_execution_spec <- function(...) {
       event_seq_start = 1L,
       telemetry = ledgr:::ledgr_sweep_telemetry_env(),
       seed = 123L,
-      event_mode = "buffered",
       compiled_accounting_model = NULL,
       availability_provider = prepared$provider,
       execution_opportunities_posix = pulses_posix[-1L]
@@ -207,13 +202,9 @@ ledgr_compiled_spot_fifo_test_run <- function(compiled_accounting_model = NULL) 
     strategy_fn = strategy,
     strategy_params = list(),
     strategy_call_signature = ledgr:::ledgr_strategy_signature(strategy),
-    strategy_is_functional = TRUE,
     pulses_posix = pulses_posix,
     pulses_iso = pulses_iso,
-    start_idx = 1L,
     max_pulses = Inf,
-    checkpoint_every = 0L,
-    telemetry_stride = 0L,
     state = list(
       cash = 1000,
       positions = opening_positions,
@@ -236,7 +227,6 @@ ledgr_compiled_spot_fifo_test_run <- function(compiled_accounting_model = NULL) 
     event_seq_start = as.integer(nrow(opening_rows)) + 1L,
     telemetry = ledgr:::ledgr_sweep_telemetry_env(),
     seed = 123L,
-    event_mode = "buffered",
     compiled_accounting_model = compiled_accounting_model,
     availability_provider = prepared$provider,
     execution_opportunities_posix = pulses_posix[-1L]
@@ -336,13 +326,9 @@ ledgr_compiled_spot_fifo_multi_test_run <- function(compiled_accounting_model = 
     strategy_fn = strategy,
     strategy_params = list(),
     strategy_call_signature = ledgr:::ledgr_strategy_signature(strategy),
-    strategy_is_functional = TRUE,
     pulses_posix = pulses_posix,
     pulses_iso = pulses_iso,
-    start_idx = 1L,
     max_pulses = Inf,
-    checkpoint_every = 0L,
-    telemetry_stride = 0L,
     state = list(
       cash = 1000,
       positions = opening_positions,
@@ -365,7 +351,6 @@ ledgr_compiled_spot_fifo_multi_test_run <- function(compiled_accounting_model = 
     event_seq_start = as.integer(nrow(opening_rows)) + 1L,
     telemetry = ledgr:::ledgr_sweep_telemetry_env(),
     seed = 123L,
-    event_mode = "buffered",
     compiled_accounting_model = compiled_accounting_model,
     availability_provider = prepared$provider,
     execution_opportunities_posix = pulses_posix[-1L]
@@ -403,17 +388,12 @@ testthat::test_that("execution spec constructor exposes only the canonical subst
     c(
       "run_id",
       "instrument_ids",
-      "id_to_idx",
       "strategy_fn",
       "strategy_params",
       "strategy_call_signature",
-      "strategy_is_functional",
       "pulses_posix",
       "pulses_iso",
-      "start_idx",
       "max_pulses",
-      "checkpoint_every",
-      "telemetry_stride",
       "state",
       "strategy_state",
       "strategy_state_declaration",
@@ -428,14 +408,12 @@ testthat::test_that("execution spec constructor exposes only the canonical subst
       "event_seq_start",
       "telemetry",
       "seed",
-      "event_mode",
       "compiled_accounting_model",
       "availability_provider",
       "execution_opportunities_posix",
       "schedule_params"
     )
   )
-  testthat::expect_identical(spec$id_to_idx, stats::setNames(as.integer(1:2), c("AAA", "BBB")))
   testthat::expect_s3_class(spec$risk_plan, "ledgr_compiled_risk_plan")
   testthat::expect_identical(length(spec$risk_plan$steps), 0L)
   testthat::expect_null(spec$compiled_accounting_model)
@@ -469,6 +447,20 @@ testthat::test_that("execution specs validate before fold entry", {
   )
   testthat::expect_error(
     ledgr_test_execution_spec(risk_plan = malformed_step_plan),
+    class = "ledgr_invalid_risk_plan"
+  )
+  # Cut 28 amendment_ws49b (3): a well-formed compiled step of an unknown type
+  # is refused at the spec, before any fold, so the fold's step compiler never
+  # sees one (it replaces the cut18 case R1|steps_unsupported_type, the lean
+  # core's retired decline; deletion-readiness seed v2 Section 4.3, F1).
+  valid_plan <- ledgr:::ledgr_risk_plan_compile(ledgr_risk_chain(ledgr_risk_long_only()), params = list())
+  testthat::expect_s3_class(ledgr_test_execution_spec(risk_plan = valid_plan), "ledgr_execution_spec")
+  unknown_type_plan <- valid_plan
+  unknown_type_plan$steps[[1L]]$type_id <- "other"
+  testthat::expect_true(inherits(unknown_type_plan$steps[[1L]], "ledgr_compiled_risk_step"))
+  testthat::expect_error(
+    ledgr_test_execution_spec(risk_plan = unknown_type_plan),
+    "`risk_plan` contains an invalid compiled risk step.", fixed = TRUE,
     class = "ledgr_invalid_risk_plan"
   )
 })
@@ -530,16 +522,6 @@ testthat::test_that("compiled accounting model enum fails closed", {
     class = "ledgr_unsupported_accounting_model"
   )
 
-  spec <- ledgr_test_execution_spec(
-    event_mode = "live",
-    compiled_accounting_model = "spot_fifo"
-  )
-  handler <- ledgr:::ledgr_output_handler(ledgr:::ledgr_output_sink_memory("compiled-spot-fifo-live"))
-  testthat::expect_error(
-    ledgr:::ledgr_execute_fold(spec, handler),
-    class = "ledgr_compiled_spot_fifo_unavailable"
-  )
-
   unavailable_handler <- list()
   testthat::expect_error(
     ledgr:::ledgr_execute_fold(
@@ -551,61 +533,61 @@ testthat::test_that("compiled accounting model enum fails closed", {
 })
 
 testthat::test_that("[LTB-0026] accounting refuses every unhandled pulse event kind", {
-  # LDG-3166 (design note Section 5, categories 3 and 5; the pulse-plan
-  # object is retired): the typed plan builder is mocked and kinds are codes
-  # (1 FILL, 2 CASHFLOW, 3 DISPOSITION); SYNTHETIC_UNKNOWN is a code outside
-  # the dictionary.
-  event_kinds <- c(CASHFLOW = 2L, DISPOSITION = 3L, SYNTHETIC_UNKNOWN = 99L)
-  original_builder <- ledgr:::ledgr_fold_build_availability_pulse_plan
-
-  run_with_kind <- function(event_kind, compiled_accounting_model) {
-    testthat::local_mocked_bindings(
-      ledgr_fold_build_availability_pulse_plan = function(...) {
-        plan <- original_builder(...)
-        plan$fill <- lapply(plan$fill, function(x) x[0L])
-        plan$economic_event_kinds <- event_kind
-        plan
-      },
-      .package = "ledgr"
-    )
-    ledgr_compiled_spot_fifo_test_run(compiled_accounting_model)
+  # LR-29 (LDG-3286 row R028): the pulse planner declares its kinds only from
+  # a literal (no kind, or FILL when the plan has fills), so no public input
+  # reaches an unsupported pulse-plan kind, and the fold does not check it in
+  # production. This block guards that premise: a planner that declares any
+  # other kind fails here, and must bring the production refusal back.
+  kinds <- character()
+  returns <- character()
+  walk <- function(e) {
+    if (!is.call(e)) return(invisible(NULL))
+    if (identical(e[[1L]], as.name("ledgr_plan_result"))) kinds <<- c(kinds, paste(deparse(e[[3L]]), collapse = " "))
+    if (identical(e[[1L]], as.name("return"))) returns <<- c(returns, paste(deparse(e[[2L]][[1L]]), collapse = " "))
+    for (a in as.list(e)[-1L]) if (!missing(a)) walk(a)
   }
+  planner <- body(eval(str2lang(ledgr_test_candidate_source("ledgr_plan_pulse"))))
+  walk(planner)
+  testthat::expect_gte(length(kinds), 2L)
+  testthat::expect_setequal(kinds, c("none", "if (length(fills) > 0L) 1L else none"))
+  # Every exit goes through ledgr_plan_result, which passes the kinds on
+  # unchanged, and `none` is the empty integer.
+  testthat::expect_setequal(returns, "ledgr_plan_result")
+  testthat::expect_identical(planner[[length(planner)]][[1L]], as.name("ledgr_plan_result"))
+  testthat::expect_match(ledgr_test_candidate_source("ledgr_plan_result"), "economic_event_kinds = kinds", fixed = TRUE)
+  testthat::expect_true(any(vapply(as.list(planner), function(e) identical(e, quote(none <- integer())), logical(1))))
 
-  for (name in names(event_kinds)) {
-    event_kind <- event_kinds[[name]]
-    if (identical(name, "CASHFLOW")) {
-      testthat::expect_no_error(suppressWarnings(run_with_kind(event_kind, NULL)))
-    } else {
-      testthat::expect_error(
-        run_with_kind(event_kind, NULL),
-        class = "ledgr_invalid_pulse_plan",
-        info = paste("canonical R envelope must reject", name)
-      )
-    }
+  # The spot_fifo selector's FILL-only check stays in production at fold
+  # entry, on the corporate-action plan's kinds (LR-25). test-corporate-action-cash.R
+  # reaches it publicly with CASHFLOW; this table keeps every non-FILL kind.
+  testthat::expect_true(ledgr:::ledgr_require_compiled_spot_fifo_event_kinds("FILL"))
+  for (kind in c("CASHFLOW", "DISPOSITION", "SYNTHETIC_UNKNOWN")) {
     testthat::expect_error(
-      run_with_kind(event_kind, "spot_fifo"),
+      ledgr:::ledgr_require_compiled_spot_fifo_event_kinds(c("FILL", kind)),
       class = "ledgr_compiled_spot_fifo_unavailable",
-      info = paste("compiled envelope must reject", name)
+      info = paste("compiled envelope must reject", kind)
     )
   }
 
   # covr rewrites function bodies, so the source text holds only in ordinary runs.
-  # Both P4 paths consume the kind-checked plan's fill columns.
+  # P4 consumes the plan's fill columns.
   if (!(requireNamespace("covr", quietly = TRUE) && covr::in_covr())) {
-    fold_source <- paste(
-      deparse(body(ledgr:::ledgr_fold_stage_apply)),
-      collapse = "\n"
-    )
-    testthat::expect_match(fold_source, "fill <- plan$batch$fill", fixed = TRUE)
-    testthat::expect_match(fold_source, "fills = fill", fixed = TRUE)
+    fold_source <- ledgr_test_candidate_source("p4_apply")
+    testthat::expect_match(fold_source, "fill <- batch$fill", fixed = TRUE)
     # LDG-3167 (category 3): the canonical path consumes the fill columns as
     # one batch, not one row at a time.
-    testthat::expect_match(fold_source, "candidate <- ledgr_fold_fill_candidate(fold_state$lot_state", fixed = TRUE)
+    testthat::expect_match(fold_source, "applied <- ledgr_lot_fill_checked(book, fill)", fixed = TRUE)
     testthat::expect_false(grepl("for (i in seq_along(fill$k))", fold_source, fixed = TRUE))
   }
 })
 
 testthat::test_that("[LTB-0006] compiled spot FIFO path matches canonical R fold outputs", {
+  # LR-25 (LDG-3286 row R029): after its admission checks the fold runs the R
+  # FIFO for spot_fifo too; the compiled arm returns with WS14. The fold-level
+  # comparison below is a selector equality witness (the same R FIFO on both
+  # arms), vacuous for the compiled kernel. The direct
+  # ledgr_cpp_spot_fifo_batch() calls further down keep the compiled kernel's
+  # parity with the R kernel.
   r_path <- ledgr_compiled_spot_fifo_test_run(NULL)
   compiled_path <- ledgr_compiled_spot_fifo_test_run("spot_fifo")
 
@@ -758,6 +740,8 @@ testthat::test_that("[LTB-0006] compiled spot FIFO path matches canonical R fold
 })
 
 testthat::test_that("[LTB-0013] compiled spot FIFO batches preserve multi-instrument pulse parity", {
+  # LR-25 (LDG-3286 row R030): a selector equality witness only (the same R
+  # FIFO on both arms), vacuous for the compiled kernel until WS14 decides it.
   r_path <- ledgr_compiled_spot_fifo_multi_test_run(NULL)
   compiled_path <- ledgr_compiled_spot_fifo_multi_test_run("spot_fifo")
 
@@ -987,13 +971,11 @@ testthat::test_that("[LTB-0517] the compiled dispatch guard refuses a buffered D
   durable <- ledgr:::ledgr_output_handler(ledgr:::ledgr_output_sink_duckdb(
     con = con,
     run_id = "compiled-duckdb-refusal",
-    run_wall_start = as.POSIXct("2024-01-01", tz = "UTC"),
-    execution_mode = "audit_log"
+    run_wall_start = as.POSIXct("2024-01-01", tz = "UTC")
   ))
   # Absent, not a callable stub.
   testthat::expect_false("append_compiled_spot_batch" %in% names(durable))
   spec <- ledgr_test_execution_spec(compiled_accounting_model = "spot_fifo")
-  testthat::expect_identical(spec$event_mode, "buffered")
   testthat::expect_error(
     ledgr:::ledgr_require_compiled_spot_fifo_dispatch(spec, durable),
     regexp = "memory output handler",
@@ -1004,7 +986,7 @@ testthat::test_that("[LTB-0517] the compiled dispatch guard refuses a buffered D
     regexp = "memory output handler",
     class = "ledgr_compiled_spot_fifo_unavailable"
   )
-  # The same buffered spec admits the memory handler.
+  # The same spec admits the memory handler.
   memory <- ledgr:::ledgr_output_handler(ledgr:::ledgr_output_sink_memory("compiled-memory-admitted"))
   testthat::expect_true(ledgr:::ledgr_require_compiled_spot_fifo_dispatch(spec, memory))
 })

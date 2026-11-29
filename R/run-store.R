@@ -113,7 +113,7 @@ ledgr_run_store_fetch <- function(con, include_archived = FALSE, run_id = NULL, 
     "strategy_source_capture_method", "strategy_params_json",
     "strategy_params_hash", "schedule_json", "schedule_hash",
     "ledgr_version", "R_version",
-    "dependency_versions_json", "config_hash", "execution_mode",
+    "dependency_versions_json", "config_hash",
     "feature_set_hash",
     "elapsed_sec", "pulse_count", "decision_pulse_count",
     "scheduled_skip_count", "error_msg", "final_equity", "max_drawdown",
@@ -133,7 +133,6 @@ ledgr_run_store_fetch <- function(con, include_archived = FALSE, run_id = NULL, 
   }
   out$archived[is.na(out$archived)] <- FALSE
   out$n_trades <- rep(0L, nrow(out))
-  run_execution_mode <- out$execution_mode
 
   run_ids <- unique(as.character(out$run_id))
   if (length(run_ids) > 0L) {
@@ -192,7 +191,7 @@ ledgr_run_store_fetch <- function(con, include_archived = FALSE, run_id = NULL, 
     }
 
     telem_cols <- c(
-      "run_id", "execution_mode", "elapsed_sec", "pulse_count",
+      "run_id", "elapsed_sec", "pulse_count",
       "decision_pulse_count", "scheduled_skip_count"
     )
     telemetry <- DBI::dbGetQuery(
@@ -228,7 +227,6 @@ ledgr_run_store_fetch <- function(con, include_archived = FALSE, run_id = NULL, 
     }
   }
 
-  out$execution_mode[is.na(out$execution_mode)] <- run_execution_mode[is.na(out$execution_mode)]
   if ("created_at_utc" %in% names(out)) {
     out$created_at_utc <- vapply(out$created_at_utc, ledgr_run_store_format_ts, character(1))
   }
@@ -541,7 +539,6 @@ ledgr_compare_runs_select <- function(rows,
     "time_in_market",
     "execution_timing_version",
     "execution_timing_convention",
-    "execution_mode",
     "elapsed_sec",
     "reproducibility_level",
     "strategy_source_hash",
@@ -918,12 +915,12 @@ print.ledgr_run_list <- function(x, ...) {
   cols <- c(
     "run_id", "label", "tags", "status", "final_equity",
     "total_return", "complete_performance", "achieved_end_utc",
-    "valuation_state", "execution_mode", "reproducibility_level"
+    "valuation_state", "reproducibility_level"
   )
   if ("archived" %in% names(x) && any(as.logical(x$archived), na.rm = TRUE)) {
     cols <- c(
       "run_id", "label", "archived", "tags", "status", "final_equity",
-      "total_return", "complete_performance", "achieved_end_utc", "execution_mode"
+      "total_return", "complete_performance", "achieved_end_utc"
     )
   }
   args <- c(
@@ -958,7 +955,7 @@ print.ledgr_run_list <- function(x, ...) {
 #'   `status`, `snapshot_id`, `snapshot_hash`, `strategy_source_hash`,
 #'   `strategy_params_hash`, `feature_set_hash`, `risk_chain_hash`, `config_hash`,
 #'   `execution_timing_version`, `execution_timing_convention`,
-#'   `reproducibility_level`, `execution_mode`, `elapsed_sec`, `pulse_count`,
+#'   `reproducibility_level`, `elapsed_sec`, `pulse_count`,
 #'   `promotion_context` for runs created with [ledgr_promote()], and
 #'   `error_msg` for failed runs. When
 #'   terminal completion evidence exists, the object also reports requested
@@ -1054,7 +1051,6 @@ print.ledgr_run_info <- function(x, ...) {
     )
   }
   line("Reproducibility", value("reproducibility_level"))
-  line("Execution Mode", value("execution_mode"))
   line("Fill Timing", value("execution_timing_convention"))
   line("Timing Version", value("execution_timing_version", "N/A"))
   elapsed <- x$elapsed_sec

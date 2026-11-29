@@ -30,17 +30,16 @@ ws4b_test_build_pulse_plan <- function(context_pos,
     rep(NA_real_, n_run)
   }
   n <- length(actionable_k)
-  ns$ledgr_fold_build_availability_pulse_plan(
+  # The one planner of the switched fold (Cut 28, LDG-3286 R194): its
+  # execution input is the epoch and the next open.
+  ns$ledgr_plan_pulse(
     context_pos = context_pos,
     target_qty = target_qty,
     position = position,
     actionable_k = actionable_k,
     member = rep(TRUE, length(context_pos)),
-    execution = list(
-      exec_ts = if (isTRUE(has_next)) exec_ts else NA_real_,
-      has_next = isTRUE(has_next),
-      open = open
-    ),
+    exec_ts = if (isTRUE(has_next)) exec_ts else NA_real_,
+    next_open = open,
     execution_view = list(
       member = rep(TRUE, n),
       restricted = rep(FALSE, n),
@@ -81,13 +80,26 @@ ws4a_fill_effects <- function(side, qty, price, fee) {
 }
 
 # Static helpers over the package's R/ sources (the fold phase checker's
-# parser is reused, not copied).
+# parser is reused, not copied). The fold's stages are closures inside
+# ledgr_fold_envelope_plain (Cut 28; LDG-3286 R192): each closure defined
+# among the envelope body's top-level statements is also returned, keyed
+# "ledgr_fold_envelope_plain/<name>".
 ws4a_sources <- function() {
   root <- ledgr_test_source_root()
   checker <- new.env(parent = baseenv())
   sys.source(file.path(root, "tools", "check-fold-phase-contract.R"), envir = checker)
   files <- list.files(file.path(root, "R"), "\\.R$", full.names = TRUE)
-  checker$ledgr_fold_phase_function_sources(files)
+  out <- checker$ledgr_fold_phase_function_sources(files)
+  envelope <- out[["ledgr_fold_envelope_plain"]]
+  if (!is.null(envelope)) {
+    for (s in as.list(envelope[[3L]])[-1L]) {
+      if (is.call(s) && identical(s[[1L]], as.name("<-")) && is.symbol(s[[2L]]) && is.call(s[[3L]]) &&
+          identical(s[[3L]][[1L]], as.name("function"))) {
+        out[[paste0("ledgr_fold_envelope_plain/", as.character(s[[2L]]))]] <- s[[3L]]
+      }
+    }
+  }
+  out
 }
 ws4a_calls <- function(e) {
   if (is.call(e)) c(list(e), unlist(lapply(as.list(e), ws4a_calls), recursive = FALSE))
@@ -121,10 +133,14 @@ ws4a_hits <- function(fns, check) {
 }
 
 # The typed lot kernel: the operations and their shared implementation.
+# Cut 28 merged the lean kernel (LDG-3286 R131, R215): ledgr_lot_apply is the
+# dispatcher over ledgr_lot_simple and ledgr_lot_general; P4's checked fill
+# and its refusal-path bisection join the kernel.
 ws4a_kernel_names <- c(
   "ledgr_lot_apply", "ledgr_lot_opening", "ledgr_lot_fill",
   "ledgr_lot_disposition", "ledgr_lot_input", "ledgr_lot_applied",
-  "ledgr_lot_blocks", "ledgr_lot_add_realized", "ledgr_lot_dust_tolerance_rows"
+  "ledgr_lot_blocks",
+  "ledgr_lot_simple", "ledgr_lot_general", "ledgr_lot_first_failure", "ledgr_lot_fill_checked"
 )
 
 testthat::test_that("[WS4a V-book] the typed book group refuses the construction controls", {
@@ -173,7 +189,13 @@ testthat::test_that("[WS4a V-lot-input] lot input rows are typed, distinct and b
     disposition_fee = quote(ns$ledgr_lot_input(ns$.ledgr_lot_disposition, 1L, -1L, 2, 10, 1)),
     disposition_negative_price = quote(ns$ledgr_lot_input(ns$.ledgr_lot_disposition, 1L, -1L, 2, -1))
   )
+  # The merged boundary (Cut 28; LDG-3286 R216; deletion-readiness addendum 1
+  # rule 8): production checks each operation's economic rules; the shape,
+  # empty-column type and distinct-position checks run in debug only (pulse
+  # plumbing Section 4, Lot input/book/applied).
+  shape <- c("shortened_column", "untyped_empty", "duplicate_instrument")
   for (name in names(invalid)) {
+    if (name %in% shape && !get(".ledgr_debug", envir = ns)) next
     testthat::expect_error(eval(invalid[[name]]), class = "ledgr_invalid_lot_fill", info = name)
   }
   # Openings accept a signed quantity and a basis of either sign; a
@@ -213,42 +235,13 @@ testthat::test_that("[WS4a V-applied-row] applied rows carry actual lot facts an
   )
 })
 
-testthat::test_that("[WS4a V-state] the fold state holds run-axis positions and a typed book", {
-  ns <- ws4a_ns()
-  book <- ws4a_book()
-  new_state <- function(...) {
-    args <- list(cash = 100, positions = book$net_by_inst, lot_state = book, state_axis = c("AAA", "BBB"))
-    override <- list(...)
-    args[names(override)] <- override
-    do.call(ns$ledgr_fold_state_new, args)
-  }
-  state <- new_state()
-  testthat::expect_true(environmentIsLocked(state))
-  testthat::expect_setequal(ls(state, all.names = TRUE), ns$.ledgr_fold_state_slots)
-  testthat::expect_error(assign("undeclared", 1, envir = state), "locked")
-  controls <- list(
-    storage_type = list(positions = as.integer(c(3, -3, 0))),
-    shortened_column = list(positions = c(3.5, -3)),
-    named_positions = list(positions = c(AAA = 3.5, BBB = -3, CCC = 0)),
-    bound = list(event_seq = 0L),
-    untyped_empty = list(lot_state = list()),
-    nan_cash = list(cash = NaN),
-    numeric_state_axis = list(state_axis = 1),
-    na_status = list(status = NA_character_),
-    missing_specified = list(affected_exposure = list(value = NA_real_, details = list(), ts_utc = as.POSIXct(NA))),
-    na_full_run = list(full_run = NA),
-    numeric_last_executed = list(last_executed = 1),
-    na_frozen_set = list(frozen_set = NA_character_),
-    corrupt_book = list(lot_state = utils::modifyList(book, list(tail = book$tail + 4L)))
-  )
-  for (name in names(controls)) {
-    testthat::expect_error(
-      do.call(new_state, controls[[name]]),
-      class = "ledgr_internal_error",
-      info = name
-    )
-  }
-})
+# [WS4a V-state] retired at Cut 28 (LDG-3286 R130; LR-17, pulse plumbing
+# R1/R2): ledgr_fold_state_new() and its locked state environment left with
+# the old fold. The fold keeps position-indexed closure state declared per
+# stage (the "Shared envelope state" headers in R/fold-loop.R); its internal
+# hand-off assertions run in debug only. The one imported-state guard that
+# stays in production, a corrupt book, is witnessed by [WS4a import] through
+# ledgr_carrier_import_state().
 
 testthat::test_that("[WS4a import] E import maps openings onto the run axis and refuses corrupt books", {
   ns <- ws4a_ns()
@@ -324,17 +317,20 @@ ws4a_book_region <- function(e) {
 # Section 1.6): every name-keyed lookup in the lot kernel, the migrated book
 # consumers and the book regions of the run, sweep, handler and envelope
 # functions, each with its boundary role. Anything else is a D3 hit.
+# Cut 28 (LDG-3286 R131): ledgr_carrier_result_state and the old P4
+# (ledgr_fold_stage_apply) left with the old fold; P4 is the envelope's
+# p4_apply closure, and the envelope region is ledgr_fold_envelope_plain.
 ws4a_d3_whole <- c(
   ws4a_kernel_names, "ledgr_lot_apply_blocks", "ledgr_lot_book", "ledgr_lot_book_live", "ledgr_lot_book_live_count",
   "ledgr_lot_book_problem", "ledgr_lot_book_validate", "ledgr_lot_book_extend", "ledgr_lot_book_restrict",
   "ledgr_lot_book_from_opening", "ledgr_lot_book_from_events", "ledgr_lot_book_asof", "ledgr_prepare_accounting_events",
   "ledgr_replay_accounting_events", "ledgr_carrier_import_state", "ledgr_fold_positions_to_vec",
-  "ledgr_carrier_settlement_state", "ledgr_carrier_settlement_install", "ledgr_carrier_result_state",
+  "ledgr_carrier_settlement_state", "ledgr_carrier_settlement_install",
   "ledgr_carrier_compiled_pack", "ledgr_carrier_compiled_unpack", "ledgr_run_compiled_spot_fifo_batch",
-  "ledgr_fold_stage_apply", "ledgr_disposition_post", "ledgr_walk_forward_opening_from_run",
+  "ledgr_fold_envelope_plain/p4_apply", "ledgr_disposition_post", "ledgr_walk_forward_opening_from_run",
   "ledgr_walk_forward_carried_opening", "ledgr_state_asof", "ledgr_extract_fills_impl", "ledgr_run_terminal_recovery_equity"
 )
-ws4a_d3_region <- c("ledgr_run_fold_impl", "ledgr_sweep_candidate_execution", "ledgr_output_handler", "ledgr_fold_envelope")
+ws4a_d3_region <- c("ledgr_run_fold_impl", "ledgr_sweep_candidate_execution", "ledgr_output_handler", "ledgr_fold_envelope_plain")
 ws4a_d3_census <- c(
   # E opening import: opening positions, basis and carried lots onto the run axis.
   ledgr_lot_book_from_opening = "match(ids, basis_ids)",
@@ -352,8 +348,8 @@ ws4a_d3_census <- c(
   # Settlement: named state out; disposition parent IDs to book positions.
   ledgr_carrier_settlement_state = "stats::setNames(fold_state$positions, instrument_ids)",
   ledgr_disposition_post = "match(ids, position_names)",
-  # Result: named fold state; replayed state valued and recovered by ID.
-  ledgr_carrier_result_state = "stats::setNames(fold_state$positions, instrument_ids)",
+  # Result: replayed state valued and recovered by ID (ledgr_carrier_result_state
+  # and its named fold state left with the old fold, Cut 28).
   ledgr_state_asof = "stats::setNames(as.numeric(bars$close), bars$instrument_id)",
   ledgr_state_asof = "close_by_id[held_ids]",
   ledgr_run_terminal_recovery_equity = "match(held, instrument_ids)",
@@ -364,7 +360,19 @@ ws4a_d3_census <- c(
   ledgr_walk_forward_opening_from_run = "names(cost_basis) <- names(held)",
   ledgr_walk_forward_carried_opening = "match(ids, axis)",
   ledgr_walk_forward_carried_opening = "held[ids]",
-  ledgr_walk_forward_carried_opening = "stats::setNames(basis, ids)"
+  ledgr_walk_forward_carried_opening = "stats::setNames(basis, ids)",
+  # P4 (the envelope's p4_apply): the explicit decision rows less the clean
+  # fills, integer ordinals matched to ordinals, not names.
+  "ledgr_fold_envelope_plain/p4_apply" = "match(differs, clean_k, 0L)",
+  # The envelope's book region (its statements that touch the book, nested
+  # stages included): P4's ordinal match and the named result state out
+  # (approved 2026-11-27). Re-checked on the switched body: the P3 debug
+  # execution-view field comparison left with the class (b) comparators; P2's
+  # named positions snapshot and its setNames(tq, ids) post-risk checks stay
+  # in P2, whose closure no longer touches the book (the context builder
+  # reads it), so they are outside the region and leave the census.
+  ledgr_fold_envelope_plain = "match(differs, clean_k, 0L)",
+  ledgr_fold_envelope_plain = "stats::setNames(pos, ids)"
   # LDG-3167: the handler's accounting fact splits leg fees by row position;
   # its former close/open name pair is gone.
 )
@@ -405,62 +413,96 @@ testthat::test_that("[WS4a D3] the lot kernel and migrated book consumers index 
   testthat::expect_gt(length(inject_hits("ledgr_run_fold_impl", "initial_lot_state$net_by_inst <- opening_positions[instrument_ids]")), 0L)
 })
 
+# D7 on the merged kernel (Cut 28; LDG-3286 R132; seam seed v3 Section 6):
+# the compensated (Kahan) step is inline in the scans of ledgr_lot_simple and
+# ledgr_lot_general; the top-level-function probe marks each execution of the
+# step and attributes it to its kernel invocation.
+ws4a_d7_step <- quote(comp <- (t - realized) - y)
+ws4a_d7_guard <- quote(if (consuming[[k]]) {
+  y <- realized_delta[[k]] - comp
+  t <- realized + y
+  comp <- (t - realized) - y
+  realized <- t
+})
+# M6: the guard removed, so an opening takes the step and keeps it.
+ws4a_d7_m6 <- list(quote(y <- realized_delta[[k]] - comp), quote(t <- realized + y),
+  quote(comp <- (t - realized) - y), quote(realized <- t))
+# M6 discarded: an opening takes the step and restores the totals.
+ws4a_d7_m6_discarded <- quote(if (consuming[[k]]) {
+  y <- realized_delta[[k]] - comp
+  t <- realized + y
+  comp <- (t - realized) - y
+  realized <- t
+} else {
+  saved <- c(realized, comp)
+  y <- realized_delta[[k]] - comp
+  t <- realized + y
+  comp <- (t - realized) - y
+  realized <- t
+  realized <- saved[[1L]]
+  comp <- saved[[2L]]
+})
+# Runs `call` with both kernels probed (the general kernel's step anchor
+# expected `general_steps` times in its body) and returns its value and the
+# kernel invocations.
+ws4a_d7_probe <- function(call, general_steps = 1L) {
+  rec <- ledgr_test_fn_probe(c("ledgr_lot_simple", "ledgr_lot_general"), mark = list(
+    list(id = "step_simple", where = "ledgr_lot_simple", after = ws4a_d7_step),
+    list(id = "step_general", where = "ledgr_lot_general", after = ws4a_d7_step, n = general_steps)))
+  value <- call()
+  list(value = value, inv = ledgr_test_probe_invocations(rec))
+}
+
 testthat::test_that("[WS4a D7] openings take no Kahan step and keep a nonzero compensation", {
   ns <- ws4a_ns()
-  calls <- 0L
-  kahan <- ns$ledgr_lot_add_realized
-  testthat::local_mocked_bindings(
-    ledgr_lot_add_realized = function(realized, comp, delta) {
-      calls <<- calls + 1L
-      kahan(realized, comp, delta)
-    },
-    .package = "ledgr"
-  )
   start <- ns$ledgr_lot_book(2L)
   start$realized_pnl <- 5
   start$realized_comp <- 1e-13
-  no_kahan <- function(opening) {
-    calls <<- 0L
-    after <- opening(start, c(1L, 2L), c(3, -1.5), c(10, -2))$book
-    calls == 0L && identical(after$realized_comp, start$realized_comp) &&
-      identical(after$realized_pnl, start$realized_pnl)
+  no_kahan <- function(general_steps = 1L) {
+    got <- ws4a_d7_probe(function() ns$ledgr_lot_opening(start, c(1L, 2L), c(3, -1.5), c(10, -2))$book, general_steps)
+    nrow(got$inv) > 0L && all(got$inv$marks == 0L) && identical(got$value$realized_comp, start$realized_comp) &&
+      identical(got$value$realized_pnl, start$realized_pnl)
   }
-  testthat::expect_true(no_kahan(ns$ledgr_lot_opening))
-  # M6: an opening that takes a Kahan step, with or without keeping its result.
-  m6 <- function(book, pos, qty, price) {
-    out <- ns$ledgr_lot_opening(book, pos, qty, price)
-    step <- ns$ledgr_lot_add_realized(out$book$realized_pnl, out$book$realized_comp, 0)
-    out$book$realized_pnl <- step[[1L]]
-    out$book$realized_comp <- step[[2L]]
-    out
+  testthat::expect_true(no_kahan())
+  # M6 (an opening that takes the step and keeps it) and M6 discarded (takes
+  # it and throws the result away): each applied to the product's general
+  # kernel before the probe is built; the opening predicate rejects both.
+  witness <- function(new, general_steps) {
+    ledgr_test_mutate("ledgr_lot_general", replace = list(list(where = "ledgr_lot_general", old = ws4a_d7_guard, new = new)))
+    no_kahan(general_steps)
   }
-  m6_discarded <- function(book, pos, qty, price) {
-    ns$ledgr_lot_add_realized(0, 0, 0)
-    ns$ledgr_lot_opening(book, pos, qty, price)
-  }
-  testthat::expect_false(no_kahan(m6))
-  testthat::expect_false(no_kahan(m6_discarded))
-  # A fill takes exactly one step.
-  calls <- 0L
-  ns$ledgr_lot_fill(start, 1L, 1L, 1, 10)
-  testthat::expect_identical(calls, 1L)
+  testthat::expect_false(witness(ws4a_d7_m6, 1L))
+  testthat::expect_false(witness(ws4a_d7_m6_discarded, 2L))
+  # A fill takes exactly one step in each kernel invocation that returns a
+  # result and none in one that returns NULL: on this book the simple kernel
+  # declines (no capacity) and the general kernel takes the step.
+  fill <- ws4a_d7_probe(function() ns$ledgr_lot_fill(start, 1L, 1L, 1, 10))
+  testthat::expect_true(any(fill$inv$kind == "result"))
+  testthat::expect_true(all(fill$inv$marks[fill$inv$kind == "result"] == 1L))
+  testthat::expect_true(all(fill$inv$marks[fill$inv$kind == "NULL"] == 0L))
+  testthat::expect_identical(fill$inv$scope, c("ledgr_lot_simple", "ledgr_lot_general"))
+  testthat::expect_identical(fill$inv$kind, c("NULL", "result"))
+  testthat::expect_identical(fill$inv$marks, c(0L, 1L))
 })
 
 # D11: every write of a position in P4, replay, dispositions and the
 # settlement install reads the lot-derived net (net_by_inst, no arithmetic),
 # or is one of these named sources.
 ws4a_d11_sources <- c(
-  # P4: the pulse's working copy, the compiled batch's positions (the C++
-  # writes each touched position from its lot net) and the install.
-  ledgr_fold_stage_apply = "positions <- fold_state$positions",
-  ledgr_fold_stage_apply = "positions <- as.numeric(batch$positions)",
-  ledgr_fold_stage_apply = "fold_state$positions <- positions",
+  # P4 (the envelope's p4_apply; Cut 28, LDG-3286 R133): the fill and
+  # rejection records' instrument columns (run-axis indices, not positions);
+  # P4 writes positions only from the lot net. The rejection record is the
+  # typed, indexed one of LDG-3290 (holistic A H9).
+  "ledgr_fold_envelope_plain/p4_apply" = "fl$pos[rows] <<- fill$pos",
+  "ledgr_fold_envelope_plain/p4_apply" = "rj$pos[rows] <<- rejection$pos",
   # Replay: initial positions imported as given (cut 5 amendment); each
   # touched instrument's position_after from its applied rows (lot net).
   ledgr_replay_accounting_events = "positions <- stats::setNames(rep(0, length(ids)), ids)",
   ledgr_replay_accounting_events = "positions[matched] <- as.numeric(initial_positions[matched])",
   ledgr_replay_accounting_events = "positions[idx[last]] <- position_after[last]",
-  # Settlement install: positions returned by the settlement boundary.
+  # Settlement install: positions returned by the settlement boundary (LR-18
+  # moves only its shape assertion into debug; the three sources stay in
+  # production, LDG-3286 R232).
   ledgr_carrier_settlement_install = "positions <- value$positions",
   ledgr_carrier_settlement_install = "positions <- as.numeric(positions)",
   ledgr_carrier_settlement_install = "fold_state$positions <- positions"
@@ -468,7 +510,8 @@ ws4a_d11_sources <- c(
 ws4a_d11_hits <- function(fns) {
   unlist(lapply(names(fns), function(nm) {
     unlist(lapply(ws4a_assigns(fns[[nm]]), function(x) {
-      if (!"positions" %in% all.names(x[[2L]])) return(NULL)
+      # The fold's positions are `pos` in the envelope (Cut 28).
+      if (!any(c("positions", "pos") %in% all.names(x[[2L]]))) return(NULL)
       rhs <- all.names(x[[3L]])
       from_net <- "net_by_inst" %in% rhs && !any(c("+", "-", "*", "/") %in% rhs)
       if (!from_net && !ws4a_txt(x) %in% ws4a_d11_sources[names(ws4a_d11_sources) == nm]) paste0(nm, ": ", ws4a_txt(x))
@@ -478,17 +521,22 @@ ws4a_d11_hits <- function(fns) {
 
 testthat::test_that("[WS4a D11] P4 and replay read positions from the lot-derived net", {
   fns <- ws4a_sources()
-  examined <- fns[c("ledgr_fold_stage_apply", "ledgr_replay_accounting_events", "ledgr_disposition_post",
+  examined <- fns[c("ledgr_fold_envelope_plain/p4_apply", "ledgr_replay_accounting_events", "ledgr_disposition_post",
     "ledgr_carrier_settlement_install")]
   testthat::expect_length(ws4a_d11_hits(examined), 0L)
   testthat::expect_true(any(grepl("net_by_inst", vapply(examined, ws4a_txt, ""))))
   # Every named source is still a write in its function.
   writes <- unlist(lapply(names(examined), function(nm) paste(nm, vapply(ws4a_assigns(examined[[nm]]), ws4a_txt, ""))))
   testthat::expect_true(all(paste(names(ws4a_d11_sources), ws4a_d11_sources) %in% writes))
-  p4 <- function(stmt) list(ledgr_fold_stage_apply = ws4a_inject(fns$ledgr_fold_stage_apply, stmt))
+  p4 <- function(stmt) {
+    list("ledgr_fold_envelope_plain/p4_apply" = ws4a_inject(fns[["ledgr_fold_envelope_plain/p4_apply"]], stmt))
+  }
   testthat::expect_gt(length(ws4a_d11_hits(p4("positions[[inst_idx]] <- positions[[inst_idx]] + qty"))), 0L)
   testthat::expect_gt(length(ws4a_d11_hits(p4("fold_state$positions <- planned"))), 0L)
   testthat::expect_gt(length(ws4a_d11_hits(p4("positions[[inst_idx]] <- lot_res$book$net_by_inst[[inst_idx]] + qty"))), 0L)
+  # The changed settlement install (LR-18) is examined too (LDG-3286 R232).
+  testthat::expect_gt(length(ws4a_d11_hits(list(ledgr_carrier_settlement_install =
+    ws4a_inject(fns$ledgr_carrier_settlement_install, "fold_state$positions <- planned")))), 0L)
 })
 
 testthat::test_that("[WS4a D12a-c D12e] identity, dependency, export and compiled-default boundaries are unchanged", {
@@ -555,7 +603,13 @@ testthat::test_that("[WS4a D12a-c D12e] identity, dependency, export and compile
     ledgr:::config_hash(config),
     class = "ledgr_invalid_config"
   )
-  config$identity_rule_version <- 5L
+  # The recorded expected difference of Cut 28 (LDG-3286 R134; pulse plumbing
+  # Section 5 Q4, LR-12, LR-20): identity rule 5 -> 6 and both execution-mode
+  # fields removed from the configuration (engine.execution_mode,
+  # engine.checkpoint_every) and the runs table (execution_mode).
+  ws4a_retired_fields <- c("engine/checkpoint_every", "engine/execution_mode")
+  config$identity_rule_version <- 6L
+  config$engine[c("checkpoint_every", "execution_mode")] <- NULL
   current_hash <- ledgr:::config_hash(config)
   edited <- config
   edited$initial_cash <- edited$initial_cash + 1
@@ -575,7 +629,8 @@ testthat::test_that("[WS4a D12a-c D12e] identity, dependency, export and compile
   runs <- DBI::dbGetQuery(h$con, "SELECT * FROM runs WHERE run_id = 'd12a'")
   ledgr_test_close_duckdb(h$con, h$drv)
   runs <- runs[setdiff(names(runs), c("created_at_utc", "engine_version"))]
-  testthat::expect_identical(paste0(names(runs), ":", vapply(runs, function(x) paste(class(x), collapse = "/"), "")), names(c1))
+  testthat::expect_identical(paste0(names(runs), ":", vapply(runs, function(x) paste(class(x), collapse = "/"), "")),
+    setdiff(names(c1), "execution_mode:character"))
   read <- function(json) yyjsonr::read_json_str(json, opts = yyjsonr::opts_read_json(
     arr_of_objs_to_df = FALSE, obj_of_arrs_to_df = FALSE, length1_array_asis = TRUE))
   fields <- function(cfg) sort(c(names(cfg), unlist(lapply(setdiff(names(cfg), c("strategy", "strategy_params")), function(k) {
@@ -587,7 +642,7 @@ testthat::test_that("[WS4a D12a-c D12e] identity, dependency, export and compile
   testthat::expect_identical(
     fields(stored),
     sort(c(
-      recorded_fields,
+      setdiff(recorded_fields, ws4a_retired_fields),
       "strategy_state", "strategy_state/fields", "strategy_state/rule_version"
     ), method = "radix")
   )
@@ -626,7 +681,8 @@ testthat::test_that("[WS4a D17 F4.35] the lot kernel computes no cash and openin
   testthat::expect_length(kernel, length(ws4a_kernel_names))
   check <- function(e) grep("cash", all.names(e), value = TRUE)
   testthat::expect_length(ws4a_hits(kernel, check), 0L)
-  bad <- ws4a_inject(fns$ledgr_lot_apply, "cash <- cash - qty * price")
+  # The merged kernel's arithmetic is in ledgr_lot_general (LDG-3286 R215).
+  bad <- ws4a_inject(fns$ledgr_lot_general, "cash <- cash - qty * price")
   testthat::expect_gt(length(ws4a_hits(list(kernel = bad), check)), 0L)
 
   # Opening caller witness: an opening event replays with its published zero
@@ -652,6 +708,10 @@ testthat::test_that("[WS4a D17 F4.35] the lot kernel computes no cash and openin
 })
 
 testthat::test_that("[WS4a D18] a kernel call refuses duplicate instruments", {
+  # LDG-3286 R217: every kernel caller hands distinct positions; the merged
+  # kernel runs the package input checks in debug only.
+  testthat::skip_if_not(get(".ledgr_debug", envir = asNamespace("ledgr")),
+    "the duplicate-instrument refusal runs in debug only (pulse plumbing Section 4, Lot input/book/applied)")
   ns <- ws4a_ns()
   refuses <- function(kernel) ws4a_refused(kernel(ns$ledgr_lot_book(2L), c(1L, 1L), c(1L, 1L), c(1, 2), c(10, 11)))
   testthat::expect_true(refuses(ns$ledgr_lot_fill))
@@ -720,13 +780,19 @@ testthat::test_that("[WS4a D25] independent lot work is vectorized; replay appli
     c(intersect(ws4a_heads(b), ops),
       unlist(lapply(ws4a_assigns(b), function(x) intersect(all.names(x[[2L]]), lot_names))))
   }
-  # The explicitly identified loops: the FIFO depth loop of the kernel; the
-  # ordered aggregate scan, which may write only the totals and per-event
-  # aggregate facts; and replay's consecutive conflict-free block loop
-  # (decision 6), which applies one whole block per operation call.
+  # The explicitly identified loops: the FIFO depth loop of the general
+  # kernel; its ordered aggregate scan, which may write only the totals, the
+  # inline compensated step's scalars and the per-event aggregate facts; the
+  # simple kernel's ordered scan, held to the same scan-writes rule (Cut 28,
+  # LDG-3286 R135); and replay's consecutive conflict-free block loop
+  # (decision 6), which applies one whole block per operation call (its
+  # field copy does no lot work). The refusal path's bisection in
+  # ledgr_lot_first_failure (`while (failed - ok > 1L)`, about log2(n) kernel
+  # calls) does no lot work in its body and needs no exemption.
   depth <- "while (length(active) > 0L)"
   scan <- "for (k in seq_len(m))"
-  scan_writes <- c("total", "realized", "comp", "step", "event_cost_basis", "event_realized")
+  simple_scan <- "for (j in seq_len(m))"
+  scan_writes <- c("total", "realized", "comp", "y", "t", "event_cost_basis", "event_realized")
   block <- "for (b in seq_along(starts))"
   # Callback loops (lapply and friends) may do no lot work at all.
   callback_check <- function(e) {
@@ -740,7 +806,7 @@ testthat::test_that("[WS4a D25] independent lot work is vectorized; replay appli
       header <- sub(" \\{.*$", "", ws4a_txt(x))
       body <- x[[length(x)]]
       if (header %in% c(depth, block)) return(NULL)
-      if (header == scan) {
+      if (header %in% c(scan, simple_scan)) {
         targets <- vapply(ws4a_assigns(body), function(a) {
           v <- a[[2L]]
           while (is.call(v)) v <- v[[2L]]
@@ -752,20 +818,26 @@ testthat::test_that("[WS4a D25] independent lot work is vectorized; replay appli
     })))
   }
   # LDG-3167: P4 applies the pulse's fills as one candidate block, so P4 and
-  # its candidate join the examined functions.
-  kernel <- fns[c(intersect(ws4a_kernel_names, names(fns)), "ledgr_lot_apply_blocks", "ledgr_fold_stage_apply",
-    "ledgr_fold_fill_candidate")]
+  # its candidate join the examined functions. Cut 28 (LDG-3286 R135): the
+  # whole merged kernel through the name map (the dispatcher, both kernels,
+  # the operations, the merged input boundary, the block replay, the
+  # refusal-path bisection, P4's checked fill and their helpers) and P4, the
+  # envelope's p4_apply.
+  kernel <- fns[c(intersect(ws4a_kernel_names, names(fns)), "ledgr_lot_apply_blocks", "ledgr_lot_tol",
+    "ledgr_lot_head_sign", "ledgr_fill_deltas_finite", "ledgr_fold_envelope_plain/p4_apply")]
+  testthat::expect_false(any(vapply(kernel, is.null, NA)))
   testthat::expect_length(ws4a_hits(kernel, check), 0L)
-  p4_loop <- paste("for (i in seq_along(fill$k)) fold_state$lot_state <- ledgr_lot_fill(fold_state$lot_state,",
+  p4_loop <- paste("for (i in seq_along(fill$k)) book <<- ledgr_lot_fill(book,",
     "fill$pos[[i]], fill$side[[i]], fill$qty[[i]], fill$price[[i]], fill$fee[[i]])$book")
-  testthat::expect_gt(length(ws4a_hits(list(p4 = ws4a_inject(fns$ledgr_fold_stage_apply, p4_loop)), check)), 0L)
+  testthat::expect_gt(length(ws4a_hits(list(p4 = ws4a_inject(fns[["ledgr_fold_envelope_plain/p4_apply"]], p4_loop)), check)), 0L)
   headers <- function(f) vapply(Filter(function(x) ws4a_head(x) %in% c("for", "while"), ws4a_calls(f)), function(x) sub(" \\{.*$", "", ws4a_txt(x)), "")
-  testthat::expect_true(all(c(depth, scan) %in% headers(fns$ledgr_lot_apply)))
+  testthat::expect_true(all(c(depth, scan) %in% headers(fns$ledgr_lot_general)))
+  testthat::expect_true(simple_scan %in% headers(fns$ledgr_lot_simple))
   testthat::expect_true(block %in% headers(fns$ledgr_lot_apply_blocks))
   scan_txt <- grep("^for \\(k in seq_len\\(m\\)\\)", vapply(Filter(function(x) ws4a_head(x) == "for",
-    ws4a_calls(fns$ledgr_lot_apply)), ws4a_txt, ""), value = TRUE)
+    ws4a_calls(fns$ledgr_lot_general)), ws4a_txt, ""), value = TRUE)
   testthat::expect_length(scan_txt, 1L)
-  testthat::expect_true(grepl("ledgr_lot_add_realized", scan_txt))
+  testthat::expect_true(grepl("comp <- (t - realized) - y", scan_txt, fixed = TRUE))
   permitted <- str2lang("function(b, pos, q, basis) { b <- ledgr_lot_apply(b, pos); s <- 0; for (i in seq_along(basis)) s <- s + basis[[i]]; b }")
   per_instrument <- str2lang("function(b, pos, q) { for (k in seq_along(pos)) b <- ledgr_lot_fill(b, pos[k], 1L, q[k], 1); b }")
   testthat::expect_length(ws4a_hits(list(ok = permitted), check), 0L)
@@ -773,18 +845,23 @@ testthat::test_that("[WS4a D25] independent lot work is vectorized; replay appli
   # Violating controls on the kernel: an inline per-instrument segment write
   # in a loop, and lot work moved into the ordered aggregate scan.
   inline <- "for (k in seq_along(pos)) book$lot_qty[book$offset[pos[k]] + 1L] <- quantity[k]"
-  testthat::expect_gt(length(ws4a_hits(list(kernel = ws4a_inject(fns$ledgr_lot_apply, inline)), check)), 0L)
+  testthat::expect_gt(length(ws4a_hits(list(kernel = ws4a_inject(fns$ledgr_lot_general, inline)), check)), 0L)
   # Callback controls: per-instrument dispatch through lapply (close review
   # re-review 1, N2).
   for (stmt in c(
     "lapply(seq_along(pos), function(k) ledgr_lot_fill(book, pos[k], 1L, quantity[k], 1))",
     "lapply(seq_along(pos), function(k) book$lot_qty[book$offset[pos[k]] + 1L] <- quantity[k])"
   )) testthat::expect_gt(length(ws4a_hits(
-    list(kernel = ws4a_inject(fns$ledgr_lot_apply, stmt)), check)), 0L)
-  in_scan <- str2lang(sub("event_realized[[k]] <- realized", "event_realized[[k]] <- realized; q[[k]] <- NA_real_",
-    paste(deparse(fns$ledgr_lot_apply, width.cutoff = 500L), collapse = "\n"), fixed = TRUE))
-  testthat::expect_false(identical(in_scan, fns$ledgr_lot_apply))
-  testthat::expect_gt(length(ws4a_hits(list(kernel = in_scan), check)), 0L)
+    list(kernel = ws4a_inject(fns$ledgr_lot_general, stmt)), check)), 0L)
+  in_scan <- function(nm, old, new) {
+    bad <- str2lang(sub(old, new, paste(deparse(fns[[nm]], width.cutoff = 500L), collapse = "\n"), fixed = TRUE))
+    testthat::expect_false(identical(bad, fns[[nm]]), info = nm)
+    length(ws4a_hits(list(kernel = bad), check))
+  }
+  testthat::expect_gt(in_scan("ledgr_lot_general", "event_realized[[k]] <- realized",
+    "event_realized[[k]] <- realized; q[[k]] <- NA_real_"), 0L)
+  testthat::expect_gt(in_scan("ledgr_lot_simple", "event_realized[[j]] <- realized",
+    "event_realized[[j]] <- realized; q[[j]] <- NA_real_"), 0L)
 
   # Runtime: replaying one pulse's fills on distinct instruments is one
   # fill-operation call (blocks), not one call per instrument.
@@ -979,6 +1056,9 @@ testthat::test_that("[WS4a V-book F4.12] aggregates are exact reductions at cons
 })
 
 testthat::test_that("[WS4a V-applied-row] the close/open split is checked against the lots before and after", {
+  # LDG-3286 R218: the merged kernel runs the applied-row split check in
+  # debug only (pulse plumbing Section 4, Lot input/book/applied).
+  testthat::skip_if_not(get(".ledgr_debug", envir = asNamespace("ledgr")), "the applied-row split check runs in debug only")
   ns <- ws4a_ns()
   book <- ws4a_book()
   applied <- ns$ledgr_lot_applied
@@ -1090,122 +1170,17 @@ ws4a_v201_run <- function(run_id = "ws4a-3165") {
   out
 }
 
-# One production instance of each P1 group, captured at the constructor.
-# Takes the first packet with a restricted instrument and a held nonmember,
-# its pulse's decision data, and the first execution packet with a next bar.
-ws4a_v201_groups <- function() {
-  ns <- ws4a_ns()
-  seen <- list()
-  packet <- ns$ledgr_carrier_packet
-  testthat::local_mocked_bindings(
-    ledgr_carrier_packet = function(x, group, n_run) {
-      wanted <- switch(group,
-        decision_packet = any(x$restriction_count > 0L) && any(!x$member),
-        decision_data = !is.null(seen$decision_packet) && length(x$open) == length(seen$decision_packet$x$context_pos),
-        execution_packet = isTRUE(x$has_next))
-      if (is.null(seen[[group]]) && wanted) seen[[group]] <<- list(x = x, n = n_run)
-      packet(x, group, n_run)
-    },
-    .package = "ledgr"
-  )
-  ws4a_v201_run()
-  seen
-}
-
-ws4a_refuses_group <- function(x, group, n_run) {
-  ns <- ws4a_ns()
-  inherits(tryCatch(ns$ledgr_carrier_new(x, group, n_run), error = identity), "ledgr_internal_error")
-}
-
-testthat::test_that("[WS4a V-packet U-3165] the three P1 groups are typed, aligned and refuse the controls", {
-  ns <- ws4a_ns()
-  g <- ws4a_v201_groups()
-  testthat::expect_setequal(names(g), c("decision_packet", "decision_data", "execution_packet"))
-  for (group in names(g)) {
-    testthat::expect_null(ns$ledgr_carrier_problem(g[[group]]$x, group, g[[group]]$n), info = group)
-  }
-  p <- g$decision_packet$x
-  n_run <- g$decision_packet$n
-  testthat::expect_true(any(p$restriction_count > 0L) && any(!p$member))
-  # Empty context: typed zero-length columns are accepted (n = 0).
-  empty <- p
-  for (f in setdiff(names(p), c("pulse_idx", "ts", "cash", "positions_value"))) empty[[f]] <- p[[f]][0L]
-  testthat::expect_null(ns$ledgr_carrier_problem(empty, "decision_packet", n_run))
-  edit <- function(x, ...) utils::modifyList(x, list(...))
-  packet_controls <- list(
-    storage_type = edit(p, context_pos = as.numeric(p$context_pos)),
-    shortened_column = edit(p, position = p$position[-1L]),
-    bound = edit(p, context_pos = replace(p$context_pos, 1L, n_run + 1L)),
-    untyped_empty = edit(empty, member = list()),
-    F4.14_duplicate_context_pos = edit(p, context_pos = replace(p$context_pos, 2L, p$context_pos[[1L]])),
-    F4.15_nan_position = edit(p, position = replace(p$position, 1L, NaN)),
-    F4.16_buyable_nonmember = edit(p, buyable = p$buyable | !p$member),
-    F4.17_code_7 = edit(p, restriction_code = replace(p$restriction_code, 1L, 7L)),
-    F4.17_detached_segment = edit(p, restriction_offset = p$restriction_offset + 1L),
-    F4.18_na_terminal_event = edit(p, terminal_event = replace(p$terminal_event, 1L, NA_character_)),
-    F4.18_status_code = edit(p, status = replace(p$status, 1L, 6L)),
-    F4.20_na_permissible = edit(p, permissible = replace(p$permissible, 1L, NA)),
-    named_column = edit(p, mark = stats::setNames(p$mark, seq_along(p$mark))),
-    extra_field = c(p, list(next_open = 1))
-  )
-  for (name in names(packet_controls)) {
-    testthat::expect_true(ws4a_refuses_group(packet_controls[[name]], "decision_packet", n_run), info = name)
-  }
-  d <- g$decision_data$x
-  empty_d <- d
-  for (f in c("open", "high", "low", "close", "volume", "observed", "source_row")) empty_d[[f]] <- d[[f]][0L]
-  testthat::expect_null(ns$ledgr_carrier_problem(empty_d, "decision_data", n_run))
-  data_controls <- list(
-    storage_type = edit(d, observed = as.integer(d$observed)),
-    shortened_column = edit(d, open = d$open[-1L]),
-    bound = edit(d, source_column = 0L),
-    untyped_empty = edit(empty_d, open = list()),
-    F4.21_next_bar_column = c(d, list(next_open = d$open)),
-    F4.22_row_without_column = edit(d, source_column = NA_integer_)
-  )
-  for (name in names(data_controls)) {
-    testthat::expect_true(ws4a_refuses_group(data_controls[[name]], "decision_data", n_run), info = name)
-  }
-  e <- g$execution_packet$x
-  exec_controls <- list(
-    storage_type = edit(e, has_next = 1L),
-    shortened_column = edit(e, open = e$open[-1L]),
-    bound = edit(e, open = replace(e$open, 1L, Inf)),
-    untyped_empty = edit(e, close = list()),
-    F4.23_has_next_na = edit(e, has_next = NA),
-    absent_next_with_values = edit(e, has_next = FALSE)
-  )
-  for (name in names(exec_controls)) {
-    testthat::expect_true(ws4a_refuses_group(exec_controls[[name]], "execution_packet", n_run), info = name)
-  }
-  testthat::expect_error(ns$ledgr_carrier_packet(packet_controls$bound, "decision_packet", n_run),
-    class = "ledgr_internal_error")
-})
-
-testthat::test_that("[WS4a V-decision U-3165] the decision group is typed, finite and ordered", {
-  ns <- ws4a_ns()
-  ok <- list(context_pos = c(3L, 1L, 2L), strategy_qty = c(1, 0, -2), target_qty = c(1, 0, -1),
-    actionable_k = c(1L, 3L), state_update = list(a = 1), intent_reason = "why")
-  testthat::expect_identical(ns$ledgr_carrier_decision(ok, 3L), ok)
-  empty <- list(context_pos = integer(), strategy_qty = numeric(), target_qty = numeric(),
-    actionable_k = integer(), state_update = NULL, intent_reason = NULL)
-  testthat::expect_null(ns$ledgr_carrier_problem(empty, "decision", 3L))
-  edit <- function(x, ...) utils::modifyList(x, list(...))
-  controls <- list(
-    storage_type = edit(ok, strategy_qty = c(1L, 0L, -2L)),
-    shortened_column = edit(ok, target_qty = c(1, 0)),
-    bound = edit(ok, actionable_k = c(1L, 4L)),
-    untyped_empty = edit(empty, target_qty = list()),
-    F4.25_na_target = edit(ok, target_qty = c(1, NA, -1)),
-    F4.25_unordered_actionable = edit(ok, actionable_k = c(3L, 1L)),
-    F4.26_non_character_intent = edit(ok, intent_reason = 1),
-    duplicate_context_pos = edit(ok, context_pos = c(1L, 1L, 2L))
-  )
-  for (name in names(controls)) {
-    testthat::expect_error(ns$ledgr_carrier_decision(controls[[name]], 3L), class = "ledgr_internal_error", info = name)
-  }
-})
-
+# [WS4a V-packet U-3165] and its capture ws4a_v201_groups() retired at Cut 28
+# (LDG-3286 R138, R193; LR-13, pulse plumbing Section 4 'Packet/data/
+# execution'): the fold builds no P1 packet groups, and the debug comparator
+# of the lean packet with the package's was deleted with the class (b)
+# comparators (Cut 28 decision 4); no replacement detector is claimed.
+# No-lookahead stays witnessed at the fold's own context by [WS4a D5 D21].
+#
+# [WS4a V-decision U-3165] retired at Cut 28 (LDG-3286 R139; LR-13, pulse
+# plumbing Section 4 'Decision/execution-view'): ledgr_carrier_decision()
+# left with the old fold; the external strategy-return refusals (missing or
+# NA targets) stay witnessed by [WS4a missing targets] through ledgr_run().
 # F4.19: the adapter's packet columns against its provider and valuation
 # inputs, field by field; returns the fields that differ.
 ws4a_f419 <- function(view, valuation, cols) {
@@ -1338,6 +1313,27 @@ testthat::test_that("[WS4a D16] the provider adapter converts each produced view
   testthat::expect_false(once(count_views(second = TRUE)))
 })
 
+# A fixture file redefining ledgr_fold_envelope_plain with `stmt` added at
+# the start of its stage closure `closure` (the rebuilt phase checker reads
+# the envelope's closures; Cut 28).
+ws4a_envelope_fixture <- function(closure, stmt) {
+  envelope <- ws4a_sources()$ledgr_fold_envelope_plain
+  body <- envelope[[3L]]
+  hit <- 0L
+  for (k in seq_along(body)[-1L]) {
+    s <- body[[k]]
+    if (is.call(s) && identical(s[[1L]], as.name("<-")) && identical(s[[2L]], as.name(closure))) {
+      body[[k]][[3L]] <- ws4a_inject(s[[3L]], stmt)
+      hit <- hit + 1L
+    }
+  }
+  stopifnot(hit == 1L)
+  envelope[[3L]] <- body
+  path <- tempfile(fileext = ".R")
+  writeLines(c("ledgr_fold_envelope_plain <-", deparse(envelope, width.cutoff = 500L)), path)
+  path
+}
+
 # D5: names that only the execution packet carries.
 ws4a_execution_names <- c("execution", "exec_ts", "has_next", "next_bar", "next_bars")
 # D5's predicate: an execution-only name, the execution packet object, or one
@@ -1354,91 +1350,165 @@ ws4a_p2_leaks <- function(x, execution, depth = 0L) {
 
 testthat::test_that("[WS4a D5 D21] P2's input carries no execution-packet field; P3-P5 read no history", {
   ns <- ws4a_ns()
-  observe <- ns$ledgr_fold_stage_observe_settle
-  decide <- ns$ledgr_fold_stage_decide
-  plan <- ns$ledgr_fold_stage_plan
+  # Cut 28 (LDG-3286 R140; seam seed v3 Section 7.2): the context P2 hands
+  # the strategy is built by the package builder ledgr_pulse_context_build
+  # (S1, wrapped), correlated with the fold's p2_decide window (S2). Each
+  # pulse's next bar is read from the test-owned fixture planes in run-axis
+  # order, then taken on the pulse's context universe.
+  f <- availability_v201_fold_fixture()
+  bar_ts <- sort(unique(f$bars$ts_utc))
+  bar_ids <- sort(unique(f$bars$instrument_id))
+  plane <- function(field) {
+    m <- matrix(NA_real_, length(bar_ids), length(bar_ts), dimnames = list(bar_ids, NULL))
+    m[cbind(match(f$bars$instrument_id, bar_ids), match(f$bars$ts_utc, bar_ts))] <- as.numeric(f$bars[[field]])
+    m
+  }
+  planes <- lapply(stats::setNames(nm = c("open", "high", "low", "close")), plane)
+  next_col <- function(ts_iso) match(as.numeric(as.POSIXct(ts_iso, tz = "UTC", format = "%Y-%m-%dT%H:%M:%SZ")),
+    as.numeric(bar_ts)) + 1L
+  next_bar <- function(ts_iso, universe) {
+    j <- next_col(ts_iso)
+    if (is.na(j) || j > length(bar_ts)) return(list(has_next = FALSE))
+    c(list(has_next = TRUE), lapply(planes, function(p) unname(p[universe, j])))
+  }
+  # The frozen projection of a delivered context: its fields and its pulse
+  # lookup's values, without functions or environments.
+  frozen <- function(x) is.null(ledgr_test_probe_problem(x))
+  projection <- function(ctx) {
+    lookup <- unclass(ctx)$.pulse_lookup
+    c(Filter(frozen, unclass(ctx)), list(lookup = Filter(frozen, mget(ls(lookup, all.names = TRUE), envir = lookup))))
+  }
+  build <- ns$ledgr_pulse_context_build
+  plan <- ns$ledgr_plan_pulse
   leak_run <- function(leak) {
     state <- new.env()
+    state$inside <- FALSE
     state$hits <- character()
-    state$p2 <- 0L
-    state$p3_data <- 0L
+    state$builds <- integer()
+    state$outside <- 0L
+    state$planned <- list()
+    rec <- ledgr_test_fold_probe(wrap = list(p2_decide = list(
+      enter = function(ev) {
+        state$inside <- TRUE
+        state$entry <- ev$entry
+        state$n <- 0L
+      },
+      exit = function(ev, value) {
+        state$inside <- FALSE
+        if (!isTRUE(value$skip)) state$builds <- c(state$builds, state$n)
+        value
+      })))
     testthat::local_mocked_bindings(
-      ledgr_fold_stage_observe_settle = function(...) {
-        out <- observe(...)
-        if (!ledgr_is_fold_stop_result(out)) {
-          state$execution <- out$execution
-          # Controls: pass the next bar to P2 inside its observation, as the
-          # packet or as one unlabeled price column.
-          if (leak == "packet") out$observation$execution <- out$execution
-          if (leak == "column" && out$execution$has_next) out$observation$extra <- out$execution$open
+      ledgr_pulse_context_build = function(...) {
+        ctx <- build(...)
+        if (!state$inside) {
+          state$outside <- state$outside + 1L
+          return(ctx)
         }
-        out
+        state$n <- state$n + 1L
+        state$ts <- ctx$ts_utc
+        nb <- next_bar(ctx$ts_utc, ctx$universe)
+        # Controls: the next bar handed to the strategy inside its context, as
+        # the packet or as one unlabeled price column.
+        if (leak != "none" && isTRUE(nb$has_next)) {
+          x <- unclass(ctx)
+          if (leak == "packet") x$execution <- nb
+          if (leak == "column") x$extra <- nb$open
+          ctx <- structure(x, class = class(ctx))
+        }
+        state$hits <- c(state$hits, ws4a_p2_leaks(projection(ctx), nb))
+        ctx
       },
-      ledgr_fold_stage_decide = function(fold_state, services, observation, ...) {
-        state$p2 <- state$p2 + 1L
-        state$hits <- c(state$hits, ws4a_p2_leaks(list(observation = observation, services = services), state$execution))
-        decide(fold_state, services, observation, ...)
-      },
-      ledgr_fold_stage_plan = function(fold_state, services, observation, decision, execution, ...) {
-        state$p3_data <- state$p3_data + !is.null(observation$data)
-        plan(fold_state, services, observation, decision, execution, ...)
+      # Planning: the planner takes the next bar where P3 plans; its inputs
+      # carry no observation or context.
+      ledgr_plan_pulse = function(...) {
+        args <- list(...)
+        state$planned[[length(state$planned) + 1L]] <- list(next_open = unname(as.numeric(args$next_open)),
+          exec_ts = args$exec_ts, ids = args$instrument_ids, col = next_col(state$ts),
+          observation = intersect(names(args), c("observation", "ctx", "history", "data")),
+          context = any(vapply(args, inherits, NA, "ledgr_pulse_context")))
+        plan(...)
       },
       .package = "ledgr"
     )
     ws4a_v201_run()
+    ledgr_test_probe_check(rec, fired = "p2_decide")
     state
   }
   clean <- leak_run("none")
-  testthat::expect_gt(clean$p2, 0L)
+  # Exactly one fold builder call per decided pulse; none counted outside
+  # the fold window.
+  testthat::expect_gt(length(clean$builds), 0L)
+  testthat::expect_true(all(clean$builds == 1L))
   testthat::expect_identical(clean$hits, character())
-  testthat::expect_identical(clean$p3_data, 0L)
+  testthat::expect_gt(length(clean$planned), 0L)
+  for (p in clean$planned) {
+    testthat::expect_identical(p$observation, character())
+    testthat::expect_false(p$context)
+  }
+  # The test-owned planes are the planner's next bar (run-axis order) on
+  # every planned pulse with an execution bar.
+  with_next <- Filter(function(p) !is.na(p$exec_ts) && !all(is.na(p$next_open)), clean$planned)
+  testthat::expect_gt(length(with_next), 0L)
+  for (p in with_next) {
+    testthat::expect_true(is.finite(p$exec_ts))
+    testthat::expect_identical(unname(planes$open[p$ids, p$col]), p$next_open)
+  }
   testthat::expect_true(all(c("execution", "execution packet value") %in% leak_run("packet")$hits))
   testthat::expect_identical(unique(leak_run("column")$hits), "execution packet value")
   testthat::expect_identical(ws4a_p2_leaks(list(history_bars = list(next_bar = 1)), NULL), "next_bar")
 
-  # D21: the phase checker finds no history or substrate access in P3-P5;
-  # an injected P3 history read is a finding.
+  # D21: the phase checker, rebuilt on the fold's stages (Cut 28, LDG-3291 rows
+  # R044/R196), finds no history or substrate access in P3-P5; an injected P3
+  # history read in a fixture envelope is a finding.
   root <- ledgr_test_source_root()
   checker <- new.env(parent = baseenv())
   sys.source(file.path(root, "tools", "check-fold-phase-contract.R"), envir = checker)
   files <- list.files(file.path(root, "R"), "\\.R$", full.names = TRUE)
-  rx <- "^substrate_reference:ledgr_fold_stage_(plan|apply|commit)|^service_owner:ledgr_fold_stage_(plan|apply|commit):.*history_reader"
-  testthat::expect_length(grep(rx, checker$ledgr_fold_phase_source_findings(files), value = TRUE), 0L)
-  fns <- ws4a_sources()
-  bad <- tempfile(fileext = ".R")
-  writeLines(c("ledgr_fold_stage_plan <-",
-    deparse(ws4a_inject(fns$ledgr_fold_stage_plan, "services$history_substrate$read(1L)"), width.cutoff = 500L)), bad)
+  stages <- "ledgr_fold_envelope_plain/(p3_plan|p4_apply|p5_commit)"
+  rx <- paste0("^substrate_reference:", stages, "|^service_owner:", stages, ":decision_history")
+  findings <- checker$ledgr_fold_phase_source_findings(files)
+  testthat::expect_false(any(grepl("^(envelope|stage)_missing", findings)))
+  testthat::expect_length(grep(rx, findings, value = TRUE), 0L)
+  bad <- ws4a_envelope_fixture("p3_plan", "services$history_substrate$read(1L)")
   testthat::expect_gt(length(grep(rx, checker$ledgr_fold_phase_source_findings(c(files, bad)), value = TRUE)), 0L)
 })
 
 testthat::test_that("[WS4a D4] the strategy return is normalized once per decided pulse", {
   ns <- ws4a_ns()
   normalize <- ns$ledgr_validate_strategy_targets
-  decide <- ns$ledgr_fold_stage_decide
   risk <- ns$ledgr_apply_risk_plan
+  # Cut 28 (LDG-3286 R141; seam seed v3 Section 7.2): the decided pulses are
+  # the exits of the fold's p2_decide (S2) without a skip or a stop; the
+  # merged target validator is counted (S1). The control: the merged risk
+  # function validating the targets a second time.
   counts <- function(run, second = FALSE) {
-    n <- c(normalize = 0L, decide = 0L)
+    n <- new.env()
+    n$normalize <- 0L
+    n$decided <- 0L
+    n$risk <- 0L
+    rec <- ledgr_test_fold_probe(wrap = list(p2_decide = list(exit = function(ev, value) {
+      if (!isTRUE(value$skip) && !isTRUE(value$stop)) n$decided <- n$decided + 1L
+      value
+    })))
     testthat::local_mocked_bindings(
       ledgr_validate_strategy_targets = function(...) {
-        n[["normalize"]] <<- n[["normalize"]] + 1L
+        n$normalize <- n$normalize + 1L
         normalize(...)
       },
-      ledgr_fold_stage_decide = function(...) {
-        n[["decide"]] <<- n[["decide"]] + 1L
-        decide(...)
-      },
-      # Control: the removed post-risk shape and name revalidation.
-      ledgr_apply_risk_plan = function(targets, risk_plan, ctx) {
-        out <- risk(targets, risk_plan, ctx)
-        if (second) ns$ledgr_validate_strategy_targets(out, names(targets))
+      ledgr_apply_risk_plan = function(sq, steps, equity, close, ids) {
+        n$risk <- n$risk + 1L
+        out <- risk(sq, steps, equity, close, ids)
+        if (second) ns$ledgr_validate_strategy_targets(stats::setNames(out, ids), ids)
         out
       },
       .package = "ledgr"
     )
     run()
-    n
+    ledgr_test_probe_check(rec, fired = "p2_decide")
+    as.list(n)
   }
-  once <- function(n) n[["decide"]] > 0L && identical(n[["normalize"]], n[["decide"]])
+  once <- function(n) n$decided > 0L && identical(n$normalize, n$decided)
   dense <- function() {
     snapshot <- ledgr_snapshot_from_df(ledgr_test_compact_bars(), db_path = tempfile(fileext = ".duckdb"))
     on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
@@ -1451,17 +1521,33 @@ testthat::test_that("[WS4a D4] the strategy return is normalized once per decide
   }
   testthat::expect_true(once(counts(ws4a_v201_run)))
   testthat::expect_true(once(counts(dense)))
-  testthat::expect_false(once(counts(ws4a_v201_run, second = TRUE)))
-  testthat::expect_false(once(counts(dense, second = TRUE)))
+  # Cut 28 amendment_ws49 (4), LDG-3286 row R141: the control wraps the merged
+  # risk function, which runs only for a plan with a risk step (the fast path
+  # skips an empty plan), so one fixture carries a risk step and the control
+  # fires on it, as R040's companion does.
+  with_risk <- function() {
+    snapshot <- ledgr_snapshot_from_df(ledgr_test_compact_bars(), db_path = tempfile(fileext = ".duckdb"))
+    on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
+    exp <- ledgr_experiment(opening = ledgr_opening(cash = 100000), snapshot, function(ctx, params) {
+      target <- ctx$hold()
+      target[[1L]] <- 1
+      target
+    }, cost_model = ledgr_cost_zero(), risk_chain = ledgr_risk_chain(ledgr_risk_long_only()))
+    close(ledgr_run(exp, run_id = "d4-risk"))
+  }
+  risk_counts <- counts(with_risk)
+  testthat::expect_true(once(risk_counts))
+  testthat::expect_identical(risk_counts$risk, risk_counts$decided)
+  testthat::expect_false(once(counts(with_risk, second = TRUE)))
   # Static: P2 calls the normalizer once and no longer calls the deleted
   # post-risk revalidation; an injected second call is found.
   fns <- ws4a_sources()
+  p2 <- fns[["ledgr_fold_envelope_plain/p2_decide"]]
   calls <- function(f) sum(ws4a_heads(f) %in% c("ledgr_validate_strategy_targets", "ledgr_validate_post_risk_targets"))
-  testthat::expect_identical(calls(fns$ledgr_fold_stage_decide), 1L)
+  testthat::expect_identical(calls(p2), 1L)
   testthat::expect_false("ledgr_validate_post_risk_targets" %in% names(fns))
-  testthat::expect_identical(calls(ws4a_inject(fns$ledgr_fold_stage_decide, "ledgr_validate_strategy_targets(x, ids)")), 2L)
+  testthat::expect_identical(calls(ws4a_inject(p2, "ledgr_validate_strategy_targets(x, ids)")), 2L)
 })
-
 testthat::test_that("[WS4a missing targets] a missing target is refused on both producers, never zero-filled", {
   drop_first <- function(ctx, params) {
     target <- ctx$hold()
@@ -1481,30 +1567,36 @@ testthat::test_that("[WS4a missing targets] a missing target is refused on both 
     cost_model = ledgr_cost_zero(), opening = ledgr_opening(cash = 1e6))
   testthat::expect_error(ledgr_run(avail, run_id = "missing-avail"), "missing instruments",
     class = "ledgr_invalid_strategy_result")
-  # Past normalization, a missing post-risk quantity or decision target is
-  # refused, not replaced by zero.
+  # Past normalization, a missing post-risk quantity is refused, not replaced
+  # by zero. A direct validator test: the fold runs this post-risk check in
+  # debug only (Cut 28, LDG-3286 R142; LR-16, pulse plumbing Section 7); the
+  # production claim is the two public refusals above. The decision-group
+  # check (ledgr_carrier_decision) left with the old fold (LR-13).
   ns <- ws4a_ns()
   testthat::expect_error(ns$ledgr_validate_post_risk_quantities(c(A = 1, B = NA), 2L),
     class = "ledgr_invalid_post_risk_targets")
-  testthat::expect_error(ns$ledgr_carrier_decision(list(context_pos = 1:2, strategy_qty = c(1, NA),
-    target_qty = c(1, 0), actionable_k = 1L, state_update = NULL, intent_reason = NULL), 2L), class = "ledgr_internal_error")
 })
 
 testthat::test_that("[WS4a O3.28] the compiled risk plan is validated in E, not per pulse", {
   ns <- ws4a_ns()
   validate <- ns$ledgr_risk_validate_compiled_plan
-  decide <- ns$ledgr_fold_stage_decide
+  # Cut 28 (LDG-3286 R143; seam seed v3 Section 7.2): the window is the fold's
+  # p2_decide (S2); the compiled-plan check is counted inside and outside it
+  # (S1). The spec validator checks the plan before the stages (holistic
+  # A H8), so the counter is shown to bind outside P2.
   in_pulse <- 0L
+  outside <- 0L
   inside <- FALSE
+  rec <- ledgr_test_fold_probe(wrap = list(p2_decide = list(
+    enter = function(ev) inside <<- TRUE,
+    exit = function(ev, value) {
+      inside <<- FALSE
+      value
+    })))
   testthat::local_mocked_bindings(
     ledgr_risk_validate_compiled_plan = function(...) {
-      if (inside) in_pulse <<- in_pulse + 1L
+      if (inside) in_pulse <<- in_pulse + 1L else outside <<- outside + 1L
       validate(...)
-    },
-    ledgr_fold_stage_decide = function(...) {
-      inside <<- TRUE
-      on.exit(inside <<- FALSE)
-      decide(...)
     },
     .package = "ledgr"
   )
@@ -1516,7 +1608,9 @@ testthat::test_that("[WS4a O3.28] the compiled risk plan is validated in E, not 
     target
   }, cost_model = ledgr_cost_zero(), risk_chain = ledgr_risk_max_weight(0.5))
   close(ledgr_run(exp, run_id = "o328"))
+  ledgr_test_probe_check(rec, fired = "p2_decide")
   testthat::expect_identical(in_pulse, 0L)
+  testthat::expect_gt(outside, 0L)
   # The short-exposure check stays: an availability target opening a short
   # position is refused.
   testthat::expect_error(ns$ledgr_availability_validate_short_exposure(c(A = -1), c(A = 0)),
@@ -1528,64 +1622,76 @@ testthat::test_that("[WS4a O3.28] the compiled risk plan is validated in E, not 
 # shared name-keyed predicate also flags %in% here; the census lists the P2
 # input and return boundaries that name instruments.
 ws4a_d3_3165 <- c(
-  # LDG-3195 removed the P2 frame/table input and its three membership scans.
-  # P2 return still notes skipped sizing by instrument ID.
-  ledgr_fold_stage_decide = "context_ids %in% services$pulse_notes$sizing_skipped",
+  # Cut 28 (LDG-3286 R144): P2, P3 and P5 are the envelope's closures and the
+  # scheduled skip's rows are ledgr_marks_skip_rows (allowances approved
+  # 2026-11-27). P2 input boundary: the context's positions snapshot is
+  # named by the decision axis for the strategy context and the target checks.
+  "ledgr_fold_envelope_plain/p2_decide" = "names(positions_snapshot) <- ids",
+  # Debug only: the post-risk quantity check takes the targets by ID.
+  "ledgr_fold_envelope_plain/p2_decide" = "stats::setNames(tq, ids)",
   # Mark-source tokens of the decoded dictionary, not instruments.
-  ledgr_fold_scheduled_skip_decision = "mark_source %in% c(\"stale_close\", \"frozen_close\")"
+  ledgr_marks_skip_rows = "src %in% c(\"stale_close\", \"frozen_close\")"
+  # P3's debug execution-view field comparison left with the class (b)
+  # comparators.
 )
+ws4a_d3_3165_found <- function(e) {
+  c(ws4a_name_keyed(e), vapply(Filter(function(x) ws4a_head(x) == "%in%", ws4a_calls(e)),
+    function(x) substr(ws4a_txt(x), 1L, 70L), ""))
+}
 ws4a_d3_3165_hits <- function(fns) {
   unlist(lapply(names(fns), function(nm) {
-    e <- fns[[nm]]
-    found <- c(ws4a_name_keyed(e), vapply(Filter(function(x) ws4a_head(x) == "%in%", ws4a_calls(e)),
-      function(x) substr(ws4a_txt(x), 1L, 70L), ""))
-    h <- setdiff(unique(found), ws4a_d3_3165[names(ws4a_d3_3165) == nm])
+    h <- setdiff(unique(ws4a_d3_3165_found(fns[[nm]])), ws4a_d3_3165[names(ws4a_d3_3165) == nm])
     if (length(h)) paste0(nm, ": ", h)
   }))
 }
 
 testthat::test_that("[WS4a D3 3165] P2, P3, P5 and the skip read the decision by position", {
   fns <- ws4a_sources()
-  examined <- c("ledgr_fold_stage_decide", "ledgr_fold_stage_plan", "ledgr_fold_stage_commit",
-    "ledgr_fold_scheduled_skip_decision")
+  p2 <- "ledgr_fold_envelope_plain/p2_decide"
+  p3 <- "ledgr_fold_envelope_plain/p3_plan"
+  p5 <- "ledgr_fold_envelope_plain/p5_commit"
+  examined <- c(p2, p3, p5, "ledgr_marks_skip_rows")
+  testthat::expect_true(all(examined %in% names(fns)))
   testthat::expect_length(ws4a_d3_3165_hits(fns[examined]), 0L)
   # The census is exact: every entry is still present.
-  found <- unlist(lapply(unique(names(ws4a_d3_3165)), function(nm) paste(nm, vapply(Filter(function(x)
-    ws4a_head(x) == "%in%", ws4a_calls(fns[[nm]])), function(x) substr(ws4a_txt(x), 1L, 70L), ""))))
+  found <- unlist(lapply(unique(names(ws4a_d3_3165)), function(nm) paste(nm, unique(ws4a_d3_3165_found(fns[[nm]])))))
   testthat::expect_setequal(found, paste(names(ws4a_d3_3165), ws4a_d3_3165))
   inject <- function(nm, stmt) {
     bad <- fns[nm]
     bad[[nm]] <- ws4a_inject(bad[[nm]], stmt)
     ws4a_d3_3165_hits(bad)
   }
-  testthat::expect_gt(length(inject("ledgr_fold_stage_decide", "k <- match(id, context_ids)")), 0L)
-  testthat::expect_gt(length(inject("ledgr_fold_stage_decide", "m <- packet$mark[context_ids]")), 0L)
-  testthat::expect_gt(length(inject("ledgr_fold_stage_plan", "idx <- services$id_to_idx[target_names]")), 0L)
-  testthat::expect_gt(length(inject("ledgr_fold_stage_commit", "keep <- context_ids %in% held")), 0L)
+  testthat::expect_gt(length(inject(p2, "k <- match(id, context_ids)")), 0L)
+  testthat::expect_gt(length(inject(p2, "m <- packet$mark[context_ids]")), 0L)
+  testthat::expect_gt(length(inject(p3, "idx <- services$id_to_idx[target_names]")), 0L)
+  testthat::expect_gt(length(inject(p5, "keep <- context_ids %in% held")), 0L)
 })
-
 testthat::test_that("[WS4b D12d D13 successor] the fold has one substrate and one planner", {
   fns <- ws4a_sources()
+  # Cut 28 (LDG-3286 R145): the old stages, the old availability planner and
+  # the lean fold's P3 seat (lean_stage_plan) are retired with the old fold;
+  # the one planner is ledgr_plan_pulse.
   retired <- c(
     "ledgr_fold_build_pulse_plan",
     "ledgr_dense_eligibility_planes",
     "ledgr_bars_pulse_views",
     "ledgr_projection_pulse_views",
     "ledgr_fast_context_state",
-    "ledgr_update_fast_pulse_context_helpers"
+    "ledgr_update_fast_pulse_context_helpers",
+    paste0("ledgr_fold_stage_", c("observe_settle", "decide", "plan", "apply", "commit")),
+    "ledgr_fold_build_availability_pulse_plan",
+    "lean_stage_plan"
   )
   testthat::expect_length(intersect(retired, names(fns)), 0L)
-  testthat::expect_true("ledgr_fold_build_availability_pulse_plan" %in% names(fns))
+  testthat::expect_true("ledgr_plan_pulse" %in% names(fns))
 
   hot <- c(
     "ledgr_execute_fold",
-    "ledgr_fold_stage_observe_settle",
-    "ledgr_fold_stage_decide",
-    "ledgr_fold_stage_plan",
-    "ledgr_fold_stage_apply",
-    "ledgr_fold_stage_commit",
+    "ledgr_fold_envelope_plain",
+    paste0("ledgr_fold_envelope_plain/", c("p1_value", "p2_decide", "p3_plan", "p4_apply", "p5_commit", "e_advance")),
     "ledgr_pulse_context"
   )
+  testthat::expect_true(all(hot %in% names(fns)))
   mode_hits <- function(x) {
     grep(
       "availability_active|fast_context|dense_eligibility|bars_pulse_views|projection_pulse_views",
@@ -1594,14 +1700,13 @@ testthat::test_that("[WS4b D12d D13 successor] the fold has one substrate and on
     )
   }
   testthat::expect_length(mode_hits(fns[hot]), 0L)
-  changed <- fns["ledgr_fold_stage_commit"]
+  changed <- fns["ledgr_fold_envelope_plain/p5_commit"]
   changed[[1L]] <- ws4a_inject(
     changed[[1L]],
     "if (services$availability_active) NULL"
   )
   testthat::expect_length(mode_hits(changed), 1L)
 })
-
 # --- LDG-3166: typed plan batch ---------------------------------------------
 
 # Fixed-basket and declared-session snapshots of AAA and BBB over five
@@ -1634,12 +1739,12 @@ ws4a_3166_fixture <- function(avail) {
     cost_model = ledgr_cost_chain(ledgr_cost_spread_bps(7), ledgr_cost_fixed_fee(1.25), ledgr_cost_notional_bps_fee(3)), ...)
   list(snap = snap, exp = exp, params = list(plan = plan, days = format(as.Date(pulses))))
 }
-# Runs a dense audit-log run, a dense db_live run and an availability sweep.
+# Runs a dense durable run and an availability sweep (the db_live run left
+# with execution_mode at Cut 28: LDG-3286 R190, LR-12).
 ws4a_3166_runs <- function() {
   dense <- ws4a_3166_fixture(FALSE)
   withr::defer(ledgr_snapshot_close(dense$snap), envir = parent.frame())
   close(ledgr_run(dense$exp(), params = dense$params, run_id = "ws4a-3166-dense", seed = 1L))
-  close(ledgr_run(dense$exp(execution_mode = "db_live"), params = dense$params, run_id = "ws4a-3166-live", seed = 1L))
   avail <- ws4a_3166_fixture(TRUE)
   withr::defer(ledgr_snapshot_close(avail$snap), envir = parent.frame())
   ledgr_sweep(avail$exp(), ledgr_grid_named(a = list(strategy = avail$params)), seed = 1L)
@@ -1651,10 +1756,11 @@ ws4a_3166_runs <- function() {
 ws4a_3166_plan <- function(cash = 0) {
   ns <- ws4a_ns()
   view <- ns$ledgr_carrier_segments(4L, 4L, 5L)
-  ns$ledgr_fold_build_availability_pulse_plan(
+  # The one planner of the switched fold (Cut 28, LDG-3286 R189).
+  ns$ledgr_plan_pulse(
     context_pos = c(4L, 1L, 3L, 2L), target_qty = c(0, 2, 1, 1), position = c(5, 0, 0, 0),
     actionable_k = 1:4, member = rep(TRUE, 4L),
-    execution = list(exec_ts = 1704292200, has_next = TRUE, open = c(10, 10, NA, 10)),
+    exec_ts = 1704292200, next_open = c(10, 10, NA, 10),
     execution_view = list(member = c(TRUE, FALSE, TRUE, TRUE), restricted = c(FALSE, FALSE, FALSE, TRUE),
       reason_offset = view$offset, reason_count = view$count, reason_code = view$code),
     epoch_valid = TRUE,
@@ -1719,9 +1825,9 @@ testthat::test_that("[WS4a V-execution-view V-plan V-fill V-rejection U-3166] th
   for (name in names(controls)) testthat::expect_true(ws4a_refuses_plan(controls[[name]]), info = name)
   # A final-pulse plan: every row rejected without an opportunity (primary
   # final_pulse_no_execution, no price, no epoch); present values are refused.
-  final <- ws4a_ns()$ledgr_fold_build_availability_pulse_plan(
+  final <- ws4a_ns()$ledgr_plan_pulse(
     context_pos = c(4L, 1L, 3L, 2L), target_qty = c(0, 2, 1, 1), position = c(5, 0, 0, 0), actionable_k = 1:4,
-    member = rep(TRUE, 4L), execution = list(exec_ts = NA_real_, has_next = FALSE, open = rep(NA_real_, 4L)),
+    member = rep(TRUE, 4L), exec_ts = NA_real_, next_open = rep(NA_real_, 4L),
     execution_view = NULL, epoch_valid = TRUE, cost_resolver = ledgr_test_cost_resolver(), cash = 0,
     instrument_ids = c("A", "B", "C", "D"))
   testthat::expect_identical(final$rejection$primary, rep(1L, 4L))
@@ -1762,17 +1868,45 @@ testthat::test_that("[WS4a V-execution-view V-plan V-fill V-rejection U-3166] th
   testthat::expect_identical(ns$ledgr_carrier_execution_view(provider, 1704292200, "A")$reason_code, c(9L, 5L))
 })
 
+# The reconciliation of every scheduled skip pulse of a run (Cut 28,
+# LDG-3286 R147; seam seed v3 Section 7.2): the skip population is the fold's
+# p2_decide exits with a skip and p3_plan exits with no batch (S2); at P5's
+# exit, the pulse's reconciliation row (hd_recon[i, ]) and the fold cash.
+# Returns, per skip pulse, the expected cash and the fold cash.
+ws4a_f427_skips <- function(exp, params, run_id) {
+  rec <- ledgr_test_fold_probe(wrap = list(p2_decide = list(), p3_plan = list(),
+    p5_commit = list(observe = c("hd_recon", "cash"))))
+  close(ledgr_run(exp, params = params, run_id = run_id, seed = 1L))
+  ledgr_test_probe_check(rec, fired = c("p2_decide", "p3_plan", "p5_commit"))
+  pulses <- function(site, keep) {
+    ev <- Filter(keep, ledgr_test_probe_events(rec, site, "exit"))
+    vapply(ev, function(e) e$i, integer(1))
+  }
+  skipped <- intersect(pulses("p2_decide", function(e) isTRUE(e$value$skip)),
+    pulses("p3_plan", function(e) is.null(e$value$batch)))
+  p5 <- ledgr_test_probe_events(rec, "p5_commit", "exit")
+  p5 <- p5[vapply(p5, function(e) e$i %in% skipped, NA)]
+  list(n = length(skipped), expected = vapply(p5, function(e) e$observed$hd_recon[e$i, 6L], 0),
+    cash = vapply(p5, function(e) e$observed$cash, 0))
+}
+
 testthat::test_that("[WS4a F4.27 empty plan] skip plans plan nothing at the fold cash; empty plans declare no kind", {
-  ns <- ws4a_ns()
-  fold_state <- list(cash = 1234.5, positions = c(0, 2, 0))
-  skip_ok <- function(s) identical(s$batch$expected_final_cash, fold_state$cash) &&
-    identical(s$batch$economic_event_kinds, integer()) && length(s$batch$fill$k) == 0L && length(s$batch$rejection$k) == 0L
-  testthat::expect_true(skip_ok(ns$ledgr_fold_scheduled_skip_plan(fold_state, list(context_pos = c(2L, 3L)))))
-  # Control: a skip plan whose expected cash differs from the fold cash.
-  mutant <- ns$ledgr_fold_scheduled_skip_plan
-  body(mutant) <- str2lang(sub("expected_final_cash = fold_state$cash", "expected_final_cash = fold_state$cash + 1",
-    paste(deparse(body(mutant), width.cutoff = 500L), collapse = "\n"), fixed = TRUE))
-  testthat::expect_false(skip_ok(mutant(fold_state, list(context_pos = c(2L, 3L)))))
+  # A scheduled availability run that decides on Mondays only: its other
+  # pulses are skips, which plan nothing (no batch) and reconcile at the fold
+  # cash.
+  fx <- ws4a_3166_fixture(TRUE)
+  on.exit(ledgr_snapshot_close(fx$snap), add = TRUE)
+  exp <- fx$exp(schedule = ledgr_schedule_weekday("monday"))
+  skip_ok <- function(s) s$n > 0L && length(s$expected) == s$n && identical(s$expected, s$cash)
+  testthat::expect_true(skip_ok(ws4a_f427_skips(exp, fx$params, "f427")))
+  # Control: a skip pulse whose expected cash differs from the fold cash.
+  mutant <- function() {
+    ledgr_test_mutate("ledgr_fold_envelope_plain", replace = list(list(where = "p5_commit",
+      old = quote(expected <- if (is.null(batch)) cash else batch$expected_final_cash),
+      new = quote(expected <- if (is.null(batch)) cash + 1 else batch$expected_final_cash))))
+    ws4a_f427_skips(exp, fx$params, "f427-mutant")
+  }
+  testthat::expect_false(skip_ok(mutant()))
   # An empty production plan (no actionable ordinal) declares no kind; the
   # constructor refuses an empty plan declaring FILL.
   empty <- ws4b_test_build_pulse_plan(1L, 0, 0, integer(), 1L, TRUE, 1704292200, TRUE,
@@ -1781,14 +1915,13 @@ testthat::test_that("[WS4a F4.27 empty plan] skip plans plan nothing at the fold
   testthat::expect_true(ws4a_refuses_plan(utils::modifyList(empty, list(economic_event_kinds = 1L)),
     list(context_pos = 1L, actionable_k = integer()), 1L))
 })
-
 testthat::test_that("[WS4a 3166 precedence] batched planning refuses in the base order", {
   ns <- ws4a_ns()
   # An invalid epoch is a sub-second one, as E flags it.
   short <- function(order, epoch_valid = TRUE, open = c(10, 10)) {
-    ns$ledgr_fold_build_availability_pulse_plan(
+    ns$ledgr_plan_pulse(
       context_pos = order, target_qty = c(-1, -2), position = c(0, 0), actionable_k = 1:2, member = c(TRUE, TRUE),
-      execution = list(exec_ts = if (epoch_valid) 1704292200 else 1704292200.25, has_next = TRUE, open = open),
+      exec_ts = if (epoch_valid) 1704292200 else 1704292200.25, next_open = open,
       execution_view = list(member = c(TRUE, TRUE), restricted = c(FALSE, FALSE), reason_offset = c(0L, 0L),
         reason_count = c(0L, 0L), reason_code = integer()),
       epoch_valid = epoch_valid, cost_resolver = ledgr_test_cost_resolver(), cash = 100, instrument_ids = c("A", "B"))
@@ -1809,10 +1942,14 @@ testthat::test_that("[WS4a 3166 precedence] batched planning refuses in the base
 # callback; the only loops are the identified ones below (the affordability
 # scan, the cost-step loop and the per-target final-bar warning), and none of
 # them builds a list.
-ws4a_d1_planners <- c("ledgr_fold_stage_plan", "ledgr_fold_build_availability_pulse_plan",
-  "ledgr_plan_affordability", "ledgr_plan_groups", "ledgr_plan_resolve", "ledgr_plan_side", "ledgr_carrier_segments",
-  "ledgr_carrier_segment_rows", "ledgr_carrier_execution_view", "ledgr_cost_model_resolve", "ledgr_fill_publication_deltas",
-  "ledgr_plan_refuse_first", "ledgr_plan_refuse_inputs")
+# Cut 28 (LDG-3286 R149): P3 is the envelope's p3_plan and the planner is
+# ledgr_plan_pulse with its plan.R helpers (name map); the merged batch
+# resolve is ledgr_cost_model_resolve; ledgr_plan_resolve and the old P3 seat
+# left the package.
+ws4a_d1_planners <- c("ledgr_fold_envelope_plain/p3_plan", "ledgr_plan_pulse", "ledgr_plan_result",
+  "ledgr_plan_affordability", "ledgr_plan_groups", "ledgr_plan_segments", "ledgr_plan_segment_rows",
+  "ledgr_plan_side", "ledgr_carrier_segments", "ledgr_carrier_segment_rows", "ledgr_carrier_execution_view",
+  "ledgr_cost_model_resolve", "ledgr_fill_publication_deltas", "ledgr_plan_refuse_first", "ledgr_plan_refuse_inputs")
 ws4a_d1_loops <- c(
   ledgr_plan_refuse_first = "for (j in seq_along(fails))",
   ledgr_plan_affordability = "for (idx in priority)",
@@ -1851,33 +1988,41 @@ testthat::test_that("[WS4a D1 planners] no per-fill list, S3 object or timestamp
     bad[[nm]] <- ws4a_inject(bad[[nm]], stmt)
     ws4a_d1_hits(bad)
   }
-  testthat::expect_gt(length(inject("ledgr_fold_build_availability_pulse_plan", "rows <- vector(\"list\", n)")), 0L)
-  testthat::expect_gt(length(inject("ledgr_fold_build_availability_pulse_plan", "ts <- as.POSIXct(exec_ts, tz = \"UTC\")")), 0L)
-  testthat::expect_gt(length(inject("ledgr_fold_build_availability_pulse_plan",
+  testthat::expect_gt(length(inject("ledgr_plan_pulse", "rows <- vector(\"list\", n)")), 0L)
+  testthat::expect_gt(length(inject("ledgr_plan_pulse", "ts <- as.POSIXct(exec_ts, tz = \"UTC\")")), 0L)
+  testthat::expect_gt(length(inject("ledgr_plan_pulse",
     "for (i in seq_len(n)) rows[[i]] <- list(k = k[[i]])")), 0L)
-  testthat::expect_gt(length(inject("ledgr_fold_build_availability_pulse_plan",
+  testthat::expect_gt(length(inject("ledgr_plan_pulse",
     "fill <- structure(list(qty = qty), class = \"ledgr_fill_intent\")")), 0L)
-  testthat::expect_gt(length(inject("ledgr_fold_build_availability_pulse_plan", "qty <- vapply(seq_len(n), function(i) qty[[i]], 0)")), 0L)
+  testthat::expect_gt(length(inject("ledgr_plan_pulse", "qty <- vapply(seq_len(n), function(i) qty[[i]], 0)")), 0L)
   # A list built inside the identified scan fails.
   testthat::expect_gt(length(inject("ledgr_plan_affordability", "for (idx in priority) seen <- list(idx)")), 0L)
   # P3 itself is in scope (ws13_checkpoint_review.md F4): a per-row callback there fails.
-  testthat::expect_gt(length(inject("ledgr_fold_stage_plan", "rows <- vapply(seq_along(fill$k), function(i) fill$qty[[i]], 0)")), 0L)
+  testthat::expect_gt(length(inject("ledgr_fold_envelope_plain/p3_plan", "rows <- vapply(seq_along(fill$k), function(i) fill$qty[[i]], 0)")), 0L)
 })
 
 # D3 for the LDG-3166 regions: the planners, P3's plan helpers, the
 # execution-view adapter and the publication input boundaries, with the
 # name-keyed predicate plus %in%. Census: the short-exposure refusal names its
 # instrument; the rest test dictionary tokens, codes or field names.
-ws4a_d3_3166_fns <- c("ledgr_fold_build_availability_pulse_plan", "ledgr_plan_affordability",
-  "ledgr_plan_groups", "ledgr_carrier_segments", "ledgr_carrier_segment_rows", "ledgr_carrier_execution_view",
-  "ledgr_cost_model_resolve", "ledgr_fill_publication_deltas", "ledgr_fold_plan_event_kinds", "ledgr_fold_scheduled_skip_plan",
-  "ledgr_fill_event_payload", "ledgr_write_fill_events", "ledgr_fill_input_check")
+# Cut 28 (LDG-3286 R150): the scan set through the name map. The old
+# availability planner and skip plan left with the old fold, and the durable
+# fill writer ledgr_write_fill_events with db_live (pulse plumbing Section 7,
+# LR-12), its census entry 'side %in% c(1L, -1L)' with it; P3's debug
+# execution-view field comparison left with the class (b) comparators.
+ws4a_d3_3166_fns <- c("ledgr_fold_envelope_plain/p3_plan", "ledgr_plan_pulse", "ledgr_plan_result",
+  "ledgr_plan_affordability", "ledgr_plan_groups", "ledgr_plan_segments", "ledgr_plan_segment_rows",
+  "ledgr_carrier_segments", "ledgr_carrier_segment_rows", "ledgr_carrier_execution_view",
+  "ledgr_cost_model_resolve", "ledgr_fill_publication_deltas", "ledgr_fold_plan_event_kinds",
+  "ledgr_fill_event_payload", "ledgr_fill_input_check")
 ws4a_d3_3166 <- c(
-  ledgr_fold_build_availability_pulse_plan = "stats::setNames(resulting[[i]], id)",
-  ledgr_fold_build_availability_pulse_plan = "stats::setNames(before[[i]], id)",
+  ledgr_plan_pulse = "stats::setNames(resulting[[i]], id)",
+  ledgr_plan_pulse = "stats::setNames(before[[i]], id)",
+  # The run-long radix ID permutation walked by the candidates' integer axis
+  # positions (positions matched to positions, not names).
+  ledgr_plan_affordability = "match(id_perm, axis_pos, 0L)",
   ledgr_carrier_execution_view = "match(unlist(tokens, use.names = FALSE), .ledgr_plan_reason_levels)",
   ledgr_fold_plan_event_kinds = "1L %in% kinds",
-  ledgr_write_fill_events = "side %in% c(1L, -1L)",
   ledgr_fill_input_check = "columns %in% names(fill)"
 )
 ws4a_d3_3166_found <- function(e) {
@@ -1902,18 +2047,21 @@ testthat::test_that("[WS4a D3 3166] the planners and publication inputs index by
     bad[[nm]] <- ws4a_inject(bad[[nm]], stmt)
     hits(bad)
   }
-  testthat::expect_gt(length(inject("ledgr_fold_build_availability_pulse_plan", "open <- execution$open[instrument_ids]")), 0L)
-  testthat::expect_gt(length(inject("ledgr_fold_build_availability_pulse_plan", "pos <- match(ids, rownames(execution$open))")), 0L)
+  testthat::expect_gt(length(inject("ledgr_plan_pulse", "open <- execution$open[instrument_ids]")), 0L)
+  testthat::expect_gt(length(inject("ledgr_plan_pulse", "pos <- match(ids, rownames(execution$open))")), 0L)
   testthat::expect_gt(length(inject("ledgr_fill_event_payload", "keep <- instrument_id %in% held")), 0L)
 })
 
 # D8: the fold and the sinks hold no fill-intent object and never recompute
 # publication effects: ledgr_fill_publication_deltas() is called by the
-# planners only.
-ws4a_d8_regions <- c("ledgr_fold_stage_plan", "ledgr_fold_stage_apply", "ledgr_fold_stage_commit", "ledgr_fold_scheduled_skip_plan",
+# planners only. Cut 28 (LDG-3286 R151): the regions are the fold's stages
+# (the envelope's p3_plan, p4_apply and p5_commit), the handler and sinks and
+# the block builders; the old stages, the skip plan, the durable writer
+# ledgr_write_fill_events and ledgr_write_fill_publication_row left with the
+# old fold and db_live (LR-12); the compiled wrapper stays (decision 10).
+ws4a_d8_regions <- c(paste0("ledgr_fold_envelope_plain/", c("p3_plan", "p4_apply", "p5_commit")),
   "ledgr_output_handler", "ledgr_output_sink_duckdb", "ledgr_output_sink_memory", "ledgr_fill_event_payload",
-  "ledgr_fill_leg_block", "ledgr_write_fill_events", "ledgr_write_fill_publication_row",
-  "ledgr_run_compiled_spot_fifo_batch")
+  "ledgr_fill_leg_block", "ledgr_run_compiled_spot_fifo_batch")
 ws4a_d8_hits <- function(fns) {
   intent <- c("ledgr_fill_intent", "ledgr_fill_none", "ledgr_fill_proposal", "ledgr_fill_context")
   unlist(lapply(names(fns), function(nm) {
@@ -1947,18 +2095,21 @@ testthat::test_that("[WS4a D8] no fill-intent object in the fold or sinks; effec
     bad[[nm]] <- ws4a_inject(bad[[nm]], stmt)
     ws4a_d8_hits(bad)
   }
+  # The writer and publication-row injections go to the handler and the
+  # durable sink that replaced those functions (Cut 28).
   testthat::expect_gt(length(inject("ledgr_fill_event_payload", "intent <- structure(list(), class = \"ledgr_fill_intent\")")), 0L)
-  testthat::expect_gt(length(inject("ledgr_write_fill_events", "fx <- ledgr_fill_publication_deltas(side, qty, fill_price, fee)")), 0L)
-  testthat::expect_gt(length(inject("ledgr_write_fill_events", "fx <- .ledgr_fill_publication_formula(side, qty, fill_price, fee)")), 0L)
-  testthat::expect_gt(length(inject("ledgr_write_fill_publication_row", "fx <- ledgr_fill_publication_deltas(side, qty, fill_price, fee)")), 0L)
+  testthat::expect_gt(length(inject("ledgr_output_handler", "fx <- ledgr_fill_publication_deltas(side, qty, fill_price, fee)")), 0L)
+  testthat::expect_gt(length(inject("ledgr_output_handler", "fx <- .ledgr_fill_publication_formula(side, qty, fill_price, fee)")), 0L)
+  testthat::expect_gt(length(inject("ledgr_output_sink_duckdb", "fx <- ledgr_fill_publication_deltas(side, qty, fill_price, fee)")), 0L)
   # Inline recomputation is caught even though it yields identical numbers.
   testthat::expect_gt(length(inject("ledgr_fill_event_payload", "cash_delta <- -(fill$qty[[i]] * fill$price[[i]] + fill$fee[[i]])")), 0L)
-  testthat::expect_gt(length(inject("ledgr_write_fill_events", "signed_qty <- -fill$qty[[i]]")), 0L)
+  testthat::expect_gt(length(inject("ledgr_output_handler", "signed_qty <- -fill$qty[[i]]")), 0L)
   testthat::expect_gt(length(inject("ledgr_run_compiled_spot_fifo_batch", "batch$cash_delta <- -(fills$qty * fills$price + fills$fee)")), 0L)
-  testthat::expect_gt(length(inject("ledgr_fold_stage_apply", "cash <- cash - fill$qty[[i]] * fill$price[[i]]")), 0L)
+  testthat::expect_gt(length(inject("ledgr_fold_envelope_plain/p4_apply", "cash <- cash - fill$qty[[i]] * fill$price[[i]]")), 0L)
 
-  # Runtime: every computation happens inside P3, at most once per P3 call,
-  # and covers every published fill, on durable, db_live and memory sinks.
+  # Runtime: every computation happens inside P3 (the fold's p3_plan, S2),
+  # at most once per P3 call, and covers every published fill, on the
+  # durable and memory paths (seam seed v3 Section 7.2).
   ns <- ws4a_ns()
   count <- function(recompute = FALSE, twice = FALSE) {
     n <- new.env()
@@ -1969,10 +2120,18 @@ testthat::test_that("[WS4a D8] no fill-intent object in the fold or sinks; effec
     n$rows <- 0L
     n$fills <- 0L
     deltas <- ns$ledgr_fill_publication_deltas
-    plan <- ns$ledgr_fold_stage_plan
-    payload <- ns$ledgr_fill_event_payload
-    writer <- ns$ledgr_write_fill_events
-    build <- ns$ledgr_fold_build_availability_pulse_plan
+    handler <- ns$ledgr_output_handler
+    plan <- ns$ledgr_plan_pulse
+    rec <- ledgr_test_fold_probe(wrap = list(p3_plan = list(
+      enter = function(ev) {
+        n$inside <- TRUE
+        n$here <- 0L
+      },
+      exit = function(ev, value) {
+        n$inside <- FALSE
+        n$fills <- n$fills + length(value$batch$fill$k)
+        value
+      })))
     testthat::local_mocked_bindings(
       ledgr_fill_publication_deltas = function(side, qty, fill_price, fee) {
         if (n$inside) {
@@ -1984,31 +2143,26 @@ testthat::test_that("[WS4a D8] no fill-intent object in the fold or sinks; effec
         }
         deltas(side, qty, fill_price, fee)
       },
-      ledgr_fold_stage_plan = function(...) {
-        n$inside <- TRUE
-        n$here <- 0L
-        on.exit(n$inside <- FALSE)
+      # Controls: the handler recomputing the effects when the terminal
+      # transfer hands it the fills; a planner computing them twice.
+      ledgr_output_handler = function(sink, ...) {
+        h <- handler(sink, ...)
+        write <- h$write_fill_events
+        h$write_fill_events <- function(fill, i, ...) {
+          if (recompute && length(i)) ns$ledgr_fill_publication_deltas(fill$side[i], fill$qty[i], fill$price[i], fill$fee[i])
+          write(fill, i, ...)
+        }
+        h
+      },
+      ledgr_plan_pulse = function(...) {
         out <- plan(...)
-        n$fills <- n$fills + length(out$batch$fill$k)
-        out
-      },
-      # Controls: a sink recomputing the effects; a planner computing twice.
-      ledgr_fill_event_payload = function(run_id, fill, i, ...) {
-        if (recompute && length(i)) ns$ledgr_fill_publication_deltas(fill$side[i], fill$qty[i], fill$price[i], fill$fee[i])
-        payload(run_id, fill, i, ...)
-      },
-      ledgr_write_fill_events = function(con, run_id, fill, i, ...) {
-        if (recompute && length(i)) ns$ledgr_fill_publication_deltas(fill$side[i], fill$qty[i], fill$price[i], fill$fee[i])
-        writer(con, run_id, fill, i, ...)
-      },
-      ledgr_fold_build_availability_pulse_plan = function(...) {
-        out <- build(...)
         if (twice) ns$ledgr_fill_publication_deltas(out$fill$side, out$fill$qty, out$fill$price, out$fill$fee)
         out
       },
       .package = "ledgr"
     )
     ws4a_3166_runs()
+    ledgr_test_probe_check(rec, fired = "p3_plan")
     as.list(n)
   }
   ok <- function(n) n$fills > 0L && n$outside == 0L && n$max_per_p3 == 1L && n$rows >= n$fills
@@ -2016,15 +2170,15 @@ testthat::test_that("[WS4a D8] no fill-intent object in the fold or sinks; effec
   testthat::expect_false(ok(count(recompute = TRUE)))
   testthat::expect_false(ok(count(twice = TRUE)))
 })
-
 testthat::test_that("[WS4a 2.5] reused effects equal both base formulas on every fill", {
   ns <- ws4a_ns()
   fills <- list()
-  plan <- ns$ledgr_fold_stage_plan
+  # P3's batch is the planner's return (Cut 28, LDG-3286 R152; S1).
+  plan <- ns$ledgr_plan_pulse
   testthat::local_mocked_bindings(
-    ledgr_fold_stage_plan = function(...) {
+    ledgr_plan_pulse = function(...) {
       out <- plan(...)
-      if (!is.null(out$batch) && length(out$batch$fill$k)) fills[[length(fills) + 1L]] <<- out$batch$fill
+      if (length(out$fill$k)) fills[[length(fills) + 1L]] <<- out$fill
       out
     },
     .package = "ledgr"
@@ -2086,33 +2240,33 @@ testthat::test_that("[WS4a D24] the execution view is called only from P3", {
   checker <- new.env(parent = baseenv())
   sys.source(file.path(root, "tools", "check-fold-phase-contract.R"), envir = checker)
   files <- list.files(file.path(root, "R"), "\\.R$", full.names = TRUE)
-  rx <- "ledgr_carrier_execution_view"
-  testthat::expect_length(grep(rx, checker$ledgr_fold_phase_source_findings(files), value = TRUE), 0L)
+  # Cut 28 (LDG-3286 R154): the rebuilt checker (LDG-3291 rows R044/R196)
+  # owns the execution view by P3, the envelope's p3_plan; a call from
+  # p4_apply in a fixture envelope is a finding.
+  rx <- "^service_owner:[^:]+:execution_view$"
+  findings <- checker$ledgr_fold_phase_source_findings(files)
+  testthat::expect_false(any(grepl("^(envelope|stage)_missing", findings)))
+  testthat::expect_length(grep(rx, findings, value = TRUE), 0L)
   fns <- ws4a_sources()
-  testthat::expect_true("ledgr_carrier_execution_view" %in% ws4a_heads(fns$ledgr_fold_stage_plan))
-  bad <- tempfile(fileext = ".R")
-  writeLines(c("ledgr_fold_stage_apply <-", deparse(ws4a_inject(fns$ledgr_fold_stage_apply,
-    "view <- ledgr_carrier_execution_view(services$availability_provider, 1, \"A\")"), width.cutoff = 500L)), bad)
-  testthat::expect_gt(length(grep(rx, checker$ledgr_fold_phase_source_findings(c(files, bad)), value = TRUE)), 0L)
+  testthat::expect_true("ledgr_carrier_execution_view" %in% ws4a_heads(fns[["ledgr_fold_envelope_plain/p3_plan"]]))
+  bad <- ws4a_envelope_fixture("p4_apply", "view <- ledgr_carrier_execution_view(provider, 1, \"A\")")
+  testthat::expect_identical(grep(rx, checker$ledgr_fold_phase_source_findings(c(files, bad)), value = TRUE),
+    "service_owner:ledgr_fold_envelope_plain/p4_apply:execution_view")
 })
 
 # --- LDG-3166 correction round 1 (ws13_checkpoint_review.md) ----------------
 
-# D8 production handoff: every published fill's cash and position effects are
-# P3's validated carried columns. The former +0.5 inconsistent-effect arm is
-# superseded by the typed-accounting boundary: an effect that disagrees with
-# quantity, price and fee must now refuse before publication. Paths: durable
-# and db_live dense runs, a canonical availability sweep and a compiled dense
-# sweep.
+# D8 production handoff: every published fill's cash effect is P3's carried
+# column. Cut 28 (LDG-3286 R155, R190; pulse plumbing Section 7): the paths
+# are a dense durable run, a compiled-selector dense sweep (which runs the R
+# lot kernel, LR-25) and a canonical availability sweep (db_live left with
+# LR-12). P3's carried effects are read, and in the routing control shifted,
+# at the fold's p3_plan exit (S2).
 ws4a_handoff <- function(wrong_effect = FALSE) {
   ns <- ws4a_ns()
   seen <- new.env()
   seen$carried <- list()
   seen$handlers <- list()
-  add <- function(fill) {
-    key <- seen$key
-    seen$carried[[key]] <- c(seen$carried[[key]], fill$cash_delta)
-  }
   shift <- function(plan) {
     if (wrong_effect && length(plan$fill$k)) {
       plan$fill$cash_delta <- plan$fill$cash_delta + 0.5
@@ -2120,13 +2274,16 @@ ws4a_handoff <- function(wrong_effect = FALSE) {
         plan$expected_final_cash <- plan$expected_final_cash + 0.5 * length(plan$fill$k)
       }
     }
-    add(plan$fill)
+    key <- seen$key
+    seen$carried[[key]] <- c(seen$carried[[key]], plan$fill$cash_delta)
     plan
   }
-  avail_plan <- ns$ledgr_fold_build_availability_pulse_plan
+  rec <- ledgr_test_fold_probe(wrap = list(p3_plan = list(exit = function(ev, value) {
+    if (!is.null(value$batch)) value$batch <- shift(value$batch)
+    value
+  })))
   handler <- ns$ledgr_output_handler
   testthat::local_mocked_bindings(
-    ledgr_fold_build_availability_pulse_plan = function(...) shift(avail_plan(...)),
     ledgr_output_handler = function(sink, ...) {
       seen$key <- sink$run_id
       h <- handler(sink, ...)
@@ -2138,11 +2295,11 @@ ws4a_handoff <- function(wrong_effect = FALSE) {
   dense <- ws4a_3166_fixture(FALSE)
   withr::defer(ledgr_snapshot_close(dense$snap))
   close(ledgr_run(dense$exp(), params = dense$params, run_id = "ws4a-handoff-dense", seed = 1L))
-  close(ledgr_run(dense$exp(execution_mode = "db_live"), params = dense$params, run_id = "ws4a-handoff-live", seed = 1L))
   ledgr_sweep(dense$exp(), ledgr_grid_named(c = list(strategy = dense$params)), seed = 1L, compiled_accounting_model = "spot_fifo")
   avail <- ws4a_3166_fixture(TRUE)
   withr::defer(ledgr_snapshot_close(avail$snap))
   ledgr_sweep(avail$exp(), ledgr_grid_named(a = list(strategy = avail$params)), seed = 1L)
+  ledgr_test_probe_check(rec, fired = "p3_plan")
   opened <- ledgr_test_open_duckdb(dense$snap$db_path)
   rows <- DBI::dbGetQuery(opened$con, paste("SELECT run_id, cash_delta FROM ledger_events",
     "WHERE event_type = 'FILL' ORDER BY run_id, event_seq"))
@@ -2153,23 +2310,30 @@ ws4a_handoff <- function(wrong_effect = FALSE) {
     published[[key]] <- events$cash_delta[events$event_type == "FILL"]
   }
   keys <- names(seen$carried)
-  list(keys = keys, same = vapply(keys, function(k) identical(unname(published[[k]]), seen$carried[[k]]), logical(1)))
+  list(keys = keys, carried = seen$carried,
+    same = vapply(keys, function(k) identical(unname(published[[k]]), seen$carried[[k]]), logical(1)))
 }
 
 testthat::test_that("[WS4a D8 handoff] durable, db_live, memory and compiled publication publish P3's carried effects", {
   clean <- ws4a_handoff()
-  # Four paths, each with fills: dense durable, dense db_live, compiled dense
+  # Three paths, each with fills: dense durable, compiled-selector dense
   # sweep candidate, canonical availability sweep candidate.
-  testthat::expect_length(clean$keys, 4L)
+  testthat::expect_length(clean$keys, 3L)
+  testthat::expect_true(all(lengths(clean$carried) > 0L))
   testthat::expect_true(all(clean$same))
-  # The accepted typed boundary supersedes the old inconsistent-effect
-  # transport arm. Removing formula validation makes this mutation run.
-  testthat::expect_error(
-    ws4a_handoff(wrong_effect = TRUE),
-    class = "ledgr_invalid_ledger_meta"
-  )
+  # The routing control: a finite wrong effect carried out of P3. With debug
+  # on the typed-accounting check refuses it before publication; in
+  # production that check is debug-only (pulse plumbing R4; LR-26 keeps the
+  # non-finite refusal), and publication still routes P3's carried values.
+  if (get(".ledgr_debug", envir = asNamespace("ledgr"))) {
+    testthat::expect_error(ws4a_handoff(wrong_effect = TRUE), class = "ledgr_invalid_ledger_meta")
+  } else {
+    shifted <- ws4a_handoff(wrong_effect = TRUE)
+    testthat::expect_identical(shifted$keys, clean$keys)
+    testthat::expect_true(all(shifted$same))
+    testthat::expect_false(identical(shifted$carried, clean$carried))
+  }
 })
-
 # F1 successor: Workstream 14 deleted the dense planner. Its inherited
 # multi-error controls now pin the one canonical planner's order.
 testthat::test_that("[WS4b F1 canonical refusals] the planner refuses with the canonical class, message and order", {
@@ -2187,8 +2351,8 @@ testthat::test_that("[WS4b F1 canonical refusals] the planner refuses with the c
   overflow <- ns$ledgr_cost_resolver_from_model(ledgr_cost_chain(ledgr_cost_fixed_fee(1e308), ledgr_cost_notional_bps_fee(1e308)))
   avail <- function(position, target, open = c(10, 10), sub = FALSE, cost = ledgr_test_cost_resolver()) {
     ts <- t1 + if (sub) 0.25 else 0
-    ns$ledgr_fold_build_availability_pulse_plan(1:2, target, position, 1:2, c(TRUE, TRUE),
-      list(exec_ts = ts, has_next = TRUE, open = open),
+    ns$ledgr_plan_pulse(1:2, target, position, 1:2, c(TRUE, TRUE),
+      ts, open,
       list(member = c(TRUE, TRUE), restricted = c(FALSE, FALSE), reason_offset = c(0L, 0L), reason_count = c(0L, 0L),
         reason_code = integer()), ns$ledgr_plan_epoch_valid(ts), cost, 1000, c("A", "B"))
   }
@@ -2234,16 +2398,20 @@ testthat::test_that("[WS4b F1 arithmetic NaN] typed plan validation keeps accoun
 # The publication path: P4 and its candidate, the block, leg and routed
 # metadata builders, the leg-fee split, the result-buffer writer, and the
 # handler and sink closures that publish fills, keyed "<function>/<assigned
-# name>" for a closure (two definitions of one name are joined).
-ws4a_pub_fns <- c("ledgr_fold_stage_apply", "ledgr_fold_fill_candidate", "ledgr_fill_event_payload",
-  "ledgr_fill_leg_block", "ledgr_fill_leg_fees", "ledgr_fill_row_buffer_add_many",
-  "ledgr_write_fill_publication_row")
+# name>" for a closure (two definitions of one name are joined). Cut 28
+# (LDG-3286 R158, R159): P4 is the envelope's p4_apply with the refusal
+# path's bisection ledgr_lot_first_failure; the terminal transfer (the
+# envelope's loop_publish, ledgr_facts_emit and ledgr_facts_emit_ca)
+# publishes after the loop; ledgr_write_fill_publication_row and
+# sink$write_fill_live left with db_live (LR-12).
+ws4a_pub_fns <- c("ledgr_fold_envelope_plain/p4_apply", "ledgr_lot_first_failure",
+  "ledgr_fold_envelope_plain/loop_publish", "ledgr_facts_emit", "ledgr_facts_emit_ca", "ledgr_fill_event_payload",
+  "ledgr_fill_leg_block", "ledgr_fill_leg_fees", "ledgr_fill_row_buffer_add_many")
 ws4a_pub_closures <- c(
   ledgr_output_handler = "stage_fill_block", ledgr_output_handler = "handler$write_fill_events",
   ledgr_output_handler = "handler$flush_pulse_events", ledgr_output_handler = "handler$record_accounting_fact",
   ledgr_output_handler = "handler$append_event_rows", ledgr_output_sink_memory = "sink$stage_legs",
-  ledgr_output_sink_memory = "add_legs", ledgr_output_sink_memory = "sink$flush_legs",
-  ledgr_output_sink_duckdb = "sink$write_fill_live"
+  ledgr_output_sink_memory = "add_legs", ledgr_output_sink_memory = "sink$flush_legs"
 )
 ws4a_publication <- function(fns) {
   out <- fns[ws4a_pub_fns]
@@ -2269,25 +2437,38 @@ ws4a_inject_into <- function(fns, nm, stmt) {
 # conversions (epochs validated once per block, POSIXct where a buffer is
 # written); the routed metadata (one list per row, its JSON and the non-fill
 # rows' parsed metadata; WS7/WS8); field-name loops over a block's fixed
-# columns; db_live's one INSERT per fill; the refusal path's bisection.
+# columns; the refusal path's bisection. Cut 28 (LDG-3286 R158; approved
+# 2026-11-27, re-derived on LDG-3290's terminal code): the terminal transfer
+# works per batch of at most `bound` rows, never per fill: the batch ranges
+# (pieces()), the explicit and implicit blocks cut column by column with
+# lapply(), each implicit batch's row count, the completion row's two
+# epochs, and one applied-columns list per fill batch. db_live's per-fill
+# INSERT and the durable publication-row writer left with LR-12.
+# The handler's write_fill_events and append_event_rows conversions, the
+# payload's vapply and ledgr_fill_meta_rows (absent) no longer occur in the
+# switched code and leave the list.
 ws4a_d1_pub_allowed <- c(
   ledgr_fill_event_payload = ".POSIXct", "ledgr_output_handler/handler$flush_pulse_events" = ".POSIXct",
-  "ledgr_output_handler/handler$write_fill_events" = ".POSIXct",
-  "ledgr_output_handler/handler$write_fill_events" = "as.POSIXct",
-  ledgr_write_fill_publication_row = ".POSIXct", ledgr_write_fill_publication_row = "as.POSIXct",
-  ledgr_write_fill_publication_row = "lapply", ledgr_write_fill_publication_row = "structure",
-  ledgr_fill_row_buffer_add_many = "as.POSIXct", ledgr_fill_meta_rows = "Map", ledgr_fill_meta_rows = "list",
-  ledgr_fill_event_payload = "vapply", "ledgr_output_handler/handler$append_event_rows" = "lapply",
-  "ledgr_output_handler/handler$append_event_rows" = "vapply",
-  "ledgr_output_sink_duckdb/sink$write_fill_live" = "structure"
+  ledgr_fill_row_buffer_add_many = "as.POSIXct",
+  "ledgr_fold_envelope_plain/loop_publish" = "lapply", "ledgr_fold_envelope_plain/loop_publish" = "list",
+  "ledgr_fold_envelope_plain/loop_publish" = ".POSIXct", ledgr_facts_emit = "list"
 )
 ws4a_d1_pub_loops <- c(
-  ledgr_fold_fill_candidate = "while (failed - ok > 1L)",
+  ledgr_lot_first_failure = "while (failed - ok > 1L)",
   "ledgr_output_handler/stage_fill_block" = "for (name in setdiff(names(block), c(\"status\", \"next_event_seq\")))",
   "ledgr_output_handler/handler$flush_pulse_events" = "for (name in setdiff(ledgr_output_event_columns, \"ts_utc\"))",
   "ledgr_output_sink_memory/sink$stage_legs" = "for (name in names(legs))",
   "ledgr_output_handler/handler$append_event_rows" = "for (name in ledgr_output_event_columns)",
-  "ledgr_output_sink_duckdb/sink$write_fill_live" = "for (k in seq_along(publication$event_seq))"
+  # P4 grows its fill record by doubling; the terminal
+  # transfer loops over pulse ranges, batches and contiguous event-sequence
+  # runs.
+  "ledgr_fold_envelope_plain/p4_apply" = "while (nf + n_fill > fcap)",
+  "ledgr_fold_envelope_plain/loop_publish" = "while (a <= lay$np)",
+  "ledgr_fold_envelope_plain/loop_publish" = "for (r in pieces(length(ex$explicit$diagnostic_seq)))",
+  "ledgr_fold_envelope_plain/loop_publish" = "for (r in pieces(if (is.null(imp)) 0L else imp$n))",
+  ledgr_facts_emit = "for (r in split(seq_along(fr), cumsum(c(TRUE, diff(ev) != 1L))))",
+  ledgr_facts_emit = "for (s in seq.int(1L, length(r), by = bound))",
+  ledgr_facts_emit_ca = "while (cur <= last)"
 )
 ws4a_d1_pub_hits <- function(fns) {
   banned <- c("structure", "class<-", "oldClass<-", "as.POSIXct", ".POSIXct", "as.POSIXlt", "strptime",
@@ -2323,7 +2504,7 @@ testthat::test_that("[WS4a D1 publication] P4 and publication build no per-fill 
   testthat::expect_true(hit("ledgr_fill_event_payload", "res <- structure(list(), class = \"ledgr_ledger_write_result\")"))
   testthat::expect_true(hit("ledgr_output_handler/handler$flush_pulse_events", "cash <- vapply(staged, `[[`, numeric(1), \"cash_delta\")"))
   testthat::expect_true(hit("ledgr_output_handler/handler$record_accounting_fact", "ts <- as.POSIXct(block$ts_utc, tz = \"UTC\")"))
-  testthat::expect_true(hit("ledgr_fold_stage_apply", paste("for (i in seq_along(fill$k)) lot_res <- ledgr_lot_fill(",
+  testthat::expect_true(hit("ledgr_fold_envelope_plain/p4_apply", paste("for (i in seq_along(fill$k)) lot_res <- ledgr_lot_fill(",
     "fold_state$lot_state, fill$pos[[i]], fill$side[[i]], fill$qty[[i]], fill$price[[i]], fill$fee[[i]])")))
 })
 
@@ -2335,7 +2516,25 @@ ws4a_d9_allowed <- c(
   "diagnostic_parts <- vector(\"list\", 64L)",
   "diagnostic_parts <<- c(diagnostic_parts, vector(\"list\", length(diagnostic_parts)))",
   "lapply(ledgr_output_event_columns, function(name) cols[[name]][keep])",
-  "lapply(ledgr_output_event_columns, function(name) cols[[name]][idx])"
+  "lapply(ledgr_output_event_columns, function(name) cols[[name]][idx])",
+  # The terminal transfer's batch-level sites (Cut 28, LDG-3286 R231, judged on
+  # LDG-3290's terminal code by R158's rule): the envelope's loop_publish cuts
+  # its pulse ranges into pieces of at most `bound` rows, loops over those
+  # ranges and pieces, and cuts each explicit and implicit block column by
+  # column per piece; never per fill.
+  "lapply(seq.int(1L, m, by = bound), function(s) seq.int(s, min(m, s + bound - 1L)))",
+  "while (a <= lay$np) {     b <- max(a, findInterval(cs[[a]] - lay$rows[[a]] + bound, cs, checkSorted = FALSE, checkNA = FALSE))     ex <- loop_expand(a, b, lay, carry)     carry <- ex$carry     cur <- ledgr_facts_emit(output_handler, fl, ids, ex$fill_rows, ca, cur, bound, tick)     for (r in pieces(length(ex$explicit$diagnostic_seq))) {         tick()         writer$append_block(lapply(ex$explicit, `[`, r))     }     imp <- ex$implicit     for (r in pieces(if (is.null(imp))          0L     else imp$n)) {         tick()         writer$append_implicit(c(list(n = length(r)), lapply(imp[names(imp) != \"n\"], `[`, r)))     }     a <- b + 1L }",
+  "lapply(ex$explicit, `[`, r)",
+  "for (r in pieces(if (is.null(imp)) 0L else imp$n)) {     tick()     writer$append_implicit(c(list(n = length(r)), lapply(imp[names(imp) != \"n\"], `[`, r))) }",
+  "lapply(imp[names(imp) != \"n\"], `[`, r)",
+  # ledgr_facts_emit's three per-run sites (Cut 28 amendment_ws49 (7), LDG-3286
+  # row R231, D9): it splits the run's accepted fills into runs of consecutive
+  # event sequences and writes each run in pieces of at most `bound` rows. A
+  # run of fills is broken only by a corporate-action posting, so the lists
+  # are bounded by postings, not fills (R158's D1 allowances admit them).
+  "for (r in split(seq_along(fr), cumsum(c(TRUE, diff(ev) != 1L)))) {     cur <- ledgr_facts_emit_ca(h, ca, cur, ev[[r[[1L]]]], bound, tick)     for (s in seq.int(1L, length(r), by = bound)) {         tick()         rows <- fr[r[seq.int(s, min(length(r), s + bound - 1L))]]         block <- h$write_fill_events(fill = fl, i = rows, instrument_id = ids[fl$pos[rows]], event_seq = fl$evseq[[rows[[1L]]]], use_transaction = FALSE)         if (is.function(h$record_accounting_fact)) {             h$record_accounting_fact(block = block, applied = list(close_qty = fl$close_qty[rows], open_qty = fl$open_qty[rows], realized_close = fl$realized_close[rows]))         }         h$flush_pulse_events()         if (h$pending_event_count() > 0L)              h$flush_pending()     } }",
+  "split(seq_along(fr), cumsum(c(TRUE, diff(ev) != 1L)))",
+  "for (s in seq.int(1L, length(r), by = bound)) {     tick()     rows <- fr[r[seq.int(s, min(length(r), s + bound - 1L))]]     block <- h$write_fill_events(fill = fl, i = rows, instrument_id = ids[fl$pos[rows]], event_seq = fl$evseq[[rows[[1L]]]], use_transaction = FALSE)     if (is.function(h$record_accounting_fact)) {         h$record_accounting_fact(block = block, applied = list(close_qty = fl$close_qty[rows], open_qty = fl$open_qty[rows], realized_close = fl$realized_close[rows]))     }     h$flush_pulse_events()     if (h$pending_event_count() > 0L)          h$flush_pending() }"
 )
 ws4a_d9_hits <- function(fns) {
   unlist(lapply(names(fns), function(nm) {
@@ -2381,8 +2580,11 @@ ws4a_d9_iterated <- function(e) {
 
 testthat::test_that("[WS4a D9] publication stages no per-fill or per-leg list; the routed metadata is retained", {
   fns <- ws4a_sources()
+  # The terminal transfer publishes since Cut 28 (LDG-3286 R231; LR-20, D3-A
+  # R7/R9): ledgr_facts_emit and the envelope's loop_publish join the five.
   examined <- c("ledgr_output_handler", "ledgr_output_sink_memory", "ledgr_output_sink_duckdb",
-    "ledgr_fill_event_payload", "ledgr_fill_leg_block")
+    "ledgr_fill_event_payload", "ledgr_fill_leg_block", "ledgr_facts_emit", "ledgr_fold_envelope_plain/loop_publish")
+  testthat::expect_true(all(examined %in% names(fns)))
   testthat::expect_length(ws4a_d9_hits(fns[examined]), 0L)
   # Typed accounting columns are atomic; no per-event metadata list remains.
   testthat::expect_false(any(vapply(ledgr:::ledgr_accounting_empty_columns(2L), is.list, FALSE)))
@@ -2415,9 +2617,11 @@ testthat::test_that("[WS4a D9] publication stages no per-fill or per-leg list; t
 # D3 for the LDG-3167 regions: P4, its candidate and the publication path,
 # with the name-keyed predicate plus %in%. Census: the field-name loops over
 # a block's own columns (names of fields, not instruments).
+# Cut 28 (LDG-3286 R159): ledgr_write_fill_publication_row left with db_live
+# (LR-12) and its two field-name entries with it; P4's ordinal match of the
+# explicit decision rows to the clean fills (approved 2026-11-27).
 ws4a_d3_3167 <- c(
-  "ledgr_write_fill_publication_row" = "publication[[name]]",
-  "ledgr_write_fill_publication_row" = "names(values) <- columns",
+  "ledgr_fold_envelope_plain/p4_apply" = "match(differs, clean_k, 0L)",
   "ledgr_output_handler/stage_fill_block" = "pending_fills[[name]]",
   "ledgr_output_handler/stage_fill_block" = "block[[name]]",
   "ledgr_output_handler/handler$flush_pulse_events" = "block[[name]]",
@@ -2442,7 +2646,7 @@ testthat::test_that("[WS4a D3 3167] P4 and publication index instruments by posi
   census <- unlist(lapply(unique(names(ws4a_d3_3167)), function(nm) paste(nm, unique(found(pub[[nm]])))))
   testthat::expect_setequal(census, paste(names(ws4a_d3_3167), ws4a_d3_3167))
   inject <- function(nm, stmt) hits(ws4a_inject_into(pub, nm, stmt))
-  testthat::expect_gt(length(inject("ledgr_fold_stage_apply", "net <- candidate$book$net_by_inst[instrument_id]")), 0L)
+  testthat::expect_gt(length(inject("ledgr_fold_envelope_plain/p4_apply", "net <- candidate$book$net_by_inst[instrument_id]")), 0L)
   testthat::expect_gt(length(inject("ledgr_fill_leg_block", "row <- match(block$instrument_id, names(applied$close_qty))")), 0L)
   testthat::expect_gt(length(inject("ledgr_output_handler/handler$record_accounting_fact", "keep <- block$instrument_id %in% held_ids")), 0L)
 })
@@ -2455,13 +2659,14 @@ ws4a_json_shapes <- function(e) {
   }, ""), collapse = "; "), ")")
   vapply(Filter(function(x) grepl("json|JSON", ws4a_head(x)), ws4a_calls(e)), shape, "")
 }
+# Cut 28 (LDG-3286 R160): the stages are the envelope's p1_value..p5_commit
+# and the refusal path's bisection. The stages encode one routed detail
+# themselves: P3's affordability stop. P1's valuation-stop detail and P2's
+# risk-gate detail are encoded in the fold-marks.R helpers the stages call;
+# P2's intent reason is stored raw and P5's reconciliation detail is encoded
+# at the terminal transfer (loop_expand).
 ws4a_d6_routed <- c(
-  ledgr_fold_stage_observe_settle = "ledgr_availability_detail_json(affected$details[[k]])",
-  ledgr_fold_stage_decide = "canonical_json(list(intent_reason))",
-  ledgr_fold_stage_decide = "canonical_json(list(risk_step))",
-  ledgr_fold_stage_plan = "canonical_json(list(cash_before,virtual_final_cash,recorded_final_cash))",
-  ledgr_fold_stage_commit = paste0("canonical_json(list(cash_before,virtual_final_cash,recorded_final_cash,intended_gross_exposure,",
-    "post_risk_gross_exposure,actual_gross_exposure,exposure_basis))")
+  "ledgr_fold_envelope_plain/p3_plan" = "canonical_json(list(cash_before,virtual_final_cash,recorded_final_cash))"
 )
 ws4a_d6_hits <- function(fns) {
   unlist(lapply(names(fns), function(nm) {
@@ -2474,14 +2679,16 @@ ws4a_d6_hits <- function(fns) {
 
 testthat::test_that("[WS4a D6] the fold stages encode JSON only at the routed sites; P4 encodes none", {
   fns <- ws4a_sources()
-  stages <- c(paste0("ledgr_fold_stage_", c("observe_settle", "decide", "plan", "apply", "commit")), "ledgr_fold_fill_candidate")
+  p <- function(stage) paste0("ledgr_fold_envelope_plain/", stage)
+  stages <- c(p(c("p1_value", "p2_decide", "p3_plan", "p4_apply", "p5_commit")), "ledgr_lot_first_failure")
+  testthat::expect_true(all(stages %in% names(fns)))
   testthat::expect_length(ws4a_d6_hits(fns[stages]), 0L)
-  testthat::expect_length(ws4a_json_shapes(fns$ledgr_fold_stage_apply), 0L)
+  testthat::expect_length(ws4a_json_shapes(fns[[p("p4_apply")]]), 0L)
   hit <- function(nm, stmt) length(ws4a_d6_hits(ws4a_inject_into(fns, nm, stmt))) > 0L
-  testthat::expect_true(hit("ledgr_fold_stage_apply", "encoded <- canonical_json(list(fee = fill$fee))"))
-  testthat::expect_true(hit("ledgr_fold_stage_plan", "canonical_json(list(intent_reason = x))"))
+  testthat::expect_true(hit(p("p4_apply"), "encoded <- canonical_json(list(fee = fill$fee))"))
+  testthat::expect_true(hit(p("p3_plan"), "canonical_json(list(intent_reason = x))"))
   testthat::expect_true(hit(
-    "ledgr_fold_stage_commit",
+    p("p5_commit"),
     "canonical_json(list(state_update = next_state))"
   ))
 })
@@ -2489,17 +2696,23 @@ testthat::test_that("[WS4a D6] the fold stages encode JSON only at the routed si
 # The published blocks and legs of the dense fixture: its durable run
 # (serialized metadata) and a memory sweep (legs, with the reversal's CLOSE
 # and OPEN legs). The final pulse's unfillable change warns, as it should.
+# Cut 28 (LDG-3286 R161; LR-20, D3-A R7/R9): the terminal transfer publishes
+# the committed fills after the loop in batches that span pulses; each
+# payload call is kept with its fill rows, their pulses and first sequence.
 ws4a_3167_capture <- function() {
   ns <- ws4a_ns()
   seen <- new.env()
   seen$blocks <- list()
+  seen$calls <- list()
   seen$legs <- list()
   payload <- ns$ledgr_fill_event_payload
   leg <- ns$ledgr_fill_leg_block
   testthat::local_mocked_bindings(
-    ledgr_fill_event_payload = function(...) {
-      out <- payload(...)
+    ledgr_fill_event_payload = function(run_id, fill, i, instrument_id, event_seq) {
+      out <- payload(run_id, fill, i, instrument_id, event_seq)
       seen$blocks[[length(seen$blocks) + 1L]] <- out
+      seen$calls[[length(seen$calls) + 1L]] <- list(run_id = run_id, fill = fill, i = i, instrument_id = instrument_id,
+        event_seq = event_seq, pulse = fill$pulse[i])
       out
     },
     ledgr_fill_leg_block = function(...) {
@@ -2525,14 +2738,34 @@ testthat::test_that("[WS4a V-publication V-leg U-3167] published blocks and legs
   refuses <- function(x, group) {
     inherits(tryCatch(ns$ledgr_carrier_new(x, group, NA_integer_), error = identity), "ledgr_internal_error")
   }
-  blocks <- Filter(function(b) identical(b$status, "WROTE"), got$blocks)
-  testthat::expect_gt(length(blocks), 3L)
+  wrote <- vapply(got$blocks, function(b) identical(b$status, "WROTE"), NA)
+  blocks <- got$blocks[wrote]
+  calls <- got$calls[wrote]
+  testthat::expect_gt(length(blocks), 0L)
   testthat::expect_true(all(vapply(blocks, ok, NA, group = "publication")))
   testthat::expect_true(all(vapply(got$legs, ok, NA, group = "leg")))
-  # Pulse one publishes both buys as one block. A direct typed lot operation
-  # supplies the two-leg reversal validator fixture now that public fixed
-  # baskets follow the canonical long-only target rule.
-  b <- blocks[[1L]]
+  # Committed ranges: per fold (the run and the sweep candidate), the
+  # published blocks hand each committed fill row once, in order, with
+  # consecutive sequences; each pulse's fills form one consecutive range.
+  folds <- split(seq_along(calls), vapply(calls, `[[`, "", "run_id"))
+  testthat::expect_length(folds, 2L)
+  for (f in folds) {
+    rows <- unlist(lapply(calls[f], `[[`, "i"))
+    seqs <- unlist(lapply(blocks[f], `[[`, "event_seq"))
+    pulses <- unlist(lapply(calls[f], `[[`, "pulse"))
+    testthat::expect_identical(rows, seq_along(rows))
+    testthat::expect_identical(seqs, seqs[[1L]] + seq_along(seqs) - 1L)
+    testthat::expect_false(is.unsorted(pulses))
+    for (p in unique(pulses)) testthat::expect_identical(diff(seqs[pulses == p]), rep(1L, sum(pulses == p) - 1L))
+  }
+  # Pulse one publishes both buys: its rows of the first batch, through the
+  # production payload builder. A direct typed lot operation supplies the
+  # two-leg reversal validator fixture now that public fixed baskets follow
+  # the canonical long-only target rule.
+  first <- calls[[1L]]
+  one <- first$pulse == first$pulse[[1L]]
+  b <- ns$ledgr_fill_event_payload(first$run_id, first$fill, first$i[one], first$instrument_id[one], first$event_seq)
+  testthat::expect_true(ok(b, "publication"))
   testthat::expect_identical(b$side, c("BUY", "BUY"))
   testthat::expect_false(anyNA(b$cash_delta))
   testthat::expect_false(anyNA(b$position_delta))
@@ -2582,9 +2815,13 @@ testthat::test_that("[WS4a V-publication V-leg U-3167] published blocks and legs
 
 # C13b (Synthesis 3.5): a failure while the candidate is computed leaves the
 # book, cash, positions, event_seq and the publication buffers exactly as
-# they were at P4 entry, on durable, db_live and memory sinks. Pulse one's
-# second row gets a NaN fee inside the batch's typed fill operation, a
-# genuine second-row lot refusal.
+# they were at P4 entry, on the durable and memory sinks. Pulse one's second
+# row gets a NaN fee inside the batch's typed fill operation, a genuine
+# second-row lot refusal. Cut 28 (LDG-3286 R162; seam seed v3 Section 7.2):
+# the NaN is injected through the merged ledgr_lot_fill (S1); the fold's
+# p4_apply (S2) freezes, at entry and in its calling error handler, the
+# fold-owned fields and the actual output handler's publication buffers and
+# durable ledger population; db_live left with LR-12.
 ws4a_buffers <- function(handler) {
   h <- environment(handler$flush_pulse_events)
   s <- environment(Filter(is.function, h$sink)[[1L]])
@@ -2593,28 +2830,29 @@ ws4a_buffers <- function(handler) {
     legs = s$pending_legs, inline = snapshot(s$inline_fills),
     ledger = if (!is.null(s$con)) DBI::dbGetQuery(s$con, "SELECT COUNT(*) AS n FROM ledger_events")$n)
 }
-ws4a_c13b <- function(apply_impl = NULL, paths = c("durable", "live", "memory")) {
+ws4a_c13b_fields <- c("book", "cash", "pos", "event_seq", "nf", "fl", "hd_fill_start", "hd_nfill", "hd_nrej", "rj", "nrj",
+  "position_facts", "last_executed")
+# P4's candidate calculation; a control runs just before it.
+ws4a_c13b_anchor <- quote(applied <- ledgr_lot_fill_checked(book, fill))
+ws4a_c13b <- function(control = NULL, paths = c("durable", "memory")) {
   ns <- ws4a_ns()
   seen <- new.env()
-  seen$pairs <- list()
+  seen$injected <- 0L
   lot_fill <- ns$ledgr_lot_fill
-  apply <- apply_impl %||% ns$ledgr_fold_stage_apply
   # Deep copies: a by-reference buffer write would otherwise reach both.
-  snap <- function(fs, services) {
-    unserialize(serialize(list(book = fs$lot_state, cash = fs$cash, positions = fs$positions,
-      event_seq = fs$event_seq, buffers = ws4a_buffers(services$output_handler)), NULL))
-  }
+  rec <- ledgr_test_fold_probe(
+    wrap = list(p4_apply = list(callbacks = list(
+      state = function(frame) unserialize(serialize(mget(ws4a_c13b_fields, envir = frame), NULL)),
+      buffers = function(frame) unserialize(serialize(ws4a_buffers(get("output_handler", envir = frame)), NULL))))),
+    replace = if (is.null(control)) list() else
+      list(list(id = "control", where = "p4_apply", old = ws4a_c13b_anchor, new = list(control, ws4a_c13b_anchor))))
   testthat::local_mocked_bindings(
     ledgr_lot_fill = function(book, pos, side, qty, price, fee = 0) {
-      if (length(pos) >= 2L) fee[[2L]] <- NaN
+      if (length(pos) >= 2L) {
+        fee[[2L]] <- NaN
+        seen$injected <- seen$injected + 1L
+      }
       lot_fill(book, pos, side, qty, price, fee)
-    },
-    ledgr_fold_stage_apply = function(fold_state, services, ...) {
-      before <- snap(fold_state, services)
-      withCallingHandlers(apply(fold_state, services, ...), error = function(e) {
-        seen$pairs[[length(seen$pairs) + 1L]] <- list(class = class(e)[[1L]], before = before,
-          after = snap(fold_state, services))
-      })
     },
     .package = "ledgr"
   )
@@ -2624,46 +2862,53 @@ ws4a_c13b <- function(apply_impl = NULL, paths = c("durable", "live", "memory"))
   if ("durable" %in% paths) {
     out$durable <- tryCatch(ledgr_run(dense$exp(), params = dense$params, run_id = "c13b-durable", seed = 1L), error = identity)
   }
-  if ("live" %in% paths) {
-    out$live <- tryCatch(ledgr_run(dense$exp(execution_mode = "db_live"), params = dense$params, run_id = "c13b-live",
-      seed = 1L), error = identity)
-  }
   if ("memory" %in% paths) {
     out$memory <- ledgr_sweep(dense$exp(), ledgr_grid_named(c = list(strategy = dense$params)), seed = 1L)
   }
-  c(out, list(pairs = seen$pairs))
+  ledgr_test_probe_check(rec, fired = c("p4_apply", if (!is.null(control)) "control"))
+  # One pair per P4 invocation that raised: its entry and error snapshots.
+  key <- function(ev) paste(ev$entry, ev$invocation)
+  enters <- ledgr_test_probe_events(rec, "p4_apply", "enter")
+  errors <- ledgr_test_probe_events(rec, "p4_apply", "error")
+  pairs <- lapply(errors, function(e) {
+    b <- enters[[match(key(e), vapply(enters, key, ""))]]
+    list(class = e$error$class[[1L]], before = b$callbacks, after = e$callbacks)
+  })
+  c(out, list(pairs = pairs, injected = seen$injected))
 }
-ws4a_unchanged <- function(pair) {
-  fields <- c("book", "cash", "positions", "event_seq", "buffers")
-  identical(pair$before[fields], pair$after[fields])
-}
+ws4a_unchanged <- function(pair, part = c("state", "buffers")) identical(pair$before[part], pair$after[part])
 
 testthat::test_that("[WS4a C13b] a candidate-calculation error leaves state and buffers unchanged", {
   got <- ws4a_c13b()
   testthat::expect_s3_class(got$durable, "ledgr_invalid_lot_fill")
-  testthat::expect_s3_class(got$live, "ledgr_invalid_lot_fill")
   testthat::expect_identical(got$memory$status, "FAILED")
   testthat::expect_identical(got$memory$error_class[[1L]], "ledgr_invalid_lot_fill")
-  testthat::expect_length(got$pairs, 3L)
-  testthat::expect_identical(vapply(got$pairs, `[[`, "", "class"), rep("ledgr_invalid_lot_fill", 3L))
+  testthat::expect_gt(got$injected, 0L)
+  testthat::expect_length(got$pairs, 2L)
+  testthat::expect_identical(vapply(got$pairs, `[[`, "", "class"), rep("ledgr_invalid_lot_fill", 2L))
   testthat::expect_true(all(vapply(got$pairs, ws4a_unchanged, NA)))
-  # Controls: installing or publishing row one before the candidate is
-  # computed (the per-fill order) changes the snapshot.
-  ns <- ws4a_ns()
-  fns <- ws4a_sources()
-  mutant <- function(stmt) eval(ws4a_inject(fns$ledgr_fold_stage_apply, stmt), ns)
-  f <- "plan$batch$fill"
-  installed <- mutant(sprintf(paste0("if (length(%1$s$k) > 1L) fold_state$lot_state <- ledgr_lot_fill(fold_state$lot_state,",
-    " %1$s$pos[1L], %1$s$side[1L], %1$s$qty[1L], %1$s$price[1L], %1$s$fee[1L])$book"), f))
-  published <- mutant(sprintf(paste0("if (length(%1$s$k) > 1L) services$output_handler$write_fill_events(%1$s, 1L,",
-    " services$instrument_ids[%1$s$pos[1L]], fold_state$event_seq)"), f))
-  for (impl in list(installed, published)) {
-    bad <- ws4a_c13b(impl, paths = "memory")
-    testthat::expect_identical(bad$memory$status, "FAILED")
-    testthat::expect_false(all(vapply(bad$pairs, ws4a_unchanged, NA)))
+  # Controls, each reaching the intended lot refusal: the book installed
+  # before the candidate is computed; row one published through the actual
+  # output handler before it; row one written to the fill record (fl, nf)
+  # before it. Each changes the snapshot it touches.
+  controls <- list(
+    state = quote(if (n_fill > 1L) book <<- ledgr_lot_fill(book, fill$pos[1L], fill$side[1L], fill$qty[1L],
+      fill$price[1L], fill$fee[1L])$book),
+    buffers = quote(if (n_fill > 1L) output_handler$write_fill_events(fill = fill, i = 1L,
+      instrument_id = ids[fill$pos[1L]], event_seq = event_seq)),
+    state = quote(if (n_fill > 1L) {
+      fl$qty[nf + 1L] <<- fill$qty[[1L]]
+      nf <<- nf + 1L
+    })
+  )
+  for (k in seq_along(controls)) {
+    bad <- ws4a_c13b(controls[[k]], paths = "memory")
+    testthat::expect_identical(bad$memory$status, "FAILED", info = k)
+    testthat::expect_identical(bad$memory$error_class[[1L]], "ledgr_invalid_lot_fill", info = k)
+    testthat::expect_length(bad$pairs, 1L)
+    testthat::expect_false(all(vapply(bad$pairs, ws4a_unchanged, NA, part = names(controls)[[k]])), info = k)
   }
 })
-
 # Refusal order (Synthesis 3.5 keeps classes, messages and precedence): a
 # batch refuses with its earliest failing fill, as one typed fill operation
 # per fill did; a fill's publication refusal precedes a later fill's lot
@@ -2683,9 +2928,13 @@ testthat::test_that("[WS4a 3167 precedence] a batch refuses in the per-fill orde
     }
     "none"
   }
+  # P4's candidate path (Cut 28, LDG-3286 R163): the batch through the merged
+  # kernel, then the refusal path's bisection to its first failing row.
   batched <- function(f) {
-    out <- ns$ledgr_fold_fill_candidate(book, f)
-    if (is.null(out$failed)) "none" else c(out$failed, condition(out$error))
+    out <- tryCatch(ns$ledgr_lot_fill(book, f$pos, f$side, f$qty, f$price, f$fee), error = identity)
+    if (!inherits(out, "error")) return("none")
+    out <- ns$ledgr_lot_first_failure(book, f, out)
+    c(out$row, condition(out$error))
   }
   applied <- c("ledgr_lot_state_invariant", "Invalid applied lot rows.")
   input <- c("ledgr_invalid_lot_fill", "Invalid fill input for lot accounting.")
@@ -2736,10 +2985,14 @@ testthat::test_that("[WS4a overflow refusal] a fill whose lot accounting overflo
     b
   }
   # The rows and book the kernel computes with the refusal taken away: the
-  # book reported corrupt and the applied-row check removed.
+  # book reported corrupt (no overflow refusal), and the merged kernel's own
+  # refusal of a non-finite applied row and its debug applied-row and book
+  # checks passed (Cut 28, LDG-3286 R164).
   unchecked <- function(b, ...) testthat::with_mocked_bindings(
     ledgr_lot_book_problem = function(...) "reported corrupt",
+    ledgr_state_invariant = function(message) invisible(NULL),
     ledgr_lot_applied = function(input, ...) list(...),
+    ledgr_lot_book_validate = function(book, ...) invisible(book),
     ns$ledgr_lot_fill(b, ...),
     .package = "ledgr"
   )
@@ -2796,9 +3049,12 @@ testthat::test_that("[WS4a overflow refusal] a fill whose lot accounting overflo
     input)
   testthat::expect_identical(condition(ns$ledgr_lot_fill(zero, 1:2, c(1L, 1L), c(1, 1e308), c(10, 10))), through)
   testthat::expect_identical(condition(ns$ledgr_lot_fill(zero, 2:1, c(1L, 1L), c(1e308, 1), c(10, 10))), input)
+  # P4's candidate path: the merged kernel, then the bisection (LDG-3286 R164).
   batch <- function(pos, qty, fee = c(0, 0)) {
-    out <- ns$ledgr_fold_fill_candidate(zero, list(k = 1:2, pos = pos, side = c(1L, 1L), qty = qty, price = c(10, 10), fee = fee))
-    c(out$failed, condition(stop(out$error)))
+    f <- list(k = 1:2, pos = pos, side = c(1L, 1L), qty = qty, price = c(10, 10), fee = fee)
+    out <- tryCatch(ns$ledgr_lot_fill(zero, f$pos, f$side, f$qty, f$price, f$fee), error = identity)
+    out <- ns$ledgr_lot_first_failure(zero, f, out)
+    c(out$row, condition(stop(out$error)))
   }
   testthat::expect_identical(batch(1:2, c(1, 1e308)), c("1", through))
   testthat::expect_identical(batch(2:1, c(1e308, 1)), c("1", input))
@@ -2872,25 +3128,10 @@ testthat::test_that("[WS4a valuation overflow] a non-finite valuation reaches th
   testthat::expect_identical(ws4a_public_ovf(TRUE, 10, long, list(S = 0)), list(run = input, sweep = input))
   # A fixed basket now follows the same canonical valuation rule.
   testthat::expect_identical(ws4a_public_ovf(FALSE, 1.9, long, list()), list(run = non_finite, sweep = non_finite))
-  # The derived valuation admits Inf and arithmetic NaN but never NA; the
-  # primitive cash, positions and marks stay finite (F4.15 as amended).
-  p <- ws4a_v201_groups()$decision_packet
-  edit <- function(...) utils::modifyList(p$x, list(...))
-  testthat::expect_null(ns$ledgr_carrier_problem(edit(positions_value = Inf), "decision_packet", p$n))
-  testthat::expect_null(ns$ledgr_carrier_problem(edit(positions_value = NaN), "decision_packet", p$n))
-  for (x in list(edit(positions_value = NA_real_), edit(cash = Inf), edit(position = replace(p$x$position, 1L, Inf)),
-    edit(mark = replace(p$x$mark, which(p$x$priced)[[1L]], Inf)))) {
-    testthat::expect_true(ws4a_refuses_group(x, "decision_packet", p$n))
-  }
-  # Control: the pre-amendment token refuses the derived Inf.
-  fields <- ns$.ledgr_carrier_fields
-  fields$decision_packet[["positions_value"]] <- "double:scalar:none"
-  testthat::with_mocked_bindings(
-    .ledgr_carrier_field_parts = lapply(fields, strsplit, split = ":", fixed = TRUE),
-    testthat::expect_identical(ws4a_public_ovf(TRUE, 10, long, list())$sweep,
-      c("ledgr_internal_error", "Invalid internal decision packet: `positions_value` contains a non-finite value.")),
-    .package = "ledgr"
-  )
+  # The decision-packet half (the captured P1 packet's derived valuation and
+  # the pre-amendment field-token control) retired at Cut 28 with the P1
+  # packet groups (LDG-3286 R165; LR-13, as [WS4a V-packet U-3165]); the
+  # overflow witnesses above stay (LDG-3276, LR-26).
 })
 
 # Cut 5 amendment_overflow on the compiled spot_fifo path (ws13_close_review.md
@@ -2902,25 +3143,11 @@ testthat::test_that("[WS4a compiled overflow] the compiled path refuses an overf
   input <- c("ledgr_invalid_lot_fill", "Invalid fill input for lot accounting.")
   cash <- ledgr_opening(cash = 1000)
   negative <- ledgr_opening(cash = 1000, positions = c(S = 1e308), cost_basis = c(S = -1))
-  appended <- 0L
-  handler <- ns$ledgr_output_handler
-  counted <- function(expr) testthat::with_mocked_bindings(
-    ledgr_output_handler = function(sink, ...) {
-      h <- handler(sink, ...)
-      append <- h$append_compiled_spot_batch
-      h$append_compiled_spot_batch <- function(batch) {
-        appended <<- appended + 1L
-        append(batch)
-      }
-      h
-    },
-    expr,
-    .package = "ledgr"
-  )
-  # Ordinary compiled fills are appended and unchanged.
-  testthat::expect_identical(counted(ws4a_public_ovf(FALSE, 10, cash, list(S = 5), compiled = TRUE))$sweep,
+  # LR-25 (Cut 28, LDG-3286 R166): the public spot_fifo path runs the R lot
+  # kernel, so the compiled append count retires, with the handler mock that
+  # attached it; the sweep result stays.
+  testthat::expect_identical(ws4a_public_ovf(FALSE, 10, cash, list(S = 5), compiled = TRUE)$sweep,
     c("DONE", "1000"))
-  testthat::expect_gt(appended, 0L)
   # Earliest-row precedence at the wrapper: row 1 overflows its opened basis,
   # row 2 has an infinite fee, which the native batch refuses with its own
   # input message. Row 1 refuses first, as in the canonical candidate;
@@ -2934,7 +3161,12 @@ testthat::test_that("[WS4a compiled overflow] the compiled path refuses an overf
     exec_ts = c(86400, 86400), cash_delta = -(qty * 10 + fee), position_delta = qty)
   wrapper <- function(f) condition(ns$ledgr_run_compiled_spot_fifo_batch("w", f, state, c("A", "B"), 1L))
   testthat::expect_identical(wrapper(fills(c(1e308, 1), c(0, Inf))), input[[2L]])
-  testthat::expect_identical(ns$ledgr_fold_fill_candidate(state$lot_state, fills(c(1e308, 1), c(0, Inf)))$failed, 1L)
+  # The canonical candidate (P4's path): the merged kernel, then the bisection.
+  canonical <- fills(c(1e308, 1), c(0, Inf))
+  refused <- tryCatch(ns$ledgr_lot_fill(state$lot_state, canonical$pos, canonical$side, canonical$qty, canonical$price,
+    canonical$fee), error = identity)
+  testthat::expect_s3_class(refused, "error")
+  testthat::expect_identical(ns$ledgr_lot_first_failure(state$lot_state, canonical, refused)$row, 1L)
   testthat::expect_identical(wrapper(fills(c(1, 1e308), c(Inf, 0))), "`fill_fee` must be finite >= 0.")
   testthat::expect_identical(wrapper(fills(c(1, 1e308), c(0, 0))), input[[2L]])
   testthat::expect_identical(wrapper(fills(c(1, 2), c(0, 0))), "none")
@@ -2957,41 +3189,21 @@ testthat::test_that("[WS4a compiled overflow] the compiled path refuses an overf
 # block is validated like a written one.
 testthat::test_that("[WS4a U-3168 U-3167 construction] staging segments and empty blocks are validated where built", {
   ns <- ws4a_ns()
-  state <- ns$ledgr_fold_state_new(cash = 100, positions = 0, lot_state = ns$ledgr_lot_book(1L),
-    pending_segments = ns$ledgr_fold_diagnostic_staging(4L))
-  ns$ledgr_fold_staging_add(state, list(n = 1L, instrument_id = "A", reason_code = "ok"), 86400)
-  testthat::expect_identical(state$pending_segments$n, 1L)
-  bad <- list(
-    na_reason = list(n = 1L, reason_code = NA_character_),
-    na_decision_time = list(n = 1L, reason_code = "ok", decision_ts_utc = NA_real_),
-    negative_mark_age = list(n = 1L, reason_code = "ok", mark_age = -1L)
-  )
-  for (name in names(bad)) {
-    testthat::expect_error(ns$ledgr_fold_staging_add(state, bad[[name]], 86400), class = "ledgr_internal_error",
-      info = name)
-    testthat::expect_identical(state$pending_segments$n, 1L, info = name)
-  }
-  # A typed empty segment passes and stages nothing.
-  ns$ledgr_fold_staging_add(state, list(n = 0L), 86400)
-  testthat::expect_identical(state$pending_segments$n, 1L)
-  # Control: the unvalidated row builder (the pre-correction final
-  # expression) stages the NA reason code.
-  raw <- ns$ledgr_fold_diagnostic_rows
-  b <- body(raw)
-  b[[length(b)]] <- quote(out)
-  body(raw) <- b
-  testthat::with_mocked_bindings(
-    ledgr_fold_diagnostic_rows = raw,
-    ns$ledgr_fold_staging_add(state, bad$na_reason, 86400),
-    .package = "ledgr"
-  )
-  testthat::expect_identical(state$pending_segments$n, 2L)
+  # The staging half (ledgr_fold_state_new, ledgr_fold_diagnostic_staging,
+  # ledgr_fold_staging_add and its row-builder control) retired at Cut 28 with
+  # the old fold's staging object (LDG-3286 R167; LR-17, D3-A R10: P5 or an
+  # E stop drains into owned in-memory records).
 
   # The empty publication: an event sequence of 0 is the argument refusal
   # (before: a NO_OP block with next_event_seq 0, which the publication
   # validator refuses); a numeric sequence is normalized to an integer.
-  testthat::expect_error(ns$ledgr_fill_event_payload("review", NULL, integer(), character(), 0L),
-    "`event_seq` must be an integer >= 1.", fixed = TRUE, class = "ledgr_invalid_args")
+  # Cut 28 amendment_ws49 (5), LDG-3286 row R167: the event-sequence check is
+  # an internal hand-off check, placed in debug (LR-18), so the refusal half
+  # runs only with debug on.
+  if (ns$.ledgr_debug) {
+    testthat::expect_error(ns$ledgr_fill_event_payload("review", NULL, integer(), character(), 0L),
+      "`event_seq` must be an integer >= 1.", fixed = TRUE, class = "ledgr_invalid_args")
+  }
   empty <- ns$ledgr_fill_event_payload("review", NULL, integer(), character(), 3)
   testthat::expect_identical(empty$status, "NO_OP")
   testthat::expect_identical(empty$next_event_seq, 3L)
@@ -3000,347 +3212,305 @@ testthat::test_that("[WS4a U-3168 U-3167 construction] staging segments and empt
   testthat::expect_false(is.null(ns$ledgr_carrier_problem(old, "publication", NA_integer_)))
 })
 
-# W1: the observed application order. Probes, in time order: the canonical
-# publication entry (1), the accounting-fact entry (2) and exit (3), and P4's
-# exit (4). Each step is first seen done at its own probe: the candidate book
-# at 1, the advanced sequence at 2, the legs at 3, positions and cash at 4.
-# A durable run has no leg method (probes 1 and 4). At the compiled append
-# entry the compiled lot state and next sequence are installed.
-ws4a_w1_order <- c("candidate_book_installed", "sequence_advanced", "legs_recorded", "positions_cash_installed")
-ws4a_w1 <- function(apply_impl = NULL) {
-  ns <- ws4a_ns()
-  w <- new.env()
-  w$orders <- list()
-  w$compiled <- list()
-  apply <- apply_impl %||% ns$ledgr_fold_stage_apply
-  candidate <- ns$ledgr_fold_fill_candidate
-  handler <- ns$ledgr_output_handler
-  probe <- function(k) {
-    fs <- w$fs
-    done <- c(candidate_book_installed = identical(fs$lot_state, w$cand$book),
-      sequence_advanced = identical(fs$event_seq, w$seq0 + length(w$fill$k)),
-      legs_recorded = isTRUE(w$legs), positions_cash_installed = !identical(fs$positions, w$pos0))
-    new <- done & is.na(w$first)
-    w$first[new] <- k
+# W1: the observed application order inside P4 (Cut 28, LDG-3286 R168; seam
+# seed v3 Sections 7.2 and 7.3; pulse plumbing R9 as amended, 'the order
+# inside P4'): P4 installs the successful book, writes the compact rows with
+# their leg columns, advances the event sequence, then installs the
+# lot-derived positions and the ordered cash. The fold's p4_apply (S2) is
+# marked after the candidate calculation (the baseline) and after each
+# install statement; at each mark the actual state is frozen, and each change
+# is first seen done at the mark that follows it in time. The fold records
+# the leg columns with every compact row on every path, so the old
+# handler-specific leg and no-leg branches have no successor; the compiled
+# arm left with LR-25.
+ws4a_w1_order <- c("book_installed", "rows_with_legs", "sequence_advanced", "positions_installed", "cash_installed")
+ws4a_w1_legs <- c("close_qty", "open_qty", "realized_close")
+ws4a_w1_stmt <- list(
+  candidate = quote(applied <- ledgr_lot_fill_checked(book, fill)),
+  book = quote(book <<- applied$book),
+  legs = quote(fl$realized_close[rows] <<- a$realized_close),
+  sequence = quote(event_seq <<- event_seq + n_fill),
+  positions = quote(pos[fill$pos] <<- book$net_by_inst[fill$pos]),
+  cash = quote(cash <<- ledgr_cash_scan(cash, fill$cash_delta)[[n_fill]])
+)
+# The frozen state at a mark (deep copies), read through P4's frame; at the
+# baseline also the candidate and the expected installed values.
+ws4a_w1_state <- function(frame) {
+  fl <- get("fl", envir = frame)
+  # P4's rows of this pulse (`rows`, once assigned; before that, after the
+  # current used count).
+  rows <- get0("rows", envir = frame, inherits = FALSE)
+  if (is.null(rows)) rows <- get("nf", envir = frame) + seq_len(get("n_fill", envir = frame))
+  s <- list(book = get("book", envir = frame), event_seq = get("event_seq", envir = frame),
+    pos = get("pos", envir = frame), cash = get("cash", envir = frame),
+    legs = lapply(fl[ws4a_w1_legs], `[`, rows))
+  applied <- get0("applied", envir = frame, inherits = FALSE)
+  if (!is.null(applied) && is.null(get0("a", envir = frame, inherits = FALSE))) {
+    fill <- get("fill", envir = frame)
+    s$expected <- list(book = applied$book, legs = applied$applied[ws4a_w1_legs],
+      event_seq = s$event_seq + length(fill$k), fill_pos = fill$pos,
+      cash = ledgr_cash_scan(s$cash, fill$cash_delta)[[length(fill$k)]])
   }
-  testthat::local_mocked_bindings(
-    ledgr_fold_fill_candidate = function(...) {
-      w$cand <- candidate(...)
-      w$cand
-    },
-    ledgr_fold_stage_apply = function(fold_state, services, observation, plan, ...) {
-      w$fs <- fold_state
-      w$fill <- plan$batch$fill
-      w$seq0 <- fold_state$event_seq
-      w$pos0 <- fold_state$positions
-      w$legs <- FALSE
-      w$first <- stats::setNames(rep(NA_integer_, 4L), ws4a_w1_order)
-      out <- apply(fold_state, services, observation, plan, ...)
-      if (length(w$fill$k) > 0L && !services$use_compiled_spot_fifo) {
-        probe(4L)
-        w$orders[[length(w$orders) + 1L]] <- w$first
-      }
-      out
-    },
-    ledgr_output_handler = function(sink, ...) {
-      h <- handler(sink, ...)
-      write <- h$write_fill_events
-      fact <- h$record_accounting_fact
-      append <- h$append_compiled_spot_batch
-      h$write_fill_events <- function(..., stage = TRUE) {
-        if (isTRUE(stage)) probe(1L)
-        write(..., stage = stage)
-      }
-      if (is.function(fact)) {
-        h$record_accounting_fact <- function(block, applied) {
-          probe(2L)
-          out <- fact(block, applied)
-          w$legs <- TRUE
-          probe(3L)
-          out
-        }
-      }
-      if (is.function(append)) {
-        h$append_compiled_spot_batch <- function(batch) {
-          w$compiled[[length(w$compiled) + 1L]] <- c(compiled_lot_state_installed = identical(w$fs$lot_state, batch$lot_state),
-            next_sequence_installed = identical(w$fs$event_seq, batch$next_event_seq))
-          append(batch)
-        }
-      }
-      h
-    },
-    .package = "ledgr"
-  )
+  unserialize(serialize(s, NULL))
+}
+# Runs the fixture's durable run and memory sweep under the probe with the
+# given P4 edits; returns, per P4 invocation with fills, the time-ordered
+# mark at which each change is first seen done.
+ws4a_w1 <- function(replace = list()) {
+  marks <- lapply(names(ws4a_w1_stmt), function(nm) list(id = paste0("w1_", nm), where = "p4_apply",
+    after = ws4a_w1_stmt[[nm]], callbacks = list(state = ws4a_w1_state)))
+  rec <- ledgr_test_fold_probe(replace = replace, mark = marks)
   dense <- ws4a_3166_fixture(FALSE)
   on.exit(ledgr_snapshot_close(dense$snap), add = TRUE)
-  suppressWarnings({
+  error <- tryCatch(suppressWarnings({
     close(ledgr_run(dense$exp(), params = dense$params, run_id = "w1-durable", seed = 1L))
     ledgr_sweep(dense$exp(), ledgr_grid_named(c = list(strategy = dense$params)), seed = 1L)
-    ledgr_sweep(dense$exp(), ledgr_grid_named(c = list(strategy = dense$params)), seed = 1L,
-      compiled_accounting_model = "spot_fifo")
+    NULL
+  }), error = identity)
+  ledgr_test_probe_check(rec, fired = c(vapply(marks, `[[`, "", "id"), names(replace)))
+  events <- ledgr_test_probe_events(rec, phase = "mark")
+  key <- vapply(events, function(ev) paste(ev$entry, ev$invocation), "")
+  firsts <- lapply(split(events, factor(key, unique(key))), function(evs) {
+    b <- evs[[1L]]$callbacks$state
+    e <- b$expected
+    done <- function(s) c(book_installed = identical(s$book, e$book), rows_with_legs = identical(unname(s$legs), unname(e$legs)),
+      sequence_advanced = identical(s$event_seq, e$event_seq),
+      positions_installed = identical(s$pos[e$fill_pos], e$book$net_by_inst[e$fill_pos]),
+      cash_installed = identical(s$cash, e$cash))
+    first <- stats::setNames(rep(NA_integer_, length(ws4a_w1_order)), ws4a_w1_order)
+    for (k in seq_along(evs)[-1L]) {
+      d <- done(evs[[k]]$callbacks$state)
+      first[d & is.na(first)] <- k - 1L
+    }
+    list(baseline = done(b), first = first, entry = evs[[1L]]$entry)
   })
-  list(orders = w$orders, compiled = w$compiled)
+  list(firsts = firsts, entries = rec$entries, error = error)
 }
-ws4a_w1_ok <- function(first, legs = TRUE) {
-  want <- if (legs) 1:4 else c(1L, NA, NA, 4L)
-  want[[2L]] <- if (legs) 2L else 4L
-  identical(unname(first), want)
-}
+ws4a_w1_ok <- function(first) identical(unname(first), seq_along(ws4a_w1_order))
 
 testthat::test_that("[WS4a W1] P4 installs the book, publishes, advances, records legs, then installs positions and cash", {
   got <- ws4a_w1()
-  legs <- vapply(got$orders, function(f) !is.na(f[["legs_recorded"]]), NA)
-  testthat::expect_true(any(legs) && any(!legs))
-  testthat::expect_true(all(mapply(ws4a_w1_ok, got$orders, legs)))
-  testthat::expect_gt(length(got$compiled), 0L)
-  testthat::expect_true(all(unlist(got$compiled)))
+  testthat::expect_null(got$error)
+  # Both folds (the durable run and the sweep candidate) apply fills; nothing
+  # is installed at the baseline, and each change is first seen in order.
+  testthat::expect_identical(got$entries, 2L)
+  testthat::expect_setequal(vapply(got$firsts, `[[`, 0L, "entry"), 1:2)
+  testthat::expect_false(any(vapply(got$firsts, function(f) any(f$baseline), NA)))
+  testthat::expect_true(all(vapply(got$firsts, function(f) ws4a_w1_ok(f$first), NA)))
   # The comparator fails every swapped pair of the declared order.
-  first <- stats::setNames(1:4, ws4a_w1_order)
-  for (p in utils::combn(4L, 2L, simplify = FALSE)) {
+  first <- stats::setNames(seq_along(ws4a_w1_order), ws4a_w1_order)
+  for (p in utils::combn(length(ws4a_w1_order), 2L, simplify = FALSE)) {
     swapped <- first
     swapped[p] <- swapped[rev(p)]
     testthat::expect_false(ws4a_w1_ok(swapped))
   }
-  # Production mutations: the sequence advanced before publication; positions
-  # installed before the legs.
-  ns <- ws4a_ns()
-  mutant <- function(new) {
-    f <- ns$ledgr_fold_stage_apply
-    body(f) <- str2lang(sub("fold_state$lot_state <- candidate$book", paste("fold_state$lot_state <- candidate$book;", new),
-      paste(deparse(body(f), width.cutoff = 500L), collapse = "\n"), fixed = TRUE))
-    f
-  }
-  for (new in c("fold_state$event_seq <- fold_state$event_seq + length(rows)",
-    "fold_state$positions[fill$pos] <- candidate$book$net_by_inst[fill$pos]")) {
-    bad <- tryCatch(ws4a_w1(mutant(new)), ledgr_diagnostic_corrupt = identity)
-    if (inherits(bad, "ledgr_diagnostic_corrupt")) {
-      testthat::succeed()
-    } else {
-      legs <- vapply(bad$orders, function(f) !is.na(f[["legs_recorded"]]), NA)
-      testthat::expect_false(all(mapply(ws4a_w1_ok, bad$orders, legs)), info = new)
-    }
+  # P4 edits: the sequence advanced early and the positions installed early
+  # (each leaving the canonical statement in place), and each statement moved
+  # before the rows with legs.
+  s <- ws4a_w1_stmt
+  early_sequence <- quote(event_seq <<- event_seq + length(fill$k))
+  early_positions <- quote(pos[fill$pos] <<- applied$book$net_by_inst[fill$pos])
+  controls <- list(
+    early_sequence = list(list(id = "early", where = "p4_apply", old = s$book, new = list(s$book, early_sequence))),
+    early_positions = list(list(id = "early", where = "p4_apply", old = s$book, new = list(s$book, early_positions))),
+    moved_sequence = list(list(id = "removed", where = "p4_apply", old = s$sequence, new = quote(NULL)),
+      list(id = "moved", where = "p4_apply", old = s$book, new = list(s$book, s$sequence))),
+    moved_positions = list(list(id = "removed", where = "p4_apply", old = s$positions, new = quote(NULL)),
+      list(id = "moved", where = "p4_apply", old = s$book, new = list(s$book, s$positions)))
+  )
+  for (name in names(controls)) {
+    replace <- controls[[name]]
+    names(replace) <- vapply(replace, `[[`, "", "id")
+    bad <- ws4a_w1(replace)
+    testthat::expect_gt(length(bad$firsts), 0L)
+    testthat::expect_false(all(vapply(bad$firsts, function(f) ws4a_w1_ok(f$first), NA)), info = name)
   }
 })
-
 # --- LDG-3168: diagnostics staging, equity record, stop results ------------
 
 # Runs the 3166 fixture (availability or dense; durable run and memory sweep)
-# and observes the fold's typed carrier at its boundaries: at every P1 call
-# the staged rows on entry and the equity rows written; at every drain the
-# staged rows, the rows handed to the writer (and how many are stopped
-# rows), the rows left after and the staging's validity; every stop E
-# applies, with the processed count it adds; every frozen equity prefix.
-# `stop_at` perturbs the availability plan's expected cash on that pulse (a
-# P3 affordability stop, as C8a). `mutate` replaces a carrier function by a
-# mutant of the original.
-ws4a_3168_capture <- function(avail, paths = c("run", "sweep"), stop_at = NA_integer_, mutate = list()) {
+# and observes the fold at its boundaries (Cut 28, LDG-3286 R191; seam seed
+# v3 Section 7.2): the five stages of the envelope (S2 wraps) with
+# `processed` and `n_eq` at enter and exit, each exit's stop flag, P1's
+# equity rows, the terminal transfer (loop_publish) and the seat result's
+# equity record; the terminal writer (S1, wrapping ledgr_fold_diagnostic_
+# writer) records each explicit block's sequences and outcomes before
+# forwarding (with `dup_stopped`, it counts each stopped row twice, still
+# forwarding the block unchanged), each implicit block's decision and
+# execution sequences, and the logical coverage. `stop_at` perturbs the
+# planner's expected cash when the fold's latest P3 entry is that pulse (a
+# P3 affordability stop, as C8a; S1 on ledgr_plan_pulse), with its reach
+# counted. `replace` is a list of S2 replace edits (product controls).
+ws4a_3168_stages <- c("p1_value", "p2_decide", "p3_plan", "p4_apply", "p5_commit")
+ws4a_3168_capture <- function(avail, paths = c("run", "sweep"), stop_at = NA_integer_, replace = list(),
+                              dup_stopped = FALSE, fixture = NULL) {
   ns <- ws4a_ns()
   seen <- new.env()
-  for (f in c("p1", "drains", "stops", "prefixes")) seen[[f]] <- list()
-  add <- function(field, x) seen[[field]][[length(seen[[field]]) + 1L]] <- x
-  impl <- function(name) {
-    original <- ns[[name]]
-    if (is.null(mutate[[name]])) original else mutate[[name]](original)
-  }
-  plan <- ns$ledgr_fold_build_availability_pulse_plan
-  observe <- impl("ledgr_fold_stage_observe_settle")
-  flush <- impl("ledgr_fold_flush_pulse_block")
-  apply_stop <- impl("ledgr_fold_apply_stop")
-  prefix <- ns$ledgr_fold_equity_prefix
-  pulse <- 0L
+  seen$exits <- list()
+  seen$handed <- list()
+  seen$implicit <- list()
+  seen$coverage <- list()
+  seen$p3_i <- NA_integer_
+  seen$reached <- 0L
+  wrap <- lapply(stats::setNames(nm = ws4a_3168_stages), function(s) list(observe = c("processed", "n_eq"),
+    exit = function(ev, value) {
+      seen$exits[[length(seen$exits) + 1L]] <- list(scope = ev$scope, entry = ev$entry, invocation = ev$invocation,
+        i = ev$i, stop = is.list(value) && isTRUE(value$stop))
+      value
+    }))
+  wrap$p1_value$observe <- c("processed", "n_eq", "eq")
+  wrap$p3_plan$enter <- function(ev) seen$p3_i <- ev$i
+  wrap$loop_publish <- list()
+  rec <- ledgr_test_fold_probe(wrap = wrap, replace = replace, result = "equity_facts")
+  plan <- ns$ledgr_plan_pulse
+  writer <- ns$ledgr_fold_diagnostic_writer
   testthat::local_mocked_bindings(
-    ledgr_fold_build_availability_pulse_plan = function(...) {
+    ledgr_plan_pulse = function(...) {
       out <- plan(...)
-      if (identical(pulse, stop_at)) out$expected_final_cash <- out$expected_final_cash + 1
+      if (identical(seen$p3_i, stop_at)) {
+        out$expected_final_cash <- out$expected_final_cash + 1
+        seen$reached <- seen$reached + 1L
+      }
       out
     },
-    ledgr_fold_stage_observe_settle = function(fold_state, services, pulse_idx, ...) {
-      pulse <<- pulse_idx
-      staged <- fold_state$pending_segments$n
-      rows <- fold_state$equity_facts$n
-      out <- observe(fold_state, services, pulse_idx, ...)
-      add("p1", list(staged = staged, written = fold_state$equity_facts$n - rows,
-        stopped = ns$ledgr_is_fold_stop_result(out), services = names(services)))
-      out
+    ledgr_fold_diagnostic_writer = function(...) {
+      w <- writer(...)
+      append_block <- w$append_block
+      append_implicit <- w$append_implicit
+      record_coverage <- w$record_coverage
+      w$append_block <- function(block) {
+        handed <- seq_along(block$diagnostic_seq)
+        if (dup_stopped) handed <- c(handed, which(block$outcome %in% "stopped"))
+        seen$handed[[length(seen$handed) + 1L]] <- list(entry = rec$entries, seq = block$diagnostic_seq[handed],
+          outcome = block$outcome[handed])
+        append_block(block)
+      }
+      w$append_implicit <- function(block) {
+        seen$implicit[[length(seen$implicit) + 1L]] <- list(entry = rec$entries, decision_seq = block$decision_seq,
+          execution_seq = block$execution_seq)
+        append_implicit(block)
+      }
+      w$record_coverage <- function(n) {
+        seen$coverage[[length(seen$coverage) + 1L]] <- list(entry = rec$entries, n = as.integer(n),
+          codec = isTRUE(w$can_encode))
+        record_coverage(n)
+      }
+      w
     },
-    ledgr_fold_flush_pulse_block = function(fold_state, diagnostic_writer, ...) {
-      staged <- fold_state$pending_segments$n
-      logical_staged <- fold_state$pending_segments$logical_n
-      sequence_before <- fold_state$diagnostic_seq
-      problem <- ns$ledgr_carrier_problem(fold_state$pending_segments, "diagnostics", NA_integer_)
-      handed <- c(rows = 0L, stopped = 0L)
-      writer <- list(
-        keep = diagnostic_writer$keep,
-        can_encode = diagnostic_writer$can_encode,
-        append_block = function(block) {
-          handed <<- c(rows = length(block$diagnostic_seq), stopped = sum(block$outcome %in% "stopped"))
-          diagnostic_writer$append_block(block)
-        },
-        append_implicit = diagnostic_writer$append_implicit,
-        record_coverage = diagnostic_writer$record_coverage
-      )
-      flush(fold_state, writer, ...)
-      add("drains", list(staged = staged, handed = handed, after = fold_state$pending_segments$n,
-        advanced = fold_state$diagnostic_seq - sequence_before,
-        logical_staged = logical_staged,
-        capacity = fold_state$pending_segments$capacity, problem = problem))
-    },
-    ledgr_fold_apply_stop = function(fold_state, stop) {
-      processed <- fold_state$processed
-      apply_stop(fold_state, stop)
-      add("stops", list(n = stop$diagnostics$n, problem = ns$ledgr_carrier_problem(stop, "stop", NA_integer_),
-        counted = fold_state$processed - processed))
-    },
-    ledgr_fold_equity_prefix = function(record) {
-      out <- prefix(record)
-      add("prefixes", out)
-      out
-    },
-    ledgr_fold_equity_append = impl("ledgr_fold_equity_append"),
     .package = "ledgr"
   )
-  fx <- ws4a_3166_fixture(avail)
-  on.exit(ledgr_snapshot_close(fx$snap), add = TRUE)
   out <- list()
-  if ("run" %in% paths) {
-    out$run <- tryCatch({
-      close(suppressWarnings(ledgr_run(fx$exp(), params = fx$params, run_id = "ws4a-3168-run", seed = 1L)))
-      "returned"
-    }, error = identity)
+  if (is.null(fixture)) {
+    fx <- ws4a_3166_fixture(avail)
+    on.exit(ledgr_snapshot_close(fx$snap), add = TRUE)
+    if ("run" %in% paths) {
+      out$run <- tryCatch({
+        close(suppressWarnings(ledgr_run(fx$exp(), params = fx$params, run_id = "ws4a-3168-run", seed = 1L)))
+        "returned"
+      }, error = identity)
+    }
+    if ("sweep" %in% paths) {
+      out$sweep <- tryCatch(suppressWarnings(ledgr_sweep(fx$exp(), ledgr_grid_named(c = list(strategy = fx$params)),
+        seed = 1L)), error = identity)
+    }
+  } else {
+    out$run <- fixture()
   }
-  if ("sweep" %in% paths) {
-    out$sweep <- suppressWarnings(ledgr_sweep(fx$exp(), ledgr_grid_named(c = list(strategy = fx$params)), seed = 1L))
-  }
-  c(out, as.list(seen))
+  if (!is.na(stop_at)) testthat::expect_gt(seen$reached, 0L)
+  ledgr_test_probe_check(rec, fired = c(ws4a_3168_stages, "loop_publish", vapply(replace, function(r) r$id, "")))
+  c(out, list(rec = rec), as.list(seen))
+}
+# Each stage invocation's processed and n_eq at enter and exit and its stop
+# flag.
+ws4a_3168_steps <- function(got) {
+  ev <- ledgr_test_probe_events(got$rec, ws4a_3168_stages, c("enter", "exit"))
+  key <- function(e) paste(e$scope, e$entry, e$invocation)
+  enters <- Filter(function(e) e$phase == "enter", ev)
+  exits <- Filter(function(e) e$phase == "exit", ev)
+  stops <- vapply(got$exits, function(x) isTRUE(x$stop), NA)
+  stop_key <- vapply(got$exits, function(x) paste(x$scope, x$entry, x$invocation), "")
+  lapply(exits, function(x) {
+    b <- enters[[match(key(x), vapply(enters, key, ""))]]
+    list(scope = x$scope, entry = x$entry, i = x$i, stop = stops[[match(key(x), stop_key)]],
+      processed = x$observed$processed - b$observed$processed, n_eq = x$observed$n_eq - b$observed$n_eq,
+      eq = x$observed$eq, n_eq_after = x$observed$n_eq)
+  })
 }
 
-# D2 (runtime): every pulse starts with an empty staging; every drain hands
-# the writer exactly its used rows and leaves none; capacity never changes.
+# D2 (runtime, Cut 28: LDG-3286 R170; D3-A amended R10, LR-20): the pulse
+# loop drains into owned in-memory records and the terminal transfer hands
+# them to the writer after the loop. Each committed logical row is handed
+# once: per fold, the explicit blocks' sequences and the implicit blocks'
+# decision and execution sequences hold no duplicate and lie within the
+# recorded coverage, and a fold that hands its holds and clean fills (a
+# codec sink) covers every logical row.
 ws4a_d2_runtime <- function(got) {
-  staged <- vapply(got$p1, `[[`, 0L, "staged")
-  c(sprintf("a pulse starts with %d staged rows", staged[staged != 0L]),
-    unlist(lapply(got$drains, function(d) {
-      if (d$handed[["rows"]] > d$staged || d$after != 0L ||
-          d$advanced != d$logical_staged) {
-        sprintf(
-          "a drain of %d physical/%d logical rows hands %d, advances %d and keeps %d",
-          d$staged, d$logical_staged, d$handed[["rows"]], d$advanced, d$after
-        )
-      }
-    })),
-    if (length(unique(vapply(got$drains, `[[`, 0L, "capacity"))) > 1L) "the staging capacity changed")
+  entries <- vapply(got$coverage, `[[`, 0L, "entry")
+  unlist(lapply(seq_along(got$coverage), function(k) {
+    e <- entries[[k]]
+    n <- got$coverage[[k]]$n
+    explicit <- unlist(lapply(Filter(function(h) h$entry == e, got$handed), `[[`, "seq"))
+    imp <- Filter(function(h) h$entry == e, got$implicit)
+    implicit <- unlist(lapply(imp, function(h) c(h$decision_seq, h$execution_seq[!is.na(h$execution_seq)])))
+    all <- c(explicit, implicit)
+    c(if (anyDuplicated(all)) sprintf("fold %d hands a logical row twice", e),
+      if (any(all < 1L | all > n)) sprintf("fold %d hands a row outside its %d logical rows", e, n),
+      if (got$coverage[[k]]$codec && !identical(sort(all), seq_len(n))) sprintf("fold %d hands %d of its %d logical rows", e,
+        length(unique(all)), n))
+  }))
 }
-# D10 (runtime): P1 writes exactly one equity row on every valued pulse and
-# none on a stop; no service slot holds equity; the frozen prefixes hold
-# exactly the valued rows.
+# D10 (runtime, Cut 28: LDG-3286 R171): P1 writes exactly one equity row on
+# every valued pulse and none on a stop; the fold's returned equity record
+# holds exactly the valued rows, as P1 wrote them.
 ws4a_d10_runtime <- function(got) {
-  written <- vapply(got$p1, `[[`, 0L, "written")
-  valued <- !vapply(got$p1, `[[`, NA, "stopped")
-  c(if (!identical(written, as.integer(valued))) paste("P1 equity writes per call:", paste(written, collapse = ",")),
-    if (any(grepl("equity", unlist(lapply(got$p1, `[[`, "services"))))) "a service slot holds equity",
-    if (sum(vapply(got$prefixes, `[[`, 0L, "n")) != sum(valued)) "the frozen prefixes do not hold the valued rows")
+  steps <- Filter(function(s) s$scope == "p1_value", ws4a_3168_steps(got))
+  fields <- c("ts", "cash", "positions_value", "realized_pnl", "cost_basis")
+  c(unlist(lapply(steps, function(s) {
+      want <- if (s$stop) 0L else 1L
+      if (!identical(s$n_eq, want)) sprintf("P1 of pulse %d (fold %d) writes %d equity rows", s$i, s$entry, s$n_eq)
+    })),
+    unlist(lapply(unique(vapply(steps, `[[`, 0L, "entry")), function(e) {
+      valued <- Filter(function(s) s$entry == e && !s$stop, steps)
+      rows <- lapply(stats::setNames(nm = fields), function(f) vapply(valued, function(s) {
+        if (s$n_eq_after >= 1L) s$eq[[f]][[s$n_eq_after]] else NA_real_
+      }, 0))
+      record <- if (length(got$rec$results) >= e) got$rec$results[[e]]$equity_facts
+      if (is.null(record) || !identical(record$n, length(valued)) || !identical(record[fields], rows)) {
+        sprintf("fold %d's equity record does not hold exactly its valued rows", e)
+      }
+    })))
 }
 
-testthat::test_that("[WS4a V-diagnostics V-equity V-stop U-3168] staging, equity and stop payloads are typed and refuse the controls", {
-  ns <- ws4a_ns()
-  got <- ws4a_3168_capture(TRUE, stop_at = 3L)
-  # Production: every drained staging, stop payload and frozen prefix validates.
-  testthat::expect_gt(length(got$drains), 4L)
-  testthat::expect_true(all(vapply(got$drains, function(d) is.null(d$problem), NA)))
-  testthat::expect_length(got$stops, 2L)
-  testthat::expect_true(all(vapply(got$stops, function(s) is.null(s$problem) && s$n == 1L, NA)))
-  testthat::expect_true(all(vapply(got$prefixes, function(p) is.null(ns$ledgr_carrier_problem(p, "equity", NA_integer_)), NA)))
-  ok <- function(x, group) is.null(ns$ledgr_carrier_problem(x, group, NA_integer_))
-  set <- function(x, field, value) {
-    x[[field]] <- value
-    x
-  }
-  # A staging with two used rows of capacity four, a two-row record of
-  # capacity three, a stop carrying one row; and their typed empty forms.
-  state <- ns$ledgr_fold_state_new(cash = 100, positions = 0, lot_state = ns$ledgr_lot_book(1L),
-    pending_segments = ns$ledgr_fold_diagnostic_staging(4L), equity_facts = ns$ledgr_fold_equity_record(3L))
-  ns$ledgr_fold_staging_add(state, list(n = 2L, instrument_id = c("A", "B"), stage = "decision", outcome = "recorded",
-    reason_code = "decision_recorded", quantity = c(1, 2), mark_age = c(0L, NA)), 86400)
-  staging <- state$pending_segments
-  equity <- ns$ledgr_fold_equity_append(ns$ledgr_fold_equity_record(3L), 1, 100, 5, 0, 4)
-  equity <- ns$ledgr_fold_equity_append(equity, 2, 101, 6, 0, 4)
-  stop <- ns$ledgr_fold_stop_result("INCOMPLETE", "risk_mark_unavailable", "A", list(value = 1),
-    ns$ledgr_fold_diagnostic_rows(list(n = 1L, instrument_id = "A", stage = "risk", outcome = "stopped",
-      reason_code = "risk_mark_unavailable"), 86400), TRUE)
-  testthat::expect_identical(staging$n, 2L)
-  testthat::expect_identical(staging$reasons[1:2], c("decision_recorded", "decision_recorded"))
-  testthat::expect_identical(staging$decision_ts_utc[1:2], c(86400, 86400))
-  for (x in list(list(staging, "diagnostics"), list(equity, "equity"), list(stop, "stop"),
-    list(ns$ledgr_fold_diagnostic_staging(0L), "diagnostics"), list(ns$ledgr_fold_equity_record(0L), "equity"),
-    list(ns$ledgr_fold_stop_result("INCOMPLETE", "x"), "stop"))) {
-    testthat::expect_true(ok(x[[1L]], x[[2L]]))
-  }
-  # The four universal controls per group: storage type, a shortened column,
-  # a bound, an untyped empty column.
-  empty_staging <- ns$ledgr_fold_diagnostic_staging(0L)
-  empty_equity <- ns$ledgr_fold_equity_record(0L)
-  refused <- list(
-    diagnostics_storage = list(set(staging, "mark_age", as.numeric(staging$mark_age)), "diagnostics"),
-    diagnostics_shortened = list(set(staging, "stage", staging$stage[-1L]), "diagnostics"),
-    diagnostics_bound = list(set(staging, "n", 5L), "diagnostics"),
-    diagnostics_untyped_empty = list(set(empty_staging, "reasons", list()), "diagnostics"),
-    equity_storage = list(set(equity, "ts", as.integer(equity$ts)), "equity"),
-    equity_shortened = list(set(equity, "cash", equity$cash[-1L]), "equity"),
-    equity_bound = list(set(equity, "n", 4L), "equity"),
-    equity_untyped_empty = list(set(empty_equity, "cost_basis", list()), "equity"),
-    stop_storage = list(set(stop, "counts_processed", 1L), "stop"),
-    stop_shortened = list(set(stop, "status", c("INCOMPLETE", "INCOMPLETE")), "stop"),
-    stop_bound = list(set(stop, "diagnostics", set(stop$diagnostics, "n", 0L)), "stop"),
-    stop_untyped_empty = list(set(stop, "affected_instrument_ids", list()), "stop"),
-    # Section 3.2: F4.43 an NA reason code; F4.45 an NA decision time; F4.48
-    # n beyond capacity; out-of-order valued pulses; a negative mark age.
-    f4_43_na_reason = list(set(staging, "reason_code", replace(staging$reason_code, 2L, NA)), "diagnostics"),
-    f4_45_na_decision_time = list(set(staging, "decision_ts_utc", replace(staging$decision_ts_utc, 1L, NA)), "diagnostics"),
-    f4_48_beyond_capacity = list(set(equity, "n", 9L), "equity"),
-    equity_order = list(set(equity, "ts", c(2, 1, 0)), "equity"),
-    negative_age = list(set(staging, "mark_age", replace(staging$mark_age, 1L, -1L)), "diagnostics")
-  )
-  for (name in names(refused)) {
-    testthat::expect_false(ok(refused[[name]][[1L]], refused[[name]][[2L]]), info = name)
-  }
-  # Only the used prefix is checked: an NA reason code in an unused row passes.
-  testthat::expect_true(ok(set(staging, "reason_code", replace(staging$reason_code, 3L, NA)), "diagnostics"))
-  # V-stop refuses at construction (F4.49: a non-logical counts_processed).
-  testthat::expect_error(ns$ledgr_fold_stop_result("INCOMPLETE", "x", counts_processed = 1L), class = "ledgr_internal_error")
-  # The E and stop validator refuses a wrong-length diagnostic staging column
-  # and a wrong-type equity column (acceptance 3).
-  testthat::expect_no_error(ns$ledgr_fold_state_validate(state))
-  state$pending_segments <- refused$diagnostics_shortened[[1L]]
-  testthat::expect_error(ns$ledgr_fold_state_validate(state), "pending diagnostics", class = "ledgr_internal_error")
-  state$pending_segments <- staging
-  state$equity_facts <- refused$equity_storage[[1L]]
-  testthat::expect_error(ns$ledgr_fold_state_validate(state), "equity record", class = "ledgr_internal_error")
-  state$equity_facts <- equity
-  # The pinned capacity (design note 2.4), its overflow refusal and the
-  # existing segment-length refusal.
-  testthat::expect_identical(ns$ledgr_fold_diagnostic_capacity(4L, NULL), 28L)
-  plan <- list(state = list(disposition_due_by_pulse = list(`2` = 1:9, `5` = 1:40)))
-  testthat::expect_identical(ns$ledgr_fold_diagnostic_capacity(4L, plan), 40L)
-  testthat::expect_error(
-    ns$ledgr_fold_staging_add(state, list(n = 3L, stage = "risk"), 86400),
-    "exceeded its capacity", class = "ledgr_invalid_fold_execution"
-  )
-  testthat::expect_error(
-    ns$ledgr_fold_diagnostic_rows(list(n = 2L, stage = c("a", "b", "c")), 0),
-    "Diagnostic block field `stage` has length 3 for a segment of 2 rows.", fixed = TRUE,
-    class = "ledgr_invalid_fold_execution"
-  )
-})
+# [WS4a V-diagnostics V-equity V-stop U-3168] retired at Cut 28 (LDG-3286
+# R169): the staging buffer and its capacity refusal retired under LR-28
+# (dev/lean_core/parity/staging_reach_probe.R: no public input reached it);
+# the staging, equity and stop group assertions are debug-only under LR-17
+# (the envelope checks its equity record in debug), and the capture used
+# deleted functions.
 
-# D2 (static): no list-segment staging in the stages, E, the skip helpers
-# and the staging functions: no list append (`x[[length(x) + 1L]] <-`), no
-# `c(x, list(...))` growth, no staging slot reset to a list. The bounded
-# writer and the memory sink's filtered retained chunks are accepted.
-ws4a_d2_examined <- c(paste0("ledgr_fold_stage_", c("observe_settle", "decide", "plan", "apply", "commit")),
-  "ledgr_fold_envelope", "ledgr_fold_scheduled_skip_decision", "ledgr_fold_scheduled_skip_plan",
-  "ledgr_fold_staging_add", "ledgr_fold_staging_write", "ledgr_fold_diagnostic_rows",
-  "ledgr_fold_diagnostic_block", "ledgr_fold_flush_pulse_block", "ledgr_fold_apply_stop",
+# D2 (static): no list-segment staging in the fold's pulse loop, its marks
+# and corporate-action records, the terminal writer and the handler and
+# memory sink: no list append (`x[[length(x) + 1L]] <-`), no `c(x,
+# list(...))` growth, no staging slot reset to a list. The bounded writer and
+# the memory sink's filtered retained chunks are accepted. Cut 28 (LDG-3286
+# R170, R233): the functions of R/fold-loop.R, R/fold-marks.R and
+# R/fold-facts.R replace the old stages, envelope and staging functions; the
+# kept columnar writer, handler and memory sink stay examined on their
+# switched bodies.
+ws4a_d2_examined <- c("ledgr_availability_marked_gross", "ledgr_pulse_context_helpers", "ledgr_fold_envelope_plain",
+  "ledgr_fold_envelope", paste0("ledgr_marks_", c("run_state", "add_rows", "stop", "needed", "state", "pulse", "group",
+    "valuation_stop", "frozen", "decision_fields", "skip_rows", "clean", "part_counts", "part_seq", "risk_stop",
+    "stale_rows")),
+  paste0("ledgr_facts_", c("run_state", "accept", "capacity", "fills_accepted", "post", "debug_settled", "context",
+    "rpos", "moved", "moves", "positions_at", "align", "dispose", "debug_posted", "rows", "emit", "emit_ca")),
   "ledgr_columnar_diagnostic_writer", "ledgr_output_handler", "ledgr_output_sink_memory")
+# The accepted list growth (Cut 28 amendment_ws49 (6), LDG-3286 rows R170 and
+# R233): loop_expand's per-range parts list, one entry per record kind at the
+# terminal transfer, and ledgr_marks_frozen's groups, at most two per pulse.
+ws4a_d2_allowed <- c(
+  "parts[[length(parts) + 1L]] <<- c(list(seq = seq, pulse = pulse), fields)",
+  "groups[[length(groups) + 1L]] <- ledgr_marks_group(exited, \"valuation\", \"exited\", \"valuation_freeze_exited\", quantity = q, price = as.numeric(v$mark[exited]), mark_source = src, mark_age = as.integer(v$age[exited]), position_before = q, position_after = q)"
+)
 # A `list(...)` call with an unnamed element: a list of segments or rows,
 # not a record of named fields.
 ws4a_unnamed_list <- function(e) {
@@ -3357,6 +3527,7 @@ ws4a_d2_hits <- function(fns) {
         (is.call(rhs) && ws4a_head(rhs) %in% c("c", "append") && ws4a_unnamed_list(rhs)) ||
         (grepl("pending_segments", ws4a_txt(lhs), fixed = TRUE) && is.call(rhs) && ws4a_head(rhs) == "list")
     }, ws4a_assigns(fns[[nm]])), ws4a_txt, "")
+    h <- setdiff(h, ws4a_d2_allowed)
     if (length(h)) paste0(nm, ": ", substr(h, 1L, 80L))
   }))
 }
@@ -3368,48 +3539,67 @@ testthat::test_that("[WS4a D2] the pulse staging is typed, drained whole and nev
   # The retired list-of-segments block builder is gone.
   testthat::expect_false("ledgr_availability_diagnostic_block" %in% names(fns))
   hit <- function(nm, stmt) length(ws4a_d2_hits(ws4a_inject_into(fns, nm, stmt))) > 0L
-  testthat::expect_true(hit("ledgr_fold_stage_observe_settle",
+  testthat::expect_true(hit("ledgr_fold_envelope_plain",
     "fold_state$pending_segments[[length(fold_state$pending_segments) + 1L]] <- segment"))
-  testthat::expect_true(hit("ledgr_fold_stage_plan", "segments[[length(segments) + 1L]] <<- segment"))
-  testthat::expect_true(hit("ledgr_fold_envelope", "fold_state$pending_segments <- list()"))
-  testthat::expect_true(hit("ledgr_fold_staging_write", "pending <- c(pending, list(rows))"))
-  # Runtime, both producers, durable run and memory sweep.
+  testthat::expect_true(hit("ledgr_fold_envelope_plain", "segments[[length(segments) + 1L]] <<- segment"))
+  testthat::expect_true(hit("ledgr_fold_envelope_plain", "fold_state$pending_segments <- list()"))
+  testthat::expect_true(hit("ledgr_marks_add_rows", "pending <- c(pending, list(rows))"))
+  # The kept columnar writer on its switched body (LDG-3286 R233).
+  testthat::expect_true(hit("ledgr_columnar_diagnostic_writer", "pending <- c(pending, list(rows))"))
+  # Runtime, both producers, durable run and memory sweep: each committed
+  # logical row is handed to the writer once.
   for (avail in c(TRUE, FALSE)) {
     got <- ws4a_3168_capture(avail, stop_at = if (avail) 3L else NA_integer_)
-    testthat::expect_gt(length(got$drains), 0L)
+    testthat::expect_length(got$coverage, 2L)
+    testthat::expect_gt(length(got$handed), 0L)
     testthat::expect_length(ws4a_d2_runtime(got), 0L)
   }
-  # Controls: a drain that keeps a row for the next pulse, and one that hands
-  # out the unused capacity, each fail the runtime predicate.
-  retain <- function(original) function(fold_state, ...) {
-    kept <- fold_state$pending_segments$n
-    original(fold_state, ...)
-    fold_state$pending_segments$n <- min(1L, kept)
-  }
-  whole <- function(original) function(fold_state, ...) {
-    if (fold_state$pending_segments$n > 0L) {
-      fold_state$pending_segments$n <- fold_state$pending_segments$capacity
-      fold_state$pending_segments$logical_n <- fold_state$pending_segments$capacity
-    }
-    original(fold_state, ...)
-  }
-  for (mutant in list(retain, whole)) {
-    got <- ws4a_3168_capture(TRUE, paths = "sweep", mutate = list(ledgr_fold_flush_pulse_block = mutant))
+  # Controls: the terminal transfer handing an explicit piece twice, and
+  # dropping the implicit blocks, each fail the runtime predicate.
+  explicit <- quote(writer$append_block(lapply(ex$explicit, `[`, r)))
+  implicit <- quote(writer$append_implicit(c(list(n = length(r)), lapply(imp[names(imp) != "n"], `[`, r))))
+  controls <- list(
+    list(id = "twice", where = "loop_publish", old = explicit, new = list(explicit, explicit)),
+    list(id = "dropped", where = "loop_publish", old = implicit, new = quote(NULL)))
+  for (control in controls) {
+    got <- ws4a_3168_capture(TRUE, paths = "run", stop_at = 3L, replace = list(control))
     testthat::expect_gt(length(ws4a_d2_runtime(got)), 0L)
   }
 })
 
-# D10 (static): one equity writer site, P1's write of the fold-owned record;
-# no accumulator, sink equity method or sink-held equity buffer.
-ws4a_d10_examined <- c(paste0("ledgr_fold_stage_", c("observe_settle", "decide", "plan", "apply", "commit")),
-  "ledgr_fold_envelope", "ledgr_output_handler", "ledgr_output_sink_memory", "ledgr_output_sink_duckdb")
+# D10 (static): one equity writer, P1's write of the fold-owned record; no
+# accumulator, sink equity method or sink-held equity buffer. Cut 28
+# (LDG-3286 R171): the fold's record is the envelope's `eq`, allocated by E
+# (the envelope's own statements) and written by P1 (p1_value: `n_eq` and
+# `eq$<field>[[n_eq]]`); the examined scopes are the envelope's closures, its
+# own statements, the handler and the sinks.
+ws4a_d10_sources <- function(src) {
+  envelope <- src$ledgr_fold_envelope_plain
+  closures <- grep("^ledgr_fold_envelope_plain/", names(src), value = TRUE)
+  own <- envelope
+  own[[3L]] <- as.call(Filter(function(s) {
+    !(is.call(s) && identical(s[[1L]], as.name("<-")) && is.symbol(s[[2L]]) && is.call(s[[3L]]) &&
+      identical(s[[3L]][[1L]], as.name("function")))
+  }, as.list(envelope[[3L]])))
+  c(src[closures], list("ledgr_fold_envelope_plain/<envelope>" = own),
+    src[c("ledgr_output_handler", "ledgr_output_sink_memory", "ledgr_output_sink_duckdb")])
+}
 ws4a_d10_hits <- function(fns, all = NULL) {
   targets <- lapply(fns, function(e) vapply(ws4a_assigns(e), function(a) ws4a_txt(a[[2L]]), ""))
-  writers <- unlist(Map(function(nm, t) rep(nm, sum(startsWith(t, "fold_state$equity_facts"))), names(fns), targets))
-  c(if (!identical(unname(writers), "ledgr_fold_stage_observe_settle")) paste("equity writers:", paste(writers, collapse = ", ")),
+  writes <- function(t) sum(startsWith(t, "eq$") | t %in% c("eq", "n_eq"))
+  writers <- unlist(Map(function(nm, t) rep(nm, writes(t)), names(fns), targets))
+  p1 <- "ledgr_fold_envelope_plain/p1_value"
+  # E allocates the record and initializes the count, once each.
+  e <- "ledgr_fold_envelope_plain/<envelope>"
+  c(if (!all(writers %in% c(p1, e)) || !identical(sum(writers == e), 2L) || !any(writers == p1)) {
+      paste("equity writers:", paste(writers, collapse = ", "))
+    },
     unlist(lapply(names(fns), function(nm) {
+      # The equity-named storage check reads the handler and the sinks; E's
+      # own `equity` is the record it returns, built from `eq`.
+      sink <- nm %in% c("ledgr_output_handler", "ledgr_output_sink_memory", "ledgr_output_sink_duckdb")
       h <- c(intersect(all.names(fns[[nm]]), c("equity_fact_accumulator", "record_equity_fact")),
-        grep("^equity(\\$| *$)", targets[[nm]], value = TRUE))
+        if (sink) grep("^equity(\\$| *$)", targets[[nm]], value = TRUE))
       if (length(h)) paste0(nm, ": ", h)
     })),
     ws4a_d10_storage_hits(fns, all))
@@ -3419,8 +3609,8 @@ ws4a_d10_hits <- function(fns, all = NULL) {
 # vapply template) and every self-growth (`x <- c(x, ...)`) that the sinks or
 # the handler hold is one of the census below; extra storage, such as a
 # sink-held equity record, fails under any name. Ownership: across the whole
-# package, only P1 appends to the fold's equity record and only E (and the
-# routed terminal recovery, WS7) allocate one.
+# package only the routed terminal recovery (WS7) allocates an equity record
+# through ledgr_fold_equity_record (the fold allocates its own, `eq`).
 ws4a_d10_storage <- c(
   ledgr_output_handler = "state", ledgr_output_handler = "cols",
   ledgr_output_handler = "cols$qty", ledgr_output_handler = "pending_fills[[name]]",
@@ -3458,86 +3648,105 @@ ws4a_d10_storage_hits <- function(fns, all = NULL) {
   all[names(fns)] <- fns
   callers <- function(f) names(Filter(function(e) f %in% ws4a_heads(e), all))
   c(extra,
-    if (!identical(callers("ledgr_fold_equity_append"), "ledgr_fold_stage_observe_settle")) {
-      paste("equity appenders:", paste(callers("ledgr_fold_equity_append"), collapse = ", "))
-    },
-    if (!all(callers("ledgr_fold_equity_record") %in% c("ledgr_fold_envelope", "ledgr_run_terminal_recovery_equity"))) {
+    if (!all(callers("ledgr_fold_equity_record") %in% "ledgr_run_terminal_recovery_equity")) {
       paste("equity record owners:", paste(callers("ledgr_fold_equity_record"), collapse = ", "))
     })
 }
 
 testthat::test_that("[WS4a D10] P1 writes one fold-owned equity row per valued pulse on both producers", {
   src <- ws4a_sources()
-  fns <- src[ws4a_d10_examined]
+  fns <- ws4a_d10_sources(src)
+  testthat::expect_true(all(paste0("ledgr_fold_envelope_plain/", ws4a_3168_stages) %in% names(fns)))
   testthat::expect_length(ws4a_d10_hits(fns, all = src), 0L)
   inject <- function(nm, stmt) {
     candidate <- fns
     candidate[[nm]] <- ws4a_inject(candidate[[nm]], stmt)
     length(ws4a_d10_hits(candidate, all = src)) > 0L
   }
-  testthat::expect_true(inject("ledgr_fold_stage_observe_settle", "services$equity_fact_accumulator$append(x)"))
+  p <- function(stage) paste0("ledgr_fold_envelope_plain/", stage)
+  testthat::expect_true(inject(p("p1_value"), "services$equity_fact_accumulator$append(x)"))
   testthat::expect_true(inject("ledgr_output_sink_memory", "equity <- new.env(parent = emptyenv())"))
-  testthat::expect_true(inject("ledgr_fold_stage_commit",
-    "fold_state$equity_facts <- ledgr_fold_equity_append(fold_state$equity_facts, ts, 0, 0, 0, 0)"))
+  testthat::expect_true(inject(p("p5_commit"), "eq$cash[[n_eq]] <<- cash"))
   # WS13 close review F4: extra equity storage and writer ownership fail
   # whatever their names; a sink-held record (the review's exact control),
-  # renamed, grown by c(), or a second appender or record owner elsewhere.
+  # renamed, grown by c(), or a second writer or record owner elsewhere.
   testthat::expect_true(inject("ledgr_output_sink_memory",
     "sink$equity <- list(n = 0L, ts = numeric(1024L), cash = numeric(1024L))"))
   testthat::expect_true(inject("ledgr_output_sink_memory", "sink$vals <- list(n = 0L, a = numeric(1024L))"))
   testthat::expect_true(inject("ledgr_output_handler", "kept <<- c(kept, fold_cash)"))
   testthat::expect_true(inject("ledgr_output_sink_duckdb", "series <- new.env(parent = emptyenv())"))
+  testthat::expect_true(inject(p("loop_publish"), "n_eq <<- n_eq + 1L"))
   other <- function(nm, stmt) {
     src[[nm]] <- ws4a_inject(src[[nm]], stmt)
     length(ws4a_d10_hits(fns, all = src)) > 0L
   }
-  testthat::expect_true(other("ledgr_run_finalize",
-    "rec <- ledgr_fold_equity_append(rec, 1, 0, 0, 0, 0)"))
   testthat::expect_true(other("ledgr_sweep_candidate_execution", "rec <- ledgr_fold_equity_record(10L)"))
   # Passing controls: a local temporary that is not held, a vapply template,
   # and the census's own event column.
   testthat::expect_false(inject("ledgr_output_handler", "x <- vapply(meta, length, integer(1))"))
   testthat::expect_false(inject("ledgr_output_handler", "cols$qty <- numeric(capacity)"))
   testthat::expect_false(inject("ledgr_output_sink_memory", "rows <- nrow(block)"))
-  # Runtime: availability (with a stop) and dense, durable run and sweep.
+  # Runtime: availability (with a P3 stop) and dense, durable run and sweep;
+  # the valuation-stop run of the v0.2.0.1 witness gives the P1 stop
+  # population.
+  steps <- list()
   for (avail in c(TRUE, FALSE)) {
     got <- ws4a_3168_capture(avail, stop_at = if (avail) 3L else NA_integer_)
     testthat::expect_length(ws4a_d10_runtime(got), 0L)
-    testthat::expect_true(all(vapply(got$prefixes, `[[`, 0L, "n") > 0L))
+    steps <- c(steps, Filter(function(s) s$scope == "p1_value", ws4a_3168_steps(got)))
   }
-  # Controls: a duplicate and a missing writer fail the runtime predicate.
-  twice <- function(original) function(record, ...) original(original(record, ...), ...)
-  never <- function(original) function(record, ...) record
-  for (mutant in list(twice, never)) {
-    got <- ws4a_3168_capture(FALSE, paths = "sweep", mutate = list(ledgr_fold_equity_append = mutant))
+  v201 <- ws4a_3168_capture(TRUE, fixture = ws4a_v201_run)
+  testthat::expect_length(ws4a_d10_runtime(v201), 0L)
+  steps <- c(steps, Filter(function(s) s$scope == "p1_value", ws4a_3168_steps(v201)))
+  testthat::expect_true(any(vapply(steps, `[[`, NA, "stop")) && any(!vapply(steps, `[[`, NA, "stop")))
+  # Controls: a duplicate and a missing equity row in P1 fail the runtime
+  # predicate.
+  equity_block <- list(quote(n_eq <<- n_eq + 1L), quote(eq$ts[[n_eq]] <<- ts_num[[i]]), quote(eq$cash[[n_eq]] <<- cash),
+    quote(eq$positions_value[[n_eq]] <<- pv), quote(eq$realized_pnl[[n_eq]] <<- book$realized_pnl),
+    quote(eq$cost_basis[[n_eq]] <<- book$total_cost_basis))
+  controls <- list(
+    list(id = "twice", where = "p1_value", old = quote(n_eq <<- n_eq + 1L), new = quote(n_eq <<- n_eq + 2L)),
+    list(id = "never", where = "p1_value", old = equity_block, new = quote(NULL)))
+  for (control in controls) {
+    got <- ws4a_3168_capture(FALSE, paths = "sweep", replace = list(control))
     testthat::expect_gt(length(ws4a_d10_runtime(got)), 0L)
   }
 })
 
 testthat::test_that("[WS4a F4.49 O3.78] E applies each stop result once; its rows and count are installed once", {
-  callers <- names(Filter(function(e) "ledgr_fold_apply_stop" %in% ws4a_heads(e), ws4a_sources()))
-  testthat::expect_identical(callers, "ledgr_fold_envelope")
-  # The application counter: per stopped fold one application, whose
-  # stopped rows reach the writer once and whose pulse counts once.
+  # Cut 28 (LDG-3286 R172): an application is a stage exit with a stop (P1,
+  # P2, P3), counted is that exit's change of `processed`, stopped rows are
+  # the rows of outcome "stopped" handed to the terminal writer. The old
+  # caller scan ('only the envelope calls ledgr_fold_apply_stop') retired
+  # with that function; the stage ownership and write-set check rebuilt in
+  # tools/check-fold-phase-contract.R (LTB-0279; rows R044/R196) owns where
+  # `processed` and the stop fields are written.
   counter <- function(got) {
-    c(applications = length(got$stops),
-      stopped_rows = sum(vapply(got$drains, function(d) d$handed[["stopped"]], 0L)),
-      counted = sum(vapply(got$stops, `[[`, 0L, "counted")))
+    stops <- Filter(function(s) s$stop, ws4a_3168_steps(got))
+    c(applications = length(stops),
+      stopped_rows = sum(vapply(got$handed, function(h) sum(h$outcome %in% "stopped"), 0L)),
+      counted = sum(vapply(stops, `[[`, 0L, "processed")))
   }
   got <- ws4a_3168_capture(TRUE, stop_at = 3L)
   testthat::expect_identical(got$run, "returned")
+  testthat::expect_identical(got$sweep$status[[1L]], "INCOMPLETE")
   testthat::expect_identical(counter(got), c(applications = 2L, stopped_rows = 2L, counted = 2L))
-  # Control: E invoking the stop application twice.
-  twice <- function(original) function(fold_state, stop) {
-    original(fold_state, stop)
-    original(fold_state, stop)
-  }
-  bad <- ws4a_3168_capture(TRUE, stop_at = 3L, mutate = list(ledgr_fold_apply_stop = twice))
-  testthat::expect_identical(counter(bad), c(applications = 2L, stopped_rows = 4L, counted = 4L))
+  # The P3 stops count their pulse; a P1 valuation stop does not.
+  testthat::expect_true(all(vapply(Filter(function(s) s$stop, ws4a_3168_steps(got)), `[[`, "", "scope") == "p3_plan"))
+  v201 <- Filter(function(s) s$stop, ws4a_3168_steps(ws4a_3168_capture(TRUE, fixture = ws4a_v201_run)))
+  testthat::expect_identical(vapply(v201, `[[`, "", "scope"), "p1_value")
+  testthat::expect_identical(vapply(v201, `[[`, 0L, "processed"), 0L)
+  # Control: the P3 stop counted twice.
+  twice <- list(id = "twice", where = "p3_plan", old = quote(processed <<- processed + 1L),
+    new = quote(processed <<- processed + 2L))
+  bad <- ws4a_3168_capture(TRUE, stop_at = 3L, replace = list(twice))
+  testthat::expect_identical(counter(bad), c(applications = 2L, stopped_rows = 2L, counted = 4L))
+  # Control: the stopped rows handed twice at the terminal writer.
+  dup <- ws4a_3168_capture(TRUE, stop_at = 3L, dup_stopped = TRUE)
+  testthat::expect_identical(counter(dup), c(applications = 2L, stopped_rows = 4L, counted = 2L))
   # A full run applies none.
-  testthat::expect_length(ws4a_3168_capture(FALSE, paths = "sweep")$stops, 0L)
+  testthat::expect_length(Filter(function(s) s$stop, ws4a_3168_steps(ws4a_3168_capture(FALSE, paths = "sweep"))), 0L)
 })
-
 # Close re-review 1, N1: the P3 expected-cash domain is finite, NA or +Inf.
 testthat::test_that("[WS4a expected cash domain] only finite, NA and positive infinity pass", {
   p <- ws4a_3166_plan()

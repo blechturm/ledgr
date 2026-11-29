@@ -1,7 +1,7 @@
 # One output handler (v0.2.3 cut 1, WS1). The fold, ledgr_run() and
 # ledgr_sweep() materialize fold output through one handler whose storage
-# differs only by sink: a DuckDB sink for the audit_log and db_live stores and
-# a memory sink for sweep candidates. The handler owns the mechanisms both
+# differs only by sink: a DuckDB sink for the run store and a memory sink for
+# sweep candidates. The handler owns the mechanisms both
 # storage kinds share: the typed event column buffer, pulse fill staging,
 # capacity growth, status and completion bookkeeping, and diagnostic
 # numbering. A sink owns only what differs by storage. Each handler exposes
@@ -57,7 +57,7 @@ ledgr_fill_leg_block <- function(block, applied) {
   fee[open] <- fees$open[row[open]]
   realized_pnl <- applied$realized_close[row]
   realized_pnl[open] <- 0
-  ledgr_carrier_new(list(
+  legs <- list(
     event_seq = block$event_seq[row],
     instrument_id = block$instrument_id[row],
     side = block$side[row],
@@ -67,13 +67,15 @@ ledgr_fill_leg_block <- function(block, applied) {
     price = block$price[row],
     fee = fee,
     realized_pnl = realized_pnl
-  ), "leg", NA_integer_)
+  )
+  # The fold's own legs: the group's assertions run in debug only (LR-13).
+  if (.ledgr_debug) ledgr_carrier_new(legs, "leg", NA_integer_) else legs
 }
 
 # DuckDB sink: the run store of one run. Durable appends, transactions with
-# interrupt re-raise, db_live immediate writes, diagnostic sequence seeding
-# from the store and telemetry persistence.
-ledgr_output_sink_duckdb <- function(con, run_id, run_wall_start, execution_mode) {
+# interrupt re-raise, diagnostic sequence seeding from the store and telemetry
+# persistence.
+ledgr_output_sink_duckdb <- function(con, run_id, run_wall_start) {
   state <- new.env(parent = emptyenv())
   state$decision_pulse_count <- NA_integer_
   state$scheduled_skip_count <- NA_integer_
@@ -151,29 +153,6 @@ ledgr_output_sink_duckdb <- function(con, run_id, run_wall_start, execution_mode
     ledgr_store_append(con, "ledger_events", rows)
     invisible(TRUE)
   }
-  # db_live publishes the rows `i` of a fill block at once: one INSERT per
-  # fill, in event order, through the db_live writer with its own validation
-  # and sequence (one statement per fill is the immediate-write contract).
-  # The fold is already inside
-  # run_transaction(), so no nested DuckDB transaction is opened. Returns the
-  # writer's result for the last row, or its no-op for an empty block.
-  sink$write_fill_live <- function(publication) {
-    if (!identical(publication$status, "WROTE")) {
-      return(structure(
-        list(status = "NO_OP", next_event_seq = publication$next_event_seq),
-        class = "ledgr_ledger_write_result"
-      ))
-    }
-    for (k in seq_along(publication$event_seq)) {
-      res <- ledgr_write_fill_publication_row(
-        con = con,
-        publication = publication,
-        row = k,
-        use_transaction = FALSE
-      )
-    }
-    res
-  }
   sink$set_schedule_counts <- function(decision_pulse_count, scheduled_skip_count) {
     state$decision_pulse_count <- as.integer(decision_pulse_count)
     state$scheduled_skip_count <- as.integer(scheduled_skip_count)
@@ -187,7 +166,6 @@ ledgr_output_sink_duckdb <- function(con, run_id, run_wall_start, execution_mode
           con = con,
           run_id = run_id,
           status = status,
-          execution_mode = execution_mode,
           elapsed_sec = elapsed_sec,
           pulse_count = as.integer(processed),
           decision_pulse_count = state$decision_pulse_count,
@@ -463,18 +441,28 @@ ledgr_output_handler <- function(sink, .event_initial_capacity = 1024L) {
     inherits(write_res, "ledgr_ledger_write_result") && identical(write_res$status, "WROTE")
   }
 
+  # ledgr's own rows: the generic accounting validator runs in debug only
+  # (LR-15, pulse plumbing R4); production advances the carried sequence and
+  # time boundary from the rows themselves.
   validate_append <- function(rows,
                               commit_boundary = TRUE) {
-    prepared <- ledgr_validate_accounting_append(
-      rows,
-      prior_event_seq = state$last_event_seq,
-      prior_ts_utc = state$last_event_ts_utc
-    )
-    if (isTRUE(commit_boundary) && length(prepared$event_seq) > 0L) {
-      state$last_event_seq <- utils::tail(prepared$event_seq, 1L)
-      state$last_event_ts_utc <- utils::tail(prepared$ts_utc, 1L)
+    if (.ledgr_debug) {
+      prepared <- ledgr_validate_accounting_append(
+        rows,
+        prior_event_seq = state$last_event_seq,
+        prior_ts_utc = state$last_event_ts_utc
+      )
+      seq_values <- prepared$event_seq
+      ts_values <- prepared$ts_utc
+    } else {
+      seq_values <- as.integer(rows$event_seq)
+      ts_values <- .POSIXct(as.numeric(rows$ts_utc), tz = "UTC")
     }
-    prepared
+    if (isTRUE(commit_boundary) && length(seq_values) > 0L) {
+      state$last_event_seq <- utils::tail(seq_values, 1L)
+      state$last_event_ts_utc <- utils::tail(ts_values, 1L)
+    }
+    invisible(NULL)
   }
 
   handler$init_buffers <- function(max_events) {
@@ -531,9 +519,9 @@ ledgr_output_handler <- function(sink, .event_initial_capacity = 1024L) {
   # Fill input: rows `i` of P3's typed fill group with one instrument ID per
   # row, published as one block with contiguous sequences from `event_seq`;
   # the computed effects are reused by every sink. Returns the published
-  # block (db_live: the writer's result). With `stage = FALSE` the block is
-  # built and checked as this sink would publish it, but neither staged nor
-  # written (the fold's refusal order, ledgr_fold_stage_apply()).
+  # block. With `stage = FALSE` the block is built and checked as this sink
+  # would publish it, but neither staged nor written. `use_transaction` is
+  # not read: every sink publishes through the one staged write path.
   handler$write_fill_events <- function(fill, i, instrument_id, event_seq, use_transaction = FALSE, stage = TRUE) {
     block <- ledgr_fill_event_payload(
       run_id = run_id,
@@ -542,20 +530,6 @@ ledgr_output_handler <- function(sink, .event_initial_capacity = 1024L) {
       instrument_id = instrument_id,
       event_seq = event_seq
     )
-    if (isTRUE(stage) && isTRUE(use_transaction) && is.function(sink$write_fill_live)) {
-      if (identical(block$status, "WROTE")) {
-        validate_append(block[ledgr_output_event_columns], commit_boundary = FALSE)
-      }
-      result <- sink$write_fill_live(block)
-      if (identical(block$status, "WROTE")) {
-        state$last_event_seq <- utils::tail(block$event_seq, 1L)
-        state$last_event_ts_utc <- .POSIXct(
-          utils::tail(block$ts_utc, 1L),
-          tz = "UTC"
-        )
-      }
-      return(result)
-    }
     if (identical(block$status, "WROTE")) {
       validate_append(
         block[ledgr_output_event_columns],

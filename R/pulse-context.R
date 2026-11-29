@@ -1,3 +1,45 @@
+# The pulse context (deletion-readiness addendum 1 rule 4): the context the
+# fold builds on every pulse, and the one ledgr_pulse_context() builds for a
+# fixture. `lookup` is the pulse-local lookup environment (bars, positions,
+# availability, position facts, counters); the stored fields keep the fold's
+# raw order. With `projection`, the feature lookup and accessor are prepared
+# here from the projection's pulse `pulse_idx`, its `feature_ids` and the
+# active alias map, which is normalised (and refused) at entry; otherwise
+# `feature_vector` is the caller's prepared accessor, or none. NULL dot fields
+# (a fixture's schedule, history and notes) are left out.
+ledgr_pulse_context_build <- function(run_id, ts_utc, universe, lookup, positions, cash, equity, state,
+                                      seed = NULL, pulse_seed = NULL, members = universe,
+                                      safety_state = "GREEN", schedule_query = NULL, history = NULL,
+                                      notes = NULL, feature_vector = NULL, projection = NULL,
+                                      pulse_idx = NULL, feature_ids = NULL, active_alias_map = NULL) {
+  if (!is.null(projection)) {
+    # The lookup state normalises (and refuses) the alias map once.
+    prepared <- ledgr_projection_feature_lookup_state(projection, feature_ids = feature_ids,
+      universe = universe, active_alias_map = active_alias_map)
+    feature_vector <- ledgr_projection_feature_vector_accessor(projection, pulse_idx,
+      feature_ids = feature_ids, prepared = prepared)
+    lookup$feature_lookup <- prepared
+    lookup$feature_vector <- feature_vector
+    lookup$projection_idx <- as.integer(pulse_idx)
+    lookup$readable_feature_names <- prepared$readable_names
+  }
+  helpers <- ledgr_pulse_context_helpers(lookup)
+  ctx <- list(
+    run_id = run_id, ts_utc = ts_utc, universe = universe, .positions = positions,
+    cash = cash, equity = equity, seed = seed, pulse_seed = pulse_seed, state = state,
+    .safety_state = safety_state, .schedule_query = schedule_query, members = members,
+    .history = history, .pulse_lookup = lookup, flat = helpers$flat, hold = helpers$hold,
+    .feature_vector = feature_vector, .notes = notes)
+  drop <- c(is.null(schedule_query), is.null(history), is.null(feature_vector), is.null(notes))
+  if (any(drop)) ctx <- ctx[setdiff(names(ctx), c(".schedule_query", ".history", ".feature_vector", ".notes")[drop])]
+  class(ctx) <- "ledgr_pulse_context"
+  ctx
+}
+
+# A pulse context built by hand (tests and fixtures), on the fold's builder
+# (deletion-readiness addendum 1 rule 4). The fixture's lookup comes from the
+# lookup helpers, with their refusals: `bars` and `features` as tables keyed
+# by instrument, `positions` named by instrument.
 ledgr_pulse_context <- function(run_id,
                                 ts_utc,
                                 universe,
@@ -10,28 +52,15 @@ ledgr_pulse_context <- function(run_id,
                                 pulse_seed = NULL,
                                 state = ledgr_strategy_state_view(list()),
                                 safety_state = "GREEN") {
-  ctx <- list(
-    run_id = run_id,
-    ts_utc = ledgr_normalize_ts_utc(ts_utc),
-    universe = universe,
-    .positions = positions,
-    cash = cash,
-    equity = equity,
-    seed = seed,
-    pulse_seed = pulse_seed,
-    state = state,
-    members = universe,
-    .safety_state = safety_state
-  )
-
-  class(ctx) <- "ledgr_pulse_context"
-  ctx <- ledgr_update_pulse_context_helpers(
-    ctx,
-    bars = bars,
-    features = features,
-    positions = positions,
-    universe = universe
-  )
+  ts_utc <- ledgr_normalize_ts_utc(ts_utc)
+  shell <- list(run_id = run_id, ts_utc = ts_utc, universe = universe, .positions = positions)
+  class(shell) <- "ledgr_pulse_context"
+  shell <- ledgr_ensure_pulse_context_accessors(shell)
+  shell <- ledgr_attach_feature_helpers(shell, features, universe = universe)
+  shell <- ledgr_refresh_pulse_context_lookup(shell, bars = bars, positions = positions, universe = universe)
+  raw <- unclass(shell)
+  ctx <- ledgr_pulse_context_build(run_id, ts_utc, universe, raw$.pulse_lookup, positions, cash, equity, state,
+    seed = seed, pulse_seed = pulse_seed, safety_state = safety_state, feature_vector = raw$.feature_vector)
   ledgr_validate_pulse_context(ctx)
   ctx
 }
@@ -54,6 +83,12 @@ ledgr_pulse_context_retired_fields <- function() {
     "bars", "bar", "feature_table", "features_wide"
   )
 }
+
+# The read method's name sets, built once (environments, so a lookup is one
+# hash probe).
+ledgr_name_set <- function(x) list2env(stats::setNames(as.list(rep(TRUE, length(x))), x), parent = emptyenv())
+ledgr_ctx_retired_set <- ledgr_name_set(setdiff(ledgr_pulse_context_retired_fields(), "position"))
+ledgr_ctx_asset_set <- ledgr_name_set(ledgr_pulse_context_asset_fields())
 
 ledgr_pulse_context_reserved_fields <- function() {
   unique(c(
@@ -164,6 +199,27 @@ ledgr_pulse_context_lazy_field <- function(x, name) {
 
 #' @export
 `$.ledgr_pulse_context` <- function(x, name) {
+  # Fast path (deletion-readiness addendum 1 rule 1): a stored field, a
+  # cached lazy field or a readable feature column is read directly. Every
+  # other name (retired and unknown names, NULL fields, dot fields, asset
+  # fields not yet cached, a name that is not one string) takes the handling
+  # below, with its values, caching and refusals.
+  if (is.character(name) && length(name) == 1L && !is.na(name) && nzchar(name) &&
+      is.null(ledgr_ctx_retired_set[[name]])) {
+    v <- .subset2(x, name)
+    if (!is.null(v) && !startsWith(name, ".")) return(v)
+    lookup <- .subset2(x, ".pulse_lookup")
+    if (is.environment(lookup) && is.environment(cache <- lookup$cache)) {
+      hit <- get0(name, envir = cache, inherits = FALSE)
+      if (!is.null(hit)) return(hit)
+      prepared <- lookup$feature_lookup
+      if (is.null(ledgr_ctx_asset_set[[name]]) && is.list(prepared) && is.environment(prepared$readable_env) &&
+          exists(name, envir = prepared$readable_env, inherits = FALSE)) {
+        value <- stats::setNames(as.numeric(lookup$feature_vector(name)), as.character(lookup$universe %||% character()))
+        return(ledgr_pulse_context_cache_set(lookup, name, value))
+      }
+    }
+  }
   raw <- unclass(x)
   if (name %in% ledgr_pulse_context_retired_fields() &&
       !name %in% c("position")) {
@@ -466,79 +522,8 @@ ledgr_attach_feature_helpers <- function(ctx,
   ctx
 }
 
-ledgr_update_pulse_context_helpers <- function(ctx,
-                                               bars = NULL,
-                                               features = NULL,
-                                               positions = ctx$.positions,
-                                               universe = ctx$universe,
-                                               projection = NULL,
-                                               pulse_idx = NULL,
-                                               cutoff_num = NULL,
-                                               feature_ids = NULL,
-                                               active_alias_map = NULL,
-                                               feature_name_state = NULL,
-                                               feature_lookup_state = NULL,
-                                               id_to_idx = NULL,
-                                               availability = NULL,
-                                               position_facts = NULL,
-                                               build_counts = NULL,
-                                               preparation_counts = NULL,
-                                               bars_aligned = FALSE,
-                                               positions_aligned = FALSE,
-                                               availability_aligned = FALSE) {
-  ctx <- ledgr_ensure_pulse_context_accessors(ctx)
-  if (!is.null(projection) || !is.null(features)) {
-    ctx <- ledgr_attach_feature_helpers(
-      ctx,
-      features,
-      universe = universe,
-      projection = projection,
-      pulse_idx = pulse_idx,
-      cutoff_num = cutoff_num,
-      feature_ids = feature_ids,
-      active_alias_map = active_alias_map,
-      feature_name_state = feature_name_state,
-      feature_lookup_state = feature_lookup_state
-    )
-  }
-  ledgr_refresh_pulse_context_lookup(
-    ctx,
-    bars = bars,
-    positions = positions,
-    universe = universe,
-    id_to_idx = id_to_idx,
-    availability = availability,
-    position_facts = position_facts,
-    build_counts = build_counts,
-    preparation_counts = preparation_counts,
-    bars_aligned = bars_aligned,
-    positions_aligned = positions_aligned,
-    availability_aligned = availability_aligned
-  )
-}
 
-ledgr_filtered_feature_vector <- function(feature_vector, context_index) {
-  force(feature_vector)
-  force(context_index)
-  function(feature_name, default = NA_real_) {
-    feature_vector(feature_name, default = default)[context_index]
-  }
-}
 
-ledgr_filter_pulse_context_features <- function(ctx, universe, private_universe,
-                                                context_pos = NULL) {
-  universe <- as.character(universe)
-  private_universe <- as.character(private_universe)
-  feature_vector <- unclass(ctx)[[".feature_vector"]]
-  context_index <- context_pos %||% match(universe, private_universe)
-  ctx$universe <- universe
-  ctx$.feature_vector <- ledgr_filtered_feature_vector(
-    feature_vector,
-    context_index
-  )
-  ctx$.pulse_lookup$feature_vector <- ctx$.feature_vector
-  ctx
-}
 
 ledgr_pulse_context_helper_bundle <- function(lookup) {
   flat <- function(default = 0) ledgr_pulse_context_targets(lookup, default = default)
@@ -813,12 +798,20 @@ ledgr_pulse_context_targets <- function(lookup, default = 0) {
 }
 
 ledgr_pulse_context_current_targets <- function(lookup) {
+  # Fast path (deletion-readiness addendum 1 rule 3): positions already
+  # aligned to the universe, finite and of double type are the current
+  # targets as they stand. Every other input reaches the refusals below.
+  positions <- lookup$positions
+  if (is.double(positions) &&
+      identical(attributes(positions), list(names = lookup$universe)) &&
+      all(is.finite(positions))) {
+    return(positions)
+  }
   universe <- lookup$universe
   if (is.null(universe)) universe <- character(0)
   universe <- as.character(universe)
 
   out <- stats::setNames(rep(0, length(universe)), universe)
-  positions <- lookup$positions
   if (is.null(positions) || length(positions) == 0L) {
     return(out)
   }

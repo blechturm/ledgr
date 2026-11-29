@@ -97,10 +97,19 @@ testthat::test_that("[LTB-0183] singular reads share active-alias resolution", {
     positions = numeric(),
     universe = character()
   )
-  empty_ctx <- ledgr:::ledgr_filter_pulse_context_features(
-    empty_ctx,
-    character(),
-    c("AAA", "BBB")
+  # LDG-3286 row R224: the filtered context comes from the fold's context
+  # builder with the fold's filtered-context inputs: the context IDs (none)
+  # and the feature vector read at their positions in the private universe.
+  raw <- unclass(empty_ctx)
+  context_pos <- match(character(), c("AAA", "BBB"))
+  filtered_vector <- function(feature_name, default = NA_real_) {
+    raw$.feature_vector(feature_name, default = default)[context_pos]
+  }
+  raw$.pulse_lookup$feature_vector <- filtered_vector
+  empty_ctx <- ledgr:::ledgr_pulse_context_build(
+    raw$run_id, raw$ts_utc, character(), raw$.pulse_lookup, numeric(),
+    raw$cash, raw$equity, raw$state,
+    feature_vector = filtered_vector
   )
   testthat::expect_identical(empty_ctx[["short"]], stats::setNames(numeric(), character()))
 })

@@ -1,0 +1,6 @@
+candidate: C:/Users/maxth/ledgr-wt/cut28-lib-final/ledgr; observed debug mode: FALSE
+portable_500x1260                  OK   entries 1 bound 65536 range<=1260 append<=28500 oversized 0 window 1/1/0 plan 46   25.0 s
+portable_500x2520                  OK   entries 1 bound 65536 range<=2455 append<=57500 oversized 0 window 1/1/0 plan 104   46.8 s
+portable_500x5040                  OK   entries 1 bound 65536 range<=2455 append<=65536 oversized 0 window 1/1/0 plan 220   91.4 s
+i6_reject_heavy                    OK   entries 1 bound 65536 range<=200 append<=3451 oversized 0 window 1/1/0 plan 200    2.7 s
+POINTS extra: 4 workloads, 4 OK

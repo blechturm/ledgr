@@ -33,8 +33,9 @@ config_hash_payload <- function(config) {
   payload$sweep_retention <- NULL
   if (is.list(payload$data)) {
     payload$data$snapshot_db_path <- NULL
-    # Identity rule 5 retains content-based snapshot identity from rule 4 and
-    # binds the unified canonical execution semantics.
+    # Identity rule 6 retains content-based snapshot identity from rule 4 and
+    # the unified canonical execution semantics of rule 5, without the
+    # retired execution-mode and checkpoint fields (LR-12, LR-20).
     payload$data$snapshot_id <- NULL
   }
   if (is.list(payload$sweep)) {
@@ -63,4 +64,4 @@ config_hash_payload <- function(config) {
 
 
 # Run and session identity bind the sealed snapshot content hash.
-ledgr_identity_rule_version <- 5L
+ledgr_identity_rule_version <- 6L

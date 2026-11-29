@@ -1,0 +1,9 @@
+"caller","debug","calls","compared","identical"
+"ledgr_replay_accounting_events",0,102898,102898,102898
+"<direct>",0,40044,40025,40025
+"ledgr_fold_fill_candidate",0,2216,2216,2216
+"ledgr_lot_book_from_opening",0,411,411,411
+"ledgr_disposition_post",0,63,63,63
+"ledgr_accounting_event_error",0,4,4,4
+"ledgr_lot_applied",0,3,2,2
+"ledgr_fold_stage_apply",0,1,1,1

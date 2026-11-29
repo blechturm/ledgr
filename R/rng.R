@@ -97,14 +97,6 @@ ledgr_pulse_seeds <- function(execution_seed, pulse_idx) {
   as.integer(mixed %% 2147483647 + 1)
 }
 
-# The context's one read of the fold's pulse-seed vector.
-ledgr_pulse_seed_at <- function(services, pulse_idx) {
-  seeds <- services$pulse_seeds
-  if (is.null(seeds)) {
-    return(NULL)
-  }
-  seeds[[pulse_idx]]
-}
 
 # Promotion inputs carry the current pulse-seed rule (decision (7)). A sweep
 # candidate names it in `seed_contract`; a walk-forward candidate keeps its

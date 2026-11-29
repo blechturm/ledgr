@@ -20,7 +20,7 @@ ledgr_test_cost_config <- function(cost_model = ledgr_cost_zero()) {
 }
 
 ledgr_test_current_config <- function(config) {
-  config$identity_rule_version <- 5L
+  config$identity_rule_version <- 6L
   config$history <- ledgr:::ledgr_history_policy_identity(ledgr_history_policy())
   config$risk_chain <- ledgr:::ledgr_config_risk_identity()
   config$corporate_actions <- ledgr:::ledgr_corporate_action_policy_identity(
@@ -237,10 +237,12 @@ testthat::test_that("cost-model config hash is stable across internal cost-bound
   )
   cfg <- ledgr_test_current_config(cfg)
 
-  # Cut 7 LDG-3185 adds normalized declared strategy state to identity.
+  # Cut 7 LDG-3185 adds normalized declared strategy state to identity. Cut 28
+  # (pulse plumbing Section 5 Q4; LDG-3286 row R016) bumps the identity rule
+  # to 6: the payload is unchanged apart from the rule (rule 5 gave 7559b6eb...).
   testthat::expect_identical(
     ledgr:::config_hash(cfg),
-    "7559b6eb684c2a983aa2122ec1b9b197ff0fd1ba44a5750fe0613ef875976b9a"
+    "da9642f775a22904a7f8218215263965e9e39b31c40a32903cc6688110b1f51f"
   )
 })
 
@@ -387,4 +389,82 @@ testthat::test_that("validation passes for a minimal valid config (list and JSON
 
   cfg_json <- ledgr:::canonical_json(cfg)
   testthat::expect_error(ledgr:::ledgr_validate_config(cfg_json), NA)
+})
+
+# LDG-3286 row R226 (LR-12, LR-20, LR-27; Cut 28 decision 7; CW-8): the
+# retired control keys are refused by name with a classed condition, not
+# dropped, at ledgr_experiment(), ledgr_config() and the run and sweep
+# entries, before the fold is entered.
+testthat::test_that("[R226] retired control keys are refused, not dropped", {
+  retired <- c("execution_mode", "event_mode", "db_live", "checkpoint_every", "telemetry_stride")
+  values <- list(execution_mode = "audit_log", event_mode = "buffered", db_live = TRUE,
+                 checkpoint_every = 10000L, telemetry_stride = 1L)
+  bars <- data.frame(
+    instrument_id = "AAA",
+    ts_utc = as.POSIXct("2024-01-01", tz = "UTC") + 86400 * 0:2,
+    open = 100:102, high = 101:103, low = 99:101, close = 100:102, volume = 1000
+  )
+  snapshot <- ledgr_snapshot_from_df(bars)
+  on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
+  strategy <- function(ctx, params) ctx$flat()
+  make_experiment <- function(...) {
+    ledgr_experiment(snapshot, strategy, opening = ledgr_opening(cash = 1000), cost_model = ledgr_cost_zero(), ...)
+  }
+  expect_retired <- function(expr, key, info) {
+    err <- tryCatch({
+      force(expr)
+      NULL
+    }, error = identity)
+    testthat::expect_s3_class(err, "ledgr_retired_control")
+    testthat::expect_s3_class(err, "ledgr_invalid_args")
+    message <- if (inherits(err, "condition")) conditionMessage(err) else "<no error>"
+    testthat::expect_match(message, paste0("`", key, "`"), fixed = TRUE, info = info)
+  }
+
+  # A pass-through mock of the fold entry: no refused case enters the fold.
+  fold_calls <- 0L
+  original_fold <- ledgr:::ledgr_execute_fold
+  testthat::local_mocked_bindings(
+    ledgr_execute_fold = function(...) {
+      fold_calls <<- fold_calls + 1L
+      original_fold(...)
+    },
+    .package = "ledgr"
+  )
+  exp <- make_experiment()
+  grid <- ledgr_grid_named(single = list(strategy = list()))
+  config_args <- list(
+    snapshot = snapshot, universe = "AAA", strategy = strategy,
+    cost_model_hash = exp$cost_model_hash, cost_plan_json = exp$cost_plan_json,
+    risk_chain_hash = exp$risk_chain_hash, risk_plan_json = exp$risk_plan_json,
+    backtest = ledgr:::ledgr_backtest_config(start = "2024-01-01T00:00:00Z", end = "2024-01-03T00:00:00Z",
+                                             initial_cash = 1000)
+  )
+  for (key in retired) {
+    value <- values[key]
+    expect_retired(do.call(make_experiment, value), key, paste("ledgr_experiment()", key))
+    expect_retired(do.call(ledgr:::ledgr_config, c(config_args, value)), key, paste("ledgr_config() ...", key))
+    expect_retired(do.call(ledgr:::ledgr_config, c(config_args, list(control = value))), key,
+                   paste("ledgr_config(control =)", key))
+    controlled <- exp
+    controlled$control <- value
+    expect_retired(ledgr_run(controlled, run_id = paste0("retired-", key)), key, paste("ledgr_run()", key))
+    expect_retired(ledgr_sweep(controlled, grid, workers = 1L), key, paste("ledgr_sweep()", key))
+  }
+  # CW-8: the key present with value NULL is refused by name as well.
+  nulled <- exp
+  nulled$control <- list(checkpoint_every = NULL)
+  testthat::expect_true("checkpoint_every" %in% names(nulled$control))
+  expect_retired(ledgr_run(nulled, run_id = "retired-null-key"), "checkpoint_every", "ledgr_run() NULL key")
+  expect_retired(ledgr_sweep(nulled, grid, workers = 1L), "checkpoint_every", "ledgr_sweep() NULL key")
+  testthat::expect_identical(fold_calls, 0L)
+
+  # A stored config carrying a mode field is not a current-rule config.
+  stored <- do.call(ledgr:::ledgr_config, config_args)
+  stored$engine$execution_mode <- "audit_log"
+  testthat::expect_error(
+    ledgr:::validate_ledgr_config(stored),
+    "engine.execution_mode is retired",
+    class = "ledgr_invalid_config"
+  )
 })

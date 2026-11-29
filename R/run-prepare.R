@@ -39,26 +39,7 @@ ledgr_run_prepare_config <- function(config) {
 }
 
 ledgr_run_prepare_engine <- function(cfg, db_path) {
-  execution_mode <- "audit_log"
-  checkpoint_every <- 10000L
-  if (!is.null(cfg$engine) && is.list(cfg$engine)) {
-    if (!is.null(cfg$engine$execution_mode)) {
-      execution_mode <- cfg$engine$execution_mode
-    }
-    if (!is.null(cfg$engine$checkpoint_every)) {
-      checkpoint_every <- as.integer(cfg$engine$checkpoint_every)
-    }
-  }
-  if (!execution_mode %in% c("db_live", "audit_log")) {
-    rlang::abort(
-      "engine.execution_mode must be \"db_live\" or \"audit_log\".",
-      class = "ledgr_invalid_config"
-    )
-  }
-
   list(
-    execution_mode = execution_mode,
-    checkpoint_every = checkpoint_every,
     snapshot_id = cfg$data$snapshot_id,
     snapshot_db_path = ledgr_snapshot_db_path_from_config(cfg, db_path)
   )
@@ -71,19 +52,3 @@ ledgr_run_prepare_control <- function(control) {
   list(max_pulses = max_pulses)
 }
 
-ledgr_run_prepare_telemetry_stride <- function(control) {
-  telemetry_stride <- control$telemetry_stride
-  if (is.null(telemetry_stride)) telemetry_stride <- 100L
-  if (!is.numeric(telemetry_stride) ||
-    length(telemetry_stride) != 1L ||
-    is.na(telemetry_stride) ||
-    !is.finite(telemetry_stride) ||
-    telemetry_stride < 0 ||
-    (telemetry_stride %% 1) != 0) {
-    rlang::abort(
-      "`control$telemetry_stride` must be an integer >= 0.",
-      class = "ledgr_invalid_args"
-    )
-  }
-  telemetry_stride
-}

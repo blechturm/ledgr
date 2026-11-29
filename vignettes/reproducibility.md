@@ -163,14 +163,13 @@ ledgr_run_info(snapshot, "qty_10")
     Snapshot Hash:    1f315cc620d0849849114d32cb44b042ec567f9512db99ad802c4ac89efe3a43
     Feature Set Hash: de5d1af37415a1f7423cff4e673f917b944231a8767977d28edd092a775c9097
     Risk Chain Hash:  71863d276abfadf01e5451b8feb3ae38690b42c350db22b2740bf990358c0a11
-    Config Hash:      1ea3af0ed00cc556a1de3dd549485c7fd557919a46b395c421c0267f39fa9c3a
+    Config Hash:      20658af2a580df186aae13d383626e3ad026287b92680a6aa0c7aa67fddfa769
     Strategy Hash:    bacaf6e70817b64d2a9221bc85f88607caed1e47d1da0e4a1bad4f61567f2989
     Params Hash:      3220f4b13aab31b2d35b6044d9d6e143ac6a8c9de9edd3353936006a683abdb9
     Reproducibility:  tier_1
-    Execution Mode:   audit_log
     Fill Timing:      dense_bar_timestamp
     Timing Version:   N/A
-    Elapsed Sec:      3.530
+    Elapsed Sec:      1.670
 
 ## Extract Stored Strategy Source
 
@@ -264,11 +263,15 @@ ledgr_run(
 
     Run ID:                            qty_10_rerun
     Period:                            2019-01-01 to 2019-06-28
+    Execution Clock:                   bar_native
     Opening Cash:                      $10000.00
     Final Equity:                      $10119.69
     Total Return:                      1.20%
     Max Drawdown:                      -0.82%
     Closed Trades:                     20
+    Sizing coverage (pooled):          N/A
+    Final actual invested exposure:    8.52%
+    Sizing intent coverage:            unavailable (raw quantity targets)
     Metric Calendar:                   US equity daily (default) (252 days/year * 1 bars/day = 252 bars/year)
 
     Economic events: NOT SUPPLIED - returns may omit distributions
@@ -523,14 +526,14 @@ starts again at pulse one; ledgr does not continue from a stored pulse
 checkpoint.
 
 Strategies that need pulse-specific stochastic inputs in parallel-safe
-paths should derive those inputs from `ctx$pulse_seed`.
-The field is an integer computed from the execution seed and the 1-based
-pulse position in the run’s pulse calendar, so it does not depend on
-worker order, timestamps, event sequence numbers, or ambient RNG state.
-A straight run, a fresh rerun, a sweep candidate and its promoted run
-get the same value at the same position of the same calendar. `ctx$seed`
-remains the per-execution seed; `ctx$pulse_seed` is the per-pulse
-derivative, and it is `NULL` when the run has no seed.
+paths should derive those inputs from `ctx$pulse_seed`. The field is an
+integer computed from the execution seed and the 1-based pulse position
+in the run’s pulse calendar, so it does not depend on worker order,
+timestamps, event sequence numbers, or ambient RNG state. A straight
+run, a fresh rerun, a sweep candidate and its promoted run get the same
+value at the same position of the same calendar. `ctx$seed` remains the
+per-execution seed; `ctx$pulse_seed` is the per-pulse derivative, and it
+is `NULL` when the run has no seed.
 
 This is different from custom-indicator RNG restrictions: feature
 generation must be deterministic for a given snapshot and feature
@@ -574,12 +577,12 @@ ledgr_strategy_preflight(random_pick)[c("tier", "ambient_rng_symbols")]
 The recipe is Tier 2 because of the `withr::` call, and preflight
 reports no ambient RNG symbol. Use `sample.int()` for the draw, as here.
 Preflight detects direct calls to `runif()`, `rnorm()` and `sample()`,
-even inside `with_seed()`, and refuses them on resume and in sweeps with
-several workers. Other draws, such as `sample.int()`, `rbinom()` or
-draws inside package functions, are not detected. That gap is unchanged:
-an undetected draw outside `with_seed()` is still ambient RNG and still
-not certified. Detection is parked as an open design question ([Ambient
-RNG detection for
+even inside `with_seed()`, and refuses them in sweeps with several
+workers. Other draws, such as `sample.int()`, `rbinom()` or draws inside
+package functions, are not detected. That gap is unchanged: an
+undetected draw outside `with_seed()` is still ambient RNG and still not
+certified. Detection is parked as an open design question ([Ambient RNG
+detection for
 strategies](https://github.com/blechturm/ledgr/blob/main/inst/design/horizon.md#2026-10-29-execution-ambient-rng-detection-for-strategies)).
 
 A seed is required. Without one, the guard stops the run on its first
