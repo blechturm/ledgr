@@ -5225,7 +5225,8 @@ cuts:
   - id: 29
     name: "The test cut: the fold-core suite rebuilt from the contracts, the rest pruned (macro WS14a)"
     cut: "2026-11-29"
-    status: "proposed"
+    status: "accepted"
+    accepted: "2026-11-29 by the maintainer ('I accept'), after the cut review passed at re-review 2 (cut_review_29_rereview_2.md, PASS, no new finding). Standing instruction: implement workstream 50, then iterate the Codex close review to green."
     opening: >-
       Written by Claude on 2026-11-29 at the maintainer's request, after
       Cut 28 closed and CI on release/v0.2.3 went green again (48a68e7c).
