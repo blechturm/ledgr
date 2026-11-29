@@ -91,8 +91,10 @@ records attributes the difference. A slot refuses unless the run entered the sea
 
 `shape|fills|final equity|digest`: the fill count, the last equity row
 (17 digits) and the first 12 hex digits of a SHA-256 over the economic fill
-columns `ts_utc`, `instrument_id`, `side`, `qty`, `price`, `fee` and
-`realized_pnl`, as plain vectors. `cut26-loop-1` digested the whole fills
+columns `ts_utc`, `instrument_id`, `side`, `qty`, `price` and
+`realized_pnl`, as plain vectors. The per-row leg `fee` is left out of the
+digest (see the fee-split exception below); the exact final equity pins the
+cash effect of every fee. `cut26-loop-1` digested the whole fills
 table; the bookkeeping columns `event_seq`, `recording_pulse_ts_utc` and
 `action` are left out because v0.2.3 changed how a fixed basket's pulse
 clock is derived (NEWS, "Every experiment now prepares one execution
@@ -129,11 +131,22 @@ report.
   walk-forward identities (contracts.md, the identity paragraph); the work
   string holds none of them, so no difference is expected from it.
 - **The switch's fee split** (NEWS, "The stored fills reader splits a fill's
-  fee between its closing and opening legs") can move a stored leg fee in
-  the last bit, only for a fill with both a closing and an opening leg. The
-  crossover is long-only with zero cost, and slice 2 rebalances long-only
-  weights, so no fill reverses a position; no difference is expected
-  between the pin and the switched arm.
+  fee between its closing and opening legs": "A stored leg fee can differ
+  from before in the last bit; cash, lots, realized P&L and trade metrics
+  are unchanged"; the accepted fee-split amendment, O1). This protocol's
+  first text said the split moves only a fill that reverses a position, so
+  long-only slice 2 would show no difference. That was wrong. The untimed
+  work-string smoke before any record (2026-11-29) found, on
+  `slice2_10x7200`, 2,757 of 45,189 fills, all `CLOSE` sells, whose leg fee
+  differs between the pin (and the lean arm, which runs the pin's reader)
+  and the switched arm by at most 1 ulp (largest absolute difference
+  7.1e-15, relative 2.1e-16), with the fee sum bit-identical
+  (344176.44620358775) and every other fill column, the fill count, the
+  final equity and the ledger row count identical. Rounding the fee cannot
+  absorb a 1-ulp difference (it crosses a rounding boundary on some rows),
+  so `fee` leaves the per-row digest in every arm; the exact final equity in
+  the work string still pins the fees' cash. The crossover shapes have zero
+  cost and were identical with the fee included.
 
 ## Bounds
 

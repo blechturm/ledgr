@@ -8,7 +8,8 @@
 # - the candidate installs the lean loop only when the overlay holds
 #   dev/lean_core (the lean-switched record), and only over the lean core's
 #   pinned build;
-# - the fills digest covers the economic fill columns.
+# - the fills digest covers the economic fill columns except the leg fee
+#   (protocol.md, "Work string"; the exact final equity pins every fee's cash).
 #
 # One slot builds a sealed store in its work directory, outside both clocks,
 # opens it with verification and runs one committed run:
@@ -21,7 +22,7 @@
 cut28_lean_sources <- c("checks.R", "fifo.R", "plan.R", "loop.R", "loop_harness.R", "marks.R", "facts.R", "loop_workers.R")
 
 # The economic fill columns the digest covers (protocol.md, "Work string").
-cut28_fill_columns <- c("ts_utc", "instrument_id", "side", "qty", "price", "fee", "realized_pnl")
+cut28_fill_columns <- c("ts_utc", "instrument_id", "side", "qty", "price", "realized_pnl")
 
 # The SMA 5/10 transition of dev/spikes/r_floor/fixture.R (r_floor_transition)
 # through v0.2.2's strategy API: features through ctx$vec$feature(), state
@@ -176,7 +177,7 @@ cut28_switch <- function(args, work_dir) {
   # Plain vectors, so class and time-zone attributes cannot move the digest.
   econ <- list(ts_utc = as.numeric(fills$ts_utc), instrument_id = as.character(fills$instrument_id),
     side = as.character(fills$side), qty = as.numeric(fills$qty), price = as.numeric(fills$price),
-    fee = as.numeric(fills$fee), realized_pnl = as.numeric(fills$realized_pnl))
+    realized_pnl = as.numeric(fills$realized_pnl))
   sha <- function(x) digest::digest(serialize(x, NULL, version = 2L), algo = "sha256", serialize = FALSE)
   work <- paste(shape, nrow(fills), format(eq$equity[nrow(eq)], digits = 17), substr(sha(econ), 1L, 12L), sep = "|")
   list(seconds = c(run = run_s, fold = clk$fold), work = work, overlay_arm = arm)
