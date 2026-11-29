@@ -1,0 +1,27 @@
+[
+    {
+        "id":  "12x90_01",
+        "shape":  "12x90",
+        "repetition":  1,
+        "status":  "failed",
+        "exit_code":  1,
+        "source_revision":  "aeeb87d72248d903e3c11c62f124bb92ca535339",
+        "harness_revision":  "199e07517e28779c30cbc1c81ea8fe2880f07d4b",
+        "host_r_blob":  "723453ffad40ec819f8251a351bf58668326237e",
+        "host_ps1_blob":  "769a7beba003518b01cc88256bb95f15545bda1d",
+        "library":  "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-ws3-timing-82e9227707a04fee980e23a225a06261\\library",
+        "scratch":  "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-ws3-timing-82e9227707a04fee980e23a225a06261\\12x90_01",
+        "plan_guid":  "8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c",
+        "parent_affinity":  65535,
+        "child_affinity":  65535,
+        "pid":  62912,
+        "cpu_before":  3,
+        "cpu_after":  0,
+        "foreign_r_before":  "ark.exe:33196@1795268942795;ark.exe:5248@1795268943695;Rscript.exe:71000@1795948973951",
+        "foreign_r_after":  "ark.exe:33196@1795268942795;ark.exe:5248@1795268943695;Rscript.exe:21672@1795948977741",
+        "threads":  "OMP=1;OPENBLAS=1;MKL=1;NUMEXPR=1",
+        "configured_jit":  3,
+        "started_utc":  "2026-11-29T10:42:56.0339957Z",
+        "elapsed_sec":  1.6900077
+    }
+]

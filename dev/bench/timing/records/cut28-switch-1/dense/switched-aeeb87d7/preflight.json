@@ -1,0 +1,18 @@
+{
+    "harness_revision":  "199e07517e28779c30cbc1c81ea8fe2880f07d4b",
+    "host_r_path":  "dev/bench/timing/host.R",
+    "parent_affinity":  65535,
+    "scratch":  "C:\\Users\\maxth\\AppData\\Local\\Temp\\ledgr-ws3-timing-82e9227707a04fee980e23a225a06261",
+    "host_ps1_blob":  "769a7beba003518b01cc88256bb95f15545bda1d",
+    "source_revision":  "aeeb87d72248d903e3c11c62f124bb92ca535339",
+    "host":  {
+                 "at":  "1795948779.89765",
+                 "plan_guid":  "8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c",
+                 "cpu_percent":  "6",
+                 "cpu_name":  "12th Gen Intel(R) Core(TM) i9-12900K",
+                 "root_chain":  "62820@1795948777504=65535;60948@1795948777493=16777215;29688@1795948777419=16777215;61532@1795948777408=16777215;71644@1795628833651=16777215;20644@1795268923763=16777215;28012@1795268922157=16777215;17280@1795268908298=16777215",
+                 "foreign_r":  "ark.exe:33196@1795268942795;ark.exe:5248@1795268943695;Rscript.exe:23576@1795948777930"
+             },
+    "host_ps1_path":  "dev/bench/timing/host.ps1",
+    "host_r_blob":  "723453ffad40ec819f8251a351bf58668326237e"
+}

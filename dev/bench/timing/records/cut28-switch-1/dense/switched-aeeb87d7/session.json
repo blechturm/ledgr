@@ -1,0 +1,11 @@
+{
+    "measurement_window_sec":  5.9114502,
+    "harness_revision":  "199e07517e28779c30cbc1c81ea8fe2880f07d4b",
+    "host_r_path":  "dev/bench/timing/host.R",
+    "repetitions":  5,
+    "attempt_limit_sec":  1200,
+    "host_ps1_blob":  "769a7beba003518b01cc88256bb95f15545bda1d",
+    "source_revision":  "aeeb87d72248d903e3c11c62f124bb92ca535339",
+    "host_ps1_path":  "dev/bench/timing/host.ps1",
+    "host_r_blob":  "723453ffad40ec819f8251a351bf58668326237e"
+}
