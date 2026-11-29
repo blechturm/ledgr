@@ -313,6 +313,7 @@ i6_run <- function(id, run, opts = list()) {
   if (identical(branch, FALSE)) problems <- c(problems, "the workload's branch predicate (loop_reach) fails on the candidate's tables")
   row <- data.frame(workload = id, debug = debug, bound = bound, control = ip$control,
     fault = if (is.null(ip$fault)) "" else ip$fault$label, registered = ip$registered, fault_reach = s$fault_reach,
+    first_append_error = s$first_append_error,
     worker_store = if (is.null(w)) "" else w$store, worker_sink = if (is.null(w)) "" else w$sink, worker_holds = if (is.null(w)) 0L else w$holds,
     worker_reach = if (is.null(w)) 0L else w$reach, worker_max_range = if (is.null(w)) 0L else w$max_range,
     entries = rec$entries, run_loops = s$run_loops,

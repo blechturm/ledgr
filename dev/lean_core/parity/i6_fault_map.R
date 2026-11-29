@@ -39,7 +39,12 @@ out <- do.call(rbind, lapply(routed$id, function(f) {
     registered_site = site[[f]], same_as_control = if (f %in% names(same)) same[[f]] else "",
     rows = nrow(y0), wanted = if (any(y0$wanted == "MISSED")) "MISSED (negative control)" else "CAUGHT",
     verdict_d0 = if (all(y0$ok)) "as wanted" else "NOT as wanted", verdict_d1 = if (all(y1$ok)) "as wanted" else "NOT as wanted",
-    rows_d0 = verdicts(r[[1L]], f), rows_d1 = verdicts(r[[2L]], f), stringsAsFactors = FALSE)
+    rows_d0 = verdicts(r[[1L]], f), rows_d1 = verdicts(r[[2L]], f),
+    registration_d0 = paste(unique(y0$registration), collapse = " / "),
+    outcome_d0 = paste(unique(sprintf("%s: runs %s, ledger rows kept %s, user condition %s \"%s\", first refused append %s",
+      y0$workload, y0$runs_status, y0$ledger_rows_kept, y0$user_condition_class, substr(y0$user_condition_message, 1L, 80L),
+      substr(y0$first_append_error, 1L, 110L))[y0$registration != "loop_parity.R / loop_variants.csv"]), collapse = "; "),
+    stringsAsFactors = FALSE)
 }))
 utils::write.csv(out, fm$out, row.names = FALSE)
 print(out[, c("fault", "rows", "wanted", "verdict_d0", "verdict_d1")], right = FALSE, row.names = FALSE)

@@ -45,6 +45,7 @@ ip_reset <- function() {
   ip$finalizer_window <- character()   # duckdb finalizers that ran while pulses ran (not store access)
   ip$sink_window <- character()    # output-handler calls while pulses run
   ip$appends <- list()             # completed nonempty store appends inside a fold
+  ip$append_errors <- list()       # store appends refused (table, class, message), in order
   ip$deliveries <- list()          # output-handler deliveries after the pulses
   ip$rapi_calls <- 0L; ip$append_calls <- 0L; ip$handler_calls <- 0L   # detector reach
   ip$fault_log <- list()
@@ -133,7 +134,11 @@ ip_install_detectors <- function() {
     ip_rebind(ns, "ledgr_store_append", function(con, name, value) {
       ip$append_calls <- ip$append_calls + 1L
       if (identical(ip$phase, "pulses")) ip$store_window <- c(ip$store_window, "ledgr::ledgr_store_append")
-      out <- f(con, name, value)
+      # A refused append is recorded (table, class, message) as it is
+      # raised, before any later cleanup condition can replace it.
+      out <- withCallingHandlers(f(con, name, value), error = function(e) {
+        ip$append_errors[[length(ip$append_errors) + 1L]] <- list(table = as.character(name), class = class(e)[[1L]], message = conditionMessage(e))
+      })
       if (ip$depth > 0L && !identical(ip$phase, "pulses") && NROW(value) > 0L) {
         ip$appends[[length(ip$appends) + 1L]] <- list(fold = ip$fold, phase = ip$phase, table = as.character(name), rows = NROW(value))
       }
@@ -352,7 +357,11 @@ ip_summary <- function(rec, bound) {
        hold_rows = sum(vapply(holds, function(h) as.integer(h$n), integer(1L))),
        opens = ip$opens, closes_mark = ip$closes_mark, closes_unwind = ip$closes_unwind, window_left_open = identical(ip$phase, "pulses"),
        store_window = paste(unique(ip$store_window), collapse = ";"), finalizers_in_window = length(ip$finalizer_window), sink_window = paste(unique(ip$sink_window), collapse = ";"),
-       rapi_calls = ip$rapi_calls, append_calls = ip$append_calls, handler_calls = ip$handler_calls, fault_reach = ip$fault_reach)
+       rapi_calls = ip$rapi_calls, append_calls = ip$append_calls, handler_calls = ip$handler_calls, fault_reach = ip$fault_reach,
+       first_append_error = if (length(ip$append_errors)) {
+         e <- ip$append_errors[[1L]]
+         iconv(gsub("[\r\n]+", " ", sprintf("%s: %s: %s", e$table, e$class, e$message)), from = "UTF-8", to = "ASCII", sub = "?")
+       } else "")
 }
 
 # Worker side: one sweep candidate task evaluated under (c) and (d), the

@@ -101,6 +101,18 @@ rows <- list()
 for (k in seq_len(nrow(reg))) {
   f <- reg$mutation[[k]]; w <- reg$workload[[k]]; b <- as.integer(reg$batch_rows[[k]])
   e <- expect[[f]]
+  registration <- "loop_parity.R / loop_variants.csv"
+  # amendment_ws49d (9) (tickets.yml, 2026-11-29): write_in_loop with debug
+  # off on a durable run is registered with its outcome, the store's
+  # duplicate-key refusal with nothing kept (the event_seq validator that
+  # refused it before the store is debug-only, R/output-handler.R:447-460).
+  # The condition the user sees is DuckDB's "Current transaction is aborted",
+  # which masks the constraint error; that masking routes to the cleanup cut
+  # (amendment_ws49d (10)) and is recorded as it is, not fixed here.
+  if (identical(f, "write_in_loop") && identical(d, "0") && w %in% c("crossover_3x40", "reconciliation_stop", "tight_cash")) {
+    e <- list(expect = "store_duplicate_key_refusal", path = "write_fill_events", error = "Current transaction is aborted")
+    registration <- "amendment_ws49d (9); the masking of the constraint error routes to the cleanup cut, amendment_ws49d (10), not fixed here"
+  }
   args <- c(if (b != 65536L) paste0("--bound=", b), if (f == "nonfill_block_unsplit") "--mutate=nonfill_block_unsplit" else paste0("--registered=", f))
   r <- run(sprintf("%s_%s_b%d_d%s", f, w, b, d), w, args)
   x <- r$row
@@ -112,7 +124,17 @@ for (k in seq_len(nrow(reg))) {
   appended <- isTRUE(x$events_appends > 0L)
   differ <- length(diff_tabs) > 0L
   maxd <- max(c(x$max_event_delivery_durable, x$max_event_delivery_memory, x$max_diag_delivery_durable, x$max_diag_delivery_memory), na.rm = TRUE)
+  # The run's outcome as the user sees it (the run path's tables).
+  rt <- if (is.null(r$tables)) NULL else r$tables$run
+  ascii <- function(z) iconv(gsub("[\r\n]+", " ", paste(z, collapse = " | ")), from = "UTF-8", to = "ASCII", sub = "?")
+  user_class <- if (is.data.frame(rt$run_conditions) && nrow(rt$run_conditions)) ascii(rt$run_conditions$class) else ""
+  user_message <- if (is.data.frame(rt$run_conditions) && nrow(rt$run_conditions)) ascii(rt$run_conditions$message) else ""
+  runs_status <- if (is.data.frame(rt$runs)) paste(rt$runs$status, collapse = ";") else ""
+  ledger_kept <- if (is.data.frame(rt$ledger_events)) nrow(rt$ledger_events) else NA_integer_
+  first_error <- s(x$first_append_error)
   seen <- c(
+    store_duplicate_key_refusal = grepl("^ledger_events: .*duplicate key", first_error) && identical(runs_status, "FAILED") && identical(ledger_kept, 0L) &&
+      nzchar(s(x$sink_window)),
     store = nzchar(s(x$store_window)) || nzchar(s(x$worker_store)),
     sink = nzchar(s(x$sink_window)) || nzchar(s(x$worker_sink)),
     hold = isTRUE(x$holds_in_window > 0L) || isTRUE(x$worker_holds > 0L),
@@ -131,6 +153,8 @@ for (k in seq_len(nrow(reg))) {
     # ASCII only in evidence: duckdb's messages carry a non-ASCII bullet, written as "?"
     new_errors = iconv(paste(substr(new_errors, 1L, 160L), collapse = " | "), from = "UTF-8", to = "ASCII", sub = "?"),
     events_left = if (is.null(r$tables)) NA_integer_ else events_left(r$tables), events_appends = x$events_appends,
+    first_append_error = first_error, user_condition_class = user_class, user_condition_message = user_message,
+    runs_status = runs_status, ledger_rows_kept = ledger_kept, registration = registration,
     workers = s(x$workers), verdict = verdict, wanted = wanted, ok = identical(verdict, wanted), stringsAsFactors = FALSE)
   cat(sprintf("%-26s %-22s b%-5d %-10s (wanted %s)\n", f, w, b, verdict, wanted)); flush.console()
 }
