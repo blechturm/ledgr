@@ -1732,7 +1732,7 @@ Switch obligations:
   core is the package's one fold engine. The old fold, its FIFO kernel and
   the harness loader are deleted with no shim. The pre-switch tree is the
   tag `pre-lean-core` (`0277f184`). The maintainer's decisions during
-  workstream 49 are `amendment_ws49` to `amendment_ws49d` in tickets.yml.
+  workstream 49 are `amendment_ws49` to `amendment_ws49j` in tickets.yml.
 - Where the fold lives: `R/fold-loop.R` (the envelope, E and the pulse
   loop), `R/fold-plan.R`, `R/fold-facts.R`, `R/fold-marks.R`,
   `R/history-prepare.R`, and one lot kernel in `R/lot-accounting.R`. The
@@ -1820,8 +1820,25 @@ Gate (LDG-3292; evidence under `dev/lean_core/parity/evidence/ldg3292/`):
   - Production R/ is 624 lines smaller across the switch.
   - The dense peer lane is stale and did not run, and the hot-path scan
     needed new roots. Both are routed.
-- Resource gates (item 8; `evidence/ldg3292/i8/`): PENDING the
-  maintainer's dispositions.
+- Resource gates (item 8; `evidence/ldg3292/i8/`, the maintainer's
+  dispositions in amendment_ws49j):
+  - Every gate with a numeric criterion passes but one: the W3
+    preparation peak on momentum 500 x 1,260 (429.7 against 415.4 MiB,
+    1.034; 1.104 with two harness processes). It is accepted for that cell
+    only and routes to LDG-3210; the earlier waiver is not generalized.
+  - The private H1 cells, pin `7f65733f` against `bc3791bd` (ledgr-research
+    `d51ebe6`), three alternating repetitions, all 18 workers loading their
+    arm's library:
+    - G3, the preparation peak, passes: 0.652 of the pin with one worker
+      (1,641.7 against 2,519.6 MiB) and 0.651 with two.
+    - G13, the read-side peak of the diagnostics and both explanations, is
+      an observation: 1.016 by maximum, 0.932 by median, within the 10%
+      spread between repetitions.
+  - G7 routes to WS9b. The observations without a criterion are recorded;
+    the higher validation and read peaks on momentum 5,040 route to
+    LDG-3210. About half the DuckDB drivers are left to garbage collection,
+    the same on both arms; explicit shutdown routes to the cleanup cut.
+- Routed findings: `dev/lean_core/parity/evidence/ldg3293/routed.md`.
 - Final correctness batch on the patched build `bc3791bd`
   (`evidence/ldg3292/final2/`, `o1_final2`, `o4_final2`,
   `switch_check_final2`, `probes_final2`):

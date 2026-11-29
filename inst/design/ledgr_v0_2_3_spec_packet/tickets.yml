@@ -10108,7 +10108,7 @@ tickets:
   - id: "LDG-3287"
     title: "Tag, move, rename and delete"
     workstream: 49
-    status: "open"
+    status: "complete"
     priority: "P1"
     effort: "L"
     dependencies: ["LDG-3284", "LDG-3285", "LDG-3286"]
@@ -10122,10 +10122,14 @@ tickets:
       - "LDG-3285's script, rerun on the final code, gives a deleted set equal to its list, or each difference is explained and approved. R/ holds one fold engine, and nothing in R/ references dev/."
       - "The moved code follows the optimization coding style on fold paths (no new R-level iteration over growing collections, prepared indexes, typed buffers), and the stage headers record their reads and writes, including those made through helper closures (holistic B H12)."
       - "Discharge interface 19.12: the installed package contains the compiled envelope body produced at installation, removes the development topLevelEnvironment workaround, uses the hashed frame in production and retains the plain function for debugging. A fresh-process installed-package proof verifies the bytecode, frame type and dispatch in both modes, with no compilation at namespace load or fold entry. Rehost the hashed-frame witness, including the compiled body with retained assertions enabled, its discriminating faults and the return/on.exit/error-unwinding checks. Its approved expected differences remain limited to the existing call/frame-inspection exclusions. LDG-3292 owns this final proof."
+    evidence:
+      - "dev/lean_core/parity/evidence/ldg3287/ (apply_move.R, name_map.csv, name_map_additions.csv): the scripted move (2dd1cc4a) and the envelope hand edits (0c5ba08c), the comment pass (a7e0cfd7), the stage headers with reads and writes through helper closures (728fa1c6), the comparator-only package functions deleted (aaf2ce43). The tag pre-lean-core names 0277f184."
+      - "Deleted set: switch_check_final/ gives 33 differences from the frozen baseline, each explained with its authority, five approved by amendment_ws49e (1); rerun on the patched build bc3791bd in ldg3292/switch_check_final2/ with the same 33. One fold body in every revision (amendment_ws49h (C2)); nothing in R/ references dev/."
+      - "Interface 19.12: ldg3292/s19_12/ (dd277892), the fresh-process installed-package proof."
   - id: "LDG-3288"
     title: "The merges and the one lot kernel"
     workstream: 49
-    status: "open"
+    status: "complete"
     priority: "P1"
     effort: "L"
     dependencies: ["LDG-3287"]
@@ -10139,10 +10143,13 @@ tickets:
       - "One lot kernel: fifo.R's kernel is the body of the package's lot functions under their names; opening import (ledgr_lot_book_from_opening), replay (R/accounting-replay.R) and terminal dispositions (ledgr_disposition_post) call it; the old body, the dust helpers and lean_fill_leg_fees are deleted; ledgr_lot_input stays only as the debug branch of the merged input boundary. contracts.md's 'one typed lot implementation' holds."
       - "cut18_witness.R's calls are retargeted to the merged functions, dump their outcomes, and oracle_check.R matches cut18_pin.rds with no unlisted difference (obligation O4), with debug off and on."
       - "The FIFO corpus reruns against the merged kernel: fifo_parity.R on the captures, fifo_simple_cases.R, fifo_population.R, with fifo_check.R extended to the opening-import and terminal-disposition streams, every call and stream step identical to the pin's captures (obligation O3)."
+    evidence:
+      - "The merges: 1be36d67 (context read method, strategy-state view), 2289e647 (seed v2's five merges), 795d8fb8 (ledgr_pulse_context_build), 97305855, 86944b99; the one lot kernel in R/lot-accounting.R (4d87e213, 8a279c52). Addendum 1 rule 3 (ctx$hold()) applied after close review round 1 C1 (b2949cae, LTB-0570, amendment_ws49h (C1))."
+      - "O3 and O4: ldg3292/README_o34.md, o3/, o4/; O4 on the patched build in o4_final2/ (264 identical, 8 accepted, 18 retired, PASS)."
   - id: "LDG-3289"
     title: "Retired controls, identity rule 6, the store successor and the contracts"
     workstream: 49
-    status: "open"
+    status: "complete"
     priority: "P1"
     effort: "L"
     dependencies: ["LDG-3287"]
@@ -10159,10 +10166,13 @@ tickets:
       - "ledgr_history_substrate_for_experiment() is the one preparation function, with chunked hydration, and its helpers are in the feature-engine fingerprint census (holistic A H1); the dependency-replacement proof covers the promoted path, including a helper change that alters admitted cells or query boundaries. feature_engine_version changes and is recorded."
       - "contracts.md is rewritten as pulse plumbing Section 7's table requires, with LR-28's staging sentence and the one-lot-kernel sentence true; every LR entry the switch makes shipped is cited at its rule-group address. tests/claims.yml takes census/registry_rewrites.csv exactly, and the claims checks pass."
       - "Exports, formals, roxygen, examples, vignettes and NEWS.md describe the break; executed vignette chunks still run."
+    evidence:
+      - "Retired controls 8344d2f5; identity rule 6 and store schema 126 f1f61cf2; the fill reader's leg-fee split 49bae4f3; the preparation helpers in the fingerprint census ac5292ac; debug placements 47479db9 and 7b0fe10a with LR-31 (93ab0fce, amendment_ws49b (1)); contracts.md d2b23601; roxygen and man a1a60378; vignettes 18de40b5 and 33003d38; NEWS cdc3927e."
+      - "Refusal probes on the patched build: ldg3292/probes_final2/ (113 per mode, all refuse as contracted). Placement behaviour witnesses: ldg3292/i10/."
   - id: "LDG-3290"
     title: "The holistic findings routed to the switch"
     workstream: 49
-    status: "open"
+    status: "complete"
     priority: "P1"
     effort: "M"
     dependencies: ["LDG-3287"]
@@ -10179,10 +10189,13 @@ tickets:
       - "A H10: terminal layout prepares per-pulse offsets and counts once and every range is selected from them; order assertions on immutable sequence vectors run in debug only; stored-data entry validation is unchanged."
       - "B H5: the fold reads can_encode and keep from the output handler directly, sizes the publish writer's chunk to the rows it writes, and release() drops its buffers."
       - "Each change keeps every gate workload identical to the recorded oracle (LDG-3292)."
+    evidence:
+      - "A H4/B H7 b286f6b0; A H5 0d7e5c75; A H6 b48f9d85; A H8 f05d0272 (amendment_ws49 (A H8)); A H9/B H4 d7a3e15e; A H10 c08e4cad; B H5 2d8f58be; fixes found by the test rows 86944b99."
+      - "Gate workloads identical to the recorded oracle: ldg3292/README_o1.md and o1_final2/ (3,064 identical, 489 accepted, 2 retired, debug off and on)."
   - id: "LDG-3291"
     title: "Tests: the approved rows, the gates and the seams"
     workstream: 49
-    status: "open"
+    status: "complete"
     priority: "P1"
     effort: "L"
     dependencies: ["LDG-3288", "LDG-3289", "LDG-3290"]
@@ -10194,10 +10207,14 @@ tickets:
       - "The accepted LDG-3284 seams are installed and each seamed row's block rejects its registered witness. LTB-0279 and tools/check-fold-phase-contract.R are rebuilt on the lean stages' read and write sets with the allowed-writes table and the 13 mutation kinds as lean fixtures, each shown caught (amendment_test_inventory (5))."
       - "Every pulse-plumbing Section 4 property has a module-test owner, run with suite debug on (AGENTS.md)."
       - "The full suite passes with lean debug off and with debug on; R CMD check --no-manual passes; baseline failures, if any, are listed with their disposition, not passed silently."
+    evidence:
+      - "dev/lean_core/parity/evidence/ldg3291/: baseline_g1-g4.csv and applied_g1-g4.csv, the rows as applied per group; amendment_ws49_rows.csv, the maintainer's row decisions (amendment_ws49); ltb0309_config_diff.txt (identity rule 6)."
+      - "Gate rows and seams: ldg3292/i6/ and o6/ (registered faults rehosted, each rejected), the seams of test-seams seed v3 (helper-fold-probe.R, ledgr_test_context_build())."
+      - "Suite and check on the patched build bc3791bd: ldg3292/final2/ (236 files, 1,369 blocks, 0 failing with debug off (3 skipped) and on (1 skipped); R CMD check --no-manual Status: OK)."
   - id: "LDG-3292"
     title: "The switch proof"
     workstream: 49
-    status: "open"
+    status: "complete"
     priority: "P1"
     effort: "L"
     dependencies: ["LDG-3291"]
@@ -10217,6 +10234,12 @@ tickets:
       - "Records, no gate: one timing run on the shared harness (dev/bench/timing, a Cut 28 protocol folder) against the pin on the published shapes; removed and added code lines by file; the hot-path scan rerun on the switched fold, each remaining entry with its reason."
       - "Behaviour witnesses for the placements (amendment_ws48 (8); wording from the supplement re-review 3, Q4): on the final installed candidate, record coverage by owner, target, literal and individual required site for every call_placements.csv row, including every site in rows with count greater than one, and every assertion family in behaviour_witnessed.csv. Use small deterministic fixtures as needed to reach each path, with the selected debug mode independently observed. For ordinary debug-only validator calls, use S1 pass-through mocks with calls attributed to the listed owner and site: zero there with debug off and a positive count there with debug on. Calls from another owner or site do not count. For direct assertions, also use an input violating that assertion while satisfying retained economic/admission rules: the original class/message refuses with debug on and that assertion does not refuse with debug off. A countable validator call must also retain its refusal behaviour, shown by its existing negative witness or a named violating fixture. For production work, prove its listed site executes with debug off; for conditional production refusals, use a violating fixture and require the original refusal in both modes. Prove each site's reach independently of a zero count or refusal. Include the empty and nonempty publication paths, both disposition paths, P1 posts, risk, explicit and implicit diagnostics, and LR-29's spot_fifo path. The merged lot-input witnesses distinguish shape/type/distinct-position assertions from retained economic refusals despite their shared message. Missing site coverage, unrelated errors and calls elsewhere fail. Demonstrate these behaviour witnesses rejecting the runtime consequences of re-review 2 P2's nested/unused-owner, negated-branch, reassigned-alias and locally shadowed-flag controls on mutations of the installed bindings. This does not require lexical hardening of the source checker."
       - "The live pin library and source archive stay until every obligation above is complete."
+    evidence:
+      - "O1: README_o1.md, o1_final2/ (PASS debug off and on, workers 18 of 18 from the candidate). O3/O4: README_o34.md, o4_final2/. O6, O7, O8 and item 5: README_o6_o7_o8_i5.md, dispositions in amendment_ws49d and ws49e. Item 6: i6/. Item 10: i10/."
+      - "O2 (private, ledgr-research): part A 10b39b4; part B, the H1 paired resource check, on the corrected rerun 3abf009 (first record e836cb7 superseded; launcher guard be582db); profiles 8d65a09 and 2905c4a."
+      - "Resource gates (item 8): i8/ (bc3791bd) with the maintainer's dispositions in amendment_ws49j; the private G3 and G13 cells as recorded in lean_core_interface.md Section 19.16."
+      - "Records, no gate (item 9): dev/bench/timing/protocols/cut28-switch-1/ and records/cut28-switch-1/ (81148bce); the switch cost audit switch_cost_audit/ (amendment_ws49f)."
+      - "Final correctness batch on bc3791bd: final2/, o1_final2/, o4_final2/, switch_check_final2/, probes_final2/. Findings routed out of the cut: dev/lean_core/parity/evidence/ldg3293/routed.md."
   - id: "LDG-3293"
     title: "Close: documents and the close reviews"
     workstream: 49
