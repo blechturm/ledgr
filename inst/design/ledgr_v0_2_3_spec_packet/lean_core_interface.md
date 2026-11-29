@@ -1791,13 +1791,23 @@ Gate (LDG-3292; evidence under `dev/lean_core/parity/evidence/ldg3292/`):
   against candidate `aeeb87d7`:
   - Part A: 193 tables identical, 14 accepted under identity rule 6 (with
     amendment_ws49d (11)), 0 differ (ledgr-research `10b39b4`).
-  - Part B, the H1 paired resource check: passes, with the five parent
-    ratios between 0.96 and 1.04 and exact fills, equity and sweep-candidate
-    agreement (`e836cb7`).
+  - Part B, the H1 paired resource check: passes on the corrected rerun
+    (`3abf009`). The five parent ratios are 0.990, 0.787, 1.004, 1.004 and
+    1.003, with exact fills, equity and sweep-candidate agreement.
+    - The first record (`e836cb7`) is superseded. It was launched from a
+      ledgr source tree, so `ledgr_parallel_ledgr_source_path()` made both
+      arms' sweep workers `load_all` the candidate tree. Its two-worker
+      ratios and sweep timings compared the candidate with itself.
+    - The launchers now refuse a source-tree working directory (`be582db`).
+      The product defect is routed to the cleanup cut.
   - Reported, not gated: `ledgr_run()` 44.25 s to 29.61 s (0.67), and the
-    two-worker sweep 26.94 s to 26.56 s (0.99).
-  - The per-stage profile (`8d65a09`) puts the remaining single-run time in
-    snapshot verification, the store append, P1 valuation and feature
-    preparation. P2 to P5 and E together take under 3 s. This is WS14 input.
+    process walls of the rerun 55.69 s to 41.20 s (0.74) for the single run
+    and 44.22 s to 35.62 s (0.81) for the two-worker sweep.
+  - The per-stage profiles (`8d65a09`, workers `2905c4a`) put the remaining
+    time in snapshot verification, the store append, P1 valuation and
+    feature preparation. P2 to P5 and E together take under 3 s.
+    - The sweep workers take 0.60 to 0.62 of the pin's task time, so the
+      switch adds no sweep-only cost.
+    - This is WS14 input.
 - Resource gates (item 8) and the timing record (item 9): PENDING.
 - Suite with debug off and on, and R CMD check: PENDING on the final code.
