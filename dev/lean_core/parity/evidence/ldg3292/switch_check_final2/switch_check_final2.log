@@ -1,0 +1,35 @@
+[1] "sites 1674 in 753 functions; 0 in lean modules, 15 debug-only"
+switch check: 33 problems
+baseline file changed since it was frozen: call_placements.csv
+planned deletion still present: ledgr_plan_kind_text
+planned deletion still present: ledgr_fold_fill_candidate
+unchanged function differs from the pin: ledgr_backtest_bench
+unchanged function differs from the pin: ledgr_run_fold
+unchanged function differs from the pin: ledgr_run_config
+unchanged function differs from the pin: validate_ledgr_config
+unchanged function differs from the pin: ledgr_cost_resolver_from_model
+unchanged function missing: ledgr_execution_id_to_idx
+unchanged function missing: ledgr_execution_spec_is_logical_scalar
+unchanged function missing: ledgr_write_fill_publication_row
+unchanged function differs from the pin: .onLoad
+unchanged function missing: ledgr_lot_add_realized
+unchanged function missing: ledgr_lot_dust_tolerance_rows
+unchanged function differs from the pin: ledgr_parallel_ledgr_load_expr
+unchanged function missing: ledgr_position_fact_source
+unchanged function missing: ledgr_filtered_feature_vector
+unchanged function differs from the pin: ledgr_risk_compile_arg
+unchanged function differs from the pin: ledgr_risk_validate_compiled_step
+unchanged function differs from the pin: ledgr_run_restart_nonterminal
+unchanged function differs from the pin: ledgr_walk_forward_impl
+a candidate function the baseline does not account for: ledgr_fold_envelope_compile
+a candidate function the baseline does not account for: ledgr_internal_debug_parse
+a candidate function the baseline does not account for: ledgr_refuse_dots
+a candidate function the baseline does not account for: ledgr_refuse_retired_controls
+refusal no longer raised in production: R/fold-engine.R::ledgr_fold_envelope#1 (ledgr_invalid_fold_execution | Fold execution requires the canonical history sub)
+refusal no longer raised in production: R/fold-engine.R::ledgr_fold_envelope#2 (ledgr_invalid_fold_execution | Fold execution requires `runtime_projection`.)
+refusal no longer raised in production: R/history-substrate.R::ledgr_history_substrate_bar_packet#1 (ledgr_history_outside_axis ledgr_invalid_args | History bar pulse is outside the)
+refusal no longer raised in production by its owner ledgr_write_fill_publication_row: R/ledger-writer.R::ledgr_write_fill_publication_row#1 (ledgr_invalid_con | `con` must be a valid DBI connection.)
+refusal no longer raised in production by its owner ledgr_write_fill_publication_row: R/ledger-writer.R::ledgr_write_fill_publication_row#2 (ledgr_invalid_args | `use_transaction` must be TRUE or FALSE.)
+refusal no longer raised in production by its owner ledgr_write_fill_publication_row: R/ledger-writer.R::ledgr_write_fill_publication_row#3 (ledgr_invalid_args | `row` must identify one publication row.)
+refusal no longer raised in production by its owner ledgr_write_fill_publication_row: R/ledger-writer.R::ledgr_write_fill_publication_row#4 (ledgr_invalid_args | run_id not found in runs table: %s)
+refusal no longer raised in production: R/lot-accounting.R::ledgr_lot_apply#5 (ledgr_lot_state_invariant ledgr_invalid_state | Lot book capacity exceeds the in)

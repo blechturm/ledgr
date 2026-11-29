@@ -121,3 +121,51 @@ read only). One driver, `oracle_rerun_driver.R`; outputs in
   264 identical, 8 accepted, 18 retired, ORACLE CHECK PASS. Controls 6 of 6
   (`accept_controls_cut18.csv`): an extra changed field, a wrong call, an
   unaccepted case, an unknown authority and an unused acceptance fail.
+
+## Final build rerun (`o1_final2/`, `o4_final2/`, `switch_check_final2/`, `probes_final2/`)
+
+Candidate `C:/Users/maxth/ledgr-wt/cut28-lib-final2`, installed from
+bc3791bd. That build includes the close review's C1 fix (b2949cae, the
+ctx$hold() fast path in ledgr_pulse_context_current_targets()). Read only.
+Every R process ran from the neutral directory `cut28-scratch/final2_wd`,
+never from a source tree.
+
+- O1 and O4: `oracle_rerun_driver.R --suffix=final2 --wd=...`. The driver
+  now takes a suffix and a working directory; the default is unchanged. It
+  used the frozen acceptances of `o1_final/` (489) and `o4_final/` (8).
+  Outputs are in `cut28-scratch/rerun_final2`, and
+  `rerun_summary_final2.csv` is all 0.
+  - O1, per mode: 3,064 identical, 489 accepted, 2 retired, ORACLE CHECK
+    PASS (gate only). Every check row equals `o1_final/` in both modes.
+    Points 38 of 38, point controls 5 of 5, workers 18 of 18 with origin
+    cut28-lib-final2, worker controls 7 of 7. Acceptance controls 11 of 11.
+  - O4: cut18_witness.R in each mode (136 cases). o34_cut18_check.R gives
+    264 identical, 8 accepted, 18 retired, ORACLE CHECK PASS. Controls 6 of 6.
+- switch_check.R (pin 7f65733f, candidate cut28-lib-final2, tree at
+  bc3791bd, run as in `ldg3287/switch_check_final/README.md`): 33 problems.
+  They are exactly the 33 rows of `ldg3287/switch_check_final/explained_differences.csv`,
+  with none new and none missing (`switch_check_final2/comparison.csv`).
+- Probes (`probes_final2/probes_final2.R`, `probes_d<d>.csv`): 113 rows per
+  mode, all OK, with no fold entry in any refused case.
+  - Retired controls: each of the five keys, with a value and with NULL, is
+    refused with ledgr_retired_control (and ledgr_invalid_args, the key
+    named) in four places: ledgr_experiment(...), ledgr_config(...),
+    ledgr_config(control =), and the experiment control of ledgr_run() and
+    ledgr_sweep(). That is 50 rows. ledgr_run() and ledgr_sweep() take no
+    `...`, so a key passed to them as an argument gets R's unused-argument
+    error before any work (10 INFO rows).
+  - Stored configs: identity rule 5, engine.execution_mode or
+    engine.checkpoint_every refuse at ledgr_run_open() with
+    ledgr_invalid_run, whose parent is ledgr_invalid_config with the field's
+    message. validate_ledgr_config() on the stored config refuses with
+    ledgr_invalid_config. The unedited config passes both (control).
+  - Store markers: schema 125 (older), 127 (newer), a missing or malformed
+    version marker, and a missing or mismatched (identity rule 5)
+    fingerprint. Each refuses at ledgr_snapshot_open(), ledgr_db_init(),
+    ledgr_run() (new run and rerun), ledgr_sweep(), ledgr_run_info() and
+    ledgr_run_open(), with ledgr_store_rebuild_required and
+    ledgr_invalid_store and the matching cause. The store file is unchanged
+    in both bytes and table contents, and the content digest is checked to
+    see the tamper itself.
+  - Controls: an unmodified copy opens and reads, and the fold counter sees
+    a clean run and a clean sweep.

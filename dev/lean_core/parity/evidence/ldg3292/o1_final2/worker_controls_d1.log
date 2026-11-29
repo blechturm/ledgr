@@ -1,0 +1,8 @@
+positive               OK  entries 2 | C:/Users/maxth/ledgr-wt/cut28-lib-final2/ledgr | NA
+origin_value           OK  entries 2 | C:/elsewhere/ledgr; C:/Users/maxth/ledgr-wt/cut28-lib-final2/ledgr | a worker's ledgr origin is C:/elsewhere/ledgr, not the parent's C:/Users/maxth/ledgr-wt/cut28-lib-final2/ledgr
+debug_value            OK  entries 2 | C:/Users/maxth/ledgr-wt/cut28-lib-final2/ledgr | a worker's debug mode is not the parent's (TRUE)
+other_lib              OK  entries 2 | C:/Users/maxth/ledgr-wt/cut28-lib-o1/ledgr | a worker's ledgr origin is C:/Users/maxth/ledgr-wt/cut28-lib-o1/ledgr, not the parent's C:/Users/maxth/ledgr-wt/cut28-lib-final2/ledgr
+record_dropped         OK  entries 1 | C:/Users/maxth/ledgr-wt/cut28-lib-final2/ledgr | valued tasks and worker origins differ in number
+record_duplicated      OK  entries 3 | C:/Users/maxth/ledgr-wt/cut28-lib-final2/ledgr | valued tasks and worker origins differ in number
+fold_unobserved        OK  entries 1 | C:/Users/maxth/ledgr-wt/cut28-lib-final2/ledgr | a worker task reported no fold-entry count
+WORKER CONTROLS PASS
