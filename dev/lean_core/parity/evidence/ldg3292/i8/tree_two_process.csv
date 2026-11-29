@@ -1,0 +1,13 @@
+"cell","arm","workload","mode","procs","workers","duck","rep","power_plan","driver_affinity_cpus","foreign_r","mean_interval_s","tree_peak_private_mib","tree_peak_wset_mib","preparation_tree_peak_private_mib","tree_peak_bound_mib"
+"run_momentum_500x1260_cand_p2_r1","cand","momentum_500x1260","run",2,1,FALSE,1,"High performance","0-15","ark.exe:5248;ark.exe:33196",0.048,1112.92578125,834.953125,809.18359375,2587.765625
+"run_momentum_500x1260_cand_p2_r2","cand","momentum_500x1260","run",2,1,FALSE,2,"High performance","0-15","ark.exe:5248;ark.exe:33196",0.048,1456.41796875,877.2734375,816.12890625,2776.0234375
+"run_momentum_500x1260_pin_p2_r1","pin","momentum_500x1260","run",2,1,FALSE,1,"High performance","0-15","ark.exe:5248;ark.exe:33196",0.047,1772.484375,782.265625,752.60546875,2683.77734375
+"run_momentum_500x1260_pin_p2_r2","pin","momentum_500x1260","run",2,1,FALSE,2,"High performance","0-15","ark.exe:5248;ark.exe:33196",0.048,1827.58203125,783.03515625,750.9375,2633.234375
+"run_momentum_500x2520_cand_p2_r1","cand","momentum_500x2520","run",2,1,FALSE,1,"High performance","0-15","ark.exe:5248;ark.exe:33196",0.048,1449.671875,1203.62890625,995.14453125,3453.94921875
+"run_momentum_500x2520_cand_p2_r2","cand","momentum_500x2520","run",2,1,FALSE,2,"High performance","0-15","ark.exe:5248;ark.exe:33196",0.047,2098.15625,1133.546875,1006.11328125,3530.046875
+"run_momentum_500x2520_pin_p2_r1","pin","momentum_500x2520","run",2,1,FALSE,1,"High performance","0-15","ark.exe:5248;ark.exe:33196",0.048,1814.109375,1031.51171875,1103.7109375,3483.95703125
+"run_momentum_500x2520_pin_p2_r2","pin","momentum_500x2520","run",2,1,FALSE,2,"High performance","0-15","ark.exe:5248;ark.exe:33196",0.047,1659.83984375,1046.80859375,1077.16796875,3503.23828125
+"run_momentum_500x5040_cand_p2_r1","cand","momentum_500x5040","run",2,1,FALSE,1,"High performance","0-15","ark.exe:5248;ark.exe:33196",0.048,2383.62109375,1858.53125,1408.24609375,4227.625
+"run_momentum_500x5040_cand_p2_r2","cand","momentum_500x5040","run",2,1,FALSE,2,"High performance","0-15","ark.exe:5248;ark.exe:33196",0.048,2562.94921875,1919.640625,1438.68359375,4155.51953125
+"run_momentum_500x5040_pin_p2_r1","pin","momentum_500x5040","run",2,1,FALSE,1,"High performance","0-15","ark.exe:5248;ark.exe:33196",0.047,2478.94921875,1558.87890625,1647.55078125,3746.98046875
+"run_momentum_500x5040_pin_p2_r2","pin","momentum_500x5040","run",2,1,FALSE,2,"High performance","0-15","ark.exe:5248;ark.exe:33196",0.048,1949.80078125,1630.16796875,1727.0078125,3611.1640625
