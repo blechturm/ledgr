@@ -4929,7 +4929,8 @@ cuts:
   - id: 28
     name: "The lean-core switch: one engine in R/, the old fold and kernel deleted (macro WS14a, WS16)"
     cut: "2026-11-28"
-    status: "accepted"
+    status: "closed"
+    closed: "2026-11-29, accepted by the maintainer after workstream 49 closed (workstream 48 accepted 2026-11-28); cut28-switch merged into release/v0.2.3 once."
     accepted: "2026-11-28 by the maintainer (\"accepted, start the workstream\"), after the cut review passed at re-review 1 (cut_review_28_rereview_1.md, PASS_AFTER_PATCHES, patches applied verbatim). Standing instruction: implement workstream 48, then iterate the Codex close review to green."
     opening: >-
       Written by Claude on 2026-11-28 at the maintainer's request ("please
@@ -5665,7 +5666,9 @@ workstreams:
   - id: 49
     name: "The lean-core switch"
     cut: 28
-    status: "open"
+    status: "complete"
+    accepted: "2026-11-29 by the maintainer ('1; accepted'), after close re-review 1 returned R1-R3 and amendment_ws49k settled them (R1 and R2 by decision, R3 fixed); a third review round was not run, by the maintainer's choice."
+    close_review: "Independent clean-context Codex CLI (gpt-6.1-sol/high), Type 1; reports in this packet. Round 1 (ws49_close_review_round1.md, read-only, at 8ad6641f): CHANGES_REQUIRED, C1-C2 blocking: C1 addendum 1 rule 3 not applied (ctx$hold() bypassed its owner); C2 the scripted-move revision 2dd1cc4a still named the deleted harness fallback. C1 fixed in b2949cae with LTB-0570; C2 settled by the maintainer's scope decision (amendment_ws49h). Re-review 1 (ws49_close_rereview_1.md, at 3311dbc3): CHANGES_REQUIRED, C1 and C2 closed, its own spot checks passing (LTB-0570 both modes, oracle_check byte-identical, retired-control, identity and store-version probes); R1 item 8's portable cells were labelled with the wrong build, R2 the ws49g dense peer cells did not run, R3 an uncommitted probe was cited. R1 relabelled and accepted for the final build, R2 deferred to the WS3 peer-suite repair (amendment_ws49k); R3 fixed in 5355f555."
     depends_on_workstream: 48
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "close of workstream 49, after LDG-3293", reason: "One engine at every revision; the deleted set equals LDG-3285's list on the final code; every merge moves its refusals verbatim and passes its witnesses against the recorded pin outcomes; one lot kernel serves every consumer and the FIFO check passes on all its streams; the retired controls, identity rule 6 and the store successor refuse old inputs with their classed conditions and no fallback; contracts.md and tests/claims.yml say what the code does; every approved inventory and supplement row is applied as written and every gate demonstrated; oracle_check.R finds no unlisted difference; O1-O8 and the resource gates are complete or explicitly with the maintainer; the full suite passes with debug off and on, and R CMD check passes."}
@@ -10244,7 +10247,8 @@ tickets:
   - id: "LDG-3293"
     title: "Close: documents and the close reviews"
     workstream: 49
-    status: "open"
+    status: "complete"
+    accepted: "2026-11-29 by the maintainer ('1; accepted'), after close re-review 1 returned R1-R3 and amendment_ws49k settled them (R1 and R2 by decision, R3 fixed); a third review round was not run, by the maintainer's choice."
     priority: "P1"
     effort: "S"
     dependencies: ["LDG-3292"]
@@ -10254,3 +10258,7 @@ tickets:
     acceptance:
       - "lean_core_interface.md and lean_core_rules_ledger.md record the switch (each obligation of Section 19.14 discharged or carried with its owner); the rfc/README.md rows for the lean fold core, pulse plumbing and deletion readiness name their implemented state; macro_plan.md records the switch closed and the test cut as next."
       - "Type 1 close review of workstream 49 (review_lifecycle); after it passes and the maintainer accepts, workstream 49's branch merges into release/v0.2.3 once, and nothing is pushed without the maintainer's yes."
+    evidence:
+      - "lean_core_interface.md Section 19.16 (the switch record: where the fold lives, debug mode, Section 19.14's obligations 1-6, the gate results O1-O8 and items 5-10); lean_core_rules_ledger.md closed (93ab0fce); rfc/README.md and decisions.md rows implemented by Cut 28 and macro_plan.md revision 18 (391c7197)."
+      - "The findings routed out of the cut: dev/lean_core/parity/evidence/ldg3293/routed.md, with the masking probe and its final-build log."
+      - "The close reviews: ws49_close_review_round1.md and ws49_close_rereview_1.md; the maintainer's decisions amendment_ws49 to amendment_ws49k."
