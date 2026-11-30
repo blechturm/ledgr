@@ -438,3 +438,46 @@ ledgr_test_references$tight_cash_run <- list(fixture = "tight_cash", run_id = "l
     ledgr::ledgr_experiment(snapshot, strategy, opening = ledgr::ledgr_opening(cash = 100),
                             cost_model = ledgr::ledgr_cost_zero())
   })
+
+# witness_retained_context: contexts from pulses 1 and 4 are read after later
+# fills/state changes, including columns left unforced at their own pulse.
+ledgr_test_references$context_retained <- list(fixture = "witness_daily", run_id = "lw-retained",
+  seed = 12L, opening_cash = 5000, experiment = function(snapshot) {
+    kept <- new.env(parent = emptyenv())
+    strategy <- function(ctx, params) {
+      dig <- function(...) paste(vapply(list(...), function(x) {
+        if (inherits(x, "POSIXct")) x <- as.numeric(x)
+        v <- if (is.double(x)) sprintf("%.17g", x) else as.character(x)
+        paste(names(x), v, sep = "=", collapse = ",")
+      }, character(1L)), collapse = ";")
+      i <- as.integer(as.Date(substr(ctx$ts_utc, 1L, 10L)) - as.Date("2021-01-04")) + 1L
+      if (i == 1L) {
+        kept$a <- ctx
+        invisible(list(ctx$fast, ctx$close, ctx$hold()))
+      }
+      if (i == 4L) {
+        kept$b <- ctx
+        invisible(list(ctx$slow, ctx$entry_at, ctx$position))
+      }
+      reads <- "first"
+      for (nm in c("a", "b")) {
+        k <- kept[[nm]]
+        if (is.null(k) || identical(k, ctx)) next
+        reads <- paste(reads, nm, dig(k$cash, k$equity, k$position, k$held, k$state$n,
+          k$state$flag, k$hold(), k$flat(), k$flat(3), k$fast, k$slow, k$close, k$open,
+          k$volume, k$entry_at, k$entry_price, k$bars_since_entry, k$holding_value), sep = "|")
+      }
+      targets <- ctx$hold()
+      targets[["A"]] <- (i %% 3L) + 1
+      targets[["B"]] <- if (i %% 2L == 0L) 2 else 0
+      flag <- ctx$state$flag
+      flag[] <- (seq_along(flag) + i) %% 2L == 0L
+      ledgr::ledgr_strategy_result(targets, n = i, flag = flag, intent_reason = reads)
+    }
+    ledgr::ledgr_experiment(snapshot, strategy,
+      features = ledgr::ledgr_feature_map(
+        fast = ledgr::ledgr_ind_ttr("SMA", input = "close", id = "sma_3", n = 3L),
+        slow = ledgr::ledgr_ind_ttr("SMA", input = "close", id = "sma_5", n = 5L)),
+      opening = ledgr::ledgr_opening(cash = 5000), cost_model = ledgr::ledgr_cost_zero(),
+      portfolio_state = list(n = 0L), asset_state = list(flag = FALSE))
+  })
