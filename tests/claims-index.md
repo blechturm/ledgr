@@ -3065,7 +3065,7 @@ Source: contracts.md#contract-execution-accounting-events.
 
 - LTB-0573, test-fold-accounting.R: a costed run conserves cash, reconciles its fees and keeps positions equal to their lots (invariant; contract-execution-accounting-events)
 
-## LCL-0556 (fast; maintainer)
+## LCL-0556 (review; maintainer)
 
 No lookahead: changing bars after a time changes no decision made up to it (its execution fields aside) and no fill, ledger row or equity row up to it
 Source: contracts.md#contract-execution-decision-and-fill-contexts.
@@ -3095,17 +3095,17 @@ Source: contracts.md#contract-execution-fills-and-lots.
 
 ## LCL-0600 (fast; maintainer)
 
-A seeded run gives each pulse the rule-v2 pulse seed at its position on the run's own calendar and seeds the strategy's stream once per fold under the pinned kind: the seeds and draws its strategy reads, and the fills and equity those draws set, are the recorded ones
+A seeded run's strategy reads the recorded rule-v2 pulse seed as ctx$pulse_seed on the pulses whose intents record it (2, 3, 8, 9 and 14 of the surface witness), and its stream, seeded per pulse under the pinned kind, gives the recorded draws on every pulse: the intents, fills and equity those reads and draws set are the recorded ones
 Source: contracts.md#contract-strategy-reproducibility.
 
-- LTB-0600, test-fold-pulse-seeds.R: a seeded run hands every pulse its recorded rule-v2 seed and draws the recorded seeded stream (reference; contract-strategy-reproducibility)
+- LTB-0600, test-fold-pulse-seeds.R: a seeded run hands its recorded pulses their rule-v2 seeds and draws the recorded seeded stream (reference; contract-strategy-reproducibility)
 
 ## LCL-0601 (fast; maintainer)
 
-An unseeded run gives every pulse a NULL pulse seed, sets neither seed nor kind, and its strategy draws from the caller's stream: its intents, fills and equity are the recorded ones
+An unseeded run's strategy reads a NULL ctx$pulse_seed on the pulses whose intents record it (2, 3, 8, 9 and 14 of the surface witness) and draws from the caller's stream on every pulse: its intents, fills and equity are the recorded ones
 Source: contracts.md#contract-strategy-reproducibility.
 
-- LTB-0601, test-fold-pulse-seeds.R: an unseeded run hands every pulse a NULL seed and draws from the caller's own stream (reference; contract-strategy-reproducibility)
+- LTB-0601, test-fold-pulse-seeds.R: an unseeded run hands its recorded pulses a NULL seed and draws from the caller's own stream (reference; contract-strategy-reproducibility)
 
 ## LCL-0602 (fast; maintainer)
 
@@ -3116,24 +3116,24 @@ Source: contracts.md#contract-strategy-reproducibility.
 
 ## LCL-0603 (fast; maintainer)
 
-A seeded run configuration records engine.pulse_seed_rule = 2 and its seed; an unseeded configuration carries no rule field and a NULL seed
+A seeded run's stored config_json records engine.pulse_seed_rule = 2 and its seed; an unseeded run's stored configuration carries no rule field and a null seed
 Source: contracts.md#contract-strategy-reproducibility.
 
-- LTB-0603, test-fold-pulse-seeds.R: a seeded run configuration records pulse-seed rule 2 and its seed, an unseeded one neither (reference; contract-strategy-reproducibility)
+- LTB-0603, test-fold-pulse-seeds.R: a seeded run's stored configuration records pulse-seed rule 2 and its seed, an unseeded one neither (reference; contract-strategy-reproducibility)
 
 ## LCL-0604 (fast; maintainer)
 
-A seeded run configuration whose engine.pulse_seed_rule is not 2, or missing, is refused with ledgr_seed_rule_mismatch (also ledgr_invalid_config)
+A seeded run configuration whose engine.pulse_seed_rule is 1 or missing is refused with ledgr_seed_rule_mismatch (also ledgr_invalid_config) and the recorded message
 Source: contracts.md#contract-strategy-reproducibility.
 
-- LTB-0604, test-fold-pulse-seeds.R: a seeded configuration under another pulse-seed rule, or none, is refused (negative; contract-strategy-reproducibility)
+- LTB-0604, test-fold-pulse-seeds.R: a seeded configuration under another pulse-seed rule, or none, is refused with the recorded condition (negative; contract-strategy-reproducibility)
 
 ## LCL-0605 (fast; maintainer)
 
 The seeded and unseeded surface runs conserve cash, reconcile every fill's fee and legs, and keep positions equal to their lots
-Source: contracts.md#contract-strategy-reproducibility.
+Source: contracts.md#contract-execution-accounting-events.
 
-- LTB-0605, test-fold-pulse-seeds.R: the seeded and unseeded runs conserve cash, reconcile their fees and keep positions equal to their lots (invariant; contract-strategy-reproducibility)
+- LTB-0605, test-fold-pulse-seeds.R: the seeded and unseeded runs conserve cash, reconcile their fees and keep positions equal to their lots (invariant; contract-execution-accounting-events)
 
 ## LCL-0606 (fast; maintainer)
 
@@ -3158,7 +3158,7 @@ Source: contracts.md#contract-execution-compiled-accounting.
 
 ## LCL-0609 (fast; maintainer)
 
-An accounting-model value other than NULL or spot_fifo is refused as ledgr_unsupported_accounting_model before any fold is entered
+An accounting-model value other than NULL or spot_fifo is refused as ledgr_unsupported_accounting_model with the recorded class chain and message before any fold is entered
 Source: contracts.md#contract-execution-compiled-accounting.
 
 - LTB-0609, test-fold-entry.R: an accounting model other than spot_fifo fails closed as unsupported before any fold (negative; contract-execution-compiled-accounting)
@@ -3166,9 +3166,9 @@ Source: contracts.md#contract-execution-compiled-accounting.
 ## LCL-0610 (fast; maintainer)
 
 A validated execution spec with no pulses returns the recorded empty result (status, processed count, state, strategy state, next event sequence, equity facts, no diagnostics, no completion) both on the run's own state axis and on a reordered incoming state axis, which it does not align
-Source: contracts.md#contract-execution-entry-points.
+Source: contracts.md#contract-execution-fold-core.
 
-- LTB-0610, test-fold-entry.R: a fold with no pulses returns the recorded empty result on its own state axis and on a reordered one (reference; contract-execution-entry-points)
+- LTB-0610, test-fold-entry.R: a fold with no pulses returns the recorded empty result on its own state axis and on a reordered one (reference; contract-execution-fold-core)
 
 ## LCL-0611 (fast; maintainer)
 
@@ -3180,9 +3180,9 @@ Source: contracts.md#contract-execution-decision-and-fill-contexts.
 ## LCL-0612 (fast; maintainer)
 
 The opening run's equity cash is its opening cash plus its cash deltas, each fill's cash delta and legs reconcile with its notional and fee, and each position equals its open lots after every event
-Source: contracts.md#contract-execution-decision-and-fill-contexts.
+Source: contracts.md#contract-execution-accounting-events.
 
-- LTB-0612, test-fold-entry.R: the opening run conserves cash, reconciles its fees and keeps every position equal to its lots (invariant; contract-execution-decision-and-fill-contexts)
+- LTB-0612, test-fold-entry.R: the opening run conserves cash, reconciles its fees and keeps every position equal to its lots (invariant; contract-execution-accounting-events)
 
 ## LCL-0613 (fast; maintainer)
 
@@ -3193,17 +3193,17 @@ Source: contracts.md#contract-config-construction.
 
 ## LCL-0614 (fast; maintainer)
 
-ledgr_run() refuses an empty run_id and non-list params with ledgr_invalid_args before any run row
+ledgr_run() refuses an empty run_id and non-list params with ledgr_invalid_args and the recorded messages before any fold is entered or run row written
 Source: contracts.md#contract-execution-entry-points.
 
-- LTB-0614, test-fold-entry.R: ledgr_run refuses an empty run_id and non-list params before any fold or run row (negative; contract-execution-entry-points)
+- LTB-0614, test-fold-entry.R: ledgr_run refuses an empty run_id and non-list params with the recorded conditions before any fold or run row (negative; contract-execution-entry-points)
 
 ## LCL-0615 (fast; maintainer)
 
-A sealed snapshot whose bars were changed after sealing, in a process with no verified entry for it, is refused with LEDGR_SNAPSHOT_CORRUPTED before any run reads it, and no run row is written
+A sealed snapshot whose bars were changed after sealing, in a process with no verified entry for it, is refused with LEDGR_SNAPSHOT_CORRUPTED and the recorded message before any run reads it, and no run row is written
 Source: contracts.md#contract-execution-snapshot-trust.
 
-- LTB-0615, test-fold-entry.R: a sealed snapshot changed after sealing is refused before any run reads it (negative; contract-execution-snapshot-trust)
+- LTB-0615, test-fold-entry.R: a sealed snapshot changed after sealing is refused with the recorded condition before any run reads it (negative; contract-execution-snapshot-trust)
 
 ## LCL-0616 (fast; maintainer)
 
@@ -3222,37 +3222,37 @@ Source: contracts.md#contract-result-completion-and-valuation.
 ## LCL-0618 (fast; maintainer)
 
 The declared-session run's equity cash is its opening cash plus its cash deltas, each fill's cash delta and legs reconcile with its notional and fee, and each position equals its open lots after every event
-Source: contracts.md#contract-availability-provider-and-timing.
+Source: contracts.md#contract-execution-accounting-events.
 
-- LTB-0618, test-fold-execution-timing.R: the declared-session run conserves cash, reconciles its fees and keeps every position equal to its lots (invariant; contract-availability-provider-and-timing)
+- LTB-0618, test-fold-execution-timing.R: the declared-session run conserves cash, reconciles its fees and keeps every position equal to its lots (invariant; contract-execution-accounting-events)
 
 ## LCL-0619 (fast; maintainer)
 
-A declared-session configuration records availability.execution_timing_version = 2; an active configuration without it, or with another version, is refused with ledgr_invalid_config
+A declared-session run's stored config_json records availability.execution_timing_version = 2; an active configuration without it, or with version 1, is refused with ledgr_invalid_config and the recorded message
 Source: contracts.md#contract-availability-provider-and-timing.
 
-- LTB-0619, test-fold-execution-timing.R: a declared-session configuration records execution timing version 2, and one without it is refused (reference; contract-availability-provider-and-timing)
+- LTB-0619, test-fold-execution-timing.R: a declared-session run's stored configuration records execution timing version 2, and one without it is refused (reference; contract-availability-provider-and-timing)
 
 ## LCL-0620 (fast; maintainer)
 
-A sweep's candidates run the one fold and publish the recorded compact rows (status, metrics, derived execution seeds), retained returns and closed trades
+A sweep's candidates publish the recorded compact rows (status, metrics, derived execution seeds), retained returns and closed trades
 Source: contracts.md#contract-execution-event-staging.
 
 - LTB-0620, test-fold-sweeps-and-walk-forward.R: a sweep's candidates publish the recorded rows, returns and closed trades (reference; contract-execution-event-staging)
 
 ## LCL-0621 (fast; maintainer)
 
-Each sweep candidate's memory sink holds the recorded typed events with their carried cash and position effects, and keeps only the diagnostic rows its candidate row reads, numbered as if all rows were kept
+Each sweep candidate's memory sink holds the recorded typed events with their carried cash and position effects, and of the surface witness's diagnostics keeps only the recorded final_pulse_no_execution rows, numbered as if all rows were kept
 Source: contracts.md#contract-execution-event-staging.
 
-- LTB-0621, test-fold-sweeps-and-walk-forward.R: each candidate's memory sink holds the recorded typed events and keeps only the diagnostic rows its row reads (reference; contract-execution-event-staging)
+- LTB-0621, test-fold-sweeps-and-walk-forward.R: each candidate's memory sink holds the recorded typed events and keeps only the recorded diagnostic rows (reference; contract-execution-event-staging)
 
 ## LCL-0622 (fast; maintainer)
 
-ledgr_promote() refuses a sweep candidate whose seed_contract is old or missing with ledgr_seed_rule_mismatch (also ledgr_invalid_args) before any run row is written
+ledgr_promote() refuses a sweep candidate whose seed_contract is old or missing with ledgr_seed_rule_mismatch (also ledgr_invalid_args) and the recorded message, and no run row is written
 Source: contracts.md#contract-strategy-reproducibility.
 
-- LTB-0622, test-fold-sweeps-and-walk-forward.R: promotion refuses a sweep candidate with an old or missing seed-rule marker before any run row (negative; contract-strategy-reproducibility)
+- LTB-0622, test-fold-sweeps-and-walk-forward.R: promotion refuses a sweep candidate with an old or missing seed-rule marker, as recorded, before any run row (negative; contract-strategy-reproducibility)
 
 ## LCL-0623 (fast; maintainer)
 
@@ -3263,7 +3263,7 @@ Source: contracts.md#contract-strategy-reproducibility.
 
 ## LCL-0624 (fast; maintainer)
 
-A spot_fifo sweep passes its admission checks and accounts with the one R lot kernel: its candidate row, returns and closed trades over multi-lot partial closes are those the pin's compiled arm recorded
+A spot_fifo sweep passes its admission checks, and its candidate row, returns and closed trades over multi-lot partial closes are those the pin's compiled arm recorded
 Source: contracts.md#contract-execution-compiled-accounting.
 
 - LTB-0624, test-fold-sweeps-and-walk-forward.R: a spot_fifo sweep accounts multi-lot partial closes as the pin's compiled arm recorded them (reference; contract-execution-compiled-accounting)
@@ -3282,6 +3282,55 @@ Source: contracts.md#contract-strategy-reproducibility.
 
 - LTB-0626, test-fold-pulse-seeds.R: a fresh rerun of a failed seeded attempt restarts the seeded stream at pulse one, as recorded (reference; contract-strategy-reproducibility)
 
+## LCL-0627 (review; maintainer)
+
+The opening run, run again with every bar after day 6 halved, keeps every decision, fill, ledger row and equity row up to that time, and the halved bars reach the run
+Source: contracts.md#contract-execution-decision-and-fill-contexts.
+
+- LTB-0627, test-fold-entry.R: halving the opening run's bars after day 6 changes no decision, fill, ledger row or equity row up to it (invariant; contract-execution-decision-and-fill-contexts)
+
+## LCL-0628 (review; maintainer)
+
+The completed rerun of a failed seeded attempt conserves cash, reconciles every fill's fee and legs, and keeps positions equal to their lots
+Source: contracts.md#contract-execution-accounting-events.
+
+- LTB-0628, test-fold-pulse-seeds.R: the restarted run conserves cash, reconciles its fees and keeps every position equal to its lots (invariant; contract-execution-accounting-events)
+
+## LCL-0629 (review; maintainer)
+
+The seeded and unseeded surface runs and the restart scenario, each run again with every bar after a cutoff halved, keep every decision, fill, ledger row and equity row up to the cutoff, and the halved bars reach each run
+Source: contracts.md#contract-execution-decision-and-fill-contexts.
+
+- LTB-0629, test-fold-pulse-seeds.R: halving later bars changes nothing up to the cutoff in the seeded, unseeded and restart runs (invariant; contract-execution-decision-and-fill-contexts)
+
+## LCL-0630 (review; maintainer)
+
+The declared-session run, run again with every bar after day 6 halved, keeps every decision, fill, ledger row and equity row up to that time, and the halved bars reach the run
+Source: contracts.md#contract-execution-decision-and-fill-contexts.
+
+- LTB-0630, test-fold-execution-timing.R: halving the declared-session run's bars after day 6 changes no decision, fill, ledger row or equity row up to it (invariant; contract-execution-decision-and-fill-contexts)
+
+## LCL-0631 (fast; maintainer)
+
+The promoted sweep candidate's run conserves cash, reconciles every fill's fee and legs, and keeps positions equal to their lots
+Source: contracts.md#contract-execution-accounting-events.
+
+- LTB-0631, test-fold-sweeps-and-walk-forward.R: the promoted candidate's run conserves cash, reconciles its fees and keeps every position equal to its lots (invariant; contract-execution-accounting-events)
+
+## LCL-0632 (review; maintainer)
+
+The promoted candidate's run (the surface witness under candidate a's execution seed), run again with every bar after a cutoff halved, keeps every decision, fill, ledger row and equity row up to the cutoff, and the halved bars reach the run
+Source: contracts.md#contract-execution-decision-and-fill-contexts.
+
+- LTB-0632, test-fold-sweeps-and-walk-forward.R: halving later bars changes nothing up to the cutoff in the promoted candidate's run (invariant; contract-execution-decision-and-fill-contexts)
+
+## LCL-0633 (review; maintainer)
+
+Each test run of a carried walk-forward session conserves cash from its configured (carried) opening cash, reconciles every fill's fee and legs, and keeps positions, carried opening positions included, equal to their lots
+Source: contracts.md#contract-execution-accounting-events.
+
+- LTB-0633, test-fold-sweeps-and-walk-forward.R: each carried walk-forward test run conserves cash, reconciles its fees and keeps positions equal to its lots (invariant; contract-execution-accounting-events)
+
 ## LCL-0700 (fast; maintainer)
 
 Opening import (ledgr_lot_book_from_opening) maps opening positions, bases and lots onto the run axis as the recorded typed lot book (segments, live lots, nets, bases and totals), and refuses unusable or off-axis openings with the recorded class and message
@@ -3291,7 +3340,7 @@ Source: contracts.md#contract-execution-fold-carrier.
 
 ## LCL-0701 (fast; maintainer)
 
-At fold entry an imported lot book with a non-finite live lot, a nonzero net on a flat instrument or lots held off the run axis refuses with ledgr_lot_state_invariant, while imported positions are kept as given and a fill-reached book is accepted (the accepted validation limits)
+At fold entry an imported lot book with a non-finite live lot, a nonzero net on a flat instrument or lots held off the run axis refuses with the recorded class chain and message, while imported positions are kept as given and a fill-reached book is accepted (the accepted validation limits)
 Source: contracts.md#contract-execution-fold-carrier.
 
 - LTB-0701, test-fold-carrier.R: a corrupt imported lot book refuses at fold entry, while positions are kept as given (negative; contract-execution-fold-carrier)
@@ -3333,21 +3382,21 @@ Source: contracts.md#contract-execution-fold-carrier.
 
 ## LCL-0707 (review; maintainer)
 
-At publication bound 1 a run publishes exactly the recorded ledger, equity, logical diagnostics and implicit evidence, expands each pulse wider than the bound alone and once, in pulse order, and expands only inside the terminal transfer, never during P5
+At publication bound 1 a run publishes exactly the recorded ledger, equity, logical diagnostics and implicit evidence, keeps the shared checker's invariants, expands each pulse wider than the bound alone and once, in pulse order, and expands only inside the terminal transfer, never during P5
 Source: contracts.md#contract-execution-fold-core.
 
 - LTB-0707, test-fold-carrier.R: at publication bound one a run publishes the pin's tables, expanding each pulse alone after the loop (reference; contract-execution-fold-core)
 
 ## LCL-0708 (review; maintainer)
 
-At publication bound 1 every ledger append of the terminal transfer, corporate-action rows included, holds at most one row, and the run publishes the recorded ledger
+At publication bound 1 every ledger append of the terminal transfer, corporate-action rows included, holds at most one row, and the run publishes the recorded ledger and keeps the shared checker's invariants
 Source: contracts.md#contract-execution-event-staging.
 
 - LTB-0708, test-fold-carrier.R: at publication bound one every corporate-action append holds at most one row (negative; contract-execution-event-staging)
 
 ## LCL-0709 (review; maintainer)
 
-A P1 valuation stop and a P1 terminal-settlement stop end the run INCOMPLETE without counting the stopped pulse as processed, with the recorded telemetry, completion row (achieved window, stop reason, affected exposure, last-valued and last-executed clocks) and equity prefix
+A P1 valuation stop and a P1 terminal-settlement stop end the run INCOMPLETE without counting the stopped pulse as processed, with the recorded telemetry, completion row (achieved window, stop reason, affected exposure, last-valued and last-executed clocks) and equity prefix, and each run keeps the shared checker's invariants
 Source: contracts.md#contract-execution-fold-core.
 
 - LTB-0709, test-fold-carrier.R: a P1 valuation stop and a terminal-settlement stop leave the pin's prefix, count and clocks (reference; contract-execution-fold-core)
@@ -3368,7 +3417,7 @@ Source: contracts.md#contract-execution-fills-and-lots.
 
 ## LCL-0712 (review; maintainer)
 
-P5 commits a pulse's fills before its reconciliation: the committed fill count at each reconciliation and at each strategy call is the recorded one
+P5 commits a pulse's fills before its reconciliation: the committed fill count at each reconciliation and at each strategy call is the recorded one, and the run keeps the shared checker's invariants
 Source: contracts.md#contract-execution-fold-core.
 
 - LTB-0712, test-fold-carrier.R: a pulse's fills are committed before its reconciliation, as the pin's prefix reads record (reference; contract-execution-fold-core)
@@ -3382,28 +3431,28 @@ Source: contracts.md#contract-execution-fold-carrier.
 
 ## LCL-0714 (fast; maintainer)
 
-The diagnostic writer holds a small block until drained, writes a block wider than its chunk in full chunks with every row in order, and keeps a chunk whose append failed so the retry writes it once
+The diagnostic writer holds a small block until drained, writes a block wider than its chunk in full chunks with every row in order, keeps a chunk whose append failed so the retry writes it once, has nothing to drain after release, and refuses a chunk size that is not one positive integer with the recorded class chain and message; the memory handler keeps 70 written diagnostic chunks in order past its initial slots
 Source: contracts.md#contract-execution-fold-core.
 
 - LTB-0714, test-fold-publication.R: the diagnostic writer splits blocks into bounded chunks in order and keeps a chunk whose append failed (negative; contract-execution-fold-core)
 
 ## LCL-0715 (fast; maintainer)
 
-The memory and durable output handlers keep every buffered event row, its values and order, across forced buffer growth from an initial capacity of 2
+The memory and durable output handlers keep every buffered event row, its values and order, across forced buffer growth from an initial capacity of 2, through buffered events and through the per-pulse fill blocks; the durable handler counts its pending rows until the flush, and the memory handler's events are a ledgr_memory_events frame
 Source: contracts.md#contract-execution-event-staging.
 
 - LTB-0715, test-fold-publication.R: both event handlers keep every row and its order across two forced buffer growths (negative; contract-execution-event-staging)
 
 ## LCL-0716 (fast; maintainer)
 
-The run store refuses an append that repeats a run's event sequence and keeps no row of it
+The run store refuses a second publication of a stored event and a new event repeating a run's event sequence with the recorded class chain and message, and keeps no row of either
 Source: contracts.md#contract-execution-event-staging.
 
 - LTB-0716, test-fold-publication.R: the store refuses a second event with a run's event sequence and keeps no row of it (negative; contract-execution-event-staging)
 
 ## LCL-0718 (review; maintainer)
 
-A run whose run-long mark record grows several times (70 instruments, many gaps) publishes exactly the recorded stale-mark valuation and risk rows and equity curve
+A run whose run-long mark record grows several times (70 instruments, many gaps) publishes exactly the recorded stale-mark valuation and risk rows and equity curve, and keeps the shared checker's invariants
 Source: contracts.md#contract-execution-fold-core.
 
 - LTB-0718, test-fold-publication.R: a run whose mark record grows several times publishes the pin's stale-mark rows and equity (reference; contract-execution-fold-core)
@@ -3417,14 +3466,14 @@ Source: contracts.md#contract-execution-event-staging.
 
 ## LCL-0721 (fast; maintainer)
 
-The stored fills reader replays recorded fill and opening streams (reversals, dust, negative-basis openings) into exactly the recorded CLOSE and OPEN legs: quantities, prices, pro rata leg fees and realized P&L
+The stored fills reader replays recorded fill and opening streams (reversals, dust, negative-basis openings) into exactly the recorded CLOSE and OPEN legs, in its own order (events in sequence, a reversal's CLOSE leg before its OPEN leg): quantities, prices, pro rata leg fees and realized P&L
 Source: contracts.md#contract-result-fills-and-sweep-restoration.
 
 - LTB-0721, test-fold-accounting-replay.R: the stored fills reader projects the pin's recorded closes, opens, realized P&L and leg fees (reference; contract-result-fills-and-sweep-restoration)
 
 ## LCL-0722 (fast; maintainer)
 
-The one accounting preparer gives memory and table rows one identical block, takes openings of any basis sign as openings, refuses malformed stored rows (unknown type or side, nonpositive quantity or price, negative fee, an opening whose position delta differs from its quantity) with the stored-row classes, and replay projects positions forward across pulses
+The one accounting preparer gives memory and table rows one identical block, takes openings of any basis sign as openings, refuses malformed stored rows (unknown type or side, nonpositive quantity or price, negative fee, an opening whose position delta differs from its quantity) with the recorded class chain and message, and replay projects positions forward across pulses
 Source: contracts.md#contract-execution-accounting-events.
 
 - LTB-0722, test-fold-accounting-replay.R: the one preparer gives memory and table rows one block and refuses malformed stored rows (negative; contract-execution-accounting-events)
@@ -3436,19 +3485,26 @@ Source: contracts.md#contract-result-fills-and-sweep-restoration.
 
 - LTB-0723, test-fold-accounting-replay.R: the stored fills reader returns the full fills schema eagerly for an empty run (negative; contract-result-fills-and-sweep-restoration)
 
+## LCL-0724 (review; maintainer)
+
+Every run test-fold-carrier.R compares with the pin and that completes (tight_cash, also at publication bound 1; s4_dividend_mixed at bound 1; s3_stop_refuse; s4_terminal_refuse; sell_buy_same_pulse), run again with every bar after a cutoff halved, keeps every decision, fill, ledger row and equity row up to the cutoff, and the halved bars reach the run
+Source: contracts.md#contract-execution-decision-and-fill-contexts.
+
+- LTB-0724, test-fold-carrier.R: halving later bars leaves the earlier decisions, fills, ledger and equity of every compared run unchanged (invariant; contract-execution-decision-and-fill-contexts)
+
+## LCL-0725 (review; maintainer)
+
+The s3_many_gaps run, run again with every bar after a cutoff halved, keeps every decision, fill, ledger row and equity row up to the cutoff, and the halved bars reach the run
+Source: contracts.md#contract-execution-decision-and-fill-contexts.
+
+- LTB-0725, test-fold-publication.R: halving later bars leaves the earlier decisions, fills, ledger and equity of the many-gaps run unchanged (invariant; contract-execution-decision-and-fill-contexts)
+
 ## LCL-0750 (review; maintainer)
 
 Changing membership prunes asset state and defaults reentry while portfolio state advances; an empty public decision domain still records its complete portfolio diagnostic sequence and the run keeps the pin's cash and completion evidence
 Source: contracts.md#contract-availability-context-and-state.
 
 - LTB-0750, test-fold-availability.R: empty decision domains retain their portfolio rows and reentry restores asset defaults (reference; contract-availability-context-and-state)
-
-## LCL-0751 (fast; maintainer)
-
-Affordability credits accepted generators before stable ID ordered purchases, credits no blocked generator, and preserves the pin's tolerance boundary and final cash
-Source: contracts.md#contract-availability-affordability.
-
-- LTB-0751, test-fold-availability.R: affordability accepts generators before stable identifier ordered purchases (reference; contract-availability-affordability)
 
 ## LCL-0752 (fast; maintainer)
 
@@ -3481,30 +3537,23 @@ Source: contracts.md#contract-availability-valuation.
 ## LCL-0757 (review; maintainer)
 
 A strategy failure wraps after on.exit cleanup with the pin's full condition class vector, literal message, parent and signal ordering, and rolls back every event, equity and completion row
-Source: contracts.md#contract-persistence-fold-evidence.
+Source: contracts.md#contract-context-inspection.
 
-- LTB-0757, test-fold-availability.R: strategy errors wrap after cleanup and roll back the complete invocation (negative; contract-persistence-fold-evidence)
+- LTB-0757, test-fold-availability.R: strategy errors wrap after cleanup and roll back the complete invocation (negative; contract-context-inspection)
 
-## LCL-0758 (review; maintainer)
+## LCL-0761 (review; maintainer)
 
-Cash-generating reductions fund purchases before cash consumers are scanned; the full constrained run preserves the pin's accepted fills, logical diagnostics, ledger and equity
-Source: contracts.md#contract-availability-affordability.
+All seven odd-input availability reference runs satisfy every shared cash, fee and lot invariant
+Source: contracts.md#contract-execution-accounting-events.
 
-- LTB-0758, test-fold-availability.R: cash generating reductions fund only the purchases accepted in the recorded run (reference; contract-availability-affordability)
+- LTB-0761, test-fold-availability.R: the availability reference runs conserve cash reconcile fees and keep positions equal to lots (invariant; contract-execution-accounting-events)
 
-## LCL-0759 (review; maintainer)
+## LCL-0762 (review; maintainer)
 
-Every event of the cash-constrained reference run conserves cash, reconciles fees and keeps positions equal to lots
-Source: contracts.md#contract-availability-affordability.
+Halving bars after the cutoff with facts unchanged preserves earlier decisions, fills, ledger and equity in the six availability scenarios with economic exposure
+Source: contracts.md#contract-execution-decision-and-fill-contexts.
 
-- LTB-0759, test-fold-availability.R: a cash constrained run conserves cash reconciles fees and keeps positions equal to lots (invariant; contract-availability-affordability)
-
-## LCL-0760 (review; maintainer)
-
-Halving bars after the cutoff changes no earlier decision, fill, ledger event or equity row in the cash-constrained scenario
-Source: contracts.md#contract-availability-provider-and-timing.
-
-- LTB-0760, test-fold-availability.R: later price changes leave earlier cash constrained decisions and economics unchanged (invariant; contract-availability-provider-and-timing)
+- LTB-0762, test-fold-availability.R: later prices leave earlier availability decisions fills ledger and equity unchanged (invariant; contract-execution-decision-and-fill-contexts)
 
 ## LCL-0800 (fast; maintainer)
 
@@ -3614,9 +3663,9 @@ Source: contracts.md#contract-result-reconstruction.
 ## LCL-0815 (fast; maintainer)
 
 Ordinary cash dividends on eight holdings bind the holding before each entitlement, beside and after the pulse's fills, and post their gross cash once at the effective close, as the corporate-action capture grows past its first blocks, exactly as the pin recorded
-Source: contracts.md#contract-result-corporate-actions.
+Source: contracts.md#contract-persistence-fold-evidence.
 
-- LTB-0815, test-fold-corporate-actions.R: cash dividends bind the holding before entitlement and post their gross cash once, as the capture grows (reference; contract-result-corporate-actions)
+- LTB-0815, test-fold-corporate-actions.R: cash dividends bind the holding before entitlement and post their gross cash once, as the capture grows (reference; contract-persistence-fold-evidence)
 
 ## LCL-0816 (review; maintainer)
 
@@ -3628,9 +3677,9 @@ Source: contracts.md#contract-result-corporate-actions.
 ## LCL-0817 (review; maintainer)
 
 An entitlement binds the holding after the pulse's scheduled dispositions and before its fills, also on a skipped decision pulse, so a disposed and re-bought holding binds zero, exactly as the pin recorded
-Source: contracts.md#contract-result-corporate-actions.
+Source: contracts.md#contract-persistence-fold-evidence.
 
-- LTB-0817, test-fold-corporate-actions.R: an entitlement binds after the pulse's dispositions and before its fills (reference; contract-result-corporate-actions)
+- LTB-0817, test-fold-corporate-actions.R: an entitlement binds after the pulse's dispositions and before its fills (reference; contract-persistence-fold-evidence)
 
 ## LCL-0818 (review; maintainer)
 
@@ -3655,17 +3704,10 @@ Source: contracts.md#contract-execution-walk-forward-folds.
 
 ## LCL-0821 (review; maintainer)
 
-A knowable fact without an event clock, an effect without an entitlement clock and a dividend whose cash delta overflows refuse with their recorded classes and messages, the run is FAILED with that message and nothing is posted
-Source: contracts.md#contract-result-corporate-actions.
+A knowable corporate-action fact without an event clock and an effect without an entitlement clock refuse with their recorded classes and messages, the run is FAILED with that message and nothing is posted
+Source: contracts.md#contract-snapshot-point-in-time-facts.
 
-- LTB-0821, test-fold-corporate-actions.R: a fact without its event or entitlement clock, or with an overflowing cash delta, refuses and posts nothing (negative; contract-result-corporate-actions)
-
-## LCL-0822 (review; maintainer)
-
-The compiled spot-FIFO selector refuses a plan with a non-FILL economic event (a cash posting) with ledgr_compiled_spot_fifo_unavailable and the recorded message
-Source: contracts.md#contract-execution-compiled-accounting.
-
-- LTB-0822, test-fold-corporate-actions.R: the compiled spot-FIFO selector refuses a plan with a cash posting (negative; contract-execution-compiled-accounting)
+- LTB-0821, test-fold-corporate-actions.R: a knowable fact without an event clock, or an effect without an entitlement clock, refuses and posts nothing (negative; contract-snapshot-point-in-time-facts)
 
 ## LCL-0823 (fast; maintainer)
 
@@ -3674,26 +3716,26 @@ Source: contracts.md#contract-execution-walk-forward-folds.
 
 - LTB-0823, test-fold-corporate-actions.R: a carried opening accepts many valid posting instants and refuses one invalid instant among them (negative; contract-execution-walk-forward-folds)
 
-## LCL-0650 (review; maintainer)
+## LCL-0824 (review; maintainer)
 
-Prepared aliases and concrete IDs expose exactly the public feature values recorded by the pin including warmup and the resulting fills and equity
-Source: contracts.md#contract-context-feature-resolution.
+No lookahead in any finalisation reference run (terminal choices and stops, settlement before lifetime, frozen fallbacks, freezes and resumptions, reconstruction inputs, the restart rerun and the INCOMPLETE repeat): halving every bar after a cutoff changes no decision made up to it (its execution fields aside) and no fill, ledger row or equity row up to it
+Source: contracts.md#contract-execution-decision-and-fill-contexts.
 
-- LTB-0650, test-fold-preparation.R: prepared aliases and concrete feature IDs expose the pin's values including warmup (reference; contract-context-feature-resolution)
+- LTB-0824, test-fold-finalisation.R: halving every bar after a cutoff changes no decision, fill, ledger row or equity row up to it in any finalisation reference run (invariant; contract-execution-decision-and-fill-contexts)
 
-## LCL-0651 (review; maintainer)
+## LCL-0825 (review; maintainer)
 
-The prepared-feature reference conserves cash reconciles fees and keeps positions equal to lots
-Source: contracts.md#contract-context-indicator-computation.
+No lookahead in any corporate-action reference run (dividends on every posting clock, entitlement binding, acquisitions, refused and reported quantity effects, the carried opening): halving every bar after a cutoff changes no decision made up to it (its execution fields aside) and no fill, ledger row or equity row up to it
+Source: contracts.md#contract-execution-decision-and-fill-contexts.
 
-- LTB-0651, test-fold-preparation.R: the prepared-feature reference conserves cash and reconciles fees and lot positions (invariant; contract-context-indicator-computation)
+- LTB-0825, test-fold-corporate-actions.R: halving every bar after a cutoff changes no decision, fill, ledger row or equity row up to it in any corporate-action reference run (invariant; contract-execution-decision-and-fill-contexts)
 
-## LCL-0652 (review; maintainer)
+## LCL-0826 (review; maintainer)
 
-Later input perturbation changes no earlier prepared-feature decision fill ledger or equity row
-Source: contracts.md#contract-context-feature-resolution.
+A dividend whose cash delta overflows refuses when P1 accepts its posting with ledgr_invalid_accounting_event (secondary ledgr_invalid_ledger_meta) and the contracted message, the run is FAILED with that message and nothing is posted
+Source: contracts.md#contract-execution-accounting-events.
 
-- LTB-0652, test-fold-preparation.R: halving later bars leaves the prepared-feature reference's earlier decisions and economics intact (invariant; contract-context-feature-resolution)
+- LTB-0826, test-fold-corporate-actions.R: a dividend whose cash delta overflows refuses as a non-finite accounting event and posts nothing (negative; contract-execution-accounting-events)
 
 ## LCL-0653 (fast; maintainer)
 
@@ -3725,7 +3767,7 @@ Source: contracts.md#contract-context-pulse-data.
 
 ## LCL-0663 (review; maintainer)
 
-Non-fill position history retains earlier quantities and order across growth and publication; later input cannot change its earlier prefix
+Non-fill position history retains the pin-recorded quantities and order across growth and publication
 Source: contracts.md#contract-context-pulse-data.
 
 - LTB-0663, test-fold-context.R: non-fill changes and growing position history preserve the pin's publication quantities and order (reference; contract-context-pulse-data)
@@ -3733,9 +3775,9 @@ Source: contracts.md#contract-context-pulse-data.
 ## LCL-0664 (fast; maintainer)
 
 A duplicate decision axis refuses before a classed target can bypass axis validation
-Source: contracts.md#contract-execution-decision-and-fill-contexts.
+Source: contracts.md#contract-strategy-outputs.
 
-- LTB-0664, test-fold-context.R: a duplicate decision axis refuses before a classed target can take the fast path (negative; contract-execution-decision-and-fill-contexts)
+- LTB-0664, test-fold-context.R: a duplicate decision axis refuses before a classed target can take the fast path (negative; contract-strategy-outputs)
 
 ## LCL-0665 (fast; maintainer)
 
@@ -3765,9 +3807,44 @@ Source: contracts.md#contract-context-pulse-data.
 
 - LTB-0668, test-fold-context.R: growing context and non-fill history buffers cannot overwrite their earlier entries (negative; contract-context-pulse-data)
 
+## LCL-0654 (fast; maintainer)
+
+Feature maps refuse reserved context aliases and cross-entry alias-to-feature collisions
+Source: contracts.md#contract-context-feature-resolution.
+
+- LTB-0654, test-fold-preparation.R: feature maps refuse reserved names and aliases that name another feature (negative; contract-context-feature-resolution)
+
+## LCL-0655 (fast; maintainer)
+
+Invalid history fields and tolerance declarations and contradictory strict-window or tolerance declarations refuse
+Source: contracts.md#contract-context-indicator-computation.
+
+- LTB-0655, test-fold-preparation.R: invalid and contradictory indicator declarations retain the pin's refusal classes and messages (negative; contract-context-indicator-computation)
+
+## LCL-0669 (review; maintainer)
+
+Both supplied-opening non-fill reference runs satisfy every shared cash fee and lot invariant including dispositions
+Source: contracts.md#contract-context-pulse-data.
+
+- LTB-0669, test-fold-context.R: both non-fill references conserve cash reconcile fees and reconcile opening and disposed lots (invariant; contract-context-pulse-data)
+
+## LCL-0670 (review; maintainer)
+
+Later bars change no earlier decision fill ledger or equity prefix in either non-fill reference
+Source: contracts.md#contract-context-pulse-data.
+
+- LTB-0670, test-fold-context.R: halving later bars preserves both non-fill references' earlier decisions and economics (invariant; contract-context-pulse-data)
+
+## LCL-0671 (fast; maintainer)
+
+Unknown and retired flat context fields refuse with the pin-recorded class chains and literal messages
+Source: contracts.md#contract-context-pulse-data.
+
+- LTB-0671, test-fold-context.R: unknown and retired context names retain the pin's refusal classes and messages (negative; contract-context-pulse-data)
+
 ## LCL-0850 (fast; maintainer)
 
-Risk caps retain exact recorded floating-point quantities, negative direction, zero-equity behavior and order-sensitive long-only then max-weight application
+Risk caps retain exact recorded floating-point quantities, negative targets within the cap pass unchanged, and zero-equity behavior and order-sensitive long-only then max-weight application match the pin
 Source: contracts.md#contract-execution-target-risk.
 
 - LTB-0850, test-fold-risk.R: risk caps and ordered steps preserve the pin's exact quantities (reference; contract-execution-target-risk)
@@ -3779,7 +3856,7 @@ Source: contracts.md#contract-execution-target-risk.
 
 - LTB-0851, test-fold-risk.R: invalid risk marks, equity and new shorts retain the pin's refusal (negative; contract-execution-target-risk)
 
-## LCL-0852 (review; maintainer)
+## LCL-0852 (fast; maintainer)
 
 The fold records exact strategy and capped target quantities in decision order on the costed reference run
 Source: contracts.md#contract-execution-target-risk.
@@ -3788,17 +3865,10 @@ Source: contracts.md#contract-execution-target-risk.
 
 ## LCL-0853 (fast; maintainer)
 
-An events-capable handler with opaque init and append closures retains its entry prefix, sequence/time boundary and entry-relative capacity
+An events-capable handler with opaque init and append closures refuses four captured rows beyond its entry-relative room and leaves its prefix unchanged
 Source: contracts.md#contract-execution-event-staging.
 
-- LTB-0853, test-fold-risk.R: retention uses the events interface with opaque init and append closures (negative; contract-execution-event-staging)
-
-## LCL-0854 (review; maintainer)
-
-The risk reference conserves cash, reconciles fees and positions with lots, and changing later bars changes no earlier decision, fill, ledger or equity row
-Source: contracts.md#contract-execution-target-risk.
-
-- LTB-0854, test-fold-risk.R: the risk reference reconciles cash, fees and lots and preserves earlier decisions when later bars change (invariant; contract-execution-target-risk)
+- LTB-0853, test-fold-risk.R: an events-capable handler with opaque closures refuses capture beyond its entry-relative room (negative; contract-execution-event-staging)
 
 ## LCL-0860 (fast; maintainer)
 
@@ -3830,31 +3900,38 @@ Source: contracts.md#contract-strategy-outputs.
 
 ## LCL-0864 (fast; maintainer)
 
-Typed missing values in a live patch restore nonmissing declared asset and portfolio defaults with exact types and axis names
+State values, scalar broadcasts, reordered and subset patches, and typed missing resets preserve recorded exact types, attributes, full-axis names and declared defaults
 Source: contracts.md#contract-availability-context-and-state.
 
-- LTB-0864, test-fold-strategy-outputs.R: a typed missing patch restores the pin's nonmissing declared defaults (reference; contract-availability-context-and-state)
+- LTB-0864, test-fold-strategy-outputs.R: state values, broadcasts, reordered patches and missing resets preserve the pin's exact axes and types (reference; contract-availability-context-and-state)
 
 ## LCL-0865 (fast; maintainer)
 
-Data-frame and atomic state patches refuse with the canonical state-container class and literal message
+Invalid state values, unknown fields, data-frame and atomic state patches retain recorded refusal classes and literal messages
 Source: contracts.md#contract-availability-context-and-state.
 
-- LTB-0865, test-fold-strategy-outputs.R: data frames and atomic patches retain the canonical state container refusal (negative; contract-availability-context-and-state)
+- LTB-0865, test-fold-strategy-outputs.R: invalid state values, fields and patch containers retain their recorded refusals (negative; contract-availability-context-and-state)
 
-## LCL-0866 (review; maintainer)
+## LCL-0866 (fast; maintainer)
 
 The sizing-notice workload retains exact sizing quantities, reasons, portfolio intent and diagnostic order through its first four pulses, and exact complete fills, ledger and equity
 Source: contracts.md#contract-strategy-outputs.
 
 - LTB-0866, test-fold-strategy-outputs.R: sizing rows and portfolio intent retain the pin's values, reasons and order (reference; contract-strategy-outputs)
 
-## LCL-0867 (review; maintainer)
+## LCL-0867 (fast; maintainer)
 
-The sizing-notice reference run conserves cash, reconciles fees, keeps positions equal to their lots after every event and preserves earlier decisions when later bars change
+The sizing-notice reference run conserves cash, reconciles fees and keeps positions equal to their lots after every event
 Source: contracts.md#contract-strategy-outputs.
 
 - LTB-0867, test-fold-strategy-outputs.R: the sizing reference conserves cash and fees and reconciles positions with lots (invariant; contract-strategy-outputs)
+
+## LCL-0868 (review; maintainer)
+
+Halving later sizing-notice bars preserves earlier decisions, fills, ledger rows and equity
+Source: contracts.md#contract-strategy-outputs.
+
+- LTB-0868, test-fold-strategy-outputs.R: halving later sizing bars changes no earlier decision, fill, ledger row or equity row (invariant; contract-strategy-outputs)
 
 ## LCL-0870 (fast; maintainer)
 

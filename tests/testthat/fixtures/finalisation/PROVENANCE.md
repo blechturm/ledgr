@@ -6,7 +6,7 @@ test. To regenerate them, run the extraction command against the pin's
 frozen records:
 
 ```sh
-Rscript --vanilla tools/extract-pin-reference.R --pin=<pin-outcomes-7f65733f> --fifo=<pin-outcomes-7f65733f-fifo-live> --topic=finalisation
+Rscript --vanilla tools/extract-pin-reference.R --pin=<pin-outcomes-7f65733f> --fifo=<pin-outcomes-7f65733f-fifo-live> --refusals=<pin-outcomes-7f65733f-refusals> --topic=finalisation
 ```
 
 The extractor (this topic's selection is `tools/pin-reference/finalisation.R`)
@@ -63,6 +63,7 @@ and `_slice5.R`, each from `gate/<workload>.rds` (sha256 of the file):
 | `telemetry.csv` | `run_telemetry` | Columns `run_id`, `status`, `pulse_count`, `decision_pulse_count`, `scheduled_skip_count`. |
 | `conditions.csv` | `run_conditions` | Columns `run_id`, `kind`, `class`, `message`: the condition that ended `s3_frozen_increase` and the first invocation of `s5_restart_opening`. |
 | `zero-pulses.csv` | `zero_pulses_aligned`, `zero_pulses_reordered` of `witness_zero_pulses` | Both tables, with a `case` column: the fold called on its own validated execution spec with no pulses, on the fold's state axis and on a reordered one; each returned field's `rlang::hash()`, the handler's diagnostic count and whether it holds completion evidence. |
+| `refusals.csv` | `finalisation.rds` of the pin's refusal record (below) | Every case: its `id`, the condition's class chain joined by `/` and its message, as `ledgr_test_condition()` makes them. |
 
 The test scenarios repeat the recorded inputs:
 
@@ -74,6 +75,20 @@ The test scenarios repeat the recorded inputs:
 
 Exact agreement on every selected cell is the check that the inputs and the
 execution scenario match the recorded workload.
+
+## Recorded refusals
+
+Three refusals of this topic have a literal message that neither
+contracts.md nor a gate record carries: the repeat of an INCOMPLETE run with
+no completion row (LTB-0810), the equity-prefix merge refusals (LTB-0812) and
+the refused prefix commit (LTB-0813). Their cases are
+`dev/test_cut/pin_refusals/finalisation.R`; each builds its own input and
+makes the test's call. `dev/test_cut/pin_refusals/capture.R` ran them on the
+installed pin (`7f65733f`) into `finalisation.rds` under
+`pin-outcomes-7f65733f-refusals`; the extractor checks that record and the
+case file against `dev/test_cut/pin_refusals/finalisation.digest.csv` before
+it writes `refusals.csv`. The pin refused every case (no `none` row); each
+test compares class chain and message exactly (`ledgr_test_expect_refusal()`).
 
 ## Accepted differences
 

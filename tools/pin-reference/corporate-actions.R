@@ -33,7 +33,9 @@ for (t in ca_tables) {
   })), t$file)
 }
 
-# 2. The compiled selector's event-kind refusal: gate workload
-# s5_compiled_event_kinds (loop_workloads_slice5.R), the condition a
-# one-candidate spot_fifo sweep with stop_on_error = TRUE raised.
-write(pin_gate_table("s5_compiled_event_kinds", "escaped_escape", "condition"), "compiled-refusal.csv")
+# 2. Refusals whose literal message neither contracts.md nor a gate record
+# carries: the pin's own conditions, recorded by dev/test_cut/pin_refusals/
+# capture.R from the cases in dev/test_cut/pin_refusals/corporate-actions.R.
+# (The compiled selector's event-kind refusal is read from fold-entry's
+# compiled-refusals.csv, its one extraction.)
+write(pin_refusals("corporate-actions"), "refusals.csv")

@@ -6,7 +6,7 @@ under test. To regenerate them, run the extraction command against the pin's
 frozen records:
 
 ```sh
-Rscript --vanilla tools/extract-pin-reference.R --pin=<pin-outcomes-7f65733f> --fifo=<pin-outcomes-7f65733f-fifo-live> --topic=corporate-actions
+Rscript --vanilla tools/extract-pin-reference.R --pin=<pin-outcomes-7f65733f> --fifo=<pin-outcomes-7f65733f-fifo-live> --refusals=<pin-outcomes-7f65733f-refusals> --topic=corporate-actions
 ```
 
 The extractor (this topic's selection is
@@ -24,7 +24,7 @@ compares cell for cell; there is no tolerance.
 ## Sources
 
 Gate workloads of `dev/lean_core/parity/loop_workloads_slice4.R` (path
-`run`) and `_slice5.R`, each from `gate/<workload>.rds` (sha256 of the file):
+`run`), each from `gate/<workload>.rds` (sha256 of the file):
 
 | Workload | sha256 |
 | --- | --- |
@@ -48,7 +48,6 @@ Gate workloads of `dev/lean_core/parity/loop_workloads_slice4.R` (path
 | `s4_clock_missing` | `70270c57...52b6` |
 | `s4_entitlement_missing` | `16bea6e4...3799` |
 | `s4_cash_overflow` | `0a5258df...8552` |
-| `s5_compiled_event_kinds` | `ce7212cd...7df8` |
 
 ## Files
 
@@ -61,14 +60,31 @@ Gate workloads of `dev/lean_core/parity/loop_workloads_slice4.R` (path
 | `runs.csv` | `runs` | Columns `run_id`, `status`, `error_msg`. |
 | `telemetry.csv` | `run_telemetry` | Columns `run_id`, `status`, `pulse_count`, `decision_pulse_count`, `scheduled_skip_count`. |
 | `conditions.csv` | `run_conditions` | Columns `run_id`, `kind`, `class`, `message`: the conditions that ended `s4_clock_missing`, `s4_entitlement_missing` and `s4_cash_overflow`. |
-| `compiled-refusal.csv` | `s5_compiled_event_kinds`, path `escaped_escape`, table `condition` | The whole record: the class (without the rlang and base classes) and message of the condition a one-candidate `spot_fifo` sweep with `stop_on_error = TRUE` raised. |
+| `refusals.csv` | `corporate-actions.rds` of the pin's refusal record (below) | Every case: its `id`, the condition's class chain joined by `/` and its message, as `ledgr_test_condition()` makes them. |
 
 The test scenarios repeat the recorded inputs: each workload's bars, facts,
 experiment, run ID and seed are written out in
-`test-fold-corporate-actions.R` (`ca_workloads`, the carried-opening and
-compiled-refusal blocks) from the workload definitions. Exact agreement on
-every selected cell is the check that the inputs and the execution scenario
-match the recorded workload.
+`test-fold-corporate-actions.R` (`ca_workloads`, the carried opening among
+them, and the compiled-refusal block) from the workload definitions. Exact
+agreement on every selected cell is the check that the inputs and the
+execution scenario match the recorded workload.
+
+The compiled selector's event-kind refusal (`s5_compiled_event_kinds`) is
+extracted once, in `fixtures/fold-entry/compiled-refusals.csv` (its
+`stop_on_error` row); LTB-0822 reads it there.
+
+## Recorded refusals
+
+The carried opening's pending-instant refusal (LTB-0823) has a literal
+message that neither contracts.md nor a gate record carries. Its cases are
+`dev/test_cut/pin_refusals/corporate-actions.R`; each builds its own pending
+rows and makes the test's call. `dev/test_cut/pin_refusals/capture.R` ran them
+on the installed pin (`7f65733f`) into `corporate-actions.rds` under
+`pin-outcomes-7f65733f-refusals`; the extractor checks that record and the
+case file against `dev/test_cut/pin_refusals/corporate-actions.digest.csv`
+before it writes `refusals.csv`. The pin refused every case (no `none` row);
+the test compares class chain and message exactly
+(`ledgr_test_expect_refusal()`).
 
 ## Accepted differences
 
@@ -77,15 +93,13 @@ The switch changed none of the selected outputs:
 - `dev/lean_core/parity/evidence/ldg3292/o1_final/check_d0.csv` and
   `check_d1.csv` record every selected `ledger_events`, `equity_curve`,
   `run_completion`, `run_diagnostics` and `run_conditions` table of these
-  workloads, and the `s5_compiled_event_kinds` escaped condition, as
-  IDENTICAL.
+  workloads as IDENTICAL.
 - Their `runs` and `run_telemetry` tables are ACCEPTED under
   `o1_final/accepted.csv`, whose rows for these workloads only drop the
   `execution_mode` column (EXECUTION_MODE_REMOVED) and map `config_json`,
   `config_hash` and `schema_version` (IDENTITY_RULE_6, ENV_DB_PATH,
   STORE_SCHEMA_126). None of those columns is selected; the selected columns
-  are unchanged. The accepted `sweep_attrs` row of `s5_compiled_event_kinds`
-  is not selected.
+  are unchanged.
 
 No scoped transformation is therefore applied. An accepted change to a
 selected cell needs its authority and its exact transformation named here

@@ -9,14 +9,16 @@
 # rebuilt in its block from the workload's definition and compared exactly,
 # as canonical text.
 # Invariant: the shared checker's rules on every reference run that returns
-# a backtest.
-# Negative: contracted refusals and stops, class and literal message, and the
-# ownership and atomicity of a failed, interrupted or INCOMPLETE attempt.
+# a backtest, and the shared lookahead checker on each of those runs
+# (#contract-execution-decision-and-fill-contexts).
+# Negative: contracted refusals and stops, class and literal message (from
+# contracts.md, a pin gate record or the pin's recorded refusal,
+# fixtures/finalisation/refusals.csv), and the ownership and atomicity of a
+# failed, interrupted or INCOMPLETE attempt.
 #
 # Not tested here: corporate-action postings and refusals (the
 # corporate-action topic), result summaries, warnings and print output (the
-# result-reader topics), walk-forward orchestration, and lookahead (the shared
-# lookahead checker takes bars-only fixture scenarios).
+# result-reader topics) and walk-forward orchestration.
 # Session k of the pin's declared calendar from 2020-01-01
 # (dev/lean_core/parity/loop_workloads_slice3.R, _slice4.R), at a time of day.
 fin_day <- function(k) as.Date("2020-01-01") + k - 1L
@@ -31,16 +33,18 @@ fin_closes <- function(kind, n = 10L) {
     s4 = list(A = 30 + k / 4, B = 45 - k / 5, C = 12 + (k %% 3)),
     facts = list(A = 10 + k / 10, B = 20 + k / 5, C = 30 - k / 10, D = 40 + k / 4, E = 50 - k / 5))
 }
-# A sealed snapshot of those bars and facts on a fresh path, deleted when
-# `envir` exits.
-fin_snapshot <- function(name, closes, facts = NULL, envir = parent.frame()) {
-  path <- ledgr_test_fresh_path(name, envir = envir)
-  bars <- do.call(rbind, lapply(names(closes), function(id) {
+fin_bars <- function(closes) {
+  do.call(rbind, lapply(names(closes), function(id) {
     k <- which(!is.na(closes[[id]]))
     data.frame(ts_utc = fin_at(k), instrument_id = id, open = closes[[id]][k], high = closes[[id]][k] + 1,
                low = closes[[id]][k] - 1, close = closes[[id]][k], volume = 1000)
   }))
-  ledgr_snapshot_close(ledgr_snapshot_from_df(bars, instruments_df = data.frame(instrument_id = names(closes)),
+}
+# A sealed snapshot of those bars and facts on a fresh path, deleted when
+# `envir` exits.
+fin_snapshot <- function(name, closes, facts = NULL, envir = parent.frame()) {
+  path <- ledgr_test_fresh_path(name, envir = envir)
+  ledgr_snapshot_close(ledgr_snapshot_from_df(fin_bars(closes), instruments_df = data.frame(instrument_id = names(closes)),
     facts = facts, price_basis = "split_adjusted", db_path = path, snapshot_id = name))
   path
 }
@@ -384,8 +388,20 @@ fin_restart_snapshot <- function(envir = parent.frame()) {
   path <- fin_snapshot("s5_restart_opening", fin_closes("s4"), envir = envir)
   snapshot <- ledgr_snapshot_open(path, "s5_restart_opening")
   withr::defer(ledgr_snapshot_close(snapshot), envir = envir)
-  list(snapshot = snapshot, experiment = fin_experiment(fin_restart_strategy, positions = c(A = 3, B = 1),
-                                                         cost_basis = c(A = 30, B = 44))(snapshot))
+  list(snapshot = snapshot, experiment = fin_restart_experiment(snapshot))
+}
+fin_restart_experiment <- fin_experiment(fin_restart_strategy, positions = c(A = 3, B = 1), cost_basis = c(A = 30, B = 44))
+# The reopen workload (s5_reopen_incomplete): A has no bars from session 5,
+# so its one-session refusing horizon stops the run INCOMPLETE.
+fin_reopen_closes <- function() {
+  closes <- fin_closes("s4")
+  closes$A[5:10] <- NA
+  closes
+}
+fin_reopen_experiment <- function(snapshot) {
+  ledgr_experiment(snapshot, fin_restart_strategy,
+    opening = ledgr_opening(cash = 5000, positions = c(A = 3), cost_basis = c(A = 28)), cost_model = ledgr_cost_zero(),
+    valuation_policy = ledgr_valuation_stale(1L, exhausted = "refuse"))
 }
 # Two durable invocations.
 # ledgr-test-profile: review
@@ -408,9 +424,13 @@ testthat::test_that("a failed attempt is recorded FAILED with its condition and 
 testthat::test_that("an interrupt inside the fold reaches the caller, records the contracted FAILED message and leaves a clean restart", {
   ledgr_test_claim("LCL-0809", block = "LTB-0809", rule = "contract-persistence-fold-evidence", kind = "negative")
   s <- fin_restart_snapshot()
-  # A row already FAILED by an error takes the interrupt's message.
-  withr::with_options(list(ledgr.test.fin_exit = "error"),
-    testthat::expect_error(ledgr_run(s$experiment, run_id = "s5-s5_restart_opening", seed = 21L), class = "ledgr_strategy_error"))
+  # A row already FAILED by an error (the pin's recorded condition message)
+  # takes the interrupt's contracted message.
+  failed <- withr::with_options(list(ledgr.test.fin_exit = "error"),
+    tryCatch(ledgr_run(s$experiment, run_id = "s5-s5_restart_opening", seed = 21L), error = identity))
+  testthat::expect_s3_class(failed, "ledgr_strategy_error")
+  testthat::expect_identical(fin_canonical(data.frame(message = conditionMessage(failed)), "message")$message,
+                             fin_frozen("conditions", "s5_restart_opening", "attempt1")$message)
   got <- withr::with_options(list(ledgr.test.fin_exit = "interrupt"),
     tryCatch(ledgr_run(s$experiment, run_id = "s5-s5_restart_opening", seed = 21L), interrupt = function(e) "interrupted"))
   testthat::expect_identical(got, "interrupted")
@@ -418,32 +438,41 @@ testthat::test_that("an interrupt inside the fold reaches the caller, records th
   testthat::expect_identical(row, data.frame(status = "FAILED", error_msg = "Run interrupted before completion."))
   # The rerun must equal the pin's restart of the same workload after a failed attempt.
   second <- fin_invoke(s$snapshot, s$experiment, "s5-s5_restart_opening", 21L)
+  second$opening_cash <- 1e4
   fin_expect_pin(second, "s5_restart_opening")
+  fin_expect_invariants(second, "s5_restart_opening after an interrupt")
 })
 # Three durable invocations.
 # ledgr-test-profile: review
 testthat::test_that("an INCOMPLETE run is returned unchanged without replay, and its evidence is validated before any rewrite", {
   ledgr_test_claim("LCL-0810", block = "LTB-0810", rule = "contract-persistence-completion-evidence", kind = "negative")
-  closes <- fin_closes("s4")
-  closes$A[5:10] <- NA
-  path <- fin_snapshot("s5_reopen_incomplete", closes, ledgr_facts(fin_sessions(10L)))
+  path <- fin_snapshot("s5_reopen_incomplete", fin_reopen_closes(), ledgr_facts(fin_sessions(10L)))
   snapshot <- ledgr_snapshot_open(path, "s5_reopen_incomplete")
   on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
-  experiment <- ledgr_experiment(snapshot, fin_restart_strategy,
-    opening = ledgr_opening(cash = 5000, positions = c(A = 3), cost_basis = c(A = 28)), cost_model = ledgr_cost_zero(),
-    valuation_policy = ledgr_valuation_stale(1L, exhausted = "refuse"))
-  first <- fin_invoke(snapshot, experiment, "s5-reopen", 8L)
+  experiment <- fin_reopen_experiment(snapshot)
+  first <-fin_invoke(snapshot, experiment, "s5-reopen", 8L)
+  first$opening_cash <- 5000
   fin_expect_pin(first, "s5_reopen_incomplete", "attempt1")
-  # The repeat validates the stored evidence and returns; a strategy call would fail.
-  replay <- withr::with_options(list(ledgr.test.fin_replay = TRUE), fin_invoke(snapshot, experiment, "s5-reopen", 8L))
-  testthat::expect_null(replay$condition)
+  fin_expect_invariants(first, "s5_reopen_incomplete attempt1")
+  # The repeat validates the stored evidence and returns: a strategy call, a
+  # restart's replacement, an equity-prefix commit or any store append (the
+  # boundaries every projection write passes) fails it.
+  no_write <- function(...) stop("a projection write on the repeat of an INCOMPLETE run")
+  bt <- testthat::with_mocked_bindings(
+    withr::with_options(list(ledgr.test.fin_replay = TRUE),
+      tryCatch(ledgr_run(experiment, run_id = "s5-reopen", seed = 8L), error = identity)),
+    ledgr_store_append = no_write, ledgr_run_restart_nonterminal = no_write, ledgr_run_equity_prefix_commit = no_write)
+  testthat::expect_s3_class(bt, "ledgr_backtest")
+  replay <- fin_tables(snapshot, "s5-reopen", bt)
+  close(bt)
+  replay$opening_cash <- 5000
   fin_expect_pin(replay, "s5_reopen_incomplete")
-  # Without its completion evidence the row refuses before anything is replaced.
+  fin_expect_invariants(replay, "s5_reopen_incomplete repeat")
+  # Without its completion evidence the row refuses (the pin's recorded
+  # refusal) before anything is replaced.
   DBI::dbExecute(get_connection(snapshot), "DELETE FROM run_completion WHERE run_id = 's5-reopen'")
-  refused <- fin_invoke(snapshot, experiment, "s5-reopen", 8L)
-  testthat::expect_s3_class(refused$condition, "ledgr_run_terminal_evidence_invalid")
-  testthat::expect_identical(conditionMessage(refused$condition), "Run 's5-reopen' does not have exactly one terminal completion row.")
-  fin_expect_pin(refused, "s5_reopen_incomplete", "attempt1", c("ledger", "equity", "runs"))
+  ledgr_test_expect_refusal("finalisation", "reopen_missing_completion", ledgr_run(experiment, run_id = "s5-reopen", seed = 8L))
+  fin_expect_pin(fin_tables(snapshot, "s5-reopen"), "s5_reopen_incomplete", "attempt1", c("ledger", "equity", "runs"))
 })
 # One durable run on the witness fixture and two direct fold calls.
 # ledgr-test-profile: review
@@ -482,36 +511,35 @@ testthat::test_that("a fold with no pulses returns the recorded empty result and
   rownames(got) <- NULL
   testthat::expect_identical(got, ledgr_test_frozen("finalisation", "zero-pulses.csv"))
 })
+# Equity rows of run `run_id` on sessions `index`, and the merge of a prior
+# and a current prefix on a five-session calendar through session `end`, as
+# dev/test_cut/pin_refusals/finalisation.R makes them on the pin.
+fin_equity_rows <- function(index, run_id = "prefix-run", offset = 0) {
+  v <- index + offset
+  data.frame(run_id = run_id, ts_utc = fin_at(index), cash = 1000 + v, positions_value = 10 + v, equity = 1010 + 2 * v,
+             realized_pnl = v, unrealized_pnl = 10 + v)
+}
+fin_prefix_calendar <- list(pulses_posix = fin_at(1:5))
+fin_merge <- function(prior, current, end = 5L) {
+  ledgr_run_equity_prefix_merge(prior, current, "prefix-run", fin_prefix_calendar, fin_prefix_calendar$pulses_posix[[end]])
+}
 testthat::test_that("an equity-prefix merge collapses only identical overlap and refuses every malformed prefix", {
   ledgr_test_claim("LCL-0812", block = "LTB-0812", rule = "contract-persistence-completion-evidence", kind = "negative")
-  calendar <- list(pulses_posix = fin_at(1:5))
-  rows <- function(index, run_id = "prefix-run", offset = 0) {
-    v <- index + offset
-    data.frame(run_id = run_id, ts_utc = fin_at(index), cash = 1000 + v, positions_value = 10 + v, equity = 1010 + 2 * v,
-               realized_pnl = v, unrealized_pnl = 10 + v)
-  }
-  merge <- function(prior, current, end = 5L) {
-    ledgr_run_equity_prefix_merge(prior, current, "prefix-run", calendar, calendar$pulses_posix[[end]])
-  }
   # Identical overlap, also repeated, collapses to the exact five-pulse prefix.
-  testthat::expect_identical(merge(rows(1:3), rows(c(3L, 3:5))), rows(1:5))
-  conflicting <- rows(3:5)
+  testthat::expect_identical(fin_merge(fin_equity_rows(1:3), fin_equity_rows(c(3L, 3:5))), fin_equity_rows(1:5))
+  # Each malformed prefix refuses as the pin refused it (dev/test_cut/pin_refusals/finalisation.R).
+  conflicting <- fin_equity_rows(3:5)
   conflicting$cash[[1L]] <- conflicting$cash[[1L]] + 1
-  out_of_calendar <- rows(3:5)
+  out_of_calendar <- fin_equity_rows(3:5)
   out_of_calendar$ts_utc[[3L]] <- out_of_calendar$ts_utc[[3L]] + 86400 * 10
-  cases <- list(
-    list(rows(1:3), conflicting, 5L, "Merged equity evidence contains conflicting duplicate pulses."),
-    list(rows(1:2), rows(4:5), 5L, "Merged equity evidence does not contain its exact achieved prefix."),
-    list(rows(1:2), rows(3:4), 3L, "Merged equity evidence does not contain its exact achieved prefix."),
-    list(rows(1:2), rows(c(4L, 3L, 5L)), 5L, "Current equity evidence is not monotone."),
-    list(rows(1:2), out_of_calendar, 5L, "Current equity evidence contains an out-of-calendar pulse."),
-    list(rows(1:2), rows(3:5, run_id = "another-run"), 5L, "Current equity evidence belongs to a different run.")
-  )
-  for (case in cases) {
-    refused <- tryCatch(merge(case[[1L]], case[[2L]], case[[3L]]), error = identity)
-    testthat::expect_s3_class(refused, "ledgr_run_terminal_evidence_invalid")
-    testthat::expect_identical(conditionMessage(refused), case[[4L]])
-  }
+  ledgr_test_expect_refusal("finalisation", "merge_conflicting_duplicate", fin_merge(fin_equity_rows(1:3), conflicting))
+  ledgr_test_expect_refusal("finalisation", "merge_missing_pulse", fin_merge(fin_equity_rows(1:2), fin_equity_rows(4:5)))
+  ledgr_test_expect_refusal("finalisation", "merge_extra_pulse", fin_merge(fin_equity_rows(1:2), fin_equity_rows(3:4), 3L))
+  ledgr_test_expect_refusal("finalisation", "merge_not_monotone",
+                            fin_merge(fin_equity_rows(1:2), fin_equity_rows(c(4L, 3L, 5L))))
+  ledgr_test_expect_refusal("finalisation", "merge_out_of_calendar", fin_merge(fin_equity_rows(1:2), out_of_calendar))
+  ledgr_test_expect_refusal("finalisation", "merge_foreign_run",
+                            fin_merge(fin_equity_rows(1:2), fin_equity_rows(3:5, run_id = "another-run")))
 })
 testthat::test_that("a refused equity-prefix commit keeps the stored rows and the run status", {
   ledgr_test_claim("LCL-0813", block = "LTB-0813", rule = "contract-persistence-completion-evidence", kind = "negative")
@@ -521,19 +549,14 @@ testthat::test_that("a refused equity-prefix commit keeps the stored rows and th
     "positions_value DOUBLE, equity DOUBLE, realized_pnl DOUBLE, unrealized_pnl DOUBLE, PRIMARY KEY (run_id, ts_utc))"))
   DBI::dbExecute(con, "CREATE TABLE runs (run_id TEXT PRIMARY KEY, status TEXT NOT NULL)")
   DBI::dbExecute(con, "INSERT INTO runs VALUES ('prefix-run', 'RUNNING')")
-  rows <- function(index) {
-    data.frame(run_id = "prefix-run", ts_utc = fin_at(index), cash = 1000 + index, positions_value = 10 + index,
-               equity = 1010 + 2 * index, realized_pnl = as.numeric(index), unrealized_pnl = 10 + index)
-  }
-  DBI::dbAppendTable(con, "equity_curve", rows(1:2))
-  current <- rows(2:5)
+  DBI::dbAppendTable(con, "equity_curve", fin_equity_rows(1:2))
+  current <- fin_equity_rows(2:5)
   current$equity[[1L]] <- current$equity[[1L]] + 1
-  refused <- tryCatch(ledgr_run_equity_prefix_commit(con, "prefix-run", current, list(pulses_posix = fin_at(1:5)),
-    fin_at(5L), record_status = function() DBI::dbExecute(con, "UPDATE runs SET status = 'DONE'")), error = identity)
-  testthat::expect_s3_class(refused, "ledgr_run_terminal_evidence_invalid")
-  testthat::expect_identical(conditionMessage(refused), "Merged equity evidence contains conflicting duplicate pulses.")
+  ledgr_test_expect_refusal("finalisation", "commit_conflicting_duplicate",
+    ledgr_run_equity_prefix_commit(con, "prefix-run", current, fin_prefix_calendar, fin_at(5L),
+      record_status = function() DBI::dbExecute(con, "UPDATE runs SET status = 'DONE'")))
   stored <- DBI::dbGetQuery(con, "SELECT * FROM equity_curve ORDER BY ts_utc")
-  testthat::expect_identical(fin_canonical(stored, names(stored)), fin_canonical(rows(1:2), names(stored)))
+  testthat::expect_identical(fin_canonical(stored, names(stored)), fin_canonical(fin_equity_rows(1:2), names(stored)))
   testthat::expect_identical(DBI::dbGetQuery(con, "SELECT status FROM runs")$status, "RUNNING")
 })
 # Three durable runs on 20 sessions.
@@ -550,10 +573,55 @@ testthat::test_that("reconstruction rebuilds a declared-session run whose member
     run <- fin_invoke(snapshot, w$experiment(snapshot), w$run_id, w$seed)
     run$opening_cash <- 1e4
     fin_expect_pin(run, name)
-    fin_expect_invariants(run, name)
-    rebuilt <- ledgr_state_reconstruct(w$run_id, get_connection(snapshot))$equity_curve
+    # The shared checker runs on s3_freeze_exit and s3_stop_refuse in LTB-0804.
+    if (identical(name, "s3_sizing_unpriced")) fin_expect_invariants(run, name)
+    rebuilt <-ledgr_state_reconstruct(w$run_id, get_connection(snapshot))$equity_curve
     ledgr_snapshot_close(snapshot)
     frozen <- fin_frozen("equity", name)[-1L]
     testthat::expect_identical(fin_canonical(rebuilt, names(frozen)), frozen, label = name)
+  }
+})
+# A reference run as a lookahead scenario with its own input: the workload's
+# bars, facts and experiment, run ID and seed. The restart workload first
+# fails its attempt, so the run checked is the rerun; the reopen workload
+# first runs to INCOMPLETE, so the run checked is the repeat.
+fin_def <- function(name) {
+  w <- switch(name,
+    s5_restart_opening = list(closes = fin_closes("s4"), run_id = "s5-s5_restart_opening",
+      experiment = function(snapshot) {
+        experiment <- fin_restart_experiment(snapshot)
+        withr::with_options(list(ledgr.test.fin_exit = "error"),
+          tryCatch(ledgr_run(experiment, run_id = "s5-s5_restart_opening", seed = 21L), error = function(e) NULL))
+        experiment
+      }),
+    s5_reopen_incomplete = list(closes = fin_reopen_closes(), facts = ledgr_facts(fin_sessions(10L)), run_id = "s5-reopen",
+      seed = 8L, experiment = function(snapshot) {
+        experiment <- fin_reopen_experiment(snapshot)
+        close(ledgr_run(experiment, run_id = "s5-reopen", seed = 8L))
+        experiment
+      }),
+    fin_workloads[[name]]())
+  list(snapshot_id = name, bars = function() fin_bars(w$closes), facts = function() w$facts,
+       snapshot_args = list(instruments_df = data.frame(instrument_id = names(w$closes)), price_basis = "split_adjusted"),
+       experiment = w$experiment, run_id = w$run_id %||% paste0("s4-", name), seed = w$seed %||% 21L)
+}
+# Each reference run's cutoff session: the latest whose next session still
+# values a holding, so the halved bars reach the run (an INCOMPLETE run's
+# cutoff precedes its achieved end). Not here: s3_frozen_increase and the
+# restart's first attempt (negative runs, FAILED before any backtest) and the
+# zero-pulse fold (no pulse to cut).
+fin_cutoffs <- c(s4_terminal_choices = 6L, s4_blocked_group = 3L, s4_terminal_unlabeled = 2L, s4_terminal_no_mark = 3L,
+  s4_terminal_refuse = 2L, s4_cash_acquisition = 8L, s4_blocked_scheduled = 3L, s4_frozen_writeoff = 8L,
+  s4_frozen_lastmark = 8L, s4_frozen_refuse = 4L, s3_freeze_exit = 15L, s3_frozen_liquidate = 15L,
+  s3_sizing_liquidate_frozen = 15L, s3_stop_refuse = 11L, s3_mixed_transition = 20L, s4_terminal = 8L,
+  s3_sizing_unpriced = 15L, s5_restart_opening = 8L, s5_reopen_incomplete = 4L)
+# Each run twice more (its own input, then halved after the cutoff): 38
+# durable runs.
+# ledgr-test-profile: review
+testthat::test_that("halving every bar after a cutoff changes no decision, fill, ledger row or equity row up to it in any finalisation reference run", {
+  ledgr_test_claim("LCL-0824", block = "LTB-0824", rule = "contract-execution-decision-and-fill-contexts", kind = "invariant")
+  for (name in names(fin_cutoffs)) {
+    testthat::expect_identical(ledgr_test_lookahead_violations(name, fin_at(fin_cutoffs[[name]]), def = fin_def(name)),
+                               character(), label = name)
   }
 })

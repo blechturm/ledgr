@@ -1,17 +1,22 @@
-# Fold corporate actions: entitlement binding, cash posting, scheduled
+# Fold corporate actions: entitlement binding
+# (contracts.md#contract-persistence-fold-evidence), cash posting, scheduled
 # dispositions, unsupported quantities and their refusals
-# (contracts.md#contract-result-corporate-actions), the pending entitlements
-# of a carried opening (#contract-execution-walk-forward-folds), and the
-# compiled selector's event-kind refusal (#contract-execution-compiled-accounting).
+# (#contract-result-corporate-actions), the clock refusals
+# (#contract-snapshot-point-in-time-facts), the non-finite posting refusal
+# (#contract-execution-accounting-events), the pending entitlements of a
+# carried opening (#contract-execution-walk-forward-folds), and the compiled
+# selector's event-kind refusal (#contract-execution-compiled-accounting).
 #
 # Reference: the pin's recorded outcomes of its corporate-action workloads
 # (fixtures/corporate-actions/, PROVENANCE.md there), each rebuilt in its
 # block from the workload's definition and compared exactly, as canonical
 # text.
 # Invariant: the shared checker's rules on every reference run that returns
-# a backtest.
-# Negative: contracted refusals, class and literal message, with nothing
-# posted.
+# a backtest, and the shared lookahead checker on each of those runs
+# (#contract-execution-decision-and-fill-contexts).
+# Negative: contracted refusals, class and literal message (from contracts.md,
+# a pin gate record or the pin's recorded refusal,
+# fixtures/corporate-actions/refusals.csv), with nothing posted.
 #
 # Not tested here: terminal outcomes and valuation (the finalisation topic),
 # the corporate-action summary, composition report, fidelity and print output
@@ -33,14 +38,16 @@ ca_closes <- function(kind = "s4") {
 # A sealed snapshot of those closes (one bar per session at 16:00, open =
 # close, high and low one away) and facts, on a fresh path deleted when
 # `envir` exits.
-ca_snapshot <- function(name, closes, facts = NULL, envir = parent.frame()) {
-  path <- ledgr_test_fresh_path(name, envir = envir)
-  bars <- do.call(rbind, lapply(names(closes), function(id) {
+ca_bars <- function(closes) {
+  do.call(rbind, lapply(names(closes), function(id) {
     k <- which(!is.na(closes[[id]]))
     data.frame(ts_utc = ca_at(k), instrument_id = id, open = closes[[id]][k], high = closes[[id]][k] + 1,
                low = closes[[id]][k] - 1, close = closes[[id]][k], volume = 1000)
   }))
-  ledgr_snapshot_close(ledgr_snapshot_from_df(bars, instruments_df = data.frame(instrument_id = names(closes)),
+}
+ca_snapshot <- function(name, closes, facts = NULL, envir = parent.frame()) {
+  path <- ledgr_test_fresh_path(name, envir = envir)
+  ledgr_snapshot_close(ledgr_snapshot_from_df(ca_bars(closes), instruments_df = data.frame(instrument_id = names(closes)),
     facts = facts, price_basis = "split_adjusted", db_path = path, snapshot_id = name))
   path
 }
@@ -176,7 +183,35 @@ ca_workloads <- list(
   s4_entitlement_missing = function() list(closes = ca_closes(), facts = ca_facts(ca_div("e1", "A", NA, 5L)),
     experiment = ca_a10()),
   s4_cash_overflow = function() list(closes = ca_closes(), facts = ca_facts(ca_div("d1", "A", 3L, 6L, 1e308)),
-    experiment = ca_a10())
+    experiment = ca_a10()),
+  # A carried test window: A has no bars on sessions 2-6; a dividend of 0.5
+  # entitled on session 3, paid on 7 and known on 6 is carried as bound for 7
+  # units (not the 10 held); the window opens on session 5 holding A in two
+  # FIFO lots (4 at 20, 6 at 40), frozen, and sells 5 A on session 8.
+  s4_carried = function() {
+    closes <- ca_closes()
+    closes$A[2:6] <- NA
+    act <- data.frame(fact_id = "div-1", subtype = "ordinary_cash_dividend", parent_instrument_id = "A",
+      entitlement_time = ca_at(3L), effective_time = ca_at(7L), knowledge_time = ca_at(6L), complete = TRUE,
+      provenance_tier = "snapshot_bound", gross_cash_per_parent_unit = 0.5, gross_cash_validated = TRUE,
+      recipient_identity_validated = FALSE, recipient_quantity_validated = FALSE, source = "s4")
+    strategy <- function(ctx, params) {
+      target <- ctx$hold()
+      if (ctx$ts_utc == "2020-01-08T16:00:00Z") target[["A"]] <- 5
+      list(targets = target, intent_reason = paste(ctx$entry_price[["A"]], ctx$bars_since_entry[["A"]], sep = ":"))
+    }
+    list(closes = closes, facts = ledgr_facts(ca_sessions(), ledgr_facts_equity_corporate_actions(act)),
+      experiment = function(snapshot) {
+        fact <- DBI::dbGetQuery(get_connection(snapshot), "SELECT fact_id FROM snapshot_equity_corporate_actions")$fact_id[[1L]]
+        experiment <- ca_experiment(strategy, positions = c(A = 10), cost_basis = c(A = 32),
+          valuation_policy = ledgr_valuation_stale(1L, exhausted = "freeze"))(snapshot)
+        opening <- ledgr_opening(1e4, date = ca_at(5L), positions = c(A = 10), cost_basis = c(A = 32))
+        opening$carried <- list(lots = list(instrument_id = c("A", "A"), qty = c(4, 6), price = c(20, 40)), frozen = "A",
+          position_facts = list(instrument_id = "A", entry_at = ca_iso(1L), exit_at = ""),
+          pending = data.frame(fact_id = fact, quantity = 7, posting_ts_utc = ca_iso(3L)))
+        ledgr_walk_forward_experiment_with_opening(experiment, opening)
+      })
+  }
 )
 # A run's store tables, ordered as the pin recorded them, and its fills when
 # the run returned a backtest.
@@ -250,7 +285,7 @@ ca_expect_pin <- function(run, workload, tables = c("ledger", "equity", "complet
   }
 }
 testthat::test_that("cash dividends bind the holding before entitlement and post their gross cash once, as the capture grows", {
-  ledgr_test_claim("LCL-0815", block = "LTB-0815", rule = "contract-result-corporate-actions", kind = "reference",
+  ledgr_test_claim("LCL-0815", block = "LTB-0815", rule = "contract-persistence-fold-evidence", kind = "reference",
                    faults = c("batch_fault", "capture_lost_at_growth", "captured_row_dropped",
                               "captured_row_duplicated", "context_lost_at_growth", "cost_columns_short", "drop_hold",
                               "entitlement_bound_after_fills", "fault_before_append", "fill_price_ulp",
@@ -270,7 +305,7 @@ testthat::test_that("each posting clock posts at its recorded pulse: effective c
 # One durable run.
 # ledgr-test-profile: review
 testthat::test_that("an entitlement binds after the pulse's dispositions and before its fills", {
-  ledgr_test_claim("LCL-0817", block = "LTB-0817", rule = "contract-result-corporate-actions", kind = "reference",
+  ledgr_test_claim("LCL-0817", block = "LTB-0817", rule = "contract-persistence-fold-evidence", kind = "reference",
                    faults = "disposition_skipped")
   ca_expect_pin(ca_run("s4_bound_dispose"), "s4_bound_dispose")
 })
@@ -293,50 +328,29 @@ testthat::test_that("a refused cash amount or unsupported quantity stops typed b
 testthat::test_that("a carried opening keeps its lots and posts its pending entitlement at the recorded quantity and instant", {
   ledgr_test_claim("LCL-0820", block = "LTB-0820", rule = "contract-execution-walk-forward-folds", kind = "reference",
                    faults = c("reused_lookup", "wrong_origin"))
-  # The pin's s4_carried: A has no bars on sessions 2-6; a dividend of 0.5
-  # entitled on session 3, paid on 7 and known on 6 is carried as bound for 7
-  # units (not the 10 held); the window opens on session 5 holding A in two
-  # FIFO lots (4 at 20, 6 at 40), frozen, and sells 5 A on session 8.
-  closes <- ca_closes()
-  closes$A[2:6] <- NA
-  act <- data.frame(fact_id = "div-1", subtype = "ordinary_cash_dividend", parent_instrument_id = "A",
-    entitlement_time = ca_at(3L), effective_time = ca_at(7L), knowledge_time = ca_at(6L), complete = TRUE,
-    provenance_tier = "snapshot_bound", gross_cash_per_parent_unit = 0.5, gross_cash_validated = TRUE,
-    recipient_identity_validated = FALSE, recipient_quantity_validated = FALSE, source = "s4")
-  path <- ca_snapshot("s4_carried", closes, ledgr_facts(ca_sessions(), ledgr_facts_equity_corporate_actions(act)))
-  snapshot <- ledgr_snapshot_open(path, "s4_carried")
-  on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
-  fact <- DBI::dbGetQuery(get_connection(snapshot), "SELECT fact_id FROM snapshot_equity_corporate_actions")$fact_id[[1L]]
-  strategy <- function(ctx, params) {
-    target <- ctx$hold()
-    if (ctx$ts_utc == "2020-01-08T16:00:00Z") target[["A"]] <- 5
-    list(targets = target, intent_reason = paste(ctx$entry_price[["A"]], ctx$bars_since_entry[["A"]], sep = ":"))
-  }
-  experiment <- ca_experiment(strategy, positions = c(A = 10), cost_basis = c(A = 32),
-    valuation_policy = ledgr_valuation_stale(1L, exhausted = "freeze"))(snapshot)
-  opening <- ledgr_opening(1e4, date = ca_at(5L), positions = c(A = 10), cost_basis = c(A = 32))
-  opening$carried <- list(lots = list(instrument_id = c("A", "A"), qty = c(4, 6), price = c(20, 40)), frozen = "A",
-    position_facts = list(instrument_id = "A", entry_at = ca_iso(1L), exit_at = ""),
-    pending = data.frame(fact_id = fact, quantity = 7, posting_ts_utc = ca_iso(3L)))
-  run <- ca_invoke(snapshot, ledgr_walk_forward_experiment_with_opening(experiment, opening), "s4-s4_carried")
-  run$opening_cash <- 1e4
-  ca_expect_pin(run, "s4_carried")
+  ca_expect_pin(ca_run("s4_carried"), "s4_carried")
 })
-# Three durable runs on three snapshots.
+# A run that refuses: its recorded condition (class chain and message) and
+# its store, with nothing posted.
+ca_expect_refused <- function(name) {
+  run <- ca_run(name)
+  recorded <- ca_frozen("conditions", name)
+  testthat::expect_identical(paste(class(run$condition), collapse = "/"), recorded$class, label = name)
+  testthat::expect_identical(conditionMessage(run$condition), recorded$message, label = name)
+  ca_expect_pin(run, name, c("ledger", "equity", "completion", "runs"))
+}
+# Two durable runs on two snapshots.
 # ledgr-test-profile: review
-testthat::test_that("a fact without its event or entitlement clock, or with an overflowing cash delta, refuses and posts nothing", {
-  ledgr_test_claim("LCL-0821", block = "LTB-0821", rule = "contract-result-corporate-actions", kind = "negative")
-  classes <- list(s4_clock_missing = "ledgr_corporate_action_clock_missing",
-                  s4_entitlement_missing = "ledgr_corporate_action_entitlement_missing",
-                  s4_cash_overflow = "ledgr_invalid_accounting_event")
-  for (name in names(classes)) {
-    run <- ca_run(name)
-    testthat::expect_s3_class(run$condition, classes[[name]])
-    recorded <- ca_frozen("conditions", name)
-    testthat::expect_identical(paste(class(run$condition), collapse = "/"), recorded$class, label = name)
-    testthat::expect_identical(conditionMessage(run$condition), recorded$message, label = name)
-    ca_expect_pin(run, name, c("ledger", "equity", "completion", "runs"))
-  }
+testthat::test_that("a knowable fact without an event clock, or an effect without an entitlement clock, refuses and posts nothing", {
+  ledgr_test_claim("LCL-0821", block = "LTB-0821", rule = "contract-snapshot-point-in-time-facts", kind = "negative")
+  ca_expect_refused("s4_clock_missing")
+  ca_expect_refused("s4_entitlement_missing")
+})
+# One durable run.
+# ledgr-test-profile: review
+testthat::test_that("a dividend whose cash delta overflows refuses as a non-finite accounting event and posts nothing", {
+  ledgr_test_claim("LCL-0826", block = "LTB-0826", rule = "contract-execution-accounting-events", kind = "negative")
+  ca_expect_refused("s4_cash_overflow")
 })
 # One one-candidate sweep.
 # ledgr-test-profile: review
@@ -354,33 +368,62 @@ testthat::test_that("the compiled spot-FIFO selector refuses a plan with a cash 
   experiment <- ca_experiment(buy, positions = c(A = 3), cost_basis = c(A = 28))(snapshot)
   refused <- tryCatch(ledgr_sweep(experiment, ledgr_grid_named(a = list(strategy = list(k = 1L))), seed = 5L,
                                   compiled_accounting_model = "spot_fifo", stop_on_error = TRUE), error = identity)
-  recorded <- ledgr_test_frozen("corporate-actions", "compiled-refusal.csv")
+  # The pin's escaped condition, extracted once in fold-entry's fixtures.
+  recorded <- ledgr_test_frozen("fold-entry", "compiled-refusals.csv")
+  recorded <- recorded[recorded$workload == "s5_compiled_event_kinds" & recorded$form == "stop_on_error", ]
   testthat::expect_s3_class(refused, "ledgr_compiled_spot_fifo_unavailable")
   testthat::expect_identical(paste(setdiff(class(refused), c("rlang_error", "error", "condition")), collapse = "/"), recorded$class)
   testthat::expect_identical(conditionMessage(refused), recorded$message)
 })
+# A carried opening's pending rows: fact IDs, quantities and posting instants,
+# as dev/test_cut/pin_refusals/corporate-actions.R builds them on the pin.
+ca_carried <- function(posting) {
+  list(pending = list(fact_id = paste0("f", seq_along(posting)), quantity = as.list(seq_along(posting)),
+                      posting_ts_utc = as.list(posting)))
+}
+ca_among_valid <- function(bad) ledgr_opening_carried_normalize(ca_carried(c("2021-01-07T21:00:00Z", bad, "2021-01-11T21:00:00Z")))
 testthat::test_that("a carried opening accepts many valid posting instants and refuses one invalid instant among them", {
   ledgr_test_claim("LCL-0823", block = "LTB-0823", rule = "contract-execution-walk-forward-folds", kind = "negative")
-  carried <- function(posting) {
-    list(pending = list(fact_id = paste0("f", seq_along(posting)), quantity = as.list(seq_along(posting)),
-                        posting_ts_utc = as.list(posting)))
-  }
   # An empty or NA instant reads as no instant.
-  ok <- ledgr_opening_carried_normalize(carried(c("2021-01-07T21:00:00Z", "", "2021-01-08T21:00:00Z", NA,
-                                                  "2021-01-11T21:00:00Z")))
+  ok <- ledgr_opening_carried_normalize(ca_carried(c("2021-01-07T21:00:00Z", "", "2021-01-08T21:00:00Z", NA,
+                                                     "2021-01-11T21:00:00Z")))
   testthat::expect_identical(ok$pending$posting_ts_utc,
                              c("2021-01-07T21:00:00Z", "", "2021-01-08T21:00:00Z", "", "2021-01-11T21:00:00Z"))
   testthat::expect_identical(ok$pending$quantity, as.numeric(1:5))
   # Another form, trailing text, unpadded fields, a date that does not exist,
-  # a time out of range, no instant at all; and a single invalid instant.
-  invalid <- c("2021-01-08 21:00:00", "2021-01-08T21:00:00Z+01", "2021-1-8T21:00:00Z", "2021-02-30T21:00:00Z",
-               "2021-01-08T25:00:00Z", "x")
-  cases <- c(lapply(invalid, function(bad) c("2021-01-07T21:00:00Z", bad, "2021-01-11T21:00:00Z")), list("2021-01-08"))
-  for (posting in cases) {
-    refused <- tryCatch(ledgr_opening_carried_normalize(carried(posting)), error = identity)
-    testthat::expect_s3_class(refused, "ledgr_invalid_opening")
-    testthat::expect_s3_class(refused, "ledgr_invalid_config")
-    testthat::expect_identical(conditionMessage(refused),
-      "A carried opening's pending rows must name facts, finite quantities and valid posting instants.")
+  # a time out of range, no instant at all; and a single invalid instant: the
+  # pin's recorded refusals.
+  ledgr_test_expect_refusal("corporate-actions", "carried_other_form", ca_among_valid("2021-01-08 21:00:00"))
+  ledgr_test_expect_refusal("corporate-actions", "carried_trailing_text", ca_among_valid("2021-01-08T21:00:00Z+01"))
+  ledgr_test_expect_refusal("corporate-actions", "carried_unpadded", ca_among_valid("2021-1-8T21:00:00Z"))
+  ledgr_test_expect_refusal("corporate-actions", "carried_nonexistent_date", ca_among_valid("2021-02-30T21:00:00Z"))
+  ledgr_test_expect_refusal("corporate-actions", "carried_hour_out_of_range", ca_among_valid("2021-01-08T25:00:00Z"))
+  ledgr_test_expect_refusal("corporate-actions", "carried_not_an_instant", ca_among_valid("x"))
+  ledgr_test_expect_refusal("corporate-actions", "carried_single_date", ledgr_opening_carried_normalize(ca_carried("2021-01-08")))
+})
+# A reference run as a lookahead scenario with its own input: the workload's
+# bars, facts and experiment, run ID and seed.
+ca_def <- function(name) {
+  w <- ca_workloads[[name]]()
+  list(snapshot_id = name, bars = function() ca_bars(w$closes), facts = function() w$facts,
+       snapshot_args = list(instruments_df = data.frame(instrument_id = names(w$closes)), price_basis = "split_adjusted"),
+       experiment = w$experiment, run_id = paste0("s4-", name), seed = 21L)
+}
+# Each reference run's cutoff session: the latest whose next session still
+# values a holding, so the halved bars reach the run (an INCOMPLETE run's
+# cutoff precedes its achieved end). Not here: the three FAILED refusals and
+# the compiled sweep (negative runs, refused before any backtest).
+ca_cutoffs <- c(s4_dividend_mixed = 7L, s4_dividend = 7L, s4_dividend_bought = 7L, s4_dividend_sessions = 7L,
+  s4_dividend_skip = 7L, s4_dividend_next_open = 7L, s4_dividend_late = 7L, s4_dividend_unheld = 7L, s4_bound_dispose = 7L,
+  s4_acq_held = 7L, s4_acq_unheld = 7L, s4_acq_fills = 7L, s4_cash_refused = 1L, s4_quantity_refused = 2L,
+  s4_cash_quantity_refused = 2L, s4_quantity_reported = 7L, s4_carried = 7L)
+# Each run twice more (its own input, then halved after the cutoff): 34
+# durable runs.
+# ledgr-test-profile: review
+testthat::test_that("halving every bar after a cutoff changes no decision, fill, ledger row or equity row up to it in any corporate-action reference run", {
+  ledgr_test_claim("LCL-0825", block = "LTB-0825", rule = "contract-execution-decision-and-fill-contexts", kind = "invariant")
+  for (name in names(ca_cutoffs)) {
+    testthat::expect_identical(ledgr_test_lookahead_violations(name, ca_at(ca_cutoffs[[name]]), def = ca_def(name)),
+                               character(), label = name)
   }
 })

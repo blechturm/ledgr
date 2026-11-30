@@ -1,0 +1,8 @@
+"id","class","message"
+"carried_other_form","ledgr_invalid_opening/ledgr_invalid_config/rlang_error/error/condition","A carried opening's pending rows must name facts, finite quantities and valid posting instants."
+"carried_trailing_text","ledgr_invalid_opening/ledgr_invalid_config/rlang_error/error/condition","A carried opening's pending rows must name facts, finite quantities and valid posting instants."
+"carried_unpadded","ledgr_invalid_opening/ledgr_invalid_config/rlang_error/error/condition","A carried opening's pending rows must name facts, finite quantities and valid posting instants."
+"carried_nonexistent_date","ledgr_invalid_opening/ledgr_invalid_config/rlang_error/error/condition","A carried opening's pending rows must name facts, finite quantities and valid posting instants."
+"carried_hour_out_of_range","ledgr_invalid_opening/ledgr_invalid_config/rlang_error/error/condition","A carried opening's pending rows must name facts, finite quantities and valid posting instants."
+"carried_not_an_instant","ledgr_invalid_opening/ledgr_invalid_config/rlang_error/error/condition","A carried opening's pending rows must name facts, finite quantities and valid posting instants."
+"carried_single_date","ledgr_invalid_opening/ledgr_invalid_config/rlang_error/error/condition","A carried opening's pending rows must name facts, finite quantities and valid posting instants."
