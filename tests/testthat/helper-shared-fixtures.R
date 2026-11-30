@@ -330,3 +330,13 @@ ledgr_test_lookahead_violations <- function(name, cutoff, def = NULL) {
   )
   rules[names(broken)[broken]]
 }
+
+# Bundle E (fold finalisation).
+# Three instruments A, B, C on 14 daily bars from 2021-01-04, prices
+# swinging 5 percent around 30, 45 and 12 (open on a cosine, close on a
+# sine), volume 1000: the input of the pin's witness workloads
+# (lw_witness_db(), dev/lean_core/parity/loop_workloads.R), here its
+# zero-pulse fold (witness_zero_pulses).
+ledgr_test_fixtures$witness_daily <- list(snapshot_id = "lw_witness", bars = function() {
+  ledgr_test_wave_bars(c(A = 30, B = 45, C = 12), 14L, drift = 0.05)
+})
