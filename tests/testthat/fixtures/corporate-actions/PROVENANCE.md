@@ -65,13 +65,13 @@ Gate workloads of `dev/lean_core/parity/loop_workloads_slice4.R` (path
 The test scenarios repeat the recorded inputs: each workload's bars, facts,
 experiment, run ID and seed are written out in
 `test-fold-corporate-actions.R` (`ca_workloads`, the carried opening among
-them, and the compiled-refusal block) from the workload definitions. Exact
+them) from the workload definitions. Exact
 agreement on every selected cell is the check that the inputs and the
 execution scenario match the recorded workload.
 
 The compiled selector's event-kind refusal (`s5_compiled_event_kinds`) is
-extracted once, in `fixtures/fold-entry/compiled-refusals.csv` (its
-`stop_on_error` row); LTB-0822 reads it there.
+tested by fold-entry's LTB-0607, on its one extraction in
+`fixtures/fold-entry/compiled-refusals.csv`.
 
 ## Recorded refusals
 

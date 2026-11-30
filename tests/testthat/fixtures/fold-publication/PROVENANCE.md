@@ -39,14 +39,14 @@ and `check_d1.csv` record `run_diagnostics`, `equity_curve`, `sweep` and
 message the installed pin engine (7f65733f, `pin-lib-7f65733f`) raised for
 the cases of `dev/test_cut/pin_refusals/fold-publication.R`: eight chunk
 sizes that are not one positive integer given to the production diagnostic
-writer (`chunk_*`), and a store holding event `unique-seq_first` (event_seq
-1) given the same event again (`repeated_event`) and a new event repeating
-event_seq 1 (`repeated_event_seq`). The last two are duckdb constraint
-conditions whose cli bullets rlang renders when the message is read; the
-case file renders them as a test does, without Unicode (`cli.unicode`
-FALSE, testthat's reproducible output). `dev/test_cut/pin_refusals/capture.R`
+writer (`chunk_*`). `dev/test_cut/pin_refusals/capture.R`
 recorded them to `pin-outcomes-7f65733f-refusals/fold-publication.rds`; the
 extractor checks the record and the case file against
 `dev/test_cut/pin_refusals/fold-publication.digest.csv` and copies them
-unchanged. LTB-0714 and LTB-0716 make the same calls on the current
-product and compare exactly. No accepted difference applies.
+unchanged. LTB-0714 makes the same calls on the current
+product and compares exactly. No accepted difference applies.
+
+LTB-0716's two duplicate publications are refused by the store's own
+constraints with duckdb's condition; its message is the database engine's,
+not a ledgr literal, so the block asserts the class only and nothing is
+recorded for it.

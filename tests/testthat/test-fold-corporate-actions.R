@@ -352,29 +352,6 @@ testthat::test_that("a dividend whose cash delta overflows refuses as a non-fini
   ledgr_test_claim("LCL-0826", block = "LTB-0826", rule = "contract-execution-accounting-events", kind = "negative")
   ca_expect_refused("s4_cash_overflow")
 })
-# One one-candidate sweep.
-# ledgr-test-profile: review
-testthat::test_that("the compiled spot-FIFO selector refuses a plan with a cash posting", {
-  ledgr_test_claim("LCL-0822", block = "LTB-0822", rule = "contract-execution-compiled-accounting", kind = "negative",
-                   faults = "compiled_event_kinds_skipped")
-  snapshot <- ledgr_snapshot_open(ca_snapshot("s5_compiled_event_kinds", ca_closes(), ca_facts(ca_div("s5-div", "A", 3L, 6L))),
-                                  "s5_compiled_event_kinds")
-  on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
-  buy <- function(ctx, params) {
-    target <- ctx$hold()
-    target[["A"]] <- 2
-    target
-  }
-  experiment <- ca_experiment(buy, positions = c(A = 3), cost_basis = c(A = 28))(snapshot)
-  refused <- tryCatch(ledgr_sweep(experiment, ledgr_grid_named(a = list(strategy = list(k = 1L))), seed = 5L,
-                                  compiled_accounting_model = "spot_fifo", stop_on_error = TRUE), error = identity)
-  # The pin's escaped condition, extracted once in fold-entry's fixtures.
-  recorded <- ledgr_test_frozen("fold-entry", "compiled-refusals.csv")
-  recorded <- recorded[recorded$workload == "s5_compiled_event_kinds" & recorded$form == "stop_on_error", ]
-  testthat::expect_s3_class(refused, "ledgr_compiled_spot_fifo_unavailable")
-  testthat::expect_identical(paste(setdiff(class(refused), c("rlang_error", "error", "condition")), collapse = "/"), recorded$class)
-  testthat::expect_identical(conditionMessage(refused), recorded$message)
-})
 # A carried opening's pending rows: fact IDs, quantities and posting instants,
 # as dev/test_cut/pin_refusals/corporate-actions.R builds them on the pin.
 ca_carried <- function(posting) {

@@ -226,9 +226,11 @@ testthat::test_that("the store refuses a second event with a run's event sequenc
   stored <- function() DBI::dbGetQuery(con, "SELECT event_id FROM ledger_events WHERE run_id = ?",
                                        params = list("unique-seq"))$event_id
   publish("unique-seq_first")
-  # The same event again, and a new event repeating its event_seq.
-  ledgr_test_expect_refusal("fold-publication", "repeated_event", publish("unique-seq_first"))
-  ledgr_test_expect_refusal("fold-publication", "repeated_event_seq", publish("unique-seq_second"))
+  # The same event again, and a new event repeating its event_seq: the store's
+  # own constraints refuse them. The message is the database engine's, not a
+  # ledgr literal, so only its class is asserted.
+  testthat::expect_error(publish("unique-seq_first"), class = "duckdb_error")
+  testthat::expect_error(publish("unique-seq_second"), class = "duckdb_error")
   testthat::expect_identical(stored(), "unique-seq_first")
 })
 

@@ -64,14 +64,16 @@ pin_fifo <- local({
 })
 
 # The pin's recorded refusals of a topic (dev/test_cut/pin_refusals/capture.R):
-# the record file and the case file it ran are checked against
+# the record file and the case file it ran (its text, line endings normalised)
+# are checked against
 # dev/test_cut/pin_refusals/<topic>.digest.csv.
 pin_refusals <- function(topic) {
   here <- file.path(root, "dev", "test_cut", "pin_refusals")
   d <- utils::read.csv(file.path(here, paste0(topic, ".digest.csv")), stringsAsFactors = FALSE)
   f <- file.path(arg("refusals"), paste0(topic, ".rds"))
   check(identical(digest::digest(file = f, algo = "sha256"), d$rds_sha256), f)
-  check(identical(digest::digest(file = file.path(here, paste0(topic, ".R")), algo = "sha256"), d$cases_sha256),
+  text <- sub("\r$", "", readLines(file.path(here, paste0(topic, ".R")), warn = FALSE, encoding = "UTF-8"))
+  check(identical(digest::digest(paste(text, collapse = "\n"), algo = "sha256", serialize = FALSE), d$cases_sha256),
         paste0("dev/test_cut/pin_refusals/", topic, ".R (changed since its capture)"))
   rec <- readRDS(f)
   check(identical(rec$cases_sha256, d$cases_sha256) && identical(rec$topic, topic), f)

@@ -123,7 +123,8 @@ testthat::test_that("a spot_fifo sweep whose native routine is missing refuses a
 })
 
 testthat::test_that("a spot_fifo sweep refuses a corporate-action plan's non-FILL kind at fold entry", {
-  ledgr_test_claim("LCL-0607", block = "LTB-0607", rule = "contract-execution-compiled-accounting", kind = "negative")
+  ledgr_test_claim("LCL-0607", block = "LTB-0607", rule = "contract-execution-compiled-accounting", kind = "negative",
+                   faults = "compiled_event_kinds_skipped")
   # The pin's s5_compiled_event_kinds: a cash dividend on A, entitled on day 3
   # and effective on day 6, known an hour before the first session.
   at <- function(k) as.POSIXct(paste(as.Date("2020-01-01") + k - 1L, "16:00:00"), tz = "UTC")

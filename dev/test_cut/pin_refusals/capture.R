@@ -24,6 +24,12 @@ ns_path <- normalizePath(dirname(getNamespaceInfo("ledgr", "path")), winslash = 
 if (!identical(ns_path, pin_lib)) stop("ledgr did not load from the pin library: ", ns_path, call. = FALSE)
 built <- utils::packageDescription("ledgr", lib.loc = pin_lib)[["Built"]]
 
+# The case file's digest is over its text with line endings normalised, so a
+# checkout writing CRLF and one writing LF agree.
+case_digest <- function(f) {
+  text <- sub("\r$", "", readLines(f, warn = FALSE, encoding = "UTF-8"))
+  digest::digest(paste(text, collapse = "\n"), algo = "sha256", serialize = FALSE)
+}
 h <- new.env(parent = globalenv())
 sys.source(file.path(repo, "tests", "testthat", "helper-shared-fixtures.R"), envir = h)
 here <- file.path(repo, "dev", "test_cut", "pin_refusals")
@@ -38,7 +44,7 @@ rows <- lapply(names(e$cases), function(id) {
   data.frame(id = id, class = r[["class"]], message = r[["message"]], stringsAsFactors = FALSE)
 })
 record <- list(pin = "7f65733f", built = built, topic = topic,
-               cases_sha256 = digest::digest(file = cases_file, algo = "sha256"),
+               cases_sha256 = case_digest(cases_file),
                records = do.call(rbind, rows))
 dir.create(out, recursive = TRUE, showWarnings = FALSE)
 rds <- file.path(out, paste0(topic, ".rds"))

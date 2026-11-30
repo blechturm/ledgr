@@ -7,9 +7,3 @@
 "chunk_nan","ledgr_invalid_args/rlang_error/error/condition","`chunk_rows` must be a positive integer."
 "chunk_two","ledgr_invalid_args/rlang_error/error/condition","`chunk_rows` must be a positive integer."
 "chunk_text","ledgr_invalid_args/rlang_error/error/condition","`chunk_rows` must be a positive integer."
-"repeated_event","duckdb_error/rlang_error/error/condition","Constraint Error: Duplicate key ""event_id: unique-seq_first"" violates primary key constraint.
-i Context: rapi_execute
-i Error type: CONSTRAINT"
-"repeated_event_seq","duckdb_error/rlang_error/error/condition","Constraint Error: Duplicate key ""run_id: unique-seq, event_seq: 1"" violates unique constraint.
-i Context: rapi_execute
-i Error type: CONSTRAINT"
