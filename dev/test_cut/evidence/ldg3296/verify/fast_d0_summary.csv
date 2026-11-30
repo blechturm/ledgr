@@ -1,2 +1,2 @@
 "profile","mode","elapsed_seconds","expected_blocks","executed_blocks","skipped_blocks","failed_blocks","r_version","testthat_version","power_plan","process_affinity"
-"fast","ordinary",300.75,655,655,0,0,"4.6.1","3.3.2","Balanced","0xFFFFFF"
+"fast","ordinary",301.74,655,655,0,0,"4.6.1","3.3.2","Balanced","0xFFFFFF"

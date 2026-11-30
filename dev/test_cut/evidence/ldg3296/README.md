@@ -9,7 +9,7 @@ frozen, so its `R/` is the worktree's) from a neutral working directory.
 | Part | Files |
 | --- | --- |
 | The first file: fold accounting, decision 5's three layers | `tests/testthat/test-fold-accounting.R` (149 lines, 7 blocks, about 4 s) |
-| Shared fixtures, reference runs, invariant and lookahead checkers | `tests/testthat/helper-shared-fixtures.R` (310 lines; one fixture) |
+| Shared fixtures, reference runs, invariant and lookahead checkers | `tests/testthat/helper-shared-fixtures.R` (339 lines; one fixture) |
 | Frozen pin values and their provenance | `tests/testthat/fixtures/fold-accounting/` (six CSV files, 59,908 bytes; `PROVENANCE.md`) |
 | Their extraction command | `tools/extract-pin-reference.R` |
 | In-file declarations, the claims view, the generated index | `tests/test-control-plane.R`, `tools/generate-claims-index.R`, `tests/claims-index.md` (generated, 3,093 lines) |
@@ -197,12 +197,16 @@ were corrected again:
    outside ordinary membership, had not run. Every profile now runs in both
    debug modes on the corrected revision.
 
-## Verification (on 856f66f4)
+## Verification (on 3e02448c)
 
-All runs used the real profile runner (`tools/run-test-profile.R`, which
-`load_all`s the worktree) on 2026-11-30, serially. They ran on the Balanced
-power plan, so the times are not timing records. Records are in `verify/`:
-per run its summary and its census, one row per block with its status.
+All runs below ran on 2026-11-30, serially, on one revision (`verify/commit.txt`).
+Only `R/cpp11.R` and `src/cpp11.cpp` differed in the worktree, by line
+endings, which `load_all` regenerates. The tools were the real runners:
+`tools/run-test-profile.R`, which `load_all`s the worktree, and, for the
+heavy profile, `tools/run-heavy-protocol.R --protocol=full-heavy`, which
+also runs its checker. They ran on the Balanced power plan, so the times are
+not timing records. Records are in `verify/`: per run its summary and its
+census, one row per block with its status.
 
 | Run | Blocks | Failed | Skipped | Records |
 | --- | --- | --- | --- | --- |
@@ -210,14 +214,13 @@ per run its summary and its census, one row per block with its status.
 | fast, ordinary, debug on | 655 | 0 | 0 | `fast_d1_*` |
 | review, ordinary, debug off | 540 | 0 | 3 (`ledgr_snapshot_from_yahoo` without quantmod; two debug-only `test-ws4a-carrier.R` blocks) | `review_d0_*` |
 | review, ordinary, debug on | 540 | 0 | 1 (without quantmod) | `review_d1_*` |
+| heavy_protocol, debug off (checker: `LEDGR_HEAVY_PROTOCOL_OK`) | 182 | 0 | 0 | `heavy_d0_*` |
+| heavy_protocol, debug on (checker: `LEDGR_HEAVY_PROTOCOL_OK`) | 182 | 0 | 0 | `heavy_d1_*` |
 | fast, isolated CRAN mode, debug off | 655 | 1 error | 2 (no TTR, no mirai) | `cran_census.csv` |
 
-- **The fast profile** holds 647 earlier blocks, the 7 new fold-accounting
-  blocks and the new claims-view block.
-- **Timing of the debug-on runs.** They started after the round-1
-  corrections were written and committed. The debug-off runs were rerun on
-  `856f66f4`, because the first debug-off review run was refused as stale:
-  its claims index was regenerated while it ran.
+- **The full suite** is the three profiles: 1,377 blocks, all executed in
+  each debug mode. The fast profile holds 647 earlier blocks, the 7 new
+  fold-accounting blocks and the new claims-view block.
 - **CRAN mode.** The isolated library was prepared by
   `tools/prepare-cran-test-library.R`, and the read-only working directory
   was R's own library. The runner found the claims index current, and the 7
@@ -230,8 +233,13 @@ per run its summary and its census, one row per block with its status.
   - Routed to LDG-3298, which converts or prunes that file: the block needs
     `testthat::skip_if_not_installed("TTR")`, a setup change with this
     stated reason.
-- **The fault preview** (`faults_preview.csv`) was rerun on `856f66f4` with
-  the same outcome as before.
+- **The fault preview** (`faults_preview.csv`) ran on this revision. The
+  clean run passes all 7 blocks, and each owned fault fails exactly its
+  declared block.
+- **Stale purpose text.** `tests/heavy-protocols.yml` still describes "all
+  190 blocks"; the heavy profile now holds 182. The checker reconciles the
+  census against the static selection, not against that text. The purpose
+  line is left for LDG-3298, which changes the heavy profile's membership.
 
 ## Commands
 
