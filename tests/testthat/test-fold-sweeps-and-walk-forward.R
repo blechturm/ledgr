@@ -108,6 +108,9 @@ surface_sweep <- local({
   }
 })
 
+# Review profile: a further durable pin run (about 1 s). The fast lane keeps
+# one pin run per area (maintainer, 2026-12-01: the fold layer's fast budget).
+# ledgr-test-profile: review
 testthat::test_that("a sweep's candidates publish the recorded rows, returns and closed trades", {
   ledgr_test_claim("LCL-0620", block = "LTB-0620", rule = "contract-execution-event-staging", kind = "reference")
   testthat::skip_if_not_installed("TTR")
@@ -122,6 +125,9 @@ testthat::test_that("a sweep's candidates publish the recorded rows, returns and
   }
 })
 
+# Review profile: a further durable pin run (about 1 s). The fast lane keeps
+# one pin run per area (maintainer, 2026-12-01: the fold layer's fast budget).
+# ledgr-test-profile: review
 testthat::test_that("each candidate's memory sink holds the recorded typed events and keeps only the recorded diagnostic rows", {
   ledgr_test_claim("LCL-0621", block = "LTB-0621", rule = "contract-execution-event-staging", kind = "reference")
   testthat::skip_if_not_installed("TTR")
@@ -137,6 +143,9 @@ testthat::test_that("each candidate's memory sink holds the recorded typed event
   }
 })
 
+# Review profile: a further durable pin run (about 1 s). The fast lane keeps
+# one pin run per area (maintainer, 2026-12-01: the fold layer's fast budget).
+# ledgr-test-profile: review
 testthat::test_that("promotion refuses a sweep candidate with an old or missing seed-rule marker, as recorded, before any run row", {
   ledgr_test_claim("LCL-0622", block = "LTB-0622", rule = "contract-strategy-reproducibility", kind = "negative")
   testthat::skip_if_not_installed("TTR")
@@ -150,6 +159,9 @@ testthat::test_that("promotion refuses a sweep candidate with an old or missing 
   }
 })
 
+# Review profile: a further durable pin run (about 1 s). The fast lane keeps
+# one pin run per area (maintainer, 2026-12-01: the fold layer's fast budget).
+# ledgr-test-profile: review
 testthat::test_that("promoting a candidate reruns it on the same calendar with the recorded candidate equity", {
   ledgr_test_claim("LCL-0623", block = "LTB-0623", rule = "contract-strategy-reproducibility", kind = "reference")
   testthat::skip_if_not_installed("TTR")
@@ -159,6 +171,9 @@ testthat::test_that("promoting a candidate reruns it on the same calendar with t
   testthat::expect_identical(canonical_rows(surface_sweep("promoted")$equity, frozen, "ts_utc"), frozen)
 })
 
+# Review profile: a further durable pin run (about 1 s). The fast lane keeps
+# one pin run per area (maintainer, 2026-12-01: the fold layer's fast budget).
+# ledgr-test-profile: review
 testthat::test_that("the promoted candidate's run conserves cash, reconciles its fees and keeps every position equal to its lots", {
   ledgr_test_claim("LCL-0631", block = "LTB-0631", rule = "contract-execution-accounting-events", kind = "invariant")
   testthat::skip_if_not_installed("TTR")

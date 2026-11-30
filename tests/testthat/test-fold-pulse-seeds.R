@@ -90,12 +90,18 @@ testthat::test_that("a seeded run hands its recorded pulses their rule-v2 seeds 
   surface_expect_recorded("seeded")
 })
 
+# Review profile: a further durable pin run (about 1 s). The fast lane keeps
+# one pin run per area (maintainer, 2026-12-01: the fold layer's fast budget).
+# ledgr-test-profile: review
 testthat::test_that("an unseeded run hands its recorded pulses a NULL seed and draws from the caller's own stream", {
   ledgr_test_claim("LCL-0601", block = "LTB-0601", rule = "contract-strategy-reproducibility", kind = "reference")
   testthat::skip_if_not_installed("TTR")
   surface_expect_recorded("unseeded")
 })
 
+# Review profile: a further durable pin run (about 1 s). The fast lane keeps
+# one pin run per area (maintainer, 2026-12-01: the fold layer's fast budget).
+# ledgr-test-profile: review
 testthat::test_that("seeded and unseeded runs leave the caller's RNG kind and seed as the pin recorded them", {
   ledgr_test_claim("LCL-0602", block = "LTB-0602", rule = "contract-strategy-reproducibility", kind = "reference")
   testthat::skip_if_not_installed("TTR")
@@ -105,6 +111,9 @@ testthat::test_that("seeded and unseeded runs leave the caller's RNG kind and se
   }
 })
 
+# Review profile: a further durable pin run (about 1 s). The fast lane keeps
+# one pin run per area (maintainer, 2026-12-01: the fold layer's fast budget).
+# ledgr-test-profile: review
 testthat::test_that("a seeded run's stored configuration records pulse-seed rule 2 and its seed, an unseeded one neither", {
   ledgr_test_claim("LCL-0603", block = "LTB-0603", rule = "contract-strategy-reproducibility", kind = "reference")
   testthat::skip_if_not_installed("TTR")
@@ -137,6 +146,9 @@ testthat::test_that("a seeded configuration under another pulse-seed rule, or no
   }
 })
 
+# Review profile: a further durable pin run (about 1 s). The fast lane keeps
+# one pin run per area (maintainer, 2026-12-01: the fold layer's fast budget).
+# ledgr-test-profile: review
 testthat::test_that("the seeded and unseeded runs conserve cash, reconcile their fees and keep positions equal to their lots", {
   ledgr_test_claim("LCL-0605", block = "LTB-0605", rule = "contract-execution-accounting-events", kind = "invariant")
   testthat::skip_if_not_installed("TTR")

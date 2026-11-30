@@ -243,6 +243,9 @@ opening <- local({
   }
 })
 
+# Review profile: a further durable pin run (about 1 s). The fast lane keeps
+# one pin run per area (maintainer, 2026-12-01: the fold layer's fast budget).
+# ledgr-test-profile: review
 testthat::test_that("an opening book enters as opening ledger rows whose lots the later sales close first, as recorded", {
   ledgr_test_claim("LCL-0611", block = "LTB-0611", rule = "contract-execution-decision-and-fill-contexts", kind = "reference")
   run <- opening()
@@ -255,6 +258,9 @@ testthat::test_that("an opening book enters as opening ledger rows whose lots th
   }
 })
 
+# Review profile: a further durable pin run (about 1 s). The fast lane keeps
+# one pin run per area (maintainer, 2026-12-01: the fold layer's fast budget).
+# ledgr-test-profile: review
 testthat::test_that("the opening run conserves cash, reconciles its fees and keeps every position equal to its lots", {
   ledgr_test_claim("LCL-0612", block = "LTB-0612", rule = "contract-execution-accounting-events", kind = "invariant")
   testthat::expect_identical(ledgr_test_invariant_violations(opening(), opening_def$opening_cash), character())

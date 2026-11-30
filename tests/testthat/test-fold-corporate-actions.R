@@ -284,6 +284,9 @@ ca_expect_pin <- function(run, workload, tables = c("ledger", "equity", "complet
     testthat::expect_identical(ledgr_test_invariant_violations(run, run$opening_cash), character(), label = workload)
   }
 }
+# Review profile: a further durable pin run (about 1 s). The fast lane keeps
+# one pin run per area (maintainer, 2026-12-01: the fold layer's fast budget).
+# ledgr-test-profile: review
 testthat::test_that("cash dividends bind the holding before entitlement and post their gross cash once, as the capture grows", {
   ledgr_test_claim("LCL-0815", block = "LTB-0815", rule = "contract-persistence-fold-evidence", kind = "reference",
                    faults = c("batch_fault", "capture_lost_at_growth", "captured_row_dropped",

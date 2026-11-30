@@ -78,6 +78,9 @@ sessions_run <- local({
   }
 })
 
+# Review profile: a further durable pin run (about 1 s). The fast lane keeps
+# one pin run per area (maintainer, 2026-12-01: the fold layer's fast budget).
+# ledgr-test-profile: review
 testthat::test_that("a declared-session run fills at the next session opening and records each fill at that session's close", {
   ledgr_test_claim("LCL-0616", block = "LTB-0616", rule = "contract-availability-provider-and-timing", kind = "reference")
   run <- sessions_run()
@@ -90,6 +93,9 @@ testthat::test_that("a declared-session run fills at the next session opening an
   }
 })
 
+# Review profile: a further durable pin run (about 1 s). The fast lane keeps
+# one pin run per area (maintainer, 2026-12-01: the fold layer's fast budget).
+# ledgr-test-profile: review
 testthat::test_that("each fill's recording pulse is an equity time while its execution time is not", {
   ledgr_test_claim("LCL-0617", block = "LTB-0617", rule = "contract-result-completion-and-valuation", kind = "invariant")
   run <- sessions_run()
@@ -98,6 +104,9 @@ testthat::test_that("each fill's recording pulse is an equity time while its exe
   testthat::expect_false(any(run$fills$ts_utc %in% run$equity$ts_utc))
 })
 
+# Review profile: a further durable pin run (about 1 s). The fast lane keeps
+# one pin run per area (maintainer, 2026-12-01: the fold layer's fast budget).
+# ledgr-test-profile: review
 testthat::test_that("the declared-session run conserves cash, reconciles its fees and keeps every position equal to its lots", {
   ledgr_test_claim("LCL-0618", block = "LTB-0618", rule = "contract-execution-accounting-events", kind = "invariant")
   testthat::expect_identical(ledgr_test_invariant_violations(sessions_run(), sessions_def$opening_cash), character())
@@ -114,6 +123,9 @@ testthat::test_that("halving the declared-session run's bars after day 6 changes
                                                              def = sessions_def), character())
 })
 
+# Review profile: a further durable pin run (about 1 s). The fast lane keeps
+# one pin run per area (maintainer, 2026-12-01: the fold layer's fast budget).
+# ledgr-test-profile: review
 testthat::test_that("a declared-session run's stored configuration records execution timing version 2, and one without it is refused", {
   ledgr_test_claim("LCL-0619", block = "LTB-0619", rule = "contract-availability-provider-and-timing", kind = "reference")
   run <- sessions_run()

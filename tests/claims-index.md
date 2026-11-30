@@ -3100,21 +3100,21 @@ Source: contracts.md#contract-strategy-reproducibility.
 
 - LTB-0600, test-fold-pulse-seeds.R: a seeded run hands its recorded pulses their rule-v2 seeds and draws the recorded seeded stream (reference; contract-strategy-reproducibility)
 
-## LCL-0601 (fast; maintainer)
+## LCL-0601 (review; maintainer)
 
 An unseeded run's strategy reads a NULL ctx$pulse_seed on the pulses whose intents record it (2, 3, 8, 9 and 14 of the surface witness) and draws from the caller's stream on every pulse: its intents, fills and equity are the recorded ones
 Source: contracts.md#contract-strategy-reproducibility.
 
 - LTB-0601, test-fold-pulse-seeds.R: an unseeded run hands its recorded pulses a NULL seed and draws from the caller's own stream (reference; contract-strategy-reproducibility)
 
-## LCL-0602 (fast; maintainer)
+## LCL-0602 (review; maintainer)
 
 After a seeded and after an unseeded run whose strategy draws, the caller's RNG kind and .Random.seed are those it had before the call
 Source: contracts.md#contract-strategy-reproducibility.
 
 - LTB-0602, test-fold-pulse-seeds.R: seeded and unseeded runs leave the caller's RNG kind and seed as the pin recorded them (reference; contract-strategy-reproducibility)
 
-## LCL-0603 (fast; maintainer)
+## LCL-0603 (review; maintainer)
 
 A seeded run's stored config_json records engine.pulse_seed_rule = 2 and its seed; an unseeded run's stored configuration carries no rule field and a null seed
 Source: contracts.md#contract-strategy-reproducibility.
@@ -3128,7 +3128,7 @@ Source: contracts.md#contract-strategy-reproducibility.
 
 - LTB-0604, test-fold-pulse-seeds.R: a seeded configuration under another pulse-seed rule, or none, is refused with the recorded condition (negative; contract-strategy-reproducibility)
 
-## LCL-0605 (fast; maintainer)
+## LCL-0605 (review; maintainer)
 
 The seeded and unseeded surface runs conserve cash, reconcile every fill's fee and legs, and keep positions equal to their lots
 Source: contracts.md#contract-execution-accounting-events.
@@ -3170,14 +3170,14 @@ Source: contracts.md#contract-execution-fold-core.
 
 - LTB-0610, test-fold-entry.R: a fold with no pulses returns the recorded empty result on its own state axis and on a reordered one (reference; contract-execution-fold-core)
 
-## LCL-0611 (fast; maintainer)
+## LCL-0611 (review; maintainer)
 
 An explicit opening book enters a run as one opening ledger row per position at its cost basis, and later sales close those opening lots first in FIFO order: fills, realized P&L, ledger events and equity are the recorded ones
 Source: contracts.md#contract-execution-decision-and-fill-contexts.
 
 - LTB-0611, test-fold-entry.R: an opening book enters as opening ledger rows whose lots the later sales close first, as recorded (reference; contract-execution-decision-and-fill-contexts)
 
-## LCL-0612 (fast; maintainer)
+## LCL-0612 (review; maintainer)
 
 The opening run's equity cash is its opening cash plus its cash deltas, each fill's cash delta and legs reconcile with its notional and fee, and each position equals its open lots after every event
 Source: contracts.md#contract-execution-accounting-events.
@@ -3205,56 +3205,56 @@ Source: contracts.md#contract-execution-snapshot-trust.
 
 - LTB-0615, test-fold-entry.R: a sealed snapshot changed after sealing is refused with the recorded condition before any run reads it (negative; contract-execution-snapshot-trust)
 
-## LCL-0616 (fast; maintainer)
+## LCL-0616 (review; maintainer)
 
 A declared-session run decides at session closes and fills at the next declared session opening; each public fill carries its recording pulse, that session's close, and the ledger and equity are the recorded ones
 Source: contracts.md#contract-availability-provider-and-timing.
 
 - LTB-0616, test-fold-execution-timing.R: a declared-session run fills at the next session opening and records each fill at that session's close (reference; contract-availability-provider-and-timing)
 
-## LCL-0617 (fast; maintainer)
+## LCL-0617 (review; maintainer)
 
 On a declared-session run every fill's recording pulse is an equity time and its execution time is not, so fills align to equity only through the recording pulse
 Source: contracts.md#contract-result-completion-and-valuation.
 
 - LTB-0617, test-fold-execution-timing.R: each fill's recording pulse is an equity time while its execution time is not (invariant; contract-result-completion-and-valuation)
 
-## LCL-0618 (fast; maintainer)
+## LCL-0618 (review; maintainer)
 
 The declared-session run's equity cash is its opening cash plus its cash deltas, each fill's cash delta and legs reconcile with its notional and fee, and each position equals its open lots after every event
 Source: contracts.md#contract-execution-accounting-events.
 
 - LTB-0618, test-fold-execution-timing.R: the declared-session run conserves cash, reconciles its fees and keeps every position equal to its lots (invariant; contract-execution-accounting-events)
 
-## LCL-0619 (fast; maintainer)
+## LCL-0619 (review; maintainer)
 
 A declared-session run's stored config_json records availability.execution_timing_version = 2; an active configuration without it, or with version 1, is refused with ledgr_invalid_config and the recorded message
 Source: contracts.md#contract-availability-provider-and-timing.
 
 - LTB-0619, test-fold-execution-timing.R: a declared-session run's stored configuration records execution timing version 2, and one without it is refused (reference; contract-availability-provider-and-timing)
 
-## LCL-0620 (fast; maintainer)
+## LCL-0620 (review; maintainer)
 
 A sweep's candidates publish the recorded compact rows (status, metrics, derived execution seeds), retained returns and closed trades
 Source: contracts.md#contract-execution-event-staging.
 
 - LTB-0620, test-fold-sweeps-and-walk-forward.R: a sweep's candidates publish the recorded rows, returns and closed trades (reference; contract-execution-event-staging)
 
-## LCL-0621 (fast; maintainer)
+## LCL-0621 (review; maintainer)
 
 Each sweep candidate's memory sink holds the recorded typed events with their carried cash and position effects, and of the surface witness's diagnostics keeps only the recorded final_pulse_no_execution rows, numbered as if all rows were kept
 Source: contracts.md#contract-execution-event-staging.
 
 - LTB-0621, test-fold-sweeps-and-walk-forward.R: each candidate's memory sink holds the recorded typed events and keeps only the recorded diagnostic rows (reference; contract-execution-event-staging)
 
-## LCL-0622 (fast; maintainer)
+## LCL-0622 (review; maintainer)
 
 ledgr_promote() refuses a sweep candidate whose seed_contract is old or missing with ledgr_seed_rule_mismatch (also ledgr_invalid_args) and the recorded message, and no run row is written
 Source: contracts.md#contract-strategy-reproducibility.
 
 - LTB-0622, test-fold-sweeps-and-walk-forward.R: promotion refuses a sweep candidate with an old or missing seed-rule marker, as recorded, before any run row (negative; contract-strategy-reproducibility)
 
-## LCL-0623 (fast; maintainer)
+## LCL-0623 (review; maintainer)
 
 Promoting a sweep candidate reruns it with its execution seed on the same calendar, so the promoted run's equity is the candidate's recorded equity
 Source: contracts.md#contract-strategy-reproducibility.
@@ -3310,7 +3310,7 @@ Source: contracts.md#contract-execution-decision-and-fill-contexts.
 
 - LTB-0630, test-fold-execution-timing.R: halving the declared-session run's bars after day 6 changes no decision, fill, ledger row or equity row up to it (invariant; contract-execution-decision-and-fill-contexts)
 
-## LCL-0631 (fast; maintainer)
+## LCL-0631 (review; maintainer)
 
 The promoted sweep candidate's run conserves cash, reconciles every fill's fee and legs, and keeps positions equal to their lots
 Source: contracts.md#contract-execution-accounting-events.
@@ -3562,7 +3562,7 @@ Source: contracts.md#contract-execution-decision-and-fill-contexts.
 
 - LTB-0762, test-fold-availability.R: later prices leave earlier availability decisions fills ledger and equity unchanged (invariant; contract-execution-decision-and-fill-contexts)
 
-## LCL-0800 (fast; maintainer)
+## LCL-0800 (review; maintainer)
 
 Each modeled lifetime terminal choice (an exact label to last_mark, write_off or haircut, an unmatched label to the default last_permissible, a terminal known late) disposes its holding with one DISPOSITION at its declared price, basis, policy id, mark source and realized result before that pulse's strategy decision, and the run publishes exactly the pin's events, equity, completion, diagnostics and counters
 Source: contracts.md#contract-availability-valuation.
@@ -3667,7 +3667,7 @@ Source: contracts.md#contract-result-reconstruction.
 
 - LTB-0814, test-fold-finalisation.R: reconstruction rebuilds a declared-session run whose members miss bars exactly as the pin recorded it (reference; contract-result-reconstruction)
 
-## LCL-0815 (fast; maintainer)
+## LCL-0815 (review; maintainer)
 
 Ordinary cash dividends on eight holdings bind the holding before each entitlement, beside and after the pulse's fills, and post their gross cash once at the effective close, as the corporate-action capture grows past its first blocks, exactly as the pin recorded
 Source: contracts.md#contract-persistence-fold-evidence.

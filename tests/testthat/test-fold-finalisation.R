@@ -283,6 +283,9 @@ fin_expect_pin <- function(run, workload, path = "run",
 fin_expect_invariants <- function(run, label) {
   testthat::expect_identical(ledgr_test_invariant_violations(run, run$opening_cash), character(), label = label)
 }
+# Review profile: a further durable pin run (about 1 s). The fast lane keeps
+# one pin run per area (maintainer, 2026-12-01: the fold layer's fast budget).
+# ledgr-test-profile: review
 testthat::test_that("each modeled terminal choice disposes its holding once, at its declared price, before that pulse's decision", {
   ledgr_test_claim("LCL-0800", block = "LTB-0800", rule = "contract-availability-valuation", kind = "reference",
                    faults = c("batch_fault", "captured_row_dropped", "captured_row_duplicated",
