@@ -1,35 +1,11 @@
 # Fold preparation: feature resolution and explicit maps
-# (contracts.md#contract-context-feature-resolution), with the indicator
-# preparation contract (contracts.md#contract-context-indicator-computation).
-# Reference: the pin's public fast/slow reads and the economics of that run,
-# exactly as canonical text; fixtures/preparation/PROVENANCE.md.
-# Invariant: shared accounting and no-lookahead checkers on that reference.
-# Negative: a resolver never shares its alias binding with another context.
-# Not tested here: the history-reader matrix, worker transport, catalogue
-# certification or identity census; their old detectors remain in the mapping.
-
-# The recorded TTR scenario and its future-input replay form one review
-# workload; optional TTR must not become a required ordinary-fast claim.
-# ledgr-test-profile: review
-testthat::test_that("prepared aliases and concrete feature IDs expose the pin's values including warmup", {
-  ledgr_test_claim("LCL-0650", block = "LTB-0650", rule = "contract-context-feature-resolution",
-    kind = "reference", faults = c("feat_value_perturbed", "feat_alias_swapped", "reused_lookup", "batch_fault",
-      "fault_before_append", "fill_price_ulp", "cost_columns_short",
-      "sizing_skip_recorded", "targets_wrong_refusal", "worker_capacity_lowered"))
-  testthat::skip_if_not_installed("TTR")
-  run <- ledgr_test_reference("surface_seeded")
-  d <- run$diagnostics
-  d <- d[!is.na(d$reason_code) & d$reason_code == "strategy_intent" & grepl("#", d$reasons, fixed = TRUE), ]
-  v <- strsplit(sub("#.*", "", d$reasons), ";", fixed = TRUE)
-  got <- data.frame(ts_utc = d$ts_utc, fast = vapply(v, `[[`, "", 16L), slow = vapply(v, `[[`, "", 17L))
-  frozen <- ledgr_test_frozen("preparation", "feature-columns.csv")
-  testthat::expect_identical(ledgr_test_canonical(got, names(frozen)), frozen)
-  for (table in c("fills", "equity")) {
-    frozen <- ledgr_test_frozen("preparation", paste0("surface-", table, ".csv"))
-    rows <- if (table == "fills") run$fills[order(run$fills$event_seq, run$fills$action, method = "radix"), ] else run$equity
-    testthat::expect_identical(ledgr_test_canonical(rows, names(frozen)), frozen, label = table)
-  }
-})
+# (contracts.md#contract-context-feature-resolution), with indicator
+# declarations (contracts.md#contract-context-indicator-computation).
+# Reference and invariant: surface_seeded belongs to test-fold-pulse-seeds.R;
+# its exact intent comparison already includes the feature-value projection.
+# Negative: resolver ownership and the pin's recorded map/declaration refusals.
+# Not tested here: history-reader matrices, worker transport, catalogue
+# certification or identity censuses; their old detectors remain in the mapping.
 
 testthat::test_that("binding a second context's aliases cannot change an earlier resolver", {
   ledgr_test_claim("LCL-0653", block = "LTB-0653", rule = "contract-context-feature-resolution", kind = "negative")
@@ -39,7 +15,6 @@ testthat::test_that("binding a second context's aliases cannot change an earlier
     feature_name = c("sma_2", "return_2"), feature_value = c(10.25, 0.05))
   ctx <- ledgr:::ledgr_pulse_context("alias-owner", ts, "AAA", bars, features, cash = 1000, equity = 1000)
   first <- ledgr_test_context_build(ctx, features = features, active_alias_map = c(trend = "sma_2"))
-  invisible(first$trend)
   other <- ledgr:::ledgr_pulse_context("other-alias-owner", ts, "AAA", bars, features, cash = 1000, equity = 1000)
   second <- ledgr_test_context_build(other, features = features, active_alias_map = c(trend = "return_2"))
   edited <- second$trend
@@ -49,19 +24,25 @@ testthat::test_that("binding a second context's aliases cannot change an earlier
   testthat::expect_identical(first$return_2, c(AAA = 0.05))
 })
 
-# Shares the optional-TTR reference workload above.
-# ledgr-test-profile: review
-testthat::test_that("the prepared-feature reference conserves cash and reconciles fees and lot positions", {
-  ledgr_test_claim("LCL-0651", block = "LTB-0651", rule = "contract-context-indicator-computation", kind = "invariant")
-  testthat::skip_if_not_installed("TTR")
-  testthat::expect_identical(ledgr_test_invariant_violations(ledgr_test_reference("surface_seeded"), 5000), character())
+testthat::test_that("feature maps refuse reserved names and aliases that name another feature", {
+  ledgr_test_claim("LCL-0654", block = "LTB-0654", rule = "contract-context-feature-resolution", kind = "negative")
+  ledgr_test_expect_refusal("preparation", "reserved_alias",
+    ledgr::ledgr_feature_map(close = ledgr::ledgr_ind_sma(2)))
+  ledgr_test_expect_refusal("preparation", "alias_collision", ledgr::ledgr_feature_map(
+    sma_10 = ledgr::ledgr_ind_sma(5), sma_5 = ledgr::ledgr_ind_sma(10)))
 })
 
-# A second durable execution perturbs later input; account for this work in review.
-# ledgr-test-profile: review
-testthat::test_that("halving later bars leaves the prepared-feature reference's earlier decisions and economics intact", {
-  ledgr_test_claim("LCL-0652", block = "LTB-0652", rule = "contract-context-feature-resolution", kind = "invariant")
-  testthat::skip_if_not_installed("TTR")
-  testthat::expect_identical(ledgr_test_lookahead_violations("surface_seeded",
-    as.POSIXct("2021-01-10", tz = "UTC")), character())
+testthat::test_that("invalid and contradictory indicator declarations retain the pin's refusal classes and messages", {
+  ledgr_test_claim("LCL-0655", block = "LTB-0655", rule = "contract-context-indicator-computation", kind = "negative")
+  ledgr_test_expect_refusal("preparation", "history_contradiction",
+    ledgr::ledgr_indicator("bad", function(window) mean(window$close), 2L,
+      gap_contract = "strict_window", history_class = "history_dependent"))
+  ledgr_test_expect_refusal("preparation", "invalid_history",
+    ledgr::ledgr_indicator("bad", function(window) mean(window$close), 2L, history_class = "recursive"))
+  ledgr_test_expect_refusal("preparation", "invalid_fields",
+    ledgr::ledgr_indicator("bad", function(window) mean(window$close), 2L, required_fields = "adj_close"))
+  ledgr_test_expect_refusal("preparation", "invalid_tolerance",
+    ledgr::ledgr_indicator("bad", function(window) mean(window$close), 2L, tolerance = -1))
+  ledgr_test_expect_refusal("preparation", "tolerance_without_series",
+    ledgr::ledgr_indicator("bad", function(window) mean(window$close), 2L, history_class = "bounded", tolerance = 1e-8))
 })

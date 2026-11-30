@@ -18,3 +18,4 @@ for (workload in c("s4_moves_growth", "s4_acq_fills")) {
 }
 refusal <- pin_cut18_case("R3|helper_axis_invalid")$error
 write(data.frame(class = paste(refusal$class, collapse = "/"), message = refusal$fields$message), "duplicate-axis-refusal.csv")
+write(pin_refusals("context"), "refusals.csv")

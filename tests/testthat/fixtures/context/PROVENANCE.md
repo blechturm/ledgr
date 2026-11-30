@@ -1,14 +1,15 @@
 # Context reference values
 
 Frozen recorded outputs of pin `7f65733f`, the old engine. The extractor
-loads no ledgr and never derives expectations from the installed candidate:
+loads no ledgr and never derives expectations from the installed candidate.
+From the repository root, regenerate with:
 
 ```powershell
-& "C:/Program Files/R/R-4.6.1/bin/x64/Rscript.exe" --vanilla C:/Users/maxth/ledgr-wt/ws52-b/tools/extract-pin-reference.R --pin=C:/Users/maxth/ledgr-wt/pin-outcomes-7f65733f --topic=context
+& "C:/Program Files/R/R-4.6.1/bin/x64/Rscript.exe" --vanilla tools/extract-pin-reference.R --pin=C:/Users/maxth/ledgr-wt/pin-outcomes-7f65733f --fifo=C:/Users/maxth/ledgr-wt/pin-outcomes-7f65733f-fifo-live --refusals=C:/Users/maxth/ledgr-wt/pin-outcomes-7f65733f-refusals --topic=context
 ```
 
 `tools/pin-reference/context.R` reads only through the core's verified
-`pin_gate_table()` and `pin_cut18_case()`. Every source file and complete
+`pin_gate_table()`, `pin_cut18_case()` and `pin_refusals()`. Every source file and complete
 selected source record is checked against the SHA-256 manifests
 `dev/lean_core/parity/evidence/ldg3282/oracle_records.csv` and
 `oracle_tables.csv` before any output is written.
@@ -46,11 +47,27 @@ crosses both move capacities (4 and 8), while ten eight-instrument contexts
 cross capacities 32 and 64. These added primitive operations are a negative
 growth-isolation witness, not additional recorded pin values.
 
-The shared accounting checker runs completely on the retained reference.
-On supplied-opening/non-fill cases its fill-only lot rules do not apply:
-they assume every position change has a fill leg. Those cases run its
-cash/fee rules and compare the complete economic ledger and all selected
-diagnostic quantities with the independent pin. They also check the full
-earlier decision/economic prefix after halving future bars. This is an
-explicit limitation of the shared lot checker, not evidence of a product
-defect or permission to retire broader lot/continuity assertions.
+The shared accounting checker runs every rule on the retained reference
+(LTB-0661) and on both supplied-opening/non-fill cases (LTB-0669). Its lot
+rules include opening lots and dispositions as well as fills. LTB-0670 uses
+the shared lookahead checker with each scenario's own bars and unchanged
+facts; the cutoff is session 6. These closure-built scenarios run uncached
+through the shared scenario runner for reference, invariant and lookahead
+blocks. Each call builds fresh bars and the same facts; no local frame cache
+is kept.
+
+`refusals.csv` contains the complete class chains and literal messages for
+`unknown_field`, `retired_feature` and `retired_features`. They were recorded
+by executing the independent cases in `dev/test_cut/pin_refusals/context.R`
+on the installed pin library, from outside the checkout, using the shared
+`capture.R` runner with `--topic=context`, `--repo` naming this checkout,
+`--pin-lib=C:/Users/maxth/ledgr-wt/pin-lib-7f65733f` and
+`--out=C:/Users/maxth/ledgr-wt/pin-outcomes-7f65733f-refusals`.
+The adjacent `context.digest.csv` binds the captured RDS and case source;
+the extractor verifies both. No message is copied from source, every case
+refuses on the pin, and the candidate matches the pin without accepted
+differences. Negative primitive calls need no lookahead run.
+
+The existing duplicate-axis refusal is already captured in cut18. Its
+witness uses the fold form, including `ledgr_targets_axis_ok(axis)` and
+`axis_attr = list(names = axis)`, under `contract-strategy-outputs`.
