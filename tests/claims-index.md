@@ -3095,7 +3095,7 @@ Source: contracts.md#contract-execution-fills-and-lots.
 
 ## LCL-0600 (fast; maintainer)
 
-A seeded run's strategy reads the recorded rule-v2 pulse seed as ctx$pulse_seed on the pulses whose intents record it (2, 3, 8, 9 and 14 of the surface witness), and its stream, seeded per pulse under the pinned kind, gives the recorded draws on every pulse: the intents, fills and equity those reads and draws set are the recorded ones
+A seeded run's strategy reads the recorded rule-v2 pulse seed as ctx$pulse_seed on the pulses whose intents record it (2, 3, 8, 9 and 14 of the surface witness), and its stream, seeded once per fold under the pinned kind, gives the recorded draws on every pulse: the intents, fills and equity those reads and draws set are the recorded ones
 Source: contracts.md#contract-strategy-reproducibility.
 
 - LTB-0600, test-fold-pulse-seeds.R: a seeded run hands its recorded pulses their rule-v2 seeds and draws the recorded seeded stream (reference; contract-strategy-reproducibility)
@@ -3298,7 +3298,7 @@ Source: contracts.md#contract-execution-accounting-events.
 
 ## LCL-0629 (review; maintainer)
 
-The seeded and unseeded surface runs and the restart scenario, each run again with every bar after a cutoff halved, keep every decision, fill, ledger row and equity row up to the cutoff, and the halved bars reach each run
+The seeded and unseeded surface runs and the restart sequence (an attempt that fails on day 5, then a fresh rerun under the same run ID), each run again with every bar after a cutoff halved, keep every decision, fill, ledger row and equity row up to the cutoff, and the halved bars reach each run
 Source: contracts.md#contract-execution-decision-and-fill-contexts.
 
 - LTB-0629, test-fold-pulse-seeds.R: halving later bars changes nothing up to the cutoff in the seeded, unseeded and restart runs (invariant; contract-execution-decision-and-fill-contexts)
@@ -3330,6 +3330,13 @@ Each test run of a carried walk-forward session conserves cash from its configur
 Source: contracts.md#contract-execution-accounting-events.
 
 - LTB-0633, test-fold-sweeps-and-walk-forward.R: each carried walk-forward test run conserves cash, reconciles its fees and keeps positions equal to its lots (invariant; contract-execution-accounting-events)
+
+## LCL-0634 (review; maintainer)
+
+A carried walk-forward session, run again with every bar after a cutoff inside its carried second test window halved, keeps every decision, fill, ledger row and equity row of its test runs up to the cutoff (which both selections set), and the halved bars reach the session
+Source: contracts.md#contract-execution-decision-and-fill-contexts.
+
+- LTB-0634, test-fold-sweeps-and-walk-forward.R: halving later bars changes nothing up to the cutoff in a carried walk-forward session's test runs (invariant; contract-execution-decision-and-fill-contexts)
 
 ## LCL-0700 (fast; maintainer)
 
@@ -3736,6 +3743,13 @@ A dividend whose cash delta overflows refuses when P1 accepts its posting with l
 Source: contracts.md#contract-execution-accounting-events.
 
 - LTB-0826, test-fold-corporate-actions.R: a dividend whose cash delta overflows refuses as a non-finite accounting event and posts nothing (negative; contract-execution-accounting-events)
+
+## LCL-0827 (review; maintainer)
+
+A run with lifetime facts and no corporate-action plan counts its held fills, with its entry events, against the capture budget: with the budget lowered to 2 events the session-4 terminal disposition refuses with ledgr_event_buffer_capacity_exceeded, and at 3 it is accepted and the strategy is reached, exactly as the pin recorded s4_life_capacity_p1_run and its control
+Source: contracts.md#contract-execution-event-staging.
+
+- LTB-0827, test-fold-finalisation.R: a lifetime-only run counts its held fills against the capture budget, so a terminal disposition over it refuses (negative; contract-execution-event-staging)
 
 ## LCL-0653 (fast; maintainer)
 
