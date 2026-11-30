@@ -10679,7 +10679,7 @@ tickets:
   - id: "LDG-3297"
     title: "The fold-core rebuild and the retirement mapping"
     workstream: 52
-    status: "open"
+    status: "complete"
     priority: "P1"
     effort: "L"
     dependencies: ["LDG-3296"]
@@ -10691,6 +10691,12 @@ tickets:
       - "Each fold-core contract topic has one file in the accepted form, copying LDG-3296's helper, declaration and claims view; no new fixture is added outside the helper; LDG-3296's reference-fixture rule applies to every reference value."
       - "The retirement mapping preserves each original claim's scope and identifies the kept/new assertion, input and independent oracle that detects its smallest stated violating behavior. An ID resolving and a block executing are necessary but are not detection proof. Where the selected registered faults do not exercise a retiring claim, the independent review checks this assertion-level argument; if it cannot establish preservation, retain the smallest existing detector until the gap is settled. A claim's retirement or narrowing requires its own explicit accepted reason."
       - "No old fold-core block is deleted in this ticket."
+    evidence:
+      - "dev/test_cut/evidence/ldg3297/README.md. Fifteen fold topic files (tests/testthat/test-fold-*.R; fold-accounting extended, fourteen new), 133 blocks (60 fast, 73 review), claims LCL-0553 to 0899; 140 pin reference CSVs that regenerate identical from the pin records; the retirement mapping and fault previews in dev/test_cut/ws52/mapping/ and preview/, every retain naming its specific gap. No old fold-core block deleted."
+      - "Refusal literals recorded from the pin (maintainer, 2026-11-30, option A): dev/test_cut/pin_refusals/ (12 topics), checked by the extractor's pin_refusals(); every record equals the current product; refusals newer than the pin assert their class and keep the old block for the message; duckdb's own constraint messages are asserted by class only."
+      - "Built by six author bundles (Claude A, C, E; Codex B, D, F; dev/test_cut/ws52/BRIEF.md). Cross-review round 1 (Codex on A, C, E; clean-context Claude on B, D, F): CHANGES_REQUIRED for all six; fixes under dev/test_cut/ws52/FIX_BRIEF_1.md. Re-review 1: B, D, F PASS; C one minor (integrator); A and E second correction rounds; re-review 2 PASS for A and E; C and D confirmed the integrator's one-extraction dedupe. All in dev/test_cut/ws52/reviews/."
+      - "Fast-lane budget, decision 11 disposition (maintainer, 2026-12-01, option 1a): measured 19.94 s against the brief's 10 s aim; the fast lane keeps one pin run per area (the costed run, the seeded surface run, the tight-cash run) and six further durable pin runs move to review with every fast block reading them. Recorded exception: 13.23 s (debug off) and 13.08 s (debug on) for the fold topic files. moved_to_review.csv lists the moved blocks' fault conditions; 18 faults without a same-topic fast detector are for run 2 (LDG-3298) to check suite-wide."
+      - "Verification on the final head with tools/run-test-profile.R (Windows, R 4.6.1, Balanced): fast 708 of 708 blocks pass with debug off and on; review 613 blocks, 0 failed, 3 skipped (the pre-existing optional-package and debug-only skips), debug off."
   - id: "LDG-3298"
     title: "Prune the rest, run 2, and retire the old fold-core blocks"
     workstream: 52
