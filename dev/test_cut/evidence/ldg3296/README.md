@@ -9,7 +9,7 @@ frozen, so its `R/` is the worktree's) from a neutral working directory.
 | Part | Files |
 | --- | --- |
 | The first file: fold accounting, decision 5's three layers | `tests/testthat/test-fold-accounting.R` (149 lines, 7 blocks, about 4 s) |
-| Shared fixtures, reference runs, invariant and lookahead checkers | `tests/testthat/helper-shared-fixtures.R` (339 lines; one fixture) |
+| Shared fixtures, reference runs, invariant and lookahead checkers | `tests/testthat/helper-shared-fixtures.R` (332 lines; one fixture) |
 | Frozen pin values and their provenance | `tests/testthat/fixtures/fold-accounting/` (six CSV files, 59,908 bytes; `PROVENANCE.md`) |
 | Their extraction command | `tools/extract-pin-reference.R` |
 | In-file declarations, the claims view, the generated index | `tests/test-control-plane.R`, `tools/generate-claims-index.R`, `tests/claims-index.md` (generated, 3,093 lines) |
@@ -113,22 +113,21 @@ preview, not run 2, which records detection on the final selection.
   - a two-worker sweep on a helper copy on Windows completes (DONE, DONE)
     and its copy is deleted;
   - a child process's fixture directory is gone after it exits;
-  - reference frames are reused for the unchanged scenario only. Each of
-    these runs afresh on a new copy:
+  - reference frames are reused for the unchanged scenario only:
     - a changed seed, debug mode or rebound ledgr function (as a fault binds
-      one);
-    - an experiment with the same source capturing a different value (qty 1,
-      then qty 2).
+      one) runs afresh on a new copy;
+    - changed fixture bars build a new master;
+    - a named reference scenario must be self-contained: every name its
+      experiment uses resolves to base R or a package. Its source is then its
+      whole configuration. The three configurations the reviews found
+      (a captured value, an environment inside a captured list, a value four
+      closures deep) are refused by `ledgr_test_reference()`, issue no
+      reference copy, and run uncached through `ledgr_test_scenario_run()`
+      with their own values.
 
-    The same closure is reused. An experiment capturing an environment runs
-    afresh every time, because its identity cannot be established. Changed
-    fixture bars build a new master. The cache key is:
-    - the experiment's source and the values it captures (free variables
-      bound outside base, the attached packages and the namespaces);
-    - the scenario's run ID and seed;
-    - its fixture's input;
-    - the debug mode;
-    - the body of every ledgr function;
+    The cache key is the experiment's source, the scenario's run ID and seed,
+    its fixture's input, the debug mode and the body of every ledgr
+    function;
   - a master whose write protection fails is not published and gives no
     copy.
 - **The shared checkers, validated once** (`checker_validation.txt`, from
@@ -197,6 +196,25 @@ were corrected again:
    outside ordinary membership, had not run. Every profile now runs in both
    debug modes on the corrected revision.
 
+## Re-review 2 and the maintainer's decision
+
+Re-review 2 (Codex, `ws51_rereview_2.md` in the packet) returned
+CHANGES_REQUIRED. Findings 3 and 4 are resolved. Finding 1's capture
+analysis still missed two configurations: an environment inside a
+captured list, and a value beyond its depth limit.
+
+This was the third correction round, so it went to the maintainer.
+2026-11-30: option B, and no further review rounds.
+
+- A named reference scenario must be self-contained, so the cache never has
+  to identify captured configuration.
+- `ledgr_test_reference()` refuses any other scenario, which runs uncached
+  through `ledgr_test_scenario_run()`.
+- The capture analysis is removed.
+
+Shown in `lifecycle_demo.txt`, section 13. The fold file passes in both
+modes, and the fast profile reruns on the final revision (below).
+
 ## Verification (on 3e02448c)
 
 All runs below ran on 2026-11-30, serially, on one revision (`verify/commit.txt`).
@@ -233,6 +251,12 @@ census, one row per block with its status.
   - Routed to LDG-3298, which converts or prunes that file: the block needs
     `testthat::skip_if_not_installed("TTR")`, a setup change with this
     stated reason.
+- **The final revision** (`80ad9686`, `verify/final_commit.txt`) changes
+  only the reference cache in `helper-shared-fixtures.R`. Its callers are
+  the blocks of `test-fold-accounting.R` alone, and the fast profile, which
+  holds them, reruns there through the real runner:
+  `verify/final_fast_d0_*` and `final_fast_d1_*`, 655 blocks each with
+  none failing or skipped.
 - **The fault preview** (`faults_preview.csv`) ran on this revision. The
   clean run passes all 7 blocks, and each owned fault fails exactly its
   declared block.
