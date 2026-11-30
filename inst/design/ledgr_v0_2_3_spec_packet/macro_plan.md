@@ -1594,6 +1594,40 @@ execution-sensitive economics cuts are held to rule 17 instead.
   cut (amendment of 2026-11-28, "Lean core switch" above). The test cut's evidence is the mutant record, the
   removed and added block and line counts, every registered claim still
   detected and the fast-lane time against its bound.
+- **Test rules in governance (maintainer, 2026-11-30; routed here).** The
+  old suite grew without design: agents add a test per ticket because their
+  workflow says so (AGENTS.md "Ticket Workflow" step 2: "Add or update tests
+  for the acceptance criteria"), each written from inside that ticket. Cut 29
+  found the result: about 98,000 test lines, much of them source-text,
+  call-count, documentation-text, tombstone and paperwork checks, still
+  missing a third of the registered faults. After the cleanup (the test cut
+  and the product cleanup cut), one governance chore codifies the rules the
+  test cut established, so later work keeps them:
+  - test files by contract topic, never named after a ticket, workstream
+    or version;
+  - every block names the contract rule-group address or the defect it
+    protects; the claims view requires it;
+  - fixed oracle kinds: a literal value, the recorded pin, or the shared
+    invariant checker; a comparison of two current paths or with copied
+    old code is not sufficient alone;
+  - a short list of what is not tested, each with its reason: source text
+    outside the structural gates the contract names, call counts the
+    contract does not state, documentation wording, retired names, helper
+    shapes;
+  - shared fixtures by default (one master per snapshot shape, decision 6
+    of Cut 29); a block that builds its own states why;
+  - line and fast-lane time budgets per layer recorded in
+    `tests/test-gates.yml`; growth needs a stated reason;
+  - the agent rule in AGENTS.md replacing step 2: add a test only for a
+    contract rule or a found defect, and first extend the existing test of
+    that rule.
+  Enforcement stays light: the AGENTS.md rule, the required rule address in
+  the claims view, and review; no new checker that polices tests (the
+  withdrawn rule-17 prototype is the precedent). The homes are AGENTS.md,
+  `tests/README.md`, `tests/test-gates.yml` and `rfc_cycle.md` where it
+  describes ticket evidence. The chore drafts the text from Cut 29's
+  accepted form and the maintainer accepts it; it changes no product code,
+  test or oracle.
 
 ### WS14. Performance convergence checkpoint
 
@@ -1889,6 +1923,12 @@ defined there.
   sweep seed to consider future repeated simulation. No new workstream,
   implementation ticket, model lifecycle or session API is authorized. The
   remaining research ideas stay in the horizon.
+- **Test rules in governance, 2026-11-30:** the test suite grew without
+  design because agents write a test per ticket. After the test cut and the
+  product cleanup cut, one governance chore codifies the test cut's rules
+  (topic files, a named rule per block, fixed oracle kinds, a not-tested
+  list, shared fixtures, per-layer budgets, and an agent rule replacing
+  "add tests for the acceptance criteria"). Routed in WS14a.
 
 A, B and the scope answers were accepted with this plan on 2026-10-28. The
 typed-accounting and typed-fold-carrier amendments were accepted on
