@@ -1,4 +1,4 @@
-# Cut 29 (WS50 close review round 1, findings 4 and 5): the tools refuse what they must, on small
+# Cut 29 (WS50 close review round 1, findings 4 and 5; re-reviews 1 and 2): the tools refuse what they must, on small
 # synthetic inputs, and accept a well-formed one. Each case runs the real script in a fresh
 # Rscript process and checks its exit status and output.
 #   Rscript negative_cases.R --work=<empty scratch dir>
@@ -92,6 +92,48 @@ gate <- function(dir, bound) {
 }
 case("check_clean: a listed bound-8 failure passes", TRUE, gate(file.path(work, "g8"), 8L))
 case("check_clean: the same block failing at the default bound refuses", FALSE, gate(file.path(work, "g65536"), 65536L))
+
+# Re-review 2 (B2): condition identity. A record filed as f/d0/b65536 whose metadata says d1/b8.
+relabel <- function(f, debug, bound) { m <- utils::read.csv(f); m$debug <- debug; m$bound <- bound; utils::write.csv(m, f, row.names = FALSE) }
+mk_runs(file.path(work, "s_id")); relabel(file.path(work, "s_id", "fault_f_d0_b65536_meta.csv"), 1L, 8L); r <- sm(file.path(work, "s_id"))
+fo <- file.path(work, "s_id", "out", "fault_outcomes.csv"); bf <- file.path(work, "s_id", "out", "block_by_fault.csv")
+case("summary: a fault record of another condition credits no detector", TRUE, r,
+     file.exists(fo) && identical(utils::read.csv(fo)$outcome, "harness") && nrow(utils::read.csv(bf)) == 0L)
+mk_runs(file.path(work, "s_cid")); relabel(file.path(work, "s_cid", "clean_d0_b65536_meta.csv"), 1L, 8L)
+case("summary: a clean reference of another condition refuses", FALSE, sm(file.path(work, "s_cid")))
+# Two portions: the earlier run selects test-t.R, the supplemental run adds test-u.R.
+mk_portion_b <- function(dir) {
+  dir.create(dir, recursive = TRUE, showWarnings = FALSE)
+  utils::write.csv(data.frame(fault = "clean", debug = "0", bound = 65536L, status = "ok", note = "", installed = "", blocks = 2L), file.path(dir, "clean_d0_b65536_meta.csv"), row.names = FALSE)
+  utils::write.csv(data.frame(fault = "clean", file = "test-u.R", title = c("C", "D"), status = "pass", reached = FALSE, setup_reached = FALSE, kinds = "", message = ""), file.path(dir, "clean_d0_b65536.csv"), row.names = FALSE)
+  utils::write.csv(data.frame(fault = "f", debug = "0", bound = 65536L, status = "ok", note = "", installed = "x", blocks = 2L), file.path(dir, "fault_f_d0_b65536_meta.csv"), row.names = FALSE)
+  utils::write.csv(data.frame(fault = "f", file = "test-u.R", title = c("C", "D"), status = "fail", reached = TRUE, setup_reached = FALSE, kinds = "assertion", message = "x"), file.path(dir, "fault_f_d0_b65536.csv"), row.names = FALSE)
+  full <- data.frame(fault = "f", kind = "product", debug = 0L, bound = 65536L, host = "h", n_files = 2L, files = "test-t.R;test-u.R")
+  utils::write.csv(full, file.path(dir, "selection.csv"), row.names = FALSE)
+  utils::write.csv(transform(full, n_files = 1L, files = "test-u.R"), file.path(dir, "selection_added.csv"), row.names = FALSE)
+}
+comb <- function(a, b, out) run("combine.R", c(paste0("--a=", a), paste0("--b=", b), paste0("--selection=", file.path(b, "selection.csv")),
+                                             paste0("--added=", file.path(b, "selection_added.csv")), paste0("--out=", out)))
+mk_runs(file.path(work, "m_a")); mk_portion_b(file.path(work, "m_b")); r <- comb(file.path(work, "m_a"), file.path(work, "m_b"), file.path(work, "m_out"))
+r2 <- sm(file.path(work, "m_out")); fo <- file.path(work, "m_out", "out", "fault_outcomes.csv")
+case("combine + summary: two valid portions are joined and credited", TRUE, list(status = max(r$status, r2$status)),
+     file.exists(fo) && identical(utils::read.csv(fo)$detections, 4L))
+mk_runs(file.path(work, "x_a")); mk_portion_b(file.path(work, "x_b")); relabel(file.path(work, "x_b", "fault_f_d0_b65536_meta.csv"), 1L, 8L)
+case("combine: a portion of another condition refuses", FALSE, comb(file.path(work, "x_a"), file.path(work, "x_b"), file.path(work, "x_out")))
+
+# Re-review 2 (B1): run_driver.sh on a supplemental plan, with no-op jobs over prepared records.
+drv <- function(runs, earlier = NULL) {
+  writeLines(paste0("true --out=", file.path(runs, "clean_d0_b65536.csv")), file.path(runs, "jobs_clean.txt"))
+  writeLines("true", file.path(runs, "jobs_faults.txt"))
+  sh <- Sys.which("sh"); out <- file.path(runs, "summary_out")
+  st <- suppressWarnings(system2(sh, c(file.path(here, "run_driver.sh"), runs, file.path(work, "fl"), out, earlier), stdout = TRUE, stderr = TRUE))
+  list(status = attr(st, "status") %||% 0L, out = st, summary = file.path(out, "fault_outcomes.csv"))
+}
+mk_runs(file.path(work, "dr_a")); mk_portion_b(file.path(work, "dr_b")); r <- drv(file.path(work, "dr_b"), file.path(work, "dr_a"))
+case("driver: a supplemental run is combined with the earlier run, then summarised", TRUE, r,
+     file.exists(r$summary) && identical(utils::read.csv(r$summary)$detections, 4L))
+mk_portion_b(file.path(work, "dr_c"))
+case("driver: a supplemental plan without the earlier run refuses", FALSE, drv(file.path(work, "dr_c")))
 
 # fault_run.R: the file's own code reaches the fault before two blocks; both blocks record setup
 # reach (needs --lib=<installed build> and --repo=<worktree>).

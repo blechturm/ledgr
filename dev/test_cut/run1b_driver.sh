@@ -1,7 +1,7 @@
 #!/bin/sh
 # HISTORICAL: ran 2026-11-30 06:46 to 08:27 (run 1, supplemental) with the jobs.txt of that plan and
-# the combine.R of that commit; kept as the record of what ran. Current runs use run_driver.sh,
-# then combine.R --added=<runs>/selection_added.csv.
+# the combine.R of that commit; kept as the record of what ran. A current supplemental run uses
+# run_driver.sh with the earlier runs dir as its fourth argument (it combines, then summarises).
 # Cut 29 run 1, supplemental: the files the corrected trace adds (plan_runs.R --minus), 8 at a time;
 # then run 1 and this run are combined (combine.R) and summarised (summary.R).
 cd C:/Users/maxth/ledgr-wt/cut29-scratch

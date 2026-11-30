@@ -263,6 +263,8 @@ returned CHANGES_REQUIRED with twelve findings. Corrections:
   - The planner writes the clean jobs and the fault jobs as separate lists.
     `run_driver.sh` runs the clean jobs and stops unless `check_clean.R`
     accepts them; only then does it run the fault jobs, then the summary.
+    For a supplemental plan it takes the earlier runs dir, joins the two
+    with `combine.R`, and summarises the joined folder (re-review 2, B1).
     `run1_driver.sh` and `run1b_driver.sh` are marked historical: the
     record of what ran, not the current procedure.
 - **Setup reach (finding 3).** `fault_run.R` keeps a file's setup reach for
@@ -275,15 +277,22 @@ returned CHANGES_REQUIRED with twelve findings. Corrections:
     than its metadata, or lacks a file its condition's faults select.
   - `combine.R` refuses a missing metadata or raw record, and a raw record
     whose row count differs from its metadata.
+  - Condition identity (re-review 2, B2): every metadata row must carry
+    the fault, debug and bound of the record it is filed as, and its raw
+    rows must be that fault's. `combine.R` refuses a mismatched portion;
+    `summary.R` refuses a mismatched clean reference and gives a
+    mismatched fault run no credit (harness).
   - `dispose.R` and `claims_disposition.R` refuse, writing nothing, a lost
     last detector, a dangling or cyclic merge, or an undecided or unknown
     decision.
   - `negative_cases.R` demonstrates each refusal, the bound-specific
-    exclusions and setup reach in a second block (`negative_cases.csv`: 16
-    cases, all pass).
-  - Rerun through the stricter `combine.R` and `summary.R`, run 1 and its
-    supplemental run, with the bounded clean references, reproduce
-    `run1_corrected/` byte for byte.
+    exclusions, setup reach in a second block, a valid two-portion
+    combination and the driver on a supplemental plan
+    (`negative_cases.csv`: 22 cases, all pass).
+  - Rerun through the stricter `combine.R` and `summary.R` (as of
+    re-review 2), run 1 and its supplemental run, with the bounded clean
+    references, reproduce `run1_corrected/` byte for byte (all four
+    summary tables, checked with `cmp`).
 - **The corrected run 1** (`run1_corrected/`) is the combined run with the
   three bounded clean references (`bounded_clean_*`). Product faults, by
   fault: 80 detected, 34 missed, 3 unreached.

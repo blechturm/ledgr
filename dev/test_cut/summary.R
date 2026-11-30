@@ -8,14 +8,17 @@
 #                   match the registered signal (not counted);
 #   unrelated       failing without having reached the fault, or failing in
 #                   the clean run too (not counted);
-#   harness         the run failed to install, aborted, or lacks an expected
-#                   block; nothing of such a run is credited.
+#   harness         the run failed to install, aborted, lacks an expected
+#                   block, or its metadata or rows carry another fault,
+#                   debug or bound than its selection row; nothing of such
+#                   a run is credited.
 # Per fault: detected (at least one detection), missed (reached, none),
 # unreached (never reached), harness. The value fault has no marker; its
 # failing blocks count when they pass clean.
 #
 # Fails closed (nonzero exit, no output): a clean run that did not run "ok",
-# or a selection row without its clean condition. Failing clean blocks are gated by
+# whose metadata names another condition than its record, or whose rows are
+# not its metadata's count; a selection row without its clean condition. Failing clean blocks are gated by
 # check_clean.R against clean_exclusions.csv; their fault-run failures class as unrelated.
 #
 # Setup reach is the file's own code before the block. fault_run.R records it
@@ -44,7 +47,10 @@ clean <- list()
 for (f in list.files(runs, "^clean_d[01]_b[0-9]+[.]csv$", full.names = TRUE)) {
   n <- sub("[.]csv$", "", basename(f)); m <- rd(file.path(runs, paste0(n, "_meta.csv")))
   if (any(m$status != "ok")) stop(n, ": the clean run did not run ok (", paste(m$status, collapse = ", "), ")", call. = FALSE)
+  if (any(m$fault != "clean" | sprintf("clean_d%d_b%d", as.integer(m$debug), as.integer(m$bound)) != n))
+    stop(n, ": metadata condition ", paste(unique(paste(m$fault, m$debug, m$bound)), collapse = ", "), " is not this record's", call. = FALSE)
   clean[[n]] <- rd(f)  # failing clean blocks are gated by check_clean.R (listed exclusions) and class as unrelated here
+  if (any(clean[[n]]$fault != "clean")) stop(n, ": block rows of a fault run in the clean record", call. = FALSE)
   if (nrow(clean[[n]]) != sum(m$blocks)) stop(n, ": ", nrow(clean[[n]]), " block rows but its metadata reports ", sum(m$blocks), call. = FALSE)
 }
 need <- unique(sprintf("clean_d%d_b%d", sel$debug, sel$bound))
@@ -69,7 +75,11 @@ for (k in seq_len(nrow(sel))) {
   meta <- rd(meta_f)
   r <- if (file.exists(file.path(runs, paste0(base, ".csv")))) setup_running(rd(file.path(runs, paste0(base, ".csv")))) else data.frame()
   missing <- if (nrow(r)) sum(!key_e %in% paste(r$file, r$title, sep = "\t")) else length(key_e)
-  harness <- any(meta$status != "ok") || missing > 0L || nrow(r) != sum(meta$blocks)
+  # A record whose metadata or rows carry another condition than its selection row earns nothing.
+  mismatch <- any(meta$fault != s$fault | as.integer(meta$debug) != s$debug | as.integer(meta$bound) != s$bound) ||
+    (nrow(r) > 0L && any(r$fault != s$fault))
+  if (mismatch) meta$note <- paste0("condition mismatch: ", paste(unique(paste(meta$fault, meta$debug, meta$bound)), collapse = ", "))
+  harness <- any(meta$status != "ok") || missing > 0L || nrow(r) != sum(meta$blocks) || mismatch
   signal <- faults$signal[faults$fault == s$fault]; signal <- if (length(signal) && !is.na(signal)) signal else ""
   valuef <- identical(s$fault, "reason_levels_swapped")
   if (nrow(r)) {
