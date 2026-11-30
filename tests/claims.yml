@@ -5095,7 +5095,7 @@ claims:
     owner: "maintainer"
   - id: "LCL-0600"
     source: "contracts.md#contract-strategy-reproducibility"
-    scope: "A seeded run's strategy reads the recorded rule-v2 pulse seed as ctx$pulse_seed on the pulses whose intents record it (2, 3, 8, 9 and 14 of the surface witness), and its stream, seeded per pulse under the pinned kind, gives the recorded draws on every pulse: the intents, fills and equity those reads and draws set are the recorded ones"
+    scope: "A seeded run's strategy reads the recorded rule-v2 pulse seed as ctx$pulse_seed on the pulses whose intents record it (2, 3, 8, 9 and 14 of the surface witness), and its stream, seeded once per fold under the pinned kind, gives the recorded draws on every pulse: the intents, fills and equity those reads and draws set are the recorded ones"
     oracle_class: "the pin's recorded seeded surface run (fixtures/fold-pulse-seeds/surface-seeded-*.csv)"
     detecting_blocks: []
     promised_profile: "fast"
@@ -5298,7 +5298,7 @@ claims:
     owner: "maintainer"
   - id: "LCL-0629"
     source: "contracts.md#contract-execution-decision-and-fill-contexts"
-    scope: "The seeded and unseeded surface runs and the restart scenario, each run again with every bar after a cutoff halved, keep every decision, fill, ledger row and equity row up to the cutoff, and the halved bars reach each run"
+    scope: "The seeded and unseeded surface runs and the restart sequence (an attempt that fails on day 5, then a fresh rerun under the same run ID), each run again with every bar after a cutoff halved, keep every decision, fill, ledger row and equity row up to the cutoff, and the halved bars reach each run"
     oracle_class: "the shared lookahead checker (helper-shared-fixtures.R)"
     detecting_blocks: []
     promised_profile: "review"
@@ -5328,6 +5328,13 @@ claims:
     source: "contracts.md#contract-execution-accounting-events"
     scope: "Each test run of a carried walk-forward session conserves cash from its configured (carried) opening cash, reconciles every fill's fee and legs, and keeps positions, carried opening positions included, equal to their lots"
     oracle_class: "the shared invariant checker (helper-shared-fixtures.R)"
+    detecting_blocks: []
+    promised_profile: "review"
+    owner: "maintainer"
+  - id: "LCL-0634"
+    source: "contracts.md#contract-execution-decision-and-fill-contexts"
+    scope: "A carried walk-forward session, run again with every bar after a cutoff inside its carried second test window halved, keeps every decision, fill, ledger row and equity row of its test runs up to the cutoff (which both selections set), and the halved bars reach the session"
+    oracle_class: "the shared lookahead checker (helper-shared-fixtures.R), replaying the session"
     detecting_blocks: []
     promised_profile: "review"
     owner: "maintainer"

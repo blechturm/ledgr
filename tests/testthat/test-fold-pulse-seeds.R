@@ -148,7 +148,11 @@ testthat::test_that("the seeded and unseeded runs conserve cash, reconcile their
 # The pin's s5_restart_plain, a scenario with its own input: the slice-4 bars
 # (A, B and C on ten daily 16:00 UTC bars from 2020-01-01), seed 21, 10,000
 # cash; a draw on day 3 sets C's target, and with the option ledgr.s5_fail set
-# the strategy fails on day 5.
+# the strategy fails on day 5. Its execution is the recorded restart
+# sequence, not one ledgr_run(): a first attempt with the failure option set,
+# which fails on day 5, then a fresh invocation under the same run ID. It
+# returns the completed rerun's tables and both attempts' statuses, so the
+# lookahead checker replays the whole sequence on the halved snapshot.
 restart_def <- list(snapshot_id = "s5_restart_plain", run_id = "s5-s5_restart_plain", seed = 21L, opening_cash = 1e4,
   snapshot_args = list(instruments_df = data.frame(instrument_id = c("A", "B", "C")), price_basis = "split_adjusted"),
   bars = function() {
@@ -170,30 +174,28 @@ restart_def <- list(snapshot_id = "s5_restart_plain", run_id = "s5-s5_restart_pl
     }
     ledgr::ledgr_experiment(snapshot, strategy, opening = ledgr::ledgr_opening(cash = 1e4),
                             cost_model = ledgr::ledgr_cost_zero())
+  },
+  execute = function(path, snapshot_id) {
+    snapshot <- ledgr::ledgr_snapshot_open(path, snapshot_id)
+    on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+    experiment <- restart_def$experiment(snapshot)
+    withr::with_options(list(ledgr.s5_fail = TRUE),
+      try(close(ledgr::ledgr_run(experiment, run_id = restart_def$run_id, seed = restart_def$seed)), silent = TRUE))
+    first <- ledgr::ledgr_run_list(snapshot)$status
+    bt <- ledgr::ledgr_run(experiment, run_id = restart_def$run_id, seed = restart_def$seed)
+    on.exit(close(bt), add = TRUE, after = FALSE)
+    list(fills = as.data.frame(ledgr::ledgr_results(bt, "fills")), ledger = as.data.frame(ledgr::ledgr_results(bt, "ledger")),
+         equity = as.data.frame(ledgr::ledgr_results(bt, "equity")),
+         diagnostics = as.data.frame(ledgr::ledgr_results(bt, "diagnostics")),
+         status = data.frame(attempt = c("first", "rerun"), status = c(first, ledgr::ledgr_run_list(snapshot)$status),
+                             stringsAsFactors = FALSE))
   })
 
-# The first, failing attempt and the fresh rerun under the same run ID: the
-# two statuses and the rerun's tables, once per file.
+# The restart sequence on its own snapshot, once per file.
 restart_rerun <- local({
   done <- NULL
   function() {
-    if (is.null(done)) done <<- tryCatch({
-      path <- ledgr_test_fresh_path("s5_restart_plain")
-      ledgr::ledgr_snapshot_close(do.call(ledgr::ledgr_snapshot_from_df, c(list(restart_def$bars(), db_path = path,
-        snapshot_id = restart_def$snapshot_id), restart_def$snapshot_args)))
-      snapshot <- ledgr::ledgr_snapshot_open(path, restart_def$snapshot_id)
-      on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
-      experiment <- restart_def$experiment(snapshot)
-      withr::with_options(list(ledgr.s5_fail = TRUE),
-        try(close(ledgr::ledgr_run(experiment, run_id = restart_def$run_id, seed = restart_def$seed)), silent = TRUE))
-      first <- ledgr::ledgr_run_list(snapshot)$status
-      bt <- ledgr::ledgr_run(experiment, run_id = restart_def$run_id, seed = restart_def$seed)
-      on.exit(close(bt), add = TRUE, after = FALSE)
-      list(status = data.frame(attempt = c("first", "rerun"), status = c(first, ledgr::ledgr_run_list(snapshot)$status),
-                               stringsAsFactors = FALSE),
-           fills = as.data.frame(ledgr::ledgr_results(bt, "fills")), ledger = as.data.frame(ledgr::ledgr_results(bt, "ledger")),
-           equity = as.data.frame(ledgr::ledgr_results(bt, "equity")))
-    }, error = identity)
+    if (is.null(done)) done <<- tryCatch(ledgr_test_scenario_run(restart_def), error = identity)
     completed(done, "the restart")
   }
 })
@@ -223,6 +225,10 @@ testthat::test_that("the restarted run conserves cash, reconciles its fees and k
 # Review profile: each scenario runs again on unchanged and on halved bars.
 # The unseeded run draws from the caller's stream, which every unseeded run
 # leaves as it found it (LTB-0602), so both runs start from the same state.
+# The restart is replayed whole through restart_def$execute: the attempt that
+# fails on day 5 and the rerun, on the unchanged and on the halved snapshot;
+# the cutoff (day 6) lies after the failure, so the rerun's restarted stream
+# up to it is compared.
 # ledgr-test-profile: review
 testthat::test_that("halving later bars changes nothing up to the cutoff in the seeded, unseeded and restart runs", {
   ledgr_test_claim("LCL-0629", block = "LTB-0629", rule = "contract-execution-decision-and-fill-contexts", kind = "invariant")
