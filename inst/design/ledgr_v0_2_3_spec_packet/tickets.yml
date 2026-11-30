@@ -6003,7 +6003,9 @@ workstreams:
   - id: 51
     name: "Test cut: the first fold-core file and the shared fixtures"
     cut: 29
-    status: "open"
+    status: "complete"
+    accepted: "2026-11-30 by the maintainer ('B'), on the review record after a skim of the files; no detailed line review of them (decision 7's line review is recorded as not done, by the maintainer's choice). Re-review 2's remaining finding was settled by the maintainer's option B with no further review round."
+    close_review: "Independent clean-context Codex CLI (gpt-6.1-sol/high), Type 1; reports in this packet. Round 1 (ws51_review_round1.md, at 2d53e44b): CHANGES_REQUIRED, findings 1-7 (reference-cache key, lookahead decisions, per-event positions, missing execution evidence, unnamed checker controls, unchecked write protection, extractor writing before its checks), corrected in 856f66f4. Re-review 1 (ws51_rereview_1.md, at 5cd5039b): 2, 5, 6, 7 resolved; 1, 3, 4 corrected in 3e02448c with the complete verification in 6bd22aa8. Re-review 2 (ws51_rereview_2.md, at 6bd22aa8): 3 and 4 resolved; 1 settled by the maintainer's option B (80ad9686, evidence 3258b1e1)."
     depends_on_workstream: 50
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "close of workstream 51, after LDG-3296", reason: "The fixture helper applies decision 6 in full, including never-reused paths and cleanup on failure, and LDG-3296's named lifecycle demonstrations and isolated-CRAN run have the expected outcomes; the first file follows decision 4's form and decision 5's three layers; its reference values come from frozen pin records with their provenance and scoped transformations, never from the code under test, and an unaccepted cell change fails; the one normalized claims view runs in the real profile runner with its rejection cases demonstrated; the Codex review's findings are fixed and the maintainer has accepted the files after the line review."}
@@ -10654,7 +10656,7 @@ tickets:
   - id: "LDG-3296"
     title: "The first fold-core file, the shared fixtures and the claims view"
     workstream: 51
-    status: "open"
+    status: "complete"
     priority: "P1"
     effort: "M"
     dependencies: ["LDG-3295"]
