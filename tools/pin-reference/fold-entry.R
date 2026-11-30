@@ -45,3 +45,7 @@ write(pin_gate_table("s4_opening", "run", "ledger_events",
       "opening-ledger-events.csv")
 write(pin_gate_table("s4_opening", "run", "equity_curve", c("ts_utc", "cash", "positions_value", "equity")),
       "opening-equity-curve.csv")
+
+# The pin's recorded refusals of this topic (dev/test_cut/pin_refusals/fold-entry.R,
+# recorded by capture.R): class chain and message per case.
+write(pin_refusals("fold-entry"), "refusals.csv")

@@ -60,3 +60,7 @@ write(by_fold("ledger_events", c("event_seq", "ts_utc", "event_type", "instrumen
                                  "cash_delta", "position_delta", "source")),
       "walk-forward-ledger-events.csv")
 write(by_fold("equity_curve", c("ts_utc", "cash", "positions_value", "equity")), "walk-forward-equity-curve.csv")
+
+# The pin's recorded refusals of this topic (dev/test_cut/pin_refusals/fold-sweeps-and-walk-forward.R,
+# recorded by capture.R): class chain and message per case.
+write(pin_refusals("fold-sweeps-and-walk-forward"), "refusals.csv")

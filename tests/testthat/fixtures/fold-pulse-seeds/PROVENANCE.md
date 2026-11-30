@@ -6,7 +6,7 @@ test. To regenerate them, run the extraction command against the pin's
 frozen records:
 
 ```sh
-Rscript --vanilla tools/extract-pin-reference.R --pin=<pin-outcomes-7f65733f> --fifo=<pin-outcomes-7f65733f-fifo-live> --topic=fold-pulse-seeds
+Rscript --vanilla tools/extract-pin-reference.R --pin=<pin-outcomes-7f65733f> --fifo=<pin-outcomes-7f65733f-fifo-live> --refusals=<pin-outcomes-7f65733f-refusals> --topic=fold-pulse-seeds
 ```
 
 The extractor (this topic's selection is `tools/pin-reference/fold-pulse-seeds.R`)
@@ -28,6 +28,16 @@ test compares cell for cell; there is no tolerance.
 | `surface-unseeded-*.csv` | `gate/witness_surface_unseeded.rds`, path `run` | Workload `witness_surface_unseeded`: the same run unseeded, run `lw-surface-unseeded`, after `set.seed(20261111)`. The same selections. |
 | `restart-status.csv`, `restart-fills.csv`, `restart-equity-curve.csv` | `gate/s5_restart_plain.rds`, paths `attempt1` and `run` | Workload `s5_restart_plain` (`loop_workloads_slice5.R`): seed 21; the first attempt fails on day 5, the second invocation of run `s5-s5_restart_plain` completes. Status: the `runs.status` of each attempt. Fills and equity of the completed run, projected as above. |
 
+`refusals.csv` comes from `<pin-outcomes-7f65733f-refusals>/fold-pulse-seeds.rds`,
+checked against `dev/test_cut/pin_refusals/fold-pulse-seeds.digest.csv` with
+its case file: `dev/test_cut/pin_refusals/capture.R` ran the cases of
+`dev/test_cut/pin_refusals/fold-pulse-seeds.R` on the installed pin engine
+(the configuration of a seeded run on a witness snapshot built under
+`tempdir()`, its `engine.pulse_seed_rule` set to 1 or to NULL, checked by
+`validate_ledgr_config()`) and recorded per case its ID, full class chain
+joined by `/` and message. Both cases are refusals; the test asserts them
+exactly with `ledgr_test_expect_refusal()`.
+
 The file digests are in `oracle_records.csv`: `gate/witness_surface_seeded.rds`,
 `gate/witness_surface_unseeded.rds`, `gate/s5_restart_plain.rds`.
 
@@ -36,8 +46,9 @@ The test scenarios repeat the recorded inputs:
 - `ledgr_test_fixtures$witness_daily` (the workload's `lw_witness_db()`) and
   `ledgr_test_references$surface_seeded` (its `lw_surface_exp()`) in
   `helper-shared-fixtures.R`;
-- the caller's seeds, run IDs and seeds in `surface_run()`;
-- the slice-4 bars and the failing strategy in the restart block.
+- the caller's seeds (under the default kinds), run IDs and seeds in
+  `surface_execute()`;
+- the slice-4 bars and the failing strategy in `restart_def`.
 
 Exact agreement on every selected cell is the check that the inputs and the
 execution scenario match the recorded workload.

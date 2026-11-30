@@ -1,7 +1,7 @@
-# Fold sweeps, promotion and walk-forward: sweep candidates run the one fold
-# on a memory sink and return compact rows, the memory sink keeps only what
-# its candidate row reads (contracts.md#contract-execution-event-staging);
-# the spot_fifo selector accounts with the one R lot kernel
+# Fold sweeps, promotion and walk-forward: sweep candidates publish compact
+# rows, and the memory sink keeps only what its candidate row reads
+# (contracts.md#contract-execution-event-staging); the spot_fifo selector's
+# sweep equals the pin's compiled arm
 # (contracts.md#contract-execution-compiled-accounting); promotion checks the
 # candidate's seed-rule marker before any run and reproduces the candidate on
 # the same calendar (contracts.md#contract-strategy-reproducibility); a
@@ -11,16 +11,22 @@
 # Reference: the pin's recorded sweeps and session
 # (fixtures/fold-sweeps-and-walk-forward/, PROVENANCE.md there) compared
 # exactly, as canonical text.
-# Invariant: none beyond the reference runs of the other fold topics; a sweep
-# publishes no ledger table for the shared checker.
-# Negative: the contracted refusal classes of an old or missing seed marker,
-# and no run row written.
+# Invariant: the shared checkers on the promoted run and the invariant
+# checker on each walk-forward test run. A sweep candidate publishes no
+# fills, ledger or equity table, and a durable spot_fifo run is refused
+# (test-fold-entry.R), so the candidates themselves are checked through the
+# promoted run of candidate a. The lookahead checker runs plain runs only; a
+# walk-forward session is not one (see dev/test_cut/ws52/reviews/A-response-1.md).
+# Negative: the pin's recorded refusals of an old or missing seed marker
+# (fixtures/fold-sweeps-and-walk-forward/refusals.csv), and no run row.
 #
 # Not tested here: parallel workers and interruption (review profile,
 # test-sweep-parallel.R), saved-sweep persistence and restoration
 # (test-sweep-persistence-*.R), walk-forward identity, storage and candidate
-# extraction (test-walk-forward-*.R), and the fold-sharing structure of run,
-# sweep and walk-forward (test-execution-spec.R, review profile).
+# extraction (test-walk-forward-*.R), the fold-sharing structure of run,
+# sweep and walk-forward and the one lot kernel behind spot_fifo
+# (test-execution-spec.R, review profile), and promotion's provenance markers
+# and refusal order (test-pulse-seed-v2.R, retained).
 
 canonical_rows <- function(df, frozen, order_by) {
   df <- as.data.frame(df)
@@ -40,14 +46,13 @@ completed <- function(result, what) {
 
 # The pin's witness_sweep: the surface witness (helper-shared-fixtures.R) as a
 # sweep over k = 1 and k = 2 with master seed 17, completed returns and closed
-# trades retained, after the caller seeded its stream with 8; the memory
-# sink of each candidate observed at its handler, as the A0 harness did.
-# Then, on the same snapshot: candidate a promoted with an old and with a
-# missing seed marker (each refusal and the run list after it), and promoted
-# as extracted (its equity curve). Runs once per file; each part keeps its
-# own outcome, the condition when it failed.
+# trades retained, after the caller seeded its stream with 8 under the
+# default kinds; the memory sink of each candidate observed at its handler,
+# as the A0 harness did. Then, on the same snapshot: candidate a promoted with
+# an old and with a missing seed marker (each condition and the run list
+# after it), and promoted as extracted (its tables). Runs once per file; each
+# part keeps its own outcome, the condition when it failed.
 surface_sweep_execute <- function() {
-  withr::local_preserve_seed()
   snapshot <- ledgr::ledgr_snapshot_open(ledgr_test_fixture_copy("witness_daily"), "lw_witness")
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   experiment <- ledgr_test_references$surface_seeded$experiment(snapshot)
@@ -60,7 +65,7 @@ surface_sweep_execute <- function() {
       if (inherits(sink, "ledgr_output_sink_memory")) handlers[[sink$run_id]] <- handler
       handler
     }, .package = "ledgr")
-    set.seed(8L)
+    withr::local_seed(8L, .rng_kind = "Mersenne-Twister", .rng_normal_kind = "Inversion", .rng_sample_kind = "Rejection")
     sweep <- ledgr::ledgr_sweep(experiment, ledgr::ledgr_grid_named(a = list(strategy = list(k = 1)), b = list(strategy = list(k = 2))),
       seed = 17L, retain = ledgr::ledgr_sweep_retention(returns = "completed", trades = "closed"))
     list(candidates = sweep, returns = ledgr::ledgr_sweep_returns(sweep), trades = ledgr::ledgr_sweep_trades(sweep))
@@ -73,15 +78,18 @@ surface_sweep_execute <- function() {
     lapply(c(old = "old", missing = "missing"), function(marker) {
       changed <- candidate
       changed$provenance["seed_contract"] <- list(if (marker == "old") "ledgr_seed_v1" else NULL)
-      list(condition = tryCatch(ledgr::ledgr_promote(experiment, changed, run_id = paste0("promoted-", marker)), error = identity),
-           runs = nrow(ledgr::ledgr_run_list(snapshot)))
+      promoted <- tryCatch(ledgr::ledgr_promote(experiment, changed, run_id = paste0("promoted-", marker)), error = identity)
+      if (inherits(promoted, "ledgr_backtest")) close(promoted)
+      list(condition = promoted, runs = nrow(ledgr::ledgr_run_list(snapshot)))
     })
   }, error = identity)
-  out$promoted_equity <- tryCatch({
+  out$promoted <- tryCatch({
     if (inherits(candidate, "error")) stop(candidate)
     promoted <- ledgr::ledgr_promote(experiment, candidate, run_id = "promoted-a")
     on.exit(close(promoted), add = TRUE)
-    as.data.frame(ledgr::ledgr_results(promoted, "equity"))
+    list(fills = as.data.frame(ledgr::ledgr_results(promoted, "fills")),
+         ledger = as.data.frame(ledgr::ledgr_results(promoted, "ledger")),
+         equity = as.data.frame(ledgr::ledgr_results(promoted, "equity")))
   }, error = identity)
   out
 }
@@ -114,7 +122,7 @@ testthat::test_that("a sweep's candidates publish the recorded rows, returns and
   }
 })
 
-testthat::test_that("each candidate's memory sink holds the recorded typed events and keeps only the diagnostic rows its row reads", {
+testthat::test_that("each candidate's memory sink holds the recorded typed events and keeps only the recorded diagnostic rows", {
   ledgr_test_claim("LCL-0621", block = "LTB-0621", rule = "contract-execution-event-staging", kind = "reference")
   testthat::skip_if_not_installed("TTR")
   memory <- surface_sweep("memory")
@@ -129,13 +137,15 @@ testthat::test_that("each candidate's memory sink holds the recorded typed event
   }
 })
 
-testthat::test_that("promotion refuses a sweep candidate with an old or missing seed-rule marker before any run row", {
+testthat::test_that("promotion refuses a sweep candidate with an old or missing seed-rule marker, as recorded, before any run row", {
   ledgr_test_claim("LCL-0622", block = "LTB-0622", rule = "contract-strategy-reproducibility", kind = "negative")
   testthat::skip_if_not_installed("TTR")
   for (marker in c("old", "missing")) {
     refusal <- surface_sweep("refusals")[[marker]]
-    testthat::expect_s3_class(refusal$condition, "ledgr_seed_rule_mismatch")
-    testthat::expect_s3_class(refusal$condition, "ledgr_invalid_args")
+    # The promotion ran in the shared execution above; its condition is
+    # signalled again here as it was caught.
+    ledgr_test_expect_refusal("fold-sweeps-and-walk-forward", paste0("promote_marker_", marker),
+                              if (inherits(refusal$condition, "condition")) stop(refusal$condition) else refusal$condition)
     testthat::expect_identical(refusal$runs, 0L, label = marker)
   }
 })
@@ -146,13 +156,35 @@ testthat::test_that("promoting a candidate reruns it on the same calendar with t
   frozen <- ledgr_test_frozen("fold-sweeps-and-walk-forward", "surface-sweep-returns.csv")
   frozen <- frozen[frozen$candidate_id == "a", c("ts_utc", "equity")]
   rownames(frozen) <- NULL
-  testthat::expect_identical(canonical_rows(surface_sweep("promoted_equity"), frozen, "ts_utc"), frozen)
+  testthat::expect_identical(canonical_rows(surface_sweep("promoted")$equity, frozen, "ts_utc"), frozen)
+})
+
+testthat::test_that("the promoted candidate's run conserves cash, reconciles its fees and keeps every position equal to its lots", {
+  ledgr_test_claim("LCL-0631", block = "LTB-0631", rule = "contract-execution-accounting-events", kind = "invariant")
+  testthat::skip_if_not_installed("TTR")
+  testthat::expect_identical(ledgr_test_invariant_violations(surface_sweep("promoted"), 5000), character())
+})
+
+# The promoted run is a ledgr_run() of the surface witness with candidate a's
+# recorded execution seed (its k = 1 is the strategy's default). Review: it
+# runs again on unchanged and on halved bars.
+# ledgr-test-profile: review
+testthat::test_that("halving later bars changes nothing up to the cutoff in the promoted candidate's run", {
+  ledgr_test_claim("LCL-0632", block = "LTB-0632", rule = "contract-execution-decision-and-fill-contexts", kind = "invariant")
+  testthat::skip_if_not_installed("TTR")
+  candidates <- ledgr_test_frozen("fold-sweeps-and-walk-forward", "surface-sweep-candidates.csv")
+  promoted <- utils::modifyList(ledgr_test_references$surface_seeded,
+    list(run_id = "promoted-a", seed = as.integer(candidates$execution_seed[candidates$candidate_id == "a"])))
+  testthat::expect_identical(ledgr_test_lookahead_violations("promoted_a", as.POSIXct("2021-01-10", tz = "UTC"), def = promoted),
+                             character())
 })
 
 testthat::test_that("a spot_fifo sweep accounts multi-lot partial closes as the pin's compiled arm recorded them", {
   ledgr_test_claim("LCL-0624", block = "LTB-0624", rule = "contract-execution-compiled-accounting", kind = "reference")
   # The pin's s5_compiled_lots: the slice-4 bars (A, B, C on ten daily 16:00
-  # UTC bars from 2020-01-01), 10,000 cash and a ten-day plan.
+  # UTC bars from 2020-01-01), 10,000 cash and a ten-day plan. A sweep
+  # publishes no run tables and a durable spot_fifo run is refused, so the
+  # shared checkers have no run to read here.
   at <- as.POSIXct(paste(as.Date("2020-01-01") + 0:9, "16:00:00"), tz = "UTC")
   closes <- list(A = 30 + (1:10) / 4, B = 45 - (1:10) / 5, C = 12 + ((1:10) %% 3))
   bars <- do.call(rbind, lapply(names(closes), function(id) data.frame(ts_utc = at, instrument_id = id,
@@ -187,31 +219,48 @@ testthat::test_that("a spot_fifo sweep accounts multi-lot partial closes as the 
   }
 })
 
+# The pin's witness_walk_forward: qty 2 or 4 of A on the witness snapshot,
+# two explicit folds carried, seed 24. The session's folds and scores and
+# each test run's tables (with its configured opening cash), read before the
+# handles close; once per file.
+walk_forward <- local({
+  done <- NULL
+  function() {
+    if (is.null(done)) done <<- tryCatch({
+      snapshot <- ledgr::ledgr_snapshot_open(ledgr_test_fixture_copy("witness_daily"), "lw_witness")
+      on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+      strategy <- function(ctx, params) {
+        targets <- ctx$hold()
+        targets[["A"]] <- params$qty
+        targets
+      }
+      experiment <- ledgr::ledgr_experiment(snapshot, strategy, opening = ledgr::ledgr_opening(cash = 5000),
+                                            cost_model = ledgr::ledgr_cost_zero())
+      folds <- ledgr_fold_list(list(
+        ledgr::ledgr_fold("2021-01-04T00:00:00Z", "2021-01-07T00:00:00Z", "2021-01-08T00:00:00Z", "2021-01-11T00:00:00Z", fold_seq = 1L),
+        ledgr::ledgr_fold("2021-01-08T00:00:00Z", "2021-01-11T00:00:00Z", "2021-01-12T00:00:00Z", "2021-01-17T00:00:00Z", fold_seq = 2L)
+      ), constructor = list(type_id = "explicit"))
+      wf <- ledgr::ledgr_walk_forward(experiment,
+        grid = ledgr::ledgr_grid_named(small = list(strategy = list(qty = 2)), large = list(strategy = list(qty = 4))),
+        folds = folds, selection_rule = ledgr::ledgr_rule_argmax("sharpe_ratio"), seed = 24L)
+      on.exit(lapply(wf$test_runs, close), add = TRUE, after = FALSE)
+      list(folds = as.data.frame(wf$folds), scores = as.data.frame(wf$scores),
+           test_runs = lapply(wf$test_runs, function(bt) list(
+             fills = as.data.frame(ledgr::ledgr_results(bt, "fills")), ledger = as.data.frame(ledgr::ledgr_results(bt, "ledger")),
+             equity = as.data.frame(ledgr::ledgr_results(bt, "equity")), opening_cash = bt$config$opening$cash)))
+    }, error = identity)
+    completed(done, "the walk-forward session")
+  }
+})
+
+# Review profile: a walk-forward session runs a training sweep per fold and
+# a durable test run per fold.
 # ledgr-test-profile: review
 testthat::test_that("a carried walk-forward session selects, scores and runs its test windows as the pin recorded", {
   ledgr_test_claim("LCL-0625", block = "LTB-0625", rule = "contract-execution-walk-forward-folds", kind = "reference")
-  # Review profile: a walk-forward session runs a training sweep per fold and
-  # a durable test run per fold. The pin's witness_walk_forward.
-  snapshot <- ledgr::ledgr_snapshot_open(ledgr_test_fixture_copy("witness_daily"), "lw_witness")
-  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
-  strategy <- function(ctx, params) {
-    targets <- ctx$hold()
-    targets[["A"]] <- params$qty
-    targets
-  }
-  experiment <- ledgr::ledgr_experiment(snapshot, strategy, opening = ledgr::ledgr_opening(cash = 5000),
-                                        cost_model = ledgr::ledgr_cost_zero())
-  folds <- ledgr_fold_list(list(
-    ledgr::ledgr_fold("2021-01-04T00:00:00Z", "2021-01-07T00:00:00Z", "2021-01-08T00:00:00Z", "2021-01-11T00:00:00Z", fold_seq = 1L),
-    ledgr::ledgr_fold("2021-01-08T00:00:00Z", "2021-01-11T00:00:00Z", "2021-01-12T00:00:00Z", "2021-01-17T00:00:00Z", fold_seq = 2L)
-  ), constructor = list(type_id = "explicit"))
-  wf <- completed(tryCatch(ledgr::ledgr_walk_forward(experiment,
-    grid = ledgr::ledgr_grid_named(small = list(strategy = list(qty = 2)), large = list(strategy = list(qty = 4))),
-    folds = folds, selection_rule = ledgr::ledgr_rule_argmax("sharpe_ratio"), seed = 24L), error = identity),
-    "the walk-forward session")
-  on.exit(lapply(wf$test_runs, close), add = TRUE, after = FALSE)
+  wf <- walk_forward()
   per_fold <- function(what) do.call(rbind, lapply(seq_along(wf$test_runs), function(k) {
-    cbind(fold_seq = k, as.data.frame(ledgr::ledgr_results(wf$test_runs[[k]], what)))
+    cbind(fold_seq = k, wf$test_runs[[k]][[what]])
   }))
   tables <- list(
     list(wf$folds, "walk-forward-folds.csv", "fold_seq"),
@@ -221,5 +270,16 @@ testthat::test_that("a carried walk-forward session selects, scores and runs its
   for (t in tables) {
     frozen <- ledgr_test_frozen("fold-sweeps-and-walk-forward", t[[2L]])
     testthat::expect_identical(canonical_rows(t[[1L]], frozen, t[[3L]]), frozen, label = t[[2L]])
+  }
+})
+
+# Review profile: reads the walk-forward session above.
+# ledgr-test-profile: review
+testthat::test_that("each carried walk-forward test run conserves cash, reconciles its fees and keeps positions equal to its lots", {
+  ledgr_test_claim("LCL-0633", block = "LTB-0633", rule = "contract-execution-accounting-events", kind = "invariant")
+  wf <- walk_forward()
+  for (k in seq_along(wf$test_runs)) {
+    testthat::expect_identical(ledgr_test_invariant_violations(wf$test_runs[[k]], wf$test_runs[[k]]$opening_cash), character(),
+                               label = paste("fold", k))
   }
 })
