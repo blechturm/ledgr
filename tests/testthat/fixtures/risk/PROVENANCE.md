@@ -18,6 +18,7 @@ Selection: `tools/pin-reference/risk.R`. Source digests are committed in
 | risk-decisions.csv | gate/s2_sizing_combo.rds (`2f409dc4...4d2c`), run/run_diagnostics | All decision rows, projected to diagnostic sequence, timestamp, instrument, stage, pre/post-risk target and prior position. |
 | retaining-entry.csv | gate/s4_life_capacity_p1.rds, sweep/prefix_reads | First strategy read: timestamp and opening-event population only. |
 | retaining-refusal.csv | gate/s4_wrap_plan_p1.rds, sweep/sweep | Recorded capacity refusal class and literal message. |
+| retaining-at-room.csv | gate/s4_wrap_plan_p1_eq.rds, sweep/sweep | The same workload at its room: the recorded outcome is the strategy's own error after the appends, not the capacity refusal. |
 
 Inputs are reproduced in `risk_record_cases()` and the existing self-contained
 `costed_run` reference. Numeric module values are lossless base-R text

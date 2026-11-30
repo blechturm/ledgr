@@ -21,3 +21,5 @@ write(d[d$stage == "decision", ], "risk-decisions.csv")
 # wrapped one-instrument, three-pulse workload refuses four captured rows.
 write(pin_gate_table("s4_life_capacity_p1", "sweep", "prefix_reads", c("ts_utc", "events"))[1L, ], "retaining-entry.csv")
 write(pin_gate_table("s4_wrap_plan_p1", "sweep", "sweep", c("error_class", "error_msg")), "retaining-refusal.csv")
+# At its room (three incoming rows) the same workload captures them and reaches its strategy.
+write(pin_gate_table("s4_wrap_plan_p1_eq", "sweep", "sweep", c("error_class", "error_msg")), "retaining-at-room.csv")

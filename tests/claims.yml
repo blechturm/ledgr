@@ -5445,8 +5445,8 @@ claims:
     owner: "maintainer"
   - id: "LCL-0716"
     source: "contracts.md#contract-execution-event-staging"
-    scope: "The run store refuses a second publication of a stored event and a new event repeating a run's event sequence with the recorded class chain and message, and keeps no row of either"
-    oracle_class: "the pin's recorded refusals (fixtures/fold-publication/refusals.csv); the stored event IDs"
+    scope: "The run store refuses a second publication of a stored event and a new event repeating a run's event sequence with its own constraint condition (class duckdb_error; the message is the database engine's, not a ledgr literal), and keeps no row of either"
+    oracle_class: "the condition class; the stored event IDs"
     detecting_blocks: []
     promised_profile: "fast"
     owner: "maintainer"
@@ -5927,7 +5927,7 @@ claims:
     promised_profile: "fast"
     owner: "maintainer"
   - id: "LCL-0868"
-    source: "contracts.md#contract-strategy-outputs"
+    source: "contracts.md#contract-execution-decision-and-fill-contexts"
     scope: "Halving later sizing-notice bars preserves earlier decisions, fills, ledger rows and equity"
     oracle_class: "shared lookahead checker"
     detecting_blocks: []

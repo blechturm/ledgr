@@ -307,7 +307,7 @@ testthat::test_that("the availability reference runs conserve cash reconcile fee
 # the risk-mark stop as well as the valuation-horizon stop.
 # s4_state_context holds only cash: its equity cannot demonstrate that the
 # changed bars reached the run. The checker reports lookahead_reach alone;
-# this limitation awaits disposition in the response's Decisions section.
+# a run without exposure gets no lookahead check (integrator, after round 1).
 # ledgr-test-profile: review
 testthat::test_that("later prices leave earlier availability decisions fills ledger and equity unchanged", {
   ledgr_test_claim("LCL-0762", block = "LTB-0762", rule = "contract-execution-decision-and-fill-contexts", kind = "invariant")

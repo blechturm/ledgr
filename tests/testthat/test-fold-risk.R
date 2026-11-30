@@ -88,6 +88,13 @@ testthat::test_that("an events-capable handler with opaque closures refuses capt
   handler <- list(events = function() prefix, init_buffers = function(...) NULL, append_event_rows = function(...) NULL)
   execution <- list(run_id = "opaque", pulses_posix = prefix$ts_utc + 86400 * 0:2, event_seq_start = 2L,
     availability_provider = list(identity = function() list(declared_families = "lifetime")))
+  # At the room, the pin captured the three rows and reached the strategy
+  # (s4_wrap_plan_p1_eq: not the capacity refusal); the room counts the entry
+  # population, so the same three rows are accepted here.
+  at_room <- ledgr_test_frozen("risk", "retaining-at-room.csv")
+  testthat::expect_false(identical(at_room$error_class, frozen$error_class))
+  fresh <- ledgr:::ledgr_facts_run_state(execution, handler, "AAA", FALSE, length(execution$pulses_posix))
+  testthat::expect_no_error(ledgr:::ledgr_facts_capacity(fresh, 0L, 3L))
   state <- ledgr:::ledgr_facts_run_state(execution, handler, "AAA", FALSE, length(execution$pulses_posix))
   refused <- tryCatch(ledgr:::ledgr_facts_capacity(state, 0L, 4L), error = identity)
   testthat::expect_s3_class(refused, frozen$error_class)

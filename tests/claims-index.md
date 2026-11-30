@@ -3445,7 +3445,7 @@ Source: contracts.md#contract-execution-event-staging.
 
 ## LCL-0716 (fast; maintainer)
 
-The run store refuses a second publication of a stored event and a new event repeating a run's event sequence with the recorded class chain and message, and keeps no row of either
+The run store refuses a second publication of a stored event and a new event repeating a run's event sequence with its own constraint condition (class duckdb_error; the message is the database engine's, not a ledgr literal), and keeps no row of either
 Source: contracts.md#contract-execution-event-staging.
 
 - LTB-0716, test-fold-publication.R: the store refuses a second event with a run's event sequence and keeps no row of it (negative; contract-execution-event-staging)
@@ -3929,9 +3929,9 @@ Source: contracts.md#contract-strategy-outputs.
 ## LCL-0868 (review; maintainer)
 
 Halving later sizing-notice bars preserves earlier decisions, fills, ledger rows and equity
-Source: contracts.md#contract-strategy-outputs.
+Source: contracts.md#contract-execution-decision-and-fill-contexts.
 
-- LTB-0868, test-fold-strategy-outputs.R: halving later sizing bars changes no earlier decision, fill, ledger row or equity row (invariant; contract-strategy-outputs)
+- LTB-0868, test-fold-strategy-outputs.R: halving later sizing bars changes no earlier decision, fill, ledger row or equity row (invariant; contract-execution-decision-and-fill-contexts)
 
 ## LCL-0870 (fast; maintainer)
 

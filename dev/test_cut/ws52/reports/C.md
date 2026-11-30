@@ -214,10 +214,10 @@ target's rebuild must carry the assertion:
 ## Decisions not made within this brief
 
 1. **Messages.** Settled in round 1 by recording the pin's refusals
-   (LTB-0701, LTB-0714, LTB-0716, LTB-0722); every record equals the
+   (LTB-0701, LTB-0714, LTB-0722); every record equals the
    current product. The replay's "malformed metadata" case and the planner's
    per-fill refusals stay retained. LTB-0716's two duckdb constraint
-   messages are recorded as a test renders them (`cli.unicode` FALSE).
+   conditions are asserted by class only (integrator, after round 1).
 2. **Misclassed blocks.** Decoder, print, summary and fills-streaming are
    result readers. They were retained or moved to the accounting-replay
    file, not rebuilt as fold core. Whether they leave the fold layer is the

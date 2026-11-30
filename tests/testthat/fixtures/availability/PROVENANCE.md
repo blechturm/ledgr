@@ -64,6 +64,6 @@ economics:584 is retained for those assertions instead of claiming replacement.
 All seven odd-input runs have the shared invariant checker. Six also have
 the shared lookahead checker, with facts kept and only later bars halved.
 The all-cash s4_state_context run cannot satisfy the checker's equity-change
-reach guard at any cutoff; its measured limitation is recorded in D-response-1.md
-under Decisions. The old causality tests remain retained. The failed cleanup
+reach guard at any cutoff, so a run without exposure gets no lookahead check
+(integrator, after round 1). The old causality tests remain retained. The failed cleanup
 run is negative and has no lookahead pair.

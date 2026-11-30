@@ -188,6 +188,6 @@ testthat::test_that("the sizing reference conserves cash and fees and reconciles
 # A second durable run perturbs later bars for the shared lookahead checker.
 # ledgr-test-profile: review
 testthat::test_that("halving later sizing bars changes no earlier decision, fill, ledger row or equity row", {
-  ledgr_test_claim("LCL-0868", block = "LTB-0868", rule = "contract-strategy-outputs", kind = "invariant")
+  ledgr_test_claim("LCL-0868", block = "LTB-0868", rule = "contract-execution-decision-and-fill-contexts", kind = "invariant")
   testthat::expect_identical(ledgr_test_lookahead_violations("sizing_notice", as.POSIXct("2021-01-07", tz = "UTC")), character())
 })

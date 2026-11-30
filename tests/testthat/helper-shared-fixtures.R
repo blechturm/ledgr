@@ -175,7 +175,11 @@ ledgr_test_scenario_input <- function(def) {
 
 # One run of a scenario on a fresh copy of its fixture or of its own input,
 # or, with `halve_after`, on a snapshot of the same input with every bar after
-# that time halved (facts unchanged). Never cached.
+# that time halved (facts unchanged). Never cached. A scenario whose run is
+# not one ledgr_run() (a restart after a failed attempt, a carried
+# walk-forward test run) carries `execute = function(path, snapshot_id)`
+# returning the same four tables as ledgr_test_run_tables(); the lookahead
+# checker then replays that execution on the halved snapshot.
 ledgr_test_scenario_run <- function(def, halve_after = NULL) {
   input <- ledgr_test_scenario_input(def)
   if (is.null(halve_after) && !is.null(def$fixture)) {
@@ -191,6 +195,7 @@ ledgr_test_scenario_run <- function(def, halve_after = NULL) {
     ledgr::ledgr_snapshot_close(do.call(ledgr::ledgr_snapshot_from_df,
       c(list(bars, facts = facts, db_path = path, snapshot_id = input$snapshot_id), input$args)))
   }
+  if (is.function(def$execute)) return(def$execute(path, input$snapshot_id))
   ledgr_test_run_tables(path, def, input$snapshot_id)
 }
 
@@ -201,7 +206,7 @@ ledgr_test_scenario_run <- function(def, halve_after = NULL) {
 # environment) is refused here and runs uncached through
 # ledgr_test_scenario_run().
 ledgr_test_self_contained <- function(name, def) {
-  outside <- unlist(lapply(Filter(is.function, def[c("experiment", "bars", "facts")]), function(f) {
+  outside <- unlist(lapply(Filter(is.function, def[c("experiment", "bars", "facts", "execute")]), function(f) {
     Filter(function(global) {
       where <- environment(f)
       while (!identical(where, emptyenv()) && !exists(global, envir = where, inherits = FALSE)) where <- parent.env(where)
@@ -224,7 +229,7 @@ ledgr_test_scenario_key <- function(def) {
   input <- ledgr_test_scenario_input(def)
   ns <- asNamespace("ledgr")
   code <- lapply(mget(sort(ls(ns, all.names = TRUE)), envir = ns), function(x) if (is.function(x)) body(x))
-  rlang::hash(list(deparse(def$experiment), def$run_id, def$seed, input$snapshot_id, input$bars(),
+  rlang::hash(list(deparse(def$experiment), deparse(def$execute), def$run_id, def$seed, input$snapshot_id, input$bars(),
                    if (is.null(input$facts)) NULL else input$facts(), input$args,
                    Sys.getenv("LEDGR_INTERNAL_DEBUG"), get0(".ledgr_debug", ns), code))
 }
