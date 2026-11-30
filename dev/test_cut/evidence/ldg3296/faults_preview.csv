@@ -2,35 +2,35 @@
 "clean","a cost chain resolves each fill's price and fee as the pin recorded them","pass",FALSE,FALSE,NA
 "clean","a costed run publishes the fills, ledger and equity the pin recorded","pass",FALSE,FALSE,NA
 "clean","a costed run conserves cash, reconciles its fees and keeps positions equal to their lots","pass",FALSE,FALSE,NA
-"clean","halving every bar after a cutoff changes no fill, ledger row or equity row up to it","pass",FALSE,FALSE,NA
+"clean","halving every bar after a cutoff changes no decision, fill, ledger row or equity row up to it","pass",FALSE,FALSE,NA
 "clean","the lot kernel replays the pin's recorded streams row for row","pass",FALSE,FALSE,NA
 "clean","an earlier fill's non-finite cash delta refuses before a later fill's lot overflow","pass",FALSE,FALSE,NA
 "clean","a fill whose lot accounting overflows refuses as invalid fill input before any later delta check","pass",FALSE,FALSE,NA
 "cost_fees_presummed","a cost chain resolves each fill's price and fee as the pin recorded them","fail",TRUE,FALSE,"assertion"
 "cost_fees_presummed","a costed run publishes the fills, ledger and equity the pin recorded","pass",TRUE,FALSE,""
 "cost_fees_presummed","a costed run conserves cash, reconciles its fees and keeps positions equal to their lots","pass",FALSE,FALSE,""
-"cost_fees_presummed","halving every bar after a cutoff changes no fill, ledger row or equity row up to it","pass",TRUE,FALSE,""
+"cost_fees_presummed","halving every bar after a cutoff changes no decision, fill, ledger row or equity row up to it","pass",TRUE,FALSE,""
 "cost_fees_presummed","the lot kernel replays the pin's recorded streams row for row","pass",FALSE,FALSE,""
 "cost_fees_presummed","an earlier fill's non-finite cash delta refuses before a later fill's lot overflow","pass",TRUE,FALSE,""
 "cost_fees_presummed","a fill whose lot accounting overflows refuses as invalid fill input before any later delta check","pass",TRUE,FALSE,""
 "cost_notional_reassociated","a cost chain resolves each fill's price and fee as the pin recorded them","fail",TRUE,FALSE,"assertion"
 "cost_notional_reassociated","a costed run publishes the fills, ledger and equity the pin recorded","pass",TRUE,FALSE,""
 "cost_notional_reassociated","a costed run conserves cash, reconciles its fees and keeps positions equal to their lots","pass",FALSE,FALSE,""
-"cost_notional_reassociated","halving every bar after a cutoff changes no fill, ledger row or equity row up to it","pass",TRUE,FALSE,""
+"cost_notional_reassociated","halving every bar after a cutoff changes no decision, fill, ledger row or equity row up to it","pass",TRUE,FALSE,""
 "cost_notional_reassociated","the lot kernel replays the pin's recorded streams row for row","pass",FALSE,FALSE,""
 "cost_notional_reassociated","an earlier fill's non-finite cash delta refuses before a later fill's lot overflow","pass",FALSE,FALSE,""
 "cost_notional_reassociated","a fill whose lot accounting overflows refuses as invalid fill input before any later delta check","pass",FALSE,FALSE,""
 "ordered_total_by_sum","a cost chain resolves each fill's price and fee as the pin recorded them","pass",FALSE,FALSE,""
 "ordered_total_by_sum","a costed run publishes the fills, ledger and equity the pin recorded","pass",TRUE,FALSE,""
 "ordered_total_by_sum","a costed run conserves cash, reconciles its fees and keeps positions equal to their lots","pass",FALSE,FALSE,""
-"ordered_total_by_sum","halving every bar after a cutoff changes no fill, ledger row or equity row up to it","pass",TRUE,FALSE,""
+"ordered_total_by_sum","halving every bar after a cutoff changes no decision, fill, ledger row or equity row up to it","pass",TRUE,FALSE,""
 "ordered_total_by_sum","the lot kernel replays the pin's recorded streams row for row","fail",TRUE,FALSE,"assertion"
 "ordered_total_by_sum","an earlier fill's non-finite cash delta refuses before a later fill's lot overflow","pass",TRUE,FALSE,""
 "ordered_total_by_sum","a fill whose lot accounting overflows refuses as invalid fill input before any later delta check","pass",TRUE,FALSE,""
 "ovf_earlier_rows_skipped","a cost chain resolves each fill's price and fee as the pin recorded them","pass",FALSE,FALSE,""
 "ovf_earlier_rows_skipped","a costed run publishes the fills, ledger and equity the pin recorded","pass",FALSE,FALSE,""
 "ovf_earlier_rows_skipped","a costed run conserves cash, reconciles its fees and keeps positions equal to their lots","pass",FALSE,FALSE,""
-"ovf_earlier_rows_skipped","halving every bar after a cutoff changes no fill, ledger row or equity row up to it","pass",FALSE,FALSE,""
+"ovf_earlier_rows_skipped","halving every bar after a cutoff changes no decision, fill, ledger row or equity row up to it","pass",FALSE,FALSE,""
 "ovf_earlier_rows_skipped","the lot kernel replays the pin's recorded streams row for row","pass",FALSE,FALSE,""
 "ovf_earlier_rows_skipped","an earlier fill's non-finite cash delta refuses before a later fill's lot overflow","fail",TRUE,FALSE,"assertion"
 "ovf_earlier_rows_skipped","a fill whose lot accounting overflows refuses as invalid fill input before any later delta check","pass",TRUE,FALSE,""

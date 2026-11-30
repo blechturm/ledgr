@@ -167,6 +167,42 @@ extractor or the one-off scripts, and demonstrated above:
 7. **Extractor.** It wrote files before its later digest checks. It now
    writes only after every check passes.
 
+## Verification (on 856f66f4)
+
+All runs used the real profile runner (`tools/run-test-profile.R`, which
+`load_all`s the worktree) on 2026-11-30, serially. They ran on the Balanced
+power plan, so the times are not timing records. Records are in `verify/`:
+per run its summary and its census, one row per block with its status.
+
+| Run | Blocks | Failed | Skipped | Records |
+| --- | --- | --- | --- | --- |
+| fast, ordinary, debug off | 655 | 0 | 0 | `fast_d0_*` |
+| fast, ordinary, debug on | 655 | 0 | 0 | `fast_d1_*` |
+| review, ordinary, debug off | 540 | 0 | 3 (`ledgr_snapshot_from_yahoo` without quantmod; two debug-only `test-ws4a-carrier.R` blocks) | `review_d0_*` |
+| review, ordinary, debug on | 540 | 0 | 1 (without quantmod) | `review_d1_*` |
+| fast, isolated CRAN mode, debug off | 655 | 1 error | 2 (no TTR, no mirai) | `cran_census.csv` |
+
+- **The fast profile** holds 647 earlier blocks, the 7 new fold-accounting
+  blocks and the new claims-view block.
+- **Timing of the debug-on runs.** They started after the round-1
+  corrections were written and committed. The debug-off runs were rerun on
+  `856f66f4`, because the first debug-off review run was refused as stale:
+  its claims index was regenerated while it ran.
+- **CRAN mode.** The isolated library was prepared by
+  `tools/prepare-cran-test-library.R`, and the read-only working directory
+  was R's own library. The runner found the claims index current, and the 7
+  fold-accounting blocks and the claims-view block pass. The one error is
+  older than this cut:
+  - `test-feature-adapters.R:52`, "[Cut 24 adapters] certification outcomes
+    equal the cut base on every witness" (LDG-3259, 2026-11-25), builds TTR
+    indicators without skipping when TTR, a suggested package, is absent.
+  - It fails in any isolated CRAN run.
+  - Routed to LDG-3298, which converts or prunes that file: the block needs
+    `testthat::skip_if_not_installed("TTR")`, a setup change with this
+    stated reason.
+- **The fault preview** (`faults_preview.csv`) was rerun on `856f66f4` with
+  the same outcome as before.
+
 ## Commands
 
 From a neutral working directory (`R` is `C:/Program Files/R/R-4.6.1/bin/x64/Rscript.exe`,
