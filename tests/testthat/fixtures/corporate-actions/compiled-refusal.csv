@@ -1,0 +1,2 @@
+"class","message"
+"ledgr_compiled_spot_fifo_unavailable/ledgr_invalid_fold_execution","Compiled spot-FIFO cannot execute pulse-plan economic event kind(s): CASHFLOW. Canonical R is required for every non-FILL economic event."
