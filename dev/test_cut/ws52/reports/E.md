@@ -7,14 +7,14 @@ State after the review round 1 fix pass (`reviews/E-review-1.md`,
 
 | File | Blocks | Claims | Lines |
 | --- | --- | --- | --- |
-| `tests/testthat/test-fold-finalisation.R` | 16 (`LTB-0800` to `LTB-0814`, `LTB-0824`; 3 fast, 13 review) | `LCL-0800` to `LCL-0814`, `LCL-0824` | 627 |
+| `tests/testthat/test-fold-finalisation.R` | 17 (`LTB-0800` to `LTB-0814`, `LTB-0824`, `LTB-0827`; 3 fast, 14 review) | `LCL-0800` to `LCL-0814`, `LCL-0824`, `LCL-0827` | 672 |
 | `tests/testthat/test-fold-corporate-actions.R` | 12 (`LTB-0815` to `LTB-0823`, `LTB-0825`, `LTB-0826`; 2 fast, 10 review) | `LCL-0815` to `LCL-0823`, `LCL-0825`, `LCL-0826` | 429 |
-| `tools/pin-reference/finalisation.R`, `corporate-actions.R` | | | 55, 41 |
+| `tools/pin-reference/finalisation.R`, `corporate-actions.R` | | | 64, 41 |
 | `dev/test_cut/pin_refusals/finalisation.R`, `corporate-actions.R` (+ `.digest.csv`) | 8 and 7 refusal cases | | 86, 20 |
-| `tests/testthat/fixtures/finalisation/` | 9 CSV files, 148,998 bytes, `PROVENANCE.md` | | |
+| `tests/testthat/fixtures/finalisation/` | 10 CSV files, 149,530 bytes, `PROVENANCE.md` | | |
 | `tests/testthat/fixtures/corporate-actions/` | 8 CSV files in use, `PROVENANCE.md` (`compiled-refusal.csv` is stale, see Decisions) | | |
 | `tests/testthat/helper-shared-fixtures.R` | one fixture appended (`witness_daily`) | | +10 |
-| `tests/claims.yml` | 27 claims below "Converted claims" | | |
+| `tests/claims.yml` | 28 claims below "Converted claims" | | |
 | `dev/test_cut/ws52/mapping/finalisation.csv`, `corporate-actions.csv` | 32 and 23 rows | | |
 | `dev/test_cut/ws52/preview/finalisation.csv`, `corporate-actions.csv` | | | |
 
@@ -54,10 +54,10 @@ measured while other bundles ran): finalisation 81 s (debug 0) and 89 s
 
 Clean runs pass in every condition used (d0/b8, d0/b65536, d1/b1, d1/b65536).
 
-- Finalisation: 25 of 27 detected, as before. Owned missed faults
+- Finalisation: 26 of 27 detected. Owned missed faults
   `blocked_group_partial_disposal` (LTB-0801), `transition_groups_interleaved`
   (LTB-0805) and `zero_pulse_completion` (LTB-0811) detected;
-  `lifetime_capture_population_dropped` not detected (Decisions 1). Not
+  `lifetime_capture_population_dropped` (LTB-0827, round 2, d0 and d1) detected. Not
   detected: `raw_notice_with_evidence` (still detected by the retained
   LTB-0205). The lookahead block LTB-0824 detects 13 faults.
 - Corporate actions: 19 of 21, as before, including the owned
@@ -87,22 +87,15 @@ review). LTB-0472 is replaced by LTB-0823.
 
 ## Decisions I could not make within the brief
 
-1. `lifetime_capture_population_dropped` has no witness on the current
-   product: the pin's case `s4_life_capacity_p1` lowered both the handler's
-   room and the loop's own fill limit; the current fold's limit is a local
-   (`max_events`, R/fold-loop.R:86-88) with no seam, and a real run cannot
-   reach it with lifetime events alone. Probe and detail in
-   `reviews/E-response-1.md` (E13). A witness needs a product seam or a
-   module-level test of `ledgr_facts_run_state()` with no pin oracle.
-2. `tests/testthat/fixtures/corporate-actions/compiled-refusal.csv` is no
+1. `tests/testthat/fixtures/corporate-actions/compiled-refusal.csv` is no
    longer selected (LTB-0822 reads fold-entry's one extraction); I did not
    delete it. LTB-0822 checks a subset of what fold-entry's block checks on
    the same record; the integrator may drop it.
-3. Other bundles extract tables of my workloads again: fold-carrier selects
+2. Other bundles extract tables of my workloads again: fold-carrier selects
    ledger projections of `s3_stop_refuse`, `s4_terminal_refuse`,
    `s4_dividend_mixed` and `s4_cash_overflow`; availability selects
    `s3_stop_refuse` (bundle D drops its copy). Under decision 4 one of each
    pair reads the other's file.
-4. The pin refusal digests are of the working files, which this checkout
+3. The pin refusal digests are of the working files, which this checkout
    writes with CRLF (`core.autocrlf=true`). A checkout with other line
    endings fails the extractor's case-file digest check for every topic.

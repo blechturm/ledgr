@@ -5737,6 +5737,13 @@ claims:
     detecting_blocks: []
     promised_profile: "review"
     owner: "maintainer"
+  - id: "LCL-0827"
+    source: "contracts.md#contract-execution-event-staging"
+    scope: "A run with lifetime facts and no corporate-action plan counts its held fills, with its entry events, against the capture budget: with the budget lowered to 2 events the session-4 terminal disposition refuses with ledgr_event_buffer_capacity_exceeded, and at 3 it is accepted and the strategy is reached, exactly as the pin recorded s4_life_capacity_p1_run and its control"
+    oracle_class: "the pin's recorded candidate rows (fixtures/finalisation/life-capacity.csv)"
+    detecting_blocks: []
+    promised_profile: "review"
+    owner: "maintainer"
   - id: "LCL-0653"
     source: "contracts.md#contract-context-feature-resolution"
     scope: "A context owns its alias resolver and returned feature columns; another binding and edits cannot mutate earlier reads"

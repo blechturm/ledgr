@@ -53,3 +53,12 @@ write(do.call(rbind, lapply(c("aligned", "reordered"), function(case) {
 # carries: the pin's own conditions, recorded by dev/test_cut/pin_refusals/
 # capture.R from the cases in dev/test_cut/pin_refusals/finalisation.R.
 write(pin_refusals("finalisation"), "refusals.csv")
+
+# 4. The lifetime-only capture budget: gate workloads s4_life_capacity_p1_run
+# (budget 2) and s4_life_capacity_p1_ok_run (budget 3, the adjacent control)
+# of loop_workloads_slice4.R, each a one-candidate sweep with no
+# corporate-action plan: the candidate row's status, error class and message.
+write(do.call(rbind, lapply(c("s4_life_capacity_p1_run", "s4_life_capacity_p1_ok_run"), function(w) {
+  data.frame(workload = w, pin_gate_table(w, "sweep", "sweep", c("candidate_id", "status", "error_class", "error_msg")),
+             stringsAsFactors = FALSE)
+})), "life-capacity.csv")

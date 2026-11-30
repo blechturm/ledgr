@@ -50,6 +50,8 @@ and `_slice5.R`, each from `gate/<workload>.rds` (sha256 of the file):
 | `s5_restart_opening` | `aea7ab20...31f1` | attempt1 (the failed first invocation), run (the rerun) |
 | `s5_reopen_incomplete` | `8f00729f...4726` | attempt1 (the INCOMPLETE run), run (its repeat) |
 | `witness_zero_pulses` | `7057faec...88c6` | run |
+| `s4_life_capacity_p1_run` | `6ae2726e...3283` | sweep (budget 2) |
+| `s4_life_capacity_p1_ok_run` | `d785dfcf...f3f6` | sweep (budget 3, the control) |
 
 ## Files
 
@@ -64,6 +66,7 @@ and `_slice5.R`, each from `gate/<workload>.rds` (sha256 of the file):
 | `conditions.csv` | `run_conditions` | Columns `run_id`, `kind`, `class`, `message`: the condition that ended `s3_frozen_increase` and the first invocation of `s5_restart_opening`. |
 | `zero-pulses.csv` | `zero_pulses_aligned`, `zero_pulses_reordered` of `witness_zero_pulses` | Both tables, with a `case` column: the fold called on its own validated execution spec with no pulses, on the fold's state axis and on a reordered one; each returned field's `rlang::hash()`, the handler's diagnostic count and whether it holds completion evidence. |
 | `refusals.csv` | `finalisation.rds` of the pin's refusal record (below) | Every case: its `id`, the condition's class chain joined by `/` and its message, as `ledgr_test_condition()` makes them. |
+| `life-capacity.csv` | `sweep` of `s4_life_capacity_p1_run` and `s4_life_capacity_p1_ok_run` (path `sweep`) | Columns `candidate_id`, `status`, `error_class`, `error_msg` of the one candidate row, with a `workload` column: the capacity refusal at budget 2 and the strategy reached at budget 3. The test lowers the capture budget (`ledgr_facts_run_state()`'s `max_events`) and the handler's room to the same k, as the pin lowered its room; `o1_final/check_d0.csv` and `check_d1.csv` record both `sweep` tables IDENTICAL (only the unselected `sweep_attrs` are ACCEPTED). |
 
 The test scenarios repeat the recorded inputs:
 
