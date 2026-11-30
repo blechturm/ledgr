@@ -133,15 +133,15 @@ ok <- c(ok, report("reference comparison, unchanged", if (identical(current, fro
                if (identical(current, changed)) character() else c(differs = ""), "differs"))
 
 # The extractor writes nothing when its last source (the lot streams) fails its digest.
-out <- tempfile("extract-out"); dir.create(out)
+out <- tempfile("extract-out"); dir.create(file.path(out, "fold-accounting"), recursive = TRUE)
 fixtures <- file.path(repo, "tests", "testthat", "fixtures", "fold-accounting")
-invisible(file.copy(list.files(fixtures, "[.]csv$", full.names = TRUE), out))
-before <- tools::md5sum(list.files(out, full.names = TRUE))
+invisible(file.copy(list.files(fixtures, "[.]csv$", full.names = TRUE), file.path(out, "fold-accounting")))
+before <- tools::md5sum(list.files(out, full.names = TRUE, recursive = TRUE))
 bad <- tempfile("fifo-bad"); dir.create(bad); saveRDS(list(streams = list()), file.path(bad, "fifo_pin_live.rds"))
 status <- suppressWarnings(system2(file.path(R.home("bin"), "Rscript"),
   c("--vanilla", file.path(repo, "tools", "extract-pin-reference.R"), paste0("--pin=", arg("pin")), paste0("--fifo=", bad),
     paste0("--out=", out)), stdout = TRUE, stderr = TRUE))
-unchanged <- identical(tools::md5sum(list.files(out, full.names = TRUE)), before)
+unchanged <- identical(tools::md5sum(list.files(out, full.names = TRUE, recursive = TRUE)), before)
 ok <- c(ok, !is.null(attr(status, "status")) && unchanged)
 say("%s extractor with a bad lot-stream record: refused (%s); output directory unchanged: %s",
     if (tail(ok, 1L)) "OK  " else "FAIL", paste(grep("digest", status, value = TRUE), collapse = " "), unchanged)
