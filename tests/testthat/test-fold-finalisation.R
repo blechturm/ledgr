@@ -581,6 +581,51 @@ testthat::test_that("reconstruction rebuilds a declared-session run whose member
     testthat::expect_identical(fin_canonical(rebuilt, names(frozen)), frozen, label = name)
   }
 })
+# The pin's lifetime-only capacity witness (s4_life_capacity_p1_run and its
+# control _ok_run, dev/lean_core/parity/loop_workloads_slice4.R): A (10 held)
+# ends its lifetime on session 4 with no corporate-action plan, B is bought on
+# sessions 1 and 2, and the strategy fails if called on session 4. The pin
+# lowered the room to k events; here the capture budget
+# (ledgr_facts_run_state()'s max_events) and the handler's room are lowered
+# to k. Held fills count against the budget, so the session-4 disposition is
+# refused at k = 2 and accepted at k = 3, where the strategy's own error ends
+# the candidate. Both candidates fail, so there is no run to check for
+# lookahead. Two one-candidate sweeps on one snapshot (0.75 s warm).
+# ledgr-test-profile: review
+testthat::test_that("a lifetime-only run counts its held fills against the capture budget, so a terminal disposition over it refuses", {
+  ledgr_test_claim("LCL-0827", block = "LTB-0827", rule = "contract-execution-event-staging", kind = "negative",
+                   faults = "lifetime_capture_population_dropped")
+  snapshot <- ledgr_snapshot_open(fin_snapshot("s4_life_capacity_p1_run", fin_closes("facts"),
+    ledgr_facts(fin_sessions(10L), fin_life("A", 4L))), "s4_life_capacity_p1_run")
+  on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
+  strategy <- function(ctx, params) {
+    t <- ctx$hold()
+    if (ctx$ts_utc == "2020-01-01T16:00:00Z") t[["B"]] <- 1
+    if (ctx$ts_utc == "2020-01-02T16:00:00Z") t[["B"]] <- 2
+    if (ctx$ts_utc == "2020-01-04T16:00:00Z") stop("lean witness: terminal pulse strategy reached")
+    t
+  }
+  experiment <- fin_experiment(strategy, positions = c(A = 10), cost_basis = c(A = 10))(snapshot)
+  run_state <- ledgr_facts_run_state
+  envelope <- ledgr_fold_envelope
+  candidate <- function(workload, k) {
+    sweep <- testthat::with_mocked_bindings(
+      ledgr_sweep(experiment, ledgr_grid_named(a = list(strategy = list(k = 1L))), seed = 17L, workers = 1L,
+                  retain = ledgr_sweep_retention(returns = "completed", trades = "closed")),
+      ledgr_facts_run_state = function(execution, handler, ids, marked, max_events, ...) {
+        run_state(execution, handler, ids, marked, k, ...)
+      },
+      ledgr_fold_envelope = function(execution, output_handler) {
+        init <- output_handler$init_buffers
+        output_handler$init_buffers <- function(max_events) init(k)
+        envelope(execution, output_handler)
+      })
+    row <- as.data.frame(sweep)[, c("candidate_id", "status", "error_class", "error_msg")]
+    data.frame(workload = workload, fin_canonical(row, names(row)))
+  }
+  got <- rbind(candidate("s4_life_capacity_p1_run", 2L), candidate("s4_life_capacity_p1_ok_run", 3L))
+  testthat::expect_identical(got, ledgr_test_frozen("finalisation", "life-capacity.csv"))
+})
 # A reference run as a lookahead scenario with its own input: the workload's
 # bars, facts and experiment, run ID and seed. The restart workload first
 # fails its attempt, so the run checked is the rerun; the reopen workload

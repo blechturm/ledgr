@@ -115,3 +115,31 @@ file helpers and are not self-contained references.
    worktree checks out CRLF (`core.autocrlf=true`, `* text=auto`), so I wrote my case files CRLF before
    capturing. A checkout with LF endings would fail every topic's case-file digest check.
 5. No pin record differs from the current product: every recorded refusal matched class chain and message.
+
+## E13 (round 2)
+
+Fixed; the round-1 dispute is withdrawn. The re-reviewer is right: `ledgr_facts_run_state()`'s `max_events`
+argument (R/fold-facts.R:62) is the capture budget, so no new product seam is needed. My round-1 probe lowered
+only the handler's room, which this check never reads.
+
+- New block `LTB-0827` / claim `LCL-0827` (contract-execution-event-staging, review profile: two one-candidate
+  sweeps, 0.75 s warm, too slow for the fast lane) in `tests/testthat/test-fold-finalisation.R`, declaring
+  `lifetime_capture_population_dropped`. It rebuilds the pin's `s4_life_capacity_p1_run` input (A held 10, its
+  lifetime ending on session 4 with no corporate-action plan, B bought on sessions 1 and 2, the strategy failing
+  if called on session 4). Under `with_mocked_bindings()` it lowers the capture budget (`max_events` of
+  `ledgr_facts_run_state()`) and the handler's room to k, and runs it at k = 2 and at the k = 3 control.
+- Oracle: the pin's recorded candidate rows (`candidate_id`, `status`, `error_class`, `error_msg`) of
+  `s4_life_capacity_p1_run` and `s4_life_capacity_p1_ok_run`. They go through the verified extractor
+  (`tools/pin-reference/finalisation.R` section 4, `fixtures/finalisation/life-capacity.csv`, PROVENANCE
+  updated). Both `sweep` tables are IDENTICAL in `o1_final/check_d0.csv` and `check_d1.csv`. The values are:
+  `ledgr_event_buffer_capacity_exceeded` with "Ledger event buffer exceeded the run's maximum event capacity."
+  at k = 2, and the session-4 `ledgr_strategy_error` at k = 3. The comparison is exact on canonical text.
+- Fault preview (`preview/finalisation.csv`), clean first, file `test-fold-finalisation.R`:
+  - Clean runs pass, 17 blocks, at d0/b65536 (registered) and d1/b65536.
+  - `lifetime_capture_population_dropped` fails LTB-0827 by assertion at d0/b65536 and at d1/b65536, with the
+    site reached.
+  - The other faults' rows are from the round-1 run, before LTB-0827 existed.
+  - Finalisation now detects 26 of 27 faults.
+- Mapping: the LTB-0162 retain row (the block where the missed fault was placed) names LTB-0827 as its
+  detector. The report and claims are updated; `tools/generate-claims-index.R` passes.
+- Decisions 1 above is withdrawn.
