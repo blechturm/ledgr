@@ -1,0 +1,1370 @@
+"file","title","status","seconds"
+"test-acceptance-v0.1.0.R","AT1: schema initialization creates required tables","pass",0.192726850509644
+"test-acceptance-v0.1.0.R","AT2: run registration stores hashes and reaches DONE","pass",2.21484684944153
+"test-acceptance-v0.1.0.R","AT3: deterministic replay produces identical outputs (excluding run_id/event_id)","pass",2.57505583763123
+"test-acceptance-v0.1.0.R","AT5/AT6/AT7: ledger-derived state satisfies accounting identities and monotone time","pass",1.08047008514404
+"test-acceptance-v0.1.0.R","AT8: restart replaces attempt output and matches a clean run","pass",2.69344997406006
+"test-acceptance-v0.1.0.R","the final-pulse policy records a diagnostic and no fill","pass",0.985229969024658
+"test-acceptance-v0.1.0.R","AT12: raw bars configs fail before fold and OHLC violations fail at snapshot seal","pass",0.102202177047729
+"test-acceptance-v0.1.1.R","AT1: Snapshot create","pass",0.097088098526001
+"test-acceptance-v0.1.1.R","AT2: bars CSV format contract: rounding and missing column failure","pass",0.287578105926514
+"test-acceptance-v0.1.1.R","AT3: instruments are generated from the bars when no instruments file is given","pass",0.25937819480896
+"test-acceptance-v0.1.1.R","AT4: Seal computes/stores snapshot_hash; instrument metadata differences change hash","pass",0.234480142593384
+"test-acceptance-v0.1.1.R","AT5: Seal is atomic (forced hash failure -> FAILED, no partial hash)","pass",0.191086053848267
+"test-acceptance-v0.1.1.R","AT7: Tamper detection on load (runner)","pass",0.582048892974854
+"test-acceptance-v0.1.1.R","AT8: Subset universe allowed","pass",0.880698919296265
+"test-acceptance-v0.1.1.R","AT9: Per-instrument coverage validation fails on ragged coverage","pass",0.513702154159546
+"test-acceptance-v0.1.1.R","AT10: Snapshot discovery APIs (list + info)","pass",0.0896091461181641
+"test-acceptance-v0.1.1.R","AT11: Empty snapshot seal fails","pass",0.0832669734954834
+"test-acceptance-v0.1.1.R","AT12: UTF-8 BOM tolerated","pass",0.256806135177612
+"test-accounting-consistency.R","equity curve state is reconstructed from ledger fills","pass",1.23626708984375
+"test-accounting-consistency.R","[LTB-0004] reversal fee projection conserves source economics in both directions","pass",0.26382303237915
+"test-accounting-consistency.R","the stored fills reader splits leg fees with the fold's rule","pass",0.998931884765625
+"test-accounting-core-consolidation.R","[LTB-0019] flat lot carrier preserves independent FIFO arithmetic","pass",0.186759948730469
+"test-accounting-core-consolidation.R","[LTB-0020] one preparer gives memory and table sources one block","pass",0.0389759540557861
+"test-accounting-core-consolidation.R","[LTB-0021] chunked reader is identical across its fetch boundary","pass",9.37448596954346
+"test-accounting-core-consolidation.R","[LTB-0022] depth scaling detector rejects a write-path rescan","pass",12.7572999000549
+"test-accounting-reader-convergence.R","[LTB-0551] accounting readers converge on one typed replay","pass",0.055325984954834
+"test-active-alias-runtime.R","ledgr_run resolves active aliases from feature_params","pass",0.755571126937866
+"test-active-alias-runtime.R","unmapped feature IDs remain available by registered ID","pass",0.726336002349854
+"test-active-alias-runtime.R","sweeps keep feature params separate from strategy params","pass",0.583345174789429
+"test-active-alias-runtime.R","parameterized active-alias bundle sweeps resolve concrete outputs","pass",0.554647922515869
+"test-active-alias-runtime.R","feature factories reject separate feature grids","pass",0.440613985061646
+"test-active-alias-runtime.R","promotion replays active alias feature params","pass",1.03679990768433
+"test-active-alias-runtime.R","alias maps affect config identity independently of feature set identity","pass",0.495664834976196
+"test-active-alias-runtime.R","active alias identity is order- and parameter-stable at the right layers","pass",0.840983867645264
+"test-api-exports.R","exported API surface is locked","pass",0.0868079662322998
+"test-availability-causality.R","provider resolves facts only after effective and knowledge time","pass",1.08408904075623
+"test-availability-causality.R","future facts change identity without rewriting prior context","pass",2.06154894828796
+"test-availability-diagnostic-production.R","the production diagnostic path defaults to one typed block","pass",0.0293929576873779
+"test-availability-diagnostic-production.R","typed diagnostic blocks split across injected chunks","pass",0.0727269649505615
+"test-availability-diagnostic-production.R","a production block chunk remains available when its append fails","pass",0.0262830257415771
+"test-availability-economics.R","execution facts resolve at the declared next opening","pass",3.77819800376892
+"test-availability-economics.R","lifetime restrictions also resolve at the declared opening","pass",0.871287822723389
+"test-availability-economics.R","the terminal availability decision has no execution opportunity","pass",0.888375043869019
+"test-availability-economics.R","availability target rules and post-risk closure fail closed","pass",0.0259828567504883
+"test-availability-economics.R","active rebalance preserves held nonmembers and reserves exposure","pass",0.0133731365203857
+"test-availability-economics.R","affordability credits accepted reductions before purchases","pass",0.0276579856872559
+"test-availability-economics.R","availability short guard runs after explicit long-only risk","pass",1.3633599281311
+"test-availability-economics.R","existing short holdings may hold or consume cash to cover","pass",0.00755691528320312
+"test-availability-economics.R","new positive exposure without a risk mark stops before fills","pass",0.871306896209717
+"test-availability-economics.R","stale valuation marks feed max-weight without pricing execution","pass",1.03750491142273
+"test-availability-economics.R","venue sessions age marks across a whole-feed outage","pass",0.897650003433228
+"test-availability-economics.R","current-mark-only valuation stops on the first missing session","pass",0.90394115447998
+"test-availability-economics.R","an unlabeled known-inactive holding stops before it can freeze","pass",0.954365015029907
+"test-availability-economics.R","valuation exhaustion commits an incomplete direct-run prefix","pass",1.04885911941528
+"test-availability-economics.R","terminal assertions stop without fabricated settlement","pass",0.942430973052979
+"test-availability-economics.R","affected exposure is gross and missing references fail closed","pass",0.0264859199523926
+"test-availability-economics.R","a rejected sale never funds an unrelated purchase","pass",0.915340900421143
+"test-availability-economics.R","a blocked exit executes only after a new zero target","pass",0.962538957595825
+"test-availability-economics.R","execution diagnostics retain ordered gate reasons","pass",0.910336017608643
+"test-availability-economics.R","execution-time membership changes are diagnostic only","pass",0.950525045394897
+"test-availability-economics.R","decision traces replace a failed attempt on fresh restart","pass",1.41363000869751
+"test-availability-economics.R","unexpected fold errors roll back economics and retain error diagnostics","pass",0.81014609336853
+"test-availability-economics.R","[LTB-0282] availability exception stages retain baseline labels","fail",0.388573169708252
+"test-availability-economics.R","prepared valuation and linear event growth coexist in one eventful fold","fail",0.517187118530273
+"test-availability-execution-timing.R","fill results expose derived recording-pulse alignment","pass",1.41326117515564
+"test-availability-execution-timing.R","[LTB-0559] recording-pulse derivation is vectorized and exact","pass",0.025378942489624
+"test-availability-execution-timing.R","timing version enters active identity and stays absent from dense config","pass",2.32707595825195
+"test-availability-execution-timing.R","unknown timing evidence is never promoted to version two","pass",0.0126519203186035
+"test-availability-fact-scaling.R","[LTB-0145] session construction preserves civil-time semantics","pass",0.182503938674927
+"test-availability-fact-scaling.R","[LTB-0146] membership resolution preserves set precedence","pass",0.0266058444976807
+"test-availability-fact-scaling.R","[LTB-0147] membership rows are indexed once","pass",0.0177059173583984
+"test-availability-fact-scaling.R","[LTB-0148] vector sessions preserve snapshot identity","pass",0.682155132293701
+"test-availability-facts.R","fact constructors preserve completeness, knowledge, and conflicts","pass",0.107065916061401
+"test-availability-facts.R","status supersession is source-local and canonical","pass",0.01938796043396
+"test-availability-facts.R","fact bundles reject mutation","pass",0.0329339504241943
+"test-availability-facts.R","session calendars are complete, knowledge-bounded, and DST-safe","pass",0.198949098587036
+"test-availability-facts.R","constituent lists normalize to canonical membership sets","pass",0.0534431934356689
+"test-availability-facts.R","EOD labels map explicitly and the clock retains feed outages","pass",0.0661489963531494
+"test-availability-facts.R","availability validation is a dry-run and fails closed","pass",0.0782549381256104
+"test-availability-facts.R","quarantine classifies malformed observation timestamps row by row","pass",0.0484139919281006
+"test-availability-facts.R","fact-free snapshots use the same hash rule 4","pass",0.530944108963013
+"test-availability-facts.R","hash rule 4 is canonical and facts survive reopening","pass",1.25336003303528
+"test-availability-facts.R","[LTB-0062] explicit quarantine is publicly readable and hash verified","pass",1.323322057724
+"test-availability-facts.R","quarantine requires sessions and cannot hide duplicate valid keys","pass",0.0839500427246094
+"test-availability-features.R","[LTB-0093] lifetime inactivity keeps venue feature sessions","pass",1.04659795761108
+"test-availability-features.R","[LTB-0073] strict feature matrices survive every execution route","pass",4.55513191223145
+"test-availability-features.R","[LTB-0074] public TTR SMA shares the strict-window contract","pass",4.9026210308075
+"test-availability-features.R","strict scalar series and active identity contracts agree","pass",0.0271728038787842
+"test-availability-features.R","undeclared indicators run as history-dependent in availability experiments","pass",0.8329758644104
+"test-availability-features.R","future facts do not change earlier features","pass",1.64463806152344
+"test-availability-finalization-prefix.R","equity-prefix merge collapses only identical overlap","pass",0.019366979598999
+"test-availability-finalization-prefix.R","equity-prefix merge rejects every malformed pulse shape","pass",0.0210201740264893
+"test-availability-finalization-prefix.R","invalid terminal merge preserves prior rows and status","pass",0.0722160339355469
+"test-availability-finalization-prefix.R","fixed-basket failure rolls back its prefix and restarts cleanly","pass",1.22510695457458
+"test-availability-fold-witnesses.R","ported fold witnesses preserve every persisted surface","pass",9.65615105628967
+"test-availability-fold-witnesses.R","direct persisted rows match the reviewed baseline","pass",1.28890609741211
+"test-availability-fold-witnesses.R","run identity excludes exactly the three registered fields","pass",0.0225119590759277
+"test-availability-fold-witnesses.R","ported failures roll back and nonterminal attempts restart fresh","pass",3.28601598739624
+"test-availability-inspection.R","history is retrospective while cutoff resolution is causal","pass",0.0990068912506104
+"test-availability-inspection.R","complete sets distinguish omission from unknown","pass",0.0383820533752441
+"test-availability-inspection.R","session history and resolution retain civil-time semantics","pass",0.0778169631958008
+"test-availability-inspection.R","fact inspection prints curated causal evidence without mutation","pass",0.146765947341919
+"test-availability-inspection.R","resolution knowledge time ignores unsupported evidence","pass",0.00799798965454102
+"test-availability-inspection.R","inspection argument combinations fail with typed errors","pass",0.0358321666717529
+"test-availability-inspection.R","sealed snapshot inspection verifies evidence and connection ownership","pass",0.734004020690918
+"test-availability-inspection.R","snapshot resolution works in a fresh process without a facts object","pass",2.42180705070496
+"test-availability-parity.R","[LTB-0064] incomplete completion evidence matches persisted record","pass",2.49787497520447
+"test-availability-parity.R","completion affected IDs come only from stopped diagnostics","pass",1.06807208061218
+"test-availability-parity.R","terminal completion recovers projections without strategy replay","pass",2.25694704055786
+"test-availability-parity.R","complete availability runs recover finalization without strategy replay","pass",1.30513000488281
+"test-availability-parity.R","malformed terminal completion evidence fails closed","pass",1.0129189491272
+"test-availability-parity.R","terminal completion validation rejects invalid incomplete bounds","pass",0.0197141170501709
+"test-availability-parity.R","achieved incomplete shortcuts require their finalized prefix","pass",1.30646681785583
+"test-availability-parity.R","[LTB-0552] incomplete sweep metrics stay typed missing","pass",0.706394910812378
+"test-availability-parity.R","parallel availability sweeps return the same compact terminal evidence","pass",2.03368282318115
+"test-availability-parity.R","direct and sweep paths both apply the opening-time status cutoff","pass",1.08900117874146
+"test-availability-parity.R","[LTB-0063] explanation history is durable read-only evidence","pass",2.77582812309265
+"test-availability-parity.R","[LTB-0065] fixed baskets expose canonical completion and decision evidence","pass",1.01389193534851
+"test-availability-parity.R","walk-forward stops a carry-state chain on incomplete test evidence","pass",1.58286285400391
+"test-availability-parity.R","[LTB-0024] walk-forward hydrates heterogeneous gaps on the session calendar","pass",3.08731293678284
+"test-availability-parity.R","[LTB-0069] walk-forward preserves incomplete status when prefix metrics fail","pass",1.18953108787537
+"test-availability-production-retirement.R","retired availability entry points are absent","pass",0.00640702247619629
+"test-availability-production-retirement.R","production provider consumers bypass public inspection helpers","pass",1.13940286636353
+"test-availability-provider-production.R","production consumers build one prepared plan at each boundary","pass",1.21606802940369
+"test-availability-provider-production.R","an INCOMPLETE run builds one prepared provider plan and its reopen builds none","pass",1.0272901058197
+"test-availability-provider-production.R","provider results and reopen surfaces preserve production evidence","pass",3.92036199569702
+"test-availability-provider-witnesses.R","prepared provider preserves the frozen provider witnesses","pass",0.221856117248535
+"test-availability-provider-witnesses.R","declared empty status family keeps the row-presence default","pass",0.0527210235595703
+"test-availability-provider-witnesses.R","the production provider is query-order independent","pass",0.0233440399169922
+"test-availability-provider-witnesses.R","public membership resolution agrees with prepared views","pass",0.690594911575317
+"test-availability-provider-witnesses.R","retained references are test-only and detect perturbation","pass",0.0195930004119873
+"test-availability-qlcal.R","qlcal adapter materializes closures and complete overrides","pass",0.126344919204712
+"test-availability-qlcal.R","qlcal metadata and assumptions enter existing identity","pass",2.74432897567749
+"test-availability-qlcal.R","materialized qlcal sessions reopen without calendar state","pass",1.06819701194763
+"test-availability-qlcal.R","materialized sessions run in a fresh process without loading qlcal","pass",3.90091300010681
+"test-availability-reference-baseline.R","test-only pairwise validators remain exact semantic references","pass",0.0582008361816406
+"test-availability-reference-baseline.R","row-list writer reference remains test-only","pass",0.0194580554962158
+"test-availability-schema.R","current schema retains normalized availability tables","pass",0.109066009521484
+"test-availability-schema.R","an older availability store refuses without mutation","pass",0.0462720394134521
+"test-availability-state.R","dynamic membership drives the axis and stable asset state","pass",0.876197099685669
+"test-availability-state.R","provider orders members before stable held nonmembers","pass",0.711148023605347
+"test-availability-state.R","asset state prunes exits and defaults re-entry","pass",0.0173940658569336
+"test-availability-state.R","prepared valuation advances finite closes without rescanning prefixes","pass",0.0719380378723145
+"test-availability-state.R","prepared valuation work is exactly linear in source cells and emitted axis cells","pass",0.200675964355469
+"test-availability-state.R","retired valuation entry points remain unavailable","pass",0.0119268894195557
+"test-availability-validator-sweeps.R","grouped validators equal pairwise references on 2000 randomized sets","pass",20.7225389480591
+"test-availability-validator-sweeps.R","validator adversaries preserve interval and scope semantics","pass",0.0917627811431885
+"test-availability-validator-sweeps.R","validator scope grouping preserves exact field boundaries","pass",0.0146970748901367
+"test-availability-validator-sweeps.R","persisted missing states raise the domain condition","pass",0.0166609287261963
+"test-availability-validator-sweeps.R","status hybrid is exact on supersession and separation shapes","pass",0.0475759506225586
+"test-availability-validator-sweeps.R","setwise membership bypass validates every persisted invariant","pass",0.0734190940856934
+"test-availability-validator-sweeps.R","setwise membership matching uses exact field boundaries","pass",0.00890994071960449
+"test-availability-validator-sweeps.R","mixed interval assertions enter the membership sweep","pass",0.0145251750946045
+"test-availability-validator-sweeps.R","seal validates complete sets before bypassing their rows","pass",0.437675952911377
+"test-availability-validator-sweeps.R","seal activates the grouped membership sweep","pass",0.313509941101074
+"test-availability-workflow.R","availability policies activate explicitly and preserve dense omission","pass",2.46652102470398
+"test-availability-workflow.R","effective plans disclose assumption-backed fact families","pass",0.348237991333008
+"test-availability-workflow.R","fixed baskets remain fixed when availability facts are declared","pass",0.825665950775146
+"test-availability-workflow.R","active construction requires sessions valuation and a declared membership rule","pass",0.646867990493774
+"test-availability-workflow.R","run window bounds keep their time of day","pass",0.0631368160247803
+"test-availability-workflow.R","a target on the last decision fills at the final session open","pass",0.969369173049927
+"test-availability-workflow.R","opening events preserve normalized timestamp instants","pass",0.0121850967407227
+"test-backtest-lifecycle.R","[LTB-0012] closed durable handles remain read-only locators across sessions","pass",1.602707862854
+"test-backtest-lifecycle.R","durable backtest safety net checkpoints and messages","pass",0.949172019958496
+"test-backtest-lifecycle.R","ordinary result access does not keep durable run files locked","pass",1.4782440662384
+"test-backtest-lifecycle.R","in-memory backtest handles do not require close","pass",0.00823307037353516
+"test-backtest-s3.R","ledgr_backtest S3 methods return tidy outputs","pass",1.47055101394653
+"test-backtest-s3.R","summary surfaces impossible warmup diagnostics without changing results","pass",1.34345102310181
+"test-backtest-s3.R","warmup diagnostic matching handles uneven instrument sample counts","pass",0.0147640705108643
+"test-build-boundary.R","[LTB-0267] design memory stays source-only","pass",0.0196149349212646
+"test-business-objective-criteria.R","summary and trajectory criteria have known directions","pass",0.054955005645752
+"test-business-objective-criteria.R","trade-distribution criteria use retained closed-trade evidence","pass",0.0617790222167969
+"test-business-objective-criteria.R","stable-region evidence distinguishes a plateau from a spike","pass",0.0519039630889893
+"test-business-objective-criteria.R","stable-region topology failures are classed and fail closed","pass",0.0388250350952148
+"test-business-objective-criteria.R","diagnostic thresholds snapshot ledgr-owned evidence without recomputation","pass",0.153631210327148
+"test-business-objective.R","business objectives are deterministic all-pass plans","pass",0.0682699680328369
+"test-business-objective.R","business objectives reject unowned or malformed criteria","pass",0.0609779357910156
+"test-business-objective.R","criterion steps expose one generic internal evaluation contract","pass",0.033160924911499
+"test-business-objective.R","business objectives do not mutate sweep identity","pass",0.0256237983703613
+"test-canonical-json-byte-format.R","canonical_json byte-format v2 is pinned","pass",0.0378310680389404
+"test-canonical-json-byte-format.R","yyjsonr read helpers cover nested and config shapes","pass",0.0163347721099854
+"test-carried-pending-postings.R","[LTB-0471] a walk-forward carries two pending dividend postings across a fold boundary","pass",3.22838115692139
+"test-carried-pending-postings.R","[LTB-0472] a carried opening validates many posting instants and refuses an invalid one among them","pass",0.0547099113464355
+"test-codebase-contracts.R","[LTB-0270] private helpers retain an executable caller","pass",4.16795492172241
+"test-codebase-contracts.R","[LTB-0271] public condition classes remain documented","pass",0.0174300670623779
+"test-codebase-contracts.R","[LTB-0272] an empty census family remains a valid table","pass",0.0314309597015381
+"test-codebase-contracts.R","[LTB-0331] execution-mode branches match the committed census record","pass",1.17567896842957
+"test-collapse-determinism.R","collapse deterministic wrapper restores caller settings on success and error","pass",0.0187609195709229
+"test-collapse-determinism.R","hostile caller settings cannot alter wrapper-scoped value-bearing collapse output","pass",0.0134081840515137
+"test-config-object.R","ledgr_config is a validated internal S3 object","pass",0.287379026412964
+"test-config.R","canonicalization is stable across key ordering (including nested lists)","pass",0.0171899795532227
+"test-config.R","hash is deterministic and sensitive to small changes","pass",0.0108799934387207
+"test-config.R","config hash excludes storage paths and run-local diagnostics","pass",0.015794038772583
+"test-config.R","config hash excludes derived feature-set hash surface","pass",0.0108699798583984
+"test-config.R","config hash excludes sweep retention policy","pass",0.0140969753265381
+"test-config.R","cost-model config hash is stable across internal cost-boundary refactors","pass",0.00830221176147461
+"test-config.R","instrument_ids ordering affects canonical JSON and hash","pass",0.0113120079040527
+"test-config.R","validation fails loud on required fields and constraints","pass",0.0475029945373535
+"test-config.R","canonical JSON does not include environment addresses or environment serialization","pass",0.0156481266021729
+"test-config.R","validation passes for a minimal valid config (list and JSON string)","pass",0.00695013999938965
+"test-config.R","[R226] retired control keys are refused, not dropped","pass",0.486678123474121
+"test-connection-lifecycle.R","[LTB-0131] public calls open the store once, plus once per committed run, and leave no connection open","pass",1.15704488754272
+"test-connection-lifecycle.R","[LTB-0241] composite and interactive calls open the store once per read or commit and leave none open","pass",4.83620119094849
+"test-connection-lifecycle.R","[LTB-0132] ledgr opens a store the user holds open with their own DuckDB connection","pass",1.22152304649353
+"test-context-frame-retirement.R","[LTB-0546] flat contexts retire frames across all entrances","pass",2.26325297355652
+"test-context-frame-retirement.R","[LTB-0547] P2 reuses prepared primitives and manifests no frame","pass",2.78725099563599
+"test-context-frame-retirement.R","[LTB-0548] mapped inspection returns typed empty axes","pass",0.909412145614624
+"test-corporate-action-assumed-knowledge.R","[LTB-0454] assumed corporate-action knowledge reads assumed and is disclosed","pass",0.0581910610198975
+"test-corporate-action-assumed-knowledge.R","[LTB-0482] assumed corporate-action knowledge is disclosed by public results","pass",3.30183005332947
+"test-corporate-action-axis-closure.R","[LTB-0056] physical recipient closure does not leak before settlement","pass",2.54013395309448
+"test-corporate-action-cash.R","[LTB-0035] cash plan fixes entitlement and posts before use","pass",0.107197999954224
+"test-corporate-action-cash.R","[LTB-0217] a resumed plan binds past entitlements like the fresh fold","pass",0.131853103637695
+"test-corporate-action-cash.R","[LTB-0036] public run posts one gross dividend and reports it","pass",5.56551003456116
+"test-corporate-action-composition.R","[LTB-0052] acquisition composition reports four reconciled quantities","pass",4.04200506210327
+"test-corporate-action-composition.R","[LTB-0068] composition evidence is filtered and prepared once","pass",0.992303133010864
+"test-corporate-action-composition.R","[LTB-0220] composition binds each fact at the fold's boundary","pass",2.83208298683167
+"test-corporate-action-composition.R","[LTB-0053] quantity refusal and transaction identity fail closed","pass",1.82606792449951
+"test-corporate-action-disposition.R","[LTB-0050] DISPOSITION is prepared, constrained and replays through FIFO","pass",0.151025056838989
+"test-corporate-action-disposition.R","[LTB-0051] terminal mark policy disposes or refuses without mutation","pass",1.53886699676514
+"test-corporate-action-policy.R","[LTB-0032] corporate-action policy is closed and versioned","pass",0.0372679233551025
+"test-corporate-action-policy.R","[LTB-0037] cash-distribution vignette records both presets","pass",0.0155758857727051
+"test-corporate-action-policy.R","[LTB-0057] adapter-authoring article records a vendor-neutral seal","pass",0.03078293800354
+"test-corporate-action-policy.R","[LTB-0060] release surfaces limit corporate-action claims","pass",0.215610027313232
+"test-corporate-action-recovery.R","[LTB-0054] durable resume after disposition is exactly once","pass",2.50546383857727
+"test-corporate-action-recovery.R","[LTB-0055] memory failure discards disposition artifacts only for that candidate","pass",0.635288000106812
+"test-corporate-action-refused-facts.R","[LTB-0451] a held refused dividend is counted and reads unsupported (LFB-014)","pass",2.52754306793213
+"test-corporate-action-refused-facts.R","[LTB-0452] the strict preset refuses a held refused fact in each mode's existing form","pass",2.31036114692688
+"test-corporate-action-refused-facts.R","[LTB-0473] the report_only choice count is the held facts on the unsupported route (LDG-3091)","pass",7.88965702056885
+"test-corporate-action-results.R","[LTB-0034] ordinary results distinguish absent from unused facts","pass",1.88556504249573
+"test-corporate-action-results.R","[LTB-0453] an unheld refused fact is counted as sealed and changes neither fidelity nor the outcome","pass",1.65295600891113
+"test-cost-model.R","cost primitive constructors validate and store canonical fields","pass",0.0502419471740723
+"test-cost-model.R","cost chains preserve order and reject fee before price transform","pass",0.0186471939086914
+"test-cost-model.R","nested chains flatten deterministically and preserve hash identity","pass",0.012692928314209
+"test-cost-model.R","cost identity is deterministic and content-sensitive","pass",0.0189511775970459
+"test-cost-model.R","cost describe is stable and includes step content","pass",0.00757002830505371
+"test-cost-model.R","timing constructor is accepted by ledgr_experiment","pass",0.322826147079468
+"test-cost-model.R","optional cost identity is stored on experiments and configs","pass",0.715605974197388
+"test-cost-model.R","cost model is required and removed fill_model is unsupported","pass",0.192803859710693
+"test-cost-model.R","[LTB-0005] cost model applies half-spread price transforms and explicit fees","pass",0.829550981521606
+"test-cost-model.R","notional fees use spread-adjusted pre-rounding price","pass",0.0104260444641113
+"test-cost-model.R","direct run, sweep candidate, and promotion preserve cost identity","pass",1.51597690582275
+"test-cost-model.R","experiments require costs and have no fill_model formal","pass",0.404219150543213
+"test-cross-asset-corrections.R","[LTB-0497] fractional lot dust closes one canonical position","pass",5.60853910446167
+"test-cross-asset-corrections.R","[LTB-0498] R and compiled FIFO share the dust boundary","fail",1.86928701400757
+"test-cross-asset-corrections.R","[LTB-0499] omitted metric calendars remain visibly defaulted","pass",4.25078821182251
+"test-cross-asset-corrections.R","[LTB-0500] result headlines are asset neutral without API drift","pass",1.37327790260315
+"test-csv-reader-compatibility.R","the reader returns the recorded names and classes","pass",0.222637176513672
+"test-csv-reader-compatibility.R","the reader rejects a bad path and a non-UTF-8 encoding","pass",0.00925493240356445
+"test-csv-reader-compatibility.R","every accepted timestamp form seals to the same start date","pass",1.06162905693054
+"test-csv-reader-compatibility.R","every persisted instrument text column keeps an all-numeric value verbatim","pass",0.288393020629883
+"test-csv-reader-compatibility.R","leading-zero instrument ids survive to the sealed snapshot","pass",0.270603895187378
+"test-csv-reader-compatibility.R","an empty field is missing and a literal NA is text","pass",0.344558000564575
+"test-csv-reader-compatibility.R","the null-token rule holds for every forced text column","pass",1.20236396789551
+"test-csv-reader-compatibility.R","the metadata spelling requires valid JSON, the meta_json spelling does not","pass",1.18576002120972
+"test-csv-reader-compatibility.R","each malformed file fails with its recorded class and message","pass",0.400612831115723
+"test-csv-reader-compatibility.R","a malformed numeric past the type sample still fails, at the reader","pass",0.385703802108765
+"test-csv-reader-compatibility.R","a quarantined row's extra columns do not reach the snapshot hash","pass",2.23069286346436
+"test-csv-reader-compatibility.R","a quarantined row's saved copy must be an object with the bar keys","pass",0.0335228443145752
+"test-current-only-records.R","[LTB-0264] stored record readers are current-only","pass",4.49866986274719
+"test-current-only-records.R","[LTB-0265] removed public call forms have no compatibility path","pass",0.0382909774780273
+"test-demo-data.R","ledgr_sim_bars is deterministic and schema-compatible","pass",0.0420689582824707
+"test-demo-data.R","ledgr_sim_bars validates arguments","pass",0.0154240131378174
+"test-demo-data.R","ledgr_demo_bars is an offline multi-instrument demo dataset","pass",0.335515022277832
+"test-demo-strategies.R","[LTB-0081] demo SMA crossover strategy is Tier 1 without loading packages","pass",0.0288989543914795
+"test-demo-strategies.R","demo SMA crossover strategy holds through warmup","pass",0.378621101379395
+"test-demo-strategies.R","demo SMA crossover strategy runs and keeps qty zero baseline flat","pass",1.37544798851013
+"test-demo-strategies.R","demo SMA crossover strategy sweeps feature and strategy grids","pass",0.483269929885864
+"test-demo-strategies.R","demo SMA crossover strategy fails through active alias classes","pass",1.21843290328979
+"test-derived-state.R","derived state reconstructs positions, cash, and equity_curve deterministically","pass",0.217612028121948
+"test-derived-state.R","empty ledger produces empty equity_curve and preserves initial_cash","pass",0.128045082092285
+"test-derived-state.R","rebuild failure does not delete existing equity_curve rows","pass",0.103025913238525
+"test-derived-state.R","[LTB-0238] the dense close map is one indexed pass with per-pulse checks in order","pass",0.143097162246704
+"test-diagnostic-decoder.R","[LTB-0554] logical diagnostics own every production read","pass",1.60394716262817
+"test-diagnostic-decoder.R","[LTB-0556] implicit certification is exact and missing-safe","pass",0.774154186248779
+"test-diagnostic-decoder.R","[LTB-0557] registered nonterminal runs publish empty evidence","pass",1.05695915222168
+"test-diagnostic-decoder.R","[LTB-0558] in-pulse implicit sequence order is exact","pass",1.70986485481262
+"test-diagnostic-decoder.R","[LTB-0560] dynamic context order has an independent anchor","pass",0.981898069381714
+"test-diagnostic-decoder.R","[LTB-0561] public readers validate one stored diagnostic state once","pass",2.12456107139587
+"test-diagnostic-decoder.R","[LTB-0562] availability readers share one exact handle proof","pass",4.00804305076599
+"test-diagnostic-decoder.R","[LTB-0563] diagnostic query preserves caller memory setting","pass",0.0741550922393799
+"test-diagnostic-decoder.R","[LTB-0565] every diagnostic query maps real DuckDB exhaustion","pass",2.2508020401001
+"test-documentation-contracts.R","current documentation artifacts, links, and optional boundaries are sound","pass",0.149917125701904
+"test-documentation-contracts.R","[LTB-0099] strategy teaching uses the shipped helper policies","pass",0.0362060070037842
+"test-documentation-contracts.R","feature documentation teaches discovery, aliases, and materialization boundaries","pass",0.043982982635498
+"test-documentation-contracts.R","source and installed article boundaries stay explicit","pass",0.0519969463348389
+"test-documentation-contracts.R","public navigation avoids hidden helpers and non-runnable first paths","pass",0.0546329021453857
+"test-documentation-contracts.R","help pages provide browser-free paths to installed articles","pass",0.212136030197144
+"test-documentation-contracts.R","public result and helper documentation states current semantics","pass",0.138499975204468
+"test-documentation-contracts.R","[LTB-0116] corrected articles keep their teaching claims","pass",0.0274431705474854
+"test-documentation-contracts.R","[LTB-0101] pulse teaching promises the run feature path","pass",0.00809097290039062
+"test-documentation-contracts.R","[LTB-0103] feature teaching uses flat whole-axis columns","pass",0.0166869163513184
+"test-documentation-contracts.R","cost documentation contains runnable examples and the current API surface","pass",0.0459640026092529
+"test-documentation-contracts.R","public site artifacts are current, complete, and quiet","pass",0.308997869491577
+"test-documentation-contracts.R","release checks preserve optional-reference and platform gates","pass",0.0324771404266357
+"test-documentation-contracts.R","package help and help-page links target installed articles","pass",0.0903148651123047
+"test-documentation-contracts.R","research documentation exposes the disclaimer without broker overclaiming","pass",0.0218558311462402
+"test-documentation-contracts.R","condition help exposes stable classes and final-bar behavior","pass",0.0298058986663818
+"test-documentation-contracts.R","v0.2.0 workflow teaching includes the survivorship journey","pass",0.159548997879028
+"test-documentation-contracts.R","[LTB-0118] each article hands off to the next article in the reading flow","pass",0.244151830673218
+"test-documentation-contracts.R","[LTB-0125] article code follows the house idioms for IDs, chunk headers and feature reads","pass",0.0315208435058594
+"test-documentation-contracts.R","[LTB-0126] no rendered article or the README shows stray console output","pass",0.020576000213623
+"test-documentation-contracts.R","[LTB-0187] feature-map read teaching matches the accepted contract","pass",0.0318148136138916
+"test-documentation-contracts.R","[LTB-0127] each shared fact is stated in its home and contradicted nowhere","pass",0.045097827911377
+"test-documentation-contracts.R","[LTB-0128] user articles use no maintainer shorthand","pass",0.0719311237335205
+"test-documentation-contracts.R","[LTB-0129] the ledgr_indicator help documents both scalar arities","pass",0.00642085075378418
+"test-documentation-contracts.R","[LTB-0509] scheduler teaching uses the declared public surface","pass",0.0562050342559814
+"test-documentation-contracts.R","[LTB-0544] strategy pattern teaching stays complete and current","pass",0.0216469764709473
+"test-durable-run-preparation-memory.R","[LTB-0155] durable preparation releases each dead copy at its boundary","pass",0.947556018829346
+"test-equity-corporate-action-facts.R","[LTB-0027] corporate-action facts validate each sealed field","pass",0.0666449069976807
+"test-equity-corporate-action-facts.R","[LTB-0028] corporate-action rows persist, seal, and move identity","pass",1.28173184394836
+"test-equity-corporate-action-facts.R","[LTB-0029] corporate-action facts do not activate availability","pass",0.341470003128052
+"test-equity-corporate-action-facts.R","[LTB-0030] a fictional adapter seals the canonical facts","pass",0.570473194122314
+"test-equity-corporate-action-facts.R","[LTB-0031] experiment construction enforces the declared price basis","pass",1.18578791618347
+"test-execution-spec.R","execution spec constructor exposes only the canonical substrate payload","pass",0.0597219467163086
+"test-execution-spec.R","execution specs validate before fold entry","pass",0.231645822525024
+"test-execution-spec.R","availability execution specs require aligned opening opportunities","pass",0.22475790977478
+"test-execution-spec.R","compiled accounting model enum fails closed","pass",0.172811985015869
+"test-execution-spec.R","[LTB-0026] accounting refuses every unhandled pulse event kind","pass",2.44435811042786
+"test-execution-spec.R","[LTB-0006] compiled spot FIFO path matches canonical R fold outputs","pass",0.245718002319336
+"test-execution-spec.R","[LTB-0013] compiled spot FIFO batches preserve multi-instrument pulse parity","pass",0.180844068527222
+"test-execution-spec.R","compiled spot FIFO pops fractional dust lots","pass",0.00687694549560547
+"test-execution-spec.R","compiled spot FIFO validates scalar state argument types","pass",0.00800490379333496
+"test-execution-spec.R","execution specs are serializable worker payloads","pass",0.050814151763916
+"test-execution-spec.R","fold position valuation aligns shuffled positions by instrument id","pass",0.0470311641693115
+"test-execution-spec.R","fold target deltas align shuffled targets by instrument id","pass",0.0493900775909424
+"test-execution-spec.R","fold primitive positions preserve public named ctx snapshot","pass",0.0712220668792725
+"test-execution-spec.R","[LTB-0015] run and sweep share execution construction and fold core","pass",0.89777684211731
+"test-execution-spec.R","[LTB-0517] the compiled dispatch guard refuses a buffered DuckDB handler","pass",0.0731930732727051
+"test-experiment-run.R","ledgr_run executes an experiment with fixed features","pass",0.754909992218018
+"test-experiment-run.R","ledgr_run evaluates feature functions once per run","pass",0.719068050384521
+"test-experiment-run.R","ledgr_run accepts execution seeds and stores them in config identity","pass",1.34567904472351
+"test-experiment-run.R","ledgr_run with seed NULL uses ambient strategy RNG without resetting it","pass",0.757723093032837
+"test-experiment-run.R","pulse_seed is exposed as a stable per-pulse strategy input","pass",0.683544158935547
+"test-experiment-run.R","pulse_seed strategies reproduce across continuous and resumed runs","pass",2.27641010284424
+"test-experiment-run.R","seeded ambient RNG strategies restart from pulse one","pass",1.98795008659363
+"test-experiment-run.R","ledgr_run matches equivalent ledgr_backtest output","pass",1.60715079307556
+"test-experiment-run.R","ledgr_run records opening positions as ledger events","pass",0.826953887939453
+"test-experiment-run.R","opening position cost basis seeds FIFO accounting","pass",1.24435591697693
+"test-experiment-run.R","ledgr_run accepts params = list()","pass",0.726312875747681
+"test-experiment-run.R","ledgr_run validates run_id","pass",0.284244060516357
+"test-experiment-run.R","ledgr_run validates params before execution","pass",0.264001846313477
+"test-experiment-run.R","[LTB-0283] dense runs carry a typed portfolio scalar in memory","pass",0.736179113388062
+"test-experiment-store-schema.R","non-current experiment stores refuse without mutation","pass",0.0749330520629883
+"test-experiment.R","ledgr_opening validates cash, positions, and cost basis","pass",0.0364730358123779
+"test-experiment.R","ledgr_experiment builds a validated experiment object","pass",0.286123037338257
+"test-experiment.R","ledgr_experiment stores resolved metric context metadata only","pass",0.338002920150757
+"test-experiment.R","ledgr_experiment defaults universe to all snapshot instruments","pass",0.283129215240479
+"test-experiment.R","ledgr_experiment rejects unsealed snapshots","pass",0.123344898223877
+"test-experiment.R","ledgr_experiment validates strategy, universe, features, and opening","pass",0.658573865890503
+"test-experiment.R","ledgr_experiment accepts feature functions without executing them","pass",0.263614177703857
+"test-experiment.R","experiment-related print methods are concise","pass",0.271842956542969
+"test-experiment.R","ledgr_opening_from_broker is a reserved non-network hook","pass",0.00580787658691406
+"test-fact-family-scaling.R","[LTB-0042] fact preparation preserves frozen identity","pass",0.0630581378936768
+"test-fact-family-scaling.R","[LTB-0043] fact deduplication retains exact outcomes","pass",0.175602197647095
+"test-fact-family-scaling.R","[LTB-0044] constructors retain validation precedence","pass",0.05747389793396
+"test-fact-family-scaling.R","[LTB-0045] rule-4 identity retains frozen hashes","pass",11.2405278682709
+"test-fact-family-scaling.R","[LTB-0046] fact projection performs fixed encoding work","pass",1.37733197212219
+"test-fact-family-scaling.R","[LTB-0047] the full snapshot path asserts facts once","pass",0.526772022247314
+"test-fact-family-scaling.R","[LTB-0048] every persisted fact table remains corruption-bound","pass",4.19227719306946
+"test-fact-family-scaling.R","[LTB-0049] physical fact-row order cannot move identity","pass",0.609025001525879
+"test-fact-family-scaling.R","[LTB-0248] availability tables are found with one catalogue read per call","pass",0.469956159591675
+"test-fact-integrity-oracles.R","[LTB-0149] exact fact bytes and identities are frozen before optimization","pass",0.379719018936157
+"test-fact-integrity-oracles.R","[LTB-0150] constructed fact corruption fails at the exact boundary","pass",0.113314867019653
+"test-fact-integrity-oracles.R","[LTB-0152] canonical fact clocks format each distinct instant once","pass",0.0142970085144043
+"test-fact-integrity-persistence.R","[LTB-0151] fresh and reopened facts retain rule-4 identity and detect timestamp tampering","pass",0.748704195022583
+"test-fact-pipeline-followups.R","[LTB-0351] correction lineage is built once per family and read by index","pass",1.70459413528442
+"test-fact-pipeline-followups.R","[LTB-0352] tied-source conflicts with corrections equal a pairwise ancestry oracle","pass",2.58242297172546
+"test-fact-pipeline-followups.R","[LTB-0353] civil resolution formats and encodes each session once","pass",0.470487117767334
+"test-fact-pipeline-followups.R","[LTB-0354] an edited family is refused whatever else the bundle holds","pass",0.147189855575562
+"test-fact-pipeline-followups.R","[LTB-0355] mixed Date and POSIXct clocks are validated on resolved instants","pass",0.0770678520202637
+"test-fact-pipeline-followups.R","[LTB-0356] one known-when-effective rule follows decisions 11 and 27","pass",1.15821886062622
+"test-fact-pipeline-followups.R","[LTB-0357] an effective-only disposition or quantity effect refuses (decision 28)","pass",6.49686908721924
+"test-fact-pipeline-followups.R","[LTB-0358] assume_effective fills only missing knowledge times (decision 32)","pass",0.0805261135101318
+"test-fact-pipeline-followups.R","[LTB-0359] an effective-only cash dividend refuses in every mode (decisions 33, 35)","pass",3.35637307167053
+"test-fact-pipeline-followups.R","[LTB-0360] snapshot headers follow resolved knowledge times (decision 34)","pass",0.0442619323730469
+"test-feature-accessor-scaling.R","[LTB-0139] prepared feature accessors preserve calls and prepare once","pass",0.890371084213257
+"test-feature-accessor-scaling.R","[LTB-0140] prepared feature state stays inside one sweep candidate","pass",0.464738845825195
+"test-feature-accessor-scaling.R","[LTB-0141] explicit map memo is exact and forgets failures","pass",0.0764398574829102
+"test-feature-accessor-scaling.R","[LTB-0189] availability folds prepare hashed feature lookups once","pass",2.30292296409607
+"test-feature-accessor-scaling.R","[LTB-0191] availability feature reads enforce the current decision axis","pass",0.940197944641113
+"test-feature-adapters.R","[Cut 24 adapters] the adapter list is fixed, ordered and builds nothing","pass",0.0375781059265137
+"test-feature-adapters.R","[Cut 24 adapters] source values, catalogue, constructors and provenance read the adapters unchanged","pass",0.0575108528137207
+"test-feature-adapters.R","[Cut 24 adapters] certification outcomes equal the cut base on every witness","pass",0.739567995071411
+"test-feature-adapters.R","[Cut 24 adapters] the engine version binds the adapters","pass",0.0132129192352295
+"test-feature-capture-identity.R","direct deterministic captures bind every feature identity layer","pass",0.0399630069732666
+"test-feature-capture-identity.R","atomic and list captures are accepted but unsupported captures refuse","pass",0.0147831439971924
+"test-feature-capture-identity.R","captured functions bind their signature but not their own captures","pass",0.00858712196350098
+"test-feature-capture-identity.R","package constructors and adapters fingerprint under capture-aware identity","pass",0.0451281070709229
+"test-feature-capture-identity.R","CSV capture identity uses params data_hash, including missing rows","pass",0.0273540019989014
+"test-feature-engine-census.R","feature engine version moves with value, evidence, refusal and representation code","pass",0.30614709854126
+"test-feature-engine-census.R","a reader-only change leaves the engine version and an explicit precompute valid","pass",0.717201948165894
+"test-feature-engine-census.R","a fingerprint-helper change that recertifies a catalogue claim moves the engine version","pass",0.107195854187012
+"test-feature-inspection.R","ledgr_feature_contracts supports maps, named lists, unnamed lists, and indicators","pass",0.06473708152771
+"test-feature-inspection.R","ledgr_feature_contracts identifies TTR-backed indicators when TTR is installed","pass",0.014578104019165
+"test-feature-inspection.R","ledgr_feature_contract_check reports snapshot-specific warmup feasibility","pass",0.290561199188232
+"test-feature-inspection.R","ledgr_feature_contract_check supports indicator and list inputs without mutating snapshots","pass",0.425945043563843
+"test-feature-inspection.R","ledgr_feature_contract_check rejects feature factories without concrete params","pass",0.23541522026062
+"test-feature-inspection.R","[LTB-0112] feature inspection refuses unresolved maps","pass",0.280687093734741
+"test-feature-inspection.R","[LTB-0186] feature params resolve inspection like execution","pass",1.05138897895813
+"test-feature-inspection.R","pulse feature views expose long and wide pulse-known data","pass",0.489675045013428
+"test-feature-inspection.R","[LTB-0549] pulse inspection manifests prepared primitives directly","pass",0.474380970001221
+"test-feature-inspection.R","pulse snapshots resolve active aliases with feature params","pass",0.447571039199829
+"test-feature-inspection.R","pulse snapshots name missing feature params by alias and argument","pass",0.196630954742432
+"test-feature-inspection.R","feature inspection views fail loudly for unregistered mapped feature IDs","pass",0.365638971328735
+"test-feature-inspection.R","feature inspection views match across execution modes","pass",0.829226016998291
+"test-feature-map-read-surface.R","[LTB-0183] singular reads share active-alias resolution","pass",0.0347230434417725
+"test-feature-map-read-surface.R","[LTB-0185] explicit maps cannot redefine known names","pass",0.615294933319092
+"test-feature-map-read-surface.R","mapped concrete feature IDs cannot shadow flat context fields","pass",0.00597620010375977
+"test-feature-map-read-surface.R","[LTB-0184] public execution and pulse inspection agree on aliases","pass",2.30173921585083
+"test-feature-map.R","ledgr_feature_map carries aliases, indicators, and feature IDs","pass",0.0238089561462402
+"test-feature-map.R","ledgr_feature_map validates aliases and mapped values","pass",0.0277869701385498
+"test-feature-map.R","ledgr_feature_map rejects duplicate resolved feature IDs","pass",0.00677609443664551
+"test-feature-map.R","ledgr_feature_map duplicate bundle aliases suggest prefix changes","pass",0.0174920558929443
+"test-feature-map.R","[LTB-0114] feature maps refuse ignored bundle aliases","pass",0.0217790603637695
+"test-feature-map.R","[LTB-0115] feature maps refuse cross-entry alias collisions","pass",0.555174827575684
+"test-feature-map.R","ledgr_experiment accepts feature maps and preserves list behavior","pass",0.327866792678833
+"test-feature-map.R","feature maps returned by feature functions materialize to indicator lists","pass",0.264894962310791
+"test-feature-map.R","parameterized feature maps resolve with concrete feature params","pass",0.27211594581604
+"test-feature-map.R","feature map print shows unresolved parameterized entries","pass",0.0102739334106445
+"test-feature-map.R","parameter introspection reports duplicated references as separate rows","pass",0.0136759281158447
+"test-feature-map.R","feature maps are copied into experiments at construction","pass",0.280642032623291
+"test-feature-map.R","feature maps preserve concrete feature-set identity while aliases affect config hash","pass",0.498822927474976
+"test-feature-retention-removal.R","deleted feature-retention surfaces cannot return","pass",0.495562076568604
+"test-feature-retention-removal.R","changed captures recompute values and repeated captures stay exact","pass",2.183669090271
+"test-feature-start.R","[LTB-0196] availability features carry their state from the data start into every scoring window","pass",8.46827077865601
+"test-feature-start.R","fixed-basket entry points share the data-start feature rule","pass",7.37129306793213
+"test-feature-start.R","[LTB-0197] history has one start and no hydration seam remains","pass",1.5753128528595
+"test-features.R","feature series uses and validates vectorized series functions","pass",0.0919740200042725
+"test-features.R","fn-only feature fallback uses bounded windows","pass",0.0173280239105225
+"test-features.R","[LTB-0003] no-lookahead checker detects a leaking series function","pass",0.0221481323242188
+"test-fifo-opening-positions.R","[LTB-0023] resume after partial opening-position liquidation does not double-count cost basis","pass",1.41608095169067
+"test-fifo-opening-positions.R","opening-position lot drains before accumulated lots","pass",0.871087074279785
+"test-fifo-opening-positions.R","opening-position lots are isolated across instruments","pass",0.874171018600464
+"test-fifo-opening-positions.R","opening-position fills keep gross fill P&L separate from net equity P&L","pass",1.01419997215271
+"test-fifo-opening-positions.R","opening-position liquidation cannot flip into a short lot","pass",0.676022052764893
+"test-fifo-torture.R","FIFO lot engine handles stress sequences","pass",0.215134859085083
+"test-fill-model.R","fill model is deterministic and rounds fill_price","pass",0.0169131755828857
+"test-fill-model.R","execution epochs stay doubles inside the plan and become POSIXct at the boundary","pass",0.0243229866027832
+"test-fill-model.R","sub-second fill timestamps fail loud","pass",0.0135669708251953
+"test-fill-model.R","the availability execution packet projects the next bar onto the run axis","fail",0.320329189300537
+"test-fill-model.R","next-open proposal and public cost resolver preserve fill intents","fail",0.303360939025879
+"test-fill-model.R","next-open planning consumes the prepared execution open","pass",0.804408073425293
+"test-fill-model.R","the canonical planner maps each prepared next open by run position","pass",0.0408117771148682
+"test-fill-model.R","BUY/SELL spread adjustment is symmetric and spread=0 yields open","pass",0.0215930938720703
+"test-fill-model.R","fee is included and must be non-negative","pass",0.0115311145782471
+"test-fill-model.R","[LTB-0002] last-bar policy returns a structured NO_FILL with WARN code","pass",0.010390043258667
+"test-fill-model.R","invalid inputs fail loud","pass",0.0159878730773926
+"test-fills-streaming.R","ledgr_run_fills is an eager one-argument reader","pass",0.169097185134888
+"test-fills-streaming.R","fill extraction is eager for empty and borrowed reads","pass",0.165334939956665
+"test-fills-streaming.R","fill row buffer preserves full schema across growth","pass",0.0525219440460205
+"test-fills-streaming.R","large fill extraction remains eager and ordered","pass",0.188263177871704
+"test-fingerprint-stability.R","core indicator fingerprints remain stable","fail",0.0946238040924072
+"test-fingerprint-stability.R","[LTB-0105] scalar helpers enter feature-engine identity","pass",0.0826811790466309
+"test-fingerprint-stability.R","TTR indicator fingerprints remain stable by TTR version","pass",0.0180959701538086
+"test-fingerprint-stability.R","feature-factory sweep identity remains stable","pass",0.617361068725586
+"test-fixtures.R","test_bars fixture has deterministic structure","pass",0.0253698825836182
+"test-flat-lazy-context.R","flat context columns are named, lazy, strict and frozen","pass",0.0554499626159668
+"test-flat-lazy-context.R","feature names cannot shadow flat context fields","pass",0.00610709190368652
+"test-flat-lazy-context.R","held positions without a permissible mark keep unknown holding value","pass",0.00835609436035156
+"test-flat-lazy-context.R","changing and holdings-only axes retain exact flat names","pass",0.0273640155792236
+"test-flat-lazy-context.R","saved fold views freeze lazy buffers and sweep candidates isolate them","pass",0.99072790145874
+"test-fold-phase-contract.R","[LTB-0279] fold phase ownership rejects structural boundary drift","pass",3.22956013679504
+"test-fold-probe-helper.R","[fold probe] a wrong specification refuses before any run","fail",0.0485520362854004
+"test-fold-probe-helper.R","[fold probe] a no-action probe gives the unmocked seat's results and condition","fail",1.56631517410278
+"test-fold-probe-helper.R","[fold probe] a wrap, a mark and a replace each fire on a trading run","fail",0.898032188415527
+"test-fold-probe-helper.R","[fold probe] observations are frozen; a live environment refuses","fail",0.289528131484985
+"test-fold-probe-helper.R","[fold probe] a wrapper forces and keeps the original closure","pass",0.0242490768432617
+"test-fold-probe-helper.R","[fold probe] an error is recorded, propagates unchanged and the seat is restored","fail",0.880912065505981
+"test-fold-probe-helper.R","[fold probe] the cache follows the source; a probe built before a mutation refuses","fail",0.281964063644409
+"test-fold-probe-helper.R","[fold probe] the top-level-function probe records invocations, kinds and marks","pass",0.110790014266968
+"test-fold-probe-helper.R","[R199] the fold reaches ledgr_carrier_plan with debug on only; the guard's debug branch is the one that runs","fail",1.52635884284973
+"test-governance-report.R","[LTB-0273] governance report stays deterministic, failure-sensitive, and report-only","pass",13.4294979572296
+"test-governance-report.R","[LTB-0275] horizon classification drift stays report-only and mutation-sensitive","pass",2.47145986557007
+"test-governance-report.R","[LTB-0514] both governance report entry points default to the v0.2.3 packet","pass",0.564517974853516
+"test-governance-report.R","[LTB-0522] ticket evidence scans every open cut and no closed cut","pass",0.0287728309631348
+"test-grid-helpers.R","feature and strategy grids build deterministic cross products","pass",0.020744800567627
+"test-grid-helpers.R","grid filters are deliberately narrow","pass",0.0300579071044922
+"test-grid-helpers.R","grid helpers reject invalid columns and duplicate generated labels","pass",0.0145721435546875
+"test-grid-helpers.R","feature grid accepts intentional NA values","pass",0.0154159069061279
+"test-grid-helpers.R","grid_cross composes namespaces and handles omitted sides","pass",0.0328750610351562
+"test-grid-helpers.R","grid_cross accepts rectangular data frames as strategy side","pass",0.0079810619354248
+"test-grid-helpers.R","named executable grids and baselines preserve explicit labels","pass",0.0307679176330566
+"test-grid-helpers.R","executable grids feed feature params to feature resolution","pass",0.27124285697937
+"test-handler-leg-failure.R","[LTB-0569] a raising handler leg method reaches the caller and nothing of the run is kept","pass",0.964194059371948
+"test-history-api-bridge.R","[LTB-0407] history results expose requirements, align weights and share readiness","pass",2.18806791305542
+"test-history-api-bridge.R","[LTB-0417] ledgr_align_weights takes the solution first and refuses missing names and non-finite weights by their own classes","pass",0.989162921905518
+"test-history-api-bridge.R","[LTB-0418] the superseded weights bridge name is absent from every current surface","pass",0.247246026992798
+"test-history-api-cleanup.R","[LTB-0488] direct history matrices share one causal read and keep estimator identity","pass",1.35214710235596
+"test-history-api-cleanup.R","[LTB-0489] history requirements count treated finite values and drive one readiness predicate","pass",0.645505905151367
+"test-history-continuity.R","[LTB-0303] carry_test_state windows are one economic chain equal to one run","pass",29.9782199859619
+"test-history-continuity.R","[LTB-0304] scoring starts retain data-start feature and mark values","pass",5.57514500617981
+"test-history-continuity.R","[LTB-0305] calendar-month folds derive every boundary from the anchor","pass",0.105273962020874
+"test-history-foundation.R","[LTB-0284] civil fact dates retain venue resolution evidence","pass",4.41281294822693
+"test-history-foundation.R","[LTB-0288] effective and knowledge clocks remain distinct","pass",0.028533935546875
+"test-history-foundation.R","[LTB-0289] civil metadata encoding is field-wise","pass",0.128589868545532
+"test-history-foundation.R","[LTB-0285] correction chains have one graph policy","pass",0.0680129528045654
+"test-history-foundation.R","[LTB-0286] corporate-action clocks distinguish three cases","pass",1.82316398620605
+"test-history-foundation.R","[LTB-0287] history policy is canonical identity input","pass",2.56114888191223
+"test-history-foundation.R","[LTB-0290] precomputed features bind causal history identity","pass",0.86529016494751
+"test-history-frame.R","[LTB-0297] history frame, matrix and scalar reads agree with fixture arithmetic","pass",1.55104804039001
+"test-history-frame.R","[LTB-0298] history results are cutoff-exact suffixes and stay immutable","pass",6.75028491020203
+"test-history-frame.R","[LTB-0299] recorded readiness and estimation exclusion create no execution intent","pass",3.7600622177124
+"test-history-integrated-proof.R","[LTB-0408] the Cut 16 evidence-owner map resolves to registered detecting blocks","pass",0.71242094039917
+"test-history-integrated-proof.R","[LTB-0409] a late-known lifetime fact changes later reads only, against a hand oracle","pass",3.0423150062561
+"test-history-integrated-proof.R","[LTB-0410] every entry point and read surface agrees with the hand oracle at one cutoff","pass",4.57239890098572
+"test-history-integrated-proof.R","[LTB-0411] a cash dividend is credited per split-adjusted share across a split","pass",2.05775284767151
+"test-history-integrated-proof.R","[LTB-0412] the test-only sweep feature matrix stays deleted and sweeps use the production substrate","pass",0.0993399620056152
+"test-history-integrated-proof.R","[LTB-0413] vintage feature evidence follows each pulse's knowledge at a pulse-instant fact, a relisting and the bounded reach","pass",1.63542699813843
+"test-history-integration.R","[LTB-0300] run, sweep, window, precompute and inspection read one causal history","pass",4.12858891487122
+"test-history-integration.R","[LTB-0301] explicit precompute is reused only on its exact causal identity","pass",4.22298789024353
+"test-history-integration.R","[LTB-0302] pulse inspection is external, P1/P2-only and gated to availability","fail",0.492439031600952
+"test-history-policy-disclosure.R","[LTB-0406] results, plans and experiments name the stale-mark horizon and disclose the history policy","pass",3.33390688896179
+"test-history-substrate.R","[LTB-0291] causal history substrate preserves two-clock facts","pass",2.6212751865387
+"test-history-substrate.R","[LTB-0292] history treatment is causal, bounded and disclosed","pass",1.39249205589294
+"test-history-substrate.R","[LTB-0293] availability fold ownership has one history reader","fail",0.0161118507385254
+"test-history-substrate.R","[LTB-0294] staged history identity is exact and tasks are lean","pass",1.17695093154907
+"test-history-substrate.R","[LTB-0295] availability sweeps stage history without semantic drift","pass",3.86905598640442
+"test-history-substrate.R","[LTB-0296] availability walk-forward accepts staged workers","pass",7.57442903518677
+"test-history-substrate.R","[LTB-0332] removed history representations stay removed","pass",0.161585092544556
+"test-history-substrate.R","[LTB-0334] surviving fact compilers match the canonical resolvers on random families","pass",5.54167079925537
+"test-history-substrate.R","[LTB-0335] counted membership and status segments refuse exactly as the stored compilers did","pass",5.90794897079468
+"test-history-substrate.R","[LTB-0336] facts without a knowledge time are refused before any side effect","pass",3.19798016548157
+"test-history-substrate.R","[LTB-0337] every membership shape is counted canonically","pass",3.20575714111328
+"test-history-teaching.R","[LTB-0414] the causal-history article teaches the history flow with executed output","pass",0.162064075469971
+"test-history-teaching.R","[LTB-0415] Cut 16 contract receivers are present tense and no v12 pending link remains","pass",0.17349910736084
+"test-history-teaching.R","[LTB-0416] Cut 16 closes with every evidence owner, receiver and decision reconciled","pass",0.952027082443237
+"test-hold-owner.R","[LTB-0570] ctx$hold() reaches its one owner through both helper constructors","pass",0.0389339923858643
+"test-identity-locale.R","[LTB-0266] identity JSON is locale-independent across processes","pass",3.85784983634949
+"test-incomplete-zero-valued-prefix.R","[LTB-0568] an INCOMPLETE run with no fully valued pulse keeps an empty valued prefix","pass",1.29395985603333
+"test-indicator-adapters.R","ledgr_adapter_r wraps R functions","pass",0.00814604759216309
+"test-indicator-adapters.R","ledgr_adapter_r errors when package is missing","pass",0.0068058967590332
+"test-indicator-adapters.R","ledgr_adapter_csv loads once and looks up by ts/instrument","pass",0.00918698310852051
+"test-indicator-adapters.R","ledgr_adapter_csv returns typed NA with a warning for missing keys","pass",0.0225131511688232
+"test-indicator-adapters.R","ledgr_adapter_r integrates with TTR when available","pass",0.842840909957886
+"test-indicator-adapters.R","ledgr_adapter_csv integrates with runtime features","pass",0.876691102981567
+"test-indicator-causality.R","[LTB-0315] sampled prefix invariance refuses look-ahead before side effects","pass",1.07153797149658
+"test-indicator-causality.R","[LTB-0316] the causality checker samples a fixed bounded set of positions","pass",0.140565156936646
+"test-indicator-causality.R","[LTB-0317] custom bounded fn/series_fn pairs are refuted at the sampled positions","pass",0.133147954940796
+"test-indicator-causality.R","[LTB-0318] history frames report the prepared feature carry planes","pass",1.75529813766479
+"test-indicator-dispatch.R","[LTB-0321] a custom indicator with a built-in id runs its own function in both modes","pass",8.26148891448975
+"test-indicator-dispatch.R","[Cut 23 (a)] a stored built-in id rebuilds as the built-in with the stored overlay","pass",2.66888689994812
+"test-indicator-dispatch.R","[Cut 23 (b)] the rebuilt built-in certifies as the canonical built-in under its stored fingerprint","pass",2.3765971660614
+"test-indicator-dispatch.R","[Cut 23 (c)] a stored built-in id without a fingerprint rebuilds and certifies as the built-in","pass",2.37821793556213
+"test-indicator-dispatch.R","[Cut 23 (d)] rebuilt built-ins keep their history-read widths on both clocks","pass",1.76266503334045
+"test-indicator-dispatch.R","[Cut 23 (e)] a fingerprint-free malformed SMA id refuses as the built-in constructor does","pass",0.0128419399261475
+"test-indicator-dispatch.R","[Cut 23 (e)] fingerprint-bearing and other malformed ids keep their refusals","pass",0.0251789093017578
+"test-indicator-dispatch.R","[Cut 23 (f)] the v0.1.4 list definitions and their validator are gone","pass",0.0144150257110596
+"test-indicator-evidence.R","[LTB-0319] frame feature evidence separates every v12 feature state","pass",0.279743909835815
+"test-indicator-evidence.R","[LTB-0320] a terminal interval ends feature carry and bounded windows","pass",0.0958800315856934
+"test-indicator-evidence.R","[LTB-0322] used_before_window reports every returned value that used earlier history","pass",1.21169590950012
+"test-indicator-evidence.R","[LTB-0567] post-warmup NA is accepted on the fn and series_fn paths on both clocks","pass",13.7629828453064
+"test-indicator-history-calculation.R","[LTB-0310] bounded and history-dependent indicators compute over treated segments","pass",0.295202970504761
+"test-indicator-history-calculation.R","[LTB-0311] input carry, calculation, readiness and output carry are separate planes","pass",0.138327836990356
+"test-indicator-history-calculation.R","[LTB-0313] features use the lifetime mask knowable at each pulse","pass",0.246832132339478
+"test-indicator-history-calculation.R","[LTB-0312] feature bytes and failure classes match across run, sweep and workers","pass",3.20124793052673
+"test-indicator-history-calculation.R","[LTB-0314] a custom input_carry declaration excludes carried prices","pass",0.420632123947144
+"test-indicator-history.R","[LTB-0307] indicator history declarations are exact and refuse contradictions","pass",1.56317114830017
+"test-indicator-history.R","[LTB-0308] catalogue rows are certified on hostile fixtures","pass",38.4654181003571
+"test-indicator-history.R","[LTB-0309] rule-4 feature identity binds every history declaration","pass",1.03103995323181
+"test-indicator-history.R","[LTB-0333] the indicator history catalogue is built once per session","pass",0.0536489486694336
+"test-indicator-tools.R","ledgr_indicator_dev returns a read-only window","pass",0.38593316078186
+"test-indicator-tools.R","ledgr_pulse_snapshot computes features in-memory","pass",0.657164096832275
+"test-indicator-ttr.R","TTR warmup rules table has the documented schema","pass",0.0147578716278076
+"test-indicator-ttr.R","ledgr_ind_ttr constructs known indicators with deterministic IDs","pass",0.0548310279846191
+"test-indicator-ttr.R","TTR input builders use TTR-compatible column names","pass",0.0159480571746826
+"test-indicator-ttr.R","TTR constructor errors are actionable","pass",0.0320920944213867
+"test-indicator-ttr.R","unknown TTR functions can be used with explicit warmup","pass",0.0143899917602539
+"test-indicator-ttr.R","TTR warmup inference is implemented for every rules-table entry","pass",0.0962719917297363
+"test-indicator-ttr.R","TTR parity matrix covers every supported rule and output","pass",0.00834798812866211
+"test-indicator-ttr.R","TTR ledgr output matches direct TTR output after normalization","pass",1.59583210945129
+"test-indicator-ttr.R","MACD audit case uses direct TTR warmup with percent false","pass",0.0576140880584717
+"test-indicator-ttr.R","MACD warmup matches direct TTR output for all percent/output cases","pass",0.326345920562744
+"test-indicator-ttr.R","TTR short samples return aligned warmup NA instead of low-level TTR errors","pass",0.659234046936035
+"test-indicator-ttr.R","TTR fingerprint includes TTR version metadata","pass",0.013556957244873
+"test-indicator-ttr.R","TTR output bundles materialize ordinary indicators with stable names","pass",0.0407800674438477
+"test-indicator-ttr.R","TTR output bundle naming supports filters, prefixes, and raw-name opt-in","pass",0.0670740604400635
+"test-indicator-ttr.R","TTR output bundles include MACD derived histogram output","pass",0.0673091411590576
+"test-indicator-ttr.R","TTR output bundles flatten at feature boundaries","pass",0.374635934829712
+"test-indicator-ttr.R","parameterized TTR declarations resolve to concrete indicators and bundle identities","pass",0.109693050384521
+"test-indicator-ttr.R","TTR indicators use series_fn during backtest feature precomputation","pass",0.888385057449341
+"test-indicators.R","ledgr_indicator enforces deterministic params","pass",0.0118000507354736
+"test-indicators.R","ledgr_indicator enforces stable_after >= requires_bars","pass",0.00768518447875977
+"test-indicators.R","indicator purity scan blocks non-deterministic calls","pass",0.0111830234527588
+"test-indicators.R","indicator fingerprint includes series_fn","pass",0.0146770477294922
+"test-indicators.R","ledgr_feature_id exposes existing indicator IDs","pass",0.0376689434051514
+"test-indicators.R","ledgr_param creates stable parameter references","pass",0.0187768936157227
+"test-indicators.R","built-in constructors accept parameter references only in scalar tuning arguments","pass",0.0155849456787109
+"test-indicators.R","built-in indicator windows reject values above R integer range","pass",0.0177030563354492
+"test-indicators.R","print.ledgr_indicator surfaces the feature ID","pass",0.0124170780181885
+"test-indicators.R","indicator registry supports registration, discovery, and removal","pass",0.0285589694976807
+"test-indicators.R","indicator registry rejects silent overwrite","pass",0.0155839920043945
+"test-indicators.R","indicator deregistration handles missing and invalid names","pass",0.0145249366760254
+"test-indicators.R","indicator deregistration does not mutate completed run artifacts","pass",0.839743137359619
+"test-indicators.R","built-in indicators are deterministic and silent","pass",0.431946992874146
+"test-integration-full.R","LDG-507 full v0.1.2 workflow completes without warnings","pass",1.53193593025208
+"test-ledger-writer.R","BUY fill writes a correct FILL ledger event","pass",0.127673149108887
+"test-ledger-writer.R","persistent output handler preserves buffered fill writes","pass",0.125415802001953
+"test-ledger-writer.R","[LTB-0138] exception diagnostics continue the durable sequence","pass",0.189598083496094
+"test-ledger-writer.R","[LTB-0135] pulse fill rows stay hidden and flush in exact order","pass",0.219733953475952
+"test-ledger-writer.R","[LTB-0188] pulse staging writes do not copy with capacity","fail",3.2017080783844
+"test-ledger-writer.R","persistent output handler grows event buffer without changing rows","pass",1.60168099403381
+"test-ledger-writer.R","persistent output handler preserves all pending event columns","pass",0.1478431224823
+"test-ledger-writer.R","persistent output handler preserves full columns across growth","pass",1.02753591537476
+"test-ledger-writer.R","persistent output handler enforces hard event cap","pass",0.0132951736450195
+"test-ledger-writer.R","memory output handler grows event buffer and preserves event surface","pass",1.73622798919678
+"test-ledger-writer.R","collapse event writes survive allocation and forced garbage collection","pass",26.5973219871521
+"test-ledger-writer.R","both event handlers preserve rows across two injected growth boundaries","pass",0.419713020324707
+"test-ledger-writer.R","failed event-buffer writes do not expose a partial active row","pass",0.1163010597229
+"test-ledger-writer.R","event-buffer writes use the collapse 2.1.8 route","pass",0.020237922668457
+"test-ledger-writer.R","SELL fill writes correct deltas","pass",0.11850905418396
+"test-ledger-writer.R","event_seq increments across multiple writes","pass",0.11033296585083
+"test-ledger-writer.R","fill_none is a no-op (no ledger rows written)","pass",0.0759859085083008
+"test-ledger-writer.R","append-only: duplicate (run_id, event_seq) fails and does not add a row","pass",0.113749980926514
+"test-ledger-writer.R","[LTB-0515] fill-row publication deltas are computed once for every publication path","pass",0.491905927658081
+"test-ledger-writer.R","[LTB-0518] one output handler exposes exactly each storage kind's methods and owns the shared mechanisms","pass",0.0545711517333984
+"test-ledger-writer.R","[LTB-0521] typed equity and diagnostic stores keep values, classes and order across growth","pass",0.103219985961914
+"test-ledgr-package.R","ledgr loads","pass",0.00589704513549805
+"test-long-window-regression-control.R","[LTB-0153] strict built-ins do linear public-run work","pass",2.14210605621338
+"test-long-window-regression-control.R","[LTB-0154] release-only regression cases stay explicit","pass",0.348377227783203
+"test-long-window-regression-control.R","[LTB-0182] the terminal release fixture stays release-only and recorded","pass",0.163007974624634
+"test-lot-accounting.R","lot accounting fails closed on invalid fill input","pass",0.0145928859710693
+"test-lot-accounting.R","lot accounting pops fractional dust lots","pass",0.0184111595153809
+"test-metric-context-storage.R","ledgr_run stores recoverable metric context outside execution identity","pass",0.829058170318604
+"test-metric-context-storage.R","metric context changes do not change execution config hashes","pass",0.496767997741699
+"test-metric-context-storage.R","legacy runs without stored metric context fall back to default context","pass",0.0764098167419434
+"test-metric-context-tables.R","comparison tables carry exactly one metric context","pass",1.37275815010071
+"test-metric-context-tables.R","comparison tables fail loudly for mixed observed cadences","pass",1.36315202713013
+"test-metric-context-tables.R","sweep and promotion disclose source sweep metric context separately","pass",1.14042687416077
+"test-metric-context.R","calendar constructors validate annualization policy","pass",0.0419559478759766
+"test-metric-context.R","calendar mismatch warning explains intraday fix","pass",0.0313639640808105
+"test-metric-context.R","risk-free-rate objects normalize manual scalar provenance","pass",0.0327010154724121
+"test-metric-context.R","metric contexts validate reserved fields and templates","pass",0.0486619472503662
+"test-metric-context.R","metric context resolve supports defaults and scalar shorthand","pass",0.0321929454803467
+"test-metric-context.R","metric context hashes are canonical and omit NULL reserved fields","pass",0.0355188846588135
+"test-metric-kernel.R","metric kernel is a serialization-safe plain list","pass",0.0286011695861816
+"test-metric-kernel.R","metric kernel warns only for daily contexts over subdaily pulses","pass",0.0145559310913086
+"test-metric-kernel.R","single-run cadence warning is honesty-only and identity-neutral","pass",1.17973685264587
+"test-metric-kernel.R","single-run metrics use stored context by default and support ephemeral overrides","pass",1.187096118927
+"test-metric-kernel.R","summary discloses risk-free rate and annualization assumptions","pass",1.00771808624268
+"test-metric-oracles.R","[LTB-0011] standard metrics match independent public-table oracles","pass",8.05008602142334
+"test-metric-oracles.R","summary, comparison, and run-list metrics use the same definitions","pass",1.25274610519409
+"test-metric-oracles.R","sharpe ratio uses geometric scalar risk-free conversion","pass",1.31881499290466
+"test-metric-oracles.R","sharpe ratio edge cases return NA instead of Inf","pass",0.0264909267425537
+"test-metric-oracles.R","zero-row trade metrics are explicit","pass",0.953936815261841
+"test-metrics-performanceanalytics.R","optional PerformanceAnalytics parity matches aligned ledgr metric definitions","pass",0.877058982849121
+"test-metrics-performanceanalytics.R","PerformanceAnalytics remains optional parity evidence only","pass",0.0106208324432373
+"test-metrics-zero-trades.R","metrics handle zero-trade backtests","pass",1.18933892250061
+"test-minimum-variance-proof.R","[LTB-0431] the strategy acts on month starts and writes sparse decision reasons","pass",1.60191011428833
+"test-minimum-variance-proof.R","[LTB-0433] incomplete return windows are excluded and receive zero targets","pass",0.806493997573853
+"test-minimum-variance-proof.R","[LTB-0435] the article solves the constrained long-only minimum","pass",0.652997016906738
+"test-minimum-variance-proof.R","[LTB-0436] sample insufficiency holds and genuine optimizer errors are not swallowed","pass",1.22050380706787
+"test-minimum-variance-proof.R","[LTB-0437] the article teaches one focused causal optimization path","pass",0.0832819938659668
+"test-minimum-variance-proof.R","[LTB-0440] a held index leaver is sold on the next solved decision","pass",1.24626111984253
+"test-one-execution-path.R","[LTB-0523] run and sweep refuse the same invalid strategy state","pass",1.47207403182983
+"test-one-execution-path.R","[LTB-0524] bar-native coverage starts at the executable boundary","pass",1.29491209983826
+"test-one-execution-path.R","[LTB-0525] final-pulse diagnostic sequences match memory and durable sinks","pass",1.01643514633179
+"test-one-execution-path.R","[LTB-0526] target-change tolerance keeps its relative and absolute boundary","pass",0.0159199237823486
+"test-one-execution-path.R","[LTB-0527] reconciliation formatting stays outside the pulse stage","fail",0.00560808181762695
+"test-one-execution-path.R","[LTB-0528] identity rule four artifacts refuse at each current boundary","pass",0.512994050979614
+"test-output-handler-sinks.R","[LTB-0519] a worker-executed memory sink delivers the in-process native surfaces","pass",2.48063707351685
+"test-output-handler-sinks.R","[LTB-0520] a persisted run and a sweep candidate publish the same fill events","pass",1.85723614692688
+"test-parallel-workers.R","parallel worker setup with workers = 1 does not require mirai","pass",0.0182418823242188
+"test-parallel-workers.R","workers > 1 without mirai fails loudly and actionably","pass",0.00893211364746094
+"test-parallel-workers.R","worker dependencies distinguish qualified and attached packages","pass",0.0422990322113037
+"test-parallel-workers.R","worker setup dry runs report setup actions and missing packages","pass",0.0344791412353516
+"test-parallel-workers.R","worker setup rejects Tier 3 helper smuggling","pass",0.0122888088226318
+"test-param-grid.R","rectangular strategy grids preserve row order and primitive types","pass",0.0209729671478271
+"test-param-grid.R","rectangular strategy-grid boundaries fail before execution","pass",0.0667068958282471
+"test-param-grid.R","[LTB-0496] the retired parameter-grid API is absent","pass",0.190237045288086
+"test-param-grid.R","[LTB-0494] rectangular strategy grids keep identity and namespaces","pass",2.61599588394165
+"test-param-grid.R","[LTB-0495] sweep prints show readable parameter namespaces","pass",1.19297790527344
+"test-peer-benchmark-boundary.R","Stage L freezes optimization oracles","pass",0.0065000057220459
+"test-peer-benchmark-boundary.R","[LTB-0016] public sweep benchmark boundary is executable","pass",0.855922937393188
+"test-peer-benchmark-boundary.R","[LTB-0075] peer SMA rows use public fresh-process boundaries","pass",21.8379001617432
+"test-peer-benchmark-boundary.R","memory parity reference reports residuals and fails loudly","pass",0.0441620349884033
+"test-peer-benchmark-boundary.R","compiled parity distinguishes tolerance from identity","pass",0.028419017791748
+"test-peer-benchmark-boundary.R","report data preserves order, missingness, and source totals","pass",0.0386500358581543
+"test-peer-benchmark-boundary.R","peer parity fails when timestamp alignment drops rows","pass",0.0557689666748047
+"test-persistence-fresh-connection.R","completed run artifacts are visible from a fresh connection after ledgr_run","pass",0.761621952056885
+"test-persistence-fresh-connection.R","run metadata mutations are visible from fresh connections","pass",0.939363956451416
+"test-persistence-fresh-connection.R","a directly built snapshot survives close, load, and run","pass",0.844721078872681
+"test-pit-consistency.R","[LTB-0218] a run that values no pulse keeps its prefix, opens and reruns","pass",1.24723386764526
+"test-pit-consistency.R","[LTB-0245] interrupted availability runs restart to what the uninterrupted run stores","pass",3.0634491443634
+"test-pit-consistency.R","[LTB-0219] an INCOMPLETE run with a fill after its achieved end reconstructs","pass",0.968190908432007
+"test-pit-consistency.R","[LTB-0221] ingest refuses non-positive prices and keeps zero volume","pass",2.16276597976685
+"test-pit-consistency.R","[LTB-0223] session instants must fall on their date and stay distinct","pass",0.109742164611816
+"test-pit-consistency.R","[LTB-0224] a calendar that does not cover the requested range refuses","pass",2.67652678489685
+"test-pit-consistency.R","[LTB-0240] calendar coverage holds on every entry point and on New York calendars","pass",5.35790610313416
+"test-pit-consistency.R","[LTB-0225] availability-aware experiments disclose their price basis","pass",2.00502800941467
+"test-pit-consistency.R","[LTB-0226] an off-session bar is sealed, recorded and reported, never a pulse","pass",1.98856687545776
+"test-pit-consistency.R","[LTB-0247] off-session records sit beside quarantine and keep latin1 and infinite values","pass",0.886425971984863
+"test-pit-consistency.R","[LTB-0227] a held corporate action ledgr does not model is reported or refused","pass",4.70447087287903
+"test-pit-consistency.R","[LTB-0228] a declared corporate-action refusal stops the run typed","pass",1.43858981132507
+"test-pit-consistency.R","[LTB-0229] top-n ties break in C-locale order under any collation","pass",0.0257360935211182
+"test-pit-consistency.R","[LTB-0230] ledgr_compute_metrics() withholds annualized figures for incomplete performance","pass",1.96090984344482
+"test-pit-consistency.R","[LTB-0232] an undeclared price basis runs as a disclosed split_adjusted default","pass",2.33421015739441
+"test-pit-consistency.R","[LTB-0233] availability-aware experiments default to a disclosed 5-session horizon","pass",1.90841197967529
+"test-pit-consistency.R","[LTB-0246] a declared horizon carries no default marker and the default never activates availability","pass",2.03737807273865
+"test-pit-consistency.R","[LTB-0234] results name the universe kind and the assumption-backed fact families","pass",3.5614321231842
+"test-pit-consistency.R","[LTB-0243] a membership rule rests only on its own universe's assumptions","pass",1.76186680793762
+"test-pit-consistency.R","[LTB-0235] promotion records both identities and warns on a mismatch","pass",2.85986399650574
+"test-pit-consistency.R","[LTB-0242] promotion warns on each policy, universe and opening identity","pass",3.49386501312256
+"test-pit-consistency.R","[LTB-0236] run and session identity bind snapshot content under identity rule 6","pass",4.46627402305603
+"test-pit-consistency.R","[LTB-0244] walk-forward sessions use current content identity","pass",1.39805483818054
+"test-pit-input-documentation.R","[LTB-0079] the input documentation spine is progressive","pass",0.214301109313965
+"test-pit-input-documentation.R","[LTB-0080] specialist articles join the input map","pass",0.027705192565918
+"test-plot.R","plot.ledgr_backtest dispatches and returns a plot object","pass",1.08378505706787
+"test-plot.R","plot.ledgr_backtest has dependency fallbacks","pass",0.914251089096069
+"test-position-facts-context.R","canonical fill transitions maintain flat context position facts","pass",0.843538045883179
+"test-position-facts-context.R","non-fill transitions invalidate entry without fabricating exit","pass",0.016556978225708
+"test-position-facts-context.R","same-bar transitions follow event order","pass",0.0193629264831543
+"test-position-facts-context.R","canonical replay preserves real same-bar order and non-fill semantics","pass",0.0350861549377441
+"test-position-facts-context.R","split and recipient non-fill changes never fabricate anchors","pass",0.0157690048217773
+"test-position-facts-context.R","plain, uncarried and carried configuration hashes bind exact provenance","pass",1.22271490097046
+"test-position-facts-context.R","restart rebuilds position facts from pulse one","pass",1.63948893547058
+"test-position-facts-context.R","carried facts retain shared-axis anchors and external openings do not invent them","pass",0.0141780376434326
+"test-position-facts-context.R","durable restart preserves carried opening anchors","pass",2.04589700698853
+"test-position-facts-context.R","three contiguous walk-forward windows retain entry and exit facts","pass",2.90792202949524
+"test-position-facts-context.R","pulse inspection reports unknown basis and anchors for supplied positions","pass",0.38988995552063
+"test-position-facts-context.R","position facts build only on first read and services prepare once","pass",1.23508191108704
+"test-position-facts-context.R","preparation counters increment at one site per run and candidate","pass",0.914288997650146
+"test-position-facts-context.R","scheduled decision skips still count absolute entry age","pass",0.916302919387817
+"test-position-facts-context.R","position fact transitions refuse off-axis timestamps","pass",0.016106128692627
+"test-precompute-features.R","ledgr_precompute_features computes concrete feature payloads once","pass",0.706321954727173
+"test-precompute-features.R","feature factories resolve per candidate and dedupe by fingerprint","pass",0.411525964736938
+"test-precompute-features.R","precompute separates scoring range from warmup feasibility","pass",0.45474910736084
+"test-precompute-features.R","windowed sweeps validate precomputed scoring and hydration coverage","pass",1.69536089897156
+"test-precompute-features.R","runtime projection flattens bundle outputs to concrete feature IDs","pass",0.4271399974823
+"test-precompute-features.R","precompute aborts on static scoring coverage gaps","pass",0.430953979492188
+"test-precompute-features.R","precomputed feature validation binds snapshot, universe, range, labels, and feature union","pass",1.24129390716553
+"test-precompute-features.R","precomputed features refuse after a direct capture changes","pass",1.13382387161255
+"test-precompute-features.R","precomputed candidates stay bound when captured windows are permuted","pass",2.99286794662476
+"test-precompute-features.R","large grids without precomputed features warn through the reserved sweep helper","pass",0.00965309143066406
+"test-precompute-features.R","candidate feature resolution captures candidate-specific factory failures","pass",0.298638105392456
+"test-precompute-features.R","structural feature-factory invalidity aborts before candidate resolution","pass",0.257324934005737
+"test-precompute-features.R","feature set hashes are normalized by sorted candidate fingerprints","pass",0.0137588977813721
+"test-precompute-features.R","future-only bar changes preserve eligible feature prefixes","pass",0.82730507850647
+"test-project-metadata.R","LDG-509 ticket metadata mirrors markdown ticket IDs","pass",0.0230569839477539
+"test-project-metadata.R","LDG-509 contract index and design rationale stay source-only","pass",0.0184738636016846
+"test-project-metadata.R","LDG-509 root AGENTS handoff file is present in source checkouts","pass",0.00488400459289551
+"test-promotion-context.R","promoted runs write and read durable promotion context","pass",2.07512211799622
+"test-promotion-context.R","ranked reopened sweeps retain lineage through promotion","pass",1.31310486793518
+"test-promotion-context.R","direct runs return NULL promotion context without executing strategy","pass",0.921530961990356
+"test-promotion-context.R","promotion context stores warning summaries only","pass",0.99478006362915
+"test-promotion-context.R","promotion context write failures warn without rolling back the run","pass",0.989653825759888
+"test-proof-baseline-trims.R","[LTB-0391] unread membership columns and per-field barrier copies stay removed","pass",0.0917038917541504
+"test-proof-baseline-trims.R","[LTB-0392] feature inputs take the narrow carry calculation and keep carry disclosure","pass",0.0619330406188965
+"test-proof-baseline-trims.R","[LTB-0393] a fresh sweep and a pulse inspection release the feature payload","pass",0.804388046264648
+"test-public-api.R","ledgr_db_init() opens DB and ensures schema","pass",0.106970071792603
+"test-public-api.R","[LTB-0072] ledgr_state_reconstruct() rebuilds derived state","pass",0.113050937652588
+"test-public-api.R","ledgr_state_reconstruct() fails clearly for unsupported object-style calls","pass",0.688809871673584
+"test-pulse-context-accessors.R","pulse context exposes flat named columns and refuses retired frames","pass",0.168409109115601
+"test-pulse-context-accessors.R","[LTB-0061] ctx$buyable is eligibility and not a price plane","pass",0.023108959197998
+"test-pulse-context-accessors.R","projection contexts manifest inspection only on demand","pass",0.0530509948730469
+"test-pulse-context-accessors.R","pulse context accessors fail loudly on ambiguity","pass",0.0205070972442627
+"test-pulse-context-accessors.R","pulse context feature accessor fails loudly on unknown feature IDs","pass",0.0206079483032227
+"test-pulse-context-accessors.R","pulse context feature accessor fails when no features are registered","pass",0.0107297897338867
+"test-pulse-context-accessors.R","pulse context exposes active aliases as flat columns","pass",0.0369479656219482
+"test-pulse-context-accessors.R","retired feature readers fail loudly","pass",0.0150229930877686
+"test-pulse-context-accessors.R","ledgr_passed_warmup validates input shape","pass",0.0152671337127686
+"test-pulse-context-accessors.R","interactive pulse snapshots expose strategy authoring helpers","pass",0.511125802993774
+"test-pulse-context-accessors.R","[LTB-0094] pulse snapshots match dense fold state and valuation","pass",1.17954397201538
+"test-pulse-context-accessors.R","runtime strategy contexts expose strategy authoring helpers","pass",0.890462875366211
+"test-pulse-context-accessors.R","feature-map strategies match across execution modes","pass",0.85448694229126
+"test-pulse-feature-parity.R","[LTB-0100] pulse inspection uses the run feature path","pass",1.03996801376343
+"test-pulse-feature-parity.R","[LTB-0104] fn-only pulse features use the run preparation","pass",0.965853929519653
+"test-pulse-seed-v2.R","rule v2 reproduces the independent golden table","pass",0.0589351654052734
+"test-pulse-seed-v2.R","rule v2 edge cases: seeds, pulse indices and refusals","pass",0.0661418437957764
+"test-pulse-seed-v2.R","rule v2 meets the frozen bounds B1-B6 and every control fails","pass",1.54497098922729
+"test-pulse-seed-v2.R","the pulse-seed path computes one vector per fold with no hashing","pass",5.60748291015625
+"test-pulse-seed-v2.R","a straight run reads the v2 vector over its own calendar","pass",1.26895904541016
+"test-pulse-seed-v2.R","restart reads the same pulse seeds as a straight run on the same calendar","pass",2.03551411628723
+"test-pulse-seed-v2.R","a run window reads the same pulse seeds as a straight run on the same calendar","pass",1.65243315696716
+"test-pulse-seed-v2.R","scheduled skips keep their index on the run's calendar","pass",1.88097405433655
+"test-pulse-seed-v2.R","sweep (one and two workers) and promotion read a straight run's pulse seeds","pass",5.17510795593262
+"test-pulse-seed-v2.R","actual draws agree for continuous, restarted and windowed runs on the same calendar","pass",4.00477695465088
+"test-pulse-seed-v2.R","one constant names the rule in bindings, markers and seeded configs","pass",1.46911716461182
+"test-pulse-seed-v2.R","sweep candidates: current markers promote, old and missing are refused","pass",3.25000810623169
+"test-pulse-seed-v2.R","walk-forward candidates copy the results marker; old and missing are refused","pass",7.90272903442383
+"test-pulse-seed-v2.R","a store written under the old rule is refused when opened","pass",0.838660955429077
+"test-pulse-seed-v2.R","identical canonical input keeps its snapshot hash","pass",0.49067497253418
+"test-pulse-seed-v2.R","seeded configuration identity changes by the rule field only","pass",1.47842478752136
+"test-release-claim-boundary.R","[LTB-0181] the Sharadar boundary is pinned and frozen equity is never called exact","pass",0.562593936920166
+"test-release-coverage-branches.R","timing helpers handle numeric and difftime paths","pass",0.02022385597229
+"test-release-coverage-branches.R","coverage helper defaults to one attempt and retries transient failures","pass",0.0201520919799805
+"test-release-coverage-branches.R","coverage helper fails after retry budget is exhausted","pass",0.0061039924621582
+"test-release-coverage-branches.R","ordinary coverage isolates a preceding CRAN-profile environment","pass",0.014214038848877
+"test-release-coverage-branches.R","fill event row helper covers no-op and validation branches","pass",0.0281298160552979
+"test-release-coverage-branches.R","indicator validation and fingerprint helpers fail loud on invalid inputs","pass",0.0984940528869629
+"test-research-cycle-scale.R","[LTB-0209] the positions timeline equals replaying the ledger up to each time","pass",1.5030198097229
+"test-research-cycle-scale.R","[LTB-0210] fill recording pulses use only the configured session axis","pass",0.0172359943389893
+"test-research-cycle-scale.R","[LTB-0211] a memory sweep keeps only the diagnostic rows its candidate row reads","pass",0.0190141201019287
+"test-research-cycle-scale.R","[LTB-0213] pair keys keep the original duplicates and order","pass",0.0227780342102051
+"test-research-cycle-scale.R","[LTB-0215] typed strategy state changed in place is persisted exactly","pass",0.759688854217529
+"test-research-cycle-scale.R","[LTB-0216] the dense results plane replays the ledger once, not per time","pass",0.914041042327881
+"test-result-output.R","[LTB-0106] curated result prints respect selected columns","pass",0.0551578998565674
+"test-result-output.R","[LTB-0107] backtest print is a one-screen result","pass",1.23392605781555
+"test-result-output.R","[LTB-0108] summary answers before compact evidence","pass",0.0336999893188477
+"test-result-output.R","[LTB-0110] metrics print without dumping attributes","pass",0.0339469909667969
+"test-result-output.R","[LTB-0111] metadata prints align and bound elapsed precision","pass",0.0329420566558838
+"test-result-table-print.R","ledgr result table timestamp display is compact for EOD only","pass",0.036391019821167
+"test-result-table-print.R","ledgr.print_ts_utc option controls result table display","pass",0.0238089561462402
+"test-results-wrapper.R","ledgr_results delegates to tibble::as_tibble for supported result tables","pass",1.23490500450134
+"test-risk-config.R","experiment and run configs carry no-op risk identity by default","pass",0.747395992279053
+"test-risk-config.R","risk identity participates in config_hash without a separate risk params layer","pass",0.0206630229949951
+"test-risk-config.R","risk config validation fails closed on mismatched or invalid plan identity","pass",0.0143449306488037
+"test-risk-config.R","an unresolved ledgr_param() in a risk plan refuses at setup","pass",1.12625217437744
+"test-risk-fold.R","pulse plan resolves same-pulse fills before emitting events","fail",0.0231819152832031
+"test-risk-fold.R","[LTB-0281] the envelope calls five typed stage packets in order","fail",0.0232729911804199
+"test-risk-fold.R","[LTB-0136] the fold flushes its handler once per pulse","fail",0.076930046081543
+"test-risk-fold.R","[LTB-0137] a failed pulse publishes no partial fill rows","fail",0.272955179214478
+"test-risk-fold.R","[LTB-0280] handler faults preserve fold atomicity in both data modes","fail",0.596004962921143
+"test-risk-fold.R","no-op feasibility hook does not sequentially reject same-pulse rebalances","pass",0.090446949005127
+"test-risk-fold.R","compiled risk plan transforms targets before timing cost and event writes","pass",0.058556079864502
+"test-risk-fold.R","long-only risk step maps negative targets to zero","pass",0.0491487979888916
+"test-risk-fold.R","long-only risk step leaves compliant targets unchanged","pass",0.00659704208374023
+"test-risk-fold.R","max-weight risk step caps absolute target exposure","pass",0.056088924407959
+"test-risk-fold.R","max-weight preserves negative target direction","pass",0.00791382789611816
+"test-risk-fold.R","max-weight zeros nonzero targets when equity is zero","pass",0.00984406471252441
+"test-risk-fold.R","risk chains apply built-in steps in order","pass",0.0567219257354736
+"test-risk-fold.R","max-weight fails closed when nonzero targets need invalid decision prices","pass",0.0073249340057373
+"test-risk-fold.R","public run applies long-only risk step","pass",0.767189025878906
+"test-risk-fold.R","public sweep applies parameterized max-weight risk step","pass",0.481574058532715
+"test-risk-fold.R","risk failures are captured as sweep candidate failures","pass",0.636772871017456
+"test-risk-fold.R","post-risk target validation has a distinct condition class","pass",0.0218989849090576
+"test-risk-fold.R","risk plan parameter references resolve once before fold execution","pass",0.0183670520782471
+"test-risk-fold.R","private pulse-plan helpers are not exported","pass",0.0174510478973389
+"test-risk-model.R","risk primitive constructors validate and store canonical fields","pass",0.0341207981109619
+"test-risk-model.R","risk chains accept only ledgr-owned risk objects","pass",0.019834041595459
+"test-risk-model.R","risk identity is deterministic and content-sensitive","pass",0.0228769779205322
+"test-risk-model.R","no-op risk normalizes NULL, omitted, empty chain, and explicit none","pass",0.0177991390228271
+"test-risk-model.R","risk plan JSON reconstructs byte-equivalent public risk objects","pass",0.019585132598877
+"test-risk-model.R","compiled risk plans are plain serializable value objects","pass",0.0153579711914062
+"test-risk-model.R","risk print and str are stable smoke surfaces","pass",0.0366559028625488
+"test-rng-isolation.R","rng source inventory passes on the package source and reports injected sites","pass",6.84405589103699
+"test-rng-isolation.R","rng wrapper source check passes on the package source and rejects broken shapes","pass",6.00243282318115
+"test-rng-isolation.R","rng helpers pin the kind and restore present and absent caller state","pass",0.162087917327881
+"test-rng-isolation.R","rng force step forces supplied arguments and dots but not missing or lazy formals","pass",0.016387939453125
+"test-rng-isolation.R","ledgr_store_append keeps the caller seed on normal and error exits","pass",0.132835149765015
+"test-rng-isolation.R","seeded folds and simulators do not depend on the caller's kind","pass",2.14913487434387
+"test-rng-isolation.R","the contract recipe gives identical fills with one and two workers","pass",2.05345582962036
+"test-rng-isolation.R","an ambient-RNG strategy gives identical results across store checkpoints and paths","pass",1.69772505760193
+"test-rng-isolation.R","a seeded ambient-RNG fold agrees between ledgr_run and ledgr_sweep past the default checkpoint","pass",13.1274039745331
+"test-rng-isolation.R","every wrapped export restores the caller's RNG on success","pass",18.0827379226685
+"test-rng-isolation.R","wrapped exports restore the caller's RNG on setup failure and interrupt","pass",8.1814661026001
+"test-rng-isolation.R","two-worker sweeps restore the caller's RNG after daemon start and stop","pass",7.15759801864624
+"test-rng-isolation.R","storage-facing exports leave the caller's RNG unchanged","pass",4.02544713020325
+"test-rng-isolation.R","captured service expressions and returned helpers restore the caller's RNG","pass",3.8259608745575
+"test-rng-isolation.R","an unseeded run whose strategy draws leaves the caller's RNG unchanged","pass",2.32010102272034
+"test-rng-isolation.R","unwrapped exports evaluate draws in arguments and user methods as the caller's code","pass",0.0105719566345215
+"test-rng-isolation.R","draws in ordinary arguments advance the caller's stream","pass",2.15039801597595
+"test-rng-isolation.R","a user S3 method dispatched after entry is restored","pass",0.0633699893951416
+"test-rng-isolation.R","rank_by keeps its behaviour across the wrapper","pass",0.0284709930419922
+"test-rng-isolation.R",".filter keeps its behaviour across the wrapper","pass",0.0179471969604492
+"test-rng-isolation.R","the PBO metric label keeps its behaviour across the wrapper","pass",0.0360379219055176
+"test-rng-isolation.R","signal strategies and adapter indicators draw like the caller's own code","pass",1.43676400184631
+"test-rng-isolation.R","a pending Box-Muller normal is not preserved, while kind and seed are","pass",0.0136129856109619
+"test-rng-isolation.R","ledgr_walk_forward runs without a seed","pass",2.35604596138
+"test-rng-isolation.R","rng-relevant sites run only under a wrapped export or a returned helper","pass",5.00353693962097
+"test-rng.R","derived run and pulse seeds are stable and ambient-RNG independent","pass",0.037775993347168
+"test-rng.R","[LTB-0009] snapshot ingestion and nonempty fill reads preserve caller RNG","pass",1.30602598190308
+"test-rng.R","[LTB-0268] seeded ledgr_run preserves caller RNG","pass",3.38025999069214
+"test-run-compare.R","ledgr_run_compare compares stored completed runs without recomputation","pass",1.66904902458191
+"test-run-compare.R","ledgr_run_compare compares different stored strategies","pass",1.51081991195679
+"test-run-compare.R","ledgr_run_compare counts only closing trades for win rate","pass",1.19986701011658
+"test-run-compare.R","open-only fills are not counted as closed trades","pass",1.20622110366821
+"test-run-compare.R","multi-fill runs count each closing fill as a trade","pass",0.957267999649048
+"test-run-compare.R","ledgr_run_compare respects archive and incomplete-run rules","pass",1.88495302200317
+"test-run-compare.R","ledgr_run_compare refuses an unmarked legacy store without mutation","pass",0.145036935806274
+"test-run-compare.R","[LTB-0134] run tags are character whether or not a run is tagged","pass",1.33990597724915
+"test-run-continuity-ii.R","[LTB-0203] reconstruction rebuilds gap-bearing availability runs exactly","pass",3.0908420085907
+"test-run-continuity-ii.R","[LTB-0204] the carry-window checker distinguishes gaps, overlaps and contiguous windows","pass",0.0228688716888428
+"test-run-continuity-ii.R","[LTB-0481] public carry_test_state refuses invalid windows before work","pass",4.92333221435547
+"test-run-continuity-ii.R","[LTB-0206] a boundary on the first or last sealed date resolves to that session","pass",1.01447987556458
+"test-run-continuity-ii.R","[LTB-0207] an empty unfinished row restarts with its opening positions","pass",3.39376616477966
+"test-run-continuity-ii.R","[LTB-0208] flat_test_state still runs gapped, overlapping and reverse-ordered folds","pass",6.4594578742981
+"test-run-continuity-ii.R","[LTB-0205] an interrupted walk-forward restarts its test run on rerun","pass",15.6445548534393
+"test-run-continuity.R","[LTB-0198] an early exit after registration records FAILED and still propagates","pass",1.70708799362183
+"test-run-continuity.R","[LTB-0202] a mid-loop interrupt restarts cleanly and an INCOMPLETE row is never rewritten","pass",3.25034117698669
+"test-run-continuity.R","[LTB-0199] an unpriced eligible member is skipped, capped and recorded, not fatal","pass",1.31918382644653
+"test-run-continuity.R","[LTB-0200] the walk-forward no-selection policy and current record","pass",0.149767875671387
+"test-run-continuity.R","[LTB-0201] walk-forward reuses the previous selection or runs no test window","pass",7.63513898849487
+"test-run-continuity.R","[LTB-0555] pulse-level persistence and soft-stop seams are absent","pass",1.46221089363098
+"test-run-metadata.R","ledgr_run_label updates labels without changing identity hashes","pass",1.36160898208618
+"test-run-metadata.R","ledgr_run_label and ledgr_run_archive work on non-completed runs","pass",1.16898798942566
+"test-run-metadata.R","ledgr_run_archive hides runs by default and is idempotent","pass",1.53434705734253
+"test-run-metadata.R","metadata writes refuse unmarked stores","pass",0.166705846786499
+"test-run-print.R","ledgr_run_list prints curated view while preserving tibble data","pass",0.926146984100342
+"test-run-print.R","summary prefix suppression follows completion evidence","pass",0.0149741172790527
+"test-run-print.R","ledgr_run_compare prints curated view while preserving numeric metrics","pass",1.57442784309387
+"test-run-store.R","ledgr_run_list discovers multiple runs and hides archived rows","pass",1.74246597290039
+"test-run-store.R","experiment-store APIs reject db_path-first calls","pass",0.00643396377563477
+"test-run-store.R","ledgr_run_info returns printable diagnostics and tolerates missing telemetry","pass",1.15624594688416
+"test-run-store.R","feature_set_hash is exposed on run config, info, list, and reopened handles","pass",1.01800012588501
+"test-run-store.R","ledgr_run_open returns a handle without recomputation or mutation","pass",1.44944000244141
+"test-run-store.R","ledgr_run_open rejects incomplete runs and archived completed runs still open","pass",1.08536195755005
+"test-run-store.R","ledgr_run_list refuses unmarked stores without mutating them","pass",0.140889883041382
+"test-run-tags.R","run tags are mutable metadata and do not alter identity","pass",1.81089115142822
+"test-run-tags.R","run tag validation and missing runs fail clearly","pass",0.987005949020386
+"test-run-tags.R","run tag reads and writes refuse unmarked stores","pass",0.237938165664673
+"test-run-telemetry.R","successful runs persist compact telemetry outside the result print","pass",1.08657193183899
+"test-run-telemetry.R","failed runs persist minimum telemetry diagnostics","pass",1.00149488449097
+"test-runner-snapshots.R","runner can use a SEALED snapshot and a subset universe; run stores runs.snapshot_id","pass",1.1783390045166
+"test-runner-snapshots.R","[LTB-0564] runner validates split run and snapshot stores once","pass",2.8961169719696
+"test-runner-snapshots.R","[LTB-0001] tamper detection fails loud when SEALED snapshot is mutated after seal","pass",1.30850315093994
+"test-runner-snapshots.R","coverage validation fails loud for ragged per-instrument coverage","pass",0.709357023239136
+"test-runner-snapshots.R","runner rejects non-SEALED snapshots","pass",0.19075083732605
+"test-runner.R","runner executes a minimal end-to-end run and writes outputs","pass",1.26174187660217
+"test-runner.R","low-level runner rejects opening positions outside the universe","pass",0.315178871154785
+"test-runner.R","runner resume appends ledger events without duplicate event_seq and rebuilds tail","pass",1.70487189292908
+"test-runner.R","runner refuses to resume on config hash mismatch","pass",1.40078401565552
+"test-runner.R","[LTB-0007] post-fold failure preserves evidence and resumes finalization","pass",2.28482508659363
+"test-runner.R","run info projects recorded risk identity without side effects","pass",2.85145401954651
+"test-scalar-accessor-warning.R","[LTB-0067] retired scalar-loop warnings and readers stay absent","pass",0.825644969940186
+"test-scale-recorder-contract.R","[LTB-0277] the scale recorder has an exact schema-120 family manifest","pass",0.127259969711304
+"test-schema-current.R","[LTB-0258] current schema definition matches the schema-126 catalogue","pass",0.649661064147949
+"test-schema-current.R","[LTB-0263] strict validation uses the complete current catalogue","pass",1.12779903411865
+"test-schema-snapshots.R","v0.1.1 snapshot tables exist after schema creation","pass",0.0969889163970947
+"test-schema-snapshots.R","schema creation remains idempotent with snapshot tables","pass",0.100370168685913
+"test-schema-snapshots.R","schema creation refuses a non-empty unmarked store","pass",0.051793098449707
+"test-schema-snapshots.R","snapshots.status enum and PK/NOT NULL constraints are enforced","pass",0.171570062637329
+"test-schema-validator-side-effects.R","schema validation is repeatable and does not persist test rows","pass",0.115708112716675
+"test-schema-version-literals.R","[LTB-0269] inline schema-version literals match their census","pass",0.0923972129821777
+"test-schema.R","schema can be created on an empty DuckDB","pass",0.131242036819458
+"test-schema.R","[LTB-0039] schema catalogue work is bounded per call","pass",0.119671106338501
+"test-schema.R","[LTB-0040] schema gate refuses damaged marker states","pass",0.146255016326904
+"test-schema.R","[LTB-0041] current creation keeps its structural boundary","pass",0.00607800483703613
+"test-schema.R","schema creation is idempotent","pass",0.0947961807250977
+"test-schema.R","schema validation rejects missing tables and columns","pass",0.272614002227783
+"test-schema.R","bars primary key enforcement is detectable","pass",0.0816330909729004
+"test-schema.R","run and snapshot status constraints are enforced","pass",0.188822031021118
+"test-schema.R","ledger_events enforces uniqueness of (run_id, event_seq)","pass",0.0751609802246094
+"test-schema.R","an unmarked runs table is refused without rewriting rows","pass",0.0528278350830078
+"test-schema.R","validator fails if runs.status does not accept DONE","pass",0.0838360786437988
+"test-schema.R","create refuses an unmarked table before interpreting its constraints","pass",0.0566399097442627
+"test-schema.R","[LTB-0130] a schema catalogue is validated once per session until it changes","pass",2.83035898208618
+"test-schema.R","[LTB-0239] current creation bypasses every legacy helper","pass",0.182165861129761
+"test-scoring-boundary.R","[LTB-0192] run, backtest, sweep, promotion and walk-forward share the scoring start","pass",4.02512812614441
+"test-scoring-boundary.R","[LTB-0193] a dated availability sweep executes and values like a run","pass",1.19657111167908
+"test-scoring-boundary.R","[LTB-0194] a distinct execution start refuses before execution","pass",0.494868040084839
+"test-scoring-boundary.R","[LTB-0195] run and sweep agree on boundary edges and keep the scored range on reopen","pass",1.98246502876282
+"test-selection-visibility.R","[LTB-0176] a mixed sweep shows counts, reasons and flags on every sweep surface","pass",1.06390690803528
+"test-selection-visibility.R","[LTB-0177] attempted and incomplete candidates never enter validation math","pass",0.944622039794922
+"test-selection-visibility.R","[LTB-0178] run lists and comparison disclose incomplete runs and carry flags","pass",3.19511198997498
+"test-selection-visibility.R","[LTB-0190] frozen flags use a constant number of grouped store reads","pass",3.36773800849915
+"test-selection-visibility.R","[LTB-0179] walk-forward scores and print carry counts, reasons and flags","pass",1.73225808143616
+"test-selection-visibility.R","[LTB-0180] the experiment plan lists declared assumptions with default markers","pass",0.391860961914062
+"test-setwise-scale-repairs.R","[LTB-0484] candidate features are grouped once with exact rows","pass",0.0335438251495361
+"test-setwise-scale-repairs.R","[LTB-0485] run equity is grouped once with exact statistics","pass",0.0437488555908203
+"test-setwise-scale-repairs.R","[LTB-0487] composition timestamps use one vector formatter","pass",0.0326778888702393
+"test-signal-strategy.R","raw signal strings are not valid functional strategy results","pass",0.829849004745483
+"test-signal-strategy.R","ledgr_signal_strategy maps scalar and named vector signals to targets","pass",0.0153610706329346
+"test-signal-strategy.R","ledgr_signal_strategy fails loud on ambiguous or unknown signals","pass",0.0116941928863525
+"test-signal-strategy.R","ledgr_signal_strategy runs through the data-first backtest path","pass",0.884773015975952
+"test-sim-pit-inputs.R","[LTB-0076] PIT inputs are calendar-first and case-locatable","pass",0.606673002243042
+"test-sim-pit-inputs.R","ledgr_sim_pit_inputs rejects invalid and insufficient shapes","pass",0.0769331455230713
+"test-sim-pit-inputs.R","[LTB-0077] PIT inputs seal, reopen, and run publicly","pass",3.06250309944153
+"test-sim-pit-inputs.R","[LTB-0078] committed PIT inputs regenerate and compose","pass",2.60571384429932
+"test-snapshot-adapters.R","ledgr_snapshot_from_df creates a sealed snapshot","pass",0.289579153060913
+"test-snapshot-adapters.R","ledgr_snapshot_from_df validates required columns","pass",0.00596499443054199
+"test-snapshot-adapters.R","ledgr_snapshot_from_df rejects sub-second POSIXct bars","pass",0.0134060382843018
+"test-snapshot-adapters.R","[LTB-0113] integer-backed POSIXct seals with canonical identity","pass",0.722002983093262
+"test-snapshot-adapters.R","ledgr_snapshot_from_df allows custom snapshot IDs and warns on malformed generated-style IDs","pass",0.408196926116943
+"test-snapshot-adapters.R","ledgr_snapshot_from_df requires chronological bars per instrument","pass",0.00781702995300293
+"test-snapshot-adapters.R","ledgr_snapshot_from_csv delegates to df adapter","pass",0.249139070510864
+"test-snapshot-adapters.R","a directly built snapshot infers runnable metadata","pass",0.826141119003296
+"test-snapshot-adapters.R","seal metadata derivation preserves existing user metadata","pass",0.210906028747559
+"test-snapshot-adapters.R","direct snapshot writes preserve high-level snapshot hash identity","pass",0.415776968002319
+"test-snapshot-adapters.R","[LTB-0038] Yahoo snapshots declare their adjusted price basis","pass",0.439759969711304
+"test-snapshot-adapters.R","ledgr_yahoo_extract_bars uses named columns","pass",0.0152878761291504
+"test-snapshot-adapters.R","ledgr_snapshot_from_yahoo requires quantmod","skip",0.00341987609863281
+"test-snapshot-adapters.R","ledgr_snapshot_from_csv accepts an instruments CSV","pass",0.297315835952759
+"test-snapshot-adapters.R","ledgr_snapshot_from_csv quarantines exactly as ledgr_snapshot_from_df does","pass",0.719443798065186
+"test-snapshot-from-csv.R","bars CSV rounds OHLCV to 8 decimals","pass",0.285762071609497
+"test-snapshot-from-csv.R","bars CSV missing required column fails","pass",0.0288541316986084
+"test-snapshot-from-csv.R","a timestamp without a trailing Z is accepted and normalized","pass",0.310503959655762
+"test-snapshot-from-csv.R","OHLC violation fails","pass",0.0293879508972168
+"test-snapshot-from-csv.R","instruments are generated from the bars","pass",0.252678871154785
+"test-snapshot-from-csv.R","UTF-8 BOM in bars CSV header is tolerated","pass",0.268396854400635
+"test-snapshot-from-csv.R","duplicate instrument and timestamp rows fail","pass",0.0321049690246582
+"test-snapshot-hash-deduplication.R","[LTB-0251] rule-4 blocks are fixed and order checked","pass",0.394338846206665
+"test-snapshot-hash-deduplication.R","[LTB-0250] every content reader refuses a non-current hash rule","pass",7.34571409225464
+"test-snapshot-hash-deduplication.R","run, timestamp, price, and stored-hash guards still detect tampering","pass",0.392090082168579
+"test-snapshot-hash-rule4.R","[LTB-0249] production rule 4 matches the registered corpus","pass",3.43484807014465
+"test-snapshot-timestamp-branches.R","every producing timestamp branch is identical to the pre-change body","pass",0.0632650852203369
+"test-snapshot-timestamp-branches.R","the fallback branch no longer labels its output with the raw input","pass",0.218125104904175
+"test-snapshot-timestamp-branches.R","the mixed-form fallback produces literal canonical timestamps","pass",0.0113680362701416
+"test-snapshot-timestamp-branches.R","each fast branch produces literal canonical timestamps","pass",0.0299451351165771
+"test-snapshot-timestamp-branches.R","invalid and mixed-type timestamp input is rejected as before","pass",0.0567350387573242
+"test-snapshot-timestamp-branches.R","the missing-column check still fires before timestamp normalization","pass",0.00678801536560059
+"test-snapshot-timestamp-branches.R","sub-second POSIXct input is still rejected","pass",0.00757288932800293
+"test-snapshot-timestamp-branches.R","[LTB-0018] the checked-in bars fixture seals to its pinned snapshot hash","pass",0.807054042816162
+"test-snapshot-verification-reuse.R","[LTB-0252] complete verification is PID-bound and truthful","pass",2.05915689468384
+"test-snapshot-verification-reuse.R","[LTB-0253] failure removes every stale proof for a snapshot","pass",0.529038906097412
+"test-snapshot-verification-reuse.R","[LTB-0255] every snapshot-table source file is classified","pass",0.0840868949890137
+"test-snapshot-verification-reuse.R","[LTB-0256] serialized research objects start cold in a fresh worker","pass",2.93670797348022
+"test-snapshot-verification-reuse.R","[LTB-0254] outer execution and reader calls verify once","pass",4.77580285072327
+"test-snapshot.R","ledgr_snapshot opens and closes connections lazily","pass",0.206806898117065
+"test-snapshot.R","ledgr_snapshot print and summary produce output","pass",0.341598987579346
+"test-snapshots-create-list.R","snapshot_create with explicit id creates a CREATED snapshot row","pass",0.0834929943084717
+"test-snapshots-create-list.R","snapshot_create with NULL id auto-generates per spec pattern","pass",0.0738430023193359
+"test-snapshots-create-list.R","duplicate snapshot_id fails loud","pass",0.073185920715332
+"test-snapshots-create-list.R","snapshot_list returns required columns and counts are zero for fresh snapshots","pass",0.120100021362305
+"test-snapshots-create-list.R","snapshot_list(status=...) filters and validates status enum","pass",0.0965731143951416
+"test-snapshots-create-list.R","snapshot_list accepts a DuckDB path","pass",0.137079000473022
+"test-snapshots-hash.R","snapshot hash is deterministic across repeated calls and chunk sizes","pass",0.145656824111938
+"test-snapshots-hash.R","snapshot hash timestamp encoding fails closed on invalid input","pass",0.00993704795837402
+"test-snapshots-hash.R","snapshot hash ignores snapshot_id and metadata","pass",0.142185926437378
+"test-snapshots-hash.R","instrument and bar changes affect the snapshot hash","pass",0.235452890396118
+"test-snapshots-hash.R","snapshot hashing uses 8-decimal numeric encoding (adversarial precision)","pass",0.160432815551758
+"test-snapshots-info.R","ledgr_snapshot_info returns required columns and counts","pass",0.266960144042969
+"test-snapshots-info.R","ledgr_snapshot_info errors with LEDGR_SNAPSHOT_NOT_FOUND","pass",0.0727710723876953
+"test-snapshots-load.R","snapshot_load reopens an existing sealed snapshot","pass",0.292719125747681
+"test-snapshots-load.R","snapshot_load can resume a single sealed snapshot without an explicit id","pass",0.234854936599731
+"test-snapshots-load.R","snapshot_load requires an id when a file has multiple sealed snapshots","pass",0.410063982009888
+"test-snapshots-load.R","snapshot_load without id fails clearly when no sealed snapshots exist","pass",0.137092113494873
+"test-snapshots-load.R","snapshot_load refuses missing and unsealed snapshots","pass",0.139704942703247
+"test-snapshots-seal.R","successful seal flips status and stores hash + sealed_at_utc","pass",0.177041053771973
+"test-snapshots-seal.R","sealing twice returns stored hash and does not change it","pass",0.171286821365356
+"test-snapshots-seal.R","empty snapshot cannot be sealed","pass",0.0937600135803223
+"test-snapshots-seal.R","seal rejects bars that reference missing snapshot instruments","pass",0.12073016166687
+"test-snapshots-seal.R","seal rejects sub-second snapshot bar timestamps","pass",0.157089948654175
+"test-snapshots-seal.R","seal rejects invalid OHLC rows without marking snapshot FAILED","pass",0.112084865570068
+"test-snapshots-seal.R","seal rejects low values above the OHLC bounds","pass",0.0985538959503174
+"test-snapshots-seal.R","hashing error during seal marks snapshot FAILED with no partial seal","pass",0.170794010162354
+"test-snapshots-seal.R","[LTB-0222] seal refuses non-positive prices written by any path","pass",0.202586889266968
+"test-store-gate-contracts.R","[LTB-0259] store-format bindings and JSON are exact","pass",0.0306680202484131
+"test-store-gate-contracts.R","[LTB-0260] store gate classifies every marker failure","pass",0.751657009124756
+"test-store-gate-contracts.R","[LTB-0261] store creation is empty-only and transactional","pass",0.560925960540771
+"test-store-gate-contracts.R","[LTB-0262] every persistent store route reaches one gate","pass",0.384853839874268
+"test-strategy-authoring-ws16.R","[LTB-0529] plain selection and weights bind rank, pool and empty rules","pass",0.554577112197876
+"test-strategy-authoring-ws16.R","[LTB-0530] ctx-first target verbs share sizing and make book policy explicit","pass",0.100657939910889
+"test-strategy-authoring-ws16.R","[LTB-0531] construction requires investor inputs and schedule queries are pure","pass",2.96932101249695
+"test-strategy-context-entrances.R","[LTB-0085] context entrances bind alignment and eligibility over the axis","pass",0.0913510322570801
+"test-strategy-context-entrances.R","[LTB-0086] context payload failures are classed before projection","pass",0.0904388427734375
+"test-strategy-context-entrances.R","[LTB-0087] raw and convenience signals share raw values and eligibility","pass",0.0310769081115723
+"test-strategy-context-entrances.R","[LTB-0095] feature signals carry the admissibility plane","pass",0.0572659969329834
+"test-strategy-context-entrances.R","[LTB-0088] explicit zero weights never require sizing prices","pass",0.0627110004425049
+"test-strategy-context-entrances.R","[LTB-0097] rebalance reserves explicitly kept positions","pass",0.0549368858337402
+"test-strategy-context-entrances.R","[LTB-0098] missing selection decisions require an explicit policy","pass",0.0383760929107666
+"test-strategy-context-entrances.R","[LTB-0090] empty helper domains keep their distinct meanings","pass",0.061737060546875
+"test-strategy-context-entrances.R","[LTB-0117] fixed-quantity targets follow the selection","pass",1.60692191123962
+"test-strategy-context-entrances.R","[LTB-0120] signals cover the decision axis and carry eligibility","pass",0.237717866897583
+"test-strategy-context-entrances.R","[LTB-0121] selections, rankings and target helpers apply eligibility","pass",0.0759689807891846
+"test-strategy-context-entrances.R","[LTB-0122] the signal wrapper maps eligible instruments and holds the rest","pass",0.0620229244232178
+"test-strategy-context-entrances.R","[LTB-0123] the context warmup form checks eligible instruments only","pass",0.28538990020752
+"test-strategy-context-entrances.R","[LTB-0124] a malformed eligibility plane fails closed in every helper","pass",0.130774974822998
+"test-strategy-context-projection.R","[LTB-0089] strategy contexts expose only current feature values","fail",0.581641912460327
+"test-strategy-context-surface.R","[LTB-0084] retired context names stay absent and rule hashes stay stable","pass",0.0423798561096191
+"test-strategy-context-surface.R","[LTB-0091] authored surface table matches real callback contexts","fail",0.553784132003784
+"test-strategy-context-surface.R","[LTB-0119] every context exposes the common eligibility planes","fail",0.201317071914673
+"test-strategy-contracts.R","PulseContext validates basic fields and per-pulse bars","pass",0.0119221210479736
+"test-strategy-contracts.R","PulseContext rejects invalid universe, bars, and position shapes","pass",0.0264439582824707
+"test-strategy-contracts.R","hold-zero reference strategy is deterministic and returns valid targets","pass",0.0147819519042969
+"test-strategy-contracts.R","echo reference strategy validates target names","pass",0.0242390632629395
+"test-strategy-contracts.R","shared target validation gives actionable contract errors","pass",0.0156121253967285
+"test-strategy-contracts.R","legacy on_pulse strategy objects are rejected","pass",0.00631904602050781
+"test-strategy-extract.R","ledgr_run_strategy returns Tier 1 source metadata without evaluation","pass",0.967111825942993
+"test-strategy-extract.R","ledgr_run_strategy trust TRUE verifies hash and returns a function","pass",0.936298131942749
+"test-strategy-extract.R","ledgr_run_strategy detects source hash mismatch","pass",0.999095916748047
+"test-strategy-extract.R","ledgr_run_strategy trust FALSE does not parse or evaluate source","pass",1.0349109172821
+"test-strategy-extract.R","ledgr_run_strategy trust TRUE reports parse failures","pass",1.02501511573792
+"test-strategy-extract.R","ledgr_run_strategy surfaces Tier 2 warnings","pass",1.08683204650879
+"test-strategy-extract.R","ledgr_run_strategy refuses an unmarked pre-provenance store","pass",0.187196016311646
+"test-strategy-extract.R","[LTB-0133] trusted recovery resolves what Tier 1 allows and nothing more","pass",2.0273540019989
+"test-strategy-intent-evidence.R","[LTB-0490] structured intent reasons use one durable portfolio row","pass",2.364590883255
+"test-strategy-intent-evidence.R","[LTB-0491] availability explanations join intent by decision pulse","pass",1.59733581542969
+"test-strategy-intent-evidence.R","[LTB-0492] malformed intent reasons refuse before economic commit","pass",0.7273850440979
+"test-strategy-intent-evidence.R","[LTB-0493] fresh restart and committed walk-forward runs retain invoked reasons once","pass",2.16366505622864
+"test-strategy-ports-ws18.R","[LTB-0543] frozen strategy ports keep fills and declared state grammar","pass",7.63710808753967
+"test-strategy-preflight.R","strategy preflight classifies Tier 1 self-contained strategies","pass",0.03684401512146
+"test-strategy-preflight.R","strategy preflight classifies non-standard package-qualified calls as Tier 2","pass",0.0358409881591797
+"test-strategy-preflight.R","strategy preflight records unqualified package calls for worker attachment","pass",0.0386419296264648
+"test-strategy-preflight.R","strategy preflight keeps base/recommended and ledgr exported calls Tier 1","pass",0.0207760334014893
+"test-strategy-preflight.R","strategy preflight classifies unresolved user helpers as Tier 3","pass",0.0160601139068604
+"test-strategy-preflight.R","strategy preflight retains resolved external Tier 2 values","pass",0.0310678482055664
+"test-strategy-preflight.R","strategy preflight allows explicit ledgr_signal_strategy wrappers as Tier 2","pass",0.0129389762878418
+"test-strategy-preflight.R","strategy preflight rejects RNG state mutation as Tier 3","pass",0.0206921100616455
+"test-strategy-preflight.R","strategy preflight rejects forbidden Tier 3 calls and mutations","pass",0.157941102981567
+"test-strategy-preflight.R","strategy preflight flags ambient RNG as Tier 2, not certified Tier 1","pass",0.0327439308166504
+"test-strategy-preflight.R","strategy preflight keeps captured mutable environments Tier 2 with an explicit note","pass",0.0204770565032959
+"test-strategy-preflight.R","ledgr_run stops Tier 3 strategies before execution","pass",0.433032035827637
+"test-strategy-preflight.R","ledgr_run rejects forbidden calls before fingerprinting or execution artifacts","pass",0.43154501914978
+"test-strategy-preflight.R","ledgr_run rejects do.call indirection and context mutation before artifacts","pass",0.627088069915771
+"test-strategy-preflight.R","ledgr_run rejects global assignment before strategy execution","pass",0.425459861755371
+"test-strategy-preflight.R","force override is not implemented for run or preflight","pass",0.0100529193878174
+"test-strategy-private-context.R","[LTB-0371] strategy preflight refuses private context internals before any side effect","pass",9.26672101020813
+"test-strategy-provenance.R","function(ctx, params) strategies receive strategy_params and persist provenance","pass",0.947762966156006
+"test-strategy-provenance.R","function(ctx, params) with empty default strategy_params is valid","pass",0.871992111206055
+"test-strategy-provenance.R","function(ctx) strategies fail with migration guidance","pass",0.506885051727295
+"test-strategy-provenance.R","strategy signature and params validation fail clearly","pass",0.661831855773926
+"test-strategy-provenance.R","strategy params and source changes alter provenance hashes","pass",2.97617101669312
+"test-strategy-provenance.R","legacy strategy objects are rejected instead of stored as R6 provenance","pass",0.288141012191772
+"test-strategy-reference.R","ledgr_signal_return reads registered return features","pass",0.0157299041748047
+"test-strategy-reference.R","[LTB-0096] ledgr_select_top makes short rankings explicit","pass",0.0323319435119629
+"test-strategy-reference.R","ledgr_weight_equal creates long-only equal weights","pass",0.00906205177307129
+"test-strategy-reference.R","ledgr_target_rebalance builds full-universe targets and rejects invalid weights","pass",0.0326950550079346
+"test-strategy-reference.R","[LTB-0066] strategy helpers consume only vector accessors","pass",0.0243690013885498
+"test-strategy-reference.R","[LTB-0092] context helper pipeline agrees across run and sweep","pass",1.04558300971985
+"test-strategy-reference.R","tune execution API is not exported with strategy helpers","pass",0.0101609230041504
+"test-strategy-schedule.R","[LTB-0501] experiment schedules are inert and serializable","pass",0.079585075378418
+"test-strategy-schedule.R","[LTB-0512] scheduled skips retain valuation evidence","pass",5.08103895187378
+"test-strategy-schedule.R","[LTB-0502] compiler binds parent-axis boundary semantics","pass",0.144731044769287
+"test-strategy-schedule.R","[LTB-0510] common calendar schedules stay inside their period","pass",0.215971946716309
+"test-strategy-schedule.R","[LTB-0503] schedule identity is separate from strategy source","pass",0.565996885299683
+"test-strategy-schedule.R","[LTB-0504] run and sweep compile the same schedule once","pass",8.16979598999023
+"test-strategy-schedule.R","[LTB-0505] scheduled skips bypass only decision and plan stages","fail",0.0225391387939453
+"test-strategy-schedule.R","[LTB-0506] current schema persists, reopens and discloses schedules","pass",7.02289009094238
+"test-strategy-schedule.R","[LTB-0507] skipped pulses preserve economics across fresh restart","pass",3.92848896980286
+"test-strategy-schedule.R","[LTB-0508] orchestration formats preserve schedule identity","pass",11.2685799598694
+"test-strategy-schedule.R","[LTB-0511] common calendar schedules use generic orchestration carriers","pass",4.2980420589447
+"test-strategy-sizing-evidence.R","[LTB-0539] target helpers carry exact typed sizing evidence","pass",0.068234920501709
+"test-strategy-sizing-evidence.R","[LTB-0540] runs persist and report sizing evidence without JSON","pass",7.19774794578552
+"test-strategy-sizing-evidence.R","[LTB-0545] binding guards keep requested and post-guard sizing distinct","pass",1.29799818992615
+"test-strategy-sizing-evidence.R","[LTB-0542] risk and cash rejection do not relabel sizing intent","pass",1.7350480556488
+"test-strategy-sizing-evidence.R","[LTB-0541] sizing evidence is bound and stays out of the pulse JSON path","pass",0.660861015319824
+"test-strategy-state-ws17.R","[LTB-0532] declared state preserves type, missingness and axis","pass",3.47071003913879
+"test-strategy-state-ws17.R","[LTB-0533] helper patches and raw replacements stay distinct","pass",0.849459171295166
+"test-strategy-state-ws17.R","[LTB-0534] a restarted attempt starts declared state from defaults","pass",1.07632994651794
+"test-strategy-state-ws17.R","[LTB-0536] in-memory asset state follows ID lifecycle","pass",1.01256394386292
+"test-strategy-state-ws17.R","[LTB-0535] pulse inspection uses declarations and retires state_prev","pass",0.45493483543396
+"test-strategy-state-ws17.R","[LTB-0537] sweep candidates isolate declared state across workers","pass",1.45983481407166
+"test-strategy-state-ws17.R","[LTB-0538] walk-forward resets declared state for every run","pass",2.12898397445679
+"test-strategy-state-ws17.R","[R230] the shared state view keeps the list class","pass",0.781396865844727
+"test-strategy-types.R","strategy helper value types validate shape and print","pass",0.0305700302124023
+"test-strategy-types.R","ledgr_target unwraps through the strategy target validator","pass",0.0192990303039551
+"test-strategy-types.R","functional strategies may return ledgr_target","pass",0.759247064590454
+"test-strategy-types.R","intermediate strategy helper types fail when returned directly","pass",1.61684513092041
+"test-strict-dispatch-hoist.R","[LTB-0157] strict dispatch resolves once per definition","pass",2.46616315841675
+"test-strict-feature-acceleration.R","[LTB-0142] strict built-ins preserve exact values and masks","pass",0.531422853469849
+"test-strict-feature-acceleration.R","[LTB-0143] strict dispatch is canonical and bounded","pass",0.157577037811279
+"test-strict-feature-acceleration.R","[LTB-0144] strict helper provenance is availability-only","fail",0.0587291717529297
+"test-strict-ttr-cleanup.R","[LTB-0276] strict TTR cleanup is exact and provenance-bounded","fail",0.403892040252686
+"test-sweep-filter.R","ledgr_sweep_filter preserves all candidates and criterion rows","pass",0.0839390754699707
+"test-sweep-filter.R","ledgr_sweep_filter adapts all owned criterion evidence","pass",0.102928876876831
+"test-sweep-filter.R","ledgr_sweep_filter fails closed on missing or mismatched evidence","pass",0.0478010177612305
+"test-sweep-filter.R","sweep-filter evidence is rejected by selection surfaces","pass",0.0226969718933105
+"test-sweep-filter.R","ledgr_sweep_filter evaluates reopened retained evidence","pass",0.658014059066772
+"test-sweep-parallel.R","ledgr_sweep workers = 1 equals sequential reference","pass",0.639043092727661
+"test-sweep-parallel.R","risk plans in sweep payloads are PSOCK-safe value objects","pass",0.282016038894653
+"test-sweep-parallel.R","[LTB-0025] parallel sweep constructs opening lots identically to sequential","pass",2.46433591842651
+"test-sweep-parallel.R","parallel sweep preserves parameterized risk identity and row order","pass",1.39108514785767
+"test-sweep-parallel.R","parallel sweep preserves warning and failure row association","pass",1.30954694747925
+"test-sweep-parallel.R","parallel sweep keeps reproduction key stable modulo sweep id","pass",1.35011792182922
+"test-sweep-parallel.R","parallel sweep workers do not write persistent artifacts","pass",1.22947812080383
+"test-sweep-parallel.R","parallel sweep rejects ambient RNG strategies","pass",0.343676090240479
+"test-sweep-parallel.R","parallel task interruption discards partial results","pass",0.0117690563201904
+"test-sweep-parity.R","sweep candidates match persistent run and promoted run artifacts","pass",9.28261423110962
+"test-sweep-parity.R","sweep parity covers opening-position lots and non-default metric context","pass",2.85330295562744
+"test-sweep-parity.R","seeded stochastic sweep promotion reproduces the selected candidate","pass",2.2919020652771
+"test-sweep-parity.R","pulse_seed sweep promotion reproduces the selected candidate","pass",2.18256998062134
+"test-sweep-parity.R","feature-factory sweep parity covers candidate-varying feature sets and warmup","pass",4.12645101547241
+"test-sweep-parity.R","scalar execution config hash remains pinned across sweep parity work","pass",0.00775384902954102
+"test-sweep-persistence-api.R","saved sweeps save, list, open, and inspect compact artifacts","pass",0.915716886520386
+"test-sweep-persistence-api.R","saved sweep validation fails before partial writes","pass",0.705443859100342
+"test-sweep-persistence-api.R","saved sweep open validates snapshot identity and schema compatibility","pass",0.849924087524414
+"test-sweep-persistence-api.R","saved sweep print methods expose retention and identity summary","pass",0.704496145248413
+"test-sweep-persistence-parity.R","retained series match inline-memory summary on R accounting","pass",0.504561901092529
+"test-sweep-persistence-parity.R","[LTB-0017] retained series match inline-memory summary on compiled spot FIFO","pass",0.549153089523315
+"test-sweep-persistence-parity.R","retained series match ordered-event reconstruction on R accounting","pass",2.34781384468079
+"test-sweep-persistence-parity.R","[LTB-0014] retained series match ordered-event reconstruction on compiled spot FIFO","pass",1.66576409339905
+"test-sweep-persistence-parity.R","retained-series parity matrix covers final-bar and failed-candidate edges","pass",0.47072696685791
+"test-sweep-persistence-roundtrip.R","reopened sweeps round-trip scalar rows, identity, and retained series","pass",0.824579000473022
+"test-sweep-persistence-roundtrip.R","reopened sweeps round-trip retained closed-trade evidence","pass",0.679681062698364
+"test-sweep-persistence-roundtrip.R","saved sweeps refuse a store missing sweep_trades","pass",0.612329959869385
+"test-sweep-persistence-roundtrip.R","saved sweeps refuse a store missing risk columns","pass",0.639385938644409
+"test-sweep-persistence-roundtrip.R","schema-1 saved sweeps fail closed with non-noop risk identity","pass",0.597392797470093
+"test-sweep-persistence-roundtrip.R","schema-2 saved sweeps fail closed on provenance risk drift","pass",0.936853885650635
+"test-sweep-persistence-roundtrip.R","[LTB-0008] reopened sweeps survive dplyr and base row operations","pass",0.748080015182495
+"test-sweep-persistence-roundtrip.R","promotion from reopened sweeps re-executes committed run artifacts","pass",1.27281093597412
+"test-sweep-persistence-roundtrip.R","promotion from reopened sweep replays selected candidate risk plan","pass",1.41266894340515
+"test-sweep-persistence-schema.R","saved sweep schema is created and validated","pass",0.135974884033203
+"test-sweep-persistence-schema.R","saved sweep schema enforces compact keys and nullable first returns","pass",0.607595920562744
+"test-sweep-persistence-schema.R","saved sweep storage projections use canonical JSON and validate denormalized identity","pass",0.564773082733154
+"test-sweep-retention.R","ledgr_sweep_retention constructs stable retention objects","pass",0.0263679027557373
+"test-sweep-retention.R","ledgr_sweep_retention fails loudly on invalid values","pass",0.0206139087677002
+"test-sweep-retention.R","ledgr_sweep attaches retention metadata without changing default rows","pass",0.442870140075684
+"test-sweep-retention.R","completed retention is accepted without changing scalar identity","pass",0.668878078460693
+"test-sweep-retention.R","completed retention exposes long and wide return series","pass",0.765316963195801
+"test-sweep-retention.R","ledgr_return_panel constructs source-neutral return evidence","pass",0.060978889465332
+"test-sweep-retention.R","sweep return panels use the same class and hash payload","pass",0.480955839157104
+"test-sweep-retention.R","ledgr_return_panel fails loudly on malformed input","pass",0.0183539390563965
+"test-sweep-retention.R","closed-trade retention exposes deterministic minimal trade evidence","pass",0.693959951400757
+"test-sweep-retention.R","retained return accessors fail loudly for unretained, missing, and failed candidates","pass",0.934257984161377
+"test-sweep-retention.R","retained-return panels fail closed for ragged complete grids","pass",0.455929040908813
+"test-sweep-retention.R","xts retained-return projection labels external evidence when available","pass",0.478300809860229
+"test-sweep-retention.R","return projection adapters remain optional and out of imports","pass",0.0108380317687988
+"test-sweep-retention.R","retained returns keep final equity row with final-bar no-fill warning","pass",0.474122047424316
+"test-sweep-retention.R","ledgr_sweep rejects invalid retain arguments before execution","pass",0.329757928848267
+"test-sweep-retention.R","wide return projections reversibly escape reserved candidate ids","pass",0.742795944213867
+"test-sweep-review.R","ledgr_sweep_review ranks completed rows and separates issues","pass",0.0725219249725342
+"test-sweep-review.R","ledgr_sweep_review preserves ranking columns and validates inputs","pass",0.0286529064178467
+"test-sweep-review.R","ledgr_temp_store returns a disposable path and clears stale files","pass",0.0246419906616211
+"test-sweep-single-feature-persistence.R","[LTB-0257] one-feature sweeps save, reopen and promote exactly","pass",7.31780409812927
+"test-sweep.R","memory output handler stores typed events equivalent to ledger rows","pass",0.0444631576538086
+"test-sweep.R","memory output handler preserves full event columns across growth","pass",1.21816420555115
+"test-sweep.R","single-pass sweep summary matches separate reconstruction helpers","pass",0.0309031009674072
+"test-sweep.R","inline accounting summary matches reconstruction with opening and split fill","pass",0.0394060611724854
+"test-sweep.R","sweep public compiled accounting selector is accepted, recorded and admission-checked, and equals the R path","pass",1.0412769317627
+"test-sweep.R","sweep public compiled accounting preserves risk parity","pass",0.934423923492432
+"test-sweep.R","fills reconstruction is invariant under hostile collapse settings","pass",0.0137059688568115
+"test-sweep.R","ledgr_sweep returns ordered summary rows without store writes","pass",0.531900882720947
+"test-sweep.R","ledgr_sweep_results has the v0.1.8 column and metadata contract","pass",0.775937080383301
+"test-sweep.R","ledgr_sweep preserves warning conditions","pass",0.451370000839233
+"test-sweep.R","ledgr_sweep_results prints a curated view","pass",0.493691921234131
+"test-sweep.R","ledgr_sweep_results print footer stays neutral after reordering","pass",0.465599060058594
+"test-sweep.R","ledgr_candidate selects by label or position and handles failures","pass",0.800719976425171
+"test-sweep.R","ledgr_candidate supports degraded tibble-like inputs","pass",0.454385042190552
+"test-sweep.R","sweep candidate key supports later durable materialization","pass",1.12629890441895
+"test-sweep.R","ledgr_promote forwards candidate params and execution seed","pass",1.64252495765686
+"test-sweep.R","ledgr_promote validates same-snapshot provenance when requested","pass",1.36275005340576
+"test-sweep.R","ledgr_sweep_candidate print shows strategy name and hash when available","pass",0.470770120620728
+"test-sweep.R","derived execution seeds are stable across sweep invocations","pass",0.651139974594116
+"test-sweep.R","ledgr_sweep captures candidate failures and stop_on_error rethrows","pass",0.63983416557312
+"test-sweep.R","ledgr_sweep stop_on_error preserves unique strategy error classes","pass",0.437958002090454
+"test-sweep.R","ledgr_sweep rejects Tier 3 strategies before candidate execution","pass",0.295631885528564
+"test-sweep.R","ledgr_sweep rejects forbidden calls and global assignment before candidate execution","pass",0.692315816879272
+"test-sweep.R","feature-consuming sweep strategies see the same feature values as ledgr_run","pass",0.968372106552124
+"test-sweep.R","precomputed features validate current factory identity before sweep","pass",0.633110046386719
+"test-sweep.R","the shared fold core has a private two-boundary interface","pass",0.0203039646148682
+"test-terminal-outcomes.R","[LTB-0162] modeled terminal choices dispose once before the strategy decision","pass",7.26907014846802
+"test-terminal-outcomes.R","[LTB-0163] supported settlement evidence pre-empts a modeled terminal","pass",1.69186902046204
+"test-terminal-outcomes.R","[LTB-0164] unsupported and unpriceable terminals stop typed","pass",3.87232279777527
+"test-terminal-outcomes.R","[LTB-0165] an exhausted mark freezes without inventing transactions","pass",2.39497113227844
+"test-terminal-outcomes.R","[LTB-0166] frozen holdings move independently and resume deterministically","pass",1.98572993278503
+"test-terminal-outcomes.R","[LTB-0167] frozen holdings are preserved and reserved by strategy helpers","pass",1.64817094802856
+"test-terminal-outcomes.R","[LTB-0168] a terminal reached while frozen resolves its declared fallback","pass",7.16012287139893
+"test-terminal-outcomes.R","[LTB-0169] memory, durable reopen and resume agree across freeze and terminal","pass",2.51655197143555
+"test-terminal-outcomes.R","[LTB-0170] exact labels, the default entry and haircut arithmetic price one pulse","pass",1.04440307617188
+"test-terminal-outcomes.R","[LTB-0171] a failure before the terminal append commits nothing","pass",0.955940961837769
+"test-terminal-policy-identity.R","[LTB-0158] terminal policy schema 2 is closed and identity-complete","pass",0.219491958618164
+"test-terminal-policy-identity.R","[LTB-0159] valuation exhaustion is versioned and identity-complete","pass",0.685343980789185
+"test-terminal-policy-identity.R","[LTB-0161] policy help separates evidence from modeled choices","pass",0.0598258972167969
+"test-terminal-reporting.R","[LTB-0172] terminal outcomes reconcile to events and name their assumption","pass",2.77475786209106
+"test-terminal-reporting.R","[LTB-0173] valuation evidence matches a pulse-level oracle","pass",1.35937190055847
+"test-terminal-reporting.R","[LTB-0174] warnings have no materiality threshold and stay off clean runs","pass",5.28050899505615
+"test-terminal-reporting.R","[LTB-0438] stopped valuation headlines replace ordinary mark headlines","pass",5.03587508201599
+"test-terminal-reporting.R","[LTB-0175] reporting is identical from memory, reopen and resume","pass",2.41058111190796
+"test-terminal-reporting.R","[LTB-0553] run readers retain late heterogeneous disposition fields","pass",1.50996589660645
+"test-test-control-plane.R","[LTB-0513] fresh-process coverage traces are isolated","pass",0.232699155807495
+"test-test-control-plane.R","control-plane metadata fails closed","pass",0.063931941986084
+"test-test-control-plane.R","control-plane mutations fail for distinct reasons","pass",0.733779191970825
+"test-test-control-plane.R","claims use stable prefixes and fail when every detector skips","pass",0.0454199314117432
+"test-test-control-plane.R","deliberately slow timing and missing release evidence fail gates","pass",0.366783857345581
+"test-test-control-plane.R","[LTB-0082] profile tools identify the exact failing condition","pass",2.57892608642578
+"test-test-control-plane.R","[LTB-0083] installed checks resolve the source package","pass",0.0211300849914551
+"test-test-control-plane.R","heavy protocols require an owner invocation and checker","pass",0.0181999206542969
+"test-test-control-plane.R","[LTB-0483] fast claim splits retain their integration witnesses","pass",0.0792441368103027
+"test-test-control-plane.R","[LTB-0237] check-test-gate accepts the documented record set and refuses an incomplete one","pass",2.94399213790894
+"test-timestamp.R","ledgr_iso_utc normalizes supported inputs","pass",0.0211069583892822
+"test-timestamp.R","ledgr_iso_utc rejects unsupported formats","pass",0.0146210193634033
+"test-timestamp.R","ledgr_utc returns UTC POSIXct vectors","pass",0.0225110054016113
+"test-timestamp.R","[LTB-0566] ledgr_utc parses character vectors exactly as one value at a time","pass",0.721944093704224
+"test-typed-accounting-boundary.R","[LTB-0550] typed accounting carrier owns fields and block boundaries","pass",0.407618999481201
+"test-validation-dsr.R","effective-trial clustering is deterministic and reports membership","pass",0.0757260322570801
+"test-validation-dsr.R","native DSR matches the reference formula","pass",0.145094156265259
+"test-validation-dsr.R","DSR and effective trials accept user return panels","pass",0.098095178604126
+"test-validation-dsr.R","DSR decreases as effective trial count increases","pass",0.0369369983673096
+"test-validation-dsr.R","DSR and clustering fail closed on invalid evidence and arguments","pass",0.125442028045654
+"test-validation-dsr.R","native DSR adds no quantstrat runtime dependency","pass",0.0343410968780518
+"test-validation-k-ratio.R","K-Ratio matches the pinned Kestner 2013 formula","pass",0.0889639854431152
+"test-validation-k-ratio.R","K-Ratio ranks smooth growth above a noisy flat path","pass",0.0104789733886719
+"test-validation-k-ratio.R","K-Ratio preserves panel evidence across direct and sweep inputs","pass",0.0470521450042725
+"test-validation-k-ratio.R","K-Ratio fails closed on invalid arguments and degenerate evidence","pass",0.0328371524810791
+"test-validation-k-ratio.R","K-Ratio inherits retained-panel failures","pass",0.0232491493225098
+"test-validation-min-track-record.R","minimum track record length matches the reference formula","pass",0.0987491607666016
+"test-validation-min-track-record.R","minimum track record length accepts user return panels","pass",0.0520031452178955
+"test-validation-min-track-record.R","minimum track record length cross-checks against PerformanceAnalytics","pass",0.0919489860534668
+"test-validation-min-track-record.R","minimum track record length preserves weak candidates as evidence","pass",0.0345549583435059
+"test-validation-min-track-record.R","minimum track record length fails closed on invalid evidence and arguments","pass",0.0468640327453613
+"test-validation-min-track-record.R","minimum track record length adds no PerformanceAnalytics runtime import","pass",0.01910400390625
+"test-validation-pbo.R","native PBO matches the spike reference fixture","pass",0.129831075668335
+"test-validation-pbo.R","PBO accepts return panels and preserves evidence parity","pass",0.0785250663757324
+"test-validation-pbo.R","return-panel constructor and resolver fail closed","pass",0.0198690891265869
+"test-validation-pbo.R","native PBO can cross-check against pbo when it is installed","pass",0.0718140602111816
+"test-validation-pbo.R","native PBO known-direction fixture distinguishes overfit families","pass",0.049483060836792
+"test-validation-pbo.R","native PBO fails closed on invalid evidence and arguments","pass",0.072918176651001
+"test-validation-pbo.R","native PBO adds no pbo runtime dependency","pass",0.0256118774414062
+"test-walk-forward-folds.R","walk-forward fold constructor validates and hashes canonical fields","pass",0.0440740585327148
+"test-walk-forward-folds.R","rolling and anchored fold lists preserve full train windows","pass",0.0838820934295654
+"test-walk-forward-folds.R","experiment windows validate pulse coverage and derive fold windows","pass",0.863524913787842
+"test-walk-forward-folds.R","windowed run and sweep match equivalent sliced snapshots","pass",2.76505208015442
+"test-walk-forward-folds.R","windowed execution preserves final-bar no-fill semantics at scoring_end","pass",1.19714713096619
+"test-walk-forward-folds.R","walk-forward routes every candidate and test through the fold core","pass",1.29831480979919
+"test-walk-forward-identity.R","walk-forward candidate identity uses canonical fields and deterministic seeds","pass",0.0476739406585693
+"test-walk-forward-identity.R","walk-forward param grid hash excludes labels and row order","pass",0.0123159885406494
+"test-walk-forward-identity.R","walk-forward session IDs consume session-level identities","pass",0.0367438793182373
+"test-walk-forward-identity.R","walk-forward experiment hash excludes separately carried identities","pass",0.463430881500244
+"test-walk-forward-orchestrator.R","walk-forward orchestrates train sweeps, selected test runs, and persisted happy-path rows","pass",2.28646183013916
+"test-walk-forward-orchestrator.R","walk-forward exposes cadence warnings through existing metric boundaries","pass",1.2934558391571
+"test-walk-forward-orchestrator.R","walk-forward derives fold/window candidate seeds and preserves deterministic session identity","pass",2.06453609466553
+"test-walk-forward-orchestrator.R","walk-forward reruns reopen deterministic test runs and replace session rows","pass",3.61751699447632
+"test-walk-forward-orchestrator.R","flat-test state is explicit and marked cold-start distorted","pass",2.16826891899109
+"test-walk-forward-orchestrator.R","walk-forward preserves failed train candidate score rows while selecting survivors","pass",1.32195401191711
+"test-walk-forward-orchestrator.R","walk-forward persists no-selection failure evidence","pass",0.737900018692017
+"test-walk-forward-orchestrator.R","walk-forward test-run failure preserves train rows and fails the session","pass",1.08542704582214
+"test-walk-forward-orchestrator.R","walk-forward interrupt after a completed fold persists a partial session","pass",1.40487694740295
+"test-walk-forward-orchestrator.R","[LTB-0070] terminal cleanup closes test handles without masking the terminal error","pass",1.36767601966858
+"test-walk-forward-orchestrator.R","walk-forward inspection helpers reopen completed and partial sessions read-only","pass",4.52092480659485
+"test-walk-forward-orchestrator.R","ledgr_candidate extracts walk-forward candidates through locators","pass",3.38188886642456
+"test-walk-forward-orchestrator.R","walk-forward candidate locators verify overrides and missing stores","pass",2.72331190109253
+"test-walk-forward-orchestrator.R","fold-list print shows per-fold train and test windows","pass",0.039262056350708
+"test-walk-forward-orchestrator.R","degradation table is classed and prints a curated core view","pass",2.13908696174622
+"test-walk-forward-schema.R","walk-forward tables are created and validated with the experiment store schema","pass",0.121939182281494
+"test-walk-forward-schema.R","walk-forward schema stores compact identity rows without plan JSON duplication","pass",0.169322967529297
+"test-walk-forward-schema.R","session provenance keeps the creation time of day","pass",0.00722002983093262
+"test-walk-forward-selection.R","walk-forward selection rules hash canonical scalar payloads","pass",0.0182549953460693
+"test-walk-forward-selection.R","[LTB-0010] walk-forward selection fails closed on metric classes and eligibility","pass",0.0268080234527588
+"test-workstream8-exact-parity.R","workstream 8 hot-path substitutions preserve exact results","pass",0.0201859474182129
+"test-workstream8-exact-parity.R","identity helpers are unreachable from feature pulse access","pass",0.0264701843261719
+"test-workstream8-exact-parity.R","prepared availability input preserves the rowwise oracle","pass",0.784832000732422
+"test-workstream8-exact-parity.R","availability parser optimization ships with the single-assert path","pass",0.0587141513824463
+"test-workstream8-exact-parity.R","availability marks use one query and preserve the prefix oracle","pass",1.18517994880676
+"test-ws4a-carrier.R","[WS4a V-book] the typed book group refuses the construction controls","pass",0.0493500232696533
+"test-ws4a-carrier.R","[WS4a V-lot-input] lot input rows are typed, distinct and bounded per operation","pass",0.0315089225769043
+"test-ws4a-carrier.R","[WS4a V-applied-row] applied rows carry actual lot facts and refuse the controls","pass",0.0611989498138428
+"test-ws4a-carrier.R","[WS4a import] E import maps openings onto the run axis and refuses corrupt books","pass",0.0297532081604004
+"test-ws4a-carrier.R","[WS4a D3] the lot kernel and migrated book consumers index by position outside the census","pass",0.366718053817749
+"test-ws4a-carrier.R","[WS4a D7] openings take no Kahan step and keep a nonzero compensation","pass",0.150436162948608
+"test-ws4a-carrier.R","[WS4a D11] P4 and replay read positions from the lot-derived net","pass",0.292397975921631
+"test-ws4a-carrier.R","[WS4a D12a-c D12e] identity, dependency, export and compiled-default boundaries are unchanged","pass",0.86720609664917
+"test-ws4a-carrier.R","[WS4a D15] the lot kernel never writes a book column by reference","pass",0.224920988082886
+"test-ws4a-carrier.R","[WS4a D17 F4.35] the lot kernel computes no cash and openings move no cash","pass",0.233284950256348
+"test-ws4a-carrier.R","[WS4a D18] a kernel call refuses duplicate instruments","skip",0.0036931037902832
+"test-ws4a-carrier.R","[WS4a D19] no named-list FIFO implementation is defined","pass",0.204662084579468
+"test-ws4a-carrier.R","[WS4a D23] replay adds each published cash effect exactly once","pass",0.0138120651245117
+"test-ws4a-carrier.R","[WS4a D25] independent lot work is vectorized; replay applies whole blocks","pass",0.408189058303833
+"test-ws4a-carrier.R","[WS4a replay blocks] block replay equals one operation per event","pass",0.161838054656982
+"test-ws4a-carrier.R","[WS4a compiled boundary] pack and unpack gather typed lots and keep the Kahan state","pass",0.0297729969024658
+"test-ws4a-carrier.R","[WS4a U-3164] book totals are typed scalars; empty operations keep the book and type their rows","pass",0.0968918800354004
+"test-ws4a-carrier.R","[WS4a V-book F4.12] aggregates are exact reductions at construction and exact zero when flat","pass",0.0740652084350586
+"test-ws4a-carrier.R","[WS4a V-applied-row] the close/open split is checked against the lots before and after","skip",0.0037691593170166
+"test-ws4a-carrier.R","[WS4a F1] replay refuses the earliest failing event with the base precedence","pass",0.0741379261016846
+"test-ws4a-carrier.R","[WS4a F4.19] the provider adapter keeps unpriced provenance field by field","pass",1.21185779571533
+"test-ws4a-carrier.R","[WS4a D16] the provider adapter converts each produced view once","pass",2.15125203132629
+"test-ws4a-carrier.R","[WS4a D5 D21] P2's input carries no execution-packet field; P3-P5 read no history","fail",0.0803980827331543
+"test-ws4a-carrier.R","[WS4a D4] the strategy return is normalized once per decided pulse","fail",0.0240321159362793
+"test-ws4a-carrier.R","[WS4a missing targets] a missing target is refused on both producers, never zero-filled","pass",1.66458606719971
+"test-ws4a-carrier.R","[WS4a O3.28] the compiled risk plan is validated in E, not per pulse","fail",0.022057056427002
+"test-ws4a-carrier.R","[WS4a D3 3165] P2, P3, P5 and the skip read the decision by position","pass",0.261785984039307
+"test-ws4a-carrier.R","[WS4b D12d D13 successor] the fold has one substrate and one planner","pass",0.227174997329712
+"test-ws4a-carrier.R","[WS4a V-execution-view V-plan V-fill V-rejection U-3166] the P3 groups are typed and refuse the controls","pass",0.330781936645508
+"test-ws4a-carrier.R","[WS4a F4.27 empty plan] skip plans plan nothing at the fold cash; empty plans declare no kind","fail",0.381312131881714
+"test-ws4a-carrier.R","[WS4a 3166 precedence] batched planning refuses in the base order","pass",0.0218098163604736
+"test-ws4a-carrier.R","[WS4a D1 planners] no per-fill list, S3 object or timestamp parse in either planner","pass",0.31184983253479
+"test-ws4a-carrier.R","[WS4a D3 3166] the planners and publication inputs index by position","pass",0.29889702796936
+"test-ws4a-carrier.R","[WS4a D8] no fill-intent object in the fold or sinks; effects are computed once, in P3","fail",0.400048017501831
+"test-ws4a-carrier.R","[WS4a 2.5] reused effects equal both base formulas on every fill","pass",1.48212313652039
+"test-ws4a-carrier.R","[WS4a D22] the P3, restriction, mark-source, kind and side dictionaries match their literal fixtures","pass",0.0351400375366211
+"test-ws4a-carrier.R","[WS4a D24] the execution view is called only from P3","pass",1.43855595588684
+"test-ws4a-carrier.R","[WS4a D8 handoff] durable, db_live, memory and compiled publication publish P3's carried effects","fail",0.0286951065063477
+"test-ws4a-carrier.R","[WS4b F1 canonical refusals] the planner refuses with the canonical class, message and order","pass",0.0577280521392822
+"test-ws4a-carrier.R","[WS4b F1 arithmetic NaN] typed plan validation keeps accounting refusals","pass",0.0295488834381104
+"test-ws4a-carrier.R","[WS4a D1 publication] P4 and publication build no per-fill object, list or timestamp","pass",0.377861022949219
+"test-ws4a-carrier.R","[WS4a D9] publication stages no per-fill or per-leg list; the routed metadata is retained","pass",0.732721090316772
+"test-ws4a-carrier.R","[WS4a D3 3167] P4 and publication index instruments by position","pass",0.345187902450562
+"test-ws4a-carrier.R","[WS4a D6] the fold stages encode JSON only at the routed sites; P4 encodes none","pass",0.303730010986328
+"test-ws4a-carrier.R","[WS4a V-publication V-leg U-3167] published blocks and legs are typed and refuse the controls","pass",1.62898206710815
+"test-ws4a-carrier.R","[WS4a C13b] a candidate-calculation error leaves state and buffers unchanged","fail",0.0223140716552734
+"test-ws4a-carrier.R","[WS4a 3167 precedence] a batch refuses in the per-fill order with the base conditions","pass",0.104821920394897
+"test-ws4a-carrier.R","[WS4a overflow refusal] a fill whose lot accounting overflows is refused as invalid fill input","pass",0.22042989730835
+"test-ws4a-carrier.R","[WS4a valuation overflow] a non-finite valuation reaches the base refusal point","pass",4.79074597358704
+"test-ws4a-carrier.R","[WS4a compiled overflow] the compiled path refuses an overflowing fill as invalid fill input","pass",0.491286039352417
+"test-ws4a-carrier.R","[WS4a U-3168 U-3167 construction] staging segments and empty blocks are validated where built","pass",0.0330710411071777
+"test-ws4a-carrier.R","[WS4a W1] P4 installs the book, publishes, advances, records legs, then installs positions and cash","fail",0.0250129699707031
+"test-ws4a-carrier.R","[WS4a D2] the pulse staging is typed, drained whole and never retained across pulses","fail",0.450671911239624
+"test-ws4a-carrier.R","[WS4a D10] P1 writes one fold-owned equity row per valued pulse on both producers","fail",12.5766489505768
+"test-ws4a-carrier.R","[WS4a F4.49 O3.78] E applies each stop result once; its rows and count are installed once","fail",0.02535080909729
+"test-ws4a-carrier.R","[WS4a expected cash domain] only finite, NA and positive infinity pass","pass",0.0439858436584473

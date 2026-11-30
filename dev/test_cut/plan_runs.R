@@ -35,6 +35,18 @@ for (k in seq_len(nrow(run_faults))) {
 }
 sel <- do.call(rbind, sel)
 utils::write.csv(sel, file.path(runs, "selection.csv"), row.names = FALSE)
+# --minus=<an earlier run's selection.csv>: plan only the files each (fault, debug, bound) adds to
+# that run (a supplemental run; combine.R joins the two runs' records afterwards).
+minus <- arg("minus", "")
+if (nzchar(minus)) {
+  old <- rd(minus); ok <- paste(old$fault, old$debug, old$bound)
+  sel$files <- vapply(seq_len(nrow(sel)), function(k) {
+    prev <- old$files[match(paste(sel$fault[[k]], sel$debug[[k]], sel$bound[[k]]), ok)]
+    paste(setdiff(strsplit(sel$files[[k]], ";")[[1L]], if (is.na(prev)) character() else strsplit(prev, ";")[[1L]]), collapse = ";")
+  }, "")
+  sel$n_files <- lengths(strsplit(sel$files, ";")); sel <- sel[nzchar(sel$files), ]
+  utils::write.csv(sel, file.path(runs, "selection_added.csv"), row.names = FALSE)
+}
 rscript <- "C:/Program Files/R/R-4.6.1/bin/x64/Rscript.exe"
 job <- function(fault, debug, bound, files_txt, out) sprintf(
   "cd %s && LEDGR_INTERNAL_DEBUG=%d \"%s\" %s --lib=%s --repo=%s --commit=%s --tests=%s --files=%s --sites=%s --fault=%s --bound=%d --out=%s > %s 2>&1",

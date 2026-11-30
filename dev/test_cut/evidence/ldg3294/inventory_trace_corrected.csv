@@ -1,0 +1,458 @@
+"file","line","title","class","scope_fns_entered_frozen","scope_fns_entered","envelope_calls_frozen","envelope_calls","worker_starts_frozen","worker_starts"
+"test-availability-parity.R",42,"[LTB-0064] incomplete completion evidence matches persisted record","fold_core",206,207,1,1,0,0
+"test-availability-parity.R",207,"completion affected IDs come only from stopped diagnostics","fold_core",197,198,1,1,0,0
+"test-availability-parity.R",279,"terminal completion recovers projections without strategy replay","fold_core",200,201,2,2,0,0
+"test-availability-parity.R",353,"complete availability runs recover finalization without strategy replay","fold_core",161,162,1,1,0,0
+"test-availability-parity.R",412,"malformed terminal completion evidence fails closed","fold_core",191,192,1,1,0,0
+"test-availability-parity.R",483,"achieved incomplete shortcuts require their finalized prefix","fold_core",192,193,1,1,0,0
+"test-availability-parity.R",517,"[LTB-0552] incomplete sweep metrics stay typed missing","fold_core",174,175,1,1,0,0
+"test-availability-parity.R",562,"parallel availability sweeps return the same compact terminal evidence","fold_core",206,207,3,3,1,1
+"test-availability-parity.R",593,"direct and sweep paths both apply the opening-time status cutoff","fold_core",190,191,2,2,0,0
+"test-availability-parity.R",645,"[LTB-0063] explanation history is durable read-only evidence","fold_core",182,183,1,1,0,0
+"test-availability-parity.R",805,"[LTB-0065] fixed baskets expose canonical completion and decision evidence","fold_core",155,156,1,1,0,0
+"test-availability-parity.R",846,"walk-forward stops a carry-state chain on incomplete test evidence","fold_core",196,197,2,2,0,0
+"test-availability-parity.R",901,"[LTB-0024] walk-forward hydrates heterogeneous gaps on the session calendar","fold_core",218,219,6,6,0,0
+"test-availability-parity.R",1026,"[LTB-0069] walk-forward preserves incomplete status when prefix metrics fail","fold_core",193,194,1,1,0,0
+"test-availability-provider-production.R",126,"production consumers build one prepared plan at each boundary","fold_core",170,171,1,1,0,0
+"test-availability-provider-production.R",183,"an INCOMPLETE run builds one prepared provider plan and its reopen builds none","fold_core",194,195,1,1,0,0
+"test-availability-provider-production.R",232,"provider results and reopen surfaces preserve production evidence","fold_core",228,229,3,3,0,0
+"test-availability-qlcal.R",173,"materialized qlcal sessions reopen without calendar state","fold_reaching",149,150,1,1,0,0
+"test-availability-state.R",2,"dynamic membership drives the axis and stable asset state","fold_core",178,179,1,1,0,0
+"test-availability-workflow.R",2,"availability policies activate explicitly and preserve dense omission","fold_reaching",158,159,3,3,0,0
+"test-availability-workflow.R",127,"fixed baskets remain fixed when availability facts are declared","fold_reaching",172,173,1,1,0,0
+"test-availability-workflow.R",283,"a target on the last decision fills at the final session open","fold_reaching",196,197,1,1,0,0
+"test-backtest-lifecycle.R",2,"[LTB-0012] closed durable handles remain read-only locators across sessions","fold_reaching",179,180,1,1,0,0
+"test-backtest-lifecycle.R",97,"durable backtest safety net checkpoints and messages","fold_reaching",176,177,1,1,0,0
+"test-backtest-lifecycle.R",136,"ordinary result access does not keep durable run files locked","fold_reaching",185,186,2,2,0,0
+"test-backtest-s3.R",2,"ledgr_backtest S3 methods return tidy outputs","fold_reaching",184,185,1,1,0,0
+"test-backtest-s3.R",164,"summary surfaces impossible warmup diagnostics without changing results","fold_reaching",168,169,1,1,0,0
+"test-carried-pending-postings.R",63,"[LTB-0471] a walk-forward carries two pending dividend postings across a fold boundary","fold_core",210,211,5,5,0,0
+"test-connection-lifecycle.R",1,"[LTB-0131] public calls open the store once, plus once per committed run, and leave no connection open","fold_reaching",160,161,1,1,0,0
+"test-connection-lifecycle.R",71,"[LTB-0241] composite and interactive calls open the store once per read or commit and leave none open","fold_reaching",205,206,11,11,0,0
+"test-connection-lifecycle.R",181,"[LTB-0132] ledgr opens a store the user holds open with their own DuckDB connection","fold_reaching",150,151,2,2,0,0
+"test-context-frame-retirement.R",75,"[LTB-0546] flat contexts retire frames across all entrances","fold_core",188,189,5,5,0,0
+"test-context-frame-retirement.R",273,"[LTB-0547] P2 reuses prepared primitives and manifests no frame","fold_core",150,151,2,2,0,0
+"test-context-frame-retirement.R",511,"[LTB-0548] mapped inspection returns typed empty axes","fold_core",176,177,1,1,0,0
+"test-corporate-action-assumed-knowledge.R",64,"[LTB-0482] assumed corporate-action knowledge is disclosed by public results","fold_core",195,196,3,3,0,0
+"test-corporate-action-axis-closure.R",70,"[LTB-0056] physical recipient closure does not leak before settlement","fold_core",238,239,2,2,0,0
+"test-corporate-action-cash.R",259,"[LTB-0036] public run posts one gross dividend and reports it","fold_core",228,229,9,9,0,0
+"test-corporate-action-composition.R",105,"[LTB-0052] acquisition composition reports four reconciled quantities","fold_core",209,210,4,4,0,0
+"test-corporate-action-composition.R",175,"[LTB-0068] composition evidence is filtered and prepared once","fold_core",209,210,1,1,0,0
+"test-corporate-action-composition.R",281,"[LTB-0220] composition binds each fact at the fold's boundary","fold_core",215,216,3,3,0,0
+"test-corporate-action-composition.R",393,"[LTB-0053] quantity refusal and transaction identity fail closed","fold_core",202,203,2,2,0,0
+"test-corporate-action-disposition.R",176,"[LTB-0051] terminal mark policy disposes or refuses without mutation","fold_core",212,213,2,2,0,0
+"test-corporate-action-recovery.R",101,"[LTB-0054] durable resume after disposition is exactly once","fold_core",206,207,3,3,0,0
+"test-corporate-action-recovery.R",154,"[LTB-0055] memory failure discards disposition artifacts only for that candidate","fold_core",187,188,2,2,0,0
+"test-corporate-action-refused-facts.R",55,"[LTB-0451] a held refused dividend is counted and reads unsupported (LFB-014)","fold_core",226,227,2,2,0,0
+"test-corporate-action-refused-facts.R",118,"[LTB-0452] the strict preset refuses a held refused fact in each mode's existing form","fold_core",223,224,2,2,0,0
+"test-corporate-action-refused-facts.R",184,"[LTB-0473] the report_only choice count is the held facts on the unsupported route (LDG-3091)","fold_core",233,234,7,7,0,0
+"test-corporate-action-results.R",47,"[LTB-0034] ordinary results distinguish absent from unused facts","fold_core",184,185,2,2,0,0
+"test-corporate-action-results.R",155,"[LTB-0453] an unheld refused fact is counted as sealed and changes neither fidelity nor the outcome","fold_core",184,185,2,2,0,0
+"test-cost-model.R",145,"optional cost identity is stored on experiments and configs","fold_core",156,157,1,1,0,0
+"test-cost-model.R",203,"[LTB-0005] cost model applies half-spread price transforms and explicit fees","fold_core",185,186,1,1,0,0
+"test-cost-model.R",247,"direct run, sweep candidate, and promotion preserve cost identity","fold_core",192,193,3,3,0,0
+"test-cross-asset-corrections.R",88,"[LTB-0497] fractional lot dust closes one canonical position","fold_core",225,226,6,6,0,0
+"test-cross-asset-corrections.R",242,"[LTB-0498] R and compiled FIFO share the dust boundary","fold_core",182,183,6,6,0,0
+"test-cross-asset-corrections.R",509,"[LTB-0499] omitted metric calendars remain visibly defaulted","fold_core",186,187,5,5,0,0
+"test-cross-asset-corrections.R",680,"[LTB-0500] result headlines are asset neutral without API drift","fold_core",197,198,1,1,0,0
+"test-current-only-records.R",3,"[LTB-0264] stored record readers are current-only","fold_core",149,150,9,9,0,0
+"test-demo-strategies.R",57,"demo SMA crossover strategy runs and keeps qty zero baseline flat","fold_reaching",186,187,2,2,0,0
+"test-demo-strategies.R",94,"demo SMA crossover strategy sweeps feature and strategy grids","fold_reaching",160,161,2,2,0,0
+"test-diagnostic-decoder.R",2,"[LTB-0554] logical diagnostics own every production read","fold_core",174,175,2,2,0,0
+"test-diagnostic-decoder.R",242,"[LTB-0556] implicit certification is exact and missing-safe","fold_core",155,156,1,1,0,0
+"test-diagnostic-decoder.R",334,"[LTB-0557] registered nonterminal runs publish empty evidence","fold_reaching",150,151,1,1,0,0
+"test-diagnostic-decoder.R",405,"[LTB-0558] in-pulse implicit sequence order is exact","fold_reaching",171,172,2,2,0,0
+"test-diagnostic-decoder.R",687,"[LTB-0560] dynamic context order has an independent anchor","fold_reaching",183,184,1,1,0,0
+"test-diagnostic-decoder.R",802,"[LTB-0561] public readers validate one stored diagnostic state once","fold_reaching",163,164,1,1,0,0
+"test-diagnostic-decoder.R",1038,"[LTB-0562] availability readers share one exact handle proof","fold_reaching",186,187,1,1,0,0
+"test-diagnostic-decoder.R",1177,"[LTB-0565] every diagnostic query maps real DuckDB exhaustion","fold_reaching",150,151,1,1,0,0
+"test-durable-run-preparation-memory.R",1,"[LTB-0155] durable preparation releases each dead copy at its boundary","fold_core",157,158,1,1,0,0
+"test-execution-spec.R",584,"[LTB-0006] compiled spot FIFO path matches canonical R fold outputs","fold_core",143,144,2,2,0,0
+"test-execution-spec.R",742,"[LTB-0013] compiled spot FIFO batches preserve multi-instrument pulse parity","fold_core",143,144,2,2,0,0
+"test-execution-spec.R",847,"fold position valuation aligns shuffled positions by instrument id","fold_core",101,102,1,1,0,0
+"test-execution-spec.R",869,"fold target deltas align shuffled targets by instrument id","fold_core",128,129,1,1,0,0
+"test-execution-spec.R",889,"fold primitive positions preserve public named ctx snapshot","fold_core",129,130,1,1,0,0
+"test-execution-spec.R",920,"[LTB-0015] run and sweep share execution construction and fold core","fold_core",163,164,2,2,0,0
+"test-experiment-run.R",2,"ledgr_run executes an experiment with fixed features","fold_core",190,191,1,1,0,0
+"test-experiment-run.R",36,"ledgr_run evaluates feature functions once per run","fold_core",156,157,1,1,0,0
+"test-experiment-run.R",66,"ledgr_run accepts execution seeds and stores them in config identity","fold_core",176,177,2,2,0,0
+"test-experiment-run.R",101,"ledgr_run with seed NULL uses ambient strategy RNG without resetting it","fold_core",179,180,1,1,0,0
+"test-experiment-run.R",132,"pulse_seed is exposed as a stable per-pulse strategy input","fold_core",150,151,1,1,0,0
+"test-experiment-run.R",163,"pulse_seed strategies reproduce across continuous and resumed runs","fold_core",171,172,3,3,0,0
+"test-experiment-run.R",240,"seeded ambient RNG strategies restart from pulse one","fold_core",171,172,3,3,0,0
+"test-experiment-run.R",303,"ledgr_run matches equivalent ledgr_backtest output","fold_core",170,171,2,2,0,0
+"test-experiment-run.R",351,"ledgr_run records opening positions as ledger events","fold_core",169,170,1,1,0,0
+"test-experiment-run.R",385,"opening position cost basis seeds FIFO accounting","fold_core",187,188,1,1,0,0
+"test-experiment-run.R",455,"ledgr_run accepts params = list()","fold_core",150,151,1,1,0,0
+"test-experiment-run.R",522,"[LTB-0283] dense runs carry a typed portfolio scalar in memory","fold_core",157,158,1,1,0,0
+"test-fact-pipeline-followups.R",365,"[LTB-0356] one known-when-effective rule follows decisions 11 and 27","fold_core",194,195,1,1,0,0
+"test-fact-pipeline-followups.R",544,"[LTB-0357] an effective-only disposition or quantity effect refuses (decision 28)","fold_reaching",210,211,12,12,0,0
+"test-fact-pipeline-followups.R",695,"[LTB-0359] an effective-only cash dividend refuses in every mode (decisions 33, 35)","fold_reaching",209,210,6,6,0,0
+"test-feature-accessor-scaling.R",188,"[LTB-0140] prepared feature state stays inside one sweep candidate","fold_reaching",160,161,2,2,0,0
+"test-feature-accessor-scaling.R",379,"[LTB-0189] availability folds prepare hashed feature lookups once","fold_core",191,192,2,2,0,0
+"test-feature-accessor-scaling.R",463,"[LTB-0191] availability feature reads enforce the current decision axis","fold_reaching",175,176,1,1,0,0
+"test-feature-inspection.R",196,"[LTB-0186] feature params resolve inspection like execution","fold_reaching",164,165,2,2,0,0
+"test-feature-inspection.R",586,"feature inspection views match across execution modes","fold_reaching",177,178,1,1,0,0
+"test-feature-map-read-surface.R",193,"[LTB-0184] public execution and pulse inspection agree on aliases","fold_reaching",202,203,7,7,0,0
+"test-feature-map.R",110,"[LTB-0115] feature maps refuse cross-entry alias collisions","fold_reaching",135,136,1,1,0,0
+"test-feature-retention-removal.R",87,"changed captures recompute values and repeated captures stay exact","fold_reaching",187,188,3,3,0,0
+"test-feature-start.R",71,"[LTB-0196] availability features carry their state from the data start into every scoring window","fold_reaching",220,221,17,17,0,0
+"test-feature-start.R",161,"fixed-basket entry points share the data-start feature rule","fold_reaching",201,202,16,16,0,0
+"test-fifo-opening-positions.R",95,"[LTB-0023] resume after partial opening-position liquidation does not double-count cost basis","fold_core",186,187,2,2,0,0
+"test-fifo-opening-positions.R",146,"opening-position lot drains before accumulated lots","fold_core",187,188,1,1,0,0
+"test-fifo-opening-positions.R",185,"opening-position lots are isolated across instruments","fold_core",188,189,1,1,0,0
+"test-fifo-opening-positions.R",216,"opening-position fills keep gross fill P&L separate from net equity P&L","fold_core",190,191,1,1,0,0
+"test-fill-model.R",321,"next-open planning consumes the prepared execution open","fold_core",170,171,1,1,0,0
+"test-fingerprint-stability.R",116,"feature-factory sweep identity remains stable","fold_reaching",137,138,2,2,0,0
+"test-flat-lazy-context.R",96,"saved fold views freeze lazy buffers and sweep candidates isolate them","fold_core",193,194,3,3,0,0
+"test-fold-probe-helper.R",67,"[fold probe] a no-action probe gives the unmocked seat's results and condition","fold_core",186,187,2,2,0,0
+"test-fold-probe-helper.R",96,"[fold probe] a wrap, a mark and a replace each fire on a trading run","fold_core",179,180,1,1,0,0
+"test-fold-probe-helper.R",172,"[fold probe] an error is recorded, propagates unchanged and the seat is restored","fold_core",179,180,1,1,0,0
+"test-fold-probe-helper.R",266,"[R199] the fold reaches ledgr_carrier_plan with debug on only; the guard's debug branch is the one that runs","fold_core",179,180,2,2,0,0
+"test-handler-leg-failure.R",51,"[LTB-0569] a raising handler leg method reaches the caller and nothing of the run is kept","fold_core",168,169,2,2,0,0
+"test-history-api-bridge.R",3,"[LTB-0407] history results expose requirements, align weights and share readiness","fold_reaching",216,217,2,2,0,0
+"test-history-api-bridge.R",167,"[LTB-0417] ledgr_align_weights takes the solution first and refuses missing names and non-finite weights by their own classes","fold_reaching",182,183,1,1,0,0
+"test-history-continuity.R",133,"[LTB-0303] carry_test_state windows are one economic chain equal to one run","fold_core",251,252,40,40,0,0
+"test-history-continuity.R",350,"[LTB-0304] scoring starts retain data-start feature and mark values","fold_core",216,217,11,11,0,0
+"test-history-foundation.R",62,"[LTB-0284] civil fact dates retain venue resolution evidence","fold_core",197,198,6,6,0,0
+"test-history-foundation.R",530,"[LTB-0286] corporate-action clocks distinguish three cases","fold_core",200,201,3,3,0,0
+"test-history-foundation.R",659,"[LTB-0287] history policy is canonical identity input","fold_core",167,168,4,4,0,0
+"test-history-frame.R",2,"[LTB-0297] history frame, matrix and scalar reads agree with fixture arithmetic","fold_core",190,191,2,2,0,0
+"test-history-frame.R",287,"[LTB-0298] history results are cutoff-exact suffixes and stay immutable","fold_core",185,186,1,1,0,0
+"test-history-frame.R",437,"[LTB-0299] recorded readiness and estimation exclusion create no execution intent","fold_core",223,224,4,4,0,0
+"test-history-integrated-proof.R",192,"[LTB-0409] a late-known lifetime fact changes later reads only, against a hand oracle","fold_core",183,184,3,3,0,0
+"test-history-integrated-proof.R",336,"[LTB-0410] every entry point and read surface agrees with the hand oracle at one cutoff","fold_core",201,202,10,10,0,0
+"test-history-integrated-proof.R",421,"[LTB-0411] a cash dividend is credited per split-adjusted share across a split","fold_core",191,192,2,2,0,0
+"test-history-integrated-proof.R",572,"[LTB-0413] vintage feature evidence follows each pulse's knowledge at a pulse-instant fact, a relisting and the bounded reach","fold_core",187,188,2,2,0,0
+"test-history-integration.R",30,"[LTB-0300] run, sweep, window, precompute and inspection read one causal history","fold_core",219,220,9,9,0,0
+"test-history-integration.R",154,"[LTB-0301] explicit precompute is reused only on its exact causal identity","fold_core",162,163,10,10,0,0
+"test-history-policy-disclosure.R",3,"[LTB-0406] results, plans and experiments name the stale-mark horizon and disclose the history policy","fold_reaching",189,190,3,3,0,0
+"test-history-substrate.R",629,"[LTB-0292] history treatment is causal, bounded and disclosed","fold_core",206,207,1,1,0,0
+"test-history-substrate.R",1206,"[LTB-0294] staged history identity is exact and tasks are lean","fold_core",141,142,1,1,0,0
+"test-history-substrate.R",1458,"[LTB-0295] availability sweeps stage history without semantic drift","fold_core",186,187,4,4,3,3
+"test-history-substrate.R",1630,"[LTB-0296] availability walk-forward accepts staged workers","fold_core",204,205,7,7,4,4
+"test-incomplete-zero-valued-prefix.R",30,"[LTB-0568] an INCOMPLETE run with no fully valued pulse keeps an empty valued prefix","fold_core",173,174,1,1,0,0
+"test-indicator-adapters.R",132,"ledgr_adapter_r integrates with TTR when available","fold_reaching",164,165,1,1,0,0
+"test-indicator-adapters.R",168,"ledgr_adapter_csv integrates with runtime features","fold_reaching",164,165,1,1,0,0
+"test-indicator-causality.R",362,"[LTB-0318] history frames report the prepared feature carry planes","fold_reaching",192,193,3,3,0,0
+"test-indicator-dispatch.R",21,"[LTB-0321] a custom indicator with a built-in id runs its own function in both modes","fold_core",170,171,12,12,1,1
+"test-indicator-dispatch.R",222,"[Cut 23 (a)] a stored built-in id rebuilds as the built-in with the stored overlay","fold_reaching",156,157,2,2,0,0
+"test-indicator-dispatch.R",260,"[Cut 23 (b)] the rebuilt built-in certifies as the canonical built-in under its stored fingerprint","fold_reaching",156,157,2,2,0,0
+"test-indicator-dispatch.R",278,"[Cut 23 (c)] a stored built-in id without a fingerprint rebuilds and certifies as the built-in","fold_reaching",156,157,2,2,0,0
+"test-indicator-dispatch.R",295,"[Cut 23 (d)] rebuilt built-ins keep their history-read widths on both clocks","fold_reaching",156,157,2,2,0,0
+"test-indicator-evidence.R",221,"[LTB-0322] used_before_window reports every returned value that used earlier history","fold_core",161,162,2,2,0,0
+"test-indicator-evidence.R",318,"[LTB-0567] post-warmup NA is accepted on the fn and series_fn paths on both clocks","fold_reaching",198,199,15,15,1,1
+"test-indicator-history-calculation.R",417,"[LTB-0312] feature bytes and failure classes match across run, sweep and workers","fold_reaching",182,183,2,2,2,2
+"test-indicator-history.R",293,"[LTB-0309] rule-4 feature identity binds every history declaration","fold_reaching",155,156,1,1,0,0
+"test-indicator-ttr.R",654,"TTR indicators use series_fn during backtest feature precomputation","fold_reaching",156,157,1,1,0,0
+"test-indicators.R",238,"indicator deregistration does not mutate completed run artifacts","fold_reaching",156,157,1,1,0,0
+"test-integration-full.R",2,"LDG-507 full v0.1.2 workflow completes without warnings","fold_reaching",192,193,1,1,0,0
+"test-long-window-regression-control.R",2,"[LTB-0153] strict built-ins do linear public-run work","fold_core",155,156,2,2,0,0
+"test-metric-context-storage.R",2,"ledgr_run stores recoverable metric context outside execution identity","fold_reaching",150,151,1,1,0,0
+"test-metric-context-tables.R",15,"comparison tables carry exactly one metric context","fold_reaching",176,177,2,2,0,0
+"test-metric-context-tables.R",56,"comparison tables fail loudly for mixed observed cadences","fold_reaching",176,177,2,2,0,0
+"test-metric-context-tables.R",106,"sweep and promotion disclose source sweep metric context separately","fold_reaching",186,187,3,3,0,0
+"test-metric-kernel.R",67,"single-run cadence warning is honesty-only and identity-neutral","fold_reaching",150,151,1,1,0,0
+"test-metric-kernel.R",114,"single-run metrics use stored context by default and support ephemeral overrides","fold_reaching",179,180,1,1,0,0
+"test-metric-kernel.R",188,"summary discloses risk-free rate and annualization assumptions","fold_reaching",185,186,1,1,0,0
+"test-metric-oracles.R",206,"[LTB-0011] standard metrics match independent public-table oracles","fold_reaching",190,191,7,7,0,0
+"test-metric-oracles.R",241,"summary, comparison, and run-list metrics use the same definitions","fold_reaching",180,181,1,1,0,0
+"test-metric-oracles.R",276,"sharpe ratio uses geometric scalar risk-free conversion","fold_reaching",186,187,1,1,0,0
+"test-metric-oracles.R",310,"zero-row trade metrics are explicit","fold_reaching",150,151,1,1,0,0
+"test-metrics-performanceanalytics.R",2,"optional PerformanceAnalytics parity matches aligned ledgr metric definitions","fold_reaching",179,180,1,1,0,0
+"test-metrics-zero-trades.R",2,"metrics handle zero-trade backtests","fold_reaching",149,150,1,1,0,0
+"test-minimum-variance-proof.R",183,"[LTB-0431] the strategy acts on month starts and writes sparse decision reasons","fold_reaching",211,212,1,1,0,0
+"test-minimum-variance-proof.R",388,"[LTB-0440] a held index leaver is sold on the next solved decision","fold_reaching",213,214,1,1,0,0
+"test-one-execution-path.R",68,"[LTB-0524] bar-native coverage starts at the executable boundary","fold_core",170,171,2,2,0,0
+"test-one-execution-path.R",116,"[LTB-0525] final-pulse diagnostic sequences match memory and durable sinks","fold_core",170,171,2,2,0,0
+"test-one-execution-path.R",186,"[LTB-0528] identity rule four artifacts refuse at each current boundary","fold_core",131,132,1,1,0,0
+"test-output-handler-sinks.R",96,"[LTB-0519] a worker-executed memory sink delivers the in-process native surfaces","fold_core",181,182,2,2,2,2
+"test-output-handler-sinks.R",175,"[LTB-0520] a persisted run and a sweep candidate publish the same fill events","fold_core",211,212,4,4,0,0
+"test-param-grid.R",103,"[LTB-0494] rectangular strategy grids keep identity and namespaces","fold_reaching",186,187,11,11,0,0
+"test-param-grid.R",259,"[LTB-0495] sweep prints show readable parameter namespaces","fold_reaching",131,132,5,5,0,0
+"test-peer-benchmark-boundary.R",38,"[LTB-0016] public sweep benchmark boundary is executable","fold_reaching",179,180,2,2,0,0
+"test-persistence-fresh-connection.R",2,"completed run artifacts are visible from a fresh connection after ledgr_run","fold_reaching",170,171,1,1,0,0
+"test-persistence-fresh-connection.R",49,"run metadata mutations are visible from fresh connections","fold_reaching",150,151,1,1,0,0
+"test-persistence-fresh-connection.R",98,"a directly built snapshot survives close, load, and run","fold_reaching",150,151,1,1,0,0
+"test-pit-consistency.R",41,"[LTB-0218] a run that values no pulse keeps its prefix, opens and reruns","fold_reaching",186,187,1,1,0,0
+"test-pit-consistency.R",71,"[LTB-0245] interrupted availability runs restart to what the uninterrupted run stores","fold_reaching",205,206,6,6,0,0
+"test-pit-consistency.R",142,"[LTB-0219] an INCOMPLETE run with a fill after its achieved end reconstructs","fold_reaching",211,212,1,1,0,0
+"test-pit-consistency.R",179,"[LTB-0221] ingest refuses non-positive prices and keeps zero volume","fold_reaching",198,199,1,1,0,0
+"test-pit-consistency.R",272,"[LTB-0224] a calendar that does not cover the requested range refuses","fold_reaching",176,177,1,1,0,0
+"test-pit-consistency.R",332,"[LTB-0240] calendar coverage holds on every entry point and on New York calendars","fold_reaching",187,188,7,7,0,0
+"test-pit-consistency.R",428,"[LTB-0225] availability-aware experiments disclose their price basis","fold_reaching",189,190,2,2,0,0
+"test-pit-consistency.R",459,"[LTB-0226] an off-session bar is sealed, recorded and reported, never a pulse","fold_reaching",186,187,1,1,0,0
+"test-pit-consistency.R",606,"[LTB-0227] a held corporate action ledgr does not model is reported or refused","fold_reaching",241,242,6,6,0,0
+"test-pit-consistency.R",683,"[LTB-0228] a declared corporate-action refusal stops the run typed","fold_reaching",221,222,1,1,0,0
+"test-pit-consistency.R",740,"[LTB-0230] ledgr_compute_metrics() withholds annualized figures for incomplete performance","fold_reaching",214,215,2,2,0,0
+"test-pit-consistency.R",775,"[LTB-0232] an undeclared price basis runs as a disclosed split_adjusted default","fold_reaching",188,189,2,2,0,0
+"test-pit-consistency.R",818,"[LTB-0233] availability-aware experiments default to a disclosed 5-session horizon","fold_reaching",188,189,2,2,0,0
+"test-pit-consistency.R",852,"[LTB-0246] a declared horizon carries no default marker and the default never activates availability","fold_reaching",187,188,2,2,0,0
+"test-pit-consistency.R",892,"[LTB-0234] results name the universe kind and the assumption-backed fact families","fold_reaching",186,187,3,3,0,0
+"test-pit-consistency.R",951,"[LTB-0243] a membership rule rests only on its own universe's assumptions","fold_reaching",178,179,2,2,0,0
+"test-pit-consistency.R",980,"[LTB-0235] promotion records both identities and warns on a mismatch","fold_reaching",227,228,4,4,0,0
+"test-pit-consistency.R",1054,"[LTB-0242] promotion warns on each policy, universe and opening identity","fold_reaching",230,231,5,5,0,0
+"test-pit-consistency.R",1098,"[LTB-0236] run and session identity bind snapshot content under identity rule 6","fold_reaching",150,151,6,6,0,0
+"test-pit-consistency.R",1145,"[LTB-0244] walk-forward sessions use current content identity","fold_reaching",161,162,2,2,0,0
+"test-plot.R",2,"plot.ledgr_backtest dispatches and returns a plot object","fold_reaching",169,170,1,1,0,0
+"test-plot.R",22,"plot.ledgr_backtest has dependency fallbacks","fold_reaching",169,170,1,1,0,0
+"test-position-facts-context.R",1,"canonical fill transitions maintain flat context position facts","fold_core",174,175,1,1,0,0
+"test-position-facts-context.R",153,"plain, uncarried and carried configuration hashes bind exact provenance","fold_core",150,151,2,2,0,0
+"test-position-facts-context.R",186,"restart rebuilds position facts from pulse one","fold_core",174,175,3,3,0,0
+"test-position-facts-context.R",246,"durable restart preserves carried opening anchors","fold_core",170,171,4,4,0,0
+"test-position-facts-context.R",294,"three contiguous walk-forward windows retain entry and exit facts","fold_core",203,204,6,6,0,0
+"test-position-facts-context.R",360,"position facts build only on first read and services prepare once","fold_core",153,154,2,2,0,0
+"test-position-facts-context.R",405,"preparation counters increment at one site per run and candidate","fold_core",166,167,3,3,0,0
+"test-position-facts-context.R",451,"scheduled decision skips still count absolute entry age","fold_core",203,204,1,1,0,0
+"test-precompute-features.R",153,"windowed sweeps validate precomputed scoring and hydration coverage","fold_reaching",161,162,6,6,0,0
+"test-precompute-features.R",344,"precomputed features refuse after a direct capture changes","fold_core",161,162,2,2,0,0
+"test-precompute-features.R",400,"precomputed candidates stay bound when captured windows are permuted","fold_core",165,166,12,12,0,0
+"test-promotion-context.R",15,"promoted runs write and read durable promotion context","fold_reaching",192,193,4,4,0,0
+"test-promotion-context.R",67,"ranked reopened sweeps retain lineage through promotion","fold_core",201,202,3,3,0,0
+"test-promotion-context.R",134,"direct runs return NULL promotion context without executing strategy","fold_reaching",150,151,1,1,0,0
+"test-promotion-context.R",158,"promotion context stores warning summaries only","fold_reaching",163,164,2,2,0,0
+"test-promotion-context.R",180,"promotion context write failures warn without rolling back the run","fold_reaching",163,164,2,2,0,0
+"test-proof-baseline-trims.R",208,"[LTB-0393] a fresh sweep and a pulse inspection release the feature payload","fold_core",155,156,2,2,0,0
+"test-public-api.R",83,"ledgr_state_reconstruct() fails clearly for unsupported object-style calls","fold_reaching",150,151,1,1,0,0
+"test-pulse-context-accessors.R",457,"[LTB-0094] pulse snapshots match dense fold state and valuation","fold_core",188,189,3,3,0,0
+"test-pulse-context-accessors.R",575,"runtime strategy contexts expose strategy authoring helpers","fold_core",177,178,1,1,0,0
+"test-pulse-context-accessors.R",625,"feature-map strategies match across execution modes","fold_core",184,185,1,1,0,0
+"test-pulse-feature-parity.R",63,"[LTB-0100] pulse inspection uses the run feature path","fold_core",171,172,2,2,0,0
+"test-pulse-feature-parity.R",145,"[LTB-0104] fn-only pulse features use the run preparation","fold_core",164,165,2,2,0,0
+"test-pulse-seed-v2.R",169,"the pulse-seed path computes one vector per fold with no hashing","fold_core",170,171,4,4,0,0
+"test-pulse-seed-v2.R",275,"a straight run reads the v2 vector over its own calendar","fold_core",170,171,2,2,0,0
+"test-pulse-seed-v2.R",293,"restart reads the same pulse seeds as a straight run on the same calendar","fold_core",176,177,3,3,0,0
+"test-pulse-seed-v2.R",372,"a run window reads the same pulse seeds as a straight run on the same calendar","fold_core",170,171,2,2,0,0
+"test-pulse-seed-v2.R",401,"scheduled skips keep their index on the run's calendar","fold_core",178,179,2,2,0,0
+"test-pulse-seed-v2.R",436,"sweep (one and two workers) and promotion read a straight run's pulse seeds","fold_core",189,190,10,10,1,1
+"test-pulse-seed-v2.R",494,"actual draws agree for continuous, restarted and windowed runs on the same calendar","fold_core",189,190,5,5,0,0
+"test-pulse-seed-v2.R",586,"one constant names the rule in bindings, markers and seeded configs","fold_core",176,177,2,2,0,0
+"test-pulse-seed-v2.R",644,"sweep candidates: current markers promote, old and missing are refused","fold_core",192,193,6,6,0,0
+"test-pulse-seed-v2.R",686,"walk-forward candidates copy the results marker; old and missing are refused","fold_core",200,201,14,14,0,0
+"test-pulse-seed-v2.R",738,"a store written under the old rule is refused when opened","fold_core",170,171,1,1,0,0
+"test-pulse-seed-v2.R",775,"seeded configuration identity changes by the rule field only","fold_core",176,177,2,2,0,0
+"test-research-cycle-scale.R",24,"[LTB-0209] the positions timeline equals replaying the ledger up to each time","fold_core",229,230,1,1,0,0
+"test-research-cycle-scale.R",203,"[LTB-0215] typed strategy state changed in place is persisted exactly","fold_reaching",156,157,1,1,0,0
+"test-research-cycle-scale.R",225,"[LTB-0216] the dense results plane replays the ledger once, not per time","fold_core",183,184,1,1,0,0
+"test-result-output.R",111,"[LTB-0107] backtest print is a one-screen result","fold_core",187,188,1,1,0,0
+"test-results-wrapper.R",2,"ledgr_results delegates to tibble::as_tibble for supported result tables","fold_reaching",179,180,1,1,0,0
+"test-risk-config.R",19,"experiment and run configs carry no-op risk identity by default","fold_core",150,151,1,1,0,0
+"test-risk-fold.R",645,"no-op feasibility hook does not sequentially reject same-pulse rebalances","fold_core",127,128,1,1,0,0
+"test-risk-fold.R",688,"compiled risk plan transforms targets before timing cost and event writes","fold_core",133,134,1,1,0,0
+"test-risk-fold.R",731,"long-only risk step maps negative targets to zero","fold_core",131,132,1,1,0,0
+"test-risk-fold.R",787,"max-weight risk step caps absolute target exposure","fold_core",134,135,1,1,0,0
+"test-risk-fold.R",848,"risk chains apply built-in steps in order","fold_core",136,137,1,1,0,0
+"test-risk-fold.R",907,"public run applies long-only risk step","fold_core",161,162,1,1,0,0
+"test-risk-fold.R",934,"public sweep applies parameterized max-weight risk step","fold_core",168,169,2,2,0,0
+"test-risk-fold.R",975,"risk failures are captured as sweep candidate failures","fold_core",166,167,2,2,0,0
+"test-rng-isolation.R",232,"seeded folds and simulators do not depend on the caller's kind","fold_core",182,183,3,3,0,0
+"test-rng-isolation.R",261,"the contract recipe gives identical fills with one and two workers","fold_core",198,199,3,3,1,1
+"test-rng-isolation.R",292,"an ambient-RNG strategy gives identical results across store checkpoints and paths","fold_core",197,198,3,3,0,0
+"test-rng-isolation.R",320,"a seeded ambient-RNG fold agrees between ledgr_run and ledgr_sweep past the default checkpoint","fold_core",190,191,2,2,0,0
+"test-rng-isolation.R",358,"every wrapped export restores the caller's RNG on success","fold_core",206,207,56,56,0,0
+"test-rng-isolation.R",510,"storage-facing exports leave the caller's RNG unchanged","fold_core",202,203,2,2,0,0
+"test-rng-isolation.R",549,"captured service expressions and returned helpers restore the caller's RNG","fold_core",156,157,2,2,2,2
+"test-rng-isolation.R",627,"an unseeded run whose strategy draws leaves the caller's RNG unchanged","fold_core",172,173,4,4,0,0
+"test-rng-isolation.R",673,"draws in ordinary arguments advance the caller's stream","fold_core",192,193,4,4,0,0
+"test-rng-isolation.R",779,"signal strategies and adapter indicators draw like the caller's own code","fold_core",185,186,2,2,0,0
+"test-rng-isolation.R",842,"ledgr_walk_forward runs without a seed","fold_core",202,203,6,6,0,0
+"test-rng-isolation.R",869,"rng-relevant sites run only under a wrapped export or a returned helper","fold_core",203,204,0,0,0,0
+"test-rng.R",39,"[LTB-0009] snapshot ingestion and nonempty fill reads preserve caller RNG","fold_core",178,180,0,1,0,0
+"test-rng.R",109,"[LTB-0268] seeded ledgr_run preserves caller RNG","fold_core",200,202,0,7,0,0
+"test-run-compare.R",13,"ledgr_run_compare compares stored completed runs without recomputation","fold_reaching",175,177,0,2,0,0
+"test-run-compare.R",85,"ledgr_run_compare compares different stored strategies","fold_reaching",175,177,0,2,0,0
+"test-run-compare.R",128,"ledgr_run_compare counts only closing trades for win rate","fold_reaching",178,180,0,1,0,0
+"test-run-compare.R",180,"open-only fills are not counted as closed trades","fold_reaching",178,180,0,1,0,0
+"test-run-compare.R",230,"multi-fill runs count each closing fill as a trade","fold_reaching",178,180,0,1,0,0
+"test-run-compare.R",278,"ledgr_run_compare respects archive and incomplete-run rules","fold_reaching",156,158,0,2,0,0
+"test-run-compare.R",437,"[LTB-0134] run tags are character whether or not a run is tagged","fold_reaching",175,177,0,1,0,0
+"test-run-continuity-ii.R",65,"[LTB-0203] reconstruction rebuilds gap-bearing availability runs exactly","fold_core",210,212,0,3,0,0
+"test-run-continuity-ii.R",307,"[LTB-0207] an empty unfinished row restarts with its opening positions","fold_core",172,174,0,3,0,0
+"test-run-continuity-ii.R",345,"[LTB-0208] flat_test_state still runs gapped, overlapping and reverse-ordered folds","fold_core",193,195,0,14,0,0
+"test-run-continuity-ii.R",381,"[LTB-0205] an interrupted walk-forward restarts its test run on rerun","fold_core",226,228,0,37,0,0
+"test-run-continuity.R",20,"[LTB-0198] an early exit after registration records FAILED and still propagates","fold_core",175,177,0,1,0,0
+"test-run-continuity.R",71,"[LTB-0202] a mid-loop interrupt restarts cleanly and an INCOMPLETE row is never rewritten","fold_core",209,211,0,4,0,0
+"test-run-continuity.R",148,"[LTB-0199] an unpriced eligible member is skipped, capped and recorded, not fatal","fold_core",217,219,0,2,0,0
+"test-run-continuity.R",311,"[LTB-0201] walk-forward reuses the previous selection or runs no test window","fold_core",217,219,0,22,0,0
+"test-run-continuity.R",394,"[LTB-0555] pulse-level persistence and soft-stop seams are absent","fold_core",164,166,0,1,0,0
+"test-run-metadata.R",2,"ledgr_run_label updates labels without changing identity hashes","fold_reaching",175,177,0,1,0,0
+"test-run-metadata.R",50,"ledgr_run_label and ledgr_run_archive work on non-completed runs","fold_reaching",149,151,0,1,0,0
+"test-run-metadata.R",89,"ledgr_run_archive hides runs by default and is idempotent","fold_reaching",149,151,0,1,0,0
+"test-run-print.R",2,"ledgr_run_list prints curated view while preserving tibble data","fold_reaching",175,177,0,1,0,0
+"test-run-print.R",70,"ledgr_run_compare prints curated view while preserving numeric metrics","fold_reaching",175,177,0,2,0,0
+"test-run-store.R",2,"ledgr_run_list discovers multiple runs and hides archived rows","fold_reaching",175,177,0,2,0,0
+"test-run-store.R",99,"ledgr_run_info returns printable diagnostics and tolerates missing telemetry","fold_reaching",175,177,0,1,0,0
+"test-run-store.R",158,"feature_set_hash is exposed on run config, info, list, and reopened handles","fold_reaching",182,184,0,1,0,0
+"test-run-store.R",203,"ledgr_run_open returns a handle without recomputation or mutation","fold_reaching",184,186,0,1,0,0
+"test-run-store.R",274,"ledgr_run_open rejects incomplete runs and archived completed runs still open","fold_reaching",149,151,0,1,0,0
+"test-run-tags.R",2,"run tags are mutable metadata and do not alter identity","fold_reaching",175,177,0,1,0,0
+"test-run-tags.R",90,"run tag validation and missing runs fail clearly","fold_reaching",149,151,0,1,0,0
+"test-run-telemetry.R",2,"successful runs persist compact telemetry outside the result print","fold_reaching",159,161,0,1,0,0
+"test-run-telemetry.R",38,"failed runs persist minimum telemetry diagnostics","fold_reaching",127,128,0,1,0,0
+"test-runner-snapshots.R",80,"runner can use a SEALED snapshot and a subset universe; run stores runs.snapshot_id","fold_core",147,149,0,1,0,0
+"test-runner-snapshots.R",100,"[LTB-0564] runner validates split run and snapshot stores once","fold_core",160,162,0,1,0,0
+"test-runner.R",59,"runner executes a minimal end-to-end run and writes outputs","fold_core",175,177,0,1,0,0
+"test-runner.R",110,"runner resume appends ledger events without duplicate event_seq and rebuilds tail","fold_core",174,176,0,2,0,0
+"test-runner.R",149,"runner refuses to resume on config hash mismatch","fold_core",181,183,0,1,0,0
+"test-runner.R",172,"[LTB-0007] post-fold failure preserves evidence and resumes finalization","fold_core",204,206,0,2,0,0
+"test-runner.R",322,"run info projects recorded risk identity without side effects","fold_core",207,209,0,5,0,0
+"test-scalar-accessor-warning.R",2,"[LTB-0067] retired scalar-loop warnings and readers stay absent","fold_reaching",154,156,0,1,0,0
+"test-schema.R",564,"[LTB-0130] a schema catalogue is validated once per session until it changes","fold_reaching",149,151,0,3,0,0
+"test-scoring-boundary.R",36,"[LTB-0192] run, backtest, sweep, promotion and walk-forward share the scoring start","fold_reaching",193,195,0,8,0,0
+"test-scoring-boundary.R",122,"[LTB-0193] a dated availability sweep executes and values like a run","fold_reaching",215,217,0,2,0,0
+"test-scoring-boundary.R",202,"[LTB-0195] run and sweep agree on boundary edges and keep the scored range on reopen","fold_reaching",185,187,0,3,0,0
+"test-selection-visibility.R",99,"[LTB-0176] a mixed sweep shows counts, reasons and flags on every sweep surface","fold_reaching",199,201,0,4,0,0
+"test-selection-visibility.R",163,"[LTB-0177] attempted and incomplete candidates never enter validation math","fold_reaching",199,201,0,6,0,0
+"test-selection-visibility.R",209,"[LTB-0178] run lists and comparison disclose incomplete runs and carry flags","fold_reaching",222,224,0,4,0,0
+"test-selection-visibility.R",270,"[LTB-0190] frozen flags use a constant number of grouped store reads","fold_reaching",214,216,0,3,0,0
+"test-selection-visibility.R",397,"[LTB-0179] walk-forward scores and print carry counts, reasons and flags","fold_reaching",239,241,0,5,0,0
+"test-signal-strategy.R",2,"raw signal strings are not valid functional strategy results","fold_reaching",121,122,0,1,0,0
+"test-signal-strategy.R",98,"ledgr_signal_strategy runs through the data-first backtest path","fold_reaching",183,185,0,1,0,0
+"test-sim-pit-inputs.R",204,"[LTB-0077] PIT inputs seal, reopen, and run publicly","fold_reaching",195,197,0,2,0,0
+"test-sim-pit-inputs.R",334,"[LTB-0078] committed PIT inputs regenerate and compose","fold_reaching",213,215,0,3,0,0
+"test-snapshot-adapters.R",202,"a directly built snapshot infers runnable metadata","fold_reaching",149,151,0,1,0,0
+"test-snapshot-hash-deduplication.R",65,"[LTB-0250] every content reader refuses a non-current hash rule","fold_reaching",191,193,0,8,0,0
+"test-snapshot-verification-reuse.R",374,"[LTB-0256] serialized research objects start cold in a fresh worker","fold_reaching",149,151,0,1,0,0
+"test-snapshot-verification-reuse.R",419,"[LTB-0254] outer execution and reader calls verify once","fold_reaching",223,225,0,9,0,0
+"test-strategy-authoring-ws16.R",255,"[LTB-0531] construction requires investor inputs and schedule queries are pure","fold_core",243,245,0,5,0,0
+"test-strategy-context-entrances.R",695,"[LTB-0117] fixed-quantity targets follow the selection","fold_core",206,208,0,2,0,0
+"test-strategy-extract.R",40,"ledgr_run_strategy returns Tier 1 source metadata without evaluation","fold_reaching",169,171,0,1,0,0
+"test-strategy-extract.R",80,"ledgr_run_strategy trust TRUE verifies hash and returns a function","fold_reaching",169,171,0,1,0,0
+"test-strategy-extract.R",112,"ledgr_run_strategy detects source hash mismatch","fold_reaching",149,151,0,1,0,0
+"test-strategy-extract.R",153,"ledgr_run_strategy trust FALSE does not parse or evaluate source","fold_reaching",149,151,0,1,0,0
+"test-strategy-extract.R",194,"ledgr_run_strategy trust TRUE reports parse failures","fold_reaching",169,171,0,1,0,0
+"test-strategy-extract.R",234,"ledgr_run_strategy surfaces Tier 2 warnings","fold_reaching",149,151,0,1,0,0
+"test-strategy-extract.R",370,"[LTB-0133] trusted recovery resolves what Tier 1 allows and nothing more","fold_reaching",191,193,0,2,0,0
+"test-strategy-intent-evidence.R",73,"[LTB-0490] structured intent reasons use one durable portfolio row","fold_core",189,191,0,2,0,0
+"test-strategy-intent-evidence.R",192,"[LTB-0491] availability explanations join intent by decision pulse","fold_core",203,205,0,1,0,0
+"test-strategy-intent-evidence.R",247,"[LTB-0492] malformed intent reasons refuse before economic commit","fold_core",122,123,0,1,0,0
+"test-strategy-intent-evidence.R",300,"[LTB-0493] fresh restart and committed walk-forward runs retain invoked reasons once","fold_core",176,178,0,4,0,0
+"test-strategy-ports-ws18.R",6,"[LTB-0543] frozen strategy ports keep fills and declared state grammar","fold_reaching",224,226,0,2,0,0
+"test-strategy-private-context.R",12,"[LTB-0371] strategy preflight refuses private context internals before any side effect","fold_core",181,183,0,1,0,0
+"test-strategy-provenance.R",2,"function(ctx, params) strategies receive strategy_params and persist provenance","fold_reaching",169,171,0,1,0,0
+"test-strategy-provenance.R",69,"function(ctx, params) with empty default strategy_params is valid","fold_reaching",169,171,0,1,0,0
+"test-strategy-provenance.R",161,"strategy params and source changes alter provenance hashes","fold_reaching",169,171,0,3,0,0
+"test-strategy-reference.R",183,"[LTB-0092] context helper pipeline agrees across run and sweep","fold_reaching",205,207,0,2,0,0
+"test-strategy-schedule.R",57,"[LTB-0512] scheduled skips retain valuation evidence","fold_core",219,221,0,8,0,0
+"test-strategy-schedule.R",634,"[LTB-0504] run and sweep compile the same schedule once","fold_core",189,191,0,6,0,0
+"test-strategy-schedule.R",940,"[LTB-0506] current schema persists, reopens and discloses schedules","fold_core",195,197,0,2,0,0
+"test-strategy-schedule.R",1208,"[LTB-0507] skipped pulses preserve economics across fresh restart","fold_core",212,214,0,5,0,0
+"test-strategy-schedule.R",1329,"[LTB-0508] orchestration formats preserve schedule identity","fold_core",230,232,0,15,0,2
+"test-strategy-schedule.R",1753,"[LTB-0511] common calendar schedules use generic orchestration carriers","fold_core",235,237,0,4,0,1
+"test-strategy-sizing-evidence.R",134,"[LTB-0540] runs persist and report sizing evidence without JSON","fold_core",217,219,0,11,0,0
+"test-strategy-sizing-evidence.R",341,"[LTB-0545] binding guards keep requested and post-guard sizing distinct","fold_core",228,230,0,1,0,0
+"test-strategy-sizing-evidence.R",403,"[LTB-0542] risk and cash rejection do not relabel sizing intent","fold_core",193,195,0,2,0,0
+"test-strategy-state-ws17.R",22,"[LTB-0532] declared state preserves type, missingness and axis","fold_core",159,161,0,4,0,0
+"test-strategy-state-ws17.R",192,"[LTB-0533] helper patches and raw replacements stay distinct","fold_core",158,160,0,1,0,0
+"test-strategy-state-ws17.R",269,"[LTB-0534] a restarted attempt starts declared state from defaults","fold_core",157,159,0,2,0,0
+"test-strategy-state-ws17.R",304,"[LTB-0536] in-memory asset state follows ID lifecycle","fold_core",186,188,0,1,0,0
+"test-strategy-state-ws17.R",344,"[LTB-0535] pulse inspection uses declarations and retires state_prev","fold_core",115,116,0,1,0,0
+"test-strategy-state-ws17.R",372,"[LTB-0537] sweep candidates isolate declared state across workers","fold_core",166,168,0,2,0,1
+"test-strategy-state-ws17.R",423,"[LTB-0538] walk-forward resets declared state for every run","fold_core",202,204,0,4,0,0
+"test-strategy-state-ws17.R",467,"[R230] the shared state view keeps the list class","fold_core",157,159,0,1,0,0
+"test-strategy-types.R",68,"functional strategies may return ledgr_target","fold_reaching",179,181,0,1,0,0
+"test-strategy-types.R",92,"intermediate strategy helper types fail when returned directly","fold_reaching",124,125,0,3,0,0
+"test-strict-dispatch-hoist.R",65,"[LTB-0157] strict dispatch resolves once per definition","fold_reaching",173,175,0,4,0,0
+"test-sweep-filter.R",237,"ledgr_sweep_filter evaluates reopened retained evidence","fold_reaching",154,156,0,2,0,0
+"test-sweep-parallel.R",77,"ledgr_sweep workers = 1 equals sequential reference","fold_reaching",154,156,0,4,0,0
+"test-sweep-parallel.R",135,"[LTB-0025] parallel sweep constructs opening lots identically to sequential","fold_reaching",163,165,0,3,0,2
+"test-sweep-parallel.R",186,"parallel sweep preserves parameterized risk identity and row order","fold_core",168,170,0,2,0,1
+"test-sweep-parallel.R",233,"parallel sweep preserves warning and failure row association","fold_reaching",55,55,0,0,0,1
+"test-sweep-parallel.R",276,"parallel sweep keeps reproduction key stable modulo sweep id","fold_reaching",155,157,0,1,0,1
+"test-sweep-parallel.R",303,"parallel sweep workers do not write persistent artifacts","fold_reaching",51,51,0,0,0,1
+"test-sweep-parity.R",203,"sweep candidates match persistent run and promoted run artifacts","fold_reaching",207,209,0,11,0,0
+"test-sweep-parity.R",299,"sweep parity covers opening-position lots and non-default metric context","fold_reaching",202,204,0,3,0,0
+"test-sweep-parity.R",363,"seeded stochastic sweep promotion reproduces the selected candidate","fold_reaching",195,197,0,3,0,0
+"test-sweep-parity.R",409,"pulse_seed sweep promotion reproduces the selected candidate","fold_reaching",193,195,0,3,0,0
+"test-sweep-parity.R",448,"feature-factory sweep parity covers candidate-varying feature sets and warmup","fold_reaching",205,207,0,6,0,0
+"test-sweep-persistence-api.R",31,"saved sweeps save, list, open, and inspect compact artifacts","fold_reaching",154,156,0,2,0,0
+"test-sweep-persistence-api.R",117,"saved sweep validation fails before partial writes","fold_reaching",154,156,0,2,0,0
+"test-sweep-persistence-api.R",157,"saved sweep open validates snapshot identity and schema compatibility","fold_reaching",154,156,0,2,0,0
+"test-sweep-persistence-api.R",205,"saved sweep print methods expose retention and identity summary","fold_reaching",154,156,0,2,0,0
+"test-sweep-persistence-parity.R",186,"retained series match inline-memory summary on R accounting","fold_reaching",161,163,0,3,0,0
+"test-sweep-persistence-parity.R",195,"[LTB-0017] retained series match inline-memory summary on compiled spot FIFO","fold_reaching",162,164,0,3,0,0
+"test-sweep-persistence-parity.R",213,"retained series match ordered-event reconstruction on R accounting","fold_reaching",202,204,0,6,0,0
+"test-sweep-persistence-parity.R",224,"[LTB-0014] retained series match ordered-event reconstruction on compiled spot FIFO","fold_reaching",202,204,0,4,0,0
+"test-sweep-persistence-parity.R",249,"retained-series parity matrix covers final-bar and failed-candidate edges","fold_reaching",144,146,0,2,0,0
+"test-sweep-persistence-roundtrip.R",43,"reopened sweeps round-trip scalar rows, identity, and retained series","fold_reaching",154,156,0,2,0,0
+"test-sweep-persistence-roundtrip.R",136,"reopened sweeps round-trip retained closed-trade evidence","fold_reaching",154,156,0,2,0,0
+"test-sweep-persistence-roundtrip.R",179,"saved sweeps refuse a store missing sweep_trades","fold_reaching",154,156,0,2,0,0
+"test-sweep-persistence-roundtrip.R",214,"saved sweeps refuse a store missing risk columns","fold_reaching",154,156,0,2,0,0
+"test-sweep-persistence-roundtrip.R",244,"schema-1 saved sweeps fail closed with non-noop risk identity","fold_reaching",166,168,0,1,0,0
+"test-sweep-persistence-roundtrip.R",275,"schema-2 saved sweeps fail closed on provenance risk drift","fold_core",157,159,0,2,0,0
+"test-sweep-persistence-roundtrip.R",316,"[LTB-0008] reopened sweeps survive dplyr and base row operations","fold_core",161,163,0,2,0,0
+"test-sweep-persistence-roundtrip.R",408,"promotion from reopened sweeps re-executes committed run artifacts","fold_reaching",185,187,0,3,0,0
+"test-sweep-persistence-roundtrip.R",444,"promotion from reopened sweep replays selected candidate risk plan","fold_core",201,203,0,3,0,0
+"test-sweep-persistence-schema.R",98,"saved sweep schema enforces compact keys and nullable first returns","fold_reaching",154,156,0,2,0,0
+"test-sweep-persistence-schema.R",139,"saved sweep storage projections use canonical JSON and validate denormalized identity","fold_core",157,159,0,2,0,0
+"test-sweep-retention.R",85,"ledgr_sweep attaches retention metadata without changing default rows","fold_reaching",154,156,0,2,0,0
+"test-sweep-retention.R",120,"completed retention is accepted without changing scalar identity","fold_reaching",154,156,0,4,0,0
+"test-sweep-retention.R",156,"completed retention exposes long and wide return series","fold_reaching",155,157,0,4,0,0
+"test-sweep-retention.R",293,"sweep return panels use the same class and hash payload","fold_reaching",154,156,0,2,0,0
+"test-sweep-retention.R",344,"closed-trade retention exposes deterministic minimal trade evidence","fold_reaching",154,156,0,4,0,0
+"test-sweep-retention.R",415,"retained return accessors fail loudly for unretained, missing, and failed candidates","fold_reaching",160,162,0,6,0,0
+"test-sweep-retention.R",477,"retained-return panels fail closed for ragged complete grids","fold_reaching",154,156,0,2,0,0
+"test-sweep-retention.R",508,"xts retained-return projection labels external evidence when available","fold_reaching",154,156,0,2,0,0
+"test-sweep-retention.R",548,"retained returns keep final equity row with final-bar no-fill warning","fold_reaching",138,140,0,1,0,0
+"test-sweep-retention.R",592,"wide return projections reversibly escape reserved candidate ids","fold_reaching",154,156,0,4,0,0
+"test-sweep-single-feature-persistence.R",69,"[LTB-0257] one-feature sweeps save, reopen and promote exactly","fold_reaching",189,191,0,17,0,0
+"test-sweep.R",295,"sweep public compiled accounting selector is accepted, recorded and admission-checked, and equals the R path","fold_core",139,140,0,4,0,0
+"test-sweep.R",363,"sweep public compiled accounting preserves risk parity","fold_core",169,171,0,5,0,0
+"test-sweep.R",454,"ledgr_sweep returns ordered summary rows without store writes","fold_reaching",154,156,0,2,0,0
+"test-sweep.R",485,"ledgr_sweep_results has the v0.1.8 column and metadata contract","fold_reaching",154,156,0,4,0,0
+"test-sweep.R",564,"ledgr_sweep preserves warning conditions","fold_reaching",130,132,0,1,0,0
+"test-sweep.R",581,"ledgr_sweep_results prints a curated view","fold_reaching",130,132,0,1,0,0
+"test-sweep.R",609,"ledgr_sweep_results print footer stays neutral after reordering","fold_reaching",130,132,0,2,0,0
+"test-sweep.R",625,"ledgr_candidate selects by label or position and handles failures","fold_reaching",158,160,0,3,0,0
+"test-sweep.R",672,"ledgr_candidate supports degraded tibble-like inputs","fold_reaching",130,132,0,1,0,0
+"test-sweep.R",694,"sweep candidate key supports later durable materialization","fold_reaching",191,193,0,2,0,0
+"test-sweep.R",755,"ledgr_promote forwards candidate params and execution seed","fold_reaching",185,187,0,4,0,0
+"test-sweep.R",798,"ledgr_promote validates same-snapshot provenance when requested","fold_reaching",162,164,0,2,0,0
+"test-sweep.R",838,"ledgr_sweep_candidate print shows strategy name and hash when available","fold_reaching",130,132,0,1,0,0
+"test-sweep.R",855,"derived execution seeds are stable across sweep invocations","fold_reaching",154,156,0,4,0,0
+"test-sweep.R",877,"ledgr_sweep captures candidate failures and stop_on_error rethrows","fold_reaching",134,136,0,2,0,0
+"test-sweep.R",901,"ledgr_sweep stop_on_error preserves unique strategy error classes","fold_reaching",112,113,0,1,0,0
+"test-sweep.R",990,"feature-consuming sweep strategies see the same feature values as ledgr_run","fold_reaching",191,193,0,2,0,0
+"test-sweep.R",1022,"precomputed features validate current factory identity before sweep","fold_reaching",144,146,0,2,0,0
+"test-terminal-outcomes.R",2,"[LTB-0162] modeled terminal choices dispose once before the strategy decision","fold_core",205,207,0,9,0,0
+"test-terminal-outcomes.R",120,"[LTB-0163] supported settlement evidence pre-empts a modeled terminal","fold_core",209,211,0,2,0,0
+"test-terminal-outcomes.R",165,"[LTB-0164] unsupported and unpriceable terminals stop typed","fold_core",195,197,0,4,0,0
+"test-terminal-outcomes.R",233,"[LTB-0165] an exhausted mark freezes without inventing transactions","fold_core",203,205,0,3,0,0
+"test-terminal-outcomes.R",308,"[LTB-0166] frozen holdings move independently and resume deterministically","fold_core",183,185,0,3,0,0
+"test-terminal-outcomes.R",367,"[LTB-0167] frozen holdings are preserved and reserved by strategy helpers","fold_core",210,212,0,2,0,0
+"test-terminal-outcomes.R",433,"[LTB-0168] a terminal reached while frozen resolves its declared fallback","fold_core",210,212,0,9,0,0
+"test-terminal-outcomes.R",539,"[LTB-0169] memory, durable reopen and resume agree across freeze and terminal","fold_core",234,236,0,4,0,0
+"test-terminal-outcomes.R",631,"[LTB-0170] exact labels, the default entry and haircut arithmetic price one pulse","fold_core",198,200,0,1,0,0
+"test-terminal-outcomes.R",670,"[LTB-0171] a failure before the terminal append commits nothing","fold_core",171,172,0,1,0,0
+"test-terminal-reporting.R",2,"[LTB-0172] terminal outcomes reconcile to events and name their assumption","fold_core",225,227,0,2,0,0
+"test-terminal-reporting.R",103,"[LTB-0173] valuation evidence matches a pulse-level oracle","fold_core",183,185,0,1,0,0
+"test-terminal-reporting.R",156,"[LTB-0174] warnings have no materiality threshold and stay off clean runs","fold_core",226,228,0,5,0,0
+"test-terminal-reporting.R",230,"[LTB-0438] stopped valuation headlines replace ordinary mark headlines","fold_core",202,204,0,4,0,0
+"test-terminal-reporting.R",304,"[LTB-0175] reporting is identical from memory, reopen and resume","fold_core",200,202,0,3,0,0
+"test-terminal-reporting.R",361,"[LTB-0553] run readers retain late heterogeneous disposition fields","fold_core",195,197,0,1,0,0
+"test-walk-forward-folds.R",217,"windowed run and sweep match equivalent sliced snapshots","fold_reaching",198,200,0,6,0,0
+"test-walk-forward-folds.R",270,"windowed execution preserves final-bar no-fill semantics at scoring_end","fold_reaching",156,158,0,1,0,0
+"test-walk-forward-folds.R",292,"walk-forward routes every candidate and test through the fold core","fold_core",198,200,0,3,0,0
+"test-walk-forward-orchestrator.R",80,"walk-forward orchestrates train sweeps, selected test runs, and persisted happy-path rows","fold_reaching",204,206,0,6,0,0
+"test-walk-forward-orchestrator.R",167,"walk-forward exposes cadence warnings through existing metric boundaries","fold_reaching",198,200,0,3,0,0
+"test-walk-forward-orchestrator.R",225,"walk-forward derives fold/window candidate seeds and preserves deterministic session identity","fold_reaching",204,206,0,6,0,0
+"test-walk-forward-orchestrator.R",291,"walk-forward reruns reopen deterministic test runs and replace session rows","fold_reaching",204,206,0,10,0,0
+"test-walk-forward-orchestrator.R",369,"flat-test state is explicit and marked cold-start distorted","fold_reaching",198,200,0,6,0,0
+"test-walk-forward-orchestrator.R",402,"walk-forward preserves failed train candidate score rows while selecting survivors","fold_reaching",204,206,0,3,0,0
+"test-walk-forward-orchestrator.R",435,"walk-forward persists no-selection failure evidence","fold_reaching",117,118,0,1,0,0
+"test-walk-forward-orchestrator.R",472,"walk-forward test-run failure preserves train rows and fails the session","fold_reaching",185,187,0,2,0,0
+"test-walk-forward-orchestrator.R",507,"walk-forward interrupt after a completed fold persists a partial session","fold_reaching",198,200,0,2,0,0
+"test-walk-forward-orchestrator.R",541,"[LTB-0070] terminal cleanup closes test handles without masking the terminal error","fold_reaching",198,200,0,2,0,0
+"test-walk-forward-orchestrator.R",574,"walk-forward inspection helpers reopen completed and partial sessions read-only","fold_reaching",204,206,0,8,0,0
+"test-walk-forward-orchestrator.R",702,"ledgr_candidate extracts walk-forward candidates through locators","fold_core",225,227,0,7,0,0
+"test-walk-forward-orchestrator.R",761,"walk-forward candidate locators verify overrides and missing stores","fold_reaching",204,206,0,6,0,0
+"test-walk-forward-orchestrator.R",844,"degradation table is classed and prints a curated core view","fold_reaching",204,206,0,6,0,0
+"test-workstream8-exact-parity.R",364,"availability marks use one query and preserve the prefix oracle","fold_core",181,183,0,1,0,0
+"test-ws4a-carrier.R",589,"[WS4a D12a-c D12e] identity, dependency, export and compiled-default boundaries are unchanged","fold_core",149,151,0,1,0,0
+"test-ws4a-carrier.R",1270,"[WS4a F4.19] the provider adapter keeps unpriced provenance field by field","fold_core",214,216,0,1,0,0
+"test-ws4a-carrier.R",1334,"[WS4a D16] the provider adapter converts each produced view once","fold_core",214,216,0,2,0,0
+"test-ws4a-carrier.R",1611,"[WS4a missing targets] a missing target is refused on both producers, never zero-filled","fold_core",153,154,0,2,0,0
+"test-ws4a-carrier.R",2243,"[WS4a 2.5] reused effects equal both base formulas on every fill","fold_core",193,195,0,2,0,0
+"test-ws4a-carrier.R",2821,"[WS4a V-publication V-leg U-3167] published blocks and legs are typed and refuse the controls","fold_core",195,197,0,2,0,0
+"test-ws4a-carrier.R",3204,"[WS4a valuation overflow] a non-finite valuation reaches the base refusal point","fold_core",167,168,0,10,0,0
+"test-ws4a-carrier.R",3238,"[WS4a compiled overflow] the compiled path refuses an overflowing fill as invalid fill input","fold_core",164,166,0,1,0,0

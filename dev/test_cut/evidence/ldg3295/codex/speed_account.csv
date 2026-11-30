@@ -1,0 +1,46 @@
+index,file,line,seconds,decision,action,explanation
+779,test-pulse-seed-v2.R,686,7.40000000000001,review,moved,Move multi-run durable walk-forward marker matrix to review.
+835,test-rng-isolation.R,10,6.57000000000002,review,moved,RNG source audit moves to review; parse once for the merged wrapper audit.
+770,test-pulse-seed-v2.R,169,5.80000000000001,delete,eliminated,Delete per-call/source no-hashing census; golden seed/calendar witnesses remain.
+836,test-rng-isolation.R,56,5.70999999999998,merge,moved,"Merged RNG source audit moves to review, sharing its one source parse."
+775,test-pulse-seed-v2.R,436,4.98000000000002,review,moved,Actual two-worker sweep/promotion scenario moves to review.
+692,test-pit-consistency.R,606,4.49000000000001,merge,shared,"Share sealed fixture or identical named reference with test-corporate-action-refused-facts.R:55 [LTB-0451]. Remove duplicate setup/comparisons; differing inputs, faults and debug settings execute afresh."
+259,test-current-only-records.R,3,4.4,delete,eliminated,Delete current-only source blacklist; execute current-marker refusals instead.
+703,test-pit-consistency.R,1098,4.27000000000001,keep,shared,Share sealed identity fixture and construction; deliberate content changes execute separately.
+184,test-codebase-contracts.R,20,4.12,delete,eliminated,Retire ordinary helper-liveness census; explicit contract/owner decision required.
+847,test-rng-isolation.R,510,3.81,review,moved,Move the storage-export RNG lifecycle matrix to review.
+776,test-pulse-seed-v2.R,494,3.69999999999999,merge,shared,"Share sealed fixture or identical named reference with test-pulse-seed-v2.R:293. Remove duplicate setup/comparisons; differing inputs, faults and debug settings execute afresh."
+1223,test-terminal-outcomes.R,165,3.60999999999996,keep,shared,One terminal fixture/reference per identical case; refusal cases use isolated copies and still execute.
+699,test-pit-consistency.R,892,3.41,keep,shared,"Share sealed fixture or identical named reference with test-pit-consistency.R:892 [LTB-0234]. Remove duplicate setup/comparisons; differing inputs, faults and debug settings execute afresh."
+1117,test-strategy-state-ws17.R,22,3.28,keep,shared,One declared-state fixture; simple type/NA checks reuse its reference frames; changed state/debug cases still execute.
+216,test-corporate-action-composition.R,281,3.07,merge,shared,"Share sealed fixture or identical named reference with test-corporate-action-cash.R:170 [LTB-0217]. Remove duplicate setup/comparisons; differing inputs, faults and debug settings execute afresh."
+778,test-pulse-seed-v2.R,644,3.06999999999999,keep,shared,"Reuse one candidate construction; test current/missing/old seed markers on detached copies, executing each distinct promotion refusal."
+464,test-fold-probe-helper.R,67,2.86,review,moved,"Execute with the named review owner; share setup where identical, but count this work in review time."
+718,test-position-facts-context.R,294,2.77000000000001,review,moved,Move three durable carry windows to review.
+205,test-context-frame-retirement.R,75,2.75,merge,shared,"Share sealed fixture or identical named reference with test-flat-lazy-context.R:1. Remove duplicate setup/comparisons; differing inputs, faults and debug settings execute afresh."
+1033,test-strategy-authoring-ws16.R,255,2.75,keep,shared,Reuse one sealed fixture for investor-input failures and pure schedule queries; preserve distinct bad inputs.
+466,test-fold-probe-helper.R,118,2.67999999999999,merge,moved,"Execute with the named review owner; share setup where identical, but count this work in review time."
+701,test-pit-consistency.R,980,2.67999999999999,keep,shared,Reuse one source candidate and sealed fixtures; keep distinct promotion configurations fresh.
+206,test-context-frame-retirement.R,273,2.67,merge,shared,"Share sealed fixture or identical named reference with test-strategy-contracts.R:28. Remove duplicate setup/comparisons; differing inputs, faults and debug settings execute afresh."
+936,test-schema.R,564,2.63,keep,shared,"Share current schema/snapshot construction, but invalidate and rescan each deliberately changed catalogue."
+687,test-pit-consistency.R,272,2.60000000000001,keep,shared,"Share sealed fixture or identical named reference with test-pit-consistency.R:272 [LTB-0224]. Remove duplicate setup/comparisons; differing inputs, faults and debug settings execute afresh."
+1050,test-strategy-context-surface.R,174,2.57999999999998,merge,shared,"Share sealed fixture or identical named reference with test-flat-lazy-context.R:1. Remove duplicate setup/comparisons; differing inputs, faults and debug settings execute afresh."
+1051,test-strategy-context-surface.R,310,2.52000000000001,merge,shared,"Share sealed fixture or identical named reference with test-flat-lazy-context.R:1. Remove duplicate setup/comparisons; differing inputs, faults and debug settings execute afresh."
+1234,test-terminal-reporting.R,2,2.50999999999999,keep,shared,Read terminal outcome/reference tables already materialized; avoid another full run for reporting.
+226,test-corporate-action-refused-facts.R,55,2.5,keep,shared,"Share sealed fixture or identical named reference with test-corporate-action-refused-facts.R:55 [LTB-0451]. Remove duplicate setup/comparisons; differing inputs, faults and debug settings execute afresh."
+1245,test-test-control-plane.R,285,2.47000000000003,review,moved,Move CLI child-process failure-reporting control to review.
+318,test-execution-spec.R,535,2.47,keep,shared,Share source parse with architecture audit and one explicit selector-admission packet; no repeated snapshot/run for text checks.
+440,test-fill-model.R,115,2.46,merge,shared,"Share sealed fixture or identical named reference with test-fill-model.R:363. Remove duplicate setup/comparisons; differing inputs, faults and debug settings execute afresh."
+469,test-fold-probe-helper.R,201,2.39,review,moved,"Execute with the named review owner; share setup where identical, but count this work in review time."
+471,test-fold-probe-helper.R,266,2.39,review,moved,Move explicit debug reach/probe control to review.
+1048,test-strategy-context-projection.R,56,2.34999999999999,keep,shared,Share prepared context fixture and reference frames for inaccessible-future/private fields.
+227,test-corporate-action-refused-facts.R,118,2.33,keep,shared,"Share sealed fixture or identical named reference with test-corporate-action-refused-facts.R:118 [LTB-0452]. Remove duplicate setup/comparisons; differing inputs, faults and debug settings execute afresh."
+685,test-pit-consistency.R,179,2.3,merge,shared,"Share sealed fixture or identical named reference with test-snapshots-seal.R:258 [LTB-0222]. Remove duplicate setup/comparisons; differing inputs, faults and debug settings execute afresh."
+1224,test-terminal-outcomes.R,233,2.24000000000001,keep,shared,"One frozen-mark reference feeds valuation, helper and reporting checks."
+696,test-pit-consistency.R,775,2.22,merge,shared,"Share sealed fixture or identical named reference with test-equity-corporate-action-facts.R:328 [LTB-0031]. Remove duplicate setup/comparisons; differing inputs, faults and debug settings execute afresh."
+849,test-rng-isolation.R,627,2.16999999999999,merge,shared,"Share sealed fixture or identical named reference with test-rng.R:109 [LTB-0268]. Remove duplicate setup/comparisons; differing inputs, faults and debug settings execute afresh."
+468,test-fold-probe-helper.R,172,2.15000000000001,review,moved,"Execute with the named review owner; share setup where identical, but count this work in review time."
+424,test-feature-retention-removal.R,87,2.13,keep,shared,"Share sealed fixture or identical named reference with test-feature-retention-removal.R:87. Remove duplicate setup/comparisons; differing inputs, faults and debug settings execute afresh."
+851,test-rng-isolation.R,673,2.06,merge,shared,"Share sealed fixture or identical named reference with test-rng-isolation.R:157. Remove duplicate setup/comparisons; differing inputs, faults and debug settings execute afresh."
+690,test-pit-consistency.R,459,2.03,keep,shared,"Share sealed fixture or identical named reference with test-pit-consistency.R:459 [LTB-0226]. Remove duplicate setup/comparisons; differing inputs, faults and debug settings execute afresh."
+858,test-rng-isolation.R,842,2.03,review,moved,Move unseeded durable walk-forward regression to review.

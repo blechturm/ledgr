@@ -40,11 +40,22 @@ for (f in fns) {
   suppressMessages(trace(f, tracer = bquote(.(as.name(".ledgr_test_cut_hit"))(.(f))), where = ns, print = FALSE))
 }
 cat(length(fns), "functions traced\n")
+# A test may trace() and untrace() a ledgr function itself (helper-rng-isolation.R does,
+# for ledgr_fold_envelope among others); untrace() also removes this tracer. Every
+# function whose tracer is gone is traced again at each file and block start, and the
+# re-arms are counted.
+tc$rearmed <- 0L
+rearm <- function() {
+  for (f in fns) if (!inherits(get(f, envir = ns), "functionWithTrace")) {
+    suppressMessages(trace(f, tracer = bquote(.(as.name(".ledgr_test_cut_hit"))(.(f))), where = ns, print = FALSE))
+    tc$rearmed <- tc$rearmed + 1L
+  }
+}
 
 TraceReporter <- R6::R6Class("TraceReporter", inherit = testthat::Reporter, public = list(
   file = "", rows = list(), t0 = NULL, status = "",
-  start_file = function(filename) { self$file <- basename(filename); tc$block <- paste(self$file, "<file setup>", sep = "\t") },
-  start_test = function(context, test) { tc$block <- paste(self$file, test, sep = "\t"); self$t0 <- Sys.time(); self$status <- "pass" },
+  start_file = function(filename) { rearm(); self$file <- basename(filename); tc$block <- paste(self$file, "<file setup>", sep = "\t") },
+  start_test = function(context, test) { rearm(); tc$block <- paste(self$file, test, sep = "\t"); self$t0 <- Sys.time(); self$status <- "pass" },
   add_result = function(context, test, result) {
     if (inherits(result, "expectation_skip")) self$status <- "skip"
     else if (inherits(result, c("expectation_failure", "expectation_error"))) self$status <- "fail"
@@ -66,5 +77,5 @@ hits <- data.frame(file = vapply(blk, `[`, "", 1L), title = vapply(blk, function
                    fn = vapply(parts, `[[`, "", 2L), calls = vapply(keys, function(k) tc$hits[[k]], 1L), row.names = NULL)
 hits <- hits[order(hits$file, hits$title, hits$fn, method = "radix"), ]
 utils::write.csv(hits, file.path(out, "trace_hits.csv"), row.names = FALSE)
-cat(sprintf("%d blocks (%d failing, %d skipped); %d block-function pairs\n", nrow(blocks), sum(blocks$status == "fail"),
-            sum(blocks$status == "skip"), nrow(hits)))
+cat(sprintf("%d blocks (%d failing, %d skipped); %d block-function pairs; %d tracers re-armed\n", nrow(blocks), sum(blocks$status == "fail"),
+            sum(blocks$status == "skip"), nrow(hits), tc$rearmed))

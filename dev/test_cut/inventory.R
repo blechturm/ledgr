@@ -121,7 +121,7 @@ counts <- data.frame(
             sum(vapply(r_files, nlines, 1L)), sum(file.size(fixtures)), length(unique(inv$file)), nrow(inv),
             sum(inv$class == "fold_core"), sum(inv$lines[inv$class == "fold_core"]), sum(hdefs$lines[hdefs$used_by_fold_core]), NA,
             sum(inv$class == "fold_reaching"), sum(inv$class == "other"),
-            sum(vapply(list.files(here, full.names = TRUE), nlines, 1L))))
+            sum(vapply(Filter(function(p) !dir.exists(p), list.files(here, full.names = TRUE)), nlines, 1L))))
 counts$value[[4L]] <- sum(counts$value[1:3])
 counts$value[[12L]] <- counts$value[[10L]] + counts$value[[11L]]
 inv$text <- NULL

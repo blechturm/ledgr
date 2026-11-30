@@ -27,6 +27,9 @@ CI.
 | `full_ranking.csv` | every block with its local complete-suite seconds, largest first |
 | `local_times.csv` | the two local elapsed times and their host conditions |
 | `snapshot_census.csv`, `snapshot_census.txt` | the snapshot census and its exact commands |
+| `trace2_blocks.csv`, `trace2_hits.csv.gz` | the corrected traced run (tracers re-armed; see "Supplemental run") |
+| `inventory_trace_corrected.csv` | the inventory rows whose trace columns the corrected run changes |
+| `run1_combined/` | run 1 joined with its supplemental run: the outcome, failing-block, block-by-fault and clean-run tables, and both selections; the records LDG-3295 and run 2 use |
 
 ## How each record was made
 
@@ -195,6 +198,46 @@ Controls:
   detector. Here `test-connection-lifecycle.R`'s live-connection check
   detects it.
 
+### Supplemental run: the tracer fault (2026-11-30)
+
+The LDG-3295 Claude reviewer found that `test-strategy-sizing-evidence.R`
+was never selected for `sizing_intent_dropped`. The cause was in `trace.R`:
+`helper-rng-isolation.R:479` calls `trace()` and `untrace()` on
+`ledgr_fold_envelope` and other sites, and `untrace()` also removed the
+traced run's own tracer. From `test-rng.R` on (alphabetically), no file
+recorded an envelope call: 44 of the 136 files that fold. The fault runs
+themselves were unaffected (the mutated binding survives the helper's
+`untrace()`), but plan_runs.R selects envelope-hosted faults by envelope
+entry, so those files were never run against them.
+
+`trace.R` now re-arms any lost tracer at every file and block start (6
+re-arms in the corrected run). The corrected trace (`trace2_blocks.csv`,
+`trace2_hits.csv.gz`) gains 649 block-function pairs and loses none: all
+136 folding files enter the envelope. No block changes class and no
+frozen count changes; the corrected cross-check columns are in
+`inventory_trace_corrected.csv` (457 rows), beside the frozen inventory:
+275 `fold_core` blocks enter the envelope and 267 do not; 246
+`fold_reaching` blocks enter it.
+
+`plan_runs.R --minus=<run 1 selection>` then planned only the files each
+fault and condition adds (59 fault runs and 5 clean runs, 49 files each;
+`run1_combined/selection_added.csv`), run by `run1b_driver.sh` on
+2026-11-30 06:46 to 08:27. `combine.R` joined both runs per fault and
+condition, and `summary.R` classified the result (`run1_combined/`). The
+first-pass records above stay as they were.
+
+Combined result: all five clean conditions pass (1,335, 1,385, 970, 970
+and 1,376 block rows). Product faults, by fault: 83 detected, 31 missed, 3
+unreached. Newly detected: `hold_in_loop`, `sizing_intent_dropped`,
+`terminal_stop_counts_pulse` and `valuation_stop_counts_pulse`. 542 blocks
+detect a fault (61 error-sensitive); 21 faults are detected by exactly one
+block. The three new `weak_only` faults (`hold_in_loop`,
+`terminal_stop_counts_pulse`, `valuation_stop_counts_pulse`) are detected
+by value assertions in `test-ws4a-carrier.R` (a processed count of 1
+against 0; an empty staging record), which are their own symptoms.
+`live_positions` is no longer `weak_only`. LDG-3295 and run 2 use
+`run1_combined/`.
+
 Missed and unreached faults are findings about the current suite. O6 caught
 each of them on its own parity workloads (`s4_*`, `witness_*`, `s3_*` in
 `o6/faults.csv`), by exact comparison with the pin. No suite block makes
@@ -251,12 +294,15 @@ Physical lines on this commit, reported apart from the cut's budgets
 
 | Part | Files | Lines |
 | --- | --- | --- |
-| runner | `fault_run.R`, `plan_runs.R`, `run1_driver.sh` | 105 + 57 + 8 |
-| site re-anchoring | `faults.R` | 197 |
-| inventory and trace | `trace.R`, `inventory.R`, `scope_files.csv`, `file_topics.csv` | 70 + 134 + 27 + 237 |
-| summary and records | `summary.R`, `records.R` | 93 + 61 |
-| local times | `local_times.R`, `times_driver.sh` | 37 + 11 |
-| review brief | `review_brief.md` | 93 |
-| total | | 1,130 |
+| runner | `fault_run.R`, `plan_runs.R`, `run1_driver.sh`, `run1b_driver.sh`, `combine.R` | see below |
+| site re-anchoring | `faults.R` | |
+| inventory and trace | `trace.R`, `inventory.R`, `scope_files.csv`, `file_topics.csv` | |
+| summary and records | `summary.R`, `records.R` | |
+| local times | `local_times.R`, `times_driver.sh` | |
+| review brief and disposition draft | `review_brief.md`, `dispose.R` | |
+
+At the first commit (c5472752) these were 1,130 lines. The current count
+is `wc -l` over the files of `dev/test_cut/` (not this folder) and is
+reported with the workstream's close.
 
 The records in this folder are data and are not counted.
