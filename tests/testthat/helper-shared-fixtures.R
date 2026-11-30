@@ -158,50 +158,74 @@ ledgr_test_run_tables <- function(path, def, snapshot_id) {
   )
 }
 
-# One run of a scenario on a fresh copy of its fixture, or, with
-# `halve_after`, on its own snapshot of the fixture's bars with every bar
-# after that time halved. Never cached.
-ledgr_test_scenario_run <- function(def, halve_after = NULL) {
-  fixture <- ledgr_test_fixtures[[def$fixture]]
-  if (is.null(halve_after)) {
-    path <- ledgr_test_fixture_copy(def$fixture)
-  } else {
-    bars <- fixture$bars()
-    later <- bars$ts_utc > halve_after
-    bars[later, c("open", "high", "low", "close")] <- bars[later, c("open", "high", "low", "close")] * 0.5
-    path <- ledgr_test_fresh_path(paste0(def$fixture, "-halved"))
-    ledgr::ledgr_snapshot_close(ledgr::ledgr_snapshot_from_df(bars, db_path = path, snapshot_id = fixture$snapshot_id))
+# A scenario's snapshot input. A scenario names a fixture, or carries its own
+# input: `bars` (a function returning the bars), `facts` (a function
+# returning ledgr_facts(), optional), `snapshot_id` and `snapshot_args`
+# (further ledgr_snapshot_from_df() arguments, such as instruments_df or
+# price_basis). A scenario with facts runs on its own snapshot, never a
+# fixture, so the at-most-eight fixtures stay bars-only.
+ledgr_test_scenario_input <- function(def) {
+  if (!is.null(def$fixture)) {
+    fixture <- ledgr_test_fixtures[[def$fixture]]
+    return(list(label = def$fixture, snapshot_id = fixture$snapshot_id, bars = fixture$bars, facts = NULL, args = list()))
   }
-  ledgr_test_run_tables(path, def, fixture$snapshot_id)
+  list(label = def$snapshot_id, snapshot_id = def$snapshot_id, bars = def$bars, facts = def$facts,
+       args = if (is.null(def$snapshot_args)) list() else def$snapshot_args)
 }
 
-# A reference scenario's experiment is self-contained: every name it uses,
-# in it and in the functions it defines, resolves to base R or a package, so
-# its source is its whole configuration. A scenario configured any other way
-# (a captured value, a closure, an environment) is refused here and runs
-# uncached through ledgr_test_scenario_run().
+# One run of a scenario on a fresh copy of its fixture or of its own input,
+# or, with `halve_after`, on a snapshot of the same input with every bar after
+# that time halved (facts unchanged). Never cached.
+ledgr_test_scenario_run <- function(def, halve_after = NULL) {
+  input <- ledgr_test_scenario_input(def)
+  if (is.null(halve_after) && !is.null(def$fixture)) {
+    path <- ledgr_test_fixture_copy(def$fixture)
+  } else {
+    bars <- input$bars()
+    if (!is.null(halve_after)) {
+      later <- bars$ts_utc > halve_after
+      bars[later, c("open", "high", "low", "close")] <- bars[later, c("open", "high", "low", "close")] * 0.5
+    }
+    path <- ledgr_test_fresh_path(paste0(input$label, if (is.null(halve_after)) "-own" else "-halved"))
+    facts <- if (is.null(input$facts)) NULL else input$facts()
+    ledgr::ledgr_snapshot_close(do.call(ledgr::ledgr_snapshot_from_df,
+      c(list(bars, facts = facts, db_path = path, snapshot_id = input$snapshot_id), input$args)))
+  }
+  ledgr_test_run_tables(path, def, input$snapshot_id)
+}
+
+# A reference scenario is self-contained: every name its experiment and its
+# own input functions use, in them and in the functions they define,
+# resolves to base R or a package, so its source is its whole configuration.
+# A scenario configured any other way (a captured value, a closure, an
+# environment) is refused here and runs uncached through
+# ledgr_test_scenario_run().
 ledgr_test_self_contained <- function(name, def) {
-  outside <- Filter(function(global) {
-    where <- environment(def$experiment)
-    while (!identical(where, emptyenv()) && !exists(global, envir = where, inherits = FALSE)) where <- parent.env(where)
-    attached <- attr(where, "name")
-    !(identical(where, baseenv()) || isNamespace(where) || (!is.null(attached) && startsWith(attached, "package:")))
-  }, codetools::findGlobals(def$experiment, merge = TRUE))
+  outside <- unlist(lapply(Filter(is.function, def[c("experiment", "bars", "facts")]), function(f) {
+    Filter(function(global) {
+      where <- environment(f)
+      while (!identical(where, emptyenv()) && !exists(global, envir = where, inherits = FALSE)) where <- parent.env(where)
+      attached <- attr(where, "name")
+      !(identical(where, baseenv()) || isNamespace(where) || (!is.null(attached) && startsWith(attached, "package:")))
+    }, codetools::findGlobals(f, merge = TRUE))
+  }))
   if (length(outside)) {
     stop(sprintf("Reference scenario %s is not self-contained (it uses %s); run it with ledgr_test_scenario_run().",
-                 name, paste(outside, collapse = ", ")), call. = FALSE)
+                 name, paste(unique(outside), collapse = ", ")), call. = FALSE)
   }
   invisible(TRUE)
 }
 
 # What a reference run's frames depend on: the scenario (its self-contained
-# experiment's source, run ID, seed), its fixture's input, the debug mode and
-# the code of every ledgr function (a fault binds over one).
+# experiment's source, run ID, seed), its snapshot input (fixture or own
+# bars, facts and arguments), the debug mode and the code of every ledgr
+# function (a fault binds over one).
 ledgr_test_scenario_key <- function(def) {
-  fixture <- ledgr_test_fixtures[[def$fixture]]
+  input <- ledgr_test_scenario_input(def)
   ns <- asNamespace("ledgr")
   code <- lapply(mget(sort(ls(ns, all.names = TRUE)), envir = ns), function(x) if (is.function(x)) body(x))
-  rlang::hash(list(deparse(def$experiment), def$run_id, def$seed, fixture$snapshot_id, fixture$bars(),
+  rlang::hash(list(deparse(def$experiment), def$run_id, def$seed, input$snapshot_id, input$bars(),
+                   if (is.null(input$facts)) NULL else input$facts(), input$args,
                    Sys.getenv("LEDGR_INTERNAL_DEBUG"), get0(".ledgr_debug", ns), code))
 }
 
@@ -243,6 +267,28 @@ ledgr_test_canonical <- function(df, columns) {
   out <- as.data.frame(lapply(df[columns], text), stringsAsFactors = FALSE)
   rownames(out) <- NULL
   out
+}
+
+# A refusal as canonical text: the condition's class chain joined by "/" and
+# its message with this session's temporary directory written <tmp>, or
+# "none" when the expression returns. The pin's recorded refusals
+# (dev/test_cut/pin_refusals/capture.R) are made by this same function, so a
+# test compares class and message exactly with fixtures/<topic>/refusals.csv.
+ledgr_test_condition <- function(expr) {
+  e <- tryCatch({ force(expr); NULL }, error = identity)
+  if (is.null(e)) return(c(class = "none", message = NA_character_))
+  tmp <- unique(c(normalizePath(tempdir(), winslash = "/"), normalizePath(tempdir(), winslash = "\\"), tempdir()))
+  msg <- conditionMessage(e)
+  for (t in tmp) msg <- gsub(t, "<tmp>", msg, fixed = TRUE)
+  c(class = paste(class(e), collapse = "/"), message = msg)
+}
+
+# Expects the refusal recorded as `id` in fixtures/<dir>/refusals.csv.
+ledgr_test_expect_refusal <- function(dir, id, expr) {
+  frozen <- ledgr_test_frozen(dir, "refusals.csv")
+  row <- frozen[frozen$id == id, , drop = FALSE]
+  if (nrow(row) != 1L) stop(sprintf("No single recorded refusal %s in fixtures/%s/refusals.csv.", id, dir), call. = FALSE)
+  testthat::expect_identical(ledgr_test_condition(expr), c(class = row$class, message = row$message), label = id)
 }
 
 # The invariants every reference run keeps, one named rule each. A rule's
