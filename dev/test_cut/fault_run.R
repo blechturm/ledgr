@@ -68,14 +68,19 @@ install <- function() {
   }
   bound_names
 }
-installed <- if (identical(fault, "clean")) character() else tryCatch(install(), error = function(e) { status <<- "install_failed"; note <<- conditionMessage(e); NULL })
+# The execution condition (a non-default publication bound) is installed for clean and fault runs
+# alike; only the fault's own edits depend on the fault (a clean run has none in sites.csv).
+installed <- if (identical(fault, "clean") && bound == 65536L) character() else
+  tryCatch(install(), error = function(e) { status <<- "install_failed"; note <<- conditionMessage(e); NULL })
 reached <- function() exists(".o6_reached", envir = .GlobalEnv, inherits = FALSE)
 reset <- function() if (reached()) rm(".o6_reached", envir = .GlobalEnv)
 
 FaultReporter <- R6::R6Class("FaultReporter", inherit = testthat::Reporter, public = list(
+  # setup_reach: the marker ran in the file's own code (outside any block) at any point before this
+  # block; it is kept for the rest of the file and reset only at the next file.
   file = "", rows = list(), setup_reach = FALSE, st = "", msgs = character(), kinds = character(),
-  start_file = function(filename) { self$file <- basename(filename); reset() },
-  start_test = function(context, test) { self$setup_reach <- reached(); reset(); self$st <- "pass"; self$msgs <- character(); self$kinds <- character() },
+  start_file = function(filename) { self$file <- basename(filename); self$setup_reach <- FALSE; reset() },
+  start_test = function(context, test) { self$setup_reach <- self$setup_reach || reached(); reset(); self$st <- "pass"; self$msgs <- character(); self$kinds <- character() },
   add_result = function(context, test, result) {
     if (inherits(result, "expectation_skip")) { if (identical(self$st, "pass")) self$st <- "skip"; return(invisible()) }
     if (inherits(result, "expectation_error")) { self$st <- "fail"; self$kinds <- c(self$kinds, "error"); self$msgs <- c(self$msgs, conditionMessage(result)) }
@@ -85,7 +90,6 @@ FaultReporter <- R6::R6Class("FaultReporter", inherit = testthat::Reporter, publ
     self$rows[[length(self$rows) + 1L]] <- data.frame(file = self$file, title = test, status = self$st, reached = reached(),
       setup_reached = self$setup_reach, kinds = paste(unique(self$kinds), collapse = ";"),
       message = substr(gsub("[\r\n]+", " ", paste(unique(self$msgs), collapse = " | ")), 1L, 400L))
-    self$setup_reach <- self$setup_reach || reached()
     reset()
   }
 ))

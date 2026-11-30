@@ -152,8 +152,11 @@ equal the installed binding. Edits inside the envelope recompile it.
 
 ## Run 1
 
-Clean runs: all five conditions pass with no failing block (`clean_runs.csv`:
-d0 b1, d0 b8, d0 b65536, d1 b1, d1 b65536).
+Clean runs: five clean jobs reported no failing blocks (`clean_runs.csv`:
+d0 b1, d0 b8, d0 b65536, d1 b1, d1 b65536); the three non-default-bound
+references did not install their requested bound and do not yet qualify
+those conditions (close review round 1, finding 2; see "Close review
+corrections" below).
 
 A block of a fault run is:
 
@@ -167,12 +170,12 @@ A block of a fault run is:
 | Kind | Detected | Missed (reached, no detection) | Unreached |
 | --- | --- | --- | --- |
 | product, by fault | 79 | 35 | 3 |
-| product, by run (127 runs over 5 conditions) | 83 | 36 | 3 |
+| product, by run (122 product runs; 127 total fault runs) | 83 | 36 | 3 |
 | value | 1 | 0 | 0 |
 | controls | 3 | 0 | 1 |
 
-523 blocks detect at least one fault. 22 faults are detected by exactly one
-block.
+523 blocks detect at least one fault. 23 faults (22 product and one control)
+are detected by exactly one unique block.
 
 Controls:
 
@@ -215,9 +218,13 @@ re-arms in the corrected run). The corrected trace (`trace2_blocks.csv`,
 `trace2_hits.csv.gz`) gains 649 block-function pairs and loses none: all
 136 folding files enter the envelope. No block changes class and no
 frozen count changes; the corrected cross-check columns are in
-`inventory_trace_corrected.csv` (457 rows), beside the frozen inventory:
-275 `fold_core` blocks enter the envelope and 267 do not; 246
-`fold_reaching` blocks enter it.
+`inventory_trace_corrected.csv` (457 rows), beside the frozen inventory.
+As observed hits: 275 `fold_core` blocks enter the envelope and 267 show no
+entry; 246 `fold_reaching` blocks enter it. These are observed-hit counts,
+not a complete entry partition: a block that installs its own tracer on a
+traced function replaces this run's tracer for the rest of that block
+(`test-rng-isolation.R:869` runs folds inside `ledgr_rng_with_tracer()` and
+records no envelope call).
 
 `plan_runs.R --minus=<run 1 selection>` then planned only the files each
 fault and condition adds (59 fault runs and 5 clean runs, 49 files each;
@@ -231,12 +238,76 @@ and 1,376 block rows). Product faults, by fault: 83 detected, 31 missed, 3
 unreached. Newly detected: `hold_in_loop`, `sizing_intent_dropped`,
 `terminal_stop_counts_pulse` and `valuation_stop_counts_pulse`. 542 blocks
 detect a fault (61 error-sensitive); 21 faults are detected by exactly one
-block. The three new `weak_only` faults (`hold_in_loop`,
-`terminal_stop_counts_pulse`, `valuation_stop_counts_pulse`) are detected
-by value assertions in `test-ws4a-carrier.R` (a processed count of 1
-against 0; an empty staging record), which are their own symptoms.
-`live_positions` is no longer `weak_only`. LDG-3295 and run 2 use
-`run1_combined/`.
+block. Of the three new `weak_only` faults,
+`terminal_stop_counts_pulse` and `valuation_stop_counts_pulse` are detected
+by a value assertion in `test-ws4a-carrier.R` (a processed count of 1
+against 0), which is their own symptom. hold_in_loop fails the D2 test's
+injected-corruption control: its violation list has length zero. This does
+not establish an empty staging record; its phase-ownership detection
+remains unqualified. `live_positions` is no longer `weak_only`. LDG-3295
+and run 2 use `run1_combined/`.
+
+### Close review corrections (WS50 close review round 1, 2026-11-30)
+
+The Type 1 close review (`ws50_close_review_round1.md` in the packet)
+returned CHANGES_REQUIRED with twelve findings. Corrections:
+
+- **Bounded clean references (finding 2).**
+  - `fault_run.R` now installs the condition for clean runs too. Before,
+    the d0 b1, d0 b8 and d1 b1 clean runs never installed their bound.
+  - Rerun with the bound installed, they fail on five blocks that assume
+    the default bound. These are listed with reasons in
+    `../../clean_exclusions.csv` (5 rows at bound 1, 2 at bound 8), and the
+    clean gate `check_clean.R` passes them and nothing else.
+  - The planner now writes the clean jobs and the fault jobs as separate
+    lists; a driver runs the fault jobs only after `check_clean.R` accepts
+    the clean ones.
+- **Setup reach (finding 3).** `fault_run.R` keeps a file's setup reach for
+  every later block. `summary.R` rebuilds it for the earlier records as a
+  running OR within each run and file.
+- **Fail-closed tools (findings 4 and 5).**
+  - `summary.R` credits nothing from a run that aborted, failed to
+    install or lacks an expected block, and refuses a clean run that did
+    not run ok.
+  - `combine.R` refuses a missing record.
+  - `dispose.R` and `claims_disposition.R` refuse, writing nothing, a lost
+    last detector, a dangling or cyclic merge, or an undecided row.
+  - `negative_cases.R` demonstrates each refusal, and setup reach in a
+    second block (`negative_cases.csv`: 11 cases, all pass).
+- **The corrected run 1** (`run1_corrected/`) is the combined run with the
+  three bounded clean references (`bounded_clean_*`). Product faults, by
+  fault: 80 detected, 34 missed, 3 unreached.
+  - `expand_extra`, `expand_whole` (d0 b1) and `hold_in_loop` (d0 b8)
+    become missed: their only detections were by blocks that fail clean
+    at that bound.
+  - 25 faults are detected by exactly one distinct block.
+  - The accepted disposition passes `dispose.R`'s checks against it: no
+    fault loses its last detector. One accepted keep loses its basis:
+    `test-ws4a-carrier.R:3648` (the D2 block) was kept only as
+    `hold_in_loop`'s sole detector; both reviewers would delete it.
+  - LDG-3296 to LDG-3298 and run 2 use `run1_corrected/`;
+    `run1_combined/` stays as recorded.
+- **Census (findings 6 and 7).** `inventory.R` now takes internal scope names
+  from every definition in the scope files, counts helpers transitively and
+  includes `tools/check-heavy-protocol.R` and `tools/check-coverage.R`. The
+  frozen records stay; the corrected ones sit beside them:
+  - `counts_corrected.csv`: maintained test source 98,037; `fold_core`
+    blocks 544; old fold layer 39,004, with helpers 3,251;
+  - `inventory_census_corrected.csv`: 28 rows, of which 2 change class, both
+    from other to `fold_core`;
+  - `helpers_corrected.csv`;
+  - `selection_gap.csv`: 34 `fold_core` rows in 19 files that enter no
+    fault's host function and were in no fault selection.
+- **Registered conditions (finding 1).** Settled by the maintainer's
+  disposition of 2026-11-30, recorded in LDG-3294's evidence; no
+  supplemental run.
+- **Records and text (findings 8, 9, 10, 11, 12).**
+  - `hold_in_loop`'s credit is unqualified, and is now missed.
+  - LCL-0065 names its carrier.
+  - The detecting pin cases are appended to `suite_disposition_29.md`.
+  - `dispose.R`'s header holds the exact recipe that reproduces the accepted
+    table: `--corrected` overlays the corrected trace columns.
+  - The first-pass counts above are corrected.
 
 Missed and unreached faults are findings about the current suite. O6 caught
 each of them on its own parity workloads (`s4_*`, `witness_*`, `s3_*` in

@@ -4,15 +4,23 @@
 #   Rscript claims_disposition.R --claims=<tests/claims.yml> --table=<disposition_draft.csv> --out=<csv>
 argv <- commandArgs(TRUE)
 arg <- function(n) sub(paste0("^--", n, "="), "", grep(paste0("^--", n, "="), argv, value = TRUE)[[1L]])
-t <- utils::read.csv(arg("table"), stringsAsFactors = FALSE)
+t <- utils::read.csv(arg("table"), stringsAsFactors = FALSE, na.strings = character())
 cl <- yaml::read_yaml(arg("claims"))$claims
-st <- vapply(cl, function(c) { d <- t$proposed[match(unlist(c$detecting_blocks), t$block_id)]
-  if (any(d %in% c("keep", "review"))) "kept" else if (any(d == "merge")) "merged" else "lost" }, "")
+# A claim survives through a merge only when the merge ends at a kept or review block; a detecting
+# block missing from the table, or a merge that does not end at one, refuses (nonzero exit).
+addr <- paste0(t$file, ":", t$line)
+kept_addr <- addr[t$proposed %in% c("keep", "review")]
+merge_ok <- t$proposed == "merge" & sub(" \\[.*$", "", t$target) %in% kept_addr
+st <- vapply(cl, function(c) { j <- match(unlist(c$detecting_blocks), t$block_id)
+  if (anyNA(j)) stop(c$id, ": a detecting block is not in the table", call. = FALSE)
+  if (any(t$proposed[j] == "merge" & !merge_ok[j])) stop(c$id, ": a merge does not end at a kept or review block", call. = FALSE)
+  if (any(t$proposed[j] %in% c("keep", "review"))) "kept" else if (any(merge_ok[j])) "merged" else "lost" }, "")
 reregister <- c(
   "LCL-0009" = "test-rng-isolation.R:510", "LCL-0072" = "test-derived-state.R:61",
   "LCL-0043" = "test-terminal-outcomes.R:539", "LCL-0051" = "test-terminal-outcomes.R:539",
   "LCL-0058" = "test-terminal-outcomes.R:539", "LCL-0044" = "test-risk-fold.R:317",
-  "LCL-0065" = "the strategy-helper carrier named in its block's row", "LCL-0171" = "test-risk-fold.R:317",
+  "LCL-0065" = "test-strategy-authoring-ws16.R:93 [LTB-0530], via the assertions transferred from test-strategy-context-entrances.R:109 [LTB-0085]",
+  "LCL-0171" = "test-risk-fold.R:317",
   "LCL-0204" = "test-run-continuity-ii.R:169", "LCL-0401" = "test-corporate-action-cash.R:259")
 kind <- c(
   "LCL-0271" = "governance/build", "LCL-0273" = "governance/build", "LCL-0505" = "governance/build",

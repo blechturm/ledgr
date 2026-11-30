@@ -1,13 +1,22 @@
 # Cut 29, LDG-3294: joins run 1 and its supplemental run (plan_runs.R --minus) into one runs
 # folder for summary.R: per fault and condition, and per clean condition, the block rows of
 # both runs; the meta status is "ok" only when both runs' are; the selection is the full one.
-#   Rscript combine.R --a=<run 1 dir> --b=<supplemental dir> --selection=<full selection.csv> --out=<dir>
+# Fails closed: every row of the earlier run's selection needs its record in --a, every row of
+# --added needs its record in --b, and every clean condition of either needs its clean record.
+#   Rscript combine.R --a=<run 1 dir> --b=<supplemental dir> --selection=<full selection.csv>
+#     --added=<selection_added.csv> --out=<dir>
 argv <- commandArgs(TRUE)
 arg <- function(n) sub(paste0("^--", n, "="), "", grep(paste0("^--", n, "="), argv, value = TRUE)[[1L]])
-a <- arg("a"); b <- arg("b"); out <- arg("out"); dir.create(out, recursive = TRUE, showWarnings = FALSE)
+a <- arg("a"); b <- arg("b"); out <- arg("out")
 rd <- function(f) utils::read.csv(f, stringsAsFactors = FALSE, na.strings = character())
+base_of <- function(s) sprintf("fault_%s_d%d_b%d", s$fault, s$debug, s$bound)
+clean_of <- function(s) unique(sprintf("clean_d%d_b%d", s$debug, s$bound))
+sa <- rd(file.path(a, "selection.csv")); sb <- rd(arg("added"))
+need <- c(file.path(a, paste0(c(base_of(sa), clean_of(sa)), "_meta.csv")), file.path(b, paste0(c(base_of(sb), clean_of(sb)), "_meta.csv")))
+if (any(!file.exists(need))) stop("missing run records: ", paste(need[!file.exists(need)], collapse = ", "), call. = FALSE)
+dir.create(out, recursive = TRUE, showWarnings = FALSE)
 file.copy(arg("selection"), file.path(out, "selection.csv"), overwrite = TRUE)
-bases <- unique(sub("_meta[.]csv$", "", c(list.files(a, "_meta[.]csv$"), list.files(b, "_meta[.]csv$"))))
+bases <- unique(sub("_meta[.]csv$", "", basename(need)))
 for (x in bases) {
   metas <- Filter(file.exists, file.path(c(a, b), paste0(x, "_meta.csv")))
   m <- do.call(rbind, lapply(metas, rd))

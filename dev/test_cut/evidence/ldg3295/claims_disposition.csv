@@ -14,7 +14,7 @@
 "LCL-0058","Real DISPOSITION recovery is durable while a failed memory candidate retains no artifact","re-register: test-terminal-outcomes.R:539"
 "LCL-0059","The vendor-neutral adapter guide executes the fictional private-to-canonical seal","retire: documentation text"
 "LCL-0060","Every release-facing corporate-action surface states the accepted non-claims","retire: governance/build"
-"LCL-0065","Strategy signal and sizing helpers use the aligned vector contract","re-register: the strategy-helper carrier named in its block's row"
+"LCL-0065","Strategy signal and sizing helpers use the aligned vector contract","re-register: test-strategy-authoring-ws16.R:93 [LTB-0530], via the assertions transferred from test-strategy-context-entrances.R:109 [LTB-0085]"
 "LCL-0066","Retired scalar and nested-plane context readers stay absent","retire: tombstone"
 "LCL-0072","Low-level state reconstruction rebuilds persisted derived artifacts","re-register: test-derived-state.R:61"
 "LCL-0075","Published peer SMA rows use public adapters and isolated process clocks","retire: governance/build (peer harness owns it)"

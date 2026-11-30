@@ -1,0 +1,35 @@
+"file","line","title","scope_fns_entered","envelope_calls"
+"test-api-exports.R",1,"exported API surface is locked",0,0
+"test-availability-diagnostic-production.R",54,"the production diagnostic path defaults to one typed block",3,0
+"test-availability-diagnostic-production.R",75,"typed diagnostic blocks split across injected chunks",2,0
+"test-availability-diagnostic-production.R",124,"a production block chunk remains available when its append fails",2,0
+"test-availability-provider-witnesses.R",1,"prepared provider preserves the frozen provider witnesses",2,0
+"test-availability-provider-witnesses.R",117,"declared empty status family keeps the row-presence default",1,0
+"test-availability-provider-witnesses.R",139,"the production provider is query-order independent",2,0
+"test-availability-provider-witnesses.R",167,"public membership resolution agrees with prepared views",1,0
+"test-availability-provider-witnesses.R",241,"retained references are test-only and detect perturbation",2,0
+"test-availability-reference-baseline.R",98,"row-list writer reference remains test-only",1,0
+"test-availability-validator-sweeps.R",487,"seal validates complete sets before bypassing their rows",1,0
+"test-availability-validator-sweeps.R",548,"seal activates the grouped membership sweep",1,0
+"test-codebase-contracts.R",114,"[LTB-0331] execution-mode branches match the committed census record",0,0
+"test-config-object.R",1,"ledgr_config is a validated internal S3 object",28,0
+"test-config.R",398,"[R226] retired control keys are refused, not dropped",30,0
+"test-documentation-contracts.R",1421,"condition help exposes stable classes and final-bar behavior",0,0
+"test-experiment.R",30,"ledgr_experiment builds a validated experiment object",21,0
+"test-feature-engine-census.R",14,"feature engine version moves with value, evidence, refusal and representation code",0,0
+"test-feature-engine-census.R",31,"a reader-only change leaves the engine version and an explicit precompute valid",50,0
+"test-fold-phase-contract.R",11,"[LTB-0279] fold phase ownership rejects structural boundary drift",0,0
+"test-hold-owner.R",10,"[LTB-0570] ctx$hold() reaches its one owner through both helper constructors",3,0
+"test-risk-model.R",1,"risk primitive constructors validate and store canonical fields",5,0
+"test-risk-model.R",21,"risk chains accept only ledgr-owned risk objects",10,0
+"test-risk-model.R",50,"risk identity is deterministic and content-sensitive",15,0
+"test-risk-model.R",77,"no-op risk normalizes NULL, omitted, empty chain, and explicit none",9,0
+"test-risk-model.R",92,"risk plan JSON reconstructs byte-equivalent public risk objects",19,0
+"test-risk-model.R",113,"compiled risk plans are plain serializable value objects",13,0
+"test-risk-model.R",123,"risk print and str are stable smoke surfaces",17,0
+"test-setwise-scale-repairs.R",146,"[LTB-0487] composition timestamps use one vector formatter",1,0
+"test-strict-ttr-cleanup.R",12,"[LTB-0276] strict TTR cleanup is exact and provenance-bounded",19,0
+"test-terminal-policy-identity.R",47,"[LTB-0158] terminal policy schema 2 is closed and identity-complete",8,0
+"test-terminal-policy-identity.R",280,"[LTB-0159] valuation exhaustion is versioned and identity-complete",30,0
+"test-walk-forward-identity.R",178,"walk-forward experiment hash excludes separately carried identities",40,0
+"test-walk-forward-schema.R",136,"session provenance keeps the creation time of day",1,0

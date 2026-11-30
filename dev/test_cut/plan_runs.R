@@ -9,7 +9,7 @@
 #
 #   Rscript plan_runs.R --trace=<trace dir> --faults=<faults dir> --runs=<dir for outputs>
 #     --lib= --repo= --commit= --tests= [--only-files=<file: restrict to these test files (run 2)>]
-# Writes <runs>/selection.csv, <runs>/files_*.txt and <runs>/jobs.txt.
+# Writes <runs>/selection.csv, <runs>/files_*.txt, <runs>/jobs_clean.txt and <runs>/jobs_faults.txt.
 argv <- commandArgs(TRUE)
 arg <- function(n, d = NULL) { v <- grep(paste0("^--", n, "="), argv, value = TRUE); if (length(v)) sub(paste0("^--", n, "="), "", v[[1L]]) else d }
 here <- dirname(normalizePath(sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)[[1L]]), winslash = "/"))
@@ -52,18 +52,20 @@ job <- function(fault, debug, bound, files_txt, out) sprintf(
   "cd %s && LEDGR_INTERNAL_DEBUG=%d \"%s\" %s --lib=%s --repo=%s --commit=%s --tests=%s --files=%s --sites=%s --fault=%s --bound=%d --out=%s > %s 2>&1",
   runs, debug, rscript, file.path(here, "fault_run.R"), arg("lib"), arg("repo"), arg("commit"), arg("tests"), files_txt,
   file.path(arg("faults"), "sites.csv"), fault, bound, out, sub("[.]csv$", ".log", out))
-jobs <- character()
+# Two job lists: the clean runs (one per condition) first; a driver runs the fault jobs only after
+# check_clean.R has accepted every clean run (clean before mutation).
+clean_jobs <- character(); fault_jobs <- character()
 cond <- unique(sel[, c("debug", "bound")])
 for (k in seq_len(nrow(cond))) {
   d <- cond$debug[[k]]; b <- cond$bound[[k]]
   files <- sort(unique(unlist(strsplit(sel$files[sel$debug == d & sel$bound == b], ";"))))
   ft <- file.path(runs, sprintf("files_clean_d%d_b%d.txt", d, b)); writeLines(files, ft)
-  jobs <- c(jobs, job("clean", d, b, ft, file.path(runs, sprintf("clean_d%d_b%d.csv", d, b))))
+  clean_jobs <- c(clean_jobs, job("clean", d, b, ft, file.path(runs, sprintf("clean_d%d_b%d.csv", d, b))))
 }
 for (k in seq_len(nrow(sel))) {
-  ft <- file.path(runs, sprintf("files_%s_b%d.txt", sel$fault[[k]], sel$bound[[k]])); writeLines(strsplit(sel$files[[k]], ";")[[1L]], ft)
-  jobs <- c(jobs, job(sel$fault[[k]], sel$debug[[k]], sel$bound[[k]], ft, file.path(runs, sprintf("fault_%s_d%d_b%d.csv", sel$fault[[k]], sel$debug[[k]], sel$bound[[k]]))))
+  ft <- file.path(runs, sprintf("files_%s_d%d_b%d.txt", sel$fault[[k]], sel$debug[[k]], sel$bound[[k]])); writeLines(strsplit(sel$files[[k]], ";")[[1L]], ft)
+  fault_jobs <- c(fault_jobs, job(sel$fault[[k]], sel$debug[[k]], sel$bound[[k]], ft, file.path(runs, sprintf("fault_%s_d%d_b%d.csv", sel$fault[[k]], sel$debug[[k]], sel$bound[[k]]))))
 }
-writeLines(jobs, file.path(runs, "jobs.txt"))
+writeLines(clean_jobs, file.path(runs, "jobs_clean.txt")); writeLines(fault_jobs, file.path(runs, "jobs_faults.txt"))
 cat(sprintf("%d fault runs, %d clean runs; files per fault: median %d, max %d\n", nrow(sel), nrow(cond),
             as.integer(stats::median(sel$n_files)), max(sel$n_files)))

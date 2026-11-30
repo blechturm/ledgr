@@ -9,13 +9,28 @@
 #   review_rule  one reviewer proposes the review lane and the block starts workers or reads
 #                real data (proposed decision: review)
 #   conflict     anything else; decided by the maintainer from both reasons
-#   Rscript dispose.R --inventory=<inventory.csv> --claude=<dispositions.csv> --codex=<dispositions.csv>
-#     --detect=<block_by_fault.csv> --out=<dir>
+# Fails closed (nonzero exit, nothing written): an undecided conflict, a merge that does not end
+# at a kept or review block (missing target, dangling or cyclic chain), or a fault of run 1 that
+# loses every detector. Survivors are keep and review blocks, and merges ending at one.
+#
+# The accepted table (2026-11-30) is reproduced by:
+#   Rscript dispose.R --inventory=evidence/ldg3294/inventory.csv
+#     --corrected=evidence/ldg3294/inventory_trace_corrected.csv
+#     --claude=evidence/ldg3295/claude/dispositions.csv --codex=evidence/ldg3295/codex/dispositions.csv
+#     --detect=evidence/ldg3294/run1_combined/block_by_fault.csv
+#     --adjudication=evidence/ldg3295/adjudication/adjudication.csv --overrides=overrides.csv --out=<dir>
+# --corrected overlays the corrected trace columns (scope_fns_entered, envelope_calls,
+# worker_starts) on the frozen inventory by (file, line); every other column stays frozen.
 argv <- commandArgs(TRUE)
 arg <- function(n) sub(paste0("^--", n, "="), "", grep(paste0("^--", n, "="), argv, value = TRUE)[[1L]])
 rd <- function(f) utils::read.csv(f, stringsAsFactors = FALSE, na.strings = character())
-out <- arg("out"); dir.create(out, recursive = TRUE, showWarnings = FALSE)
+out <- arg("out")
 inv <- rd(arg("inventory")); a <- rd(arg("claude")); b <- rd(arg("codex")); bf <- rd(arg("detect"))
+if (length(grep("^--corrected=", argv))) {
+  cor <- rd(arg("corrected")); j <- match(paste(cor$file, cor$line), paste(inv$file, inv$line))
+  if (anyNA(j) || anyDuplicated(j) || any(cor$title != inv$title[j])) stop("--corrected keys do not match the inventory", call. = FALSE)
+  inv$scope_fns_entered[j] <- cor$scope_fns_entered; inv$envelope_calls[j] <- cor$envelope_calls; inv$worker_starts[j] <- cor$worker_starts
+}
 k <- function(x) paste(x$file, x$line)
 ia <- match(k(inv), k(a)); ib <- match(k(inv), k(b))
 stopifnot(!anyNA(ia), !anyNA(ib))
@@ -68,10 +83,13 @@ if (length(ov_f)) {
 # otherwise it follows its target's own merge (a chain); with neither it is a conflict.
 addr <- paste0(t$file, ":", t$line)
 tg <- function() sub(" \\[.*$", "", t$target)
+steps <- 0L
 repeat {
   alive <- addr[t$proposed %in% c("keep", "review", "conflict")]
   bad <- which(t$proposed == "merge" & !tg() %in% alive)
   if (!length(bad)) break
+  steps <- steps + 1L
+  if (steps > 10L * nrow(t)) stop("merge chains do not settle (a cycle): ", paste(addr[bad], collapse = ", "), call. = FALSE)
   i <- bad[[1L]]
   j <- match(tg()[[i]], addr)
   if ("keep" %in% c(t$claude[[i]], t$codex[[i]])) { t$proposed[i] <- "keep"; t$basis[i] <- "merge_target_gone_kept"; t$target[i] <- "" }
@@ -83,6 +101,20 @@ repeat {
     t$proposed[i] <- "delete"; t$basis[i] <- "merge_target_deleted"; t$target[i] <- ""
   } else { t$proposed[i] <- "conflict"; t$basis[i] <- "merge_target_not_kept" }
 }
+# Safety checks before anything is written, independent of who decided.
+kept_addr <- addr[t$proposed %in% c("keep", "review")]
+merge_ok <- t$proposed == "merge" & tg() %in% kept_addr
+surv <- paste(t$file, t$title)[t$proposed %in% c("keep", "review") | merge_ok]
+lost <- setdiff(unique(det$fault), unique(det$fault[paste(det$file, det$title) %in% surv]))
+dangling <- addr[t$proposed == "merge" & !merge_ok]
+undecided <- addr[!t$proposed %in% c("keep", "review", "merge", "delete")]
+cat(sprintf("check: faults losing every detector: %d; merges not ending at a kept or review block: %d; undecided: %d\n",
+            length(lost), length(dangling), length(undecided)))
+if (length(lost) || length(dangling) || length(undecided))
+  stop("refused: ", paste(c(if (length(lost)) paste("lost:", paste(lost, collapse = ", ")),
+    if (length(dangling)) paste("dangling:", paste(dangling, collapse = ", ")),
+    if (length(undecided)) paste("undecided:", paste(undecided, collapse = ", "))), collapse = "; "), call. = FALSE)
+dir.create(out, recursive = TRUE, showWarnings = FALSE)
 utils::write.csv(t, file.path(out, "disposition_draft.csv"), row.names = FALSE)
 # The table in the acceptance's form: block, file, decision, reason, merge target; the reason is
 # the adjudicator's or the override's, else the reason of the reviewer whose decision it is,
@@ -102,15 +134,6 @@ reason <- ifelse(t$basis == "agree" | (!nzchar(reason) & nzchar(own)), own, ifel
 utils::write.csv(data.frame(block_id = t$block_id, file = t$file, line = t$line, title = t$title, class = t$class,
   decision = t$proposed, target = ifelse(t$proposed == "merge", t$target, ""), reason = reason,
   claude = t$claude, codex = t$codex, basis = t$basis), file.path(out, "disposition.csv"), row.names = FALSE)
-# Safety checks, independent of who decided: every fault a block detects in run 1 keeps a
-# detector that survives (kept, moved to review, or merged into a surviving block), and every
-# merge ends at a surviving block.
-surv <- paste(t$file, t$title)[t$proposed %in% c("keep", "review", "merge", "conflict")]
-lost <- setdiff(unique(det$fault), unique(det$fault[paste(det$file, det$title) %in% surv]))
-addr2 <- paste0(t$file, ":", t$line)
-dangling <- sum(t$proposed == "merge" & !sub(" \\[.*$", "", t$target) %in% addr2[t$proposed %in% c("keep", "review", "conflict")])
-cat(sprintf("check: faults losing every detector: %d%s; merges not ending at a survivor: %d\n", length(lost),
-            if (length(lost)) paste0(" (", paste(lost, collapse = ", "), ")") else "", dangling))
 cat("proposed:\n"); print(table(t$basis, t$proposed))
 cat("\nlines by proposed:\n"); print(tapply(t$lines, t$proposed, sum))
 cat("\nfast seconds by proposed:\n"); print(round(tapply(ifelse(t$profile == "fast", t$seconds, 0), t$proposed, sum, na.rm = TRUE), 1))

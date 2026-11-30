@@ -75,9 +75,18 @@ inv$scope_fns_entered <- g(s_scope); inv$envelope_calls <- g(env); inv$worker_st
 tb <- rd(file.path(arg("trace"), "trace_blocks.csv"))
 inv$traced <- bkey %in% paste(tb$file, tb$title, sep = "\t")
 
-# Direct references to non-exported scope functions.
+# Direct references to non-exported scope functions: every top-level definition of the scope
+# files, not only those the trace saw called (WS50 close review round 1, finding 6). The frozen
+# inventory of c5472752 used the traced names; this rule is the corrected census.
+scope <- rd(file.path(here, "scope_files.csv"))
+scope_defs <- unique(unlist(lapply(file.path(repo, "R", basename(scope$file)), function(p) {
+  ex <- parse(p, keep.source = FALSE)
+  nm <- vapply(ex, function(e) if (is.call(e) && is.name(e[[1L]]) && as.character(e[[1L]]) %in% c("<-", "=") && is.name(e[[2L]]) &&
+    is.call(e[[3L]]) && identical(e[[3L]][[1L]], as.name("function"))) as.character(e[[2L]]) else NA_character_, "")
+  nm[!is.na(nm)]
+})))
 exports <- getNamespaceExports(asNamespace("ledgr"))
-internal <- setdiff(scope_fns, exports)
+internal <- setdiff(union(scope_fns, scope_defs), exports)
 internal <- internal[grepl("^[A-Za-z][A-Za-z0-9._]*$", internal)]
 hitm <- vapply(internal, function(n) grepl(paste0("(?<![A-Za-z0-9._])", gsub(".", "[.]", n, fixed = TRUE), "(?![A-Za-z0-9._])"),
   inv$text, perl = TRUE), logical(nrow(inv)))
@@ -97,17 +106,28 @@ hdefs <- do.call(rbind, lapply(hfiles, function(p) {
   ok <- vapply(ex, function(e) is.call(e) && is.name(e[[1L]]) && as.character(e[[1L]]) %in% c("<-", "=") && is.name(e[[2L]]), logical(1L))
   if (!any(ok)) return(NULL)
   data.frame(helper_file = basename(p), name = vapply(ex[ok], function(e) as.character(e[[2L]]), ""),
-             lines = vapply(sr[ok], function(s) s[[3L]] - s[[1L]] + 1L, 1L))
+             lines = vapply(sr[ok], function(s) s[[3L]] - s[[1L]] + 1L, 1L),
+             text = vapply(sr[ok], function(s) paste(as.character(s), collapse = "\n"), ""))
 }))
+# Helpers a fold_core block names, and transitively every helper those helpers name, each once.
 fold_text <- paste(inv$text[inv$class == "fold_core"], collapse = "\n")
-used <- vapply(hdefs$name, function(n) grepl(paste0("\\b", n, "\\b"), fold_text, perl = TRUE), logical(1L))
-hdefs$used_by_fold_core <- used
+names_in <- function(txt) hdefs$name[vapply(hdefs$name, function(n) grepl(paste0("(?<![A-Za-z0-9._])", gsub(".", "[.]", n, fixed = TRUE), "(?![A-Za-z0-9._])"), txt, perl = TRUE), logical(1L))]
+used <- names_in(fold_text); frontier <- used
+while (length(frontier)) {
+  nxt <- setdiff(names_in(paste(hdefs$text[hdefs$name %in% frontier], collapse = "\n")), used)
+  used <- c(used, nxt); frontier <- nxt
+}
+hdefs$used_by_fold_core <- hdefs$name %in% used
+hdefs$text <- NULL
 
 # Counts.
 test_r <- c(list.files(file.path(repo, "tests"), "[.][rR]$", recursive = TRUE, full.names = TRUE))
 test_yml <- list.files(file.path(repo, "tests"), "[.]yml$", full.names = TRUE)
+# Maintained suite runners and checkers (round 1, finding 7, adds check-heavy-protocol.R and
+# check-coverage.R). The codebase and phase checkers check R/, not the suite, and are not counted.
 runner <- file.path(repo, "tools", c("run-test-profile.R", "check-test-gate.R", "prepare-cran-test-library.R",
-                                     "check-release-test-profiles.R", "run-heavy-protocol.R"))
+                                     "check-release-test-profiles.R", "run-heavy-protocol.R",
+                                     "check-heavy-protocol.R", "check-coverage.R"))
 runner <- runner[file.exists(runner)]
 fixtures <- list.files(file.path(tdir, "fixtures"), recursive = TRUE, full.names = TRUE)
 fixtures <- fixtures[!grepl("[.][rR]$", fixtures)]

@@ -202,3 +202,56 @@ Per-block cost actions:
   (`test-ws4a-carrier.R:589`) is retired; its config-hash proof survives in
   `test-current-only-records.R:3` and the literal pins named in
   `suite_review_29_claude.md` section 5.
+
+## Correction: detecting cases for the missed-fault placements (WS50 close review round 1, finding 10)
+
+`suite_review_29_codex.md` section 4 gives, for several faults, a verdict
+string ("d0:CAUGHT d1:CAUGHT", "d0 fails_parity TRUE ...") where a pin case
+belongs. The placements stand; the detecting cases are these (paths under
+`dev/lean_core/parity/evidence/ldg3292/`). They are case addresses, not a
+substitute for LDG-3296's expected-value extraction, digest and
+transformation provenance.
+
+| Fault | Recorded detecting case(s) | Source |
+| --- | --- | --- |
+| cost_fees_presummed | R2\|repeated_fixed_order_sensitive | o6/o6_cut18_results.csv |
+| cost_notional_reassociated | R2\|notional; R2\|chain_slice2; R2\|notional_before_fixed | o6/o6_cut18_results.csv |
+| ordered_total_by_sum | random_conflict_free_1 | o3/fifo_mutations_debug0.csv, example_stream |
+| risk_cap_order | R1\|max_weight_bits | o6/o6_cut18_results.csv |
+| risk_steps_reversed | R1\|order_long_only_first_bad_price; R1\|order_max_weight_first_bad_price | o6/o6_cut18_results.csv |
+| sizing_classed_column_taken | R4\|atomic_numeric; R4\|atomic_character; R4\|atomic_logical; R4\|zero_length_numeric; R4\|column_subset_dispatch | o6/o6_cut18_results.csv |
+| sizing_field_before_shape | R4\|atomic_numeric; R4\|atomic_character; R4\|atomic_logical; R4\|zero_length_numeric | o6/o6_cut18_results.csv |
+| sizing_requested_unchecked | R4\|requested_nan | o6/o6_cut18_results.csv |
+| sizing_unavailable_on_plain_path | R4\|reason_unknown; R4\|unavailable_row_with_quantities | o6/o6_cut18_results.csv |
+| state_reset_skipped | R5\|patch_full_with_reset | o6/o6_cut18_results.csv |
+| targets_empty_helper_taken | R3\|helper_empty_axis | o6/o6_cut18_results.csv |
+| targets_helper_attributes_kept | R3\|helper_in_order | o6/o6_cut18_results.csv |
+| targets_helper_reorder_accepted | R3\|helper_in_order; R3\|helper_reordered | o6/o6_cut18_results.csv |
+
+LCL-0065 re-registers to `test-strategy-authoring-ws16.R:93 [LTB-0530]`, via
+the assertions transferred from `test-strategy-context-entrances.R:109
+[LTB-0085]` (finding 9); LDG-3296 and LDG-3297 still owe the assertion-level
+preservation argument for its full scope.
+
+## Correction: the corrected run 1 (WS50 close review round 1, finding 2)
+
+With their publication bound actually installed, the bound-1 and bound-8
+clean references fail five blocks that assume the default bound
+(`dev/test_cut/clean_exclusions.csv`). In the corrected run 1
+(`dev/test_cut/evidence/ldg3294/run1_corrected/`):
+
+- Three faults become missed: `expand_extra`, `expand_whole` (d0 b1) and
+  `hold_in_loop` (d0 b8). Their only detections were by those blocks.
+- Placements in the rebuild:
+  - `hold_in_loop` keeps the placement of `suite_review_29_codex.md`
+    section 4.
+  - `expand_whole` and `expand_extra` go to the reference layer: a run at
+    publication bound 1 compared exactly with the pin's whole-run expansion
+    (item 6's batch-one proofs, `dev/lean_core/parity/evidence/ldg3292/i6/`),
+    beside `nonfill_block_unsplit`'s bound-1 case.
+- The accepted table passes `dispose.R`'s checks against the corrected run:
+  no fault loses its last detector.
+- `test-ws4a-carrier.R:3648` (the D2 staging block) was kept by the sole
+  rule as `hold_in_loop`'s only detector. That basis is gone, and both
+  reviewers would delete it. It stays kept as accepted unless the
+  maintainer deletes it.
