@@ -68,6 +68,31 @@ added <- w(data.frame(fault = "f", kind = "product", debug = 0L, bound = 65536L,
 case("combine: a missing supplemental record refuses", FALSE, run("combine.R", c(paste0("--a=", file.path(work, "c_a")), paste0("--b=", file.path(work, "c_b")),
      paste0("--selection=", file.path(work, "c_a", "selection.csv")), paste0("--added=", added), paste0("--out=", file.path(work, "c_out")))))
 
+# Re-review 1 (R2, R3, R4).
+mk_runs(file.path(work, "s_short"), fault_rows = 1L)
+cl_short <- file.path(work, "s_short", "clean_d0_b65536.csv")
+utils::write.csv(utils::read.csv(cl_short)[1L, ], cl_short, row.names = FALSE)   # block B gone from the clean record too
+case("summary: a clean record shorter than its metadata refuses", FALSE, sm(file.path(work, "s_short")))
+mk_runs(file.path(work, "c2_a")); dir.create(file.path(work, "c2_b"), showWarnings = FALSE)
+utils::write.csv(data.frame(fault = "f", debug = "0", bound = 65536L, status = "ok", note = "", installed = "x", blocks = 1L), file.path(work, "c2_b", "fault_f_d0_b65536_meta.csv"), row.names = FALSE)
+utils::write.csv(data.frame(fault = "clean", debug = "0", bound = 65536L, status = "ok", note = "", installed = "", blocks = 1L), file.path(work, "c2_b", "clean_d0_b65536_meta.csv"), row.names = FALSE)
+case("combine: supplemental metadata without its raw records refuses", FALSE, run("combine.R", c(paste0("--a=", file.path(work, "c2_a")), paste0("--b=", file.path(work, "c2_b")),
+     paste0("--selection=", file.path(work, "c2_a", "selection.csv")), paste0("--added=", added), paste0("--out=", file.path(work, "c2_out")))))
+tab_c <- data.frame(file = inv$file, line = inv$line, title = inv$title, block_id = inv$block_id, proposed = c("keep", "conflict"), target = c("", ""))
+case("claims: an undecided (conflict) row refuses", FALSE, run("claims_disposition.R", c(paste0("--claims=", file.path(work, "cl", "claims.yml")),
+     paste0("--table=", w(tab_c, "tab_c.csv")), paste0("--out=", file.path(work, "cl", "out_c.csv")))))
+gate <- function(dir, bound) {
+  dir.create(dir, showWarnings = FALSE); o <- file.path(dir, sprintf("clean_d0_b%d.csv", bound))
+  writeLines(paste0("x --out=", o, " y"), file.path(dir, "jobs_clean.txt"))
+  utils::write.csv(data.frame(fault = "clean", debug = "0", bound = bound, status = "ok", note = "", installed = if (bound == 65536L) "" else "ledgr_fold_envelope_plain", blocks = 1L),
+                   sub("[.]csv$", "_meta.csv", o), row.names = FALSE)
+  utils::write.csv(data.frame(fault = "clean", file = "test-ws4a-carrier.R", title = "[WS4a D2] the pulse staging is typed, drained whole and never retained across pulses",
+                              status = "fail", reached = FALSE, setup_reached = FALSE, kinds = "assertion", message = "x"), o, row.names = FALSE)
+  run("check_clean.R", paste0("--runs=", dir))
+}
+case("check_clean: a listed bound-8 failure passes", TRUE, gate(file.path(work, "g8"), 8L))
+case("check_clean: the same block failing at the default bound refuses", FALSE, gate(file.path(work, "g65536"), 65536L))
+
 # fault_run.R: the file's own code reaches the fault before two blocks; both blocks record setup
 # reach (needs --lib=<installed build> and --repo=<worktree>).
 lib <- sub("^--lib=", "", grep("^--lib=", argv, value = TRUE)); repo <- sub("^--repo=", "", grep("^--repo=", argv, value = TRUE))

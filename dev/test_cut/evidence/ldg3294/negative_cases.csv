@@ -9,4 +9,9 @@
 "summary: a missing expected block is harness","accept",0,TRUE
 "summary: a clean run that did not run ok refuses","refuse",1,TRUE
 "combine: a missing supplemental record refuses","refuse",1,TRUE
+"summary: a clean record shorter than its metadata refuses","refuse",1,TRUE
+"combine: supplemental metadata without its raw records refuses","refuse",1,TRUE
+"claims: an undecided (conflict) row refuses","refuse",1,TRUE
+"check_clean: a listed bound-8 failure passes","accept",0,TRUE
+"check_clean: the same block failing at the default bound refuses","refuse",1,TRUE
 "fault_run: file setup reach is kept for every later block","accept",0,TRUE

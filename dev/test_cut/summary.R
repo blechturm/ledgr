@@ -45,9 +45,16 @@ for (f in list.files(runs, "^clean_d[01]_b[0-9]+[.]csv$", full.names = TRUE)) {
   n <- sub("[.]csv$", "", basename(f)); m <- rd(file.path(runs, paste0(n, "_meta.csv")))
   if (any(m$status != "ok")) stop(n, ": the clean run did not run ok (", paste(m$status, collapse = ", "), ")", call. = FALSE)
   clean[[n]] <- rd(f)  # failing clean blocks are gated by check_clean.R (listed exclusions) and class as unrelated here
+  if (nrow(clean[[n]]) != sum(m$blocks)) stop(n, ": ", nrow(clean[[n]]), " block rows but its metadata reports ", sum(m$blocks), call. = FALSE)
 }
 need <- unique(sprintf("clean_d%d_b%d", sel$debug, sel$bound))
 if (length(setdiff(need, names(clean)))) stop("no clean run for: ", paste(setdiff(need, names(clean)), collapse = ", "), call. = FALSE)
+# The clean reference must cover every file each fault of its condition selects.
+for (k in seq_len(nrow(sel))) {
+  cn <- sprintf("clean_d%d_b%d", sel$debug[[k]], sel$bound[[k]])
+  gap <- setdiff(strsplit(sel$files[[k]], ";")[[1L]], clean[[cn]]$file)
+  if (length(gap)) stop(cn, " lacks files ", sel$fault[[k]], " selects: ", paste(gap, collapse = ", "), call. = FALSE)
+}
 rows <- list(); per <- list()
 for (k in seq_len(nrow(sel))) {
   s <- sel[k, ]
@@ -62,7 +69,7 @@ for (k in seq_len(nrow(sel))) {
   meta <- rd(meta_f)
   r <- if (file.exists(file.path(runs, paste0(base, ".csv")))) setup_running(rd(file.path(runs, paste0(base, ".csv")))) else data.frame()
   missing <- if (nrow(r)) sum(!key_e %in% paste(r$file, r$title, sep = "\t")) else length(key_e)
-  harness <- any(meta$status != "ok") || missing > 0L
+  harness <- any(meta$status != "ok") || missing > 0L || nrow(r) != sum(meta$blocks)
   signal <- faults$signal[faults$fault == s$fault]; signal <- if (length(signal) && !is.na(signal)) signal else ""
   valuef <- identical(s$fault, "reason_levels_swapped")
   if (nrow(r)) {

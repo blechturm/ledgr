@@ -14,6 +14,12 @@ clean_of <- function(s) unique(sprintf("clean_d%d_b%d", s$debug, s$bound))
 sa <- rd(file.path(a, "selection.csv")); sb <- rd(arg("added"))
 need <- c(file.path(a, paste0(c(base_of(sa), clean_of(sa)), "_meta.csv")), file.path(b, paste0(c(base_of(sb), clean_of(sb)), "_meta.csv")))
 if (any(!file.exists(need))) stop("missing run records: ", paste(need[!file.exists(need)], collapse = ", "), call. = FALSE)
+# Each portion's raw block record must exist when its metadata reports blocks, with that many rows.
+for (mf in need) {
+  m <- rd(mf); raw <- sub("_meta[.]csv$", ".csv", mf)
+  n_raw <- if (file.exists(raw)) nrow(rd(raw)) else 0L
+  if (n_raw != m$blocks[[1L]]) stop(basename(raw), ": ", n_raw, " block rows but its metadata reports ", m$blocks[[1L]], call. = FALSE)
+}
 dir.create(out, recursive = TRUE, showWarnings = FALSE)
 file.copy(arg("selection"), file.path(out, "selection.csv"), overwrite = TRUE)
 bases <- unique(sub("_meta[.]csv$", "", basename(need)))

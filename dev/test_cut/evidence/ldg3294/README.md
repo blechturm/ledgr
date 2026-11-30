@@ -257,23 +257,33 @@ returned CHANGES_REQUIRED with twelve findings. Corrections:
     the d0 b1, d0 b8 and d1 b1 clean runs never installed their bound.
   - Rerun with the bound installed, they fail on five blocks that assume
     the default bound. These are listed with reasons in
-    `../../clean_exclusions.csv` (5 rows at bound 1, 2 at bound 8), and the
-    clean gate `check_clean.R` passes them and nothing else.
-  - The planner now writes the clean jobs and the fault jobs as separate
-    lists; a driver runs the fault jobs only after `check_clean.R` accepts
-    the clean ones.
+    `../../clean_exclusions.csv`, one row per block and named bound (5 at
+    bound 1, 2 at bound 8). The clean gate `check_clean.R` passes them and
+    nothing else; it never excuses a default-bound failure.
+  - The planner writes the clean jobs and the fault jobs as separate lists.
+    `run_driver.sh` runs the clean jobs and stops unless `check_clean.R`
+    accepts them; only then does it run the fault jobs, then the summary.
+    `run1_driver.sh` and `run1b_driver.sh` are marked historical: the
+    record of what ran, not the current procedure.
 - **Setup reach (finding 3).** `fault_run.R` keeps a file's setup reach for
   every later block. `summary.R` rebuilds it for the earlier records as a
   running OR within each run and file.
 - **Fail-closed tools (findings 4 and 5).**
-  - `summary.R` credits nothing from a run that aborted, failed to
-    install or lacks an expected block, and refuses a clean run that did
-    not run ok.
-  - `combine.R` refuses a missing record.
+  - `summary.R` credits nothing from a run that aborted, failed to install,
+    lacks an expected block or has fewer block rows than its metadata.
+  - `summary.R` refuses a clean reference that did not run ok, is shorter
+    than its metadata, or lacks a file its condition's faults select.
+  - `combine.R` refuses a missing metadata or raw record, and a raw record
+    whose row count differs from its metadata.
   - `dispose.R` and `claims_disposition.R` refuse, writing nothing, a lost
-    last detector, a dangling or cyclic merge, or an undecided row.
-  - `negative_cases.R` demonstrates each refusal, and setup reach in a
-    second block (`negative_cases.csv`: 11 cases, all pass).
+    last detector, a dangling or cyclic merge, or an undecided or unknown
+    decision.
+  - `negative_cases.R` demonstrates each refusal, the bound-specific
+    exclusions and setup reach in a second block (`negative_cases.csv`: 16
+    cases, all pass).
+  - Rerun through the stricter `combine.R` and `summary.R`, run 1 and its
+    supplemental run, with the bounded clean references, reproduce
+    `run1_corrected/` byte for byte.
 - **The corrected run 1** (`run1_corrected/`) is the combined run with the
   three bounded clean references (`bounded_clean_*`). Product faults, by
   fault: 80 detected, 34 missed, 3 unreached.

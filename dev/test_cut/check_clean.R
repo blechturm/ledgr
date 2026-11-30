@@ -2,7 +2,8 @@
 # clean run of jobs_clean.txt ran "ok" at its condition (installed bound recorded) with no failing
 # block. Run drivers call it after the clean jobs and before any fault job.
 # A clean failure passes only when clean_exclusions.csv lists the block for that condition (debug
-# and bound, "*" for any) with its reason: such a block cannot pass at that condition, so it is
+# "*" for either mode; the bound always named, and never the default 65536) with its reason: such
+# a block cannot pass at that condition, so it is
 # out of that condition's qualified selection and summary.R classes its fault-run failures
 # unrelated.
 #   Rscript check_clean.R --runs=<runs dir>
@@ -11,8 +12,9 @@ runs <- sub("^--runs=", "", grep("^--runs=", argv, value = TRUE)[[1L]])
 rd <- function(f) utils::read.csv(f, stringsAsFactors = FALSE, na.strings = character())
 here <- dirname(normalizePath(sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)[[1L]]), winslash = "/"))
 excl <- rd(file.path(here, "clean_exclusions.csv"))
+if (any(excl$bound %in% c("*", "65536"))) stop("clean_exclusions.csv may not excuse a default-bound failure", call. = FALSE)
 excused <- function(r, d, b) vapply(seq_len(nrow(r)), function(i) any(excl$file == r$file[[i]] & excl$title == r$title[[i]] &
-  excl$debug %in% c("*", d) & excl$bound %in% c("*", b)), logical(1L))
+  excl$debug %in% c("*", d) & excl$bound == b), logical(1L))
 outs <- regmatches(readLines(file.path(runs, "jobs_clean.txt")), regexpr("--out=[^ ]+", readLines(file.path(runs, "jobs_clean.txt"))))
 bad <- character()
 for (o in sub("^--out=", "", outs)) {

@@ -1,6 +1,8 @@
 file,title,debug,bound,reason
 test-risk-fold.R,pulse plan resolves same-pulse fills before emitting events,*,1,"Asserts one written block per pulse, which holds only at the default publication bound; at bound 1 a pulse's two fills publish as two blocks."
 test-risk-fold.R,[LTB-0136] the fold flushes its handler once per pulse,*,1,"Asserts one block and one flush per pulse, which holds only at the default publication bound."
-test-risk-fold.R,[LTB-0280] handler faults preserve fold atomicity in both data modes,*,*,"Its probe anchors on the source line `bound <- 65536L` in loop_publish, which the bound condition replaces."
+test-risk-fold.R,[LTB-0280] handler faults preserve fold atomicity in both data modes,*,1,"Its probe anchors on the source line `bound <- 65536L` in loop_publish, which the bound condition replaces."
+test-risk-fold.R,[LTB-0280] handler faults preserve fold atomicity in both data modes,*,8,"Its probe anchors on the source line `bound <- 65536L` in loop_publish, which the bound condition replaces."
 test-ws4a-carrier.R,[WS4a V-publication V-leg U-3167] published blocks and legs are typed and refuse the controls,*,1,"Expects a two-row published block; bound 1 publishes one row per block."
-test-ws4a-carrier.R,"[WS4a D2] the pulse staging is typed, drained whole and never retained across pulses",*,*,"Its injected-corruption control expects violations that only arise at the default publication bound."
+test-ws4a-carrier.R,"[WS4a D2] the pulse staging is typed, drained whole and never retained across pulses",*,1,"Its injected-corruption control expects violations recorded in coverage; a smaller writer buffer flushes and refuses the duplicated rows before coverage is recorded."
+test-ws4a-carrier.R,"[WS4a D2] the pulse staging is typed, drained whole and never retained across pulses",*,8,"Its injected-corruption control expects violations recorded in coverage; a smaller writer buffer flushes and refuses the duplicated rows before coverage is recorded."

@@ -5,6 +5,9 @@
 argv <- commandArgs(TRUE)
 arg <- function(n) sub(paste0("^--", n, "="), "", grep(paste0("^--", n, "="), argv, value = TRUE)[[1L]])
 t <- utils::read.csv(arg("table"), stringsAsFactors = FALSE, na.strings = character())
+if (anyDuplicated(t$block_id[nzchar(t$block_id) & t$block_id != "NA"])) stop("duplicate block ids in the table", call. = FALSE)
+bad_dec <- !t$proposed %in% c("keep", "review", "merge", "delete")
+if (any(bad_dec)) stop("undecided or unknown decisions: ", paste(t$file[bad_dec], t$line[bad_dec], t$proposed[bad_dec], collapse = "; "), call. = FALSE)
 cl <- yaml::read_yaml(arg("claims"))$claims
 # A claim survives through a merge only when the merge ends at a kept or review block; a detecting
 # block missing from the table, or a merge that does not end at one, refuses (nonzero exit).
