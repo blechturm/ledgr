@@ -1,0 +1,2 @@
+"achieved_start_utc","achieved_end_utc","stop_reason","affected_exposure","affected_exposure_ts_utc","last_fully_valued_ts_utc","last_executed_ts_utc"
+"2020-01-01T16:00:00Z","2020-01-03T16:00:00Z","terminal_settlement_unsupported","104","2020-01-04T16:00:00Z","2020-01-03T16:00:00Z",NA

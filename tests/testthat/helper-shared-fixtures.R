@@ -393,4 +393,28 @@ ledgr_test_references$surface_seeded <- list(fixture = "witness_daily", run_id =
       slow = ledgr::ledgr_ind_ttr("SMA", input = "close", id = "sma_5", n = 5L)),
     opening = ledgr::ledgr_opening(cash = 5000), cost_model = ledgr::ledgr_cost_zero(),
     portfolio_state = list(n = 0L, tag = "start"))
+# --- Bundle C (carrier, publication, accounting replay) ---------------------
+
+# Three instruments A, B, C on 10 daily bars from 2021-01-04, prices
+# swinging 1 percent around 10, 20 and 30, volume 1000: the input of the
+# pin's gate workload tight_cash (dev/lean_core/parity/loop_workloads.R),
+# whose buys outgrow its 100 of cash.
+ledgr_test_fixtures$tight_cash <- list(snapshot_id = "lw_tight_cash", bars = function() {
+  ledgr_test_wave_bars(c(A = 10, B = 20, C = 30), 10L, drift = 0.01)
+})
+
+# tight_cash: buys 3/2/2 on the second pulse, sells A and buys C on the
+# fourth, buys 5/4/4 on the sixth and sells B on the eighth, from 100 of cash
+# at zero cost, so cash limits the buys (insufficient-cash rejections).
+ledgr_test_references$tight_cash_run <- list(fixture = "tight_cash", run_id = "lw-lw_tight_cash", seed = 11L,
+  opening_cash = 100, experiment = function(snapshot) {
+    strategy <- function(ctx, params) {
+      targets <- ctx$hold()
+      want <- switch(substr(ctx$ts_utc, 1L, 10L), "2021-01-05" = c(A = 3, B = 2, C = 2), "2021-01-07" = c(A = 0, C = 3),
+                     "2021-01-09" = c(A = 5, B = 4, C = 4), "2021-01-11" = c(B = 0), NULL)
+      if (!is.null(want)) targets[names(want)] <- want
+      targets
+    }
+    ledgr::ledgr_experiment(snapshot, strategy, opening = ledgr::ledgr_opening(cash = 100),
+                            cost_model = ledgr::ledgr_cost_zero())
   })

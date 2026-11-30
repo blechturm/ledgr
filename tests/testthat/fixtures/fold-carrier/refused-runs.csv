@@ -1,0 +1,5 @@
+"workload","status","kind","class","message","kept_events"
+"s4_cash_overflow","FAILED","error","ledgr_invalid_accounting_event/ledgr_invalid_ledger_meta/rlang_error/error/condition","Accounting event metadata must provide finite cash_delta and position_delta values.","1"
+"ovf_hold_1.9","FAILED","error","ledgr_config_non_finite/rlang_error/error/condition","canonical_json() does not allow non-finite numeric values in config (Inf/-Inf/NaN).","1"
+"ovf_sell_1.9","FAILED","error","ledgr_invalid_accounting_event/ledgr_invalid_ledger_meta/rlang_error/error/condition","Accounting event metadata must provide finite cash_delta and position_delta values.","1"
+"ovf_sell_10","FAILED","error","ledgr_invalid_lot_fill/rlang_error/error/condition","Invalid fill input for lot accounting.","1"

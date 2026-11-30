@@ -1,0 +1,320 @@
+# Publication of fold output: the diagnostic writer's bounded chunks, the
+# output handlers' event buffers and store appends, the durable diagnostic
+# sequence, the run-long mark record, the retaining handler's room, and a
+# raising handler leg (contracts.md#contract-execution-event-staging,
+# contracts.md#contract-execution-fold-core).
+#
+# Reference: the pin's recorded outcomes (fixtures/fold-publication/,
+# PROVENANCE.md there) compared exactly, as canonical text.
+# Invariant: none of this file's runs is a reference scenario of the shared
+# checker; the publication bound-one run is checked in test-fold-carrier.R.
+# Negative: order and atomicity witnesses of the writer and buffers, the
+# store's sequence uniqueness, and the contracted capacity refusal with the
+# pin's recorded class and message.
+#
+# Not tested here: the diagnostic decoder and its stored-evidence refusals
+# (a result reader), the worker sink transport (review lane, its own owner),
+# and the bound-one terminal batches (test-fold-carrier.R).
+
+# A typed explicit diagnostic block of n rows, as the fold's terminal
+# expansion hands it to writer$append_block().
+publication_block <- function(n, first_seq = 1L) {
+  utc <- function(x) .POSIXct(x, tz = "UTC")
+  ts <- rep(as.numeric(as.POSIXct("2020-01-02 21:00:00", tz = "UTC")), n)
+  na <- rep(NA_real_, n)
+  list(run_id = rep("publication", n), diagnostic_seq = as.integer(first_seq) + seq_len(n) - 1L, ts_utc = utc(ts),
+       instrument_id = sprintf("I%02d", first_seq + seq_len(n) - 1L), stage = rep("decision", n),
+       outcome = rep("observed", n), reason_code = rep("member_asserted", n), reasons = rep("member_asserted", n),
+       target = as.numeric(seq_len(n)), quantity = na, price = na, mark_source = rep("", n), mark_age = seq_len(n) - 1L,
+       decision_ts_utc = utc(ts), execution_ts_utc = utc(na), event_seq = rep(NA_integer_, n),
+       target_before_risk = na, target_after_risk = na, position_before = na, position_after = na,
+       feature_identity_json = rep(NA_character_, n), detail_json = rep("{}", n))
+}
+# A sink that records each diagnostic write, failing the first `fail` of them.
+publication_sink <- function(fail = 0L) {
+  state <- new.env(parent = emptyenv())
+  state$writes <- list()
+  state$fail <- fail
+  list(state = state, handler = list(write_run_diagnostics = function(rows) {
+    if (state$fail > 0L) {
+      state$fail <- state$fail - 1L
+      stop("injected diagnostic append failure", call. = FALSE)
+    }
+    state$writes[[length(state$writes) + 1L]] <- rows
+    invisible(TRUE)
+  }))
+}
+# One FILL row of event_seq i for `run_id`, and its write result.
+publication_event <- function(run_id, i) {
+  row <- ledgr:::ledgr_accounting_rows(event_id = sprintf("%s_%08d", run_id, i), run_id = run_id,
+    ts_utc = as.POSIXct("2020-01-01", tz = "UTC") + i, event_type = "FILL", instrument_id = "AAA", side = "BUY",
+    qty = as.numeric(i), price = 100, fee = 0, event_seq = as.integer(i), cash_delta = -100 * i, position_delta = as.numeric(i))
+  structure(list(status = "WROTE", row = row, cash_delta = -100 * i, position_delta = as.numeric(i)),
+            class = "ledgr_ledger_write_result")
+}
+# An in-memory run store with one CREATED run row.
+publication_store <- function(run_id, envir = parent.frame()) {
+  con <- DBI::dbConnect(duckdb::duckdb(), dbdir = ":memory:")
+  withr::defer(DBI::dbDisconnect(con, shutdown = TRUE), envir = envir)
+  ledgr:::ledgr_create_schema(con)
+  DBI::dbExecute(con, paste("INSERT INTO runs (run_id, created_at_utc, engine_version, config_json, config_hash, status,",
+    "error_msg) VALUES (?, ?, ?, ?, ?, ?, ?)"), params = list(run_id, as.POSIXct("2020-01-01", tz = "UTC"), "0.1.0", "{}",
+    "config-hash", "CREATED", NA_character_))
+  con
+}
+publication_durable <- function(con, run_id, ...) {
+  ledgr:::ledgr_output_handler(ledgr:::ledgr_output_sink_duckdb(con = con, run_id = run_id,
+    run_wall_start = as.POSIXct("2020-01-01", tz = "UTC")), ...)
+}
+
+testthat::test_that("the diagnostic writer splits blocks into bounded chunks in order and keeps a chunk whose append failed", {
+  ledgr_test_claim("LCL-0714", block = "LTB-0714", rule = "contract-execution-fold-core", kind = "negative")
+  # The production writer holds a small block until drained.
+  sink <- publication_sink()
+  writer <- ledgr:::ledgr_fold_diagnostic_writer("publication", sink$handler)
+  writer$append_block(publication_block(2L))
+  testthat::expect_length(sink$state$writes, 0L)
+  testthat::expect_identical(nrow(writer$drain()), 0L)
+  testthat::expect_identical(vapply(sink$state$writes, nrow, 1L), 2L)
+  # A block wider than the chunk is written in full chunks, rows and order kept.
+  for (chunk in c(7L, 4096L)) {
+    sink <- publication_sink()
+    writer <- ledgr:::ledgr_columnar_diagnostic_writer("publication", sink$handler, chunk_rows = chunk)
+    block <- publication_block(chunk + 3L)
+    writer$append_block(block)
+    testthat::expect_identical(vapply(sink$state$writes, nrow, 1L), chunk, info = chunk)
+    testthat::expect_identical(nrow(writer$drain()), 0L)
+    written <- do.call(rbind, sink$state$writes)
+    rownames(written) <- NULL
+    testthat::expect_identical(written, as.data.frame(block, stringsAsFactors = FALSE), info = chunk)
+  }
+  # A failed append keeps its chunk: the retry writes it once, in order.
+  sink <- publication_sink(fail = 1L)
+  writer <- ledgr:::ledgr_columnar_diagnostic_writer("publication", sink$handler, chunk_rows = 2L)
+  writer$append_block(publication_block(2L))
+  testthat::expect_error(writer$append_block(publication_block(1L, first_seq = 3L)), "injected diagnostic append failure")
+  writer$append_block(publication_block(1L, first_seq = 3L))
+  tail <- writer$drain()
+  testthat::expect_identical(writer$drain(), tail)
+  written <- do.call(rbind, sink$state$writes)
+  testthat::expect_identical(written$diagnostic_seq, 1:3)
+  testthat::expect_identical(written$instrument_id, c("I01", "I02", "I03"))
+})
+
+testthat::test_that("both event handlers keep every row and its order across two forced buffer growths", {
+  ledgr_test_claim("LCL-0715", block = "LTB-0715", rule = "contract-execution-event-staging", kind = "negative")
+  n <- 10L
+  memory <- ledgr:::ledgr_output_handler(ledgr:::ledgr_output_sink_memory("growth-memory"), .event_initial_capacity = 2L)
+  memory$init_buffers(n)
+  for (i in seq_len(n)) testthat::expect_true(memory$buffer_event(publication_event("growth-memory", i)))
+  expected <- do.call(rbind, lapply(seq_len(n), function(i) publication_event("growth-memory", i)$row))
+  got <- memory$events()
+  for (name in names(expected)) testthat::expect_identical(got[[name]], expected[[name]], info = name)
+  con <- publication_store("growth-durable")
+  durable <- publication_durable(con, "growth-durable", .event_initial_capacity = 2L)
+  durable$init_buffers(n)
+  for (i in seq_len(n)) testthat::expect_true(durable$buffer_event(publication_event("growth-durable", i)))
+  durable$flush_pending()
+  got <- DBI::dbGetQuery(con, "SELECT * FROM ledger_events WHERE run_id = ? ORDER BY event_seq", params = list("growth-durable"))
+  expected <- do.call(rbind, lapply(seq_len(n), function(i) publication_event("growth-durable", i)$row))
+  for (name in names(expected)) testthat::expect_identical(got[[name]], expected[[name]], info = name)
+})
+
+testthat::test_that("the store refuses a second event with a run's event sequence and keeps no row of it", {
+  ledgr_test_claim("LCL-0716", block = "LTB-0716", rule = "contract-execution-event-staging", kind = "negative")
+  con <- publication_store("unique-seq")
+  publish <- function() {
+    handler <- publication_durable(con, "unique-seq")
+    handler$init_buffers(1L)
+    handler$buffer_event(publication_event("unique-seq", 1L))
+    handler$flush_pending()
+  }
+  count <- function() DBI::dbGetQuery(con, "SELECT COUNT(*) AS n FROM ledger_events WHERE run_id = ?",
+                                      params = list("unique-seq"))$n[[1L]]
+  publish()
+  testthat::expect_equal(count(), 1)
+  testthat::expect_error(publish())
+  testthat::expect_equal(count(), 1)
+})
+
+testthat::test_that("an exception diagnostic after a rolled-back pulse continues the durable diagnostic sequence", {
+  ledgr_test_claim("LCL-0138", block = "LTB-0717", rule = "contract-execution-fold-core", kind = "negative")
+  run_id <- "diagnostic-sequence"
+  con <- publication_store(run_id)
+  row <- function(seq, ts, stage, outcome, reason) {
+    ledgr:::ledgr_availability_diagnostic_row(run_id = run_id, diagnostic_seq = seq, ts_utc = as.POSIXct(ts, tz = "UTC"),
+                                              stage = stage, outcome = outcome, reason_code = reason)
+  }
+  DBI::dbAppendTable(con, "run_diagnostics", do.call(rbind, lapply(1:7, function(i) {
+    row(i, "2020-01-01", "context", "passed", paste0("existing", i))
+  })))
+  handler <- ledgr:::ledgr_output_handler(ledgr:::ledgr_output_sink_duckdb(con = con, run_id = run_id,
+    run_wall_start = as.POSIXct("2020-01-01", tz = "UTC")))
+  # A pulse's diagnostic rolled back with its transaction after the handler
+  # counted it; the exception row must continue from the seven stored rows.
+  testthat::expect_error(DBI::dbWithTransaction(con, {
+    handler$write_run_diagnostics(row(20L, "2020-01-02", "decision", "recorded", "rolled_back"))
+    stop("roll back staged pulse", call. = FALSE)
+  }), "roll back staged pulse")
+  handler$write_exception_diagnostic(row(1L, "2020-01-02", "accounting", "error", "fold_exception"))
+  stored <- DBI::dbGetQuery(con, "SELECT diagnostic_seq, reason_code FROM run_diagnostics WHERE run_id = ? ORDER BY diagnostic_seq",
+                            params = list(run_id))
+  testthat::expect_identical(stored$diagnostic_seq, 1:8)
+  testthat::expect_identical(stored$reason_code, c(paste0("existing", 1:7), "fold_exception"))
+})
+
+# A 70-instrument durable run (about 2 s): review.
+# ledgr-test-profile: review
+testthat::test_that("a run whose mark record grows several times publishes the pin's stale-mark rows and equity", {
+  ledgr_test_claim("LCL-0718", block = "LTB-0718", rule = "contract-execution-fold-core", kind = "reference",
+                   faults = "record_lost_at_growth")
+  # s3_many_gaps (dev/lean_core/parity/loop_workloads_slice3.R): 70
+  # instruments on 28 declared sessions from 2020-01-01; every third
+  # instrument has no bar on sessions 5-24, the next one none on 7-9 and
+  # 15-18; all are bought (2 each) on session 1 and held under a two-session
+  # stale-mark freeze policy.
+  dates <- as.Date("2020-01-01") + 0:27
+  ids <- sprintf("I%03d", 1:70)
+  bars <- do.call(rbind, lapply(seq_along(ids), function(j) {
+    gaps <- if (j %% 3L == 0L) 5:24 else if (j %% 3L == 1L) c(7:9, 15:18) else integer()
+    k <- setdiff(seq_along(dates), gaps)
+    price <- 20 + j + sin(k + j)
+    data.frame(ts_utc = as.POSIXct(paste(dates[k], "16:00:00"), tz = "UTC"), instrument_id = ids[[j]], open = price,
+               high = price + 1, low = price - 1, close = price, volume = 1000, stringsAsFactors = FALSE)
+  }))
+  sessions <- ledgr::ledgr_facts_sessions(data.frame(session_date = dates, status = "open", session_open = "09:30:00",
+    session_close = "16:00:00", knowledge_time = as.POSIXct(dates, tz = "UTC") - 1), venue_id = "XNYS")
+  path <- ledgr_test_fresh_path("s3_many_gaps")
+  snapshot <- ledgr::ledgr_snapshot_from_df(bars, instruments_df = data.frame(instrument_id = ids),
+    facts = ledgr::ledgr_facts(sessions), price_basis = "split_adjusted", db_path = path, snapshot_id = "s3_many_gaps")
+  strategy <- function(ctx, params) {
+    targets <- ctx$hold()
+    if (identical(substr(ctx$ts_utc, 1L, 10L), "2020-01-01")) targets[] <- 2
+    targets
+  }
+  bt <- ledgr::ledgr_run(ledgr::ledgr_experiment(snapshot, strategy, opening = ledgr::ledgr_opening(cash = 1e6, date = dates[[1L]]),
+    cost_model = ledgr::ledgr_cost_zero(), valuation_policy = ledgr::ledgr_valuation_stale(max_sessions = 2L, exhausted = "freeze")),
+    run_id = "s3-s3_many_gaps", seed = 19L)
+  close(bt)
+  ledgr::ledgr_snapshot_close(snapshot)
+  opened <- ledgr_test_open_duckdb(path)
+  on.exit(ledgr_test_close_duckdb(opened$con, opened$drv), add = TRUE)
+  diagnostics <- as.data.frame(ledgr:::ledgr_diagnostic_decode(opened$con, "s3-s3_many_gaps"))
+  marks <- ledgr_test_frozen("fold-publication", "many-gaps-mark-rows.csv")
+  testthat::expect_identical(ledgr_test_canonical(diagnostics[diagnostics$stage %in% c("valuation", "risk"), ], names(marks)), marks)
+  equity <- DBI::dbGetQuery(opened$con, "SELECT * FROM equity_curve WHERE run_id = ? ORDER BY ts_utc", params = list("s3-s3_many_gaps"))
+  frozen <- ledgr_test_frozen("fold-publication", "many-gaps-equity-curve.csv")
+  testthat::expect_identical(ledgr_test_canonical(equity, names(frozen)), frozen)
+})
+
+# Two one-candidate sweeps on their own corporate-action snapshots: review.
+# ledgr-test-profile: review
+testthat::test_that("the retaining handler's room counts the opening row and refuses the first event beyond it", {
+  ledgr_test_claim("LCL-0719", block = "LTB-0719", rule = "contract-execution-event-staging", kind = "negative",
+                   faults = c("capacity_check_dropped", "room_without_entry"))
+  # The pin's capacity workloads (dev/lean_core/parity/loop_workloads_slice4.R):
+  # A alone on three daily sessions from 2020-01-01, an opening of 10 at basis
+  # 28, and `n` dividends of A entitled on day 1. Its room is the opening row
+  # and three more events.
+  at <- function(k) as.POSIXct(paste(as.Date("2020-01-01") + k - 1L, "16:00:00"), tz = "UTC")
+  sweep <- function(name, n, strategy) {
+    acts <- do.call(rbind, lapply(seq_len(n), function(k) data.frame(fact_id = paste0("d", k),
+      subtype = "ordinary_cash_dividend", parent_instrument_id = "A", entitlement_time = at(1L), effective_time = at(2L),
+      knowledge_time = at(1L) - 3600, complete = TRUE, refusal_reason = NA_character_, provenance_tier = "snapshot_bound",
+      gross_cash_per_parent_unit = 0.5, gross_cash_validated = TRUE, recipient_identity_validated = FALSE,
+      recipient_quantity_validated = FALSE, source = "s4", stringsAsFactors = FALSE)))
+    bars <- data.frame(ts_utc = at(1:3), instrument_id = "A", open = 30 + 1:3, high = 31 + 1:3, low = 29 + 1:3,
+                       close = 30 + 1:3, volume = 1000)
+    snapshot <- ledgr::ledgr_snapshot_from_df(bars, instruments_df = data.frame(instrument_id = "A"),
+      facts = ledgr::ledgr_facts(ledgr::ledgr_facts_equity_corporate_actions(acts)), price_basis = "split_adjusted",
+      db_path = ledgr_test_fresh_path(name), snapshot_id = name)
+    on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+    exp <- ledgr::ledgr_experiment(snapshot, strategy, cost_model = ledgr::ledgr_cost_zero(),
+      opening = ledgr::ledgr_opening(cash = 1e4, positions = c(A = 10), cost_basis = c(A = 28)))
+    out <- as.data.frame(ledgr::ledgr_sweep(exp, ledgr::ledgr_grid_named(a = list(strategy = list(k = 1L))), seed = 17L,
+                                            workers = 1L))
+    data.frame(workload = name, candidate_id = out$candidate_id, status = out$status, error_class = out$error_class,
+               error_msg = out$error_msg, stringsAsFactors = FALSE)
+  }
+  frozen <- ledgr_test_frozen("fold-publication", "capacity-sweeps.csv")
+  # Twelve dividends exceed the room at their append, before any strategy call.
+  block <- sweep("s4_capacity_block", 12L, function(ctx, params) stop("strategy reached after a refused append"))
+  # Three fill the room exactly: the day-1 strategy call is reached (the
+  # pin's prefix reads), and the day-1 fill exceeds the room when committed.
+  calls <- new.env(parent = emptyenv())
+  calls$ts <- character()
+  call_strategy <- ledgr:::ledgr_call_strategy_fn
+  testthat::local_mocked_bindings(ledgr_call_strategy_fn = function(fn, ctx, params = list(), signature = NULL) {
+    calls$ts <- c(calls$ts, unclass(ctx)$ts_utc)
+    call_strategy(fn, ctx, params, signature)
+  }, .package = "ledgr")
+  fill <- sweep("s4_capacity_fill", 3L, function(ctx, params) {
+    targets <- ctx$hold()
+    if (identical(ctx$ts_utc, "2020-01-01T16:00:00Z")) targets[["A"]] <- 12
+    targets
+  })
+  testthat::expect_identical(rbind(block, fill), frozen)
+  prefix <- ledgr_test_frozen("fold-publication", "capacity-fill-prefix-reads.csv")
+  testthat::expect_identical(calls$ts, prefix$ts_utc)
+})
+
+# A durable run and a one-candidate sweep, each failing in its terminal
+# transfer: review.
+# ledgr-test-profile: review
+testthat::test_that("a raising handler leg method reaches the caller and nothing of the run is kept", {
+  ledgr_test_claim("LCL-0551", block = "LTB-0720", rule = "contract-execution-fold-core", kind = "negative",
+                   faults = c("leg_error_replaced", "leg_rollback_skipped"))
+  bars <- ledgr_test_wave_bars(c(Q1 = 20, Q2 = 30), 8L, drift = 0.02)
+  snapshot <- ledgr::ledgr_snapshot_from_df(bars, db_path = ledgr_test_fresh_path("leg_failure"), snapshot_id = "leg_failure")
+  path <- snapshot$db_path
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  strategy <- function(ctx, params) {
+    targets <- ctx$hold()
+    targets[["Q1"]] <- 5
+    targets[["Q2"]] <- if (ctx$ts_utc >= "2021-01-07") 3 else 0
+    targets
+  }
+  exp <- ledgr::ledgr_experiment(snapshot, strategy, opening = ledgr::ledgr_opening(cash = 1e4), cost_model = ledgr::ledgr_cost_zero())
+  # The durable handler raises after its rows reached the store inside the
+  # transaction; the memory handler raises in its accounting fact.
+  seen <- new.env(parent = emptyenv())
+  inner <- ledgr:::ledgr_output_handler
+  testthat::local_mocked_bindings(ledgr_output_handler = function(sink, ...) {
+    handler <- inner(sink, ...)
+    if (inherits(sink, "ledgr_output_sink_duckdb")) {
+      write <- handler$write_fill_events
+      handler$write_fill_events <- function(...) {
+        write(...)
+        handler$flush_pulse_events()
+        seen$pending <- handler$pending_event_count()
+        if (seen$pending > 0L) handler$flush_pending()
+        rlang::abort("injected leg failure", class = "ledgr_test_leg_failure")
+      }
+    }
+    if (inherits(sink, "ledgr_output_sink_memory")) {
+      handler$record_accounting_fact <- function(...) rlang::abort("injected leg failure", class = "ledgr_test_leg_failure")
+    }
+    handler
+  }, .package = "ledgr")
+  err <- tryCatch(ledgr::ledgr_run(exp, run_id = "leg-failure"), error = identity)
+  testthat::expect_identical(c(class(err)[[1L]], conditionMessage(err)), c("ledgr_test_leg_failure", "injected leg failure"))
+  testthat::expect_gt(seen$pending, 0L)
+  opened <- ledgr_test_open_duckdb(path)
+  stored <- local({
+    on.exit(ledgr_test_close_duckdb(opened$con, opened$drv), add = TRUE)
+    q <- function(sql) DBI::dbGetQuery(opened$con, sql, params = list("leg-failure"))
+    list(run = q("SELECT status, error_msg FROM runs WHERE run_id = ?"),
+         kept = c(q("SELECT COUNT(*) AS n FROM ledger_events WHERE run_id = ?")$n,
+                  q("SELECT COUNT(*) AS n FROM equity_curve WHERE run_id = ?")$n,
+                  q("SELECT COUNT(*) AS n FROM run_completion WHERE run_id = ?")$n))
+  })
+  testthat::expect_identical(as.list(stored$run), list(status = "FAILED", error_msg = "injected leg failure"))
+  testthat::expect_equal(stored$kept, c(0, 0, 0))
+  sw <- ledgr::ledgr_sweep(exp, ledgr::ledgr_grid_named(a = list(strategy = list(k = 1L))), seed = 1L,
+                           retain = ledgr::ledgr_sweep_retention(returns = "completed", trades = "closed"))
+  rows <- as.data.frame(sw)
+  testthat::expect_identical(c(rows$status, rows$error_class, rows$error_msg),
+                             c("FAILED", "ledgr_test_leg_failure", "injected leg failure"))
+  testthat::expect_identical(c(nrow(as.data.frame(ledgr::ledgr_sweep_returns(sw))), nrow(as.data.frame(ledgr::ledgr_sweep_trades(sw)))),
+                             c(0L, 0L))
+})

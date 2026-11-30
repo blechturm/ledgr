@@ -1,0 +1,41 @@
+"stream","start","step","op","net_by_inst","total_cost_basis","realized_pnl","realized_comp","refusal_class","refusal_message"
+"kahan_carried_compensation","list(offset = c(0L, 0L), capacity = c(0L, 0L), head = c(1L, 1L), tail = c(0L, 0L), lot_qty = numeric(0), lot_price = numeric(0), net_by_inst = c(0, 0), cost_basis_by_inst = c(0, 0), total_cost_basis = 0, realized_pnl = 10, realized_comp = 0.001)",1,"opening","5;0","10","10","0.001",NA,NA
+"kahan_carried_compensation",NA,2,"fill","3;0","6","12.189","-4.4408920985006262e-16",NA,NA
+"kahan_carried_compensation",NA,3,"opening","3;-4","2","12.189","-4.4408920985006262e-16",NA,NA
+"repeated_instruments","list(offset = c(0L, 0L, 0L), capacity = c(0L, 0L, 0L), head = c(1L, 1L, 1L), tail = c(0L, 0L, 0L), lot_qty = numeric(0), lot_price = numeric(0), net_by_inst = c(0, 0, 0), cost_basis_by_inst = c(0, 0, 0), total_cost_basis = 0, realized_pnl = 0, realized_comp = 0)",1,"apply_blocks","7;4;0","27","0","0",NA,NA
+"repeated_instruments",NA,2,"apply_blocks","0;-3;2.5","-42.5","17.350000000000001","8.8817841970012523e-16",NA,NA
+"repeated_instruments",NA,3,"disposition",NA,NA,NA,NA,"ledgr_lot_state_invariant","DISPOSITION must consume the position and every live lot exactly."
+"dust_snaps","list(offset = c(0L, 0L), capacity = c(0L, 0L), head = c(1L, 1L), tail = c(0L, 0L), lot_qty = numeric(0), lot_price = numeric(0), net_by_inst = c(0, 0), cost_basis_by_inst = c(0, 0), total_cost_basis = 0, realized_pnl = 0, realized_comp = 0)",1,"fill","0.10000000000000001;0.29999999999999999","4","0","0",NA,NA
+"dust_snaps",NA,2,"fill","0.30000000000000004;0.29999999999999999","6","0","0",NA,NA
+"dust_snaps",NA,3,"fill","0;0","0","0","0",NA,NA
+"dust_snaps",NA,4,"fill","1e-300;-1e-300","0","0","0",NA,NA
+"long_opening_negative_basis","list(offset = c(0L, 0L), capacity = c(0L, 0L), head = c(1L, 1L), tail = c(0L, 0L), lot_qty = numeric(0), lot_price = numeric(0), net_by_inst = c(0, 0), cost_basis_by_inst = c(0, 0), total_cost_basis = 0, realized_pnl = 0, realized_comp = 0)",1,"opening","100;0","-250","0","0",NA,NA
+"long_opening_negative_basis",NA,2,"fill","70;0","-175","112","0",NA,NA
+"long_opening_negative_basis",NA,3,"fill","-10;0","-7.5","339.39999999999998","-2.8421709430404007e-14",NA,NA
+"long_opening_negative_basis",NA,4,"fill","0;0","0","341.89999999999998","-2.8421709430404007e-14",NA,NA
+"long_opening_negative_basis",NA,5,"opening","3;0.25","-2.0499999999999998","341.89999999999998","-2.8421709430404007e-14",NA,NA
+"short_opening_zero_basis","list(offset = c(0L, 0L), capacity = c(0L, 0L), head = c(1L, 1L), tail = c(0L, 0L), lot_qty = numeric(0), lot_price = numeric(0), net_by_inst = c(0, 0), cost_basis_by_inst = c(0, 0), total_cost_basis = 0, realized_pnl = 0, realized_comp = 0)",1,"opening","-50;-7.5","0","0","0",NA,NA
+"short_opening_zero_basis",NA,2,"fill","-30;-7.5","0","-60","0",NA,NA
+"short_opening_zero_basis",NA,3,"fill","10;0","25","-143.69999999999999","1.1546319456101628e-14",NA,NA
+"short_opening_zero_basis",NA,4,"disposition","0;0","0","-168.69999999999999","1.0658141036401503e-14",NA,NA
+"refuse_through","list(offset = c(0L, 2L), capacity = c(2L, 0L), head = c(1L, 1L), tail = c(2L, 0L), lot_qty = c(-5, 0), lot_price = c(10, 10), net_by_inst = c(-5, 0), cost_basis_by_inst = c(-50, 0), total_cost_basis = -50, realized_pnl = 0, realized_comp = 0)",1,"fill",NA,NA,NA,NA,"ledgr_lot_state_invariant","Lot accounting cannot open through an unconsumed opposing lot."
+"refuse_overflow","list(offset = 0:1, capacity = 1:0, head = c(1L, 1L), tail = 1:0, lot_qty = 1.0000000000000001e+300, lot_price = 1, net_by_inst = c(1.0000000000000001e+300, 0), cost_basis_by_inst = c(1.0000000000000001e+300, 0), total_cost_basis = 1.0000000000000001e+300, realized_pnl = 0, realized_comp = 0)",1,"fill",NA,NA,NA,NA,"ledgr_invalid_lot_fill","Invalid fill input for lot accounting."
+"refuse_overflow",NA,2,"fill",NA,NA,NA,NA,"ledgr_invalid_lot_fill","Invalid fill input for lot accounting."
+"refuse_overflow",NA,3,"fill",NA,NA,NA,NA,"ledgr_invalid_lot_fill","Invalid fill input for lot accounting."
+"refuse_two_violations_one_row","list(offset = c(0L, 2L), capacity = c(2L, 2L), head = c(1L, 1L), tail = c(2L, 2L), lot_qty = c(-1.0000000000000001e+300, 0, -5, 0), lot_price = c(1, 1, 10, 10), net_by_inst = c(-1.0000000000000001e+300, -5), cost_basis_by_inst = c(-1.0000000000000001e+300, -50), total_cost_basis = -1.0000000000000001e+300, realized_pnl = 0, realized_comp = 0)",1,"fill",NA,NA,NA,NA,"ledgr_invalid_lot_fill","Invalid fill input for lot accounting."
+"refuse_two_violations_one_row",NA,2,"fill",NA,NA,NA,NA,"ledgr_lot_state_invariant","Lot accounting cannot open through an unconsumed opposing lot."
+"refuse_earliest_row","list(offset = c(0L, 0L, 2L, 2L), capacity = c(0L, 2L, 0L, 0L), head = c(1L, 1L, 1L, 1L), tail = c(0L, 2L, 0L, 0L), lot_qty = c(-5, 0), lot_price = c(10, 10), net_by_inst = c(0, -5, 0, 0), cost_basis_by_inst = c(0, -50, 0, 0), total_cost_basis = -50, realized_pnl = 0, realized_comp = 0)",1,"fill",NA,NA,NA,NA,"ledgr_lot_state_invariant","Lot accounting cannot open through an unconsumed opposing lot."
+"refuse_earliest_row",NA,2,"fill",NA,NA,NA,NA,"ledgr_invalid_lot_fill","Invalid fill input for lot accounting."
+"refuse_dispositions","list(offset = c(0L, 0L, 0L), capacity = c(0L, 0L, 0L), head = c(1L, 1L, 1L), tail = c(0L, 0L, 0L), lot_qty = numeric(0), lot_price = numeric(0), net_by_inst = c(0, 0, 0), cost_basis_by_inst = c(0, 0, 0), total_cost_basis = 0, realized_pnl = 0, realized_comp = 0)",1,"opening","10;5;-5","40","0","0",NA,NA
+"refuse_dispositions",NA,2,"disposition",NA,NA,NA,NA,"ledgr_lot_state_invariant","Disposition left live lots after reaching zero position."
+"refuse_dispositions",NA,3,"disposition",NA,NA,NA,NA,"ledgr_lot_state_invariant","DISPOSITION must consume the position and every live lot exactly."
+"refuse_dispositions",NA,4,"disposition",NA,NA,NA,NA,"ledgr_lot_state_invariant","Disposition left live lots after reaching zero position."
+"refuse_dispositions",NA,5,"disposition",NA,NA,NA,NA,"ledgr_invalid_accounting_event","DISPOSITION realized model PnL does not match canonical FIFO realization."
+"refuse_dispositions",NA,6,"disposition",NA,NA,NA,NA,"ledgr_lot_state_invariant","DISPOSITION must consume the position and every live lot exactly."
+"refuse_dispositions",NA,7,"disposition",NA,NA,NA,NA,"ledgr_lot_state_invariant","Disposition left live lots after reaching zero position."
+"refuse_dispositions",NA,8,"disposition","0;5;-5","-10","10","0",NA,NA
+"refuse_dispositions",NA,9,"disposition","0;5;0","10","30","0",NA,NA
+"refuse_dispositions",NA,10,"disposition","0;0;0","0","20","0",NA,NA
+"refuse_nonfinite_rows","list(offset = c(0L, 1L, 1L), capacity = c(1L, 0L, 0L), head = c(1L, 1L, 1L), tail = c(1L, 0L, 0L), lot_qty = 1.0000000000000001e+300, lot_price = 1, net_by_inst = c(1.0000000000000001e+300, 0, 1), cost_basis_by_inst = c(1.0000000000000001e+300, 0, 0), total_cost_basis = 1.0000000000000001e+300, realized_pnl = 0, realized_comp = 0)",1,"opening",NA,NA,NA,NA,"ledgr_lot_state_invariant","Invalid applied lot rows."
+"refuse_nonfinite_rows",NA,2,"disposition",NA,NA,NA,NA,"ledgr_lot_state_invariant","Invalid applied lot rows."
+"refuse_nonfinite_rows",NA,3,"fill",NA,NA,NA,NA,"ledgr_lot_state_invariant","Invalid applied lot rows."
