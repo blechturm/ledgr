@@ -1,0 +1,11 @@
+build: C:/Users/maxth/ledgr-wt/cut29-lib 
+1. a copy keeps the snapshot ID and hash: TRUE 
+2. runs on two copies give identical equity and config_hash: TRUE, TRUE 
+3. runs are written into the snapshot's own file: runs in a 2, in b 1, in the master 0 
+4. results stay readable after the run handle is closed: 30 equity rows 
+5. a copy tampered before its first run: refused: LEDGR_SNAPSHOT_CORRUPTED 
+6. a copy run once, then tampered, run again in the same process: ran 
+7. the master, sealed in this process, then tampered: ran 
+8. a fresh copy written to a path verified before, then tampered: ran 
+9. a write-protected master opens: refused 
+10. a copy is writable: default copy.mode FALSE, copy.mode = FALSE TRUE 

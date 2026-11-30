@@ -1,0 +1,22 @@
+"stream","instruments","step","op","total_cost_basis","realized_pnl","realized_comp","refusal_class","refusal_message"
+"random_conflict_free_1",12,1,"fill","-6296.8505800673902","-8.3000000000000007","-6.6613381477509392e-16",NA,NA
+"random_conflict_free_1",12,2,"fill","53372766.99144575","-4644.1494999999995","-8.5265128291212022e-14",NA,NA
+"random_conflict_free_1",12,3,"fill","53381128.323876455","-3900.0179999999764","1.8207657603852567e-14",NA,NA
+"random_conflict_free_1",12,4,"fill","-138099805.38651302","-6068.8841570571758","0",NA,NA
+"random_conflict_free_1",12,5,"apply_blocks","-241412154.69630685","-5554.8664493796568","1.819100425848319e-13",NA,NA
+"random_conflict_free_1",12,6,"fill","-241443839.32211211","3937.052368256544","1.8474111129762605e-13",NA,NA
+"random_conflict_free_1",12,7,"apply_blocks","-531755383.94801056","74437277.51442419","3.3098239704543175e-09",NA,NA
+"random_conflict_free_1",12,8,"fill","-339264699.17198372","74438556.131805077","-3.127524905721657e-09",NA,NA
+"random_conflict_free_1",12,9,"fill","-185757138.61985308","537008148.06525183","3.9195981571538141e-08",NA,NA
+"random_conflict_free_1",12,10,"fill","-185777132.28189349","537009407.11163008","2.0860397853539325e-09",NA,NA
+"random_conflict_free_1",12,11,"fill","-378253074.33604515","576237331.43364489","2.9802322387695312e-08",NA,NA
+"random_conflict_free_1",12,12,"fill","-141301343.86852023","799774956.67257345","2.5508707146570941e-08",NA,NA
+"random_conflict_free_1",12,13,"fill","-160185393.59278548","799782276.71227741","5.7625811678008176e-08",NA,NA
+"random_conflict_free_1",12,14,"disposition",NA,NA,NA,"ledgr_lot_state_invariant","Disposition left live lots after reaching zero position."
+"random_conflict_free_1",12,15,"fill","-160178722.3026765","799787970.09322405","-5.0628841563593596e-08",NA,NA
+"random_conflict_free_1",12,16,"fill","-160163954.07062209","799797158.05837846","-2.7466739993542433e-10",NA,NA
+"random_conflict_free_1",12,17,"fill","-160178496.37045443","799797157.90837848","2.3552264773879505e-08",NA,NA
+"random_conflict_free_1",12,18,"opening","-159234565.17034984","799797157.90837848","2.3552264773879505e-08",NA,NA
+"reversal_fee_split",3,1,"fill","150","-3","0",NA,NA
+"reversal_fee_split",3,2,"fill","0","1.9499999999999993","0",NA,NA
+"reversal_fee_split",3,3,"fill","112.5","3.3499999999999992","0",NA,NA

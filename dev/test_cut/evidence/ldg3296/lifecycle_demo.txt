@@ -1,0 +1,11 @@
+build: C:/Users/maxth/ledgr-wt/cut29-lib; helper: C:/Users/maxth/ledgr-wt/cut29-tests/tests/testthat/helper-shared-fixtures.R 
+1. the master is write-protected: TRUE 
+2. a copy is writable: TRUE 
+3. fresh-path tamper (a never-used copy, tampered before any use): refused: LEDGR_SNAPSHOT_CORRUPTED 
+4. a copy run once: ran 
+   deleted when its frame exited: TRUE 
+5. the counterexample: the master copied again to that used path, tampered, run: ran (not rehashed) 
+6. the helper refuses that path: Fixture path C:/Users/maxth/AppData/Local/Temp/RtmpA1TmRA/ledgr-fixtures-142004/three_daily-22ab4147458cd.duckdb was used before. 
+7. failure cleanup: the run failed (Strategy error at ts_utc=2021-01-04T00:00:00Z for run_id=s2-); its copy three_daily-22ab46b495c1d.duckdb exists afterwards: FALSE 
+8. a two-worker sweep on a helper copy (windows): candidates DONE, DONE; the copy is deleted afterwards: TRUE 
+9. a child process built a master in ledgr-fixtures-98728 and exited; the directory is gone: TRUE 

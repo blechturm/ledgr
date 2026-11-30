@@ -1,0 +1,3093 @@
+# Claims index
+
+Generated from tests/claims.yml and the in-file claim declarations by
+`Rscript --vanilla tools/generate-claims-index.R`. Do not edit.
+
+## LCL-0001 (review; maintainer)
+
+Sealed snapshot trust and cold-process post-seal tamper detection after an unsupported raw DBI mutation
+Source: contracts.md: Snapshot Contract.
+
+- LTB-0001, test-runner-snapshots.R: tamper detection fails loud when SEALED snapshot is mutated after seal
+
+## LCL-0002 (fast; maintainer)
+
+Decision-to-fill timing and the final-bar no-fill boundary
+Source: contracts.md: Execution Contract.
+
+- LTB-0002, test-fill-model.R: last-bar policy returns a structured NO_FILL with WARN code
+
+## LCL-0003 (fast; maintainer)
+
+Feature causality and detection of future-data leakage
+Source: contracts.md: Context Contract.
+
+- LTB-0003, test-features.R: no-lookahead checker detects a leaking series function
+
+## LCL-0004 (review; maintainer)
+
+Cash, positions, realized PnL, and reversal-fee conservation
+Source: contracts.md: Result Contract.
+
+- LTB-0004, test-accounting-consistency.R: reversal fee projection conserves source economics in both directions
+
+## LCL-0005 (heavy_protocol; maintainer)
+
+Cost-chain spread and explicit-fee economics
+Source: contracts.md: Execution Contract.
+
+- LTB-0005, test-cost-model.R: cost model applies half-spread price transforms and explicit fees
+
+## LCL-0006 (fast; maintainer)
+
+Spot-FIFO selector equality: a spot_fifo run runs the lean R FIFO after the two admission checks (LR-25), so the fold-level comparisons show both selectors agree; compiled-kernel parity is suspended until WS14 installs or retires the compiled FIFO, and the direct ledgr_cpp_spot_fifo_batch-versus-R-kernel witnesses stay (decision 10)
+Source: contracts.md: Execution Contract.
+
+- LTB-0006, test-execution-spec.R: compiled spot FIFO path matches canonical R fold outputs
+- LTB-0013, test-execution-spec.R: compiled spot FIFO batches preserve multi-instrument pulse parity
+- LTB-0014, test-sweep-persistence-parity.R: retained series match ordered-event reconstruction on compiled spot FIFO
+
+## LCL-0007 (review; maintainer)
+
+Post-fold failure evidence and deterministic finalization resume
+Source: contracts.md: Persistence Contract.
+
+- LTB-0007, test-runner.R: post-fold failure preserves evidence and resumes finalization
+
+## LCL-0008 (review; maintainer)
+
+Sweep identity survives persistence and supported row operations
+Source: contracts.md: Sweep Promotion Contract.
+
+- LTB-0008, test-sweep-persistence-roundtrip.R: reopened sweeps survive dplyr and base row operations
+
+## LCL-0009 (heavy_protocol; maintainer)
+
+Snapshot ingestion and fill inspection preserve caller RNG state
+Source: contracts.md: Strategy Contract.
+
+- LTB-0009, test-rng.R: snapshot ingestion and nonempty fill reads preserve caller RNG
+
+## LCL-0010 (fast; maintainer)
+
+Walk-forward selection rejects ineligible or invalid metric evidence
+Source: contracts.md: Execution Contract.
+
+- LTB-0010, test-walk-forward-selection.R: walk-forward selection fails closed on metric classes and eligibility
+
+## LCL-0011 (heavy_protocol; maintainer)
+
+Owned metrics match independent public-table calculations
+Source: contracts.md: Result Contract.
+
+- LTB-0011, test-metric-oracles.R: standard metrics match independent public-table oracles
+
+## LCL-0012 (heavy_protocol; maintainer)
+
+Closed durable handles remain read-only locators
+Source: contracts.md: Persistence Contract.
+
+- LTB-0012, test-backtest-lifecycle.R: closed durable handles remain read-only locators across sessions
+
+## LCL-0013 (review; maintainer)
+
+Run and sweep production callers share ledgr_execute_fold
+Source: contracts.md: Execution Contract.
+
+- LTB-0015, test-execution-spec.R: run and sweep share execution construction and fold core
+
+## LCL-0014 (review; maintainer)
+
+Release-only selector equality through persistence and the public sweep boundary; the compiled-arm claim is suspended until WS14 (LR-25)
+Source: contracts.md: Execution Contract.
+
+- LTB-0016, test-peer-benchmark-boundary.R: public sweep benchmark boundary is executable
+- LTB-0017, test-sweep-persistence-parity.R: retained series match inline-memory summary on compiled spot FIFO
+
+## LCL-0015 (review; maintainer)
+
+Rule-4 snapshot identity is independent of the accepted ts_utc input form
+Source: contracts.md: Snapshot Contract.
+
+- LTB-0018, test-snapshot-timestamp-branches.R: the checked-in bars fixture seals to its pinned snapshot hash
+
+## LCL-0016 (review; maintainer)
+
+Flat-carrier FIFO transitions preserve opening, reversal, dust, and deep-lot arithmetic
+Source: contracts.md: Execution Contract.
+
+- LTB-0019, test-accounting-core-consolidation.R: flat lot carrier preserves independent FIFO arithmetic
+
+## LCL-0017 (review; maintainer)
+
+Memory and DuckDB event columns prepare to one identical accounting block
+Source: contracts.md: Persistence Contract.
+
+- LTB-0020, test-accounting-core-consolidation.R: one preparer gives memory and table sources one block
+
+## LCL-0018 (heavy_protocol; maintainer)
+
+Prepared accounting replay is invariant across durable fetch boundaries
+Source: contracts.md: Result Contract.
+
+- LTB-0021, test-accounting-core-consolidation.R: chunked reader is identical across its fetch boundary
+
+## LCL-0019 (heavy_protocol; maintainer)
+
+Resume and walk-forward carry preserve lot state and opening basis
+Source: contracts.md: Persistence Contract.
+
+- LTB-0023, test-fifo-opening-positions.R: resume after partial opening-position liquidation does not double-count cost basis
+- LTB-0024, test-availability-parity.R: walk-forward hydrates heterogeneous gaps on the session calendar
+
+## LCL-0020 (review; maintainer)
+
+Canonical lot writes have no material positive cost dependence on open-lot depth
+Source: Accounting-core synthesis: D5.
+
+- LTB-0022, test-accounting-core-consolidation.R: depth scaling detector rejects a write-path rescan
+
+## LCL-0021 (heavy_protocol; maintainer)
+
+Parallel sweep workers construct non-empty opening lot state identically to sequential execution
+Source: Accounting-core synthesis: D4.
+
+- LTB-0025, test-sweep-parallel.R: parallel sweep constructs opening lots identically to sequential
+
+## LCL-0022 (fast; maintainer)
+
+Every pulse plan declares only kinds its accounting handles: the planner takes its kinds from a literal (no kind, or FILL with fills), guarded by a structural witness; the fold does not check the kinds in production (LR-29), and corporate-action kinds are refused for spot_fifo at fold entry
+Source: Execution Contract; equity-settlement synthesis section 3.7.
+
+- LTB-0026, test-execution-spec.R: accounting refuses every unhandled pulse event kind
+
+## LCL-0023 (fast; maintainer)
+
+Corporate-action facts validate independently and remain runtime-inert
+Source: Equity-settlement synthesis: sections 3.2 and 3.8.
+
+- LTB-0027, test-equity-corporate-action-facts.R: corporate-action facts validate each sealed field
+- LTB-0029, test-equity-corporate-action-facts.R: corporate-action facts do not activate availability
+
+## LCL-0024 (review; maintainer)
+
+A vendor-neutral fictional adapter produces the canonical sealed facts
+Source: Equity-settlement synthesis: section 3.8, gate case 1.
+
+- LTB-0030, test-equity-corporate-action-facts.R: a fictional adapter seals the canonical facts
+
+## LCL-0025 (review; maintainer)
+
+Declared bar price basis prevents distribution double counting before execution
+Source: Equity-settlement synthesis: section 4.
+
+- LTB-0031, test-equity-corporate-action-facts.R: experiment construction enforces the declared price basis
+
+## LCL-0026 (review; maintainer)
+
+Corporate-action fact persistence, current-store reopening, and snapshot identity
+Source: Equity-settlement synthesis: sections 3.2 and 3.6.
+
+- LTB-0028, test-equity-corporate-action-facts.R: corporate-action rows persist, seal, and move identity
+
+## LCL-0027 (fast; maintainer)
+
+Corporate-action policy choices are closed, versioned, and part of new experiment identity
+Source: Equity-settlement synthesis: section 3.3.
+
+- LTB-0032, test-corporate-action-policy.R: corporate-action policy is closed and versioned
+
+## LCL-0029 (review; maintainer)
+
+Ordinary results distinguish absent corporate-action evidence from supplied but unused facts
+Source: Equity-settlement synthesis: section 3.5.
+
+- LTB-0034, test-corporate-action-results.R: ordinary results distinguish absent from unused facts
+
+## LCL-0030 (fast; maintainer)
+
+The cash plan binds entitlement once and emits exactly one identified event under the selected clock
+Source: Equity-settlement synthesis: section 3.4, gate cases 2, 3, 11, and 12.
+
+- LTB-0035, test-corporate-action-cash.R: cash plan fixes entitlement and posts before use
+
+## LCL-0031 (review; maintainer)
+
+Public run, resume and sweep paths preserve ex-date entitlement, compiled refusal, posting order and exact dividend evidence
+Source: Equity-settlement synthesis: section 3.4, gate cases 3 and 11.
+
+- LTB-0036, test-corporate-action-cash.R: public run posts one gross dividend and reports it
+
+## LCL-0032 (fast; maintainer)
+
+The cash-distribution vignette executes research settlement and strict refusal
+Source: Equity-settlement synthesis: section 3.8 quick path.
+
+- LTB-0037, test-corporate-action-policy.R: cash-distribution vignette records both presets
+
+## LCL-0033 (review; maintainer)
+
+Yahoo snapshot construction declares split-adjusted bars by default while retaining an explicit undeclared override
+Source: LDG-2812 focused close-review correction.
+
+- LTB-0038, test-snapshot-adapters.R: Yahoo snapshots declare their adjusted price basis
+
+## LCL-0034 (fast; maintainer)
+
+Schema creation and validation prepare catalogue state once while the marker-pair gate and validator keep distinct refusal boundaries
+Source: LDG-2819 schema ceremony.
+
+- LTB-0039, test-schema.R: schema catalogue work is bounded per call
+- LTB-0040, test-schema.R: schema gate refuses damaged marker states
+- LTB-0041, test-schema.R: current creation keeps its structural boundary
+
+## LCL-0035 (fast; maintainer)
+
+Set-wise fact preparation preserves canonical identity, duplicate outcomes and constructor error precedence
+Source: Cut 6 Workstream 14, LDG-2821.
+
+- LTB-0042, test-fact-family-scaling.R: fact preparation preserves frozen identity
+- LTB-0043, test-fact-family-scaling.R: fact deduplication retains exact outcomes
+- LTB-0044, test-fact-family-scaling.R: constructors retain validation precedence
+
+## LCL-0036 (review; maintainer)
+
+Rule-4 identity remains byte-exact, insertion-order independent and derived from all current persisted fact tables
+Source: Cut 6 Workstream 14, LDG-2822.
+
+- LTB-0045, test-fact-family-scaling.R: rule-4 identity retains frozen hashes
+- LTB-0048, test-fact-family-scaling.R: every persisted fact table remains corruption-bound
+- LTB-0049, test-fact-family-scaling.R: physical fact-row order cannot move identity
+
+## LCL-0037 (review; maintainer)
+
+Rule-4 fact projection performs fixed column-and-table work rather than row-wise R preparation
+Source: Cut 6 Workstream 14, LDG-2822.
+
+- LTB-0046, test-fact-family-scaling.R: fact projection performs fixed encoding work
+
+## LCL-0038 (review; maintainer)
+
+The full snapshot adapter validates one fact bundle while standalone ingest and persistence boundaries still fail closed
+Source: Cut 6 Workstream 14, LDG-2822.
+
+- LTB-0047, test-fact-family-scaling.R: the full snapshot path asserts facts once
+
+## LCL-0039 (fast; maintainer)
+
+DISPOSITION is a first-class canonical-R accounting event admitted by the current schema with exact FIFO lot consumption
+Source: Equity-settlement synthesis section 3.4; LDG-2814.
+
+- LTB-0050, test-corporate-action-disposition.R: DISPOSITION is prepared, constrained and replays through FIFO
+
+## LCL-0040 (review; maintainer)
+
+Terminal mark policy distinguishes bounded permissible marks, explicit expired marks and a typed no-mark stop
+Source: Equity-settlement synthesis sections 3.3 and 3.4; gate cases 4 and 6.
+
+- LTB-0051, test-corporate-action-disposition.R: terminal mark policy disposes or refuses without mutation
+
+## LCL-0041 (review; maintainer)
+
+Acquisition composition reports the contractual comparison without crediting a supplied leg beside modeled disposition proceeds
+Source: Equity-settlement synthesis sections 3.4 and 3.5; LDG-2815.
+
+- LTB-0052, test-corporate-action-composition.R: acquisition composition reports four reconciled quantities
+
+## LCL-0042 (review; maintainer)
+
+Unsupported quantity policy refuses before mutation or records a report-only effect under one source-fact identity
+Source: Equity-settlement synthesis sections 3.4 and 3.5; gate case 8.
+
+- LTB-0053, test-corporate-action-composition.R: quantity refusal and transaction identity fail closed
+
+## LCL-0043 (review; maintainer)
+
+A durable interruption after DISPOSITION resumes exactly once and reopens with the uninterrupted evidence
+Source: Equity-settlement synthesis section 6 gate cases 7 and 14; LDG-2816.
+
+- LTB-0054, test-corporate-action-recovery.R: durable resume after disposition is exactly once
+
+## LCL-0044 (review; maintainer)
+
+A memory candidate failing after DISPOSITION retains no result artifact and cannot harm its sibling
+Source: Equity-settlement synthesis section 6 gate case 14; LDG-2816.
+
+- LTB-0055, test-corporate-action-recovery.R: memory failure discards disposition artifacts only for that candidate
+
+## LCL-0045 (review; maintainer)
+
+A fictional vendor adapter produces the canonical sealed fact shape
+Source: Equity-settlement synthesis section 6, gate case 1.
+
+- LTB-0030, test-equity-corporate-action-facts.R: a fictional adapter seals the canonical facts
+
+## LCL-0046 (review; maintainer)
+
+Dividend terms are normalized to the sealed parent-unit basis across a later split
+Source: Equity-settlement synthesis section 6, gate case 2.
+
+- LTB-0030, test-equity-corporate-action-facts.R: a fictional adapter seals the canonical facts
+
+## LCL-0047 (review; maintainer)
+
+effective_close and next_open produce exact pulse-level cash, equity and strategy context
+Source: Equity-settlement synthesis section 6, gate case 3.
+
+- LTB-0036, test-corporate-action-cash.R: public run posts one gross dividend and reports it
+
+## LCL-0048 (review; maintainer)
+
+Terminal marks distinguish current, permitted stale and opt-in beyond-horizon evidence
+Source: Equity-settlement synthesis section 6, gate case 4.
+
+- LTB-0051, test-corporate-action-disposition.R: terminal mark policy disposes or refuses without mutation
+
+## LCL-0049 (review; maintainer)
+
+Strict and research policies diverge explicitly on one held terminal
+Source: Equity-settlement synthesis section 6, gate case 5.
+
+- LTB-0051, test-corporate-action-disposition.R: terminal mark policy disposes or refuses without mutation
+
+## LCL-0050 (review; maintainer)
+
+No finite terminal mark causes no mutation and no fabricated value
+Source: Equity-settlement synthesis section 6, gate case 6.
+
+- LTB-0051, test-corporate-action-disposition.R: terminal mark policy disposes or refuses without mutation
+
+## LCL-0051 (review; maintainer)
+
+Interrupted durable disposition resumes, replays and reopens exactly once
+Source: Equity-settlement synthesis section 6, gate case 7.
+
+- LTB-0054, test-corporate-action-recovery.R: durable resume after disposition is exactly once
+
+## LCL-0052 (review; maintainer)
+
+report_only changes fidelity and omitted-value reporting without changing account state
+Source: Equity-settlement synthesis section 6, gate case 8.
+
+- LTB-0052, test-corporate-action-composition.R: acquisition composition reports four reconciled quantities
+- LTB-0053, test-corporate-action-composition.R: quantity refusal and transaction identity fail closed
+
+## LCL-0053 (review; maintainer)
+
+Physical-axis closure leaves membership, pre-event cross-sectional features and fills unchanged
+Source: Equity-settlement synthesis section 6, gate case 9.
+
+- LTB-0056, test-corporate-action-axis-closure.R: physical recipient closure does not leak before settlement
+
+## LCL-0054 (fast; maintainer)
+
+Compiled execution refuses every declared non-FILL corporate-action accounting event at fold entry, before accounting; pulse plans declare only FILL by construction (LR-29)
+Source: Equity-settlement synthesis section 6, gate case 10.
+
+- LTB-0026, test-execution-spec.R: accounting refuses every unhandled pulse event kind
+
+## LCL-0055 (review; maintainer)
+
+Bars-only output says not_supplied while dividend-only execution needs no availability setup
+Source: Equity-settlement synthesis section 6, gate case 11.
+
+- LTB-0034, test-corporate-action-results.R: ordinary results distinguish absent from unused facts
+- LTB-0036, test-corporate-action-cash.R: public run posts one gross dividend and reports it
+
+## LCL-0056 (review; maintainer)
+
+Entitlement, effective and knowledge clocks remain distinct under ex-date fills and late arrival
+Source: Equity-settlement synthesis section 6, gate case 12.
+
+- LTB-0036, test-corporate-action-cash.R: public run posts one gross dividend and reports it
+
+## LCL-0057 (review; maintainer)
+
+Four acquisition compositions reconcile exact events, cash and signed effective-date quantities
+Source: Equity-settlement synthesis section 6, gate case 13.
+
+- LTB-0052, test-corporate-action-composition.R: acquisition composition reports four reconciled quantities
+
+## LCL-0058 (review; maintainer)
+
+Real DISPOSITION recovery is durable while a failed memory candidate retains no artifact
+Source: Equity-settlement synthesis section 6, gate case 14.
+
+- LTB-0054, test-corporate-action-recovery.R: durable resume after disposition is exactly once
+- LTB-0055, test-corporate-action-recovery.R: memory failure discards disposition artifacts only for that candidate
+
+## LCL-0059 (fast; maintainer)
+
+The vendor-neutral adapter guide executes the fictional private-to-canonical seal
+Source: LDG-2817 adapter-authoring article.
+
+- LTB-0057, test-corporate-action-policy.R: adapter-authoring article records a vendor-neutral seal
+
+## LCL-0060 (fast; maintainer)
+
+Every release-facing corporate-action surface states the accepted non-claims
+Source: Equity-settlement synthesis section 11; LDG-2818.
+
+- LTB-0060, test-corporate-action-policy.R: release surfaces limit corporate-action claims
+
+## LCL-0061 (fast; maintainer)
+
+ctx$tradable reports the current strategy-sizing axis
+Source: Cut 9 LDG-2826.
+
+- LTB-0061, test-pulse-context-accessors.R: ctx$buyable is eligibility and not a price plane
+
+## LCL-0062 (review; maintainer)
+
+Quarantined observations are inspectable through the snapshot handle
+Source: Cut 9 LDG-2827.
+
+- LTB-0062, test-availability-facts.R: explicit quarantine is publicly readable and hash verified
+
+## LCL-0063 (review; maintainer)
+
+Run explanation history is the ordered union of scalar explanations
+Source: Cut 9 LDG-2828.
+
+- LTB-0063, test-availability-parity.R: explanation history is durable read-only evidence
+
+## LCL-0064 (heavy_protocol; maintainer)
+
+Incomplete and complete runs report persisted completion evidence
+Source: Cut 9 LDG-2829.
+
+- LTB-0064, test-availability-parity.R: incomplete completion evidence matches persisted record
+- LTB-0065, test-availability-parity.R: fixed baskets expose canonical completion and decision evidence
+
+## LCL-0065 (fast; maintainer)
+
+Strategy signal and sizing helpers use the aligned vector contract
+Source: Cut 9 LDG-2831.
+
+- LTB-0066, test-strategy-reference.R: strategy helpers consume only vector accessors
+
+## LCL-0066 (fast; maintainer)
+
+Retired scalar and nested-plane context readers stay absent
+Source: Cut 7 LDG-3179; supersedes Cut 9 LDG-2832.
+
+- LTB-0067, test-scalar-accessor-warning.R: retired scalar-loop warnings and readers stay absent
+
+## LCL-0067 (review; maintainer)
+
+Composition evidence selects and decodes relevant ledger rows once
+Source: Cut 9 LDG-2844.
+
+- LTB-0068, test-corporate-action-composition.R: composition evidence is filtered and prepared once
+
+## LCL-0068 (review; maintainer)
+
+A completed availability-aware run reports one typed completion answer
+Source: Cut 9 LDG-2829.
+
+- LTB-0063, test-availability-parity.R: explanation history is durable read-only evidence
+
+## LCL-0069 (review; maintainer)
+
+An incomplete walk-forward test run keeps its terminal evidence when prefix metrics fail
+Source: Cut 12 LDG-2845.
+
+- LTB-0069, test-availability-parity.R: walk-forward preserves incomplete status when prefix metrics fail
+
+## LCL-0070 (review; maintainer)
+
+Walk-forward terminal cleanup closes completed test handles without masking the original error
+Source: Cut 12 LDG-2845.
+
+- LTB-0070, test-walk-forward-orchestrator.R: terminal cleanup closes test handles without masking the terminal error
+
+## LCL-0072 (review; maintainer)
+
+Low-level state reconstruction rebuilds persisted derived artifacts
+Source: Cut 12 LDG-2849.
+
+- LTB-0072, test-public-api.R: ledgr_state_reconstruct() rebuilds derived state
+
+## LCL-0073 (review; maintainer)
+
+Strict expected-session feature identity survives every execution route
+Source: Cut 10 LDG-2834.
+
+- LTB-0073, test-availability-features.R: strict feature matrices survive every execution route
+
+## LCL-0074 (review; maintainer)
+
+Built-in, public TTR and custom bounded SMA agree on every route, and the published support matrix matches each form's executable history class
+Source: Cut 10 LDG-2835.
+
+- LTB-0074, test-availability-features.R: public TTR SMA shares the strict-window contract
+
+## LCL-0075 (review; maintainer)
+
+Published peer SMA rows use public adapters and isolated process clocks
+Source: Cut 10 LDG-2836.
+
+- LTB-0075, test-peer-benchmark-boundary.R: peer SMA rows use public fresh-process boundaries
+
+## LCL-0076 (fast; maintainer)
+
+Synthetic point-in-time inputs are deterministic, calendar-first and case-locatable
+Source: Cut 11 LDG-2839.
+
+- LTB-0076, test-sim-pit-inputs.R: PIT inputs are calendar-first and case-locatable
+
+## LCL-0077 (review; maintainer)
+
+Synthetic point-in-time inputs compose through the public snapshot workflow
+Source: Cut 11 LDG-2839.
+
+- LTB-0077, test-sim-pit-inputs.R: PIT inputs seal, reopen, and run publicly
+
+## LCL-0078 (review; maintainer)
+
+The committed point-in-time demo is reproducible and self-contained
+Source: Cut 11 LDG-2843.
+
+- LTB-0078, test-sim-pit-inputs.R: committed PIT inputs regenerate and compose
+
+## LCL-0079 (review; maintainer)
+
+The input documentation spine teaches sealing before the point-in-time model
+Source: Cut 11 LDG-2840.
+
+- LTB-0079, test-pit-input-documentation.R: the input documentation spine is progressive
+
+## LCL-0080 (review; maintainer)
+
+Specialist point-in-time articles connect to the point-in-time data model
+Source: Cut 11 LDG-2841.
+
+- LTB-0080, test-pit-input-documentation.R: specialist articles join the input map
+
+## LCL-0081 (fast; maintainer)
+
+Strategy preflight resolves priority symbols without eager namespace loading
+Source: Cut 14 LDG-2860.
+
+- LTB-0081, test-demo-strategies.R: demo SMA crossover strategy is Tier 1 without loading packages
+
+## LCL-0082 (fast; maintainer)
+
+Profile runner and timing-gate failures are explicit and actionable
+Source: Cut 14 LDG-2862.
+
+- LTB-0082, test-test-control-plane.R: profile tools identify the exact failing condition
+
+## LCL-0083 (fast; maintainer)
+
+Installed checks execute fast evidence from R CMD check's staged source package
+Source: Cut 14 LDG-2865.
+
+- LTB-0083, test-test-control-plane.R: installed checks resolve the source package
+
+## LCL-0084 (fast; maintainer)
+
+The strategy context has one position read surface and candidate rules use the rule family
+Source: Cut 13 LDG-2851.
+
+- LTB-0084, test-strategy-context-surface.R: retired context names stay absent and rule hashes stay stable
+
+## LCL-0085 (fast; maintainer)
+
+Context-first strategy entrances align once to the decision axis and apply eligibility over the whole axis
+Source: Cut 13 LDG-2852.
+
+- LTB-0085, test-strategy-context-entrances.R: context entrances bind alignment and eligibility over the axis
+- LTB-0086, test-strategy-context-entrances.R: context payload failures are classed before projection
+- LTB-0087, test-strategy-context-entrances.R: raw and convenience signals share raw values and eligibility
+
+## LCL-0088 (fast; maintainer)
+
+Exact zero weights on eligible instruments do not require a sizing close
+Source: Cut 13 LDG-2854.
+
+- LTB-0088, test-strategy-context-entrances.R: explicit zero weights never require sizing prices
+
+## LCL-0089 (fast; maintainer)
+
+Supported strategy-context operations expose current feature values but no indexable future projection
+Source: Cut 13 LDG-2864.
+
+- LTB-0089, test-strategy-context-projection.R: strategy contexts expose only current feature values
+
+## LCL-0090 (fast; maintainer)
+
+Empty axis, empty membership and explicit empty selection remain distinct helper states
+Source: Cut 13 LDG-2853.
+
+- LTB-0090, test-strategy-context-entrances.R: empty helper domains keep their distinct meanings
+
+## LCL-0091 (fast; maintainer)
+
+The installed strategy-context table describes the complete dense and availability callback surfaces
+Source: Cut 13 LDG-2855.
+
+- LTB-0091, test-strategy-context-surface.R: authored surface table matches real callback contexts
+
+## LCL-0092 (heavy_protocol; maintainer)
+
+Context-first signal, selection, weighting and sizing produce the same economic result through run and sweep
+Source: Cut 13 LDG-2856.
+
+- LTB-0092, test-strategy-reference.R: context helper pipeline agrees across run and sweep
+
+## LCL-0093 (fast; maintainer)
+
+Lifetime inactivity is structural for features: bounded windows count expected sessions on each instrument's mask and real prints inside a known-inactive interval enter no calculation
+Source: Cut 15 LDG-2866; rewritten by Cut 16 LDG-3066 under historical projection synthesis v12 Sections 4 and 6.
+
+- LTB-0093, test-availability-features.R: lifetime inactivity keeps venue feature sessions
+
+## LCL-0094 (fast; maintainer)
+
+Interactive pulse snapshots reproduce dense fold cash, holdings, valuation, sizing and previous state
+Source: Cut 16 LDG-2868.
+
+- LTB-0094, test-pulse-context-accessors.R: pulse snapshots match dense fold state and valuation
+
+## LCL-0095 (fast; maintainer)
+
+Flat feature reads stay plain raw vectors, while explicit signal helpers carry the buyable plane
+Source: Cut 16 LDG-2870; v0.2.3 Cut 7 LDG-3183 plain-vector migration.
+
+- LTB-0095, test-strategy-context-entrances.R: feature signals carry the admissibility plane
+
+## LCL-0096 (fast; maintainer)
+
+Short top-N selections require an explicit warning or allowance policy
+Source: Cut 16 LDG-2871.
+
+- LTB-0096, test-strategy-reference.R: ledgr_select_top makes short rankings explicit
+
+## LCL-0097 (fast; maintainer)
+
+Target rebalancing preserves named positions and sizes only residual capital
+Source: Cut 16 LDG-2872.
+
+- LTB-0097, test-strategy-context-entrances.R: rebalance reserves explicitly kept positions
+
+## LCL-0098 (fast; maintainer)
+
+Missing decisions on eligible instruments require an explicit context-selection policy
+Source: Cut 16 LDG-2873.
+
+- LTB-0098, test-strategy-context-entrances.R: missing selection decisions require an explicit policy
+
+## LCL-0099 (review; maintainer)
+
+Strategy teaching uses the shipped helper policies instead of hand-written workarounds
+Source: Cut 16 LDG-2874.
+
+- LTB-0099, test-documentation-contracts.R: strategy teaching uses the shipped helper policies
+
+## LCL-0100 (fast; maintainer)
+
+Interactive pulse inspection uses the same feature computation as a real run
+Source: Cut 17 LDG-2876.
+
+- LTB-0100, test-pulse-feature-parity.R: pulse inspection uses the run feature path
+
+## LCL-0101 (review; maintainer)
+
+Pulse-inspection teaching states that the run feature path is authoritative for the run mode being demonstrated
+Source: Cut 17 LDG-2876.
+
+- LTB-0101, test-documentation-contracts.R: pulse teaching promises the run feature path
+
+## LCL-0103 (review; maintainer)
+
+Feature teaching names flat whole-axis reads and rejects retired loop guidance
+Source: Cut 7 LDG-3179; supersedes Cut 17 LDG-2877.
+
+- LTB-0103, test-documentation-contracts.R: feature teaching uses flat whole-axis columns
+
+## LCL-0104 (fast; maintainer)
+
+Pulse inspection and a run use the same fn-only feature preparation
+Source: Cut 17 LDG-2876 correction.
+
+- LTB-0104, test-pulse-feature-parity.R: fn-only pulse features use the run preparation
+
+## LCL-0105 (fast; maintainer)
+
+Feature-engine identity covers scalar windowing and normalization semantics
+Source: Cut 17 LDG-2876 feature-engine identity correction; Cut 15 LDG-3049 retires its cache consumer.
+
+- LTB-0105, test-fingerprint-stability.R: scalar helpers enter feature-engine identity
+
+## LCL-0106 (fast; maintainer)
+
+Curated result printers respect a caller-selected schema
+Source: Cut 18 LDG-2869.
+
+- LTB-0106, test-result-output.R: curated result prints respect selected columns
+
+## LCL-0107 (fast; maintainer)
+
+The ordinary backtest print is a one-screen result
+Source: Cut 18 LDG-2880.
+
+- LTB-0107, test-result-output.R: backtest print is a one-screen result
+
+## LCL-0108 (fast; maintainer)
+
+Backtest summaries answer with metrics before compact unused evidence
+Source: Cut 18 LDG-2881.
+
+- LTB-0108, test-result-output.R: summary answers before compact evidence
+
+## LCL-0110 (fast; maintainer)
+
+Metrics print as a compact unit-aware table without changing data
+Source: Cut 18 LDG-2882.
+
+- LTB-0110, test-result-output.R: metrics print without dumping attributes
+
+## LCL-0111 (fast; maintainer)
+
+Run metadata prints align values and bound elapsed precision
+Source: Cut 18 LDG-2883.
+
+- LTB-0111, test-result-output.R: metadata prints align and bound elapsed precision
+
+## LCL-0112 (fast; maintainer)
+
+Feature-contract inspection refuses unresolved parameterized maps and validates a concrete map once
+Source: Cut 20 LDG-2890.
+
+- LTB-0112, test-feature-inspection.R: feature inspection refuses unresolved maps
+
+## LCL-0113 (fast; maintainer)
+
+Integer- and double-backed POSIXct bars and facts seal to one canonical snapshot identity
+Source: Cut 20 LDG-2891.
+
+- LTB-0113, test-snapshot-adapters.R: integer-backed POSIXct seals with canonical identity
+
+## LCL-0114 (fast; maintainer)
+
+Feature maps refuse named bundle entries whose outer aliases would be discarded
+Source: Cut 20 LDG-2892.
+
+- LTB-0114, test-feature-map.R: feature maps refuse ignored bundle aliases
+
+## LCL-0115 (fast; maintainer)
+
+A feature-map alias cannot name a different entry's concrete feature
+Source: Cut 20 LDG-2894.
+
+- LTB-0115, test-feature-map.R: feature maps refuse cross-entry alias collisions
+
+## LCL-0116 (review; maintainer)
+
+Corrected article claims remain explicit in their canonical teaching homes
+Source: Cut 19 LDG-2885 through LDG-2888 correction review.
+
+- LTB-0116, test-documentation-contracts.R: corrected articles keep their teaching claims
+
+## LCL-0117 (fast; maintainer)
+
+A selection becomes a fixed-quantity full-universe target
+Source: Cut 21 LDG-2904.
+
+- LTB-0117, test-strategy-context-entrances.R: fixed-quantity targets follow the selection
+
+## LCL-0118 (review; maintainer)
+
+Every article hands off to the next article in the reading flow
+Source: Cut 21 LDG-2897.
+
+- LTB-0118, test-documentation-contracts.R: each article hands off to the next article in the reading flow
+
+## LCL-0119 (fast; maintainer)
+
+Every pulse context exposes the eligibility planes, and a dense run builds them once
+Source: Cut 22 LDG-2907.
+
+- LTB-0119, test-strategy-context-surface.R: every context exposes the common eligibility planes
+
+## LCL-0120 (fast; maintainer)
+
+Context signals cover the decision axis and carry the eligibility plane
+Source: Cut 22 LDG-2908.
+
+- LTB-0120, test-strategy-context-entrances.R: signals cover the decision axis and carry eligibility
+
+## LCL-0121 (fast; maintainer)
+
+Selections, rankings and target helpers apply eligibility and keep ineligible holdings
+Source: Cut 22 LDG-2912.
+
+- LTB-0121, test-strategy-context-entrances.R: selections, rankings and target helpers apply eligibility
+
+## LCL-0122 (fast; maintainer)
+
+The signal wrapper maps eligible instruments, holds ineligible ones and accepts an empty axis
+Source: Cut 22 LDG-2909.
+
+- LTB-0122, test-strategy-context-entrances.R: the signal wrapper maps eligible instruments and holds the rest
+
+## LCL-0123 (fast; maintainer)
+
+The context warmup form checks eligible instruments only and passes when none is eligible
+Source: Cut 22 LDG-2910.
+
+- LTB-0123, test-strategy-context-entrances.R: the context warmup form checks eligible instruments only
+
+## LCL-0124 (fast; maintainer)
+
+A missing or malformed eligibility plane fails closed in every context helper
+Source: Cut 22 Workstream 30 close review.
+
+- LTB-0124, test-strategy-context-entrances.R: a malformed eligibility plane fails closed in every helper
+
+## LCL-0125 (review; maintainer)
+
+Article code follows the house idioms for run and snapshot IDs, chunk headers, feature reads and helpers before Strategy Basics
+Source: Cut 21 LDG-2898.
+
+- LTB-0125, test-documentation-contracts.R: article code follows the house idioms for IDs, chunk headers and feature reads
+
+## LCL-0126 (review; maintainer)
+
+No rendered article or the README shows stray console output
+Source: Cut 21 LDG-2899.
+
+- LTB-0126, test-documentation-contracts.R: no rendered article or the README shows stray console output
+
+## LCL-0127 (review; maintainer)
+
+Each shared fact is stated in its home article and contradicted nowhere
+Source: Cut 21 LDG-2900.
+
+- LTB-0127, test-documentation-contracts.R: each shared fact is stated in its home and contradicted nowhere
+
+## LCL-0128 (review; maintainer)
+
+User articles and the README use no maintainer shorthand
+Source: Cut 21 LDG-2901.
+
+- LTB-0128, test-documentation-contracts.R: user articles use no maintainer shorthand
+
+## LCL-0129 (review; maintainer)
+
+The ledgr_indicator help page documents both scalar arities
+Source: Cut 21 LDG-2903.
+
+- LTB-0129, test-documentation-contracts.R: the ledgr_indicator help documents both scalar arities
+
+## LCL-0130 (fast; maintainer)
+
+A schema catalogue is validated once per session until it changes: one DuckDB-side signature covers every normalized catalogue dimension and is not keyed by the store
+Source: Cut 23 LDG-2916; amended by Cut 12 LDG-3018.
+
+- LTB-0130, test-schema.R: a schema catalogue is validated once per session until it changes
+
+## LCL-0131 (fast; maintainer)
+
+The ordinary run lifecycle (seal, experiment, run, summary, results, close, snapshot info) opens the store once per call and leaves no connection open; a held connection is reused and a borrowed one is not closed (sweeps, precompute, the data-first wrapper, walk-forward, promotion and interactive contexts are LCL-0239, review)
+Source: Cut 23 LDG-2915.
+
+- LTB-0131, test-connection-lifecycle.R: public calls open the store once, plus once per committed run, and leave no connection open
+
+## LCL-0132 (fast; maintainer)
+
+ledgr opens a store the user holds open with their own DuckDB connection
+Source: Cut 23 LDG-2917.
+
+- LTB-0132, test-connection-lifecycle.R: ledgr opens a store the user holds open with their own DuckDB connection
+
+## LCL-0133 (fast; maintainer)
+
+Trusted strategy recovery resolves exactly what Tier 1 allows
+Source: Workstream 15 LDG-2918.
+
+- LTB-0133, test-strategy-extract.R: trusted recovery resolves what Tier 1 allows and nothing more
+
+## LCL-0134 (fast; maintainer)
+
+The run list's tags column is character whether or not a run is tagged
+Source: Workstream 32 LDG-2922.
+
+- LTB-0134, test-run-compare.R: run tags are character whether or not a run is tagged
+
+## LCL-0135 (fast; maintainer)
+
+Canonical fill rows stay private until one pulse-level handler flush and preserve exact column order
+Source: Cut 2 LDG-2935.
+
+- LTB-0135, test-ledger-writer.R: pulse fill rows stay hidden and flush in exact order
+
+## LCL-0136 (fast; maintainer)
+
+Logical commitment is per pulse (LR-20): after each P5 the committed fill count covers that pulse's fills, two same-pulse fills publish as one block of two rows, and a two-pulse run publishes fills produced on its final processed pulse; physical writes are bounded terminal batches
+Source: Cut 2 LDG-2935.
+
+- LTB-0136, test-risk-fold.R: the fold flushes its handler once per pulse
+
+## LCL-0137 (review; maintainer)
+
+A second-fill exception publishes no durable prefix and cannot contaminate a later sweep candidate
+Source: Cut 2 LDG-2935.
+
+- LTB-0137, test-risk-fold.R: a failed pulse publishes no partial fill rows
+
+## LCL-0138 (fast; maintainer)
+
+An exception diagnostic written after a rolled-back pulse continues the exact durable diagnostic sequence
+Source: Cut 2 LDG-2936.
+
+- LTB-0138, test-ledger-writer.R: exception diagnostics continue the durable sequence
+
+## LCL-0139 (fast; maintainer)
+
+Scalar and bundled feature accessors prepare run-local lookup state once
+Source: Cut 2 LDG-2938.
+
+- LTB-0139, test-feature-accessor-scaling.R: prepared feature accessors preserve calls and prepare once
+
+## LCL-0140 (review; maintainer)
+
+Prepared feature lookup state is owned by one sweep candidate
+Source: Cut 2 LDG-2938.
+
+- LTB-0140, test-feature-accessor-scaling.R: prepared feature state stays inside one sweep candidate
+
+## LCL-0141 (fast; maintainer)
+
+An explicit feature map resolves once and only its last identical successful lookup is memoized
+Source: Cut 2 LDG-2939.
+
+- LTB-0141, test-feature-accessor-scaling.R: explicit map memo is exact and forgets failures
+
+## LCL-0142 (fast; maintainer)
+
+Canonical ledgr SMA and returns preserve exact values and missingness on their declared required field
+Source: Cut 2 LDG-2941.
+
+- LTB-0142, test-strict-feature-acceleration.R: strict built-ins preserve exact values and masks
+
+## LCL-0143 (fast; maintainer)
+
+Built-in certification recognizes only canonical identities and computes them with the package constructor's functions
+Source: Cut 2 LDG-2941.
+
+- LTB-0143, test-strict-feature-acceleration.R: strict dispatch is canonical and bounded
+
+## LCL-0144 (fast; maintainer)
+
+The availability feature-engine identity binds every history-feature helper without changing dense provenance or indicator identity
+Source: Cut 2 LDG-2941.
+
+- LTB-0144, test-strict-feature-acceleration.R: strict helper provenance is availability-only
+
+## LCL-0145 (fast; maintainer)
+
+Declared sessions resolve local wall times in one vectorized timezone pass
+Source: Cut 2 LDG-2943.
+
+- LTB-0145, test-availability-fact-scaling.R: session construction preserves civil-time semantics
+
+## LCL-0146 (fast; maintainer)
+
+Membership resolution preserves complete-set, later-change and set-less precedence
+Source: Cut 2 LDG-2944.
+
+- LTB-0146, test-availability-fact-scaling.R: membership resolution preserves set precedence
+
+## LCL-0147 (fast; maintainer)
+
+Membership set rows are indexed once rather than rescanned for every header
+Source: Cut 2 LDG-2944.
+
+- LTB-0147, test-availability-fact-scaling.R: membership rows are indexed once
+
+## LCL-0148 (review; maintainer)
+
+Vectorized session construction preserves sealed snapshot identity
+Source: Cut 2 LDG-2943.
+
+- LTB-0148, test-availability-fact-scaling.R: vector sessions preserve snapshot identity
+
+## LCL-0149 (fast; maintainer)
+
+Exact canonical bytes and identities for every registered fact-family clock shape
+Source: Cut 3 LDG-2946.
+
+- LTB-0149, test-fact-integrity-oracles.R: exact fact bytes and identities are frozen before optimization
+
+## LCL-0150 (fast; maintainer)
+
+Constructed timestamp and non-timestamp fact corruption remains fail-closed
+Source: Cut 3 LDG-2946.
+
+- LTB-0150, test-fact-integrity-oracles.R: constructed fact corruption fails at the exact boundary
+
+## LCL-0151 (review; maintainer)
+
+Fresh and reopened sealed facts retain rule-4 identity and reject persisted timestamp corruption
+Source: Cut 3 LDG-2946.
+
+- LTB-0151, test-fact-integrity-persistence.R: fresh and reopened facts retain rule-4 identity and detect timestamp tampering
+
+## LCL-0152 (fast; maintainer)
+
+Canonical fact frames format each distinct non-missing timestamp exactly once
+Source: Cut 3 LDG-2948.
+
+- LTB-0152, test-fact-integrity-oracles.R: canonical fact clocks format each distinct instant once
+
+## LCL-0153 (review; maintainer)
+
+Built-in feature inputs grow linearly with public-run history length
+Source: Cut 4 LDG-2950.
+
+- LTB-0153, test-long-window-regression-control.R: strict built-ins do linear public-run work
+
+## LCL-0154 (fast; maintainer)
+
+EXP-scale and walk-forward long-window cases require an explicit local release invocation
+Source: Cut 4 LDG-2950.
+
+- LTB-0154, test-long-window-regression-control.R: release-only regression cases stay explicit
+
+## LCL-0155 (fast; maintainer)
+
+Durable-run preparation does not carry dead intermediates across the feature and fold boundaries
+Source: Cut 5 LDG-2951.
+
+- LTB-0155, test-durable-run-preparation-memory.R: durable preparation releases each dead copy at its boundary
+
+## LCL-0157 (review; maintainer)
+
+Built-in certification is resolved once per feature definition
+Source: Cut 5 LDG-2952.
+
+- LTB-0157, test-strict-dispatch-hoist.R: strict dispatch resolves once per definition
+
+## LCL-0158 (fast; maintainer)
+
+Corporate-action terminal policy schema 2 is closed and identity-complete
+Source: Cut 6 LDG-2953.
+
+- LTB-0158, test-terminal-policy-identity.R: terminal policy schema 2 is closed and identity-complete
+
+## LCL-0159 (fast; maintainer)
+
+Valuation exhaustion choice is versioned and enters run and experiment identity
+Source: Cut 6 LDG-2954.
+
+- LTB-0159, test-terminal-policy-identity.R: valuation exhaustion is versioned and identity-complete
+
+## LCL-0161 (fast; maintainer)
+
+Policy help separates evidence from modeled choices
+Source: Cut 6 LDG-2953, LDG-2954.
+
+- LTB-0161, test-terminal-policy-identity.R: policy help separates evidence from modeled choices
+
+## LCL-0162 (review; maintainer)
+
+Every ordinary terminal choice disposes once at its declared price before the strategy decision
+Source: Cut 6 LDG-2955; terminal-outcomes synthesis section 7 case 2.
+
+- LTB-0162, test-terminal-outcomes.R: modeled terminal choices dispose once before the strategy decision
+
+## LCL-0163 (fast; maintainer)
+
+Supported settlement evidence pre-empts a modeled lifetime terminal
+Source: Cut 6 LDG-2955; terminal-outcomes synthesis section 7 case 1.
+
+- LTB-0163, test-terminal-outcomes.R: supported settlement evidence pre-empts a modeled terminal
+
+## LCL-0164 (fast; maintainer)
+
+Unsupported and unpriceable terminals stop typed, and a known-inactive holding never keeps freezing
+Source: Cut 6 LDG-2955, LDG-2961; terminal-outcomes synthesis section 7 case 3.
+
+- LTB-0164, test-terminal-outcomes.R: unsupported and unpriceable terminals stop typed
+
+## LCL-0165 (fast; maintainer)
+
+An exhausted mark freezes without inventing transactions
+Source: Cut 6 LDG-2956; terminal-outcomes synthesis section 7 case 4.
+
+- LTB-0165, test-terminal-outcomes.R: an exhausted mark freezes without inventing transactions
+
+## LCL-0166 (review; maintainer)
+
+Frozen holdings enter and leave independently and resume deterministically
+Source: Cut 6 LDG-2956, LDG-2958.
+
+- LTB-0166, test-terminal-outcomes.R: frozen holdings move independently and resume deterministically
+
+## LCL-0167 (review; maintainer)
+
+Frozen holdings are visible, restricted, preserved and reserved by strategy helpers
+Source: Cut 6 LDG-2957; terminal-outcomes synthesis section 7 case 5.
+
+- LTB-0167, test-terminal-outcomes.R: frozen holdings are preserved and reserved by strategy helpers
+
+## LCL-0168 (review; maintainer)
+
+A terminal reached while frozen resolves the declared frozen fallback, with evidence still first
+Source: Cut 6 LDG-2958; terminal-outcomes synthesis section 7 case 6.
+
+- LTB-0168, test-terminal-outcomes.R: a terminal reached while frozen resolves its declared fallback
+
+## LCL-0169 (review; maintainer)
+
+Memory, durable reopen and resume agree across freeze, frozen terminal and resumed exit
+Source: Cut 6 LDG-2958; terminal-outcomes synthesis section 7 case 7 (events, equity and diagnostics).
+
+- LTB-0169, test-terminal-outcomes.R: memory, durable reopen and resume agree across freeze and terminal
+
+## LCL-0170 (fast; maintainer)
+
+Exact labels, the default entry and haircut arithmetic price one terminal pulse
+Source: Cut 6 LDG-2955.
+
+- LTB-0170, test-terminal-outcomes.R: exact labels, the default entry and haircut arithmetic price one pulse
+
+## LCL-0171 (review; maintainer)
+
+A failure before the terminal append commits nothing
+Source: Cut 6 LDG-2955, LDG-2958.
+
+- LTB-0171, test-terminal-outcomes.R: a failure before the terminal append commits nothing
+
+## LCL-0172 (fast; maintainer)
+
+Terminal outcomes reconcile to DISPOSITION events and name their assumption before metrics
+Source: Cut 6 LDG-2959; terminal-outcomes synthesis section 4.
+
+- LTB-0172, test-terminal-reporting.R: terminal outcomes reconcile to events and name their assumption
+
+## LCL-0173 (fast; maintainer)
+
+Valuation evidence matches a pulse-level oracle and the frozen-worthless bound leaves metrics unchanged
+Source: Cut 6 LDG-2959; terminal-outcomes synthesis section 4.
+
+- LTB-0173, test-terminal-reporting.R: valuation evidence matches a pulse-level oracle
+
+## LCL-0174 (review; maintainer)
+
+Warnings have no materiality threshold and stay off clean, refused, evidence-only and dense runs
+Source: Cut 6 LDG-2959.
+
+- LTB-0174, test-terminal-reporting.R: warnings have no materiality threshold and stay off clean runs
+
+## LCL-0175 (review; maintainer)
+
+Terminal and valuation reporting is identical from memory, durable reopen and interrupted resume
+Source: Cut 6 LDG-2959; terminal-outcomes synthesis section 7 case 7 (summary fields).
+
+- LTB-0175, test-terminal-reporting.R: reporting is identical from memory, reopen and resume
+
+## LCL-0176 (review; maintainer)
+
+A mixed sweep shows exact counts, reasons, affected IDs and valuation flags on every sweep surface
+Source: Cut 6 LDG-2960; terminal-outcomes synthesis section 7 case 8 (sweep surfaces).
+
+- LTB-0176, test-selection-visibility.R: a mixed sweep shows counts, reasons and flags on every sweep surface
+
+## LCL-0177 (review; maintainer)
+
+Attempted and incomplete candidates never enter effective-trial or DSR inputs
+Source: Cut 6 LDG-2960; terminal-outcomes synthesis section 7 case 8 (validation math).
+
+- LTB-0177, test-selection-visibility.R: attempted and incomplete candidates never enter validation math
+
+## LCL-0178 (review; maintainer)
+
+Run lists and run comparison disclose incomplete runs and carry valuation flags
+Source: Cut 6 LDG-2960; terminal-outcomes synthesis section 7 case 8 (run surfaces).
+
+- LTB-0178, test-selection-visibility.R: run lists and comparison disclose incomplete runs and carry flags
+
+## LCL-0179 (review; maintainer)
+
+Walk-forward scores and print carry counts, reasons and flags
+Source: Cut 6 LDG-2960; terminal-outcomes synthesis section 7 case 8 (walk-forward).
+
+- LTB-0179, test-selection-visibility.R: walk-forward scores and print carry counts, reasons and flags
+
+## LCL-0180 (fast; maintainer)
+
+The experiment plan lists declared valuation and terminal assumptions with default markers
+Source: Cut 6 LDG-2960.
+
+- LTB-0180, test-selection-visibility.R: the experiment plan lists declared assumptions with default markers
+
+## LCL-0181 (fast; maintainer)
+
+The Sharadar carried-bar boundary is pinned and frozen equity is never called exact
+Source: Cut 6 LDG-2961; terminal-outcomes synthesis sections 2, 4 and 6; v0.2.2 release definition of done item 9.
+
+- LTB-0181, test-release-claim-boundary.R: the Sharadar boundary is pinned and frozen equity is never called exact
+
+## LCL-0182 (fast; maintainer)
+
+The vendor-neutral terminal release fixture is release-only and its record crosses every promised case
+Source: Cut 6 LDG-2961; terminal-outcomes synthesis section 7.
+
+- LTB-0182, test-long-window-regression-control.R: the terminal release fixture stays release-only and recorded
+
+## LCL-0183 (fast; maintainer)
+
+Every singular strategy read resolves active aliases before concrete feature IDs
+Source: Cut 7 LDG-2962; feature-map read-surface synthesis D1, D2 and D5.
+
+- LTB-0183, test-feature-map-read-surface.R: singular reads share active-alias resolution
+
+## LCL-0184 (review; maintainer)
+
+Run, pulse-snapshot and sweep lifecycles use the same candidate-local singular resolver
+Source: Cut 7 LDG-2962; feature-map read-surface synthesis D1 and D8.
+
+- LTB-0184, test-feature-map-read-surface.R: public execution and pulse inspection agree on aliases
+
+## LCL-0185 (fast; maintainer)
+
+Explicit maps cannot redefine active aliases or registered feature IDs
+Source: Cut 7 LDG-2963; feature-map read-surface synthesis D3 and D4.
+
+- LTB-0185, test-feature-map-read-surface.R: explicit maps cannot redefine known names
+
+## LCL-0186 (fast; maintainer)
+
+Feature-contract inspection resolves concrete parameters through the execution resolver
+Source: Cut 7 LDG-2964; feature-map read-surface synthesis D6.
+
+- LTB-0186, test-feature-inspection.R: feature params resolve inspection like execution
+
+## LCL-0187 (review; maintainer)
+
+Contracts, public help, demo and four articles teach one singular feature-name rule
+Source: Cut 7 LDG-2965; feature-map read-surface synthesis Sections 3 and 4.
+
+- LTB-0187, test-documentation-contracts.R: feature-map read teaching matches the accepted contract
+
+## LCL-0188 (fast; maintainer)
+
+A pulse's fill block write and flush are constant-allocation inside their prepared capacity
+Source: Cut 8 LDG-2966; v0.2.2 antipattern audit F1.
+
+- LTB-0188, test-ledger-writer.R: pulse staging writes do not copy with capacity
+
+## LCL-0189 (review; maintainer)
+
+Availability folds prepare hashed feature lookup tables once per run or sweep candidate
+Source: Cut 8 LDG-2967; v0.2.2 antipattern audit F2.
+
+- LTB-0189, test-feature-accessor-scaling.R: availability folds prepare hashed feature lookups once
+
+## LCL-0190 (review; maintainer)
+
+Run-list and comparison frozen exposure uses constant grouped store reads
+Source: Cut 8 LDG-2967; v0.2.2 antipattern audit F3.
+
+- LTB-0190, test-selection-visibility.R: frozen flags use a constant number of grouped store reads
+
+## LCL-0191 (review; maintainer)
+
+Availability feature reads enforce the changing decision axis
+Source: Cut 8 LDG-2967 close-review correction.
+
+- LTB-0191, test-feature-accessor-scaling.R: availability feature reads enforce the current decision axis
+
+## LCL-0192 (review; maintainer)
+
+Dated and windowed entry points evaluate, execute and record results from the declared scoring start
+Source: Cut 9 LDG-2969.
+
+- LTB-0192, test-scoring-boundary.R: run, backtest, sweep, promotion and walk-forward share the scoring start
+
+## LCL-0193 (review; maintainer)
+
+A dated availability sweep aligns execution opportunities and stale valuation with a durable run
+Source: Cut 9 LDG-2969.
+
+- LTB-0193, test-scoring-boundary.R: a dated availability sweep executes and values like a run
+
+## LCL-0194 (fast; maintainer)
+
+A distinct execution start is refused rather than recorded
+Source: Cut 9 LDG-2969.
+
+- LTB-0194, test-scoring-boundary.R: a distinct execution start refuses before execution
+
+## LCL-0195 (review; maintainer)
+
+Run and sweep agree on scoring-boundary edges, and a sweep reports the pulses it scored
+Source: Cut 9 LDG-2969 close-review correction.
+
+- LTB-0195, test-scoring-boundary.R: run and sweep agree on boundary edges and keep the scored range on reopen
+
+## LCL-0196 (review; maintainer)
+
+Availability entry points carry fixed-window feature state from the snapshot data start into every scoring window: run, sweep with and without a precomputed payload, promotion, windowed runs and sweeps, walk-forward training and experiment-derived inspection
+Source: Cut 9 LDG-2971; rewritten by Cut 16 LDG-3064 and decision (16).
+
+- LTB-0196, test-feature-start.R: availability features carry their state from the data start into every scoring window
+
+## LCL-0197 (fast; maintainer)
+
+History has one start: windows, fold-derived windows, the store, precomputed payloads, R source, man pages and the condition reference carry no hydration seam, and availability inspection and windowed precompute calculate features from the data start
+Source: Cut 9 LDG-2971; replaced by Cut 16 LDG-3064 under historical projection synthesis v12 Section 2.
+
+- LTB-0197, test-feature-start.R: history has one start and no hydration seam remains
+
+## LCL-0198 (fast; maintainer)
+
+An early exit after run registration records FAILED, keeps the condition and leaves normal endings alone
+Source: Cut 10 LDG-2975.
+
+- LTB-0198, test-run-continuity.R: an early exit after registration records FAILED and still propagates
+
+## LCL-0199 (fast; maintainer)
+
+An availability-aware rebalance skips and records an unpriced eligible member, caps priced members only when held skipped exposure requires it, and fails closed only without a mark
+Source: Cut 10 LDG-2973.
+
+- LTB-0199, test-run-continuity.R: an unpriced eligible member is skipped, capped and recorded, not fatal
+
+## LCL-0200 (fast; maintainer)
+
+Walk-forward fold-selection record: previous-fold metrics, none folds in selected rows, identity of the fail policy and the current selection-source constraint
+Source: Cut 10 LDG-2974.
+
+- LTB-0200, test-run-continuity.R: the walk-forward no-selection policy and current record
+
+## LCL-0201 (review; maintainer)
+
+A walk-forward fold without a selectable candidate reuses the previous training selection or runs no test window, and fail keeps the refusal
+Source: Cut 10 LDG-2974.
+
+- LTB-0201, test-run-continuity.R: walk-forward reuses the previous selection or runs no test window
+
+## LCL-0202 (review; maintainer)
+
+An interrupt inside the durable fold transaction is re-raised after rollback, a nonterminal rerun replaces the attempt from pulse one, and terminal evidence is validated before replacement
+Source: Cut 10 LDG-2975, close-review correction.
+
+- LTB-0202, test-run-continuity.R: a mid-loop interrupt restarts cleanly and an INCOMPLETE row is never rewritten
+
+## LCL-0203 (review; maintainer)
+
+ledgr_state_reconstruct() rebuilds a completed or stopped availability-aware run whose members miss bars, matching its stored equity at every pulse
+Source: Cut 11 LDG-2978.
+
+- LTB-0203, test-run-continuity-ii.R: reconstruction rebuilds gap-bearing availability runs exactly
+
+## LCL-0204 (fast; maintainer)
+
+the carry-window checker refuses test windows that are not ordered and contiguous, with separate classes for gaps and for overlap or reverse order, and leaves contiguous windows alone
+Source: Cut 11 LDG-2979.
+
+- LTB-0204, test-run-continuity-ii.R: the carry-window checker distinguishes gaps, overlaps and contiguous windows
+
+## LCL-0205 (review; maintainer)
+
+Rerunning an interrupted walk-forward restarts its unfinished test run and reproduces the uninterrupted session; finished test runs are reopened, not re-executed
+Source: Cut 11 LDG-2980.
+
+- LTB-0205, test-run-continuity-ii.R: an interrupted walk-forward restarts its test run on rerun
+
+## LCL-0206 (fast; maintainer)
+
+Window and precompute boundaries on the first or last sealed date resolve to that session; dates outside the range refuse and name it
+Source: Cut 11 LDG-2991.
+
+- LTB-0206, test-run-continuity-ii.R: a boundary on the first or last sealed date resolves to that session
+
+## LCL-0207 (review; maintainer)
+
+A restarted row posts its configured opening positions exactly once after replacing an empty CREATED, RUNNING or FAILED attempt
+Source: Cut 11 Workstream 21 close-review correction.
+
+- LTB-0207, test-run-continuity-ii.R: an empty unfinished row restarts with its opening positions
+
+## LCL-0208 (review; maintainer)
+
+flat_test_state keeps running gapped, overlapping and reverse-ordered fold lists
+Source: Cut 11 Workstream 21, maintainer Type 2 decision 2026-10-09.
+
+- LTB-0208, test-run-continuity-ii.R: flat_test_state still runs gapped, overlapping and reverse-ordered folds
+
+## LCL-0209 (fast; maintainer)
+
+The availability results plane reads positions from one ledger replay and equals replaying the ledger up to each recorded time
+Source: Cut 11 LDG-2983 (finding F1).
+
+- LTB-0209, test-research-cycle-scale.R: the positions timeline equals replaying the ledger up to each time
+
+## LCL-0210 (fast; maintainer)
+
+Fill recording-pulse resolution uses typed fill times and the configured session axis without reading execution diagnostics, returns the unique execution session close, and leaves missing or ambiguous associations unavailable
+Source: Cut 11 LDG-2984 (finding F2); v0.2.3 Cut 11 LDG-3207.
+
+- LTB-0210, test-research-cycle-scale.R: fill recording pulses use only the configured session axis
+
+## LCL-0211 (fast; maintainer)
+
+A memory sweep keeps only the diagnostic rows its candidate row reads and numbers them as if all rows were kept
+Source: Cut 11 LDG-2985 (finding F4).
+
+- LTB-0211, test-research-cycle-scale.R: a memory sweep keeps only the diagnostic rows its candidate row reads
+
+## LCL-0213 (fast; maintainer)
+
+Numeric pair keys keep pasted-key duplicate behavior, including NA text and fall-back timestamps
+Source: Cut 11 LDG-2989 (finding F10); Cut 15 LDG-3050 retires the F6 persisted-feature half.
+
+- LTB-0213, test-research-cycle-scale.R: pair keys keep the original duplicates and order
+
+## LCL-0215 (fast; maintainer)
+
+A complete typed replacement changed through in-place list mutation is persisted with its current value
+Source: Cut 11 LDG-2986, WS22 Codex close review F1; Cut 7 LDG-3185.
+
+- LTB-0215, test-research-cycle-scale.R: typed strategy state changed in place is persisted exactly
+
+## LCL-0216 (fast; maintainer)
+
+The dense results plane reads positions from one ledger replay, never per time, and equals replaying each ledger prefix independently
+Source: Cut 11 LDG-2983, WS22 Codex close review F2.
+
+- LTB-0216, test-research-cycle-scale.R: the dense results plane replays the ledger once, not per time
+
+## LCL-0217 (fast; maintainer)
+
+A resumed corporate-action plan and the composition report bind each past entitlement to the position after every event at or before the pulse before the entitlement pulse (the opening positions on the first pulse; nothing before the first pulse or after the last pulse processed, which for an INCOMPLETE run is its stop pulse), as the fresh fold does
+Source: Cut 12 LDG-2993, audit S2-001.
+
+- LTB-0217, test-corporate-action-cash.R: a resumed plan binds past entitlements like the fresh fold
+- LTB-0220, test-corporate-action-composition.R: composition binds each fact at the fold's boundary
+
+## LCL-0218 (fast; maintainer)
+
+An availability run whose invocation values no pulse finalizes through its equity prefix: a first-pulse stop stores no equity rows and opens, prints and reruns (the interrupted-and-resumed permutations are LCL-0243, review)
+Source: Cut 12 LDG-2994, audit S2-002.
+
+- LTB-0218, test-pit-consistency.R: a run that values no pulse keeps its prefix, opens and reruns
+
+## LCL-0219 (fast; maintainer)
+
+Reconstruction of an INCOMPLETE availability run whose last fill executed after its last fully valued pulse succeeds and equals the stored equity; the later fill stays outside the rebuilt state
+Source: Cut 12 LDG-2995, audit S2-008.
+
+- LTB-0219, test-pit-consistency.R: an INCOMPLETE run with a fill after its achieved end reconstructs
+
+## LCL-0220 (fast; maintainer)
+
+No zero or negative open, high, low or close (after rounding to 8 digits) is stored: a fact-bearing ingest reports ohlc_non_positive and refuses or quarantines the row, the seal check refuses one written by any other path, and zero volume with positive prices seals and fills
+Source: Cut 12 LDG-2999, audit S2-010, cut decision 2.
+
+- LTB-0221, test-pit-consistency.R: ingest refuses non-positive prices and keeps zero volume
+- LTB-0222, test-snapshots-seal.R: seal refuses non-positive prices written by any path
+
+## LCL-0221 (fast; maintainer)
+
+ledgr_facts_sessions() refuses an open session whose open or close instant falls off its session_date in the venue zone, and two open sessions sharing an open or close instant, each with its own class
+Source: Cut 12 LDG-3000, audit M2.
+
+- LTB-0223, test-pit-consistency.R: session instants must fall on their date and stay distinct
+
+## LCL-0222 (fast; maintainer)
+
+An availability-aware run, sweep and walk-forward refuse with ledgr_sessions_incomplete when the declared calendar ends before the last sealed bar of the request; a run refuses when the calendar starts after the first; on New York bars starting a day before the calendar the full run and a bare window over the uncovered day refuse; a covered window runs (the variants on further entry points and calendars are LCL-0238, review)
+Source: Cut 12 LDG-2998, audit S2-005.
+
+- LTB-0224, test-pit-consistency.R: a calendar that does not cover the requested range refuses
+
+## LCL-0223 (fast; maintainer)
+
+A declared split_adjusted basis appears in ledgr_experiment_plan(), the corporate-action summary and print() of the result; a dense snapshot without a basis runs unchanged (the LDG-3012 refusal of an undeclared basis was superseded by LDG-3013, see LCL-0230)
+Source: Cut 12 LDG-3012, audit Stage 3 G-009, cut decision 8.
+
+- LTB-0225, test-pit-consistency.R: availability-aware experiments disclose their price basis
+
+## LCL-0224 (fast; maintainer)
+
+A valid bar on no declared open-session close is sealed, never a pulse of an availability-aware run, recorded in the quarantine table under off_session_bar with disposition sealed_not_a_pulse, counted by ledgr_snapshot_info() (0 when absent) and reported by summary() of an availability-aware run; the record is outside the hash and the quarantine acknowledgement, and its rows are serialized in one NDJSON write that keeps latin1 and infinite values (end-to-end quarantine and latin1/Inf snapshots are LCL-0245, review)
+Source: Cut 12 LDG-3011, audit Stage 3 G-008, cut decision 10.
+
+- LTB-0226, test-pit-consistency.R: an off-session bar is sealed, recorded and reported, never a pulse
+
+## LCL-0225 (fast; maintainer)
+
+A held complete corporate-action fact ledgr does not model (an unknown subtype, or an acquisition in a dense run or dense sweep) is counted in unsupported_facts with fidelity unsupported under the research preset and refused under the strict preset; an unheld one is not reported
+Source: Cut 12 LDG-2996, audit S2-003 D1 and M1, cut decision 5.
+
+- LTB-0227, test-pit-consistency.R: a held corporate action ledgr does not model is reported or refused
+
+## LCL-0226 (fast; maintainer)
+
+A corporate-action cash or quantity settlement refused by policy ends an availability run INCOMPLETE with its accepted prefix, the exact reason token, a stopped diagnostic and fidelity unsupported; the run opens and reruns unchanged; a dense run still raises the classed refusal
+Source: Cut 12 LDG-2997, audit S2-009, cut decision 1.
+
+- LTB-0228, test-pit-consistency.R: a declared corporate-action refusal stops the run typed
+- LTB-0227, test-pit-consistency.R: a held corporate action ledgr does not model is reported or refused
+
+## LCL-0227 (fast; maintainer)
+
+ledgr_select_top() breaks ties by instrument ID in C-locale (radix) order under any session collation
+Source: Cut 12 LDG-3002, audit S2-013.
+
+- LTB-0229, test-pit-consistency.R: top-n ties break in C-locale order under any collation
+
+## LCL-0228 (fast; maintainer)
+
+ledgr_compute_metrics() withholds annualized return, volatility and Sharpe ratio for a run whose achieved window is shorter than requested, as summary() does, and keeps them for complete performance
+Source: Cut 12 LDG-3003, audit S2-014, cut decision 3.
+
+- LTB-0230, test-pit-consistency.R: ledgr_compute_metrics() withholds annualized figures for incomplete performance
+
+## LCL-0230 (fast; maintainer)
+
+An availability-aware experiment on a snapshot without a declared price basis runs on the split-adjusted share-unit model; the plan, the experiment print, the corporate-action summary and print() of the result label split_adjusted as an assumed default, a declared basis is labeled declared, and identity keeps the undeclared basis
+Source: Cut 12 LDG-3013, amended cut decision 8.
+
+- LTB-0232, test-pit-consistency.R: an undeclared price basis runs as a disclosed split_adjusted default
+
+## LCL-0231 (fast; maintainer)
+
+ledgr_valuation_stale() defaults to max_sessions = 5; an availability-aware experiment without a valuation policy runs under ledgr_valuation_stale() with the same config identity as declaring it; the plan, the valuation summary, summary() and print() mark a horizon of 5 as the default (a declared horizon and the dense default are LCL-0244, review)
+Source: Cut 12 LDG-3014.
+
+- LTB-0233, test-pit-consistency.R: availability-aware experiments default to a disclosed 5-session horizon
+
+## LCL-0232 (fast; maintainer)
+
+Results of an availability-aware run name the universe kind (membership rule or fixed basket, noting membership facts a fixed basket does not apply) and the applied assumption-backed fact families in ledgr_valuation_summary(), print() and summary(); an evidenced run shows no assumption label (two universes of different knowledge in one snapshot are LCL-0241, review)
+Source: Cut 12 LDG-3010, audit Stage 3 G-007, cut decision 9.
+
+- LTB-0234, test-pit-consistency.R: results name the universe kind and the assumption-backed fact families
+
+## LCL-0233 (fast; maintainer)
+
+ledgr_promote() records the candidate's and the promoting run's identities, warns with ledgr_promote_identity_mismatch naming the differing identity for a strategy and a feature-set variant, stays silent for the same experiment, and refuses a non-current promotion record (the universe, valuation, corporate-action and opening variants are LCL-0240, review)
+Source: Cut 12 LDG-3005, audit S2-006, cut decision 4.
+
+- LTB-0235, test-pit-consistency.R: promotion records both identities and warns on a mismatch
+
+## LCL-0234 (fast; maintainer)
+
+Run identity requires the current identity_rule_version (6 after Cut 28), causal-history identity and the sealed snapshot hash: identical content under two snapshot IDs gives equal config hashes, different content under one reused ID does not, and missing current identity fields refuse; a run records the clamped scoring start (walk-forward session identity is LCL-0242, review)
+Source: Cut 12 LDG-3004, audit S2-015 and S2-016, cut decision 7.
+
+- LTB-0236, test-pit-consistency.R: run and session identity bind snapshot content under identity rule 6
+- LTB-0264, test-current-only-records.R: stored record readers are current-only
+
+## LCL-0235 (review; maintainer)
+
+tools/check-test-gate.R --records accepts one run within the ordinary fast bound or three runs judged by their median, refuses two runs or a single over-bound run as incomplete, and fails a three-run set whose median exceeds the bound
+Source: Cut 12 LDG-3009, held item 4.
+
+- LTB-0237, test-test-control-plane.R: check-test-gate accepts the documented record set and refuses an incomplete one
+
+## LCL-0236 (fast; maintainer)
+
+The dense reconstruction close map is built in one indexed pass as an instrument x pulse matrix whatever the bar order, and keeps the per-pulse checks in their original order: a wrong bar count, a missing instrument, then a non-finite close, reported at the first failing pulse
+Source: Cut 12 LDG-3006, held item 1.
+
+- LTB-0238, test-derived-state.R: the dense close map is one indexed pass with per-pulse checks in order
+
+## LCL-0237 (fast; maintainer)
+
+A proven-empty store receives the exact current schema and both format markers without entering any legacy builder, migration or generated-template helper
+Source: Cut 12 LDG-3016.
+
+- LTB-0239, test-schema.R: current creation bypasses every legacy helper
+
+## LCL-0257 (review; maintainer)
+
+The current store format is identified by exactly twenty scalar format bindings serialized in radix key order without changing canonical_json().
+Source: Cut 14 LDG-3025.
+
+- LTB-0259, test-store-gate-contracts.R: store-format bindings and JSON are exact
+
+## LCL-0258 (fast; maintainer)
+
+Every non-current store marker combination refuses with one classed condition and version classification precedes fingerprint inspection.
+Source: Cut 14 LDG-3025.
+
+- LTB-0260, test-store-gate-contracts.R: store gate classifies every marker failure
+
+## LCL-0259 (review; maintainer)
+
+Only a proven-empty store is created, with the exact current catalogue and both markers committed last in one transaction.
+Source: Cut 14 LDG-3025.
+
+- LTB-0261, test-store-gate-contracts.R: store creation is empty-only and transactional
+
+## LCL-0260 (fast; maintainer)
+
+Every package-owned persistent-store path, held or cached connection, caller-supplied public connection and ATTACH route reaches the current-store gate, and no compatibility helper remains.
+Source: Cut 14 LDG-3026.
+
+- LTB-0262, test-store-gate-contracts.R: every persistent store route reaches one gate
+
+## LCL-0261 (review; maintainer)
+
+Public and saved-sweep validation compare every current-store table, ordered column, type, nullability, default, constraint and index with the one current schema catalogue, while ignoring objects in temporary or attached catalogs; the successful-validation signature covers the same dimensions.
+Source: Cut 14 LDG-3027.
+
+- LTB-0263, test-schema-current.R: strict validation uses the complete current catalogue
+
+## LCL-0262 (fast; maintainer)
+
+Stored execution records admit only the current identity, policy, sweep, retention, provenance, timing and snapshot-hash rules: validation and resume require the current integer identity rule (6 after Cut 28), causal-history identity and data.snapshot_hash, reopen requires explicit risk and corporate-action identities, missing telemetry is typed and flagged, and missing strategy provenance has its own refusal
+Source: Cut 14 LDG-3028; pre-CRAN legacy-removal synthesis.
+
+- LTB-0264, test-current-only-records.R: stored record readers are current-only
+
+## LCL-0263 (fast; maintainer)
+
+Removed fill_model and as_tibble(type =) calls are ordinary unsupported calls, retention accepts only its current schema, metrics require an explicit kernel, and the three compatibility conditions no longer exist
+Source: Cut 14 LDG-3029; pre-CRAN legacy-removal synthesis.
+
+- LTB-0265, test-current-only-records.R: removed public call forms have no compatibility path
+
+## LCL-0264 (review; maintainer)
+
+Canonical identity JSON and config hashes are byte-identical across process locales.
+Source: Cut 14 LDG-3036; maintainer follow-up of 2026-10-14.
+
+- LTB-0266, test-identity-locale.R: identity JSON is locale-independent across processes
+
+## LCL-0238 (review; maintainer)
+
+A calendar starting after the first sealed bar also refuses on sweep and walk-forward and leaves a covered window running; on New York calendars an opening dated on or before the first session runs with run and sweep agreeing, and a request from the calendar's first civil day runs when bars start a day earlier
+Source: Cut 12 LDG-2998, audit S2-005; split by LDG-3015.
+
+- LTB-0240, test-pit-consistency.R: calendar coverage holds on every entry point and on New York calendars
+
+## LCL-0239 (review; maintainer)
+
+Feature-contract checks, precompute, sweeps, the data-first wrapper, walk-forward, its readers and candidates, promotion and the pulse and indicator-dev contexts open the store once per read or committed run and leave no connection open
+Source: Cut 23 LDG-2915; split by LDG-3015.
+
+- LTB-0241, test-connection-lifecycle.R: composite and interactive calls open the store once per read or commit and leave none open
+
+## LCL-0240 (review; maintainer)
+
+ledgr_promote() warns naming exactly the differing identity for a universe, a valuation-policy, a corporate-action-policy and an opening variant
+Source: Cut 12 LDG-3005; split by LDG-3015.
+
+- LTB-0242, test-pit-consistency.R: promotion warns on each policy, universe and opening identity
+
+## LCL-0241 (review; maintainer)
+
+A membership rule rests only on its own universe: an assumed second universe in the same snapshot does not label an evidenced one, and its own rule run is labeled
+Source: Cut 12 LDG-3010 review F1; split by LDG-3015.
+
+- LTB-0243, test-pit-consistency.R: a membership rule rests only on its own universe's assumptions
+
+## LCL-0242 (review; maintainer)
+
+A walk-forward session records the current identity rule (6 after Cut 28) in its meta and rerunning identical arguments reuses the same current session
+Source: Cut 12 LDG-3004; split by LDG-3015.
+
+- LTB-0244, test-pit-consistency.R: walk-forward sessions use current content identity
+
+## LCL-0243 (review; maintainer)
+
+A run interrupted before the pulse that stops it, and one interrupted at its last pulse, restart to the equity, completion, ledger and diagnostics of the uninterrupted run
+Source: Cut 12 LDG-2994, audit S2-002; split by LDG-3015.
+
+- LTB-0245, test-pit-consistency.R: interrupted availability runs restart to what the uninterrupted run stores
+
+## LCL-0244 (review; maintainer)
+
+A declared horizon other than 5 carries no default marker on summary() or print(), and a snapshot without availability facts stays dense with no valuation policy in its config
+Source: Cut 12 LDG-3014; split by LDG-3015.
+
+- LTB-0246, test-pit-consistency.R: a declared horizon carries no default marker and the default never activates availability
+
+## LCL-0245 (review; maintainer)
+
+Under quarantine an off-session record sits beside a quarantined row and the acknowledgement counts only the quarantined one; sealed records keep latin1 text as UTF-8 and infinite extra values as strings, both as canonical JSON
+Source: Cut 12 LDG-3011; split by LDG-3015.
+
+- LTB-0247, test-pit-consistency.R: off-session records sit beside quarantine and keep latin1 and infinite values
+
+## LCL-0246 (fast; maintainer)
+
+ledgr_snapshot_availability_read() finds the existing availability tables with one catalogue query per call and returns the same frames as per-table reads, including empty frames for missing tables
+Source: Cut 12 LDG-3017.
+
+- LTB-0248, test-fact-family-scaling.R: availability tables are found with one catalogue read per call
+
+## LCL-0247 (review; maintainer)
+
+The production rule-4 encoder reproduces the accepted conformance corpus across insertion order, fetch sizes, threads, block boundaries, Unicode, timestamps, numeric edges, populated Sydney and New York civil-time facts, ignored quarantine columns, mutations and hostile order
+Source: Cut 13 LDG-3019; rfc_snapshot_verification_policy_v0_2_2_synthesis.md.
+
+- LTB-0249, test-snapshot-hash-rule4.R: production rule 4 matches the registered corpus
+
+## LCL-0248 (review; maintainer)
+
+Every content-reading surface refuses a current-store snapshot whose row carries a missing, old or unknown hash rule instead of executing or rebuilding it
+Source: Cut 13 LDG-3019; rfc_snapshot_verification_policy_v0_2_2_synthesis.md.
+
+- LTB-0250, test-snapshot-hash-deduplication.R: every content reader refuses a non-current hash rule
+
+## LCL-0249 (review; maintainer)
+
+Rule-4 retrieval retains one fixed 10,000-row logical block, stays independent of diagnostic fetch size and asserts canonical source order in R
+Source: Cut 13 LDG-3019; rfc_snapshot_verification_policy_v0_2_2_synthesis.md.
+
+- LTB-0251, test-snapshot-hash-deduplication.R: rule-4 blocks are fixed and order checked
+
+## LCL-0250 (fast; maintainer)
+
+A complete current-rule proof is keyed by stable snapshot store, snapshot id, stored root and rule in one PID-bound private set; seal and a matching recomputation populate it, explicit validation recomputes, another locator reuses it, process-generation change clears it, in-memory stores never enter it, and snapshot info reports the current-process state
+Source: Cut 13 LDG-3020; rfc_snapshot_verification_policy_v0_2_2_synthesis.md.
+
+- LTB-0252, test-snapshot-verification-reuse.R: complete verification is PID-bound and truthful
+
+## LCL-0251 (fast; maintainer)
+
+A failed complete hash or status check removes every proof for the matching store and snapshot, preserves the corruption or status condition, and cannot reactivate an older stored-root proof after the marker is restored
+Source: Cut 13 LDG-3020; rfc_snapshot_verification_policy_v0_2_2_synthesis.md.
+
+- LTB-0253, test-snapshot-verification-reuse.R: failure removes every stale proof for a snapshot
+
+## LCL-0252 (review; maintainer)
+
+A fresh-process-equivalent run, INCOMPLETE run reopen, three-candidate sweep, walk-forward call, fact inspection and derived-state reconstruction each perform one complete snapshot verification, with no verification per candidate or fold; split-mode run, reconstruction and result-reader guards key only the snapshot store
+Source: Cut 13 LDG-3020; rfc_snapshot_verification_policy_v0_2_2_synthesis.md.
+
+- LTB-0254, test-snapshot-verification-reuse.R: outer execution and reader calls verify once
+
+## LCL-0253 (fast; maintainer)
+
+Every R source file that names a snapshot content table is classified as metadata-only, durable-result-only, snapshot-dependent, verifier, writer or schema plumbing; public surfaces that now reach those tables only through the common prepared substrate are owned by their route tests rather than represented as direct table readers
+Source: Cut 13 LDG-3020; rfc_snapshot_verification_policy_v0_2_2_synthesis.md.
+
+- LTB-0255, test-snapshot-verification-reuse.R: every snapshot-table source file is classified
+
+## LCL-0254 (review; maintainer)
+
+A serialized snapshot handle, experiment and result carry no reusable verification proof into a fresh worker; the worker starts cold and becomes warm only after its own complete verification
+Source: Cut 13 LDG-3020; rfc_snapshot_verification_policy_v0_2_2_synthesis.md.
+
+- LTB-0256, test-snapshot-verification-reuse.R: serialized research objects start cold in a fresh worker
+
+## LCL-0255 (review; maintainer)
+
+A sweep whose candidates resolve to exactly one feature fingerprint saves, reopens and promotes without changing candidate rows, the exact fingerprint list including classes, promotion context, provenance or retained evidence; zero- and multi-feature JSON retain their prior array bytes
+Source: Cut 13 LDG-3021.
+
+- LTB-0257, test-sweep-single-feature-persistence.R: one-feature sweeps save, reopen and promote exactly
+
+## LCL-0256 (review; maintainer)
+
+The independent current-schema definition exactly reproduces every normalized row of the pre-cut DuckDB catalogue before any production caller uses it
+Source: Cut 14 LDG-3024.
+
+- LTB-0258, test-schema-current.R: current schema definition matches the schema-126 catalogue
+
+## LCL-0265 (fast; maintainer)
+
+The source-only design-memory tree is required in a checkout and absent from every built package, while inst/design-only changes retain their CI path-filter behavior
+Source: Cut 14 LDG-3037.
+
+- LTB-0267, test-build-boundary.R: design memory stays source-only
+
+## LCL-0266 (review; maintainer)
+
+Seeded public runs restore the caller's global RNG exactly after success, strategy failure and cooperative interruption; seeded sweep rows are independent of ambient RNG and equal the corresponding seeded run
+Source: Cut 14 LDG-3038.
+
+- LTB-0268, test-rng.R: seeded ledgr_run preserves caller RNG
+
+## LCL-0267 (fast; maintainer)
+
+Every inline schema-version writer, default and validator in R is classified as ledgr-persisted or memory-only, and the one persisted inline literal is fingerprinted
+Source: Cut 14 LDG-3039.
+
+- LTB-0269, test-schema-version-literals.R: inline schema-version literals match their census
+
+## LCL-0268 (fast; maintainer)
+
+Every top-level private helper in R has a static or resolved string caller in R or tests after exports, S3 methods and package hooks are classified separately
+Source: Cut 14 LDG-3034.
+
+- LTB-0270, test-codebase-contracts.R: private helpers retain an executable caller
+
+## LCL-0269 (fast; maintainer)
+
+Every statically recoverable public rlang abort or warning class element, including wrapper and positional forms, has both a condition-reference alias and prose description, and the executable scanner equals the report census
+Source: Cut 14 LDG-3034.
+
+- LTB-0271, test-codebase-contracts.R: public condition classes remain documented
+
+## LCL-0270 (fast; maintainer)
+
+Every census family can represent a legitimate zero-row result without a row-bind or column-shape failure
+Source: Cut 14 LDG-3034.
+
+- LTB-0272, test-codebase-contracts.R: an empty census family remains a valid table
+
+## LCL-0271 (review; maintainer)
+
+The governance report scans its exact tracked population, current-cut evidence and claims input, preserves occurrence-specific baseline debt, and reports every accepted structural, lifecycle, routing and evidence-form failure class without acquiring a check mode
+Source: Cut 15 LDG-3042; rfc_governance_lifecycle_v0_2_2_synthesis.md Section 6.
+
+- LTB-0273, test-governance-report.R: governance report stays deterministic, failure-sensitive, and report-only
+
+## LCL-0273 (review; maintainer)
+
+In the current packet, every dated horizon Open entry is classified, every moved entry keeps an exact redirect and nonempty archived body, and archived bodies are not presented as current parking
+Source: Cut 15 LDG-3046; rfc_governance_lifecycle_v0_2_2_synthesis.md Section 7.
+
+- LTB-0275, test-governance-report.R: horizon classification drift stays report-only and mutation-sensitive
+
+## LCL-0274 (review; maintainer)
+
+Registered TTR catalogue rows compute once per segment with the package constructor's functions: a definition claiming a catalogue identity cannot execute replaced bodies, environments or shadowed symbols, TTR-labelled custom definitions are refuted, the outputs of one multi-output call share one TTR call per segment, and runtime and sweep share one production path and availability engine identity
+Source: Cut 15 LDG-3051.
+
+- LTB-0276, test-strict-ttr-cleanup.R: strict TTR cleanup is exact and provenance-bounded
+
+## LCL-0275 (review; maintainer)
+
+The real-data scale recorder writes exactly the declared families for each selected phase and lane, replaces the deleted persisted-feature reads with one callback-time momentum feature-plane hash family, and never recreates the removed features table
+Source: Cut 15 LDG-3052.
+
+- LTB-0277, test-scale-recorder-contract.R: the scale recorder has an exact schema-120 family manifest
+
+## LCL-0277 (review; maintainer)
+
+Each lean stage writes only the entries of its allowed-writes table over the stage_state.R read and write sets, service owners are called at their lean call sites, and each of the 13 mutation kinds is caught as a lean fixture
+Source: Cut 15 LDG-3052; rfc_fold_execution_phase_ownership_v0_2_2_synthesis.md Sections 5 and 7.
+
+- LTB-0279, test-fold-phase-contract.R: fold phase ownership rejects structural boundary drift
+
+## LCL-0278 (review; maintainer)
+
+A handler failure during fold application publishes no partial durable execution or successful memory candidate in dense or availability mode
+Source: Cut 15 LDG-3054; rfc_fold_execution_phase_ownership_v0_2_2_synthesis.md Section 8.
+
+- LTB-0280, test-risk-fold.R: handler faults preserve fold atomicity in both data modes
+
+## LCL-0279 (review; maintainer)
+
+A pulse traverses the lean stages P1 to P5 in order (a Cut 28 observation point), and the plan batch, fill and rejection groups lean_plan_pulse returns keep their frozen field sets; the observe, decide, apply and commit packet field sets retire as representation-only
+Source: Cut 15 LDG-3052/LDG-3054 and Cut 16 LDG-3059; Workstream 38 close-review correction F5.
+
+- LTB-0281, test-risk-fold.R: the envelope calls five typed stage packets in order
+
+## LCL-0280 (review; maintainer)
+
+Availability exception diagnostics retain the pre-refactor stage labels: valuation for a P2 context-build failure and accounting for a P5 state failure
+Source: Cut 15 LDG-3053/LDG-3054; Workstream 38 close-review correction F2.
+
+- LTB-0282, test-availability-economics.R: availability exception stages retain baseline labels
+
+## LCL-0281 (review; maintainer)
+
+The fold carrier restores a declared typed portfolio scalar across dense run resume
+Source: Cut 15 LDG-3052; Workstream 38 close-review correction F3; Cut 7 LDG-3185.
+
+- LTB-0283, test-experiment-run.R: dense runs carry a typed portfolio scalar in memory
+
+## LCL-0282 (review; maintainer)
+
+Date-backed facts and public history boundaries resolve through exactly one declared venue session while retaining civil-date, zone, venue and calendar evidence
+Source: Cut 16 LDG-3057; historical projection synthesis v12 Sections 3-4.
+
+- LTB-0284, test-history-foundation.R: civil fact dates retain venue resolution evidence
+
+## LCL-0283 (review; maintainer)
+
+Trading-status corrections validate one acyclic coverage graph and apply transitive supersession before precedence
+Source: Cut 16 LDG-3057; historical projection synthesis v12 Section 4.
+
+- LTB-0285, test-history-foundation.R: correction chains have one graph policy
+
+## LCL-0284 (review; maintainer)
+
+Corporate-action facts use event time as assumed knowledge, retain clockless facts as audit-only and refuse knowledge without an event clock only when knowable
+Source: Cut 16 LDG-3057; historical projection synthesis v12 Section 4.
+
+- LTB-0286, test-history-foundation.R: corporate-action clocks distinguish three cases
+
+## LCL-0285 (review; maintainer)
+
+The canonical history policy has independent carry stages, participates in current config identity and is never inferred from NULL at an internal boundary
+Source: Cut 16 LDG-3058; historical projection synthesis v12 Sections 5-8.
+
+- LTB-0287, test-history-foundation.R: history policy is canonical identity input
+- LTB-0290, test-history-foundation.R: precomputed features bind causal history identity
+
+## LCL-0286 (review; maintainer)
+
+Effective and knowledge clocks remain distinct through prepared availability resolution
+Source: Cut 16 LDG-3057; historical projection synthesis v12 Sections 2 and 4.
+
+- LTB-0288, test-history-foundation.R: effective and knowledge clocks remain distinct
+
+## LCL-0287 (review; maintainer)
+
+Civil-time evidence uses a fixed number of vectorized field-wise timestamp and NDJSON calls, while POSIX-only bundles bypass civil re-resolution
+Source: Cut 16 LDG-3057; optimization coding style.
+
+- LTB-0289, test-history-foundation.R: civil metadata encoding is field-wise
+
+## LCL-0288 (review; maintainer)
+
+Availability execution has one immutable causal-history substrate with separate observation and knowledge clocks, exact winning evidence, per-instrument segment compilation for status, lifetime, terminal and interval-only membership, linear complete and incomplete membership advancement, one unsplit bars frame, path-identical observation planes and one fold history reader built at entry, with the stages reading prepared planes by index
+Source: Cut 16 LDG-3059; historical projection synthesis v12 Sections 2, 4 and 8.
+
+- LTB-0291, test-history-substrate.R: causal history substrate preserves two-clock facts
+- LTB-0293, test-history-substrate.R: availability fold ownership has one history reader
+
+## LCL-0289 (review; maintainer)
+
+History treatment separates expectedness, raw missingness, bounded field-local input carry, output carry, calculation validity, readiness and estimator admission, and Date-valued corporate-action events resolve to an executable close distinct from open-time knowledge
+Source: Cut 16 LDG-3060; historical projection synthesis v12 Sections 5 and 8.
+
+- LTB-0292, test-history-substrate.R: history treatment is causal, bounded and disclosed
+
+## LCL-0290 (review; maintainer)
+
+Availability workers stage one immutable history invariant under an owner-scoped descriptor key, send only candidate-varying task payloads and stop their backend after success or worker failure
+Source: Cut 16 LDG-3061; historical projection synthesis v12 Sections 2 and 9.
+
+- LTB-0294, test-history-substrate.R: staged history identity is exact and tasks are lean
+
+## LCL-0291 (heavy_protocol; maintainer)
+
+Availability sweep and walk-forward workers preserve outcomes, hashes, ordering and caller RNG across one, two and three workers; each parallel fold stages its history invariant; and run, sweep and walk-forward features are calculated from the data start (LDG-3064) only to their own window end while addressing the matching columns of the shared projection
+Source: Cut 16 LDG-3061; historical projection synthesis v12 Sections 2 and 9.
+
+- LTB-0295, test-history-substrate.R: availability sweeps stage history without semantic drift
+- LTB-0296, test-history-substrate.R: availability walk-forward accepts staged workers
+
+## LCL-0292 (review; maintainer)
+
+ledgr_history_frame() returns one fresh cutoff-exact ledgr_history result for one bar field or alias-first feature with explicit full or finite lookback, admissible, decision-axis or explicit selection, finite-observation admission, compact wide or diagnostic long layout, the LDG-3060 evidence vocabulary on long requests, used_before_window and bound empty shapes; the matrix adapter keeps time and instrument provenance; late-known facts change only later reads
+Source: Cut 16 LDG-3062; historical projection synthesis v12 Sections 3, 4, 5 and 10 item 2.
+
+- LTB-0297, test-history-frame.R: history frame, matrix and scalar reads agree with fixture arithmetic
+- LTB-0298, test-history-frame.R: history results are cutoff-exact suffixes and stay immutable
+
+## LCL-0293 (review; maintainer)
+
+History requests record their finite-observation and included-instrument requirements, ledgr_passed_warmup() returns the recorded panel result without rescanning values, and estimation exclusion creates no target, position, fill, durable artifact or snapshot row
+Source: Cut 16 LDG-3062; historical projection synthesis v12 Section 3.
+
+- LTB-0299, test-history-frame.R: recorded readiness and estimation exclusion create no execution intent
+
+## LCL-0294 (review; maintainer)
+
+ledgr_run(), ledgr_sweep() with and without an explicit precompute, run and sweep windows and experiment-derived ledgr_pulse_snapshot() read one causal history at every cutoff: bar, feature, mask, treatment and exclusion planes agree, inspection equals the first pulse of a run starting at the cutoff including P1 corporate-action settlement, and the experiment alone configures inspection
+Source: Cut 16 LDG-3063; historical projection synthesis v12 Sections 2, 3, 8 and 10 item 9; Cut 16 decision 10.
+
+- LTB-0300, test-history-integration.R: run, sweep, window, precompute and inspection read one causal history
+
+## LCL-0295 (review; maintainer)
+
+Availability explicit precompute runs through the shared substrate and is reused only on its exact causal axis, cutoff, policy, snapshot and feature identity; stale payloads refuse before any candidate runs; repeated, earlier and reordered requests are pure; and mutated returned results change no later read, pulse or candidate
+Source: Cut 16 LDG-3063; historical projection synthesis v12 Section 10 item 16.
+
+- LTB-0301, test-history-integration.R: explicit precompute is reused only on its exact causal identity
+
+## LCL-0296 (review; maintainer)
+
+Experiment-derived pulse inspection runs P1 and P2 only, writes no durable row, gives the context no experiment or policy, is called by no package code besides ledgr_pulse_snapshot() and by no documented strategy body, and is refused for dense experiments while the snapshot-and-universe form keeps its dense behavior without history
+Source: Cut 16 LDG-3063; historical projection synthesis v12 Section 8; Cut 16 decision 10.
+
+- LTB-0302, test-history-integration.R: pulse inspection is external, P1/P2-only and gated to availability
+
+## LCL-0297 (review; maintainer)
+
+Under carry_test_state an availability walk-forward is one economic chain: each non-final test run executes its last decision at the next session open, and the next window opens from post-fill cash, positions, FIFO lots, every corporate-action row bound but settled later (cash entitlements, dispositions and quantity effects, including rows known only in a later window) and frozen holdings; the chain equals one run on fills, corporate-action postings and dispositions, refusal stops, marks, equity, availability planes and decision diagnostics, ledger reconstruction agrees, and standalone and flat windows keep the terminal rule
+Source: Cut 16 LDG-3064; historical projection synthesis v12 Sections 2 and 8; Cut 16 decision 8.
+
+- LTB-0303, test-history-continuity.R: carry_test_state windows are one economic chain equal to one run
+
+## LCL-0298 (review; maintainer)
+
+Runs, sweeps, explicit precompute, promotion, run and sweep windows and pulse inspection retain data-start feature and mark values while scoring from their own start; promoted availability pins the stale mark's age and source, ledger reconstruction pins the same equity value, walk-forward pins feature history, and one substrate serves a walk-forward session
+Source: Cut 16 LDG-3064; historical projection synthesis v12 Section 2.
+
+- LTB-0304, test-history-continuity.R: scoring starts retain data-start feature and mark values
+
+## LCL-0299 (review; maintainer)
+
+Rolling and anchored calendar-month folds anchored on 2019-12-31 derive every boundary from the anchor and clamp to month end, with no day drift and no pulse gap across twelve folds
+Source: Cut 16 LDG-3064; historical projection synthesis v12 Section 8 and Section 10 item 11.
+
+- LTB-0305, test-history-continuity.R: calendar-month folds derive every boundary from the anchor
+
+## LCL-0301 (review; maintainer)
+
+Indicator definitions carry exact bounded or history-dependent declarations: built-ins and registered TTR forms take package catalogue rows keyed by function, output and algorithm-changing argument; contradictions and invalid declarations refuse with classed conditions; undeclared custom and unregistered TTR forms are disclosed as history-dependent; required-field admission tests only declared fields and names each blocking field; and every catalogue row is certified on hostile fixtures
+Source: Cut 16 LDG-3065; historical projection synthesis v12 Section 6.
+
+- LTB-0307, test-indicator-history.R: indicator history declarations are exact and refuse contradictions
+- LTB-0308, test-indicator-history.R: catalogue rows are certified on hostile fixtures
+
+## LCL-0302 (review; maintainer)
+
+Rule-4 availability-aware feature identity and the stored availability config bind history class, gap behavior, required fields, input-carry family, tolerance, requires_bars, stable_after, TTR version and algorithm arguments while display-only declaration provenance and labels do not, dense fingerprints stay unchanged, and the final rule-4 feature and config golden fixtures are pinned
+Source: Cut 16 LDG-3065; historical projection synthesis v12 Section 9.
+
+- LTB-0309, test-indicator-history.R: rule-4 feature identity binds every history declaration
+
+## LCL-0303 (review; maintainer)
+
+Bounded indicators use their last requires_bars expected sessions and history-dependent indicators run once per treated segment and restart after a gap, across built-in, TTR single-output, TTR multi-output, algorithm-variant and custom fn, series_fn and paired definitions, with default carry, explicit no-carry, carry expiry, required-field admission, return-family exclusion, inactive-interval prints and late-known lifetime facts
+Source: Cut 16 LDG-3066; historical projection synthesis v12 Sections 4-7.
+
+- LTB-0310, test-indicator-history-calculation.R: bounded and history-dependent indicators compute over treated segments
+- LTB-0313, test-indicator-history-calculation.R: features use the lifetime mask knowable at each pulse
+
+## LCL-0304 (review; maintainer)
+
+Feature evidence keeps raw missingness, input carry, required-field admission and its blocking field, readiness, calculation validity, output carry with source age, exclusion reasons and carried-input share as separate, independently observable planes
+Source: Cut 16 LDG-3066; historical projection synthesis v12 Sections 5, 6 and 10 group 6.
+
+- LTB-0311, test-indicator-history-calculation.R: input carry, calculation, readiness and output carry are separate planes
+
+## LCL-0305 (review; maintainer)
+
+Feature values reach strategies byte-identically through a public run, a sequential sweep and a two-worker sweep, and a custom bounded mismatch refuses with the same class on each route before a candidate runs
+Source: Cut 16 LDG-3066; historical projection synthesis v12 Sections 7 and 10.
+
+- LTB-0312, test-indicator-history-calculation.R: feature bytes and failure classes match across run, sweep and workers
+
+## LCL-0306 (review; maintainer)
+
+A custom definition declaring input_carry = excluded never consumes a policy-carried price while its undeclared twin does; the undeclared default is disclosed; the declaration enters rule-4 feature identity but not the dense fingerprint; and declaring a family on a built-in or registered TTR row refuses before execution
+Source: Cut 16 LDG-3065 and LDG-3066; Cut 16 decision (13), 2026-10-18.
+
+- LTB-0314, test-indicator-history-calculation.R: a custom input_carry declaration excludes carried prices
+
+## LCL-0307 (review; maintainer)
+
+Availability-aware feature preparation refuses a definition whose value at a sampled position changes when recomputed from the history ending there, for series_fn and fn-only definitions, before any run strategy call, sweep candidate or precompute payload; fn-only bounded definitions receive exactly requires_bars rows; valid custom, built-in and series_fn definitions pass unchanged; sweep and precompute refusals write nothing and a durable run refusal is recorded FAILED with no ledger or equity row (Cut 16 decision 18)
+Source: Cut 16 LDG-3067; v12 Section 6 causality and Section 10 test 8.
+
+- LTB-0315, test-indicator-causality.R: sampled prefix invariance refuses look-ahead before side effects
+
+## LCL-0308 (review; maintainer)
+
+The causality checker probes one instrument per concrete definition, including built-ins and catalogue rows, at no more than four fixed deterministic positions (first, last and two interior thirds of the calculated cells with later history), so its prefix recomputations do not grow with history length or instrument count, and the probe is the instrument with the most calculated cells
+Source: Cut 16 LDG-3067; v12 Section 6 (causality checks may not turn into quadratic all-prefix validation).
+
+- LTB-0316, test-indicator-causality.R: the causality checker samples a fixed bounded set of positions
+
+## LCL-0309 (review; maintainer)
+
+A custom bounded definition supplying fn and series_fn is refuted at the sampled positions, exactly unless a fingerprinted nonzero tolerance is declared, naming the definition, instrument and session; a history-dependent pair is not refuted; built-ins and catalogue rows never call fn for runtime refutation
+Source: Cut 16 LDG-3067; v12 Section 6 window-versus-prefix refutation.
+
+- LTB-0317, test-indicator-causality.R: custom bounded fn/series_fn pairs are refuted at the sampled positions
+
+## LCL-0310 (review; maintainer)
+
+History frames on a feature report the evidence feature preparation produced: input_carried where the cell's own required input was policy-carried (never for an excluded family), output_carried with the source time and age of the carried value, calculated as admission, ready as first-valid readiness and calculation_valid as a ready finite value (close review F2 meanings); the run, sweep and explicit-precompute routes report identical planes
+Source: Cut 16 LDG-3067; maintainer instruction 2026-10-18 (feature evidence fixed in WS43); v12 Section 5 separate planes.
+
+- LTB-0318, test-indicator-causality.R: history frames report the prepared feature carry planes
+
+## LCL-0311 (review; maintainer)
+
+History-frame feature evidence separates every v12 feature state through the retained planes: outside_calculation, required_input_missing (also beyond the carry horizon without output carry), carried_input_excluded for return and volatility rows, not_ready for warm-up and re-warming, output_carried with source and age, and output_carry_expired; calculated is admission, ready is first-valid readiness, calculation_valid a ready finite value; a ready cell whose calculation is not finite reads calculation_non_finite (Cut 16 decision 21); the internal per-instrument reader reports the same columns cell for cell when no lifetime or terminal fact is learned after the column it changes (later-known facts follow LTB-0313: each pulse keeps the answer knowable at it); input carry is limited to the definition's own required fields
+Source: WS43 close review 43 F2 and F6; v12 Sections 5-6; Cut 16 decision (4).
+
+- LTB-0319, test-indicator-evidence.R: frame feature evidence separates every v12 feature state
+
+## LCL-0312 (review; maintainer)
+
+Feature input carry never crosses a terminal interval, even after a relisting, and a terminal interval ends bounded windows and segments: after every relisting, not only the first, a bounded or history-dependent definition restarts and is ready only after its rows from the relisting; the internal reader's carried-input window counts follow the same rule
+Source: WS43 close review 43 F4; Cut 16 decision (20); WS41 sticky terminal barrier.
+
+- LTB-0320, test-indicator-evidence.R: a terminal interval ends feature carry and bounded windows
+
+## LCL-0313 (review; maintainer)
+
+A custom indicator whose id matches a built-in pattern (sma_<n>, return_1) runs its own function in dense and availability-aware public runs and is never replaced by the built-in; the built-ins under the same ids still compute their own values; in a default session and in either call order (built-in and custom sma_3), with runs, sweeps and two-worker sweeps never writing the session indicator registry and an explicit user registration of sma_200 left unchanged by a run; two different definitions under one id in one experiment refuse; a stored fingerprint matching neither the built-in nor a resolvable indicator refuses with ledgr_run_hash_mismatch, and a reopened config without the carried indicators whose stored fingerprint differs from the registered definition refuses with ledgr_run_hash_mismatch
+Source: WS43 close review 43 F3; Cut 16 decision (19).
+
+- LTB-0321, test-indicator-dispatch.R: a custom indicator with a built-in id runs its own function in both modes
+
+## LCL-0314 (review; maintainer)
+
+used_before_window is TRUE when any returned feature value used history before the returned window: an output-carried value whose source precedes the window, a value computed from a carried input whose source precedes the window, a bounded window that spans a lifetime-inactive interval, and a bounded value with stable_after > requires_bars whose segment readiness began before the window; it is FALSE when every value's dependency lies inside the window
+Source: WS43 re-review 1 R2; contracts.md Inspection (used_before_window).
+
+- LTB-0322, test-indicator-evidence.R: used_before_window reports every returned value that used earlier history
+
+## LCL-0321 (fast; maintainer)
+
+Every execution-mode switch site in R/ (availability_active, availability$active, clock_kind, $clock_kind, the availability-active and execution-clock helpers, is.null(history_substrate) or is.null(availability_provider), and function-local aliases of them) matches the committed census record, so adding or removing a branch is visible in review
+Source: Cut 16 LDG-3074; Cut 16 decision (17); macro plan Execution-core consolidation.
+
+- LTB-0331, test-codebase-contracts.R: execution-mode branches match the committed census record
+
+## LCL-0322 (fast; maintainer)
+
+The history substrate holds no diagonal expected, halted, missing-bar or inactive-print plane, no gap_type or is_synthetic bar plane, no unread families, universe_rule or valuation_policy field and one session calendar, and stores no membership or trading-status segments (only their per-instrument counts) and none of the five compilers that built them (Cut 16 decision 22); the fold keeps no per-pulse bar packet: it reads the prepared bar planes by index and feeds the flat current-pulse columns without a frame; the provider has no bar-history closure; candidate tasks and the staged invariant carry no precomputed_features object; readers that need only the session calendar compile no provider
+Source: Cut 16 LDG-3075; Cut 16 decision (17); history_representation_map.md Section 3.
+
+- LTB-0332, test-history-substrate.R: removed history representations stay removed
+
+## LCL-0323 (fast; maintainer)
+
+The 48-row indicator history catalogue is built at most once per R session; built-in and TTR constructors look their row up by source, family, output and variant in the cached catalogue, and an ambiguous or unknown key has no row
+Source: Cut 16 LDG-3077; Workstream 43 acceptance route (2026-10-19).
+
+- LTB-0333, test-indicator-history.R: the indicator history catalogue is built once per session
+
+## LCL-0324 (review; maintainer)
+
+The fact compilers that remain under every LDG-3075 segment option agree with their canonical resolvers on random families: the per-instrument (L-2) and sparse (L-3) two-clock lifetime compilers and the terminal compiler (T-1) against ledgr_history_lifetime_resolve_applicable() at every observation and at cutoffs on, between and after sessions; the provider plan's diagonal lifetime state, terminal label and winner (L-4) and status (S-3) against the canonical lifetime and status rules; and the prepared membership cursor (M-2) against ledgr_membership_resolve_prepared() for complete, incomplete and lagged headers mixed with interval rows, read forward, backward and shuffled
+Source: Cut 16 LDG-3076; history_representation_map.md Section 2 (fast-path rule).
+
+- LTB-0334, test-history-substrate.R: surviving fact compilers match the canonical resolvers on random families
+
+## LCL-0325 (review; maintainer)
+
+Membership and trading-status segment counts derived without stored segments equal, per instrument, the fact counts, segment counts, ratios and limits the BASE b9d098c8 compilers stored, for complete, incomplete, mixed, interval-only and lagged membership families and for one-fact and multi-fact status families; a declared segment_limit breach refuses with the same condition class, message and fields; a whole substrate refuses with the same first family and instrument; and literal one-fact and multi-fact status families pin their counts and default limits max(4 * facts, 16). Same-clock membership is compared with the canonical resolver by LTB-0337 under Cut 16 decision (24).
+Source: Cut 16 decision (22); LDG-3075; LDG-3076.
+
+- LTB-0335, test-history-substrate.R: counted membership and status segments refuse exactly as the stored compilers did
+
+## LCL-0326 (review; maintainer)
+
+A snapshot whose membership, trading-status or lifetime facts include one with no knowledge time is refused with ledgr_fact_knowledge_missing (naming the family) by ledgr_run, ledgr_sweep, ledgr_precompute_features, ledgr_walk_forward and experiment-derived ledgr_pulse_snapshot, and no run, ledger event, sweep or walk-forward session row is written
+Source: Cut 16 decision (23); WS46 close review F1.
+
+- LTB-0336, test-history-substrate.R: facts without a knowledge time are refused before any side effect
+
+## LCL-0327 (review; maintainer)
+
+Membership segment counts equal the canonical two-clock count for every shape, including same-clock families whose facts take effect between the same two sessions; a literal family the removed same-clock counter undercounted (3 and 2) counts 4 and 3 and is refused at limit 3 with a literal message; a literal tie family (a complete and an incomplete set with identical clocks between two sessions) counts 2 per instrument and runs at limit 2; a literal family of four complete sets sharing one knowledge time counts 4 per instrument, runs at limit 4 and is refused at limit 3
+Source: Cut 16 decision (24); WS46 close review F3.
+
+- LTB-0337, test-history-substrate.R: every membership shape is counted canonically
+
+## LCL-0341 (review; maintainer)
+
+Trading-status correction lineage gives exactly the literal supersession ancestry on randomized forests, refuses every closed chain, returns the trivial numbering without supersession, and is built once per family: once for a corrected family at construction or at civil resolution, never for a family without supersession
+Source: Cut 16 LDG-3073 (WS45 item 1); Cut 16 antipattern review finding 11.
+
+- LTB-0351, test-fact-pipeline-followups.R: correction lineage is built once per family and read by index
+
+## LCL-0342 (review; maintainer)
+
+With supersession present, the tied-source conflict validator refuses exactly when two rows of one instrument, source and precedence assert different statuses over overlapping half-open intervals without either superseding the other
+Source: Cut 16 LDG-3073 (WS45 item 1); optimization coding style shape 6.
+
+- LTB-0352, test-fact-pipeline-followups.R: tied-source conflicts with corrections equal a pairwise ancestry oracle
+
+## LCL-0343 (review; maintainer)
+
+Civil resolution formats each declared session instant once and writes each session's venue, calendar, zone and instant evidence once, so no timestamp format or evidence write grows with fact rows, and the stored evidence bytes are unchanged
+Source: Cut 16 LDG-3073 (WS45 item 2); Cut 16 antipattern review finding 12.
+
+- LTB-0353, test-fact-pipeline-followups.R: civil resolution formats and encodes each session once
+
+## LCL-0344 (review; maintainer)
+
+A fact family edited after construction is refused identically whether or not the bundle holds civil evidence: an edited exact family is refused by bundle validation with or without a civil family beside it, an edited family awaiting civil resolution is refused when bundled, and an edited sessions family is refused before a Date family resolves against it (close review 45 F2)
+Source: Cut 16 LDG-3073 (WS45 item 3); Cut 16 antipattern review finding 13.
+
+- LTB-0354, test-fact-pipeline-followups.R: an edited family is refused whatever else the bundle holds
+
+## LCL-0345 (review; maintainer)
+
+Mixed Date and POSIXct clocks are validated on resolved instants: a Date entitlement whose session close follows a same-day POSIXct effective time refuses (the former false accept), a POSIXct entitlement before a same-day Date effective close is accepted (the former false refusal), and a Date interval end resolves to its session open before it is compared with a POSIXct start
+Source: Cut 16 LDG-3073 (WS45 item 4); Cut 16 antipattern review finding 15.
+
+- LTB-0355, test-fact-pipeline-followups.R: mixed Date and POSIXct clocks are validated on resolved instants
+
+## LCL-0346 (review; maintainer)
+
+One known-when-effective rule: a corporate-action row with an event clock and no knowledge clock is known when its event (effective, else entitlement) becomes effective; a Date event is known at its declared session open and stays effective at its close; a POSIXct event is known at its instant; a supplied knowledge time is never replaced; the sealed row keeps those instants and a run posts the cash on the entitlement session without a late arrival
+Source: Cut 16 LDG-3073 (WS45 item 5); Cut 16 decisions (11), (12) and (27).
+
+- LTB-0356, test-fact-pipeline-followups.R: one known-when-effective rule follows decisions 11 and 27
+
+## LCL-0347 (review; maintainer)
+
+A complete cash_acquisition, stock_acquisition, mixed_acquisition or spin_off row with an effective clock and no entitlement clock refuses with ledgr_corporate_action_entitlement_missing at the pulse it would act on, carrying its fact, instrument, subtype, effective and knowledge clocks, in a single availability run, in the carried walk-forward chain (including a row effective in one window and known in the next) and in a dense run, and posts no disposition
+Source: Cut 16 LDG-3073; Cut 16 decision (28).
+
+- LTB-0357, test-fact-pipeline-followups.R: an effective-only disposition or quantity effect refuses (decision 28)
+
+## LCL-0348 (review; maintainer)
+
+Under knowledge = assume_effective, membership intervals, membership snapshots, trading status and lifetime keep a supplied POSIXct knowledge time beside a Date effective time, with no knowledge civil label, and fill only a missing knowledge time from the effective time, which then resolves to the effective session's open
+Source: Cut 16 LDG-3073; Cut 16 decision (32).
+
+- LTB-0358, test-fact-pipeline-followups.R: assume_effective fills only missing knowledge times (decision 32)
+
+## LCL-0349 (review; maintainer)
+
+A complete ordinary_cash_dividend row with an effective clock and no entitlement clock refuses with ledgr_corporate_action_entitlement_missing in a single availability run, in the carried walk-forward chain when its effective and knowledge clocks fall in different windows, and in a dense run
+Source: Cut 16 LDG-3073; Cut 16 decisions (33) and (35).
+
+- LTB-0359, test-fact-pipeline-followups.R: an effective-only cash dividend refuses in every mode (decisions 33, 35)
+
+## LCL-0350 (review; maintainer)
+
+Membership-snapshot headers are ordered by resolved effective and knowledge times after civil resolution: a set with an assumed POSIXct knowledge time precedes a set whose Date knowledge resolves to the later session open, whatever the input order
+Source: Cut 16 LDG-3073 item 4; Cut 16 decision (34); close review 45 F1.
+
+- LTB-0360, test-fact-pipeline-followups.R: snapshot headers follow resolved knowledge times (decision 34)
+
+## LCL-0361 (review; maintainer)
+
+ledgr_strategy_preflight(), a best-effort static check (decision 30), classifies as tier_3, with a reason naming the access, a strategy that: extracts a literal private context field name with $, @, [[ or [ on any object (ctx$.history, an aliased context, ctx@.notes, ctx$.notes written); names a future-bearing carrier anywhere, as a string (getElement, .subset2, mget, a name in a variable) or as a symbol, including inside quote(), bquote() and substitute() (do.call(with, ...), do.call(evalq, ...)); names a non-exported ledgr object as a symbol (also quoted; not as the member after $ or @ and not a name the body binds itself) or as ledgr:::name; uses an environment-reaching function (environment(), parent.frame(), sys.function(), asNamespace(), getNamespace(), getFromNamespace(), getAnywhere(), get0(), mget(), body<-, formals<-, as.function(), unserialize() and rlang equivalents such as ns_env(), fn_env() and fn_body<-), whether called (also attached), qualified, assigned through with or without a package prefix (base::body(f) <-, base::formals(f) <-, rlang::fn_body(f) <-), passed as a value, extracted and called (baseenv()$environment(...), [[ 'environment' ]](...)) or named as a string or member in a functional's function slot (lapply, sapply, Map, match.fun, do.call); or calls substitute() with an environment or list or bquote() with where, by name or position. ledgr_run(), ledgr_sweep() and ledgr_walk_forward() refuse such a strategy with ledgr_strategy_tier3 and leave every store table's row count unchanged. Public reads, the history API, a qualified exported ledgr helper, a strategy's own dot-prefixed data (list $.fitted, data frame .pred, lm $.fitted), strings naming pulse-local private fields (.notes, .positions) an ordinary field, column or label called environment (also as data handed to tapply, sapply, lapply or mapply outside the function slot), the strategy's own names equal to ledgr internals (config_hash, res$config_hash, compute_sharpe_ratio, snapshot_state) and bquote() splicing without an environment stay tier_1 as at BASE, a package-qualified call stays tier_2, and the private field list covers every dot-prefixed field the package places on a context
+Source: Cut 16 LDG-3072; WS42 close review F4; close review 44a F1 and F2; re-review 1 R1-R3; re-review 2 S1-S4; Cut 16 decision (30).
+
+- LTB-0371, test-strategy-private-context.R: strategy preflight refuses private context internals before any side effect
+
+## LCL-0381 (fast; maintainer)
+
+The prepared membership plan keeps only the columns its cursor and attached resolver read (instrument_id and fact_id in set rows, set_id in headers, fact_id in intervals) and still answers members and winners for complete, incomplete and interval rows; the history-read memo keeps one last-barrier plane per mask (base and each late overlay), added on the first bar-field read, and every per-field entry holds only its source plane; each mask's own barrier decides barrier reasons, so a gap after a late-known inactive session reads as a lifetime restart after the fact is known and as leading missingness before
+Source: Cut 16 LDG-3078; Cut 16 decision (25); cut16_architecture_audit.md F03 and F04.
+
+- LTB-0391, test-proof-baseline-trims.R: unread membership columns and per-field barrier copies stay removed
+
+## LCL-0382 (fast; maintainer)
+
+The canonical carry rule is one calculation, ledgr_history_input_carry_calculation(), returning only the treated value, the input-carried flag and the positions its manifestation needs; ledgr_history_input_carry() manifests evidence from it; feature preparation never calls the manifestation when output carry is off; and carry disclosure survives on the production evidence path (a level definition flags the carried input, a return definition reports carried_input_excluded)
+Source: Cut 16 LDG-3079; Cut 16 decision (25); cut16_architecture_audit.md F02.
+
+- LTB-0392, test-proof-baseline-trims.R: feature inputs take the narrow carry calculation and keep carry disclosure
+
+## LCL-0383 (review; maintainer)
+
+A fresh ledgr_sweep() and an experiment-derived ledgr_pulse_snapshot() hold the runtime projection and no feature payload in their own frame once the projection is built, and a fresh sweep that stages two or more workers collects garbage once right after the release, before staging, while a sequential fresh sweep runs no collection (Cut 16 decision 26 as amended after close review 47 F1)
+Source: Cut 16 LDG-3078; Cut 16 decision (25); cut16_architecture_audit.md F01.
+
+- LTB-0393, test-proof-baseline-trims.R: a fresh sweep and a pulse inspection release the feature payload
+
+## LCL-0396 (review; maintainer)
+
+For an availability-aware run, print() shows the valuation horizon as 'valuation stale-mark horizon N sessions (default|declared)' on the Point in time line and a History policy line with price carry, output carry and segment limit each marked default or declared; summary() shows 'Stale-mark horizon' in the valuation evidence and a History Policy section; ledgr_experiment_plan() prints Valuation and History lines and adds history.price_carry, history.output_carry and history.segment_limit rows with default flags to its assumptions; print() of the experiment shows both beside the price basis; a dense run, experiment and plan show no history policy
+Source: Cut 16 LDG-3081.
+
+- LTB-0406, test-history-policy-disclosure.R: results, plans and experiments name the stale-mark horizon and disclose the history policy
+
+## LCL-0397 (review; maintainer)
+
+ledgr_history_info() returns a ledgr_history_info list with the result's source, cutoff, data and window starts, requested and available lookback, selector, recorded sample and panel requirements, readiness, layout, used_before_window, included and excluded instrument IDs, the selection table as a tibble, policy identity and snapshot hash, after the same structural consistency check as ledgr_history_matrix(); print() of a ledgr_history names it in a footer; ledgr_align_weights(solution, history) turns an unnamed vector (matrix column order), a named vector in any order or a one-column or one-row matrix into ledgr_weights named by the included instruments and refuses a wrong length, wrong or duplicated names, a wider matrix or non-numeric input with ledgr_weight_alignment_mismatch, matching three cyclically named weights by name; excluded_ids lists only requested instruments (an inadmissible instrument the admissible selector did not request is not listed); ledgr_passed_warmup() accepts structurally intact history frames and matrices, registered ledgr transformations drop provenance, and attribute-preserving transformations are not authenticated; a strategy using all three is tier_1 and its weights reach ledgr_target_rebalance()
+Source: Cut 16 LDG-3071 (API items added 2026-10-20).
+
+- LTB-0407, test-history-api-bridge.R: history results expose requirements, align weights and share readiness
+
+## LCL-0398 (review; maintainer)
+
+Every v12 Section 10 item named in Cut 16 evidence_owners (1-17, 18a, 18b) appears once with one primary owner that exists in tickets.yml; its contributing and routed owners match the expected map; every detecting block the map assigns to a primary, contributing or integration owner is cited in that ticket's evidence, registered in claims.yml and defined by exactly one [LTB] test block; items whose owner has not closed (14 LDG-3070, 17 LDG-3069, 18b routed to WS7 and recorded by LDG-3071) are pending only while that owner is open
+Source: Cut 16 LDG-3068; Cut 16 evidence_owners.
+
+- LTB-0408, test-history-integrated-proof.R: the Cut 16 evidence-owner map resolves to registered detecting blocks
+
+## LCL-0399 (review; maintainer)
+
+On a fixture whose lifetime-inactive interval (sessions 5-6) becomes known at session 7, history reads match a hand oracle: before knowledge every session is expected, a missing close carries (43, age 1), and SMA(2) reads NA, 42, 43, 46.5, 52.5, 58; from session 7 the interval's prints stay readable as inactive_interval_print with barrier lifetime_inactive and are never valid, earlier expected cells keep their values, and SMA(2) at session 7 spans the interval to session 4 (59) and is 72 at session 8; scalar and vector reads agree; with input carry disabled the missing close is raw_missing, the SMA reads NA, 42, NA, NA, 52.5, 58 and 59 at session 7; with output carry alone only the session whose own input is missing is filled (42, age 1); the session-6 results are byte-identical after later reads; and feature history is a vintage view (Cut 16 decision 29): after knowledge the interval's feature cells keep their at-pulse values (52.5, 58) and evidence (expected, valid, every plane identical to the session-6 read) while bar history restates them as inactive prints.
+Source: Cut 16 LDG-3068; v12 Section 10 item 15; Cut 16 decision (29).
+
+- LTB-0409, test-history-integrated-proof.R: a late-known lifetime fact changes later reads only, against a hand oracle
+
+## LCL-0400 (review; maintainer)
+
+At sessions 6, 7 and 8 of the late-known lifetime fixture, ledgr_run(), ledgr_sweep(), ledgr_sweep() with an explicit ledgr_precompute_features() payload, the test windows of a two-fold carried ledgr_walk_forward() and experiment-derived ledgr_pulse_snapshot() each return the hand-oracle close history, SMA(2) frame values, matrix with ISO row and instrument column names, scalar ctx$feature(), ctx$vec$feature() and current close
+Source: Cut 16 LDG-3068; v12 Section 10 items 2, 9 and 15.
+
+- LTB-0410, test-history-integrated-proof.R: every entry point and read surface agrees with the hand oracle at one cutoff
+
+## LCL-0401 (review; maintainer)
+
+Under split_adjusted, a cash dividend entitled before a 2:1 split is credited as gross_cash_per_parent_unit times the held split-adjusted quantity, with nothing converted at the split: 0.50 per adjusted share on 10 shares posts 5 at its entitlement session and cash stays 1005 with no fill or position change across the split; the same dividend supplied as 1.00 per as-traded share posts 10, twice the economic amount
+Source: Cut 16 LDG-3068 (added 2026-10-20).
+
+- LTB-0411, test-history-integrated-proof.R: a cash dividend is credited per split-adjusted share across a split
+
+## LCL-0402 (review; maintainer)
+
+No package or test source names the deleted test-only sweep feature-matrix helper and the namespace does not define it; the three direct-fold fixtures in test-sweep.R take their projection from ledgr_sweep_test_precomputed(), which calls ledgr_precompute_features()
+Source: Cut 16 LDG-3068; v12 Section 10 item 18a (owner LDG-3067).
+
+- LTB-0412, test-history-integrated-proof.R: the test-only sweep feature matrix stays deleted and sweeps use the production substrate
+
+## LCL-0403 (review; maintainer)
+
+On a fixture with an inactive interval learned at a session open, a delisting learned exactly at a pulse instant and a later relisting, feature history read at the last cutoff keeps every cell as computed at its own pulse (values NA, 40, 42, 45, 45, 52, 57, NA, NA, NA, 85, 95, the at-pulse expected mask, reasons and a sticky terminal barrier from the knowledge pulse on), each cell equal to the cell read at its own pulse, while bar history is restated with the cutoff's knowledge; and a three-session read whose last bounded value (59) used a session before the window reports used_before_window under each cell's own mask
+Source: Cut 16 LDG-3068; Cut 16 decision (29); close review 44a F5.
+
+- LTB-0413, test-history-integrated-proof.R: vintage feature evidence follows each pulse's knowledge at a pulse-instant fact, a relisting and the bounded reach
+
+## LCL-0404 (review; maintainer)
+
+The causal-history article executes every chunk (no eval opt-out or error passthrough); its first shown chunk opens an existing snapshot and completes a run before any shown chunk ingests facts or builds a snapshot; the default read precedes the explicit decision-axis and drop-instruments choices; it teaches the long layout, the matrix adapter, ledgr_history_info(), structural sufficiency, indicator history classes, carry evidence with carried_input_share, return features instead of differenced closes, the vintage feature view, walk-forward, finite lookback and preflight; its portfolio chunk reads history once and reaches ledgr_target_rebalance() through ledgr_align_weights() with keep, without colnames(), rownames(), any names( or dimnames( use, setNames(), ts_utc handling or a second reader, checked on whitespace-stripped code; the late-fact chunk reads both restated bars and vintage features after the fact is known, and its rendered output shows inactive-interval prints for the bars and the at-pulse values 52.5 and 58.0 for the features; the walk-forward chunk reads history from the strategy context inside the test runs, and its rendered first fills show each test window read more sessions than a window holds, the later window more; the rendered keep comparison shows the held DEMO_04 kept at the 9 January gap with keep and sold on 10 January without it; the rendered article holds the other executed outputs; and the history help pages link it with a browser-free path
+Source: Cut 16 LDG-3071 (teaching items; decisions 17, 29 and 30; close review 44a N4).
+
+- LTB-0414, test-history-teaching.R: the causal-history article teaches the history flow with executed output
+
+## LCL-0405 (review; maintainer)
+
+Every contracts.md receiver anchor named in the v12 receiver map resolves, no contracts.md receiver still carries an Accepted change pending link to the point-in-time historical projection or recursive-indicator rows, no contracts.md sentence states snapshot hash rule 3, identity rule 3 or schema 120/121 as current, the two decisions bridge rows remain until release closeout and the three RFC redirect anchors resolve
+Source: Cut 16 LDG-3071; v12 Section 12 receiver map.
+
+- LTB-0415, test-history-teaching.R: Cut 16 contract receivers are present tense and no v12 pending link remains
+
+## LCL-0406 (review; maintainer)
+
+At the Cut 16 close every owner named in the Cut 16 evidence_owners map exists and is complete, item 18b is the only routed item and its WS7 consumer-proof entry is in macro_plan.md, no contracts.md receiver carries a v12 pending back-link, no contracts.md sentence states snapshot hash rule 3, identity rule 3 or schema 120/121 as current, and every numbered Cut 16 decision has exactly one row in cut16_decision_reconciliation.md whose contracts.md anchors resolve (at least one when the status is stated or fixed here, otherwise a routed owner) and whose cited blocks are registered and defined once
+Source: Cut 16 LDG-3071 (decision reconciliation and cut close; maintainer approval 2026-10-22).
+
+- LTB-0416, test-history-teaching.R: Cut 16 closes with every evidence owner, receiver and decision reconciled
+
+## LCL-0407 (review; maintainer)
+
+ledgr_align_weights() takes the solver output as its first argument (formals solution, history), so solution |> ledgr_align_weights(history) and a by-name call return the same ledgr_weights with origin ledgr_align_weights; named weights with an empty or NA name, including a one-row matrix with an empty column name, refuse with ledgr_weight_alignment_mismatch, which is also ledgr_invalid_args; a missing or non-finite weight (NA, NaN, Inf, -Inf) in an otherwise aligned solution refuses with ledgr_invalid_strategy_type through ledgr_weights() and never with the alignment class; a three-dimensional array and a character vector whose length matches the included instruments refuse with ledgr_weight_alignment_mismatch, and a non-numeric solution with a stale history refuses with ledgr_invalid_history_result because the history is validated first
+Source: Cut 16 LDG-3071 (ledgr_align_weights rename, maintainer scope change 2026-10-22).
+
+- LTB-0417, test-history-api-bridge.R: ledgr_align_weights takes the solution first and refuses missing names and non-finite weights by their own classes
+
+## LCL-0408 (review; maintainer)
+
+The superseded bridge name, and so its mismatch class, is not defined or exported in the ledgr namespace and does not appear in NAMESPACE, man/, R/, vignettes/, _pkgdown.yml, NEWS.md or inst/design/contracts.md; no help page for it exists; ledgr_align_weights is exported and the scan finds it in NAMESPACE and ledgr_weight_alignment_mismatch in contracts.md
+Source: Cut 16 LDG-3071 (ledgr_align_weights rename, maintainer scope change 2026-10-22).
+
+- LTB-0418, test-history-api-bridge.R: the superseded weights bridge name is absent from every current surface
+
+## LCL-0421 (review; maintainer)
+
+On a weekday fixture whose data start is Wednesday 13 January 2021, the scheduled minimum-variance article strategy waits for true boundaries, decides exactly on 2021-02-01, 2021-03-01 and 2021-04-01, records three rebalanced reasons only on those decisions, records every other pulse as a scheduled skip without invoking the callback, fills only on 2021-02-02, 2021-03-02 and 2021-04-02, and preserves the three sparse reasons after reopen
+Source: Cut 19 LDG-3104; maintainer teaching amendment 2026-10-25.
+
+- LTB-0431, test-minimum-variance-proof.R: the strategy acts on month starts and writes sparse decision reasons
+
+## LCL-0423 (review; maintainer)
+
+Without input carry, missing DDD sessions make its ten-session daily-return window incomplete; the article's one return-matrix read excludes DDD, retains AAA, BBB and CCC and assigns zero to the flat omitted instrument while producing positive targets for the admitted sample
+Source: Cut 19 LDG-3104; maintainer teaching amendment 2026-10-25.
+
+- LTB-0433, test-minimum-variance-proof.R: incomplete return windows are excluded and receive zero targets
+
+## LCL-0425 (review; maintainer)
+
+On a fixture where CCC moves as three times AAA's return plus a small term, the unconstrained minimum-variance weight of CCC is negative; the independently enumerated long-only solution gives CCC zero weight, sums to one and matches the strategy's targets within one share, while clipping and renormalizing the unconstrained solution gives targets more than one share away
+Source: Cut 17 LDG-3083; Cut 17 decision (2).
+
+- LTB-0435, test-minimum-variance-proof.R: the article solves the constrained long-only minimum
+
+## LCL-0426 (review; maintainer)
+
+Before the matrix has a complete sample the article strategy returns the exact hold vector with insufficient_sample; a declared one-instrument minimum solves without the base-R diag scalar-dimension footgun; and the shown code does not catch optimizer errors and explicitly stops if the optimizer returns non-finite, materially negative or non-unit weights
+Source: Cut 19 LDG-3104; maintainer teaching amendment 2026-10-25.
+
+- LTB-0436, test-minimum-variance-proof.R: sample insufficiency holds and genuine optimizer errors are not swallowed
+
+## LCL-0427 (review; maintainer)
+
+The minimum-variance article teaches one identified return matrix, ledgr_passed_warmup(), ordinary R covariance and quadprog solving, ledgr_align_weights(), ledgr_target_rebalance() and a structured result with only insufficient_sample or rebalanced; the shown strategy has four visible choices, no ledgr_history_info() call, carry screen, kept-exclusion branch, manual ID plumbing, second estimator read or swallowed optimizer error; the rendered output and horizon routing remain current
+Source: Cut 19 LDG-3104; maintainer teaching amendment 2026-10-25.
+
+- LTB-0437, test-minimum-variance-proof.R: the article teaches one focused causal optimization path
+
+## LCL-0428 (review; maintainer)
+
+Runs stopped because a holding never had a mark, exceeded a refusing stale horizon or became terminal without a permissible mark print and summarize one exact STOPPED headline with the typed reason and no CURRENT, STALE or FROZEN headline; ledgr_valuation_summary records the same reason and instrument; a clean run retains the CURRENT headline
+Source: Cut 17 LDG-3090; moved from the minimum-variance proof during the 2026-10-25 teaching amendment.
+
+- LTB-0438, test-terminal-reporting.R: stopped valuation headlines replace ordinary mark headlines
+
+## LCL-0430 (review; maintainer)
+
+DDD leaves the point-in-time membership universe effective 15 February; after being bought on 2 February it is sold in full at the open after the 1 March solved decision and is not bought again
+Source: Cut 17 decision (19); Cut 19 LDG-3104; maintainer teaching amendment 2026-10-25.
+
+- LTB-0440, test-minimum-variance-proof.R: a held index leaver is sold on the next solved decision
+
+## LCL-0441 (fast; maintainer)
+
+A refused (complete = FALSE) corporate-action fact whose parent the run held at entitlement is counted under its sealed reason in refusal_counts with its absolute entitled quantity in refusal_entitled_quantity, counts in unsupported_facts and makes corporate_action_fidelity read unsupported under the research preset, in an availability-aware and a dense run; nothing posts for it; sealed_refusal_counts counts every sealed refused fact; print() shows both counts
+Source: Cut 17 LDG-3089, decision 12, ledgr-research LFB-014.
+
+- LTB-0451, test-corporate-action-refused-facts.R: a held refused dividend is counted and reads unsupported (LFB-014)
+
+## LCL-0442 (fast; maintainer)
+
+Under unsupported_quantity = "refuse" a held refused fact that is the fixture's only held corporate-action fact stops both a declared-session and fixed-basket run INCOMPLETE with corporate_action_quantity_refused; the unsupported_quantity identities read v002
+Source: Cut 17 LDG-3089, decision 12 as confirmed at acceptance (N1).
+
+- LTB-0452, test-corporate-action-refused-facts.R: the strict preset refuses a held refused fact in each mode's existing form
+
+## LCL-0443 (review; maintainer)
+
+An unheld refused fact reads 1 in sealed_refusal_counts and 0 in refusal_counts, printed on its own Sealed refusal reasons line, and changes neither fidelity (none) nor the run outcome under the research or the strict preset
+Source: Cut 17 LDG-3089, cut_review_17_rereview_1.md N2.
+
+- LTB-0453, test-corporate-action-results.R: an unheld refused fact is counted as sealed and changes neither fidelity nor the outcome
+
+## LCL-0444 (fast; maintainer)
+
+A corporate-action row whose knowledge time is filled known-when-effective records knowledge assumed with reason knowledge_assume_effective in its provenance and its family records knowledge = assume_effective in metadata; a row with a supplied knowledge time records evidenced
+Source: Cut 17 LDG-3085, decisions 6 and 13, register D1-F7, ledgr-research LFB-013.
+
+- LTB-0454, test-corporate-action-assumed-knowledge.R: assumed corporate-action knowledge reads assumed and is disclosed
+
+## LCL-0461 (review; maintainer)
+
+A carry_test_state walk-forward whose fold boundary has two pending cash-dividend rows, each with a recorded posting instant, completes DONE; the next window opens with both rows at their bound quantities and posting instants and posts both at the pulse one run uses, equal to one run over the same pulses
+Source: Cut 17 decision (23), LDG-3091.
+
+- LTB-0471, test-carried-pending-postings.R: a walk-forward carries two pending dividend postings across a fold boundary
+
+## LCL-0462 (review; maintainer)
+
+A carried opening accepts several pending posting instants in the ISO8601 UTC form (empty or NA reads as no instant) and refuses one invalid instant among valid ones (another form, a date that does not exist, a time out of range) with ledgr_invalid_opening and ledgr_invalid_config, as it refuses a single invalid instant
+Source: Cut 17 decision (23), LDG-3091.
+
+- LTB-0472, test-carried-pending-postings.R: a carried opening validates many posting instants and refuses an invalid one among them
+
+## LCL-0463 (review; maintainer)
+
+Under unsupported_quantity = "report_only" the summary's unsupported_quantity.report_only choice count equals unsupported_facts, the held facts on the unsupported-quantity route with refused facts included (one held refused fact reads 1; with a held unmodeled fact, 2; or a held spin-off on the composition side, 2), in an availability-aware and a dense run, and prints on the Exercised choices block; under the strict preset both unsupported_quantity choice counts read 0
+Source: Cut 17 decision (23), LDG-3091, LDG-3088 record.
+
+- LTB-0473, test-corporate-action-refused-facts.R: the report_only choice count is the held facts on the unsupported route (LDG-3091)
+
+## LCL-0471 (review; maintainer)
+
+carry_test_state checks the public availability and dense walk-forward axes before any training sweep or store write, refuses gaps, overlap and reverse order, and accepts contiguous and single-fold layouts
+Source: Cut 18 LDG-3092; split from Cut 11 LCL-0204.
+
+- LTB-0481, test-run-continuity-ii.R: public carry_test_state refuses invalid windows before work
+
+## LCL-0472 (review; maintainer)
+
+sealed corporate-action provenance preserves assumed versus evidenced knowledge, and availability-aware results for both membership and fixed-basket universes list and print equity_corporate_actions only when its knowledge was assumption-backed
+Source: Cut 18 LDG-3092; split from Cut 17 LCL-0444.
+
+- LTB-0482, test-corporate-action-assumed-knowledge.R: assumed corporate-action knowledge is disclosed by public results
+
+## LCL-0473 (fast; maintainer)
+
+The two Cut 18 fast-lane claim splits each retain one named cheap fast detector and one named review-profile public integration witness, with both blocks present in their source files
+Source: Cut 18 LDG-3092.
+
+- LTB-0483, test-test-control-plane.R: fast claim splits retain their integration witnesses
+
+## LCL-0474 (fast; maintainer)
+
+Sweep candidate feature rows are grouped once, preserving candidate order, duplicate candidate rows, positional fallback and empty input at three registered scales
+Source: Cut 18 LDG-3093.
+
+- LTB-0484, test-setwise-scale-repairs.R: candidate features are grouped once with exact rows
+
+## LCL-0475 (fast; maintainer)
+
+Run-store equity statistics group the fetched equity table once and preserve first equity, final equity and maximum drawdown for populated and empty runs at three registered scales
+Source: Cut 18 LDG-3093.
+
+- LTB-0485, test-setwise-scale-repairs.R: run equity is grouped once with exact statistics
+
+## LCL-0477 (fast; maintainer)
+
+Corporate-action composition formats all bar and effective POSIXct instants through one vector call, preserving canonical UTC strings and invalid-time refusal at three registered scales
+Source: Cut 18 LDG-3093.
+
+- LTB-0487, test-setwise-scale-repairs.R: composition timestamps use one vector formatter
+
+## LCL-0478 (review; maintainer)
+
+A scalar run explanation opens one run connection and materializes only the requested instrument's decision, execution and matching availability rows, while remaining exact with the established explanation
+Source: Cut 18 LDG-3094.
+
+- LTB-0063, test-availability-parity.R: explanation history is durable read-only evidence
+
+## LCL-0479 (review; maintainer)
+
+The direct causal-history matrix and wide frame are sibling ordinary manifestations of one bounded causal request; both retain structural provenance and compact selection metadata but no cell evidence or transient value seal, while explicit long retains diagnostic evidence; empty shapes, adapters and mutation isolation remain exact
+Source: Cut 19 LDG-3099 and LDG-3105.
+
+- LTB-0488, test-history-api-cleanup.R: direct history matrices share one causal read and keep estimator identity
+
+## LCL-0480 (review; maintainer)
+
+History admission counts finite values in the returned treated plane, including finite input and output carry, records sample and panel requirements once, and ledgr_passed_warmup reads that result without a second value scan; the old sufficiency and na_action surfaces are absent
+Source: Cut 19 LDG-3100.
+
+- LTB-0489, test-history-api-cleanup.R: history requirements count treated finite values and drive one readiness predicate
+
+## LCL-0481 (review; maintainer)
+
+An optional structured strategy intent reason is retained once at portfolio level for each invoked fixed-basket pulse, uses the closed strategy_intent diagnostic literals, stores the reason directly in reasons with constant empty detail JSON, survives reopen exactly, allocates no strategy-intent row when omitted and appears as a typed optional column in the common explanation schema
+Source: Cut 19 LDG-3101.
+
+- LTB-0490, test-strategy-intent-evidence.R: structured intent reasons use one durable portfolio row
+
+## LCL-0482 (review; maintainer)
+
+Availability explanations join the optional portfolio intent reason directly from the reasons column by decision pulse, perform no JSON parse, return typed missing character values when absent and preserve the same rows after reopen
+Source: Cut 19 LDG-3101.
+
+- LTB-0491, test-strategy-intent-evidence.R: availability explanations join intent by decision pulse
+
+## LCL-0483 (review; maintainer)
+
+Intent reasons accept only NULL or one non-empty character scalar and malformed values refuse before any economic or strategy-intent row commits
+Source: Cut 19 LDG-3101.
+
+- LTB-0492, test-strategy-intent-evidence.R: malformed intent reasons refuse before economic commit
+
+## LCL-0484 (review; maintainer)
+
+A failed attempt leaves no intent rows, its fresh restart records every invoked reason once, and committed walk-forward test runs retain one reason for every invoked test pulse
+Source: Cut 19 LDG-3101.
+
+- LTB-0493, test-strategy-intent-evidence.R: fresh restart and committed walk-forward runs retain invoked reasons once
+
+## LCL-0485 (review; maintainer)
+
+Ordinary rectangular strategy grids normalize once into strategy-only candidates in their authored order, preserve primitive row values and identity against corresponding ledgr_strategy_grid candidates, survive save/reopen and promotion, and never leak strategy columns into feature parameters
+Source: Cut 19 LDG-3102.
+
+- LTB-0494, test-param-grid.R: rectangular strategy grids keep identity and namespaces
+
+## LCL-0486 (review; maintainer)
+
+Live, reopened and review sweep output shows compact strategy and feature parameter namespaces before candidate_id without mutating candidate rows, identity or stored parameter objects
+Source: Cut 19 LDG-3103.
+
+- LTB-0495, test-param-grid.R: sweep prints show readable parameter namespaces
+
+## LCL-0487 (fast; maintainer)
+
+The pre-release ledgr_param_grid surface and its constructor-specific condition names are absent from the namespace and every current package-code, help, example, vignette, test, active peer-benchmark and pkgdown source path, with no compatibility alias
+Source: Cut 19 LDG-3102.
+
+- LTB-0496, test-param-grid.R: the retired parameter-grid API is absent
+
+## LCL-0488 (review; maintainer)
+
+Canonical position is projected from post-transition FIFO state, so fractional multi-lot arithmetic cannot leave position and lot ownership in disagreement across dense and availability execution, replay, reopen and reconstruction
+Source: Cut 20 LDG-3106.
+
+- LTB-0497, test-cross-asset-corrections.R: fractional lot dust closes one canonical position
+
+## LCL-0489 (review; maintainer)
+
+Canonical R and the compiled spot-FIFO wrappers project position from the same post-transition FIFO state without altering literal events, cash or realized P&L (direct wrapper witnesses, kept until WS14 by decision 10); the public spot_fifo sweep half is a selector-equality witness under LR-25
+Source: Cut 20 LDG-3106.
+
+- LTB-0498, test-cross-asset-corrections.R: R and compiled FIFO share the dust boundary
+
+## LCL-0490 (review; maintainer)
+
+Every omitted public metric-calendar form carries a durable hash-excluded '(default)' display label while explicit US-equity and crypto calendars remain unmarked and metric identity is unchanged
+Source: Cut 20 LDG-3107.
+
+- LTB-0499, test-cross-asset-corrections.R: omitted metric calendars remain visibly defaulted
+
+## LCL-0491 (review; maintainer)
+
+The four existing result fidelity states use the asset-neutral 'Economic events' headline while the corporate-action summary API and state vocabulary remain unchanged
+Source: Cut 20 LDG-3108.
+
+- LTB-0500, test-cross-asset-corrections.R: result headlines are asset neutral without API drift
+
+## LCL-0492 (review; maintainer)
+
+Public schedule constructors produce inert serializable declarations attached to an otherwise unchanged strategy function
+Source: Cut 21 LDG-3109.
+
+- LTB-0501, test-strategy-schedule.R: experiment schedules are inert and serializable
+
+## LCL-0493 (review; maintainer)
+
+One compiler maps fixed, date and parameter schedules onto the authoritative parent session axis with exact boundary and refusal semantics
+Source: Cut 21 LDG-3109.
+
+- LTB-0502, test-strategy-schedule.R: compiler binds parent-axis boundary semantics
+
+## LCL-0494 (review; maintainer)
+
+Schedule identity changes independently of the undecorated strategy source, registry key and preflight classification
+Source: Cut 21 LDG-3110.
+
+- LTB-0503, test-strategy-schedule.R: schedule identity is separate from strategy source
+
+## LCL-0495 (review; maintainer)
+
+Direct runs and sweep candidates compile the same schedule once before fold entry, while dense scheduled experiments refuse
+Source: Cut 21 LDG-3110.
+
+- LTB-0504, test-strategy-schedule.R: run and sweep compile the same schedule once
+
+## LCL-0496 (review; maintainer)
+
+A scheduled skip bypasses only P2 decision construction and P3 planning while P1 observation, P4 application and P5 commit continue on every pulse
+Source: Cut 21 LDG-3111.
+
+- LTB-0505, test-strategy-schedule.R: scheduled skips bypass only decision and plan stages
+
+## LCL-0497 (review; maintainer)
+
+Schema 124 stores the canonical schedule declaration and hash plus compiled decision and skip counts, and current readers recover and disclose them; trusted recovery returns a bare function and the separate declaration needed to rebuild publicly
+Source: Cut 21 LDG-3112.
+
+- LTB-0506, test-strategy-schedule.R: current schema persists, reopens and discloses schedules
+
+## LCL-0498 (review; maintainer)
+
+Scheduled skips preserve corporate-action economics and a failed scheduled attempt restarts to the same completed equity and accounting records as an uninterrupted run
+Source: Cut 21 LDG-3111.
+
+- LTB-0507, test-strategy-schedule.R: skipped pulses preserve economics across fresh restart
+
+## LCL-0499 (review; maintainer)
+
+Saved sweeps, reproduction keys, promotion, walk-forward candidates and parallel workers preserve authored and candidate-resolved schedule identity without transporting a compiled mask
+Source: Cut 21 LDG-3113.
+
+- LTB-0508, test-strategy-schedule.R: orchestration formats preserve schedule identity
+
+## LCL-0500 (review; maintainer)
+
+Public scheduler teaching uses declarative schedules, explains their execution and identity boundary, and names the current scheduler-aware formats
+Source: Cut 21 LDG-3114.
+
+- LTB-0509, test-documentation-contracts.R: scheduler teaching uses the declared public surface
+
+## LCL-0501 (review; maintainer)
+
+Weekday and numbered month-day declarations resolve to the first open session on or after their anchor only inside the same civil period, while normalized arguments change identity and every pre-Cut-22 declaration remains byte-identical
+Source: Cut 22 LDG-3115.
+
+- LTB-0510, test-strategy-schedule.R: common calendar schedules stay inside their period
+
+## LCL-0502 (review; maintainer)
+
+The two additive calendar declarations travel through the existing run, recovery, sweep, worker, saved-sweep, promotion, walk-forward and reproduction-key carriers without a format change
+Source: Cut 22 LDG-3115.
+
+- LTB-0511, test-strategy-schedule.R: common calendar schedules use generic orchestration carriers
+
+## LCL-0503 (review; maintainer)
+
+A scheduled skip preserves every held stale and frozen mark needed by single-run, grouped and in-memory sweep valuation readers without changing economics, schedule counts or the reason-code vocabulary
+Source: Cut 23 LDG-3119.
+
+- LTB-0512, test-strategy-schedule.R: scheduled skips retain valuation evidence
+
+## LCL-0504 (review; maintainer)
+
+Fresh R subprocess tests execute during Windows coverage without contributing truncated child trace shards to the parent covr collector
+Source: Cut 23 LDG-3120.
+
+- LTB-0513, test-test-control-plane.R: fresh-process coverage traces are isolated
+
+## LCL-0505 (review; maintainer)
+
+Both governance report entry points, governance_report() and the command-line governance_main(), scan the v0.2.3 packet by default, so current-cut ticket evidence is checked without a current_packet override
+Source: v0.2.3 Cut 1 LDG-3126; rfc_governance_lifecycle_v0_2_2_synthesis.md Section 6.
+
+- LTB-0514, test-governance-report.R: both governance report entry points default to the v0.2.3 packet
+
+## LCL-0512 (review; maintainer)
+
+Ticket evidence validation scans the union of workstreams owned by every cut whose status is not closed, regardless of cut number, while closed-cut history stays outside the active scan
+Source: v0.2.3 Cut 2 LDG-3138.
+
+- LTB-0522, test-governance-report.R: ticket evidence scans every open cut and no closed cut
+
+## LCL-0506 (fast; maintainer)
+
+Every canonical-R fill-row publication path (durable DuckDB and memory) takes its cash and position deltas from the one ledgr_fill_publication_deltas() computation, NO_OP rows never reach it, and a failed pulse's rows roll back with the durable fold transaction
+Source: v0.2.3 Cut 1 LDG-3129; rfc_fold_execution_phase_ownership_v0_2_2_synthesis.md Sections 5.6 and 11 (R3); contracts.md Cost Resolution And Accounting Events; pending WS16 pulse-plumbing Sections 4 and 7, current shipped detector unchanged until switch.
+
+- LTB-0515, test-ledger-writer.R: fill-row publication deltas are computed once for every publication path
+
+## LCL-0507 (fast; maintainer)
+
+The compiled spot-FIFO dispatch guard admits exactly the handlers it admitted before WS1: a DuckDB handler has no append_compiled_spot_batch binding and is refused, while the memory handler is admitted under the same spec (LR-12 drops the buffered-mode precondition)
+Source: v0.2.3 Cut 1 LDG-3130; ws1_output_handler_design.md Sections 4 and 7; contracts.md Compiled Accounting Dispatch; pending WS16 pulse-plumbing Sections 4 and 7, current shipped detector unchanged until switch.
+
+- LTB-0517, test-execution-spec.R: the compiled dispatch guard refuses a buffered DuckDB handler
+
+## LCL-0508 (fast; maintainer)
+
+One output handler exposes exactly the post-switch method sets on the durable DuckDB sink and the memory sink (recorded at Cut 28, with every method removed with db_live named), every member is a function, and the shared mechanisms (event column buffer, growth, fill staging, payload building) live only in the handler, not in either sink
+Source: v0.2.3 Cut 1 LDG-3130; ws1_output_handler_design.md Sections 3 to 5; pending WS16 pulse-plumbing Sections 4 and 7, current shipped detector unchanged until switch.
+
+- LTB-0518, test-ledger-writer.R: one output handler exposes exactly each storage kind's methods and owns the shared mechanisms
+
+## LCL-0509 (fast; maintainer)
+
+The typed stores that replaced per-pulse frames and environment-held lists (the fold's preallocated equity record read through its frozen prefix by the memory summary since LDG-3168 and retained diagnostic chunks) produce today's values, classes and row order on both sides of their growth boundaries, and the equity record exposes only its valued rows
+Source: v0.2.3 Cut 1 LDG-3130; ws1_output_handler_design.md Section 12; inst/design/manual/optimization_coding_style.qmd shapes 1 and 7.
+
+- LTB-0521, test-ledger-writer.R: typed equity and diagnostic stores keep values, classes and order across growth
+
+## LCL-0510 (review; maintainer)
+
+A memory sink executed inside ledgr's own two-worker sweep path delivers, per candidate, the same typed event table with its five ledgr_event_* attributes, retained diagnostics and diagnostic_seq numbering, and completion as the same declared inputs in-process
+Source: v0.2.3 Cut 1 LDG-3131; ws1_parity_coverage_map.md, worker native-buffer witness.
+
+- LTB-0519, test-output-handler-sinks.R: a worker-executed memory sink delivers the in-process native surfaces
+
+## LCL-0511 (review; maintainer)
+
+A committed run's persisted ledger and the same candidate's memory-sink event stream agree on every event's type, instrument, side, quantity, price, fee, sequence and timestamp, and every fill's typed cash and position deltas equal the persisted meta_json deltas, with nonzero fills
+Source: v0.2.3 Cut 1 LDG-3131; contracts.md Fold Core And Output Handlers (semantic equivalence of persisted rows and sweep event streams).
+
+- LTB-0520, test-output-handler-sinks.R: a persisted run and a sweep candidate publish the same fill events
+
+## LCL-0513 (review; maintainer)
+
+Durable runs and memory-sink sweep candidates validate strategy state at the same pulse and refuse non-finite or non-deterministic state with the same class
+Source: v0.2.3 Cut 6 LDG-3174; contract-execution-strategy-state.
+
+- LTB-0523, test-one-execution-path.R: run and sweep refuse the same invalid strategy state
+
+## LCL-0514 (review; maintainer)
+
+Bar-native rectangular coverage is required exactly over the executable range: an earlier history gap is admitted, while a post-opening gap refuses the public run
+Source: v0.2.3 Cut 6 LDG-3171; Cut 6 decision (2).
+
+- LTB-0524, test-one-execution-path.R: bar-native coverage starts at the executable boundary
+
+## LCL-0515 (review; maintainer)
+
+The memory and durable sinks retain the same final_pulse_no_execution row with the same logical diagnostic_seq and payload
+Source: v0.2.3 Cut 6 LDG-3174; contract-execution-final-pulse.
+
+- LTB-0525, test-one-execution-path.R: final-pulse diagnostic sequences match memory and durable sinks
+
+## LCL-0516 (fast; maintainer)
+
+The typed target-change predicate uses an absolute tolerance at small magnitude and a target-relative tolerance above it
+Source: v0.2.3 Cut 6 LDG-3177; all.equal.numeric scalar boundary.
+
+- LTB-0526, test-one-execution-path.R: target-change tolerance keeps its relative and absolute boundary
+
+## LCL-0517 (fast; maintainer)
+
+The surviving fold stage performs only the typed reconciliation finiteness check; canonical reconciliation JSON is created by the diagnostic drain, and target-change detection uses the vectorized typed tolerance predicate rather than all.equal()
+Source: v0.2.3 Cut 6 LDG-3177; typed reconciliation boundary.
+
+- LTB-0527, test-one-execution-path.R: reconciliation formatting stays outside the pulse stage
+
+## LCL-0518 (review; maintainer)
+
+Identity-rule-4 saved sweeps, walk-forward sessions and stores refuse at their current-only boundaries with the bound class; the store refusal names ledgr_identity_rule_version as the differing binding
+Source: v0.2.3 Cut 6 LDG-3174; identity rule 5 current-only boundaries.
+
+- LTB-0528, test-one-execution-path.R: identity rule four artifacts refuse at each current boundary
+
+## LCL-0519 (fast; maintainer)
+
+Plain named scores select by count or fraction through a declared pool with byte-order tie breaking, missing/unknown exclusion and plain empty shapes; equal weighting returns strict plain named doubles without normalization
+Source: v0.2.3 Cut 7 LDG-3182; strategy-authoring synthesis D4.
+
+- LTB-0529, test-strategy-authoring-ws16.R: plain selection and weights bind rank, pool and empty rules
+
+## LCL-0520 (fast; maintainer)
+
+The two ctx-first target verbs share one sizing path, return full-axis targets and bind explicit leaver precedence, contradictions, capital-base origins, once-only reservations and unavailable-price preservation
+Source: v0.2.3 Cut 7 LDG-3183; strategy-authoring synthesis D3 and final-review FR1.
+
+- LTB-0530, test-strategy-authoring-ws16.R: ctx-first target verbs share sizing and make book policy explicit
+
+## LCL-0521 (fast; maintainer)
+
+Experiment construction requires explicit investor opening and costs, admits an evidenced zero-cash book, refuses pre-attached schedules, discloses costs and every-pulse scheduling, and gives run and sweep the same authoritative mixed-cadence query service
+Source: v0.2.3 Cut 7 LDG-3184; strategy-authoring synthesis D6-D7.
+
+- LTB-0531, test-strategy-authoring-ws16.R: construction requires investor inputs and schedule queries are pure
+
+## LCL-0522 (fast; maintainer)
+
+Declared asset and portfolio scalar defaults preserve their atomic type and explicit missingness in memory; asset fields align by stable ID across a changed decision axis and unknown/off-axis fields refuse
+Source: v0.2.3 Cut 7 LDG-3185; strategy-authoring synthesis D5.
+
+- LTB-0532, test-strategy-state-ws17.R: declared state preserves type, missingness and axis
+
+## LCL-0523 (review; maintainer)
+
+ledgr_strategy_result patches declared fields, raw state_update is complete replacement, reset_state restores every default, and intent metadata does not become state
+Source: v0.2.3 Cut 7 LDG-3186; strategy-authoring synthesis D5.
+
+- LTB-0533, test-strategy-state-ws17.R: helper patches and raw replacements stay distinct
+
+## LCL-0524 (review; maintainer)
+
+A nonterminal rerun starts declared strategy state from defaults and the current store contains no persistent strategy-state table or checkpoint codec
+Source: v0.2.3 Cut 11 LDG-3206; supersedes the Cut 7 cursor/checkpoint design.
+
+- LTB-0534, test-strategy-state-ws17.R: a restarted attempt starts declared state from defaults
+
+## LCL-0525 (fast; maintainer)
+
+Pulse inspection accepts declared asset and portfolio defaults, exposes ctx$state, and refuses the retired state_prev argument without an alias
+Source: v0.2.3 Cut 7 LDG-3185; pulse inspection migration.
+
+- LTB-0535, test-strategy-state-ws17.R: pulse inspection uses declarations and retires state_prev
+
+## LCL-0526 (review; maintainer)
+
+Declared in-memory asset state preserves shared IDs, drops departures and defaults new or re-entering IDs on every changed decision axis
+Source: v0.2.3 Cut 7 LDG-3185/LDG-3186; strategy-authoring synthesis D5.
+
+- LTB-0536, test-strategy-state-ws17.R: in-memory asset state follows ID lifecycle
+
+## LCL-0527 (heavy_protocol; maintainer)
+
+Declared strategy state is isolated across sequential and parallel sweep candidates
+Source: v0.2.3 Cut 7 LDG-3186; strategy-authoring synthesis D5.
+
+- LTB-0537, test-strategy-state-ws17.R: sweep candidates isolate declared state across workers
+
+## LCL-0528 (heavy_protocol; maintainer)
+
+Every walk-forward test run starts from declared strategy-state defaults
+Source: v0.2.3 Cut 7 LDG-3186; strategy-authoring synthesis D5.
+
+- LTB-0538, test-strategy-state-ws17.R: walk-forward resets declared state for every run
+
+## LCL-0529 (fast; maintainer)
+
+The two public target helpers attach one typed evidence row per effective sized instrument with distinct requested, post-guard, rounded, price, held-quantity and reason fields, including a binding guard, ordinary, rounded-to-zero addition, rounded-to-zero liquidation, zero/liquidation and unavailable outcomes; a flat exit emits no liquidation evidence
+Source: v0.2.3 Cut 7 LDG-3187; strategy-authoring synthesis D8.
+
+- LTB-0539, test-strategy-sizing-evidence.R: target helpers carry exact typed sizing evidence
+
+## LCL-0530 (review; maintainer)
+
+Helper sizing facts and optional intent reasons persist in typed diagnostic columns, edits to evidenced or unevidenced target positions make stale helper attributes fall back to one raw-intent notice, explanations avoid JSON parsing, summaries separate no-instruction decisions and overlapping unavailable intent from exposure-weighted coverage and final actual exposure, and raw quantity strategies disclose unavailable sizing intent once per run
+Source: v0.2.3 Cut 7 LDG-3187; strategy-authoring synthesis D8.
+
+- LTB-0540, test-strategy-sizing-evidence.R: runs persist and report sizing evidence without JSON
+- LTB-0545, test-strategy-sizing-evidence.R: binding guards keep requested and post-guard sizing distinct
+
+## LCL-0531 (fast; maintainer)
+
+Sizing evidence has a strict store-format rule binding and both sizing and intent rows use typed columns plus constant empty detail JSON without a strategy-intent JSON helper
+Source: v0.2.3 Cut 7 LDG-3187; store binding and hot-path shape.
+
+- LTB-0541, test-strategy-sizing-evidence.R: sizing evidence is bound and stays out of the pulse JSON path
+
+## LCL-0532 (review; maintainer)
+
+Risk-chain changes and later affordability rejection do not relabel the helper's pre-risk sizing evidence as unavailable or rounding failure
+Source: v0.2.3 Cut 7 LDG-3187; D8 boundary ownership.
+
+- LTB-0542, test-strategy-sizing-evidence.R: risk and cash rejection do not relabel sizing intent
+
+## LCL-0533 (review; maintainer)
+
+The maintained trailing-stop and Turtle ports preserve the frozen 58- and 741-fill outcomes, the Turtle fill-sequence digest and their typed declared-state grammar on the original fixture shape
+Source: v0.2.3 Cut 7 LDG-3188; frozen strategy-grammar semantic ports.
+
+- LTB-0543, test-strategy-ports-ws18.R: frozen strategy ports keep fills and declared state grammar
+
+## LCL-0534 (review; maintainer)
+
+The strategy-authoring article teaches six executable public-grammar patterns, including explicit fixed slots, leaver policy, remaining-equity sizing, position facts, declared asset memory and reset semantics; the sixth recipe runs with its parameters, exposes fills and closes, without retired context readers
+Source: v0.2.3 Cut 7 LDG-3189; strategy-authoring synthesis D9.
+
+- LTB-0544, test-documentation-contracts.R: strategy pattern teaching stays complete and current
+
+## LCL-0535 (fast; maintainer)
+
+Runtime, experiment and snapshot pulse contexts expose one flat primitive surface, refuse all four retired frame names, preserve declared alias and unmapped radix order, agree on names and inspection values, omit snapshot-only alias metadata, expose missing bars as NA close values, and keep an independently valued retained context/helper result frozen
+Source: v0.2.3 Cut 9 LDG-3195; context-frame-retirement synthesis B1-B7.
+
+- LTB-0546, test-context-frame-retirement.R: flat contexts retire frames across all entrances
+
+## LCL-0536 (fast; maintainer)
+
+P2 contains no frame constructor, directly retired frame builders are absent, the exact maintained-source census requires every declared source root, scans a nonzero file population and pins the exact retired-name hit count in each targeted refusal or forbidden-string test, readable-name preparation occurs once per run and candidate, repeated reads reuse hashed membership, fixture feature timestamps normalize vectorially, and inspection/print/error closures contain no growing-row assembly, identity work or frame read
+Source: v0.2.3 Cut 9 LDG-3195; context-frame-retirement synthesis B6/B9/B10.
+
+- LTB-0547, test-context-frame-retirement.R: P2 reuses prepared primitives and manifests no frame
+
+## LCL-0537 (review; maintainer)
+
+A known mapped feature over an empty real decision axis returns typed empty long output and a three-column wide result, while an unknown mapped feature still refuses
+Source: v0.2.3 Cut 9 LDG-3195; context-frame-retirement synthesis B4.
+
+- LTB-0548, test-context-frame-retirement.R: mapped inspection returns typed empty axes
+
+## LCL-0538 (fast; maintainer)
+
+Long and wide pulse inspection preserve exact prepared values, aliases and ordering while reading each requested feature vector once, reusing the prepared numeric cutoff, and constructing wide output without the long helper or a generic pivot
+Source: v0.2.3 Cut 10 LDG-3198-LDG-3199; direct pulse inspection materialization.
+
+- LTB-0549, test-feature-inspection.R: pulse inspection manifests prepared primitives directly
+
+## LCL-0539 (review; maintainer)
+
+The current store schema (the successor of 125) binds the literal wide ledger catalogue and direct typed producers; one prepared typed carrier validates those rows as grouped blocks, carries ordering state across fetch boundaries, exposes every effect and evidence field without a meta list, and replays partial closes, reversals, corporate cash and lifetime write-off with exact reconciliation; contracts, the fold manual and source comments contain no schema-124 accounting publication teaching
+Source: v0.2.3 Cut 11 LDG-3201 and LDG-3204; typed-accounting synthesis Sections 3.3-3.4 and 4; pending WS16 pulse-plumbing Sections 4 and 7, current shipped detector unchanged until switch.
+
+- LTB-0550, test-typed-accounting-boundary.R: typed accounting carrier owns fields and block boundaries
+
+## LCL-0540 (review; maintainer)
+
+Accounting-semantic result and reconstruction readers use the typed preparation/replay boundary; terminal recovery replays once and projects forward across pulses; the memory candidate retains inline_summary as its live projection
+Source: v0.2.3 Cut 11 LDG-3202; typed-accounting synthesis Sections 3.5-3.6.
+
+- LTB-0551, test-accounting-reader-convergence.R: accounting readers converge on one typed replay
+
+## LCL-0541 (review; maintainer)
+
+An INCOMPLETE availability sweep stores annualized_return as typed NA in memory and after reopen, matching the durable run metric
+Source: v0.2.3 Cut 11 LDG-3202; accepted A0 avail_incomplete correction.
+
+- LTB-0552, test-availability-parity.R: incomplete sweep metrics stay typed missing
+
+## LCL-0542 (review; maintainer)
+
+A complete heterogeneous typed event block retains evidence fields first present after row 100, so a late DISPOSITION remains aligned and readable through run info, corporate-action summary and metrics; disposition mark provenance retains the exact non-midnight source pulse
+Source: v0.2.3 Cut 11 WS23 private-gate correction and LDG-3204; complete typed accounting evidence.
+
+- LTB-0553, test-terminal-reporting.R: run readers retain late heterogeneous disposition fields
+
+## LCL-0543 (review; maintainer)
+
+One logical diagnostic decoder preserves the exact all-explicit trace through physical omission, bounded instrument/time reads agree with the corresponding logical subset, detail inspection invokes no strategy code, hashed store-wide summaries do not decode or revalidate the full trace, nonterminal runs publish empty summary evidence, and no production consumer reads run_diagnostics outside the decoder-owned boundary
+Source: v0.2.3 Cut 11 LDG-3207; per-pulse durable-record synthesis D1-D5.
+
+- LTB-0554, test-diagnostic-decoder.R: logical diagnostics own every production read
+- LTB-0557, test-diagnostic-decoder.R: registered nonterminal runs publish empty evidence
+
+## LCL-0545 (review; maintainer)
+
+Only exact clean decision/fill pairs become compact implicit evidence; certification follows P2 and precedes residual expansion; memory sinks allocate no durable implicit buffer; sub-tolerance risk changes and missing comparisons remain explicit; physical omission reduces rows; and corrupt, missing, duplicated or permuted coverage/association evidence refuses with one exact decision-order token pairing an independently derived context ordinal and stored run-axis ordinal
+Source: v0.2.3 Cut 11 LDG-3208; per-pulse durable-record synthesis D1-D4.
+
+- LTB-0554, test-diagnostic-decoder.R: logical diagnostics own every production read
+- LTB-0556, test-diagnostic-decoder.R: implicit certification is exact and missing-safe
+- LTB-0558, test-diagnostic-decoder.R: in-pulse implicit sequence order is exact
+- LTB-0560, test-diagnostic-decoder.R: dynamic context order has an independent anchor
+
+## LCL-0544 (review; maintainer)
+
+Pulse-level durable strategy state, its resume cursor/codecs, the old resume helper, stale continuation teaching and the ledgr.interrupt soft stop are absent while declared strategy state remains an in-memory fold value; opening events seed the first fold boundary after every fresh attempt
+Source: v0.2.3 Cut 11 LDG-3206; per-pulse durable-record synthesis D5.
+
+- LTB-0555, test-run-continuity.R: pulse-level persistence and soft-stop seams are absent
+
+## LCL-0546 (review; maintainer)
+
+Fill recording pulses are associated with the unique configured session in one vectorized match, preserving missing and ambiguous cases
+Source: v0.2.3 Cut 11 LDG-3207; WS25 close-review correction.
+
+- LTB-0559, test-availability-execution-timing.R: recording-pulse derivation is vectorized and exact
+
+## LCL-0547 (review; maintainer)
+
+One opened durable run handle validates one unchanged persisted diagnostic coverage/summary and store-file state at most once across every exported result table, point/history explanation, print, summary, metrics, valuation, completion and corporate-action reporting; direct internal reads, in-memory stores and explicit transactions remain cold, while changed or checkpointed state and a fresh or split-store handle still validate and refuse corrupt compact evidence
+Source: v0.2.3 Cut 11 LDG-3209; private-gate reader correction.
+
+- LTB-0561, test-diagnostic-decoder.R: public readers validate one stored diagnostic state once
+- LTB-0562, test-diagnostic-decoder.R: availability readers share one exact handle proof
+- LTB-0563, test-diagnostic-decoder.R: diagnostic query preserves caller memory setting
+- LTB-0564, test-runner-snapshots.R: runner validates split run and snapshot stores once
+- LTB-0565, test-diagnostic-decoder.R: every diagnostic query maps real DuckDB exhaustion
+
+## LCL-0548 (fast; maintainer)
+
+ledgr_utc() parses a character vector in whole-vector passes with the values and refusals of parsing each element alone: the four accepted forms, the same canonical UTC instant, ledgr_invalid_timestamp with the one invalid-timestamp message wherever an invalid element sits, unnamed output with tzone UTC, and an empty UTC POSIXct for empty input
+Source: ?ledgr_utc (its documented accepted forms); macro_plan.md WS12 ledgr_utc() vectorisation chore; v0.2.3 Cut 25 decision 2 (LDG-3268).
+
+- LTB-0566, test-timestamp.R: ledgr_utc parses character vectors exactly as one value at a time
+
+## LCL-0549 (review; maintainer)
+
+Post-warmup NA_real_ from the scalar fn path, a custom series_fn or a TTR row is accepted on both clocks: a durable run completes and the strategy reads NA, a sweep completes, and the cell is ready but not calculation-valid with calculation_non_finite, neither filled by output carry nor a carry source; NaN and infinite values still refuse on both paths with the run FAILED; the causality checks still refuse a prefix mismatch (ledgr_feature_lookahead_detected) and a sampled fn/series_fn disagreement (ledgr_indicator_gap_parity) and sample only finite calculated cells; the NA cell survives the projection, the precompute payload, a sweep reusing it, pulse inspection, both history-reader forms and a two-worker sweep
+Source: contracts.md: Indicator Computation And Identity; macro_plan.md Section 6, Post-warmup NA in indicator output, 2026-11-04; v0.2.3 Cut 25 decision 3 (LDG-3269).
+
+- LTB-0567, test-indicator-evidence.R: post-warmup NA is accepted on the fn and series_fn paths on both clocks
+
+## LCL-0550 (review; maintainer)
+
+A durable run that stops INCOMPLETE before any pulse is fully valued (an opening holding with no mark under a zero-pulse stale horizon that refuses exhaustion) finalizes INCOMPLETE with no error, one completion row (valuation_horizon_exhausted, intended INCOMPLETE, no last fully valued or executed pulse, no achieved window, complete_performance FALSE), no equity row and no fill; the equity reader returns zero rows, ledgr_compute_metrics withholds annualized_return, volatility and sharpe_ratio (NA, named in its withheld attribute) and summary() prints them as withheld
+Source: contracts.md: Fold Evidence And Early Exit; contracts.md: Completion And Valuation Disclosure; rfc_diagnostic_records D3 synthesis Section 5 (zero-valued-row INCOMPLETE); v0.2.3 Cut 28 amendment_ws49d (5) (LDG-3292 O8).
+
+- LTB-0568, test-incomplete-zero-valued-prefix.R: an INCOMPLETE run with no fully valued pulse keeps an empty valued prefix
+
+## LCL-0551 (review; maintainer)
+
+When an output handler leg method raises during the terminal transfer (write_fill_events of a durable handler after its rows were appended inside the fold transaction; record_accounting_fact of a sweep candidate memory handler), the caller gets the original condition with its class and message, the durable run is FAILED with that message and keeps no ledger event, equity row or completion row, and the sweep candidate is a FAILED row carrying the original class and message with no retained returns or trades
+Source: contracts.md: Event Staging And Parallel Sweeps; contracts.md: Fold Evidence And Early Exit; rfc_diagnostic_records D3 synthesis Section 5 (leg-level handler exceptions); v0.2.3 Cut 28 amendment_ws49d (7) (LDG-3292 O8).
+
+- LTB-0569, test-handler-leg-failure.R: a raising handler leg method reaches the caller and nothing of the run is kept
+
+## LCL-0552 (fast; maintainer)
+
+ctx$hold() has one semantic owner: the aligned finite-positions fast path is the first branch of ledgr_pulse_context_current_targets(), both helper constructors (ledgr_pulse_context_helpers() in the fold and ledgr_pulse_context_helper_bundle()) call that owner once per hold() call, and every other input reaches its alignment and its refusals with their classes and messages
+Source: inst/design/rfc/rfc_lean_core_deletion_readiness_v0_2_3_addendum.md rule 3 (the hold merge); v0.2.3 Cut 28 workstream 49 close review round 1, finding C1 (maintainer decision 2026-11-29, amendment_ws49h).
+
+- LTB-0570, test-hold-owner.R: ctx$hold() reaches its one owner through both helper constructors
+
+## LCL-0553 (fast; maintainer)
+
+A cost model resolves a fill's price and fee in step order: spreads move the execution price, then fixed and notional fees add in the chain's order, each notional fee on the transformed unrounded notional
+Source: contracts.md#contract-execution-accounting-events.
+
+- LTB-0571, test-fold-accounting.R: a cost chain resolves each fill's price and fee as the pin recorded them (reference; contract-execution-accounting-events)
+
+## LCL-0554 (fast; maintainer)
+
+A costed run publishes exactly the fills, ledger events and equity cash and values of the recorded pin run of the same workload
+Source: contracts.md#contract-execution-accounting-events.
+
+- LTB-0572, test-fold-accounting.R: a costed run publishes the fills, ledger and equity the pin recorded (reference; contract-execution-accounting-events)
+
+## LCL-0555 (fast; maintainer)
+
+A run's equity cash is its opening cash plus its cash deltas, each fill's cash delta is minus its signed notional minus its fee and its legs add up to its quantity and fee, and positions equal their lots
+Source: contracts.md#contract-execution-accounting-events.
+
+- LTB-0573, test-fold-accounting.R: a costed run conserves cash, reconciles its fees and keeps positions equal to their lots (invariant; contract-execution-accounting-events)
+
+## LCL-0556 (fast; maintainer)
+
+No lookahead: changing bars after a time changes no fill, ledger row or equity row up to it
+Source: contracts.md#contract-execution-decision-and-fill-contexts.
+
+- LTB-0574, test-fold-accounting.R: halving every bar after a cutoff changes no fill, ledger row or equity row up to it (invariant; contract-execution-decision-and-fill-contexts)
+
+## LCL-0557 (fast; maintainer)
+
+The lot kernel's fills, openings, dispositions and blocks give, per row, the recorded positions, closed and opened quantities, realized P&L, event-order realized and cost-basis totals and leg fees, and per step the recorded book totals or refusal
+Source: contracts.md#contract-execution-fills-and-lots.
+
+- LTB-0575, test-fold-accounting.R: the lot kernel replays the pin's recorded streams row for row (reference; contract-execution-fills-and-lots)
+
+## LCL-0558 (fast; maintainer)
+
+When a pulse's lot calculation fails at fill row j, an earlier row's non-finite cash or position delta refuses first, with ledgr_invalid_accounting_event (secondary ledgr_invalid_ledger_meta) and the contracted message
+Source: contracts.md#contract-execution-accounting-events.
+
+- LTB-0576, test-fold-accounting.R: an earlier fill's non-finite cash delta refuses before a later fill's lot overflow (negative; contract-execution-accounting-events)
+
+## LCL-0559 (fast; maintainer)
+
+A fill whose lot accounting overflows from finite inputs refuses as ledgr_invalid_lot_fill with the contracted message, before any publication check on its row or a later row
+Source: contracts.md#contract-execution-fills-and-lots.
+
+- LTB-0577, test-fold-accounting.R: a fill whose lot accounting overflows refuses as invalid fill input before any later delta check (negative; contract-execution-fills-and-lots)
+

@@ -1,0 +1,57 @@
+# Fold-accounting reference values
+
+Frozen recorded outcomes of the pin, the old engine at `7f65733f`, for
+`test-fold-accounting.R`. They are never regenerated from the code under
+test. To regenerate them, run the extraction command against the pin's
+frozen records:
+
+```sh
+Rscript --vanilla tools/extract-pin-reference.R --pin=<pin-outcomes-7f65733f> --fifo=<pin-outcomes-7f65733f-fifo-live>
+```
+
+The extractor loads no ledgr. Before writing anything, it checks every source
+file and every selected record against its committed digest:
+
+- `dev/lean_core/parity/evidence/ldg3282/oracle_records.csv` (files) and
+  `oracle_tables.csv` (records);
+- for the lot streams, the file digest in
+  `dev/lean_core/parity/evidence/ldg3292/README_o34.md`.
+
+Canonical form: every cell is text. Doubles are written `%.17g`, which
+round-trips every IEEE double. Times are ISO 8601 UTC. Missing values are an
+unquoted `NA`. The gate tables are copied exactly as the pin's A0 record
+holds them, in the same form. Each test compares cell for cell; there is no
+tolerance.
+
+| File | Source record (sha256 of the file) | Selection and projection |
+| --- | --- | --- |
+| `cost-resolution.csv` | `cut18/cut18_pin.rds` (`4a24acc9...c802`), records `R2\|<case>` | The nine value cases of `dev/lean_core/parity/cut18_witness.R` (R2): the run's resolver (`ledgr_cost_resolver_from_model`) called on one batch. Inputs (side, quantity, open price, model) as that script defines them; outputs: price and fee. |
+| `costed-run-fills.csv`, `costed-run-ledger-events.csv`, `costed-run-equity-curve.csv` | `gate/s2_sizing_combo.rds` (`2f409dc4...4d2c`), path `run` | Gate workload `s2_sizing_combo` (`loop_workloads_slice2.R`), run `s2-s2_sizing_combo`, seed 11. Columns: fills, all except `recording_pulse_ts_utc` and `run_id`; ledger events, the ten accounting columns; equity curve, the four columns the public equity reader shares with the store table. All rows. |
+| `lot-stream-rows.csv`, `lot-stream-steps.csv` | `fifo_pin_live.rds` (`0ed2253b...cf4b`), `$streams` | Steps 1-18 of `random_conflict_free_1` (the first 18 of 300; they reach fills, blocks, an opening and a refused disposition, and step 1 already carries the event-order cost-basis total) and all three steps of `reversal_fee_split` (`fifo_streams.R`), as `fifo_pin_capture.R` recorded them. Per row: the resolved arguments, the applied lot effects and, for fills, the leg fees. Per step: the book's totals, or the refusal's first class and message. |
+
+The test scenarios repeat the recorded inputs:
+
+- `ledgr_test_fixtures$three_daily` and `ledgr_test_references$costed_run`
+  in `helper-shared-fixtures.R`;
+- the model and input columns of `cost-resolution.csv`;
+- the arguments in `lot-stream-rows.csv`.
+
+Exact agreement on every selected cell is the check that the inputs and the
+execution scenario match the recorded workload.
+
+**Accepted differences.** The switch changed none of the selected outputs:
+
+- **Costed run.** `dev/lean_core/parity/evidence/ldg3292/o1_final/check_d0.csv`
+  and `check_d1.csv` record `s2_sizing_combo`'s fills, ledger_events and
+  equity_curve as IDENTICAL. Its two rows in `o1_final/accepted.csv` touch
+  only `runs` and `run_telemetry`, which are not selected.
+- **Cost resolution.** `o4_final/oracle_check_cut18.csv` records the nine R2
+  cases as IDENTICAL in both modes.
+- **Lot streams.** `o3/fifo_streams_debug0.csv` and
+  `o3/fifo_streams_debug1.csv` record both streams identical at every step.
+
+No scoped transformation is therefore applied. An accepted change to a
+selected cell needs its authority and its exact transformation named here
+first. Any other changed cell fails its block
+(`dev/test_cut/evidence/ldg3296/checker_validation.txt` changes one fee by
+one ulp).

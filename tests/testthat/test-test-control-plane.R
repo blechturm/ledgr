@@ -242,6 +242,96 @@ testthat::test_that("claims use stable prefixes and fail when every detector ski
   )
 })
 
+testthat::test_that("the claims view joins declarations with the registry and refuses every inconsistency", {
+  root <- tempfile("ledgr-claims-view-")
+  test_dir <- file.path(root, "tests", "testthat")
+  dir.create(test_dir, recursive = TRUE)
+  dir.create(file.path(root, "inst", "design"), recursive = TRUE)
+  on.exit(unlink(root, recursive = TRUE), add = TRUE)
+  writeLines('<a id="contract-x"></a>', file.path(root, "inst", "design", "contracts.md"))
+  # The probe's blocks call ledgr_test_claim(), so its helper loads the real control plane.
+  writeLines(sprintf("source('%s', local = TRUE)", normalizePath(testthat::test_path("..", "test-control-plane.R"), winslash = "/")),
+             file.path(test_dir, "helper-control-plane.R"))
+  claims_path <- file.path(root, "tests", "claims.yml")
+  claim <- function(id = "LCL-9001", blocks = list(), profile = "fast", source = "contracts.md#contract-x") {
+    list(id = id, source = source, scope = "probe", oracle_class = "probe", detecting_blocks = blocks,
+         promised_profile = profile, owner = "maintainer")
+  }
+  registry <- function(...) yaml::write_yaml(list(claims = list(...)), claims_path)
+  declared <- function(title, block = "LTB-9101", claim = "LCL-9001", rule = "contract-x", body = "testthat::succeed()") {
+    sprintf("testthat::test_that(\"%s\", {\n  ledgr_test_claim(\"%s\", block = \"%s\", rule = \"%s\", kind = \"reference\")\n  %s\n})",
+            title, claim, block, rule, body)
+  }
+  put <- function(file, ...) writeLines(c(...), file.path(test_dir, file))
+  view <- function() ledgr_test_claims_read(claims_path, ledgr_test_preflight(test_dir), file.path(root, "inst", "design", "contracts.md"))
+  run <- function() ledgr_test_run_profile(root, reporter = "silent", claims_path = claims_path)
+  refuses <- function(class) testthat::expect_error(view(), class = class)
+
+  # A valid mixed claim: one untouched block (title prefix) and one converted block (declaration).
+  put("test-old.R", "testthat::test_that(\"[LTB-9100] an untouched detector\", testthat::succeed())")
+  put("test-topic.R", declared("a converted detector"))
+  registry(claim(blocks = list("LTB-9100")))
+  mixed <- view()[[1L]]
+  testthat::expect_identical(mixed$detecting_blocks, c("LTB-9100", "LTB-9101"))
+  testthat::expect_identical(mixed$declared_blocks, "LTB-9101")
+  ledgr_test_claims_index_write(root)
+  testthat::expect_identical(sort(run()$actual$key), c("test-old.R::[LTB-9100] an untouched detector::1",
+                                                       "test-topic.R::a converted detector::1"))
+
+  # A move: the block's ID follows it to another file; the stale index refuses
+  # until it is regenerated, then the reporter reconciles the moved block.
+  file.rename(file.path(test_dir, "test-topic.R"), file.path(test_dir, "test-moved.R"))
+  testthat::expect_error(run(), class = "ledgr_test_claims_index_stale")
+  ledgr_test_claims_index_write(root)
+  moved <- run()
+  testthat::expect_true("test-moved.R::a converted detector::1" %in% moved$actual$key)
+  testthat::expect_identical(moved$expected$block_id[moved$expected$file == "test-moved.R"], "LTB-9101")
+  file.rename(file.path(test_dir, "test-moved.R"), file.path(test_dir, "test-topic.R"))
+
+  # A claim whose only detector is skipped.
+  registry(claim())
+  put("test-old.R", "testthat::test_that(\"untouched and unclaimed\", testthat::succeed())")
+  put("test-topic.R", declared("a skipped detector", body = "testthat::skip('probe')"))
+  ledgr_test_claims_index_write(root)
+  testthat::expect_error(run(), class = "ledgr_test_claims_all_skipped")
+  put("test-topic.R", declared("a converted detector"))
+
+  # Duplicate and conflicting definitions.
+  registry(claim(), claim())
+  refuses("ledgr_test_claims_duplicate")
+  registry(claim(blocks = list("LTB-9101")))
+  refuses("ledgr_test_claims_conflict")
+  registry(claim(source = "contracts.md#contract-y"))
+  refuses("ledgr_test_claims_conflict")
+  registry(claim())
+  put("test-topic.R", declared("a converted detector"), declared("a second block with the same ID"))
+  testthat::expect_error(ledgr_test_preflight(test_dir), class = "ledgr_test_block_id_duplicate")
+  put("test-topic.R", declared("[LTB-9102] a converted detector with a title prefix"))
+  testthat::expect_error(ledgr_test_preflight(test_dir), class = "ledgr_test_claims_conflict")
+
+  # Missing declarations, claims and detectors; malformed and misplaced declarations.
+  put("test-topic.R", declared("a converted detector"), "testthat::test_that(\"an undeclared block\", testthat::succeed())")
+  testthat::expect_error(ledgr_test_preflight(test_dir), class = "ledgr_test_claims_declaration_missing")
+  put("test-topic.R", declared("a converted detector", claim = "LCL-9002"))
+  refuses("ledgr_test_claims_undefined")
+  put("test-topic.R", declared("a converted detector", rule = "contract-z"))
+  registry(claim(source = "contracts.md: a section"))
+  refuses("ledgr_test_claims_unknown_rule")
+  put("test-topic.R", declared("a converted detector"))
+  registry(claim(), claim(id = "LCL-9003"))
+  refuses("ledgr_test_claims_no_detector")
+  put("test-topic.R", "rule <- 'contract-x'",
+      "testthat::test_that(\"a computed rule\", {\n  ledgr_test_claim(\"LCL-9001\", block = \"LTB-9101\", rule = rule, kind = \"reference\")\n})")
+  testthat::expect_error(ledgr_test_preflight(test_dir), class = "ledgr_test_claims_declaration_malformed")
+  put("test-topic.R", "testthat::test_that(\"a late declaration\", {\n  testthat::succeed()\n  ledgr_test_claim(\"LCL-9001\", block = \"LTB-9101\", rule = \"contract-x\", kind = \"reference\")\n})")
+  testthat::expect_error(ledgr_test_preflight(test_dir), class = "ledgr_test_claims_declaration_malformed")
+
+  # A profile mismatch: the converted block runs in review under a fast claim.
+  registry(claim())
+  put("test-topic.R", "# ledgr-test-profile: review", declared("a converted detector"))
+  refuses("ledgr_test_claims_profile_mismatch")
+})
+
 testthat::test_that("deliberately slow timing and missing release evidence fail gates", {
   testthat::expect_identical(
     ledgr_test_gate_decide(89, 90, 2L),
@@ -325,6 +415,8 @@ testthat::test_that("[LTB-0082] profile tools identify the exact failing conditi
     promised_profile = "fast",
     owner = "maintainer"
   ))), file.path(probe, "tests", "claims.yml"))
+  # The runner refuses a missing or stale claims index before reporting blocks.
+  ledgr_test_claims_index_write(probe)
   yaml::write_yaml(list(
     ordinary_fast_max_seconds = 100,
     cran_fast_max_seconds = 100,

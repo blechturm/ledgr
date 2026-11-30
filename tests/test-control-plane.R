@@ -196,6 +196,121 @@ ledgr_test_profile_declarations <- function(lines, path) {
   out
 }
 
+# A converted block states its metadata in its first line, in code:
+#   ledgr_test_claim("LCL-0553", block = "LTB-0571",
+#     rule = "contract-execution-accounting-events", kind = "reference",
+#     faults = c("cost_fees_presummed"), defect = NULL)
+# claim: the registered claim (defined once in claims.yml); block: the block's
+# immutable ID; rule: the contracts.md anchor of the rule group; kind:
+# reference, invariant or negative; faults: the registered faults the block is
+# expected to catch; defect: one line on a past defect the block guards.
+# At run time it does nothing; the control plane reads it statically.
+ledgr_test_claim <- function(claim, block, rule, kind, faults = character(), defect = NULL) {
+  invisible(NULL)
+}
+
+ledgr_test_claim_kinds <- function() {
+  c("reference", "invariant", "negative")
+}
+
+ledgr_test_literal <- function(x, path, field) {
+  bad <- function() {
+    ledgr_test_abort(
+      sprintf("Claim declaration in %s has a non-literal %s.", path, field),
+      "ledgr_test_claims_declaration_malformed"
+    )
+  }
+  if (is.null(x)) return(NULL)
+  if (is.character(x)) return(if (anyNA(x)) bad() else x)
+  if (is.call(x) && identical(x[[1L]], as.name("character")) && length(x) == 1L) return(character())
+  if (is.call(x) && identical(x[[1L]], as.name("c")) && length(x) > 1L) {
+    parts <- as.list(x)[-1L]
+    scalar <- vapply(parts, function(p) is.character(p) && length(p) == 1L && !is.na(p), logical(1))
+    if (all(scalar)) return(unlist(parts, use.names = FALSE))
+  }
+  bad()
+}
+
+# The declaration of one block, or NULL when its first statement is not one.
+ledgr_test_block_declaration <- function(expr, path) {
+  code <- match.call(function(desc, code) NULL, expr)$code
+  first <- if (is.call(code) && identical(code[[1L]], as.name("{"))) {
+    if (length(code) > 1L) code[[2L]] else NULL
+  } else {
+    code
+  }
+  if (!is.call(first) || !identical(first[[1L]], as.name("ledgr_test_claim"))) return(NULL)
+  call <- tryCatch(match.call(ledgr_test_claim, first), error = function(e) NULL)
+  fields <- c("claim", "block", "rule", "kind")
+  if (is.null(call) || !all(fields %in% names(call))) {
+    ledgr_test_abort(
+      sprintf("Claim declaration in %s lacks claim, block, rule or kind.", path),
+      "ledgr_test_claims_declaration_malformed"
+    )
+  }
+  value <- lapply(stats::setNames(c(fields, "faults", "defect"), c(fields, "faults", "defect")),
+                  function(field) ledgr_test_literal(call[[field]], path, field))
+  ok <- length(value$claim) == 1L && grepl("^LCL-[0-9]{4}$", value$claim) &&
+    length(value$block) == 1L && grepl("^LTB-[0-9]{4}$", value$block) &&
+    length(value$rule) == 1L && grepl("^contract-[a-z0-9-]+$", value$rule) &&
+    length(value$kind) == 1L && value$kind %in% ledgr_test_claim_kinds() &&
+    all(grepl("^[a-z0-9_]+$", value$faults)) &&
+    (is.null(value$defect) || (length(value$defect) == 1L && nzchar(value$defect)))
+  if (!isTRUE(ok)) {
+    ledgr_test_abort(
+      sprintf("Claim declaration in %s has an invalid claim, block, rule, kind, fault or defect.", path),
+      "ledgr_test_claims_declaration_malformed"
+    )
+  }
+  data.frame(
+    claim = value$claim,
+    declared_block = value$block,
+    rule = value$rule,
+    kind = value$kind,
+    faults = paste(value$faults, collapse = ";"),
+    defect = if (is.null(value$defect)) NA_character_ else value$defect,
+    stringsAsFactors = FALSE
+  )
+}
+
+# A file is converted when any of its blocks declares itself. Then every block
+# declares, no title carries an [LTB-] prefix, and neither the file name nor a
+# title names a ticket, workstream, cut or version.
+ledgr_test_declarations <- function(expressions, block_index, titles, path) {
+  rows <- lapply(expressions[block_index], ledgr_test_block_declaration, path = path)
+  declared <- !vapply(rows, is.null, logical(1))
+  calls <- utils::getParseData(expressions)
+  n_calls <- sum(calls$token == "SYMBOL_FUNCTION_CALL" & calls$text == "ledgr_test_claim")
+  if (n_calls != sum(declared)) {
+    ledgr_test_abort(
+      sprintf("A claim declaration in %s is not the first statement of its block.", path),
+      "ledgr_test_claims_declaration_malformed"
+    )
+  }
+  empty <- data.frame(claim = NA_character_, declared_block = NA_character_, rule = NA_character_,
+                      kind = NA_character_, faults = NA_character_, defect = NA_character_,
+                      stringsAsFactors = FALSE)
+  out <- do.call(rbind, lapply(seq_along(rows), function(i) if (declared[[i]]) rows[[i]] else empty))
+  if (any(declared)) {
+    if (!all(declared)) {
+      ledgr_test_abort(
+        sprintf("Block(s) without a claim declaration in converted file %s: %s.",
+                basename(path), paste(titles[!declared], collapse = "; ")),
+        "ledgr_test_claims_declaration_missing"
+      )
+    }
+    history <- "\\[LTB-|LDG-[0-9]|\\bWS[0-9]|\\b[Ww]orkstream [0-9]|\\b[Cc]ut [0-9]|\\bv[0-9]+[.][0-9]"
+    named <- grepl(history, titles, perl = TRUE)
+    if (any(named) || grepl("ldg-?[0-9]|ws[0-9]|workstream|cut-?[0-9]|v[0-9]+[.-][0-9]", basename(path), ignore.case = TRUE)) {
+      ledgr_test_abort(
+        sprintf("Converted file %s names a block ID, ticket, workstream, cut or version in its file name or a title.", basename(path)),
+        "ledgr_test_claims_conflict"
+      )
+    }
+  }
+  out
+}
+
 ledgr_test_scan_file <- function(path) {
   lines <- readLines(path, warn = FALSE, encoding = "UTF-8")
   expressions <- parse(path, keep.source = TRUE, encoding = "UTF-8")
@@ -269,6 +384,9 @@ ledgr_test_scan_file <- function(path) {
   )
   block_id <- gsub("^\\[|\\]$", "", block_id)
   block_id[is.na(titles) | id_match < 0L] <- NA_character_
+  declarations <- ledgr_test_declarations(expressions, block_index, titles, path)
+  converted <- !is.na(declarations$claim)
+  block_id[converted] <- declarations$declared_block[converted]
   file <- basename(path)
   occurrence <- ledgr_test_occurrence(rep(file, length(titles)), titles)
   data.frame(
@@ -279,6 +397,7 @@ ledgr_test_scan_file <- function(path) {
     block_id = block_id,
     key = paste(file, titles, occurrence, sep = "::"),
     profile = profile,
+    declarations[, c("claim", "rule", "kind", "faults", "defect")],
     stringsAsFactors = FALSE
   )
 }
@@ -411,7 +530,17 @@ ledgr_test_reconcile_execution <- function(expected, actual) {
   invisible(TRUE)
 }
 
-ledgr_test_claims_read <- function(path, preflight) {
+# The one normalized claims view: one record per immutable claim ID. claims.yml
+# defines every claim once (source, scope, oracle class, promised profile,
+# owner) and lists its unconverted detecting blocks by their [LTB-] title
+# prefix; a converted block links itself through its in-file declaration. The
+# view's detecting_blocks are both, so a claim may span converted and untouched
+# blocks; declared_blocks names the converted ones. A block ID is the title
+# prefix of an unconverted block and the declared block of a converted one, so
+# an ID stays resolvable when a block is converted, renamed or moved.
+# contracts_path, when it exists, checks every declared rule against the
+# contracts.md anchors.
+ledgr_test_claims_read <- function(path, preflight, contracts_path = NULL) {
   if (!file.exists(path)) {
     ledgr_test_abort("Claims registry is missing.", "ledgr_test_claims_invalid")
   }
@@ -437,6 +566,56 @@ ledgr_test_claims_read <- function(path, preflight) {
   if (anyDuplicated(ids)) {
     ledgr_test_abort("Claims registry has duplicate IDs.", "ledgr_test_claims_duplicate")
   }
+  if (is.null(preflight$claim)) preflight$claim <- NA_character_
+  declared <- preflight[!is.na(preflight$claim), , drop = FALSE]
+  undefined <- setdiff(declared$claim, ids)
+  if (length(undefined) > 0L) {
+    ledgr_test_abort(
+      sprintf("Declared claim(s) not defined in the registry: %s.", paste(unique(undefined), collapse = ", ")),
+      "ledgr_test_claims_undefined"
+    )
+  }
+  listed <- unlist(lapply(claims, function(claim) unlist(claim$detecting_blocks, use.names = FALSE)), use.names = FALSE)
+  twice <- intersect(declared$block_id, listed)
+  if (length(twice) > 0L) {
+    ledgr_test_abort(
+      sprintf("Block(s) linked both in claims.yml and in their declaration: %s.", paste(twice, collapse = ", ")),
+      "ledgr_test_claims_conflict"
+    )
+  }
+  source <- vapply(claims, `[[`, character(1), "source")[match(declared$claim, ids)]
+  anchored <- startsWith(source, "contracts.md#")
+  off_rule <- anchored & sub("^contracts[.]md#", "", source) != declared$rule
+  if (any(off_rule)) {
+    ledgr_test_abort(
+      sprintf("Block %s declares rule %s, but its claim's source is %s.",
+              declared$block_id[off_rule][[1L]], declared$rule[off_rule][[1L]], source[off_rule][[1L]]),
+      "ledgr_test_claims_conflict"
+    )
+  }
+  if (!is.null(contracts_path) && file.exists(contracts_path) && nrow(declared) > 0L) {
+    contract_lines <- readLines(contracts_path, warn = FALSE, encoding = "UTF-8")
+    anchors <- regmatches(contract_lines, regexpr("(?<=<a id=\")contract-[a-z0-9-]+(?=\">)", contract_lines, perl = TRUE))
+    unknown <- setdiff(declared$rule, anchors)
+    if (length(unknown) > 0L) {
+      ledgr_test_abort(
+        sprintf("Declared rule(s) without a contracts.md anchor: %s.", paste(unknown, collapse = ", ")),
+        "ledgr_test_claims_unknown_rule"
+      )
+    }
+  }
+  claims <- lapply(claims, function(claim) {
+    mine <- declared$block_id[declared$claim == claim$id]
+    claim$declared_blocks <- mine
+    claim$detecting_blocks <- c(unlist(claim$detecting_blocks, use.names = FALSE), mine)
+    if (length(claim$detecting_blocks) == 0L) {
+      ledgr_test_abort(
+        sprintf("Claim %s has no detecting block.", claim$id),
+        "ledgr_test_claims_no_detector"
+      )
+    }
+    claim
+  })
   all_blocks <- preflight$block_id[!is.na(preflight$block_id)]
   for (claim in claims) {
     if (!nzchar(claim$owner)) {
@@ -488,6 +667,55 @@ ledgr_test_claims_check <- function(claims, preflight, actual, profile, enforce_
         "ledgr_test_claims_all_skipped"
       )
     }
+  }
+  invisible(TRUE)
+}
+
+# The generated claims index (tests/claims-index.md): the claims view as text,
+# one entry per claim with the blocks that detect it. Derived output, never
+# edited: every run compares it with the view and refuses a stale index.
+ledgr_test_claims_index <- function(view, preflight) {
+  one_line <- function(x) gsub("[[:space:]]+", " ", trimws(x))
+  out <- c(
+    "# Claims index",
+    "",
+    "Generated from tests/claims.yml and the in-file claim declarations by",
+    "`Rscript --vanilla tools/generate-claims-index.R`. Do not edit.",
+    ""
+  )
+  for (claim in view) {
+    rows <- preflight[match(claim$detecting_blocks, preflight$block_id), , drop = FALSE]
+    title <- sub("^\\[LTB-[0-9]{4}\\] ", "", rows$title)
+    detail <- ifelse(is.na(rows$claim), "", sprintf(" (%s; %s)", rows$kind, rows$rule))
+    out <- c(
+      out,
+      sprintf("## %s (%s; %s)", claim$id, claim$promised_profile, claim$owner),
+      "",
+      one_line(claim$scope),
+      sprintf("Source: %s.", one_line(claim$source)),
+      "",
+      sprintf("- %s, %s: %s%s", rows$block_id, rows$file, title, detail),
+      ""
+    )
+  }
+  out
+}
+
+ledgr_test_claims_index_write <- function(root, index_path = file.path(root, "tests", "claims-index.md"),
+                                          claims_path = file.path(root, "tests", "claims.yml")) {
+  preflight <- ledgr_test_preflight(file.path(root, "tests", "testthat"))
+  view <- ledgr_test_claims_read(claims_path, preflight, file.path(root, "inst", "design", "contracts.md"))
+  writeLines(ledgr_test_claims_index(view, preflight), index_path, useBytes = TRUE)
+  invisible(index_path)
+}
+
+ledgr_test_claims_index_check <- function(index_path, view, preflight) {
+  current <- if (file.exists(index_path)) readLines(index_path, warn = FALSE, encoding = "UTF-8") else NULL
+  if (!identical(current, ledgr_test_claims_index(view, preflight))) {
+    ledgr_test_abort(
+      "The claims index is missing or stale; run `Rscript --vanilla tools/generate-claims-index.R`.",
+      "ledgr_test_claims_index_stale"
+    )
   }
   invisible(TRUE)
 }
@@ -556,6 +784,7 @@ ledgr_test_run_profile <- function(root,
                                    reporter = "summary",
                                    census_path = NULL,
                                    claims_path = file.path(root, "tests", "claims.yml"),
+                                   index_path = file.path(dirname(claims_path), "claims-index.md"),
                                    load_package = "none",
                                    selector = identity,
                                    actual_filter = identity,
@@ -597,7 +826,8 @@ ledgr_test_run_profile <- function(root,
   results <- reporters$list$get_results()
   actual <- actual_filter(ledgr_test_actual_census(results))
   ledgr_test_reconcile_execution(expected, actual)
-  claims <- ledgr_test_claims_read(claims_path, preflight)
+  claims <- ledgr_test_claims_read(claims_path, preflight, file.path(root, "inst", "design", "contracts.md"))
+  ledgr_test_claims_index_check(index_path, claims, preflight)
   # A coverage run measures lines, not claims: covr instruments closures, and
   # blocks that inspect them skip there by design. The ordinary runs verify
   # that every claim executes.

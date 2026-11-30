@@ -1,0 +1,9 @@
+OK   the costed run: no rule broken 
+OK   control cash_delta + 0.01: fee reconciliation: a fill's cash delta is not minus its signed notional minus its fee | cash conservation: equity cash is not the opening cash plus the cash deltas so far 
+OK   control fee + 0.01: fee reconciliation: a fill's cash delta is not minus its signed notional minus its fee | fee reconciliation: a fill's legs do not add up to its quantity and fee 
+OK   control lot leg qty + 1: fee reconciliation: a fill's legs do not add up to its quantity and fee | positions equal their lots: an instrument's position is not the sum of its lot legs 
+OK   lookahead, the costed run: no rule broken 
+OK   lookahead control, a peeking strategy: no lookahead: halving the bars after the cutoff changed the fills up to it | no lookahead: halving the bars after the cutoff changed the ledger up to it | no lookahead: halving the bars after the cutoff changed the equity up to it 
+OK   reference comparison, unchanged: no rule broken 
+OK   reference comparison, fills row 5 fee 1.0462276967305091 -> 1.0462276967305093: the exact comparison fails 
+8 of 8 checks as expected 
