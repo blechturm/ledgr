@@ -6,8 +6,7 @@
 # Reference: the pin's recorded declared-session run
 # (fixtures/fold-execution-timing/, PROVENANCE.md there) compared exactly, as
 # canonical text.
-# Invariant: the shared checker's cash and fee rules on that run (its lot
-# rules model fill legs only, and the run opens with a book).
+# Invariant: the shared checker's rules on that run.
 # Negative: the contracted refusal class of an active configuration without
 # timing version 2.
 #
@@ -91,10 +90,9 @@ testthat::test_that("each fill's recording pulse is an equity time while its exe
   testthat::expect_false(any(run$fills$ts_utc %in% run$equity$ts_utc))
 })
 
-testthat::test_that("the declared-session run conserves cash and reconciles its fees", {
+testthat::test_that("the declared-session run conserves cash, reconciles its fees and keeps every position equal to its lots", {
   ledgr_test_claim("LCL-0618", block = "LTB-0618", rule = "contract-availability-provider-and-timing", kind = "invariant")
-  rules <- ledgr_test_invariant_rules[c("fee_cash", "fee_legs", "cash")]
-  testthat::expect_identical(ledgr_test_invariant_violations(sessions_run(), 1e4, rules = rules), character())
+  testthat::expect_identical(ledgr_test_invariant_violations(sessions_run(), 1e4), character())
 })
 
 testthat::test_that("a declared-session configuration records execution timing version 2, and one without it is refused", {

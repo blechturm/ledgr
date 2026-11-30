@@ -8,9 +8,8 @@
 # (fixtures/corporate-actions/, PROVENANCE.md there), each rebuilt in its
 # block from the workload's definition and compared exactly, as canonical
 # text.
-# Invariant: the shared checker's fee and cash rules on every reference run
-# that returns a backtest (its lot rules do not model opening positions and
-# dispositions, which move positions without fill legs).
+# Invariant: the shared checker's rules on every reference run that returns
+# a backtest.
 # Negative: contracted refusals, class and literal message, with nothing
 # posted.
 #
@@ -237,8 +236,8 @@ ca_frozen <- function(table, workload) {
 ca_routine <- function(d) d$reason_code %in% "affordability_reconciled" |
   (d$reason_code %in% "decision_recorded" & d$mark_source %in% "current_close" & d$mark_age %in% 0L)
 # Compares a run's tables exactly with the pin's; diagnostics drop the
-# routine rows. Then the shared checker's fee and
-# cash rules, when the run returned a backtest.
+# routine rows. Then the shared checker's rules,
+# when the run returned a backtest.
 ca_expect_pin <- function(run, workload, tables = c("ledger", "equity", "completion", "diagnostics", "runs", "telemetry")) {
   for (table in tables) {
     frozen <- ca_frozen(table, workload)
@@ -247,8 +246,7 @@ ca_expect_pin <- function(run, workload, tables = c("ledger", "equity", "complet
     testthat::expect_identical(ca_canonical(got, names(frozen)), frozen, label = paste(workload, table))
   }
   if (!is.null(run$fills)) {
-    rules <- ledgr_test_invariant_rules[c("fee_cash", "fee_legs", "cash")]
-    testthat::expect_identical(ledgr_test_invariant_violations(run, run$opening_cash, rules), character(), label = workload)
+    testthat::expect_identical(ledgr_test_invariant_violations(run, run$opening_cash), character(), label = workload)
   }
 }
 testthat::test_that("cash dividends bind the holding before entitlement and post their gross cash once, as the capture grows", {

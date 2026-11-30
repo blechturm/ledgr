@@ -5179,8 +5179,8 @@ claims:
     owner: "maintainer"
   - id: "LCL-0612"
     source: "contracts.md#contract-execution-decision-and-fill-contexts"
-    scope: "The opening run's equity cash is its opening cash plus its cash deltas, and each fill's cash delta and legs reconcile with its notional and fee"
-    oracle_class: "the shared invariant checker's cash and fee rules (helper-shared-fixtures.R)"
+    scope: "The opening run's equity cash is its opening cash plus its cash deltas, each fill's cash delta and legs reconcile with its notional and fee, and each position equals its open lots after every event"
+    oracle_class: "the shared invariant checker (helper-shared-fixtures.R)"
     detecting_blocks: []
     promised_profile: "fast"
     owner: "maintainer"
@@ -5221,8 +5221,8 @@ claims:
     owner: "maintainer"
   - id: "LCL-0618"
     source: "contracts.md#contract-availability-provider-and-timing"
-    scope: "The declared-session run's equity cash is its opening cash plus its cash deltas, and each fill's cash delta and legs reconcile with its notional and fee"
-    oracle_class: "the shared invariant checker's cash and fee rules (helper-shared-fixtures.R)"
+    scope: "The declared-session run's equity cash is its opening cash plus its cash deltas, each fill's cash delta and legs reconcile with its notional and fee, and each position equals its open lots after every event"
+    oracle_class: "the shared invariant checker (helper-shared-fixtures.R)"
     detecting_blocks: []
     promised_profile: "fast"
     owner: "maintainer"
@@ -5505,6 +5505,7 @@ claims:
     oracle_class: "shared lookahead checker on a fresh perturbed snapshot"
     detecting_blocks: []
     promised_profile: "review"
+    owner: "maintainer"
   - id: "LCL-0800"
     source: "contracts.md#contract-availability-valuation"
     scope: "Each modeled lifetime terminal choice (an exact label to last_mark, write_off or haircut, an unmatched label to the default last_permissible, a terminal known late) disposes its holding with one DISPOSITION at its declared price, basis, policy id, mark source and realized result before that pulse's strategy decision, and the run publishes exactly the pin's events, equity, completion, diagnostics and counters"

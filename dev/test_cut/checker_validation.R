@@ -50,6 +50,18 @@ reversal <- list(
                      fee = 0, action = c("OPEN", "CLOSE", "OPEN")),
   equity = data.frame(ts_utc = t, cash = c(-50, 38) + cash)
 )
+# WS52: an opening position of 10 A (no fill legs), a sale of 4 that closes
+# from it, and a disposition of the other 6 (no fill legs): lots move without
+# fills on the opening and the disposition.
+t3 <- as.POSIXct(c("2021-01-04", "2021-01-05", "2021-01-06"), tz = "UTC")
+opened <- list(
+  ledger = data.frame(event_seq = 1:3, ts_utc = t3, event_type = c("CASHFLOW", "FILL", "DISPOSITION"), instrument_id = "A",
+                      side = c(NA, "SELL", NA), qty = c(10, 4, 6), price = c(28, 30, 31), fee = 0,
+                      cash_delta = c(0, 120, 186), position_delta = c(10, -4, -6),
+                      source = c("opening_position", NA, "corporate_action"), stringsAsFactors = FALSE),
+  fills = data.frame(event_seq = 2L, instrument_id = "A", side = "SELL", qty = 4, fee = 0, action = "CLOSE"),
+  equity = data.frame(ts_utc = t3, cash = cash + c(0, 120, 306))
+)
 controls <- list(
   list("the costed run", run, character()),
   # O7's three corruptions of the first fill (o7_invariants.R --control=cash_delta|fee|lot_qty)
@@ -65,7 +77,10 @@ controls <- list(
   list("control legless position change", legless(run, 1L), "lots_position"),
   # A reversal, closing before it opens (buy 5, then sell 8: close 5, open 3), clean and with a legless +1 between.
   list("a clean close-before-open reversal", reversal, character()),
-  list("control the reversal with a legless +1 between", legless(reversal, 1L), "lots_position")
+  list("control the reversal with a legless +1 between", legless(reversal, 1L), "lots_position"),
+  list("an opening position, a close from it and a disposition", opened, character()),
+  list("control the opening relabelled as corporate cash", within(opened, ledger$source[[1L]] <- "corporate_action_cash"),
+       c("lots_close", "lots_position"))
 )
 ok <- vapply(controls, function(k) report(k[[1L]], h$ledgr_test_invariant_violations(k[[2L]], cash), k[[3L]]), logical(1))
 # Each rule is needed: without it, every control that expects it fails.

@@ -87,12 +87,18 @@ ledgr_test_fixture_master <- function(name) {
   bars <- def$bars()
   key <- paste0(name, "-", substr(rlang::hash(list(def$snapshot_id, bars)), 1L, 12L))
   if (!is.na(state$masters[key])) return(state$masters[[key]])
+  master <- file.path(dir, paste0(key, "-master.duckdb"))
+  # The helper sourced again in this process (testthat::test_file() run
+  # twice) finds this process's master already published and write-protected.
+  if (file.exists(master) && file.access(master, 2L) != 0L) {
+    state$masters[[key]] <- master
+    return(master)
+  }
   # Built under a staging name and published only once its handle is closed
   # and its write protection holds.
   staging <- tempfile(paste0(name, "-building-"), tmpdir = dir, fileext = ".duckdb")
   on.exit(unlink(c(staging, paste0(staging, ".wal"))), add = TRUE)
   ledgr::ledgr_snapshot_close(ledgr::ledgr_snapshot_from_df(bars, db_path = staging, snapshot_id = def$snapshot_id))
-  master <- file.path(dir, paste0(key, "-master.duckdb"))
   if (file.exists(paste0(staging, ".wal")) || !file.rename(staging, master)) {
     stop(sprintf("Fixture %s could not be published closed.", name), call. = FALSE)
   }
@@ -274,10 +280,12 @@ ledgr_test_invariant_rules <- list(
     rule = "positions equal their lots: after every event each instrument's position is its lots' sum",
     check = function(r) {
       # A fill's lot change is its legs' signed sum; a fill without legs
-      # fails; any other event has no legs and moves no lot, so a position
+      # fails. An opening position opens, and a disposition closes, lots of
+      # its position delta. Any other event moves no lot, so a position
       # change on it breaks the rule.
       leg <- tapply(r$fl_signed, r$fl$event_seq, sum)
       moved <- unname(leg[as.character(r$ev$event_seq)])
+      moved[r$ev_lot_event] <- r$ev$position_delta[r$ev_lot_event]
       moved[is.na(moved) & r$ev$event_type != "FILL"] <- 0
       ledgr_test_near(stats::ave(r$ev$position_delta, r$ev$instrument_id, FUN = cumsum),
                       stats::ave(moved, r$ev$instrument_id, FUN = cumsum))
@@ -285,12 +293,22 @@ ledgr_test_invariant_rules <- list(
 )
 
 # Returns the broken rules, named by rule ID (none when the run is sound).
+# A closing leg's open lots are counted over fill legs, opening positions and
+# dispositions in event order.
 ledgr_test_invariant_violations <- function(tables, opening_cash, rules = ledgr_test_invariant_rules) {
   ev <- tables$ledger[order(tables$ledger$event_seq), ]
   fl <- tables$fills[order(tables$fills$event_seq, tables$fills$action, method = "radix"), ]
   signed <- ifelse(fl$side == "BUY", 1, -1) * fl$qty
+  source <- if (is.null(ev$source)) rep(NA_character_, nrow(ev)) else ev$source
+  lot_event <- ev$event_type == "DISPOSITION" | (ev$event_type == "CASHFLOW" & !is.na(source) & source == "opening_position")
+  stream_seq <- c(fl$event_seq, ev$event_seq[lot_event])
+  stream_inst <- c(fl$instrument_id, ev$instrument_id[lot_event])
+  stream_signed <- c(signed, ev$position_delta[lot_event])
+  o <- order(stream_seq, method = "radix")
+  lots <- numeric(length(o))
+  lots[o] <- stats::ave(stream_signed[o], stream_inst[o], FUN = cumsum)
   r <- list(ev = ev, fl = fl, eq = tables$equity, opening_cash = opening_cash, ev_sign = ifelse(ev$side == "BUY", 1, -1),
-            fl_signed = signed, fl_lots = stats::ave(signed, fl$instrument_id, FUN = cumsum))
+            fl_signed = signed, fl_lots = lots[seq_len(nrow(fl))], ev_lot_event = lot_event)
   held <- vapply(rules, function(rule) isTRUE(rule$check(r)), logical(1))
   if (all(held)) return(character())
   stats::setNames(vapply(rules[!held], `[[`, character(1), "rule"), names(rules)[!held])
@@ -336,7 +354,7 @@ ledgr_test_lookahead_violations <- function(name, cutoff, def = NULL) {
 # Three instruments A, B, C on 14 daily bars from 2021-01-04, the same price
 # rule as three_daily: the input of the pin's Section 19.2 witnesses
 # (lw_witness_db() in dev/lean_core/parity/loop_workloads.R), shared by the
-# entry, pulse-seed and sweep topics.
+# entry, pulse-seed, sweep and finalisation topics.
 ledgr_test_fixtures$witness_daily <- list(snapshot_id = "lw_witness", bars = function() {
   ledgr_test_wave_bars(c(A = 30, B = 45, C = 12), 14L, drift = 0.05)
 })
@@ -393,6 +411,8 @@ ledgr_test_references$surface_seeded <- list(fixture = "witness_daily", run_id =
       slow = ledgr::ledgr_ind_ttr("SMA", input = "close", id = "sma_5", n = 5L)),
     opening = ledgr::ledgr_opening(cash = 5000), cost_model = ledgr::ledgr_cost_zero(),
     portfolio_state = list(n = 0L, tag = "start"))
+  })
+
 # --- Bundle C (carrier, publication, accounting replay) ---------------------
 
 # Three instruments A, B, C on 10 daily bars from 2021-01-04, prices
@@ -417,33 +437,4 @@ ledgr_test_references$tight_cash_run <- list(fixture = "tight_cash", run_id = "l
     }
     ledgr::ledgr_experiment(snapshot, strategy, opening = ledgr::ledgr_opening(cash = 100),
                             cost_model = ledgr::ledgr_cost_zero())
-# Bundle D: the pin's tight_cash input (loop_workloads.R), ten daily
-# waveform bars, A/B/C at 10/20/30 with one percent drift.
-ledgr_test_fixtures$availability_cash <- list(snapshot_id = "lw_tight_cash", bars = function() {
-  ledgr_test_wave_bars(c(A = 10, B = 20, C = 30), 10L, drift = 0.01)
-})
-# tight_cash: 100 opening cash, four dated raw target updates, zero costs.
-# Its sale on January 7 must fund the concurrent purchase before scanning
-# cash consumers; each raw target still covers the complete context axis.
-ledgr_test_references$availability_cash <- list(fixture = "availability_cash", run_id = "lw-lw_tight_cash",
-  seed = 11L, opening_cash = 100, experiment = function(snapshot) {
-    strategy <- function(ctx, params) {
-      targets <- ctx$hold()
-      step <- switch(substr(ctx$ts_utc, 1L, 10L),
-        "2021-01-05" = c(A = 3, B = 2, C = 2), "2021-01-07" = c(A = 0, C = 3),
-        "2021-01-09" = c(A = 5, B = 4, C = 4), "2021-01-11" = c(B = 0), NULL)
-      if (!is.null(step)) targets[names(step)] <- step
-      targets
-    }
-    ledgr::ledgr_experiment(snapshot, strategy, opening = ledgr::ledgr_opening(cash = 100),
-      cost_model = ledgr::ledgr_cost_zero())
   })
-# Bundle E (fold finalisation).
-# Three instruments A, B, C on 14 daily bars from 2021-01-04, prices
-# swinging 5 percent around 30, 45 and 12 (open on a cosine, close on a
-# sine), volume 1000: the input of the pin's witness workloads
-# (lw_witness_db(), dev/lean_core/parity/loop_workloads.R), here its
-# zero-pulse fold (witness_zero_pulses).
-ledgr_test_fixtures$witness_daily <- list(snapshot_id = "lw_witness", bars = function() {
-  ledgr_test_wave_bars(c(A = 30, B = 45, C = 12), 14L, drift = 0.05)
-})

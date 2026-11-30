@@ -8,8 +8,7 @@
 #
 # Reference: the pin's recorded outcomes (fixtures/fold-entry/, PROVENANCE.md
 # there) compared exactly, as canonical text.
-# Invariant: the shared checker's cash and fee rules on the opening run (its
-# lot rules model fill legs only, and an opening book has none).
+# Invariant: the shared checker's rules on the opening run.
 # Negative: the recorded refusal class and literal message where the pin
 # recorded one; otherwise the contracted classes.
 #
@@ -228,10 +227,9 @@ testthat::test_that("an opening book enters as opening ledger rows whose lots th
   }
 })
 
-testthat::test_that("the opening run conserves cash and reconciles its fees", {
+testthat::test_that("the opening run conserves cash, reconciles its fees and keeps every position equal to its lots", {
   ledgr_test_claim("LCL-0612", block = "LTB-0612", rule = "contract-execution-decision-and-fill-contexts", kind = "invariant")
-  rules <- ledgr_test_invariant_rules[c("fee_cash", "fee_legs", "cash")]
-  testthat::expect_identical(ledgr_test_invariant_violations(opening(), 1e4, rules = rules), character())
+  testthat::expect_identical(ledgr_test_invariant_violations(opening(), 1e4), character())
 })
 
 testthat::test_that("every retired run control is refused by name at the experiment, run, sweep and walk-forward entries", {

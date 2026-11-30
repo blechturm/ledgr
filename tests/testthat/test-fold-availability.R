@@ -299,20 +299,20 @@ testthat::test_that("strategy errors wrap after cleanup and roll back the comple
 testthat::test_that("cash generating reductions fund only the purchases accepted in the recorded run", {
   ledgr_test_claim("LCL-0758", block = "LTB-0758", rule = "contract-availability-affordability",
     kind = "reference", faults = "afford_generators_last")
-  availability_expect_record(ledgr_test_reference("availability_cash"), "tight_cash", 100)
+  availability_expect_record(ledgr_test_reference("tight_cash_run"), "tight_cash", 100)
 })
 
 # Shares the durable scenario in the review lane, including when run alone.
 # ledgr-test-profile: review
 testthat::test_that("a cash constrained run conserves cash reconciles fees and keeps positions equal to lots", {
   ledgr_test_claim("LCL-0759", block = "LTB-0759", rule = "contract-availability-affordability", kind = "invariant")
-  testthat::expect_identical(ledgr_test_invariant_violations(ledgr_test_reference("availability_cash"), 100), character())
+  testthat::expect_identical(ledgr_test_invariant_violations(ledgr_test_reference("tight_cash_run"), 100), character())
 })
 
 # The perturbed-data run is separate from the cached reference run.
 # ledgr-test-profile: review
 testthat::test_that("later price changes leave earlier cash constrained decisions and economics unchanged", {
   ledgr_test_claim("LCL-0760", block = "LTB-0760", rule = "contract-availability-provider-and-timing", kind = "invariant")
-  testthat::expect_identical(ledgr_test_lookahead_violations("availability_cash",
+  testthat::expect_identical(ledgr_test_lookahead_violations("tight_cash_run",
     as.POSIXct("2021-01-08", tz = "UTC")), character())
 })

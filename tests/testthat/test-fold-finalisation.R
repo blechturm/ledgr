@@ -8,9 +8,8 @@
 # restart workloads (fixtures/finalisation/, PROVENANCE.md there), each
 # rebuilt in its block from the workload's definition and compared exactly,
 # as canonical text.
-# Invariant: the shared checker's fee and cash rules on every reference run
-# that returns a backtest (its lot rules do not model opening positions and
-# dispositions, which move positions without fill legs).
+# Invariant: the shared checker's rules on every reference run that returns
+# a backtest.
 # Negative: contracted refusals and stops, class and literal message, and the
 # ownership and atomicity of a failed, interrupted or INCOMPLETE attempt.
 #
@@ -276,10 +275,9 @@ fin_expect_pin <- function(run, workload, path = "run",
     testthat::expect_identical(fin_canonical(got, names(frozen)), frozen, label = paste(workload, path, table))
   }
 }
-# The shared checker's fee and cash rules.
+# The shared checker's rules.
 fin_expect_invariants <- function(run, label) {
-  rules <- ledgr_test_invariant_rules[c("fee_cash", "fee_legs", "cash")]
-  testthat::expect_identical(ledgr_test_invariant_violations(run, run$opening_cash, rules), character(), label = label)
+  testthat::expect_identical(ledgr_test_invariant_violations(run, run$opening_cash), character(), label = label)
 }
 testthat::test_that("each modeled terminal choice disposes its holding once, at its declared price, before that pulse's decision", {
   ledgr_test_claim("LCL-0800", block = "LTB-0800", rule = "contract-availability-valuation", kind = "reference",
