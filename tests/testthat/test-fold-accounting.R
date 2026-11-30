@@ -114,7 +114,7 @@ testthat::test_that("a costed run conserves cash, reconciles its fees and keeps 
   testthat::expect_identical(ledgr_test_invariant_violations(run, ledgr_test_references$costed_run$opening_cash), character())
 })
 
-testthat::test_that("halving every bar after a cutoff changes no fill, ledger row or equity row up to it", {
+testthat::test_that("halving every bar after a cutoff changes no decision, fill, ledger row or equity row up to it", {
   ledgr_test_claim("LCL-0556", block = "LTB-0574", rule = "contract-execution-decision-and-fill-contexts", kind = "invariant")
   testthat::expect_identical(ledgr_test_lookahead_violations("costed_run", as.POSIXct("2021-01-20", tz = "UTC")), character())
 })

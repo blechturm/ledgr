@@ -9,7 +9,7 @@ frozen, so its `R/` is the worktree's) from a neutral working directory.
 | Part | Files |
 | --- | --- |
 | The first file: fold accounting, decision 5's three layers | `tests/testthat/test-fold-accounting.R` (149 lines, 7 blocks, about 4 s) |
-| Shared fixtures, reference runs, invariant and lookahead checkers | `tests/testthat/helper-shared-fixtures.R` (257 lines; one fixture) |
+| Shared fixtures, reference runs, invariant and lookahead checkers | `tests/testthat/helper-shared-fixtures.R` (310 lines; one fixture) |
 | Frozen pin values and their provenance | `tests/testthat/fixtures/fold-accounting/` (six CSV files, 59,908 bytes; `PROVENANCE.md`) |
 | Their extraction command | `tools/extract-pin-reference.R` |
 | In-file declarations, the claims view, the generated index | `tests/test-control-plane.R`, `tools/generate-claims-index.R`, `tests/claims-index.md` (generated, 3,093 lines) |
@@ -73,7 +73,7 @@ frozen, so its `R/` is the worktree's) from a neutral working directory.
 | a cost chain resolves each fill's price and fee as the pin recorded them | reference | LCL-0553 | cost_fees_presummed, cost_notional_reassociated |
 | a costed run publishes the fills, ledger and equity the pin recorded | reference | LCL-0554 | |
 | a costed run conserves cash, reconciles its fees and keeps positions equal to their lots | invariant | LCL-0555 | |
-| halving every bar after a cutoff changes no fill, ledger row or equity row up to it | invariant | LCL-0556 | |
+| halving every bar after a cutoff changes no decision, fill, ledger row or equity row up to it | invariant | LCL-0556 | |
 | the lot kernel replays the pin's recorded streams row for row | reference | LCL-0557 | ordered_total_by_sum |
 | an earlier fill's non-finite cash delta refuses before a later fill's lot overflow | negative | LCL-0558 | ovf_earlier_rows_skipped |
 | a fill whose lot accounting overflows refuses as invalid fill input before any later delta check | negative | LCL-0559 | |
@@ -112,19 +112,60 @@ preview, not run 2, which records detection on the final selection.
   - after a failing run its copy is gone;
   - a two-worker sweep on a helper copy on Windows completes (DONE, DONE)
     and its copy is deleted;
-  - a child process's fixture directory is gone after it exits.
-- **The shared checkers, validated once with the O7 controls**
-  (`checker_validation.txt`, from `../../checker_validation.R`):
-  - the costed run breaks no rule;
-  - O7's corruptions (cash_delta + 0.01, fee + 0.01, a lot leg's quantity
-    + 1) each break the expected rules;
-  - O7's peeking strategy breaks the lookahead check and the costed run does
-    not;
-  - one frozen fee changed by one ulp fails the exact comparison.
+  - a child process's fixture directory is gone after it exits;
+  - reference frames are reused for the unchanged scenario only. A changed
+    seed, debug mode or rebound ledgr function (as a fault binds one) runs
+    afresh on a new copy, and changed fixture bars build a new master. The
+    cache key is the scenario, its fixture's input, the debug mode and the
+    body of every ledgr function;
+  - a master whose write protection fails is not published and gives no
+    copy.
+- **The shared checkers, validated once** (`checker_validation.txt`, from
+  `../../checker_validation.R`). Each control must report exactly its
+  expected rule IDs.
+  - The costed run breaks no rule.
+  - O7's corruptions:
+    - cash_delta + 0.01 breaks `fee_cash` and `cash`;
+    - fee + 0.01 breaks `fee_cash` and `fee_legs`;
+    - a lot leg's quantity + 1 breaks `fee_legs` and `lots_position`.
+  - Two further corruptions:
+    - cancelling position deltas (+1, then -1) break `lots_position`;
+    - an opening leg relabelled CLOSE breaks `lots_close`.
+  - With any one rule removed, every control that expects it fails, so each
+    rule is needed.
+  - The lookahead check:
+    - the costed run breaks nothing;
+    - O7's peeking strategy breaks decisions, fills, ledger and equity;
+    - a peek masked by a 25 percent weight cap breaks the decisions alone.
+  - One frozen fee changed by one ulp fails the exact comparison.
+  - The extractor, given a bad lot-stream record, refuses and leaves its
+    output directory unchanged.
 
   No recurring fault exercise is added.
 - **The real profile runner, the isolated CRAN mode and the full suite with
-  debug off and on**: `verify/` (see "Verification" below).
+  debug off and on**: see "Verification" below.
+
+## Review round 1 (Codex, `ws51_review_round1.md` in the packet)
+
+CHANGES_REQUIRED, seven findings. Each was corrected in the helper, the
+extractor or the one-off scripts, and demonstrated above:
+
+1. **Reference cache key.** The frames were keyed by name alone. They are now
+   keyed by the scenario and its execution context, and masters by their
+   input.
+2. **Lookahead checker.** It compared results only. It now also compares the
+   decisions made up to the cutoff, with their execution fields aside, as
+   O7 does. LCL-0556 and its block title say so.
+3. **Position invariant.** It compared final totals only. Positions are now
+   compared with the lots after every event.
+4. **Execution evidence.** The real runner, CRAN mode and full-suite
+   records were missing. They are recorded below.
+5. **Checker validation.** It accepted any violation. Each control now names
+   its rules, and every rule is shown to be needed.
+6. **Write protection.** A failed protection published a writable master.
+   It now refuses and removes the master.
+7. **Extractor.** It wrote files before its later digest checks. It now
+   writes only after every check passes.
 
 ## Commands
 
@@ -136,6 +177,6 @@ R --vanilla REPO/tools/extract-pin-reference.R --pin=<pin-outcomes-7f65733f> --f
 R --vanilla REPO/tools/generate-claims-index.R
 R REPO/dev/test_cut/fixture_probe.R --lib=LIB
 R REPO/dev/test_cut/lifecycle_demo.R --lib=LIB --repo=REPO
-R REPO/dev/test_cut/checker_validation.R --lib=LIB --repo=REPO
+R REPO/dev/test_cut/checker_validation.R --lib=LIB --repo=REPO --pin=<pin-outcomes-7f65733f>
 LEDGR_INTERNAL_DEBUG=0 R REPO/dev/test_cut/fault_run.R --lib=LIB --repo=REPO --commit=126e4196 --tests=REPO/tests/testthat --files=<file listing test-fold-accounting.R> --sites=<run-1 sites.csv> --fault=<fault or clean> --bound=65536 --out=<csv>
 ```

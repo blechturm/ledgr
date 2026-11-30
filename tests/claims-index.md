@@ -3065,10 +3065,10 @@ Source: contracts.md#contract-execution-accounting-events.
 
 ## LCL-0556 (fast; maintainer)
 
-No lookahead: changing bars after a time changes no fill, ledger row or equity row up to it
+No lookahead: changing bars after a time changes no decision made up to it (its execution fields aside) and no fill, ledger row or equity row up to it
 Source: contracts.md#contract-execution-decision-and-fill-contexts.
 
-- LTB-0574, test-fold-accounting.R: halving every bar after a cutoff changes no fill, ledger row or equity row up to it (invariant; contract-execution-decision-and-fill-contexts)
+- LTB-0574, test-fold-accounting.R: halving every bar after a cutoff changes no decision, fill, ledger row or equity row up to it (invariant; contract-execution-decision-and-fill-contexts)
 
 ## LCL-0557 (fast; maintainer)
 

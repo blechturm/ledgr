@@ -5,7 +5,15 @@ build: C:/Users/maxth/ledgr-wt/cut29-lib; helper: C:/Users/maxth/ledgr-wt/cut29-
 4. a copy run once: ran 
    deleted when its frame exited: TRUE 
 5. the counterexample: the master copied again to that used path, tampered, run: ran (not rehashed) 
-6. the helper refuses that path: Fixture path C:/Users/maxth/AppData/Local/Temp/RtmpA1TmRA/ledgr-fixtures-142004/three_daily-22ab4147458cd.duckdb was used before. 
-7. failure cleanup: the run failed (Strategy error at ts_utc=2021-01-04T00:00:00Z for run_id=s2-); its copy three_daily-22ab46b495c1d.duckdb exists afterwards: FALSE 
+6. the helper refuses that path: Fixture path C:/Users/maxth/AppData/Local/Temp/RtmpaGA8ay/ledgr-fixtures-75976/three_daily-128c835752538.duckdb was used before. 
+7. failure cleanup: the run failed (Strategy error at ts_utc=2021-01-04T00:00:00Z for run_id=s2-); its copy three_daily-128c8794038c0.duckdb exists afterwards: FALSE 
 8. a two-worker sweep on a helper copy (windows): candidates DONE, DONE; the copy is deleted afterwards: TRUE 
-9. a child process built a master in ledgr-fixtures-98728 and exited; the directory is gone: TRUE 
+9. a child process built a master in ledgr-fixtures-105492 and exited; the directory is gone: TRUE 
+10. first request: ran afresh TRUE 
+10. the same scenario again (reused, so FALSE): ran afresh FALSE 
+10. seed 11 -> 12: ran afresh TRUE 
+10. debug mode changed: ran afresh TRUE 
+10. a ledgr function rebound, as a fault binds one: ran afresh TRUE 
+10. the function restored: ran afresh TRUE 
+11. the fixture's bars changed: a new master was built: TRUE 
+12. write protection fails: Fixture probe could not be write-protected.; a probe master published: FALSE; a copy issued: FALSE 

@@ -5067,7 +5067,7 @@ claims:
     owner: "maintainer"
   - id: "LCL-0556"
     source: "contracts.md#contract-execution-decision-and-fill-contexts"
-    scope: "No lookahead: changing bars after a time changes no fill, ledger row or equity row up to it"
+    scope: "No lookahead: changing bars after a time changes no decision made up to it (its execution fields aside) and no fill, ledger row or equity row up to it"
     oracle_class: "the same run on halved later bars (helper-shared-fixtures.R)"
     detecting_blocks: []
     promised_profile: "fast"

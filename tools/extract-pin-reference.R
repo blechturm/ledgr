@@ -24,8 +24,9 @@ read_pin <- function(rel) {
   readRDS(f)
 }
 fmt <- function(x) ifelse(is.na(x), NA_character_, sprintf("%.17g", x))
-write <- function(d, name) utils::write.csv(d, file.path(out, name), row.names = FALSE, na = "NA")
-dir.create(out, recursive = TRUE, showWarnings = FALSE)
+# Every output is prepared before any is written, so a failing check writes nothing.
+outputs <- list()
+write <- function(d, name) outputs[[name]] <<- d
 
 # 1. Cost resolution: the R2 value cases of dev/lean_core/parity/cut18_witness.R
 # (the run's resolver called on one batch), inputs as that script defines them.
@@ -109,4 +110,6 @@ for (s in names(take)) for (i in take[[s]]) {
 }
 write(do.call(rbind, rows), "lot-stream-rows.csv")
 write(do.call(rbind, steps), "lot-stream-steps.csv")
-cat("wrote", length(list.files(out, "[.]csv$")), "reference files to", out, "\n")
+dir.create(out, recursive = TRUE, showWarnings = FALSE)
+for (name in names(outputs)) utils::write.csv(outputs[[name]], file.path(out, name), row.names = FALSE, na = "NA")
+cat("wrote", length(outputs), "reference files to", out, "\n")

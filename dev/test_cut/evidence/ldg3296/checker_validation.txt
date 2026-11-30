@@ -1,9 +1,18 @@
-OK   the costed run: no rule broken 
-OK   control cash_delta + 0.01: fee reconciliation: a fill's cash delta is not minus its signed notional minus its fee | cash conservation: equity cash is not the opening cash plus the cash deltas so far 
-OK   control fee + 0.01: fee reconciliation: a fill's cash delta is not minus its signed notional minus its fee | fee reconciliation: a fill's legs do not add up to its quantity and fee 
-OK   control lot leg qty + 1: fee reconciliation: a fill's legs do not add up to its quantity and fee | positions equal their lots: an instrument's position is not the sum of its lot legs 
-OK   lookahead, the costed run: no rule broken 
-OK   lookahead control, a peeking strategy: no lookahead: halving the bars after the cutoff changed the fills up to it | no lookahead: halving the bars after the cutoff changed the ledger up to it | no lookahead: halving the bars after the cutoff changed the equity up to it 
-OK   reference comparison, unchanged: no rule broken 
-OK   reference comparison, fills row 5 fee 1.0462276967305091 -> 1.0462276967305093: the exact comparison fails 
-8 of 8 checks as expected 
+OK   the costed run: expected {}, reported {} 
+OK   control cash_delta + 0.01: expected {fee_cash, cash}, reported {fee_cash, cash} 
+OK   control fee + 0.01: expected {fee_cash, fee_legs}, reported {fee_cash, fee_legs} 
+OK   control lot leg qty + 1: expected {fee_legs, lots_position}, reported {fee_legs, lots_position} 
+OK   control cancelling position deltas: expected {lots_position}, reported {lots_position} 
+OK   control first opening leg relabelled CLOSE: expected {lots_close}, reported {lots_close} 
+OK   without rule fee_cash, its 2 control(s) fail validation 
+OK   without rule fee_legs, its 2 control(s) fail validation 
+OK   without rule cash, its 1 control(s) fail validation 
+OK   without rule lots_close, its 1 control(s) fail validation 
+OK   without rule lots_position, its 2 control(s) fail validation 
+OK   lookahead, the costed run: expected {}, reported {} 
+OK   lookahead control, a peeking strategy: expected {lookahead_decisions, lookahead_fills, lookahead_ledger, lookahead_equity}, reported {lookahead_decisions, lookahead_fills, lookahead_ledger, lookahead_equity} 
+OK   lookahead control, a peek masked by the weight cap: expected {lookahead_decisions}, reported {lookahead_decisions} 
+OK   reference comparison, unchanged: expected {}, reported {} 
+OK   reference comparison, fills row 5 fee 1.0462276967305091 -> 1.0462276967305093: expected {differs}, reported {differs} 
+OK   extractor with a bad lot-stream record: refused (Error: digest mismatch: C:\Users\maxth\AppData\Local\Temp\RtmpARO7JM\fifo-bad14a3c62975ad2/fifo_pin_live.rds); output directory unchanged: TRUE 
+17 of 17 checks as expected 

@@ -66,3 +66,41 @@ child <- system2(file.path(R.home("bin"), "Rscript"), c("-e", shQuote(sprintf(
   ".libPaths(c('%s', .libPaths())); suppressPackageStartupMessages(library(ledgr)); h <- new.env(parent = asNamespace('ledgr')); sys.source('%s', envir = h); m <- h$ledgr_test_fixture_master('three_daily'); cat(dirname(m))",
   lib, helper))), stdout = TRUE, stderr = FALSE)
 say("9. a child process built a master in %s and exited; the directory is gone: %s", basename(child), !dir.exists(child))
+# Reference frames are reused only for the unchanged scenario in an unchanged
+# context; each change below runs afresh on a new copy (a new issued path).
+issued <- function() length(h$ledgr_test_fixture_state$issued)
+fresh_run <- function(label) {
+  n <- issued(); h$ledgr_test_reference("costed_run")
+  say("10. %s: ran afresh %s", label, issued() > n)
+}
+fresh_run("first request")
+fresh_run("the same scenario again (reused, so FALSE)")
+h$ledgr_test_references$costed_run$seed <- 12L
+fresh_run("seed 11 -> 12")
+h$ledgr_test_references$costed_run$seed <- 11L
+debug <- Sys.getenv("LEDGR_INTERNAL_DEBUG")
+Sys.setenv(LEDGR_INTERNAL_DEBUG = if (identical(debug, "1")) "0" else "1")
+fresh_run("debug mode changed")
+Sys.setenv(LEDGR_INTERNAL_DEBUG = debug)
+ns <- asNamespace("ledgr")
+original <- get("ledgr_fill_leg_fees", ns)
+faulted <- original
+body(faulted) <- call("{", quote(invisible(NULL)), body(original))
+unlockBinding("ledgr_fill_leg_fees", ns); assign("ledgr_fill_leg_fees", faulted, ns)
+fresh_run("a ledgr function rebound, as a fault binds one")
+assign("ledgr_fill_leg_fees", original, ns); lockBinding("ledgr_fill_leg_fees", ns)
+fresh_run("the function restored")
+masters <- length(h$ledgr_test_fixture_state$masters)
+h$ledgr_test_fixtures$three_daily$bars <- function() ledgr_test_wave_bars(c(A = 30, B = 45, C = 12), 30L, drift = 0.06)
+environment(h$ledgr_test_fixtures$three_daily$bars) <- h
+invisible(h$ledgr_test_fixture_master("three_daily"))
+say("11. the fixture's bars changed: a new master was built: %s", length(h$ledgr_test_fixture_state$masters) > masters)
+# A master whose write protection fails is not published and gives no copy.
+h$ledgr_test_fixtures$probe <- list(snapshot_id = "probe", bars = function() ledgr_test_wave_bars(c(P = 10), 5L, drift = 0.01))
+environment(h$ledgr_test_fixtures$probe$bars) <- h
+h$Sys.chmod <- function(paths, mode = "0777", use_umask = TRUE) FALSE
+n <- issued()
+r <- tryCatch({ local(h$ledgr_test_fixture_copy("probe")); "copied" }, error = function(e) conditionMessage(e))
+rm("Sys.chmod", envir = h)
+say("12. write protection fails: %s; a probe master published: %s; a copy issued: %s", r,
+    any(startsWith(names(h$ledgr_test_fixture_state$masters), "probe-")), issued() > n)

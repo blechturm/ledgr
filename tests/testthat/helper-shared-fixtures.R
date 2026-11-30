@@ -77,22 +77,31 @@ ledgr_test_fixture_dir <- function() {
   state$dir
 }
 
+# A master is keyed by its fixture's name and input (snapshot ID and bars),
+# so a changed definition builds a new master.
 ledgr_test_fixture_master <- function(name) {
   state <- ledgr_test_fixture_state
   def <- ledgr_test_fixtures[[name]]
   if (is.null(def)) stop(sprintf("Unknown test fixture: %s.", name), call. = FALSE)
   dir <- ledgr_test_fixture_dir()
-  if (!is.na(state$masters[name])) return(state$masters[[name]])
-  # Built under a staging name and published only once its handle is closed.
+  bars <- def$bars()
+  key <- paste0(name, "-", substr(rlang::hash(list(def$snapshot_id, bars)), 1L, 12L))
+  if (!is.na(state$masters[key])) return(state$masters[[key]])
+  # Built under a staging name and published only once its handle is closed
+  # and its write protection holds.
   staging <- tempfile(paste0(name, "-building-"), tmpdir = dir, fileext = ".duckdb")
   on.exit(unlink(c(staging, paste0(staging, ".wal"))), add = TRUE)
-  ledgr::ledgr_snapshot_close(ledgr::ledgr_snapshot_from_df(def$bars(), db_path = staging, snapshot_id = def$snapshot_id))
-  master <- file.path(dir, paste0(name, "-master.duckdb"))
+  ledgr::ledgr_snapshot_close(ledgr::ledgr_snapshot_from_df(bars, db_path = staging, snapshot_id = def$snapshot_id))
+  master <- file.path(dir, paste0(key, "-master.duckdb"))
   if (file.exists(paste0(staging, ".wal")) || !file.rename(staging, master)) {
     stop(sprintf("Fixture %s could not be published closed.", name), call. = FALSE)
   }
-  Sys.chmod(master, "0444")
-  state$masters[[name]] <- master
+  if (!isTRUE(Sys.chmod(master, "0444")) || file.access(master, 2L) == 0L) {
+    Sys.chmod(master, "0644")
+    unlink(master)
+    stop(sprintf("Fixture %s could not be write-protected.", name), call. = FALSE)
+  }
+  state$masters[[key]] <- master
   master
 }
 
@@ -128,7 +137,8 @@ ledgr_test_fixture_copy <- function(name, envir = parent.frame()) {
   path
 }
 
-# The plain tables of one run: fills, the ledger and the equity curve.
+# The plain tables of one run: fills, the ledger, the equity curve and the
+# decision diagnostics.
 ledgr_test_run_tables <- function(path, def, snapshot_id) {
   snapshot <- ledgr::ledgr_snapshot_open(path, snapshot_id)
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
@@ -137,7 +147,8 @@ ledgr_test_run_tables <- function(path, def, snapshot_id) {
   list(
     fills = as.data.frame(ledgr::ledgr_results(bt, "fills")),
     ledger = as.data.frame(ledgr::ledgr_results(bt, "ledger")),
-    equity = as.data.frame(ledgr::ledgr_results(bt, "equity"))
+    equity = as.data.frame(ledgr::ledgr_results(bt, "equity")),
+    diagnostics = as.data.frame(ledgr::ledgr_results(bt, "diagnostics"))
   )
 }
 
@@ -158,13 +169,28 @@ ledgr_test_scenario_run <- function(def, halve_after = NULL) {
   ledgr_test_run_tables(path, def, fixture$snapshot_id)
 }
 
-# A named reference run, computed once per process; only that identical
-# scenario reuses its frames.
+# What a reference run's frames depend on: the scenario (experiment, run ID,
+# seed), its fixture's input, the debug mode and the code of every ledgr
+# function (a fault binds over one).
+ledgr_test_scenario_key <- function(def) {
+  fixture <- ledgr_test_fixtures[[def$fixture]]
+  ns <- asNamespace("ledgr")
+  code <- lapply(mget(sort(ls(ns, all.names = TRUE)), envir = ns), function(x) if (is.function(x)) body(x))
+  rlang::hash(list(deparse(def$experiment), def$run_id, def$seed, fixture$snapshot_id, fixture$bars(),
+                   Sys.getenv("LEDGR_INTERNAL_DEBUG"), get0(".ledgr_debug", ns), code))
+}
+
+# A named reference run, computed once per process and key; the frames are
+# reused only while the scenario and its execution context are unchanged.
 ledgr_test_reference <- function(name) {
   state <- ledgr_test_fixture_state
   ledgr_test_fixture_dir()
-  if (is.null(state$frames[[name]])) state$frames[[name]] <- ledgr_test_scenario_run(ledgr_test_references[[name]])
-  state$frames[[name]]
+  def <- ledgr_test_references[[name]]
+  key <- ledgr_test_scenario_key(def)
+  if (!identical(state$frames[[name]]$key, key)) {
+    state$frames[[name]] <- list(key = key, tables = ledgr_test_scenario_run(def))
+  }
+  state$frames[[name]]$tables
 }
 
 # A frozen reference table (every cell text) and the same canonical text
@@ -192,66 +218,93 @@ ledgr_test_canonical <- function(df, columns) {
   out
 }
 
-# The invariants every reference run keeps, as the rules they break:
-# cash conservation, fee reconciliation and positions equal to their lots.
-# Returns the broken rules (none when the run is sound).
-ledgr_test_invariant_violations <- function(tables, opening_cash) {
-  near <- function(a, b) abs(a - b) <= 1e-9 * pmax(1, abs(a), abs(b))
+# The invariants every reference run keeps, one named rule each. A rule's
+# check gets the run's tables in event order and returns TRUE when it holds.
+ledgr_test_near <- function(a, b) length(a) == length(b) && all(abs(a - b) <= 1e-9 * pmax(1, abs(a), abs(b)))
+
+ledgr_test_invariant_rules <- list(
+  fee_cash = list(
+    rule = "fee reconciliation: a fill's cash delta is minus its signed notional minus its fee",
+    check = function(r) {
+      f <- r$ev$event_type == "FILL"
+      ledgr_test_near(r$ev$cash_delta[f], -r$ev_sign[f] * r$ev$qty[f] * r$ev$price[f] - r$ev$fee[f])
+    }),
+  fee_legs = list(
+    rule = "fee reconciliation: a fill's legs add up to its quantity and fee",
+    check = function(r) {
+      f <- r$ev$event_type == "FILL"
+      seqs <- as.character(r$ev$event_seq[f])
+      qty <- tapply(r$fl$qty, r$fl$event_seq, sum)
+      fee <- tapply(r$fl$fee, r$fl$event_seq, sum)
+      setequal(names(qty), seqs) && ledgr_test_near(unname(qty[seqs]), r$ev$qty[f]) &&
+        ledgr_test_near(unname(fee[seqs]), r$ev$fee[f])
+    }),
+  cash = list(
+    rule = "cash conservation: equity cash is the opening cash plus the cash deltas so far",
+    check = function(r) {
+      ledgr_test_near(r$eq$cash, r$opening_cash + c(0, cumsum(r$ev$cash_delta))[findInterval(r$eq$ts_utc, r$ev$ts_utc) + 1L])
+    }),
+  lots_close = list(
+    rule = "positions equal their lots: a closing leg never exceeds or opposes the open lots",
+    check = function(r) {
+      before <- r$fl_lots - r$fl_signed
+      !any(r$fl$action == "CLOSE" & (abs(before) < r$fl$qty * (1 - 1e-12) | sign(before) != -sign(r$fl_signed)))
+    }),
+  lots_position = list(
+    rule = "positions equal their lots: after every event each instrument's position is its lots' sum",
+    check = function(r) {
+      # A fill's lot change is its legs' signed sum; an event without legs moves no lot.
+      leg <- tapply(r$fl_signed, r$fl$event_seq, sum)
+      moved <- unname(leg[as.character(r$ev$event_seq)])
+      moved[is.na(moved)] <- ifelse(r$ev$event_type[is.na(moved)] == "FILL", NA, r$ev$position_delta[is.na(moved)])
+      ledgr_test_near(stats::ave(r$ev$position_delta, r$ev$instrument_id, FUN = cumsum),
+                      stats::ave(moved, r$ev$instrument_id, FUN = cumsum))
+    })
+)
+
+# Returns the broken rules, named by rule ID (none when the run is sound).
+ledgr_test_invariant_violations <- function(tables, opening_cash, rules = ledgr_test_invariant_rules) {
   ev <- tables$ledger[order(tables$ledger$event_seq), ]
-  fl <- tables$fills[order(tables$fills$event_seq), ]
-  eq <- tables$equity
-  broken <- character()
-  fill <- ev$event_type == "FILL"
-  sign <- ifelse(ev$side == "BUY", 1, -1)
-  if (!all(near(ev$cash_delta[fill], -sign[fill] * ev$qty[fill] * ev$price[fill] - ev$fee[fill]))) {
-    broken <- c(broken, "fee reconciliation: a fill's cash delta is not minus its signed notional minus its fee")
-  }
-  leg_qty <- tapply(fl$qty, fl$event_seq, sum)
-  leg_fee <- tapply(fl$fee, fl$event_seq, sum)
-  seqs <- as.character(ev$event_seq[fill])
-  if (!setequal(names(leg_qty), seqs) || !all(near(leg_qty[seqs], ev$qty[fill])) || !all(near(leg_fee[seqs], ev$fee[fill]))) {
-    broken <- c(broken, "fee reconciliation: a fill's legs do not add up to its quantity and fee")
-  }
-  cash <- opening_cash + c(0, cumsum(ev$cash_delta))[findInterval(eq$ts_utc, ev$ts_utc) + 1L]
-  if (!all(near(eq$cash, cash))) {
-    broken <- c(broken, "cash conservation: equity cash is not the opening cash plus the cash deltas so far")
-  }
+  fl <- tables$fills[order(tables$fills$event_seq, tables$fills$action, method = "radix"), ]
   signed <- ifelse(fl$side == "BUY", 1, -1) * fl$qty
-  lots <- stats::ave(signed, fl$instrument_id, FUN = cumsum)
-  before <- lots - signed
-  close <- fl$action == "CLOSE"
-  if (any(close & (abs(before) < fl$qty * (1 - 1e-12) | sign(before) != -sign(signed)))) {
-    broken <- c(broken, "positions equal their lots: a closing leg exceeds or opposes the open lots")
-  }
-  position <- tapply(ev$position_delta, ev$instrument_id, sum)
-  held <- tapply(signed, fl$instrument_id, sum)
-  if (!setequal(names(position), names(held)) || !all(near(position, held[names(position)]))) {
-    broken <- c(broken, "positions equal their lots: an instrument's position is not the sum of its lot legs")
-  }
-  broken
+  r <- list(ev = ev, fl = fl, eq = tables$equity, opening_cash = opening_cash, ev_sign = ifelse(ev$side == "BUY", 1, -1),
+            fl_signed = signed, fl_lots = stats::ave(signed, fl$instrument_id, FUN = cumsum))
+  held <- vapply(rules, function(rule) isTRUE(rule$check(r)), logical(1))
+  if (all(held)) return(character())
+  stats::setNames(vapply(rules[!held], `[[`, character(1), "rule"), names(rules)[!held])
 }
 
 # No lookahead: the scenario run again with every bar after `cutoff` halved
-# keeps every fill, ledger row and equity row up to the cutoff. The halved
-# bars must reach the run, or the comparison proves nothing. `def` replaces
-# the named scenario (checker validation only); both runs are then fresh.
+# keeps every decision made up to the cutoff (its execution fields aside, as
+# in dev/lean_core/parity/o7_lookahead.R) and every fill, ledger row and
+# equity row up to it. The halved bars must reach the run, or the comparison
+# proves nothing. `def` replaces the named scenario (checker validation
+# only); both runs are then fresh. Returns the broken rules by ID.
 ledgr_test_lookahead_violations <- function(name, cutoff, def = NULL) {
   run <- if (is.null(def)) ledgr_test_reference(name) else ledgr_test_scenario_run(def)
   if (is.null(def)) def <- ledgr_test_references[[name]]
   halved <- ledgr_test_scenario_run(def, halve_after = cutoff)
-  upto <- function(x) {
-    x <- x[x$ts_utc <= cutoff, , drop = FALSE]
+  upto <- function(x, column = "ts_utc", drop = character()) {
+    x <- x[!is.na(x[[column]]) & x[[column]] <= cutoff, setdiff(names(x), drop), drop = FALSE]
     rownames(x) <- NULL
     x
   }
-  broken <- character()
-  for (table in c("fills", "ledger", "equity")) {
-    if (!identical(upto(halved[[table]]), upto(run[[table]]))) {
-      broken <- c(broken, sprintf("no lookahead: halving the bars after the cutoff changed the %s up to it", table))
-    }
-  }
-  if (identical(halved$equity, run$equity)) {
-    broken <- c(broken, "no lookahead: the halved bars never reached the run")
-  }
-  broken
+  execution <- c("price", "detail_json", "execution_ts_utc", "event_seq", "position_after")
+  broken <- c(
+    lookahead_decisions = !identical(upto(halved$diagnostics, "decision_ts_utc", execution),
+                                     upto(run$diagnostics, "decision_ts_utc", execution)),
+    lookahead_fills = !identical(upto(halved$fills), upto(run$fills)),
+    lookahead_ledger = !identical(upto(halved$ledger), upto(run$ledger)),
+    lookahead_equity = !identical(upto(halved$equity), upto(run$equity)),
+    lookahead_reach = identical(halved$equity, run$equity)
+  )
+  if (!any(broken)) return(character())
+  rules <- c(
+    lookahead_decisions = "no lookahead: halving the bars after the cutoff changed a decision made up to it",
+    lookahead_fills = "no lookahead: halving the bars after the cutoff changed the fills up to it",
+    lookahead_ledger = "no lookahead: halving the bars after the cutoff changed the ledger up to it",
+    lookahead_equity = "no lookahead: halving the bars after the cutoff changed the equity up to it",
+    lookahead_reach = "no lookahead: the halved bars never reached the run"
+  )
+  rules[names(broken)[broken]]
 }
