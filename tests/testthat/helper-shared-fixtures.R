@@ -486,6 +486,43 @@ ledgr_test_references$tight_cash_run <- list(fixture = "tight_cash", run_id = "l
                             cost_model = ledgr::ledgr_cost_zero())
   })
 
+# Runs scenario `def` on a fresh copy of its fixture or a snapshot of its own
+# input (both deleted when `envir` exits) and reads the store's rows of the
+# run from `tables` (table name -> ORDER BY column). Returns those tables, the
+# run's condition if it failed, and otherwise `checked`: the fills, ledger and
+# equity the shared checker reads. test-fold-carrier.R and
+# test-fold-publication.R compare such store rows with the pin's.
+ledgr_test_store_run <- function(def, tables, envir = parent.frame()) {
+  input <- ledgr_test_scenario_input(def)
+  if (!is.null(def$fixture)) {
+    path <- ledgr_test_fixture_copy(def$fixture, envir = envir)
+  } else {
+    path <- ledgr_test_fresh_path(input$label, envir = envir)
+    facts <- if (is.null(input$facts)) NULL else input$facts()
+    ledgr::ledgr_snapshot_close(do.call(ledgr::ledgr_snapshot_from_df,
+      c(list(input$bars(), facts = facts, db_path = path, snapshot_id = input$snapshot_id), input$args)))
+  }
+  snapshot <- ledgr::ledgr_snapshot_open(path, input$snapshot_id)
+  out <- tryCatch(ledgr::ledgr_run(def$experiment(snapshot), run_id = def$run_id, seed = def$seed), error = identity)
+  checked <- NULL
+  if (!inherits(out, "error")) {
+    checked <- lapply(c(fills = "fills", ledger = "ledger", equity = "equity"),
+                      function(what) as.data.frame(ledgr::ledgr_results(out, what)))
+    close(out)
+  }
+  ledgr::ledgr_snapshot_close(snapshot)
+  opened <- ledgr_test_open_duckdb(path)
+  on.exit(ledgr_test_close_duckdb(opened$con, opened$drv), add = TRUE)
+  # run_diagnostics is the logical trace, as the pin's record holds it
+  # (dev/bench/v0_2_3_output_freeze/lib.R reads it through the decoder).
+  read <- lapply(names(tables), function(t) {
+    if (identical(t, "run_diagnostics")) return(as.data.frame(ledgr:::ledgr_diagnostic_decode(opened$con, def$run_id)))
+    DBI::dbGetQuery(opened$con, sprintf("SELECT * FROM %s WHERE run_id = ? ORDER BY %s", t, tables[[t]]),
+                    params = list(def$run_id))
+  })
+  c(stats::setNames(read, names(tables)), list(condition = if (inherits(out, "error")) out, checked = checked))
+}
+
 # witness_retained_context: contexts from pulses 1 and 4 are read after later
 # fills/state changes, including columns left unforced at their own pulse.
 ledgr_test_references$context_retained <- list(fixture = "witness_daily", run_id = "lw-retained",

@@ -26,3 +26,6 @@ for (s in c("reversal_fee_split", "dust_snaps", "long_opening_negative_basis")) 
   }
 }
 write(do.call(rbind, out), "reader-streams.csv")
+# The pin's recorded refusals (dev/test_cut/pin_refusals/fold-accounting-replay.R, recorded by
+# dev/test_cut/pin_refusals/capture.R): class chain and message per case.
+write(pin_refusals("fold-accounting-replay"), "refusals.csv")

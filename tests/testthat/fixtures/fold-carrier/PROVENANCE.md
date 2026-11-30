@@ -66,3 +66,17 @@ tables independent of the bound.
 
 An accepted change to a selected cell needs its authority and its exact
 transformation named here first. Any other changed cell fails its block.
+
+**Recorded refusals.** `refusals.csv` holds, per case, the class chain and
+message the installed pin engine (7f65733f, `pin-lib-7f65733f`) raised for
+the cases of `dev/test_cut/pin_refusals/fold-carrier.R`: the opening book
+AAA -1 at 5, CCC 2 at 10 imported at fold entry with a non-finite live lot
+(`dead_live_slot`), a nonzero net on the flat BBB (`flat_net_nonzero`) or a
+bought lot off the run axis (`held_off_axis`). `dev/test_cut/pin_refusals/capture.R`
+recorded them to `pin-outcomes-7f65733f-refusals/fold-carrier.rds`; the
+extractor checks the record and the case file against
+`dev/test_cut/pin_refusals/fold-carrier.digest.csv` and copies them
+unchanged. LTB-0701 builds the same books with the current internals and
+compares the condition exactly (`ledgr_test_expect_refusal()`). No
+accepted difference applies: the pin and the current product raise the
+same class chain and message.

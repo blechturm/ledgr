@@ -7,7 +7,8 @@
 # PROVENANCE.md there), read back through a stored ledger, exactly.
 # Invariant: none beyond the shared checker, which runs on the reference runs
 # of the fold files (fee reconciliation between ledger and fills legs).
-# Negative: malformed stored rows refuse with the contracted class.
+# Negative: malformed stored rows refuse with the pin's recorded class chain
+# and message (fixtures/fold-accounting-replay/refusals.csv).
 #
 # Not tested here: the lot kernel itself (test-fold-accounting.R,
 # test-fold-carrier.R), the chunked reader's 50,002-row fetch boundary (a
@@ -61,7 +62,8 @@ testthat::test_that("the stored fills reader projects the pin's recorded closes,
     bt <- ledgr:::new_ledgr_backtest(run_id = s, db_path = test_con$db_path, config = list(data = list(snapshot_id = s)))
     got <- as.data.frame(ledgr::ledgr_run_fills(bt))
     close(bt)
-    got <- got[order(got$event_seq, got$action, method = "radix"), ]
+    # The reader's own order: events in sequence, a reversal's CLOSE leg
+    # before its OPEN leg.
     testthat::expect_identical(ledgr_test_canonical(got, names(expected)), expected, label = s)
   }
 })
@@ -86,20 +88,23 @@ testthat::test_that("the one preparer gives memory and table rows one block and 
       position_delta <- 1
     }))$operation, 3L)
   }
-  # Each malformed row refuses with the stored-row validation classes.
-  bad <- list(
-    unknown_type = list(2L, "event_type", "FEE", "ledgr_invalid_accounting_event"),
-    unknown_side = list(2L, "side", "SHORT", "ledgr_invalid_accounting_event"),
-    zero_qty = list(2L, "qty", 0, "ledgr_invalid_accounting_event"),
-    zero_price = list(2L, "price", 0, "ledgr_invalid_accounting_event"),
-    negative_fee = list(2L, "fee", -1, "ledgr_invalid_accounting_event"),
-    opening_moves_other_qty = list(1L, "position_delta", 1, "ledgr_invalid_ledger_meta"))
-  for (name in names(bad)) {
-    b <- bad[[name]]
-    row <- rows[b[[1L]], , drop = FALSE]
-    row[[b[[2L]]]] <- b[[3L]]
-    testthat::expect_error(prepare(row), class = b[[4L]], info = name)
+  # One row of an opening of 10 and a sale of 15 at 120 (fee 5), made
+  # malformed in one field, refuses with the pin's recorded class chain and
+  # message (dev/test_cut/pin_refusals/fold-accounting-replay.R builds the same rows).
+  malformed <- function(i, column, value) {
+    row <- ledgr:::ledgr_accounting_rows(event_id = c("e1", "e2"), run_id = "r",
+      ts_utc = as.POSIXct("2020-01-01", tz = "UTC") + 0:1, event_type = c("CASHFLOW", "FILL"), instrument_id = "AAA",
+      side = c(NA, "SELL"), qty = c(10, 15), price = c(100, 120), fee = c(0, 5), event_seq = 1:2,
+      cash_delta = c(0, 1795), position_delta = c(10, -15), source = c("opening_position", NA))[i, , drop = FALSE]
+    row[[column]] <- value
+    prepare(row)
   }
+  ledgr_test_expect_refusal("fold-accounting-replay", "unknown_type", malformed(2L, "event_type", "FEE"))
+  ledgr_test_expect_refusal("fold-accounting-replay", "unknown_side", malformed(2L, "side", "SHORT"))
+  ledgr_test_expect_refusal("fold-accounting-replay", "zero_qty", malformed(2L, "qty", 0))
+  ledgr_test_expect_refusal("fold-accounting-replay", "zero_price", malformed(2L, "price", 0))
+  ledgr_test_expect_refusal("fold-accounting-replay", "negative_fee", malformed(2L, "fee", -1))
+  ledgr_test_expect_refusal("fold-accounting-replay", "opening_moves_other_qty", malformed(1L, "position_delta", 1))
   # Replay projects positions forward across pulses: an alternating ladder
   # holds one unit after every buy and none after every sell.
   ladder <- ledgr_test_complete_fill_rows(data.frame(event_id = paste0("l", 1:200), run_id = "ladder",
