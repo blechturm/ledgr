@@ -72,3 +72,4 @@ for (s in names(take)) for (i in take[[s]]) {
 }
 write(do.call(rbind, rows), "lot-stream-rows.csv")
 write(do.call(rbind, steps), "lot-stream-steps.csv")
+write(pin_refusals("fold-accounting"), "refusals.csv")

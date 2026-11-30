@@ -81,8 +81,37 @@ strategy_boundary_inputs <- function() {
     function() ledgr:::ledgr_strategy_state_apply_values(state, update, decl, ids, patch = TRUE,
       default_scalars = defaults, fields = fields, axis_attr = list(names = ids), state_names = names(state), names_ok = TRUE)
   }
-  list(R3 = R3, R4 = R4, R5 = list(patch_full_with_reset = patch(reset),
-    patch_data_frame = patch(data.frame(k = 1L)), patch_not_a_list = patch(5L)))
+  values <- list(
+    asset_logical_named = list("above", nmd(c(TRUE, FALSE, TRUE))),
+    asset_logical_na = list("above", nmd(c(NA, FALSE, TRUE))),
+    asset_double_named = list("w", nmd(c(0.1, 0.2, 0.3))),
+    asset_double_na = list("w", nmd(c(NA, 0.2, 0.3))),
+    asset_double_nan = list("w", nmd(c(NaN, 0.2, 0.3))),
+    asset_double_inf = list("w", nmd(c(Inf, 0.2, 0.3))),
+    asset_character = list("tag", nmd(c("a", "b", "c"))),
+    asset_broadcast_scalar = list("above", TRUE),
+    asset_reordered_names = list("above", stats::setNames(c(TRUE, FALSE, TRUE), rev(ids))),
+    asset_unnamed_full = list("above", c(TRUE, FALSE, TRUE)),
+    asset_partial_names = list("above", stats::setNames(c(TRUE, FALSE), ids[1:2])),
+    asset_wrong_type = list("above", nmd(c(1, 0, 1))),
+    asset_classed = list("above", structure(nmd(c(TRUE, FALSE, TRUE)), class = "myclass")),
+    asset_extra_attribute = list("above", structure(nmd(c(TRUE, FALSE, TRUE)), note = 1)),
+    asset_integer_for_double = list("w", nmd(1:3)), portfolio_integer = list("k", 3L),
+    portfolio_integer_na = list("k", NA_integer_), portfolio_double = list("x", 2.5),
+    portfolio_double_nan = list("x", NaN), portfolio_logical = list("on", FALSE),
+    portfolio_named_scalar = list("k", c(a = 3L)), portfolio_length_two = list("k", c(1L, 2L)),
+    portfolio_double_for_integer = list("k", 3), portfolio_attribute = list("k", structure(3L, note = 1)))
+  R5 <- lapply(values, function(x) {
+    force(x)
+    function() ledgr:::ledgr_strategy_state_validate_value(x[[2L]], fields[[x[[1L]]]], ids, axis_attr = list(names = ids))
+  })
+  names(R5) <- paste0("value_", names(values))
+  full <- list(above = nmd(c(TRUE, TRUE, FALSE)), w = nmd(c(0.4, 0.5, 0.6)),
+    tag = nmd(c("p", "q", "r")), k = 4L, x = 0.25, on = FALSE)[names(state)]
+  list(R3 = R3, R4 = R4, R5 = c(R5, list(patch_full_with_reset = patch(reset),
+    patch_broadcast = patch(list(above = TRUE, w = 0.9)), patch_reordered = patch(rev(full)),
+    patch_subset = patch(list(k = 7L)), patch_unknown_field = patch(list(k = 1L, zzz = 2)),
+    patch_data_frame = patch(data.frame(k = 1L)), patch_not_a_list = patch(5L))))
 }
 
 strategy_boundary_check <- function(group, refusal) {
@@ -126,22 +155,21 @@ testthat::test_that("malformed sizing shape and values refuse before incidental 
   strategy_boundary_check("R4", TRUE)
 })
 
-testthat::test_that("a typed missing patch restores the pin's nonmissing declared defaults", {
+testthat::test_that("state values, broadcasts, reordered patches and missing resets preserve the pin's exact axes and types", {
   ledgr_test_claim("LCL-0864", block = "LTB-0864", rule = "contract-availability-context-and-state", kind = "reference",
-    faults = "state_reset_skipped")
+    faults = c("state_reset_skipped", "state_broadcast_accepted"))
   strategy_boundary_check("R5", FALSE)
 })
 
-testthat::test_that("data frames and atomic patches retain the canonical state container refusal", {
+testthat::test_that("invalid state values, fields and patch containers retain their recorded refusals", {
   ledgr_test_claim("LCL-0865", block = "LTB-0865", rule = "contract-availability-context-and-state", kind = "negative", faults = "patch_container")
   strategy_boundary_check("R5", TRUE)
 })
 
 # One durable recorded workload, shared by its reference and invariant blocks.
-# ledgr-test-profile: review
 testthat::test_that("sizing rows and portfolio intent retain the pin's values, reasons and order", {
   ledgr_test_claim("LCL-0866", block = "LTB-0866", rule = "contract-strategy-outputs", kind = "reference",
-    faults = c("sizing_intent_dropped", "sizing_rows_after_decisions", "raw_notice_with_evidence"))
+    faults = c("sizing_intent_dropped", "raw_notice_with_evidence"))
   run <- ledgr_test_reference("sizing_notice")
   frozen <- ledgr_test_frozen("strategy-outputs", "sizing-diagnostics.csv")
   got <- run$diagnostics[run$diagnostics$ts_utc <= as.POSIXct("2021-01-07", tz = "UTC"), ]
@@ -152,9 +180,14 @@ testthat::test_that("sizing rows and portfolio intent retain the pin's values, r
   }
 })
 
-# ledgr-test-profile: review
 testthat::test_that("the sizing reference conserves cash and fees and reconciles positions with lots", {
   ledgr_test_claim("LCL-0867", block = "LTB-0867", rule = "contract-strategy-outputs", kind = "invariant")
   testthat::expect_identical(ledgr_test_invariant_violations(ledgr_test_reference("sizing_notice"), 5000), character())
+})
+
+# A second durable run perturbs later bars for the shared lookahead checker.
+# ledgr-test-profile: review
+testthat::test_that("halving later sizing bars changes no earlier decision, fill, ledger row or equity row", {
+  ledgr_test_claim("LCL-0868", block = "LTB-0868", rule = "contract-strategy-outputs", kind = "invariant")
   testthat::expect_identical(ledgr_test_lookahead_violations("sizing_notice", as.POSIXct("2021-01-07", tz = "UTC")), character())
 })

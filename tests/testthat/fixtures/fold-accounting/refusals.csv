@@ -1,0 +1,2 @@
+"id","class","message"
+"earlier_cash_overflow","ledgr_invalid_accounting_event/ledgr_invalid_ledger_meta/rlang_error/error/condition","Accounting event metadata must provide finite cash_delta and position_delta values."
