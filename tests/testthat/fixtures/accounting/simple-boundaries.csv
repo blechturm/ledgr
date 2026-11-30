@@ -1,0 +1,57 @@
+"case","book","pos","side","qty","price","fee","value"
+"close_exact_long","structure(list(0:1, c(1L, 1L), c(1L, 1L), 0:1, c(NA, 2), c(NA, 
+20), c(0, 2), c(0, 40), 40, 0, 0), names = c(""offset"", ""capacity"", 
+""head"", ""tail"", ""lot_qty"", ""lot_price"", ""net_by_inst"", ""cost_basis_by_inst"", 
+""total_cost_basis"", ""realized_pnl"", ""realized_comp""))","2L","-1L","2","21","0","structure(list(structure(list(0:1, c(1L, 1L), c(1L, 1L), c(0L, 
+0L), c(NA_real_, NA_real_), c(NA_real_, NA_real_), c(0, 0), c(0, 
+0), 0, 2, 0), names = c(""offset"", ""capacity"", ""head"", ""tail"", 
+""lot_qty"", ""lot_price"", ""net_by_inst"", ""cost_basis_by_inst"", 
+""total_cost_basis"", ""realized_pnl"", ""realized_comp"")), structure(list(
+    2, 0, 2, 0, 2, 2, 2, 0), names = c(""position_before"", ""position_after"", 
+""close_qty"", ""open_qty"", ""realized_close"", ""realized_delta"", 
+""event_realized"", ""event_cost_basis""))), names = c(""book"", ""applied""
+))"
+"close_exact_short","structure(list(0L, 1L, 1L, 1L, -4, 7, -4, -28, -28, 0, 0), names = c(""offset"", 
+""capacity"", ""head"", ""tail"", ""lot_qty"", ""lot_price"", ""net_by_inst"", 
+""cost_basis_by_inst"", ""total_cost_basis"", ""realized_pnl"", ""realized_comp""
+))","1L","1L","4","6.5","0","structure(list(structure(list(0L, 1L, 1L, 0L, NA_real_, NA_real_, 
+    0, 0, 0, 2, 0), names = c(""offset"", ""capacity"", ""head"", ""tail"", 
+""lot_qty"", ""lot_price"", ""net_by_inst"", ""cost_basis_by_inst"", 
+""total_cost_basis"", ""realized_pnl"", ""realized_comp"")), structure(list(
+    -4, 0, 4, 0, 2, 2, 2, 0), names = c(""position_before"", ""position_after"", 
+""close_qty"", ""open_qty"", ""realized_close"", ""realized_delta"", 
+""event_realized"", ""event_cost_basis""))), names = c(""book"", ""applied""
+))"
+"close_through","structure(list(0:1, c(1L, 1L), c(1L, 1L), 0:1, c(NA, 2), c(NA, 
+20), c(0, 2), c(0, 40), 40, 0, 0), names = c(""offset"", ""capacity"", 
+""head"", ""tail"", ""lot_qty"", ""lot_price"", ""net_by_inst"", ""cost_basis_by_inst"", 
+""total_cost_basis"", ""realized_pnl"", ""realized_comp""))","2L","-1L","3","21","0","structure(list(structure(list(0:1, c(1L, 1L), c(1L, 1L), 0:1, 
+    c(NA, -1), c(NA, 21), c(0, -1), c(0, -21), -21, 2, 0), names = c(""offset"", 
+""capacity"", ""head"", ""tail"", ""lot_qty"", ""lot_price"", ""net_by_inst"", 
+""cost_basis_by_inst"", ""total_cost_basis"", ""realized_pnl"", ""realized_comp""
+)), structure(list(2, -1, 2, 1, 2, 2, 2, -21), names = c(""position_before"", 
+""position_after"", ""close_qty"", ""open_qty"", ""realized_close"", 
+""realized_delta"", ""event_realized"", ""event_cost_basis""))), names = c(""book"", 
+""applied""))"
+"close_one_ulp_over","structure(list(0L, 1L, 1L, 1L, 1, 10, 1, 10, 10, 0, 0), names = c(""offset"", 
+""capacity"", ""head"", ""tail"", ""lot_qty"", ""lot_price"", ""net_by_inst"", 
+""cost_basis_by_inst"", ""total_cost_basis"", ""realized_pnl"", ""realized_comp""
+))","1L","-1L","1.0000000000000002","10","0","structure(list(structure(list(0L, 1L, 1L, 0L, NA_real_, NA_real_, 
+    0, 0, 0, 0, 0), names = c(""offset"", ""capacity"", ""head"", ""tail"", 
+""lot_qty"", ""lot_price"", ""net_by_inst"", ""cost_basis_by_inst"", 
+""total_cost_basis"", ""realized_pnl"", ""realized_comp"")), structure(list(
+    1, 0, 1, 0, 0, 0, 0, 0), names = c(""position_before"", ""position_after"", 
+""close_qty"", ""open_qty"", ""realized_close"", ""realized_delta"", 
+""event_realized"", ""event_cost_basis""))), names = c(""book"", ""applied""
+))"
+"two_live_lots","structure(list(0L, 2L, 1L, 2L, c(1, 1), c(10, 12), 2, 22, 22, 
+    0, 0), names = c(""offset"", ""capacity"", ""head"", ""tail"", ""lot_qty"", 
+""lot_price"", ""net_by_inst"", ""cost_basis_by_inst"", ""total_cost_basis"", 
+""realized_pnl"", ""realized_comp""))","1L","-1L","1","11","0","structure(list(structure(list(0L, 2L, 2L, 2L, c(NA, 1), c(NA, 
+12), 1, 12, 12, 1, 0), names = c(""offset"", ""capacity"", ""head"", 
+""tail"", ""lot_qty"", ""lot_price"", ""net_by_inst"", ""cost_basis_by_inst"", 
+""total_cost_basis"", ""realized_pnl"", ""realized_comp"")), structure(list(
+    2, 1, 1, 0, 1, 1, 1, 12), names = c(""position_before"", ""position_after"", 
+""close_qty"", ""open_qty"", ""realized_close"", ""realized_delta"", 
+""event_realized"", ""event_cost_basis""))), names = c(""book"", ""applied""
+))"

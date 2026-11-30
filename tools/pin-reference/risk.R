@@ -1,0 +1,19 @@
+# R1 module outcomes from cut18_witness.R, read through the verified reader.
+# Only the value, or refusal class and message, is selected; calls are excluded.
+cases <- c("max_weight_binding", "max_weight_nonbinding", "max_weight_bits",
+  "max_weight_negative_reducing_short", "max_weight_equity_zero", "long_only_clips",
+  "order_long_only_first_bad_price", "order_max_weight_first_bad_price",
+  "max_weight_equity_negative", "max_weight_equity_na", "max_weight_price_zero_on_target",
+  "max_weight_price_na_on_zero_target", "short_refused_after_risk")
+write(do.call(rbind, lapply(cases, function(id) {
+  r <- pin_cut18_case(paste0("R1|", id))
+  data.frame(case = id, value = if (is.null(r$error)) paste(deparse(r$value,
+    control = c("keepNA", "keepInteger", "showAttributes", "digits17")), collapse = "\n") else NA_character_,
+    class = if (is.null(r$error)) NA_character_ else r$error$class[[1L]],
+    message = if (is.null(r$error)) NA_character_ else r$error$fields$message)
+})), "risk-cases.csv")
+
+# The existing costed run also exercises a binding max-weight step in the fold.
+d <- pin_gate_table("s2_sizing_combo", "run", "run_diagnostics",
+  c("diagnostic_seq", "ts_utc", "instrument_id", "stage", "target_before_risk", "target_after_risk", "position_before"))
+write(d[d$stage == "decision", ], "risk-decisions.csv")

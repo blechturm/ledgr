@@ -1,0 +1,61 @@
+"group","case","value","class","message"
+"R3","plain_in_order","structure(c(1, 2, 3), names = c(""CCC"", ""AAA"", ""BBB""))",NA,NA
+"R3","plain_integer_in_order","structure(1:3, names = c(""CCC"", ""AAA"", ""BBB""))",NA,NA
+"R3","plain_reordered","structure(c(1, 2, 3), names = c(""CCC"", ""AAA"", ""BBB""))",NA,NA
+"R3","plain_extra_attribute","structure(c(1, 2, 3), names = c(""CCC"", ""AAA"", ""BBB""))",NA,NA
+"R3","helper_in_order","structure(c(4847, 2654, 9155), names = c(""CCC"", ""AAA"", ""BBB""))",NA,NA
+"R3","helper_reordered","structure(c(4847, 2654, 9155), names = c(""CCC"", ""AAA"", ""BBB""))",NA,NA
+"R3","helper_empty_axis","structure(numeric(0), names = character(0), origin = ""review"")",NA,NA
+"R3","empty_axis_empty_targets","structure(numeric(0), names = character(0))",NA,NA
+"R3","plain_unnamed",NA,"ledgr_invalid_strategy_result","`targets` must be a named numeric target vector, or ledgr_target, with names matching ctx$universe. Names must be unique, non-empty instrument IDs."
+"R3","plain_nan",NA,"ledgr_invalid_strategy_result","`targets` must be a named numeric target vector, or ledgr_target, with names matching ctx$universe. Target quantities must be finite numeric values."
+"R3","helper_nan",NA,"ledgr_invalid_strategy_result","`targets` must be a named numeric target vector, or ledgr_target, with names matching ctx$universe. Target quantities must be finite numeric values."
+"R3","helper_extra_class","structure(c(4847, 2654, 9155), names = c(""CCC"", ""AAA"", ""BBB""))",NA,NA
+"R3","helper_missing_instrument",NA,"ledgr_invalid_strategy_result","`targets` must be a named numeric target vector, or ledgr_target, with names matching ctx$universe; missing instruments: BBB."
+"R3","signal_intermediate",NA,"ledgr_invalid_strategy_result","Strategies must not return `ledgr_signal` directly. Helper pipelines must terminate in `ledgr_target` or a full named numeric target vector."
+"R3","extra_instrument",NA,"ledgr_invalid_strategy_result","`targets` must be a named numeric target vector, or ledgr_target, with names matching ctx$universe; extra instruments: ZZZ."
+"R3","duplicate_names",NA,"ledgr_invalid_strategy_result","`targets` must be a named numeric target vector, or ledgr_target, with names matching ctx$universe. Names must be unique, non-empty instrument IDs."
+"R3","character_targets",NA,"ledgr_invalid_strategy_result","`targets` must be a named numeric target vector, or ledgr_target, with names matching ctx$universe; got character."
+"R3","list_targets",NA,"ledgr_invalid_strategy_result","`targets` must be a named numeric target vector, or ledgr_target, with names matching ctx$universe; got list."
+"R4","valid","structure(list(c(""CCC"", ""AAA"", ""BBB""), c(4847.8319418260171, 
+2654.8672566371679, 9155.6459816887091), c(4847.8319418260171, 
+2654.8672566371679, 9155.6459816887091), c(4847, 2654, 9155), 
+    c(37.130000000000003, 101.7, 9.8300000000000001), c(10, 0, 
+    0), c(""sizing_rounded"", ""sizing_rounded"", ""sizing_rounded""
+    )), names = c(""instrument_id"", ""requested_quantity"", ""pre_floor_quantity"", 
+""rounded_quantity"", ""price"", ""position_before"", ""reason_code""
+), class = ""ledgr_sizing_evidence"")",NA,NA
+"R4","null","NULL",NA,NA
+"R4","stale_rounded","NULL",NA,NA
+"R4","stale_position","NULL",NA,NA
+"R4","stale_price","NULL",NA,NA
+"R4","wrong_class",NA,"ledgr_invalid_strategy_result","Strategy sizing evidence has an invalid shape."
+"R4","length_mismatch",NA,"ledgr_invalid_strategy_result","Strategy sizing evidence must have one uniquely named row per sized instrument."
+"R4","requested_nan",NA,"ledgr_invalid_strategy_result","Strategy sizing evidence contains an invalid typed value."
+"R4","unavailable_row_valid","structure(list(c(""CCC"", ""AAA"", ""BBB""), c(4847.8319418260171, 
+2654.8672566371679, NA), c(4847.8319418260171, 2654.8672566371679, 
+NA), c(4847, 2654, 9155), c(37.130000000000003, 101.7, NA), c(10, 
+0, 0), c(""sizing_rounded"", ""sizing_rounded"", ""sizing_unavailable""
+)), names = c(""instrument_id"", ""requested_quantity"", ""pre_floor_quantity"", 
+""rounded_quantity"", ""price"", ""position_before"", ""reason_code""
+), class = ""ledgr_sizing_evidence"")",NA,NA
+"R4","unavailable_row_with_price",NA,"ledgr_invalid_strategy_result","Strategy sizing evidence contains an invalid typed value."
+"R4","unavailable_row_with_quantities",NA,"ledgr_invalid_strategy_result","Strategy sizing evidence contains an invalid typed value."
+"R4","atomic_numeric",NA,"ledgr_invalid_strategy_result","Strategy sizing evidence has an invalid shape."
+"R4","empty_list_classed",NA,"ledgr_invalid_strategy_result","Strategy sizing evidence has an invalid shape."
+"R4","column_classed_plain","structure(list(c(""CCC"", ""AAA"", ""BBB""), c(4847.8319418260171, 
+2654.8672566371679, 9155.6459816887091), c(4847.8319418260171, 
+2654.8672566371679, 9155.6459816887091), c(4847, 2654, 9155), 
+    structure(c(37.130000000000003, 101.7, 9.8300000000000001
+    ), class = ""plain_units""), c(10, 0, 0), c(""sizing_rounded"", 
+    ""sizing_rounded"", ""sizing_rounded"")), names = c(""instrument_id"", 
+""requested_quantity"", ""pre_floor_quantity"", ""rounded_quantity"", 
+""price"", ""position_before"", ""reason_code""), class = ""ledgr_sizing_evidence"")",NA,NA
+"R4","column_subset_dispatch",NA,"ledgr_invalid_strategy_result","Strategy sizing evidence contains an invalid typed value."
+"R5","patch_full_with_reset","structure(list(structure(c(FALSE, TRUE, FALSE), names = c(""CCC"", 
+""AAA"", ""BBB"")), 0L, TRUE, structure(c(""p"", ""x"", ""r""), names = c(""CCC"", 
+""AAA"", ""BBB"")), structure(c(0.40000000000000002, 0.5, 0.59999999999999998
+), names = c(""CCC"", ""AAA"", ""BBB"")), 1.5), names = c(""above"", 
+""k"", ""on"", ""tag"", ""w"", ""x""))",NA,NA
+"R5","patch_data_frame",NA,"ledgr_invalid_strategy_state","Strategy state update must be a uniquely named list."
+"R5","patch_not_a_list",NA,"ledgr_invalid_strategy_state","Strategy state update must be a uniquely named list."
