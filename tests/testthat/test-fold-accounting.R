@@ -114,11 +114,14 @@ testthat::test_that("a costed run conserves cash, reconciles its fees and keeps 
   testthat::expect_identical(ledgr_test_invariant_violations(run, ledgr_test_references$costed_run$opening_cash), character())
 })
 
+# A second durable run perturbs later bars for the shared lookahead checker.
+# ledgr-test-profile: review
 testthat::test_that("halving every bar after a cutoff changes no decision, fill, ledger row or equity row up to it", {
   ledgr_test_claim("LCL-0556", block = "LTB-0574", rule = "contract-execution-decision-and-fill-contexts", kind = "invariant")
   testthat::expect_identical(ledgr_test_lookahead_violations("costed_run", as.POSIXct("2021-01-20", tz = "UTC")), character())
 })
 
+# ledgr-test-profile: fast
 testthat::test_that("the lot kernel replays the pin's recorded streams row for row", {
   ledgr_test_claim("LCL-0557", block = "LTB-0575", rule = "contract-execution-fills-and-lots",
                    kind = "reference", faults = "ordered_total_by_sum")
@@ -133,11 +136,8 @@ testthat::test_that("an earlier fill's non-finite cash delta refuses before a la
   ledgr_test_claim("LCL-0558", block = "LTB-0576", rule = "contract-execution-accounting-events",
                    kind = "negative", faults = "ovf_earlier_rows_skipped")
   # A sells 1e308 units at 1.9 (infinite proceeds); B sells 2 units bought at 1 for 1e308 (infinite P&L).
-  refused <- overflow_run(c(A = 1.9, B = 1e308), c(A = 1e308, B = 2))
-  testthat::expect_s3_class(refused, "ledgr_invalid_accounting_event")
-  testthat::expect_s3_class(refused, "ledgr_invalid_ledger_meta")
-  testthat::expect_identical(conditionMessage(refused),
-                             "Accounting event metadata must provide finite cash_delta and position_delta values.")
+  ledgr_test_expect_refusal("fold-accounting", "earlier_cash_overflow",
+    { refused <- overflow_run(c(A = 1.9, B = 1e308), c(A = 1e308, B = 2)); if (inherits(refused, "error")) stop(refused); refused })
 })
 
 testthat::test_that("a fill whose lot accounting overflows refuses as invalid fill input before any later delta check", {

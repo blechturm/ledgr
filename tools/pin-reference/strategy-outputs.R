@@ -7,7 +7,14 @@ selected <- list(
   R4 = c("valid", "null", "stale_rounded", "stale_position", "stale_price", "wrong_class",
     "length_mismatch", "requested_nan", "unavailable_row_valid", "unavailable_row_with_price", "unavailable_row_with_quantities",
     "atomic_numeric", "empty_list_classed", "column_classed_plain", "column_subset_dispatch"),
-  R5 = c("patch_full_with_reset", "patch_data_frame", "patch_not_a_list"))
+  R5 = c(paste0("value_", c("asset_logical_named", "asset_logical_na", "asset_double_named",
+    "asset_double_na", "asset_double_nan", "asset_double_inf", "asset_character", "asset_broadcast_scalar",
+    "asset_reordered_names", "asset_unnamed_full", "asset_partial_names", "asset_wrong_type", "asset_classed",
+    "asset_extra_attribute", "asset_integer_for_double", "portfolio_integer", "portfolio_integer_na",
+    "portfolio_double", "portfolio_double_nan", "portfolio_logical", "portfolio_named_scalar",
+    "portfolio_length_two", "portfolio_double_for_integer", "portfolio_attribute")),
+    "patch_full_with_reset", "patch_broadcast", "patch_reordered", "patch_subset", "patch_unknown_field",
+    "patch_data_frame", "patch_not_a_list"))
 write(do.call(rbind, lapply(names(selected), function(group) do.call(rbind, lapply(selected[[group]], function(id) {
   r <- pin_cut18_case(paste0(group, "|", id))
   data.frame(group = group, case = id, value = if (is.null(r$error)) paste(deparse(r$value,

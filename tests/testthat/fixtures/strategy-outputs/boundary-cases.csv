@@ -52,10 +52,54 @@ NA), c(4847, 2654, 9155), c(37.130000000000003, 101.7, NA), c(10,
 ""requested_quantity"", ""pre_floor_quantity"", ""rounded_quantity"", 
 ""price"", ""position_before"", ""reason_code""), class = ""ledgr_sizing_evidence"")",NA,NA
 "R4","column_subset_dispatch",NA,"ledgr_invalid_strategy_result","Strategy sizing evidence contains an invalid typed value."
+"R5","value_asset_logical_named","structure(c(TRUE, FALSE, TRUE), names = c(""CCC"", ""AAA"", ""BBB""
+))",NA,NA
+"R5","value_asset_logical_na","structure(c(NA, FALSE, TRUE), names = c(""CCC"", ""AAA"", ""BBB""))",NA,NA
+"R5","value_asset_double_named","structure(c(0.10000000000000001, 0.20000000000000001, 0.29999999999999999
+), names = c(""CCC"", ""AAA"", ""BBB""))",NA,NA
+"R5","value_asset_double_na","structure(c(NA, 0.20000000000000001, 0.29999999999999999), names = c(""CCC"", 
+""AAA"", ""BBB""))",NA,NA
+"R5","value_asset_double_nan",NA,"ledgr_invalid_strategy_state","Strategy-state field `w` must not contain NaN or infinity."
+"R5","value_asset_double_inf",NA,"ledgr_invalid_strategy_state","Strategy-state field `w` must not contain NaN or infinity."
+"R5","value_asset_character","structure(c(""a"", ""b"", ""c""), names = c(""CCC"", ""AAA"", ""BBB""))",NA,NA
+"R5","value_asset_broadcast_scalar","structure(c(TRUE, TRUE, TRUE), names = c(""CCC"", ""AAA"", ""BBB""))",NA,NA
+"R5","value_asset_reordered_names","structure(c(TRUE, FALSE, TRUE), names = c(""CCC"", ""AAA"", ""BBB""
+))",NA,NA
+"R5","value_asset_unnamed_full",NA,"ledgr_invalid_strategy_state","Asset state `above` must be an unnamed scalar or a named full-axis vector."
+"R5","value_asset_partial_names",NA,"ledgr_invalid_strategy_state","Asset state `above` must be an unnamed scalar or a named full-axis vector."
+"R5","value_asset_wrong_type",NA,"ledgr_invalid_strategy_state","Strategy-state field `above` must have declared type logical."
+"R5","value_asset_classed",NA,"ledgr_invalid_strategy_state","Strategy-state field `above` must be an unclassed atomic value."
+"R5","value_asset_extra_attribute",NA,"ledgr_invalid_strategy_state","Strategy-state field `above` must be an unclassed atomic value."
+"R5","value_asset_integer_for_double",NA,"ledgr_invalid_strategy_state","Strategy-state field `w` must have declared type numeric."
+"R5","value_portfolio_integer","3L",NA,NA
+"R5","value_portfolio_integer_na","NA_integer_",NA,NA
+"R5","value_portfolio_double","2.5",NA,NA
+"R5","value_portfolio_double_nan",NA,"ledgr_invalid_strategy_state","Strategy-state field `x` must not contain NaN or infinity."
+"R5","value_portfolio_logical","FALSE",NA,NA
+"R5","value_portfolio_named_scalar",NA,"ledgr_invalid_strategy_state","Portfolio state `k` must stay scalar."
+"R5","value_portfolio_length_two",NA,"ledgr_invalid_strategy_state","Portfolio state `k` must stay scalar."
+"R5","value_portfolio_double_for_integer",NA,"ledgr_invalid_strategy_state","Strategy-state field `k` must have declared type integer."
+"R5","value_portfolio_attribute",NA,"ledgr_invalid_strategy_state","Strategy-state field `k` must be an unclassed atomic value."
 "R5","patch_full_with_reset","structure(list(structure(c(FALSE, TRUE, FALSE), names = c(""CCC"", 
 ""AAA"", ""BBB"")), 0L, TRUE, structure(c(""p"", ""x"", ""r""), names = c(""CCC"", 
 ""AAA"", ""BBB"")), structure(c(0.40000000000000002, 0.5, 0.59999999999999998
 ), names = c(""CCC"", ""AAA"", ""BBB"")), 1.5), names = c(""above"", 
 ""k"", ""on"", ""tag"", ""w"", ""x""))",NA,NA
+"R5","patch_broadcast","structure(list(structure(c(TRUE, TRUE, TRUE), names = c(""CCC"", 
+""AAA"", ""BBB"")), 0L, TRUE, structure(c(""x"", ""x"", ""x""), names = c(""CCC"", 
+""AAA"", ""BBB"")), structure(c(0.90000000000000002, 0.90000000000000002, 
+0.90000000000000002), names = c(""CCC"", ""AAA"", ""BBB"")), 1.5), names = c(""above"", 
+""k"", ""on"", ""tag"", ""w"", ""x""))",NA,NA
+"R5","patch_reordered","structure(list(structure(c(TRUE, TRUE, FALSE), names = c(""CCC"", 
+""AAA"", ""BBB"")), 4L, FALSE, structure(c(""p"", ""q"", ""r""), names = c(""CCC"", 
+""AAA"", ""BBB"")), structure(c(0.40000000000000002, 0.5, 0.59999999999999998
+), names = c(""CCC"", ""AAA"", ""BBB"")), 0.25), names = c(""above"", 
+""k"", ""on"", ""tag"", ""w"", ""x""))",NA,NA
+"R5","patch_subset","structure(list(structure(c(FALSE, FALSE, FALSE), names = c(""CCC"", 
+""AAA"", ""BBB"")), 7L, TRUE, structure(c(""x"", ""x"", ""x""), names = c(""CCC"", 
+""AAA"", ""BBB"")), structure(c(0.5, 0.5, 0.5), names = c(""CCC"", 
+""AAA"", ""BBB"")), 1.5), names = c(""above"", ""k"", ""on"", ""tag"", ""w"", 
+""x""))",NA,NA
+"R5","patch_unknown_field",NA,"ledgr_invalid_strategy_state","Strategy state update contains undeclared fields: zzz."
 "R5","patch_data_frame",NA,"ledgr_invalid_strategy_state","Strategy state update must be a uniquely named list."
 "R5","patch_not_a_list",NA,"ledgr_invalid_strategy_state","Strategy state update must be a uniquely named list."

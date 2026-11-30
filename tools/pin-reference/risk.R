@@ -17,3 +17,7 @@ write(do.call(rbind, lapply(cases, function(id) {
 d <- pin_gate_table("s2_sizing_combo", "run", "run_diagnostics",
   c("diagnostic_seq", "ts_utc", "instrument_id", "stage", "target_before_risk", "target_after_risk", "position_before"))
 write(d[d$stage == "decision", ], "risk-decisions.csv")
+# The entry population is the first strategy read after the opening. The
+# wrapped one-instrument, three-pulse workload refuses four captured rows.
+write(pin_gate_table("s4_life_capacity_p1", "sweep", "prefix_reads", c("ts_utc", "events"))[1L, ], "retaining-entry.csv")
+write(pin_gate_table("s4_wrap_plan_p1", "sweep", "sweep", c("error_class", "error_msg")), "retaining-refusal.csv")

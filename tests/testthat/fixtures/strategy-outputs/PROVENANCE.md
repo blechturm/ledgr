@@ -12,7 +12,7 @@ Selection: `tools/pin-reference/strategy-outputs.R`.
 
 | File | Source record | Selection |
 | --- | --- | --- |
-| boundary-cases.csv | cut18/cut18_pin.rds (`4a24acc9...c802`) | Eighteen R3 target cases, fifteen R4 sizing cases and three R5 patch cases explicitly named in the extractor. Complete successful values (including names, type, class, origin and sizing attributes), or first refusal class and literal message. |
+| boundary-cases.csv | cut18/cut18_pin.rds (`4a24acc9...c802`) | Eighteen R3 target cases, fifteen R4 sizing cases and thirty-one R5 cases (24 field values and seven patches) explicitly named in the extractor. Complete successful values (including names, type, class, origin and sizing attributes), or first refusal class and literal message. |
 | sizing-diagnostics.csv | gate/s2_sizing_notice.rds, run/run_diagnostics | First four pulses (through 2021-01-07): sequence, time, instrument, stage, reason code, reasons, target, quantity, price, pre/post-risk target and position before. Includes the first nonempty reason, absent reason, empty adjust and raw notice. |
 | sizing-fills.csv, sizing-ledger.csv, sizing-equity.csv | same workload, run/fills, run/ledger_events, run/equity_curve | All three fills and accounting rows and the 30 equity rows; projections are the economic columns used by fold-accounting. |
 

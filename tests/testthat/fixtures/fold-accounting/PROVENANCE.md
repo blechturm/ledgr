@@ -66,3 +66,15 @@ nonfinite lot refusals without another durable run. The O3 stream checks
 record them identical in both modes; no transformation applies. The new
 simple-boundary inputs/outputs live in ../accounting/ and use that directory's
 separate extractor and provenance.
+
+## Additional refusal capture
+
+`refusals.csv` records the full class chain and literal message of
+`earlier_cash_overflow`, run on the installed pin by
+`dev/test_cut/pin_refusals/capture.R`. The self-contained public-API inputs
+in `dev/test_cut/pin_refusals/fold-accounting.R` match overflow_run(): A's
+cash delta overflows before B's lot P&L. Source and record SHA-256 values
+are in `fold-accounting.digest.csv` beside the case file. Capture from
+outside the worktree, then extract with `--refusals=<pin-refusals-dir>` in
+addition to `--pin`, `--fifo` and `--topic=fold-accounting`. No message is
+copied from product or pin source; no accepted difference is applied.

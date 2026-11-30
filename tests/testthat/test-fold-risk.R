@@ -1,6 +1,8 @@
 # Target-risk transformation (contracts.md#contract-execution-target-risk).
+# New shorts: contracts.md#contract-availability-targets. Handler ownership:
+# contracts.md#contract-execution-event-staging.
 # Reference: small recorded R1 outcomes and the costed run's decision column.
-# Invariant: shared conservation and lookahead checkers on that cached run.
+# Invariant: the costed run's shared checkers live in fold-accounting.
 # Negative: pin refusal classes/messages, step order, and handler ownership.
 # Not tested here: promotion/worker identity, durable rollback and the phase
 # architecture; their old witnesses remain until their full scopes transfer.
@@ -45,7 +47,7 @@ testthat::test_that("risk caps and ordered steps preserve the pin's exact quanti
   frozen <- ledgr_test_frozen("risk", "risk-cases.csv")
   cases <- risk_record_cases()
   for (i in which(is.na(frozen$class))) {
-    actual <- cases[[frozen$case[[i]]]]()
+    actual <- tryCatch(cases[[frozen$case[[i]]]](), error = identity)
     testthat::expect_identical(actual, eval(str2lang(frozen$value[[i]])), info = frozen$case[[i]])
   }
 })
@@ -62,9 +64,8 @@ testthat::test_that("invalid risk marks, equity and new shorts retain the pin's 
   }
 })
 
-# Reuses accounting's durable reference; avoids another fast-lane run when
-# this file executes alone. The full decision column tests the fold boundary.
-# ledgr-test-profile: review
+# Reuses accounting's cached durable reference. The full decision column
+# tests the fold boundary, including when this file runs alone.
 testthat::test_that("the fold records the pin's targets before and after the binding risk cap", {
   ledgr_test_claim("LCL-0852", block = "LTB-0852", rule = "contract-execution-target-risk", kind = "reference")
   run <- ledgr_test_reference("costed_run")
@@ -73,29 +74,23 @@ testthat::test_that("the fold records the pin's targets before and after the bin
   testthat::expect_identical(ledgr_test_canonical(got, names(frozen)), frozen)
 })
 
-# The shared run and its later-bar perturbation require durable copies.
-# ledgr-test-profile: review
-testthat::test_that("the risk reference reconciles cash, fees and lots and preserves earlier decisions when later bars change", {
-  ledgr_test_claim("LCL-0854", block = "LTB-0854", rule = "contract-execution-target-risk", kind = "invariant")
-  testthat::expect_identical(ledgr_test_invariant_violations(ledgr_test_reference("costed_run"), 5000), character())
-  testthat::expect_identical(ledgr_test_lookahead_violations("costed_run", as.POSIXct("2021-01-20", tz = "UTC")), character())
-})
-
-# ledgr-test-profile: fast
-testthat::test_that("retention uses the events interface with opaque init and append closures", {
+testthat::test_that("an events-capable handler with opaque closures refuses capture beyond its entry-relative room", {
   ledgr_test_claim("LCL-0853", block = "LTB-0853", rule = "contract-execution-event-staging",
     kind = "negative", faults = c("handler_state_via_init", "retains_via_append_closure"))
-  # An entry prefix plus lifetime capture: no private variable named state in
-  # either closure. Incorrect retention drops this prefix and its boundary.
-  prefix <- data.frame(event_seq = 7L, ts_utc = as.POSIXct("2024-01-01", tz = "UTC"))
+  # The recorded lifetime workload enters with one opening event. The wrapped
+  # plan workload has three pulses, one instrument, and four incoming rows.
+  # This is its capacity boundary without another durable run. Negative
+  # module witness: no reference run or lookahead cutoff is involved.
+  entry <- ledgr_test_frozen("risk", "retaining-entry.csv")
+  frozen <- ledgr_test_frozen("risk", "retaining-refusal.csv")
+  prefix <- data.frame(event_seq = as.integer(entry$events), ts_utc = as.POSIXct(entry$ts_utc, format = "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"))
+  before <- serialize(prefix, NULL)
   handler <- list(events = function() prefix, init_buffers = function(...) NULL, append_event_rows = function(...) NULL)
-  execution <- list(run_id = "opaque", pulses_posix = prefix$ts_utc, event_seq_start = 8L,
+  execution <- list(run_id = "opaque", pulses_posix = prefix$ts_utc + 86400 * 0:2, event_seq_start = 2L,
     availability_provider = list(identity = function() list(declared_families = "lifetime")))
-  state <- ledgr:::ledgr_facts_run_state(execution, handler, "AAA", FALSE, 2L)
-  testthat::expect_true(state$retains)
-  testthat::expect_identical(state$pre, prefix)
-  testthat::expect_identical(state$entry, 1L)
-  testthat::expect_identical(state$bseq, 7L)
-  testthat::expect_identical(state$bts, prefix$ts_utc[[1L]])
-  testthat::expect_identical(state$hmax, 3L)
+  state <- ledgr:::ledgr_facts_run_state(execution, handler, "AAA", FALSE, length(execution$pulses_posix))
+  refused <- tryCatch(ledgr:::ledgr_facts_capacity(state, 0L, 4L), error = identity)
+  testthat::expect_s3_class(refused, frozen$error_class)
+  testthat::expect_identical(conditionMessage(refused), frozen$error_msg)
+  testthat::expect_identical(serialize(handler$events(), NULL), before)
 })
