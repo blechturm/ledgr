@@ -330,3 +330,25 @@ ledgr_test_lookahead_violations <- function(name, cutoff, def = NULL) {
   )
   rules[names(broken)[broken]]
 }
+
+# Bundle D: the pin's tight_cash input (loop_workloads.R), ten daily
+# waveform bars, A/B/C at 10/20/30 with one percent drift.
+ledgr_test_fixtures$availability_cash <- list(snapshot_id = "lw_tight_cash", bars = function() {
+  ledgr_test_wave_bars(c(A = 10, B = 20, C = 30), 10L, drift = 0.01)
+})
+# tight_cash: 100 opening cash, four dated raw target updates, zero costs.
+# Its sale on January 7 must fund the concurrent purchase before scanning
+# cash consumers; each raw target still covers the complete context axis.
+ledgr_test_references$availability_cash <- list(fixture = "availability_cash", run_id = "lw-lw_tight_cash",
+  seed = 11L, opening_cash = 100, experiment = function(snapshot) {
+    strategy <- function(ctx, params) {
+      targets <- ctx$hold()
+      step <- switch(substr(ctx$ts_utc, 1L, 10L),
+        "2021-01-05" = c(A = 3, B = 2, C = 2), "2021-01-07" = c(A = 0, C = 3),
+        "2021-01-09" = c(A = 5, B = 4, C = 4), "2021-01-11" = c(B = 0), NULL)
+      if (!is.null(step)) targets[names(step)] <- step
+      targets
+    }
+    ledgr::ledgr_experiment(snapshot, strategy, opening = ledgr::ledgr_opening(cash = 100),
+      cost_model = ledgr::ledgr_cost_zero())
+  })
