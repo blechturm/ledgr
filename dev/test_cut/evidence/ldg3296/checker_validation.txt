@@ -17,5 +17,5 @@ OK   lookahead control, a peeking strategy: expected {lookahead_decisions, looka
 OK   lookahead control, a peek masked by the weight cap: expected {lookahead_decisions}, reported {lookahead_decisions} 
 OK   reference comparison, unchanged: expected {}, reported {} 
 OK   reference comparison, fills row 5 fee 1.0462276967305091 -> 1.0462276967305093: expected {differs}, reported {differs} 
-OK   extractor with a bad lot-stream record: refused (Error: digest mismatch: C:\Users\maxth\AppData\Local\Temp\RtmpktJNNe\fifo-bad218e8351941ee/fifo_pin_live.rds); output directory unchanged: TRUE 
+OK   extractor with a bad lot-stream record: refused (Error: digest mismatch: C:\Users\maxth\AppData\Local\Temp\RtmpEFjbUJ\fifo-bad1963c44d73322/fifo_pin_live.rds); output directory unchanged: TRUE 
 20 of 20 checks as expected 

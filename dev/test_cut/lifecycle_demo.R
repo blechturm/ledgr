@@ -104,9 +104,23 @@ r <- tryCatch({ local(h$ledgr_test_fixture_copy("probe")); "copied" }, error = f
 rm("Sys.chmod", envir = h)
 say("12. write protection fails: %s; a probe master published: %s; a copy issued: %s", r,
     any(startsWith(names(h$ledgr_test_fixture_state$masters), "probe-")), issued() > n)
-# Re-review 1: an experiment that captures its configuration. Two closures
-# with the same source, capturing qty 1 and qty 2, are different scenarios;
-# the same closure again is reused; a captured environment is never reused.
+# Re-reviews 1 and 2, settled by the maintainer (option B): only a
+# self-contained experiment is cached. A configuration captured any way (a
+# value, an environment inside a list, a value four closures deep) is
+# refused by ledgr_test_reference() and runs uncached.
+original <- h$ledgr_test_references$costed_run$experiment
+n <- issued(); invisible(h$ledgr_test_reference("costed_run"))
+say("13. costed_run after 11 changed its fixture's bars (runs afresh, so TRUE): ran afresh %s", issued() > n)
+n <- issued(); invisible(h$ledgr_test_reference("costed_run"))
+say("    the self-contained costed_run again (reused, so FALSE): ran afresh %s", issued() > n)
+first_qty <- function(tables) tables$fills$qty[order(tables$fills$event_seq)][[1L]]
+probe <- function(label, experiment) {
+  h$ledgr_test_references$costed_run$experiment <- experiment
+  n <- issued()
+  refused <- tryCatch({ h$ledgr_test_reference("costed_run"); "cached" }, error = function(e) conditionMessage(e))
+  say("    %s: %s; a reference path issued: %s; uncached run's first qty %s", label, refused, issued() > n,
+      first_qty(h$ledgr_test_scenario_run(h$ledgr_test_references$costed_run)))
+}
 factory <- function(qty) {
   force(qty)
   function(snapshot) {
@@ -114,16 +128,28 @@ factory <- function(qty) {
     ledgr_experiment(snapshot, strategy, opening = ledgr_opening(cash = 5000), cost_model = ledgr_cost_zero())
   }
 }
-first_qty <- function() { f <- h$ledgr_test_reference("costed_run")$fills; f$qty[order(f$event_seq)][[1L]] }
-h$ledgr_test_references$costed_run$experiment <- factory(1)
-n <- issued(); q1 <- first_qty()
-say("13. captured qty 1: ran afresh %s, first fill qty %s", issued() > n, q1)
-h$ledgr_test_references$costed_run$experiment <- factory(2)
-n <- issued(); q2 <- first_qty()
-say("    captured qty 2, same source: ran afresh %s, first fill qty %s", issued() > n, q2)
-n <- issued(); invisible(first_qty())
-say("    the same closure again (reused, so FALSE): ran afresh %s", issued() > n)
-holder <- new.env()
-h$ledgr_test_references$costed_run$experiment <- local({ box <- holder; function(snapshot) { force(box); factory(1)(snapshot) } })
-n <- issued(); invisible(first_qty()); m <- issued(); invisible(first_qty())
-say("    a captured environment: ran afresh %s, and again %s", m > n, issued() > m)
+probe("captured qty 2 (re-review 1)", factory(2))
+cfg_factory <- function(config) {
+  force(config)
+  function(snapshot) {
+    qty <- config$box$qty
+    strategy <- function(ctx, params) { x <- ctx$flat(); x[["A"]] <- qty; x }
+    ledgr_experiment(snapshot, strategy, opening = ledgr_opening(cash = 5000), cost_model = ledgr_cost_zero())
+  }
+}
+box <- new.env(parent = emptyenv()); box$qty <- 3
+probe("an environment inside a captured list, qty 3 (re-review 2)", cfg_factory(list(box = box)))
+reader <- function(qty) { force(qty); function() qty }
+wrap <- function(next_fn) { force(next_fn); function() next_fn() }
+make_experiment <- function(read_qty) {
+  force(read_qty)
+  function(snapshot) {
+    qty <- read_qty()
+    strategy <- function(ctx, params) { x <- ctx$flat(); x[["A"]] <- qty; x }
+    ledgr_experiment(snapshot, strategy, opening = ledgr_opening(cash = 5000), cost_model = ledgr_cost_zero())
+  }
+}
+probe("qty 4 four closures deep (re-review 2)", make_experiment(wrap(wrap(wrap(reader(4))))))
+h$ledgr_test_references$costed_run$experiment <- original
+n <- issued(); invisible(h$ledgr_test_reference("costed_run"))
+say("    the self-contained costed_run restored (reused, so FALSE): ran afresh %s", issued() > n)

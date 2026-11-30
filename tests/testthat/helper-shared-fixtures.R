@@ -169,41 +169,33 @@ ledgr_test_scenario_run <- function(def, halve_after = NULL) {
   ledgr_test_run_tables(path, def, fixture$snapshot_id)
 }
 
-# The values a function captures: each free variable (of it and the
-# functions it defines) bound outside base, the attached packages and their
-# namespaces, a captured function by its source and its own captures. NULL
-# when a captured value has no stable identity (an environment, a pointer).
-ledgr_test_captured <- function(fn, depth = 0L) {
-  out <- list()
-  for (name in sort(codetools::findGlobals(fn, merge = TRUE))) {
-    where <- environment(fn)
-    while (!identical(where, emptyenv()) && !exists(name, envir = where, inherits = FALSE)) where <- parent.env(where)
-    if (identical(where, emptyenv()) || identical(where, baseenv()) ||
-        isNamespace(where) || !is.null(attr(where, "name"))) next
-    value <- get(name, envir = where)
-    if (is.function(value)) {
-      inner <- if (depth < 3L) ledgr_test_captured(value, depth + 1L) else NULL
-      if (is.null(inner) && depth < 3L) return(NULL)
-      value <- list(deparse(value), inner)
-    } else if (is.environment(value) || typeof(value) %in% c("externalptr", "weakref")) {
-      return(NULL)
-    }
-    out[[name]] <- value
+# A reference scenario's experiment is self-contained: every name it uses,
+# in it and in the functions it defines, resolves to base R or a package, so
+# its source is its whole configuration. A scenario configured any other way
+# (a captured value, a closure, an environment) is refused here and runs
+# uncached through ledgr_test_scenario_run().
+ledgr_test_self_contained <- function(name, def) {
+  outside <- Filter(function(global) {
+    where <- environment(def$experiment)
+    while (!identical(where, emptyenv()) && !exists(global, envir = where, inherits = FALSE)) where <- parent.env(where)
+    attached <- attr(where, "name")
+    !(identical(where, baseenv()) || isNamespace(where) || (!is.null(attached) && startsWith(attached, "package:")))
+  }, codetools::findGlobals(def$experiment, merge = TRUE))
+  if (length(outside)) {
+    stop(sprintf("Reference scenario %s is not self-contained (it uses %s); run it with ledgr_test_scenario_run().",
+                 name, paste(outside, collapse = ", ")), call. = FALSE)
   }
-  out
+  invisible(TRUE)
 }
 
-# What a reference run's frames depend on: the scenario (experiment and the
-# values it captures, run ID, seed), its fixture's input, the debug mode and
-# the code of every ledgr function (a fault binds over one). NULL when the
-# experiment's captures have no stable identity: such a scenario always runs.
+# What a reference run's frames depend on: the scenario (its self-contained
+# experiment's source, run ID, seed), its fixture's input, the debug mode and
+# the code of every ledgr function (a fault binds over one).
 ledgr_test_scenario_key <- function(def) {
-  captured <- ledgr_test_captured(def$experiment)
-  if (is.null(captured)) return(NULL)
   fixture <- ledgr_test_fixtures[[def$fixture]]
   ns <- asNamespace("ledgr")
   code <- lapply(mget(sort(ls(ns, all.names = TRUE)), envir = ns), function(x) if (is.function(x)) body(x))
-  rlang::hash(list(deparse(def$experiment), captured, def$run_id, def$seed, fixture$snapshot_id, fixture$bars(),
+  rlang::hash(list(deparse(def$experiment), def$run_id, def$seed, fixture$snapshot_id, fixture$bars(),
                    Sys.getenv("LEDGR_INTERNAL_DEBUG"), get0(".ledgr_debug", ns), code))
 }
 
@@ -213,8 +205,9 @@ ledgr_test_reference <- function(name) {
   state <- ledgr_test_fixture_state
   ledgr_test_fixture_dir()
   def <- ledgr_test_references[[name]]
+  ledgr_test_self_contained(name, def)
   key <- ledgr_test_scenario_key(def)
-  if (is.null(key) || !identical(state$frames[[name]]$key, key)) {
+  if (!identical(state$frames[[name]]$key, key)) {
     state$frames[[name]] <- list(key = key, tables = ledgr_test_scenario_run(def))
   }
   state$frames[[name]]$tables
