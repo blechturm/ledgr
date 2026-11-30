@@ -84,6 +84,24 @@ repeat {
   } else { t$proposed[i] <- "conflict"; t$basis[i] <- "merge_target_not_kept" }
 }
 utils::write.csv(t, file.path(out, "disposition_draft.csv"), row.names = FALSE)
+# The table in the acceptance's form: block, file, decision, reason, merge target; the reason is
+# the adjudicator's or the override's, else the reason of the reviewer whose decision it is,
+# else the rule that settled it.
+ra <- a$reason[ia]; rb <- b$reason[ib]
+rule_text <- c(lane = "Lane only: outside the fast lane review and keep agree; in it, 1 s or more goes to review.",
+  merge = "One reviewer merges; the merge preserves the assertion in a surviving block.",
+  merge_chain = "Merge chain followed to the surviving block at its end.",
+  merge_target_gone_kept = "One reviewer keeps it and its merge target does not survive.",
+  merge_target_deleted = "Its merge target was deleted as covered or unneeded; nothing it detects loses its last detector.",
+  review_rule = "Starts workers or reads real data: review lane (maintainer rule).",
+  sole = "Only detector of a registered fault in run 1.")
+reason <- ifelse(nzchar(t$adjudication_reason %||% ""), t$adjudication_reason,
+          ifelse(t$basis %in% names(rule_text), unname(rule_text[t$basis]), ""))
+own <- ifelse(t$proposed == t$claude, ra, ifelse(t$proposed == t$codex, rb, ""))
+reason <- ifelse(t$basis == "agree" | (!nzchar(reason) & nzchar(own)), own, ifelse(nzchar(own), paste(reason, own), reason))
+utils::write.csv(data.frame(block_id = t$block_id, file = t$file, line = t$line, title = t$title, class = t$class,
+  decision = t$proposed, target = ifelse(t$proposed == "merge", t$target, ""), reason = reason,
+  claude = t$claude, codex = t$codex, basis = t$basis), file.path(out, "disposition.csv"), row.names = FALSE)
 # Safety checks, independent of who decided: every fault a block detects in run 1 keeps a
 # detector that survives (kept, moved to review, or merged into a surviving block), and every
 # merge ends at a surviving block.

@@ -3,7 +3,7 @@
 Saved by the orchestrating session from the reviewer's returned text,
 verbatim; the reviewer's harness refused its own Write of this file.
 
-Commit read: `c5472752` (release head `126e4196` plus the LDG-3294 records). Companion: `dispositions.csv` in this folder, one row for each of the 1,369 blocks of `dev/test_cut/evidence/ldg3294/inventory.csv`.
+Commit read: `c5472752` (release head `126e4196` plus the LDG-3294 records). Companion: `dev/test_cut/evidence/ldg3295/claude/dispositions.csv` (this file was moved into the packet from that folder), one row for each of the 1,369 blocks of `dev/test_cut/evidence/ldg3294/inventory.csv`.
 
 ## How the review was done
 
