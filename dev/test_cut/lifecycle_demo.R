@@ -104,3 +104,26 @@ r <- tryCatch({ local(h$ledgr_test_fixture_copy("probe")); "copied" }, error = f
 rm("Sys.chmod", envir = h)
 say("12. write protection fails: %s; a probe master published: %s; a copy issued: %s", r,
     any(startsWith(names(h$ledgr_test_fixture_state$masters), "probe-")), issued() > n)
+# Re-review 1: an experiment that captures its configuration. Two closures
+# with the same source, capturing qty 1 and qty 2, are different scenarios;
+# the same closure again is reused; a captured environment is never reused.
+factory <- function(qty) {
+  force(qty)
+  function(snapshot) {
+    strategy <- function(ctx, params) { x <- ctx$flat(); x[["A"]] <- qty; x }
+    ledgr_experiment(snapshot, strategy, opening = ledgr_opening(cash = 5000), cost_model = ledgr_cost_zero())
+  }
+}
+first_qty <- function() { f <- h$ledgr_test_reference("costed_run")$fills; f$qty[order(f$event_seq)][[1L]] }
+h$ledgr_test_references$costed_run$experiment <- factory(1)
+n <- issued(); q1 <- first_qty()
+say("13. captured qty 1: ran afresh %s, first fill qty %s", issued() > n, q1)
+h$ledgr_test_references$costed_run$experiment <- factory(2)
+n <- issued(); q2 <- first_qty()
+say("    captured qty 2, same source: ran afresh %s, first fill qty %s", issued() > n, q2)
+n <- issued(); invisible(first_qty())
+say("    the same closure again (reused, so FALSE): ran afresh %s", issued() > n)
+holder <- new.env()
+h$ledgr_test_references$costed_run$experiment <- local({ box <- holder; function(snapshot) { force(box); factory(1)(snapshot) } })
+n <- issued(); invisible(first_qty()); m <- issued(); invisible(first_qty())
+say("    a captured environment: ran afresh %s, and again %s", m > n, issued() > m)

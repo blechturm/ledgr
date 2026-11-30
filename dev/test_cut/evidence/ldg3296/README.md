@@ -113,11 +113,22 @@ preview, not run 2, which records detection on the final selection.
   - a two-worker sweep on a helper copy on Windows completes (DONE, DONE)
     and its copy is deleted;
   - a child process's fixture directory is gone after it exits;
-  - reference frames are reused for the unchanged scenario only. A changed
-    seed, debug mode or rebound ledgr function (as a fault binds one) runs
-    afresh on a new copy, and changed fixture bars build a new master. The
-    cache key is the scenario, its fixture's input, the debug mode and the
-    body of every ledgr function;
+  - reference frames are reused for the unchanged scenario only. Each of
+    these runs afresh on a new copy:
+    - a changed seed, debug mode or rebound ledgr function (as a fault binds
+      one);
+    - an experiment with the same source capturing a different value (qty 1,
+      then qty 2).
+
+    The same closure is reused. An experiment capturing an environment runs
+    afresh every time, because its identity cannot be established. Changed
+    fixture bars build a new master. The cache key is:
+    - the experiment's source and the values it captures (free variables
+      bound outside base, the attached packages and the namespaces);
+    - the scenario's run ID and seed;
+    - its fixture's input;
+    - the debug mode;
+    - the body of every ledgr function;
   - a master whose write protection fails is not published and gives no
     copy.
 - **The shared checkers, validated once** (`checker_validation.txt`, from
@@ -128,9 +139,13 @@ preview, not run 2, which records detection on the final selection.
     - cash_delta + 0.01 breaks `fee_cash` and `cash`;
     - fee + 0.01 breaks `fee_cash` and `fee_legs`;
     - a lot leg's quantity + 1 breaks `fee_legs` and `lots_position`.
-  - Two further corruptions:
+  - Further corruptions:
     - cancelling position deltas (+1, then -1) break `lots_position`;
-    - an opening leg relabelled CLOSE breaks `lots_close`.
+    - an opening leg relabelled CLOSE breaks `lots_close`;
+    - a legless CASHFLOW moving a position by +1 breaks `lots_position`.
+  - A clean reversal that closes before it opens (buy 5, then sell 8) breaks
+    nothing. The same reversal with a legless +1 between breaks
+    `lots_position`.
   - With any one rule removed, every control that expects it fails, so each
     rule is needed.
   - The lookahead check:
@@ -166,6 +181,21 @@ extractor or the one-off scripts, and demonstrated above:
    It now refuses and removes the master.
 7. **Extractor.** It wrote files before its later digest checks. It now
    writes only after every check passes.
+
+## Re-review 1 (Codex, `ws51_rereview_1.md` in the packet)
+
+CHANGES_REQUIRED. Findings 2, 5, 6 and 7 are resolved; findings 1, 3 and 4
+were corrected again:
+
+1. **Cache key.** Source text alone missed captured configuration. The
+   cache key now includes the values the experiment captures. An experiment
+   whose captures have no stable identity always runs.
+2. **Position invariant (finding 3).** The per-event rule copied a legless
+   event's own position delta into its expected lot movement. A legless
+   event now moves no lot, so a position change on it fails.
+3. **Full suite (finding 4).** The heavy-protocol profile, 182 blocks
+   outside ordinary membership, had not run. Every profile now runs in both
+   debug modes on the corrected revision.
 
 ## Verification (on 856f66f4)
 

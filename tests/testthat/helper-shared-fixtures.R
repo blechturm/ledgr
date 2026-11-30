@@ -169,14 +169,41 @@ ledgr_test_scenario_run <- function(def, halve_after = NULL) {
   ledgr_test_run_tables(path, def, fixture$snapshot_id)
 }
 
-# What a reference run's frames depend on: the scenario (experiment, run ID,
-# seed), its fixture's input, the debug mode and the code of every ledgr
-# function (a fault binds over one).
+# The values a function captures: each free variable (of it and the
+# functions it defines) bound outside base, the attached packages and their
+# namespaces, a captured function by its source and its own captures. NULL
+# when a captured value has no stable identity (an environment, a pointer).
+ledgr_test_captured <- function(fn, depth = 0L) {
+  out <- list()
+  for (name in sort(codetools::findGlobals(fn, merge = TRUE))) {
+    where <- environment(fn)
+    while (!identical(where, emptyenv()) && !exists(name, envir = where, inherits = FALSE)) where <- parent.env(where)
+    if (identical(where, emptyenv()) || identical(where, baseenv()) ||
+        isNamespace(where) || !is.null(attr(where, "name"))) next
+    value <- get(name, envir = where)
+    if (is.function(value)) {
+      inner <- if (depth < 3L) ledgr_test_captured(value, depth + 1L) else NULL
+      if (is.null(inner) && depth < 3L) return(NULL)
+      value <- list(deparse(value), inner)
+    } else if (is.environment(value) || typeof(value) %in% c("externalptr", "weakref")) {
+      return(NULL)
+    }
+    out[[name]] <- value
+  }
+  out
+}
+
+# What a reference run's frames depend on: the scenario (experiment and the
+# values it captures, run ID, seed), its fixture's input, the debug mode and
+# the code of every ledgr function (a fault binds over one). NULL when the
+# experiment's captures have no stable identity: such a scenario always runs.
 ledgr_test_scenario_key <- function(def) {
+  captured <- ledgr_test_captured(def$experiment)
+  if (is.null(captured)) return(NULL)
   fixture <- ledgr_test_fixtures[[def$fixture]]
   ns <- asNamespace("ledgr")
   code <- lapply(mget(sort(ls(ns, all.names = TRUE)), envir = ns), function(x) if (is.function(x)) body(x))
-  rlang::hash(list(deparse(def$experiment), def$run_id, def$seed, fixture$snapshot_id, fixture$bars(),
+  rlang::hash(list(deparse(def$experiment), captured, def$run_id, def$seed, fixture$snapshot_id, fixture$bars(),
                    Sys.getenv("LEDGR_INTERNAL_DEBUG"), get0(".ledgr_debug", ns), code))
 }
 
@@ -187,7 +214,7 @@ ledgr_test_reference <- function(name) {
   ledgr_test_fixture_dir()
   def <- ledgr_test_references[[name]]
   key <- ledgr_test_scenario_key(def)
-  if (!identical(state$frames[[name]]$key, key)) {
+  if (is.null(key) || !identical(state$frames[[name]]$key, key)) {
     state$frames[[name]] <- list(key = key, tables = ledgr_test_scenario_run(def))
   }
   state$frames[[name]]$tables
@@ -253,10 +280,12 @@ ledgr_test_invariant_rules <- list(
   lots_position = list(
     rule = "positions equal their lots: after every event each instrument's position is its lots' sum",
     check = function(r) {
-      # A fill's lot change is its legs' signed sum; an event without legs moves no lot.
+      # A fill's lot change is its legs' signed sum; a fill without legs
+      # fails; any other event has no legs and moves no lot, so a position
+      # change on it breaks the rule.
       leg <- tapply(r$fl_signed, r$fl$event_seq, sum)
       moved <- unname(leg[as.character(r$ev$event_seq)])
-      moved[is.na(moved)] <- ifelse(r$ev$event_type[is.na(moved)] == "FILL", NA, r$ev$position_delta[is.na(moved)])
+      moved[is.na(moved) & r$ev$event_type != "FILL"] <- 0
       ledgr_test_near(stats::ave(r$ev$position_delta, r$ev$instrument_id, FUN = cumsum),
                       stats::ave(moved, r$ev$instrument_id, FUN = cumsum))
     })

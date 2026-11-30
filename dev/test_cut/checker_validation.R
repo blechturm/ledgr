@@ -30,6 +30,26 @@ corrupt <- function(table, column, rows, deltas) {
   x
 }
 a_events <- which(run$ledger$instrument_id == "A")[1:2]
+# Inserts after event `after` a CASHFLOW on its instrument and time, no cash, position + 1, no legs.
+legless <- function(x, after) {
+  ev <- x$ledger[order(x$ledger$event_seq), ]
+  ev$event_seq <- ev$event_seq * 2L
+  x$fills$event_seq <- x$fills$event_seq * 2L
+  row <- ev[after, ]
+  row$event_seq <- row$event_seq + 1L
+  row$event_type <- "CASHFLOW"; row$side <- NA; row$qty <- NA; row$price <- NA; row$fee <- 0
+  row$cash_delta <- 0; row$position_delta <- 1
+  x$ledger <- rbind(ev, row)
+  x
+}
+t <- as.POSIXct(c("2021-01-04", "2021-01-05"), tz = "UTC")
+reversal <- list(
+  ledger = data.frame(event_seq = 1:2, ts_utc = t, event_type = "FILL", instrument_id = "A", side = c("BUY", "SELL"),
+                      qty = c(5, 8), price = c(10, 11), fee = 0, cash_delta = c(-50, 88), position_delta = c(5, -8)),
+  fills = data.frame(event_seq = c(1L, 2L, 2L), instrument_id = "A", side = c("BUY", "SELL", "SELL"), qty = c(5, 5, 3),
+                     fee = 0, action = c("OPEN", "CLOSE", "OPEN")),
+  equity = data.frame(ts_utc = t, cash = c(-50, 38) + cash)
+)
 controls <- list(
   list("the costed run", run, character()),
   # O7's three corruptions of the first fill (o7_invariants.R --control=cash_delta|fee|lot_qty)
@@ -40,7 +60,12 @@ controls <- list(
   list("control cancelling position deltas", corrupt("ledger", "position_delta", a_events, c(1, -1)), "lots_position"),
   # A close from a flat book: the first leg, which opens, relabelled CLOSE.
   list("control first opening leg relabelled CLOSE", within(run, fills$action[[which(fills$event_seq == min(fills$event_seq))[[1L]]]] <- "CLOSE"),
-       "lots_close")
+       "lots_close"),
+  # Re-review 1: a legless event that moves a position (a CASHFLOW, +1, after the first fill).
+  list("control legless position change", legless(run, 1L), "lots_position"),
+  # A reversal, closing before it opens (buy 5, then sell 8: close 5, open 3), clean and with a legless +1 between.
+  list("a clean close-before-open reversal", reversal, character()),
+  list("control the reversal with a legless +1 between", legless(reversal, 1L), "lots_position")
 )
 ok <- vapply(controls, function(k) report(k[[1L]], h$ledgr_test_invariant_violations(k[[2L]], cash), k[[3L]]), logical(1))
 # Each rule is needed: without it, every control that expects it fails.
