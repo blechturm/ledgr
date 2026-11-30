@@ -1,51 +1,49 @@
-# Bundle D: availability
+# Bundle D: availability, review round 1
 
-Partial rebuild for WS52 / LDG-3297. Six semantic replacements are proposed;
-48 original rows remain explicitly retained. This is not a retirement or
-ticket-close recommendation. Product source and every old test are unchanged.
+Five semantic replacements are proposed; 49 original blocks remain retained
+in the 54-row mapping. No old test or product file changed. No commit was made.
 
-Deliverables: `tests/testthat/test-fold-availability.R` (10 blocks, 10 new
-claims LCL-0750 to 0752 and LCL-0754 to 0760, corresponding LTB IDs);
-`tests/claims.yml`; the appended bundle D section of
-`helper-shared-fixtures.R` (one named fixture and one cached, self-contained
-reference scenario); `tools/pin-reference/availability.R`; 44 frozen CSVs
-and `fixtures/availability/PROVENANCE.md`; `mapping/availability.csv` and
-`preview/availability.csv` beside this report. The claims index was generated
-successfully; the integrator regenerates it after merging.
+The topic has eight blocks and eight claims: LCL/LTB-0750, 0752, 0754,
+0755, 0756, 0757, 0761 and 0762. There are two fast negative blocks and
+six review blocks (three reference, one durable negative, two invariant).
+The fact-specific scenarios carry bars and facts and run uncached; they add
+no named fixture or shared-helper changes.
 
-Physical lines: topic 318; helper +22 (354 total); extractor 45;
-claims +70; generated index +70; provenance 52. Frozen CSV data: 118259 bytes.
-Mapping: 54 data rows. Preview: 41 data rows. No source was moved outside
-the worktree. Scratch scripts, R temporary files, censuses and fault outputs
-are only in `C:/Users/maxth/ledgr-wt/ws52-out/d`.
+Deliverables: the topic, claims registry and generated index; availability
+pin selection and PROVENANCE; mapping and preview; this report and
+reviews/D-response-1.md. Topic: 320 lines; extractor: 26
+lines; PROVENANCE: 69 lines.
+There are 37 frozen CSVs (100661 bytes).
+Duplicate W4, tight_cash, and s3_stop_refuse equity/completion selections
+were removed. Carrier owns W4/tight_cash coverage and the shared stop tables.
 
-| Selection in test-fold-availability.R | Blocks | Debug off | Debug on |
+| Profile | Blocks | Debug 0 | Debug 1 |
 | --- | ---: | ---: | ---: |
-| fast | 3 | 0.13 s | 0.13 s |
-| review | 7 | 19.22 s | 19.13 s |
+| fast | 2 | 0.120 s | 0.130 s |
+| review | 6 | 51.050 s | 51.620 s |
 
-Both lanes pass without skips, 70 assertions per debug mode in total.
-Measurements used fresh R processes, the installed cut29-lib package, and
-the control plane's selected-source executor on this file alone. Helper
-loading is outside elapsed selection time; cold reference construction is
-inside it. Timings are local observations, not a hosted timing gate.
-The slow references and changed-data pair are in review with stated reasons;
-this is relocated work, not eliminated work.
+These are local selected-source timings in fresh R processes on cut29-lib,
+for this topic alone. Helper loading is outside the measurement; durable
+reference and lookahead construction is inside it. All blocks pass in both
+debug modes. The claims index generator and verified pin extractor pass.
 
-All 41 required fault/debug/bound conditions ran on this file alone, covering
-39 fault IDs (including the unrelated-error control). Clean cases pass at
-d0/b65536, d1/b65536, d0/b8 and d1/b1. Preview credits 26 conditions across
-25 IDs: a declared block fails by assertion or its registered signal and its
-site is reached. Both formerly missed faults are assertion detections:
-`early_wrap` in LTB-0757 and `empty_domain_row_dropped` in LTB-0750.
-The markerless reason-level mutation fails an exact comparison but receives
-no reach credit. Incidental errors and undeclared failures receive no credit.
-The preview names every uncredited condition; each has an old carrier in
-the retain rows below. This preview is not run 2.
+All 41 registered fault/debug/bound conditions were rerun, clean first.
+The preview credits 25 conditions across 24 fault IDs, only for
+a declared detector failing by assertion or registered signal with its site
+reached. Both owned missed faults remain assertion detections: early_wrap
+in LTB-0757 and empty_domain_row_dropped in LTB-0750. D no longer declares
+the ineffective detectors identified in D2. W4 faults are C's coverage;
+the D-only preview does not attribute C's assertions to this file.
 
-The six proposed replacements are economics:395, :584, :686, :798 and
-state:2, :137. The mapping states each assertion, input, independent oracle,
-old detections, new credited detections and remaining fault debt.
+The new invariant block runs all shared rules on all seven owned reference
+scenarios. The lookahead block checks six scenarios at a cutoff before both
+stops. The all-cash state scenario's reach-guard limitation and the reduced
+stop-completion projection are explicit Decisions in the response. The
+three negative blocks use existing verified pin literal-message records;
+there are no new messages needing a refusal capture.
+
+Scratch, fault outputs and timing censuses are only under
+`C:/Users/maxth/ledgr-wt/ws52-out/d/fix1`.
 
 Each retained row and its unpreserved assertion/input:
 
@@ -57,13 +55,14 @@ Each retained row and its unpreserved assertion/input:
 | `test-availability-economics.R:166` | No selected workload exercises a lifetime transition at the next opening. |
 | `test-availability-economics.R:208` | No selected declared-session run requests an actionable terminal target. |
 | `test-availability-economics.R:234` | Post-risk sign/magnitude closure has no literal condition record in the selected pin inputs; retain the complete unit. |
-| `test-availability-economics.R:330` | The planner tolerance and ordered multi-reason arms remain uncovered; afford_generators_last still passes. |
+| `test-availability-economics.R:330` | The ordered trading_halted&#124;insufficient_cash reason arm is not asserted by the replacement blocks. |
 | `test-availability-economics.R:352` | Module short refusals do not prove long_only ordering before any fill in the real fold. |
 | `test-availability-economics.R:384` | Module short coverage does not prove the cash consumed by covering a short through the planner. |
 | `test-availability-economics.R:424` | The selected stale-cap workload does not detect implicit_row_old_rule; retain its sole old carrier. |
 | `test-availability-economics.R:476` | The selected exhaustion case keeps other feeds alive and does not prove whole-feed calendar ageing. |
 | `test-availability-economics.R:508` | No selected run uses the zero-session current-mark-only policy. |
 | `test-availability-economics.R:538` | No selected run carries an unlabeled inactive holding and proves absence of a freeze row. |
+| `test-availability-economics.R:584` | The owner completion projection omits complete_performance and affected_exposure_basis. LTB-0756 still compares the recorded accepted prefix, achieved bounds, stop rows and gross affected exposure, but does not carry the full original scope. |
 | `test-availability-economics.R:631` | No selected run refuses a delisted terminal and proves absence of fabricated settlement. |
 | `test-availability-economics.R:657` | Selected exposure is long-only; short gross exposure and missing-reference arms remain uncovered. |
 | `test-availability-economics.R:720` | No selected run requests an exit during a halt and requires a fresh zero target after reopening. |
@@ -100,11 +99,5 @@ Each retained row and its unpreserved assertion/input:
 | `test-availability-validator-sweeps.R:487` | No complete membership set is tampered with before seal validation. |
 | `test-availability-workflow.R:351` | No timezone-offset/fractional opening timestamp normalization input is executed. |
 
-Unsettled decisions: the brief does not authorize narrowing any retained
-claim, declaring old identity-drift normalization acceptable, or inventing
-a pin condition for post-risk closure. The complete provider/reference
-matrix, recovery/readers, workers, walk-forward and the remaining negative
-witnesses still need replacement proof or an explicit maintainer disposition.
-In particular `afford_generators_last` and `implicit_row_old_rule` are reached
-but pass the selected cases; their old detectors remain. No new product
-defect was exposed. No commit was made; LDG-3297 remains open.
+The full retained scopes need replacement proof or maintainer disposition.
+This pass does not recommend retirement or closing LDG-3297.
