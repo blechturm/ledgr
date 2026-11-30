@@ -1,0 +1,2 @@
+"class","message","reason","instrument_ids"
+"ledgr_nonmember_exposure_increase/ledgr_invalid_strategy_result/rlang_error/error/condition","Held nonmembers may only hold, exit, or reduce existing exposure: A.","nonmember_exposure_increase","A"
