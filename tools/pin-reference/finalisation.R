@@ -48,3 +48,8 @@ for (t in fin_tables) {
 write(do.call(rbind, lapply(c("aligned", "reordered"), function(case) {
   data.frame(case = case, pin_gate_table("witness_zero_pulses", "run", paste0("zero_pulses_", case)), stringsAsFactors = FALSE)
 })), "zero-pulses.csv")
+
+# 3. Refusals whose literal message neither contracts.md nor a gate record
+# carries: the pin's own conditions, recorded by dev/test_cut/pin_refusals/
+# capture.R from the cases in dev/test_cut/pin_refusals/finalisation.R.
+write(pin_refusals("finalisation"), "refusals.csv")
