@@ -46,6 +46,23 @@ for (i in seq_len(nrow(t))) {
   else if ("merge" %in% c(ca, cb) && all(c(ca, cb) %in% c("merge", "delete", "keep"))) set(i, "merge", "merge", if (ca == "merge") t$claude_target[[i]] else t$codex_target[[i]])
   else set(i, "conflict", "conflict")
 }
+# Conflicts take the adjudicator's decision when one is given (--adjudication=<csv: file, line,
+# decision, target, reason>).
+adj_f <- grep("^--adjudication=", argv, value = TRUE)
+if (length(adj_f)) {
+  adj <- rd(sub("^--adjudication=", "", adj_f[[1L]])); j <- match(k(t), k(adj))
+  w <- which(t$proposed == "conflict" & !is.na(j))
+  t$proposed[w] <- adj$decision[j[w]]; t$target[w] <- adj$target[j[w]]; t$basis[w] <- "adjudicated"
+  t$adjudication_reason <- ""; t$adjudication_reason[w] <- adj$reason[j[w]]
+}
+# Overrides with a stated reason (--overrides=<csv: file, line, decision, target, reason>) win last.
+ov_f <- grep("^--overrides=", argv, value = TRUE)
+if (length(ov_f)) {
+  ov <- rd(sub("^--overrides=", "", ov_f[[1L]])); j <- match(k(ov), k(t)); stopifnot(!anyNA(j))
+  t$proposed[j] <- ov$decision; t$target[j] <- ov$target; t$basis[j] <- "override"
+  if (is.null(t$adjudication_reason)) t$adjudication_reason <- ""
+  t$adjudication_reason[j] <- ov$reason
+}
 # A merge must end at a block that survives. Repeated until stable: a merge whose target does
 # not survive becomes keep when one reviewer kept the block (mirrored pairs: A into B, B into A);
 # otherwise it follows its target's own merge (a chain); with neither it is a conflict.
@@ -60,9 +77,22 @@ repeat {
   if ("keep" %in% c(t$claude[[i]], t$codex[[i]])) { t$proposed[i] <- "keep"; t$basis[i] <- "merge_target_gone_kept"; t$target[i] <- "" }
   else if (!is.na(j) && t$proposed[[j]] == "merge" && !identical(t$target[[j]], t$target[[i]]) && tg()[[j]] != addr[[i]]) {
     t$target[i] <- t$target[[j]]; t$basis[i] <- "merge_chain"
+  } else if (!is.na(j) && t$proposed[[j]] == "delete") {
+    # The target was deleted as covered or unneeded; the source goes with it (the fault check
+    # below confirms nothing it detects loses its last detector).
+    t$proposed[i] <- "delete"; t$basis[i] <- "merge_target_deleted"; t$target[i] <- ""
   } else { t$proposed[i] <- "conflict"; t$basis[i] <- "merge_target_not_kept" }
 }
 utils::write.csv(t, file.path(out, "disposition_draft.csv"), row.names = FALSE)
+# Safety checks, independent of who decided: every fault a block detects in run 1 keeps a
+# detector that survives (kept, moved to review, or merged into a surviving block), and every
+# merge ends at a surviving block.
+surv <- paste(t$file, t$title)[t$proposed %in% c("keep", "review", "merge", "conflict")]
+lost <- setdiff(unique(det$fault), unique(det$fault[paste(det$file, det$title) %in% surv]))
+addr2 <- paste0(t$file, ":", t$line)
+dangling <- sum(t$proposed == "merge" & !sub(" \\[.*$", "", t$target) %in% addr2[t$proposed %in% c("keep", "review", "conflict")])
+cat(sprintf("check: faults losing every detector: %d%s; merges not ending at a survivor: %d\n", length(lost),
+            if (length(lost)) paste0(" (", paste(lost, collapse = ", "), ")") else "", dangling))
 cat("proposed:\n"); print(table(t$basis, t$proposed))
 cat("\nlines by proposed:\n"); print(tapply(t$lines, t$proposed, sum))
 cat("\nfast seconds by proposed:\n"); print(round(tapply(ifelse(t$profile == "fast", t$seconds, 0), t$proposed, sum, na.rm = TRUE), 1))
