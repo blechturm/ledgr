@@ -11,12 +11,12 @@
 # Reference: the pin's recorded sweeps and session
 # (fixtures/fold-sweeps-and-walk-forward/, PROVENANCE.md there) compared
 # exactly, as canonical text.
-# Invariant: the shared checkers on the promoted run and the invariant
-# checker on each walk-forward test run. A sweep candidate publishes no
-# fills, ledger or equity table, and a durable spot_fifo run is refused
-# (test-fold-entry.R), so the candidates themselves are checked through the
-# promoted run of candidate a. The lookahead checker runs plain runs only; a
-# walk-forward session is not one (see dev/test_cut/ws52/reviews/A-response-1.md).
+# Invariant: the shared checkers on the promoted run and on the walk-forward
+# session (the invariant checker on each test run, the lookahead checker on
+# the replayed session). A sweep candidate publishes no fills, ledger or
+# equity table, and a durable spot_fifo run is refused (test-fold-entry.R),
+# so the candidates themselves are checked through the promoted run of
+# candidate a.
 # Negative: the pin's recorded refusals of an old or missing seed marker
 # (fixtures/fold-sweeps-and-walk-forward/refusals.csv), and no run row.
 #
@@ -219,36 +219,54 @@ testthat::test_that("a spot_fifo sweep accounts multi-lot partial closes as the 
   }
 })
 
-# The pin's witness_walk_forward: qty 2 or 4 of A on the witness snapshot,
-# two explicit folds carried, seed 24. The session's folds and scores and
-# each test run's tables (with its configured opening cash), read before the
-# handles close; once per file.
+# The pin's witness_walk_forward, a scenario on witness_daily whose execution
+# is a whole session, not one ledgr_run(): qty 2 or 4 of A, two explicit
+# folds, the second test window carrying the first's end state, seed 24. It
+# returns the session's folds and scores, each test run's tables (with its
+# configured opening cash), read before the handles close, and, for the
+# lookahead checker, the two test runs' tables bound in window order with
+# their fold sequence (the windows do not overlap).
+walk_forward_def <- list(fixture = "witness_daily", run_id = "lw-walk-forward", seed = 24L,
+  execute = function(path, snapshot_id) {
+    snapshot <- ledgr::ledgr_snapshot_open(path, snapshot_id)
+    on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+    strategy <- function(ctx, params) {
+      targets <- ctx$hold()
+      targets[["A"]] <- params$qty
+      targets
+    }
+    experiment <- ledgr::ledgr_experiment(snapshot, strategy, opening = ledgr::ledgr_opening(cash = 5000),
+                                          cost_model = ledgr::ledgr_cost_zero())
+    folds <- ledgr_fold_list(list(
+      ledgr::ledgr_fold("2021-01-04T00:00:00Z", "2021-01-07T00:00:00Z", "2021-01-08T00:00:00Z", "2021-01-11T00:00:00Z", fold_seq = 1L),
+      ledgr::ledgr_fold("2021-01-08T00:00:00Z", "2021-01-11T00:00:00Z", "2021-01-12T00:00:00Z", "2021-01-17T00:00:00Z", fold_seq = 2L)
+    ), constructor = list(type_id = "explicit"))
+    wf <- ledgr::ledgr_walk_forward(experiment,
+      grid = ledgr::ledgr_grid_named(small = list(strategy = list(qty = 2)), large = list(strategy = list(qty = 4))),
+      folds = folds, selection_rule = ledgr::ledgr_rule_argmax("sharpe_ratio"), seed = 24L)
+    on.exit(lapply(wf$test_runs, close), add = TRUE, after = FALSE)
+    test_runs <- lapply(wf$test_runs, function(bt) list(
+      fills = as.data.frame(ledgr::ledgr_results(bt, "fills")), ledger = as.data.frame(ledgr::ledgr_results(bt, "ledger")),
+      equity = as.data.frame(ledgr::ledgr_results(bt, "equity")),
+      diagnostics = as.data.frame(ledgr::ledgr_results(bt, "diagnostics")), opening_cash = bt$config$opening$cash))
+    # A test run's run and event IDs carry its session's ID, which is not the
+    # same for the unchanged and the halved session (observed: wf_<12 hex>
+    # prefixes differ, the fold suffixes agree); they identify, they decide
+    # nothing, so the bound tables carry the fold sequence instead.
+    bound <- function(what) do.call(rbind, lapply(seq_along(test_runs), function(k) {
+      rows <- test_runs[[k]][[what]]
+      rows <- rows[setdiff(names(rows), c("run_id", "event_id"))]
+      if (NROW(rows) == 0L) NULL else cbind(fold_seq = k, rows)
+    }))
+    list(fills = bound("fills"), ledger = bound("ledger"), equity = bound("equity"), diagnostics = bound("diagnostics"),
+         folds = as.data.frame(wf$folds), scores = as.data.frame(wf$scores), test_runs = test_runs)
+  })
+
+# The session once per file.
 walk_forward <- local({
   done <- NULL
   function() {
-    if (is.null(done)) done <<- tryCatch({
-      snapshot <- ledgr::ledgr_snapshot_open(ledgr_test_fixture_copy("witness_daily"), "lw_witness")
-      on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
-      strategy <- function(ctx, params) {
-        targets <- ctx$hold()
-        targets[["A"]] <- params$qty
-        targets
-      }
-      experiment <- ledgr::ledgr_experiment(snapshot, strategy, opening = ledgr::ledgr_opening(cash = 5000),
-                                            cost_model = ledgr::ledgr_cost_zero())
-      folds <- ledgr_fold_list(list(
-        ledgr::ledgr_fold("2021-01-04T00:00:00Z", "2021-01-07T00:00:00Z", "2021-01-08T00:00:00Z", "2021-01-11T00:00:00Z", fold_seq = 1L),
-        ledgr::ledgr_fold("2021-01-08T00:00:00Z", "2021-01-11T00:00:00Z", "2021-01-12T00:00:00Z", "2021-01-17T00:00:00Z", fold_seq = 2L)
-      ), constructor = list(type_id = "explicit"))
-      wf <- ledgr::ledgr_walk_forward(experiment,
-        grid = ledgr::ledgr_grid_named(small = list(strategy = list(qty = 2)), large = list(strategy = list(qty = 4))),
-        folds = folds, selection_rule = ledgr::ledgr_rule_argmax("sharpe_ratio"), seed = 24L)
-      on.exit(lapply(wf$test_runs, close), add = TRUE, after = FALSE)
-      list(folds = as.data.frame(wf$folds), scores = as.data.frame(wf$scores),
-           test_runs = lapply(wf$test_runs, function(bt) list(
-             fills = as.data.frame(ledgr::ledgr_results(bt, "fills")), ledger = as.data.frame(ledgr::ledgr_results(bt, "ledger")),
-             equity = as.data.frame(ledgr::ledgr_results(bt, "equity")), opening_cash = bt$config$opening$cash)))
-    }, error = identity)
+    if (is.null(done)) done <<- tryCatch(ledgr_test_scenario_run(walk_forward_def), error = identity)
     completed(done, "the walk-forward session")
   }
 })
@@ -282,4 +300,16 @@ testthat::test_that("each carried walk-forward test run conserves cash, reconcil
     testthat::expect_identical(ledgr_test_invariant_violations(wf$test_runs[[k]], wf$test_runs[[k]]$opening_cash), character(),
                                label = paste("fold", k))
   }
+})
+
+# Review profile: the whole session runs again on the unchanged and on the
+# halved snapshot. The cutoff, 2021-01-14, lies inside the carried second test
+# window: everything before it (both training windows, so both selections,
+# the whole first test run and the carried opening of the second) is
+# compared, and the carried run's rows up to the cutoff must not change.
+# ledgr-test-profile: review
+testthat::test_that("halving later bars changes nothing up to the cutoff in a carried walk-forward session's test runs", {
+  ledgr_test_claim("LCL-0634", block = "LTB-0634", rule = "contract-execution-decision-and-fill-contexts", kind = "invariant")
+  testthat::expect_identical(ledgr_test_lookahead_violations("lw_walk_forward", as.POSIXct("2021-01-14", tz = "UTC"),
+                                                             def = walk_forward_def), character())
 })

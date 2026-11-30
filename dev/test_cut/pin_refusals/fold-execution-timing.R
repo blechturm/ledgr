@@ -2,9 +2,10 @@
 # the pin by capture.R: a declared-session run's configuration with its
 # execution timing version removed or set to 1, checked by the timing check.
 
-# The configuration of the pin's s4_opening_sessions run (A, B and C on ten
-# 16:00 UTC bars from 2020-01-01 with ten declared open sessions, 6 A at 29
-# and 10,000 cash), built once.
+# The configuration of the tested declared-session run (LTB-0619; the pin's
+# s4_opening_sessions: A, B and C on ten 16:00 UTC bars from 2020-01-01 with
+# ten declared open sessions, 6 A at 29 and 10,000 cash, A to 3 on day 4 and
+# 9 B on day 7), built once.
 sessions_config <- local({
   config <- NULL
   function() {
@@ -24,7 +25,14 @@ sessions_config <- local({
         snapshot_id = "s4_opening_sessions"))
       snapshot <- ledgr::ledgr_snapshot_open(path, "s4_opening_sessions")
       on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
-      experiment <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(), cost_model = ledgr::ledgr_cost_zero(),
+      plan <- list("2020-01-04T16:00:00Z" = c(A = 3), "2020-01-07T16:00:00Z" = c(B = 9))
+      strategy <- function(ctx, params) {
+        target <- ctx$hold()
+        step <- plan[[ctx$ts_utc]]
+        if (!is.null(step)) for (id in intersect(names(step), names(target))) target[[id]] <- step[[id]]
+        target
+      }
+      experiment <- ledgr::ledgr_experiment(snapshot, strategy, cost_model = ledgr::ledgr_cost_zero(),
         opening = ledgr::ledgr_opening(cash = 1e4, positions = c(A = 6), cost_basis = c(A = 29)))
       bt <- ledgr::ledgr_run(experiment, run_id = "s4-s4_opening_sessions", seed = 21L)
       config <<- bt$config

@@ -8,23 +8,23 @@ Updated for review round 1 (reviews/A-review-1.md; the response is reviews/A-res
 | --- | --- | --- | --- |
 | tests/testthat/test-fold-entry.R | 10 fast (0606-0615), 1 review (0627) | 0606-0615, 0627 | 349 |
 | tests/testthat/test-fold-execution-timing.R | 4 fast (0616-0619), 1 review (0630) | 0616-0619, 0630 | 131 |
-| tests/testthat/test-fold-pulse-seeds.R | 6 fast (0600-0605), 3 review (0626, 0628, 0629) | 0600-0605, 0626, 0628, 0629 | 238 |
-| tests/testthat/test-fold-sweeps-and-walk-forward.R | 6 fast (0620-0624, 0631), 3 review (0625, 0632, 0633) | 0620-0625, 0631-0633 | 285 |
+| tests/testthat/test-fold-pulse-seeds.R | 6 fast (0600-0605), 3 review (0626, 0628, 0629) | 0600-0605, 0626, 0628, 0629 | 244 |
+| tests/testthat/test-fold-sweeps-and-walk-forward.R | 6 fast (0620-0624, 0631), 4 review (0625, 0632, 0633, 0634) | 0620-0625, 0631-0634 | 315 |
 
-34 claims, all new (tests/claims.yml, below "Converted claims"); tools/generate-claims-index.R
+35 claims, all new (tests/claims.yml, below "Converted claims"); tools/generate-claims-index.R
 accepts them. Invariant claims use contract-execution-accounting-events, lookahead claims
 contract-execution-decision-and-fill-contexts, the empty fold contract-execution-fold-core.
 
 Other deliverables: the bundle-A helper section (fixture witness_daily; scenario surface_seeded,
 whose invariant and lookahead blocks this bundle owns); scenarios with their own input in the files
-(opening_def, sessions_def, restart_def), run uncached; tools/pin-reference/fold-{entry,
+(opening_def, sessions_def, restart_def, walk_forward_def; the last two replay a failed attempt and rerun, and a carried session, through `execute`), run uncached; tools/pin-reference/fold-{entry,
 execution-timing,pulse-seeds,sweeps-and-walk-forward}.R; tests/testthat/fixtures/fold-*/ (39
 reference CSVs, four refusals.csv, four PROVENANCE.md); dev/test_cut/pin_refusals/fold-*.R with
 their digests; mapping/ and preview/ CSVs for the four topics.
 
 Every run compared with the pin has the shared invariant checker (opening, declared sessions, seeded
 and unseeded surface, restart, promoted candidate, each walk-forward test run) and the shared
-lookahead checker (all of those but the walk-forward session, which the checker cannot run). Refusals
+lookahead checker (the restart and the walk-forward session replayed whole through their `execute`). Refusals
 assert the pin's recorded class chain and message, except the retired controls, which the pin
 accepted or refused otherwise.
 
@@ -42,7 +42,7 @@ Over the brief's aim; the remaining cost is named for the maintainer (decision 3
 
 ## Fault preview (dev/test_cut/ws52/preview/*.csv)
 
-Rerun on the final files. Clean passes all 34 blocks in d0/b65536, d1/b65536, d0/b8 and d1/b1.
+Rerun on the final files. Clean passes all 35 blocks in d0/b65536, d1/b65536, d0/b8 and d1/b1.
 Owned missed faults: compiled_dispatch_skipped detected by LTB-0606, zero_pulse_align by LTB-0610
 (assertion, reached). Detected by bundle-A assertions: fill_price_ulp (both bounds), drop_hold,
 reused_lookup, cost_columns_short, targets_wrong_refusal, sizing_skip_recorded,
@@ -147,7 +147,7 @@ A row marked partial keeps its new block and retains the old block for the named
 - test-sweep.R:295 (partial; new LTB-0624;LTB-0606;LTB-0607): the selector's record in the sweep attributes is not carried; the old heavy block keeps it
 - test-sweep.R:363: risk under spot_fifo is not carried (s5_compiled_lots has no risk chain); merge target LTB-0006 is partly retained
 - test-sweep.R:427: stated merge target test-collapse-determinism.R:2, outside this rebuild; LDG-3298 moves the assertion there
-- test-walk-forward-folds.R:292 (partial; new LTB-0625;LTB-0633): the routing count through the fold core follows its retained target LTB-0015
+- test-walk-forward-folds.R:292 (partial; new LTB-0625;LTB-0633;LTB-0634): the routing count through the fold core follows its retained target LTB-0015
 - test-walk-forward-identity.R:178: misclassed: identity hashing outside the fold core
 - test-walk-forward-orchestrator.R:702: heavy profile; beyond locator extraction, the walk-forward candidate's cost model and risk chain carried into its promotion is an execution obligation of this topic; no recorded walk-forward promotion is in this rebuild, so this topic owes it and the old block stays
 - test-walk-forward-schema.R:136: misclassed: walk-forward provenance outside the fold core
@@ -158,8 +158,8 @@ A row marked partial keeps its new block and retains the old block for the named
    other conditions), so the product's class and message differ from every record. LTB-0613 asserts
    the contracted classes and the key; test-config.R:398 keeps the message. Both texts:
    A-response-1.md, Decisions 1.
-2. No lookahead check of the walk-forward session: the shared checker runs only ledgr_run()
-   scenarios. A helper extension or an exception is needed.
+2. (Settled in round 2.) The walk-forward session and the restart sequence are now replayed by the
+   shared lookahead checker through their `execute` functions (LTB-0629, LTB-0634).
 3. Time: bundle A's fast blocks sum to about 14 s. The cost is the recorded runs themselves; the
    candidate blocks for the review profile and their costs are in A-response-1.md, Decisions 3.
 4. Internal execution-spec refusals (test-execution-spec.R:379/422/468) and other internal-predicate

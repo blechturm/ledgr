@@ -32,8 +32,8 @@ test compares cell for cell; there is no tolerance.
 checked against `dev/test_cut/pin_refusals/fold-pulse-seeds.digest.csv` with
 its case file: `dev/test_cut/pin_refusals/capture.R` ran the cases of
 `dev/test_cut/pin_refusals/fold-pulse-seeds.R` on the installed pin engine
-(the configuration of a seeded run on a witness snapshot built under
-`tempdir()`, its `engine.pulse_seed_rule` set to 1 or to NULL, checked by
+(the configuration of the tested seeded surface run: the surface witness with its SMA features and declared state on a witness snapshot built under
+`tempdir()`, run lw-surface-seeded with seed 5 after the caller's `set.seed(20261110)`, its `engine.pulse_seed_rule` set to 1 or to NULL, checked by
 `validate_ledgr_config()`) and recorded per case its ID, full class chain
 joined by `/` and message. Both cases are refusals; the test asserts them
 exactly with `ledgr_test_expect_refusal()`.

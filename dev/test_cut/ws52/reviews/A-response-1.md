@@ -169,3 +169,54 @@ from this run, the mapping CSVs from ws52-out/a/fix1/mapping_spec.R.
    Moving any of them trades a fast check of a contract rule for time, which the brief says not to
    do silently; I have not moved them. Needed: a disposition naming the accepted cost or the blocks
    to move.
+
+## A9/AR1/AR2 (round 2)
+
+Responds to reviews/A-rereview-1.md, on branch ws52-a-fix2 (merged head 313ef23c). A15 is with the
+maintainer; no blocks were moved for it.
+
+- A9 fixed. Both executions are now replayed by the shared lookahead checker through the helper's
+  `execute` form:
+  - Restart. `restart_def$execute` (tests/testthat/test-fold-pulse-seeds.R:178) runs the recorded
+    sequence: a first attempt with `ledgr.s5_fail` set, which fails on day 5, then a fresh rerun
+    under the same run ID. It returns the rerun's four tables and both statuses. LTB-0626 and
+    LTB-0628 read that execution (`restart_rerun()` now calls `ledgr_test_scenario_run(restart_def)`).
+    LTB-0629 passes `def = restart_def` (:234), so the unchanged and the halved snapshot each go
+    through the failing attempt and the rerun. The cutoff is day 6, after the failure, so the
+    restarted stream up to it is compared.
+  - Carried walk-forward. `walk_forward_def` (test-fold-sweeps-and-walk-forward.R:229) is a
+    witness_daily scenario whose `execute` runs the whole session and returns the two test runs'
+    tables bound in window order with `fold_seq`, plus the folds, scores and per-run tables that
+    LTB-0625 and LTB-0633 read. The new review block LTB-0634 (LCL-0634, :312) applies the shared
+    checker with a cutoff of 2021-01-14, inside the carried second test window. Before that cutoff
+    lie both training windows (so both selections), the whole first test run and the carried
+    opening of the second, so none of them may change. The halved bars reach the session.
+  - The session's run and event IDs carry the session ID, which differs between the unchanged and
+    the halved session (observed: different `wf_<12 hex>` prefixes, same fold suffixes). They
+    identify runs and decide nothing, so the bound tables drop `run_id` and `event_id` (comment at
+    :252). The cutoff stays meaningful for the carried window, and no exception is needed.
+- AR1 fixed. tests/claims.yml:5098 now says "seeded once per fold". LCL-0629's scope names the
+  restart sequence, and LCL-0634 is added.
+- AR2 fixed. The case files now build the tested workloads:
+  - dev/test_cut/pin_refusals/fold-pulse-seeds.R: the surface witness with its SMA features and
+    declared state, run lw-surface-seeded, seed 5, after the caller's `set.seed(20261110)`.
+  - fold-execution-timing.R: the declared-session plan strategy.
+  - fold-sweeps-and-walk-forward.R: the surface sweep over k = 1 and 2, master seed 17, the tested
+    retention, after `set.seed(8)`; promoted as promoted-old and promoted-missing.
+
+  I recaptured all three on the pin (capture.R, normalised digests), re-extracted them with
+  `--refusals`, and updated the three PROVENANCE.md tables. The recorded classes and messages are
+  unchanged, so the refusals.csv files are byte-identical, and the product still matches them.
+
+Checks:
+- All four files pass with `LEDGR_INTERNAL_DEBUG` 0 and 1 (35 blocks: 26 fast, 9 review).
+- Fast sums (debug 0 / debug 1, seconds): pulse-seeds 2.89 / 2.82, sweeps 3.06 / 3.05, entry
+  5.29 / 5.28, execution-timing 2.21 / 2.23. Review sums: pulse-seeds 8.4 / 9.0, sweeps 9.1 / 9.3.
+- tools/generate-claims-index.R passes.
+- Fault preview rerun on all four files, clean first (ws52-out/a/fix2/faults). Clean passes all 35
+  blocks in d0/b65536, d1/b65536, d0/b8 and d1/b1. Detections per topic are unchanged (13, 8, 14,
+  11). LTB-0634 and the replayed restart blocks join the detectors of drop_hold and others. The
+  preview and mapping CSVs are rebuilt; walk-forward-folds.R:292 now maps to LTB-0625, 0633 and 0634.
+
+Decision 2 above (no walk-forward lookahead) is settled by this round. Decisions 1 (retired-control
+literals) and 3 (fast-lane cost) remain with the maintainer.
