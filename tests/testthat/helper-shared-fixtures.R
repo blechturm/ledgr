@@ -330,3 +330,67 @@ ledgr_test_lookahead_violations <- function(name, cutoff, def = NULL) {
   )
   rules[names(broken)[broken]]
 }
+
+# --- Bundle A ----------------------------------------------------------------
+
+# Three instruments A, B, C on 14 daily bars from 2021-01-04, the same price
+# rule as three_daily: the input of the pin's Section 19.2 witnesses
+# (lw_witness_db() in dev/lean_core/parity/loop_workloads.R), shared by the
+# entry, pulse-seed and sweep topics.
+ledgr_test_fixtures$witness_daily <- list(snapshot_id = "lw_witness", bars = function() {
+  ledgr_test_wave_bars(c(A = 30, B = 45, C = 12), 14L, drift = 0.05)
+})
+
+# The pin's surface witness (lw_surface_strategy() and lw_surface_exp() in
+# loop_workloads.R) on witness_daily: every public context read written as one
+# string into the intent reason of every pulse whose number is 2 or 3 modulo
+# 6, with the pulse seed and a first draw; a second draw sets C's target; the
+# return form and state rule change with the pulse. Two SMA features (TTR),
+# 5,000 cash, zero cost. The pin ran it with seed 5 (witness_surface_seeded),
+# unseeded (witness_surface_unseeded) and as a two-candidate sweep with k = 1
+# and k = 2 (witness_sweep); test-fold-pulse-seeds.R and
+# test-fold-sweeps-and-walk-forward.R run it as the pin did, around the
+# caller's own seeding.
+ledgr_test_references$surface_seeded <- list(fixture = "witness_daily", run_id = "lw-surface-seeded", seed = 5L,
+  opening_cash = 5000, experiment = function(snapshot) {
+  kept <- new.env(parent = emptyenv())
+  strategy <- function(ctx, params) {
+    lw_digest <- function(...) {
+      parts <- vapply(list(...), function(x) {
+        if (inherits(x, "POSIXct")) x <- as.numeric(x)
+        v <- if (is.double(x)) sprintf("%.17g", x) else as.character(x)
+        paste(names(x), v, sep = "=", collapse = ",")
+      }, character(1L))
+      paste(parts, collapse = ";")
+    }
+    i <- as.integer(as.Date(substr(ctx$ts_utc, 1L, 10L)) - as.Date("2021-01-04")) + 1L
+    if (i == 1L) kept$first <- ctx
+    reads <- lw_digest(
+      ctx$open, ctx$high, ctx$low, ctx$close, ctx$volume, ctx$position, ctx$held, ctx$member, ctx$buyable,
+      ctx$holding_value, ctx$entry_price, ctx$entry_at, ctx$exit_at, ctx$bars_since_entry, ctx$bars_since_exit,
+      ctx$fast, ctx[["sma_5"]], ctx$cash, ctx$equity, ctx$flat(), ctx$flat(2), ctx$state$n, ctx$state$tag,
+      draw = stats::runif(1L), seed = if (is.null(ctx$pulse_seed)) NA_real_ else ctx$pulse_seed)
+    reads <- paste(reads, paste(names(ctx), collapse = ","), paste(ctx$universe, collapse = ","),
+                   paste(utils::capture.output(str(ctx)), collapse = "|"), sep = "#")
+    if (i >= 6L) reads <- paste(reads, lw_digest(kept$first$close, kept$first$slow, kept$first$entry_at), sep = "#")
+    targets <- ctx$hold()
+    targets[["A"]] <- (i %% 3L) + (params$k %||% 1)
+    targets[["B"]] <- if (i %% 4L == 0L) 0 else 2
+    targets[["C"]] <- floor(10 * stats::runif(1L))
+    tag <- if (i %% 5L == 0L) NA_character_ else paste0("t", i)
+    switch(as.character(i %% 6L),
+      "0" = targets,
+      "1" = ledgr::ledgr_target(targets),
+      "2" = list(targets = targets, state_update = list(n = i, tag = tag), intent_reason = reads),
+      "3" = ledgr::ledgr_strategy_result(targets, n = i, tag = tag, intent_reason = reads),
+      "4" = ledgr::ledgr_strategy_result(targets, n = i, intent_reason = "patch n only"),
+      "5" = if (i == 11L) ledgr::ledgr_strategy_result(targets, reset_state = TRUE) else
+        ledgr::ledgr_strategy_result(targets, n = i, tag = NA_character_))
+  }
+  ledgr::ledgr_experiment(snapshot, strategy,
+    features = ledgr::ledgr_feature_map(
+      fast = ledgr::ledgr_ind_ttr("SMA", input = "close", id = "sma_3", n = 3L),
+      slow = ledgr::ledgr_ind_ttr("SMA", input = "close", id = "sma_5", n = 5L)),
+    opening = ledgr::ledgr_opening(cash = 5000), cost_model = ledgr::ledgr_cost_zero(),
+    portfolio_state = list(n = 0L, tag = "start"))
+  })
