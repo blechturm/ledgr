@@ -57,9 +57,7 @@ source and no new refusal capture is needed. Post-risk sign/magnitude
 closure is a different refusal; its original economics:234 block remains.
 
 W4 affordability and tight_cash coverage belongs to fold-carrier; no second
-selection or copy remains here. The reduced owner projection for
-s3_stop_refuse omits complete_performance and affected_exposure_basis, so
-economics:584 is retained for those assertions instead of claiming replacement.
+selection or copy remains here.
 
 All seven odd-input runs have the shared invariant checker. Six also have
 the shared lookahead checker, with facts kept and only later bars halved.
