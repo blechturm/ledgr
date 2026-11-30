@@ -72,10 +72,13 @@ for (topic in topics) {
   write <- function(d, name) outputs[[topic]][[name]] <<- d
   sys.source(file.path(root, "tools", "pin-reference", paste0(topic, ".R")), envir = environment())
 }
+# Reference text is UTF-8. A session that cannot represent it (a C locale)
+# would write non-ASCII cells as <U+XXXX> escapes, so it writes nothing.
+if (!isTRUE(l10n_info()[["UTF-8"]])) stop("the extractor needs a UTF-8 session; nothing was written", call. = FALSE)
 base_out <- arg("out", file.path(root, "tests", "testthat", "fixtures"))
 for (topic in names(outputs)) {
   dir <- file.path(base_out, topic)
   dir.create(dir, recursive = TRUE, showWarnings = FALSE)
-  for (name in names(outputs[[topic]])) utils::write.csv(outputs[[topic]][[name]], file.path(dir, name), row.names = FALSE, na = "NA")
+  for (name in names(outputs[[topic]])) utils::write.csv(outputs[[topic]][[name]], file.path(dir, name), row.names = FALSE, na = "NA", fileEncoding = "UTF-8")
   cat("wrote", length(outputs[[topic]]), "reference files to", dir, "\n")
 }

@@ -222,7 +222,8 @@ ledgr_test_reference <- function(name) {
 # A frozen reference table (every cell text) and the same canonical text
 # for a current table: doubles as %.17g, times as ISO 8601 UTC.
 ledgr_test_frozen <- function(dir, file) {
-  utils::read.csv(testthat::test_path("fixtures", dir, file), colClasses = "character", na.strings = "NA")
+  utils::read.csv(testthat::test_path("fixtures", dir, file), colClasses = "character", na.strings = "NA",
+                  fileEncoding = "UTF-8")
 }
 
 ledgr_test_canonical <- function(df, columns) {
