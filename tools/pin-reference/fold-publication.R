@@ -20,3 +20,6 @@ write(do.call(rbind, lapply(c("s4_capacity_block", "s4_capacity_fill"), function
   cbind(workload = w, pin_gate_table(w, "sweep", "sweep", c("candidate_id", "status", "error_class", "error_msg")))
 })), "capacity-sweeps.csv")
 write(pin_gate_table("s4_capacity_fill", "sweep", "prefix_reads", c("ts_utc", "events")), "capacity-fill-prefix-reads.csv")
+# The pin's recorded refusals (dev/test_cut/pin_refusals/fold-publication.R, recorded by
+# dev/test_cut/pin_refusals/capture.R): class chain and message per case.
+write(pin_refusals("fold-publication"), "refusals.csv")

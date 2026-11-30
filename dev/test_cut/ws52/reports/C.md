@@ -6,9 +6,14 @@ Author: Claude. Worktree `ws52-c`, nothing committed, product unchanged.
 
 | File | Lines | Blocks (fast / review) | Claims |
 | --- | --- | --- | --- |
-| `tests/testthat/test-fold-carrier.R` | 519 | 14 (8 / 6) | LCL-0700 to 0713 (LTB-0700 to 0713) |
-| `tests/testthat/test-fold-publication.R` | 320 | 7 (4 / 3) | LCL-0714, 0715, 0716, 0718, 0719 (new); LCL-0138 on LTB-0717 and LCL-0551 on LTB-0720 (existing claims, scope and profile covered) |
-| `tests/testthat/test-fold-accounting-replay.R` | 131 | 3 (3 / 0) | LCL-0721 to 0723 |
+| `tests/testthat/test-fold-carrier.R` | 561 | 15 (8 / 7) | LCL-0700 to 0713, 0724 (LTB-0700 to 0713, 0724) |
+| `tests/testthat/test-fold-publication.R` | 397 | 8 (4 / 4) | LCL-0714, 0715, 0716, 0718, 0719, 0725 (new); LCL-0138 on LTB-0717 and LCL-0551 on LTB-0720 (existing claims, scope and profile covered) |
+| `tests/testthat/test-fold-accounting-replay.R` | 136 | 3 (3 / 0) | LCL-0721 to 0723 |
+
+Review round 1 (`reviews/C-review-1.md`, response `reviews/C-response-1.md`)
+added the lookahead blocks LTB-0724 and LTB-0725, inline invariant checks on
+every completed run compared with the pin, and the pin's recorded refusals
+(`dev/test_cut/pin_refusals/fold-*.R`, `fixtures/fold-*/refusals.csv`).
 
 - The "other" topic has no file. Its four rows are:
   - three merges into other bundles' targets;
@@ -17,12 +22,14 @@ Author: Claude. Worktree `ws52-c`, nothing committed, product unchanged.
 
 Supporting files:
 
-- `tests/claims.yml`: 22 new claims below "Converted claims", in the file's
+- `tests/claims.yml`: 24 new claims below "Converted claims", in the file's
   CRLF endings. `tools/generate-claims-index.R` accepts the view. The
   regenerated `tests/claims-index.md` was reverted for the integrator.
-- `helper-shared-fixtures.R`, bundle-C section (26 lines):
+- `helper-shared-fixtures.R`, bundle-C section (62 lines):
   - one fixture, `tight_cash`;
-  - one reference scenario, `tight_cash_run`.
+  - one reference scenario, `tight_cash_run`;
+  - `ledgr_test_store_run()`: a scenario run whose store rows are read,
+    returning the tables the shared checker reads as well.
 - `tools/pin-reference/fold-carrier.R` (144 lines), `fold-publication.R`
   (22) and `fold-accounting-replay.R` (28).
 - `tests/testthat/fixtures/`, each directory with a `PROVENANCE.md`:
@@ -38,9 +45,13 @@ Supporting files:
 
 | File | Fast d0 | Fast d1 | Review d0 | Review d1 |
 | --- | --- | --- | --- | --- |
-| carrier | 2.01 | 1.98 | 10.8 | 9.4 |
-| publication | 1.00 | 0.91 | 3.2 | 3.3 |
-| accounting replay | 0.68 | 0.79 | - | - |
+| carrier | 2.06 | 2.06 | 26.8 | 26.5 |
+| publication | 1.25 | 1.25 | 6.1 | 6.1 |
+| accounting replay | 0.75 | 0.78 | - | - |
+
+After review round 1. The lookahead block LTB-0724 is about 20 s of
+carrier's review time; publication's fast time grew by the added negative
+witnesses.
 
 - **Carrier's fast time** is 1.5 s of one durable run: the invariant
   block's cached `tight_cash_run` reference, with the fixture master build
@@ -62,6 +73,10 @@ registered debug and bound. The clean case passes at every condition used:
 
 After the comment-only profile fixes and the two LTB-0702 assertions, the
 carrier's clean cases and the faults LTB-0702 declares were run again.
+After review round 1 all three previews were rerun in full: no outcome
+changed, except that publication now also detects `fill_price_ulp`,
+`write_in_loop` and `zv_valued_prefix_reported` through the checks on
+s3_many_gaps (LTB-0718, LTB-0725).
 
 Missed and extra faults assigned to bundle C, each detected by its declared
 block, by assertion, with its site reached:
@@ -124,14 +139,23 @@ mapped `retain`.
 
 ## Retain rows and why
 
-**Carrier (17 rows):**
+Round 1 turned every row whose new block missed part of the old block's
+assertions into a retain with its gap named in the mapping's `retain`
+column: carrier :148, :205, :291, :705, :729, :761, :949, :1030, :1062,
+:1112, :1155, :1611, :1839, :3004, :3054, :3204; publication
+fills-streaming :46, LTB-0520, LTB-0521 (equity summary part); accounting
+replay :110 and LTB-0019; other AT8, LTB-0392, LTB-0487. The list below
+keeps the earlier retains.
+
+**Carrier (17 earlier rows):**
 
 - **LTB-0279.** The source-text phase checker of stage write sets and
   service owners, an architecture census in review. Its `hold_in_loop`
   placement moved to LTB-0707.
 - **Probe-helper :43, :67, :96, :118, :172, :201, :228.** These test the
-  fold-probe helper, not a contract rule. They stay while LTB-0707, 0708
-  and 0712 use the probe.
+  fold-probe helper, not a contract rule; each row names its trust
+  obligation (specification rejection, equivalence, hook reach, frozen
+  observations, unwind, cache invalidation, function marks).
 - **[R199], :266.** The debug-reach witness for the debug-only plan-carrier
   check.
 - **LTB-0550.** Only partly carried, by LTB-0721 and 0722. Not carried: the
@@ -146,19 +170,25 @@ mapped `retain`.
   publication and leg validators.
 - **Compiled overflow, :3238.** The spot_fifo sweep path is not exercised.
 - **Staging construction, :3295.** It follows :2821.
-- **D2, :3648.** A source-text census, kept as accepted unless the
-  maintainer deletes it.
-- **Expected-cash domain, :3864.** A debug-only plan validator.
+- **D2, :3648.** A source-text census and its runtime exactly-once
+  publication controls, kept as accepted unless the maintainer deletes it.
+- **Expected-cash domain, :3864.** The controls exercise the plan carrier
+  validator, an internal hand-off production runs only in debug (LR-13): no
+  contract literal or pin record, and a fast block could not reach it with
+  debug off.
 
-**Publication (5 rows):**
+**Publication (5 earlier rows):**
 
-- **LTB-0554 and LTB-0556.** The decoder, a result reader; review.
+- **LTB-0554.** The decoder, a result reader; review.
+- **LTB-0556.** Not a result reader: fold-core production behaviour
+  (LR-23), `ledgr_marks_clean()` certification (exact, missing-safe) and its
+  order after P2 and before expansion. Its mark controls are retained, not
+  converted.
 - **LTB-0515.** Handler-level publication deltas with independent
   arithmetic; no pin record exists at handler level. The durable deltas are
   pinned by LTB-0572 and LTB-0707.
-- **LTB-0521.** The memory summary's equity prefix and retained
-  diagnostic-chunk growth. LTB-0718 covers only the fold's mark-record
-  growth.
+- **LTB-0521.** The memory summary's equity prefix. Its 70-chunk
+  diagnostic growth witness moved into LTB-0714.
 - **LTB-0519.** Worker sink transport, review lane.
 
 **Accounting replay (3 rows):**
@@ -183,14 +213,11 @@ target's rebuild must carry the assertion:
 
 ## Decisions not made within this brief
 
-1. **Messages without an oracle.** Some refusals have no pin-recorded
-   condition and no contract literal. They assert the contracted class only:
-   - the corrupt imported lot book (LTB-0701);
-   - malformed stored ledger rows (LTB-0722).
-
-   Some old cases were dropped rather than given unsourced literals:
-   - the replay's "malformed metadata" case;
-   - the planner's per-fill refusals (retained instead).
+1. **Messages.** Settled in round 1 by recording the pin's refusals
+   (LTB-0701, LTB-0714, LTB-0716, LTB-0722); every record equals the
+   current product. The replay's "malformed metadata" case and the planner's
+   per-fill refusals stay retained. LTB-0716's two duckdb constraint
+   messages are recorded as a test renders them (`cli.unicode` FALSE).
 2. **Misclassed blocks.** Decoder, print, summary and fills-streaming are
    result readers. They were retained or moved to the accounting-replay
    file, not rebuilt as fold core. Whether they leave the fold layer is the

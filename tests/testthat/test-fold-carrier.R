@@ -7,10 +7,13 @@
 #
 # Reference: the pin's recorded outcomes (fixtures/fold-carrier/, PROVENANCE.md
 # there) compared exactly, as canonical text.
-# Invariant: the shared checker on the bound-one tight-cash run.
+# Invariant: the shared checker on every run compared with the pin (LTB-0713
+# on the cached tight-cash run, inline on the others) and the lookahead
+# checker on each of them (LTB-0724).
 # Negative: the contracted refusals (class and literal message, from
-# contracts.md or the pin's recorded condition), and ownership and order
-# witnesses seen through the fold probe (helper-fold-probe.R).
+# contracts.md or the pin's recorded condition, fixtures/fold-carrier/refusals.csv),
+# and ownership and order witnesses seen through the fold probe
+# (helper-fold-probe.R).
 #
 # Not tested here: the carrier groups' debug-only validators (internal
 # hand-offs, LR-13), the source-text censuses of the stage write sets and
@@ -103,16 +106,13 @@ testthat::test_that("a corrupt imported lot book refuses at fold entry, while po
   filled <- ledgr:::ledgr_lot_fill(opening, 2L, 1L, 0.1 + 0.2, 1 / 3, 0)$book
   testthat::expect_identical(import(filled)$lot_state, filled)
   testthat::expect_identical(import(opening, c(AAA = -1 + 2^-52, CCC = 2))$positions, c(-1 + 2^-52, 0, 2))
-  # Each corrupt book refuses with the contracted class. No recorded
-  # condition holds these messages, so only the class is asserted.
-  corrupt <- list(
-    dead_live_slot = within(opening, lot_qty[[offset[[1L]] + head[[1L]]]] <- NA_real_),
-    flat_net_nonzero = within(opening, net_by_inst[[2L]] <- 1e-300),
-    held_off_axis = ledgr:::ledgr_lot_fill(ledgr:::ledgr_lot_book_extend(opening, 4L), 4L, 1L, 1, 1)$book
-  )
-  for (name in names(corrupt)) {
-    testthat::expect_error(import(corrupt[[name]]), class = "ledgr_lot_state_invariant", info = name)
-  }
+  # Each corrupt book refuses with the pin's recorded class chain and message
+  # (dev/test_cut/pin_refusals/fold-carrier.R builds the same books).
+  ledgr_test_expect_refusal("fold-carrier", "dead_live_slot",
+                            import(within(opening, lot_qty[[offset[[1L]] + head[[1L]]]] <- NA_real_)))
+  ledgr_test_expect_refusal("fold-carrier", "flat_net_nonzero", import(within(opening, net_by_inst[[2L]] <- 1e-300)))
+  ledgr_test_expect_refusal("fold-carrier", "held_off_axis",
+                            import(ledgr:::ledgr_lot_fill(ledgr:::ledgr_lot_book_extend(opening, 4L), 4L, 1L, 1, 1)$book))
 })
 
 testthat::test_that("the single-fill kernel path gives the pin's books, applied rows and refusals", {
@@ -232,18 +232,19 @@ testthat::test_that("the tight-cash run conserves cash, reconciles its fees and 
 
 # --- fold runs ---------------------------------------------------------------
 
-# A daily snapshot at 16:00 UTC from 2020-01-01 (the pin's slice-3 and
-# slice-4 workloads, dev/lean_core/parity/loop_workloads_slice3.R and
-# _slice4.R): `closes` per instrument, NA for no bar; high and low one away.
-carrier_daily_snapshot <- function(id, closes, facts = NULL, envir = parent.frame()) {
-  at <- function(k) as.POSIXct(paste(as.Date("2020-01-01") + k - 1L, "16:00:00"), tz = "UTC")
-  bars <- do.call(rbind, lapply(names(closes), function(i) {
+# The pin's slice-3 and slice-4 inputs (dev/lean_core/parity/loop_workloads_slice3.R
+# and _slice4.R): daily bars at 16:00 UTC from 2020-01-01, `closes` per
+# instrument, NA for no bar; high and low one away.
+carrier_at <- function(k) as.POSIXct(paste(as.Date("2020-01-01") + k - 1L, "16:00:00"), tz = "UTC")
+carrier_daily_bars <- function(closes) {
+  do.call(rbind, lapply(names(closes), function(i) {
     k <- which(!is.na(closes[[i]]))
-    data.frame(ts_utc = at(k), instrument_id = i, open = closes[[i]][k], high = closes[[i]][k] + 1,
+    data.frame(ts_utc = carrier_at(k), instrument_id = i, open = closes[[i]][k], high = closes[[i]][k] + 1,
                low = closes[[i]][k] - 1, close = closes[[i]][k], volume = 1000, stringsAsFactors = FALSE)
   }))
-  ledgr::ledgr_snapshot_from_df(bars, instruments_df = data.frame(instrument_id = names(closes)), facts = facts,
-    price_basis = "split_adjusted", db_path = ledgr_test_fresh_path(id, envir = envir), snapshot_id = id)
+}
+carrier_daily_args <- function(closes) {
+  list(instruments_df = data.frame(instrument_id = names(closes)), price_basis = "split_adjusted")
 }
 carrier_sessions <- function(n_days) {
   d <- as.Date("2020-01-01") + seq_len(n_days) - 1L
@@ -254,49 +255,110 @@ carrier_sessions <- function(n_days) {
 # One ordinary cash dividend of `cash` per unit of `parent`, entitled and
 # effective at 16:00 of the given days, known an hour before the first.
 carrier_dividend <- function(id, parent, entitle, effective, cash) {
-  at <- function(k) as.POSIXct(paste(as.Date("2020-01-01") + k - 1L, "16:00:00"), tz = "UTC")
   data.frame(fact_id = id, subtype = "ordinary_cash_dividend", parent_instrument_id = parent,
-    entitlement_time = at(entitle), effective_time = at(effective), knowledge_time = at(1L) - 3600, complete = TRUE,
-    refusal_reason = NA_character_, provenance_tier = "snapshot_bound", gross_cash_per_parent_unit = cash,
+    entitlement_time = carrier_at(entitle), effective_time = carrier_at(effective), knowledge_time = carrier_at(1L) - 3600,
+    complete = TRUE, refusal_reason = NA_character_, provenance_tier = "snapshot_bound", gross_cash_per_parent_unit = cash,
     gross_cash_validated = TRUE, recipient_identity_validated = FALSE, recipient_quantity_validated = FALSE,
     source = "s4", stringsAsFactors = FALSE)
 }
-# Holds, and sets the targets params$plan gives for a pulse, keyed by its
-# ISO time or by its day (the pin's schedule strategies).
-carrier_plan_by_time <- function(ctx, params) {
-  targets <- ctx$hold()
-  want <- params$plan[[ctx$ts_utc]]
-  if (!is.null(want)) targets[names(want)] <- want
-  targets
-}
-carrier_plan_by_day <- function(ctx, params) {
-  targets <- ctx$hold()
-  want <- params$plan[[substr(ctx$ts_utc, 1L, 10L)]]
-  if (!is.null(want)) targets[names(want)] <- want
-  targets
-}
-# Runs `experiment` on `snapshot`, closes both, and reads the store's rows
-# of the run from `tables` (table name -> ORDER BY column). Returns the
-# tables and the run's condition, if it failed.
-carrier_run <- function(snapshot, experiment, run_id, seed, tables, params = list()) {
-  path <- snapshot$db_path
-  out <- tryCatch(ledgr::ledgr_run(experiment, params = params, run_id = run_id, seed = seed), error = identity)
-  if (!inherits(out, "error")) close(out)
-  ledgr::ledgr_snapshot_close(snapshot)
-  opened <- ledgr_test_open_duckdb(path)
-  on.exit(ledgr_test_close_duckdb(opened$con, opened$drv), add = TRUE)
-  # run_diagnostics is the logical trace, as the pin's record holds it
-  # (dev/bench/v0_2_3_output_freeze/lib.R reads it through the decoder).
-  read <- lapply(names(tables), function(t) {
-    if (identical(t, "run_diagnostics")) return(as.data.frame(ledgr:::ledgr_diagnostic_decode(opened$con, run_id)))
-    DBI::dbGetQuery(opened$con, sprintf("SELECT * FROM %s WHERE run_id = ? ORDER BY %s", t, tables[[t]]),
-                    params = list(run_id))
+# The runs this file compares with the pin, as scenarios of the shared
+# helper's form (own bars, facts and snapshot arguments; experiment, run ID,
+# seed, opening cash). They are built from this file's helpers, so they run
+# uncached (ledgr_test_store_run(), ledgr_test_lookahead_violations(def = )).
+#
+# s4_dividend_mixed: eight holdings of 10 at basis 20 with a dividend each on
+# day 3 (beside that pulse's fills), single dividends later, fills on days
+# 2, 3 and 6.
+carrier_dividend_mixed <- local({
+  ids <- sprintf("M%d", 1:8)
+  closes <- stats::setNames(lapply(1:8, function(k) 20 + k + seq_len(10L) / 5), ids)
+  list(snapshot_id = "s4_dividend_mixed", bars = function() carrier_daily_bars(closes),
+    facts = function() {
+      acts <- rbind(do.call(rbind, lapply(1:8, function(k) carrier_dividend(paste0("d3-", k), ids[[k]], 3L, 5L, k / 10))),
+        carrier_dividend("d4", "M1", 4L, 6L, 0.5), carrier_dividend("d5", "M2", 5L, 6L, 0.5),
+        carrier_dividend("d7", "M3", 7L, 8L, 0.5), carrier_dividend("d8", "M4", 8L, 9L, 0.5),
+        carrier_dividend("d9", "M5", 9L, 10L, 0.5))
+      ledgr::ledgr_facts(ledgr::ledgr_facts_equity_corporate_actions(acts))
+    },
+    snapshot_args = carrier_daily_args(closes), run_id = "s4-s4_dividend_mixed", seed = 21L, opening_cash = 1e5,
+    experiment = function(snapshot) {
+      strategy <- function(ctx, params) {
+        targets <- ctx$hold()
+        want <- switch(ctx$ts_utc, "2020-01-02T16:00:00Z" = c(M6 = 4), "2020-01-03T16:00:00Z" = c(M1 = 14, M7 = 2),
+                       "2020-01-06T16:00:00Z" = c(M2 = 0, M8 = 15), NULL)
+        if (!is.null(want)) targets[names(want)] <- want
+        targets
+      }
+      ledgr::ledgr_experiment(snapshot, strategy, cost_model = ledgr::ledgr_cost_zero(),
+        opening = ledgr::ledgr_opening(cash = 1e5, positions = stats::setNames(rep(10, 8L), ids),
+                                       cost_basis = stats::setNames(rep(20, 8L), ids)))
+    })
+})
+# s3_stop_refuse: A and B bought on session 2; B has no bar from session 12,
+# and its stale mark expires under a two-session refuse policy.
+carrier_stop_refuse <- local({
+  n <- 20L
+  closes <- list(A = 30 * (1 + 0.02 * sin(seq_len(n))), B = 45 * (1 + 0.02 * sin(seq_len(n) + 1)),
+                 C = 12 * (1 + 0.02 * sin(seq_len(n) + 2)))
+  closes$B[12:20] <- NA
+  list(snapshot_id = "s3_stop_refuse", bars = function() carrier_daily_bars(closes),
+    facts = function() ledgr::ledgr_facts(carrier_sessions(n)), snapshot_args = carrier_daily_args(closes),
+    run_id = "s3-s3_stop_refuse", seed = 11L, opening_cash = 1e4,
+    experiment = function(snapshot) {
+      buy_day2 <- function(ctx, params) {
+        targets <- ctx$hold()
+        if (identical(substr(ctx$ts_utc, 1L, 10L), "2020-01-02")) targets[c("A", "B")] <- 10
+        targets
+      }
+      ledgr::ledgr_experiment(snapshot, buy_day2, features = list(), opening = ledgr::ledgr_opening(cash = 1e4, date = as.Date("2020-01-01")),
+        cost_model = ledgr::ledgr_cost_zero(), risk_chain = ledgr::ledgr_risk_none(),
+        valuation_policy = ledgr::ledgr_valuation_stale(max_sessions = 2L, exhausted = "refuse"))
+    })
+})
+# s4_terminal_refuse: A's lifetime ends on day 4 and the policy refuses a held
+# terminal position.
+carrier_terminal_refuse <- local({
+  k <- seq_len(10L)
+  closes <- list(A = 10 + k / 10, B = 20 + k / 5, C = 30 - k / 10, D = 40 + k / 4, E = 50 - k / 5)
+  ended <- as.POSIXct("2020-01-04", tz = "UTC")
+  list(snapshot_id = "s4_terminal_refuse", bars = function() carrier_daily_bars(closes),
+    facts = function() {
+      ledgr::ledgr_facts(carrier_sessions(10L), ledgr::ledgr_facts_lifetime(data.frame(instrument_id = "A",
+        effective_from = ended, knowledge_time = ended - 7 * 3600, assertion = "known_inactive", terminal_event = "delisted",
+        stringsAsFactors = FALSE)))
+    },
+    snapshot_args = carrier_daily_args(closes), run_id = "s4-s4_terminal_refuse", seed = 21L, opening_cash = 1e4,
+    experiment = function(snapshot) {
+      ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(),
+        opening = ledgr::ledgr_opening(cash = 1e4, positions = c(A = 10, B = 10), cost_basis = c(A = 10, B = 20)),
+        cost_model = ledgr::ledgr_cost_zero(),
+        corporate_action_policy = ledgr::ledgr_corporate_actions(held_terminal_position = "refuse"))
+    })
+})
+# sell_buy_same_pulse (dev/lean_core/parity/loop_workloads.R): a sell and a
+# buy on one pulse, then a partial reduction.
+carrier_sell_buy <- list(snapshot_id = "lw_sell_buy", run_id = "lw-lw_sell_buy", seed = 11L, opening_cash = 1000,
+  bars = function() ledgr_test_wave_bars(c(A = 40, B = 25), 8L, drift = 0.01),
+  experiment = function(snapshot) {
+    strategy <- function(ctx, params) {
+      targets <- ctx$hold()
+      want <- switch(substr(ctx$ts_utc, 1L, 10L), "2021-01-04" = c(A = 5), "2021-01-06" = c(A = 0, B = 3),
+                     "2021-01-08" = c(A = 2, B = 1), NULL)
+      if (!is.null(want)) targets[names(want)] <- want
+      targets
+    }
+    ledgr::ledgr_experiment(snapshot, strategy, opening = ledgr::ledgr_opening(cash = 1000),
+                            cost_model = ledgr::ledgr_cost_zero())
   })
-  c(stats::setNames(read, names(tables)), list(condition = if (inherits(out, "error")) out))
-}
+
 carrier_expect_frozen <- function(got, file, label = file) {
   frozen <- ledgr_test_frozen("fold-carrier", file)
   testthat::expect_identical(ledgr_test_canonical(got, names(frozen)), frozen, label = label)
+}
+# The shared checker's rules on a run that completed.
+carrier_expect_invariants <- function(run, def) {
+  testthat::expect_null(run$condition)
+  testthat::expect_identical(ledgr_test_invariant_violations(run$checked, def$opening_cash), character(), label = def$run_id)
 }
 # The fold probe at publication bound 1 (the installed body's bound, whatever
 # it is, replaced), with the given wraps and marks.
@@ -317,15 +379,10 @@ testthat::test_that("at publication bound one a run publishes the pin's tables, 
   rec <- carrier_bound_one_probe(
     wrap = list(p5_commit = list(), loop_publish = list()),
     mark = list(list(id = "expand", where = "loop_expand", after = quote(p <- seq.int(a, b)), observe = c("a", "b"))))
-  days <- format(as.POSIXct("2021-01-04", tz = "UTC") + 86400 * 0:9, "%Y-%m-%d")
-  plan <- stats::setNames(list(c(A = 3, B = 2, C = 2), c(A = 0, C = 3), c(A = 5, B = 4, C = 4), c(B = 0)), days[c(2, 4, 6, 8)])
-  snapshot <- ledgr::ledgr_snapshot_open(ledgr_test_fixture_copy("tight_cash"), "lw_tight_cash")
-  run <- carrier_run(snapshot,
-    ledgr::ledgr_experiment(snapshot, carrier_plan_by_day, opening = ledgr::ledgr_opening(cash = 100),
-                            cost_model = ledgr::ledgr_cost_zero()),
-    "lw-lw_tight_cash", 11L, c(ledger_events = "event_seq", equity_curve = "ts_utc", run_diagnostics = "diagnostic_seq",
-                                run_diagnostic_implicit = "decision_seq"), params = list(plan = plan))
-  testthat::expect_null(run$condition)
+  def <- ledgr_test_references$tight_cash_run
+  run <- ledgr_test_store_run(def, c(ledger_events = "event_seq", equity_curve = "ts_utc", run_diagnostics = "diagnostic_seq",
+                            run_diagnostic_implicit = "decision_seq"))
+  carrier_expect_invariants(run, def)
   carrier_expect_frozen(run$ledger_events, "tight-cash-ledger-events.csv")
   carrier_expect_frozen(run$equity_curve, "tight-cash-equity-curve.csv")
   carrier_expect_frozen(run$run_diagnostics, "tight-cash-diagnostics.csv")
@@ -361,26 +418,9 @@ testthat::test_that("at publication bound one every corporate-action append hold
     if (seen$publishing && identical(name, "ledger_events")) seen$appended[[length(seen$appended) + 1L]] <- value$event_type
     append(con, name, value)
   }, .package = "ledgr")
-  # s4_dividend_mixed: eight holdings with a dividend each on day 3 (beside
-  # that pulse's fills), single dividends later, fills on days 2, 3 and 6.
-  ids <- sprintf("M%d", 1:8)
-  closes <- stats::setNames(lapply(1:8, function(k) 20 + k + seq_len(10L) / 5), ids)
-  acts <- rbind(do.call(rbind, lapply(1:8, function(k) carrier_dividend(paste0("d3-", k), ids[[k]], 3L, 5L, k / 10))),
-    carrier_dividend("d4", "M1", 4L, 6L, 0.5), carrier_dividend("d5", "M2", 5L, 6L, 0.5),
-    carrier_dividend("d7", "M3", 7L, 8L, 0.5), carrier_dividend("d8", "M4", 8L, 9L, 0.5),
-    carrier_dividend("d9", "M5", 9L, 10L, 0.5))
-  snapshot <- carrier_daily_snapshot("s4_dividend_mixed", closes,
-                                     ledgr::ledgr_facts(ledgr::ledgr_facts_equity_corporate_actions(acts)))
-  iso <- function(k) format(as.POSIXct(paste(as.Date("2020-01-01") + k - 1L, "16:00:00"), tz = "UTC"),
-                            "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
-  plan <- stats::setNames(list(c(M6 = 4), c(M1 = 14, M7 = 2), c(M2 = 0, M8 = 15)), iso(c(2L, 3L, 6L)))
-  run <- carrier_run(snapshot, ledgr::ledgr_experiment(snapshot, carrier_plan_by_time,
-      opening = ledgr::ledgr_opening(cash = 1e5, positions = stats::setNames(rep(10, 8L), ids),
-                                     cost_basis = stats::setNames(rep(20, 8L), ids)), cost_model = ledgr::ledgr_cost_zero()),
-    "s4-s4_dividend_mixed", 21L, c(ledger_events = "event_seq"), params = list(plan = plan))
-  testthat::expect_null(run$condition)
-  frozen <- ledgr_test_frozen("fold-carrier", "dividend-mixed-ledger-events.csv")
-  testthat::expect_identical(ledgr_test_canonical(run$ledger_events, names(frozen)), frozen)
+  run <- ledgr_test_store_run(carrier_dividend_mixed, c(ledger_events = "event_seq"))
+  carrier_expect_invariants(run, carrier_dividend_mixed)
+  carrier_expect_frozen(run$ledger_events, "dividend-mixed-ledger-events.csv")
   # The dividend rows reached the store, every append within the bound.
   testthat::expect_identical(sum(unlist(seen$appended) == "CASHFLOW"), 13L)
   testthat::expect_identical(max(lengths(seen$appended)), 1L)
@@ -391,45 +431,20 @@ testthat::test_that("a P1 valuation stop and a terminal-settlement stop leave th
   ledgr_test_claim("LCL-0709", block = "LTB-0709", rule = "contract-execution-fold-core", kind = "reference",
                    faults = c("valuation_stop_counts_pulse", "terminal_stop_counts_pulse"))
   tables <- c(run_telemetry = "run_id", run_completion = "run_id", equity_curve = "ts_utc")
-  check <- function(run, prefix) {
-    testthat::expect_null(run$condition)
-    carrier_expect_frozen(run$run_telemetry, paste0(prefix, "-telemetry.csv"))
-    carrier_expect_frozen(run$run_completion, paste0(prefix, "-completion.csv"))
-    carrier_expect_frozen(run$equity_curve, paste0(prefix, "-equity-curve.csv"))
+  for (case in list(list(def = carrier_stop_refuse, prefix = "s3-stop-refuse"),
+                    list(def = carrier_terminal_refuse, prefix = "s4-terminal-refuse"))) {
+    run <- ledgr_test_store_run(case$def, tables)
+    carrier_expect_invariants(run, case$def)
+    carrier_expect_frozen(run$run_telemetry, paste0(case$prefix, "-telemetry.csv"))
+    carrier_expect_frozen(run$run_completion, paste0(case$prefix, "-completion.csv"))
+    carrier_expect_frozen(run$equity_curve, paste0(case$prefix, "-equity-curve.csv"))
   }
-  # s3_stop_refuse: A and B bought on session 2; B has no bar from session
-  # 12, and its stale mark expires under a two-session refuse policy.
-  n <- 20L
-  closes <- list(A = 30 * (1 + 0.02 * sin(seq_len(n))), B = 45 * (1 + 0.02 * sin(seq_len(n) + 1)),
-                 C = 12 * (1 + 0.02 * sin(seq_len(n) + 2)))
-  closes$B[12:20] <- NA
-  snapshot <- carrier_daily_snapshot("s3_stop_refuse", closes, ledgr::ledgr_facts(carrier_sessions(n)))
-  buy_day2 <- function(ctx, params) {
-    targets <- ctx$hold()
-    if (identical(substr(ctx$ts_utc, 1L, 10L), "2020-01-02")) targets[c("A", "B")] <- 10
-    targets
-  }
-  check(carrier_run(snapshot, ledgr::ledgr_experiment(snapshot, buy_day2, features = list(),
-      opening = ledgr::ledgr_opening(cash = 1e4, date = as.Date("2020-01-01")), cost_model = ledgr::ledgr_cost_zero(),
-      risk_chain = ledgr::ledgr_risk_none(), valuation_policy = ledgr::ledgr_valuation_stale(max_sessions = 2L, exhausted = "refuse")),
-    "s3-s3_stop_refuse", 11L, tables), "s3-stop-refuse")
-  # s4_terminal_refuse: A's lifetime ends on day 4 and the policy refuses a
-  # held terminal position.
-  k <- seq_len(10L)
-  closes <- list(A = 10 + k / 10, B = 20 + k / 5, C = 30 - k / 10, D = 40 + k / 4, E = 50 - k / 5)
-  ended <- as.POSIXct("2020-01-04", tz = "UTC")
-  life <- ledgr::ledgr_facts_lifetime(data.frame(instrument_id = "A", effective_from = ended,
-    knowledge_time = ended - 7 * 3600, assertion = "known_inactive", terminal_event = "delisted", stringsAsFactors = FALSE))
-  snapshot <- carrier_daily_snapshot("s4_terminal_refuse", closes, ledgr::ledgr_facts(carrier_sessions(10L), life))
-  check(carrier_run(snapshot, ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(),
-      opening = ledgr::ledgr_opening(cash = 1e4, positions = c(A = 10, B = 10), cost_basis = c(A = 10, B = 20)),
-      cost_model = ledgr::ledgr_cost_zero(), corporate_action_policy = ledgr::ledgr_corporate_actions(held_terminal_position = "refuse")),
-    "s4-s4_terminal_refuse", 21L, tables), "s4-terminal-refuse")
 })
 
 # The pin's refused runs (fixtures/fold-carrier/refused-runs.csv): the
 # condition's class vector and message, the run's status and the ledger
-# rows the store kept.
+# rows the store kept. A refused run returns no backtest, and the store keeps
+# only the rows compared here, so neither shared checker has a run to read.
 carrier_expect_refused <- function(run, workload) {
   frozen <- ledgr_test_frozen("fold-carrier", "refused-runs.csv")
   frozen <- frozen[frozen$workload == workload, ]
@@ -447,13 +462,14 @@ testthat::test_that("a dividend whose cash overflows refuses where P1 accepts it
                    faults = "capture_validation_deferred")
   k <- seq_len(10L)
   closes <- list(A = 30 + k / 4, B = 45 - k / 5, C = 12 + (k %% 3))
-  snapshot <- carrier_daily_snapshot("s4_cash_overflow", closes,
-    ledgr::ledgr_facts(ledgr::ledgr_facts_equity_corporate_actions(carrier_dividend("d1", "A", 3L, 6L, 1e308))))
-  run <- carrier_run(snapshot, ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(),
-      opening = ledgr::ledgr_opening(cash = 1e4, positions = c(A = 10), cost_basis = c(A = 28)),
-      cost_model = ledgr::ledgr_cost_zero()),
-    "s4-s4_cash_overflow", 21L, c(runs = "run_id", ledger_events = "event_seq"))
-  carrier_expect_refused(run, "s4_cash_overflow")
+  def <- list(snapshot_id = "s4_cash_overflow", bars = function() carrier_daily_bars(closes),
+    facts = function() ledgr::ledgr_facts(ledgr::ledgr_facts_equity_corporate_actions(carrier_dividend("d1", "A", 3L, 6L, 1e308))),
+    snapshot_args = carrier_daily_args(closes), run_id = "s4-s4_cash_overflow", seed = 21L,
+    experiment = function(snapshot) {
+      ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(), cost_model = ledgr::ledgr_cost_zero(),
+        opening = ledgr::ledgr_opening(cash = 1e4, positions = c(A = 10), cost_basis = c(A = 28)))
+    })
+  carrier_expect_refused(ledgr_test_store_run(def, c(runs = "run_id", ledger_events = "event_seq")), "s4_cash_overflow")
 })
 
 # ledgr-test-profile: review
@@ -464,23 +480,28 @@ testthat::test_that("a non-finite valuation and an overflowing fill reach the pi
   # S at a constant price on four declared sessions, an opening of 1e308 at
   # basis 1, held or sold to zero on the first session.
   pulses <- as.POSIXct("2024-01-01 16:00:00", tz = "UTC") + 86400 * 0:3
-  sessions <- ledgr::ledgr_facts_sessions(data.frame(session_date = as.Date(pulses), status = "open",
-    session_open = "09:30:00", session_close = "16:00:00", knowledge_time = pulses - 86400), venue_id = "XNYS")
   overflow <- function(workload, price, sell) {
-    bars <- data.frame(ts_utc = pulses, instrument_id = "S", open = price, high = price, low = price, close = price,
-                       volume = 1000)
-    snapshot <- ledgr::ledgr_snapshot_from_df(bars, instruments_df = data.frame(instrument_id = "S"),
-      facts = ledgr::ledgr_facts(sessions), price_basis = "split_adjusted",
-      db_path = ledgr_test_fresh_path(workload), snapshot_id = workload)
-    strategy <- function(ctx, params) {
-      targets <- ctx$hold()
-      if (params$sell && identical(substr(ctx$ts_utc, 1L, 10L), "2024-01-01")) targets[["S"]] <- 0
-      targets
-    }
-    run <- carrier_run(snapshot, ledgr::ledgr_experiment(snapshot, strategy, cost_model = ledgr::ledgr_cost_zero(),
-        opening = ledgr::ledgr_opening(cash = 1000, positions = c(S = 1e308), cost_basis = c(S = 1))),
-      paste0("ovf-", workload), 1L, c(runs = "run_id", ledger_events = "event_seq"), params = list(sell = sell))
-    carrier_expect_refused(run, workload)
+    def <- list(snapshot_id = workload, run_id = paste0("ovf-", workload), seed = 1L,
+      bars = function() data.frame(ts_utc = pulses, instrument_id = "S", open = price, high = price, low = price,
+                                   close = price, volume = 1000),
+      facts = function() ledgr::ledgr_facts(ledgr::ledgr_facts_sessions(data.frame(session_date = as.Date(pulses),
+        status = "open", session_open = "09:30:00", session_close = "16:00:00", knowledge_time = pulses - 86400),
+        venue_id = "XNYS")),
+      snapshot_args = list(instruments_df = data.frame(instrument_id = "S"), price_basis = "split_adjusted"),
+      experiment = function(snapshot) {
+        strategy <- if (sell) {
+          function(ctx, params) {
+            targets <- ctx$hold()
+            if (identical(substr(ctx$ts_utc, 1L, 10L), "2024-01-01")) targets[["S"]] <- 0
+            targets
+          }
+        } else {
+          function(ctx, params) ctx$hold()
+        }
+        ledgr::ledgr_experiment(snapshot, strategy, cost_model = ledgr::ledgr_cost_zero(),
+          opening = ledgr::ledgr_opening(cash = 1000, positions = c(S = 1e308), cost_basis = c(S = 1)))
+      })
+    carrier_expect_refused(ledgr_test_store_run(def, c(runs = "run_id", ledger_events = "event_seq")), workload)
   }
   overflow("ovf_hold_1.9", 1.9, FALSE)
   overflow("ovf_sell_1.9", 1.9, TRUE)
@@ -496,17 +517,10 @@ testthat::test_that("a pulse's fills are committed before its reconciliation, as
     mark = list(list(id = "reconciled", where = "p5_commit",
       after = quote(ledgr_fold_reconciliation_check(recon[[2L]], recon[[6L]], recon[[5L]], recon[[3L]], recon[[4L]], recon[[1L]])),
       callbacks = list(n = function(frame) get("n_committed", envir = frame)))))
-  # sell_buy_same_pulse (dev/lean_core/parity/loop_workloads.R): a sell and a
-  # buy on one pulse, then a partial reduction.
-  days <- format(as.POSIXct("2021-01-04", tz = "UTC") + 86400 * 0:7, "%Y-%m-%d")
-  bars <- ledgr_test_wave_bars(c(A = 40, B = 25), 8L, drift = 0.01)
-  snapshot <- ledgr::ledgr_snapshot_from_df(bars, db_path = ledgr_test_fresh_path("lw_sell_buy"), snapshot_id = "lw_sell_buy")
-  plan <- stats::setNames(list(c(A = 5), c(A = 0, B = 3), c(A = 2, B = 1)), days[c(1, 3, 5)])
-  run <- carrier_run(snapshot, ledgr::ledgr_experiment(snapshot, carrier_plan_by_day,
-    opening = ledgr::ledgr_opening(cash = 1000), cost_model = ledgr::ledgr_cost_zero()), "lw-lw_sell_buy", 11L,
-    character(), params = list(plan = plan))
-  testthat::expect_null(run$condition)
+  run <- ledgr_test_store_run(carrier_sell_buy, character())
+  carrier_expect_invariants(run, carrier_sell_buy)
   ledgr_test_probe_check(rec, fired = c("p2_decide", "reconciled"))
+  days <- format(as.POSIXct("2021-01-04", tz = "UTC") + 86400 * 0:7, "%Y-%m-%d")
   reads <- do.call(rbind, lapply(Filter(function(ev) ev$phase %in% c("enter", "mark"), rec$events), function(ev) {
     if (identical(ev$phase, "enter")) {
       data.frame(ts_utc = sprintf("%sT00:00:00Z", days[[ev$i]]), events = ev$observed$n_committed)
@@ -516,4 +530,32 @@ testthat::test_that("a pulse's fills are committed before its reconciliation, as
   }))
   frozen <- ledgr_test_frozen("fold-carrier", "prefix-reads.csv")
   testthat::expect_identical(ledgr_test_canonical(reads, names(frozen)), frozen)
+})
+
+# Every run this file compares with the pin and that returns a backtest, run
+# again with every bar after a cutoff halved: a second run of the cached
+# tight-cash reference and two fresh runs of each other scenario, so review.
+# The refused runs (LTB-0710, LTB-0711) return no backtest and need none.
+# ledgr-test-profile: review
+testthat::test_that("halving later bars leaves the earlier decisions, fills, ledger and equity of every compared run unchanged", {
+  ledgr_test_claim("LCL-0724", block = "LTB-0724", rule = "contract-execution-decision-and-fill-contexts",
+                   kind = "invariant")
+  at <- function(x) as.POSIXct(x, tz = "UTC")
+  testthat::expect_identical(ledgr_test_lookahead_violations("tight_cash_run", at("2021-01-08")), character(),
+                             label = "tight_cash_run")
+  testthat::expect_identical(ledgr_test_lookahead_violations("sell_buy", at("2021-01-06"), def = carrier_sell_buy),
+                             character(), label = "sell_buy")
+  testthat::expect_identical(ledgr_test_lookahead_violations("stop_refuse", at("2020-01-06 16:00:00"), def = carrier_stop_refuse),
+                             character(), label = "stop_refuse")
+  testthat::expect_identical(ledgr_test_lookahead_violations("terminal_refuse", at("2020-01-02 16:00:00"),
+                                                             def = carrier_terminal_refuse), character(), label = "terminal_refuse")
+  # The two bound-one runs (LTB-0707, LTB-0708), at bound one.
+  rec <- carrier_bound_one_probe()
+  testthat::expect_identical(ledgr_test_lookahead_violations("tight_cash_run", at("2021-01-08"),
+                                                             def = ledgr_test_references$tight_cash_run), character(),
+                             label = "tight_cash_run at bound one")
+  testthat::expect_identical(ledgr_test_lookahead_violations("dividend_mixed", at("2020-01-04 16:00:00"),
+                                                             def = carrier_dividend_mixed), character(),
+                             label = "dividend_mixed at bound one")
+  ledgr_test_probe_check(rec, fired = "bound")
 })

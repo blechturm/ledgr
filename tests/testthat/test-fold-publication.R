@@ -6,11 +6,13 @@
 #
 # Reference: the pin's recorded outcomes (fixtures/fold-publication/,
 # PROVENANCE.md there) compared exactly, as canonical text.
-# Invariant: none of this file's runs is a reference scenario of the shared
-# checker; the publication bound-one run is checked in test-fold-carrier.R.
-# Negative: order and atomicity witnesses of the writer and buffers, the
-# store's sequence uniqueness, and the contracted capacity refusal with the
-# pin's recorded class and message.
+# Invariant: the shared checker on the one completed run compared with the
+# pin (s3_many_gaps, inline in LTB-0718) and the lookahead checker on it
+# (LTB-0725); the capacity sweeps refuse and leave no run to check.
+# Negative: order and atomicity witnesses of the writer and buffers, and the
+# writer's chunk-size refusals, the store's sequence uniqueness and the
+# capacity refusal with the pin's recorded class and message
+# (fixtures/fold-publication/refusals.csv and capacity-sweeps.csv).
 #
 # Not tested here: the diagnostic decoder and its stored-evidence refusals
 # (a result reader), the worker sink transport (review lane, its own owner),
@@ -66,6 +68,41 @@ publication_durable <- function(con, run_id, ...) {
   ledgr:::ledgr_output_handler(ledgr:::ledgr_output_sink_duckdb(con = con, run_id = run_id,
     run_wall_start = as.POSIXct("2020-01-01", tz = "UTC")), ...)
 }
+# s3_many_gaps (dev/lean_core/parity/loop_workloads_slice3.R), as a scenario
+# of the shared helper's form, run uncached: 70 instruments on 28 declared
+# sessions from 2020-01-01; every third instrument has no bar on sessions
+# 5-24, the next one none on 7-9 and 15-18; all are bought (2 each) on
+# session 1 and held under a two-session stale-mark freeze policy.
+publication_many_gaps <- local({
+  dates <- as.Date("2020-01-01") + 0:27
+  ids <- sprintf("I%03d", 1:70)
+  list(snapshot_id = "s3_many_gaps", run_id = "s3-s3_many_gaps", seed = 19L, opening_cash = 1e6,
+    bars = function() {
+      do.call(rbind, lapply(seq_along(ids), function(j) {
+        gaps <- if (j %% 3L == 0L) 5:24 else if (j %% 3L == 1L) c(7:9, 15:18) else integer()
+        k <- setdiff(seq_along(dates), gaps)
+        price <- 20 + j + sin(k + j)
+        data.frame(ts_utc = as.POSIXct(paste(dates[k], "16:00:00"), tz = "UTC"), instrument_id = ids[[j]], open = price,
+                   high = price + 1, low = price - 1, close = price, volume = 1000, stringsAsFactors = FALSE)
+      }))
+    },
+    facts = function() {
+      ledgr::ledgr_facts(ledgr::ledgr_facts_sessions(data.frame(session_date = dates, status = "open",
+        session_open = "09:30:00", session_close = "16:00:00", knowledge_time = as.POSIXct(dates, tz = "UTC") - 1),
+        venue_id = "XNYS"))
+    },
+    snapshot_args = list(instruments_df = data.frame(instrument_id = ids), price_basis = "split_adjusted"),
+    experiment = function(snapshot) {
+      strategy <- function(ctx, params) {
+        targets <- ctx$hold()
+        if (identical(substr(ctx$ts_utc, 1L, 10L), "2020-01-01")) targets[] <- 2
+        targets
+      }
+      ledgr::ledgr_experiment(snapshot, strategy, opening = ledgr::ledgr_opening(cash = 1e6, date = dates[[1L]]),
+        cost_model = ledgr::ledgr_cost_zero(),
+        valuation_policy = ledgr::ledgr_valuation_stale(max_sessions = 2L, exhausted = "freeze"))
+    })
+})
 
 testthat::test_that("the diagnostic writer splits blocks into bounded chunks in order and keeps a chunk whose append failed", {
   ledgr_test_claim("LCL-0714", block = "LTB-0714", rule = "contract-execution-fold-core", kind = "negative")
@@ -96,9 +133,36 @@ testthat::test_that("the diagnostic writer splits blocks into bounded chunks in 
   writer$append_block(publication_block(1L, first_seq = 3L))
   tail <- writer$drain()
   testthat::expect_identical(writer$drain(), tail)
+  # Release after the drain leaves nothing to drain.
+  writer$release()
+  testthat::expect_identical(nrow(writer$drain()), 0L)
   written <- do.call(rbind, sink$state$writes)
   testthat::expect_identical(written$diagnostic_seq, 1:3)
   testthat::expect_identical(written$instrument_id, c("I01", "I02", "I03"))
+  # A chunk size that is not one positive integer refuses with the pin's
+  # recorded condition (dev/test_cut/pin_refusals/fold-publication.R).
+  chunk <- function(chunk_rows) {
+    ledgr:::ledgr_columnar_diagnostic_writer("publication", list(write_run_diagnostics = function(rows) invisible(TRUE)),
+                                             chunk_rows = chunk_rows)
+  }
+  ledgr_test_expect_refusal("fold-publication", "chunk_zero", chunk(0L))
+  ledgr_test_expect_refusal("fold-publication", "chunk_negative", chunk(-1L))
+  ledgr_test_expect_refusal("fold-publication", "chunk_fractional", chunk(1.5))
+  ledgr_test_expect_refusal("fold-publication", "chunk_na", chunk(NA_integer_))
+  ledgr_test_expect_refusal("fold-publication", "chunk_infinite", chunk(Inf))
+  ledgr_test_expect_refusal("fold-publication", "chunk_nan", chunk(NaN))
+  ledgr_test_expect_refusal("fold-publication", "chunk_two", chunk(c(1L, 2L)))
+  ledgr_test_expect_refusal("fold-publication", "chunk_text", chunk("7"))
+  # The memory handler keeps 70 written diagnostic chunks, every row in
+  # order, past its initial 64 slots.
+  memory <- ledgr:::ledgr_output_handler(ledgr:::ledgr_output_sink_memory("publication"))
+  rows <- function(k) {
+    data.frame(run_id = "publication", diagnostic_seq = as.integer(k), ts_utc = as.POSIXct("2021-01-04 21:00", tz = "UTC") + 86400 * k,
+               instrument_id = "A", stage = "valuation", outcome = "stopped", reason_code = "valuation_horizon_exhausted",
+               quantity = as.numeric(k), price = 1, mark_source = "", mark_age = NA_integer_, stringsAsFactors = FALSE)
+  }
+  for (k in seq_len(70L)) memory$write_run_diagnostics(rows(k))
+  testthat::expect_identical(memory$diagnostics(), do.call(rbind, lapply(seq_len(70L), rows)))
 })
 
 testthat::test_that("both event handlers keep every row and its order across two forced buffer growths", {
@@ -109,32 +173,63 @@ testthat::test_that("both event handlers keep every row and its order across two
   for (i in seq_len(n)) testthat::expect_true(memory$buffer_event(publication_event("growth-memory", i)))
   expected <- do.call(rbind, lapply(seq_len(n), function(i) publication_event("growth-memory", i)$row))
   got <- memory$events()
+  testthat::expect_s3_class(got, "ledgr_memory_events")
   for (name in names(expected)) testthat::expect_identical(got[[name]], expected[[name]], info = name)
   con <- publication_store("growth-durable")
   durable <- publication_durable(con, "growth-durable", .event_initial_capacity = 2L)
   durable$init_buffers(n)
   for (i in seq_len(n)) testthat::expect_true(durable$buffer_event(publication_event("growth-durable", i)))
+  # The durable handler counts every buffered row until its flush.
+  testthat::expect_identical(durable$pending_event_count(), n)
   durable$flush_pending()
+  testthat::expect_identical(durable$pending_event_count(), 0L)
   got <- DBI::dbGetQuery(con, "SELECT * FROM ledger_events WHERE run_id = ? ORDER BY event_seq", params = list("growth-durable"))
   expected <- do.call(rbind, lapply(seq_len(n), function(i) publication_event("growth-durable", i)$row))
   for (name in names(expected)) testthat::expect_identical(got[[name]], expected[[name]], info = name)
+  # The fill path: each fill published as its one-row block and flushed at
+  # its pulse's end grows the buffer twice (five fills from capacity 2); the
+  # store holds every column of every block.
+  con <- publication_store("growth-fills")
+  durable <- publication_durable(con, "growth-fills", .event_initial_capacity = 2L)
+  durable$init_buffers(5L)
+  blocks <- lapply(seq_len(5L), function(i) {
+    f <- ledgr_test_next_open_fill(desired_qty_delta = i, next_bar = list(instrument_id = sprintf("inst-%02d", i),
+      ts_utc = as.POSIXct("2020-01-01", tz = "UTC") + i, open = 100 + i), commission_fixed = i / 100)
+    block <- durable$write_fill_events(f$fill, f$i, f$instrument_id, i)
+    durable$flush_pulse_events()
+    block$ts_utc <- .POSIXct(block$ts_utc, tz = "UTC")
+    as.data.frame(block[ledgr:::ledgr_output_event_columns], stringsAsFactors = FALSE)
+  })
+  durable$flush_pending()
+  got <- DBI::dbGetQuery(con, "SELECT * FROM ledger_events WHERE run_id = ? ORDER BY event_seq", params = list("growth-fills"))
+  # A block's time columns are epoch seconds and the store's are times:
+  # compared as canonical text.
+  expected <- do.call(rbind, blocks)
+  testthat::expect_identical(ledgr_test_canonical(got, names(expected)), ledgr_test_canonical(expected, names(expected)))
 })
 
 testthat::test_that("the store refuses a second event with a run's event sequence and keeps no row of it", {
   ledgr_test_claim("LCL-0716", block = "LTB-0716", rule = "contract-execution-event-staging", kind = "negative")
+  # A durable handler publishing one FILL of event_seq 1 under `event_id`,
+  # as dev/test_cut/pin_refusals/fold-publication.R publishes it in the pin.
   con <- publication_store("unique-seq")
-  publish <- function() {
+  publish <- function(event_id) {
     handler <- publication_durable(con, "unique-seq")
+    row <- ledgr:::ledgr_accounting_rows(event_id = event_id, run_id = "unique-seq",
+      ts_utc = as.POSIXct("2020-01-01", tz = "UTC") + 1, event_type = "FILL", instrument_id = "AAA", side = "BUY",
+      qty = 1, price = 100, fee = 0, event_seq = 1L, cash_delta = -100, position_delta = 1)
     handler$init_buffers(1L)
-    handler$buffer_event(publication_event("unique-seq", 1L))
+    handler$buffer_event(structure(list(status = "WROTE", row = row, cash_delta = -100, position_delta = 1),
+                                   class = "ledgr_ledger_write_result"))
     handler$flush_pending()
   }
-  count <- function() DBI::dbGetQuery(con, "SELECT COUNT(*) AS n FROM ledger_events WHERE run_id = ?",
-                                      params = list("unique-seq"))$n[[1L]]
-  publish()
-  testthat::expect_equal(count(), 1)
-  testthat::expect_error(publish())
-  testthat::expect_equal(count(), 1)
+  stored <- function() DBI::dbGetQuery(con, "SELECT event_id FROM ledger_events WHERE run_id = ?",
+                                       params = list("unique-seq"))$event_id
+  publish("unique-seq_first")
+  # The same event again, and a new event repeating its event_seq.
+  ledgr_test_expect_refusal("fold-publication", "repeated_event", publish("unique-seq_first"))
+  ledgr_test_expect_refusal("fold-publication", "repeated_event_seq", publish("unique-seq_second"))
+  testthat::expect_identical(stored(), "unique-seq_first")
 })
 
 testthat::test_that("an exception diagnostic after a rolled-back pulse continues the durable diagnostic sequence", {
@@ -168,46 +263,28 @@ testthat::test_that("an exception diagnostic after a rolled-back pulse continues
 testthat::test_that("a run whose mark record grows several times publishes the pin's stale-mark rows and equity", {
   ledgr_test_claim("LCL-0718", block = "LTB-0718", rule = "contract-execution-fold-core", kind = "reference",
                    faults = "record_lost_at_growth")
-  # s3_many_gaps (dev/lean_core/parity/loop_workloads_slice3.R): 70
-  # instruments on 28 declared sessions from 2020-01-01; every third
-  # instrument has no bar on sessions 5-24, the next one none on 7-9 and
-  # 15-18; all are bought (2 each) on session 1 and held under a two-session
-  # stale-mark freeze policy.
-  dates <- as.Date("2020-01-01") + 0:27
-  ids <- sprintf("I%03d", 1:70)
-  bars <- do.call(rbind, lapply(seq_along(ids), function(j) {
-    gaps <- if (j %% 3L == 0L) 5:24 else if (j %% 3L == 1L) c(7:9, 15:18) else integer()
-    k <- setdiff(seq_along(dates), gaps)
-    price <- 20 + j + sin(k + j)
-    data.frame(ts_utc = as.POSIXct(paste(dates[k], "16:00:00"), tz = "UTC"), instrument_id = ids[[j]], open = price,
-               high = price + 1, low = price - 1, close = price, volume = 1000, stringsAsFactors = FALSE)
-  }))
-  sessions <- ledgr::ledgr_facts_sessions(data.frame(session_date = dates, status = "open", session_open = "09:30:00",
-    session_close = "16:00:00", knowledge_time = as.POSIXct(dates, tz = "UTC") - 1), venue_id = "XNYS")
-  path <- ledgr_test_fresh_path("s3_many_gaps")
-  snapshot <- ledgr::ledgr_snapshot_from_df(bars, instruments_df = data.frame(instrument_id = ids),
-    facts = ledgr::ledgr_facts(sessions), price_basis = "split_adjusted", db_path = path, snapshot_id = "s3_many_gaps")
-  strategy <- function(ctx, params) {
-    targets <- ctx$hold()
-    if (identical(substr(ctx$ts_utc, 1L, 10L), "2020-01-01")) targets[] <- 2
-    targets
-  }
-  bt <- ledgr::ledgr_run(ledgr::ledgr_experiment(snapshot, strategy, opening = ledgr::ledgr_opening(cash = 1e6, date = dates[[1L]]),
-    cost_model = ledgr::ledgr_cost_zero(), valuation_policy = ledgr::ledgr_valuation_stale(max_sessions = 2L, exhausted = "freeze")),
-    run_id = "s3-s3_many_gaps", seed = 19L)
-  close(bt)
-  ledgr::ledgr_snapshot_close(snapshot)
-  opened <- ledgr_test_open_duckdb(path)
-  on.exit(ledgr_test_close_duckdb(opened$con, opened$drv), add = TRUE)
-  diagnostics <- as.data.frame(ledgr:::ledgr_diagnostic_decode(opened$con, "s3-s3_many_gaps"))
+  run <- ledgr_test_store_run(publication_many_gaps, c(run_diagnostics = "diagnostic_seq", equity_curve = "ts_utc"))
+  testthat::expect_null(run$condition)
+  testthat::expect_identical(ledgr_test_invariant_violations(run$checked, publication_many_gaps$opening_cash), character())
+  diagnostics <- run$run_diagnostics
   marks <- ledgr_test_frozen("fold-publication", "many-gaps-mark-rows.csv")
   testthat::expect_identical(ledgr_test_canonical(diagnostics[diagnostics$stage %in% c("valuation", "risk"), ], names(marks)), marks)
-  equity <- DBI::dbGetQuery(opened$con, "SELECT * FROM equity_curve WHERE run_id = ? ORDER BY ts_utc", params = list("s3-s3_many_gaps"))
   frozen <- ledgr_test_frozen("fold-publication", "many-gaps-equity-curve.csv")
-  testthat::expect_identical(ledgr_test_canonical(equity, names(frozen)), frozen)
+  testthat::expect_identical(ledgr_test_canonical(run$equity_curve, names(frozen)), frozen)
+})
+
+# The s3_many_gaps run twice more, the second with every bar after the cutoff
+# halved (two 70-instrument runs, about 4 s): review.
+# ledgr-test-profile: review
+testthat::test_that("halving later bars leaves the earlier decisions, fills, ledger and equity of the many-gaps run unchanged", {
+  ledgr_test_claim("LCL-0725", block = "LTB-0725", rule = "contract-execution-decision-and-fill-contexts",
+                   kind = "invariant")
+  testthat::expect_identical(ledgr_test_lookahead_violations("many_gaps", as.POSIXct("2020-01-10 16:00:00", tz = "UTC"),
+                                                             def = publication_many_gaps), character())
 })
 
 # Two one-candidate sweeps on their own corporate-action snapshots: review.
+# Both candidates refuse and keep no run, so neither shared checker applies.
 # ledgr-test-profile: review
 testthat::test_that("the retaining handler's room counts the opening row and refuses the first event beyond it", {
   ledgr_test_claim("LCL-0719", block = "LTB-0719", rule = "contract-execution-event-staging", kind = "negative",

@@ -33,3 +33,14 @@ projection selects and relabels recorded values; it computes none.
 **Accepted differences.** `dev/lean_core/parity/evidence/ldg3292/o3/fifo_streams_debug0.csv`
 and `_debug1.csv` record the three streams identical at every step. No
 transformation is applied.
+
+**Recorded refusals.** `refusals.csv` holds, per case, the class chain and
+message the installed pin engine (7f65733f, `pin-lib-7f65733f`) raised for
+the cases of `dev/test_cut/pin_refusals/fold-accounting-replay.R`: one row
+of an opening of 10 AAA and a sale of 15 at 120 (fee 5), made malformed in
+one field, given to the accounting preparer. `dev/test_cut/pin_refusals/capture.R`
+recorded them to `pin-outcomes-7f65733f-refusals/fold-accounting-replay.rds`;
+the extractor checks the record and the case file against
+`dev/test_cut/pin_refusals/fold-accounting-replay.digest.csv` and copies
+them unchanged. LTB-0722 makes the same calls on the current product and
+compares exactly. No accepted difference applies.

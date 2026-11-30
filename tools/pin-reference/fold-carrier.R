@@ -142,3 +142,6 @@ write(do.call(rbind, lapply(c("s4_cash_overflow", "ovf_hold_1.9", "ovf_sell_1.9"
 # witness_prefix_reads (loop_workloads.R, lw_prefix_reads on sell_buy_same_pulse):
 # the committed event count at each strategy call and each reconciliation.
 write(pin_gate_table("witness_prefix_reads", "run", "prefix_reads", c("ts_utc", "events")), "prefix-reads.csv")
+# The pin's recorded refusals (dev/test_cut/pin_refusals/fold-carrier.R, recorded by
+# dev/test_cut/pin_refusals/capture.R): class chain and message per case.
+write(pin_refusals("fold-carrier"), "refusals.csv")

@@ -34,3 +34,19 @@ and `check_d1.csv` record `run_diagnostics`, `equity_curve`, `sweep` and
 `prefix_reads` of these workloads as IDENTICAL; their ACCEPTED rows
 (`o1_final/accepted.csv`) touch only `runs`, `run_telemetry` and
 `sweep_attrs`, none of which is selected. No transformation is applied.
+
+**Recorded refusals.** `refusals.csv` holds, per case, the class chain and
+message the installed pin engine (7f65733f, `pin-lib-7f65733f`) raised for
+the cases of `dev/test_cut/pin_refusals/fold-publication.R`: eight chunk
+sizes that are not one positive integer given to the production diagnostic
+writer (`chunk_*`), and a store holding event `unique-seq_first` (event_seq
+1) given the same event again (`repeated_event`) and a new event repeating
+event_seq 1 (`repeated_event_seq`). The last two are duckdb constraint
+conditions whose cli bullets rlang renders when the message is read; the
+case file renders them as a test does, without Unicode (`cli.unicode`
+FALSE, testthat's reproducible output). `dev/test_cut/pin_refusals/capture.R`
+recorded them to `pin-outcomes-7f65733f-refusals/fold-publication.rds`; the
+extractor checks the record and the case file against
+`dev/test_cut/pin_refusals/fold-publication.digest.csv` and copies them
+unchanged. LTB-0714 and LTB-0716 make the same calls on the current
+product and compare exactly. No accepted difference applies.
