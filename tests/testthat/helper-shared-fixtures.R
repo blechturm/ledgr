@@ -415,7 +415,8 @@ ledgr_test_fixtures$witness_daily <- list(snapshot_id = "lw_witness", bars = fun
 # unseeded (witness_surface_unseeded) and as a two-candidate sweep with k = 1
 # and k = 2 (witness_sweep); test-fold-pulse-seeds.R and
 # test-fold-sweeps-and-walk-forward.R run it as the pin did, around the
-# caller's own seeding.
+# caller's own seeding. Its invariant and lookahead blocks are in
+# test-fold-pulse-seeds.R.
 ledgr_test_references$surface_seeded <- list(fixture = "witness_daily", run_id = "lw-surface-seeded", seed = 5L,
   opening_cash = 5000, experiment = function(snapshot) {
   kept <- new.env(parent = emptyenv())

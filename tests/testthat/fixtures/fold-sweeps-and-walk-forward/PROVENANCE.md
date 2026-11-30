@@ -6,7 +6,7 @@ code under test. To regenerate them, run the extraction command against the
 pin's frozen records:
 
 ```sh
-Rscript --vanilla tools/extract-pin-reference.R --pin=<pin-outcomes-7f65733f> --fifo=<pin-outcomes-7f65733f-fifo-live> --topic=fold-sweeps-and-walk-forward
+Rscript --vanilla tools/extract-pin-reference.R --pin=<pin-outcomes-7f65733f> --fifo=<pin-outcomes-7f65733f-fifo-live> --refusals=<pin-outcomes-7f65733f-refusals> --topic=fold-sweeps-and-walk-forward
 ```
 
 The extractor (this topic's selection is
@@ -29,12 +29,13 @@ cell; there is no tolerance.
 | `surface-sweep-memory-events.csv`, `-memory-diagnostics.csv` | the same, tables `memory_events`, `memory_diagnostics` | The memory sink's own buffers per candidate as the A0 harness observed them at `ledgr_output_handler()`. Events: run ID, sequence, time, type, instrument, side, quantity, price, fee, the carried cash and position effects, `source` and `position_before`. Diagnostics: run ID, sequence, time, instrument, stage, outcome, reason code. |
 | `spot-fifo-candidates.csv`, `-returns.csv`, `-trades.csv` | `gate/s5_compiled_lots.rds`, path `sweep` | Workload `s5_compiled_lots` (`loop_workloads_slice5.R`): the selected `spot_fifo` sweep of a ten-day multi-lot plan, seed 5, `stop_on_error = TRUE`; the pin's compiled arm. The same projections as the surface sweep. |
 | `walk-forward-folds.csv`, `-scores.csv`, `-ledger-events.csv`, `-equity-curve.csv` | `gate/witness_walk_forward.rds`, path `walk_forward` | Workload `witness_walk_forward` (`loop_workloads.R`): two carried folds on the 14-bar witness snapshot, argmax Sharpe, seed 24. Folds: windows, scheme, opening policy, selected candidate key, status, selection source. Scores: fold, window, candidate key, metric name and value, trade count, status, execution seed. Ledger events and equity curves of the two test runs, keyed by fold sequence (the run's position in `wf_folds`), without run or event IDs. |
+| `refusals.csv` | `<pin-outcomes-7f65733f-refusals>/fold-sweeps-and-walk-forward.rds`, checked against `dev/test_cut/pin_refusals/fold-sweeps-and-walk-forward.digest.csv` with the case file | `dev/test_cut/pin_refusals/capture.R` ran the cases of `dev/test_cut/pin_refusals/fold-sweeps-and-walk-forward.R` on the installed pin engine: candidate `a` of a two-candidate sweep (master seed 17) on a witness snapshot built under `tempdir()`, its `seed_contract` set to `ledgr_seed_v1` or removed, promoted with `ledgr_promote()` under run ID `promoted-old` or `promoted-missing`. Per case its ID, full class chain joined by `/` and message. Both are refusals, asserted exactly. |
 
 The test scenarios repeat the recorded inputs:
 
 - `ledgr_test_fixtures$witness_daily` and
   `ledgr_test_references$surface_seeded` in `helper-shared-fixtures.R`;
-- the grid, seeds and retention in `surface_sweep()`;
+- the grid, seeds and retention in `surface_sweep_execute()`;
 - the slice-4 bars and plan in the spot_fifo block, the strategy, grid and
   folds in the walk-forward block.
 

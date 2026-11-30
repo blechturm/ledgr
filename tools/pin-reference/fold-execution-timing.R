@@ -21,3 +21,7 @@ config <- pin_gate_table(w, "run", "runs", "config_json")$config_json
 version <- regmatches(config, regexpr("\"execution_timing_version\":[^,}]*", config))
 write(data.frame(field = "availability.execution_timing_version", value = sub("^[^:]*:", "", version),
                  stringsAsFactors = FALSE), "sessions-config.csv")
+
+# The pin's recorded refusals of this topic (dev/test_cut/pin_refusals/fold-execution-timing.R,
+# recorded by capture.R): class chain and message per case.
+write(pin_refusals("fold-execution-timing"), "refusals.csv")

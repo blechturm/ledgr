@@ -47,3 +47,7 @@ write(pin_gate_table("s5_restart_plain", "run", "fills",
       "restart-fills.csv")
 write(pin_gate_table("s5_restart_plain", "run", "equity_curve", c("ts_utc", "cash", "positions_value", "equity")),
       "restart-equity-curve.csv")
+
+# The pin's recorded refusals of this topic (dev/test_cut/pin_refusals/fold-pulse-seeds.R,
+# recorded by capture.R): class chain and message per case.
+write(pin_refusals("fold-pulse-seeds"), "refusals.csv")
