@@ -3674,3 +3674,199 @@ Source: contracts.md#contract-execution-walk-forward-folds.
 
 - LTB-0823, test-fold-corporate-actions.R: a carried opening accepts many valid posting instants and refuses one invalid instant among them (negative; contract-execution-walk-forward-folds)
 
+## LCL-0650 (review; maintainer)
+
+Prepared aliases and concrete IDs expose exactly the public feature values recorded by the pin including warmup and the resulting fills and equity
+Source: contracts.md#contract-context-feature-resolution.
+
+- LTB-0650, test-fold-preparation.R: prepared aliases and concrete feature IDs expose the pin's values including warmup (reference; contract-context-feature-resolution)
+
+## LCL-0651 (review; maintainer)
+
+The prepared-feature reference conserves cash reconciles fees and keeps positions equal to lots
+Source: contracts.md#contract-context-indicator-computation.
+
+- LTB-0651, test-fold-preparation.R: the prepared-feature reference conserves cash and reconciles fees and lot positions (invariant; contract-context-indicator-computation)
+
+## LCL-0652 (review; maintainer)
+
+Later input perturbation changes no earlier prepared-feature decision fill ledger or equity row
+Source: contracts.md#contract-context-feature-resolution.
+
+- LTB-0652, test-fold-preparation.R: halving later bars leaves the prepared-feature reference's earlier decisions and economics intact (invariant; contract-context-feature-resolution)
+
+## LCL-0653 (fast; maintainer)
+
+A context owns its alias resolver and returned feature columns; another binding and edits cannot mutate earlier reads
+Source: contracts.md#contract-context-feature-resolution.
+
+- LTB-0653, test-fold-preparation.R: binding a second context's aliases cannot change an earlier resolver (negative; contract-context-feature-resolution)
+
+## LCL-0660 (review; maintainer)
+
+Saved views keep the pin-recorded cash state positions bars features and unforced columns after later fills and state updates
+Source: contracts.md#contract-context-pulse-data.
+
+- LTB-0660, test-fold-context.R: saved views retain the pin's cash state positions features and unforced columns (reference; contract-context-pulse-data)
+
+## LCL-0661 (review; maintainer)
+
+The retained-context reference conserves cash reconciles fees and keeps positions equal to lots
+Source: contracts.md#contract-context-pulse-data.
+
+- LTB-0661, test-fold-context.R: the retained-context reference conserves cash and reconciles fees and lot positions (invariant; contract-context-pulse-data)
+
+## LCL-0662 (review; maintainer)
+
+Later input perturbation changes no earlier retained-context decision fill ledger or equity row
+Source: contracts.md#contract-context-pulse-data.
+
+- LTB-0662, test-fold-context.R: halving later bars leaves retained-context decisions and economics before the cutoff intact (invariant; contract-context-pulse-data)
+
+## LCL-0663 (review; maintainer)
+
+Non-fill position history retains earlier quantities and order across growth and publication; later input cannot change its earlier prefix
+Source: contracts.md#contract-context-pulse-data.
+
+- LTB-0663, test-fold-context.R: non-fill changes and growing position history preserve the pin's publication quantities and order (reference; contract-context-pulse-data)
+
+## LCL-0664 (fast; maintainer)
+
+A duplicate decision axis refuses before a classed target can bypass axis validation
+Source: contracts.md#contract-execution-decision-and-fill-contexts.
+
+- LTB-0664, test-fold-context.R: a duplicate decision axis refuses before a classed target can take the fast path (negative; contract-execution-decision-and-fill-contexts)
+
+## LCL-0665 (fast; maintainer)
+
+Mutating input bars positions or returned columns and hold targets cannot change the pulse view
+Source: contracts.md#contract-context-pulse-data.
+
+- LTB-0665, test-fold-context.R: editing returned columns and hold targets cannot mutate the pulse's positions or bars (negative; contract-context-pulse-data)
+
+## LCL-0666 (fast; maintainer)
+
+A held instrument without a permissible mark keeps an unknown holding value
+Source: contracts.md#contract-context-pulse-data.
+
+- LTB-0666, test-fold-context.R: an unpriced holding cannot acquire a fabricated holding value (negative; contract-context-pulse-data)
+
+## LCL-0667 (fast; maintainer)
+
+A changed or holdings-only decision axis keeps exactly its own names positions and membership
+Source: contracts.md#contract-context-pulse-data.
+
+- LTB-0667, test-fold-context.R: changing the decision axis cannot leak names or membership from an earlier context (negative; contract-context-pulse-data)
+
+## LCL-0668 (fast; maintainer)
+
+Growing primitive context and non-fill position history buffers preserves all earlier entries at both growth boundaries
+Source: contracts.md#contract-context-pulse-data.
+
+- LTB-0668, test-fold-context.R: growing context and non-fill history buffers cannot overwrite their earlier entries (negative; contract-context-pulse-data)
+
+## LCL-0850 (fast; maintainer)
+
+Risk caps retain exact recorded floating-point quantities, negative direction, zero-equity behavior and order-sensitive long-only then max-weight application
+Source: contracts.md#contract-execution-target-risk.
+
+- LTB-0850, test-fold-risk.R: risk caps and ordered steps preserve the pin's exact quantities (reference; contract-execution-target-risk)
+
+## LCL-0851 (fast; maintainer)
+
+Invalid equity, a missing or nonpositive mark on a nonzero risk target, and new short exposure retain the recorded refusal class and literal message
+Source: contracts.md#contract-execution-target-risk.
+
+- LTB-0851, test-fold-risk.R: invalid risk marks, equity and new shorts retain the pin's refusal (negative; contract-execution-target-risk)
+
+## LCL-0852 (review; maintainer)
+
+The fold records exact strategy and capped target quantities in decision order on the costed reference run
+Source: contracts.md#contract-execution-target-risk.
+
+- LTB-0852, test-fold-risk.R: the fold records the pin's targets before and after the binding risk cap (reference; contract-execution-target-risk)
+
+## LCL-0853 (fast; maintainer)
+
+An events-capable handler with opaque init and append closures retains its entry prefix, sequence/time boundary and entry-relative capacity
+Source: contracts.md#contract-execution-event-staging.
+
+- LTB-0853, test-fold-risk.R: retention uses the events interface with opaque init and append closures (negative; contract-execution-event-staging)
+
+## LCL-0854 (review; maintainer)
+
+The risk reference conserves cash, reconciles fees and positions with lots, and changing later bars changes no earlier decision, fill, ledger or equity row
+Source: contracts.md#contract-execution-target-risk.
+
+- LTB-0854, test-fold-risk.R: the risk reference reconciles cash, fees and lots and preserves earlier decisions when later bars change (invariant; contract-execution-target-risk)
+
+## LCL-0860 (fast; maintainer)
+
+Plain and helper targets normalize to the recorded exact typed vectors including axis ordering, stripped helper attributes and the empty-axis origin
+Source: contracts.md#contract-strategy-outputs.
+
+- LTB-0860, test-fold-strategy-outputs.R: plain and helper targets normalize to the pin's exact values and attributes (reference; contract-strategy-outputs)
+
+## LCL-0861 (fast; maintainer)
+
+Malformed, unnamed, nonfinite, incomplete, duplicate and intermediate strategy outputs retain recorded refusal classes and literal messages
+Source: contracts.md#contract-strategy-outputs.
+
+- LTB-0861, test-fold-strategy-outputs.R: malformed, incomplete and intermediate targets retain their recorded refusal (negative; contract-strategy-outputs)
+
+## LCL-0862 (fast; maintainer)
+
+Sizing validation preserves recorded valid/classed evidence and discards stale quantities, positions and marks exactly
+Source: contracts.md#contract-strategy-outputs.
+
+- LTB-0862, test-fold-strategy-outputs.R: valid, stale and classed sizing evidence preserves the recorded outcome (reference; contract-strategy-outputs)
+
+## LCL-0863 (fast; maintainer)
+
+Malformed sizing containers and columns, nonfinite requested quantities and invalid unavailable rows retain domain refusals before incidental field access
+Source: contracts.md#contract-strategy-outputs.
+
+- LTB-0863, test-fold-strategy-outputs.R: malformed sizing shape and values refuse before incidental field access (negative; contract-strategy-outputs)
+
+## LCL-0864 (fast; maintainer)
+
+Typed missing values in a live patch restore nonmissing declared asset and portfolio defaults with exact types and axis names
+Source: contracts.md#contract-availability-context-and-state.
+
+- LTB-0864, test-fold-strategy-outputs.R: a typed missing patch restores the pin's nonmissing declared defaults (reference; contract-availability-context-and-state)
+
+## LCL-0865 (fast; maintainer)
+
+Data-frame and atomic state patches refuse with the canonical state-container class and literal message
+Source: contracts.md#contract-availability-context-and-state.
+
+- LTB-0865, test-fold-strategy-outputs.R: data frames and atomic patches retain the canonical state container refusal (negative; contract-availability-context-and-state)
+
+## LCL-0866 (review; maintainer)
+
+The sizing-notice workload retains exact sizing quantities, reasons, portfolio intent and diagnostic order through its first four pulses, and exact complete fills, ledger and equity
+Source: contracts.md#contract-strategy-outputs.
+
+- LTB-0866, test-fold-strategy-outputs.R: sizing rows and portfolio intent retain the pin's values, reasons and order (reference; contract-strategy-outputs)
+
+## LCL-0867 (review; maintainer)
+
+The sizing-notice reference run conserves cash, reconciles fees, keeps positions equal to their lots after every event and preserves earlier decisions when later bars change
+Source: contracts.md#contract-strategy-outputs.
+
+- LTB-0867, test-fold-strategy-outputs.R: the sizing reference conserves cash and fees and reconciles positions with lots (invariant; contract-strategy-outputs)
+
+## LCL-0870 (fast; maintainer)
+
+Invalid fill side, quantity, price and fee retain the contracted invalid-lot-fill class and literal message without mutating the input book
+Source: contracts.md#contract-execution-fills-and-lots.
+
+- LTB-0870, test-fold-accounting.R: invalid fill quantities, prices, sides and fees leave the input book unchanged (negative; contract-execution-fills-and-lots)
+
+## LCL-0871 (fast; maintainer)
+
+Exact long/short closes, over-closes including one ulp, and multiple live lots match the complete recorded books and applied rows without mutating inputs
+Source: contracts.md#contract-execution-fills-and-lots.
+
+- LTB-0871, test-fold-accounting.R: exact closes, over-closes and multiple live lots match the pin's complete books (reference; contract-execution-fills-and-lots)
+

@@ -55,3 +55,14 @@ selected cell needs its authority and its exact transformation named here
 first. Any other changed cell fails its block
 (`dev/test_cut/evidence/ldg3296/checker_validation.txt` changes one fee by
 one ulp).
+
+The lot-stream selection also takes all steps of
+long_opening_negative_basis (5), short_opening_zero_basis (4),
+repeated_instruments (3), dust_snaps (4), and refuse_overflow (3).
+The same verified FIFO file and projection above supply every added cell;
+each selected stream begins with an empty book, matching the replay's input.
+These cover opening basis, cross-instrument ordering, fractional dust and
+nonfinite lot refusals without another durable run. The O3 stream checks
+record them identical in both modes; no transformation applies. The new
+simple-boundary inputs/outputs live in ../accounting/ and use that directory's
+separate extractor and provenance.

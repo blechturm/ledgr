@@ -20,3 +20,22 @@
 "reversal_fee_split",3,1,"fill","150","-3","0",NA,NA
 "reversal_fee_split",3,2,"fill","0","1.9499999999999993","0",NA,NA
 "reversal_fee_split",3,3,"fill","112.5","3.3499999999999992","0",NA,NA
+"long_opening_negative_basis",2,1,"opening","-250","0","0",NA,NA
+"long_opening_negative_basis",2,2,"fill","-175","112","0",NA,NA
+"long_opening_negative_basis",2,3,"fill","-7.5","339.39999999999998","-2.8421709430404007e-14",NA,NA
+"long_opening_negative_basis",2,4,"fill","0","341.89999999999998","-2.8421709430404007e-14",NA,NA
+"long_opening_negative_basis",2,5,"opening","-2.0499999999999998","341.89999999999998","-2.8421709430404007e-14",NA,NA
+"short_opening_zero_basis",2,1,"opening","0","0","0",NA,NA
+"short_opening_zero_basis",2,2,"fill","0","-60","0",NA,NA
+"short_opening_zero_basis",2,3,"fill","25","-143.69999999999999","1.1546319456101628e-14",NA,NA
+"short_opening_zero_basis",2,4,"disposition","0","-168.69999999999999","1.0658141036401503e-14",NA,NA
+"repeated_instruments",3,1,"apply_blocks","27","0","0",NA,NA
+"repeated_instruments",3,2,"apply_blocks","-42.5","17.350000000000001","8.8817841970012523e-16",NA,NA
+"repeated_instruments",3,3,"disposition",NA,NA,NA,"ledgr_lot_state_invariant","DISPOSITION must consume the position and every live lot exactly."
+"dust_snaps",2,1,"fill","4","0","0",NA,NA
+"dust_snaps",2,2,"fill","6","0","0",NA,NA
+"dust_snaps",2,3,"fill","0","0","0",NA,NA
+"dust_snaps",2,4,"fill","0","0","0",NA,NA
+"refuse_overflow",2,1,"fill",NA,NA,NA,"ledgr_invalid_lot_fill","Invalid fill input for lot accounting."
+"refuse_overflow",2,2,"fill",NA,NA,NA,"ledgr_invalid_lot_fill","Invalid fill input for lot accounting."
+"refuse_overflow",2,3,"fill",NA,NA,NA,"ledgr_invalid_lot_fill","Invalid fill input for lot accounting."

@@ -40,7 +40,9 @@ write(pin_gate_table("s2_sizing_combo", "run", "equity_curve", c("ts_utc", "cash
 # capture recorded them (fifo_pin_capture.R): each step's resolved arguments,
 # its applied rows and leg fees, and the book's totals or the refusal.
 fifo <- pin_fifo()
-take <- list(random_conflict_free_1 = 1:18, reversal_fee_split = 1:3)
+take <- list(random_conflict_free_1 = 1:18, reversal_fee_split = 1:3,
+  long_opening_negative_basis = 1:5, short_opening_zero_basis = 1:4,
+  repeated_instruments = 1:3, dust_snaps = 1:4, refuse_overflow = 1:3)
 cols <- c("operation", "pos", "side", "qty", "price", "fee", "realized_model_pnl", "new_run")
 applied <- c("position_before", "position_after", "close_qty", "open_qty", "realized_close", "realized_delta",
              "event_realized", "event_cost_basis")

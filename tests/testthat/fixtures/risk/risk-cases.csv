@@ -1,0 +1,14 @@
+"case","value","class","message"
+"max_weight_binding","c(1346.6199838405601, 491.64208456243853, 5086.4699898270601)",NA,NA
+"max_weight_nonbinding","c(50, 30, 800)",NA,NA
+"max_weight_bits","c(5213.5709319526295, 9876.5432099999998, 31415.926500000001)",NA,NA
+"max_weight_negative_reducing_short","c(-100, 491.64208456243853, 0)",NA,NA
+"max_weight_equity_zero","c(0, 0, 0)",NA,NA
+"long_only_clips","c(0, 10, 0)",NA,NA
+"order_long_only_first_bad_price","c(0, 491.64208456243853, 5086.4699898270601)",NA,NA
+"order_max_weight_first_bad_price",NA,"ledgr_invalid_risk_context","Cannot apply `ledgr_risk_max_weight()`: decision-time close price is missing, non-finite, or non-positive for: CCC."
+"max_weight_equity_negative",NA,"ledgr_invalid_risk_context","`ctx$equity` must be a finite non-negative numeric scalar for risk application."
+"max_weight_equity_na",NA,"ledgr_invalid_risk_context","`ctx$equity` must be a finite non-negative numeric scalar for risk application."
+"max_weight_price_zero_on_target",NA,"ledgr_invalid_risk_context","Cannot apply `ledgr_risk_max_weight()`: decision-time close price is missing, non-finite, or non-positive for: AAA."
+"max_weight_price_na_on_zero_target","c(1346.6199838405601, 0, 3)",NA,NA
+"short_refused_after_risk",NA,"ledgr_short_exposure_unsupported","Availability-aware execution cannot open or enlarge short exposure: CCC."

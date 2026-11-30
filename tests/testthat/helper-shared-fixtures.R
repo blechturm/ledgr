@@ -481,3 +481,21 @@ ledgr_test_references$context_retained <- list(fixture = "witness_daily", run_id
       opening = ledgr::ledgr_opening(cash = 5000), cost_model = ledgr::ledgr_cost_zero(),
       portfolio_state = list(n = 0L), asset_state = list(flag = FALSE))
   })
+
+# Bundle F: the recorded s2_sizing_notice workload uses three_daily's exact
+# 30-bar shape. Only the snapshot label differs; it affects none of the
+# selected economic or diagnostic columns. No additional fixture is needed.
+ledgr_test_references$sizing_notice <- list(fixture = "three_daily",
+  run_id = "s2-s2_sizing_notice", seed = 11L, opening_cash = 5000,
+  experiment = function(snapshot) {
+    strategy <- function(ctx, params) {
+      k <- ctx$state$k + 1L
+      targets <- switch(as.character(k),
+        "1" = ledgr::ledgr_target_rebalance(ctx, weights = c(A = 0.3), invest_fraction = 0.9),
+        "2" = ledgr::ledgr_target_rebalance(ctx, weights = c(B = 0.3), invest_fraction = 0.9),
+        "3" = ledgr::ledgr_target_adjust(ctx), ctx$hold())
+      ledgr::ledgr_strategy_result(targets, k = k, intent_reason = if (k == 1L) "first rebalance" else NULL)
+    }
+    ledgr::ledgr_experiment(snapshot, strategy, opening = ledgr::ledgr_opening(cash = 5000),
+      cost_model = ledgr::ledgr_cost_zero(), portfolio_state = list(k = 0L))
+  })

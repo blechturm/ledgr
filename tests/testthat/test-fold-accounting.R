@@ -147,3 +147,31 @@ testthat::test_that("a fill whose lot accounting overflows refuses as invalid fi
   testthat::expect_s3_class(refused, "ledgr_invalid_lot_fill")
   testthat::expect_identical(conditionMessage(refused), "Invalid fill input for lot accounting.")
 })
+
+testthat::test_that("invalid fill quantities, prices, sides and fees leave the input book unchanged", {
+  ledgr_test_claim("LCL-0870", block = "LTB-0870", rule = "contract-execution-fills-and-lots", kind = "negative")
+  book <- ledgr_lot_book(1L)
+  # The immutable input is independently serialized before each refusal.
+  before <- serialize(book, NULL)
+  inputs <- list(c(NA_real_, 1, 100, 0), c(1, 0, 100, 0), c(1, 1, 0, 0), c(1, 1, 100, -0.01))
+  for (x in inputs) {
+    side <- if (is.na(x[[1L]])) ledgr_lot_side(NA_character_) else as.integer(x[[1L]])
+    refused <- tryCatch(ledgr_lot_fill(book, 1L, side, x[[2L]], x[[3L]], x[[4L]]), error = identity)
+    testthat::expect_s3_class(refused, "ledgr_invalid_lot_fill")
+    testthat::expect_identical(conditionMessage(refused), "Invalid fill input for lot accounting.")
+    testthat::expect_identical(serialize(book, NULL), before)
+  }
+})
+
+testthat::test_that("exact closes, over-closes and multiple live lots match the pin's complete books", {
+  ledgr_test_claim("LCL-0871", block = "LTB-0871", rule = "contract-execution-fills-and-lots", kind = "reference",
+    faults = c("simple_admits_over", "simple_close_sign"))
+  frozen <- ledgr_test_frozen("accounting", "simple-boundaries.csv")
+  for (i in seq_len(nrow(frozen))) {
+    args <- lapply(frozen[i, c("book", "pos", "side", "qty", "price", "fee")], function(x) eval(str2lang(x)))
+    before <- serialize(args$book, NULL)
+    got <- do.call(ledgr_lot_fill, args)
+    testthat::expect_identical(got, eval(str2lang(frozen$value[[i]])), info = frozen$case[[i]])
+    testthat::expect_identical(serialize(args$book, NULL), before)
+  }
+})
