@@ -4,6 +4,8 @@
 # fixtures/context/PROVENANCE.md names every selection and difference.
 # Invariant: shared accounting and no-lookahead checkers on the reference.
 # Negative: ownership of saved views and of non-fill history at publication.
+# The duplicate-axis witness belongs to contract-strategy-outputs; it stays
+# here because the pin recorded the fold's context-axis hand-off.
 # Not tested here: every public helper, restart/carry and worker entrances,
 # teaching/source censuses or the preflight classifier; see mapping/context.csv.
 
@@ -12,7 +14,7 @@
 # ledgr-test-profile: review
 testthat::test_that("saved views retain the pin's cash state positions features and unforced columns", {
   ledgr_test_claim("LCL-0660", block = "LTB-0660", rule = "contract-context-pulse-data", kind = "reference",
-    faults = c("reused_lookup", "batch_fault", "fault_before_append", "fill_price_ulp", "cost_columns_short", "drop_hold",
+    faults = c("feat_value_perturbed", "feat_alias_swapped", "reused_lookup", "batch_fault", "fault_before_append", "fill_price_ulp", "cost_columns_short", "drop_hold",
       "sizing_skip_recorded", "targets_wrong_refusal", "worker_capacity_lowered"))
   testthat::skip_if_not_installed("TTR")
   run <- ledgr_test_reference("context_retained")
@@ -28,15 +30,16 @@ testthat::test_that("saved views retain the pin's cash state positions features 
 })
 
 testthat::test_that("a duplicate decision axis refuses before a classed target can take the fast path", {
-  ledgr_test_claim("LCL-0664", block = "LTB-0664", rule = "contract-execution-decision-and-fill-contexts",
+  ledgr_test_claim("LCL-0664", block = "LTB-0664", rule = "contract-strategy-outputs",
     kind = "negative", faults = "targets_axis_check_skipped")
   # R3|helper_axis_invalid: the classed helper payload on duplicated ids.
   frozen <- ledgr_test_frozen("context", "duplicate-axis-refusal.csv")
   target <- stats::setNames(structure(c(1, 2), class = c("ledgr_target", "numeric")), c("A", "A"))
-  refused <- tryCatch(ledgr:::ledgr_validate_strategy_targets(target, c("A", "A"), allow_empty = TRUE), error = identity)
+  axis <- c("A", "A")
+  refused <- tryCatch(ledgr:::ledgr_validate_strategy_targets(target, axis, allow_empty = TRUE,
+    axis_ok = ledgr:::ledgr_targets_axis_ok(axis), axis_attr = list(names = axis)), error = identity)
   testthat::expect_s3_class(refused, "ledgr_invalid_strategy_result")
   testthat::expect_identical(paste(class(refused), collapse = "/"), frozen$class[[1L]])
-  testthat::expect_identical(conditionMessage(refused), "`universe` must not contain duplicates.")
   testthat::expect_identical(conditionMessage(refused), frozen$message[[1L]])
 })
 
@@ -48,12 +51,12 @@ testthat::test_that("editing returned columns and hold targets cannot mutate the
   positions <- c(AAA = 3, BBB = 0)
   ctx <- ledgr:::ledgr_pulse_context("column-owner", ts, c("AAA", "BBB"), bars, positions = positions,
     cash = 100, equity = 131.5)
+  bars$close[] <- 999
+  positions[] <- 99
   target <- ctx$hold()
   column <- ctx$close
   target[] <- 99
   column[] <- 999
-  bars$close[] <- 999
-  positions[] <- 99
   testthat::expect_identical(ctx$hold(), c(AAA = 3, BBB = 0))
   testthat::expect_identical(ctx$position, c(AAA = 3, BBB = 0))
   testthat::expect_identical(ctx$close, c(AAA = 10.5, BBB = 20.5))
@@ -68,6 +71,16 @@ testthat::test_that("an unpriced holding cannot acquire a fabricated holding val
   ctx <- ledgr:::ledgr_pulse_context("unpriced", ts, "AAA", bars, positions = c(AAA = 2), cash = 0, equity = 0)
   testthat::expect_identical(ctx$holding_value, c(AAA = NA_real_))
   testthat::expect_identical(ctx$position, c(AAA = 2))
+})
+
+testthat::test_that("unknown and retired context names retain the pin's refusal classes and messages", {
+  ledgr_test_claim("LCL-0671", block = "LTB-0671", rule = "contract-context-pulse-data", kind = "negative")
+  ts <- as.POSIXct("2020-01-02", tz = "UTC")
+  bars <- data.frame(ts_utc = ts, instrument_id = "AAA", open = 10, high = 11, low = 9, close = 10, volume = 100)
+  ctx <- ledgr:::ledgr_pulse_context("field-refusal", ts, "AAA", bars, cash = 1000, equity = 1000)
+  ledgr_test_expect_refusal("context", "unknown_field", ctx$returns_20)
+  ledgr_test_expect_refusal("context", "retired_feature", ctx$feature)
+  ledgr_test_expect_refusal("context", "retired_features", ctx$features)
 })
 
 testthat::test_that("changing the decision axis cannot leak names or membership from an earlier context", {
@@ -141,83 +154,86 @@ testthat::test_that("halving later bars leaves retained-context decisions and ec
     as.POSIXct("2021-01-10", tz = "UTC")), character())
 })
 
-# Several independent durable runs are needed for the non-fill workloads
-# and their future-input perturbations; this case belongs in review.
+# These two odd-input pin workloads carry their own bars and facts. Their
+# closures run uncached through the shared scenario runner, including in the
+# invariant block. Every call builds its own bars and unchanged fact input.
+context_nonfill <- function(case) {
+  pulses <- as.POSIXct("2020-01-01 16:00:00", tz = "UTC") + 86400 * 0:9
+  ids <- if (case == "s4_moves_growth") paste0("M", 1:8) else c("A", "B", "C", "D", "E")
+  closes <- if (case == "s4_moves_growth") {
+    lapply(seq_along(ids), function(k) 20 + k + seq_len(10L) / 5)
+  } else {
+    list(10 + seq_len(10L) / 10, 20 + seq_len(10L) / 5, 30 - seq_len(10L) / 10,
+      40 + seq_len(10L) / 4, 50 - seq_len(10L) / 5)
+  }
+  bars <- do.call(rbind, lapply(seq_along(ids), function(k) data.frame(ts_utc = pulses,
+    instrument_id = ids[[k]], open = closes[[k]], high = closes[[k]] + 1,
+    low = closes[[k]] - 1, close = closes[[k]], volume = 1000)))
+  days <- if (case == "s4_moves_growth") c(3L, 3L, 4L, 5L, 6L, 7L, 7L, 8L) else 5L
+  acts <- data.frame(fact_id = if (case == "s4_moves_growth") paste0("q", 1:8) else "a1",
+    subtype = "cash_acquisition", parent_instrument_id = if (case == "s4_moves_growth") ids else "A",
+    entitlement_time = pulses[days], effective_time = pulses[days], knowledge_time = pulses[[1L]] - 3600,
+    complete = TRUE, provenance_tier = "snapshot_bound",
+    gross_cash_per_parent_unit = if (case == "s4_moves_growth") 30 else 12,
+    gross_cash_validated = TRUE, recipient_instrument_id = NA_character_, recipient_quantity_per_parent_unit = NA_real_,
+    recipient_identity_validated = FALSE, recipient_quantity_validated = FALSE, source = "s4")
+  sessions <- ledgr_facts_sessions(data.frame(session_date = as.Date(pulses), status = "open",
+    session_open = "09:30:00", session_close = "16:00:00", knowledge_time = as.POSIXct(as.Date(pulses), tz = "UTC") - 1),
+    venue_id = "XNYS")
+  facts <- ledgr_facts(sessions, ledgr_facts_equity_corporate_actions(acts))
+  strategy <- if (case == "s4_moves_growth") function(ctx, params) {
+    target <- ctx$hold()
+    if (ctx$ts_utc == "2020-01-02T16:00:00Z") target[["M8"]] <- 12
+    target
+  } else function(ctx, params) {
+    target <- ctx$hold()
+    if (ctx$ts_utc == "2020-01-02T16:00:00Z") target[["A"]] <- 14
+    if (ctx$ts_utc == "2020-01-06T16:00:00Z") target[["B"]] <- 5
+    target
+  }
+  cash <- if (case == "s4_moves_growth") 1e5 else 1e4
+  opening <- if (case == "s4_moves_growth") ledgr_opening(cash = cash,
+    positions = stats::setNames(rep(10, 8L), ids), cost_basis = stats::setNames(rep(20, 8L), ids)) else
+    ledgr_opening(cash = cash, positions = c(A = 10), cost_basis = c(A = 10))
+  def <- list(snapshot_id = case, bars = function() bars, facts = function() facts,
+    snapshot_args = list(instruments_df = data.frame(instrument_id = ids), price_basis = "split_adjusted"),
+    run_id = paste0("s4-", case), seed = 21L,
+    experiment = function(snapshot) ledgr_experiment(snapshot, strategy, opening = opening, cost_model = ledgr_cost_zero()))
+  list(def = def, cash = cash)
+}
+
+# Two durable executions compare these odd inputs with the pin.
 # ledgr-test-profile: review
 testthat::test_that("non-fill changes and growing position history preserve the pin's publication quantities and order", {
   ledgr_test_claim("LCL-0663", block = "LTB-0663", rule = "contract-context-pulse-data", kind = "reference",
     faults = c("nonfill_position_history_ignored",
       "captured_row_dropped", "captured_row_duplicated", "corporate_rows_after_fills", "disposition_skipped",
-      "batch_fault", "fault_before_append",
-      "fill_price_ulp", "cost_columns_short", "drop_hold", "hold_position"))
+      "batch_fault", "fault_before_append", "fill_price_ulp", "cost_columns_short", "drop_hold", "hold_position"))
   for (case in c("s4_moves_growth", "s4_acq_fills")) {
-    pulses <- as.POSIXct("2020-01-01 16:00:00", tz = "UTC") + 86400 * 0:9
-    ids <- if (case == "s4_moves_growth") paste0("M", 1:8) else c("A", "B", "C", "D", "E")
-    closes <- if (case == "s4_moves_growth") {
-      lapply(seq_along(ids), function(k) 20 + k + seq_len(10L) / 5)
-    } else {
-      list(10 + seq_len(10L) / 10, 20 + seq_len(10L) / 5, 30 - seq_len(10L) / 10,
-        40 + seq_len(10L) / 4, 50 - seq_len(10L) / 5)
-    }
-    bars <- do.call(rbind, lapply(seq_along(ids), function(k) data.frame(ts_utc = pulses,
-      instrument_id = ids[[k]], open = closes[[k]], high = closes[[k]] + 1,
-      low = closes[[k]] - 1, close = closes[[k]], volume = 1000)))
-    days <- if (case == "s4_moves_growth") c(3L, 3L, 4L, 5L, 6L, 7L, 7L, 8L) else 5L
-    acts <- data.frame(fact_id = if (case == "s4_moves_growth") paste0("q", 1:8) else "a1",
-      subtype = "cash_acquisition", parent_instrument_id = if (case == "s4_moves_growth") ids else "A",
-      entitlement_time = pulses[days], effective_time = pulses[days], knowledge_time = pulses[[1L]] - 3600,
-      complete = TRUE, provenance_tier = "snapshot_bound",
-      gross_cash_per_parent_unit = if (case == "s4_moves_growth") 30 else 12,
-      gross_cash_validated = TRUE, recipient_instrument_id = NA_character_, recipient_quantity_per_parent_unit = NA_real_,
-      recipient_identity_validated = FALSE, recipient_quantity_validated = FALSE, source = "s4")
-    sessions <- ledgr_facts_sessions(data.frame(session_date = as.Date(pulses), status = "open",
-      session_open = "09:30:00", session_close = "16:00:00", knowledge_time = as.POSIXct(as.Date(pulses), tz = "UTC") - 1),
-      venue_id = "XNYS")
-    facts <- ledgr_facts(sessions, ledgr_facts_equity_corporate_actions(acts))
-    strategy <- if (case == "s4_moves_growth") function(ctx, params) {
-      target <- ctx$hold()
-      if (ctx$ts_utc == "2020-01-02T16:00:00Z") target[["M8"]] <- 12
-      target
-    } else function(ctx, params) {
-      target <- ctx$hold()
-      if (ctx$ts_utc == "2020-01-02T16:00:00Z") target[["A"]] <- 14
-      if (ctx$ts_utc == "2020-01-06T16:00:00Z") target[["B"]] <- 5
-      target
-    }
-    cash <- if (case == "s4_moves_growth") 1e5 else 1e4
-    opening <- if (case == "s4_moves_growth") ledgr_opening(cash = cash,
-      positions = stats::setNames(rep(10, 8L), ids), cost_basis = stats::setNames(rep(20, 8L), ids)) else
-      ledgr_opening(cash = cash, positions = c(A = 10), cost_basis = c(A = 10))
-    execute <- function(bars) {
-      snapshot <- ledgr_snapshot_from_df(bars, instruments_df = data.frame(instrument_id = ids), facts = facts,
-        price_basis = "split_adjusted", db_path = ledgr_test_fresh_path(case), snapshot_id = case)
-      on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
-      bt <- ledgr_run(ledgr_experiment(snapshot, strategy, opening = opening, cost_model = ledgr_cost_zero()),
-        run_id = paste0("s4-", case), seed = 21L)
-      on.exit(close(bt), add = TRUE, after = FALSE)
-      list(fills = as.data.frame(ledgr_results(bt, "fills")), ledger = as.data.frame(ledgr_results(bt, "ledger")),
-        equity = as.data.frame(ledgr_results(bt, "equity")), diagnostics = as.data.frame(ledgr_results(bt, "diagnostics")))
-    }
-    run <- execute(bars)
+    run <- ledgr_test_scenario_run(context_nonfill(case)$def)
     for (table in c("diagnostics", "ledger")) {
       frozen <- ledgr_test_frozen("context", paste0(case, "-", table, ".csv"))
       testthat::expect_identical(ledgr_test_canonical(run[[table]], names(frozen)), frozen, label = paste(case, table))
     }
-    testthat::expect_identical(ledgr_test_invariant_violations(run, cash), character())
-    cutoff <- pulses[[6L]]
-    later <- bars$ts_utc > cutoff
-    changed <- bars
-    changed[later, c("open", "high", "low", "close")] <- changed[later, c("open", "high", "low", "close")] * 0.5
-    perturbed <- execute(changed)
-    for (table in c("diagnostics", "fills", "ledger", "equity")) {
-      a <- run[[table]]; b <- perturbed[[table]]
-      clock <- if (table == "diagnostics") "decision_ts_utc" else "ts_utc"
-      cols <- if (table == "diagnostics") setdiff(names(a),
-        c("price", "detail_json", "execution_ts_utc", "event_seq", "position_after")) else names(a)
-      a <- a[!is.na(a[[clock]]) & a[[clock]] <= cutoff, cols, drop = FALSE]
-      b <- b[!is.na(b[[clock]]) & b[[clock]] <= cutoff, cols, drop = FALSE]
-      testthat::expect_identical(b, a, label = paste(case, "lookahead", table))
-    }
-    testthat::expect_false(identical(perturbed$equity, run$equity))
+  }
+})
+
+# Repeats both uncached scenarios; all rules include openings/dispositions.
+# ledgr-test-profile: review
+testthat::test_that("both non-fill references conserve cash reconcile fees and reconcile opening and disposed lots", {
+  ledgr_test_claim("LCL-0669", block = "LTB-0669", rule = "contract-context-pulse-data", kind = "invariant")
+  for (case in c("s4_moves_growth", "s4_acq_fills")) {
+    reference <- context_nonfill(case)
+    testthat::expect_identical(ledgr_test_invariant_violations(ledgr_test_scenario_run(reference$def), reference$cash), character(), label = case)
+  }
+})
+
+# Each case executes again on its own facts and on halved post-cutoff bars.
+# ledgr-test-profile: review
+testthat::test_that("halving later bars preserves both non-fill references' earlier decisions and economics", {
+  ledgr_test_claim("LCL-0670", block = "LTB-0670", rule = "contract-context-pulse-data", kind = "invariant")
+  for (case in c("s4_moves_growth", "s4_acq_fills")) {
+    testthat::expect_identical(ledgr_test_lookahead_violations(case,
+      as.POSIXct("2020-01-06 16:00:00", tz = "UTC"), def = context_nonfill(case)$def), character(), label = case)
   }
 })

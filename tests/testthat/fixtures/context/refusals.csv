@@ -1,0 +1,4 @@
+"id","class","message"
+"unknown_field","ledgr_unknown_context_field/ledgr_invalid_pulse_context/rlang_error/error/condition","Unknown pulse context field `returns_20`."
+"retired_feature","ledgr_unknown_context_field/ledgr_invalid_pulse_context/rlang_error/error/condition","`ctx$feature` is not part of the flat strategy context; read a named context column instead."
+"retired_features","ledgr_unknown_context_field/ledgr_invalid_pulse_context/rlang_error/error/condition","`ctx$features` is not part of the flat strategy context; read a named context column instead."

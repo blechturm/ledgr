@@ -1,46 +1,37 @@
-# Preparation reference values
+# Preparation refusal records
 
-Frozen outputs of the old engine at pin `7f65733f`, never regenerated with
-ledgr under test. From a neutral directory, extract with:
+The old engine at pin `7f65733f` produced `refusals.csv` by execution,
+never by copying a condition message from source. From a directory outside
+the checkout, run `dev/test_cut/pin_refusals/capture.R` with `--repo` naming
+the checkout, `--pin-lib=C:/Users/maxth/ledgr-wt/pin-lib-7f65733f`,
+`--topic=preparation` and
+`--out=C:/Users/maxth/ledgr-wt/pin-outcomes-7f65733f-refusals`.
+The case file builds each input independently; its adjacent digest manifest
+binds both the case source and captured RDS by SHA-256.
+
+From the repository root, regenerate the verified selection with:
 
 ```powershell
-& "C:/Program Files/R/R-4.6.1/bin/x64/Rscript.exe" --vanilla C:/Users/maxth/ledgr-wt/ws52-b/tools/extract-pin-reference.R --pin=C:/Users/maxth/ledgr-wt/pin-outcomes-7f65733f --topic=preparation
+& "C:/Program Files/R/R-4.6.1/bin/x64/Rscript.exe" --vanilla tools/extract-pin-reference.R --pin=C:/Users/maxth/ledgr-wt/pin-outcomes-7f65733f --fifo=C:/Users/maxth/ledgr-wt/pin-outcomes-7f65733f-fifo-live --refusals=C:/Users/maxth/ledgr-wt/pin-outcomes-7f65733f-refusals --topic=preparation
 ```
 
-`tools/pin-reference/preparation.R` uses only the extractor's verified
-reader. Before writing, the extractor checks the source file against
-`dev/lean_core/parity/evidence/ldg3282/oracle_records.csv` and each complete
-selected table against `oracle_tables.csv`. It loads no ledgr.
+`tools/pin-reference/preparation.R` selects all seven recorded conditions
+with `pin_refusals()`. The extractor verifies the capture and case digests;
+it loads no ledgr. The file contains the full slash-joined class chain and
+literal message for reserved alias shadowing, cross-entry alias collision,
+strict-window/history contradiction, invalid history class, invalid required
+fields, invalid tolerance, and nonzero tolerance without a series function.
+Every case refused on the pin. The installed candidate matches all seven;
+there are no accepted differences or class-only fallbacks. The negative
+calls need no lookahead run.
 
-Source: `gate/witness_surface_seeded.rds`, SHA-256
-`69e2f12088570d6f790cb0b9c7879b07911a0bcbfc0a3329c09dc6a7f7009b47`,
-path `run`. Inputs are `lw_witness_db()`, `lw_surface_strategy()` and
-`lw_surface_exp()` in `dev/lean_core/parity/loop_workloads.R`: 14 daily
-wave bars, A/B/C, opening cash 5000, zero costs, SMA(3)/SMA(5), run
-`lw-surface-seeded`, seed 5. The self-contained scenario
-`ledgr_test_references$surface_seeded` repeats these inputs. The original
-`params$k %||% 1` is spelled as 1 because this recorded run supplies no k.
-The shared fixture `witness_daily` supplies the identical sealed bars.
+The `surface_seeded` feature-value projection was already included in A's
+exact full-intent comparison (LTB-0600). Its frozen tables, invariant and
+lookahead belong solely to `fixtures/fold-pulse-seeds/` and
+`test-fold-pulse-seeds.R`; B selects no second copy. No distinct feature-value
+assertion remained in B's projection after reading that comparison.
 
-| File | Selection from the frozen record |
-| --- | --- |
-| `feature-columns.csv` | `run_diagnostics`: strategy_intent rows whose reasons contain `#`; first digest group, semicolon fields 16/17, the fast alias and concrete sma_5 vectors, with their timestamp. These are the five recorded read-bearing intents, including warmup and later valid values. Other return forms carry no read-bearing intent and are not inferred. |
-| `surface-fills.csv` | `fills`: all 32 rows; event_seq, ts_utc, instrument_id, side, qty, price, fee, realized_pnl, action. |
-| `surface-equity.csv` | `equity_curve`: all 14 rows; ts_utc, cash, positions_value, equity. |
-
-Canonical form is the pin's recorded text: doubles `%.17g`, ISO 8601 UTC
-times and unquoted NA. No tolerance, recomputed expectation or rounding.
-The embedded vector digests retain their original spelling and names.
-
-Accepted differences: none in these selected tables or cells.
-`dev/lean_core/parity/evidence/ldg3292/o1_final/accepted.csv` has only
-`runs` and `run_telemetry` changes for this workload (execution-mode
-removal, rule-6 identity, paths and schema). Neither table is selected.
-`o1_final/check_d0.csv` and `check_d1.csv` record the selected source tables
-as IDENTICAL. No transformation is applied.
-
-The alias-ownership negative case uses hand-built primitives and attempts
-to contaminate one context with a second resolver and a mutated returned
-column. Its oracle is isolation of those primitives, not a new numerical
-reference run. Unconverted history, inspection and certification scopes
-remain explicitly retained in `dev/test_cut/ws52/mapping/preparation.csv`.
+The resolver-ownership witness builds two primitive contexts, binds the
+second alias before forcing the first, and mutates a returned column. Its
+oracle is isolation, not a new numerical reference. Broader old scopes
+remain retained in `dev/test_cut/ws52/mapping/preparation.csv`.
