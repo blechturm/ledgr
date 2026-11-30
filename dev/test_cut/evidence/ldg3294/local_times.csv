@@ -1,0 +1,3 @@
+"what","elapsed_seconds","blocks","failed","power_plan","process_affinity","r_version","ledgr_lib","debug"
+"fast",278.75,647,0,"High performance","0xFFFF","4.6.1","C:/Users/maxth/ledgr-wt/cut29-lib","0"
+"full",1559.42,1369,0,"High performance","0xFFFF","4.6.1","C:/Users/maxth/ledgr-wt/cut29-lib","0"

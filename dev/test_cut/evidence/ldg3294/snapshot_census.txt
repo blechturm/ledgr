@@ -1,0 +1,10 @@
+Snapshot census of tests/testthat (records.R), release head 126e4196.
+Builders: ledgr_snapshot_from_df, ledgr_snapshot_from_csv, ledgr_snapshot_from_yahoo, ledgr_snapshot_create, ledgr_snapshot_seal.
+Textual mentions: every match of the regex \b(ledgr_snapshot_from_df|ledgr_snapshot_from_csv|ledgr_snapshot_from_yahoo|ledgr_snapshot_create|ledgr_snapshot_seal)\b in every line of tests/testthat/*.R (comments and strings included).
+Call sites: SYMBOL_FUNCTION_CALL tokens naming a builder in utils::getParseData(parse(file, keep.source = TRUE)).
+Observed calls: trace.R's traced suite run (installed build, debug off): calls of ledgr_snapshot_from_df and of ledgr_snapshot_seal, per file, setup included.
+  ledgr_snapshot_from_df calls ledgr_snapshot_seal (R/snapshot_adapters.R), so observed_seal counts every sealed build once
+  (plus idempotent re-seals of sealed handles); from_csv, from_yahoo and create were not traced and are seen only through seal.
+  The inventory's snapshot_builds column sums both functions, so it counts a from_df build twice.
+Totals: 564 mentions in 154 files; 535 call sites in 150 files (452 from_df, 27 seal); observed 952 from_df calls and 964 seal calls in 175 files.
+No suite-time saving is inferred from these counts (Cut 29 measured_input (b)).
