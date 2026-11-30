@@ -21,11 +21,15 @@ availability_expect_record <- function(run, workload) {
     diagnostics = "run_diagnostics", completion = "run_completion")
   files <- files[names(files) %in% names(run)]
   for (table in names(files)) {
-    # Carrier owns these two tables; compare only its verified projection.
-    shared <- workload == "s3_stop_refuse" && table %in% c("equity", "completion")
-    file <- if (shared) paste0("s3-stop-refuse-", if (table == "equity") "equity-curve" else "completion", ".csv") else
-      paste0(workload, "-", files[[table]], ".csv")
-    frozen <- ledgr_test_frozen(if (shared) "fold-carrier" else "availability", file)
+    # Finalisation owns s3_stop_refuse's ledger, equity and completion (one extraction).
+    owned <- c(ledger = "ledger.csv", equity = "equity.csv", completion = "completion.csv")
+    frozen <- if (workload == "s3_stop_refuse" && table %in% names(owned)) {
+      ledgr_test_frozen_rows("finalisation", owned[[table]], workload, switch(table,
+        ledger = c("event_seq", "ts_utc", "event_type", "instrument_id", "side", "qty", "price", "fee", "cash_delta", "position_delta"),
+        equity = c("ts_utc", "cash", "positions_value", "equity"), completion = NULL))
+    } else {
+      ledgr_test_frozen("availability", paste0(workload, "-", files[[table]], ".csv"))
+    }
     testthat::expect_identical(ledgr_test_canonical(run[[table]], names(frozen)), frozen, label = paste(workload, table))
   }
 }

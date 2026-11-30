@@ -355,6 +355,10 @@ carrier_expect_frozen <- function(got, file, label = file) {
   frozen <- ledgr_test_frozen("fold-carrier", file)
   testthat::expect_identical(ledgr_test_canonical(got, names(frozen)), frozen, label = label)
 }
+# The same against a frozen table read from its owner topic.
+carrier_expect_rows <- function(got, frozen, label) {
+  testthat::expect_identical(ledgr_test_canonical(got, names(frozen)), frozen, label = label)
+}
 # The shared checker's rules on a run that completed.
 carrier_expect_invariants <- function(run, def) {
   testthat::expect_null(run$condition)
@@ -420,7 +424,9 @@ testthat::test_that("at publication bound one every corporate-action append hold
   }, .package = "ledgr")
   run <- ledgr_test_store_run(carrier_dividend_mixed, c(ledger_events = "event_seq"))
   carrier_expect_invariants(run, carrier_dividend_mixed)
-  carrier_expect_frozen(run$ledger_events, "dividend-mixed-ledger-events.csv")
+  carrier_expect_rows(run$ledger_events, ledgr_test_frozen_rows("corporate-actions", "ledger.csv", "s4_dividend_mixed",
+    c("event_seq", "ts_utc", "event_type", "instrument_id", "side", "qty", "price", "fee", "cash_delta", "position_delta",
+      "source", "source_fact_id", "entitled_quantity", "gross_cash_per_parent_unit")), "s4_dividend_mixed ledger")
   # The dividend rows reached the store, every append within the bound.
   testthat::expect_identical(sum(unlist(seen$appended) == "CASHFLOW"), 13L)
   testthat::expect_identical(max(lengths(seen$appended)), 1L)
@@ -431,13 +437,15 @@ testthat::test_that("a P1 valuation stop and a terminal-settlement stop leave th
   ledgr_test_claim("LCL-0709", block = "LTB-0709", rule = "contract-execution-fold-core", kind = "reference",
                    faults = c("valuation_stop_counts_pulse", "terminal_stop_counts_pulse"))
   tables <- c(run_telemetry = "run_id", run_completion = "run_id", equity_curve = "ts_utc")
-  for (case in list(list(def = carrier_stop_refuse, prefix = "s3-stop-refuse"),
-                    list(def = carrier_terminal_refuse, prefix = "s4-terminal-refuse"))) {
+  for (case in list(list(def = carrier_stop_refuse, workload = "s3_stop_refuse"),
+                    list(def = carrier_terminal_refuse, workload = "s4_terminal_refuse"))) {
     run <- ledgr_test_store_run(case$def, tables)
     carrier_expect_invariants(run, case$def)
-    carrier_expect_frozen(run$run_telemetry, paste0(case$prefix, "-telemetry.csv"))
-    carrier_expect_frozen(run$run_completion, paste0(case$prefix, "-completion.csv"))
-    carrier_expect_frozen(run$equity_curve, paste0(case$prefix, "-equity-curve.csv"))
+    owner <- function(file, columns) ledgr_test_frozen_rows("finalisation", file, case$workload, columns)
+    carrier_expect_rows(run$run_telemetry, owner("telemetry.csv", c("status", "pulse_count", "decision_pulse_count")), case$workload)
+    carrier_expect_rows(run$run_completion, owner("completion.csv", c("achieved_start_utc", "achieved_end_utc", "stop_reason",
+      "affected_exposure", "affected_exposure_ts_utc", "last_fully_valued_ts_utc", "last_executed_ts_utc")), case$workload)
+    carrier_expect_rows(run$equity_curve, owner("equity.csv", c("ts_utc", "cash", "positions_value", "equity")), case$workload)
   }
 })
 

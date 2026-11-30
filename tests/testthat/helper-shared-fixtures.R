@@ -255,6 +255,18 @@ ledgr_test_frozen <- function(dir, file) {
                   fileEncoding = "UTF-8")
 }
 
+# One workload's rows of an owner topic's multi-workload frozen table (its
+# `workload` column, and its `path` column's run rows where it has one),
+# projected to `columns` (default: all but workload and path). Another topic
+# reads a table this way instead of extracting it a second time.
+ledgr_test_frozen_rows <- function(dir, file, workload, columns = NULL) {
+  x <- ledgr_test_frozen(dir, file)
+  x <- x[x$workload == workload & (if (is.null(x$path)) TRUE else x$path %in% "run"), , drop = FALSE]
+  x <- x[, if (is.null(columns)) setdiff(names(x), c("workload", "path")) else columns, drop = FALSE]
+  rownames(x) <- NULL
+  x
+}
+
 ledgr_test_canonical <- function(df, columns) {
   text <- function(x) {
     out <- if (inherits(x, "POSIXct")) {

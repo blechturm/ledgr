@@ -119,20 +119,9 @@ write(pin_gate_table("tight_cash", "run", "run_diagnostic_implicit",
                      c("decision_seq", "execution_seq", "decision_order", "ts_utc", "instrument_id", "target",
                        "position_before", "decision_price", "fill_quantity", "fill_price", "event_seq", "position_after")),
       "tight-cash-implicit.csv")
-# s4_dividend_mixed (loop_workloads_slice4.R): eight dividends on one pulse beside fills.
-write(pin_gate_table("s4_dividend_mixed", "run", "ledger_events", ledger_cols), "dividend-mixed-ledger-events.csv")
-# The two P1 stops: s3_stop_refuse (loop_workloads_slice3.R) and s4_terminal_refuse.
-for (w in c("s3_stop_refuse", "s4_terminal_refuse")) {
-  f <- sub("^s[34]_", "", gsub("_", "-", w))
-  write(pin_gate_table(w, "run", "run_telemetry", c("status", "pulse_count", "decision_pulse_count")),
-        paste0(f, "-telemetry.csv"))
-  write(pin_gate_table(w, "run", "run_completion",
-                       c("achieved_start_utc", "achieved_end_utc", "stop_reason", "affected_exposure",
-                         "affected_exposure_ts_utc", "last_fully_valued_ts_utc", "last_executed_ts_utc")),
-        paste0(f, "-completion.csv"))
-  write(pin_gate_table(w, "run", "equity_curve", c("ts_utc", "cash", "positions_value", "equity")),
-        paste0(f, "-equity-curve.csv"))
-}
+# s4_dividend_mixed's ledger and the P1 stops s3_stop_refuse and s4_terminal_refuse
+# (telemetry, completion, equity) are extracted once, by their owner topics:
+# corporate-actions/ledger.csv and finalisation/{telemetry,completion,equity}.csv.
 # Refused runs: the recorded condition and the rows the store kept.
 write(do.call(rbind, lapply(c("s4_cash_overflow", "ovf_hold_1.9", "ovf_sell_1.9", "ovf_sell_10"), function(w) {
   cbind(workload = w, pin_gate_table(w, "run", "runs", "status"),

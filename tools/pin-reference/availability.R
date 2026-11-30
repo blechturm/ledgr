@@ -12,7 +12,8 @@ columns <- list(
     "last_fully_valued_ts_utc", "last_executed_ts_utc", "complete_performance"))
 for (workload in c("s4_state_context", "s4_halt", "s4_membership", "s4_stale_facts", "s3_stop_refuse",
                    "s3_stale_reduction", "s3_risk_mark_never")) {
-  for (table in if (workload == "s3_stop_refuse") setdiff(names(columns), c("equity_curve", "run_completion")) else names(columns)) {
+  # s3_stop_refuse's ledger, equity and completion are finalisation's (one extraction).
+  for (table in if (workload == "s3_stop_refuse") c("fills", "run_diagnostics") else names(columns)) {
     write(pin_gate_table(workload, "run", table, columns[[table]]), paste0(workload, "-", table, ".csv"))
   }
 }
