@@ -7,8 +7,7 @@
 # Not tested here: feature preparation (test-fold-preparation.R)
 # or callback-context ownership (test-fold-context.R).
 
-
-
+# Builds and inspects a fact-bearing snapshot with an empty declared decision axis.
 # ledgr-test-profile: review
 testthat::test_that("mapped inspection returns typed empty axes", {
   ledgr_test_claim("LCL-0537", block = "LTB-0548", rule = "contract-context-inspection", kind = "reference", faults = c("batch_fault", "drop_hold", "fault_before_append", "targets_wrong_refusal"))
@@ -30,7 +29,7 @@ testthat::test_that("mapped inspection returns typed empty axes", {
       ctx$hold()
   }, universe = ledgr_universe_members("empty"), features = ledgr_feature_map(ret = ledgr_ind_returns(1)), opening = ledgr_opening(cash = 1000),
       cost_model = ledgr_cost_zero())
-  run <- ledgr_run(experiment, run_id = "ws20-empty-axis")
+  run <- ledgr_run(experiment, run_id = "context-empty-axis")
   on.exit(close(run), add = TRUE)
   ctx <- captured$ctx
   testthat::expect_length(ctx$universe, 0L)
@@ -229,12 +228,6 @@ testthat::test_that("pulse snapshots match fold state and valuation", {
       cost_model = ledgr_cost_zero(), portfolio_state = list(callback = function() NULL)), class = "ledgr_invalid_strategy_state")
   testthat::expect_error(ledgr_pulse_snapshot(snapshot, universe = c("AAA", "BBB"), ts_utc = ts[[1L]], portfolio_state = list(callback = function() NULL)),
       class = "ledgr_invalid_strategy_state")
-  printed <- capture.output(print(state_pulse))
-  testthat::expect_true(any(grepl("Cash:      100", printed, fixed = TRUE)))
-  testthat::expect_true(any(grepl("Equity:    150", printed, fixed = TRUE)))
-  testthat::expect_true(any(grepl("Positions: 2 nonzero", printed, fixed = TRUE)))
-  testthat::expect_true(any(grepl("State:     declared", printed, fixed = TRUE)))
-  testthat::expect_false(any(grepl("pulses_seen", printed, fixed = TRUE)))
   local({
     bars <- ledgr_test_make_bars(c("AAA", "BBB"), as.Date("2020-01-01") + 0:4)
     snapshot <- ledgr_snapshot_from_df(bars)

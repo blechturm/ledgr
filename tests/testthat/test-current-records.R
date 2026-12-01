@@ -5,32 +5,17 @@
 # Not tested here: fold admission (test-fold-entry.R) or publication
 # (test-fold-publication.R).
 
-history_foundation_snapshot <- function(history_policy = ledgr_history_policy()) {
-    sessions <- history_foundation_sessions()
-    membership <- ledgr_facts_membership_intervals(data.frame(instrument_id = "AAA", effective_from = as.POSIXct("2020-01-02 14:30:00",
-        tz = "UTC"), knowledge_time = as.POSIXct("2020-01-02 14:30:00", tz = "UTC"), member = TRUE, source = "fixture",
-        stringsAsFactors = FALSE), universe_id = "research")
-    facts <- ledgr_facts(sessions, membership)
-    pulses <- sessions$rows$session_close
-    bars <- data.frame(instrument_id = "AAA", ts_utc = pulses, open = 100 + seq_along(pulses), high = 101 + seq_along(pulses),
-        low = 99 + seq_along(pulses), close = 100 + seq_along(pulses), volume = 1000, stringsAsFactors = FALSE)
-    snapshot <- ledgr_snapshot_from_df(bars, instruments_df = data.frame(instrument_id = "AAA"), facts = facts,
-        price_basis = "split_adjusted")
-    strategy <- function(ctx, params) ctx$hold()
-    experiment <- ledgr_experiment(opening = ledgr_opening(cash = 1e+05), snapshot, strategy, universe = ledgr_universe_members("research"),
-        cost_model = ledgr_cost_zero(), history_policy = history_policy)
-    list(snapshot = snapshot, experiment = experiment, sessions = sessions)
-}
-
 context_config <- function(exp) {
-  ledgr:::ledgr_walk_forward_base_config(exp, ledgr:::ledgr_precompute_snapshot_meta(exp$snapshot))
-}
-
-history_foundation_sessions <- function(timezone = "America/New_York", venue_id = "XNYS") {
-    dates <- as.Date("2020-01-02") + 0:5
-    ledgr_facts_sessions(data.frame(session_date = dates, status = "open", session_open = "09:30:00", session_close = "16:00:00",
-        knowledge_time = as.POSIXct("2019-12-31", tz = "UTC"), stringsAsFactors = FALSE), venue_id = venue_id,
-        timezone = timezone)
+  ledgr:::ledgr_config(snapshot = exp$snapshot, universe = exp$universe, strategy = exp$strategy,
+    backtest = ledgr:::ledgr_backtest_config(start = exp$snapshot$metadata$start_date,
+      end = exp$snapshot$metadata$end_date, initial_cash = exp$opening$cash),
+    features = exp$features, timing_model = exp$timing_model,
+    cost_model_hash = exp$cost_model_hash, cost_plan_json = exp$cost_plan_json,
+    risk_chain_hash = exp$risk_chain_hash, risk_plan_json = exp$risk_plan_json,
+    opening = exp$opening, availability = exp$availability, universe_rule = exp$universe_rule,
+    valuation_policy = exp$valuation_policy, corporate_action_policy = exp$corporate_action_policy,
+    history_policy = exp$history_policy, strategy_state = exp$strategy_state,
+    price_basis = exp$data_identity$price_basis, snapshot_hash = exp$snapshot_hash)
 }
 
 testthat::test_that("stored record readers are current-only", {
@@ -59,7 +44,6 @@ testthat::test_that("stored record readers are current-only", {
       backtest = ledgr:::ledgr_backtest_config(start = snapshot$metadata$start_date, end = snapshot$metadata$end_date,
           initial_cash = 1000), cost_model_hash = ledgr:::ledgr_cost_model_hash(ledgr_cost_zero()), cost_plan_json = ledgr:::ledgr_cost_plan_json(ledgr_cost_zero()),
       db_path = db_path)
-  round_trip <- ledgr:::ledgr_json_read_config(ledgr:::canonical_json(config))
   invalid_configs <- list(missing_identity_rule = function(x) {
       x$identity_rule_version <- NULL
       x
@@ -111,17 +95,15 @@ testthat::test_that("stored record readers are current-only", {
       class = "ledgr_invalid_valuation_policy", fixed = TRUE)
   con <- ledgr:::get_connection(snapshot)
   history_substrate <- ledgr_test_config_substrate(config)
-  for (case_name in "old_identity_rule") {
-      run_id <- "current-only-open"
-      ledgr:::ledgr_run_fold(config, run_id = run_id, control = list(max_pulses = 1L), history_substrate = history_substrate)
-      stored <- DBI::dbGetQuery(con, "SELECT config_json FROM runs WHERE run_id = ?", params = list(run_id))$config_json[[1L]]
-      record <- invalid_configs[[case_name]](ledgr:::ledgr_json_read_config(stored))
-      DBI::dbExecute(con, "UPDATE runs SET config_json = ? WHERE run_id = ?", params = list(as.character(ledgr:::canonical_json(record)),
-          run_id))
-      testthat::expect_error(ledgr:::ledgr_run_config(config, run_id = run_id, history_substrate = history_substrate),
-          class = "ledgr_invalid_config", info = case_name)
-      DBI::dbExecute(con, "UPDATE runs SET config_json = ? WHERE run_id = ?", params = list(stored, run_id))
-  }
+    run_id <- "current-only-open"
+    ledgr:::ledgr_run_fold(config, run_id = run_id, control = list(max_pulses = 1L), history_substrate = history_substrate)
+    stored <- DBI::dbGetQuery(con, "SELECT config_json FROM runs WHERE run_id = ?", params = list(run_id))$config_json[[1L]]
+    record <- invalid_configs[["old_identity_rule"]](ledgr:::ledgr_json_read_config(stored))
+    DBI::dbExecute(con, "UPDATE runs SET config_json = ? WHERE run_id = ?", params = list(as.character(ledgr:::canonical_json(record)),
+        run_id))
+    testthat::expect_error(ledgr:::ledgr_run_config(config, run_id = run_id, history_substrate = history_substrate),
+        class = "ledgr_invalid_config", info = "old_identity_rule")
+    DBI::dbExecute(con, "UPDATE runs SET config_json = ? WHERE run_id = ?", params = list(stored, run_id))
   ledgr_run_config(config, run_id = "current-only-open", history_substrate = history_substrate)
   current_info <- ledgr_run_info(snapshot, "current-only-open")
   testthat::expect_identical(current_info$telemetry_missing, FALSE)
@@ -145,7 +127,6 @@ testthat::test_that("stored record readers are current-only", {
   })
 })
 
-# ledgr-test-profile: review
 testthat::test_that("history policy is canonical identity input", {
   ledgr_test_claim("LCL-0285", block = "LTB-0287", rule = "contract-execution-identity", kind = "reference")
   testthat::expect_error(ledgr:::ledgr_history_policy_identity(NULL), class = "ledgr_invalid_history_policy")

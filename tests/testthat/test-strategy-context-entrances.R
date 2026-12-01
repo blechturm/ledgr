@@ -10,39 +10,6 @@
 # Empty helper attributes use the shared strategy-outputs boundary record;
 # payload refusals are recorded in fixtures/context-helpers/PROVENANCE.md.
 
-strategy_context_entrance_fixture <- function(availability = FALSE, members = NULL, positions = NULL, restricted = NULL,
-    priced = NULL, equity = 300) {
-    ids <- if (isTRUE(availability))
-        c("AAA", "OLD")
-    else c("AAA", "BBB")
-    ts <- as.POSIXct("2026-01-02 21:00:00", tz = "UTC")
-    bars <- data.frame(instrument_id = ids, ts_utc = rep(ts, length(ids)), open = c(10, 20), high = c(10, 20),
-        low = c(10, 20), close = c(10, 20), volume = c(100, 100), stringsAsFactors = FALSE)
-    features <- data.frame(instrument_id = ids, ts_utc = rep(ts, length(ids)), feature_name = rep("return_5", length(ids)),
-        feature_value = c(0.2, 0.9), stringsAsFactors = FALSE)
-    if (is.null(positions))
-        positions <- stats::setNames(numeric(), character())
-    ctx <- ledgr:::ledgr_pulse_context(run_id = "entrance", ts_utc = ts, universe = ids, bars = bars, features = features,
-        positions = positions, cash = equity, equity = equity)
-    if (!isTRUE(availability))
-        return(ctx)
-    if (is.null(members))
-        members <- "AAA"
-    if (is.null(restricted))
-        restricted <- c(FALSE, TRUE)
-    if (is.null(priced))
-        priced <- c(TRUE, TRUE)
-    availability_view <- list(member = stats::setNames(ids %in% members, ids), held = stats::setNames(ctx$position !=
-        0, ids), target_restricted = stats::setNames(restricted, ids), target_restriction_reason = stats::setNames(c("",
-        "nonmember"), ids), priced = stats::setNames(priced, ids), mark_age = stats::setNames(c(0L, 0L), ids),
-        risk_mark = stats::setNames(c(10, 20), ids), mark_source = stats::setNames(c("current_close", "current_close"),
-            ids))
-    ctx <- ledgr_test_context_build(ctx, bars = bars, features = features, positions = ctx$.positions, universe = ids,
-        availability = availability_view)
-    ctx$members <- members
-    ctx
-}
-
 strategy_context_override_plane <- function(ctx, name, value) {
     lookup <- unclass(ctx)[[".pulse_lookup"]]
     if (is.atomic(value) && length(value) == length(ctx$universe)) {

@@ -662,3 +662,271 @@ ledgr_test_fixtures$sweep_three <- list(snapshot_id = "sweep_three", bars = func
     instrument_id = "AAA", open = 100:102, high = 101:103, low = 99:101,
     close = 100:102, volume = 1000, stringsAsFactors = FALSE)
 })
+
+# --- F3: shared context inputs ---------------------------------------------
+
+strategy_context_entrance_fixture <- function(availability = FALSE, members = NULL, positions = NULL, restricted = NULL,
+    priced = NULL, equity = 300) {
+    ids <- if (isTRUE(availability))
+        c("AAA", "OLD")
+    else c("AAA", "BBB")
+    ts <- as.POSIXct("2026-01-02 21:00:00", tz = "UTC")
+    bars <- data.frame(instrument_id = ids, ts_utc = rep(ts, length(ids)), open = c(10, 20), high = c(10, 20),
+        low = c(10, 20), close = c(10, 20), volume = c(100, 100), stringsAsFactors = FALSE)
+    features <- data.frame(instrument_id = ids, ts_utc = rep(ts, length(ids)), feature_name = rep("return_5", length(ids)),
+        feature_value = c(0.2, 0.9), stringsAsFactors = FALSE)
+    if (is.null(positions))
+        positions <- stats::setNames(numeric(), character())
+    ctx <- ledgr:::ledgr_pulse_context(run_id = "entrance", ts_utc = ts, universe = ids, bars = bars, features = features,
+        positions = positions, cash = equity, equity = equity)
+    if (!isTRUE(availability))
+        return(ctx)
+    if (is.null(members))
+        members <- "AAA"
+    if (is.null(restricted))
+        restricted <- c(FALSE, TRUE)
+    if (is.null(priced))
+        priced <- c(TRUE, TRUE)
+    availability_view <- list(member = stats::setNames(ids %in% members, ids), held = stats::setNames(ctx$position !=
+        0, ids), target_restricted = stats::setNames(restricted, ids), target_restriction_reason = stats::setNames(c("",
+        "nonmember"), ids), priced = stats::setNames(priced, ids), mark_age = stats::setNames(c(0L, 0L), ids),
+        risk_mark = stats::setNames(c(10, 20), ids), mark_source = stats::setNames(c("current_close", "current_close"),
+            ids))
+    ctx <- ledgr_test_context_build(ctx, bars = bars, features = features, positions = ctx$.positions, universe = ids,
+        availability = availability_view)
+    ctx$members <- members
+    ctx
+}
+
+history_foundation_sessions <- function(timezone = "America/New_York", venue_id = "XNYS") {
+    dates <- as.Date("2020-01-02") + 0:5
+    ledgr_facts_sessions(data.frame(session_date = dates, status = "open", session_open = "09:30:00", session_close = "16:00:00",
+        knowledge_time = as.POSIXct("2019-12-31", tz = "UTC"), stringsAsFactors = FALSE), venue_id = venue_id,
+        timezone = timezone)
+}
+
+history_foundation_snapshot <- function(history_policy = ledgr_history_policy()) {
+    sessions <- history_foundation_sessions()
+    membership <- ledgr_facts_membership_intervals(data.frame(instrument_id = "AAA", effective_from = as.POSIXct("2020-01-02 14:30:00",
+        tz = "UTC"), knowledge_time = as.POSIXct("2020-01-02 14:30:00", tz = "UTC"), member = TRUE, source = "fixture",
+        stringsAsFactors = FALSE), universe_id = "research")
+    facts <- ledgr_facts(sessions, membership)
+    pulses <- sessions$rows$session_close
+    bars <- data.frame(instrument_id = "AAA", ts_utc = pulses, open = 100 + seq_along(pulses), high = 101 + seq_along(pulses),
+        low = 99 + seq_along(pulses), close = 100 + seq_along(pulses), volume = 1000, stringsAsFactors = FALSE)
+    snapshot <- ledgr_snapshot_from_df(bars, instruments_df = data.frame(instrument_id = "AAA"), facts = facts,
+        price_basis = "split_adjusted")
+    strategy <- function(ctx, params) ctx$hold()
+    experiment <- ledgr_experiment(opening = ledgr_opening(cash = 1e+05), snapshot, strategy, universe = ledgr_universe_members("research"),
+        cost_model = ledgr_cost_zero(), history_policy = history_policy)
+    list(snapshot = snapshot, experiment = experiment, sessions = sessions)
+}
+
+# Existing eight-session history and literal-vector feature inputs.
+history_history_fixture <- function(strategy = function(ctx, params) ctx$hold(),
+                                 policy = ledgr_history_policy(),
+                                 opening = ledgr_opening(cash = 1000),
+                                 features = ledgr_feature_map(fast = ledgr_ind_sma(2)),
+                                 schedule = NULL,
+                                 availability = TRUE,
+                                 dividend = NULL,
+                                 ccc_known = 7L,
+                                 bbb_gaps = c(3L, 4L),
+                                 valuation_policy = ledgr_valuation_stale(3),
+                                 corporate_action_policy = ledgr_corporate_actions_research(),
+                                 asset_state = list(),
+                                 portfolio_state = list()) {
+  days <- as.Date("2021-01-04") + c(0:4, 7:9)
+  utc <- function(d) as.POSIXct(paste(d, "21:00:00"), tz = "UTC")
+  k <- seq_along(days)
+  bars <- rbind(
+    data.frame(instrument_id = "AAA", ts_utc = utc(days), close = 10 + k),
+    data.frame(instrument_id = "BBB", ts_utc = utc(days[-bbb_gaps]), close = 20 + k[-bbb_gaps]),
+    data.frame(instrument_id = "CCC", ts_utc = utc(days[1:5]), close = 30 + k[1:5])
+  )
+  bars$open <- bars$high <- bars$low <- bars$close
+  bars$volume <- 100 + seq_len(nrow(bars))
+  calendar <- seq(min(days), max(days), by = "day")
+  open <- calendar %in% days
+  sessions <- data.frame(
+    session_date = calendar, status = ifelse(open, "open", "closed"),
+    session_open = ifelse(open, "14:30:00", NA), session_close = ifelse(open, "21:00:00", NA)
+  )
+  membership <- data.frame(
+    effective_from = utc(days[[1]] - 1), knowledge_time = utc(days[[1]] - 1), source = "t"
+  )
+  membership$members <- I(list(c("AAA", "BBB", "CCC")))
+  # `dividend` names AAA's entitlement and effective sessions; the gross
+  # amount is 0.5 per share and it is known from the first session's open.
+  actions <- if (is.null(dividend)) {
+    NULL
+  } else {
+    ledgr_facts_equity_corporate_actions(data.frame(
+      fact_id = "dividend-1",
+      subtype = "ordinary_cash_dividend",
+      parent_instrument_id = "AAA",
+      entitlement_time = utc(days[[dividend[[1L]]]]),
+      effective_time = utc(days[[dividend[[2L]]]]),
+      knowledge_time = utc(days[[1L]]) - 6.5 * 3600,
+      complete = TRUE,
+      provenance_tier = "snapshot_bound",
+      gross_cash_per_parent_unit = 0.5,
+      gross_cash_validated = TRUE,
+      recipient_identity_validated = FALSE,
+      recipient_quantity_validated = FALSE,
+      source = "history",
+      stringsAsFactors = FALSE
+    ))
+  }
+  facts <- do.call(ledgr_facts, Filter(Negate(is.null), list(
+    actions,
+    ledgr_facts_sessions(sessions, venue_id = "V", knowledge = "assume_effective"),
+    ledgr_facts_membership_snapshots(
+      membership, universe_id = "u", complete = TRUE, knowledge = "assume_effective"
+    ),
+    ledgr_facts_lifetime(data.frame(
+      instrument_id = "CCC",
+      effective_from = utc(days[[6]]) - 6.5 * 3600,
+      knowledge_time = utc(days[[ccc_known]]) - 6.5 * 3600,
+      assertion = "known_inactive",
+      terminal_event = NA_character_
+    ))
+  )))
+  snapshot <- ledgr_snapshot_from_df(
+    bars, data.frame(instrument_id = c("AAA", "BBB", "CCC")),
+    db_path = tempfile(fileext = ".duckdb"), facts = facts, price_basis = "split_adjusted"
+  )
+  exp <- if (isTRUE(availability)) {
+    ledgr_experiment(
+      snapshot, strategy, universe = ledgr_universe_members("u"),
+      features = features, valuation_policy = valuation_policy,
+      cost_model = ledgr_cost_zero(), opening = opening, history_policy = policy,
+      schedule = schedule,
+      corporate_action_policy = corporate_action_policy,
+      asset_state = asset_state,
+      portfolio_state = portfolio_state
+    )
+  } else {
+    NULL
+  }
+  list(snapshot = snapshot, exp = exp, days = days, axis = utc(days))
+}
+
+history_iso <- function(x) format(x, "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
+
+history_capture_run <- function(fixture_args = list(), reader, run_id = "history") {
+  seen <- new.env()
+  # The strategy preflight refuses free function symbols, so the reader's body
+  # is spliced into the spy rather than called through a captured closure.
+  spy <- function(ctx, params) {
+    seen[[ctx$ts_utc]] <- NULL
+    ctx$hold()
+  }
+  body(spy)[[2L]][[3L]] <- body(reader)
+  fixture <- do.call(history_history_fixture, c(list(strategy = spy), fixture_args))
+  bt <- ledgr_run(fixture$exp, run_id = run_id)
+  list(fixture = fixture, bt = bt, seen = seen)
+}
+
+history_spy <- function(seen, reader) {
+  spy <- function(ctx, params) {
+    seen[[paste(params$tag, ctx$ts_utc)]] <- NULL
+    ctx$hold()
+  }
+  body(spy)[[2L]][[3L]] <- body(reader)
+  spy
+}
+
+history_dense_snapshot <- function() {
+  ts <- as.POSIXct("2021-01-04 21:00:00", tz = "UTC") + 86400 * 0:5
+  bars <- data.frame(
+    ts_utc = rep(ts, 2L), instrument_id = rep(c("AAA", "BBB"), each = 6L),
+    close = c(11:16, 21:26)
+  )
+  bars$open <- bars$high <- bars$low <- bars$close
+  bars$volume <- 100
+  ledgr_snapshot_from_df(bars, db_path = tempfile(fileext = ".duckdb"))
+}
+
+strict_history_axis <- function(n) {
+  as.POSIXct("2020-01-01 21:00:00", tz = "UTC") + (seq_len(n) - 1L) * 86400
+}
+
+strict_history_substrate <- function(close,
+                                   fields = list(),
+                                   lifetime = NULL,
+                                   policy = ledgr_history_policy(),
+                                   instrument_id = "AAA") {
+  n <- length(close)
+  axis <- strict_history_axis(n)
+  values <- list(
+    open = close,
+    high = close + 1,
+    low = close - 1,
+    close = close,
+    volume = rep(1000, n)
+  )
+  values[names(fields)] <- fields
+  observed <- Reduce(`|`, lapply(values[c("open", "high", "low", "close")], is.finite))
+  bars <- data.frame(
+    instrument_id = instrument_id,
+    ts_utc = axis,
+    open = values$open,
+    high = values$high,
+    low = values$low,
+    close = values$close,
+    volume = values$volume,
+    stringsAsFactors = FALSE
+  )[observed, , drop = FALSE]
+  families <- "sessions"
+  if (!is.null(lifetime)) families <- c(families, "lifetime")
+  data <- list(
+    families = data.frame(family = families, stringsAsFactors = FALSE),
+    lifetime = if (is.null(lifetime)) NULL else lifetime$rows,
+    sessions = data.frame(
+      venue_id = "V",
+      session_date = as.Date(axis),
+      status = "open",
+      session_open = axis - 6 * 3600,
+      session_close = axis,
+      knowledge_time = axis - 6 * 3600,
+      stringsAsFactors = FALSE
+    )
+  )
+  config <- list(
+    universe = list(instrument_ids = instrument_id),
+    availability = list(
+      universe_rule = NULL,
+      valuation_policy = unclass(ledgr_valuation_stale())
+    ),
+    history_policy = policy
+  )
+  ledgr:::ledgr_history_substrate(
+    bars = ledgr_test_hydrated_bars(bars, instrument_id, axis),
+    instrument_ids = instrument_id,
+    axis = axis,
+    availability_data = data,
+    availability_config = config,
+    snapshot_hash = "strict"
+  )
+}
+
+strict_feature_values <- function(substrate, definition, ...) {
+  out <- ledgr:::ledgr_history_compute_feature_series(
+    substrate,
+    list(definition),
+    ...
+  )
+  as.numeric(out[[1L]][1L, ])
+}
+
+strict_bars_feature_values <- function(bars, definition, from = NULL, to = NULL) {
+  fields <- as.list(bars)[intersect(names(bars), c("open", "high", "low", "volume"))]
+  substrate <- strict_history_substrate(as.numeric(bars$close), fields = fields)
+  strict_feature_values(
+    substrate,
+    definition,
+    calculation_start = if (is.null(from)) NULL else substrate$axis[[from]],
+    calculation_end = if (is.null(to)) NULL else substrate$axis[[to]]
+  )
+}

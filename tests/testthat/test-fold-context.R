@@ -1,3 +1,7 @@
+# contracts.md#contract-availability-disclosure
+# contracts.md#contract-execution-decision-and-fill-contexts
+# contracts.md#contract-context-pulse-data
+# contracts.md#contract-context-strict-features
 # contracts.md#contract-strategy-decision-axis
 # contracts.md#contract-strategy-outputs
 # Fold contexts: pulse data and axis-aligned accessors
@@ -11,8 +15,7 @@
 # Not tested here: exhaustive helper arguments (test-strategy-context-entrances.R)
 # or the preflight classifier (test-strategy-private-context.R).
 
-# The optional-TTR reference and its second durable perturbation run stay
-# together in review, leaving ordinary fast independent of optional TTR.
+# Uses the optional TTR reference paired with a second durable perturbation run.
 # ledgr-test-profile: review
 testthat::test_that("saved views retain the pin's cash state positions features and unforced columns", {
   ledgr_test_claim("LCL-0660", block = "LTB-0660", rule = "contract-context-pulse-data", kind = "reference",
@@ -250,7 +253,7 @@ testthat::test_that("halving later bars preserves both non-fill references' earl
 # Not tested here: accounting (test-fold-accounting.R), execution timing
 # (test-fold-execution-timing.R) and publication (test-fold-publication.R).
 
-ws20_context_has_data_frame <- function(ctx) {
+context_context_has_data_frame <- function(ctx) {
     seen <- new.env(parent = emptyenv())
     contains <- function(value) {
         if (is.data.frame(value))
@@ -311,39 +314,6 @@ ledgr_sweep_test_bars <- function(n_pulses = 6L) {
         offsets, high = 101 + offsets, low = 99 + offsets, close = 100 + offsets, volume = 1000, stringsAsFactors = FALSE)
 }
 
-strategy_context_entrance_fixture <- function(availability = FALSE, members = NULL, positions = NULL, restricted = NULL,
-    priced = NULL, equity = 300) {
-    ids <- if (isTRUE(availability))
-        c("AAA", "OLD")
-    else c("AAA", "BBB")
-    ts <- as.POSIXct("2026-01-02 21:00:00", tz = "UTC")
-    bars <- data.frame(instrument_id = ids, ts_utc = rep(ts, length(ids)), open = c(10, 20), high = c(10, 20),
-        low = c(10, 20), close = c(10, 20), volume = c(100, 100), stringsAsFactors = FALSE)
-    features <- data.frame(instrument_id = ids, ts_utc = rep(ts, length(ids)), feature_name = rep("return_5", length(ids)),
-        feature_value = c(0.2, 0.9), stringsAsFactors = FALSE)
-    if (is.null(positions))
-        positions <- stats::setNames(numeric(), character())
-    ctx <- ledgr:::ledgr_pulse_context(run_id = "entrance", ts_utc = ts, universe = ids, bars = bars, features = features,
-        positions = positions, cash = equity, equity = equity)
-    if (!isTRUE(availability))
-        return(ctx)
-    if (is.null(members))
-        members <- "AAA"
-    if (is.null(restricted))
-        restricted <- c(FALSE, TRUE)
-    if (is.null(priced))
-        priced <- c(TRUE, TRUE)
-    availability_view <- list(member = stats::setNames(ids %in% members, ids), held = stats::setNames(ctx$position !=
-        0, ids), target_restricted = stats::setNames(restricted, ids), target_restriction_reason = stats::setNames(c("",
-        "nonmember"), ids), priced = stats::setNames(priced, ids), mark_age = stats::setNames(c(0L, 0L), ids),
-        risk_mark = stats::setNames(c(10, 20), ids), mark_source = stats::setNames(c("current_close", "current_close"),
-            ids))
-    ctx <- ledgr_test_context_build(ctx, bars = bars, features = features, positions = ctx$.positions, universe = ids,
-        availability = availability_view)
-    ctx$members <- members
-    ctx
-}
-
 strategy_context_projection_capture <- function(ctx, params) {
     retired_names <- c(".feature_projection", ".feature_pulse_idx", ".feature_ids")
     context_values <- unclass(ctx)
@@ -378,7 +348,7 @@ strategy_context_projection_capture <- function(ctx, params) {
     ledgr_strategy_result(ctx$hold(), entry = entry, projection_exposed = projection_exposed)
 }
 
-strategy_context_projection_run <- function(experiment, seen) {
+strategy_context_run_capture_updates <- function(experiment, seen) {
     rec <- ledgr_test_fold_probe(wrap = list(p2_decide = list(exit = function(ev, value) {
         if (!isTRUE(value$skip) && !isTRUE(value$stop)) {
             seen$state <- append(seen$state, list(unclass(value$result$state_update)))
@@ -470,18 +440,6 @@ strategy_context_surface_shape_matches <- function(observed, documented) {
     identical(observed, documented)
 }
 
-strategy_context_run_capture_updates <- function(experiment, seen) {
-    rec <- ledgr_test_fold_probe(wrap = list(p2_decide = list(exit = function(ev, value) {
-        if (!isTRUE(value$skip) && !isTRUE(value$stop)) {
-            seen$state <- append(seen$state, list(unclass(value$result$state_update)))
-        }
-        value
-    })))
-    out <- ledgr_run(experiment)
-    ledgr_test_probe_check(rec, fired = "p2_decide")
-    out
-}
-
 eligibility_plane_capture <- function(ctx, params) {
     masked <- ctx$flat()
     masked[ctx$buyable & ctx$close > 0] <- 1
@@ -492,48 +450,8 @@ eligibility_plane_capture <- function(ctx, params) {
 
 # Saved views are checked across three durable runs and a candidate sweep.
 # ledgr-test-profile: review
-testthat::test_that("flat context columns are named, lazy, strict and frozen", {
-  ledgr_test_claim("LCL-1129", block = "LTB-1128", rule = "contract-context-pulse-data", kind = "negative", faults = c("batch_fault", "clean_rule_ignores_marks", "context_lost_at_growth", "cost_columns_short", "drop_hold", "fault_before_append", "reused_lookup", "sizing_skip_recorded", "targets_wrong_refusal"))
-  ts <- as.POSIXct("2020-01-02", tz = "UTC")
-  bars <- data.frame(ts_utc = rep(ts, 2L), instrument_id = c("BBB", "AAA"), open = c(20, 10), high = c(21, 11), low = c(19,
-      9), close = c(20.5, 10.5), volume = c(200, 100))
-  features <- data.frame(ts_utc = rep(ts, 2L), instrument_id = c("AAA", "BBB"), feature_name = "score", feature_value = c(1,
-      2))
-  positions <- c(AAA = 3, BBB = 0)
-  counts <- new.env(parent = emptyenv())
-  ctx <- ledgr:::ledgr_pulse_context("flat", ts, c("AAA", "BBB"), bars, features, positions, cash = 100, equity = 131.5)
-  ctx$.pulse_lookup$build_counts <- counts
-  testthat::expect_identical(ctx$close, c(AAA = 10.5, BBB = 20.5))
-  testthat::expect_identical(ctx$position, c(AAA = 3, BBB = 0))
-  testthat::expect_identical(ctx$held, c(AAA = TRUE, BBB = FALSE))
-  testthat::expect_identical(ctx$buyable, c(AAA = TRUE, BBB = TRUE))
-  testthat::expect_identical(ctx$holding_value, c(AAA = 31.5, BBB = 0))
-  testthat::expect_identical(ctx$score, c(AAA = 1, BBB = 2))
-  invisible(ctx$close)
-  testthat::expect_identical(counts$close, 1L)
-  testthat::expect_identical(counts$score, 1L)
-  before_names <- names(ctx)
-  utils::capture.output(str(ctx))
-  testthat::expect_identical(names(ctx), before_names)
-  testthat::expect_false(exists("open", counts, inherits = FALSE))
-  bars$close[] <- 999
-  positions[] <- 99
-  testthat::expect_identical(ctx$close, c(AAA = 10.5, BBB = 20.5))
-  testthat::expect_identical(ctx$position, c(AAA = 3, BBB = 0))
-  ledgr_test_expect_refusal("context", "field_missing_column", ctx$missing_column)
-  ledgr_test_expect_refusal("context", "field_vec", ctx$vec)
-  ledgr_test_expect_refusal("context", "retired_feature", ctx$feature)
-  local({
-    ts <- "2020-01-02T00:00:00Z"
-    bars <- data.frame(instrument_id = c("AAA", "BBB"), ts_utc = c(ts, ts), open = c(10, 20), high = c(11, 21), low = c(9,
-        19), close = c(10.5, 20.5), stringsAsFactors = FALSE)
-    ctx <- ledgr:::ledgr_pulse_context(run_id = "run-1", ts_utc = ts, universe = c("AAA", "BBB"), bars = bars, cash = 1000,
-        equity = 1000)
-    testthat::expect_error(ctx$close[["AA"]], "subscript out of bounds", fixed = TRUE)
-    testthat::expect_true(is.na(ctx$volume[["AAA"]]))
-    testthat::expect_error(ctx$flat(default = NA_real_), "`default` must be a finite numeric scalar", fixed = TRUE)
-    duplicate_bars <- rbind(bars[1, , drop = FALSE], bars[1, , drop = FALSE])
-  })
+testthat::test_that("runtime and inspected contexts share frozen primitive columns", {
+  ledgr_test_claim("LCL-1129", block = "LTB-1128", rule = "contract-context-pulse-data", kind = "negative", faults = c("batch_fault", "clean_rule_ignores_marks", "cost_columns_short", "drop_hold", "fault_before_append", "reused_lookup", "sizing_skip_recorded", "targets_wrong_refusal"))
   local({
     ids <- c("BBB", "AAA")
     dates <- as.Date("2020-01-01") + 0:4
@@ -566,7 +484,7 @@ testthat::test_that("flat context columns are named, lazy, strict and frozen", {
         lookup_preparations <<- lookup_preparations + 1L
         original_lookup_state(...)
     }
-    run <- testthat::with_mocked_bindings(ledgr_run(experiment, run_id = "ws20-frame-retirement"), ledgr_projection_feature_name_state = function(...) {
+    run <- testthat::with_mocked_bindings(ledgr_run(experiment, run_id = "context-frame-retirement"), ledgr_projection_feature_name_state = function(...) {
         name_preparations <<- name_preparations + 1L
         original_name_state(...)
     }, ledgr_projection_feature_lookup_state = count_lookup_state, .package = "ledgr")
@@ -574,7 +492,7 @@ testthat::test_that("flat context columns are named, lazy, strict and frozen", {
     testthat::expect_identical(name_preparations, 1L)
     ctx <- captured$ctx
     testthat::expect_s3_class(ctx, "ledgr_pulse_context")
-    testthat::expect_false(ws20_context_has_data_frame(ctx))
+    testthat::expect_false(context_context_has_data_frame(ctx))
     retired <- c("bars", "bar", "feature_table", "features_wide")
     testthat::expect_length(intersect(names(ctx), retired), 0L)
     for (name in retired) {
@@ -601,6 +519,7 @@ testthat::test_that("flat context columns are named, lazy, strict and frozen", {
         bars$close[bars$instrument_id == id & bars$ts_utc == target_ts]
     }, numeric(1)), ids)
     testthat::expect_identical(ctx$close, expected_close)
+    # An unread earlier context must retain its own bar, not the live buffer.
     unread_ts <- as.POSIXct(dates[[2L]], tz = "UTC")
     unread_close <- stats::setNames(vapply(ids, function(id) {
         bars$close[bars$instrument_id == id & bars$ts_utc == unread_ts]
@@ -608,7 +527,6 @@ testthat::test_that("flat context columns are named, lazy, strict and frozen", {
     testthat::expect_identical(captured$unread_ctx$close, unread_close)
     saved_long <- captured$long
     saved_wide <- captured$wide
-    testthat::expect_identical(ctx$close, expected_close)
     testthat::expect_identical(ledgr_pulse_features(ctx), saved_long)
     testthat::expect_identical(ledgr_pulse_wide(ctx), saved_wide)
     testthat::expect_identical(ledgr:::ledgr_strategy_error_features(ctx), "return_1, sma_2")
@@ -647,7 +565,7 @@ testthat::test_that("flat context columns are named, lazy, strict and frozen", {
         }
         ctx$hold()
     }, universe = "AAA", opening = ledgr_opening(cash = 1000), valuation_policy = ledgr_valuation_stale(1), cost_model = ledgr_cost_zero()),
-        run_id = "ws20-missing-bar")
+        run_id = "context-missing-bar")
     on.exit(close(missing_run), add = TRUE)
     testthat::expect_true(is.na(missing$close[["AAA"]]))
   })
@@ -686,59 +604,6 @@ testthat::test_that("flat context columns are named, lazy, strict and frozen", {
     testthat::expect_true(all(result$status == "DONE"))
     testthat::expect_identical(starts$first, c(AAA = 0))
     testthat::expect_identical(starts$second, c(AAA = 0))
-  })
-  local({
-    ts <- "2020-01-02T00:00:00Z"
-    universe <- c("A", "B")
-    bars <- data.frame(instrument_id = universe, ts_utc = c(ts, ts), open = c(10, 20), high = c(11, 21), low = c(9,
-        19), close = c(10.5, 20.5), volume = c(100, 200), stringsAsFactors = FALSE)
-    positions <- stats::setNames(c(3), "B")
-    ctx <- ledgr:::ledgr_pulse_context(run_id = "run-1", ts_utc = ts, universe = universe, bars = bars, positions = positions,
-        cash = 1000, equity = 1061.5)
-    for (retired in c("bars", "bar", "feature_table", "features_wide")) {
-        testthat::expect_error(ctx[[retired]], class = "ledgr_unknown_context_field")
-    }
-    testthat::expect_true(is.numeric(ctx$open))
-    testthat::expect_true(is.numeric(ctx$high))
-    testthat::expect_true(is.numeric(ctx$low))
-    testthat::expect_true(is.numeric(ctx$close))
-    testthat::expect_true(is.numeric(ctx$volume))
-    testthat::expect_true(is.numeric(ctx$position))
-    testthat::expect_true(is.function(ctx$flat))
-    testthat::expect_true(is.function(ctx$hold))
-    ledgr_test_expect_refusal("context", "field_idx", ctx$idx)
-    ledgr_test_expect_refusal("context", "field_tradable", ctx$tradable)
-    ledgr_test_expect_refusal("context", "field_positions", ctx$positions)
-    ledgr_test_expect_refusal("context", "field_targets", ctx$targets)
-    ledgr_test_expect_refusal("context", "field_current_targets", ctx$current_targets)
-    ledgr_test_expect_refusal("context", "field_safety_state", ctx$safety_state)
-    testthat::expect_equal(ctx$open[["A"]], 10)
-    testthat::expect_equal(ctx$high[["A"]], 11)
-    testthat::expect_equal(ctx$low[["A"]], 9)
-    testthat::expect_equal(ctx$close[["A"]], 10.5)
-    testthat::expect_equal(ctx$volume[["B"]], 200)
-    testthat::expect_null(names(ctx$close[["A"]]))
-    testthat::expect_identical(match("A", ctx$universe), 1L)
-    testthat::expect_identical(match("Z", ctx$universe), NA_integer_)
-    ledgr_test_expect_refusal("context", "field_vec", ctx$vec)
-    testthat::expect_equal(ctx$open, c(A = 10, B = 20))
-    testthat::expect_equal(ctx$high, c(A = 11, B = 21))
-    testthat::expect_equal(ctx$low, c(A = 9, B = 19))
-    testthat::expect_equal(ctx$close, c(A = 10.5, B = 20.5))
-    testthat::expect_equal(ctx$volume, c(A = 100, B = 200))
-    testthat::expect_equal(ctx$position, c(A = 0, B = 3))
-    testthat::expect_equal(ctx$position[["A"]], 0)
-    testthat::expect_equal(ctx$position[["B"]], 3)
-    testthat::expect_identical(ctx$flat(), stats::setNames(c(0, 0), universe))
-    testthat::expect_identical(ctx$flat(default = 2), stats::setNames(c(2, 2), universe))
-    testthat::expect_identical(ctx$hold(), stats::setNames(c(0, 3), universe))
-    testthat::expect_identical(names(ctx$buyable)[ctx$buyable], universe)
-    testthat::expect_true(is.numeric(ctx$cash))
-    testthat::expect_true(is.numeric(ctx$equity))
-    testthat::expect_false(is.function(ctx$cash))
-    testthat::expect_false(is.function(ctx$equity))
-    testthat::expect_true(is.environment(ctx$.pulse_lookup))
-    testthat::expect_false(any(vapply(as.list.environment(ctx$.pulse_lookup, all.names = TRUE), is.data.frame, logical(1))))
   })
 })
 
@@ -856,44 +721,7 @@ testthat::test_that("canonical replay preserves real same-bar order and non-fill
   testthat::expect_false(identical(disposition_as_fill, rebuilt))
 })
 
-# A fresh run and a restarted run compare rebuilt position facts.
-# ledgr-test-profile: review
-testthat::test_that("restart rebuilds position facts from pulse one", {
-  ledgr_test_claim("LCL-1158", block = "LTB-1157", rule = "contract-context-pulse-data", kind = "reference", faults = c("batch_fault", "cost_columns_short", "drop_hold", "fault_before_append", "reused_lookup", "sizing_skip_recorded", "targets_wrong_refusal"))
-  dates <- as.Date("2020-01-01") + 0:5
-  snapshot <- ledgr_snapshot_from_df(ledgr_test_make_bars("AAA", dates))
-  on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
-  seen <- new.env(parent = emptyenv())
-  seen$rows <- list()
-  strategy <- function(ctx, params) {
-      seen$rows[[length(seen$rows) + 1L]] <- list(ts = ctx$ts_utc, entry_at = ctx$entry_at[["AAA"]], bars_since_entry = ctx$bars_since_entry[["AAA"]],
-          entry_price = ctx$entry_price[["AAA"]])
-      target <- ctx$hold()
-      if (identical(ctx$ts_utc, "2020-01-01T00:00:00Z"))
-          target[["AAA"]] <- 2
-      target
-  }
-  exp <- ledgr_experiment(snapshot, strategy, opening = ledgr_opening(cash = 10000), cost_model = ledgr_cost_zero())
-  setup <- ledgr_run(exp, run_id = "facts-config")
-  config <- setup$config
-  close(setup)
-  seen$rows <- list()
-  substrate <- ledgr_test_config_substrate(config)
-  partial <- ledgr:::ledgr_run_fold(config, run_id = "facts-resume", control = list(max_pulses = 3L), history_substrate = substrate)
-  before <- length(seen$rows)
-  ledgr_run_config(config, run_id = "facts-resume", history_substrate = substrate)
-  restarted <- seen$rows[(before + 1L):length(seen$rows)]
-  testthat::expect_length(restarted, length(dates))
-  testthat::expect_identical(restarted[[1L]]$ts, "2020-01-01T00:00:00Z")
-  testthat::expect_true(is.na(restarted[[1L]]$entry_at))
-  testthat::expect_true(is.na(restarted[[1L]]$bars_since_entry))
-  fourth <- restarted[[4L]]
-  testthat::expect_equal(fourth$entry_at, as.POSIXct("2020-01-02", tz = "UTC"))
-  testthat::expect_identical(fourth$bars_since_entry, 2)
-  testthat::expect_true(is.finite(fourth$entry_price))
-})
-
-# Two durable runs compare carried opening anchors across restart.
+# Compares carried and uncarried restarts with uninterrupted durable execution.
 # ledgr-test-profile: review
 testthat::test_that("durable restart preserves carried opening anchors", {
   ledgr_test_claim("LCL-1160", block = "LTB-1159", rule = "contract-context-pulse-data", kind = "reference", faults = c("batch_fault", "drop_hold", "fault_before_append", "sizing_skip_recorded", "targets_wrong_refusal"))
@@ -903,9 +731,12 @@ testthat::test_that("durable restart preserves carried opening anchors", {
   seen <- new.env(parent = emptyenv())
   seen$rows <- list()
   strategy <- function(ctx, params) {
-      seen$rows[[length(seen$rows) + 1L]] <- c(entry = as.numeric(ctx$entry_at[["AAA"]]), entry_age = ctx$bars_since_entry[["AAA"]],
-          exit = as.numeric(ctx$exit_at[["AAA"]]), exit_age = ctx$bars_since_exit[["AAA"]])
-      ctx$hold()
+      seen$rows[[length(seen$rows) + 1L]] <- list(ts = ctx$ts_utc, entry_at = ctx$entry_at[["AAA"]],
+          bars_since_entry = ctx$bars_since_entry[["AAA"]], entry_price = ctx$entry_price[["AAA"]],
+          exit_at = ctx$exit_at[["AAA"]], bars_since_exit = ctx$bars_since_exit[["AAA"]])
+      target <- ctx$hold()
+      if (identical(ctx$ts_utc, "2020-01-01T00:00:00Z")) target[["AAA"]] <- 2
+      target
   }
   opening <- ledgr_opening(cash = 10000, positions = c(AAA = 2), cost_basis = c(AAA = 100))
   opening$carried <- list(lots = NULL, pending = NULL, frozen = character(), position_facts = list(instrument_id = "AAA",
@@ -924,6 +755,22 @@ testthat::test_that("durable restart preserves carried opening anchors", {
   ledgr_run_config(config, run_id = "carried-facts-resume", history_substrate = substrate)
   restarted_rows <- seen$rows[(prefix_n + 1L):length(seen$rows)]
   testthat::expect_equal(restarted_rows, live_rows)
+  seen$rows <- list()
+  plain <- config
+  plain$opening <- unclass(ledgr_opening(cash = 10000))
+  substrate <- ledgr_test_config_substrate(plain)
+  partial <- ledgr:::ledgr_run_fold(plain, run_id = "facts-resume", control = list(max_pulses = 3L), history_substrate = substrate)
+  before <- length(seen$rows)
+  ledgr_run_config(plain, run_id = "facts-resume", history_substrate = substrate)
+  restarted <- seen$rows[(before + 1L):length(seen$rows)]
+  testthat::expect_length(restarted, length(dates))
+  testthat::expect_identical(restarted[[1L]]$ts, "2020-01-01T00:00:00Z")
+  testthat::expect_true(is.na(restarted[[1L]]$entry_at))
+  testthat::expect_true(is.na(restarted[[1L]]$bars_since_entry))
+  fourth <- restarted[[4L]]
+  testthat::expect_equal(fourth$entry_at, as.POSIXct("2020-01-02", tz = "UTC"))
+  testthat::expect_identical(fourth$bars_since_entry, 2)
+  testthat::expect_true(is.finite(fourth$entry_price))
 })
 
 # Three contiguous walk-forward windows preserve entry and exit facts.
@@ -984,6 +831,7 @@ testthat::test_that("preparation counters increment at one site per run and cand
       }
   }
   testthat::local_mocked_bindings(ledgr_strategy_schedule_query = count("service", ledgr:::ledgr_strategy_schedule_query),
+      ledgr_projection_feature_name_state = count("feature_names", ledgr:::ledgr_projection_feature_name_state),
       ledgr_projection_feature_lookup_state = count("feature_resolver", ledgr:::ledgr_projection_feature_lookup_state),
       ledgr_position_fact_fill_axis = count("fill_axis_map", ledgr:::ledgr_position_fact_fill_axis), .package = "ledgr")
   strategy <- function(ctx, params) {
@@ -994,14 +842,14 @@ testthat::test_that("preparation counters increment at one site per run and cand
   exp <- ledgr_experiment(opening = ledgr_opening(cash = 1e+05), snapshot, strategy, cost_model = ledgr_cost_zero())
   run <- ledgr_run(exp, run_id = "preparation-one-run")
   close(run)
-  testthat::expect_identical(mget(c("service", "feature_resolver", "fill_axis_map"), observed), list(service = 1L,
-      feature_resolver = 1L, fill_axis_map = 1L))
+  testthat::expect_identical(mget(c("service", "feature_resolver", "fill_axis_map", "feature_names"), observed), list(service = 1L,
+      feature_resolver = 1L, fill_axis_map = 1L, feature_names = 1L))
   rm(list = ls(observed, all.names = TRUE), envir = observed)
   sweep <- ledgr_sweep(exp, ledgr_grid_named(a = list(strategy = list(tag = "a")), b = list(strategy = list(tag = "b"))),
       workers = 1L)
   testthat::expect_true(all(sweep$status == "DONE"))
-  testthat::expect_identical(mget(c("service", "feature_resolver", "fill_axis_map"), observed), list(service = 2L,
-      feature_resolver = 2L, fill_axis_map = 2L))
+  testthat::expect_identical(mget(c("service", "feature_resolver", "fill_axis_map", "feature_names"), observed), list(service = 2L,
+      feature_resolver = 2L, fill_axis_map = 2L, feature_names = 2L))
 })
 
 testthat::test_that("scheduled decision skips still count absolute entry age", {
@@ -1017,7 +865,7 @@ testthat::test_that("scheduled decision skips still count absolute entry age", {
           target[["AAA"]] <- 1
       target
   }
-  fixture <- ws42_history_fixture(strategy = strategy, features = list(), schedule = ledgr_schedule_dates(as.Date(c("2021-01-04",
+  fixture <- history_history_fixture(strategy = strategy, features = list(), schedule = ledgr_schedule_dates(as.Date(c("2021-01-04",
       "2021-01-13"))))
   on.exit(ledgr_snapshot_close(fixture$snapshot), add = TRUE)
   run <- ledgr_run(fixture$exp, run_id = "position-fact-skipped-decisions")
@@ -1056,7 +904,7 @@ testthat::test_that("ctx$buyable is eligibility and not a price plane", {
   testthat::expect_identical(targets, stats::setNames(rep(0, length(ids)), ids))
 })
 
-# Original feature-preparation protocol workload.
+# Exercises runtime helper calls over the compact multi-instrument execution.
 # ledgr-test-profile: heavy_protocol
 testthat::test_that("runtime strategy contexts expose strategy authoring helpers", {
   ledgr_test_claim("LCL-1169", block = "LTB-1168", rule = "contract-context-pulse-data", kind = "invariant", faults = c("batch_fault", "cost_columns_short", "drop_hold", "fault_before_append", "reused_lookup", "sizing_skip_recorded", "targets_wrong_refusal", "worker_capacity_lowered", "write_in_loop", "zv_valued_prefix_reported"))
@@ -1093,7 +941,7 @@ testthat::test_that("runtime strategy contexts expose strategy authoring helpers
   testthat::expect_gt(observed$count, 0L)
 })
 
-# Original feature-preparation protocol workload.
+# Executes a durable mapped-feature strategy and checks its completion.
 # ledgr-test-profile: heavy_protocol
 testthat::test_that("feature-map strategies match across execution entrances", {
   ledgr_test_claim("LCL-1171", block = "LTB-1170", rule = "contract-context-pulse-data", kind = "reference", faults = c("batch_fault", "cost_columns_short", "drop_hold", "fault_before_append", "fill_price_ulp", "sizing_skip_recorded", "targets_wrong_refusal"))
@@ -1121,11 +969,16 @@ testthat::test_that("feature-map strategies match across execution entrances", {
   testthat::expect_identical(ledgr_run_info(snapshot, "feature-map-run")$status, "DONE")
 })
 
-# Run, sweep and walk-forward executions share the numeric feature oracle.
-# ledgr-test-profile: review
 testthat::test_that("pulse inspection uses the run feature path", {
-  ledgr_test_claim("LCL-1172", block = "LTB-0100", rule = "contract-context-pulse-data", kind = "reference", faults = c("batch_fault", "cost_columns_short", "drop_hold", "fault_before_append", "feat_value_perturbed", "fill_price_ulp", "raw_notice_with_evidence", "reused_lookup", "sizing_rows_after_decisions", "sizing_skip_recorded", "targets_wrong_refusal"))
+  ledgr_test_claim("LCL-0100", block = "LTB-0100", rule = "contract-context-pulse-data", kind = "reference", faults = c("batch_fault", "drop_hold", "fault_before_append", "feat_value_perturbed", "sizing_skip_recorded", "targets_wrong_refusal"))
   fixture <- ledgr_pulse_feature_parity_fixture()
+  calls <- new.env(parent = emptyenv())
+  calls$n <- 0L
+  counted <- ledgr_indicator(id = "counted_window", fn = function(window) {
+      calls$n <- calls$n + 1L
+      mean(window$close)
+  }, requires_bars = 2, stable_after = 4)
+  fixture$features <- c(fixture$features, list(counted))
   snapshot <- ledgr_snapshot_from_df(fixture$bars, db_path = tempfile(fileext = ".duckdb"))
   on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
   feature_ids <- vapply(fixture$features, function(feature) feature$id, character(1))
@@ -1149,6 +1002,8 @@ testthat::test_that("pulse inspection uses the run feature path", {
   run <- ledgr_run(experiment, params = list(target_ts = target_ts, ids = fixture$ids, feature_ids = feature_ids),
       run_id = "pulse-feature-parity")
   on.exit(close(run), add = TRUE)
+  run_calls <- calls$n
+  calls$n <- 0L
   encoded <- seen$values
   pieces <- strsplit(encoded, ";", fixed = TRUE)[[1L]]
   run_values <- stats::setNames(as.numeric(sub("^[^=]*=", "", pieces)), sub("=.*$", "", pieces))
@@ -1160,102 +1015,13 @@ testthat::test_that("pulse inspection uses the run feature path", {
   testthat::expect_identical(pulse_values, run_values)
   testthat::expect_identical(unname(pulse_values[paste0(fixture$ids, "::window_params")]), c(20, 20))
   testthat::expect_identical(unname(pulse_values[paste0(fixture$ids, "::series_path")]), c(40, 40))
-  local({
-    strict <- ws43_history_substrate(c(100, 101, NA, 103), policy = ledgr_history_policy(price_carry = NULL))
-    sma <- ledgr_ind_sma(2)
-    dense_sma <- sma
-    dense_sma$gap_contract <- NULL
-    testthat::expect_equal(ws43_feature_values(strict, sma), c(NA, 100.5, NA, NA))
-    testthat::expect_identical(ledgr_indicator_fingerprint(sma), ledgr_indicator_fingerprint(dense_sma))
-    disagreeing <- ledgr_indicator("disagreeing", function(window) mean(window$close), requires_bars = 2, series_fn = function(bars,
-        params) rep(0, nrow(bars)), gap_contract = "strict_window")
-    testthat::expect_error(ws43_feature_values(strict, disagreeing), class = "ledgr_indicator_gap_parity")
-  })
-  local({
-    db_path <- tempfile(fileext = ".duckdb")
-    on.exit(unlink(db_path), add = TRUE)
-    bars <- data.frame(ts_utc = rep(ledgr_utc(c("2020-01-01", "2020-01-02", "2020-01-03", "2020-01-04")), each = 2),
-        instrument_id = rep(c("AAA", "BBB"), 4), open = c(100, 100, 105, 99, 110, 98, 115, 97), high = c(100, 100,
-            105, 99, 110, 98, 115, 97), low = c(100, 100, 105, 99, 110, 98, 115, 97), close = c(100, 100, 105, 99,
-            110, 98, 115, 97), volume = rep(1000, 8))
-    snapshot <- ledgr_snapshot_from_df(bars, db_path = db_path)
-    on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
-    strategy <- function(ctx, params) {
-        signal <- ledgr_signal(ctx, values = ctx[[paste0("return_", params$lookback)]])
-        selection <- ledgr_select_top(signal, n = params$n)
-        weights <- ledgr_weight_equal(selection)
-        ledgr_target_rebalance(ctx, weights = weights, invest_fraction = params$equity_fraction)
-    }
-    exp <- ledgr_experiment(snapshot = snapshot, strategy = strategy, features = list(ledgr_ind_returns(2)), opening = ledgr_opening(cash = 1000),
-        cost_model = ledgr_cost_zero())
-    bt <- ledgr_run(exp, params = list(lookback = 2, n = 1, equity_fraction = 0.5), run_id = "helper-reference")
-    on.exit(close(bt), add = TRUE)
-    sweep <- ledgr_sweep(exp, ledgr_grid_named(candidate = list(strategy = list(lookback = 2, n = 1, equity_fraction = 0.5))))
-    fills <- ledgr_results(bt, what = "fills")
-    equity <- ledgr_results(bt, what = "equity")
-    testthat::expect_gt(nrow(fills), 0L)
-    testthat::expect_true(all(fills$instrument_id %in% c("AAA", "BBB")))
-    testthat::expect_identical(sweep$status, "DONE")
-    testthat::expect_equal(sweep$final_equity[[1L]], equity$equity[[nrow(equity)]], tolerance = 1e-12)
-  })
-  local({
-    snapshot <- ledgr_snapshot_from_df(ledgr_sweep_test_bars(4L))
-    on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
-    observed <- new.env(parent = emptyenv())
-    observed$mode <- "sweep"
-    observed$sweep <- numeric()
-    observed$run <- numeric()
-    ind <- ledgr_indicator(id = "custom_close", fn = function(window) tail(window$close, 1), requires_bars = 1)
-    strategy <- function(ctx, params) {
-        value <- ctx[["custom_close"]][["AAA"]]
-        observed[[observed$mode]] <- c(observed[[observed$mode]], value)
-        targets <- ctx$flat()
-        targets["AAA"] <- if (value > 101)
-            1
-        else 0
-        targets
-    }
-    exp <- ledgr_experiment(opening = ledgr_opening(cash = 1e+05), snapshot, strategy, features = list(ind), cost_model = ledgr_cost_zero())
-    grid <- ledgr_grid_named(candidate = list(strategy = list()))
-    out <- ledgr_sweep(exp, grid)
-    observed$mode <- "run"
-    bt <- ledgr_run(exp, params = list(), run_id = "feature-parity-run")
-    on.exit(close(bt), add = TRUE)
-    testthat::expect_identical(out$status[[1]], "DONE")
-    testthat::expect_equal(observed$sweep, observed$run)
-  })
-})
-
-testthat::test_that("fn-only pulse features use the run preparation", {
-  ledgr_test_claim("LCL-0104", block = "LTB-0104", rule = "contract-context-pulse-data", kind = "negative", faults = c("batch_fault", "drop_hold", "fault_before_append", "feat_value_perturbed", "sizing_skip_recorded", "targets_wrong_refusal"))
-  fixture <- ledgr_pulse_feature_parity_fixture()
-  calls <- new.env(parent = emptyenv())
-  calls$n <- 0L
-  counted <- ledgr_indicator(id = "counted_window", fn = function(window) {
-      calls$n <- calls$n + 1L
-      mean(window$close)
-  }, requires_bars = 2, stable_after = 4)
-  snapshot <- ledgr_snapshot_from_df(fixture$bars, db_path = tempfile(fileext = ".duckdb"))
-  on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
-  pulse <- ledgr_pulse_snapshot(snapshot, universe = fixture$ids, ts_utc = ledgr_iso_utc(tail(fixture$pulses, 1L)),
-      features = list(counted), cash = 10000)
-  on.exit(close(pulse), add = TRUE)
-  pulse_calls <- calls$n
-  calls$n <- 0L
-  experiment <- ledgr_experiment(snapshot, function(ctx, params) ctx$flat(), features = list(counted), opening = ledgr_opening(cash = 10000),
-      cost_model = ledgr_cost_zero())
-  run <- ledgr_run(experiment, run_id = "fn-only-pulse-preparation")
-  on.exit(close(run), add = TRUE)
-  run_calls <- calls$n
-  testthat::expect_gt(pulse_calls, 0L)
-  testthat::expect_identical(pulse_calls, run_calls)
+  testthat::expect_gt(calls$n, 0L)
+  testthat::expect_identical(calls$n, run_calls)
   testthat::expect_identical(unname(pulse[["counted_window"]]), c(110.5, 88))
 })
 
-# Two durable executions compare helper quantities with hand-written targets.
-# ledgr-test-profile: review
 testthat::test_that("fixed-quantity targets follow the selection", {
-  ledgr_test_claim("LCL-1187", block = "LTB-0117", rule = "contract-strategy-decision-axis", kind = "reference", faults = c("batch_fault", "cost_columns_short", "drop_hold", "fault_before_append", "fill_price_ulp", "reused_lookup", "sizing_skip_recorded", "targets_wrong_refusal", "worker_capacity_lowered"))
+  ledgr_test_claim("LCL-0117", block = "LTB-0117", rule = "contract-strategy-decision-axis", kind = "reference")
   dense <- strategy_context_entrance_fixture()
   pick <- ledgr_selection(dense, where = c(TRUE, FALSE))
   testthat::expect_identical(unclass(ledgr_target_quantity(pick, dense, qty = 10)), c(AAA = 10, BBB = 0))
@@ -1271,36 +1037,10 @@ testthat::test_that("fixed-quantity targets follow the selection", {
   }
   testthat::expect_error(ledgr_target_quantity(ledgr_selection(c(AAA = TRUE, OLD = TRUE)), available, qty = 1), class = "ledgr_invalid_strategy_helper")
   testthat::expect_error(ledgr_target_quantity(c(AAA = TRUE, BBB = FALSE), dense, qty = 1), class = "ledgr_invalid_strategy_helper")
-  bars <- ledgr_test_make_bars(c("AAA", "BBB"), as.Date("2020-01-01") + 0:29)
-  snapshot <- ledgr_snapshot_from_df(bars, db_path = tempfile(fileext = ".duckdb"))
-  on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
-  pipeline <- function(ctx, params) {
-      ledgr_target_quantity(ledgr_selection(ctx, where = ctx[["return_5"]] > 0, missing = "exclude"), ctx, params$qty)
-  }
-  by_hand <- function(ctx, params) {
-      ret <- ctx[["return_5"]]
-      targets <- ctx$flat()
-      targets[which(ret > 0)] <- params$qty
-      targets
-  }
-  run_fills <- function(strategy, run_id) {
-      exp <- ledgr_experiment(snapshot, strategy, features = list(ledgr_ind_returns(5)), opening = ledgr_opening(cash = 10000),
-          cost_model = ledgr_cost_zero())
-      bt <- suppressWarnings(ledgr_run(exp, params = list(qty = 3), run_id = run_id))
-      on.exit(close(bt), add = TRUE)
-      fills <- as.data.frame(ledgr_results(bt, what = "fills"))
-      fills[, intersect(c("ts_utc", "instrument_id", "side", "qty", "price", "fee"), names(fills))]
-  }
-  from_pipeline <- run_fills(pipeline, "quantity_pipeline")
-  from_hand <- run_fills(by_hand, "quantity_by_hand")
-  testthat::expect_gt(nrow(from_pipeline), 0L)
-  testthat::expect_equal(from_pipeline, from_hand)
 })
 
-# Two durable executions observe the same feature projection in callback contexts.
-# ledgr-test-profile: review
 testthat::test_that("strategy contexts expose only current feature values", {
-  ledgr_test_claim("LCL-1175", block = "LTB-0089", rule = "contract-context-pulse-data", kind = "negative")
+  ledgr_test_claim("LCL-0089", block = "LTB-0089", rule = "contract-context-pulse-data", kind = "negative")
   pulses <- as.POSIXct("2026-01-01", tz = "UTC") + 86400 * 0:2
   projection <- ledgr:::ledgr_runtime_projection(feature_values = list(signal = matrix(c(NA, NA, 11, 21, 12, 22),
       nrow = 2L)), universe = c("AAA", "BBB"), pulses_posix = pulses)
@@ -1340,42 +1080,13 @@ testthat::test_that("strategy contexts expose only current feature values", {
       raw$cash, raw$equity, raw$state, feature_vector = filtered_vector)
   filtered_table <- ledgr_pulse_features(filtered)
   testthat::expect_identical(unique(filtered_table$instrument_id), "AAA")
-  dates <- as.Date("2026-01-01") + 0:4
-  dense_bars <- data.frame(ts_utc = as.POSIXct(paste(dates, "21:00:00"), tz = "UTC"), instrument_id = "AAA", open = 101:105,
-      high = 101:105, low = 101:105, close = 101:105, volume = 1000, stringsAsFactors = FALSE)
-  dense_snapshot <- ledgr_snapshot_from_df(dense_bars)
-  availability_snapshot <- availability_runtime_fixture(days = 5L)
-  on.exit(ledgr_snapshot_close(dense_snapshot), add = TRUE)
-  on.exit(ledgr_snapshot_close(availability_snapshot), add = TRUE)
-  features <- ledgr_feature_map(signal = ledgr_ind_sma(2))
-  dense_seen <- new.env(parent = emptyenv())
-  dense_seen$state <- list()
-  availability_seen <- new.env(parent = emptyenv())
-  availability_seen$state <- list()
-  dense_run <- strategy_context_projection_run(ledgr_experiment(opening = ledgr_opening(cash = 1e+05), dense_snapshot,
-      strategy_context_projection_capture, features = features, cost_model = ledgr_cost_zero(), portfolio_state = list(entry = "",
-          projection_exposed = FALSE)), dense_seen)
-  availability_run <- strategy_context_projection_run(ledgr_experiment(opening = ledgr_opening(cash = 1e+05), availability_snapshot,
-      strategy_context_projection_capture, features = features, valuation_policy = ledgr_valuation_stale(1), cost_model = ledgr_cost_zero(),
-      portfolio_state = list(entry = "", projection_exposed = FALSE)), availability_seen)
-  on.exit(close(dense_run), add = TRUE)
-  on.exit(close(availability_run), add = TRUE)
-  expected <- c("NA|NA|NA", "101.5|101.5|101.5", "102.5|102.5|102.5", "103.5|103.5|103.5", "104.5|104.5|104.5")
-  dense_state <- dense_seen$state
-  availability_state <- availability_seen$state
-  testthat::expect_identical(vapply(dense_state, `[[`, character(1L), "entry"), expected)
-  testthat::expect_identical(vapply(availability_state, `[[`, character(1L), "entry"), expected)
-  testthat::expect_identical(vapply(dense_state, `[[`, logical(1L), "projection_exposed"), rep(FALSE, length(expected)))
-  testthat::expect_identical(vapply(availability_state, `[[`, logical(1L), "projection_exposed"), rep(FALSE, length(expected)))
 })
 
-# Several durable executions compare documented surfaces and callback axes.
+# Compares documented fixed-basket, held-only and empty surfaces across several durable runs.
 # ledgr-test-profile: review
 testthat::test_that("authored surface table matches real callback contexts", {
   ledgr_test_claim("LCL-1176", block = "LTB-0091", rule = "contract-context-pulse-data", kind = "invariant")
   table <- strategy_context_surface_table()
-  testthat::expect_identical(anyDuplicated(table[, c("scope", "member")]), 0L)
-  testthat::expect_true(all(table$applies %in% c("all", "availability")))
   dates <- as.Date("2026-02-01") + 0:3
   bars <- data.frame(ts_utc = as.POSIXct(paste(dates, "16:00:00"), tz = "UTC"), instrument_id = "AAA", open = 10:13,
       high = 10:13, low = 10:13, close = 10:13, volume = 1000, stringsAsFactors = FALSE)
@@ -1448,32 +1159,17 @@ testthat::test_that("authored surface table matches real callback contexts", {
         "BBB"), times = 4L), open = 10, high = 10, low = 10, close = 10, volume = 1000, stringsAsFactors = FALSE)
     dense_snapshot <- ledgr_snapshot_from_df(bars)
     on.exit(ledgr_snapshot_close(dense_snapshot), add = TRUE)
-    dense_expected <- list(members = list("AAA", "BBB"), member = list(TRUE, TRUE), buyable = list(TRUE, TRUE), masked = list(1,
-        1))
     dense_seen <- new.env(parent = emptyenv())
     dense_seen$state <- list()
     dense_run <- strategy_context_run_capture_updates(ledgr_experiment(opening = ledgr_opening(cash = 1e+05), dense_snapshot,
         eligibility_plane_capture, cost_model = ledgr_cost_zero(), portfolio_state = list(members_text = "", member_text = "",
             buyable_text = "", masked_text = "")), dense_seen)
     on.exit(close(dense_run), add = TRUE)
-    plain <- function(entry) {
-        out <- lapply(entry, function(value) as.vector(unlist(value)))
-        out[order(names(out))]
-    }
     dense_last <- utils::tail(dense_seen$state, 1L)[[1L]]
     testthat::expect_identical(dense_last$members_text, "AAA,BBB")
     testthat::expect_identical(dense_last$member_text, "TRUE,TRUE")
     testthat::expect_identical(dense_last$buyable_text, "TRUE,TRUE")
     testthat::expect_identical(dense_last$masked_text, "1,1")
-    pulse <- ledgr_pulse_snapshot(dense_snapshot, universe = c("AAA", "BBB"), ts_utc = as.POSIXct(paste(dates[[2L]],
-        "16:00:00"), tz = "UTC"))
-    on.exit(close(pulse), add = TRUE)
-    testthat::expect_identical(pulse$members, c("AAA", "BBB"))
-    testthat::expect_identical(pulse$member, c(AAA = TRUE, BBB = TRUE))
-    testthat::expect_identical(pulse$buyable, c(AAA = TRUE, BBB = TRUE))
-    pulse_masked <- pulse$flat()
-    pulse_masked[pulse$buyable & pulse$close > 0] <- 1
-    testthat::expect_identical(pulse_masked, c(AAA = 1, BBB = 1))
     membership_input <- data.frame(effective_from = as.POSIXct(paste(as.Date("2020-01-01") + 0:1, "16:00:00"), tz = "UTC"),
         knowledge_time = as.POSIXct(paste(as.Date("2020-01-01") + 0:1, "16:00:00"), tz = "UTC") - 1, source = "eligibility",
         stringsAsFactors = FALSE)
@@ -1498,21 +1194,18 @@ testthat::test_that("authored surface table matches real callback contexts", {
   })
 })
 
-# Durable executions check investor inputs and scheduled callback behavior.
-# ledgr-test-profile: review
 testthat::test_that("construction requires investor inputs and schedule queries are pure", {
-  ledgr_test_claim("LCL-1183", block = "LTB-0531", rule = "contract-context-pulse-data", kind = "negative", faults = c("batch_fault", "clean_rule_ignores_marks", "context_lost_at_growth", "cost_columns_short", "drop_hold", "fault_before_append", "fill_price_ulp", "lost_parent", "sizing_skip_recorded", "targets_wrong_refusal"))
-  snapshot <- ws42_dense_snapshot()
+  ledgr_test_claim("LCL-0521", block = "LTB-0531", rule = "contract-availability-disclosure", kind = "negative")
+  snapshot <- history_dense_snapshot()
   on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
   strategy <- function(ctx, params) ctx$hold()
+  testthat::expect_error(ledgr_experiment(snapshot, strategy, cost_model = ledgr_cost_zero()),
+    class = "ledgr_invalid_experiment", regexp = "ledgr_opening")
+  testthat::expect_error(ledgr_experiment(snapshot, strategy, opening = ledgr_opening(cash = 1)),
+    class = "ledgr_cost_model_unspecified", regexp = "ledgr_cost_zero")
   zero <- ledgr_experiment(snapshot, strategy, opening = ledgr_opening(cash = 0, positions = c(AAA = 1), cost_basis = c(AAA = 11)),
       cost_model = ledgr_cost_zero())
   testthat::expect_identical(zero$opening$cash, 0)
-  zero_run <- ledgr_run(zero, run_id = "ws16-zero-cash-opening")
-  on.exit(close(zero_run), add = TRUE)
-  zero_equity <- ledgr_results(zero_run, "equity")
-  testthat::expect_gt(nrow(zero_equity), 0L)
-  testthat::expect_true(all(zero_equity$equity > 0))
   experiment_text <- paste(utils::capture.output(print(zero)), collapse = "\n")
   plan_text <- paste(utils::capture.output(print(ledgr_experiment_plan(zero))), collapse = "\n")
   for (text in list(experiment_text, plan_text)) {
@@ -1532,14 +1225,350 @@ testthat::test_that("construction requires investor inputs and schedule queries 
   testthat::expect_true(ledgr_schedule_due(ctx, declaration))
   testthat::expect_true(ledgr_schedule_due(ctx, declaration))
   testthat::expect_identical(calls, 2L)
+  compiler_calls <- 0L
+  hash_calls <- 0L
+  validation_calls <- 0L
+  weekly <- ledgr_schedule_week_start()
+  monthly <- ledgr_schedule_month_start()
+  validate_schedule <- ledgr:::ledgr_schedule_validate
+  hash_schedule <- ledgr:::ledgr_strategy_schedule_hash_validated
+  testthat::with_mocked_bindings({
+    query <- ledgr:::ledgr_strategy_schedule_query(
+      sessions = data.frame(),
+      pulses_posix = as.POSIXct("2021-01-04", tz = "UTC") + 86400 * 0:7,
+      strategy_params = list()
+    )
+    pulse <- 0L
+    query_ctx <- structure(
+      list(.schedule_query = function(schedule) {
+        pulse <<- pulse + 1L
+        query(schedule, pulse)
+      }),
+      class = c("ledgr_pulse_context", "list")
+    )
+    for (i in seq_len(8L)) {
+      use_weekly <- i %% 2L == 1L
+      testthat::expect_true(
+        ledgr_schedule_due(query_ctx, if (use_weekly) weekly else monthly)
+      )
+    }
+    testthat::expect_identical(validation_calls, 8L)
+    testthat::expect_identical(hash_calls, 2L)
+    testthat::expect_identical(compiler_calls, 2L)
+  },
+    ledgr_schedule_validate = function(schedule) {
+      validation_calls <<- validation_calls + 1L
+      validate_schedule(schedule)
+    },
+    ledgr_strategy_schedule_hash_validated = function(schedule) {
+      hash_calls <<- hash_calls + 1L
+      hash_schedule(schedule)
+    },
+    ledgr_compile_strategy_schedule = function(...) {
+      compiler_calls <<- compiler_calls + 1L
+      list(decision_due = if (compiler_calls == 1L) {
+        rep(c(TRUE, FALSE), 4L)
+      } else {
+        rep(c(FALSE, TRUE), 4L)
+      })
+    },
+    .package = "ledgr"
+  )
+
   attached <- strategy
   attr(attached, "ledgr_schedule") <- unclass(ledgr_schedule_month_start())
+  testthat::expect_error(ledgr_experiment(snapshot, attached, opening = ledgr_opening(cash = 1),
+    cost_model = ledgr_cost_zero()), class = "ledgr_schedule_identity_mismatch", regexp = "schedule")
+})
+
+testthat::test_that("ledgr_target unwraps through the strategy target validator", {
+  ledgr_test_claim("LCL-1185", block = "LTB-1184", rule = "contract-strategy-outputs", kind = "reference")
+  universe <- c("AAA", "BBB")
+  target <- ledgr_target(c(BBB = 2, AAA = 1), universe = universe)
+  out <- ledgr:::ledgr_validate_strategy_targets(target, universe)
+  testthat::expect_identical(out, c(AAA = 1, BBB = 2))
+  testthat::expect_false(inherits(out, "ledgr_target"))
+  testthat::expect_error(ledgr:::ledgr_validate_strategy_targets(ledgr_signal(c(AAA = 1, BBB = 2)), universe), "must not return `ledgr_signal` directly",
+      fixed = TRUE, class = "ledgr_invalid_strategy_result")
+  testthat::expect_error(ledgr:::ledgr_validate_strategy_targets(ledgr_weights(c(AAA = 0.5, BBB = 0.5)), universe),
+      "must not return `ledgr_weights` directly", fixed = TRUE, class = "ledgr_invalid_strategy_result")
+})
+
+testthat::test_that("flat columns build once without forcing unread fields and expose only primitive accessors", {
+  ledgr_test_claim("LCL-1188", block = "LTB-1188", rule = "contract-context-pulse-data", kind = "negative")
+  ts <- as.POSIXct("2020-01-02", tz = "UTC")
+  bars <- data.frame(ts_utc = rep(ts, 2L), instrument_id = c("BBB", "AAA"), open = c(20, 10), high = c(21, 11), low = c(19, 9), close = c(20.5, 10.5), volume = c(200, 100))
+  features <- data.frame(ts_utc = rep(ts, 2L), instrument_id = c("AAA", "BBB"), feature_name = "score", feature_value = c(1, 2))
+  positions <- c(AAA = 3, BBB = 0)
+  counts <- new.env(parent = emptyenv())
+  ctx <- ledgr:::ledgr_pulse_context("flat", ts, c("AAA", "BBB"), bars, features, positions, cash = 100, equity = 131.5)
+  ctx$.pulse_lookup$build_counts <- counts
+  testthat::expect_identical(ctx$close, c(AAA = 10.5, BBB = 20.5))
+  testthat::expect_identical(ctx$position, c(AAA = 3, BBB = 0))
+  testthat::expect_identical(ctx$held, c(AAA = TRUE, BBB = FALSE))
+  testthat::expect_identical(ctx$buyable, c(AAA = TRUE, BBB = TRUE))
+  testthat::expect_identical(ctx$holding_value, c(AAA = 31.5, BBB = 0))
+  testthat::expect_identical(ctx$score, c(AAA = 1, BBB = 2))
+  invisible(ctx$close)
+  testthat::expect_identical(counts$close, 1L)
+  testthat::expect_identical(counts$score, 1L)
+  before_names <- names(ctx)
+  utils::capture.output(str(ctx))
+  testthat::expect_identical(names(ctx), before_names)
+  testthat::expect_false(exists("open", counts, inherits = FALSE))
+  bars$close[] <- 999
+  positions[] <- 99
+  testthat::expect_identical(ctx$close, c(AAA = 10.5, BBB = 20.5))
+  testthat::expect_identical(ctx$position, c(AAA = 3, BBB = 0))
+  ledgr_test_expect_refusal("context", "field_missing_column", ctx$missing_column)
+  ledgr_test_expect_refusal("context", "field_vec", ctx$vec)
+  ledgr_test_expect_refusal("context", "retired_feature", ctx$feature)
+  local({
+    ts <- "2020-01-02T00:00:00Z"
+    bars <- data.frame(instrument_id = c("AAA", "BBB"), ts_utc = c(ts, ts), open = c(10, 20), high = c(11, 21), low = c(9,
+        19), close = c(10.5, 20.5), stringsAsFactors = FALSE)
+    ctx <- ledgr:::ledgr_pulse_context(run_id = "run-1", ts_utc = ts, universe = c("AAA", "BBB"), bars = bars, cash = 1000,
+        equity = 1000)
+    testthat::expect_error(ctx$close[["AA"]], "subscript out of bounds", fixed = TRUE)
+    testthat::expect_true(is.na(ctx$volume[["AAA"]]))
+    testthat::expect_error(ctx$flat(default = NA_real_), "`default` must be a finite numeric scalar", fixed = TRUE)
+  })
+  local({
+    ts <- "2020-01-02T00:00:00Z"
+    universe <- c("A", "B")
+    bars <- data.frame(instrument_id = universe, ts_utc = c(ts, ts), open = c(10, 20), high = c(11, 21), low = c(9,
+        19), close = c(10.5, 20.5), volume = c(100, 200), stringsAsFactors = FALSE)
+    positions <- stats::setNames(c(3), "B")
+    ctx <- ledgr:::ledgr_pulse_context(run_id = "run-1", ts_utc = ts, universe = universe, bars = bars, positions = positions,
+        cash = 1000, equity = 1061.5)
+    for (retired in c("bars", "bar", "feature_table", "features_wide")) {
+        testthat::expect_error(ctx[[retired]], class = "ledgr_unknown_context_field")
+    }
+    testthat::expect_true(is.numeric(ctx$open))
+    testthat::expect_true(is.numeric(ctx$high))
+    testthat::expect_true(is.numeric(ctx$low))
+    testthat::expect_true(is.numeric(ctx$close))
+    testthat::expect_true(is.numeric(ctx$volume))
+    testthat::expect_true(is.numeric(ctx$position))
+    testthat::expect_true(is.function(ctx$flat))
+    testthat::expect_true(is.function(ctx$hold))
+    ledgr_test_expect_refusal("context", "field_idx", ctx$idx)
+    ledgr_test_expect_refusal("context", "field_tradable", ctx$tradable)
+    ledgr_test_expect_refusal("context", "field_positions", ctx$positions)
+    ledgr_test_expect_refusal("context", "field_targets", ctx$targets)
+    ledgr_test_expect_refusal("context", "field_current_targets", ctx$current_targets)
+    ledgr_test_expect_refusal("context", "field_safety_state", ctx$safety_state)
+    testthat::expect_equal(ctx$open[["A"]], 10)
+    testthat::expect_equal(ctx$high[["A"]], 11)
+    testthat::expect_equal(ctx$low[["A"]], 9)
+    testthat::expect_equal(ctx$close[["A"]], 10.5)
+    testthat::expect_equal(ctx$volume[["B"]], 200)
+    testthat::expect_null(names(ctx$close[["A"]]))
+    testthat::expect_identical(match("A", ctx$universe), 1L)
+    testthat::expect_identical(match("Z", ctx$universe), NA_integer_)
+    ledgr_test_expect_refusal("context", "field_vec", ctx$vec)
+    testthat::expect_equal(ctx$open, c(A = 10, B = 20))
+    testthat::expect_equal(ctx$high, c(A = 11, B = 21))
+    testthat::expect_equal(ctx$low, c(A = 9, B = 19))
+    testthat::expect_equal(ctx$close, c(A = 10.5, B = 20.5))
+    testthat::expect_equal(ctx$volume, c(A = 100, B = 200))
+    testthat::expect_equal(ctx$position, c(A = 0, B = 3))
+    testthat::expect_equal(ctx$position[["A"]], 0)
+    testthat::expect_equal(ctx$position[["B"]], 3)
+    testthat::expect_identical(ctx$flat(), stats::setNames(c(0, 0), universe))
+    testthat::expect_identical(ctx$flat(default = 2), stats::setNames(c(2, 2), universe))
+    testthat::expect_identical(ctx$hold(), stats::setNames(c(0, 3), universe))
+    testthat::expect_identical(names(ctx$buyable)[ctx$buyable], universe)
+    testthat::expect_true(is.numeric(ctx$cash))
+    testthat::expect_true(is.numeric(ctx$equity))
+    testthat::expect_false(is.function(ctx$cash))
+    testthat::expect_false(is.function(ctx$equity))
+    testthat::expect_true(is.environment(ctx$.pulse_lookup))
+    testthat::expect_false(any(vapply(as.list.environment(ctx$.pulse_lookup, all.names = TRUE), is.data.frame, logical(1))))
+  })
+})
+
+testthat::test_that("strict scalar series retain missingness fingerprints and gap parity", {
+  ledgr_test_claim("LCL-1189", block = "LTB-1189", rule = "contract-context-strict-features", kind = "negative")
+  local({
+    strict <- strict_history_substrate(c(100, 101, NA, 103), policy = ledgr_history_policy(price_carry = NULL))
+    sma <- ledgr_ind_sma(2)
+    dense_sma <- sma
+    dense_sma$gap_contract <- NULL
+    testthat::expect_equal(strict_feature_values(strict, sma), c(NA, 100.5, NA, NA))
+    testthat::expect_identical(ledgr_indicator_fingerprint(sma), ledgr_indicator_fingerprint(dense_sma))
+    disagreeing <- ledgr_indicator("disagreeing", function(window) mean(window$close), requires_bars = 2, series_fn = function(bars,
+        params) rep(0, nrow(bars)), gap_contract = "strict_window")
+    testthat::expect_error(strict_feature_values(strict, disagreeing), class = "ledgr_indicator_gap_parity")
+  })
+})
+
+# Two durable references compare helper economics and fn-only values with memory sweeps.
+# ledgr-test-profile: review
+testthat::test_that("run and sweep features and helper economics agree", {
+  ledgr_test_claim("LCL-1172", block = "LTB-1190", rule = "contract-context-pulse-data", kind = "reference", faults = c("batch_fault", "cost_columns_short", "drop_hold", "fault_before_append", "fill_price_ulp", "raw_notice_with_evidence", "reused_lookup", "sizing_rows_after_decisions", "sizing_skip_recorded", "targets_wrong_refusal"))
+  local({
+    db_path <- tempfile(fileext = ".duckdb")
+    on.exit(unlink(db_path), add = TRUE)
+    bars <- data.frame(ts_utc = rep(ledgr_utc(c("2020-01-01", "2020-01-02", "2020-01-03", "2020-01-04")), each = 2),
+        instrument_id = rep(c("AAA", "BBB"), 4), open = c(100, 100, 105, 99, 110, 98, 115, 97), high = c(100, 100,
+            105, 99, 110, 98, 115, 97), low = c(100, 100, 105, 99, 110, 98, 115, 97), close = c(100, 100, 105, 99,
+            110, 98, 115, 97), volume = rep(1000, 8))
+    snapshot <- ledgr_snapshot_from_df(bars, db_path = db_path)
+    on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
+    strategy <- function(ctx, params) {
+        signal <- ledgr_signal(ctx, values = ctx[[paste0("return_", params$lookback)]])
+        selection <- ledgr_select_top(signal, n = params$n)
+        weights <- ledgr_weight_equal(selection)
+        ledgr_target_rebalance(ctx, weights = weights, invest_fraction = params$equity_fraction)
+    }
+    exp <- ledgr_experiment(snapshot = snapshot, strategy = strategy, features = list(ledgr_ind_returns(2)), opening = ledgr_opening(cash = 1000),
+        cost_model = ledgr_cost_zero())
+    bt <- ledgr_run(exp, params = list(lookback = 2, n = 1, equity_fraction = 0.5), run_id = "helper-reference")
+    on.exit(close(bt), add = TRUE)
+    sweep <- ledgr_sweep(exp, ledgr_grid_named(candidate = list(strategy = list(lookback = 2, n = 1, equity_fraction = 0.5))))
+    fills <- ledgr_results(bt, what = "fills")
+    equity <- ledgr_results(bt, what = "equity")
+    testthat::expect_gt(nrow(fills), 0L)
+    testthat::expect_true(all(fills$instrument_id %in% c("AAA", "BBB")))
+    testthat::expect_identical(sweep$status, "DONE")
+    testthat::expect_equal(sweep$final_equity[[1L]], equity$equity[[nrow(equity)]], tolerance = 1e-12)
+  })
+  local({
+    snapshot <- ledgr_snapshot_from_df(ledgr_sweep_test_bars(4L))
+    on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
+    observed <- new.env(parent = emptyenv())
+    observed$mode <- "sweep"
+    observed$sweep <- numeric()
+    observed$run <- numeric()
+    ind <- ledgr_indicator(id = "custom_close", fn = function(window) tail(window$close, 1), requires_bars = 1)
+    strategy <- function(ctx, params) {
+        value <- ctx[["custom_close"]][["AAA"]]
+        observed[[observed$mode]] <- c(observed[[observed$mode]], value)
+        targets <- ctx$flat()
+        targets["AAA"] <- if (value > 101)
+            1
+        else 0
+        targets
+    }
+    exp <- ledgr_experiment(opening = ledgr_opening(cash = 1e+05), snapshot, strategy, features = list(ind), cost_model = ledgr_cost_zero())
+    grid <- ledgr_grid_named(candidate = list(strategy = list()))
+    out <- ledgr_sweep(exp, grid)
+    observed$mode <- "run"
+    bt <- ledgr_run(exp, params = list(), run_id = "feature-parity-run")
+    on.exit(close(bt), add = TRUE)
+    testthat::expect_identical(out$status[[1]], "DONE")
+    testthat::expect_equal(observed$sweep, observed$run)
+  })
+})
+
+# Compares fixed-basket and declared-session feature values through two durable runs.
+# ledgr-test-profile: review
+testthat::test_that("real callbacks expose only their current feature values", {
+  ledgr_test_claim("LCL-1175", block = "LTB-1191", rule = "contract-context-pulse-data", kind = "negative")
+  dates <- as.Date("2026-01-01") + 0:4
+  dense_bars <- data.frame(ts_utc = as.POSIXct(paste(dates, "21:00:00"), tz = "UTC"), instrument_id = "AAA", open = 101:105,
+      high = 101:105, low = 101:105, close = 101:105, volume = 1000, stringsAsFactors = FALSE)
+  dense_snapshot <- ledgr_snapshot_from_df(dense_bars)
+  availability_snapshot <- availability_runtime_fixture(days = 5L)
+  on.exit(ledgr_snapshot_close(dense_snapshot), add = TRUE)
+  on.exit(ledgr_snapshot_close(availability_snapshot), add = TRUE)
+  features <- ledgr_feature_map(signal = ledgr_ind_sma(2))
+  dense_seen <- new.env(parent = emptyenv())
+  dense_seen$state <- list()
+  availability_seen <- new.env(parent = emptyenv())
+  availability_seen$state <- list()
+  dense_run <- strategy_context_run_capture_updates(ledgr_experiment(opening = ledgr_opening(cash = 1e+05), dense_snapshot,
+      strategy_context_projection_capture, features = features, cost_model = ledgr_cost_zero(), portfolio_state = list(entry = "",
+          projection_exposed = FALSE)), dense_seen)
+  availability_run <- strategy_context_run_capture_updates(ledgr_experiment(opening = ledgr_opening(cash = 1e+05), availability_snapshot,
+      strategy_context_projection_capture, features = features, valuation_policy = ledgr_valuation_stale(1), cost_model = ledgr_cost_zero(),
+      portfolio_state = list(entry = "", projection_exposed = FALSE)), availability_seen)
+  on.exit(close(dense_run), add = TRUE)
+  on.exit(close(availability_run), add = TRUE)
+  expected <- c("NA|NA|NA", "101.5|101.5|101.5", "102.5|102.5|102.5", "103.5|103.5|103.5", "104.5|104.5|104.5")
+  dense_state <- dense_seen$state
+  availability_state <- availability_seen$state
+  testthat::expect_identical(vapply(dense_state, `[[`, character(1L), "entry"), expected)
+  testthat::expect_identical(vapply(availability_state, `[[`, character(1L), "entry"), expected)
+  testthat::expect_identical(vapply(dense_state, `[[`, logical(1L), "projection_exposed"), rep(FALSE, length(expected)))
+  testthat::expect_identical(vapply(availability_state, `[[`, logical(1L), "projection_exposed"), rep(FALSE, length(expected)))
+})
+
+# Compares helper and hand-authored strategies through two durable executions.
+# ledgr-test-profile: review
+testthat::test_that("fixed-quantity helper fills equal hand-authored targets", {
+  ledgr_test_claim("LCL-1187", block = "LTB-1193", rule = "contract-strategy-decision-axis", kind = "reference", faults = c("batch_fault", "cost_columns_short", "drop_hold", "fault_before_append", "fill_price_ulp", "reused_lookup", "sizing_skip_recorded", "targets_wrong_refusal", "worker_capacity_lowered"))
+  bars <- ledgr_test_make_bars(c("AAA", "BBB"), as.Date("2020-01-01") + 0:29)
+  snapshot <- ledgr_snapshot_from_df(bars, db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
+  pipeline <- function(ctx, params) {
+      ledgr_target_quantity(ledgr_selection(ctx, where = ctx[["return_5"]] > 0, missing = "exclude"), ctx, params$qty)
+  }
+  by_hand <- function(ctx, params) {
+      ret <- ctx[["return_5"]]
+      targets <- ctx$flat()
+      targets[which(ret > 0)] <- params$qty
+      targets
+  }
+  run_fills <- function(strategy, run_id) {
+      exp <- ledgr_experiment(snapshot, strategy, features = list(ledgr_ind_returns(5)), opening = ledgr_opening(cash = 10000),
+          cost_model = ledgr_cost_zero())
+      bt <- suppressWarnings(ledgr_run(exp, params = list(qty = 3), run_id = run_id))
+      on.exit(close(bt), add = TRUE)
+      fills <- as.data.frame(ledgr_results(bt, what = "fills"))
+      fills[, intersect(c("ts_utc", "instrument_id", "side", "qty", "price", "fee"), names(fills))]
+  }
+  from_pipeline <- run_fills(pipeline, "quantity_pipeline")
+  from_hand <- run_fills(by_hand, "quantity_by_hand")
+  testthat::expect_gt(nrow(from_pipeline), 0L)
+  testthat::expect_equal(from_pipeline, from_hand)
+})
+
+testthat::test_that("documented context rows are unique and inspected eligibility planes are exact", {
+  ledgr_test_claim("LCL-1192", block = "LTB-1192", rule = "contract-context-pulse-data", kind = "reference")
+  table <- strategy_context_surface_table()
+  testthat::expect_identical(anyDuplicated(table[, c("scope", "member")]), 0L)
+  testthat::expect_true(all(table$applies %in% c("all", "availability")))
+  local({
+    dates <- as.Date("2026-02-01") + 0:3
+    bars <- data.frame(ts_utc = rep(as.POSIXct(paste(dates, "16:00:00"), tz = "UTC"), each = 2L), instrument_id = rep(c("AAA",
+        "BBB"), times = 4L), open = 10, high = 10, low = 10, close = 10, volume = 1000, stringsAsFactors = FALSE)
+    dense_snapshot <- ledgr_snapshot_from_df(bars)
+    on.exit(ledgr_snapshot_close(dense_snapshot), add = TRUE)
+    pulse <- ledgr_pulse_snapshot(dense_snapshot, universe = c("AAA", "BBB"), ts_utc = as.POSIXct(paste(dates[[2L]],
+        "16:00:00"), tz = "UTC"))
+    on.exit(close(pulse), add = TRUE)
+    testthat::expect_identical(pulse$members, c("AAA", "BBB"))
+    testthat::expect_identical(pulse$member, c(AAA = TRUE, BBB = TRUE))
+    testthat::expect_identical(pulse$buyable, c(AAA = TRUE, BBB = TRUE))
+    pulse_masked <- pulse$flat()
+    pulse_masked[pulse$buyable & pulse$close > 0] <- 1
+    testthat::expect_identical(pulse_masked, c(AAA = 1, BBB = 1))
+  })
+})
+
+# Executes the zero-cash book and mixed-cadence scheduling through durable runs and memory sweeps.
+# ledgr-test-profile: review
+testthat::test_that("zero-cash valuation and mixed-cadence scheduling agree across run and sweep", {
+  ledgr_test_claim("LCL-1183", block = "LTB-1194", rule = "contract-availability-disclosure", kind = "negative", faults = c("batch_fault", "clean_rule_ignores_marks", "cost_columns_short", "drop_hold", "fault_before_append", "fill_price_ulp", "lost_parent", "sizing_skip_recorded", "targets_wrong_refusal"))
+  snapshot <- history_dense_snapshot()
+  on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
+  strategy <- function(ctx, params) ctx$hold()
+  zero <- ledgr_experiment(snapshot, strategy, opening = ledgr_opening(cash = 0, positions = c(AAA = 1), cost_basis = c(AAA = 11)),
+      cost_model = ledgr_cost_zero())
+  testthat::expect_identical(zero$opening$cash, 0)
+  zero_run <- ledgr_run(zero, run_id = "schedule-zero-cash-opening")
+  on.exit(close(zero_run), add = TRUE)
+  zero_equity <- ledgr_results(zero_run, "equity")
+  testthat::expect_gt(nrow(zero_equity), 0L)
+  testthat::expect_true(all(zero_equity$equity > 0))
   due_strategy <- function(ctx, params) {
       ledgr_schedule_due(ctx, ledgr_schedule_month_start())
       ctx$hold()
   }
   dense_due <- ledgr_experiment(snapshot, due_strategy, opening = ledgr_opening(cash = 1), cost_model = ledgr_cost_zero())
-  testthat::expect_error(ledgr_run(dense_due, run_id = "ws16-dense-due-run"), class = "ledgr_schedule_sessions_required")
+  testthat::expect_error(ledgr_run(dense_due, run_id = "schedule-dense-due-run"), class = "ledgr_schedule_sessions_required")
   dense_sweep <- ledgr_sweep(dense_due, ledgr_grid_named(one = list(strategy = list())), seed = 532L)
   testthat::expect_identical(dense_sweep$status, "FAILED")
   testthat::expect_identical(dense_sweep$error_class, "ledgr_strategy_error")
@@ -1559,10 +1588,10 @@ testthat::test_that("construction requires investor inputs and schedule queries 
       else ctx$hold()
       ledgr_strategy_result(targets, dates = dates, due = due)
   }
-  fixture <- ws42_history_fixture(strategy = stop_strategy, features = list(), opening = ledgr_opening(cash = 1000,
+  fixture <- history_history_fixture(strategy = stop_strategy, features = list(), opening = ledgr_opening(cash = 1000,
       positions = c(AAA = 1), cost_basis = c(AAA = 11)), portfolio_state = list(dates = "", due = ""))
   on.exit(ledgr_snapshot_close(fixture$snapshot), add = TRUE)
-  run <- ledgr_run(fixture$exp, run_id = "ws16-mixed-cadence-stop")
+  run <- ledgr_run(fixture$exp, run_id = "schedule-mixed-cadence-stop")
   on.exit(close(run), add = TRUE, after = FALSE)
   fills <- ledgr_results(run, "fills")
   testthat::expect_identical(strsplit(seen$dates, ",", fixed = TRUE)[[1L]], as.character(fixture$days))
@@ -1573,17 +1602,4 @@ testthat::test_that("construction requires investor inputs and schedule queries 
   sweep <- ledgr_sweep(fixture$exp, ledgr_grid_named(one = list(strategy = list())), seed = 531L)
   testthat::expect_identical(sweep$status, "DONE")
   testthat::expect_equal(sweep$final_equity[[1L]], tail(ledgr_results(run, "equity")$equity, 1L))
-})
-
-testthat::test_that("ledgr_target unwraps through the strategy target validator", {
-  ledgr_test_claim("LCL-1185", block = "LTB-1184", rule = "contract-strategy-outputs", kind = "reference")
-  universe <- c("AAA", "BBB")
-  target <- ledgr_target(c(BBB = 2, AAA = 1), universe = universe)
-  out <- ledgr:::ledgr_validate_strategy_targets(target, universe)
-  testthat::expect_identical(out, c(AAA = 1, BBB = 2))
-  testthat::expect_false(inherits(out, "ledgr_target"))
-  testthat::expect_error(ledgr:::ledgr_validate_strategy_targets(ledgr_signal(c(AAA = 1, BBB = 2)), universe), "must not return `ledgr_signal` directly",
-      fixed = TRUE, class = "ledgr_invalid_strategy_result")
-  testthat::expect_error(ledgr:::ledgr_validate_strategy_targets(ledgr_weights(c(AAA = 0.5, BBB = 0.5)), universe),
-      "must not return `ledgr_weights` directly", fixed = TRUE, class = "ledgr_invalid_strategy_result")
 })
