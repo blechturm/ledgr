@@ -8,14 +8,14 @@
 # lines.
 # Invariant: alias and config identity under declaration order and resolved
 # parameter values.
-# Negative: the classed construction refusals, with the literal message where
-# the refusal names what to change.
+# Negative: the construction refusals, with their literal messages (the pin's
+# record in fixtures/features/refusals.csv where the old block had none).
 #
 # Not tested here: alias-first context reads and explicit-map conflicts
 # (test-context-feature-resolution.R), map inspection views
-# (test-context-inspection.R), feature-map JSON objects (the json topic
-# files), and how sweeps and promotion record feature params (the grid and
-# promotion topic files).
+# (test-context-inspection.R), the alias map a run stores (test-context-inspection.R,
+# LTB-0186), and how sweeps and promotion record feature params
+# (test-promotion-candidate-evidence.R).
 
 testthat::test_that("a feature map carries its aliases, indicators and concrete IDs and materializes like a feature list", {
   ledgr_test_claim("LCL-1700", block = "LTB-1700", rule = "contract-strategy-feature-maps", kind = "reference")
@@ -73,16 +73,17 @@ testthat::test_that("a feature map refuses missing, invalid and colliding aliase
   ledgr_test_claim("LCL-0115", block = "LTB-0115", rule = "contract-strategy-feature-maps", kind = "negative",
                    faults = c("sizing_skip_recorded", "targets_wrong_refusal"))
   sma <- ledgr_ind_sma(2)
-  testthat::expect_error(ledgr_feature_map(), class = "ledgr_invalid_feature_map")
-  testthat::expect_error(ledgr_feature_map(sma), class = "ledgr_invalid_feature_map")
-  testthat::expect_error(do.call(ledgr_feature_map, stats::setNames(list(sma), "")), class = "ledgr_invalid_feature_map")
-  testthat::expect_error(do.call(ledgr_feature_map, stats::setNames(list(sma), NA_character_)),
-                         class = "ledgr_invalid_feature_map")
-  testthat::expect_error(do.call(ledgr_feature_map, stats::setNames(list(sma, ledgr_ind_returns(2)), c("x", "x"))),
-                         "change the bundle prefix", class = "ledgr_invalid_feature_map")
-  testthat::expect_error(do.call(ledgr_feature_map, stats::setNames(list(sma), "not valid")),
-                         class = "ledgr_invalid_feature_map")
-  testthat::expect_error(ledgr_feature_map(sma = "bad"), class = "ledgr_invalid_feature_map")
+  # Class chains and messages recorded on the pin (fixtures/features/refusals.csv).
+  ledgr_test_expect_refusal("features", "map_empty", ledgr_feature_map())
+  ledgr_test_expect_refusal("features", "map_unnamed", ledgr_feature_map(sma))
+  ledgr_test_expect_refusal("features", "map_blank_alias", do.call(ledgr_feature_map, stats::setNames(list(sma), "")))
+  ledgr_test_expect_refusal("features", "map_na_alias",
+                            do.call(ledgr_feature_map, stats::setNames(list(sma), NA_character_)))
+  ledgr_test_expect_refusal("features", "map_repeated_alias",
+    do.call(ledgr_feature_map, stats::setNames(list(sma, ledgr_ind_returns(2)), c("x", "x"))))
+  ledgr_test_expect_refusal("features", "map_invalid_alias",
+                            do.call(ledgr_feature_map, stats::setNames(list(sma), "not valid")))
+  ledgr_test_expect_refusal("features", "map_non_indicator", ledgr_feature_map(sma = "bad"))
   testthat::expect_error(ledgr_feature_map(a = ledgr_ind_sma(2), b = ledgr_ind_sma(2)),
                          "Duplicate feature IDs are not allowed: sma_2", fixed = TRUE,
                          class = "ledgr_duplicate_feature_id")
@@ -95,8 +96,8 @@ testthat::test_that("a feature map refuses missing, invalid and colliding aliase
   error <- rlang::catch_cnd(ledgr_feature_map(sma_10 = ledgr_ind_sma(5), sma_5 = ledgr_ind_sma(10)))
   testthat::expect_s3_class(error, "ledgr_invalid_feature_map")
   testthat::expect_identical(conditionMessage(error), expected)
-  testthat::expect_error(ledgr_feature_map(sma_10 = ledgr_ind_sma(ledgr_param("n")), trend = ledgr_ind_sma(10)),
-                         class = "ledgr_invalid_feature_map")
+  ledgr_test_expect_refusal("features", "map_parameterized_collision",
+                            ledgr_feature_map(sma_10 = ledgr_ind_sma(ledgr_param("n")), trend = ledgr_ind_sma(10)))
   own_id <- ledgr_feature_map(sma_5 = ledgr_ind_sma(5), trend = ledgr_ind_sma(10))
   testthat::expect_identical(ledgr_feature_id(own_id), c(sma_5 = "sma_5", trend = "sma_10"))
   local({
@@ -118,7 +119,7 @@ testthat::test_that("a feature map refuses missing, invalid and colliding aliase
   experiment <- ledgr_experiment(snapshot, function(ctx, params) ctx$flat(),
     features = ledgr_feature_map(sma_10 = ledgr_ind_sma(5), candidate = ledgr_ind_sma(ledgr_param("n"))),
     cost_model = ledgr_cost_zero(), opening = ledgr_opening(cash = 100000))
-  testthat::expect_error(ledgr_run(experiment, feature_params = list(n = 10L)), class = "ledgr_invalid_feature_map")
+  ledgr_test_expect_refusal("features", "map_run_collision", ledgr_run(experiment, feature_params = list(n = 10L)))
   grid <- ledgr_grid_cross(features = ledgr_feature_grid(n = c(10L, 20L)), strategy = ledgr_strategy_grid(qty = 1))
   sweep <- ledgr_sweep(experiment, grid)
   testthat::expect_identical(sweep$status, c("FAILED", "DONE"))
@@ -152,17 +153,13 @@ testthat::test_that("a feature map refuses a named bundle entry and duplicate ge
   # Two bundles generating the same IDs name the generated ID and the prefix.
   if (requireNamespace("TTR", quietly = TRUE)) {
     twice <- ledgr_ind_ttr_outputs("BBands", input = "close", outputs = c("dn", "up"), prefix = "same", n = 20)
-    err <- rlang::catch_cnd(do.call(ledgr_feature_map, stats::setNames(list(twice, twice), c("", ""))))
-    testthat::expect_s3_class(err, "ledgr_invalid_feature_map")
-    testthat::expect_match(conditionMessage(err), "generated feature ID", fixed = TRUE)
-    testthat::expect_match(conditionMessage(err), "change the bundle prefix", fixed = TRUE)
+    ledgr_test_expect_refusal("features", "map_bundle_prefix",
+                              do.call(ledgr_feature_map, stats::setNames(list(twice, twice), c("", ""))))
   }
 })
 
 testthat::test_that("a parameterized feature map resolves to concrete IDs only with concrete feature params", {
-  ledgr_test_claim("LCL-1701", block = "LTB-1701", rule = "contract-strategy-feature-maps", kind = "reference",
-                   faults = c("batch_fault", "cost_columns_short", "fault_before_append", "sizing_skip_recorded",
-                              "targets_wrong_refusal"))
+  ledgr_test_claim("LCL-1701", block = "LTB-1738", rule = "contract-strategy-feature-maps", kind = "reference")
   features <- ledgr_feature_map(fast = ledgr_ind_sma(ledgr_param("fast_n")), baseline = ledgr_ind_sma(20))
   testthat::expect_s3_class(features, "ledgr_feature_map")
   testthat::expect_error(ledgr_feature_id(features), class = "ledgr_unresolved_feature_id")
@@ -232,20 +229,17 @@ testthat::test_that("a parameterized feature map resolves to concrete IDs only w
     )
 
     # A bundle flattens to one concrete feature per output in a map, in feature
-    # contracts, in a static or factory experiment and in a precompute payload.
+    # contracts and in a static or factory experiment.
     bundle <- ledgr_ind_ttr_outputs("BBands", input = "close", outputs = c("dn", "up"), n = 20)
     mixed <- ledgr_feature_map(bundle, trend = ledgr_ind_sma(20))
     testthat::expect_identical(unname(ledgr_feature_id(mixed)), c("bbands_dn", "bbands_up", "sma_20"))
     testthat::expect_identical(names(ledgr_feature_id(mixed)), c("bbands_dn", "bbands_up", "trend"))
     testthat::expect_identical(ledgr_feature_contracts(list(bundle))$feature_id, c("bbands_dn", "bbands_up"))
-    bundle_bars <- ledgr_test_make_bars("AAA", as.Date("2020-01-01") + 0:8)
-    bundle_snapshot <- ledgr_snapshot_from_df(bundle_bars, db_path = tempfile(fileext = ".duckdb"))
-    on.exit(ledgr_snapshot_close(bundle_snapshot), add = TRUE)
-    exp_static <- ledgr_experiment(opening = ledgr_opening(cash = 100000), bundle_snapshot, strategy,
+    exp_static <- ledgr_experiment(opening = ledgr_opening(cash = 100000), snapshot, strategy,
                                    features = list(bundle), cost_model = ledgr_cost_zero())
     testthat::expect_identical(ledgr_feature_id(ledgr:::ledgr_experiment_materialize_features(exp_static, list())),
                                c("bbands_dn", "bbands_up"))
-    exp_factory <- ledgr_experiment(opening = ledgr_opening(cash = 100000), bundle_snapshot, strategy,
+    exp_factory <- ledgr_experiment(opening = ledgr_opening(cash = 100000), snapshot, strategy,
       features = function(params) ledgr_ind_ttr_outputs("BBands", input = "close", outputs = params$outputs, n = 20),
       cost_model = ledgr_cost_zero())
     candidates <- ledgr:::ledgr_resolve_feature_candidates(
@@ -253,37 +247,50 @@ testthat::test_that("a parameterized feature map resolves to concrete IDs only w
     )
     testthat::expect_identical(candidates$candidate_features$feature_ids[[1]], c("bbands_dn", "bbands_up"))
     testthat::expect_match(candidates$candidate_features$feature_set_hash[[1]], "^[0-9a-f]{64}$")
-    small <- ledgr_ind_ttr_outputs("BBands", input = "close", outputs = c("dn", "up"), n = 5)
-    precomputed <- ledgr_precompute_features(
-      ledgr_experiment(opening = ledgr_opening(cash = 100000), snapshot = bundle_snapshot, strategy = strategy,
-                       universe = "AAA", features = list(small), cost_model = ledgr_cost_zero()),
-      ledgr_grid_named(a = list(strategy = list(qty = 1)))
-    )
-    testthat::expect_equal(sort(names(precomputed$projection$feature_values)), sort(unname(ledgr_feature_id(small))))
-    testthat::expect_equal(sort(precomputed$feature_union$feature_id), sort(unname(ledgr_feature_id(small))))
-
-    # A sweep over a parameterized bundle resolves each candidate's outputs to
-    # their aliases and records them in its provenance.
-    sweep_exp <- ledgr_experiment(opening = ledgr_opening(cash = 100000), snapshot = bundle_snapshot,
-      strategy = function(ctx, params) {
-        targets <- ctx$flat()
-        x <- c(bbands_up = ctx$bbands_up[["AAA"]], bbands_dn = ctx$bbands_dn[["AAA"]])
-        if (ledgr_passed_warmup(x) && x[["bbands_up"]] > x[["bbands_dn"]]) targets["AAA"] <- params$qty
-        targets
-      },
-      features = ledgr_feature_map(
-        ledgr_ind_ttr_outputs("BBands", input = "close", outputs = c("dn", "up"), n = ledgr_param("bb_n"))
-      ),
-      cost_model = ledgr_cost_zero())
-    out <- ledgr_sweep(sweep_exp, ledgr_grid_cross(features = ledgr_feature_grid(bb_n = c(5L, 8L)),
-                                                   strategy = ledgr_strategy_grid(qty = 1)))
-    swept <- attr(out, "candidate_features")
-    testthat::expect_true(all(out$status == "DONE"))
-    testthat::expect_identical(out$feature_params[[1]], list(bb_n = 5L))
-    testthat::expect_true(all(c("bbands_dn", "bbands_up") %in% names(swept$alias_map[[1]])))
-    testthat::expect_false(identical(swept$feature_ids[[1]], swept$feature_ids[[2]]))
-    testthat::expect_match(out$provenance[[1]]$alias_map_json, "bbands_dn", fixed = TRUE)
   }
+})
+
+# Builds a durable run its merges brought in; review profile by maintainer decision (2026-12-02).
+# ledgr-test-profile: review
+testthat::test_that("a TTR bundle flattens in a precompute payload, and a parameterized bundle sweep resolves each candidate", {
+  ledgr_test_claim("LCL-1738", block = "LTB-1701", rule = "contract-strategy-feature-maps", kind = "reference",
+                   faults = c("batch_fault", "cost_columns_short", "fault_before_append", "sizing_skip_recorded",
+                              "targets_wrong_refusal"))
+  testthat::skip_if_not_installed("TTR")
+  strategy <- function(ctx, params) ctx$flat()
+  bundle_bars <- ledgr_test_make_bars("AAA", as.Date("2020-01-01") + 0:8)
+  bundle_snapshot <- ledgr_snapshot_from_df(bundle_bars, db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr_snapshot_close(bundle_snapshot), add = TRUE)
+  small <- ledgr_ind_ttr_outputs("BBands", input = "close", outputs = c("dn", "up"), n = 5)
+  precomputed <- ledgr_precompute_features(
+    ledgr_experiment(opening = ledgr_opening(cash = 100000), snapshot = bundle_snapshot, strategy = strategy,
+                     universe = "AAA", features = list(small), cost_model = ledgr_cost_zero()),
+    ledgr_grid_named(a = list(strategy = list(qty = 1)))
+  )
+  testthat::expect_equal(sort(names(precomputed$projection$feature_values)), sort(unname(ledgr_feature_id(small))))
+  testthat::expect_equal(sort(precomputed$feature_union$feature_id), sort(unname(ledgr_feature_id(small))))
+
+  # A sweep over a parameterized bundle resolves each candidate's outputs to
+  # their aliases and records them in its provenance.
+  sweep_exp <- ledgr_experiment(opening = ledgr_opening(cash = 100000), snapshot = bundle_snapshot,
+    strategy = function(ctx, params) {
+      targets <- ctx$flat()
+      x <- c(bbands_up = ctx$bbands_up[["AAA"]], bbands_dn = ctx$bbands_dn[["AAA"]])
+      if (ledgr_passed_warmup(x) && x[["bbands_up"]] > x[["bbands_dn"]]) targets["AAA"] <- params$qty
+      targets
+    },
+    features = ledgr_feature_map(
+      ledgr_ind_ttr_outputs("BBands", input = "close", outputs = c("dn", "up"), n = ledgr_param("bb_n"))
+    ),
+    cost_model = ledgr_cost_zero())
+  out <- ledgr_sweep(sweep_exp, ledgr_grid_cross(features = ledgr_feature_grid(bb_n = c(5L, 8L)),
+                                                 strategy = ledgr_strategy_grid(qty = 1)))
+  swept <- attr(out, "candidate_features")
+  testthat::expect_true(all(out$status == "DONE"))
+  testthat::expect_identical(out$feature_params[[1]], list(bb_n = 5L))
+  testthat::expect_true(all(c("bbands_dn", "bbands_up") %in% names(swept$alias_map[[1]])))
+  testthat::expect_false(identical(swept$feature_ids[[1]], swept$feature_ids[[2]]))
+  testthat::expect_match(out$provenance[[1]]$alias_map_json, "bbands_dn", fixed = TRUE)
 })
 
 testthat::test_that("an experiment copies its feature map at construction, so later edits to the map do not reach it", {
@@ -303,6 +310,7 @@ testthat::test_that("an experiment copies its feature map at construction, so la
   testthat::expect_identical(exp$features$feature_ids, c(signal = "sma_2"))
 })
 
+# Builds a snapshot and runs a sweep; heavy_protocol as before.
 # ledgr-test-profile: heavy_protocol
 testthat::test_that("a feature factory refuses a separate feature grid in sweeps and precompute but runs a strategy grid", {
   ledgr_test_claim("LCL-1703", block = "LTB-1703", rule = "contract-strategy-feature-maps", kind = "negative")
@@ -315,13 +323,12 @@ testthat::test_that("a feature factory refuses a separate feature grid in sweeps
   executable_grid <- ledgr_grid_cross(features = ledgr_feature_grid(n = c(2L, 3L)), strategy = ledgr_strategy_grid(qty = 1))
   strategy_grid <- ledgr_grid_named(short = list(strategy = list(n = 2L, qty = 1)))
 
-  testthat::expect_error(ledgr_sweep(exp, executable_grid),
-                         class = "ledgr_legacy_feature_factory_feature_params_unsupported")
-  testthat::expect_error(ledgr_precompute_features(exp, executable_grid),
-                         class = "ledgr_legacy_feature_factory_feature_params_unsupported")
+  ledgr_test_expect_refusal("features", "factory_grid_sweep", ledgr_sweep(exp, executable_grid))
+  ledgr_test_expect_refusal("features", "factory_grid_precompute", ledgr_precompute_features(exp, executable_grid))
   testthat::expect_s3_class(ledgr_sweep(exp, strategy_grid), "ledgr_sweep_results")
 })
 
+# Builds a snapshot and four configs; heavy_protocol as before.
 # ledgr-test-profile: heavy_protocol
 testthat::test_that("alias identity ignores declaration order and resolved values, which only the feature set hash binds", {
   ledgr_test_claim("LCL-1704", block = "LTB-1704", rule = "contract-execution-identity", kind = "invariant")

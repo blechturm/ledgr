@@ -8,7 +8,8 @@
 # Reference: direct TTR output after normalisation (NaN to NA, warmup rows
 # masked), the rules table and literal IDs.
 # Negative: unsupported functions, inputs, outputs and missing arguments
-# refuse with their classes and the message naming the fix.
+# refuse with the class chain and message the pin recorded
+# (fixtures/features/refusals.csv), each naming the fix.
 #
 # Not tested here: catalogue declarations and hostile-fixture certification
 # (test-context-indicator-computation.R), segment computation of TTR rows
@@ -146,6 +147,7 @@ ttr_first_callable <- function(case, max_n = 80L) {
   NA_integer_
 }
 
+# Needs the optional TTR package; review profile as the disposition decided.
 # ledgr-test-profile: review
 testthat::test_that("ledgr_ind_ttr builds IDs from the rule's ID arguments, then the other scalar arguments, and stores its params", {
   ledgr_test_claim("LCL-1730", block = "LTB-1730", rule = "contract-context-ttr-adapter", kind = "reference")
@@ -170,22 +172,19 @@ testthat::test_that("ledgr_ind_ttr builds IDs from the rule's ID arguments, then
   testthat::expect_identical(explicit$requires_bars, 10L)
 })
 
+# Needs the optional TTR package; review profile as the disposition decided.
 # ledgr-test-profile: review
 testthat::test_that("the TTR constructor refuses missing widths, unlisted functions, unsupported inputs and unknown outputs, naming the fix", {
   ledgr_test_claim("LCL-1731", block = "LTB-1731", rule = "contract-context-ttr-adapter", kind = "negative")
   testthat::skip_if_not_installed("TTR")
-  testthat::expect_error(ledgr_ind_ttr("RSI", input = "close"), "requires explicit `n`", class = "ledgr_invalid_args")
-  testthat::expect_error(ledgr_ind_ttr("BBands", input = "close", output = "up"), "requires explicit `n`",
-                         class = "ledgr_invalid_args")
-  testthat::expect_error(ledgr_ind_ttr("DEMA", input = "close", n = 10), "count the leading NA", class = "ledgr_invalid_args")
-  testthat::expect_error(ledgr_ind_ttr("RSI", input = "hlc", n = 14), "does not support input = \"hlc\"",
-                         class = "ledgr_invalid_args")
-  testthat::expect_error(ledgr_ind_ttr("aroon", input = "hlc", output = "oscillator", n = 20), "does not support input = \"hlc\"",
-                         class = "ledgr_invalid_args")
-  testthat::expect_error(ledgr_ind_ttr("ATR", input = "hlc", n = 20), "Available outputs: tr, atr, trueHigh, trueLow",
-                         class = "ledgr_invalid_args")
-  testthat::expect_error(ledgr_ind_ttr("ATR", input = "hlc", output = "missing", n = 20),
-                         "Available outputs: tr, atr, trueHigh, trueLow", class = "ledgr_invalid_args")
+  # Class chains and messages recorded on the pin (fixtures/features/refusals.csv).
+  ledgr_test_expect_refusal("features", "ttr_rsi_without_n", ledgr_ind_ttr("RSI", input = "close"))
+  ledgr_test_expect_refusal("features", "ttr_bbands_without_n", ledgr_ind_ttr("BBands", input = "close", output = "up"))
+  ledgr_test_expect_refusal("features", "ttr_unlisted_dema", ledgr_ind_ttr("DEMA", input = "close", n = 10))
+  ledgr_test_expect_refusal("features", "ttr_rsi_hlc", ledgr_ind_ttr("RSI", input = "hlc", n = 14))
+  ledgr_test_expect_refusal("features", "ttr_aroon_hlc", ledgr_ind_ttr("aroon", input = "hlc", output = "oscillator", n = 20))
+  ledgr_test_expect_refusal("features", "ttr_atr_without_output", ledgr_ind_ttr("ATR", input = "hlc", n = 20))
+  ledgr_test_expect_refusal("features", "ttr_atr_unknown_output", ledgr_ind_ttr("ATR", input = "hlc", output = "missing", n = 20))
 })
 
 testthat::test_that("warmup inference gives every listed rule its catalogue width, and the rules table has its documented columns", {
@@ -206,16 +205,19 @@ testthat::test_that("warmup inference gives every listed rule its catalogue widt
   }
 })
 
-# Every rule and output against direct TTR on an 80-row series.
-# ledgr-test-profile: review
-testthat::test_that("ledgr's TTR values equal direct TTR output for every listed rule, every documented output and both MACD percent forms", {
-  ledgr_test_claim("LCL-1733", block = "LTB-1733", rule = "contract-context-ttr-adapter", kind = "reference")
-  # The input mappings are TTR's column names.
+testthat::test_that("TTR input mappings build TTR's own column names", {
+  ledgr_test_claim("LCL-1742", block = "LTB-1742", rule = "contract-context-ttr-adapter", kind = "reference")
   shapes <- data.frame(open = 1:3, high = 2:4, low = 0:2, close = 1:3, volume = 10:12)
   testthat::expect_identical(colnames(ledgr:::ledgr_ttr_build_input(shapes, "hl")), c("High", "Low"))
   testthat::expect_identical(colnames(ledgr:::ledgr_ttr_build_input(shapes, "hlc")), c("High", "Low", "Close"))
   testthat::expect_identical(colnames(ledgr:::ledgr_ttr_build_input(shapes, "ohlc")), c("Open", "High", "Low", "Close"))
   testthat::expect_identical(colnames(ledgr:::ledgr_ttr_build_input(shapes, "hlcv")), c("High", "Low", "Close", "Volume"))
+})
+
+# Every rule and output against direct TTR on an 80-row series.
+# ledgr-test-profile: review
+testthat::test_that("ledgr's TTR values equal direct TTR output for every listed rule, every documented output and both MACD percent forms", {
+  ledgr_test_claim("LCL-1733", block = "LTB-1733", rule = "contract-context-ttr-adapter", kind = "reference")
   testthat::skip_if_not_installed("TTR")
 
   # The cases cover every listed rule and every documented output.
@@ -251,6 +253,7 @@ testthat::test_that("ledgr's TTR values equal direct TTR output for every listed
   }
 })
 
+# Needs the optional TTR package and computes eleven cases at three sample lengths.
 # ledgr-test-profile: review
 testthat::test_that("a supported TTR indicator returns aligned warmup NA on a short sample instead of a TTR error", {
   ledgr_test_claim("LCL-1734", block = "LTB-1734", rule = "contract-context-ttr-adapter", kind = "reference")
@@ -279,6 +282,7 @@ testthat::test_that("a supported TTR indicator returns aligned warmup NA on a sh
   }
 })
 
+# Needs the optional TTR package; review profile as the disposition decided.
 # ledgr-test-profile: review
 testthat::test_that("a TTR output bundle materializes one ordinary indicator per selected output under stable names", {
   ledgr_test_claim("LCL-1735", block = "LTB-1735", rule = "contract-context-ttr-adapter", kind = "reference")

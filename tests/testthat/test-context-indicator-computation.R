@@ -8,8 +8,9 @@
 # feature values and the recorded rule-4 feature and config hashes.
 # Invariant: fingerprints equal for equal definitions and different for any
 # changed calculation-affecting input.
-# Negative: invalid definitions, declarations, captures and outputs refuse
-# with their classes.
+# Negative: invalid definitions, captures and identity inputs refuse with the
+# class chain and message the pin recorded (fixtures/features/refusals.csv);
+# invalid declarations and outputs refuse with their classes.
 #
 # Not tested here: values over gaps, carry and lifetime facts and the
 # certification of built-ins (test-context-strict-features.R), the sampled
@@ -63,64 +64,57 @@ testthat::test_that("an indicator definition refuses invalid IDs, functions, wid
                                   params = list(n = 2, label = "stable"))
   testthat::expect_s3_class(good, "ledgr_indicator")
   testthat::expect_identical(good$stable_after, good$requires_bars)
-  testthat::expect_error(
+  # Class chains and messages recorded on the pin (fixtures/features/refusals.csv).
+  ledgr_test_expect_refusal("features", "indicator_time_param",
     ledgr:::ledgr_indicator(id = "bad_indicator", fn = function(window) mean(window$close), requires_bars = 2L,
-                            params = list(loaded_at = Sys.time())),
-    class = "ledgr_invalid_args"
-  )
-  testthat::expect_error(
+                            params = list(loaded_at = Sys.time())))
+  ledgr_test_expect_refusal("features", "indicator_stable_after",
     ledgr:::ledgr_indicator(id = "bad_stable", fn = function(window) mean(window$close), requires_bars = 3L,
-                            stable_after = 2L),
-    class = "ledgr_invalid_args"
-  )
-
+                            stable_after = 2L))
   good_fn <- function(window) 1
-  testthat::expect_error(ledgr_indicator("", good_fn, 1), class = "ledgr_invalid_args")
-  testthat::expect_error(ledgr_indicator("x", 1, 1), class = "ledgr_invalid_args")
-  testthat::expect_error(ledgr_indicator("x", good_fn, NA_real_), class = "ledgr_invalid_args")
-  testthat::expect_error(ledgr_indicator("x", good_fn, 0), class = "ledgr_invalid_args")
-  testthat::expect_error(ledgr_indicator("x", good_fn, 1, params = 1), class = "ledgr_invalid_args")
-  testthat::expect_error(ledgr_indicator("x", good_fn, 1, params = list(1)), class = "ledgr_invalid_args")
-  testthat::expect_error(ledgr_indicator("x", function(window) {
+  ledgr_test_expect_refusal("features", "indicator_empty_id", ledgr_indicator("", good_fn, 1))
+  ledgr_test_expect_refusal("features", "indicator_fn_not_function", ledgr_indicator("x", 1, 1))
+  ledgr_test_expect_refusal("features", "indicator_na_width", ledgr_indicator("x", good_fn, NA_real_))
+  ledgr_test_expect_refusal("features", "indicator_zero_width", ledgr_indicator("x", good_fn, 0))
+  ledgr_test_expect_refusal("features", "indicator_params_atomic", ledgr_indicator("x", good_fn, 1, params = 1))
+  ledgr_test_expect_refusal("features", "indicator_params_unnamed", ledgr_indicator("x", good_fn, 1, params = list(1)))
+  ledgr_test_expect_refusal("features", "indicator_superassignment", ledgr_indicator("x", function(window) {
     x <<- 1
     1
-  }, 1), class = "ledgr_invalid_args")
+  }, 1))
 
   # The identity helpers refuse what they cannot hash deterministically.
-  testthat::expect_error(ledgr:::ledgr_static_function_signature(1), class = "ledgr_invalid_args")
+  ledgr_test_expect_refusal("features", "signature_not_function", ledgr:::ledgr_static_function_signature(1))
   sig <- ledgr:::ledgr_static_function_signature(function(x) x + 1)
   testthat::expect_true(all(c("body", "formals", "environment_name") %in% names(sig)))
   testthat::expect_identical(ledgr:::ledgr_stable_payload(factor("a")), "a")
   testthat::expect_identical(names(ledgr:::ledgr_stable_payload(data.frame(a = 1, b = "x"))), c("a", "b"))
-  for (unstable in list(as.Date("2020-01-01"), new.env(), Inf, quote(runif(1)))) {
-    testthat::expect_error(ledgr:::ledgr_stable_payload(unstable), class = "ledgr_config_non_deterministic")
-  }
-  testthat::expect_error(ledgr:::ledgr_function_fingerprint(1), class = "ledgr_invalid_args")
-  testthat::expect_error(ledgr:::ledgr_function_fingerprint(function() Sys.time()),
-                         class = "ledgr_config_non_deterministic")
-  testthat::expect_error(ledgr:::ledgr_indicator_fingerprint(list()), class = "ledgr_invalid_args")
+  ledgr_test_expect_refusal("features", "payload_date", ledgr:::ledgr_stable_payload(as.Date("2020-01-01")))
+  ledgr_test_expect_refusal("features", "payload_environment", ledgr:::ledgr_stable_payload(new.env()))
+  ledgr_test_expect_refusal("features", "payload_infinite", ledgr:::ledgr_stable_payload(Inf))
+  ledgr_test_expect_refusal("features", "payload_call", ledgr:::ledgr_stable_payload(quote(runif(1))))
+  ledgr_test_expect_refusal("features", "function_fingerprint_not_function", ledgr:::ledgr_function_fingerprint(1))
+  ledgr_test_expect_refusal("features", "function_fingerprint_time", ledgr:::ledgr_function_fingerprint(function() Sys.time()))
+  ledgr_test_expect_refusal("features", "indicator_fingerprint_list", ledgr:::ledgr_indicator_fingerprint(list()))
 
-  # The registry refuses malformed registrations and lookups.
-  testthat::expect_error(ledgr_indicator_register(1), class = "ledgr_invalid_args")
-  testthat::expect_error(ledgr_indicator_register(ledgr_ind_sma(2), name = ""), class = "ledgr_invalid_args")
-  testthat::expect_error(ledgr_indicator_register(ledgr_ind_sma(2), name = "coverage_sma_2", overwrite = NA),
-                         class = "ledgr_invalid_args")
-  testthat::expect_error(ledgr_indicator_get(""), class = "ledgr_invalid_args")
+  # The registry refuses malformed registrations and lookups. A missing name's
+  # message lists the session's registry, so only its class is fixed.
+  ledgr_test_expect_refusal("features", "register_not_indicator", ledgr_indicator_register(1))
+  ledgr_test_expect_refusal("features", "register_empty_name", ledgr_indicator_register(ledgr_ind_sma(2), name = ""))
+  ledgr_test_expect_refusal("features", "register_na_overwrite",
+                            ledgr_indicator_register(ledgr_ind_sma(2), name = "coverage_sma_2", overwrite = NA))
+  ledgr_test_expect_refusal("features", "get_empty_name", ledgr_indicator_get(""))
   testthat::expect_error(ledgr_indicator_get("missing_coverage_indicator"), class = "ledgr_invalid_args")
-  testthat::expect_error(ledgr_indicator_list(""), class = "ledgr_invalid_args")
+  ledgr_test_expect_refusal("features", "list_empty_pattern", ledgr_indicator_list(""))
 })
 
 testthat::test_that("the purity scan refuses a non-deterministic call in fn or series_fn", {
   ledgr_test_claim("LCL-1711", block = "LTB-1711", rule = "contract-context-indicator-computation", kind = "negative")
-  testthat::expect_error(
-    ledgr:::ledgr_indicator(id = "bad_fn", fn = function(window) Sys.time(), requires_bars = 1L),
-    class = "ledgr_purity_violation"
-  )
-  testthat::expect_error(
+  ledgr_test_expect_refusal("features", "purity_fn",
+    ledgr:::ledgr_indicator(id = "bad_fn", fn = function(window) Sys.time(), requires_bars = 1L))
+  ledgr_test_expect_refusal("features", "purity_series_fn",
     ledgr:::ledgr_indicator(id = "bad_series_fn", fn = function(window) mean(window$close),
-                            series_fn = function(bars, params) Sys.time(), requires_bars = 1L),
-    class = "ledgr_purity_violation"
-  )
+                            series_fn = function(bars, params) Sys.time(), requires_bars = 1L))
 })
 
 testthat::test_that("parameter references are accepted only in built-in scalar tuning arguments within integer range", {
@@ -245,10 +239,10 @@ testthat::test_that("atomic and list captures are accepted and an environment ca
   environment_indicator <- ledgr_indicator(id = "captured_environment",
                                            fn = function(window) tail(window$close, 1L) * captured_environment$scale,
                                            requires_bars = 1L)
-  testthat::expect_error(ledgr:::ledgr_indicator_fingerprint(environment_indicator),
-                         class = "ledgr_config_non_deterministic")
-  testthat::expect_error(ledgr:::ledgr_feature_def_fingerprint(capture_identity_def(environment_indicator)),
-                         class = "ledgr_config_non_deterministic")
+  ledgr_test_expect_refusal("features", "capture_environment_indicator",
+                            ledgr:::ledgr_indicator_fingerprint(environment_indicator))
+  ledgr_test_expect_refusal("features", "capture_environment_definition",
+                            ledgr:::ledgr_feature_def_fingerprint(capture_identity_def(environment_indicator)))
 })
 
 testthat::test_that("a CSV adapter's identity is its params data_hash, and a CSV label alone authorizes nothing", {
@@ -283,10 +277,8 @@ testthat::test_that("a CSV adapter's identity is its params data_hash, and a CSV
   testthat::expect_error(ledgr:::ledgr_indicator_fingerprint(labelled_only), class = "ledgr_config_non_deterministic")
 })
 
-testthat::test_that("the R adapter wraps a function into an indicator whose value a run reads, and refuses a missing package", {
-  ledgr_test_claim("LCL-1717", block = "LTB-1717", rule = "contract-context-indicator-computation", kind = "reference",
-                   faults = c("batch_fault", "drop_hold", "fault_before_append", "reused_lookup",
-                              "sizing_skip_recorded", "targets_wrong_refusal"))
+testthat::test_that("the R adapter wraps a function into an indicator with that function's value, and refuses a missing package", {
+  ledgr_test_claim("LCL-1717", block = "LTB-1739", rule = "contract-context-indicator-computation", kind = "reference")
   ind <- ledgr:::ledgr_adapter_r(base::mean, id = "mean_close", requires_bars = 3L)
   testthat::expect_s3_class(ind, "ledgr_indicator")
   window <- data.frame(ts_utc = sprintf("2020-01-%02dT00:00:00Z", 1:3), instrument_id = rep("TEST_A", 3),
@@ -295,40 +287,43 @@ testthat::test_that("the R adapter wraps a function into an indicator whose valu
   testthat::expect_equal(ind$fn(window), 2)
   testthat::expect_error(ledgr:::ledgr_adapter_r("NotAPkg::Nope", id = "bad", requires_bars = 1L),
                          class = "ledgr_invalid_args")
-
-  if (requireNamespace("TTR", quietly = TRUE)) {
-    # A package function named by string runs in a durable run; every
-    # instrument's value is finite after warmup.
-    db_path <- tempfile(fileext = ".duckdb")
-    on.exit(unlink(db_path), add = TRUE)
-    snap <- ledgr_snapshot_from_df(ledgr_test_compact_bars(n_pulses = 16L), db_path = db_path)
-    on.exit(ledgr_snapshot_close(snap), add = TRUE)
-    seen <- new.env(parent = emptyenv())
-    ledgr_test_run(
-      snapshot = snap,
-      strategy = function(ctx, params) {
-        values <- ctx[[params$feature]]
-        seen$finite <- is.finite(values)
-        ledgr_strategy_result(ctx$flat(), finite = is.finite(values))
-      },
-      strategy_params = list(feature = "test_ttr_rsi"),
-      universe = c("TEST_A", "TEST_B"),
-      start = "2020-01-01",
-      end = "2020-01-16",
-      features = list(ledgr_adapter_r("TTR::RSI", id = "test_ttr_rsi", requires_bars = 15L, n = 14L)),
-      db_path = db_path,
-      cost_model = ledgr_cost_zero(),
-      asset_state = list(finite = NA)
-    )
-    testthat::expect_setequal(names(seen$finite), c("TEST_A", "TEST_B"))
-    testthat::expect_true(all(seen$finite))
-  }
 })
 
-testthat::test_that("the CSV adapter looks values up by time and instrument, returns typed NA with a warning, and feeds a run", {
-  ledgr_test_claim("LCL-1718", block = "LTB-1718", rule = "contract-context-indicator-computation", kind = "reference",
-                   faults = c("batch_fault", "drop_hold", "fault_before_append", "feat_value_perturbed",
-                              "reused_lookup", "sizing_skip_recorded", "targets_wrong_refusal"))
+# Builds a durable run its merges brought in; review profile by maintainer decision (2026-12-02).
+# ledgr-test-profile: review
+testthat::test_that("a package function named by string through the R adapter feeds a durable run with finite values", {
+  ledgr_test_claim("LCL-1739", block = "LTB-1717", rule = "contract-context-indicator-computation", kind = "reference",
+                   faults = c("batch_fault", "drop_hold", "fault_before_append", "reused_lookup",
+                              "sizing_skip_recorded", "targets_wrong_refusal"))
+  testthat::skip_if_not_installed("TTR")
+  # Every instrument's value is finite after warmup.
+  db_path <- tempfile(fileext = ".duckdb")
+  on.exit(unlink(db_path), add = TRUE)
+  snap <- ledgr_snapshot_from_df(ledgr_test_compact_bars(n_pulses = 16L), db_path = db_path)
+  on.exit(ledgr_snapshot_close(snap), add = TRUE)
+  seen <- new.env(parent = emptyenv())
+  ledgr_test_run(
+    snapshot = snap,
+    strategy = function(ctx, params) {
+      values <- ctx[[params$feature]]
+      seen$finite <- is.finite(values)
+      ledgr_strategy_result(ctx$flat(), finite = is.finite(values))
+    },
+    strategy_params = list(feature = "test_ttr_rsi"),
+    universe = c("TEST_A", "TEST_B"),
+    start = "2020-01-01",
+    end = "2020-01-16",
+    features = list(ledgr_adapter_r("TTR::RSI", id = "test_ttr_rsi", requires_bars = 15L, n = 14L)),
+    db_path = db_path,
+    cost_model = ledgr_cost_zero(),
+    asset_state = list(finite = NA)
+  )
+  testthat::expect_setequal(names(seen$finite), c("TEST_A", "TEST_B"))
+  testthat::expect_true(all(seen$finite))
+})
+
+testthat::test_that("the CSV adapter looks values up by time and instrument and returns typed NA with a warning for a missing key", {
+  ledgr_test_claim("LCL-1718", block = "LTB-1740", rule = "contract-context-indicator-computation", kind = "reference")
   window <- data.frame(ts_utc = "2020-01-02T00:00:00Z", instrument_id = "TEST_A", open = 1, high = 1, low = 1,
                        close = 1, volume = 1, stringsAsFactors = FALSE)
   csv_adapter <- function(signal) {
@@ -346,8 +341,14 @@ testthat::test_that("the CSV adapter looks values up by time and instrument, ret
   testthat::expect_warning(result <- csv_adapter("alpha")$fn(window), "No CSV value")
   testthat::expect_true(is.double(result))
   testthat::expect_true(is.na(result))
+})
 
-  # In a run, the strategy reads the file's value for each instrument.
+# Builds a durable run its merges brought in; review profile by maintainer decision (2026-12-02).
+# ledgr-test-profile: review
+testthat::test_that("a run's strategy reads the CSV adapter's value for each instrument", {
+  ledgr_test_claim("LCL-1740", block = "LTB-1718", rule = "contract-context-indicator-computation", kind = "reference",
+                   faults = c("batch_fault", "drop_hold", "fault_before_append", "feat_value_perturbed",
+                              "reused_lookup", "sizing_skip_recorded", "targets_wrong_refusal"))
   db_path <- tempfile(fileext = ".duckdb")
   csv_path <- tempfile(fileext = ".csv")
   on.exit(unlink(c(db_path, csv_path)), add = TRUE)
@@ -789,7 +790,7 @@ testthat::test_that("rule-4 feature identity binds every calculation-affecting d
   }
 })
 
-# Builds two small availability snapshots for the experiment-level refusal.
+# Builds an availability snapshot for the experiment-level refusal; review profile as the disposition decided.
 # ledgr-test-profile: review
 testthat::test_that("a custom input_carry = excluded declaration never consumes a carried price and enters rule-4 identity", {
   ledgr_test_claim("LCL-0306", block = "LTB-0314", rule = "contract-context-indicator-computation", kind = "reference")
