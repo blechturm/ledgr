@@ -89,8 +89,8 @@ Source: contracts.md: Persistence Contract.
 
 ## LCL-0025 (review; maintainer)
 
-Declared bar price basis prevents distribution double counting before execution. A declared split_adjusted basis appears in ledgr_experiment_plan(), the corporate-action summary and print() of the result; a dense snapshot without a basis runs unchanged (the LDG-3012 refusal of an undeclared basis was superseded by LDG-3013, see LCL-0230) An availability-aware experiment on a snapshot without a declared price basis runs on the split-adjusted share-unit model; the plan, the experiment print, the corporate-action summary and print() of the result label split_adjusted as an assumed default, a declared basis is labeled declared, and identity keeps the undeclared basis
-Source: Equity-settlement synthesis: section 4.
+Declared bar price basis prevents distribution double counting before execution. A declared split_adjusted basis appears in the experiment plan, corporate-action summary and printed result. A fact-free snapshot without a basis runs unchanged. An experiment with declared sessions and no price basis uses split-adjusted share units and labels that basis as an assumed default in the plan, printed experiment and result, and corporate-action summary; identity retains the undeclared input.
+Source: contracts.md#contract-availability-units-and-universe.
 
 - LTB-0031, test-snapshot-point-in-time-facts.R: experiment construction enforces the declared price basis (reference; contract-availability-units-and-universe)
 
@@ -796,7 +796,7 @@ Source: Cut 14 LDG-3027.
 
 ## LCL-0262 (fast; maintainer)
 
-Stored execution records admit only the current identity, policy, sweep, retention, provenance, timing and snapshot-hash rules: validation and resume require the current integer identity rule (6 after Cut 28), causal-history identity and data.snapshot_hash, reopen requires explicit risk and corporate-action identities, missing telemetry is typed and flagged, and missing strategy provenance has its own refusal; Removed fill_model and as_tibble(type =) calls are ordinary unsupported calls, retention accepts only its current schema, metrics require an explicit kernel, and the three compatibility conditions no longer exist
+Stored execution records admit only the current identity, policy, sweep, retention, provenance, timing and snapshot-hash rules: validation and resume require the current integer identity rule (6), causal-history identity and data.snapshot_hash, reopen requires explicit risk and corporate-action identities, missing telemetry is typed and flagged, and missing strategy provenance has its own refusal; Removed fill_model and as_tibble(type =) calls are ordinary unsupported calls, retention accepts only its current schema, metrics require an explicit kernel, and the three compatibility conditions no longer exist
 Source: Cut 14 LDG-3028; pre-CRAN legacy-removal synthesis.
 
 - LTB-0264, test-current-records.R: stored record readers are current-only (reference; contract-execution-identity)
@@ -824,9 +824,10 @@ Source: Cut 12 LDG-2994, audit S2-002; split by LDG-3015.
 
 ## LCL-0247 (review; maintainer)
 
-The production rule-4 encoder reproduces the accepted conformance corpus across insertion order, fetch sizes, threads, block boundaries, Unicode, timestamps, numeric edges, populated Sydney and New York civil-time facts, ignored quarantine columns, mutations and hostile order. Rule-4 identity remains byte-exact, insertion-order independent and derived from all current persisted fact tables Rule-4 snapshot identity is independent of the accepted ts_utc input form Vectorized session construction preserves sealed snapshot identity
-Source: Cut 13 LDG-3019; rfc_snapshot_verification_policy_v0_2_2_synthesis.md.
+The production snapshot encoder reproduces the conformance corpus across insertion order, fetch sizes, threads, block boundaries, Unicode, timestamps, numeric edges, populated Sydney and New York civil-time facts, ignored quarantine columns, mutations and hostile order. Snapshot identity is byte exact and derives from every persisted fact table; mutating any persisted fact table refuses validation, construction and execution. Equivalent timestamp input forms and vectorized session construction preserve sealed snapshot identity.
+Source: contracts.md#contract-snapshot-identity-and-verification.
 
+- LTB-0048, test-snapshot-identity.R: every persisted fact table remains corruption-bound (reference; contract-snapshot-identity-and-verification)
 - LTB-0249, test-snapshot-identity.R: production rule 4 matches the registered corpus (reference; contract-snapshot-identity-and-verification)
 
 ## LCL-0248 (review; maintainer)
@@ -853,7 +854,7 @@ Source: Cut 13 LDG-3020; rfc_snapshot_verification_policy_v0_2_2_synthesis.md.
 ## LCL-0252 (review; maintainer)
 
 A fresh-process-equivalent run, INCOMPLETE run reopen, three-candidate sweep, walk-forward call, fact inspection and derived-state reconstruction each perform one complete snapshot verification, with no verification per candidate or fold; split-mode run, reconstruction and result-reader guards key only the snapshot store. One opened durable run handle validates one unchanged persisted diagnostic coverage/summary and store-file state at most once across every exported result table, point/history explanation, print, summary, metrics, valuation, completion and corporate-action reporting; direct internal reads, in-memory stores and explicit transactions remain cold, while changed or checkpointed state and a fresh or split-store handle still validate and refuse corrupt compact evidence
-Source: Cut 13 LDG-3020; rfc_snapshot_verification_policy_v0_2_2_synthesis.md.
+Source: contracts.md#contract-snapshot-identity-and-verification.
 
 - LTB-0254, test-snapshot-identity.R: outer execution and reader calls verify once (reference; contract-snapshot-identity-and-verification)
 
@@ -1166,7 +1167,7 @@ Source: Cut 16 LDG-3073 (WS45 item 1); optimization coding style shape 6.
 
 - LTB-0352, test-snapshot-point-in-time-facts.R: tied-source conflicts with corrections equal a pairwise ancestry oracle (reference; contract-snapshot-point-in-time-facts)
 
-## LCL-0344 (review; maintainer)
+## LCL-0344 (fast; maintainer)
 
 A fact family edited after construction is refused identically whether or not the bundle holds civil evidence: an edited exact family is refused by bundle validation with or without a civil family beside it, an edited family awaiting civil resolution is refused when bundled, and an edited sessions family is refused before a Date family resolves against it (close review 45 F2)
 Source: Cut 16 LDG-3073 (WS45 item 3); Cut 16 antipattern review finding 13.
@@ -3663,9 +3664,9 @@ Source: contracts.md#contract-json-durable-bytes.
 the reader rejects a bad path and a non-UTF-8 encoding
 Source: contracts.md#contract-snapshot-bar-validation.
 
-- LTB-1402, test-snapshot-bar-validation.R: the reader rejects a bad path and a non-UTF-8 encoding (reference; contract-snapshot-bar-validation)
+- LTB-1402, test-snapshot-bar-validation.R: the reader rejects a bad path and a non-UTF-8 encoding (negative; contract-snapshot-bar-validation)
 
-## LCL-1403 (review; maintainer)
+## LCL-1403 (fast; maintainer)
 
 every persisted instrument text column keeps an all-numeric value verbatim
 Source: contracts.md#contract-snapshot-bar-validation.
@@ -3679,19 +3680,19 @@ Source: contracts.md#contract-snapshot-bar-validation.
 
 - LTB-1404, test-snapshot-bar-validation.R: an empty field is missing and a literal NA is text (reference; contract-snapshot-bar-validation)
 
-## LCL-1405 (review; maintainer)
+## LCL-1405 (fast; maintainer)
 
 each malformed file fails with its recorded class and message
 Source: contracts.md#contract-snapshot-bar-validation.
 
-- LTB-1405, test-snapshot-bar-validation.R: each malformed file fails with its recorded class and message (reference; contract-snapshot-bar-validation)
+- LTB-1405, test-snapshot-bar-validation.R: each malformed file fails with its recorded class and message (negative; contract-snapshot-bar-validation)
 
 ## LCL-1406 (review; maintainer)
 
 a malformed numeric past the type sample still fails, at the reader
 Source: contracts.md#contract-snapshot-bar-validation.
 
-- LTB-1406, test-snapshot-bar-validation.R: a malformed numeric past the type sample still fails, at the reader (reference; contract-snapshot-bar-validation)
+- LTB-1406, test-snapshot-bar-validation.R: a malformed numeric past the type sample still fails, at the reader (negative; contract-snapshot-bar-validation)
 
 ## LCL-1407 (review; maintainer)
 
@@ -3723,31 +3724,10 @@ Source: contracts.md#contract-snapshot-point-in-time-facts.
 
 ## LCL-1411 (fast; maintainer)
 
-Fact preparation preserves the frozen family bytes, identities and bundle hashes. Exact canonical bytes and identities for every registered fact-family clock shape
+Fact preparation preserves canonical bytes, identities and bundle hashes for every registered family clock shape, duplicate outcomes and constructor error precedence. Increasing the row count does not increase row-payload, canonical-JSON or time-token calls, and deduplication never constructs a per-row payload.
 Source: contracts.md#contract-snapshot-point-in-time-facts.
 
-- LTB-0042, test-snapshot-point-in-time-facts.R: Fact preparation preserves the frozen family bytes, identities and bundle hashes (reference; contract-snapshot-point-in-time-facts)
-
-## LCL-1412 (fast; maintainer)
-
-fact deduplication retains exact outcomes
-Source: contracts.md#contract-snapshot-point-in-time-facts.
-
-- LTB-0043, test-snapshot-point-in-time-facts.R: fact deduplication retains exact outcomes (negative; contract-snapshot-point-in-time-facts)
-
-## LCL-1413 (fast; maintainer)
-
-constructors retain validation precedence
-Source: contracts.md#contract-snapshot-point-in-time-facts.
-
-- LTB-0044, test-snapshot-point-in-time-facts.R: constructors retain validation precedence (negative; contract-snapshot-point-in-time-facts)
-
-## LCL-1414 (review; maintainer)
-
-every persisted fact table remains corruption-bound. Fresh and reopened sealed facts retain rule-4 identity and reject persisted timestamp corruption
-Source: contracts.md#contract-snapshot-identity-and-verification.
-
-- LTB-0048, test-snapshot-identity.R: every persisted fact table remains corruption-bound (reference; contract-snapshot-identity-and-verification)
+- LTB-0042, test-snapshot-point-in-time-facts.R: Fact preparation preserves canonical bytes, duplicate outcomes and validation precedence (reference; contract-snapshot-point-in-time-facts)
 
 ## LCL-1415 (fast; maintainer)
 
@@ -3770,30 +3750,30 @@ Source: contracts.md#contract-availability-activation-and-calendar.
 
 - LTB-0224, test-snapshot-point-in-time-facts.R: Every entry point enforces calendar coverage and resolves New York opening dates (reference; contract-availability-activation-and-calendar)
 
-## LCL-1418 (review; maintainer)
+## LCL-1418 (fast; maintainer)
 
-an off-session bar is sealed, recorded and reported, never a pulse. Under quarantine an off-session record sits beside a quarantined row and the acknowledgement counts only the quarantined one; sealed records keep latin1 text as UTF-8 and infinite extra values as strings, both as canonical JSON
+An off-session bar stays sealed, never becomes a declared-session pulse, is recorded with disposition sealed_not_a_pulse, is counted by snapshot info and reported by result summary. The record is outside the snapshot hash and quarantine acknowledgement; exceptional rows preserve latin1 text and infinite values and use one NDJSON write without a per-row serializer.
 Source: contracts.md#contract-snapshot-off-session-bars.
 
 - LTB-0226, test-snapshot-off-session-bars.R: an off-session bar is sealed, recorded and reported, never a pulse (reference; contract-snapshot-off-session-bars)
 
 ## LCL-1419 (review; maintainer)
 
-results name the universe kind and the assumption-backed fact families. A membership rule rests only on its own universe: an assumed second universe in the same snapshot does not label an evidenced one, and its own rule run is labeled
+Valuation summaries and printed result summaries identify membership-rule and fixed-basket universes, name applied assumption-backed families and leave evidenced runs unlabeled. A fixed basket notes membership facts it does not apply. An assumed second universe in the same snapshot does not label an evidenced universe, while a run using that assumed universe is labeled.
 Source: contracts.md#contract-availability-disclosure.
 
 - LTB-0234, test-snapshot-point-in-time-facts.R: results name the universe kind and the assumption-backed fact families (reference; contract-availability-disclosure)
 
 ## LCL-1420 (review; maintainer)
 
-Promotion records every execution identity and warns on each mismatching field. ledgr_promote() warns naming exactly the differing identity for a universe, a valuation-policy, a corporate-action-policy and an opening variant
+Promotion records candidate and promoting identities, stays silent for the same experiment, warns with ledgr_promote_identity_mismatch naming the differing strategy, feature-set, universe, valuation, corporate-action or opening identity, and refuses a non-current promotion record.
 Source: contracts.md#contract-promotion-commit.
 
 - LTB-0235, test-snapshot-identity.R: Promotion records every execution identity and warns on each mismatching field (reference; contract-promotion-commit)
 
 ## LCL-1421 (review; maintainer)
 
-run and session identity bind snapshot content under identity rule 6. A walk-forward session records the current identity rule (6 after Cut 28) in its meta and rerunning identical arguments reuses the same current session
+run and session identity bind snapshot content under identity rule 6. A walk-forward session records the current identity rule (6) in its meta and rerunning identical arguments reuses the same current session
 Source: contracts.md#contract-execution-identity.
 
 - LTB-0236, test-snapshot-identity.R: run and session identity bind snapshot content under identity rule 6 (invariant; contract-execution-identity)
@@ -3819,16 +3799,16 @@ Source: contracts.md#contract-snapshot-bar-validation.
 
 - LTB-1414, test-snapshot-bar-validation.R: ledgr_snapshot_from_df requires chronological bars per instrument (negative; contract-snapshot-bar-validation)
 
-## LCL-1425 (review; maintainer)
+## LCL-1425 (fast; maintainer)
 
 Direct construction infers metadata and runs without rehashing selector bars
 Source: contracts.md#contract-snapshot-open-and-trust.
 
 - LTB-1415, test-snapshot-open-and-trust.R: Direct construction infers metadata and runs without rehashing selector bars (reference; contract-snapshot-open-and-trust)
 
-## LCL-1426 (review; maintainer)
+## LCL-1426 (fast; maintainer)
 
-bars CSV rounds OHLCV to 8 decimals
+Bars CSV rounds OHLCV to eight decimals and refuses a missing required price column.
 Source: contracts.md#contract-snapshot-bar-validation.
 
 - LTB-1416, test-snapshot-bar-validation.R: bars CSV rounds OHLCV to 8 decimals (reference; contract-snapshot-bar-validation)
@@ -3840,7 +3820,7 @@ Source: contracts.md#contract-snapshot-bar-validation.
 
 - LTB-1417, test-snapshot-bar-validation.R: a timestamp without a trailing Z is accepted and normalized (reference; contract-snapshot-bar-validation)
 
-## LCL-1428 (review; maintainer)
+## LCL-1428 (fast; maintainer)
 
 UTF-8 BOM in bars CSV header is tolerated
 Source: contracts.md#contract-snapshot-bar-validation.
@@ -3878,9 +3858,9 @@ Source: contracts.md#contract-snapshot-open-and-trust.
 ## LCL-1433 (fast; maintainer)
 
 snapshot hash timestamp encoding fails closed on invalid input
-Source: contracts.md#contract-snapshot-identity-and-verification.
+Source: contracts.md#contract-snapshot-bar-validation.
 
-- LTB-1423, test-snapshot-identity.R: snapshot hash timestamp encoding fails closed on invalid input (reference; contract-snapshot-identity-and-verification)
+- LTB-1423, test-snapshot-identity.R: snapshot hash timestamp encoding fails closed on invalid input (negative; contract-snapshot-bar-validation)
 
 ## LCL-1434 (fast; maintainer)
 
@@ -3901,7 +3881,7 @@ Source: contracts.md#contract-snapshot-open-and-trust.
 snapshot_load refuses missing and unsealed snapshots
 Source: contracts.md#contract-snapshot-open-and-trust.
 
-- LTB-1426, test-snapshot-open-and-trust.R: snapshot_load refuses missing and unsealed snapshots (reference; contract-snapshot-open-and-trust)
+- LTB-1426, test-snapshot-open-and-trust.R: snapshot_load refuses missing and unsealed snapshots (negative; contract-snapshot-open-and-trust)
 
 ## LCL-1437 (fast; maintainer)
 
@@ -3919,10 +3899,10 @@ Source: contracts.md#contract-snapshot-identity-and-verification.
 
 ## LCL-1439 (review; maintainer)
 
-Invalid bars refuse sealing without publishing a hash or sealed status. No zero or negative open, high, low or close (after rounding to 8 digits) is stored: a fact-bearing ingest reports ohlc_non_positive and refuses or quarantines the row, the seal check refuses one written by any other path, and zero volume with positive prices seals and fills
+Fact-bearing ingest refuses or quarantines prices that are zero, negative or round to zero at eight digits, records ohlc_non_positive and stores no such bar. Zero volume with positive prices seals and fills.
 Source: contracts.md#contract-snapshot-bar-validation.
 
-- LTB-0222, test-snapshot-bar-validation.R: Invalid bars refuse sealing without publishing a hash or sealed status (negative; contract-snapshot-bar-validation)
+- LTB-0222, test-snapshot-bar-validation.R: Fact-bearing ingest refuses non-positive prices and accepts zero volume (negative; contract-snapshot-bar-validation)
 
 ## LCL-1440 (fast; maintainer)
 
@@ -5358,4 +5338,25 @@ ledgr_run() refuses Tier 3 strategies with ledgr_strategy_preflight_error and le
 Source: contracts.md#contract-execution-preflight.
 
 - LTB-1933, test-strategy-reproducibility.R: ledgr_run refuses Tier 3 strategies before writing a run row or calling the strategy, with no force override (negative; contract-execution-preflight)
+
+## LCL-1447 (fast; maintainer)
+
+Invalid OHLC, non-positive prices, subsecond timestamps, missing instruments and empty bars refuse sealing without publishing a hash, sealed time or sealed status; invalid OHLC from CSV refuses ingestion.
+Source: contracts.md#contract-snapshot-bar-validation.
+
+- LTB-1447, test-snapshot-bar-validation.R: Invalid bars refuse sealing without publishing a hash or sealed status (negative; contract-snapshot-bar-validation)
+
+## LCL-1448 (fast; maintainer)
+
+Snapshot identity ignores snapshot IDs, envelope metadata and insertion order, binds bar and instrument values and uses eight-decimal numeric encoding.
+Source: contracts.md#contract-snapshot-identity-and-verification.
+
+- LTB-1448, test-snapshot-identity.R: Snapshot identity excludes envelope fields and binds bar and instrument values (invariant; contract-snapshot-identity-and-verification)
+
+## LCL-1449 (review; maintainer)
+
+Off-session records beside quarantined rows retain their distinct dispositions and counts; sealed exceptional rows preserve latin1 text as UTF-8 and infinite values as strings in canonical JSON.
+Source: contracts.md#contract-snapshot-off-session-bars.
+
+- LTB-1449, test-snapshot-off-session-bars.R: Off-session records beside quarantine preserve exceptional text and numbers (reference; contract-snapshot-off-session-bars)
 

@@ -2,68 +2,18 @@
 # contracts.md#contract-availability-disclosure
 # contracts.md#contract-availability-fact-inspection
 # contracts.md#contract-availability-units-and-universe
-# contracts.md#contract-availability-valuation
 # contracts.md#contract-snapshot-point-in-time-facts
 #
-# Reference: literal values, recorded fixtures and independent arithmetic.
-# Negative: literal refusal witnesses and pin-recorded class/message pairs
-# in fixtures/snapshot-validation/ and fixtures/snapshot-evidence/.
+# Reference: frozen fact bytes, hashes, civil instants and an ancestry oracle.
+# Negative: constructor refusals, including recorded conditions in
+# fixtures/snapshot-evidence/refusals.csv.
 #
 # Not tested here: stored content verification (test-snapshot-identity.R);
 # off-session evidence (test-snapshot-off-session-bars.R);
 # fold postings (test-fold-corporate-actions.R).
 
 
-pit_consistency_days <- function() as.Date("2021-01-04") + c(0:4, 7:11, 14:18)
-
-pit_consistency_stored <- function(con, run_id) {
-  list(
-    equity = DBI::dbGetQuery(
-      con,
-      "SELECT ts_utc, cash, positions_value, equity FROM equity_curve WHERE run_id = ? ORDER BY ts_utc",
-      params = list(run_id)
-    ),
-    completion = DBI::dbGetQuery(
-      con,
-      paste(
-        "SELECT intended_terminal_status, achieved_start_utc, achieved_end_utc,",
-        "last_fully_valued_ts_utc, last_executed_ts_utc, stop_reason FROM run_completion WHERE run_id = ?"
-      ),
-      params = list(run_id)
-    ),
-    ledger = DBI::dbGetQuery(
-      con,
-      paste(
-        "SELECT * EXCLUDE (event_id, run_id)",
-        "FROM ledger_events WHERE run_id = ? ORDER BY event_seq"
-      ),
-      params = list(run_id)
-    ),
-    diagnostics = DBI::dbGetQuery(
-      con,
-      paste(
-        "SELECT diagnostic_seq, ts_utc, instrument_id, stage, outcome, reason_code, reasons,",
-        "quantity, price, position_before, position_after, detail_json",
-        "FROM run_diagnostics WHERE run_id = ? ORDER BY diagnostic_seq"
-      ),
-      params = list(run_id)
-    )
-  )
-}
-
-pit_consistency_ca <- function(subtype, parent, entitlement, effective) {
-  ledgr_facts_equity_corporate_actions(data.frame(
-    fact_id = paste0(parent, "-", subtype), subtype = subtype, parent_instrument_id = parent,
-    entitlement_time = entitlement, effective_time = effective, knowledge_time = entitlement - 86400 * 3,
-    payment_time = effective, complete = TRUE, provenance_tier = "snapshot_bound",
-    gross_cash_per_parent_unit = 1, gross_cash_validated = TRUE,
-    recipient_instrument_id = NA_character_, recipient_identity_validated = FALSE,
-    recipient_quantity_per_parent_unit = NA_real_, recipient_quantity_validated = FALSE,
-    source = "t", stringsAsFactors = FALSE
-  ))
-}
-
-ws45_sessions <- function(dates = as.Date("2021-01-04") + 0:4) {
+fact_clock_sessions <- function(dates = as.Date("2021-01-04") + 0:4) {
   ledgr_facts_sessions(
     data.frame(
       session_date = dates,
@@ -78,9 +28,9 @@ ws45_sessions <- function(dates = as.Date("2021-01-04") + 0:4) {
   )
 }
 
-ws45_utc <- function(x) as.POSIXct(x, tz = "UTC")
+fact_clock_utc <- function(x) as.POSIXct(x, tz = "UTC")
 
-ws45_action <- function(...) {
+fact_clock_action <- function(...) {
   base <- data.frame(
     fact_id = "ca-1",
     subtype = "ordinary_cash_dividend",
@@ -89,7 +39,7 @@ ws45_action <- function(...) {
     provenance_tier = "snapshot_bound",
     gross_cash_per_parent_unit = 1,
     gross_cash_validated = TRUE,
-    source = "ws45",
+    source = "fact_clock",
     stringsAsFactors = FALSE
   )
   extra <- list(...)
@@ -97,11 +47,11 @@ ws45_action <- function(...) {
   base
 }
 
-ws45_action_row <- function(bundle) {
+fact_clock_action_row <- function(bundle) {
   ledgr:::ledgr_facts_family(bundle, "equity_corporate_actions")[[1L]]$rows
 }
 
-ws45_ancestry_oracle <- function(rows) {
+fact_clock_ancestry_oracle <- function(rows) {
   parent <- match(rows$supersedes_fact_id, rows$fact_id)
   n <- nrow(rows)
   out <- matrix(FALSE, n, n)
@@ -117,8 +67,8 @@ ws45_ancestry_oracle <- function(rows) {
   out
 }
 
-ws45_random_forest <- function(acyclic = TRUE) {
-  at <- function(day) ws45_utc("2020-01-01") + day * 86400
+fact_clock_random_forest <- function(acyclic = TRUE) {
+  at <- function(day) fact_clock_utc("2020-01-01") + day * 86400
   n <- sample.int(12L, 1L)
   ids <- sprintf("f%02d", seq_len(n))
   parent <- rep(NA_character_, n)
@@ -137,7 +87,7 @@ ws45_random_forest <- function(acyclic = TRUE) {
   }
   from <- sample(0:9, n, replace = TRUE)
   to <- at(from + sample(1:5, n, replace = TRUE))
-  to[stats::runif(n) < 0.2] <- ws45_utc(NA)
+  to[stats::runif(n) < 0.2] <- fact_clock_utc(NA)
   rows <- data.frame(
     fact_id = ids,
     instrument_id = sample(c("AAA", "BBB"), n, replace = TRUE, prob = c(0.8, 0.2)),
@@ -153,9 +103,9 @@ ws45_random_forest <- function(acyclic = TRUE) {
   rows[sample.int(n), , drop = FALSE]
 }
 
-ws45_unentitled_fixture <- function(subtype, effective, known = NA_integer_) {
+fact_clock_unentitled_fixture <- function(subtype, effective, known = NA_integer_) {
   days <- as.Date("2021-01-04") + c(0:4, 7:9)
-  utc <- function(d) ws45_utc(paste(d, "21:00:00"))
+  utc <- function(d) fact_clock_utc(paste(d, "21:00:00"))
   k <- seq_along(days)
   bars <- rbind(
     data.frame(instrument_id = "AAA", ts_utc = utc(days), close = 10 + k),
@@ -176,10 +126,10 @@ ws45_unentitled_fixture <- function(subtype, effective, known = NA_integer_) {
   action <- data.frame(
     fact_id = "ca-unentitled", subtype = subtype, parent_instrument_id = "BBB",
     effective_time = utc(days[[effective]]),
-    knowledge_time = if (is.na(known)) ws45_utc(NA) else utc(days[[known]]) - 6.5 * 3600,
+    knowledge_time = if (is.na(known)) fact_clock_utc(NA) else utc(days[[known]]) - 6.5 * 3600,
     complete = TRUE, provenance_tier = "snapshot_bound",
     recipient_identity_validated = FALSE, recipient_quantity_validated = FALSE,
-    source = "ws45", stringsAsFactors = FALSE
+    source = "fact_clock", stringsAsFactors = FALSE
   )
   snapshot <- ledgr_snapshot_from_df(
     bars, data.frame(instrument_id = c("AAA", "BBB")),
@@ -422,7 +372,7 @@ testthat::test_that("corporate-action facts validate each sealed field", {
   )
 })
 
-# Several durable executions or the accepted review campaign.
+# Runs declared and assumed price-basis experiments on separate snapshots.
 # ledgr-test-profile: review
 testthat::test_that("experiment construction enforces the declared price basis", {
   ledgr_test_claim("LCL-0025", block = "LTB-0031",
@@ -548,7 +498,7 @@ testthat::test_that("experiment construction enforces the declared price basis",
   })
 
   local({
-  days <- pit_consistency_days()
+  days <- ledgr_test_pit_days()
   at <- function(d) as.POSIXct(paste(d, "21:00:00"), tz = "UTC")
   hold <- function(ctx, params) ctx$hold()
   experiment <- function(snapshot, ...) {
@@ -566,10 +516,10 @@ testthat::test_that("experiment construction enforces the declared price basis",
   })
 })
 
-testthat::test_that("Fact preparation preserves the frozen family bytes, identities and bundle hashes", {
+testthat::test_that("Fact preparation preserves canonical bytes, duplicate outcomes and validation precedence", {
   ledgr_test_claim("LCL-1411", block = "LTB-0042",
     rule = "contract-snapshot-point-in-time-facts", kind = "reference")
-  matrix <- ws14_fact_matrix()
+  matrix <- ledgr_test_fact_matrix()
   expected_hashes <- c(
     membership =
       "89b0466aa60184e5feae775b3752438521f7db098ffd8bb219322bd5f804d635",
@@ -603,9 +553,9 @@ testthat::test_that("Fact preparation preserves the frozen family bytes, identit
     )
   )
 
-  manifest <- ws10_read_oracle_manifest()
-  shapes <- ws10_fact_shapes()
-  bundle <- ws10_fact_bundle()
+  manifest <- ledgr_test_read_oracle_manifest()
+  shapes <- ledgr_test_fact_shapes()
+  bundle <- ledgr_test_fact_bundle()
 
   testthat::expect_identical(nrow(manifest), 20L)
   testthat::expect_setequal(
@@ -631,7 +581,7 @@ testthat::test_that("Fact preparation preserves the frozen family bytes, identit
         ,
         drop = FALSE
       ]
-      expected <- ws10_read_oracle_bytes(record$file[[1L]])
+      expected <- ledgr_test_read_oracle_bytes(record$file[[1L]])
       testthat::expect_identical(actual[[kind]], expected, info = record$artifact_id)
       testthat::expect_identical(
         length(charToRaw(enc2utf8(actual[[kind]]))),
@@ -669,7 +619,7 @@ testthat::test_that("Fact preparation preserves the frozen family bytes, identit
   )))
   testthat::expect_identical(
     bundle_payload,
-    ws10_read_oracle_bytes(bundle_record$file[[1L]])
+    ledgr_test_read_oracle_bytes(bundle_record$file[[1L]])
   )
   testthat::expect_identical(
     bundle$bundle_hash,
@@ -689,12 +639,9 @@ testthat::test_that("Fact preparation preserves the frozen family bytes, identit
   testthat::expect_true(anyNA(
     shapes$equity_corporate_actions$rows$payment_time
   ))
-})
 
-testthat::test_that("fact deduplication retains exact outcomes", {
-  ledgr_test_claim("LCL-1412", block = "LTB-0043",
-    rule = "contract-snapshot-point-in-time-facts", kind = "negative")
-  matrix <- ws14_fact_matrix()
+  local({
+  matrix <- ledgr_test_fact_matrix()
   identity_families <- matrix$families[c(
     "membership",
     "trading_status",
@@ -725,12 +672,45 @@ testthat::test_that("fact deduplication retains exact outcomes", {
     )
     expect_identical(condition$fact_ids, rows$fact_id[[1L]])
   }
-})
 
-testthat::test_that("constructors retain validation precedence", {
-  ledgr_test_claim("LCL-1413", block = "LTB-0044",
-    rule = "contract-snapshot-point-in-time-facts", kind = "negative")
-  stamp <- ws14_utc("2020-01-02 16:00:00")
+  original_row_payload <- ledgr:::ledgr_fact_row_payload
+  original_canonical_json <- ledgr:::canonical_json
+  original_time_token <- ledgr:::ledgr_fact_time_token
+  observe_counts <- function(n) {
+    counts <- c(row_payload = 0L, canonical_json = 0L, time_token = 0L)
+    rows <- ledgr_test_scale_action_rows(n)
+    normalized <- ledgr_facts_equity_corporate_actions(rows)$rows
+    testthat::local_mocked_bindings(
+      ledgr_fact_row_payload = function(...) {
+        counts[["row_payload"]] <<- counts[["row_payload"]] + 1L
+        original_row_payload(...)
+      },
+      canonical_json = function(...) {
+        counts[["canonical_json"]] <<- counts[["canonical_json"]] + 1L
+        original_canonical_json(...)
+      },
+      ledgr_fact_time_token = function(...) {
+        counts[["time_token"]] <<- counts[["time_token"]] + 1L
+        original_time_token(...)
+      },
+      .package = "ledgr"
+    )
+    ledgr:::ledgr_fact_deduplicate(normalized, "equity corporate actions")
+    ledgr:::ledgr_fact_family_hash(
+      "equity_corporate_actions",
+      "equity",
+      normalized,
+      NULL,
+      list(contract = "count_probe")
+    )
+    counts
+  }
+  expect_identical(observe_counts(20L), observe_counts(200L))
+  expect_identical(observe_counts(20L)[["row_payload"]], 0L)
+  })
+
+  local({
+  stamp <- ledgr_test_utc("2020-01-02 16:00:00")
   invalid_interval <- function() {
     data.frame(
       fact_id = c("shared", "shared"),
@@ -820,12 +800,14 @@ testthat::test_that("constructors retain validation precedence", {
     expect_s3_class(condition, case$class)
     expect_identical(condition$message, case$message)
   }
+  })
 })
+
 
 testthat::test_that("constructed fact corruption fails at the exact boundary", {
   ledgr_test_claim("LCL-0150", block = "LTB-0150",
     rule = "contract-snapshot-point-in-time-facts", kind = "negative")
-  base <- ws10_fact_bundle()
+  base <- ledgr_test_fact_bundle()
   family_index <- function(family_name, scope_id = NULL) {
     matches <- vapply(base$families, function(family) {
       identical(family$family, family_name) &&
@@ -878,7 +860,7 @@ testthat::test_that("constructed fact corruption fails at the exact boundary", {
     sessions$rows$knowledge_time[[1L]] + 1
   )
 
-  fractional <- ws14_utc("2020-01-01 16:00:00") + 0.5
+  fractional <- ledgr_test_utc("2020-01-01 16:00:00") + 0.5
   condition <- tryCatch(
     ledgr_facts_membership_intervals(
       data.frame(
@@ -901,14 +883,14 @@ testthat::test_that("constructed fact corruption fails at the exact boundary", {
   )
 })
 
-# Several durable executions or the accepted review campaign.
+# Checks randomized correction forests and durable preparation counters; accepted review profile.
 # ledgr-test-profile: review
 testthat::test_that("Correction lineage matches the ancestry oracle and is constructed once per corrected family", {
   ledgr_test_claim("LCL-0341", block = "LTB-0351",
     rule = "contract-snapshot-point-in-time-facts", kind = "reference")
   withr::local_seed(20261021)
   for (i in seq_len(300L)) {
-    rows <- ws45_random_forest()
+    rows <- fact_clock_random_forest()
     lineage <- ledgr:::ledgr_status_lineage(rows)
     n <- nrow(rows)
     pairs <- expand.grid(a = seq_len(n), d = seq_len(n))
@@ -917,12 +899,12 @@ testthat::test_that("Correction lineage matches the ancestry oracle and is const
       n,
       n
     )
-    testthat::expect_identical(observed, ws45_ancestry_oracle(rows), info = i)
+    testthat::expect_identical(observed, fact_clock_ancestry_oracle(rows), info = i)
     testthat::expect_setequal(lineage$entry, seq_len(n))
   }
   for (i in seq_len(20L)) {
     testthat::expect_error(
-      ledgr:::ledgr_status_lineage(ws45_random_forest(acyclic = FALSE)),
+      ledgr:::ledgr_status_lineage(fact_clock_random_forest(acyclic = FALSE)),
       class = "ledgr_fact_invalid_supersession"
     )
   }
@@ -936,7 +918,7 @@ testthat::test_that("Correction lineage matches the ancestry oracle and is const
   testthat::expect_identical(trivial$entry, 1:3)
   testthat::expect_identical(trivial$exit, 1:3)
 
-  at <- function(day) ws45_utc("2021-01-01") + day * 86400
+  at <- function(day) fact_clock_utc("2021-01-01") + day * 86400
   status <- data.frame(
     instrument_id = "AAA",
     effective_from = at(c(1, 1, 1, 5)),
@@ -967,18 +949,18 @@ testthat::test_that("Correction lineage matches the ancestry oracle and is const
   dated$knowledge_time <- as.Date("2021-01-04") + c(0L, 1L, 2L, 3L)
   family <- ledgr_facts_trading_status(dated)
   testthat::expect_identical(calls, 0L)
-  ledgr_facts(ws45_sessions(), family)
+  ledgr_facts(fact_clock_sessions(), family)
   testthat::expect_identical(calls, 1L)
 })
 
-# Several durable executions or the accepted review campaign.
+# Compares tied-source resolution with a pairwise ancestry oracle; accepted review profile.
 # ledgr-test-profile: review
 testthat::test_that("tied-source conflicts with corrections equal a pairwise ancestry oracle", {
   ledgr_test_claim("LCL-0342", block = "LTB-0352",
     rule = "contract-snapshot-point-in-time-facts", kind = "reference")
   withr::local_seed(20261022)
   oracle <- function(rows) {
-    related <- ws45_ancestry_oracle(rows)
+    related <- fact_clock_ancestry_oracle(rows)
     related <- related | t(related)
     starts <- as.numeric(rows$effective_from)
     ends <- as.numeric(rows$effective_to)
@@ -1000,7 +982,7 @@ testthat::test_that("tied-source conflicts with corrections equal a pairwise anc
   }
   outcomes <- character()
   for (i in seq_len(400L)) {
-    rows <- ws45_random_forest()
+    rows <- fact_clock_random_forest()
     observed <- tryCatch(
       {
         ledgr:::ledgr_fact_validate_source_conflicts(rows)
@@ -1014,12 +996,10 @@ testthat::test_that("tied-source conflicts with corrections equal a pairwise anc
   testthat::expect_true(all(c("ok", "conflict") %in% outcomes))
 })
 
-# Several durable executions or the accepted review campaign.
-# ledgr-test-profile: review
 testthat::test_that("an edited family is refused whatever else the bundle holds", {
   ledgr_test_claim("LCL-0344", block = "LTB-0354",
     rule = "contract-snapshot-point-in-time-facts", kind = "negative")
-  at <- function(day) ws45_utc("2021-01-01") + day * 86400
+  at <- function(day) fact_clock_utc("2021-01-01") + day * 86400
   status <- ledgr_facts_trading_status(data.frame(
     instrument_id = "AAA", effective_from = at(3), effective_to = at(6),
     knowledge_time = at(3), status = "halted", source = "venue",
@@ -1030,7 +1010,7 @@ testthat::test_that("an edited family is refused whatever else the bundle holds"
   civil <- ledgr_facts_membership_intervals(
     data.frame(
       instrument_id = "AAA", effective_from = as.Date("2021-01-04"),
-      knowledge_time = as.Date("2021-01-04"), member = TRUE, source = "ws45"
+      knowledge_time = as.Date("2021-01-04"), member = TRUE, source = "fact_clock"
     ),
     universe_id = "u"
   )
@@ -1044,25 +1024,25 @@ testthat::test_that("an edited family is refused whatever else the bundle holds"
     )
   }
   without_civil <- refusal(ledgr_facts(edited))
-  with_civil <- refusal(ledgr_facts(ws45_sessions(), civil, edited))
+  with_civil <- refusal(ledgr_facts(fact_clock_sessions(), civil, edited))
   testthat::expect_identical(
     without_civil,
     "`facts` must be an untampered ledgr_facts object."
   )
   testthat::expect_identical(with_civil, without_civil)
   testthat::expect_identical(
-    refusal(ledgr_facts(ws45_sessions(), civil, status)),
+    refusal(ledgr_facts(fact_clock_sessions(), civil, status)),
     "accepted"
   )
 
   edited_civil <- civil
   edited_civil$rows$member <- FALSE
   testthat::expect_error(
-    ledgr_facts(ws45_sessions(), edited_civil),
+    ledgr_facts(fact_clock_sessions(), edited_civil),
     class = "ledgr_invalid_facts"
   )
 
-  shifted <- ws45_sessions()
+  shifted <- fact_clock_sessions()
   shifted$rows$session_open <- shifted$rows$session_open - 3600
   testthat::expect_error(
     ledgr_facts(shifted, civil),
@@ -1077,45 +1057,45 @@ testthat::test_that("an edited family is refused whatever else the bundle holds"
   )
 })
 
-# Several durable executions or the accepted review campaign.
+# Resolves mixed civil and instant clocks on declared sessions; accepted review profile.
 # ledgr-test-profile: review
 testthat::test_that("mixed Date and POSIXct clocks are validated on resolved instants", {
   ledgr_test_claim("LCL-0345", block = "LTB-0355",
     rule = "contract-snapshot-point-in-time-facts", kind = "reference")
-  sessions <- ws45_sessions()
+  sessions <- fact_clock_sessions()
   # Entitlement 2021-01-05 is that session's close, 21:00 UTC, so an
   # effective instant of 15:00 UTC the same day precedes it: refused. The
-  # UTC-midnight stand-in (00:00) used to accept it.
-  late_entitlement <- ledgr_facts_equity_corporate_actions(ws45_action(
+  # UTC-midnight (00:00) would incorrectly accept it.
+  late_entitlement <- ledgr_facts_equity_corporate_actions(fact_clock_action(
     entitlement_time = as.Date("2021-01-05"),
-    effective_time = ws45_utc("2021-01-05 15:00:00")
+    effective_time = fact_clock_utc("2021-01-05 15:00:00")
   ))
   testthat::expect_error(
     ledgr_facts(sessions, late_entitlement),
     class = "ledgr_fact_invalid_clock_order"
   )
   # Effective 2021-01-05 is 21:00 UTC, after an entitlement at 15:00 UTC the
-  # same day: accepted. The stand-in (00:00) used to refuse it.
-  early_entitlement <- ledgr_facts_equity_corporate_actions(ws45_action(
-    entitlement_time = ws45_utc("2021-01-05 15:00:00"),
+  # same day: accepted. UTC-midnight (00:00) would incorrectly refuse it.
+  early_entitlement <- ledgr_facts_equity_corporate_actions(fact_clock_action(
+    entitlement_time = fact_clock_utc("2021-01-05 15:00:00"),
     effective_time = as.Date("2021-01-05")
   ))
-  row <- ws45_action_row(ledgr_facts(sessions, early_entitlement))
+  row <- fact_clock_action_row(ledgr_facts(sessions, early_entitlement))
   testthat::expect_identical(
     as.numeric(row$entitlement_time),
-    as.numeric(ws45_utc("2021-01-05 15:00:00"))
+    as.numeric(fact_clock_utc("2021-01-05 15:00:00"))
   )
   testthat::expect_identical(
     as.numeric(row$effective_time),
-    as.numeric(ws45_utc("2021-01-05 21:00:00"))
+    as.numeric(fact_clock_utc("2021-01-05 21:00:00"))
   )
 
   interval <- function(from) {
     ledgr_facts_membership_intervals(
       data.frame(
-        instrument_id = "AAA", effective_from = ws45_utc(from),
+        instrument_id = "AAA", effective_from = fact_clock_utc(from),
         effective_to = as.Date("2021-01-05"),
-        knowledge_time = ws45_utc(from), member = TRUE, source = "ws45"
+        knowledge_time = fact_clock_utc(from), member = TRUE, source = "fact_clock"
       ),
       universe_id = "u"
     )
@@ -1126,7 +1106,7 @@ testthat::test_that("mixed Date and POSIXct clocks are validated on resolved ins
   )[[1L]]$rows
   testthat::expect_identical(
     as.numeric(accepted$effective_to),
-    as.numeric(ws45_utc("2021-01-05 14:30:00"))
+    as.numeric(fact_clock_utc("2021-01-05 14:30:00"))
   )
   testthat::expect_error(
     ledgr_facts(sessions, interval("2021-01-05 15:00:00")),
@@ -1134,7 +1114,7 @@ testthat::test_that("mixed Date and POSIXct clocks are validated on resolved ins
   )
 })
 
-# Several durable executions or the accepted review campaign.
+# Runs unentitled corporate-action variants to check refusal timing; accepted review profile.
 # ledgr-test-profile: review
 testthat::test_that("An effective event without entitlement refuses before it can post", {
   ledgr_test_claim("LCL-0347", block = "LTB-0357",
@@ -1158,13 +1138,13 @@ testthat::test_that("An effective event without entitlement refuses before it ca
   }
   check_late <- function(subtype) {
   # Effective at session 4 (first test window), known at session 7 (second).
-  late <- ws45_unentitled_fixture(subtype, effective = 4L, known = 7L)
+  late <- fact_clock_unentitled_fixture(subtype, effective = 4L, known = 7L)
   on.exit(ledgr_snapshot_close(late$snapshot), add = TRUE)
   one <- refusal(ledgr:::ledgr_run_window(
     late$exp,
     params = list(),
     window = ledgr:::ledgr_experiment_window(late$exp, late$days[[3L]], late$days[[8L]]),
-    run_id = "ws45-unentitled-single"
+    run_id = "fact-clock-unentitled-single"
   ))
   testthat::expect_s3_class(one, "ledgr_invalid_corporate_action_event")
   refusal_id <- if (identical(subtype, "ordinary_cash_dividend")) "late_dividend" else "late_acquisition"
@@ -1173,13 +1153,13 @@ testthat::test_that("An effective event without entitlement refuses before it ca
   testthat::expect_identical(one$parent_instrument_id, "BBB")
   testthat::expect_identical(
     as.numeric(one$effective_time),
-    as.numeric(ws45_utc("2021-01-07 21:00:00"))
+    as.numeric(fact_clock_utc("2021-01-07 21:00:00"))
   )
   testthat::expect_identical(
     as.numeric(one$knowledge_time),
-    as.numeric(ws45_utc("2021-01-12 14:30:00"))
+    as.numeric(fact_clock_utc("2021-01-12 14:30:00"))
   )
-  testthat::expect_identical(disposition_events(late, "ws45-unentitled-single"), 0)
+  testthat::expect_identical(disposition_events(late, "fact-clock-unentitled-single"), 0)
   # The first test window alone reaches the effective clock but not the
   # knowledge clock, so it completes; the carried chain refuses in the
   # second window, as the single run does.
@@ -1187,7 +1167,7 @@ testthat::test_that("An effective event without entitlement refuses before it ca
     late$exp,
     params = list(),
     window = ledgr:::ledgr_experiment_window(late$exp, late$days[[3L]], late$days[[5L]]),
-    run_id = "ws45-unentitled-first"
+    run_id = "fact-clock-unentitled-first"
   )
   on.exit(close(first), add = TRUE)
   chain <- refusal(suppressWarnings(ledgr_walk_forward(
@@ -1202,13 +1182,13 @@ testthat::test_that("An effective event without entitlement refuses before it ca
   for (subtype in c("cash_acquisition", "ordinary_cash_dividend")) check_late(subtype)
 
   # Effective (and known) inside the second window: a spin-off refuses there.
-  inside <- ws45_unentitled_fixture("spin_off", effective = 7L)
+  inside <- fact_clock_unentitled_fixture("spin_off", effective = 7L)
   on.exit(ledgr_snapshot_close(inside$snapshot), add = TRUE)
-  inside_one <- refusal(ledgr_run(inside$exp, run_id = "ws45-unentitled-spin-off"))
+  inside_one <- refusal(ledgr_run(inside$exp, run_id = "fact-clock-unentitled-spin-off"))
   testthat::expect_identical(inside_one$subtype, "spin_off")
   testthat::expect_identical(
     as.numeric(inside_one$knowledge_time),
-    as.numeric(ws45_utc("2021-01-12 21:00:00"))
+    as.numeric(fact_clock_utc("2021-01-12 21:00:00"))
   )
   inside_chain <- refusal(suppressWarnings(ledgr_walk_forward(
     inside$exp, ledgr_grid_named(candidate_1 = list(strategy = list())), inside$folds,
@@ -1221,7 +1201,7 @@ testthat::test_that("An effective event without entitlement refuses before it ca
   # Dense execution follows the same rule.
   bars <- data.frame(
     instrument_id = "AAA",
-    ts_utc = ws45_utc("2021-01-04 21:00:00") + 86400 * 0:3,
+    ts_utc = fact_clock_utc("2021-01-04 21:00:00") + 86400 * 0:3,
     open = 10, high = 10, low = 10, close = 10, volume = 100
   )
   dense <- ledgr_snapshot_from_df(
@@ -1229,7 +1209,7 @@ testthat::test_that("An effective event without entitlement refuses before it ca
     facts = ledgr_facts(ledgr_facts_equity_corporate_actions(data.frame(
       subtype = "stock_acquisition", parent_instrument_id = "AAA",
       effective_time = bars$ts_utc[[3L]], complete = TRUE,
-      provenance_tier = "snapshot_bound", source = "ws45",
+      provenance_tier = "snapshot_bound", source = "fact_clock",
       stringsAsFactors = FALSE
     ))),
     price_basis = "split_adjusted"
@@ -1241,7 +1221,7 @@ testthat::test_that("An effective event without entitlement refuses before it ca
       opening = ledgr_opening(cash = 100, positions = c(AAA = 1), cost_basis = c(AAA = 10)),
       cost_model = ledgr_cost_zero()
     ),
-    run_id = "ws45-unentitled-dense"
+    run_id = "fact-clock-unentitled-dense"
   ))
   testthat::expect_identical(dense_refusal$subtype, "stock_acquisition")
   ledgr_test_expect_refusal("snapshot-evidence", "late_acquisition", stop(dense_refusal))
@@ -1252,7 +1232,7 @@ testthat::test_that("An effective event without entitlement refuses before it ca
       subtype = "ordinary_cash_dividend", parent_instrument_id = "AAA",
       effective_time = bars$ts_utc[[3L]], complete = TRUE,
       provenance_tier = "snapshot_bound", gross_cash_per_parent_unit = 1,
-      gross_cash_validated = TRUE, source = "ws45", stringsAsFactors = FALSE
+      gross_cash_validated = TRUE, source = "fact_clock", stringsAsFactors = FALSE
     ))),
     price_basis = "split_adjusted"
   )
@@ -1263,7 +1243,7 @@ testthat::test_that("An effective event without entitlement refuses before it ca
       opening = ledgr_opening(cash = 100, positions = c(AAA = 1), cost_basis = c(AAA = 10)),
       cost_model = ledgr_cost_zero()
     ),
-    run_id = "ws45-unentitled-dividend-dense"
+    run_id = "fact-clock-unentitled-dividend-dense"
   ))
   testthat::expect_identical(dense_refusal$subtype, "ordinary_cash_dividend")
   ledgr_test_expect_refusal("snapshot-evidence", "late_acquisition", stop(dense_refusal))
@@ -1273,24 +1253,24 @@ testthat::test_that("An effective event without entitlement refuses before it ca
   )
 })
 
-# Several durable executions or the accepted review campaign.
+# Checks assumed knowledge for corporate-action and interval families; accepted review profile.
 # ledgr-test-profile: review
 testthat::test_that("Assumed effective knowledge fills only missing knowledge times", {
   ledgr_test_claim("LCL-0348", block = "LTB-0358",
     rule = "contract-snapshot-point-in-time-facts", kind = "reference")
-  sessions <- ws45_sessions()
+  sessions <- fact_clock_sessions()
   # Effective 2021-01-05 resolves to 14:30 UTC. Row 1 supplies a POSIXct
   # knowledge time of 2021-01-06 18:00 UTC (later than the open); row 2
   # supplies none, so it is known at the effective session's open.
-  supplied <- ws45_utc(c("2021-01-06 18:00:00", NA))
+  supplied <- fact_clock_utc(c("2021-01-06 18:00:00", NA))
   resolved <- function(family, kind = "membership") {
     ledgr:::ledgr_facts_family(ledgr_facts(sessions, family), kind)[[1L]]
   }
-  expected <- as.numeric(ws45_utc(c("2021-01-06 18:00:00", "2021-01-05 14:30:00")))
+  expected <- as.numeric(fact_clock_utc(c("2021-01-06 18:00:00", "2021-01-05 14:30:00")))
   intervals <- resolved(ledgr_facts_membership_intervals(
     data.frame(
       instrument_id = c("AAA", "BBB"), effective_from = as.Date("2021-01-05"),
-      knowledge_time = supplied, member = TRUE, source = "ws45"
+      knowledge_time = supplied, member = TRUE, source = "fact_clock"
     ),
     universe_id = "u", knowledge = "assume_effective"
   ))
@@ -1304,7 +1284,7 @@ testthat::test_that("Assumed effective knowledge fills only missing knowledge ti
   status <- resolved(ledgr_facts_trading_status(
     data.frame(
       instrument_id = c("AAA", "BBB"), effective_from = as.Date("2021-01-05"),
-      knowledge_time = supplied, status = "halted", source = "ws45"
+      knowledge_time = supplied, status = "halted", source = "fact_clock"
     ),
     knowledge = "assume_effective"
   ), "trading_status")
@@ -1313,7 +1293,7 @@ testthat::test_that("Assumed effective knowledge fills only missing knowledge ti
   lifetime <- resolved(ledgr_facts_lifetime(
     data.frame(
       instrument_id = c("AAA", "BBB"), effective_from = as.Date("2021-01-05"),
-      knowledge_time = supplied, assertion = "known_active", source = "ws45"
+      knowledge_time = supplied, assertion = "known_active", source = "fact_clock"
     ),
     knowledge = "assume_effective"
   ), "lifetime")
@@ -1322,7 +1302,7 @@ testthat::test_that("Assumed effective knowledge fills only missing knowledge ti
   snapshots <- resolved(ledgr_facts_membership_snapshots(
     data.frame(
       effective_from = as.Date("2021-01-05"), knowledge_time = supplied,
-      instrument_id = c("AAA", "BBB"), set_id = c("s1", "s2"), source = "ws45"
+      instrument_id = c("AAA", "BBB"), set_id = c("s1", "s2"), source = "fact_clock"
     ),
     universe_id = "u", knowledge = "assume_effective"
   ))
@@ -1330,22 +1310,22 @@ testthat::test_that("Assumed effective knowledge fills only missing knowledge ti
   testthat::expect_identical(as.numeric(headers$knowledge_time), expected)
 })
 
-# Several durable executions or the accepted review campaign.
+# Orders membership headers after civil-clock resolution; accepted review profile.
 # ledgr-test-profile: review
 testthat::test_that("Snapshot headers follow resolved knowledge times", {
   ledgr_test_claim("LCL-0350", block = "LTB-0360",
     rule = "contract-snapshot-point-in-time-facts", kind = "reference")
   input <- data.frame(
-    effective_from = ws45_utc("2021-01-05 10:00:00"),
+    effective_from = fact_clock_utc("2021-01-05 10:00:00"),
     instrument_id = c("AAA", "CCC", "AAA", "BBB"),
     set_id = c("set_a", "set_a", "set_z", "set_z"),
-    source = "ws45",
+    source = "fact_clock",
     stringsAsFactors = FALSE
   )
   input$knowledge_time <- as.Date(c("2021-01-05", "2021-01-05", NA, NA))
   family <- ledgr:::ledgr_facts_family(
     ledgr_facts(
-      ws45_sessions(),
+      fact_clock_sessions(),
       ledgr_facts_membership_snapshots(input, "u", knowledge = "assume_effective")
     ),
     "membership"
@@ -1353,7 +1333,7 @@ testthat::test_that("Snapshot headers follow resolved knowledge times", {
   testthat::expect_identical(family$headers$set_id, c("set_z", "set_a"))
   testthat::expect_identical(
     as.numeric(family$headers$knowledge_time),
-    as.numeric(ws45_utc(c("2021-01-05 10:00:00", "2021-01-05 14:30:00")))
+    as.numeric(fact_clock_utc(c("2021-01-05 10:00:00", "2021-01-05 14:30:00")))
   )
 })
 
@@ -1390,13 +1370,13 @@ testthat::test_that("session instants must fall on their date and stay distinct"
   testthat::expect_error(build(calendar(open, late_close)), class = "ledgr_session_instant_off_date")
 })
 
-# Several durable executions or the accepted review campaign.
+# Checks refused run, sweep and walk-forward calls plus covered durable windows.
 # ledgr-test-profile: review
 testthat::test_that("Every entry point enforces calendar coverage and resolves New York opening dates", {
   ledgr_test_claim("LCL-1417", block = "LTB-0224",
     rule = "contract-availability-activation-and-calendar", kind = "reference",
     faults = c("batch_fault", "clean_rule_ignores_marks", "context_lost_at_growth", "drop_hold", "fault_before_append", "sizing_skip_recorded", "targets_wrong_refusal"))
-  days <- pit_consistency_days()
+  days <- ledgr_test_pit_days()
   at <- function(d) as.POSIXct(paste(d, "21:00:00"), tz = "UTC")
   hold <- function(ctx, params) ctx$hold()
   experiment <- function(snapshot) {
@@ -1521,7 +1501,7 @@ testthat::test_that("Every entry point enforces calendar coverage and resolves N
   testthat::expect_identical(ledgr_run_info(late, "late_calendar_window")$status, "DONE")
 })
 
-# Several durable executions or the accepted review campaign.
+# Runs membership, fixed-basket and evidenced disclosure variants.
 # ledgr-test-profile: review
 testthat::test_that("results name the universe kind and the assumption-backed fact families", {
   ledgr_test_claim("LCL-1419", block = "LTB-0234",
@@ -1764,7 +1744,7 @@ testthat::test_that("PIT inputs are calendar-first and case-locatable", {
   )
 })
 
-# Several durable executions or the accepted review campaign.
+# Seals, reopens and executes generated point-in-time inputs.
 # ledgr-test-profile: review
 testthat::test_that("PIT inputs seal, reopen, and run publicly", {
   ledgr_test_claim("LCL-0077", block = "LTB-0077",
@@ -1898,7 +1878,7 @@ testthat::test_that("PIT inputs seal, reopen, and run publicly", {
   )
 })
 
-# Several durable executions or the accepted review campaign.
+# Regenerates and executes several point-in-time input variants.
 # ledgr-test-profile: review
 testthat::test_that("committed PIT inputs regenerate and compose", {
   ledgr_test_claim("LCL-0078", block = "LTB-0078",

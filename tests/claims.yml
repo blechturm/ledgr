@@ -89,8 +89,8 @@ claims:
     promised_profile: "heavy_protocol"
     owner: "maintainer"
   - id: "LCL-0025"
-    source: "Equity-settlement synthesis: section 4"
-    scope: "Declared bar price basis prevents distribution double counting before execution. A declared split_adjusted basis appears in ledgr_experiment_plan(), the corporate-action summary and print() of the result; a dense snapshot without a basis runs unchanged (the LDG-3012 refusal of an undeclared basis was superseded by LDG-3013, see LCL-0230) An availability-aware experiment on a snapshot without a declared price basis runs on the split-adjusted share-unit model; the plan, the experiment print, the corporate-action summary and print() of the result label split_adjusted as an assumed default, a declared basis is labeled declared, and identity keeps the undeclared basis"
+    source: "contracts.md#contract-availability-units-and-universe"
+    scope: "Declared bar price basis prevents distribution double counting before execution. A declared split_adjusted basis appears in the experiment plan, corporate-action summary and printed result. A fact-free snapshot without a basis runs unchanged. An experiment with declared sessions and no price basis uses split-adjusted share units and labels that basis as an assumed default in the plan, printed experiment and result, and corporate-action summary; identity retains the undeclared input."
     oracle_class: "negative witness and identity assertion"
     detecting_blocks: []
     promised_profile: "review"
@@ -1302,7 +1302,7 @@ claims:
     overlapping_evidence: "LCL-0256 pins the schema definition and golden; LCL-0260 pins routing to the store gate."
   - id: "LCL-0262"
     source: "Cut 14 LDG-3028; pre-CRAN legacy-removal synthesis"
-    scope: "Stored execution records admit only the current identity, policy, sweep, retention, provenance, timing and snapshot-hash rules: validation and resume require the current integer identity rule (6 after Cut 28), causal-history identity and data.snapshot_hash, reopen requires explicit risk and corporate-action identities, missing telemetry is typed and flagged, and missing strategy provenance has its own refusal; Removed fill_model and as_tibble(type =) calls are ordinary unsupported calls, retention accepts only its current schema, metrics require an explicit kernel, and the three compatibility conditions no longer exist"
+    scope: "Stored execution records admit only the current identity, policy, sweep, retention, provenance, timing and snapshot-hash rules: validation and resume require the current integer identity rule (6), causal-history identity and data.snapshot_hash, reopen requires explicit risk and corporate-action identities, missing telemetry is typed and flagged, and missing strategy provenance has its own refusal; Removed fill_model and as_tibble(type =) calls are ordinary unsupported calls, retention accepts only its current schema, metrics require an explicit kernel, and the three compatibility conditions no longer exist"
     oracle_class: "Literal current constants, validation and resume refusals over damaged records, typed-missing telemetry, reopen and policy refusals, the strategy-provenance condition, a mutation-self-tested equality classifier and a literal availability_close_v1 source guard"
     detecting_blocks: []
     promised_profile: "fast"
@@ -1349,8 +1349,8 @@ claims:
     cheapest_adequate_lane: "Review: extended variants moved out of the fast lane by LDG-3015; the fast claim keeps one failure-sensitive detector."
     overlapping_evidence: "LCL-0202 (LTB-0202, review) owns dense interrupt replacement and invalid terminal evidence."
   - id: "LCL-0247"
-    source: "Cut 13 LDG-3019; rfc_snapshot_verification_policy_v0_2_2_synthesis.md"
-    scope: "The production rule-4 encoder reproduces the accepted conformance corpus across insertion order, fetch sizes, threads, block boundaries, Unicode, timestamps, numeric edges, populated Sydney and New York civil-time facts, ignored quarantine columns, mutations and hostile order. Rule-4 identity remains byte-exact, insertion-order independent and derived from all current persisted fact tables Rule-4 snapshot identity is independent of the accepted ts_utc input form Vectorized session construction preserves sealed snapshot identity"
+    source: "contracts.md#contract-snapshot-identity-and-verification"
+    scope: "The production snapshot encoder reproduces the conformance corpus across insertion order, fetch sizes, threads, block boundaries, Unicode, timestamps, numeric edges, populated Sydney and New York civil-time facts, ignored quarantine columns, mutations and hostile order. Snapshot identity is byte exact and derives from every persisted fact table; mutating any persisted fact table refuses validation, construction and execution. Equivalent timestamp input forms and vectorized session construction preserve sealed snapshot identity."
     oracle_class: "Independent spike roots plus fixed cross-platform civil roots and behavioral equality, difference and refusal checks through the production seal and encoder paths, including a real projected session-label mutation"
     detecting_blocks: []
     promised_profile: "review"
@@ -1397,9 +1397,9 @@ claims:
     cheapest_adequate_lane: "One twelve-row snapshot and three scalar updates; fast."
     overlapping_evidence: "Rule-3 hash mutation tests establish that the covered-row mutation changes the root; this block owns proof invalidation."
   - id: "LCL-0252"
-    source: "Cut 13 LDG-3020; rfc_snapshot_verification_policy_v0_2_2_synthesis.md"
+    source: "contracts.md#contract-snapshot-identity-and-verification"
     scope: "A fresh-process-equivalent run, INCOMPLETE run reopen, three-candidate sweep, walk-forward call, fact inspection and derived-state reconstruction each perform one complete snapshot verification, with no verification per candidate or fold; split-mode run, reconstruction and result-reader guards key only the snapshot store. One opened durable run handle validates one unchanged persisted diagnostic coverage/summary and store-file state at most once across every exported result table, point/history explanation, print, summary, metrics, valuation, completion and corporate-action reporting; direct internal reads, in-memory stores and explicit transactions remain cold, while changed or checkpointed state and a fresh or split-store handle still validate and refuse corrupt compact evidence"
-    oracle_class: "A counter at ledgr_snapshot_hash around each public or recovery boundary, with completed outputs from the ordinary production paths"
+    oracle_class: "Counters at complete snapshot hashing and persisted diagnostic validation around public and recovery boundaries, plus cold-path and corrupt-evidence refusals"
     detecting_blocks: []
     promised_profile: "review"
     owner: "maintainer"
@@ -1935,7 +1935,7 @@ claims:
     scope: "A fact family edited after construction is refused identically whether or not the bundle holds civil evidence: an edited exact family is refused by bundle validation with or without a civil family beside it, an edited family awaiting civil resolution is refused when bundled, and an edited sessions family is refused before a Date family resolves against it (close review 45 F2)"
     oracle_class: "Literal edited families and the public refusal message"
     detecting_blocks: []
-    promised_profile: "review"
+    promised_profile: "fast"
     owner: "maintainer"
     protected_contract_or_defect: "contracts.md Point-In-Time Facts integrity: civil resolution rehashed every family of a bundle that held civil evidence, laundering an edit made after construction."
     oracle_independence: "The edits are literal field changes; the expected message is the public refusal text."
@@ -4778,7 +4778,7 @@ claims:
   - id: "LCL-1402"
     source: "contracts.md#contract-snapshot-bar-validation"
     scope: "the reader rejects a bad path and a non-UTF-8 encoding"
-    oracle_class: "reference"
+    oracle_class: "negative"
     detecting_blocks: []
     promised_profile: "review"
     owner: "maintainer"
@@ -4787,7 +4787,7 @@ claims:
     scope: "every persisted instrument text column keeps an all-numeric value verbatim"
     oracle_class: "reference"
     detecting_blocks: []
-    promised_profile: "review"
+    promised_profile: "fast"
     owner: "maintainer"
   - id: "LCL-1404"
     source: "contracts.md#contract-snapshot-bar-validation"
@@ -4799,14 +4799,14 @@ claims:
   - id: "LCL-1405"
     source: "contracts.md#contract-snapshot-bar-validation"
     scope: "each malformed file fails with its recorded class and message"
-    oracle_class: "reference"
+    oracle_class: "negative"
     detecting_blocks: []
-    promised_profile: "review"
+    promised_profile: "fast"
     owner: "maintainer"
   - id: "LCL-1406"
     source: "contracts.md#contract-snapshot-bar-validation"
     scope: "a malformed numeric past the type sample still fails, at the reader"
-    oracle_class: "reference"
+    oracle_class: "negative"
     detecting_blocks: []
     promised_profile: "review"
     owner: "maintainer"
@@ -4840,32 +4840,12 @@ claims:
     owner: "maintainer"
   - id: "LCL-1411"
     source: "contracts.md#contract-snapshot-point-in-time-facts"
-    scope: "Fact preparation preserves the frozen family bytes, identities and bundle hashes. Exact canonical bytes and identities for every registered fact-family clock shape"
+    scope: "Fact preparation preserves canonical bytes, identities and bundle hashes for every registered family clock shape, duplicate outcomes and constructor error precedence. Increasing the row count does not increase row-payload, canonical-JSON or time-token calls, and deduplication never constructs a per-row payload."
     oracle_class: "reference"
     detecting_blocks: []
     promised_profile: "fast"
     owner: "maintainer"
-  - id: "LCL-1412"
-    source: "contracts.md#contract-snapshot-point-in-time-facts"
-    scope: "fact deduplication retains exact outcomes"
-    oracle_class: "negative"
-    detecting_blocks: []
-    promised_profile: "fast"
-    owner: "maintainer"
-  - id: "LCL-1413"
-    source: "contracts.md#contract-snapshot-point-in-time-facts"
-    scope: "constructors retain validation precedence"
-    oracle_class: "negative"
-    detecting_blocks: []
-    promised_profile: "fast"
-    owner: "maintainer"
-  - id: "LCL-1414"
-    source: "contracts.md#contract-snapshot-identity-and-verification"
-    scope: "every persisted fact table remains corruption-bound. Fresh and reopened sealed facts retain rule-4 identity and reject persisted timestamp corruption"
-    oracle_class: "reference"
-    detecting_blocks: []
-    promised_profile: "review"
-    owner: "maintainer"
+
   - id: "LCL-1415"
     source: "contracts.md#contract-execution-identity"
     scope: "core indicator fingerprints remain stable"
@@ -4889,28 +4869,28 @@ claims:
     owner: "maintainer"
   - id: "LCL-1418"
     source: "contracts.md#contract-snapshot-off-session-bars"
-    scope: "an off-session bar is sealed, recorded and reported, never a pulse. Under quarantine an off-session record sits beside a quarantined row and the acknowledgement counts only the quarantined one; sealed records keep latin1 text as UTF-8 and infinite extra values as strings, both as canonical JSON"
+    scope: "An off-session bar stays sealed, never becomes a declared-session pulse, is recorded with disposition sealed_not_a_pulse, is counted by snapshot info and reported by result summary. The record is outside the snapshot hash and quarantine acknowledgement; exceptional rows preserve latin1 text and infinite values and use one NDJSON write without a per-row serializer."
     oracle_class: "reference"
     detecting_blocks: []
-    promised_profile: "review"
+    promised_profile: "fast"
     owner: "maintainer"
   - id: "LCL-1419"
     source: "contracts.md#contract-availability-disclosure"
-    scope: "results name the universe kind and the assumption-backed fact families. A membership rule rests only on its own universe: an assumed second universe in the same snapshot does not label an evidenced one, and its own rule run is labeled"
+    scope: "Valuation summaries and printed result summaries identify membership-rule and fixed-basket universes, name applied assumption-backed families and leave evidenced runs unlabeled. A fixed basket notes membership facts it does not apply. An assumed second universe in the same snapshot does not label an evidenced universe, while a run using that assumed universe is labeled."
     oracle_class: "reference"
     detecting_blocks: []
     promised_profile: "review"
     owner: "maintainer"
   - id: "LCL-1420"
     source: "contracts.md#contract-promotion-commit"
-    scope: "Promotion records every execution identity and warns on each mismatching field. ledgr_promote() warns naming exactly the differing identity for a universe, a valuation-policy, a corporate-action-policy and an opening variant"
+    scope: "Promotion records candidate and promoting identities, stays silent for the same experiment, warns with ledgr_promote_identity_mismatch naming the differing strategy, feature-set, universe, valuation, corporate-action or opening identity, and refuses a non-current promotion record."
     oracle_class: "reference"
     detecting_blocks: []
     promised_profile: "review"
     owner: "maintainer"
   - id: "LCL-1421"
     source: "contracts.md#contract-execution-identity"
-    scope: "run and session identity bind snapshot content under identity rule 6. A walk-forward session records the current identity rule (6 after Cut 28) in its meta and rerunning identical arguments reuses the same current session"
+    scope: "run and session identity bind snapshot content under identity rule 6. A walk-forward session records the current identity rule (6) in its meta and rerunning identical arguments reuses the same current session"
     oracle_class: "invariant"
     detecting_blocks: []
     promised_profile: "review"
@@ -4941,14 +4921,14 @@ claims:
     scope: "Direct construction infers metadata and runs without rehashing selector bars"
     oracle_class: "reference"
     detecting_blocks: []
-    promised_profile: "review"
+    promised_profile: "fast"
     owner: "maintainer"
   - id: "LCL-1426"
     source: "contracts.md#contract-snapshot-bar-validation"
-    scope: "bars CSV rounds OHLCV to 8 decimals"
+    scope: "Bars CSV rounds OHLCV to eight decimals and refuses a missing required price column."
     oracle_class: "reference"
     detecting_blocks: []
-    promised_profile: "review"
+    promised_profile: "fast"
     owner: "maintainer"
   - id: "LCL-1427"
     source: "contracts.md#contract-snapshot-bar-validation"
@@ -4962,7 +4942,7 @@ claims:
     scope: "UTF-8 BOM in bars CSV header is tolerated"
     oracle_class: "reference"
     detecting_blocks: []
-    promised_profile: "review"
+    promised_profile: "fast"
     owner: "maintainer"
   - id: "LCL-1429"
     source: "contracts.md#contract-snapshot-bar-validation"
@@ -4993,9 +4973,9 @@ claims:
     promised_profile: "fast"
     owner: "maintainer"
   - id: "LCL-1433"
-    source: "contracts.md#contract-snapshot-identity-and-verification"
+    source: "contracts.md#contract-snapshot-bar-validation"
     scope: "snapshot hash timestamp encoding fails closed on invalid input"
-    oracle_class: "reference"
+    oracle_class: "negative"
     detecting_blocks: []
     promised_profile: "fast"
     owner: "maintainer"
@@ -5016,7 +4996,7 @@ claims:
   - id: "LCL-1436"
     source: "contracts.md#contract-snapshot-open-and-trust"
     scope: "snapshot_load refuses missing and unsealed snapshots"
-    oracle_class: "reference"
+    oracle_class: "negative"
     detecting_blocks: []
     promised_profile: "review"
     owner: "maintainer"
@@ -5036,7 +5016,7 @@ claims:
     owner: "maintainer"
   - id: "LCL-1439"
     source: "contracts.md#contract-snapshot-bar-validation"
-    scope: "Invalid bars refuse sealing without publishing a hash or sealed status. No zero or negative open, high, low or close (after rounding to 8 digits) is stored: a fact-bearing ingest reports ohlc_non_positive and refuses or quarantines the row, the seal check refuses one written by any other path, and zero volume with positive prices seals and fills"
+    scope: "Fact-bearing ingest refuses or quarantines prices that are zero, negative or round to zero at eight digits, records ohlc_non_positive and stores no such bar. Zero volume with positive prices seals and fills."
     oracle_class: "negative"
     detecting_blocks: []
     promised_profile: "review"
@@ -6480,4 +6460,29 @@ claims:
     oracle_class: "contracted refusal classes, message fragments, the empty runs table and an untouched counter"
     detecting_blocks: []
     promised_profile: "heavy_protocol"
+    owner: "maintainer"
+
+  # N1
+  - id: "LCL-1447"
+    source: "contracts.md#contract-snapshot-bar-validation"
+    scope: "Invalid OHLC, non-positive prices, subsecond timestamps, missing instruments and empty bars refuse sealing without publishing a hash, sealed time or sealed status; invalid OHLC from CSV refuses ingestion."
+    oracle_class: "negative"
+    detecting_blocks: []
+    promised_profile: "fast"
+    owner: "maintainer"
+
+  - id: "LCL-1448"
+    source: "contracts.md#contract-snapshot-identity-and-verification"
+    scope: "Snapshot identity ignores snapshot IDs, envelope metadata and insertion order, binds bar and instrument values and uses eight-decimal numeric encoding."
+    oracle_class: "invariant"
+    detecting_blocks: []
+    promised_profile: "fast"
+    owner: "maintainer"
+
+  - id: "LCL-1449"
+    source: "contracts.md#contract-snapshot-off-session-bars"
+    scope: "Off-session records beside quarantined rows retain their distinct dispositions and counts; sealed exceptional rows preserve latin1 text as UTF-8 and infinite values as strings in canonical JSON."
+    oracle_class: "reference"
+    detecting_blocks: []
+    promised_profile: "review"
     owner: "maintainer"
