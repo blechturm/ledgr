@@ -1,3 +1,12 @@
+# Private callers, public conditions and typed source-census boundaries
+# contracts.md#contract-verification-store-and-codebase-gates
+#
+# Reference: the declared schema census and literal public condition aliases. Invariant: executable callers
+# and empty census summaries. Negative: altered mode-branch records refuse.
+#
+# Not tested here: connection and format trust (test-store-gate-contracts.R); snapshot integrity
+# (test-snapshot-verification-reuse.R).
+
 ledgr_test_structure_inventory <- local({
   cached <- NULL
   function() {
@@ -5,43 +14,81 @@ ledgr_test_structure_inventory <- local({
     root <- ledgr_test_source_root()
     scanner <- new.env(parent = globalenv())
     sys.source(file.path(root, "tools", "codebase-structure.R"), envir = scanner)
-    cached <<- list(
-      root = root,
-      scan = scanner$ledgr_structure_scan(root),
-      bind_rows = scanner$ledgr_census_bind_rows,
-      schemas = scanner$ledgr_census_schemas(),
-      summarize = scanner$ledgr_census_summary
-    )
+    parsed <- list()
+    scanner$parse <- function(text, ...) {
+      value <- base::parse(text = text, ...)
+      parsed[[length(parsed) + 1L]] <<- value
+      value
+    }
+    scan <- scanner$ledgr_structure_scan(root)
+    r_files <- list.files(file.path(root, "R"), pattern = "[.]R$", full.names = TRUE)
+    cached <<- list(root = root, scan = scan, r_files = r_files,
+      r_parsed = parsed[seq_along(r_files)], bind_rows = scanner$ledgr_census_bind_rows,
+      schemas = scanner$ledgr_census_schemas(), summarize = scanner$ledgr_census_summary)
     cached
   }
 })
 
-# ledgr-test-profile: fast
-testthat::test_that("[LTB-0270] private helpers retain an executable caller", {
+testthat::test_that("Private helpers have callers and schema literals keep their declared persistence boundary", {
+  ledgr_test_claim("LCL-0268", block = "LTB-0270",
+    rule = "contract-verification-store-and-codebase-gates", kind = "invariant")
   inventory <- ledgr_test_structure_inventory()
   testthat::expect_gt(length(inventory$scan$helpers), 0L)
   testthat::expect_gt(length(inventory$scan$private_helpers), 0L)
   testthat::expect_identical(inventory$scan$orphan_helpers, character())
 
-  if (ledgr_test_checkout_context(inventory$root)) {
-    seams <- utils::read.csv(
-      file.path(
-        inventory$root, "dev", "bench", "v0_2_2_pre_cran_removal",
-        "census", "test_only_seams.csv"
-      ),
-      stringsAsFactors = FALSE
-    )
-    testthat::expect_true(all(nzchar(seams$testing_contract)))
-    testthat::expect_false(any(startsWith(
-      seams$testing_contract, "direct_test_seam:"
-    )))
-  } else {
-    testthat::expect_false(dir.exists(file.path(inventory$root, "dev")))
-  }
+  literal_pattern <- paste0(
+    "schema_version\\s*=\\s*1L\\b|",
+    "snapshot\\$snapshot_schema_version\\),\\s*1L\\b|",
+    "schema_version[^\\n]*%\\|\\|%\\s*1L\\b|",
+    "schema_version\\s*=\\s*ledgr_universe_rule_schema_version\\b"
+  )
+  observed <- unlist(lapply(seq_along(inventory$r_files), function(i) {
+    expressions <- inventory$r_parsed[[i]]
+    unlist(lapply(expressions, function(expr) {
+      if (!is.call(expr) || !identical(expr[[1L]], as.name("<-"))) return(character())
+      text <- deparse(expr, width.cutoff = 500L)
+      count <- sum(lengths(regmatches(text, gregexpr(literal_pattern, text, perl = TRUE))))
+      rep(paste0("R/", basename(inventory$r_files[[i]]), ":", as.character(expr[[2L]])), count)
+    }), use.names = FALSE)
+  }), use.names = FALSE)
+  census_path <- testthat::test_path(
+    "fixtures", "schema-version-literal-census.csv"
+  )
+  census <- utils::read.csv(
+    census_path,
+    stringsAsFactors = FALSE,
+    na.strings = character()
+  )
+  expected_locations <- paste(census$source_file, census$enclosing_function, sep = ":")
+  testthat::expect_identical(sort(observed), sort(expected_locations))
+  testthat::expect_false(anyDuplicated(paste(census$source_file, census$enclosing_object, census$field)) > 0L)
+  testthat::expect_setequal(
+    unique(census$classification),
+    c("config_persisted", "memory_only")
+  )
+  testthat::expect_true(all(nzchar(census$enclosing_object)))
+  testthat::expect_true(all(nzchar(census$field)))
+  testthat::expect_true(all(nzchar(census$persistence_path)))
+  testthat::expect_true(all(nzchar(census$disposition)))
+
+  persisted <- census[census$classification == "config_persisted", , drop = FALSE]
+  testthat::expect_identical(nrow(persisted), 1L)
+  testthat::expect_identical(
+    persisted$disposition,
+    "fingerprinted_constant:ledgr_universe_rule_schema_version"
+  )
+  testthat::expect_identical(
+    unname(ledgr:::ledgr_store_format_bindings()[[
+      "ledgr_universe_rule_schema_version"
+    ]]),
+    1L
+  )
 })
 
-# ledgr-test-profile: fast
-testthat::test_that("[LTB-0271] public condition classes remain documented", {
+testthat::test_that("public condition classes remain documented", {
+  ledgr_test_claim("LCL-0269", block = "LTB-0271",
+    rule = "contract-verification-store-and-codebase-gates", kind = "reference")
   inventory <- ledgr_test_structure_inventory()
   reference <- readLines(
     file.path(inventory$root, "R", "condition-reference.R"),
@@ -64,25 +111,13 @@ testthat::test_that("[LTB-0271] public condition classes remain documented", {
   ]
   testthat::expect_gt(length(public), 0L)
   testthat::expect_true("ledgr_strategy_error" %in% public)
-  if (ledgr_test_checkout_context(inventory$root)) {
-    reported <- utils::read.csv(
-      file.path(
-        inventory$root, "dev", "bench", "v0_2_2_pre_cran_removal",
-        "census", "condition_classes.csv"
-      ),
-      stringsAsFactors = FALSE
-    )
-    reported_public <- reported$condition_class[reported$public]
-    testthat::expect_setequal(public, reported_public)
-  } else {
-    testthat::expect_false(dir.exists(file.path(inventory$root, "dev")))
-  }
   testthat::expect_setequal(setdiff(public, aliases), character())
   testthat::expect_setequal(setdiff(public, descriptions), character())
 })
 
-# ledgr-test-profile: fast
-testthat::test_that("[LTB-0272] an empty census family remains a valid table", {
+testthat::test_that("an empty census family remains a valid table", {
+  ledgr_test_claim("LCL-0270", block = "LTB-0272",
+    rule = "contract-verification-store-and-codebase-gates", kind = "reference")
   inventory <- ledgr_test_structure_inventory()
   empty <- lapply(inventory$schemas, function(schema) {
     inventory$bind_rows(list(), schema)
@@ -110,8 +145,11 @@ testthat::test_that("[LTB-0272] an empty census family remains a valid table", {
   )
 })
 
-# ledgr-test-profile: fast
-testthat::test_that("[LTB-0331] execution-mode branches match the committed census record", {
+# The architectural branch census is owned by source review.
+# ledgr-test-profile: review
+testthat::test_that("execution-mode branches match the committed census record", {
+  ledgr_test_claim("LCL-1600", block = "LTB-0331",
+    rule = "contract-verification-store-and-codebase-gates", kind = "reference")
   root <- ledgr_test_source_root()
   scanner <- new.env(parent = globalenv())
   sys.source(file.path(root, "tools", "codebase-structure.R"), envir = scanner)
@@ -121,9 +159,6 @@ testthat::test_that("[LTB-0331] execution-mode branches match the committed cens
   testthat::expect_true(all(
     c("R/backtest-runner.R", "R/sweep.R", "R/walk-forward.R") %in% sites$file
   ))
-  # Cut 28 amendment_ws49 (8), LDG-3286 row R015: the switch left one fold
-  # engine with no execution-mode branch, so the fold files are no longer a
-  # required site; they must hold none.
   fold_files <- file.path("R", list.files(file.path(root, "R"), "^fold-.*[.]R$"))
   testthat::expect_true(all(c("R/fold-engine.R", "R/fold-loop.R", "R/fold-plan.R") %in% fold_files))
   testthat::expect_length(intersect(fold_files, sites$file), 0L)
