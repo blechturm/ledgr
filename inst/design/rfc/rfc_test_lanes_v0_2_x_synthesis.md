@@ -1,9 +1,10 @@
 # Test lanes: decision synthesis
 
 Author: Codex. Mode: Decision synthesis.
-Status: provisional under the agent-drafted brief; ready for Type 1 final
-review. The maintainer must accept the brief's framing and this synthesis.
-Acceptance binds the pending scope below; it does not claim implementation.
+Status: accepted by the maintainer on 2026-12-02, together with the three
+agent-drafted briefs (response, synthesis, final review). Acceptance binds
+the pending scope below; it does not claim implementation. M1 is due at
+Cut 29's close.
 
 Inputs: seed v2, response review, Type 2 response and seed v1 of this cycle;
 the accepted testing-architecture synthesis; Cut 29 decisions 4, 6, 10 and
@@ -222,3 +223,4 @@ Ready for Type 1 final review.
   place by the integrator: the M2 correction and decision, the macro-plan
   routing, the `profile` field's tokens, the release-branch base, and the
   seed v2 question wording.
+- 2026-12-02: accepted by the maintainer (with the drafted briefs); M1 due at Cut 29's close.
