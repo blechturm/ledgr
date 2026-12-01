@@ -4691,6 +4691,18 @@ claims:
     detecting_blocks: []
     promised_profile: "fast"
     owner: "maintainer"
+  - id: "LCL-0171"
+    source: "Cut 6 LDG-2955, LDG-2958"
+    scope: "A failure before the terminal append commits nothing"
+    oracle_class: "injected failure and ledger replay"
+    detecting_blocks: []
+    promised_profile: "review"
+    owner: "maintainer"
+    protected_contract_or_defect: "An unrelated error raised after a terminal resolves but before its DISPOSITION is appended fails the run instead of being absorbed, and leaves no disposition, lot or cash change in the committed ledger."
+    oracle_independence: "The failure is injected through a mocked internal that supplies no asserted value; the account state is replayed from committed ledger events."
+    smallest_failing_change: "Catch and discard the error, append before validation, or commit the account change before the append."
+    cheapest_adequate_lane: "One three-session public run; review, because the fast lane carries the typed stops."
+    overlapping_evidence: "LTB-0051 covers no-mutation on the scheduled-row path; the availability rollback block covers unrelated fold errors in general."
   - id: "LCL-1365"
     source: "contracts.md#contract-strategy-outputs"
     scope: "Strategy targets naming a missing and an extra instrument, an infinite quantity or a returned helper selection refuse with the recorded class and message, while a reordered plain vector and a ledgr_target come back bare in axis order"

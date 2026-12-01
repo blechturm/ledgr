@@ -3596,6 +3596,13 @@ Source: contracts.md#contract-result-reconstruction.
 
 - LTB-1312, test-derived-state.R: a rebuild that refuses invalid typed fill effects keeps the stored equity rows (negative; contract-result-reconstruction)
 
+## LCL-0171 (review; maintainer)
+
+A failure before the terminal append commits nothing
+Source: Cut 6 LDG-2955, LDG-2958.
+
+- LTB-0171, test-fold-finalisation.R: a fault at the terminal append commits nothing and fails the run (negative; contract-persistence-fold-evidence)
+
 ## LCL-1365 (fast; maintainer)
 
 Strategy targets naming a missing and an extra instrument, an infinite quantity or a returned helper selection refuse with the recorded class and message, while a reordered plain vector and a ledgr_target come back bare in axis order
