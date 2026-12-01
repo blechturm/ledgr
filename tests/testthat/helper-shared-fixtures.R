@@ -602,9 +602,9 @@ ledgr_test_references$sizing_notice <- list(fixture = "three_daily",
       cost_model = ledgr::ledgr_cost_zero(), portfolio_state = list(k = 0L))
   })
 
-# --- Bundle N2 (persistence, config, public names) --------------------------
+# --- Hand-built config identity --------------------------------------------
 
-# N2's one fixture: the identity fields of a hand-built current config, which
+# The identity fields of a hand-built current config, which
 # test-config-construction.R and test-execution-identity.R build as literals
 # without a store. ledgr_test_cost_config() is a cost model's hash and plan,
 # ledgr_test_timing_model() the next-open timing record, and
@@ -640,18 +640,20 @@ ledgr_test_current_config <- function(config) {
   config
 }
 
-# --- Bundle N1 (snapshots) ----------------------------------------------------
+# --- Snapshot verification input ------------------------------------------
 
-# N1: one instrument on twelve daily sessions from 2020-01-01. OHLC rises
+# One instrument on twelve daily sessions from 2020-01-01. OHLC rises
 # by one per session around 100; volume is 1000. Verification witnesses use
 # fresh copies of this input, including before any raw store mutation.
-ledgr_test_fixtures$n1_verification <- list(snapshot_id = "n1-verification", bars = function() {
+ledgr_test_fixtures$twelve_daily <- list(snapshot_id = "twelve-daily", bars = function() {
   data.frame(instrument_id = "AAA",
     ts_utc = as.POSIXct("2020-01-01", tz = "UTC") + 86400 * 0:11,
     open = 100 + 1:12, high = 101 + 1:12, low = 99 + 1:12,
     close = 100 + 1:12, volume = 1000, stringsAsFactors = FALSE)
+})
 
-# N5
+# --- Three-bar sweep input --------------------------------------------------
+
 # One instrument on three daily bars, with opens and closes 100, 101, 102,
 # a one-unit high/low spread and volume 1000. Constructor, retention and
 # promotion witnesses use the same sealed input and separate writable copies.

@@ -1441,8 +1441,8 @@ testthat::test_that("production rule 4 matches the registered corpus", {
 testthat::test_that("complete verification is PID-bound and truthful", {
   ledgr_test_claim("LCL-0250", block = "LTB-0252",
     rule = "contract-snapshot-identity-and-verification", kind = "reference")
-  path <- ledgr_test_fixture_copy("n1_verification")
-  snapshot <- ledgr_snapshot_open(path, "n1-verification", verify = TRUE)
+  path <- ledgr_test_fixture_copy("twelve_daily")
+  snapshot <- ledgr_snapshot_open(path, "twelve-daily", verify = TRUE)
   on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
   id <- snapshot$snapshot_id
   root <- ledgr_snapshot_info(snapshot)$snapshot_hash[[1L]]
@@ -1665,8 +1665,8 @@ testthat::test_that("complete verification is PID-bound and truthful", {
 testthat::test_that("failure removes every stale proof for a snapshot", {
   ledgr_test_claim("LCL-0251", block = "LTB-0253",
     rule = "contract-snapshot-identity-and-verification", kind = "negative")
-  path <- ledgr_test_fixture_copy("n1_verification")
-  snapshot <- ledgr_snapshot_open(path, "n1-verification", verify = TRUE)
+  path <- ledgr_test_fixture_copy("twelve_daily")
+  snapshot <- ledgr_snapshot_open(path, "twelve-daily", verify = TRUE)
   on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
   con <- ledgr:::get_connection(snapshot)
   id <- snapshot$snapshot_id
@@ -1823,7 +1823,7 @@ testthat::test_that("outer execution and reader calls verify once", {
     ),
     universe_id = "research"
   ))
-  snapshot <- ledgr_snapshot_open(ledgr_test_fixture_copy("n1_verification"), "n1-verification", verify = TRUE)
+  snapshot <- ledgr_snapshot_open(ledgr_test_fixture_copy("twelve_daily"), "twelve-daily", verify = TRUE)
   on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
   strategy <- function(ctx, params) {
     target <- ctx$flat()
