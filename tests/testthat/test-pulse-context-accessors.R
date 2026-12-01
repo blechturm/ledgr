@@ -229,10 +229,7 @@ testthat::test_that("pulse snapshots match fold state and valuation", {
   testthat::expect_error(ledgr_pulse_snapshot(snapshot, universe = c("AAA", "BBB"), ts_utc = ts[[1L]], portfolio_state = list(callback = function() NULL)),
       class = "ledgr_invalid_strategy_state")
   local({
-    bars <- ledgr_test_make_bars(c("AAA", "BBB"), as.Date("2020-01-01") + 0:4)
-    snapshot <- ledgr_snapshot_from_df(bars)
-    on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
-    pulse <- ledgr_pulse_snapshot(snapshot, c("AAA", "BBB"), max(bars$ts_utc), positions = c(AAA = 2))
+    pulse <- ledgr_pulse_snapshot(snapshot, c("AAA", "BBB"), tail(ts, 1L), positions = c(AAA = 2))
     on.exit(close(pulse), add = TRUE)
     testthat::expect_identical(pulse$position, c(AAA = 2, BBB = 0))
     testthat::expect_true(all(is.na(pulse$entry_price)))

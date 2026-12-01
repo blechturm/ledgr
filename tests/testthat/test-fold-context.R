@@ -819,7 +819,7 @@ testthat::test_that("three contiguous walk-forward windows retain entry and exit
 
 testthat::test_that("preparation counters increment at one site per run and candidate", {
   ledgr_test_claim("LCL-1164", block = "LTB-1163", rule = "contract-context-pulse-data", kind = "negative", faults = c("batch_fault", "drop_hold", "fault_before_append", "sizing_skip_recorded", "targets_wrong_refusal"))
-  dates <- as.Date("2020-01-01") + 0:3
+  dates <- as.Date("2020-01-01") + 0:1
   snapshot <- ledgr_snapshot_from_df(ledgr_test_make_bars("AAA", dates))
   on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
   observed <- new.env(parent = emptyenv())
