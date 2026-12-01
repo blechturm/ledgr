@@ -603,13 +603,13 @@ testthat::test_that("a dense run's results plane replays the ledger once and its
   ledgr_test_claim("LCL-0216", block = "LTB-0216", rule = "contract-result-reconstruction", kind = "invariant",
                    faults = c("batch_fault", "cost_columns_short", "drop_hold", "fault_before_append", "fill_price_ulp",
                               "sizing_skip_recorded", "targets_wrong_refusal", "worker_capacity_lowered"))
-  # A dense run alternating 3 AAA and 3 BBB on eight days.
-  dense_snapshot <- ledgr_snapshot_from_df(ledgr_test_make_bars(c("AAA", "BBB"), as.Date("2020-01-01") + 0:7),
-                                           db_path = tempfile(fileext = ".duckdb"))
+  # A dense run on a witness_daily copy (bars only, so no availability
+  # facts), alternating 3 A and 3 B by the day's parity.
+  dense_snapshot <- ledgr_snapshot_open(ledgr_test_fixture_copy("witness_daily"), "lw_witness")
   on.exit(ledgr_snapshot_close(dense_snapshot), add = TRUE)
   flip <- function(ctx, params) {
     target <- ctx$flat()
-    target[[if (as.integer(format(as.Date(substr(ctx$ts_utc, 1, 10)), "%d")) %% 2L == 0L) "AAA" else "BBB"]] <- 3
+    target[[if (as.integer(format(as.Date(substr(ctx$ts_utc, 1, 10)), "%d")) %% 2L == 0L) "A" else "B"]] <- 3
     target
   }
   dense <- suppressWarnings(ledgr_run(ledgr_experiment(dense_snapshot, flip, cost_model = ledgr_cost_zero(),
