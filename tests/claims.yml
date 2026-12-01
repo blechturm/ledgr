@@ -1456,7 +1456,7 @@ claims:
     source: "Cut 2 LDG-2935"
     scope: "Logical commitment is per pulse (LR-20): after each P5 the committed fill count covers that pulse's fills, two same-pulse fills publish as one block of two rows, and a two-pulse run publishes fills produced on its final processed pulse; physical writes are bounded terminal batches"
     oracle_class: "the committed fill count after each P5 (a Cut 28 observation point), the terminal batch count and the handler's write counters during a three-pulse, two-fill fold"
-    detecting_blocks: ["LTB-0136"]
+    detecting_blocks: []
     promised_profile: "fast"
     owner: "maintainer"
     protected_contract_or_defect: "A three-pulse fold commits each pulse's fills on that pulse, writes two same-pulse fills as one block (LDG-3167) ordered AAA then BBB, and a two-pulse run publishes fills produced on its final processed pulse; physical writes are bounded terminal batches (LR-20)."
@@ -1464,18 +1464,6 @@ claims:
     smallest_failing_change: "Commit a pulse's fills on a later pulse, split a same-pulse block, or drop the final-pulse rows; the committed count, block count or published rows change."
     cheapest_adequate_lane: "One internal three-pulse fold with the production memory handler; fast, because it proves logical commitment without a timing threshold."
     overlapping_evidence: "LTB-0135 proves handler staging and ordering; this claim owns when the fold commits a pulse's fills."
-  - id: "LCL-0137"
-    source: "Cut 2 LDG-2935"
-    scope: "A second-fill exception publishes no durable prefix and cannot contaminate a later sweep candidate"
-    oracle_class: "a real public run and two-candidate sweep under a one-shot second-fill failure, with durable status and ledger counts read from DuckDB and the surviving candidate compared with a separate reference sweep"
-    detecting_blocks: ["LTB-0137"]
-    promised_profile: "review"
-    owner: "maintainer"
-    protected_contract_or_defect: "When the second fill in one pulse fails, `ledgr_run()` records FAILED with zero ledger rows for the invocation; in a sweep the failed candidate retains its error class and the next candidate's semantic result is identical to an isolated reference candidate."
-    oracle_independence: "The injected failure counts rows of the typed fill operation and fires at the second row of the pulse's one candidate computation (LDG-3167), durable rows are queried directly, and the unaffected candidate is compared with a separately executed one-candidate sweep."
-    smallest_failing_change: "Running the durable fold outside its transaction preserves the first appended row after the second-fill exception; sharing staged rows across handlers or candidates changes the successful candidate's registered output."
-    cheapest_adequate_lane: "One three-pulse, two-instrument snapshot; review, because it opens a public durable run and executes three sweep candidates."
-    overlapping_evidence: "Existing transaction tests cover one invalid direct insert and ordinary candidate failures; neither fails after an earlier valid fill in the same pulse."
   - id: "LCL-0138"
     source: "Cut 2 LDG-2936"
     scope: "An exception diagnostic written after a rolled-back pulse continues the exact durable diagnostic sequence"
@@ -1706,9 +1694,9 @@ claims:
     overlapping_evidence: "LCL-0143 protects canonical dispatch and scalar fallbacks; LCL-0153 protects aggregate linear growth but neither bounds kind resolution per definition at both production call sites."
   - id: "LCL-0158"
     source: "Cut 6 LDG-2953"
-    scope: "Corporate-action terminal policy schema 2 is closed and identity-complete"
+    scope: "Corporate-action terminal policy schema 2 and the valuation exhaustion choice are closed and versioned; terminal labels, choices, haircut, frozen fallback, each cash policy and the exhaustion choice enter run and experiment identity, and only the current schemas are accepted"
     oracle_class: "constructor matrix, identity hashes and current-only refusal"
-    detecting_blocks: ["LTB-0158"]
+    detecting_blocks: []
     promised_profile: "fast"
     owner: "maintainer"
     protected_contract_or_defect: "Scalar and ordered exact-label held-terminal maps construct deterministically with a required default; label text, label order, choice, haircut and frozen fallback each move identity; malformed shapes and synonyms fail with ledgr_invalid_corporate_action_policy; presets resolve last_permissible/write_off and refuse/refuse; held-terminal ids are v002; a schema-1 identity is never accepted as schema 2."
@@ -1716,35 +1704,11 @@ claims:
     smallest_failing_change: "Store only the default id or drop labels from identity, sort map labels, accept one malformed shape such as a missing default or an unused haircut, restore a v001 held-terminal id, or accept a schema-1 identity relabeled as schema 2."
     cheapest_adequate_lane: "Pure constructor, JSON round-trip and hash checks with no snapshot; fast."
     overlapping_evidence: "LCL-0027 keeps the original scalar fields closed and versioned; the current-only config gate is covered by LCL-0234."
-  - id: "LCL-0159"
-    source: "Cut 6 LDG-2954"
-    scope: "Valuation exhaustion choice is versioned and enters run and experiment identity"
-    oracle_class: "constructor matrix plus run-config and walk-forward experiment hashes"
-    detecting_blocks: ["LTB-0159"]
-    promised_profile: "fast"
-    owner: "maintainer"
-    protected_contract_or_defect: "ledgr_valuation_stale() defaults exhausted to freeze, keeps refuse distinct, keeps max_sessions validation, rejects malformed exhaustion values, records schema_version 2 in run and experiment identity, and accepts only the exact current record."
-    oracle_independence: "Expected defaults and field sets are literal; identity is observed through the production walk-forward base config and experiment hash; the former schema-1 shape comes from the reviewed fixture and must now fail validation."
-    smallest_failing_change: "Drop exhausted from the stored policy, change its default to refuse, accept a partial match such as 'f', or accept a schema-1 record (or schema 1 plus exhausted) as current."
-    cheapest_adequate_lane: "Constructor checks plus two experiment configs on a three-session snapshot without running; fast."
-    overlapping_evidence: "Availability workflow blocks cover max_sessions behavior in the fold; LCL-0234 covers the current identity rule."
-  - id: "LCL-0161"
-    source: "Cut 6 LDG-2953, LDG-2954"
-    scope: "Policy help separates evidence from modeled choices"
-    oracle_class: "documentation pin"
-    detecting_blocks: ["LTB-0161"]
-    promised_profile: "fast"
-    owner: "maintainer"
-    protected_contract_or_defect: "The corporate-action help states that sealed evidence outranks every modeled terminal choice, describes each choice as a model, and puts exact label normalization upstream; the valuation help states that max_sessions separates ordinary stale valuation from freeze or refuse and establishes no economic terminal."
-    oracle_independence: "Required sentences are literal and read from the generated Rd pages, not from the roxygen source."
-    smallest_failing_change: "Remove the evidence-precedence sentence, the upstream-normalization sentence, any choice description, or the no-economic-terminal sentence."
-    cheapest_adequate_lane: "Two Rd file reads; fast. Skips only when source help pages are absent in installed-package tests."
-    overlapping_evidence: "The documentation-contract suite checks articles and links but not these policy statements."
   - id: "LCL-0162"
     source: "Cut 6 LDG-2955; terminal-outcomes synthesis section 7 case 2"
-    scope: "Every ordinary terminal choice disposes once at its declared price before the strategy decision"
+    scope: "Every ordinary terminal choice disposes once at its declared price before the strategy decision and the run stores the policy it executed; two lifetime terminals on one pulse resolve by exact label and by the default entry, with haircut arithmetic"
     oracle_class: "table-driven public runs with closed-form prices"
-    detecting_blocks: ["LTB-0162"]
+    detecting_blocks: []
     promised_profile: "review"
     owner: "maintainer"
     protected_contract_or_defect: "last_permissible, last_mark, haircut, write_off and refuse, an exact-label override, an unmatched default and an expired last_mark each produce the declared single DISPOSITION or typed stop, with exact price, cash, quantity, realized result, equity path, policy id and stored identity, and the terminal pulse strategy sees the disposed position."
@@ -1756,8 +1720,8 @@ claims:
     source: "Cut 6 LDG-2955; terminal-outcomes synthesis section 7 case 1"
     scope: "Supported settlement evidence pre-empts a modeled lifetime terminal"
     oracle_class: "public run with conflicting evidence and modeled choices"
-    detecting_blocks: ["LTB-0163"]
-    promised_profile: "fast"
+    detecting_blocks: []
+    promised_profile: "review"
     owner: "maintainer"
     protected_contract_or_defect: "When a scheduled acquisition row and a labeled lifetime terminal end the same holding on the same pulse, exactly one DISPOSITION posts from the corporate-action fact at the evidenced mark even under a write_off default, and a refused scheduled row stops typed without letting the lifetime label write the holding off (synthesis section 3.2 amendment)."
     oracle_independence: "The lifetime label and the default both map to write_off, so only the evidence rule yields the fixture close; the refusing case is read from durable completion and events."
@@ -1768,43 +1732,19 @@ claims:
     source: "Cut 6 LDG-2955, LDG-2961; terminal-outcomes synthesis section 7 case 3"
     scope: "Unsupported and unpriceable terminals stop typed, and a known-inactive holding never keeps freezing"
     oracle_class: "public stop witnesses"
-    detecting_blocks: ["LTB-0164"]
-    promised_profile: "fast"
+    detecting_blocks: []
+    promised_profile: "review"
     owner: "maintainer"
     protected_contract_or_defect: "An unlabeled known-inactive holding stops terminal_settlement_unsupported, also when its terminal arrives while the holding is already frozen, a missing qualifying mark stops terminal_mark_unavailable, and a holding that never had any mark stops valuation_horizon_exhausted rather than failing on its diagnostic detail, all INCOMPLETE with the accepted prefix and no disposition."
     oracle_independence: "Stop reasons, prefix length and ledger contents are read from the durable store."
     smallest_failing_change: "Send an unlabeled terminal to the default entry, keep freezing an unlabeled terminal, write a holding off when its mark is missing, abort instead of stopping, or serialize a missing detail value."
     cheapest_adequate_lane: "Four short public runs; fast, because a silent write-off or an abort is the most costly regression."
     overlapping_evidence: "The economics block for unlabeled inactivity checks the stop row's age; LTB-0162 repeats the no-mark case in its table."
-  - id: "LCL-0165"
-    source: "Cut 6 LDG-2956; terminal-outcomes synthesis section 7 case 4"
-    scope: "An exhausted mark freezes without inventing transactions"
-    oracle_class: "public freeze probe with per-pulse marks, executions and a refuse control"
-    detecting_blocks: ["LTB-0165"]
-    promised_profile: "fast"
-    owner: "maintainer"
-    protected_contract_or_defect: "Under exhausted = freeze a held mark ages from current to stale to frozen_close and back to current_close with cash and quantity unchanged and no DISPOSITION; a persistent zero fills only at the resumption bar and realizes the move, a one-shot zero is never queued, freeze entry and exit are diagnostics, and exhausted = refuse keeps the typed horizon stop with no frozen state."
-    oracle_independence: "Expected marks, ages, equity and the fill price come from the fixture closes; the refuse control runs the same fixture."
-    smallest_failing_change: "Leave a frozen mark unpriced, sell or dispose at the frozen mark, fill without a bar, queue the one-shot exit, or drop an entry or exit diagnostic."
-    cheapest_adequate_lane: "Three six-session public runs; fast, because freeze is the new default."
-    overlapping_evidence: "LTB-0166 adds independent holdings and resume; the public freeze probe was orientation, not an expected-output literal."
-  - id: "LCL-0166"
-    source: "Cut 6 LDG-2956, LDG-2958"
-    scope: "Frozen holdings enter and leave independently and resume deterministically"
-    oracle_class: "two-holding freeze with an uninterrupted and an interrupted run"
-    detecting_blocks: ["LTB-0166"]
-    promised_profile: "review"
-    owner: "maintainer"
-    protected_contract_or_defect: "Two holdings with different gaps freeze and exit on their own sessions, and a run interrupted inside both freezes resumes to identical events, equity and diagnostics."
-    oracle_independence: "Entry and exit sessions and the equity path are derived from the fixture closes; parity compares durable tables of two independent runs."
-    smallest_failing_change: "Couple the holdings' freeze state, or omit the frozen set restored at resume so the resumed run repeats an entry diagnostic."
-    cheapest_adequate_lane: "Three seven-session public runs; review, because LTB-0165 carries the fast single-holding path."
-    overlapping_evidence: "LTB-0169 adds a frozen terminal and the memory path to the same parity."
   - id: "LCL-0167"
     source: "Cut 6 LDG-2957; terminal-outcomes synthesis section 7 case 5"
     scope: "Frozen holdings are visible, restricted, preserved and reserved by strategy helpers"
     oracle_class: "public context capture and exact rebalance target"
-    detecting_blocks: ["LTB-0167"]
+    detecting_blocks: []
     promised_profile: "review"
     owner: "maintainer"
     protected_contract_or_defect: "A frozen holding appears in the pulse context as held with its position, finite frozen risk mark, frozen_close source, age and valuation_frozen restriction; ctx$tradable() excludes it; ledgr_target_rebalance() preserves its quantity and reserves its marked exposure exactly once; an increase fails as a restricted target."
@@ -1816,7 +1756,7 @@ claims:
     source: "Cut 6 LDG-2958; terminal-outcomes synthesis section 7 case 6"
     scope: "A terminal reached while frozen resolves the declared frozen fallback, with evidence still first"
     oracle_class: "table-driven frozen terminal runs"
-    detecting_blocks: ["LTB-0168"]
+    detecting_blocks: []
     promised_profile: "review"
     owner: "maintainer"
     protected_contract_or_defect: "The research default writes a frozen terminal off, an explicit last_mark fallback uses the frozen reference, refuse stops typed, haircut never becomes a frozen fallback, an exact-label write_off or last_mark wins directly, and a scheduled acquisition row still settles first at the frozen close, ignoring loss defaults, while a refused row stops typed."
@@ -1826,9 +1766,9 @@ claims:
     overlapping_evidence: "LTB-0163 covers evidence precedence without a freeze."
   - id: "LCL-0169"
     source: "Cut 6 LDG-2958; terminal-outcomes synthesis section 7 case 7 (events, equity and diagnostics)"
-    scope: "Memory, durable reopen and resume agree across freeze, frozen terminal and resumed exit"
+    scope: "Memory, durable reopen and resume agree across freeze, frozen terminal and resumed exit, in their events, equity, diagnostics and completion and in their terminal and valuation reports"
     oracle_class: "cross-path parity"
-    detecting_blocks: ["LTB-0169"]
+    detecting_blocks: []
     promised_profile: "review"
     owner: "maintainer"
     protected_contract_or_defect: "A run with a freeze, a frozen terminal write-off and a persistent exit at the resumption bar produces identical events, equity, diagnostics and completion when interrupted and resumed, the same equity and fills on reopen, and the same final equity and equity path from the in-memory sweep fold."
@@ -1836,36 +1776,12 @@ claims:
     smallest_failing_change: "Make any path derive freeze or terminal state differently, or omit the restored frozen set at resume."
     cheapest_adequate_lane: "Three six-session runs and a one-candidate sweep; review."
     overlapping_evidence: "LTB-0166 covers resume without a terminal; the summary-field part of case 7 belongs to LDG-2959."
-  - id: "LCL-0170"
-    source: "Cut 6 LDG-2955"
-    scope: "Exact labels, the default entry and haircut arithmetic price one terminal pulse"
-    oracle_class: "fast closed-form pricing canary"
-    detecting_blocks: ["LTB-0170"]
-    promised_profile: "fast"
-    owner: "maintainer"
-    protected_contract_or_defect: "Two holdings ending on one pulse resolve an exact label to write_off and an unmatched label to a default haircut, post two DISPOSITION events with exact prices, persisted and metadata quantities, realized results and haircut identity, and leave the closed-form equity."
-    oracle_independence: "Prices and realized results are computed from the fixture closes and the declared fraction."
-    smallest_failing_change: "Mismatch labels, invert the haircut, price a write-off above zero, persist a quantity that differs from the disposed position, or fail on two dispositions in one pulse."
-    cheapest_adequate_lane: "One three-session two-holding run; fast."
-    overlapping_evidence: "LTB-0162 holds the full choice table in review."
-  - id: "LCL-0171"
-    source: "Cut 6 LDG-2955, LDG-2958"
-    scope: "A failure before the terminal append commits nothing"
-    oracle_class: "injected failure and ledger replay"
-    detecting_blocks: ["LTB-0171"]
-    promised_profile: "review"
-    owner: "maintainer"
-    protected_contract_or_defect: "An unrelated error raised after a terminal resolves but before its DISPOSITION is appended fails the run instead of being absorbed, and leaves no disposition, lot or cash change in the committed ledger."
-    oracle_independence: "The failure is injected through a mocked internal that supplies no asserted value; the account state is replayed from committed ledger events."
-    smallest_failing_change: "Catch and discard the error, append before validation, or commit the account change before the append."
-    cheapest_adequate_lane: "One three-session public run; review, because the fast lane carries the typed stops."
-    overlapping_evidence: "LTB-0051 covers no-mutation on the scheduled-row path; the availability rollback block covers unrelated fold errors in general."
   - id: "LCL-0172"
     source: "Cut 6 LDG-2959; terminal-outcomes synthesis section 4"
     scope: "Terminal outcomes reconcile to DISPOSITION events and name their assumption before metrics"
     oracle_class: "public run with exact summary fields and exact-output order"
-    detecting_blocks: ["LTB-0172"]
-    promised_profile: "fast"
+    detecting_blocks: []
+    promised_profile: "review"
     owner: "maintainer"
     protected_contract_or_defect: "The corporate-action summary lists every scheduled and lifetime DISPOSITION with its choice, matched label, proceeds and evidence, declared or default status, counted under one fidelity authority; a defaulted frozen-terminal write-off reads exactly 'default: assumed worthless'; and print() and summary() place one warning naming each assumed outcome and its argument before any metric."
     oracle_independence: "Expected choices, labels and proceeds come from the fixture closes and the declared map; the summary is reconciled against persisted DISPOSITION rows; output order is read from captured print and summary text."
@@ -1874,10 +1790,10 @@ claims:
     overlapping_evidence: "LTB-0168 proves the frozen fallback economics; this block proves its reporting."
   - id: "LCL-0173"
     source: "Cut 6 LDG-2959; terminal-outcomes synthesis section 4"
-    scope: "Valuation evidence matches a pulse-level oracle and the frozen-worthless bound leaves metrics unchanged"
+    scope: "Valuation evidence matches a pulse-level oracle, each frozen holding enters and leaves its freeze on its own sessions, and the frozen-worthless bound leaves metrics unchanged"
     oracle_class: "independent pulse-level arithmetic"
-    detecting_blocks: ["LTB-0173"]
-    promised_profile: "fast"
+    detecting_blocks: []
+    promised_profile: "review"
     owner: "maintainer"
     protected_contract_or_defect: "ledgr_valuation_summary() reports stale and frozen instrument-sessions, distinct holdings, longest stale age, longest freeze, maximum frozen gross value and equity weight, frozen-at-end count, value and weight, and total_return_if_frozen_worthless exactly as computed from the fixture, while stored equity and standard metrics are unchanged; the headline and warning lines are exact."
     oracle_independence: "Every expected field is derived by hand from the fixture closes, opening positions and max_sessions, not from diagnostics."
@@ -1886,9 +1802,9 @@ claims:
     overlapping_evidence: "LTB-0165 and LTB-0166 prove the per-pulse marks the summary aggregates."
   - id: "LCL-0174"
     source: "Cut 6 LDG-2959"
-    scope: "Warnings have no materiality threshold and stay off clean, refused, evidence-only and dense runs"
+    scope: "Warnings have no materiality threshold and stay off clean, refused, evidence-only and dense runs; a run stopped because a holding never had a mark, exceeded a refusing stale horizon or became terminal without a permissible mark prints and summarizes one exact STOPPED headline with the typed reason and no CURRENT, STALE or FROZEN headline, and ledgr_valuation_summary records the same reason and instrument"
     oracle_class: "warning presence matrix"
-    detecting_blocks: ["LTB-0174"]
+    detecting_blocks: []
     promised_profile: "review"
     owner: "maintainer"
     protected_contract_or_defect: "A frozen holding below 0.01% of equity still warns; exhausted = refuse, a clean availability run and settlement evidence alone do not warn; a dense run has no valuation headline, section or warning."
@@ -1896,18 +1812,6 @@ claims:
     smallest_failing_change: "Restore a materiality threshold, warn on settlement evidence or a refused horizon, or print valuation output for a dense run."
     cheapest_adequate_lane: "Five short public runs; review, because LTB-0172 carries the fast warning canary."
     overlapping_evidence: "LTB-0172 and LTB-0173 assert the warning text on frozen and assumed runs."
-  - id: "LCL-0175"
-    source: "Cut 6 LDG-2959; terminal-outcomes synthesis section 7 case 7 (summary fields)"
-    scope: "Terminal and valuation reporting is identical from memory, durable reopen and interrupted resume"
-    oracle_class: "cross-path parity"
-    detecting_blocks: ["LTB-0175"]
-    promised_profile: "review"
-    owner: "maintainer"
-    protected_contract_or_defect: "The valuation summary, terminal outcomes and assumption warning of a run with a freeze and a frozen terminal write-off are identical for the returned run, its durable reopen and an interrupted and resumed run."
-    oracle_independence: "Each path is read from its own run object; the lifetime fact id is the only field excluded because it is a sealed-fact locator."
-    smallest_failing_change: "Derive any reported field from in-memory fold state that a reopen or resume does not rebuild."
-    cheapest_adequate_lane: "Three six-session runs; review."
-    overlapping_evidence: "LTB-0169 proves event, equity and diagnostic parity for the same shape."
   - id: "LCL-0176"
     source: "Cut 6 LDG-2960; terminal-outcomes synthesis section 7 case 8 (sweep surfaces)"
     scope: "A mixed sweep shows exact counts, reasons, affected IDs and valuation flags on every sweep surface"
@@ -2176,8 +2080,8 @@ claims:
     source: "Cut 10 LDG-2975"
     scope: "An early exit after run registration records FAILED, keeps the condition and leaves normal endings alone"
     oracle_class: "exact stored status and error message after deterministic error and interrupt exits"
-    detecting_blocks: ["LTB-0198"]
-    promised_profile: "fast"
+    detecting_blocks: []
+    promised_profile: "review"
     owner: "maintainer"
     protected_contract_or_defect: "LFB-018: a run interrupted before or during execution stayed CREATED with no error. Persistence Contract, Early exit: an error or interrupt after registration records FAILED with the condition's message or the named interruption message, the condition still reaches the caller, a restarted FAILED row takes the new attempt's message, and DONE rows are unchanged. LTB-0202 covers the mid-loop interrupt, clean replacement and the INCOMPLETE row."
     oracle_independence: "Statuses and messages are written literally from the fixture's own stop() text and the documented interruption message; no engine path computes the expectation."
@@ -2188,8 +2092,8 @@ claims:
     source: "Cut 10 LDG-2973"
     scope: "An availability-aware rebalance skips and records an unpriced eligible member, caps priced members only when held skipped exposure requires it, and fails closed only without a mark"
     oracle_class: "independent arithmetic on helper targets plus exact fills and decision diagnostics from a durable run"
-    detecting_blocks: ["LTB-0199"]
-    promised_profile: "fast"
+    detecting_blocks: []
+    promised_profile: "review"
     owner: "maintainer"
     protected_contract_or_defect: "LFB-017: one member without a current close aborted the canonical selection-weight-rebalance pipeline with ledgr_target_sizing_unavailable. Strategy Contract, Unpriced members: the member keeps its quantity, its weight stays unallocated, priced targets are floor(s * w * f * A / close) with s = max(0, A - E) / V only when V + E > A, a held skipped member without a finite mark still fails closed, and each skip is a sizing_unavailable decision row even when the strategy returns c(target)."
     oracle_independence: "Targets are written literally from the fixture arithmetic (45, 22, and the capped 10 from s = 0.2); fills and skip rows are written literally from the five-session fixture."
@@ -2200,7 +2104,7 @@ claims:
     source: "Cut 10 LDG-2974"
     scope: "Walk-forward fold-selection record: previous-fold metrics, none folds in selected rows, identity of the fail policy and the current selection-source constraint"
     oracle_class: "independent arithmetic on synthetic fold and score rows, payload inspection and the current in-memory schema"
-    detecting_blocks: ["LTB-0200"]
+    detecting_blocks: []
     promised_profile: "fast"
     owner: "maintainer"
     protected_contract_or_defect: "Cut 10 decision (2): a previous fold reports NA as its train selection metric even when its candidate's train row is INCOMPLETE with a finite value; a none fold is absent from selected rows; the fail policy keeps the pre-Cut-10 identity payload while previous changes the session ID; the current schema has a nullable selection_source CHECK and preserves the status CHECK and primary key."
@@ -2212,7 +2116,7 @@ claims:
     source: "Cut 10 LDG-2974"
     scope: "A walk-forward fold without a selectable candidate reuses the previous training selection or runs no test window, and fail keeps the refusal"
     oracle_class: "exact fold sources, statuses, test-run presence and provenance from public walk-forward runs"
-    detecting_blocks: ["LTB-0201"]
+    detecting_blocks: []
     promised_profile: "review"
     owner: "maintainer"
     protected_contract_or_defect: "LFB-023: one fold without a selectable candidate aborted the whole walk-forward session. Cut 10 decision (2): under the default previous policy, folds whose training windows start after trading stops run their test window with the previous training selection and record previous; a session that never selects completes DONE with every fold none, no test runs, a printed health warning and a refused candidate extraction; no_selection = \"fail\" still raises ledgr_walk_forward_no_selection; the policy is read back from a reopened session."
@@ -2220,47 +2124,11 @@ claims:
     smallest_failing_change: "Restore the session-ending refusal under previous, run a test window for a none fold, drop the source column or the provenance field, or ignore the policy when reopening."
     cheapest_adequate_lane: "Three walk-forward sessions over six months of two instruments; review, because each session runs a sweep per fold."
     overlapping_evidence: "LTB-0200 pins the record's pure functions and migration; dev/bench/v0_2_2_real_data_continuity records the same behavior over a full year."
-  - id: "LCL-0202"
-    source: "Cut 10 LDG-2975, close-review correction"
-    scope: "An interrupt inside the durable fold transaction is re-raised after rollback, a nonterminal rerun replaces the attempt from pulse one, and terminal evidence is validated before replacement"
-    oracle_class: "exact status, message and caller condition; restarted fills, equity, ledger and diagnostics against an uninterrupted reference; corrupt terminal evidence retained on refusal"
-    detecting_blocks: ["LTB-0202"]
-    promised_profile: "review"
-    owner: "maintainer"
-    protected_contract_or_defect: "DBI::dbWithTransaction() rolls back on an interrupt and returns normally, so a user interrupt during the pulse loop finished the run DONE without its rolled-back pulses. Persistence Contract, Early exit: the interrupt is re-raised after rollback, the row is FAILED with Run interrupted before completion., the caller sees the interrupt, and a rerun atomically replaces derived attempt output from pulse one; an INCOMPLETE row with invalid terminal evidence refuses before deletion and stays INCOMPLETE."
-    oracle_independence: "The reference is the same experiment run without the interrupt; the restarted run must equal its fills, equity, ledger and diagnostics exactly after excluding run-derived identifiers, and the reference must trade so the comparison has power."
-    smallest_failing_change: "Stop re-raising the interrupt, continue from a durable cursor, retain any prior derived attempt row, or delete an INCOMPLETE run's evidence before validating it."
-    cheapest_adequate_lane: "Three dense runs on a moving five-bar fixture and two availability runs on a three-session fixture; review, to keep the fast lane under its bound."
-    overlapping_evidence: "LTB-0245 covers the same fresh-restart rule on availability-aware runs."
-  - id: "LCL-0203"
-    source: "Cut 11 LDG-2978"
-    scope: "ledgr_state_reconstruct() rebuilds a completed or stopped availability-aware run whose members miss bars, matching its stored equity at every pulse"
-    oracle_class: "exact equality with the stored equity curve plus literal positions values from fixture arithmetic"
-    detecting_blocks: ["LTB-0203"]
-    promised_profile: "review"
-    owner: "maintainer"
-    protected_contract_or_defect: "LFB-019: reconstruction of an availability-aware run whose member missed a bar failed with ledgr_missing_bars. Run artifacts, ledgr_state_reconstruct(): an availability-aware run is rebuilt on its open-session calendar through its last fully valued pulse, each holding valued at its last observed close in the window (current, stale or frozen mark), and equals the stored equity exactly."
-    oracle_independence: "Positions values are written literally from the fixture arithmetic (stale mark 21 gives 912, frozen mark 22 gives 991 and 1058); the stored curve is the fold's own record, and the INCOMPLETE case pins three rebuilt rows."
-    smallest_failing_change: "Require a bar for every member at every pulse, value a missing close at anything but the last observation, or rebuild past the last fully valued pulse."
-    cheapest_adequate_lane: "Three availability runs and reconstructions on a two-instrument, five-session fixture; review, to keep the fast lane under its bound."
-    overlapping_evidence: "dev/bench/v0_2_2_real_data_continuity group lfb019; the 1998-2026 Sharadar momentum and equal-weight runs (7,213 pulses each) reconstructed bit-identically during LDG-2978."
-  - id: "LCL-0204"
-    source: "Cut 11 LDG-2979"
-    scope: "the carry-window checker refuses test windows that are not ordered and contiguous, with separate classes for gaps and for overlap or reverse order, and leaves contiguous windows alone"
-    oracle_class: "literal window boundaries, pulse calendar and exact condition classes"
-    detecting_blocks: ["LTB-0204"]
-    promised_profile: "fast"
-    owner: "maintainer"
-    protected_contract_or_defect: "Walk-forward carry over gapped test windows carried positions through unobserved sessions, while overlap and reverse order opened a test run from later state. The checker must distinguish a strict temporal overlap from an execution-pulse gap and accept only contiguous windows."
-    oracle_independence: "The gap is fixed by the fold constructor arguments (one-month test windows stepped every two months leave March unobserved); messages and classes are written literally."
-    smallest_failing_change: "Drop either check, accept a next window that starts at or before the previous end, or count pulses inclusively at the window ends."
-    cheapest_adequate_lane: "Five literal pulse instants and four two-window lists exercise the complete decision table without a snapshot; fast."
-    overlapping_evidence: "LCL-0471 owns the public availability and dense entry-point placement; dev/bench/v0_2_2_real_data_continuity group wfgap records the pre-cut PARTIAL session."
   - id: "LCL-0205"
     source: "Cut 11 LDG-2980"
     scope: "Rerunning an interrupted walk-forward restarts its unfinished test run and reproduces the uninterrupted session; finished test runs are reopened, not re-executed"
     oracle_class: "exact fold, selection and test-equity digest against an uninterrupted reference session, plus unchanged run telemetry stamps"
-    detecting_blocks: ["LTB-0205"]
+    detecting_blocks: []
     promised_profile: "review"
     owner: "maintainer"
     protected_contract_or_defect: "After Cut 10 an interrupted test run is FAILED, and ledgr_walk_forward_run_or_open() opened every existing run with ledgr_run_open(), which refuses non-DONE runs, so the rerun failed that fold. Walk-forward, Test-run restart: DONE and INCOMPLETE test runs are opened, any other existing run restarts through the ordinary run path, and a configuration mismatch refuses with ledgr_run_hash_mismatch."
@@ -2272,7 +2140,7 @@ claims:
     source: "Cut 11 LDG-2991"
     scope: "Window and precompute boundaries on the first or last sealed date resolve to that session; dates outside the range refuse and name it"
     oracle_class: "exact resolved timestamps, condition classes and message text"
-    detecting_blocks: ["LTB-0206"]
+    detecting_blocks: []
     promised_profile: "fast"
     owner: "maintainer"
     protected_contract_or_defect: "Stop S1 of the 1998-2026 Sharadar run: fold boundaries at UTC midnight on the snapshot first date were refused because the sealed range starts at the first close, and the refusal did not name the range. Walk-forward, Sealed-date boundaries: compare by calendar date, resolve first- and last-date boundaries to the sealed start and end, keep in-range boundaries as given, and name the range when refusing."
@@ -2284,7 +2152,7 @@ claims:
     source: "Cut 11 Workstream 21 close-review correction"
     scope: "A restarted row posts its configured opening positions exactly once after replacing an empty CREATED, RUNNING or FAILED attempt"
     oracle_class: "exact opening CASHFLOW count, positions value and status after restarting empty CREATED, RUNNING and FAILED rows"
-    detecting_blocks: ["LTB-0207"]
+    detecting_blocks: []
     promised_profile: "review"
     owner: "maintainer"
     protected_contract_or_defect: "A nonterminal rerun atomically clears prior derived attempt output, then posts its configured opening positions once before restarting execution at pulse one."
@@ -2292,18 +2160,6 @@ claims:
     smallest_failing_change: "Post opening positions only on a first attempt, skip them whenever the row already exists, or retain a prior opening beside the replacement."
     cheapest_adequate_lane: "Three four-bar dense runs and restarts; review, to keep the fast lane under its bound."
     overlapping_evidence: "LTB-0205 covers a FAILED walk-forward test run that already committed its opening and part of its fold."
-  - id: "LCL-0208"
-    source: "Cut 11 Workstream 21, maintainer Type 2 decision 2026-10-09"
-    scope: "flat_test_state keeps running gapped, overlapping and reverse-ordered fold lists"
-    oracle_class: "session and fold statuses for three fold layouts under flat_test_state"
-    detecting_blocks: ["LTB-0208"]
-    promised_profile: "review"
-    owner: "maintainer"
-    protected_contract_or_defect: "Walk-forward, Contiguous carry: only carry_test_state requires ordered contiguous test windows; flat_test_state starts every test run from the experiment opening, so no state crosses fold boundaries and every layout stays allowed."
-    oracle_independence: "The three layouts are fixed by fold constructor arguments and an explicit reverse-ordered list; statuses are written literally."
-    smallest_failing_change: "Apply the contiguity check under flat_test_state as well."
-    cheapest_adequate_lane: "Three short walk-forward sessions over six months of two dense instruments; review, because each session runs a sweep per fold."
-    overlapping_evidence: "dev/bench/v0_2_2_real_data_continuity invariance11 runs flat_test_state over the gapped oracle folds."
   - id: "LCL-0209"
     source: "Cut 11 LDG-2983 (finding F1)"
     scope: "The availability results plane reads positions from one ledger replay and equals replaying the ledger up to each recorded time"
@@ -2594,7 +2450,7 @@ claims:
     source: "Cut 12 LDG-3006, held item 1"
     scope: "The dense reconstruction close map is built in one indexed pass as an instrument x pulse matrix whatever the bar order, and keeps the per-pulse checks in their original order: a wrong bar count, a missing instrument, then a non-finite close, reported at the first failing pulse"
     oracle_class: "Exact matrix and named column for shuffled bars; exact classed messages for the three failure kinds, with the earlier failing pulse winning"
-    detecting_blocks: ["LTB-0238"]
+    detecting_blocks: []
     promised_profile: "fast"
     owner: "maintainer"
     protected_contract_or_defect: "Held item 1: ledgr_derived_state_dense_close_map() scanned every bar once per pulse, quadratic in pulses (growth exponent 1.45 at 100 instruments, 1000 to 4000 pulses)."
@@ -3072,9 +2928,9 @@ claims:
     overlapping_evidence: "LCL-0279 owns the runtime stage order; LCL-0276 retired with R043 (stop application is LCL-0279's R172 side); the recorded pin outcomes own observable parity."
   - id: "LCL-0278"
     source: "Cut 15 LDG-3054; rfc_fold_execution_phase_ownership_v0_2_2_synthesis.md Section 8"
-    scope: "A handler failure during fold application publishes no partial durable execution or successful memory candidate in dense or availability mode"
+    scope: "A handler failure during fold application, or a fill failure at a pulse's second fill row, publishes no partial durable execution or successful memory candidate in dense or availability mode, leaves the pulse's publication buffers unchanged, and cannot contaminate a later sweep candidate"
     oracle_class: "Delegating-handler fault injection across persistent and memory execution"
-    detecting_blocks: ["LTB-0280"]
+    detecting_blocks: []
     promised_profile: "review"
     owner: "maintainer"
     protected_contract_or_defect: "Stage extraction must not move fill or accounting writes outside the persistent transaction or let a failed in-memory candidate expose a partial summary."
@@ -3086,7 +2942,7 @@ claims:
     source: "Cut 15 LDG-3052/LDG-3054 and Cut 16 LDG-3059; Workstream 38 close-review correction F5"
     scope: "A pulse traverses the lean stages P1 to P5 in order (a Cut 28 observation point), and the plan batch, fill and rejection groups lean_plan_pulse returns keep their frozen field sets; the observe, decide, apply and commit packet field sets retire as representation-only"
     oracle_class: "A runtime observation of the stage order per pulse (a Cut 28 seam) and a wrapper of lean_plan_pulse over a real three-pulse fold"
-    detecting_blocks: ["LTB-0281"]
+    detecting_blocks: []
     promised_profile: "review"
     owner: "maintainer"
     protected_contract_or_defect: "Static ownership checks alone cannot prove the actual stage-return names and types or the runtime call sequence."
@@ -3962,18 +3818,6 @@ claims:
     smallest_failing_change: "Add history_info or a second estimator read, restore the retired advanced branches or outcome taxonomy, bypass readiness/alignment/target conversion, hide a research choice or stale the rendered article; LTB-0437 fails."
     cheapest_adequate_lane: "Review: source and rendered-file reads and one preflight call; in a built package the block skips."
     overlapping_evidence: "LTB-0414 checks the causal-history article; LTB-0118 checks the reading-flow handoff; behavioral blocks execute the shown strategy."
-  - id: "LCL-0428"
-    source: "Cut 17 LDG-3090; moved from the minimum-variance proof during the 2026-10-25 teaching amendment"
-    scope: "Runs stopped because a holding never had a mark, exceeded a refusing stale horizon or became terminal without a permissible mark print and summarize one exact STOPPED headline with the typed reason and no CURRENT, STALE or FROZEN headline; ledgr_valuation_summary records the same reason and instrument; a clean run retains the CURRENT headline"
-    oracle_class: "Literal printed lines and summary fields on the shared terminal-outcome fixtures"
-    detecting_blocks: ["LTB-0438"]
-    promised_profile: "review"
-    owner: "maintainer"
-    protected_contract_or_defect: "contracts.md#contract-result-corporate-actions valuation headline: a run that stopped INCOMPLETE with valuation_horizon_exhausted printed 'Valuation: CURRENT - every held mark was a current close' (Cut 17 decision 17)."
-    oracle_independence: "Expected lines are literals from the hand-built session dates and stop rules, not read back from the summary."
-    smallest_failing_change: "Ignore the stop, print an ordinary mark headline, read another reason or lose the stopped instrument; LTB-0438 fails."
-    cheapest_adequate_lane: "Review: four three- or four-session runs on shared terminal fixtures."
-    overlapping_evidence: "LTB-0174 pins clean-run warning and CURRENT behavior; terminal-outcome blocks pin the typed stops, while this claim owns their STOPPED print and summary presentation."
   - id: "LCL-0430"
     source: "Cut 17 decision (19); Cut 19 LDG-3104; maintainer teaching amendment 2026-10-25"
     scope: "DDD leaves the point-in-time membership universe effective 15 February; after being bought on 2 February it is sold in full at the open after the 1 March solved decision and is not bought again"
@@ -4072,9 +3916,9 @@ claims:
     overlapping_evidence: "LTB-0451 pins unsupported_facts and refusal_counts on the same facts; LTB-0452 pins the strict refusal."
   - id: "LCL-0471"
     source: "Cut 18 LDG-3092; split from Cut 11 LCL-0204"
-    scope: "carry_test_state checks the public availability and dense walk-forward axes before any training sweep or store write, refuses gaps, overlap and reverse order, and accepts contiguous and single-fold layouts"
+    scope: "carry_test_state checks the public availability and dense walk-forward axes before any training sweep or store write, refuses gaps (ledgr_walk_forward_gapped_carry), overlap, touching and reverse order (ledgr_walk_forward_overlapping_carry), both as ledgr_walk_forward_invalid_fold_window, and accepts contiguous and single-fold layouts; flat_test_state still runs a gapped layout"
     oracle_class: "public experiment fold construction, exact condition classes and empty durable session table"
-    detecting_blocks: ["LTB-0481"]
+    detecting_blocks: []
     promised_profile: "review"
     owner: "maintainer"
     protected_contract_or_defect: "The direct carry-window decision table is insufficient if a public entry point calls it after work starts or supplies the wrong pulse calendar; both availability and dense experiments must reach it before execution."
@@ -4180,9 +4024,9 @@ claims:
     overlapping_evidence: "LCL-0296 owns the earlier structural sufficiency behavior; this claim replaces it with the accepted Cut 19 requirements."
   - id: "LCL-0481"
     source: "Cut 19 LDG-3101"
-    scope: "An optional structured strategy intent reason is retained once at portfolio level for each invoked fixed-basket pulse, uses the closed strategy_intent diagnostic literals, stores the reason directly in reasons with constant empty detail JSON, survives reopen exactly, allocates no strategy-intent row when omitted and appears as a typed optional column in the common explanation schema"
+    scope: "An optional structured strategy intent reason is retained once at portfolio level for each invoked fixed-basket pulse, uses the closed strategy_intent diagnostic literals, stores the reason directly in reasons with constant empty detail JSON, survives reopen exactly, allocates no strategy-intent row when omitted and appears as a typed optional column in the common explanation schema; on declared sessions the explanation joins it by decision pulse, with a typed missing value where absent, and keeps the same rows after reopen"
     oracle_class: "Exact durable strategy-intent rows with literal reasons and empty detail JSON, live/reopen equality, unchanged fill and equity reads, absence of strategy-intent rows when omitted and the literal common explanation column set"
-    detecting_blocks: ["LTB-0490"]
+    detecting_blocks: []
     promised_profile: "review"
     owner: "maintainer"
     protected_contract_or_defect: "A narrow pulse-scoped intent note must use the existing diagnostics stream without becoming per-instrument evidence or changing economics."
@@ -4190,23 +4034,11 @@ claims:
     smallest_failing_change: "Ignore or duplicate the reason, attach it to an instrument, change one physical literal, put the reason back into detail JSON, lose it on reopen, alter economics, allocate a strategy-intent row when omitted or drop the fixed-basket intent column."
     cheapest_adequate_lane: "One three-pulse dense experiment and one omitted-reason run; review."
     overlapping_evidence: "Ledger, equity and result-reader suites own general economic and reopen behavior; this claim owns only the optional intent row."
-  - id: "LCL-0482"
-    source: "Cut 19 LDG-3101"
-    scope: "Availability explanations join the optional portfolio intent reason directly from the reasons column by decision pulse, perform no JSON parse, return typed missing character values when absent and preserve the same rows after reopen"
-    oracle_class: "Literal three-pulse reason vector with a middle NA_character_, exact intent-row timestamps, zero counted parser calls and live/reopen public explanation equality"
-    detecting_blocks: ["LTB-0491"]
-    promised_profile: "review"
-    owner: "maintainer"
-    protected_contract_or_defect: "Portfolio intent evidence must join the existing instrument explanation by pulse rather than instrument or row position."
-    oracle_independence: "One reason is deliberately omitted between two distinct reasons, so joining by instrument or compact row position produces the wrong literal vector."
-    smallest_failing_change: "Join by instrument, use diagnostic row position, restore JSON parsing, coerce absence away from NA_character_, return the reason on the wrong pulse or drop it on reopen."
-    cheapest_adequate_lane: "One three-pulse availability run and reopen; review."
-    overlapping_evidence: "LCL-0063 owns the established explanation; this claim owns only the optional joined field."
   - id: "LCL-0483"
     source: "Cut 19 LDG-3101"
     scope: "Intent reasons accept only NULL or one non-empty character scalar and malformed values refuse before any economic or strategy-intent row commits"
     oracle_class: "Literal validator truth table plus a public failed-run query proving zero ledger events and zero strategy-intent diagnostics"
-    detecting_blocks: ["LTB-0492"]
+    detecting_blocks: []
     promised_profile: "review"
     owner: "maintainer"
     protected_contract_or_defect: "Malformed user evidence must fail at the strategy-result boundary rather than leak into execution, state or the closed diagnostic vocabulary."
@@ -4218,7 +4050,7 @@ claims:
     source: "Cut 19 LDG-3101"
     scope: "A failed attempt leaves no intent rows, its fresh restart records every invoked reason once, and committed walk-forward test runs retain one reason for every invoked test pulse"
     oracle_class: "Zero prior-attempt intent rows, exact sequential fresh-restart pulse labels, duplicate-timestamp refusal and a one-fold public walk-forward test-run row count and value oracle"
-    detecting_blocks: ["LTB-0493"]
+    detecting_blocks: []
     promised_profile: "review"
     owner: "maintainer"
     protected_contract_or_defect: "The fold transaction, fresh-attempt restart and walk-forward paths must carry the optional diagnostic without a second persistence path or mixed attempts."
@@ -4314,7 +4146,7 @@ claims:
     source: "Cut 21 LDG-3109"
     scope: "Public schedule constructors produce inert serializable declarations attached to an otherwise unchanged strategy function"
     oracle_class: "Literal constructor matrix with body, environment, class, serialization and nested-decoration checks"
-    detecting_blocks: ["LTB-0501"]
+    detecting_blocks: []
     promised_profile: "review"
     owner: "maintainer"
     protected_contract_or_defect: "A schedule is declarative metadata, never a strategy wrapper or mutable cursor."
@@ -4324,9 +4156,9 @@ claims:
     overlapping_evidence: "Strategy preflight tests own ordinary callback validity; this claim owns decorator shape."
   - id: "LCL-0493"
     source: "Cut 21 LDG-3109"
-    scope: "One compiler maps fixed, date and parameter schedules onto the authoritative parent session axis with exact boundary and refusal semantics"
+    scope: "One compiler maps fixed, date and parameter schedules onto the authoritative parent session axis with exact boundary and refusal semantics; weekday and numbered month-day declarations resolve to the first open session on or after their anchor only inside the same civil period, normalized arguments change identity and every earlier declaration remains byte-identical"
     oracle_class: "Hand-calculated eight-session calendar with literal parent-axis edge slices, a weekend snap and typed failures"
-    detecting_blocks: ["LTB-0502"]
+    detecting_blocks: []
     promised_profile: "review"
     owner: "maintainer"
     protected_contract_or_defect: "Schedule decisions do not depend on the visible run window or observed bars."
@@ -4338,7 +4170,7 @@ claims:
     source: "Cut 21 LDG-3110"
     scope: "Schedule identity changes independently of the undecorated strategy source, registry key and preflight classification"
     oracle_class: "Strategy specifications over one closure plus literal date and parameter declarations that differ only in their arguments"
-    detecting_blocks: ["LTB-0503"]
+    detecting_blocks: []
     promised_profile: "review"
     owner: "maintainer"
     protected_contract_or_defect: "The declaration is configuration identity while the inner strategy remains the source artifact."
@@ -4350,7 +4182,7 @@ claims:
     source: "Cut 21 LDG-3110"
     scope: "Direct runs and sweep candidates compile the same schedule once before fold entry, while dense scheduled experiments refuse"
     oracle_class: "Real availability runs and one-candidate sweeps under a counted compiler, literal Monday-window masks, absent unscheduled metadata and a public dense refusal"
-    detecting_blocks: ["LTB-0504"]
+    detecting_blocks: []
     promised_profile: "review"
     owner: "maintainer"
     protected_contract_or_defect: "Both execution-spec construction sites receive one aligned prepared mask and no dense schedule silently guesses sessions."
@@ -4362,7 +4194,7 @@ claims:
     source: "Cut 21 LDG-3111"
     scope: "A scheduled skip bypasses only P2 decision construction and P3 planning while P1 observation, P4 application and P5 commit continue on every pulse"
     oracle_class: "Counted five-stage production run and history-view reads, exact skip and reconciliation rows, persisted strategy-state progression and zero-decision flat, opening and carried witnesses"
-    detecting_blocks: ["LTB-0505"]
+    detecting_blocks: []
     promised_profile: "review"
     owner: "maintainer"
     protected_contract_or_defect: "Scheduling reduces callback work without skipping economic events, boundary binding, reconciliation, state persistence or resume progress."
@@ -4374,7 +4206,7 @@ claims:
     source: "Cut 21 LDG-3112"
     scope: "Schema 124 stores the canonical schedule declaration and hash plus compiled decision and skip counts, and current readers recover and disclose them; trusted recovery returns a bare function and the separate declaration needed to rebuild publicly"
     oracle_class: "Direct current-store rows, trusted bare-function and separate-schedule recovery with public experiment rebuild, terminal recovery, durable reopen, exact public print lines, failed and unfinished diagnostic rows, and missing, malformed, forged or incomplete schedule evidence witnesses"
-    detecting_blocks: ["LTB-0506"]
+    detecting_blocks: []
     promised_profile: "review"
     owner: "maintainer"
     protected_contract_or_defect: "A scheduled result remains identifiable, recoverable and interpretable without reconstructing its decision cadence from diagnostic rows."
@@ -4382,23 +4214,11 @@ claims:
     smallest_failing_change: "Drop or rename either provenance field or count, infer counts from diagnostics, fail to cross-check or return the declaration separately, reattach the hidden schedule attribute to the recovered function, prevent a public rebuild, overwrite counts during terminal recovery, require terminal counts from a failed or unfinished row, omit a disclosure surface, print a wrong count, or trust missing, negative, malformed, forged or mismatched evidence."
     cheapest_adequate_lane: "One eight-pulse run, reopen and metadata corruption; review."
     overlapping_evidence: "Current-store schema tests own the full catalogue; this claim owns schedule persistence and recovery."
-  - id: "LCL-0498"
-    source: "Cut 21 LDG-3111"
-    scope: "Scheduled skips preserve corporate-action economics and a failed scheduled attempt restarts to the same completed equity and accounting records as an uninterrupted run"
-    oracle_class: "Plain-versus-scheduled dividend ledger comparison plus uninterrupted-versus-fresh-restart dividend ledger, equity, reconstructed positions and lot state"
-    detecting_blocks: ["LTB-0507"]
-    promised_profile: "review"
-    owner: "maintainer"
-    protected_contract_or_defect: "Skipping strategy decisions cannot skip economic events or let a failed attempt contaminate a fresh scheduled restart."
-    oracle_independence: "The economic arm compares literal ledger rows from independent snapshots; the restart arm interrupts after the first decision, restarts from pulse one and compares durable current-format records."
-    smallest_failing_change: "Skip P1 or P4 on a held pulse, keep failed-attempt economics, or restart from a later scheduled boundary rather than pulse one."
-    cheapest_adequate_lane: "Two eight-pulse dividend runs and one failed-and-restarted eight-pulse run; review."
-    overlapping_evidence: "Corporate-action and continuity suites own general settlement and restart behavior; this claim owns them across the schedule branch."
   - id: "LCL-0499"
     source: "Cut 21 LDG-3113"
-    scope: "Saved sweeps, reproduction keys, promotion, walk-forward candidates and parallel workers preserve authored and candidate-resolved schedule identity without transporting a compiled mask"
+    scope: "Saved sweeps, reproduction keys, promotion, walk-forward candidates and parallel workers preserve authored and candidate-resolved schedule identity without transporting a compiled mask; weekday and month-day declarations travel through the same run, recovery, sweep, worker, saved-sweep, promotion and walk-forward carriers"
     oracle_class: "Schedule-sensitive parameterized candidates through one, two and three workers; saved/reopened promotion; fixed-rule walk-forward identities; failed parameter resolution; and exact current-only tamper cases"
-    detecting_blocks: ["LTB-0508"]
+    detecting_blocks: []
     promised_profile: "review"
     owner: "maintainer"
     protected_contract_or_defect: "Research orchestration formats replay the candidate's declared schedule while keeping the compiled pulse mask ephemeral."
@@ -4418,35 +4238,11 @@ claims:
     smallest_failing_change: "Restore either manual guard, omit the scheduler from either executable article, lose an axis, boundary, date, parameter, zero-decision or identity rule from help, or omit a current format version from NEWS."
     cheapest_adequate_lane: "One source-text documentation block; review."
     overlapping_evidence: "Scheduler product tests own execution; this claim owns the public teaching and release record."
-  - id: "LCL-0501"
-    source: "Cut 22 LDG-3115"
-    scope: "Weekday and numbered month-day declarations resolve to the first open session on or after their anchor only inside the same civil period, while normalized arguments change identity and every pre-Cut-22 declaration remains byte-identical"
-    oracle_class: "Literal seven-day and weekday-only week tables, four-month leap-year tables, parent-axis and executable-window edge cases, typed invalid inputs, JSON round trips, exact labels and pre-cut JSON/hash pins"
-    detecting_blocks: ["LTB-0510"]
-    promised_profile: "review"
-    owner: "maintainer"
-    protected_contract_or_defect: "Common calendar recurrence is authored directly without explicit-date expansion, cross-period snapping, locale weekday behavior, suffix dispatch or pulse-time calendar work."
-    oracle_independence: "Expected civil dates are literal and the seven old JSON/hash pairs were captured from detached commit 946078d9 before implementation."
-    smallest_failing_change: "Cross a week or month, manufacture an unproved first-period decision, lose a valid closed-anchor snap, accept an invalid token or day, distinguish 15 from 15L, omit an argument from identity, change an old declaration byte, infer a branch by suffix or loop over the axis."
-    cheapest_adequate_lane: "Pure compiler, validator and identity tables; review."
-    overlapping_evidence: "LCL-0492 through LCL-0494 own the generic declaration, compiler and identity boundaries; this claim owns only the two additive period-local variants and unchanged old bytes."
-  - id: "LCL-0502"
-    source: "Cut 22 LDG-3115"
-    scope: "The two additive calendar declarations travel through the existing run, recovery, sweep, worker, saved-sweep, promotion, walk-forward and reproduction-key carriers without a format change"
-    oracle_class: "One stateful public weekday run and two-worker sweep with exact retained-equity parity, recovery, save/reopen and promotion, plus one month-day walk-forward candidate with exact normalized identity and hashes"
-    detecting_blocks: ["LTB-0511"]
-    promised_profile: "review"
-    owner: "maintainer"
-    protected_contract_or_defect: "Adding a schedule variant extends the generic declaration carrier rather than creating another orchestration or persistence path."
-    oracle_independence: "The run and sweep are independent public executions; durable and in-memory reproduction keys and normalized declarations are compared directly."
-    smallest_failing_change: "Drop or rewrite either new declaration, argument or hash in run, recovery, worker, sweep, reopen, promotion, walk-forward or reproduction identity, or compile a different run/sweep verdict."
-    cheapest_adequate_lane: "One eight-session fixture, one two-worker candidate and one fold; review."
-    overlapping_evidence: "LCL-0495 and LCL-0499 own generic compilation and orchestration; this claim proves both new tagged variants are admitted by those paths."
   - id: "LCL-0503"
     source: "Cut 23 LDG-3119"
-    scope: "A scheduled skip preserves every held stale and frozen mark needed by single-run, grouped and in-memory sweep valuation readers without changing economics, schedule counts or the reason-code vocabulary"
+    scope: "A scheduled skip preserves every held stale and frozen mark needed by single-run, grouped and in-memory sweep valuation readers without changing economics (corporate-action cash included), schedule counts or the reason-code vocabulary, and a failed scheduled attempt restarts to the same completed equity and accounting records as an uninterrupted run"
     oracle_class: "Equivalent manual-date-guard and declared-week-start public runs and sweeps with exact durable tables, valuation objects, inventory/comparison flags, warnings and reopen evidence, plus frozen and stale-only diagnostic-shape assertions"
-    detecting_blocks: ["LTB-0512"]
+    detecting_blocks: []
     promised_profile: "review"
     owner: "maintainer"
     protected_contract_or_defect: "Skipping P2 and P3 cannot erase assumption evidence produced by P1 while P4 and P5 continue on the pulse."
@@ -4672,9 +4468,9 @@ claims:
     overlapping_evidence: "The scheduler suite owns compiled boundary semantics; this claim owns D6's public mixed-cadence entrance and D7's required inputs."
   - id: "LCL-0522"
     source: "v0.2.3 Cut 7 LDG-3185; strategy-authoring synthesis D5"
-    scope: "Declared asset and portfolio scalar defaults preserve their atomic type and explicit missingness in memory; asset fields align by stable ID across a changed decision axis and unknown/off-axis fields refuse"
+    scope: "Declared asset and portfolio scalar defaults preserve their atomic type and explicit missingness in memory; asset fields align by stable ID across a changed decision axis and unknown/off-axis fields refuse; pulse inspection accepts declared asset and portfolio defaults, exposes ctx$state, and refuses the retired state_prev argument without an alias"
     oracle_class: "Literal four-type defaults and hostile axis matrix"
-    detecting_blocks: ["LTB-0532"]
+    detecting_blocks: []
     promised_profile: "fast"
     owner: "maintainer"
     protected_contract_or_defect: "Type inference or positional asset alignment can silently change in-memory strategy state on a universe change."
@@ -4686,7 +4482,7 @@ claims:
     source: "v0.2.3 Cut 7 LDG-3186; strategy-authoring synthesis D5"
     scope: "ledgr_strategy_result patches declared fields, raw state_update is complete replacement, reset_state restores every default, and intent metadata does not become state"
     oracle_class: "Four-pulse public run with direct pre-decision callback observations"
-    detecting_blocks: ["LTB-0533"]
+    detecting_blocks: []
     promised_profile: "review"
     owner: "maintainer"
     protected_contract_or_defect: "Treating patches and replacement as one merge operation retains stale fields or erases fields unexpectedly."
@@ -4698,7 +4494,7 @@ claims:
     source: "v0.2.3 Cut 11 LDG-3206; supersedes the Cut 7 cursor/checkpoint design"
     scope: "A nonterminal rerun starts declared strategy state from defaults and the current store contains no persistent strategy-state table or checkpoint codec"
     oracle_class: "Real interrupted-then-restarted public run, direct callback observations and namespace/schema absence"
-    detecting_blocks: ["LTB-0534"]
+    detecting_blocks: []
     promised_profile: "review"
     owner: "maintainer"
     protected_contract_or_defect: "Persisted strategy state could silently turn a fresh nonterminal attempt into continuation from a stale cursor."
@@ -4706,23 +4502,11 @@ claims:
     smallest_failing_change: "Restore the strategy_state table or codec, seed the second attempt from prior state, or fail to restart at the declared default."
     cheapest_adequate_lane: "One five-pulse dense run interrupted once and restarted; review."
     overlapping_evidence: "LCL-0202 owns replacement of execution/accounting output; this claim owns in-memory strategy-state initialization."
-  - id: "LCL-0525"
-    source: "v0.2.3 Cut 7 LDG-3185; pulse inspection migration"
-    scope: "Pulse inspection accepts declared asset and portfolio defaults, exposes ctx$state, and refuses the retired state_prev argument without an alias"
-    oracle_class: "Public snapshot-form inspection and retired-argument refusal"
-    detecting_blocks: ["LTB-0535"]
-    promised_profile: "fast"
-    owner: "maintainer"
-    protected_contract_or_defect: "Inspection could keep an untyped compatibility grammar after run strategies moved to declared state."
-    oracle_independence: "The public formals and returned typed values are observed without calling the internal codec."
-    smallest_failing_change: "Restore state_prev, omit declaration preparation or expose no state field."
-    cheapest_adequate_lane: "One two-asset inspected pulse; fast."
-    overlapping_evidence: "Run claims own persistence; this claim owns the inspection grammar."
   - id: "LCL-0526"
     source: "v0.2.3 Cut 7 LDG-3185/LDG-3186; strategy-authoring synthesis D5"
     scope: "Declared in-memory asset state preserves shared IDs, drops departures and defaults new or re-entering IDs on every changed decision axis"
     oracle_class: "Independent per-pulse ID-map lifecycle over a real changing-membership run"
-    detecting_blocks: ["LTB-0536"]
+    detecting_blocks: []
     promised_profile: "review"
     owner: "maintainer"
     protected_contract_or_defect: "Positional carry or retaining departed values can leak one instrument's memory into another or restore stale state on re-entry."
@@ -4734,7 +4518,7 @@ claims:
     source: "v0.2.3 Cut 7 LDG-3186; strategy-authoring synthesis D5"
     scope: "Declared strategy state is isolated across sequential and parallel sweep candidates"
     oracle_class: "Equivalent candidate economic outputs across one-worker and two-worker sweeps"
-    detecting_blocks: ["LTB-0537"]
+    detecting_blocks: []
     promised_profile: "heavy_protocol"
     owner: "maintainer"
     protected_contract_or_defect: "A candidate can inherit another candidate's strategy memory and change its economic result."
@@ -4746,7 +4530,7 @@ claims:
     source: "v0.2.3 Cut 7 LDG-3186; strategy-authoring synthesis D5"
     scope: "Every walk-forward test run starts from declared strategy-state defaults"
     oracle_class: "A first-pulse-only target produces a fill in each of two distinct test runs"
-    detecting_blocks: ["LTB-0538"]
+    detecting_blocks: []
     promised_profile: "heavy_protocol"
     owner: "maintainer"
     protected_contract_or_defect: "Training or an earlier fold can leak strategy memory into a later test run."
@@ -4758,7 +4542,7 @@ claims:
     source: "v0.2.3 Cut 7 LDG-3187; strategy-authoring synthesis D8"
     scope: "The two public target helpers attach one typed evidence row per effective sized instrument with distinct requested, post-guard, rounded, price, held-quantity and reason fields, including a binding guard, ordinary, rounded-to-zero addition, rounded-to-zero liquidation, zero/liquidation and unavailable outcomes; a flat exit emits no liquidation evidence"
     oracle_class: "Literal helper outputs and evidence vectors over priced, unpriced, held and empty instruments"
-    detecting_blocks: ["LTB-0539"]
+    detecting_blocks: []
     promised_profile: "fast"
     owner: "maintainer"
     protected_contract_or_defect: "A correct final target alone cannot explain whether a quantity was rounded, guarded, liquidated or unavailable."
@@ -4770,7 +4554,7 @@ claims:
     source: "v0.2.3 Cut 7 LDG-3187; strategy-authoring synthesis D8"
     scope: "Helper sizing facts and optional intent reasons persist in typed diagnostic columns, edits to evidenced or unevidenced target positions make stale helper attributes fall back to one raw-intent notice, explanations avoid JSON parsing, summaries separate no-instruction decisions and overlapping unavailable intent from exposure-weighted coverage and final actual exposure, and raw quantity strategies disclose unavailable sizing intent once per run"
     oracle_class: "Exact first-decision and binding-guard diagnostic rows, evidenced override, preserved-holding edit, extra-ID rebalance and no-op runs, four-pulse intent join, literal summary values and one raw-intent notice"
-    detecting_blocks: ["LTB-0540", "LTB-0545"]
+    detecting_blocks: []
     promised_profile: "review"
     owner: "maintainer"
     protected_contract_or_defect: "Result readers could mislabel cross-decision sums as portfolio exposure, silently imply coverage for raw targets, or reintroduce pulse-path JSON."
@@ -4778,23 +4562,11 @@ claims:
     smallest_failing_change: "Swap requested or pre-floor columns, validate only evidenced target positions, abort on a stale target attribute, change a reason or its intent mapping, encode intent in detail JSON, parse intent JSON, call a helper no-op unavailable, count raw intent as zero-valued coverage, or omit the exposure labels."
     cheapest_adequate_lane: "Four-pulse helper, raw-target, helper no-op and modified-target runs plus one eight-pulse availability guard run; review."
     overlapping_evidence: "LCL-0481/LCL-0482 own the optional intent feature; this claim owns its no-JSON storage migration and D8 result disclosure."
-  - id: "LCL-0531"
-    source: "v0.2.3 Cut 7 LDG-3187; store binding and hot-path shape"
-    scope: "Sizing evidence has a strict store-format rule binding and both sizing and intent rows use typed columns plus constant empty detail JSON without a strategy-intent JSON helper"
-    oracle_class: "Literal format binding and source-structure pins"
-    detecting_blocks: ["LTB-0541"]
-    promised_profile: "fast"
-    owner: "maintainer"
-    protected_contract_or_defect: "An unbound evidence change or restored JSON encoding would make durable interpretation ambiguous and add avoidable work to every decision pulse."
-    oracle_independence: "The store binding is enumerated through the canonical format catalogue; forbidden source spellings name the former implementation directly."
-    smallest_failing_change: "Remove the rule constant, stop staging sizing rows, move the reason back to detail JSON or restore the deleted reader parser."
-    cheapest_adequate_lane: "One catalogue read and source inspection; fast."
-    overlapping_evidence: "Store-gate claims own generic old-format refusal; this claim owns the new D8 binding and pulse-path representation."
   - id: "LCL-0532"
     source: "v0.2.3 Cut 7 LDG-3187; D8 boundary ownership"
     scope: "Risk-chain changes and later affordability rejection do not relabel the helper's pre-risk sizing evidence as unavailable or rounding failure"
     oracle_class: "Typed sizing reasons beside an independently visible risk adjustment and insufficient-cash rejection"
-    detecting_blocks: ["LTB-0542"]
+    detecting_blocks: []
     promised_profile: "review"
     owner: "maintainer"
     protected_contract_or_defect: "Sizing intent describes the helper boundary, not downstream risk or execution outcomes."
@@ -4914,7 +4686,7 @@ claims:
     source: "v0.2.3 Cut 11 WS23 private-gate correction and LDG-3204; complete typed accounting evidence"
     scope: "A complete heterogeneous typed event block retains evidence fields first present after row 100, so a late DISPOSITION remains aligned and readable through run info, corporate-action summary and metrics; disposition mark provenance retains the exact non-midnight source pulse"
     oracle_class: "One literal 102-row typed block and one public terminal run whose disposition is moved behind 100 valid zero-effect accounting rows"
-    detecting_blocks: ["LTB-0553"]
+    detecting_blocks: []
     promised_profile: "review"
     owner: "maintainer"
     protected_contract_or_defect: "A row-limited or partial typed projection could silently drop disposition evidence columns when the first disposition occurs later."
@@ -4946,18 +4718,6 @@ claims:
     smallest_failing_change: "Treat a sub-tolerance or missing comparison as clean, certify before P2 or after row expansion, allocate the implicit chunk for a sweep, omit/corrupt/permute one compact pair, coordinate a decision-sequence and context/axis-token rewrite, materialize the implicit plane in R, misname an offending run, renumber residual rows physically, or return a sparse physical table as the logical trace."
     cheapest_adequate_lane: "Two four-pulse one-instrument runs plus typed unit fixtures; review."
     overlapping_evidence: "LCL-0543 owns the shared logical decoder boundary; this claim owns certified omission and corruption refusal."
-  - id: "LCL-0544"
-    source: "v0.2.3 Cut 11 LDG-3206; per-pulse durable-record synthesis D5"
-    scope: "Pulse-level durable strategy state, its resume cursor/codecs, the old resume helper, stale continuation teaching and the ledgr.interrupt soft stop are absent while declared strategy state remains an in-memory fold value; opening events seed the first fold boundary after every fresh attempt"
-    oracle_class: "Literal production-source, teaching and current-schema census over every retired persistent seam plus one opening-boundary call witness"
-    detecting_blocks: ["LTB-0555"]
-    promised_profile: "review"
-    owner: "maintainer"
-    protected_contract_or_defect: "A compatibility shim or soft-stop branch could silently restore partial-pulse continuation after the accepted fresh-attempt boundary."
-    oracle_independence: "The retired names are literal accepted-authority terms; the schema assertion is independent of runtime behavior."
-    smallest_failing_change: "Restore the table, SQL, cursor marker, codec/restore helper, resume helper, stale teaching or ledgr.interrupt branch, or omit the opening-boundary seed call."
-    cheapest_adequate_lane: "One source/schema/teaching census and one three-pulse opening run; review."
-    overlapping_evidence: "Restart parity and real-interrupt tests own behavior; this claim owns deletion."
   - id: "LCL-0546"
     source: "v0.2.3 Cut 11 LDG-3207; WS25 close-review correction"
     scope: "Fill recording pulses are associated with the unique configured session in one vectorized match, preserving missing and ambiguous cases"
@@ -5008,9 +4768,9 @@ claims:
     overlapping_evidence: "LTB-0319 pins calculation_non_finite for the scalar fn path; the feature oracle's declared difference (dev/feature_parity/declared_expected.csv) pins the 52 corpus cases that now complete."
   - id: "LCL-0550"
     source: "contracts.md: Fold Evidence And Early Exit; contracts.md: Completion And Valuation Disclosure; rfc_diagnostic_records D3 synthesis Section 5 (zero-valued-row INCOMPLETE); v0.2.3 Cut 28 amendment_ws49d (5) (LDG-3292 O8)"
-    scope: "A durable run that stops INCOMPLETE before any pulse is fully valued (an opening holding with no mark under a zero-pulse stale horizon that refuses exhaustion) finalizes INCOMPLETE with no error, one completion row (valuation_horizon_exhausted, intended INCOMPLETE, no last fully valued or executed pulse, no achieved window, complete_performance FALSE), no equity row and no fill; the equity reader returns zero rows, ledgr_compute_metrics withholds annualized_return, volatility and sharpe_ratio (NA, named in its withheld attribute) and summary() prints them as withheld"
+    scope: "A durable run that stops INCOMPLETE before any pulse is fully valued (an opening holding with no mark under a zero-pulse stale horizon that refuses exhaustion) finalizes INCOMPLETE with no error, one completion row (valuation_horizon_exhausted, intended INCOMPLETE, no last fully valued or executed pulse, no achieved window, complete_performance FALSE), no equity row and no fill; the equity reader returns zero rows, ledgr_compute_metrics withholds annualized_return, volatility and sharpe_ratio (NA, named in its withheld attribute), summary() prints them as withheld; an opening dated on a session where its holding has no bar, after one where it had a bar, likewise stops at its first pulse with no equity row and no achieved end, reopens, prints that it has no valued pulse and reruns"
     oracle_class: "Literal stored rows and reader values on a four-session declared-session fixture"
-    detecting_blocks: ["LTB-0568"]
+    detecting_blocks: []
     promised_profile: "review"
     owner: "maintainer"
     protected_contract_or_defect: "The D3 census named an INCOMPLETE run with an empty valued prefix as unwitnessed on the switched package; a run must not report a fully valued pulse, an equity row or annualized metrics it never earned."
@@ -5960,4 +5720,113 @@ claims:
     oracle_class: "recorded FIFO simple-boundary inputs and outcomes"
     detecting_blocks: []
     promised_profile: "fast"
+    owner: "maintainer"
+  # F5
+  # F5 risk, derived state (LCL-1300 to LCL-1329)
+  - id: "LCL-1300"
+    source: "contracts.md#contract-execution-target-risk"
+    scope: "The public risk constructors store their canonical type and weight fields or a parameter reference, print their steps, and refuse a weight that is not one finite number in (0, 1]"
+    oracle_class: "literal fields and printed step names; constructor refusal classes"
+    detecting_blocks: []
+    promised_profile: "fast"
+    owner: "maintainer"
+  - id: "LCL-1301"
+    source: "contracts.md#contract-execution-target-risk"
+    scope: "A risk chain flattens nested and no-op steps, an empty chain is the no-op model, and a callback or an unclassed lookalike refuses with ledgr_invalid_risk_model"
+    oracle_class: "literal step counts and type IDs; refusal classes"
+    detecting_blocks: []
+    promised_profile: "fast"
+    owner: "maintainer"
+  - id: "LCL-1302"
+    source: "contracts.md#contract-execution-target-risk"
+    scope: "risk_chain_hash is a 64-digit SHA-256 identity, equal for equal chains and different for a changed weight or step order; risk_plan_json carries the schema and step type IDs; omitted, NULL, ledgr_risk_none() and an empty chain have one plan and one hash"
+    oracle_class: "hash equality and inequality across literal chains; literal JSON fragments; the contract's stated no-op normalization"
+    detecting_blocks: []
+    promised_profile: "fast"
+    owner: "maintainer"
+  - id: "LCL-1303"
+    source: "contracts.md#contract-execution-target-risk"
+    scope: "A risk plan's JSON rebuilds a public risk object with the same JSON bytes and hash, keeping a parameter reference's kind and name, and the plan payload is an unclassed list without functions that serializes"
+    oracle_class: "JSON and hash round trip; literal parameter-reference fields"
+    detecting_blocks: []
+    promised_profile: "fast"
+    owner: "maintainer"
+  - id: "LCL-1304"
+    source: "contracts.md#contract-execution-target-risk"
+    scope: "Compiling a parameterized risk plan binds the candidate's value into its one compiled step, and an absent parameter refuses with ledgr_risk_plan_parameter_missing"
+    oracle_class: "literal compiled step argument; refusal class"
+    detecting_blocks: []
+    promised_profile: "fast"
+    owner: "maintainer"
+  - id: "LCL-1305"
+    source: "contracts.md#contract-execution-event-staging"
+    scope: "A pulse's fills are cost-resolved in one batch call before any P4 fill record of the pulse, no hold pulse resolves, and the pulse's two fill rows publish in decision-axis order as one block (at the default publication bound)"
+    oracle_class: "resolve calls observed with the P4 fill-record count; literal row, block and event_seq counts on a three-pulse direct fold"
+    detecting_blocks: []
+    promised_profile: "fast"
+    owner: "maintainer"
+  - id: "LCL-1306"
+    source: "contracts.md#contract-availability-affordability"
+    scope: "With zero cash, a same-pulse sale funds a buy that precedes it on the decision axis: both fill, in axis order, with net cash delta 2 and final positions BBB 1 and AAA 0"
+    oracle_class: "hand arithmetic on literal next-open prices of a direct fold"
+    detecting_blocks: []
+    promised_profile: "fast"
+    owner: "maintainer"
+  - id: "LCL-1307"
+    source: "contracts.md#contract-execution-target-risk"
+    scope: "A binding max-weight cap keeps a short target's sign: -50 units at price 10 under a 10 percent cap of 1000 equity become -10"
+    oracle_class: "hand arithmetic"
+    detecting_blocks: []
+    promised_profile: "fast"
+    owner: "maintainer"
+  - id: "LCL-1308"
+    source: "contracts.md#contract-execution-target-risk"
+    scope: "A public ledgr_run() applies the long-only step: a requested short target commits no ledger row"
+    oracle_class: "literal ledger row count of a public run"
+    detecting_blocks: []
+    promised_profile: "heavy_protocol"
+    owner: "maintainer"
+  - id: "LCL-1309"
+    source: "contracts.md#contract-execution-target-risk"
+    scope: "Risk parameters resolve through sweep candidate params (a higher cap completes with more final equity), an invalid resolved value fails only its candidate or stops the sweep with ledgr_invalid_risk_model, every row keeps the parameterized plan's hash and JSON, and an unresolved ledgr_param() value refuses with ledgr_invalid_risk_plan before any fold, on a run, as a candidate setup failure and before a later step's invalid weight"
+    oracle_class: "contract classes, the recorded refusal for the invalid cap, the rule's literal unresolved-reference message, fold-entry counts and literal sweep statuses"
+    detecting_blocks: []
+    promised_profile: "review"
+    owner: "maintainer"
+  - id: "LCL-1310"
+    source: "contracts.md#contract-execution-target-risk"
+    scope: "A strategy return missing an instrument refuses as ledgr_invalid_strategy_result, while a non-finite post-risk quantity refuses with the distinct ledgr_invalid_post_risk_targets class whose parent is ledgr_invalid_strategy_result"
+    oracle_class: "recorded pin refusals and the parent class"
+    detecting_blocks: []
+    promised_profile: "fast"
+    owner: "maintainer"
+  - id: "LCL-1311"
+    source: "contracts.md#contract-result-reconstruction"
+    scope: "The derived-state rebuild replays two stored fills into position 1, fee-adjusted cash and marked equity rows, a second rebuild changes nothing and the ledger is not written, and an empty ledger yields no positions and opening-cash equity rows on every bar"
+    oracle_class: "hand arithmetic on literal fills and closes"
+    detecting_blocks: []
+    promised_profile: "fast"
+    owner: "maintainer"
+  - id: "LCL-1312"
+    source: "contracts.md#contract-result-reconstruction"
+    scope: "A rebuild that refuses invalid typed fill effects with ledgr_invalid_ledger_meta deletes no stored equity row"
+    oracle_class: "refusal class and the literal stored row"
+    detecting_blocks: []
+    promised_profile: "fast"
+    owner: "maintainer"
+  # F5 finalisation (LCL-1330 to LCL-1364)
+  # F5 strategy outputs (LCL-1365 to LCL-1399)
+  - id: "LCL-1365"
+    source: "contracts.md#contract-strategy-outputs"
+    scope: "Strategy targets naming a missing and an extra instrument, an infinite quantity or a returned helper selection refuse with the recorded class and message, while a reordered plain vector and a ledgr_target come back bare in axis order"
+    oracle_class: "recorded pin refusals and literal axis-ordered vectors"
+    detecting_blocks: []
+    promised_profile: "fast"
+    owner: "maintainer"
+  - id: "LCL-1366"
+    source: "contracts.md#contract-availability-context-and-state"
+    scope: "A run configuration hash ignores the order of state declarations but changes with a declared default or type, and every live strategy callback sees ctx$state as a ledgr_strategy_state_view list"
+    oracle_class: "config-hash equality and inequality across four runs and the literal class vector"
+    detecting_blocks: []
+    promised_profile: "review"
     owner: "maintainer"

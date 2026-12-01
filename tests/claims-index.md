@@ -928,14 +928,7 @@ Source: Cut 2 LDG-2935.
 Logical commitment is per pulse (LR-20): after each P5 the committed fill count covers that pulse's fills, two same-pulse fills publish as one block of two rows, and a two-pulse run publishes fills produced on its final processed pulse; physical writes are bounded terminal batches
 Source: Cut 2 LDG-2935.
 
-- LTB-0136, test-risk-fold.R: the fold flushes its handler once per pulse
-
-## LCL-0137 (review; maintainer)
-
-A second-fill exception publishes no durable prefix and cannot contaminate a later sweep candidate
-Source: Cut 2 LDG-2935.
-
-- LTB-0137, test-risk-fold.R: a failed pulse publishes no partial fill rows
+- LTB-0136, test-fold-risk.R: the fold commits each pulse's fills, writes two same-pulse fills as one block and publishes its final pulse's fills (reference; contract-execution-event-staging)
 
 ## LCL-0138 (fast; maintainer)
 
@@ -1073,122 +1066,73 @@ Source: Cut 5 LDG-2952.
 
 ## LCL-0158 (fast; maintainer)
 
-Corporate-action terminal policy schema 2 is closed and identity-complete
+Corporate-action terminal policy schema 2 and the valuation exhaustion choice are closed and versioned; terminal labels, choices, haircut, frozen fallback, each cash policy and the exhaustion choice enter run and experiment identity, and only the current schemas are accepted
 Source: Cut 6 LDG-2953.
 
-- LTB-0158, test-terminal-policy-identity.R: terminal policy schema 2 is closed and identity-complete
-
-## LCL-0159 (fast; maintainer)
-
-Valuation exhaustion choice is versioned and enters run and experiment identity
-Source: Cut 6 LDG-2954.
-
-- LTB-0159, test-terminal-policy-identity.R: valuation exhaustion is versioned and identity-complete
-
-## LCL-0161 (fast; maintainer)
-
-Policy help separates evidence from modeled choices
-Source: Cut 6 LDG-2953, LDG-2954.
-
-- LTB-0161, test-terminal-policy-identity.R: policy help separates evidence from modeled choices
+- LTB-0158, test-fold-finalisation.R: corporate-action and valuation-exhaustion policies are closed, versioned and identity-complete (reference; contract-config-policies)
 
 ## LCL-0162 (review; maintainer)
 
-Every ordinary terminal choice disposes once at its declared price before the strategy decision
+Every ordinary terminal choice disposes once at its declared price before the strategy decision and the run stores the policy it executed; two lifetime terminals on one pulse resolve by exact label and by the default entry, with haircut arithmetic
 Source: Cut 6 LDG-2955; terminal-outcomes synthesis section 7 case 2.
 
-- LTB-0162, test-terminal-outcomes.R: modeled terminal choices dispose once before the strategy decision
+- LTB-0162, test-fold-finalisation.R: every ordinary terminal choice disposes once at its declared price before the decision, and stores the policy it executed (reference; contract-availability-valuation)
 
-## LCL-0163 (fast; maintainer)
+## LCL-0163 (review; maintainer)
 
 Supported settlement evidence pre-empts a modeled lifetime terminal
 Source: Cut 6 LDG-2955; terminal-outcomes synthesis section 7 case 1.
 
-- LTB-0163, test-terminal-outcomes.R: supported settlement evidence pre-empts a modeled terminal
+- LTB-0163, test-fold-finalisation.R: settlement evidence pre-empts a modeled lifetime terminal, and a refused scheduled settlement blocks the lifetime label (reference; contract-availability-valuation)
 
-## LCL-0164 (fast; maintainer)
+## LCL-0164 (review; maintainer)
 
 Unsupported and unpriceable terminals stop typed, and a known-inactive holding never keeps freezing
 Source: Cut 6 LDG-2955, LDG-2961; terminal-outcomes synthesis section 7 case 3.
 
-- LTB-0164, test-terminal-outcomes.R: unsupported and unpriceable terminals stop typed
-
-## LCL-0165 (fast; maintainer)
-
-An exhausted mark freezes without inventing transactions
-Source: Cut 6 LDG-2956; terminal-outcomes synthesis section 7 case 4.
-
-- LTB-0165, test-terminal-outcomes.R: an exhausted mark freezes without inventing transactions
-
-## LCL-0166 (review; maintainer)
-
-Frozen holdings enter and leave independently and resume deterministically
-Source: Cut 6 LDG-2956, LDG-2958.
-
-- LTB-0166, test-terminal-outcomes.R: frozen holdings move independently and resume deterministically
+- LTB-0164, test-fold-finalisation.R: an unlabeled, unpriceable or never-marked terminal stops typed, and a known-inactive holding never keeps freezing (negative; contract-availability-valuation)
 
 ## LCL-0167 (review; maintainer)
 
 Frozen holdings are visible, restricted, preserved and reserved by strategy helpers
 Source: Cut 6 LDG-2957; terminal-outcomes synthesis section 7 case 5.
 
-- LTB-0167, test-terminal-outcomes.R: frozen holdings are preserved and reserved by strategy helpers
+- LTB-0167, test-fold-finalisation.R: a frozen holding is visible, restricted and carried at its frozen mark, and the helpers reserve it once (reference; contract-availability-valuation)
 
 ## LCL-0168 (review; maintainer)
 
 A terminal reached while frozen resolves the declared frozen fallback, with evidence still first
 Source: Cut 6 LDG-2958; terminal-outcomes synthesis section 7 case 6.
 
-- LTB-0168, test-terminal-outcomes.R: a terminal reached while frozen resolves its declared fallback
+- LTB-0168, test-fold-finalisation.R: a terminal reached while frozen resolves its exact label or the frozen fallback, with settlement evidence still first (reference; contract-availability-valuation)
 
 ## LCL-0169 (review; maintainer)
 
-Memory, durable reopen and resume agree across freeze, frozen terminal and resumed exit
+Memory, durable reopen and resume agree across freeze, frozen terminal and resumed exit, in their events, equity, diagnostics and completion and in their terminal and valuation reports
 Source: Cut 6 LDG-2958; terminal-outcomes synthesis section 7 case 7 (events, equity and diagnostics).
 
-- LTB-0169, test-terminal-outcomes.R: memory, durable reopen and resume agree across freeze and terminal
+- LTB-0169, test-fold-finalisation.R: memory, durable reopen and an interrupted restart agree across a freeze, a frozen terminal and a resumed exit, in their tables and reports (reference; contract-availability-valuation)
 
-## LCL-0170 (fast; maintainer)
-
-Exact labels, the default entry and haircut arithmetic price one terminal pulse
-Source: Cut 6 LDG-2955.
-
-- LTB-0170, test-terminal-outcomes.R: exact labels, the default entry and haircut arithmetic price one pulse
-
-## LCL-0171 (review; maintainer)
-
-A failure before the terminal append commits nothing
-Source: Cut 6 LDG-2955, LDG-2958.
-
-- LTB-0171, test-terminal-outcomes.R: a failure before the terminal append commits nothing
-
-## LCL-0172 (fast; maintainer)
+## LCL-0172 (review; maintainer)
 
 Terminal outcomes reconcile to DISPOSITION events and name their assumption before metrics
 Source: Cut 6 LDG-2959; terminal-outcomes synthesis section 4.
 
-- LTB-0172, test-terminal-reporting.R: terminal outcomes reconcile to events and name their assumption
+- LTB-0172, test-fold-finalisation.R: terminal outcomes reconcile to their DISPOSITION events and name their assumption before any metric (reference; contract-result-corporate-actions)
 
-## LCL-0173 (fast; maintainer)
+## LCL-0173 (review; maintainer)
 
-Valuation evidence matches a pulse-level oracle and the frozen-worthless bound leaves metrics unchanged
+Valuation evidence matches a pulse-level oracle, each frozen holding enters and leaves its freeze on its own sessions, and the frozen-worthless bound leaves metrics unchanged
 Source: Cut 6 LDG-2959; terminal-outcomes synthesis section 4.
 
-- LTB-0173, test-terminal-reporting.R: valuation evidence matches a pulse-level oracle
+- LTB-0173, test-fold-finalisation.R: valuation evidence matches a pulse-level oracle, frozen holdings move independently, and the frozen-worthless bound leaves metrics unchanged (reference; contract-result-completion-and-valuation)
 
 ## LCL-0174 (review; maintainer)
 
-Warnings have no materiality threshold and stay off clean, refused, evidence-only and dense runs
+Warnings have no materiality threshold and stay off clean, refused, evidence-only and dense runs; a run stopped because a holding never had a mark, exceeded a refusing stale horizon or became terminal without a permissible mark prints and summarizes one exact STOPPED headline with the typed reason and no CURRENT, STALE or FROZEN headline, and ledgr_valuation_summary records the same reason and instrument
 Source: Cut 6 LDG-2959.
 
-- LTB-0174, test-terminal-reporting.R: warnings have no materiality threshold and stay off clean runs
-
-## LCL-0175 (review; maintainer)
-
-Terminal and valuation reporting is identical from memory, durable reopen and interrupted resume
-Source: Cut 6 LDG-2959; terminal-outcomes synthesis section 7 case 7 (summary fields).
-
-- LTB-0175, test-terminal-reporting.R: reporting is identical from memory, reopen and resume
+- LTB-0174, test-fold-finalisation.R: the assumption warning has no materiality threshold, a stopped run's STOPPED headline replaces every mark headline, and clean runs show neither (negative; contract-result-completion-and-valuation)
 
 ## LCL-0176 (review; maintainer)
 
@@ -1344,82 +1288,54 @@ Source: Cut 9 LDG-2971; replaced by Cut 16 LDG-3064 under historical projection 
 
 - LTB-0197, test-feature-start.R: history has one start and no hydration seam remains
 
-## LCL-0198 (fast; maintainer)
+## LCL-0198 (review; maintainer)
 
 An early exit after run registration records FAILED, keeps the condition and leaves normal endings alone
 Source: Cut 10 LDG-2975.
 
-- LTB-0198, test-run-continuity.R: an early exit after registration records FAILED and still propagates
+- LTB-0198, test-fold-finalisation.R: an error or interrupt before the fold records FAILED with its condition, which still reaches the caller (negative; contract-persistence-fold-evidence)
 
-## LCL-0199 (fast; maintainer)
+## LCL-0199 (review; maintainer)
 
 An availability-aware rebalance skips and records an unpriced eligible member, caps priced members only when held skipped exposure requires it, and fails closed only without a mark
 Source: Cut 10 LDG-2973.
 
-- LTB-0199, test-run-continuity.R: an unpriced eligible member is skipped, capped and recorded, not fatal
+- LTB-0199, test-fold-finalisation.R: a rebalance skips an unpriced eligible member, caps priced members only for held skipped exposure, and records each skip (reference; contract-availability-targets)
 
 ## LCL-0200 (fast; maintainer)
 
 Walk-forward fold-selection record: previous-fold metrics, none folds in selected rows, identity of the fail policy and the current selection-source constraint
 Source: Cut 10 LDG-2974.
 
-- LTB-0200, test-run-continuity.R: the walk-forward no-selection policy and current record
+- LTB-0200, test-run-continuity.R: a previous or none fold reports no train selection score, and the no-selection policy moves session identity only when it is not fail (reference; contract-execution-walk-forward-folds)
 
 ## LCL-0201 (review; maintainer)
 
 A walk-forward fold without a selectable candidate reuses the previous training selection or runs no test window, and fail keeps the refusal
 Source: Cut 10 LDG-2974.
 
-- LTB-0201, test-run-continuity.R: walk-forward reuses the previous selection or runs no test window
-
-## LCL-0202 (review; maintainer)
-
-An interrupt inside the durable fold transaction is re-raised after rollback, a nonterminal rerun replaces the attempt from pulse one, and terminal evidence is validated before replacement
-Source: Cut 10 LDG-2975, close-review correction.
-
-- LTB-0202, test-run-continuity.R: a mid-loop interrupt restarts cleanly and an INCOMPLETE row is never rewritten
-
-## LCL-0203 (review; maintainer)
-
-ledgr_state_reconstruct() rebuilds a completed or stopped availability-aware run whose members miss bars, matching its stored equity at every pulse
-Source: Cut 11 LDG-2978.
-
-- LTB-0203, test-run-continuity-ii.R: reconstruction rebuilds gap-bearing availability runs exactly
-
-## LCL-0204 (fast; maintainer)
-
-the carry-window checker refuses test windows that are not ordered and contiguous, with separate classes for gaps and for overlap or reverse order, and leaves contiguous windows alone
-Source: Cut 11 LDG-2979.
-
-- LTB-0204, test-run-continuity-ii.R: the carry-window checker distinguishes gaps, overlaps and contiguous windows
+- LTB-0201, test-fold-finalisation.R: a walk-forward fold without a selectable candidate reuses the latest training selection or runs no test window, and fail refuses (reference; contract-execution-walk-forward-folds)
 
 ## LCL-0205 (review; maintainer)
 
 Rerunning an interrupted walk-forward restarts its unfinished test run and reproduces the uninterrupted session; finished test runs are reopened, not re-executed
 Source: Cut 11 LDG-2980.
 
-- LTB-0205, test-run-continuity-ii.R: an interrupted walk-forward restarts its test run on rerun
+- LTB-0205, test-fold-finalisation.R: rerunning an interrupted walk-forward restarts its unfinished test run, and a finished session reruns by reopening (reference; contract-execution-walk-forward-folds)
 
 ## LCL-0206 (fast; maintainer)
 
 Window and precompute boundaries on the first or last sealed date resolve to that session; dates outside the range refuse and name it
 Source: Cut 11 LDG-2991.
 
-- LTB-0206, test-run-continuity-ii.R: a boundary on the first or last sealed date resolves to that session
+- LTB-0206, test-fold-finalisation.R: a window or precompute boundary on the first or last sealed date resolves to that session, and one outside the range refuses (reference; contract-execution-window-start)
 
 ## LCL-0207 (review; maintainer)
 
 A restarted row posts its configured opening positions exactly once after replacing an empty CREATED, RUNNING or FAILED attempt
 Source: Cut 11 Workstream 21 close-review correction.
 
-- LTB-0207, test-run-continuity-ii.R: an empty unfinished row restarts with its opening positions
-
-## LCL-0208 (review; maintainer)
-
-flat_test_state keeps running gapped, overlapping and reverse-ordered fold lists
-Source: Cut 11 Workstream 21, maintainer Type 2 decision 2026-10-09.
-
-- LTB-0208, test-run-continuity-ii.R: flat_test_state still runs gapped, overlapping and reverse-ordered folds
+- LTB-0207, test-fold-finalisation.R: a restart replacing an empty CREATED, RUNNING or FAILED row posts its opening positions exactly once (reference; contract-persistence-fold-evidence)
 
 ## LCL-0209 (fast; maintainer)
 
@@ -1598,7 +1514,7 @@ Source: Cut 12 LDG-3009, held item 4.
 The dense reconstruction close map is built in one indexed pass as an instrument x pulse matrix whatever the bar order, and keeps the per-pulse checks in their original order: a wrong bar count, a missing instrument, then a non-finite close, reported at the first failing pulse
 Source: Cut 12 LDG-3006, held item 1.
 
-- LTB-0238, test-derived-state.R: the dense close map is one indexed pass with per-pulse checks in order
+- LTB-0238, test-derived-state.R: the dense close map is one indexed pass with per-pulse checks in order (negative; contract-result-reconstruction)
 
 ## LCL-0237 (fast; maintainer)
 
@@ -1875,17 +1791,17 @@ Source: Cut 15 LDG-3052; rfc_fold_execution_phase_ownership_v0_2_2_synthesis.md 
 
 ## LCL-0278 (review; maintainer)
 
-A handler failure during fold application publishes no partial durable execution or successful memory candidate in dense or availability mode
+A handler failure during fold application, or a fill failure at a pulse's second fill row, publishes no partial durable execution or successful memory candidate in dense or availability mode, leaves the pulse's publication buffers unchanged, and cannot contaminate a later sweep candidate
 Source: Cut 15 LDG-3054; rfc_fold_execution_phase_ownership_v0_2_2_synthesis.md Section 8.
 
-- LTB-0280, test-risk-fold.R: handler faults preserve fold atomicity in both data modes
+- LTB-0280, test-fold-risk.R: a handler or fill fault publishes no partial durable rows and no successful candidate in either data mode (negative; contract-execution-event-staging)
 
 ## LCL-0279 (review; maintainer)
 
 A pulse traverses the lean stages P1 to P5 in order (a Cut 28 observation point), and the plan batch, fill and rejection groups lean_plan_pulse returns keep their frozen field sets; the observe, decide, apply and commit packet field sets retire as representation-only
 Source: Cut 15 LDG-3052/LDG-3054 and Cut 16 LDG-3059; Workstream 38 close-review correction F5.
 
-- LTB-0281, test-risk-fold.R: the envelope calls five typed stage packets in order
+- LTB-0281, test-fold-risk.R: every pulse enters P1 to P5 and E in order, and the plan batch keeps its fill and rejection field sets (reference; contract-execution-fold-core)
 
 ## LCL-0280 (review; maintainer)
 
@@ -2404,13 +2320,6 @@ Source: Cut 19 LDG-3104; maintainer teaching amendment 2026-10-25.
 
 - LTB-0437, test-minimum-variance-proof.R: the article teaches one focused causal optimization path
 
-## LCL-0428 (review; maintainer)
-
-Runs stopped because a holding never had a mark, exceeded a refusing stale horizon or became terminal without a permissible mark print and summarize one exact STOPPED headline with the typed reason and no CURRENT, STALE or FROZEN headline; ledgr_valuation_summary records the same reason and instrument; a clean run retains the CURRENT headline
-Source: Cut 17 LDG-3090; moved from the minimum-variance proof during the 2026-10-25 teaching amendment.
-
-- LTB-0438, test-terminal-reporting.R: stopped valuation headlines replace ordinary mark headlines
-
 ## LCL-0430 (review; maintainer)
 
 DDD leaves the point-in-time membership universe effective 15 February; after being bought on 2 February it is sold in full at the open after the 1 March solved decision and is not bought again
@@ -2469,10 +2378,10 @@ Source: Cut 17 decision (23), LDG-3091, LDG-3088 record.
 
 ## LCL-0471 (review; maintainer)
 
-carry_test_state checks the public availability and dense walk-forward axes before any training sweep or store write, refuses gaps, overlap and reverse order, and accepts contiguous and single-fold layouts
+carry_test_state checks the public availability and dense walk-forward axes before any training sweep or store write, refuses gaps (ledgr_walk_forward_gapped_carry), overlap, touching and reverse order (ledgr_walk_forward_overlapping_carry), both as ledgr_walk_forward_invalid_fold_window, and accepts contiguous and single-fold layouts; flat_test_state still runs a gapped layout
 Source: Cut 18 LDG-3092; split from Cut 11 LCL-0204.
 
-- LTB-0481, test-run-continuity-ii.R: public carry_test_state refuses invalid windows before work
+- LTB-0481, test-fold-finalisation.R: carry_test_state refuses gapped, overlapping, reverse and touching test windows before any work, and flat_test_state runs them (negative; contract-execution-walk-forward-folds)
 
 ## LCL-0472 (review; maintainer)
 
@@ -2532,31 +2441,24 @@ Source: Cut 19 LDG-3100.
 
 ## LCL-0481 (review; maintainer)
 
-An optional structured strategy intent reason is retained once at portfolio level for each invoked fixed-basket pulse, uses the closed strategy_intent diagnostic literals, stores the reason directly in reasons with constant empty detail JSON, survives reopen exactly, allocates no strategy-intent row when omitted and appears as a typed optional column in the common explanation schema
+An optional structured strategy intent reason is retained once at portfolio level for each invoked fixed-basket pulse, uses the closed strategy_intent diagnostic literals, stores the reason directly in reasons with constant empty detail JSON, survives reopen exactly, allocates no strategy-intent row when omitted and appears as a typed optional column in the common explanation schema; on declared sessions the explanation joins it by decision pulse, with a typed missing value where absent, and keeps the same rows after reopen
 Source: Cut 19 LDG-3101.
 
-- LTB-0490, test-strategy-intent-evidence.R: structured intent reasons use one durable portfolio row
-
-## LCL-0482 (review; maintainer)
-
-Availability explanations join the optional portfolio intent reason directly from the reasons column by decision pulse, perform no JSON parse, return typed missing character values when absent and preserve the same rows after reopen
-Source: Cut 19 LDG-3101.
-
-- LTB-0491, test-strategy-intent-evidence.R: availability explanations join intent by decision pulse
+- LTB-0490, test-strategy-intent-evidence.R: an intent reason is one durable portfolio row per invoked pulse, joins explanations by decision pulse on either clock, and changes no economics or identity (reference; contract-strategy-outputs)
 
 ## LCL-0483 (review; maintainer)
 
 Intent reasons accept only NULL or one non-empty character scalar and malformed values refuse before any economic or strategy-intent row commits
 Source: Cut 19 LDG-3101.
 
-- LTB-0492, test-strategy-intent-evidence.R: malformed intent reasons refuse before economic commit
+- LTB-0492, test-fold-strategy-outputs.R: a malformed intent reason refuses before any ledger or strategy-intent row commits (negative; contract-strategy-outputs)
 
 ## LCL-0484 (review; maintainer)
 
 A failed attempt leaves no intent rows, its fresh restart records every invoked reason once, and committed walk-forward test runs retain one reason for every invoked test pulse
 Source: Cut 19 LDG-3101.
 
-- LTB-0493, test-strategy-intent-evidence.R: fresh restart and committed walk-forward runs retain invoked reasons once
+- LTB-0493, test-fold-strategy-outputs.R: an interrupted attempt keeps no intent rows, its restart records every invoked reason once, and walk-forward test runs keep theirs (reference; contract-strategy-outputs)
 
 ## LCL-0485 (review; maintainer)
 
@@ -2612,56 +2514,49 @@ Source: Cut 20 LDG-3108.
 Public schedule constructors produce inert serializable declarations attached to an otherwise unchanged strategy function
 Source: Cut 21 LDG-3109.
 
-- LTB-0501, test-strategy-schedule.R: experiment schedules are inert and serializable
+- LTB-0501, test-strategy-schedule.R: public schedule constructors make inert declarations that survive serialization and JSON, and malformed ones refuse (invariant; contract-execution-fold-core)
 
 ## LCL-0493 (review; maintainer)
 
-One compiler maps fixed, date and parameter schedules onto the authoritative parent session axis with exact boundary and refusal semantics
+One compiler maps fixed, date and parameter schedules onto the authoritative parent session axis with exact boundary and refusal semantics; weekday and numbered month-day declarations resolve to the first open session on or after their anchor only inside the same civil period, normalized arguments change identity and every earlier declaration remains byte-identical
 Source: Cut 21 LDG-3109.
 
-- LTB-0502, test-strategy-schedule.R: compiler binds parent-axis boundary semantics
+- LTB-0502, test-strategy-schedule.R: one compiler maps fixed, date, parameter, weekday and month-day schedules onto the parent session axis with exact boundaries and refusals (reference; contract-execution-fold-core)
 
 ## LCL-0494 (review; maintainer)
 
 Schedule identity changes independently of the undecorated strategy source, registry key and preflight classification
 Source: Cut 21 LDG-3110.
 
-- LTB-0503, test-strategy-schedule.R: schedule identity is separate from strategy source
+- LTB-0503, test-strategy-schedule.R: a schedule changes schedule identity while the strategy's ID, parameters, provenance and preflight stay those of the undecorated function (invariant; contract-execution-identity)
 
 ## LCL-0495 (review; maintainer)
 
 Direct runs and sweep candidates compile the same schedule once before fold entry, while dense scheduled experiments refuse
 Source: Cut 21 LDG-3110.
 
-- LTB-0504, test-strategy-schedule.R: run and sweep compile the same schedule once
+- LTB-0504, test-fold-strategy-outputs.R: a run and a sweep candidate compile the same schedule once before the fold, and a dense experiment refuses a schedule (invariant; contract-execution-fold-core)
 
 ## LCL-0496 (review; maintainer)
 
 A scheduled skip bypasses only P2 decision construction and P3 planning while P1 observation, P4 application and P5 commit continue on every pulse
 Source: Cut 21 LDG-3111.
 
-- LTB-0505, test-strategy-schedule.R: scheduled skips bypass only decision and plan stages
+- LTB-0505, test-fold-strategy-outputs.R: a scheduled skip bypasses only the decision and plan stages while every pulse is valued, applied and committed (invariant; contract-execution-fold-core)
 
 ## LCL-0497 (review; maintainer)
 
 Schema 124 stores the canonical schedule declaration and hash plus compiled decision and skip counts, and current readers recover and disclose them; trusted recovery returns a bare function and the separate declaration needed to rebuild publicly
 Source: Cut 21 LDG-3112.
 
-- LTB-0506, test-strategy-schedule.R: current schema persists, reopens and discloses schedules
-
-## LCL-0498 (review; maintainer)
-
-Scheduled skips preserve corporate-action economics and a failed scheduled attempt restarts to the same completed equity and accounting records as an uninterrupted run
-Source: Cut 21 LDG-3111.
-
-- LTB-0507, test-strategy-schedule.R: skipped pulses preserve economics across fresh restart
+- LTB-0506, test-strategy-schedule.R: the current schema stores, reopens and discloses a run's schedule and counts, and readers refuse tampered schedule evidence (reference; contract-persistence-run-discovery)
 
 ## LCL-0499 (review; maintainer)
 
-Saved sweeps, reproduction keys, promotion, walk-forward candidates and parallel workers preserve authored and candidate-resolved schedule identity without transporting a compiled mask
+Saved sweeps, reproduction keys, promotion, walk-forward candidates and parallel workers preserve authored and candidate-resolved schedule identity without transporting a compiled mask; weekday and month-day declarations travel through the same run, recovery, sweep, worker, saved-sweep, promotion and walk-forward carriers
 Source: Cut 21 LDG-3113.
 
-- LTB-0508, test-strategy-schedule.R: orchestration formats preserve schedule identity
+- LTB-0508, test-fold-strategy-outputs.R: saved sweeps, reproduction keys, promotion, walk-forward and workers keep authored and resolved schedule identity without a compiled mask (reference; contract-execution-identity)
 
 ## LCL-0500 (review; maintainer)
 
@@ -2670,26 +2565,12 @@ Source: Cut 21 LDG-3114.
 
 - LTB-0509, test-documentation-contracts.R: scheduler teaching uses the declared public surface
 
-## LCL-0501 (review; maintainer)
-
-Weekday and numbered month-day declarations resolve to the first open session on or after their anchor only inside the same civil period, while normalized arguments change identity and every pre-Cut-22 declaration remains byte-identical
-Source: Cut 22 LDG-3115.
-
-- LTB-0510, test-strategy-schedule.R: common calendar schedules stay inside their period
-
-## LCL-0502 (review; maintainer)
-
-The two additive calendar declarations travel through the existing run, recovery, sweep, worker, saved-sweep, promotion, walk-forward and reproduction-key carriers without a format change
-Source: Cut 22 LDG-3115.
-
-- LTB-0511, test-strategy-schedule.R: common calendar schedules use generic orchestration carriers
-
 ## LCL-0503 (review; maintainer)
 
-A scheduled skip preserves every held stale and frozen mark needed by single-run, grouped and in-memory sweep valuation readers without changing economics, schedule counts or the reason-code vocabulary
+A scheduled skip preserves every held stale and frozen mark needed by single-run, grouped and in-memory sweep valuation readers without changing economics (corporate-action cash included), schedule counts or the reason-code vocabulary, and a failed scheduled attempt restarts to the same completed equity and accounting records as an uninterrupted run
 Source: Cut 23 LDG-3119.
 
-- LTB-0512, test-strategy-schedule.R: scheduled skips retain valuation evidence
+- LTB-0512, test-fold-strategy-outputs.R: scheduled skips keep the manual run's economics, dividends and stale or frozen valuation evidence, and a restart reproduces them (reference; contract-execution-fold-core)
 
 ## LCL-0504 (review; maintainer)
 
@@ -2819,81 +2700,66 @@ Source: v0.2.3 Cut 7 LDG-3184; strategy-authoring synthesis D6-D7.
 
 ## LCL-0522 (fast; maintainer)
 
-Declared asset and portfolio scalar defaults preserve their atomic type and explicit missingness in memory; asset fields align by stable ID across a changed decision axis and unknown/off-axis fields refuse
+Declared asset and portfolio scalar defaults preserve their atomic type and explicit missingness in memory; asset fields align by stable ID across a changed decision axis and unknown/off-axis fields refuse; pulse inspection accepts declared asset and portfolio defaults, exposes ctx$state, and refuses the retired state_prev argument without an alias
 Source: v0.2.3 Cut 7 LDG-3185; strategy-authoring synthesis D5.
 
-- LTB-0532, test-strategy-state-ws17.R: declared state preserves type, missingness and axis
+- LTB-0532, test-fold-strategy-outputs.R: declared state keeps its type, missingness and stable-ID axis, refuses off-axis or unknown values, and pulse inspection takes the declarations (reference; contract-availability-context-and-state)
 
 ## LCL-0523 (review; maintainer)
 
 ledgr_strategy_result patches declared fields, raw state_update is complete replacement, reset_state restores every default, and intent metadata does not become state
 Source: v0.2.3 Cut 7 LDG-3186; strategy-authoring synthesis D5.
 
-- LTB-0533, test-strategy-state-ws17.R: helper patches and raw replacements stay distinct
+- LTB-0533, test-fold-strategy-outputs.R: a helper patch updates named fields, a raw state update replaces all, a reset restores defaults, and in-place changes persist (reference; contract-availability-context-and-state)
 
 ## LCL-0524 (review; maintainer)
 
 A nonterminal rerun starts declared strategy state from defaults and the current store contains no persistent strategy-state table or checkpoint codec
 Source: v0.2.3 Cut 11 LDG-3206; supersedes the Cut 7 cursor/checkpoint design.
 
-- LTB-0534, test-strategy-state-ws17.R: a restarted attempt starts declared state from defaults
-
-## LCL-0525 (fast; maintainer)
-
-Pulse inspection accepts declared asset and portfolio defaults, exposes ctx$state, and refuses the retired state_prev argument without an alias
-Source: v0.2.3 Cut 7 LDG-3185; pulse inspection migration.
-
-- LTB-0535, test-strategy-state-ws17.R: pulse inspection uses declarations and retires state_prev
+- LTB-0534, test-fold-strategy-outputs.R: a restarted attempt starts declared state from its defaults and the store keeps no strategy-state table (negative; contract-availability-context-and-state)
 
 ## LCL-0526 (review; maintainer)
 
 Declared in-memory asset state preserves shared IDs, drops departures and defaults new or re-entering IDs on every changed decision axis
 Source: v0.2.3 Cut 7 LDG-3185/LDG-3186; strategy-authoring synthesis D5.
 
-- LTB-0536, test-strategy-state-ws17.R: in-memory asset state follows ID lifecycle
+- LTB-0536, test-fold-strategy-outputs.R: declared asset state keeps shared IDs and defaults new IDs whenever the decision axis changes (invariant; contract-availability-context-and-state)
 
 ## LCL-0527 (heavy_protocol; maintainer)
 
 Declared strategy state is isolated across sequential and parallel sweep candidates
 Source: v0.2.3 Cut 7 LDG-3186; strategy-authoring synthesis D5.
 
-- LTB-0537, test-strategy-state-ws17.R: sweep candidates isolate declared state across workers
+- LTB-0537, test-fold-strategy-outputs.R: identical stateful sweep candidates keep their own declared state, sequentially and on two workers (invariant; contract-availability-context-and-state)
 
 ## LCL-0528 (heavy_protocol; maintainer)
 
 Every walk-forward test run starts from declared strategy-state defaults
 Source: v0.2.3 Cut 7 LDG-3186; strategy-authoring synthesis D5.
 
-- LTB-0538, test-strategy-state-ws17.R: walk-forward resets declared state for every run
+- LTB-0538, test-fold-strategy-outputs.R: every walk-forward test run starts its declared state from the defaults (invariant; contract-availability-context-and-state)
 
 ## LCL-0529 (fast; maintainer)
 
 The two public target helpers attach one typed evidence row per effective sized instrument with distinct requested, post-guard, rounded, price, held-quantity and reason fields, including a binding guard, ordinary, rounded-to-zero addition, rounded-to-zero liquidation, zero/liquidation and unavailable outcomes; a flat exit emits no liquidation evidence
 Source: v0.2.3 Cut 7 LDG-3187; strategy-authoring synthesis D8.
 
-- LTB-0539, test-strategy-sizing-evidence.R: target helpers carry exact typed sizing evidence
+- LTB-0539, test-strategy-sizing-evidence.R: the target helpers attach exact typed sizing evidence for rounded, rounded-to-zero, liquidated, unavailable and guard-bound instruments (reference; contract-strategy-outputs)
 
 ## LCL-0530 (review; maintainer)
 
 Helper sizing facts and optional intent reasons persist in typed diagnostic columns, edits to evidenced or unevidenced target positions make stale helper attributes fall back to one raw-intent notice, explanations avoid JSON parsing, summaries separate no-instruction decisions and overlapping unavailable intent from exposure-weighted coverage and final actual exposure, and raw quantity strategies disclose unavailable sizing intent once per run
 Source: v0.2.3 Cut 7 LDG-3187; strategy-authoring synthesis D8.
 
-- LTB-0540, test-strategy-sizing-evidence.R: runs persist and report sizing evidence without JSON
-- LTB-0545, test-strategy-sizing-evidence.R: binding guards keep requested and post-guard sizing distinct
-
-## LCL-0531 (fast; maintainer)
-
-Sizing evidence has a strict store-format rule binding and both sizing and intent rows use typed columns plus constant empty detail JSON without a strategy-intent JSON helper
-Source: v0.2.3 Cut 7 LDG-3187; store binding and hot-path shape.
-
-- LTB-0541, test-strategy-sizing-evidence.R: sizing evidence is bound and stays out of the pulse JSON path
+- LTB-0540, test-fold-strategy-outputs.R: runs persist sizing evidence and intent in typed columns, edited targets fall back to one raw notice, and summaries keep requested and post-guard value apart (reference; contract-strategy-outputs)
 
 ## LCL-0532 (review; maintainer)
 
 Risk-chain changes and later affordability rejection do not relabel the helper's pre-risk sizing evidence as unavailable or rounding failure
 Source: v0.2.3 Cut 7 LDG-3187; D8 boundary ownership.
 
-- LTB-0542, test-strategy-sizing-evidence.R: risk and cash rejection do not relabel sizing intent
+- LTB-0542, test-fold-strategy-outputs.R: a binding risk cap and a later cash rejection leave the helper's sizing rows labelled as rounded (negative; contract-strategy-outputs)
 
 ## LCL-0533 (review; maintainer)
 
@@ -2963,7 +2829,7 @@ Source: v0.2.3 Cut 11 LDG-3202; accepted A0 avail_incomplete correction.
 A complete heterogeneous typed event block retains evidence fields first present after row 100, so a late DISPOSITION remains aligned and readable through run info, corporate-action summary and metrics; disposition mark provenance retains the exact non-midnight source pulse
 Source: v0.2.3 Cut 11 WS23 private-gate correction and LDG-3204; complete typed accounting evidence.
 
-- LTB-0553, test-terminal-reporting.R: run readers retain late heterogeneous disposition fields
+- LTB-0553, test-fold-finalisation.R: run readers retain disposition fields first present after the hundredth event and its non-midnight mark source (reference; contract-result-read-surfaces)
 
 ## LCL-0543 (review; maintainer)
 
@@ -2982,13 +2848,6 @@ Source: v0.2.3 Cut 11 LDG-3208; per-pulse durable-record synthesis D1-D4.
 - LTB-0556, test-diagnostic-decoder.R: implicit certification is exact and missing-safe
 - LTB-0558, test-diagnostic-decoder.R: in-pulse implicit sequence order is exact
 - LTB-0560, test-diagnostic-decoder.R: dynamic context order has an independent anchor
-
-## LCL-0544 (review; maintainer)
-
-Pulse-level durable strategy state, its resume cursor/codecs, the old resume helper, stale continuation teaching and the ledgr.interrupt soft stop are absent while declared strategy state remains an in-memory fold value; opening events seed the first fold boundary after every fresh attempt
-Source: v0.2.3 Cut 11 LDG-3206; per-pulse durable-record synthesis D5.
-
-- LTB-0555, test-run-continuity.R: pulse-level persistence and soft-stop seams are absent
 
 ## LCL-0546 (review; maintainer)
 
@@ -3024,10 +2883,10 @@ Source: contracts.md: Indicator Computation And Identity; macro_plan.md Section 
 
 ## LCL-0550 (review; maintainer)
 
-A durable run that stops INCOMPLETE before any pulse is fully valued (an opening holding with no mark under a zero-pulse stale horizon that refuses exhaustion) finalizes INCOMPLETE with no error, one completion row (valuation_horizon_exhausted, intended INCOMPLETE, no last fully valued or executed pulse, no achieved window, complete_performance FALSE), no equity row and no fill; the equity reader returns zero rows, ledgr_compute_metrics withholds annualized_return, volatility and sharpe_ratio (NA, named in its withheld attribute) and summary() prints them as withheld
+A durable run that stops INCOMPLETE before any pulse is fully valued (an opening holding with no mark under a zero-pulse stale horizon that refuses exhaustion) finalizes INCOMPLETE with no error, one completion row (valuation_horizon_exhausted, intended INCOMPLETE, no last fully valued or executed pulse, no achieved window, complete_performance FALSE), no equity row and no fill; the equity reader returns zero rows, ledgr_compute_metrics withholds annualized_return, volatility and sharpe_ratio (NA, named in its withheld attribute), summary() prints them as withheld; an opening dated on a session where its holding has no bar, after one where it had a bar, likewise stops at its first pulse with no equity row and no achieved end, reopens, prints that it has no valued pulse and reruns
 Source: contracts.md: Fold Evidence And Early Exit; contracts.md: Completion And Valuation Disclosure; rfc_diagnostic_records D3 synthesis Section 5 (zero-valued-row INCOMPLETE); v0.2.3 Cut 28 amendment_ws49d (5) (LDG-3292 O8).
 
-- LTB-0568, test-incomplete-zero-valued-prefix.R: an INCOMPLETE run with no fully valued pulse keeps an empty valued prefix
+- LTB-0568, test-fold-finalisation.R: a run that stops before any pulse is fully valued finalizes INCOMPLETE with an empty valued prefix, then opens, prints and reruns (reference; contract-persistence-completion-evidence)
 
 ## LCL-0551 (review; maintainer)
 
@@ -3960,4 +3819,109 @@ Exact long/short closes, over-closes including one ulp, and multiple live lots m
 Source: contracts.md#contract-execution-fills-and-lots.
 
 - LTB-0871, test-fold-accounting.R: exact closes, over-closes and multiple live lots match the pin's complete books (reference; contract-execution-fills-and-lots)
+
+## LCL-1300 (fast; maintainer)
+
+The public risk constructors store their canonical type and weight fields or a parameter reference, print their steps, and refuse a weight that is not one finite number in (0, 1]
+Source: contracts.md#contract-execution-target-risk.
+
+- LTB-1300, test-risk-model.R: risk constructors store their canonical fields, print their steps and refuse invalid weights (reference; contract-execution-target-risk)
+
+## LCL-1301 (fast; maintainer)
+
+A risk chain flattens nested and no-op steps, an empty chain is the no-op model, and a callback or an unclassed lookalike refuses with ledgr_invalid_risk_model
+Source: contracts.md#contract-execution-target-risk.
+
+- LTB-1301, test-risk-model.R: risk chains flatten nested and no-op steps and accept only ledgr risk objects (negative; contract-execution-target-risk)
+
+## LCL-1302 (fast; maintainer)
+
+risk_chain_hash is a 64-digit SHA-256 identity, equal for equal chains and different for a changed weight or step order; risk_plan_json carries the schema and step type IDs; omitted, NULL, ledgr_risk_none() and an empty chain have one plan and one hash
+Source: contracts.md#contract-execution-target-risk.
+
+- LTB-1302, test-risk-model.R: risk identity is a deterministic content hash, and every no-op form has the same plan (invariant; contract-execution-target-risk)
+
+## LCL-1303 (fast; maintainer)
+
+A risk plan's JSON rebuilds a public risk object with the same JSON bytes and hash, keeping a parameter reference's kind and name, and the plan payload is an unclassed list without functions that serializes
+Source: contracts.md#contract-execution-target-risk.
+
+- LTB-1303, test-risk-model.R: a risk plan's JSON rebuilds the same public risk object and is a plain serializable value (invariant; contract-execution-target-risk)
+
+## LCL-1304 (fast; maintainer)
+
+Compiling a parameterized risk plan binds the candidate's value into its one compiled step, and an absent parameter refuses with ledgr_risk_plan_parameter_missing
+Source: contracts.md#contract-execution-target-risk.
+
+- LTB-1304, test-risk-model.R: a compiled risk plan binds its parameter once and refuses an absent one (reference; contract-execution-target-risk)
+
+## LCL-1305 (fast; maintainer)
+
+A pulse's fills are cost-resolved in one batch call before any P4 fill record of the pulse, no hold pulse resolves, and the pulse's two fill rows publish in decision-axis order as one block (at the default publication bound)
+Source: contracts.md#contract-execution-event-staging.
+
+- LTB-1305, test-fold-risk.R: a pulse's fills are cost-resolved in one batch before any fill record and publish as one ordered block (reference; contract-execution-event-staging)
+
+## LCL-1306 (fast; maintainer)
+
+With zero cash, a same-pulse sale funds a buy that precedes it on the decision axis: both fill, in axis order, with net cash delta 2 and final positions BBB 1 and AAA 0
+Source: contracts.md#contract-availability-affordability.
+
+- LTB-1306, test-fold-risk.R: with zero cash, a same-pulse sale funds a buy earlier on the decision axis (reference; contract-availability-affordability)
+
+## LCL-1307 (fast; maintainer)
+
+A binding max-weight cap keeps a short target's sign: -50 units at price 10 under a 10 percent cap of 1000 equity become -10
+Source: contracts.md#contract-execution-target-risk.
+
+- LTB-1307, test-fold-risk.R: a binding max-weight cap keeps a short target's sign (reference; contract-execution-target-risk)
+
+## LCL-1308 (heavy_protocol; maintainer)
+
+A public ledgr_run() applies the long-only step: a requested short target commits no ledger row
+Source: contracts.md#contract-execution-target-risk.
+
+- LTB-1308, test-fold-risk.R: a public run applies the long-only step to a negative target (reference; contract-execution-target-risk)
+
+## LCL-1309 (review; maintainer)
+
+Risk parameters resolve through sweep candidate params (a higher cap completes with more final equity), an invalid resolved value fails only its candidate or stops the sweep with ledgr_invalid_risk_model, every row keeps the parameterized plan's hash and JSON, and an unresolved ledgr_param() value refuses with ledgr_invalid_risk_plan before any fold, on a run, as a candidate setup failure and before a later step's invalid weight
+Source: contracts.md#contract-execution-target-risk.
+
+- LTB-1309, test-fold-risk.R: risk parameters resolve per sweep candidate, a bad value fails its candidate, and an unresolved reference refuses at setup (negative; contract-execution-target-risk)
+
+## LCL-1310 (fast; maintainer)
+
+A strategy return missing an instrument refuses as ledgr_invalid_strategy_result, while a non-finite post-risk quantity refuses with the distinct ledgr_invalid_post_risk_targets class whose parent is ledgr_invalid_strategy_result
+Source: contracts.md#contract-execution-target-risk.
+
+- LTB-1310, test-fold-risk.R: a missing target and a non-finite post-risk quantity refuse with distinct classes (negative; contract-execution-target-risk)
+
+## LCL-1311 (fast; maintainer)
+
+The derived-state rebuild replays two stored fills into position 1, fee-adjusted cash and marked equity rows, a second rebuild changes nothing and the ledger is not written, and an empty ledger yields no positions and opening-cash equity rows on every bar
+Source: contracts.md#contract-result-reconstruction.
+
+- LTB-1311, test-derived-state.R: a rebuild replays stored fills into positions, fee-adjusted cash and marked equity, idempotently, and an empty ledger keeps the opening cash (reference; contract-result-reconstruction)
+
+## LCL-1312 (fast; maintainer)
+
+A rebuild that refuses invalid typed fill effects with ledgr_invalid_ledger_meta deletes no stored equity row
+Source: contracts.md#contract-result-reconstruction.
+
+- LTB-1312, test-derived-state.R: a rebuild that refuses invalid typed fill effects keeps the stored equity rows (negative; contract-result-reconstruction)
+
+## LCL-1365 (fast; maintainer)
+
+Strategy targets naming a missing and an extra instrument, an infinite quantity or a returned helper selection refuse with the recorded class and message, while a reordered plain vector and a ledgr_target come back bare in axis order
+Source: contracts.md#contract-strategy-outputs.
+
+- LTB-1365, test-fold-strategy-outputs.R: targets with a missing and an extra name, an infinite quantity or a returned selection refuse; a ledgr_target unwraps in axis order (negative; contract-strategy-outputs)
+
+## LCL-1366 (review; maintainer)
+
+A run configuration hash ignores the order of state declarations but changes with a declared default or type, and every live strategy callback sees ctx$state as a ledgr_strategy_state_view list
+Source: contracts.md#contract-availability-context-and-state.
+
+- LTB-1366, test-fold-strategy-outputs.R: declaration order leaves a run's configuration hash unchanged, a changed default or type changes it, and every live callback sees a state view list (invariant; contract-availability-context-and-state)
 

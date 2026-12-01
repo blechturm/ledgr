@@ -5,7 +5,7 @@ guarded implementation. Regenerate with the verified extractor, which loads
 no ledgr and checks all file/record digests before writing any output:
 
 ```sh
-Rscript --vanilla tools/extract-pin-reference.R --pin=<pin-outcomes-7f65733f> --fifo=<pin-outcomes-7f65733f-fifo-live> --topic=risk
+Rscript --vanilla tools/extract-pin-reference.R --pin=<pin-outcomes-7f65733f> --fifo=<pin-outcomes-7f65733f-fifo-live> --refusals=<pin-outcomes-7f65733f-refusals> --topic=risk
 ```
 
 Selection: `tools/pin-reference/risk.R`. Source digests are committed in
@@ -19,6 +19,7 @@ Selection: `tools/pin-reference/risk.R`. Source digests are committed in
 | retaining-entry.csv | gate/s4_life_capacity_p1.rds, sweep/prefix_reads | First strategy read: timestamp and opening-event population only. |
 | retaining-refusal.csv | gate/s4_wrap_plan_p1.rds, sweep/sweep | Recorded capacity refusal class and literal message. |
 | retaining-at-room.csv | gate/s4_wrap_plan_p1_eq.rds, sweep/sweep | The same workload at its room: the recorded outcome is the strategy's own error after the appends, not the capacity refusal. |
+| refusals.csv | `pin-outcomes-7f65733f-refusals/risk.rds`, recorded by `dev/test_cut/pin_refusals/capture.R` from the cases in `dev/test_cut/pin_refusals/risk.R` (digests in `risk.digest.csv` there) | Three refusals with no literal in contracts.md: a strategy return missing an instrument, a non-finite post-risk quantity, a cap above one resolved through `ledgr_param()`. Class chain and message, as `ledgr_test_condition()` makes them. |
 
 Inputs are reproduced in `risk_record_cases()` and the existing self-contained
 `costed_run` reference. Numeric module values are lossless base-R text
@@ -41,3 +42,11 @@ events(), not private state. It asserts the recorded refusal and unchanged
 entry prefix, rather than private fields or hand-derived boundary values.
 These two gate projections have no accepted difference. It is a negative
 module witness, so there is no reference run or lookahead cutoff.
+
+The recorded refusals equal the current product's class chain and message.
+The unresolved `ledgr_param()` setup refusal (contracts.md: refuse at setup
+with `ledgr_invalid_risk_plan`) is newer than the pin: the pin compiles such a
+value and fails later (as `ledgr_invalid_post_risk_targets` on a run, or
+`ledgr_invalid_risk_model` when a later step's weight is invalid), so it has
+no record here; test-fold-risk.R asserts the contracted class and keeps the
+literal the rule was written with.
