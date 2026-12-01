@@ -1650,7 +1650,9 @@ execution-sensitive economics cuts are held to rule 17 instead.
   - a non-gating per-change cost report in CI from the runner's census;
   - affected review blocks run before a change that adds review-only
     evidence, or touches behaviour only review blocks protect, is handed
-    off.
+    off; every cut close runs the whole review profile locally (decision
+    M2, 2026-12-02), since no CI run executes review on cut work before the
+    release tag.
 
   The fail-closed profile is a rule of the existing control plane and the
   cost report reads the existing census; neither is a new checker that

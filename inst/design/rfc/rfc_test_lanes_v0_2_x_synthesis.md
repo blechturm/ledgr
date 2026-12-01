@@ -20,7 +20,8 @@ timing and advisory hosted timing. CRAN executes exactly the push `fast`
 membership in its isolated mode. Heavy protocols remain named scripts.
 
 After acceptance, this binds test governance and its control-plane
-implementation in one small workstream after Cut 29. Cut 29 closes under
+implementation in the governance cut that the v0.2.3 macro plan routes
+(revision 19, WS14a: after the product cleanup cut, before WS14). Cut 29 closes under
 its existing decisions, including its authorized ordinary-bound reset.
 Product behavior, product performance, the release-gate DAG and heavy
 protocol design are outside this scope. Snapshot identity, run configuration
@@ -39,7 +40,11 @@ claims view, fixture lifecycle and counting rule survive.
 ## 2. Profile authority and coverage decisions
 
 Resolve seed v2 question 1 in favor of a required literal `profile` field
-in `ledgr_test_claim()`. Converted blocks keep their membership beside
+in `ledgr_test_claim()`. The field takes the existing tokens
+(`tests/test-control-plane.R:8-10`): `fast` and `review`, the two ordinary
+memberships, and `heavy_protocol`, which stays outside ordinary membership
+and runs only through its named protocol (`tools/run-heavy-protocol.R`).
+Converted blocks keep their membership beside
 their other maintained metadata. Comment markers remain the authority for
 unconverted blocks: one per block, or one homogeneous-file declaration.
 They retire as those files convert. Converted files do not also carry
@@ -119,8 +124,8 @@ both changes, not merely changing the workflow comment.
 ## 4. Change reports and review evidence
 
 Resolve question 3 with the merge base against the integration target:
-the PR target for a PR, the cut's registered integration branch for a
-branch push. Record base and head commits. This keeps accumulated branch
+the PR target for a PR, the release branch the cut merges into (today
+`release/v0.2.3`) for a branch push. Record base and head commits. This keeps accumulated branch
 cost visible across pushes. Compare retained base/head records only under
 matching platform, R/dependencies, execution/debug method and timing
 conditions. If suitable base evidence is unavailable, say so; do not use
@@ -161,8 +166,13 @@ run. The ordinary review step is nightly/tag-only
 profiles (`tools/check-coverage.R:80`), but relaxes the all-skipped claim
 check (`tests/test-control-plane.R:834-835`) and supplies no comparable
 ordinary review clock. Extend the ordinary review step to PRs, retaining
-nightly and release runs. This supplies the intended merge backstop;
-local affected-file evidence still precedes handoff.
+nightly and release runs. This covers pull requests, which this repository
+opens only to merge a release branch into main. Cut work reaches the release
+branch by branch pushes (quick tier, `R-CMD-check.yaml:58-66`), and the
+scheduled run tests the default branch, so before the release tag no CI run
+executes review on cut work. For cut work the local affected-file evidence
+above is the pre-handoff check, and every cut close runs the whole review
+profile (maintainer decision M2, Section 5).
 
 ## 5. Named maintainer decision and implementation
 
@@ -171,10 +181,16 @@ the maintainer chooses the fixed allowance using comparable closing
 measurements, or explicitly accepts a chosen tolerance as a feedback-cost
 decision. The supplied records do not justify a numerical local allowance.
 Record the number and reason; the implementation writer may not infer it
-from a hosted/local ratio. This is the only unresolved Section 5 decision.
+from a hosted/local ratio. This is the only unresolved seed v2 Section 5
+question.
 
-After Type 1 final review, maintainer acceptance and M1, cut one control-plane
-workstream after Cut 29; `tickets.yml` alone assigns its tickets and order.
+**M2: the review backstop for cut work (decided by the maintainer,
+2026-12-02).** Every cut close runs the whole review profile locally with
+debug off, through the same runner, and retains its census in the cut's
+ticket evidence. No CI workflow change.
+
+After Type 1 final review, maintainer acceptance and M1, implement it in that
+governance cut; `tickets.yml` alone assigns its tickets and order.
 It implements explicit profiles and membership-preserving migration, the
 local gate and evidence validation, affected-file review selection, CI
 reporting and the ordinary PR review backstop. Update `tests/README.md`
@@ -197,3 +213,12 @@ maintainer decisions; a design concern routes to `NEEDS_TYPE_2`. There is
 no separate future RFC obligation or speculative deferral from this cycle.
 
 Ready for Type 1 final review.
+
+## Revision history
+
+- 2026-12-02: written (Codex).
+- 2026-12-02: Type 1 final review (Claude) `PASS_WITH_PATCHES`
+  (`rfc_test_lanes_v0_2_x_final_review.md`); its five patches applied in
+  place by the integrator: the M2 correction and decision, the macro-plan
+  routing, the `profile` field's tokens, the release-branch base, and the
+  seed v2 question wording.
