@@ -1,13 +1,13 @@
-availability_v201_at <- function(day, time = "00:00:00") {
+availability_frozen_at <- function(day, time = "00:00:00") {
   date <- as.Date("2021-01-04") + as.integer(day) - 1L
   as.POSIXct(paste(date, time), tz = "UTC")
 }
 
-availability_v201_na_time <- function(n = 1L) {
+availability_frozen_na_time <- function(n = 1L) {
   as.POSIXct(rep(NA_real_, n), origin = "1970-01-01", tz = "UTC")
 }
 
-availability_v201_provider_config <- function(ids, universe_id = "U") {
+availability_frozen_provider_config <- function(ids, universe_id = "U") {
   list(
     data = list(snapshot_id = "witness"),
     universe = list(instrument_ids = ids),
@@ -20,13 +20,13 @@ availability_v201_provider_config <- function(ids, universe_id = "U") {
   )
 }
 
-availability_v201_provider_data <- function(empty_status = FALSE) {
+availability_frozen_provider_data <- function(empty_status = FALSE) {
   ids <- c("AAA", "BBB", "CCC", "DDD")
   headers <- data.frame(
     universe_id = "U",
     set_id = c("L1", "P1", "L2"),
-    effective_from = availability_v201_at(c(1L, 3L, 5L)),
-    knowledge_time = availability_v201_at(c(0L, 2L, 6L)),
+    effective_from = availability_frozen_at(c(1L, 3L, 5L)),
+    knowledge_time = availability_frozen_at(c(0L, 2L, 6L)),
     complete = c(TRUE, FALSE, TRUE),
     stringsAsFactors = FALSE
   )
@@ -35,9 +35,9 @@ availability_v201_provider_data <- function(empty_status = FALSE) {
     set_id = c("L1", "L1", "P1", "L2", "L2"),
     instrument_id = c("AAA", "BBB", "CCC", "BBB", "CCC"),
     fact_id = paste0("set_", seq_len(5L)),
-    effective_from = availability_v201_at(c(1L, 1L, 3L, 5L, 5L)),
-    effective_to = availability_v201_na_time(5L),
-    knowledge_time = availability_v201_at(c(0L, 0L, 2L, 6L, 6L)),
+    effective_from = availability_frozen_at(c(1L, 1L, 3L, 5L, 5L)),
+    effective_to = availability_frozen_na_time(5L),
+    knowledge_time = availability_frozen_at(c(0L, 0L, 2L, 6L, 6L)),
     member = TRUE,
     stringsAsFactors = FALSE
   )
@@ -46,28 +46,28 @@ availability_v201_provider_data <- function(empty_status = FALSE) {
     set_id = NA_character_,
     instrument_id = c("DDD", "AAA"),
     fact_id = c("interval_ddd", "interval_aaa"),
-    effective_from = availability_v201_at(c(2L, 7L)),
+    effective_from = availability_frozen_at(c(2L, 7L)),
     effective_to = c(
-      availability_v201_at(8L),
-      availability_v201_na_time()
+      availability_frozen_at(8L),
+      availability_frozen_na_time()
     ),
-    knowledge_time = availability_v201_at(c(2L, 7L)),
+    knowledge_time = availability_frozen_at(c(2L, 7L)),
     member = c(TRUE, FALSE),
     stringsAsFactors = FALSE
   )
 
   status <- data.frame(
     instrument_id = c("AAA", "AAA", "BBB", "BBB", "CCC", "CCC"),
-    effective_from = availability_v201_at(c(1L, 3L, 1L, 1L, 4L, 4L)),
+    effective_from = availability_frozen_at(c(1L, 3L, 1L, 1L, 4L, 4L)),
     effective_to = c(
-      availability_v201_na_time(),
-      availability_v201_at(5L),
-      availability_v201_na_time(),
-      availability_v201_na_time(),
-      availability_v201_at(6L),
-      availability_v201_at(6L)
+      availability_frozen_na_time(),
+      availability_frozen_at(5L),
+      availability_frozen_na_time(),
+      availability_frozen_na_time(),
+      availability_frozen_at(6L),
+      availability_frozen_at(6L)
     ),
-    knowledge_time = availability_v201_at(c(0L, 2L, 0L, 4L, 3L, 3L)),
+    knowledge_time = availability_frozen_at(c(0L, 2L, 0L, 4L, 3L, 3L)),
     status = c(
       "active", "halted", "halted", "active", "halted", "quotation_only"
     ),
@@ -87,13 +87,13 @@ availability_v201_provider_data <- function(empty_status = FALSE) {
 
   lifetime <- data.frame(
     instrument_id = c("AAA", "BBB", "CCC", "DDD", "DDD"),
-    effective_from = availability_v201_at(c(1L, 1L, 1L, 1L, 7L)),
+    effective_from = availability_frozen_at(c(1L, 1L, 1L, 1L, 7L)),
     effective_to = c(
-      availability_v201_na_time(3L),
-      availability_v201_at(7L),
-      availability_v201_na_time()
+      availability_frozen_na_time(3L),
+      availability_frozen_at(7L),
+      availability_frozen_na_time()
     ),
-    knowledge_time = availability_v201_at(c(0L, 0L, 0L, 0L, 8L)),
+    knowledge_time = availability_frozen_at(c(0L, 0L, 0L, 0L, 8L)),
     assertion = c(
       "known_active", "known_active", "known_active", "known_active",
       "known_inactive"
@@ -107,9 +107,9 @@ availability_v201_provider_data <- function(empty_status = FALSE) {
   sessions <- data.frame(
     session_date = as.Date("2021-01-04") + 0:8,
     status = "open",
-    session_open = availability_v201_at(1:9, "14:30:00"),
-    session_close = availability_v201_at(1:9, "21:00:00"),
-    knowledge_time = availability_v201_at(rep(0L, 9L)),
+    session_open = availability_frozen_at(1:9, "14:30:00"),
+    session_close = availability_frozen_at(1:9, "21:00:00"),
+    knowledge_time = availability_frozen_at(rep(0L, 9L)),
     stringsAsFactors = FALSE
   )
 
@@ -130,7 +130,7 @@ availability_v201_provider_data <- function(empty_status = FALSE) {
   )
 }
 
-availability_v201_build_provider <- function(arm, data, config) {
+availability_frozen_build_provider <- function(arm, data, config) {
   history <- function(...) stop("history is unreachable in provider witnesses")
   if (identical(arm, "reference")) {
     return(availability_reference_provider_build_current(
@@ -152,7 +152,7 @@ availability_v201_build_provider <- function(arm, data, config) {
   )
 }
 
-availability_v201_normalize_identity <- function(row) {
+availability_frozen_normalize_identity <- function(row) {
   out <- row[, setdiff(names(row), "created_at_utc"), drop = FALSE]
   cfg <- yyjsonr::read_json_str(as.character(row$config_json))
   cfg$db_path <- NULL
@@ -161,7 +161,7 @@ availability_v201_normalize_identity <- function(row) {
   out
 }
 
-availability_v201_read_store <- function(path, run_id) {
+availability_frozen_read_store <- function(path, run_id) {
   opened <- ledgr_test_open_duckdb(path)
   on.exit(ledgr_test_close_duckdb(opened$con, opened$drv), add = TRUE)
   query <- function(sql) {
@@ -169,7 +169,7 @@ availability_v201_read_store <- function(path, run_id) {
   }
   identity <- query("SELECT * FROM runs WHERE run_id = ?")
   list(
-    identity = availability_v201_normalize_identity(identity),
+    identity = availability_frozen_normalize_identity(identity),
     diagnostics = as.data.frame(ledgr:::ledgr_diagnostic_decode(
       opened$con,
       run_id
@@ -185,21 +185,21 @@ availability_v201_read_store <- function(path, run_id) {
   )
 }
 
-availability_v201_strip_run_id <- function(x) {
+availability_frozen_strip_run_id <- function(x) {
   if (is.data.frame(x) && "run_id" %in% names(x)) x$run_id <- NULL
   x
 }
 
-availability_v201_expect_frozen <- function(actual, expected) {
+availability_frozen_expect_frozen <- function(actual, expected) {
   testthat::expect_identical(actual, expected)
 }
 
-availability_v201_assert_frozen <- function(actual, expected) {
+availability_frozen_assert_frozen <- function(actual, expected) {
   if (!identical(actual, expected)) stop("frozen witness mismatch", call. = FALSE)
   invisible(TRUE)
 }
 
-availability_v201_fold_fixture <- function() {
+availability_frozen_fold_fixture <- function() {
   ids <- c("AAA", "BBB", "CCC", "DDD", "EEE", "FFF")
   dates <- as.Date("2021-01-04") + 0:11
   sessions <- ledgr_facts_sessions(
@@ -208,14 +208,14 @@ availability_v201_fold_fixture <- function() {
       status = "open",
       session_open = "14:30:00",
       session_close = "21:00:00",
-      knowledge_time = availability_v201_at(rep(0L, length(dates))),
+      knowledge_time = availability_frozen_at(rep(0L, length(dates))),
       stringsAsFactors = FALSE
     ),
     venue_id = "SYNTH"
   )
   membership <- data.frame(
-    effective_from = availability_v201_at(c(1L, 5L, 7L)),
-    knowledge_time = availability_v201_at(c(0L, 4L, 6L)),
+    effective_from = availability_frozen_at(c(1L, 5L, 7L)),
+    knowledge_time = availability_frozen_at(c(0L, 4L, 6L)),
     set_id = c("L1", "L2", "P1"),
     members = I(list(
       c("AAA", "BBB", "CCC", "DDD"),
@@ -228,17 +228,17 @@ availability_v201_fold_fixture <- function() {
   status <- data.frame(
     instrument_id = c(ids, "AAA", "CCC", "CCC"),
     effective_from = c(
-      availability_v201_at(rep(1L, length(ids))),
-      availability_v201_at(c(3L, 6L, 6L))
+      availability_frozen_at(rep(1L, length(ids))),
+      availability_frozen_at(c(3L, 6L, 6L))
     ),
     effective_to = c(
-      availability_v201_na_time(length(ids)),
-      availability_v201_at(5L),
-      availability_v201_na_time(2L)
+      availability_frozen_na_time(length(ids)),
+      availability_frozen_at(5L),
+      availability_frozen_na_time(2L)
     ),
     knowledge_time = c(
-      availability_v201_at(rep(0L, length(ids))),
-      availability_v201_at(c(2L, 5L, 8L))
+      availability_frozen_at(rep(0L, length(ids))),
+      availability_frozen_at(c(2L, 5L, 8L))
     ),
     status = c(rep("active", length(ids)), "halted", "halted", "active"),
     source = c(rep("base", length(ids)), "venue", "venue", "venue"),
@@ -258,9 +258,9 @@ availability_v201_fold_fixture <- function() {
   lifetime <- rbind(
     data.frame(
       instrument_id = setdiff(ids, "EEE"),
-      effective_from = availability_v201_at(1L),
-      effective_to = availability_v201_na_time(length(ids) - 1L),
-      knowledge_time = availability_v201_at(0L),
+      effective_from = availability_frozen_at(1L),
+      effective_to = availability_frozen_na_time(length(ids) - 1L),
+      knowledge_time = availability_frozen_at(0L),
       assertion = "known_active",
       terminal_event = NA_character_,
       source = "witness",
@@ -268,12 +268,12 @@ availability_v201_fold_fixture <- function() {
     ),
     data.frame(
       instrument_id = c("EEE", "EEE"),
-      effective_from = availability_v201_at(c(1L, 10L)),
+      effective_from = availability_frozen_at(c(1L, 10L)),
       effective_to = c(
-        availability_v201_at(10L),
-        availability_v201_na_time()
+        availability_frozen_at(10L),
+        availability_frozen_na_time()
       ),
-      knowledge_time = availability_v201_at(c(0L, 10L)),
+      knowledge_time = availability_frozen_at(c(0L, 10L)),
       assertion = c("known_active", "known_inactive"),
       terminal_event = c(NA_character_, "delisted"),
       source = "witness",
@@ -304,7 +304,7 @@ availability_v201_fold_fixture <- function() {
     )
   }))
   missing <- bars$instrument_id == "BBB" &
-    bars$ts_utc == availability_v201_at(4L, "21:00:00")
+    bars$ts_utc == availability_frozen_at(4L, "21:00:00")
   bars <- bars[!missing, , drop = FALSE]
   list(
     ids = ids,
@@ -315,7 +315,7 @@ availability_v201_fold_fixture <- function() {
   )
 }
 
-availability_v201_fold_strategy <- function(ctx, params) {
+availability_frozen_fold_strategy <- function(ctx, params) {
   if (identical(ctx$ts_utc, getOption("ledgr.v201.interrupt_at", ""))) {
     rlang::interrupt()
   }
@@ -350,7 +350,7 @@ availability_v201_fold_strategy <- function(ctx, params) {
   target
 }
 
-availability_v201_run_invocation <- function(experiment, run_id) {
+availability_frozen_run_invocation <- function(experiment, run_id) {
   handle <- NULL
   error <- tryCatch(
     {
@@ -364,7 +364,7 @@ availability_v201_run_invocation <- function(experiment, run_id) {
   error
 }
 
-availability_v201_run_case <- function(arm,
+availability_frozen_run_case <- function(arm,
                                        scenario,
                                        chunk_rows = 7L,
                                        interrupt_day = NULL,
@@ -372,7 +372,7 @@ availability_v201_run_case <- function(arm,
                                        increase_day = NULL,
                                        resume_fail_day = NULL,
                                        exit_day = NULL) {
-  fixture <- availability_v201_fold_fixture()
+  fixture <- availability_frozen_fold_fixture()
   db <- tempfile(paste0("availability_v201_", arm, "_"), fileext = ".duckdb")
   snapshot <- ledgr_snapshot_from_df(
     fixture$bars,
@@ -407,7 +407,7 @@ availability_v201_run_case <- function(arm,
       ""
     } else {
       format(
-        availability_v201_at(day, "21:00:00"),
+        availability_frozen_at(day, "21:00:00"),
         "%Y-%m-%dT%H:%M:%SZ",
         tz = "UTC"
       )
@@ -422,7 +422,7 @@ availability_v201_run_case <- function(arm,
   on.exit(options(prior), add = TRUE)
   experiment <- ledgr_experiment(
     snapshot,
-    availability_v201_fold_strategy,
+    availability_frozen_fold_strategy,
     universe = ledgr_universe_members("U"),
     # The frozen v0.2.0.1 evidence predates modeled terminal outcomes and
     # freeze-and-carry: its terminal holding stopped the run, so the witness
@@ -433,13 +433,13 @@ availability_v201_run_case <- function(arm,
     opening = ledgr_opening(cash = 1e6)
   )
   run_id <- paste0("availability-v201-", scenario)
-  first_error <- availability_v201_run_invocation(experiment, run_id)
+  first_error <- availability_frozen_run_invocation(experiment, run_id)
   if (!is.null(first_error) && !run_id %in% DBI::dbGetQuery(
     ledgr:::get_connection(snapshot), "SELECT run_id FROM runs"
   )$run_id) {
     stop(conditionMessage(first_error), call. = FALSE)
   }
-  first <- availability_v201_read_store(db, run_id)
+  first <- availability_frozen_read_store(db, run_id)
   final <- first
   resume_error <- NULL
   if (!is.null(interrupt_day)) {
@@ -447,8 +447,8 @@ availability_v201_run_case <- function(arm,
       ledgr.v201.interrupt_at = "",
       ledgr.v201.fail_at = timestamp(resume_fail_day)
     )
-    resume_error <- availability_v201_run_invocation(experiment, run_id)
-    final <- availability_v201_read_store(db, run_id)
+    resume_error <- availability_frozen_run_invocation(experiment, run_id)
+    final <- availability_frozen_read_store(db, run_id)
   }
   list(
     first_error = first_error,
@@ -458,7 +458,7 @@ availability_v201_run_case <- function(arm,
   )
 }
 
-availability_v201_compare_store <- function(x, y) {
+availability_frozen_compare_store <- function(x, y) {
   surfaces <- c(
     "identity", "diagnostics", "events", "equity", "completion"
   )
@@ -467,7 +467,7 @@ availability_v201_compare_store <- function(x, y) {
   }, logical(1))
 }
 
-availability_v201_case_summary <- function(result, scenario, arm, chunk_rows) {
+availability_frozen_case_summary <- function(result, scenario, arm, chunk_rows) {
   final <- result$final
   data.frame(
     scenario = scenario,
@@ -501,7 +501,7 @@ availability_v201_case_summary <- function(result, scenario, arm, chunk_rows) {
   )
 }
 
-availability_v201_freeze_frame <- function(x) {
+availability_frozen_freeze_frame <- function(x) {
   out <- lapply(x, function(column) {
     if (inherits(column, "POSIXt")) {
       value <- format(

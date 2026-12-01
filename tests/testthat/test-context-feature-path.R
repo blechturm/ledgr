@@ -45,7 +45,7 @@ count_calls <- function(name, expr) {
 # vectors (NA marks a missing bar).
 panel_substrate <- function(close) {
   n <- length(close[[1L]])
-  axis <- ws43_history_axis(n)
+  axis <- indicator_history_axis(n)
   ids <- names(close)
   bars <- do.call(rbind, lapply(ids, function(id) {
     x <- close[[id]]
@@ -73,8 +73,8 @@ panel_substrate <- function(close) {
 testthat::test_that("preparation refuses a definition that reads later history, before any strategy call, candidate or payload", {
   ledgr_test_claim("LCL-0307", block = "LTB-0315", rule = "contract-context-feature-path", kind = "negative")
   close <- causality_close()
-  substrate <- ws43_history_substrate(close)
-  axis <- ws43_history_axis(length(close))
+  substrate <- indicator_history_substrate(close)
+  axis <- indicator_history_axis(length(close))
 
   # Valid series_fn, fn-only and built-in definitions pass unchanged. A
   # bounded fn-only definition receives exactly its requires_bars window,
@@ -91,7 +91,7 @@ testthat::test_that("preparation refuses a definition that reads later history, 
       },
       .package = "ledgr"
     )
-    testthat::expect_identical(ws43_feature_values(substrate, last_close), c(NA, NA, NA, close[4:18]))
+    testthat::expect_identical(indicator_feature_values(substrate, last_close), c(NA, NA, NA, close[4:18]))
     rows
   })
   # 15 prepared windows, 15 for the probe's structure and 1 + 5 + 10 + 14
@@ -100,8 +100,8 @@ testthat::test_that("preparation refuses a definition that reads later history, 
   testthat::expect_true(all(windows == 2L))
   causal_series <- ledgr_indicator("causal_mean", fn = function(window) mean(window$close), requires_bars = 1L,
                                    series_fn = function(bars, params) cumsum(bars$close) / seq_len(nrow(bars)))
-  testthat::expect_identical(ws43_feature_values(substrate, causal_series), cumsum(close) / seq_along(close))
-  testthat::expect_identical(ws43_feature_values(substrate, ledgr_ind_sma(3L)),
+  testthat::expect_identical(indicator_feature_values(substrate, causal_series), cumsum(close) / seq_along(close))
+  testthat::expect_identical(indicator_feature_values(substrate, ledgr_ind_sma(3L)),
                              c(NA, NA, vapply(3:18, function(k) mean(close[(k - 2L):k]), numeric(1))))
 
   # A series_fn that de-means over the whole history reads later rows; the
@@ -109,7 +109,7 @@ testthat::test_that("preparation refuses a definition that reads later history, 
   # history, and the prepared and prefix values are both finite.
   demeaned <- ledgr_indicator("demeaned_close", fn = function(window) 0, requires_bars = 1L,
                               series_fn = function(bars, params) bars$close - mean(bars$close))
-  refusal <- tryCatch(ws43_feature_values(substrate, demeaned), error = identity)
+  refusal <- tryCatch(indicator_feature_values(substrate, demeaned), error = identity)
   testthat::expect_s3_class(refusal, "ledgr_feature_lookahead_detected")
   testthat::expect_s3_class(refusal, "ledgr_invalid_feature_output")
   testthat::expect_identical(refusal$feature_id, "demeaned_close")
@@ -126,7 +126,7 @@ testthat::test_that("preparation refuses a definition that reads later history, 
     seen$max <- max(seen$max, window$close)
     seen$max
   }, requires_bars = 1L, history_class = "bounded", required_fields = "close")
-  refusal <- tryCatch(ws43_feature_values(substrate, running_max), error = identity)
+  refusal <- tryCatch(indicator_feature_values(substrate, running_max), error = identity)
   testthat::expect_s3_class(refusal, "ledgr_feature_lookahead_detected")
   testthat::expect_identical(refusal$feature_id, "running_max")
   testthat::expect_identical(refusal$ts_utc, axis[[1L]])
@@ -189,7 +189,7 @@ testthat::test_that("the causality probe refuses a series_fn that leaks the fina
     if (!inherits(error, "ledgr_feature_lookahead_detected")) stop("The leaking feature was not detected.", call. = FALSE)
     invisible(TRUE)
   }
-  prepare <- function(definition, bars) invisible(ws43_bars_feature_values(bars, definition))
+  prepare <- function(definition, bars) invisible(indicator_bars_feature_values(bars, definition))
   testthat::expect_silent(prepare(causal, bars))
   testthat::expect_silent(detects_leak(prepare))
   testthat::expect_error(detects_leak(function(...) invisible(TRUE)), "The leaking feature was not detected.", fixed = TRUE)
@@ -206,7 +206,7 @@ testthat::test_that("the causality check probes one instrument per definition at
   fn_only <- ledgr_indicator("last_close", fn = function(window) window$close[[nrow(window)]], requires_bars = 2L,
                              history_class = "bounded", required_fields = "close")
   prefixes <- function(n, definitions) {
-    substrate <- ws43_history_substrate(causality_close(n))
+    substrate <- indicator_history_substrate(causality_close(n))
     count_calls("ledgr_history_feature_inputs_prefix", ledgr:::ledgr_history_compute_feature_series(substrate, definitions))
   }
   testthat::expect_identical(prefixes(12L, list(calc)), 4L)
@@ -233,7 +233,7 @@ testthat::test_that("the causality check probes one instrument per definition at
 
   # Every concrete definition is probed, including catalogue rows; a
   # definition with no calculated cell has nothing to probe.
-  substrate <- ws43_history_substrate(causality_close(30L))
+  substrate <- indicator_history_substrate(causality_close(30L))
   testthat::expect_identical(
     count_calls("ledgr_history_feature_inputs_prefix", ledgr:::ledgr_history_compute_feature_series(
       substrate, list(ledgr_ind_sma(3L), ledgr_ind_ema(3L), ledgr_ind_returns(1L))
@@ -252,14 +252,14 @@ testthat::test_that("the causality check probes one instrument per definition at
 testthat::test_that("a custom bounded fn/series_fn pair is refuted at the sampled positions unless a tolerance is declared", {
   ledgr_test_claim("LCL-0309", block = "LTB-0317", rule = "contract-context-feature-path", kind = "negative")
   close <- causality_close()
-  substrate <- ws43_history_substrate(close)
-  axis <- ws43_history_axis(length(close))
+  substrate <- indicator_history_substrate(close)
+  axis <- indicator_history_axis(length(close))
   pair <- function(id, series_fn, ...) {
     ledgr_indicator(id, fn = function(window) window$close[[2L]] - window$close[[1L]], series_fn = series_fn,
                     requires_bars = 2L, required_fields = "close", ...)
   }
   differences <- function(bars, params) c(NA, diff(bars$close))
-  testthat::expect_identical(ws43_feature_values(substrate, pair("exact", differences, history_class = "bounded")),
+  testthat::expect_identical(indicator_feature_values(substrate, pair("exact", differences, history_class = "bounded")),
                              c(NA, diff(close)))
 
   # The pair disagrees only on session 17, the last sampled position (the
@@ -272,7 +272,7 @@ testthat::test_that("a custom bounded fn/series_fn pair is refuted at the sample
     out[hit] <- out[hit] + 1e-9
     out
   }
-  refusal <- tryCatch(ws43_feature_values(substrate, pair("late_mismatch", late, history_class = "bounded")),
+  refusal <- tryCatch(indicator_feature_values(substrate, pair("late_mismatch", late, history_class = "bounded")),
                       error = identity)
   testthat::expect_s3_class(refusal, "ledgr_indicator_gap_parity")
   testthat::expect_identical(refusal$feature_id, "late_mismatch")
@@ -284,14 +284,14 @@ testthat::test_that("a custom bounded fn/series_fn pair is refuted at the sample
 
   # A declared tolerance admits the difference and enters identity.
   tolerant <- pair("late_mismatch", late, history_class = "bounded", tolerance = 1e-6)
-  testthat::expect_identical(ws43_feature_values(substrate, tolerant)[[17L]], close[[17L]] - close[[16L]] + 1e-9)
+  testthat::expect_identical(indicator_feature_values(substrate, tolerant)[[17L]], close[[17L]] - close[[16L]] + 1e-9)
   active <- function(indicator) {
     ledgr:::ledgr_active_feature_fingerprint(ledgr:::ledgr_precompute_feature_def_from_indicator(indicator))
   }
   testthat::expect_false(identical(active(tolerant), active(pair("late_mismatch", late, history_class = "bounded"))))
 
   # A history-dependent pair is not refuted: its series_fn values stand.
-  testthat::expect_identical(ws43_feature_values(substrate, pair("dependent_pair", function(bars, params) rep(1, nrow(bars)))),
+  testthat::expect_identical(indicator_feature_values(substrate, pair("dependent_pair", function(bars, params) rep(1, nrow(bars)))),
                              c(NA, rep(1, 17L)))
 
   # Built-ins and catalogue rows never call fn for refutation at runtime.

@@ -68,7 +68,7 @@ testthat::test_that("invalid and contradictory indicator declarations retain the
 # (test-fold-execution-timing.R) and publication (test-fold-publication.R).
 
 history_continuity_fixture <- function() {
-    history_history_fixture(strategy = history_continuity_strategy, opening = ledgr_opening(cash = 1000, positions = c(AAA = 2,
+    history_fixture(strategy = history_continuity_strategy, opening = ledgr_opening(cash = 1000, positions = c(AAA = 2,
         BBB = 1), cost_basis = c(AAA = 10, BBB = 21)), dividend = c(5L, 5L), bbb_gaps = c(4L, 5L, 6L), valuation_policy = ledgr_valuation_stale(1,
         exhausted = "freeze"), corporate_action_policy = ledgr_corporate_actions(cash_posting = "next_open"))
 }
@@ -523,7 +523,7 @@ testthat::test_that("scoring starts retain data-start feature and mark values", 
       list(fast = ctx[["fast"]][["AAA"]], bbb_mark = ctx$holding_value[["BBB"]]/ctx$position[["BBB"]], equity = ctx$equity)
   }
   opening <- ledgr_opening(cash = 1000, positions = c(BBB = 1), cost_basis = c(BBB = 21))
-  fixture <- history_history_fixture(strategy = history_spy(seen, reader), opening = opening)
+  fixture <- history_fixture(strategy = history_spy(seen, reader), opening = opening)
   on.exit(ledgr_snapshot_close(fixture$snapshot), add = TRUE)
   axis <- fixture$axis
   days <- fixture$days
@@ -1051,7 +1051,7 @@ testthat::test_that("recorded readiness and estimation exclusion create no execu
       target
   }
   opening <- ledgr_opening(cash = 1000, positions = c(BBB = 5), cost_basis = c(BBB = 21))
-  with_history <- history_history_fixture(strategy = reads_history, opening = opening, features = returns)
+  with_history <- history_fixture(strategy = reads_history, opening = opening, features = returns)
   on.exit(ledgr_snapshot_close(with_history$snapshot), add = TRUE)
   bt_history <- ledgr_run(with_history$exp, run_id = "reads_history")
   on.exit(close(bt_history), add = TRUE)
@@ -1250,7 +1250,7 @@ testthat::test_that("every entry point and read surface agrees with the hand ora
   local({
     seen <- new.env()
     opening <- ledgr_opening(cash = 1000, positions = c(AAA = 2), cost_basis = c(AAA = 10))
-    fixture <- history_history_fixture(strategy = history_spy(seen, history_integration_reader), opening = opening, dividend = c(6L,
+    fixture <- history_fixture(strategy = history_spy(seen, history_integration_reader), opening = opening, dividend = c(6L,
         6L))
     on.exit(ledgr_snapshot_close(fixture$snapshot), add = TRUE)
     exp <- fixture$exp
@@ -1379,7 +1379,7 @@ testthat::test_that("explicit precompute is reused only on its exact causal iden
       calls$n <- calls$n + 1L
       ctx$hold()
   }
-  fixture <- history_history_fixture(strategy = counting)
+  fixture <- history_fixture(strategy = counting)
   on.exit(ledgr_snapshot_close(fixture$snapshot), add = TRUE)
   exp <- fixture$exp
   axis <- fixture$axis
@@ -1420,7 +1420,7 @@ testthat::test_that("explicit precompute is reused only on its exact causal iden
   refuses(ledgr:::ledgr_sweep_window(exp, grid, window, precomputed_features = full), "ledgr_precomputed_range_mismatch")
   testthat::expect_identical(history_sweep_core(ledgr:::ledgr_sweep_window(exp, grid, window, precomputed_features = early)),
       history_sweep_core(ledgr:::ledgr_sweep_window(exp, grid, window)))
-  shifted <- history_history_fixture(strategy = counting, ccc_known = 8L)
+  shifted <- history_fixture(strategy = counting, ccc_known = 8L)
   on.exit(ledgr_snapshot_close(shifted$snapshot), add = TRUE)
   refuses(ledgr_sweep(shifted$exp, grid, precomputed_features = full), "ledgr_precomputed_snapshot_mismatch")
   dense_snapshot <- history_dense_snapshot()
@@ -1468,7 +1468,7 @@ testthat::test_that("explicit precompute is reused only on its exact causal iden
 # ledgr-test-profile: review
 testthat::test_that("pulse inspection stops at P2 and preserves persistent rows", {
   ledgr_test_claim("LCL-0296", block = "LTB-0302", rule = "contract-context-inspection", kind = "reference", faults = c("post_cash_not_installed", "post_omitted", "reused_lookup"))
-  fixture <- history_history_fixture(opening = ledgr_opening(cash = 1000, positions = c(AAA = 2), cost_basis = c(AAA = 10)),
+  fixture <- history_fixture(opening = ledgr_opening(cash = 1000, positions = c(AAA = 2), cost_basis = c(AAA = 10)),
       dividend = c(6L, 6L))
   on.exit(ledgr_snapshot_close(fixture$snapshot), add = TRUE)
   con <- ledgr:::get_connection(fixture$snapshot)
@@ -2954,7 +2954,7 @@ testthat::test_that("used_before_window reports every returned value that used e
   }
   used <- function(policy) {
       seen <- new.env()
-      fixture <- history_history_fixture(strategy = history_spy(seen, reader), policy = policy, features = ledgr_feature_map(level = level))
+      fixture <- history_fixture(strategy = history_spy(seen, reader), policy = policy, features = ledgr_feature_map(level = level))
       on.exit(ledgr_snapshot_close(fixture$snapshot), add = TRUE)
       ledgr_sweep(fixture$exp, ledgr_grid_named(candidate_1 = list(strategy = list(tag = "s"))), stop_on_error = TRUE)
       vapply(2:3, function(k) seen[[paste("s", history_iso(fixture$axis[[k]]))]], logical(1))

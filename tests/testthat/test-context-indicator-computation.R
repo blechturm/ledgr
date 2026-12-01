@@ -36,7 +36,7 @@ computation_bars <- function(instrument_ids, start_ts_utc, n) {
 # One definition over a one-instrument frame through the live calculation
 # (series_fn, else bounded fn windows, then the shared output normalisation).
 live_feature_series <- function(bars, def) {
-  substrate <- ws43_history_substrate(as.numeric(bars$close), fields = as.list(bars)[c("open", "high", "low", "volume")])
+  substrate <- indicator_history_substrate(as.numeric(bars$close), fields = as.list(bars)[c("open", "high", "low", "volume")])
   n <- length(substrate$axis)
   cert <- ledgr:::ledgr_feature_certify(def)
   if (n < as.integer(cert$def$stable_after)) return(rep(NA_real_, n))
@@ -642,11 +642,11 @@ testthat::test_that("every catalogue row is prefix-invariant on hostile fixtures
       n <- nrow(bars)
       # Computed on the live calculation, bounded to the prefix 1..k and to
       # the window k - width + 1..k.
-      full <- ws43_bars_feature_values(bars, indicator)
+      full <- indicator_bars_feature_values(bars, indicator)
       for (k in unique(c(seq.int(indicator$stable_after, n, by = 7L), n))) {
-        prefix <- ws43_bars_feature_values(bars, indicator, to = k)
+        prefix <- indicator_bars_feature_values(bars, indicator, to = k)
         testthat::expect_identical(prefix[[k]], full[[k]], info = paste(label, fixture_name, "exact prefix invariance at", k))
-        window <- ws43_bars_feature_values(bars, indicator, from = k - width + 1L, to = k)[[k]]
+        window <- indicator_bars_feature_values(bars, indicator, from = k - width + 1L, to = k)[[k]]
         delta <- scaled(window, full[[k]])
         if (identical(row$history_class, "bounded")) {
           testthat::expect_true(is.finite(delta) && delta <= 1e-4,
@@ -806,10 +806,10 @@ testthat::test_that("a custom input_carry = excluded declaration never consumes 
                                   utils::capture.output(print(undeclared)), fixed = TRUE)))
   testthat::expect_identical(declared$input_carry_source, "declared")
 
-  substrate <- ws43_history_substrate(c(10, 11, 12, NA, 14, 15))
-  testthat::expect_identical(ws43_feature_values(substrate, undeclared),
+  substrate <- indicator_history_substrate(c(10, 11, 12, NA, 14, 15))
+  testthat::expect_identical(indicator_feature_values(substrate, undeclared),
                              c(NA, 11 / 10 - 1, 12 / 11 - 1, 12 / 12 - 1, 14 / 12 - 1, 15 / 14 - 1))
-  testthat::expect_identical(ws43_feature_values(substrate, declared), c(NA, 11 / 10 - 1, 12 / 11 - 1, NA, NA, 15 / 14 - 1))
+  testthat::expect_identical(indicator_feature_values(substrate, declared), c(NA, 11 / 10 - 1, 12 / 11 - 1, NA, NA, 15 / 14 - 1))
   evidence <- ledgr:::ledgr_history_feature_planes(substrate, "AAA", declared)
   testthat::expect_identical(evidence$missing_reason[[4L]], "carried_input_excluded")
   testthat::expect_false(evidence$input_carried[[4L]])
@@ -832,7 +832,7 @@ testthat::test_that("a custom input_carry = excluded declaration never consumes 
   relabelled <- ledgr_ind_sma(2L)
   relabelled$input_carry <- "excluded"
   relabelled$input_carry_source <- "declared"
-  testthat::expect_error(ws43_feature_values(substrate, relabelled), class = "ledgr_indicator_history_contradiction")
+  testthat::expect_error(indicator_feature_values(substrate, relabelled), class = "ledgr_indicator_history_contradiction")
   snapshot <- availability_runtime_fixture(days = 4L)
   on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
   testthat::expect_error(

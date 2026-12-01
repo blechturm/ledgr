@@ -236,7 +236,7 @@ testthat::test_that("ledgr's TTR values equal direct TTR output for every listed
     label <- ttr_case_label(case)
     ind <- ttr_indicator(case)
     values_from_ttr <- ttr_expected_values(bars, case)
-    values_from_ledgr <- ws43_bars_feature_values(bars, ind)
+    values_from_ledgr <- indicator_bars_feature_values(bars, ind)
     testthat::expect_identical(ind$id, case$id, info = label)
     testthat::expect_identical(ind$requires_bars, case$requires_bars, info = label)
     # requires_bars is the dependency width. TTR aroon returns a
@@ -270,7 +270,7 @@ testthat::test_that("a supported TTR indicator returns aligned warmup NA on a sh
   for (case in cases) {
     ind <- ttr_indicator(case)
     for (n in unique(pmax(1L, c(case$requires_bars - 1L, case$requires_bars, case$requires_bars + 1L)))) {
-      values <- ws43_bars_feature_values(ttr_bars(n), ind)
+      values <- indicator_bars_feature_values(ttr_bars(n), ind)
       label <- paste(ttr_case_label(case), "n=", n)
       testthat::expect_equal(length(values), n, info = label)
       if (n < case$requires_bars) {

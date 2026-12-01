@@ -367,14 +367,14 @@ testthat::test_that("scheduled skips keep the manual run's economics, dividends 
     if (isTRUE(getOption("ledgr.test.schedule_interrupt")) && ctx$state$n == 0L) rlang::interrupt()
     ledgr_strategy_result(ctx$hold(), n = ctx$state$n + 1L, intent_reason = "rebalanced")
   }
-  fixture <- ws42_history_fixture(strategy = manual_strategy, features = list(), opening = opening,
+  fixture <- history_fixture(strategy = manual_strategy, features = list(), opening = opening,
     dividend = c(2L, 3L), valuation_policy = ledgr_valuation_stale(1), portfolio_state = list(n = 0L))
   on.exit(ledgr_snapshot_close(fixture$snapshot), add = TRUE)
   # week_start waits for the first proved boundary, so the partial first week
   # has no decision and the second Monday is the only due pulse.
-  due <- ws42_iso(fixture$axis[[6L]])
+  due <- history_iso(fixture$axis[[6L]])
   manual <- ledgr_run(fixture$exp, params = list(due = due), run_id = "schedule-valuation-manual")
-  scheduled_exp <- ws42_with_schedule(fixture$exp, ledgr_schedule_week_start(), strategy = scheduled_strategy)
+  scheduled_exp <- history_with_schedule(fixture$exp, ledgr_schedule_week_start(), strategy = scheduled_strategy)
   scheduled <- ledgr_run(scheduled_exp, params = list(due = due), run_id = "schedule-valuation-declared")
   on.exit(close(manual), add = TRUE)
   on.exit(close(scheduled), add = TRUE)
@@ -418,7 +418,7 @@ testthat::test_that("scheduled skips keep the manual run's economics, dividends 
   testthat::expect_identical(marks$mark_source, c("stale_close", "frozen_close"))
   testthat::expect_true(all(marks$reason_code == ""))
   testthat::expect_true(all(as.numeric(marks$quantity) != 0))
-  testthat::expect_true(all(ws42_iso(marks$ts_utc) %in% ws42_iso(fixture$axis[-c(1L, 6L)])))
+  testthat::expect_true(all(history_iso(marks$ts_utc) %in% history_iso(fixture$axis[-c(1L, 6L)])))
 
   selected <- c("valuation_state", "frozen_instrument_sessions", "max_frozen_equity_weight", "frozen_at_end_value")
   ids <- c(manual$run_id, scheduled$run_id)
@@ -444,10 +444,10 @@ testthat::test_that("scheduled skips keep the manual run's economics, dividends 
   on.exit(close(reopened), add = TRUE)
   testthat::expect_identical(ledgr_valuation_summary(reopened), manual_valuation)
 
-  stale <- ws42_history_fixture(strategy = manual_strategy, features = list(), opening = opening,
+  stale <- history_fixture(strategy = manual_strategy, features = list(), opening = opening,
     valuation_policy = ledgr_valuation_stale(3), portfolio_state = list(n = 0L))
   on.exit(ledgr_snapshot_close(stale$snapshot), add = TRUE)
-  stale_due <- ws42_iso(stale$axis[[6L]])
+  stale_due <- history_iso(stale$axis[[6L]])
   stale_manual <- ledgr_run(stale$exp, params = list(due = stale_due), run_id = "schedule-stale-manual")
   stale_exp <- stale$exp
   stale_exp$strategy <- scheduled_strategy
@@ -479,7 +479,7 @@ testthat::test_that("a run and a sweep candidate compile the same schedule once 
   }, .package = "ledgr")
   strategy <- function(ctx, params) ctx$hold()
   one <- ledgr_grid_named(one = list(strategy = list()))
-  fixture <- ws42_history_fixture(strategy = strategy, features = list(), schedule = ledgr_schedule_week_start())
+  fixture <- history_fixture(strategy = strategy, features = list(), schedule = ledgr_schedule_week_start())
   on.exit(ledgr_snapshot_close(fixture$snapshot), add = TRUE)
   run <- ledgr_run(fixture$exp, run_id = "schedule-run")
   reopened_run <- ledgr_run_open(fixture$snapshot, "schedule-run")
@@ -493,14 +493,14 @@ testthat::test_that("a run and a sweep candidate compile the same schedule once 
   testthat::expect_identical(calls[[1L]], calls[[2L]])
   testthat::expect_identical(run$config$strategy_schedule, unclass(ledgr_schedule_week_start()))
 
-  plain_exp <- ws42_history_fixture(strategy = strategy, features = list())$exp
+  plain_exp <- history_fixture(strategy = strategy, features = list())$exp
   on.exit(ledgr_snapshot_close(plain_exp$snapshot), add = TRUE)
   plain_run <- ledgr_run(plain_exp, run_id = "plain-run")
   testthat::expect_null(plain_run$config$strategy_schedule)
   testthat::expect_false("strategy_schedule" %in% names(plain_run$config))
   testthat::expect_false("decision_due" %in% names(run$config))
   testthat::expect_false(identical(ledgr:::config_hash(run$config), ledgr:::config_hash(plain_run$config)))
-  year_exp <- ws42_with_schedule(fixture$exp, ledgr_schedule_year_start())
+  year_exp <- history_with_schedule(fixture$exp, ledgr_schedule_year_start())
   testthat::expect_error(ledgr_run(year_exp, run_id = "schedule-year-run"), class = "ledgr_schedule_no_decision")
   year_sweep <- ledgr_sweep(year_exp, one)
   testthat::expect_identical(year_sweep$status, "FAILED")
@@ -536,7 +536,7 @@ testthat::test_that("a run and a sweep candidate compile the same schedule once 
   for (stage in c("ledgr_fold_envelope_plain", "p1_value", "p2_decide", "p3_plan", "p4_apply", "p5_commit")) {
     testthat::expect_identical(count_calls(ledgr_test_candidate_source(stage)), 0L, info = stage)
   }
-  dense <- ws42_dense_snapshot()
+  dense <- history_dense_snapshot()
   on.exit(ledgr_snapshot_close(dense), add = TRUE)
   testthat::expect_error(ledgr_experiment(dense, strategy, opening = ledgr_opening(cash = 100000),
     schedule = ledgr_schedule_month_start(), cost_model = ledgr_cost_zero()), class = "ledgr_schedule_sessions_required")
@@ -580,7 +580,7 @@ testthat::test_that("a scheduled skip bypasses only the decision and plan stages
     counts$strategy <- counts$strategy + 1L
     ledgr_strategy_result(ctx$hold(), n = ctx$state$n + 1L, intent_reason = "rebalanced")
   }
-  fixture <- ws42_history_fixture(strategy = strategy, features = list(), schedule = ledgr_schedule_week_start(),
+  fixture <- history_fixture(strategy = strategy, features = list(), schedule = ledgr_schedule_week_start(),
                                   portfolio_state = list(n = 0L))
   on.exit(ledgr_snapshot_close(fixture$snapshot), add = TRUE)
   run <- ledgr_run(fixture$exp, run_id = "scheduled-stage-gate")
@@ -621,7 +621,7 @@ testthat::test_that("a scheduled skip bypasses only the decision and plan stages
                                 params = list(run$run_id))$n[[1L]]
   testthat::expect_identical(as.integer(reconciled), info$pulse_count)
   # No due pulse: a flat run refuses; opening or carried positions still run.
-  year_exp <- ws42_with_schedule(fixture$exp, ledgr_schedule_year_start())
+  year_exp <- history_with_schedule(fixture$exp, ledgr_schedule_year_start())
   testthat::expect_error(ledgr_run(year_exp, run_id = "scheduled-zero-flat"), class = "ledgr_schedule_no_decision")
   year_exp$opening$positions <- c(AAA = 1)
   year_exp$opening$cost_basis <- c(AAA = 100)
@@ -653,7 +653,7 @@ testthat::test_that("saved sweeps, reproduction keys, promotion, walk-forward an
     target
   }
   opening <- ledgr_opening(cash = 1000, positions = c(AAA = 1), cost_basis = c(AAA = 11))
-  fixture <- ws42_history_fixture(strategy = inner, schedule = ledgr_schedule_from_param("when"), features = list(),
+  fixture <- history_fixture(strategy = inner, schedule = ledgr_schedule_from_param("when"), features = list(),
                                   opening = opening)
   on.exit(ledgr_snapshot_close(fixture$snapshot), add = TRUE)
   grid <- ledgr_grid_named(month = list(strategy = list(when = "month_start", qty = 2)),
@@ -743,8 +743,8 @@ testthat::test_that("saved sweeps, reproduction keys, promotion, walk-forward an
   context <- ledgr_promotion_context(promoted_b)
   testthat::expect_identical(context$promotion_context_version, "ledgr_promotion_v3")
   testthat::expect_identical(context$source_sweep$schedule_hash, provenance[[1L]]$schedule_hash)
-  week_exp <- ws42_with_schedule(fixture$exp, ledgr_schedule_week_start(), strategy = inner)
-  month_exp <- ws42_with_schedule(fixture$exp, ledgr_schedule_month_start(), strategy = inner)
+  week_exp <- history_with_schedule(fixture$exp, ledgr_schedule_week_start(), strategy = inner)
+  month_exp <- history_with_schedule(fixture$exp, ledgr_schedule_month_start(), strategy = inner)
   fixed_grid <- ledgr_grid_named(one = list(strategy = list(qty = 2)))
   testthat::expect_warning(scheduled_into_plain <- ledgr_promote(unscheduled_exp, in_memory, "scheduled-into-plain"),
                            "schedule_hash", class = "ledgr_promote_identity_mismatch")
@@ -857,7 +857,7 @@ testthat::test_that("saved sweeps, reproduction keys, promotion, walk-forward an
   on.exit(close(monday_promoted), add = TRUE)
   testthat::expect_identical(ledgr_run_info(fixture$snapshot, monday_promoted$run_id)$strategy_schedule,
                              run_info$strategy_schedule)
-  month_day <- ledgr_candidate(walk(ws42_with_schedule(monday_exp, ledgr_schedule_month_day(4L), strategy = alternating),
+  month_day <- ledgr_candidate(walk(history_with_schedule(monday_exp, ledgr_schedule_month_day(4L), strategy = alternating),
                                     fixed_grid), fold_seq = 1L)
   testthat::expect_identical(month_day$provenance$resolved_schedule$type_id, "month_day")
   testthat::expect_identical(month_day$provenance$resolved_schedule$args$day, 4L)
@@ -994,7 +994,7 @@ testthat::test_that("runs persist sizing evidence and intent in typed columns, e
     if (as.Date(ctx$ts_utc, tz = "UTC") < as.Date("2021-01-06")) return(ctx$hold())
     ledgr_target_rebalance(ctx, weights = c(AAA = 0.8, BBB = 0.2), capital_base = "total_equity")
   }
-  fixture <- ws42_history_fixture(strategy = guarded_strategy, features = list(), bbb_gaps = c(3L, 4L),
+  fixture <- history_fixture(strategy = guarded_strategy, features = list(), bbb_gaps = c(3L, 4L),
     opening = ledgr_opening(cash = 100, positions = c(BBB = 4), cost_basis = c(BBB = 20)),
     valuation_policy = ledgr_valuation_stale(3))
   on.exit(ledgr_snapshot_close(fixture$snapshot), add = TRUE)

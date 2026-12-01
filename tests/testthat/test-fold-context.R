@@ -865,7 +865,7 @@ testthat::test_that("scheduled decision skips still count absolute entry age", {
           target[["AAA"]] <- 1
       target
   }
-  fixture <- history_history_fixture(strategy = strategy, features = list(), schedule = ledgr_schedule_dates(as.Date(c("2021-01-04",
+  fixture <- history_fixture(strategy = strategy, features = list(), schedule = ledgr_schedule_dates(as.Date(c("2021-01-04",
       "2021-01-13"))))
   on.exit(ledgr_snapshot_close(fixture$snapshot), add = TRUE)
   run <- ledgr_run(fixture$exp, run_id = "position-fact-skipped-decisions")
@@ -1588,7 +1588,7 @@ testthat::test_that("zero-cash valuation and mixed-cadence scheduling agree acro
       else ctx$hold()
       ledgr_strategy_result(targets, dates = dates, due = due)
   }
-  fixture <- history_history_fixture(strategy = stop_strategy, features = list(), opening = ledgr_opening(cash = 1000,
+  fixture <- history_fixture(strategy = stop_strategy, features = list(), opening = ledgr_opening(cash = 1000,
       positions = c(AAA = 1), cost_basis = c(AAA = 11)), portfolio_state = list(dates = "", due = ""))
   on.exit(ledgr_snapshot_close(fixture$snapshot), add = TRUE)
   run <- ledgr_run(fixture$exp, run_id = "schedule-mixed-cadence-stop")

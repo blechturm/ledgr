@@ -4,7 +4,7 @@
 # k, BBB at 20 + k but has no print on sessions 3 and 4, and CCC closes at
 # 30 + k through session 5. A known_inactive lifetime fact for CCC is
 # effective at session 6's open and only becomes known at session 7's open.
-ws42_history_fixture <- function(strategy = function(ctx, params) ctx$hold(),
+history_fixture <- function(strategy = function(ctx, params) ctx$hold(),
                                  policy = ledgr_history_policy(),
                                  opening = ledgr_opening(cash = 1000),
                                  features = ledgr_feature_map(fast = ledgr_ind_sma(2)),
@@ -55,7 +55,7 @@ ws42_history_fixture <- function(strategy = function(ctx, params) ctx$hold(),
       gross_cash_validated = TRUE,
       recipient_identity_validated = FALSE,
       recipient_quantity_validated = FALSE,
-      source = "ws42",
+      source = "history",
       stringsAsFactors = FALSE
     ))
   }
@@ -93,7 +93,7 @@ ws42_history_fixture <- function(strategy = function(ctx, params) ctx$hold(),
   list(snapshot = snapshot, exp = exp, days = days, axis = utc(days))
 }
 
-ws42_state_scope_defaults <- function(exp, scope) {
+history_state_scope_defaults <- function(exp, scope) {
   fields <- Filter(
     function(field) identical(field$scope, scope),
     exp$strategy_state$fields
@@ -106,7 +106,7 @@ ws42_state_scope_defaults <- function(exp, scope) {
   }), vapply(fields, `[[`, character(1L), "name"))
 }
 
-ws42_with_schedule <- function(exp, schedule, strategy = NULL) {
+history_with_schedule <- function(exp, schedule, strategy = NULL) {
   if (is.null(strategy)) {
     strategy <- ledgr:::ledgr_strategy_schedule_inner(exp$strategy)
   }
@@ -126,14 +126,14 @@ ws42_with_schedule <- function(exp, schedule, strategy = NULL) {
     metric_context = exp$metric_context,
     corporate_action_policy = exp$corporate_action_policy,
     history_policy = exp$history_policy,
-    asset_state = ws42_state_scope_defaults(exp, "asset"),
-    portfolio_state = ws42_state_scope_defaults(exp, "portfolio")
+    asset_state = history_state_scope_defaults(exp, "asset"),
+    portfolio_state = history_state_scope_defaults(exp, "portfolio")
   )
 }
 
-ws42_iso <- function(x) format(x, "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
+history_iso <- function(x) format(x, "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
 
-ws42_capture_run <- function(fixture_args = list(), reader, run_id = "history") {
+history_capture_run <- function(fixture_args = list(), reader, run_id = "history") {
   seen <- new.env()
   # The strategy preflight refuses free function symbols, so the reader's body
   # is spliced into the spy rather than called through a captured closure.
@@ -142,7 +142,7 @@ ws42_capture_run <- function(fixture_args = list(), reader, run_id = "history") 
     ctx$hold()
   }
   body(spy)[[2L]][[3L]] <- body(reader)
-  fixture <- do.call(ws42_history_fixture, c(list(strategy = spy), fixture_args))
+  fixture <- do.call(history_fixture, c(list(strategy = spy), fixture_args))
   bt <- ledgr_run(fixture$exp, run_id = run_id)
   list(fixture = fixture, bt = bt, seen = seen)
 }
@@ -151,7 +151,7 @@ ws42_capture_run <- function(fixture_args = list(), reader, run_id = "history") 
 # A strategy that records `reader(ctx)` under "<params$tag> <ctx$ts_utc>" and
 # holds. The strategy preflight refuses free function symbols, so the reader's
 # body is spliced into the spy rather than called through a captured closure.
-ws42_spy <- function(seen, reader) {
+history_spy <- function(seen, reader) {
   spy <- function(ctx, params) {
     seen[[paste(params$tag, ctx$ts_utc)]] <- NULL
     ctx$hold()
@@ -160,7 +160,7 @@ ws42_spy <- function(seen, reader) {
   spy
 }
 
-ws42_dense_snapshot <- function() {
+history_dense_snapshot <- function() {
   ts <- as.POSIXct("2021-01-04 21:00:00", tz = "UTC") + 86400 * 0:5
   bars <- data.frame(
     ts_utc = rep(ts, 2L), instrument_id = rep(c("AAA", "BBB"), each = 6L),

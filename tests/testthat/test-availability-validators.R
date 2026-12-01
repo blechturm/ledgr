@@ -12,10 +12,10 @@ availability_validator_intervals <- function(n) {
   if (n == 0L) {
     empty <- as.POSIXct(character(), tz = "UTC")
     return(list(from = empty, to = empty)) }
-  from <- availability_v201_at(sample.int(13L, n, replace = TRUE) - 1L)
+  from <- availability_frozen_at(sample.int(13L, n, replace = TRUE) - 1L)
   to <- from + sample.int(8L, n, replace = TRUE) * 86400
   if (n > 0L) {
-    to[stats::runif(n) < 0.25] <- availability_v201_na_time() }
+    to[stats::runif(n) < 0.25] <- availability_frozen_na_time() }
   list(from = from, to = to) }
 availability_validator_membership_rows <- function(n) {
   interval <- availability_validator_intervals(n)
@@ -48,23 +48,23 @@ availability_validator_status_shape <- function( ids, statuses, starts, ends,
   supersedes = rep(NA_character_, length(ids)), sources = rep("venue", length(ids)), precedence = rep(5L, length(ids))
 ) {
   data.frame( fact_id = ids, instrument_id = "AAA", source = sources, precedence = precedence, status = statuses,
-    effective_from = availability_v201_at(starts), effective_to = ends, supersedes_fact_id = supersedes,
+    effective_from = availability_frozen_at(starts), effective_to = ends, supersedes_fact_id = supersedes,
     stringsAsFactors = FALSE ) }
 availability_validator_set_fixture <- function() {
-  header <- data.frame( universe_id = "U", set_id = "S1", effective_from = availability_v201_at(1L),
-    knowledge_time = availability_v201_at(0L), complete = TRUE, provenance_json = '{"source":"vendor"}',
+  header <- data.frame( universe_id = "U", set_id = "S1", effective_from = availability_frozen_at(1L),
+    knowledge_time = availability_frozen_at(0L), complete = TRUE, provenance_json = '{"source":"vendor"}',
     stringsAsFactors = FALSE )
   rows <- data.frame( fact_id = c("set-a", "set-b"), instrument_id = c("AAA", "BBB"), universe_id = "U",
-    set_id = "S1", effective_from = availability_v201_at(c(1L, 1L)), effective_to = availability_v201_na_time(2L),
-    knowledge_time = availability_v201_at(c(0L, 0L)), member = TRUE, provenance_json = '{"source":"vendor"}',
+    set_id = "S1", effective_from = availability_frozen_at(c(1L, 1L)), effective_to = availability_frozen_na_time(2L),
+    knowledge_time = availability_frozen_at(c(0L, 0L)), member = TRUE, provenance_json = '{"source":"vendor"}',
     stringsAsFactors = FALSE )
   list(rows = rows, headers = header) }
 
 testthat::test_that("validator adversaries preserve interval and scope semantics", {
   ledgr_test_claim("LCL-1201", block = "LTB-1200", rule = "contract-snapshot-point-in-time-facts",
     kind = "reference")
-  at <- availability_v201_at
-  na_time <- availability_v201_na_time
+  at <- availability_frozen_at
+  na_time <- availability_frozen_na_time
   membership <- list( empty = data.frame( fact_id = character(), instrument_id = character(),
       universe_id = character(), member = logical(), effective_from = as.POSIXct(character(), tz = "UTC"),
       effective_to = as.POSIXct(character(), tz = "UTC") ), one = data.frame(
@@ -97,8 +97,8 @@ testthat::test_that("validator adversaries preserve interval and scope semantics
   lifetime$effective_from[[3L]] <- at(5L)
   testthat::expect_identical(availability_validator_capture(ledgr:::ledgr_fact_validate_lifetime_conflicts, lifetime[c(2L, 3L, 1L), , drop = FALSE])$ok, FALSE)
   local({
-  at <- availability_v201_at
-  na_time <- availability_v201_na_time
+  at <- availability_frozen_at
+  na_time <- availability_frozen_na_time
   membership <- data.frame( fact_id = c("a", "b"), instrument_id = c("A\rB", "A"), universe_id = c("C", "B\rC"),
     member = c(TRUE, FALSE), effective_from = at(c(0L, 0L)), effective_to = na_time(2L), stringsAsFactors = FALSE )
   testthat::expect_true(availability_validator_capture(ledgr:::ledgr_fact_validate_membership_conflicts, membership)$ok)
@@ -107,8 +107,8 @@ testthat::test_that("validator adversaries preserve interval and scope semantics
     supersedes_fact_id = NA_character_, stringsAsFactors = FALSE )
   testthat::expect_true(availability_validator_capture(ledgr:::ledgr_fact_validate_source_conflicts, status)$ok) })
   local({
-  at <- availability_v201_at
-  na_time <- availability_v201_na_time
+  at <- availability_frozen_at
+  na_time <- availability_frozen_na_time
   shapes <- list( direct = availability_validator_status_shape( c("Y", "J"), c("active", "halted"), c(0L, 5L),
       c(at(20L), na_time()), c(NA_character_, "Y") ), source_separated = availability_validator_status_shape(
       c("Y", "Z"), c("active", "halted"), c(0L, 5L), c(at(20L), na_time()), sources = c("venue", "vendor") ),
@@ -128,8 +128,8 @@ testthat::test_that("validator adversaries preserve interval and scope semantics
   testthat::expect_false(availability_validator_capture( ledgr:::ledgr_fact_validate_source_conflicts, shapes$yz
   )$ok) })
   local({
-  at <- availability_v201_at
-  na_time <- availability_v201_na_time
+  at <- availability_frozen_at
+  na_time <- availability_frozen_na_time
   membership <- data.frame( instrument_id = c("AAA", "AAA"), universe_id = c("U", "U"), member = c(TRUE, FALSE),
     effective_from = at(c(1L, 2L)), effective_to = c(at(4L), na_time()), stringsAsFactors = FALSE )
   lifetime <- data.frame( instrument_id = c("AAA", "AAA"), assertion = c("known_active", "known_inactive"),
@@ -186,18 +186,18 @@ testthat::test_that("setwise membership bypass validates every persisted invaria
       x }, set_identity = function(x) {
       x$rows$set_id[[1L]] <- ""
       x }, effective_from = function(x) {
-      x$rows$effective_from[[1L]] <- availability_v201_at(2L)
+      x$rows$effective_from[[1L]] <- availability_frozen_at(2L)
       x }, effective_to = function(x) {
-      x$rows$effective_to[[1L]] <- availability_v201_at(3L)
+      x$rows$effective_to[[1L]] <- availability_frozen_at(3L)
       x }, knowledge_time = function(x) {
-      x$rows$knowledge_time[[1L]] <- availability_v201_at(2L)
+      x$rows$knowledge_time[[1L]] <- availability_frozen_at(2L)
       x }, provenance = function(x) {
       x$rows$provenance_json[[1L]] <- '{"source":"other"}'
       x }, duplicate = function(x) {
       x$rows$instrument_id[[2L]] <- x$rows$instrument_id[[1L]]
       x }, combined = function(x) {
       x$rows$member[[1L]] <- FALSE
-      x$rows$effective_to[[1L]] <- availability_v201_at(3L)
+      x$rows$effective_to[[1L]] <- availability_frozen_at(3L)
       x } )
   for (name in names(mutations)) {
     changed <- mutations[[name]](availability_validator_set_fixture())
@@ -218,7 +218,7 @@ testthat::test_that("setwise membership bypass validates every persisted invaria
   interval$fact_id <- "interval-a"
   interval$set_id <- NA_character_
   interval$member <- FALSE
-  interval$effective_from <- availability_v201_at(2L)
+  interval$effective_from <- availability_frozen_at(2L)
   rows <- rbind(fixture$rows, interval)
   swept <- ledgr:::ledgr_snapshot_membership_sweep_rows(rows, fixture$headers)
   testthat::expect_setequal(swept$fact_id, c("set-a", "interval-a"))

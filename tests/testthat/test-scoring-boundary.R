@@ -194,7 +194,7 @@ testthat::test_that("availability features carry their state from the data start
     on.exit(close(run), add = TRUE)
     sweep <- ledgr_sweep(dated, grid, workers = 1L, seed = 1L)
     precomputed <- ledgr_precompute_features(dated, grid)
-    testthat::expect_identical(precomputed$history_axis$calculation_start_utc, ws42_iso(axis[[1L]]))
+    testthat::expect_identical(precomputed$history_axis$calculation_start_utc, history_iso(axis[[1L]]))
     precomputed_sweep <- ledgr_sweep(dated, grid, precomputed_features = precomputed, workers = 1L, seed = 1L)
     promoted <- ledgr_promote(dated, ledgr_candidate(sweep, 1L), run_id = paste0(tag, "-promote"))
     on.exit(close(promoted), add = TRUE)

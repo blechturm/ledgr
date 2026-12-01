@@ -720,12 +720,12 @@ testthat::test_that("Membership and history barrier reasons follow the facts kno
   close <- c(10, 11, NA, 13, 14, 15, 16, 17)
   late <- ledgr_facts_lifetime(data.frame(
     instrument_id = "AAA",
-    effective_from = ws43_history_axis(8L)[[6L]] - 6.5 * 3600,
-    knowledge_time = ws43_history_axis(8L)[[7L]] - 6.5 * 3600,
+    effective_from = indicator_history_axis(8L)[[6L]] - 6.5 * 3600,
+    knowledge_time = indicator_history_axis(8L)[[7L]] - 6.5 * 3600,
     assertion = "known_inactive", terminal_event = NA_character_,
     source = "test", stringsAsFactors = FALSE
   ))
-  substrate <- ws43_history_substrate(close, lifetime = late)
+  substrate <- indicator_history_substrate(close, lifetime = late)
   service <- ledgr:::ledgr_history_read_service(substrate)
   read <- function(field, col, layout = "wide") {
     plan <- ledgr:::ledgr_history_read_plan(
@@ -744,14 +744,14 @@ testthat::test_that("Membership and history barrier reasons follow the facts kno
   # session 4 and a late-known inactive session 2 (known at session 6):
   restart <- ledgr_facts_lifetime(data.frame(
     instrument_id = "AAA",
-    effective_from = ws43_history_axis(8L)[[2L]] - 6.5 * 3600,
-    effective_to = ws43_history_axis(8L)[[3L]] - 6.5 * 3600,
-    knowledge_time = ws43_history_axis(8L)[[6L]] - 6.5 * 3600,
+    effective_from = indicator_history_axis(8L)[[2L]] - 6.5 * 3600,
+    effective_to = indicator_history_axis(8L)[[3L]] - 6.5 * 3600,
+    knowledge_time = indicator_history_axis(8L)[[6L]] - 6.5 * 3600,
     assertion = "known_inactive", terminal_event = NA_character_,
     source = "test", stringsAsFactors = FALSE
   ))
   service <- ledgr:::ledgr_history_read_service(
-    ws43_history_substrate(c(NA, NA, NA, 13, 14, 15, 16, 17), lifetime = restart)
+    indicator_history_substrate(c(NA, NA, NA, 13, 14, 15, 16, 17), lifetime = restart)
   )
   barrier_reason <- function(col) {
     as.character(read("close", col, "long")$barrier_reason)
@@ -770,7 +770,7 @@ testthat::test_that("feature inputs take the narrow carry calculation and keep c
   # manifests its evidence for reads and output carry, and feature inputs take
   # only the calculation. Close is missing at session 3, within the default
   # five-session carry horizon.
-  substrate <- ws43_history_substrate(c(10, 11, NA, 13, 14))
+  substrate <- indicator_history_substrate(c(10, 11, NA, 13, 14))
   calculation <- ledgr:::ledgr_history_input_carry_calculation
   testthat::expect_identical(
     names(calculation(c(10, NA, 12), rep(TRUE, 3L), max_sessions = 5L)),

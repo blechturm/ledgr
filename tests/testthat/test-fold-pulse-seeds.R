@@ -399,11 +399,11 @@ same_calendar_execute <- function() {
   out$slice_unseeded <- run(seed12_experiment(slice, strategy), run_id = "ps-slice-unseeded")
   # A schedule needs declared sessions: the session fixture of
   # helper-history-fixtures.R, straight and scheduled on its days 3 and 6.
-  sessions <- ws42_history_fixture(strategy = strategy, features = list())
+  sessions <- history_fixture(strategy = strategy, features = list())
   on.exit(ledgr::ledgr_snapshot_close(sessions$snapshot), add = TRUE)
   out$sessions <- run(sessions$exp, run_id = "ps-sessions", seed = 7L)
   out$sessions_axis <- format(sessions$axis, "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
-  scheduled <- ws42_history_fixture(strategy = strategy, features = list(),
+  scheduled <- history_fixture(strategy = strategy, features = list(),
                                     schedule = ledgr::ledgr_schedule_dates(sessions$days[c(3L, 6L)]))
   on.exit(ledgr::ledgr_snapshot_close(scheduled$snapshot), add = TRUE)
   out$scheduled <- run(scheduled$exp, run_id = "ps-scheduled", seed = 7L)

@@ -182,21 +182,21 @@ testthat::test_that("built-in SMA and returns keep exact values and masks on the
   )
   for (case_name in names(cases)) {
     case <- cases[[case_name]]
-    strict_substrate <- ws43_history_substrate(case$close, fields = case$fields, policy = strict)
-    testthat::expect_identical(ws43_feature_values(strict_substrate, ledgr_ind_sma(3L)),
+    strict_substrate <- indicator_history_substrate(case$close, fields = case$fields, policy = strict)
+    testthat::expect_identical(indicator_feature_values(strict_substrate, ledgr_ind_sma(3L)),
                                strict_window_means(case$close, 3L), info = paste(case_name, "strict SMA"))
-    testthat::expect_identical(ws43_feature_values(strict_substrate, ledgr_ind_returns(2L)),
+    testthat::expect_identical(indicator_feature_values(strict_substrate, ledgr_ind_returns(2L)),
                                strict_window_returns(case$close, 2L), info = paste(case_name, "strict returns"))
-    carried_substrate <- ws43_history_substrate(case$close, fields = case$fields)
+    carried_substrate <- indicator_history_substrate(case$close, fields = case$fields)
     carried_close <- as.numeric(collapse::na_locf(case$close))
-    testthat::expect_identical(ws43_feature_values(carried_substrate, ledgr_ind_sma(3L)),
+    testthat::expect_identical(indicator_feature_values(carried_substrate, ledgr_ind_sma(3L)),
                                strict_window_means(carried_close, 3L), info = paste(case_name, "carried SMA"))
-    testthat::expect_identical(ws43_feature_values(carried_substrate, ledgr_ind_returns(2L)),
+    testthat::expect_identical(indicator_feature_values(carried_substrate, ledgr_ind_returns(2L)),
                                strict_window_returns(case$close, 2L),
                                info = paste(case_name, "returns never consume a carried price"))
   }
-  short <- ws43_history_substrate(close[1:2], policy = strict)
-  testthat::expect_identical(ws43_feature_values(short, ledgr_ind_sma(3L)), c(NA_real_, NA_real_))
+  short <- indicator_history_substrate(close[1:2], policy = strict)
+  testthat::expect_identical(indicator_feature_values(short, ledgr_ind_sma(3L)), c(NA_real_, NA_real_))
 
   # The SMA is the scalar window mean exactly, not a rolling sum that drifts.
   set.seed(17L)
@@ -210,13 +210,13 @@ testthat::test_that("built-in SMA and returns keep exact values and masks on the
   row_mean <- c(rep(NA_real_, width - 1L), rowMeans(embed(volatile, width)))
   testthat::expect_false(identical(row_mean, scalar_mean))
   testthat::expect_identical(ledgr:::ledgr_strict_sma_series(volatile, width), scalar_mean)
-  testthat::expect_identical(ws43_feature_values(ws43_history_substrate(volatile), ledgr_ind_sma(width)), scalar_mean)
+  testthat::expect_identical(indicator_feature_values(indicator_history_substrate(volatile), ledgr_ind_sma(width)), scalar_mean)
 })
 
 testthat::test_that("only canonical built-ins certify as built-in, and a claimed built-in identity runs the package's functions", {
   ledgr_test_claim("LCL-0143", block = "LTB-0143", rule = "contract-context-strict-features", kind = "negative")
   close <- strict_values()
-  substrate <- ws43_history_substrate(close)
+  substrate <- indicator_history_substrate(close)
   custom <- ledgr_indicator(id = "sma_3", fn = function(window) mean(window$close) + 1, requires_bars = 3L,
                             params = list(n = 3L), source = "ledgr", gap_contract = "strict_window")
   external <- ledgr_indicator(id = "external_mean_3", fn = function(window) mean(window$close), requires_bars = 3L,
@@ -239,7 +239,7 @@ testthat::test_that("only canonical built-ins certify as built-in, and a claimed
   tampered_returns$fn <- function(window) stop("tampered fn must not run")
   tampered_returns$series_fn <- function(bars, params) stop("tampered series_fn must not run")
   values <- lapply(c(definitions, list(tampered, tampered_returns)), function(definition) {
-    ws43_feature_values(substrate, definition)
+    indicator_feature_values(substrate, definition)
   })
   testthat::expect_identical(values[[7L]], values[[2L]])
   testthat::expect_identical(values[[3L]][[3L]], mean(close[1:3]) + 1)
@@ -253,12 +253,12 @@ testthat::test_that("every catalogue row and hostile definition certifies or ref
   testthat::skip_if_not_installed("TTR")
   expected <- utils::read.csv(testthat::test_path("fixtures", "cut24-certification-outcomes.csv"),
                               stringsAsFactors = FALSE, colClasses = "character", na.strings = "NA")
-  witnesses <- suppressWarnings(cut24_certification_witnesses())
+  witnesses <- suppressWarnings(adapter_certification_witnesses())
   # The witness population is the recorded one: every catalogue row and the
   # hostile definitions.
   testthat::expect_identical(names(witnesses), expected$witness)
   testthat::expect_identical(sum(grepl("^row:", expected$witness)), 48L)
-  observed <- cut24_certification_outcomes(witnesses)
+  observed <- adapter_certification_outcomes(witnesses)
   observed[] <- lapply(observed, as.character)
   testthat::expect_identical(observed, expected)
   # The adapter that matched computes the definition.
@@ -301,7 +301,7 @@ testthat::test_that("built-in catalogue rows and edited built-in claims certify 
       d
     })
   )
-  observed <- cut24_certification_outcomes(witnesses)
+  observed <- adapter_certification_outcomes(witnesses)
   observed[] <- lapply(observed, as.character)
   recorded <- expected[match(names(witnesses), expected$witness), , drop = FALSE]
   rownames(recorded) <- NULL
@@ -370,29 +370,29 @@ testthat::test_that("bounded and history-dependent indicators compute over treat
   testthat::skip_if_not_installed("TTR")
   close <- strict_gap_close()
   carried_close <- c(10, 11, 12, 12, 14, 15, 16, 16, 16, 16, 16, 16, NA, 24, 25, 26, 27, 28)
-  default <- ws43_history_substrate(close)
-  strict <- ws43_history_substrate(close, policy = ledgr_history_policy(price_carry = NULL))
+  default <- indicator_history_substrate(close)
+  strict <- indicator_history_substrate(close, policy = ledgr_history_policy(price_carry = NULL))
 
   # Built-in bounded SMA: default carry fills the one-session gap and five of
   # the six missing sessions; an explicit no-carry request keeps the strict
   # values, and the restart needs a complete new window.
-  testthat::expect_identical(ws43_feature_values(default, ledgr_ind_sma(2L)),
+  testthat::expect_identical(indicator_feature_values(default, ledgr_ind_sma(2L)),
                              c(NA, 10.5, 11.5, 12, 13, 14.5, 15.5, 16, 16, 16, 16, 16, NA, NA, 24.5, 25.5, 26.5, 27.5))
-  testthat::expect_identical(ws43_feature_values(strict, ledgr_ind_sma(2L)),
+  testthat::expect_identical(indicator_feature_values(strict, ledgr_ind_sma(2L)),
                              c(NA, 10.5, 11.5, NA, NA, 14.5, 15.5, NA, NA, NA, NA, NA, NA, NA, 24.5, 25.5, 26.5, 27.5))
 
   # Returns never consume a carried price: identical with and without carry.
   strict_returns <- c(NA, (11 - 10) / 10, (12 - 11) / 11, NA, NA, (15 - 14) / 14, (16 - 15) / 15, rep(NA, 7),
                       (25 - 24) / 24, (26 - 25) / 25, (27 - 26) / 26, (28 - 27) / 27)
-  returns_values <- ws43_feature_values(default, ledgr_ind_returns(1L))
+  returns_values <- indicator_feature_values(default, ledgr_ind_returns(1L))
   testthat::expect_identical(returns_values, strict_returns)
-  testthat::expect_identical(returns_values, ws43_feature_values(strict, ledgr_ind_returns(1L)))
+  testthat::expect_identical(returns_values, indicator_feature_values(strict, ledgr_ind_returns(1L)))
 
   # History-dependent TTR EMA runs once per treated segment and restarts.
   ema <- ledgr_ind_ttr("EMA", input = "close", n = 3L)
-  testthat::expect_identical(ws43_feature_values(default, ema),
+  testthat::expect_identical(indicator_feature_values(default, ema),
                              segment_oracle(carried_close, list(1:12, 14:18), function(x) TTR::EMA(x, n = 3L)))
-  testthat::expect_identical(ws43_feature_values(strict, ema),
+  testthat::expect_identical(indicator_feature_values(strict, ema),
                              segment_oracle(close, list(1:3, 5:7, 14:18), function(x) TTR::EMA(x, n = 3L)))
 
   # Multi-output TTR rows: MACD signal (history-dependent, consumes carry) and
@@ -403,19 +403,19 @@ testthat::test_that("bounded and history-dependent indicators compute over treat
     value[seq_len(min(3L, length(x)))] <- NA_real_
     value
   }
-  testthat::expect_identical(ws43_feature_values(default, macd), segment_oracle(carried_close, list(1:12, 14:18), macd_oracle))
+  testthat::expect_identical(indicator_feature_values(default, macd), segment_oracle(carried_close, list(1:12, 14:18), macd_oracle))
   bbands <- ledgr_ind_ttr("BBands", input = "close", output = "up", n = 3L)
-  testthat::expect_identical(ws43_feature_values(default, bbands),
+  testthat::expect_identical(indicator_feature_values(default, bbands),
                              segment_oracle(close, list(1:3, 5:7, 14:18), function(x) as.numeric(TTR::BBands(x, n = 3L)[, "up"])))
 
   # Algorithm variants: default RSI is history-dependent, maType = "SMA" is
   # bounded; both are return-family rows and use raw input.
   long_close <- c(10, 12, 11, 13, 12, 14, NA, 15, 13, 16, 14, 17, 15)
-  long <- ws43_history_substrate(long_close)
-  testthat::expect_identical(ws43_feature_values(long, ledgr_ind_ttr("RSI", input = "close", n = 2L)),
+  long <- indicator_history_substrate(long_close)
+  testthat::expect_identical(indicator_feature_values(long, ledgr_ind_ttr("RSI", input = "close", n = 2L)),
                              segment_oracle(long_close, list(1:6, 8:13), function(x) as.numeric(TTR::RSI(x, n = 2L))))
   testthat::expect_identical(
-    ws43_feature_values(long, ledgr_ind_ttr("RSI", input = "close", n = 2L, maType = "SMA")),
+    indicator_feature_values(long, ledgr_ind_ttr("RSI", input = "close", n = 2L, maType = "SMA")),
     segment_oracle(long_close, list(1:6, 8:13), function(x) as.numeric(TTR::RSI(x, n = 2L, maType = "SMA")))
   )
 
@@ -424,70 +424,70 @@ testthat::test_that("bounded and history-dependent indicators compute over treat
   width_probe <- ledgr_indicator("width_probe", function(window) nrow(window) * 1000 + window$close[[nrow(window)]],
                                  requires_bars = 2L, stable_after = 4L, history_class = "bounded",
                                  required_fields = "close")
-  testthat::expect_identical(ws43_feature_values(default, width_probe),
+  testthat::expect_identical(indicator_feature_values(default, width_probe),
                              c(NA, NA, NA, 2012, 2014, 2015, 2016, 2016, 2016, 2016, 2016, 2016, NA, NA, NA, NA, 2027, 2028))
   # An undeclared fn-only definition is history-dependent and also receives
   # exactly requires_bars rows.
   undeclared <- ledgr_indicator("undeclared_width", function(window) nrow(window), requires_bars = 3L)
-  testthat::expect_identical(ws43_feature_values(default, undeclared), c(NA, NA, rep(3, 10), NA, NA, NA, 3, 3, 3))
+  testthat::expect_identical(indicator_feature_values(default, undeclared), c(NA, NA, rep(3, 10), NA, NA, NA, 3, 3, 3))
 
   # A custom bounded fn/series_fn pair takes its values from series_fn on the
   # treated input; a history-dependent pair runs series_fn per segment.
   exact_pair <- ledgr_indicator("exact_pair", fn = function(window) window$close[[2L]] - window$close[[1L]],
                                 series_fn = function(bars, params) c(NA, diff(bars$close)), requires_bars = 2L,
                                 history_class = "bounded", required_fields = "close")
-  testthat::expect_identical(ws43_feature_values(default, exact_pair), c(NA, 1, 1, 0, 2, 1, 1, 0, 0, 0, 0, 0, NA, NA, 1, 1, 1, 1))
+  testthat::expect_identical(indicator_feature_values(default, exact_pair), c(NA, 1, 1, 0, 2, 1, 1, 0, 0, 0, 0, 0, NA, NA, 1, 1, 1, 1))
   history_pair <- ledgr_indicator("history_pair", fn = function(window) -1,
                                   series_fn = function(bars, params) cumsum(bars$close), requires_bars = 1L)
-  testthat::expect_identical(ws43_feature_values(default, history_pair),
+  testthat::expect_identical(indicator_feature_values(default, history_pair),
                              segment_oracle(carried_close, list(1:12, 14:18), cumsum))
 
   # Lifetime-inactive sessions are structural: their prints enter no
   # calculation, bounded windows count only expected sessions, and
   # history-dependent segments restart after the interval.
-  axis <- ws43_history_axis(10L)
+  axis <- indicator_history_axis(10L)
   inactive <- ledgr_facts_lifetime(data.frame(instrument_id = "AAA", effective_from = axis[[5L]],
                                               effective_to = axis[[7L]], knowledge_time = axis[[5L]] - 3600,
                                               assertion = "known_inactive", source = "fixture", stringsAsFactors = FALSE))
-  interval <- ws43_history_substrate(c(10, 11, 12, 13, 99, 99, 16, 17, 18, 19), lifetime = inactive)
-  testthat::expect_identical(ws43_feature_values(interval, ledgr_ind_sma(2L)), c(NA, 10.5, 11.5, 12.5, NA, NA, 14.5, 16.5, 17.5, 18.5))
+  interval <- indicator_history_substrate(c(10, 11, 12, 13, 99, 99, 16, 17, 18, 19), lifetime = inactive)
+  testthat::expect_identical(indicator_feature_values(interval, ledgr_ind_sma(2L)), c(NA, 10.5, 11.5, 12.5, NA, NA, 14.5, 16.5, 17.5, 18.5))
   testthat::expect_identical(
-    ws43_feature_values(interval, ledgr_ind_ttr("EMA", input = "close", n = 2L)),
+    indicator_feature_values(interval, ledgr_ind_ttr("EMA", input = "close", n = 2L)),
     segment_oracle(c(10, 11, 12, 13, NA, NA, 16, 17, 18, 19), list(1:4, 7:10), function(x) TTR::EMA(x, n = 2L))
   )
 
   # A fact learned later changes only later pulses: sessions 4 and 5 are
   # learned at session 7 to be lifetime-inactive, so earlier pulses treat them
   # as expected sessions with missing bars.
-  axis8 <- ws43_history_axis(8L)
+  axis8 <- indicator_history_axis(8L)
   late <- ledgr_facts_lifetime(data.frame(instrument_id = "AAA", effective_from = axis8[[4L]] - 3600,
                                           effective_to = axis8[[6L]] - 3600, knowledge_time = axis8[[7L]] - 3600,
                                           assertion = "known_inactive", source = "fixture", stringsAsFactors = FALSE))
   late_close <- c(10, 11, 20, NA, NA, 15, 16, 17)
   ema2 <- ledgr_ind_ttr("EMA", input = "close", n = 2L)
-  values <- ws43_feature_values(ws43_history_substrate(late_close, lifetime = late), ema2)
+  values <- indicator_feature_values(indicator_history_substrate(late_close, lifetime = late), ema2)
   after <- as.numeric(TTR::EMA(c(15, 16, 17), n = 2L))
   testthat::expect_identical(values[1:6], as.numeric(TTR::EMA(c(10, 11, 20, 20, 20, 15), n = 2L)))
   testthat::expect_identical(values[7:8], after[2:3])
   # The same facts known from the start make session 6 a restart.
   early <- late
   early$rows$knowledge_time <- axis8[[1L]] - 7200
-  known <- ws43_feature_values(ws43_history_substrate(late_close, lifetime = early), ema2)
+  known <- indicator_feature_values(indicator_history_substrate(late_close, lifetime = early), ema2)
   testthat::expect_true(is.na(known[[6L]]))
   testthat::expect_identical(known[7:8], after[2:3])
 
   # Required-field admission ignores an unrelated missing field.
-  high_gap <- ws43_history_substrate(c(10, 11, 12, 13, 14), fields = list(high = c(11, 12, NA, 14, 15)))
+  high_gap <- indicator_history_substrate(c(10, 11, 12, 13, 14), fields = list(high = c(11, 12, NA, 14, 15)))
   hl_range <- ledgr_indicator("hl_range", function(window) window$high[[2L]] - window$low[[2L]], requires_bars = 2L,
                               history_class = "bounded", required_fields = c("high", "low"))
-  testthat::expect_identical(ws43_feature_values(high_gap, ledgr_ind_sma(2L)), c(NA, 10.5, 11.5, 12.5, 13.5))
+  testthat::expect_identical(indicator_feature_values(high_gap, ledgr_ind_sma(2L)), c(NA, 10.5, 11.5, 12.5, 13.5))
   # Session 3 uses the high carried from session 2 (12) and its own low (11).
-  testthat::expect_identical(ws43_feature_values(high_gap, hl_range, calculation_start = NULL), c(NA, 2, 1, 2, 2))
-  strict_high <- ws43_history_substrate(c(10, 11, 12, 13, 14), fields = list(high = c(11, 12, NA, 14, 15)),
+  testthat::expect_identical(indicator_feature_values(high_gap, hl_range, calculation_start = NULL), c(NA, 2, 1, 2, 2))
+  strict_high <- indicator_history_substrate(c(10, 11, 12, 13, 14), fields = list(high = c(11, 12, NA, 14, 15)),
                                         policy = ledgr_history_policy(price_carry = NULL))
   # Without carry the high gap stays missing, and close-only SMA ignores it.
-  testthat::expect_identical(ws43_feature_values(strict_high, ledgr_ind_sma(2L)), c(NA, 10.5, 11.5, 12.5, 13.5))
-  testthat::expect_identical(ws43_feature_values(strict_high, hl_range), c(NA, 2, NA, NA, 2))
+  testthat::expect_identical(indicator_feature_values(strict_high, ledgr_ind_sma(2L)), c(NA, 10.5, 11.5, 12.5, 13.5))
+  testthat::expect_identical(indicator_feature_values(strict_high, hl_range), c(NA, 2, NA, NA, 2))
 })
 
 # Runs a history-reading strategy through a run, a sweep and an explicit precompute.
@@ -497,7 +497,7 @@ testthat::test_that("raw missingness, input carry, admission, readiness, validit
                    faults = c("batch_fault", "clean_rule_ignores_marks", "context_lost_at_growth", "drop_hold",
                               "fault_before_append", "feat_alias_swapped", "targets_wrong_refusal"))
   close <- c(10, 11, NA, 13, NA, NA, 16, 17)
-  default <- ws43_history_substrate(close, fields = list(high = c(11, 12, NA, NA, NA, NA, 17, 18)))
+  default <- indicator_history_substrate(close, fields = list(high = c(11, 12, NA, NA, NA, NA, 17, 18)))
   sma <- ledgr_ind_sma(2L)
   evidence <- ledgr:::ledgr_history_feature_planes(default, "AAA", sma)
   testthat::expect_identical(evidence$value, c(NA, 10.5, 11, 12, 13, 13, 14.5, 16.5))
@@ -516,7 +516,7 @@ testthat::test_that("raw missingness, input carry, admission, readiness, validit
   # A high-and-close definition names the exact blocking field.
   high_close <- ledgr_indicator("high_close", function(window) window$high[[2L]] + window$close[[2L]], requires_bars = 2L,
                                 history_class = "bounded", required_fields = c("high", "close"))
-  strict <- ws43_history_substrate(close, fields = list(high = c(11, 12, NA, NA, NA, NA, 17, 18)),
+  strict <- indicator_history_substrate(close, fields = list(high = c(11, 12, NA, NA, NA, NA, 17, 18)),
                                    policy = ledgr_history_policy(price_carry = NULL))
   strict_evidence <- ledgr:::ledgr_history_feature_planes(strict, "AAA", high_close)
   testthat::expect_identical(strict_evidence$blocking_field, c("", "", "high,close", "high", "high,close", "high,close", "", ""))
@@ -537,7 +537,7 @@ testthat::test_that("raw missingness, input carry, admission, readiness, validit
   # Output carry alone (input carry disabled) fills only sessions whose own
   # required input is unavailable, from the latest earlier valid output and
   # within its age; it never fills warm-up or re-warming sessions (4 and 7).
-  output_only <- ws43_history_substrate(close, policy = ledgr_history_policy(price_carry = NULL, output_carry = 3L))
+  output_only <- indicator_history_substrate(close, policy = ledgr_history_policy(price_carry = NULL, output_carry = 3L))
   output_evidence <- ledgr:::ledgr_history_feature_planes(output_only, "AAA", sma)
   testthat::expect_identical(output_evidence$value, c(NA, 10.5, 10.5, NA, 10.5, NA, NA, 16.5))
   testthat::expect_identical(output_evidence$output_carried, c(FALSE, FALSE, TRUE, FALSE, TRUE, FALSE, FALSE, FALSE))
@@ -548,7 +548,7 @@ testthat::test_that("raw missingness, input carry, admission, readiness, validit
                                                                "output_carried", "output_carry_expired", "not_ready", ""))
   # Without output carry every one of those sessions stays missing.
   no_output <- ledgr:::ledgr_history_feature_planes(
-    ws43_history_substrate(close, policy = ledgr_history_policy(price_carry = NULL)), "AAA", sma)
+    indicator_history_substrate(close, policy = ledgr_history_policy(price_carry = NULL)), "AAA", sma)
   testthat::expect_identical(no_output$value, c(NA, 10.5, NA, NA, NA, NA, NA, 16.5))
   testthat::expect_identical(no_output$output_carried, rep(FALSE, 8L))
 
@@ -557,9 +557,9 @@ testthat::test_that("raw missingness, input carry, admission, readiness, validit
   # 9-15 a seven-session gap (five carried, two beyond); the calculation
   # starts at session 2.
   gap_close <- c(NA, NA, 10, 11, 12, NA, 14, 15, rep(NA, 7L), 23, 24, 25)
-  gap_axis <- ws43_history_axis(length(gap_close))
-  output_gap <- ws43_history_substrate(gap_close, policy = ledgr_history_policy(output_carry = 1L))
-  default_gap <- ws43_history_substrate(gap_close)
+  gap_axis <- indicator_history_axis(length(gap_close))
+  output_gap <- indicator_history_substrate(gap_close, policy = ledgr_history_policy(output_carry = 1L))
+  default_gap <- indicator_history_substrate(gap_close)
   start <- gap_axis[[2L]]
   ret <- ledgr_ind_returns(1L)
   row <- function(evidence, field) as.vector(evidence[[field]])
@@ -600,7 +600,7 @@ testthat::test_that("raw missingness, input carry, admission, readiness, validit
   # so every cell that is not calculation_valid carries a reason.
   non_finite <- ledgr_indicator("non_finite", fn = function(window) if (window$close[[nrow(window)]] > 12) NA_real_ else 1,
                                 requires_bars = 1L, history_class = "bounded", required_fields = "close")
-  levels <- ws43_history_substrate(c(10, 11, 12, 13, 14))
+  levels <- indicator_history_substrate(c(10, 11, 12, 13, 14))
   ev <- frame_evidence(levels, non_finite, NULL)
   testthat::expect_identical(row(ev, "missing_reason"), c("", "", "", "calculation_non_finite", "calculation_non_finite"))
   testthat::expect_identical(row(ev, "ready"), rep(TRUE, 5L))
@@ -608,7 +608,7 @@ testthat::test_that("raw missingness, input carry, admission, readiness, validit
   testthat::expect_identical(ledgr:::ledgr_history_feature_planes(levels, "AAA", non_finite)$missing_reason,
                              row(ev, "missing_reason"))
   # Input carry is limited to the definition's own required fields.
-  high_gap <- ws43_history_substrate(c(10, 11, 12, 13, 14), fields = list(high = c(11, 12, NA, 14, 15)))
+  high_gap <- indicator_history_substrate(c(10, 11, 12, 13, 14), fields = list(high = c(11, 12, NA, 14, 15)))
   high_only <- ledgr_indicator("high_level", fn = function(window) window$high[[nrow(window)]], requires_bars = 1L,
                                history_class = "bounded", required_fields = "high")
   testthat::expect_identical(row(frame_evidence(high_gap, sma, NULL), "input_carried"), rep(FALSE, 5L))
@@ -627,7 +627,7 @@ testthat::test_that("raw missingness, input carry, admission, readiness, validit
       values = ledgr_history_frame(ctx, feature = "ret", lookback = Inf, min_observations = 0L)
     )
   }
-  fixture <- ws42_history_fixture(strategy = ws42_spy(seen, reader), policy = ledgr_history_policy(output_carry = 2L),
+  fixture <- history_fixture(strategy = history_spy(seen, reader), policy = ledgr_history_policy(output_carry = 2L),
                                   features = ledgr_feature_map(level = ledgr_ind_sma(2L), ret = ledgr_ind_returns(1L)))
   on.exit(ledgr_snapshot_close(fixture$snapshot), add = TRUE)
   axis <- fixture$axis
@@ -635,7 +635,7 @@ testthat::test_that("raw missingness, input carry, admission, readiness, validit
   ledgr_sweep(fixture$exp, ledgr_grid_named(candidate_1 = list(strategy = list(tag = "sweep"))))
   grid <- ledgr_grid_named(candidate_1 = list(strategy = list(tag = "precompute")))
   ledgr_sweep(fixture$exp, grid, precomputed_features = ledgr_precompute_features(fixture$exp, grid))
-  at <- function(tag) seen[[paste(tag, ws42_iso(axis[[5L]]))]]
+  at <- function(tag) seen[[paste(tag, history_iso(axis[[5L]]))]]
   run <- at("run")
   plane <- function(evidence, field, id = "BBB") {
     out <- evidence[[field]][evidence$instrument_id == id]
@@ -770,13 +770,13 @@ testthat::test_that("a terminal interval ends feature carry and bounded windows,
   # session 7's close is never carried; and a terminal interval ends bounded
   # windows as well as carry, so SMA(2) is not ready until two treated rows
   # after the relisting, never mean(12, 17).
-  axis <- ws43_history_axis(10L)
+  axis <- indicator_history_axis(10L)
   delisting <- ledgr_facts_lifetime(data.frame(instrument_id = "AAA", effective_from = axis[[4L]], effective_to = axis[[7L]],
                                                knowledge_time = axis[[1L]] - 3600, assertion = "known_inactive",
                                                terminal_event = "delisted", source = "fixture", stringsAsFactors = FALSE))
-  substrate <- ws43_history_substrate(c(10, 11, 12, 99, NA, NA, 17, NA, 19, 20), lifetime = delisting)
+  substrate <- indicator_history_substrate(c(10, 11, 12, 99, NA, NA, 17, NA, 19, 20), lifetime = delisting)
   sma <- ledgr_ind_sma(2L)
-  testthat::expect_identical(ws43_feature_values(substrate, sma), c(NA, 10.5, 11.5, NA, NA, NA, NA, NA, NA, 19.5))
+  testthat::expect_identical(indicator_feature_values(substrate, sma), c(NA, 10.5, 11.5, NA, NA, NA, NA, NA, NA, 19.5))
   ev <- frame_evidence(substrate, sma, NULL)
   testthat::expect_identical(as.vector(ev$input_carried), rep(FALSE, 10L))
   testthat::expect_identical(as.vector(ev$missing_reason)[7:10], c("not_ready", "required_input_missing", "not_ready", ""))
@@ -790,7 +790,7 @@ testthat::test_that("a terminal interval ends feature carry and bounded windows,
   # sessions 5-6 and 12-13 with relistings at 7 and 14. SMA(3) at session 14
   # is not ready, never mean(20, 21, 24); nothing is carried after either
   # relisting.
-  axis20 <- ws43_history_axis(20L)
+  axis20 <- indicator_history_axis(20L)
   cycles <- ledgr_facts_lifetime(data.frame(
     instrument_id = "AAA",
     effective_from = c(axis20[[1L]] - 7200, axis20[c(5L, 7L, 12L, 14L)] - 3600),
@@ -801,17 +801,17 @@ testthat::test_that("a terminal interval ends feature carry and bounded windows,
     source = "fixture",
     stringsAsFactors = FALSE
   ))
-  two <- ws43_history_substrate(c(10, 11, 12, 13, 99, 99, 17, 18, 19, 20, 21, 99, 99, 24, 25, 26, 27, 28, 29, 30),
+  two <- indicator_history_substrate(c(10, 11, 12, 13, 99, 99, 17, 18, 19, 20, 21, 99, 99, 24, 25, 26, 27, 28, 29, 30),
                                 lifetime = cycles)
   sma3 <- ledgr_ind_sma(3L)
-  testthat::expect_identical(ws43_feature_values(two, sma3),
+  testthat::expect_identical(indicator_feature_values(two, sma3),
                              c(NA, NA, 11, 12, NA, NA, NA, NA, 18, 19, 20, NA, NA, NA, NA, 25, 26, 27, 28, 29))
   two_seam <- ledgr:::ledgr_history_feature_planes(two, "AAA", sma3)
   testthat::expect_identical(two_seam$missing_reason[14:16], c("not_ready", "not_ready", ""))
   testthat::expect_identical(is.na(two_seam$required_input_count[14:16]), c(TRUE, TRUE, FALSE))
   testthat::expect_identical(as.vector(frame_evidence(two, sma3, NULL)$ready)[14:16], c(FALSE, FALSE, TRUE))
   testthat::skip_if_not_installed("TTR")
-  testthat::expect_identical(ws43_feature_values(substrate, ledgr_ind_ttr("EMA", input = "close", n = 2L)),
+  testthat::expect_identical(indicator_feature_values(substrate, ledgr_ind_ttr("EMA", input = "close", n = 2L)),
                              c(NA, 10.5, 11.5, NA, NA, NA, NA, NA, NA, 19.5))
 })
 
@@ -878,7 +878,7 @@ testthat::test_that("post-warmup NA is accepted on the fn and series_fn paths on
 
   # The evidence of an accepted post-warmup NA, on either path: ready, not
   # calculation-valid, calculation_non_finite.
-  levels <- ws43_history_substrate(c(100, 101, 102, 103, 104, 105))
+  levels <- indicator_history_substrate(c(100, 101, 102, 103, 104, 105))
   for (path in c("fn", "series_fn")) {
     ev <- frame_evidence(levels, probe(path, "na"), NULL)
     testthat::expect_identical(as.numeric(ev$value), c(100, 101, 102, 103, NA, NA), info = path)
@@ -896,7 +896,7 @@ testthat::test_that("post-warmup NA is accepted on the fn and series_fn paths on
 
   # The causality checks still refuse a prefix mismatch and a sampled pair
   # disagreement, and sample only finite calculated cells.
-  plain <- ws43_history_substrate(10:15)
+  plain <- indicator_history_substrate(10:15)
   prefix_na <- ledgr_indicator("prefix_na", fn = function(window) 1, requires_bars = 1L, required_fields = "close",
     series_fn = function(bars) {
       v <- rep(1, nrow(bars))
@@ -917,7 +917,7 @@ testthat::test_that("post-warmup NA is accepted on the fn and series_fn paths on
   # An NA cell is neither filled by output carry nor a carry source; a later
   # missing input carries the earlier finite output within its age limit,
   # and the segment recovers. Retained-plane and recomputing evidence agree.
-  gap <- ws43_history_substrate(c(10, 11, 12, 13, NA, 16, 17), policy = ledgr_history_policy(price_carry = NULL, output_carry = 3L))
+  gap <- indicator_history_substrate(c(10, 11, 12, 13, NA, 16, 17), policy = ledgr_history_policy(price_carry = NULL, output_carry = 3L))
   carry <- ledgr_indicator("carry", requires_bars = 1L, gap_contract = "strict_window", required_fields = "close",
     fn = function(window) if (utils::tail(window$close, 1L) == 13) NA_real_ else utils::tail(window$close, 1L),
     series_fn = function(bars) ifelse(bars$close == 13, NA_real_, bars$close))

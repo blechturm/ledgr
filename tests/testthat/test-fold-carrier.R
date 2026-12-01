@@ -641,17 +641,17 @@ carrier_inject <- function(e, stmt) {
   e
 }
 
-# The availability witness of helper-availability-v0-2-0-1-witnesses.R: a
+# The availability witness of helper-availability-frozen-witnesses.R: a
 # changing universe with held nonmembers, halted instruments, a stale mark
 # and an early stop. Returns the run's condition, or NULL.
 carrier_witness_run <- function(run_id = "availability-witness", envir = parent.frame()) {
-  f <- availability_v201_fold_fixture()
+  f <- availability_frozen_fold_fixture()
   snap <- ledgr::ledgr_snapshot_from_df(f$bars, instruments_df = f$instruments, facts = f$facts,
     db_path = ledgr_test_fresh_path("availability-witness", envir = envir), snapshot_id = "witness", price_basis = "split_adjusted")
   withr::defer(ledgr::ledgr_snapshot_close(snap), envir = envir)
   withr::local_options(list(ledgr.v201.interrupt_at = "", ledgr.v201.fail_at = "", ledgr.v201.increase_nonmember_at = "",
                             ledgr.v201.exit_eee_from = ""))
-  exp <- ledgr::ledgr_experiment(snap, availability_v201_fold_strategy, universe = ledgr::ledgr_universe_members("U"),
+  exp <- ledgr::ledgr_experiment(snap, availability_frozen_fold_strategy, universe = ledgr::ledgr_universe_members("U"),
     valuation_policy = ledgr::ledgr_valuation_stale(max_sessions = 2L, exhausted = "refuse"),
     corporate_action_policy = ledgr::ledgr_corporate_actions(held_terminal_position = "refuse"),
     cost_model = ledgr::ledgr_cost_zero(), opening = ledgr::ledgr_opening(cash = 1e6))
@@ -1490,7 +1490,7 @@ testthat::test_that("the strategy context carries no next-bar value and the plan
                    faults = c("live_positions", "targets_wrong_refusal"))
   ns <- carrier_ns
   # The witness's next bar of each pulse, read from the fixture's own planes in run-axis order.
-  f <- availability_v201_fold_fixture()
+  f <- availability_frozen_fold_fixture()
   bar_ts <- sort(unique(f$bars$ts_utc))
   bar_ids <- sort(unique(f$bars$instrument_id))
   planes <- lapply(stats::setNames(nm = c("open", "high", "low", "close")), function(field) {
@@ -1592,7 +1592,7 @@ testthat::test_that("a strategy return missing an instrument refuses on both pro
   withr::defer(ledgr::ledgr_snapshot_close(snapshot))
   basket <- ledgr::ledgr_experiment(opening = ledgr::ledgr_opening(cash = 100000), snapshot, drop_first, cost_model = ledgr::ledgr_cost_zero())
   testthat::expect_error(ledgr::ledgr_run(basket, run_id = "missing-basket"), "missing instruments", class = "ledgr_invalid_strategy_result")
-  f <- availability_v201_fold_fixture()
+  f <- availability_frozen_fold_fixture()
   snap <- ledgr::ledgr_snapshot_from_df(f$bars, instruments_df = f$instruments, db_path = ledgr_test_fresh_path("missing-avail"),
                                         snapshot_id = "witness", facts = f$facts, price_basis = "split_adjusted")
   withr::defer(ledgr::ledgr_snapshot_close(snap))

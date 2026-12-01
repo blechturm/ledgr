@@ -702,9 +702,9 @@ testthat::test_that("results, plans and experiments name the stale-mark horizon 
   # policy below equals the default; a value-equal declaration is the same
   # policy and identity (contracts.md, Corporate-Action And Valuation
   # Policies), so it is marked default.
-  defaulted <- ws42_history_fixture(policy = ledgr_history_policy(price_carry = 5L))
+  defaulted <- history_fixture(policy = ledgr_history_policy(price_carry = 5L))
   on.exit(ledgr_snapshot_close(defaulted$snapshot), add = TRUE)
-  declared <- ws42_history_fixture(
+  declared <- history_fixture(
     policy = ledgr_history_policy(price_carry = NULL, output_carry = 2L, segment_limit = 40L),
     valuation_policy = ledgr_valuation_stale(5)
   )
@@ -797,7 +797,7 @@ testthat::test_that("results, plans and experiments name the stale-mark horizon 
   )
 
   # A dense run has no history policy to disclose.
-  dense <- ws42_dense_snapshot()
+  dense <- history_dense_snapshot()
   on.exit(ledgr_snapshot_close(dense), add = TRUE)
   dense_exp <- ledgr_experiment(opening = ledgr_opening(cash = 100000), dense, function(ctx, params) ctx$hold(), cost_model = ledgr_cost_zero())
   bt_dense <- ledgr_run(dense_exp, run_id = "disclosure-dense")

@@ -279,7 +279,7 @@ testthat::test_that("strategy preflight refuses private context internals before
   for (name in names(own_data)) {
       testthat::expect_identical(ledgr_strategy_preflight(own_data[[name]])$tier, "tier_1", info = name)
   }
-  fixture <- history_history_fixture(strategy = refused$carrier)
+  fixture <- history_fixture(strategy = refused$carrier)
   on.exit(ledgr_snapshot_close(fixture$snapshot), add = TRUE)
   before <- feature_store_counts(fixture$snapshot)
   testthat::expect_error(ledgr_run(fixture$exp, run_id = "private-run"), class = "ledgr_strategy_tier3")
@@ -296,7 +296,7 @@ testthat::test_that("strategy preflight refuses private context internals before
           info = name)
   }
   testthat::expect_identical(feature_store_counts(fixture$snapshot), before)
-  allowed <- history_history_fixture(strategy = function(ctx, params) {
+  allowed <- history_fixture(strategy = function(ctx, params) {
       close <- ledgr_history_frame(ctx, bar = "close", lookback = 2L)
       ctx$hold()
   })

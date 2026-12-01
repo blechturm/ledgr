@@ -1,6 +1,6 @@
 # Cut 24 stage 2 (LDG-3259): the certification witnesses. Every package
 # catalogue row and the hostile definitions of synthesis rules 3 and 12, as
-# feature definitions; cut24_certification_outcomes() records what
+# feature definitions; adapter_certification_outcomes() records what
 # ledgr_feature_certify() makes of each (certification, kind, canonical
 # fingerprints and declarations, or the refusal class and message). The
 # expected outcomes were recorded on the cut base ea580bc6
@@ -8,27 +8,27 @@
 # fixtures/cut24-certification-outcomes.csv. Shared by that recorder and
 # test-feature-adapters.R; reads only the loaded ledgr namespace.
 
-cut24_ns <- function() asNamespace("ledgr")
+adapter_cert_ns <- function() asNamespace("ledgr")
 
-cut24_def <- function(x) cut24_ns()$ledgr_precompute_feature_def_from_indicator(x)
+adapter_cert_def <- function(x) adapter_cert_ns()$ledgr_precompute_feature_def_from_indicator(x)
 
 # One definition per catalogue row, keyed by its row.
-cut24_catalogue_witnesses <- function() {
-  ns <- cut24_ns()
+adapter_cert_catalogue_witnesses <- function() {
+  ns <- adapter_cert_ns()
   rows <- ns$ledgr_indicator_history_catalogue()
   rules <- ledgr::ledgr_ind_ttr_warmup_rules()
   builtin <- list(sma = ledgr::ledgr_ind_sma, ema = ledgr::ledgr_ind_ema,
                   rsi = ledgr::ledgr_ind_rsi, returns = ledgr::ledgr_ind_returns)
   out <- lapply(seq_len(nrow(rows)), function(r) {
     row <- rows[r, ]
-    if (row$source == "ledgr") return(cut24_def(builtin[[row$family]](3L)))
+    if (row$source == "ledgr") return(adapter_cert_def(builtin[[row$family]](3L)))
     args <- if (row$family == "MACD") list(nFast = 2L, nSlow = 3L, nSig = 2L) else list(n = 3L)
     if (row$variant != "default") {
       kv <- strsplit(row$variant, "=", fixed = TRUE)[[1L]]
       args[[kv[[1L]]]] <- if (kv[[2L]] %in% c("TRUE", "FALSE")) as.logical(kv[[2L]]) else kv[[2L]]
     }
     output <- if (row$output == "value") NULL else row$output
-    cut24_def(do.call(ledgr::ledgr_ind_ttr, c(list(row$family, input = rules$input[match(row$family, rules$ttr_fn)],
+    adapter_cert_def(do.call(ledgr::ledgr_ind_ttr, c(list(row$family, input = rules$input[match(row$family, rules$ttr_fn)],
                                                    output = output), args)))
   })
   names(out) <- paste("row", rows$source, rows$family, rows$output, rows$variant, sep = ":")
@@ -38,16 +38,16 @@ cut24_catalogue_witnesses <- function() {
 # ledgr_ind_ttr() with its synthetic output validation suppressed: builds a
 # definition the public constructor refuses (synthesis rule 3's hostile
 # domain witnesses).
-cut24_unvalidated_ttr <- function(...) {
-  ns <- cut24_ns()
+adapter_cert_unvalidated_ttr <- function(...) {
+  ns <- adapter_cert_ns()
   f <- ns$ledgr_ind_ttr
   environment(f) <- list2env(list(ledgr_ttr_validate_output_contract = function(...) invisible(NULL)), parent = ns)
-  cut24_def(f(...))
+  adapter_cert_def(f(...))
 }
 
-cut24_hostile_witnesses <- function() {
-  ns <- cut24_ns()
-  sma3 <- function() cut24_def(ledgr::ledgr_ind_sma(3L))
+adapter_cert_hostile_witnesses <- function() {
+  ns <- adapter_cert_ns()
+  sma3 <- function() adapter_cert_def(ledgr::ledgr_ind_sma(3L))
   list(
     wrong_width = {
       d <- sma3()
@@ -59,7 +59,7 @@ cut24_hostile_witnesses <- function() {
       d$id <- "renamed_sma"
       d
     },
-    copied_functions = cut24_def(ledgr::ledgr_indicator(
+    copied_functions = adapter_cert_def(ledgr::ledgr_indicator(
       "copy_sma", fn = ledgr::ledgr_ind_sma(3L)$fn, series_fn = ledgr::ledgr_ind_sma(3L)$series_fn,
       requires_bars = 3L, params = list(n = 3L))),
     forged_functions = {
@@ -74,26 +74,26 @@ cut24_hostile_witnesses <- function() {
       d <- sma3()
       rsi <- ledgr::ledgr_ind_rsi(3L)
       rsi$id <- d$id
-      d$fingerprint <- cut24_def(rsi)$fingerprint
+      d$fingerprint <- adapter_cert_def(rsi)$fingerprint
       d
     },
     # RSI3's identity under its own ID: matches no candidate of this ID.
     sma3_rsi3_claim_other_id = {
       d <- sma3()
-      d$fingerprint <- cut24_def(ledgr::ledgr_ind_rsi(3L))$fingerprint
+      d$fingerprint <- adapter_cert_def(ledgr::ledgr_ind_rsi(3L))$fingerprint
       d
     },
     carry_contradiction = {
-      d <- cut24_def(ledgr::ledgr_ind_ttr("SMA", input = "close", n = 3L))
+      d <- adapter_cert_def(ledgr::ledgr_ind_ttr("SMA", input = "close", n = 3L))
       d$input_carry <- "excluded"
       d
     },
-    unregistered_argument = cut24_def(ledgr::ledgr_ind_ttr("SMA", input = "close", n = 3L, requires_bars = 5L,
+    unregistered_argument = adapter_cert_def(ledgr::ledgr_ind_ttr("SMA", input = "close", n = 3L, requires_bars = 5L,
                                                            id = "ttr_sma_unregistered")),
-    unregistered_output = cut24_def(ledgr::ledgr_ind_ttr("ATR", input = "hlc", output = "atr", n = 3L, maType = "EMA")),
-    roc_invalid_type = cut24_unvalidated_ttr("ROC", input = "close", n = 3L, type = "invalid"),
-    macd_100_3_2 = cut24_unvalidated_ttr("MACD", input = "close", output = "macd", nFast = 100L, nSlow = 3L, nSig = 2L),
-    sma_max = cut24_def(ledgr::ledgr_ind_sma(.Machine$integer.max)),
+    unregistered_output = adapter_cert_def(ledgr::ledgr_ind_ttr("ATR", input = "hlc", output = "atr", n = 3L, maType = "EMA")),
+    roc_invalid_type = adapter_cert_unvalidated_ttr("ROC", input = "close", n = 3L, type = "invalid"),
+    macd_100_3_2 = adapter_cert_unvalidated_ttr("MACD", input = "close", output = "macd", nFast = 100L, nSlow = 3L, nSig = 2L),
+    sma_max = adapter_cert_def(ledgr::ledgr_ind_sma(.Machine$integer.max)),
     sma3_renamed_max = {
       d <- sma3()
       d$id <- "sma_2147483647"
@@ -104,17 +104,17 @@ cut24_hostile_witnesses <- function() {
       d$id <- "sma_0"
       d
     },
-    runsd_1 = cut24_def(ledgr::ledgr_ind_ttr("runSD", input = "close", n = 1L))
+    runsd_1 = adapter_cert_def(ledgr::ledgr_ind_ttr("runSD", input = "close", n = 1L))
   )
 }
 
-cut24_certification_witnesses <- function() {
-  c(cut24_catalogue_witnesses(), cut24_hostile_witnesses())
+adapter_certification_witnesses <- function() {
+  c(adapter_cert_catalogue_witnesses(), adapter_cert_hostile_witnesses())
 }
 
 # One row per witness: the certification outcome, or the refusal.
-cut24_certification_outcomes <- function(witnesses = cut24_certification_witnesses()) {
-  ns <- cut24_ns()
+adapter_certification_outcomes <- function(witnesses = adapter_certification_witnesses()) {
+  ns <- adapter_cert_ns()
   sha <- function(x) digest::digest(x, algo = "sha256")
   rows <- lapply(names(witnesses), function(k) {
     cert <- tryCatch(suppressWarnings(ns$ledgr_feature_certify(witnesses[[k]])), error = function(e) e)

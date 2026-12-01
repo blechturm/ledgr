@@ -387,7 +387,7 @@ availability_run_scenarios <- function() {
     args <- availability_scenarios[[scenario]]
     chunk_rows <- args$chunk_rows %||% 7L
     args$chunk_rows <- NULL
-    out[[scenario]] <- do.call( availability_v201_run_case,
+    out[[scenario]] <- do.call( availability_frozen_run_case,
       c(list(arm = "production", scenario = scenario, chunk_rows = chunk_rows), args) ) }
   out }
 
@@ -415,7 +415,7 @@ availability_incomplete_experiment <- function(path, calls) {
       valuation_policy = ledgr_valuation_stale(0, exhausted = "refuse"), cost_model = ledgr_cost_zero() ) ) }
 
 availability_inspection_case <- function(interrupt_day = NULL) {
-  fixture <- availability_v201_fold_fixture()
+  fixture <- availability_frozen_fold_fixture()
   db <- tempfile( "availability_provider_", fileext = ".duckdb" )
   snapshot <- ledgr_snapshot_from_df( fixture$bars, instruments_df = fixture$instruments, db_path = db,
     snapshot_id = "provider-consumer", facts = fixture$facts, price_basis = "split_adjusted" )
@@ -425,10 +425,10 @@ availability_inspection_case <- function(interrupt_day = NULL) {
   interrupt_at <- if (is.null(interrupt_day)) {
     ""
   } else {
-    format( availability_v201_at(interrupt_day, "21:00:00"), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC" ) }
+    format( availability_frozen_at(interrupt_day, "21:00:00"), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC" ) }
   withr::local_options(list( ledgr.v201.interrupt_at = interrupt_at, ledgr.v201.fail_at = "",
     ledgr.v201.increase_nonmember_at = "", ledgr.v201.exit_eee_from = "" ))
-  experiment <- ledgr_experiment( snapshot, availability_v201_fold_strategy, universe = ledgr_universe_members("U"),
+  experiment <- ledgr_experiment( snapshot, availability_frozen_fold_strategy, universe = ledgr_universe_members("U"),
     valuation_policy = ledgr_valuation_stale(max_sessions = 2L), cost_model = ledgr_cost_zero(),
     opening = ledgr_opening(cash = 1e6) )
   run_id <- if (is.null(interrupt_day)) "provider-direct" else "provider-resumed"
@@ -456,7 +456,7 @@ availability_inspection_case <- function(interrupt_day = NULL) {
     reopened_explain <- ledgr_run_explain( reopened, as.character(decision$instrument_id[[1L]]), decision$ts_utc[[1L]]
     )
     close(reopened) }
-  list( store = availability_v201_read_store(db, run_id), active_availability = active_availability,
+  list( store = availability_frozen_read_store(db, run_id), active_availability = active_availability,
     active_equity = active_equity, active_explain = active_explain, reopened_availability = reopened_availability,
     reopened_equity = reopened_equity, reopened_explain = reopened_explain, reopen_error = reopen_error ) }
 
@@ -1292,12 +1292,12 @@ testthat::test_that("direct persisted rows match the recorded baseline", {
   results <- availability_retained_scenarios()
   direct <- results[["direct"]]$final
   direct_large <- results[["direct_chunk4096"]]$final
-  testthat::expect_identical( availability_v201_strip_run_id(direct$diagnostics),
-    availability_v201_strip_run_id(direct_large$diagnostics) )
+  testthat::expect_identical( availability_frozen_strip_run_id(direct$diagnostics),
+    availability_frozen_strip_run_id(direct_large$diagnostics) )
   summaries <- do.call(rbind, lapply( names(results), function(scenario) {
       chunk_rows <- availability_scenarios[[scenario]]$chunk_rows %||%
         7L
-      availability_v201_case_summary( results[[scenario]], scenario, "production", chunk_rows ) } ))
+      availability_frozen_case_summary( results[[scenario]], scenario, "production", chunk_rows ) } ))
   rownames(summaries) <- NULL
   sizing_counts <- vapply(results, function(x) {
     sum(x$final$diagnostics$stage == "sizing")
@@ -1314,10 +1314,10 @@ testthat::test_that("direct persisted rows match the recorded baseline", {
   # The recorded block arm and current production arm exercise the same scenarios.
   expected$arm <- "production"
   rownames(expected) <- NULL
-  availability_v201_expect_frozen(summaries, expected)
+  availability_frozen_expect_frozen(summaries, expected)
   perturbed <- expected
   perturbed$diagnostics[[1L]] <- perturbed$diagnostics[[1L]] + 1L
-  testthat::expect_error(availability_v201_assert_frozen(summaries, perturbed), "frozen witness mismatch") })
+  testthat::expect_error(availability_frozen_assert_frozen(summaries, perturbed), "frozen witness mismatch") })
   local({
   exception <- availability_retained_scenarios()[["exception_rollback"]]
   nonmember <- availability_retained_scenarios()[["nonmember_increase_rollback"]]
@@ -1346,7 +1346,7 @@ testthat::test_that("direct persisted rows match the recorded baseline", {
   for (surface in surfaces) {
     expected <- utils::read.csv( file.path(fixture_dir, paste0(surface, ".csv")), colClasses = "character",
       na.strings = NULL, stringsAsFactors = FALSE, check.names = FALSE )
-    actual <- availability_v201_freeze_frame(result[[surface]])
+    actual <- availability_frozen_freeze_frame(result[[surface]])
     if (identical(surface, "diagnostics")) {
       testthat::expect_identical( as.integer(actual$diagnostic_seq), seq_len(nrow(actual)) )
       # Sizing notices are additional diagnostics; compare the original decision/execution rows.
@@ -1456,7 +1456,7 @@ testthat::test_that("direct persisted rows match the recorded baseline", {
       testthat::expect_identical(actual, expected, info = surface) }
     perturbed <- expected
     perturbed[[1L]][[1L]] <- paste0(perturbed[[1L]][[1L]], "-perturbed")
-    testthat::expect_error( availability_v201_assert_frozen(actual, perturbed), "frozen witness mismatch",
+    testthat::expect_error( availability_frozen_assert_frozen(actual, perturbed), "frozen witness mismatch",
       info = surface ) }
   token <- with( result$diagnostics, stage == "execution" &
       outcome == "no_fill" &
@@ -1987,12 +1987,12 @@ testthat::test_that("walk-forward preserves incomplete status when prefix metric
 testthat::test_that("prepared provider preserves the frozen provider witnesses", {
   ledgr_test_claim("LCL-1247", block = "LTB-1246", rule = "contract-availability-provider-and-timing",
     kind = "reference")
-  fixture <- availability_v201_provider_data()
-  config <- availability_v201_provider_config(fixture$ids)
-  providers <- lapply( c("reference", "production"), availability_v201_build_provider, data = fixture$data,
+  fixture <- availability_frozen_provider_data()
+  config <- availability_frozen_provider_config(fixture$ids)
+  providers <- lapply( c("reference", "production"), availability_frozen_build_provider, data = fixture$data,
     config = config )
   names(providers) <- c("reference", "production")
-  cutoffs <- availability_v201_at(c(8L, 1L, 4L, 3L, 6L, 2L, 8L, 5L))
+  cutoffs <- availability_frozen_at(c(8L, 1L, 4L, 3L, 6L, 2L, 8L, 5L))
   positions <- stats::setNames(c(0, 4, 0, 2), fixture$ids)
   execution_ids <- c("AAA", "BBB", "CCC", "DDD")
   signatures <- vector("list", length(cutoffs))
@@ -2028,17 +2028,17 @@ testthat::test_that("prepared provider preserves the frozen provider witnesses",
       "AAA=known_active|BBB=known_active|CCC=known_active|DDD=known_inactive" ), terminal = c( "AAA=|BBB=|CCC=|DDD=",
       "AAA=|BBB=|CCC=|DDD=", "AAA=|BBB=|CCC=|DDD=", "AAA=|BBB=|CCC=|DDD=", "AAA=|BBB=|CCC=|DDD=delisted" ),
     stringsAsFactors = FALSE )
-  availability_v201_assert_frozen(actual, expected)
+  availability_frozen_assert_frozen(actual, expected)
   perturbed <- expected
   perturbed$members[[3L]] <- "AAA"
-  testthat::expect_error( availability_v201_assert_frozen(actual, perturbed), "frozen witness mismatch" )
+  testthat::expect_error( availability_frozen_assert_frozen(actual, perturbed), "frozen witness mismatch" )
   local({
-  fixture <- availability_v201_provider_data(empty_status = TRUE)
-  config <- availability_v201_provider_config(fixture$ids)
-  providers <- lapply( c("reference", "production"), availability_v201_build_provider, data = fixture$data,
+  fixture <- availability_frozen_provider_data(empty_status = TRUE)
+  config <- availability_frozen_provider_config(fixture$ids)
+  providers <- lapply( c("reference", "production"), availability_frozen_build_provider, data = fixture$data,
     config = config )
   views <- lapply(providers, function(provider) {
-    provider$facts(availability_v201_at(8L), fixture$ids) })
+    provider$facts(availability_frozen_at(8L), fixture$ids) })
   testthat::expect_identical(setdiff(names(views[[2L]]), names(views[[1L]])), "lifetime_fact_id")
   views[[2L]] <- views[[2L]][names(views[[1L]])]
   testthat::expect_identical(views[[2L]], views[[1L]])
@@ -2064,13 +2064,13 @@ testthat::test_that("durable provider inspection survives reopen and interrupted
 testthat::test_that("the production provider is query-order independent", {
   ledgr_test_claim("LCL-1249", block = "LTB-1248", rule = "contract-availability-provider-and-timing",
     kind = "invariant")
-  fixture <- availability_v201_provider_data()
-  config <- availability_v201_provider_config(fixture$ids)
-  first <- availability_v201_build_provider( "prepared", fixture$data, config )
+  fixture <- availability_frozen_provider_data()
+  config <- availability_frozen_provider_config(fixture$ids)
+  first <- availability_frozen_build_provider( "prepared", fixture$data, config )
   second <- ledgr:::ledgr_availability_provider_build( fixture$data, config, "witness-hash" )
   testthat::expect_null(attr(second, "spike_arm"))
   positions <- stats::setNames(c(0, 4, 0, 2), fixture$ids)
-  cutoffs <- availability_v201_at(c(8L, 2L, 6L, 1L, 8L, 4L))
+  cutoffs <- availability_frozen_at(c(8L, 2L, 6L, 1L, 8L, 4L))
   first_views <- lapply(cutoffs, first$decision_view, positions = positions)
   second_views <- lapply( rev(cutoffs), second$decision_view, positions = positions )
   testthat::expect_identical(first_views, rev(second_views))
@@ -2084,10 +2084,10 @@ testthat::test_that("public membership resolution agrees with prepared views", {
   ids <- c("AAA", "BBB", "CCC", "DDD")
   dates <- as.Date("2021-01-04") + 0:8
   sessions <- ledgr_facts_sessions( data.frame( session_date = dates, status = "open", session_open = "14:30:00",
-      session_close = "21:00:00", knowledge_time = availability_v201_at(rep(0L, length(dates))),
+      session_close = "21:00:00", knowledge_time = availability_frozen_at(rep(0L, length(dates))),
       stringsAsFactors = FALSE ), venue_id = "SYNTH" )
-  membership <- data.frame( effective_from = availability_v201_at(c(1L, 3L, 5L)),
-    knowledge_time = availability_v201_at(c(0L, 2L, 6L)), set_id = c("L1", "P1", "L2"),
+  membership <- data.frame( effective_from = availability_frozen_at(c(1L, 3L, 5L)),
+    knowledge_time = availability_frozen_at(c(0L, 2L, 6L)), set_id = c("L1", "P1", "L2"),
     members = I(list(c("AAA", "BBB"), "CCC", c("BBB", "CCC"))), source = "witness", stringsAsFactors = FALSE )
   facts <- ledgr_facts( sessions, ledgr_facts_membership_snapshots( membership, "U", complete = c(TRUE, FALSE, TRUE) )
   )
@@ -2100,9 +2100,9 @@ testthat::test_that("public membership resolution agrees with prepared views", {
   opened <- ledgr_test_open_duckdb(snapshot$db_path)
   data <- ledgr:::ledgr_availability_provider_data(opened$con, "witness")
   ledgr_test_close_duckdb(opened$con, opened$drv)
-  provider <- availability_v201_build_provider( "prepared", data, availability_v201_provider_config(ids) )
+  provider <- availability_frozen_build_provider( "prepared", data, availability_frozen_provider_config(ids) )
   zero <- stats::setNames(numeric(length(ids)), ids)
-  cutoffs <- availability_v201_at(c(6L, 1L, 3L, 6L, 5L, 2L))
+  cutoffs <- availability_frozen_at(c(6L, 1L, 3L, 6L, 5L, 2L))
   for (i in seq_along(cutoffs)) {
     cutoff <- cutoffs[[i]]
     public <- ledgr_facts_resolve(snapshot, "membership", "U", at = cutoff)

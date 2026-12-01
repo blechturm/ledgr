@@ -222,7 +222,7 @@ testthat::test_that("the package exports exactly the locked list of public names
 testthat::test_that("history results expose their requirements, align solver weights by name and share one readiness decision", {
   ledgr_test_claim("LCL-0397", block = "LTB-0407", rule = "contract-context-inspection", kind = "reference",
                    faults = c("batch_fault", "clean_rule_ignores_marks", "context_lost_at_growth", "cost_columns_short", "drop_hold", "fault_before_append", "fill_price_ulp", "reused_lookup", "sizing_rows_after_decisions", "targets_wrong_refusal", "worker_capacity_lowered"))
-  captured <- ws42_capture_run(reader = function(ctx) {
+  captured <- history_capture_run(reader = function(ctx) {
     list(
       fast = ledgr_history_frame(ctx, feature = "fast", lookback = 2L,
         instruments = "decision_axis"),
@@ -239,7 +239,7 @@ testthat::test_that("history results expose their requirements, align solver wei
     ledgr_snapshot_close(captured$fixture$snapshot)
   }, add = TRUE)
   axis <- captured$fixture$axis
-  at7 <- captured$seen[[ws42_iso(axis[[7L]])]]
+  at7 <- captured$seen[[history_iso(axis[[7L]])]]
 
   # Session 7: CCC is a known-inactive member on the decision axis. SMA(2) of
   # AAA (10 + k) is 15.5, 16.5 and of BBB (20 + k) 25.5, 26.5 over sessions
@@ -367,7 +367,7 @@ testthat::test_that("history results expose their requirements, align solver wei
   # Three included instruments at session 6 (CCC's inactivity is not yet
   # known): names in a cyclic order are matched by name, not by a
   # permutation of positions.
-  fast6 <- captured$seen[[ws42_iso(axis[[6L]])]]$fast
+  fast6 <- captured$seen[[history_iso(axis[[6L]])]]$fast
   testthat::expect_identical(ledgr_history_info(fast6)$included_ids, c("AAA", "BBB", "CCC"))
   testthat::expect_identical(
     ledgr_align_weights(c(BBB = 0.2, CCC = 0.3, AAA = 0.5), fast6),
@@ -379,7 +379,7 @@ testthat::test_that("history results expose their requirements, align solver wei
   testthat::expect_true(ledgr_passed_warmup(fast))
   testthat::expect_false(ledgr_passed_warmup(at7$fast_three))
   testthat::expect_true(ledgr_passed_warmup(at7$close_all))
-  at1 <- captured$seen[[ws42_iso(axis[[1L]])]]
+  at1 <- captured$seen[[history_iso(axis[[1L]])]]
   # Session 1 holds one of the two requested sessions.
   testthat::expect_false(ledgr_passed_warmup(at1$fast))
 
@@ -399,7 +399,7 @@ testthat::test_that("history results expose their requirements, align solver wei
     ledgr_target_rebalance(ctx, weights = ledgr_align_weights(rep(1 / n, n), returns))
   }
   testthat::expect_identical(ledgr_strategy_preflight(strategy)$tier, "tier_1")
-  bought <- ws42_history_fixture(strategy = strategy)
+  bought <- history_fixture(strategy = strategy)
   on.exit(ledgr_snapshot_close(bought$snapshot), add = TRUE)
   bt <- ledgr_run(bought$exp, run_id = "bridge-run")
   on.exit(close(bt), add = TRUE)

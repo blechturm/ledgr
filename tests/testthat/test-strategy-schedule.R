@@ -444,10 +444,10 @@ testthat::test_that("one compiler maps fixed, date, parameter, weekday and month
 testthat::test_that("a schedule changes schedule identity while the strategy's ID, parameters, provenance and preflight stay those of the undecorated function", {
   ledgr_test_claim("LCL-0494", block = "LTB-0503", rule = "contract-execution-identity", kind = "invariant")
   strategy <- function(ctx, params) ctx$hold()
-  fixture <- ws42_history_fixture(strategy = strategy, features = list())
+  fixture <- history_fixture(strategy = strategy, features = list())
   on.exit(ledgr_snapshot_close(fixture$snapshot), add = TRUE)
-  month <- ws42_with_schedule(fixture$exp, ledgr_schedule_month_start())$strategy
-  year <- ws42_with_schedule(fixture$exp, ledgr_schedule_year_start())$strategy
+  month <- history_with_schedule(fixture$exp, ledgr_schedule_month_start())$strategy
+  year <- history_with_schedule(fixture$exp, ledgr_schedule_year_start())$strategy
   plain <- ledgr:::ledgr_strategy_spec(strategy)
   month_spec <- ledgr:::ledgr_strategy_spec(month)
   year_spec <- ledgr:::ledgr_strategy_spec(year)
@@ -477,7 +477,7 @@ testthat::test_that("the current schema stores, reopens and discloses a run's sc
   strategy <- function(ctx, params) {
     list(targets = ctx$hold(), intent_reason = "rebalanced")
   }
-  fixture <- ws42_history_fixture(
+  fixture <- history_fixture(
     strategy = strategy,
     features = list(),
     schedule = ledgr_schedule_week_start()
@@ -524,7 +524,7 @@ testthat::test_that("the current schema stores, reopens and discloses a run's sc
   )
   testthat::expect_null(attr(recovered$strategy_function, "ledgr_schedule", exact = TRUE))
   testthat::expect_false(inherits(recovered$strategy_function, "ledgr_scheduled_strategy"))
-  rebuilt <- ws42_with_schedule(
+  rebuilt <- history_with_schedule(
     fixture$exp,
     recovered$strategy_schedule,
     strategy = recovered$strategy_function
@@ -694,7 +694,7 @@ testthat::test_that("the current schema stores, reopens and discloses a run's sc
     declaration
   )
 
-  unresolved <- ws42_history_fixture(
+  unresolved <- history_fixture(
     strategy = function(ctx, params) ctx$hold(),
     features = list(),
     schedule = ledgr_schedule_from_param("when")
@@ -721,7 +721,7 @@ testthat::test_that("the current schema stores, reopens and discloses a run's sc
     unclass(ledgr_schedule_from_param("when"))
   )
 
-  plain <- ws42_history_fixture(
+  plain <- history_fixture(
     strategy = function(ctx, params) ctx$hold(),
     features = list()
   )
