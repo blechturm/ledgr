@@ -45,7 +45,6 @@ Source: contracts.md: Execution Contract.
 
 - LTB-0006, test-execution-spec.R: compiled spot FIFO path matches canonical R fold outputs
 - LTB-0013, test-execution-spec.R: compiled spot FIFO batches preserve multi-instrument pulse parity
-- LTB-0014, test-sweep-persistence-parity.R: retained series match ordered-event reconstruction on compiled spot FIFO
 
 ## LCL-0007 (review; maintainer)
 
@@ -59,7 +58,7 @@ Source: contracts.md: Persistence Contract.
 Sweep identity survives persistence and supported row operations
 Source: contracts.md: Sweep Promotion Contract.
 
-- LTB-0008, test-sweep-persistence-roundtrip.R: reopened sweeps survive dplyr and base row operations
+- LTB-0008, test-result-fills-and-sweep-restoration.R: reopened sweeps survive dplyr and base row operations (reference; contract-result-fills-and-sweep-restoration)
 
 ## LCL-0009 (heavy_protocol; maintainer)
 
@@ -102,7 +101,6 @@ Release-only selector equality through persistence and the public sweep boundary
 Source: contracts.md: Execution Contract.
 
 - LTB-0016, test-peer-benchmark-boundary.R: public sweep benchmark boundary is executable
-- LTB-0017, test-sweep-persistence-parity.R: retained series match inline-memory summary on compiled spot FIFO
 
 ## LCL-0015 (review; maintainer)
 
@@ -146,13 +144,6 @@ Canonical lot writes have no material positive cost dependence on open-lot depth
 Source: Accounting-core synthesis: D5.
 
 - LTB-0022, test-accounting-core-consolidation.R: depth scaling detector rejects a write-path rescan
-
-## LCL-0021 (heavy_protocol; maintainer)
-
-Parallel sweep workers construct non-empty opening lot state identically to sequential execution
-Source: Accounting-core synthesis: D4.
-
-- LTB-0025, test-sweep-parallel.R: parallel sweep constructs opening lots identically to sequential
 
 ## LCL-0022 (fast; maintainer)
 
@@ -499,7 +490,7 @@ Source: Cut 12 LDG-2845.
 Walk-forward terminal cleanup closes completed test handles without masking the original error
 Source: Cut 12 LDG-2845.
 
-- LTB-0070, test-walk-forward-orchestrator.R: terminal cleanup closes test handles without masking the terminal error
+- LTB-0070, test-execution-walk-forward-folds.R: terminal cleanup closes test handles without masking the terminal error (negative; contract-execution-walk-forward-folds)
 
 ## LCL-0072 (review; maintainer)
 
@@ -1195,35 +1186,28 @@ Source: Cut 6 LDG-2959; terminal-outcomes synthesis section 7 case 7 (summary fi
 A mixed sweep shows exact counts, reasons, affected IDs and valuation flags on every sweep surface
 Source: Cut 6 LDG-2960; terminal-outcomes synthesis section 7 case 8 (sweep surfaces).
 
-- LTB-0176, test-selection-visibility.R: a mixed sweep shows counts, reasons and flags on every sweep surface
+- LTB-0176, test-promotion-selection-status.R: a mixed sweep shows counts, reasons and flags on every sweep surface (reference; contract-promotion-selection-status)
 
 ## LCL-0177 (review; maintainer)
 
 Attempted and incomplete candidates never enter effective-trial or DSR inputs
 Source: Cut 6 LDG-2960; terminal-outcomes synthesis section 7 case 8 (validation math).
 
-- LTB-0177, test-selection-visibility.R: attempted and incomplete candidates never enter validation math
+- LTB-0177, test-promotion-selection-status.R: attempted and incomplete candidates never enter validation math (reference; contract-promotion-selection-status)
 
 ## LCL-0178 (review; maintainer)
 
 Run lists and run comparison disclose incomplete runs and carry valuation flags
 Source: Cut 6 LDG-2960; terminal-outcomes synthesis section 7 case 8 (run surfaces).
 
-- LTB-0178, test-selection-visibility.R: run lists and comparison disclose incomplete runs and carry flags
+- LTB-0178, test-promotion-selection-status.R: run lists and comparison disclose incomplete runs and carry flags (reference; contract-promotion-selection-status)
 
 ## LCL-0179 (review; maintainer)
 
 Walk-forward scores and print carry counts, reasons and flags
 Source: Cut 6 LDG-2960; terminal-outcomes synthesis section 7 case 8 (walk-forward).
 
-- LTB-0179, test-selection-visibility.R: walk-forward scores and print carry counts, reasons and flags
-
-## LCL-0180 (fast; maintainer)
-
-The experiment plan lists declared valuation and terminal assumptions with default markers
-Source: Cut 6 LDG-2960.
-
-- LTB-0180, test-selection-visibility.R: the experiment plan lists declared assumptions with default markers
+- LTB-0179, test-promotion-selection-status.R: walk-forward scores and print carry counts, reasons and flags (reference; contract-promotion-selection-status)
 
 ## LCL-0181 (fast; maintainer)
 
@@ -1293,7 +1277,7 @@ Source: Cut 8 LDG-2967; v0.2.2 antipattern audit F2.
 Run-list and comparison frozen exposure uses constant grouped store reads
 Source: Cut 8 LDG-2967; v0.2.2 antipattern audit F3.
 
-- LTB-0190, test-selection-visibility.R: frozen flags use a constant number of grouped store reads
+- LTB-0190, test-promotion-selection-status.R: frozen flags use a constant number of grouped store reads (reference; contract-promotion-selection-status)
 
 ## LCL-0191 (review; maintainer)
 
@@ -2278,13 +2262,6 @@ Source: Cut 16 LDG-3078; Cut 16 decision (25); cut16_architecture_audit.md F01.
 
 - LTB-0393, test-proof-baseline-trims.R: a fresh sweep and a pulse inspection release the feature payload
 
-## LCL-0396 (review; maintainer)
-
-For an availability-aware run, print() shows the valuation horizon as 'valuation stale-mark horizon N sessions (default|declared)' on the Point in time line and a History policy line with price carry, output carry and segment limit each marked default or declared; summary() shows 'Stale-mark horizon' in the valuation evidence and a History Policy section; ledgr_experiment_plan() prints Valuation and History lines and adds history.price_carry, history.output_carry and history.segment_limit rows with default flags to its assumptions; print() of the experiment shows both beside the price basis; a dense run, experiment and plan show no history policy
-Source: Cut 16 LDG-3081.
-
-- LTB-0406, test-history-policy-disclosure.R: results, plans and experiments name the stale-mark horizon and disclose the history policy
-
 ## LCL-0397 (review; maintainer)
 
 ledgr_history_info() returns a ledgr_history_info list with the result's source, cutoff, data and window starts, requested and available lookback, selector, recorded sample and panel requirements, readiness, layout, used_before_window, included and excluded instrument IDs, the selection table as a tibble, policy identity and snapshot hash, after the same structural consistency check as ledgr_history_matrix(); print() of a ledgr_history names it in a footer; ledgr_align_weights(solution, history) turns an unnamed vector (matrix column order), a named vector in any order or a one-column or one-row matrix into ledgr_weights named by the included instruments and refuses a wrong length, wrong or duplicated names, a wider matrix or non-numeric input with ledgr_weight_alignment_mismatch, matching three cyclically named weights by name; excluded_ids lists only requested instruments (an inadmissible instrument the admissible selector did not request is not listed); ledgr_passed_warmup() accepts structurally intact history frames and matrices, registered ledgr transformations drop provenance, and attribute-preserving transformations are not authenticated; a strategy using all three is tier_1 and its weights reach ledgr_target_rebalance()
@@ -2563,21 +2540,7 @@ Source: Cut 19 LDG-3101.
 Ordinary rectangular strategy grids normalize once into strategy-only candidates in their authored order, preserve primitive row values and identity against corresponding ledgr_strategy_grid candidates, survive save/reopen and promotion, and never leak strategy columns into feature parameters
 Source: Cut 19 LDG-3102.
 
-- LTB-0494, test-param-grid.R: rectangular strategy grids keep identity and namespaces
-
-## LCL-0486 (review; maintainer)
-
-Live, reopened and review sweep output shows compact strategy and feature parameter namespaces before candidate_id without mutating candidate rows, identity or stored parameter objects
-Source: Cut 19 LDG-3103.
-
-- LTB-0495, test-param-grid.R: sweep prints show readable parameter namespaces
-
-## LCL-0487 (fast; maintainer)
-
-The pre-release ledgr_param_grid surface and its constructor-specific condition names are absent from the namespace and every current package-code, help, example, vignette, test, active peer-benchmark and pkgdown source path, with no compatibility alias
-Source: Cut 19 LDG-3102.
-
-- LTB-0496, test-param-grid.R: the retired parameter-grid API is absent
+- LTB-0494, test-promotion-candidate-evidence.R: rectangular strategy grids keep identity and namespaces (reference; contract-promotion-candidate-evidence)
 
 ## LCL-0488 (review; maintainer)
 
@@ -3960,4 +3923,494 @@ Exact long/short closes, over-closes including one ulp, and multiple live lots m
 Source: contracts.md#contract-execution-fills-and-lots.
 
 - LTB-0871, test-fold-accounting.R: exact closes, over-closes and multiple live lots match the pin's complete books (reference; contract-execution-fills-and-lots)
+
+## LCL-1800 (fast; maintainer)
+
+business objectives are deterministic all-pass plans
+Source: contracts.md#contract-result-business-objectives.
+
+- LTB-1800, test-promotion-selection-status.R: business objectives are deterministic all-pass plans (reference; contract-result-business-objectives)
+
+## LCL-1801 (fast; maintainer)
+
+business objectives reject unowned or malformed criteria
+Source: contracts.md#contract-result-business-objectives.
+
+- LTB-1801, test-promotion-selection-status.R: business objectives reject unowned or malformed criteria (negative; contract-result-business-objectives)
+
+## LCL-1802 (fast; maintainer)
+
+feature and strategy grids build deterministic cross products
+Source: contracts.md#contract-promotion-candidate-evidence.
+
+- LTB-1802, test-promotion-candidate-evidence.R: feature and strategy grids build deterministic cross products (reference; contract-promotion-candidate-evidence)
+
+## LCL-1803 (fast; maintainer)
+
+grid filters are deliberately narrow
+Source: contracts.md#contract-promotion-candidate-evidence.
+
+- LTB-1803, test-promotion-candidate-evidence.R: grid filters are deliberately narrow (negative; contract-promotion-candidate-evidence)
+
+## LCL-1804 (fast; maintainer)
+
+grid_cross composes namespaces and handles omitted sides
+Source: contracts.md#contract-promotion-candidate-evidence.
+
+- LTB-1804, test-promotion-candidate-evidence.R: grid_cross composes namespaces and handles omitted sides (reference; contract-promotion-candidate-evidence)
+
+## LCL-1805 (fast; maintainer)
+
+named executable grids and baselines preserve explicit labels
+Source: contracts.md#contract-promotion-candidate-evidence.
+
+- LTB-1805, test-promotion-candidate-evidence.R: named executable grids and baselines preserve explicit labels (reference; contract-promotion-candidate-evidence)
+
+## LCL-1806 (fast; maintainer)
+
+executable grids feed feature params to feature resolution
+Source: contracts.md#contract-promotion-candidate-evidence.
+
+- LTB-1806, test-promotion-candidate-evidence.R: executable grids feed feature params to feature resolution (reference; contract-promotion-candidate-evidence)
+
+## LCL-1807 (review; maintainer)
+
+workers > 1 without mirai fails loudly and actionably
+Source: contracts.md#contract-execution-event-staging.
+
+- LTB-1807, test-execution-event-staging.R: workers > 1 without mirai fails loudly and actionably (negative; contract-execution-event-staging)
+
+## LCL-1808 (review; maintainer)
+
+worker setup dry runs report setup actions and missing packages
+Source: contracts.md#contract-execution-event-staging.
+
+- LTB-1808, test-execution-event-staging.R: worker setup dry runs report setup actions and missing packages (reference; contract-execution-event-staging)
+
+## LCL-1809 (fast; maintainer)
+
+rectangular strategy grids preserve row order and primitive types
+Source: contracts.md#contract-promotion-candidate-evidence.
+
+- LTB-1809, test-promotion-candidate-evidence.R: rectangular strategy grids preserve row order and primitive types (reference; contract-promotion-candidate-evidence)
+
+## LCL-1810 (fast; maintainer)
+
+rectangular strategy-grid boundaries fail before execution
+Source: contracts.md#contract-promotion-candidate-evidence.
+
+- LTB-1810, test-promotion-candidate-evidence.R: rectangular strategy-grid boundaries fail before execution (negative; contract-promotion-candidate-evidence)
+
+## LCL-1812 (heavy_protocol; maintainer)
+
+promoted runs write and read durable promotion context
+Source: contracts.md#contract-promotion-commit.
+
+- LTB-1812, test-promotion-commit.R: promoted runs write and read durable promotion context (reference; contract-promotion-commit)
+
+## LCL-1813 (heavy_protocol; maintainer)
+
+promotion context write failures warn without rolling back the run
+Source: contracts.md#contract-promotion-commit.
+
+- LTB-1813, test-promotion-commit.R: promotion context write failures warn without rolling back the run (reference; contract-promotion-commit)
+
+## LCL-1819 (review; maintainer)
+
+plans, experiments and runs disclose valuation and history assumptions with default markers; The experiment plan lists declared valuation and terminal assumptions with default markers; For an availability-aware run, print() shows the valuation horizon as 'valuation stale-mark horizon N sessions (default|declared)' on the Point in time line and a History policy line with price carry, output carry and segment limit each marked default or declared; summary() shows 'Stale-mark horizon' in the valuation evidence and a History Policy section; ledgr_experiment_plan() prints Valuation and History lines and adds history.price_carry, history.output_carry and history.segment_limit rows with default flags to its assumptions; print() of the experiment shows both beside the price basis; a dense run, experiment and plan show no history policy
+Source: contracts.md#contract-promotion-selection-status.
+
+- LTB-0180, test-promotion-selection-status.R: plans, experiments and runs disclose valuation and history assumptions with default markers (reference; contract-promotion-selection-status)
+
+## LCL-1820 (fast; maintainer)
+
+ledgr_sweep_filter preserves all candidates and criterion rows
+Source: contracts.md#contract-result-business-objectives.
+
+- LTB-1820, test-promotion-selection-status.R: ledgr_sweep_filter preserves all candidates and criterion rows (reference; contract-result-business-objectives)
+
+## LCL-1821 (fast; maintainer)
+
+ledgr_sweep_filter adapts all owned criterion evidence
+Source: contracts.md#contract-result-business-objectives.
+
+- LTB-1821, test-promotion-selection-status.R: ledgr_sweep_filter adapts all owned criterion evidence (reference; contract-result-business-objectives)
+
+## LCL-1822 (fast; maintainer)
+
+ledgr_sweep_filter fails closed on missing or mismatched evidence
+Source: contracts.md#contract-result-business-objectives.
+
+- LTB-1822, test-promotion-selection-status.R: ledgr_sweep_filter fails closed on missing or mismatched evidence (negative; contract-result-business-objectives)
+
+## LCL-1823 (fast; maintainer)
+
+sweep-filter evidence is rejected by selection surfaces
+Source: contracts.md#contract-result-business-objectives.
+
+- LTB-1823, test-promotion-selection-status.R: sweep-filter evidence is rejected by selection surfaces (negative; contract-result-business-objectives)
+
+## LCL-1824 (review; maintainer)
+
+parallel sweep constructs opening lots identically to sequential; Parallel sweep workers construct non-empty opening lot state identically to sequential execution
+Source: contracts.md#contract-execution-event-staging.
+
+- LTB-0025, test-execution-event-staging.R: parallel sweep constructs opening lots identically to sequential (reference; contract-execution-event-staging)
+
+## LCL-1825 (review; maintainer)
+
+parallel sweep preserves warning and failure row association
+Source: contracts.md#contract-execution-event-staging.
+
+- LTB-1825, test-execution-event-staging.R: parallel sweep preserves warning and failure row association (reference; contract-execution-event-staging)
+
+## LCL-1826 (review; maintainer)
+
+parallel sweep workers do not write persistent artifacts
+Source: contracts.md#contract-execution-event-staging.
+
+- LTB-1826, test-execution-event-staging.R: parallel sweep workers do not write persistent artifacts (reference; contract-execution-event-staging)
+
+## LCL-1827 (heavy_protocol; maintainer)
+
+parallel sweep rejects ambient RNG strategies
+Source: contracts.md#contract-execution-event-staging.
+
+- LTB-1827, test-execution-event-staging.R: parallel sweep rejects ambient RNG strategies (negative; contract-execution-event-staging)
+
+## LCL-1828 (fast; maintainer)
+
+parallel task interruption discards partial results
+Source: contracts.md#contract-execution-event-staging.
+
+- LTB-1828, test-execution-event-staging.R: parallel task interruption discards partial results (negative; contract-execution-event-staging)
+
+## LCL-1829 (heavy_protocol; maintainer)
+
+sweep candidates match persistent run and promoted run artifacts
+Source: contracts.md#contract-promotion-candidate-evidence.
+
+- LTB-1829, test-promotion-candidate-evidence.R: sweep candidates match persistent run and promoted run artifacts (invariant; contract-promotion-candidate-evidence)
+
+## LCL-1830 (heavy_protocol; maintainer)
+
+feature-factory sweep parity covers candidate-varying feature sets and warmup
+Source: contracts.md#contract-promotion-candidate-evidence.
+
+- LTB-1830, test-promotion-candidate-evidence.R: feature-factory sweep parity covers candidate-varying feature sets and warmup (invariant; contract-promotion-candidate-evidence)
+
+## LCL-1831 (review; maintainer)
+
+saved sweeps save, list, open, and inspect compact artifacts
+Source: contracts.md#contract-result-fills-and-sweep-restoration.
+
+- LTB-1831, test-result-fills-and-sweep-restoration.R: saved sweeps save, list, open, and inspect compact artifacts (reference; contract-result-fills-and-sweep-restoration)
+
+## LCL-1832 (review; maintainer)
+
+saved sweep validation fails before partial writes
+Source: contracts.md#contract-persistence-current-format.
+
+- LTB-1832, test-result-fills-and-sweep-restoration.R: saved sweep validation fails before partial writes (negative; contract-persistence-current-format)
+
+## LCL-1833 (review; maintainer)
+
+saved sweep open validates snapshot identity and schema compatibility
+Source: contracts.md#contract-persistence-current-format.
+
+- LTB-1833, test-result-fills-and-sweep-restoration.R: saved sweep open validates snapshot identity and schema compatibility (negative; contract-persistence-current-format)
+
+## LCL-1834 (heavy_protocol; maintainer)
+
+retained series match ordered-event reconstruction on R accounting
+Source: contracts.md#contract-result-fills-and-sweep-restoration.
+
+- LTB-1834, test-result-fills-and-sweep-restoration.R: retained series match ordered-event reconstruction on R accounting (invariant; contract-result-fills-and-sweep-restoration)
+
+## LCL-1835 (review; maintainer)
+
+reopened sweeps round-trip scalar rows, identity, and retained series
+Source: contracts.md#contract-result-fills-and-sweep-restoration.
+
+- LTB-1835, test-result-fills-and-sweep-restoration.R: reopened sweeps round-trip scalar rows, identity, and retained series (reference; contract-result-fills-and-sweep-restoration)
+
+## LCL-1836 (review; maintainer)
+
+saved sweeps fail closed on provenance risk drift
+Source: contracts.md#contract-execution-target-risk.
+
+- LTB-1836, test-result-fills-and-sweep-restoration.R: saved sweeps fail closed on provenance risk drift (negative; contract-execution-target-risk)
+
+## LCL-1838 (review; maintainer)
+
+saved sweep storage projections use canonical JSON and validate denormalized identity
+Source: contracts.md#contract-execution-target-risk.
+
+- LTB-1838, test-result-fills-and-sweep-restoration.R: saved sweep storage projections use canonical JSON and validate denormalized identity (reference; contract-execution-target-risk)
+
+## LCL-1839 (fast; maintainer)
+
+ledgr_sweep_retention constructs stable retention objects
+Source: contracts.md#contract-result-fills-and-sweep-restoration.
+
+- LTB-1839, test-result-fills-and-sweep-restoration.R: ledgr_sweep_retention constructs stable retention objects (reference; contract-result-fills-and-sweep-restoration)
+
+## LCL-1840 (heavy_protocol; maintainer)
+
+completed retention is accepted without changing scalar identity
+Source: contracts.md#contract-result-fills-and-sweep-restoration.
+
+- LTB-1840, test-result-fills-and-sweep-restoration.R: completed retention is accepted without changing scalar identity (invariant; contract-result-fills-and-sweep-restoration)
+
+## LCL-1841 (heavy_protocol; maintainer)
+
+completed retention exposes long and wide return series
+Source: contracts.md#contract-result-return-panels.
+
+- LTB-1841, test-result-fills-and-sweep-restoration.R: completed retention exposes long and wide return series (reference; contract-result-return-panels)
+
+## LCL-1842 (fast; maintainer)
+
+ledgr_return_panel constructs source-neutral return evidence
+Source: contracts.md#contract-result-return-panels.
+
+- LTB-1842, test-result-fills-and-sweep-restoration.R: ledgr_return_panel constructs source-neutral return evidence (reference; contract-result-return-panels)
+
+## LCL-1843 (fast; maintainer)
+
+ledgr_return_panel fails loudly on malformed input
+Source: contracts.md#contract-result-return-panels.
+
+- LTB-1843, test-result-fills-and-sweep-restoration.R: ledgr_return_panel fails loudly on malformed input (negative; contract-result-return-panels)
+
+## LCL-1844 (heavy_protocol; maintainer)
+
+closed-trade retention exposes deterministic minimal trade evidence
+Source: contracts.md#contract-result-fills-and-sweep-restoration.
+
+- LTB-1844, test-result-fills-and-sweep-restoration.R: closed-trade retention exposes deterministic minimal trade evidence (reference; contract-result-fills-and-sweep-restoration)
+
+## LCL-1845 (heavy_protocol; maintainer)
+
+retained return accessors fail loudly for unretained, missing, and failed candidates
+Source: contracts.md#contract-result-fills-and-sweep-restoration.
+
+- LTB-1845, test-result-fills-and-sweep-restoration.R: retained return accessors fail loudly for unretained, missing, and failed candidates (negative; contract-result-fills-and-sweep-restoration)
+
+## LCL-1846 (heavy_protocol; maintainer)
+
+retained-return panels fail closed for ragged complete grids
+Source: contracts.md#contract-result-return-panels.
+
+- LTB-1846, test-result-fills-and-sweep-restoration.R: retained-return panels fail closed for ragged complete grids (negative; contract-result-return-panels)
+
+## LCL-1847 (review; maintainer)
+
+xts retained-return projection labels external evidence when available
+Source: contracts.md#contract-result-return-panels.
+
+- LTB-1847, test-result-fills-and-sweep-restoration.R: xts retained-return projection labels external evidence when available (reference; contract-result-return-panels)
+
+## LCL-1848 (review; maintainer)
+
+return projection adapters remain optional and out of imports
+Source: contracts.md#contract-result-return-panels.
+
+- LTB-1848, test-result-fills-and-sweep-restoration.R: return projection adapters remain optional and out of imports (reference; contract-result-return-panels)
+
+## LCL-1849 (heavy_protocol; maintainer)
+
+retained returns keep final equity row with final-bar no-fill warning
+Source: contracts.md#contract-result-fills-and-sweep-restoration.
+
+- LTB-1849, test-result-fills-and-sweep-restoration.R: retained returns keep final equity row with final-bar no-fill warning (reference; contract-result-fills-and-sweep-restoration)
+
+## LCL-1850 (heavy_protocol; maintainer)
+
+wide return projections reversibly escape reserved candidate ids
+Source: contracts.md#contract-result-return-panels.
+
+- LTB-1850, test-result-fills-and-sweep-restoration.R: wide return projections reversibly escape reserved candidate ids (invariant; contract-result-return-panels)
+
+## LCL-1851 (fast; maintainer)
+
+ledgr_sweep_review ranks completed rows and separates issues
+Source: contracts.md#contract-promotion-selection-status.
+
+- LTB-1851, test-promotion-selection-status.R: ledgr_sweep_review ranks completed rows and separates issues (reference; contract-promotion-selection-status)
+
+## LCL-1852 (fast; maintainer)
+
+ledgr_temp_store returns a disposable path and clears stale files
+Source: contracts.md#contract-promotion-selection-status.
+
+- LTB-1852, test-promotion-selection-status.R: ledgr_temp_store returns a disposable path and clears stale files (reference; contract-promotion-selection-status)
+
+## LCL-1853 (heavy_protocol; maintainer)
+
+ledgr_sweep returns ordered summary rows without store writes
+Source: contracts.md#contract-execution-event-staging.
+
+- LTB-1853, test-execution-event-staging.R: ledgr_sweep returns ordered summary rows without store writes (reference; contract-execution-event-staging)
+
+## LCL-1854 (heavy_protocol; maintainer)
+
+ledgr_sweep_results has the declared column and metadata contract
+Source: contracts.md#contract-promotion-candidate-evidence.
+
+- LTB-1854, test-promotion-candidate-evidence.R: ledgr_sweep_results has the declared column and metadata contract (reference; contract-promotion-candidate-evidence)
+
+## LCL-1855 (review; maintainer)
+
+sweep, reopened and review output preserves parameter namespaces and shows a curated view; Live, reopened and review sweep output shows compact strategy and feature parameter namespaces before candidate_id without mutating candidate rows, identity or stored parameter objects
+Source: contracts.md#contract-promotion-candidate-evidence.
+
+- LTB-1855, test-promotion-candidate-evidence.R: sweep, reopened and review output preserves parameter namespaces and shows a curated view (reference; contract-promotion-candidate-evidence)
+
+## LCL-1856 (heavy_protocol; maintainer)
+
+ledgr_candidate selects by label or position and handles failures
+Source: contracts.md#contract-promotion-selection-status.
+
+- LTB-1856, test-promotion-selection-status.R: ledgr_candidate selects by label or position and handles failures (reference; contract-promotion-selection-status)
+
+## LCL-1857 (heavy_protocol; maintainer)
+
+sweep candidate key supports later durable materialization
+Source: contracts.md#contract-promotion-commit.
+
+- LTB-1857, test-promotion-commit.R: sweep candidate key supports later durable materialization (reference; contract-promotion-commit)
+
+## LCL-1858 (heavy_protocol; maintainer)
+
+ledgr_promote validates same-snapshot provenance when requested
+Source: contracts.md#contract-promotion-commit.
+
+- LTB-1858, test-promotion-commit.R: ledgr_promote validates same-snapshot provenance when requested (reference; contract-promotion-commit)
+
+## LCL-1859 (heavy_protocol; maintainer)
+
+derived execution seeds are stable across sweep invocations
+Source: contracts.md#contract-strategy-reproducibility.
+
+- LTB-1859, test-promotion-candidate-evidence.R: derived execution seeds are stable across sweep invocations (invariant; contract-strategy-reproducibility)
+
+## LCL-1860 (heavy_protocol; maintainer)
+
+ledgr_sweep captures candidate failures and stop_on_error rethrows
+Source: contracts.md#contract-execution-preflight.
+
+- LTB-1860, test-promotion-selection-status.R: ledgr_sweep captures candidate failures and stop_on_error rethrows (negative; contract-execution-preflight)
+
+## LCL-1861 (fast; maintainer)
+
+ledgr_sweep rejects Tier 3 strategies before candidate execution
+Source: contracts.md#contract-execution-preflight.
+
+- LTB-1861, test-promotion-selection-status.R: ledgr_sweep rejects Tier 3 strategies before candidate execution (negative; contract-execution-preflight)
+
+## LCL-1862 (fast; maintainer)
+
+walk-forward fold constructor validates and hashes canonical fields
+Source: contracts.md#contract-execution-walk-forward-folds.
+
+- LTB-1862, test-execution-walk-forward-folds.R: walk-forward fold constructor validates and hashes canonical fields (reference; contract-execution-walk-forward-folds)
+
+## LCL-1863 (fast; maintainer)
+
+rolling and anchored fold lists preserve full train windows
+Source: contracts.md#contract-execution-walk-forward-folds.
+
+- LTB-1863, test-execution-walk-forward-folds.R: rolling and anchored fold lists preserve full train windows (reference; contract-execution-walk-forward-folds)
+
+## LCL-1864 (heavy_protocol; maintainer)
+
+experiment windows validate pulse coverage and derive fold windows
+Source: contracts.md#contract-execution-window-start.
+
+- LTB-1864, test-execution-window-start.R: experiment windows validate pulse coverage and derive fold windows (reference; contract-execution-window-start)
+
+## LCL-1865 (fast; maintainer)
+
+walk-forward candidate identity uses canonical fields and deterministic seeds
+Source: contracts.md#contract-execution-walk-forward-folds.
+
+- LTB-1865, test-execution-walk-forward-folds.R: walk-forward candidate identity uses canonical fields and deterministic seeds (invariant; contract-execution-walk-forward-folds)
+
+## LCL-1866 (fast; maintainer)
+
+walk-forward param grid hash excludes labels and row order
+Source: contracts.md#contract-execution-walk-forward-folds.
+
+- LTB-1866, test-execution-walk-forward-folds.R: walk-forward param grid hash excludes labels and row order (invariant; contract-execution-walk-forward-folds)
+
+## LCL-1867 (fast; maintainer)
+
+walk-forward session IDs consume session-level identities
+Source: contracts.md#contract-execution-walk-forward-folds.
+
+- LTB-1867, test-execution-walk-forward-folds.R: walk-forward session IDs consume session-level identities (invariant; contract-execution-walk-forward-folds)
+
+## LCL-1868 (fast; maintainer)
+
+walk-forward experiment hash excludes separately carried identities
+Source: contracts.md#contract-execution-walk-forward-folds.
+
+- LTB-1868, test-execution-walk-forward-folds.R: walk-forward experiment hash excludes separately carried identities (invariant; contract-execution-walk-forward-folds)
+
+## LCL-1869 (review; maintainer)
+
+walk-forward orchestrates train sweeps, selected test runs, and persisted happy-path rows
+Source: contracts.md#contract-execution-walk-forward-folds.
+
+- LTB-1869, test-execution-walk-forward-folds.R: walk-forward orchestrates train sweeps, selected test runs, and persisted happy-path rows (reference; contract-execution-walk-forward-folds)
+
+## LCL-1870 (heavy_protocol; maintainer)
+
+walk-forward exposes cadence warnings through existing metric boundaries
+Source: contracts.md#contract-result-standard-metrics.
+
+- LTB-1870, test-execution-walk-forward-folds.R: walk-forward exposes cadence warnings through existing metric boundaries (reference; contract-result-standard-metrics)
+
+## LCL-1871 (review; maintainer)
+
+flat-test state is explicit and marked cold-start distorted
+Source: contracts.md#contract-execution-walk-forward-folds.
+
+- LTB-1871, test-execution-walk-forward-folds.R: flat-test state is explicit and marked cold-start distorted (reference; contract-execution-walk-forward-folds)
+
+## LCL-1872 (review; maintainer)
+
+walk-forward preserves failed train candidate score rows while selecting survivors
+Source: contracts.md#contract-execution-walk-forward-folds.
+
+- LTB-1872, test-execution-walk-forward-folds.R: walk-forward preserves failed train candidate score rows while selecting survivors (reference; contract-execution-walk-forward-folds)
+
+## LCL-1873 (review; maintainer)
+
+walk-forward persists no-selection failure evidence
+Source: contracts.md#contract-execution-walk-forward-folds.
+
+- LTB-1873, test-execution-walk-forward-folds.R: walk-forward persists no-selection failure evidence (negative; contract-execution-walk-forward-folds)
+
+## LCL-1874 (review; maintainer)
+
+walk-forward test-run failure preserves train rows and fails the session
+Source: contracts.md#contract-execution-walk-forward-folds.
+
+- LTB-1874, test-execution-walk-forward-folds.R: walk-forward test-run failure preserves train rows and fails the session (negative; contract-execution-walk-forward-folds)
+
+## LCL-1876 (heavy_protocol; maintainer)
+
+walk-forward inspection helpers reopen completed and partial sessions read-only
+Source: contracts.md#contract-execution-walk-forward-folds.
+
+- LTB-1876, test-execution-walk-forward-folds.R: walk-forward inspection helpers reopen completed and partial sessions read-only (reference; contract-execution-walk-forward-folds)
+
+## LCL-1877 (fast; maintainer)
+
+session provenance keeps the creation time of day
+Source: contracts.md#contract-execution-walk-forward-folds.
+
+- LTB-1877, test-execution-walk-forward-folds.R: session provenance keeps the creation time of day (reference; contract-execution-walk-forward-folds)
 

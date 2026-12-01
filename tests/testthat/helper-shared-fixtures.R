@@ -601,3 +601,13 @@ ledgr_test_references$sizing_notice <- list(fixture = "three_daily",
     ledgr::ledgr_experiment(snapshot, strategy, opening = ledgr::ledgr_opening(cash = 5000),
       cost_model = ledgr::ledgr_cost_zero(), portfolio_state = list(k = 0L))
   })
+
+# N5
+# One instrument on three daily bars, with opens and closes 100, 101, 102,
+# a one-unit high/low spread and volume 1000. Constructor, retention and
+# promotion witnesses use the same sealed input and separate writable copies.
+ledgr_test_fixtures$sweep_three <- list(snapshot_id = "sweep_three", bars = function() {
+  data.frame(ts_utc = as.POSIXct("2020-01-01", tz = "UTC") + 86400 * 0:2,
+    instrument_id = "AAA", open = 100:102, high = 101:103, low = 99:101,
+    close = 100:102, volume = 1000, stringsAsFactors = FALSE)
+})
