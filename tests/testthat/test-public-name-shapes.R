@@ -2,20 +2,20 @@
 # (contracts.md#contract-public-name-shapes), with qlcal kept an optional
 # dependency (contracts.md#contract-availability-fact-inspection); the history
 # result accessors and the ledgr_align_weights() bridge the name rules
-# allowlist (contracts.md#contract-context-inspection); and the refusal of an
-# object-style ledgr_state_reconstruct() call
-# (contracts.md#contract-result-reconstruction).
+# allowlist (contracts.md#contract-context-inspection); and the public
+# ledgr_state_reconstruct() wrapper, its result and its refusal of an
+# object-style call (contracts.md#contract-result-reconstruction).
 #
 # Reference: the literal export list and formals; hand-computed history
-# metadata, weights and fills on the history fixture (helper-history-fixtures.R).
+# metadata, weights and fills on the history fixture (helper-history-fixtures.R);
+# the rows a three-day, two-instrument run without events rebuilds.
 # Negative: the contracted refusal classes and the messages the old blocks
 # asserted.
 #
-# Not tested here: indicator and selection-rule family names
-# (contracts.md#contract-public-indicator-and-rule-names, the indicator and
-# selection-rule tests); the direct history matrices and their readiness
-# (test-history-api-cleanup.R); state reconstruction itself
-# (test-derived-state.R).
+# Not tested here: the behaviour behind the indicator and selection-rule names
+# (test-context-indicator-computation.R, test-walk-forward-selection.R); the
+# direct history matrices and their readiness (test-history-api-cleanup.R);
+# the derived-state rebuild with fills and fees (test-derived-state.R).
 
 testthat::test_that("the package exports exactly the locked list of public names and keeps qlcal a suggested dependency", {
   ledgr_test_claim("LCL-1500", block = "LTB-1500", rule = "contract-public-name-shapes", kind = "reference")
@@ -220,7 +220,8 @@ testthat::test_that("the package exports exactly the locked list of public names
 # The history fixture's capture run and a second durable run, so review.
 # ledgr-test-profile: review
 testthat::test_that("history results expose their requirements, align solver weights by name and share one readiness decision", {
-  ledgr_test_claim("LCL-0397", block = "LTB-0407", rule = "contract-context-inspection", kind = "reference")
+  ledgr_test_claim("LCL-0397", block = "LTB-0407", rule = "contract-context-inspection", kind = "reference",
+                   faults = c("batch_fault", "clean_rule_ignores_marks", "context_lost_at_growth", "cost_columns_short", "drop_hold", "fault_before_append", "fill_price_ulp", "reused_lookup", "sizing_rows_after_decisions", "targets_wrong_refusal", "worker_capacity_lowered"))
   captured <- ws42_capture_run(reader = function(ctx) {
     list(
       fast = ledgr_history_frame(ctx, feature = "fast", lookback = 2L,
@@ -411,7 +412,8 @@ testthat::test_that("history results expose their requirements, align solver wei
 # A durable run to obtain a handle, so review.
 # ledgr-test-profile: review
 testthat::test_that("ledgr_state_reconstruct refuses a backtest object or a missing connection and names the supported call", {
-  ledgr_test_claim("LCL-1501", block = "LTB-1501", rule = "contract-result-reconstruction", kind = "negative")
+  ledgr_test_claim("LCL-1501", block = "LTB-1501", rule = "contract-result-reconstruction", kind = "negative",
+                   faults = c("batch_fault", "drop_hold", "fault_before_append", "sizing_skip_recorded", "targets_wrong_refusal"))
   db_path <- tempfile(fileext = ".duckdb")
   on.exit(unlink(db_path), add = TRUE)
 
@@ -445,4 +447,62 @@ testthat::test_that("ledgr_state_reconstruct refuses a backtest object or a miss
     "Use ledgr_state_reconstruct\\(run_id, con\\)",
     class = "ledgr_invalid_con"
   )
+})
+
+# Kept while the maintainer settles whether test-derived-state.R covers the public wrapper; review, as the disposition kept it.
+# ledgr-test-profile: review
+testthat::test_that("ledgr_state_reconstruct rebuilds positions, cash, pnl and the persisted equity curve of a run with no events", {
+  ledgr_test_claim("LCL-0072", block = "LTB-0072", rule = "contract-result-reconstruction", kind = "reference")
+  con <- DBI::dbConnect(duckdb::duckdb(), dbdir = ":memory:")
+  on.exit(DBI::dbDisconnect(con, shutdown = TRUE), add = TRUE)
+
+  ledgr_create_schema(con)
+
+  cfg <- list(
+    db_path = ":memory:",
+    engine = list(seed = 1L, tz = "UTC"),
+    universe = list(instrument_ids = c("AAA", "BBB")),
+    backtest = list(
+      start_ts_utc = "2020-01-01T00:00:00Z",
+      end_ts_utc = "2020-01-03T00:00:00Z",
+      pulse = "EOD",
+      initial_cash = 1000
+    ),
+    fill_model = list(type = "next_open", spread_bps = 0, commission_fixed = 0),
+    strategy = list(id = "hold_zero")
+  )
+  cfg <- ledgr_test_modernize_config(cfg)
+
+  DBI::dbExecute(
+    con,
+    "
+    INSERT INTO runs (run_id, created_at_utc, engine_version, config_json, config_hash, status, error_msg)
+    VALUES ('run-1', TIMESTAMP '2020-01-01 00:00:00', '0.1.0', ?, 'x', 'CREATED', NULL)
+    ",
+    params = list(canonical_json(cfg))
+  )
+
+  DBI::dbExecute(con, "INSERT INTO instruments (instrument_id) VALUES ('AAA'), ('BBB')")
+  DBI::dbExecute(
+    con,
+    "
+    INSERT INTO bars (instrument_id, ts_utc, open, high, low, close, volume)
+    VALUES
+      ('AAA', TIMESTAMP '2020-01-01 00:00:00', 1, 1, 1, 1, 100),
+      ('AAA', TIMESTAMP '2020-01-02 00:00:00', 1, 1, 1, 1, 100),
+      ('AAA', TIMESTAMP '2020-01-03 00:00:00', 1, 1, 1, 1, 100),
+      ('BBB', TIMESTAMP '2020-01-01 00:00:00', 2, 2, 2, 2, 100),
+      ('BBB', TIMESTAMP '2020-01-02 00:00:00', 2, 2, 2, 2, 100),
+      ('BBB', TIMESTAMP '2020-01-03 00:00:00', 2, 2, 2, 2, 100)
+    "
+  )
+
+  out <- ledgr_state_reconstruct("run-1", con)
+  testthat::expect_true(is.list(out))
+  testthat::expect_true(all(c("positions", "cash", "pnl", "equity_curve") %in% names(out)))
+  testthat::expect_equal(nrow(out$equity_curve), 3)
+  testthat::expect_equal(nrow(out$positions), 2)
+
+  eq_rows <- DBI::dbGetQuery(con, "SELECT COUNT(*) AS n FROM equity_curve WHERE run_id = 'run-1'")$n[[1]]
+  testthat::expect_equal(eq_rows, 3)
 })

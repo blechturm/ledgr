@@ -13,9 +13,11 @@
 # run labels, archives, tags and refusals of run_open
 # (test-persistence-run-lifecycle.R).
 
+# Two durable runs and a snapshot reopened with verification, so review.
 # ledgr-test-profile: review
 testthat::test_that("a closed durable handle stays a read-only locator that a new session reopens without running anything", {
-  ledgr_test_claim("LCL-0012", block = "LTB-0012", rule = "contract-persistence-durability", kind = "invariant")
+  ledgr_test_claim("LCL-0012", block = "LTB-0012", rule = "contract-persistence-durability", kind = "invariant",
+                   faults = c("batch_fault", "cost_columns_short", "drop_hold", "fault_before_append", "fill_price_ulp", "sizing_skip_recorded", "targets_wrong_refusal"))
   db_path <- tempfile(fileext = ".duckdb")
   on.exit(unlink(db_path), add = TRUE)
 
@@ -154,9 +156,11 @@ testthat::test_that("a closed durable handle stays a read-only locator that a ne
   testthat::expect_identical(ledgr_run_info(reopened_snapshot, "result-access-second")$status, "DONE")
 })
 
+# A durable run with a feature, read through summary, results and metrics; review, as the disposition kept it.
 # ledgr-test-profile: review
 testthat::test_that("summary reports a warmup the data cannot reach and changes no result, metric or run row", {
-  ledgr_test_claim("LCL-1518", block = "LTB-1518", rule = "contract-result-read-surfaces", kind = "reference")
+  ledgr_test_claim("LCL-1518", block = "LTB-1518", rule = "contract-result-read-surfaces", kind = "reference",
+                   faults = c("batch_fault", "drop_hold", "fault_before_append", "sizing_skip_recorded", "targets_wrong_refusal"))
   db_path <- tempfile(fileext = ".duckdb")
   on.exit(unlink(db_path), add = TRUE)
 
@@ -232,7 +236,10 @@ testthat::test_that("summary reports a warmup the data cannot reach and changes 
   broken_diagnostic_bt <- bt
   broken_diagnostic_bt$config$backtest$start_ts_utc <- "not-a-timestamp"
   testthat::expect_error(utils::capture.output(summary(broken_diagnostic_bt)), NA)
+})
 
+testthat::test_that("warmup diagnostics match each instrument with its own bar count", {
+  ledgr_test_claim("LCL-1530", block = "LTB-1530", rule = "contract-result-read-surfaces", kind = "reference")
   # Each instrument is matched with its own sample: of two features, only
   # sma_20 on AAA (10 bars) misses its warmup; BBB's 25 bars cover both.
   feature_contracts <- tibble::tibble(

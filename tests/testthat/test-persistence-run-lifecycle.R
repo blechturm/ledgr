@@ -13,9 +13,11 @@
 # entries (test-persistence-current-format.R); run info and telemetry
 # (test-persistence-telemetry-and-recovery.R).
 
+# A durable run whose status is rewritten twice; review, as the disposition kept it.
 # ledgr-test-profile: review
 testthat::test_that("ledgr_run_label sets and clears a label on runs of any status without changing identity", {
-  ledgr_test_claim("LCL-1519", block = "LTB-1519", rule = "contract-persistence-run-lifecycle", kind = "invariant")
+  ledgr_test_claim("LCL-1519", block = "LTB-1519", rule = "contract-persistence-run-lifecycle", kind = "invariant",
+                   faults = c("batch_fault", "cost_columns_short", "drop_hold", "fault_before_append", "fill_price_ulp", "sizing_skip_recorded", "targets_wrong_refusal"))
   db_path <- tempfile(fileext = ".duckdb")
   on.exit(unlink(db_path), add = TRUE)
 
@@ -79,9 +81,11 @@ testthat::test_that("ledgr_run_label sets and clears a label on runs of any stat
   testthat::expect_identical(running_archive$archive_reason, "stale running test")
 })
 
+# Two durable runs, so review.
 # ledgr-test-profile: review
 testthat::test_that("the run list shows every run with its completion projection, and an idempotent archive hides a run without changing identity", {
-  ledgr_test_claim("LCL-1520", block = "LTB-1520", rule = "contract-persistence-run-lifecycle", kind = "invariant")
+  ledgr_test_claim("LCL-1520", block = "LTB-1520", rule = "contract-persistence-run-lifecycle", kind = "invariant",
+                   faults = c("batch_fault", "drop_hold", "fault_before_append", "sizing_skip_recorded", "targets_wrong_refusal"))
   db_path <- tempfile(fileext = ".duckdb")
   on.exit(unlink(db_path), add = TRUE)
 
@@ -177,9 +181,11 @@ testthat::test_that("the run list shows every run with its completion projection
   )
 })
 
+# A durable run reopened before and after its status changes; review, as the disposition kept it.
 # ledgr-test-profile: review
 testthat::test_that("ledgr_run_open refuses a failed run and opens an archived completed run", {
-  ledgr_test_claim("LCL-1521", block = "LTB-1521", rule = "contract-persistence-run-lifecycle", kind = "negative")
+  ledgr_test_claim("LCL-1521", block = "LTB-1521", rule = "contract-persistence-run-lifecycle", kind = "negative",
+                   faults = c("batch_fault", "drop_hold", "fault_before_append", "sizing_skip_recorded", "targets_wrong_refusal"))
   db_path <- tempfile(fileext = ".duckdb")
   on.exit(unlink(db_path), add = TRUE)
 
@@ -217,9 +223,11 @@ testthat::test_that("ledgr_run_open refuses a failed run and opens an archived c
   testthat::expect_identical(info$error_msg, "bad params")
 })
 
+# A durable run tagged and untagged through every reader; review, as the disposition kept it.
 # ledgr-test-profile: review
 testthat::test_that("run tags are trimmed, deduplicated, character-typed metadata that leaves identity unchanged", {
-  ledgr_test_claim("LCL-1522", block = "LTB-1522", rule = "contract-persistence-run-lifecycle", kind = "invariant")
+  ledgr_test_claim("LCL-1522", block = "LTB-1522", rule = "contract-persistence-run-lifecycle", kind = "invariant",
+                   faults = c("batch_fault", "cost_columns_short", "drop_hold", "fault_before_append", "fill_price_ulp", "sizing_skip_recorded", "targets_wrong_refusal"))
   db_path <- tempfile(fileext = ".duckdb")
   on.exit(unlink(db_path), add = TRUE)
 
@@ -312,9 +320,11 @@ testthat::test_that("run tags are trimmed, deduplicated, character-typed metadat
   testthat::expect_identical(nrow(ledgr_run_tags(snapshot, "tagged-run")), 0L)
 })
 
+# A durable run to tag; review, as the disposition kept it.
 # ledgr-test-profile: review
 testthat::test_that("run tag calls refuse empty or comma-bearing tags, an empty untag and a missing run", {
-  ledgr_test_claim("LCL-1523", block = "LTB-1523", rule = "contract-persistence-run-lifecycle", kind = "negative")
+  ledgr_test_claim("LCL-1523", block = "LTB-1523", rule = "contract-persistence-run-lifecycle", kind = "negative",
+                   faults = c("batch_fault", "drop_hold", "fault_before_append", "sizing_skip_recorded", "targets_wrong_refusal"))
   db_path <- tempfile(fileext = ".duckdb")
   on.exit(unlink(db_path), add = TRUE)
 
@@ -367,4 +377,36 @@ testthat::test_that("experiment-store APIs refuse a db_path where a snapshot is 
     "ledgr_snapshot_open",
     class = "ledgr_snapshot_required"
   )
+})
+
+testthat::test_that("the run list and run info carry tags as character whether or not a run is tagged", {
+  ledgr_test_claim("LCL-0134", block = "LTB-0134", rule = "contract-persistence-run-discovery", kind = "reference",
+                   faults = c("batch_fault", "cost_columns_short", "drop_hold", "fault_before_append", "fill_price_ulp", "sizing_skip_recorded", "targets_wrong_refusal"))
+  db_path <- tempfile(fileext = ".duckdb")
+  on.exit(unlink(db_path), add = TRUE)
+  strategy <- function(ctx, params) {
+    targets <- ctx$flat()
+    targets["TEST_A"] <- 1
+    targets
+  }
+  bt <- ledgr_test_run(
+    data = ledgr_test_compact_bars(),
+    strategy = strategy,
+    start = "2020-01-01",
+    end = "2020-01-05",
+    db_path = db_path,
+    run_id = "tags-type",
+    cost_model = ledgr_cost_zero()
+  )
+  close(bt)
+  snapshot <- ledgr_test_snapshot_for_run(db_path, bt)
+  on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
+
+  testthat::expect_type(ledgr_run_list(snapshot)$tags, "character")
+  testthat::expect_type(ledgr_run_info(snapshot, "tags-type")$tags, "character")
+
+  ledgr_run_tag(snapshot, "tags-type", "baseline")
+  testthat::expect_type(ledgr_run_list(snapshot)$tags, "character")
+  testthat::expect_identical(ledgr_run_list(snapshot)$tags, "baseline")
+  testthat::expect_identical(ledgr_run_info(snapshot, "tags-type")$tags, "baseline")
 })

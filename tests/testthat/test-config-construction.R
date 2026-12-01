@@ -102,6 +102,7 @@ testthat::test_that("ledgr_experiment refuses an unsealed snapshot", {
   )
 })
 
+# Seven refusals on their own sealed snapshot; heavy protocol, as the disposition kept it.
 # ledgr-test-profile: heavy_protocol
 testthat::test_that("ledgr_experiment refuses a malformed strategy, universe, feature set or opening", {
   ledgr_test_claim("LCL-1505", block = "LTB-1505", rule = "contract-config-construction", kind = "negative")

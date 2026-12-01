@@ -14,7 +14,8 @@
 # (test-persistence-durability.R).
 
 testthat::test_that("public calls open the store once, plus once per committed run, and leave no connection open", {
-  ledgr_test_claim("LCL-0131", block = "LTB-0131", rule = "contract-persistence-connections", kind = "reference")
+  ledgr_test_claim("LCL-0131", block = "LTB-0131", rule = "contract-persistence-connections", kind = "reference",
+                   faults = c("batch_fault", "drop_hold", "fault_before_append", "sizing_skip_recorded", "targets_wrong_refusal"))
   # Prime the process-wide schema oracle before counting file-store opens. Its
   # one in-memory DuckDB connection is package setup, not a user store open.
   ledgr:::ledgr_current_schema_catalogue()
@@ -83,9 +84,11 @@ testthat::test_that("public calls open the store once, plus once per committed r
   testthat::expect_false(DBI::dbIsValid(held_store))
 })
 
+# Sweeps, a walk-forward, promotion and interactive contexts on two stores, so review.
 # ledgr-test-profile: review
 testthat::test_that("composite and interactive calls open the store once per read or commit and leave none open", {
-  ledgr_test_claim("LCL-0239", block = "LTB-0241", rule = "contract-persistence-connections", kind = "reference")
+  ledgr_test_claim("LCL-0239", block = "LTB-0241", rule = "contract-persistence-connections", kind = "reference",
+                   faults = c("batch_fault", "control_unrelated", "cost_columns_short", "drop_hold", "fault_before_append", "sizing_skip_recorded", "targets_wrong_refusal"))
   ledgr:::ledgr_current_schema_catalogue()
   connections <- new.env(parent = emptyenv())
   connections$all <- list()
@@ -198,7 +201,8 @@ testthat::test_that("composite and interactive calls open the store once per rea
 # Two durable runs on a user-held store, so review (the fast-lane budget).
 # ledgr-test-profile: review
 testthat::test_that("ledgr opens a store the user holds open with their own DuckDB connection", {
-  ledgr_test_claim("LCL-0132", block = "LTB-0132", rule = "contract-persistence-connections", kind = "invariant")
+  ledgr_test_claim("LCL-0132", block = "LTB-0132", rule = "contract-persistence-connections", kind = "invariant",
+                   faults = c("batch_fault", "drop_hold", "fault_before_append", "sizing_skip_recorded", "targets_wrong_refusal"))
   bars <- data.frame(
     ts_utc = rep(as.POSIXct(paste(as.Date("2026-02-02") + 0:3, "16:00:00"), tz = "UTC"), each = 2L),
     instrument_id = rep(c("AAA", "BBB"), 4L),
@@ -282,9 +286,11 @@ testthat::test_that("ledgr opens a store the user holds open with their own Duck
   testthat::expect_false(file.exists(unrelated))
 })
 
+# A durable run and four metadata writes read back on a new connection; heavy protocol, as the disposition kept it.
 # ledgr-test-profile: heavy_protocol
 testthat::test_that("a completed run, its ledger and equity rows and its label, archive and tags are visible from a fresh connection", {
-  ledgr_test_claim("LCL-1517", block = "LTB-1517", rule = "contract-persistence-connections", kind = "invariant")
+  ledgr_test_claim("LCL-1517", block = "LTB-1517", rule = "contract-persistence-connections", kind = "invariant",
+                   faults = c("batch_fault", "cost_columns_short", "drop_hold", "fault_before_append", "sizing_skip_recorded", "targets_wrong_refusal"))
   db_path <- tempfile(fileext = ".duckdb")
   on.exit(unlink(db_path), add = TRUE)
 
