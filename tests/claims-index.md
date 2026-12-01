@@ -167,7 +167,7 @@ Source: Equity-settlement synthesis section 6, gate case 9.
 ## LCL-0061 (fast; maintainer)
 
 ctx$tradable reports the current strategy-sizing axis
-Source: Cut 9 LDG-2826.
+Source: contracts.md#contract-context-pulse-data.
 
 - LTB-0061, test-fold-context.R: ctx$buyable is eligibility and not a price plane (reference; contract-context-pulse-data)
 
@@ -209,14 +209,14 @@ Source: Cut 12 LDG-2845.
 ## LCL-0073 (review; maintainer)
 
 Strict expected-session feature identity survives every execution route
-Source: Cut 10 LDG-2834.
+Source: contracts.md#contract-context-feature-resolution.
 
 - LTB-0073, test-fold-preparation.R: strict feature matrices survive every execution route (reference; contract-context-feature-resolution)
 
 ## LCL-0074 (review; maintainer)
 
 Built-in, public TTR and custom bounded SMA agree on every route, and the published support matrix matches each form's executable history class
-Source: Cut 10 LDG-2835.
+Source: contracts.md#contract-context-feature-resolution.
 
 - LTB-0074, test-fold-preparation.R: public TTR SMA shares the strict-window contract (reference; contract-context-feature-resolution)
 
@@ -258,28 +258,28 @@ Source: Cut 14 LDG-2865.
 ## LCL-0084 (fast; maintainer)
 
 The strategy context has one position read surface and candidate rules use the rule family
-Source: Cut 13 LDG-2851.
+Source: contracts.md#contract-context-pulse-data.
 
 - LTB-0084, test-pulse-context-accessors.R: retired context names stay absent and rule hashes stay stable (reference; contract-context-pulse-data)
 
 ## LCL-0085 (fast; maintainer)
 
 Context-first strategy entrances align once to the decision axis and apply eligibility over the whole axis
-Source: Cut 13 LDG-2852.
+Source: contracts.md#contract-strategy-decision-axis.
 
 - LTB-0085, test-strategy-context-entrances.R: context entrances bind alignment and eligibility over the axis (invariant; contract-strategy-decision-axis)
 
 ## LCL-0088 (fast; maintainer)
 
 Exact zero weights on eligible instruments do not require a sizing close
-Source: Cut 13 LDG-2854.
+Source: contracts.md#contract-strategy-outputs.
 
 - LTB-0088, test-strategy-context-entrances.R: explicit zero weights never require sizing prices (reference; contract-strategy-outputs)
 
 ## LCL-0090 (fast; maintainer)
 
 Empty axis, empty membership and explicit empty selection remain distinct helper states
-Source: Cut 13 LDG-2853.
+Source: contracts.md#contract-strategy-outputs.
 
 - LTB-0090, test-strategy-context-entrances.R: empty helper domains keep their distinct meanings (reference; contract-strategy-outputs)
 
@@ -293,30 +293,23 @@ Source: Cut 15 LDG-2866; rewritten by Cut 16 LDG-3066 under historical projectio
 ## LCL-0094 (fast; maintainer)
 
 Interactive pulse snapshots reproduce dense fold cash, holdings, valuation, sizing and previous state
-Source: Cut 16 LDG-2868.
+Source: contracts.md#contract-context-inspection.
 
 - LTB-0094, test-pulse-context-accessors.R: pulse snapshots match fold state and valuation (reference; contract-context-inspection)
 
 ## LCL-0097 (fast; maintainer)
 
 Target rebalancing preserves named positions and sizes only residual capital
-Source: Cut 16 LDG-2872.
+Source: contracts.md#contract-strategy-outputs.
 
 - LTB-0097, test-strategy-context-entrances.R: rebalance reserves explicitly kept positions (reference; contract-strategy-outputs)
 
 ## LCL-0098 (fast; maintainer)
 
 Missing decisions on eligible instruments require an explicit context-selection policy
-Source: Cut 16 LDG-2873.
+Source: contracts.md#contract-strategy-outputs.
 
 - LTB-0098, test-strategy-context-entrances.R: missing selection decisions require an explicit policy (reference; contract-strategy-outputs)
-
-## LCL-0104 (fast; maintainer)
-
-Pulse inspection and a run use the same fn-only feature preparation
-Source: Cut 17 LDG-2876 correction.
-
-- LTB-0104, test-fold-context.R: fn-only pulse features use the run preparation (negative; contract-context-pulse-data)
 
 ## LCL-0105 (fast; maintainer)
 
@@ -384,28 +377,28 @@ Source: Cut 20 LDG-2894.
 ## LCL-0121 (fast; maintainer)
 
 Selections, rankings and target helpers apply eligibility and keep ineligible holdings
-Source: Cut 22 LDG-2912.
+Source: contracts.md#contract-strategy-decision-axis.
 
 - LTB-0121, test-strategy-context-entrances.R: selections, rankings and target helpers apply eligibility (invariant; contract-strategy-decision-axis)
 
 ## LCL-0122 (fast; maintainer)
 
 The signal wrapper maps eligible instruments, holds ineligible ones and accepts an empty axis
-Source: Cut 22 LDG-2909.
+Source: contracts.md#contract-strategy-decision-axis.
 
 - LTB-0122, test-strategy-context-entrances.R: the signal wrapper maps eligible instruments and holds the rest (invariant; contract-strategy-decision-axis)
 
 ## LCL-0123 (fast; maintainer)
 
 The context warmup form checks eligible instruments only and passes when none is eligible
-Source: Cut 22 LDG-2910.
+Source: contracts.md#contract-strategy-decision-axis.
 
 - LTB-0123, test-strategy-context-entrances.R: the context warmup form checks eligible instruments only (reference; contract-strategy-decision-axis)
 
 ## LCL-0124 (fast; maintainer)
 
 A missing or malformed eligibility plane fails closed in every context helper
-Source: Cut 22 Workstream 30 close review.
+Source: contracts.md#contract-strategy-decision-axis.
 
 - LTB-0124, test-strategy-context-entrances.R: a malformed eligibility plane fails closed in every helper (reference; contract-strategy-decision-axis)
 
@@ -796,8 +789,8 @@ Source: Cut 14 LDG-3027.
 
 ## LCL-0262 (fast; maintainer)
 
-Stored execution records admit only the current identity, policy, sweep, retention, provenance, timing and snapshot-hash rules: validation and resume require the current integer identity rule (6 after Cut 28), causal-history identity and data.snapshot_hash, reopen requires explicit risk and corporate-action identities, missing telemetry is typed and flagged, and missing strategy provenance has its own refusal; Removed fill_model and as_tibble(type =) calls are ordinary unsupported calls, retention accepts only its current schema, metrics require an explicit kernel, and the three compatibility conditions no longer exist
-Source: Cut 14 LDG-3028; pre-CRAN legacy-removal synthesis.
+Stored record validation requires the current integer identity and causal history with a snapshot hash, rerun rejects a persisted older identity, reopening requires risk and corporate-action identities, telemetry absence is typed and flagged, missing strategy provenance refuses, and retention refuses its earlier schema
+Source: contracts.md#contract-execution-identity.
 
 - LTB-0264, test-current-records.R: stored record readers are current-only (reference; contract-execution-identity)
 
@@ -909,7 +902,7 @@ Source: Cut 14 LDG-3034.
 ## LCL-0274 (review; maintainer)
 
 Registered TTR catalogue rows compute once per segment with the package constructor's functions: a definition claiming a catalogue identity cannot execute replaced bodies, environments or shadowed symbols, TTR-labelled custom definitions are refuted, the outputs of one multi-output call share one TTR call per segment, and runtime and sweep share one production path and availability engine identity
-Source: Cut 15 LDG-3051.
+Source: contracts.md#contract-context-indicator-computation.
 
 - LTB-0276, test-fold-preparation.R: strict TTR cleanup is exact and provenance-bounded (negative; contract-context-indicator-computation)
 
@@ -944,98 +937,98 @@ Source: Cut 15 LDG-3053/LDG-3054; Workstream 38 close-review correction F2.
 ## LCL-0282 (review; maintainer)
 
 Date-backed facts and public history boundaries resolve through exactly one declared venue session while retaining civil-date, zone, venue and calendar evidence
-Source: Cut 16 LDG-3057; historical projection synthesis v12 Sections 3-4.
+Source: contracts.md#contract-snapshot-point-in-time-facts.
 
-- LTB-0284, test-fold-preparation.R: civil fact dates retain venue resolution evidence (reference; contract-context-pulse-data)
+- LTB-0284, test-fold-preparation.R: civil fact dates retain venue resolution evidence (reference; contract-snapshot-point-in-time-facts)
 
 ## LCL-0283 (review; maintainer)
 
 Trading-status corrections validate one acyclic coverage graph and apply transitive supersession before precedence
-Source: Cut 16 LDG-3057; historical projection synthesis v12 Section 4.
+Source: contracts.md#contract-snapshot-point-in-time-facts.
 
-- LTB-0285, test-fold-preparation.R: correction chains have one graph policy (reference; contract-context-pulse-data)
+- LTB-0285, test-fold-preparation.R: correction chains have one graph policy (reference; contract-snapshot-point-in-time-facts)
 
 ## LCL-0284 (review; maintainer)
 
 Corporate-action facts use event time as assumed knowledge, retain clockless facts as audit-only and refuse knowledge without an event clock only when knowable
-Source: Cut 16 LDG-3057; historical projection synthesis v12 Section 4.
+Source: contracts.md#contract-snapshot-point-in-time-facts.
 
-- LTB-0286, test-fold-preparation.R: corporate-action clocks distinguish three cases (invariant; contract-context-pulse-data)
+- LTB-0286, test-fold-preparation.R: corporate-action clocks distinguish three cases (invariant; contract-snapshot-point-in-time-facts)
 
-## LCL-0285 (review; maintainer)
+## LCL-0285 (fast; maintainer)
 
 The canonical history policy has independent carry stages, participates in current config identity and is never inferred from NULL at an internal boundary
-Source: Cut 16 LDG-3058; historical projection synthesis v12 Sections 5-8.
+Source: contracts.md#contract-execution-identity.
 
 - LTB-0287, test-current-records.R: history policy is canonical identity input (reference; contract-execution-identity)
 
 ## LCL-0286 (review; maintainer)
 
 Effective and knowledge clocks remain distinct through prepared availability resolution
-Source: Cut 16 LDG-3057; historical projection synthesis v12 Sections 2 and 4.
+Source: contracts.md#contract-snapshot-point-in-time-facts.
 
-- LTB-0288, test-fold-preparation.R: effective and knowledge clocks remain distinct (invariant; contract-context-pulse-data)
+- LTB-0288, test-fold-preparation.R: effective and knowledge clocks remain distinct (invariant; contract-snapshot-point-in-time-facts)
 
 ## LCL-0289 (review; maintainer)
 
 History treatment separates expectedness, raw missingness, bounded field-local input carry, output carry, calculation validity, readiness and estimator admission, and Date-valued corporate-action events resolve to an executable close distinct from open-time knowledge
-Source: Cut 16 LDG-3060; historical projection synthesis v12 Sections 5 and 8.
+Source: contracts.md#contract-context-pulse-data.
 
 - LTB-0292, test-fold-preparation.R: history treatment is causal, bounded and disclosed (reference; contract-context-pulse-data)
 
 ## LCL-0290 (review; maintainer)
 
 Availability workers stage one immutable history invariant under an owner-scoped descriptor key, send only candidate-varying task payloads and stop their backend after success or worker failure
-Source: Cut 16 LDG-3061; historical projection synthesis v12 Sections 2 and 9.
+Source: contracts.md#contract-execution-event-staging.
 
-- LTB-0294, test-fold-preparation.R: staged history identity is exact and tasks are lean (negative; contract-context-pulse-data)
+- LTB-0294, test-fold-preparation.R: staged history identity is exact and tasks are lean (negative; contract-execution-event-staging)
 
 ## LCL-0292 (review; maintainer)
 
-ledgr_history_frame() returns one fresh cutoff-exact ledgr_history result for one bar field or alias-first feature with explicit full or finite lookback, admissible, decision-axis or explicit selection, finite-observation admission, compact wide or diagnostic long layout, the LDG-3060 evidence vocabulary on long requests, used_before_window and bound empty shapes; the matrix adapter keeps time and instrument provenance; late-known facts change only later reads
-Source: Cut 16 LDG-3062; historical projection synthesis v12 Sections 3, 4, 5 and 10 item 2.
+ledgr_history_frame() returns one fresh cutoff-exact ledgr_history result for one bar field or alias-first feature with explicit full or finite lookback, admissible, decision-axis or explicit selection, finite-observation admission, compact wide or diagnostic long layout, the evidence vocabulary on long requests, used_before_window and bound empty shapes; the matrix adapter keeps time and instrument provenance; late-known facts change only later reads
+Source: contracts.md#contract-context-pulse-data.
 
 - LTB-0297, test-fold-preparation.R: history frame, matrix and scalar reads agree with fixture arithmetic (reference; contract-context-pulse-data)
 
 ## LCL-0293 (review; maintainer)
 
 History requests record their finite-observation and included-instrument requirements, ledgr_passed_warmup() returns the recorded panel result without rescanning values, and estimation exclusion creates no target, position, fill, durable artifact or snapshot row
-Source: Cut 16 LDG-3062; historical projection synthesis v12 Section 3.
+Source: contracts.md#contract-context-pulse-data.
 
 - LTB-0299, test-fold-preparation.R: recorded readiness and estimation exclusion create no execution intent (negative; contract-context-pulse-data)
 
 ## LCL-0295 (review; maintainer)
 
-Availability explicit precompute runs through the shared substrate and is reused only on its exact causal axis, cutoff, policy, snapshot and feature identity; stale payloads refuse before any candidate runs; repeated, earlier and reordered requests are pure; and mutated returned results change no later read, pulse or candidate
-Source: Cut 16 LDG-3063; historical projection synthesis v12 Section 10 item 16.
+Explicit precompute is reused only for its causal axis, cutoff, policy, snapshot and feature identity; changed or missing history identity refuses before the strategy callback; repeated preparation and mutated returned reads leave later reads unchanged
+Source: contracts.md#contract-context-pulse-data.
 
 - LTB-0301, test-fold-preparation.R: explicit precompute is reused only on its exact causal identity (negative; contract-context-pulse-data)
 
 ## LCL-0296 (review; maintainer)
 
-Experiment-derived pulse inspection runs P1 and P2 only, writes no durable row, gives the context no experiment or policy, is called by no package code besides ledgr_pulse_snapshot() and by no documented strategy body, and is refused for dense experiments while the snapshot-and-universe form keeps its dense behavior without history
-Source: Cut 16 LDG-3063; historical projection synthesis v12 Section 8; Cut 16 decision 10.
+Experiment-derived pulse inspection runs P1 and P2 only, writes no durable row, gives the context no experiment or policy, and provides history for experiments while snapshot-and-universe inspection has no history
+Source: contracts.md#contract-context-inspection.
 
-- LTB-0302, test-fold-preparation.R: pulse inspection is external, P1/P2-only and gated to availability (reference; contract-context-inspection)
+- LTB-0302, test-fold-preparation.R: pulse inspection stops at P2 and preserves persistent rows (reference; contract-context-inspection)
 
 ## LCL-0297 (review; maintainer)
 
 Under carry_test_state an availability walk-forward is one economic chain: each non-final test run executes its last decision at the next session open, and the next window opens from post-fill cash, positions, FIFO lots, every corporate-action row bound but settled later (cash entitlements, dispositions and quantity effects, including rows known only in a later window) and frozen holdings; the chain equals one run on fills, corporate-action postings and dispositions, refusal stops, marks, equity, availability planes and decision diagnostics, ledger reconstruction agrees, and standalone and flat windows keep the terminal rule
-Source: Cut 16 LDG-3064; historical projection synthesis v12 Sections 2 and 8; Cut 16 decision 8.
+Source: contracts.md#contract-execution-walk-forward-folds.
 
-- LTB-0303, test-fold-preparation.R: carry_test_state windows are one economic chain equal to one run (reference; contract-context-pulse-data)
+- LTB-0303, test-fold-preparation.R: carry_test_state windows are one economic chain equal to one run (reference; contract-execution-walk-forward-folds)
 
 ## LCL-0298 (review; maintainer)
 
 Runs, sweeps, explicit precompute, promotion, run and sweep windows and pulse inspection retain data-start feature and mark values while scoring from their own start; promoted availability pins the stale mark's age and source, ledger reconstruction pins the same equity value, walk-forward pins feature history, and one substrate serves a walk-forward session
-Source: Cut 16 LDG-3064; historical projection synthesis v12 Section 2.
+Source: contracts.md#contract-context-pulse-data.
 
-- LTB-0304, test-fold-preparation.R: scoring starts retain data-start feature and mark values (negative; contract-context-pulse-data)
+- LTB-0304, test-fold-preparation.R: scoring starts retain data-start feature and mark values (reference; contract-context-pulse-data)
 
 ## LCL-0299 (review; maintainer)
 
 Rolling and anchored calendar-month folds anchored on 2019-12-31 derive every boundary from the anchor and clamp to month end, with no day drift and no pulse gap across twelve folds
-Source: Cut 16 LDG-3064; historical projection synthesis v12 Section 8 and Section 10 item 11.
+Source: contracts.md#contract-execution-walk-forward-folds.
 
 - LTB-0305, test-history-continuity.R: calendar-month folds derive every boundary from the anchor (reference; contract-execution-walk-forward-folds)
 
@@ -1113,44 +1106,44 @@ Source: WS43 close review 43 F4; Cut 16 decision (20); WS41 sticky terminal barr
 ## LCL-0313 (review; maintainer)
 
 A custom indicator whose id matches a built-in pattern (sma_<n>, return_1) runs its own function in dense and availability-aware public runs and is never replaced by the built-in; the built-ins under the same ids still compute their own values; in a default session and in either call order (built-in and custom sma_3), with runs, sweeps and two-worker sweeps never writing the session indicator registry and an explicit user registration of sma_200 left unchanged by a run; two different definitions under one id in one experiment refuse; a stored fingerprint matching neither the built-in nor a resolvable indicator refuses with ledgr_run_hash_mismatch, and a reopened config without the carried indicators whose stored fingerprint differs from the registered definition refuses with ledgr_run_hash_mismatch
-Source: WS43 close review 43 F3; Cut 16 decision (19).
+Source: contracts.md#contract-context-indicator-computation.
 
 - LTB-0321, test-fold-preparation.R: a custom indicator with a built-in id runs its own function (negative; contract-context-indicator-computation)
 
 ## LCL-0314 (review; maintainer)
 
 used_before_window is TRUE when any returned feature value used history before the returned window: an output-carried value whose source precedes the window, a value computed from a carried input whose source precedes the window, a bounded window that spans a lifetime-inactive interval, and a bounded value with stable_after > requires_bars whose segment readiness began before the window; it is FALSE when every value's dependency lies inside the window
-Source: WS43 re-review 1 R2; contracts.md Inspection (used_before_window).
+Source: contracts.md#contract-context-indicator-computation.
 
 - LTB-0322, test-fold-preparation.R: used_before_window reports every returned value that used earlier history (reference; contract-context-indicator-computation)
 
 ## LCL-0322 (fast; maintainer)
 
-The history substrate holds no diagonal expected, halted, missing-bar or inactive-print plane, no gap_type or is_synthetic bar plane, no unread families, universe_rule or valuation_policy field and one session calendar, and stores no membership or trading-status segments (only their per-instrument counts) and none of the five compilers that built them (Cut 16 decision 22); the fold keeps no per-pulse bar packet: it reads the prepared bar planes by index and feeds the flat current-pulse columns without a frame; the provider has no bar-history closure; candidate tasks and the staged invariant carry no precomputed_features object; readers that need only the session calendar compile no provider
-Source: Cut 16 LDG-3075; Cut 16 decision (17); history_representation_map.md Section 3.
+The history substrate holds no diagonal expected, halted, missing-bar or inactive-print plane, no gap_type or is_synthetic bar plane, no unread families, universe_rule or valuation_policy field and one session calendar, and stores no membership or trading-status segments (only their per-instrument counts) and none of the five compilers that built them ( decision 22); the fold keeps no per-pulse bar packet: it reads the prepared bar planes by index and feeds the flat current-pulse columns without a frame; the provider has no bar-history closure; candidate tasks and the staged invariant carry no precomputed_features object; readers that need only the session calendar compile no provider
+Source: contracts.md#contract-execution-fold-core.
 
-- LTB-0332, test-fold-preparation.R: removed history representations stay removed (negative; contract-context-pulse-data)
+- LTB-0332, test-fold-preparation.R: removed history representations stay removed (negative; contract-execution-fold-core)
 
 ## LCL-0324 (review; maintainer)
 
-The fact compilers that remain under every LDG-3075 segment option agree with their canonical resolvers on random families: the per-instrument (L-2) and sparse (L-3) two-clock lifetime compilers and the terminal compiler (T-1) against ledgr_history_lifetime_resolve_applicable() at every observation and at cutoffs on, between and after sessions; the provider plan's diagonal lifetime state, terminal label and winner (L-4) and status (S-3) against the canonical lifetime and status rules; and the prepared membership cursor (M-2) against ledgr_membership_resolve_prepared() for complete, incomplete and lagged headers mixed with interval rows, read forward, backward and shuffled; Availability execution has one immutable causal-history substrate with separate observation and knowledge clocks, exact winning evidence, per-instrument segment compilation for status, lifetime, terminal and interval-only membership, linear complete and incomplete membership advancement, one unsplit bars frame, path-identical observation planes and one fold history reader built at entry, with the stages reading prepared planes by index
-Source: Cut 16 LDG-3076; history_representation_map.md Section 2 (fast-path rule).
+Random lifetime, terminal, status and membership fact families match canonical resolvers at independent observation and knowledge cutoffs and diagonal queries; literal masks, owner and segment-limit refusals protect the shared substrate; fold entry makes one reader and stages use its primitive planes
+Source: contracts.md#contract-execution-fold-core.
 
-- LTB-0334, test-fold-preparation.R: surviving fact compilers match the canonical resolvers on random families (invariant; contract-context-pulse-data)
+- LTB-0334, test-fold-preparation.R: surviving fact compilers match the canonical resolvers on random families (invariant; contract-execution-fold-core)
 
 ## LCL-0326 (review; maintainer)
 
 A snapshot whose membership, trading-status or lifetime facts include one with no knowledge time is refused with ledgr_fact_knowledge_missing (naming the family) by ledgr_run, ledgr_sweep, ledgr_precompute_features, ledgr_walk_forward and experiment-derived ledgr_pulse_snapshot, and no run, ledger event, sweep or walk-forward session row is written
-Source: Cut 16 decision (23); WS46 close review F1.
+Source: contracts.md#contract-availability-provider-and-timing.
 
-- LTB-0336, test-fold-preparation.R: facts without a knowledge time are refused before any side effect (negative; contract-context-pulse-data)
+- LTB-0336, test-fold-preparation.R: facts without a knowledge time are refused before any side effect (negative; contract-availability-provider-and-timing)
 
 ## LCL-0327 (review; maintainer)
 
-Membership segment counts equal the canonical two-clock count for every shape, including same-clock families whose facts take effect between the same two sessions; a literal family the removed same-clock counter undercounted (3 and 2) counts 4 and 3 and is refused at limit 3 with a literal message; a literal tie family (a complete and an incomplete set with identical clocks between two sessions) counts 2 per instrument and runs at limit 2; a literal family of four complete sets sharing one knowledge time counts 4 per instrument, runs at limit 4 and is refused at limit 3; Membership and trading-status segment counts derived without stored segments equal, per instrument, the fact counts, segment counts, ratios and limits the BASE b9d098c8 compilers stored, for complete, incomplete, mixed, interval-only and lagged membership families and for one-fact and multi-fact status families; a declared segment_limit breach refuses with the same condition class, message and fields; a whole substrate refuses with the same first family and instrument; and literal one-fact and multi-fact status families pin their counts and default limits max(4 * facts, 16). Same-clock membership is compared with the canonical resolver by LTB-0337 under Cut 16 decision (24).
-Source: Cut 16 decision (24); WS46 close review F3.
+Membership counts match canonical two-clock answers across complete, partial, mixed, interval-only and lagged families, including literal same-clock undercount, tie and shared-knowledge cases; trading-status counts match canonical applicable facts; literal status default limits and first-family refusal order remain exact
+Source: contracts.md#contract-execution-fold-core.
 
-- LTB-0337, test-fold-preparation.R: every membership shape is counted canonically (reference; contract-context-pulse-data)
+- LTB-0337, test-fold-preparation.R: every membership shape is counted canonically (reference; contract-execution-fold-core)
 
 ## LCL-0341 (review; maintainer)
 
@@ -1211,7 +1204,7 @@ Source: Cut 16 LDG-3073 item 4; Cut 16 decision (34); close review 45 F1.
 ## LCL-0361 (review; maintainer)
 
 ledgr_strategy_preflight(), a best-effort static check (decision 30), classifies as tier_3, with a reason naming the access, a strategy that: extracts a literal private context field name with $, @, [[ or [ on any object (ctx$.history, an aliased context, ctx@.notes, ctx$.notes written); names a future-bearing carrier anywhere, as a string (getElement, .subset2, mget, a name in a variable) or as a symbol, including inside quote(), bquote() and substitute() (do.call(with, ...), do.call(evalq, ...)); names a non-exported ledgr object as a symbol (also quoted; not as the member after $ or @ and not a name the body binds itself) or as ledgr:::name; uses an environment-reaching function (environment(), parent.frame(), sys.function(), asNamespace(), getNamespace(), getFromNamespace(), getAnywhere(), get0(), mget(), body<-, formals<-, as.function(), unserialize() and rlang equivalents such as ns_env(), fn_env() and fn_body<-), whether called (also attached), qualified, assigned through with or without a package prefix (base::body(f) <-, base::formals(f) <-, rlang::fn_body(f) <-), passed as a value, extracted and called (baseenv()$environment(...), [[ 'environment' ]](...)) or named as a string or member in a functional's function slot (lapply, sapply, Map, match.fun, do.call); or calls substitute() with an environment or list or bquote() with where, by name or position. ledgr_run(), ledgr_sweep() and ledgr_walk_forward() refuse such a strategy with ledgr_strategy_tier3 and leave every store table's row count unchanged. Public reads, the history API, a qualified exported ledgr helper, a strategy's own dot-prefixed data (list $.fitted, data frame .pred, lm $.fitted), strings naming pulse-local private fields (.notes, .positions) an ordinary field, column or label called environment (also as data handed to tapply, sapply, lapply or mapply outside the function slot), the strategy's own names equal to ledgr internals (config_hash, res$config_hash, compute_sharpe_ratio, snapshot_state) and bquote() splicing without an environment stay tier_1 as at BASE, a package-qualified call stays tier_2, and the private field list covers every dot-prefixed field the package places on a context
-Source: Cut 16 LDG-3072; WS42 close review F4; close review 44a F1 and F2; re-review 1 R1-R3; re-review 2 S1-S4; Cut 16 decision (30).
+Source: contracts.md#contract-strategy-reproducibility.
 
 - LTB-0371, test-strategy-private-context.R: strategy preflight refuses private context internals before any side effect (reference; contract-strategy-reproducibility)
 
@@ -1231,29 +1224,22 @@ Source: Cut 16 LDG-3071 (API items added 2026-10-20).
 
 ## LCL-0399 (review; maintainer)
 
-On a fixture whose lifetime-inactive interval (sessions 5-6) becomes known at session 7, history reads match a hand oracle: before knowledge every session is expected, a missing close carries (43, age 1), and SMA(2) reads NA, 42, 43, 46.5, 52.5, 58; from session 7 the interval's prints stay readable as inactive_interval_print with barrier lifetime_inactive and are never valid, earlier expected cells keep their values, and SMA(2) at session 7 spans the interval to session 4 (59) and is 72 at session 8; scalar and vector reads agree; with input carry disabled the missing close is raw_missing, the SMA reads NA, 42, NA, NA, 52.5, 58 and 59 at session 7; with output carry alone only the session whose own input is missing is filled (42, age 1); the session-6 results are byte-identical after later reads; and feature history is a vintage view (Cut 16 decision 29): after knowledge the interval's feature cells keep their at-pulse values (52.5, 58) and evidence (expected, valid, every plane identical to the session-6 read) while bar history restates them as inactive prints.
-Source: Cut 16 LDG-3068; v12 Section 10 item 15; Cut 16 decision (29).
+On a fixture whose lifetime-inactive interval (sessions 5-6) becomes known at session 7, history reads match a hand oracle: before knowledge every session is expected, a missing close carries (43, age 1), and SMA(2) reads NA, 42, 43, 46.5, 52.5, 58; from session 7 the interval's prints stay readable as inactive_interval_print with barrier lifetime_inactive and are never valid, earlier expected cells keep their values, and SMA(2) at session 7 spans the interval to session 4 (59) and is 72 at session 8; scalar and vector reads agree; with input carry disabled the missing close is raw_missing, the SMA reads NA, 42, NA, NA, 52.5, 58 and 59 at session 7; with output carry alone only the session whose own input is missing is filled (42, age 1); the session-6 results are byte-identical after later reads; and feature history is a vintage view ( decision 29): after knowledge the interval's feature cells keep their at-pulse values (52.5, 58) and evidence (expected, valid, every plane identical to the session-6 read) while bar history restates them as inactive prints.
+Source: contracts.md#contract-context-pulse-data.
 
-- LTB-0409, test-fold-preparation.R: a late-known lifetime fact changes later reads only, against a hand oracle (negative; contract-context-pulse-data)
+- LTB-0409, test-fold-preparation.R: a late-known lifetime fact changes later reads only, against a hand oracle (reference; contract-context-pulse-data)
 
 ## LCL-0400 (review; maintainer)
 
 At sessions 6, 7 and 8 of the late-known lifetime fixture, ledgr_run(), ledgr_sweep(), ledgr_sweep() with an explicit ledgr_precompute_features() payload, the test windows of a two-fold carried ledgr_walk_forward() and experiment-derived ledgr_pulse_snapshot() each return the hand-oracle close history, SMA(2) frame values, matrix with ISO row and instrument column names, scalar ctx$feature(), ctx$vec$feature() and current close; ledgr_run(), ledgr_sweep() with and without an explicit precompute, run and sweep windows and experiment-derived ledgr_pulse_snapshot() read one causal history at every cutoff: bar, feature, mask, treatment and exclusion planes agree, inspection equals the first pulse of a run starting at the cutoff including P1 corporate-action settlement, and the experiment alone configures inspection
-Source: Cut 16 LDG-3068; v12 Section 10 items 2, 9 and 15.
+Source: contracts.md#contract-context-pulse-data.
 
 - LTB-0410, test-fold-preparation.R: every entry point and read surface agrees with the hand oracle at one cutoff (reference; contract-context-pulse-data)
-
-## LCL-0401 (review; maintainer)
-
-Under split_adjusted, a cash dividend entitled before a 2:1 split is credited as gross_cash_per_parent_unit times the held split-adjusted quantity, with nothing converted at the split: 0.50 per adjusted share on 10 shares posts 5 at its entitlement session and cash stays 1005 with no fill or position change across the split; the same dividend supplied as 1.00 per as-traded share posts 10, twice the economic amount
-Source: Cut 16 LDG-3068 (added 2026-10-20).
-
-- LTB-0411, test-history-integrated-proof.R: a cash dividend is credited per split-adjusted share across a split (reference; contract-context-pulse-data)
 
 ## LCL-0403 (review; maintainer)
 
 On a fixture with an inactive interval learned at a session open, a delisting learned exactly at a pulse instant and a later relisting, feature history read at the last cutoff keeps every cell as computed at its own pulse (values NA, 40, 42, 45, 45, 52, 57, NA, NA, NA, 85, 95, the at-pulse expected mask, reasons and a sticky terminal barrier from the knowledge pulse on), each cell equal to the cell read at its own pulse, while bar history is restated with the cutoff's knowledge; and a three-session read whose last bounded value (59) used a session before the window reports used_before_window under each cell's own mask
-Source: Cut 16 LDG-3068; Cut 16 decision (29); close review 44a F5.
+Source: contracts.md#contract-context-pulse-data.
 
 - LTB-0413, test-fold-preparation.R: vintage feature evidence follows each pulse's knowledge at a pulse-instant fact, a relisting and the bounded reach (reference; contract-context-pulse-data)
 
@@ -1568,7 +1554,7 @@ Source: v0.2.3 Cut 7 LDG-3188; frozen strategy-grammar semantic ports.
 ## LCL-0537 (review; maintainer)
 
 A known mapped feature over an empty real decision axis returns typed empty long output and a three-column wide result, while an unknown mapped feature still refuses
-Source: v0.2.3 Cut 9 LDG-3195; context-frame-retirement synthesis B4.
+Source: contracts.md#contract-context-inspection.
 
 - LTB-0548, test-pulse-context-accessors.R: mapped inspection returns typed empty axes (reference; contract-context-inspection)
 
@@ -1645,7 +1631,7 @@ Source: contracts.md: Event Staging And Parallel Sweeps; contracts.md: Fold Evid
 ## LCL-0552 (fast; maintainer)
 
 ctx$hold() has one semantic owner: the aligned finite-positions fast path is the first branch of ledgr_pulse_context_current_targets(), both helper constructors (ledgr_pulse_context_helpers() in the fold and ledgr_pulse_context_helper_bundle()) call that owner once per hold() call, and every other input reaches its alignment and its refusals with their classes and messages
-Source: inst/design/rfc/rfc_lean_core_deletion_readiness_v0_2_3_addendum.md rule 3 (the hold merge); v0.2.3 Cut 28 workstream 49 close review round 1, finding C1 (maintainer decision 2026-11-29, amendment_ws49h).
+Source: contracts.md#contract-context-pulse-data.
 
 - LTB-0570, test-fold-context.R: ctx$hold() reaches its one owner through both helper constructors (negative; contract-context-pulse-data)
 
@@ -3163,31 +3149,31 @@ Source: contracts.md#contract-strategy-decision-axis.
 
 ## LCL-1129 (review; maintainer)
 
-flat context columns are named, lazy, strict and frozen; Runtime, experiment and snapshot pulse contexts expose one flat primitive surface, refuse all four retired frame names, preserve declared alias and unmapped radix order, agree on names and inspection values, omit snapshot-only alias metadata, expose missing bars as NA close values, and keep an independently valued retained context/helper result frozen
+Runtime, experiment and snapshot contexts share a frame-free primitive surface, retain earlier unread values, preserve alias and radix order, prepare readable names and resolver once, avoid long-frame manifestation in print and error labels, expose missing bars as NA and keep candidate positions independent
 Source: contracts.md#contract-context-pulse-data.
 
-- LTB-1128, test-fold-context.R: flat context columns are named, lazy, strict and frozen (negative; contract-context-pulse-data)
+- LTB-1128, test-fold-context.R: runtime and inspected contexts share frozen primitive columns (negative; contract-context-pulse-data)
 
 ## LCL-1137 (review; maintainer)
 
 history results are cutoff-exact suffixes and stay immutable
 Source: contracts.md#contract-context-pulse-data.
 
-- LTB-0298, test-fold-preparation.R: history results are cutoff-exact suffixes and stay immutable (negative; contract-context-pulse-data)
+- LTB-0298, test-fold-preparation.R: history results are cutoff-exact suffixes and stay immutable (invariant; contract-context-pulse-data)
 
 ## LCL-1146 (review; maintainer)
 
-availability sweeps stage history without semantic drift; Availability sweep and walk-forward workers preserve outcomes, hashes, ordering and caller RNG across one, two and three workers; each parallel fold stages its history invariant; and run, sweep and walk-forward features are calculated from the data start (LDG-3064) only to their own window end while addressing the matching columns of the shared projection
-Source: contracts.md#contract-context-pulse-data.
+Sweep workers preserve outcomes, parameter hashes, row order and caller RNG across one, two and three workers, prepare the invariant once, send compact task fields and reject a mismatched history policy
+Source: contracts.md#contract-execution-event-staging.
 
-- LTB-0295, test-fold-preparation.R: availability sweeps stage history without semantic drift (negative; contract-context-pulse-data)
+- LTB-0295, test-fold-preparation.R: availability sweeps stage history without semantic drift (negative; contract-execution-event-staging)
 
 ## LCL-1147 (review; maintainer)
 
-availability walk-forward accepts staged workers; Availability sweep and walk-forward workers preserve outcomes, hashes, ordering and caller RNG across one, two and three workers; each parallel fold stages its history invariant; and run, sweep and walk-forward features are calculated from the data start (LDG-3064) only to their own window end while addressing the matching columns of the shared projection
-Source: contracts.md#contract-context-pulse-data.
+Walk-forward workers preserve selected results and test-run order across worker counts, stage once per parallel fold and retain data-start values through each scoring window
+Source: contracts.md#contract-execution-event-staging.
 
-- LTB-0296, test-fold-preparation.R: availability walk-forward accepts staged workers (negative; contract-context-pulse-data)
+- LTB-0296, test-fold-preparation.R: availability walk-forward accepts staged workers (negative; contract-execution-event-staging)
 
 ## LCL-1154 (fast; maintainer)
 
@@ -3203,16 +3189,9 @@ Source: contracts.md#contract-context-pulse-data.
 
 - LTB-1155, test-fold-context.R: canonical replay preserves real same-bar order and non-fill semantics (negative; contract-context-pulse-data)
 
-## LCL-1158 (review; maintainer)
-
-restart rebuilds position facts from pulse one
-Source: contracts.md#contract-context-pulse-data.
-
-- LTB-1157, test-fold-context.R: restart rebuilds position facts from pulse one (reference; contract-context-pulse-data)
-
 ## LCL-1160 (review; maintainer)
 
-durable restart preserves carried opening anchors
+Durable restart preserves carried opening anchors and replays uncarried position facts from the first pulse with the literal entry timestamp and age
 Source: contracts.md#contract-context-pulse-data.
 
 - LTB-1159, test-fold-context.R: durable restart preserves carried opening anchors (reference; contract-context-pulse-data)
@@ -3254,24 +3233,17 @@ Source: contracts.md#contract-context-pulse-data.
 
 ## LCL-1172 (review; maintainer)
 
-pulse inspection uses the run feature path; Context-first signal, selection, weighting and sizing produce the same economic result through run and sweep; Interactive pulse inspection uses the same feature computation as a real run
+Run and sweep agree on helper economics and fn-only feature values over the same snapshots
 Source: contracts.md#contract-context-pulse-data.
 
-- LTB-0100, test-fold-context.R: pulse inspection uses the run feature path (reference; contract-context-pulse-data)
+- LTB-1190, test-fold-context.R: run and sweep features and helper economics agree (reference; contract-context-pulse-data)
 
-## LCL-1175 (review; maintainer)
+## LCL-0089 (fast; maintainer)
 
-strategy contexts expose only current feature values; Supported strategy-context operations expose current feature values but no indexable future projection
+Supported strategy-context operations expose current feature values but no indexable future projection
 Source: contracts.md#contract-context-pulse-data.
 
 - LTB-0089, test-fold-context.R: strategy contexts expose only current feature values (negative; contract-context-pulse-data)
-
-## LCL-1176 (review; maintainer)
-
-authored surface table matches real callback contexts; The installed strategy-context table describes the complete dense and availability callback surfaces; Every pulse context exposes the eligibility planes, and a dense run builds them once
-Source: contracts.md#contract-context-pulse-data.
-
-- LTB-0091, test-fold-context.R: authored surface table matches real callback contexts (invariant; contract-context-pulse-data)
 
 ## LCL-1182 (heavy_protocol; maintainer)
 
@@ -3280,12 +3252,12 @@ Source: contracts.md#contract-context-feature-resolution.
 
 - LTB-1181, test-fold-preparation.R: precomputed features refuse after a direct capture changes (negative; contract-context-feature-resolution)
 
-## LCL-1183 (review; maintainer)
+## LCL-0521 (fast; maintainer)
 
-construction requires investor inputs and schedule queries are pure; Experiment construction requires explicit investor opening and costs, admits an evidenced zero-cash book, refuses pre-attached schedules, discloses costs and every-pulse scheduling, and gives run and sweep the same authoritative mixed-cadence query service
-Source: contracts.md#contract-context-pulse-data.
+Experiment construction requires explicit opening and costs, admits an evidenced zero-cash book, refuses pre-attached schedules, discloses opening/cost/default scheduling and gives pure schedule queries identity-keyed validation, hash and compilation counts
+Source: contracts.md#contract-availability-disclosure.
 
-- LTB-0531, test-fold-context.R: construction requires investor inputs and schedule queries are pure (negative; contract-context-pulse-data)
+- LTB-0531, test-fold-context.R: construction requires investor inputs and schedule queries are pure (negative; contract-availability-disclosure)
 
 ## LCL-1185 (fast; maintainer)
 
@@ -3294,7 +3266,7 @@ Source: contracts.md#contract-strategy-outputs.
 
 - LTB-1184, test-fold-context.R: ledgr_target unwraps through the strategy target validator (reference; contract-strategy-outputs)
 
-## LCL-1187 (review; maintainer)
+## LCL-0117 (fast; maintainer)
 
 A selection becomes a fixed-quantity full-universe target
 Source: contracts.md#contract-strategy-decision-axis.
@@ -5358,4 +5330,60 @@ ledgr_run() refuses Tier 3 strategies with ledgr_strategy_preflight_error and le
 Source: contracts.md#contract-execution-preflight.
 
 - LTB-1933, test-strategy-reproducibility.R: ledgr_run refuses Tier 3 strategies before writing a run row or calling the strategy, with no force override (negative; contract-execution-preflight)
+
+## LCL-0100 (fast; maintainer)
+
+Interactive pulse inspection uses the same feature computation as a real run; fn-only pulse features use the same positive preparation count and literal values as a run
+Source: contracts.md#contract-context-pulse-data.
+
+- LTB-0100, test-fold-context.R: pulse inspection uses the run feature path (reference; contract-context-pulse-data)
+
+## LCL-1188 (fast; maintainer)
+
+Flat primitive columns are named and built once, names and str leave unread columns unforced, copied inputs cannot change earlier reads and missing or retired fields refuse
+Source: contracts.md#contract-context-pulse-data.
+
+- LTB-1188, test-fold-context.R: flat columns build once without forcing unread fields and expose only primitive accessors (negative; contract-context-pulse-data)
+
+## LCL-1189 (fast; maintainer)
+
+Strict scalar series preserve missingness and calculation fingerprints and reject disagreement between series and window paths
+Source: contracts.md#contract-context-strict-features.
+
+- LTB-1189, test-fold-context.R: strict scalar series retain missingness fingerprints and gap parity (negative; contract-context-strict-features)
+
+## LCL-1175 (review; maintainer)
+
+Fixed-basket and declared-session callbacks expose the expected current feature values and no projection carrier
+Source: contracts.md#contract-context-pulse-data.
+
+- LTB-1191, test-fold-context.R: real callbacks expose only their current feature values (negative; contract-context-pulse-data)
+
+## LCL-1176 (review; maintainer)
+
+The installed surface table matches all fixed-basket, held-only and empty callback fields and shapes; eligibility masks in real callbacks preserve members and held nonmembers
+Source: contracts.md#contract-context-pulse-data.
+
+- LTB-0091, test-fold-context.R: authored surface table matches real callback contexts (invariant; contract-context-pulse-data)
+
+## LCL-1187 (review; maintainer)
+
+Fixed-quantity helper strategies produce exactly the same nonempty fill rows as hand-authored target strategies
+Source: contracts.md#contract-strategy-decision-axis.
+
+- LTB-1193, test-fold-context.R: fixed-quantity helper fills equal hand-authored targets (reference; contract-strategy-decision-axis)
+
+## LCL-1183 (review; maintainer)
+
+An evidenced zero-cash opening retains positive equity, calendar queries require declared sessions, and a daily Wednesday strategy produces the literal sell timing with run and sweep agreement
+Source: contracts.md#contract-availability-disclosure.
+
+- LTB-1194, test-fold-context.R: zero-cash valuation and mixed-cadence scheduling agree across run and sweep (negative; contract-availability-disclosure)
+
+## LCL-1192 (fast; maintainer)
+
+Documented context rows are unique and applicability is valid; snapshot inspection exposes literal membership and buyability vectors and the matching masked target
+Source: contracts.md#contract-context-pulse-data.
+
+- LTB-1192, test-fold-context.R: documented context rows are unique and inspected eligibility planes are exact (reference; contract-context-pulse-data)
 

@@ -5,7 +5,7 @@
 # Not tested here: target payload validation (test-strategy-context-entrances.R)
 # or context representation (test-fold-context.R).
 
-ws44_store_counts <- function(snapshot) {
+feature_store_counts <- function(snapshot) {
     con <- ledgr:::get_connection(snapshot)
     tables <- sort(DBI::dbListTables(con), method = "radix")
     stats::setNames(vapply(tables, function(table) {
@@ -13,6 +13,7 @@ ws44_store_counts <- function(snapshot) {
     }, numeric(1)), tables)
 }
 
+# Checks hostile strategies through public run, sweep and walk-forward admission with unchanged stores.
 # ledgr-test-profile: review
 testthat::test_that("strategy preflight refuses private context internals before any side effect", {
   ledgr_test_claim("LCL-0361", block = "LTB-0371", rule = "contract-strategy-reproducibility", kind = "reference", faults = c("batch_fault", "clean_rule_ignores_marks", "context_lost_at_growth", "drop_hold", "fault_before_append", "targets_wrong_refusal"))
@@ -278,9 +279,9 @@ testthat::test_that("strategy preflight refuses private context internals before
   for (name in names(own_data)) {
       testthat::expect_identical(ledgr_strategy_preflight(own_data[[name]])$tier, "tier_1", info = name)
   }
-  fixture <- ws42_history_fixture(strategy = refused$carrier)
+  fixture <- history_history_fixture(strategy = refused$carrier)
   on.exit(ledgr_snapshot_close(fixture$snapshot), add = TRUE)
-  before <- ws44_store_counts(fixture$snapshot)
+  before <- feature_store_counts(fixture$snapshot)
   testthat::expect_error(ledgr_run(fixture$exp, run_id = "private-run"), class = "ledgr_strategy_tier3")
   testthat::expect_error(ledgr_sweep(fixture$exp, ledgr_grid_named(candidate_1 = list(strategy = list(tag = "private")))),
       class = "ledgr_strategy_tier3")
@@ -294,8 +295,8 @@ testthat::test_that("strategy preflight refuses private context internals before
           opening = ledgr_opening(cash = 1000)), run_id = paste0("private-", gsub("_", "-", name))), class = "ledgr_strategy_tier3",
           info = name)
   }
-  testthat::expect_identical(ws44_store_counts(fixture$snapshot), before)
-  allowed <- ws42_history_fixture(strategy = function(ctx, params) {
+  testthat::expect_identical(feature_store_counts(fixture$snapshot), before)
+  allowed <- history_history_fixture(strategy = function(ctx, params) {
       close <- ledgr_history_frame(ctx, bar = "close", lookback = 2L)
       ctx$hold()
   })
