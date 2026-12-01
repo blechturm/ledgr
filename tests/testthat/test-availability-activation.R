@@ -8,18 +8,19 @@
 # records and printed horizon lines written from the inputs.
 # Invariant: an omitted valuation policy has the config identity of the
 # declared default; a dense run's config carries no availability.
-# Negative: the contracted refusal classes of active construction.
+# Negative: corporate-action facts activate nothing; the construction refusals
+# match the pin's recorded class chain and literal message
+# (fixtures/availability-facts/refusals.csv).
 #
 # Not tested here: fact construction (test-availability-facts.R), fact
 # inspection (test-availability-fact-inspection.R), the fold's declared-session
 # economics and the final-session fill (test-fold-availability.R) and the
 # universe kind and assumption-backed families on results
-# (test-pit-consistency.R).
+# (test-snapshot-point-in-time-facts.R, LTB-0234).
 
-# The dense runs, the active run, the default-horizon runs and the plans read
-# several durable runs.
+# Seven durable runs: three dense, one active and three default-horizon runs.
 # ledgr-test-profile: heavy_protocol
-testthat::test_that("facts activate the declared-session clock with a disclosed default horizon, and nothing else does", {
+testthat::test_that("facts activate the declared-session clock while fact-free runs stay dense, and a default-horizon run has the declared identity", {
   ledgr_test_claim("LCL-1913", block = "LTB-1913", rule = "contract-availability-activation-and-calendar",
                    kind = "reference",
                    faults = c("batch_fault", "clean_rule_ignores_marks", "context_lost_at_growth", "drop_hold", "fault_before_append", "sizing_skip_recorded", "targets_wrong_refusal"))
@@ -140,7 +141,52 @@ testthat::test_that("facts activate the declared-session clock with a disclosed 
     c("omitted", "assumption_backed", "omitted", "omitted")
   )
 
-  # Corporate-action facts alone do not activate availability.
+  # Omitting the default horizon is the same config identity as declaring
+  # it and the run's summary() and print() mark it as the default; a declared
+  # horizon carries no marker.
+  hold <- function(ctx, params) ctx$hold()
+  events <- scale_test_events_snapshot()
+  on.exit(ledgr_snapshot_close(events), add = TRUE)
+  events_experiment <- function(...) {
+    ledgr_experiment(events, hold,
+      universe = ledgr_universe_members("u"), cost_model = ledgr_cost_zero(),
+      opening = ledgr_opening(cash = 1000), ...
+    )
+  }
+  bt_omitted <- ledgr_run(events_experiment(), run_id = "horizon_omitted")
+  on.exit(close(bt_omitted), add = TRUE)
+  bt_five <- ledgr_run(events_experiment(valuation_policy = ledgr_valuation_stale(5)), run_id = "horizon_five")
+  on.exit(close(bt_five), add = TRUE)
+  testthat::expect_identical(ledgr:::config_hash(bt_omitted$config), ledgr:::config_hash(bt_five$config))
+  valuation_default <- ledgr_valuation_summary(bt_omitted)
+  testthat::expect_identical(valuation_default$max_sessions, 5L)
+  testthat::expect_true(valuation_default$max_sessions_default)
+  testthat::expect_true(any(grepl("^  Stale-mark horizon: +5 sessions \\(default\\)$", utils::capture.output(summary(bt_omitted)))))
+  testthat::expect_true(any(grepl("valuation stale-mark horizon 5 sessions (default)", utils::capture.output(print(bt_omitted)), fixed = TRUE)))
+  bt_two <- ledgr_run(events_experiment(valuation_policy = ledgr_valuation_stale(2)), run_id = "horizon_two")
+  on.exit(close(bt_two), add = TRUE)
+  testthat::expect_false(ledgr_valuation_summary(bt_two)$max_sessions_default)
+  testthat::expect_true(any(grepl("^  Stale-mark horizon: +2 sessions \\(declared\\)$", utils::capture.output(summary(bt_two)))))
+})
+
+testthat::test_that("an omitted valuation policy on an availability-aware experiment is the five-session freeze, disclosed as the plan default", {
+  ledgr_test_claim("LCL-1935", block = "LTB-1935", rule = "contract-availability-activation-and-calendar",
+                   kind = "reference")
+  testthat::expect_identical(ledgr_valuation_stale(), ledgr_valuation_stale(5, exhausted = "freeze"))
+  events <- scale_test_events_snapshot()
+  on.exit(ledgr_snapshot_close(events), add = TRUE)
+  omitted <- ledgr_experiment(events, function(ctx, params) ctx$hold(),
+    universe = ledgr_universe_members("u"), cost_model = ledgr_cost_zero(), opening = ledgr_opening(cash = 1000))
+  testthat::expect_identical(omitted$valuation_policy, ledgr_valuation_stale())
+  assumptions <- ledgr_experiment_plan(omitted)$assumptions
+  testthat::expect_identical(assumptions$value[assumptions$setting == "valuation.max_sessions"], "5")
+  testthat::expect_true(assumptions$default[assumptions$setting == "valuation.max_sessions"])
+  testthat::expect_true(any(grepl("valuation.max_sessions +5 \\(default\\)$", utils::capture.output(print(ledgr_experiment_plan(omitted))))))
+})
+
+testthat::test_that("corporate-action facts alone do not activate the declared-session clock", {
+  ledgr_test_claim("LCL-1936", block = "LTB-1936", rule = "contract-availability-activation-and-calendar",
+                   kind = "negative")
   dividend <- data.frame(fact_id = "cash-1", subtype = "ordinary_cash_dividend", parent_instrument_id = "PARENT",
     entitlement_time = as.POSIXct("2020-01-02 16:00:00", tz = "UTC"),
     effective_time = as.POSIXct("2020-01-02 16:00:00", tz = "UTC"),
@@ -164,40 +210,6 @@ testthat::test_that("facts activate the declared-session clock with a disclosed 
     valuation_policy = NULL
   )
   testthat::expect_false(validated$active)
-
-  # The default horizon is 5 sessions, frozen when exhausted; omitting it is
-  # the same record and config identity as declaring it, and every surface
-  # marks it as the default. A declared horizon carries no marker.
-  hold <- function(ctx, params) ctx$hold()
-  testthat::expect_identical(ledgr_valuation_stale(), ledgr_valuation_stale(5, exhausted = "freeze"))
-  events <- scale_test_events_snapshot()
-  on.exit(ledgr_snapshot_close(events), add = TRUE)
-  events_experiment <- function(...) {
-    ledgr_experiment(events, hold,
-      universe = ledgr_universe_members("u"), cost_model = ledgr_cost_zero(),
-      opening = ledgr_opening(cash = 1000), ...
-    )
-  }
-  omitted <- events_experiment()
-  testthat::expect_identical(omitted$valuation_policy, ledgr_valuation_stale())
-  assumptions <- ledgr_experiment_plan(omitted)$assumptions
-  testthat::expect_identical(assumptions$value[assumptions$setting == "valuation.max_sessions"], "5")
-  testthat::expect_true(assumptions$default[assumptions$setting == "valuation.max_sessions"])
-  testthat::expect_true(any(grepl("valuation.max_sessions +5 \\(default\\)$", utils::capture.output(print(ledgr_experiment_plan(omitted))))))
-  bt_omitted <- ledgr_run(omitted, run_id = "horizon_omitted")
-  on.exit(close(bt_omitted), add = TRUE)
-  bt_five <- ledgr_run(events_experiment(valuation_policy = ledgr_valuation_stale(5)), run_id = "horizon_five")
-  on.exit(close(bt_five), add = TRUE)
-  testthat::expect_identical(ledgr:::config_hash(bt_omitted$config), ledgr:::config_hash(bt_five$config))
-  valuation_default <- ledgr_valuation_summary(bt_omitted)
-  testthat::expect_identical(valuation_default$max_sessions, 5L)
-  testthat::expect_true(valuation_default$max_sessions_default)
-  testthat::expect_true(any(grepl("^  Stale-mark horizon: +5 sessions \\(default\\)$", utils::capture.output(summary(bt_omitted)))))
-  testthat::expect_true(any(grepl("valuation stale-mark horizon 5 sessions (default)", utils::capture.output(print(bt_omitted)), fixed = TRUE)))
-  bt_two <- ledgr_run(events_experiment(valuation_policy = ledgr_valuation_stale(2)), run_id = "horizon_two")
-  on.exit(close(bt_two), add = TRUE)
-  testthat::expect_false(ledgr_valuation_summary(bt_two)$max_sessions_default)
-  testthat::expect_true(any(grepl("^  Stale-mark horizon: +2 sessions \\(declared\\)$", utils::capture.output(summary(bt_two)))))
 })
 
 # A durable run.
@@ -240,6 +252,7 @@ testthat::test_that("a character-vector universe stays a fixed basket when the s
   testthat::expect_identical(tail(seen$members, 1L), "AAA")
 })
 
+# Two fact snapshots; kept outside the ordinary lanes by the accepted disposition.
 # ledgr-test-profile: heavy_protocol
 testthat::test_that("active construction refuses without declared sessions or with an undeclared membership universe", {
   ledgr_test_claim("LCL-1915", block = "LTB-1915", rule = "contract-availability-activation-and-calendar",
@@ -265,28 +278,24 @@ testthat::test_that("active construction refuses without declared sessions or wi
   no_sessions <- ledgr_snapshot_from_df(bars, facts = ledgr_facts(status), price_basis = "split_adjusted")
   on.exit(ledgr_snapshot_close(no_sessions), add = TRUE)
   strategy <- function(ctx, params) ctx$hold()
-  testthat::expect_error(
+  ledgr_test_expect_refusal("availability-facts", "construction_without_sessions",
     ledgr_experiment(opening = ledgr_opening(cash = 100000),
       no_sessions,
       strategy,
       valuation_policy = ledgr_valuation_stale(1),
       cost_model = ledgr_cost_zero()
-    ),
-    class = "ledgr_availability_sessions_required"
-  )
+    ))
 
   snapshot <- availability_runtime_fixture(days = 3L)
   on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
-  testthat::expect_error(
+  ledgr_test_expect_refusal("availability-facts", "construction_unknown_universe",
     ledgr_experiment(opening = ledgr_opening(cash = 100000),
       snapshot,
       strategy,
       universe = ledgr_universe_members("missing"),
       valuation_policy = ledgr_valuation_stale(1),
       cost_model = ledgr_cost_zero()
-    ),
-    class = "ledgr_membership_universe_not_found"
-  )
+    ))
 })
 
 # Five open sessions from 2020-01-13 in UTC, opening and closing at the given

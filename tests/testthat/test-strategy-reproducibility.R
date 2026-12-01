@@ -7,13 +7,14 @@
 # Reference: the preflight tier, dependency sets and notes written from each
 # literal strategy.
 # Negative: Tier 3 forms are not allowed and name their cause; a run refuses
-# them with the contracted classes before writing a run row or calling the
-# strategy.
+# them with the pin's recorded class chain and literal message
+# (fixtures/strategy-surface/refusals.csv) before writing a run row or calling
+# the strategy; no public entry has a force override.
 #
 # Not tested here: the private-carrier and non-exported-name scans
 # (test-strategy-private-context.R), the parallel ambient-RNG refusal in
-# sweeps (test-sweep-parallel.R) and the provenance tier a run stores
-# (test-strategy-provenance.R).
+# sweeps (test-execution-event-staging.R, LTB-1827) and the provenance tier a
+# run stores (test-strategy-provenance.R).
 
 testthat::test_that("preflight certifies self-contained strategies using base, recommended and exported ledgr calls as Tier 1, loading nothing", {
   ledgr_test_claim("LCL-0081", block = "LTB-1928", rule = "contract-strategy-reproducibility", kind = "reference")
@@ -81,7 +82,7 @@ testthat::test_that("preflight certifies self-contained strategies using base, r
 
 })
 
-testthat::test_that("package calls outside the R distribution are Tier 2, qualified ones loaded and unqualified ones attached on workers", {
+testthat::test_that("qualified calls to packages outside the R distribution are Tier 2 namespace dependencies of workers", {
   ledgr_test_claim("LCL-1929", block = "LTB-1929", rule = "contract-strategy-reproducibility", kind = "reference")
   strategy <- function(ctx, params) {
     yyjsonr::write_json_str(
@@ -100,7 +101,10 @@ testthat::test_that("package calls outside the R distribution are Tier 2, qualif
   testthat::expect_identical(preflight$worker_dependencies$require_namespace, "yyjsonr")
   testthat::expect_identical(preflight$worker_dependencies$attach, character())
   testthat::expect_identical(preflight$unresolved_symbols, character())
+})
 
+testthat::test_that("an unqualified captured package function is Tier 2, attached on workers with a note", {
+  ledgr_test_claim("LCL-1937", block = "LTB-1937", rule = "contract-strategy-reproducibility", kind = "reference")
   testthat::skip_if_not_installed("TTR")
   unqualified <- local({
     SMA <- getExportedValue("TTR", "SMA")
@@ -328,62 +332,53 @@ testthat::test_that("ambient RNG draws are Tier 2 with a note, not certified Tie
   testthat::expect_true(any(grepl("Ambient RNG", preflight$notes, fixed = TRUE)))
 })
 
+# Five refused runs on one snapshot; kept outside the ordinary lanes by the accepted disposition.
 # ledgr-test-profile: heavy_protocol
-testthat::test_that("ledgr_run refuses Tier 3 strategies before writing a run row or calling the strategy, with no force override", {
+testthat::test_that("ledgr_run refuses Tier 3 strategies before writing a run row or calling the strategy", {
   ledgr_test_claim("LCL-1933", block = "LTB-1933", rule = "contract-execution-preflight", kind = "negative")
   db_path <- tempfile(fileext = ".duckdb")
   on.exit(unlink(db_path), add = TRUE)
 
   snapshot <- ledgr_snapshot_from_df(test_bars, db_path = db_path)
   on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
-  refused <- function(strategy, run_id) {
+  # Each refusal is the pin's recorded class chain and literal message, never
+  # a config nondeterminism error.
+  refused <- function(strategy, run_id, id) {
     exp <- ledgr_experiment(opening = ledgr_opening(cash = 100000), snapshot, strategy, cost_model = ledgr_cost_zero())
     err <- testthat::capture_error(ledgr_run(exp, params = list(), run_id = run_id))
-    testthat::expect_s3_class(err, "ledgr_strategy_preflight_error")
-    testthat::expect_s3_class(err, "ledgr_strategy_tier3")
     testthat::expect_false(inherits(err, "ledgr_config_non_deterministic"), info = run_id)
-    err
+    ledgr_test_expect_refusal("strategy-surface", id, stop(err))
   }
 
   my_helper <- function(ctx) ctx$flat()
-  err <- refused(function(ctx, params) my_helper(ctx), "tier-3-run")
-  testthat::expect_match(conditionMessage(err), "my_helper", fixed = TRUE)
-  testthat::expect_match(conditionMessage(err), "will not execute it", fixed = TRUE)
-  testthat::expect_match(conditionMessage(err), "There is no force override", fixed = TRUE)
-  testthat::expect_false(grepl("by default", conditionMessage(err), fixed = TRUE))
-
-  sys_time_err <- refused(function(ctx, params) {
+  refused(function(ctx, params) my_helper(ctx), "tier-3-run", "tier3_user_helper")
+  refused(function(ctx, params) {
     Sys.time()
     ctx$flat()
-  }, "sys-time-tier-3-run")
-  testthat::expect_match(conditionMessage(sys_time_err), "Sys.time", fixed = TRUE)
-
-  do_call_err <- refused(function(ctx, params) {
+  }, "sys-time-tier-3-run", "tier3_sys_time")
+  refused(function(ctx, params) {
     do.call("Sys.time", list())
     ctx$flat()
-  }, "do-call-tier-3-run")
-  testthat::expect_match(conditionMessage(do_call_err), "do.call", fixed = TRUE)
-  testthat::expect_match(conditionMessage(do_call_err), "Sys.time", fixed = TRUE)
-
-  attr_err <- refused(function(ctx, params) {
+  }, "do-call-tier-3-run", "tier3_do_call")
+  refused(function(ctx, params) {
     attr(ctx, "secret") <- 1
     ctx$flat()
-  }, "attr-ctx-tier-3-run")
-  testthat::expect_match(conditionMessage(attr_err), "attr(ctx", fixed = TRUE)
-
+  }, "attr-ctx-tier-3-run", "tier3_context_attribute")
   counter <- 0L
-  assign_err <- refused(function(ctx, params) {
+  refused(function(ctx, params) {
     counter <<- counter + 1L
     ctx$flat()
-  }, "global-assign-tier-3-run")
-  testthat::expect_match(conditionMessage(assign_err), "<<-", fixed = TRUE)
+  }, "global-assign-tier-3-run", "tier3_global_assignment")
   testthat::expect_identical(counter, 0L)
 
   opened <- ledgr_test_open_duckdb(db_path)
   on.exit(ledgr_test_close_duckdb(opened$con, opened$drv), add = TRUE)
   rows <- DBI::dbGetQuery(opened$con, "SELECT run_id FROM runs")
   testthat::expect_equal(nrow(rows), 0L)
+})
 
+testthat::test_that("neither ledgr_run nor ledgr_strategy_preflight offers a force override", {
+  ledgr_test_claim("LCL-1938", block = "LTB-1938", rule = "contract-strategy-reproducibility", kind = "negative")
   testthat::expect_false("force" %in% names(formals(ledgr_run)))
   testthat::expect_false("force" %in% names(formals(ledgr_strategy_preflight)))
 })

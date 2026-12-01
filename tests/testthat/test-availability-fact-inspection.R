@@ -7,8 +7,9 @@
 # column orders written from the inputs.
 # Invariant: inspection leaves its inputs, the snapshot's tables, the RNG
 # state and the caller's connection unchanged.
-# Negative: the contracted refusal classes for invalid arguments, a tampered
-# snapshot and an unsealed one.
+# Negative: the pin's recorded class chain and literal message for invalid
+# arguments (fixtures/availability-facts/refusals.csv); the contracted
+# refusal classes for a tampered snapshot and an unsealed one.
 #
 # Not tested here: fact construction and validation
 # (test-availability-facts.R), activation of the declared-session clock by
@@ -367,32 +368,16 @@ testthat::test_that("invalid inspection argument combinations refuse with the ty
   ledgr_test_claim("LCL-1909", block = "LTB-1909", rule = "contract-availability-fact-inspection",
                    kind = "negative")
   membership <- availability_inspection_membership()
-  testthat::expect_error(
-    ledgr_facts_history(membership, "status", "research"),
-    class = "ledgr_facts_inspection_invalid_args"
-  )
-  testthat::expect_error(
-    ledgr_facts_history(membership, "membership", "research", instruments = character()),
-    class = "ledgr_facts_inspection_invalid_args"
-  )
-  testthat::expect_error(
-    ledgr_facts_history(
-      membership,
-      "membership",
-      "research",
-      from = "2024-02-01T00:00:00Z",
-      to = "2024-01-01T00:00:00Z"
-    ),
-    class = "ledgr_facts_inspection_invalid_args"
-  )
-  testthat::expect_error(
-    ledgr_facts_resolve(membership, "membership", "research", "2024-01-15"),
-    class = "ledgr_facts_inspection_invalid_args"
-  )
-  testthat::expect_error(
-    ledgr_facts_resolve(data.frame(), "membership", "research", "2024-01-15T00:00:00Z"),
-    class = "ledgr_facts_inspection_invalid_args"
-  )
+  ledgr_test_expect_refusal("availability-facts", "history_unsupported_family",
+                            ledgr_facts_history(membership, "status", "research"))
+  ledgr_test_expect_refusal("availability-facts", "history_empty_instruments",
+                            ledgr_facts_history(membership, "membership", "research", instruments = character()))
+  ledgr_test_expect_refusal("availability-facts", "history_reversed_range",
+    ledgr_facts_history(membership, "membership", "research", from = "2024-02-01T00:00:00Z", to = "2024-01-01T00:00:00Z"))
+  ledgr_test_expect_refusal("availability-facts", "resolve_date_only_cutoff",
+                            ledgr_facts_resolve(membership, "membership", "research", "2024-01-15"))
+  ledgr_test_expect_refusal("availability-facts", "resolve_not_facts",
+                            ledgr_facts_resolve(data.frame(), "membership", "research", "2024-01-15T00:00:00Z"))
 })
 
 # A sealed snapshot, two reopens and a store tamper.

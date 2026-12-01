@@ -5221,10 +5221,10 @@ Source: contracts.md#contract-availability-fact-inspection.
 
 ## LCL-1913 (heavy_protocol; maintainer)
 
-Facts declaring sessions activate the declared-session clock while a fact-free snapshot stays dense with no availability or valuation policy in its config and corporate-action facts alone activate nothing; an omitted valuation policy is ledgr_valuation_stale(5, freeze) with the config identity of declaring it and is marked default in the plan, the valuation summary, summary() and print(), while a declared horizon is not; assumed knowledge clocks are disclosed as assumption-backed; spot_fifo refuses an active experiment
+Facts declaring sessions activate the declared-session clock while a fact-free snapshot stays dense with no availability or valuation policy in its config; assumed knowledge clocks are disclosed as assumption-backed; spot_fifo refuses an active experiment; a run under the omitted valuation policy has the config identity of declaring ledgr_valuation_stale(5) and its valuation summary, summary() and print() mark the horizon as default, while a declared horizon is not marked
 Source: contracts.md#contract-availability-activation-and-calendar.
 
-- LTB-1913, test-availability-activation.R: facts activate the declared-session clock with a disclosed default horizon, and nothing else does (reference; contract-availability-activation-and-calendar)
+- LTB-1913, test-availability-activation.R: facts activate the declared-session clock while fact-free runs stay dense, and a default-horizon run has the declared identity (reference; contract-availability-activation-and-calendar)
 
 ## LCL-1914 (review; maintainer)
 
@@ -5249,7 +5249,7 @@ Source: contracts.md#contract-availability-activation-and-calendar.
 
 ## LCL-1917 (fast; maintainer)
 
-ledgr_signal_return() returns a named signal of a registered return feature, keeping missing values, and refuses an unregistered lookback with ledgr_unknown_context_field
+ledgr_signal_return() returns a named signal of a registered return feature aligned to the context universe order, keeping missing values, and refuses an unregistered lookback with ledgr_unknown_context_field
 Source: contracts.md#contract-strategy-outputs.
 
 - LTB-1917, test-strategy-outputs.R: ledgr_signal_return reads a registered return feature and refuses an unregistered lookback (reference; contract-strategy-outputs)
@@ -5261,12 +5261,12 @@ Source: contracts.md#contract-strategy-outputs.
 
 - LTB-1918, test-strategy-outputs.R: the four helper value types validate their shape and print their class (negative; contract-strategy-outputs)
 
-## LCL-1919 (review; maintainer)
+## LCL-1919 (fast; maintainer)
 
-ledgr_signal_strategy() maps a scalar LONG on one instrument and named LONG/FLAT codes to the configured quantities, accepted by the target validator, and its targets run through the backtest path to fills of the long quantity
+ledgr_signal_strategy() maps a scalar LONG on one instrument and named LONG/FLAT codes to the configured quantities, accepted by the target validator
 Source: contracts.md#contract-strategy-supported-surface.
 
-- LTB-1919, test-strategy-supported-surface.R: ledgr_signal_strategy maps scalar and named signals to target quantities, through the backtest path too (reference; contract-strategy-supported-surface)
+- LTB-1919, test-strategy-supported-surface.R: ledgr_signal_strategy maps scalar and named signals to the configured target quantities (reference; contract-strategy-supported-surface)
 
 ## LCL-1920 (fast; maintainer)
 
@@ -5326,10 +5326,10 @@ Source: contracts.md#contract-strategy-provenance.
 
 ## LCL-1929 (fast; maintainer)
 
-Package calls outside the R distribution are Tier 2: qualified calls are namespace dependencies for workers, unqualified captured package functions are attach dependencies with a worker note
+Qualified calls to packages outside the R distribution are Tier 2 and allowed, recorded as qualified and worker namespace dependencies with no attach dependency
 Source: contracts.md#contract-strategy-reproducibility.
 
-- LTB-1929, test-strategy-reproducibility.R: package calls outside the R distribution are Tier 2, qualified ones loaded and unqualified ones attached on workers (reference; contract-strategy-reproducibility)
+- LTB-1929, test-strategy-reproducibility.R: qualified calls to packages outside the R distribution are Tier 2 namespace dependencies of workers (reference; contract-strategy-reproducibility)
 
 ## LCL-1930 (fast; maintainer)
 
@@ -5354,8 +5354,43 @@ Source: contracts.md#contract-strategy-reproducibility.
 
 ## LCL-1933 (heavy_protocol; maintainer)
 
-ledgr_run() refuses Tier 3 strategies with ledgr_strategy_preflight_error and ledgr_strategy_tier3, not a config nondeterminism error, before writing a run row or calling the strategy, with a message naming the cause and no force override
+ledgr_run() refuses Tier 3 strategies (an unresolved helper, a forbidden call direct or through do.call(), context attribute mutation, global assignment) with the recorded class chain and literal message, not a config nondeterminism error, before writing a run row or calling the strategy
 Source: contracts.md#contract-execution-preflight.
 
-- LTB-1933, test-strategy-reproducibility.R: ledgr_run refuses Tier 3 strategies before writing a run row or calling the strategy, with no force override (negative; contract-execution-preflight)
+- LTB-1933, test-strategy-reproducibility.R: ledgr_run refuses Tier 3 strategies before writing a run row or calling the strategy (negative; contract-execution-preflight)
+
+## LCL-1935 (fast; maintainer)
+
+ledgr_valuation_stale() is the five-session freeze, and an availability-aware experiment that omits a valuation policy carries that policy, disclosed as the default valuation.max_sessions 5 in the plan's assumptions and print
+Source: contracts.md#contract-availability-activation-and-calendar.
+
+- LTB-1935, test-availability-activation.R: an omitted valuation policy on an availability-aware experiment is the five-session freeze, disclosed as the plan default (reference; contract-availability-activation-and-calendar)
+
+## LCL-1936 (fast; maintainer)
+
+A snapshot whose only facts are corporate actions does not activate the declared-session clock: activation and experiment validation stay inactive with no declared family
+Source: contracts.md#contract-availability-activation-and-calendar.
+
+- LTB-1936, test-availability-activation.R: corporate-action facts alone do not activate the declared-session clock (negative; contract-availability-activation-and-calendar)
+
+## LCL-1937 (fast; maintainer)
+
+An unqualified captured package function is Tier 2 and allowed, recorded as an attach dependency for workers with a note that parallel workers must attach it
+Source: contracts.md#contract-strategy-reproducibility.
+
+- LTB-1937, test-strategy-reproducibility.R: an unqualified captured package function is Tier 2, attached on workers with a note (reference; contract-strategy-reproducibility)
+
+## LCL-1938 (fast; maintainer)
+
+Neither ledgr_run() nor ledgr_strategy_preflight() has a force argument that could accept a Tier 3 strategy
+Source: contracts.md#contract-strategy-reproducibility.
+
+- LTB-1938, test-strategy-reproducibility.R: neither ledgr_run nor ledgr_strategy_preflight offers a force override (negative; contract-strategy-reproducibility)
+
+## LCL-1939 (review; maintainer)
+
+A ledgr_signal_strategy() wrapper runs through the backtest path as an ordinary strategy, every fill buying the configured long quantity
+Source: contracts.md#contract-strategy-supported-surface.
+
+- LTB-1939, test-strategy-supported-surface.R: a ledgr_signal_strategy wrapper runs through the backtest path, every fill buying the long quantity (reference; contract-strategy-supported-surface)
 
