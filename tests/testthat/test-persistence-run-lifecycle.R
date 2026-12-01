@@ -382,25 +382,16 @@ testthat::test_that("experiment-store APIs refuse a db_path where a snapshot is 
 testthat::test_that("the run list and run info carry tags as character whether or not a run is tagged", {
   ledgr_test_claim("LCL-0134", block = "LTB-0134", rule = "contract-persistence-run-discovery", kind = "reference",
                    faults = c("batch_fault", "cost_columns_short", "drop_hold", "fault_before_append", "fill_price_ulp", "sizing_skip_recorded", "targets_wrong_refusal"))
-  db_path <- tempfile(fileext = ".duckdb")
-  on.exit(unlink(db_path), add = TRUE)
+  # One run that buys one A, on a fresh copy of the smallest shared fixture.
+  snapshot <- ledgr_snapshot_open(ledgr_test_fixture_copy("tight_cash"), "lw_tight_cash")
+  on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
   strategy <- function(ctx, params) {
     targets <- ctx$flat()
-    targets["TEST_A"] <- 1
+    targets["A"] <- 1
     targets
   }
-  bt <- ledgr_test_run(
-    data = ledgr_test_compact_bars(),
-    strategy = strategy,
-    start = "2020-01-01",
-    end = "2020-01-05",
-    db_path = db_path,
-    run_id = "tags-type",
-    cost_model = ledgr_cost_zero()
-  )
-  close(bt)
-  snapshot <- ledgr_test_snapshot_for_run(db_path, bt)
-  on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
+  experiment <- ledgr_experiment(snapshot, strategy, opening = ledgr_opening(cash = 100), cost_model = ledgr_cost_zero())
+  close(ledgr_run(experiment, run_id = "tags-type"))
 
   testthat::expect_type(ledgr_run_list(snapshot)$tags, "character")
   testthat::expect_type(ledgr_run_info(snapshot, "tags-type")$tags, "character")
