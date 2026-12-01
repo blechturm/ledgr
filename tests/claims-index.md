@@ -761,14 +761,14 @@ Source: Cut 12 LDG-3006, held item 1.
 
 ## LCL-0257 (review; maintainer)
 
-The current store format is identified by exactly thirty-one scalar format bindings serialized in radix key order without changing canonical_json(); the sizing-evidence rule binding is the integer 1.
+The current store format is identified by exactly thirty-one scalar format bindings serialized in radix key order without changing canonical_json().
 Source: Cut 14 LDG-3025.
 
 - LTB-0259, test-persistence-current-format.R: the store format is bound by thirty-one scalar constants whose JSON ignores order and collation (reference; contract-verification-store-and-codebase-gates)
 
 ## LCL-0258 (fast; maintainer)
 
-Every non-current store marker combination refuses with one classed condition and version classification precedes fingerprint inspection.
+Every non-current store marker combination refuses with one classed condition and version classification precedes fingerprint inspection; a refused store keeps its rows, markers, columns and tables, an unmarked runs table is refused before its constraints are read, and the gate reads only the markers, so a store with current markers but a missing table passes the gate and is refused by the validator.
 Source: Cut 14 LDG-3025.
 
 - LTB-0260, test-persistence-current-format.R: the store gate refuses every non-current marker state with its cause and leaves the store as it was (negative; contract-persistence-current-format)
@@ -792,7 +792,7 @@ Source: Cut 14 LDG-3026.
 Public and saved-sweep validation compare every current-store table, ordered column, type, nullability, default, constraint and index with the one current schema catalogue, while ignoring objects in temporary or attached catalogs; the successful-validation signature covers the same dimensions.
 Source: Cut 14 LDG-3027.
 
-- LTB-0263, test-persistence-current-format.R: strict validation compares the complete current catalogue and DuckDB enforces its constraints (negative; contract-persistence-current-format)
+- LTB-0263, test-persistence-current-format.R: strict validation compares the complete current catalogue and stored sweep rows keep compact keys (negative; contract-persistence-current-format)
 
 ## LCL-0262 (fast; maintainer)
 
@@ -876,7 +876,7 @@ Source: Cut 13 LDG-3021.
 The independent current-schema definition exactly reproduces every normalized row of the pre-cut DuckDB catalogue before any production caller uses it
 Source: Cut 14 LDG-3024.
 
-- LTB-0258, test-persistence-current-format.R: the current schema definition and every store created from it match the recorded schema-126 catalogue (reference; contract-persistence-current-format)
+- LTB-0258, test-persistence-current-format.R: the current schema definition matches the recorded schema-126 catalogue and a mutated definition names its changed object (reference; contract-persistence-current-format)
 
 ## LCL-0266 (review; maintainer)
 
@@ -4119,6 +4119,48 @@ ledgr's scoped collapse settings are its declared deterministic state inside the
 Source: contracts.md#contract-strategy-reproducibility.
 
 - LTB-1527, test-persistence-telemetry-and-recovery.R: ledgr's scoped collapse settings restore the caller's on success and on error, and hostile settings cannot change a scoped value (invariant; contract-strategy-reproducibility)
+
+## LCL-0072 (review; maintainer)
+
+Low-level state reconstruction rebuilds persisted derived artifacts
+Source: Cut 12 LDG-2849.
+
+- LTB-0072, test-public-name-shapes.R: ledgr_state_reconstruct rebuilds positions, cash, pnl and the persisted equity curve of a run with no events (reference; contract-result-reconstruction)
+
+## LCL-0134 (fast; maintainer)
+
+The run list's tags column is character whether or not a run is tagged
+Source: Workstream 32 LDG-2922.
+
+- LTB-0134, test-persistence-run-lifecycle.R: the run list and run info carry tags as character whether or not a run is tagged (reference; contract-persistence-run-discovery)
+
+## LCL-1528 (fast; maintainer)
+
+A store created by ledgr_db_init() on a file or ledgr_create_schema() in memory has exactly the current definition's catalogue, the current store version, and validates; saved sweeps are schema 6; the catalogue has no features or strategy_state table and no feature-cache telemetry columns, has the availability tables and the snapshots hash_rule_version column, keeps walk-forward rows to compact identity keys without cost or risk plan JSON, and gives sweep candidates their risk identity but no run_id
+Source: contracts.md#contract-persistence-current-format.
+
+- LTB-1528, test-persistence-current-format.R: a store created through either public entry has exactly the current catalogue, its markers and the catalogue shape rules (invariant; contract-persistence-current-format)
+
+## LCL-1529 (fast; maintainer)
+
+Validation refuses a store missing run_diagnostics and a runs table whose status check does not admit DONE with their literal messages, and DuckDB enforces the catalogue's run and snapshot status checks, the snapshots, snapshot_bars and bars primary keys, the snapshot_bars NOT NULL close and the unique (run_id, event_seq) of ledger_events
+Source: contracts.md#contract-persistence-current-format.
+
+- LTB-1529, test-persistence-current-format.R: validation refuses a missing evidence table or a runs status check without DONE, and DuckDB enforces the catalogue's keys, NOT NULL columns and status checks (negative; contract-persistence-current-format)
+
+## LCL-1530 (fast; maintainer)
+
+Warmup diagnostics match each instrument with its own bar count: of two features on two instruments, only the feature whose warmup exceeds the shorter instrument's bars is reported, for that instrument
+Source: contracts.md#contract-result-read-surfaces.
+
+- LTB-1530, test-persistence-durability.R: warmup diagnostics match each instrument with its own bar count (reference; contract-result-read-surfaces)
+
+## LCL-1531 (fast; maintainer)
+
+The store format binds the sizing-evidence rule at version 1
+Source: contracts.md#contract-verification-store-and-codebase-gates.
+
+- LTB-1531, test-persistence-current-format.R: the store format binds the sizing-evidence rule at version 1 (reference; contract-verification-store-and-codebase-gates)
 
 ## LCL-1600 (review; maintainer)
 

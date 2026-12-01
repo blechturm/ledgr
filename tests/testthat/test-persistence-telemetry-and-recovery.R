@@ -1,3 +1,4 @@
+# Every block but the collapse one commits a durable run; the file is review, as the disposition kept it.
 # ledgr-test-file-profile: review
 # Telemetry: completed and failed runs persist compact run_telemetry, and run
 # info reports it with the completion evidence and the original error
@@ -17,7 +18,8 @@
 # (test-rng-isolation.R).
 
 testthat::test_that("a completed run persists compact telemetry that run info reports with its completion evidence", {
-  ledgr_test_claim("LCL-1525", block = "LTB-1525", rule = "contract-persistence-telemetry-and-recovery", kind = "reference")
+  ledgr_test_claim("LCL-1525", block = "LTB-1525", rule = "contract-persistence-telemetry-and-recovery", kind = "reference",
+                   faults = c("batch_fault", "drop_hold", "fault_before_append", "sizing_skip_recorded", "targets_wrong_refusal"))
   db_path <- tempfile(fileext = ".duckdb")
   on.exit(unlink(db_path), add = TRUE)
 

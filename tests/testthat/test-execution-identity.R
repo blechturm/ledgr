@@ -8,12 +8,13 @@
 # Reference: a recorded config-hash literal; paste()-built keys; the hashes of
 # the no-op risk plan and of the run's feature fingerprints.
 # Invariant: config_hash equal or different across one-field changes of a
-# hand-built config literal (helper-shared-fixtures.R, bundle N2).
+# hand-built config literal (helper-shared-fixtures.R, hand-built config
+# identity).
 # Negative: the contracted refusal classes and the field each message names.
 #
 # Not tested here: canonical JSON byte format and key ordering
-# (test-canonical-json-byte-format.R); walk-forward candidate and session
-# identity (contracts.md#contract-execution-walk-forward-folds); the retired
+# (test-json-durable-bytes.R); walk-forward candidate and session identity
+# (test-execution-walk-forward-folds.R); the retired
 # run controls (test-fold-entry.R); risk application in the fold
 # (test-fold-risk.R).
 
@@ -132,9 +133,11 @@ testthat::test_that("canonical JSON carries no environment address and refuses a
   testthat::expect_error(ledgr:::canonical_json(cfg_env), "unsupported", ignore.case = TRUE)
 })
 
+# A committed durable run read for one config field; heavy protocol, as the disposition kept it.
 # ledgr-test-profile: heavy_protocol
 testthat::test_that("an experiment and its committed run carry the no-op risk identity when risk is omitted", {
-  ledgr_test_claim("LCL-1512", block = "LTB-1512", rule = "contract-execution-target-risk", kind = "reference")
+  ledgr_test_claim("LCL-1512", block = "LTB-1512", rule = "contract-execution-target-risk", kind = "reference",
+                   faults = c("batch_fault", "drop_hold", "fault_before_append", "sizing_skip_recorded", "targets_wrong_refusal"))
   bars <- ledgr_test_make_bars("AAA", as.Date("2020-01-01") + 0:1)
   snapshot <- ledgr_snapshot_from_df(bars, db_path = tempfile(fileext = ".duckdb"))
   on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
@@ -261,9 +264,11 @@ testthat::test_that("config validation accepts current risk identity and refuses
   testthat::expect_error(ledgr:::ledgr_validate_config(cfg_bad_plan), "risk_chain.risk_chain_hash", fixed = TRUE)
 })
 
+# A durable run read back through four surfaces; heavy protocol, as the disposition kept it.
 # ledgr-test-profile: heavy_protocol
 testthat::test_that("a run exposes the hash of its feature fingerprints on its config, run info, run list and reopened handle", {
-  ledgr_test_claim("LCL-1515", block = "LTB-1515", rule = "contract-execution-identity", kind = "invariant")
+  ledgr_test_claim("LCL-1515", block = "LTB-1515", rule = "contract-execution-identity", kind = "invariant",
+                   faults = c("batch_fault", "cost_columns_short", "drop_hold", "fault_before_append", "fill_price_ulp", "sizing_skip_recorded", "targets_wrong_refusal"))
   db_path <- tempfile(fileext = ".duckdb")
   on.exit(unlink(db_path), add = TRUE)
 

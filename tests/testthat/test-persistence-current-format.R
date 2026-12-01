@@ -15,10 +15,9 @@
 # DuckDB's own constraint errors are asserted by class only.
 #
 # Not tested here: snapshot sealing and the snapshot tables' content rules
-# (the snapshot files); the connection census of public calls
+# (test-snapshot-identity.R); the connection census of public calls
 # (test-persistence-connections.R); the codebase gate's private-helper and
-# condition-class detectors (contracts.md#contract-verification-store-and-codebase-gates,
-# the codebase gate's own tests).
+# condition-class detectors (test-verification-store-and-codebase-gates.R).
 
 # DBI reads and writes issued while `code` runs, by statement.
 trace_schema_dbi_calls <- function(code) {
@@ -65,8 +64,9 @@ trace_schema_dbi_calls <- function(code) {
   list(get = calls$get, execute = calls$execute)
 }
 
+# Renders the definition six times against the recorded catalogue; review, as the disposition kept it.
 # ledgr-test-profile: review
-testthat::test_that("the current schema definition and every store created from it match the recorded schema-126 catalogue", {
+testthat::test_that("the current schema definition matches the recorded schema-126 catalogue and a mutated definition names its changed object", {
   ledgr_test_claim("LCL-0256", block = "LTB-0258", rule = "contract-persistence-current-format", kind = "reference")
   connect <- function(path = ":memory:") {
     DBI::dbConnect(duckdb::duckdb(shared_home = FALSE), dbdir = path)
@@ -185,6 +185,17 @@ testthat::test_that("the current schema definition and every store created from 
     names(mutant$indexes) != "idx_snapshot_sessions_close"
   ]
   expect_named_difference(mutant, "index", "idx_snapshot_sessions_close")
+})
+
+testthat::test_that("a store created through either public entry has exactly the current catalogue, its markers and the catalogue shape rules", {
+  ledgr_test_claim("LCL-1528", block = "LTB-1528", rule = "contract-persistence-current-format", kind = "invariant")
+  connect <- function(path = ":memory:") {
+    DBI::dbConnect(duckdb::duckdb(shared_home = FALSE), dbdir = path)
+  }
+  rendered <- connect()
+  on.exit(DBI::dbDisconnect(rendered, shutdown = TRUE), add = TRUE)
+  ledgr:::ledgr_schema_render_current(rendered, ledgr:::ledgr_current_schema_definition())
+  expected <- ledgr:::ledgr_schema_normalized_catalogue(rendered)
 
   # A store created through either public entry, on a file or in memory, has
   # exactly the definition's catalogue (so the recorded one), carries the
@@ -224,9 +235,11 @@ testthat::test_that("the current schema definition and every store created from 
   testthat::expect_false("run_id" %in% candidate_columns)
 })
 
+# Seven mutated stores, a damaged file store opened twice and a two-candidate sweep, so review.
 # ledgr-test-profile: review
-testthat::test_that("strict validation compares the complete current catalogue and DuckDB enforces its constraints", {
-  ledgr_test_claim("LCL-0261", block = "LTB-0263", rule = "contract-persistence-current-format", kind = "negative")
+testthat::test_that("strict validation compares the complete current catalogue and stored sweep rows keep compact keys", {
+  ledgr_test_claim("LCL-0261", block = "LTB-0263", rule = "contract-persistence-current-format", kind = "negative",
+                   faults = c("batch_fault", "control_unrelated", "cost_columns_short", "fault_before_append", "sizing_skip_recorded", "targets_wrong_refusal"))
   connect_current <- function(path = ":memory:") {
     ledgr:::ledgr_store_open(path, mode = "create")
   }
@@ -257,10 +270,6 @@ testthat::test_that("strict validation compares the complete current catalogue a
   expect_mutation(
     "DROP TABLE bars",
     "Missing table: bars"
-  )
-  expect_mutation(
-    "DROP TABLE run_diagnostics",
-    "Missing table: run_diagnostics"
   )
   expect_mutation(
     "DROP INDEX idx_snapshot_sessions_close",
@@ -324,40 +333,6 @@ testthat::test_that("strict validation compares the complete current catalogue a
     fixed = TRUE
   )
 
-  # A runs table whose status check no longer admits DONE is refused the
-  # same way.
-  runs_check <- connect_current()
-  on.exit(DBI::dbDisconnect(runs_check$con, shutdown = TRUE), add = TRUE)
-  DBI::dbExecute(runs_check$con, "DROP TABLE runs")
-  DBI::dbExecute(
-    runs_check$con,
-    "
-    CREATE TABLE runs (
-      run_id TEXT NOT NULL PRIMARY KEY,
-      created_at_utc TIMESTAMP NOT NULL,
-      engine_version TEXT,
-      config_json TEXT,
-      config_hash TEXT,
-      snapshot_id TEXT,
-      status TEXT NOT NULL CHECK (status IN ('CREATED','RUNNING','COMPLETED','FAILED')),
-      error_msg TEXT,
-      label TEXT,
-      archived BOOLEAN,
-      archived_at_utc TIMESTAMP,
-      archive_reason TEXT,
-      schema_version INTEGER,
-      metric_context_json TEXT,
-      metric_context_hash TEXT,
-      metric_context_version INTEGER
-    )
-    "
-  )
-  testthat::expect_error(
-    ledgr_validate_schema(runs_check$con),
-    "runs.status must enforce status values",
-    fixed = TRUE
-  )
-
   files <- function(path) c(path, paste0(path, ".wal"))
   path <- tempfile(fileext = ".duckdb")
   on.exit(unlink(files(path), force = TRUE), add = TRUE)
@@ -402,43 +377,9 @@ testthat::test_that("strict validation compares the complete current catalogue a
   )
   testthat::expect_identical(error$cause, "older")
 
-  # DuckDB enforces the keys, NOT NULL columns and status checks the
-  # catalogue declares, in a disposable store.
+  # A disposable current store for the saved sweep rows.
   enforced <- connect_current()
   on.exit(DBI::dbDisconnect(enforced$con, shutdown = TRUE), add = TRUE)
-  refused <- function(sql, params = NULL, what) {
-    testthat::expect_error(DBI::dbExecute(enforced$con, sql, params = params), info = what)
-    try(DBI::dbExecute(enforced$con, "ROLLBACK"), silent = TRUE)
-  }
-  accepted <- function(sql, params = NULL, what) {
-    testthat::expect_error(DBI::dbExecute(enforced$con, sql, params = params), NA, info = what)
-  }
-  insert_run <- "INSERT INTO runs (run_id, created_at_utc, engine_version, config_json, config_hash, status, error_msg) VALUES (?, ?, '0.1.0', '{}', 'config-hash', ?, NULL)"
-  at <- as.POSIXct("2020-01-01 00:00:00", tz = "UTC")
-  refused(insert_run, list("run-invalid", at, "INVALID"), "runs.status admits only the four statuses")
-  for (status in c("CREATED", "RUNNING", "DONE", "FAILED")) {
-    accepted(insert_run, list(paste0("run-", tolower(status)), at, status), paste("runs.status admits", status))
-  }
-  insert_snapshot <- "INSERT INTO snapshots (snapshot_id, status, created_at_utc) VALUES (?, ?, TIMESTAMP '2020-01-01 00:00:00')"
-  refused(insert_snapshot, list("snapshot-open", "OPEN"), "snapshots.status admits only the three statuses")
-  for (status in c("CREATED", "SEALED", "FAILED")) {
-    accepted(insert_snapshot, list(paste0("snapshot-", tolower(status)), status), paste("snapshots.status admits", status))
-  }
-  refused(insert_snapshot, list("snapshot-created", "CREATED"), "snapshots primary key")
-  insert_bar <- "INSERT INTO snapshot_bars (snapshot_id, instrument_id, ts_utc, open, high, low, close, volume) VALUES ('s1', 'AAA', TIMESTAMP '2020-01-01 00:00:00', 1, 1, 1, %s, 1)"
-  refused(sprintf(insert_bar, "NULL"), what = "snapshot_bars.close is NOT NULL")
-  accepted(sprintf(insert_bar, "1"), what = "a complete snapshot bar")
-  refused(sprintf(insert_bar, "1"), what = "snapshot_bars primary key")
-  insert_plain_bar <- "INSERT INTO bars (instrument_id, ts_utc, open, high, low, close, volume) VALUES ('ABC', TIMESTAMP '2020-01-01 00:00:00', 1, 1, 1, 1, 100)"
-  accepted(insert_plain_bar, what = "a bar")
-  refused(insert_plain_bar, what = "bars primary key")
-  insert_event <- paste(
-    "INSERT INTO ledger_events (event_id, run_id, ts_utc, event_type, instrument_id, side, qty, price, fee,",
-    "event_seq, cash_delta, position_delta) VALUES (?, 'run-1', TIMESTAMP '2020-01-02 00:00:00', 'FILL', 'AAA',",
-    "'BUY', 1, 100, 0, 1, -100, 1)"
-  )
-  accepted(insert_event, list("run-1_00000001"), "a ledger event")
-  refused(insert_event, list("run-1_00000002"), "ledger_events is unique in (run_id, event_seq)")
 
   # Saved sweep rows keep compact keys: a first-pulse return is stored as
   # NULL, a repeated (sweep, candidate, pulse) return and a running
@@ -481,6 +422,97 @@ testthat::test_that("strict validation compares the complete current catalogue a
   bad_candidate$candidate_id <- "bad-status"
   bad_candidate$status <- "RUNNING"
   testthat::expect_error(DBI::dbAppendTable(enforced$con, "sweep_candidates", bad_candidate))
+})
+
+testthat::test_that("validation refuses a missing evidence table or a runs status check without DONE, and DuckDB enforces the catalogue's keys, NOT NULL columns and status checks", {
+  ledgr_test_claim("LCL-1529", block = "LTB-1529", rule = "contract-persistence-current-format", kind = "negative")
+  connect_current <- function(path = ":memory:") {
+    ledgr:::ledgr_store_open(path, mode = "create")
+  }
+  expect_mutation <- function(sql, message) {
+    opened <- connect_current()
+    on.exit(DBI::dbDisconnect(opened$con, shutdown = TRUE))
+    for (statement in sql) DBI::dbExecute(opened$con, statement)
+    error <- testthat::expect_error(ledgr_validate_schema(opened$con))
+    testthat::expect_s3_class(error, "simpleError")
+    testthat::expect_identical(conditionMessage(error), message)
+  }
+  expect_mutation(
+    "DROP TABLE run_diagnostics",
+    "Missing table: run_diagnostics"
+  )
+
+  # A runs table whose status check no longer admits DONE is refused the
+  # same way.
+  runs_check <- connect_current()
+  on.exit(DBI::dbDisconnect(runs_check$con, shutdown = TRUE), add = TRUE)
+  DBI::dbExecute(runs_check$con, "DROP TABLE runs")
+  DBI::dbExecute(
+    runs_check$con,
+    "
+    CREATE TABLE runs (
+      run_id TEXT NOT NULL PRIMARY KEY,
+      created_at_utc TIMESTAMP NOT NULL,
+      engine_version TEXT,
+      config_json TEXT,
+      config_hash TEXT,
+      snapshot_id TEXT,
+      status TEXT NOT NULL CHECK (status IN ('CREATED','RUNNING','COMPLETED','FAILED')),
+      error_msg TEXT,
+      label TEXT,
+      archived BOOLEAN,
+      archived_at_utc TIMESTAMP,
+      archive_reason TEXT,
+      schema_version INTEGER,
+      metric_context_json TEXT,
+      metric_context_hash TEXT,
+      metric_context_version INTEGER
+    )
+    "
+  )
+  testthat::expect_error(
+    ledgr_validate_schema(runs_check$con),
+    "runs.status must enforce status values",
+    fixed = TRUE
+  )
+
+  # DuckDB enforces the keys, NOT NULL columns and status checks the
+  # catalogue declares, in a disposable store.
+  enforced <- connect_current()
+  on.exit(DBI::dbDisconnect(enforced$con, shutdown = TRUE), add = TRUE)
+  refused <- function(sql, params = NULL, what) {
+    testthat::expect_error(DBI::dbExecute(enforced$con, sql, params = params), info = what)
+    try(DBI::dbExecute(enforced$con, "ROLLBACK"), silent = TRUE)
+  }
+  accepted <- function(sql, params = NULL, what) {
+    testthat::expect_error(DBI::dbExecute(enforced$con, sql, params = params), NA, info = what)
+  }
+  insert_run <- "INSERT INTO runs (run_id, created_at_utc, engine_version, config_json, config_hash, status, error_msg) VALUES (?, ?, '0.1.0', '{}', 'config-hash', ?, NULL)"
+  at <- as.POSIXct("2020-01-01 00:00:00", tz = "UTC")
+  refused(insert_run, list("run-invalid", at, "INVALID"), "runs.status admits only the four statuses")
+  for (status in c("CREATED", "RUNNING", "DONE", "FAILED")) {
+    accepted(insert_run, list(paste0("run-", tolower(status)), at, status), paste("runs.status admits", status))
+  }
+  insert_snapshot <- "INSERT INTO snapshots (snapshot_id, status, created_at_utc) VALUES (?, ?, TIMESTAMP '2020-01-01 00:00:00')"
+  refused(insert_snapshot, list("snapshot-open", "OPEN"), "snapshots.status admits only the three statuses")
+  for (status in c("CREATED", "SEALED", "FAILED")) {
+    accepted(insert_snapshot, list(paste0("snapshot-", tolower(status)), status), paste("snapshots.status admits", status))
+  }
+  refused(insert_snapshot, list("snapshot-created", "CREATED"), "snapshots primary key")
+  insert_bar <- "INSERT INTO snapshot_bars (snapshot_id, instrument_id, ts_utc, open, high, low, close, volume) VALUES ('s1', 'AAA', TIMESTAMP '2020-01-01 00:00:00', 1, 1, 1, %s, 1)"
+  refused(sprintf(insert_bar, "NULL"), what = "snapshot_bars.close is NOT NULL")
+  accepted(sprintf(insert_bar, "1"), what = "a complete snapshot bar")
+  refused(sprintf(insert_bar, "1"), what = "snapshot_bars primary key")
+  insert_plain_bar <- "INSERT INTO bars (instrument_id, ts_utc, open, high, low, close, volume) VALUES ('ABC', TIMESTAMP '2020-01-01 00:00:00', 1, 1, 1, 1, 100)"
+  accepted(insert_plain_bar, what = "a bar")
+  refused(insert_plain_bar, what = "bars primary key")
+  insert_event <- paste(
+    "INSERT INTO ledger_events (event_id, run_id, ts_utc, event_type, instrument_id, side, qty, price, fee,",
+    "event_seq, cash_delta, position_delta) VALUES (?, 'run-1', TIMESTAMP '2020-01-02 00:00:00', 'FILL', 'AAA',",
+    "'BUY', 1, 100, 0, 1, -100, 1)"
+  )
+  accepted(insert_event, list("run-1_00000001"), "a ledger event")
+  refused(insert_event, list("run-1_00000002"), "ledger_events is unique in (run_id, event_seq)")
 })
 
 testthat::test_that("schema creation, repeated, and validation write nothing to the store", {
@@ -628,6 +660,7 @@ testthat::test_that("a schema catalogue is validated once per session until it c
   testthat::expect_identical(validations(testthat::expect_error(init_and_close(unconstrained))), 1L)
 })
 
+# Switches the session collation through six locales; review, as the disposition kept it.
 # ledgr-test-profile: review
 testthat::test_that("the store format is bound by thirty-one scalar constants whose JSON ignores order and collation", {
   ledgr_test_claim("LCL-0257", block = "LTB-0259", rule = "contract-verification-store-and-codebase-gates", kind = "reference")
@@ -667,8 +700,6 @@ testthat::test_that("the store format is bound by thirty-one scalar constants wh
   bindings <- ledgr:::ledgr_store_format_bindings()
   actual_types <- vapply(bindings, typeof, character(1))
   testthat::expect_identical(actual_types, expected_types)
-  # The sizing-evidence rule is bound at its first version.
-  testthat::expect_identical(unname(bindings[["ledgr_sizing_evidence_rule_version"]]), 1L)
 
   insertion_order <- bindings[rev(seq_along(bindings))]
   expected_json <- ledgr:::ledgr_store_format_json(bindings)
@@ -709,6 +740,11 @@ testthat::test_that("the store format is bound by thirty-one scalar constants wh
   )
 
   testthat::expect_identical(length(bindings), 31L)
+})
+
+testthat::test_that("the store format binds the sizing-evidence rule at version 1", {
+  ledgr_test_claim("LCL-1531", block = "LTB-1531", rule = "contract-verification-store-and-codebase-gates", kind = "reference")
+  testthat::expect_identical(unname(ledgr:::ledgr_store_format_bindings()[["ledgr_sizing_evidence_rule_version"]]), 1L)
 })
 
 testthat::test_that("the store gate refuses every non-current marker state with its cause and leaves the store as it was", {
@@ -866,62 +902,6 @@ testthat::test_that("the store gate refuses every non-current marker state with 
     DBI::dbDisconnect(con, shutdown = TRUE)
   }
 
-  # The gate reads only the markers; the validator reads the catalogue. A
-  # current store that lost a marker is refused by the gate, one with an older
-  # marker is refused without repair, and one with current markers but a
-  # missing table passes the gate and is refused by the validator.
-  con <- connect()
-  on.exit(DBI::dbDisconnect(con, shutdown = TRUE), add = TRUE)
-  ledgr_create_schema(con)
-  DBI::dbExecute(con, "DELETE FROM ledgr_schema_metadata WHERE key = 'experiment_store_schema_version'")
-  missing <- testthat::expect_error(ledgr_create_schema(con), class = "ledgr_store_rebuild_required")
-  testthat::expect_identical(missing$cause, "missing_marker")
-  DBI::dbExecute(
-    con,
-    "INSERT INTO ledgr_schema_metadata (key, value, updated_at_utc)
-     VALUES ('experiment_store_schema_version', ?, CURRENT_TIMESTAMP)",
-    params = list(as.character(ledgr:::ledgr_experiment_store_schema_version - 1L))
-  )
-  DBI::dbExecute(con, "DROP TABLE bars")
-  older <- testthat::expect_error(ledgr_create_schema(con), class = "ledgr_store_rebuild_required")
-  testthat::expect_identical(older$cause, "older")
-  testthat::expect_false("bars" %in% DBI::dbGetQuery(
-    con, "SELECT table_name FROM information_schema.tables WHERE table_schema = 'main'"
-  )$table_name)
-  DBI::dbExecute(
-    con,
-    "UPDATE ledgr_schema_metadata SET value = ? WHERE key = 'experiment_store_schema_version'",
-    params = list(as.character(ledgr:::ledgr_experiment_store_schema_version))
-  )
-  testthat::expect_no_error(ledgr_create_schema(con))
-  testthat::expect_error(ledgr_validate_schema(con), "Missing table: bars", fixed = TRUE)
-})
-
-# ledgr-test-profile: review
-testthat::test_that("a store is created only when empty, in one transaction with both markers last", {
-  ledgr_test_claim("LCL-0259", block = "LTB-0261", rule = "contract-persistence-current-format", kind = "negative")
-  files <- function(path) c(path, paste0(path, ".wal"))
-  empty <- tempfile(fileext = ".duckdb")
-  on.exit(unlink(files(empty), force = TRUE), add = TRUE)
-  testthat::expect_false(file.exists(empty))
-  error <- testthat::expect_error(
-    ledgr:::ledgr_store_open(empty, mode = "open"),
-    class = "ledgr_store_rebuild_required"
-  )
-  testthat::expect_identical(error$cause, "missing_marker")
-  testthat::expect_false(file.exists(empty))
-
-  nonempty <- tempfile(fileext = ".duckdb")
-  on.exit(unlink(files(nonempty), force = TRUE), add = TRUE)
-  con <- DBI::dbConnect(duckdb::duckdb(shared_home = FALSE), dbdir = nonempty)
-  DBI::dbExecute(con, "CREATE TABLE sentinel(value INTEGER)")
-  DBI::dbDisconnect(con, shutdown = TRUE)
-  error <- testthat::expect_error(
-    ledgr:::ledgr_store_open(nonempty, mode = "create"),
-    class = "ledgr_store_rebuild_required"
-  )
-  testthat::expect_identical(error$cause, "missing_marker")
-
   # An unmarked runs table is refused before its constraints are read, even
   # one whose status check the validator cannot interpret, and its row is
   # left unchanged.
@@ -972,6 +952,63 @@ testthat::test_that("a store is created only when empty, in one transaction with
   row <- DBI::dbGetQuery(unmarked, "SELECT run_id, status FROM runs")
   testthat::expect_identical(row$run_id, "bad-check")
   testthat::expect_identical(row$status, "DONE")
+
+  # The gate reads only the markers; the validator reads the catalogue. A
+  # current store that lost a marker is refused by the gate, one with an older
+  # marker is refused without repair, and one with current markers but a
+  # missing table passes the gate and is refused by the validator.
+  con <- connect()
+  on.exit(DBI::dbDisconnect(con, shutdown = TRUE), add = TRUE)
+  ledgr_create_schema(con)
+  DBI::dbExecute(con, "DELETE FROM ledgr_schema_metadata WHERE key = 'experiment_store_schema_version'")
+  missing <- testthat::expect_error(ledgr_create_schema(con), class = "ledgr_store_rebuild_required")
+  testthat::expect_identical(missing$cause, "missing_marker")
+  DBI::dbExecute(
+    con,
+    "INSERT INTO ledgr_schema_metadata (key, value, updated_at_utc)
+     VALUES ('experiment_store_schema_version', ?, CURRENT_TIMESTAMP)",
+    params = list(as.character(ledgr:::ledgr_experiment_store_schema_version - 1L))
+  )
+  DBI::dbExecute(con, "DROP TABLE bars")
+  older <- testthat::expect_error(ledgr_create_schema(con), class = "ledgr_store_rebuild_required")
+  testthat::expect_identical(older$cause, "older")
+  testthat::expect_false("bars" %in% DBI::dbGetQuery(
+    con, "SELECT table_name FROM information_schema.tables WHERE table_schema = 'main'"
+  )$table_name)
+  DBI::dbExecute(
+    con,
+    "UPDATE ledgr_schema_metadata SET value = ? WHERE key = 'experiment_store_schema_version'",
+    params = list(as.character(ledgr:::ledgr_experiment_store_schema_version))
+  )
+  testthat::expect_no_error(ledgr_create_schema(con))
+  testthat::expect_error(ledgr_validate_schema(con), "Missing table: bars", fixed = TRUE)
+})
+
+# Interrupts creation twice on mocked statements; review, as the disposition kept it.
+# ledgr-test-profile: review
+testthat::test_that("a store is created only when empty, in one transaction with both markers last", {
+  ledgr_test_claim("LCL-0259", block = "LTB-0261", rule = "contract-persistence-current-format", kind = "negative")
+  files <- function(path) c(path, paste0(path, ".wal"))
+  empty <- tempfile(fileext = ".duckdb")
+  on.exit(unlink(files(empty), force = TRUE), add = TRUE)
+  testthat::expect_false(file.exists(empty))
+  error <- testthat::expect_error(
+    ledgr:::ledgr_store_open(empty, mode = "open"),
+    class = "ledgr_store_rebuild_required"
+  )
+  testthat::expect_identical(error$cause, "missing_marker")
+  testthat::expect_false(file.exists(empty))
+
+  nonempty <- tempfile(fileext = ".duckdb")
+  on.exit(unlink(files(nonempty), force = TRUE), add = TRUE)
+  con <- DBI::dbConnect(duckdb::duckdb(shared_home = FALSE), dbdir = nonempty)
+  DBI::dbExecute(con, "CREATE TABLE sentinel(value INTEGER)")
+  DBI::dbDisconnect(con, shutdown = TRUE)
+  error <- testthat::expect_error(
+    ledgr:::ledgr_store_open(nonempty, mode = "create"),
+    class = "ledgr_store_rebuild_required"
+  )
+  testthat::expect_identical(error$cause, "missing_marker")
 
   memory <- ledgr:::ledgr_store_open(":memory:", mode = "create")
   on.exit(DBI::dbDisconnect(memory$con, shutdown = TRUE), add = TRUE)
