@@ -1484,23 +1484,3 @@ ledgr_availability_provider_from_substrate <- function(substrate,
     history_substrate_version = substrate$substrate_version
   )
 }
-
-ledgr_history_substrate_census <- function(substrate) {
-  ledgr_history_substrate_require(substrate)
-  families <- c("trading_status", "lifetime", "lifetime_terminal", "membership")
-  counted <- c(substrate$segment_counts, substrate$segments)
-  families <- families[families %in% names(counted)]
-  rows <- lapply(families, function(family) {
-    x <- counted[[family]]
-    data.frame(
-      instrument_id = substrate$instrument_ids,
-      family = family,
-      fact_count = as.integer(x$fact_count),
-      segment_count = as.integer(x$segment_count),
-      segment_ratio = as.numeric(x$segment_ratio),
-      segment_limit = as.integer(x$limit),
-      stringsAsFactors = FALSE
-    )
-  })
-  do.call(rbind, rows)
-}
