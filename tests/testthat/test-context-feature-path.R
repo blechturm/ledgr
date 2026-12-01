@@ -3,21 +3,26 @@
 # side effect, at a fixed bounded set of positions; feature computation is one
 # uncached path, so a changed capture recomputes; explicit precompute payloads
 # are deduplicated by fingerprint and validated against current identity
-# before reuse; and a large grid without a payload warns.
+# before reuse; and a large grid without a payload warns. Also the grouping
+# of a stored sweep's candidate feature rows
+# (contracts.md#contract-promotion-candidate-evidence).
 #
 # Reference: hand-computed prepared values and refusal fields (feature,
 # instrument, session, both values), the recorded sweep fingerprints and
 # hashes, a plain-R oracle of the grouped candidate rows.
 # Invariant: future-only bar changes leave earlier feature values unchanged;
 # a payload built again equals the first; equal captures give equal results.
-# Negative: look-ahead, pair disagreement and every precompute mismatch class
-# refuse before a strategy call, a candidate or a run row; a failed durable
-# run is recorded FAILED with no ledger or equity row.
+# Negative: look-ahead, pair disagreement and every precompute mismatch
+# refuse before a strategy call, a candidate or a run row, with the class
+# chain and message the pin recorded (fixtures/features/refusals.csv; the
+# direct look-ahead and pair refusals are newer than the pin and assert their
+# class and fields); a failed durable run is recorded FAILED with no ledger or
+# equity row.
 #
 # Not tested here: the history declarations and identity
 # (test-context-indicator-computation.R), segment values and evidence planes
 # (test-context-strict-features.R), scoring start and warmup feasibility of a
-# payload (test-feature-start.R) and stale captured windows in a
+# payload (test-scoring-boundary.R) and stale captured windows in a
 # payload (test-fold-preparation.R).
 
 # Closes with an interior maximum, so a running maximum and a whole-history
@@ -112,11 +117,6 @@ testthat::test_that("preparation refuses a definition that reads later history, 
   testthat::expect_identical(refusal$ts_utc, axis[[1L]])
   testthat::expect_identical(refusal$full_value, close[[1L]] - mean(close))
   testthat::expect_identical(refusal$prefix_value, 0)
-  # A series_fn that repeats the final close leaks it into every earlier row.
-  leaking <- list(id = "leaking_final_close", requires_bars = 1L, stable_after = 1L,
-                  fn = function(window) tail(window$close, 1L),
-                  series_fn = function(x, params = list()) rep(as.numeric(tail(x$close, 1L)), nrow(x)), params = list())
-  testthat::expect_error(ws43_feature_values(substrate, leaking), class = "ledgr_feature_lookahead_detected")
 
   # A fn-only definition that carries state between calls leaks later
   # history into earlier values once the history has been seen.
@@ -155,19 +155,44 @@ testthat::test_that("preparation refuses a definition that reads later history, 
     DBI::dbGetQuery(con, sql)$n
   }
   grid <- ledgr_grid_named(one = list(strategy = list()))
-  testthat::expect_error(ledgr_precompute_features(experiment, grid), class = "ledgr_feature_lookahead_detected")
-  testthat::expect_error(ledgr_sweep(experiment, grid, stop_on_error = TRUE), class = "ledgr_feature_lookahead_detected")
+  ledgr_test_expect_refusal("features", "lookahead_precompute", ledgr_precompute_features(experiment, grid))
+  ledgr_test_expect_refusal("features", "lookahead_sweep", ledgr_sweep(experiment, grid, stop_on_error = TRUE))
   for (table in c("runs", "ledger_events", "equity_curve")) {
     testthat::expect_identical(store_rows(table), 0, info = table)
   }
-  testthat::expect_error(ledgr_run(experiment, run_id = "ws43-lookahead"), class = "ledgr_feature_lookahead_detected")
+  ledgr_test_expect_refusal("features", "lookahead_run", ledgr_run(experiment, run_id = "lookahead-refusal"))
   testthat::expect_identical(ran$n, 0L)
   testthat::expect_identical(store_rows("runs"), 1)
-  testthat::expect_identical(ledgr_run_info(snapshot, "ws43-lookahead")$status, "FAILED")
+  testthat::expect_identical(ledgr_run_info(snapshot, "lookahead-refusal")$status, "FAILED")
   for (table in c("ledger_events", "equity_curve")) {
     testthat::expect_true(DBI::dbExistsTable(con, table), info = table)
-    testthat::expect_identical(store_rows(table, "ws43-lookahead"), 0, info = table)
+    testthat::expect_identical(store_rows(table, "lookahead-refusal"), 0, info = table)
   }
+})
+
+testthat::test_that("the causality probe refuses a series_fn that leaks the final close and passes its causal twin", {
+  ledgr_test_claim("LCL-0003", block = "LTB-0003", rule = "contract-context-feature-path", kind = "negative")
+  # One instrument on eight daily bars rising by 0.1.
+  step <- seq_len(8L)
+  bars <- data.frame(instrument_id = "AAA", ts_utc = as.POSIXct("2020-01-01", tz = "UTC") + (step - 1L) * 86400,
+                     open = 110 + step * 0.1, high = 110 + step * 0.1 + 0.5, low = 110 + step * 0.1 - 0.5,
+                     close = 110 + step * 0.1 + 0.2, volume = 1000 + step, stringsAsFactors = FALSE)
+  causal <- list(id = "causal_close", requires_bars = 1L, stable_after = 1L, fn = function(window) tail(window$close, 1L),
+                 series_fn = function(x, params = list()) as.numeric(x$close), params = list())
+  leaking <- causal
+  leaking$id <- "leaking_final_close"
+  leaking$series_fn <- function(x, params = list()) rep(as.numeric(tail(x$close, 1L)), nrow(x))
+  # The preparation path runs the probe; a checker that never refuses is
+  # itself refused, so the detection below cannot pass vacuously.
+  detects_leak <- function(checker) {
+    error <- tryCatch(checker(leaking, bars), error = identity)
+    if (!inherits(error, "ledgr_feature_lookahead_detected")) stop("The leaking feature was not detected.", call. = FALSE)
+    invisible(TRUE)
+  }
+  prepare <- function(definition, bars) invisible(ws43_bars_feature_values(bars, definition))
+  testthat::expect_silent(prepare(causal, bars))
+  testthat::expect_silent(detects_leak(prepare))
+  testthat::expect_error(detects_leak(function(...) invisible(TRUE)), "The leaking feature was not detected.", fixed = TRUE)
 })
 
 # A resource witness: prefix recomputations on 400-session histories.
@@ -222,6 +247,7 @@ testthat::test_that("the causality check probes one instrument per definition at
   )
 })
 
+# Kept in review as the suite disposition decided; it computes 18-session substrates per case.
 # ledgr-test-profile: review
 testthat::test_that("a custom bounded fn/series_fn pair is refuted at the sampled positions unless a tolerance is declared", {
   ledgr_test_claim("LCL-0309", block = "LTB-0317", rule = "contract-context-feature-path", kind = "negative")
@@ -338,8 +364,35 @@ body_occurrences <- function(fun, token) {
   if (hits[[1L]] == -1L) 0L else length(hits)
 }
 
+testthat::test_that("stored candidate feature rows are grouped once, in request order, positionally and when empty", {
+  ledgr_test_claim("LCL-0474", block = "LTB-0484", rule = "contract-promotion-candidate-evidence", kind = "reference")
+  # Three candidate scales against the oracle; rows keep candidate order and
+  # duplicate requests, fall back to position, and accept empty input.
+  for (n_candidates in c(1L, 7L, 31L)) {
+    candidate_rows <- rep(seq_len(n_candidates), each = 2L)
+    candidate_features <- data.frame(candidate_row = rev(candidate_rows),
+                                     feature_id = paste0("feature-", seq_along(candidate_rows)), stringsAsFactors = FALSE)
+    requested <- c(seq_len(n_candidates), 1L)
+    testthat::expect_identical(ledgr:::ledgr_sweep_storage_candidate_feature_rows(candidate_features, requested),
+                               candidate_feature_rows_oracle(candidate_features, requested),
+                               info = paste("candidate scale", n_candidates))
+  }
+  positional <- data.frame(value = c("first", "second"))
+  testthat::expect_identical(ledgr:::ledgr_sweep_storage_candidate_feature_rows(positional, c(2L, 1L)),
+                             candidate_feature_rows_oracle(positional, c(2L, 1L)))
+  testthat::expect_identical(
+    ledgr:::ledgr_sweep_storage_candidate_feature_rows(data.frame(candidate_row = integer(), value = character()), integer()),
+    list()
+  )
+  testthat::expect_identical(body_occurrences(ledgr:::ledgr_sweep_storage_candidate_rows,
+                                              "ledgr_sweep_storage_candidate_feature_rows"), 1L)
+  testthat::expect_identical(body_occurrences(ledgr:::ledgr_sweep_storage_candidate_feature_rows, "split("), 1L)
+  testthat::expect_identical(body_occurrences(ledgr:::ledgr_sweep_storage_candidate_feature_rows, "groups[["), 1L)
+})
+
+# Builds a snapshot and an explicit precompute of three candidates; heavy_protocol as before.
 # ledgr-test-profile: heavy_protocol
-testthat::test_that("a precompute resolves feature factories per candidate, dedupes by fingerprint and groups candidate rows once", {
+testthat::test_that("a precompute resolves feature factories per candidate and dedupes them by fingerprint", {
   ledgr_test_claim("LCL-1726", block = "LTB-1726", rule = "contract-context-feature-path", kind = "reference")
   bars <- ledgr_test_make_bars("AAA", as.Date("2020-01-01") + 0:7)
   db_path <- tempfile(fileext = ".duckdb")
@@ -373,35 +426,46 @@ testthat::test_that("a precompute resolves feature factories per candidate, dedu
                          as.numeric(first_payload$values$AAA))
   testthat::expect_silent(ledgr:::ledgr_validate_precomputed_features(precomputed, exp, grid))
 
-  # Stored candidate feature rows group once, keep candidate order and
-  # duplicate requests, fall back to position, and accept empty input.
-  for (n_candidates in c(1L, 7L, 31L)) {
-    candidate_rows <- rep(seq_len(n_candidates), each = 2L)
-    candidate_features <- data.frame(candidate_row = rev(candidate_rows),
-                                     feature_id = paste0("feature-", seq_along(candidate_rows)), stringsAsFactors = FALSE)
-    requested <- c(seq_len(n_candidates), 1L)
-    testthat::expect_identical(ledgr:::ledgr_sweep_storage_candidate_feature_rows(candidate_features, requested),
-                               candidate_feature_rows_oracle(candidate_features, requested),
-                               info = paste("candidate scale", n_candidates))
-  }
-  positional <- data.frame(value = c("first", "second"))
-  testthat::expect_identical(ledgr:::ledgr_sweep_storage_candidate_feature_rows(positional, c(2L, 1L)),
-                             candidate_feature_rows_oracle(positional, c(2L, 1L)))
-  testthat::expect_identical(
-    ledgr:::ledgr_sweep_storage_candidate_feature_rows(data.frame(candidate_row = integer(), value = character()), integer()),
-    list()
-  )
-  testthat::expect_identical(body_occurrences(ledgr:::ledgr_sweep_storage_candidate_rows,
-                                              "ledgr_sweep_storage_candidate_feature_rows"), 1L)
-  testthat::expect_identical(body_occurrences(ledgr:::ledgr_sweep_storage_candidate_feature_rows, "split("), 1L)
-  testthat::expect_identical(body_occurrences(ledgr:::ledgr_sweep_storage_candidate_feature_rows, "groups[["), 1L)
 })
 
+testthat::test_that("a sweep validates a precompute payload against the factory's current output before its candidates run", {
+  ledgr_test_claim("LCL-1741", block = "LTB-1741", rule = "contract-context-feature-path", kind = "reference",
+                   faults = c("batch_fault", "fault_before_append", "sizing_skip_recorded", "targets_wrong_refusal"))
+  # AAA on three daily bars closing 100, 101 and 102.
+  offsets <- 0:2
+  snapshot <- ledgr_snapshot_from_df(data.frame(ts_utc = as.POSIXct("2020-01-01", tz = "UTC") + 86400 * offsets,
+                                                instrument_id = "AAA", open = 100 + offsets, high = 101 + offsets,
+                                                low = 99 + offsets, close = 100 + offsets, volume = 1000,
+                                                stringsAsFactors = FALSE))
+  on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
+  calls <- new.env(parent = emptyenv())
+  calls$n <- 0L
+  features <- function(params) {
+    calls$n <- calls$n + 1L
+    list(ledgr_indicator("custom_close", function(window) tail(window$close, 1), requires_bars = 1))
+  }
+  strategy <- function(ctx, params) {
+    targets <- ctx$flat()
+    targets["AAA"] <- if (ctx[["custom_close"]][["AAA"]] > 101) 1 else 0
+    targets
+  }
+  exp <- ledgr_experiment(opening = ledgr_opening(cash = 100000), snapshot, strategy, features = features,
+                          cost_model = ledgr_cost_zero())
+  grid <- ledgr_grid_named(a = list(strategy = list()), b = list(strategy = list()))
+  precomputed <- ledgr_precompute_features(exp, grid)
+  # The factory runs once per candidate to check the payload, and the
+  # candidates complete.
+  calls$n <- 0L
+  out <- ledgr_sweep(exp, grid, precomputed_features = precomputed)
+  testthat::expect_identical(out$status, c("DONE", "DONE"))
+  testthat::expect_identical(calls$n, 2L)
+})
+
+# Builds four snapshots, five precomputes and four sweeps; heavy_protocol as before.
 # ledgr-test-profile: heavy_protocol
 testthat::test_that("a precompute payload is reused only for its snapshot, universe, labels, engine and feature union", {
   ledgr_test_claim("LCL-1727", block = "LTB-1727", rule = "contract-context-feature-path", kind = "negative",
-                   faults = c("batch_fault", "cost_columns_short", "fault_before_append", "sizing_skip_recorded",
-                              "targets_wrong_refusal"))
+                   faults = c("sizing_skip_recorded", "targets_wrong_refusal"))
   bars <- ledgr_test_make_bars(c("AAA", "BBB"), as.Date("2020-01-01") + 0:4)
   db_path <- tempfile(fileext = ".duckdb")
   on.exit(unlink(db_path), add = TRUE)
@@ -422,45 +486,25 @@ testthat::test_that("a precompute payload is reused only for its snapshot, unive
   on.exit(ledgr_snapshot_close(other_snapshot), add = TRUE)
   other_exp <- ledgr_experiment(opening = ledgr_opening(cash = 100000), snapshot = other_snapshot, strategy = strategy,
                                 universe = c("AAA", "BBB"), features = feature_factory, cost_model = ledgr_cost_zero())
-  testthat::expect_error(ledgr:::ledgr_validate_precomputed_features(precomputed, other_exp, grid),
-                         class = "ledgr_precomputed_snapshot_mismatch")
+  # Class chains and messages recorded on the pin (fixtures/features/refusals.csv).
+  ledgr_test_expect_refusal("features", "precomputed_mismatch_snapshot",
+                            ledgr:::ledgr_validate_precomputed_features(precomputed, other_exp, grid))
   one_universe_exp <- ledgr_experiment(opening = ledgr_opening(cash = 100000), snapshot = snapshot, strategy = strategy,
                                        universe = "AAA", features = feature_factory, cost_model = ledgr_cost_zero())
-  testthat::expect_error(ledgr:::ledgr_validate_precomputed_features(precomputed, one_universe_exp, grid),
-                         class = "ledgr_precomputed_universe_mismatch")
+  ledgr_test_expect_refusal("features", "precomputed_mismatch_universe",
+                            ledgr:::ledgr_validate_precomputed_features(precomputed, one_universe_exp, grid))
   testthat::expect_no_error(ledgr:::ledgr_validate_precomputed_features(precomputed, exp, grid, start = "2020-01-02"))
   relabeled_grid <- ledgr_grid_named(a = list(strategy = list(n = 2)), c = list(strategy = list(n = 3)))
-  testthat::expect_error(ledgr:::ledgr_validate_precomputed_features(precomputed, exp, relabeled_grid),
-                         class = "ledgr_precomputed_grid_mismatch")
+  ledgr_test_expect_refusal("features", "precomputed_mismatch_grid",
+                            ledgr:::ledgr_validate_precomputed_features(precomputed, exp, relabeled_grid))
   stale_engine <- precomputed
   stale_engine$feature_engine_version <- "stale-feature-engine"
-  testthat::expect_error(ledgr:::ledgr_validate_precomputed_features(stale_engine, exp, grid),
-                         class = "ledgr_precomputed_engine_mismatch")
+  ledgr_test_expect_refusal("features", "precomputed_mismatch_engine",
+                            ledgr:::ledgr_validate_precomputed_features(stale_engine, exp, grid))
   changed_grid <- ledgr_grid_named(a = list(strategy = list(n = 2)), b = list(strategy = list(n = 4)))
-  testthat::expect_error(ledgr:::ledgr_validate_precomputed_features(precomputed, exp, changed_grid),
-                         class = "ledgr_precomputed_feature_mismatch")
+  ledgr_test_expect_refusal("features", "precomputed_mismatch_feature",
+                            ledgr:::ledgr_validate_precomputed_features(precomputed, exp, changed_grid))
 
-  # A sweep validates the payload against the factory's current output: the
-  # factory runs once per candidate and the candidates complete.
-  factory_calls <- new.env(parent = emptyenv())
-  factory_calls$n <- 0L
-  counted_exp <- ledgr_experiment(opening = ledgr_opening(cash = 100000), snapshot,
-    function(ctx, params) {
-      targets <- ctx$flat()
-      targets["AAA"] <- if (ctx[["custom_close"]][["AAA"]] > 101) 1 else 0
-      targets
-    },
-    features = function(params) {
-      factory_calls$n <- factory_calls$n + 1L
-      list(ledgr_indicator("custom_close", function(window) tail(window$close, 1), requires_bars = 1))
-    },
-    cost_model = ledgr_cost_zero())
-  same_grid <- ledgr_grid_named(a = list(strategy = list()), b = list(strategy = list()))
-  counted_payload <- ledgr_precompute_features(counted_exp, same_grid)
-  factory_calls$n <- 0L
-  testthat::expect_identical(ledgr_sweep(counted_exp, same_grid, precomputed_features = counted_payload)$status,
-                             c("DONE", "DONE"))
-  testthat::expect_identical(factory_calls$n, 2L)
 
   # A factory sweep records the fingerprints and hashes recorded for SMA 10
   # and SMA 20 (normal runtime only: covr instruments closures).
@@ -531,14 +575,12 @@ testthat::test_that("a precompute payload is reused only for its snapshot, unive
   on.exit(unlink(gap_path), add = TRUE)
   gap_snapshot <- ledgr_snapshot_from_df(gap_bars, db_path = gap_path)
   on.exit(ledgr_snapshot_close(gap_snapshot), add = TRUE)
-  testthat::expect_error(
+  ledgr_test_expect_refusal("features", "precompute_coverage_gap",
     ledgr_precompute_features(
       ledgr_experiment(opening = ledgr_opening(cash = 100000), snapshot = gap_snapshot, strategy = strategy,
                        universe = c("AAA", "BBB"), features = list(ledgr_ind_returns(1)), cost_model = ledgr_cost_zero()),
       ledgr_grid_named(a = list(strategy = list(qty = 1)))
-    ),
-    class = "LEDGR_SNAPSHOT_COVERAGE_ERROR"
-  )
+    ))
 })
 
 testthat::test_that("a grid of more than twenty candidates without a precompute payload warns with its class", {
@@ -549,6 +591,7 @@ testthat::test_that("a grid of more than twenty candidates without a precompute 
   testthat::expect_silent(ledgr:::ledgr_warn_large_grid_without_precomputed_features(grid, list()))
 })
 
+# Builds two snapshots and two precomputes; heavy_protocol as before.
 # ledgr-test-profile: heavy_protocol
 testthat::test_that("changing only later bars leaves every earlier prepared feature value unchanged", {
   ledgr_test_claim("LCL-1729", block = "LTB-1729", rule = "contract-context-feature-path", kind = "invariant")

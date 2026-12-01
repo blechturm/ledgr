@@ -11,11 +11,13 @@
 # reads.
 # Negative: unresolved maps, factories without params, unknown mapped IDs and
 # retired context readers refuse with their classes, with the literal message
-# where the contract names it.
+# where the old block had one or the pin recorded it
+# (fixtures/features/refusals.csv).
 #
 # Not tested here: explicit-map conflicts with active aliases
 # (test-context-feature-resolution.R), experiment-derived pulse contexts and
-# their history (test-fold-context.R and the history topic files), and map
+# their history (test-fold-context.R, test-fold-preparation.R and
+# test-history-api-cleanup.R), and map
 # construction (test-strategy-feature-maps.R).
 
 testthat::test_that("feature contracts list alias, ID, source and warmup for maps, named and unnamed lists and indicators", {
@@ -107,16 +109,13 @@ testthat::test_that("inspection refuses unresolved parameterized maps and factor
   check_error <- rlang::catch_cnd(ledgr_feature_contract_check(snapshot, features))
   testthat::expect_s3_class(check_error, "ledgr_feature_factory_requires_params")
   testthat::expect_identical(conditionMessage(check_error), expected_message)
-  testthat::expect_error(ledgr_feature_contract_check(snapshot, function(params) list(ledgr_ind_sma(params$n))),
-                         class = "ledgr_feature_factory_requires_params")
+  ledgr_test_expect_refusal("features", "check_factory",
+                            ledgr_feature_contract_check(snapshot, function(params) list(ledgr_ind_sma(params$n))))
 
   # A pulse snapshot names the missing parameter by alias and argument.
-  testthat::expect_error(
+  ledgr_test_expect_refusal("features", "pulse_param_missing",
     ledgr_pulse_snapshot(snapshot, universe = "AAA", ts_utc = max(bars$ts_utc),
-                         features = ledgr_feature_map(fast = ledgr_ind_sma(ledgr_param("fast_n")))),
-    regexp = "alias `fast` argument `n`",
-    class = "ledgr_param_missing"
-  )
+                         features = ledgr_feature_map(fast = ledgr_ind_sma(ledgr_param("fast_n")))))
 
   concrete <- ledgr_feature_map(fast = ledgr_ind_sma(2), baseline = ledgr_ind_sma(4))
   testthat::expect_identical(
@@ -126,10 +125,8 @@ testthat::test_that("inspection refuses unresolved parameterized maps and factor
   )
 })
 
-testthat::test_that("feature params resolve contracts, checks, pulse snapshots and runs to the same concrete aliases", {
-  ledgr_test_claim("LCL-0186", block = "LTB-0186", rule = "contract-context-inspection", kind = "reference",
-                   faults = c("batch_fault", "drop_hold", "fault_before_append", "feat_alias_swapped",
-                              "sizing_skip_recorded", "targets_wrong_refusal"))
+testthat::test_that("feature params resolve contracts, checks and pulse snapshots to the same concrete aliases", {
+  ledgr_test_claim("LCL-0186", block = "LTB-1737", rule = "contract-context-inspection", kind = "reference", faults = "feat_alias_swapped")
   bars <- ledgr_test_make_bars("AAA", as.Date("2020-01-01") + 0:5)
   snapshot <- ledgr_snapshot_from_df(bars, db_path = tempfile(fileext = ".duckdb"))
   on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
@@ -152,15 +149,6 @@ testthat::test_that("feature params resolve contracts, checks, pulse snapshots a
     testthat::expect_error(pulse[[removed]], class = "ledgr_unknown_context_field", info = removed)
   }
 
-  run <- ledgr_run(
-    ledgr_experiment(snapshot, function(ctx, params) ctx$flat(), features = features,
-                     cost_model = ledgr_cost_zero(), opening = ledgr_opening(cash = 100000)),
-    feature_params = params,
-    run_id = "feature-contract-params"
-  )
-  on.exit(close(run), add = TRUE)
-  run_map <- ledgr:::ledgr_alias_map_from_json(run$config$alias_map_json)
-  testthat::expect_identical(run_map[names(expected_map)], expected_map)
   testthat::expect_identical(features, before)
   testthat::expect_error(ledgr_feature_contracts(features, feature_params = 2L),
                          "`feature_params` must be NULL or a list.", class = "ledgr_invalid_args", fixed = TRUE)
@@ -194,9 +182,7 @@ testthat::test_that("feature params resolve contracts, checks, pulse snapshots a
 })
 
 testthat::test_that("long and wide pulse views name and order rows and columns as contracted and equal the flat reads", {
-  ledgr_test_claim("LCL-0538", block = "LTB-0549", rule = "contract-context-inspection", kind = "reference",
-                   faults = c("batch_fault", "cost_columns_short", "drop_hold", "fault_before_append",
-                              "feat_alias_swapped", "sizing_skip_recorded", "targets_wrong_refusal"))
+  ledgr_test_claim("LCL-0538", block = "LTB-1736", rule = "contract-context-inspection", kind = "reference", faults = "feat_alias_swapped")
   bars <- ledgr_test_make_bars(c("AAA", "BBB"), as.Date("2020-01-01") + 0:5)
   db_path <- tempfile(fileext = ".duckdb")
   on.exit(unlink(db_path), add = TRUE)
@@ -274,8 +260,40 @@ testthat::test_that("long and wide pulse views name and order rows and columns a
   on.exit(close(unmapped), add = TRUE)
   testthat::expect_error(ledgr_pulse_features(unmapped, ledgr_feature_map(ret = ledgr_ind_returns(2))),
                          class = "ledgr_unknown_feature_id")
+})
 
-  # The same views work on a strategy's own context during a run.
+# Builds a durable run its merges brought in; review profile by maintainer decision (2026-12-02).
+# ledgr-test-profile: review
+testthat::test_that("a run resolves the same feature params to the same concrete aliases as inspection", {
+  ledgr_test_claim("LCL-1737", block = "LTB-0186", rule = "contract-context-inspection", kind = "reference",
+                   faults = c("batch_fault", "drop_hold", "fault_before_append", "sizing_skip_recorded",
+                              "targets_wrong_refusal"))
+  bars <- ledgr_test_make_bars("AAA", as.Date("2020-01-01") + 0:5)
+  snapshot <- ledgr_snapshot_from_df(bars, db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
+  features <- ledgr_feature_map(fast = ledgr_ind_sma(ledgr_param("fast_n")), baseline = ledgr_ind_sma(4L))
+  expected_map <- c(fast = "sma_2", baseline = "sma_4")
+  run <- ledgr_run(
+    ledgr_experiment(snapshot, function(ctx, params) ctx$flat(), features = features,
+                     cost_model = ledgr_cost_zero(), opening = ledgr_opening(cash = 100000)),
+    feature_params = list(fast_n = 2L),
+    run_id = "feature-contract-params"
+  )
+  on.exit(close(run), add = TRUE)
+  run_map <- ledgr:::ledgr_alias_map_from_json(run$config$alias_map_json)
+  testthat::expect_identical(run_map[names(expected_map)], expected_map)
+})
+
+# Builds a durable run its merges brought in; review profile by maintainer decision (2026-12-02).
+# ledgr-test-profile: review
+testthat::test_that("long and wide views work on a strategy's own context during a run", {
+  ledgr_test_claim("LCL-1736", block = "LTB-0549", rule = "contract-context-inspection", kind = "reference",
+                   faults = c("batch_fault", "cost_columns_short", "drop_hold", "fault_before_append",
+                              "sizing_skip_recorded", "targets_wrong_refusal"))
+  bars <- ledgr_test_make_bars(c("AAA", "BBB"), as.Date("2020-01-01") + 0:5)
+  snapshot <- ledgr_snapshot_from_df(bars, db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
+  features <- ledgr_feature_map(ret = ledgr_ind_returns(2), sma = ledgr_ind_sma(3))
   observed <- new.env(parent = emptyenv())
   strategy <- function(ctx, params) {
     views <- list(long = ledgr_pulse_features(ctx, features), wide = ledgr_pulse_wide(ctx, features),
@@ -324,7 +342,7 @@ testthat::test_that("the indicator development window holds exactly the lookback
   testthat::expect_true(any(grepl("Indicator Development", capture.output(print(dev)))))
 })
 
-# A pulse snapshot on the shared test bars with two feature declarations.
+# Kept in review as the suite disposition decided; two pulse snapshots on the shared test bars.
 # ledgr-test-profile: review
 testthat::test_that("a pulse snapshot computes features in memory, reads them by ID or alias and refuses retired readers", {
   ledgr_test_claim("LCL-1709", block = "LTB-1709", rule = "contract-context-inspection", kind = "reference", faults = "reused_lookup")

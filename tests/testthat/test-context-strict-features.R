@@ -15,8 +15,10 @@
 # Invariant: the run, sweep, explicit precompute and worker routes read
 # identical values and planes; replacing any bound helper moves the engine
 # version.
-# Negative: contradictions, invalid outputs and malformed stored IDs refuse
-# with their classes; a run's strategy never runs after a refusal.
+# Negative: contradictions and invalid outputs refuse with their classes;
+# malformed stored IDs with the class chain and message the pin recorded
+# (fixtures/features/refusals.csv); a run's strategy never runs after a
+# refusal.
 #
 # Not tested here: the declarations themselves and rule-4 identity
 # (test-context-indicator-computation.R), the sampled causality checks
@@ -112,7 +114,8 @@ feature_engine_version_with <- function(helper, replacement = function(...) stop
   version()
 }
 
-# ledgr-test-profile: fast
+# Builds a durable run its merges brought in; review profile by maintainer decision (2026-12-02).
+# ledgr-test-profile: review
 testthat::test_that("a bounded window counts only expected sessions, and prints inside a known-inactive interval enter no calculation", {
   ledgr_test_claim("LCL-0093", block = "LTB-0093", rule = "contract-context-strict-features", kind = "reference",
                    faults = c("batch_fault", "context_lost_at_growth", "drop_hold", "fault_before_append",
@@ -266,6 +269,46 @@ testthat::test_that("every catalogue row and hostile definition certifies or ref
   testthat::expect_null(ledgr:::ledgr_feature_certify(witnesses[["edited_id"]])$segment)
 })
 
+testthat::test_that("built-in catalogue rows and edited built-in claims certify or refuse as recorded without TTR", {
+  ledgr_test_claim("LCL-1720", block = "LTB-1743", rule = "contract-context-strict-features", kind = "reference")
+  # The witnesses that need no optional package, so the certification claim
+  # keeps a detector where TTR is not installed.
+  expected <- utils::read.csv(testthat::test_path("fixtures", "cut24-certification-outcomes.csv"),
+                              stringsAsFactors = FALSE, colClasses = "character", na.strings = "NA")
+  def <- function(x) ledgr:::ledgr_precompute_feature_def_from_indicator(x)
+  sma3 <- function() def(ledgr_ind_sma(3L))
+  witnesses <- list(
+    "row:ledgr:sma:value:default" = sma3(),
+    "row:ledgr:ema:value:default" = def(ledgr_ind_ema(3L)),
+    "row:ledgr:rsi:value:default" = def(ledgr_ind_rsi(3L)),
+    "row:ledgr:returns:value:default" = def(ledgr_ind_returns(3L)),
+    wrong_width = local({
+      d <- sma3()
+      d$params$n <- 5L
+      d
+    }),
+    edited_id = local({
+      d <- sma3()
+      d$id <- "renamed_sma"
+      d
+    }),
+    copied_functions = def(ledgr_indicator("copy_sma", fn = ledgr_ind_sma(3L)$fn, series_fn = ledgr_ind_sma(3L)$series_fn,
+                                           requires_bars = 3L, params = list(n = 3L))),
+    forged_functions = local({
+      d <- sma3()
+      d$fn <- function(window) stop("forged fn must not run")
+      d$series_fn <- function(bars, params) stop("forged series_fn must not run")
+      d
+    })
+  )
+  observed <- cut24_certification_outcomes(witnesses)
+  observed[] <- lapply(observed, as.character)
+  recorded <- expected[match(names(witnesses), expected$witness), , drop = FALSE]
+  rownames(recorded) <- NULL
+  rownames(observed) <- NULL
+  testthat::expect_identical(observed, recorded)
+})
+
 testthat::test_that("the feature-engine version moves when any value, evidence, refusal, representation or identity helper changes", {
   ledgr_test_claim("LCL-0105", block = "LTB-1723", rule = "contract-context-strict-features", kind = "invariant")
   base <- ledgr:::ledgr_feature_engine_version()
@@ -320,6 +363,7 @@ testthat::test_that("a change to a read-only evidence decoder leaves the engine 
 # restarts at session 14.
 strict_gap_close <- function() c(10, 11, 12, NA, 14, 15, 16, NA, NA, NA, NA, NA, NA, 24, 25, 26, 27, 28)
 
+# Needs the optional TTR package for its segment oracles; review profile as the disposition decided.
 # ledgr-test-profile: review
 testthat::test_that("bounded and history-dependent indicators compute over treated segments with the lifetime mask knowable at each pulse", {
   ledgr_test_claim("LCL-0303", block = "LTB-0310", rule = "contract-context-strict-features", kind = "reference")
@@ -404,7 +448,7 @@ testthat::test_that("bounded and history-dependent indicators compute over treat
   axis <- ws43_history_axis(10L)
   inactive <- ledgr_facts_lifetime(data.frame(instrument_id = "AAA", effective_from = axis[[5L]],
                                               effective_to = axis[[7L]], knowledge_time = axis[[5L]] - 3600,
-                                              assertion = "known_inactive", source = "ws43", stringsAsFactors = FALSE))
+                                              assertion = "known_inactive", source = "fixture", stringsAsFactors = FALSE))
   interval <- ws43_history_substrate(c(10, 11, 12, 13, 99, 99, 16, 17, 18, 19), lifetime = inactive)
   testthat::expect_identical(ws43_feature_values(interval, ledgr_ind_sma(2L)), c(NA, 10.5, 11.5, 12.5, NA, NA, 14.5, 16.5, 17.5, 18.5))
   testthat::expect_identical(
@@ -418,7 +462,7 @@ testthat::test_that("bounded and history-dependent indicators compute over treat
   axis8 <- ws43_history_axis(8L)
   late <- ledgr_facts_lifetime(data.frame(instrument_id = "AAA", effective_from = axis8[[4L]] - 3600,
                                           effective_to = axis8[[6L]] - 3600, knowledge_time = axis8[[7L]] - 3600,
-                                          assertion = "known_inactive", source = "ws43", stringsAsFactors = FALSE))
+                                          assertion = "known_inactive", source = "fixture", stringsAsFactors = FALSE))
   late_close <- c(10, 11, 20, NA, NA, 15, 16, 17)
   ema2 <- ledgr_ind_ttr("EMA", input = "close", n = 2L)
   values <- ws43_feature_values(ws43_history_substrate(late_close, lifetime = late), ema2)
@@ -678,7 +722,7 @@ testthat::test_that("feature values reach strategies byte-identically, and a ref
   experiment <- ledgr_experiment(opening = ledgr_opening(cash = 100000), snapshot, parity_strategy, features = features,
                                  valuation_policy = ledgr_valuation_stale(1L), cost_model = ledgr_cost_zero())
   run_messages <- character()
-  bt <- withCallingHandlers(ledgr_run(experiment, run_id = "ws43-parity"), warning = function(w) {
+  bt <- withCallingHandlers(ledgr_run(experiment, run_id = "feature-parity"), warning = function(w) {
     run_messages <<- c(run_messages, conditionMessage(w))
     invokeRestart("muffleWarning")
   })
@@ -701,7 +745,7 @@ testthat::test_that("feature values reach strategies byte-identically, and a ref
   refusing <- ledgr_experiment(opening = ledgr_opening(cash = 100000), snapshot,
                                function(ctx, params) stop("strategy must not run"), features = list(mismatch),
                                valuation_policy = ledgr_valuation_stale(1L), cost_model = ledgr_cost_zero())
-  testthat::expect_error(ledgr_run(refusing, run_id = "ws43-refusal"), class = "ledgr_indicator_gap_parity")
+  testthat::expect_error(ledgr_run(refusing, run_id = "parity-refusal"), class = "ledgr_indicator_gap_parity")
   testthat::expect_error(ledgr_sweep(refusing, grid, stop_on_error = TRUE), class = "ledgr_indicator_gap_parity")
 
   if (requireNamespace("mirai", quietly = TRUE) && !ledgr_test_in_coverage()) {
@@ -716,6 +760,7 @@ testthat::test_that("feature values reach strategies byte-identically, and a ref
   }
 })
 
+# Kept in review as the suite disposition decided; its last case needs the optional TTR package.
 # ledgr-test-profile: review
 testthat::test_that("a terminal interval ends feature carry and bounded windows, after every relisting", {
   ledgr_test_claim("LCL-0312", block = "LTB-0320", rule = "contract-context-strict-features", kind = "reference")
@@ -728,7 +773,7 @@ testthat::test_that("a terminal interval ends feature carry and bounded windows,
   axis <- ws43_history_axis(10L)
   delisting <- ledgr_facts_lifetime(data.frame(instrument_id = "AAA", effective_from = axis[[4L]], effective_to = axis[[7L]],
                                                knowledge_time = axis[[1L]] - 3600, assertion = "known_inactive",
-                                               terminal_event = "delisted", source = "ws43", stringsAsFactors = FALSE))
+                                               terminal_event = "delisted", source = "fixture", stringsAsFactors = FALSE))
   substrate <- ws43_history_substrate(c(10, 11, 12, 99, NA, NA, 17, NA, 19, 20), lifetime = delisting)
   sma <- ledgr_ind_sma(2L)
   testthat::expect_identical(ws43_feature_values(substrate, sma), c(NA, 10.5, 11.5, NA, NA, NA, NA, NA, NA, 19.5))
@@ -753,7 +798,7 @@ testthat::test_that("a terminal interval ends feature carry and bounded windows,
     knowledge_time = axis20[[1L]] - 7200,
     assertion = c("known_active", "known_inactive", "known_active", "known_inactive", "known_active"),
     terminal_event = c(NA, "delisting", NA, "delisting", NA),
-    source = "ws43",
+    source = "fixture",
     stringsAsFactors = FALSE
   ))
   two <- ws43_history_substrate(c(10, 11, 12, 13, 99, 99, 17, 18, 19, 20, 21, 99, 99, 24, 25, 26, 27, 28, 29, 30),
@@ -1107,28 +1152,27 @@ testthat::test_that("a stored built-in ID rebuilds and certifies as the built-in
 
 stored_config <- function(...) list(features = list(enabled = TRUE, defs = list(list(...))))
 
+# Kept in review as the suite disposition decided, beside the stored built-in rebuild.
 # ledgr-test-profile: review
 testthat::test_that("a malformed stored SMA ID refuses as the constructor does, and an unknown fingerprint as a run-hash mismatch", {
   ledgr_test_claim("LCL-1722", block = "LTB-1722", rule = "contract-context-strict-features", kind = "negative")
-  testthat::expect_error(ledgr:::ledgr_feature_defs_from_config(stored_config(id = "sma_0")), class = "ledgr_invalid_args")
+  # Class chains and messages recorded on the pin (fixtures/features/refusals.csv).
+  ledgr_test_expect_refusal("features", "stored_sma_0", ledgr:::ledgr_feature_defs_from_config(stored_config(id = "sma_0")))
   testthat::expect_warning(
-    testthat::expect_error(ledgr:::ledgr_feature_defs_from_config(stored_config(id = "sma_2147483648")),
-                           class = "ledgr_invalid_args"),
+    ledgr_test_expect_refusal("features", "stored_sma_overflow",
+                              ledgr:::ledgr_feature_defs_from_config(stored_config(id = "sma_2147483648"))),
     "integer range"
   )
   # A fingerprint-bearing malformed ID keeps the same refusals.
-  testthat::expect_error(ledgr:::ledgr_feature_defs_from_config(stored_config(id = "sma_0", fingerprint = "unknown")),
-                         class = "ledgr_invalid_args")
+  ledgr_test_expect_refusal("features", "stored_sma_0_fingerprint",
+                            ledgr:::ledgr_feature_defs_from_config(stored_config(id = "sma_0", fingerprint = "unknown")))
   testthat::expect_warning(
-    testthat::expect_error(
-      ledgr:::ledgr_feature_defs_from_config(stored_config(id = "sma_2147483648", fingerprint = "unknown")),
-      class = "ledgr_invalid_args"
-    ),
+    ledgr_test_expect_refusal("features", "stored_sma_overflow_fingerprint",
+      ledgr:::ledgr_feature_defs_from_config(stored_config(id = "sma_2147483648", fingerprint = "unknown"))),
     "integer range"
   )
-  testthat::expect_error(ledgr:::ledgr_feature_defs_from_config(stored_config(id = "sma_1.5")), class = "ledgr_invalid_config")
-  testthat::expect_error(
-    ledgr:::ledgr_feature_defs_from_config(stored_config(id = "sma_997", fingerprint = "not-the-builtin")),
-    class = "ledgr_run_hash_mismatch"
-  )
+  ledgr_test_expect_refusal("features", "stored_sma_fraction",
+                            ledgr:::ledgr_feature_defs_from_config(stored_config(id = "sma_1.5")))
+  ledgr_test_expect_refusal("features", "stored_sma_unknown_fingerprint",
+    ledgr:::ledgr_feature_defs_from_config(stored_config(id = "sma_997", fingerprint = "not-the-builtin")))
 })

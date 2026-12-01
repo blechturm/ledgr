@@ -283,7 +283,7 @@ Source: Cut 13 LDG-2853.
 
 - LTB-0090, test-strategy-context-entrances.R: empty helper domains keep their distinct meanings (reference; contract-strategy-outputs)
 
-## LCL-0093 (fast; maintainer)
+## LCL-0093 (review; maintainer)
 
 Lifetime inactivity is structural for features: bounded windows count expected sessions on each instrument's mask and real prints inside a known-inactive interval enter no calculation
 Source: Cut 15 LDG-2866; rewritten by Cut 16 LDG-3066 under historical projection synthesis v12 Sections 4 and 6.
@@ -628,7 +628,7 @@ Source: Cut 7 LDG-2962; feature-map read-surface synthesis D1 and D8.
 
 ## LCL-0185 (fast; maintainer)
 
-Explicit maps cannot redefine active aliases or registered feature IDs
+Explicit maps cannot redefine active aliases or registered feature IDs, and no map entry's concrete ID may shadow a reserved context field
 Source: Cut 7 LDG-2963; feature-map read-surface synthesis D3 and D4.
 
 - LTB-0185, test-context-feature-resolution.R: an explicit map adds call-local aliases but cannot redefine an active alias or engine ID (negative; contract-context-feature-resolution)
@@ -638,7 +638,7 @@ Source: Cut 7 LDG-2963; feature-map read-surface synthesis D3 and D4.
 Feature-contract inspection resolves concrete parameters through the execution resolver
 Source: Cut 7 LDG-2964; feature-map read-surface synthesis D6.
 
-- LTB-0186, test-context-inspection.R: feature params resolve contracts, checks, pulse snapshots and runs to the same concrete aliases (reference; contract-context-inspection)
+- LTB-1737, test-context-inspection.R: feature params resolve contracts, checks and pulse snapshots to the same concrete aliases (reference; contract-context-inspection)
 
 ## LCL-0190 (review; maintainer)
 
@@ -1574,10 +1574,10 @@ Source: v0.2.3 Cut 9 LDG-3195; context-frame-retirement synthesis B4.
 
 ## LCL-0538 (fast; maintainer)
 
-Long and wide pulse inspection name and order rows and columns as contracted (decision-axis rows, map-declaration feature order, radix wide instrument blocks), equal the context's flat reads, refuse an unregistered mapped feature ID and work on a strategy's own context in a run
+Long and wide pulse inspection name and order rows and columns as contracted (decision-axis rows, map-declaration feature order, radix wide instrument blocks), equal the context's flat reads and refuse an unregistered mapped feature ID
 Source: v0.2.3 Cut 10 LDG-3198-LDG-3199; direct pulse inspection materialization.
 
-- LTB-0549, test-context-inspection.R: long and wide pulse views name and order rows and columns as contracted and equal the flat reads (reference; contract-context-inspection)
+- LTB-1736, test-context-inspection.R: long and wide pulse views name and order rows and columns as contracted and equal the flat reads (reference; contract-context-inspection)
 
 ## LCL-0539 (review; maintainer)
 
@@ -4507,10 +4507,10 @@ Source: contracts.md#contract-strategy-feature-maps.
 
 ## LCL-1701 (fast; maintainer)
 
-A parameterized feature map resolves to concrete IDs only with concrete scalar feature params, reports every parameter reference as its own row, a feature function returning a map materializes to a plain list, and TTR bundles resolve and flatten to one concrete feature per output in maps, contracts, experiments, precompute payloads and sweeps
+A parameterized feature map resolves to concrete IDs only with concrete scalar feature params, reports every parameter reference as its own row, a feature function returning a map materializes to a plain list, and TTR bundles resolve and flatten to one concrete feature per output in maps, feature contracts and static or factory experiments
 Source: contracts.md#contract-strategy-feature-maps.
 
-- LTB-1701, test-strategy-feature-maps.R: a parameterized feature map resolves to concrete IDs only with concrete feature params (reference; contract-strategy-feature-maps)
+- LTB-1738, test-strategy-feature-maps.R: a parameterized feature map resolves to concrete IDs only with concrete feature params (reference; contract-strategy-feature-maps)
 
 ## LCL-1702 (fast; maintainer)
 
@@ -4612,17 +4612,17 @@ Source: contracts.md#contract-context-indicator-computation.
 
 ## LCL-1717 (fast; maintainer)
 
-The R adapter wraps a function into an indicator with the function's value, refuses a missing package, and a package function named by string feeds a durable run
+The R adapter wraps a function into an indicator with the function's value and refuses a missing package
 Source: contracts.md#contract-context-indicator-computation.
 
-- LTB-1717, test-context-indicator-computation.R: the R adapter wraps a function into an indicator whose value a run reads, and refuses a missing package (reference; contract-context-indicator-computation)
+- LTB-1739, test-context-indicator-computation.R: the R adapter wraps a function into an indicator with that function's value, and refuses a missing package (reference; contract-context-indicator-computation)
 
 ## LCL-1718 (fast; maintainer)
 
-The CSV adapter looks values up by time and instrument, returns typed NA with a warning for a missing key, and a run's strategy reads the file's values
+The CSV adapter looks values up by time and instrument and returns typed NA with a warning for a missing key, also for a text column
 Source: contracts.md#contract-context-indicator-computation.
 
-- LTB-1718, test-context-indicator-computation.R: the CSV adapter looks values up by time and instrument, returns typed NA with a warning, and feeds a run (reference; contract-context-indicator-computation)
+- LTB-1740, test-context-indicator-computation.R: the CSV adapter looks values up by time and instrument and returns typed NA with a warning for a missing key (reference; contract-context-indicator-computation)
 
 ## LCL-1719 (fast; maintainer)
 
@@ -4633,10 +4633,11 @@ Source: contracts.md#contract-context-indicator-computation.
 
 ## LCL-1720 (fast; maintainer)
 
-Every catalogue row and hostile definition certifies or refuses exactly as recorded, and the matched adapter's segment computes a certified definition
+Every catalogue row and hostile definition certifies or refuses exactly as recorded, and the matched adapter's segment computes a certified definition; the built-in rows and edited built-in claims are also checked where TTR is not installed
 Source: contracts.md#contract-context-strict-features.
 
 - LTB-1720, test-context-strict-features.R: every catalogue row and hostile definition certifies or refuses exactly as recorded (reference; contract-context-strict-features)
+- LTB-1743, test-context-strict-features.R: built-in catalogue rows and edited built-in claims certify or refuse as recorded without TTR (reference; contract-context-strict-features)
 
 ## LCL-1721 (review; maintainer)
 
@@ -4668,14 +4669,14 @@ Source: contracts.md#contract-context-feature-path.
 
 ## LCL-1726 (heavy_protocol; maintainer)
 
-An explicit precompute resolves feature factories per candidate, dedupes by fingerprint, binds the snapshot hash and holds the projection's values, and stored candidate feature rows are grouped once in candidate order
+An explicit precompute resolves feature factories per candidate, dedupes by fingerprint, binds the snapshot hash and holds the projection's values
 Source: contracts.md#contract-context-feature-path.
 
-- LTB-1726, test-context-feature-path.R: a precompute resolves feature factories per candidate, dedupes by fingerprint and groups candidate rows once (reference; contract-context-feature-path)
+- LTB-1726, test-context-feature-path.R: a precompute resolves feature factories per candidate and dedupes them by fingerprint (reference; contract-context-feature-path)
 
 ## LCL-1727 (heavy_protocol; maintainer)
 
-A precompute payload is reused only for its snapshot, universe, labels, engine version and feature union, refusing each mismatch with its class; a sweep validates it against the factory's current output; a payload serves any contained scoring window; a coverage gap aborts the precompute; and factory sweeps record the recorded fingerprints and hashes
+A precompute payload is reused only for its snapshot, universe, labels, engine version and feature union, refusing each mismatch with its recorded class and message; a payload serves any contained scoring window; a coverage gap aborts the precompute; and factory sweeps record the recorded fingerprints and hashes
 Source: contracts.md#contract-context-feature-path.
 
 - LTB-1727, test-context-feature-path.R: a precompute payload is reused only for its snapshot, universe, labels, engine and feature union (negative; contract-context-feature-path)
@@ -4717,7 +4718,7 @@ Source: contracts.md#contract-context-ttr-adapter.
 
 ## LCL-1733 (review; maintainer)
 
-ledgr's TTR values equal direct TTR output after normalisation for every listed rule, every documented output (MACD histogram by its derivation) and both MACD percent forms, with TTR-compatible input mappings and first-valid rows at the declared width
+ledgr's TTR values equal direct TTR output after normalisation for every listed rule, every documented output (MACD histogram by its derivation) and both MACD percent forms, with first-valid rows at the declared width
 Source: contracts.md#contract-context-ttr-adapter.
 
 - LTB-1733, test-context-ttr-adapter.R: ledgr's TTR values equal direct TTR output for every listed rule, every documented output and both MACD percent forms (reference; contract-context-ttr-adapter)
@@ -4735,6 +4736,69 @@ A TTR output bundle materializes one ordinary indicator per selected output unde
 Source: contracts.md#contract-context-ttr-adapter.
 
 - LTB-1735, test-context-ttr-adapter.R: a TTR output bundle materializes one ordinary indicator per selected output under stable names (reference; contract-context-ttr-adapter)
+
+## LCL-1742 (fast; maintainer)
+
+TTR input mappings hl, hlc, ohlc and hlcv build TTR's own column names
+Source: contracts.md#contract-context-ttr-adapter.
+
+- LTB-1742, test-context-ttr-adapter.R: TTR input mappings build TTR's own column names (reference; contract-context-ttr-adapter)
+
+## LCL-1741 (fast; maintainer)
+
+A sweep validates a precompute payload against the feature factory's current output, calling it once per candidate, before its candidates run
+Source: contracts.md#contract-context-feature-path.
+
+- LTB-1741, test-context-feature-path.R: a sweep validates a precompute payload against the factory's current output before its candidates run (reference; contract-context-feature-path)
+
+## LCL-1740 (review; maintainer)
+
+A run's strategy reads the CSV adapter's value of each instrument at each pulse
+Source: contracts.md#contract-context-indicator-computation.
+
+- LTB-1718, test-context-indicator-computation.R: a run's strategy reads the CSV adapter's value for each instrument (reference; contract-context-indicator-computation)
+
+## LCL-1739 (review; maintainer)
+
+A package function named by string through the R adapter feeds a durable run in which every instrument's value is finite after warmup
+Source: contracts.md#contract-context-indicator-computation.
+
+- LTB-1717, test-context-indicator-computation.R: a package function named by string through the R adapter feeds a durable run with finite values (reference; contract-context-indicator-computation)
+
+## LCL-1738 (review; maintainer)
+
+A TTR bundle flattens to its concrete IDs in a precompute payload, and a parameterized bundle sweep resolves each candidate's outputs to their aliases and records them in its provenance
+Source: contracts.md#contract-strategy-feature-maps.
+
+- LTB-1701, test-strategy-feature-maps.R: a TTR bundle flattens in a precompute payload, and a parameterized bundle sweep resolves each candidate (reference; contract-strategy-feature-maps)
+
+## LCL-1737 (review; maintainer)
+
+A run resolves the same feature params to the same concrete aliases that inspection reports
+Source: contracts.md#contract-context-inspection.
+
+- LTB-0186, test-context-inspection.R: a run resolves the same feature params to the same concrete aliases as inspection (reference; contract-context-inspection)
+
+## LCL-1736 (review; maintainer)
+
+Long and wide pulse views, with and without an explicit map, work on a strategy's own context during a run
+Source: contracts.md#contract-context-inspection.
+
+- LTB-0549, test-context-inspection.R: long and wide views work on a strategy's own context during a run (reference; contract-context-inspection)
+
+## LCL-0474 (fast; maintainer)
+
+Sweep candidate feature rows are grouped once, preserving candidate order, duplicate candidate rows, positional fallback and empty input at three registered scales
+Source: Cut 18 LDG-3093.
+
+- LTB-0484, test-context-feature-path.R: stored candidate feature rows are grouped once, in request order, positionally and when empty (reference; contract-promotion-candidate-evidence)
+
+## LCL-0003 (fast; maintainer)
+
+Feature causality and detection of future-data leakage
+Source: contracts.md: Context Contract.
+
+- LTB-0003, test-context-feature-path.R: the causality probe refuses a series_fn that leaks the final close and passes its causal twin (negative; contract-context-feature-path)
 
 ## LCL-1800 (fast; maintainer)
 

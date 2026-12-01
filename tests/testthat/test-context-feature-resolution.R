@@ -8,8 +8,10 @@
 # Reference: literal refusal messages and the concrete IDs a map resolves to.
 # Invariant: alias, concrete-ID and per-instrument reads of one feature are
 # identical inside every route's strategy.
-# Negative: map conflicts and off-axis reads refuse with their classes; a
-# candidate's prepared state is never another candidate's.
+# Negative: map conflicts and reserved-name shadowing refuse with their
+# literal messages (the pin's record in fixtures/features/refusals.csv where
+# the old block had none); off-axis reads fail; a candidate's prepared state
+# is never another candidate's.
 #
 # Not tested here: the flat context columns and retired readers
 # (test-fold-context.R), map construction (test-strategy-feature-maps.R) and
@@ -53,7 +55,7 @@ testthat::test_that("an explicit map adds call-local aliases but cannot redefine
     testthat::expect_error(consumers[[name]](), message, class = "ledgr_invalid_feature_map", fixed = TRUE,
                            info = name)
   }
-  testthat::expect_error(pulse$features, class = "ledgr_unknown_context_field")
+  ledgr_test_expect_refusal("features", "pulse_retired_features", pulse$features)
 
   # A call-local alias reads the feature it names; an own-name mapping is valid.
   own <- pulse$fast[["AAA"]]
@@ -71,6 +73,10 @@ testthat::test_that("an explicit map adds call-local aliases but cannot redefine
                                    features = list(ledgr_ind_sma(2L)))
   on.exit(close(unmapped), add = TRUE)
   testthat::expect_true("AAA__feature_sma_2" %in% names(ledgr_pulse_wide(unmapped)))
+
+  # No concrete ID may shadow a reserved context field, also under an alias.
+  close_feature <- ledgr_indicator(id = "close", fn = function(window) tail(window$close, 1L), requires_bars = 1L)
+  ledgr_test_expect_refusal("features", "map_concrete_close", ledgr_feature_map(px = close_feature))
 })
 
 # One run, one sweep and one walk-forward on a small snapshot.
