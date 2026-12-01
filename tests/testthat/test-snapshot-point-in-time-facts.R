@@ -161,79 +161,6 @@ fact_clock_unentitled_fixture <- function(subtype, effective, known = NA_integer
   list(snapshot = snapshot, exp = exp, days = days, folds = folds)
 }
 
-availability_test_bars <- function(dates = as.Date("2024-01-02") + 0:2) {
-  data.frame(
-    instrument_id = "AAA",
-    ts_utc = dates,
-    open = c(10, 11, 12)[seq_along(dates)],
-    high = c(11, 12, 13)[seq_along(dates)],
-    low = c(9, 10, 11)[seq_along(dates)],
-    close = c(10, 11, 12)[seq_along(dates)],
-    volume = 100,
-    stringsAsFactors = FALSE
-  )
-}
-
-availability_test_facts <- function() {
-  ledgr_facts(
-    ledgr_facts_sessions(
-      availability_test_sessions(),
-      venue_id = "XNYS",
-      timezone = "America/New_York"
-    )
-  )
-}
-
-equity_corporate_action_rows <- function() {
-  data.frame(
-    fact_id = c("fictional_cash_1", "fictional_spin_1"),
-    subtype = c("ordinary_cash_dividend", "spin_off"),
-    parent_instrument_id = c("PARENT", "PARENT"),
-    entitlement_time = as.POSIXct(
-      c("2020-01-02 16:00:00", "2020-01-03 16:00:00"),
-      tz = "UTC"
-    ),
-    effective_time = as.POSIXct(
-      c("2020-01-02 16:00:00", "2020-01-03 16:00:00"),
-      tz = "UTC"
-    ),
-    knowledge_time = as.POSIXct(
-      c("2020-01-01 12:00:00", "2020-01-02 12:00:00"),
-      tz = "UTC"
-    ),
-    payment_time = as.POSIXct(c(NA, NA), origin = "1970-01-01", tz = "UTC"),
-    complete = c(TRUE, FALSE),
-    refusal_reason = c(NA, "recipient_quantity_unavailable"),
-    provenance_tier = c("snapshot_bound", "upstream_vintage_bound"),
-    upstream_build_id = c(NA, "fictional_build_1"),
-    bar_vintage_id = c(NA, "fictional_bars_1"),
-    gross_cash_per_parent_unit = c(1.25, NA),
-    gross_cash_validated = c(TRUE, FALSE),
-    recipient_instrument_id = c(NA, "CHILD"),
-    recipient_identity_validated = c(FALSE, TRUE),
-    recipient_quantity_per_parent_unit = c(NA, NA),
-    recipient_quantity_validated = c(FALSE, FALSE),
-    source = "fictional_adapter",
-    stringsAsFactors = FALSE
-  )
-}
-
-equity_corporate_action_bars <- function() {
-  data.frame(
-    instrument_id = rep(c("CHILD", "PARENT"), each = 2L),
-    ts_utc = rep(
-      as.POSIXct(c("2020-01-02 16:00:00", "2020-01-03 16:00:00"), tz = "UTC"),
-      2L
-    ),
-    open = c(20, 21, 100, 101),
-    high = c(21, 22, 101, 102),
-    low = c(19, 20, 99, 100),
-    close = c(20, 21, 100, 101),
-    volume = 100,
-    stringsAsFactors = FALSE
-  )
-}
-
 pit_families <- function(inputs) {
   out <- list(
     do.call(
@@ -265,19 +192,6 @@ pit_families <- function(inputs) {
     )
   }
   out
-}
-
-availability_test_sessions <- function(start = as.Date("2024-01-01"), days = 5L) {
-  dates <- start + seq_len(days) - 1L
-  weekday <- as.POSIXlt(dates)$wday %in% 1:5
-  data.frame(
-    session_date = dates,
-    status = ifelse(weekday, "open", "closed"),
-    session_open = ifelse(weekday, "09:30:00", NA_character_),
-    session_close = ifelse(weekday, "16:00:00", NA_character_),
-    knowledge_time = as.POSIXct("2023-12-01", tz = "UTC"),
-    stringsAsFactors = FALSE
-  )
 }
 
 pit_constructor_args <- function(inputs, family) {

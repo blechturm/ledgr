@@ -240,9 +240,8 @@ testthat::test_that("a decision on the final pulse plans no fill and records the
   testthat::expect_true(all(is.na(final$event_seq) & is.na(final$execution_ts_utc)), info = "the final decision executes nothing")
 })
 
-# A probed durable run (about 1.3 s): review; LTB-0572 detects its faults (an ignored resolved price or fee, a crossed
-# instrument mapping) in the fast lane through the costed run's exact fills and equity.
-# ledgr-test-profile: review
+# The fold runs once in memory through a one-candidate sweep, which shares the
+# run's fold core; the durable write of a costed fill is LTB-0572's.
 testthat::test_that("the next-open plan takes the projected next bar of its own instrument and resolves its cost", {
   ledgr_test_claim("LCL-1078", block = "LTB-1078", rule = "contract-execution-decision-and-fill-contexts",
                    kind = "reference", faults = c("resolved_price_ignored", "resolved_fees_ignored"))
@@ -289,7 +288,7 @@ testthat::test_that("the next-open plan takes the projected next bar of its own 
   }
   exp <- ledgr_experiment(snapshot, first_day, opening = ledgr_opening(cash = 1e4),
                           cost_model = ledgr_cost_chain(ledgr_cost_spread_bps(7), ledgr_cost_fixed_fee(1.25)))
-  close(ledgr_run(exp, run_id = "next-bar", seed = 1L))
+  ledgr_sweep(exp, ledgr_grid_named(next_bar = list()), seed = 1L)
   ledgr_test_probe_check(rec, fired = "next_col")
   packet <- ledgr_test_probe_events(rec, "next_col", "mark")[[1L]]$callbacks$packet
   fill <- seen$fill

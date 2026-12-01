@@ -103,6 +103,9 @@ testthat::test_that("qualified calls to packages outside the R distribution are 
   testthat::expect_identical(preflight$unresolved_symbols, character())
 })
 
+# Needs the optional TTR package for its captured function; review profile by
+# maintainer decision (2026-12-02).
+# ledgr-test-profile: review
 testthat::test_that("an unqualified captured package function is Tier 2, attached on workers with a note", {
   ledgr_test_claim("LCL-1937", block = "LTB-1937", rule = "contract-strategy-reproducibility", kind = "reference")
   testthat::skip_if_not_installed("TTR")

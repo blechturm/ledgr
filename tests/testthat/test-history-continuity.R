@@ -4,8 +4,6 @@
 # Not tested here: fold execution timing (test-fold-execution-timing.R)
 # or historical feature preparation (test-fold-preparation.R).
 
-# Checks anchored month boundaries over long and short-month fold schedules.
-# ledgr-test-profile: review
 testthat::test_that("calendar-month folds derive every boundary from the anchor", {
   ledgr_test_claim("LCL-0299", block = "LTB-0305", rule = "contract-execution-walk-forward-folds", kind = "reference")
   expected_test_starts <- c("2020-01-31", "2020-02-29", "2020-03-31", "2020-04-30", "2020-05-31", "2020-06-30", "2020-07-31",

@@ -649,8 +649,8 @@ carrier_witness_run <- function(run_id = "availability-witness", envir = parent.
   snap <- ledgr::ledgr_snapshot_from_df(f$bars, instruments_df = f$instruments, facts = f$facts,
     db_path = ledgr_test_fresh_path("availability-witness", envir = envir), snapshot_id = "witness", price_basis = "split_adjusted")
   withr::defer(ledgr::ledgr_snapshot_close(snap), envir = envir)
-  withr::local_options(list(ledgr.v201.interrupt_at = "", ledgr.v201.fail_at = "", ledgr.v201.increase_nonmember_at = "",
-                            ledgr.v201.exit_eee_from = ""))
+  withr::local_options(list(ledgr.witness.interrupt_at = "", ledgr.witness.fail_at = "", ledgr.witness.increase_nonmember_at = "",
+                            ledgr.witness.exit_eee_from = ""))
   exp <- ledgr::ledgr_experiment(snap, availability_frozen_fold_strategy, universe = ledgr::ledgr_universe_members("U"),
     valuation_policy = ledgr::ledgr_valuation_stale(max_sessions = 2L, exhausted = "refuse"),
     corporate_action_policy = ledgr::ledgr_corporate_actions(held_terminal_position = "refuse"),

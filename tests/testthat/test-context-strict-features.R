@@ -247,8 +247,11 @@ testthat::test_that("only canonical built-ins certify as built-in, and a claimed
   testthat::expect_identical(values[[4L]][[3L]], mean(close[1:3]))
 })
 
+# Needs the optional TTR package for its catalogue witnesses; review profile by
+# maintainer decision (2026-12-02). LTB-1743 keeps the package-free rows fast.
+# ledgr-test-profile: review
 testthat::test_that("every catalogue row and hostile definition certifies or refuses exactly as recorded", {
-  ledgr_test_claim("LCL-1720", block = "LTB-1720", rule = "contract-context-strict-features", kind = "reference")
+  ledgr_test_claim("LCL-2000", block = "LTB-1720", rule = "contract-context-strict-features", kind = "reference")
   # The witnesses construct TTR indicators.
   testthat::skip_if_not_installed("TTR")
   expected <- utils::read.csv(testthat::test_path("fixtures", "cut24-certification-outcomes.csv"),

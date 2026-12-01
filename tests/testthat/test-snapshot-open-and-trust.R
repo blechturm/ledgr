@@ -35,9 +35,9 @@ testthat::test_that("restart replaces attempt output and matches a clean run", {
   )
   cfg <- ledgr_test_modernize_config(cfg)
   cfg <- ledgr_test_use_state_counter(cfg)
-  cfg <- ledgr_test_snapshot_backed_config(cfg, bars, "at8_snapshot")
+  cfg <- ledgr_test_snapshot_backed_config(cfg, bars, "restart_snapshot")
 
-  run_id <- "at8-run-1"
+  run_id <- "restart-run-1"
   ledgr:::ledgr_run_fold(cfg, run_id = run_id, control = list(max_pulses = 1L),
     history_substrate = ledgr_test_config_substrate(cfg))
   gc()
@@ -60,7 +60,7 @@ testthat::test_that("restart replaces attempt output and matches a clean run", {
   db_clean <- ledgr_test_make_db(instrument_ids, ts_utc, bars_df = bars, shuffle = TRUE)
   cfg_clean <- cfg
   cfg_clean$db_path <- db_clean
-  cfg_clean <- ledgr_test_snapshot_backed_config(cfg_clean, bars, "at8_snapshot_clean")
+  cfg_clean <- ledgr_test_snapshot_backed_config(cfg_clean, bars, "restart_snapshot_clean")
   ledgr_run_config(cfg_clean, run_id = run_id, history_substrate = ledgr_test_config_substrate(cfg_clean))
 
   gc()

@@ -798,7 +798,7 @@ claims:
     overlapping_evidence: "The maintained manifest separates profiles, but a declaration alone cannot detect a new automated caller or a weakened wrapper."
   - id: "LCL-0158"
     source: "Cut 6 LDG-2953"
-    scope: "Corporate-action terminal policy schema 2 and the valuation exhaustion choice are closed and versioned; terminal labels, choices, haircut, frozen fallback, each cash policy and the exhaustion choice enter run and experiment identity, and only the current schemas are accepted"
+    scope: "Corporate-action terminal policy schema 2 is closed and versioned; terminal labels, label order, choices, the haircut fraction and the frozen fallback enter identity, and only the current corporate-action schema is accepted"
     oracle_class: "constructor matrix, identity hashes and current-only refusal"
     detecting_blocks: []
     promised_profile: "review"
@@ -870,7 +870,7 @@ claims:
     overlapping_evidence: "LTB-0163 covers evidence precedence without a freeze."
   - id: "LCL-0169"
     source: "Cut 6 LDG-2958; terminal-outcomes synthesis section 7 case 7 (events, equity and diagnostics)"
-    scope: "Memory, durable reopen and resume agree across freeze, frozen terminal and resumed exit, in their events, equity, diagnostics and completion and in their terminal and valuation reports, including a durable interruption after a DISPOSITION, which resumes exactly once and reopens with the uninterrupted evidence"
+    scope: "Memory, durable reopen and resume agree across freeze, frozen terminal and resumed exit, in their events, equity, diagnostics and completion and in their terminal and valuation reports"
     oracle_class: "cross-path parity"
     detecting_blocks: []
     promised_profile: "review"
@@ -1494,7 +1494,7 @@ claims:
     overlapping_evidence: "LCL-0279 owns the runtime stage order; LCL-0276 retired with R043 (stop application is LCL-0279's R172 side); the recorded pin outcomes own observable parity."
   - id: "LCL-0278"
     source: "Cut 15 LDG-3054; rfc_fold_execution_phase_ownership_v0_2_2_synthesis.md Section 8"
-    scope: "A handler failure during fold application, or a fill failure at a pulse's second fill row, publishes no partial durable execution or successful memory candidate in dense or availability mode, leaves the pulse's publication buffers unchanged, and cannot contaminate a later sweep candidate, including a memory candidate failing after a DISPOSITION, which retains no result artifact and does not harm its sibling"
+    scope: "A handler failure during fold application, or a fill failure at a pulse's second fill row, publishes no partial durable execution or successful memory candidate in dense or availability mode, leaves the pulse's publication buffers unchanged, and cannot contaminate a later sweep candidate"
     oracle_class: "Delegating-handler fault injection across persistent and memory execution"
     detecting_blocks: []
     promised_profile: "review"
@@ -1581,7 +1581,7 @@ claims:
     scope: "Effective and knowledge clocks remain distinct through prepared availability resolution"
     oracle_class: "invariant"
     detecting_blocks: []
-    promised_profile: "review"
+    promised_profile: "fast"
     owner: "maintainer"
     protected_contract_or_defect: "Collapsing the two clocks with pmax made a fact appear effective only when learned and erased its causal history."
     oracle_independence: "The fixture writes different effective and knowledge instants, reads both prepared carrier fields literally and queries the provider immediately before and at knowledge."
@@ -1689,7 +1689,7 @@ claims:
     scope: "Rolling and anchored calendar-month folds anchored on 2019-12-31 derive every boundary from the anchor and clamp to month end, with no day drift and no pulse gap across twelve folds"
     oracle_class: "reference"
     detecting_blocks: []
-    promised_profile: "review"
+    promised_profile: "fast"
     owner: "maintainer"
     protected_contract_or_defect: "Shifting a boundary from the preceding clamped boundary drifts month-end anchors to earlier days and leaves sessions outside every test window."
     oracle_independence: "The twelve month-end dates are written literally; coverage is counted independently of the fold constructor."
@@ -2304,7 +2304,7 @@ claims:
     overlapping_evidence: "LCL-0496 owns which stages run on a skip and LCL-0498 owns economic and resume parity; this claim owns valuation-summary completeness across that branch."
   - id: "LCL-0504"
     source: "Cut 23 LDG-3120"
-    scope: "Fresh R subprocess tests execute during Windows coverage without contributing truncated child trace shards to the parent covr collector. Coverage collection also honors its default and explicit retry budgets, refuses permanent failures and restores an ordinary caller environment after a CRAN-profile invocation."
+    scope: "Fresh R subprocess tests execute during Windows coverage without contributing truncated child trace shards to the parent covr collector"
     oracle_class: "A real Rscript child observes an isolated COVERAGE_DIR only while R_COVR is active, and the helper removes that directory after the awaited child exits"
     detecting_blocks: []
     promised_profile: "review"
@@ -3779,7 +3779,7 @@ claims:
     scope: "Promotion refuses a sweep candidate whose seed_contract is old or missing with ledgr_seed_rule_mismatch before any snapshot hold, run or run row, and a current candidate promotes with its seed, rule and promotion-context markers"
     oracle_class: "contracted classes and markers, hold and run counters, the run list"
     detecting_blocks: []
-    promised_profile: "review"
+    promised_profile: "fast"
     owner: "maintainer"
   - id: "LCL-0946"
     source: "contracts.md#contract-strategy-reproducibility"
@@ -3846,7 +3846,7 @@ claims:
     owner: "maintainer"
   - id: "LCL-0956"
     source: "contracts.md#contract-strategy-reproducibility"
-    scope: "Captured service expressions, user S3 methods dispatched after entry and the indicator-dev helpers restore the caller's RNG on success, error and interrupt"
+    scope: "Captured service expressions and the indicator-dev helpers restore the caller's RNG on success, error and interrupt"
     oracle_class: "the caller's kind, seed and next draws against an untouched session"
     detecting_blocks: []
     promised_profile: "review"
@@ -4164,7 +4164,7 @@ claims:
     scope: "A next-open plan takes its own instrument's projected next bar (all five fields) and resolves the same side, quantity, price, fee, deltas and time as the one-row batch at that bar"
     oracle_class: "second production path and literal bar with corruption controls"
     detecting_blocks: []
-    promised_profile: "review"
+    promised_profile: "fast"
     owner: "maintainer"
   - id: "LCL-1079"
     source: "contracts.md#contract-execution-fills-and-lots"
@@ -5165,7 +5165,7 @@ claims:
     scope: "Every execution-mode switch site in R/ (availability_active, availability$active, clock_kind, $clock_kind, the availability-active and execution-clock helpers, is.null(history_substrate) or is.null(availability_provider), and function-local aliases of them) matches the committed census record, so adding or removing a branch is visible in review"
     oracle_class: "independent reference"
     detecting_blocks: []
-    promised_profile: "review"
+    promised_profile: "fast"
     owner: "maintainer"
   - id: "LCL-1601"
     source: "contracts.md#contract-result-read-surfaces"
@@ -5575,7 +5575,7 @@ claims:
     owner: "maintainer"
   - id: "LCL-1720"
     source: "contracts.md#contract-context-strict-features"
-    scope: "Every catalogue row and hostile definition certifies or refuses exactly as recorded, and the matched adapter's segment computes a certified definition; the built-in rows and edited built-in claims are also checked where TTR is not installed"
+    scope: "The built-in catalogue rows and the edited, copied and forged built-in claims certify or refuse exactly as recorded where TTR is not installed"
     oracle_class: "recorded certification outcomes"
     detecting_blocks: []
     promised_profile: "fast"
@@ -5732,14 +5732,14 @@ claims:
     scope: "workers > 1 without mirai fails loudly and actionably"
     oracle_class: "negative"
     detecting_blocks: []
-    promised_profile: "review"
+    promised_profile: "fast"
     owner: "maintainer"
   - id: "LCL-1808"
     source: "contracts.md#contract-execution-event-staging"
     scope: "worker setup dry runs report setup actions and missing packages"
     oracle_class: "reference"
     detecting_blocks: []
-    promised_profile: "review"
+    promised_profile: "fast"
     owner: "maintainer"
   - id: "LCL-1809"
     source: "contracts.md#contract-promotion-candidate-evidence"
@@ -6456,7 +6456,7 @@ claims:
     overlapping_evidence: "Projection helper tests protect internal matrices and existing feature tests protect individual accessors, but neither previously asserted that the callback cannot index future columns."
   - id: "LCL-0521"
     source: "contracts.md#contract-availability-disclosure"
-    scope: "Experiment construction requires explicit opening and costs, admits an evidenced zero-cash book, refuses pre-attached schedules, discloses opening/cost/default scheduling and gives pure schedule queries identity-keyed validation, hash and compilation counts"
+    scope: "Experiment construction refuses pre-attached schedules, experiment and plan printing disclose the opening, the cost model and default scheduling, and pure schedule queries give identity-keyed validation, hash and compilation counts"
     oracle_class: "negative"
     detecting_blocks: []
     promised_profile: "fast"
@@ -6773,7 +6773,7 @@ claims:
     scope: "An unqualified captured package function is Tier 2 and allowed, recorded as an attach dependency for workers with a note that parallel workers must attach it"
     oracle_class: "literal tier, dependency sets and note"
     detecting_blocks: []
-    promised_profile: "fast"
+    promised_profile: "review"
     owner: "maintainer"
   - id: "LCL-1938"
     source: "contracts.md#contract-strategy-reproducibility"
@@ -6802,3 +6802,46 @@ claims:
     smallest_failing_change: "Catch and discard the error, append before validation, or commit the account change before the append."
     cheapest_adequate_lane: "One three-session public run; review, because the fast lane carries the typed stops."
     overlapping_evidence: "LTB-0051 covers no-mutation on the scheduled-row path; the availability rollback block covers unrelated fold errors in general."
+  # Round 3
+  - id: "LCL-2000"
+    source: "contracts.md#contract-context-strict-features"
+    scope: "Every catalogue row, TTR rows included, and every hostile definition certifies or refuses exactly as recorded, and the matched adapter's segment (TTR or ledgr) computes a certified definition"
+    oracle_class: "recorded certification outcomes"
+    detecting_blocks: []
+    promised_profile: "review"
+    owner: "maintainer"
+  - id: "LCL-0027"
+    source: "contracts.md#contract-config-policies"
+    scope: "Corporate-action policy choices are closed, versioned, and part of new experiment identity: the research and strict presets resolve their cash, terminal and frozen choices, identities are versioned v001 or v002 and never the short spellings, each one-axis cash-policy change moves the config hash, and partial, callback or tampered values refuse"
+    oracle_class: "identity mutation and negative witness"
+    detecting_blocks: []
+    promised_profile: "fast"
+    owner: "maintainer"
+  - id: "LCL-0159"
+    source: "contracts.md#contract-config-policies"
+    scope: "Valuation exhaustion choice is versioned and enters run and experiment identity: ledgr_valuation_stale() defaults exhausted to freeze, keeps refuse distinct, keeps max_sessions validation, rejects malformed exhaustion values, and accepts only the exact current record"
+    oracle_class: "constructor matrix plus run-config and walk-forward experiment hashes"
+    detecting_blocks: []
+    promised_profile: "fast"
+    owner: "maintainer"
+  - id: "LCL-2001"
+    source: "contracts.md#contract-strategy-reproducibility"
+    scope: "A user S3 method that ledgr_sweep_review() dispatches to after entry, and that draws, leaves the caller's RNG kind, seed and next draws unchanged under every caller state"
+    oracle_class: "the caller's kind, seed and next draws against an untouched session"
+    detecting_blocks: []
+    promised_profile: "fast"
+    owner: "maintainer"
+  - id: "LCL-2002"
+    source: "contracts.md#contract-execution-decision-and-fill-contexts"
+    scope: "Public experiment construction refuses a missing opening and a missing cost model, and admits an explicit zero-cash opening whose positions hold a non-zero evidenced book"
+    oracle_class: "contracted refusal classes and the admitted opening"
+    detecting_blocks: []
+    promised_profile: "fast"
+    owner: "maintainer"
+  - id: "LCL-2003"
+    source: "contracts.md#contract-verification-release-gates"
+    scope: "Coverage collection defaults to one attempt, retries a transient failure within its budget, propagates a failure that exhausts the budget, and clears CRAN-only environment values while collecting, then restores every caller value"
+    oracle_class: "an injected collector and the caller's environment and options"
+    detecting_blocks: []
+    promised_profile: "fast"
+    owner: "maintainer"

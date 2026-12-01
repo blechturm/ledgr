@@ -19,42 +19,6 @@
 # (test-availability-fact-inspection.R) and activation by facts
 # (test-availability-activation.R).
 
-availability_test_sessions <- function(start = as.Date("2024-01-01"), days = 5L) {
-  dates <- start + seq_len(days) - 1L
-  weekday <- as.POSIXlt(dates)$wday %in% 1:5
-  data.frame(
-    session_date = dates,
-    status = ifelse(weekday, "open", "closed"),
-    session_open = ifelse(weekday, "09:30:00", NA_character_),
-    session_close = ifelse(weekday, "16:00:00", NA_character_),
-    knowledge_time = as.POSIXct("2023-12-01", tz = "UTC"),
-    stringsAsFactors = FALSE
-  )
-}
-
-availability_test_bars <- function(dates = as.Date("2024-01-02") + 0:2) {
-  data.frame(
-    instrument_id = "AAA",
-    ts_utc = dates,
-    open = c(10, 11, 12)[seq_along(dates)],
-    high = c(11, 12, 13)[seq_along(dates)],
-    low = c(9, 10, 11)[seq_along(dates)],
-    close = c(10, 11, 12)[seq_along(dates)],
-    volume = 100,
-    stringsAsFactors = FALSE
-  )
-}
-
-availability_test_facts <- function() {
-  ledgr_facts(
-    ledgr_facts_sessions(
-      availability_test_sessions(),
-      venue_id = "XNYS",
-      timezone = "America/New_York"
-    )
-  )
-}
-
 # Twenty civil dates from 2024-02-25 (weekdays open), crossing the 2024-03-10
 # New York spring-forward.
 scaling_sessions <- function(from = as.Date("2024-02-25"), days = 20L) {

@@ -47,8 +47,6 @@ ledgr_skip_parallel_sweep_under_covr <- function() {
   )
 }
 
-# Review profile covers the optional parallel-backend setup refusal.
-# ledgr-test-profile: review
 testthat::test_that("workers > 1 without mirai fails loudly and actionably", {
   ledgr_test_claim("LCL-1807", block = "LTB-1807",
     rule = "contract-execution-event-staging", kind = "negative")
@@ -80,8 +78,6 @@ testthat::test_that("workers > 1 without mirai fails loudly and actionably", {
   testthat::expect_identical(plan$actions, "sequential")
 })
 
-# Review profile covers dry-run worker package setup and the missing-package refusal.
-# ledgr-test-profile: review
 testthat::test_that("worker setup dry runs report setup actions and missing packages", {
   ledgr_test_claim("LCL-1808", block = "LTB-1808",
     rule = "contract-execution-event-staging", kind = "reference")

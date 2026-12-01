@@ -426,8 +426,8 @@ availability_inspection_case <- function(interrupt_day = NULL) {
     ""
   } else {
     format( availability_frozen_at(interrupt_day, "21:00:00"), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC" ) }
-  withr::local_options(list( ledgr.v201.interrupt_at = interrupt_at, ledgr.v201.fail_at = "",
-    ledgr.v201.increase_nonmember_at = "", ledgr.v201.exit_eee_from = "" ))
+  withr::local_options(list( ledgr.witness.interrupt_at = interrupt_at, ledgr.witness.fail_at = "",
+    ledgr.witness.increase_nonmember_at = "", ledgr.witness.exit_eee_from = "" ))
   experiment <- ledgr_experiment( snapshot, availability_frozen_fold_strategy, universe = ledgr_universe_members("U"),
     valuation_policy = ledgr_valuation_stale(max_sessions = 2L), cost_model = ledgr_cost_zero(),
     opening = ledgr_opening(cash = 1e6) )
@@ -435,7 +435,7 @@ availability_inspection_case <- function(interrupt_day = NULL) {
   if (!is.null(interrupt_day)) {
     got <- tryCatch( ledgr_run(experiment, run_id = run_id), interrupt = function(e) "interrupted" )
     testthat::expect_identical(got, "interrupted")
-    options(ledgr.v201.interrupt_at = "") }
+    options(ledgr.witness.interrupt_at = "") }
   direct <- ledgr_run(experiment, run_id = run_id)
   diagnostics <- tibble::as_tibble(direct, what = "diagnostics")
   decision <- diagnostics[diagnostics$stage == "decision", , drop = FALSE][1L, ]

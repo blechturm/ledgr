@@ -21,9 +21,9 @@ ledgr_test_coverage_script <- function() {
   testthat::skip("coverage helper source unavailable in installed-package test context")
 }
 
-# Child processes verify coverage environment isolation and retry behavior.
+# Starts a child R process under coverage.
 # ledgr-test-profile: review
-testthat::test_that("Coverage collection isolates child traces and caller settings while enforcing its retry budget", {
+testthat::test_that("coverage gives a child R process its own trace directory and removes it afterwards", {
   ledgr_test_claim("LCL-0504", block = "LTB-0513",
     rule = "contract-verification-release-gates", kind = "reference")
   testthat::skip_if_not_installed("covr")
@@ -42,7 +42,11 @@ testthat::test_that("Coverage collection isolates child traces and caller settin
     perl = TRUE
   )
   testthat::expect_false(dir.exists(child_coverage))
+})
 
+testthat::test_that("the coverage helper honours its retry budget and restores a CRAN-profile caller environment", {
+  ledgr_test_claim("LCL-2003", block = "LTB-2003",
+    rule = "contract-verification-release-gates", kind = "reference")
   local({
     local({
       source(ledgr_test_coverage_script())

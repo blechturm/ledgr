@@ -253,7 +253,7 @@ testthat::test_that("halving later bars preserves both non-fill references' earl
 # Not tested here: accounting (test-fold-accounting.R), execution timing
 # (test-fold-execution-timing.R) and publication (test-fold-publication.R).
 
-context_context_has_data_frame <- function(ctx) {
+context_has_data_frame <- function(ctx) {
     seen <- new.env(parent = emptyenv())
     contains <- function(value) {
         if (is.data.frame(value))
@@ -306,12 +306,6 @@ ledgr_pulse_feature_values <- function(ctx, ids, feature_ids) {
     }), use.names = FALSE)
     names(values) <- as.vector(t(outer(ids, feature_ids, paste, sep = "::")))
     values
-}
-
-ledgr_sweep_test_bars <- function(n_pulses = 6L) {
-    offsets <- seq_len(n_pulses) - 1L
-    data.frame(ts_utc = as.POSIXct("2020-01-01", tz = "UTC") + 86400 * offsets, instrument_id = "AAA", open = 100 +
-        offsets, high = 101 + offsets, low = 99 + offsets, close = 100 + offsets, volume = 1000, stringsAsFactors = FALSE)
 }
 
 strategy_context_projection_capture <- function(ctx, params) {
@@ -492,7 +486,7 @@ testthat::test_that("runtime and inspected contexts share frozen primitive colum
     testthat::expect_identical(name_preparations, 1L)
     ctx <- captured$ctx
     testthat::expect_s3_class(ctx, "ledgr_pulse_context")
-    testthat::expect_false(context_context_has_data_frame(ctx))
+    testthat::expect_false(context_has_data_frame(ctx))
     retired <- c("bars", "bar", "feature_table", "features_wide")
     testthat::expect_length(intersect(names(ctx), retired), 0L)
     for (name in retired) {
@@ -1194,8 +1188,8 @@ testthat::test_that("authored surface table matches real callback contexts", {
   })
 })
 
-testthat::test_that("construction requires investor inputs and schedule queries are pure", {
-  ledgr_test_claim("LCL-0521", block = "LTB-0531", rule = "contract-availability-disclosure", kind = "negative")
+testthat::test_that("construction refuses a missing opening or cost model and admits an evidenced zero-cash book", {
+  ledgr_test_claim("LCL-2002", block = "LTB-2002", rule = "contract-execution-decision-and-fill-contexts", kind = "negative")
   snapshot <- history_dense_snapshot()
   on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
   strategy <- function(ctx, params) ctx$hold()
@@ -1206,6 +1200,15 @@ testthat::test_that("construction requires investor inputs and schedule queries 
   zero <- ledgr_experiment(snapshot, strategy, opening = ledgr_opening(cash = 0, positions = c(AAA = 1), cost_basis = c(AAA = 11)),
       cost_model = ledgr_cost_zero())
   testthat::expect_identical(zero$opening$cash, 0)
+})
+
+testthat::test_that("printing discloses the investor inputs, schedule queries are pure and a pre-attached schedule refuses", {
+  ledgr_test_claim("LCL-0521", block = "LTB-0531", rule = "contract-availability-disclosure", kind = "negative")
+  snapshot <- history_dense_snapshot()
+  on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
+  strategy <- function(ctx, params) ctx$hold()
+  zero <- ledgr_experiment(snapshot, strategy, opening = ledgr_opening(cash = 0, positions = c(AAA = 1), cost_basis = c(AAA = 11)),
+      cost_model = ledgr_cost_zero())
   experiment_text <- paste(utils::capture.output(print(zero)), collapse = "\n")
   plan_text <- paste(utils::capture.output(print(ledgr_experiment_plan(zero))), collapse = "\n")
   for (text in list(experiment_text, plan_text)) {
@@ -1391,15 +1394,15 @@ testthat::test_that("flat columns build once without forcing unread fields and e
 testthat::test_that("strict scalar series retain missingness fingerprints and gap parity", {
   ledgr_test_claim("LCL-1189", block = "LTB-1189", rule = "contract-context-strict-features", kind = "negative")
   local({
-    strict <- strict_history_substrate(c(100, 101, NA, 103), policy = ledgr_history_policy(price_carry = NULL))
+    strict <- indicator_history_substrate(c(100, 101, NA, 103), policy = ledgr_history_policy(price_carry = NULL))
     sma <- ledgr_ind_sma(2)
     dense_sma <- sma
     dense_sma$gap_contract <- NULL
-    testthat::expect_equal(strict_feature_values(strict, sma), c(NA, 100.5, NA, NA))
+    testthat::expect_equal(indicator_feature_values(strict, sma), c(NA, 100.5, NA, NA))
     testthat::expect_identical(ledgr_indicator_fingerprint(sma), ledgr_indicator_fingerprint(dense_sma))
     disagreeing <- ledgr_indicator("disagreeing", function(window) mean(window$close), requires_bars = 2, series_fn = function(bars,
         params) rep(0, nrow(bars)), gap_contract = "strict_window")
-    testthat::expect_error(strict_feature_values(strict, disagreeing), class = "ledgr_indicator_gap_parity")
+    testthat::expect_error(indicator_feature_values(strict, disagreeing), class = "ledgr_indicator_gap_parity")
   })
 })
 
@@ -1435,7 +1438,7 @@ testthat::test_that("run and sweep features and helper economics agree", {
     testthat::expect_equal(sweep$final_equity[[1L]], equity$equity[[nrow(equity)]], tolerance = 1e-12)
   })
   local({
-    snapshot <- ledgr_snapshot_from_df(ledgr_sweep_test_bars(4L))
+    snapshot <- ledgr_snapshot_from_df(ledgr_test_sweep_bars(4L))
     on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
     observed <- new.env(parent = emptyenv())
     observed$mode <- "sweep"

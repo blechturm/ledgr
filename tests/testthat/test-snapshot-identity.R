@@ -111,8 +111,9 @@ rule4_test_bars <- function(ids, times) {
 }
 
 rule4_test_snapshot <- function(instruments, bars, callback,
-                                fact_payload = NULL, threads = 1L) {
-  con <- ledgr_db_init(":memory:")
+                                fact_payload = NULL, threads = 1L,
+                                path = tempfile(fileext = ".duckdb")) {
+  con <- ledgr_db_init(path)
   on.exit(DBI::dbDisconnect(con, shutdown = TRUE), add = TRUE)
   DBI::dbExecute(con, sprintf("SET threads = %d", as.integer(threads)))
   id <- ledgr_snapshot_create(con, "rule4-golden")
@@ -139,6 +140,12 @@ rule4_test_snapshot <- function(instruments, bars, callback,
     )
   }
   callback(con, id, root)
+}
+
+# The same sealed snapshot in an in-memory store, for root comparisons that
+# do not need the file-backed store the rule-4 corpus uses.
+identity_memory_snapshot <- function(instruments, bars, callback) {
+  rule4_test_snapshot(instruments, bars, callback, path = ":memory:")
 }
 
 rule4_civil_snapshot_root <- function(timezone, venue_id, open, close) {
@@ -182,83 +189,6 @@ rule4_civil_snapshot_root <- function(timezone, venue_id, open, close) {
   )
   on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
   ledgr_snapshot_info(snapshot)$snapshot_hash[[1L]]
-}
-
-availability_test_sessions <- function(start = as.Date("2024-01-01"), days = 5L) {
-  dates <- start + seq_len(days) - 1L
-  weekday <- as.POSIXlt(dates)$wday %in% 1:5
-  data.frame(
-    session_date = dates,
-    status = ifelse(weekday, "open", "closed"),
-    session_open = ifelse(weekday, "09:30:00", NA_character_),
-    session_close = ifelse(weekday, "16:00:00", NA_character_),
-    knowledge_time = as.POSIXct("2023-12-01", tz = "UTC"),
-    stringsAsFactors = FALSE
-  )
-}
-
-availability_test_bars <- function(dates = as.Date("2024-01-02") + 0:2) {
-  data.frame(
-    instrument_id = "AAA",
-    ts_utc = dates,
-    open = c(10, 11, 12)[seq_along(dates)],
-    high = c(11, 12, 13)[seq_along(dates)],
-    low = c(9, 10, 11)[seq_along(dates)],
-    close = c(10, 11, 12)[seq_along(dates)],
-    volume = 100,
-    stringsAsFactors = FALSE
-  )
-}
-
-
-equity_corporate_action_rows <- function() {
-  data.frame(
-    fact_id = c("fictional_cash_1", "fictional_spin_1"),
-    subtype = c("ordinary_cash_dividend", "spin_off"),
-    parent_instrument_id = c("PARENT", "PARENT"),
-    entitlement_time = as.POSIXct(
-      c("2020-01-02 16:00:00", "2020-01-03 16:00:00"),
-      tz = "UTC"
-    ),
-    effective_time = as.POSIXct(
-      c("2020-01-02 16:00:00", "2020-01-03 16:00:00"),
-      tz = "UTC"
-    ),
-    knowledge_time = as.POSIXct(
-      c("2020-01-01 12:00:00", "2020-01-02 12:00:00"),
-      tz = "UTC"
-    ),
-    payment_time = as.POSIXct(c(NA, NA), origin = "1970-01-01", tz = "UTC"),
-    complete = c(TRUE, FALSE),
-    refusal_reason = c(NA, "recipient_quantity_unavailable"),
-    provenance_tier = c("snapshot_bound", "upstream_vintage_bound"),
-    upstream_build_id = c(NA, "fictional_build_1"),
-    bar_vintage_id = c(NA, "fictional_bars_1"),
-    gross_cash_per_parent_unit = c(1.25, NA),
-    gross_cash_validated = c(TRUE, FALSE),
-    recipient_instrument_id = c(NA, "CHILD"),
-    recipient_identity_validated = c(FALSE, TRUE),
-    recipient_quantity_per_parent_unit = c(NA, NA),
-    recipient_quantity_validated = c(FALSE, FALSE),
-    source = "fictional_adapter",
-    stringsAsFactors = FALSE
-  )
-}
-
-equity_corporate_action_bars <- function() {
-  data.frame(
-    instrument_id = rep(c("CHILD", "PARENT"), each = 2L),
-    ts_utc = rep(
-      as.POSIXct(c("2020-01-02 16:00:00", "2020-01-03 16:00:00"), tz = "UTC"),
-      2L
-    ),
-    open = c(20, 21, 100, 101),
-    high = c(21, 22, 101, 102),
-    low = c(19, 20, 99, 100),
-    close = c(20, 21, 100, 101),
-    volume = 100,
-    stringsAsFactors = FALSE
-  )
 }
 
 # Seals and reopens separate snapshots with changed corporate-action facts.
@@ -2236,18 +2166,18 @@ testthat::test_that("Snapshot identity excludes envelope fields and binds bar an
   times <- as.POSIXct("2020-01-01", tz = "UTC") + 0:2 * 86400
   instruments <- rule4_test_instruments(c("AAA", "BBB"))
   bars <- rule4_test_bars(c("AAA", "BBB"), times)
-  ordered <- rule4_test_snapshot(instruments, bars, function(con, id, root) root)
-  reversed <- rule4_test_snapshot(instruments[2:1, , drop = FALSE],
+  ordered <- identity_memory_snapshot(instruments, bars, function(con, id, root) root)
+  reversed <- identity_memory_snapshot(instruments[2:1, , drop = FALSE],
     bars[rev(seq_len(nrow(bars))), , drop = FALSE], function(con, id, root) root)
   testthat::expect_identical(ordered, reversed,
     info = "Snapshot identity is independent of instrument and bar insertion order.")
 
-  rule4_test_snapshot(instruments, bars, function(con, id, root) {
+  identity_memory_snapshot(instruments, bars, function(con, id, root) {
     DBI::dbExecute(con, "UPDATE snapshot_bars SET close = close + 0.01 WHERE snapshot_id = ? AND instrument_id = 'AAA'", params = list(id))
     testthat::expect_false(identical(ledgr:::ledgr_snapshot_hash(con, id), root))
   })
 
-  rule4_test_snapshot(instruments, bars, function(con, id, root) {
+  identity_memory_snapshot(instruments, bars, function(con, id, root) {
     DBI::dbExecute(con, "UPDATE snapshots SET snapshot_id = 'renamed', meta_json = '{\"changed\":true}' WHERE snapshot_id = ?", params = list(id))
     for (table in c("snapshot_instruments", "snapshot_bars")) {
       DBI::dbExecute(con, paste("UPDATE", table, "SET snapshot_id = 'renamed' WHERE snapshot_id = ?"), params = list(id))
@@ -2255,7 +2185,7 @@ testthat::test_that("Snapshot identity excludes envelope fields and binds bar an
     testthat::expect_identical(ledgr:::ledgr_snapshot_hash(con, "renamed", chunk_size = 2L), root)
   })
 
-  rule4_test_snapshot(instruments, bars, function(con, id, root) {
+  identity_memory_snapshot(instruments, bars, function(con, id, root) {
     DBI::dbExecute(con, "UPDATE snapshot_instruments SET multiplier = 2 WHERE snapshot_id = ? AND instrument_id = 'AAA'", params = list(id))
     testthat::expect_false(identical(ledgr:::ledgr_snapshot_hash(con, id), root))
   })

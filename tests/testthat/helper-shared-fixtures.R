@@ -768,6 +768,102 @@ ledgr_test_utc <- function(...) fact_matrix_utc(...)
 
 ledgr_test_scale_action_rows <- function(...) fact_matrix_scale_action_rows(...)
 
+# --- Small session, bar and corporate-action inputs ----------------------
+
+# Shared by the snapshot identity, point-in-time fact and availability fact
+# files.
+# Weekday sessions from `start`, open 09:30 to 16:00, known on 2023-12-01;
+# weekend days are closed.
+availability_test_sessions <- function(start = as.Date("2024-01-01"), days = 5L) {
+  dates <- start + seq_len(days) - 1L
+  weekday <- as.POSIXlt(dates)$wday %in% 1:5
+  data.frame(
+    session_date = dates,
+    status = ifelse(weekday, "open", "closed"),
+    session_open = ifelse(weekday, "09:30:00", NA_character_),
+    session_close = ifelse(weekday, "16:00:00", NA_character_),
+    knowledge_time = as.POSIXct("2023-12-01", tz = "UTC"),
+    stringsAsFactors = FALSE
+  )
+}
+
+# AAA on the given dates (at most three), prices rising by one from 10.
+availability_test_bars <- function(dates = as.Date("2024-01-02") + 0:2) {
+  data.frame(
+    instrument_id = "AAA",
+    ts_utc = dates,
+    open = c(10, 11, 12)[seq_along(dates)],
+    high = c(11, 12, 13)[seq_along(dates)],
+    low = c(9, 10, 11)[seq_along(dates)],
+    close = c(10, 11, 12)[seq_along(dates)],
+    volume = 100,
+    stringsAsFactors = FALSE
+  )
+}
+
+# The default sessions as XNYS facts in New York time.
+availability_test_facts <- function() {
+  ledgr_facts(
+    ledgr_facts_sessions(
+      availability_test_sessions(),
+      venue_id = "XNYS",
+      timezone = "America/New_York"
+    )
+  )
+}
+
+# A fictional cash dividend and an incomplete spin-off of PARENT into CHILD.
+equity_corporate_action_rows <- function() {
+  data.frame(
+    fact_id = c("fictional_cash_1", "fictional_spin_1"),
+    subtype = c("ordinary_cash_dividend", "spin_off"),
+    parent_instrument_id = c("PARENT", "PARENT"),
+    entitlement_time = as.POSIXct(
+      c("2020-01-02 16:00:00", "2020-01-03 16:00:00"),
+      tz = "UTC"
+    ),
+    effective_time = as.POSIXct(
+      c("2020-01-02 16:00:00", "2020-01-03 16:00:00"),
+      tz = "UTC"
+    ),
+    knowledge_time = as.POSIXct(
+      c("2020-01-01 12:00:00", "2020-01-02 12:00:00"),
+      tz = "UTC"
+    ),
+    payment_time = as.POSIXct(c(NA, NA), origin = "1970-01-01", tz = "UTC"),
+    complete = c(TRUE, FALSE),
+    refusal_reason = c(NA, "recipient_quantity_unavailable"),
+    provenance_tier = c("snapshot_bound", "upstream_vintage_bound"),
+    upstream_build_id = c(NA, "fictional_build_1"),
+    bar_vintage_id = c(NA, "fictional_bars_1"),
+    gross_cash_per_parent_unit = c(1.25, NA),
+    gross_cash_validated = c(TRUE, FALSE),
+    recipient_instrument_id = c(NA, "CHILD"),
+    recipient_identity_validated = c(FALSE, TRUE),
+    recipient_quantity_per_parent_unit = c(NA, NA),
+    recipient_quantity_validated = c(FALSE, FALSE),
+    source = "fictional_adapter",
+    stringsAsFactors = FALSE
+  )
+}
+
+# CHILD and PARENT on the two corporate-action dates.
+equity_corporate_action_bars <- function() {
+  data.frame(
+    instrument_id = rep(c("CHILD", "PARENT"), each = 2L),
+    ts_utc = rep(
+      as.POSIXct(c("2020-01-02 16:00:00", "2020-01-03 16:00:00"), tz = "UTC"),
+      2L
+    ),
+    open = c(20, 21, 100, 101),
+    high = c(21, 22, 101, 102),
+    low = c(19, 20, 99, 100),
+    close = c(20, 21, 100, 101),
+    volume = 100,
+    stringsAsFactors = FALSE
+  )
+}
+
 # --- Three-bar sweep input --------------------------------------------------
 
 # One instrument on three daily bars, with opens and closes 100, 101, 102,
@@ -862,89 +958,6 @@ history_foundation_snapshot <- function(history_policy = ledgr_history_policy())
     experiment <- ledgr_experiment(opening = ledgr_opening(cash = 1e+05), snapshot, strategy, universe = ledgr_universe_members("research"),
         cost_model = ledgr_cost_zero(), history_policy = history_policy)
     list(snapshot = snapshot, experiment = experiment, sessions = sessions)
-}
-
-strict_history_axis <- function(n) {
-  as.POSIXct("2020-01-01 21:00:00", tz = "UTC") + (seq_len(n) - 1L) * 86400
-}
-
-strict_history_substrate <- function(close,
-                                   fields = list(),
-                                   lifetime = NULL,
-                                   policy = ledgr_history_policy(),
-                                   instrument_id = "AAA") {
-  n <- length(close)
-  axis <- strict_history_axis(n)
-  values <- list(
-    open = close,
-    high = close + 1,
-    low = close - 1,
-    close = close,
-    volume = rep(1000, n)
-  )
-  values[names(fields)] <- fields
-  observed <- Reduce(`|`, lapply(values[c("open", "high", "low", "close")], is.finite))
-  bars <- data.frame(
-    instrument_id = instrument_id,
-    ts_utc = axis,
-    open = values$open,
-    high = values$high,
-    low = values$low,
-    close = values$close,
-    volume = values$volume,
-    stringsAsFactors = FALSE
-  )[observed, , drop = FALSE]
-  families <- "sessions"
-  if (!is.null(lifetime)) families <- c(families, "lifetime")
-  data <- list(
-    families = data.frame(family = families, stringsAsFactors = FALSE),
-    lifetime = if (is.null(lifetime)) NULL else lifetime$rows,
-    sessions = data.frame(
-      venue_id = "V",
-      session_date = as.Date(axis),
-      status = "open",
-      session_open = axis - 6 * 3600,
-      session_close = axis,
-      knowledge_time = axis - 6 * 3600,
-      stringsAsFactors = FALSE
-    )
-  )
-  config <- list(
-    universe = list(instrument_ids = instrument_id),
-    availability = list(
-      universe_rule = NULL,
-      valuation_policy = unclass(ledgr_valuation_stale())
-    ),
-    history_policy = policy
-  )
-  ledgr:::ledgr_history_substrate(
-    bars = ledgr_test_hydrated_bars(bars, instrument_id, axis),
-    instrument_ids = instrument_id,
-    axis = axis,
-    availability_data = data,
-    availability_config = config,
-    snapshot_hash = "strict"
-  )
-}
-
-strict_feature_values <- function(substrate, definition, ...) {
-  out <- ledgr:::ledgr_history_compute_feature_series(
-    substrate,
-    list(definition),
-    ...
-  )
-  as.numeric(out[[1L]][1L, ])
-}
-
-strict_bars_feature_values <- function(bars, definition, from = NULL, to = NULL) {
-  fields <- as.list(bars)[intersect(names(bars), c("open", "high", "low", "volume"))]
-  substrate <- strict_history_substrate(as.numeric(bars$close), fields = fields)
-  strict_feature_values(
-    substrate,
-    definition,
-    calculation_start = if (is.null(from)) NULL else substrate$axis[[from]],
-    calculation_end = if (is.null(to)) NULL else substrate$axis[[to]]
-  )
 }
 
 # --- Two-instrument six-day feature input -------------------------------------

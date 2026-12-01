@@ -316,10 +316,10 @@ availability_frozen_fold_fixture <- function() {
 }
 
 availability_frozen_fold_strategy <- function(ctx, params) {
-  if (identical(ctx$ts_utc, getOption("ledgr.v201.interrupt_at", ""))) {
+  if (identical(ctx$ts_utc, getOption("ledgr.witness.interrupt_at", ""))) {
     rlang::interrupt()
   }
-  if (identical(ctx$ts_utc, getOption("ledgr.v201.fail_at", ""))) {
+  if (identical(ctx$ts_utc, getOption("ledgr.witness.fail_at", ""))) {
     stop("injected v0.2.0.1 witness failure")
   }
   target <- ctx$hold()
@@ -330,7 +330,7 @@ availability_frozen_fold_strategy <- function(ctx, params) {
   reduce <- !member & positions != 0
   target[reduce] <- floor(positions[reduce] / 2)
 
-  increase_at <- getOption("ledgr.v201.increase_nonmember_at", "")
+  increase_at <- getOption("ledgr.witness.increase_nonmember_at", "")
   if (
     nzchar(increase_at) &&
       ctx$ts_utc >= increase_at &&
@@ -339,7 +339,7 @@ availability_frozen_fold_strategy <- function(ctx, params) {
     index <- which(!member & positions != 0)[[1L]]
     target[[index]] <- positions[[index]] + 1
   }
-  exit_from <- getOption("ledgr.v201.exit_eee_from", "")
+  exit_from <- getOption("ledgr.witness.exit_eee_from", "")
   if (
     nzchar(exit_from) &&
       ctx$ts_utc >= exit_from &&
@@ -414,10 +414,10 @@ availability_frozen_run_case <- function(arm,
     }
   }
   prior <- options(
-    ledgr.v201.interrupt_at = timestamp(interrupt_day),
-    ledgr.v201.fail_at = timestamp(fail_day),
-    ledgr.v201.increase_nonmember_at = timestamp(increase_day),
-    ledgr.v201.exit_eee_from = timestamp(exit_day)
+    ledgr.witness.interrupt_at = timestamp(interrupt_day),
+    ledgr.witness.fail_at = timestamp(fail_day),
+    ledgr.witness.increase_nonmember_at = timestamp(increase_day),
+    ledgr.witness.exit_eee_from = timestamp(exit_day)
   )
   on.exit(options(prior), add = TRUE)
   experiment <- ledgr_experiment(
@@ -444,8 +444,8 @@ availability_frozen_run_case <- function(arm,
   resume_error <- NULL
   if (!is.null(interrupt_day)) {
     options(
-      ledgr.v201.interrupt_at = "",
-      ledgr.v201.fail_at = timestamp(resume_fail_day)
+      ledgr.witness.interrupt_at = "",
+      ledgr.witness.fail_at = timestamp(resume_fail_day)
     )
     resume_error <- availability_frozen_run_invocation(experiment, run_id)
     final <- availability_frozen_read_store(db, run_id)

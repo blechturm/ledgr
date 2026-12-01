@@ -502,10 +502,10 @@ Source: Cut 4 LDG-2950.
 
 ## LCL-0158 (review; maintainer)
 
-Corporate-action terminal policy schema 2 and the valuation exhaustion choice are closed and versioned; terminal labels, choices, haircut, frozen fallback, each cash policy and the exhaustion choice enter run and experiment identity, and only the current schemas are accepted
+Corporate-action terminal policy schema 2 is closed and versioned; terminal labels, label order, choices, the haircut fraction and the frozen fallback enter identity, and only the current corporate-action schema is accepted
 Source: Cut 6 LDG-2953.
 
-- LTB-0158, test-fold-finalisation.R: corporate-action and valuation-exhaustion policies are closed, versioned and identity-complete (reference; contract-config-policies)
+- LTB-0158, test-fold-finalisation.R: the corporate-action terminal policy is closed, versioned and identity-complete under schema 2 (reference; contract-config-policies)
 
 ## LCL-0162 (review; maintainer)
 
@@ -544,7 +544,7 @@ Source: Cut 6 LDG-2958; terminal-outcomes synthesis section 7 case 6.
 
 ## LCL-0169 (review; maintainer)
 
-Memory, durable reopen and resume agree across freeze, frozen terminal and resumed exit, in their events, equity, diagnostics and completion and in their terminal and valuation reports, including a durable interruption after a DISPOSITION, which resumes exactly once and reopens with the uninterrupted evidence
+Memory, durable reopen and resume agree across freeze, frozen terminal and resumed exit, in their events, equity, diagnostics and completion and in their terminal and valuation reports
 Source: Cut 6 LDG-2958; terminal-outcomes synthesis section 7 case 7 (events, equity and diagnostics).
 
 - LTB-0169, test-fold-finalisation.R: memory, durable reopen and an interrupted restart agree across a freeze, a frozen terminal and a resumed exit, in their tables and reports (reference; contract-availability-valuation)
@@ -909,7 +909,7 @@ Source: Cut 15 LDG-3052; rfc_fold_execution_phase_ownership_v0_2_2_synthesis.md 
 
 ## LCL-0278 (review; maintainer)
 
-A handler failure during fold application, or a fill failure at a pulse's second fill row, publishes no partial durable execution or successful memory candidate in dense or availability mode, leaves the pulse's publication buffers unchanged, and cannot contaminate a later sweep candidate, including a memory candidate failing after a DISPOSITION, which retains no result artifact and does not harm its sibling
+A handler failure during fold application, or a fill failure at a pulse's second fill row, publishes no partial durable execution or successful memory candidate in dense or availability mode, leaves the pulse's publication buffers unchanged, and cannot contaminate a later sweep candidate
 Source: Cut 15 LDG-3054; rfc_fold_execution_phase_ownership_v0_2_2_synthesis.md Section 8.
 
 - LTB-0280, test-fold-risk.R: a handler or fill fault publishes no partial durable rows and no successful candidate in either data mode (negative; contract-execution-event-staging)
@@ -956,7 +956,7 @@ Source: contracts.md#contract-execution-identity.
 
 - LTB-0287, test-current-records.R: history policy is canonical identity input (reference; contract-execution-identity)
 
-## LCL-0286 (review; maintainer)
+## LCL-0286 (fast; maintainer)
 
 Effective and knowledge clocks remain distinct through prepared availability resolution
 Source: contracts.md#contract-snapshot-point-in-time-facts.
@@ -1019,7 +1019,7 @@ Source: contracts.md#contract-context-pulse-data.
 
 - LTB-0304, test-fold-preparation.R: scoring starts retain data-start feature and mark values (reference; contract-context-pulse-data)
 
-## LCL-0299 (review; maintainer)
+## LCL-0299 (fast; maintainer)
 
 Rolling and anchored calendar-month folds anchored on 2019-12-31 derive every boundary from the anchor and clamp to month end, with no day drift and no pulse gap across twelve folds
 Source: contracts.md#contract-execution-walk-forward-folds.
@@ -1386,10 +1386,10 @@ Source: Cut 23 LDG-3119.
 
 ## LCL-0504 (review; maintainer)
 
-Fresh R subprocess tests execute during Windows coverage without contributing truncated child trace shards to the parent covr collector. Coverage collection also honors its default and explicit retry budgets, refuses permanent failures and restores an ordinary caller environment after a CRAN-profile invocation.
+Fresh R subprocess tests execute during Windows coverage without contributing truncated child trace shards to the parent covr collector
 Source: Cut 23 LDG-3120.
 
-- LTB-0513, test-verification-release-gates.R: Coverage collection isolates child traces and caller settings while enforcing its retry budget (reference; contract-verification-release-gates)
+- LTB-0513, test-verification-release-gates.R: coverage gives a child R process its own trace directory and removes it afterwards (reference; contract-verification-release-gates)
 
 ## LCL-0506 (fast; maintainer)
 
@@ -2679,7 +2679,7 @@ Source: contracts.md#contract-strategy-reproducibility.
 
 - LTB-0944, test-fold-pulse-seeds.R: sweep candidates with one and two workers and their promotions read a straight run's pulse seeds (invariant; contract-strategy-reproducibility)
 
-## LCL-0945 (review; maintainer)
+## LCL-0945 (fast; maintainer)
 
 Promotion refuses a sweep candidate whose seed_contract is old or missing with ledgr_seed_rule_mismatch before any snapshot hold, run or run row, and a current candidate promotes with its seed, rule and promotion-context markers
 Source: contracts.md#contract-strategy-reproducibility.
@@ -2751,10 +2751,10 @@ Source: contracts.md#contract-strategy-reproducibility.
 
 ## LCL-0956 (review; maintainer)
 
-Captured service expressions, user S3 methods dispatched after entry and the indicator-dev helpers restore the caller's RNG on success, error and interrupt
+Captured service expressions and the indicator-dev helpers restore the caller's RNG on success, error and interrupt
 Source: contracts.md#contract-strategy-reproducibility.
 
-- LTB-0956, test-fold-pulse-seeds.R: captured service expressions, user S3 methods dispatched after entry and returned helpers restore the caller's RNG (invariant; contract-strategy-reproducibility)
+- LTB-0956, test-fold-pulse-seeds.R: captured service expressions and returned helpers restore the caller's RNG (invariant; contract-strategy-reproducibility)
 
 ## LCL-0957 (review; maintainer)
 
@@ -3064,7 +3064,7 @@ Source: contracts.md#contract-result-fills-and-sweep-restoration.
 
 - LTB-1077, test-fold-accounting.R: the fills reader splits a reversal's fee and realizes FIFO P&L per instrument over stress sequences (reference; contract-result-fills-and-sweep-restoration)
 
-## LCL-1078 (review; maintainer)
+## LCL-1078 (fast; maintainer)
 
 A next-open plan takes its own instrument's projected next bar (all five fields) and resolves the same side, quantity, price, fee, deltas and time as the one-row batch at that bar
 Source: contracts.md#contract-execution-decision-and-fill-contexts.
@@ -4065,7 +4065,7 @@ Source: contracts.md#contract-strategy-reproducibility.
 
 - LTB-1527, test-persistence-telemetry-and-recovery.R: ledgr's scoped collapse settings restore the caller's on success and on error, and hostile settings cannot change a scoped value (invariant; contract-strategy-reproducibility)
 
-## LCL-1600 (review; maintainer)
+## LCL-1600 (fast; maintainer)
 
 Every execution-mode switch site in R/ (availability_active, availability$active, clock_kind, $clock_kind, the availability-active and execution-clock helpers, is.null(history_substrate) or is.null(availability_provider), and function-local aliases of them) matches the committed census record, so adding or removing a branch is visible in review
 Source: contracts.md#contract-verification-store-and-codebase-gates.
@@ -4480,10 +4480,9 @@ Source: contracts.md#contract-context-indicator-computation.
 
 ## LCL-1720 (fast; maintainer)
 
-Every catalogue row and hostile definition certifies or refuses exactly as recorded, and the matched adapter's segment computes a certified definition; the built-in rows and edited built-in claims are also checked where TTR is not installed
+The built-in catalogue rows and the edited, copied and forged built-in claims certify or refuse exactly as recorded where TTR is not installed
 Source: contracts.md#contract-context-strict-features.
 
-- LTB-1720, test-context-strict-features.R: every catalogue row and hostile definition certifies or refuses exactly as recorded (reference; contract-context-strict-features)
 - LTB-1743, test-context-strict-features.R: built-in catalogue rows and edited built-in claims certify or refuse as recorded without TTR (reference; contract-context-strict-features)
 
 ## LCL-1721 (review; maintainer)
@@ -4633,14 +4632,14 @@ Source: contracts.md#contract-promotion-candidate-evidence.
 
 - LTB-1806, test-promotion-candidate-evidence.R: executable grids feed feature params to feature resolution (reference; contract-promotion-candidate-evidence)
 
-## LCL-1807 (review; maintainer)
+## LCL-1807 (fast; maintainer)
 
 workers > 1 without mirai fails loudly and actionably
 Source: contracts.md#contract-execution-event-staging.
 
 - LTB-1807, test-execution-event-staging.R: workers > 1 without mirai fails loudly and actionably (negative; contract-execution-event-staging)
 
-## LCL-1808 (review; maintainer)
+## LCL-1808 (fast; maintainer)
 
 worker setup dry runs report setup actions and missing packages
 Source: contracts.md#contract-execution-event-staging.
@@ -5342,10 +5341,10 @@ Source: contracts.md#contract-context-pulse-data.
 
 ## LCL-0521 (fast; maintainer)
 
-Experiment construction requires explicit opening and costs, admits an evidenced zero-cash book, refuses pre-attached schedules, discloses opening/cost/default scheduling and gives pure schedule queries identity-keyed validation, hash and compilation counts
+Experiment construction refuses pre-attached schedules, experiment and plan printing disclose the opening, the cost model and default scheduling, and pure schedule queries give identity-keyed validation, hash and compilation counts
 Source: contracts.md#contract-availability-disclosure.
 
-- LTB-0531, test-fold-context.R: construction requires investor inputs and schedule queries are pure (negative; contract-availability-disclosure)
+- LTB-0531, test-fold-context.R: printing discloses the investor inputs, schedule queries are pure and a pre-attached schedule refuses (negative; contract-availability-disclosure)
 
 ## LCL-0117 (fast; maintainer)
 
@@ -5613,7 +5612,7 @@ Source: contracts.md#contract-availability-activation-and-calendar.
 
 - LTB-1936, test-availability-activation.R: corporate-action facts alone do not activate the declared-session clock (negative; contract-availability-activation-and-calendar)
 
-## LCL-1937 (fast; maintainer)
+## LCL-1937 (review; maintainer)
 
 An unqualified captured package function is Tier 2 and allowed, recorded as an attach dependency for workers with a note that parallel workers must attach it
 Source: contracts.md#contract-strategy-reproducibility.
@@ -5640,4 +5639,46 @@ A failure before the terminal append commits nothing
 Source: Cut 6 LDG-2955, LDG-2958.
 
 - LTB-0171, test-fold-finalisation.R: a fault at the terminal append commits nothing and fails the run (negative; contract-persistence-fold-evidence)
+
+## LCL-2000 (review; maintainer)
+
+Every catalogue row, TTR rows included, and every hostile definition certifies or refuses exactly as recorded, and the matched adapter's segment (TTR or ledgr) computes a certified definition
+Source: contracts.md#contract-context-strict-features.
+
+- LTB-1720, test-context-strict-features.R: every catalogue row and hostile definition certifies or refuses exactly as recorded (reference; contract-context-strict-features)
+
+## LCL-0027 (fast; maintainer)
+
+Corporate-action policy choices are closed, versioned, and part of new experiment identity: the research and strict presets resolve their cash, terminal and frozen choices, identities are versioned v001 or v002 and never the short spellings, each one-axis cash-policy change moves the config hash, and partial, callback or tampered values refuse
+Source: contracts.md#contract-config-policies.
+
+- LTB-0032, test-fold-finalisation.R: the cash-policy presets are closed and versioned, and each cash choice moves identity (reference; contract-config-policies)
+
+## LCL-0159 (fast; maintainer)
+
+Valuation exhaustion choice is versioned and enters run and experiment identity: ledgr_valuation_stale() defaults exhausted to freeze, keeps refuse distinct, keeps max_sessions validation, rejects malformed exhaustion values, and accepts only the exact current record
+Source: contracts.md#contract-config-policies.
+
+- LTB-0159, test-fold-finalisation.R: valuation exhaustion freezes by default, refuses on request, and is versioned and identity-complete (reference; contract-config-policies)
+
+## LCL-2001 (fast; maintainer)
+
+A user S3 method that ledgr_sweep_review() dispatches to after entry, and that draws, leaves the caller's RNG kind, seed and next draws unchanged under every caller state
+Source: contracts.md#contract-strategy-reproducibility.
+
+- LTB-2001, test-fold-pulse-seeds.R: a user S3 method that the sweep review dispatches after entry restores the caller's RNG (invariant; contract-strategy-reproducibility)
+
+## LCL-2002 (fast; maintainer)
+
+Public experiment construction refuses a missing opening and a missing cost model, and admits an explicit zero-cash opening whose positions hold a non-zero evidenced book
+Source: contracts.md#contract-execution-decision-and-fill-contexts.
+
+- LTB-2002, test-fold-context.R: construction refuses a missing opening or cost model and admits an evidenced zero-cash book (negative; contract-execution-decision-and-fill-contexts)
+
+## LCL-2003 (fast; maintainer)
+
+Coverage collection defaults to one attempt, retries a transient failure within its budget, propagates a failure that exhausts the budget, and clears CRAN-only environment values while collecting, then restores every caller value
+Source: contracts.md#contract-verification-release-gates.
+
+- LTB-2003, test-verification-release-gates.R: the coverage helper honours its retry budget and restores a CRAN-profile caller environment (reference; contract-verification-release-gates)
 

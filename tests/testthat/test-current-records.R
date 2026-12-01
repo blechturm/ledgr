@@ -5,17 +5,25 @@
 # Not tested here: fold admission (test-fold-entry.R) or publication
 # (test-fold-publication.R).
 
+# The config ledgr_run() builds for an experiment, taken where the run path
+# hands it to the fold, before any run row is written. The causal-history
+# substrate, which the config does not read, is not built.
 context_config <- function(exp) {
-  ledgr:::ledgr_config(snapshot = exp$snapshot, universe = exp$universe, strategy = exp$strategy,
-    backtest = ledgr:::ledgr_backtest_config(start = exp$snapshot$metadata$start_date,
-      end = exp$snapshot$metadata$end_date, initial_cash = exp$opening$cash),
-    features = exp$features, timing_model = exp$timing_model,
-    cost_model_hash = exp$cost_model_hash, cost_plan_json = exp$cost_plan_json,
-    risk_chain_hash = exp$risk_chain_hash, risk_plan_json = exp$risk_plan_json,
-    opening = exp$opening, availability = exp$availability, universe_rule = exp$universe_rule,
-    valuation_policy = exp$valuation_policy, corporate_action_policy = exp$corporate_action_policy,
-    history_policy = exp$history_policy, strategy_state = exp$strategy_state,
-    price_basis = exp$data_identity$price_basis, snapshot_hash = exp$snapshot_hash)
+  seen <- new.env(parent = emptyenv())
+  stop_here <- structure(class = c("context_config_taken", "condition"), list(message = "config taken", call = NULL))
+  tryCatch(
+    testthat::with_mocked_bindings(
+      ledgr_run(exp, seed = 1L),
+      ledgr_history_substrate_for_experiment = function(...) NULL,
+      ledgr_run_config = function(config, ...) {
+        seen$config <- config
+        stop(stop_here)
+      },
+      .package = "ledgr"
+    ),
+    context_config_taken = function(e) NULL
+  )
+  seen$config
 }
 
 testthat::test_that("stored record readers are current-only", {

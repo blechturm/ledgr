@@ -136,8 +136,6 @@ testthat::test_that("an empty census family remains a valid table", {
   )
 })
 
-# The accepted disposition assigns the architectural source census to review.
-# ledgr-test-profile: review
 testthat::test_that("execution-mode branches match the committed census record", {
   ledgr_test_claim("LCL-1600", block = "LTB-0331",
     rule = "contract-verification-store-and-codebase-gates", kind = "reference")

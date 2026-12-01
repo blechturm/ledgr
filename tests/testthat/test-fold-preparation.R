@@ -654,8 +654,6 @@ testthat::test_that("civil fact dates retain venue resolution evidence", {
       class = "ledgr_session_boundary_unresolved")
 })
 
-# Prepares a fact-bearing snapshot and resolves its independent effective and knowledge cutoffs.
-# ledgr-test-profile: review
 testthat::test_that("effective and knowledge clocks remain distinct", {
   ledgr_test_claim("LCL-0286", block = "LTB-0288", rule = "contract-snapshot-point-in-time-facts", kind = "invariant")
   at <- function(day) as.POSIXct(as.Date("2020-01-01") + day - 1L, tz = "UTC")
@@ -2738,7 +2736,7 @@ testthat::test_that("public TTR SMA shares the strict-window contract", {
   dense_ttr$gap_contract <- NULL
   testthat::expect_identical(ledgr_indicator_fingerprint(ttr_sma), ledgr_indicator_fingerprint(dense_ttr))
   dense_bars <- data.frame(ts_utc = as.POSIXct("2020-01-01", tz = "UTC") + 86400 * 0:3, close = c(10, 12, 14, 16))
-  testthat::expect_identical(strict_bars_feature_values(dense_bars, ttr_sma), strict_bars_feature_values(dense_bars,
+  testthat::expect_identical(indicator_bars_feature_values(dense_bars, ttr_sma), indicator_bars_feature_values(dense_bars,
       dense_ttr))
   catalogue_cases <- list(certified = list("SMA", "close", NULL, list(n = 2L), 2L, "bounded"), history_dependent_ema = list("EMA",
       "close", NULL, list(n = 2L), 2L, "history_dependent"), history_dependent_rsi = list("RSI", "close", NULL, list(n = 2L),
@@ -2961,10 +2959,10 @@ testthat::test_that("used_before_window reports every returned value that used e
   }
   testthat::expect_identical(used(ledgr_history_policy(price_carry = NULL, output_carry = 2L)), c(FALSE, TRUE))
   testthat::expect_identical(used(ledgr_history_policy()), c(FALSE, TRUE))
-  axis <- strict_history_axis(8L)
+  axis <- indicator_history_axis(8L)
   inactive <- ledgr_facts_lifetime(data.frame(instrument_id = "AAA", effective_from = axis[[5L]], effective_to = axis[[7L]],
       knowledge_time = axis[[1L]] - 3600, assertion = "known_inactive", source = "strict", stringsAsFactors = FALSE))
-  substrate <- strict_history_substrate(c(10, 11, 12, 13, 99, 99, 16, 17), lifetime = inactive)
+  substrate <- indicator_history_substrate(c(10, 11, 12, 13, 99, 99, 16, 17), lifetime = inactive)
   sma <- ledgr_ind_sma(2L)
   values <- ledgr:::ledgr_history_compute_feature_series(substrate, list(feature = sma))
   projection <- ledgr:::ledgr_projection_from_feature_matrix(values, universe = "AAA", pulses_posix = axis, feature_engine_version = "test")
@@ -2977,7 +2975,7 @@ testthat::test_that("used_before_window reports every returned value that used e
   testthat::expect_identical(as.numeric(values$feature[1L, 7L]), mean(c(13, 16)))
   testthat::expect_true(window(6:7))
   testthat::expect_false(window(1:2))
-  late <- strict_history_substrate(c(rep(NA, 8L), 19:30))
+  late <- indicator_history_substrate(c(rep(NA, 8L), 19:30))
   slow <- ledgr_indicator("slow", fn = function(window) mean(window$close), requires_bars = 2L, stable_after = 4L,
       gap_contract = "strict_window")
   slow_values <- ledgr:::ledgr_history_compute_feature_series(late, list(feature = slow))
@@ -3127,8 +3125,8 @@ testthat::test_that("strict TTR cleanup is exact and provenance-bounded", {
   close <- selection_close()
   gapped_close <- replace(close, c(1L, 7L, 12L), NA_real_)
   strict <- ledgr_history_policy(price_carry = NULL)
-  dense <- strict_history_substrate(close, policy = strict)
-  gapped <- strict_history_substrate(gapped_close, policy = strict)
+  dense <- indicator_history_substrate(close, policy = strict)
+  gapped <- indicator_history_substrate(gapped_close, policy = strict)
   ttr <- ledgr:::ledgr_precompute_feature_def_from_indicator(ledgr_ind_ttr("SMA", input = "close", n = 3L))
   certified <- ledgr:::ledgr_feature_certify(ttr)
   testthat::expect_identical(certified$certification, "catalogue")
@@ -3138,8 +3136,8 @@ testthat::test_that("strict TTR cleanup is exact and provenance-bounded", {
       for (segment in segments) out[segment] <- as.numeric(TTR::SMA(x[segment], n = 3L))
       out
   }
-  testthat::expect_identical(strict_feature_values(dense, ttr), segment_oracle(close, list(1:12)))
-  testthat::expect_identical(strict_feature_values(gapped, ttr), segment_oracle(gapped_close, list(2:6, 8:11)))
+  testthat::expect_identical(indicator_feature_values(dense, ttr), segment_oracle(close, list(1:12)))
+  testthat::expect_identical(indicator_feature_values(gapped, ttr), segment_oracle(gapped_close, list(2:6, 8:11)))
   original_ttr_call <- ledgr:::ledgr_ttr_call
   original_raw_call <- ledgr:::ledgr_ttr_raw_call
   ttr_calls <- 0L
@@ -3147,10 +3145,10 @@ testthat::test_that("strict TTR cleanup is exact and provenance-bounded", {
       ttr_calls <<- ttr_calls + 1L
       original_raw_call(...)
   }, .package = "ledgr")
-  strict_feature_values(dense, ttr)
+  indicator_feature_values(dense, ttr)
   dense_calls <- ttr_calls
   ttr_calls <- 0L
-  strict_feature_values(gapped, ttr)
+  indicator_feature_values(gapped, ttr)
   testthat::expect_identical(c(dense_calls, ttr_calls), c(2L + 5L, 3L + 5L))
   macd <- ledgr:::ledgr_indicator_bundle_indicators(ledgr_ind_ttr_outputs("MACD", input = "close", nFast = 2L, nSlow = 3L,
       nSig = 2L))
@@ -3158,7 +3156,7 @@ testthat::test_that("strict TTR cleanup is exact and provenance-bounded", {
   shared <- ledgr:::ledgr_history_compute_feature_series(gapped, macd)
   testthat::expect_identical(ttr_calls, 3L + 2L + 3L)
   for (output in seq_along(macd)) {
-      testthat::expect_identical(as.numeric(shared[[output]][1L, ]), strict_feature_values(gapped, macd[[output]]))
+      testthat::expect_identical(as.numeric(shared[[output]][1L, ]), indicator_feature_values(gapped, macd[[output]]))
   }
   hand_built <- ledgr_indicator(id = "hand_built_ttr_label", fn = function(window, params) mean(window$close) + 1,
       series_fn = function(bars, params) {
@@ -3166,8 +3164,8 @@ testthat::test_that("strict TTR cleanup is exact and provenance-bounded", {
       }, requires_bars = 3L, params = ttr$params, source = "TTR", gap_contract = "strict_window")
   hand_built <- ledgr:::ledgr_precompute_feature_def_from_indicator(hand_built)
   testthat::expect_identical(ledgr:::ledgr_feature_certify(hand_built)$certification, "custom")
-  testthat::expect_error(strict_feature_values(dense, hand_built), class = "ledgr_indicator_gap_parity")
-  canonical_values <- strict_feature_values(dense, ttr)
+  testthat::expect_error(indicator_feature_values(dense, hand_built), class = "ledgr_indicator_gap_parity")
+  canonical_values <- indicator_feature_values(dense, ttr)
   mismatched_body <- ttr
   mismatched_body_env <- new.env(parent = asNamespace("ledgr"))
   mismatched_body$fn <- selection_clone_function(ttr$fn, mismatched_body_env)
@@ -3192,7 +3190,7 @@ testthat::test_that("strict TTR cleanup is exact and provenance-bounded", {
   shadowed$series_fn <- selection_clone_function(ttr$series_fn, shadow_env)
   for (case in list(mismatched_body, wrong_parent, distinct, shadowed)) {
       testthat::expect_identical(ledgr:::ledgr_feature_certify(case)$certification, "catalogue")
-      testthat::expect_identical(strict_feature_values(dense, case), canonical_values)
+      testthat::expect_identical(indicator_feature_values(dense, case), canonical_values)
   }
   testthat::expect_identical(shadow_calls, 0L)
   recomputed <- mismatched_body
@@ -3200,7 +3198,7 @@ testthat::test_that("strict TTR cleanup is exact and provenance-bounded", {
   body(recomputed$fn) <- quote(mean(window$close) + 1)
   body(recomputed$series_fn) <- quote(as.numeric(stats::filter(bars$close, rep(1/3, 3), sides = 1)))
   testthat::expect_identical(ledgr:::ledgr_feature_certify(recomputed)$certification, "custom")
-  testthat::expect_error(strict_feature_values(dense, recomputed), class = "ledgr_indicator_gap_parity")
+  testthat::expect_error(indicator_feature_values(dense, recomputed), class = "ledgr_indicator_gap_parity")
   for (indicator in list(ledgr_ind_ttr("EMA", input = "close", n = 3L), ledgr_ind_ttr("RSI", input = "close", n = 3L),
       ledgr_ind_ttr("MACD", input = "close", output = "macd", nFast = 2L, nSlow = 3L, nSig = 2L))) {
       testthat::expect_null(indicator$gap_contract)

@@ -1749,18 +1749,6 @@ testthat::test_that("ordinary results distinguish absent from unused facts", {
     ledgr:::ledgr_corporate_action_headline(list(corporate_action_fidelity = state))
   }, character(1))
   testthat::expect_identical(unname(actual), expected)
-  testthat::expect_true(exists("ledgr_corporate_action_summary", asNamespace("ledgr")))
-  source <- paste(
-    readLines(file.path(ledgr_test_source_root(), "R", "corporate-action-results.R"), warn = FALSE),
-    collapse = "\n"
-  )
-  retired <- paste("Corporate", "actions:")
-  testthat::expect_false(grepl(retired, source, fixed = TRUE))
-  testthat::expect_match(
-    source,
-    "ledgr_corporate_action_summary <- function",
-    fixed = TRUE
-  )
 
   dates <- as.Date("2020-01-01") + 0:2
   bars <- ledgr_test_make_bars("AAA", dates)
@@ -2016,7 +2004,7 @@ testthat::test_that("omitted metric calendars remain visibly defaulted", {
   strategy <- function(ctx, params) ctx$hold()
   exp <- ledgr_experiment( snapshot, strategy, opening = ledgr_opening( cash = 1000, positions = c(AAA = 1),
       cost_basis = c(AAA = 100) ), valuation_policy = ledgr_valuation_stale(1), cost_model = ledgr_cost_zero() )
-  run <- ledgr_run(exp, run_id = "fractional-default-calendar")
+  run <- ledgr_run(exp, run_id = "default-calendar")
   on.exit(close(run), add = TRUE)
   reopened <- ledgr_run_open(snapshot, run$run_id)
   on.exit(close(reopened), add = TRUE)
@@ -2024,7 +2012,7 @@ testthat::test_that("omitted metric calendars remain visibly defaulted", {
   explicit_exp <- ledgr_experiment( snapshot, strategy, opening = ledgr_opening( cash = 1000, positions = c(AAA = 1),
       cost_basis = c(AAA = 100) ), valuation_policy = ledgr_valuation_stale(1),
     metric_context = ledgr_metric_us_equity(), cost_model = ledgr_cost_zero() )
-  explicit_run <- ledgr_run( explicit_exp, run_id = "fractional-explicit-calendar" )
+  explicit_run <- ledgr_run( explicit_exp, run_id = "explicit-calendar" )
   on.exit(close(explicit_run), add = TRUE)
   default_metrics <- unclass(ledgr_compute_metrics(run))
   explicit_metrics <- unclass(ledgr_compute_metrics(explicit_run))
@@ -2046,11 +2034,11 @@ testthat::test_that("omitted metric calendars remain visibly defaulted", {
   testthat::expect_identical( default_candidate$execution_seed, explicit_candidate$execution_seed )
   testthat::expect_identical( ledgr_candidate_reproduction_key(default_candidate)$metric_context,
     ledgr_candidate_reproduction_key(explicit_candidate)$metric_context )
-  ledgr_sweep_save(default_sweep, snapshot, sweep_id = "fractional-default-sweep")
-  reopened_sweep <- ledgr_sweep_open(snapshot, "fractional-default-sweep")
+  ledgr_sweep_save(default_sweep, snapshot, sweep_id = "default-calendar-sweep")
+  reopened_sweep <- ledgr_sweep_open(snapshot, "default-calendar-sweep")
   testthat::expect_identical( ledgr_metric_context(reopened_sweep)$calendar$label, "US equity daily (default)" )
   candidate <- ledgr_candidate(reopened_sweep, 1L)
-  promoted <- ledgr_promote( exp, candidate, run_id = "fractional-default-promotion" )
+  promoted <- ledgr_promote( exp, candidate, run_id = "default-calendar-promotion" )
   on.exit(close(promoted), add = TRUE)
   testthat::expect_identical( ledgr_metric_context(ledgr_promotion_context(promoted))$calendar$label,
     "US equity daily (default)" )

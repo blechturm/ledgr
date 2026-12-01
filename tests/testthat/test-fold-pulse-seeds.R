@@ -583,9 +583,6 @@ expect_promote_refused <- function(exp, candidate, run_id) {
   testthat::expect_identical(ledgr::ledgr_run_list(exp$snapshot)$run_id, before, info = run_id)
 }
 
-# Review profile: a sweep and a durable promotion (about 2 s), over the fast
-# lane's budget.
-# ledgr-test-profile: review
 testthat::test_that("promotion refuses a sweep candidate with an old or missing seed marker before any hold or run, and a current one promotes with the markers", {
   ledgr_test_claim("LCL-0945", block = "LTB-0945", rule = "contract-strategy-reproducibility", kind = "negative",
                    faults = c("drop_hold", "fill_price_ulp"))
@@ -1055,7 +1052,7 @@ testthat::test_that("storage-facing exports, snapshot ingestion and fill reads i
 
 # Review profile: sweeps with two workers inside rank_by, under four caller states.
 # ledgr-test-profile: review
-testthat::test_that("captured service expressions, user S3 methods dispatched after entry and returned helpers restore the caller's RNG", {
+testthat::test_that("captured service expressions and returned helpers restore the caller's RNG", {
   ledgr_test_claim("LCL-0956", block = "LTB-0956", rule = "contract-strategy-reproducibility", kind = "invariant",
                    faults = c("batch_fault", "control_unrelated", "cost_columns_short", "fault_before_append", "sizing_skip_recorded", "targets_wrong_refusal"))
   testthat::skip_if_not_installed("mirai")
@@ -1089,14 +1086,6 @@ testthat::test_that("captured service expressions, user S3 methods dispatched af
   }
   unchanged(function() ledgr::ledgr_sweep_review(sw, rank_by = heavy_rank(sharpe_ratio)),
             "rank_by helper with workers and a store write", states = c("mt", "absent_lecuyer"))
-  # A user as_tibble method that ledgr_sweep_review dispatches to after entry.
-  registerS3method("as_tibble", "review_rng", function(x, ...) {
-    stats::runif(1)
-    NextMethod()
-  }, envir = asNamespace("tibble"))
-  review_sweep <- ledgr_rng_test_review_sweep()
-  unchanged(function() ledgr::ledgr_sweep_review(structure(review_sweep, class = c("review_rng", class(review_sweep))),
-                                                 rank_by = desc(sharpe_ratio)), "as_tibble method after entry")
   dev <- ledgr::ledgr_indicator_dev(fx$snapshot, "AAA", "2021-01-08T00:00:00Z", lookback = 3)
   on.exit(close(dev), add = TRUE)
   dates <- c("2021-01-05T00:00:00Z", "2021-01-07T00:00:00Z")
@@ -1116,6 +1105,20 @@ testthat::test_that("captured service expressions, user S3 methods dispatched af
   unchanged(function() dev$test(halt), "dev$test interrupt", expect_condition = "interrupt")
   unchanged(function() dev$test_dates(halt, dates), "dev$test_dates interrupt", expect_condition = "interrupt")
   testthat::expect_error(ledgr::ledgr_strategy_grid(qty = 1:3, .filter = runif(1) > 0), class = "ledgr_grid_filter_invalid")
+})
+
+testthat::test_that("a user S3 method that the sweep review dispatches after entry restores the caller's RNG", {
+  ledgr_test_claim("LCL-2001", block = "LTB-2001", rule = "contract-strategy-reproducibility", kind = "invariant")
+  ledgr_rng_test_local_restore()
+  sw <- ledgr_rng_test_review_sweep()
+  # A user as_tibble method that ledgr_sweep_review dispatches to after entry.
+  registerS3method("as_tibble", "review_rng", function(x, ...) {
+    stats::runif(1)
+    NextMethod()
+  }, envir = asNamespace("tibble"))
+  ledgr_rng_expect_caller_unchanged(function() {
+    ledgr::ledgr_sweep_review(structure(sw, class = c("review_rng", class(sw))), rank_by = desc(sharpe_ratio))
+  }, "as_tibble method after entry")
 })
 
 # Review profile: four durable runs, a sweep and an indicator-dev handle.

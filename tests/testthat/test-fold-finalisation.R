@@ -1778,10 +1778,10 @@ fin_schema1_blocks <- function() {
   list(corporate_actions = config$corporate_actions, valuation_policy = config$availability$valuation_policy)
 }
 
-# Builds a durable run its merges brought in; review profile by maintainer decision
-# (2026-12-02).
+# Review profile by maintainer decision (2026-12-02); the cash-policy and
+# valuation-exhaustion records are checked fast below (LTB-0032, LTB-0159).
 # ledgr-test-profile: review
-testthat::test_that("corporate-action and valuation-exhaustion policies are closed, versioned and identity-complete", {
+testthat::test_that("the corporate-action terminal policy is closed, versioned and identity-complete under schema 2", {
   ledgr_test_claim("LCL-0158", block = "LTB-0158", rule = "contract-config-policies", kind = "reference")
   map <- c(bankruptcy = "write_off", acquired = "haircut", default = "last_permissible")
   policy <- ledgr_corporate_actions(held_terminal_position = map, haircut = 0.25)
@@ -1798,8 +1798,8 @@ testthat::test_that("corporate-action and valuation-exhaustion policies are clos
   testthat::expect_identical(unname(ledgr:::ledgr_corporate_action_resolve_terminal(policy$held_terminal_position,
       c("bankruptcy", "Bankruptcy", " bankruptcy", "acquired", "merger", NA, ""))),
     c("write_off", "last_permissible", "last_permissible", "haircut", "last_permissible", "last_permissible", "last_permissible"))
-  # Label text, label order, choice, haircut, frozen fallback and each cash
-  # policy move identity; haircut identity is numeric.
+  # Label text, label order, choice, haircut and frozen fallback move
+  # identity; haircut identity is numeric.
   research <- ledgr_corporate_actions_research()
   variants <- list(
     ledgr_corporate_actions(held_terminal_position = c(Bankruptcy = "write_off", acquired = "haircut", default = "last_permissible"),
@@ -1812,9 +1812,6 @@ testthat::test_that("corporate-action and valuation-exhaustion policies are clos
     ledgr_corporate_actions(held_terminal_position = map, haircut = 0.25, frozen_terminal_position = "last_mark"))
   hashes <- vapply(variants, fin_policy_hash, character(1))
   testthat::expect_true(all(hashes != fin_policy_hash(policy)) && !anyDuplicated(hashes))
-  cash <- list(ledgr_corporate_actions(cash_amount = "refuse"), ledgr_corporate_actions(cash_posting = "next_open"),
-               ledgr_corporate_actions(held_terminal_position = "last_mark"), ledgr_corporate_actions(unsupported_quantity = "refuse"))
-  testthat::expect_true(all(vapply(cash, fin_policy_hash, character(1)) != fin_policy_hash(research)))
   testthat::expect_identical(fin_policy_hash(ledgr_corporate_actions(held_terminal_position = "haircut", haircut = 1L)),
                              fin_policy_hash(ledgr_corporate_actions(held_terminal_position = "haircut", haircut = 1)))
   # Stored identity round-trips through canonical JSON as schema 2.
@@ -1846,21 +1843,6 @@ testthat::test_that("corporate-action and valuation-exhaustion policies are clos
                       function(p) { p$identity$held_terminal_position$labels <- c("acquired", "bankruptcy", "default"); p })) {
     testthat::expect_error(ledgr:::ledgr_validate_corporate_action_policy(tamper(policy)), class = "ledgr_invalid_corporate_action_policy")
   }
-  # Presets resolve the accepted ordinary and frozen defaults and cash policies.
-  strict <- ledgr_corporate_actions_strict()
-  testthat::expect_identical(eval(formals(ledgr_experiment)$corporate_action_policy, envir = asNamespace("ledgr")), research)
-  testthat::expect_identical(unname(unlist(research[c("cash_amount", "cash_posting", "held_terminal_position", "unsupported_quantity",
-    "frozen_terminal_position")], use.names = FALSE)), c("gross", "effective_close", "last_permissible", "report_only", "write_off"))
-  testthat::expect_identical(unname(unlist(strict[c("cash_amount", "cash_posting", "held_terminal_position", "unsupported_quantity",
-    "frozen_terminal_position")], use.names = FALSE)), rep("refuse", 5L))
-  testthat::expect_identical(list(research$held_terminal_position, strict$held_terminal_position),
-                             list(c(default = "last_permissible"), c(default = "refuse")))
-  testthat::expect_null(research$haircut)
-  # Cash and frozen identities are v001; held terminal and unsupported quantity v002.
-  testthat::expect_true(all(grepl("[.]v001$", unlist(research$identity[c("cash_amount", "cash_posting", "frozen_terminal_position")]))))
-  testthat::expect_true(all(grepl("[.]v002$", c(research$identity$held_terminal_position$policy_ids, research$identity$unsupported_quantity))))
-  testthat::expect_false(any(unlist(research$identity) %in% unlist(research[c("cash_amount", "cash_posting", "held_terminal_position",
-    "unsupported_quantity", "frozen_terminal_position")], use.names = FALSE)))
   ids <- ledgr:::ledgr_corporate_action_policy_ids()$held_terminal_position
   testthat::expect_identical(names(ids), c("last_permissible", "last_mark", "haircut", "write_off", "refuse"))
   testthat::expect_identical(unname(ids), sprintf("ledgr.corporate_action.held_terminal_position.%s.v002", names(ids)))
@@ -1885,6 +1867,42 @@ testthat::test_that("corporate-action and valuation-exhaustion policies are clos
   current <- list(corporate_actions = ledgr:::ledgr_corporate_action_policy_identity(research))
   testthat::expect_identical(ledgr:::ledgr_policy_schema_require_current(current), TRUE)
 
+})
+
+testthat::test_that("the cash-policy presets are closed and versioned, and each cash choice moves identity", {
+  ledgr_test_claim("LCL-0027", block = "LTB-0032", rule = "contract-config-policies", kind = "reference")
+  research <- ledgr_corporate_actions_research()
+  # Presets resolve the accepted ordinary and frozen defaults and cash policies.
+  strict <- ledgr_corporate_actions_strict()
+  testthat::expect_identical(eval(formals(ledgr_experiment)$corporate_action_policy, envir = asNamespace("ledgr")), research)
+  testthat::expect_identical(unname(unlist(research[c("cash_amount", "cash_posting", "held_terminal_position", "unsupported_quantity",
+    "frozen_terminal_position")], use.names = FALSE)), c("gross", "effective_close", "last_permissible", "report_only", "write_off"))
+  testthat::expect_identical(unname(unlist(strict[c("cash_amount", "cash_posting", "held_terminal_position", "unsupported_quantity",
+    "frozen_terminal_position")], use.names = FALSE)), rep("refuse", 5L))
+  testthat::expect_identical(list(research$held_terminal_position, strict$held_terminal_position),
+                             list(c(default = "last_permissible"), c(default = "refuse")))
+  testthat::expect_null(research$haircut)
+  # Cash and frozen identities are v001; held terminal and unsupported quantity v002.
+  testthat::expect_true(all(grepl("[.]v001$", unlist(research$identity[c("cash_amount", "cash_posting", "frozen_terminal_position")]))))
+  testthat::expect_true(all(grepl("[.]v002$", c(research$identity$held_terminal_position$policy_ids, research$identity$unsupported_quantity))))
+  testthat::expect_false(any(unlist(research$identity) %in% unlist(research[c("cash_amount", "cash_posting", "held_terminal_position",
+    "unsupported_quantity", "frozen_terminal_position")], use.names = FALSE)))
+  # Each one-axis cash-policy change moves the config hash.
+  cash <- list(ledgr_corporate_actions(cash_amount = "refuse"), ledgr_corporate_actions(cash_posting = "next_open"),
+               ledgr_corporate_actions(held_terminal_position = "last_mark"), ledgr_corporate_actions(unsupported_quantity = "refuse"))
+  testthat::expect_true(all(vapply(cash, fin_policy_hash, character(1)) != fin_policy_hash(research)))
+  # Partial spellings, callbacks and a tampered identity refuse.
+  testthat::expect_error(ledgr_corporate_actions(cash_amount = "gr"), class = "ledgr_invalid_corporate_action_policy")
+  testthat::expect_error(ledgr_corporate_actions(cash_posting = function() NULL), class = "ledgr_invalid_corporate_action_policy")
+  tampered <- research
+  tampered$identity$cash_amount <- "gross"
+  testthat::expect_error(ledgr:::ledgr_validate_corporate_action_policy(tampered), class = "ledgr_invalid_corporate_action_policy")
+})
+
+testthat::test_that("valuation exhaustion freezes by default, refuses on request, and is versioned and identity-complete", {
+  ledgr_test_claim("LCL-0159", block = "LTB-0159", rule = "contract-config-policies", kind = "reference")
+  schema1 <- fin_schema1_blocks()
+  current <- list(corporate_actions = ledgr:::ledgr_corporate_action_policy_identity(ledgr_corporate_actions_research()))
   # Valuation exhaustion: freeze by default, refuse on request, both versioned.
   freeze <- ledgr_valuation_stale(2)
   refuse <- ledgr_valuation_stale(2, exhausted = "refuse")

@@ -97,15 +97,28 @@ testthat::test_that("an indicator definition refuses invalid IDs, functions, wid
   ledgr_test_expect_refusal("features", "function_fingerprint_time", ledgr:::ledgr_function_fingerprint(function() Sys.time()))
   ledgr_test_expect_refusal("features", "indicator_fingerprint_list", ledgr:::ledgr_indicator_fingerprint(list()))
 
-  # The registry refuses malformed registrations and lookups. A missing name's
-  # message lists the session's registry, so only its class is fixed.
+  # The registry refuses malformed registrations and lookups.
   ledgr_test_expect_refusal("features", "register_not_indicator", ledgr_indicator_register(1))
   ledgr_test_expect_refusal("features", "register_empty_name", ledgr_indicator_register(ledgr_ind_sma(2), name = ""))
   ledgr_test_expect_refusal("features", "register_na_overwrite",
                             ledgr_indicator_register(ledgr_ind_sma(2), name = "coverage_sma_2", overwrite = NA))
   ledgr_test_expect_refusal("features", "get_empty_name", ledgr_indicator_get(""))
-  testthat::expect_error(ledgr_indicator_get("missing_coverage_indicator"), class = "ledgr_invalid_args")
   ledgr_test_expect_refusal("features", "list_empty_pattern", ledgr_indicator_list(""))
+  # A missing name's message lists the registry, so that lookup runs on the
+  # registry as the package's load hook fills it (the state the pin recorded
+  # in a fresh session); the session's registry is put back afterwards.
+  ns <- asNamespace("ledgr")
+  registry <- get(".ledgr_indicator_registry", envir = ns)
+  saved <- as.list(registry, all.names = TRUE)
+  withr::defer({
+    rm(list = ls(registry, all.names = TRUE), envir = registry)
+    list2env(saved, envir = registry)
+  })
+  rm(list = ls(registry, all.names = TRUE), envir = registry)
+  for (step in as.list(body(get(".onLoad", envir = ns)))) {
+    if (is.call(step) && identical(step[[1L]], as.name("ledgr_indicator_register"))) eval(step, ns)
+  }
+  ledgr_test_expect_refusal("features", "get_missing", ledgr_indicator_get("missing_coverage_indicator"))
 })
 
 testthat::test_that("the purity scan refuses a non-deterministic call in fn or series_fn", {
