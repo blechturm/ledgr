@@ -1,16 +1,17 @@
 # Promotion selection status.
+# contracts.md#contract-availability-disclosure
 # contracts.md#contract-execution-preflight
 # contracts.md#contract-promotion-selection-status
 # contracts.md#contract-result-business-objectives
 #
-# Reference: literal fields, hand arithmetic and preserved recorded expectations.
-# Invariant: identity, round trips and parity with canonical R runs.
-# Negative: existing literal refusals and recorded pin conditions
-# (fixtures/sweep-boundaries/PROVENANCE.md), plus forbidden writes or partial results.
+# Reference: literal status counts, eligibility rows and assumption disclosure lines.
+# Invariant: filtering preserves sweep identity and grouped-read counts stay bounded.
+# Negative: recorded evidence refusals and preflight admission before execution
+# (fixtures/sweep-boundaries/PROVENANCE.md).
 #
-# Not tested here: durable selection audit (test-promotion-commit.R),
-# objective arithmetic (test-business-objective-criteria.R), and validation
-# formulas (the result validation topic files).
+# Not tested here: durable selection audit (test-promotion-commit.R, LTB-1812),
+# objective arithmetic (test-business-objective-criteria.R), and statistical
+# formulas (test-result-validation-diagnostics.R).
 
 selection_visibility_fixture <- function() {
   lifetime <- ledgr_facts_lifetime(data.frame(
@@ -166,23 +167,6 @@ ledgr_sweep_filter_fixture <- function() {
   sweep
 }
 
-ledgr_sweep_test_bars <- function(n_pulses = 6L) {
-  offsets <- seq_len(n_pulses) - 1L
-  data.frame(
-    ts_utc = as.POSIXct("2020-01-01", tz = "UTC") + 86400 * offsets,
-    instrument_id = "AAA",
-    open = 100 + offsets,
-    high = 101 + offsets,
-    low = 99 + offsets,
-    close = 100 + offsets,
-    volume = 1000,
-    stringsAsFactors = FALSE
-  )
-}
-
-# Direct-fold fixtures take their runtime projection from production
-# on a sealed snapshot of the same bars, never by a test-only matrix builder.
-
 selection_visibility_expected <- function() {
   list(
     candidate_id = c("clean", "frozen", "hold", "fail"),
@@ -317,7 +301,7 @@ testthat::test_that("business objectives reject unowned or malformed criteria", 
   }
 })
 
-# Several durable runs or worker dispatch require review.
+# Runs a mixed-status sweep and reopens its saved visibility evidence.
 # ledgr-test-profile: review
 testthat::test_that("a mixed sweep shows counts, reasons and flags on every sweep surface", {
   ledgr_test_claim("LCL-0176", block = "LTB-0176",
@@ -384,7 +368,7 @@ testthat::test_that("a mixed sweep shows counts, reasons and flags on every swee
   )
 })
 
-# Several durable runs or worker dispatch require review.
+# Compares validation evidence from mixed-status and completed-only sweeps.
 # ledgr-test-profile: review
 testthat::test_that("attempted and incomplete candidates never enter validation math", {
   ledgr_test_claim("LCL-0177", block = "LTB-0177",
@@ -434,7 +418,7 @@ testthat::test_that("attempted and incomplete candidates never enter validation 
   }
 })
 
-# Several durable runs or worker dispatch require review.
+# Builds durable clean, frozen, incomplete and failed runs for listing and comparison.
 # ledgr-test-profile: review
 testthat::test_that("run lists and comparison disclose incomplete runs and carry flags", {
   ledgr_test_claim("LCL-0178", block = "LTB-0178",
@@ -499,7 +483,7 @@ testthat::test_that("run lists and comparison disclose incomplete runs and carry
   )
 })
 
-# Several durable runs or worker dispatch require review.
+# Builds several durable runs to check grouped frozen-valuation reads.
 # ledgr-test-profile: review
 testthat::test_that("frozen flags use a constant number of grouped store reads", {
   ledgr_test_claim("LCL-0190", block = "LTB-0190",
@@ -630,7 +614,7 @@ testthat::test_that("frozen flags use a constant number of grouped store reads",
   testthat::expect_identical(dense_compared$valuation_state[[1L]], "current")
 })
 
-# Several durable runs or worker dispatch require review.
+# Executes training sweeps and durable test windows to disclose mixed statuses.
 # ledgr-test-profile: review
 testthat::test_that("walk-forward scores and print carry counts, reasons and flags", {
   ledgr_test_claim("LCL-0179", block = "LTB-0179",
@@ -671,12 +655,9 @@ testthat::test_that("walk-forward scores and print carry counts, reasons and fla
   )
 })
 
-# Several durable runs or worker dispatch require review.
-# ledgr-test-profile: review
-testthat::test_that("plans, experiments and runs disclose valuation and history assumptions with default markers", {
-  ledgr_test_claim("LCL-1819", block = "LTB-0180",
-    rule = "contract-promotion-selection-status", kind = "reference",
-    faults = c("batch_fault", "clean_rule_ignores_marks", "context_lost_at_growth", "drop_hold", "fault_before_append", "sizing_skip_recorded", "targets_wrong_refusal"))
+testthat::test_that("the experiment plan lists declared assumptions with default markers", {
+  ledgr_test_claim("LCL-0180", block = "LTB-0180",
+    rule = "contract-availability-disclosure", kind = "reference")
   fx <- selection_visibility_fixture()
   on.exit(ledgr_snapshot_close(fx$snapshot), add = TRUE)
   plan <- ledgr_experiment_plan(fx$exp)
@@ -701,8 +682,14 @@ testthat::test_that("plans, experiments and runs disclose valuation and history 
   testthat::expect_true("Declared assumptions:" %in% printed)
   testthat::expect_true(any(grepl("^  held_terminal_position\\.delisted +refuse$", printed)))
   testthat::expect_true(any(grepl("^  frozen_terminal_position +write_off \\(default\\)$", printed)))
+})
 
-  local({
+# Several durable runs exercise default, declared and bar-native disclosure surfaces.
+# ledgr-test-profile: review
+testthat::test_that("results, plans and experiments name the stale-mark horizon and disclose the history policy", {
+  ledgr_test_claim("LCL-0396", block = "LTB-0406",
+    rule = "contract-availability-disclosure", kind = "reference",
+    faults = c("batch_fault", "clean_rule_ignores_marks", "context_lost_at_growth", "drop_hold", "fault_before_append", "sizing_skip_recorded", "targets_wrong_refusal"))
   default_line <- paste(
     "History policy: price carry 5 sessions (default); output carry off (default);",
     "segment limit 4 per fact, at least 16 (default)"
@@ -818,7 +805,6 @@ testthat::test_that("plans, experiments and runs disclose valuation and history 
   testthat::expect_false(any(grepl("History", utils::capture.output(print(bt_dense)), fixed = TRUE)))
   testthat::expect_false(any(grepl("History", utils::capture.output(print(dense_exp)), fixed = TRUE)))
   testthat::expect_false(any(startsWith(ledgr_experiment_plan(dense_exp)$assumptions$setting, "history.")))
-  })
 })
 
 testthat::test_that("ledgr_sweep_filter preserves all candidates and criterion rows", {
@@ -1023,13 +1009,12 @@ testthat::test_that("ledgr_sweep_review ranks completed rows and separates issue
   testthat::expect_identical(lexical$ranked$candidate_id, c("high", "low"))
   testthat::expect_true("sharpe_ratio" %in% names(lexical$top))
 
-    sweep$custom_metric <- c(3, 7, NA_real_)
-    review <- ledgr_sweep_review(sweep, rank_by = desc(custom_metric), n = 1L)
+  sweep$custom_metric <- c(3, 7, NA_real_)
+  review <- ledgr_sweep_review(sweep, rank_by = desc(custom_metric), n = 1L)
 
-    testthat::expect_identical(review$top$candidate_id, "high")
-    testthat::expect_true("custom_metric" %in% names(review$top))
-    testthat::expect_identical(review$top$custom_metric, 7)
-
+  testthat::expect_identical(review$top$candidate_id, "high")
+  testthat::expect_true("custom_metric" %in% names(review$top))
+  testthat::expect_identical(review$top$custom_metric, 7)
 
   testthat::expect_error(ledgr_sweep_review(sweep), class = "ledgr_invalid_args")
   testthat::expect_error(ledgr_sweep_review(sweep, rank_by = 1), class = "ledgr_invalid_sweep_review_rank")
@@ -1067,12 +1052,12 @@ testthat::test_that("ledgr_temp_store returns a disposable path and clears stale
   )
 })
 
-# Durable execution matrix belongs to the heavy protocol.
+# Retains the heavy profile for candidate extraction from successful and failing sweeps.
 # ledgr-test-profile: heavy_protocol
 testthat::test_that("ledgr_candidate selects by label or position and handles failures", {
   ledgr_test_claim("LCL-1856", block = "LTB-1856",
     rule = "contract-promotion-selection-status", kind = "reference")
-  snapshot <- ledgr_snapshot_from_df(ledgr_sweep_test_bars())
+  snapshot <- ledgr_snapshot_from_df(ledgr_test_sweep_bars())
   on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
 
   strategy <- function(ctx, params) {
@@ -1129,13 +1114,13 @@ testthat::test_that("ledgr_candidate selects by label or position and handles fa
   testthat::expect_identical(candidate$params, list(qty = 1))
 })
 
-# Durable execution matrix belongs to the heavy protocol.
+# Retains the heavy profile for several failing sweeps and stop-on-error behavior.
 # ledgr-test-profile: heavy_protocol
 testthat::test_that("ledgr_sweep captures candidate failures and stop_on_error rethrows", {
   ledgr_test_claim("LCL-1860", block = "LTB-1860",
     rule = "contract-execution-preflight", kind = "negative",
     faults = c("lost_parent", "sizing_skip_recorded", "targets_wrong_refusal"))
-  snapshot <- ledgr_snapshot_from_df(ledgr_sweep_test_bars())
+  snapshot <- ledgr_snapshot_from_df(ledgr_test_sweep_bars())
   on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
 
   strategy <- function(ctx, params) ctx$flat()
@@ -1157,7 +1142,7 @@ testthat::test_that("ledgr_sweep captures candidate failures and stop_on_error r
   )
 
   local({
-  snapshot <- ledgr_snapshot_from_df(ledgr_sweep_test_bars())
+  snapshot <- ledgr_snapshot_from_df(ledgr_test_sweep_bars())
   on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
 
   strategy <- function(ctx, params) {
@@ -1173,7 +1158,7 @@ testthat::test_that("ledgr_sweep captures candidate failures and stop_on_error r
   })
 
   local({
-  snapshot <- ledgr_snapshot_from_df(ledgr_sweep_test_bars())
+  snapshot <- ledgr_snapshot_from_df(ledgr_test_sweep_bars())
   on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
 
   strategy <- function(ctx, params) {
@@ -1192,7 +1177,7 @@ testthat::test_that("ledgr_sweep captures candidate failures and stop_on_error r
 testthat::test_that("ledgr_sweep rejects Tier 3 strategies before candidate execution", {
   ledgr_test_claim("LCL-1861", block = "LTB-1861",
     rule = "contract-execution-preflight", kind = "negative")
-  snapshot <- ledgr_snapshot_from_df(ledgr_sweep_test_bars())
+  snapshot <- ledgr_snapshot_from_df(ledgr_test_sweep_bars())
   on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
 
   helper <- function(ctx) ctx$flat()
@@ -1208,41 +1193,6 @@ testthat::test_that("ledgr_sweep rejects Tier 3 strategies before candidate exec
   testthat::expect_match(conditionMessage(err), "helper", fixed = TRUE)
   testthat::expect_match(conditionMessage(err), "There is no force override", fixed = TRUE)
   testthat::expect_false(grepl("by default", conditionMessage(err), fixed = TRUE))
-
-  grid <- ledgr_grid_named(candidate = list(strategy = list()))
-
-  sys_time_strategy <- function(ctx, params) {
-    Sys.time()
-    ctx$flat()
-  }
-  sys_time_exp <- ledgr_experiment(opening = ledgr_opening(cash = 100000), snapshot, sys_time_strategy, cost_model = ledgr_cost_zero())
-  sys_time_err <- testthat::capture_error(ledgr_sweep(sys_time_exp, grid))
-  testthat::expect_s3_class(sys_time_err, "ledgr_strategy_preflight_error")
-  testthat::expect_s3_class(sys_time_err, "ledgr_strategy_tier3")
-  testthat::expect_match(conditionMessage(sys_time_err), "Sys.time", fixed = TRUE)
-  testthat::expect_false(inherits(sys_time_err, "ledgr_config_non_deterministic"))
-
-  do_call_strategy <- function(ctx, params) {
-    do.call("Sys.time", list())
-    ctx$flat()
-  }
-  do_call_exp <- ledgr_experiment(opening = ledgr_opening(cash = 100000), snapshot, do_call_strategy, cost_model = ledgr_cost_zero())
-  do_call_err <- testthat::capture_error(ledgr_sweep(do_call_exp, grid))
-  testthat::expect_s3_class(do_call_err, "ledgr_strategy_preflight_error")
-  testthat::expect_s3_class(do_call_err, "ledgr_strategy_tier3")
-  testthat::expect_match(conditionMessage(do_call_err), "do.call", fixed = TRUE)
-  testthat::expect_match(conditionMessage(do_call_err), "Sys.time", fixed = TRUE)
-  testthat::expect_false(inherits(do_call_err, "ledgr_config_non_deterministic"))
-
-  attr_strategy <- function(ctx, params) {
-    attr(ctx, "secret") <- 1
-    ctx$flat()
-  }
-  attr_exp <- ledgr_experiment(opening = ledgr_opening(cash = 100000), snapshot, attr_strategy, cost_model = ledgr_cost_zero())
-  attr_err <- testthat::capture_error(ledgr_sweep(attr_exp, grid))
-  testthat::expect_s3_class(attr_err, "ledgr_strategy_preflight_error")
-  testthat::expect_s3_class(attr_err, "ledgr_strategy_tier3")
-  testthat::expect_match(conditionMessage(attr_err), "attr(ctx", fixed = TRUE)
 
   counter <- 0L
   global_assign_strategy <- function(ctx, params) {

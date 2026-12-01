@@ -6047,9 +6047,16 @@ claims:
     detecting_blocks: []
     promised_profile: "heavy_protocol"
     owner: "maintainer"
-  - id: "LCL-1819"
-    source: "contracts.md#contract-promotion-selection-status"
-    scope: "plans, experiments and runs disclose valuation and history assumptions with default markers; The experiment plan lists declared valuation and terminal assumptions with default markers; For an availability-aware run, print() shows the valuation horizon as 'valuation stale-mark horizon N sessions (default|declared)' on the Point in time line and a History policy line with price carry, output carry and segment limit each marked default or declared; summary() shows 'Stale-mark horizon' in the valuation evidence and a History Policy section; ledgr_experiment_plan() prints Valuation and History lines and adds history.price_carry, history.output_carry and history.segment_limit rows with default flags to its assumptions; print() of the experiment shows both beside the price basis; a dense run, experiment and plan show no history policy"
+  - id: "LCL-0180"
+    source: "contracts.md#contract-availability-disclosure"
+    scope: "The experiment plan lists declared valuation and terminal assumptions with default markers"
+    oracle_class: "exact table and printed lines"
+    detecting_blocks: []
+    promised_profile: "fast"
+    owner: "maintainer"
+  - id: "LCL-0396"
+    source: "contracts.md#contract-availability-disclosure"
+    scope: "Results, plans and experiments name the valuation stale-mark horizon and history policy fields with default or declared markers in print and summary output and plan assumption rows, while bar-native runs, experiments and plans omit history policy"
     oracle_class: "reference"
     detecting_blocks: []
     promised_profile: "review"
@@ -6082,9 +6089,9 @@ claims:
     detecting_blocks: []
     promised_profile: "fast"
     owner: "maintainer"
-  - id: "LCL-1824"
+  - id: "LCL-0021"
     source: "contracts.md#contract-execution-event-staging"
-    scope: "parallel sweep constructs opening lots identically to sequential; Parallel sweep workers construct non-empty opening lot state identically to sequential execution"
+    scope: "Parallel sweep workers construct non-empty opening lot state identically to sequential execution"
     oracle_class: "reference"
     detecting_blocks: []
     promised_profile: "review"
@@ -6294,7 +6301,7 @@ claims:
     owner: "maintainer"
   - id: "LCL-1855"
     source: "contracts.md#contract-promotion-candidate-evidence"
-    scope: "sweep, reopened and review output preserves parameter namespaces and shows a curated view; Live, reopened and review sweep output shows compact strategy and feature parameter namespaces before candidate_id without mutating candidate rows, identity or stored parameter objects"
+    scope: "Live, reopened and review sweep output shows compact strategy and feature parameter namespaces before candidate_id with explicit extraction hints, without mutating candidate rows, identity or stored parameter objects"
     oracle_class: "reference"
     detecting_blocks: []
     promised_profile: "review"
@@ -6438,6 +6445,13 @@ claims:
     oracle_class: "reference"
     detecting_blocks: []
     promised_profile: "heavy_protocol"
+    owner: "maintainer"
+  - id: "LCL-1878"
+    source: "contracts.md#contract-strategy-reproducibility"
+    scope: "Derived run and pulse seeds are stable positive integers independent of ambient RNG draws and canonical input ordering, with the recorded run seed and explicit pulse-count boundaries"
+    oracle_class: "reference"
+    detecting_blocks: []
+    promised_profile: "fast"
     owner: "maintainer"
   - id: "LCL-1877"
     source: "contracts.md#contract-execution-walk-forward-folds"

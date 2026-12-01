@@ -2,13 +2,13 @@
 # contracts.md#contract-promotion-candidate-evidence
 # contracts.md#contract-strategy-reproducibility
 #
-# Reference: literal fields, hand arithmetic and preserved recorded expectations.
-# Invariant: identity, round trips and parity with canonical R runs.
-# Negative: existing literal refusals and recorded pin conditions
-# (fixtures/sweep-boundaries/PROVENANCE.md), plus forbidden writes or partial results.
+# Reference: literal grids, namespace labels, result columns and printed fields.
+# Invariant: sweep/direct/promotion parity, canonical grid identity and stable seeds.
+# Negative: recorded grid and candidate refusals
+# (fixtures/sweep-boundaries/PROVENANCE.md).
 #
-# Not tested here: durable selection audit (test-promotion-commit.R),
-# eligibility (test-promotion-selection-status.R), and fold economics
+# Not tested here: durable promotion audit (test-promotion-commit.R, LTB-1812),
+# eligibility (test-promotion-selection-status.R, LTB-1820), and fold economics
 # (test-fold-accounting.R).
 
 ledgr_parity_bars <- function() {
@@ -169,23 +169,6 @@ ledgr_expect_memory_reconstruction_matches_run <- function(bt, bars, initial_cas
     }
   }
 }
-
-ledgr_sweep_test_bars <- function(n_pulses = 6L) {
-  offsets <- seq_len(n_pulses) - 1L
-  data.frame(
-    ts_utc = as.POSIXct("2020-01-01", tz = "UTC") + 86400 * offsets,
-    instrument_id = "AAA",
-    open = 100 + offsets,
-    high = 101 + offsets,
-    low = 99 + offsets,
-    close = 100 + offsets,
-    volume = 1000,
-    stringsAsFactors = FALSE
-  )
-}
-
-# Direct-fold fixtures take their runtime projection from production
-# on a sealed snapshot of the same bars, never by a test-only matrix builder.
 
 ledgr_parity_metric_cols <- function() {
   c(
@@ -484,7 +467,7 @@ testthat::test_that("rectangular strategy-grid boundaries fail before execution"
   testthat::expect_identical(one_empty$params[[1]]$strategy_params, list())
 })
 
-# Several durable runs or worker dispatch require review.
+# Compares durable promotion of rectangular and constructed grids and normalization counts.
 # ledgr-test-profile: review
 testthat::test_that("rectangular strategy grids keep identity and namespaces", {
   ledgr_test_claim("LCL-0485", block = "LTB-0494",
@@ -646,7 +629,7 @@ testthat::test_that("rectangular strategy grids keep identity and namespaces", {
   testthat::expect_identical(resolved$candidate_features$params, list(list(n = 7L)))
 })
 
-# Durable execution matrix belongs to the heavy protocol.
+# Retains the heavy profile for sweep, direct-run and promotion parity across economic cases.
 # ledgr-test-profile: heavy_protocol
 testthat::test_that("sweep candidates match persistent run and promoted run artifacts", {
   ledgr_test_claim("LCL-1829", block = "LTB-1829",
@@ -900,7 +883,7 @@ testthat::test_that("sweep candidates match persistent run and promoted run arti
   })
 })
 
-# Durable execution matrix belongs to the heavy protocol.
+# Retains the heavy profile for feature-factory sweeps, direct runs and promoted runs.
 # ledgr-test-profile: heavy_protocol
 testthat::test_that("feature-factory sweep parity covers candidate-varying feature sets and warmup", {
   ledgr_test_claim("LCL-1830", block = "LTB-1830",
@@ -971,13 +954,13 @@ testthat::test_that("feature-factory sweep parity covers candidate-varying featu
   testthat::expect_true(is.finite(observed$longer[[3]]))
 })
 
-# Durable execution matrix belongs to the heavy protocol.
+# Retains the heavy profile for seeded and unseeded sweep metadata comparisons.
 # ledgr-test-profile: heavy_protocol
 testthat::test_that("ledgr_sweep_results has the declared column and metadata contract", {
   ledgr_test_claim("LCL-1854", block = "LTB-1854",
     rule = "contract-promotion-candidate-evidence", kind = "reference",
     faults = c("batch_fault", "control_unrelated", "cost_columns_short", "fault_before_append", "sizing_skip_recorded", "targets_wrong_refusal"))
-  snapshot <- ledgr_snapshot_from_df(ledgr_sweep_test_bars())
+  snapshot <- ledgr_snapshot_from_df(ledgr_test_sweep_bars())
   on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
 
   strategy <- function(ctx, params) {
@@ -1053,13 +1036,13 @@ testthat::test_that("ledgr_sweep_results has the declared column and metadata co
   }
 })
 
-# Several durable runs or worker dispatch require review.
+# Builds several sweeps and saved results to compare namespace printing surfaces.
 # ledgr-test-profile: review
 testthat::test_that("sweep, reopened and review output preserves parameter namespaces and shows a curated view", {
   ledgr_test_claim("LCL-1855", block = "LTB-1855",
     rule = "contract-promotion-candidate-evidence", kind = "reference",
     faults = c("sizing_skip_recorded", "targets_wrong_refusal"))
-  snapshot <- ledgr_snapshot_from_df(ledgr_sweep_test_bars())
+  snapshot <- ledgr_snapshot_from_df(ledgr_test_sweep_bars())
   on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
 
   strategy <- function(ctx, params) ctx$flat()
@@ -1085,7 +1068,7 @@ testthat::test_that("sweep, reopened and review output preserves parameter names
   testthat::expect_true(any(grepl("status", degraded_print, fixed = TRUE)))
 
   local({
-  snapshot <- ledgr_snapshot_from_df(ledgr_sweep_test_bars())
+  snapshot <- ledgr_snapshot_from_df(ledgr_test_sweep_bars())
   on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
 
   strategy <- function(ctx, params) ctx$flat()
@@ -1183,7 +1166,7 @@ testthat::test_that("sweep, reopened and review output preserves parameter names
   })
 
   local({
-  snapshot <- ledgr_snapshot_from_df(ledgr_sweep_test_bars())
+  snapshot <- ledgr_snapshot_from_df(ledgr_test_sweep_bars())
   on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
 
   strategy <- function(ctx, params) ctx$flat()
@@ -1199,12 +1182,12 @@ testthat::test_that("sweep, reopened and review output preserves parameter names
   })
 })
 
-# Durable execution matrix belongs to the heavy protocol.
+# Retains the heavy profile for execution-seed equality across two sweeps.
 # ledgr-test-profile: heavy_protocol
 testthat::test_that("derived execution seeds are stable across sweep invocations", {
   ledgr_test_claim("LCL-1859", block = "LTB-1859",
     rule = "contract-strategy-reproducibility", kind = "invariant")
-  snapshot <- ledgr_snapshot_from_df(ledgr_sweep_test_bars())
+  snapshot <- ledgr_snapshot_from_df(ledgr_test_sweep_bars())
   on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
 
   strategy <- function(ctx, params) {
@@ -1222,7 +1205,11 @@ testthat::test_that("derived execution seeds are stable across sweep invocations
   testthat::expect_false(identical(one$execution_seed[[1]], one$execution_seed[[2]]))
   testthat::expect_identical(attr(one, "master_seed"), 123L)
   testthat::expect_false(identical(attr(one, "sweep_id"), attr(two, "sweep_id")))
+})
 
+testthat::test_that("derived run and pulse seeds are stable and ambient-RNG independent", {
+  ledgr_test_claim("LCL-1878", block = "LTB-1878",
+    rule = "contract-strategy-reproducibility", kind = "reference")
   local({
     set.seed(1)
     first <- ledgr:::ledgr_derive_seed(2026L, list(run_id = "grid_abc", params = list(n = 20L)))
