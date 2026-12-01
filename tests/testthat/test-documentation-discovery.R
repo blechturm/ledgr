@@ -6,6 +6,7 @@
 # Not tested here: article code and rendering lints (test-documentation-example-style.R); terminal release
 # disclosure (test-release-claim-boundary.R).
 
+# Checks source help links and installed article placement in the documentation review lane.
 # ledgr-test-profile: review
 testthat::test_that("help pages provide browser-free paths to installed articles", {
   ledgr_test_claim("LCL-1606", block = "LTB-1606",

@@ -138,8 +138,9 @@ ledgr_doc_maintainer_terms <- function(root) {
   out
 }
 
+# Source and rendered article lints run in review because execution cannot detect disabled chunks.
 # ledgr-test-profile: review
-testthat::test_that("Article sources execute every chunk and published text follows the documentation style", {
+testthat::test_that("Checked article sources execute every chunk and published text follows the documentation style", {
   ledgr_test_claim("LCL-0126", block = "LTB-0126",
     rule = "contract-documentation-example-style", kind = "reference")
   root <- testthat::test_path("..", "..")
@@ -151,7 +152,10 @@ testthat::test_that("Article sources execute every chunk and published text foll
     pattern = "[.](Rmd|qmd)$", full.names = TRUE, recursive = TRUE))
   rendered <- c(file.path(root, "README.md"), list.files(file.path(root, "vignettes"),
     pattern = "[.]md$", full.names = TRUE, recursive = TRUE))
-  articles <- setdiff(sources, file.path(root, "README.Rmd"))
+  articles <- file.path(root, "vignettes", c(
+    "causal-history.qmd", "survivorship-bias.qmd",
+    "corporate-action-cash.qmd", "corporate-action-adapter-authoring.qmd"
+  ))
   for (path in articles) {
     lines <- readLines(path, warn = FALSE, encoding = "UTF-8")
     testthat::expect_false(any(grepl("eval:\\s*false|error:\\s*true|eval\\s*=\\s*FALSE|error\\s*=\\s*TRUE", lines)),

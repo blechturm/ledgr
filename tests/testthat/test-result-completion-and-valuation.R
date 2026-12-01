@@ -64,6 +64,7 @@ testthat::test_that("ledgr result table timestamp display is compact for EOD onl
   testthat::expect_error(print(eod), class = "ledgr_invalid_option")
 })
 
+# Several durable runs supply completed-run comparison and stored-result checks.
 # ledgr-test-profile: heavy_protocol
 testthat::test_that("ledgr_run_compare compares stored completed runs without recomputation", {
   ledgr_test_claim("LCL-1622", block = "LTB-1622",
@@ -171,6 +172,7 @@ testthat::test_that("ledgr_run_compare compares stored completed runs without re
   testthat::expect_s3_class(tibble::as_tibble(cmp), "tbl_df")
 })
 
+# Several durable runs supply archived and incomplete-run reader checks.
 # ledgr-test-profile: review
 testthat::test_that("ledgr_run_compare respects archive and incomplete-run rules", {
   ledgr_test_claim("LCL-1623", block = "LTB-1623",

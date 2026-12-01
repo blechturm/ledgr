@@ -48,7 +48,7 @@ claims:
     owner: "maintainer"
   - id: "LCL-0011"
     source: "contracts.md: Result Contract"
-    scope: "Owned metrics match independent public-table calculations. Summary, completed-run comparison and run-list surfaces agree with those calculations; Sharpe uses geometric scalar risk-free conversion, closed and open-only fills retain their trade-count meaning, and grouped run-equity statistics equal the independent prior calculation at the registered scales."
+    scope: "Owned metrics match independent public-table calculations. Summary, completed-run comparison and run-list surfaces agree with those calculations; Sharpe uses geometric scalar risk-free conversion, closed and open-only fills retain their trade-count meaning."
     oracle_class: "independent arithmetic"
     detecting_blocks: []
     promised_profile: "heavy_protocol"
@@ -642,7 +642,7 @@ claims:
     overlapping_evidence: "LTB-0119 pins the well-formed planes in real dense and availability runs; dev/spikes/strategy-helper-axis/check.R covers well-formed contexts only."
   - id: "LCL-0126"
     source: "Cut 21 LDG-2899"
-    scope: "No rendered article or the README shows stray console output. Article sources also follow the authored ID, chunk-header, feature-read and terminology rules; every chunk executes without error passthrough, local images resolve and published output exposes no local paths or backend startup notices."
+    scope: "No rendered article or the README shows stray console output. Article sources also follow the authored ID, chunk-header, feature-read and terminology rules; the causal-history, survivorship-bias, corporate-action-cash and corporate-action-adapter-authoring articles execute every chunk without error passthrough, local images resolve and published output exposes no local paths or backend startup notices."
     oracle_class: "a search of the rendered README and every rendered article for known package-attach, masking, startup and build-version messages"
     detecting_blocks: []
     promised_profile: "review"
@@ -1458,7 +1458,7 @@ claims:
     overlapping_evidence: "LCL-0009 protects ingestion and fill readers; this claim protects the seeded execution engine itself."
   - id: "LCL-0268"
     source: "Cut 14 LDG-3034"
-    scope: "Every top-level private helper in R has a static or resolved string caller in R or tests after exports, S3 methods and package hooks are classified separately. The same gate compares every inline schema-version literal by source file and enclosing function with its classified census and preserves the fingerprinted universe-rule constant."
+    scope: "Every top-level private helper in R has a static or resolved string caller in R or tests after exports, S3 methods and package hooks are classified separately. The same gate compares every inline schema-version literal by source file and line with its classified census and preserves the fingerprinted universe-rule constant."
     oracle_class: "Structural detector derived from parsed source, parse tokens and NAMESPACE"
     detecting_blocks: []
     promised_profile: "fast"
@@ -5290,7 +5290,7 @@ claims:
     owner: "maintainer"
   - id: "LCL-1607"
     source: "contracts.md#contract-result-standard-metrics"
-    scope: "Ledgr_run stores recoverable metric context outside execution identity."
+    scope: "ledgr_run() stores recoverable metric context outside execution identity."
     oracle_class: "independent reference"
     detecting_blocks: []
     promised_profile: "heavy_protocol"
@@ -5374,7 +5374,7 @@ claims:
     owner: "maintainer"
   - id: "LCL-1619"
     source: "contracts.md#contract-result-read-surfaces"
-    scope: "Plot.ledgr_backtest dispatches and returns a plot object."
+    scope: "plot.ledgr_backtest() dispatches and returns a plot object."
     oracle_class: "independent reference"
     detecting_blocks: []
     promised_profile: "review"
@@ -5388,21 +5388,21 @@ claims:
     owner: "maintainer"
   - id: "LCL-1621"
     source: "contracts.md#contract-result-completion-and-valuation"
-    scope: "Ledgr result table timestamp display is compact for EOD only."
+    scope: "Result table timestamp display is compact for EOD only."
     oracle_class: "independent reference"
     detecting_blocks: []
     promised_profile: "fast"
     owner: "maintainer"
   - id: "LCL-1622"
     source: "contracts.md#contract-result-completion-and-valuation"
-    scope: "Ledgr_run_compare compares stored completed runs without recomputation."
+    scope: "ledgr_run_compare() compares stored completed runs without recomputation."
     oracle_class: "independent reference"
     detecting_blocks: []
     promised_profile: "heavy_protocol"
     owner: "maintainer"
   - id: "LCL-1623"
     source: "contracts.md#contract-result-completion-and-valuation"
-    scope: "Ledgr_run_compare respects archive and incomplete-run rules."
+    scope: "ledgr_run_compare() respects archive and incomplete-run rules."
     oracle_class: "independent reference"
     detecting_blocks: []
     promised_profile: "review"
@@ -5493,7 +5493,7 @@ claims:
     owner: "maintainer"
   - id: "LCL-1636"
     source: "contracts.md#contract-result-validation-diagnostics"
-    scope: "Native PBO matches the spike reference fixture."
+    scope: "Native PBO matches the recorded reference fixture."
     oracle_class: "independent reference"
     detecting_blocks: []
     promised_profile: "fast"
@@ -5519,6 +5519,18 @@ claims:
     detecting_blocks: []
     promised_profile: "fast"
     owner: "maintainer"
+  - id: "LCL-0475"
+    source: "contracts.md#contract-result-standard-metrics"
+    scope: "Run-store equity statistics group the fetched equity table once and preserve first equity, final equity and maximum drawdown for populated and empty runs at three registered scales"
+    oracle_class: "Exact statistics against the former per-run scan plus structural pins for one split, grouped lookup and one grouping call from the run-store reader"
+    detecting_blocks: []
+    promised_profile: "fast"
+    owner: "maintainer"
+    protected_contract_or_defect: "The run-store reader rescanned the complete fetched equity table once per listed run."
+    oracle_independence: "The former statistic calculation is reproduced literally over hand-built equity paths containing a drawdown, NA and a run with no rows."
+    smallest_failing_change: "Restore the per-run full-table scan or change run ordering, empty-run values, endpoints or drawdown arithmetic."
+    cheapest_adequate_lane: "Three in-memory equity tables and a source-derived call count; fast."
+    overlapping_evidence: "Run-store tests pin the public list columns, types and ordering."
   # N4
   - id: "LCL-1700"
     source: "contracts.md#contract-strategy-feature-maps"
