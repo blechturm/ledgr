@@ -82,3 +82,5 @@
 "zv_metrics_not_withheld","0","65536","TRUE","LTB-0107","test-fold-accounting-replay.R (review round 1)"
 "fill_price_ulp","0","65536","TRUE","LTB-1041;LTB-0107;LTB-1042;LTB-0019","test-fold-accounting-replay.R (review round 1)"
 "capacity_late","0","1","TRUE","LTB-1001","test-fold-carrier.R (review round 1)"
+"clean","0","65536","FALSE","","test-fold-publication.R;test-execution-cost-model.R (round 2)"
+"cost_columns_short","1","65536","TRUE","LTB-1070;LTB-0715;LTB-0718;LTB-0725;LTB-0719;LTB-0720;LTB-0515;LTB-0519;LTB-0520;LTB-0554","test-fold-publication.R;test-execution-cost-model.R (round 2)"

@@ -19,7 +19,6 @@
 # (test-execution-cost-model.R), the lot kernel's deep and opposing-lot
 # arithmetic (test-fold-accounting-replay.R)
 # and the planner's refusals (test-fold-carrier.R).
-
 # Replays the recorded lot streams on the current kernel and returns the same
 # tables, every output recomputed: per row the applied lot effects and leg
 # fees, per step the book totals or the refusal.
@@ -63,7 +62,6 @@ replay_lot_streams <- function(rows, steps) {
   }
   list(rows = rows, steps = steps)
 }
-
 # The pin's overflow workloads (dev/lean_core/parity/loop_workloads_overflow.R):
 # two instruments at constant prices on four declared sessions, an opening of
 # the given positions at cost basis 1, sold to zero on the first session.
@@ -87,7 +85,6 @@ overflow_run <- function(prices, positions) {
     opening = ledgr_opening(cash = 1000, positions = positions, cost_basis = stats::setNames(rep(1, length(ids)), ids)))
   tryCatch(close(ledgr_run(experiment, run_id = "overflow", seed = 1L)), error = identity)
 }
-
 testthat::test_that("a cost chain resolves each fill's price and fee as the pin recorded them", {
   ledgr_test_claim("LCL-0553", block = "LTB-0571", rule = "contract-execution-accounting-events",
                    kind = "reference", faults = c("cost_fees_presummed", "cost_notional_reassociated"))
@@ -102,7 +99,6 @@ testthat::test_that("a cost chain resolves each fill's price and fee as the pin 
   }
   testthat::expect_identical(got, frozen)
 })
-
 testthat::test_that("a costed run publishes the fills, ledger and equity the pin recorded", {
   ledgr_test_claim("LCL-0554", block = "LTB-0572", rule = "contract-execution-accounting-events", kind = "reference")
   run <- ledgr_test_reference("costed_run")
@@ -117,20 +113,17 @@ testthat::test_that("a costed run publishes the fills, ledger and equity the pin
     testthat::expect_identical(ledgr_test_canonical(ordered[[table]], names(frozen)), frozen, label = table)
   }
 })
-
 testthat::test_that("a costed run conserves cash, reconciles its fees and keeps positions equal to their lots", {
   ledgr_test_claim("LCL-0555", block = "LTB-0573", rule = "contract-execution-accounting-events", kind = "invariant")
   run <- ledgr_test_reference("costed_run")
   testthat::expect_identical(ledgr_test_invariant_violations(run, ledgr_test_references$costed_run$opening_cash), character())
 })
-
 # A second durable run perturbs later bars for the shared lookahead checker.
 # ledgr-test-profile: review
 testthat::test_that("halving every bar after a cutoff changes no decision, fill, ledger row or equity row up to it", {
   ledgr_test_claim("LCL-0556", block = "LTB-0574", rule = "contract-execution-decision-and-fill-contexts", kind = "invariant")
   testthat::expect_identical(ledgr_test_lookahead_violations("costed_run", as.POSIXct("2021-01-20", tz = "UTC")), character())
 })
-
 # ledgr-test-profile: fast
 testthat::test_that("the lot kernel replays the pin's recorded streams row for row", {
   ledgr_test_claim("LCL-0557", block = "LTB-0575", rule = "contract-execution-fills-and-lots",
@@ -141,7 +134,6 @@ testthat::test_that("the lot kernel replays the pin's recorded streams row for r
   testthat::expect_identical(got$steps, steps)
   testthat::expect_identical(got$rows, rows)
 })
-
 testthat::test_that("an earlier fill's non-finite cash delta refuses before a later fill's lot overflow", {
   ledgr_test_claim("LCL-0558", block = "LTB-0576", rule = "contract-execution-accounting-events",
                    kind = "negative", faults = "ovf_earlier_rows_skipped")
@@ -149,7 +141,6 @@ testthat::test_that("an earlier fill's non-finite cash delta refuses before a la
   ledgr_test_expect_refusal("fold-accounting", "earlier_cash_overflow",
     { refused <- overflow_run(c(A = 1.9, B = 1e308), c(A = 1e308, B = 2)); if (inherits(refused, "error")) stop(refused); refused })
 })
-
 testthat::test_that("a fill whose lot accounting overflows refuses as invalid fill input before any later delta check", {
   ledgr_test_claim("LCL-0559", block = "LTB-0577", rule = "contract-execution-fills-and-lots", kind = "negative")
   # The reverse order: A's lot overflows first, B's proceeds would be infinite.
@@ -157,7 +148,6 @@ testthat::test_that("a fill whose lot accounting overflows refuses as invalid fi
   testthat::expect_s3_class(refused, "ledgr_invalid_lot_fill")
   testthat::expect_identical(conditionMessage(refused), "Invalid fill input for lot accounting.")
 })
-
 testthat::test_that("invalid fill quantities, prices, sides and fees leave the input book unchanged", {
   ledgr_test_claim("LCL-0870", block = "LTB-0870", rule = "contract-execution-fills-and-lots", kind = "negative")
   book <- ledgr_lot_book(1L)
@@ -172,7 +162,6 @@ testthat::test_that("invalid fill quantities, prices, sides and fees leave the i
     testthat::expect_identical(serialize(book, NULL), before)
   }
 })
-
 testthat::test_that("exact closes, over-closes and multiple live lots match the pin's complete books", {
   ledgr_test_claim("LCL-0871", block = "LTB-0871", rule = "contract-execution-fills-and-lots", kind = "reference",
     faults = c("simple_admits_over", "simple_close_sign"))
@@ -185,12 +174,10 @@ testthat::test_that("exact closes, over-closes and multiple live lots match the 
     testthat::expect_identical(serialize(args$book, NULL), before)
   }
 })
-
 # --- blocks with an independent oracle where the pin has no record ----------
 #
 # These keep their own expected values: hand arithmetic, literals or a
 # second production path, on the smallest input that carries the rule.
-
 # The canonical planner on one fixed-basket decision pulse: `open` is the
 # prepared next-open matrix and `delta` the context targets from flat.
 dense_plan <- function(open, delta, has_next = TRUE) {
@@ -203,7 +190,6 @@ dense_plan <- function(open, delta, has_next = TRUE) {
     epoch_valid = TRUE, cost_resolver = ledgr_test_cost_resolver(), cash = 1e300,
     instrument_ids = paste0("I", seq_len(nrow(open))))
 }
-
 # Daily bars from 2020-01-01 at the given constant-per-day prices (open =
 # high = low = close), volume 1000, one column per instrument.
 opening_bars <- function(prices) {
@@ -225,7 +211,6 @@ opening_equity <- function(db_path, run_id) {
   DBI::dbGetQuery(opened$con, "SELECT realized_pnl, unrealized_pnl FROM equity_curve WHERE run_id = ? ORDER BY ts_utc",
                   params = list(run_id))
 }
-
 testthat::test_that("a notional fee is charged on the spread-adjusted price before the price is rounded", {
   ledgr_test_claim("LCL-1073", block = "LTB-1073", rule = "contract-execution-cost-model", kind = "reference",
                    faults = c("cost_columns_short", "cost_rounding_skipped"))
@@ -238,7 +223,6 @@ testthat::test_that("a notional fee is charged on the spread-adjusted price befo
   testthat::expect_equal(fill$price, round(adjusted, 2), info = "the exposed price is the rounded adjusted price")
   testthat::expect_equal(fill$fee, abs(3 * adjusted) * 10 / 10000, info = "the notional fee uses the unrounded adjusted price")
 })
-
 testthat::test_that("a decision on the final pulse plans no fill and records the final-pulse reason", {
   ledgr_test_claim("LCL-0002", block = "LTB-0002", rule = "contract-execution-decision-and-fill-contexts",
                    kind = "negative")
@@ -256,7 +240,9 @@ testthat::test_that("a decision on the final pulse plans no fill and records the
   testthat::expect_true(all(is.na(final$event_seq) & is.na(final$execution_ts_utc)), info = "the final decision executes nothing")
 })
 
-# A three-session run with sessions declared, under a fold probe.
+# A probed durable run (about 1.3 s): review; LTB-0572 detects its faults (an ignored resolved price or fee, a crossed
+# instrument mapping) in the fast lane through the costed run's exact fills and equity.
+# ledgr-test-profile: review
 testthat::test_that("the next-open plan takes the projected next bar of its own instrument and resolves its cost", {
   ledgr_test_claim("LCL-1078", block = "LTB-1078", rule = "contract-execution-decision-and-fill-contexts",
                    kind = "reference", faults = c("resolved_price_ignored", "resolved_fees_ignored"))
@@ -327,7 +313,6 @@ testthat::test_that("the next-open plan takes the projected next bar of its own 
     testthat::expect_false(projected(bad, seen$ids), info = f)
   }
 })
-
 testthat::test_that("fractional long and short lots closed to zero leave no live lot and no basis", {
   ledgr_test_claim("LCL-1079", block = "LTB-1079", rule = "contract-execution-fills-and-lots", kind = "reference")
   # 0.1 + 0.2 opened, 0.3 closed, both signs.
@@ -340,7 +325,6 @@ testthat::test_that("fractional long and short lots closed to zero leave no live
     testthat::expect_equal(book$total_cost_basis, 0, info = side)
   }
 })
-
 # Two durable runs (a partial run and its restart) on one snapshot: heavy protocol.
 # ledgr-test-profile: heavy_protocol
 testthat::test_that("a restart after a partial opening liquidation realizes the opening basis exactly once", {
@@ -377,7 +361,6 @@ testthat::test_that("a restart after a partial opening liquidation realizes the 
   testthat::expect_equal(rebuilt$equity_curve$realized_pnl[[nrow(rebuilt$equity_curve)]], 1000)
   testthat::expect_equal(rebuilt$equity_curve$unrealized_pnl[[nrow(rebuilt$equity_curve)]], 0)
 })
-
 # A durable run read back through fills, equity and metrics (about 1 s): review.
 # ledgr-test-profile: review
 testthat::test_that("an opening liquidation's fill keeps its gross P&L while equity realizes it net of the fee", {
@@ -401,7 +384,6 @@ testthat::test_that("an opening liquidation's fill keeps its gross P&L while equ
   testthat::expect_equal(metrics$avg_trade, 1000)
   testthat::expect_equal(metrics$n_trades, 1L)
 })
-
 # A durable run that refuses (about 0.7 s): review.
 # ledgr-test-profile: review
 testthat::test_that("a target through zero from an opening long refuses as short exposure instead of opening a short lot", {
@@ -418,7 +400,6 @@ testthat::test_that("a target through zero from an opening long refuses as short
     opening = ledgr_opening(cash = 10000, positions = c(AAA = 100), cost_basis = c(AAA = 50)))
   testthat::expect_error(ledgr_run(exp, run_id = "opening-flip"), class = "ledgr_short_exposure_unsupported")
 })
-
 testthat::test_that("the fills reader splits a reversal's fee and realizes FIFO P&L per instrument over stress sequences", {
   ledgr_test_claim("LCL-1077", block = "LTB-1077", rule = "contract-result-fills-and-sweep-restoration", kind = "reference",
                    faults = c("simple_admits_over", "simple_close_sign", "swapped_fee_split"))
@@ -448,7 +429,6 @@ testthat::test_that("the fills reader splits a reversal's fee and realizes FIFO 
   testthat::expect_equal(fills$realized_pnl[fills$instrument_id == "BTC"], c(0, 10))
   testthat::expect_equal(fills$realized_pnl[fills$instrument_id == "ETH"], 0)
 })
-
 # Three runs (direct, sweep candidate and promotion): heavy protocol.
 # ledgr-test-profile: heavy_protocol
 testthat::test_that("an experiment, its direct run, its sweep and its promoted run carry one cost identity", {

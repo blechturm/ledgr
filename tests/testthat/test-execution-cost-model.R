@@ -77,7 +77,7 @@ testthat::test_that("an experiment refuses an omitted cost model and an unclasse
   strategy <- function(ctx, params) ctx$flat()
   experiment <- function(...) ledgr_experiment(opening = ledgr_opening(cash = 100000), snapshot = snapshot, strategy = strategy, ...)
   testthat::expect_error(experiment(), class = "ledgr_cost_model_unspecified")
-  testthat::expect_error(ledgr_test_run(data = ledgr_test_make_bars("AAA", as.Date("2020-01-01") + 0:4), strategy = strategy),
+  testthat::expect_error(ledgr_test_run(snapshot = snapshot, strategy = strategy),
                          class = "ledgr_cost_model_unspecified")
   timing <- ledgr_timing_next_open()
   exp <- experiment(timing_model = timing, cost_model = ledgr_cost_zero())

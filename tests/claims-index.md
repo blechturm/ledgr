@@ -3064,7 +3064,7 @@ Source: contracts.md#contract-result-fills-and-sweep-restoration.
 
 - LTB-1077, test-fold-accounting.R: the fills reader splits a reversal's fee and realizes FIFO P&L per instrument over stress sequences (reference; contract-result-fills-and-sweep-restoration)
 
-## LCL-1078 (fast; maintainer)
+## LCL-1078 (review; maintainer)
 
 A next-open plan takes its own instrument's projected next bar (all five fields) and resolves the same side, quantity, price, fee, deltas and time as the one-row batch at that bar
 Source: contracts.md#contract-execution-decision-and-fill-contexts.
