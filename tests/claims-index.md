@@ -167,7 +167,6 @@ Corporate-action facts validate independently and remain runtime-inert
 Source: Equity-settlement synthesis: sections 3.2 and 3.8.
 
 - LTB-0027, test-equity-corporate-action-facts.R: corporate-action facts validate each sealed field
-- LTB-0029, test-equity-corporate-action-facts.R: corporate-action facts do not activate availability
 
 ## LCL-0024 (review; maintainer)
 
@@ -442,7 +441,7 @@ Source: Cut 9 LDG-2826.
 Quarantined observations are inspectable through the snapshot handle
 Source: Cut 9 LDG-2827.
 
-- LTB-0062, test-availability-facts.R: explicit quarantine is publicly readable and hash verified
+- LTB-0062, test-availability-facts.R: explicit quarantine is hashed, reopenable and publicly readable as stored (reference; contract-snapshot-point-in-time-facts)
 
 ## LCL-0063 (review; maintainer)
 
@@ -458,13 +457,6 @@ Source: Cut 9 LDG-2829.
 
 - LTB-0064, test-availability-parity.R: incomplete completion evidence matches persisted record
 - LTB-0065, test-availability-parity.R: fixed baskets expose canonical completion and decision evidence
-
-## LCL-0065 (fast; maintainer)
-
-Strategy signal and sizing helpers use the aligned vector contract
-Source: Cut 9 LDG-2831.
-
-- LTB-0066, test-strategy-reference.R: strategy helpers consume only vector accessors
 
 ## LCL-0066 (fast; maintainer)
 
@@ -566,10 +558,10 @@ Source: Cut 11 LDG-2841.
 
 ## LCL-0081 (fast; maintainer)
 
-Strategy preflight resolves priority symbols without eager namespace loading
+Strategy preflight certifies self-contained strategies, and strategies using base, recommended and exported ledgr calls, as Tier 1 with no dependencies; it resolves priority symbols without eager namespace loading, stopping at the first package that has the symbol, and classifies the demo strategy as Tier 1 without loading a namespace
 Source: Cut 14 LDG-2860.
 
-- LTB-0081, test-demo-strategies.R: demo SMA crossover strategy is Tier 1 without loading packages
+- LTB-1928, test-strategy-reproducibility.R: preflight certifies self-contained strategies using base, recommended and exported ledgr calls as Tier 1, loading nothing (reference; contract-strategy-reproducibility)
 
 ## LCL-0082 (fast; maintainer)
 
@@ -629,13 +621,6 @@ Source: Cut 13 LDG-2855.
 
 - LTB-0091, test-strategy-context-surface.R: authored surface table matches real callback contexts
 
-## LCL-0092 (heavy_protocol; maintainer)
-
-Context-first signal, selection, weighting and sizing produce the same economic result through run and sweep
-Source: Cut 13 LDG-2856.
-
-- LTB-0092, test-strategy-reference.R: context helper pipeline agrees across run and sweep
-
 ## LCL-0093 (fast; maintainer)
 
 Lifetime inactivity is structural for features: bounded windows count expected sessions on each instrument's mask and real prints inside a known-inactive interval enter no calculation
@@ -656,13 +641,6 @@ Flat feature reads stay plain raw vectors, while explicit signal helpers carry t
 Source: Cut 16 LDG-2870; v0.2.3 Cut 7 LDG-3183 plain-vector migration.
 
 - LTB-0095, test-strategy-context-entrances.R: feature signals carry the admissibility plane
-
-## LCL-0096 (fast; maintainer)
-
-Short top-N selections require an explicit warning or allowance policy
-Source: Cut 16 LDG-2871.
-
-- LTB-0096, test-strategy-reference.R: ledgr_select_top makes short rankings explicit
 
 ## LCL-0097 (fast; maintainer)
 
@@ -902,12 +880,12 @@ Source: Cut 23 LDG-2917.
 
 - LTB-0132, test-connection-lifecycle.R: ledgr opens a store the user holds open with their own DuckDB connection
 
-## LCL-0133 (fast; maintainer)
+## LCL-0133 (review; maintainer)
 
 Trusted strategy recovery resolves exactly what Tier 1 allows
 Source: Workstream 15 LDG-2918.
 
-- LTB-0133, test-strategy-extract.R: trusted recovery resolves what Tier 1 allows and nothing more
+- LTB-0133, test-strategy-provenance.R: trusted recovery verifies the hash and resolves what Tier 1 allows and nothing more (reference; contract-strategy-provenance)
 
 ## LCL-0134 (fast; maintainer)
 
@@ -989,31 +967,17 @@ Source: Cut 2 LDG-2941.
 
 ## LCL-0145 (fast; maintainer)
 
-Declared sessions resolve local wall times in one vectorized timezone pass
+Declared sessions resolve local wall times in one vectorized timezone pass to the instants of the scalar resolver; session calendars are complete over the civil days, bounded by their knowledge times (or an explicit known-when-effective assumption), DST-safe in closed-day durations, and refuse ambiguous or nonexistent local times while keeping explicit instants
 Source: Cut 2 LDG-2943.
 
-- LTB-0145, test-availability-fact-scaling.R: session construction preserves civil-time semantics
+- LTB-0145, test-availability-facts.R: session calendars resolve civil times to exact instants, complete, knowledge-bounded and DST-safe (reference; contract-snapshot-point-in-time-facts)
 
 ## LCL-0146 (fast; maintainer)
 
-Membership resolution preserves complete-set, later-change and set-less precedence
+Membership resolution preserves complete-set, later-change and set-less precedence; through the public resolver a complete set omits an unlisted requested ID citing the set header, while a partial set leaves it unknown
 Source: Cut 2 LDG-2944.
 
-- LTB-0146, test-availability-fact-scaling.R: membership resolution preserves set precedence
-
-## LCL-0147 (fast; maintainer)
-
-Membership set rows are indexed once rather than rescanned for every header
-Source: Cut 2 LDG-2944.
-
-- LTB-0147, test-availability-fact-scaling.R: membership rows are indexed once
-
-## LCL-0148 (review; maintainer)
-
-Vectorized session construction preserves sealed snapshot identity
-Source: Cut 2 LDG-2943.
-
-- LTB-0148, test-availability-fact-scaling.R: vector sessions preserve snapshot identity
+- LTB-0146, test-availability-fact-inspection.R: membership resolution applies the last complete set, later changes and set-less assertions, citing the set for omissions (reference; contract-availability-fact-inspection)
 
 ## LCL-0149 (fast; maintainer)
 
@@ -1536,13 +1500,6 @@ Source: Cut 12 LDG-2997, audit S2-009, cut decision 1.
 - LTB-0228, test-pit-consistency.R: a declared corporate-action refusal stops the run typed
 - LTB-0227, test-pit-consistency.R: a held corporate action ledgr does not model is reported or refused
 
-## LCL-0227 (fast; maintainer)
-
-ledgr_select_top() breaks ties by instrument ID in C-locale (radix) order under any session collation
-Source: Cut 12 LDG-3002, audit S2-013.
-
-- LTB-0229, test-pit-consistency.R: top-n ties break in C-locale order under any collation
-
 ## LCL-0228 (fast; maintainer)
 
 ledgr_compute_metrics() withholds annualized return, volatility and Sharpe ratio for a run whose achieved window is shorter than requested, as summary() does, and keeps them for complete performance
@@ -1556,13 +1513,6 @@ An availability-aware experiment on a snapshot without a declared price basis ru
 Source: Cut 12 LDG-3013, amended cut decision 8.
 
 - LTB-0232, test-pit-consistency.R: an undeclared price basis runs as a disclosed split_adjusted default
-
-## LCL-0231 (fast; maintainer)
-
-ledgr_valuation_stale() defaults to max_sessions = 5; an availability-aware experiment without a valuation policy runs under ledgr_valuation_stale() with the same config identity as declaring it; the plan, the valuation summary, summary() and print() mark a horizon of 5 as the default (a declared horizon and the dense default are LCL-0244, review)
-Source: Cut 12 LDG-3014.
-
-- LTB-0233, test-pit-consistency.R: availability-aware experiments default to a disclosed 5-session horizon
 
 ## LCL-0232 (fast; maintainer)
 
@@ -1704,13 +1654,6 @@ A run interrupted before the pulse that stops it, and one interrupted at its las
 Source: Cut 12 LDG-2994, audit S2-002; split by LDG-3015.
 
 - LTB-0245, test-pit-consistency.R: interrupted availability runs restart to what the uninterrupted run stores
-
-## LCL-0244 (review; maintainer)
-
-A declared horizon other than 5 carries no default marker on summary() or print(), and a snapshot without availability facts stays dense with no valuation policy in its config
-Source: Cut 12 LDG-3014; split by LDG-3015.
-
-- LTB-0246, test-pit-consistency.R: a declared horizon carries no default marker and the default never activates availability
 
 ## LCL-0245 (review; maintainer)
 
@@ -2369,40 +2312,12 @@ Source: Cut 16 LDG-3071 (ledgr_align_weights rename, maintainer scope change 202
 
 - LTB-0418, test-history-api-bridge.R: the superseded weights bridge name is absent from every current surface
 
-## LCL-0421 (review; maintainer)
-
-On a weekday fixture whose data start is Wednesday 13 January 2021, the scheduled minimum-variance article strategy waits for true boundaries, decides exactly on 2021-02-01, 2021-03-01 and 2021-04-01, records three rebalanced reasons only on those decisions, records every other pulse as a scheduled skip without invoking the callback, fills only on 2021-02-02, 2021-03-02 and 2021-04-02, and preserves the three sparse reasons after reopen
-Source: Cut 19 LDG-3104; maintainer teaching amendment 2026-10-25.
-
-- LTB-0431, test-minimum-variance-proof.R: the strategy acts on month starts and writes sparse decision reasons
-
-## LCL-0423 (review; maintainer)
-
-Without input carry, missing DDD sessions make its ten-session daily-return window incomplete; the article's one return-matrix read excludes DDD, retains AAA, BBB and CCC and assigns zero to the flat omitted instrument while producing positive targets for the admitted sample
-Source: Cut 19 LDG-3104; maintainer teaching amendment 2026-10-25.
-
-- LTB-0433, test-minimum-variance-proof.R: incomplete return windows are excluded and receive zero targets
-
 ## LCL-0425 (review; maintainer)
 
-On a fixture where CCC moves as three times AAA's return plus a small term, the unconstrained minimum-variance weight of CCC is negative; the independently enumerated long-only solution gives CCC zero weight, sums to one and matches the strategy's targets within one share, while clipping and renormalizing the unconstrained solution gives targets more than one share away
+On a fixture where CCC moves as three times AAA's return plus a small term, the unconstrained minimum-variance weight of CCC is negative; the independently enumerated long-only solution gives CCC zero weight, sums to one and matches the strategy's targets within one share, while clipping and renormalizing the unconstrained solution gives targets more than one share away. Before a complete sample the strategy returns the exact hold vector with insufficient_sample, and a declared one-instrument minimum solves; without input carry, missing DDD sessions make its window incomplete, so the one return-matrix read excludes DDD, which gets a zero target while AAA, BBB and CCC get positive ones; on the weekday fixture from Wednesday 13 January 2021 the month-start schedule decides only on 2021-02-01, 2021-03-01 and 2021-04-01 with one rebalanced reason each (kept after reopen) and every other pulse a scheduled skip, fills only on 2021-02-02, 2021-03-02 and 2021-04-02, and DDD, leaving the membership effective 15 February after being bought on 2 February, is sold in full after the 1 March decision and not bought again
 Source: Cut 17 LDG-3083; Cut 17 decision (2).
 
-- LTB-0435, test-minimum-variance-proof.R: the article solves the constrained long-only minimum
-
-## LCL-0426 (review; maintainer)
-
-Before the matrix has a complete sample the article strategy returns the exact hold vector with insufficient_sample; a declared one-instrument minimum solves without the base-R diag scalar-dimension footgun; and the shown code does not catch optimizer errors and explicitly stops if the optimizer returns non-finite, materially negative or non-unit weights
-Source: Cut 19 LDG-3104; maintainer teaching amendment 2026-10-25.
-
-- LTB-0436, test-minimum-variance-proof.R: sample insufficiency holds and genuine optimizer errors are not swallowed
-
-## LCL-0427 (review; maintainer)
-
-The minimum-variance article teaches one identified return matrix, ledgr_passed_warmup(), ordinary R covariance and quadprog solving, ledgr_align_weights(), ledgr_target_rebalance() and a structured result with only insufficient_sample or rebalanced; the shown strategy has four visible choices, no ledgr_history_info() call, carry screen, kept-exclusion branch, manual ID plumbing, second estimator read or swallowed optimizer error; the rendered output and horizon routing remain current
-Source: Cut 19 LDG-3104; maintainer teaching amendment 2026-10-25.
-
-- LTB-0437, test-minimum-variance-proof.R: the article teaches one focused causal optimization path
+- LTB-0435, test-strategy-outputs.R: the minimum-variance article solves the long-only problem on month starts, holds an insufficient sample, excludes incomplete windows and sells a leaver (reference; contract-documentation-strategy-context)
 
 ## LCL-0428 (review; maintainer)
 
@@ -2410,13 +2325,6 @@ Runs stopped because a holding never had a mark, exceeded a refusing stale horiz
 Source: Cut 17 LDG-3090; moved from the minimum-variance proof during the 2026-10-25 teaching amendment.
 
 - LTB-0438, test-terminal-reporting.R: stopped valuation headlines replace ordinary mark headlines
-
-## LCL-0430 (review; maintainer)
-
-DDD leaves the point-in-time membership universe effective 15 February; after being bought on 2 February it is sold in full at the open after the 1 March solved decision and is not bought again
-Source: Cut 17 decision (19); Cut 19 LDG-3104; maintainer teaching amendment 2026-10-25.
-
-- LTB-0440, test-minimum-variance-proof.R: a held index leaver is sold on the next solved decision
 
 ## LCL-0441 (fast; maintainer)
 
@@ -2798,24 +2706,17 @@ Source: v0.2.3 Cut 6 LDG-3174; identity rule 5 current-only boundaries.
 
 ## LCL-0519 (fast; maintainer)
 
-Plain named scores select by count or fraction through a declared pool with byte-order tie breaking, missing/unknown exclusion and plain empty shapes; equal weighting returns strict plain named doubles without normalization
+Plain named scores select by count or fraction through a declared pool with byte-order tie breaking under any session collation, missing/unknown exclusion and plain empty shapes; a count beyond the scored names takes them all, an all-missing ranking is an empty selection whose equal weights rebalance to full-axis zero targets carrying the invest_fraction origin; equal weighting returns strict plain named doubles without normalization
 Source: v0.2.3 Cut 7 LDG-3182; strategy-authoring synthesis D4.
 
-- LTB-0529, test-strategy-authoring-ws16.R: plain selection and weights bind rank, pool and empty rules
+- LTB-0529, test-strategy-outputs.R: selection ranks plain scores by count or fraction within a pool, ties in C-locale order, and weights equally (reference; contract-strategy-outputs)
 
 ## LCL-0520 (fast; maintainer)
 
-The two ctx-first target verbs share one sizing path, return full-axis targets and bind explicit leaver precedence, contradictions, capital-base origins, once-only reservations and unavailable-price preservation
+The two ctx-first target verbs share one sizing path, return full-axis targets and bind explicit leaver precedence, contradictions, capital-base origins, once-only reservations and unavailable-price preservation; on a runtime context they read the aligned close plane to floor weight times equity over close for every axis ID, an empty rebalance is all zero, an unpriced member is skipped silently with evidence, and negative, overallocated or unknown-ID weights refuse
 Source: v0.2.3 Cut 7 LDG-3183; strategy-authoring synthesis D3 and final-review FR1.
 
-- LTB-0530, test-strategy-authoring-ws16.R: ctx-first target verbs share sizing and make book policy explicit
-
-## LCL-0521 (fast; maintainer)
-
-Experiment construction requires explicit investor opening and costs, admits an evidenced zero-cash book, refuses pre-attached schedules, discloses costs and every-pulse scheduling, and gives run and sweep the same authoritative mixed-cadence query service
-Source: v0.2.3 Cut 7 LDG-3184; strategy-authoring synthesis D6-D7.
-
-- LTB-0531, test-strategy-authoring-ws16.R: construction requires investor inputs and schedule queries are pure
+- LTB-0530, test-strategy-outputs.R: the ctx-first target verbs size full-axis targets once, with explicit leaver policy and unpriced members held (reference; contract-strategy-outputs)
 
 ## LCL-0522 (fast; maintainer)
 
@@ -2900,7 +2801,7 @@ Source: v0.2.3 Cut 7 LDG-3187; D8 boundary ownership.
 The maintained trailing-stop and Turtle ports preserve the frozen 58- and 741-fill outcomes, the Turtle fill-sequence digest and their typed declared-state grammar on the original fixture shape
 Source: v0.2.3 Cut 7 LDG-3188; frozen strategy-grammar semantic ports.
 
-- LTB-0543, test-strategy-ports-ws18.R: frozen strategy ports keep fills and declared state grammar
+- LTB-0543, test-availability-context.R: the trailing-stop and Turtle ports keep their recorded fills under the declared state grammar (reference; contract-availability-context-and-state)
 
 ## LCL-0534 (review; maintainer)
 
@@ -3960,4 +3861,235 @@ Exact long/short closes, over-closes including one ulp, and multiple live lots m
 Source: contracts.md#contract-execution-fills-and-lots.
 
 - LTB-0871, test-fold-accounting.R: exact closes, over-closes and multiple live lots match the pin's complete books (reference; contract-execution-fills-and-lots)
+
+## LCL-1900 (fast; maintainer)
+
+Fact constructors keep membership completeness per set, lifetime knowledge absent or assumed known-when-effective, and validation reports equal-precedence trading-status disagreement as a runtime conflict that a higher precedence resolves only over its own interval
+Source: contracts.md#contract-snapshot-point-in-time-facts.
+
+- LTB-1900, test-availability-facts.R: fact constructors keep completeness and knowledge, and validation reports status conflicts (reference; contract-snapshot-point-in-time-facts)
+
+## LCL-1901 (fast; maintainer)
+
+Trading-status supersession links facts of one source; two same-key statuses without supersession refuse as a structural conflict and a supersession naming no existing fact refuses
+Source: contracts.md#contract-snapshot-point-in-time-facts.
+
+- LTB-1901, test-availability-facts.R: trading-status supersession is source-local and names an existing fact (negative; contract-snapshot-point-in-time-facts)
+
+## LCL-1902 (fast; maintainer)
+
+Row-per-member and members list-column inputs normalize to identical set headers, member rows and fact hash; character(0) is an empty set, a partial set asserts members only, and mixed shapes, duplicate members or inconsistent completeness refuse
+Source: contracts.md#contract-snapshot-point-in-time-facts.
+
+- LTB-1902, test-availability-facts.R: row and list membership inputs normalize to the same canonical sets (invariant; contract-snapshot-point-in-time-facts)
+
+## LCL-1903 (fast; maintainer)
+
+Daily vendor labels map to the declared session close instants, the decision pulses and execution opportunities follow the declared calendar independently of observation presence, and a bar off the calendar is accepted as outside the expectation
+Source: contracts.md#contract-snapshot-point-in-time-facts.
+
+- LTB-1903, test-availability-facts.R: daily labels map to declared session closes and the expected clock keeps sessions without bars (reference; contract-snapshot-point-in-time-facts)
+
+## LCL-1904 (fast; maintainer)
+
+Fact validation is a dry run with no store: an invalid observation makes it unsealable unless quarantine is requested, an undeclared instrument makes it unsealable, and an invalid timestamp is classified for its own row only
+Source: contracts.md#contract-snapshot-point-in-time-facts.
+
+- LTB-1904, test-availability-facts.R: validation is a dry run that fails closed and classifies each invalid observation row (negative; contract-snapshot-point-in-time-facts)
+
+## LCL-1905 (fast; maintainer)
+
+Quarantine refuses without declared sessions and still refuses structural duplicates and an empty valid partition
+Source: contracts.md#contract-snapshot-point-in-time-facts.
+
+- LTB-1905, test-availability-facts.R: quarantine requires declared sessions and never hides duplicates or an empty valid partition (negative; contract-snapshot-point-in-time-facts)
+
+## LCL-1906 (fast; maintainer)
+
+Fact history returns every supplied assertion in its bounds while cutoff resolution answers each requested ID in order from evidence both effective and knowable at the cutoff, citing only that evidence, and default resolution lists current members only
+Source: contracts.md#contract-availability-fact-inspection.
+
+- LTB-1906, test-availability-fact-inspection.R: history is retrospective while cutoff resolution uses only knowable evidence (reference; contract-availability-fact-inspection)
+
+## LCL-1907 (fast; maintainer)
+
+Session history filters by civil date, session resolution asserts the session at an exact cutoff instant, and a Date cutoff, an instrument filter or an unknown venue refuses
+Source: contracts.md#contract-availability-fact-inspection.
+
+- LTB-1907, test-availability-fact-inspection.R: session history and resolution read civil dates and need an exact cutoff instant (reference; contract-availability-fact-inspection)
+
+## LCL-1908 (fast; maintainer)
+
+Inspection prints name the curated columns per family and operation, the full row count and the omitted columns without changing the result; session resolution shows a knowledge time derived only from the evidence its row cites, disclosed as not stored in $rows
+Source: contracts.md#contract-availability-fact-inspection.
+
+- LTB-1908, test-availability-fact-inspection.R: inspection prints curated columns without mutating results, deriving knowledge time from supporting evidence only (reference; contract-availability-fact-inspection)
+
+## LCL-1909 (fast; maintainer)
+
+Invalid inspection arguments (an unsupported family, empty instruments, a reversed range, a Date-only cutoff, a non-fact input) refuse with ledgr_facts_inspection_invalid_args
+Source: contracts.md#contract-availability-fact-inspection.
+
+- LTB-1909, test-availability-fact-inspection.R: invalid inspection argument combinations refuse with the typed inspection error (negative; contract-availability-fact-inspection)
+
+## LCL-1910 (review; maintainer)
+
+Snapshot inspection equals in-memory inspection, leaves the snapshot tables, the RNG state and the caller's connection unchanged, closes only connections it opened, refuses a tampered snapshot by hash and an unsealed one
+Source: contracts.md#contract-availability-fact-inspection.
+
+- LTB-1910, test-availability-fact-inspection.R: sealed snapshot inspection verifies its evidence, writes nothing and closes only its own connections (invariant; contract-availability-fact-inspection)
+
+## LCL-1911 (review; maintainer)
+
+The qlcal adapter materializes every civil date with complete overrides, leaves the qlcal global calendar unchanged, records hashed metadata without generation time or pointers, refuses invalid overrides and a non-calendar input, and its knowledge basis, hours, overrides and provider version each change the fact and snapshot hash while the plan discloses the generated schedule as assumption-backed
+Source: contracts.md#contract-availability-fact-inspection.
+
+- LTB-1911, test-availability-fact-inspection.R: the qlcal adapter materializes closures and complete overrides into hashed calendar metadata (reference; contract-availability-fact-inspection)
+
+## LCL-1912 (review; maintainer)
+
+A snapshot of materialized qlcal sessions reopens, inspects and runs in a fresh process without loading qlcal
+Source: contracts.md#contract-availability-fact-inspection.
+
+- LTB-1912, test-availability-fact-inspection.R: materialized qlcal sessions reopen, inspect and run in a fresh process that never loads qlcal (negative; contract-availability-fact-inspection)
+
+## LCL-1913 (heavy_protocol; maintainer)
+
+Facts declaring sessions activate the declared-session clock while a fact-free snapshot stays dense with no availability or valuation policy in its config and corporate-action facts alone activate nothing; an omitted valuation policy is ledgr_valuation_stale(5, freeze) with the config identity of declaring it and is marked default in the plan, the valuation summary, summary() and print(), while a declared horizon is not; assumed knowledge clocks are disclosed as assumption-backed; spot_fifo refuses an active experiment
+Source: contracts.md#contract-availability-activation-and-calendar.
+
+- LTB-1913, test-availability-activation.R: facts activate the declared-session clock with a disclosed default horizon, and nothing else does (reference; contract-availability-activation-and-calendar)
+
+## LCL-1914 (review; maintainer)
+
+A character-vector universe stays a fixed basket, whose context members are the basket, even when the snapshot declares membership facts
+Source: contracts.md#contract-availability-units-and-universe.
+
+- LTB-1914, test-availability-activation.R: a character-vector universe stays a fixed basket when the snapshot declares membership facts (reference; contract-availability-units-and-universe)
+
+## LCL-1915 (heavy_protocol; maintainer)
+
+Active construction refuses without declared sessions and with a membership rule naming an undeclared universe
+Source: contracts.md#contract-availability-activation-and-calendar.
+
+- LTB-1915, test-availability-activation.R: active construction refuses without declared sessions or with an undeclared membership universe (negative; contract-availability-activation-and-calendar)
+
+## LCL-1916 (fast; maintainer)
+
+ISO run window bounds keep their time of day: the last session close on the end date is a pulse and a start bound after a session close excludes that session
+Source: contracts.md#contract-availability-activation-and-calendar.
+
+- LTB-1916, test-availability-activation.R: run window bounds keep their time of day, so the last session close stays a pulse (reference; contract-availability-activation-and-calendar)
+
+## LCL-1917 (fast; maintainer)
+
+ledgr_signal_return() returns a named signal of a registered return feature, keeping missing values, and refuses an unregistered lookback with ledgr_unknown_context_field
+Source: contracts.md#contract-strategy-outputs.
+
+- LTB-1917, test-strategy-outputs.R: ledgr_signal_return reads a registered return feature and refuses an unregistered lookback (reference; contract-strategy-outputs)
+
+## LCL-1918 (fast; maintainer)
+
+The helper value types construct with their class and print it, and refuse infinite or unnamed signals, missing selections or weights, and a target missing axis instruments
+Source: contracts.md#contract-strategy-outputs.
+
+- LTB-1918, test-strategy-outputs.R: the four helper value types validate their shape and print their class (negative; contract-strategy-outputs)
+
+## LCL-1919 (review; maintainer)
+
+ledgr_signal_strategy() maps a scalar LONG on one instrument and named LONG/FLAT codes to the configured quantities, accepted by the target validator, and its targets run through the backtest path to fills of the long quantity
+Source: contracts.md#contract-strategy-supported-surface.
+
+- LTB-1919, test-strategy-supported-surface.R: ledgr_signal_strategy maps scalar and named signals to target quantities, through the backtest path too (reference; contract-strategy-supported-surface)
+
+## LCL-1920 (fast; maintainer)
+
+ledgr_signal_strategy() refuses a scalar signal on several instruments and an unknown signal code with ledgr_invalid_strategy_result
+Source: contracts.md#contract-strategy-supported-surface.
+
+- LTB-1920, test-strategy-supported-surface.R: ledgr_signal_strategy refuses a scalar signal on several instruments and an unknown signal code (negative; contract-strategy-supported-surface)
+
+## LCL-1921 (review; maintainer)
+
+A strategy whose signature is not function(ctx, params), or params holding a function, refuses at construction
+Source: contracts.md#contract-strategy-supported-surface.
+
+- LTB-1921, test-strategy-supported-surface.R: a strategy with another signature, or params holding a function, refuses at construction (negative; contract-strategy-supported-surface)
+
+## LCL-1922 (fast; maintainer)
+
+A legacy list strategy object refuses with ledgr_invalid_experiment_strategy and the literal function(ctx, params) message
+Source: contracts.md#contract-strategy-supported-surface.
+
+- LTB-1922, test-strategy-supported-surface.R: a legacy strategy object refuses with the function(ctx, params) message instead of being stored (negative; contract-strategy-supported-surface)
+
+## LCL-1923 (heavy_protocol; maintainer)
+
+A strategy reading an alias its experiment does not declare refuses at run with ledgr_unknown_context_field naming the field
+Source: contracts.md#contract-context-pulse-data.
+
+- LTB-1923, test-strategy-supported-surface.R: the demo SMA crossover strategy refuses at run when its fast alias is undeclared (negative; contract-context-pulse-data)
+
+## LCL-1924 (review; maintainer)
+
+A run passes its params as the second argument, list() when omitted, and stores functional type, tier, capture method, source, source and params hashes, params JSON, package and R versions, and the run's creation time
+Source: contracts.md#contract-strategy-provenance.
+
+- LTB-1924, test-strategy-provenance.R: a run passes its params to function(ctx, params), list() by default, and stores the strategy's provenance (reference; contract-strategy-provenance)
+
+## LCL-1925 (heavy_protocol; maintainer)
+
+Changing params changes the params hash and changing source changes the source hash
+Source: contracts.md#contract-strategy-provenance.
+
+- LTB-1925, test-strategy-provenance.R: changing params changes the params hash and changing source changes the source hash (invariant; contract-strategy-provenance)
+
+## LCL-1926 (review; maintainer)
+
+Without trust ledgr_run_strategy() returns the stored source, params, tier and verified hash with no function, prints no source, carries a Tier 2 record's warning with and without trust, and returns unparsable source as text
+Source: contracts.md#contract-strategy-provenance.
+
+- LTB-1926, test-strategy-provenance.R: without trust ledgr_run_strategy returns the stored source and tier warnings without parsing or evaluating it (reference; contract-strategy-provenance)
+
+## LCL-1927 (review; maintainer)
+
+ledgr_run_strategy() refuses a stored source whose hash does not match, and a trusted source that cannot parse
+Source: contracts.md#contract-strategy-provenance.
+
+- LTB-1927, test-strategy-provenance.R: ledgr_run_strategy refuses a stored source whose hash does not match, and a trusted source that cannot parse (negative; contract-strategy-provenance)
+
+## LCL-1929 (fast; maintainer)
+
+Package calls outside the R distribution are Tier 2: qualified calls are namespace dependencies for workers, unqualified captured package functions are attach dependencies with a worker note
+Source: contracts.md#contract-strategy-reproducibility.
+
+- LTB-1929, test-strategy-reproducibility.R: package calls outside the R distribution are Tier 2, qualified ones loaded and unqualified ones attached on workers (reference; contract-strategy-reproducibility)
+
+## LCL-1930 (fast; maintainer)
+
+Resolved captured values, captured mutable environments and the ledgr_signal_strategy() wrapper are Tier 2 and allowed, with notes or a reason naming them
+Source: contracts.md#contract-strategy-reproducibility.
+
+- LTB-1930, test-strategy-reproducibility.R: resolved captured values, mutable environments and the signal wrapper are Tier 2 with a note naming them (reference; contract-strategy-reproducibility)
+
+## LCL-1931 (fast; maintainer)
+
+Unresolved user helpers, forbidden nondeterministic calls direct or through do.call(), RNG state mutation, global assignment and context attribute mutation are Tier 3, not allowed, with a reason naming the cause
+Source: contracts.md#contract-strategy-reproducibility.
+
+- LTB-1931, test-strategy-reproducibility.R: unresolved helpers, forbidden nondeterministic calls, RNG mutation, global assignment and context mutation are Tier 3 (negative; contract-strategy-reproducibility)
+
+## LCL-1932 (fast; maintainer)
+
+Ambient RNG draws are Tier 2, recorded as ambient RNG symbols with a note, not certified Tier 1
+Source: contracts.md#contract-strategy-reproducibility.
+
+- LTB-1932, test-strategy-reproducibility.R: ambient RNG draws are Tier 2 with a note, not certified Tier 1 (reference; contract-strategy-reproducibility)
+
+## LCL-1933 (heavy_protocol; maintainer)
+
+ledgr_run() refuses Tier 3 strategies with ledgr_strategy_preflight_error and ledgr_strategy_tier3, not a config nondeterminism error, before writing a run row or calling the strategy, with a message naming the cause and no force override
+Source: contracts.md#contract-execution-preflight.
+
+- LTB-1933, test-strategy-reproducibility.R: ledgr_run refuses Tier 3 strategies before writing a run row or calling the strategy, with no force override (negative; contract-execution-preflight)
 
