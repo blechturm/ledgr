@@ -601,3 +601,41 @@ ledgr_test_references$sizing_notice <- list(fixture = "three_daily",
     ledgr::ledgr_experiment(snapshot, strategy, opening = ledgr::ledgr_opening(cash = 5000),
       cost_model = ledgr::ledgr_cost_zero(), portfolio_state = list(k = 0L))
   })
+
+# --- Bundle N2 (persistence, config, public names) --------------------------
+
+# N2's one fixture: the identity fields of a hand-built current config, which
+# test-config-construction.R and test-execution-identity.R build as literals
+# without a store. ledgr_test_cost_config() is a cost model's hash and plan,
+# ledgr_test_timing_model() the next-open timing record, and
+# ledgr_test_current_config() adds identity rule 6 and the default history,
+# risk, corporate-action and strategy-state records to `config`.
+ledgr_test_cost_config <- function(cost_model = ledgr::ledgr_cost_zero()) {
+  list(
+    cost_model_hash = ledgr:::ledgr_cost_model_hash(cost_model),
+    cost_plan_json = ledgr:::ledgr_cost_plan_json(cost_model)
+  )
+}
+
+ledgr_test_timing_model <- function() {
+  timing <- ledgr::ledgr_timing_next_open()
+  list(
+    timing_schema_version = timing$timing_schema_version,
+    type_id = timing$type_id,
+    version = timing$version,
+    args = timing$args
+  )
+}
+
+ledgr_test_current_config <- function(config) {
+  config$identity_rule_version <- 6L
+  config$history <- ledgr:::ledgr_history_policy_identity(ledgr::ledgr_history_policy())
+  config$risk_chain <- ledgr:::ledgr_config_risk_identity()
+  config$corporate_actions <- ledgr:::ledgr_corporate_action_policy_identity(
+    ledgr::ledgr_corporate_actions_research()
+  )
+  config$strategy_state <- ledgr:::ledgr_strategy_state_identity(
+    ledgr:::ledgr_strategy_state_normalize(list(), list())
+  )
+  config
+}
