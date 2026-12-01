@@ -104,13 +104,6 @@ Source: contracts.md: Execution Contract.
 - LTB-0016, test-peer-benchmark-boundary.R: public sweep benchmark boundary is executable
 - LTB-0017, test-sweep-persistence-parity.R: retained series match inline-memory summary on compiled spot FIFO
 
-## LCL-0015 (review; maintainer)
-
-Rule-4 snapshot identity is independent of the accepted ts_utc input form
-Source: contracts.md: Snapshot Contract.
-
-- LTB-0018, test-snapshot-timestamp-branches.R: the checked-in bars fixture seals to its pinned snapshot hash
-
 ## LCL-0016 (review; maintainer)
 
 Flat-carrier FIFO transitions preserve opening, reversal, dust, and deep-lot arithmetic
@@ -161,34 +154,19 @@ Source: Execution Contract; equity-settlement synthesis section 3.7.
 
 - LTB-0026, test-execution-spec.R: accounting refuses every unhandled pulse event kind
 
-## LCL-0023 (fast; maintainer)
-
-Corporate-action facts validate independently and remain runtime-inert
-Source: Equity-settlement synthesis: sections 3.2 and 3.8.
-
-- LTB-0027, test-equity-corporate-action-facts.R: corporate-action facts validate each sealed field
-- LTB-0029, test-equity-corporate-action-facts.R: corporate-action facts do not activate availability
-
-## LCL-0024 (review; maintainer)
-
-A vendor-neutral fictional adapter produces the canonical sealed facts
-Source: Equity-settlement synthesis: section 3.8, gate case 1.
-
-- LTB-0030, test-equity-corporate-action-facts.R: a fictional adapter seals the canonical facts
-
 ## LCL-0025 (review; maintainer)
 
-Declared bar price basis prevents distribution double counting before execution
+Declared bar price basis prevents distribution double counting before execution. A declared split_adjusted basis appears in ledgr_experiment_plan(), the corporate-action summary and print() of the result; a dense snapshot without a basis runs unchanged (the LDG-3012 refusal of an undeclared basis was superseded by LDG-3013, see LCL-0230) An availability-aware experiment on a snapshot without a declared price basis runs on the split-adjusted share-unit model; the plan, the experiment print, the corporate-action summary and print() of the result label split_adjusted as an assumed default, a declared basis is labeled declared, and identity keeps the undeclared basis
 Source: Equity-settlement synthesis: section 4.
 
-- LTB-0031, test-equity-corporate-action-facts.R: experiment construction enforces the declared price basis
+- LTB-0031, test-snapshot-point-in-time-facts.R: experiment construction enforces the declared price basis (reference; contract-availability-units-and-universe)
 
 ## LCL-0026 (review; maintainer)
 
 Corporate-action fact persistence, current-store reopening, and snapshot identity
 Source: Equity-settlement synthesis: sections 3.2 and 3.6.
 
-- LTB-0028, test-equity-corporate-action-facts.R: corporate-action rows persist, seal, and move identity
+- LTB-0028, test-snapshot-identity.R: corporate-action rows persist, seal, and move identity (reference; contract-snapshot-identity-and-verification)
 
 ## LCL-0027 (fast; maintainer)
 
@@ -230,7 +208,7 @@ Source: Equity-settlement synthesis: section 3.8 quick path.
 Yahoo snapshot construction declares split-adjusted bars by default while retaining an explicit undeclared override
 Source: LDG-2812 focused close-review correction.
 
-- LTB-0038, test-snapshot-adapters.R: Yahoo snapshots declare their adjusted price basis
+- LTB-0038, test-snapshot-bar-validation.R: Yahoo snapshots preserve extracted bars and their declared price basis (reference; contract-availability-units-and-universe)
 
 ## LCL-0034 (fast; maintainer)
 
@@ -240,38 +218,6 @@ Source: LDG-2819 schema ceremony.
 - LTB-0039, test-schema.R: schema catalogue work is bounded per call
 - LTB-0040, test-schema.R: schema gate refuses damaged marker states
 - LTB-0041, test-schema.R: current creation keeps its structural boundary
-
-## LCL-0035 (fast; maintainer)
-
-Set-wise fact preparation preserves canonical identity, duplicate outcomes and constructor error precedence
-Source: Cut 6 Workstream 14, LDG-2821.
-
-- LTB-0042, test-fact-family-scaling.R: fact preparation preserves frozen identity
-- LTB-0043, test-fact-family-scaling.R: fact deduplication retains exact outcomes
-- LTB-0044, test-fact-family-scaling.R: constructors retain validation precedence
-
-## LCL-0036 (review; maintainer)
-
-Rule-4 identity remains byte-exact, insertion-order independent and derived from all current persisted fact tables
-Source: Cut 6 Workstream 14, LDG-2822.
-
-- LTB-0045, test-fact-family-scaling.R: rule-4 identity retains frozen hashes
-- LTB-0048, test-fact-family-scaling.R: every persisted fact table remains corruption-bound
-- LTB-0049, test-fact-family-scaling.R: physical fact-row order cannot move identity
-
-## LCL-0037 (review; maintainer)
-
-Rule-4 fact projection performs fixed column-and-table work rather than row-wise R preparation
-Source: Cut 6 Workstream 14, LDG-2822.
-
-- LTB-0046, test-fact-family-scaling.R: fact projection performs fixed encoding work
-
-## LCL-0038 (review; maintainer)
-
-The full snapshot adapter validates one fact bundle while standalone ingest and persistence boundaries still fail closed
-Source: Cut 6 Workstream 14, LDG-2822.
-
-- LTB-0047, test-fact-family-scaling.R: the full snapshot path asserts facts once
 
 ## LCL-0039 (fast; maintainer)
 
@@ -314,20 +260,6 @@ A memory candidate failing after DISPOSITION retains no result artifact and cann
 Source: Equity-settlement synthesis section 6 gate case 14; LDG-2816.
 
 - LTB-0055, test-corporate-action-recovery.R: memory failure discards disposition artifacts only for that candidate
-
-## LCL-0045 (review; maintainer)
-
-A fictional vendor adapter produces the canonical sealed fact shape
-Source: Equity-settlement synthesis section 6, gate case 1.
-
-- LTB-0030, test-equity-corporate-action-facts.R: a fictional adapter seals the canonical facts
-
-## LCL-0046 (review; maintainer)
-
-Dividend terms are normalized to the sealed parent-unit basis across a later split
-Source: Equity-settlement synthesis section 6, gate case 2.
-
-- LTB-0030, test-equity-corporate-action-facts.R: a fictional adapter seals the canonical facts
 
 ## LCL-0047 (review; maintainer)
 
@@ -534,21 +466,21 @@ Source: Cut 10 LDG-2836.
 Synthetic point-in-time inputs are deterministic, calendar-first and case-locatable
 Source: Cut 11 LDG-2839.
 
-- LTB-0076, test-sim-pit-inputs.R: PIT inputs are calendar-first and case-locatable
+- LTB-0076, test-snapshot-point-in-time-facts.R: PIT inputs are calendar-first and case-locatable (reference; contract-availability-fact-inspection)
 
 ## LCL-0077 (review; maintainer)
 
 Synthetic point-in-time inputs compose through the public snapshot workflow
 Source: Cut 11 LDG-2839.
 
-- LTB-0077, test-sim-pit-inputs.R: PIT inputs seal, reopen, and run publicly
+- LTB-0077, test-snapshot-point-in-time-facts.R: PIT inputs seal, reopen, and run publicly (reference; contract-availability-fact-inspection)
 
 ## LCL-0078 (review; maintainer)
 
 The committed point-in-time demo is reproducible and self-contained
 Source: Cut 11 LDG-2843.
 
-- LTB-0078, test-sim-pit-inputs.R: committed PIT inputs regenerate and compose
+- LTB-0078, test-snapshot-point-in-time-facts.R: committed PIT inputs regenerate and compose (reference; contract-availability-fact-inspection)
 
 ## LCL-0079 (review; maintainer)
 
@@ -718,7 +650,7 @@ Source: Cut 17 LDG-2876 correction.
 Feature-engine identity covers scalar windowing and normalization semantics
 Source: Cut 17 LDG-2876 feature-engine identity correction; Cut 15 LDG-3049 retires its cache consumer.
 
-- LTB-0105, test-fingerprint-stability.R: scalar helpers enter feature-engine identity
+- LTB-0105, test-json-durable-bytes.R: scalar helpers enter feature-engine identity (reference; contract-execution-identity)
 
 ## LCL-0106 (fast; maintainer)
 
@@ -767,7 +699,7 @@ Source: Cut 20 LDG-2890.
 Integer- and double-backed POSIXct bars and facts seal to one canonical snapshot identity
 Source: Cut 20 LDG-2891.
 
-- LTB-0113, test-snapshot-adapters.R: integer-backed POSIXct seals with canonical identity
+- LTB-0113, test-snapshot-bar-validation.R: integer-backed POSIXct seals with canonical identity (reference; contract-snapshot-bar-validation)
 
 ## LCL-0114 (fast; maintainer)
 
@@ -1008,40 +940,12 @@ Source: Cut 2 LDG-2944.
 
 - LTB-0147, test-availability-fact-scaling.R: membership rows are indexed once
 
-## LCL-0148 (review; maintainer)
-
-Vectorized session construction preserves sealed snapshot identity
-Source: Cut 2 LDG-2943.
-
-- LTB-0148, test-availability-fact-scaling.R: vector sessions preserve snapshot identity
-
-## LCL-0149 (fast; maintainer)
-
-Exact canonical bytes and identities for every registered fact-family clock shape
-Source: Cut 3 LDG-2946.
-
-- LTB-0149, test-fact-integrity-oracles.R: exact fact bytes and identities are frozen before optimization
-
 ## LCL-0150 (fast; maintainer)
 
 Constructed timestamp and non-timestamp fact corruption remains fail-closed
 Source: Cut 3 LDG-2946.
 
-- LTB-0150, test-fact-integrity-oracles.R: constructed fact corruption fails at the exact boundary
-
-## LCL-0151 (review; maintainer)
-
-Fresh and reopened sealed facts retain rule-4 identity and reject persisted timestamp corruption
-Source: Cut 3 LDG-2946.
-
-- LTB-0151, test-fact-integrity-persistence.R: fresh and reopened facts retain rule-4 identity and detect timestamp tampering
-
-## LCL-0152 (fast; maintainer)
-
-Canonical fact frames format each distinct non-missing timestamp exactly once
-Source: Cut 3 LDG-2948.
-
-- LTB-0152, test-fact-integrity-oracles.R: canonical fact clocks format each distinct instant once
+- LTB-0150, test-snapshot-point-in-time-facts.R: constructed fact corruption fails at the exact boundary (negative; contract-snapshot-point-in-time-facts)
 
 ## LCL-0153 (review; maintainer)
 
@@ -1471,119 +1375,32 @@ Source: Cut 12 LDG-2993, audit S2-001.
 - LTB-0217, test-corporate-action-cash.R: a resumed plan binds past entitlements like the fresh fold
 - LTB-0220, test-corporate-action-composition.R: composition binds each fact at the fold's boundary
 
-## LCL-0218 (fast; maintainer)
-
-An availability run whose invocation values no pulse finalizes through its equity prefix: a first-pulse stop stores no equity rows and opens, prints and reruns (the interrupted-and-resumed permutations are LCL-0243, review)
-Source: Cut 12 LDG-2994, audit S2-002.
-
-- LTB-0218, test-pit-consistency.R: a run that values no pulse keeps its prefix, opens and reruns
-
 ## LCL-0219 (fast; maintainer)
 
 Reconstruction of an INCOMPLETE availability run whose last fill executed after its last fully valued pulse succeeds and equals the stored equity; the later fill stays outside the rebuilt state
 Source: Cut 12 LDG-2995, audit S2-008.
 
-- LTB-0219, test-pit-consistency.R: an INCOMPLETE run with a fill after its achieved end reconstructs
-
-## LCL-0220 (fast; maintainer)
-
-No zero or negative open, high, low or close (after rounding to 8 digits) is stored: a fact-bearing ingest reports ohlc_non_positive and refuses or quarantines the row, the seal check refuses one written by any other path, and zero volume with positive prices seals and fills
-Source: Cut 12 LDG-2999, audit S2-010, cut decision 2.
-
-- LTB-0221, test-pit-consistency.R: ingest refuses non-positive prices and keeps zero volume
-- LTB-0222, test-snapshots-seal.R: seal refuses non-positive prices written by any path
+- LTB-0219, test-snapshot-open-and-trust.R: an INCOMPLETE run with a fill after its achieved end reconstructs (reference; contract-persistence-completion-evidence)
 
 ## LCL-0221 (fast; maintainer)
 
 ledgr_facts_sessions() refuses an open session whose open or close instant falls off its session_date in the venue zone, and two open sessions sharing an open or close instant, each with its own class
 Source: Cut 12 LDG-3000, audit M2.
 
-- LTB-0223, test-pit-consistency.R: session instants must fall on their date and stay distinct
-
-## LCL-0222 (fast; maintainer)
-
-An availability-aware run, sweep and walk-forward refuse with ledgr_sessions_incomplete when the declared calendar ends before the last sealed bar of the request; a run refuses when the calendar starts after the first; on New York bars starting a day before the calendar the full run and a bare window over the uncovered day refuse; a covered window runs (the variants on further entry points and calendars are LCL-0238, review)
-Source: Cut 12 LDG-2998, audit S2-005.
-
-- LTB-0224, test-pit-consistency.R: a calendar that does not cover the requested range refuses
-
-## LCL-0223 (fast; maintainer)
-
-A declared split_adjusted basis appears in ledgr_experiment_plan(), the corporate-action summary and print() of the result; a dense snapshot without a basis runs unchanged (the LDG-3012 refusal of an undeclared basis was superseded by LDG-3013, see LCL-0230)
-Source: Cut 12 LDG-3012, audit Stage 3 G-009, cut decision 8.
-
-- LTB-0225, test-pit-consistency.R: availability-aware experiments disclose their price basis
-
-## LCL-0224 (fast; maintainer)
-
-A valid bar on no declared open-session close is sealed, never a pulse of an availability-aware run, recorded in the quarantine table under off_session_bar with disposition sealed_not_a_pulse, counted by ledgr_snapshot_info() (0 when absent) and reported by summary() of an availability-aware run; the record is outside the hash and the quarantine acknowledgement, and its rows are serialized in one NDJSON write that keeps latin1 and infinite values (end-to-end quarantine and latin1/Inf snapshots are LCL-0245, review)
-Source: Cut 12 LDG-3011, audit Stage 3 G-008, cut decision 10.
-
-- LTB-0226, test-pit-consistency.R: an off-session bar is sealed, recorded and reported, never a pulse
-
-## LCL-0225 (fast; maintainer)
-
-A held complete corporate-action fact ledgr does not model (an unknown subtype, or an acquisition in a dense run or dense sweep) is counted in unsupported_facts with fidelity unsupported under the research preset and refused under the strict preset; an unheld one is not reported
-Source: Cut 12 LDG-2996, audit S2-003 D1 and M1, cut decision 5.
-
-- LTB-0227, test-pit-consistency.R: a held corporate action ledgr does not model is reported or refused
-
-## LCL-0226 (fast; maintainer)
-
-A corporate-action cash or quantity settlement refused by policy ends an availability run INCOMPLETE with its accepted prefix, the exact reason token, a stopped diagnostic and fidelity unsupported; the run opens and reruns unchanged; a dense run still raises the classed refusal
-Source: Cut 12 LDG-2997, audit S2-009, cut decision 1.
-
-- LTB-0228, test-pit-consistency.R: a declared corporate-action refusal stops the run typed
-- LTB-0227, test-pit-consistency.R: a held corporate action ledgr does not model is reported or refused
+- LTB-0223, test-snapshot-point-in-time-facts.R: session instants must fall on their date and stay distinct (reference; contract-snapshot-point-in-time-facts)
 
 ## LCL-0227 (fast; maintainer)
 
 ledgr_select_top() breaks ties by instrument ID in C-locale (radix) order under any session collation
 Source: Cut 12 LDG-3002, audit S2-013.
 
-- LTB-0229, test-pit-consistency.R: top-n ties break in C-locale order under any collation
-
-## LCL-0228 (fast; maintainer)
-
-ledgr_compute_metrics() withholds annualized return, volatility and Sharpe ratio for a run whose achieved window is shorter than requested, as summary() does, and keeps them for complete performance
-Source: Cut 12 LDG-3003, audit S2-014, cut decision 3.
-
-- LTB-0230, test-pit-consistency.R: ledgr_compute_metrics() withholds annualized figures for incomplete performance
-
-## LCL-0230 (fast; maintainer)
-
-An availability-aware experiment on a snapshot without a declared price basis runs on the split-adjusted share-unit model; the plan, the experiment print, the corporate-action summary and print() of the result label split_adjusted as an assumed default, a declared basis is labeled declared, and identity keeps the undeclared basis
-Source: Cut 12 LDG-3013, amended cut decision 8.
-
-- LTB-0232, test-pit-consistency.R: an undeclared price basis runs as a disclosed split_adjusted default
-
-## LCL-0231 (fast; maintainer)
-
-ledgr_valuation_stale() defaults to max_sessions = 5; an availability-aware experiment without a valuation policy runs under ledgr_valuation_stale() with the same config identity as declaring it; the plan, the valuation summary, summary() and print() mark a horizon of 5 as the default (a declared horizon and the dense default are LCL-0244, review)
-Source: Cut 12 LDG-3014.
-
-- LTB-0233, test-pit-consistency.R: availability-aware experiments default to a disclosed 5-session horizon
-
-## LCL-0232 (fast; maintainer)
-
-Results of an availability-aware run name the universe kind (membership rule or fixed basket, noting membership facts a fixed basket does not apply) and the applied assumption-backed fact families in ledgr_valuation_summary(), print() and summary(); an evidenced run shows no assumption label (two universes of different knowledge in one snapshot are LCL-0241, review)
-Source: Cut 12 LDG-3010, audit Stage 3 G-007, cut decision 9.
-
-- LTB-0234, test-pit-consistency.R: results name the universe kind and the assumption-backed fact families
-
-## LCL-0233 (fast; maintainer)
-
-ledgr_promote() records the candidate's and the promoting run's identities, warns with ledgr_promote_identity_mismatch naming the differing identity for a strategy and a feature-set variant, stays silent for the same experiment, and refuses a non-current promotion record (the universe, valuation, corporate-action and opening variants are LCL-0240, review)
-Source: Cut 12 LDG-3005, audit S2-006, cut decision 4.
-
-- LTB-0235, test-pit-consistency.R: promotion records both identities and warns on a mismatch
+- LTB-0229, test-json-durable-bytes.R: top-n ties break in C-locale order under any collation (reference; contract-strategy-outputs)
 
 ## LCL-0234 (fast; maintainer)
 
 Run identity requires the current identity_rule_version (6 after Cut 28), causal-history identity and the sealed snapshot hash: identical content under two snapshot IDs gives equal config hashes, different content under one reused ID does not, and missing current identity fields refuse; a run records the clamped scoring start (walk-forward session identity is LCL-0242, review)
 Source: Cut 12 LDG-3004, audit S2-015 and S2-016, cut decision 7.
 
-- LTB-0236, test-pit-consistency.R: run and session identity bind snapshot content under identity rule 6
 - LTB-0264, test-current-only-records.R: stored record readers are current-only
 
 ## LCL-0235 (review; maintainer)
@@ -1661,14 +1478,7 @@ Source: Cut 14 LDG-3029; pre-CRAN legacy-removal synthesis.
 Canonical identity JSON and config hashes are byte-identical across process locales.
 Source: Cut 14 LDG-3036; maintainer follow-up of 2026-10-14.
 
-- LTB-0266, test-identity-locale.R: identity JSON is locale-independent across processes
-
-## LCL-0238 (review; maintainer)
-
-A calendar starting after the first sealed bar also refuses on sweep and walk-forward and leaves a covered window running; on New York calendars an opening dated on or before the first session runs with run and sweep agreeing, and a request from the calendar's first civil day runs when bars start a day earlier
-Source: Cut 12 LDG-2998, audit S2-005; split by LDG-3015.
-
-- LTB-0240, test-pit-consistency.R: calendar coverage holds on every entry point and on New York calendars
+- LTB-0266, test-json-durable-bytes.R: identity JSON is locale-independent across processes (invariant; contract-json-durable-bytes)
 
 ## LCL-0239 (review; maintainer)
 
@@ -1677,110 +1487,61 @@ Source: Cut 23 LDG-2915; split by LDG-3015.
 
 - LTB-0241, test-connection-lifecycle.R: composite and interactive calls open the store once per read or commit and leave none open
 
-## LCL-0240 (review; maintainer)
-
-ledgr_promote() warns naming exactly the differing identity for a universe, a valuation-policy, a corporate-action-policy and an opening variant
-Source: Cut 12 LDG-3005; split by LDG-3015.
-
-- LTB-0242, test-pit-consistency.R: promotion warns on each policy, universe and opening identity
-
-## LCL-0241 (review; maintainer)
-
-A membership rule rests only on its own universe: an assumed second universe in the same snapshot does not label an evidenced one, and its own rule run is labeled
-Source: Cut 12 LDG-3010 review F1; split by LDG-3015.
-
-- LTB-0243, test-pit-consistency.R: a membership rule rests only on its own universe's assumptions
-
-## LCL-0242 (review; maintainer)
-
-A walk-forward session records the current identity rule (6 after Cut 28) in its meta and rerunning identical arguments reuses the same current session
-Source: Cut 12 LDG-3004; split by LDG-3015.
-
-- LTB-0244, test-pit-consistency.R: walk-forward sessions use current content identity
-
 ## LCL-0243 (review; maintainer)
 
 A run interrupted before the pulse that stops it, and one interrupted at its last pulse, restart to the equity, completion, ledger and diagnostics of the uninterrupted run
 Source: Cut 12 LDG-2994, audit S2-002; split by LDG-3015.
 
-- LTB-0245, test-pit-consistency.R: interrupted availability runs restart to what the uninterrupted run stores
+- LTB-0245, test-snapshot-open-and-trust.R: interrupted availability runs restart to what the uninterrupted run stores (reference; contract-persistence-completion-evidence)
 
 ## LCL-0244 (review; maintainer)
 
 A declared horizon other than 5 carries no default marker on summary() or print(), and a snapshot without availability facts stays dense with no valuation policy in its config
 Source: Cut 12 LDG-3014; split by LDG-3015.
 
-- LTB-0246, test-pit-consistency.R: a declared horizon carries no default marker and the default never activates availability
-
-## LCL-0245 (review; maintainer)
-
-Under quarantine an off-session record sits beside a quarantined row and the acknowledgement counts only the quarantined one; sealed records keep latin1 text as UTF-8 and infinite extra values as strings, both as canonical JSON
-Source: Cut 12 LDG-3011; split by LDG-3015.
-
-- LTB-0247, test-pit-consistency.R: off-session records sit beside quarantine and keep latin1 and infinite values
-
-## LCL-0246 (fast; maintainer)
-
-ledgr_snapshot_availability_read() finds the existing availability tables with one catalogue query per call and returns the same frames as per-table reads, including empty frames for missing tables
-Source: Cut 12 LDG-3017.
-
-- LTB-0248, test-fact-family-scaling.R: availability tables are found with one catalogue read per call
+- LTB-0246, test-snapshot-point-in-time-facts.R: a declared horizon carries no default marker and the default never activates availability (reference; contract-availability-disclosure)
 
 ## LCL-0247 (review; maintainer)
 
-The production rule-4 encoder reproduces the accepted conformance corpus across insertion order, fetch sizes, threads, block boundaries, Unicode, timestamps, numeric edges, populated Sydney and New York civil-time facts, ignored quarantine columns, mutations and hostile order
+The production rule-4 encoder reproduces the accepted conformance corpus across insertion order, fetch sizes, threads, block boundaries, Unicode, timestamps, numeric edges, populated Sydney and New York civil-time facts, ignored quarantine columns, mutations and hostile order. Rule-4 identity remains byte-exact, insertion-order independent and derived from all current persisted fact tables Rule-4 snapshot identity is independent of the accepted ts_utc input form Vectorized session construction preserves sealed snapshot identity
 Source: Cut 13 LDG-3019; rfc_snapshot_verification_policy_v0_2_2_synthesis.md.
 
-- LTB-0249, test-snapshot-hash-rule4.R: production rule 4 matches the registered corpus
+- LTB-0249, test-snapshot-identity.R: production rule 4 matches the registered corpus (reference; contract-snapshot-identity-and-verification)
 
 ## LCL-0248 (review; maintainer)
 
 Every content-reading surface refuses a current-store snapshot whose row carries a missing, old or unknown hash rule instead of executing or rebuilding it
 Source: Cut 13 LDG-3019; rfc_snapshot_verification_policy_v0_2_2_synthesis.md.
 
-- LTB-0250, test-snapshot-hash-deduplication.R: every content reader refuses a non-current hash rule
-
-## LCL-0249 (review; maintainer)
-
-Rule-4 retrieval retains one fixed 10,000-row logical block, stays independent of diagnostic fetch size and asserts canonical source order in R
-Source: Cut 13 LDG-3019; rfc_snapshot_verification_policy_v0_2_2_synthesis.md.
-
-- LTB-0251, test-snapshot-hash-deduplication.R: rule-4 blocks are fixed and order checked
+- LTB-0250, test-snapshot-identity.R: every content reader refuses a non-current hash rule (negative; contract-snapshot-identity-and-verification)
 
 ## LCL-0250 (fast; maintainer)
 
 A complete current-rule proof is keyed by stable snapshot store, snapshot id, stored root and rule in one PID-bound private set; seal and a matching recomputation populate it, explicit validation recomputes, another locator reuses it, process-generation change clears it, in-memory stores never enter it, and snapshot info reports the current-process state
 Source: Cut 13 LDG-3020; rfc_snapshot_verification_policy_v0_2_2_synthesis.md.
 
-- LTB-0252, test-snapshot-verification-reuse.R: complete verification is PID-bound and truthful
+- LTB-0252, test-snapshot-identity.R: complete verification is PID-bound and truthful (reference; contract-snapshot-identity-and-verification)
 
 ## LCL-0251 (fast; maintainer)
 
 A failed complete hash or status check removes every proof for the matching store and snapshot, preserves the corruption or status condition, and cannot reactivate an older stored-root proof after the marker is restored
 Source: Cut 13 LDG-3020; rfc_snapshot_verification_policy_v0_2_2_synthesis.md.
 
-- LTB-0253, test-snapshot-verification-reuse.R: failure removes every stale proof for a snapshot
+- LTB-0253, test-snapshot-identity.R: failure removes every stale proof for a snapshot (negative; contract-snapshot-identity-and-verification)
 
 ## LCL-0252 (review; maintainer)
 
-A fresh-process-equivalent run, INCOMPLETE run reopen, three-candidate sweep, walk-forward call, fact inspection and derived-state reconstruction each perform one complete snapshot verification, with no verification per candidate or fold; split-mode run, reconstruction and result-reader guards key only the snapshot store
+A fresh-process-equivalent run, INCOMPLETE run reopen, three-candidate sweep, walk-forward call, fact inspection and derived-state reconstruction each perform one complete snapshot verification, with no verification per candidate or fold; split-mode run, reconstruction and result-reader guards key only the snapshot store. One opened durable run handle validates one unchanged persisted diagnostic coverage/summary and store-file state at most once across every exported result table, point/history explanation, print, summary, metrics, valuation, completion and corporate-action reporting; direct internal reads, in-memory stores and explicit transactions remain cold, while changed or checkpointed state and a fresh or split-store handle still validate and refuse corrupt compact evidence
 Source: Cut 13 LDG-3020; rfc_snapshot_verification_policy_v0_2_2_synthesis.md.
 
-- LTB-0254, test-snapshot-verification-reuse.R: outer execution and reader calls verify once
-
-## LCL-0253 (fast; maintainer)
-
-Every R source file that names a snapshot content table is classified as metadata-only, durable-result-only, snapshot-dependent, verifier, writer or schema plumbing; public surfaces that now reach those tables only through the common prepared substrate are owned by their route tests rather than represented as direct table readers
-Source: Cut 13 LDG-3020; rfc_snapshot_verification_policy_v0_2_2_synthesis.md.
-
-- LTB-0255, test-snapshot-verification-reuse.R: every snapshot-table source file is classified
+- LTB-0254, test-snapshot-identity.R: outer execution and reader calls verify once (reference; contract-snapshot-identity-and-verification)
 
 ## LCL-0254 (review; maintainer)
 
 A serialized snapshot handle, experiment and result carry no reusable verification proof into a fresh worker; the worker starts cold and becomes warm only after its own complete verification
 Source: Cut 13 LDG-3020; rfc_snapshot_verification_policy_v0_2_2_synthesis.md.
 
-- LTB-0256, test-snapshot-verification-reuse.R: serialized research objects start cold in a fresh worker
+- LTB-0256, test-snapshot-identity.R: serialized research objects start cold in a fresh worker (reference; contract-snapshot-identity-and-verification)
 
 ## LCL-0255 (review; maintainer)
 
@@ -2185,70 +1946,56 @@ Source: Cut 16 decision (24); WS46 close review F3.
 Trading-status correction lineage gives exactly the literal supersession ancestry on randomized forests, refuses every closed chain, returns the trivial numbering without supersession, and is built once per family: once for a corrected family at construction or at civil resolution, never for a family without supersession
 Source: Cut 16 LDG-3073 (WS45 item 1); Cut 16 antipattern review finding 11.
 
-- LTB-0351, test-fact-pipeline-followups.R: correction lineage is built once per family and read by index
+- LTB-0351, test-snapshot-point-in-time-facts.R: Correction lineage matches the ancestry oracle and is constructed once per corrected family (reference; contract-snapshot-point-in-time-facts)
 
 ## LCL-0342 (review; maintainer)
 
 With supersession present, the tied-source conflict validator refuses exactly when two rows of one instrument, source and precedence assert different statuses over overlapping half-open intervals without either superseding the other
 Source: Cut 16 LDG-3073 (WS45 item 1); optimization coding style shape 6.
 
-- LTB-0352, test-fact-pipeline-followups.R: tied-source conflicts with corrections equal a pairwise ancestry oracle
-
-## LCL-0343 (review; maintainer)
-
-Civil resolution formats each declared session instant once and writes each session's venue, calendar, zone and instant evidence once, so no timestamp format or evidence write grows with fact rows, and the stored evidence bytes are unchanged
-Source: Cut 16 LDG-3073 (WS45 item 2); Cut 16 antipattern review finding 12.
-
-- LTB-0353, test-fact-pipeline-followups.R: civil resolution formats and encodes each session once
+- LTB-0352, test-snapshot-point-in-time-facts.R: tied-source conflicts with corrections equal a pairwise ancestry oracle (reference; contract-snapshot-point-in-time-facts)
 
 ## LCL-0344 (review; maintainer)
 
 A fact family edited after construction is refused identically whether or not the bundle holds civil evidence: an edited exact family is refused by bundle validation with or without a civil family beside it, an edited family awaiting civil resolution is refused when bundled, and an edited sessions family is refused before a Date family resolves against it (close review 45 F2)
 Source: Cut 16 LDG-3073 (WS45 item 3); Cut 16 antipattern review finding 13.
 
-- LTB-0354, test-fact-pipeline-followups.R: an edited family is refused whatever else the bundle holds
+- LTB-0354, test-snapshot-point-in-time-facts.R: an edited family is refused whatever else the bundle holds (negative; contract-snapshot-point-in-time-facts)
 
 ## LCL-0345 (review; maintainer)
 
 Mixed Date and POSIXct clocks are validated on resolved instants: a Date entitlement whose session close follows a same-day POSIXct effective time refuses (the former false accept), a POSIXct entitlement before a same-day Date effective close is accepted (the former false refusal), and a Date interval end resolves to its session open before it is compared with a POSIXct start
 Source: Cut 16 LDG-3073 (WS45 item 4); Cut 16 antipattern review finding 15.
 
-- LTB-0355, test-fact-pipeline-followups.R: mixed Date and POSIXct clocks are validated on resolved instants
+- LTB-0355, test-snapshot-point-in-time-facts.R: mixed Date and POSIXct clocks are validated on resolved instants (reference; contract-snapshot-point-in-time-facts)
 
 ## LCL-0346 (review; maintainer)
 
 One known-when-effective rule: a corporate-action row with an event clock and no knowledge clock is known when its event (effective, else entitlement) becomes effective; a Date event is known at its declared session open and stays effective at its close; a POSIXct event is known at its instant; a supplied knowledge time is never replaced; the sealed row keeps those instants and a run posts the cash on the entitlement session without a late arrival
 Source: Cut 16 LDG-3073 (WS45 item 5); Cut 16 decisions (11), (12) and (27).
 
-- LTB-0356, test-fact-pipeline-followups.R: one known-when-effective rule follows decisions 11 and 27
+- LTB-0356, test-snapshot-point-in-time-facts.R: one known-when-effective rule follows decisions 11 and 27 (reference; contract-snapshot-point-in-time-facts)
 
 ## LCL-0347 (review; maintainer)
 
-A complete cash_acquisition, stock_acquisition, mixed_acquisition or spin_off row with an effective clock and no entitlement clock refuses with ledgr_corporate_action_entitlement_missing at the pulse it would act on, carrying its fact, instrument, subtype, effective and knowledge clocks, in a single availability run, in the carried walk-forward chain (including a row effective in one window and known in the next) and in a dense run, and posts no disposition
+A complete cash_acquisition, stock_acquisition, mixed_acquisition or spin_off row with an effective clock and no entitlement clock refuses with ledgr_corporate_action_entitlement_missing at the pulse it would act on, carrying its fact, instrument, subtype, effective and knowledge clocks, in a single availability run, in the carried walk-forward chain (including a row effective in one window and known in the next) and in a dense run, and posts no disposition. A complete ordinary_cash_dividend row with an effective clock and no entitlement clock refuses with ledgr_corporate_action_entitlement_missing in a single availability run, in the carried walk-forward chain when its effective and knowledge clocks fall in different windows, and in a dense run
 Source: Cut 16 LDG-3073; Cut 16 decision (28).
 
-- LTB-0357, test-fact-pipeline-followups.R: an effective-only disposition or quantity effect refuses (decision 28)
+- LTB-0357, test-snapshot-point-in-time-facts.R: An effective event without entitlement refuses before it can post (negative; contract-snapshot-point-in-time-facts)
 
 ## LCL-0348 (review; maintainer)
 
 Under knowledge = assume_effective, membership intervals, membership snapshots, trading status and lifetime keep a supplied POSIXct knowledge time beside a Date effective time, with no knowledge civil label, and fill only a missing knowledge time from the effective time, which then resolves to the effective session's open
 Source: Cut 16 LDG-3073; Cut 16 decision (32).
 
-- LTB-0358, test-fact-pipeline-followups.R: assume_effective fills only missing knowledge times (decision 32)
-
-## LCL-0349 (review; maintainer)
-
-A complete ordinary_cash_dividend row with an effective clock and no entitlement clock refuses with ledgr_corporate_action_entitlement_missing in a single availability run, in the carried walk-forward chain when its effective and knowledge clocks fall in different windows, and in a dense run
-Source: Cut 16 LDG-3073; Cut 16 decisions (33) and (35).
-
-- LTB-0359, test-fact-pipeline-followups.R: an effective-only cash dividend refuses in every mode (decisions 33, 35)
+- LTB-0358, test-snapshot-point-in-time-facts.R: Assumed effective knowledge fills only missing knowledge times (reference; contract-snapshot-point-in-time-facts)
 
 ## LCL-0350 (review; maintainer)
 
 Membership-snapshot headers are ordered by resolved effective and knowledge times after civil resolution: a set with an assumed POSIXct knowledge time precedes a set whose Date knowledge resolves to the later session open, whatever the input order
 Source: Cut 16 LDG-3073 item 4; Cut 16 decision (34); close review 45 F1.
 
-- LTB-0360, test-fact-pipeline-followups.R: snapshot headers follow resolved knowledge times (decision 34)
+- LTB-0360, test-snapshot-point-in-time-facts.R: Snapshot headers follow resolved knowledge times (reference; contract-snapshot-point-in-time-facts)
 
 ## LCL-0361 (review; maintainer)
 
@@ -3002,8 +2749,6 @@ Source: v0.2.3 Cut 11 LDG-3207; WS25 close-review correction.
 One opened durable run handle validates one unchanged persisted diagnostic coverage/summary and store-file state at most once across every exported result table, point/history explanation, print, summary, metrics, valuation, completion and corporate-action reporting; direct internal reads, in-memory stores and explicit transactions remain cold, while changed or checkpointed state and a fresh or split-store handle still validate and refuse corrupt compact evidence
 Source: v0.2.3 Cut 11 LDG-3209; private-gate reader correction.
 
-- LTB-0561, test-diagnostic-decoder.R: public readers validate one stored diagnostic state once
-- LTB-0562, test-diagnostic-decoder.R: availability readers share one exact handle proof
 - LTB-0563, test-diagnostic-decoder.R: diagnostic query preserves caller memory setting
 - LTB-0564, test-runner-snapshots.R: runner validates split run and snapshot stores once
 - LTB-0565, test-diagnostic-decoder.R: every diagnostic query maps real DuckDB exhaustion
@@ -3013,7 +2758,7 @@ Source: v0.2.3 Cut 11 LDG-3209; private-gate reader correction.
 ledgr_utc() parses a character vector in whole-vector passes with the values and refusals of parsing each element alone: the four accepted forms, the same canonical UTC instant, ledgr_invalid_timestamp with the one invalid-timestamp message wherever an invalid element sits, unnamed output with tzone UTC, and an empty UTC POSIXct for empty input
 Source: ?ledgr_utc (its documented accepted forms); macro_plan.md WS12 ledgr_utc() vectorisation chore; v0.2.3 Cut 25 decision 2 (LDG-3268).
 
-- LTB-0566, test-timestamp.R: ledgr_utc parses character vectors exactly as one value at a time
+- LTB-0566, test-snapshot-bar-validation.R: Vector UTC parsing matches the recorded scalar values and refusals (reference; contract-snapshot-bar-validation)
 
 ## LCL-0549 (review; maintainer)
 
@@ -3960,4 +3705,333 @@ Exact long/short closes, over-closes including one ulp, and multiple live lots m
 Source: contracts.md#contract-execution-fills-and-lots.
 
 - LTB-0871, test-fold-accounting.R: exact closes, over-closes and multiple live lots match the pin's complete books (reference; contract-execution-fills-and-lots)
+
+## LCL-1400 (review; maintainer)
+
+restart replaces attempt output and matches a clean run
+Source: contracts.md#contract-persistence-completion-evidence.
+
+- LTB-1400, test-snapshot-open-and-trust.R: restart replaces attempt output and matches a clean run (invariant; contract-persistence-completion-evidence)
+
+## LCL-1401 (fast; maintainer)
+
+Canonical JSON preserves literal bytes, key order and reader shapes
+Source: contracts.md#contract-json-durable-bytes.
+
+- LTB-1401, test-json-durable-bytes.R: Canonical JSON preserves literal bytes, key order and reader shapes (reference; contract-json-durable-bytes)
+
+## LCL-1402 (review; maintainer)
+
+the reader rejects a bad path and a non-UTF-8 encoding
+Source: contracts.md#contract-snapshot-bar-validation.
+
+- LTB-1402, test-snapshot-bar-validation.R: the reader rejects a bad path and a non-UTF-8 encoding (reference; contract-snapshot-bar-validation)
+
+## LCL-1403 (review; maintainer)
+
+every persisted instrument text column keeps an all-numeric value verbatim
+Source: contracts.md#contract-snapshot-bar-validation.
+
+- LTB-1403, test-snapshot-bar-validation.R: every persisted instrument text column keeps an all-numeric value verbatim (reference; contract-snapshot-bar-validation)
+
+## LCL-1404 (review; maintainer)
+
+an empty field is missing and a literal NA is text
+Source: contracts.md#contract-snapshot-bar-validation.
+
+- LTB-1404, test-snapshot-bar-validation.R: an empty field is missing and a literal NA is text (reference; contract-snapshot-bar-validation)
+
+## LCL-1405 (review; maintainer)
+
+each malformed file fails with its recorded class and message
+Source: contracts.md#contract-snapshot-bar-validation.
+
+- LTB-1405, test-snapshot-bar-validation.R: each malformed file fails with its recorded class and message (reference; contract-snapshot-bar-validation)
+
+## LCL-1406 (review; maintainer)
+
+a malformed numeric past the type sample still fails, at the reader
+Source: contracts.md#contract-snapshot-bar-validation.
+
+- LTB-1406, test-snapshot-bar-validation.R: a malformed numeric past the type sample still fails, at the reader (reference; contract-snapshot-bar-validation)
+
+## LCL-1407 (review; maintainer)
+
+a quarantined row's extra columns do not reach the snapshot hash
+Source: contracts.md#contract-snapshot-bar-validation.
+
+- LTB-1407, test-snapshot-bar-validation.R: a quarantined row's extra columns do not reach the snapshot hash (reference; contract-snapshot-bar-validation)
+
+## LCL-1408 (review; maintainer)
+
+a quarantined row's saved copy must be an object with the bar keys
+Source: contracts.md#contract-snapshot-bar-validation.
+
+- LTB-1408, test-snapshot-bar-validation.R: a quarantined row's saved copy must be an object with the bar keys (reference; contract-snapshot-bar-validation)
+
+## LCL-1409 (fast; maintainer)
+
+Synthetic bars are deterministic, schema compatible and argument checked
+Source: contracts.md#contract-snapshot-bar-validation.
+
+- LTB-1409, test-snapshot-bar-validation.R: Synthetic bars are deterministic, schema compatible and argument checked (invariant; contract-snapshot-bar-validation)
+
+## LCL-1410 (fast; maintainer)
+
+corporate-action facts validate each sealed field
+Source: contracts.md#contract-snapshot-point-in-time-facts.
+
+- LTB-0027, test-snapshot-point-in-time-facts.R: corporate-action facts validate each sealed field (reference; contract-snapshot-point-in-time-facts)
+
+## LCL-1411 (fast; maintainer)
+
+Fact preparation preserves the frozen family bytes, identities and bundle hashes. Exact canonical bytes and identities for every registered fact-family clock shape
+Source: contracts.md#contract-snapshot-point-in-time-facts.
+
+- LTB-0042, test-snapshot-point-in-time-facts.R: Fact preparation preserves the frozen family bytes, identities and bundle hashes (reference; contract-snapshot-point-in-time-facts)
+
+## LCL-1412 (fast; maintainer)
+
+fact deduplication retains exact outcomes
+Source: contracts.md#contract-snapshot-point-in-time-facts.
+
+- LTB-0043, test-snapshot-point-in-time-facts.R: fact deduplication retains exact outcomes (negative; contract-snapshot-point-in-time-facts)
+
+## LCL-1413 (fast; maintainer)
+
+constructors retain validation precedence
+Source: contracts.md#contract-snapshot-point-in-time-facts.
+
+- LTB-0044, test-snapshot-point-in-time-facts.R: constructors retain validation precedence (negative; contract-snapshot-point-in-time-facts)
+
+## LCL-1414 (review; maintainer)
+
+every persisted fact table remains corruption-bound. Fresh and reopened sealed facts retain rule-4 identity and reject persisted timestamp corruption
+Source: contracts.md#contract-snapshot-identity-and-verification.
+
+- LTB-0048, test-snapshot-identity.R: every persisted fact table remains corruption-bound (reference; contract-snapshot-identity-and-verification)
+
+## LCL-1415 (fast; maintainer)
+
+core indicator fingerprints remain stable
+Source: contracts.md#contract-execution-identity.
+
+- LTB-1410, test-json-durable-bytes.R: core indicator fingerprints remain stable (reference; contract-execution-identity)
+
+## LCL-1416 (review; maintainer)
+
+TTR indicator fingerprints remain stable by TTR version
+Source: contracts.md#contract-execution-identity.
+
+- LTB-1411, test-json-durable-bytes.R: TTR indicator fingerprints remain stable by TTR version (reference; contract-execution-identity)
+
+## LCL-1417 (review; maintainer)
+
+Every entry point enforces calendar coverage and resolves New York opening dates. A calendar starting after the first sealed bar also refuses on sweep and walk-forward and leaves a covered window running; on New York calendars an opening dated on or before the first session runs with run and sweep agreeing, and a request from the calendar's first civil day runs when bars start a day earlier
+Source: contracts.md#contract-availability-activation-and-calendar.
+
+- LTB-0224, test-snapshot-point-in-time-facts.R: Every entry point enforces calendar coverage and resolves New York opening dates (reference; contract-availability-activation-and-calendar)
+
+## LCL-1418 (review; maintainer)
+
+an off-session bar is sealed, recorded and reported, never a pulse. Under quarantine an off-session record sits beside a quarantined row and the acknowledgement counts only the quarantined one; sealed records keep latin1 text as UTF-8 and infinite extra values as strings, both as canonical JSON
+Source: contracts.md#contract-snapshot-off-session-bars.
+
+- LTB-0226, test-snapshot-off-session-bars.R: an off-session bar is sealed, recorded and reported, never a pulse (reference; contract-snapshot-off-session-bars)
+
+## LCL-1419 (review; maintainer)
+
+results name the universe kind and the assumption-backed fact families. A membership rule rests only on its own universe: an assumed second universe in the same snapshot does not label an evidenced one, and its own rule run is labeled
+Source: contracts.md#contract-availability-disclosure.
+
+- LTB-0234, test-snapshot-point-in-time-facts.R: results name the universe kind and the assumption-backed fact families (reference; contract-availability-disclosure)
+
+## LCL-1420 (review; maintainer)
+
+Promotion records every execution identity and warns on each mismatching field. ledgr_promote() warns naming exactly the differing identity for a universe, a valuation-policy, a corporate-action-policy and an opening variant
+Source: contracts.md#contract-promotion-commit.
+
+- LTB-0235, test-snapshot-identity.R: Promotion records every execution identity and warns on each mismatching field (reference; contract-promotion-commit)
+
+## LCL-1421 (review; maintainer)
+
+run and session identity bind snapshot content under identity rule 6. A walk-forward session records the current identity rule (6 after Cut 28) in its meta and rerunning identical arguments reuses the same current session
+Source: contracts.md#contract-execution-identity.
+
+- LTB-0236, test-snapshot-identity.R: run and session identity bind snapshot content under identity rule 6 (invariant; contract-execution-identity)
+
+## LCL-1422 (fast; maintainer)
+
+ledgr_snapshot_from_df rejects sub-second POSIXct bars
+Source: contracts.md#contract-snapshot-bar-validation.
+
+- LTB-1412, test-snapshot-bar-validation.R: ledgr_snapshot_from_df rejects sub-second POSIXct bars (negative; contract-snapshot-bar-validation)
+
+## LCL-1423 (review; maintainer)
+
+ledgr_snapshot_from_df allows custom snapshot IDs and warns on malformed generated-style IDs
+Source: contracts.md#contract-snapshot-open-and-trust.
+
+- LTB-1413, test-snapshot-open-and-trust.R: ledgr_snapshot_from_df allows custom snapshot IDs and warns on malformed generated-style IDs (reference; contract-snapshot-open-and-trust)
+
+## LCL-1424 (fast; maintainer)
+
+ledgr_snapshot_from_df requires chronological bars per instrument
+Source: contracts.md#contract-snapshot-bar-validation.
+
+- LTB-1414, test-snapshot-bar-validation.R: ledgr_snapshot_from_df requires chronological bars per instrument (negative; contract-snapshot-bar-validation)
+
+## LCL-1425 (review; maintainer)
+
+Direct construction infers metadata and runs without rehashing selector bars
+Source: contracts.md#contract-snapshot-open-and-trust.
+
+- LTB-1415, test-snapshot-open-and-trust.R: Direct construction infers metadata and runs without rehashing selector bars (reference; contract-snapshot-open-and-trust)
+
+## LCL-1426 (review; maintainer)
+
+bars CSV rounds OHLCV to 8 decimals
+Source: contracts.md#contract-snapshot-bar-validation.
+
+- LTB-1416, test-snapshot-bar-validation.R: bars CSV rounds OHLCV to 8 decimals (reference; contract-snapshot-bar-validation)
+
+## LCL-1427 (review; maintainer)
+
+a timestamp without a trailing Z is accepted and normalized
+Source: contracts.md#contract-snapshot-bar-validation.
+
+- LTB-1417, test-snapshot-bar-validation.R: a timestamp without a trailing Z is accepted and normalized (reference; contract-snapshot-bar-validation)
+
+## LCL-1428 (review; maintainer)
+
+UTF-8 BOM in bars CSV header is tolerated
+Source: contracts.md#contract-snapshot-bar-validation.
+
+- LTB-1418, test-snapshot-bar-validation.R: UTF-8 BOM in bars CSV header is tolerated (reference; contract-snapshot-bar-validation)
+
+## LCL-1429 (review; maintainer)
+
+the mixed-form fallback produces literal canonical timestamps
+Source: contracts.md#contract-snapshot-bar-validation.
+
+- LTB-1419, test-snapshot-bar-validation.R: the mixed-form fallback produces literal canonical timestamps (reference; contract-snapshot-bar-validation)
+
+## LCL-1430 (review; maintainer)
+
+Invalid timestamp inputs refuse with the declared classes and messages
+Source: contracts.md#contract-snapshot-bar-validation.
+
+- LTB-1420, test-snapshot-bar-validation.R: Invalid timestamp inputs refuse with the declared classes and messages (negative; contract-snapshot-bar-validation)
+
+## LCL-1431 (fast; maintainer)
+
+Snapshot creation persists metadata, generates IDs and refuses duplicates
+Source: contracts.md#contract-snapshot-open-and-trust.
+
+- LTB-1421, test-snapshot-open-and-trust.R: Snapshot creation persists metadata, generates IDs and refuses duplicates (reference; contract-snapshot-open-and-trust)
+
+## LCL-1432 (fast; maintainer)
+
+Snapshot discovery returns metadata and counts through connections and paths
+Source: contracts.md#contract-snapshot-open-and-trust.
+
+- LTB-1422, test-snapshot-open-and-trust.R: Snapshot discovery returns metadata and counts through connections and paths (reference; contract-snapshot-open-and-trust)
+
+## LCL-1433 (fast; maintainer)
+
+snapshot hash timestamp encoding fails closed on invalid input
+Source: contracts.md#contract-snapshot-identity-and-verification.
+
+- LTB-1423, test-snapshot-identity.R: snapshot hash timestamp encoding fails closed on invalid input (reference; contract-snapshot-identity-and-verification)
+
+## LCL-1434 (fast; maintainer)
+
+ledgr_snapshot_info returns required columns and counts
+Source: contracts.md#contract-snapshot-open-and-trust.
+
+- LTB-1424, test-snapshot-open-and-trust.R: ledgr_snapshot_info returns required columns and counts (reference; contract-snapshot-open-and-trust)
+
+## LCL-1435 (review; maintainer)
+
+Opening without an ID selects exactly one sealed snapshot or refuses ambiguity
+Source: contracts.md#contract-snapshot-open-and-trust.
+
+- LTB-1425, test-snapshot-open-and-trust.R: Opening without an ID selects exactly one sealed snapshot or refuses ambiguity (reference; contract-snapshot-open-and-trust)
+
+## LCL-1436 (review; maintainer)
+
+snapshot_load refuses missing and unsealed snapshots
+Source: contracts.md#contract-snapshot-open-and-trust.
+
+- LTB-1426, test-snapshot-open-and-trust.R: snapshot_load refuses missing and unsealed snapshots (reference; contract-snapshot-open-and-trust)
+
+## LCL-1437 (fast; maintainer)
+
+successful seal flips status and stores hash + sealed_at_utc
+Source: contracts.md#contract-snapshot-identity-and-verification.
+
+- LTB-1427, test-snapshot-identity.R: successful seal flips status and stores hash + sealed_at_utc (invariant; contract-snapshot-identity-and-verification)
+
+## LCL-1438 (fast; maintainer)
+
+hashing error during seal marks snapshot FAILED with no partial seal
+Source: contracts.md#contract-snapshot-identity-and-verification.
+
+- LTB-1428, test-snapshot-identity.R: hashing error during seal marks snapshot FAILED with no partial seal (reference; contract-snapshot-identity-and-verification)
+
+## LCL-1439 (review; maintainer)
+
+Invalid bars refuse sealing without publishing a hash or sealed status. No zero or negative open, high, low or close (after rounding to 8 digits) is stored: a fact-bearing ingest reports ohlc_non_positive and refuses or quarantines the row, the seal check refuses one written by any other path, and zero volume with positive prices seals and fills
+Source: contracts.md#contract-snapshot-bar-validation.
+
+- LTB-0222, test-snapshot-bar-validation.R: Invalid bars refuse sealing without publishing a hash or sealed status (negative; contract-snapshot-bar-validation)
+
+## LCL-1440 (fast; maintainer)
+
+UTC conversion preserves supported instants and refuses invalid timestamp strings
+Source: contracts.md#contract-snapshot-bar-validation.
+
+- LTB-1429, test-snapshot-bar-validation.R: UTC conversion preserves supported instants and refuses invalid timestamp strings (reference; contract-snapshot-bar-validation)
+
+## LCL-1441 (fast; maintainer)
+
+corporate-action facts do not activate availability
+Source: contracts.md#contract-snapshot-point-in-time-facts.
+
+- LTB-0029, test-snapshot-point-in-time-facts.R: corporate-action facts do not activate availability (reference; contract-snapshot-point-in-time-facts)
+
+## LCL-1442 (review; maintainer)
+
+a run that values no pulse keeps its prefix, opens and reruns
+Source: contracts.md#contract-persistence-completion-evidence.
+
+- LTB-0218, test-snapshot-open-and-trust.R: a run that values no pulse keeps its prefix, opens and reruns (reference; contract-persistence-completion-evidence)
+
+## LCL-1443 (review; maintainer)
+
+a held corporate action ledgr does not model is reported or refused
+Source: contracts.md#contract-availability-valuation.
+
+- LTB-0227, test-snapshot-point-in-time-facts.R: a held corporate action ledgr does not model is reported or refused (reference; contract-availability-valuation)
+
+## LCL-1444 (review; maintainer)
+
+a declared corporate-action refusal stops the run typed
+Source: contracts.md#contract-availability-valuation.
+
+- LTB-0228, test-snapshot-point-in-time-facts.R: a declared corporate-action refusal stops the run typed (reference; contract-availability-valuation)
+
+## LCL-1445 (review; maintainer)
+
+ledgr_compute_metrics() withholds annualized figures for incomplete performance
+Source: contracts.md#contract-result-completion-and-valuation.
+
+- LTB-0230, test-snapshot-open-and-trust.R: ledgr_compute_metrics() withholds annualized figures for incomplete performance (reference; contract-result-completion-and-valuation)
+
+## LCL-1446 (review; maintainer)
+
+availability-aware experiments default to a disclosed 5-session horizon
+Source: contracts.md#contract-availability-disclosure.
+
+- LTB-0233, test-snapshot-point-in-time-facts.R: availability-aware experiments default to a disclosed 5-session horizon (reference; contract-availability-disclosure)
 
