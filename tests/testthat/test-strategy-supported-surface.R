@@ -148,21 +148,14 @@ testthat::test_that("a strategy with another signature, or params holding a func
 testthat::test_that("a legacy strategy object refuses with the function(ctx, params) message instead of being stored", {
   ledgr_test_claim("LCL-1922", block = "LTB-1922", rule = "contract-strategy-supported-surface",
                    kind = "negative")
-  db_path <- tempfile(fileext = ".duckdb")
-  on.exit(unlink(db_path), add = TRUE)
+  # The refusal is the experiment constructor's, whatever the bars: a fresh
+  # copy of the shared three_daily fixture carries it.
+  snapshot <- ledgr_snapshot_open(ledgr_test_fixture_copy("three_daily"), ledgr_test_fixtures$three_daily$snapshot_id)
+  on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
 
   legacy_strategy <- list(on_pulse = function(ctx) ctx$flat())
   testthat::expect_error(
-    ledgr_test_run(
-      data = test_bars,
-      strategy = legacy_strategy,
-      start = "2020-01-01",
-      end = "2020-01-05",
-      initial_cash = 10000,
-      db_path = db_path,
-      run_id = "legacy-strategy-run",
-      cost_model = ledgr_cost_zero()
-    ),
+    ledgr_experiment(snapshot, legacy_strategy, opening = ledgr_opening(cash = 10000), cost_model = ledgr_cost_zero()),
     "`strategy` must be a function with signature function(ctx, params).",
     fixed = TRUE,
     class = "ledgr_invalid_experiment_strategy"
