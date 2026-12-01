@@ -69,7 +69,6 @@ testthat::test_that("a cost chain keeps its step order, refuses a fee before a p
   }
 })
 
-# ledgr-test-profile: heavy_protocol
 testthat::test_that("an experiment refuses an omitted cost model and an unclassed timing model", {
   ledgr_test_claim("LCL-1072", block = "LTB-1072", rule = "contract-config-construction", kind = "negative")
   bars <- ledgr_test_make_bars("AAA", as.Date("2020-01-01") + 0:1)

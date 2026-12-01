@@ -18,9 +18,8 @@
 # arguments and handles refuse with their classes.
 #
 # Not tested here: the lot kernel's recorded streams (test-fold-accounting.R,
-# test-fold-carrier.R), the curated run-list and comparison prints (the result
-# output files), and metrics values (the standard-metrics files).
-
+# test-fold-carrier.R), the curated run-list and comparison prints
+# (test-result-read-surfaces.R), and metrics values (test-result-standard-metrics.R).
 # Stored ledger rows for the recorded streams: one run per stream, instrument
 # I<pos>, one event per recorded row in step order; openings as opening
 # CASHFLOW rows at their basis.
@@ -42,7 +41,6 @@ replay_ledger <- function(streams) {
   }
   out
 }
-
 testthat::test_that("the stored fills reader projects the pin's recorded closes, opens, realized P&L and leg fees", {
   ledgr_test_claim("LCL-0721", block = "LTB-0721", rule = "contract-result-fills-and-sweep-restoration", kind = "reference",
                    faults = c("swapped_fee_split", "simple_admits_over", "simple_close_sign"))
@@ -74,7 +72,6 @@ testthat::test_that("the stored fills reader projects the pin's recorded closes,
     testthat::expect_identical(ledgr_test_canonical(got, names(expected)), expected, label = s)
   }
 })
-
 testthat::test_that("the one preparer gives memory and table rows one block and refuses malformed stored rows", {
   ledgr_test_claim("LCL-0722", block = "LTB-0722", rule = "contract-execution-accounting-events", kind = "negative")
   rows <- ledgr:::ledgr_accounting_rows(event_id = paste0("e", 1:4), run_id = "r",
@@ -121,7 +118,6 @@ testthat::test_that("the one preparer gives memory and table rows one block and 
   projected <- ledgr:::ledgr_accounting_positions_at_pulses(replay, as.POSIXct("2020-01-01", tz = "UTC") + 1:200, "AAA")
   testthat::expect_identical(as.numeric(projected), rep(c(1, 0), 100))
 })
-
 testthat::test_that("the stored fills reader returns the full fills schema eagerly for an empty run", {
   ledgr_test_claim("LCL-0723", block = "LTB-0723", rule = "contract-result-fills-and-sweep-restoration", kind = "negative")
   test_con <- get_test_connection()
@@ -141,11 +137,30 @@ testthat::test_that("the stored fills reader returns the full fills schema eager
   testthat::expect_identical(lapply(empty, class), lapply(one, class))
   testthat::expect_identical(formals(ledgr::ledgr_run_fills), as.pairlist(alist(bt = )))
 })
-
 # --- blocks with their own independent oracle ----------------------------------
 # The pin has no record of the memory fold's legs, of a 50,002-row store or of
 # result printing, so the blocks below keep their own oracle: the same run read
 # two ways, the whole replay against the chunked read, or literals.
+testthat::test_that("result and recovery readers reach stored events only through the one preparer and one forward replay", {
+  ledgr_test_claim("LCL-0540", block = "LTB-0551", rule = "contract-execution-accounting-events", kind = "negative")
+  # A source census of the readers (the forward ladder itself is LTB-0722's).
+  text <- function(fn) paste(deparse(body(fn)), collapse = "\n")
+  recovery <- text(ledgr:::ledgr_run_terminal_recovery_equity)
+  testthat::expect_length(gregexpr("ledgr_replay_accounting_events", recovery, fixed = TRUE)[[1L]], 1L)
+  testthat::expect_match(recovery, "ledgr_accounting_positions_at_pulses", fixed = TRUE)
+  testthat::expect_false(grepl("ledgr_state_asof", recovery, fixed = TRUE), info = "terminal recovery replays once, not per pulse")
+  headline <- text(ledgr:::ledgr_headline_closed_trade_count)
+  for (call in c("ledgr_prepare_accounting_events", "ledgr_replay_accounting_events")) testthat::expect_match(headline, call, fixed = TRUE)
+  testthat::expect_false(grepl("for (", headline, fixed = TRUE))
+  for (fn in list(ledgr:::ledgr_corporate_action_held_unsupported, ledgr:::ledgr_corporate_action_composition_report,
+                  ledgr:::ledgr_corporate_action_summary)) {
+    testthat::expect_match(text(fn), "ledgr_prepare_accounting_events", fixed = TRUE)
+  }
+  testthat::expect_false(exists("ledgr_corporate_action_event_meta", envir = asNamespace("ledgr"), inherits = FALSE))
+  sweep <- text(ledgr:::ledgr_sweep_run_candidate)
+  testthat::expect_match(sweep, "output_handler$inline_summary", fixed = TRUE, info = "the sweep candidate keeps its live projection")
+  testthat::expect_match(sweep, "ledgr_sweep_summary_from_ordered_events", fixed = TRUE)
+})
 
 # A one-candidate sweep and a durable run of the same experiment: review.
 # ledgr-test-profile: review
@@ -185,7 +200,6 @@ testthat::test_that("the fold's own legs and the stored fills reader split each 
   testthat::expect_identical(list(as.integer(reader$event_seq), reader$action, as.numeric(reader$qty), as.numeric(reader$fee)),
                              list(as.integer(fold$event_seq), fold$action, as.numeric(fold$qty), as.numeric(fold$fee)))
 })
-
 # A 50,002-row ledger crosses the reader's fetch boundary: heavy protocol.
 # ledgr-test-profile: heavy_protocol
 testthat::test_that("the chunked fills reader returns the whole replay's rows across its fetch boundary", {
@@ -214,7 +228,6 @@ testthat::test_that("the chunked fills reader returns the whole replay's rows ac
   testthat::expect_true(all(is.na(chunked$recording_pulse_ts_utc)))
   testthat::expect_identical(chunked$event_seq, k)
 })
-
 testthat::test_that("metrics print and the summary answer on one screen, results before evidence, and change nothing", {
   ledgr_test_claim("LCL-0108", block = "LTB-0108", rule = "contract-result-read-surfaces", kind = "reference")
   metrics <- ledgr:::ledgr_new_metrics(list(total_return = 0.1, annualized_return = 0.2, volatility = 0.15, sharpe_ratio = 1.25,
@@ -236,7 +249,6 @@ testthat::test_that("metrics print and the summary answer on one screen, results
   testthat::expect_identical(returned, metrics)
   testthat::expect_identical(list(names(metrics), unclass(metrics), attributes(metrics), ledgr::ledgr_metric_context(metrics)), before)
   testthat::expect_type(unclass(metrics), "list")
-
   # Summary order on a mocked result: performance, then execution, then
   # corporate-action evidence, in at most 48 lines; an incomplete run with
   # completion evidence reports achieved-prefix metrics and withholds volatility.
@@ -275,22 +287,9 @@ testthat::test_that("metrics print and the summary answer on one screen, results
   }
   testthat::expect_identical(c(only("FAILED", TRUE, FALSE), only("INCOMPLETE", TRUE, TRUE), only("INCOMPLETE", FALSE, FALSE)),
                              c(TRUE, FALSE, FALSE))
-  # An intraday period is labelled with full UTC times.
-  testthat::expect_identical(ledgr:::ledgr_result_period_label(as.POSIXct("2020-01-01 09:30:00", tz = "UTC"),
-    as.POSIXct("2020-01-01 12:30:00", tz = "UTC")), "2020-01-01T09:30:00Z to 2020-01-01T12:30:00Z")
-  # The headline closed-trade count is the replay's closing legs: an opening
-  # of 4, a sale of 10 (closes 4) and a buy of 9 (closes 6).
-  events <- ledgr:::ledgr_accounting_rows(event_id = paste0("headline_", 1:3), run_id = "headline",
-    ts_utc = as.POSIXct("2020-01-01", tz = "UTC") + 1:3, event_type = c("CASHFLOW", "FILL", "FILL"), instrument_id = "AAA",
-    side = c(NA, "SELL", "BUY"), qty = c(4, 10, 9), price = c(10, 12, 11), fee = 0, event_seq = 1:3,
-    cash_delta = c(0, 120, -99), position_delta = c(4, -10, 9), source = c("opening_position", NA, NA), .n = 3L)
-  replay <- ledgr:::ledgr_replay_accounting_events(ledgr:::ledgr_prepare_accounting_events(events))
-  testthat::expect_identical(ledgr:::ledgr_headline_closed_trade_count(events), as.integer(sum(replay$close_qty > 0)))
 })
 
-# Two durable runs (a four-bar print run and the six-bar summary run): review.
-# ledgr-test-profile: review
-testthat::test_that("a run's print and summary are read from stored evidence, fit their screen and leave the handle unchanged", {
+testthat::test_that("a run's print is read from stored evidence, fits one screen and leaves the handle unchanged", {
   ledgr_test_claim("LCL-0107", block = "LTB-0107", rule = "contract-result-read-surfaces", kind = "reference",
                    faults = c("zv_metrics_not_withheld", "fill_price_ulp"))
   # Four daily bars of AAA held at 1 from 1,000 of cash.
@@ -332,9 +331,25 @@ testthat::test_that("a run's print and summary are read from stored evidence, fi
   testthat::expect_identical(daily, frozen)
   testthat::expect_match(prefix, "Total Return (achieved prefix):", fixed = TRUE)
   testthat::expect_match(prefix, "Max Drawdown (achieved prefix):", fixed = TRUE)
+  # An intraday period is labelled with full UTC times.
+  testthat::expect_identical(ledgr:::ledgr_result_period_label(as.POSIXct("2020-01-01 09:30:00", tz = "UTC"),
+    as.POSIXct("2020-01-01 12:30:00", tz = "UTC")), "2020-01-01T09:30:00Z to 2020-01-01T12:30:00Z")
+  # The headline closed-trade count is the replay's closing legs: an opening
+  # of 4, a sale of 10 (closes 4) and a buy of 9 (closes 6).
+  events <- ledgr:::ledgr_accounting_rows(event_id = paste0("headline_", 1:3), run_id = "headline",
+    ts_utc = as.POSIXct("2020-01-01", tz = "UTC") + 1:3, event_type = c("CASHFLOW", "FILL", "FILL"), instrument_id = "AAA",
+    side = c(NA, "SELL", "BUY"), qty = c(4, 10, 9), price = c(10, 12, 11), fee = 0, event_seq = 1:3,
+    cash_delta = c(0, 120, -99), position_delta = c(4, -10, 9), source = c("opening_position", NA, NA), .n = 3L)
+  replay <- ledgr:::ledgr_replay_accounting_events(ledgr:::ledgr_prepare_accounting_events(events))
+  testthat::expect_identical(ledgr:::ledgr_headline_closed_trade_count(events), as.integer(sum(replay$close_qty > 0)))
+})
 
-  # The full summary of six compact TEST_A bars held at 100, line by line,
-  # and the S3 result surfaces of that run.
+# A second durable run whose S3 surfaces were in the heavy protocol before: review.
+# ledgr-test-profile: review
+testthat::test_that("a stored run's summary reads line by line as recorded and its S3 result surfaces are tidy tables", {
+  ledgr_test_claim("LCL-1042", block = "LTB-1042", rule = "contract-result-read-surfaces", kind = "reference",
+                   faults = "fill_price_ulp")
+  # Six compact TEST_A bars held at 100.
   db_path <- tempfile(fileext = ".duckdb")
   on.exit(unlink(db_path), add = TRUE)
   snap <- ledgr::ledgr_snapshot_from_df(ledgr_test_compact_bars(), db_path = db_path)
@@ -383,9 +398,13 @@ testthat::test_that("a run's print and summary are read from stored evidence, fi
   testthat::expect_s3_class(result, "ledgr_result_returns")
   testthat::expect_s3_class(result, "ledgr_result_table")
   testthat::expect_identical(tibble::as_tibble(result), returns)
-  testthat::expect_true("realized_pnl" %in% names(tibble::as_tibble(bt, "fills")))
+  fills <- tibble::as_tibble(bt, "fills")
+  testthat::expect_s3_class(fills, "tbl_df")
+  testthat::expect_true("realized_pnl" %in% names(fills))
   testthat::expect_s3_class(tibble::as_tibble(bt, what = "trades"), "tbl_df")
-  testthat::expect_true("event_seq" %in% names(tibble::as_tibble(bt, "ledger")))
+  ledger <- tibble::as_tibble(bt, "ledger")
+  testthat::expect_s3_class(ledger, "tbl_df")
+  testthat::expect_true("event_seq" %in% names(ledger))
   bench <- ledgr::ledgr_backtest_bench(bt)
   testthat::expect_s3_class(bench, "tbl_df")
   testthat::expect_true(all(c("component", "mean", "median", "p99") %in% names(bench)))
@@ -408,13 +427,11 @@ testthat::test_that("a run's print and summary are read from stored evidence, fi
   testthat::expect_match(conditionMessage(refused), "ledgr_pulse_features", fixed = TRUE)
   testthat::expect_error(close(bt), NA)
 })
-
 # --- the lot kernel's FIFO arithmetic, by hand ------------------------------
 #
 # The pin's kernel streams (test-fold-accounting.R, test-fold-carrier.R) do
 # not reach deep lot queues, fractional opposing lots or public runs over
 # opening lots, so these keep their hand-computed values.
-
 # Daily bars from 2020-01-01 at constant-per-day prices (open = high = low =
 # close), volume 1000.
 fifo_bars <- function(prices) {
@@ -435,7 +452,6 @@ fifo_opening_run <- function(prices, strategy, opening, run_id) {
   on.exit(ledgr_test_close_duckdb(opened$con, opened$drv), add = TRUE)
   list(closes = fills[fills$action == "CLOSE", , drop = FALSE], rebuilt = ledgr::ledgr_state_reconstruct(run_id, opened$con))
 }
-
 # Two durable runs beside the kernel arithmetic: review.
 # ledgr-test-profile: review
 testthat::test_that("the lot kernel closes FIFO, reverses, drains deep and fractional queues and opening lots by hand arithmetic", {

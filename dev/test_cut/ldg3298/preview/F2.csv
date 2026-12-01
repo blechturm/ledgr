@@ -78,3 +78,7 @@
 "swapped_fee_split","0","65536","TRUE","LTB-0721;LTB-0572;LTB-0575;LTB-1075;LTB-1077","test-fold-accounting.R;test-execution-cost-model.R;test-availability-marks.R;test-fold-accounting-replay.R"
 "targets_wrong_refusal","1","65536","TRUE","LTB-1080;LTB-1041;LTB-0107;LTB-0019;LTB-0572;LTB-0573;LTB-0574;LTB-0576;LTB-0577;LTB-0002;LTB-1078;LTB-0023;LTB-1075;LTB-1076","test-fold-accounting.R;test-execution-cost-model.R;test-availability-marks.R;test-fold-accounting-replay.R"
 "worker_capacity_lowered","0","65536","TRUE","LTB-1041;LTB-0019;LTB-0572;LTB-0573;LTB-0574;LTB-0002;LTB-0023","test-fold-accounting.R;test-execution-cost-model.R;test-availability-marks.R;test-fold-accounting-replay.R"
+"clean","0","65536","FALSE","","test-fold-accounting-replay.R (review round 1)"
+"zv_metrics_not_withheld","0","65536","TRUE","LTB-0107","test-fold-accounting-replay.R (review round 1)"
+"fill_price_ulp","0","65536","TRUE","LTB-1041;LTB-0107;LTB-1042;LTB-0019","test-fold-accounting-replay.R (review round 1)"
+"capacity_late","0","1","TRUE","LTB-1001","test-fold-carrier.R (review round 1)"

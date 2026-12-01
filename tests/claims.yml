@@ -510,10 +510,10 @@ claims:
     overlapping_evidence: "Existing run-list and comparison tests protect intact curated output but do not select, reorder or drop hidden columns before printing."
   - id: "LCL-0107"
     source: "Cut 18 LDG-2880"
-    scope: "The ordinary backtest print is a one-screen result read from stored evidence that leaves the handle unchanged; the full summary of a stored run reads line by line as recorded, and its S3 result surfaces (equity, returns, fills, trades, ledger, bench) are tidy tables that refuse invalid arguments and handles with their classes"
+    scope: "The ordinary backtest print is a one-screen result read from stored evidence that leaves the handle unchanged, labels an intraday period with full UTC times and counts closed trades from the replay's closing legs"
     oracle_class: "public run compared with public metrics and canonical reversal replay"
     detecting_blocks: []
-    promised_profile: "review"
+    promised_profile: "fast"
     owner: "maintainer"
     protected_contract_or_defect: "Printing a run reports its period, opening cash, final equity, total return, maximum drawdown, closed trades, metric-calendar provenance and exact economic-event warnings in at most sixteen lines, without exposing execution-mode internals."
     oracle_independence: "The printed values are compared with ledgr_compute_metrics() before that function is mocked to abort, proving print does not replay fills. A literal opening-position and two-reversal event stream compares the lightweight closed-trade count with canonical accounting replay. Separate literal intraday timestamps determine period formatting."
@@ -4017,7 +4017,7 @@ claims:
   # F2
   - id: "LCL-1000"
     source: "contracts.md#contract-execution-fold-core"
-    scope: "A wrong fold probe specification (unknown closure, site, field or function, an anchor matching the wrong number of times) refuses before any run, a probe wrapper runs and keeps the original closure, and the function probe records invocations, return kinds, marks and replaces"
+    scope: "A wrong fold probe specification (unknown closure, site, field or function, an anchor matching the wrong number of times) refuses before any run, a probe wrapper runs and keeps the original closure, and the function probe records invocations, return kinds, marks and replaces, an observed environment is captured as a frozen copy, and a second identical probe is a cache hit"
     oracle_class: "negative witness"
     detecting_blocks: []
     promised_profile: "fast"
@@ -4041,14 +4041,14 @@ claims:
     scope: "Fold-entry import keeps cash, maps openings onto the run axis, builds an empty book without lot state and truncates a flat extension, accepts a fill-reached drifted book, and refuses malformed books (storage types, lengths, bounds, overlapping segments, non-scalar totals, inexact opening reductions)"
     oracle_class: "negative witness with hand-stated controls"
     detecting_blocks: []
-    promised_profile: "review"
+    promised_profile: "fast"
     owner: "maintainer"
   - id: "LCL-1004"
     source: "contracts.md#contract-execution-fills-and-lots"
     scope: "Lot input refuses each operation's invalid rows (fill storage and bounds, opening side and zero quantity, disposition fee and negative price) and, with debug on, malformed shapes and duplicate instruments in one kernel call"
     oracle_class: "contracted refusal class"
     detecting_blocks: []
-    promised_profile: "review"
+    promised_profile: "fast"
     owner: "maintainer"
   - id: "LCL-1005"
     source: "contracts.md#contract-execution-fold-carrier"
@@ -4062,14 +4062,14 @@ claims:
     scope: "Stored block replay, including openings and a corporate cash row, equals one kernel operation per event and adds each published cash effect once in event order"
     oracle_class: "independent sequential oracle and hand arithmetic"
     detecting_blocks: []
-    promised_profile: "review"
+    promised_profile: "fast"
     owner: "maintainer"
   - id: "LCL-1007"
     source: "contracts.md#contract-execution-fold-carrier"
     scope: "Stored replay refuses an earlier disposition witness error before a later malformed disposition quantity, and a malformed disposition before a later witness error"
     oracle_class: "literal refusal class and message"
     detecting_blocks: []
-    promised_profile: "review"
+    promised_profile: "fast"
     owner: "maintainer"
   - id: "LCL-1008"
     source: "contracts.md#contract-execution-decision-and-fill-contexts"
@@ -4090,14 +4090,14 @@ claims:
     scope: "The planner maps a shuffled decision axis to run positions with membership-change information, rejects a missing execution bar before later rejections and every final-pulse row without an opportunity, accepts only finite, NA or positive infinite expected cash, and the execution view adapter refuses unknown tokens and keeps first occurrences"
     oracle_class: "hand-stated planner rows"
     detecting_blocks: []
-    promised_profile: "review"
+    promised_profile: "fast"
     owner: "maintainer"
   - id: "LCL-1011"
     source: "contracts.md#contract-execution-fold-core"
     scope: "The planner and the next-open inputs refuse non-finite quantities and opens, sub-second epochs, short exposure and negative spreads with their canonical class and message, the earliest row first, and turn an absent open or fee overflow into typed rejections"
     oracle_class: "literal refusal class and message"
     detecting_blocks: []
-    promised_profile: "review"
+    promised_profile: "fast"
     owner: "maintainer"
   - id: "LCL-1012"
     source: "contracts.md#contract-execution-fold-carrier"
@@ -4148,6 +4148,20 @@ claims:
     detecting_blocks: []
     promised_profile: "review"
     owner: "maintainer"
+  - id: "LCL-1042"
+    source: "contracts.md#contract-result-read-surfaces"
+    scope: "The full summary of a stored run reads line by line as recorded, and its S3 result surfaces (equity, returns, fills, trades, ledger, bench) are tidy tables that refuse invalid arguments and handles with their classes"
+    oracle_class: "literal summary lines, classes and refusal classes"
+    detecting_blocks: []
+    promised_profile: "review"
+    owner: "maintainer"
+  - id: "LCL-0540"
+    source: "contracts.md#contract-execution-accounting-events"
+    scope: "Accounting-semantic result and reconstruction readers use the typed preparation/replay boundary; terminal recovery replays once and projects forward across pulses; the memory candidate retains inline_summary as its live projection"
+    oracle_class: "Literal reader-boundary source census"
+    detecting_blocks: []
+    promised_profile: "fast"
+    owner: "maintainer"
   - id: "LCL-1070"
     source: "contracts.md#contract-execution-cost-model"
     scope: "Cost constructors store their canonical type, stage and arguments, refuse a negative spread or fee and non-finite amounts, pass a fixed fee to the fill, and describe a chain in one line naming its steps"
@@ -4167,7 +4181,7 @@ claims:
     scope: "An experiment and the test-run wrapper refuse an omitted cost model, and an experiment keeps a classed timing model and refuses an unclassed one"
     oracle_class: "refusal class"
     detecting_blocks: []
-    promised_profile: "heavy_protocol"
+    promised_profile: "fast"
     owner: "maintainer"
   - id: "LCL-1073"
     source: "contracts.md#contract-execution-cost-model"
@@ -4202,7 +4216,7 @@ claims:
     scope: "The stored fills reader splits a reversal's fee pro rata over its CLOSE and OPEN legs and realizes FIFO P&L per instrument over multi-lot and multi-instrument sequences"
     oracle_class: "hand arithmetic"
     detecting_blocks: []
-    promised_profile: "heavy_protocol"
+    promised_profile: "fast"
     owner: "maintainer"
   - id: "LCL-1078"
     source: "contracts.md#contract-execution-decision-and-fill-contexts"

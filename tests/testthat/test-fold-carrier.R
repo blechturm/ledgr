@@ -28,7 +28,7 @@
 # (test-fold-accounting.R), the stored fills reader and its preparer
 # (test-fold-accounting-replay.R), the handlers' buffers and store appends
 # (test-fold-publication.R), the compiled accounting selector
-# (contract-execution-compiled-accounting), and the strategy target validator
+# (test-fold-entry.R), and the strategy target validator
 # itself (test-fold-strategy-outputs.R).
 
 carrier_book_fields <- c("offset", "capacity", "head", "tail", "lot_qty", "lot_price", "net_by_inst",
@@ -414,6 +414,7 @@ testthat::test_that("at publication bound one a run publishes the pin's tables, 
   testthat::expect_true(all(expand > publish[[1L]] & expand < publish[[2L]]))
 })
 
+# One probed durable run on its own corporate-action snapshot (about 3 s): review.
 # ledgr-test-profile: review
 testthat::test_that("at publication bound one every corporate-action append holds at most one row", {
   ledgr_test_claim("LCL-0708", block = "LTB-0708", rule = "contract-execution-event-staging", kind = "negative",
@@ -443,6 +444,7 @@ testthat::test_that("at publication bound one every corporate-action append hold
   testthat::expect_identical(max(lengths(seen$appended)), 1L)
 })
 
+# Two durable runs on their own snapshots (the valuation stop and the terminal stop): review.
 # ledgr-test-profile: review
 testthat::test_that("a P1 valuation stop and a terminal-settlement stop leave the pin's prefix, count and clocks", {
   ledgr_test_claim("LCL-0709", block = "LTB-0709", rule = "contract-execution-fold-core", kind = "reference",
@@ -475,6 +477,7 @@ carrier_expect_refused <- function(run, workload) {
   testthat::expect_identical(got, frozen, label = workload)
 }
 
+# A durable run on its own corporate-action snapshot, review with the other durable runs here (maintainer, 2026-12-01).
 # ledgr-test-profile: review
 testthat::test_that("a dividend whose cash overflows refuses where P1 accepts it, with the pin's condition", {
   ledgr_test_claim("LCL-0710", block = "LTB-0710", rule = "contract-execution-accounting-events", kind = "negative",
@@ -491,6 +494,7 @@ testthat::test_that("a dividend whose cash overflows refuses where P1 accepts it
   carrier_expect_refused(ledgr_test_store_run(def, c(runs = "run_id", ledger_events = "event_seq")), "s4_cash_overflow")
 })
 
+# Three durable runs on their own snapshots: review.
 # ledgr-test-profile: review
 testthat::test_that("a non-finite valuation and an overflowing fill reach the pin's refusal points", {
   ledgr_test_claim("LCL-0711", block = "LTB-0711", rule = "contract-execution-fills-and-lots", kind = "negative",
@@ -527,6 +531,7 @@ testthat::test_that("a non-finite valuation and an overflowing fill reach the pi
   overflow("ovf_sell_10", 10, TRUE)
 })
 
+# One probed durable run on its own snapshot, review with the other durable runs here (maintainer, 2026-12-01).
 # ledgr-test-profile: review
 testthat::test_that("a pulse's fills are committed before its reconciliation, as the pin's prefix reads record", {
   ledgr_test_claim("LCL-0712", block = "LTB-0712", rule = "contract-execution-fold-core", kind = "reference",
@@ -639,10 +644,10 @@ carrier_inject <- function(e, stmt) {
 # The availability witness of helper-availability-v0-2-0-1-witnesses.R: a
 # changing universe with held nonmembers, halted instruments, a stale mark
 # and an early stop. Returns the run's condition, or NULL.
-carrier_v201_run <- function(run_id = "v201", envir = parent.frame()) {
+carrier_witness_run <- function(run_id = "availability-witness", envir = parent.frame()) {
   f <- availability_v201_fold_fixture()
   snap <- ledgr::ledgr_snapshot_from_df(f$bars, instruments_df = f$instruments, facts = f$facts,
-    db_path = ledgr_test_fresh_path("v201", envir = envir), snapshot_id = "witness", price_basis = "split_adjusted")
+    db_path = ledgr_test_fresh_path("availability-witness", envir = envir), snapshot_id = "witness", price_basis = "split_adjusted")
   withr::defer(ledgr::ledgr_snapshot_close(snap), envir = envir)
   withr::local_options(list(ledgr.v201.interrupt_at = "", ledgr.v201.fail_at = "", ledgr.v201.increase_nonmember_at = "",
                             ledgr.v201.exit_eee_from = ""))
@@ -803,6 +808,20 @@ testthat::test_that("a wrong fold probe specification refuses before any run, an
   inv <- ledgr_test_probe_invocations(got$rec)
   testthat::expect_identical(inv$marks[inv$scope == "ledgr_lot_general"], 2L)
   testthat::expect_false(identical(got$opened$book$realized_comp, start$realized_comp))
+  # An observed environment is captured as a frozen copy: later changes to it do not reach the snapshot.
+  source <- new.env()
+  source$inner <- new.env()
+  source$inner$x <- c(a = 1)
+  source$v <- list(1, 2)
+  snap <- ledgr_test_probe_env_snapshot(source)
+  source$inner$x[["a"]] <- 2
+  source$v[[1L]] <- 9
+  testthat::expect_identical(list(snap$inner$x, snap$v), list(c(a = 1), list(1, 2)))
+  testthat::expect_error(ledgr_test_probe_env_snapshot(list(f = function() 1)), "not a frozen value", class = err)
+  # The probe cache follows the source: a second identical probe is a cache hit.
+  ledgr_test_probe_state$cache <- list()
+  build <- function() ledgr_test_fold_probe(wrap = list(e_advance = list(observe = "processed")))$cache
+  testthat::expect_identical(c(build(), build()), c("miss", "hit"))
 })
 
 # Thirteen durable runs of one small experiment under the probe: review.
@@ -878,15 +897,6 @@ testthat::test_that("the fold probe observes the product's own runs: equal resul
     testthat::expect_true(is.na(events[[1L]]$observed$live$cur_ts))
   }
   frozen()
-  source <- new.env()
-  source$inner <- new.env()
-  source$inner$x <- c(a = 1)
-  source$v <- list(1, 2)
-  snap <- ledgr_test_probe_env_snapshot(source)
-  source$inner$x[["a"]] <- 2
-  source$v[[1L]] <- 9
-  testthat::expect_identical(list(snap$inner$x, snap$v), list(c(a = 1), list(1, 2)))
-  testthat::expect_error(ledgr_test_probe_env_snapshot(list(f = function() 1)), "not a frozen value", class = err)
   # An error inside a probed run is recorded, propagates unchanged and the seat is restored.
   original <- get("ledgr_fold_envelope", envir = carrier_ns)
   actionable <- quote(actionable <- which(abs(tq - pos) > act_tol))
@@ -966,6 +976,7 @@ testthat::test_that("the fold checks the planned pulse's carrier only with debug
   testthat::expect_identical(calls, if (debug) 2L else 0L)
 })
 
+# Runs the phase checker on the package sources and its thirteen mutation fixtures (about 5 s): review.
 # ledgr-test-profile: review
 testthat::test_that("each fold stage writes only its allowed state, and the phase checker catches each mutation kind", {
   ledgr_test_claim("LCL-0277", block = "LTB-0279", rule = "contract-execution-fold-core", kind = "negative")
@@ -1259,7 +1270,6 @@ testthat::test_that("typed accounting rows carry every field in literal columns 
   }
 })
 
-# ledgr-test-profile: review
 testthat::test_that("an imported lot book keeps cash, maps openings onto the run axis and refuses malformed books", {
   ledgr_test_claim("LCL-1003", block = "LTB-1003", rule = "contract-execution-fold-carrier", kind = "negative")
   ns <- carrier_ns
@@ -1348,7 +1358,6 @@ testthat::test_that("an imported lot book keeps cash, maps openings onto the run
   }
 })
 
-# ledgr-test-profile: review
 testthat::test_that("lot input refuses each operation's invalid rows and, with debug on, malformed shapes and duplicate instruments", {
   ledgr_test_claim("LCL-1004", block = "LTB-1004", rule = "contract-execution-fills-and-lots", kind = "negative")
   ns <- carrier_ns
@@ -1401,7 +1410,6 @@ testthat::test_that("no lot kernel operation writes its input book by reference"
   testthat::expect_false(identical(shared, before))
 })
 
-# ledgr-test-profile: review
 testthat::test_that("stored block replay equals one kernel operation per event and adds each cash effect once", {
   ledgr_test_claim("LCL-1006", block = "LTB-1006", rule = "contract-execution-fold-carrier", kind = "reference",
                    faults = c("merged_repeated_openings", "simple_admits_over"))
@@ -1445,7 +1453,6 @@ testthat::test_that("stored block replay equals one kernel operation per event a
   testthat::expect_identical(replay$cash, Reduce(`+`, effects, 50))
 })
 
-# ledgr-test-profile: review
 testthat::test_that("stored replay refuses an earlier witness error before a later malformed disposition, in either order", {
   ledgr_test_claim("LCL-1007", block = "LTB-1007", rule = "contract-execution-fold-carrier", kind = "negative")
   ns <- carrier_ns
@@ -1552,7 +1559,7 @@ testthat::test_that("the strategy context carries no next-bar value and the plan
           context = any(vapply(args, inherits, NA, "ledgr_pulse_context")))
         plan(...)
       }, .package = "ledgr")
-    carrier_v201_run()
+    carrier_witness_run()
     ledgr_test_probe_check(rec, fired = "p2_decide")
     state
   }
@@ -1597,7 +1604,6 @@ testthat::test_that("a strategy return missing an instrument refuses on both pro
   testthat::expect_error(carrier_ns$ledgr_validate_post_risk_quantities(c(A = 1, B = NA), 2L), class = "ledgr_invalid_post_risk_targets")
 })
 
-# ledgr-test-profile: review
 testthat::test_that("the planner maps a shuffled decision axis to run positions, rejects missing bars early and keeps the execution view's reasons", {
   ledgr_test_claim("LCL-1010", block = "LTB-1010", rule = "contract-execution-fold-carrier", kind = "reference",
                    faults = c("afford_generators_last", "cost_columns_short", "reason_levels_swapped"))
@@ -1631,7 +1637,6 @@ testthat::test_that("the planner maps a shuffled decision axis to run positions,
                                                              1704292200, "A")$reason_code, c(9L, 5L))
 })
 
-# ledgr-test-profile: review
 testthat::test_that("the planner refuses invalid inputs with the canonical class and message, the earliest row first", {
   ledgr_test_claim("LCL-1011", block = "LTB-1011", rule = "contract-execution-fold-core", kind = "negative",
                    faults = c("cost_columns_short", "reason_levels_swapped", "risk_short_check_skipped"))
@@ -2167,8 +2172,8 @@ testthat::test_that("each stop result is applied once: its stopped rows and proc
   testthat::expect_identical(counter(got), c(applications = 2L, stopped_rows = 2L, counted = 2L))
   # The P3 stops count their pulse; a P1 valuation stop does not.
   testthat::expect_true(all(vapply(Filter(function(s) s$stop, carrier_stage_steps(got)), `[[`, "", "scope") == "p3_plan"))
-  v201 <- Filter(function(s) s$stop, carrier_stage_steps(carrier_stage_capture(TRUE, fixture = carrier_v201_run)))
-  testthat::expect_identical(list(vapply(v201, `[[`, "", "scope"), vapply(v201, `[[`, 0L, "processed")), list("p1_value", 0L))
+  stopped <- Filter(function(s) s$stop, carrier_stage_steps(carrier_stage_capture(TRUE, fixture = carrier_witness_run)))
+  testthat::expect_identical(list(vapply(stopped, `[[`, "", "scope"), vapply(stopped, `[[`, 0L, "processed")), list("p1_value", 0L))
   # Controls: the P3 stop counted twice; the stopped rows handed twice.
   twice <- list(id = "twice", where = "p3_plan", old = quote(processed <<- processed + 1L), new = quote(processed <<- processed + 2L))
   testthat::expect_identical(counter(carrier_stage_capture(TRUE, stop_at = 3L, replace = list(twice))),

@@ -26,8 +26,8 @@
 # recorded) and the certification's order and missing-safe controls.
 #
 # Not tested here: the bound-one terminal batches (test-fold-carrier.R), the
-# decoder's sequence-order tokens and handle-scoped validation reuse (the
-# diagnostic decoder's own file), and the stored fills reader's leg
+# decoder's sequence-order tokens and handle-scoped validation reuse
+# (test-result-read-surfaces.R), and the stored fills reader's leg
 # projection (test-fold-accounting-replay.R).
 
 # A typed explicit diagnostic block of n rows, as the fold's terminal
