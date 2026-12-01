@@ -5,13 +5,14 @@
 # Reference: the stored provenance row read back from the store, and a
 # recovered strategy rerun against the original run's fills.
 # Invariant: changing parameters or source changes the matching hash.
-# Negative: the contracted refusal classes for a hash mismatch and an
-# unparsable trusted source.
+# Negative: the pin's recorded class chain and literal message for a hash
+# mismatch and an unparsable trusted source
+# (fixtures/strategy-surface/refusals.csv).
 #
 # Not tested here: the reproducibility tiers themselves
 # (test-strategy-reproducibility.R), the signature rule
 # (test-strategy-supported-surface.R) and the refusal of a store older than
-# provenance (test-store-gate-contracts.R).
+# provenance (test-persistence-current-format.R, LTB-0262).
 
 # Rewrites columns of one run's provenance row in a closed store and checks
 # the write took.
@@ -154,6 +155,7 @@ testthat::test_that("a run passes its params to function(ctx, params), list() by
   testthat::expect_true(any(as.numeric(empty_fills$qty) == 1))
 })
 
+# Three durable runs, each on its own snapshot.
 # ledgr-test-profile: heavy_protocol
 testthat::test_that("changing params changes the params hash and changing source changes the source hash", {
   ledgr_test_claim("LCL-1925", block = "LTB-1925", rule = "contract-strategy-provenance", kind = "invariant",
@@ -312,16 +314,11 @@ testthat::test_that("ledgr_run_strategy refuses a stored source whose hash does 
   snapshot <- ledgr_test_snapshot_for_run(db_path, bt)
   on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
 
-  testthat::expect_error(
-    ledgr_run_strategy(snapshot, "extract-mismatch"),
-    class = "ledgr_strategy_hash_mismatch"
-  )
+  ledgr_test_expect_refusal("strategy-surface", "source_hash_mismatch", ledgr_run_strategy(snapshot, "extract-mismatch"))
 
   rewrite_source(db_path, "extract-mismatch", "function(ctx, params) {")
-  testthat::expect_error(
-    ledgr_run_strategy(snapshot, "extract-mismatch", trust = TRUE),
-    class = "ledgr_strategy_parse_failed"
-  )
+  ledgr_test_expect_refusal("strategy-surface", "trusted_source_unparsable",
+                            ledgr_run_strategy(snapshot, "extract-mismatch", trust = TRUE))
 })
 
 # Two durable runs on their own snapshot.

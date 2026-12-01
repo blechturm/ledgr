@@ -7,7 +7,9 @@
 # Reference: literal IDs, weights and target quantities written from literal
 # scores, prices, equity and holdings; the article's targets against an
 # independently enumerated long-only minimum-variance solution.
-# Negative: the contracted refusal classes of the helpers.
+# Negative: the pin's recorded class chain and literal message for the helper
+# value types (fixtures/strategy-surface/refusals.csv); the contracted refusal
+# classes of the selection and target helpers.
 #
 # Not tested here: target validation of a strategy's return value and the
 # structured result (test-fold-strategy-outputs.R), the context-mode helper
@@ -348,28 +350,12 @@ testthat::test_that("the four helper value types validate their shape and print 
   testthat::expect_output(print(weights), "<ledgr_weights>", fixed = TRUE)
   testthat::expect_output(print(target), "<ledgr_target>", fixed = TRUE)
 
-  testthat::expect_error(
-    ledgr_signal(c(AAA = Inf)),
-    class = "ledgr_invalid_strategy_type"
-  )
-  testthat::expect_error(
-    ledgr_signal(c(0.2, 0.5)),
-    class = "ledgr_invalid_strategy_type"
-  )
-  testthat::expect_error(
-    ledgr_selection(c(AAA = NA)),
-    class = "ledgr_invalid_strategy_type"
-  )
-  testthat::expect_error(
-    ledgr_weights(c(AAA = NA_real_)),
-    class = "ledgr_invalid_strategy_type"
-  )
-  testthat::expect_error(
-    ledgr_target(c(AAA = 1), universe = c("AAA", "BBB")),
-    "missing instruments: BBB",
-    fixed = TRUE,
-    class = "ledgr_invalid_strategy_type"
-  )
+  ledgr_test_expect_refusal("strategy-surface", "signal_infinite", ledgr_signal(c(AAA = Inf)))
+  ledgr_test_expect_refusal("strategy-surface", "signal_unnamed", ledgr_signal(c(0.2, 0.5)))
+  ledgr_test_expect_refusal("strategy-surface", "selection_missing", ledgr_selection(c(AAA = NA)))
+  ledgr_test_expect_refusal("strategy-surface", "weights_missing", ledgr_weights(c(AAA = NA_real_)))
+  ledgr_test_expect_refusal("strategy-surface", "target_missing_instrument",
+                            ledgr_target(c(AAA = 1), universe = c("AAA", "BBB")))
 })
 
 # The executed minimum-variance article: its strategy is evaluated from the

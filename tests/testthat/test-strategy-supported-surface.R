@@ -5,7 +5,9 @@
 # (contracts.md#contract-context-pulse-data).
 #
 # Reference: literal target quantities from literal signals.
-# Negative: the contracted refusal classes, and the literal signature message.
+# Negative: the pin's recorded class chain and literal message
+# (fixtures/strategy-surface/refusals.csv), and the literal signature and
+# unknown-field messages.
 #
 # Not tested here: target validation of a strategy's return value
 # (test-fold-strategy-outputs.R), the wrapper on eligibility and restricted
@@ -13,12 +15,9 @@
 # (test-strategy-reproducibility.R) and strategy provenance
 # (test-strategy-provenance.R).
 
-# A durable run.
-# ledgr-test-profile: review
-testthat::test_that("ledgr_signal_strategy maps scalar and named signals to target quantities, through the backtest path too", {
+testthat::test_that("ledgr_signal_strategy maps scalar and named signals to the configured target quantities", {
   ledgr_test_claim("LCL-1919", block = "LTB-1919", rule = "contract-strategy-supported-surface",
-                   kind = "reference",
-                   faults = c("batch_fault", "cost_columns_short", "fault_before_append", "fill_price_ulp", "sizing_skip_recorded", "targets_wrong_refusal", "worker_capacity_lowered"))
+                   kind = "reference")
   ts <- "2020-01-02T00:00:00Z"
   one_ctx <- ledgr:::ledgr_pulse_context(
     run_id = "run-1",
@@ -58,8 +57,13 @@ testthat::test_that("ledgr_signal_strategy maps scalar and named signals to targ
     NA
   )
 
-  # The wrapped strategy runs as an ordinary strategy: every fill buys the
-  # long quantity.
+})
+
+# A durable run.
+# ledgr-test-profile: review
+testthat::test_that("a ledgr_signal_strategy wrapper runs through the backtest path, every fill buying the long quantity", {
+  ledgr_test_claim("LCL-1939", block = "LTB-1939", rule = "contract-strategy-supported-surface", kind = "reference",
+                   faults = c("batch_fault", "cost_columns_short", "fault_before_append", "fill_price_ulp", "sizing_skip_recorded", "targets_wrong_refusal", "worker_capacity_lowered"))
   db_path <- tempfile(fileext = ".duckdb")
   on.exit(unlink(db_path), add = TRUE)
   bars <- ledgr_test_make_bars(
@@ -103,20 +107,13 @@ testthat::test_that("ledgr_signal_strategy refuses a scalar signal on several in
   )
 
   ambiguous <- ledgr_signal_strategy(function(ctx, params) "LONG")
-  testthat::expect_error(
-    ambiguous(ctx),
-    "multi-instrument",
-    class = "ledgr_invalid_strategy_result"
-  )
+  ledgr_test_expect_refusal("strategy-surface", "wrapper_scalar_on_two", ambiguous(ctx))
 
   unknown <- ledgr_signal_strategy(function(ctx, params) c(AAA = "BUY", BBB = "FLAT"))
-  testthat::expect_error(
-    unknown(ctx),
-    "Unknown signal",
-    class = "ledgr_invalid_strategy_result"
-  )
+  ledgr_test_expect_refusal("strategy-surface", "wrapper_unknown_code", unknown(ctx))
 })
 
+# Two ledgr_test_run() calls, each sealing a snapshot before the refusal.
 # ledgr-test-profile: review
 testthat::test_that("a strategy with another signature, or params holding a function, refuses at construction", {
   ledgr_test_claim("LCL-1921", block = "LTB-1921", rule = "contract-strategy-supported-surface",
@@ -125,7 +122,7 @@ testthat::test_that("a strategy with another signature, or params holding a func
   on.exit(unlink(db_path), add = TRUE)
 
   bad_signature <- function(ctx, params, extra) ctx$flat()
-  testthat::expect_error(
+  ledgr_test_expect_refusal("strategy-surface", "signature_extra_argument",
     ledgr_test_run(
       data = test_bars,
       strategy = bad_signature,
@@ -133,12 +130,10 @@ testthat::test_that("a strategy with another signature, or params holding a func
       end = "2020-01-05",
       db_path = db_path,
       cost_model = ledgr_cost_zero()
-    ),
-    class = "ledgr_invalid_experiment_strategy"
-  )
+    ))
 
   strategy <- function(ctx, params) ctx$flat()
-  testthat::expect_error(
+  ledgr_test_expect_refusal("strategy-surface", "params_function",
     ledgr_test_run(
       data = test_bars,
       strategy = strategy,
@@ -147,9 +142,7 @@ testthat::test_that("a strategy with another signature, or params holding a func
       end = "2020-01-05",
       db_path = tempfile(fileext = ".duckdb"),
       cost_model = ledgr_cost_zero()
-    ),
-    class = "ledgr_invalid_strategy_params"
-  )
+    ))
 })
 
 testthat::test_that("a legacy strategy object refuses with the function(ctx, params) message instead of being stored", {
@@ -176,6 +169,7 @@ testthat::test_that("a legacy strategy object refuses with the function(ctx, par
   )
 })
 
+# Two refused runs; kept outside the ordinary lanes by the accepted disposition.
 # ledgr-test-profile: heavy_protocol
 testthat::test_that("the demo SMA crossover strategy refuses at run when its fast alias is undeclared", {
   ledgr_test_claim("LCL-1923", block = "LTB-1923", rule = "contract-context-pulse-data",

@@ -9,12 +9,13 @@
 # reference for the vector one.
 # Invariant: the row form and the list form of a membership input normalize
 # to the same family.
-# Negative: the contracted refusal classes of the constructors, the validator
-# and snapshot creation.
+# Negative: the pin's recorded class chain and literal message for the
+# status and quarantine refusals (fixtures/availability-facts/refusals.csv);
+# the contracted refusal classes elsewhere.
 #
 # Not tested here: hash rule 4 and fact identity across reopening
-# (test-snapshot-hash-rule4.R), fact lineage and immutability of fact bundles
-# (test-fact-pipeline-followups.R), fact history and resolution
+# (test-snapshot-identity.R, LTB-0249), the refusal of an edited fact bundle
+# (test-snapshot-point-in-time-facts.R, LTB-0354), fact history and resolution
 # (test-availability-fact-inspection.R) and activation by facts
 # (test-availability-activation.R).
 
@@ -331,16 +332,10 @@ testthat::test_that("trading-status supersession is source-local and names an ex
     status = c("active", "halted"),
     source = "exchange"
   )
-  testthat::expect_error(
-    ledgr_facts_trading_status(bad),
-    class = "ledgr_fact_structural_conflict"
-  )
+  ledgr_test_expect_refusal("availability-facts", "status_same_key", ledgr_facts_trading_status(bad))
   bad$fact_id <- c("one", "two")
   bad$supersedes_fact_id <- c(NA_character_, "missing")
-  testthat::expect_error(
-    ledgr_facts_trading_status(bad),
-    class = "ledgr_fact_invalid_supersession"
-  )
+  ledgr_test_expect_refusal("availability-facts", "status_missing_supersession", ledgr_facts_trading_status(bad))
 })
 
 testthat::test_that("row and list membership inputs normalize to the same canonical sets", {
@@ -593,27 +588,13 @@ testthat::test_that("quarantine requires declared sessions and never hides dupli
   ledgr_test_claim("LCL-1905", block = "LTB-1905", rule = "contract-snapshot-point-in-time-facts",
                    kind = "negative")
   bars <- availability_test_bars()
-  testthat::expect_error(
-    ledgr_snapshot_from_df(bars, invalid_observations = "quarantine"),
-    class = "ledgr_quarantine_requires_sessions"
-  )
+  ledgr_test_expect_refusal("availability-facts", "quarantine_without_sessions",
+                            ledgr_snapshot_from_df(bars, invalid_observations = "quarantine"))
   duplicated <- rbind(bars, bars[1L, , drop = FALSE])
-  testthat::expect_error(
-    ledgr_snapshot_from_df(
-      duplicated,
-      facts = availability_test_facts(),
-      invalid_observations = "quarantine"
-    ),
-    class = "ledgr_availability_validation_failed"
-  )
+  ledgr_test_expect_refusal("availability-facts", "quarantine_duplicate_key",
+    ledgr_snapshot_from_df(duplicated, facts = availability_test_facts(), invalid_observations = "quarantine"))
   all_bad <- bars
   all_bad$high <- 0
-  testthat::expect_error(
-    ledgr_snapshot_from_df(
-      all_bad,
-      facts = availability_test_facts(),
-      invalid_observations = "quarantine"
-    ),
-    class = "ledgr_availability_validation_failed"
-  )
+  ledgr_test_expect_refusal("availability-facts", "quarantine_no_valid_row",
+    ledgr_snapshot_from_df(all_bad, facts = availability_test_facts(), invalid_observations = "quarantine"))
 })
