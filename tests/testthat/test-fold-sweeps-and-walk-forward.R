@@ -33,9 +33,9 @@
 # (fixtures/fold-sweeps-and-walk-forward/refusals.csv), and no run row; the
 # walk-forward locator's refusals by class.
 #
-# Not tested here: interruption and worker failure (test-sweep-parallel.R),
-# saved-sweep persistence and restoration (test-sweep-persistence-*.R),
-# walk-forward identity and storage (test-walk-forward-*.R), the fold-sharing
+# Not tested here: interruption and worker failure (test-execution-event-staging.R),
+# saved-sweep persistence and restoration (test-result-fills-and-sweep-restoration.R),
+# walk-forward identity and storage (test-execution-walk-forward-folds.R), the fold-sharing
 # structure of run, sweep and walk-forward and the one lot kernel behind
 # spot_fifo (test-fold-entry.R), and promotion's provenance markers and
 # refusal order (test-fold-pulse-seeds.R).
@@ -120,8 +120,8 @@ surface_sweep <- local({
   }
 })
 
-# Review profile: a further durable pin run (about 1 s). The fast lane keeps
-# one pin run per area (maintainer, 2026-12-01: the fold layer's fast budget).
+# Review profile: compares the surface sweep and its promotions.
+# The fast lane keeps one pin run per area (maintainer, 2026-12-01).
 # ledgr-test-profile: review
 testthat::test_that("a sweep's candidates publish the recorded rows, returns and closed trades", {
   ledgr_test_claim("LCL-0620", block = "LTB-0620", rule = "contract-execution-event-staging", kind = "reference")
@@ -137,8 +137,8 @@ testthat::test_that("a sweep's candidates publish the recorded rows, returns and
   }
 })
 
-# Review profile: a further durable pin run (about 1 s). The fast lane keeps
-# one pin run per area (maintainer, 2026-12-01: the fold layer's fast budget).
+# Review profile: reads the surface sweep's memory sinks.
+# The fast lane keeps one pin run per area (maintainer, 2026-12-01).
 # ledgr-test-profile: review
 testthat::test_that("each candidate's memory sink holds the recorded typed events and keeps only the recorded diagnostic rows", {
   ledgr_test_claim("LCL-0621", block = "LTB-0621", rule = "contract-execution-event-staging", kind = "reference")
@@ -155,8 +155,8 @@ testthat::test_that("each candidate's memory sink holds the recorded typed event
   }
 })
 
-# Review profile: a further durable pin run (about 1 s). The fast lane keeps
-# one pin run per area (maintainer, 2026-12-01: the fold layer's fast budget).
+# Review profile: reads the surface sweep's promotion refusals.
+# The fast lane keeps one pin run per area (maintainer, 2026-12-01).
 # ledgr-test-profile: review
 testthat::test_that("promotion refuses a sweep candidate with an old or missing seed-rule marker, as recorded, before any run row", {
   ledgr_test_claim("LCL-0622", block = "LTB-0622", rule = "contract-strategy-reproducibility", kind = "negative")
@@ -171,8 +171,8 @@ testthat::test_that("promotion refuses a sweep candidate with an old or missing 
   }
 })
 
-# Review profile: a further durable pin run (about 1 s). The fast lane keeps
-# one pin run per area (maintainer, 2026-12-01: the fold layer's fast budget).
+# Review profile: compares the surface sweep's promoted run.
+# The fast lane keeps one pin run per area (maintainer, 2026-12-01).
 # ledgr-test-profile: review
 testthat::test_that("promoting a candidate reruns it on the same calendar with the recorded candidate equity", {
   ledgr_test_claim("LCL-0623", block = "LTB-0623", rule = "contract-strategy-reproducibility", kind = "reference")
@@ -183,8 +183,8 @@ testthat::test_that("promoting a candidate reruns it on the same calendar with t
   testthat::expect_identical(canonical_rows(surface_sweep("promoted")$equity, frozen, "ts_utc"), frozen)
 })
 
-# Review profile: a further durable pin run (about 1 s). The fast lane keeps
-# one pin run per area (maintainer, 2026-12-01: the fold layer's fast budget).
+# Review profile: checks the surface sweep's promoted run.
+# The fast lane keeps one pin run per area (maintainer, 2026-12-01).
 # ledgr-test-profile: review
 testthat::test_that("the promoted candidate's run conserves cash, reconciles its fees and keeps every position equal to its lots", {
   ledgr_test_claim("LCL-0631", block = "LTB-0631", rule = "contract-execution-accounting-events", kind = "invariant")
@@ -527,16 +527,12 @@ positions_asof <- function(con, run_id, ids, time, replay = ledgr_replay_account
   out
 }
 
-# Review profile: two durable runs (an availability run with a disposition and
-# a dense run), each read back through its results plane.
-# ledgr-test-profile: review
-testthat::test_that("a results plane's positions equal replaying the ledger up to each time, dust and all, and a decreasing ledger is refused", {
-  ledgr_test_claim("LCL-0979", block = "LTB-0209", rule = "contract-result-reconstruction", kind = "invariant",
+testthat::test_that("the availability positions timeline comes from one ledger replay and equals replaying the ledger up to each time, dust and all", {
+  ledgr_test_claim("LCL-0209", block = "LTB-0209", rule = "contract-result-reconstruction", kind = "invariant",
                    faults = c("batch_fault", "captured_row_dropped", "captured_row_duplicated", "corporate_rows_after_fills",
-                              "cost_columns_short", "drop_hold", "fault_before_append", "fill_price_ulp", "fill_seq_contiguous",
+                              "cost_columns_short", "fault_before_append", "fill_price_ulp", "fill_seq_contiguous",
                               "marks_from_close", "no_dust_snap", "raw_notice_with_evidence", "reused_lookup",
-                              "sizing_rows_after_decisions", "sizing_skip_recorded", "targets_wrong_refusal",
-                              "worker_capacity_lowered"))
+                              "sizing_rows_after_decisions", "targets_wrong_refusal", "worker_capacity_lowered"))
   # scale_test_events_snapshot() (helper-pit-events.R): AAA, BBB, CCC on
   # fifteen sessions, BBB missing the sixth, CCC known inactive from the
   # tenth. A rotating rebalance trades and CCC is disposed.
@@ -556,9 +552,16 @@ testthat::test_that("a results plane's positions equal replaying the ledger up t
   times <- sort(unique(ledgr_results(bt, "diagnostics")$ts_utc))
   testthat::expect_gt(nrow(ledgr_results(bt, "fills")), 5L)
   testthat::expect_true(any(ledgr_results(bt, "ledger")$event_type == "DISPOSITION"))
+  replay <- ledgr_replay_accounting_events
+  replays <- 0L
+  testthat::local_mocked_bindings(ledgr_replay_accounting_events = function(...) {
+    replays <<- replays + 1L
+    replay(...)
+  }, .package = "ledgr")
   timeline <- ledgr_availability_positions_timeline(con, "timeline", times)
+  testthat::expect_identical(replays, 1L, info = "the timeline reads positions from one ledger replay")
   for (i in seq_along(times)) {
-    testthat::expect_identical(timeline$position[, i], positions_asof(con, "timeline", timeline$ids, times[[i]]),
+    testthat::expect_identical(timeline$position[, i], positions_asof(con, "timeline", timeline$ids, times[[i]], replay),
                                info = format(times[[i]]))
   }
   # Ten buys of 0.1 and one sale of 1: the dust closes with its lot, so AAA is
@@ -580,10 +583,10 @@ testthat::test_that("a results plane's positions equal replaying the ledger up t
   at <- as.POSIXct("2021-02-01 21:00", tz = "UTC") + 86400 * c(-1, 0:9)
   fractional <- ledgr_availability_positions_timeline(con, "synthetic", at)
   for (i in seq_along(at)) {
-    testthat::expect_identical(fractional$position[, i], positions_asof(con, "synthetic", fractional$ids, at[[i]]))
+    testthat::expect_identical(fractional$position[, i], positions_asof(con, "synthetic", fractional$ids, at[[i]], replay))
   }
   testthat::expect_identical(unname(fractional$position["AAA", 11L]), 0)
-  replayed <- ledgr_replay_accounting_events(ledgr_prepare_accounting_events(
+  replayed <- replay(ledgr_prepare_accounting_events(
     DBI::dbGetQuery(con, "SELECT * FROM ledger_events WHERE run_id = 'synthetic' ORDER BY event_seq")))
   testthat::expect_identical(unname(ledgr_accounting_positions_at_pulses(replayed, at, "AAA")[1L, ]),
                              unname(fractional$position["AAA", ]))
@@ -594,9 +597,13 @@ testthat::test_that("a results plane's positions equal replaying the ledger up t
   backwards$ts_utc <- as.POSIXct("2021-03-01 21:00", tz = "UTC") + 86400 * c(2, 0, 1)
   DBI::dbAppendTable(con, "ledger_events", backwards)
   testthat::expect_error(ledgr_availability_positions_timeline(con, "backwards", at), class = "ledgr_invalid_accounting_event")
+})
 
-  # A dense run alternating 3 AAA and 3 BBB: its plane's held flag at every
-  # time equals the per-time replay's nonzero position.
+testthat::test_that("a dense run's results plane replays the ledger once and its held flags equal replaying each ledger prefix", {
+  ledgr_test_claim("LCL-0216", block = "LTB-0216", rule = "contract-result-reconstruction", kind = "invariant",
+                   faults = c("batch_fault", "cost_columns_short", "drop_hold", "fault_before_append", "fill_price_ulp",
+                              "sizing_skip_recorded", "targets_wrong_refusal", "worker_capacity_lowered"))
+  # A dense run alternating 3 AAA and 3 BBB on eight days.
   dense_snapshot <- ledgr_snapshot_from_df(ledgr_test_make_bars(c("AAA", "BBB"), as.Date("2020-01-01") + 0:7),
                                            db_path = tempfile(fileext = ".duckdb"))
   on.exit(ledgr_snapshot_close(dense_snapshot), add = TRUE)
@@ -609,7 +616,14 @@ testthat::test_that("a results plane's positions equal replaying the ledger up t
                                                        opening = ledgr_opening(cash = 10000)), run_id = "dense_once"))
   on.exit(close(dense), add = TRUE)
   testthat::expect_gt(nrow(ledgr_results(dense, "fills")), 4L)
+  replay <- ledgr_replay_accounting_events
+  replays <- 0L
+  testthat::local_mocked_bindings(ledgr_replay_accounting_events = function(...) {
+    replays <<- replays + 1L
+    replay(...)
+  }, .package = "ledgr")
   plane <- ledgr_results(dense, "availability")
+  testthat::expect_identical(replays, 1L, info = "the dense plane replays the ledger once, not once per time")
   testthat::expect_true(any(plane$held))
   dense_con <- get_connection(dense)
   expected_held <- logical(nrow(plane))
@@ -618,12 +632,12 @@ testthat::test_that("a results plane's positions equal replaying the ledger up t
     time <- times[[k]]
     rows <- which(plane$ts_utc == time)
     ids <- as.character(plane$instrument_id[rows])
-    expected_held[rows] <- unname(positions_asof(dense_con, dense$run_id, ids, time)[ids] != 0)
+    expected_held[rows] <- unname(positions_asof(dense_con, dense$run_id, ids, time, replay)[ids] != 0)
   }
   testthat::expect_identical(plane$held, expected_held)
 })
 
-# Heavy protocol: a sweep saved and reopened, then a promotion.
+# Heavy protocol: a sweep saved, reopened and reviewed, then a promotion from the review.
 # ledgr-test-profile: heavy_protocol
 testthat::test_that("a ranked review of a reopened sweep keeps its lineage, and promotion from it records the sweep, the ranked order and its risk", {
   ledgr_test_claim("LCL-0978", block = "LTB-0978", rule = "contract-promotion-commit", kind = "reference",
@@ -659,7 +673,7 @@ testthat::test_that("a ranked review of a reopened sweep keeps its lineage, and 
   testthat::expect_identical(context$selected_candidate$risk_chain_hash, ledgr_risk_chain_hash(risk))
 })
 
-# Heavy protocol: a sweep saved and reopened, then a promotion.
+# Heavy protocol: a sweep saved and reopened, then its candidate promoted with its risk plan.
 # ledgr-test-profile: heavy_protocol
 testthat::test_that("promoting a reopened sweep's candidate replays its risk plan and reaches its final equity", {
   ledgr_test_claim("LCL-0982", block = "LTB-0982", rule = "contract-promotion-commit", kind = "reference")

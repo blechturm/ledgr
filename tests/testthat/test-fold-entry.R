@@ -32,8 +32,9 @@
 # blocks, refusal classes (and a literal message where the old block had one)
 # of hand-built specs, invalid state, coverage gaps and old identity rules.
 #
-# Not tested here: selector equality on recorded spot_fifo sweeps (test-fold-sweeps-and-walk-forward.R), pulse seeds and the
-# caller's RNG on entry (test-fold-pulse-seeds.R), declared-session timing
+# Not tested here: selector equality on recorded spot_fifo sweeps
+# (test-fold-sweeps-and-walk-forward.R), pulse seeds and the caller's RNG on
+# entry (test-fold-pulse-seeds.R), declared-session timing
 # (test-fold-execution-timing.R) and finalisation of a completed fold
 # (test-fold-finalisation.R).
 
@@ -259,8 +260,8 @@ opening <- local({
   }
 })
 
-# Review profile: a further durable pin run (about 1 s). The fast lane keeps
-# one pin run per area (maintainer, 2026-12-01: the fold layer's fast budget).
+# Review profile: compares the opening run, a durable pin run (about 1 s).
+# The fast lane keeps one pin run per area (maintainer, 2026-12-01).
 # ledgr-test-profile: review
 testthat::test_that("an opening book enters as opening ledger rows whose lots the later sales close first, as recorded", {
   ledgr_test_claim("LCL-0611", block = "LTB-0611", rule = "contract-execution-decision-and-fill-contexts", kind = "reference")
@@ -274,8 +275,8 @@ testthat::test_that("an opening book enters as opening ledger rows whose lots th
   }
 })
 
-# Review profile: a further durable pin run (about 1 s). The fast lane keeps
-# one pin run per area (maintainer, 2026-12-01: the fold layer's fast budget).
+# Review profile: checks the opening run, a durable pin run (about 1 s).
+# The fast lane keeps one pin run per area (maintainer, 2026-12-01).
 # ledgr-test-profile: review
 testthat::test_that("the opening run conserves cash, reconciles its fees and keeps every position equal to its lots", {
   ledgr_test_claim("LCL-0612", block = "LTB-0612", rule = "contract-execution-accounting-events", kind = "invariant")
@@ -769,7 +770,7 @@ testthat::test_that("run, sweep and walk-forward build their execution specs thr
   testthat::expect_identical(folds, 3L, info = "walk-forward routes two candidates and one test run through the fold core")
 })
 
-# Review: one durable run on its own snapshot.
+# Review, as the old blocks: a durable run on its own snapshot read back from its run row.
 # ledgr-test-profile: review
 testthat::test_that("a run on a sealed snapshot with a subset universe and fixed features completes and stores the snapshot ID", {
   ledgr_test_claim("LCL-0903", block = "LTB-0903", rule = "contract-execution-entry-points", kind = "reference")
@@ -793,25 +794,43 @@ testthat::test_that("a run on a sealed snapshot with a subset universe and fixed
   testthat::expect_identical(as.list(run), list(status = "DONE", snapshot_id = "subset_universe"))
 })
 
+# An experiment over a counted feature function on the shared witness copy.
+counted_feature_experiment <- function(snapshot, calls) {
+  features <- function(params) {
+    calls$n <- calls$n + 1L
+    list(ledgr::ledgr_ind_sma(params$n))
+  }
+  ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$flat(), features = features,
+                          opening = ledgr::ledgr_opening(cash = 100000), cost_model = ledgr::ledgr_cost_zero())
+}
+
+testthat::test_that("an experiment keeps its feature function unevaluated", {
+  ledgr_test_claim("LCL-0914", block = "LTB-0914", rule = "contract-context-feature-path", kind = "reference")
+  snapshot <- witness_shared()
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  calls <- new.env(parent = emptyenv())
+  calls$n <- 0L
+  exp <- counted_feature_experiment(snapshot, calls)
+  testthat::expect_identical(exp$features_mode, "function")
+  testthat::expect_identical(calls$n, 0L, info = "an experiment must not evaluate its feature function")
+})
+
+# Heavy protocol, where the old block ran: one durable run to count a single
+# feature evaluation.
 # ledgr-test-profile: heavy_protocol
-testthat::test_that("an experiment holds its feature function unevaluated, and a run evaluates it exactly once", {
+testthat::test_that("a run evaluates its experiment's feature function exactly once", {
   ledgr_test_claim("LCL-0904", block = "LTB-0904", rule = "contract-context-feature-path", kind = "reference")
   snapshot <- witness_shared()
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
-  calls <- 0L
-  features <- function(params) {
-    calls <<- calls + 1L
-    list(ledgr::ledgr_ind_sma(params$n))
-  }
-  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$flat(), features = features,
-                                 opening = ledgr::ledgr_opening(cash = 100000), cost_model = ledgr::ledgr_cost_zero())
-  testthat::expect_identical(exp$features_mode, "function")
-  testthat::expect_identical(calls, 0L, info = "an experiment must not evaluate its feature function")
-  bt <- ledgr::ledgr_run(exp, params = list(n = 2), run_id = "feature-fn-run")
+  calls <- new.env(parent = emptyenv())
+  calls$n <- 0L
+  bt <- ledgr::ledgr_run(counted_feature_experiment(snapshot, calls), params = list(n = 2), run_id = "feature-fn-run")
   on.exit(close(bt), add = TRUE)
-  testthat::expect_identical(calls, 1L, info = "a run evaluates its feature function once")
+  testthat::expect_identical(calls$n, 1L, info = "a run evaluates its feature function once")
 })
 
+# Heavy protocol, where the old block ran: two durable runs on two fixture
+# copies, one through each entry point.
 # ledgr-test-profile: heavy_protocol
 testthat::test_that("ledgr_run and ledgr_backtest give the same equity and cash on the same input", {
   ledgr_test_claim("LCL-0905", block = "LTB-0905", rule = "contract-execution-entry-points", kind = "invariant")
@@ -843,6 +862,8 @@ testthat::test_that("ledgr_run and ledgr_backtest give the same equity and cash 
   testthat::expect_equal(a[c("equity", "cash")], b[c("equity", "cash")])
 })
 
+# Heavy protocol, where the old blocks ran: two durable runs on an own
+# snapshot and every result reader of the second.
 # ledgr-test-profile: heavy_protocol
 testthat::test_that("an opening book enters as an opening ledger row, reconstructs from the store and seeds FIFO cost basis", {
   ledgr_test_claim("LCL-0906", block = "LTB-0906", rule = "contract-execution-decision-and-fill-contexts", kind = "reference")
@@ -892,6 +913,8 @@ testthat::test_that("an opening book enters as an opening ledger row, reconstruc
   testthat::expect_equal(unlist(rebuilt[nrow(rebuilt), c("realized_pnl", "unrealized_pnl")], use.names = FALSE), c(10, 0))
 })
 
+# Heavy protocol, where the old block ran: a durable run to read the params a
+# strategy receives.
 # ledgr-test-profile: heavy_protocol
 testthat::test_that("a run without params hands the strategy an empty list", {
   ledgr_test_claim("LCL-0907", block = "LTB-0907", rule = "contract-execution-entry-points", kind = "reference")
@@ -914,17 +937,18 @@ testthat::test_that("a run without params hands the strategy an empty list", {
 
 # Review: two public runs on 40 and 80 sessions.
 # ledgr-test-profile: review
-testthat::test_that("strict built-in features do twice the input work on twice the history", {
+testthat::test_that("each strict built-in feature reads its complete history once, so the work doubles exactly with the history", {
   ledgr_test_claim("LCL-0153", block = "LTB-0153", rule = "contract-context-strict-features", kind = "invariant")
-  # Work is counted outside the sampled causality check, whose recomputations
-  # run inside the same preparation.
+  # Preparation work is counted apart from the sampled causality check, whose
+  # recomputations run inside the same preparation.
   segment <- ledgr_history_feature_segment
   causality <- ledgr_history_feature_causality
-  work <- 0L
+  count <- c(work = 0L, calls = 0L, check_work = 0L, check_calls = 0L)
   checking <- FALSE
   testthat::local_mocked_bindings(
     ledgr_history_feature_segment = function(cert, inputs, fields, rows, ...) {
-      if (!checking) work <<- work + length(rows)
+      at <- if (checking) c("check_work", "check_calls") else c("work", "calls")
+      count[at] <<- count[at] + c(length(rows), 1L)
       segment(cert, inputs, fields, rows, ...)
     },
     ledgr_history_feature_causality = function(...) {
@@ -932,17 +956,28 @@ testthat::test_that("strict built-in features do twice the input work on twice t
       on.exit(checking <<- FALSE)
       causality(...)
     }, .package = "ledgr")
-  observed <- vapply(c(40L, 80L), function(days) {
-    work <<- 0L
+  observed <- lapply(c(40L, 80L), function(days) {
+    count[] <<- 0L
     snapshot <- availability_runtime_fixture(days = days)
     on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
     bt <- ledgr::ledgr_run(ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(),
       features = list(ledgr::ledgr_ind_sma(20L), ledgr::ledgr_ind_returns(20L)), valuation_policy = ledgr::ledgr_valuation_stale(2L),
       opening = ledgr::ledgr_opening(cash = 100000), cost_model = ledgr::ledgr_cost_zero()), run_id = paste0("linear-strict-", days))
     on.exit(close(bt), add = TRUE, after = FALSE)
-    work
-  }, integer(1))
-  testthat::expect_identical(observed[[2L]] / observed[[1L]], 2, info = "feature input work grows linearly with history")
+    testthat::expect_identical(ledgr::ledgr_run_info(snapshot, bt$run_id)$status, "DONE")
+    count
+  })
+  # Two definitions, each one segment over the whole history: 2 x 40 and
+  # 2 x 80 rows. A second pass doubles the calls and the work.
+  testthat::expect_identical(unname(observed[[1L]][c("work", "calls")]), c(80L, 2L), info = "40 sessions: each history once")
+  testthat::expect_identical(unname(observed[[2L]][c("work", "calls")]), c(160L, 2L), info = "80 sessions: each history once")
+  testthat::expect_identical(observed[[2L]][["work"]] / observed[[1L]][["work"]], 2)
+  # The check adds a fixed five segment calls per definition (its probe and
+  # four sampled prefixes), with work bounded by five passes of the history.
+  for (i in 1:2) {
+    testthat::expect_identical(unname(observed[[i]][["check_calls"]]), 2L * 5L)
+    testthat::expect_lte(unname(observed[[i]][["check_work"]]), 2L * 5L * c(40L, 80L)[[i]])
+  }
 })
 
 # Review: one durable run and one sweep per invalid state.
@@ -1079,7 +1114,7 @@ store_query <- function(path, sql, params = list()) {
   DBI::dbGetQuery(con, sql, params = params)
 }
 
-# Review: the private runner on its own store.
+# Review, as the old block: the private runner on its own store, read back through a second connection.
 # ledgr-test-profile: review
 testthat::test_that("the private runner completes a run, writing its run row and one equity row per pulse and no feature table", {
   ledgr_test_claim("LCL-0908", block = "LTB-0908", rule = "contract-persistence-run-lifecycle", kind = "reference")
@@ -1190,6 +1225,8 @@ testthat::test_that("a failure after the fold keeps the ledger, writes no equity
   testthat::expect_identical(as.integer(rows$ledger$event_seq), seq_len(nrow(rows$ledger)))
 })
 
+# Heavy protocol, where the old block ran: two runs, a sweep, a promotion and
+# whole-store snapshots before and after each read.
 # ledgr-test-profile: heavy_protocol
 testthat::test_that("run info reports the recorded risk-chain hash, or NA for a config without one, and reads without side effects", {
   ledgr_test_claim("LCL-0910", block = "LTB-0910", rule = "contract-persistence-run-discovery", kind = "reference")

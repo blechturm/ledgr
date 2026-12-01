@@ -29,8 +29,8 @@
 # tracer, and the RNG and store-append helper units (test-rng-isolation.R);
 # the recorded promotion refusals on the pin's sweep
 # (test-fold-sweeps-and-walk-forward.R); the store gate's other format
-# constants (test-store-gate-contracts.R); preflight's refusal of ambient
-# draws in a parallel sweep (strategy preflight tests).
+# constants (test-persistence-current-format.R); preflight's refusal of ambient
+# draws in a parallel sweep (test-execution-event-staging.R).
 
 # One run of the surface witness (ledgr_test_references$surface_seeded) as
 # the pin ran it: the caller seeds its own stream under the default kinds
@@ -102,8 +102,8 @@ testthat::test_that("a seeded run hands its recorded pulses their rule-v2 seeds 
   surface_expect_recorded("seeded")
 })
 
-# Review profile: a further durable pin run (about 1 s). The fast lane keeps
-# one pin run per area (maintainer, 2026-12-01: the fold layer's fast budget).
+# Review profile: compares the unseeded surface run, a second pin run.
+# The fast lane keeps one pin run per area (maintainer, 2026-12-01).
 # ledgr-test-profile: review
 testthat::test_that("an unseeded run hands its recorded pulses a NULL seed and draws from the caller's own stream", {
   ledgr_test_claim("LCL-0601", block = "LTB-0601", rule = "contract-strategy-reproducibility", kind = "reference")
@@ -111,8 +111,8 @@ testthat::test_that("an unseeded run hands its recorded pulses a NULL seed and d
   surface_expect_recorded("unseeded")
 })
 
-# Review profile: a further durable pin run (about 1 s). The fast lane keeps
-# one pin run per area (maintainer, 2026-12-01: the fold layer's fast budget).
+# Review profile: reads the caller's RNG after both surface runs.
+# The fast lane keeps one pin run per area (maintainer, 2026-12-01).
 # ledgr-test-profile: review
 testthat::test_that("seeded and unseeded runs leave the caller's RNG kind and seed as the pin recorded them", {
   ledgr_test_claim("LCL-0602", block = "LTB-0602", rule = "contract-strategy-reproducibility", kind = "reference")
@@ -123,8 +123,8 @@ testthat::test_that("seeded and unseeded runs leave the caller's RNG kind and se
   }
 })
 
-# Review profile: a further durable pin run (about 1 s). The fast lane keeps
-# one pin run per area (maintainer, 2026-12-01: the fold layer's fast budget).
+# Review profile: reads both surface runs' stored configurations.
+# The fast lane keeps one pin run per area (maintainer, 2026-12-01).
 # ledgr-test-profile: review
 testthat::test_that("a seeded run's stored configuration records pulse-seed rule 2 and its seed, an unseeded one neither", {
   ledgr_test_claim("LCL-0603", block = "LTB-0603", rule = "contract-strategy-reproducibility", kind = "reference")
@@ -158,8 +158,8 @@ testthat::test_that("a seeded configuration under another pulse-seed rule, or no
   }
 })
 
-# Review profile: a further durable pin run (about 1 s). The fast lane keeps
-# one pin run per area (maintainer, 2026-12-01: the fold layer's fast budget).
+# Review profile: checks both surface runs (the unseeded one a second pin run).
+# The fast lane keeps one pin run per area (maintainer, 2026-12-01).
 # ledgr-test-profile: review
 testthat::test_that("the seeded and unseeded runs conserve cash, reconcile their fees and keep positions equal to their lots", {
   ledgr_test_claim("LCL-0605", block = "LTB-0605", rule = "contract-execution-accounting-events", kind = "invariant")
@@ -402,7 +402,7 @@ same_calendar_execute <- function() {
   sessions <- ws42_history_fixture(strategy = strategy, features = list())
   on.exit(ledgr::ledgr_snapshot_close(sessions$snapshot), add = TRUE)
   out$sessions <- run(sessions$exp, run_id = "ps-sessions", seed = 7L)
-  out$sessions_axis <- ws42_iso(sessions$axis)
+  out$sessions_axis <- format(sessions$axis, "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
   scheduled <- ws42_history_fixture(strategy = strategy, features = list(),
                                     schedule = ledgr::ledgr_schedule_dates(sessions$days[c(3L, 6L)]))
   on.exit(ledgr::ledgr_snapshot_close(scheduled$snapshot), add = TRUE)
@@ -457,7 +457,7 @@ testthat::test_that("a straight run, a fresh rerun, a run window and a scheduled
   testthat::expect_identical(unname(out$scheduled$pulse_seed), ledgr:::ledgr_pulse_seeds(7L, c(3L, 6L)))
 })
 
-# Review profile: reads the same-calendar runs.
+# Review profile: reads the same-calendar runs' pulse-seed call counts.
 # ledgr-test-profile: review
 testthat::test_that("a seeded fold computes its pulse-seed vector once, with no derived-seed hash and no per-pulse JSON", {
   ledgr_test_claim("LCL-0942", block = "LTB-0942", rule = "contract-strategy-reproducibility", kind = "negative")
@@ -479,7 +479,7 @@ testthat::test_that("a seeded fold computes its pulse-seed vector once, with no 
   testthat::expect_identical(json[["straight"]] - json[["unseeded"]], json[["slice"]] - json[["slice_unseeded"]])
 })
 
-# Review profile: reads the same-calendar runs.
+# Review profile: reads the same-calendar restart's ledger and equity.
 # ledgr-test-profile: review
 testthat::test_that("a fresh rerun of a failed seeded attempt replays the ambient stream from pulse one, so its ledger and equity equal the straight run's", {
   ledgr_test_claim("LCL-0943", block = "LTB-0943", rule = "contract-strategy-reproducibility", kind = "invariant")
