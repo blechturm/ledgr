@@ -413,7 +413,7 @@ ledgr_test_lookahead_violations <- function(name, cutoff, def = NULL) {
   rules[names(broken)[broken]]
 }
 
-# --- Bundle A ----------------------------------------------------------------
+# --- Fourteen-bar witness input ---------------------------------------------
 
 # Three instruments A, B, C on 14 daily bars from 2021-01-04, the same price
 # rule as three_daily: the input of the pin's Section 19.2 witnesses
@@ -478,7 +478,7 @@ ledgr_test_references$surface_seeded <- list(fixture = "witness_daily", run_id =
     portfolio_state = list(n = 0L, tag = "start"))
   })
 
-# --- Bundle C (carrier, publication, accounting replay) ---------------------
+# --- Tight-cash input --------------------------------------------------------
 
 # Three instruments A, B, C on 10 daily bars from 2021-01-04, prices
 # swinging 1 percent around 10, 20 and 30, volume 1000: the input of the
@@ -584,7 +584,7 @@ ledgr_test_references$context_retained <- list(fixture = "witness_daily", run_id
       portfolio_state = list(n = 0L), asset_state = list(flag = FALSE))
   })
 
-# Bundle F: the recorded s2_sizing_notice workload uses three_daily's exact
+# The recorded s2_sizing_notice workload uses three_daily's exact
 # 30-bar shape. Only the snapshot label differs; it affects none of the
 # selected economic or diagnostic columns. No additional fixture is needed.
 ledgr_test_references$sizing_notice <- list(fixture = "three_daily",
@@ -806,7 +806,7 @@ ledgr_test_sweep_artifact_counts <- function(snapshot) {
   }, integer(1)), tables)
 }
 
-# --- F3: shared context inputs ---------------------------------------------
+# --- Strategy-context inputs -------------------------------------------------
 
 strategy_context_entrance_fixture <- function(availability = FALSE, members = NULL, positions = NULL, restricted = NULL,
     priced = NULL, equity = 300) {
