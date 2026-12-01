@@ -72,6 +72,10 @@ workstream or authorizing a learning framework or session API.
 Revision 18 records the switch closed (Cut 28, workstreams 48 and 49): the
 lean core is the package's one fold engine and the old fold is deleted. The
 WS14a test cut is next, then the product cleanup cut, then WS14.
+Revision 19 records the maintainer's 2026-12-02 routing of the test-lanes
+RFC: the WS14a governance chore becomes a small governance cut that also
+implements that RFC's accepted synthesis, after the product cleanup cut and
+before WS14.
 Inputs: the roadmap and the [inventory reconciliation](https://github.com/blechturm/ledgr/blob/ea580bc6b1d345f7aae9e6836b4f12fe94e18afe/inst/design/ledgr_v0_2_3_spec_packet/inventory_reconciliation.md).
 
 **Release goal:** a coherent, readable path from declared features to
@@ -1628,6 +1632,31 @@ execution-sensitive economics cuts are held to rule 17 instead.
   describes ticket evidence. The chore drafts the text from Cut 29's
   accepted form and the maintainer accepts it; it changes no product code,
   test or oracle.
+- **Test lanes (maintainer, 2026-12-02; routed here).** The fast lane is
+  also CRAN's set and grew from 70.8 s to 306 s locally before Cut 29,
+  because an undeclared block is fast and nothing bounds a change's cost.
+  The [test-lanes RFC](../rfc/README.md#test-lanes) settles the design. The
+  governance chore above becomes a small governance cut that also
+  implements that RFC's accepted synthesis:
+  - two memberships, `fast` and `review`; CRAN runs `fast`;
+  - every block declares its profile; the existing scanner fails closed on
+    a missing declaration instead of defaulting to `fast`; migration writes
+    today's effective profile once;
+  - fast admission and demotion name the failure condition or promise and,
+    for a demotion, the surviving detector and the detection delay;
+  - the ordinary and CRAN bounds frozen after Cut 29's authorized reset;
+    the local reference run binding at every cut close and before a
+    release; a raise needs a reasoned maintainer decision;
+  - a non-gating per-change cost report in CI from the runner's census;
+  - affected review blocks run before a change that adds review-only
+    evidence, or touches behaviour only review blocks protect, is handed
+    off.
+
+  The fail-closed profile is a rule of the existing control plane and the
+  cost report reads the existing census; neither is a new checker that
+  polices tests. Order: after the product cleanup cut, before WS14. If the
+  synthesis is not accepted when the cut is drafted, the chore proceeds
+  with the rules above and the lanes wait for their own cut.
 
 ### WS14. Performance convergence checkpoint
 
@@ -1929,13 +1958,19 @@ defined there.
   (topic files, a named rule per block, fixed oracle kinds, a not-tested
   list, shared fixtures, per-layer budgets, and an agent rule replacing
   "add tests for the acceptance criteria"). Routed in WS14a.
+- **Test lanes, 2026-12-02:** the fast lane is also CRAN's set and grows
+  with every feature. The test-lanes RFC (two memberships, explicit profile
+  failing closed, a binding local ceiling frozen after Cut 29, a CI cost
+  report) is implemented by the WS14a governance chore, which becomes a
+  small governance cut after the product cleanup cut and before WS14.
+  Routed in WS14a.
 
 A, B and the scope answers were accepted with this plan on 2026-10-28. The
 typed-accounting and typed-fold-carrier amendments were accepted on
 2026-10-29; the performance-convergence and peer-scaling amendments were
 accepted on 2026-10-31; the WS4b behavior amendment was accepted on
 2026-11-01; the entropy amendment was accepted on 2026-11-02; the
-per-pulse durable records routing was accepted on 2026-11-03.
+per-pulse durable records routing was accepted on 2026-11-03; the test-lanes routing (revision 19) was directed by the maintainer on 2026-12-02.
 
 ## 7. Release definition of done
 
