@@ -10,8 +10,9 @@
 # Negative: pin refusal classes/messages (fixtures/risk/), step order,
 # handler ownership, and atomicity of a failed pulse, run or sweep candidate.
 # Not tested here: risk objects, their identity and plan compilation
-# (test-risk-model.R); risk identity in run configs (test-risk-config.R);
-# promotion and worker identity (the promotion and sweep topics).
+# (test-risk-model.R); risk identity in run configs (test-execution-identity.R);
+# promotion of a candidate's risk identity (test-promotion-commit.R); worker
+# identity (test-fold-sweeps-and-walk-forward.R).
 
 risk_record_cases <- function() {
   ids <- c("CCC", "AAA", "BBB")
@@ -454,12 +455,10 @@ testthat::test_that("a public run applies the long-only step to a negative targe
   testthat::expect_identical(nrow(ledgr_results(bt, "ledger")), 0L, info = "long-only turns the short target into flat")
 })
 
-# Several sweeps and runs on one snapshot.
-# ledgr-test-profile: review
-testthat::test_that("risk parameters resolve per sweep candidate, a bad value fails its candidate, and an unresolved reference refuses at setup", {
-  ledgr_test_claim("LCL-1309", block = "LTB-1309", rule = "contract-execution-target-risk", kind = "negative")
-  snapshot <- ledgr_snapshot_from_df(ledgr_test_make_bars("AAA", as.Date("2024-01-01") + 0:3),
-                                     db_path = ledgr_test_fresh_path("risk-param"))
+# Three setup refusals on a fresh copy of the three_daily fixture; no fold.
+testthat::test_that("a risk parameter whose value is an unresolved ledgr_param() refuses at setup, before any fold", {
+  ledgr_test_claim("LCL-1313", block = "LTB-1313", rule = "contract-execution-target-risk", kind = "negative")
+  snapshot <- ledgr_snapshot_open(ledgr_test_fixture_copy("three_daily"), "s2_sizing_combo")
   on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
   folds <- 0L
   execute_fold <- ledgr:::ledgr_execute_fold
@@ -467,15 +466,12 @@ testthat::test_that("risk parameters resolve per sweep candidate, a bad value fa
     folds <<- folds + 1L
     execute_fold(...)
   }, .package = "ledgr")
-  risk <- ledgr_risk_max_weight(ledgr_param("cap"))
   capped <- function(risk_chain) {
-    ledgr_experiment(opening = ledgr_opening(cash = 100000), snapshot = snapshot, strategy = risk_first_pulse(c(AAA = 1000)),
+    ledgr_experiment(opening = ledgr_opening(cash = 1000), snapshot = snapshot, strategy = risk_first_pulse(c(A = 1)),
                      risk_chain = risk_chain, cost_model = ledgr_cost_zero())
   }
-  exp <- capped(risk)
-
-  # A parameter whose value is itself a ledgr_param() refuses before any fold,
-  # on a run and as a sweep candidate's setup failure, and before a later
+  exp <- capped(ledgr_risk_max_weight(ledgr_param("cap")))
+  # Refused on a run, as a sweep candidate's setup failure, and before a later
   # step's invalid weight (contracts.md). The pin compiled such a value and
   # failed later, so the literal is the one this rule was written with.
   unresolved <- "Risk parameter `cap` is itself an unresolved `ledgr_param()` reference"
@@ -489,6 +485,18 @@ testthat::test_that("risk parameters resolve per sweep candidate, a bad value fa
   testthat::expect_error(ledgr_run(chained, params = list(cap = ledgr_param("other"), floor = 2), run_id = "unresolved-risk-first"),
                          unresolved, fixed = TRUE, class = "ledgr_invalid_risk_plan")
   testthat::expect_identical(folds, 0L, info = "an unresolved reference refuses before any fold")
+})
+
+# A three-candidate sweep and a stopping sweep on one snapshot.
+# ledgr-test-profile: review
+testthat::test_that("risk parameters resolve per sweep candidate, and a bad value fails its candidate or stops the sweep", {
+  ledgr_test_claim("LCL-1309", block = "LTB-1309", rule = "contract-execution-target-risk", kind = "negative")
+  snapshot <- ledgr_snapshot_from_df(ledgr_test_make_bars("AAA", as.Date("2024-01-01") + 0:3),
+                                     db_path = ledgr_test_fresh_path("risk-param"))
+  on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
+  risk <- ledgr_risk_max_weight(ledgr_param("cap"))
+  exp <- ledgr_experiment(opening = ledgr_opening(cash = 100000), snapshot = snapshot, strategy = risk_first_pulse(c(AAA = 1000)),
+                          risk_chain = risk, cost_model = ledgr_cost_zero())
 
   # Caps 0.1 and 0.2 both complete and the higher cap buys more of a rising
   # AAA; a cap of 2 fails its own candidate; every row keeps the

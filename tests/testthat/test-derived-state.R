@@ -48,7 +48,7 @@ derived_state_cfg <- function(ids, start, end, initial_cash, commission_fixed, c
   ), cost_model)
 }
 
-testthat::test_that("a rebuild replays stored fills into positions, fee-adjusted cash and marked equity, idempotently, and an empty ledger keeps the opening cash", {
+testthat::test_that("a rebuild replays stored fills into positions, fee-adjusted cash and marked equity, idempotently; an empty ledger keeps the opening cash, also through ledgr_state_reconstruct()", {
   ledgr_test_claim("LCL-1311", block = "LTB-1311", rule = "contract-result-reconstruction", kind = "reference")
   con <- DBI::dbConnect(duckdb::duckdb(), dbdir = ":memory:")
   on.exit(DBI::dbDisconnect(con, shutdown = TRUE), add = TRUE)
@@ -111,6 +111,13 @@ testthat::test_that("a rebuild replays stored fills into positions, fee-adjusted
   testthat::expect_true(all(eq$cash == 500))
   testthat::expect_true(all(eq$positions_value == 0))
   testthat::expect_true(all(eq$equity == 500))
+  # The public wrapper rebuilds the same run and returns its state: one
+  # position row per universe instrument and the three persisted equity rows.
+  out <- ledgr_state_reconstruct(empty, con)
+  testthat::expect_true(all(c("positions", "cash", "pnl", "equity_curve") %in% names(out)))
+  testthat::expect_equal(nrow(out$positions), 2)
+  testthat::expect_equal(nrow(out$equity_curve), 3)
+  testthat::expect_equal(DBI::dbGetQuery(con, "SELECT COUNT(*) AS n FROM equity_curve WHERE run_id = ?", params = list(empty))$n[[1]], 3)
 })
 
 testthat::test_that("a rebuild that refuses invalid typed fill effects keeps the stored equity rows", {

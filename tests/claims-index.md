@@ -514,7 +514,7 @@ Source: Cut 4 LDG-2950.
 
 - LTB-0154, test-long-window-regression-control.R: the release-only regression scripts are called from no test or workflow and refuse without the release flag (negative; contract-verification-terminal-and-snapshot-gates)
 
-## LCL-0158 (fast; maintainer)
+## LCL-0158 (review; maintainer)
 
 Corporate-action terminal policy schema 2 and the valuation exhaustion choice are closed and versioned; terminal labels, choices, haircut, frozen fallback, each cash policy and the exhaustion choice enter run and experiment identity, and only the current schemas are accepted
 Source: Cut 6 LDG-2953.
@@ -523,7 +523,7 @@ Source: Cut 6 LDG-2953.
 
 ## LCL-0162 (review; maintainer)
 
-Every ordinary terminal choice disposes once at its declared price before the strategy decision and the run stores the policy it executed; two lifetime terminals on one pulse resolve by exact label and by the default entry, with haircut arithmetic
+Every ordinary terminal choice disposes once at its declared price before the strategy decision and the run stores the policy it executed
 Source: Cut 6 LDG-2955; terminal-outcomes synthesis section 7 case 2.
 
 - LTB-0162, test-fold-finalisation.R: every ordinary terminal choice disposes once at its declared price before the decision, and stores the policy it executed (reference; contract-availability-valuation)
@@ -572,7 +572,7 @@ Source: Cut 6 LDG-2959; terminal-outcomes synthesis section 4.
 
 ## LCL-0173 (review; maintainer)
 
-Valuation evidence matches a pulse-level oracle, each frozen holding enters and leaves its freeze on its own sessions, and the frozen-worthless bound leaves metrics unchanged
+Valuation evidence matches a pulse-level oracle, each frozen holding enters and leaves its freeze on its own sessions (also when one regains a close after the other), an interrupted attempt restarts to the same events, equity and diagnostics, and the frozen-worthless bound leaves metrics unchanged
 Source: Cut 6 LDG-2959; terminal-outcomes synthesis section 4.
 
 - LTB-0173, test-fold-finalisation.R: valuation evidence matches a pulse-level oracle, frozen holdings move independently, and the frozen-worthless bound leaves metrics unchanged (reference; contract-result-completion-and-valuation)
@@ -710,7 +710,7 @@ Source: Cut 11 LDG-2980.
 
 - LTB-0205, test-fold-finalisation.R: rerunning an interrupted walk-forward restarts its unfinished test run, and a finished session reruns by reopening (reference; contract-execution-walk-forward-folds)
 
-## LCL-0206 (fast; maintainer)
+## LCL-0206 (review; maintainer)
 
 Window and precompute boundaries on the first or last sealed date resolve to that session; dates outside the range refuse and name it
 Source: Cut 11 LDG-2991.
@@ -1497,7 +1497,7 @@ Source: v0.2.3 Cut 7 LDG-3183; strategy-authoring synthesis D3 and final-review 
 
 ## LCL-0522 (fast; maintainer)
 
-Declared asset and portfolio scalar defaults preserve their atomic type and explicit missingness in memory; asset fields align by stable ID across a changed decision axis and unknown/off-axis fields refuse; pulse inspection accepts declared asset and portfolio defaults, exposes ctx$state, and refuses the retired state_prev argument without an alias
+Declared asset and portfolio scalar defaults preserve their atomic type and explicit missingness in memory; asset fields align by stable ID across a changed decision axis and unknown/off-axis fields refuse; pulse inspection accepts declared asset and portfolio defaults, exposes ctx$state, and refuses the retired state_prev argument without an alias; the state view constructor and every live callback of a stateful run expose ctx$state with the class vector ledgr_strategy_state_view, list
 Source: v0.2.3 Cut 7 LDG-3185; strategy-authoring synthesis D5.
 
 - LTB-0532, test-fold-strategy-outputs.R: declared state keeps its type, missingness and stable-ID axis, refuses off-axis or unknown values, and pulse inspection takes the declarations (reference; contract-availability-context-and-state)
@@ -1507,7 +1507,7 @@ Source: v0.2.3 Cut 7 LDG-3185; strategy-authoring synthesis D5.
 ledgr_strategy_result patches declared fields, raw state_update is complete replacement, reset_state restores every default, and intent metadata does not become state
 Source: v0.2.3 Cut 7 LDG-3186; strategy-authoring synthesis D5.
 
-- LTB-0533, test-fold-strategy-outputs.R: a helper patch updates named fields, a raw state update replaces all, a reset restores defaults, and in-place changes persist (reference; contract-availability-context-and-state)
+- LTB-0533, test-fold-strategy-outputs.R: a helper patch updates named fields, a raw state update replaces all, and a reset restores defaults (reference; contract-availability-context-and-state)
 
 ## LCL-0524 (review; maintainer)
 
@@ -3604,10 +3604,10 @@ Source: contracts.md#contract-execution-target-risk.
 
 ## LCL-1309 (review; maintainer)
 
-Risk parameters resolve through sweep candidate params (a higher cap completes with more final equity), an invalid resolved value fails only its candidate or stops the sweep with ledgr_invalid_risk_model, every row keeps the parameterized plan's hash and JSON, and an unresolved ledgr_param() value refuses with ledgr_invalid_risk_plan before any fold, on a run, as a candidate setup failure and before a later step's invalid weight
+Risk parameters resolve through sweep candidate params (a higher cap completes with more final equity), an invalid resolved value fails only its candidate or stops the sweep with ledgr_invalid_risk_model, and every row keeps the parameterized plan's hash and JSON
 Source: contracts.md#contract-execution-target-risk.
 
-- LTB-1309, test-fold-risk.R: risk parameters resolve per sweep candidate, a bad value fails its candidate, and an unresolved reference refuses at setup (negative; contract-execution-target-risk)
+- LTB-1309, test-fold-risk.R: risk parameters resolve per sweep candidate, and a bad value fails its candidate or stops the sweep (negative; contract-execution-target-risk)
 
 ## LCL-1310 (fast; maintainer)
 
@@ -3618,10 +3618,10 @@ Source: contracts.md#contract-execution-target-risk.
 
 ## LCL-1311 (fast; maintainer)
 
-The derived-state rebuild replays two stored fills into position 1, fee-adjusted cash and marked equity rows, a second rebuild changes nothing and the ledger is not written, and an empty ledger yields no positions and opening-cash equity rows on every bar; this low-level reconstruction rebuilds the persisted derived artifacts
+The derived-state rebuild replays two stored fills into position 1, fee-adjusted cash and marked equity rows, a second rebuild changes nothing and the ledger is not written, and an empty ledger yields no positions and opening-cash equity rows on every bar; this low-level reconstruction rebuilds the persisted derived artifacts, and the public ledgr_state_reconstruct() returns positions (one row per universe instrument), cash, pnl and the equity curve, with the three equity rows persisted
 Source: contracts.md#contract-result-reconstruction.
 
-- LTB-1311, test-derived-state.R: a rebuild replays stored fills into positions, fee-adjusted cash and marked equity, idempotently, and an empty ledger keeps the opening cash (reference; contract-result-reconstruction)
+- LTB-1311, test-derived-state.R: a rebuild replays stored fills into positions, fee-adjusted cash and marked equity, idempotently; an empty ledger keeps the opening cash, also through ledgr_state_reconstruct() (reference; contract-result-reconstruction)
 
 ## LCL-1312 (fast; maintainer)
 
@@ -3629,6 +3629,27 @@ A rebuild that refuses invalid typed fill effects with ledgr_invalid_ledger_meta
 Source: contracts.md#contract-result-reconstruction.
 
 - LTB-1312, test-derived-state.R: a rebuild that refuses invalid typed fill effects keeps the stored equity rows (negative; contract-result-reconstruction)
+
+## LCL-1313 (fast; maintainer)
+
+A risk parameter whose value is itself an unresolved ledgr_param() refuses with ledgr_invalid_risk_plan before any fold: on a run, as a sweep candidate's setup failure, and before a later step's invalid weight
+Source: contracts.md#contract-execution-target-risk.
+
+- LTB-1313, test-fold-risk.R: a risk parameter whose value is an unresolved ledgr_param() refuses at setup, before any fold (negative; contract-execution-target-risk)
+
+## LCL-0170 (fast; maintainer)
+
+Exact labels, the default entry and haircut arithmetic price one terminal pulse
+Source: Cut 6 LDG-2955.
+
+- LTB-0170, test-fold-finalisation.R: an exact label and the default entry price two terminals on one pulse, with haircut arithmetic (reference; contract-availability-valuation)
+
+## LCL-0215 (fast; maintainer)
+
+A complete typed replacement changed through in-place list mutation is persisted with its current value
+Source: Cut 11 LDG-2986, WS22 Codex close review F1; Cut 7 LDG-3185.
+
+- LTB-0215, test-fold-strategy-outputs.R: a complete typed replacement changed in place before it is returned is carried with its current value (reference; contract-availability-context-and-state)
 
 ## LCL-1365 (fast; maintainer)
 

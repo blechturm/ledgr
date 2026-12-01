@@ -22,6 +22,7 @@ schedule_test_axis <- function() {
   )
 }
 
+# Review profile as the accepted disposition placed it (no fixture, about 0.1 s).
 # ledgr-test-profile: review
 testthat::test_that("public schedule constructors make inert declarations that survive serialization and JSON, and malformed ones refuse", {
   ledgr_test_claim("LCL-0492", block = "LTB-0501", rule = "contract-execution-fold-core", kind = "invariant")
@@ -65,6 +66,7 @@ testthat::test_that("public schedule constructors make inert declarations that s
   }
 })
 
+# Review profile as the accepted disposition placed it (compiler calls, no run).
 # ledgr-test-profile: review
 testthat::test_that("one compiler maps fixed, date, parameter, weekday and month-day schedules onto the parent session axis with exact boundaries and refusals", {
   ledgr_test_claim("LCL-0493", block = "LTB-0502", rule = "contract-execution-fold-core", kind = "reference")
@@ -437,6 +439,7 @@ testthat::test_that("one compiler maps fixed, date, parameter, weekday and month
   testthat::expect_false(grepl("for (", compiler_source, fixed = TRUE))
 })
 
+# Review profile as the accepted disposition placed it (one history fixture, no run).
 # ledgr-test-profile: review
 testthat::test_that("a schedule changes schedule identity while the strategy's ID, parameters, provenance and preflight stay those of the undecorated function", {
   ledgr_test_claim("LCL-0494", block = "LTB-0503", rule = "contract-execution-identity", kind = "invariant")
@@ -465,6 +468,7 @@ testthat::test_that("a schedule changes schedule identity while the strategy's I
   testthat::expect_false(ledgr_strategy_preflight(tier3)$allowed)
 })
 
+# Four durable runs on three history fixtures, with reopens of tampered stores.
 # ledgr-test-profile: review
 testthat::test_that("the current schema stores, reopens and discloses a run's schedule and counts, and readers refuse tampered schedule evidence", {
   ledgr_test_claim("LCL-0497", block = "LTB-0506", rule = "contract-persistence-run-discovery", kind = "reference",

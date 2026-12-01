@@ -1023,7 +1023,7 @@ testthat::test_that("a binding risk cap and a later cash rejection leave the hel
   testthat::expect_true(any(cash_rows$reason_code == "insufficient_cash"))
 })
 
-# Module values and pulse inspection on one sealed snapshot; no run.
+# Module values, pulse inspection and one hold run on one sealed snapshot.
 testthat::test_that("declared state keeps its type, missingness and stable-ID axis, refuses off-axis or unknown values, and pulse inspection takes the declarations", {
   ledgr_test_claim("LCL-0522", block = "LTB-0532", rule = "contract-availability-context-and-state",
     kind = "reference", faults = c("state_broadcast_accepted", "state_view_fast"))
@@ -1095,6 +1095,16 @@ testthat::test_that("declared state keeps its type, missingness and stable-ID ax
   testthat::expect_false("state_prev" %in% names(pulse))
   testthat::expect_error(ledgr_pulse_snapshot(snapshot, universe = "AAA", ts_utc = "2024-01-02T00:00:00Z",
                                               state_prev = list(count = 1L)), class = "ledgr_invalid_strategy_state")
+  # Every live callback of a stateful run sees ctx$state as the same view class.
+  seen <- new.env(parent = emptyenv())
+  seen$classes <- list()
+  watch <- function(ctx, params) {
+    seen$classes[[length(seen$classes) + 1L]] <- class(ctx$state)
+    ctx$hold()
+  }
+  close(ledgr_run(so_state_experiment(snapshot, watch, portfolio_state = list(count = 0L)), run_id = "state-view-class"))
+  testthat::expect_gt(length(seen$classes), 0L)
+  for (cls in seen$classes) testthat::expect_identical(cls, c("ledgr_strategy_state_view", "list"))
 })
 
 # Four durable runs on one snapshot.
@@ -1126,9 +1136,10 @@ testthat::test_that("declaration order leaves a run's configuration hash unchang
   for (cls in seen$classes) testthat::expect_identical(cls, c("ledgr_strategy_state_view", "list"))
 })
 
-# Two durable runs.
+# A durable run through every state callback form; review profile as the
+# accepted disposition placed it.
 # ledgr-test-profile: review
-testthat::test_that("a helper patch updates named fields, a raw state update replaces all, a reset restores defaults, and in-place changes persist", {
+testthat::test_that("a helper patch updates named fields, a raw state update replaces all, and a reset restores defaults", {
   ledgr_test_claim("LCL-0523", block = "LTB-0533", rule = "contract-availability-context-and-state",
     kind = "reference", faults = c("batch_fault", "drop_hold", "fault_before_append", "sizing_skip_recorded",
     "state_broadcast_accepted", "targets_wrong_refusal"))
@@ -1164,8 +1175,15 @@ testthat::test_that("a helper patch updates named fields, a raw state update rep
   testthat::expect_identical(apply_values(broadcast, list(peak = c(BBB = NA_real_, AAA = 4)))$peak, c(BBB = NA_real_, AAA = 4))
   testthat::expect_error(apply_values(previous, list(peak = NaN)), class = "ledgr_invalid_strategy_state")
   testthat::expect_identical(apply_values(previous, list(), patch = FALSE), previous)
-  # A complete typed replacement changed in place before it is returned is
-  # carried with its current value.
+})
+
+# One durable run of four pulses.
+testthat::test_that("a complete typed replacement changed in place before it is returned is carried with its current value", {
+  ledgr_test_claim("LCL-0215", block = "LTB-0215", rule = "contract-availability-context-and-state", kind = "reference",
+    faults = c("batch_fault", "drop_hold", "fault_before_append", "sizing_skip_recorded", "targets_wrong_refusal"),
+    defect = "a payload reused on identical() kept the stale state of a list changed in place")
+  snapshot <- so_state_snapshot()
+  on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
   live <- new.env()
   live$x <- numeric()
   mutate <- function(ctx, params) {
@@ -1177,7 +1195,7 @@ testthat::test_that("a helper patch updates named fields, a raw state update rep
   in_place <- ledgr_run(so_state_experiment(snapshot, mutate, portfolio_state = list(x = 0)), run_id = "state-in-place")
   on.exit(close(in_place), add = TRUE, after = FALSE)
   testthat::expect_gt(length(unique(live$x)), 3L)
-  testthat::expect_identical(live$x, as.double(seq_along(live$x)))
+  testthat::expect_identical(live$x, as.double(seq_along(live$x)), info = "each pulse sees the previous pulse's changed value")
 })
 
 # An interrupted attempt and its restart.
@@ -1245,6 +1263,7 @@ testthat::test_that("declared asset state keeps shared IDs and defaults new IDs 
   testthat::expect_true(all(c(2L, 3L) %in% lengths(seen$axis)))
 })
 
+# Sweeps run sequentially and on two workers.
 # ledgr-test-profile: heavy_protocol
 testthat::test_that("identical stateful sweep candidates keep their own declared state, sequentially and on two workers", {
   ledgr_test_claim("LCL-0527", block = "LTB-0537", rule = "contract-availability-context-and-state",
@@ -1275,6 +1294,7 @@ testthat::test_that("identical stateful sweep candidates keep their own declared
   testthat::expect_identical(comparable(ledgr_sweep_trades(parallel)), comparable(trades))
 })
 
+# A walk-forward with two committed test runs.
 # ledgr-test-profile: heavy_protocol
 testthat::test_that("every walk-forward test run starts its declared state from the defaults", {
   ledgr_test_claim("LCL-0528", block = "LTB-0538", rule = "contract-availability-context-and-state",
