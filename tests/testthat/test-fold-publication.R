@@ -1,22 +1,34 @@
 # Publication of fold output: the diagnostic writer's bounded chunks, the
 # output handlers' event buffers and store appends, the durable diagnostic
-# sequence, the run-long mark record, the retaining handler's room, and a
-# raising handler leg (contracts.md#contract-execution-event-staging,
-# contracts.md#contract-execution-fold-core).
+# sequence, the run-long mark record, the retaining handler's room, a
+# raising handler leg, the fill publication deltas, the memory summary's
+# equity record, the worker memory sink, the decoder and the implicit
+# certification (contracts.md#contract-execution-event-staging,
+# contracts.md#contract-execution-fold-core,
+# contracts.md#contract-execution-accounting-events,
+# contracts.md#contract-result-fills-and-sweep-restoration,
+# contracts.md#contract-result-read-surfaces,
+# contracts.md#contract-persistence-fold-evidence).
 #
 # Reference: the pin's recorded outcomes (fixtures/fold-publication/,
-# PROVENANCE.md there) compared exactly, as canonical text.
+# PROVENANCE.md there) compared exactly, as canonical text; where the pin has
+# no record (the last section), hand arithmetic, the input rows or literals.
 # Invariant: the shared checker on the one completed run compared with the
 # pin (s3_many_gaps, inline in LTB-0718) and the lookahead checker on it
-# (LTB-0725); the capacity sweeps refuse and leave no run to check.
+# (LTB-0725); the capacity sweeps refuse and leave no run to check. A worker
+# sink against the same sweep in process, and a committed run's ledger
+# against the same candidate's memory events.
 # Negative: order and atomicity witnesses of the writer and buffers, and the
 # writer's chunk-size refusals, the store's sequence uniqueness and the
 # capacity refusal with the pin's recorded class and message
-# (fixtures/fold-publication/refusals.csv and capacity-sweeps.csv).
+# (fixtures/fold-publication/refusals.csv and capacity-sweeps.csv); the
+# decoder's refusal of corrupt stored evidence (class only, no literal is
+# recorded) and the certification's order and missing-safe controls.
 #
-# Not tested here: the diagnostic decoder and its stored-evidence refusals
-# (a result reader), the worker sink transport (review lane, its own owner),
-# and the bound-one terminal batches (test-fold-carrier.R).
+# Not tested here: the bound-one terminal batches (test-fold-carrier.R), the
+# decoder's sequence-order tokens and handle-scoped validation reuse (the
+# diagnostic decoder's own file), and the stored fills reader's leg
+# projection (test-fold-accounting-replay.R).
 
 # A typed explicit diagnostic block of n rows, as the fold's terminal
 # expansion hands it to writer$append_block().
@@ -396,4 +408,451 @@ testthat::test_that("a raising handler leg method reaches the caller and nothing
                              c("FAILED", "ledgr_test_leg_failure", "injected leg failure"))
   testthat::expect_identical(c(nrow(as.data.frame(ledgr::ledgr_sweep_returns(sw))), nrow(as.data.frame(ledgr::ledgr_sweep_trades(sw)))),
                              c(0L, 0L))
+})
+
+# --- blocks with their own independent oracle ----------------------------------
+# The pin has no record at handler, reader or certification level, so the
+# blocks below keep their own oracle: hand arithmetic, the input rows, a
+# literal, or the same run read two ways.
+
+testthat::test_that("every fill publication path takes its cash and position deltas from the one computation", {
+  ledgr_test_claim("LCL-0506", block = "LTB-0515", rule = "contract-execution-accounting-events", kind = "reference",
+                   faults = "cost_columns_short")
+  # Hand arithmetic on the resolved fill: a buy pays notional plus fee, a sell
+  # receives notional less fee.
+  oracle <- function(f) {
+    q <- as.numeric(f$qty)
+    p <- as.numeric(f$price)
+    fee <- as.numeric(f$fee)
+    if (identical(f$side, 1L)) list(cash_delta = -(q * p + fee), position_delta = q) else list(cash_delta = q * p - fee, position_delta = -q)
+  }
+  make_fills <- function() {
+    bar <- function(id, day, open) list(instrument_id = id, ts_utc = sprintf("2020-01-0%dT00:00:00Z", day), open = open)
+    list(buy = ledgr_test_next_open_fill(3, bar("AAA", 2L, 101.37), spread_bps = 7, commission_fixed = 1.25),
+         sell = ledgr_test_next_open_fill(-2, bar("AAA", 3L, 99.11), spread_bps = 7, commission_fixed = 0.5),
+         no_fee = ledgr_test_next_open_fill(4, bar("BBB", 4L, 50), spread_bps = 0, commission_fixed = 0))
+  }
+  fills <- make_fills()
+  testthat::expect_identical(c(fills$buy$fill$side, fills$sell$fill$side), c(1L, -1L))
+  testthat::expect_gt(fills$buy$fill$fee, 0)
+  testthat::expect_identical(fills$no_fee$fill$fee, 0)
+  for (name in names(fills)) {
+    f <- fills[[name]]$fill
+    testthat::expect_identical(ledgr:::ledgr_fill_publication_deltas(f$side, f$qty, f$price, f$fee), oracle(f), info = name)
+  }
+  # Both handlers publish the three fills and a zero-length no-op; the store
+  # and the memory events are read back.
+  publish <- function() {
+    con <- publication_store("deltas-durable")
+    durable <- publication_durable(con, "deltas-durable")
+    memory <- ledgr:::ledgr_output_handler(ledgr:::ledgr_output_sink_memory("deltas-memory"))
+    durable$init_buffers(8L)
+    memory$init_buffers(8L)
+    out <- list()
+    for (k in seq_along(fills)) {
+      f <- fills[[k]]
+      out$durable[[k]] <- durable$write_fill_events(f$fill, f$i, f$instrument_id, k, use_transaction = FALSE)
+      out$memory[[k]] <- memory$write_fill_events(f$fill, f$i, f$instrument_id, k, use_transaction = FALSE)
+    }
+    none <- fills[[1L]]
+    out$none <- list(durable$write_fill_events(none$fill, integer(), none$instrument_id, 4L, use_transaction = FALSE),
+                     memory$write_fill_events(none$fill, integer(), none$instrument_id, 4L, use_transaction = FALSE))
+    durable$flush_pulse_events()
+    durable$flush_pending()
+    memory$flush_pulse_events()
+    out$stored <- DBI::dbGetQuery(con, "SELECT cash_delta, position_delta, fee FROM ledger_events WHERE run_id = ? ORDER BY event_seq",
+                                  params = list("deltas-durable"))
+    out$events <- memory$typed_events()
+    out
+  }
+  check <- function(out, shift) {
+    for (k in seq_along(fills)) {
+      want <- oracle(fills[[k]]$fill)
+      want$cash_delta <- want$cash_delta + shift
+      info <- names(fills)[[k]]
+      for (res in list(out$durable[[k]], out$memory[[k]])) {
+        testthat::expect_identical(res[c("status", "cash_delta", "position_delta")], c(list(status = "WROTE"), want), info = info)
+      }
+      testthat::expect_identical(as.list(out$stored[k, ]), c(want, list(fee = as.numeric(fills[[k]]$fill$fee))), info = info)
+      testthat::expect_identical(list(cash_delta = out$events$cash_delta[[k]], position_delta = out$events$position_delta[[k]]),
+                                 want, info = info)
+    }
+    for (res in out$none) testthat::expect_identical(res[c("status", "next_event_seq")], list(status = "NO_OP", next_event_seq = 4L))
+    testthat::expect_identical(c(nrow(out$stored), length(out$events$cash_delta)), c(3L, 3L))
+  }
+  check(publish(), shift = 0)
+  # Shift the one computation and its validation formula together: both
+  # handlers publish the shifted effects and compute none of their own (the
+  # three calls are the three fills' construction).
+  original <- ledgr:::ledgr_fill_publication_deltas
+  calls <- 0L
+  shifted <- function(side, qty, fill_price, fee, count = TRUE) {
+    if (isTRUE(count)) calls <<- calls + 1L
+    out <- original(side, qty, fill_price, fee)
+    out$cash_delta <- out$cash_delta + 1
+    out
+  }
+  testthat::local_mocked_bindings(ledgr_fill_publication_deltas = shifted,
+    .ledgr_fill_publication_formula = function(side, qty, fill_price, fee) shifted(side, qty, fill_price, fee, count = FALSE),
+    .package = "ledgr")
+  fills <- make_fills()
+  testthat::expect_identical(calls, 3L)
+  check(publish(), shift = 1)
+  testthat::expect_identical(calls, 3L)
+})
+
+testthat::test_that("the memory summary reads the fold's equity record prefix with its values, UTC times and final equity", {
+  ledgr_test_claim("LCL-0509", block = "LTB-0521", rule = "contract-execution-fold-core", kind = "reference")
+  # 300 valued rows as the fold hands its equity record to the runner; the
+  # expected curve is the same columns by hand (equity = cash + positions,
+  # unrealized = positions - basis).
+  n <- 300L
+  k <- seq_len(n)
+  ts <- as.POSIXct("2020-01-01", tz = "UTC") + 86400 * (k - 1L)
+  cash <- 1000 + k / 7
+  value <- 50 + sqrt(k)
+  realized <- k / 3
+  basis <- 40 + k / 11
+  record <- function(...) {
+    x <- lapply(list(...), as.numeric)
+    ledgr:::ledgr_carrier_new(c(stats::setNames(x, c("ts", "cash", "positions_value", "realized_pnl", "cost_basis")),
+                                list(n = length(x[[1L]]))), "equity", NA_integer_)
+  }
+  kernel <- ledgr:::ledgr_metric_kernel(context = ledgr::ledgr_metric_context(), pulses = ts)
+  summary <- ledgr:::ledgr_output_handler(ledgr:::ledgr_output_sink_memory("equity-memory"))$inline_summary(
+    run_id = "equity-memory", metric_kernel = kernel, equity = record(ts, cash, value, realized, basis))
+  expected <- data.frame(run_id = "equity-memory", ts_utc = as.POSIXct(as.numeric(ts), origin = "1970-01-01", tz = "UTC"),
+                         cash = cash, positions_value = value, equity = cash + value, realized_pnl = realized,
+                         unrealized_pnl = value - basis, stringsAsFactors = FALSE)
+  testthat::expect_identical(summary$equity, expected)
+  testthat::expect_identical(attr(summary$equity$ts_utc, "tzone"), "UTC")
+  testthat::expect_identical(summary$final_equity, expected$equity[[n]])
+  # An empty record gives the empty curve and a missing final equity.
+  empty <- ledgr:::ledgr_output_handler(ledgr:::ledgr_output_sink_memory("equity-empty"))$inline_summary(
+    run_id = "equity-empty", metric_kernel = kernel, equity = record(numeric(), numeric(), numeric(), numeric(), numeric()))
+  testthat::expect_identical(empty$equity, ledgr:::ledgr_empty_equity_curve())
+  testthat::expect_identical(empty$final_equity, NA_real_)
+})
+
+testthat::test_that("the fills extraction returns the empty fills table for an empty run and every row on a borrowed connection", {
+  ledgr_test_claim("LCL-1040", block = "LTB-1040", rule = "contract-result-fills-and-sweep-restoration", kind = "reference")
+  test_con <- get_test_connection()
+  on.exit(close_test_connection(test_con), add = TRUE)
+  handle <- function(run_id) ledgr:::new_ledgr_backtest(run_id = run_id, db_path = test_con$db_path,
+                                                        config = list(data = list(snapshot_id = run_id)))
+  bt <- handle("empty")
+  on.exit(close(bt), add = TRUE)
+  empty <- ledgr::ledgr_run_fills(bt)
+  testthat::expect_s3_class(empty, "tbl_df")
+  testthat::expect_identical(empty, ledgr:::ledgr_empty_fills_table())
+  # Six one-unit buys of TEST_A, read through the caller's own connection.
+  DBI::dbAppendTable(test_con$con, "ledger_events", ledgr_test_complete_fill_rows(data.frame(
+    event_id = sprintf("b%02d", 1:6), run_id = "borrowed", ts_utc = as.POSIXct("2020-01-01", tz = "UTC") + 1:6,
+    event_type = "FILL", instrument_id = "TEST_A", side = "BUY", qty = 1, price = 100, fee = 0, event_seq = 1:6,
+    stringsAsFactors = FALSE)))
+  borrowed <- handle("borrowed")
+  on.exit(close(borrowed), add = TRUE)
+  res <- ledgr:::ledgr_extract_fills_impl(borrowed, con = test_con$con)
+  testthat::expect_s3_class(res, "tbl_df")
+  testthat::expect_identical(res$event_seq, 1:6)
+})
+
+# The worker sink witnesses: a two-day snapshot with a gap (bars on days 1, 2
+# and 4 of four sessions), a stale-zero refuse valuation policy and a fixed
+# fee, swept over two candidates (qty 1 and 2) with seed 31. `observe` makes
+# every memory-sink handler save its native surfaces (typed events,
+# diagnostics, completion) to `dir` when its inline summary is asked for; with
+# `corrupt` it first changes the first buffered event ID, which no public
+# sweep column carries. The expression runs in this process and in workers.
+publication_sink_experiment <- function(snapshot) {
+  ledgr::ledgr_experiment(snapshot, function(ctx, params) {
+    target <- ctx$hold()
+    target[["AAA"]] <- params$qty
+    target
+  }, opening = ledgr::ledgr_opening(cash = 100000), valuation_policy = ledgr::ledgr_valuation_stale(0, exhausted = "refuse"),
+  cost_model = ledgr::ledgr_cost_fixed_fee(0.25))
+}
+publication_sink_grid <- function() ledgr::ledgr_grid_named(one = list(strategy = list(qty = 1)), two = list(strategy = list(qty = 2)))
+publication_sink_observe <- function(dir, corrupt = FALSE) {
+  substitute({
+    .witness_ns <- asNamespace("ledgr")
+    .witness_original <- get("ledgr_output_handler", envir = .witness_ns)
+    .witness_observer <- function(sink, ...) {
+      handler <- .witness_original(sink, ...)
+      if (!inherits(sink, "ledgr_output_sink_memory")) return(handler)
+      summarize <- handler$inline_summary
+      handler$inline_summary <- function(...) {
+        if (isTRUE(CORRUPT)) {
+          buffer <- get("state", envir = environment(handler$events))$event_cols
+          buffer$event_id[[1L]] <- "corrupted-in-worker"
+        }
+        saveRDS(list(pid = Sys.getpid(), events = handler$typed_events(), diagnostics = handler$diagnostics(),
+                     completion = handler$completion()), file.path(DIR, paste0(sink$run_id, ".rds")))
+        summarize(...)
+      }
+      handler
+    }
+    unlockBinding("ledgr_output_handler", .witness_ns)
+    assign("ledgr_output_handler", .witness_observer, envir = .witness_ns)
+    lockBinding("ledgr_output_handler", .witness_ns)
+    TRUE
+  }, list(DIR = dir, CORRUPT = corrupt))
+}
+# The in-process sweep under the observer, the handler restored after it.
+publication_sink_local <- function(exp, dir) {
+  ns <- asNamespace("ledgr")
+  original <- get("ledgr_output_handler", envir = ns)
+  eval(publication_sink_observe(dir), envir = new.env())
+  on.exit({
+    unlockBinding("ledgr_output_handler", ns)
+    assign("ledgr_output_handler", original, envir = ns)
+    lockBinding("ledgr_output_handler", ns)
+  }, add = TRUE)
+  ledgr::ledgr_sweep(exp, publication_sink_grid(), seed = 31L)
+}
+publication_sink_read <- function(dir) {
+  files <- sort(list.files(dir, pattern = "[.]rds$", full.names = TRUE))
+  stats::setNames(lapply(files, readRDS), sub("[.]rds$", "", basename(files)))
+}
+publication_sink_dir <- function(prefix, envir = parent.frame()) {
+  dir <- tempfile(prefix)
+  dir.create(dir)
+  withr::defer(unlink(dir, recursive = TRUE), envir = envir)
+  dir
+}
+
+# Starts worker processes: review.
+# ledgr-test-profile: review
+testthat::test_that("a worker-executed memory sink delivers the same native events, diagnostics and completion as in process", {
+  ledgr_test_claim("LCL-0510", block = "LTB-0519", rule = "contract-execution-event-staging", kind = "invariant",
+                   faults = c("affected_contribution_dropped", "stop_affected_unspecified", "write_in_loop",
+                              "zv_valued_prefix_reported", "resolved_fees_ignored"))
+  testthat::skip_on_covr()
+  testthat::skip_if_not_installed("mirai")
+  ledgr_test_skip_workers_in_coverage()
+  snapshot <- availability_runtime_fixture(days = 4L, bar_days = c(1L, 2L, 4L))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- publication_sink_experiment(snapshot)
+  dirs <- list(local = publication_sink_dir("sink-local-"), worker = publication_sink_dir("sink-worker-"),
+               bad = publication_sink_dir("sink-corrupt-"))
+  # The workers load ledgr and then install the observer.
+  parallel <- function(dir, corrupt = FALSE) {
+    load <- ledgr:::ledgr_parallel_ledgr_load_expr
+    observer <- publication_sink_observe(dir, corrupt)
+    testthat::with_mocked_bindings(ledgr::ledgr_sweep(exp, publication_sink_grid(), seed = 31L, workers = 2L),
+      ledgr_parallel_ledgr_load_expr = function(source_path) bquote({
+        .(load(source_path))
+        .(observer)
+      }), .package = "ledgr")
+  }
+  sequential <- publication_sink_local(exp, dirs$local)
+  par <- parallel(dirs$worker)
+  corrupted <- parallel(dirs$bad, corrupt = TRUE)
+  got <- lapply(dirs, publication_sink_read)
+  for (d in got) testthat::expect_identical(names(d), c("one", "two"))
+  testthat::expect_true(all(vapply(got$local, `[[`, 1L, "pid") == Sys.getpid()))
+  testthat::expect_true(all(vapply(got$worker, `[[`, 1L, "pid") != Sys.getpid()))
+  # The inputs exercise nonzero fills, retained diagnostics and completion.
+  testthat::expect_identical(sequential$status, c("INCOMPLETE", "INCOMPLETE"))
+  for (id in c("one", "two")) {
+    local <- got$local[[id]]
+    testthat::expect_s3_class(local$events, "ledgr_memory_events")
+    testthat::expect_gt(sum(local$events$event_type == "FILL"), 0L)
+    testthat::expect_gt(nrow(local$diagnostics), 0L)
+    testthat::expect_false(is.null(local$completion))
+    worker <- got$worker[[id]]
+    testthat::expect_identical(worker$events, local$events, info = id)
+    testthat::expect_identical(names(worker$events), ledgr:::ledgr_accounting_event_columns(), info = id)
+    testthat::expect_identical(worker$diagnostics, local$diagnostics, info = id)
+    testthat::expect_identical(worker$completion, local$completion, info = id)
+    # The corrupted event ID changes the native events only.
+    bad <- got$bad[[id]]
+    testthat::expect_identical(bad$events$event_id[[1L]], "corrupted-in-worker", info = id)
+    testthat::expect_false(identical(bad$events, local$events), info = id)
+    testthat::expect_identical(bad$completion, local$completion, info = id)
+  }
+  testthat::expect_identical(list(par$status, par$completion_json), list(sequential$status, sequential$completion_json))
+  testthat::expect_identical(list(corrupted$status, corrupted$completion_json, corrupted$final_equity),
+                             list(sequential$status, sequential$completion_json, sequential$final_equity))
+})
+
+# One two-candidate sweep and two durable runs: review.
+# ledgr-test-profile: review
+testthat::test_that("a committed run's ledger and the same candidate's native memory events agree on every event", {
+  ledgr_test_claim("LCL-0511", block = "LTB-0520", rule = "contract-execution-fold-core", kind = "invariant",
+                   faults = c("drop_hold", "targets_wrong_refusal"))
+  snapshot <- availability_runtime_fixture(days = 4L, bar_days = c(1L, 2L, 4L))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- publication_sink_experiment(snapshot)
+  dir <- publication_sink_dir("sink-cross-")
+  sweep <- publication_sink_local(exp, dir)
+  native <- publication_sink_read(dir)
+  for (id in c("one", "two")) {
+    candidate <- sweep[sweep$candidate_id == id, , drop = FALSE]
+    bt <- ledgr::ledgr_run(exp, params = candidate$params[[1L]], run_id = paste0("cross-sink-", id),
+                           seed = candidate$execution_seed[[1L]])
+    ledger <- as.data.frame(ledgr::ledgr_results(bt, "ledger"))
+    close(bt)
+    events <- native[[id]]$events
+    testthat::expect_gt(sum(ledger$event_type == "FILL"), 0L)
+    testthat::expect_identical(nrow(events), nrow(ledger), info = id)
+    for (column in setdiff(ledgr:::ledgr_accounting_event_columns(), c("event_id", "run_id", "ts_utc", "mark_source_ts_utc"))) {
+      testthat::expect_identical(events[[column]], ledger[[column]], info = paste(id, column))
+    }
+    for (column in c("ts_utc", "mark_source_ts_utc")) {
+      testthat::expect_identical(as.numeric(events[[column]]), as.numeric(as.POSIXct(ledger[[column]], tz = "UTC")),
+                                 info = paste(id, column))
+    }
+  }
+})
+
+# Two four-bar durable runs, the second with every cell's certification
+# forced off; then store tampering on their own store: review.
+# ledgr-test-profile: review
+testthat::test_that("the one decoder owns the logical trace, bounded reads and summaries, and refuses corrupt evidence", {
+  ledgr_test_claim("LCL-0543", block = "LTB-0554", rule = "contract-result-read-surfaces", kind = "negative",
+                   faults = c("hold_position", "drop_hold", "sizing_skip_recorded"))
+  bars <- data.frame(ts_utc = as.POSIXct("2020-01-01", tz = "UTC") + 86400 * 0:3, instrument_id = "AAA", open = 10:13,
+                     high = 11:14, low = 9:12, close = 10:13, volume = 1000)
+  calls <- new.env(parent = emptyenv())
+  calls$n <- 0L
+  experiment <- function(snapshot) {
+    ledgr::ledgr_experiment(snapshot, function(ctx, params) {
+      calls$n <- calls$n + 1L
+      if (ctx$ts_utc == "2020-01-01T00:00:00Z") c(AAA = 1) else ctx$hold()
+    }, opening = ledgr::ledgr_opening(cash = 1000), cost_model = ledgr::ledgr_cost_zero())
+  }
+  snapshot <- ledgr::ledgr_snapshot_from_df(bars)
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  bt <- ledgr::ledgr_run(experiment(snapshot), run_id = "decoder-boundary")
+  on.exit(close(bt), add = TRUE)
+  # The same run with every cell uncertified, so every row is physical.
+  marks_clean <- ledgr:::ledgr_marks_clean
+  certified <- 0L
+  bt_explicit <- testthat::with_mocked_bindings(
+    ledgr::ledgr_run(experiment(snapshot), run_id = "decoder-all-explicit"),
+    ledgr_marks_clean = function(...) {
+      certified <<- certified + 1L
+      clean <- marks_clean(...)
+      clean[] <- FALSE
+      clean
+    }, .package = "ledgr")
+  on.exit(close(bt_explicit), add = TRUE)
+  testthat::expect_gt(certified, 0L)
+  calls_after_run <- calls$n
+  opened <- ledgr:::ledgr_backtest_read_connection(bt)
+  on.exit(opened$close(), add = TRUE)
+  q <- function(sql, ...) DBI::dbGetQuery(opened$con, sql, params = list(...))
+  # The decoded trace of the compact run equals the all-physical run's rows
+  # (an absent sizing reason stored empty reads as missing).
+  physical <- q("SELECT * FROM run_diagnostics WHERE run_id = ? ORDER BY diagnostic_seq", bt_explicit$run_id)
+  physical$reasons[physical$stage == "sizing" & !nzchar(physical$reasons)] <- NA_character_
+  physical$run_id <- bt$run_id
+  decoded <- ledgr:::ledgr_diagnostic_decode(opened$con, bt$run_id)
+  testthat::expect_identical(as.data.frame(decoded), physical)
+  compact <- q("SELECT * FROM run_diagnostic_implicit WHERE run_id = ? ORDER BY decision_seq", bt$run_id)
+  testthat::expect_gt(nrow(compact), 0L)
+  testthat::expect_lt(q("SELECT COUNT(*) AS n FROM run_diagnostics WHERE run_id = ?", bt$run_id)$n[[1L]], nrow(decoded))
+  sizing <- ledgr:::ledgr_run_sizing_summary(bt, con = opened$con)
+  testthat::expect_identical(list(sizing$available, sizing$raw_intent_unavailable, sizing$unavailable_decisions),
+                             list(FALSE, TRUE, 4L))
+  testthat::expect_identical(ledgr:::ledgr_diagnostic_flag_counts(opened$con, bt$run_id)$decisions[[1L]],
+                             as.integer(sum(decoded$stage == "decision")))
+  # A memory sink allocates no durable implicit buffer.
+  memory <- ledgr:::ledgr_output_handler(ledgr:::ledgr_output_sink_memory("no-implicit-buffer"))
+  testthat::expect_no_error(testthat::with_mocked_bindings(
+    ledgr:::ledgr_columnar_diagnostic_writer(run_id = "no-implicit-buffer", output_handler = memory),
+    ledgr_diagnostic_implicit_columns = function(...) stop("memory sink allocated a durable implicit buffer"), .package = "ledgr"))
+  # A bounded read validates the full stored state once, returns the logical
+  # subset and calls no strategy.
+  first <- decoded$ts_utc[decoded$stage == "decision"][[1L]]
+  coverage <- ledgr:::ledgr_diagnostic_require_coverage
+  validated <- 0L
+  bounded <- testthat::with_mocked_bindings(
+    ledgr:::ledgr_diagnostic_decode(opened$con, bt$run_id, instrument_id = "AAA", explain_ts_utc = first),
+    ledgr_diagnostic_require_coverage = function(con, run_ids) {
+      validated <<- validated + 1L
+      coverage(con, run_ids)
+    }, .package = "ledgr")
+  testthat::expect_identical(validated, 1L)
+  testthat::expect_identical(bounded, decoded[decoded$instrument_id == "AAA" & ((decoded$stage == "decision" & decoded$ts_utc == first) |
+    (decoded$stage == "execution" & decoded$decision_ts_utc == first)), , drop = FALSE])
+  testthat::expect_identical(calls$n, calls_after_run)
+  # A mutated or missing stored summary refuses; so do a mutated and a
+  # deleted implicit pair while the trace is intact.
+  corrupt <- function(expr) testthat::expect_error(expr, class = "ledgr_diagnostic_corrupt")
+  summary_row <- q("SELECT * FROM run_diagnostic_summary WHERE run_id = ?", bt$run_id)
+  DBI::dbExecute(opened$con, "UPDATE run_diagnostic_summary SET decisions = decisions + 1 WHERE run_id = ?", params = list(bt$run_id))
+  corrupt(ledgr:::ledgr_diagnostic_flag_counts(opened$con, bt$run_id))
+  corrupt(ledgr:::ledgr_run_sizing_summary(bt, con = opened$con))
+  DBI::dbExecute(opened$con, "DELETE FROM run_diagnostic_summary WHERE run_id = ?", params = list(bt$run_id))
+  corrupt(ledgr:::ledgr_diagnostic_flag_counts(opened$con, bt$run_id))
+  ledgr:::ledgr_store_append(opened$con, "run_diagnostic_summary", summary_row)
+  pair <- compact[1L, , drop = FALSE]
+  DBI::dbExecute(opened$con, "UPDATE run_diagnostic_implicit SET target = target + 1 WHERE run_id = ? AND decision_seq = ?",
+                 params = list(bt$run_id, pair$decision_seq[[1L]]))
+  corrupt(ledgr:::ledgr_diagnostic_decode(opened$con, bt$run_id))
+  DBI::dbExecute(opened$con, "UPDATE run_diagnostic_implicit SET target = ? WHERE run_id = ? AND decision_seq = ?",
+                 params = list(pair$target[[1L]], bt$run_id, pair$decision_seq[[1L]]))
+  DBI::dbExecute(opened$con, "DELETE FROM run_diagnostic_implicit WHERE run_id = ? AND decision_seq = ?",
+                 params = list(bt$run_id, pair$decision_seq[[1L]]))
+  corrupt(ledgr:::ledgr_diagnostic_decode(opened$con, bt$run_id))
+})
+
+# A three-bar durable run whose strategy and writer are observed: review.
+# ledgr-test-profile: review
+testthat::test_that("a decision cell is certified clean only on an exact current-close mark, after P2 and before expansion", {
+  ledgr_test_claim("LCL-0545", block = "LTB-0556", rule = "contract-persistence-fold-evidence", kind = "negative",
+                   faults = "clean_rule_ignores_marks")
+  # Clean needs a current-close mark of age exactly 0, the plain reason and no
+  # risk row; age 1e-12, a missing age, mark or close are not clean.
+  cell <- list(mark = 10, source = "current_close", age = 0L, reason = "decision_recorded", reasons = "decision_recorded")
+  clean <- function(x) ledgr:::ledgr_marks_clean(x, 10, "AAA", character())
+  testthat::expect_true(clean(cell))
+  testthat::expect_false(clean(utils::modifyList(cell, list(age = 0 + 1e-12))))
+  testthat::expect_false(clean(utils::modifyList(cell, list(age = NA_integer_))))
+  testthat::expect_false(clean(utils::modifyList(cell, list(mark = NA_real_))))
+  testthat::expect_identical(ledgr:::ledgr_marks_clean(NULL, c(10, NA_real_), c("AAA", "BBB"), character()), c(TRUE, FALSE))
+  # Order: every certification follows its pulse's strategy call and precedes
+  # the first diagnostic expansion, one per pulse.
+  bars <- data.frame(ts_utc = as.POSIXct("2020-01-01", tz = "UTC") + 86400 * 0:2, instrument_id = "AAA",
+                     open = c(10, 999, 12), high = c(11, 1000, 13), low = c(9, 998, 11), close = c(10, 999, 12), volume = 1000)
+  snapshot <- ledgr::ledgr_snapshot_from_df(bars)
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  seen <- new.env(parent = emptyenv())
+  seen$p2 <- FALSE
+  seen$events <- character()
+  marks_clean <- ledgr:::ledgr_marks_clean
+  writer <- ledgr:::ledgr_fold_diagnostic_writer
+  record <- function(f) {
+    force(f)
+    function(...) {
+      seen$events <- c(seen$events, "expanded")
+      f(...)
+    }
+  }
+  testthat::local_mocked_bindings(
+    ledgr_marks_clean = function(...) {
+      testthat::expect_true(seen$p2)
+      seen$events <- c(seen$events, "certified")
+      marks_clean(...)
+    },
+    ledgr_fold_diagnostic_writer = function(...) {
+      w <- writer(...)
+      w$append_block <- record(w$append_block)
+      w$append_implicit <- record(w$append_implicit)
+      w
+    }, .package = "ledgr")
+  bt <- ledgr::ledgr_run(ledgr::ledgr_experiment(snapshot, function(ctx, params) {
+    # P2 sees the current pulse, never the distinctive next bar.
+    if (identical(ctx$ts_utc, "2020-01-01T00:00:00Z")) testthat::expect_identical(unname(ctx$close), 10)
+    seen$p2 <- TRUE
+    ctx$hold()
+  }, opening = ledgr::ledgr_opening(cash = 1000), cost_model = ledgr::ledgr_cost_zero()), run_id = "certify-before-expand")
+  on.exit(close(bt), add = TRUE)
+  certified <- which(seen$events == "certified")
+  expanded <- which(seen$events == "expanded")
+  testthat::expect_gt(length(expanded), 0L)
+  testthat::expect_identical(length(certified), 3L)
+  testthat::expect_lt(max(certified), min(expanded))
 })
