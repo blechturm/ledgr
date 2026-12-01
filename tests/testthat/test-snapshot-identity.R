@@ -1786,7 +1786,7 @@ testthat::test_that("serialized research objects start cold in a fresh worker", 
   root <- normalizePath(testthat::test_path("..", ".."), winslash = "/")
   writeLines(c(
     ".libPaths(c(Sys.getenv('R_LIBS_USER'), .libPaths()))",
-    paste0(".libPaths(", paste(deparse(.libPaths()), collapse = ""), "); library(ledgr)"),
+    "pkgload::load_all(commandArgs(TRUE)[[1L]], quiet = TRUE)",
     "objects <- readRDS(commandArgs(TRUE)[[2L]])",
     "cat(ledgr_snapshot_info(objects$snapshot)$verified_in_process[[1L]], '\\n')",
     "cat(ledgr_snapshot_info(objects$experiment$snapshot)$verified_in_process[[1L]], '\\n')",

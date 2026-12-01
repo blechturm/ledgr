@@ -261,7 +261,7 @@ testthat::test_that("identity JSON is locale-independent across processes", {
   on.exit(unlink(script), add = TRUE)
   writeLines(c(
     ".libPaths(c(Sys.getenv('R_LIBS_USER'), .libPaths()))",
-    paste0(".libPaths(", paste(deparse(.libPaths()), collapse = ""), "); library(ledgr)"),
+    "pkgload::load_all(commandArgs(TRUE)[[1L]], quiet = TRUE)",
     "active <- suppressWarnings(Sys.setlocale('LC_COLLATE', commandArgs(TRUE)[[2L]]))",
     "if (is.na(active) || !nzchar(active)) { cat('LEDGR_LOCALE_UNAVAILABLE\\n'); quit(save = 'no') }",
     "keys <- c('a_key', 'B_key', '_key')",
