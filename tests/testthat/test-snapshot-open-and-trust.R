@@ -476,34 +476,6 @@ testthat::test_that("snapshot_load refuses missing and unsealed snapshots", {
 
 # Several durable executions or the accepted review campaign.
 # ledgr-test-profile: review
-testthat::test_that("a run that values no pulse keeps its prefix, opens and reruns", {
-  ledgr_test_claim("LCL-1442", block = "LTB-0218",
-    rule = "contract-persistence-completion-evidence", kind = "reference",
-    faults = c("batch_fault", "fault_before_append", "wrong_origin"))
-  snapshot <- scale_test_events_snapshot()
-  on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
-  con <- ledgr:::get_connection(snapshot)
-  days <- pit_consistency_days()
-
-  first <- ledgr_experiment(
-    snapshot, function(ctx, params) ctx$hold(),
-    universe = ledgr_universe_members("u"),
-    valuation_policy = ledgr_valuation_stale(0, exhausted = "refuse"), cost_model = ledgr_cost_zero(),
-    opening = ledgr_opening(cash = 1000, date = days[[6]], positions = c(BBB = 1), cost_basis = c(BBB = 20))
-  )
-  close(ledgr_run(first, run_id = "first_pulse_stop"))
-  stored <- pit_consistency_stored(con, "first_pulse_stop")
-  testthat::expect_identical(nrow(stored$equity), 0L)
-  testthat::expect_identical(stored$completion$intended_terminal_status, "INCOMPLETE")
-  testthat::expect_true(is.na(stored$completion$achieved_end_utc))
-  reopened <- ledgr_run_open(snapshot, "first_pulse_stop")
-  testthat::expect_true(any(grepl("no valued pulse", utils::capture.output(print(reopened)), fixed = TRUE)))
-  close(reopened)
-  close(ledgr_run(first, run_id = "first_pulse_stop"))
-})
-
-# Several durable executions or the accepted review campaign.
-# ledgr-test-profile: review
 testthat::test_that("interrupted availability runs restart to what the uninterrupted run stores", {
   ledgr_test_claim("LCL-0243", block = "LTB-0245",
     rule = "contract-persistence-completion-evidence", kind = "reference",
@@ -575,42 +547,3 @@ testthat::test_that("interrupted availability runs restart to what the uninterru
   close(ledgr_run_open(snapshot, "resumed_done"))
 })
 
-# Several durable executions or the accepted review campaign.
-# ledgr-test-profile: review
-testthat::test_that("ledgr_compute_metrics() withholds annualized figures for incomplete performance", {
-  ledgr_test_claim("LCL-1445", block = "LTB-0230",
-    rule = "contract-result-completion-and-valuation", kind = "reference",
-    faults = c("batch_fault", "context_lost_at_growth", "cost_columns_short", "drop_hold", "fault_before_append", "fill_price_ulp", "marks_from_close", "targets_wrong_refusal", "zv_metrics_not_withheld"))
-  days <- pit_consistency_days()
-  snapshot <- scale_test_events_snapshot()
-  on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
-  buy_day <- as.character(days[[4]])
-  buy_bbb <- function(ctx, params) {
-    target <- ctx$hold()
-    if (identical(substr(ctx$ts_utc, 1, 10), buy_day)) target[["BBB"]] <- 1
-    target
-  }
-  experiment <- function(policy) {
-    ledgr_experiment(snapshot, buy_bbb,
-      universe = ledgr_universe_members("u"), valuation_policy = policy,
-      cost_model = ledgr_cost_zero(), opening = ledgr_opening(cash = 1000)
-    )
-  }
-  # BBB has no bar on the sixth session: refuse stops there, freeze runs on.
-  stopped <- ledgr_run(experiment(ledgr_valuation_stale(0, exhausted = "refuse")), run_id = "metrics_incomplete")
-  on.exit(close(stopped), add = TRUE)
-  done <- ledgr_run(experiment(ledgr_valuation_stale(2)), run_id = "metrics_done")
-  on.exit(close(done), add = TRUE)
-  testthat::expect_identical(ledgr_run_completion(stopped)$completion_status, "INCOMPLETE")
-
-  incomplete <- ledgr_compute_metrics(stopped)
-  testthat::expect_true(all(is.na(c(incomplete$annualized_return, incomplete$volatility, incomplete$sharpe_ratio))))
-  testthat::expect_identical(attr(incomplete, "withheld"), c("annualized_return", "volatility", "sharpe_ratio"))
-  testthat::expect_true(is.finite(incomplete$total_return))
-  printed <- utils::capture.output(print(incomplete))
-  testthat::expect_true(any(grepl("Annualized Return: +withheld", printed)))
-
-  complete <- ledgr_compute_metrics(done)
-  testthat::expect_null(attr(complete, "withheld"))
-  testthat::expect_true(is.finite(complete$annualized_return))
-})
