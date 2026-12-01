@@ -958,6 +958,9 @@ testthat::test_that("carry_test_state refuses gapped, overlapping, reverse and t
   testthat::expect_true(all(wf$folds$status == "DONE"))
 })
 
+# Builds a durable run its merges brought in; review profile by maintainer decision
+# (2026-12-02).
+# ledgr-test-profile: review
 testthat::test_that("a window or precompute boundary on the first or last sealed date resolves to that session, and one outside the range refuses", {
   ledgr_test_claim("LCL-0206", block = "LTB-0206", rule = "contract-execution-window-start", kind = "reference")
   snapshot <- fin_half_year_snapshot()
@@ -1144,7 +1147,7 @@ testthat::test_that("a run that stops before any pulse is fully valued finalizes
   testthat::expect_no_error(close(ledgr_run(dated_exp, run_id = "first-pulse-stop")))
 })
 
-# Seven durable runs on three snapshots.
+# Six durable runs on two snapshots.
 # ledgr-test-profile: review
 testthat::test_that("every ordinary terminal choice disposes once at its declared price before the decision, and stores the policy it executed", {
   ledgr_test_claim("LCL-0162", block = "LTB-0162", rule = "contract-availability-valuation", kind = "reference",
@@ -1207,8 +1210,13 @@ testthat::test_that("every ordinary terminal choice disposes once at its declare
     testthat::expect_equal(tables$equity$equity, c(1200, rep(1000 + 2 * case$price, 2L)), info = name)
   }
 
-  # Two lifetime terminals on one pulse: an exact label and the default
-  # entry, with haircut arithmetic.
+})
+
+# One three-session run of two holdings that end on the same pulse.
+testthat::test_that("an exact label and the default entry price two terminals on one pulse, with haircut arithmetic", {
+  ledgr_test_claim("LCL-0170", block = "LTB-0170", rule = "contract-availability-valuation", kind = "reference",
+                   faults = c("batch_fault", "captured_row_dropped", "captured_row_duplicated", "drop_hold",
+                              "fault_before_append", "targets_wrong_refusal"))
   lifetime <- ledgr_facts_lifetime(data.frame(instrument_id = c("AAA", "BBB"), effective_from = terminal_outcome_day(2L),
     knowledge_time = terminal_outcome_day(2L) - 1, assertion = "known_inactive", terminal_event = c("bankruptcy", "merger")))
   pair <- terminal_outcome_snapshot(list(AAA = c(100, 102, 103), BBB = c(50, 60, 61)), lifetime = lifetime)
@@ -1223,8 +1231,10 @@ testthat::test_that("every ordinary terminal choice disposes once at its declare
   testthat::expect_identical(field("instrument_id", character(1)), c("AAA", "BBB"))
   testthat::expect_identical(field("matched_label", character(1)), c("bankruptcy", "default"))
   testthat::expect_identical(field("disposition_choice", character(1)), c("write_off", "haircut"))
+  # A write-off prices at zero; the haircut at 75 percent of BBB's last close of 60.
   testthat::expect_equal(field("price", numeric(1)), c(0, 0.75 * 60))
   testthat::expect_equal(field("qty", numeric(1)), c(2, 4))
+  testthat::expect_equal(field("quantity", numeric(1)), c(2, 4), info = "the persisted quantity is the disposed position")
   testthat::expect_equal(field("realized_model_pnl", numeric(1)), c(-200, 4 * (45 - 100)))
   testthat::expect_equal(d[[2L]]$haircut_fraction, 0.25)
   testthat::expect_null(d[[1L]]$haircut_fraction)
@@ -1543,8 +1553,7 @@ testthat::test_that("terminal outcomes reconcile to their DISPOSITION events and
   testthat::expect_no_error(utils::capture.output(print(filled)))
 })
 
-# One durable run (about 1.8 s with its readers); the fast lane holds no
-# durable run of these blocks (the bundle's fast budget).
+# Three durable runs on two snapshots and an interrupted attempt.
 # ledgr-test-profile: review
 testthat::test_that("valuation evidence matches a pulse-level oracle, frozen holdings move independently, and the frozen-worthless bound leaves metrics unchanged", {
   ledgr_test_claim("LCL-0173", block = "LTB-0173", rule = "contract-result-completion-and-valuation", kind = "reference",
@@ -1581,6 +1590,43 @@ testthat::test_that("valuation evidence matches a pulse-level oracle, frozen hol
     "WARNING: this result relies on declared valuation or terminal assumptions.",
     "  Frozen valuation: 2 holdings carried at the last close beyond max_sessions = 1 for 6 instrument-sessions (exhausted = \"freeze\", the default).",
     "  Still frozen at end: 1 holding worth 204 (14.70% of final equity); total return if worthless: -15.43%."))
+
+  # BBB regains a close of 40 on day 7: AAA leaves its freeze on day 5 and BBB
+  # on day 7, each on its own session, and an attempt interrupted on day 4
+  # restarts to the same events, equity and diagnostics.
+  regain <- terminal_outcome_snapshot(list(AAA = c(100, NA, NA, NA, 90, 91, 92), BBB = c(50, 51, NA, NA, NA, NA, 40),
+                                           CLK = rep(10, 7L)))
+  on.exit(ledgr_snapshot_close(regain), add = TRUE)
+  interrupting <- function(ctx, params) {
+    if (isTRUE(getOption("ledgr.test.fin_regain_interrupt")) && identical(ctx$ts_utc, "2020-01-04T16:00:00Z")) rlang::interrupt()
+    ctx$hold()
+  }
+  exp <- terminal_outcome_experiment(regain, strategy = interrupting, positions = c(AAA = 2, BBB = 4))
+  straight <- ledgr_run(exp, run_id = "freeze-straight")
+  s <- terminal_outcome_tables(straight)
+  close(straight)
+  valuation <- s$diagnostics[s$diagnostics$stage == "valuation", , drop = FALSE]
+  testthat::expect_identical(list(valuation$instrument_id, valuation$outcome, as.POSIXct(valuation$ts_utc, tz = "UTC")),
+                             list(c("AAA", "BBB", "AAA", "BBB"), c("frozen", "frozen", "exited", "exited"), terminal_outcome_day(c(3L, 4L, 5L, 7L))))
+  # Day 7 marks BBB at 40: 1000 cash + 2 * 92 + 4 * 40.
+  testthat::expect_equal(s$equity$equity, c(1400, 1404, 1404, 1404, 1384, 1386, 1344))
+  first <- withr::with_options(list(ledgr.test.fin_regain_interrupt = TRUE),
+                               tryCatch(ledgr_run(exp, run_id = "freeze-resumed"), interrupt = identity))
+  testthat::expect_s3_class(first, "interrupt")
+  testthat::expect_identical(ledgr_run_info(regain, "freeze-resumed")$status, "FAILED")
+  resumed <- ledgr_run(exp, run_id = "freeze-resumed")
+  r <- terminal_outcome_tables(resumed)
+  close(resumed)
+  strip <- function(x) {
+    x$run_id <- NULL
+    x$event_id <- NULL
+    rownames(x) <- NULL
+    x
+  }
+  for (part in c("events", "equity", "diagnostics")) {
+    testthat::expect_identical(strip(r[[part]]), strip(s[[part]]), info = paste("a restart reproduces the", part))
+  }
+  testthat::expect_identical(r$run$status, "DONE")
 })
 
 # Six durable runs and a bar-native run.
@@ -1702,6 +1748,9 @@ fin_schema1_blocks <- function() {
   list(corporate_actions = config$corporate_actions, valuation_policy = config$availability$valuation_policy)
 }
 
+# Builds a durable run its merges brought in; review profile by maintainer decision
+# (2026-12-02).
+# ledgr-test-profile: review
 testthat::test_that("corporate-action and valuation-exhaustion policies are closed, versioned and identity-complete", {
   ledgr_test_claim("LCL-0158", block = "LTB-0158", rule = "contract-config-policies", kind = "reference")
   map <- c(bankruptcy = "write_off", acquired = "haircut", default = "last_permissible")

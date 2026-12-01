@@ -12,7 +12,7 @@
 #
 # Not tested here: the fold's application of the plan, its refusals and the
 # public run and sweep paths (test-fold-risk.R); risk identity in run configs
-# (test-risk-config.R).
+# (test-execution-identity.R).
 
 testthat::test_that("risk constructors store their canonical fields, print their steps and refuse invalid weights", {
   ledgr_test_claim("LCL-1300", block = "LTB-1300", rule = "contract-execution-target-risk", kind = "reference")
