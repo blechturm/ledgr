@@ -1,5 +1,6 @@
 # Availability validation: contracts.md#contract-snapshot-point-in-time-facts.
-# Reference: literal interval outcomes. Negative: recorded domain refusals.
+# Reference: literal interval outcomes. Negative: original class/regexp
+# oracles for kept validators and recorded domain refusals for merged cases.
 # Not tested here: provider resolution and fold execution (test-fold-availability.R).
 
 availability_validator_capture <- function(fn, rows) {
@@ -163,9 +164,8 @@ testthat::test_that("persisted missing states raise the domain condition", {
       fn = ledgr:::ledgr_fact_validate_source_conflicts, rows = status ) )
   for (name in names(cases)) {
     case <- cases[[name]]
-    id <- c(membership = "missing_membership_state", lifetime = "missing_lifetime_state",
-      status = "missing_trading_state")[[name]]
-    ledgr_test_expect_refusal("availability", id, case$fn(case$rows)) }
+    testthat::expect_error(case$fn(case$rows), regexp = "requires non-missing",
+      class = "ledgr_fact_structural_conflict", info = name) }
 })
 
 testthat::test_that("setwise membership bypass validates every persisted invariant", {
@@ -201,8 +201,8 @@ testthat::test_that("setwise membership bypass validates every persisted invaria
       x } )
   for (name in names(mutations)) {
     changed <- mutations[[name]](availability_validator_set_fixture())
-    ledgr_test_expect_refusal("availability", paste0("set_", name), ledgr:::ledgr_snapshot_membership_sweep_rows(
-        changed$rows, changed$headers )) }
+    testthat::expect_error(ledgr:::ledgr_snapshot_membership_sweep_rows(
+      changed$rows, changed$headers), class = "ledgr_invalid_state", info = name) }
   local({
   fixture <- availability_validator_set_fixture()
   fixture$headers$universe_id <- "U\rS"
