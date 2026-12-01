@@ -13,10 +13,11 @@
 # Invariant: the shared checker (helper-shared-fixtures.R) on the reference run.
 # Negative: the contracted refusal class and literal message.
 #
-# Not tested here: the compiled accounting selector (its own topic),
-# DISPOSITION and corporate-action postings (the terminal-outcome topic), cost
-# constructors and chain identity (test-execution-cost-model.R), the lot
-# kernel's deep and opposing-lot arithmetic (test-fold-accounting-replay.R)
+# Not tested here: the compiled accounting selector (test-fold-entry.R),
+# DISPOSITION and corporate-action postings (test-fold-corporate-actions.R,
+# test-fold-finalisation.R), cost constructors and chain identity
+# (test-execution-cost-model.R), the lot kernel's deep and opposing-lot
+# arithmetic (test-fold-accounting-replay.R)
 # and the planner's refusals (test-fold-carrier.R).
 
 # Replays the recorded lot streams on the current kernel and returns the same
@@ -340,7 +341,7 @@ testthat::test_that("fractional long and short lots closed to zero leave no live
   }
 })
 
-# A partial run and its restart on one snapshot.
+# Two durable runs (a partial run and its restart) on one snapshot: heavy protocol.
 # ledgr-test-profile: heavy_protocol
 testthat::test_that("a restart after a partial opening liquidation realizes the opening basis exactly once", {
   ledgr_test_claim("LCL-0019", block = "LTB-0023", rule = "contract-execution-fold-carrier", kind = "reference")
@@ -377,7 +378,7 @@ testthat::test_that("a restart after a partial opening liquidation realizes the 
   testthat::expect_equal(rebuilt$equity_curve$unrealized_pnl[[nrow(rebuilt$equity_curve)]], 0)
 })
 
-# A durable run read back through fills, equity and metrics.
+# A durable run read back through fills, equity and metrics (about 1 s): review.
 # ledgr-test-profile: review
 testthat::test_that("an opening liquidation's fill keeps its gross P&L while equity realizes it net of the fee", {
   ledgr_test_claim("LCL-1075", block = "LTB-1075", rule = "contract-execution-accounting-events", kind = "reference",
@@ -401,7 +402,7 @@ testthat::test_that("an opening liquidation's fill keeps its gross P&L while equ
   testthat::expect_equal(metrics$n_trades, 1L)
 })
 
-# A durable run that refuses.
+# A durable run that refuses (about 0.7 s): review.
 # ledgr-test-profile: review
 testthat::test_that("a target through zero from an opening long refuses as short exposure instead of opening a short lot", {
   ledgr_test_claim("LCL-1076", block = "LTB-1076", rule = "contract-execution-fold-core", kind = "negative",
@@ -418,8 +419,6 @@ testthat::test_that("a target through zero from an opening long refuses as short
   testthat::expect_error(ledgr_run(exp, run_id = "opening-flip"), class = "ledgr_short_exposure_unsupported")
 })
 
-# Stored ledger rows read through the fills reader.
-# ledgr-test-profile: heavy_protocol
 testthat::test_that("the fills reader splits a reversal's fee and realizes FIFO P&L per instrument over stress sequences", {
   ledgr_test_claim("LCL-1077", block = "LTB-1077", rule = "contract-result-fills-and-sweep-restoration", kind = "reference",
                    faults = c("simple_admits_over", "simple_close_sign", "swapped_fee_split"))
@@ -450,7 +449,7 @@ testthat::test_that("the fills reader splits a reversal's fee and realizes FIFO 
   testthat::expect_equal(fills$realized_pnl[fills$instrument_id == "ETH"], 0)
 })
 
-# A committed run, a one-candidate sweep and its promotion.
+# Three runs (direct, sweep candidate and promotion): heavy protocol.
 # ledgr-test-profile: heavy_protocol
 testthat::test_that("an experiment, its direct run, its sweep and its promoted run carry one cost identity", {
   ledgr_test_claim("LCL-1074", block = "LTB-1074", rule = "contract-execution-cost-model", kind = "reference",

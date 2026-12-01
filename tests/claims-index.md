@@ -332,12 +332,12 @@ Source: Cut 18 LDG-2869.
 
 - LTB-0106, test-result-read-surfaces.R: curated result prints respect selected columns (reference; contract-result-read-surfaces)
 
-## LCL-0107 (review; maintainer)
+## LCL-0107 (fast; maintainer)
 
-The ordinary backtest print is a one-screen result read from stored evidence that leaves the handle unchanged; the full summary of a stored run reads line by line as recorded, and its S3 result surfaces (equity, returns, fills, trades, ledger, bench) are tidy tables that refuse invalid arguments and handles with their classes
+The ordinary backtest print is a one-screen result read from stored evidence that leaves the handle unchanged, labels an intraday period with full UTC times and counts closed trades from the replay's closing legs
 Source: Cut 18 LDG-2880.
 
-- LTB-0107, test-fold-accounting-replay.R: a run's print and summary are read from stored evidence, fit their screen and leave the handle unchanged (reference; contract-result-read-surfaces)
+- LTB-0107, test-fold-accounting-replay.R: a run's print is read from stored evidence, fits one screen and leaves the handle unchanged (reference; contract-result-read-surfaces)
 
 ## LCL-0108 (fast; maintainer)
 
@@ -2925,7 +2925,7 @@ Source: contracts.md#contract-promotion-candidate-evidence.
 
 ## LCL-1000 (fast; maintainer)
 
-A wrong fold probe specification (unknown closure, site, field or function, an anchor matching the wrong number of times) refuses before any run, a probe wrapper runs and keeps the original closure, and the function probe records invocations, return kinds, marks and replaces
+A wrong fold probe specification (unknown closure, site, field or function, an anchor matching the wrong number of times) refuses before any run, a probe wrapper runs and keeps the original closure, and the function probe records invocations, return kinds, marks and replaces, an observed environment is captured as a frozen copy, and a second identical probe is a cache hit
 Source: contracts.md#contract-execution-fold-core.
 
 - LTB-1000, test-fold-carrier.R: a wrong fold probe specification refuses before any run, and a probe wrapper runs the original closure (negative; contract-execution-fold-core)
@@ -2944,14 +2944,14 @@ Source: contracts.md#contract-execution-fold-core.
 
 - LTB-1002, test-fold-carrier.R: the fold checks the planned pulse's carrier only with debug on (negative; contract-execution-fold-core)
 
-## LCL-1003 (review; maintainer)
+## LCL-1003 (fast; maintainer)
 
 Fold-entry import keeps cash, maps openings onto the run axis, builds an empty book without lot state and truncates a flat extension, accepts a fill-reached drifted book, and refuses malformed books (storage types, lengths, bounds, overlapping segments, non-scalar totals, inexact opening reductions)
 Source: contracts.md#contract-execution-fold-carrier.
 
 - LTB-1003, test-fold-carrier.R: an imported lot book keeps cash, maps openings onto the run axis and refuses malformed books (negative; contract-execution-fold-carrier)
 
-## LCL-1004 (review; maintainer)
+## LCL-1004 (fast; maintainer)
 
 Lot input refuses each operation's invalid rows (fill storage and bounds, opening side and zero quantity, disposition fee and negative price) and, with debug on, malformed shapes and duplicate instruments in one kernel call
 Source: contracts.md#contract-execution-fills-and-lots.
@@ -2965,14 +2965,14 @@ Source: contracts.md#contract-execution-fold-carrier.
 
 - LTB-1005, test-fold-carrier.R: no lot kernel operation writes its input book by reference (negative; contract-execution-fold-carrier)
 
-## LCL-1006 (review; maintainer)
+## LCL-1006 (fast; maintainer)
 
 Stored block replay, including openings and a corporate cash row, equals one kernel operation per event and adds each published cash effect once in event order
 Source: contracts.md#contract-execution-fold-carrier.
 
 - LTB-1006, test-fold-carrier.R: stored block replay equals one kernel operation per event and adds each cash effect once (reference; contract-execution-fold-carrier)
 
-## LCL-1007 (review; maintainer)
+## LCL-1007 (fast; maintainer)
 
 Stored replay refuses an earlier disposition witness error before a later malformed disposition quantity, and a malformed disposition before a later witness error
 Source: contracts.md#contract-execution-fold-carrier.
@@ -2993,14 +2993,14 @@ Source: contracts.md#contract-strategy-outputs.
 
 - LTB-1009, test-fold-carrier.R: a strategy return missing an instrument refuses on both producers instead of being zero-filled (negative; contract-strategy-outputs)
 
-## LCL-1010 (review; maintainer)
+## LCL-1010 (fast; maintainer)
 
 The planner maps a shuffled decision axis to run positions with membership-change information, rejects a missing execution bar before later rejections and every final-pulse row without an opportunity, accepts only finite, NA or positive infinite expected cash, and the execution view adapter refuses unknown tokens and keeps first occurrences
 Source: contracts.md#contract-execution-fold-carrier.
 
 - LTB-1010, test-fold-carrier.R: the planner maps a shuffled decision axis to run positions, rejects missing bars early and keeps the execution view's reasons (reference; contract-execution-fold-carrier)
 
-## LCL-1011 (review; maintainer)
+## LCL-1011 (fast; maintainer)
 
 The planner and the next-open inputs refuse non-finite quantities and opens, sub-second epochs, short exposure and negative spreads with their canonical class and message, the earliest row first, and turn an absent open or fee overflow into typed rejections
 Source: contracts.md#contract-execution-fold-core.
@@ -3056,6 +3056,20 @@ Source: contracts.md#contract-result-fills-and-sweep-restoration.
 
 - LTB-1041, test-fold-accounting-replay.R: the fold's own legs and the stored fills reader split each fill's fee identically (invariant; contract-result-fills-and-sweep-restoration)
 
+## LCL-1042 (review; maintainer)
+
+The full summary of a stored run reads line by line as recorded, and its S3 result surfaces (equity, returns, fills, trades, ledger, bench) are tidy tables that refuse invalid arguments and handles with their classes
+Source: contracts.md#contract-result-read-surfaces.
+
+- LTB-1042, test-fold-accounting-replay.R: a stored run's summary reads line by line as recorded and its S3 result surfaces are tidy tables (reference; contract-result-read-surfaces)
+
+## LCL-0540 (fast; maintainer)
+
+Accounting-semantic result and reconstruction readers use the typed preparation/replay boundary; terminal recovery replays once and projects forward across pulses; the memory candidate retains inline_summary as its live projection
+Source: contracts.md#contract-execution-accounting-events.
+
+- LTB-0551, test-fold-accounting-replay.R: result and recovery readers reach stored events only through the one preparer and one forward replay (negative; contract-execution-accounting-events)
+
 ## LCL-1070 (fast; maintainer)
 
 Cost constructors store their canonical type, stage and arguments, refuse a negative spread or fee and non-finite amounts, pass a fixed fee to the fill, and describe a chain in one line naming its steps
@@ -3070,7 +3084,7 @@ Source: contracts.md#contract-execution-cost-model.
 
 - LTB-1071, test-execution-cost-model.R: a cost chain keeps its step order, refuses a fee before a price transform and has a content identity (invariant; contract-execution-cost-model)
 
-## LCL-1072 (heavy_protocol; maintainer)
+## LCL-1072 (fast; maintainer)
 
 An experiment and the test-run wrapper refuse an omitted cost model, and an experiment keeps a classed timing model and refuses an unclassed one
 Source: contracts.md#contract-config-construction.
@@ -3105,7 +3119,7 @@ Source: contracts.md#contract-execution-fold-core.
 
 - LTB-1076, test-fold-accounting.R: a target through zero from an opening long refuses as short exposure instead of opening a short lot (negative; contract-execution-fold-core)
 
-## LCL-1077 (heavy_protocol; maintainer)
+## LCL-1077 (fast; maintainer)
 
 The stored fills reader splits a reversal's fee pro rata over its CLOSE and OPEN legs and realizes FIFO P&L per instrument over multi-lot and multi-instrument sequences
 Source: contracts.md#contract-result-fills-and-sweep-restoration.

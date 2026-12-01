@@ -5,8 +5,8 @@
 # valuation state, with a strict-cutoff control that must differ.
 # Negative: the reader's one marks query, counted.
 #
-# Not tested here: the fold's own valuation marks and stops (the fold topic
-# files) and the valuation summary (the availability topic files).
+# Not tested here: the fold's own valuation marks and stops (test-fold-availability.R,
+# test-fold-finalisation.R) and the valuation summary (test-availability-activation.R).
 
 # Closes observed at or before a cutoff, read straight from the sealed bars.
 marks_bar_history <- function(con, snapshot_id) {
