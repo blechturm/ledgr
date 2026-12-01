@@ -1,4 +1,20 @@
-testthat::test_that("[LTB-0131] public calls open the store once, plus once per committed run, and leave no connection open", {
+# Connections: how many store connections a public call opens, that it leaves
+# none open, that a held or borrowed connection is reused and not closed, and
+# that a fresh connection sees what a run and a metadata write committed
+# (contracts.md#contract-persistence-connections, with the metadata
+# visibility rule of contracts.md#contract-persistence-durability).
+#
+# Reference: the expected number of opens per call, counted at
+# DBI::dbConnect().
+# Invariant: no connection opened by a call is still valid after it; rows
+# read back on a new connection equal what was written.
+#
+# Not tested here: the store gate every connection passes
+# (test-persistence-current-format.R); closed handles as locators
+# (test-persistence-durability.R).
+
+testthat::test_that("public calls open the store once, plus once per committed run, and leave no connection open", {
+  ledgr_test_claim("LCL-0131", block = "LTB-0131", rule = "contract-persistence-connections", kind = "reference")
   # Prime the process-wide schema oracle before counting file-store opens. Its
   # one in-memory DuckDB connection is package setup, not a user store open.
   ledgr:::ledgr_current_schema_catalogue()
@@ -45,7 +61,7 @@ testthat::test_that("[LTB-0131] public calls open the store once, plus once per 
   testthat::expect_identical(opens(close(bt)), 1L)
   testthat::expect_identical(opens(ledgr_snapshot_info(snapshot)), 1L)
   # Sweeps, precompute, the data-first wrapper, walk-forward, promotion and
-  # the interactive contexts are covered by LTB-0241 (review).
+  # the interactive contexts are counted by LTB-0241 (review).
 
   # A connection the caller opened stays open and is reused, not reopened.
   held <- ledgr:::get_connection(snapshot)
@@ -68,7 +84,8 @@ testthat::test_that("[LTB-0131] public calls open the store once, plus once per 
 })
 
 # ledgr-test-profile: review
-testthat::test_that("[LTB-0241] composite and interactive calls open the store once per read or commit and leave none open", {
+testthat::test_that("composite and interactive calls open the store once per read or commit and leave none open", {
+  ledgr_test_claim("LCL-0239", block = "LTB-0241", rule = "contract-persistence-connections", kind = "reference")
   ledgr:::ledgr_current_schema_catalogue()
   connections <- new.env(parent = emptyenv())
   connections$all <- list()
@@ -178,7 +195,10 @@ testthat::test_that("[LTB-0241] composite and interactive calls open the store o
   ledgr_snapshot_close(snapshot)
 })
 
-testthat::test_that("[LTB-0132] ledgr opens a store the user holds open with their own DuckDB connection", {
+# Two durable runs on a user-held store, so review (the fast-lane budget).
+# ledgr-test-profile: review
+testthat::test_that("ledgr opens a store the user holds open with their own DuckDB connection", {
+  ledgr_test_claim("LCL-0132", block = "LTB-0132", rule = "contract-persistence-connections", kind = "invariant")
   bars <- data.frame(
     ts_utc = rep(as.POSIXct(paste(as.Date("2026-02-02") + 0:3, "16:00:00"), tz = "UTC"), each = 2L),
     instrument_id = rep(c("AAA", "BBB"), 4L),
@@ -260,4 +280,65 @@ testthat::test_that("[LTB-0132] ledgr opens a store the user holds open with the
   not_a_refusal <- simpleError("`config$extension_directory` is not writable.")
   testthat::expect_null(ledgr:::ledgr_join_open_duckdb(unrelated, not_a_refusal))
   testthat::expect_false(file.exists(unrelated))
+})
+
+# ledgr-test-profile: heavy_protocol
+testthat::test_that("a completed run, its ledger and equity rows and its label, archive and tags are visible from a fresh connection", {
+  ledgr_test_claim("LCL-1517", block = "LTB-1517", rule = "contract-persistence-connections", kind = "invariant")
+  db_path <- tempfile(fileext = ".duckdb")
+  on.exit(unlink(db_path), add = TRUE)
+
+  snapshot <- ledgr_snapshot_from_df(ledgr_test_compact_bars(), db_path = db_path)
+  on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
+
+  strategy <- function(ctx, params) {
+    targets <- ctx$flat()
+    targets["TEST_A"] <- 1
+    targets
+  }
+  exp <- ledgr_experiment(
+    snapshot = snapshot,
+    strategy = strategy,
+    opening = ledgr_opening(cash = 10000),
+    universe = c("TEST_A", "TEST_B"),
+    cost_model = ledgr_cost_zero()
+  )
+
+  bt <- ledgr_run(exp, params = list(), run_id = "fresh-run")
+  on.exit(close(bt), add = TRUE)
+  ledgr_run_label(snapshot, "fresh-run", "baseline")
+  ledgr_run_archive(snapshot, "fresh-run", reason = "fresh read")
+  ledgr_run_tag(snapshot, "fresh-run", c("demo", "release-gate"))
+  ledgr_run_untag(snapshot, "fresh-run", "demo")
+
+  opened <- ledgr_test_open_duckdb(db_path)
+  on.exit(ledgr_test_close_duckdb(opened$con, opened$drv), add = TRUE)
+
+  run_row <- DBI::dbGetQuery(
+    opened$con,
+    "SELECT status, config_json, config_hash, snapshot_id, error_msg, label, archived, archive_reason
+     FROM runs WHERE run_id = 'fresh-run'"
+  )
+  ledger_n <- DBI::dbGetQuery(
+    opened$con,
+    "SELECT COUNT(*) AS n FROM ledger_events WHERE run_id = 'fresh-run'"
+  )$n[[1]]
+  equity_n <- DBI::dbGetQuery(
+    opened$con,
+    "SELECT COUNT(*) AS n FROM equity_curve WHERE run_id = 'fresh-run'"
+  )$n[[1]]
+  tags <- DBI::dbGetQuery(opened$con, "SELECT tag FROM run_tags WHERE run_id = 'fresh-run' ORDER BY tag")
+
+  testthat::expect_identical(nrow(run_row), 1L)
+  testthat::expect_identical(run_row$status[[1]], "DONE")
+  testthat::expect_true(nzchar(run_row$config_json[[1]]))
+  testthat::expect_true(nzchar(run_row$config_hash[[1]]))
+  testthat::expect_identical(run_row$snapshot_id[[1]], snapshot$snapshot_id)
+  testthat::expect_true(is.na(run_row$error_msg[[1]]))
+  testthat::expect_gt(ledger_n, 0)
+  testthat::expect_gt(equity_n, 0)
+  testthat::expect_identical(run_row$label[[1]], "baseline")
+  testthat::expect_true(isTRUE(run_row$archived[[1]]))
+  testthat::expect_identical(run_row$archive_reason[[1]], "fresh read")
+  testthat::expect_identical(tags$tag, "release-gate")
 })
