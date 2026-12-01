@@ -1,55 +1,17 @@
 # contracts.md#contract-snapshot-off-session-bars
 #
-# Reference: literal values, recorded fixtures and independent arithmetic.
+# Reference: Saturday bar evidence, exceptional JSON bytes and serializer counts.
+# Invariant: off-session evidence leaves identity and quarantine counts unchanged.
 #
 # Not tested here: bar admission (test-snapshot-bar-validation.R);
 # fact construction (test-snapshot-point-in-time-facts.R).
 
 
-pit_consistency_days <- function() as.Date("2021-01-04") + c(0:4, 7:11, 14:18)
-
-pit_consistency_stored <- function(con, run_id) {
-  list(
-    equity = DBI::dbGetQuery(
-      con,
-      "SELECT ts_utc, cash, positions_value, equity FROM equity_curve WHERE run_id = ? ORDER BY ts_utc",
-      params = list(run_id)
-    ),
-    completion = DBI::dbGetQuery(
-      con,
-      paste(
-        "SELECT intended_terminal_status, achieved_start_utc, achieved_end_utc,",
-        "last_fully_valued_ts_utc, last_executed_ts_utc, stop_reason FROM run_completion WHERE run_id = ?"
-      ),
-      params = list(run_id)
-    ),
-    ledger = DBI::dbGetQuery(
-      con,
-      paste(
-        "SELECT * EXCLUDE (event_id, run_id)",
-        "FROM ledger_events WHERE run_id = ? ORDER BY event_seq"
-      ),
-      params = list(run_id)
-    ),
-    diagnostics = DBI::dbGetQuery(
-      con,
-      paste(
-        "SELECT diagnostic_seq, ts_utc, instrument_id, stage, outcome, reason_code, reasons,",
-        "quantity, price, position_before, position_after, detail_json",
-        "FROM run_diagnostics WHERE run_id = ? ORDER BY diagnostic_seq"
-      ),
-      params = list(run_id)
-    )
-  )
-}
-
-# Several durable executions or the accepted review campaign.
-# ledgr-test-profile: review
 testthat::test_that("an off-session bar is sealed, recorded and reported, never a pulse", {
   ledgr_test_claim("LCL-1418", block = "LTB-0226",
     rule = "contract-snapshot-off-session-bars", kind = "reference",
     faults = c("batch_fault", "clean_rule_ignores_marks", "context_lost_at_growth", "drop_hold", "fault_before_append", "targets_wrong_refusal"))
-  days <- pit_consistency_days()
+  days <- ledgr_test_pit_days()
   saturday <- as.POSIXct(paste(days[[5]] + 1, "21:00:00"), tz = "UTC")
   add_off_session <- function(bars) {
     extra <- bars[bars$instrument_id == "AAA", , drop = FALSE][1L, ]
@@ -108,6 +70,44 @@ testthat::test_that("an off-session bar is sealed, recorded and reported, never 
   on.exit(ledgr_snapshot_close(clean), add = TRUE)
   testthat::expect_identical(ledgr_snapshot_info(clean)$off_session_bar_count, 0L)
 
+  cafe <- "caf\u00e9"
+  # The record serializer never visits a row on its own, even when every row
+  # holds an exceptional value: the whole frame is one NDJSON write, the bytes
+  # match the per-row form, and that form is never called.
+  exceptional <- data.frame(
+    instrument_id = "AAA", ts_utc = saturday + 86400 * 0:2, open = 1, high = 1, low = 1,
+    close = 1, volume = 1, score = c(Inf, -Inf, Inf), note = iconv(cafe, "UTF-8", "latin1")
+  )
+  testthat::expect_identical(Encoding(exceptional$note), rep("latin1", 3L))
+  expected <- vapply(1:3, function(i) ledgr:::ledgr_availability_original_row_json(exceptional[i, , drop = FALSE]), character(1))
+  writes <- 0L
+  write_ndjson <- ledgr:::ledgr_json_write_canonical_ndjson
+  testthat::local_mocked_bindings(
+    ledgr_availability_original_row_json = function(...) stop("per-row serializer used"),
+    ledgr_json_write_canonical_ndjson = function(frame) {
+      writes <<- writes + 1L
+      write_ndjson(frame)
+    },
+    .package = "ledgr"
+  )
+  testthat::expect_identical(ledgr:::ledgr_availability_original_rows_json(exceptional), expected)
+  testthat::expect_identical(writes, 1L)
+
+})
+
+# Seals separate quarantine and exceptional-value snapshots.
+# ledgr-test-profile: review
+testthat::test_that("Off-session records beside quarantine preserve exceptional text and numbers", {
+  ledgr_test_claim("LCL-1449", block = "LTB-1449",
+    rule = "contract-snapshot-off-session-bars", kind = "reference")
+  days <- ledgr_test_pit_days()
+  saturday <- as.POSIXct(paste(days[[5]] + 1, "21:00:00"), tz = "UTC")
+  add_off_session <- function(bars) {
+    extra <- bars[bars$instrument_id == "AAA", , drop = FALSE][1L, ]
+    extra$ts_utc <- saturday
+    extra[c("open", "high", "low", "close")] <- 999
+    rbind(bars, extra)
+  }
   # Under quarantine the record sits beside a quarantined row; the
   # acknowledgement counts only the quarantined one.
   both <- scale_test_events_snapshot(

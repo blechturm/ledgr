@@ -2,7 +2,7 @@
 "seal_zero","ledgr_ohlc_non_positive/LEDGR_SNAPSHOT_OHLC_INVALID/rlang_error/error/condition","LEDGR_SNAPSHOT_OHLC_INVALID: snapshot_bars contains non-positive prices: AAA@2020-01-01T00:00:00Z"
 "seal_negative","ledgr_ohlc_non_positive/LEDGR_SNAPSHOT_OHLC_INVALID/rlang_error/error/condition","LEDGR_SNAPSHOT_OHLC_INVALID: snapshot_bars contains non-positive prices: AAA@2020-01-01T00:00:00Z"
 "seal_high","ledgr_ohlc_non_positive/LEDGR_SNAPSHOT_OHLC_INVALID/rlang_error/error/condition","LEDGR_SNAPSHOT_OHLC_INVALID: snapshot_bars contains non-positive prices: AAA@2020-01-01T00:00:00Z"
-"seal_low","LEDGR_SNAPSHOT_OHLC_INVALID/rlang_error/error/condition","LEDGR_SNAPSHOT_OHLC_INVALID: snapshot_bars contains invalid OHLC rows: AAA@2020-01-01T00:00:00Z"
+"seal_low","LEDGR_SNAPSHOT_OHLC_INVALID/rlang_error/error/condition","LEDGR_SNAPSHOT_OHLC_INVALID: snapshot_bars contains invalid OHLC rows: BBB@2020-01-01T00:00:00Z"
 "seal_subsecond","LEDGR_SNAPSHOT_SUBSECOND_TS/LEDGR_SUBSECOND_TIMESTAMP/rlang_error/error/condition","LEDGR_SNAPSHOT_SUBSECOND_TS: snapshot_bars contains sub-second timestamps: AAA@2020-01-01T00:00:00Z"
 "seal_instrument","LEDGR_SNAPSHOT_REFERENTIAL_INTEGRITY/rlang_error/error/condition","LEDGR_SNAPSHOT_REFERENTIAL_INTEGRITY: snapshot_bars references instruments absent from snapshot_instruments: ZZZ"
 "seal_empty","LEDGR_SNAPSHOT_EMPTY/rlang_error/error/condition","LEDGR_SNAPSHOT_EMPTY: snapshot must contain at least one bar and one instrument before sealing."
@@ -12,3 +12,4 @@
 "marker_one","ledgr_snapshot_hash_rule_unsupported/ledgr_invalid_state/rlang_error/error/condition","Unsupported snapshot hash rule version: 1."
 "marker_three","ledgr_snapshot_hash_rule_unsupported/ledgr_invalid_state/rlang_error/error/condition","Unsupported snapshot hash rule version: 3."
 "marker_unknown","ledgr_snapshot_hash_rule_unsupported/ledgr_invalid_state/rlang_error/error/condition","Unsupported snapshot hash rule version: 99."
+"hash_timestamp_string","ledgr_snapshot_hash_invalid_timestamp/ledgr_invalid_state/rlang_error/error/condition","Snapshot timestamps must be POSIXct while hashing."

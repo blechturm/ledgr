@@ -1,52 +1,19 @@
 # contracts.md#contract-execution-identity
 # contracts.md#contract-promotion-commit
+# contracts.md#contract-snapshot-bar-validation
 # contracts.md#contract-snapshot-identity-and-verification
 #
-# Reference: literal values, recorded fixtures and independent arithmetic.
-# Invariant: identity, ordering and persistence relations on the stated inputs.
-# Negative: literal refusal witnesses and pin-recorded class/message pairs
-# in fixtures/snapshot-validation/ and fixtures/snapshot-evidence/.
+# Reference: conformance roots, fact-family hashes and verification counters.
+# Invariant: envelope-independent roots and sensitivity to bar and instrument changes.
+# Negative: stored-evidence and timestamp refusals recorded in
+# fixtures/snapshot-validation/refusals.csv and fixtures/snapshot-evidence/refusals.csv.
 #
 # Not tested here: bar admission (test-snapshot-bar-validation.R);
 # fact construction (test-snapshot-point-in-time-facts.R);
 # execution arithmetic (test-fold-accounting.R).
 
 
-make_manual_csv_bars <- function() {
-  data.frame(
-    instrument_id = rep(c("AAA", "BBB"), each = 4L),
-    ts_utc = rep(
-      c(
-        "2020-04-01T00:00:00Z",
-        "2020-04-02T00:00:00Z",
-        "2020-04-03T00:00:00Z",
-        "2020-04-04T00:00:00Z"
-      ),
-      2L
-    ),
-    open = c(100, 101, 102, 103, 50, 49, 48, 47),
-    high = c(101, 102, 103, 104, 51, 50, 49, 48),
-    low = c(99, 100, 101, 102, 49, 48, 47, 46),
-    close = c(100, 102, 101, 104, 50, 48, 49, 47),
-    volume = 1000,
-    stringsAsFactors = FALSE
-  )
-}
-
-seal_manual_snapshot <- function(bars, meta = list(), snapshot_id = "manual_snapshot") {
-  db_path <- tempfile(fileext = ".duckdb")
-  con <- ledgr_db_init(db_path)
-  on.exit(if (DBI::dbIsValid(con)) DBI::dbDisconnect(con, shutdown = TRUE), add = TRUE)
-
-  ledgr_snapshot_create(con, snapshot_id = snapshot_id, meta = meta)
-  ledgr_test_fill_snapshot(con, snapshot_id, bars)
-  hash <- ledgr_snapshot_seal(con, snapshot_id)
-  info <- ledgr_snapshot_info(con, snapshot_id)
-
-  list(db_path = db_path, snapshot_id = snapshot_id, hash = hash, info = info)
-}
-
-workstream9_sessions <- function(from = as.Date("2024-02-25"), days = 20L) {
+civil_time_sessions <- function(from = as.Date("2024-02-25"), days = 20L) {
   dates <- from + seq_len(days) - 1L
   open <- as.POSIXlt(dates)$wday %in% 1:5
   data.frame(
@@ -55,12 +22,12 @@ workstream9_sessions <- function(from = as.Date("2024-02-25"), days = 20L) {
     session_open = ifelse(open, "09:30:00", NA_character_),
     session_close = ifelse(open, "16:00:00", NA_character_),
     knowledge_time = as.POSIXct("2020-01-01", tz = "UTC"),
-    source = "workstream9",
+    source = "civil_time",
     stringsAsFactors = FALSE
   )
 }
 
-workstream9_scalar_local_times <- function(labels, timezone) {
+civil_time_scalar_local_times <- function(labels, timezone) {
   resolved <- lapply(
     labels,
     ledgr:::ledgr_local_time_resolve,
@@ -81,42 +48,6 @@ workstream9_scalar_local_times <- function(labels, timezone) {
   list(values = values, counts = counts)
 }
 
-pit_consistency_days <- function() as.Date("2021-01-04") + c(0:4, 7:11, 14:18)
-
-pit_consistency_stored <- function(con, run_id) {
-  list(
-    equity = DBI::dbGetQuery(
-      con,
-      "SELECT ts_utc, cash, positions_value, equity FROM equity_curve WHERE run_id = ? ORDER BY ts_utc",
-      params = list(run_id)
-    ),
-    completion = DBI::dbGetQuery(
-      con,
-      paste(
-        "SELECT intended_terminal_status, achieved_start_utc, achieved_end_utc,",
-        "last_fully_valued_ts_utc, last_executed_ts_utc, stop_reason FROM run_completion WHERE run_id = ?"
-      ),
-      params = list(run_id)
-    ),
-    ledger = DBI::dbGetQuery(
-      con,
-      paste(
-        "SELECT * EXCLUDE (event_id, run_id)",
-        "FROM ledger_events WHERE run_id = ? ORDER BY event_seq"
-      ),
-      params = list(run_id)
-    ),
-    diagnostics = DBI::dbGetQuery(
-      con,
-      paste(
-        "SELECT diagnostic_seq, ts_utc, instrument_id, stage, outcome, reason_code, reasons,",
-        "quantity, price, position_before, position_after, detail_json",
-        "FROM run_diagnostics WHERE run_id = ? ORDER BY diagnostic_seq"
-      ),
-      params = list(run_id)
-    )
-  )
-}
 
 verification_test_bars <- function(n = 12L) {
   data.frame(
@@ -280,35 +211,6 @@ availability_test_bars <- function(dates = as.Date("2024-01-02") + 0:2) {
   )
 }
 
-make_snapshot_with_data_seal <- function(con, snapshot_id) {
-  ledgr_create_schema(con)
-  ledgr_snapshot_create(con, snapshot_id = snapshot_id, meta = list())
-
-  instruments <- data.frame(
-    instrument_id = c("AAA", "BBB"),
-    symbol = c("AAA", "BBB"),
-    currency = "USD",
-    asset_class = "EQUITY",
-    multiplier = 1,
-    tick_size = 0.01,
-    stringsAsFactors = FALSE
-  )
-
-  bars <- data.frame(
-    instrument_id = c("BBB", "AAA"),
-    ts_utc = "2020-01-01T00:00:00Z",
-    open = c(10, 1),
-    high = c(11, 1.1),
-    low = c(9, 0.9),
-    close = c(10.5, 1.05),
-    volume = c(100, 200),
-    stringsAsFactors = FALSE
-  )
-
-  ledgr_test_fill_snapshot(con, snapshot_id, bars, instruments)
-
-  invisible(TRUE)
-}
 
 equity_corporate_action_rows <- function() {
   data.frame(
@@ -360,7 +262,7 @@ equity_corporate_action_bars <- function() {
   )
 }
 
-# Several durable executions or the accepted review campaign.
+# Seals and reopens separate snapshots with changed corporate-action facts.
 # ledgr-test-profile: review
 testthat::test_that("corporate-action rows persist, seal, and move identity", {
   ledgr_test_claim("LCL-0026", block = "LTB-0028",
@@ -455,10 +357,10 @@ testthat::test_that("corporate-action rows persist, seal, and move identity", {
   testthat::expect_no_error(ledgr_create_schema(con))
 })
 
-# Several durable executions or the accepted review campaign.
+# Builds a durable run for every fact-table corruption witness.
 # ledgr-test-profile: review
 testthat::test_that("every persisted fact table remains corruption-bound", {
-  ledgr_test_claim("LCL-1414", block = "LTB-0048",
+  ledgr_test_claim("LCL-0247", block = "LTB-0048",
     rule = "contract-snapshot-identity-and-verification", kind = "reference")
   mutations <- list(
     snapshot_fact_families = paste(
@@ -497,7 +399,7 @@ testthat::test_that("every persisted fact table remains corruption-bound", {
     )
   )
   for (table in names(mutations)) {
-    snapshot <- ws14_matrix_snapshot()
+    snapshot <- ledgr_test_matrix_snapshot()
     con <- ledgr:::get_connection(snapshot)
     stored_hash <- ledgr_snapshot_info(snapshot)$snapshot_hash[[1L]]
     changed <- DBI::dbExecute(
@@ -514,7 +416,7 @@ testthat::test_that("every persisted fact table remains corruption-bound", {
     ledgr:::ledgr_snapshot_verified_reset()
     expect_error(
       ledgr_run(
-        ws14_matrix_experiment(snapshot),
+        ledgr_test_matrix_experiment(snapshot),
         run_id = paste0("tamper-", table)
       ),
       class = "LEDGR_SNAPSHOT_CORRUPTED",
@@ -523,14 +425,14 @@ testthat::test_that("every persisted fact table remains corruption-bound", {
     ledgr_snapshot_close(snapshot)
   }
 
-  manifest <- ws10_read_oracle_manifest()
+  manifest <- ledgr_test_read_oracle_manifest()
   snapshot_record <- manifest[
     manifest$record_type == "snapshot",
     ,
     drop = FALSE
   ]
   db_path <- tempfile(fileext = ".duckdb")
-  snapshot <- ws10_fact_snapshot(db_path)
+  snapshot <- ledgr_test_fact_snapshot(db_path)
   on.exit(try(ledgr_snapshot_close(snapshot), silent = TRUE), add = TRUE)
   snapshot_id <- snapshot$snapshot_id
   fresh_hash <- ledgr_snapshot_info(snapshot)$snapshot_hash[[1L]]
@@ -538,7 +440,7 @@ testthat::test_that("every persisted fact table remains corruption-bound", {
     snapshot,
     "membership",
     "matrix",
-    ws14_utc("2020-01-03 16:00:00"),
+    ledgr_test_utc("2020-01-03 16:00:00"),
     c("AAA", "BBB", "CHILD")
   )
   testthat::expect_identical(fresh_hash, snapshot_record$identity_hash[[1L]])
@@ -551,7 +453,7 @@ testthat::test_that("every persisted fact table remains corruption-bound", {
     reopened,
     "membership",
     "matrix",
-    ws14_utc("2020-01-03 16:00:00"),
+    ledgr_test_utc("2020-01-03 16:00:00"),
     c("AAA", "BBB", "CHILD")
   )
   testthat::expect_identical(reopened_hash, fresh_hash)
@@ -576,7 +478,7 @@ testthat::test_that("every persisted fact table remains corruption-bound", {
       reopened,
       "membership",
       "matrix",
-      ws14_utc("2020-01-03 16:00:00")
+      ledgr_test_utc("2020-01-03 16:00:00")
     ),
     error = identity
   )
@@ -591,7 +493,7 @@ testthat::test_that("every persisted fact table remains corruption-bound", {
   ledgr_snapshot_close(reopened)
 })
 
-# Several durable executions or the accepted review campaign.
+# Promotes multiple experiment variants into durable runs.
 # ledgr-test-profile: review
 testthat::test_that("Promotion records every execution identity and warns on each mismatching field", {
   ledgr_test_claim("LCL-1420", block = "LTB-0235",
@@ -658,12 +560,12 @@ testthat::test_that("Promotion records every execution identity and warns on eac
   # A non-current promotion record refuses instead of losing its identity check.
   con <- ledgr:::get_connection(snapshot)
   stored <- DBI::dbGetQuery(con, "SELECT source_sweep_json FROM run_promotion_context WHERE run_id = 'promote_same'")
-  v1_sweep <- ledgr:::ledgr_json_read_nested(stored$source_sweep_json[[1]])
-  v1_sweep$identity_check <- NULL
+  noncurrent_sweep <- ledgr:::ledgr_json_read_nested(stored$source_sweep_json[[1]])
+  noncurrent_sweep$identity_check <- NULL
   DBI::dbExecute(
     con,
     "UPDATE run_promotion_context SET promotion_context_version = 'ledgr_promotion_v2', source_sweep_json = ? WHERE run_id = 'promote_same'",
-    params = list(as.character(ledgr:::canonical_json(v1_sweep)))
+    params = list(as.character(ledgr:::canonical_json(noncurrent_sweep)))
   )
   testthat::expect_error(
     ledgr_promotion_context(same),
@@ -673,13 +575,13 @@ testthat::test_that("Promotion records every execution identity and warns on eac
   )
 })
 
-# Several durable executions or the accepted review campaign.
+# Runs durable identity variants before and after snapshot mutation.
 # ledgr-test-profile: review
 testthat::test_that("run and session identity bind snapshot content under identity rule 6", {
   ledgr_test_claim("LCL-1421", block = "LTB-0236",
     rule = "contract-execution-identity", kind = "invariant",
     faults = c("batch_fault", "drop_hold", "fault_before_append", "sizing_skip_recorded", "targets_wrong_refusal"))
-  days <- pit_consistency_days()
+  days <- ledgr_test_pit_days()
   at <- function(d) as.POSIXct(paste(d, "21:00:00"), tz = "UTC")
   flat <- function(ctx, params) ctx$flat()
   bars <- data.frame(instrument_id = "Z", ts_utc = at(days[1:4]), open = 1, high = 1, low = 1, close = 1)
@@ -757,7 +659,7 @@ testthat::test_that("run and session identity bind snapshot content under identi
   )
 })
 
-# Several durable executions or the accepted review campaign.
+# Runs, reopens and reads durable evidence with invalid hash markers.
 # ledgr-test-profile: review
 testthat::test_that("every content reader refuses a non-current hash rule", {
   ledgr_test_claim("LCL-0248", block = "LTB-0250",
@@ -871,7 +773,7 @@ testthat::test_that("every content reader refuses a non-current hash rule", {
   }
 })
 
-# Several durable executions or the accepted review campaign.
+# Hashes the conformance corpus, including 100,000-row fact inputs.
 # ledgr-test-profile: review
 testthat::test_that("production rule 4 matches the registered corpus", {
   ledgr_test_claim("LCL-0247", block = "LTB-0249",
@@ -1147,22 +1049,22 @@ testthat::test_that("production rule 4 matches the registered corpus", {
     `20000` = "a7c887d708005250818b3dd76a393d5ab22e3edff3cd4a349bddea281138ec59",
     `100000` = "517d1d3a8a6acea099be666c4ffb08c347279d734fbac0cbfee04163dc361ace"
   )
-  bars <- ws14_scale_bars()
-  instruments <- ws14_scale_instruments()
+  bars <- ledgr_test_scale_bars()
+  instruments <- ledgr_test_scale_instruments()
   actual <- vapply(names(expected), function(size) {
     path <- tempfile(fileext = ".duckdb")
     snapshot <- ledgr_snapshot_from_df(
       bars,
       instruments_df = instruments,
       db_path = path,
-      facts = ws14_scale_facts(as.integer(size)), price_basis = "split_adjusted"
+      facts = ledgr_test_scale_facts(as.integer(size)), price_basis = "split_adjusted"
     )
     on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
     ledgr_snapshot_info(snapshot)$snapshot_hash[[1L]]
   }, character(1))
   expect_identical(unname(actual), unname(expected))
 
-  snapshot <- ws14_matrix_snapshot()
+  snapshot <- ledgr_test_matrix_snapshot()
   on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
   expect_identical(
     ledgr_snapshot_info(snapshot)$snapshot_hash[[1L]],
@@ -1171,7 +1073,7 @@ testthat::test_that("production rule 4 matches the registered corpus", {
   })
 
   local({
-  snapshot <- ws14_matrix_snapshot()
+  snapshot <- ledgr_test_matrix_snapshot()
   on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
   con <- ledgr:::get_connection(snapshot)
   before <- ledgr:::ledgr_snapshot_hash(
@@ -1193,7 +1095,7 @@ testthat::test_that("production rule 4 matches the registered corpus", {
   )
   for (index in seq_along(order_keys)) {
     table <- names(order_keys)[[index]]
-    temporary <- paste0("ws14_reordered_", index)
+    temporary <- paste0("fact_reordered_", index)
     DBI::dbExecute(
       con,
       sprintf(
@@ -1251,7 +1153,7 @@ testthat::test_that("production rule 4 matches the registered corpus", {
     ledgr_snapshot_info(con, snap$snapshot_id)$snapshot_hash
   }
 
-  # ISO-Z character input: the branch that now keeps the supplied strings.
+  # ISO-Z character input: the branch that keeps the supplied strings.
   from_iso_z <- ledgr_snapshot_from_df(test_bars)
   on.exit(ledgr_snapshot_close(from_iso_z), add = TRUE)
   expect_identical(hash_of(from_iso_z), pinned)
@@ -1274,7 +1176,7 @@ testthat::test_that("production rule 4 matches the registered corpus", {
   })
 
   local({
-  input <- workstream9_sessions(as.Date("2024-03-09"), 3L)
+  input <- civil_time_sessions(as.Date("2024-03-09"), 3L)
   candidate <- ledgr_facts_sessions(
     input,
     "XNYS",
@@ -1286,7 +1188,7 @@ testthat::test_that("production rule 4 matches the registered corpus", {
       "XNYS",
       timezone = "America/New_York"
     ),
-    ledgr_local_times_resolve = workstream9_scalar_local_times,
+    ledgr_local_times_resolve = civil_time_scalar_local_times,
     .package = "ledgr"
   )
   bars <- data.frame(
@@ -1374,68 +1276,7 @@ testthat::test_that("production rule 4 matches the registered corpus", {
   testthat::expect_false(identical(ledgr_snapshot_info(changed)$snapshot_hash[[1L]], hash))
   })
 
-  rule4_test_snapshot(instruments, bars, function(con, id, root) {
-    DBI::dbExecute(con, "UPDATE snapshots SET snapshot_id = 'renamed', meta_json = '{\"changed\":true}' WHERE snapshot_id = ?", params = list(id))
-    for (table in c("snapshot_instruments", "snapshot_bars")) {
-      DBI::dbExecute(con, paste("UPDATE", table, "SET snapshot_id = 'renamed' WHERE snapshot_id = ?"), params = list(id))
-    }
-    testthat::expect_identical(ledgr:::ledgr_snapshot_hash(con, "renamed", chunk_size = 2L), root)
-  })
 
-  rule4_test_snapshot(instruments, bars, function(con, id, root) {
-    DBI::dbExecute(con, "UPDATE snapshot_instruments SET multiplier = 2 WHERE snapshot_id = ? AND instrument_id = 'AAA'", params = list(id))
-    testthat::expect_false(identical(ledgr:::ledgr_snapshot_hash(con, id), root))
-  })
-
-  local({
-  con <- DBI::dbConnect(duckdb::duckdb(), dbdir = ":memory:")
-  on.exit(DBI::dbDisconnect(con, shutdown = TRUE), add = TRUE)
-  ledgr_create_schema(con)
-
-  s1 <- ledgr_snapshot_create(con, snapshot_id = "snapshot_20250101_000000_p1", meta = list())
-  s2 <- ledgr_snapshot_create(con, snapshot_id = "snapshot_20250101_000000_p2", meta = list())
-
-  make_bars <- function(close_val) {
-    data.frame(
-      instrument_id = "AAA",
-      ts_utc = "2020-01-01T00:00:00Z",
-      open = 0.1,
-      high = 0.1,
-      low = 0.1,
-      close = as.numeric(close_val),
-      volume = 0.1,
-      stringsAsFactors = FALSE
-    )
-  }
-
-  ledgr_test_fill_snapshot(con, s1, make_bars("0.10000000000000001"))
-  ledgr_test_fill_snapshot(con, s2, make_bars("0.10000000000000002"))
-
-  b1 <- DBI::dbGetQuery(
-    con,
-    "SELECT close, volume FROM snapshot_bars WHERE snapshot_id = ?",
-    params = list(s1)
-  )
-  b2 <- DBI::dbGetQuery(
-    con,
-    "SELECT close, volume FROM snapshot_bars WHERE snapshot_id = ?",
-    params = list(s2)
-  )
-  testthat::expect_identical(sprintf("%.8f", b1$close[[1]]), sprintf("%.8f", b2$close[[1]]))
-  testthat::expect_identical(sprintf("%.8f", b1$volume[[1]]), sprintf("%.8f", b2$volume[[1]]))
-
-  h1 <- ledgr:::ledgr_snapshot_hash(con, s1, chunk_size = 1)
-  h2 <- ledgr:::ledgr_snapshot_hash(con, s2, chunk_size = 1)
-  testthat::expect_identical(h1, h2)
-
-  DBI::dbExecute(
-    con,
-    "UPDATE snapshot_bars SET close = close + 0.00000002 WHERE snapshot_id = ?",
-    params = list(s2)
-  )
-  h3 <- ledgr:::ledgr_snapshot_hash(con, s2, chunk_size = 1)
-  testthat::expect_false(identical(h1, h3))
-  })
 })
 
 testthat::test_that("complete verification is PID-bound and truthful", {
@@ -1758,12 +1599,13 @@ testthat::test_that("failure removes every stale proof for a snapshot", {
   ledgr_test_expect_refusal("snapshot-evidence", "open_changed_time", stop(condition))
 })
 
-# Several durable executions or the accepted review campaign.
+# Starts a fresh child process to inspect serialized research objects.
 # ledgr-test-profile: review
 testthat::test_that("serialized research objects start cold in a fresh worker", {
   ledgr_test_claim("LCL-0254", block = "LTB-0256",
     rule = "contract-snapshot-identity-and-verification", kind = "reference",
     faults = c("batch_fault", "drop_hold", "fault_before_append", "sizing_skip_recorded", "targets_wrong_refusal"))
+  testthat::skip_if_not_installed("pkgload")
   testthat::skip_on_covr()
   snapshot <- ledgr_snapshot_from_df(
     verification_test_bars(3L),
@@ -1797,7 +1639,7 @@ testthat::test_that("serialized research objects start cold in a fresh worker", 
   ), script, useBytes = TRUE)
   output <- ledgr_test_system2(
     file.path(R.home("bin"), "Rscript"),
-    c("--vanilla", shQuote(script), shQuote(root), shQuote(object_path)),
+    c(shQuote(script), shQuote(root), shQuote(object_path)),
     stdout = TRUE,
     stderr = TRUE
   )
@@ -1806,7 +1648,7 @@ testthat::test_that("serialized research objects start cold in a fresh worker", 
   testthat::expect_identical(truth, c("FALSE", "FALSE", "TRUE"))
 })
 
-# Several durable executions or the accepted review campaign.
+# Builds durable runs, a sweep and walk-forward results for verification counters.
 # ledgr-test-profile: review
 testthat::test_that("outer execution and reader calls verify once", {
   ledgr_test_claim("LCL-0252", block = "LTB-0254",
@@ -2291,16 +2133,17 @@ testthat::test_that("outer execution and reader calls verify once", {
 
 testthat::test_that("snapshot hash timestamp encoding fails closed on invalid input", {
   ledgr_test_claim("LCL-1433", block = "LTB-1423",
-    rule = "contract-snapshot-identity-and-verification", kind = "reference")
+    rule = "contract-snapshot-bar-validation", kind = "negative")
   encoded <- ledgr:::ledgr_snapshot_hash_encode_time(
     as.POSIXct("2020-01-01", tz = "UTC")
   )
   testthat::expect_type(encoded, "raw")
   testthat::expect_identical(length(encoded), 9L)
-  testthat::expect_error(
+  condition <- testthat::expect_error(
     ledgr:::ledgr_snapshot_hash_encode_time("2020-01-01T00:00:00Z"),
     class = "ledgr_snapshot_hash_invalid_timestamp"
   )
+  ledgr_test_expect_refusal("snapshot-validation", "hash_timestamp_string", stop(condition))
 
   axis <- as.POSIXct(
     c("2020-01-01 00:00:00", "2020-01-02 00:00:00"),
@@ -2384,4 +2227,86 @@ testthat::test_that("hashing error during seal marks snapshot FAILED with no par
   testthat::expect_true(is.na(row$sealed_at_utc[[1]]))
   testthat::expect_true(is.na(row$snapshot_hash[[1]]))
   testthat::expect_true(is.character(row$error_msg[[1]]) && nzchar(row$error_msg[[1]]))
+})
+
+
+testthat::test_that("Snapshot identity excludes envelope fields and binds bar and instrument values", {
+  ledgr_test_claim("LCL-1448", block = "LTB-1448",
+    rule = "contract-snapshot-identity-and-verification", kind = "invariant")
+  times <- as.POSIXct("2020-01-01", tz = "UTC") + 0:2 * 86400
+  instruments <- rule4_test_instruments(c("AAA", "BBB"))
+  bars <- rule4_test_bars(c("AAA", "BBB"), times)
+  ordered <- rule4_test_snapshot(instruments, bars, function(con, id, root) root)
+  reversed <- rule4_test_snapshot(instruments[2:1, , drop = FALSE],
+    bars[rev(seq_len(nrow(bars))), , drop = FALSE], function(con, id, root) root)
+  testthat::expect_identical(ordered, reversed,
+    info = "Snapshot identity is independent of instrument and bar insertion order.")
+
+  rule4_test_snapshot(instruments, bars, function(con, id, root) {
+    DBI::dbExecute(con, "UPDATE snapshot_bars SET close = close + 0.01 WHERE snapshot_id = ? AND instrument_id = 'AAA'", params = list(id))
+    testthat::expect_false(identical(ledgr:::ledgr_snapshot_hash(con, id), root))
+  })
+
+  rule4_test_snapshot(instruments, bars, function(con, id, root) {
+    DBI::dbExecute(con, "UPDATE snapshots SET snapshot_id = 'renamed', meta_json = '{\"changed\":true}' WHERE snapshot_id = ?", params = list(id))
+    for (table in c("snapshot_instruments", "snapshot_bars")) {
+      DBI::dbExecute(con, paste("UPDATE", table, "SET snapshot_id = 'renamed' WHERE snapshot_id = ?"), params = list(id))
+    }
+    testthat::expect_identical(ledgr:::ledgr_snapshot_hash(con, "renamed", chunk_size = 2L), root)
+  })
+
+  rule4_test_snapshot(instruments, bars, function(con, id, root) {
+    DBI::dbExecute(con, "UPDATE snapshot_instruments SET multiplier = 2 WHERE snapshot_id = ? AND instrument_id = 'AAA'", params = list(id))
+    testthat::expect_false(identical(ledgr:::ledgr_snapshot_hash(con, id), root))
+  })
+
+  local({
+  con <- DBI::dbConnect(duckdb::duckdb(), dbdir = ":memory:")
+  on.exit(DBI::dbDisconnect(con, shutdown = TRUE), add = TRUE)
+  ledgr_create_schema(con)
+
+  s1 <- ledgr_snapshot_create(con, snapshot_id = "snapshot_20250101_000000_p1", meta = list())
+  s2 <- ledgr_snapshot_create(con, snapshot_id = "snapshot_20250101_000000_p2", meta = list())
+
+  make_bars <- function(close_val) {
+    data.frame(
+      instrument_id = "AAA",
+      ts_utc = "2020-01-01T00:00:00Z",
+      open = 0.1,
+      high = 0.1,
+      low = 0.1,
+      close = as.numeric(close_val),
+      volume = 0.1,
+      stringsAsFactors = FALSE
+    )
+  }
+
+  ledgr_test_fill_snapshot(con, s1, make_bars("0.10000000000000001"))
+  ledgr_test_fill_snapshot(con, s2, make_bars("0.10000000000000002"))
+
+  b1 <- DBI::dbGetQuery(
+    con,
+    "SELECT close, volume FROM snapshot_bars WHERE snapshot_id = ?",
+    params = list(s1)
+  )
+  b2 <- DBI::dbGetQuery(
+    con,
+    "SELECT close, volume FROM snapshot_bars WHERE snapshot_id = ?",
+    params = list(s2)
+  )
+  testthat::expect_identical(sprintf("%.8f", b1$close[[1]]), sprintf("%.8f", b2$close[[1]]))
+  testthat::expect_identical(sprintf("%.8f", b1$volume[[1]]), sprintf("%.8f", b2$volume[[1]]))
+
+  h1 <- ledgr:::ledgr_snapshot_hash(con, s1, chunk_size = 1)
+  h2 <- ledgr:::ledgr_snapshot_hash(con, s2, chunk_size = 1)
+  testthat::expect_identical(h1, h2)
+
+  DBI::dbExecute(
+    con,
+    "UPDATE snapshot_bars SET close = close + 0.00000002 WHERE snapshot_id = ?",
+    params = list(s2)
+  )
+  h3 <- ledgr:::ledgr_snapshot_hash(con, s2, chunk_size = 1)
+  testthat::expect_false(identical(h1, h3))
+  })
 })

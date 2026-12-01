@@ -1,86 +1,14 @@
 # contracts.md#contract-persistence-completion-evidence
-# contracts.md#contract-result-completion-and-valuation
 # contracts.md#contract-snapshot-open-and-trust
 #
-# Reference: literal values, recorded fixtures and independent arithmetic.
-# Invariant: identity, ordering and persistence relations on the stated inputs.
+# Reference: snapshot metadata, counts and literal load refusals.
+# Invariant: restarted durable results match uninterrupted execution.
 #
 # Not tested here: seal identity and verification (test-snapshot-identity.R);
 # invalid bars (test-snapshot-bar-validation.R).
 
 
-make_manual_csv_bars <- function() {
-  data.frame(
-    instrument_id = rep(c("AAA", "BBB"), each = 4L),
-    ts_utc = rep(
-      c(
-        "2020-04-01T00:00:00Z",
-        "2020-04-02T00:00:00Z",
-        "2020-04-03T00:00:00Z",
-        "2020-04-04T00:00:00Z"
-      ),
-      2L
-    ),
-    open = c(100, 101, 102, 103, 50, 49, 48, 47),
-    high = c(101, 102, 103, 104, 51, 50, 49, 48),
-    low = c(99, 100, 101, 102, 49, 48, 47, 46),
-    close = c(100, 102, 101, 104, 50, 48, 49, 47),
-    volume = 1000,
-    stringsAsFactors = FALSE
-  )
-}
-
-seal_manual_snapshot <- function(bars, meta = list(), snapshot_id = "manual_snapshot") {
-  db_path <- tempfile(fileext = ".duckdb")
-  con <- ledgr_db_init(db_path)
-  on.exit(if (DBI::dbIsValid(con)) DBI::dbDisconnect(con, shutdown = TRUE), add = TRUE)
-
-  ledgr_snapshot_create(con, snapshot_id = snapshot_id, meta = meta)
-  ledgr_test_fill_snapshot(con, snapshot_id, bars)
-  hash <- ledgr_snapshot_seal(con, snapshot_id)
-  info <- ledgr_snapshot_info(con, snapshot_id)
-
-  list(db_path = db_path, snapshot_id = snapshot_id, hash = hash, info = info)
-}
-
-pit_consistency_days <- function() as.Date("2021-01-04") + c(0:4, 7:11, 14:18)
-
-pit_consistency_stored <- function(con, run_id) {
-  list(
-    equity = DBI::dbGetQuery(
-      con,
-      "SELECT ts_utc, cash, positions_value, equity FROM equity_curve WHERE run_id = ? ORDER BY ts_utc",
-      params = list(run_id)
-    ),
-    completion = DBI::dbGetQuery(
-      con,
-      paste(
-        "SELECT intended_terminal_status, achieved_start_utc, achieved_end_utc,",
-        "last_fully_valued_ts_utc, last_executed_ts_utc, stop_reason FROM run_completion WHERE run_id = ?"
-      ),
-      params = list(run_id)
-    ),
-    ledger = DBI::dbGetQuery(
-      con,
-      paste(
-        "SELECT * EXCLUDE (event_id, run_id)",
-        "FROM ledger_events WHERE run_id = ? ORDER BY event_seq"
-      ),
-      params = list(run_id)
-    ),
-    diagnostics = DBI::dbGetQuery(
-      con,
-      paste(
-        "SELECT diagnostic_seq, ts_utc, instrument_id, stage, outcome, reason_code, reasons,",
-        "quantity, price, position_before, position_after, detail_json",
-        "FROM run_diagnostics WHERE run_id = ? ORDER BY diagnostic_seq"
-      ),
-      params = list(run_id)
-    )
-  )
-}
-
-# Several durable executions or the accepted review campaign.
+# Compares a durable prefix, restarted attempt and uninterrupted run.
 # ledgr-test-profile: review
 testthat::test_that("restart replaces attempt output and matches a clean run", {
   ledgr_test_claim("LCL-1400", block = "LTB-1400",
@@ -154,7 +82,7 @@ testthat::test_that("an INCOMPLETE run with a fill after its achieved end recons
   snapshot <- scale_test_events_snapshot()
   on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
   con <- ledgr:::get_connection(snapshot)
-  days <- pit_consistency_days()
+  days <- ledgr_test_pit_days()
   # BBB bought for the day-5 open stops the run at day 6 (no bar, no stale
   # allowance); AAA decided on day 5 fills at day 6's open, after the achieved end.
   bbb_day <- as.character(days[[4]])
@@ -173,21 +101,21 @@ testthat::test_that("an INCOMPLETE run with a fill after its achieved end recons
     opening = ledgr_opening(cash = 1000)
   )
   close(ledgr_run(exp, run_id = "post_prefix_fill"))
-  stored <- pit_consistency_stored(con, "post_prefix_fill")
+  stored <- ledgr_test_pit_stored(con, "post_prefix_fill")
   testthat::expect_identical(stored$completion$intended_terminal_status, "INCOMPLETE")
   testthat::expect_true(stored$completion$last_executed_ts_utc > stored$completion$achieved_end_utc)
   fills <- DBI::dbGetQuery(con, "SELECT instrument_id FROM ledger_events WHERE run_id = 'post_prefix_fill' AND event_type = 'FILL' ORDER BY event_seq")
   testthat::expect_identical(fills$instrument_id, c("BBB", "AAA"))
 
   rebuilt <- ledgr_state_reconstruct("post_prefix_fill", con)
-  after <- pit_consistency_stored(con, "post_prefix_fill")
+  after <- ledgr_test_pit_stored(con, "post_prefix_fill")
   testthat::expect_equal(after$equity, stored$equity, tolerance = 0)
   qty <- stats::setNames(rebuilt$positions$qty, rebuilt$positions$instrument_id)
   testthat::expect_identical(unname(qty[["BBB"]]), 1)
   testthat::expect_identical(unname(qty[["AAA"]]), 0)
 })
 
-# Several durable executions or the accepted review campaign.
+# Constructs snapshots with custom and malformed generated-style IDs; accepted review profile.
 # ledgr-test-profile: review
 testthat::test_that("ledgr_snapshot_from_df allows custom snapshot IDs and warns on malformed generated-style IDs", {
   ledgr_test_claim("LCL-1423", block = "LTB-1413",
@@ -205,8 +133,6 @@ testthat::test_that("ledgr_snapshot_from_df allows custom snapshot IDs and warns
   on.exit(ledgr_snapshot_close(snap_bad), add = TRUE)
 })
 
-# Several durable executions or the accepted review campaign.
-# ledgr-test-profile: review
 testthat::test_that("Direct construction infers metadata and runs without rehashing selector bars", {
   ledgr_test_claim("LCL-1425", block = "LTB-1415",
     rule = "contract-snapshot-open-and-trust", kind = "reference",
@@ -410,7 +336,7 @@ testthat::test_that("ledgr_snapshot_info returns required columns and counts", {
   testthat::expect_true(all(c("snapshot_id", "status", "created_at_utc", "instrument_count", "bar_count") %in% names(lst)))
 })
 
-# Several durable executions or the accepted review campaign.
+# Builds stores with zero, one and several sealed snapshots; accepted review profile.
 # ledgr-test-profile: review
 testthat::test_that("Opening without an ID selects exactly one sealed snapshot or refuses ambiguity", {
   ledgr_test_claim("LCL-1435", block = "LTB-1425",
@@ -449,11 +375,11 @@ testthat::test_that("Opening without an ID selects exactly one sealed snapshot o
   testthat::expect_error(ledgr_snapshot_open(empty_path), "ledgr_snapshot_list", class = "ledgr_snapshot_not_found")
 })
 
-# Several durable executions or the accepted review campaign.
+# Checks missing and unsealed snapshot loads; accepted review profile.
 # ledgr-test-profile: review
 testthat::test_that("snapshot_load refuses missing and unsealed snapshots", {
   ledgr_test_claim("LCL-1436", block = "LTB-1426",
-    rule = "contract-snapshot-open-and-trust", kind = "reference")
+    rule = "contract-snapshot-open-and-trust", kind = "negative")
   db_path <- tempfile(fileext = ".duckdb")
   on.exit(unlink(db_path), add = TRUE)
 
@@ -474,7 +400,7 @@ testthat::test_that("snapshot_load refuses missing and unsealed snapshots", {
   )
 })
 
-# Several durable executions or the accepted review campaign.
+# Compares interrupted and uninterrupted durable runs.
 # ledgr-test-profile: review
 testthat::test_that("interrupted availability runs restart to what the uninterrupted run stores", {
   ledgr_test_claim("LCL-0243", block = "LTB-0245",
@@ -483,7 +409,7 @@ testthat::test_that("interrupted availability runs restart to what the uninterru
   snapshot <- scale_test_events_snapshot()
   on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
   con <- ledgr:::get_connection(snapshot)
-  days <- pit_consistency_days()
+  days <- ledgr_test_pit_days()
 
   buy_day <- as.character(days[[4]])
   buy_then_stop <- function(ctx, params) {
@@ -503,7 +429,7 @@ testthat::test_that("interrupted availability runs restart to what the uninterru
   old <- options(ledgr.test.interrupt_on = "")
   on.exit(options(old), add = TRUE)
   close(ledgr_run(stopped, run_id = "fresh_stop"))
-  fresh <- pit_consistency_stored(con, "fresh_stop")
+  fresh <- ledgr_test_pit_stored(con, "fresh_stop")
   testthat::expect_identical(fresh$completion$intended_terminal_status, "INCOMPLETE")
   testthat::expect_gt(nrow(fresh$equity), 0L)
 
@@ -513,7 +439,7 @@ testthat::test_that("interrupted availability runs restart to what the uninterru
   testthat::expect_identical(ledgr_run_info(snapshot, "resumed_stop")$status, "FAILED")
   options(ledgr.test.interrupt_on = "")
   close(ledgr_run(stopped, run_id = "resumed_stop"))
-  resumed <- pit_consistency_stored(con, "resumed_stop")
+  resumed <- ledgr_test_pit_stored(con, "resumed_stop")
   testthat::expect_identical(resumed$equity, fresh$equity)
   testthat::expect_identical(resumed$completion, fresh$completion)
   testthat::expect_identical(resumed$ledger, fresh$ledger)
@@ -541,9 +467,9 @@ testthat::test_that("interrupted availability runs restart to what the uninterru
   testthat::expect_identical(ledgr_run_info(snapshot, "resumed_done")$status, "FAILED")
   options(ledgr.test.interrupt_on = "")
   close(ledgr_run(held, run_id = "resumed_done"))
-  done <- pit_consistency_stored(con, "fresh_done")
+  done <- ledgr_test_pit_stored(con, "fresh_done")
   testthat::expect_identical(done$completion$intended_terminal_status, "DONE")
-  testthat::expect_identical(pit_consistency_stored(con, "resumed_done"), done)
+  testthat::expect_identical(ledgr_test_pit_stored(con, "resumed_done"), done)
   close(ledgr_run_open(snapshot, "resumed_done"))
 })
 

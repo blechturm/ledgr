@@ -1,5 +1,5 @@
 # Direct seal refusals use two instruments on one whole-second session.
-seal_case <- function(update = NULL) {
+seal_case <- function(update = NULL, instrument = "AAA", append = FALSE) {
   con <- DBI::dbConnect(duckdb::duckdb(), dbdir = ":memory:")
   on.exit(DBI::dbDisconnect(con, shutdown = TRUE), add = TRUE)
   ledgr:::ledgr_create_schema(con)
@@ -13,8 +13,14 @@ seal_case <- function(update = NULL) {
       snapshot_id = id, instrument_id = c("BBB", "AAA"),
       ts_utc = as.POSIXct("2020-01-01", tz = "UTC"), open = c(10, 1), high = c(11, 1.1),
       low = c(9, 0.9), close = c(10.5, 1.05), volume = c(100, 200)))
-    DBI::dbExecute(con, paste("UPDATE snapshot_bars", update,
-      "WHERE snapshot_id = ? AND instrument_id = 'AAA'"), params = list(id))
+    if (append) {
+      DBI::dbAppendTable(con, "snapshot_bars", data.frame(
+        snapshot_id = id, instrument_id = "ZZZ", ts_utc = as.POSIXct("2020-01-01", tz = "UTC"),
+        open = 1, high = 1, low = 1, close = 1, volume = 1))
+    } else {
+      DBI::dbExecute(con, paste("UPDATE snapshot_bars", update,
+        "WHERE snapshot_id = ? AND instrument_id = ?"), params = list(id, instrument))
+    }
   }
   ledgr::ledgr_snapshot_seal(con, id)
 }
@@ -33,9 +39,9 @@ cases <- list(
   seal_zero = function() seal_case("SET low = 0, close = 0"),
   seal_negative = function() seal_case("SET open = -1, low = -1"),
   seal_high = function() seal_case("SET high = low - 1"),
-  seal_low = function() seal_case("SET low = high + 1"),
+  seal_low = function() seal_case("SET low = high + 1", instrument = "BBB"),
   seal_subsecond = function() seal_case("SET ts_utc = CAST('2020-01-01 00:00:00.250' AS TIMESTAMP)"),
-  seal_instrument = function() seal_case("SET instrument_id = 'ZZZ'"),
+  seal_instrument = function() seal_case("append", append = TRUE),
   seal_empty = function() seal_case(),
   normalize_subsecond = function() ledgr:::ledgr_snapshot_normalize_ts_utc(
     as.POSIXct("2020-01-01", tz = "UTC") + c(0, 0.5)),
@@ -45,5 +51,6 @@ cases <- list(
   marker_missing = function() marker_case(NA_integer_),
   marker_one = function() marker_case(1L),
   marker_three = function() marker_case(3L),
-  marker_unknown = function() marker_case(99L)
+  marker_unknown = function() marker_case(99L),
+  hash_timestamp_string = function() ledgr:::ledgr_snapshot_hash_encode_time("2020-01-01T00:00:00Z")
 )

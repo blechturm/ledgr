@@ -1,47 +1,14 @@
 # contracts.md#contract-execution-identity
 # contracts.md#contract-json-durable-bytes
-# contracts.md#contract-strategy-outputs
 #
-# Reference: literal values, recorded fixtures and independent arithmetic.
-# Invariant: identity, ordering and persistence relations on the stated inputs.
+# Reference: literal canonical JSON bytes and indicator fingerprints.
+# Invariant: equal identity JSON and hashes across process locales.
 #
 # Not tested here: snapshot content roots (test-snapshot-identity.R);
 # fold accounting (test-fold-accounting.R).
 
 
-ledgr_test_timing_model <- function() {
-  timing <- ledgr_timing_next_open()
-  list(
-    timing_schema_version = timing$timing_schema_version,
-    type_id = timing$type_id,
-    version = timing$version,
-    args = timing$args
-  )
-}
-
-ledgr_test_cost_config <- function(cost_model = ledgr_cost_zero()) {
-  ledgr_test_cost_identity(cost_model)
-}
-
-ledgr_test_current_config <- function(config) {
-  config$identity_rule_version <- 6L
-  config$history <- ledgr:::ledgr_history_policy_identity(ledgr_history_policy())
-  config$risk_chain <- ledgr:::ledgr_config_risk_identity()
-  config$corporate_actions <- ledgr:::ledgr_corporate_action_policy_identity(
-    ledgr_corporate_actions_research()
-  )
-  config$strategy_state <- ledgr:::ledgr_strategy_state_identity(
-    ledgr:::ledgr_strategy_state_normalize(list(), list())
-  )
-  config
-}
-
-ledgr_test_cost_identity <- function(cost_model = ledgr_cost_zero()) {
-  list(
-    cost_model_hash = ledgr:::ledgr_cost_model_hash(cost_model),
-    cost_plan_json = ledgr:::ledgr_cost_plan_json(cost_model)
-  )
-}
+ledgr_test_cost_identity <- ledgr_test_cost_config
 
 testthat::test_that("Canonical JSON preserves literal bytes, key order and reader shapes", {
   ledgr_test_claim("LCL-1401", block = "LTB-1401",
@@ -213,7 +180,7 @@ testthat::test_that("core indicator fingerprints remain stable", {
   )), c("sma_20", "ema_20", "rsi_14", "return_5"))
 })
 
-# Several durable executions or the accepted review campaign.
+# Loads TTR and checks fingerprints specific to the installed TTR release; accepted review profile.
 # ledgr-test-profile: review
 testthat::test_that("TTR indicator fingerprints remain stable by TTR version", {
   ledgr_test_claim("LCL-1416", block = "LTB-1411",
@@ -245,11 +212,12 @@ testthat::test_that("TTR indicator fingerprints remain stable by TTR version", {
   testthat::expect_identical(observed, pins)
 })
 
-# Several durable executions or the accepted review campaign.
+# Starts child processes under different collation locales.
 # ledgr-test-profile: review
 testthat::test_that("identity JSON is locale-independent across processes", {
   ledgr_test_claim("LCL-0264", block = "LTB-0266",
     rule = "contract-json-durable-bytes", kind = "invariant")
+  testthat::skip_if_not_installed("pkgload")
   testthat::expect_identical(
     as.character(ledgr:::canonical_json(list(
       strategy_params = list(lookback = 60L, n = 20L)

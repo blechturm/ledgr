@@ -1,10 +1,10 @@
 # contracts.md#contract-availability-units-and-universe
 # contracts.md#contract-snapshot-bar-validation
 #
-# Reference: literal values, recorded fixtures and independent arithmetic.
-# Invariant: identity, ordering and persistence relations on the stated inputs.
-# Negative: literal refusal witnesses and pin-recorded class/message pairs
-# in fixtures/snapshot-validation/ and fixtures/snapshot-evidence/.
+# Reference: literal stored prices and scalar UTC timestamps.
+# Invariant: deterministic synthetic bars and canonical timestamp identity.
+# Negative: input refusals, including recorded class/message pairs in
+# fixtures/snapshot-validation/refusals.csv.
 #
 # Not tested here: content roots and stored proof (test-snapshot-identity.R);
 # civil fact clocks (test-snapshot-point-in-time-facts.R).
@@ -53,42 +53,6 @@ csvc_seal <- function(lines, instruments = NULL, bom = FALSE) {
   )
 }
 
-pit_consistency_days <- function() as.Date("2021-01-04") + c(0:4, 7:11, 14:18)
-
-pit_consistency_stored <- function(con, run_id) {
-  list(
-    equity = DBI::dbGetQuery(
-      con,
-      "SELECT ts_utc, cash, positions_value, equity FROM equity_curve WHERE run_id = ? ORDER BY ts_utc",
-      params = list(run_id)
-    ),
-    completion = DBI::dbGetQuery(
-      con,
-      paste(
-        "SELECT intended_terminal_status, achieved_start_utc, achieved_end_utc,",
-        "last_fully_valued_ts_utc, last_executed_ts_utc, stop_reason FROM run_completion WHERE run_id = ?"
-      ),
-      params = list(run_id)
-    ),
-    ledger = DBI::dbGetQuery(
-      con,
-      paste(
-        "SELECT * EXCLUDE (event_id, run_id)",
-        "FROM ledger_events WHERE run_id = ? ORDER BY event_seq"
-      ),
-      params = list(run_id)
-    ),
-    diagnostics = DBI::dbGetQuery(
-      con,
-      paste(
-        "SELECT diagnostic_seq, ts_utc, instrument_id, stage, outcome, reason_code, reasons,",
-        "quantity, price, position_before, position_after, detail_json",
-        "FROM run_diagnostics WHERE run_id = ? ORDER BY diagnostic_seq"
-      ),
-      params = list(run_id)
-    )
-  )
-}
 
 make_csv_file <- function(lines, bom = FALSE) {
   path <- tempfile(fileext = ".csv")
@@ -116,41 +80,12 @@ read_bars <- function(snap, cols = "open, high, low, close, volume") {
   )
 }
 
-make_snapshot_with_data_seal <- function(con, snapshot_id) {
-  ledgr_create_schema(con)
-  ledgr_snapshot_create(con, snapshot_id = snapshot_id, meta = list())
 
-  instruments <- data.frame(
-    instrument_id = c("AAA", "BBB"),
-    symbol = c("AAA", "BBB"),
-    currency = "USD",
-    asset_class = "EQUITY",
-    multiplier = 1,
-    tick_size = 0.01,
-    stringsAsFactors = FALSE
-  )
-
-  bars <- data.frame(
-    instrument_id = c("BBB", "AAA"),
-    ts_utc = "2020-01-01T00:00:00Z",
-    open = c(10, 1),
-    high = c(11, 1.1),
-    low = c(9, 0.9),
-    close = c(10.5, 1.05),
-    volume = c(100, 200),
-    stringsAsFactors = FALSE
-  )
-
-  ledgr_test_fill_snapshot(con, snapshot_id, bars, instruments)
-
-  invisible(TRUE)
-}
-
-# Several durable executions or the accepted review campaign.
+# Checks CSV path and encoding refusals; accepted review profile.
 # ledgr-test-profile: review
 testthat::test_that("the reader rejects a bad path and a non-UTF-8 encoding", {
   ledgr_test_claim("LCL-1402", block = "LTB-1402",
-    rule = "contract-snapshot-bar-validation", kind = "reference")
+    rule = "contract-snapshot-bar-validation", kind = "negative")
   expect_error(
     csvc_read(NULL, path = file.path(tempdir(), "no-such-ledgr-file.csv")),
     "CSV file not found",
@@ -163,8 +98,6 @@ testthat::test_that("the reader rejects a bad path and a non-UTF-8 encoding", {
   )
 })
 
-# Several durable executions or the accepted review campaign.
-# ledgr-test-profile: review
 testthat::test_that("every persisted instrument text column keeps an all-numeric value verbatim", {
   ledgr_test_claim("LCL-1403", block = "LTB-1403",
     rule = "contract-snapshot-bar-validation", kind = "reference",
@@ -255,7 +188,7 @@ testthat::test_that("every persisted instrument text column keeps an all-numeric
   expect_equal(inst$tick_size, c(0.05, 0.01))
 })
 
-# Several durable executions or the accepted review campaign.
+# Seals empty, literal-NA and metadata text variants; accepted review profile.
 # ledgr-test-profile: review
 testthat::test_that("an empty field is missing and a literal NA is text", {
   ledgr_test_claim("LCL-1404", block = "LTB-1404",
@@ -340,11 +273,9 @@ testthat::test_that("an empty field is missing and a literal NA is text", {
   expect_identical(meta("meta_json", "abc"), "abc")
 })
 
-# Several durable executions or the accepted review campaign.
-# ledgr-test-profile: review
 testthat::test_that("each malformed file fails with its recorded class and message", {
   ledgr_test_claim("LCL-1405", block = "LTB-1405",
-    rule = "contract-snapshot-bar-validation", kind = "reference")
+    rule = "contract-snapshot-bar-validation", kind = "negative")
   cases <- list(
     list(nm = "missing_required_column",
          lines = c("instrument_id,ts_utc,open,high,low", "AAA,2020-01-01T00:00:00Z,1,1,1"),
@@ -397,11 +328,11 @@ testthat::test_that("each malformed file fails with its recorded class and messa
   )
 })
 
-# Several durable executions or the accepted review campaign.
+# Reads a 40,000-row CSV to place the malformed value past type sampling; accepted review profile.
 # ledgr-test-profile: review
 testthat::test_that("a malformed numeric past the type sample still fails, at the reader", {
   ledgr_test_claim("LCL-1406", block = "LTB-1406",
-    rule = "contract-snapshot-bar-validation", kind = "reference")
+    rule = "contract-snapshot-bar-validation", kind = "negative")
   n <- 40000L
   stamps <- format(
     as.POSIXct("2000-01-01", tz = "UTC") + (seq_len(n) - 1L) * 86400,
@@ -418,7 +349,7 @@ testthat::test_that("a malformed numeric past the type sample still fails, at th
   )
 })
 
-# Several durable executions or the accepted review campaign.
+# Seals six quarantine variants to compare their roots; accepted review profile.
 # ledgr-test-profile: review
 testthat::test_that("a quarantined row's extra columns do not reach the snapshot hash", {
   ledgr_test_claim("LCL-1407", block = "LTB-1407",
@@ -492,7 +423,7 @@ testthat::test_that("a quarantined row's extra columns do not reach the snapshot
   ))
 })
 
-# Several durable executions or the accepted review campaign.
+# Checks stored quarantine-row JSON shapes; accepted review profile.
 # ledgr-test-profile: review
 testthat::test_that("a quarantined row's saved copy must be an object with the bar keys", {
   ledgr_test_claim("LCL-1408", block = "LTB-1408",
@@ -669,7 +600,7 @@ testthat::test_that("ledgr_snapshot_from_df requires chronological bars per inst
   )
 })
 
-# Several durable executions or the accepted review campaign.
+# Exercises Yahoo extraction with explicit price-basis variants; accepted review profile.
 # ledgr-test-profile: review
 testthat::test_that("Yahoo snapshots preserve extracted bars and their declared price basis", {
   ledgr_test_claim("LCL-0033", block = "LTB-0038",
@@ -747,8 +678,6 @@ testthat::test_that("Yahoo snapshots preserve extracted bars and their declared 
   expect_equal(out$ts_utc[[1]], "2020-01-01T00:00:00Z")
 })
 
-# Several durable executions or the accepted review campaign.
-# ledgr-test-profile: review
 testthat::test_that("bars CSV rounds OHLCV to 8 decimals", {
   ledgr_test_claim("LCL-1426", block = "LTB-1416",
     rule = "contract-snapshot-bar-validation", kind = "reference")
@@ -777,9 +706,18 @@ testthat::test_that("bars CSV rounds OHLCV to 8 decimals", {
 
   expect_s3_class(snap, "ledgr_snapshot")
   expect_true(file.exists(snap$db_path))
+  bad_csv <- make_csv_file(c(
+    "instrument_id,ts_utc,open,high,low",
+    "AAA,2020-01-01T00:00:00Z,1,1,1"
+  ))
+  testthat::expect_error(
+    ledgr_snapshot_from_csv(bad_csv),
+    class = "ledgr_invalid_args"
+  )
+
 })
 
-# Several durable executions or the accepted review campaign.
+# Normalizes CSV timestamps without a trailing Z; accepted review profile.
 # ledgr-test-profile: review
 testthat::test_that("a timestamp without a trailing Z is accepted and normalized", {
   ledgr_test_claim("LCL-1427", block = "LTB-1417",
@@ -801,8 +739,6 @@ testthat::test_that("a timestamp without a trailing Z is accepted and normalized
   )
 })
 
-# Several durable executions or the accepted review campaign.
-# ledgr-test-profile: review
 testthat::test_that("UTF-8 BOM in bars CSV header is tolerated", {
   ledgr_test_claim("LCL-1428", block = "LTB-1418",
     rule = "contract-snapshot-bar-validation", kind = "reference")
@@ -820,7 +756,7 @@ testthat::test_that("UTF-8 BOM in bars CSV header is tolerated", {
   testthat::expect_identical(as.character(read_bars(snap, cols = "instrument_id")$instrument_id), "AAA")
 })
 
-# Several durable executions or the accepted review campaign.
+# Checks mixed timestamp spellings through the fallback reader; accepted review profile.
 # ledgr-test-profile: review
 testthat::test_that("the mixed-form fallback produces literal canonical timestamps", {
   ledgr_test_claim("LCL-1429", block = "LTB-1419",
@@ -891,7 +827,7 @@ testthat::test_that("the mixed-form fallback produces literal canonical timestam
   )
 })
 
-# Several durable executions or the accepted review campaign.
+# Checks CSV timestamp refusal classes and messages; accepted review profile.
 # ledgr-test-profile: review
 testthat::test_that("Invalid timestamp inputs refuse with the declared classes and messages", {
   ledgr_test_claim("LCL-1430", block = "LTB-1420",
@@ -922,19 +858,16 @@ testthat::test_that("Invalid timestamp inputs refuse with the declared classes a
   }
 })
 
-# Several durable executions or the accepted review campaign.
-# ledgr-test-profile: review
 testthat::test_that("Invalid bars refuse sealing without publishing a hash or sealed status", {
-  ledgr_test_claim("LCL-1439", block = "LTB-0222",
-    rule = "contract-snapshot-bar-validation", kind = "negative",
-    faults = c("batch_fault", "clean_rule_ignores_marks", "context_lost_at_growth", "cost_columns_short", "drop_hold", "fault_before_append", "targets_wrong_refusal"))
+  ledgr_test_claim("LCL-1447", block = "LTB-1447",
+    rule = "contract-snapshot-bar-validation", kind = "negative")
   cases <- list(
     list(update = "SET low = 0, close = 0", class = "ledgr_ohlc_non_positive"),
     list(update = "SET open = -1, low = -1", class = "ledgr_ohlc_non_positive"),
     list(update = "SET high = low - 1", class = "LEDGR_SNAPSHOT_OHLC_INVALID"),
-    list(update = "SET low = high + 1", class = "LEDGR_SNAPSHOT_OHLC_INVALID"),
+    list(instrument = "BBB", update = "SET low = high + 1", class = "LEDGR_SNAPSHOT_OHLC_INVALID"),
     list(update = "SET ts_utc = CAST('2020-01-01 00:00:00.250' AS TIMESTAMP)", class = "LEDGR_SNAPSHOT_SUBSECOND_TS"),
-    list(update = "SET instrument_id = 'ZZZ'", class = "LEDGR_SNAPSHOT_REFERENTIAL_INTEGRITY"),
+    list(append = TRUE, update = "append", class = "LEDGR_SNAPSHOT_REFERENTIAL_INTEGRITY"),
     list(update = NULL, class = "LEDGR_SNAPSHOT_EMPTY")
   )
   ids <- c("seal_zero", "seal_negative", "seal_high", "seal_low", "seal_subsecond", "seal_instrument", "seal_empty")
@@ -947,8 +880,18 @@ testthat::test_that("Invalid bars refuse sealing without publishing a hash or se
       ledgr_snapshot_create(con, snapshot_id = snapshot_id, meta = list())
     } else {
       make_snapshot_with_data_seal(con, snapshot_id)
-      DBI::dbExecute(con, paste("UPDATE snapshot_bars", case$update,
-        "WHERE snapshot_id = ? AND instrument_id = 'AAA'"), params = list(snapshot_id))
+      if (isTRUE(case$append)) {
+        DBI::dbAppendTable(con, "snapshot_bars", data.frame(
+          snapshot_id = snapshot_id, instrument_id = "ZZZ",
+          ts_utc = as.POSIXct("2020-01-01 00:00:00", tz = "UTC"),
+          open = 1, high = 1, low = 1, close = 1, volume = 1,
+          stringsAsFactors = FALSE
+        ))
+      } else {
+        instrument <- if (is.null(case$instrument)) "AAA" else case$instrument
+        DBI::dbExecute(con, paste("UPDATE snapshot_bars", case$update,
+          "WHERE snapshot_id = ? AND instrument_id = ?"), params = list(snapshot_id, instrument))
+      }
     }
     condition <- testthat::expect_error(ledgr_snapshot_seal(con, snapshot_id), class = case$class, info = case$class)
     ledgr_test_expect_refusal("snapshot-validation", ids[[i]], stop(condition))
@@ -975,8 +918,16 @@ testthat::test_that("Invalid bars refuse sealing without publishing a hash or se
   )
   })
 
+})
+
+# Builds several durable snapshots and a run to check ingest and zero-volume fills.
+# ledgr-test-profile: review
+testthat::test_that("Fact-bearing ingest refuses non-positive prices and accepts zero volume", {
+  ledgr_test_claim("LCL-1439", block = "LTB-0222",
+    rule = "contract-snapshot-bar-validation", kind = "negative",
+    faults = c("batch_fault", "clean_rule_ignores_marks", "context_lost_at_growth", "cost_columns_short", "drop_hold", "fault_before_append", "targets_wrong_refusal"))
   local({
-  days <- pit_consistency_days()
+  days <- ledgr_test_pit_days()
   at <- function(d) as.POSIXct(paste(d, "21:00:00"), tz = "UTC")
   set_aaa <- function(field, value, day = days[[3]]) {
     function(bars) {
