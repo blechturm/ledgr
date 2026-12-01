@@ -38,7 +38,7 @@ testthat::test_that("stored record readers are current-only", {
   }
   db_path <- tempfile(fileext = ".duckdb")
   on.exit(unlink(db_path), add = TRUE)
-  snapshot <- ledgr_snapshot_from_df(ledgr_test_make_bars("AAA", as.Date("2020-01-01") + 0:2), db_path = db_path)
+  snapshot <- ledgr_snapshot_from_df(ledgr_test_make_bars("AAA", as.Date("2020-01-01") + 0:1), db_path = db_path)
   on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
   config <- ledgr:::ledgr_config(snapshot = snapshot, universe = "AAA", strategy = function(ctx, params) ctx$flat(),
       backtest = ledgr:::ledgr_backtest_config(start = snapshot$metadata$start_date, end = snapshot$metadata$end_date,
