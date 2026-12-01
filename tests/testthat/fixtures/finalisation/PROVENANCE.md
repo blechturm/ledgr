@@ -81,10 +81,11 @@ execution scenario match the recorded workload.
 
 ## Recorded refusals
 
-Three refusals of this topic have a literal message that neither
+Four groups of refusals of this topic have a literal message that neither
 contracts.md nor a gate record carries: the repeat of an INCOMPLETE run with
 no completion row (LTB-0810), the equity-prefix merge refusals (LTB-0812) and
-the refused prefix commit (LTB-0813). Their cases are
+the refused prefix commit (LTB-0813); likewise the carry-window refusals
+of walk-forward fold lists (the `carry_*` cases, LTB-0481). Their cases are
 `dev/test_cut/pin_refusals/finalisation.R`; each builds its own input and
 makes the test's call. `dev/test_cut/pin_refusals/capture.R` ran them on the
 installed pin (`7f65733f`) into `finalisation.rds` under

@@ -84,3 +84,64 @@ cases <- list(
       record_status = function() DBI::dbExecute(con, "UPDATE runs SET status = 'DONE'"))
   }
 )
+
+# The carry-window refusals of tests/testthat/test-fold-finalisation.R
+# (LTB-0481): an availability experiment on declared weekday sessions of the
+# first half of 2020 (one membership set "u", flat closes of 10) and a
+# bar-native one on the same weekdays (closes 10 + k / 100 on weekday k); the
+# fold lists refuse before any work.
+wf_utc <- function(x) as.POSIXct(paste(x, "21:00:00"), tz = "UTC")
+wf_calendar <- seq(as.Date("2020-01-01"), as.Date("2020-06-30"), by = "day")
+wf_days <- wf_calendar[as.integer(format(wf_calendar, "%u")) <= 5L]
+wf_bars <- function(close = 10) do.call(rbind, lapply(c("AAA", "BBB"), function(id) {
+  data.frame(instrument_id = id, ts_utc = wf_utc(wf_days), open = close, high = close, low = close, close = close, volume = 100)
+}))
+wf_experiment <- function(dense = FALSE) {
+  path <- tempfile("wf-carry-", fileext = ".duckdb")
+  if (dense) {
+    snapshot <- ledgr::ledgr_snapshot_from_df(wf_bars(10 + seq_along(wf_days) / 100), db_path = path)
+    return(ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$flat(), cost_model = ledgr::ledgr_cost_zero(),
+                                   opening = ledgr::ledgr_opening(cash = 1000)))
+  }
+  open <- wf_calendar %in% wf_days
+  membership <- data.frame(effective_from = wf_utc(wf_calendar[[1]] - 1), knowledge_time = wf_utc(wf_calendar[[1]] - 1),
+                           source = "d")
+  membership$members <- I(list(c("AAA", "BBB")))
+  facts <- ledgr::ledgr_facts(
+    ledgr::ledgr_facts_sessions(data.frame(session_date = wf_calendar, status = ifelse(open, "open", "closed"),
+      session_open = ifelse(open, "14:30:00", NA), session_close = ifelse(open, "21:00:00", NA)),
+      venue_id = "V", timezone = "UTC", knowledge = "assume_effective"),
+    ledgr::ledgr_facts_membership_snapshots(membership, universe_id = "u", complete = TRUE, knowledge = "assume_effective"))
+  snapshot <- ledgr::ledgr_snapshot_from_df(wf_bars(), data.frame(instrument_id = c("AAA", "BBB")), db_path = path,
+                                            facts = facts, price_basis = "split_adjusted")
+  ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$flat(), universe = ledgr::ledgr_universe_members("u"),
+                          valuation_policy = ledgr::ledgr_valuation_stale(2L), cost_model = ledgr::ledgr_cost_zero(),
+                          opening = ledgr::ledgr_opening(cash = 1000))
+}
+wf_public <- function(folds, dense = FALSE) {
+  exp <- wf_experiment(dense)
+  on.exit(ledgr::ledgr_snapshot_close(exp$snapshot), add = TRUE)
+  ledgr::ledgr_walk_forward(exp, ledgr::ledgr_strategy_grid(f = 0.5), folds, ledgr::ledgr_rule_argmax("sharpe_ratio"), seed = 1L)
+}
+wf_check <- function(folds) {
+  exp <- wf_experiment()
+  on.exit(ledgr::ledgr_snapshot_close(exp$snapshot), add = TRUE)
+  ledgr:::ledgr_walk_forward_refuse_noncontiguous_carry(exp, folds)
+}
+wf_explicit <- function(a, b) {
+  ledgr:::ledgr_fold_list(list(do.call(ledgr::ledgr_fold, c(as.list(a), list(fold_seq = 1L))),
+                               do.call(ledgr::ledgr_fold, c(as.list(b), list(fold_seq = 2L)))),
+                          constructor = list(type_id = "explicit"))
+}
+cases <- c(cases, list(
+  carry_gapped = function() wf_public(ledgr::ledgr_folds_rolling("2020-01-02", "2020-06-30", train_window = "1 month",
+    test_window = "1 month", step = "2 months")),
+  carry_overlapping = function() wf_public(ledgr::ledgr_folds_rolling("2020-01-02", "2020-06-30", train_window = "1 month",
+    test_window = "2 months", step = "1 month")),
+  carry_reverse = function() wf_check(wf_explicit(c("2020-03-02", "2020-03-31", "2020-04-01", "2020-04-30"),
+    c("2020-01-02", "2020-01-31", "2020-02-01", "2020-02-29"))),
+  carry_touching = function() wf_check(wf_explicit(c("2020-01-02", "2020-01-31", "2020-02-01", "2020-03-01T00:00:00Z"),
+    c("2020-01-02", "2020-02-29", "2020-03-01T00:00:00Z", "2020-03-31"))),
+  carry_dense_gapped = function() wf_public(ledgr::ledgr_folds_rolling("2020-01-02", "2020-06-30", train_window = "1 month",
+    test_window = "1 month", step = "2 months"), dense = TRUE)
+))

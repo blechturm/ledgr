@@ -1,0 +1,8 @@
+"id","class","message"
+"targets_missing_and_extra","ledgr_invalid_strategy_result/rlang_error/error/condition","`targets` must be a named numeric target vector, or ledgr_target, with names matching ctx$universe; missing instruments: B; extra instruments: C."
+"targets_infinite","ledgr_invalid_strategy_result/rlang_error/error/condition","`targets` must be a named numeric target vector, or ledgr_target, with names matching ctx$universe. Target quantities must be finite numeric values."
+"targets_selection_returned","ledgr_invalid_strategy_result/rlang_error/error/condition","Strategies must not return `ledgr_selection` directly. Helper pipelines must terminate in `ledgr_target` or a full named numeric target vector."
+"intent_two_values","ledgr_invalid_strategy_result/rlang_error/error/condition","`intent_reason` must be NULL or one non-empty character scalar."
+"intent_missing","ledgr_invalid_strategy_result/rlang_error/error/condition","`intent_reason` must be NULL or one non-empty character scalar."
+"intent_empty","ledgr_invalid_strategy_result/rlang_error/error/condition","`intent_reason` must be NULL or one non-empty character scalar."
+"intent_numeric","ledgr_invalid_strategy_result/rlang_error/error/condition","`intent_reason` must be NULL or one non-empty character scalar."
