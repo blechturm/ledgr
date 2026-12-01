@@ -505,7 +505,7 @@ Source: Cut 3 LDG-2946.
 Built-in feature inputs grow linearly with public-run history length
 Source: Cut 4 LDG-2950.
 
-- LTB-0153, test-fold-entry.R: strict built-in features do twice the input work on twice the history (invariant; contract-context-strict-features)
+- LTB-0153, test-fold-entry.R: each strict built-in feature reads its complete history once, so the work doubles exactly with the history (invariant; contract-context-strict-features)
 
 ## LCL-0154 (fast; maintainer)
 
@@ -2596,10 +2596,10 @@ Source: contracts.md#contract-execution-entry-points.
 
 ## LCL-0904 (heavy_protocol; maintainer)
 
-An experiment keeps a feature function unevaluated, and a run evaluates it exactly once
+A run evaluates its experiment's feature function exactly once
 Source: contracts.md#contract-context-feature-path.
 
-- LTB-0904, test-fold-entry.R: an experiment holds its feature function unevaluated, and a run evaluates it exactly once (reference; contract-context-feature-path)
+- LTB-0904, test-fold-entry.R: a run evaluates its experiment's feature function exactly once (reference; contract-context-feature-path)
 
 ## LCL-0905 (heavy_protocol; maintainer)
 
@@ -2663,6 +2663,34 @@ A run in its own store over a sealed snapshot in another is validated once per o
 Source: contracts.md#contract-result-read-surfaces.
 
 - LTB-0564, test-runner-snapshots.R: a split run and snapshot store is validated once per handle and refuses a later change to either (negative; contract-result-read-surfaces)
+
+## LCL-0914 (fast; maintainer)
+
+An experiment keeps a feature function unevaluated and records its features as a function
+Source: contracts.md#contract-context-feature-path.
+
+- LTB-0914, test-fold-entry.R: an experiment keeps its feature function unevaluated (reference; contract-context-feature-path)
+
+## LCL-0209 (fast; maintainer)
+
+The availability results plane reads positions from one ledger replay and equals replaying the ledger up to each recorded time
+Source: Cut 11 LDG-2983 (finding F1).
+
+- LTB-0209, test-fold-sweeps-and-walk-forward.R: the availability positions timeline comes from one ledger replay and equals replaying the ledger up to each time, dust and all (invariant; contract-result-reconstruction)
+
+## LCL-0210 (fast; maintainer)
+
+Fill recording-pulse resolution uses typed fill times and the configured session axis without reading execution diagnostics, returns the unique execution session close, and leaves missing or ambiguous associations unavailable
+Source: Cut 11 LDG-2984 (finding F2); v0.2.3 Cut 11 LDG-3207.
+
+- LTB-0210, test-fold-execution-timing.R: fill recording pulses resolved from the session axis alone equal an independent per-fill rule on random fills (invariant; contract-result-completion-and-valuation)
+
+## LCL-0216 (fast; maintainer)
+
+The dense results plane reads positions from one ledger replay, never per time, and equals replaying each ledger prefix independently
+Source: Cut 11 LDG-2983, WS22 Codex close review F2.
+
+- LTB-0216, test-fold-sweeps-and-walk-forward.R: a dense run's results plane replays the ledger once and its held flags equal replaying each ledger prefix (invariant; contract-result-reconstruction)
 
 ## LCL-0940 (fast; maintainer)
 
@@ -2813,7 +2841,7 @@ Source: contracts.md#contract-strategy-reproducibility.
 
 ## LCL-0975 (review; maintainer)
 
-A fill's recording pulse comes from the configured session axis alone, in one match on session openings (a unique opening maps to its session close; a missing or ambiguous one stays NA; no execution diagnostics are read), equals an independent per-fill loop on randomised fills, is not persisted, and a stored declared-session run's ledger and reopened handle reproduce the live fills, equity and timing convention without calling the strategy
+A fill's recording pulse comes from the configured session axis in one match on session openings (a unique opening maps to its session close; a missing or ambiguous one stays NA), is not persisted, and a stored declared-session run's ledger and reopened handle reproduce the live fills, equity and timing convention without calling the strategy
 Source: contracts.md#contract-result-completion-and-valuation.
 
 - LTB-0975, test-fold-execution-timing.R: a fill's recording pulse comes from the session axis alone, and a stored run's readers return the live fills and equity (reference; contract-result-completion-and-valuation)
@@ -2838,13 +2866,6 @@ A ranked review of a saved and reopened sweep keeps the sweep's ID and risk iden
 Source: contracts.md#contract-promotion-commit.
 
 - LTB-0978, test-fold-sweeps-and-walk-forward.R: a ranked review of a reopened sweep keeps its lineage, and promotion from it records the sweep, the ranked order and its risk (reference; contract-promotion-commit)
-
-## LCL-0979 (review; maintainer)
-
-The availability positions timeline and a dense run's results-plane held flags equal replaying the stored ledger up to each recorded time, fractional dust closes with its lot, and a ledger whose times decrease in event order is refused
-Source: contracts.md#contract-result-reconstruction.
-
-- LTB-0209, test-fold-sweeps-and-walk-forward.R: a results plane's positions equal replaying the ledger up to each time, dust and all, and a decreasing ledger is refused (invariant; contract-result-reconstruction)
 
 ## LCL-0980 (heavy_protocol; maintainer)
 

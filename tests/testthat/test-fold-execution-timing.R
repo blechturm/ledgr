@@ -79,8 +79,8 @@ sessions_run <- local({
   }
 })
 
-# Review profile: a further durable pin run (about 1 s). The fast lane keeps
-# one pin run per area (maintainer, 2026-12-01: the fold layer's fast budget).
+# Review profile: compares the declared-session run, a durable pin run.
+# The fast lane keeps one pin run per area (maintainer, 2026-12-01).
 # ledgr-test-profile: review
 testthat::test_that("a declared-session run fills at the next session opening and records each fill at that session's close", {
   ledgr_test_claim("LCL-0616", block = "LTB-0616", rule = "contract-availability-provider-and-timing", kind = "reference")
@@ -94,8 +94,8 @@ testthat::test_that("a declared-session run fills at the next session opening an
   }
 })
 
-# Review profile: a further durable pin run (about 1 s). The fast lane keeps
-# one pin run per area (maintainer, 2026-12-01: the fold layer's fast budget).
+# Review profile: reads the declared-session run, a durable pin run.
+# The fast lane keeps one pin run per area (maintainer, 2026-12-01).
 # ledgr-test-profile: review
 testthat::test_that("each fill's recording pulse is an equity time while its execution time is not", {
   ledgr_test_claim("LCL-0617", block = "LTB-0617", rule = "contract-result-completion-and-valuation", kind = "invariant")
@@ -105,8 +105,8 @@ testthat::test_that("each fill's recording pulse is an equity time while its exe
   testthat::expect_false(any(run$fills$ts_utc %in% run$equity$ts_utc))
 })
 
-# Review profile: a further durable pin run (about 1 s). The fast lane keeps
-# one pin run per area (maintainer, 2026-12-01: the fold layer's fast budget).
+# Review profile: checks the declared-session run, a durable pin run.
+# The fast lane keeps one pin run per area (maintainer, 2026-12-01).
 # ledgr-test-profile: review
 testthat::test_that("the declared-session run conserves cash, reconciles its fees and keeps every position equal to its lots", {
   ledgr_test_claim("LCL-0618", block = "LTB-0618", rule = "contract-execution-accounting-events", kind = "invariant")
@@ -124,8 +124,8 @@ testthat::test_that("halving the declared-session run's bars after day 6 changes
                                                              def = sessions_def), character())
 })
 
-# Review profile: a further durable pin run (about 1 s). The fast lane keeps
-# one pin run per area (maintainer, 2026-12-01: the fold layer's fast budget).
+# Review profile: reads the declared-session run's stored configuration.
+# The fast lane keeps one pin run per area (maintainer, 2026-12-01).
 # ledgr-test-profile: review
 testthat::test_that("a declared-session run's stored configuration records execution timing version 2, and one without it is refused", {
   ledgr_test_claim("LCL-0619", block = "LTB-0619", rule = "contract-availability-provider-and-timing", kind = "reference")
@@ -161,6 +161,31 @@ testthat::test_that("unknown or older timing evidence reads as version unknown a
     testthat::expect_identical(observed$execution_timing_convention, "unknown", label = case)
   }
   testthat::expect_error(ledgr_execution_timing_require_current(cases$other_provider), class = "ledgr_invalid_config")
+})
+
+testthat::test_that("fill recording pulses resolved from the session axis alone equal an independent per-fill rule on random fills", {
+  ledgr_test_claim("LCL-0210", block = "LTB-0210", rule = "contract-result-completion-and-valuation", kind = "invariant")
+  at <- function(x) as.POSIXct(x, tz = "UTC")
+  # 400 random fills on 60 sessions, two sharing an opening, against the
+  # per-fill rule: a unique opening of session k >= 2 records at its close.
+  set.seed(210)
+  day <- at("2021-01-04") + 86400 * (0:59)
+  axis <- data.frame(status = "open", session_open = day + 14.5 * 3600, session_close = day + 21 * 3600)
+  axis$session_open[[31]] <- axis$session_open[[30]]
+  fills <- data.frame(event_seq = 1:400, ts_utc = axis$session_open[sample.int(59L, 400L, TRUE) + 1L],
+                      instrument_id = sample(c("A", "B", NA), 400L, TRUE))
+  got <- ledgr_fill_recording_pulses_from_sessions(fills, axis,
+    list(execution_timing_convention = "availability_open_v2", execution_timing_version = 2L))
+  expected <- rep(as.POSIXct(NA_real_, origin = "1970-01-01", tz = "UTC"), 400L)
+  for (i in 1:400) {
+    hit <- which(as.numeric(axis$session_open) == as.numeric(fills$ts_utc[[i]]))
+    if (length(hit) == 1L && hit[[1L]] >= 2L) expected[[i]] <- axis$session_close[[hit[[1L]]]]
+  }
+  testthat::expect_identical(got, expected)
+  testthat::expect_gt(sum(!is.na(got)), 100L)
+  testthat::expect_gt(sum(is.na(got)), 0L)
+  source <- paste(readLines(testthat::test_path("..", "..", "R", "execution-timing.R"), warn = FALSE), collapse = "\n")
+  testthat::expect_false(grepl("run_diagnostics", source, fixed = TRUE), info = "the resolver reads no execution diagnostics")
 })
 
 # availability_runtime_fixture() (helper-availability-runtime.R): AAA on
@@ -203,27 +228,6 @@ testthat::test_that("a fill's recording pulse comes from the session axis alone,
   testthat::expect_match(resolver, "match(fill_time, session_open", fixed = TRUE)
   testthat::expect_false(grepl("for (", resolver, fixed = TRUE))
   testthat::expect_false(grepl("which(session_open", resolver, fixed = TRUE))
-  # 400 random fills on 60 sessions, two sharing an opening, against the
-  # per-fill rule: a unique opening of session k >= 2 records at its close.
-  set.seed(210)
-  day <- at("2021-01-04") + 86400 * (0:59)
-  axis <- data.frame(status = "open", session_open = day + 14.5 * 3600, session_close = day + 21 * 3600)
-  axis$session_open[[31]] <- axis$session_open[[30]]
-  fills <- data.frame(event_seq = 1:400, ts_utc = axis$session_open[sample.int(59L, 400L, TRUE) + 1L],
-                      instrument_id = sample(c("A", "B", NA), 400L, TRUE))
-  got <- ledgr_fill_recording_pulses_from_sessions(fills, axis,
-    list(execution_timing_convention = "availability_open_v2", execution_timing_version = 2L))
-  expected <- rep(as.POSIXct(NA_real_, origin = "1970-01-01", tz = "UTC"), 400L)
-  for (i in 1:400) {
-    hit <- which(as.numeric(axis$session_open) == as.numeric(fills$ts_utc[[i]]))
-    if (length(hit) == 1L && hit[[1L]] >= 2L) expected[[i]] <- axis$session_close[[hit[[1L]]]]
-  }
-  testthat::expect_identical(got, expected)
-  testthat::expect_gt(sum(!is.na(got)), 100L)
-  testthat::expect_gt(sum(is.na(got)), 0L)
-  source <- paste(readLines(testthat::test_path("..", "..", "R", "execution-timing.R"), warn = FALSE), collapse = "\n")
-  testthat::expect_false(grepl("run_diagnostics", source, fixed = TRUE), info = "the resolver reads no execution diagnostics")
-
   # A four-session run: the one fill executes at the second opening and
   # records at its close.
   snapshot <- availability_runtime_fixture(days = 4L)

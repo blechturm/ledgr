@@ -8,13 +8,15 @@
 # diagnostic price, each refused with its class on the next public read.
 #
 # Not tested here: the readers' once-per-handle validation on one store and
-# every exported reader surface (test-diagnostic-decoder.R), and runs on a
+# every exported reader surface (test-result-read-surfaces.R), and runs on a
 # snapshot in the run's own store (test-fold-entry.R).
 #
 # Review profile: private-runner stores built with raw connections and
 # checkpointed mutations.
 
-make_snapshot_runner_db <- function(status = "SEALED") {
+# A private-runner store with a sealed two-instrument snapshot (AAA, BBB on
+# three daily bars).
+make_snapshot_runner_db <- function() {
   path <- tempfile(fileext = ".duckdb")
   drv <- duckdb::duckdb()
   con <- DBI::dbConnect(drv, dbdir = path)
@@ -50,15 +52,7 @@ make_snapshot_runner_db <- function(status = "SEALED") {
 
   ledgr_test_fill_snapshot(con, snapshot_id, bars, instruments)
 
-  if (identical(status, "SEALED")) {
-    ledgr_snapshot_seal(con, snapshot_id)
-  } else if (identical(status, "FAILED")) {
-    DBI::dbExecute(con, "UPDATE snapshots SET status = 'FAILED' WHERE snapshot_id = ?", params = list(snapshot_id))
-  } else if (identical(status, "CREATED")) {
-    # leave as-is
-  } else {
-    stop("test helper: unknown status")
-  }
+  ledgr_snapshot_seal(con, snapshot_id)
 
   list(path = path, snapshot_id = snapshot_id)
 }
@@ -94,7 +88,7 @@ runner_snapshot_config <- function(db_path, snapshot_id, universe_ids, snapshot_
 
 testthat::test_that("a split run and snapshot store is validated once per handle and refuses a later change to either", {
   ledgr_test_claim("LCL-0913", block = "LTB-0564", rule = "contract-result-read-surfaces", kind = "negative")
-  fx <- make_snapshot_runner_db(status = "SEALED")
+  fx <- make_snapshot_runner_db()
   run_path <- tempfile(fileext = ".duckdb")
   cfg <- runner_snapshot_config(
     run_path,
