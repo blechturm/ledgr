@@ -4164,7 +4164,7 @@ claims:
     scope: "A next-open plan takes its own instrument's projected next bar (all five fields) and resolves the same side, quantity, price, fee, deltas and time as the one-row batch at that bar"
     oracle_class: "second production path and literal bar with corruption controls"
     detecting_blocks: []
-    promised_profile: "fast"
+    promised_profile: "review"
     owner: "maintainer"
   - id: "LCL-1079"
     source: "contracts.md#contract-execution-fills-and-lots"

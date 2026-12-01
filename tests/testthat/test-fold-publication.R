@@ -29,7 +29,6 @@
 # decoder's sequence-order tokens and handle-scoped validation reuse
 # (test-result-read-surfaces.R), and the stored fills reader's leg
 # projection (test-fold-accounting-replay.R).
-
 # A typed explicit diagnostic block of n rows, as the fold's terminal
 # expansion hands it to writer$append_block().
 publication_block <- function(n, first_seq = 1L) {
@@ -66,13 +65,13 @@ publication_event <- function(run_id, i) {
   structure(list(status = "WROTE", row = row, cash_delta = -100 * i, position_delta = as.numeric(i)),
             class = "ledgr_ledger_write_result")
 }
-# An in-memory run store with one CREATED run row.
+# An in-memory run store with one CREATED run row per run ID.
 publication_store <- function(run_id, envir = parent.frame()) {
   con <- DBI::dbConnect(duckdb::duckdb(), dbdir = ":memory:")
   withr::defer(DBI::dbDisconnect(con, shutdown = TRUE), envir = envir)
   ledgr:::ledgr_create_schema(con)
-  DBI::dbExecute(con, paste("INSERT INTO runs (run_id, created_at_utc, engine_version, config_json, config_hash, status,",
-    "error_msg) VALUES (?, ?, ?, ?, ?, ?, ?)"), params = list(run_id, as.POSIXct("2020-01-01", tz = "UTC"), "0.1.0", "{}",
+  for (id in run_id) DBI::dbExecute(con, paste("INSERT INTO runs (run_id, created_at_utc, engine_version, config_json, config_hash, status,",
+    "error_msg) VALUES (?, ?, ?, ?, ?, ?, ?)"), params = list(id, as.POSIXct("2020-01-01", tz = "UTC"), "0.1.0", "{}",
     "config-hash", "CREATED", NA_character_))
   con
 }
@@ -115,7 +114,6 @@ publication_many_gaps <- local({
         valuation_policy = ledgr::ledgr_valuation_stale(max_sessions = 2L, exhausted = "freeze"))
     })
 })
-
 testthat::test_that("the diagnostic writer splits blocks into bounded chunks in order and keeps a chunk whose append failed", {
   ledgr_test_claim("LCL-0714", block = "LTB-0714", rule = "contract-execution-fold-core", kind = "negative")
   # The production writer holds a small block until drained.
@@ -176,7 +174,6 @@ testthat::test_that("the diagnostic writer splits blocks into bounded chunks in 
   for (k in seq_len(70L)) memory$write_run_diagnostics(rows(k))
   testthat::expect_identical(memory$diagnostics(), do.call(rbind, lapply(seq_len(70L), rows)))
 })
-
 testthat::test_that("both event handlers keep every row and its order across two forced buffer growths", {
   ledgr_test_claim("LCL-0715", block = "LTB-0715", rule = "contract-execution-event-staging", kind = "negative")
   n <- 10L
@@ -187,7 +184,8 @@ testthat::test_that("both event handlers keep every row and its order across two
   got <- memory$events()
   testthat::expect_s3_class(got, "ledgr_memory_events")
   for (name in names(expected)) testthat::expect_identical(got[[name]], expected[[name]], info = name)
-  con <- publication_store("growth-durable")
+  # One store holds both runs below.
+  con <- publication_store(c("growth-durable", "growth-fills"))
   durable <- publication_durable(con, "growth-durable", .event_initial_capacity = 2L)
   durable$init_buffers(n)
   for (i in seq_len(n)) testthat::expect_true(durable$buffer_event(publication_event("growth-durable", i)))
@@ -201,7 +199,6 @@ testthat::test_that("both event handlers keep every row and its order across two
   # The fill path: each fill published as its one-row block and flushed at
   # its pulse's end grows the buffer twice (five fills from capacity 2); the
   # store holds every column of every block.
-  con <- publication_store("growth-fills")
   durable <- publication_durable(con, "growth-fills", .event_initial_capacity = 2L)
   durable$init_buffers(5L)
   blocks <- lapply(seq_len(5L), function(i) {
@@ -219,7 +216,6 @@ testthat::test_that("both event handlers keep every row and its order across two
   expected <- do.call(rbind, blocks)
   testthat::expect_identical(ledgr_test_canonical(got, names(expected)), ledgr_test_canonical(expected, names(expected)))
 })
-
 testthat::test_that("the store refuses a second event with a run's event sequence and keeps no row of it", {
   ledgr_test_claim("LCL-0716", block = "LTB-0716", rule = "contract-execution-event-staging", kind = "negative")
   # A durable handler publishing one FILL of event_seq 1 under `event_id`,
@@ -245,7 +241,6 @@ testthat::test_that("the store refuses a second event with a run's event sequenc
   testthat::expect_error(publish("unique-seq_second"), class = "duckdb_error")
   testthat::expect_identical(stored(), "unique-seq_first")
 })
-
 testthat::test_that("an exception diagnostic after a rolled-back pulse continues the durable diagnostic sequence", {
   ledgr_test_claim("LCL-0138", block = "LTB-0717", rule = "contract-execution-fold-core", kind = "negative")
   run_id <- "diagnostic-sequence"
@@ -271,7 +266,6 @@ testthat::test_that("an exception diagnostic after a rolled-back pulse continues
   testthat::expect_identical(stored$diagnostic_seq, 1:8)
   testthat::expect_identical(stored$reason_code, c(paste0("existing", 1:7), "fold_exception"))
 })
-
 # A 70-instrument durable run (about 2 s): review.
 # ledgr-test-profile: review
 testthat::test_that("a run whose mark record grows several times publishes the pin's stale-mark rows and equity", {
@@ -286,7 +280,6 @@ testthat::test_that("a run whose mark record grows several times publishes the p
   frozen <- ledgr_test_frozen("fold-publication", "many-gaps-equity-curve.csv")
   testthat::expect_identical(ledgr_test_canonical(run$equity_curve, names(frozen)), frozen)
 })
-
 # The s3_many_gaps run twice more, the second with every bar after the cutoff
 # halved (two 70-instrument runs, about 4 s): review.
 # ledgr-test-profile: review
@@ -296,7 +289,6 @@ testthat::test_that("halving later bars leaves the earlier decisions, fills, led
   testthat::expect_identical(ledgr_test_lookahead_violations("many_gaps", as.POSIXct("2020-01-10 16:00:00", tz = "UTC"),
                                                              def = publication_many_gaps), character())
 })
-
 # Two one-candidate sweeps on their own corporate-action snapshots: review.
 # Both candidates refuse and keep no run, so neither shared checker applies.
 # ledgr-test-profile: review
@@ -348,7 +340,6 @@ testthat::test_that("the retaining handler's room counts the opening row and ref
   prefix <- ledgr_test_frozen("fold-publication", "capacity-fill-prefix-reads.csv")
   testthat::expect_identical(calls$ts, prefix$ts_utc)
 })
-
 # A durable run and a one-candidate sweep, each failing in its terminal
 # transfer: review.
 # ledgr-test-profile: review
@@ -409,12 +400,10 @@ testthat::test_that("a raising handler leg method reaches the caller and nothing
   testthat::expect_identical(c(nrow(as.data.frame(ledgr::ledgr_sweep_returns(sw))), nrow(as.data.frame(ledgr::ledgr_sweep_trades(sw)))),
                              c(0L, 0L))
 })
-
 # --- blocks with their own independent oracle ----------------------------------
 # The pin has no record at handler, reader or certification level, so the
 # blocks below keep their own oracle: hand arithmetic, the input rows, a
 # literal, or the same run read two ways.
-
 testthat::test_that("every fill publication path takes its cash and position deltas from the one computation", {
   ledgr_test_claim("LCL-0506", block = "LTB-0515", rule = "contract-execution-accounting-events", kind = "reference",
                    faults = "cost_columns_short")
@@ -500,7 +489,6 @@ testthat::test_that("every fill publication path takes its cash and position del
   check(publish(), shift = 1)
   testthat::expect_identical(calls, 3L)
 })
-
 testthat::test_that("the memory summary reads the fold's equity record prefix with its values, UTC times and final equity", {
   ledgr_test_claim("LCL-0509", block = "LTB-0521", rule = "contract-execution-fold-core", kind = "reference")
   # 300 valued rows as the fold hands its equity record to the runner; the
@@ -533,7 +521,6 @@ testthat::test_that("the memory summary reads the fold's equity record prefix wi
   testthat::expect_identical(empty$equity, ledgr:::ledgr_empty_equity_curve())
   testthat::expect_identical(empty$final_equity, NA_real_)
 })
-
 testthat::test_that("the fills extraction returns the empty fills table for an empty run and every row on a borrowed connection", {
   ledgr_test_claim("LCL-1040", block = "LTB-1040", rule = "contract-result-fills-and-sweep-restoration", kind = "reference")
   test_con <- get_test_connection()
@@ -556,7 +543,6 @@ testthat::test_that("the fills extraction returns the empty fills table for an e
   testthat::expect_s3_class(res, "tbl_df")
   testthat::expect_identical(res$event_seq, 1:6)
 })
-
 # The worker sink witnesses: a two-day snapshot with a gap (bars on days 1, 2
 # and 4 of four sessions), a stale-zero refuse valuation policy and a fixed
 # fee, swept over two candidates (qty 1 and 2) with seed 31. `observe` makes
@@ -620,7 +606,6 @@ publication_sink_dir <- function(prefix, envir = parent.frame()) {
   withr::defer(unlink(dir, recursive = TRUE), envir = envir)
   dir
 }
-
 # Starts worker processes: review.
 # ledgr-test-profile: review
 testthat::test_that("a worker-executed memory sink delivers the same native events, diagnostics and completion as in process", {
@@ -675,7 +660,6 @@ testthat::test_that("a worker-executed memory sink delivers the same native even
   testthat::expect_identical(list(corrupted$status, corrupted$completion_json, corrupted$final_equity),
                              list(sequential$status, sequential$completion_json, sequential$final_equity))
 })
-
 # One two-candidate sweep and two durable runs: review.
 # ledgr-test-profile: review
 testthat::test_that("a committed run's ledger and the same candidate's native memory events agree on every event", {
@@ -705,7 +689,6 @@ testthat::test_that("a committed run's ledger and the same candidate's native me
     }
   }
 })
-
 # Two four-bar durable runs, the second with every cell's certification
 # forced off; then store tampering on their own store: review.
 # ledgr-test-profile: review
@@ -798,7 +781,6 @@ testthat::test_that("the one decoder owns the logical trace, bounded reads and s
                  params = list(bt$run_id, pair$decision_seq[[1L]]))
   corrupt(ledgr:::ledgr_diagnostic_decode(opened$con, bt$run_id))
 })
-
 # A three-bar durable run whose strategy and writer are observed: review.
 # ledgr-test-profile: review
 testthat::test_that("a decision cell is certified clean only on an exact current-close mark, after P2 and before expansion", {
