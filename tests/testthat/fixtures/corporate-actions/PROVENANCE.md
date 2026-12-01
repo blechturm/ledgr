@@ -104,3 +104,15 @@ The switch changed none of the selected outputs:
 No scoped transformation is therefore applied. An accepted change to a
 selected cell needs its authority and its exact transformation named here
 first. Any other changed cell fails its block.
+
+## Additional retained module inputs
+
+The refusal table also records duplicate cash source facts, forbidden disposition
+columns, double credit of one source fact, and an invalid fidelity value.
+The input builders are in `dev/test_cut/pin_refusals/corporate-actions.R`;
+`capture.R` executed them on the installed pin library
+`C:/Users/maxth/ledgr-wt/pin-lib-7f65733f` from outside the worktree.
+The record is `pin-outcomes-7f65733f-refusals/corporate-actions.rds`, checked
+against `corporate-actions.digest.csv` alongside the input builders.
+Every added case refused. The class chains and literal messages have no
+accepted transformation and are asserted with `ledgr_test_expect_refusal()`.
