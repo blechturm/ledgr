@@ -4,8 +4,8 @@
 # Reference: the declared schema census and literal public condition aliases. Invariant: executable callers
 # and empty census summaries. Negative: altered mode-branch records refuse.
 #
-# Not tested here: connection and format trust (test-store-gate-contracts.R); snapshot integrity
-# (test-snapshot-verification-reuse.R).
+# Not tested here: connection and format trust (test-persistence-current-format.R, LTB-0263); snapshot integrity
+# (test-snapshot-identity.R, LTB-0254).
 
 ledgr_test_structure_inventory <- local({
   cached <- NULL
@@ -14,16 +14,10 @@ ledgr_test_structure_inventory <- local({
     root <- ledgr_test_source_root()
     scanner <- new.env(parent = globalenv())
     sys.source(file.path(root, "tools", "codebase-structure.R"), envir = scanner)
-    parsed <- list()
-    scanner$parse <- function(text, ...) {
-      value <- base::parse(text = text, ...)
-      parsed[[length(parsed) + 1L]] <<- value
-      value
-    }
     scan <- scanner$ledgr_structure_scan(root)
     r_files <- list.files(file.path(root, "R"), pattern = "[.]R$", full.names = TRUE)
     cached <<- list(root = root, scan = scan, r_files = r_files,
-      r_parsed = parsed[seq_along(r_files)], bind_rows = scanner$ledgr_census_bind_rows,
+      bind_rows = scanner$ledgr_census_bind_rows,
       schemas = scanner$ledgr_census_schemas(), summarize = scanner$ledgr_census_summary)
     cached
   }
@@ -43,14 +37,11 @@ testthat::test_that("Private helpers have callers and schema literals keep their
     "schema_version[^\\n]*%\\|\\|%\\s*1L\\b|",
     "schema_version\\s*=\\s*ledgr_universe_rule_schema_version\\b"
   )
-  observed <- unlist(lapply(seq_along(inventory$r_files), function(i) {
-    expressions <- inventory$r_parsed[[i]]
-    unlist(lapply(expressions, function(expr) {
-      if (!is.call(expr) || !identical(expr[[1L]], as.name("<-"))) return(character())
-      text <- deparse(expr, width.cutoff = 500L)
-      count <- sum(lengths(regmatches(text, gregexpr(literal_pattern, text, perl = TRUE))))
-      rep(paste0("R/", basename(inventory$r_files[[i]]), ":", as.character(expr[[2L]])), count)
-    }), use.names = FALSE)
+  observed <- unlist(lapply(inventory$r_files, function(path) {
+    lines <- readLines(path, warn = FALSE)
+    hit <- grep(literal_pattern, lines, perl = TRUE)
+    if (length(hit) == 0L) return(character())
+    sprintf("R/%s:%d", basename(path), hit)
   }), use.names = FALSE)
   census_path <- testthat::test_path(
     "fixtures", "schema-version-literal-census.csv"
@@ -60,9 +51,9 @@ testthat::test_that("Private helpers have callers and schema literals keep their
     stringsAsFactors = FALSE,
     na.strings = character()
   )
-  expected_locations <- paste(census$source_file, census$enclosing_function, sep = ":")
-  testthat::expect_identical(sort(observed), sort(expected_locations))
-  testthat::expect_false(anyDuplicated(paste(census$source_file, census$enclosing_object, census$field)) > 0L)
+  testthat::expect_identical(sort(observed), sort(census$source_location),
+    info = "contract-verification-store-and-codebase-gates: every source line enters the literal census")
+  testthat::expect_false(anyDuplicated(census$source_location) > 0L)
   testthat::expect_setequal(
     unique(census$classification),
     c("config_persisted", "memory_only")
@@ -145,7 +136,7 @@ testthat::test_that("an empty census family remains a valid table", {
   )
 })
 
-# The architectural branch census is owned by source review.
+# The accepted disposition assigns the architectural source census to review.
 # ledgr-test-profile: review
 testthat::test_that("execution-mode branches match the committed census record", {
   ledgr_test_claim("LCL-1600", block = "LTB-0331",

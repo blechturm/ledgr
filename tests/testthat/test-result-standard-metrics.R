@@ -260,6 +260,7 @@ metric_body_occurrences <- function(fun, token) {
   if (hits[[1L]] == -1L) 0L else length(hits)
 }
 
+# Several durable runs compare metric-context recovery and execution identity.
 # ledgr-test-profile: heavy_protocol
 testthat::test_that("ledgr_run stores recoverable metric context outside execution identity", {
   ledgr_test_claim("LCL-1607", block = "LTB-1607",
@@ -376,6 +377,7 @@ testthat::test_that("ledgr_run stores recoverable metric context outside executi
   )
 })
 
+# Several durable runs compare table contexts and explicit metric overrides.
 # ledgr-test-profile: heavy_protocol
 testthat::test_that("comparison tables carry exactly one metric context", {
   ledgr_test_claim("LCL-1608", block = "LTB-1608",
@@ -453,6 +455,7 @@ testthat::test_that("comparison tables carry exactly one metric context", {
   )
 })
 
+# Durable sweeps and promotion runs compare source and destination metric contexts.
 # ledgr-test-profile: heavy_protocol
 testthat::test_that("sweep and promotion disclose source sweep metric context separately", {
   ledgr_test_claim("LCL-1609", block = "LTB-1609",
@@ -729,6 +732,7 @@ testthat::test_that("metric context hashes are canonical and omit NULL reserved 
   testthat::expect_false(identical(ledgr_metric_context_hash(changed_source), hash))
 })
 
+# Several durable runs compare cadence warnings and context-neutral identity.
 # ledgr-test-profile: heavy_protocol
 testthat::test_that("single-run cadence warning is honesty-only and identity-neutral", {
   ledgr_test_claim("LCL-1615", block = "LTB-1615",
@@ -779,6 +783,7 @@ testthat::test_that("single-run cadence warning is honesty-only and identity-neu
   )
 })
 
+# Several durable runs compare stored risk-free policy and ephemeral overrides.
 # ledgr-test-profile: heavy_protocol
 testthat::test_that("single-run metrics use stored context by default and support ephemeral overrides", {
   ledgr_test_claim("LCL-1616", block = "LTB-1616",
@@ -863,6 +868,7 @@ testthat::test_that("single-run metrics use stored context by default and suppor
   testthat::expect_true(any(grepl("Risk-Free Rate:      0.00% annual", override_out, fixed = TRUE)))
 })
 
+# Seven durable metric fixtures and a partial-close run supply independent public-table oracles.
 # ledgr-test-profile: heavy_protocol
 testthat::test_that("standard metrics match independent public-table oracles", {
   ledgr_test_claim("LCL-0011", block = "LTB-0011",
@@ -1018,44 +1024,48 @@ testthat::test_that("standard metrics match independent public-table oracles", {
     testthat::expect_equal(cmp$win_rate, 1)
   })
 
-  local({
-    for (n_runs in c(1L, 7L, 31L)) {
-      run_ids <- paste0("run-", seq_len(n_runs))
-      equity <- data.frame(
-        run_id = rep(run_ids, each = 4L),
-        ts_utc = rep(seq_len(4L), times = n_runs),
-        equity = rep(c(100, 110, NA, 90), times = n_runs),
-        stringsAsFactors = FALSE
-      )
-      requested <- c(run_ids, "empty-run")
-      testthat::expect_identical(
-        ledgr:::ledgr_run_store_equity_stats(equity, requested),
-        ledgr_test_old_equity_stats(equity, requested),
-        info = paste("equity scale", n_runs)
-      )
-    }
-    testthat::expect_identical(
-      metric_body_occurrences(
-        ledgr:::ledgr_run_store_fetch,
-        "ledgr_run_store_equity_stats"
-      ),
-      1L
+
+})
+
+testthat::test_that("Run equity is grouped once with exact statistics", {
+  ledgr_test_claim("LCL-0475", block = "LTB-0485",
+    rule = "contract-result-standard-metrics", kind = "reference")
+  for (n_runs in c(1L, 7L, 31L)) {
+    run_ids <- paste0("run-", seq_len(n_runs))
+    equity <- data.frame(
+      run_id = rep(run_ids, each = 4L),
+      ts_utc = rep(seq_len(4L), times = n_runs),
+      equity = rep(c(100, 110, NA, 90), times = n_runs),
+      stringsAsFactors = FALSE
     )
+    requested <- c(run_ids, "empty-run")
     testthat::expect_identical(
-      metric_body_occurrences(
-        ledgr:::ledgr_run_store_equity_stats,
-        "split("
-      ),
-      1L
+      ledgr:::ledgr_run_store_equity_stats(equity, requested),
+      ledgr_test_old_equity_stats(equity, requested),
+      info = paste("equity scale", n_runs)
     )
-    testthat::expect_identical(
-      metric_body_occurrences(
-        ledgr:::ledgr_run_store_equity_stats,
-        "row_groups[["
-      ),
-      1L
-    )
-  })
+  }
+  testthat::expect_identical(
+    metric_body_occurrences(
+      ledgr:::ledgr_run_store_fetch,
+      "ledgr_run_store_equity_stats"
+    ),
+    1L
+  )
+  testthat::expect_identical(
+    metric_body_occurrences(
+      ledgr:::ledgr_run_store_equity_stats,
+      "split("
+    ),
+    1L
+  )
+  testthat::expect_identical(
+    metric_body_occurrences(
+      ledgr:::ledgr_run_store_equity_stats,
+      "row_groups[["
+    ),
+    1L
+  )
 })
 
 testthat::test_that("sharpe ratio edge cases return NA instead of Inf", {
@@ -1070,7 +1080,7 @@ testthat::test_that("sharpe ratio edge cases return NA instead of Inf", {
   testthat::expect_true(is.na(ledgr:::compute_sharpe_ratio(c(0.01, 0.02, 0.03), 252, risk_free_rate = -1)))
 })
 
-# Optional external numerical reference belongs in review.
+# Optional PerformanceAnalytics supplies an external metric reference in review.
 # ledgr-test-profile: review
 testthat::test_that("optional PerformanceAnalytics parity matches aligned ledgr metric definitions", {
   ledgr_test_claim("LCL-1618", block = "LTB-1618",

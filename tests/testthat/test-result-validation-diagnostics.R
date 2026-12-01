@@ -7,7 +7,7 @@
 # (fixtures/result-validation-diagnostics/PROVENANCE.md).
 #
 # Not tested here: standard run metrics (test-result-standard-metrics.R); sweep retention
-# (test-sweep-retention.R).
+# (test-result-fills-and-sweep-restoration.R, LTB-1844).
 
 ledgr_dsr_test_sweep <- function(returns, statuses = NULL) {
   returns <- as.matrix(returns)
@@ -672,6 +672,7 @@ testthat::test_that("minimum track record length matches the reference formula",
   testthat::expect_true(is.infinite(weak$extra_observations_needed[[1]]))
 })
 
+# Optional PerformanceAnalytics supplies the minimum-track-record reference in review.
 # ledgr-test-profile: review
 testthat::test_that("minimum track record length cross-checks against PerformanceAnalytics", {
   ledgr_test_claim("LCL-1634", block = "LTB-1634",
@@ -743,7 +744,7 @@ testthat::test_that("minimum track record length fails closed on invalid evidenc
       ledgr_min_track_record(unretained))
 })
 
-testthat::test_that("native PBO matches the spike reference fixture", {
+testthat::test_that("native PBO matches the recorded reference fixture", {
   ledgr_test_claim("LCL-1636", block = "LTB-1636",
     rule = "contract-result-validation-diagnostics", kind = "reference")
   sweep <- ledgr_pbo_test_sweep(ledgr_pbo_reference_panel())
@@ -823,6 +824,7 @@ testthat::test_that("native PBO matches the spike reference fixture", {
   testthat::expect_identical(tibble::as_tibble(ledgr_pbo(panel, S = 4L))$metric_name, "mean_return")
 })
 
+# Optional pbo supplies an independent CSCV comparison in review.
 # ledgr-test-profile: review
 testthat::test_that("native PBO can cross-check against pbo when it is installed", {
   ledgr_test_claim("LCL-1637", block = "LTB-1637",

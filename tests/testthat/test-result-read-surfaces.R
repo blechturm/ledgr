@@ -19,6 +19,7 @@ composition_body_occurrences <- function(fun, token) {
   if (hits[[1L]] == -1L) 0L else length(hits)
 }
 
+# Review inspects persisted evidence for a registered run after its terminal status is changed.
 # ledgr-test-profile: review
 testthat::test_that("registered nonterminal runs publish empty evidence", {
   ledgr_test_claim("LCL-1601", block = "LTB-0557",
@@ -94,6 +95,7 @@ testthat::test_that("registered nonterminal runs publish empty evidence", {
   }
 })
 
+# Review builds diagnostic streams to check implicit ordering across row boundaries.
 # ledgr-test-profile: review
 testthat::test_that("in-pulse implicit sequence order is exact", {
   ledgr_test_claim("LCL-1602", block = "LTB-0558",
@@ -360,6 +362,7 @@ testthat::test_that("in-pulse implicit sequence order is exact", {
   )
 })
 
+# Review builds a dynamic-universe run and compares its persisted decision order.
 # ledgr-test-profile: review
 testthat::test_that("dynamic context order has an independent anchor", {
   ledgr_test_claim("LCL-1603", block = "LTB-0560",
@@ -479,6 +482,7 @@ testthat::test_that("dynamic context order has an independent anchor", {
   )
 })
 
+# Review checks the caller memory limit around successful and refused durable diagnostic queries.
 # ledgr-test-profile: review
 testthat::test_that("diagnostic query preserves caller memory setting", {
   ledgr_test_claim("LCL-1604", block = "LTB-0563",
@@ -546,6 +550,7 @@ testthat::test_that("diagnostic query preserves caller memory setting", {
   )
 })
 
+# Real DuckDB memory exhaustion is exercised separately for each diagnostic query route.
 # ledgr-test-profile: review
 testthat::test_that("every diagnostic query maps real DuckDB exhaustion", {
   ledgr_test_claim("LCL-1605", block = "LTB-0565",
@@ -616,6 +621,7 @@ testthat::test_that("every diagnostic query maps real DuckDB exhaustion", {
   warm$close()
 })
 
+# Review renders every public plot type from one durable run.
 # ledgr-test-profile: review
 testthat::test_that("plot.ledgr_backtest dispatches and returns a plot object", {
   ledgr_test_claim("LCL-1619", block = "LTB-1619",

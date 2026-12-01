@@ -150,6 +150,7 @@ scoring_window_sweep_cols <- function(x, cols) {
   )
 }
 
+# Several durable run, sweep and walk-forward paths check feature state at the scoring start.
 # ledgr-test-profile: review
 testthat::test_that("availability features carry their state from the data start into every scoring window", {
   ledgr_test_claim("LCL-0196", block = "LTB-0196",
@@ -241,7 +242,7 @@ testthat::test_that("availability features carry their state from the data start
   testthat::expect_identical(inspected$window[["AAA"]], 22)
 
   local({
-    # Fixed baskets now use the same single history start as declared-session
+    # Fixed baskets use the same single history start as declared-session
     snapshot <- feature_start_snapshot(c(rep(30, 5), 6:10))
     on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
     features <- ledgr_feature_map(
@@ -421,6 +422,7 @@ testthat::test_that("availability features carry their state from the data start
   })
 })
 
+# Several durable run, backtest, sweep, promotion and walk-forward calls compare scoring boundaries.
 # ledgr-test-profile: review
 testthat::test_that("run, backtest, sweep, promotion and walk-forward share the scoring start", {
   ledgr_test_claim("LCL-0192", block = "LTB-0192",
