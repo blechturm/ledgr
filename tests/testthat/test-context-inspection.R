@@ -103,8 +103,8 @@ testthat::test_that("inspection refuses unresolved parameterized maps and factor
   testthat::expect_s3_class(contracts_error, "ledgr_feature_factory_requires_params")
   testthat::expect_identical(conditionMessage(contracts_error), expected_message)
 
-  bars <- ledgr_test_make_bars("AAA", as.Date("2020-01-01") + 0:4)
-  snapshot <- ledgr_snapshot_from_df(bars, db_path = tempfile(fileext = ".duckdb"))
+  bars <- ledgr_test_fixtures$pair_six_daily$bars()
+  snapshot <- ledgr_snapshot_open(ledgr_test_fixture_copy("pair_six_daily"), "pair_six_daily")
   on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
   check_error <- rlang::catch_cnd(ledgr_feature_contract_check(snapshot, features))
   testthat::expect_s3_class(check_error, "ledgr_feature_factory_requires_params")
@@ -127,8 +127,8 @@ testthat::test_that("inspection refuses unresolved parameterized maps and factor
 
 testthat::test_that("feature params resolve contracts, checks and pulse snapshots to the same concrete aliases", {
   ledgr_test_claim("LCL-0186", block = "LTB-1737", rule = "contract-context-inspection", kind = "reference", faults = "feat_alias_swapped")
-  bars <- ledgr_test_make_bars("AAA", as.Date("2020-01-01") + 0:5)
-  snapshot <- ledgr_snapshot_from_df(bars, db_path = tempfile(fileext = ".duckdb"))
+  bars <- ledgr_test_fixtures$pair_six_daily$bars()
+  snapshot <- ledgr_snapshot_open(ledgr_test_fixture_copy("pair_six_daily"), "pair_six_daily")
   on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
   features <- ledgr_feature_map(fast = ledgr_ind_sma(ledgr_param("fast_n")), baseline = ledgr_ind_sma(4L))
   before <- features
@@ -183,10 +183,8 @@ testthat::test_that("feature params resolve contracts, checks and pulse snapshot
 
 testthat::test_that("long and wide pulse views name and order rows and columns as contracted and equal the flat reads", {
   ledgr_test_claim("LCL-0538", block = "LTB-1736", rule = "contract-context-inspection", kind = "reference", faults = "feat_alias_swapped")
-  bars <- ledgr_test_make_bars(c("AAA", "BBB"), as.Date("2020-01-01") + 0:5)
-  db_path <- tempfile(fileext = ".duckdb")
-  on.exit(unlink(db_path), add = TRUE)
-  snapshot <- ledgr_snapshot_from_df(bars, db_path = db_path)
+  bars <- ledgr_test_fixtures$pair_six_daily$bars()
+  snapshot <- ledgr_snapshot_open(ledgr_test_fixture_copy("pair_six_daily"), "pair_six_daily")
   on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
   features <- ledgr_feature_map(ret = ledgr_ind_returns(2), sma = ledgr_ind_sma(3))
   pulse <- ledgr_pulse_snapshot(snapshot, universe = c("AAA", "BBB"), ts_utc = ledgr_utc("2020-01-06"),
@@ -290,8 +288,8 @@ testthat::test_that("long and wide views work on a strategy's own context during
   ledgr_test_claim("LCL-1736", block = "LTB-0549", rule = "contract-context-inspection", kind = "reference",
                    faults = c("batch_fault", "cost_columns_short", "drop_hold", "fault_before_append",
                               "sizing_skip_recorded", "targets_wrong_refusal"))
-  bars <- ledgr_test_make_bars(c("AAA", "BBB"), as.Date("2020-01-01") + 0:5)
-  snapshot <- ledgr_snapshot_from_df(bars, db_path = tempfile(fileext = ".duckdb"))
+  bars <- ledgr_test_fixtures$pair_six_daily$bars()
+  snapshot <- ledgr_snapshot_open(ledgr_test_fixture_copy("pair_six_daily"), "pair_six_daily")
   on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
   features <- ledgr_feature_map(ret = ledgr_ind_returns(2), sma = ledgr_ind_sma(3))
   observed <- new.env(parent = emptyenv())

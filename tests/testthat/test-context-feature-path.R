@@ -431,12 +431,8 @@ testthat::test_that("a precompute resolves feature factories per candidate and d
 testthat::test_that("a sweep validates a precompute payload against the factory's current output before its candidates run", {
   ledgr_test_claim("LCL-1741", block = "LTB-1741", rule = "contract-context-feature-path", kind = "reference",
                    faults = c("batch_fault", "fault_before_append", "sizing_skip_recorded", "targets_wrong_refusal"))
-  # AAA on three daily bars closing 100, 101 and 102.
-  offsets <- 0:2
-  snapshot <- ledgr_snapshot_from_df(data.frame(ts_utc = as.POSIXct("2020-01-01", tz = "UTC") + 86400 * offsets,
-                                                instrument_id = "AAA", open = 100 + offsets, high = 101 + offsets,
-                                                low = 99 + offsets, close = 100 + offsets, volume = 1000,
-                                                stringsAsFactors = FALSE))
+  # AAA on three daily bars closing 100, 101 and 102 (the shared sweep_three input).
+  snapshot <- ledgr_snapshot_open(ledgr_test_fixture_copy("sweep_three"), "sweep_three")
   on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
   calls <- new.env(parent = emptyenv())
   calls$n <- 0L

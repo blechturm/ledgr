@@ -51,8 +51,7 @@ testthat::test_that("a feature map carries its aliases, indicators and concrete 
 
   # An experiment keeps the map, and a list experiment keeps the list; both
   # materialize the same concrete IDs.
-  bars <- ledgr_test_make_bars(c("AAA", "BBB"), as.Date("2020-01-01") + 0:1)
-  snapshot <- ledgr_snapshot_from_df(bars, db_path = tempfile(fileext = ".duckdb"))
+  snapshot <- ledgr_snapshot_open(ledgr_test_fixture_copy("pair_six_daily"), "pair_six_daily")
   on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
   strategy <- function(ctx, params) ctx$flat()
   feature_list <- list(sma, ret)
@@ -113,8 +112,7 @@ testthat::test_that("a feature map refuses missing, invalid and colliding aliase
 
   # A parameterized collision surfaces once resolved: the run refuses, and a
   # sweep fails only the colliding candidate.
-  bars <- ledgr_test_make_bars("AAA", as.Date("2020-01-01") + 0:23)
-  snapshot <- ledgr_snapshot_from_df(bars)
+  snapshot <- ledgr_snapshot_open(ledgr_test_fixture_copy("pair_six_daily"), "pair_six_daily")
   on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
   experiment <- ledgr_experiment(snapshot, function(ctx, params) ctx$flat(),
     features = ledgr_feature_map(sma_10 = ledgr_ind_sma(5), candidate = ledgr_ind_sma(ledgr_param("n"))),
@@ -170,8 +168,7 @@ testthat::test_that("a parameterized feature map resolves to concrete IDs only w
   resolved <- ledgr:::ledgr_resolve_feature_map(features, feature_params = list(fast_n = 10L))
   testthat::expect_identical(ledgr_feature_id(resolved), c(fast = "sma_10", baseline = "sma_20"))
 
-  bars <- ledgr_test_make_bars("AAA", as.Date("2020-01-01") + 0:4)
-  snapshot <- ledgr_snapshot_from_df(bars, db_path = tempfile(fileext = ".duckdb"))
+  snapshot <- ledgr_snapshot_open(ledgr_test_fixture_copy("pair_six_daily"), "pair_six_daily")
   on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
   strategy <- function(ctx, params) ctx$flat()
   exp <- ledgr_experiment(opening = ledgr_opening(cash = 100000), snapshot = snapshot, strategy = strategy,
@@ -295,8 +292,7 @@ testthat::test_that("a TTR bundle flattens in a precompute payload, and a parame
 
 testthat::test_that("an experiment copies its feature map at construction, so later edits to the map do not reach it", {
   ledgr_test_claim("LCL-1702", block = "LTB-1702", rule = "contract-strategy-feature-maps", kind = "negative")
-  bars <- ledgr_test_make_bars("AAA", as.Date("2020-01-01") + 0:4)
-  snapshot <- ledgr_snapshot_from_df(bars, db_path = tempfile(fileext = ".duckdb"))
+  snapshot <- ledgr_snapshot_open(ledgr_test_fixture_copy("pair_six_daily"), "pair_six_daily")
   on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
   features <- ledgr_feature_map(signal = ledgr_ind_sma(2))
   exp <- ledgr_experiment(opening = ledgr_opening(cash = 100000), snapshot = snapshot,
