@@ -33,8 +33,8 @@ resolution_bars <- function(ids = c("AAA", "BBB"), n = 6L) {
 
 testthat::test_that("an explicit map adds call-local aliases but cannot redefine an active alias or engine ID", {
   ledgr_test_claim("LCL-0185", block = "LTB-0185", rule = "contract-context-feature-resolution", kind = "negative", faults = "feat_alias_swapped")
-  bars <- resolution_bars("AAA", 4L)
-  snapshot <- ledgr_snapshot_from_df(bars, db_path = tempfile(fileext = ".duckdb"))
+  bars <- ledgr_test_fixtures$pair_six_daily$bars()
+  snapshot <- ledgr_snapshot_open(ledgr_test_fixture_copy("pair_six_daily"), "pair_six_daily")
   on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
   features <- ledgr_feature_map(fast = ledgr_ind_sma(2L), slow = ledgr_ind_sma(3L))
   pulse <- ledgr_pulse_snapshot(snapshot, universe = "AAA", ts_utc = max(bars$ts_utc), features = features)

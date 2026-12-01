@@ -41,7 +41,7 @@ cases <- list(
     ledgr::ledgr_feature_map(sma_10 = ledgr::ledgr_ind_sma(ledgr::ledgr_param("n")), trend = ledgr::ledgr_ind_sma(10))
   },
   map_run_collision = function() {
-    snapshot <- ledgr::ledgr_snapshot_from_df(ledgr_test_make_bars("AAA", as.Date("2020-01-01") + 0:23))
+    snapshot <- snapshot_of(c("AAA", "BBB"), 0:5)
     on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
     experiment <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$flat(),
       features = ledgr::ledgr_feature_map(sma_10 = ledgr::ledgr_ind_sma(5), candidate = ledgr::ledgr_ind_sma(ledgr::ledgr_param("n"))),
@@ -57,11 +57,9 @@ cases <- list(
     ledgr::ledgr_feature_map(px = close_feature)
   },
   pulse_retired_features = function() {
-    bars <- data.frame(instrument_id = "AAA", ts_utc = as.POSIXct("2020-01-01", tz = "UTC") + 86400 * 0:3,
-                       open = 100:103, high = 101:104, low = 99:102, close = 100:103, volume = 1000)
-    snapshot <- ledgr::ledgr_snapshot_from_df(bars, db_path = tempfile(fileext = ".duckdb"))
+    snapshot <- snapshot_of(c("AAA", "BBB"), 0:5)
     on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
-    pulse <- ledgr::ledgr_pulse_snapshot(snapshot, universe = "AAA", ts_utc = max(bars$ts_utc),
+    pulse <- ledgr::ledgr_pulse_snapshot(snapshot, universe = "AAA", ts_utc = as.POSIXct("2020-01-06", tz = "UTC"),
       features = ledgr::ledgr_feature_map(fast = ledgr::ledgr_ind_sma(2L), slow = ledgr::ledgr_ind_sma(3L)))
     on.exit(close(pulse), add = TRUE, after = FALSE)
     pulse$features
@@ -87,14 +85,14 @@ cases <- list(
   },
   # Inspection refusals (LTB-0112).
   check_factory = function() {
-    snapshot <- snapshot_of("AAA", 0:4)
+    snapshot <- snapshot_of(c("AAA", "BBB"), 0:5)
     on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
     ledgr::ledgr_feature_contract_check(snapshot, function(params) list(ledgr::ledgr_ind_sma(params$n)))
   },
   pulse_param_missing = function() {
-    snapshot <- snapshot_of("AAA", 0:4)
+    snapshot <- snapshot_of(c("AAA", "BBB"), 0:5)
     on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
-    ledgr::ledgr_pulse_snapshot(snapshot, universe = "AAA", ts_utc = as.POSIXct("2020-01-05", tz = "UTC"),
+    ledgr::ledgr_pulse_snapshot(snapshot, universe = "AAA", ts_utc = as.POSIXct("2020-01-06", tz = "UTC"),
                                 features = ledgr::ledgr_feature_map(fast = ledgr::ledgr_ind_sma(ledgr::ledgr_param("fast_n"))))
   },
   # Indicator definitions and identity helpers (LTB-1710, LTB-1711, LTB-1715).

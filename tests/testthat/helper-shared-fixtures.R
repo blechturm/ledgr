@@ -1072,3 +1072,13 @@ strict_bars_feature_values <- function(bars, definition, from = NULL, to = NULL)
     calculation_end = if (is.null(to)) NULL else substrate$axis[[to]]
   )
 }
+
+# --- Two-instrument six-day feature input -------------------------------------
+
+# AAA and BBB on six daily bars from 2020-01-01 (midnight UTC), every price
+# field 110 + k for AAA and 120 + k for BBB on day k, volume 1: the
+# ledgr_test_make_bars() input of the feature-map, resolution and inspection
+# blocks, whose rules do not depend on the bar values.
+ledgr_test_fixtures$pair_six_daily <- list(snapshot_id = "pair_six_daily", bars = function() {
+  ledgr_test_make_bars(c("AAA", "BBB"), as.Date("2020-01-01") + 0:5)
+})
