@@ -25,3 +25,4 @@ write(pin_gate_table("s4_restricted_target", "run", "condition"), "restricted-co
 short <- pin_cut18_case("R1|short_refused_after_risk")$error
 write(data.frame(class = paste(short$class, collapse = "/"), message = short$fields$message,
   reason = short$fields$reason, instrument_ids = paste(short$fields$instrument_ids, collapse = ",")), "short-condition.csv")
+write(pin_refusals("availability"), "refusals.csv")

@@ -6,3 +6,7 @@
 "carried_hour_out_of_range","ledgr_invalid_opening/ledgr_invalid_config/rlang_error/error/condition","A carried opening's pending rows must name facts, finite quantities and valid posting instants."
 "carried_not_an_instant","ledgr_invalid_opening/ledgr_invalid_config/rlang_error/error/condition","A carried opening's pending rows must name facts, finite quantities and valid posting instants."
 "carried_single_date","ledgr_invalid_opening/ledgr_invalid_config/rlang_error/error/condition","A carried opening's pending rows must name facts, finite quantities and valid posting instants."
+"duplicate_cash_fact","ledgr_duplicate_corporate_action_event/ledgr_invalid_state/rlang_error/error/condition","A corporate-action source fact was posted more than once."
+"disposition_vendor_subtype","ledgr_invalid_accounting_event/ledgr_invalid_ledger_event/rlang_error/error/condition","Accounting events contain unknown columns: vendor_subtype."
+"double_credit","ledgr_corporate_action_double_credit/ledgr_invalid_state/rlang_error/error/condition","A corporate-action source fact cannot credit a supplied cash leg and modeled disposition proceeds."
+"invalid_fidelity","ledgr_invalid_corporate_action_fidelity/ledgr_invalid_state/rlang_error/error/condition","Corporate-action fidelity must be exactly one of: not_supplied, none, modeled, unsupported."

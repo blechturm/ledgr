@@ -138,7 +138,6 @@ Resume and walk-forward carry preserve lot state and opening basis
 Source: contracts.md: Persistence Contract.
 
 - LTB-0023, test-fifo-opening-positions.R: resume after partial opening-position liquidation does not double-count cost basis
-- LTB-0024, test-availability-parity.R: walk-forward hydrates heterogeneous gaps on the session calendar
 
 ## LCL-0020 (review; maintainer)
 
@@ -199,24 +198,24 @@ Source: Equity-settlement synthesis: section 3.3.
 
 ## LCL-0029 (review; maintainer)
 
-Ordinary results distinguish absent corporate-action evidence from supplied but unused facts
+ordinary results distinguish absent from unused facts; an unheld refused fact is counted as sealed and changes neither fidelity nor the outcome; result headlines are asset neutral without API drift; Ordinary results distinguish absent corporate-action evidence from supplied but unused facts; Bars-only output says not_supplied while dividend-only execution needs no availability setup; An unheld refused fact reads 1 in sealed_refusal_counts and 0 in refusal_counts, printed on its own Sealed refusal reasons line, and changes neither fidelity (none) nor the run outcome under the research or the strict preset; The four existing result fidelity states use the asset-neutral 'Economic events' headline while the corporate-action summary API and state vocabulary remain unchanged
 Source: Equity-settlement synthesis: section 3.5.
 
-- LTB-0034, test-corporate-action-results.R: ordinary results distinguish absent from unused facts
+- LTB-0034, test-fold-corporate-actions.R: ordinary results distinguish absent from unused facts (reference; contract-result-corporate-actions)
 
 ## LCL-0030 (fast; maintainer)
 
-The cash plan binds entitlement once and emits exactly one identified event under the selected clock
+cash plan fixes entitlement and posts before use; The cash plan binds entitlement once and emits exactly one identified event under the selected clock
 Source: Equity-settlement synthesis: section 3.4, gate cases 2, 3, 11, and 12.
 
-- LTB-0035, test-corporate-action-cash.R: cash plan fixes entitlement and posts before use
+- LTB-0035, test-fold-corporate-actions.R: cash plan fixes entitlement and posts before use (reference; contract-result-corporate-actions)
 
 ## LCL-0031 (review; maintainer)
 
-Public run, resume and sweep paths preserve ex-date entitlement, compiled refusal, posting order and exact dividend evidence
+public run posts one gross dividend and reports it; Public run, resume and sweep paths preserve ex-date entitlement, compiled refusal, posting order and exact dividend evidence; effective_close and next_open produce exact pulse-level cash, equity and strategy context; Bars-only output says not_supplied while dividend-only execution needs no availability setup; Entitlement, effective and knowledge clocks remain distinct under ex-date fills and late arrival
 Source: Equity-settlement synthesis: section 3.4, gate cases 3 and 11.
 
-- LTB-0036, test-corporate-action-cash.R: public run posts one gross dividend and reports it
+- LTB-0036, test-fold-corporate-actions.R: public run posts one gross dividend and reports it (reference; contract-result-corporate-actions)
 
 ## LCL-0032 (fast; maintainer)
 
@@ -275,45 +274,45 @@ Source: Cut 6 Workstream 14, LDG-2822.
 
 ## LCL-0039 (fast; maintainer)
 
-DISPOSITION is a first-class canonical-R accounting event admitted by the current schema with exact FIFO lot consumption
+DISPOSITION is prepared, constrained and replays through FIFO; DISPOSITION is a first-class canonical-R accounting event admitted by the current schema with exact FIFO lot consumption
 Source: Equity-settlement synthesis section 3.4; LDG-2814.
 
-- LTB-0050, test-corporate-action-disposition.R: DISPOSITION is prepared, constrained and replays through FIFO
+- LTB-0050, test-fold-corporate-actions.R: DISPOSITION is prepared, constrained and replays through FIFO (reference; contract-result-corporate-actions)
 
 ## LCL-0040 (review; maintainer)
 
-Terminal mark policy distinguishes bounded permissible marks, explicit expired marks and a typed no-mark stop
+terminal mark policy disposes or refuses without mutation; Terminal mark policy distinguishes bounded permissible marks, explicit expired marks and a typed no-mark stop; Terminal marks distinguish current, permitted stale and opt-in beyond-horizon evidence; Strict and research policies diverge explicitly on one held terminal; No finite terminal mark causes no mutation and no fabricated value
 Source: Equity-settlement synthesis sections 3.3 and 3.4; gate cases 4 and 6.
 
-- LTB-0051, test-corporate-action-disposition.R: terminal mark policy disposes or refuses without mutation
+- LTB-0051, test-fold-corporate-actions.R: terminal mark policy disposes or refuses without mutation (reference; contract-result-corporate-actions)
 
 ## LCL-0041 (review; maintainer)
 
-Acquisition composition reports the contractual comparison without crediting a supplied leg beside modeled disposition proceeds
+acquisition composition reports four reconciled quantities; Acquisition composition reports the contractual comparison without crediting a supplied leg beside modeled disposition proceeds; report_only changes fidelity and omitted-value reporting without changing account state; Four acquisition compositions reconcile exact events, cash and signed effective-date quantities
 Source: Equity-settlement synthesis sections 3.4 and 3.5; LDG-2815.
 
-- LTB-0052, test-corporate-action-composition.R: acquisition composition reports four reconciled quantities
+- LTB-0052, test-fold-corporate-actions.R: acquisition composition reports four reconciled quantities (reference; contract-result-corporate-actions)
 
 ## LCL-0042 (review; maintainer)
 
-Unsupported quantity policy refuses before mutation or records a report-only effect under one source-fact identity
+quantity refusal and transaction identity fail closed; Unsupported quantity policy refuses before mutation or records a report-only effect under one source-fact identity; report_only changes fidelity and omitted-value reporting without changing account state
 Source: Equity-settlement synthesis sections 3.4 and 3.5; gate case 8.
 
-- LTB-0053, test-corporate-action-composition.R: quantity refusal and transaction identity fail closed
+- LTB-0053, test-fold-corporate-actions.R: quantity refusal and transaction identity fail closed (reference; contract-result-corporate-actions)
 
 ## LCL-0043 (review; maintainer)
 
 A durable interruption after DISPOSITION resumes exactly once and reopens with the uninterrupted evidence
 Source: Equity-settlement synthesis section 6 gate cases 7 and 14; LDG-2816.
 
-- LTB-0054, test-corporate-action-recovery.R: durable resume after disposition is exactly once
+- LTB-0169, test-terminal-outcomes.R: memory, durable reopen and resume agree across freeze and terminal
 
 ## LCL-0044 (review; maintainer)
 
 A memory candidate failing after DISPOSITION retains no result artifact and cannot harm its sibling
 Source: Equity-settlement synthesis section 6 gate case 14; LDG-2816.
 
-- LTB-0055, test-corporate-action-recovery.R: memory failure discards disposition artifacts only for that candidate
+- LTB-0137, test-risk-fold.R: a failed pulse publishes no partial fill rows
 
 ## LCL-0045 (review; maintainer)
 
@@ -329,55 +328,19 @@ Source: Equity-settlement synthesis section 6, gate case 2.
 
 - LTB-0030, test-equity-corporate-action-facts.R: a fictional adapter seals the canonical facts
 
-## LCL-0047 (review; maintainer)
-
-effective_close and next_open produce exact pulse-level cash, equity and strategy context
-Source: Equity-settlement synthesis section 6, gate case 3.
-
-- LTB-0036, test-corporate-action-cash.R: public run posts one gross dividend and reports it
-
-## LCL-0048 (review; maintainer)
-
-Terminal marks distinguish current, permitted stale and opt-in beyond-horizon evidence
-Source: Equity-settlement synthesis section 6, gate case 4.
-
-- LTB-0051, test-corporate-action-disposition.R: terminal mark policy disposes or refuses without mutation
-
-## LCL-0049 (review; maintainer)
-
-Strict and research policies diverge explicitly on one held terminal
-Source: Equity-settlement synthesis section 6, gate case 5.
-
-- LTB-0051, test-corporate-action-disposition.R: terminal mark policy disposes or refuses without mutation
-
-## LCL-0050 (review; maintainer)
-
-No finite terminal mark causes no mutation and no fabricated value
-Source: Equity-settlement synthesis section 6, gate case 6.
-
-- LTB-0051, test-corporate-action-disposition.R: terminal mark policy disposes or refuses without mutation
-
 ## LCL-0051 (review; maintainer)
 
 Interrupted durable disposition resumes, replays and reopens exactly once
 Source: Equity-settlement synthesis section 6, gate case 7.
 
-- LTB-0054, test-corporate-action-recovery.R: durable resume after disposition is exactly once
-
-## LCL-0052 (review; maintainer)
-
-report_only changes fidelity and omitted-value reporting without changing account state
-Source: Equity-settlement synthesis section 6, gate case 8.
-
-- LTB-0052, test-corporate-action-composition.R: acquisition composition reports four reconciled quantities
-- LTB-0053, test-corporate-action-composition.R: quantity refusal and transaction identity fail closed
+- LTB-0169, test-terminal-outcomes.R: memory, durable reopen and resume agree across freeze and terminal
 
 ## LCL-0053 (review; maintainer)
 
-Physical-axis closure leaves membership, pre-event cross-sectional features and fills unchanged
+physical recipient closure does not leak before settlement; Physical-axis closure leaves membership, pre-event cross-sectional features and fills unchanged
 Source: Equity-settlement synthesis section 6, gate case 9.
 
-- LTB-0056, test-corporate-action-axis-closure.R: physical recipient closure does not leak before settlement
+- LTB-0056, test-fold-corporate-actions.R: physical recipient closure does not leak before settlement (negative; contract-result-corporate-actions)
 
 ## LCL-0054 (fast; maintainer)
 
@@ -386,35 +349,13 @@ Source: Equity-settlement synthesis section 6, gate case 10.
 
 - LTB-0026, test-execution-spec.R: accounting refuses every unhandled pulse event kind
 
-## LCL-0055 (review; maintainer)
-
-Bars-only output says not_supplied while dividend-only execution needs no availability setup
-Source: Equity-settlement synthesis section 6, gate case 11.
-
-- LTB-0034, test-corporate-action-results.R: ordinary results distinguish absent from unused facts
-- LTB-0036, test-corporate-action-cash.R: public run posts one gross dividend and reports it
-
-## LCL-0056 (review; maintainer)
-
-Entitlement, effective and knowledge clocks remain distinct under ex-date fills and late arrival
-Source: Equity-settlement synthesis section 6, gate case 12.
-
-- LTB-0036, test-corporate-action-cash.R: public run posts one gross dividend and reports it
-
-## LCL-0057 (review; maintainer)
-
-Four acquisition compositions reconcile exact events, cash and signed effective-date quantities
-Source: Equity-settlement synthesis section 6, gate case 13.
-
-- LTB-0052, test-corporate-action-composition.R: acquisition composition reports four reconciled quantities
-
 ## LCL-0058 (review; maintainer)
 
 Real DISPOSITION recovery is durable while a failed memory candidate retains no artifact
 Source: Equity-settlement synthesis section 6, gate case 14.
 
-- LTB-0054, test-corporate-action-recovery.R: durable resume after disposition is exactly once
-- LTB-0055, test-corporate-action-recovery.R: memory failure discards disposition artifacts only for that candidate
+- LTB-0169, test-terminal-outcomes.R: memory, durable reopen and resume agree across freeze and terminal
+- LTB-0137, test-risk-fold.R: a failed pulse publishes no partial fill rows
 
 ## LCL-0059 (fast; maintainer)
 
@@ -446,18 +387,10 @@ Source: Cut 9 LDG-2827.
 
 ## LCL-0063 (review; maintainer)
 
-Run explanation history is the ordered union of scalar explanations
+explanation history is durable read-only evidence; fixed baskets expose canonical completion and decision evidence; Run explanation history is the ordered union of scalar explanations; A completed availability-aware run reports one typed completion answer; A scalar run explanation opens one run connection and materializes only the requested instrument's decision, execution and matching availability rows, while remaining exact with the established explanation; Incomplete and complete runs report persisted completion evidence
 Source: Cut 9 LDG-2828.
 
-- LTB-0063, test-availability-parity.R: explanation history is durable read-only evidence
-
-## LCL-0064 (heavy_protocol; maintainer)
-
-Incomplete and complete runs report persisted completion evidence
-Source: Cut 9 LDG-2829.
-
-- LTB-0064, test-availability-parity.R: incomplete completion evidence matches persisted record
-- LTB-0065, test-availability-parity.R: fixed baskets expose canonical completion and decision evidence
+- LTB-0063, test-fold-availability.R: explanation history is durable read-only evidence (reference; contract-result-completion-and-valuation)
 
 ## LCL-0065 (fast; maintainer)
 
@@ -480,19 +413,12 @@ Source: Cut 9 LDG-2844.
 
 - LTB-0068, test-corporate-action-composition.R: composition evidence is filtered and prepared once
 
-## LCL-0068 (review; maintainer)
-
-A completed availability-aware run reports one typed completion answer
-Source: Cut 9 LDG-2829.
-
-- LTB-0063, test-availability-parity.R: explanation history is durable read-only evidence
-
 ## LCL-0069 (review; maintainer)
 
-An incomplete walk-forward test run keeps its terminal evidence when prefix metrics fail
+walk-forward preserves incomplete status when prefix metrics fail; An incomplete walk-forward test run keeps its terminal evidence when prefix metrics fail
 Source: Cut 12 LDG-2845.
 
-- LTB-0069, test-availability-parity.R: walk-forward preserves incomplete status when prefix metrics fail
+- LTB-0069, test-fold-availability.R: walk-forward preserves incomplete status when prefix metrics fail (reference; contract-execution-walk-forward-folds)
 
 ## LCL-0070 (review; maintainer)
 
@@ -1463,14 +1389,6 @@ Source: Cut 11 LDG-2983, WS22 Codex close review F2.
 
 - LTB-0216, test-research-cycle-scale.R: the dense results plane replays the ledger once, not per time
 
-## LCL-0217 (fast; maintainer)
-
-A resumed corporate-action plan and the composition report bind each past entitlement to the position after every event at or before the pulse before the entitlement pulse (the opening positions on the first pulse; nothing before the first pulse or after the last pulse processed, which for an INCOMPLETE run is its stop pulse), as the fresh fold does
-Source: Cut 12 LDG-2993, audit S2-001.
-
-- LTB-0217, test-corporate-action-cash.R: a resumed plan binds past entitlements like the fresh fold
-- LTB-0220, test-corporate-action-composition.R: composition binds each fact at the fold's boundary
-
 ## LCL-0218 (fast; maintainer)
 
 An availability run whose invocation values no pulse finalizes through its equity prefix: a first-pulse stop stores no equity rows and opens, prints and reruns (the interrupted-and-resumed permutations are LCL-0243, review)
@@ -1521,34 +1439,12 @@ Source: Cut 12 LDG-3011, audit Stage 3 G-008, cut decision 10.
 
 - LTB-0226, test-pit-consistency.R: an off-session bar is sealed, recorded and reported, never a pulse
 
-## LCL-0225 (fast; maintainer)
-
-A held complete corporate-action fact ledgr does not model (an unknown subtype, or an acquisition in a dense run or dense sweep) is counted in unsupported_facts with fidelity unsupported under the research preset and refused under the strict preset; an unheld one is not reported
-Source: Cut 12 LDG-2996, audit S2-003 D1 and M1, cut decision 5.
-
-- LTB-0227, test-pit-consistency.R: a held corporate action ledgr does not model is reported or refused
-
-## LCL-0226 (fast; maintainer)
-
-A corporate-action cash or quantity settlement refused by policy ends an availability run INCOMPLETE with its accepted prefix, the exact reason token, a stopped diagnostic and fidelity unsupported; the run opens and reruns unchanged; a dense run still raises the classed refusal
-Source: Cut 12 LDG-2997, audit S2-009, cut decision 1.
-
-- LTB-0228, test-pit-consistency.R: a declared corporate-action refusal stops the run typed
-- LTB-0227, test-pit-consistency.R: a held corporate action ledgr does not model is reported or refused
-
 ## LCL-0227 (fast; maintainer)
 
 ledgr_select_top() breaks ties by instrument ID in C-locale (radix) order under any session collation
 Source: Cut 12 LDG-3002, audit S2-013.
 
 - LTB-0229, test-pit-consistency.R: top-n ties break in C-locale order under any collation
-
-## LCL-0228 (fast; maintainer)
-
-ledgr_compute_metrics() withholds annualized return, volatility and Sharpe ratio for a run whose achieved window is shorter than requested, as summary() does, and keeps them for complete performance
-Source: Cut 12 LDG-3003, audit S2-014, cut decision 3.
-
-- LTB-0230, test-pit-consistency.R: ledgr_compute_metrics() withholds annualized figures for incomplete performance
 
 ## LCL-0230 (fast; maintainer)
 
@@ -1889,10 +1785,10 @@ Source: Cut 15 LDG-3052/LDG-3054 and Cut 16 LDG-3059; Workstream 38 close-review
 
 ## LCL-0280 (review; maintainer)
 
-Availability exception diagnostics retain the pre-refactor stage labels: valuation for a P2 context-build failure and accounting for a P5 state failure
+availability exception stages retain baseline labels; Availability exception diagnostics retain the pre-refactor stage labels: valuation for a P2 context-build failure and accounting for a P5 state failure
 Source: Cut 15 LDG-3053/LDG-3054; Workstream 38 close-review correction F2.
 
-- LTB-0282, test-availability-economics.R: availability exception stages retain baseline labels
+- LTB-0282, test-fold-availability.R: availability exception stages retain baseline labels (reference; contract-persistence-fold-evidence)
 
 ## LCL-0281 (review; maintainer)
 
@@ -2217,10 +2113,10 @@ Source: Cut 16 LDG-3073 (WS45 item 4); Cut 16 antipattern review finding 15.
 
 ## LCL-0346 (review; maintainer)
 
-One known-when-effective rule: a corporate-action row with an event clock and no knowledge clock is known when its event (effective, else entitlement) becomes effective; a Date event is known at its declared session open and stays effective at its close; a POSIXct event is known at its instant; a supplied knowledge time is never replaced; the sealed row keeps those instants and a run posts the cash on the entitlement session without a late arrival
+one known-when-effective rule follows the entitlement and knowledge clocks; one known-when-effective rule follows decisions 11 and 27; One known-when-effective rule: a corporate-action row with an event clock and no knowledge clock is known when its event (effective, else entitlement) becomes effective; a Date event is known at its declared session open and stays effective at its close; a POSIXct event is known at its instant; a supplied knowledge time is never replaced; the sealed row keeps those instants and a run posts the cash on the entitlement session without a late arrival
 Source: Cut 16 LDG-3073 (WS45 item 5); Cut 16 decisions (11), (12) and (27).
 
-- LTB-0356, test-fact-pipeline-followups.R: one known-when-effective rule follows decisions 11 and 27
+- LTB-0356, test-fold-corporate-actions.R: one known-when-effective rule follows the entitlement and knowledge clocks (reference; contract-snapshot-point-in-time-facts)
 
 ## LCL-0347 (review; maintainer)
 
@@ -2418,54 +2314,12 @@ Source: Cut 17 decision (19); Cut 19 LDG-3104; maintainer teaching amendment 202
 
 - LTB-0440, test-minimum-variance-proof.R: a held index leaver is sold on the next solved decision
 
-## LCL-0441 (fast; maintainer)
-
-A refused (complete = FALSE) corporate-action fact whose parent the run held at entitlement is counted under its sealed reason in refusal_counts with its absolute entitled quantity in refusal_entitled_quantity, counts in unsupported_facts and makes corporate_action_fidelity read unsupported under the research preset, in an availability-aware and a dense run; nothing posts for it; sealed_refusal_counts counts every sealed refused fact; print() shows both counts
-Source: Cut 17 LDG-3089, decision 12, ledgr-research LFB-014.
-
-- LTB-0451, test-corporate-action-refused-facts.R: a held refused dividend is counted and reads unsupported (LFB-014)
-
-## LCL-0442 (fast; maintainer)
-
-Under unsupported_quantity = "refuse" a held refused fact that is the fixture's only held corporate-action fact stops both a declared-session and fixed-basket run INCOMPLETE with corporate_action_quantity_refused; the unsupported_quantity identities read v002
-Source: Cut 17 LDG-3089, decision 12 as confirmed at acceptance (N1).
-
-- LTB-0452, test-corporate-action-refused-facts.R: the strict preset refuses a held refused fact in each mode's existing form
-
-## LCL-0443 (review; maintainer)
-
-An unheld refused fact reads 1 in sealed_refusal_counts and 0 in refusal_counts, printed on its own Sealed refusal reasons line, and changes neither fidelity (none) nor the run outcome under the research or the strict preset
-Source: Cut 17 LDG-3089, cut_review_17_rereview_1.md N2.
-
-- LTB-0453, test-corporate-action-results.R: an unheld refused fact is counted as sealed and changes neither fidelity nor the outcome
-
-## LCL-0444 (fast; maintainer)
-
-A corporate-action row whose knowledge time is filled known-when-effective records knowledge assumed with reason knowledge_assume_effective in its provenance and its family records knowledge = assume_effective in metadata; a row with a supplied knowledge time records evidenced
-Source: Cut 17 LDG-3085, decisions 6 and 13, register D1-F7, ledgr-research LFB-013.
-
-- LTB-0454, test-corporate-action-assumed-knowledge.R: assumed corporate-action knowledge reads assumed and is disclosed
-
 ## LCL-0461 (review; maintainer)
 
-A carry_test_state walk-forward whose fold boundary has two pending cash-dividend rows, each with a recorded posting instant, completes DONE; the next window opens with both rows at their bound quantities and posting instants and posts both at the pulse one run uses, equal to one run over the same pulses
+a walk-forward carries two pending dividend postings across a fold boundary; A carry_test_state walk-forward whose fold boundary has two pending cash-dividend rows, each with a recorded posting instant, completes DONE; the next window opens with both rows at their bound quantities and posting instants and posts both at the pulse one run uses, equal to one run over the same pulses
 Source: Cut 17 decision (23), LDG-3091.
 
-- LTB-0471, test-carried-pending-postings.R: a walk-forward carries two pending dividend postings across a fold boundary
-
-## LCL-0462 (review; maintainer)
-
-A carried opening accepts several pending posting instants in the ISO8601 UTC form (empty or NA reads as no instant) and refuses one invalid instant among valid ones (another form, a date that does not exist, a time out of range) with ledgr_invalid_opening and ledgr_invalid_config, as it refuses a single invalid instant
-Source: Cut 17 decision (23), LDG-3091.
-
-- LTB-0472, test-carried-pending-postings.R: a carried opening validates many posting instants and refuses an invalid one among them
-
-## LCL-0463 (review; maintainer)
-
-Under unsupported_quantity = "report_only" the summary's unsupported_quantity.report_only choice count equals unsupported_facts, the held facts on the unsupported-quantity route with refused facts included (one held refused fact reads 1; with a held unmodeled fact, 2; or a held spin-off on the composition side, 2), in an availability-aware and a dense run, and prints on the Exercised choices block; under the strict preset both unsupported_quantity choice counts read 0
-Source: Cut 17 decision (23), LDG-3091, LDG-3088 record.
-
-- LTB-0473, test-corporate-action-refused-facts.R: the report_only choice count is the held facts on the unsupported route (LDG-3091)
+- LTB-0471, test-fold-corporate-actions.R: a walk-forward carries two pending dividend postings across a fold boundary (reference; contract-execution-walk-forward-folds)
 
 ## LCL-0471 (review; maintainer)
 
@@ -2476,10 +2330,10 @@ Source: Cut 18 LDG-3092; split from Cut 11 LCL-0204.
 
 ## LCL-0472 (review; maintainer)
 
-sealed corporate-action provenance preserves assumed versus evidenced knowledge, and availability-aware results for both membership and fixed-basket universes list and print equity_corporate_actions only when its knowledge was assumption-backed
+assumed corporate-action knowledge is disclosed by public results; assumed corporate-action knowledge reads assumed and is disclosed; sealed corporate-action provenance preserves assumed versus evidenced knowledge, and availability-aware results for both membership and fixed-basket universes list and print equity_corporate_actions only when its knowledge was assumption-backed; A corporate-action row whose knowledge time is filled known-when-effective records knowledge assumed with reason knowledge_assume_effective in its provenance and its family records knowledge = assume_effective in metadata; a row with a supplied knowledge time records evidenced
 Source: Cut 18 LDG-3092; split from Cut 17 LCL-0444.
 
-- LTB-0482, test-corporate-action-assumed-knowledge.R: assumed corporate-action knowledge is disclosed by public results
+- LTB-0482, test-fold-corporate-actions.R: assumed corporate-action knowledge is disclosed by public results (reference; contract-snapshot-point-in-time-facts)
 
 ## LCL-0473 (fast; maintainer)
 
@@ -2508,13 +2362,6 @@ Corporate-action composition formats all bar and effective POSIXct instants thro
 Source: Cut 18 LDG-3093.
 
 - LTB-0487, test-setwise-scale-repairs.R: composition timestamps use one vector formatter
-
-## LCL-0478 (review; maintainer)
-
-A scalar run explanation opens one run connection and materializes only the requested instrument's decision, execution and matching availability rows, while remaining exact with the established explanation
-Source: Cut 18 LDG-3094.
-
-- LTB-0063, test-availability-parity.R: explanation history is durable read-only evidence
 
 ## LCL-0479 (review; maintainer)
 
@@ -2581,31 +2428,17 @@ Source: Cut 19 LDG-3102.
 
 ## LCL-0488 (review; maintainer)
 
-Canonical position is projected from post-transition FIFO state, so fractional multi-lot arithmetic cannot leave position and lot ownership in disagreement across dense and availability execution, replay, reopen and reconstruction
+fractional lot dust closes one canonical position; R and compiled FIFO share the dust boundary; Canonical position is projected from post-transition FIFO state, so fractional multi-lot arithmetic cannot leave position and lot ownership in disagreement across dense and availability execution, replay, reopen and reconstruction; Canonical R and the compiled spot-FIFO wrappers project position from the same post-transition FIFO state without altering literal events, cash or realized P&L (direct wrapper witnesses, kept until WS14 by decision 10); the public spot_fifo sweep half is a selector-equality witness under LR-25
 Source: Cut 20 LDG-3106.
 
-- LTB-0497, test-cross-asset-corrections.R: fractional lot dust closes one canonical position
-
-## LCL-0489 (review; maintainer)
-
-Canonical R and the compiled spot-FIFO wrappers project position from the same post-transition FIFO state without altering literal events, cash or realized P&L (direct wrapper witnesses, kept until WS14 by decision 10); the public spot_fifo sweep half is a selector-equality witness under LR-25
-Source: Cut 20 LDG-3106.
-
-- LTB-0498, test-cross-asset-corrections.R: R and compiled FIFO share the dust boundary
+- LTB-0497, test-fold-corporate-actions.R: fractional lot dust closes one canonical position (reference; contract-execution-fills-and-lots)
 
 ## LCL-0490 (review; maintainer)
 
-Every omitted public metric-calendar form carries a durable hash-excluded '(default)' display label while explicit US-equity and crypto calendars remain unmarked and metric identity is unchanged
+omitted metric calendars remain visibly defaulted; Every omitted public metric-calendar form carries a durable hash-excluded '(default)' display label while explicit US-equity and crypto calendars remain unmarked and metric identity is unchanged
 Source: Cut 20 LDG-3107.
 
-- LTB-0499, test-cross-asset-corrections.R: omitted metric calendars remain visibly defaulted
-
-## LCL-0491 (review; maintainer)
-
-The four existing result fidelity states use the asset-neutral 'Economic events' headline while the corporate-action summary API and state vocabulary remain unchanged
-Source: Cut 20 LDG-3108.
-
-- LTB-0500, test-cross-asset-corrections.R: result headlines are asset neutral without API drift
+- LTB-0499, test-fold-corporate-actions.R: omitted metric calendars remain visibly defaulted (reference; contract-result-standard-metrics)
 
 ## LCL-0492 (review; maintainer)
 
@@ -2953,10 +2786,10 @@ Source: v0.2.3 Cut 11 LDG-3202; typed-accounting synthesis Sections 3.5-3.6.
 
 ## LCL-0541 (review; maintainer)
 
-An INCOMPLETE availability sweep stores annualized_return as typed NA in memory and after reopen, matching the durable run metric
+incomplete sweep metrics stay typed missing; ledgr_compute_metrics() withholds annualized figures for incomplete performance; An INCOMPLETE availability sweep stores annualized_return as typed NA in memory and after reopen, matching the durable run metric; ledgr_compute_metrics() withholds annualized return, volatility and Sharpe ratio for a run whose achieved window is shorter than requested, as summary() does, and keeps them for complete performance
 Source: v0.2.3 Cut 11 LDG-3202; accepted A0 avail_incomplete correction.
 
-- LTB-0552, test-availability-parity.R: incomplete sweep metrics stay typed missing
+- LTB-0552, test-fold-availability.R: incomplete sweep metrics stay typed missing (reference; contract-result-completion-and-valuation)
 
 ## LCL-0542 (review; maintainer)
 
@@ -3718,7 +3551,7 @@ Source: contracts.md#contract-snapshot-point-in-time-facts.
 
 ## LCL-0823 (fast; maintainer)
 
-A carried opening accepts several ISO 8601 UTC pending posting instants (empty or NA reads as none) and refuses one invalid instant among valid ones, or a single invalid one, with ledgr_invalid_opening and ledgr_invalid_config and the literal message
+A carried opening accepts several ISO 8601 UTC pending posting instants (empty or NA reads as none) and refuses one invalid instant among valid ones, or a single invalid one, with ledgr_invalid_opening and ledgr_invalid_config and the literal message; A carried opening accepts several pending posting instants in the ISO8601 UTC form (empty or NA reads as no instant) and refuses one invalid instant among valid ones (another form, a date that does not exist, a time out of range) with ledgr_invalid_opening and ledgr_invalid_config, as it refuses a single invalid instant
 Source: contracts.md#contract-execution-walk-forward-folds.
 
 - LTB-0823, test-fold-corporate-actions.R: a carried opening accepts many valid posting instants and refuses one invalid instant among them (negative; contract-execution-walk-forward-folds)
@@ -3960,4 +3793,242 @@ Exact long/short closes, over-closes including one ulp, and multiple live lots m
 Source: contracts.md#contract-execution-fills-and-lots.
 
 - LTB-0871, test-fold-accounting.R: exact closes, over-closes and multiple live lots match the pin's complete books (reference; contract-execution-fills-and-lots)
+
+## LCL-1201 (fast; maintainer)
+
+Availability conflicts respect half-open intervals, exact scope fields and source-correction ancestry.
+Source: contracts.md#contract-snapshot-point-in-time-facts.
+
+- LTB-1200, test-availability-validators.R: validator adversaries preserve interval and scope semantics (reference; contract-snapshot-point-in-time-facts)
+
+## LCL-1203 (fast; maintainer)
+
+Persisted missing membership, lifetime and trading-status states raise the structural-conflict condition and name the missing state.
+Source: contracts.md#contract-snapshot-point-in-time-facts.
+
+- LTB-1202, test-availability-validators.R: persisted missing states raise the domain condition (negative; contract-snapshot-point-in-time-facts)
+
+## LCL-1205 (fast; maintainer)
+
+Complete membership-set rows must satisfy header identity, clocks, completeness, membership and provenance before bypass, while interval conflicts remain visible.
+Source: contracts.md#contract-snapshot-point-in-time-facts.
+
+- LTB-1204, test-availability-validators.R: setwise membership bypass validates every persisted invariant (negative; contract-snapshot-point-in-time-facts)
+
+## LCL-1207 (review; maintainer)
+
+Effective and knowledge clocks gate availability and features, while future facts change descendant identity without rewriting earlier context.
+Source: contracts.md#contract-availability-provider-and-timing.
+
+- LTB-1206, test-fold-availability.R: provider resolves facts only after effective and knowledge time (reference; contract-availability-provider-and-timing)
+
+## LCL-1209 (review; maintainer)
+
+Declared-session execution applies status and lifetime gates at the next open, keeps the terminal decision unexecuted and agrees between direct and sweep routes.
+Source: contracts.md#contract-availability-provider-and-timing.
+
+- LTB-1208, test-fold-availability.R: execution facts resolve at the declared next opening (reference; contract-availability-provider-and-timing)
+
+## LCL-1211 (fast; maintainer)
+
+availability target rules and post-risk closure fail closed; existing short holdings may hold or consume cash to cover
+Source: contracts.md#contract-availability-targets.
+
+- LTB-1210, test-fold-availability.R: availability target rules and post-risk closure fail closed (negative; contract-availability-targets)
+
+## LCL-1213 (fast; maintainer)
+
+affordability credits accepted reductions before purchases; a rejected sale never funds an unrelated purchase
+Source: contracts.md#contract-availability-affordability.
+
+- LTB-1212, test-fold-availability.R: affordability credits accepted reductions before purchases (reference; contract-availability-affordability)
+
+## LCL-1215 (review; maintainer)
+
+availability short guard runs after explicit long-only risk
+Source: contracts.md#contract-availability-targets.
+
+- LTB-1214, test-fold-availability.R: availability short guard runs after explicit long-only risk (negative; contract-availability-targets)
+
+## LCL-1217 (review; maintainer)
+
+stale valuation marks feed max-weight without pricing execution
+Source: contracts.md#contract-availability-valuation.
+
+- LTB-1216, test-fold-availability.R: stale valuation marks feed max-weight without pricing execution (reference; contract-availability-valuation)
+
+## LCL-1218 (review; maintainer)
+
+incomplete completion evidence matches persisted record; valuation exhaustion commits an incomplete direct-run prefix; venue sessions age marks across a whole-feed outage; completion affected IDs come only from stopped diagnostics; Incomplete and complete runs report persisted completion evidence
+Source: contracts.md#contract-result-completion-and-valuation.
+
+- LTB-0064, test-fold-availability.R: incomplete completion evidence matches persisted record (reference; contract-result-completion-and-valuation)
+
+## LCL-1220 (review; maintainer)
+
+current-mark-only valuation stops on the first missing session
+Source: contracts.md#contract-availability-valuation.
+
+- LTB-1219, test-fold-availability.R: current-mark-only valuation stops on the first missing session (reference; contract-availability-valuation)
+
+## LCL-1222 (review; maintainer)
+
+an unlabeled known-inactive holding stops before it can freeze
+Source: contracts.md#contract-availability-valuation.
+
+- LTB-1221, test-fold-availability.R: an unlabeled known-inactive holding stops before it can freeze (reference; contract-availability-valuation)
+
+## LCL-1224 (review; maintainer)
+
+prepared valuation and linear event growth coexist in one eventful fold; execution-time membership changes are diagnostic only; terminal assertions stop without fabricated settlement
+Source: contracts.md#contract-availability-provider-and-timing.
+
+- LTB-1223, test-fold-availability.R: prepared valuation and linear event growth coexist in one eventful fold (reference; contract-availability-provider-and-timing)
+
+## LCL-1226 (fast; maintainer)
+
+affected exposure is gross and missing references fail closed
+Source: contracts.md#contract-availability-valuation.
+
+- LTB-1225, test-fold-availability.R: affected exposure is gross and missing references fail closed (reference; contract-availability-valuation)
+
+## LCL-1228 (review; maintainer)
+
+a blocked exit executes only after a new zero target; execution diagnostics retain ordered gate reasons
+Source: contracts.md#contract-availability-provider-and-timing.
+
+- LTB-1227, test-fold-availability.R: a blocked exit executes only after a new zero target (reference; contract-availability-provider-and-timing)
+
+## LCL-1230 (review; maintainer)
+
+decision traces replace a failed attempt on fresh restart
+Source: contracts.md#contract-persistence-fold-evidence.
+
+- LTB-1229, test-fold-availability.R: decision traces replace a failed attempt on fresh restart (negative; contract-persistence-fold-evidence)
+
+## LCL-1232 (review; maintainer)
+
+unexpected fold errors roll back economics and retain error diagnostics
+Source: contracts.md#contract-persistence-fold-evidence.
+
+- LTB-1231, test-fold-availability.R: unexpected fold errors roll back economics and retain error diagnostics (negative; contract-persistence-fold-evidence)
+
+## LCL-1234 (review; maintainer)
+
+Committed diagnostic, ledger, equity, completion and identity surfaces preserve their frozen baseline, and interruption, exception and nonmember failures roll back or restart with their original evidence.
+Source: contracts.md#contract-persistence-fold-evidence.
+
+- LTB-1233, test-fold-availability.R: direct persisted rows match the recorded baseline (reference; contract-persistence-fold-evidence)
+
+## LCL-1236 (review; maintainer)
+
+terminal completion recovers projections without strategy replay; complete availability runs recover finalization without strategy replay
+Source: contracts.md#contract-result-completion-and-valuation.
+
+- LTB-1235, test-fold-availability.R: terminal completion recovers projections without strategy replay (reference; contract-result-completion-and-valuation)
+
+## LCL-1238 (review; maintainer)
+
+terminal completion validation rejects invalid incomplete bounds; malformed terminal completion evidence fails closed
+Source: contracts.md#contract-result-completion-and-valuation.
+
+- LTB-1237, test-fold-availability.R: terminal completion validation rejects invalid incomplete bounds (negative; contract-result-completion-and-valuation)
+
+## LCL-1240 (review; maintainer)
+
+achieved incomplete shortcuts require their finalized prefix
+Source: contracts.md#contract-result-completion-and-valuation.
+
+- LTB-1239, test-fold-availability.R: achieved incomplete shortcuts require their finalized prefix (negative; contract-result-completion-and-valuation)
+
+## LCL-1242 (review; maintainer)
+
+parallel availability sweeps return the same compact terminal evidence
+Source: contracts.md#contract-persistence-fold-evidence.
+
+- LTB-1241, test-fold-availability.R: parallel availability sweeps return the same compact terminal evidence (reference; contract-persistence-fold-evidence)
+
+## LCL-1244 (review; maintainer)
+
+walk-forward stops a carry-state chain on incomplete test evidence
+Source: contracts.md#contract-execution-walk-forward-folds.
+
+- LTB-1243, test-fold-availability.R: walk-forward stops a carry-state chain on incomplete test evidence (reference; contract-execution-walk-forward-folds)
+
+## LCL-1245 (review; maintainer)
+
+walk-forward hydrates heterogeneous gaps on the session calendar; Resume and walk-forward carry preserve lot state and opening basis
+Source: contracts.md#contract-execution-walk-forward-folds.
+
+- LTB-0024, test-fold-availability.R: walk-forward hydrates heterogeneous gaps on the session calendar (reference; contract-execution-walk-forward-folds)
+
+## LCL-1247 (review; maintainer)
+
+Prepared availability views preserve literal bitemporal membership, status and lifetime outcomes, default an empty declared status family to active and reproduce durable inspection evidence after reopen.
+Source: contracts.md#contract-availability-provider-and-timing.
+
+- LTB-1246, test-fold-availability.R: prepared provider preserves the frozen provider witnesses (reference; contract-availability-provider-and-timing)
+
+## LCL-1249 (fast; maintainer)
+
+the production provider is query-order independent
+Source: contracts.md#contract-availability-provider-and-timing.
+
+- LTB-1248, test-fold-availability.R: the production provider is query-order independent (invariant; contract-availability-provider-and-timing)
+
+## LCL-1251 (review; maintainer)
+
+public membership resolution agrees with prepared views
+Source: contracts.md#contract-availability-provider-and-timing.
+
+- LTB-1250, test-fold-availability.R: public membership resolution agrees with prepared views (reference; contract-availability-provider-and-timing)
+
+## LCL-1253 (review; maintainer)
+
+provider orders members before stable held nonmembers
+Source: contracts.md#contract-availability-context-and-state.
+
+- LTB-1252, test-fold-availability.R: provider orders members before stable held nonmembers (reference; contract-availability-context-and-state)
+
+## LCL-1255 (fast; maintainer)
+
+prepared valuation advances finite closes without rescanning prefixes
+Source: contracts.md#contract-availability-valuation.
+
+- LTB-1254, test-fold-availability.R: prepared valuation advances finite closes without rescanning prefixes (reference; contract-availability-valuation)
+
+## LCL-1257 (fast; maintainer)
+
+seal validates complete sets before bypassing their rows
+Source: contracts.md#contract-snapshot-point-in-time-facts.
+
+- LTB-1256, test-fold-availability.R: seal validates complete sets before bypassing their rows (reference; contract-snapshot-point-in-time-facts)
+
+## LCL-1258 (review; maintainer)
+
+a resumed plan binds past entitlements like the fresh fold; composition binds each fact at the fold's boundary; A resumed corporate-action plan and the composition report bind each past entitlement to the position after every event at or before the pulse before the entitlement pulse (the opening positions on the first pulse; nothing before the first pulse or after the last pulse processed, which for an INCOMPLETE run is its stop pulse), as the fresh fold does
+Source: contracts.md#contract-result-corporate-actions.
+
+- LTB-0217, test-fold-corporate-actions.R: a resumed plan binds past entitlements like the fresh fold (reference; contract-result-corporate-actions)
+
+## LCL-1259 (review; maintainer)
+
+a held refused dividend is counted and reads unsupported; a held refused dividend is counted and reads unsupported (LFB-014); the report_only choice count is the held facts on the unsupported route (LDG-3091); a held corporate action ledgr does not model is reported or refused; A refused (complete = FALSE) corporate-action fact whose parent the run held at entitlement is counted under its sealed reason in refusal_counts with its absolute entitled quantity in refusal_entitled_quantity, counts in unsupported_facts and makes corporate_action_fidelity read unsupported under the research preset, in an availability-aware and a dense run; nothing posts for it; sealed_refusal_counts counts every sealed refused fact; print() shows both counts; Under unsupported_quantity = "report_only" the summary's unsupported_quantity.report_only choice count equals unsupported_facts, the held facts on the unsupported-quantity route with refused facts included (one held refused fact reads 1; with a held unmodeled fact, 2; or a held spin-off on the composition side, 2), in an availability-aware and a dense run, and prints on the Exercised choices block; under the strict preset both unsupported_quantity choice counts read 0; A held complete corporate-action fact ledgr does not model (an unknown subtype, or an acquisition in a dense run or dense sweep) is counted in unsupported_facts with fidelity unsupported under the research preset and refused under the strict preset; an unheld one is not reported; A corporate-action cash or quantity settlement refused by policy ends an availability run INCOMPLETE with its accepted prefix, the exact reason token, a stopped diagnostic and fidelity unsupported; the run opens and reruns unchanged; a dense run still raises the classed refusal
+Source: contracts.md#contract-result-corporate-actions.
+
+- LTB-0451, test-fold-corporate-actions.R: a held refused dividend is counted and reads unsupported (reference; contract-result-corporate-actions)
+
+## LCL-1260 (review; maintainer)
+
+the strict preset refuses a held refused fact in each mode's existing form; a declared corporate-action refusal stops the run typed; Under unsupported_quantity = "refuse" a held refused fact that is the fixture's only held corporate-action fact stops both a declared-session and fixed-basket run INCOMPLETE with corporate_action_quantity_refused; the unsupported_quantity identities read v002; A corporate-action cash or quantity settlement refused by policy ends an availability run INCOMPLETE with its accepted prefix, the exact reason token, a stopped diagnostic and fidelity unsupported; the run opens and reruns unchanged; a dense run still raises the classed refusal
+Source: contracts.md#contract-result-corporate-actions.
+
+- LTB-0452, test-fold-corporate-actions.R: the strict preset refuses a held refused fact in each mode's existing form (negative; contract-result-corporate-actions)
+
+## LCL-1262 (review; maintainer)
+
+opening events preserve normalized timestamp instants
+Source: contracts.md#contract-availability-provider-and-timing.
+
+- LTB-1261, test-fold-availability.R: opening events preserve normalized timestamp instants (reference; contract-availability-provider-and-timing)
 
