@@ -1241,6 +1241,36 @@ testthat::test_that("an exact label and the default entry price two terminals on
   testthat::expect_equal(tables$equity$equity, c(1400, 1180, 1180))
 })
 
+# One durable run whose terminal disposition append fails.
+# ledgr-test-profile: review
+testthat::test_that("a fault at the terminal append commits nothing and fails the run", {
+  ledgr_test_claim("LCL-0171", block = "LTB-0171", rule = "contract-persistence-fold-evidence", kind = "negative",
+                   faults = "targets_wrong_refusal")
+  # AAA (2 held) ends its labeled lifetime on day 2 of three sessions; the
+  # disposition append raises before anything of the pulse is committed.
+  labeled <- terminal_outcome_snapshot(list(AAA = c(100, 102, 103)), lifetime = terminal_outcome_lifetime("AAA", 2L, "bankruptcy"))
+  on.exit(ledgr_snapshot_close(labeled), add = TRUE)
+  testthat::local_mocked_bindings(ledgr_disposition_post = function(...) stop("injected at the terminal append"),
+                                  .package = "ledgr")
+  testthat::expect_error(ledgr_run(terminal_outcome_experiment(labeled), run_id = "terminal-injected"),
+                         "injected at the terminal append", fixed = TRUE)
+  con <- get_connection(labeled)
+  count <- function(table) DBI::dbGetQuery(con, sprintf("SELECT COUNT(*) AS n FROM %s WHERE run_id = 'terminal-injected'", table))$n[[1L]]
+  status <- DBI::dbGetQuery(con, "SELECT status FROM runs WHERE run_id = 'terminal-injected'")$status
+  testthat::expect_false(any(status %in% "DONE"), info = "a run whose terminal append failed is not DONE")
+  for (table in c("equity_curve", "run_completion")) {
+    testthat::expect_identical(as.numeric(count(table)), 0, info = paste("a failed terminal append commits no", table, "row"))
+  }
+  # The ledger keeps only the opening position: no disposition, lot or cash
+  # change of the failed pulse.
+  ledger <- DBI::dbGetQuery(con, "SELECT event_type, source FROM ledger_events WHERE run_id = 'terminal-injected'")
+  testthat::expect_identical(ledger, data.frame(event_type = "CASHFLOW", source = "opening_position"))
+  state <- ledgr:::ledgr_state_asof(con, "terminal-injected", 1000, terminal_outcome_day(3L), instrument_ids = "AAA")
+  testthat::expect_equal(unname(state$positions[["AAA"]]), 2)
+  testthat::expect_equal(state$cash, 1000)
+  testthat::expect_identical(ledgr:::ledgr_lot_book_live_count(state$lot_state, 1L), 1L)
+})
+
 # Two durable runs on one snapshot.
 # ledgr-test-profile: review
 testthat::test_that("settlement evidence pre-empts a modeled lifetime terminal, and a refused scheduled settlement blocks the lifetime label", {

@@ -220,6 +220,41 @@ so_state_snapshot <- function(days = 4L) {
 so_state_experiment <- function(snapshot, strategy, ...) {
   ledgr_experiment(snapshot, strategy, opening = ledgr_opening(cash = 1000), cost_model = ledgr_cost_zero(), ...)
 }
+# The shared state run, once per process and execution context: on one
+# declared-state snapshot, a pulse inspection with declared defaults (and its
+# refused state_prev form), then a four-pulse run whose strategy records
+# class(ctx$state) and returns its unclassed state with x changed in place
+# (collapse::setv) as a complete replacement. Plain values only.
+so_state_probe_cache <- new.env(parent = emptyenv())
+so_state_probe <- function() {
+  key <- list(Sys.getenv("LEDGR_INTERNAL_DEBUG"), lapply(as.list(asNamespace("ledgr")), function(x) if (is.function(x)) body(x)))
+  if (identical(so_state_probe_cache$key, key)) return(so_state_probe_cache$out)
+  snapshot <- so_state_snapshot()
+  on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
+  pulse <- ledgr_pulse_snapshot(snapshot, universe = c("BBB", "AAA"), ts_utc = "2024-01-02T00:00:00Z",
+                                asset_state = list(peak = NA_real_), portfolio_state = list(count = 0L))
+  out <- list(pulse_count = pulse$state$count, pulse_peak = pulse$state$peak, pulse_has_state_prev = "state_prev" %in% names(pulse))
+  close(pulse)
+  refusal <- tryCatch({
+    ledgr_pulse_snapshot(snapshot, universe = "AAA", ts_utc = "2024-01-02T00:00:00Z", state_prev = list(count = 1L))
+    "none"
+  }, error = function(e) class(e))
+  live <- new.env()
+  live$x <- numeric()
+  live$classes <- list()
+  mutate <- function(ctx, params) {
+    live$classes[[length(live$classes) + 1L]] <- class(ctx$state)
+    st <- unclass(ctx$state)
+    collapse::setv(st, 1L, st$x + 1, vind1 = TRUE)
+    live$x <- c(live$x, st$x)
+    list(targets = ctx$flat(), state_update = st)
+  }
+  close(ledgr_run(so_state_experiment(snapshot, mutate, portfolio_state = list(x = 0)), run_id = "state-in-place"))
+  out <- c(out, list(state_prev_refusal = refusal, x = live$x, classes = live$classes))
+  so_state_probe_cache$key <- key
+  so_state_probe_cache$out <- out
+  out
+}
 so_intent_rows <- function(bt) {
   d <- tibble::as_tibble(ledgr_results(bt, "diagnostics"))
   d[d$reason_code == "strategy_intent", , drop = FALSE]
@@ -1023,7 +1058,7 @@ testthat::test_that("a binding risk cap and a later cash rejection leave the hel
   testthat::expect_true(any(cash_rows$reason_code == "insufficient_cash"))
 })
 
-# Module values, pulse inspection and one hold run on one sealed snapshot.
+# Module values, and pulse inspection and live classes from the shared state run.
 testthat::test_that("declared state keeps its type, missingness and stable-ID axis, refuses off-axis or unknown values, and pulse inspection takes the declarations", {
   ledgr_test_claim("LCL-0522", block = "LTB-0532", rule = "contract-availability-context-and-state",
     kind = "reference", faults = c("state_broadcast_accepted", "state_view_fast"))
@@ -1084,27 +1119,15 @@ testthat::test_that("declared state keeps its type, missingness and stable-ID ax
     testthat::expect_error(ledgr:::ledgr_strategy_state_from_identity(bad), class = "ledgr_invalid_strategy_state")
   }
   # Pulse inspection takes the declarations, exposes ctx$state and refuses
-  # the retired state_prev argument.
-  snapshot <- so_state_snapshot()
-  on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
-  pulse <- ledgr_pulse_snapshot(snapshot, universe = c("BBB", "AAA"), ts_utc = "2024-01-02T00:00:00Z",
-                                asset_state = list(peak = NA_real_), portfolio_state = list(count = 0L))
-  on.exit(close(pulse), add = TRUE, after = FALSE)
-  testthat::expect_identical(pulse$state$count, 0L)
-  testthat::expect_identical(pulse$state$peak, c(BBB = NA_real_, AAA = NA_real_))
-  testthat::expect_false("state_prev" %in% names(pulse))
-  testthat::expect_error(ledgr_pulse_snapshot(snapshot, universe = "AAA", ts_utc = "2024-01-02T00:00:00Z",
-                                              state_prev = list(count = 1L)), class = "ledgr_invalid_strategy_state")
-  # Every live callback of a stateful run sees ctx$state as the same view class.
-  seen <- new.env(parent = emptyenv())
-  seen$classes <- list()
-  watch <- function(ctx, params) {
-    seen$classes[[length(seen$classes) + 1L]] <- class(ctx$state)
-    ctx$hold()
-  }
-  close(ledgr_run(so_state_experiment(snapshot, watch, portfolio_state = list(count = 0L)), run_id = "state-view-class"))
-  testthat::expect_gt(length(seen$classes), 0L)
-  for (cls in seen$classes) testthat::expect_identical(cls, c("ledgr_strategy_state_view", "list"))
+  # the retired state_prev argument; every live callback of a stateful run
+  # sees ctx$state as the same view class (read from the shared state run).
+  probe <- so_state_probe()
+  testthat::expect_identical(probe$pulse_count, 0L)
+  testthat::expect_identical(probe$pulse_peak, c(BBB = NA_real_, AAA = NA_real_))
+  testthat::expect_false(probe$pulse_has_state_prev)
+  testthat::expect_true("ledgr_invalid_strategy_state" %in% probe$state_prev_refusal, info = "state_prev refuses")
+  testthat::expect_gt(length(probe$classes), 0L)
+  for (cls in probe$classes) testthat::expect_identical(cls, c("ledgr_strategy_state_view", "list"))
 })
 
 # Four durable runs on one snapshot.
@@ -1177,25 +1200,14 @@ testthat::test_that("a helper patch updates named fields, a raw state update rep
   testthat::expect_identical(apply_values(previous, list(), patch = FALSE), previous)
 })
 
-# One durable run of four pulses.
+# Reads the shared state run.
 testthat::test_that("a complete typed replacement changed in place before it is returned is carried with its current value", {
   ledgr_test_claim("LCL-0215", block = "LTB-0215", rule = "contract-availability-context-and-state", kind = "reference",
     faults = c("batch_fault", "drop_hold", "fault_before_append", "sizing_skip_recorded", "targets_wrong_refusal"),
     defect = "a payload reused on identical() kept the stale state of a list changed in place")
-  snapshot <- so_state_snapshot()
-  on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
-  live <- new.env()
-  live$x <- numeric()
-  mutate <- function(ctx, params) {
-    st <- unclass(ctx$state)
-    collapse::setv(st, 1L, st$x + 1, vind1 = TRUE)
-    live$x <- c(live$x, st$x)
-    list(targets = ctx$flat(), state_update = st)
-  }
-  in_place <- ledgr_run(so_state_experiment(snapshot, mutate, portfolio_state = list(x = 0)), run_id = "state-in-place")
-  on.exit(close(in_place), add = TRUE, after = FALSE)
-  testthat::expect_gt(length(unique(live$x)), 3L)
-  testthat::expect_identical(live$x, as.double(seq_along(live$x)), info = "each pulse sees the previous pulse's changed value")
+  x <- so_state_probe()$x
+  testthat::expect_gt(length(unique(x)), 3L)
+  testthat::expect_identical(x, as.double(seq_along(x)), info = "each pulse sees the previous pulse's changed value")
 })
 
 # An interrupted attempt and its restart.
