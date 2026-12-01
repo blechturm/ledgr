@@ -34,8 +34,7 @@ csvc_seal <- function(lines, instruments = NULL, bom = FALSE) {
   inst_path <- if (is.null(instruments)) NULL else csvc_file(instruments)
   snap <- ledgr_snapshot_from_csv(bars_path, instruments_csv_path = inst_path)
   on.exit(ledgr_snapshot_close(snap), add = TRUE)
-  con <- ledgr_db_init(snap$db_path)
-  on.exit(DBI::dbDisconnect(con, shutdown = TRUE), add = TRUE)
+  con <- ledgr:::get_connection(snap)
   list(
     hash = ledgr_snapshot_info(con, snap$snapshot_id)$snapshot_hash,
     bars = DBI::dbGetQuery(
@@ -68,8 +67,7 @@ seal_from_csv <- function(lines, bom = FALSE) {
 }
 
 read_bars <- function(snap, cols = "open, high, low, close, volume") {
-  con <- ledgr_db_init(snap$db_path)
-  on.exit(DBI::dbDisconnect(con, shutdown = TRUE), add = TRUE)
+  con <- ledgr:::get_connection(snap)
   DBI::dbGetQuery(
     con,
     sprintf(
@@ -173,8 +171,7 @@ testthat::test_that("every persisted instrument text column keeps an all-numeric
 
   expect_equal(snap$metadata$n_instruments, 2L)
 
-  con <- ledgr_db_init(snap$db_path)
-  on.exit(DBI::dbDisconnect(con, shutdown = TRUE), add = TRUE)
+  con <- ledgr:::get_connection(snap)
   inst <- DBI::dbGetQuery(
     con,
     "SELECT instrument_id, symbol, currency, asset_class, multiplier, tick_size
@@ -871,12 +868,13 @@ testthat::test_that("Invalid bars refuse sealing without publishing a hash or se
     list(update = NULL, class = "LEDGR_SNAPSHOT_EMPTY")
   )
   ids <- c("seal_zero", "seal_negative", "seal_high", "seal_low", "seal_subsecond", "seal_instrument", "seal_empty")
+  con <- DBI::dbConnect(duckdb::duckdb(), dbdir = ":memory:")
+  on.exit(DBI::dbDisconnect(con, shutdown = TRUE), add = TRUE)
+  ledgr_create_schema(con)
   for (i in seq_along(cases)) {
     case <- cases[[i]]
-    con <- DBI::dbConnect(duckdb::duckdb(), dbdir = ":memory:")
     snapshot_id <- "snapshot_20250101_000000_abcd"
     if (is.null(case$update)) {
-      ledgr_create_schema(con)
       ledgr_snapshot_create(con, snapshot_id = snapshot_id, meta = list())
     } else {
       make_snapshot_with_data_seal(con, snapshot_id)
@@ -902,7 +900,10 @@ testthat::test_that("Invalid bars refuse sealing without publishing a hash or se
     testthat::expect_true(is.na(row$sealed_at_utc[[1L]]), info = case$class)
     testthat::expect_true(is.na(row$snapshot_hash[[1L]]), info = case$class)
     testthat::expect_true(is.na(row$error_msg[[1L]]), info = case$class)
-    DBI::dbDisconnect(con, shutdown = TRUE)
+    for (table in c("snapshot_bars", "snapshot_instruments", "snapshots")) {
+      DBI::dbExecute(con, paste("DELETE FROM", table, "WHERE snapshot_id = ?"),
+        params = list(snapshot_id))
+    }
   }
 
   local({

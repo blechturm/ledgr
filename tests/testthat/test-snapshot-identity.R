@@ -112,8 +112,7 @@ rule4_test_bars <- function(ids, times) {
 
 rule4_test_snapshot <- function(instruments, bars, callback,
                                 fact_payload = NULL, threads = 1L) {
-  path <- tempfile(fileext = ".duckdb")
-  con <- ledgr_db_init(path)
+  con <- ledgr_db_init(":memory:")
   on.exit(DBI::dbDisconnect(con, shutdown = TRUE), add = TRUE)
   DBI::dbExecute(con, sprintf("SET threads = %d", as.integer(threads)))
   id <- ledgr_snapshot_create(con, "rule4-golden")
@@ -1451,9 +1450,8 @@ testthat::test_that("complete verification is PID-bound and truthful", {
     ledgr_snapshot_info(empty_con, empty_id)$verified_in_process[[1L]]
   )
 
-  failed_path <- tempfile(fileext = ".duckdb")
-  failed_con <- ledgr_db_init(failed_path)
-  on.exit(DBI::dbDisconnect(failed_con, shutdown = TRUE), add = TRUE)
+  failed_path <- empty_path
+  failed_con <- empty_con
   failed_id <- ledgr_snapshot_create(failed_con, "failed-commit")
   DBI::dbAppendTable(
     failed_con,
@@ -2167,6 +2165,7 @@ testthat::test_that("successful seal flips status and stores hash + sealed_at_ut
   on.exit(DBI::dbDisconnect(con, shutdown = TRUE), add = TRUE)
 
   snapshot_id <- "snapshot_20250101_000000_abcd"
+  ledgr_create_schema(con)
   make_snapshot_with_data_seal(con, snapshot_id)
 
   expected_hash <- ledgr:::ledgr_snapshot_hash(con, snapshot_id, chunk_size = 1)
@@ -2196,6 +2195,7 @@ testthat::test_that("hashing error during seal marks snapshot FAILED with no par
   on.exit(DBI::dbDisconnect(con, shutdown = TRUE), add = TRUE)
 
   snapshot_id <- "snapshot_20250101_000000_abcd"
+  ledgr_create_schema(con)
   make_snapshot_with_data_seal(con, snapshot_id)
 
   ns <- asNamespace("ledgr")
