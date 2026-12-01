@@ -641,7 +641,6 @@ testthat::test_that("Fact preparation preserves canonical bytes, duplicate outco
   ))
 
   local({
-  matrix <- ledgr_test_fact_matrix()
   identity_families <- matrix$families[c(
     "membership",
     "trading_status",
@@ -705,8 +704,9 @@ testthat::test_that("Fact preparation preserves canonical bytes, duplicate outco
     )
     counts
   }
-  expect_identical(observe_counts(20L), observe_counts(200L))
-  expect_identical(observe_counts(20L)[["row_payload"]], 0L)
+  small_counts <- observe_counts(20L)
+  expect_identical(small_counts, observe_counts(200L))
+  expect_identical(small_counts[["row_payload"]], 0L)
   })
 
   local({

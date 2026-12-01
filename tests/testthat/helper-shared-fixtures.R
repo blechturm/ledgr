@@ -690,7 +690,6 @@ ledgr_test_pit_stored <- function(con, run_id) {
 }
 
 make_snapshot_with_data_seal <- function(con, snapshot_id) {
-  ledgr_create_schema(con)
   ledgr_snapshot_create(con, snapshot_id = snapshot_id, meta = list())
 
   instruments <- data.frame(
