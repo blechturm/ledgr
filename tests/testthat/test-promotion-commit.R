@@ -1,43 +1,15 @@
 # Promotion commit.
 # contracts.md#contract-promotion-commit
 #
-# Reference: literal fields, hand arithmetic and preserved recorded expectations.
-# Invariant: identity, round trips and parity with canonical R runs.
-# Negative: contracted refusals and forbidden writes or partial results.
+# Reference: literal durable promotion context, selected parameters and source rows.
+# Invariant: materialization preserves sweep identity and execution economics.
+# Negative: context-write warnings preserve the run; snapshot mismatch refuses.
 #
-# Not tested here: candidate construction (test-promotion-candidate-evidence.R),
-# eligibility (test-promotion-selection-status.R), and fold economics
-# (test-fold-accounting.R).
+# Not tested here: candidate construction (test-promotion-candidate-evidence.R,
+# LTB-1805), eligibility (test-promotion-selection-status.R, LTB-1820),
+# and fold economics (test-fold-accounting.R).
 
-ledgr_sweep_test_bars <- function(n_pulses = 6L) {
-  offsets <- seq_len(n_pulses) - 1L
-  data.frame(
-    ts_utc = as.POSIXct("2020-01-01", tz = "UTC") + 86400 * offsets,
-    instrument_id = "AAA",
-    open = 100 + offsets,
-    high = 101 + offsets,
-    low = 99 + offsets,
-    close = 100 + offsets,
-    volume = 1000,
-    stringsAsFactors = FALSE
-  )
-}
-
-# Direct-fold fixtures take their runtime projection from production
-# on a sealed snapshot of the same bars, never by a test-only matrix builder.
-
-ledgr_sweep_artifact_counts <- function(snapshot) {
-  con <- get_connection(snapshot)
-  tables <- c("runs", "ledger_events", "equity_curve", "run_telemetry")
-  stats::setNames(vapply(tables, function(table) {
-    if (!DBI::dbExistsTable(con, table)) {
-      return(0L)
-    }
-    as.integer(DBI::dbGetQuery(con, sprintf("SELECT COUNT(*) AS n FROM %s", table))$n[[1]])
-  }, integer(1)), tables)
-}
-
-# Durable execution matrix belongs to the heavy protocol.
+# Retains the heavy profile for direct runs and several promoted runs with durable context.
 # ledgr-test-profile: heavy_protocol
 testthat::test_that("promoted runs write and read durable promotion context", {
   ledgr_test_claim("LCL-1812", block = "LTB-1812",
@@ -190,7 +162,7 @@ testthat::test_that("promoted runs write and read durable promotion context", {
   })
 })
 
-# Durable execution matrix belongs to the heavy protocol.
+# Retains the heavy profile for a durable promotion whose context write fails.
 # ledgr-test-profile: heavy_protocol
 testthat::test_that("promotion context write failures warn without rolling back the run", {
   ledgr_test_claim("LCL-1813", block = "LTB-1813",
@@ -216,13 +188,13 @@ testthat::test_that("promotion context write failures warn without rolling back 
   testthat::expect_identical(row$status[[1]], "DONE")
 })
 
-# Durable execution matrix belongs to the heavy protocol.
+# Retains the heavy profile for a feature-dependent sweep and later durable promotion.
 # ledgr-test-profile: heavy_protocol
 testthat::test_that("sweep candidate key supports later durable materialization", {
   ledgr_test_claim("LCL-1857", block = "LTB-1857",
     rule = "contract-promotion-commit", kind = "reference",
     faults = c("drop_hold", "reused_lookup"))
-  snapshot <- ledgr_snapshot_from_df(ledgr_sweep_test_bars(5L))
+  snapshot <- ledgr_snapshot_from_df(ledgr_test_sweep_bars(5L))
   on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
 
   ind <- ledgr_indicator(
@@ -241,9 +213,9 @@ testthat::test_that("sweep candidate key supports later durable materialization"
   exp <- ledgr_experiment(opening = ledgr_opening(cash = 100000), snapshot, strategy, features = list(ind), cost_model = ledgr_cost_zero())
   grid <- ledgr_grid_named(candidate = list(strategy = list(qty = 1, threshold = 102)))
 
-  before_counts <- ledgr_sweep_artifact_counts(snapshot)
+  before_counts <- ledgr_test_sweep_artifact_counts(snapshot)
   results <- ledgr_sweep(exp, grid, seed = 123L)
-  after_sweep_counts <- ledgr_sweep_artifact_counts(snapshot)
+  after_sweep_counts <- ledgr_test_sweep_artifact_counts(snapshot)
   candidate <- ledgr_candidate(results, "candidate")
   key <- ledgr_candidate_reproduction_key(candidate)
 
@@ -272,7 +244,7 @@ testthat::test_that("sweep candidate key supports later durable materialization"
 
   bt <- ledgr_promote(exp, candidate, run_id = "materialized-candidate")
   on.exit(close(bt), add = TRUE)
-  after_promote_counts <- ledgr_sweep_artifact_counts(snapshot)
+  after_promote_counts <- ledgr_test_sweep_artifact_counts(snapshot)
 
   testthat::expect_gt(after_promote_counts[["runs"]], after_sweep_counts[["runs"]])
   testthat::expect_gt(after_promote_counts[["ledger_events"]], after_sweep_counts[["ledger_events"]])
@@ -281,14 +253,14 @@ testthat::test_that("sweep candidate key supports later durable materialization"
   testthat::expect_equal(equity$equity[[nrow(equity)]], results$final_equity[[1]], tolerance = 1e-12)
 })
 
-# Durable execution matrix belongs to the heavy protocol.
+# Retains the heavy profile for durable promotion and same-snapshot validation.
 # ledgr-test-profile: heavy_protocol
 testthat::test_that("ledgr_promote validates same-snapshot provenance when requested", {
   ledgr_test_claim("LCL-1858", block = "LTB-1858",
     rule = "contract-promotion-commit", kind = "reference",
     faults = c("batch_fault", "drop_hold", "fault_before_append"))
-  snapshot <- ledgr_snapshot_from_df(ledgr_sweep_test_bars(2L))
-  other_bars <- ledgr_sweep_test_bars(2L)
+  snapshot <- ledgr_snapshot_from_df(ledgr_test_sweep_bars(2L))
+  other_bars <- ledgr_test_sweep_bars(2L)
   other_bars$open <- other_bars$open + 10
   other_bars$high <- other_bars$high + 10
   other_bars$low <- other_bars$low + 10

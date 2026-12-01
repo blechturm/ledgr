@@ -4,14 +4,14 @@
 # contracts.md#contract-result-fills-and-sweep-restoration
 # contracts.md#contract-result-return-panels
 #
-# Reference: literal fields, hand arithmetic and preserved recorded expectations.
-# Invariant: identity, round trips and parity with canonical R runs.
-# Negative: existing literal refusals and recorded pin conditions
-# (fixtures/sweep-boundaries/PROVENANCE.md), plus forbidden writes or partial results.
+# Reference: saved scalar/JSON fields, retained equity and closed-trade rows.
+# Invariant: reopening and projections preserve identity, order and return values.
+# Negative: recorded storage/retention refusals and malformed return panels
+# (fixtures/sweep-boundaries/PROVENANCE.md).
 #
 # Not tested here: FIFO arithmetic (test-fold-accounting.R), eligibility
-# (test-promotion-selection-status.R), and PBO/DSR formulas (the result
-# validation topic files).
+# (test-promotion-selection-status.R, LTB-1820), and PBO/DSR formulas
+# (test-result-validation-diagnostics.R).
 
 ledgr_sweep_persistence_api_bars <- function(offset = 0) {
   data.frame(
@@ -432,7 +432,7 @@ testthat::test_that("saved sweeps save, list, open, and inspect compact artifact
   )
 })
 
-# Several durable runs or worker dispatch require review.
+# Exercises several saved-sweep validation failures and checks for partial writes.
 # ledgr-test-profile: review
 testthat::test_that("saved sweep validation fails before partial writes", {
   ledgr_test_claim("LCL-1832", block = "LTB-1832",
@@ -469,7 +469,7 @@ testthat::test_that("saved sweep validation fails before partial writes", {
     ledgr_sweep_open(snapshot, "missing"))
 })
 
-# Several durable runs or worker dispatch require review.
+# Checks saved-sweep refusals after raw identity and schema mutations.
 # ledgr-test-profile: review
 testthat::test_that("saved sweep open validates snapshot identity and schema compatibility", {
   ledgr_test_claim("LCL-1833", block = "LTB-1833",
@@ -560,7 +560,7 @@ testthat::test_that("saved sweep open validates snapshot identity and schema com
   })
 })
 
-# Durable execution matrix belongs to the heavy protocol.
+# Retains the heavy profile for retained-series parity with several durable accounting runs.
 # ledgr-test-profile: heavy_protocol
 testthat::test_that("retained series match ordered-event reconstruction on R accounting", {
   ledgr_test_claim("LCL-1834", block = "LTB-1834",
@@ -575,7 +575,7 @@ testthat::test_that("retained series match ordered-event reconstruction on R acc
   }
 })
 
-# Several durable runs or worker dispatch require review.
+# Saves and reopens a seeded sweep with retained series and scalar identity.
 # ledgr-test-profile: review
 testthat::test_that("reopened sweeps round-trip scalar rows, identity, and retained series", {
   ledgr_test_claim("LCL-1835", block = "LTB-1835",
@@ -714,7 +714,7 @@ testthat::test_that("reopened sweeps round-trip scalar rows, identity, and retai
   })
 })
 
-# Several durable runs or worker dispatch require review.
+# Mutates saved-sweep risk evidence and checks that reopening refuses drift.
 # ledgr-test-profile: review
 testthat::test_that("saved sweeps fail closed on provenance risk drift", {
   ledgr_test_claim("LCL-1836", block = "LTB-1836",
@@ -756,7 +756,7 @@ testthat::test_that("saved sweeps fail closed on provenance risk drift", {
     ledgr_sweep_open(snapshot, "schema2_provenance_drift"))
 })
 
-# Several durable runs or worker dispatch require review.
+# Reopens a saved sweep to check base and dplyr row operations.
 # ledgr-test-profile: review
 testthat::test_that("reopened sweeps survive dplyr and base row operations", {
   ledgr_test_claim("LCL-0008", block = "LTB-0008",
@@ -852,7 +852,7 @@ testthat::test_that("reopened sweeps survive dplyr and base row operations", {
   }
 })
 
-# Several durable runs or worker dispatch require review.
+# Inspects saved JSON projections and refuses denormalized identity drift.
 # ledgr-test-profile: review
 testthat::test_that("saved sweep storage projections use canonical JSON and validate denormalized identity", {
   ledgr_test_claim("LCL-1838", block = "LTB-1838",
@@ -983,7 +983,7 @@ testthat::test_that("ledgr_sweep_retention constructs stable retention objects",
   )
 })
 
-# Durable execution matrix belongs to the heavy protocol.
+# Retains the heavy profile for scalar parity between retained and unretained sweeps.
 # ledgr-test-profile: heavy_protocol
 testthat::test_that("completed retention is accepted without changing scalar identity", {
   ledgr_test_claim("LCL-1840", block = "LTB-1840",
@@ -1029,7 +1029,7 @@ testthat::test_that("completed retention is accepted without changing scalar ide
 
 })
 
-# Durable execution matrix belongs to the heavy protocol.
+# Retains the heavy profile for long and wide projections of the cached retained sweep.
 # ledgr-test-profile: heavy_protocol
 testthat::test_that("completed retention exposes long and wide return series", {
   ledgr_test_claim("LCL-1841", block = "LTB-1841",
@@ -1102,7 +1102,6 @@ testthat::test_that("completed retention exposes long and wide return series", {
   testthat::expect_identical(names(projected_frame), c("b", "a"))
   testthat::expect_equal(projected_frame$b, only_b$period_return[-1L], tolerance = 1e-12)
 
-  # vacuous for the compiled kernel (both runs use the R lot kernel).
 })
 
 testthat::test_that("ledgr_return_panel constructs source-neutral return evidence", {
@@ -1183,7 +1182,7 @@ testthat::test_that("ledgr_return_panel fails loudly on malformed input", {
     ledgr_pbo(panel, S = 4L))
 })
 
-# Durable execution matrix belongs to the heavy protocol.
+# Retains the heavy profile for return-only and closed-trade retention sweeps.
 # ledgr-test-profile: heavy_protocol
 testthat::test_that("closed-trade retention exposes deterministic minimal trade evidence", {
   ledgr_test_claim("LCL-1844", block = "LTB-1844",
@@ -1258,7 +1257,7 @@ testthat::test_that("closed-trade retention exposes deterministic minimal trade 
   )
 })
 
-# Durable execution matrix belongs to the heavy protocol.
+# Retains the heavy profile for unretained, failed-candidate and trade-only sweeps.
 # ledgr-test-profile: heavy_protocol
 testthat::test_that("retained return accessors fail loudly for unretained, missing, and failed candidates", {
   ledgr_test_claim("LCL-1845", block = "LTB-1845",
@@ -1309,7 +1308,7 @@ testthat::test_that("retained return accessors fail loudly for unretained, missi
   testthat::expect_identical(panel$excluded_candidate_ids, "bad")
 })
 
-# Durable execution matrix belongs to the heavy protocol.
+# Retains the heavy profile for a retained sweep with a deliberately ragged return grid.
 # ledgr-test-profile: heavy_protocol
 testthat::test_that("retained-return panels fail closed for ragged complete grids", {
   ledgr_test_claim("LCL-1846", block = "LTB-1846",
@@ -1345,7 +1344,7 @@ testthat::test_that("retained-return panels fail closed for ragged complete grid
   testthat::expect_true(is.na(permissive[nrow(permissive), "b"]))
 })
 
-# Several durable runs or worker dispatch require review.
+# Builds a retained sweep for the optional xts projection.
 # ledgr-test-profile: review
 testthat::test_that("xts retained-return projection labels external evidence when available", {
   ledgr_test_claim("LCL-1847", block = "LTB-1847",
@@ -1373,7 +1372,7 @@ testthat::test_that("xts retained-return projection labels external evidence whe
   testthat::expect_identical(attr(projected_xts, "ledgr_return_panel")$candidate_ids, c("b", "a"))
 })
 
-# Several durable runs or worker dispatch require review.
+# Review profile inspects optional-adapter package metadata without executing a sweep.
 # ledgr-test-profile: review
 testthat::test_that("return projection adapters remain optional and out of imports", {
   ledgr_test_claim("LCL-1848", block = "LTB-1848",
@@ -1397,7 +1396,7 @@ testthat::test_that("return projection adapters remain optional and out of impor
   testthat::expect_false(any(grepl("^import(From)?\\((xts|pbo|quantstrat)([,)]|$)", namespace)))
 })
 
-# Durable execution matrix belongs to the heavy protocol.
+# Retains the heavy profile for final-bar retained returns beside a failed candidate.
 # ledgr-test-profile: heavy_protocol
 testthat::test_that("retained returns keep final equity row with final-bar no-fill warning", {
   ledgr_test_claim("LCL-1849", block = "LTB-1849",
@@ -1432,7 +1431,7 @@ testthat::test_that("retained returns keep final equity row with final-bar no-fi
     class = "ledgr_sweep_returns_candidate_not_completed")
 })
 
-# Durable execution matrix belongs to the heavy protocol.
+# Retains the heavy profile for a four-candidate retained sweep with reserved labels.
 # ledgr-test-profile: heavy_protocol
 testthat::test_that("wide return projections reversibly escape reserved candidate ids", {
   ledgr_test_claim("LCL-1850", block = "LTB-1850",

@@ -1,12 +1,11 @@
 # Execution window start.
 # contracts.md#contract-execution-window-start
 #
-# Reference: literal fields, hand arithmetic and preserved recorded expectations.
-# Invariant: identity, round trips and parity with canonical R runs.
-# Negative: contracted refusals and forbidden writes or partial results.
+# Reference: literal scoring/execution boundaries and derived fold windows.
+# Negative: insufficient pulse coverage and out-of-snapshot windows.
 #
-# Not tested here: calendar and carried state (test-execution-walk-forward-folds.R),
-# and causal preparation and scoring parity (test-fold-preparation.R).
+# Not tested here: fold construction (test-execution-walk-forward-folds.R,
+# LTB-1862) and causal preparation (test-fold-preparation.R).
 
 ledgr_wf_test_bars <- function() {
   dates <- as.POSIXct("2020-01-01", tz = "UTC") + 86400 * 0:9
@@ -30,7 +29,7 @@ ledgr_wf_strategy <- function(ctx, params) {
   targets
 }
 
-# Durable execution matrix belongs to the heavy protocol.
+# Retains the heavy profile for sealed-snapshot window coverage and boundary refusals.
 # ledgr-test-profile: heavy_protocol
 testthat::test_that("experiment windows validate pulse coverage and derive fold windows", {
   ledgr_test_claim("LCL-1864", block = "LTB-1864",

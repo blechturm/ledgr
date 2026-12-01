@@ -2,10 +2,10 @@
 # contracts.md#contract-execution-walk-forward-folds
 # contracts.md#contract-result-standard-metrics
 #
-# Reference: literal fields, hand arithmetic and preserved recorded expectations.
-# Invariant: identity, round trips and parity with canonical R runs.
-# Negative: existing literal refusals and recorded pin conditions
-# (fixtures/sweep-boundaries/PROVENANCE.md), plus forbidden writes or partial results.
+# Reference: literal fold boundaries, identities, statuses and stored score windows.
+# Invariant: read-only reopening preserves durable session row counts.
+# Negative: recorded boundary/selection refusals and terminal cleanup failures
+# (fixtures/sweep-boundaries/PROVENANCE.md).
 #
 # Not tested here: causal history across windows (test-fold-context.R),
 # fold economics (test-fold-accounting.R), and selection eligibility
@@ -505,7 +505,7 @@ testthat::test_that("walk-forward experiment hash excludes separately carried id
   testthat::expect_false(identical(base_hash, ledgr:::ledgr_walk_forward_experiment_hash(cfg_base_changed)))
 })
 
-# Several durable runs or worker dispatch require review.
+# Executes training sweeps and durable test runs across two folds.
 # ledgr-test-profile: review
 testthat::test_that("walk-forward orchestrates train sweeps, selected test runs, and persisted happy-path rows", {
   ledgr_test_claim("LCL-1869", block = "LTB-1869",
@@ -659,7 +659,7 @@ testthat::test_that("walk-forward orchestrates train sweeps, selected test runs,
   testthat::expect_identical(test_score$execution_seed[[1]], expected_test_seed)
 })
 
-# Durable execution matrix belongs to the heavy protocol.
+# Retains the heavy profile for daily and irregular-cadence walk-forward metric evidence.
 # ledgr-test-profile: heavy_protocol
 testthat::test_that("walk-forward exposes cadence warnings through existing metric boundaries", {
   ledgr_test_claim("LCL-1870", block = "LTB-1870",
@@ -721,7 +721,7 @@ testthat::test_that("walk-forward exposes cadence warnings through existing metr
   testthat::expect_true(nrow(wf$degradation) > 0L)
 })
 
-# Several durable runs or worker dispatch require review.
+# Builds durable test runs under the flat opening-state policy.
 # ledgr-test-profile: review
 testthat::test_that("flat-test state is explicit and marked cold-start distorted", {
   ledgr_test_claim("LCL-1871", block = "LTB-1871",
@@ -758,7 +758,7 @@ testthat::test_that("flat-test state is explicit and marked cold-start distorted
   testthat::expect_match(session$meta_json[[1]], "cold_start_distorted", fixed = TRUE)
 })
 
-# Several durable runs or worker dispatch require review.
+# Runs training candidates and selected durable test windows with candidate failure.
 # ledgr-test-profile: review
 testthat::test_that("walk-forward preserves failed train candidate score rows while selecting survivors", {
   ledgr_test_claim("LCL-1872", block = "LTB-1872",
@@ -795,7 +795,7 @@ testthat::test_that("walk-forward preserves failed train candidate score rows wh
   testthat::expect_identical(wf$selected$candidate_id[[1]], "trade")
 })
 
-# Several durable runs or worker dispatch require review.
+# Persists the failed no-selection session and its training evidence.
 # ledgr-test-profile: review
 testthat::test_that("walk-forward persists no-selection failure evidence", {
   ledgr_test_claim("LCL-1873", block = "LTB-1873",
@@ -833,7 +833,7 @@ testthat::test_that("walk-forward persists no-selection failure evidence", {
   testthat::expect_true("ledgr_strategy_error" %in% scores$error_class)
 })
 
-# Several durable runs or worker dispatch require review.
+# Builds a failing durable test run and inspects its session and training rows.
 # ledgr-test-profile: review
 testthat::test_that("walk-forward test-run failure preserves train rows and fails the session", {
   ledgr_test_claim("LCL-1874", block = "LTB-1874",
@@ -872,7 +872,7 @@ testthat::test_that("walk-forward test-run failure preserves train rows and fail
   testthat::expect_true(all(scores$status == "DONE"))
 })
 
-# Several durable runs or worker dispatch require review.
+# Builds a durable fold before injecting an interruption and close failure.
 # ledgr-test-profile: review
 testthat::test_that("terminal cleanup closes test handles without masking the terminal error", {
   ledgr_test_claim("LCL-0070", block = "LTB-0070",
@@ -909,7 +909,7 @@ testthat::test_that("terminal cleanup closes test handles without masking the te
   testthat::expect_true(closed_states[[1L]]$closed)
 })
 
-# Durable execution matrix belongs to the heavy protocol.
+# Retains the heavy profile for completed and interrupted durable sessions and raw row inspection.
 # ledgr-test-profile: heavy_protocol
 testthat::test_that("walk-forward inspection helpers reopen completed and partial sessions read-only", {
   ledgr_test_claim("LCL-1876", block = "LTB-1876",
@@ -1016,7 +1016,19 @@ testthat::test_that("walk-forward inspection helpers reopen completed and partia
   )
   testthat::expect_s3_class(err, "interrupt")
   opened <- ledgr:::ledgr_run_store_open(partial_fx$snapshot$db_path)
-  partial_id <- DBI::dbGetQuery(opened$con, "SELECT session_id FROM walk_forward_sessions")$session_id[[1]]
+  partial_session <- DBI::dbGetQuery(opened$con, "SELECT session_id, meta_json FROM walk_forward_sessions")
+  partial_id <- partial_session$session_id[[1]]
+  partial_folds <- DBI::dbGetQuery(opened$con,
+    "SELECT fold_seq, status FROM walk_forward_folds WHERE session_id = ? ORDER BY fold_seq",
+    params = list(partial_id))
+  partial_score_windows <- DBI::dbGetQuery(opened$con,
+    'SELECT DISTINCT fold_seq, "window" FROM walk_forward_scores WHERE session_id = ? ORDER BY fold_seq, "window"',
+    params = list(partial_id))
+  testthat::expect_match(partial_session$meta_json[[1]], '"status":"PARTIAL"', fixed = TRUE)
+  testthat::expect_equal(nrow(partial_folds), 1L)
+  testthat::expect_identical(partial_folds$status[[1]], "DONE")
+  testthat::expect_identical(unique(partial_score_windows$fold_seq), 1L)
+  testthat::expect_true(all(c("train", "test") %in% partial_score_windows$window))
   ledgr:::ledgr_run_store_close(opened)
   partial_reopened <- ledgr_walk_forward_open(partial_fx$snapshot, partial_id)
   testthat::expect_identical(partial_reopened$status, "PARTIAL")

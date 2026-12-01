@@ -1,23 +1,13 @@
 # Execution event staging.
 # contracts.md#contract-execution-event-staging
 #
-# Reference: literal fields, hand arithmetic and preserved recorded expectations.
-# Invariant: identity, round trips and parity with canonical R runs.
-# Negative: contracted refusals and forbidden writes or partial results.
+# Reference: worker setup actions and literal candidate/status ordering.
+# Invariant: sequential/worker parity and unchanged durable artifact counts.
+# Negative: backend, package and RNG refusals; discard-all interruption.
 #
-# Not tested here: fold publication (test-fold-carrier.R), pulse seeds
-# (test-fold-pulse-seeds.R), and committed-run storage (test-persistence-*.R).
-
-ledgr_parallel_sweep_artifact_counts <- function(snapshot) {
-  con <- get_connection(snapshot)
-  tables <- c("runs", "ledger_events", "equity_curve", "run_telemetry")
-  stats::setNames(vapply(tables, function(table) {
-    if (!DBI::dbExistsTable(con, table)) {
-      return(0L)
-    }
-    as.integer(DBI::dbGetQuery(con, sprintf("SELECT COUNT(*) AS n FROM %s", table))$n[[1]])
-  }, integer(1)), tables)
-}
+# Not tested here: fold publication (test-fold-publication.R, LTB-0715),
+# pulse seeds (test-fold-pulse-seeds.R, LTB-0600), and fresh-connection
+# durability (test-persistence-connections.R).
 
 ledgr_parallel_sweep_comparable <- function(x) {
   volatile <- c(
@@ -57,35 +47,7 @@ ledgr_skip_parallel_sweep_under_covr <- function() {
   )
 }
 
-ledgr_sweep_test_bars <- function(n_pulses = 6L) {
-  offsets <- seq_len(n_pulses) - 1L
-  data.frame(
-    ts_utc = as.POSIXct("2020-01-01", tz = "UTC") + 86400 * offsets,
-    instrument_id = "AAA",
-    open = 100 + offsets,
-    high = 101 + offsets,
-    low = 99 + offsets,
-    close = 100 + offsets,
-    volume = 1000,
-    stringsAsFactors = FALSE
-  )
-}
-
-# Direct-fold fixtures take their runtime projection from production
-# on a sealed snapshot of the same bars, never by a test-only matrix builder.
-
-ledgr_sweep_artifact_counts <- function(snapshot) {
-  con <- get_connection(snapshot)
-  tables <- c("runs", "ledger_events", "equity_curve", "run_telemetry")
-  stats::setNames(vapply(tables, function(table) {
-    if (!DBI::dbExistsTable(con, table)) {
-      return(0L)
-    }
-    as.integer(DBI::dbGetQuery(con, sprintf("SELECT COUNT(*) AS n FROM %s", table))$n[[1]])
-  }, integer(1)), tables)
-}
-
-# Several durable runs or worker dispatch require review.
+# Review profile covers the optional parallel-backend setup refusal.
 # ledgr-test-profile: review
 testthat::test_that("workers > 1 without mirai fails loudly and actionably", {
   ledgr_test_claim("LCL-1807", block = "LTB-1807",
@@ -118,7 +80,7 @@ testthat::test_that("workers > 1 without mirai fails loudly and actionably", {
   testthat::expect_identical(plan$actions, "sequential")
 })
 
-# Several durable runs or worker dispatch require review.
+# Review profile covers dry-run worker package setup and the missing-package refusal.
 # ledgr-test-profile: review
 testthat::test_that("worker setup dry runs report setup actions and missing packages", {
   ledgr_test_claim("LCL-1808", block = "LTB-1808",
@@ -169,10 +131,10 @@ testthat::test_that("worker setup dry runs report setup actions and missing pack
   })
 })
 
-# Several durable runs or worker dispatch require review.
+# Starts two and three workers to compare their rows with sequential execution.
 # ledgr-test-profile: review
 testthat::test_that("parallel sweep constructs opening lots identically to sequential", {
-  ledgr_test_claim("LCL-1824", block = "LTB-0025",
+  ledgr_test_claim("LCL-0021", block = "LTB-0025",
     rule = "contract-execution-event-staging", kind = "reference",
     faults = c("batch_fault", "control_simple_unrelated_error", "control_unrelated", "cost_columns_short", "fault_before_append", "simple_close_sign", "sizing_skip_recorded", "targets_wrong_refusal", "worker_capacity_lowered", "zv_valued_prefix_reported"))
   testthat::skip_if_not_installed("mirai")
@@ -233,7 +195,7 @@ testthat::test_that("parallel sweep constructs opening lots identically to seque
   }
 })
 
-# Several durable runs or worker dispatch require review.
+# Starts two workers to check warning and failed-candidate association.
 # ledgr-test-profile: review
 testthat::test_that("parallel sweep preserves warning and failure row association", {
   ledgr_test_claim("LCL-1825", block = "LTB-1825",
@@ -279,7 +241,7 @@ testthat::test_that("parallel sweep preserves warning and failure row associatio
   testthat::expect_match(out$error_msg[[3]], "boom-bad", fixed = TRUE)
 })
 
-# Several durable runs or worker dispatch require review.
+# Starts two workers while checking that durable artifact counts stay unchanged.
 # ledgr-test-profile: review
 testthat::test_that("parallel sweep workers do not write persistent artifacts", {
   ledgr_test_claim("LCL-1826", block = "LTB-1826",
@@ -298,15 +260,15 @@ testthat::test_that("parallel sweep workers do not write persistent artifacts", 
   exp <- ledgr_experiment(opening = ledgr_opening(cash = 100000), snapshot, strategy, cost_model = ledgr_cost_zero())
   grid <- ledgr_grid_named(a = list(strategy = list(qty = 1)), b = list(strategy = list(qty = 2)))
 
-  before <- ledgr_parallel_sweep_artifact_counts(snapshot)
+  before <- ledgr_test_sweep_artifact_counts(snapshot)
   out <- ledgr_sweep(exp, grid, seed = 123L, workers = 2L)
-  after <- ledgr_parallel_sweep_artifact_counts(snapshot)
+  after <- ledgr_test_sweep_artifact_counts(snapshot)
 
   testthat::expect_identical(out$status, c("DONE", "DONE"))
   testthat::expect_identical(after, before)
 })
 
-# Durable execution matrix belongs to the heavy protocol.
+# Retains the heavy profile for the parallel ambient-RNG admission refusal.
 # ledgr-test-profile: heavy_protocol
 testthat::test_that("parallel sweep rejects ambient RNG strategies", {
   ledgr_test_claim("LCL-1827", block = "LTB-1827",
@@ -369,13 +331,13 @@ testthat::test_that("parallel task interruption discards partial results", {
   testthat::expect_true(stopped)
 })
 
-# Durable execution matrix belongs to the heavy protocol.
+# Retains the heavy profile for a two-candidate sweep and store/telemetry census.
 # ledgr-test-profile: heavy_protocol
 testthat::test_that("ledgr_sweep returns ordered summary rows without store writes", {
   ledgr_test_claim("LCL-1853", block = "LTB-1853",
     rule = "contract-execution-event-staging", kind = "reference",
     faults = c("batch_fault", "control_unrelated", "cost_columns_short", "fault_before_append", "sizing_skip_recorded", "targets_wrong_refusal"))
-  snapshot <- ledgr_snapshot_from_df(ledgr_sweep_test_bars())
+  snapshot <- ledgr_snapshot_from_df(ledgr_test_sweep_bars())
   on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
 
   strategy <- function(ctx, params) {
@@ -386,10 +348,10 @@ testthat::test_that("ledgr_sweep returns ordered summary rows without store writ
   exp <- ledgr_experiment(opening = ledgr_opening(cash = 100000), snapshot, strategy, cost_model = ledgr_cost_zero())
   grid <- ledgr_grid_named(a = list(strategy = list(qty = 1)), b = list(strategy = list(qty = 2)))
 
-  before_counts <- ledgr_sweep_artifact_counts(snapshot)
+  before_counts <- ledgr_test_sweep_artifact_counts(snapshot)
   before_telemetry <- ls(ledgr:::.ledgr_telemetry_registry, all.names = TRUE)
   out <- ledgr_sweep(exp, grid, seed = 123L)
-  after_counts <- ledgr_sweep_artifact_counts(snapshot)
+  after_counts <- ledgr_test_sweep_artifact_counts(snapshot)
   after_telemetry <- ls(ledgr:::.ledgr_telemetry_registry, all.names = TRUE)
 
   testthat::expect_s3_class(out, "ledgr_sweep_results")

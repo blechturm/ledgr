@@ -662,3 +662,29 @@ ledgr_test_fixtures$sweep_three <- list(snapshot_id = "sweep_three", bars = func
     instrument_id = "AAA", open = 100:102, high = 101:103, low = 99:101,
     close = 100:102, volume = 1000, stringsAsFactors = FALSE)
 })
+
+# The rising daily sweep input is shared without changing its bar count or values.
+ledgr_test_sweep_bars <- function(n_pulses = 6L) {
+  offsets <- seq_len(n_pulses) - 1L
+  data.frame(
+    ts_utc = as.POSIXct("2020-01-01", tz = "UTC") + 86400 * offsets,
+    instrument_id = "AAA",
+    open = 100 + offsets,
+    high = 101 + offsets,
+    low = 99 + offsets,
+    close = 100 + offsets,
+    volume = 1000,
+    stringsAsFactors = FALSE
+  )
+}
+
+ledgr_test_sweep_artifact_counts <- function(snapshot) {
+  con <- ledgr:::get_connection(snapshot)
+  tables <- c("runs", "ledger_events", "equity_curve", "run_telemetry")
+  stats::setNames(vapply(tables, function(table) {
+    if (!DBI::dbExistsTable(con, table)) {
+      return(0L)
+    }
+    as.integer(DBI::dbGetQuery(con, sprintf("SELECT COUNT(*) AS n FROM %s", table))$n[[1]])
+  }, integer(1)), tables)
+}
