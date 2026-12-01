@@ -27,9 +27,12 @@
 # independently frozen baseline rows. Refusal extensions use the recorded pin
 # conditions in this topic's fixtures directory.
 #
-# Not tested here: execution admission (test-fold-entry.R), shared accounting
-# (test-fold-accounting.R), and other terminal policies (test-fold-finalisation.R).
+# Not tested here: fact-field sealing (test-snapshot-point-in-time-facts.R,
+# "corporate-action facts validate each sealed field"), shared FIFO arithmetic
+# (test-fold-accounting.R, LTB-0571), and walk-forward orchestration
+# (test-execution-walk-forward-folds.R, LTB-1876).
 
+# The pin uses ten consecutive daily sessions, starting on New Year's Day.
 ca_day <- function(k) as.Date("2020-01-01") + k - 1L
 ca_at <- function(k, time = "16:00:00") as.POSIXct(paste(ca_day(k), time), tz = "UTC")
 ca_iso <- function(k) format(ca_at(k), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
@@ -415,7 +418,7 @@ testthat::test_that("halving every bar after a cutoff changes no decision, fill,
 
 # Independent oracles for inputs and result surfaces without a pin record.
 
-ldg3091_two_pending_fixture <- function() {
+two_pending_dividends_fixture <- function() {
   days <- as.Date("2021-01-04") + c(0:4, 7:9)
   utc <- function(d) as.POSIXct(paste(d, "21:00:00"), tz = "UTC")
   k <- seq_along(days)
@@ -432,7 +435,7 @@ ldg3091_two_pending_fixture <- function() {
   actions <- data.frame( fact_id = c("div-aaa", "div-bbb"), subtype = "ordinary_cash_dividend",
     parent_instrument_id = c("AAA", "BBB"), entitlement_time = utc(days[[4]]), effective_time = utc(days[[4]]),
     knowledge_time = utc(days[[7]]) - 6.5 * 3600, complete = TRUE, provenance_tier = "snapshot_bound",
-    gross_cash_per_parent_unit = 0.5, gross_cash_validated = TRUE, source = "ldg3091", stringsAsFactors = FALSE )
+    gross_cash_per_parent_unit = 0.5, gross_cash_validated = TRUE, source = "pending-dividends", stringsAsFactors = FALSE )
   facts <- ledgr_facts( ledgr_facts_equity_corporate_actions(actions),
     ledgr_facts_sessions(sessions, venue_id = "V", knowledge = "assume_effective"), ledgr_facts_membership_snapshots(
       membership, universe_id = "u", complete = TRUE, knowledge = "assume_effective" ) )
@@ -630,19 +633,19 @@ corporate_action_result_fixture <- function(with_facts) {
     cost_model = ledgr_cost_zero() )
   list( snapshot = snapshot, bt = ledgr_run(exp, run_id = if (with_facts) "facts-none" else "bars-only") ) }
 
-ledgr_ws59_dust_values <- function() {
+fractional_dust_values <- function() {
   buy <- 0.89101464257119367
   sell <- 0.89101464257119356
   list(buy = buy, sell = sell, residue = buy - sell) }
-ledgr_ws59_dust_bars <- function(n = 5L) {
+fractional_dust_bars <- function(n = 5L) {
   data.frame( ts_utc = as.POSIXct("2020-01-01", tz = "UTC") + 86400 * (seq_len(n) - 1L), instrument_id = "AAA",
     open = 100, high = 101, low = 99, close = 100, volume = 1000, stringsAsFactors = FALSE ) }
-ledgr_ws59_dust_strategy <- function(ctx, params) {
+fractional_dust_strategy <- function(ctx, params) {
   c(AAA = if (ctx$position[["AAA"]] > 0) params$residue else 0) }
-ledgr_ws59_dust_experiment <- function(snapshot, values) {
-  ledgr_experiment( snapshot, ledgr_ws59_dust_strategy, opening = ledgr_opening( cash = 1000,
+fractional_dust_experiment <- function(snapshot, values) {
+  ledgr_experiment( snapshot, fractional_dust_strategy, opening = ledgr_opening( cash = 1000,
       positions = c(AAA = values$buy), cost_basis = c(AAA = 100) ), cost_model = ledgr_cost_zero() ) }
-ledgr_ws59_multi_lot_strategy <- function(ctx, params) {
+fractional_multi_lot_strategy <- function(ctx, params) {
   index <- match("AAA", ctx$universe)
   if (!is.na(index) && !isTRUE(ctx$buyable[[index]])) {
     return(c(AAA = 0)) }
@@ -652,34 +655,34 @@ ledgr_ws59_multi_lot_strategy <- function(ctx, params) {
   } else {
     params$target }
   c(AAA = target) }
-ledgr_ws59_multi_lot_cases <- function() {
+fractional_multi_lot_cases <- function() {
   list( empty_book = list( opening = 0.4451863695518114, addition = 0.53617929794592789,
       target = 3 * .Machine$double.eps / 2, held = FALSE ), live_book = list( opening = 1.376142555938568,
       addition = 2.4004326858976857, target = 2 * .Machine$double.eps, held = TRUE ) ) }
-ledgr_ws59_multi_lot_experiment <- function(snapshot, case) {
-  ledgr_experiment( snapshot, ledgr_ws59_multi_lot_strategy, opening = ledgr_opening( cash = 1000,
+fractional_multi_lot_experiment <- function(snapshot, case) {
+  ledgr_experiment( snapshot, fractional_multi_lot_strategy, opening = ledgr_opening( cash = 1000,
       positions = c(AAA = case$opening), cost_basis = c(AAA = 100) ), cost_model = ledgr_cost_zero() ) }
-ledgr_ws59_partial_close_strategy <- function(ctx, params) {
+fractional_partial_close_strategy <- function(ctx, params) {
   pulse <- match(as.Date(substr(ctx$ts_utc, 1L, 10L)), params$dates)
   c(AAA = params$targets[[pulse]]) }
 
-ws45_sessions <- function(dates = as.Date("2021-01-04") + 0:4) {
+dated_action_sessions <- function(dates = as.Date("2021-01-04") + 0:4) {
   ledgr_facts_sessions( data.frame( session_date = dates, status = "open", session_open = "09:30:00",
       session_close = "16:00:00", knowledge_time = as.POSIXct("2020-12-31", tz = "UTC"), stringsAsFactors = FALSE ),
     venue_id = "XNYS", timezone = "America/New_York" ) }
 
-ws45_utc <- function(x) as.POSIXct(x, tz = "UTC")
+dated_action_utc <- function(x) as.POSIXct(x, tz = "UTC")
 
-ws45_action <- function(...) {
+dated_action_action <- function(...) {
   base <- data.frame( fact_id = "ca-1", subtype = "ordinary_cash_dividend", parent_instrument_id = "AAA",
     complete = TRUE, provenance_tier = "snapshot_bound", gross_cash_per_parent_unit = 1, gross_cash_validated = TRUE,
-    source = "ws45", stringsAsFactors = FALSE )
+    source = "dated-action", stringsAsFactors = FALSE )
   extra <- list(...)
   for (name in names(extra)) base[[name]] <- extra[[name]]
   base }
 
-ws45_action_row <- function(bundle) {
-  ledgr:::ledgr_facts_family(bundle, "equity_corporate_actions")[[1L]]$rows }
+dated_action_action_row <- function(facts) {
+  ledgr:::ledgr_facts_family(facts, "equity_corporate_actions")[[1L]]$rows }
 
 pit_consistency_days <- function() as.Date("2021-01-04") + c(0:4, 7:11, 14:18)
 
@@ -706,7 +709,7 @@ pit_consistency_ca <- function(subtype, parent, entitlement, effective) {
     recipient_quantity_per_parent_unit = NA_real_, recipient_quantity_validated = FALSE,
     source = "t", stringsAsFactors = FALSE )) }
 
-# Several durable runs or a retained review witness.
+# Runs a multi-fold walk-forward chain carrying two pending dividends.
 # ledgr-test-profile: review
 testthat::test_that("a walk-forward carries two pending dividend postings across a fold boundary", {
   ledgr_test_claim("LCL-0461", block = "LTB-0471", rule = "contract-execution-walk-forward-folds",
@@ -714,7 +717,7 @@ testthat::test_that("a walk-forward carries two pending dividend postings across
       "context_lost_at_growth", "drop_hold", "fault_before_append",
       "post_cash_not_installed", "post_omitted", "targets_wrong_refusal",
       "wrong_origin"))
-  fixture <- ldg3091_two_pending_fixture()
+  fixture <- two_pending_dividends_fixture()
   on.exit(ledgr_snapshot_close(fixture$snapshot), add = TRUE)
   days <- fixture$days
   folds <- ledgr:::ledgr_fold_list( list( ledgr_fold(days[[1L]], days[[2L]], days[[3L]], days[[5L]], fold_seq = 1L),
@@ -745,7 +748,7 @@ testthat::test_that("a walk-forward carries two pending dividend postings across
   testthat::expect_identical( cash$ts_utc, rep(as.numeric(as.POSIXct("2021-01-12 21:00:00", tz = "UTC")), 2L) )
   testthat::expect_identical(cash$entitled_quantity, c(2, 1))
   single <- ledgr:::ledgr_run_window( fixture$exp, params = list(x = 1),
-    window = ledgr:::ledgr_experiment_window(fixture$exp, days[[3L]], days[[8L]]), run_id = "ldg3091-single" )
+    window = ledgr:::ledgr_experiment_window(fixture$exp, days[[3L]], days[[8L]]), run_id = "pending-dividends-single" )
   on.exit(close(single), add = TRUE)
   testthat::expect_identical(cash, dividends(single))
   equity <- as.data.frame(ledgr_results(chain$test_runs[[2L]], "equity"))
@@ -754,7 +757,7 @@ testthat::test_that("a walk-forward carries two pending dividend postings across
     utils::tail(as.data.frame(ledgr_results(single, "equity"))$equity, nrow(equity)) )
 })
 
-# Several durable runs or a retained review witness.
+# Seals and runs assumed, fixed-basket and evidenced knowledge arms for public disclosure.
 # ledgr-test-profile: review
 testthat::test_that("assumed corporate-action knowledge is disclosed by public results", {
   ledgr_test_claim("LCL-0472", block = "LTB-0482", rule = "contract-snapshot-point-in-time-facts",
@@ -790,7 +793,11 @@ testthat::test_that("assumed corporate-action knowledge is disclosed by public r
   testthat::expect_identical(evidenced_run$sealed, c("evidenced", "evidenced"))
   testthat::expect_length(evidenced_run$summary$assumption_backed_families, 0L)
   testthat::expect_false(any(grepl("assumption-backed facts", evidenced_run$printed, fixed = TRUE)))
-  local({
+})
+
+testthat::test_that("filled corporate-action knowledge records assumed provenance", {
+  ledgr_test_claim("LCL-0444", block = "LTB-0454", rule = "contract-snapshot-point-in-time-facts",
+    kind = "reference")
   supplied_at <- as.POSIXct("2021-01-11 21:00:00", tz = "UTC")
   mixed <- ledgr_facts_equity_corporate_actions(
     assumed_knowledge_rows(as.POSIXct(c(NA, supplied_at), origin = "1970-01-01", tz = "UTC")) )
@@ -819,10 +826,9 @@ testthat::test_that("assumed corporate-action knowledge is disclosed by public r
     identical(ledgr:::ledgr_json_read_nested(json)$knowledge, "evidenced")
   }, logical(1))))
   testthat::expect_null(evidenced$metadata$knowledge)
-  })
 })
 
-# Several durable runs or a retained review witness.
+# Runs the acquisition with and without the physical recipient axis.
 # ledgr-test-profile: review
 testthat::test_that("physical recipient closure does not leak before settlement", {
   ledgr_test_claim("LCL-0053", block = "LTB-0056", rule = "contract-result-corporate-actions",
@@ -959,13 +965,9 @@ testthat::test_that("cash plan fixes entitlement and posts before use", {
       straddling_times ), c(1, 3, 7) )
 })
 
-# Several durable runs or a retained review witness.
-# ledgr-test-profile: review
 testthat::test_that("a resumed plan binds past entitlements like the fresh fold", {
-  ledgr_test_claim("LCL-1258", block = "LTB-0217", rule = "contract-result-corporate-actions",
-    kind = "reference", faults = c("batch_fault", "captured_row_dropped", "captured_row_duplicated",
-      "disposition_skipped", "drop_hold", "fault_before_append",
-      "targets_wrong_refusal"))
+  ledgr_test_claim("LCL-1263", block = "LTB-0217", rule = "contract-persistence-fold-evidence",
+    kind = "reference")
   day <- as.POSIXct("2021-03-01", tz = "UTC") + 86400 * 0:4
   close <- day + 21 * 3600
   open <- day + 14.5 * 3600
@@ -1011,7 +1013,13 @@ testthat::test_that("a resumed plan binds past entitlements like the fresh fold"
     prepared <- ledgr:::ledgr_prepare_accounting_events(eligible, c("AAA", "BBB"))
     replay <- ledgr:::ledgr_replay_accounting_events(prepared)
     testthat::expect_identical( bound(mixed, 3L), unname(replay$positions[["AAA"]]) ) }
-  local({
+})
+
+# Builds complete, stopped and first-pulse-stopped runs to check report boundaries.
+# ledgr-test-profile: review
+testthat::test_that("composition binds past entitlements at the processed fold boundary", {
+  ledgr_test_claim("LCL-1258", block = "LTB-1265", rule = "contract-result-corporate-actions",
+    kind = "reference", faults = c("batch_fault", "captured_row_dropped", "captured_row_duplicated", "disposition_skipped", "drop_hold", "fault_before_append", "targets_wrong_refusal"))
   value <- corporate_action_composition_run( "spin_off", ledgr_corporate_actions_research(), "composition-boundary" )
   withr::defer(close(value$run))
   withr::defer(ledgr_snapshot_close(value$snapshot))
@@ -1076,10 +1084,9 @@ testthat::test_that("a resumed plan binds past entitlements like the fresh fold"
     first$run$run_id, shifted(first_facts, c(1L, 3L)) )
   testthat::expect_identical(first_report$source_fact_id, "at-1")
   testthat::expect_identical(first_report$entitled_parent_quantity, 2)
-  })
 })
 
-# Several durable runs or a retained review witness.
+# Runs dividend posting under effective-close, next-open and boundary policies.
 # ledgr-test-profile: review
 testthat::test_that("public run posts one gross dividend and reports it", {
   ledgr_test_claim("LCL-0031", block = "LTB-0036", rule = "contract-result-corporate-actions",
@@ -1208,7 +1215,7 @@ testthat::test_that("public run posts one gross dividend and reports it", {
   )
 })
 
-# Several durable runs or a retained review witness.
+# Runs four acquisition subtypes and reads their composition reports.
 # ledgr-test-profile: review
 testthat::test_that("acquisition composition reports four reconciled quantities", {
   ledgr_test_claim("LCL-0041", block = "LTB-0052", rule = "contract-result-corporate-actions",
@@ -1258,7 +1265,7 @@ testthat::test_that("acquisition composition reports four reconciled quantities"
     ledgr_snapshot_close(value$snapshot) }
 })
 
-# Several durable runs or a retained review witness.
+# Runs unsupported quantities and injected identity failures against durable stores.
 # ledgr-test-profile: review
 testthat::test_that("quantity refusal and transaction identity fail closed", {
   ledgr_test_claim("LCL-0042", block = "LTB-0053", rule = "contract-result-corporate-actions",
@@ -1354,7 +1361,7 @@ testthat::test_that("DISPOSITION is prepared, constrained and replays through FI
   testthat::expect_error(DBI::dbAppendTable(con, "ledger_events", unknown))
 })
 
-# Several durable runs or a retained review witness.
+# Runs terminal disposition policies and checks refused stores for mutation.
 # ledgr-test-profile: review
 testthat::test_that("terminal mark policy disposes or refuses without mutation", {
   ledgr_test_claim("LCL-0040", block = "LTB-0051", rule = "contract-result-corporate-actions",
@@ -1422,7 +1429,7 @@ testthat::test_that("terminal mark policy disposes or refuses without mutation",
   testthat::expect_identical(as.integer(strict_dispositions$n), 0L)
 })
 
-# Several durable runs or a retained review witness.
+# Runs research and strict policies for held, unheld and unsupported facts on both clocks.
 # ledgr-test-profile: review
 testthat::test_that("a held refused dividend is counted and reads unsupported", {
   ledgr_test_claim("LCL-1259", block = "LTB-0451", rule = "contract-result-corporate-actions",
@@ -1564,13 +1571,11 @@ testthat::test_that("a held refused dividend is counted and reads unsupported", 
   testthat::expect_identical(dense_sweep$stop_reason[[1L]], "terminal_settlement_unsupported") })
 })
 
-# Several durable runs or a retained review witness.
+# Runs and reopens strict refusals on declared-session and bar-native clocks.
 # ledgr-test-profile: review
 testthat::test_that("the strict preset refuses a held refused fact in each mode's existing form", {
   ledgr_test_claim("LCL-1260", block = "LTB-0452", rule = "contract-result-corporate-actions",
-    kind = "negative", faults = c("batch_fault", "clean_rule_ignores_marks", "context_lost_at_growth",
-      "cost_columns_short", "drop_hold", "fault_before_append",
-      "fill_price_ulp", "post_omitted", "targets_wrong_refusal"))
+    kind = "negative", faults = c("batch_fault", "clean_rule_ignores_marks", "context_lost_at_growth", "cost_columns_short", "drop_hold", "fault_before_append", "fill_price_ulp", "targets_wrong_refusal"))
   days <- refused_fact_days()
   rows <- rbind( refused_fact_rows("div_refused", "AAA", days[[7]], reason = "basis_unverified"),
     refused_fact_rows("div_unheld", "BBB", days[[7]], reason = "basis_unverified") )
@@ -1613,7 +1618,11 @@ testthat::test_that("the strict preset refuses a held refused fact in each mode'
   testthat::expect_identical(dense_stopped$instrument_id, "AAA")
   testthat::expect_identical(dense_stopped$reason_code, "corporate_action_quantity_refused")
   testthat::expect_identical(dense_summary$corporate_action_fidelity, "unsupported")
-  local({
+})
+
+testthat::test_that("a cash refusal preserves its typed prefix on reopen and rerun", {
+  ledgr_test_claim("LCL-1267", block = "LTB-0228", rule = "contract-result-corporate-actions",
+    kind = "reference", faults = c("batch_fault", "cost_columns_short", "drop_hold", "fault_before_append", "fill_price_ulp", "post_omitted", "targets_wrong_refusal"))
   days <- pit_consistency_days()
   at <- function(d) as.POSIXct(paste(d, "21:00:00"), tz = "UTC")
   dividend <- pit_consistency_ca("ordinary_cash_dividend", "AAA", at(days[[5]]), at(days[[5]]))
@@ -1646,10 +1655,10 @@ testthat::test_that("the strict preset refuses a held refused fact in each mode'
   testthat::expect_identical(ledgr_corporate_action_summary(reopened)$corporate_action_fidelity, "unsupported")
   close(reopened)
   close(ledgr_run(exp, run_id = "strict_cash"))
-  testthat::expect_identical(pit_consistency_stored(con, "strict_cash"), stored) })
+  testthat::expect_identical(pit_consistency_stored(con, "strict_cash"), stored)
 })
 
-# Several durable runs or a retained review witness.
+# Runs absent, unused and modeled facts and checks live and reopened public output.
 # ledgr-test-profile: review
 testthat::test_that("ordinary results distinguish absent from unused facts", {
   ledgr_test_claim("LCL-0029", block = "LTB-0034", rule = "contract-result-corporate-actions",
@@ -1740,9 +1749,71 @@ testthat::test_that("ordinary results distinguish absent from unused facts", {
     ledgr:::ledgr_corporate_action_headline(list(corporate_action_fidelity = state))
   }, character(1))
   testthat::expect_identical(unname(actual), expected)
+  testthat::expect_true(exists("ledgr_corporate_action_summary", asNamespace("ledgr")))
+  source <- paste(
+    readLines(file.path(ledgr_test_source_root(), "R", "corporate-action-results.R"), warn = FALSE),
+    collapse = "\n"
+  )
+  retired <- paste("Corporate", "actions:")
+  testthat::expect_false(grepl(retired, source, fixed = TRUE))
+  testthat::expect_match(
+    source,
+    "ledgr_corporate_action_summary <- function",
+    fixed = TRUE
+  )
+
+  dates <- as.Date("2020-01-01") + 0:2
+  bars <- ledgr_test_make_bars("AAA", dates)
+  rows <- data.frame(
+    fact_id = "cash_fact",
+    subtype = "ordinary_cash_dividend",
+    parent_instrument_id = "AAA",
+    entitlement_time = as.POSIXct("2020-01-02 00:00:00", tz = "UTC"),
+    effective_time = as.POSIXct("2020-01-02 00:00:00", tz = "UTC"),
+    knowledge_time = as.POSIXct("2020-01-01 00:00:00", tz = "UTC"),
+    complete = TRUE,
+    refusal_reason = NA_character_,
+    provenance_tier = "snapshot_bound",
+    gross_cash_per_parent_unit = 1.25,
+    gross_cash_validated = TRUE,
+    recipient_identity_validated = FALSE,
+    recipient_quantity_validated = FALSE,
+    source = "modeled-headline",
+    stringsAsFactors = FALSE
+  )
+  facts <- ledgr_facts(ledgr_facts_equity_corporate_actions(rows))
+  modeled_snapshot <- ledgr_snapshot_from_df(
+    bars,
+    facts = facts,
+    price_basis = "split_adjusted"
+  )
+  on.exit(ledgr_snapshot_close(modeled_snapshot), add = TRUE)
+  modeled_exp <- ledgr_experiment(
+    modeled_snapshot,
+    function(ctx, params) ctx$hold(),
+    opening = ledgr_opening(
+      cash = 1000,
+      positions = c(AAA = 1),
+      cost_basis = c(AAA = 100)
+    ),
+    cost_model = ledgr_cost_zero()
+  )
+  modeled_run <- ledgr_run(modeled_exp, run_id = "modeled-headline")
+  on.exit(close(modeled_run), add = TRUE)
+  modeled_expected <- expected[[3L]]
+  testthat::expect_true(modeled_expected %in% capture.output(print(modeled_run)))
+  testthat::expect_true(modeled_expected %in% capture.output(summary(modeled_run)))
+  modeled_reopened <- ledgr_run_open(modeled_snapshot, modeled_run$run_id)
+  on.exit(close(modeled_reopened), add = TRUE)
+  testthat::expect_true(
+    modeled_expected %in% capture.output(print(modeled_reopened))
+  )
+  testthat::expect_true(
+    modeled_expected %in% capture.output(summary(modeled_reopened))
+  )
 })
 
-# Several durable runs or a retained review witness.
+# Runs fractional closes, opposing lots and reductions on two clock types.
 # ledgr-test-profile: review
 testthat::test_that("fractional lot dust closes one canonical position", {
   ledgr_test_claim("LCL-0488", block = "LTB-0497", rule = "contract-execution-fills-and-lots",
@@ -1750,12 +1821,12 @@ testthat::test_that("fractional lot dust closes one canonical position", {
       "context_lost_at_growth", "cost_columns_short", "drop_hold",
       "fault_before_append", "fill_price_ulp", "reused_lookup",
       "sizing_skip_recorded", "targets_wrong_refusal", "worker_capacity_lowered"))
-  values <- ledgr_ws59_dust_values()
+  values <- fractional_dust_values()
   testthat::expect_identical(values$residue, .Machine$double.eps / 2)
-  dense <- ledgr_snapshot_from_df( ledgr_ws59_dust_bars(), price_basis = "split_adjusted" )
+  dense <- ledgr_snapshot_from_df( fractional_dust_bars(), price_basis = "split_adjusted" )
   on.exit(ledgr_snapshot_close(dense), add = TRUE)
-  dense_exp <- ledgr_ws59_dust_experiment(dense, values)
-  dense_run <- ledgr_run( dense_exp, params = list(residue = values$residue), run_id = "ws59-dense-dust" )
+  dense_exp <- fractional_dust_experiment(dense, values)
+  dense_run <- ledgr_run( dense_exp, params = list(residue = values$residue), run_id = "fractional-dense-dust" )
   on.exit(close(dense_run), add = TRUE)
   opened <- ledgr_test_open_duckdb(dense_run$db_path)
   on.exit(ledgr_test_close_duckdb(opened$con, opened$drv), add = TRUE)
@@ -1773,10 +1844,10 @@ testthat::test_that("fractional lot dust closes one canonical position", {
   lifetime <- terminal_outcome_lifetime("AAA", 4L)
   availability <- terminal_outcome_snapshot( list(AAA = rep(100, 5)), lifetime = lifetime )
   on.exit(ledgr_snapshot_close(availability), add = TRUE)
-  availability_exp <- terminal_outcome_experiment( availability, strategy = ledgr_ws59_dust_strategy,
+  availability_exp <- terminal_outcome_experiment( availability, strategy = fractional_dust_strategy,
     positions = c(AAA = values$buy) )
   availability_run <- ledgr_run( availability_exp, params = list(residue = values$residue),
-    run_id = "ws59-availability-dust" )
+    run_id = "fractional-availability-dust" )
   on.exit(close(availability_run), add = TRUE)
   tables <- terminal_outcome_tables(availability_run)
   testthat::expect_identical(tables$run$status, "DONE")
@@ -1789,13 +1860,13 @@ testthat::test_that("fractional lot dust closes one canonical position", {
   reopened <- ledgr_run_open(availability, availability_run$run_id)
   on.exit(close(reopened), add = TRUE)
   testthat::expect_identical( ledgr_results(reopened, "ledger")$qty, ledgr_results(availability_run, "ledger")$qty )
-  for (case_name in names(ledgr_ws59_multi_lot_cases())) {
-    case <- ledgr_ws59_multi_lot_cases()[[case_name]]
+  for (case_name in names(fractional_multi_lot_cases())) {
+    case <- fractional_multi_lot_cases()[[case_name]]
     params <- c(case, list(first_date = "2020-01-01"))
-    dense_case <- ledgr_snapshot_from_df( ledgr_ws59_dust_bars(6L), price_basis = "split_adjusted" )
+    dense_case <- ledgr_snapshot_from_df( fractional_dust_bars(6L), price_basis = "split_adjusted" )
     on.exit(ledgr_snapshot_close(dense_case), add = TRUE)
-    dense_case_run <- ledgr_run( ledgr_ws59_multi_lot_experiment(dense_case, case), params = params,
-      run_id = paste0("ws59-dense-", case_name) )
+    dense_case_run <- ledgr_run( fractional_multi_lot_experiment(dense_case, case), params = params,
+      run_id = paste0("fractional-dense-", case_name) )
     on.exit(close(dense_case_run), add = TRUE)
     dense_case_opened <- ledgr_test_open_duckdb(dense_case_run$db_path)
     on.exit( ledgr_test_close_duckdb(dense_case_opened$con, dense_case_opened$drv), add = TRUE )
@@ -1808,22 +1879,22 @@ testthat::test_that("fractional lot dust closes one canonical position", {
     availability_case <- terminal_outcome_snapshot( list(AAA = rep(100, 6)),
       lifetime = terminal_outcome_lifetime("AAA", 5L) )
     on.exit(ledgr_snapshot_close(availability_case), add = TRUE)
-    availability_case_exp <- terminal_outcome_experiment( availability_case, strategy = ledgr_ws59_multi_lot_strategy,
+    availability_case_exp <- terminal_outcome_experiment( availability_case, strategy = fractional_multi_lot_strategy,
       positions = c(AAA = case$opening) )
     availability_case_run <- ledgr_run( availability_case_exp, params = params,
-      run_id = paste0("ws59-availability-", case_name) )
+      run_id = paste0("fractional-availability-", case_name) )
     on.exit(close(availability_case_run), add = TRUE)
     availability_case_tables <- terminal_outcome_tables(availability_case_run)
     testthat::expect_identical( availability_case_tables$run$status, "DONE", info = case_name )
     testthat::expect_identical( any(availability_case_tables$events$event_type == "DISPOSITION"), case$held,
       info = case_name ) }
   local({
-  values <- ledgr_ws59_dust_values()
+  values <- fractional_dust_values()
   state <- ledgr:::ledgr_lot_book(1L)
   first <- ledgr:::ledgr_lot_fill( state, 1L, 1L, values$buy, 100, 0 )
   second <- ledgr:::ledgr_lot_fill( first$book, 1L, -1L, values$sell, 100, 0 )
   position <- second$book$net_by_inst[[1L]]
-  compiled <- ledgr:::ledgr_cpp_spot_fifo_batch( "ws59-compiled-dust", as.integer(c(1, 1)), c("AAA", "AAA"),
+  compiled <- ledgr:::ledgr_cpp_spot_fifo_batch( "fractional-compiled-dust", as.integer(c(1, 1)), c("AAA", "AAA"),
     c("BUY", "SELL"), as.double(c(values$buy, values$sell)), as.double(c(100, 100)), as.double(c(0, 0)),
     as.double(c(1, 2)), 1L, as.double(0), as.double(0), as.double(1000), integer(), double(), double(), as.double(0),
     as.double(0), as.double(0), as.double(0) )
@@ -1842,7 +1913,7 @@ testthat::test_that("fractional lot dust closes one canonical position", {
       100, 0
     )$book }
   expected_partial <- partial_r$net_by_inst[[1L]]
-  partial_all <- ledgr:::ledgr_cpp_spot_fifo_batch( "ws59-compiled-partial-all", rep.int(1L, length(partial_qty)),
+  partial_all <- ledgr:::ledgr_cpp_spot_fifo_batch( "fractional-compiled-partial-all", rep.int(1L, length(partial_qty)),
     rep("AAA", length(partial_qty)), partial_side, partial_qty, rep(100, length(partial_qty)),
     rep(0, length(partial_qty)), as.double(seq_along(partial_qty)), 1L, as.double(0), as.double(0), as.double(1000),
     integer(), double(), double(), as.double(0), as.double(0), as.double(0), as.double(0) )
@@ -1854,7 +1925,7 @@ testthat::test_that("fractional lot dust closes one canonical position", {
     fill <- ledgr_test_next_open_fill(
       desired_qty_delta = ledgr:::ledgr_lot_side(partial_side[[i]]) * partial_qty[[i]],
       next_bar = list(instrument_id = "AAA", ts_utc = as.POSIXct(i, origin = "1970-01-01", tz = "UTC"), open = 100) )
-    partial_batch <- ledgr:::ledgr_run_compiled_spot_fifo_batch( "ws59-compiled-partial-one", fill$fill,
+    partial_batch <- ledgr:::ledgr_run_compiled_spot_fifo_batch( "fractional-compiled-partial-one", fill$fill,
       partial_state, "AAA", i )
     partial_state$positions <- stats::setNames(partial_batch$positions, "AAA")
     partial_state$cash <- partial_batch$cash
@@ -1863,8 +1934,8 @@ testthat::test_that("fractional lot dust closes one canonical position", {
   testthat::expect_identical( partial_state$lot_state$net_by_inst[[1L]], expected_partial )
   testthat::expect_identical( ledgr:::ledgr_lot_book_live(partial_state$lot_state, 1L)$qty,
     ledgr:::ledgr_lot_book_live(partial_r, 1L)$qty )
-  for (case_name in names(ledgr_ws59_multi_lot_cases())) {
-    case <- ledgr_ws59_multi_lot_cases()[[case_name]]
+  for (case_name in names(fractional_multi_lot_cases())) {
+    case <- fractional_multi_lot_cases()[[case_name]]
     side <- c("BUY", "BUY", "SELL")
     qty <- c(case$opening, case$addition, case$opening + case$addition - case$target)
     r_state <- ledgr:::ledgr_lot_book(1L)
@@ -1872,7 +1943,7 @@ testthat::test_that("fractional lot dust closes one canonical position", {
       applied <- ledgr:::ledgr_lot_fill( r_state, 1L, ledgr:::ledgr_lot_side(side[[i]]), qty[[i]], 100, 0 )
       r_state <- applied$book
       r_position <- r_state$net_by_inst[[1L]] }
-    compiled_case <- ledgr:::ledgr_cpp_spot_fifo_batch( paste0("ws59-compiled-", case_name), rep.int(1L, 3L),
+    compiled_case <- ledgr:::ledgr_cpp_spot_fifo_batch( paste0("fractional-compiled-", case_name), rep.int(1L, 3L),
       rep("AAA", 3L), side, qty, rep(100, 3L), rep(0, 3L), as.double(1:3), 1L, as.double(0), as.double(0),
       as.double(1000), integer(), double(), double(), as.double(0), as.double(0), as.double(0), as.double(0) )
     testthat::expect_identical(compiled_case$positions[[1L]], r_position)
@@ -1880,21 +1951,21 @@ testthat::test_that("fractional lot dust closes one canonical position", {
     testthat::expect_identical( ledgr:::ledgr_lot_book_live_count(r_state, 1L) > 0L, case$held, info = case_name )
     testthat::expect_identical( compiled_case$lot_qty, ledgr:::ledgr_lot_book_live(r_state, 1L)$qty, info = case_name
     )
-    public_snapshot <- ledgr_snapshot_from_df( ledgr_ws59_dust_bars(6L), price_basis = "split_adjusted" )
+    public_snapshot <- ledgr_snapshot_from_df( fractional_dust_bars(6L), price_basis = "split_adjusted" )
     on.exit(ledgr_snapshot_close(public_snapshot), add = TRUE)
-    public_exp <- ledgr_ws59_multi_lot_experiment(public_snapshot, case)
+    public_exp <- fractional_multi_lot_experiment(public_snapshot, case)
     public_grid <- ledgr_grid_named( one = list(strategy = c(case, list(first_date = "2020-01-01"))) )
     canonical_sweep <- ledgr_sweep(public_exp, public_grid, seed = 59L)
     compiled_sweep <- ledgr_sweep( public_exp, public_grid, seed = 59L, compiled_accounting_model = "spot_fifo" )
     stable_columns <- setdiff( names(canonical_sweep), c("t_engine", "t_results", "t_fills_extract") )
     testthat::expect_identical( as.data.frame(compiled_sweep)[stable_columns],
       as.data.frame(canonical_sweep)[stable_columns], info = case_name ) }
-  public_partial_snapshot <- ledgr_snapshot_from_df( ledgr_ws59_dust_bars(7L), price_basis = "split_adjusted" )
+  public_partial_snapshot <- ledgr_snapshot_from_df( fractional_dust_bars(7L), price_basis = "split_adjusted" )
   on.exit(ledgr_snapshot_close(public_partial_snapshot), add = TRUE)
-  public_partial_exp <- ledgr_experiment( public_partial_snapshot, ledgr_ws59_partial_close_strategy,
+  public_partial_exp <- ledgr_experiment( public_partial_snapshot, fractional_partial_close_strategy,
     opening = ledgr_opening(cash = 1000), cost_model = ledgr_cost_zero() )
   public_targets <- c(0.1, 0.3, 0.25, 0.15, 0.08, expected_partial, expected_partial)
-  public_grid <- ledgr_grid_named(one = list(strategy = list( dates = as.Date(ledgr_ws59_dust_bars(7L)$ts_utc),
+  public_grid <- ledgr_grid_named(one = list(strategy = list( dates = as.Date(fractional_dust_bars(7L)$ts_utc),
     targets = public_targets )))
   public_r <- ledgr_sweep(public_partial_exp, public_grid, seed = 5901L)
   public_cpp <- ledgr_sweep( public_partial_exp, public_grid, seed = 5901L, compiled_accounting_model = "spot_fifo" )
@@ -1920,7 +1991,7 @@ testthat::test_that("fractional lot dust closes one canonical position", {
   })
 })
 
-# Several durable runs or a retained review witness.
+# Runs and reopens a default-calendar backtest and persists a sweep.
 # ledgr-test-profile: review
 testthat::test_that("omitted metric calendars remain visibly defaulted", {
   ledgr_test_claim("LCL-0490", block = "LTB-0499", rule = "contract-result-standard-metrics",
@@ -1945,7 +2016,7 @@ testthat::test_that("omitted metric calendars remain visibly defaulted", {
   strategy <- function(ctx, params) ctx$hold()
   exp <- ledgr_experiment( snapshot, strategy, opening = ledgr_opening( cash = 1000, positions = c(AAA = 1),
       cost_basis = c(AAA = 100) ), valuation_policy = ledgr_valuation_stale(1), cost_model = ledgr_cost_zero() )
-  run <- ledgr_run(exp, run_id = "ws59-default-calendar")
+  run <- ledgr_run(exp, run_id = "fractional-default-calendar")
   on.exit(close(run), add = TRUE)
   reopened <- ledgr_run_open(snapshot, run$run_id)
   on.exit(close(reopened), add = TRUE)
@@ -1953,7 +2024,7 @@ testthat::test_that("omitted metric calendars remain visibly defaulted", {
   explicit_exp <- ledgr_experiment( snapshot, strategy, opening = ledgr_opening( cash = 1000, positions = c(AAA = 1),
       cost_basis = c(AAA = 100) ), valuation_policy = ledgr_valuation_stale(1),
     metric_context = ledgr_metric_us_equity(), cost_model = ledgr_cost_zero() )
-  explicit_run <- ledgr_run( explicit_exp, run_id = "ws59-explicit-calendar" )
+  explicit_run <- ledgr_run( explicit_exp, run_id = "fractional-explicit-calendar" )
   on.exit(close(explicit_run), add = TRUE)
   default_metrics <- unclass(ledgr_compute_metrics(run))
   explicit_metrics <- unclass(ledgr_compute_metrics(explicit_run))
@@ -1975,11 +2046,11 @@ testthat::test_that("omitted metric calendars remain visibly defaulted", {
   testthat::expect_identical( default_candidate$execution_seed, explicit_candidate$execution_seed )
   testthat::expect_identical( ledgr_candidate_reproduction_key(default_candidate)$metric_context,
     ledgr_candidate_reproduction_key(explicit_candidate)$metric_context )
-  ledgr_sweep_save(default_sweep, snapshot, sweep_id = "ws59-default-sweep")
-  reopened_sweep <- ledgr_sweep_open(snapshot, "ws59-default-sweep")
+  ledgr_sweep_save(default_sweep, snapshot, sweep_id = "fractional-default-sweep")
+  reopened_sweep <- ledgr_sweep_open(snapshot, "fractional-default-sweep")
   testthat::expect_identical( ledgr_metric_context(reopened_sweep)$calendar$label, "US equity daily (default)" )
   candidate <- ledgr_candidate(reopened_sweep, 1L)
-  promoted <- ledgr_promote( exp, candidate, run_id = "ws59-default-promotion" )
+  promoted <- ledgr_promote( exp, candidate, run_id = "fractional-default-promotion" )
   on.exit(close(promoted), add = TRUE)
   testthat::expect_identical( ledgr_metric_context(ledgr_promotion_context(promoted))$calendar$label,
     "US equity daily (default)" )
@@ -1993,53 +2064,53 @@ testthat::test_that("omitted metric calendars remain visibly defaulted", {
   testthat::expect_identical(default_identity$session_id, explicit_identity$session_id)
 })
 
-# Several durable runs or a retained review witness.
+# Seals dated action clocks and runs the dividend through its effective close.
 # ledgr-test-profile: review
 testthat::test_that("one known-when-effective rule follows the entitlement and knowledge clocks", {
   ledgr_test_claim("LCL-0346", block = "LTB-0356", rule = "contract-snapshot-point-in-time-facts",
     kind = "reference", faults = c("batch_fault", "captured_row_dropped", "captured_row_duplicated",
       "context_lost_at_growth", "drop_hold", "fault_before_append",
       "post_omitted", "targets_wrong_refusal"))
-  sessions <- ws45_sessions()
+  sessions <- dated_action_sessions()
   resolve <- function(...) {
-    ws45_action_row(ledgr_facts( sessions, ledgr_facts_equity_corporate_actions(ws45_action(...)) )) }
+    dated_action_action_row(ledgr_facts( sessions, ledgr_facts_equity_corporate_actions(dated_action_action(...)) )) }
   dated <- resolve( entitlement_time = as.Date("2021-01-05"), effective_time = as.Date("2021-01-06") )
-  testthat::expect_identical( as.numeric(dated$knowledge_time), as.numeric(ws45_utc("2021-01-06 14:30:00")) )
-  testthat::expect_identical( as.numeric(dated$effective_time), as.numeric(ws45_utc("2021-01-06 21:00:00")) )
+  testthat::expect_identical( as.numeric(dated$knowledge_time), as.numeric(dated_action_utc("2021-01-06 14:30:00")) )
+  testthat::expect_identical( as.numeric(dated$effective_time), as.numeric(dated_action_utc("2021-01-06 21:00:00")) )
   testthat::expect_identical( ledgr:::ledgr_json_read_nested(dated$civil_time_json)$knowledge_time$civil_date,
     "2021-01-06" )
   entitled <- resolve(entitlement_time = as.Date("2021-01-05"))
-  testthat::expect_identical( as.numeric(entitled$knowledge_time), as.numeric(ws45_utc("2021-01-05 14:30:00")) )
-  supplied <- resolve( effective_time = as.Date("2021-01-06"), knowledge_time = ws45_utc("2021-01-07 12:00:00") )
-  testthat::expect_identical( as.numeric(supplied$knowledge_time), as.numeric(ws45_utc("2021-01-07 12:00:00")) )
+  testthat::expect_identical( as.numeric(entitled$knowledge_time), as.numeric(dated_action_utc("2021-01-05 14:30:00")) )
+  supplied <- resolve( effective_time = as.Date("2021-01-06"), knowledge_time = dated_action_utc("2021-01-07 12:00:00") )
+  testthat::expect_identical( as.numeric(supplied$knowledge_time), as.numeric(dated_action_utc("2021-01-07 12:00:00")) )
   testthat::expect_null( ledgr:::ledgr_json_read_nested(supplied$civil_time_json)$knowledge_time )
-  exact <- resolve( entitlement_time = as.Date("2021-01-05"), effective_time = ws45_utc("2021-01-06 21:00:00") )
-  testthat::expect_identical( as.numeric(exact$knowledge_time), as.numeric(ws45_utc("2021-01-06 21:00:00")) )
-  pulses <- ws45_utc(paste(as.Date("2021-01-04") + 0:4, "21:00:00"))
+  exact <- resolve( entitlement_time = as.Date("2021-01-05"), effective_time = dated_action_utc("2021-01-06 21:00:00") )
+  testthat::expect_identical( as.numeric(exact$knowledge_time), as.numeric(dated_action_utc("2021-01-06 21:00:00")) )
+  pulses <- dated_action_utc(paste(as.Date("2021-01-04") + 0:4, "21:00:00"))
   testthat::expect_identical( ledgr:::ledgr_corporate_action_knowledge_index(dated$knowledge_time, pulses), 3L )
   testthat::expect_true(dated$knowledge_time > pulses[[2L]])
   bars <- data.frame( instrument_id = "AAA", ts_utc = pulses, open = 10, high = 10, low = 10, close = 10, volume = 100
   )
-  membership <- data.frame( effective_from = ws45_utc("2021-01-03"), knowledge_time = ws45_utc("2021-01-03"),
-    source = "ws45" )
+  membership <- data.frame( effective_from = dated_action_utc("2021-01-03"), knowledge_time = dated_action_utc("2021-01-03"),
+    source = "dated-action" )
   membership$members <- I(list("AAA"))
   snapshot <- ledgr_snapshot_from_df( bars, data.frame(instrument_id = "AAA"),
     db_path = tempfile(fileext = ".duckdb"), facts = ledgr_facts( sessions,
-      ledgr_facts_equity_corporate_actions(ws45_action( entitlement_time = as.Date("2021-01-06"),
+      ledgr_facts_equity_corporate_actions(dated_action_action( entitlement_time = as.Date("2021-01-06"),
         effective_time = as.Date("2021-01-06") )), ledgr_facts_membership_snapshots(membership, universe_id = "u") ),
     price_basis = "split_adjusted" )
   on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
   stored <- ledgr:::ledgr_corporate_action_rows( ledgr:::get_connection(snapshot), snapshot$snapshot_id )
-  testthat::expect_identical( as.numeric(stored$knowledge_time), as.numeric(ws45_utc("2021-01-06 14:30:00")) )
+  testthat::expect_identical( as.numeric(stored$knowledge_time), as.numeric(dated_action_utc("2021-01-06 14:30:00")) )
   run <- ledgr_run( ledgr_experiment( snapshot, function(ctx, params) ctx$hold(),
       universe = ledgr_universe_members("u"),
       opening = ledgr_opening(cash = 100, positions = c(AAA = 2), cost_basis = c(AAA = 10)),
-      cost_model = ledgr_cost_zero() ), run_id = "ws45-dated-dividend" )
+      cost_model = ledgr_cost_zero() ), run_id = "dated-action-dated-dividend" )
   on.exit(close(run), add = TRUE)
   ledger <- as.data.frame(ledgr_results(run, "ledger"))
   cash <- ledger[ledger$source == "corporate_action_cash", , drop = FALSE]
   testthat::expect_identical(nrow(cash), 1L)
-  testthat::expect_identical( as.numeric(cash$ts_utc), as.numeric(ws45_utc("2021-01-06 21:00:00")) )
+  testthat::expect_identical( as.numeric(cash$ts_utc), as.numeric(dated_action_utc("2021-01-06 21:00:00")) )
   testthat::expect_identical(cash$late_arrival, FALSE)
   testthat::expect_identical(cash$cash_delta, 2)
 })

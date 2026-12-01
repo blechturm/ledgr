@@ -26,8 +26,9 @@
 # independently frozen baseline rows. Refusal extensions use the recorded pin
 # conditions in this topic's fixtures directory.
 #
-# Not tested here: execution admission (test-fold-entry.R), shared accounting
-# (test-fold-accounting.R), and other terminal policies (test-fold-finalisation.R).
+# Not tested here: target sizing evidence (test-strategy-sizing-evidence.R),
+# corporate-action settlements (test-fold-corporate-actions.R, LTB-0815),
+# and general completion finalisation (test-fold-finalisation.R, LTB-0808).
 
 availability_expect_record <- function(run, workload) {
   files <- c(fills = "fills", ledger = "ledger_events", equity = "equity_curve",
@@ -375,15 +376,15 @@ availability_plan <- function(ids, current, target, price, cash, blocked = chara
     cost_resolver = ledgr:::ledgr_cost_resolver_from_model(ledgr_cost_zero(), price_round_digits = 16L), cash = cash,
     instrument_ids = ids ) }
 
-availability_v201_scenarios <- list( direct = list(), direct_chunk4096 = list(chunk_rows = 4096L),
+availability_scenarios <- list( direct = list(), direct_chunk4096 = list(chunk_rows = 4096L),
   interrupt_resume = list(interrupt_day = 6L), exception_rollback = list(fail_day = 7L),
   nonmember_increase_rollback = list(increase_day = 6L),
   resume_exception = list(interrupt_day = 5L, resume_fail_day = 8L), early_exit = list(exit_day = 7L),
   interrupt_resume_early_exit = list(interrupt_day = 6L, exit_day = 7L) )
-availability_v201_run_scenarios <- function() {
+availability_run_scenarios <- function() {
   out <- list()
-  for (scenario in names(availability_v201_scenarios)) {
-    args <- availability_v201_scenarios[[scenario]]
+  for (scenario in names(availability_scenarios)) {
+    args <- availability_scenarios[[scenario]]
     chunk_rows <- args$chunk_rows %||% 7L
     args$chunk_rows <- NULL
     out[[scenario]] <- do.call( availability_v201_run_case,
@@ -413,13 +414,7 @@ availability_incomplete_experiment <- function(path, calls) {
   list( snapshot = copied, experiment = ledgr_experiment(opening = ledgr_opening(cash = 100000), copied, strategy,
       valuation_policy = ledgr_valuation_stale(0, exhausted = "refuse"), cost_model = ledgr_cost_zero() ) ) }
 
-availability_v201_membership_fixture <- function(days = 5L, bar_days = seq_len(days)) {
-  membership <- ledgr_facts_membership_snapshots( data.frame(
-      effective_from = as.POSIXct("2020-01-01 00:00:00", tz = "UTC"),
-      knowledge_time = as.POSIXct("2019-12-31 00:00:00", tz = "UTC"), set_id = "production-members",
-      members = I(list("AAA")), source = "test", stringsAsFactors = FALSE ), universe_id = "U", complete = TRUE )
-  availability_runtime_fixture( days = days, bar_days = bar_days, membership = membership ) }
-availability_v201_inspection_case <- function(interrupt_day = NULL) {
+availability_inspection_case <- function(interrupt_day = NULL) {
   fixture <- availability_v201_fold_fixture()
   db <- tempfile( "availability_provider_", fileext = ".duckdb" )
   snapshot <- ledgr_snapshot_from_df( fixture$bars, instruments_df = fixture$instruments, db_path = db,
@@ -474,29 +469,16 @@ availability_window_fixture <- function(session_open = "14:30:00", session_close
 
 pit_consistency_days <- function() as.Date("2021-01-04") + c(0:4, 7:11, 14:18)
 
-pit_consistency_stored <- function(con, run_id) {
-  list( equity = DBI::dbGetQuery( con,
-      "SELECT ts_utc, cash, positions_value, equity FROM equity_curve WHERE run_id = ? ORDER BY ts_utc",
-      params = list(run_id) ), completion = DBI::dbGetQuery( con, paste(
-        "SELECT intended_terminal_status, achieved_start_utc, achieved_end_utc,",
-        "last_fully_valued_ts_utc, last_executed_ts_utc, stop_reason FROM run_completion WHERE run_id = ?" ),
-      params = list(run_id) ), ledger = DBI::dbGetQuery( con, paste( "SELECT * EXCLUDE (event_id, run_id)",
-        "FROM ledger_events WHERE run_id = ? ORDER BY event_seq" ), params = list(run_id) ),
-    diagnostics = DBI::dbGetQuery( con, paste(
-        "SELECT diagnostic_seq, ts_utc, instrument_id, stage, outcome, reason_code, reasons,",
-        "quantity, price, position_before, position_after, detail_json",
-        "FROM run_diagnostics WHERE run_id = ? ORDER BY diagnostic_seq" ), params = list(run_id) ) ) }
-
 # Identical scenarios share their completed, plain result tables.
 availability_retained_scenarios <- local({
   cached <- NULL
   function() {
-    if (is.null(cached)) cached <<- availability_v201_run_scenarios()
+    if (is.null(cached)) cached <<- availability_run_scenarios()
     cached
   }
 })
 
-# Several durable runs or a retained review witness.
+# Runs delayed-fact and future-fact experiments on separately sealed snapshots.
 # ledgr-test-profile: review
 testthat::test_that("provider resolves facts only after effective and knowledge time", {
   ledgr_test_claim("LCL-1207", block = "LTB-1206", rule = "contract-availability-provider-and-timing",
@@ -556,7 +538,7 @@ testthat::test_that("provider resolves facts only after effective and knowledge 
   })
 })
 
-# Several durable runs or a retained review witness.
+# Runs opening eligibility across calendars, knowledge cutoffs and membership changes.
 # ledgr-test-profile: review
 testthat::test_that("execution facts resolve at the declared next opening", {
   ledgr_test_claim("LCL-1209", block = "LTB-1208", rule = "contract-availability-provider-and-timing",
@@ -702,7 +684,7 @@ testthat::test_that("affordability credits accepted reductions before purchases"
   testthat::expect_identical(rejected$expected_final_cash, 0)
 })
 
-# Several durable runs or a retained review witness.
+# Runs short guards with and without explicit long-only risk.
 # ledgr-test-profile: review
 testthat::test_that("availability short guard runs after explicit long-only risk", {
   ledgr_test_claim("LCL-1215", block = "LTB-1214", rule = "contract-availability-targets",
@@ -728,7 +710,7 @@ testthat::test_that("availability short guard runs after explicit long-only risk
   testthat::expect_identical(availability_economics_tables(bt)$run$status, "DONE")
 })
 
-# Several durable runs or a retained review witness.
+# Runs a stale-mark max-weight experiment and inspects stored diagnostic prices.
 # ledgr-test-profile: review
 testthat::test_that("stale valuation marks feed max-weight without pricing execution", {
   ledgr_test_claim("LCL-1217", block = "LTB-1216", rule = "contract-availability-valuation",
@@ -761,12 +743,12 @@ testthat::test_that("stale valuation marks feed max-weight without pricing execu
   testthat::expect_identical( ledgr_run_info(snapshot, bt$run_id)$risk_chain_hash, exp$risk_chain_hash )
 })
 
-# Several durable runs or a retained review witness.
+# Builds incomplete, feed-outage and complete durable runs and checks their stored completion evidence.
 # ledgr-test-profile: review
 testthat::test_that("incomplete completion evidence matches persisted record", {
   ledgr_test_claim("LCL-1218", block = "LTB-0064", rule = "contract-result-completion-and-valuation",
-    kind = "reference", faults = c("batch_fault", "cost_columns_short", "drop_hold",
-      "fault_before_append", "fill_price_ulp", "marks_from_close",
+    kind = "reference", faults = c("affected_contribution_dropped", "batch_fault", "cost_columns_short", "drop_hold",
+      "fault_before_append", "fill_price_ulp", "marks_from_close", "stop_affected_unspecified",
       "targets_wrong_refusal", "worker_capacity_lowered"))
   path <- tempfile(fileext = ".duckdb")
   on.exit(unlink(path), add = TRUE)
@@ -923,9 +905,76 @@ testthat::test_that("incomplete completion evidence matches persisted record", {
   inventory <- ledgr_run_list(snapshot)
   testthat::expect_identical( inventory$affected_instrument_ids[[match(bt$run_id, inventory$run_id)]], "AAA" )
   })
+  local({
+  dates <- as.Date("2020-01-01") + 0:4
+  bars <- data.frame(
+    ts_utc = as.POSIXct(paste(c(dates[1:2], dates), "16:00:00"), tz = "UTC"),
+    instrument_id = c(rep("AAA", 2L), rep("CLOCK", 5L)),
+    open = 100,
+    high = 101,
+    low = 99,
+    close = 100,
+    volume = 1000
+  )
+  snapshot <- availability_economics_snapshot(c("AAA", "CLOCK"), days = 5L, bars = bars)
+  on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr_experiment(
+    snapshot,
+    function(ctx, params) {
+      if (identical(ctx$ts_utc, "2020-01-01T16:00:00Z")) c(AAA = 2, CLOCK = 0) else ctx$hold()
+    },
+    opening = ledgr_opening(cash = 1000),
+    valuation_policy = ledgr_valuation_stale(1, exhausted = "refuse"),
+    cost_model = ledgr_cost_zero()
+  )
+  bt <- ledgr_run(exp, run_id = "valuation-exhaustion")
+  on.exit(close(bt), add = TRUE)
+  stored <- availability_economics_tables(bt)
+  testthat::expect_identical(stored$run$status, "INCOMPLETE")
+  testthat::expect_identical(stored$completion$stop_reason, "valuation_horizon_exhausted")
+  testthat::expect_false(stored$completion$complete_performance)
+  testthat::expect_equal(stored$completion$affected_exposure, 200)
+  testthat::expect_identical(stored$completion$affected_exposure_basis, "last_accepted_close_gross")
+  testthat::expect_equal(nrow(ledgr_results(bt, "equity")), 3L)
+  testthat::expect_identical(
+    as.POSIXct(stored$completion$last_fully_valued_ts_utc, tz = "UTC"),
+    as.POSIXct("2020-01-03 16:00:00", tz = "UTC")
+  )
+  testthat::expect_identical(
+    as.POSIXct(stored$completion$last_executed_ts_utc, tz = "UTC"),
+    as.POSIXct("2020-01-02 09:30:00", tz = "UTC")
+  )
+  testthat::expect_true(any(stored$events$event_type == "FILL"))
+  stop_row <- stored$diagnostics[stored$diagnostics$outcome == "stopped", , drop = FALSE]
+  testthat::expect_identical(stop_row$reason_code, "valuation_horizon_exhausted")
+  testthat::expect_equal(stop_row$quantity, 2)
+  testthat::expect_equal(stop_row$price, 100)
+  })
+  local({
+  snapshot <- ledgr_snapshot_from_df(utils::head(ledgr_demo_bars, 4L))
+  on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr_experiment(opening = ledgr_opening(cash = 100000),
+    snapshot,
+    function(ctx, params) ctx$flat(),
+    cost_model = ledgr_cost_zero()
+  )
+  bt <- ledgr_run(exp, run_id = "dense-availability")
+  on.exit(close(bt), add = TRUE)
+
+  completion <- ledgr_run_completion(bt)
+  testthat::expect_s3_class(completion, "ledgr_run_completion")
+  testthat::expect_true(completion$completion_evidence_available)
+  testthat::expect_true(completion$complete_performance)
+  testthat::expect_identical(completion$affected_exposure, NA_real_)
+  testthat::expect_s3_class(completion$affected_exposure_ts_utc, "POSIXct")
+  testthat::expect_true(is.na(completion$affected_exposure_ts_utc))
+  testthat::expect_identical(completion$affected_exposure_basis, NA_character_)
+
+  testthat::expect_identical(completion$completion_status, "DONE")
+  })
 })
 
-# Several durable runs or a retained review witness.
+# Runs a snapshot with missing current marks and compares stop diagnostics.
 # ledgr-test-profile: review
 testthat::test_that("current-mark-only valuation stops on the first missing session", {
   ledgr_test_claim("LCL-1220", block = "LTB-1219", rule = "contract-availability-valuation",
@@ -948,7 +997,7 @@ testthat::test_that("current-mark-only valuation stops on the first missing sess
   testthat::expect_identical(stop_row$mark_age, 1L)
 })
 
-# Several durable runs or a retained review witness.
+# Runs an unlabeled inactive holding beyond its permitted mark age.
 # ledgr-test-profile: review
 testthat::test_that("an unlabeled known-inactive holding stops before it can freeze", {
   ledgr_test_claim("LCL-1222", block = "LTB-1221", rule = "contract-availability-valuation",
@@ -975,7 +1024,7 @@ testthat::test_that("an unlabeled known-inactive holding stops before it can fre
   testthat::expect_identical( stop_row$reasons, "terminal_settlement_unsupported|terminal_label_missing" )
 })
 
-# Several durable runs or a retained review witness.
+# Runs an eventful fold across capture growth and reopens its ledger.
 # ledgr-test-profile: review
 testthat::test_that("prepared valuation and linear event growth coexist in one eventful fold", {
   ledgr_test_claim("LCL-1224", block = "LTB-1223", rule = "contract-availability-provider-and-timing",
@@ -1070,7 +1119,7 @@ testthat::test_that("affected exposure is gross and missing references fail clos
   )$value))
 })
 
-# Several durable runs or a retained review witness.
+# Runs a blocked-exit strategy through renewed execution eligibility.
 # ledgr-test-profile: review
 testthat::test_that("a blocked exit executes only after a new zero target", {
   ledgr_test_claim("LCL-1228", block = "LTB-1227", rule = "contract-availability-provider-and-timing",
@@ -1118,7 +1167,7 @@ testthat::test_that("a blocked exit executes only after a new zero target", {
   testthat::expect_identical(row$reasons[[1L]], "trading_halted|execution_bar_missing") })
 })
 
-# Several durable runs or a retained review witness.
+# Interrupts and restarts a durable run to compare replaced decision traces.
 # ledgr-test-profile: review
 testthat::test_that("decision traces replace a failed attempt on fresh restart", {
   ledgr_test_claim("LCL-1230", block = "LTB-1229", rule = "contract-persistence-fold-evidence",
@@ -1162,7 +1211,7 @@ testthat::test_that("decision traces replace a failed attempt on fresh restart",
   testthat::expect_equal(nrow(ledgr_compute_equity_curve(reopened)), 3L)
 })
 
-# Several durable runs or a retained review witness.
+# Injects a fold failure and reads the rolled-back store and retained diagnostics.
 # ledgr-test-profile: review
 testthat::test_that("unexpected fold errors roll back economics and retain error diagnostics", {
   ledgr_test_claim("LCL-1232", block = "LTB-1231", rule = "contract-persistence-fold-evidence",
@@ -1188,7 +1237,7 @@ testthat::test_that("unexpected fold errors roll back economics and retain error
   testthat::expect_identical(diagnostics$reason_code, "fold_exception")
 })
 
-# Several durable runs or a retained review witness.
+# Injects strategy and state failures in separate durable runs.
 # ledgr-test-profile: review
 testthat::test_that("availability exception stages retain baseline labels", {
   ledgr_test_claim("LCL-0280", block = "LTB-0282", rule = "contract-persistence-fold-evidence",
@@ -1232,7 +1281,7 @@ testthat::test_that("availability exception stages retain baseline labels", {
       stage = c("valuation", "accounting"), stringsAsFactors = FALSE ) )
 })
 
-# Several durable runs or a retained review witness.
+# Runs eight cached execution, interruption and rollback scenarios against frozen tables.
 # ledgr-test-profile: review
 testthat::test_that("direct persisted rows match the recorded baseline", {
   ledgr_test_claim("LCL-1234", block = "LTB-1233", rule = "contract-persistence-fold-evidence",
@@ -1246,7 +1295,7 @@ testthat::test_that("direct persisted rows match the recorded baseline", {
   testthat::expect_identical( availability_v201_strip_run_id(direct$diagnostics),
     availability_v201_strip_run_id(direct_large$diagnostics) )
   summaries <- do.call(rbind, lapply( names(results), function(scenario) {
-      chunk_rows <- availability_v201_scenarios[[scenario]]$chunk_rows %||%
+      chunk_rows <- availability_scenarios[[scenario]]$chunk_rows %||%
         7L
       availability_v201_case_summary( results[[scenario]], scenario, "production", chunk_rows ) } ))
   rownames(summaries) <- NULL
@@ -1255,15 +1304,20 @@ testthat::test_that("direct persisted rows match the recorded baseline", {
   }, integer(1L))
   testthat::expect_true(all(sizing_counts %in% 0:1))
   testthat::expect_identical(unname(sizing_counts[["direct"]]), 1L)
+  # Sizing contributes at most one extra notice per scenario, checked above.
   summaries$diagnostics <- summaries$diagnostics - unname( sizing_counts[match(summaries$scenario, names(results))] )
   summaries <- summaries[order(summaries$scenario, summaries$arm), ]
   rownames(summaries) <- NULL
   expected <- utils::read.csv( testthat::test_path( "fixtures", "availability-v0-2-0-1", "scenario-summary.csv" ),
     stringsAsFactors = FALSE, check.names = FALSE )
   expected <- expected[expected$arm == "block", , drop = FALSE]
+  # The recorded block arm and current production arm exercise the same scenarios.
   expected$arm <- "production"
   rownames(expected) <- NULL
-  availability_v201_expect_frozen(summaries, expected) })
+  availability_v201_expect_frozen(summaries, expected)
+  perturbed <- expected
+  perturbed$diagnostics[[1L]] <- perturbed$diagnostics[[1L]] + 1L
+  testthat::expect_error(availability_v201_assert_frozen(summaries, perturbed), "frozen witness mismatch") })
   local({
   exception <- availability_retained_scenarios()[["exception_rollback"]]
   nonmember <- availability_retained_scenarios()[["nonmember_increase_rollback"]]
@@ -1295,6 +1349,7 @@ testthat::test_that("direct persisted rows match the recorded baseline", {
     actual <- availability_v201_freeze_frame(result[[surface]])
     if (identical(surface, "diagnostics")) {
       testthat::expect_identical( as.integer(actual$diagnostic_seq), seq_len(nrow(actual)) )
+      # Sizing notices are additional diagnostics; compare the original decision/execution rows.
       actual <- actual[actual$stage != "sizing", , drop = FALSE]
       rownames(actual) <- NULL
       actual$diagnostic_seq <- expected$diagnostic_seq }
@@ -1303,16 +1358,20 @@ testthat::test_that("direct persisted rows match the recorded baseline", {
       actual_metric <- ledgr:::ledgr_json_read_nested( actual$metric_context_json[[1L]] )
       testthat::expect_identical( expected_metric$calendar$label, "US equity daily" )
       testthat::expect_identical( actual_metric$calendar$label, "US equity daily (default)" )
+      # The default calendar is now labeled explicitly; its numeric identity is unchanged.
       actual_metric$calendar$label <- expected_metric$calendar$label
       testthat::expect_identical(actual_metric, expected_metric)
       actual$metric_context_json <- expected$metric_context_json
       testthat::expect_identical(expected$engine_version, "0.2.0.1")
+      # Engine metadata differs from the frozen baseline; compare economics independently.
       actual$engine_version <- NULL
       expected$engine_version <- NULL
+      # Stored schema 118 became 126; the surrounding assertions pin each boundary.
       testthat::expect_identical(expected$schema_version, "118")
       testthat::expect_identical(actual$schema_version, "126")
       actual$schema_version <- NULL
       expected$schema_version <- NULL
+      # Execution mode is no longer stored because there is one fold path.
       testthat::expect_identical(expected$execution_mode, "audit_log")
       testthat::expect_false("execution_mode" %in% names(actual))
       expected$execution_mode <- NULL
@@ -1323,22 +1382,28 @@ testthat::test_that("direct persisted rows match the recorded baseline", {
       testthat::expect_match(current_source, "ctx$buyable", fixed = TRUE)
       testthat::expect_match(current_source, "ctx$position", fixed = TRUE)
       testthat::expect_no_match(current_source, "ctx$vec", fixed = TRUE)
+      # The public context accessors changed the captured source and its derived hash.
       for (derived in c("strategy_source", "strategy_source_hash")) {
         expected_config$strategy$provenance[[derived]] <- NULL
         actual_config$strategy$provenance[[derived]] <- NULL }
+      # This strategy key selects the fixture arm and contributes no economic input.
       expected_config$strategy$params$strategy_key <- NULL
       actual_config$strategy$params$strategy_key <- NULL
+      # Functional strategies now record tier_2; the frozen source recorded tier_1.
       testthat::expect_identical( expected_config$strategy$provenance$reproducibility_level, "tier_1" )
       testthat::expect_identical( actual_config$strategy$provenance$reproducibility_level, "tier_2" )
       actual_config$strategy$provenance$reproducibility_level <-
         expected_config$strategy$provenance$reproducibility_level
       testthat::expect_identical( actual_config$strategy_state, ledgr:::ledgr_json_read_nested(canonical_json(list(
           rule_version = 1L, fields = list() ))) )
+      # Explicit empty strategy state now has an identity record; this strategy has no state.
       actual_config$strategy_state <- NULL
+      # Settlement identities became explicit; both arms use the same refusing policy.
       testthat::expect_identical(expected_config$corporate_actions$policy_schema_version, 1L)
       testthat::expect_identical( actual_config$corporate_actions, ledgr:::ledgr_json_read_nested(canonical_json(
           ledgr:::ledgr_corporate_action_policy_identity( ledgr_corporate_actions(held_terminal_position = "refuse") )
         )) )
+      # Refused stale valuation now has an explicit terminal policy identity.
       frozen_valuation <- expected_config$availability$valuation_policy
       testthat::expect_identical(frozen_valuation$schema_version, 1L)
       testthat::expect_identical( actual_config$availability$valuation_policy,
@@ -1347,12 +1412,15 @@ testthat::test_that("direct persisted rows match the recorded baseline", {
       expected_config$corporate_actions <- actual_config$corporate_actions <- NULL
       expected_config$availability$valuation_policy <- NULL
       actual_config$availability$valuation_policy <- NULL
+      # Split-adjusted price basis is now explicit, with unchanged input bars.
       testthat::expect_null(expected_config$data$price_basis)
       testthat::expect_identical(actual_config$data$price_basis, "split_adjusted")
       actual_config$data["price_basis"] <- list(NULL)
+      # Identity rule 6 adds history policy and the snapshot content hash.
       testthat::expect_null(expected_config$identity_rule_version)
       testthat::expect_identical(as.integer(actual_config$identity_rule_version), 6L)
       testthat::expect_identical(expected_config$engine$execution_mode, "audit_log")
+      # Pulse checkpoints were removed; a nonterminal attempt restarts from pulse one.
       testthat::expect_identical(as.integer(expected_config$engine$checkpoint_every), 10000L)
       testthat::expect_false(any(c("execution_mode", "checkpoint_every") %in% names(actual_config$engine)))
       expected_config$engine$execution_mode <- NULL
@@ -1362,6 +1430,7 @@ testthat::test_that("direct persisted rows match the recorded baseline", {
           ledgr:::ledgr_history_policy_identity(ledgr_history_policy()) )) )
       testthat::expect_null(expected_config$data$snapshot_hash)
       testthat::expect_true(is.character(actual_config$data$snapshot_hash) && nzchar(actual_config$data$snapshot_hash))
+      # Feature persistence is unconditional and its former config switch is absent.
       testthat::expect_true(isTRUE(expected_config$features$persist))
       expected_config$features$persist <- NULL
       actual_config$identity_rule_version <- NULL
@@ -1369,8 +1438,11 @@ testthat::test_that("direct persisted rows match the recorded baseline", {
       actual_config$data <- actual_config$data[names(expected_config$data)]
       testthat::expect_identical(actual_config, expected_config)
       actual$config_json <- expected$config_json <- NULL
+      # Hashes depend on the identity fields normalized above.
+
       actual$config_hash <- expected$config_hash <- NULL }
     if (identical(surface, "equity")) {
+      # Sequential FIFO accounting can change the last bits of unrealized P&L.
       tolerant_column <- "unrealized_pnl"
       testthat::expect_identical( actual[, setdiff(names(actual), tolerant_column), drop = FALSE],
         expected[, setdiff(names(expected), tolerant_column), drop = FALSE], info = surface )
@@ -1392,7 +1464,7 @@ testthat::test_that("direct persisted rows match the recorded baseline", {
   testthat::expect_true(any(token))
 })
 
-# Several durable runs or a retained review witness.
+# Repairs and reopens durable terminal runs without replaying the strategy.
 # ledgr-test-profile: review
 testthat::test_that("terminal completion recovers projections without strategy replay", {
   ledgr_test_claim("LCL-1236", block = "LTB-1235", rule = "contract-result-completion-and-valuation",
@@ -1491,12 +1563,9 @@ testthat::test_that("terminal completion recovers projections without strategy r
   })
 })
 
-# Several durable runs or a retained review witness.
-# ledgr-test-profile: review
 testthat::test_that("terminal completion validation rejects invalid incomplete bounds", {
   ledgr_test_claim("LCL-1238", block = "LTB-1237", rule = "contract-result-completion-and-valuation",
-    kind = "negative", faults = c("batch_fault", "cost_columns_short", "drop_hold",
-      "fault_before_append", "targets_wrong_refusal"))
+    kind = "negative")
   pulses <- as.POSIXct( c("2020-01-01 16:00:00", "2020-01-02 16:00:00", "2020-01-03 16:00:00"), tz = "UTC" )
   calendar <- list(pulses_posix = pulses)
   completion <- data.frame( run_id = "terminal-bounds", intended_start_utc = pulses[[1L]],
@@ -1517,7 +1586,13 @@ testthat::test_that("terminal completion validation rejects invalid incomplete b
   missing_reason$stop_reason <- NA_character_
   ledgr_test_expect_refusal("availability", "bounds_reason",
     ledgr:::ledgr_run_completion_validate(missing_reason, "terminal-bounds", calendar))
-  local({
+})
+
+# Corrupts the stored completion row of a durable run before reopening it.
+# ledgr-test-profile: review
+testthat::test_that("malformed terminal completion evidence fails closed on reopen", {
+  ledgr_test_claim("LCL-1266", block = "LTB-1262", rule = "contract-result-completion-and-valuation",
+    kind = "negative", faults = c("batch_fault", "cost_columns_short", "drop_hold", "fault_before_append", "targets_wrong_refusal"))
   path <- tempfile(fileext = ".duckdb")
   on.exit(unlink(path), add = TRUE)
   calls <- new.env(parent = emptyenv())
@@ -1531,10 +1606,9 @@ testthat::test_that("terminal completion validation rejects invalid incomplete b
     params = list("terminal-tamper") )
   ledgr:::ledgr_run_store_close(opened)
   ledgr_test_expect_refusal("availability", "terminal_malformed", ledgr_run_open(fixture$snapshot, "terminal-tamper"))
-  })
 })
 
-# Several durable runs or a retained review witness.
+# Deletes a persisted equity prefix and checks both reopen and rerun refusals.
 # ledgr-test-profile: review
 testthat::test_that("achieved incomplete shortcuts require their finalized prefix", {
   ledgr_test_claim("LCL-1240", block = "LTB-1239", rule = "contract-result-completion-and-valuation",
@@ -1561,7 +1635,7 @@ testthat::test_that("achieved incomplete shortcuts require their finalized prefi
   testthat::expect_identical(calls$n, calls_after_run)
 })
 
-# Several durable runs or a retained review witness.
+# Persists an incomplete sweep and compares metrics from stopped and complete durable runs.
 # ledgr-test-profile: review
 testthat::test_that("incomplete sweep metrics stay typed missing", {
   ledgr_test_claim("LCL-0541", block = "LTB-0552", rule = "contract-result-completion-and-valuation",
@@ -1622,7 +1696,7 @@ testthat::test_that("incomplete sweep metrics stay typed missing", {
   })
 })
 
-# Several durable runs or a retained review witness.
+# Starts sweep workers and compares their terminal evidence with a direct durable run.
 # ledgr-test-profile: review
 testthat::test_that("parallel availability sweeps return the same compact terminal evidence", {
   ledgr_test_claim("LCL-1242", block = "LTB-1241", rule = "contract-persistence-fold-evidence",
@@ -1651,7 +1725,7 @@ testthat::test_that("parallel availability sweeps return the same compact termin
   testthat::expect_identical(sequential$completion_json[[1L]], direct_terminal$completion_json)
 })
 
-# Several durable runs or a retained review witness.
+# Reads scalar and history explanations from complete and incomplete durable runs.
 # ledgr-test-profile: review
 testthat::test_that("explanation history is durable read-only evidence", {
   ledgr_test_claim("LCL-0063", block = "LTB-0063", rule = "contract-result-completion-and-valuation",
@@ -1791,7 +1865,7 @@ testthat::test_that("explanation history is durable read-only evidence", {
   })
 })
 
-# Several durable runs or a retained review witness.
+# Runs a carried walk-forward chain until an incomplete test fold stops it.
 # ledgr-test-profile: review
 testthat::test_that("walk-forward stops a carry-state chain on incomplete test evidence", {
   ledgr_test_claim("LCL-1244", block = "LTB-1243", rule = "contract-execution-walk-forward-folds",
@@ -1824,7 +1898,7 @@ testthat::test_that("walk-forward stops a carry-state chain on incomplete test e
   testthat::expect_identical(reopened$scores, wf$scores)
 })
 
-# Several durable runs or a retained review witness.
+# Runs direct and walk-forward arms on a heterogeneous-gap session calendar.
 # ledgr-test-profile: review
 testthat::test_that("walk-forward hydrates heterogeneous gaps on the session calendar", {
   ledgr_test_claim("LCL-1245", block = "LTB-0024", rule = "contract-execution-walk-forward-folds",
@@ -1885,7 +1959,7 @@ testthat::test_that("walk-forward hydrates heterogeneous gaps on the session cal
   testthat::expect_identical(second_opening$cost_basis, first_basis)
 })
 
-# Several durable runs or a retained review witness.
+# Runs walk-forward scoring and injects a short-prefix metric refusal.
 # ledgr-test-profile: review
 testthat::test_that("walk-forward preserves incomplete status when prefix metrics fail", {
   ledgr_test_claim("LCL-0069", block = "LTB-0069", rule = "contract-execution-walk-forward-folds",
@@ -1910,15 +1984,9 @@ testthat::test_that("walk-forward preserves incomplete status when prefix metric
     testthat::expect_identical(score$completion_json, terminal$completion_json) })
 })
 
-# Several durable runs or a retained review witness.
-# ledgr-test-profile: review
 testthat::test_that("prepared provider preserves the frozen provider witnesses", {
   ledgr_test_claim("LCL-1247", block = "LTB-1246", rule = "contract-availability-provider-and-timing",
-    kind = "reference", faults = c("batch_fault", "captured_row_duplicated", "corporate_rows_after_fills",
-      "cost_columns_short", "decision_on_run_axis", "decision_order_run_axis",
-      "fault_before_append", "fill_price_ulp", "fill_seq_contiguous",
-      "marks_from_close", "outside_context_actionable", "targets_wrong_refusal",
-      "worker_capacity_lowered"))
+    kind = "reference")
   fixture <- availability_v201_provider_data()
   config <- availability_v201_provider_config(fixture$ids)
   providers <- lapply( c("reference", "production"), availability_v201_build_provider, data = fixture$data,
@@ -1965,14 +2033,6 @@ testthat::test_that("prepared provider preserves the frozen provider witnesses",
   perturbed$members[[3L]] <- "AAA"
   testthat::expect_error( availability_v201_assert_frozen(actual, perturbed), "frozen witness mismatch" )
   local({
-  for (interrupt_day in list(NULL, 6L)) {
-    production <- availability_v201_inspection_case(interrupt_day)
-    testthat::expect_null(production$reopen_error)
-    testthat::expect_identical( production$active_availability, production$reopened_availability )
-    testthat::expect_identical( production$active_equity, production$reopened_equity )
-    testthat::expect_identical( production$active_explain, production$reopened_explain ) }
-  })
-  local({
   fixture <- availability_v201_provider_data(empty_status = TRUE)
   config <- availability_v201_provider_config(fixture$ids)
   providers <- lapply( c("reference", "production"), availability_v201_build_provider, data = fixture$data,
@@ -1983,6 +2043,21 @@ testthat::test_that("prepared provider preserves the frozen provider witnesses",
   views[[2L]] <- views[[2L]][names(views[[1L]])]
   testthat::expect_identical(views[[2L]], views[[1L]])
   testthat::expect_identical( unname(views[[2L]]$status), rep("active", length(fixture$ids)) )
+  })
+})
+
+# Compares live and reopened inspection after direct execution and interruption.
+# ledgr-test-profile: review
+testthat::test_that("durable provider inspection survives reopen and interrupted restart", {
+  ledgr_test_claim("LCL-1264", block = "LTB-1264", rule = "contract-availability-provider-and-timing",
+    kind = "reference", faults = c("batch_fault", "captured_row_duplicated", "corporate_rows_after_fills", "cost_columns_short", "decision_on_run_axis", "decision_order_run_axis", "fault_before_append", "fill_price_ulp", "fill_seq_contiguous", "marks_from_close", "outside_context_actionable", "targets_wrong_refusal", "worker_capacity_lowered"))
+  local({
+  for (interrupt_day in list(NULL, 6L)) {
+    production <- availability_inspection_case(interrupt_day)
+    testthat::expect_null(production$reopen_error)
+    testthat::expect_identical( production$active_availability, production$reopened_availability )
+    testthat::expect_identical( production$active_equity, production$reopened_equity )
+    testthat::expect_identical( production$active_explain, production$reopened_explain ) }
   })
 })
 
@@ -2001,7 +2076,7 @@ testthat::test_that("the production provider is query-order independent", {
   testthat::expect_identical(first_views, rev(second_views))
 })
 
-# Several durable runs or a retained review witness.
+# Runs public membership inspection before and after snapshot reopen.
 # ledgr-test-profile: review
 testthat::test_that("public membership resolution agrees with prepared views", {
   ledgr_test_claim("LCL-1251", block = "LTB-1250", rule = "contract-availability-provider-and-timing",
@@ -2036,7 +2111,7 @@ testthat::test_that("public membership resolution agrees with prepared views", {
     testthat::expect_identical( provider$decision_view(cutoff, zero)$members, public_members ) }
 })
 
-# Several durable runs or a retained review witness.
+# Seals complete-set and interval membership snapshots to inspect provider ordering.
 # ledgr-test-profile: review
 testthat::test_that("provider orders members before stable held nonmembers", {
   ledgr_test_claim("LCL-1253", block = "LTB-1252", rule = "contract-availability-context-and-state",
@@ -2142,7 +2217,7 @@ testthat::test_that("seal validates complete sets before bypassing their rows", 
     ledgr:::ledgr_snapshot_validate_availability_for_seal(con, id))
 })
 
-# Several durable runs or a retained review witness.
+# Runs snapshots with normalized and invalid opening timestamps.
 # ledgr-test-profile: review
 testthat::test_that("opening events preserve normalized timestamp instants", {
   ledgr_test_claim("LCL-1262", block = "LTB-1261", rule = "contract-availability-provider-and-timing",
