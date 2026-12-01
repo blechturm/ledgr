@@ -1,0 +1,7 @@
+"id","class","message"
+"staged_empty","ledgr_staged_history_mismatch/ledgr_parallel_error/rlang_error/error/condition","The staged causal-history invariant is missing or has a different identity."
+"precompute_range","ledgr_precomputed_range_mismatch/ledgr_precomputed_feature_mismatch/rlang_error/error/condition","`precomputed_features` was prepared on a different causal axis (cutoff_utc, sessions, axis_hash). Rerun ledgr_precompute_features() for this range."
+"captured_scale","ledgr_precomputed_feature_mismatch/rlang_error/error/condition","`precomputed_features` candidate 'one' no longer matches its resolved feature fingerprints and alias map. Rerun ledgr_precompute_features()."
+"knowledge_trading_status","ledgr_fact_knowledge_missing/ledgr_invalid_snapshot/rlang_error/error/condition","Availability preparation refuses facts with no knowledge time (trading_status: 1). Supply `knowledge_time`, or construct the facts with `knowledge = ""assume_effective""`."
+"knowledge_lifetime","ledgr_fact_knowledge_missing/ledgr_invalid_snapshot/rlang_error/error/condition","Availability preparation refuses facts with no knowledge time (lifetime: 1). Supply `knowledge_time`, or construct the facts with `knowledge = ""assume_effective""`."
+"knowledge_membership","ledgr_fact_knowledge_missing/ledgr_invalid_snapshot/rlang_error/error/condition","Availability preparation refuses facts with no knowledge time (membership: 1). Supply `knowledge_time`, or construct the facts with `knowledge = ""assume_effective""`."

@@ -616,7 +616,7 @@ claims:
     source: "Cut 9 LDG-2826"
     scope: "ctx$tradable reports the current strategy-sizing axis"
     oracle_class: "independent pulse-plane composition"
-    detecting_blocks: ["LTB-0061"]
+    detecting_blocks: []
     promised_profile: "fast"
     owner: "maintainer"
     protected_contract_or_defect: "Availability-aware contexts return exactly admissible and priced ids; dense contexts return exactly ids with finite positive current closes; an empty eligible axis is a no-op."
@@ -748,7 +748,7 @@ claims:
     source: "Cut 10 LDG-2834"
     scope: "Strict expected-session feature identity survives every execution route"
     oracle_class: "public strategy observation against literal expected-session matrices under an explicit no-carry policy and the default carry policy"
-    detecting_blocks: ["LTB-0073"]
+    detecting_blocks: []
     promised_profile: "review"
     owner: "maintainer"
     protected_contract_or_defect: "Direct, sequential and parallel sweep, interrupted resume and repeated execution preserve the strict-window values under ledgr_history_policy(price_carry = NULL), including closed dates, missing open-session observations, recovery and late starts; the default policy carries the missing close on the direct and sweep routes; and the user-facing calendar table matches the no-carry oracle. The no-carry setup and default-carry literal follow historical projection synthesis v12 Sections 5-6 (Cut 16 LDG-3066)."
@@ -760,7 +760,7 @@ claims:
     source: "Cut 10 LDG-2835"
     scope: "Built-in, public TTR and custom bounded SMA agree on every route, and the published support matrix matches each form's executable history class"
     oracle_class: "three-source default-carry expected-session differential plus a support matrix checked against constructor history classes"
-    detecting_blocks: ["LTB-0074"]
+    detecting_blocks: []
     promised_profile: "review"
     owner: "maintainer"
     protected_contract_or_defect: "Built-in, public TTR and custom bounded SMA produce the same default-carry values in direct, sweep, parameterized and resumed execution; every documented form runs in availability mode with the history class its constructors declare. The support matrix changed from strict certification to history classes under historical projection synthesis v12 Sections 5-6 (Cut 16 LDG-3066)."
@@ -880,7 +880,7 @@ claims:
     source: "Cut 13 LDG-2851"
     scope: "The strategy context has one position read surface and candidate rules use the rule family"
     oracle_class: "literal public-surface absence plus recorded payload and hash"
-    detecting_blocks: ["LTB-0084"]
+    detecting_blocks: []
     promised_profile: "fast"
     owner: "maintainer"
     protected_contract_or_defect: "The plural position snapshot, two helper tombstones, public safety state and old candidate-rule exports are absent; scalar and plane position reads agree without aliasing hold intent; renamed rule constructors preserve the recorded payload and hash."
@@ -892,7 +892,7 @@ claims:
     source: "Cut 13 LDG-2852"
     scope: "Context-first strategy entrances align once to the decision axis and apply eligibility over the whole axis"
     oracle_class: "literal economic examples plus adversarial payload matrix"
-    detecting_blocks: ["LTB-0085", "LTB-0086", "LTB-0087"]
+    detecting_blocks: []
     promised_profile: "fast"
     owner: "maintainer"
     protected_contract_or_defect: "Pulse contexts enter selection and signal pipelines without manual name construction; unnamed and named payloads share one alignment rule; selections and rankings cover the whole decision axis and never select an ineligible instrument, including one named in ids; held nonmembers never enter allocation; and raw and convenience signals share raw values and the eligibility plane (Cut 22 LDG-2906)."
@@ -904,7 +904,7 @@ claims:
     source: "Cut 13 LDG-2854"
     scope: "Exact zero weights on eligible instruments do not require a sizing close"
     oracle_class: "paired equivalent intents with mode-specific positive controls"
-    detecting_blocks: ["LTB-0088"]
+    detecting_blocks: []
     promised_profile: "fast"
     owner: "maintainer"
     protected_contract_or_defect: "Naming an eligible instrument at exact weight zero is economically identical to omitting it, while a positive weight without a sizing mark is skipped at the current quantity with explicit evidence and weights naming an ineligible instrument still fail."
@@ -912,23 +912,11 @@ claims:
     smallest_failing_change: "Move price lookup ahead of the exact-zero filter, omit the positive-weight sizing-skip evidence, or drop the eligibility check on weight names."
     cheapest_adequate_lane: "One in-memory helper block covers both execution modes, both spellings of zero intent and all retained error paths without a run or store."
     overlapping_evidence: "Existing target-rebalance tests protect price warnings, residual-capital reservation and weight validation but did not distinguish explicit zero from omission."
-  - id: "LCL-0089"
-    source: "Cut 13 LDG-2864"
-    scope: "Supported strategy-context operations expose current feature values but no indexable future projection"
-    oracle_class: "literal projection pulses plus full-fold dense and availability parity"
-    detecting_blocks: ["LTB-0089"]
-    promised_profile: "fast"
-    owner: "maintainer"
-    protected_contract_or_defect: "The engine may retain a complete prepared projection, but the callback context contains no directly indexable copy or alias; scalar, plane, bundle and interactive inspection paths remain bounded to the invoking pulse and axis."
-    oracle_independence: "A three-pulse literal matrix makes future columns visibly different from the first pulse. Independent dense and availability runs enumerate each real callback context, inspect top-level values and one level of list or environment caches, require the retired projection fields and runtime-projection values to be absent, and compare all three supported access routes with hand-calculated SMA values including warm-up missingness."
-    smallest_failing_change: "Reattach the runtime projection or any retired projection field through either callback construction path, including beneath `.pulse_lookup` or another direct list or environment cache; expose a later pulse through a supported accessor; make inspection read a different pulse or axis; or change scalar, plane or alias-bundle values in either fold mode."
-    cheapest_adequate_lane: "One bounded context probe plus two five-pulse runs proves supported reach and fold parity without materializing a full history table inside callbacks."
-    overlapping_evidence: "Projection helper tests protect internal matrices and existing feature tests protect individual accessors, but neither previously asserted that the callback cannot index future columns."
   - id: "LCL-0090"
     source: "Cut 13 LDG-2853"
     scope: "Empty axis, empty membership and explicit empty selection remain distinct helper states"
     oracle_class: "three literal degenerate contexts with strict nonempty controls"
-    detecting_blocks: ["LTB-0090"]
+    detecting_blocks: []
     promised_profile: "fast"
     owner: "maintainer"
     protected_contract_or_defect: "Availability callbacks can express no visible axis, holdings-only membership and zero selected instruments without weakening target completeness for any nonempty universe; a holdings-only signal covers the axis with nothing eligible and ranks to an empty selection."
@@ -936,30 +924,6 @@ claims:
     smallest_failing_change: "Reject a zero-length value object or availability helper context, return a member-length signal for holdings-only membership, treat empty selection as hold intent, or accept an empty target for a nonempty universe."
     cheapest_adequate_lane: "One in-memory block reaches all four value constructors and both pipelines; no snapshot is needed because separate existing tests retain empty snapshot and configuration refusals."
     overlapping_evidence: "The fold target validator already protects the availability-only empty-target allowance, while snapshot and configuration tests protect their nonempty-universe requirements."
-  - id: "LCL-0091"
-    source: "Cut 13 LDG-2855"
-    scope: "The installed strategy-context table describes the complete dense and availability callback surfaces"
-    oracle_class: "authored help-table rows compared bidirectionally with real callbacks"
-    detecting_blocks: ["LTB-0091"]
-    promised_profile: "fast"
-    owner: "maintainer"
-    protected_contract_or_defect: "Every public top-level context member and plane has one documented applicability and shape; dense, held-nonmember and empty-axis callbacks expose no undocumented member and omit no documented member."
-    oracle_independence: "The expected rows are literal authored text in the installed help file. The detector independently captures names, kinds, axis lengths and namedness inside real dense and availability folds rather than generating documentation from runtime objects."
-    smallest_failing_change: "Add or remove a public member, leave any retired member documented, mark an availability-only member as universal, change a plane to a function, misalign a plane, add plane names, or derive the expected rows from an observed context."
-    cheapest_adequate_lane: "Two four-pulse runs exercise registered features, a held nonmember and an empty axis; the same parsed table covers both directions without a registry or generator."
-    overlapping_evidence: "Accessor tests protect values and the context-reference help test protects prose fragments, but neither reconciled the complete documented surface against actual callbacks."
-  - id: "LCL-0092"
-    source: "Cut 13 LDG-2856"
-    scope: "Context-first signal, selection, weighting and sizing produce the same economic result through run and sweep"
-    oracle_class: "one public run and one public single-candidate sweep compared at final equity"
-    detecting_blocks: ["LTB-0092"]
-    promised_profile: "heavy_protocol"
-    owner: "maintainer"
-    protected_contract_or_defect: "The taught context-first helper pipeline reaches the same strategy and accounting path in durable run and memory-backed sweep execution."
-    oracle_independence: "The strategy reads the real callback plane and composes only public helpers; the durable run result is read from persisted equity while the sweep reports its separately accumulated candidate summary."
-    smallest_failing_change: "Route sweep through a different helper result, alter context-first signal alignment in either engine, or make either public execution path reject the taught strategy."
-    cheapest_adequate_lane: "One four-pulse, two-instrument candidate is sufficient; it stays in the heavy protocol because it creates both a durable run and a sweep rather than inflating the ordinary fast lane."
-    overlapping_evidence: "Unit entrance tests cover exact helper values without execution, and sweep parity tests cover the engines with simpler target strategies; neither previously joined the two claims."
   - id: "LCL-0093"
     source: "Cut 15 LDG-2866; rewritten by Cut 16 LDG-3066 under historical projection synthesis v12 Sections 4 and 6"
     scope: "Lifetime inactivity is structural for features: bounded windows count expected sessions on each instrument's mask and real prints inside a known-inactive interval enter no calculation"
@@ -976,7 +940,7 @@ claims:
     source: "Cut 16 LDG-2868"
     scope: "Interactive pulse snapshots reproduce dense fold cash, holdings, valuation, sizing and previous state"
     oracle_class: "public dense fold compared with independently constructed public pulse snapshots"
-    detecting_blocks: ["LTB-0094"]
+    detecting_blocks: []
     promised_profile: "fast"
     owner: "maintainer"
     protected_contract_or_defect: "A pulse snapshot values named holdings against their aligned current closes, exposes supplied JSON-safe previous state, rejects the retired initial_cash argument and prints the corrected account summary without dumping holdings or state."
@@ -984,18 +948,6 @@ claims:
     smallest_failing_change: "Restore equity equal to cash, multiply positions and closes positionally, drop supplied previous state, accept initial_cash, reveal state contents, or validate previous state differently from the fold."
     cheapest_adequate_lane: "One tiny two-instrument run and two public snapshots cover the real callback boundary without a sweep, availability fixture or large store, so the detector belongs in fast."
     overlapping_evidence: "Existing pulse-context tests protect accessors and existing opening-position tests protect accounting; neither compares an interactive snapshot with the first dense fold pulse or carries previous state into inspection."
-  - id: "LCL-0095"
-    source: "Cut 16 LDG-2870; v0.2.3 Cut 7 LDG-3183 plain-vector migration"
-    scope: "Flat feature reads stay plain raw vectors, while explicit signal helpers carry the buyable plane"
-    oracle_class: "literal dense and availability planes with independent raw-signal control"
-    detecting_blocks: ["LTB-0095"]
-    promised_profile: "fast"
-    owner: "maintainer"
-    protected_contract_or_defect: "The flat feature entrance returns plain raw scores over the whole decision axis without smuggling an eligibility attribute; explicit ledgr_signal() and ledgr_signal_return() calls carry ctx$buyable, so ineligibility is never reported as missing. Missing prices do not rewrite feature values, return signals share the policy without repeated context validation, and empty membership still covers the axis."
-    oracle_independence: "The fixture states feature values, membership, restriction and pricing planes separately. Plain feature reads and explicit signal helpers are each compared with literal values and literal attribute expectations."
-    smallest_failing_change: "Attach eligibility to a flat feature read, mask ineligible scores as missing, drop or replace the explicit signal's eligible attribute, use another plane, return member-only values, validate the return context twice or accept an unknown feature."
-    cheapest_adequate_lane: "One vector-only block covers dense, restricted, unpriced and empty-member contexts without a snapshot or run, so it belongs in fast."
-    overlapping_evidence: "LCL-0087 protects the older return-versus-raw distinction but does not exercise the general feature entrance, the unpriced branch or no-read empty membership."
   - id: "LCL-0096"
     source: "Cut 16 LDG-2871"
     scope: "Short top-N selections require an explicit warning or allowance policy"
@@ -1012,7 +964,7 @@ claims:
     source: "Cut 16 LDG-2872"
     scope: "Target rebalancing preserves named positions and sizes only residual capital"
     oracle_class: "literal account arithmetic in dense and held-nonmember contexts"
-    detecting_blocks: ["LTB-0097"]
+    detecting_blocks: []
     promised_profile: "fast"
     owner: "maintainer"
     protected_contract_or_defect: "Kept quantities survive while their marked exposure is reserved once before weights and equity_fraction size the remainder; held nonmembers are not double-reserved, overlap or unvalued exposure fails closed, and dense sizing without keep does not require a position plane."
@@ -1024,7 +976,7 @@ claims:
     source: "Cut 16 LDG-2873"
     scope: "Missing decisions on eligible instruments require an explicit context-selection policy"
     oracle_class: "literal three-member decisions with dense and availability projections"
-    detecting_blocks: ["LTB-0098"]
+    detecting_blocks: []
     promised_profile: "fast"
     owner: "maintainer"
     protected_contract_or_defect: "Context selections refuse missing decisions on eligible instruments by default and may map them to FALSE only through missing equals exclude; a missing decision on an ineligible instrument is ignored and never selects it; standalone value mode stays strict."
@@ -1044,18 +996,6 @@ claims:
     smallest_failing_change: "Restore an NA guard or remove missing equals exclude in either rule strategy, index full-axis targets with a projected selection, leave the keep example unexecuted or its pulse unclosed, omit a helper from the compact table or help examples, stop executing the exit branch, change the fill counts, or collapse weights and account context into one unexplained object."
     cheapest_adequate_lane: "The tracked rendered output already exists; string-level pins verify its load-bearing teaching without another vignette execution. It stays with the documentation-contract file in review rather than duplicating its source and installed-context setup in fast."
     overlapping_evidence: "The broad documentation-contract blocks protect article navigation and older rendered outcomes but do not require all five Cut 16 helpers, reject both retired workarounds or pin the supplied-state exit branch."
-  - id: "LCL-0100"
-    source: "Cut 17 LDG-2876"
-    scope: "Interactive pulse inspection uses the same feature computation as a real run"
-    oracle_class: "public pulse values compared with values observed inside a public run"
-    detecting_blocks: ["LTB-0100"]
-    promised_profile: "fast"
-    owner: "maintainer"
-    protected_contract_or_defect: "Built-in, series, scalar-window, parameterized scalar-window and optional recursive TTR features have identical values in a pulse snapshot and a real run at the same timestamp; stable_after and params retain their run meanings."
-    oracle_independence: "The run is the oracle rather than another inspection helper. Two instruments with distinct price paths are observed through the real strategy context, while the pulse is opened separately from the same sealed snapshot and declarations. Literal checks for the parameterized and series paths also prove the bound two-row scalar window and full-history series evaluation."
-    smallest_failing_change: "Restore the pulse-only one-argument requires_bars call, ignore params or stable_after, bypass series_fn, truncate history before a recursive indicator, or return a different instrument ordering."
-    cheapest_adequate_lane: "One twenty-pulse, two-instrument run and one pulse snapshot cover every feature route without a sweep, availability facts or a large fixture, so the detector belongs in fast."
-    overlapping_evidence: "Feature-engine tests protect each computation route and pulse-inspection tests protect view shape, but none previously compared an interactive pulse with the feature values delivered inside a real run."
   - id: "LCL-0101"
     source: "Cut 17 LDG-2876"
     scope: "Pulse-inspection teaching states that the run feature path is authoritative for the run mode being demonstrated"
@@ -1084,7 +1024,7 @@ claims:
     source: "Cut 17 LDG-2876 correction"
     scope: "Pulse inspection and a run use the same fn-only feature preparation"
     oracle_class: "independent pulse/run scalar-function call counts plus literal terminal values"
-    detecting_blocks: ["LTB-0104"]
+    detecting_blocks: []
     promised_profile: "fast"
     owner: "maintainer"
     protected_contract_or_defect: "Pulse inspection and execution consume the same causal-history preparation for fn-only indicators; inspection has no separate terminal-only computation path."
@@ -1224,18 +1164,6 @@ claims:
     smallest_failing_change: "Restore the hidden demo strategy, the old scalar-first canonical-workflow sentence, an unguarded TTR chunk, remove either declared survivorship date or put a ctx$ts_utc calendar branch back in its strategy chunk, restore the obsolete sweep non-goal or promotion order, the two-case fill table, the false quarantine-reader limitation, the hidden adapter, absent version fields, a one-arity custom-indicator claim, broad TTR certification or proof-of-generalization wording."
     cheapest_adequate_lane: "One existing review-profile documentation file reads bounded text sources without executing a snapshot; runtime behavior remains owned by its product tests and rendered freshness by the all-article checker."
     overlapping_evidence: "Article execution proves examples run but did not catch several false or incomplete claims; LTB-0074 protects the indicator certification matrix but not the surrounding teaching hierarchy."
-  - id: "LCL-0117"
-    source: "Cut 21 LDG-2904"
-    scope: "A selection becomes a fixed-quantity full-universe target"
-    oracle_class: "literal target vectors over dense and availability contexts plus a public-run fill equivalence"
-    detecting_blocks: ["LTB-0117"]
-    promised_profile: "fast"
-    owner: "maintainer"
-    protected_contract_or_defect: "ledgr_target_quantity() gives each selected current member the supplied quantity and every other current member zero, keeps held nonmembers at their current quantity in availability-aware runs, leaves missing decisions to the selection's explicit policy, refuses negative, non-finite, non-scalar or non-numeric quantities and selections outside the member set, and yields the same fills as the equivalent hand-indexed target."
-    oracle_independence: "Expected targets are literal named vectors; the equivalence run compares the helper against an independently written hand-indexed strategy on the same snapshot rather than against the helper itself."
-    smallest_failing_change: "Give qty to every member regardless of the selection, zero held nonmembers instead of keeping them, accept a negative quantity, or skip the member check."
-    cheapest_adequate_lane: "Two in-memory contexts cover the target semantics and one 30-bar two-instrument snapshot proves the public run path, which belongs in fast because the helper is a core strategy-authoring entrance."
-    overlapping_evidence: "LTB-0085, LTB-0088 and LTB-0097 protect the weights-and-rebalance route and its held-nonmember reservation, but no helper previously mapped a selection directly to fixed quantities."
   - id: "LCL-0118"
     source: "Cut 21 LDG-2897"
     scope: "Every article hands off to the next article in the reading flow"
@@ -1248,35 +1176,11 @@ claims:
     smallest_failing_change: "Reorder one Where Next list so its first link is not the next article, drop a Where Next heading, change the README or sidebar starting article alone, or move a visible setup chunk above an article's opening prose."
     cheapest_adequate_lane: "It reads text files only and belongs with the other review-profile documentation contracts."
     overlapping_evidence: "The freshness checker proves renders match sources but says nothing about order; earlier documentation pins protect individual claims, not the path between articles."
-  - id: "LCL-0119"
-    source: "Cut 22 LDG-2907"
-    scope: "Every pulse context exposes the eligibility planes, and a dense run builds them once"
-    oracle_class: "literal plane values captured inside real dense and availability folds and on a public pulse snapshot, plus a build counter"
-    detecting_blocks: ["LTB-0119"]
-    promised_profile: "fast"
-    owner: "maintainer"
-    protected_contract_or_defect: "Dense contexts from the fold and from ledgr_pulse_snapshot() expose ctx$members as ctx$universe and the member, target_restricted, target_restriction_reason and admissible planes with every instrument a member, none restricted and every reason empty, so a rule masked with ctx$vec$admissible gives the same target in a dense run as it would with every instrument eligible, and gives a held nonmember no new target in an availability run; the dense planes are built once per run, not once per pulse."
-    oracle_independence: "Expected values are literal vectors written in the test, captured through the public strategy callback and the public pulse snapshot rather than read from the implementation; the build counter wraps the planes constructor from outside and counts calls over a four-pulse run."
-    smallest_failing_change: "Drop the dense planes from ctx$vec (nine failures), rebuild them on every pulse (the counter reads more than one), or stop setting ctx$members in the dense fold (four failures)."
-    cheapest_adequate_lane: "One four-pulse two-instrument dense run, one pulse snapshot and one three-session single-instrument availability run; fast, because every strategy reads these planes and the surface table depends on them."
-    overlapping_evidence: "LTB-0091 proves the authored surface table matches real callback contexts, now including the planes as applying to all runs, but not their values or how often they are built; dev/spikes/strategy-helper-axis/check.R --through LDG-2907 covers the observations the decision changed."
-  - id: "LCL-0120"
-    source: "Cut 22 LDG-2908"
-    scope: "Context signals cover the decision axis and carry the eligibility plane"
-    oracle_class: "literal axis-length values and eligibility vectors over dense, held-nonmember, restricted-member and holdings-only contexts"
-    detecting_blocks: ["LTB-0120"]
-    promised_profile: "fast"
-    owner: "maintainer"
-    protected_contract_or_defect: "A flat-context feature read, ledgr_signal_return() and ledgr_signal(ctx, values) return the raw decision-axis scores in axis order; the two signal helpers retain the buyable plane as their eligible attribute, while a hand-built rule masks the flat score with ctx$buyable explicitly. A missing eligible value stays distinguishable from an ineligible one."
-    oracle_independence: "Expected targets and eligibility vectors are written literally in the test from the fixture's declared membership and restrictions, not derived from the helpers under test."
-    smallest_failing_change: "Return member-only values, drop the eligible attribute, mask ineligible scores as missing, or ignore names when aligning a named payload."
-    cheapest_adequate_lane: "Four in-memory contexts cover every context shape without a snapshot; fast, because every strategy helper pipeline starts with a signal."
-    overlapping_evidence: "LTB-0087 and LTB-0095 pin the shared raw values and plane on two contexts; dev/spikes/strategy-helper-axis/check.R --through LDG-2912 covers real departed-holding and empty-axis folds."
   - id: "LCL-0121"
     source: "Cut 22 LDG-2912"
     scope: "Selections, rankings and target helpers apply eligibility and keep ineligible holdings"
     oracle_class: "literal selections, target vectors and condition classes over a restricted-member availability context and a dense context"
-    detecting_blocks: ["LTB-0121"]
+    detecting_blocks: []
     promised_profile: "fast"
     owner: "maintainer"
     protected_contract_or_defect: "A target-restricted member is never selected by default, by ids or by where, and never reported as missing; a missing eligible decision still refuses by default and is excluded on request; ranking selects and counts eligible scores only and returns an all-FALSE empty selection when none is usable; ledgr_target_quantity() and ledgr_target_rebalance() keep an ineligible holding at its current quantity, reserve its exposure once with or without keep, accept unselected ineligible names and refuse a selected or weighted ineligible instrument; dense results are unchanged."
@@ -1288,7 +1192,7 @@ claims:
     source: "Cut 22 LDG-2909"
     scope: "The signal wrapper maps eligible instruments, holds ineligible ones and accepts an empty axis"
     oracle_class: "literal target vectors and condition classes over dense, held-nonmember, restricted-member, holdings-only and empty-axis contexts, plus the preflight tier"
-    detecting_blocks: ["LTB-0122"]
+    detecting_blocks: []
     promised_profile: "fast"
     owner: "maintainer"
     protected_contract_or_defect: "ledgr_signal_strategy() maps signals only for eligible instruments, keeps a held nonmember or a restricted member at its current quantity whatever signal it received, accepts signals that omit or include ineligible instruments, refuses an omitted eligible instrument, an off-axis name and an unknown code, returns the hold target for zero-length signals when nothing is eligible, still calls its function on an empty axis and returns a named zero-length target, keeps the dense mapping unchanged, and stays a marked Tier 2 wrapper."
@@ -1300,7 +1204,7 @@ claims:
     source: "Cut 22 LDG-2910"
     scope: "The context warmup form checks eligible instruments only and passes when none is eligible"
     oracle_class: "literal logical results and exact condition class stacks over dense, held-nonmember, restricted-member, holdings-only and empty-axis contexts, for both missing-value variants"
-    detecting_blocks: ["LTB-0123"]
+    detecting_blocks: []
     promised_profile: "fast"
     owner: "maintainer"
     protected_contract_or_defect: "ledgr_passed_warmup(ctx, values) returns TRUE when every eligible value is non-missing, ignores a missing value on a held nonmember or a target-restricted member, passes when no instrument is eligible, including on an empty axis, gives the same result for unnamed, reordered named, eligible-only named and signal input, refuses uncovered eligible IDs and wrong-length input with ledgr_invalid_strategy_type, and refuses non-numeric values or a non-context x with ledgr_invalid_warmup_input; the one-argument form keeps its results, including all(!is.na(x)) for a classed numeric vector with its own is.na() method, and its exact condition class stacks, including the zero-length failure. A signal on the context's axis is read without a second entrance pass; any other payload, and a signal carrying an infinite score, still go through it."
@@ -1312,7 +1216,7 @@ claims:
     source: "Cut 22 Workstream 30 close review"
     scope: "A missing or malformed eligibility plane fails closed in every context helper"
     oracle_class: "condition classes for a missing, short, non-logical and NA-bearing admissibility plane across eight helper calls, plus literal results for a well-formed restricted context and a dense context without the plane"
-    detecting_blocks: ["LTB-0124"]
+    detecting_blocks: []
     promised_profile: "fast"
     owner: "maintainer"
     protected_contract_or_defect: "An availability context without a logical, axis-length, non-missing buyable plane, and any context whose plane is present but malformed, fails in ledgr_signal(), ledgr_selection() with and without ids, ledgr_target_quantity(), ledgr_target_rebalance() and ledgr_passed_warmup(ctx, values) with ledgr_invalid_strategy_helper, and in the ledgr_signal_strategy() wrapper with ledgr_invalid_strategy_result; no helper rebuilds eligibility from ctx$members."
@@ -1680,18 +1584,6 @@ claims:
     smallest_failing_change: "Name the release wrapper in tests or a hosted workflow, or remove its exact --release refusal."
     cheapest_adequate_lane: "One source scan and one immediately refusing child process; fast, because no benchmark case executes."
     overlapping_evidence: "The maintained manifest separates profiles, but a declaration alone cannot detect a new automated caller or a weakened wrapper."
-  - id: "LCL-0155"
-    source: "Cut 5 LDG-2951"
-    scope: "Durable-run preparation does not carry dead intermediates across the feature and fold boundaries"
-    oracle_class: "caller-frame observations at the first availability history-feature computation and shared fold entry"
-    detecting_blocks: ["LTB-0155"]
-    promised_profile: "fast"
-    owner: "maintainer"
-    protected_contract_or_defect: "bars_all, raw_bars_by_id, bars_cols_by_id and the retired bars_by_id representation are gone before history-feature computation; the single history substrate remains through that read and enters the shared fold directly; all six legacy intermediates are gone at fold entry and no bars-list compatibility field remains."
-    oracle_independence: "The test observes live caller bindings at two production boundaries and a real public run reaches DONE; the accepted WS41 ownership rule independently requires one substrate instead of an aligned bars list."
-    smallest_failing_change: "Retain bars_all, raw_bars_by_id, bars_cols_by_id or bars_by_id through the feature boundary; clear the substrate before history-feature computation; retain any of the six legacy intermediates at fold entry; replace the substrate with a retained bars list; add a bars-list compatibility field; or add production gc()."
-    cheapest_adequate_lane: "One five-pulse availability run with one strict feature; fast, because external RSS materiality is owned by the maintained benchmark."
-    overlapping_evidence: "The benchmark measures process RSS and exact public outputs but cannot localize one delayed release. The retired branch-specific finalization claim was deleted with the branch in Cut 6 LDG-3176."
   - id: "LCL-0157"
     source: "Cut 5 LDG-2952"
     scope: "Built-in certification is resolved once per feature definition"
@@ -2570,7 +2462,7 @@ claims:
     source: "Cut 12 LDG-3004, audit S2-015 and S2-016, cut decision 7"
     scope: "Run identity requires the current identity_rule_version (6 after Cut 28), causal-history identity and the sealed snapshot hash: identical content under two snapshot IDs gives equal config hashes, different content under one reused ID does not, and missing current identity fields refuse; a run records the clamped scoring start (walk-forward session identity is LCL-0242, review)"
     oracle_class: "config_hash equality and inequality, stored rule and snapshot hash, refusal class, the recorded start against a run without an opening date"
-    detecting_blocks: ["LTB-0236", "LTB-0264"]
+    detecting_blocks: ["LTB-0236"]
     promised_profile: "fast"
     owner: "maintainer"
     protected_contract_or_defect: "S2-016 and S2-015: config_hash and walk-forward identity carried the store-local snapshot ID and no content hash, and ledgr_run() recorded an opening date before the sealed start as its config start."
@@ -2676,9 +2568,9 @@ claims:
     overlapping_evidence: "LCL-0256 pins the schema definition and golden; LCL-0260 pins routing to the store gate."
   - id: "LCL-0262"
     source: "Cut 14 LDG-3028; pre-CRAN legacy-removal synthesis"
-    scope: "Stored execution records admit only the current identity, policy, sweep, retention, provenance, timing and snapshot-hash rules: validation and resume require the current integer identity rule (6 after Cut 28), causal-history identity and data.snapshot_hash, reopen requires explicit risk and corporate-action identities, missing telemetry is typed and flagged, and missing strategy provenance has its own refusal"
+    scope: "Stored execution records admit only the current identity, policy, sweep, retention, provenance, timing and snapshot-hash rules: validation and resume require the current integer identity rule (6 after Cut 28), causal-history identity and data.snapshot_hash, reopen requires explicit risk and corporate-action identities, missing telemetry is typed and flagged, and missing strategy provenance has its own refusal; Removed fill_model and as_tibble(type =) calls are ordinary unsupported calls, retention accepts only its current schema, metrics require an explicit kernel, and the three compatibility conditions no longer exist"
     oracle_class: "Literal current constants, validation and resume refusals over damaged records, typed-missing telemetry, reopen and policy refusals, the strategy-provenance condition, a mutation-self-tested equality classifier and a literal availability_close_v1 source guard"
-    detecting_blocks: ["LTB-0264"]
+    detecting_blocks: []
     promised_profile: "fast"
     owner: "maintainer"
     protected_contract_or_defect: "Once the schema-121 store gate accepts a store, no record-level branch may infer or reinterpret an older representation."
@@ -2686,18 +2578,6 @@ claims:
     smallest_failing_change: "Accept a missing, non-integer or rule-2 identity on validation or resume, accept a missing snapshot hash, infer missing risk or corporate-action identity, fail to flag an absent telemetry row, classify missing provenance as a missing run, weaken the equality classifier, or restore the literal availability_close_v1 arm."
     cheapest_adequate_lane: "One three-bar snapshot supplies five one-pulse resume rows, one completed reopen/provenance row, the typed-missing telemetry witness and a subprocess source-classifier self-test; fast."
     overlapping_evidence: "The codebase census detects direct persisted-version comparisons and the retired availability_close_v1 literal, but does not claim to resolve arbitrary local aliases; this block pins the concrete retired branches and config-hash boundary."
-  - id: "LCL-0263"
-    source: "Cut 14 LDG-3029; pre-CRAN legacy-removal synthesis"
-    scope: "Removed fill_model and as_tibble(type =) calls are ordinary unsupported calls, retention accepts only its current schema, metrics require an explicit kernel, and the three compatibility conditions no longer exist"
-    oracle_class: "Exported and private formal lists, metric behavior under weekly pulses whose spacing would infer 52, a real version-1 retention refusal and condition-reference absence"
-    detecting_blocks: ["LTB-0265"]
-    promised_profile: "fast"
-    owner: "maintainer"
-    protected_contract_or_defect: "Pre-release call-form compatibility must not survive as public formals, translators, fallbacks or dedicated condition vocabulary."
-    oracle_independence: "The removed names and exact surviving metric formal list come from the accepted synthesis; weekly pulse spacing and literal schema 1 independently challenge the two former fallbacks."
-    smallest_failing_change: "Restore fill_model or type as a formal, infer annualization from pulse spacing, normalize a version-1 retention object, or restore any one retired condition class."
-    cheapest_adequate_lane: "Formal and source checks are fast; the existing S3 result block owns the one real old-call witness."
-    overlapping_evidence: "Cost-model and sweep-retention suites preserve current behavior; this claim owns absence of the old compatibility surfaces."
   - id: "LCL-0264"
     source: "Cut 14 LDG-3036; maintainer follow-up of 2026-10-14"
     scope: "Canonical identity JSON and config hashes are byte-identical across process locales."
@@ -3038,7 +2918,7 @@ claims:
     source: "Cut 15 LDG-3051"
     scope: "Registered TTR catalogue rows compute once per segment with the package constructor's functions: a definition claiming a catalogue identity cannot execute replaced bodies, environments or shadowed symbols, TTR-labelled custom definitions are refuted, the outputs of one multi-output call share one TTR call per segment, and runtime and sweep share one production path and availability engine identity"
     oracle_class: "Per-segment TTR oracles, raw-call counters, hostile claimed identities and source-derived consumer checks"
-    detecting_blocks: ["LTB-0276"]
+    detecting_blocks: []
     promised_profile: "review"
     owner: "maintainer"
     protected_contract_or_defect: "A TTR catalogue row repeated TTR once per window, a loose source-label shortcut could run user code under catalogue authority, and tampered functions could otherwise run under a catalogue identity. Per-segment catalogue computation replaced the per-window TTR SMA scalar path under historical projection synthesis v12 Sections 5-6 (Cut 16 LDG-3066)."
@@ -3122,7 +3002,7 @@ claims:
     source: "Cut 16 LDG-3057; historical projection synthesis v12 Sections 3-4"
     scope: "Date-backed facts and public history boundaries resolve through exactly one declared venue session while retaining civil-date, zone, venue and calendar evidence"
     oracle_class: "Three-zone literal fixtures, run/precompute/walk-forward boundaries, reopening and zero- or multiple-session refusals"
-    detecting_blocks: ["LTB-0284"]
+    detecting_blocks: []
     promised_profile: "review"
     owner: "maintainer"
     protected_contract_or_defect: "UTC-midnight conversion changes causal cutoffs and loses the civil input needed to reproduce venue resolution."
@@ -3134,7 +3014,7 @@ claims:
     source: "Cut 16 LDG-3057; historical projection synthesis v12 Section 4"
     scope: "Trading-status corrections validate one acyclic coverage graph and apply transitive supersession before precedence"
     oracle_class: "Hostile chain, fork, coverage and runtime witnesses"
-    detecting_blocks: ["LTB-0285"]
+    detecting_blocks: []
     promised_profile: "review"
     owner: "maintainer"
     protected_contract_or_defect: "The prior constructor, classifier and runtime resolver disagreed on multi-link chains and allowed predecessor revival."
@@ -3146,7 +3026,7 @@ claims:
     source: "Cut 16 LDG-3057; historical projection synthesis v12 Section 4"
     scope: "Corporate-action facts use event time as assumed knowledge, retain clockless facts as audit-only and refuse knowledge without an event clock only when knowable"
     oracle_class: "Three clock-shape witnesses plus public run and sweep refusal"
-    detecting_blocks: ["LTB-0286"]
+    detecting_blocks: []
     promised_profile: "review"
     owner: "maintainer"
     protected_contract_or_defect: "Collapsing missing clocks either leaks an event early or makes an audit-only fact executable."
@@ -3158,7 +3038,7 @@ claims:
     source: "Cut 16 LDG-3058; historical projection synthesis v12 Sections 5-8"
     scope: "The canonical history policy has independent carry stages, participates in current config identity and is never inferred from NULL at an internal boundary"
     oracle_class: "Public run identity comparison plus constructor refusals"
-    detecting_blocks: ["LTB-0287", "LTB-0290"]
+    detecting_blocks: []
     promised_profile: "review"
     owner: "maintainer"
     protected_contract_or_defect: "A policy omitted from identity can reuse results or precomputation under different treatment semantics."
@@ -3170,7 +3050,7 @@ claims:
     source: "Cut 16 LDG-3057; historical projection synthesis v12 Sections 2 and 4"
     scope: "Effective and knowledge clocks remain distinct through prepared availability resolution"
     oracle_class: "Literal two-clock fact, prepared-carrier fields and cutoff oracle"
-    detecting_blocks: ["LTB-0288"]
+    detecting_blocks: []
     promised_profile: "review"
     owner: "maintainer"
     protected_contract_or_defect: "Collapsing the two clocks with pmax made a fact appear effective only when learned and erased its causal history."
@@ -3178,35 +3058,11 @@ claims:
     smallest_failing_change: "Replace the separate prepared clocks with one collapsed start, omit either carrier field or admit the fact before knowledge; a literal carrier or cutoff assertion fails."
     cheapest_adequate_lane: "Review: one three-row in-memory provider is sufficient."
     overlapping_evidence: "LCL-0284 owns corporate-action clock admission; this claim owns the general prepared fact clocks."
-  - id: "LCL-0287"
-    source: "Cut 16 LDG-3057; optimization coding style"
-    scope: "Civil-time evidence uses a fixed number of vectorized field-wise timestamp and NDJSON calls, while POSIX-only bundles bypass civil re-resolution"
-    oracle_class: "Production timestamp/writer call counters over growing Date and POSIX-only fact frames"
-    detecting_blocks: ["LTB-0289"]
-    promised_profile: "review"
-    owner: "maintainer"
-    protected_contract_or_defect: "Row-at-a-time civil metadata serialization would make the new sealed evidence scale in R with fact-row count."
-    oracle_independence: "A 120-row Date fixture bounds calls by the fixed clock vocabulary, not row count; the same-size POSIX fixture requires zero civil timestamp and JSON calls."
-    smallest_failing_change: "Move timestamp formatting or canonical writing inside a fact-row loop, or re-resolve POSIX-only rows; a counter exceeds its fixed bound."
-    cheapest_adequate_lane: "Review: 120 in-memory rows distinguish field-wise from row-wise work without a benchmark."
-    overlapping_evidence: "LCL-0282 owns the civil resolution values; this claim owns the encoder growth shape."
-  - id: "LCL-0288"
-    source: "Cut 16 LDG-3059; historical projection synthesis v12 Sections 2, 4 and 8"
-    scope: "Availability execution has one immutable causal-history substrate with separate observation and knowledge clocks, exact winning evidence, per-instrument segment compilation for status, lifetime, terminal and interval-only membership, linear complete and incomplete membership advancement, one unsplit bars frame, path-identical observation planes and one fold history reader built at entry, with the stages reading prepared planes by index"
-    oracle_class: "Literal two-clock queries, per-header membership call counter, cross-path observation planes, hostile multi-fact and lagged-interval segment fixtures checked against the canonical resolver, unsplit-bars source mutation, segment census and source ownership mutations"
-    detecting_blocks: ["LTB-0291", "LTB-0293"]
-    promised_profile: "review"
-    owner: "maintainer"
-    protected_contract_or_defect: "Parallel bar and fact representations, padded rows marked observed, family-wide segment cross-products or a prefix-replaying membership cursor would make evidence path-dependent or realistic membership histories unusable, while extra fold readers would create competing history authority."
-    oracle_independence: "The semantic fixture compares literal states, winners and reasons before and after knowledge arrival in reordered reads; a call counter requires exactly one advance per newly eligible complete or incomplete header; a lagged mixed family whose earlier-effective complete set becomes known after a later one matches the canonical resolver forward, backward and forward again on one cursor; a hostile family with one multi-fact instrument and a lagged interval-only membership family must bypass the global compiler, the latter matching the canonical resolver at every observation and knowledge pair; sweep preparation must bypass the split-bars helper; a public experiment fixture names observed, missing-expected and inactive/no-print cells literally; and the source detector separately pins the sole reader and adapter boundary."
-    smallest_failing_change: "Collapse the two clocks, replay eligible header prefixes, let a later-known earlier complete set move the complete-set boundary backwards, restore the family-wide compiler for multi-fact or interval-only families, split and rebind the bars query, mark aligned placeholders observed, discard a winner or reason, exceed the segment limit, build a second fold history reader, pass the substrate object into a stage, or let experiment-derived pulse inspection read the substrate outside the shared fold core (LDG-3063); one registered block fails."
-    cheapest_adequate_lane: "Review: the substrate fixture and source parse are small, but they protect an internal architecture rather than ordinary user behavior."
-    overlapping_evidence: "The WS40 clock carrier tests own factual normalization; these blocks own the shared runtime representation and fold-stage boundary."
   - id: "LCL-0289"
     source: "Cut 16 LDG-3060; historical projection synthesis v12 Sections 5 and 8"
     scope: "History treatment separates expectedness, raw missingness, bounded field-local input carry, output carry, calculation validity, readiness and estimator admission, and Date-valued corporate-action events resolve to an executable close distinct from open-time knowledge"
     oracle_class: "Hostile literal treatment vectors, post-treatment admission counts and a public dated-action posting witness"
-    detecting_blocks: ["LTB-0292"]
+    detecting_blocks: []
     promised_profile: "review"
     owner: "maintainer"
     protected_contract_or_defect: "Carry can otherwise fill backward, refresh its own age, cross inactivity, fabricate volume or silently become an estimator-exclusion rule."
@@ -3218,7 +3074,7 @@ claims:
     source: "Cut 16 LDG-3061; historical projection synthesis v12 Sections 2 and 9"
     scope: "Availability workers stage one immutable history invariant under an owner-scoped descriptor key, send only candidate-varying task payloads and stop their backend after success or worker failure"
     oracle_class: "Payload census, hostile staged-identity checks and public-dispatch cleanup counters"
-    detecting_blocks: ["LTB-0294"]
+    detecting_blocks: []
     promised_profile: "review"
     owner: "maintainer"
     protected_contract_or_defect: "Serializing the full history object per candidate multiplies RAM, while a stale owner-scoped descriptor or worker-dependent identity can silently cross-contaminate candidates and walk-forward folds."
@@ -3226,23 +3082,11 @@ claims:
     smallest_failing_change: "Leave any invariant field in a compact task, omit or alter a descriptor-key component, accept a missing stage, rehash the invariant per candidate or remove the sweep's backend exit guard; the registered block fails."
     cheapest_adequate_lane: "Review: direct staging and hostile identity checks do not require daemon startup."
     overlapping_evidence: "LCL-0291 owns public multi-worker semantics; this claim owns the transport shape and worker-local staged identity."
-  - id: "LCL-0291"
-    source: "Cut 16 LDG-3061; historical projection synthesis v12 Sections 2 and 9"
-    scope: "Availability sweep and walk-forward workers preserve outcomes, hashes, ordering and caller RNG across one, two and three workers; each parallel fold stages its history invariant; and run, sweep and walk-forward features are calculated from the data start (LDG-3064) only to their own window end while addressing the matching columns of the shared projection"
-    oracle_class: "Public one/two/three-worker sweep and walk-forward parity, stage counters and literal data-start fill/equity witnesses"
-    detecting_blocks: ["LTB-0295", "LTB-0296"]
-    promised_profile: "heavy_protocol"
-    owner: "maintainer"
-    protected_contract_or_defect: "Worker staging can otherwise change research identity, reorder candidates or folds, contaminate state, leak RNG changes, silently run walk-forward training sequentially or calculate feature state before or after the current scoring window."
-    oracle_independence: "Public executions compare results and identity fields across worker counts, preserve declared order, pin caller RNG, count one staged training sweep per parallel fold, require every recorded feature calculation end (parsed as an exact instant) to be one of the folds' window ends with every training end present, and name literal run/sweep equity, training equity and test-fill time from return history starting at the data start (LDG-3064 replaced the earlier per-window warmup literals for v12 Section 2's single data-start rule)."
-    smallest_failing_change: "Reorder a worker result, include worker count in research identity, force sequential fold training, remove either calculation boundary or calculate a training window to the snapshot end, use the local pulse index against the full projection, or fail to restore RNG; one registered block fails."
-    cheapest_adequate_lane: "Heavy protocol: persistent local daemon startup is necessary to verify real transport and cannot be represented by a sequential mock alone."
-    overlapping_evidence: "LCL-0290 owns compact transport and the owner-scoped staged descriptor; existing parallel sweep tests own dense dispatch and general dependency setup."
   - id: "LCL-0292"
     source: "Cut 16 LDG-3062; historical projection synthesis v12 Sections 3, 4, 5 and 10 item 2"
     scope: "ledgr_history_frame() returns one fresh cutoff-exact ledgr_history result for one bar field or alias-first feature with explicit full or finite lookback, admissible, decision-axis or explicit selection, finite-observation admission, compact wide or diagnostic long layout, the LDG-3060 evidence vocabulary on long requests, used_before_window and bound empty shapes; the matrix adapter keeps time and instrument provenance; late-known facts change only later reads"
     oracle_class: "Literal fixture arithmetic for values, timestamps, IDs, carry ages and source times; cell-for-cell parity with the whole-prefix treatment primitive at every cutoff of a hostile late-known substrate read in reverse and forward order; serialized earlier results"
-    detecting_blocks: ["LTB-0297", "LTB-0298"]
+    detecting_blocks: []
     promised_profile: "review"
     owner: "maintainer"
     protected_contract_or_defect: "A history read can otherwise leak a future row or later-known fact, seed a finite window independently, carry from the wrong source, hide an inactive-interval print, drop a known explicit ID or accept an unknown one, lose matrix identity, or reuse a cutoff-invariant plane for an instrument whose mask depends on the cutoff."
@@ -3254,7 +3098,7 @@ claims:
     source: "Cut 16 LDG-3062; historical projection synthesis v12 Section 3"
     scope: "History requests record their finite-observation and included-instrument requirements, ledgr_passed_warmup() returns the recorded panel result without rescanning values, and estimation exclusion creates no target, position, fill, durable artifact or snapshot row"
     oracle_class: "Literal requirement and readiness truth table including a warm-up-only result, and a public run that reads history with estimation exclusion compared with an identical run that never reads history"
-    detecting_blocks: ["LTB-0299"]
+    detecting_blocks: []
     promised_profile: "review"
     owner: "maintainer"
     protected_contract_or_defect: "Structural sufficiency can otherwise turn into a readiness or warm-up test, ignore the instrument floor or the admission primitive, and an estimation exclusion can otherwise leak into execution or durable state."
@@ -3262,23 +3106,11 @@ claims:
     smallest_failing_change: "Ignore a recorded requirement, rescan cells in the warm-up helper, ignore min_instruments, or keep an instrument below min_observations; a registered block fails."
     cheapest_adequate_lane: "Review: two eight-session public runs."
     overlapping_evidence: "LCL-0292 owns the history result; Strategy Outputs and Decision Axis contracts own the target rules this block protects."
-  - id: "LCL-0294"
-    source: "Cut 16 LDG-3063; historical projection synthesis v12 Sections 2, 3, 8 and 10 item 9; Cut 16 decision 10"
-    scope: "ledgr_run(), ledgr_sweep() with and without an explicit precompute, run and sweep windows and experiment-derived ledgr_pulse_snapshot() read one causal history at every cutoff: bar, feature, mask, treatment and exclusion planes agree, inspection equals the first pulse of a run starting at the cutoff including P1 corporate-action settlement, and the experiment alone configures inspection"
-    oracle_class: "Literal fixture values, carry evidence, exclusion reasons, cash and equity at session 6, then exact equality of every entry point's captured reads at every session and of inspection with a dated run's first pulse"
-    detecting_blocks: ["LTB-0300"]
-    promised_profile: "review"
-    owner: "maintainer"
-    protected_contract_or_defect: "An entry point can otherwise prepare history, features, opening state or due facts differently from a run, or inspection can grow a pulse-only policy, start or universe argument."
-    oracle_independence: "Session-6 closes, carried CCC close, the BBB SMA window, the 0.5-per-share dividend on two opening shares (cash 1001, equity 1033) and the strict-policy gaps are written from fixture arithmetic; the dated run that inspection must equal is a separate public execution."
-    smallest_failing_change: "Let inspection ignore the experiment's opening, calculate features from a different start than a run starting at the cutoff, skip corporate-action settlement, call the experiment's strategy, give precomputed sweeps stub feature definitions or the dense feature engine version; a registered block fails."
-    cheapest_adequate_lane: "Review: one eight-session fixture exercises every public entry point once."
-    overlapping_evidence: "LCL-0292 owns the history result itself; LCL-0295 owns precompute reuse and refusal; LCL-0296 owns P1/P2-only inspection and availability gating."
   - id: "LCL-0295"
     source: "Cut 16 LDG-3063; historical projection synthesis v12 Section 10 item 16"
     scope: "Availability explicit precompute runs through the shared substrate and is reused only on its exact causal axis, cutoff, policy, snapshot and feature identity; stale payloads refuse before any candidate runs; repeated, earlier and reordered requests are pure; and mutated returned results change no later read, pulse or candidate"
     oracle_class: "Literal SMA payload values and prefix equality, sweep result equality with and without the payload, refusal classes with a candidate-call counter, and cross-candidate equality of history read before mutation"
-    detecting_blocks: ["LTB-0301"]
+    detecting_blocks: []
     promised_profile: "review"
     owner: "maintainer"
     protected_contract_or_defect: "A payload computed for another cutoff, axis, policy, snapshot or feature set could otherwise feed candidates, a refusal could run after candidate work, a dense and an availability payload could cross, and a mutated history value could leak into a later read."
@@ -3290,7 +3122,7 @@ claims:
     source: "Cut 16 LDG-3063; historical projection synthesis v12 Section 8; Cut 16 decision 10"
     scope: "Experiment-derived pulse inspection runs P1 and P2 only, writes no durable row, gives the context no experiment or policy, is called by no package code besides ledgr_pulse_snapshot() and by no documented strategy body, and is refused for dense experiments while the snapshot-and-universe form keeps its dense behavior without history"
     oracle_class: "Mocked P3-P5 stage failures, durable table counts, context field and formal checks, source and documentation scans, and gating refusal classes"
-    detecting_blocks: ["LTB-0302"]
+    detecting_blocks: []
     promised_profile: "review"
     owner: "maintainer"
     protected_contract_or_defect: "Inspection could otherwise execute planning, fills or commits, write run state, become a strategy-side dependency, or give dense experiments a partial availability-history contract."
@@ -3302,7 +3134,7 @@ claims:
     source: "Cut 16 LDG-3064; historical projection synthesis v12 Sections 2 and 8; Cut 16 decision 8"
     scope: "Under carry_test_state an availability walk-forward is one economic chain: each non-final test run executes its last decision at the next session open, and the next window opens from post-fill cash, positions, FIFO lots, every corporate-action row bound but settled later (cash entitlements, dispositions and quantity effects, including rows known only in a later window) and frozen holdings; the chain equals one run on fills, corporate-action postings and dispositions, refusal stops, marks, equity, availability planes and decision diagnostics, ledger reconstruction agrees, and standalone and flat windows keep the terminal rule"
     oracle_class: "Literal boundary fill, dividend posting, FIFO realization, mark sources and equity, plus exact equality with a separately executed single run"
-    detecting_blocks: ["LTB-0303"]
+    detecting_blocks: []
     promised_profile: "review"
     owner: "maintainer"
     protected_contract_or_defect: "Carried windows could otherwise drop the boundary decision, lose an entitlement bound before the boundary, collapse lots to an average basis, re-enter a frozen state, restart mark history, let flat and standalone windows inherit state, or drop a disposition or quantity effect that becomes known after the window holding its effective clock (close review F1)."
@@ -3314,7 +3146,7 @@ claims:
     source: "Cut 16 LDG-3064; historical projection synthesis v12 Section 2"
     scope: "Runs, sweeps, explicit precompute, promotion, run and sweep windows and pulse inspection retain data-start feature and mark values while scoring from their own start; promoted availability pins the stale mark's age and source, ledger reconstruction pins the same equity value, walk-forward pins feature history, and one substrate serves a walk-forward session"
     oracle_class: "Literal first-scoring-pulse SMA, stale BBB mark value and equity at the exercised scoring entry points; promoted availability age and source; reconstructed equity; walk-forward SMA; and a substrate build counter"
-    detecting_blocks: ["LTB-0304"]
+    detecting_blocks: []
     promised_profile: "review"
     owner: "maintainer"
     protected_contract_or_defect: "An exercised scoring path could otherwise restart features or mark values at its scoring start, promotion could lose the stale mark's age or source, a walk-forward session could prepare more than one substrate, or reconstruction could value equity from window-local marks."
@@ -3326,7 +3158,7 @@ claims:
     source: "Cut 16 LDG-3064; historical projection synthesis v12 Section 8 and Section 10 item 11"
     scope: "Rolling and anchored calendar-month folds anchored on 2019-12-31 derive every boundary from the anchor and clamp to month end, with no day drift and no pulse gap across twelve folds"
     oracle_class: "Literal month-end test starts and a coverage count over every daily session"
-    detecting_blocks: ["LTB-0305"]
+    detecting_blocks: []
     promised_profile: "review"
     owner: "maintainer"
     protected_contract_or_defect: "Shifting a boundary from the preceding clamped boundary drifts month-end anchors to earlier days and leaves sessions outside every test window."
@@ -3476,7 +3308,7 @@ claims:
     source: "WS43 close review 43 F3; Cut 16 decision (19)"
     scope: "A custom indicator whose id matches a built-in pattern (sma_<n>, return_1) runs its own function in dense and availability-aware public runs and is never replaced by the built-in; the built-ins under the same ids still compute their own values; in a default session and in either call order (built-in and custom sma_3), with runs, sweeps and two-worker sweeps never writing the session indicator registry and an explicit user registration of sma_200 left unchanged by a run; two different definitions under one id in one experiment refuse; a stored fingerprint matching neither the built-in nor a resolvable indicator refuses with ledgr_run_hash_mismatch, and a reopened config without the carried indicators whose stored fingerprint differs from the registered definition refuses with ledgr_run_hash_mismatch"
     oracle_class: "Strategy-observed feature values from public dense and availability runs on 55-session snapshots (custom and built-in sma_50 and return_1, built-in and custom sma_3 in both orders) against literal constants and an SMA oracle function; registry snapshots before and after runs and sweeps; an explicit-registration lookup; duplicate-definition and unregistered-fingerprint refusals"
-    detecting_blocks: ["LTB-0321"]
+    detecting_blocks: []
     promised_profile: "review"
     owner: "maintainer"
     protected_contract_or_defect: "Before this workstream a custom sma_3 or return_1 silently computed the built-in in both modes, so the strategy read numbers its own definition never produced."
@@ -3487,7 +3319,7 @@ claims:
     source: "WS43 re-review 1 R2; contracts.md Inspection (used_before_window)"
     scope: "used_before_window is TRUE when any returned feature value used history before the returned window: an output-carried value whose source precedes the window, a value computed from a carried input whose source precedes the window, a bounded window that spans a lifetime-inactive interval, and a bounded value with stable_after > requires_bars whose segment readiness began before the window; it is FALSE when every value's dependency lies inside the window"
     oracle_class: "Public one-session frame reads on the WS42 fixture under output carry and default carry at sessions 2 and 3, and a direct read over sessions 6-7 and 1-2 of an SMA(2) across an inactive interval"
-    detecting_blocks: ["LTB-0322"]
+    detecting_blocks: []
     promised_profile: "review"
     owner: "maintainer"
     protected_contract_or_defect: "The width-only rule reported FALSE for carried values and inactive-spanning windows, so a strategy was told its read used no earlier history when it did."
@@ -3510,7 +3342,7 @@ claims:
     source: "Cut 16 LDG-3075; Cut 16 decision (17); history_representation_map.md Section 3"
     scope: "The history substrate holds no diagonal expected, halted, missing-bar or inactive-print plane, no gap_type or is_synthetic bar plane, no unread families, universe_rule or valuation_policy field and one session calendar, and stores no membership or trading-status segments (only their per-instrument counts) and none of the five compilers that built them (Cut 16 decision 22); the fold keeps no per-pulse bar packet: it reads the prepared bar planes by index and feeds the flat current-pulse columns without a frame; the provider has no bar-history closure; candidate tasks and the staged invariant carry no precomputed_features object; readers that need only the session calendar compile no provider"
     oracle_class: "Structural: literal substrate, bar-plane, packet and provider names, removed helper names absent from the namespace, candidate signatures and staged-invariant fields, and the session-only readers' sources; plus the literal missing close cell on the prepared close plane on the WS41 fixture"
-    detecting_blocks: ["LTB-0332"]
+    detecting_blocks: []
     promised_profile: "fast"
     owner: "maintainer"
     protected_contract_or_defect: "Cut 16 decision (17), simplify before proving: each removed representation had no product reader on the accepted Workstream 43 tree (history_representation_map.md), cost memory in every run, sweep and staged daemon, and must not return unnoticed."
@@ -3532,9 +3364,9 @@ claims:
     overlapping_evidence: "LTB-0307 and LTB-0308 compare every catalogue row and constructor declaration literally; LTB-0144 pins the engine helper list including ledgr_indicator_history_catalogue."
   - id: "LCL-0324"
     source: "Cut 16 LDG-3076; history_representation_map.md Section 2 (fast-path rule)"
-    scope: "The fact compilers that remain under every LDG-3075 segment option agree with their canonical resolvers on random families: the per-instrument (L-2) and sparse (L-3) two-clock lifetime compilers and the terminal compiler (T-1) against ledgr_history_lifetime_resolve_applicable() at every observation and at cutoffs on, between and after sessions; the provider plan's diagonal lifetime state, terminal label and winner (L-4) and status (S-3) against the canonical lifetime and status rules; and the prepared membership cursor (M-2) against ledgr_membership_resolve_prepared() for complete, incomplete and lagged headers mixed with interval rows, read forward, backward and shuffled"
+    scope: "The fact compilers that remain under every LDG-3075 segment option agree with their canonical resolvers on random families: the per-instrument (L-2) and sparse (L-3) two-clock lifetime compilers and the terminal compiler (T-1) against ledgr_history_lifetime_resolve_applicable() at every observation and at cutoffs on, between and after sessions; the provider plan's diagonal lifetime state, terminal label and winner (L-4) and status (S-3) against the canonical lifetime and status rules; and the prepared membership cursor (M-2) against ledgr_membership_resolve_prepared() for complete, incomplete and lagged headers mixed with interval rows, read forward, backward and shuffled; Availability execution has one immutable causal-history substrate with separate observation and knowledge clocks, exact winning evidence, per-instrument segment compilation for status, lifetime, terminal and interval-only membership, linear complete and incomplete membership advancement, one unsplit bars frame, path-identical observation planes and one fold history reader built at entry, with the stages reading prepared planes by index"
     oracle_class: "Randomized differential (fixed seed, thirty families of five instruments over fourteen sessions) against the canonical resolvers evaluated directly on the fact rows"
-    detecting_blocks: ["LTB-0334"]
+    detecting_blocks: []
     promised_profile: "review"
     owner: "maintainer"
     protected_contract_or_defect: "The fast-path rule (optimization_coding_style.qmd): a fast path names its canonical path, its differential and its exit. The map found the sparse lifetime compiler, the diagonal plan and the cursor without a registered randomized differential."
@@ -3542,23 +3374,11 @@ claims:
     smallest_failing_change: "Write a wrong reason in the sparse compiler, apply only the first knowledge epoch per instrument, never report an asserted terminal, rank diagonal lifetime facts by row order, treat every membership header as complete or ignore status precedence in the plan; LTB-0334 fails (mutations P1-P6)."
     cheapest_adequate_lane: "Review: about six seconds of in-memory compilation and resolution; no snapshot."
     overlapping_evidence: "LTB-0291 pins literal two-clock cases and diagonal agreement at three pulses; LTB-0298 pins history-read masks against the whole-prefix primitive."
-  - id: "LCL-0325"
-    source: "Cut 16 decision (22); LDG-3075; LDG-3076"
-    scope: "Membership and trading-status segment counts derived without stored segments equal, per instrument, the fact counts, segment counts, ratios and limits the BASE b9d098c8 compilers stored, for complete, incomplete, mixed, interval-only and lagged membership families and for one-fact and multi-fact status families; a declared segment_limit breach refuses with the same condition class, message and fields; a whole substrate refuses with the same first family and instrument; and literal one-fact and multi-fact status families pin their counts and default limits max(4 * facts, 16). Same-clock membership is compared with the canonical resolver by LTB-0337 under Cut 16 decision (24)."
-    oracle_class: "Randomized differential (fixed seed, 24 rounds of four membership shapes (complete, interval-only, incomplete, lagged mixed) and two status shapes; a declared limit one below the largest count in each family whose largest count exceeds 1, more than 100 breaches) against the frozen BASE compilers in helper-history-segment-reference.R, plus four declared limits on the WS41 substrate fixture"
-    detecting_blocks: ["LTB-0335"]
-    promised_profile: "review"
-    owner: "maintainer"
-    protected_contract_or_defect: "Cut 16 decision (22): the segment guard refuses exactly as before although membership and trading-status segments are counted, not stored; contracts.md Availability Provider, Knowledge And Timing."
-    oracle_independence: "Membership expectations come from verbatim copies of the removed BASE membership compilers, which compile and guard segments through the canonical resolver; the package's membership counter is not consulted. The frozen status reference calls the package's live one-fact and per-instrument compilers, which the status counter also uses, so for status the differential is not independent: the literal status witnesses (counts 2 and 6, limits 16 and 20, one literal refusal message) carry that half."
-    smallest_failing_change: "Count a lagged header from its break to the axis end, ignore interval cover, let a later complete header block before it is known, change the guard message or default limit, or change the one-fact compiler's default floor; LTB-0335 fails (mutations Q1, Q2, Q4, Q5, Q6, X16)."
-    cheapest_adequate_lane: "Review: about seven seconds of in-memory compilation; no snapshot."
-    overlapping_evidence: "LTB-0291 compares the WS41 fixture's counts with the reference and keeps its two-clock literals on the reference compilers; the WS46 byte-identity runner records run, sweep and inspection refusals at declared limits on five fixtures."
   - id: "LCL-0326"
     source: "Cut 16 decision (23); WS46 close review F1"
     scope: "A snapshot whose membership, trading-status or lifetime facts include one with no knowledge time is refused with ledgr_fact_knowledge_missing (naming the family) by ledgr_run, ledgr_sweep, ledgr_precompute_features, ledgr_walk_forward and experiment-derived ledgr_pulse_snapshot, and no run, ledger event, sweep or walk-forward session row is written"
     oracle_class: "Public entry points on three literal snapshots (one family each with one fact constructed without a knowledge time), with the store tables counted before and after each call"
-    detecting_blocks: ["LTB-0336"]
+    detecting_blocks: []
     promised_profile: "review"
     owner: "maintainer"
     protected_contract_or_defect: "contracts.md Provider, Knowledge And Timing (Cut 16 decision 23): such facts reached an internal error on BASE and, after LDG-3075, ran with the fact never applied or failed at the first history read."
@@ -3568,9 +3388,9 @@ claims:
     overlapping_evidence: "The WS46 identity runner has no such fact; the ingest audit records knowledge_time_missing at seal."
   - id: "LCL-0327"
     source: "Cut 16 decision (24); WS46 close review F3"
-    scope: "Membership segment counts equal the canonical two-clock count for every shape, including same-clock families whose facts take effect between the same two sessions; a literal family the removed same-clock counter undercounted (3 and 2) counts 4 and 3 and is refused at limit 3 with a literal message; a literal tie family (a complete and an incomplete set with identical clocks between two sessions) counts 2 per instrument and runs at limit 2; a literal family of four complete sets sharing one knowledge time counts 4 per instrument, runs at limit 4 and is refused at limit 3"
+    scope: "Membership segment counts equal the canonical two-clock count for every shape, including same-clock families whose facts take effect between the same two sessions; a literal family the removed same-clock counter undercounted (3 and 2) counts 4 and 3 and is refused at limit 3 with a literal message; a literal tie family (a complete and an incomplete set with identical clocks between two sessions) counts 2 per instrument and runs at limit 2; a literal family of four complete sets sharing one knowledge time counts 4 per instrument, runs at limit 4 and is refused at limit 3; Membership and trading-status segment counts derived without stored segments equal, per instrument, the fact counts, segment counts, ratios and limits the BASE b9d098c8 compilers stored, for complete, incomplete, mixed, interval-only and lagged membership families and for one-fact and multi-fact status families; a declared segment_limit breach refuses with the same condition class, message and fields; a whole substrate refuses with the same first family and instrument; and literal one-fact and multi-fact status families pin their counts and default limits max(4 * facts, 16). Same-clock membership is compared with the canonical resolver by LTB-0337 under Cut 16 decision (24)."
     oracle_class: "Three literal families plus a randomized differential (48 families: same-clock and lagged set headers and interval rows, the shapes the public API can store) against a brute-force count from ledgr_membership_resolve_prepared() at every axis column and knowledge epoch"
-    detecting_blocks: ["LTB-0337"]
+    detecting_blocks: []
     promised_profile: "review"
     owner: "maintainer"
     protected_contract_or_defect: "Cut 16 decision (24): every membership shape is counted by the canonical fact counter. On publicly storable shapes (header-only or interval-only per universe) the diagonal counter only undercounted and admitted families above their limit (fail-open); on internally built families mixing set headers and interval rows it also overcounted (focused re-review 1, R3)."
@@ -3702,7 +3522,7 @@ claims:
     source: "Cut 16 LDG-3072; WS42 close review F4; close review 44a F1 and F2; re-review 1 R1-R3; re-review 2 S1-S4; Cut 16 decision (30)"
     scope: "ledgr_strategy_preflight(), a best-effort static check (decision 30), classifies as tier_3, with a reason naming the access, a strategy that: extracts a literal private context field name with $, @, [[ or [ on any object (ctx$.history, an aliased context, ctx@.notes, ctx$.notes written); names a future-bearing carrier anywhere, as a string (getElement, .subset2, mget, a name in a variable) or as a symbol, including inside quote(), bquote() and substitute() (do.call(with, ...), do.call(evalq, ...)); names a non-exported ledgr object as a symbol (also quoted; not as the member after $ or @ and not a name the body binds itself) or as ledgr:::name; uses an environment-reaching function (environment(), parent.frame(), sys.function(), asNamespace(), getNamespace(), getFromNamespace(), getAnywhere(), get0(), mget(), body<-, formals<-, as.function(), unserialize() and rlang equivalents such as ns_env(), fn_env() and fn_body<-), whether called (also attached), qualified, assigned through with or without a package prefix (base::body(f) <-, base::formals(f) <-, rlang::fn_body(f) <-), passed as a value, extracted and called (baseenv()$environment(...), [[ 'environment' ]](...)) or named as a string or member in a functional's function slot (lapply, sapply, Map, match.fun, do.call); or calls substitute() with an environment or list or bquote() with where, by name or position. ledgr_run(), ledgr_sweep() and ledgr_walk_forward() refuse such a strategy with ledgr_strategy_tier3 and leave every store table's row count unchanged. Public reads, the history API, a qualified exported ledgr helper, a strategy's own dot-prefixed data (list $.fitted, data frame .pred, lm $.fitted), strings naming pulse-local private fields (.notes, .positions) an ordinary field, column or label called environment (also as data handed to tapply, sapply, lapply or mapply outside the function slot), the strategy's own names equal to ledgr internals (config_hash, res$config_hash, compute_sharpe_ratio, snapshot_state) and bquote() splicing without an environment stay tier_1 as at BASE, a package-qualified call stays tier_2, and the private field list covers every dot-prefixed field the package places on a context"
     oracle_class: "Literal tier and reason fragments for forty-nine hostile strategy bodies and thirteen valid ones; literal per-table row counts before and after the refused public calls; a source scan of R/ for ctx dot-field names compared with the preflight's list"
-    detecting_blocks: ["LTB-0371"]
+    detecting_blocks: []
     promised_profile: "review"
     owner: "maintainer"
     protected_contract_or_defect: "contracts.md Strategy Preflight and Reproducibility And Preflight (LDG-3072, Cut 16 decision 30): ctx$.history holds the whole prepared substrate, the closures behind public context functions hold the context and the run's feature projection, and ledgr's internal namespace holds the history accessors, so a strategy reaching through them could read future values and still pass preflight as tier_1 (WS42 close review F4; close review 44a F1; re-review 1 R1); valid strategies with their own dot-prefixed or environment-named data must keep their tier (close review 44a F2; re-review 1 R2). Preflight is static and best-effort; deliberate subversion of R evaluation is outside the guarantee."
@@ -3770,23 +3590,11 @@ claims:
     smallest_failing_change: "Skip the consistency check in the accessor or warm-up helper, misorder unnamed weights, accept a length mismatch, match named weights by position or by the inverse permutation, drop the excluded IDs or list unrequested rows among them, drop the footer, or ignore a recorded readiness requirement; LTB-0407 fails (mutations A1-A7, Q6, X5, X6, Y10)."
     cheapest_adequate_lane: "Review: two eight-session availability runs."
     overlapping_evidence: "LTB-0297 pins the matrix adapter and the recorded metadata; LTB-0299 pins structural sufficiency with an explicit lookback."
-  - id: "LCL-0398"
-    source: "Cut 16 LDG-3068; Cut 16 evidence_owners"
-    scope: "Every v12 Section 10 item named in Cut 16 evidence_owners (1-17, 18a, 18b) appears once with one primary owner that exists in tickets.yml; its contributing and routed owners match the expected map; every detecting block the map assigns to a primary, contributing or integration owner is cited in that ticket's evidence, registered in claims.yml and defined by exactly one [LTB] test block; items whose owner has not closed (14 LDG-3070, 17 LDG-3069, 18b routed to WS7 and recorded by LDG-3071) are pending only while that owner is open"
-    oracle_class: "Source-derived structural check: the parsed evidence_owners string, ticket evidence text, claims.yml and test files against a literal item map written from v12 Section 10 and the owner tickets"
-    detecting_blocks: ["LTB-0408"]
-    promised_profile: "review"
-    owner: "maintainer"
-    protected_contract_or_defect: "LDG-3068 acceptance: the evidence_owners map must resolve to registered detecting blocks with no missing or duplicate primary owner, including contributing and routed owners."
-    oracle_independence: "The expected item map is a literal in the block; the check reads the governance sources it verifies and supplies none of their content."
-    smallest_failing_change: "Drop an item or name it twice in evidence_owners, change an item's primary or contributing owner, close a pending owner without naming its blocks, or remove a mapped block's citation, claim or test; LTB-0408 fails (mutations O1-O5)."
-    cheapest_adequate_lane: "Review: YAML and text reads only; in a built package without inst/design the block returns early."
-    overlapping_evidence: "The control-plane claims check resolves every registered block to a test; it does not tie blocks to evidence owners."
   - id: "LCL-0399"
     source: "Cut 16 LDG-3068; v12 Section 10 item 15; Cut 16 decision (29)"
     scope: "On a fixture whose lifetime-inactive interval (sessions 5-6) becomes known at session 7, history reads match a hand oracle: before knowledge every session is expected, a missing close carries (43, age 1), and SMA(2) reads NA, 42, 43, 46.5, 52.5, 58; from session 7 the interval's prints stay readable as inactive_interval_print with barrier lifetime_inactive and are never valid, earlier expected cells keep their values, and SMA(2) at session 7 spans the interval to session 4 (59) and is 72 at session 8; scalar and vector reads agree; with input carry disabled the missing close is raw_missing, the SMA reads NA, 42, NA, NA, 52.5, 58 and 59 at session 7; with output carry alone only the session whose own input is missing is filled (42, age 1); the session-6 results are byte-identical after later reads; and feature history is a vintage view (Cut 16 decision 29): after knowledge the interval's feature cells keep their at-pulse values (52.5, 58) and evidence (expected, valid, every plane identical to the session-6 read) while bar history restates them as inactive prints."
     oracle_class: "Independent hand oracle: literal values, masks, carry, readiness and reasons written from the fixture closes and v12 Sections 4-6 and Cut 16 decision (15), not from ledgr entry-point agreement"
-    detecting_blocks: ["LTB-0409"]
+    detecting_blocks: []
     promised_profile: "review"
     owner: "maintainer"
     protected_contract_or_defect: "v12 Section 10 item 15 and contracts.md Pulse Data And Axis-Aligned Accessors: a late-known lifetime change must change only later reads, with the expected-session mask change, input carry disabled and output carry alone pinned independently, and earlier returned results immutable."
@@ -3796,9 +3604,9 @@ claims:
     overlapping_evidence: "LTB-0313 pins the knowledge-range split on the substrate; LTB-0298 pins bar-read cutoff suffixes and immutability."
   - id: "LCL-0400"
     source: "Cut 16 LDG-3068; v12 Section 10 items 2, 9 and 15"
-    scope: "At sessions 6, 7 and 8 of the late-known lifetime fixture, ledgr_run(), ledgr_sweep(), ledgr_sweep() with an explicit ledgr_precompute_features() payload, the test windows of a two-fold carried ledgr_walk_forward() and experiment-derived ledgr_pulse_snapshot() each return the hand-oracle close history, SMA(2) frame values, matrix with ISO row and instrument column names, scalar ctx$feature(), ctx$vec$feature() and current close"
+    scope: "At sessions 6, 7 and 8 of the late-known lifetime fixture, ledgr_run(), ledgr_sweep(), ledgr_sweep() with an explicit ledgr_precompute_features() payload, the test windows of a two-fold carried ledgr_walk_forward() and experiment-derived ledgr_pulse_snapshot() each return the hand-oracle close history, SMA(2) frame values, matrix with ISO row and instrument column names, scalar ctx$feature(), ctx$vec$feature() and current close; ledgr_run(), ledgr_sweep() with and without an explicit precompute, run and sweep windows and experiment-derived ledgr_pulse_snapshot() read one causal history at every cutoff: bar, feature, mask, treatment and exclusion planes agree, inspection equals the first pulse of a run starting at the cutoff including P1 corporate-action settlement, and the experiment alone configures inspection"
     oracle_class: "Independent hand oracle per surface and session; agreement among entry points is not the oracle"
-    detecting_blocks: ["LTB-0410"]
+    detecting_blocks: []
     promised_profile: "review"
     owner: "maintainer"
     protected_contract_or_defect: "LDG-3068 acceptance: run, sweep, walk-forward, pulse inspection, frame, matrix, scalar and explicit-precompute surfaces agree where their contracts overlap while independent oracles can still make them all fail."
@@ -3810,7 +3618,7 @@ claims:
     source: "Cut 16 LDG-3068 (added 2026-10-20)"
     scope: "Under split_adjusted, a cash dividend entitled before a 2:1 split is credited as gross_cash_per_parent_unit times the held split-adjusted quantity, with nothing converted at the split: 0.50 per adjusted share on 10 shares posts 5 at its entitlement session and cash stays 1005 with no fill or position change across the split; the same dividend supplied as 1.00 per as-traded share posts 10, twice the economic amount"
     oracle_class: "Literal cash, positions value, ledger metadata and fill count derived by hand from the split ratio and the declared amount"
-    detecting_blocks: ["LTB-0411"]
+    detecting_blocks: []
     promised_profile: "review"
     owner: "maintainer"
     protected_contract_or_defect: "contracts.md Units, Price Basis And Universe: corporate-action per-parent-unit terms are per split-adjusted share; an amount declared per as-traded share before a later split is credited the split factor too large unless the adapter converts it."
@@ -3818,23 +3626,11 @@ claims:
     smallest_failing_change: "Scale the credited amount by any split or price ratio, bind a quantity other than the held adjusted one, or post at another session; LTB-0411 fails (mutations U1-U3)."
     cheapest_adequate_lane: "Review: two six-session snapshots and runs."
     overlapping_evidence: "LTB-0303 and the corporate-action cash tests pin posting time and entitled quantity without a split."
-  - id: "LCL-0402"
-    source: "Cut 16 LDG-3068; v12 Section 10 item 18a (owner LDG-3067)"
-    scope: "No package or test source names the deleted test-only sweep feature-matrix helper and the namespace does not define it; the three direct-fold fixtures in test-sweep.R take their projection from ledgr_sweep_test_precomputed(), which calls ledgr_precompute_features()"
-    oracle_class: "Structural source scan and namespace lookup"
-    detecting_blocks: ["LTB-0412"]
-    promised_profile: "review"
-    owner: "maintainer"
-    protected_contract_or_defect: "v12 Section 10 item 18a: LDG-3067 deleted the helper and moved its three fixtures to production precompute; its evidence recorded the deletion without a registered detector."
-    oracle_independence: "Literal helper name (assembled so the block does not match itself), literal fixture count."
-    smallest_failing_change: "Reintroduce the helper in R/ or tests, or rebuild a fixture's projection without production precompute; LTB-0412 fails (mutation H1)."
-    cheapest_adequate_lane: "Review: source reads only; in a built package the block returns early."
-    overlapping_evidence: "The unregistered test-sweep.R blocks keep the prebuilt-view and mutation-isolation assertions."
   - id: "LCL-0403"
     source: "Cut 16 LDG-3068; Cut 16 decision (29); close review 44a F5"
     scope: "On a fixture with an inactive interval learned at a session open, a delisting learned exactly at a pulse instant and a later relisting, feature history read at the last cutoff keeps every cell as computed at its own pulse (values NA, 40, 42, 45, 45, 52, 57, NA, NA, NA, 85, 95, the at-pulse expected mask, reasons and a sticky terminal barrier from the knowledge pulse on), each cell equal to the cell read at its own pulse, while bar history is restated with the cutoff's knowledge; and a three-session read whose last bounded value (59) used a session before the window reports used_before_window under each cell's own mask"
     oracle_class: "Independent hand oracle: literal values, masks, reasons and the used_before_window flag written from the fixture closes, the lifetime facts and decisions (15), (20) and (29)"
-    detecting_blocks: ["LTB-0413"]
+    detecting_blocks: []
     promised_profile: "review"
     owner: "maintainer"
     protected_contract_or_defect: "Cut 16 decision (29) and contracts.md Pulse Data And Axis-Aligned Accessors: the vintage reach, the epoch boundary when knowledge arrives at the pulse instant and the vintage terminal plane had no registered detector (close review 44a F5)."
@@ -4658,18 +4454,6 @@ claims:
     smallest_failing_change: "Swap ctx/weights, omit the explicit leaver refusal, reserve a holding twice, redistribute an unavailable request, or lose base/fraction provenance."
     cheapest_adequate_lane: "One in-memory context and vector sizing only; fast."
     overlapping_evidence: "Durable parity tests own execution after target validation; this claim owns pre-execution authoring semantics."
-  - id: "LCL-0521"
-    source: "v0.2.3 Cut 7 LDG-3184; strategy-authoring synthesis D6-D7"
-    scope: "Experiment construction requires explicit investor opening and costs, admits an evidenced zero-cash book, refuses pre-attached schedules, discloses costs and every-pulse scheduling, and gives run and sweep the same authoritative mixed-cadence query service"
-    oracle_class: "Public constructor refusals plus a counted pure-query context"
-    detecting_blocks: ["LTB-0531"]
-    promised_profile: "fast"
-    owner: "maintainer"
-    protected_contract_or_defect: "Silent capital or cost defaults fabricate an investor, while a due helper that compiles or executes strategy code creates a second scheduler."
-    oracle_independence: "The expected constructor messages name public constructors; counted alternating declarations independently pin one validation per call and one hash/compile per distinct schedule; a bar-native strategy checks run/sweep refusal parity."
-    smallest_failing_change: "Restore either default, reject explicit zero capital with holdings, accept an attached schedule, omit default disclosures, revalidate or rehash alternating schedules, or give run and sweep different query authority."
-    cheapest_adequate_lane: "One tiny snapshot and two scalar queries; fast."
-    overlapping_evidence: "The scheduler suite owns compiled boundary semantics; this claim owns D6's public mixed-cadence entrance and D7's required inputs."
   - id: "LCL-0522"
     source: "v0.2.3 Cut 7 LDG-3185; strategy-authoring synthesis D5"
     scope: "Declared asset and portfolio scalar defaults preserve their atomic type and explicit missingness in memory; asset fields align by stable ID across a changed decision axis and unknown/off-axis fields refuse"
@@ -4826,35 +4610,11 @@ claims:
     smallest_failing_change: "Remove one pattern, its defining policy or state field, the sizing disclosure, or restore one retired context reader."
     cheapest_adequate_lane: "Read the source and committed rendered article in the documentation file's review profile."
     overlapping_evidence: "The WS5 checker owns the cross-file inventory; this claim owns the public teaching artifact."
-  - id: "LCL-0535"
-    source: "v0.2.3 Cut 9 LDG-3195; context-frame-retirement synthesis B1-B7"
-    scope: "Runtime, experiment and snapshot pulse contexts expose one flat primitive surface, refuse all four retired frame names, preserve declared alias and unmapped radix order, agree on names and inspection values, omit snapshot-only alias metadata, expose missing bars as NA close values, and keep an independently valued retained context/helper result frozen"
-    oracle_class: "Three real pulse-context entrances over one mapped two-instrument run, literal retired-name refusals and retained values"
-    detecting_blocks: ["LTB-0546"]
-    promised_profile: "fast"
-    owner: "maintainer"
-    protected_contract_or_defect: "A removed frame, compatibility alias, second alias source, snapshot hash or reusable fold buffer could re-enter the strategy context."
-    oracle_independence: "The oracle names the public flat columns, map declaration order and expected values directly and compares independently constructed entrances."
-    smallest_failing_change: "Restore one retired name, expose a data frame directly in the context or recursively through the primitive lookup closures, retain snapshot alias metadata, change declared mapped or unmapped radix order, hide a real missing bar, or leak a later pulse into the retained close/helper value."
-    cheapest_adequate_lane: "One five-pulse two-instrument run plus two inspection contexts; fast."
-    overlapping_evidence: "Existing context and feature-map claims own scalar access; this claim owns retirement and entrance parity."
-  - id: "LCL-0536"
-    source: "v0.2.3 Cut 9 LDG-3195; context-frame-retirement synthesis B6/B9/B10"
-    scope: "P2 contains no frame constructor, directly retired frame builders are absent, the exact maintained-source census requires every declared source root, scans a nonzero file population and pins the exact retired-name hit count in each targeted refusal or forbidden-string test, readable-name preparation occurs once per run and candidate, repeated reads reuse hashed membership, fixture feature timestamps normalize vectorially, and inspection/print/error closures contain no growing-row assembly, identity work or frame read"
-    oracle_class: "Namespace absence and source-structure closure over the P2 and inspection entry points"
-    detecting_blocks: ["LTB-0547"]
-    promised_profile: "fast"
-    owner: "maintainer"
-    protected_contract_or_defect: "Eager frames or expensive trust-boundary work could silently return to every decision pulse."
-    oracle_independence: "Literal forbidden function names and operations are checked independently of runtime timing."
-    smallest_failing_change: "Call one retired constructor from P2, restore a deleted builder, omit a census root, scan zero files, add a supported retired use even to a pinned refusal-test file, rebuild readable names in a read, prepare the resolver per pulse or outside each candidate, reparse the pulse timestamp while constructing P2, normalize fixture feature timestamps row by row, use rbind in either helper, or make print/error handling build a long feature table."
-    cheapest_adequate_lane: "One namespace and source inspection; fast."
-    overlapping_evidence: "Performance records remain descriptive; this claim owns structural absence only."
   - id: "LCL-0537"
     source: "v0.2.3 Cut 9 LDG-3195; context-frame-retirement synthesis B4"
     scope: "A known mapped feature over an empty real decision axis returns typed empty long output and a three-column wide result, while an unknown mapped feature still refuses"
     oracle_class: "One declared-session availability run whose complete membership becomes empty"
-    detecting_blocks: ["LTB-0548"]
+    detecting_blocks: []
     promised_profile: "review"
     owner: "maintainer"
     protected_contract_or_defect: "Frame removal could turn an honest empty axis into an unknown-feature refusal or untyped output."
@@ -5034,7 +4794,7 @@ claims:
     source: "inst/design/rfc/rfc_lean_core_deletion_readiness_v0_2_3_addendum.md rule 3 (the hold merge); v0.2.3 Cut 28 workstream 49 close review round 1, finding C1 (maintainer decision 2026-11-29, amendment_ws49h)"
     scope: "ctx$hold() has one semantic owner: the aligned finite-positions fast path is the first branch of ledgr_pulse_context_current_targets(), both helper constructors (ledgr_pulse_context_helpers() in the fold and ledgr_pulse_context_helper_bundle()) call that owner once per hold() call, and every other input reaches its alignment and its refusals with their classes and messages"
     oracle_class: "Counted owner calls through a mocked binding that wraps the real owner, and literal values, classes and messages on hand-built lookups"
-    detecting_blocks: ["LTB-0570"]
+    detecting_blocks: []
     promised_profile: "fast"
     owner: "maintainer"
     protected_contract_or_defect: "The switch left the hold fast path in the fold helper while the owner had none, so two entrances implemented the success path (close review C1); the merge must not regress to a second implementation."
@@ -5960,4 +5720,195 @@ claims:
     oracle_class: "recorded FIFO simple-boundary inputs and outcomes"
     detecting_blocks: []
     promised_profile: "fast"
+    owner: "maintainer"
+
+# F3
+  - id: "LCL-1105"
+    source: "contracts.md#contract-context-pulse-data"
+    scope: "non-fill transitions invalidate entry without fabricating exit"
+    oracle_class: "reference"
+    detecting_blocks: []
+    promised_profile: "fast"
+    owner: "maintainer"
+  - id: "LCL-1107"
+    source: "contracts.md#contract-execution-identity"
+    scope: "plain, uncarried and carried configuration hashes bind exact provenance"
+    oracle_class: "reference"
+    detecting_blocks: []
+    promised_profile: "fast"
+    owner: "maintainer"
+  - id: "LCL-1109"
+    source: "contracts.md#contract-context-inspection"
+    scope: "projection contexts manifest inspection only on demand"
+    oracle_class: "invariant"
+    detecting_blocks: []
+    promised_profile: "fast"
+    owner: "maintainer"
+  - id: "LCL-1111"
+    source: "contracts.md#contract-context-pulse-data"
+    scope: "pulse context exposes active aliases as flat columns"
+    oracle_class: "reference"
+    detecting_blocks: []
+    promised_profile: "fast"
+    owner: "maintainer"
+  - id: "LCL-1113"
+    source: "contracts.md#contract-context-pulse-data"
+    scope: "interactive pulse snapshots expose strategy authoring helpers"
+    oracle_class: "invariant"
+    detecting_blocks: []
+    promised_profile: "fast"
+    owner: "maintainer"
+  - id: "LCL-1116"
+    source: "contracts.md#contract-strategy-outputs"
+    scope: "context payload failures are classed before projection"
+    oracle_class: "negative"
+    detecting_blocks: []
+    promised_profile: "fast"
+    owner: "maintainer"
+  - id: "LCL-1117"
+    source: "contracts.md#contract-strategy-decision-axis"
+    scope: "raw and convenience signals share raw values and eligibility; Flat feature reads stay plain raw vectors, while explicit signal helpers carry the buyable plane; Context signals cover the decision axis and carry the eligibility plane"
+    oracle_class: "invariant"
+    detecting_blocks: []
+    promised_profile: "fast"
+    owner: "maintainer"
+  - id: "LCL-1129"
+    source: "contracts.md#contract-context-pulse-data"
+    scope: "flat context columns are named, lazy, strict and frozen; Runtime, experiment and snapshot pulse contexts expose one flat primitive surface, refuse all four retired frame names, preserve declared alias and unmapped radix order, agree on names and inspection values, omit snapshot-only alias metadata, expose missing bars as NA close values, and keep an independently valued retained context/helper result frozen"
+    oracle_class: "negative"
+    detecting_blocks: []
+    promised_profile: "review"
+    owner: "maintainer"
+  - id: "LCL-1137"
+    source: "contracts.md#contract-context-pulse-data"
+    scope: "history results are cutoff-exact suffixes and stay immutable"
+    oracle_class: "negative"
+    detecting_blocks: []
+    promised_profile: "review"
+    owner: "maintainer"
+  - id: "LCL-1146"
+    source: "contracts.md#contract-context-pulse-data"
+    scope: "availability sweeps stage history without semantic drift; Availability sweep and walk-forward workers preserve outcomes, hashes, ordering and caller RNG across one, two and three workers; each parallel fold stages its history invariant; and run, sweep and walk-forward features are calculated from the data start (LDG-3064) only to their own window end while addressing the matching columns of the shared projection"
+    oracle_class: "negative"
+    detecting_blocks: []
+    promised_profile: "review"
+    owner: "maintainer"
+  - id: "LCL-1147"
+    source: "contracts.md#contract-context-pulse-data"
+    scope: "availability walk-forward accepts staged workers; Availability sweep and walk-forward workers preserve outcomes, hashes, ordering and caller RNG across one, two and three workers; each parallel fold stages its history invariant; and run, sweep and walk-forward features are calculated from the data start (LDG-3064) only to their own window end while addressing the matching columns of the shared projection"
+    oracle_class: "negative"
+    detecting_blocks: []
+    promised_profile: "review"
+    owner: "maintainer"
+  - id: "LCL-1154"
+    source: "contracts.md#contract-context-pulse-data"
+    scope: "canonical fill transitions maintain flat context position facts"
+    oracle_class: "reference"
+    detecting_blocks: []
+    promised_profile: "fast"
+    owner: "maintainer"
+  - id: "LCL-1156"
+    source: "contracts.md#contract-context-pulse-data"
+    scope: "canonical replay preserves real same-bar order and non-fill semantics"
+    oracle_class: "negative"
+    detecting_blocks: []
+    promised_profile: "fast"
+    owner: "maintainer"
+  - id: "LCL-1158"
+    source: "contracts.md#contract-context-pulse-data"
+    scope: "restart rebuilds position facts from pulse one"
+    oracle_class: "reference"
+    detecting_blocks: []
+    promised_profile: "review"
+    owner: "maintainer"
+  - id: "LCL-1160"
+    source: "contracts.md#contract-context-pulse-data"
+    scope: "durable restart preserves carried opening anchors"
+    oracle_class: "reference"
+    detecting_blocks: []
+    promised_profile: "review"
+    owner: "maintainer"
+  - id: "LCL-1162"
+    source: "contracts.md#contract-context-pulse-data"
+    scope: "three contiguous walk-forward windows retain entry and exit facts"
+    oracle_class: "invariant"
+    detecting_blocks: []
+    promised_profile: "review"
+    owner: "maintainer"
+  - id: "LCL-1164"
+    source: "contracts.md#contract-context-pulse-data"
+    scope: "preparation counters increment at one site per run and candidate"
+    oracle_class: "negative"
+    detecting_blocks: []
+    promised_profile: "fast"
+    owner: "maintainer"
+  - id: "LCL-1166"
+    source: "contracts.md#contract-context-pulse-data"
+    scope: "scheduled decision skips still count absolute entry age"
+    oracle_class: "reference"
+    detecting_blocks: []
+    promised_profile: "fast"
+    owner: "maintainer"
+  - id: "LCL-1169"
+    source: "contracts.md#contract-context-pulse-data"
+    scope: "runtime strategy contexts expose strategy authoring helpers"
+    oracle_class: "invariant"
+    detecting_blocks: []
+    promised_profile: "heavy_protocol"
+    owner: "maintainer"
+  - id: "LCL-1171"
+    source: "contracts.md#contract-context-pulse-data"
+    scope: "feature-map strategies match across execution entrances"
+    oracle_class: "reference"
+    detecting_blocks: []
+    promised_profile: "heavy_protocol"
+    owner: "maintainer"
+  - id: "LCL-1172"
+    source: "contracts.md#contract-context-pulse-data"
+    scope: "pulse inspection uses the run feature path; Context-first signal, selection, weighting and sizing produce the same economic result through run and sweep; Interactive pulse inspection uses the same feature computation as a real run"
+    oracle_class: "reference"
+    detecting_blocks: []
+    promised_profile: "review"
+    owner: "maintainer"
+  - id: "LCL-1175"
+    source: "contracts.md#contract-context-pulse-data"
+    scope: "strategy contexts expose only current feature values; Supported strategy-context operations expose current feature values but no indexable future projection"
+    oracle_class: "negative"
+    detecting_blocks: []
+    promised_profile: "review"
+    owner: "maintainer"
+  - id: "LCL-1176"
+    source: "contracts.md#contract-context-pulse-data"
+    scope: "authored surface table matches real callback contexts; The installed strategy-context table describes the complete dense and availability callback surfaces; Every pulse context exposes the eligibility planes, and a dense run builds them once"
+    oracle_class: "invariant"
+    detecting_blocks: []
+    promised_profile: "review"
+    owner: "maintainer"
+  - id: "LCL-1182"
+    source: "contracts.md#contract-context-feature-resolution"
+    scope: "precomputed features refuse after a direct capture changes"
+    oracle_class: "negative"
+    detecting_blocks: []
+    promised_profile: "heavy_protocol"
+    owner: "maintainer"
+  - id: "LCL-1183"
+    source: "contracts.md#contract-context-pulse-data"
+    scope: "construction requires investor inputs and schedule queries are pure; Experiment construction requires explicit investor opening and costs, admits an evidenced zero-cash book, refuses pre-attached schedules, discloses costs and every-pulse scheduling, and gives run and sweep the same authoritative mixed-cadence query service"
+    oracle_class: "negative"
+    detecting_blocks: []
+    promised_profile: "review"
+    owner: "maintainer"
+  - id: "LCL-1185"
+    source: "contracts.md#contract-strategy-outputs"
+    scope: "ledgr_target unwraps through the strategy target validator"
+    oracle_class: "reference"
+    detecting_blocks: []
+    promised_profile: "fast"
+    owner: "maintainer"
+  - id: "LCL-1187"
+    source: "contracts.md#contract-strategy-decision-axis"
+    scope: "A selection becomes a fixed-quantity full-universe target"
+    oracle_class: "reference"
+    detecting_blocks: []
+    promised_profile: "review"
     owner: "maintainer"

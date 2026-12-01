@@ -71,3 +71,12 @@ differences. Negative primitive calls need no lookahead run.
 The existing duplicate-axis refusal is already captured in cut18. Its
 witness uses the fold form, including `ledgr_targets_axis_ok(axis)` and
 `axis_attr = list(names = axis)`, under `contract-strategy-outputs`.
+
+The field refusal selection also records seventeen additional retired or
+unknown field reads used by the independent context witnesses. Each case
+builds the same one-instrument primitive context through `field_context()`
+in `dev/test_cut/pin_refusals/context.R`. The twenty-case capture uses the
+same installed pin, capture command and verified extractor above. All twenty
+cases refuse on the pin; none requires a newer-than-pin fallback. The tests
+compare both the complete condition class chain and the literal message.
+No numerical run reference or accepted difference was added.
