@@ -4691,18 +4691,6 @@ claims:
     detecting_blocks: []
     promised_profile: "fast"
     owner: "maintainer"
-  - id: "LCL-0171"
-    source: "Cut 6 LDG-2955, LDG-2958"
-    scope: "A failure before the terminal append commits nothing"
-    oracle_class: "injected failure and ledger replay"
-    detecting_blocks: []
-    promised_profile: "review"
-    owner: "maintainer"
-    protected_contract_or_defect: "An unrelated error raised after a terminal resolves but before its DISPOSITION is appended fails the run instead of being absorbed, and leaves no disposition, lot or cash change in the committed ledger."
-    oracle_independence: "The failure is injected through a mocked internal that supplies no asserted value; the account state is replayed from committed ledger events."
-    smallest_failing_change: "Catch and discard the error, append before validation, or commit the account change before the append."
-    cheapest_adequate_lane: "One three-session public run; review, because the fast lane carries the typed stops."
-    overlapping_evidence: "LTB-0051 covers no-mutation on the scheduled-row path; the availability rollback block covers unrelated fold errors in general."
   - id: "LCL-1365"
     source: "contracts.md#contract-strategy-outputs"
     scope: "Strategy targets naming a missing and an extra instrument, an infinite quantity or a returned helper selection refuse with the recorded class and message, while a reordered plain vector and a ledgr_target come back bare in axis order"
@@ -6397,7 +6385,6 @@ claims:
     detecting_blocks: []
     promised_profile: "heavy_protocol"
     owner: "maintainer"
-  # F1
   - id: "LCL-0914"
     source: "contracts.md#contract-context-feature-path"
     scope: "An experiment keeps a feature function unevaluated and records its features as a function"
@@ -6441,7 +6428,6 @@ claims:
     smallest_failing_change: "Replay the ledger per time in the dense branch while the timeline is available."
     cheapest_adequate_lane: "One eight-bar dense run over two instruments; fast."
     overlapping_evidence: "LTB-0209 covers the active branch and refusal of a decreasing-timestamp ledger; dev/bench dense_availability family."
-  # F2
   - id: "LCL-1042"
     source: "contracts.md#contract-result-read-surfaces"
     scope: "The full summary of a stored run reads line by line as recorded, and its S3 result surfaces (equity, returns, fills, trades, ledger, bench) are tidy tables that refuse invalid arguments and handles with their classes"
@@ -6456,7 +6442,6 @@ claims:
     detecting_blocks: []
     promised_profile: "fast"
     owner: "maintainer"
-  # F3
   - id: "LCL-0089"
     source: "contracts.md#contract-context-pulse-data"
     scope: "Supported strategy-context operations expose current feature values but no indexable future projection"
@@ -6526,7 +6511,6 @@ claims:
     detecting_blocks: []
     promised_profile: "fast"
     owner: "maintainer"
-  # F4
   - id: "LCL-0444"
     source: "contracts.md#contract-snapshot-point-in-time-facts"
     scope: "Corporate-action knowledge filled from an effective or entitlement clock records assumed provenance and family metadata, while supplied knowledge remains evidenced."
@@ -6562,7 +6546,6 @@ claims:
     detecting_blocks: []
     promised_profile: "fast"
     owner: "maintainer"
-  # F5
   - id: "LCL-1313"
     source: "contracts.md#contract-execution-target-risk"
     scope: "A risk parameter whose value is itself an unresolved ledgr_param() refuses with ledgr_invalid_risk_plan before any fold: on a run, as a sweep candidate's setup failure, and before a later step's invalid weight"
@@ -6594,7 +6577,6 @@ claims:
     smallest_failing_change: "Reuse the previous payload whenever the returned replacement is identical() to a cached aliased object."
     cheapest_adequate_lane: "One six-bar dense run over two instruments; fast."
     overlapping_evidence: "LCL-0522 covers typed axis lifecycle; LCL-0006 covers state across compiled accounting."
-  # N1
   - id: "LCL-1447"
     source: "contracts.md#contract-snapshot-bar-validation"
     scope: "Invalid OHLC, non-positive prices, subsecond timestamps, missing instruments and empty bars refuse sealing without publishing a hash, sealed time or sealed status; invalid OHLC from CSV refuses ingestion."
@@ -6616,7 +6598,6 @@ claims:
     detecting_blocks: []
     promised_profile: "review"
     owner: "maintainer"
-  # N2
   - id: "LCL-0072"
     source: "Cut 12 LDG-2849"
     scope: "Low-level state reconstruction rebuilds persisted derived artifacts"
@@ -6669,7 +6650,6 @@ claims:
     detecting_blocks: []
     promised_profile: "fast"
     owner: "maintainer"
-  # N3
   - id: "LCL-0475"
     source: "contracts.md#contract-result-standard-metrics"
     scope: "Run-store equity statistics group the fetched equity table once and preserve first equity, final equity and maximum drawdown for populated and empty runs at three registered scales"
@@ -6682,7 +6662,6 @@ claims:
     smallest_failing_change: "Restore the per-run full-table scan or change run ordering, empty-run values, endpoints or drawdown arithmetic."
     cheapest_adequate_lane: "Three in-memory equity tables and a source-derived call count; fast."
     overlapping_evidence: "Run-store tests pin the public list columns, types and ordering."
-  # N4
   - id: "LCL-1742"
     source: "contracts.md#contract-context-ttr-adapter"
     scope: "TTR input mappings hl, hlc, ohlc and hlcv build TTR's own column names"
@@ -6747,7 +6726,6 @@ claims:
     detecting_blocks: []
     promised_profile: "fast"
     owner: "maintainer"
-  # N5
   - id: "LCL-0180"
     source: "contracts.md#contract-availability-disclosure"
     scope: "The experiment plan lists declared valuation and terminal assumptions with default markers"
@@ -6776,7 +6754,6 @@ claims:
     detecting_blocks: []
     promised_profile: "fast"
     owner: "maintainer"
-  # N6
   - id: "LCL-1935"
     source: "contracts.md#contract-availability-activation-and-calendar"
     scope: "ledgr_valuation_stale() is the five-session freeze, and an availability-aware experiment that omits a valuation policy carries that policy, disclosed as the default valuation.max_sessions 5 in the plan's assumptions and print"
@@ -6812,3 +6789,16 @@ claims:
     detecting_blocks: []
     promised_profile: "review"
     owner: "maintainer"
+  # F5
+  - id: "LCL-0171"
+    source: "Cut 6 LDG-2955, LDG-2958"
+    scope: "A failure before the terminal append commits nothing"
+    oracle_class: "injected failure and ledger replay"
+    detecting_blocks: []
+    promised_profile: "review"
+    owner: "maintainer"
+    protected_contract_or_defect: "An unrelated error raised after a terminal resolves but before its DISPOSITION is appended fails the run instead of being absorbed, and leaves no disposition, lot or cash change in the committed ledger."
+    oracle_independence: "The failure is injected through a mocked internal that supplies no asserted value; the account state is replayed from committed ledger events."
+    smallest_failing_change: "Catch and discard the error, append before validation, or commit the account change before the append."
+    cheapest_adequate_lane: "One three-session public run; review, because the fast lane carries the typed stops."
+    overlapping_evidence: "LTB-0051 covers no-mutation on the scheduled-row path; the availability rollback block covers unrelated fold errors in general."
