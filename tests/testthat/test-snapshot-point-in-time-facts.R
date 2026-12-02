@@ -1819,17 +1819,9 @@ testthat::test_that("committed PIT inputs regenerate and compose", {
     load_package = FALSE
   )
   testthat::expect_identical(environment(ledgr_sim_pit_inputs), asNamespace("ledgr"))
+  # Content identity is the regeneration claim; the saved file's bytes carry
+  # the writing R version, so they are not compared (maintainer, 2026-12-02).
   testthat::expect_identical(generated, ledgr_demo_pit_inputs)
-
-  committed_path <- normalizePath(
-    testthat::test_path("..", "..", "data", "ledgr_demo_pit_inputs.rda"),
-    winslash = "/",
-    mustWork = TRUE
-  )
-  testthat::expect_identical(
-    unname(tools::md5sum(regenerated_path)),
-    unname(tools::md5sum(committed_path))
-  )
 
   data_help_path <- normalizePath(
     testthat::test_path("..", "..", "man", "ledgr_demo_pit_inputs.Rd"),
