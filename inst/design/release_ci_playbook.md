@@ -332,10 +332,8 @@ another local Ubuntu environment is available.
 The minimum DuckDB-sensitive gate is:
 
 ```sh
-Rscript -e "pkgload::load_all('.', quiet=TRUE); testthat::test_file('tests/testthat/test-schema-validator-side-effects.R')"
-Rscript -e "pkgload::load_all('.', quiet=TRUE); testthat::test_file('tests/testthat/test-schema-snapshots.R')"
-Rscript -e "pkgload::load_all('.', quiet=TRUE); testthat::test_file('tests/testthat/test-schema.R')"
-Rscript -e "pkgload::load_all('.', quiet=TRUE); testthat::test_file('tests/testthat/test-persistence-fresh-connection.R')"
+Rscript -e "pkgload::load_all('.', quiet=TRUE); testthat::test_file('tests/testthat/test-persistence-current-format.R')"
+Rscript -e "pkgload::load_all('.', quiet=TRUE); testthat::test_file('tests/testthat/test-persistence-connections.R')"
 ```
 
 If the ticket touched executable documentation or pkgdown-sensitive examples,

@@ -10700,7 +10700,7 @@ tickets:
   - id: "LDG-3298"
     title: "Prune the rest, run 2, and retire the old fold-core blocks"
     workstream: 52
-    status: "open"
+    status: "complete"
     priority: "P1"
     effort: "M"
     dependencies: ["LDG-3297"]
@@ -10714,6 +10714,13 @@ tickets:
       - "No kept block's setup, fixture or oracle changes to make it pass."
       - "Before applying faults, the final proposed surviving selection passes clean, including its exact reference comparisons. Run 2 then executes that selection, explicitly excluding every block scheduled for retirement, against each selected fault under run 1's execution conditions. It may stop at the first attributable detection, recording the surviving block, assertion/signal and reach observation. Every fault detected by run 1 must be detected by this selection or have an individually accepted reason. The record is committed."
       - "Only after run 2 and the claim proof are complete are the old fold-core blocks deleted; the list, with run 2 and the claim proof as the stated reason, is in the ticket evidence. A subsequent change to a credited detector or its selection invalidates the affected proof."
+    evidence:
+      - "dev/test_cut/evidence/ldg3298/README.md. blocks.csv lists the 1,461 old blocks handled, with action, destination, claim ends and reason (1,049 old blocks removed, 511 fold-core). Test files: 274 files and 96,764 lines before, 107 files and 59,397 lines after. Blocks: 370 fast, 385 review, 66 heavy protocol; 811 claims."
+      - "Eleven author bundles (Claude F1, F2, F5, N2, N4, N6; Codex F3, F4, N1, N3, N5), merged on the side branch l98-int. Cross-review: round 1 all six CHANGES_REQUIRED; fix round 1 and one speed round; re-review R4 and R5 PASS, R1, R2, R3 and R6 CHANGES_REQUIRED; third round fixed by the integrator (maintainer decision); all six confirmations PASS at 063cc915. All in dev/test_cut/ldg3298/reviews/. Ratio: 18 verdicts, three correction passes."
+      - "Maintainer decisions (2026-12-01 to 2026-12-02), listed in the README: all 317 retained fold-gap blocks rewritten compactly; ten dead private functions deleted (product-freeze exception, d9f1faca and ac4921e5); article lint on its old population; eight merge-target blocks to review; narrowings accepted as recorded except LCL-0171 (terminal-append witness restored); one speed round; LTB-0945 and LTB-0331 back to fast; TTR-only detectors to review; preflight tools load, collapse wrapper and the four eval:false vignettes routed to the product cleanup cut."
+      - "Run 2 at 063cc915 (run2/): clean gate passed in all five clean runs, with the run-1 default-bound exclusions carried in their rewritten form (clean_exclusions.csv). 123 of 123 product faults detected (run 1: 88 detected, 35 missed, 4 unreached); against run 1, 85 kept, 38 gained, none lost; controls unchanged. The 14 value-only (weak_only) detections were each read as the fault's own symptom. Of LDG-3297's 20 moved-to-review fault cases, all are detected and 16 keep a fast detector; 4 are detected only in review (for the maintainer at LDG-3299)."
+      - "Deletion order: the old blocks were removed on l98-int, and run 2 and the claim proof ran on its final tree. Only then was l98-int merged into cut29-tests (0a711daa); the merged tree differs from 063cc915 only in the test-lanes RFC design files."
+      - "Verification at 063cc915 with tools/run-test-profile.R (Windows, R 4.6.1, Balanced): fast 370 of 370 pass, 107.0 s debug off and 104.6 s debug on; review 385 of 385 pass, debug off."
   - id: "LDG-3299"
     title: "Close: budgets, the timing records, the fast bound, documents and the close reviews"
     workstream: 52
