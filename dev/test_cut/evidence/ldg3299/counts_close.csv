@@ -1,0 +1,20 @@
+"measure","value"
+"test R files (tests/**/*.R)",60274
+"test metadata (tests/*.yml)",6865
+"test-runner tools",618
+"pin reference extractor (tools/extract-pin-reference.R, tools/pin-reference/)",818
+"recorded refusal cases (dev/test_cut/pin_refusals/*.R)",3334
+"maintained test source (sum)",71909
+"generated claims index (tests/claims-index.md), apart",5684
+"physical total (maintained + generated)",77593
+"R/ (R/*.R)",66290
+"fixture data bytes (tests/testthat/fixtures, non-R)",1164929
+"test files with blocks",84
+"blocks",821
+"expectations (complete suite, executed census)",20545
+"fold layer blocks",454
+"fold layer block lines",19208
+"helper lines used by the fold layer",3525
+"checker share (extractor + refusal cases)",4152
+"rebuilt fold layer (blocks + helpers + checker share)",26885
+"dev/test_cut/ lines (one-off tooling, apart; refusal cases excluded)",2228
