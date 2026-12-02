@@ -2073,7 +2073,7 @@ testthat::test_that("fractional lot dust closes one canonical position", {
   testthat::expect_identical(as.data.frame(public_cpp)[public_stable], as.data.frame(public_r)[public_stable])
   p4_apply <- Filter(function(s) {
     is.call(s) && identical(s[[1L]], as.name("<-")) && identical(s[[2L]], as.name("p4_apply"))
-  }, as.list(body(ledgr:::ledgr_fold_envelope_plain))[-1L])
+  }, as.list(ledgr_test_probe_strip(body(ledgr:::ledgr_fold_envelope_plain)))[-1L])
   testthat::expect_length(p4_apply, 1L)
   fold_source <- paste(deparse(p4_apply[[1L]][[3L]]), collapse = "\n")
   replay_source <- paste(deparse(body(ledgr:::ledgr_replay_accounting_events)), collapse = "\n")

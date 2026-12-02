@@ -2267,7 +2267,8 @@ testthat::test_that("surviving fact compilers match the canonical resolvers on r
     repository <- ledgr_test_source_root()
     runner <- paste(readLines(file.path(repository, "R", "backtest-runner.R")), collapse = "\n")
     sweep <- paste(readLines(file.path(repository, "R", "sweep.R")), collapse = "\n")
-    envelope <- as.list(body(ledgr:::ledgr_fold_envelope_plain))[-1L]
+    # Stripped as the fold probe reads it (covr wraps each statement).
+    envelope <- as.list(ledgr_test_probe_strip(body(ledgr:::ledgr_fold_envelope_plain)))[-1L]
     closure_name <- function(s) {
         if (is.call(s) && identical(s[[1L]], as.name("<-")) && is.name(s[[2L]]) && is.call(s[[3L]]) && identical(s[[3L]][[1L]],
             as.name("function"))) {

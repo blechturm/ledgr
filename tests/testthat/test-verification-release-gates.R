@@ -694,7 +694,13 @@ testthat::test_that("the claims view joins declarations with the registry and re
   put("test-old.R", "testthat::test_that(\"untouched and unclaimed\", testthat::succeed())")
   put("test-topic.R", declared("a skipped detector", body = "testthat::skip('probe')"))
   ledgr_test_claims_index_write(root)
-  testthat::expect_error(run(), class = "ledgr_test_claims_all_skipped")
+  # Under covr the control plane does not enforce executed detectors (some
+  # blocks skip there), so the same run passes.
+  if (requireNamespace("covr", quietly = TRUE) && covr::in_covr()) {
+    testthat::expect_no_error(run())
+  } else {
+    testthat::expect_error(run(), class = "ledgr_test_claims_all_skipped")
+  }
   put("test-topic.R", declared("a converted detector"))
 
   # Duplicate and conflicting definitions.

@@ -116,6 +116,8 @@ testthat::test_that("an indicator definition refuses invalid IDs, functions, wid
   })
   rm(list = ls(registry, all.names = TRUE), envir = registry)
   for (step in as.list(body(get(".onLoad", envir = ns)))) {
+    # Under covr each statement is wrapped in a counter (helper-fold-probe.R).
+    if (ledgr_test_probe_is_covr_trace(step)) step <- step[[3L]][[3L]]
     if (is.call(step) && identical(step[[1L]], as.name("ledgr_indicator_register"))) eval(step, ns)
   }
   ledgr_test_expect_refusal("features", "get_missing", ledgr_indicator_get("missing_coverage_indicator"))

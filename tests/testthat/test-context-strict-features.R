@@ -254,6 +254,10 @@ testthat::test_that("every catalogue row and hostile definition certifies or ref
   ledgr_test_claim("LCL-2000", block = "LTB-1720", rule = "contract-context-strict-features", kind = "reference")
   # The witnesses construct TTR indicators.
   testthat::skip_if_not_installed("TTR")
+  testthat::skip_if(
+    requireNamespace("covr", quietly = TRUE) && covr::in_covr(),
+    "Recorded fingerprints are normal-runtime invariants; covr instruments closures."
+  )
   expected <- utils::read.csv(testthat::test_path("fixtures", "cut24-certification-outcomes.csv"),
                               stringsAsFactors = FALSE, colClasses = "character", na.strings = "NA")
   witnesses <- suppressWarnings(adapter_certification_witnesses())
@@ -274,6 +278,10 @@ testthat::test_that("every catalogue row and hostile definition certifies or ref
 
 testthat::test_that("built-in catalogue rows and edited built-in claims certify or refuse as recorded without TTR", {
   ledgr_test_claim("LCL-1720", block = "LTB-1743", rule = "contract-context-strict-features", kind = "reference")
+  testthat::skip_if(
+    requireNamespace("covr", quietly = TRUE) && covr::in_covr(),
+    "Recorded fingerprints are normal-runtime invariants; covr instruments closures."
+  )
   # The witnesses that need no optional package, so the certification claim
   # keeps a detector where TTR is not installed.
   expected <- utils::read.csv(testthat::test_path("fixtures", "cut24-certification-outcomes.csv"),
