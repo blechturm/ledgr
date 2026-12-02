@@ -198,7 +198,7 @@
 "helper-shared-fixtures.R","ledgr_test_frozen",4,TRUE
 "helper-shared-fixtures.R","ledgr_test_frozen_rows",7,TRUE
 "helper-shared-fixtures.R","ledgr_test_canonical",18,TRUE
-"helper-shared-fixtures.R","ledgr_test_condition",8,TRUE
+"helper-shared-fixtures.R","ledgr_test_condition",11,TRUE
 "helper-shared-fixtures.R","ledgr_test_expect_refusal",6,TRUE
 "helper-shared-fixtures.R","ledgr_test_near",1,TRUE
 "helper-shared-fixtures.R","ledgr_test_invariant_rules",43,TRUE
