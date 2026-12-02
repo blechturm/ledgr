@@ -1678,7 +1678,7 @@ Source: contracts.md#contract-execution-fills-and-lots.
 
 - LTB-0577, test-fold-accounting.R: a fill whose lot accounting overflows refuses as invalid fill input before any later delta check (negative; contract-execution-fills-and-lots)
 
-## LCL-0600 (fast; maintainer)
+## LCL-0600 (review; maintainer)
 
 A seeded run's strategy reads the recorded rule-v2 pulse seed as ctx$pulse_seed on the pulses whose intents record it (2, 3, 8, 9 and 14 of the surface witness), and its stream, seeded once per fold under the pinned kind, gives the recorded draws on every pulse: the intents, fills and equity those reads and draws set are the recorded ones
 Source: contracts.md#contract-strategy-reproducibility.
@@ -1706,7 +1706,7 @@ Source: contracts.md#contract-strategy-reproducibility.
 
 - LTB-0603, test-fold-pulse-seeds.R: a seeded run's stored configuration records pulse-seed rule 2 and its seed, an unseeded one neither (reference; contract-strategy-reproducibility)
 
-## LCL-0604 (fast; maintainer)
+## LCL-0604 (review; maintainer)
 
 A seeded run configuration whose engine.pulse_seed_rule is 1 or missing is refused with ledgr_seed_rule_mismatch (also ledgr_invalid_config) and the recorded message
 Source: contracts.md#contract-strategy-reproducibility.

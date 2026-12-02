@@ -96,6 +96,7 @@ surface_expect_recorded <- function(case) {
   }
 }
 
+# ledgr-test-profile: review
 testthat::test_that("a seeded run hands its recorded pulses their rule-v2 seeds and draws the recorded seeded stream", {
   ledgr_test_claim("LCL-0600", block = "LTB-0600", rule = "contract-strategy-reproducibility", kind = "reference")
   testthat::skip_if_not_installed("TTR")
@@ -145,6 +146,7 @@ testthat::test_that("a seeded run's stored configuration records pulse-seed rule
   }
 })
 
+# ledgr-test-profile: review
 testthat::test_that("a seeded configuration under another pulse-seed rule, or none, is refused with the recorded condition", {
   ledgr_test_claim("LCL-0604", block = "LTB-0604", rule = "contract-strategy-reproducibility", kind = "negative")
   testthat::skip_if_not_installed("TTR")
