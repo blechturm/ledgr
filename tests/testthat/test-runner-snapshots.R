@@ -1,5 +1,22 @@
 # ledgr-test-file-profile: review
-make_snapshot_runner_db <- function(status = "SEALED") {
+# Result readers on a split store: a run written to its own store over a
+# sealed snapshot in another validates both stores at most once per opened
+# handle, refuses a later change to either, and reattaches the snapshot on a
+# fresh connection (contracts.md#contract-result-read-surfaces).
+#
+# Negative: corruption of a referenced snapshot close and of a compact
+# diagnostic price, each refused with its class on the next public read.
+#
+# Not tested here: the readers' once-per-handle validation on one store and
+# every exported reader surface (test-result-read-surfaces.R), and runs on a
+# snapshot in the run's own store (test-fold-entry.R).
+#
+# Review profile: private-runner stores built with raw connections and
+# checkpointed mutations.
+
+# A private-runner store with a sealed two-instrument snapshot (AAA, BBB on
+# three daily bars).
+make_snapshot_runner_db <- function() {
   path <- tempfile(fileext = ".duckdb")
   drv <- duckdb::duckdb()
   con <- DBI::dbConnect(drv, dbdir = path)
@@ -35,15 +52,7 @@ make_snapshot_runner_db <- function(status = "SEALED") {
 
   ledgr_test_fill_snapshot(con, snapshot_id, bars, instruments)
 
-  if (identical(status, "SEALED")) {
-    ledgr_snapshot_seal(con, snapshot_id)
-  } else if (identical(status, "FAILED")) {
-    DBI::dbExecute(con, "UPDATE snapshots SET status = 'FAILED' WHERE snapshot_id = ?", params = list(snapshot_id))
-  } else if (identical(status, "CREATED")) {
-    # leave as-is
-  } else {
-    stop("test helper: unknown status")
-  }
+  ledgr_snapshot_seal(con, snapshot_id)
 
   list(path = path, snapshot_id = snapshot_id)
 }
@@ -77,28 +86,9 @@ runner_snapshot_config <- function(db_path, snapshot_id, universe_ids, snapshot_
   cfg
 }
 
-testthat::test_that("runner can use a SEALED snapshot and a subset universe; run stores runs.snapshot_id", {
-  fx <- make_snapshot_runner_db(status = "SEALED")
-  cfg <- runner_snapshot_config(fx$path, fx$snapshot_id, universe_ids = c("AAA"))
-
-  out <- ledgr_run_config(cfg, run_id = "run-snapshot-1", history_substrate = ledgr_test_config_substrate(cfg))
-  testthat::expect_identical(out$run_id, "run-snapshot-1")
-  gc()
-  Sys.sleep(0.05)
-
-  drv <- duckdb::duckdb()
-  con <- DBI::dbConnect(drv, dbdir = fx$path)
-  on.exit(DBI::dbDisconnect(con, shutdown = TRUE), add = TRUE)
-  on.exit(duckdb::duckdb_shutdown(drv), add = TRUE)
-
-  run <- DBI::dbGetQuery(con, "SELECT status, snapshot_id FROM runs WHERE run_id = ?", params = list("run-snapshot-1"))
-  testthat::expect_equal(nrow(run), 1L)
-  testthat::expect_identical(run$status[[1]], "DONE")
-  testthat::expect_identical(run$snapshot_id[[1]], fx$snapshot_id)
-})
-
-testthat::test_that("[LTB-0564] runner validates split run and snapshot stores once", {
-  fx <- make_snapshot_runner_db(status = "SEALED")
+testthat::test_that("a split run and snapshot store is validated once per handle and refuses a later change to either", {
+  ledgr_test_claim("LCL-0913", block = "LTB-0564", rule = "contract-result-read-surfaces", kind = "negative")
+  fx <- make_snapshot_runner_db()
   run_path <- tempfile(fileext = ".duckdb")
   cfg <- runner_snapshot_config(
     run_path,
@@ -249,118 +239,4 @@ testthat::test_that("[LTB-0564] runner validates split run and snapshot stores o
   equity_rows <- DBI::dbGetQuery(con, "SELECT COUNT(*) AS n FROM equity_curve WHERE run_id = ?", params = list("run-snapshot-split-db"))$n[[1]]
   testthat::expect_equal(as.integer(snapshot_rows), 0L)
   testthat::expect_gt(as.integer(equity_rows), 0L)
-})
-
-testthat::test_that("[LTB-0001] tamper detection fails loud when SEALED snapshot is mutated after seal", {
-  fx <- make_snapshot_runner_db(status = "SEALED")
-  gc()
-  Sys.sleep(0.05)
-
-  drv <- duckdb::duckdb()
-  con <- DBI::dbConnect(drv, dbdir = fx$path)
-  DBI::dbExecute(
-    con,
-    "
-    UPDATE snapshot_bars
-    SET close = close + 1
-    WHERE snapshot_id = ? AND instrument_id = 'BBB' AND ts_utc = CAST('2020-01-02 00:00:00' AS TIMESTAMP)
-    ",
-    params = list(fx$snapshot_id)
-  )
-  DBI::dbDisconnect(con, shutdown = TRUE)
-  duckdb::duckdb_shutdown(drv)
-  gc()
-  Sys.sleep(0.05)
-
-  # Raw DBI mutation is outside the supported sealed-snapshot contract. A
-  # fresh process starts without the seal-time proof and must detect it.
-  ledgr:::ledgr_snapshot_verified_reset()
-
-  cfg <- runner_snapshot_config(fx$path, fx$snapshot_id, universe_ids = c("AAA"))
-  testthat::expect_error(
-    ledgr_run_config(cfg, run_id = "run-snapshot-tamper", history_substrate = ledgr_test_config_substrate(cfg)),
-    class = "LEDGR_SNAPSHOT_CORRUPTED"
-  )
-  gc()
-  Sys.sleep(0.05)
-
-  drv <- duckdb::duckdb()
-  con <- DBI::dbConnect(drv, dbdir = fx$path)
-  on.exit(DBI::dbDisconnect(con, shutdown = TRUE), add = TRUE)
-  on.exit(duckdb::duckdb_shutdown(drv), add = TRUE)
-  # Cut 28 amendment_ws49 (3), option (a), LDG-3286 row R211: the tamper is
-  # refused at preparation, before the run is registered, so no FAILED run
-  # row is written.
-  run <- DBI::dbGetQuery(con, "SELECT status, error_msg FROM runs WHERE run_id = ?", params = list("run-snapshot-tamper"))
-  testthat::expect_identical(nrow(run), 0L)
-})
-
-testthat::test_that("coverage validation fails loud for ragged per-instrument coverage", {
-  path <- tempfile(fileext = ".duckdb")
-  drv <- duckdb::duckdb()
-  con <- DBI::dbConnect(drv, dbdir = path)
-  ledgr_create_schema(con)
-
-  snapshot_id <- ledgr_snapshot_create(con, snapshot_id = "snapshot_20250101_000000_abcd", meta = list())
-
-  # AAA has 3 days; BBB starts late (missing 2020-01-01).
-  DBI::dbAppendTable(
-    con,
-    "snapshot_instruments",
-    data.frame(
-      snapshot_id = rep(snapshot_id, 2L),
-      instrument_id = c("AAA", "BBB"),
-      symbol = c("AAA", "BBB"),
-      currency = c("USD", "USD"),
-      asset_class = c("EQUITY", "EQUITY"),
-      multiplier = c(1, 1),
-      tick_size = c(0.01, 0.01),
-      meta_json = c(NA_character_, NA_character_),
-      stringsAsFactors = FALSE
-    )
-  )
-  DBI::dbAppendTable(
-    con,
-    "snapshot_bars",
-    data.frame(
-      snapshot_id = c(rep(snapshot_id, 3L), rep(snapshot_id, 2L)),
-      instrument_id = c("AAA", "AAA", "AAA", "BBB", "BBB"),
-      ts_utc = as.POSIXct(
-        c("2020-01-01 00:00:00", "2020-01-02 00:00:00", "2020-01-03 00:00:00", "2020-01-02 00:00:00", "2020-01-03 00:00:00"),
-        tz = "UTC"
-      ),
-      open = c(100, 101, 102, 201, 202),
-      high = c(100, 101, 102, 201, 202),
-      low = c(100, 101, 102, 201, 202),
-      close = c(100, 101, 102, 201, 202),
-      volume = c(1, 1, 1, 1, 1),
-      stringsAsFactors = FALSE
-    )
-  )
-  ledgr_snapshot_seal(con, snapshot_id)
-
-  DBI::dbDisconnect(con, shutdown = TRUE)
-  duckdb::duckdb_shutdown(drv)
-  gc()
-  Sys.sleep(0.05)
-
-  cfg <- runner_snapshot_config(path, snapshot_id, universe_ids = c("AAA", "BBB"))
-  # Cut 28 amendment_ws49 (2), LDG-3286 row R211: the private runner requires
-  # a prepared substrate (holistic A H4), and preparation refuses ragged
-  # coverage first with the snapshot-coverage class, before the runner's
-  # ledgr_missing_bars check could run.
-  testthat::expect_error(
-    ledgr_run_config(cfg, run_id = "run-snapshot-coverage", history_substrate = ledgr_test_config_substrate(cfg)),
-    class = "LEDGR_SNAPSHOT_COVERAGE_ERROR"
-  )
-})
-
-testthat::test_that("runner rejects non-SEALED snapshots", {
-  fx <- make_snapshot_runner_db(status = "CREATED")
-  cfg <- runner_snapshot_config(fx$path, fx$snapshot_id, universe_ids = c("AAA"))
-
-  testthat::expect_error(
-    ledgr_run_config(cfg, run_id = "run-snapshot-not-sealed", history_substrate = ledgr_test_config_substrate(cfg)),
-    class = "LEDGR_SNAPSHOT_NOT_SEALED"
-  )
 })

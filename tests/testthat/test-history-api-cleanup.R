@@ -1,7 +1,7 @@
 # ledgr-test-file-profile: review
 
 testthat::test_that("[LTB-0488] direct history matrices share one causal read and keep estimator identity", {
-  fixture <- ws42_history_fixture()
+  fixture <- history_fixture()
   on.exit(ledgr_snapshot_close(fixture$snapshot), add = TRUE)
   ctx <- ledgr_pulse_snapshot(fixture$exp, ts_utc = fixture$axis[[5L]])
 
@@ -128,7 +128,7 @@ testthat::test_that("[LTB-0488] direct history matrices share one causal read an
 
   # The owner prepares immutable mask summaries before the first public read.
   # An excluded read adds no field-position or patch cache.
-  owner_fixture <- ws42_history_fixture(
+  owner_fixture <- history_fixture(
     policy = ledgr_history_policy(price_carry = 1L)
   )
   on.exit(ledgr_snapshot_close(owner_fixture$snapshot), add = TRUE)
@@ -208,7 +208,7 @@ testthat::test_that("[LTB-0488] direct history matrices share one causal read an
   # A requested session after a known inactive interval is a lifetime restart,
   # even when the interval itself lies outside the returned window. The compact
   # selection reason must match explicit long for carry, no-carry and volume.
-  restart_axis <- ws43_history_axis(4L)
+  restart_axis <- indicator_history_axis(4L)
   restart_lifetime <- ledgr_facts_lifetime(data.frame(
     instrument_id = "AAA",
     effective_from = restart_axis[[2L]] - 6.5 * 3600,
@@ -218,7 +218,7 @@ testthat::test_that("[LTB-0488] direct history matrices share one causal read an
     terminal_event = NA_character_, source = "LTB-0488"
   ))
   restart_reason <- function(field, policy) {
-    substrate <- ws43_history_substrate(
+    substrate <- indicator_history_substrate(
       c(10, NA, NA, 13),
       lifetime = restart_lifetime, policy = policy
     )
@@ -348,7 +348,7 @@ testthat::test_that("[LTB-0489] history requirements count treated finite values
     unname(admission$included), c(TRUE, TRUE, TRUE, FALSE, FALSE)
   )
 
-  fixture <- ws42_history_fixture(
+  fixture <- history_fixture(
     features = ledgr_feature_map(fast = ledgr_ind_returns(1L))
   )
   on.exit(ledgr_snapshot_close(fixture$snapshot), add = TRUE)

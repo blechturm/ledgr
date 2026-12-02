@@ -1,0 +1,23 @@
+"id","class","message"
+"signal_infinite","ledgr_invalid_strategy_type/rlang_error/error/condition","`x` must not contain infinite signal values."
+"signal_unnamed","ledgr_invalid_strategy_type/rlang_error/error/condition","`x` must have unique non-empty instrument names."
+"selection_missing","ledgr_invalid_strategy_type/rlang_error/error/condition","`x` must not contain missing selection values."
+"weights_missing","ledgr_invalid_strategy_type/rlang_error/error/condition","`x` must contain finite numeric weights."
+"target_missing_instrument","ledgr_invalid_strategy_type/rlang_error/error/condition","`x` is incompatible with `universe`; missing instruments: BBB."
+"wrapper_scalar_on_two","ledgr_invalid_strategy_result/rlang_error/error/condition","Scalar signal returns are only valid for single-instrument universes. Return a named signal vector for multi-instrument strategies."
+"wrapper_unknown_code","ledgr_invalid_strategy_result/rlang_error/error/condition","Unknown signal(s): BUY. Supported signals are LONG, FLAT, and SHORT."
+"signature_extra_argument","ledgr_invalid_experiment_strategy/rlang_error/error/condition","`strategy` must use signature function(ctx, params) in the v0.1.7 experiment workflow. Unsupported signature: function(ctx, params, extra)."
+"params_function","ledgr_invalid_strategy_params/rlang_error/error/condition","`strategy_params` must be canonical-JSON serializable. Use scalars, vectors, and lists; avoid functions, environments, connections, and non-finite numbers.
+Caused by error in `FUN()`:
+! canonical_json() received an unsupported value type in config; use only JSON-serializable scalars/vectors/lists."
+"source_hash_mismatch","ledgr_strategy_hash_mismatch/rlang_error/error/condition","Stored strategy source hash mismatch for run 'extract-mismatch'."
+"trusted_source_unparsable","ledgr_strategy_parse_failed/rlang_error/error/condition","Stored strategy source for run 'extract-mismatch' could not be parsed.
+Caused by error in `parse()`:
+! <text>:2:0: unexpected end of input
+1: function(ctx, params) {
+   ^"
+"tier3_user_helper","ledgr_strategy_tier3/ledgr_strategy_preflight_error/rlang_error/error/condition","Strategy preflight classified this strategy as tier_3, so ledgr will not execute it. Unresolved symbol(s): my_helper. Reason: Strategy references unresolved symbol(s): my_helper. Move external values into `params`, qualify package calls with `pkg::fn()`, or use ledgr's exported helpers. There is no force override on `ledgr_run()` or `ledgr_sweep()`."
+"tier3_sys_time","ledgr_strategy_tier3/ledgr_strategy_preflight_error/rlang_error/error/condition","Strategy preflight classified this strategy as tier_3, so ledgr will not execute it. Reason: Strategy uses forbidden nondeterministic call(s): Sys.time. Move external values into `params`, qualify package calls with `pkg::fn()`, or use ledgr's exported helpers. There is no force override on `ledgr_run()` or `ledgr_sweep()`."
+"tier3_do_call","ledgr_strategy_tier3/ledgr_strategy_preflight_error/rlang_error/error/condition","Strategy preflight classified this strategy as tier_3, so ledgr will not execute it. Reason: Strategy uses forbidden nondeterministic call(s): do.call(""Sys.time""). Move external values into `params`, qualify package calls with `pkg::fn()`, or use ledgr's exported helpers. There is no force override on `ledgr_run()` or `ledgr_sweep()`."
+"tier3_context_attribute","ledgr_strategy_tier3/ledgr_strategy_preflight_error/rlang_error/error/condition","Strategy preflight classified this strategy as tier_3, so ledgr will not execute it. Reason: Strategy uses unsupported context mutation(s): attr(ctx, ...) <- .... Move external values into `params`, qualify package calls with `pkg::fn()`, or use ledgr's exported helpers. There is no force override on `ledgr_run()` or `ledgr_sweep()`."
+"tier3_global_assignment","ledgr_strategy_tier3/ledgr_strategy_preflight_error/rlang_error/error/condition","Strategy preflight classified this strategy as tier_3, so ledgr will not execute it. Reason: Strategy uses global assignment (`<<-`), which ledgr cannot reproduce safely. Move external values into `params`, qualify package calls with `pkg::fn()`, or use ledgr's exported helpers. There is no force override on `ledgr_run()` or `ledgr_sweep()`."

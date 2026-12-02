@@ -12,8 +12,8 @@
 #   - new entries are appended per bundle, under "# <bundle>".
 # Anything else is a conflict. Conflicts are written and nothing else is.
 #
-# A bundle may end only the links of blocks in files it owns (--owners, a
-# CSV of block_id and owner built from the work tables); ending another
+# A bundle may end only the links of blocks it removes or writes (--owners, a
+# CSV of block_id and owners, ";"-separated, from the work tables); ending another
 # bundle's link is a conflict.
 #
 #   Rscript merge_claims.R --base=<claims.yml> --owners=<block owners csv>
@@ -55,7 +55,7 @@ for (id in names(base$body)) {
   # A bundle ends only the links of blocks it owns (owners: block_id -> bundle).
   rm_blocks <- unique(unlist(lapply(changed, function(bn) {
     ch <- bundles[[bn]]$body[[id]]; gone <- setdiff(blocks_of(b0), if (is.null(ch)) character() else blocks_of(ch))
-    foreign <- gone[is.na(owners[gone]) | owners[gone] != bn]
+    foreign <- gone[!vapply(gone, function(g) !is.na(owners[g]) && bn %in% strsplit(owners[[g]], ";", fixed = TRUE)[[1L]], logical(1L))]
     if (length(foreign)) conflicts <<- c(conflicts, sprintf("%s: %s ends link(s) of blocks it does not own: %s", id, bn, paste(foreign, collapse = ", ")))
     setdiff(gone, foreign) })))
   add_blocks <- unique(unlist(lapply(edited, function(bn) setdiff(blocks_of(bundles[[bn]]$body[[id]]), blocks_of(b0)))))

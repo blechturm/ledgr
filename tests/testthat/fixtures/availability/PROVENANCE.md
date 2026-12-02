@@ -1,5 +1,21 @@
 # Availability reference values
 
+## Additional module refusals
+
+`refusals.csv` records the installed pin's conditions for the retained target,
+valuation-axis, membership-set and terminal-evidence inputs in
+`dev/test_cut/pin_refusals/availability.R`. The record was captured by
+`capture.R` against `C:/Users/maxth/ledgr-wt/pin-lib-7f65733f`, outside the
+worktree, with output in `pin-outcomes-7f65733f-refusals/availability.rds`.
+`availability.digest.csv` checks both that record and the case text. No
+case returned `none`; no selected class or message is transformed.
+
+Regenerate this table with the extractor command below, adding
+`--refusals=C:/Users/maxth/ledgr-wt/pin-outcomes-7f65733f-refusals`.
+The tests compare the complete recorded class chain and literal message
+with `ledgr_test_expect_refusal()`; the interval adversaries use independently
+stated literal acceptance/conflict outcomes instead of a pairwise implementation.
+
 Frozen outcomes of the old engine pin `7f65733f`. No expected cell is
 computed with the current package. Regenerate only from the recorded pin:
 
@@ -53,8 +69,8 @@ The three negative blocks already have pin-recorded literal messages:
 `R1|short_refused_after_risk/error/fields/message` for the short validator,
 and `run/error_boundary` for cleanup. The verified extractor reads these
 records, including the complete class chains; no message is copied from
-source and no new refusal capture is needed. Post-risk sign/magnitude
-closure is a different refusal; its original economics:234 block remains.
+source. Post-risk sign/magnitude closure uses the additional module refusal
+record described above.
 
 W4 affordability and tight_cash coverage belongs to fold-carrier; no second
 selection or copy remains here.
@@ -63,5 +79,6 @@ All seven odd-input runs have the shared invariant checker. Six also have
 the shared lookahead checker, with facts kept and only later bars halved.
 The all-cash s4_state_context run cannot satisfy the checker's equity-change
 reach guard at any cutoff, so a run without exposure gets no lookahead check
-(integrator, after round 1). The old causality tests remain retained. The failed cleanup
+(integrator, after round 1). The independent causality witnesses in the topic
+file retain delayed precedence and future-fact identity checks. The failed cleanup
 run is negative and has no lookahead pair.

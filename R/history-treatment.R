@@ -1,12 +1,3 @@
-ledgr_history_evidence_fields <- function() {
-  c(
-    "expected", "observed", "is_missing", "input_carried", "calculated",
-    "output_carried", "source_ts_utc", "carry_age_sessions", "ready",
-    "calculation_valid", "missing_reason", "barrier_reason", "requested",
-    "included", "exclusion_reason", "required_input_count",
-    "carried_input_count", "carried_input_share", "finite_observation_count"
-  )
-}
 
 # The canonical carry rule (C-1) in two parts: this calculation, and the
 # evidence ledgr_history_input_carry() manifests from it. Feature inputs read

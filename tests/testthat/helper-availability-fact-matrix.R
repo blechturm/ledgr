@@ -1,14 +1,14 @@
-ws14_utc <- function(x) {
+fact_matrix_utc <- function(x) {
   as.POSIXct(x, tz = "UTC")
 }
 
-ws14_fact_matrix <- function() {
+fact_matrix <- function() {
   membership_input <- data.frame(
-    effective_from = rep(ws14_utc(c(
+    effective_from = rep(fact_matrix_utc(c(
       "2020-01-01 16:00:00",
       "2020-01-02 16:00:00"
     )), c(2L, 2L)),
-    knowledge_time = rep(ws14_utc(c(
+    knowledge_time = rep(fact_matrix_utc(c(
       "2019-12-31 12:00:00",
       "2020-01-01 12:00:00"
     )), c(2L, 2L)),
@@ -25,9 +25,9 @@ ws14_fact_matrix <- function() {
   status <- ledgr_facts_trading_status(data.frame(
     fact_id = c("matrix_status_aaa", "matrix_status_bbb"),
     instrument_id = c("AAA", "BBB"),
-    effective_from = ws14_utc("2020-01-01 00:00:00"),
-    effective_to = ws14_utc("2020-01-04 00:00:00"),
-    knowledge_time = ws14_utc("2019-12-31 00:00:00"),
+    effective_from = fact_matrix_utc("2020-01-01 00:00:00"),
+    effective_to = fact_matrix_utc("2020-01-04 00:00:00"),
+    knowledge_time = fact_matrix_utc("2019-12-31 00:00:00"),
     status = c("active", "quotation_only"),
     source = "fictional_matrix",
     precedence = c(2L, 1L),
@@ -38,8 +38,8 @@ ws14_fact_matrix <- function() {
   lifetime <- ledgr_facts_lifetime(data.frame(
     fact_id = c("matrix_lifetime_aaa", "matrix_lifetime_bbb"),
     instrument_id = c("AAA", "BBB"),
-    effective_from = ws14_utc("2020-01-01 00:00:00"),
-    knowledge_time = ws14_utc("2019-12-31 00:00:00"),
+    effective_from = fact_matrix_utc("2020-01-01 00:00:00"),
+    knowledge_time = fact_matrix_utc("2019-12-31 00:00:00"),
     assertion = c("known_active", "known_inactive"),
     terminal_event = c(NA_character_, "delisted"),
     source = "fictional_matrix",
@@ -50,15 +50,15 @@ ws14_fact_matrix <- function() {
     fact_id = c("matrix_cash", "matrix_spin"),
     subtype = c("ordinary_cash_dividend", "spin_off"),
     parent_instrument_id = c("AAA", "BBB"),
-    entitlement_time = ws14_utc(c(
+    entitlement_time = fact_matrix_utc(c(
       "2020-01-02 16:00:00",
       "2020-01-03 16:00:00"
     )),
-    effective_time = ws14_utc(c(
+    effective_time = fact_matrix_utc(c(
       "2020-01-02 16:00:00",
       "2020-01-03 16:00:00"
     )),
-    knowledge_time = ws14_utc(c(
+    knowledge_time = fact_matrix_utc(c(
       "2020-01-01 12:00:00",
       "2020-01-02 12:00:00"
     )),
@@ -83,7 +83,7 @@ ws14_fact_matrix <- function() {
       status = "open",
       session_open = "09:30:00",
       session_close = "16:00:00",
-      knowledge_time = ws14_utc("2019-12-31 00:00:00"),
+      knowledge_time = fact_matrix_utc("2019-12-31 00:00:00"),
       source = "fictional_matrix",
       stringsAsFactors = FALSE
     ),
@@ -96,9 +96,9 @@ ws14_fact_matrix <- function() {
   list(families = families, facts = do.call(ledgr_facts, families))
 }
 
-ws14_matrix_bars <- function(include_quarantine = TRUE) {
+fact_matrix_bars <- function(include_quarantine = TRUE) {
   instruments <- c("AAA", "BBB", "CHILD")
-  pulses <- ws14_utc("2020-01-01 16:00:00") + 86400 * 0:2
+  pulses <- fact_matrix_utc("2020-01-01 16:00:00") + 86400 * 0:2
   grid <- expand.grid(
     instrument_id = instruments,
     ts_utc = pulses,
@@ -116,10 +116,10 @@ ws14_matrix_bars <- function(include_quarantine = TRUE) {
   rbind(grid, rejected)
 }
 
-ws14_matrix_snapshot <- function(db_path = tempfile(fileext = ".duckdb")) {
-  matrix <- ws14_fact_matrix()
+fact_matrix_snapshot <- function(db_path = tempfile(fileext = ".duckdb")) {
+  matrix <- fact_matrix()
   ledgr_snapshot_from_df(
-    ws14_matrix_bars(),
+    fact_matrix_bars(),
     instruments_df = data.frame(
       instrument_id = c("AAA", "BBB", "CHILD"),
       stringsAsFactors = FALSE
@@ -130,7 +130,7 @@ ws14_matrix_snapshot <- function(db_path = tempfile(fileext = ".duckdb")) {
   )
 }
 
-ws14_matrix_experiment <- function(snapshot) {
+fact_matrix_experiment <- function(snapshot) {
   ledgr_experiment(opening = ledgr_opening(cash = 100000),
     snapshot,
     function(ctx, params) ctx$flat(),
@@ -140,13 +140,13 @@ ws14_matrix_experiment <- function(snapshot) {
   )
 }
 
-ws14_scale_action_rows <- function(n) {
+fact_matrix_scale_action_rows <- function(n) {
   n <- as.integer(n)
   if (n == 0L) return(NULL)
   index <- seq_len(n)
   instrument_index <- (index - 1L) %% 100L + 1L
   day_index <- (index - 1L) %% 300L
-  entitlement <- ws14_utc("2020-01-01 16:00:00") + day_index * 86400
+  entitlement <- fact_matrix_utc("2020-01-01 16:00:00") + day_index * 86400
   data.frame(
     fact_id = sprintf("scale_cash_%06d", index),
     subtype = "ordinary_cash_dividend",
@@ -165,7 +165,7 @@ ws14_scale_action_rows <- function(n) {
   )
 }
 
-ws14_scale_sessions <- function() {
+fact_matrix_scale_sessions <- function() {
   dates <- as.Date("2020-01-01") + 0:299
   ledgr_facts_sessions(
     data.frame(
@@ -173,7 +173,7 @@ ws14_scale_sessions <- function() {
       status = "open",
       session_open = "09:30:00",
       session_close = "16:00:00",
-      knowledge_time = ws14_utc("2019-12-01 00:00:00"),
+      knowledge_time = fact_matrix_utc("2019-12-01 00:00:00"),
       source = "workstream14_scale",
       stringsAsFactors = FALSE
     ),
@@ -182,23 +182,23 @@ ws14_scale_sessions <- function() {
   )
 }
 
-ws14_scale_facts <- function(n) {
-  sessions <- ws14_scale_sessions()
-  rows <- ws14_scale_action_rows(n)
+fact_matrix_scale_facts <- function(n) {
+  sessions <- fact_matrix_scale_sessions()
+  rows <- fact_matrix_scale_action_rows(n)
   if (is.null(rows)) return(ledgr_facts(sessions))
   ledgr_facts(sessions, ledgr_facts_equity_corporate_actions(rows))
 }
 
-ws14_scale_instruments <- function() {
+fact_matrix_scale_instruments <- function() {
   data.frame(
     instrument_id = sprintf("I%03d", seq_len(100L)),
     stringsAsFactors = FALSE
   )
 }
 
-ws14_scale_bars <- function() {
+fact_matrix_scale_bars <- function() {
   instruments <- sprintf("I%03d", seq_len(100L))
-  pulses <- ws14_utc("2020-01-01 16:00:00") + 86400 * 0:299
+  pulses <- fact_matrix_utc("2020-01-01 16:00:00") + 86400 * 0:299
   grid <- expand.grid(
     instrument_id = instruments,
     ts_utc = pulses,

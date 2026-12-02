@@ -1,16 +1,16 @@
 # One-instrument causal-history substrate built from literal vectors. `close`
 # NA marks a missing bar; `fields` overrides individual OHLCV vectors.
-ws43_history_axis <- function(n) {
+indicator_history_axis <- function(n) {
   as.POSIXct("2020-01-01 21:00:00", tz = "UTC") + (seq_len(n) - 1L) * 86400
 }
 
-ws43_history_substrate <- function(close,
+indicator_history_substrate <- function(close,
                                    fields = list(),
                                    lifetime = NULL,
                                    policy = ledgr_history_policy(),
                                    instrument_id = "AAA") {
   n <- length(close)
-  axis <- ws43_history_axis(n)
+  axis <- indicator_history_axis(n)
   values <- list(
     open = close,
     high = close + 1,
@@ -63,7 +63,7 @@ ws43_history_substrate <- function(close,
   )
 }
 
-ws43_feature_values <- function(substrate, definition, ...) {
+indicator_feature_values <- function(substrate, definition, ...) {
   out <- ledgr:::ledgr_history_compute_feature_series(
     substrate,
     list(definition),
@@ -76,10 +76,10 @@ ws43_feature_values <- function(substrate, definition, ...) {
 # per row (Cut 22 decision 4: the replacement for the deleted v0.1.4
 # ledgr_compute_feature_series()). `from` and `to` bound the calculation to
 # sessions from..to of the frame.
-ws43_bars_feature_values <- function(bars, definition, from = NULL, to = NULL) {
+indicator_bars_feature_values <- function(bars, definition, from = NULL, to = NULL) {
   fields <- as.list(bars)[intersect(names(bars), c("open", "high", "low", "volume"))]
-  substrate <- ws43_history_substrate(as.numeric(bars$close), fields = fields)
-  ws43_feature_values(
+  substrate <- indicator_history_substrate(as.numeric(bars$close), fields = fields)
+  indicator_feature_values(
     substrate,
     definition,
     calculation_start = if (is.null(from)) NULL else substrate$axis[[from]],

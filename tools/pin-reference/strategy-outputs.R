@@ -33,3 +33,7 @@ write(pin_gate_table("s2_sizing_notice", "run", "fills",
 write(pin_gate_table("s2_sizing_notice", "run", "ledger_events",
   c("event_seq", "ts_utc", "event_type", "instrument_id", "side", "qty", "price", "fee", "cash_delta", "position_delta")), "sizing-ledger.csv")
 write(pin_gate_table("s2_sizing_notice", "run", "equity_curve", c("ts_utc", "cash", "positions_value", "equity")), "sizing-equity.csv")
+
+# The pin's recorded refusals (dev/test_cut/pin_refusals/strategy-outputs.R, recorded by
+# dev/test_cut/pin_refusals/capture.R): class chain and message per case.
+write(pin_refusals("strategy-outputs"), "refusals.csv")

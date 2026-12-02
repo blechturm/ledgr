@@ -23,3 +23,6 @@ write(pin_gate_table("s4_life_capacity_p1", "sweep", "prefix_reads", c("ts_utc",
 write(pin_gate_table("s4_wrap_plan_p1", "sweep", "sweep", c("error_class", "error_msg")), "retaining-refusal.csv")
 # At its room (three incoming rows) the same workload captures them and reaches its strategy.
 write(pin_gate_table("s4_wrap_plan_p1_eq", "sweep", "sweep", c("error_class", "error_msg")), "retaining-at-room.csv")
+# The pin's recorded refusals (dev/test_cut/pin_refusals/risk.R, recorded by
+# dev/test_cut/pin_refusals/capture.R): class chain and message per case.
+write(pin_refusals("risk"), "refusals.csv")

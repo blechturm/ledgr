@@ -413,7 +413,7 @@ ledgr_test_lookahead_violations <- function(name, cutoff, def = NULL) {
   rules[names(broken)[broken]]
 }
 
-# --- Bundle A ----------------------------------------------------------------
+# --- Fourteen-bar witness input ---------------------------------------------
 
 # Three instruments A, B, C on 14 daily bars from 2021-01-04, the same price
 # rule as three_daily: the input of the pin's Section 19.2 witnesses
@@ -478,7 +478,7 @@ ledgr_test_references$surface_seeded <- list(fixture = "witness_daily", run_id =
     portfolio_state = list(n = 0L, tag = "start"))
   })
 
-# --- Bundle C (carrier, publication, accounting replay) ---------------------
+# --- Tight-cash input --------------------------------------------------------
 
 # Three instruments A, B, C on 10 daily bars from 2021-01-04, prices
 # swinging 1 percent around 10, 20 and 30, volume 1000: the input of the
@@ -584,7 +584,7 @@ ledgr_test_references$context_retained <- list(fixture = "witness_daily", run_id
       portfolio_state = list(n = 0L), asset_state = list(flag = FALSE))
   })
 
-# Bundle F: the recorded s2_sizing_notice workload uses three_daily's exact
+# The recorded s2_sizing_notice workload uses three_daily's exact
 # 30-bar shape. Only the snapshot label differs; it affects none of the
 # selected economic or diagnostic columns. No additional fixture is needed.
 ledgr_test_references$sizing_notice <- list(fixture = "three_daily",
@@ -601,3 +601,371 @@ ledgr_test_references$sizing_notice <- list(fixture = "three_daily",
     ledgr::ledgr_experiment(snapshot, strategy, opening = ledgr::ledgr_opening(cash = 5000),
       cost_model = ledgr::ledgr_cost_zero(), portfolio_state = list(k = 0L))
   })
+
+# --- Hand-built config identity --------------------------------------------
+
+# The identity fields of a hand-built current config, which
+# test-config-construction.R and test-execution-identity.R build as literals
+# without a store. ledgr_test_cost_config() is a cost model's hash and plan,
+# ledgr_test_timing_model() the next-open timing record, and
+# ledgr_test_current_config() adds identity rule 6 and the default history,
+# risk, corporate-action and strategy-state records to `config`.
+ledgr_test_cost_config <- function(cost_model = ledgr::ledgr_cost_zero()) {
+  list(
+    cost_model_hash = ledgr:::ledgr_cost_model_hash(cost_model),
+    cost_plan_json = ledgr:::ledgr_cost_plan_json(cost_model)
+  )
+}
+
+ledgr_test_timing_model <- function() {
+  timing <- ledgr::ledgr_timing_next_open()
+  list(
+    timing_schema_version = timing$timing_schema_version,
+    type_id = timing$type_id,
+    version = timing$version,
+    args = timing$args
+  )
+}
+
+ledgr_test_current_config <- function(config) {
+  config$identity_rule_version <- 6L
+  config$history <- ledgr:::ledgr_history_policy_identity(ledgr::ledgr_history_policy())
+  config$risk_chain <- ledgr:::ledgr_config_risk_identity()
+  config$corporate_actions <- ledgr:::ledgr_corporate_action_policy_identity(
+    ledgr::ledgr_corporate_actions_research()
+  )
+  config$strategy_state <- ledgr:::ledgr_strategy_state_identity(
+    ledgr:::ledgr_strategy_state_normalize(list(), list())
+  )
+  config
+}
+
+# --- Snapshot verification input ------------------------------------------
+
+# One instrument on twelve daily sessions from 2020-01-01. OHLC rises
+# by one per session around 100; volume is 1000. Verification witnesses use
+# fresh copies of this input, including before any raw store mutation.
+ledgr_test_fixtures$twelve_daily <- list(snapshot_id = "twelve-daily", bars = function() {
+  data.frame(instrument_id = "AAA",
+    ts_utc = as.POSIXct("2020-01-01", tz = "UTC") + 86400 * 0:11,
+    open = 100 + 1:12, high = 101 + 1:12, low = 99 + 1:12,
+    close = 100 + 1:12, volume = 1000, stringsAsFactors = FALSE)
+})
+
+ledgr_test_pit_days <- function() as.Date("2021-01-04") + c(0:4, 7:11, 14:18)
+
+ledgr_test_pit_stored <- function(con, run_id) {
+  list(
+    equity = DBI::dbGetQuery(
+      con,
+      "SELECT ts_utc, cash, positions_value, equity FROM equity_curve WHERE run_id = ? ORDER BY ts_utc",
+      params = list(run_id)
+    ),
+    completion = DBI::dbGetQuery(
+      con,
+      paste(
+        "SELECT intended_terminal_status, achieved_start_utc, achieved_end_utc,",
+        "last_fully_valued_ts_utc, last_executed_ts_utc, stop_reason FROM run_completion WHERE run_id = ?"
+      ),
+      params = list(run_id)
+    ),
+    ledger = DBI::dbGetQuery(
+      con,
+      paste(
+        "SELECT * EXCLUDE (event_id, run_id)",
+        "FROM ledger_events WHERE run_id = ? ORDER BY event_seq"
+      ),
+      params = list(run_id)
+    ),
+    diagnostics = DBI::dbGetQuery(
+      con,
+      paste(
+        "SELECT diagnostic_seq, ts_utc, instrument_id, stage, outcome, reason_code, reasons,",
+        "quantity, price, position_before, position_after, detail_json",
+        "FROM run_diagnostics WHERE run_id = ? ORDER BY diagnostic_seq"
+      ),
+      params = list(run_id)
+    )
+  )
+}
+
+make_snapshot_with_data_seal <- function(con, snapshot_id) {
+  ledgr_snapshot_create(con, snapshot_id = snapshot_id, meta = list())
+
+  instruments <- data.frame(
+    instrument_id = c("AAA", "BBB"),
+    symbol = c("AAA", "BBB"),
+    currency = "USD",
+    asset_class = "EQUITY",
+    multiplier = 1,
+    tick_size = 0.01,
+    stringsAsFactors = FALSE
+  )
+
+  bars <- data.frame(
+    instrument_id = c("BBB", "AAA"),
+    ts_utc = "2020-01-01T00:00:00Z",
+    open = c(10, 1),
+    high = c(11, 1.1),
+    low = c(9, 0.9),
+    close = c(10.5, 1.05),
+    volume = c(100, 200),
+    stringsAsFactors = FALSE
+  )
+
+  ledgr_test_fill_snapshot(con, snapshot_id, bars, instruments)
+
+  invisible(TRUE)
+}
+
+make_manual_csv_bars <- function() {
+  data.frame(
+    instrument_id = rep(c("AAA", "BBB"), each = 4L),
+    ts_utc = rep(
+      c(
+        "2020-04-01T00:00:00Z",
+        "2020-04-02T00:00:00Z",
+        "2020-04-03T00:00:00Z",
+        "2020-04-04T00:00:00Z"
+      ),
+      2L
+    ),
+    open = c(100, 101, 102, 103, 50, 49, 48, 47),
+    high = c(101, 102, 103, 104, 51, 50, 49, 48),
+    low = c(99, 100, 101, 102, 49, 48, 47, 46),
+    close = c(100, 102, 101, 104, 50, 48, 49, 47),
+    volume = 1000,
+    stringsAsFactors = FALSE
+  )
+}
+
+seal_manual_snapshot <- function(bars, meta = list(), snapshot_id = "manual_snapshot") {
+  db_path <- tempfile(fileext = ".duckdb")
+  con <- ledgr_db_init(db_path)
+  on.exit(if (DBI::dbIsValid(con)) DBI::dbDisconnect(con, shutdown = TRUE), add = TRUE)
+
+  ledgr_snapshot_create(con, snapshot_id = snapshot_id, meta = meta)
+  ledgr_test_fill_snapshot(con, snapshot_id, bars)
+  hash <- ledgr_snapshot_seal(con, snapshot_id)
+  info <- ledgr_snapshot_info(con, snapshot_id)
+
+  list(db_path = db_path, snapshot_id = snapshot_id, hash = hash, info = info)
+}
+
+# Existing independent fact oracles are shared without changing their inputs.
+ledgr_test_fact_bundle <- function(...) integrity_fact_bundle(...)
+ledgr_test_fact_shapes <- function(...) integrity_fact_shapes(...)
+ledgr_test_fact_snapshot <- function(...) integrity_fact_snapshot(...)
+ledgr_test_read_oracle_bytes <- function(...) integrity_read_oracle_bytes(...)
+ledgr_test_read_oracle_manifest <- function(...) integrity_read_oracle_manifest(...)
+ledgr_test_fact_matrix <- function(...) fact_matrix(...)
+ledgr_test_matrix_experiment <- function(...) fact_matrix_experiment(...)
+ledgr_test_matrix_snapshot <- function(...) fact_matrix_snapshot(...)
+ledgr_test_scale_bars <- function(...) fact_matrix_scale_bars(...)
+ledgr_test_scale_facts <- function(...) fact_matrix_scale_facts(...)
+ledgr_test_scale_instruments <- function(...) fact_matrix_scale_instruments(...)
+ledgr_test_utc <- function(...) fact_matrix_utc(...)
+
+ledgr_test_scale_action_rows <- function(...) fact_matrix_scale_action_rows(...)
+
+# --- Small session, bar and corporate-action inputs ----------------------
+
+# Shared by the snapshot identity, point-in-time fact and availability fact
+# files.
+# Weekday sessions from `start`, open 09:30 to 16:00, known on 2023-12-01;
+# weekend days are closed.
+availability_test_sessions <- function(start = as.Date("2024-01-01"), days = 5L) {
+  dates <- start + seq_len(days) - 1L
+  weekday <- as.POSIXlt(dates)$wday %in% 1:5
+  data.frame(
+    session_date = dates,
+    status = ifelse(weekday, "open", "closed"),
+    session_open = ifelse(weekday, "09:30:00", NA_character_),
+    session_close = ifelse(weekday, "16:00:00", NA_character_),
+    knowledge_time = as.POSIXct("2023-12-01", tz = "UTC"),
+    stringsAsFactors = FALSE
+  )
+}
+
+# AAA on the given dates (at most three), prices rising by one from 10.
+availability_test_bars <- function(dates = as.Date("2024-01-02") + 0:2) {
+  data.frame(
+    instrument_id = "AAA",
+    ts_utc = dates,
+    open = c(10, 11, 12)[seq_along(dates)],
+    high = c(11, 12, 13)[seq_along(dates)],
+    low = c(9, 10, 11)[seq_along(dates)],
+    close = c(10, 11, 12)[seq_along(dates)],
+    volume = 100,
+    stringsAsFactors = FALSE
+  )
+}
+
+# The default sessions as XNYS facts in New York time.
+availability_test_facts <- function() {
+  ledgr_facts(
+    ledgr_facts_sessions(
+      availability_test_sessions(),
+      venue_id = "XNYS",
+      timezone = "America/New_York"
+    )
+  )
+}
+
+# A fictional cash dividend and an incomplete spin-off of PARENT into CHILD.
+equity_corporate_action_rows <- function() {
+  data.frame(
+    fact_id = c("fictional_cash_1", "fictional_spin_1"),
+    subtype = c("ordinary_cash_dividend", "spin_off"),
+    parent_instrument_id = c("PARENT", "PARENT"),
+    entitlement_time = as.POSIXct(
+      c("2020-01-02 16:00:00", "2020-01-03 16:00:00"),
+      tz = "UTC"
+    ),
+    effective_time = as.POSIXct(
+      c("2020-01-02 16:00:00", "2020-01-03 16:00:00"),
+      tz = "UTC"
+    ),
+    knowledge_time = as.POSIXct(
+      c("2020-01-01 12:00:00", "2020-01-02 12:00:00"),
+      tz = "UTC"
+    ),
+    payment_time = as.POSIXct(c(NA, NA), origin = "1970-01-01", tz = "UTC"),
+    complete = c(TRUE, FALSE),
+    refusal_reason = c(NA, "recipient_quantity_unavailable"),
+    provenance_tier = c("snapshot_bound", "upstream_vintage_bound"),
+    upstream_build_id = c(NA, "fictional_build_1"),
+    bar_vintage_id = c(NA, "fictional_bars_1"),
+    gross_cash_per_parent_unit = c(1.25, NA),
+    gross_cash_validated = c(TRUE, FALSE),
+    recipient_instrument_id = c(NA, "CHILD"),
+    recipient_identity_validated = c(FALSE, TRUE),
+    recipient_quantity_per_parent_unit = c(NA, NA),
+    recipient_quantity_validated = c(FALSE, FALSE),
+    source = "fictional_adapter",
+    stringsAsFactors = FALSE
+  )
+}
+
+# CHILD and PARENT on the two corporate-action dates.
+equity_corporate_action_bars <- function() {
+  data.frame(
+    instrument_id = rep(c("CHILD", "PARENT"), each = 2L),
+    ts_utc = rep(
+      as.POSIXct(c("2020-01-02 16:00:00", "2020-01-03 16:00:00"), tz = "UTC"),
+      2L
+    ),
+    open = c(20, 21, 100, 101),
+    high = c(21, 22, 101, 102),
+    low = c(19, 20, 99, 100),
+    close = c(20, 21, 100, 101),
+    volume = 100,
+    stringsAsFactors = FALSE
+  )
+}
+
+# --- Three-bar sweep input --------------------------------------------------
+
+# One instrument on three daily bars, with opens and closes 100, 101, 102,
+# a one-unit high/low spread and volume 1000. Constructor, retention and
+# promotion witnesses use the same sealed input and separate writable copies.
+ledgr_test_fixtures$sweep_three <- list(snapshot_id = "sweep_three", bars = function() {
+  data.frame(ts_utc = as.POSIXct("2020-01-01", tz = "UTC") + 86400 * 0:2,
+    instrument_id = "AAA", open = 100:102, high = 101:103, low = 99:101,
+    close = 100:102, volume = 1000, stringsAsFactors = FALSE)
+})
+
+# The rising daily sweep input is shared without changing its bar count or values.
+ledgr_test_sweep_bars <- function(n_pulses = 6L) {
+  offsets <- seq_len(n_pulses) - 1L
+  data.frame(
+    ts_utc = as.POSIXct("2020-01-01", tz = "UTC") + 86400 * offsets,
+    instrument_id = "AAA",
+    open = 100 + offsets,
+    high = 101 + offsets,
+    low = 99 + offsets,
+    close = 100 + offsets,
+    volume = 1000,
+    stringsAsFactors = FALSE
+  )
+}
+
+ledgr_test_sweep_artifact_counts <- function(snapshot) {
+  con <- ledgr:::get_connection(snapshot)
+  tables <- c("runs", "ledger_events", "equity_curve", "run_telemetry")
+  stats::setNames(vapply(tables, function(table) {
+    if (!DBI::dbExistsTable(con, table)) {
+      return(0L)
+    }
+    as.integer(DBI::dbGetQuery(con, sprintf("SELECT COUNT(*) AS n FROM %s", table))$n[[1]])
+  }, integer(1)), tables)
+}
+
+# --- Strategy-context inputs -------------------------------------------------
+
+strategy_context_entrance_fixture <- function(availability = FALSE, members = NULL, positions = NULL, restricted = NULL,
+    priced = NULL, equity = 300) {
+    ids <- if (isTRUE(availability))
+        c("AAA", "OLD")
+    else c("AAA", "BBB")
+    ts <- as.POSIXct("2026-01-02 21:00:00", tz = "UTC")
+    bars <- data.frame(instrument_id = ids, ts_utc = rep(ts, length(ids)), open = c(10, 20), high = c(10, 20),
+        low = c(10, 20), close = c(10, 20), volume = c(100, 100), stringsAsFactors = FALSE)
+    features <- data.frame(instrument_id = ids, ts_utc = rep(ts, length(ids)), feature_name = rep("return_5", length(ids)),
+        feature_value = c(0.2, 0.9), stringsAsFactors = FALSE)
+    if (is.null(positions))
+        positions <- stats::setNames(numeric(), character())
+    ctx <- ledgr:::ledgr_pulse_context(run_id = "entrance", ts_utc = ts, universe = ids, bars = bars, features = features,
+        positions = positions, cash = equity, equity = equity)
+    if (!isTRUE(availability))
+        return(ctx)
+    if (is.null(members))
+        members <- "AAA"
+    if (is.null(restricted))
+        restricted <- c(FALSE, TRUE)
+    if (is.null(priced))
+        priced <- c(TRUE, TRUE)
+    availability_view <- list(member = stats::setNames(ids %in% members, ids), held = stats::setNames(ctx$position !=
+        0, ids), target_restricted = stats::setNames(restricted, ids), target_restriction_reason = stats::setNames(c("",
+        "nonmember"), ids), priced = stats::setNames(priced, ids), mark_age = stats::setNames(c(0L, 0L), ids),
+        risk_mark = stats::setNames(c(10, 20), ids), mark_source = stats::setNames(c("current_close", "current_close"),
+            ids))
+    ctx <- ledgr_test_context_build(ctx, bars = bars, features = features, positions = ctx$.positions, universe = ids,
+        availability = availability_view)
+    ctx$members <- members
+    ctx
+}
+
+history_foundation_sessions <- function(timezone = "America/New_York", venue_id = "XNYS") {
+    dates <- as.Date("2020-01-02") + 0:5
+    ledgr_facts_sessions(data.frame(session_date = dates, status = "open", session_open = "09:30:00", session_close = "16:00:00",
+        knowledge_time = as.POSIXct("2019-12-31", tz = "UTC"), stringsAsFactors = FALSE), venue_id = venue_id,
+        timezone = timezone)
+}
+
+history_foundation_snapshot <- function(history_policy = ledgr_history_policy()) {
+    sessions <- history_foundation_sessions()
+    membership <- ledgr_facts_membership_intervals(data.frame(instrument_id = "AAA", effective_from = as.POSIXct("2020-01-02 14:30:00",
+        tz = "UTC"), knowledge_time = as.POSIXct("2020-01-02 14:30:00", tz = "UTC"), member = TRUE, source = "fixture",
+        stringsAsFactors = FALSE), universe_id = "research")
+    facts <- ledgr_facts(sessions, membership)
+    pulses <- sessions$rows$session_close
+    bars <- data.frame(instrument_id = "AAA", ts_utc = pulses, open = 100 + seq_along(pulses), high = 101 + seq_along(pulses),
+        low = 99 + seq_along(pulses), close = 100 + seq_along(pulses), volume = 1000, stringsAsFactors = FALSE)
+    snapshot <- ledgr_snapshot_from_df(bars, instruments_df = data.frame(instrument_id = "AAA"), facts = facts,
+        price_basis = "split_adjusted")
+    strategy <- function(ctx, params) ctx$hold()
+    experiment <- ledgr_experiment(opening = ledgr_opening(cash = 1e+05), snapshot, strategy, universe = ledgr_universe_members("research"),
+        cost_model = ledgr_cost_zero(), history_policy = history_policy)
+    list(snapshot = snapshot, experiment = experiment, sessions = sessions)
+}
+
+# --- Two-instrument six-day feature input -------------------------------------
+
+# AAA and BBB on six daily bars from 2020-01-01 (midnight UTC), every price
+# field 110 + k for AAA and 120 + k for BBB on day k, volume 1: the
+# ledgr_test_make_bars() input of the feature-map, resolution and inspection
+# blocks, whose rules do not depend on the bar values.
+ledgr_test_fixtures$pair_six_daily <- list(snapshot_id = "pair_six_daily", bars = function() {
+  ledgr_test_make_bars(c("AAA", "BBB"), as.Date("2020-01-01") + 0:5)
+})
