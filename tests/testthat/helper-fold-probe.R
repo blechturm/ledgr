@@ -103,6 +103,14 @@ ledgr_test_probe_strip <- function(x) {
     # covr-traced NULL statement) instead of deleting it.
     if (!ledgr_test_probe_missing(x, k) && !is.null(x[[k]])) x[k] <- list(ledgr_test_probe_strip(x[[k]]))
   }
+  # covr 4.1 braces the traced true branch of an if with an else, so
+  # `if (c) a else b` and `if (c) { a } else b` read alike there. Anchors and
+  # bodies both pass through here, so a one-statement braced true branch is
+  # read as its statement on both sides (the same evaluation).
+  if (identical(x[[1L]], as.name("if")) && length(x) == 4L && is.call(x[[3L]]) &&
+      identical(x[[3L]][[1L]], as.name("{")) && length(x[[3L]]) == 2L) {
+    x[3L] <- list(x[[3L]][[2L]])
+  }
   x
 }
 
