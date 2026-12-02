@@ -68,8 +68,10 @@ replay_lot_streams <- function(rows, steps) {
 overflow_run <- function(prices, positions) {
   pulses <- as.POSIXct("2024-01-01 16:00:00", tz = "UTC") + 86400 * 0:3
   ids <- names(prices)
-  bars <- do.call(rbind, lapply(ids, function(id) data.frame(ts_utc = pulses, instrument_id = id,
-    open = prices[[id]], high = prices[[id]], low = prices[[id]], close = prices[[id]], volume = 1000)))
+  bars <- do.call(rbind, lapply(ids, function(id) {
+    data.frame(ts_utc = pulses, instrument_id = id,
+    open = prices[[id]], high = prices[[id]], low = prices[[id]], close = prices[[id]], volume = 1000)
+  }))
   sessions <- ledgr_facts_sessions(data.frame(session_date = as.Date(pulses), status = "open",
     session_open = "09:30:00", session_close = "16:00:00", knowledge_time = pulses - 86400), venue_id = "XNYS")
   db <- withr::local_tempfile(fileext = ".duckdb")
@@ -139,7 +141,11 @@ testthat::test_that("an earlier fill's non-finite cash delta refuses before a la
                    kind = "negative", faults = "ovf_earlier_rows_skipped")
   # A sells 1e308 units at 1.9 (infinite proceeds); B sells 2 units bought at 1 for 1e308 (infinite P&L).
   ledgr_test_expect_refusal("fold-accounting", "earlier_cash_overflow",
-    { refused <- overflow_run(c(A = 1.9, B = 1e308), c(A = 1e308, B = 2)); if (inherits(refused, "error")) stop(refused); refused })
+    {
+      refused <- overflow_run(c(A = 1.9, B = 1e308), c(A = 1e308, B = 2))
+      if (inherits(refused, "error")) stop(refused)
+      refused
+    })
 })
 testthat::test_that("a fill whose lot accounting overflows refuses as invalid fill input before any later delta check", {
   ledgr_test_claim("LCL-0559", block = "LTB-0577", rule = "contract-execution-fills-and-lots", kind = "negative")
@@ -194,8 +200,10 @@ dense_plan <- function(open, delta, has_next = TRUE) {
 # high = low = close), volume 1000, one column per instrument.
 opening_bars <- function(prices) {
   ts <- as.POSIXct("2020-01-01", tz = "UTC") + 86400 * (seq_along(prices[[1L]]) - 1L)
-  do.call(rbind, lapply(names(prices), function(id) data.frame(instrument_id = id, ts_utc = ts, open = prices[[id]],
-    high = prices[[id]], low = prices[[id]], close = prices[[id]], volume = 1000, stringsAsFactors = FALSE)))
+  do.call(rbind, lapply(names(prices), function(id) {
+    data.frame(instrument_id = id, ts_utc = ts, open = prices[[id]],
+    high = prices[[id]], low = prices[[id]], close = prices[[id]], volume = 1000, stringsAsFactors = FALSE)
+  }))
 }
 # A strategy setting AAA's target on the named decision days, holding otherwise.
 opening_targets <- function(by_ts) {

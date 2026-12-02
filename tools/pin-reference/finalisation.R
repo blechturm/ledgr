@@ -20,8 +20,10 @@ fin_runs <- list(
 # decision_recorded on a current close of age 0); all rows of the
 # terminal-choices run, whose decision rows show each pulse's position before
 # its strategy decision.
-routine <- function(d) d$reason_code %in% "affordability_reconciled" |
+routine <- function(d) {
+  d$reason_code %in% "affordability_reconciled" |
   (d$reason_code %in% "decision_recorded" & d$mark_source %in% "current_close" & d$mark_age %in% "0")
+}
 fin_tables <- list(
   ledger = list(table = "ledger_events", file = "ledger.csv"),
   equity = list(table = "equity_curve", file = "equity.csv"),
@@ -33,12 +35,14 @@ fin_tables <- list(
   conditions = list(table = "run_conditions", file = "conditions.csv", columns = c("run_id", "kind", "class", "message"))
 )
 for (t in fin_tables) {
-  write(do.call(rbind, unlist(lapply(names(fin_runs), function(w) lapply(fin_runs[[w]], function(p) {
+  write(do.call(rbind, unlist(lapply(names(fin_runs), function(w) {
+    lapply(fin_runs[[w]], function(p) {
     d <- pin_gate_table(w, p, t$table, t$columns)
     if (identical(t$table, "run_diagnostics") && !identical(w, "s4_terminal_choices")) d <- d[!routine(d), ]
     if (nrow(d) == 0L) return(NULL)
     data.frame(workload = w, path = p, d, stringsAsFactors = FALSE, check.names = FALSE)
-  })), recursive = FALSE)), t$file)
+  })
+  }), recursive = FALSE)), t$file)
 }
 
 # 2. The zero-pulse fold: gate workload witness_zero_pulses (loop_workloads.R),

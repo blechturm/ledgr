@@ -350,7 +350,7 @@ availability_strict_expected <- function(window) {
 
 availability_carry_expected <- function(window) {
     out <- availability_strict_expected(window)
-    out$AAA <- switch(as.character(window), `2` = c(NA, 11, 12, 13, 15, 17), `3` = c(NA, NA, 34/3, 38/3, 14, 16),
+    out$AAA <- switch(as.character(window), `2` = c(NA, 11, 12, 13, 15, 17), `3` = c(NA, NA, 34 / 3, 38 / 3, 14, 16),
         stop("unsupported expected window"))
     out
 }
@@ -503,8 +503,7 @@ testthat::test_that("carry_test_state windows are one economic chain equal to on
       if (is.null(case$event)) {
           testthat::expect_identical(nrow(action), 0L, info = name)
           testthat::expect_true(case$reason %in% expected$diagnostics$reason_code, info = name)
-      }
-      else {
+      } else {
           testthat::expect_identical(action$event_type, case$event, info = name)
           testthat::expect_identical(as.numeric(action$ts_utc), as.numeric(as.POSIXct(case$ts, tz = "UTC")), info = name)
       }
@@ -520,7 +519,7 @@ testthat::test_that("scoring starts retain data-start feature and mark values", 
   ledgr_test_claim("LCL-0298", block = "LTB-0304", rule = "contract-context-pulse-data", kind = "reference", faults = c("batch_fault", "clean_rule_ignores_marks", "context_lost_at_growth", "drop_hold", "fault_before_append", "feat_value_perturbed", "marks_from_close", "reused_lookup", "targets_wrong_refusal", "wrong_origin"))
   seen <- new.env()
   reader <- function(ctx) {
-      list(fast = ctx[["fast"]][["AAA"]], bbb_mark = ctx$holding_value[["BBB"]]/ctx$position[["BBB"]], equity = ctx$equity)
+      list(fast = ctx[["fast"]][["AAA"]], bbb_mark = ctx$holding_value[["BBB"]] / ctx$position[["BBB"]], equity = ctx$equity)
   }
   opening <- ledgr_opening(cash = 1000, positions = c(BBB = 1), cost_basis = c(BBB = 21))
   fixture <- history_fixture(strategy = history_spy(seen, reader), opening = opening)
@@ -1572,7 +1571,7 @@ testthat::test_that("history treatment is causal, bounded and disclosed", {
   admitted <- ledgr:::ledgr_history_estimator_admission(fully_treated)
   testthat::expect_true(admitted$included)
   testthat::expect_identical(admitted$carried_input_count, 1L)
-  testthat::expect_equal(admitted$carried_input_share, 1/3)
+  testthat::expect_equal(admitted$carried_input_share, 1 / 3)
   fixture <- fact_history_fixture()
   early <- ledgr:::ledgr_history_substrate_treated_field(fixture$substrate, "close", cutoff = fixture$axis[[4L]])
   early_copy <- early
@@ -2043,8 +2042,10 @@ testthat::test_that("removed history representations stay removed", {
   }
   testthat::expect_identical(names(substrate$bars), c("open", "high", "low", "close", "volume", "observed"))
   testthat::expect_identical(names(substrate$bar_gap_runs), c("open", "high", "low", "close", "volume"))
-  testthat::expect_true(all(vapply(substrate$bar_gap_runs, function(x) identical(names(x), c("off", "count", "start",
-      "end")), logical(1))))
+  testthat::expect_true(all(vapply(substrate$bar_gap_runs, function(x) {
+    identical(names(x), c("off", "count", "start",
+      "end"))
+  }, logical(1))))
   testthat::expect_false("sessions" %in% names(substrate$provider_plan))
   testthat::expect_identical(is.na(substrate$bars$close[, 2L]), c(TRUE, FALSE))
   testthat::expect_identical(substrate$bars$observed[, 2L], c(FALSE, TRUE))
@@ -2126,7 +2127,7 @@ testthat::test_that("surviving fact compilers match the canonical resolvers on r
   }
   checked <- c(lifetime = 0L, sparse_lifetime = 0L, terminal = 0L, diagonal = 0L, membership = 0L)
   for (family in 1:30) {
-      sparse <- family%%3L == 0L
+      sparse <- family %% 3L == 0L
       lifetime <- draw(function() {
           n <- if (sparse)
               4L
@@ -2271,8 +2272,7 @@ testthat::test_that("surviving fact compilers match the canonical resolvers on r
         if (is.call(s) && identical(s[[1L]], as.name("<-")) && is.name(s[[2L]]) && is.call(s[[3L]]) && identical(s[[3L]][[1L]],
             as.name("function"))) {
             as.character(s[[2L]])
-        }
-        else {
+        } else {
             NA_character_
         }
     }
@@ -2338,8 +2338,7 @@ testthat::test_that("facts without a knowledge time are refused before any side 
       testthat::expect_true(anyNA(unknown[[family]]$rows$knowledge_time), info = family)
       facts <- if (identical(family, "membership")) {
           ledgr_facts(sessions, unknown[[family]])
-      }
-      else {
+      } else {
           ledgr_facts(sessions, known_members, unknown[[family]])
       }
       snapshot <- ledgr_snapshot_from_df(bars, data.frame(instrument_id = c("AAA", "BBB")), db_path = tempfile(fileext = ".duckdb"),
@@ -2467,8 +2466,10 @@ testthat::test_that("every membership shape is counted canonically", {
           from <- clock(n)
           ledgr_facts_membership_snapshots(data.frame(effective_from = from, knowledge_time = from + if (lag)
               sample(c(0, 1, 3) * 3600 * 24, n, replace = TRUE)
-          else 0, set_id = sprintf("s%d", seq_len(n)), members = I(lapply(seq_len(n), function(k) sample(ids, sample(1:4,
-              1L)))), source = "random", stringsAsFactors = FALSE), universe_id = "U", complete = stats::runif(n) <
+          else 0, set_id = sprintf("s%d", seq_len(n)), members = I(lapply(seq_len(n), function(k) {
+            sample(ids, sample(1:4,
+              1L))
+          })), source = "random", stringsAsFactors = FALSE), universe_id = "U", complete = stats::runif(n) <
               0.5)
       })
       list(membership_sets = sets$headers, membership = sets$rows)
@@ -2553,7 +2554,8 @@ testthat::test_that("every membership shape is counted canonically", {
       until <- as.numeric(rows$effective_to)
       until[is.na(until)] <- Inf
       known <- as.numeric(rows$knowledge_time)
-      answers <- function(cutoff) vapply(as.numeric(axis), function(observation) {
+      answers <- function(cutoff) {
+        vapply(as.numeric(axis), function(observation) {
         vapply(ids, function(id) {
           applicable <- which(rows$instrument_id == id & known <= cutoff & from <= observation & observation < until)
           if (!length(applicable)) return("unknown||status_unknown")
@@ -2562,6 +2564,7 @@ testthat::test_that("every membership shape is counted canonically", {
           paste(answer$state, answer$winner, answer$reason, sep = "|")
         }, character(1))
       }, character(length(ids)))
+      }
       previous <- answers(-Inf)
       counts <- rep(1L, length(ids))
       for (epoch in sort(unique(known[is.finite(known)]))) {
@@ -2755,8 +2758,10 @@ testthat::test_that("public TTR SMA shares the strict-window contract", {
   testthat::expect_null(ledgr_ind_ttr("RSI", input = "close", n = 2L)$gap_contract)
   bbands_bundle <- ledgr_ind_ttr_outputs("BBands", input = "close", outputs = c("dn", "up"), n = 2L)
   testthat::expect_s3_class(bbands_bundle, "ledgr_indicator_bundle")
-  testthat::expect_true(all(vapply(ledgr:::ledgr_indicator_bundle_indicators(bbands_bundle), function(indicator) identical(indicator$gap_contract,
-      "strict_window"), logical(1))))
+  testthat::expect_true(all(vapply(ledgr:::ledgr_indicator_bundle_indicators(bbands_bundle), function(indicator) {
+    identical(indicator$gap_contract,
+      "strict_window")
+  }, logical(1))))
   root <- ledgr_test_source_root()
   if (ledgr_test_design_source_context(root)) {
       contract_text <- paste(readLines(file.path(root, "inst", "design", "contracts.md"), warn = FALSE), collapse = "\n")
@@ -2902,7 +2907,7 @@ testthat::test_that("a custom indicator with a built-in id runs its own function
       testthat::expect_identical(mine$return_1, rep(-7, 54L), info = mode)
       theirs <- observe(snapshot, builtins, active, paste(mode, "builtin"))
       testthat::expect_identical(theirs$sma_50, sma_oracle(base, 50L, 50:55), info = mode)
-      testthat::expect_equal(theirs$return_1, 1/(base + seq.int(2L, 55L) - 1), info = mode)
+      testthat::expect_equal(theirs$return_1, 1 / (base + seq.int(2L, 55L) - 1), info = mode)
       testthat::expect_false(any(theirs$return_1 == -7), info = mode)
       first <- observe(snapshot, builtin_3, active, paste(mode, "sma3-builtin-1"), "sma_3")
       second <- observe(snapshot, custom_3, active, paste(mode, "sma3-custom-1"), "sma_3")
@@ -2997,7 +3002,9 @@ testthat::test_that("precomputed features refuse after a direct capture changes"
   ledgr_test_claim("LCL-1182", block = "LTB-1181", rule = "contract-context-feature-resolution", kind = "negative")
   make_indicator <- function(scale) {
       ledgr_indicator(id = "captured_scale", fn = function(window) tail(window$close, 1L) * scale, series_fn = function(bars,
-          params) bars$close * scale, requires_bars = 1L)
+          params) {
+        bars$close * scale
+      }, requires_bars = 1L)
   }
   bars <- ledgr_test_make_bars("AAA", as.Date("2020-01-01") + 0:5)
   snapshot <- ledgr_snapshot_from_df(bars)
@@ -3160,7 +3167,7 @@ testthat::test_that("strict TTR cleanup is exact and provenance-bounded", {
   }
   hand_built <- ledgr_indicator(id = "hand_built_ttr_label", fn = function(window, params) mean(window$close) + 1,
       series_fn = function(bars, params) {
-          as.numeric(stats::filter(bars$close, rep(1/3, 3), sides = 1))
+          as.numeric(stats::filter(bars$close, rep(1 / 3, 3), sides = 1))
       }, requires_bars = 3L, params = ttr$params, source = "TTR", gap_contract = "strict_window")
   hand_built <- ledgr:::ledgr_precompute_feature_def_from_indicator(hand_built)
   testthat::expect_identical(ledgr:::ledgr_feature_certify(hand_built)$certification, "custom")
@@ -3196,7 +3203,7 @@ testthat::test_that("strict TTR cleanup is exact and provenance-bounded", {
   recomputed <- mismatched_body
   recomputed$fingerprint <- NULL
   body(recomputed$fn) <- quote(mean(window$close) + 1)
-  body(recomputed$series_fn) <- quote(as.numeric(stats::filter(bars$close, rep(1/3, 3), sides = 1)))
+  body(recomputed$series_fn) <- quote(as.numeric(stats::filter(bars$close, rep(1 / 3, 3), sides = 1)))
   testthat::expect_identical(ledgr:::ledgr_feature_certify(recomputed)$certification, "custom")
   testthat::expect_error(indicator_feature_values(dense, recomputed), class = "ledgr_indicator_gap_parity")
   for (indicator in list(ledgr_ind_ttr("EMA", input = "close", n = 3L), ledgr_ind_ttr("RSI", input = "close", n = 3L),

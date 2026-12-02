@@ -25,8 +25,10 @@ strategy_boundary_inputs <- function() {
   attributes(reorder) <- c(attributes(unclass(helper))[setdiff(names(attributes(unclass(helper))), "names")],
     list(names = ids[c(2, 3, 1)]))
   class(reorder) <- class(helper)
-  bad_helper <- helper; bad_helper[[2L]] <- NaN
-  extra_class <- helper; class(extra_class) <- c("mine", class(helper))
+  bad_helper <- helper
+  bad_helper[[2L]] <- NaN
+  extra_class <- helper
+  class(extra_class) <- c("mine", class(helper))
   targets <- list(plain_in_order = nmd(c(1, 2, 3)), plain_integer_in_order = nmd(1:3),
     plain_reordered = nmd(c(1, 2, 3))[c(2, 3, 1)], plain_extra_attribute = structure(nmd(c(1, 2, 3)), note = 1),
     helper_in_order = helper, helper_reordered = reorder,
@@ -40,53 +42,87 @@ strategy_boundary_inputs <- function() {
   R3 <- lapply(names(targets), function(id) {
     raw <- targets[[id]]
     axis <- if (id %in% c("helper_empty_axis", "empty_axis_empty_targets")) character() else ids
-    function() ledgr:::ledgr_validate_strategy_targets(raw, axis, allow_empty = TRUE,
+    function() {
+      ledgr:::ledgr_validate_strategy_targets(raw, axis, allow_empty = TRUE,
       axis_ok = ledgr:::ledgr_targets_axis_ok(axis), axis_attr = list(names = axis))
+    }
   })
   names(R3) <- names(targets)
   ev <- attr(helper, "sizing_evidence")
   tg <- ledgr:::ledgr_validate_strategy_targets(helper, ids, allow_empty = TRUE)
-  pos <- as.numeric(ctx$position); mark <- as.numeric(ctx$close)
+  pos <- as.numeric(ctx$position)
+  mark <- as.numeric(ctx$close)
   one <- function(x, targets = tg, position = pos, marks = mark) {
-    force(x); force(targets); force(position); force(marks)
-    function() ledgr:::ledgr_validate_sizing_evidence(x, targets = targets,
+    force(x)
+    force(targets)
+    force(position)
+    force(marks)
+    function() {
+      ledgr:::ledgr_validate_sizing_evidence(x, targets = targets,
       context_ids = ids, position = position, mark = marks)
+    }
   }
   mod <- function(f) f(ev)
   R4 <- list(valid = one(ev), null = one(NULL),
-    stale_rounded = one(ev, targets = local({ x <- tg; x[[1L]] <- x[[1L]] + 1; x })),
+    stale_rounded = one(ev, targets = local({
+      x <- tg
+      x[[1L]] <- x[[1L]] + 1
+      x
+    })),
     stale_position = one(ev, position = pos + c(1, 0, 0)), stale_price = one(ev, marks = mark * 1.01),
-    wrong_class = one(mod(function(x) { class(x) <- "list"; x })),
-    length_mismatch = one(mod(function(x) { x$price <- x$price[1:2]; x })),
-    requested_nan = one(mod(function(x) { x$requested_quantity[[1L]] <- NaN; x })),
+    wrong_class = one(mod(function(x) {
+      class(x) <- "list"
+      x
+    })),
+    length_mismatch = one(mod(function(x) {
+      x$price <- x$price[1:2]
+      x
+    })),
+    requested_nan = one(mod(function(x) {
+      x$requested_quantity[[1L]] <- NaN
+      x
+    })),
     unavailable_row_valid = one(mod(function(x) {
-      x$reason_code[[3L]] <- "sizing_unavailable"; x$requested_quantity[[3L]] <- NA
-      x$pre_floor_quantity[[3L]] <- NA; x$price[[3L]] <- NA; x
+      x$reason_code[[3L]] <- "sizing_unavailable"
+      x$requested_quantity[[3L]] <- NA
+      x$pre_floor_quantity[[3L]] <- NA
+      x$price[[3L]] <- NA
+      x
     })),
     unavailable_row_with_price = one(mod(function(x) {
-      x$reason_code[[3L]] <- "sizing_unavailable"; x$requested_quantity[[3L]] <- NA
-      x$pre_floor_quantity[[3L]] <- NA; x
+      x$reason_code[[3L]] <- "sizing_unavailable"
+      x$requested_quantity[[3L]] <- NA
+      x$pre_floor_quantity[[3L]] <- NA
+      x
     })),
     unavailable_row_with_quantities = one(mod(function(x) {
-      x$reason_code[[3L]] <- "sizing_unavailable"; x$price[[3L]] <- NA; x
+      x$reason_code[[3L]] <- "sizing_unavailable"
+      x$price[[3L]] <- NA
+      x
     })),
     atomic_numeric = one(1), empty_list_classed = one(structure(list(), class = "ledgr_sizing_evidence")),
-    column_classed_plain = one(mod(function(x) { x$price <- structure(x$price, class = "plain_units"); x })),
+    column_classed_plain = one(mod(function(x) {
+      x$price <- structure(x$price, class = "plain_units")
+      x
+    })),
     column_subset_dispatch = one(structure(list(instrument_id = "AAA",
       requested_quantity = structure(0, class = "review_quantity"), pre_floor_quantity = 0,
       rounded_quantity = 0, price = NA_real_, position_before = 0, reason_code = "sizing_zero_target"),
       class = "ledgr_sizing_evidence"), targets = c(0, 0, 0), position = c(0, 0, 0)))
   decl <- ledgr:::ledgr_strategy_state_normalize(asset_state = list(above = FALSE, w = 0.5, tag = "x"),
     portfolio_state = list(k = 0L, x = 1.5, on = TRUE))
-  fields <- decl$fields; names(fields) <- vapply(fields, function(x) x$name, "")
+  fields <- decl$fields
+  names(fields) <- vapply(fields, function(x) x$name, "")
   defaults <- ledgr:::ledgr_strategy_state_default_scalars(decl)
   state <- ledgr:::ledgr_strategy_state_defaults(decl, ids, default_scalars = defaults)
   reset <- list(above = nmd(c(NA, TRUE, FALSE)), w = nmd(c(0.4, NA, 0.6)), tag = nmd(c("p", NA, "r")),
     k = NA_integer_, x = NA_real_, on = NA)[names(state)]
   patch <- function(update) {
     force(update)
-    function() ledgr:::ledgr_strategy_state_apply_values(state, update, decl, ids, patch = TRUE,
+    function() {
+      ledgr:::ledgr_strategy_state_apply_values(state, update, decl, ids, patch = TRUE,
       default_scalars = defaults, fields = fields, axis_attr = list(names = ids), state_names = names(state), names_ok = TRUE)
+    }
   }
   values <- list(
     asset_logical_named = list("above", nmd(c(TRUE, FALSE, TRUE))),
@@ -389,18 +425,25 @@ testthat::test_that("scheduled skips keep the manual run's economics, dividends 
 
   opened <- ledgr:::ledgr_run_store_open(fixture$snapshot$db_path)
   on.exit(ledgr:::ledgr_run_store_close(opened), add = TRUE)
-  rows <- function(table, run_id, order) DBI::dbGetQuery(opened$con,
+  rows <- function(table, run_id, order) {
+    DBI::dbGetQuery(opened$con,
     sprintf("SELECT * EXCLUDE(run_id) FROM %s WHERE run_id = ? ORDER BY %s", table, order), params = list(run_id))
-  events <- function(run_id) { x <- rows("ledger_events", run_id, "event_seq"); x[setdiff(names(x), "event_id")] }
+  }
+  events <- function(run_id) {
+    x <- rows("ledger_events", run_id, "event_seq")
+    x[setdiff(names(x), "event_id")]
+  }
   testthat::expect_identical(events(manual$run_id), events(scheduled$run_id))
   testthat::expect_identical(rows("equity_curve", manual$run_id, "ts_utc"), rows("equity_curve", scheduled$run_id, "ts_utc"))
   testthat::expect_identical(manual$status, scheduled$status)
   # The restarted attempt reproduces the uninterrupted run, down to its replayed lots.
   testthat::expect_identical(events(restarted$run_id), events(scheduled$run_id))
   testthat::expect_identical(rows("equity_curve", restarted$run_id, "ts_utc"), rows("equity_curve", scheduled$run_id, "ts_utc"))
-  replay <- function(run_id) ledgr:::ledgr_replay_accounting_events(ledgr:::ledgr_prepare_accounting_events(
+  replay <- function(run_id) {
+    ledgr:::ledgr_replay_accounting_events(ledgr:::ledgr_prepare_accounting_events(
     DBI::dbGetQuery(opened$con, "SELECT * FROM ledger_events WHERE run_id = ? ORDER BY event_seq", params = list(run_id)),
     c("AAA", "BBB", "CCC")), initial_cash = 1000)
+  }
   testthat::expect_identical(replay(restarted$run_id)[c("positions", "lot_state")], replay(scheduled$run_id)[c("positions", "lot_state")])
 
   manual_valuation <- ledgr_valuation_summary(manual)
@@ -679,8 +722,10 @@ testthat::test_that("saved sweeps, reproduction keys, promotion, walk-forward an
   testthat::expect_false(identical(provenance[[1L]]$resolved_schedule_hash, provenance[[2L]]$resolved_schedule_hash))
   # The sequential sweep's two tasks carry the declaration, never a mask.
   testthat::expect_length(captured_tasks, 2L)
-  testthat::expect_true(all(vapply(captured_tasks, function(task) identical(ledgr:::ledgr_strategy_schedule_hash(
-    ledgr:::ledgr_strategy_schedule_declaration(task$exp$strategy)), provenance[[1L]]$schedule_hash), logical(1))))
+  testthat::expect_true(all(vapply(captured_tasks, function(task) {
+    identical(ledgr:::ledgr_strategy_schedule_hash(
+    ledgr:::ledgr_strategy_schedule_declaration(task$exp$strategy)), provenance[[1L]]$schedule_hash)
+  }, logical(1))))
   nested_names <- function(x) if (is.list(x)) c(names(x), unlist(lapply(x, nested_names), use.names = FALSE)) else character()
   transported <- unique(unlist(lapply(captured_tasks, nested_names), use.names = FALSE))
   testthat::expect_length(grep("decision|verdict|mask|due", transported, ignore.case = TRUE, value = TRUE), 0L)
@@ -757,8 +802,10 @@ testthat::test_that("saved sweeps, reproduction keys, promotion, walk-forward an
 
   folds <- ledgr:::ledgr_fold_list(list(ledgr_fold(fixture$days[[1L]], fixture$days[[4L]], fixture$days[[5L]],
     fixture$days[[8L]], fold_seq = 1L)), constructor = list(type_id = "explicit"))
-  walk <- function(exp, grid) suppressWarnings(ledgr_walk_forward(exp, grid, folds,
+  walk <- function(exp, grid) {
+    suppressWarnings(ledgr_walk_forward(exp, grid, folds,
     selection_rule = ledgr_rule_argmax("annualized_return"), seed = 91L))
+  }
   walk_week <- walk(week_exp, fixed_grid)
   walk_month <- walk(month_exp, fixed_grid)
   walk_mixed <- testthat::expect_no_error(walk(fixture$exp, mixed_grid))
@@ -796,9 +843,15 @@ testthat::test_that("saved sweeps, reproduction keys, promotion, walk-forward an
     DBI::dbExecute(con, sprintf("UPDATE %s SET %s = ? WHERE %s", table, column, where), params = list(stored))
   }
   tamper("sweeps", "execution_assumptions_json", "sweep_id = 'scheduled-sweep'",
-         function(x) { x$schedule_hash <- paste0("bad-", x$schedule_hash); x })
+         function(x) {
+           x$schedule_hash <- paste0("bad-", x$schedule_hash)
+           x
+         })
   tamper("sweep_candidates", "provenance_json", "sweep_id = 'scheduled-sweep' AND candidate_id = 'week'",
-         function(x) { x$resolved_schedule_hash <- paste0("bad-", x$resolved_schedule_hash); x })
+         function(x) {
+           x$resolved_schedule_hash <- paste0("bad-", x$resolved_schedule_hash)
+           x
+         })
   DBI::dbExecute(con, "UPDATE sweeps SET sweep_schema_version = 5 WHERE sweep_id = 'scheduled-sweep'")
   testthat::expect_error(ledgr_sweep_open(fixture$snapshot, "scheduled-sweep"),
     "Saved sweep schema version 5 is not current; required 6.", class = "ledgr_sweep_schema_incompatible", fixed = TRUE)
@@ -885,7 +938,10 @@ testthat::test_that("runs persist sizing evidence and intent in typed columns, e
   run_of <- function(strategy, run_id, opening = ledgr_opening(cash = 100)) {
     ledgr_run(ledgr_experiment(snapshot, strategy, opening = opening, cost_model = ledgr_cost_zero()), run_id = run_id)
   }
-  sizing_rows <- function(bt) { d <- ledgr_results(bt, "diagnostics"); d[d$stage == "sizing", , drop = FALSE] }
+  sizing_rows <- function(bt) {
+    d <- ledgr_results(bt, "diagnostics")
+    d[d$stage == "sizing", , drop = FALSE]
+  }
   strategy <- function(ctx, params) {
     target <- ledgr_target_rebalance(ctx, weights = c(AAA = 0.5, BBB = 0.1, CCC = 0), capital_base = "total_equity")
     ledgr_strategy_result(target, intent_reason = "rebalanced")
@@ -1300,7 +1356,12 @@ testthat::test_that("identical stateful sweep candidates keep their own declared
   testthat::expect_identical(as.data.frame(parallel)[c("candidate_id", "final_equity")],
                              as.data.frame(sequential)[c("candidate_id", "final_equity")])
   testthat::expect_identical(sequential$final_equity[[1L]], sequential$final_equity[[2L]])
-  comparable <- function(x) { x$candidate_id <- NULL; x$candidate_row <- NULL; x$sweep_id <- NULL; x }
+  comparable <- function(x) {
+    x$candidate_id <- NULL
+    x$candidate_row <- NULL
+    x$sweep_id <- NULL
+    x
+  }
   trades <- ledgr_sweep_trades(sequential)
   testthat::expect_identical(comparable(trades[trades$candidate_id == "first", ]), comparable(trades[trades$candidate_id == "second", ]))
   testthat::expect_identical(comparable(ledgr_sweep_trades(parallel)), comparable(trades))

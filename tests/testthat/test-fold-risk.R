@@ -121,8 +121,10 @@ risk_fold_execution <- function(strategy, run_id, risk_plan = NULL, ids = c("AAA
                                 positions = c(AAA = 0, BBB = 0), price = rbind(AAA = c(10, 11, 12), BBB = c(20, 21, 22)),
                                 cost_resolver = ledgr_test_cost_resolver(0, 0)) {
   pulses <- as.POSIXct("2024-01-01", tz = "UTC") + 86400 * 0:2
-  bars <- do.call(rbind, lapply(ids, function(id) data.frame(instrument_id = id, ts_utc = pulses, open = price[id, ],
-    high = price[id, ], low = price[id, ], close = price[id, ], volume = 1000, gap_type = "", is_synthetic = FALSE)))
+  bars <- do.call(rbind, lapply(ids, function(id) {
+    data.frame(instrument_id = id, ts_utc = pulses, open = price[id, ],
+    high = price[id, ], low = price[id, ], close = price[id, ], volume = 1000, gap_type = "", is_synthetic = FALSE)
+  }))
   data <- ledgr:::ledgr_facts_inspection_data(list(families = list()))
   data$sessions <- ledgr:::ledgr_bar_native_sessions(pulses)
   config <- list(data = list(snapshot_id = "risk-fold"), universe = list(instrument_ids = ids),
@@ -292,7 +294,11 @@ testthat::test_that("a handler or fill fault publishes no partial durable rows a
   # ledger row, and does not change the next sweep candidate's results. Its
   # probe and mock live in this function's frame only.
   fill_fault <- function() {
-    qty <- experiment(snapshots$dense, function(ctx, params) { t <- ctx$flat(); t[] <- params$qty; t })
+    qty <- experiment(snapshots$dense, function(ctx, params) {
+      t <- ctx$flat()
+      t[] <- params$qty
+      t
+    })
     lot_fill <- ledgr:::ledgr_lot_fill
     calls <- 0L
     publication_buffers <- function(frame) {
@@ -375,8 +381,16 @@ testthat::test_that("a handler or fill fault publishes no partial durable rows a
   }
   # Targets of 1 on every pulse fill once; rising targets (1, then 2) fill on
   # the first two pulses, so the second write follows the first.
-  flat_one <- function(ctx, params) { t <- ctx$flat(); t[] <- 1; t }
-  rising <- function(ctx, params) { t <- ctx$flat(); t[] <- min(as.numeric(substr(ctx$ts_utc, 9L, 10L)), 2); t }
+  flat_one <- function(ctx, params) {
+    t <- ctx$flat()
+    t[] <- 1
+    t
+  }
+  rising <- function(ctx, params) {
+    t <- ctx$flat()
+    t[] <- min(as.numeric(substr(ctx$ts_utc, 9L, 10L)), 2)
+    t
+  }
   for (case in list(list(strategy = flat_one, fail_at = 1L), list(strategy = rising, fail_at = 2L))) {
     for (mode in names(snapshots)) {
       exp <- experiment(snapshots[[mode]], case$strategy)

@@ -266,8 +266,10 @@ testthat::test_that("metrics print and the summary answer on one screen, results
     prefix <- utils::capture.output(summary(mocked))
   }, ledgr_compute_metrics = function(...) metrics, ledgr_backtest_completion_info = function(...) completion,
   ledgr_backtest_warmup_diagnostics = function(...) ledgr:::ledgr_empty_warmup_diagnostics(),
-  ledgr_execution_timing_provenance = function(...) list(execution_timing_convention = "dense_bar_timestamp",
-                                                         execution_timing_version = NULL),
+  ledgr_execution_timing_provenance = function(...) {
+    list(execution_timing_convention = "dense_bar_timestamp",
+                                                         execution_timing_version = NULL)
+  },
   ledgr_corporate_action_summary = function(...) policy, ledgr_run_sizing_summary = function(...) ledgr:::ledgr_sizing_summary_empty(),
   ledgr_backtest_off_session_bar_count = function(...) 0L, .package = "ledgr")
   testthat::expect_lte(length(output), 48L)
@@ -436,8 +438,10 @@ testthat::test_that("a stored run's summary reads line by line as recorded and i
 # close), volume 1000.
 fifo_bars <- function(prices) {
   ts <- as.POSIXct("2020-01-01", tz = "UTC") + 86400 * (seq_along(prices[[1L]]) - 1L)
-  do.call(rbind, lapply(names(prices), function(id) data.frame(instrument_id = id, ts_utc = ts, open = prices[[id]],
-    high = prices[[id]], low = prices[[id]], close = prices[[id]], volume = 1000, stringsAsFactors = FALSE)))
+  do.call(rbind, lapply(names(prices), function(id) {
+    data.frame(instrument_id = id, ts_utc = ts, open = prices[[id]],
+    high = prices[[id]], low = prices[[id]], close = prices[[id]], volume = 1000, stringsAsFactors = FALSE)
+  }))
 }
 # One run from the given opening; its CLOSE legs and reconstructed state.
 fifo_opening_run <- function(prices, strategy, opening, run_id) {

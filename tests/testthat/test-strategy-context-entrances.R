@@ -57,8 +57,10 @@ testthat::test_that("context entrances bind alignment and eligibility over the a
   testthat::expect_identical(strategy_target_values(full), c(AAA = 6, OLD = 2))
   testthat::expect_identical(strategy_target_values(partial), c(AAA = 3, OLD = 2))
   testthat::expect_identical(strategy_target_values(none), c(AAA = 0, OLD = 2))
-  projected <- lapply(list(c(TRUE, TRUE), c(TRUE, FALSE), c(TRUE, NA)), function(where) ledgr_selection(available,
-      where = where))
+  projected <- lapply(list(c(TRUE, TRUE), c(TRUE, FALSE), c(TRUE, NA)), function(where) {
+    ledgr_selection(available,
+      where = where)
+  })
   named_projected <- lapply(list(c(OLD = TRUE, AAA = TRUE), c(OLD = FALSE, AAA = TRUE), c(OLD = NA, AAA = TRUE)),
       function(where) ledgr_selection(available, where = where))
   testthat::expect_true(all(vapply(projected, function(x) identical(unclass(x), c(AAA = TRUE, OLD = FALSE)), logical(1))))
@@ -67,8 +69,10 @@ testthat::test_that("context entrances bind alignment and eligibility over the a
       ids <- names(selection)[as.logical(selection)]
       ledgr_target_rebalance(available, weights = ledgr_weight_equal(ids), index_leavers = "keep", capital_base = "remaining_equity")
   })
-  testthat::expect_true(all(vapply(projected_targets, function(x) identical(strategy_target_values(x), c(AAA = 6,
-      OLD = 2)), logical(1))))
+  testthat::expect_true(all(vapply(projected_targets, function(x) {
+    identical(strategy_target_values(x), c(AAA = 6,
+      OLD = 2))
+  }, logical(1))))
   testthat::expect_error(ledgr_selection(available, where = c(NA, FALSE)), class = "ledgr_invalid_strategy_type")
   testthat::expect_identical(unclass(ledgr_selection(available, ids = "OLD")), c(AAA = FALSE, OLD = FALSE))
   testthat::expect_error(ledgr_selection(available, ids = "ZZZ"), class = "ledgr_invalid_strategy_type")
@@ -171,8 +175,7 @@ testthat::test_that("raw and convenience signals share raw values and eligibilit
             testthat::expect_identical(as.numeric(signal), as.numeric(feature), info = name)
             if (i == 1L) {
                 testthat::expect_null(attr(signal, "eligible"), info = name)
-            }
-            else {
+            } else {
                 testthat::expect_identical(attr(signal, "eligible"), as.logical(ctx$buyable), info = name)
             }
         }
@@ -495,8 +498,10 @@ testthat::test_that("a malformed eligibility plane fails closed in every helper"
   wrapper <- ledgr_signal_strategy(function(ctx) stats::setNames(rep("LONG", length(ctx$universe)), ctx$universe),
       long_qty = 10)
   calls <- list(signal_values = function(ctx) ledgr_signal(ctx, values = c(0.2, 0.9)), selection = function(ctx) ledgr_selection(ctx),
-      selection_ids = function(ctx) ledgr_selection(ctx, ids = c("AAA", "OLD")), quantity = function(ctx) ledgr_target_quantity(ledgr_selection(c(AAA = FALSE,
-          OLD = TRUE)), ctx, qty = 10), rebalance = function(ctx) ledgr_target_rebalance(ctx, weights = c(OLD = 1)),
+      selection_ids = function(ctx) ledgr_selection(ctx, ids = c("AAA", "OLD")), quantity = function(ctx) {
+        ledgr_target_quantity(ledgr_selection(c(AAA = FALSE,
+          OLD = TRUE)), ctx, qty = 10)
+      }, rebalance = function(ctx) ledgr_target_rebalance(ctx, weights = c(OLD = 1)),
       warmup = function(ctx) ledgr_passed_warmup(ctx, c(0.2, 0.9)), wrapper = function(ctx) wrapper(ctx, list()))
   expected_class <- function(name) {
       if (identical(name, "wrapper"))

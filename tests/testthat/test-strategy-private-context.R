@@ -206,7 +206,7 @@ testthat::test_that("strategy preflight refuses private context internals before
       }
       x <- ledgr_history_matrix(returns)
       info <- ledgr_history_info(returns)
-      w <- rep(1/ncol(x), ncol(x))
+      w <- rep(1 / ncol(x), ncol(x))
       ledgr_target_rebalance(ctx, weights = ledgr_align_weights(w, returns), invest_fraction = 0.5, keep = NULL)
   }
   plain_strategy <- function(ctx, params) {
@@ -265,7 +265,7 @@ testthat::test_that("strategy preflight refuses private context internals before
       config_hash <- "abc"
       res <- list(config_hash = 1)
       v <- res$config_hash
-      compute_sharpe_ratio <- function(r) mean(r)/stats::sd(r)
+      compute_sharpe_ratio <- function(r) mean(r) / stats::sd(r)
       snapshot_state <- 1
       ctx$hold()
   }, member_only = function(ctx, params) {

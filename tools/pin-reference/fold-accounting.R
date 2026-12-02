@@ -46,7 +46,8 @@ take <- list(random_conflict_free_1 = 1:18, reversal_fee_split = 1:3,
 cols <- c("operation", "pos", "side", "qty", "price", "fee", "realized_model_pnl", "new_run")
 applied <- c("position_before", "position_after", "close_qty", "open_qty", "realized_close", "realized_delta",
              "event_realized", "event_cost_basis")
-rows <- list(); steps <- list()
+rows <- list()
+steps <- list()
 for (s in names(take)) for (i in take[[s]]) {
   st <- fifo$streams[[s]]$steps[[i]]
   n <- length(st$args$pos)

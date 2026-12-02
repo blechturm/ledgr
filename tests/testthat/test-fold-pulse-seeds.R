@@ -184,9 +184,11 @@ restart_def <- list(snapshot_id = "s5_restart_plain", run_id = "s5-s5_restart_pl
   bars = function() {
     at <- as.POSIXct(paste(as.Date("2020-01-01") + 0:9, "16:00:00"), tz = "UTC")
     closes <- list(A = 30 + (1:10) / 4, B = 45 - (1:10) / 5, C = 12 + ((1:10) %% 3))
-    do.call(rbind, lapply(names(closes), function(id) data.frame(ts_utc = at, instrument_id = id,
+    do.call(rbind, lapply(names(closes), function(id) {
+      data.frame(ts_utc = at, instrument_id = id,
       open = closes[[id]], high = closes[[id]] + 1, low = closes[[id]] - 1, close = closes[[id]], volume = 1000,
-      stringsAsFactors = FALSE)))
+      stringsAsFactors = FALSE)
+    }))
   },
   experiment = function(snapshot) {
     strategy <- function(ctx, params) {
@@ -884,8 +886,10 @@ testthat::test_that("every wrapped export restores the caller's RNG kind, seed a
   feature_exp <- ledgr::ledgr_experiment(fx$snapshot, ledgr_rng_test_flat_strategy, features = list(draw_indicator),
                                          opening = ledgr::ledgr_opening(cash = 1e5), cost_model = ledgr::ledgr_cost_zero())
   unchanged(function() ledgr::ledgr_precompute_features(feature_exp, data.frame(qty = 1)), "ledgr_precompute_features")
-  unchanged(function() close(ledgr::ledgr_pulse_snapshot(fx$snapshot, universe = c("AAA", "BBB"), ts_utc = "2021-01-05T00:00:00Z",
-                                                         features = list(draw_indicator))), "ledgr_pulse_snapshot")
+  unchanged(function() {
+    close(ledgr::ledgr_pulse_snapshot(fx$snapshot, universe = c("AAA", "BBB"), ts_utc = "2021-01-05T00:00:00Z",
+                                                         features = list(draw_indicator)))
+  }, "ledgr_pulse_snapshot")
   unchanged(function() ledgr::ledgr_sim_bars(n_instruments = 2, n_days = 10, seed = 4L), "ledgr_sim_bars")
   unchanged(function() ledgr::ledgr_sim_pit_inputs(c("A1", "A2", "A3", "A4"), from = "2020-01-01", to = "2020-01-31", seed = 4L),
             "ledgr_sim_pit_inputs")
@@ -897,8 +901,10 @@ testthat::test_that("every wrapped export restores the caller's RNG kind, seed a
   unchanged(function() ledgr::ledgr_feature_grid(n = 1:3, .filter = n > 1), "ledgr_feature_grid")
   wf <- ledgr_rng_test_walk_forward(draw_strategy, db_path = ledgr_test_fresh_path("rng_w_wf"))
   on.exit(ledgr::ledgr_snapshot_close(wf$snapshot), add = TRUE)
-  walk <- function() suppressWarnings(ledgr::ledgr_walk_forward(wf$exp, wf$grid, wf$folds, ledgr::ledgr_rule_argmax("sharpe_ratio"),
+  walk <- function() {
+    suppressWarnings(ledgr::ledgr_walk_forward(wf$exp, wf$grid, wf$folds, ledgr::ledgr_rule_argmax("sharpe_ratio"),
                                                                 seed = 3L))
+  }
   unchanged(function() lapply(walk()$test_runs, close), "ledgr_walk_forward")
   wf_results <- walk()
   lapply(wf_results$test_runs, close)
@@ -919,8 +925,10 @@ testthat::test_that("seeded and unseeded runs and sweeps restore the caller's RN
   fx <- ledgr_rng_test_experiment(failing, ids = c("AAA", "BBB"), n = 8L, db_path = ledgr_test_fresh_path("rng_fail"),
                                   snapshot_id = "rng_fail")
   on.exit(ledgr::ledgr_snapshot_close(fx$snapshot), add = TRUE)
-  make <- function(strategy) ledgr::ledgr_experiment(fx$snapshot, strategy, opening = ledgr::ledgr_opening(cash = 1e5),
+  make <- function(strategy) {
+    ledgr::ledgr_experiment(fx$snapshot, strategy, opening = ledgr::ledgr_opening(cash = 1e5),
                                                      cost_model = ledgr::ledgr_cost_zero())
+  }
   interrupting <- make(function(ctx, params) {
     stats::runif(1)
     rlang::interrupt()
@@ -944,8 +952,10 @@ testthat::test_that("seeded and unseeded runs and sweeps restore the caller's RN
               paste("ledgr_run failure,", label), expect_condition = "ledgr_test_rng_failure")
     unchanged(function() ledgr::ledgr_run(interrupting, run_id = next_id(paste0("intr-", label)), seed = seed),
               paste("ledgr_run interrupt,", label), expect_condition = "interrupt")
-    unchanged(function() ledgr::ledgr_sweep(fx$exp, ledgr::ledgr_grid_named(a = list(strategy = list())), seed = seed,
-                                            stop_on_error = TRUE), paste("ledgr_sweep failure,", label), expect_condition = "error")
+    unchanged(function() {
+      ledgr::ledgr_sweep(fx$exp, ledgr::ledgr_grid_named(a = list(strategy = list())), seed = seed,
+                                            stop_on_error = TRUE)
+    }, paste("ledgr_sweep failure,", label), expect_condition = "error")
   }
   interrupted <- ids[startsWith(ids, "intr-")]
   testthat::expect_identical(vapply(interrupted, function(id) ledgr::ledgr_run_info(fx$snapshot, id)$status, character(1)),
@@ -1000,8 +1010,10 @@ testthat::test_that("two-worker sweeps restore the caller's RNG after daemon sta
   # A setup failure after daemon start: a precomputed payload from another
   # snapshot is refused after the workers are up.
   ind <- ledgr::ledgr_indicator(id = "rng_setup_mean", fn = function(window) mean(window$close), requires_bars = 2L)
-  with_ind <- function(snapshot) ledgr::ledgr_experiment(snapshot, ledgr_rng_test_recipe_strategy, features = list(ind),
+  with_ind <- function(snapshot) {
+    ledgr::ledgr_experiment(snapshot, ledgr_rng_test_recipe_strategy, features = list(ind),
                                                          opening = ledgr::ledgr_opening(cash = 1e5), cost_model = ledgr::ledgr_cost_zero())
+  }
   other <- ledgr_rng_test_experiment(ledgr_rng_test_recipe_strategy, ids = sprintf("S%02d", 1:4), n = 12L,
                                      db_path = ledgr_test_fresh_path("rng_workers_other"), snapshot_id = "rng_workers_other")
   on.exit(ledgr::ledgr_snapshot_close(other$snapshot), add = TRUE)
@@ -1065,14 +1077,18 @@ testthat::test_that("captured service expressions and returned helpers restore t
   grid <- ledgr::ledgr_grid_named(a = list(strategy = list(qty = 1)), b = list(strategy = list(qty = 2)))
   sw <- ledgr::ledgr_sweep(fx$exp, grid, retain = ledgr::ledgr_sweep_retention(returns = "completed"))
   unchanged <- ledgr_rng_expect_caller_unchanged
-  unchanged(function() ledgr::ledgr_sweep_review(sw, rank_by = {
+  unchanged(function() {
+    ledgr::ledgr_sweep_review(sw, rank_by = {
     stats::runif(1)
     stop("boom")
-  }), "rank_by error after a draw", expect_condition = "ledgr_invalid_sweep_review_rank")
-  unchanged(function() ledgr::ledgr_sweep_review(sw, rank_by = {
+  })
+  }, "rank_by error after a draw", expect_condition = "ledgr_invalid_sweep_review_rank")
+  unchanged(function() {
+    ledgr::ledgr_sweep_review(sw, rank_by = {
     stats::runif(1)
     rlang::interrupt()
-  }), "rank_by interrupt after a draw", expect_condition = "interrupt")
+  })
+  }, "rank_by interrupt after a draw", expect_condition = "interrupt")
   # A rank_by that calls a helper doing a real worker operation and store write.
   helper <- ledgr_rng_test_experiment(ledgr_rng_test_flat_strategy, ids = c("AAA", "BBB"), n = 6L,
                                       db_path = ledgr_test_fresh_path("rng_dyn_helper"), snapshot_id = "rng_dyn_helper")

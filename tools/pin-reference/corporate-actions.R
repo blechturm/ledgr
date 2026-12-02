@@ -12,8 +12,10 @@ ca_runs <- c("s4_dividend_mixed", "s4_dividend", "s4_dividend_bought", "s4_divid
              "s4_dividend_next_open", "s4_dividend_late", "s4_dividend_unheld", "s4_bound_dispose", "s4_acq_held",
              "s4_acq_unheld", "s4_acq_fills", "s4_cash_refused", "s4_quantity_refused", "s4_cash_quantity_refused",
              "s4_quantity_reported", "s4_carried", "s4_clock_missing", "s4_entitlement_missing", "s4_cash_overflow")
-ca_routine <- function(d) d$reason_code %in% "affordability_reconciled" |
+ca_routine <- function(d) {
+  d$reason_code %in% "affordability_reconciled" |
   (d$reason_code %in% "decision_recorded" & d$mark_source %in% "current_close" & d$mark_age %in% "0")
+}
 ca_tables <- list(
   list(table = "ledger_events", file = "ledger.csv"),
   list(table = "equity_curve", file = "equity.csv"),

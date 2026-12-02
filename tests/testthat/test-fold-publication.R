@@ -231,8 +231,10 @@ testthat::test_that("the store refuses a second event with a run's event sequenc
                                    class = "ledgr_ledger_write_result"))
     handler$flush_pending()
   }
-  stored <- function() DBI::dbGetQuery(con, "SELECT event_id FROM ledger_events WHERE run_id = ?",
+  stored <- function() {
+    DBI::dbGetQuery(con, "SELECT event_id FROM ledger_events WHERE run_id = ?",
                                        params = list("unique-seq"))$event_id
+  }
   publish("unique-seq_first")
   # The same event again, and a new event repeating its event_seq: the store's
   # own constraints refuse them. The message is the database engine's, not a
@@ -301,11 +303,13 @@ testthat::test_that("the retaining handler's room counts the opening row and ref
   # and three more events.
   at <- function(k) as.POSIXct(paste(as.Date("2020-01-01") + k - 1L, "16:00:00"), tz = "UTC")
   sweep <- function(name, n, strategy) {
-    acts <- do.call(rbind, lapply(seq_len(n), function(k) data.frame(fact_id = paste0("d", k),
+    acts <- do.call(rbind, lapply(seq_len(n), function(k) {
+      data.frame(fact_id = paste0("d", k),
       subtype = "ordinary_cash_dividend", parent_instrument_id = "A", entitlement_time = at(1L), effective_time = at(2L),
       knowledge_time = at(1L) - 3600, complete = TRUE, refusal_reason = NA_character_, provenance_tier = "snapshot_bound",
       gross_cash_per_parent_unit = 0.5, gross_cash_validated = TRUE, recipient_identity_validated = FALSE,
-      recipient_quantity_validated = FALSE, source = "s4", stringsAsFactors = FALSE)))
+      recipient_quantity_validated = FALSE, source = "s4", stringsAsFactors = FALSE)
+    }))
     bars <- data.frame(ts_utc = at(1:3), instrument_id = "A", open = 30 + 1:3, high = 31 + 1:3, low = 29 + 1:3,
                        close = 30 + 1:3, volume = 1000)
     snapshot <- ledgr::ledgr_snapshot_from_df(bars, instruments_df = data.frame(instrument_id = "A"),
@@ -525,8 +529,10 @@ testthat::test_that("the fills extraction returns the empty fills table for an e
   ledgr_test_claim("LCL-1040", block = "LTB-1040", rule = "contract-result-fills-and-sweep-restoration", kind = "reference")
   test_con <- get_test_connection()
   on.exit(close_test_connection(test_con), add = TRUE)
-  handle <- function(run_id) ledgr:::new_ledgr_backtest(run_id = run_id, db_path = test_con$db_path,
+  handle <- function(run_id) {
+    ledgr:::new_ledgr_backtest(run_id = run_id, db_path = test_con$db_path,
                                                         config = list(data = list(snapshot_id = run_id)))
+  }
   bt <- handle("empty")
   on.exit(close(bt), add = TRUE)
   empty <- ledgr::ledgr_run_fills(bt)
@@ -625,10 +631,12 @@ testthat::test_that("a worker-executed memory sink delivers the same native even
     load <- ledgr:::ledgr_parallel_ledgr_load_expr
     observer <- publication_sink_observe(dir, corrupt)
     testthat::with_mocked_bindings(ledgr::ledgr_sweep(exp, publication_sink_grid(), seed = 31L, workers = 2L),
-      ledgr_parallel_ledgr_load_expr = function(source_path) bquote({
+      ledgr_parallel_ledgr_load_expr = function(source_path) {
+        bquote({
         .(load(source_path))
         .(observer)
-      }), .package = "ledgr")
+      })
+      }, .package = "ledgr")
   }
   sequential <- publication_sink_local(exp, dirs$local)
   par <- parallel(dirs$worker)

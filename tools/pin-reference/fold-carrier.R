@@ -49,7 +49,8 @@ streams <- c("kahan_carried_compensation", "repeated_instruments", "dust_snaps",
              "short_opening_zero_basis", "refuse_through", "refuse_overflow", "refuse_two_violations_one_row",
              "refuse_earliest_row", "refuse_dispositions", "refuse_nonfinite_rows")
 cols <- c("operation", "pos", "side", "qty", "price", "fee", "realized_model_pnl", "new_run")
-rows <- list(); steps <- list()
+rows <- list()
+steps <- list()
 for (s in streams) {
   st_all <- fifo$streams[[s]]$steps
   for (i in seq_along(st_all)) {

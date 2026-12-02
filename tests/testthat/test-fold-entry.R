@@ -44,9 +44,11 @@
 slice4_bars <- function() {
   at <- as.POSIXct(paste(as.Date("2020-01-01") + 0:9, "16:00:00"), tz = "UTC")
   closes <- list(A = 30 + (1:10) / 4, B = 45 - (1:10) / 5, C = 12 + ((1:10) %% 3))
-  do.call(rbind, lapply(names(closes), function(id) data.frame(ts_utc = at, instrument_id = id,
+  do.call(rbind, lapply(names(closes), function(id) {
+    data.frame(ts_utc = at, instrument_id = id,
     open = closes[[id]], high = closes[[id]] + 1, low = closes[[id]] - 1, close = closes[[id]], volume = 1000,
-    stringsAsFactors = FALSE)))
+    stringsAsFactors = FALSE)
+  }))
 }
 slice4_args <- list(instruments_df = data.frame(instrument_id = c("A", "B", "C")), price_basis = "split_adjusted")
 
@@ -300,14 +302,18 @@ testthat::test_that("every retired run control is refused by name at the experim
   # classes and the key named in backticks are asserted.
   snapshot <- ledgr::ledgr_snapshot_open(ledgr_test_fixture_copy("witness_daily"), "lw_witness")
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
-  make <- function(...) ledgr::ledgr_experiment(snapshot, hold_buy, opening = ledgr::ledgr_opening(cash = 5000),
+  make <- function(...) {
+    ledgr::ledgr_experiment(snapshot, hold_buy, opening = ledgr::ledgr_opening(cash = 5000),
                                                 cost_model = ledgr::ledgr_cost_zero(), ...)
+  }
   grid <- ledgr::ledgr_grid_named(a = list(strategy = list(k = 1L)))
   walk_folds <- ledgr_fold_list(list(
     ledgr::ledgr_fold("2021-01-04T00:00:00Z", "2021-01-07T00:00:00Z", "2021-01-08T00:00:00Z", "2021-01-11T00:00:00Z",
                       fold_seq = 1L)), constructor = list(type_id = "explicit"))
-  walk <- function(experiment, ...) ledgr::ledgr_walk_forward(experiment, grid = grid, folds = walk_folds,
+  walk <- function(experiment, ...) {
+    ledgr::ledgr_walk_forward(experiment, grid = grid, folds = walk_folds,
     selection_rule = ledgr::ledgr_rule_argmax("sharpe_ratio"), ...)
+  }
   base <- make()
   values <- list(execution_mode = "audit_log", event_mode = "buffered", db_live = TRUE, checkpoint_every = 10000L,
                  telemetry_stride = 1L)
@@ -383,9 +389,11 @@ testthat::test_that("a sealed snapshot changed after sealing is refused with the
 hand_spec_args <- function(close, spread = 0, volume = 0) {
   ids <- rownames(close)
   pulses <- as.POSIXct("2024-01-01", tz = "UTC") + 86400 * (seq_len(ncol(close)) - 1L)
-  bars <- do.call(rbind, lapply(ids, function(id) data.frame(instrument_id = id, ts_utc = pulses, open = close[id, ],
+  bars <- do.call(rbind, lapply(ids, function(id) {
+    data.frame(instrument_id = id, ts_utc = pulses, open = close[id, ],
     high = close[id, ] + spread, low = close[id, ] - spread, close = close[id, ], volume = volume, gap_type = "",
-    is_synthetic = FALSE, stringsAsFactors = FALSE)))
+    is_synthetic = FALSE, stringsAsFactors = FALSE)
+  }))
   config <- list(universe = list(instrument_ids = ids), history_policy = ledgr_history_policy(),
     availability = list(universe_rule = NULL, valuation_policy = unclass(ledgr_valuation_stale(.Machine$integer.max, "freeze"))))
   substrate <- ledgr_history_substrate(bars = ledgr_test_hydrated_bars(bars, ids, pulses), instrument_ids = ids, axis = pulses,
@@ -746,8 +754,14 @@ testthat::test_that("run, sweep and walk-forward build their execution specs thr
   spec <- ledgr_execution_spec
   fold <- ledgr_execute_fold
   testthat::local_mocked_bindings(
-    ledgr_execution_spec = function(...) { specs <<- specs + 1L; spec(...) },
-    ledgr_execute_fold = function(...) { folds <<- folds + 1L; fold(...) }, .package = "ledgr")
+    ledgr_execution_spec = function(...) {
+      specs <<- specs + 1L
+      spec(...)
+    },
+    ledgr_execute_fold = function(...) {
+      folds <<- folds + 1L
+      fold(...)
+    }, .package = "ledgr")
   strategy <- function(ctx, params) {
     targets <- ctx$flat()
     if (ctx$close[["A"]] >= params$threshold) targets["A"] <- params$qty
@@ -1244,8 +1258,10 @@ testthat::test_that("run info reports the recorded risk-chain hash, or NA for a 
     targets
   }
   risk <- ledgr::ledgr_risk_chain(ledgr::ledgr_risk_long_only(), ledgr::ledgr_risk_max_weight(0.50))
-  make <- function(chain) ledgr::ledgr_experiment(snapshot, strategy, risk_chain = chain, cost_model = ledgr::ledgr_cost_zero(),
+  make <- function(chain) {
+    ledgr::ledgr_experiment(snapshot, strategy, risk_chain = chain, cost_model = ledgr::ledgr_cost_zero(),
                                                   opening = ledgr::ledgr_opening(cash = 1000))
+  }
   direct <- ledgr::ledgr_run(make(risk), params = list(qty = 1), run_id = "risk-info-direct")
   none <- ledgr::ledgr_run(make(ledgr::ledgr_risk_none()), params = list(qty = 1), run_id = "risk-info-none")
   sweep <- ledgr::ledgr_sweep(make(risk), ledgr::ledgr_grid_named(low = list(strategy = list(qty = 1)), high = list(strategy = list(qty = 2))),
@@ -1264,8 +1280,10 @@ testthat::test_that("run info reports the recorded risk-chain hash, or NA for a 
     on.exit(ledgr_run_store_close(opened), add = TRUE)
     tables <- DBI::dbGetQuery(opened$con, paste("SELECT table_name FROM information_schema.tables",
       "WHERE table_schema = 'main' AND table_type = 'BASE TABLE' ORDER BY table_name"))$table_name
-    stats::setNames(lapply(tables, function(t) DBI::dbGetQuery(opened$con, paste("SELECT * FROM", DBI::dbQuoteIdentifier(opened$con, t),
-                                                                                  "ORDER BY ALL"))), tables)
+    stats::setNames(lapply(tables, function(t) {
+      DBI::dbGetQuery(opened$con, paste("SELECT * FROM", DBI::dbQuoteIdentifier(opened$con, t),
+                                                                                  "ORDER BY ALL"))
+    }), tables)
   }
   before <- contents()
   info <- lapply(c(direct = "risk-info-direct", none = "risk-info-none", promoted = "risk-info-promoted"),

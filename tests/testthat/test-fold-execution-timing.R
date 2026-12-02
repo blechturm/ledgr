@@ -27,9 +27,11 @@ sessions_def <- list(snapshot_id = "s4_opening_sessions", run_id = "s4-s4_openin
   bars = function() {
     at <- as.POSIXct(paste(as.Date("2020-01-01") + 0:9, "16:00:00"), tz = "UTC")
     closes <- list(A = 30 + (1:10) / 4, B = 45 - (1:10) / 5, C = 12 + ((1:10) %% 3))
-    do.call(rbind, lapply(names(closes), function(id) data.frame(ts_utc = at, instrument_id = id,
+    do.call(rbind, lapply(names(closes), function(id) {
+      data.frame(ts_utc = at, instrument_id = id,
       open = closes[[id]], high = closes[[id]] + 1, low = closes[[id]] - 1, close = closes[[id]], volume = 1000,
-      stringsAsFactors = FALSE)))
+      stringsAsFactors = FALSE)
+    }))
   },
   facts = function() {
     days <- as.Date("2020-01-01") + 0:9

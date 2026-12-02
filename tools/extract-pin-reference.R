@@ -13,7 +13,10 @@
 #
 # Selection, projection and canonical form: fixtures/<topic>/PROVENANCE.md.
 args <- commandArgs(TRUE)
-arg <- function(n, d = NULL) { v <- grep(paste0("^--", n, "="), args, value = TRUE); if (length(v)) sub(paste0("^--", n, "="), "", v[[1L]]) else d }
+arg <- function(n, d = NULL) {
+  v <- grep(paste0("^--", n, "="), args, value = TRUE)
+  if (length(v)) sub(paste0("^--", n, "="), "", v[[1L]]) else d
+}
 script <- normalizePath(sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)[[1L]]), winslash = "/")
 root <- dirname(dirname(script))
 evidence <- file.path(root, "dev", "lean_core", "parity", "evidence")

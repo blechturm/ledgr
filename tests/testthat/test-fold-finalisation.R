@@ -92,15 +92,18 @@ fin_strategy <- function(plan = list()) {
   }
 }
 # The slice-4 experiment: zero costs, an opening of cash and positions.
-fin_experiment <- function(strategy, positions = NULL, cost_basis = NULL, cash = 1e4, ...) function(snapshot) {
+fin_experiment <- function(strategy, positions = NULL, cost_basis = NULL, cash = 1e4, ...) {
+  function(snapshot) {
   ledgr_experiment(snapshot, strategy, opening = ledgr_opening(cash = cash, positions = positions, cost_basis = cost_basis),
                    cost_model = ledgr_cost_zero(), ...)
+}
 }
 # The slice-3 experiment (s3_mode_strategy): buys 10 A and 10 B on session 2,
 # then by mode: 20 B on session 10 (increase), B to zero from session 10
 # (liquidate, a persistent zero), a one-shot exit of B on session 10
 # (adjust_exit) or a 30/30/30 rebalance from session 3 (rebalance).
-fin_s3_experiment <- function(exhausted, mode = "hold", max_sessions = 2L) function(snapshot) {
+fin_s3_experiment <- function(exhausted, mode = "hold", max_sessions = 2L) {
+  function(snapshot) {
   strategy <- function(ctx, params) {
     day <- as.integer(as.Date(substr(ctx$ts_utc, 1L, 10L)) - as.Date("2020-01-01")) + 1L
     target <- ctx$hold()
@@ -115,26 +118,31 @@ fin_s3_experiment <- function(exhausted, mode = "hold", max_sessions = 2L) funct
     cost_model = ledgr_cost_zero(), risk_chain = ledgr_risk_none(),
     valuation_policy = ledgr_valuation_stale(max_sessions = max_sessions, exhausted = exhausted))
 }
+}
 # A slice-3 workload: the 20-session closes with the given sessions of an
 # instrument unbarred.
-fin_s3 <- function(name, drop, exhausted = "freeze", mode = "hold", max_sessions = 2L) function() {
+fin_s3 <- function(name, drop, exhausted = "freeze", mode = "hold", max_sessions = 2L) {
+  function() {
   closes <- fin_closes("s3", 20L)
   for (id in names(drop)) closes[[id]][drop[[id]]] <- NA
   list(closes = closes, facts = ledgr_facts(fin_sessions(20L)), run_id = paste0("s3-", name), seed = 11L,
        experiment = fin_s3_experiment(exhausted, mode, max_sessions))
 }
+}
 # The pin's workloads used here: snapshot input, experiment, run ID, seed and
 # opening cash, as dev/lean_core/parity/loop_workloads_slice3.R and _slice4.R
 # define them.
 fin_workloads <- list(
-  s4_terminal_choices = function() list(closes = fin_closes("facts"),
+  s4_terminal_choices = function() {
+    list(closes = fin_closes("facts"),
     facts = ledgr_facts(fin_sessions(10L), ledgr_facts_lifetime(data.frame(instrument_id = c("A", "B", "C", "D"),
       effective_from = fin_at(c(4L, 5L, 6L, 7L), "00:00:00"), knowledge_time = fin_at(c(3L, 4L, 5L, 8L), "17:00:00"),
       assertion = "known_inactive", terminal_event = c("delisted", "merged", "bankrupt", "other")))),
     experiment = fin_experiment(fin_strategy(), positions = c(A = 10, B = 10, C = 10, D = 10),
       cost_basis = c(A = 10, B = 20, C = 30, D = 40),
       corporate_action_policy = ledgr_corporate_actions(held_terminal_position = c(delisted = "last_mark",
-        merged = "write_off", bankrupt = "haircut", default = "last_permissible"), haircut = 0.25))),
+        merged = "write_off", bankrupt = "haircut", default = "last_permissible"), haircut = 0.25)))
+  },
   s4_terminal = function() {
     closes <- fin_closes("s4")
     closes$C[7:10] <- NA
@@ -144,12 +152,16 @@ fin_workloads <- list(
       experiment = fin_experiment(fin_strategy(stats::setNames(list(c(C = 25, A = 5)), fin_iso(2L))),
         valuation_policy = ledgr_valuation_stale(2L)))
   },
-  s4_blocked_group = function() list(closes = fin_closes("facts"),
+  s4_blocked_group = function() {
+    list(closes = fin_closes("facts"),
     facts = ledgr_facts(fin_sessions(10L), fin_life(c("A", "B"), 5L, c("delisted", NA))),
-    experiment = fin_experiment(fin_strategy(), positions = c(A = 10, B = 10, C = 10), cost_basis = c(A = 10, B = 20, C = 30))),
-  s4_terminal_unlabeled = function() list(closes = fin_closes("facts"),
+    experiment = fin_experiment(fin_strategy(), positions = c(A = 10, B = 10, C = 10), cost_basis = c(A = 10, B = 20, C = 30)))
+  },
+  s4_terminal_unlabeled = function() {
+    list(closes = fin_closes("facts"),
     facts = ledgr_facts(fin_sessions(10L), fin_life("A", 4L, NA_character_)),
-    experiment = fin_experiment(fin_strategy(), positions = c(A = 10, B = 10), cost_basis = c(A = 10, B = 20))),
+    experiment = fin_experiment(fin_strategy(), positions = c(A = 10, B = 10), cost_basis = c(A = 10, B = 20)))
+  },
   s4_terminal_no_mark = function() {
     closes <- fin_closes("facts")
     closes$A[4:10] <- NA
@@ -157,9 +169,11 @@ fin_workloads <- list(
       experiment = fin_experiment(fin_strategy(), positions = c(A = 10, B = 10), cost_basis = c(A = 10, B = 20),
         valuation_policy = ledgr_valuation_stale(1L, exhausted = "refuse")))
   },
-  s4_terminal_refuse = function() list(closes = fin_closes("facts"), facts = ledgr_facts(fin_sessions(10L), fin_life("A", 4L)),
+  s4_terminal_refuse = function() {
+    list(closes = fin_closes("facts"), facts = ledgr_facts(fin_sessions(10L), fin_life("A", 4L)),
     experiment = fin_experiment(fin_strategy(), positions = c(A = 10, B = 10), cost_basis = c(A = 10, B = 20),
-      corporate_action_policy = ledgr_corporate_actions(held_terminal_position = "refuse"))),
+      corporate_action_policy = ledgr_corporate_actions(held_terminal_position = "refuse")))
+  },
   s4_cash_acquisition = function() {
     closes <- fin_closes("s4")
     closes$A[6:10] <- NA
@@ -173,11 +187,13 @@ fin_workloads <- list(
       experiment = fin_experiment(fin_strategy(stats::setNames(list(c(B = 10)), fin_iso(2L))), positions = c(A = 10),
         cost_basis = c(A = 28), valuation_policy = ledgr_valuation_stale(1L)))
   },
-  s4_blocked_scheduled = function() list(closes = fin_closes("facts"),
+  s4_blocked_scheduled = function() {
+    list(closes = fin_closes("facts"),
     facts = ledgr_facts(fin_sessions(10L), fin_life("A", 5L, "acquired"), fin_acquisition("A", 5L, 12)),
     experiment = fin_experiment(fin_strategy(), positions = c(A = 10, B = 10), cost_basis = c(A = 10, B = 20),
       corporate_action_policy = ledgr_corporate_actions(held_terminal_position = c(acquired = "last_permissible",
-        default = "refuse")))),
+        default = "refuse"))))
+  },
   s3_freeze_exit = fin_s3("s3_freeze_exit", list(B = 8:14)),
   s3_frozen_liquidate = fin_s3("s3_frozen_liquidate", list(B = 8:14), mode = "liquidate"),
   s3_sizing_liquidate_frozen = fin_s3("s3_sizing_liquidate_frozen", list(B = 8:14), mode = "adjust_exit"),
@@ -200,9 +216,11 @@ fin_workloads <- list(
       target
     }
     list(closes = closes, facts = ledgr_facts(fin_sessions(28L)), opening_cash = 1e6, run_id = "s3-s3_mixed_transition",
-      seed = 19L, experiment = function(snapshot) ledgr_experiment(snapshot, strategy,
+      seed = 19L, experiment = function(snapshot) {
+        ledgr_experiment(snapshot, strategy,
         opening = ledgr_opening(cash = 1e6, date = fin_day(1L)), cost_model = ledgr_cost_zero(),
-        valuation_policy = ledgr_valuation_stale(max_sessions = 2L, exhausted = "freeze")))
+        valuation_policy = ledgr_valuation_stale(max_sessions = 2L, exhausted = "freeze"))
+      })
   }
 )
 # The frozen-terminal workloads: A has no bars from session 3, freezes once
@@ -275,8 +293,10 @@ fin_frozen <- function(table, workload, path = "run") {
 # The routine diagnostic rows the extraction drops: the affordability
 # reconciliation and a clean decision (decision_recorded on a current close of
 # age 0).
-fin_routine <- function(d) d$reason_code %in% "affordability_reconciled" |
+fin_routine <- function(d) {
+  d$reason_code %in% "affordability_reconciled" |
   (d$reason_code %in% "decision_recorded" & d$mark_source %in% "current_close" & d$mark_age %in% 0L)
+}
 # Compares a run's tables exactly with the pin's. Diagnostics drop the
 # routine rows (all rows are kept for the terminal-choices run).
 fin_expect_pin <- function(run, workload, path = "run",
@@ -464,7 +484,7 @@ testthat::test_that("an INCOMPLETE run is returned unchanged without replay, and
   snapshot <- ledgr_snapshot_open(path, "s5_reopen_incomplete")
   on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
   experiment <- fin_reopen_experiment(snapshot)
-  first <-fin_invoke(snapshot, experiment, "s5-reopen", 8L)
+  first <- fin_invoke(snapshot, experiment, "s5-reopen", 8L)
   first$opening_cash <- 5000
   fin_expect_pin(first, "s5_reopen_incomplete", "attempt1")
   fin_expect_invariants(first, "s5_reopen_incomplete attempt1")
@@ -589,7 +609,7 @@ testthat::test_that("reconstruction rebuilds a declared-session run whose member
     fin_expect_pin(run, name)
     # The shared checker runs on s3_freeze_exit and s3_stop_refuse in LTB-0804.
     if (identical(name, "s3_sizing_unpriced")) fin_expect_invariants(run, name)
-    rebuilt <-ledgr_state_reconstruct(w$run_id, get_connection(snapshot))$equity_curve
+    rebuilt <- ledgr_state_reconstruct(w$run_id, get_connection(snapshot))$equity_curve
     ledgr_snapshot_close(snapshot)
     frozen <- fin_frozen("equity", name)[-1L]
     testthat::expect_identical(fin_canonical(rebuilt, names(frozen)), frozen, label = name)
@@ -1839,8 +1859,14 @@ testthat::test_that("the corporate-action terminal policy is closed, versioned a
   }
   testthat::expect_identical(c(ledgr_corporate_actions(held_terminal_position = "haircut", haircut = 0)$haircut,
                                ledgr_corporate_actions(held_terminal_position = "haircut", haircut = 1)$haircut), c(0, 1))
-  for (tamper in list(function(p) { p$haircut <- 0.3; p },
-                      function(p) { p$identity$held_terminal_position$labels <- c("acquired", "bankruptcy", "default"); p })) {
+  for (tamper in list(function(p) {
+    p$haircut <- 0.3
+    p
+  },
+                      function(p) {
+                        p$identity$held_terminal_position$labels <- c("acquired", "bankruptcy", "default")
+                        p
+                      })) {
     testthat::expect_error(ledgr:::ledgr_validate_corporate_action_policy(tamper(policy)), class = "ledgr_invalid_corporate_action_policy")
   }
   ids <- ledgr:::ledgr_corporate_action_policy_ids()$held_terminal_position

@@ -15,13 +15,15 @@ selected <- list(
     "portfolio_length_two", "portfolio_double_for_integer", "portfolio_attribute")),
     "patch_full_with_reset", "patch_broadcast", "patch_reordered", "patch_subset", "patch_unknown_field",
     "patch_data_frame", "patch_not_a_list"))
-write(do.call(rbind, lapply(names(selected), function(group) do.call(rbind, lapply(selected[[group]], function(id) {
+write(do.call(rbind, lapply(names(selected), function(group) {
+  do.call(rbind, lapply(selected[[group]], function(id) {
   r <- pin_cut18_case(paste0(group, "|", id))
   data.frame(group = group, case = id, value = if (is.null(r$error)) paste(deparse(r$value,
     control = c("keepNA", "keepInteger", "showAttributes", "digits17")), collapse = "\n") else NA_character_,
     class = if (is.null(r$error)) NA_character_ else r$error$class[[1L]],
     message = if (is.null(r$error)) NA_character_ else r$error$fields$message)
-})))), "boundary-cases.csv")
+}))
+})), "boundary-cases.csv")
 
 # First four pulses carry sizing with/without a reason, intent, and raw notice.
 d <- pin_gate_table("s2_sizing_notice", "run", "run_diagnostics",

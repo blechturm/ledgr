@@ -292,7 +292,10 @@ ledgr_test_canonical <- function(df, columns) {
 # (dev/test_cut/pin_refusals/capture.R) are made by this same function, so a
 # test compares class and message exactly with fixtures/<topic>/refusals.csv.
 ledgr_test_condition <- function(expr) {
-  e <- tryCatch({ force(expr); NULL }, error = identity)
+  e <- tryCatch({
+    force(expr)
+    NULL
+  }, error = identity)
   if (is.null(e)) return(c(class = "none", message = NA_character_))
   tmp <- unique(c(normalizePath(tempdir(), winslash = "/"), normalizePath(tempdir(), winslash = "\\"), tempdir()))
   msg <- conditionMessage(e)
@@ -547,11 +550,13 @@ ledgr_test_references$context_retained <- list(fixture = "witness_daily", run_id
   seed = 12L, opening_cash = 5000, experiment = function(snapshot) {
     kept <- new.env(parent = emptyenv())
     strategy <- function(ctx, params) {
-      dig <- function(...) paste(vapply(list(...), function(x) {
+      dig <- function(...) {
+        paste(vapply(list(...), function(x) {
         if (inherits(x, "POSIXct")) x <- as.numeric(x)
         v <- if (is.double(x)) sprintf("%.17g", x) else as.character(x)
         paste(names(x), v, sep = "=", collapse = ",")
       }, character(1L)), collapse = ";")
+      }
       i <- as.integer(as.Date(substr(ctx$ts_utc, 1L, 10L)) - as.Date("2021-01-04")) + 1L
       if (i == 1L) {
         kept$a <- ctx

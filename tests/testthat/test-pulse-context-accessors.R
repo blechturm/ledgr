@@ -200,8 +200,7 @@ testthat::test_that("pulse snapshots match fold state and valuation", {
           observed$first <- list(cash = ctx$cash, equity = ctx$equity, positions = ctx$hold(), target = ledgr_target_rebalance(ctx,
               weights = weights))
           return(ledgr_strategy_result(ctx$hold(), pulses_seen = 3L))
-      }
-      else {
+      } else {
           observed$state <- ctx$state
       }
       ctx$hold()

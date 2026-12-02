@@ -82,8 +82,10 @@ surface_sweep_execute <- function() {
       seed = 17L, retain = ledgr::ledgr_sweep_retention(returns = "completed", trades = "closed"))
     list(candidates = sweep, returns = ledgr::ledgr_sweep_returns(sweep), trades = ledgr::ledgr_sweep_trades(sweep))
   }, error = identity)
-  out$memory <- tryCatch(lapply(c(a = "a", b = "b"), function(id) list(events = as.data.frame(handlers[[id]]$events()),
-    diagnostics = as.data.frame(handlers[[id]]$diagnostics()))), error = identity)
+  out$memory <- tryCatch(lapply(c(a = "a", b = "b"), function(id) {
+    list(events = as.data.frame(handlers[[id]]$events()),
+    diagnostics = as.data.frame(handlers[[id]]$diagnostics()))
+  }), error = identity)
   candidate <- tryCatch(ledgr::ledgr_candidate(out$sweep$candidates, "a"), error = identity)
   out$refusals <- tryCatch({
     if (inherits(candidate, "error")) stop(candidate)
@@ -144,10 +146,12 @@ testthat::test_that("each candidate's memory sink holds the recorded typed event
   ledgr_test_claim("LCL-0621", block = "LTB-0621", rule = "contract-execution-event-staging", kind = "reference")
   testthat::skip_if_not_installed("TTR")
   memory <- surface_sweep("memory")
-  bind <- function(part) do.call(rbind, lapply(names(memory), function(id) {
+  bind <- function(part) {
+    do.call(rbind, lapply(names(memory), function(id) {
     rows <- memory[[id]][[part]]
     if (NROW(rows) == 0L) NULL else cbind(run_id = id, rows)
   }))
+  }
   for (t in list(list("events", "surface-sweep-memory-events.csv", c("run_id", "event_seq")),
                  list("diagnostics", "surface-sweep-memory-diagnostics.csv", c("run_id", "diagnostic_seq")))) {
     frozen <- ledgr_test_frozen("fold-sweeps-and-walk-forward", t[[2L]])
@@ -214,9 +218,11 @@ testthat::test_that("a spot_fifo sweep accounts multi-lot partial closes as the 
   # shared checkers have no run to read here.
   at <- as.POSIXct(paste(as.Date("2020-01-01") + 0:9, "16:00:00"), tz = "UTC")
   closes <- list(A = 30 + (1:10) / 4, B = 45 - (1:10) / 5, C = 12 + ((1:10) %% 3))
-  bars <- do.call(rbind, lapply(names(closes), function(id) data.frame(ts_utc = at, instrument_id = id,
+  bars <- do.call(rbind, lapply(names(closes), function(id) {
+    data.frame(ts_utc = at, instrument_id = id,
     open = closes[[id]], high = closes[[id]] + 1, low = closes[[id]] - 1, close = closes[[id]], volume = 1000,
-    stringsAsFactors = FALSE)))
+    stringsAsFactors = FALSE)
+  }))
   path <- ledgr_test_fresh_path("s5_compiled_lots")
   ledgr::ledgr_snapshot_close(ledgr::ledgr_snapshot_from_df(bars, instruments_df = data.frame(instrument_id = names(closes)),
     price_basis = "split_adjusted", db_path = path, snapshot_id = "s5_compiled_lots"))
@@ -272,19 +278,23 @@ walk_forward_def <- list(fixture = "witness_daily", run_id = "lw-walk-forward", 
       grid = ledgr::ledgr_grid_named(small = list(strategy = list(qty = 2)), large = list(strategy = list(qty = 4))),
       folds = folds, selection_rule = ledgr::ledgr_rule_argmax("sharpe_ratio"), seed = 24L)
     on.exit(lapply(wf$test_runs, close), add = TRUE, after = FALSE)
-    test_runs <- lapply(wf$test_runs, function(bt) list(
+    test_runs <- lapply(wf$test_runs, function(bt) {
+      list(
       fills = as.data.frame(ledgr::ledgr_results(bt, "fills")), ledger = as.data.frame(ledgr::ledgr_results(bt, "ledger")),
       equity = as.data.frame(ledgr::ledgr_results(bt, "equity")),
-      diagnostics = as.data.frame(ledgr::ledgr_results(bt, "diagnostics")), opening_cash = bt$config$opening$cash))
+      diagnostics = as.data.frame(ledgr::ledgr_results(bt, "diagnostics")), opening_cash = bt$config$opening$cash)
+    })
     # A test run's run and event IDs carry its session's ID, which is not the
     # same for the unchanged and the halved session (observed: wf_<12 hex>
     # prefixes differ, the fold suffixes agree); they identify, they decide
     # nothing, so the bound tables carry the fold sequence instead.
-    bound <- function(what) do.call(rbind, lapply(seq_along(test_runs), function(k) {
+    bound <- function(what) {
+      do.call(rbind, lapply(seq_along(test_runs), function(k) {
       rows <- test_runs[[k]][[what]]
       rows <- rows[setdiff(names(rows), c("run_id", "event_id"))]
       if (NROW(rows) == 0L) NULL else cbind(fold_seq = k, rows)
     }))
+    }
     list(fills = bound("fills"), ledger = bound("ledger"), equity = bound("equity"), diagnostics = bound("diagnostics"),
          folds = as.data.frame(wf$folds), scores = as.data.frame(wf$scores), test_runs = test_runs)
   })
@@ -304,9 +314,11 @@ walk_forward <- local({
 testthat::test_that("a carried walk-forward session selects, scores and runs its test windows as the pin recorded", {
   ledgr_test_claim("LCL-0625", block = "LTB-0625", rule = "contract-execution-walk-forward-folds", kind = "reference")
   wf <- walk_forward()
-  per_fold <- function(what) do.call(rbind, lapply(seq_along(wf$test_runs), function(k) {
+  per_fold <- function(what) {
+    do.call(rbind, lapply(seq_along(wf$test_runs), function(k) {
     cbind(fold_seq = k, wf$test_runs[[k]][[what]])
   }))
+  }
   tables <- list(
     list(wf$folds, "walk-forward-folds.csv", "fold_seq"),
     list(wf$scores, "walk-forward-scores.csv", c("fold_seq", "window", "candidate_key", "metric_name")),
@@ -646,8 +658,10 @@ testthat::test_that("a ranked review of a reopened sweep keeps its lineage, and 
   snapshot <- ledgr_snapshot_from_df(aaa_bars(3L))
   on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
   risk <- ledgr_risk_max_weight(0.20)
-  make <- function(risk_chain) ledgr_experiment(snapshot, qty_strategy, risk_chain = risk_chain, cost_model = ledgr_cost_zero(),
+  make <- function(risk_chain) {
+    ledgr_experiment(snapshot, qty_strategy, risk_chain = risk_chain, cost_model = ledgr_cost_zero(),
                                                 opening = ledgr_opening(cash = 100000))
+  }
   sweep <- ledgr_sweep(make(risk), ledgr_grid_named(low = list(strategy = list(qty = 1)), high = list(strategy = list(qty = 2))),
                        seed = 123L)
   ledgr_sweep_save(sweep, snapshot, sweep_id = "review_lineage_saved")
@@ -681,8 +695,10 @@ testthat::test_that("promoting a reopened sweep's candidate replays its risk pla
                                      snapshot_id = "promotion_risk_snapshot")
   on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
   risk <- ledgr_risk_max_weight(ledgr_param("cap"))
-  make <- function(risk_chain) ledgr_experiment(snapshot, capped_strategy, risk_chain = risk_chain,
+  make <- function(risk_chain) {
+    ledgr_experiment(snapshot, capped_strategy, risk_chain = risk_chain,
                                                 cost_model = ledgr_cost_zero(), opening = ledgr_opening(cash = 100000))
+  }
   sweep <- ledgr_sweep(make(risk), ledgr_grid_named(low = list(strategy = list(cap = 0.10)), high = list(strategy = list(cap = 0.20))),
                        seed = 123L, retain = ledgr_sweep_retention("completed"))
   ledgr_sweep_save(sweep, snapshot, sweep_id = "promotion_risk_saved")

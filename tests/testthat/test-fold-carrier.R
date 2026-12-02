@@ -43,6 +43,22 @@ carrier_text <- function(x) {
   if (identical(out, "NA")) NA_character_ else out
 }
 carrier_values <- function(s, as = as.numeric) if (is.na(s) || !nzchar(s)) as(character()) else as(strsplit(s, ";")[[1L]])
+# Both sides of a comparison re-encoded at this platform's 17 digits. The C
+# libraries disagree on the 17th digit of some doubles (2e-300 prints as
+# 2.0000000000000001e-300 under glibc, as 2e-300 under Windows), so the
+# recorded text is compared as the doubles it parses to.
+carrier_numeric_fields <- c(carrier_book_fields, carrier_applied_fields, "final_cash")
+carrier_native <- function(tab) {
+  for (k in intersect(carrier_numeric_fields, names(tab))) {
+    v <- tab[[k]]
+    if (!is.character(v)) next
+    i <- which(!is.na(v) & nzchar(v))
+    tab[[k]][i] <- vapply(strsplit(v[i], ";", fixed = TRUE), function(t) {
+      paste(sprintf("%.17g", as.numeric(replace(t, t == "NA", NA))), collapse = ";")
+    }, "")
+  }
+  tab
+}
 # The refusal's first class and message, or the named fields of part(out).
 carrier_outcome <- function(out, fields, part = identity) {
   if (inherits(out, "error")) return(c(class(out)[[1L]], conditionMessage(out), rep(NA_character_, length(fields))))
@@ -100,7 +116,7 @@ testthat::test_that("opening import builds the pin's lot books and refuses what 
     out <- tryCatch(do.call(ledgr:::ledgr_lot_book_from_opening, eval(str2lang(frozen$args[[i]]))), error = identity)
     got[i, -(1:2)] <- as.list(carrier_outcome(out, carrier_book_fields))
   }
-  testthat::expect_identical(got, frozen)
+  testthat::expect_identical(carrier_native(got), carrier_native(frozen))
 })
 
 testthat::test_that("a corrupt imported lot book refuses at fold entry, while positions are kept as given", {
@@ -150,7 +166,7 @@ testthat::test_that("the single-fill kernel path gives the pin's books, applied 
     got[i, outcome] <- as.list(carrier_outcome(out, carrier_book_fields, function(o) o$book))
     got[i, carrier_applied_fields] <- as.list(carrier_outcome(out, carrier_applied_fields, function(o) o$applied)[-(1:2)])
   }
-  testthat::expect_identical(got, frozen)
+  testthat::expect_identical(carrier_native(got), carrier_native(frozen))
 })
 
 testthat::test_that("the lot kernel replays the pin's opening, block, dust and refusal streams step for step", {
@@ -159,8 +175,8 @@ testthat::test_that("the lot kernel replays the pin's opening, block, dust and r
   rows <- ledgr_test_frozen("fold-carrier", "kernel-stream-rows.csv")
   steps <- ledgr_test_frozen("fold-carrier", "kernel-stream-steps.csv")
   got <- carrier_replay_streams(rows, steps)
-  testthat::expect_identical(got$steps, steps)
-  testthat::expect_identical(got$rows, rows)
+  testthat::expect_identical(carrier_native(got$steps), carrier_native(steps))
+  testthat::expect_identical(carrier_native(got$rows), carrier_native(rows))
 })
 
 testthat::test_that("stored replay refuses at the earliest failing event, and within an event exhaustion first", {
@@ -212,7 +228,7 @@ testthat::test_that("the affordability scan accepts and rejects candidates as th
     got[i, c("accepted", "insufficient", "final_cash")] <- list(carrier_text(v$accepted), carrier_text(v$insufficient),
                                                                 carrier_text(v$final_cash))
   }
-  testthat::expect_identical(got, frozen)
+  testthat::expect_identical(carrier_native(got), carrier_native(frozen))
 })
 
 testthat::test_that("the carrier's code dictionaries hold the contract's tokens in order, and code 0 is empty", {
@@ -505,11 +521,15 @@ testthat::test_that("a non-finite valuation and an overflowing fill reach the pi
   pulses <- as.POSIXct("2024-01-01 16:00:00", tz = "UTC") + 86400 * 0:3
   overflow <- function(workload, price, sell) {
     def <- list(snapshot_id = workload, run_id = paste0("ovf-", workload), seed = 1L,
-      bars = function() data.frame(ts_utc = pulses, instrument_id = "S", open = price, high = price, low = price,
-                                   close = price, volume = 1000),
-      facts = function() ledgr::ledgr_facts(ledgr::ledgr_facts_sessions(data.frame(session_date = as.Date(pulses),
+      bars = function() {
+        data.frame(ts_utc = pulses, instrument_id = "S", open = price, high = price, low = price,
+                                   close = price, volume = 1000)
+      },
+      facts = function() {
+        ledgr::ledgr_facts(ledgr::ledgr_facts_sessions(data.frame(session_date = as.Date(pulses),
         status = "open", session_open = "09:30:00", session_close = "16:00:00", knowledge_time = pulses - 86400),
-        venue_id = "XNYS")),
+        venue_id = "XNYS"))
+      },
       snapshot_args = list(instruments_df = data.frame(instrument_id = "S"), price_basis = "split_adjusted"),
       experiment = function(snapshot) {
         strategy <- if (sell) {
@@ -599,10 +619,12 @@ carrier_book3 <- function() {
   book <- ns$ledgr_lot_fill(book, 1L, 1L, 1.5, 102, 0)$book
   ns$ledgr_lot_fill(book, 2L, -1L, 3, 50, 0.25)$book
 }
-carrier_refused <- function(expr) inherits(tryCatch({
+carrier_refused <- function(expr) {
+  inherits(tryCatch({
   force(expr)
   NULL
 }, error = identity), "error")
+}
 # The refusal's first class and message, or "none".
 carrier_refusal <- function(expr) {
   e <- tryCatch({
@@ -666,8 +688,10 @@ carrier_witness_run <- function(run_id = "availability-witness", envir = parent.
 carrier_plan_fixture <- function(avail, envir = parent.frame()) {
   pulses <- as.POSIXct("2024-01-01 16:00:00", tz = "UTC") + 86400 * 0:4
   open <- list(AAA = c(100, 101.37, 103.11, 99.73, 102.29), BBB = 50 + 0:4 / 3)
-  bars <- do.call(rbind, lapply(names(open), function(id) data.frame(ts_utc = pulses, instrument_id = id, open = open[[id]],
-    high = open[[id]] + 1, low = open[[id]] - 1, close = open[[id]] + 0.5, volume = 1000, stringsAsFactors = FALSE)))
+  bars <- do.call(rbind, lapply(names(open), function(id) {
+    data.frame(ts_utc = pulses, instrument_id = id, open = open[[id]],
+    high = open[[id]] + 1, low = open[[id]] - 1, close = open[[id]] + 0.5, volume = 1000, stringsAsFactors = FALSE)
+  }))
   db <- ledgr_test_fresh_path(if (avail) "plan-avail" else "plan", envir = envir)
   snap <- if (avail) {
     sessions <- ledgr::ledgr_facts_sessions(data.frame(session_date = as.Date(pulses), status = "open",
@@ -684,9 +708,11 @@ carrier_plan_fixture <- function(avail, envir = parent.frame()) {
     target[names(set)] <- set
     target
   }
-  list(exp = function() ledgr::ledgr_experiment(snap, strategy, opening = ledgr::ledgr_opening(cash = 1e5),
+  list(exp = function() {
+    ledgr::ledgr_experiment(snap, strategy, opening = ledgr::ledgr_opening(cash = 1e5),
          cost_model = ledgr::ledgr_cost_chain(ledgr::ledgr_cost_spread_bps(7), ledgr::ledgr_cost_fixed_fee(1.25),
-                                              ledgr::ledgr_cost_notional_bps_fee(3))),
+                                              ledgr::ledgr_cost_notional_bps_fee(3)))
+  },
        params = list(plan = list(c(AAA = 3, BBB = 2), c(AAA = 5), c(AAA = 1, BBB = 0), c(AAA = 0), c(AAA = 0)),
                      days = format(as.Date(pulses))))
 }
@@ -1017,10 +1043,12 @@ testthat::test_that("each fold stage writes only its allowed state, and the phas
     out[[3L]] <- body
     out
   }
-  prepend <- function(name, stmt) in_closure(name, function(cl) {
+  prepend <- function(name, stmt) {
+    in_closure(name, function(cl) {
     cl[[3L]] <- as.call(c(list(as.name("{")), list(stmt), as.list(cl[[3L]])[-1L]))
     cl
   })
+  }
   loop_body <- ledgr_test_probe_strip(quote({
     v1 <- p1_value(i)
     if (v1$stop) break
@@ -1109,8 +1137,10 @@ testthat::test_that("typed accounting rows carry every field in literal columns 
       ts_utc = as.POSIXct("2020-01-01", tz = "UTC") + seq, event_type = type, instrument_id = "AAA", side = side, qty = qty,
       price = price, fee = fee, event_seq = as.integer(seq), cash_delta = cash_delta, position_delta = position_delta, ...)
   }
-  opening <- function(seq = 1L) row(seq, "CASHFLOW", qty = 10, price = 100, cash_delta = 0, position_delta = 10,
+  opening <- function(seq = 1L) {
+    row(seq, "CASHFLOW", qty = 10, price = 100, cash_delta = 0, position_delta = 10,
                                     source = "opening_position")
+  }
   dispose <- function(seq = 2L, source = "corporate_action_disposition", before = 10, price = 110, realized = 100,
                       choice = "last_mark") {
     lifetime <- identical(source, "lifetime_terminal_disposition")
@@ -1199,10 +1229,12 @@ testthat::test_that("typed accounting rows carry every field in literal columns 
   testthat::expect_identical(prepared$terminal_event, c(NA, NA, NA, "delisting"))
   testthat::expect_equal(prepared$affected_marked_exposure, c(NA, NA, 600, 0))
   # A disposition after 100 cash rows keeps every typed evidence field.
-  early <- do.call(rbind, lapply(2:101, function(s) row(s, "CASHFLOW", cash_delta = 0, position_delta = 0,
+  early <- do.call(rbind, lapply(2:101, function(s) {
+    row(s, "CASHFLOW", cash_delta = 0, position_delta = 0,
     source = "corporate_action_cash", source_fact_id = paste0("early-cash-", s), entitled_quantity = 0,
     gross_cash_per_parent_unit = 1, amount_policy_id = "amount-policy", posting_policy_id = "posting-policy",
-    late_arrival = FALSE, affected_marked_exposure = 0)))
+    late_arrival = FALSE, affected_marked_exposure = 0)
+  }))
   late <- ns$ledgr_prepare_accounting_events(rbind(opening(1L), early, dispose(102L)), "AAA")
   testthat::expect_identical(lapply(late[c("qty", "price", "position_before", "position_delta", "realized_model_pnl",
                                             "disposition_policy_id")], `[[`, 102L),
@@ -1215,8 +1247,10 @@ testthat::test_that("typed accounting rows carry every field in literal columns 
   # Two fetched blocks replay as one, carrying cash, positions, lots and order state.
   first <- ns$ledgr_prepare_accounting_events(rows[1:2, ], "AAA")
   first_replay <- ns$ledgr_replay_accounting_events(first, initial_cash = 1000)
-  second <- function(x) ns$ledgr_prepare_accounting_events(x, first$instrument_ids, prior_event_seq = tail(first$event_seq, 1L),
+  second <- function(x) {
+    ns$ledgr_prepare_accounting_events(x, first$instrument_ids, prior_event_seq = tail(first$event_seq, 1L),
                                                            prior_ts_utc = tail(first$ts_utc, 1L))
+  }
   second_replay <- ns$ledgr_replay_accounting_events(second(rows[3:4, ]), initial_cash = first_replay$cash,
     initial_positions = first_replay$positions, lot_state = first_replay$lot_state)
   testthat::expect_equal(second_replay$cash, replay$cash)
@@ -1628,9 +1662,11 @@ testthat::test_that("the planner maps a shuffled decision axis to run positions,
     testthat::expect_identical(refused, is.nan(v) || identical(v, -Inf), info = format(v))
   }
   # The execution view adapter refuses a token outside the dictionary and keeps a repeated token's first occurrence.
-  provider <- function(reasons) list(execution_view = function(cutoff, ids) {
+  provider <- function(reasons) {
+    list(execution_view = function(cutoff, ids) {
     list(member = stats::setNames(TRUE, ids), restricted = stats::setNames(TRUE, ids), reasons = stats::setNames(reasons, ids))
   })
+  }
   testthat::expect_error(ns$ledgr_carrier_execution_view(provider("trading_halted|valuation_frozen"), 1704292200, "A"),
                          class = "ledgr_invalid_pulse_plan")
   testthat::expect_identical(ns$ledgr_carrier_execution_view(provider("lifetime_inactive|trading_halted|lifetime_inactive"),
@@ -1845,9 +1881,11 @@ testthat::test_that("a fill whose lot accounting overflows refuses as invalid fi
   }
   # The kernel's rows and book with the refusal taken away: the book reported
   # corrupt, the non-finite applied-row refusal and the debug checks passed.
-  unchecked <- function(b, ...) testthat::with_mocked_bindings(ledgr_lot_book_problem = function(...) "reported corrupt",
+  unchecked <- function(b, ...) {
+    testthat::with_mocked_bindings(ledgr_lot_book_problem = function(...) "reported corrupt",
     ledgr_state_invariant = function(message) invisible(NULL), ledgr_lot_applied = function(input, ...) list(...),
     ledgr_lot_book_validate = function(book, ...) invisible(book), ns$ledgr_lot_fill(b, ...), .package = "ledgr")
+  }
   # One control per overflowing field: it refuses, and unchecked the field is non-finite from finite inputs.
   fields <- list(
     opened_basis = list(ns$ledgr_lot_book(2L), 1L, 1L, 1e308, 10, 0, function(o) o$book$cost_basis_by_inst[[1L]]),
@@ -1927,8 +1965,10 @@ testthat::test_that("a fill whose lot accounting overflows refuses as invalid fi
   testthat::expect_identical(carrier_public_ovf(FALSE, 10, ledgr::ledgr_opening(cash = 1000), list(S = 5), compiled = TRUE)$sweep,
                              c("DONE", "1000"))
   state <- list(cash = 1000, positions = c(0, 0), lot_state = ns$ledgr_lot_book(2L))
-  fills <- function(qty, fee) list(k = 1:2, pos = 1:2, side = c(1L, 1L), qty = qty, price = c(10, 10), fee = fee,
+  fills <- function(qty, fee) {
+    list(k = 1:2, pos = 1:2, side = c(1L, 1L), qty = qty, price = c(10, 10), fee = fee,
                                    exec_ts = c(86400, 86400), cash_delta = -(qty * 10 + fee), position_delta = qty)
+  }
   wrapped <- function(f) {
     out <- carrier_refusal(ns$ledgr_run_compiled_spot_fifo_batch("w", f, state, c("A", "B"), 1L))
     out[[length(out)]]
@@ -1989,11 +2029,13 @@ carrier_stage_capture <- function(avail, paths = c("run", "sweep"), stop_at = NA
   seen$coverage <- list()
   seen$p3_i <- NA_integer_
   seen$reached <- 0L
-  wrap <- lapply(stats::setNames(nm = carrier_stages), function(s) list(observe = c("processed", "n_eq"), exit = function(ev, value) {
+  wrap <- lapply(stats::setNames(nm = carrier_stages), function(s) {
+    list(observe = c("processed", "n_eq"), exit = function(ev, value) {
     seen$exits[[length(seen$exits) + 1L]] <- list(scope = ev$scope, entry = ev$entry, invocation = ev$invocation, i = ev$i,
                                                   stop = is.list(value) && isTRUE(value$stop))
     value
-  }))
+  })
+  })
   wrap$p1_value$observe <- c("processed", "n_eq", "eq")
   wrap$p3_plan$enter <- function(ev) seen$p3_i <- ev$i
   wrap$loop_publish <- list()
@@ -2080,9 +2122,11 @@ carrier_staging_allowed <- c(
   "groups[[length(groups) + 1L]] <- ledgr_marks_group(exited, \"valuation\", \"exited\", \"valuation_freeze_exited\", quantity = q, price = as.numeric(v$mark[exited]), mark_source = src, mark_age = as.integer(v$age[exited]), position_before = q, position_after = q)"
 )
 carrier_staging_hits <- function(fns) {
-  unnamed_list <- function(e) any(vapply(Filter(function(x) carrier_head(x) == "list", carrier_calls(e)), function(x) {
+  unnamed_list <- function(e) {
+    any(vapply(Filter(function(x) carrier_head(x) == "list", carrier_calls(e)), function(x) {
     length(x) > 1L && (is.null(names(x)) || any(!nzchar(names(x)[-1L])))
   }, NA))
+  }
   unlist(lapply(names(fns), function(nm) {
     h <- vapply(Filter(function(a) {
       lhs <- a[[2L]]

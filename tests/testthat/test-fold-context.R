@@ -171,9 +171,11 @@ context_nonfill <- function(case) {
     list(10 + seq_len(10L) / 10, 20 + seq_len(10L) / 5, 30 - seq_len(10L) / 10,
       40 + seq_len(10L) / 4, 50 - seq_len(10L) / 5)
   }
-  bars <- do.call(rbind, lapply(seq_along(ids), function(k) data.frame(ts_utc = pulses,
+  bars <- do.call(rbind, lapply(seq_along(ids), function(k) {
+    data.frame(ts_utc = pulses,
     instrument_id = ids[[k]], open = closes[[k]], high = closes[[k]] + 1,
-    low = closes[[k]] - 1, close = closes[[k]], volume = 1000)))
+    low = closes[[k]] - 1, close = closes[[k]], volume = 1000)
+  }))
   days <- if (case == "s4_moves_growth") c(3L, 3L, 4L, 5L, 6L, 7L, 7L, 8L) else 5L
   acts <- data.frame(fact_id = if (case == "s4_moves_growth") paste0("q", 1:8) else "a1",
     subtype = "cash_acquisition", parent_instrument_id = if (case == "s4_moves_growth") ids else "A",
@@ -288,8 +290,10 @@ ledgr_pulse_feature_parity_fixture <- function() {
     bars <- data.frame(instrument_id = rep(ids, each = length(pulses)), ts_utc = rep(pulses, times = length(ids)),
         open = closes, high = closes + 1, low = closes - 1, close = closes, volume = 1000, stringsAsFactors = FALSE)
     features <- list(ledgr_ind_sma(3), ledgr_indicator(id = "series_path", fn = function(window, params) -999,
-        requires_bars = 2, stable_after = 3, params = list(scale = 2), series_fn = function(bars, params) seq_len(nrow(bars)) *
-            params$scale), ledgr_indicator(id = "window_only", fn = function(window) mean(window$close), requires_bars = 2,
+        requires_bars = 2, stable_after = 3, params = list(scale = 2), series_fn = function(bars, params) {
+          seq_len(nrow(bars)) *
+            params$scale
+        }), ledgr_indicator(id = "window_only", fn = function(window) mean(window$close), requires_bars = 2,
         stable_after = 3), ledgr_indicator(id = "window_params", fn = function(window, params) nrow(window) * params$scale,
         requires_bars = 2, stable_after = 4, params = list(scale = 10)))
     if (requireNamespace("TTR", quietly = TRUE)) {
@@ -319,11 +323,9 @@ strategy_context_projection_capture <- function(ctx, params) {
             return(FALSE)
         nested <- if (is.environment(value)) {
             as.list.environment(value, all.names = TRUE)
-        }
-        else if (is.list(value)) {
+        } else if (is.list(value)) {
             unclass(value)
-        }
-        else {
+        } else {
             return(FALSE)
         }
         any(c(retired_names %in% names(nested), vapply(nested, exposed_value, logical(1))))
@@ -370,24 +372,19 @@ strategy_context_surface_capture <- function(ctx, params) {
         }
         prefix <- if (is.character(value)) {
             "character"
-        }
-        else if (is.logical(value)) {
+        } else if (is.logical(value)) {
             "logical"
-        }
-        else if (is.integer(value)) {
+        } else if (is.integer(value)) {
             "integer"
-        }
-        else if (is.numeric(value)) {
+        } else if (is.numeric(value)) {
             "numeric"
-        }
-        else {
+        } else {
             typeof(value)
         }
         vector_shape <- identical(scope, "plane") || name %in% c("universe", "members")
         paste0(prefix, if (vector_shape || length(value) != 1L) {
             "_vector"
-        }
-        else {
+        } else {
             "_scalar"
         })
     }
@@ -396,8 +393,10 @@ strategy_context_surface_capture <- function(ctx, params) {
     plane_labels <- ifelse(plane == "signal", "declared_feature", plane)
     public <- setdiff(names(ctx)[!startsWith(names(ctx), ".")], plane)
     encode <- function(names, values, scope) {
-        paste(paste(names, vapply(seq_along(values), function(index) classify(values[[index]], names[[index]],
-            scope), character(1)), sep = "="), collapse = ";")
+        paste(paste(names, vapply(seq_along(values), function(index) {
+          classify(values[[index]], names[[index]],
+            scope)
+        }, character(1)), sep = "="), collapse = ";")
     }
     entry <- list(top = encode(public, lapply(public, function(name) ctx[[name]]), "top"), plane = encode(plane_labels,
         lapply(plane, function(name) ctx[[name]]), "plane"), plane_lengths = paste(vapply(lapply(plane, function(name) ctx[[name]]),
@@ -462,8 +461,7 @@ testthat::test_that("runtime and inspected contexts share frozen primitive colum
             captured$ctx <- ctx
             captured$long <- ledgr_pulse_features(ctx)
             captured$wide <- ledgr_pulse_wide(ctx)
-        }
-        else if (identical(ctx$ts_utc, unread_iso)) {
+        } else if (identical(ctx$ts_utc, unread_iso)) {
             captured$unread_ctx <- ctx
         }
         ctx$hold()
@@ -572,8 +570,7 @@ testthat::test_that("runtime and inspected contexts share frozen primitive colum
     strategy <- function(ctx, params) {
         if (is.null(saved$ctx)) {
             saved$ctx <- ctx
-        }
-        else {
+        } else {
             saved$later_open <- saved$ctx$open
         }
         ctx$flat()
@@ -1137,8 +1134,7 @@ testthat::test_that("authored surface table matches real callback contexts", {
       vector <- plane$shape != "function"
       axis_length <- if (identical(observed$universe, "")) {
           0L
-      }
-      else {
+      } else {
           length(strsplit(observed$universe, ",", fixed = TRUE)[[1L]])
       }
       testthat::expect_true(all(lengths[vector] == axis_length))
@@ -1401,7 +1397,9 @@ testthat::test_that("strict scalar series retain missingness fingerprints and ga
     testthat::expect_equal(indicator_feature_values(strict, sma), c(NA, 100.5, NA, NA))
     testthat::expect_identical(ledgr_indicator_fingerprint(sma), ledgr_indicator_fingerprint(dense_sma))
     disagreeing <- ledgr_indicator("disagreeing", function(window) mean(window$close), requires_bars = 2, series_fn = function(bars,
-        params) rep(0, nrow(bars)), gap_contract = "strict_window")
+        params) {
+      rep(0, nrow(bars))
+    }, gap_contract = "strict_window")
     testthat::expect_error(indicator_feature_values(strict, disagreeing), class = "ledgr_indicator_gap_parity")
   })
 })
