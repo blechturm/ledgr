@@ -25,7 +25,7 @@ cases <- list(
   list("a/b/../../tests/x", "tests", TRUE),
   list("./tests/./x", "tests", TRUE),
   list("tests/../tests/x", "tests", TRUE),
-  list("../cut30-rebuild/tests/q", "tests", TRUE),
+  list(file.path("..", basename(root), "tests", "q"), "tests", TRUE),
   list("dev/../tests", "tests", TRUE),
   list("ws53-missing/../R/x", "tests", FALSE),
   list("tests-not/x", "tests", FALSE),
