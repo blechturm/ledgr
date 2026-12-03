@@ -258,15 +258,20 @@ jobs:
           r-version: release
           use-public-rspm: true
 
+      # No cache: a restored library would bring the ordinary jobs' suggested
+      # packages back.
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
+          cache: false
           dependencies: '"hard"'
           extra-packages: |
             any::testthat
 
-      - name: Show the installed packages
+      # Fails if a suggested package is visible that testthat itself does not
+      # need.
+      - name: Show the installed packages and refuse stray suggested ones
         run: |
-          Rscript --vanilla -e "cat(R.version.string, '\n'); ip <- rownames(installed.packages(priority = 'NA')); cat(sort(ip), sep = '\n')"
+          Rscript --vanilla -e "cat(R.version.string, '\n'); ip <- installed.packages(); cat(sort(rownames(ip)[is.na(ip[, 'Priority'])]), sep = '\n'); sugg <- trimws(sub('[ (].*', '', strsplit(read.dcf('DESCRIPTION', 'Suggests'), ',')[[1]])); sugg <- sugg[nzchar(sugg)]; need <- c('testthat', unlist(tools::package_dependencies('testthat', db = ip, recursive = TRUE))); stray <- setdiff(intersect(sugg, rownames(ip)), need); if (length(stray)) stop('suggested packages visible in the minimal job: ', paste(stray, collapse = ', '))"
 
       - name: Run R CMD check without suggested packages
         run: |
