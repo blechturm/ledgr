@@ -224,6 +224,13 @@ jobs:
         run: |
           Rscript -e "rcmdcheck::rcmdcheck(args = c('--no-manual', '--no-build-vignettes', if (identical(.Platform[['OS.type']], 'windows')) '--as-cran'), error_on = 'warning', check_dir = 'check')"
 
+      # The same workload with the internal debug checks off and on, in two
+      # fresh processes on the package R CMD check installed; any difference
+      # in outputs or production refusals fails.
+      - name: Compare debug off and on
+        run: |
+          Rscript --vanilla tools/debug-comparison.R --lib=check/ledgr.Rcheck
+
       - name: Report coverage
         if: matrix.config.coverage
         run: |

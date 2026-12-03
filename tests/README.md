@@ -18,8 +18,7 @@ testthat::test_local(".")
 ledgr reads `LEDGR_INTERNAL_DEBUG` when it loads, so the variable must be set
 before that; the lines above run the suite with the internal debug checks on,
 as `R CMD check` does. To run with them off, set it to `"0"` first, in a
-fresh session. Until the first test file exists (LDG-3302), `test_local()`
-reports an empty directory; `tests/testthat.R` skips the run in that case.
+fresh session.
 
 `R CMD check` runs the whole suite through `tests/testthat.R`. CI runs the
 whole suite in every job; there are no profiles, lanes or file selections.
@@ -89,8 +88,8 @@ from a literal `"NA"` identifier.
 
 - `tools/debug-comparison.R` runs the same workload with debug checks off and
   on in two fresh processes and fails on any difference in outputs or
-  refusals. CI runs it on Linux and Windows. (It arrives with the pilot,
-  LDG-3302.)
+  refusals. CI runs it on Linux and Windows. A topic that adds a run against a
+  pin fixture adds that run to the comparison's workloads.
 - `tools/check-coverage.R` reports coverage and the least covered files. The
   target is at least 80 %; a drop is raised in review and never fails the
   build.

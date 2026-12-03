@@ -1,13 +1,13 @@
 # Accounting boundary reference values
 
 Frozen FIFO outcomes from the old engine at `7f65733f`, selected by
-`tools/pin-reference/accounting.R` through `pin_fifo()` only. The source is
+`dev/pin_reference/pin-reference/accounting.R` through `pin_fifo()` only. The source is
 `fifo_pin_live.rds`, SHA-256
 `0ed2253bd3d9209fbcc8a180ab475d257597b991bb8e21fff9f87a5c0bcccf4b`,
 verified against the digest recorded in `ldg3292/README_o34.md`.
 
 ```sh
-Rscript --vanilla tools/extract-pin-reference.R --pin=<pin-outcomes-7f65733f> --fifo=<pin-outcomes-7f65733f-fifo-live> --topic=accounting
+Rscript --vanilla dev/pin_reference/extract-pin-reference.R --pin=<pin-outcomes-7f65733f> --fifo=<pin-outcomes-7f65733f-fifo-live> --topic=accounting --out=<temporary directory>
 ```
 
 `simple-boundaries.csv` selects `$simple` cases close_exact_long,

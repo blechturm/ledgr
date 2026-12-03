@@ -6,10 +6,10 @@ test. To regenerate them, run the extraction command against the pin's
 frozen records:
 
 ```sh
-Rscript --vanilla tools/extract-pin-reference.R --pin=<pin-outcomes-7f65733f> --fifo=<pin-outcomes-7f65733f-fifo-live> --topic=fold-accounting
+Rscript --vanilla dev/pin_reference/extract-pin-reference.R --pin=<pin-outcomes-7f65733f> --fifo=<pin-outcomes-7f65733f-fifo-live> --topic=fold-accounting --out=<temporary directory>
 ```
 
-The extractor (this topic's selection is `tools/pin-reference/fold-accounting.R`) loads no ledgr. Before writing anything, it checks every source
+The extractor (this topic's selection is `dev/pin_reference/pin-reference/fold-accounting.R`) loads no ledgr. Before writing anything, it checks every source
 file and every selected record against its committed digest:
 
 - `dev/lean_core/parity/evidence/ldg3282/oracle_records.csv` (files) and

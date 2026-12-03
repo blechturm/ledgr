@@ -12,8 +12,4 @@ library(testthat)
 if (!nzchar(Sys.getenv("LEDGR_INTERNAL_DEBUG"))) Sys.setenv(LEDGR_INTERNAL_DEBUG = "1")
 library(ledgr)
 
-# Cut 30 rebuilds the suite from an empty directory; until the first test
-# file lands (LDG-3302), there is nothing to run. LDG-3302 removes this guard.
-if (length(list.files("testthat", pattern = "^test.*\\.[rR]$"))) {
-  test_check("ledgr")
-}
+test_check("ledgr")
