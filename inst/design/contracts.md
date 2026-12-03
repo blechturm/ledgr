@@ -3555,6 +3555,9 @@ Accepted change pending:
 <a id="contract-verification-release-gates"></a>
 ### Release Gates
 
+Accepted change pending:
+[plain test suite](decisions.md#plain-test-suite).
+
 - Full regression tests must pass before release-ticket completion.
 - Package check target:
   `R CMD check --no-manual --no-build-vignettes ledgr_*.tar.gz`.
@@ -3608,6 +3611,9 @@ Accepted change pending:
 <a id="contract-verification-terminal-and-snapshot-gates"></a>
 ### Terminal And Snapshot Gates
 
+Accepted change pending:
+[plain test suite](decisions.md#plain-test-suite).
+
 - The terminal-outcomes gate is one registry. Each of the eight synthesis
   Section 7 cases has one owning ticket and one failure-sensitive block, as
   mapped in the v0.2.2 packet's `terminal_outcomes_reconciliation.md`. A
@@ -3625,6 +3631,9 @@ Accepted change pending:
 
 <a id="contract-verification-store-and-codebase-gates"></a>
 ### Store And Codebase Gates
+
+Accepted change pending:
+[plain test suite](decisions.md#plain-test-suite).
 
 - Package code obtains a persistent store connection through
   `ledgr_store_open(path, mode)` or passes a borrowed, cached or

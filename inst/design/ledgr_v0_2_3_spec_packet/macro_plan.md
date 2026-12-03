@@ -80,6 +80,13 @@ Revision 20 records the maintainer's 2026-12-02 decision on the size of the
 suite after Cut 29: Cut 29 closes as ticketed, and a second test cut with a
 keep-list (default delete) follows the product cleanup cut and precedes the
 governance cut.
+Revision 21, accepted by the maintainer on 2026-12-03 with the plain-test-suite
+synthesis, records Cut 29 closed (2026-12-03) and the maintainer's
+decisions of 2026-12-03: no time gates for the test suite; the test-lanes
+synthesis withdrawn; the keep-list cut replaced by a test rebuild cut that
+starts from scratch under the plain-test-suite RFC; and the order test
+rebuild cut, then the product cleanup cut, then the governance cut, then
+WS14.
 Inputs: the roadmap and the [inventory reconciliation](https://github.com/blechturm/ledgr/blob/ea580bc6b1d345f7aae9e6836b4f12fe94e18afe/inst/design/ledgr_v0_2_3_spec_packet/inventory_reconciliation.md).
 
 **Release goal:** a coherent, readable path from declared features to
@@ -247,8 +254,8 @@ Phase D   WS9b structural memory -> worker budgets -> H9 daemon reuse
           WS16 lean core under dev/lean_core/: skeleton, memory and kernel,
           then families
           completed hot-path cuts and WS16 -> WS14a holistic review -> switch
-          cut (product subtraction) -> test cut (fold-core rebuild) ->
-          product cleanup cut -> second test cut (keep-list) -> governance
+          cut (product subtraction) -> test cut (Cut 29, closed) -> test
+          rebuild cut (plain suite) -> product cleanup cut -> governance
           cut -> WS14 convergence
                               |
 Phase E   WS11b C10 ADR, H1, C9   WS12 documentation and debt
@@ -280,8 +287,9 @@ Phase E   WS11b C10 ADR, H1, C9   WS12 documentation and debt
 | WS16 open -> execution-sensitive WS10 cuts | binding constraint: wait for the switch, or rebase and reprove the lean core after each accepted change |
 | WS14a product subtraction cut -> WS14 checkpoint | evidence prerequisite: measure the core after deletion, so the optimization budget is not spent on waste |
 | WS14a product subtraction cut -> test cut | binding constraint: each cut freezes the other side, so tests guard product deletions and the product guards test deletions |
-| WS14a product cleanup cut -> second test cut | binding constraint: the cleanup runs against Cut 29's wider suite, and the keep-list is built on the product that survives it |
-| WS14a second test cut -> governance cut | evidence prerequisite: the test rules and per-layer budgets are written from the suite that survives |
+| accepted plain-test-suite synthesis -> WS14a test rebuild cut | binding constraint: the rules exist before any test is written |
+| WS14a test rebuild cut -> product cleanup cut | binding constraint: the cleanup runs on the rebuilt suite, which detects the registered faults; the old suite's tests of internals would block the cleanup's removals |
+| WS14a product cleanup cut -> governance cut | evidence prerequisite: the governance cut codifies the rules as the rebuilt suite and the cleaned product use them |
 | R2 decision, WS11b and WS14 -> editorial pass -> rehearsal | evidence prerequisite: edit the documentation once, for the surviving API and core, before certification |
 | WS14a product subtraction cut -> final format/data freeze | binding constraint (rule 5): deletions that change identity land before the freeze |
 | each economics RFC -> its implementation | binding constraint |
@@ -1493,8 +1501,9 @@ execution-sensitive economics cuts are held to rule 17 instead.
     - the diagnostic-writer buffers (B H5);
     - the stage headers, recording writes made through helper closures
       (B H12).
-  - **A product cleanup cut after the test cut, before the WS14
-    checkpoint.** The package-side items not tied to the switch:
+  - **A product cleanup cut after the test rebuild cut (revision 21),
+    before the WS14 checkpoint.** It runs on the rebuilt suite. The
+    package-side items not tied to the switch:
     - the feature payload round trip (A H2);
     - the dead context accessors (A H3);
     - the membership guard's pairwise work (A H11);
@@ -1558,7 +1567,7 @@ execution-sensitive economics cuts are held to rule 17 instead.
   repaired, or explicitly retired as an anchor, before the test cut relies
   on it; the repair is a small chore cut of its own and re-records A0 only
   where an accepted change explains the difference.
-- **Fold-core tests are rebuilt, not pruned (maintainer, 2026-11-02).** The
+- **Fold-core tests are rebuilt, not pruned (maintainer, 2026-11-02; superseded by revision 21, the plain-test-suite synthesis; historical for Cut 29).** The
   tests of the fold core (entry, preparation, the E/P1-P5 stages, the
   carrier, accounting replay, publication and finalisation) are written
   again from the contracts; the rest of the suite is pruned as above. The
@@ -1573,7 +1582,7 @@ execution-sensitive economics cuts are held to rule 17 instead.
   claim, named for its contract. The first test file and the shared fixture
   helpers are written deliberately, by the maintainer or under a tight
   brief, before agents extend them, because later tests copy the first ones.
-- **Self-documenting (maintainer, 2026-11-02).** A reader, human or agent,
+- **Self-documenting (maintainer, 2026-11-02; superseded by revision 21, the plain-test-suite synthesis; historical for Cut 29).** A reader, human or agent,
   can tell from the suite alone what each test checks and why. One file per
   contract topic, named after it. Each block's title states the claim as a
   sentence, and the block declares its metadata in code at its head: claim
@@ -1588,7 +1597,7 @@ execution-sensitive economics cuts are held to rule 17 instead.
   registry for the fold core rather than adding a second record. The pruned
   remainder of the suite adopts the same form wherever the test cut merges
   or rewrites a file.
-- **Proof before retirement.** A recorded mutant set covers the fold core:
+- **Proof before retirement (superseded by revision 21, the plain-test-suite synthesis; historical for Cut 29).** A recorded mutant set covers the fold core:
   the registered mutations plus a generated batch (for example off-by-one
   positions, a dropped fee, a flipped comparison, a missed carry). The old
   suite's detected set is recorded first. The rebuilt suite must detect
@@ -1596,186 +1605,73 @@ execution-sensitive economics cuts are held to rule 17 instead.
   miss (such as an equivalent mutant). Only then are the old fold-core files
   retired and the claims registry remapped to the new blocks; that record is
   the stated reason AGENTS.md requires for the test change.
-- **Order.** The product subtraction cut runs with the test suite frozen,
+- **Order (historical for Cut 29; revision 21 sets the order after it).** The product subtraction cut runs with the test suite frozen,
   so the old tests are the safety net for the deletions. The test cut
   follows with the product frozen: the fold-core rebuild with its mutant
   proof, and the subtraction of the rest, where each removed or merged
   block carries its stated reason in the ticket evidence. Both cuts precede
-  the WS14 checkpoint, and so does the product cleanup cut after the test
-  cut (amendment of 2026-11-28, "Lean core switch" above). The test cut's evidence is the mutant record, the
+  the WS14 checkpoint, and so does the product cleanup cut, which since
+  revision 21 follows the test rebuild cut (amendment of 2026-11-28, "Lean
+  core switch" above). The test cut's evidence is the mutant record, the
   removed and added block and line counts, every registered claim still
   detected and the fast-lane time against its bound.
-- **Test rules in governance (maintainer, 2026-11-30; routed here).** The
-  old suite grew without design: agents add a test per ticket because their
-  workflow says so (AGENTS.md "Ticket Workflow" step 2: "Add or update tests
-  for the acceptance criteria"), each written from inside that ticket. Cut 29
-  found the result: about 98,000 test lines, much of them source-text,
-  call-count, documentation-text, tombstone and paperwork checks, still
-  missing a third of the registered faults. After the cleanup (the test cut
-  and the product cleanup cut), one governance chore codifies the rules the
-  test cut established, so later work keeps them:
-  - test files by contract topic, never named after a ticket, workstream
-    or version;
-  - every block names the contract rule-group address or the defect it
-    protects; the claims view requires it;
-  - fixed oracle kinds: a literal value, the recorded pin, or the shared
-    invariant checker; a comparison of two current paths or with copied
-    old code is not sufficient alone;
-  - a short list of what is not tested, each with its reason: source text
-    outside the structural gates the contract names, call counts the
-    contract does not state, documentation wording, retired names, helper
-    shapes;
-  - shared fixtures by default (one master per snapshot shape, decision 6
-    of Cut 29); a block that builds its own states why;
-  - line and fast-lane time budgets per layer recorded in
-    `tests/test-gates.yml`; growth needs a stated reason;
-  - the agent rule in AGENTS.md replacing step 2: add a test only for a
-    contract rule or a found defect, and first extend the existing test of
-    that rule.
-  Enforcement stays light: the AGENTS.md rule, the required rule address in
-  the claims view, and review; no new checker that polices tests (the
-  withdrawn rule-17 prototype is the precedent). The homes are AGENTS.md,
-  `tests/README.md`, `tests/test-gates.yml` and `rfc_cycle.md` where it
-  describes ticket evidence. The chore drafts the text from Cut 29's
-  accepted form and the maintainer accepts it; it changes no product code,
-  test or oracle.
-- **Test lanes (maintainer, 2026-12-02; routed here).** The fast lane is
-  also CRAN's set and grew from 70.8 s to 306 s locally before Cut 29,
-  because an undeclared block is fast and nothing bounds a change's cost.
-  The [test-lanes RFC](../rfc/README.md#test-lanes) settles the design. The
-  governance chore above becomes a small governance cut that also
-  implements that RFC's accepted synthesis:
-  - two memberships, `fast` and `review`; CRAN runs `fast`;
-  - every block declares its profile; the existing scanner fails closed on
-    a missing declaration instead of defaulting to `fast`; migration writes
-    today's effective profile once;
-  - fast admission and demotion name the failure condition or promise and,
-    for a demotion, the surviving detector and the detection delay;
-  - the ordinary and CRAN bounds frozen after Cut 29's authorized reset;
-    the local reference run binding at every cut close and before a
-    release; a raise needs a reasoned maintainer decision;
-  - a non-gating per-change cost report in CI from the runner's census;
-  - affected review blocks run before a change that adds review-only
-    evidence, or touches behaviour only review blocks protect, is handed
-    off; every cut close runs the whole review profile locally (decision
-    M2, 2026-12-02), since no CI run executes review on cut work before the
-    release tag.
-
-  The fail-closed profile is a rule of the existing control plane and the
-  cost report reads the existing census; neither is a new checker that
-  polices tests. Order: after the product cleanup cut and the second test
-  cut below, before WS14. If the
-  synthesis is not accepted when the cut is drafted, the chore proceeds
-  with the rules above and the lanes wait for their own cut.
-- **Second test cut: keep-list (maintainer, 2026-12-02).** Cut 29 removed
-  a third of the suite and the remainder is still about as large as the
-  product. After LDG-3298 the suite holds 107 files, 59,397 lines and 821
-  blocks against 66,290 lines in `R/`; the review profile takes 1,292 s
-  locally. A scratch reading of run 2's records
-  (`dev/test_cut/evidence/ldg3298/run2/`) against the surviving blocks,
-  which the cut re-records before it relies on it:
-  - 417 blocks detect at least one of the 118 distinct registered faults,
-    and 39 of them (about 1,500 lines) detect all 118. The fold topic files
-    hold 391 blocks and 15,476 lines;
-  - the claims view holds 811 claims for 821 blocks, citing about 70
-    contract rule groups. A claim per block makes "keep the detector of
-    every claim" keep every block;
-  - by text search, about 386 blocks (26,300 lines) call non-exported
-    functions through `ledgr:::`, and about 52 blocks (5,600 lines) read
-    source, documentation or design files as text.
-
-  Cut 29's method kept a block unless its removal was argued, block by
-  block and claim by claim (eleven bundles, 18 review verdicts, three
-  correction rounds). Its cost grew with the number of blocks, and it has
-  reached its floor. The second cut turns the burden round: a block stays
-  only when it is on the keep-list.
-  - **Cut 29 is not reopened.** LDG-3299 closes it as ticketed, with its
-    timing records and bound reset. Where its decision-11 count leaves the
-    maintained suite above `R/`, the maintainer's recorded exception may
-    cite this cut as the reason.
-  - **Measure once.** One instrumented run of the fast and review profiles
-    on the frozen product records which product lines each block executes.
-    It is a throwaway measurement: a results table, no new test, no new
-    fault and no recurring gate. The cut's draft states its wall time
-    before it runs.
-  - **One confirmation fault run (maintainer, 2026-12-02).** Run 2's
-    records select the fault cover but do not prove it. Run 2 executed
-    about 700 blocks in one process per fault, on the product before the
-    cleanup cut, and a block can owe a detection to a neighbour (F2's
-    report: old LTB-0556 caught `reused_lookup` only through cross-run
-    cache contamination). So after the keep-list is built and reviewed,
-    the registered faults run once against the kept selection alone, under
-    run 2's conditions, before any block is deleted. No fault is added and
-    the run does not recur; the draft states its wall time. Kept blocks
-    keep their setup, fixture and oracle. A fault the kept selection
-    misses gets its run 2 detector back on the list, or an accepted reason.
-  - **Faults after the product cleanup.** The faults are text edits at
-    anchored sites in `R/`. `dev/test_cut/faults.R` re-anchors a site the
-    cleanup moved; a layout change alone never retires a fault. A fault
-    whose target code the cleanup deleted retires with that stated reason.
-    The confirmation run uses the re-anchored set.
-  - **The keep-list.** A block is kept when it is one of:
-    1. the smallest set of blocks whose run 2 detections cover every
-       registered fault, as confirmed by the run above;
-    2. for each contract rule group, the cheapest blocks that detect its
-       stated rules, by oracle kind (reference, invariant, negative
-       witness). The draft lists each group's rules once from
-       `contracts.md`; a rule without a kept detector is named as an
-       accepted gap or gets a block;
-    3. the end-to-end reference runs against the recorded pin outcomes,
-       and the shared invariant and lookahead checkers;
-    4. a block the maintainer names.
-
-    The v0.2.2 real-data reference is the existing private protocol, not a
-    package test; this cut does not touch it.
-  - **Item 2 is the cut's judgement work.** Registered faults exist only
-    for the fold core. Elsewhere (snapshot, persistence, identity, results
-    and the rest) "detects a rule" can only mean that the block asserts
-    it, as read. The work is bounded by the size of the contract, not by
-    the number of blocks: one agent proposes the blocks per rule group,
-    the other model reviews the proposal, and the maintainer receives the
-    list of gaps.
-  - **What goes with the blocks.** Deleting blocks alone leaves most of
-    the lines. Removed with them: file-local helpers no kept block calls
-    (about 10,000 lines of the test files sit outside blocks), shared
-    helper functions no kept block names, and the pin fixtures, extractor
-    topics and recorded refusal cases no kept block reads.
-  - **Everything else is deleted, by class.** Each class carries one stated
-    reason in the ticket evidence, which is the reason AGENTS.md requires
-    for a test change; a deleted block needs no reason of its own. The
-    classes named now: second and further detectors of one rule; blocks
-    that call non-exported functions where a kept public-path block
-    detects the same rule; and text checks of source, documentation or
-    design files outside the structural gates the contract names.
-  - **Unique coverage is the one per-block check.** A deletion candidate
-    that alone executes some product lines is listed. For each, either the
-    block is kept under item 2, or the lines are recorded as a product
-    finding (code reached from no public entry) and routed to its owner;
-    the product stays frozen in this cut.
-  - **Claims.** The claims view shrinks to the kept blocks. Claims of
-    deleted blocks retire with their class's reason; this replaces Cut 29's
-    per-claim retirement argument for this cut only.
-  - **Review.** The keep-list and the class reasons are reviewed once,
-    before any deletion. Deleted blocks are not reviewed one by one.
-  - **Expected size.** About 150 to 250 blocks and 12,000 to 18,000 lines
-    under `tests/testthat`, helpers included, an estimate and not a gate.
-    A keep-list well above that returns to the maintainer before deletion.
-    The evidence counts by Cut 29's decision-11 rule (maintained test
-    source wherever it lives, and fixture bytes), before and after, with
-    files, blocks and claims, the fast and review times, the keep-list
-    with the item that keeps each block, the class reasons, and the
-    confirmation run's record with every retired fault's reason.
-  - **Lane ceilings.** The test-lanes synthesis initializes its ceilings
-    from the closed Cut 29 tree, and that stands. This cut records the new
-    fast and review times; lowering a ceiling to them is a maintainer
-    decision at its close.
-  - **Order.** Cut 29 close, then the product cleanup cut, then this cut
-    with the product frozen, then the governance cut, then WS14. The
-    product cleanup keeps Cut 29's wider suite as its safety net, and this
-    cut then also drops the tests of what the cleanup removed. The
-    governance cut codifies the rules from this cut's accepted form as
-    well as Cut 29's, and sets its per-layer budgets from this cut's
-    closing counts.
+- **Test rules in governance (maintainer, 2026-11-30; amended by
+  revision 21).** The old suite grew without design: agents add a test per
+  ticket because their workflow says so (AGENTS.md "Ticket Workflow" step
+  2: "Add or update tests for the acceptance criteria"), each written from
+  inside that ticket. Revision 21 moves the rules themselves into the
+  [plain-test-suite synthesis](../rfc/README.md#test-suite-plain), which the
+  test rebuild cut applies from its first file. The governance cut, after the
+  product cleanup cut, codifies them where later work reads them:
+  AGENTS.md (an agent rule replacing step 2: add a test only for a contract
+  rule or a found defect, and first extend the existing test of that
+  topic) and `rfc_cycle.md` where it describes ticket
+  evidence; `tests/README.md` is rewritten by the test rebuild cut. Enforcement is ordinary review; no checker polices tests, no
+  claims view, no budgets in a gate file. The chore changes no product code.
+- **Test lanes (maintainer, 2026-12-02; withdrawn 2026-12-03, revision
+  21).** The test-lanes synthesis is withdrawn: it added lanes, ceilings and
+  control-plane checks. Test times are recorded, never gated; the CRAN check
+  time is checked before a CRAN submission. Its routing to the governance
+  cut lapses, and so does its M1.
+- **Test rebuild cut (maintainer, 2026-12-03; revision 21).** It replaces
+  revision 20's keep-list cut. Cut 29 closed with 72,365 maintained test
+  lines against 66,290 in `R/`, about 23,700 of them machinery around the
+  tests (helpers, the claims registry and index, the control plane,
+  recorders, runners). Pruning stalled because each removal had to pass that
+  machinery, and every CI failure at Cut 29's close came from it. The
+  [plain-test-suite RFC](../rfc/README.md#test-suite-plain) settles the
+  design; its accepted synthesis binds the cut.
+  - **Start from scratch.** The old suite moves out of `tests/` (a git tag
+    plus `dev/old-tests/`, outside the package and CI) as a read-only
+    reference, never edited or copied. `tests/testthat/` starts empty under
+    the synthesis's rules, written before any test. Agents copy what is in
+    the repository; old tests left in place would stay templates.
+  - **Each topic from its contract.** A topic file is written from its
+    contract section plus a short list mined deliberately from the old suite
+    (named defects, ticket-sourced cases, public defaults and shapes),
+    recorded in ordinary cut evidence.
+  - **Data moves, machinery does not.** The pin fixtures move over as data;
+    contracted byte formats keep literal oracles. The claims registry, its
+    IDs, view and index, the profiles, the control plane, the time gates and
+    gate tools, and the fold probe go with the old suite. No new organising
+    concept (registry, ID scheme, lane, gate).
+  - **Pilot first.** Config construction, fold accounting and canonical
+    JSON. The maintainer reads them and decides: continue, adjust or stop.
+    Size is measured by the pilot, not set in advance.
+  - **Acceptance,** as the synthesis states it: one run of the registered
+    faults on the new suite under run 2's conditions; every contract rule
+    group read once, gaps recorded in plain evidence; R CMD check and CI
+    green on Linux, Windows and the R floor, with debug parity; then the old
+    suite is deleted.
+  - **Order.** Cut 29 (closed), then this cut, then the product cleanup cut
+    on the new suite, then the governance cut, then WS14. The old suite's
+    tests of internals read what the cleanup removes and would block it; the
+    new suite is proven on the same fault set. The fault anchors are
+    re-anchored once, after the cleanup, by `dev/test_cut/faults.R`; a
+    fault whose target code the cleanup deleted retires with that reason.
+  - Revision 20's keep-list plan, its confirmation run and its lane
+    ceilings are superseded. Its run-2 readings stay in the history at
+    02c8bffe.
 
 ### WS14. Performance convergence checkpoint
 
@@ -1978,9 +1874,10 @@ link the methodology and reproducible records.
   frozen, then the fold-core test rebuild and remaining test subtraction
   with product frozen), after the WS7/WS8 cut and before the WS14
   checkpoint. With WS16, the product cut is the lean core switch cut.
-  Three cuts follow the test cut, in this order, before WS14: the product
-  cleanup cut (2026-11-28), the second test cut with its keep-list
-  (2026-12-02) and the governance cut (2026-11-30, 2026-12-02).
+  Three cuts follow the test cut (Cut 29, closed 2026-12-03), in this
+  order, before WS14 (revision 21): the test rebuild cut (2026-12-03), the
+  product cleanup cut (2026-11-28) and the governance cut (2026-11-30,
+  amended 2026-12-03).
 - WS16 runs as reviewed workstreams under `dev/lean_core/`, each cut on its
   own; none changes `R/` until the switch cut.
 - Cut 12 is WS16's first checkpoint: workstreams 26-28 and
@@ -2074,7 +1971,7 @@ defined there.
   sweep seed to consider future repeated simulation. No new workstream,
   implementation ticket, model lifecycle or session API is authorized. The
   remaining research ideas stay in the horizon.
-- **Test rules in governance, 2026-11-30:** the test suite grew without
+- **Test rules in governance, 2026-11-30 (amended by revision 21: the rules are the plain-test-suite synthesis Section 2):** the test suite grew without
   design because agents write a test per ticket. After the test cut and the
   product cleanup cut, one governance chore codifies the test cut's rules
   (topic files, a named rule per block, fixed oracle kinds, a not-tested
@@ -2085,7 +1982,7 @@ defined there.
   failing closed, a binding local ceiling frozen after Cut 29, a CI cost
   report) is implemented by the WS14a governance chore, which becomes a
   small governance cut after the product cleanup cut and before WS14.
-  Routed in WS14a.
+  Routed in WS14a. Withdrawn by revision 21.
 - **Second test cut, 2026-12-02:** Cut 29 took the suite from 96,764 to
   59,397 lines, and 39 of its 821 blocks detect every registered fault.
   Pruning block by block has reached its floor because each block carries
@@ -2096,14 +1993,26 @@ defined there.
   maintainer's named blocks); the rest is deleted by class, and the claims
   view shrinks with it. One confirmation run of the registered faults on
   the kept selection, after the cleanup and before deletion, proves the
-  cover; no fault is added. Routed in WS14a.
+  cover; no fault is added. Routed in WS14a. Superseded by revision 21.
+- **Plain test suite, 2026-12-03 (revision 21):** Cut 29 closed with the
+  suite still above `R/`, and its close showed the cost of the test
+  machinery: every CI failure came from it and none found a product bug.
+  The maintainer decided: no time gates (times are recorded; the CRAN check
+  time is checked before a CRAN submission); ledgr is the product, not the
+  test suite; tests compare values and do not read source layout, file
+  bytes, printed numbers or code hashes, except the contracted byte formats;
+  the test-lanes synthesis is withdrawn. After the Type 2 response argued
+  for selective rewrites, the maintainer chose to start from scratch with
+  the old suite out of `tests/` as a read-only reference, a pilot first,
+  and the test rebuild cut before the product cleanup cut. The
+  plain-test-suite synthesis binds the cut. Routed in WS14a.
 
 A, B and the scope answers were accepted with this plan on 2026-10-28. The
 typed-accounting and typed-fold-carrier amendments were accepted on
 2026-10-29; the performance-convergence and peer-scaling amendments were
 accepted on 2026-10-31; the WS4b behavior amendment was accepted on
 2026-11-01; the entropy amendment was accepted on 2026-11-02; the
-per-pulse durable records routing was accepted on 2026-11-03; the test-lanes routing (revision 19) and the second test cut (revision 20) were directed by the maintainer on 2026-12-02.
+per-pulse durable records routing was accepted on 2026-11-03; the test-lanes routing (revision 19) and the second test cut (revision 20) were directed by the maintainer on 2026-12-02; the plain test suite and the test rebuild cut (revision 21) on 2026-12-03.
 
 ## 7. Release definition of done
 
@@ -2118,15 +2027,13 @@ per-pulse durable records routing was accepted on 2026-11-03; the test-lanes rou
   difference decided; full peer suite timed after the consolidations; WS14's
   targets met or each remaining premium measured and consciously accepted;
   warm independent-book and actual parameter-grid scaling both recorded.
-- WS14a review dispositioned and both cuts closed; the rule-17 baseline
-  empty or each remaining entry carrying an accepted reason; the fold-core
-  tests rebuilt, self-documenting, with a generated contract-to-test index
-  and a mutant record showing no unexplained loss; every
-  registered claim still detected and the fast lane within its bound.
-- The second test cut closed: every kept block on the keep-list, every
-  contract rule group with a kept detector or a named gap, and every
-  registered fault detected by the kept selection in its confirmation run,
-  or retired with its reason.
+- WS14a review dispositioned and its cuts closed; the rule-17 baseline
+  empty or each remaining entry carrying an accepted reason.
+- The test rebuild cut closed under the plain-test-suite synthesis: the
+  old suite and its machinery deleted; every contract rule group read once
+  with its gaps recorded; the registered faults detected by the new suite in
+  its fault run, each miss corrected or the fault retired as obsolete with an accepted reason; R CMD check and CI green on Linux,
+  Windows and the R floor with debug parity. No time gate.
 - The R2 documentation decision accepted and the editorial pass closed; the
   strategy-authoring teaching examples render and pass the cold read, and
   the background articles are moved to blechturm.com and linked.
