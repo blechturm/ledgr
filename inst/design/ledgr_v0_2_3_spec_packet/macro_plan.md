@@ -1566,7 +1566,7 @@ execution-sensitive economics cuts are held to rule 17 instead.
   repaired, or explicitly retired as an anchor, before the test cut relies
   on it; the repair is a small chore cut of its own and re-records A0 only
   where an accepted change explains the difference.
-- **Fold-core tests are rebuilt, not pruned (maintainer, 2026-11-02).** The
+- **Fold-core tests are rebuilt, not pruned (maintainer, 2026-11-02; superseded by revision 21, the plain-test-suite synthesis; historical for Cut 29).** The
   tests of the fold core (entry, preparation, the E/P1-P5 stages, the
   carrier, accounting replay, publication and finalisation) are written
   again from the contracts; the rest of the suite is pruned as above. The
@@ -1581,7 +1581,7 @@ execution-sensitive economics cuts are held to rule 17 instead.
   claim, named for its contract. The first test file and the shared fixture
   helpers are written deliberately, by the maintainer or under a tight
   brief, before agents extend them, because later tests copy the first ones.
-- **Self-documenting (maintainer, 2026-11-02).** A reader, human or agent,
+- **Self-documenting (maintainer, 2026-11-02; superseded by revision 21, the plain-test-suite synthesis; historical for Cut 29).** A reader, human or agent,
   can tell from the suite alone what each test checks and why. One file per
   contract topic, named after it. Each block's title states the claim as a
   sentence, and the block declares its metadata in code at its head: claim
@@ -1596,7 +1596,7 @@ execution-sensitive economics cuts are held to rule 17 instead.
   registry for the fold core rather than adding a second record. The pruned
   remainder of the suite adopts the same form wherever the test cut merges
   or rewrites a file.
-- **Proof before retirement.** A recorded mutant set covers the fold core:
+- **Proof before retirement (superseded by revision 21, the plain-test-suite synthesis; historical for Cut 29).** A recorded mutant set covers the fold core:
   the registered mutations plus a generated batch (for example off-by-one
   positions, a dropped fee, a flipped comparison, a missed carry). The old
   suite's detected set is recorded first. The rebuilt suite must detect
@@ -1604,7 +1604,7 @@ execution-sensitive economics cuts are held to rule 17 instead.
   miss (such as an equivalent mutant). Only then are the old fold-core files
   retired and the claims registry remapped to the new blocks; that record is
   the stated reason AGENTS.md requires for the test change.
-- **Order.** The product subtraction cut runs with the test suite frozen,
+- **Order (historical for Cut 29; revision 21 sets the order after it).** The product subtraction cut runs with the test suite frozen,
   so the old tests are the safety net for the deletions. The test cut
   follows with the product frozen: the fold-core rebuild with its mutant
   proof, and the subtraction of the rest, where each removed or merged
@@ -1624,8 +1624,8 @@ execution-sensitive economics cuts are held to rule 17 instead.
   product cleanup cut, codifies them where later work reads them:
   AGENTS.md (an agent rule replacing step 2: add a test only for a contract
   rule or a found defect, and first extend the existing test of that
-  topic), `tests/README.md` and `rfc_cycle.md` where it describes ticket
-  evidence. Enforcement is ordinary review; no checker polices tests, no
+  topic) and `rfc_cycle.md` where it describes ticket
+  evidence; `tests/README.md` is rewritten by the test rebuild cut. Enforcement is ordinary review; no checker polices tests, no
   claims view, no budgets in a gate file. The chore changes no product code.
 - **Test lanes (maintainer, 2026-12-02; withdrawn 2026-12-03, revision
   21).** The test-lanes synthesis is withdrawn: it added lanes, ceilings and
@@ -1970,7 +1970,7 @@ defined there.
   sweep seed to consider future repeated simulation. No new workstream,
   implementation ticket, model lifecycle or session API is authorized. The
   remaining research ideas stay in the horizon.
-- **Test rules in governance, 2026-11-30:** the test suite grew without
+- **Test rules in governance, 2026-11-30 (amended by revision 21: the rules are the plain-test-suite synthesis Section 2):** the test suite grew without
   design because agents write a test per ticket. After the test cut and the
   product cleanup cut, one governance chore codifies the test cut's rules
   (topic files, a named rule per block, fixed oracle kinds, a not-tested
@@ -2031,7 +2031,7 @@ per-pulse durable records routing was accepted on 2026-11-03; the test-lanes rou
 - The test rebuild cut closed under the plain-test-suite synthesis: the
   old suite and its machinery deleted; every contract rule group read once
   with its gaps recorded; the registered faults detected by the new suite in
-  its fault run, or each miss explained; R CMD check and CI green on Linux,
+  its fault run, each miss corrected or the fault retired as obsolete with an accepted reason; R CMD check and CI green on Linux,
   Windows and the R floor with debug parity. No time gate.
 - The R2 documentation decision accepted and the editorial pass closed; the
   strategy-authoring teaching examples render and pass the cold read, and
