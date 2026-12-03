@@ -31,7 +31,8 @@ test_that("canonical JSON writes the contracted literal bytes", {
 # Encodes a named list and a named vector, and hashes a config holding them,
 # in a fresh R process under the given collation locale (a fresh process, so
 # no earlier encoding is reused). Returns the process's sort order of the keys,
-# its JSON and its hash, or NULL when the locale is not available.
+# its JSON and its hash, or NULL when the locale is not available; stops when
+# the process fails or does not report all three.
 encode_in_locale <- function(locale) {
   path <- getNamespaceInfo("ledgr", "path")
   # The installed package (R CMD check) has Meta/package.rds; under load_all
@@ -48,7 +49,10 @@ encode_in_locale <- function(locale) {
     sprintf(".libPaths(%s)", paste(deparse(.libPaths()), collapse = "")),
     load,
     sprintf("active <- suppressWarnings(Sys.setlocale('LC_COLLATE', %s))", deparse(locale)),
-    "if (!nzchar(active)) quit(save = 'no')",
+    "if (!nzchar(active)) {",
+    "  cat('LOCALE_UNAVAILABLE\\n')",
+    "  quit(save = 'no')",
+    "}",
     "params <- list(a_key = 1L, B_key = 2L, `_key` = 3L, weights = c(a_w = 1, B_w = 2, `_w` = 3))",
     "config <- list(identity_rule_version = 6L, data = list(snapshot_id = 'local', snapshot_hash = 'hash'),",
     "  risk_chain = list(risk_chain_hash = 'risk', risk_plan_json = '{}'),",
@@ -58,13 +62,20 @@ encode_in_locale <- function(locale) {
     "cat('HASH=', ledgr:::config_hash(config), '\\n', sep = '')"
   ), script)
   rscript <- file.path(R.home("bin"), if (.Platform$OS.type == "windows") "Rscript.exe" else "Rscript")
-  out <- system2(rscript, c("--vanilla", shQuote(script)), stdout = TRUE, stderr = FALSE)
+  out <- suppressWarnings(system2(rscript, c("--vanilla", shQuote(script)), stdout = TRUE, stderr = TRUE))
+  status <- attr(out, "status")
+  if (!is.null(status) && status != 0L) {
+    stop(sprintf("the %s process failed (status %s): %s", locale, status, paste(utils::tail(out, 5L), collapse = " | ")))
+  }
+  if (any(out == "LOCALE_UNAVAILABLE")) return(NULL)
   field <- function(prefix) {
     hit <- out[startsWith(out, prefix)]
-    if (length(hit) == 1L) substring(hit, nchar(prefix) + 1L) else NA_character_
+    if (length(hit) != 1L) stop(sprintf("the %s process reported %d %s lines", locale, length(hit), prefix))
+    substring(hit, nchar(prefix) + 1L)
   }
-  if (is.na(field("JSON="))) return(NULL)
-  list(order = field("ORDER="), json = field("JSON="), hash = field("HASH="))
+  result <- list(order = field("ORDER="), json = field("JSON="), hash = field("HASH="))
+  if (!grepl("^[0-9a-f]{64}$", result$hash)) stop(sprintf("the %s process reported no SHA-256 hash", locale))
+  result
 }
 
 test_that("keys of lists and vectors sort by radix order whatever the collation locale", {

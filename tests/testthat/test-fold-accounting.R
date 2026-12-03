@@ -344,6 +344,10 @@ test_that("a rerun after a failed attempt starts at pulse one and realizes the o
   expect_true(seen$fill_write)
   failed <- query_store(db_path, "SELECT status FROM runs WHERE run_id = 'restart'")
   expect_identical(failed$status, "FAILED")
+  # The failed attempt kept its opening posting, which the rerun must replace.
+  kept <- query_store(db_path, "SELECT COUNT(*) AS n FROM ledger_events
+                                WHERE run_id = 'restart' AND source = 'opening_position'")
+  expect_equal(kept$n, 1)
 
   run <- local({
     bt <- ledgr::ledgr_run(exp, run_id = "restart")
@@ -354,6 +358,10 @@ test_that("a rerun after a failed attempt starts at pulse one and realizes the o
   expect_equal(fills$qty, c(40, 60), tolerance = 0)
   expect_equal(fills$realized_pnl, c(40 * 10, 60 * 10), tolerance = 0)
   expect_identical(sum(run$ledger$source %in% "opening_position"), 1L)
+  # Cash after both sales: 10000 + 100 x 60; nothing is held.
+  last <- nrow(run$equity)
+  expect_equal(run$equity$cash[[last]], 16000, tolerance = 0)
+  expect_equal(run$equity$positions_value[[last]], 0, tolerance = 0)
   # The stored book realizes the opening basis once: 100 x (60 - 50).
   book <- query_store(db_path, "SELECT realized_pnl, unrealized_pnl FROM equity_curve
                                 WHERE run_id = 'restart' ORDER BY ts_utc")
@@ -367,4 +375,5 @@ test_that("a rerun after a failed attempt starts at pulse one and realizes the o
   })
   expect_equal(rebuilt$positions$qty[rebuilt$positions$instrument_id == "AAA"], 0, tolerance = 0)
   expect_equal(rebuilt$equity_curve$realized_pnl[[nrow(rebuilt$equity_curve)]], 1000, tolerance = 0)
+  expect_equal(rebuilt$equity_curve$unrealized_pnl[[nrow(rebuilt$equity_curve)]], 0, tolerance = 0)
 })
