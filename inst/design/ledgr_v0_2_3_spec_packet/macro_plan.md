@@ -80,7 +80,8 @@ Revision 20 records the maintainer's 2026-12-02 decision on the size of the
 suite after Cut 29: Cut 29 closes as ticketed, and a second test cut with a
 keep-list (default delete) follows the product cleanup cut and precedes the
 governance cut.
-Revision 21 records Cut 29 closed (2026-12-03) and the maintainer's
+Revision 21, accepted by the maintainer on 2026-12-03 with the plain-test-suite
+synthesis, records Cut 29 closed (2026-12-03) and the maintainer's
 decisions of 2026-12-03: no time gates for the test suite; the test-lanes
 synthesis withdrawn; the keep-list cut replaced by a test rebuild cut that
 starts from scratch under the plain-test-suite RFC; and the order test

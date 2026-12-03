@@ -1,7 +1,9 @@
 # A plain test suite: decision synthesis
 
 Author: Codex. Mode: Decision synthesis.
-Status: draft for the maintainer; Type 1 final review (clean-context Claude agent) PASS_WITH_PATCHES, patches applied.
+Status: accepted by the maintainer on 2026-12-03, with macro plan revision 21;
+Type 1 final review (clean-context Claude agent) PASS_WITH_PATCHES, patches
+applied. The three Section 8 decisions are recorded at the end of Section 8.
 
 Inputs: `inst/design/rfc/rfc_test_suite_plain_v0_2_x_seed.md` (seed), Section 2;
 `inst/design/rfc/rfc_test_suite_plain_v0_2_x_response.md` (response), points 2-11;
@@ -254,3 +256,20 @@ from `contract-verification-store-and-codebase-gates` according to decision
 the sealed-snapshot trust boundary and the cross-platform rule-4 roots.
 Governance updates agent instructions and stale references; it adds no test
 machinery.
+
+**Maintainer decisions (2026-12-03).**
+
+1. Coverage: option A, refined. The rebuild amends
+   `contract-verification-release-gates` to keep the aim and drop the gate:
+   at least 80 % coverage is the target, reported on every coverage run; a
+   drop below 80 %, or a large drop in one change, is raised in review and
+   does not fail the build. Precedent: r-lib's codecov setup reports coverage
+   as informational, and CRAN does not measure it.
+2. Structural obligations: option A. The automated source scans retire; the
+   rules stay in review and the runtime refusals stay in tests.
+3. Fold stage ownership: option A. `tools/check-fold-phase-contract.R` moves
+   to `dev/` and runs on demand (at close reviews), with no test or CI call;
+   stage isolation stays covered by behaviour tests. The rebuild amends the
+   pulse-plumbing and fold-phase text that keeps the check.
+
+The CI event tiering in Section 4 stays as written.
