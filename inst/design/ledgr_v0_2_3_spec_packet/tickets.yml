@@ -5545,7 +5545,8 @@ cuts:
   - id: 30
     name: "The test rebuild: a plain suite written from the contracts (macro WS14a, revision 21)"
     cut: "2026-12-03"
-    status: "proposed"
+    status: "accepted"
+    accepted: "2026-12-03 by the maintainer ('yes'), after the cut review passed at re-review 1 (cut_review_30_rereview_1.md). Standing instruction: implement workstream 53, then iterate the Codex close review to green and present the results. Branch pushes of cut30-rebuild for CI during workstream 53 authorized ('push freely'); the tag stays local until the maintainer says so."
     opening: >-
       Written by Claude on 2026-12-03 at the maintainer's request, after
       Cut 29 closed (02c8bffe) and the plain-test-suite synthesis and macro
@@ -6221,7 +6222,7 @@ workstreams:
   - id: 53
     name: "Test rebuild: archive the old suite, write the rules, replace CI"
     cut: 30
-    status: "planned"
+    status: "in_progress"
     depends_on_workstream: 52
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "close of workstream 53, after LDG-3301", reason: "The old suite and its machinery are in dev/old-tests/ unchanged (git mv only, the tag on the pre-move commit); nothing of them stays in tests/, tools/ or CI; tests/README.md states the synthesis's Section 2 rules; R/ and the other frozen paths are unchanged; CI runs the whole suite per job with the event tiering unchanged, the minimal-dependency job and report-only coverage."}
@@ -10978,7 +10979,7 @@ tickets:
   - id: "LDG-3300"
     title: "Archive the old suite and write the rules"
     workstream: 53
-    status: "planned"
+    status: "in_progress"
     priority: "P1"
     effort: "S"
     dependencies: []
@@ -10996,7 +10997,7 @@ tickets:
   - id: "LDG-3301"
     title: "CI replacement"
     workstream: 53
-    status: "planned"
+    status: "in_progress"
     priority: "P1"
     effort: "M"
     dependencies: ["LDG-3300"]
