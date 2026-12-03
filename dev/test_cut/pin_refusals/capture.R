@@ -25,13 +25,23 @@ topic <- arg("topic"); out <- arg("out")
 # after resolving the longest existing ancestor (so relative and differently
 # cased spellings of a directory agree) and, on Windows, case-insensitively.
 canonical_path <- function(p) {
-  p <- normalizePath(p, winslash = "/", mustWork = FALSE)
-  rest <- character()
-  while (!file.exists(p) && !identical(dirname(p), p)) {
-    rest <- c(basename(p), rest)
-    p <- dirname(p)
+  repeat {
+    p <- normalizePath(p, winslash = "/", mustWork = FALSE)
+    rest <- character()
+    while (!file.exists(p) && !identical(dirname(p), p)) {
+      rest <- c(basename(p), rest)
+      p <- dirname(p)
+    }
+    p <- sub("/+$", "", normalizePath(p, winslash = "/", mustWork = FALSE))
+    rest <- rest[rest != "."]
+    # A ".." in the missing part cancels the missing name before it (a missing
+    # name is not a link), or climbs from the resolved existing ancestor; then
+    # the path is resolved again.
+    i <- match("..", rest)
+    if (is.na(i)) break
+    base <- if (i > 1L) p else dirname(p)
+    p <- paste(c(base, rest[seq_len(max(i - 2L, 0L))], rest[-seq_len(i)]), collapse = "/")
   }
-  p <- sub("/+$", "", normalizePath(p, winslash = "/", mustWork = FALSE))
   out <- paste(c(p, rest), collapse = "/")
   if (identical(.Platform$OS.type, "windows")) tolower(out) else out
 }
