@@ -5225,7 +5225,8 @@ cuts:
   - id: 29
     name: "The test cut: the fold-core suite rebuilt from the contracts, the rest pruned (macro WS14a)"
     cut: "2026-11-29"
-    status: "accepted"
+    status: "closed"
+    closed: "2026-12-03, accepted by the maintainer ('yes') after workstream 52's close review (round 1 settled: finding 1 dispositioned 'A', findings 2-4 corrected; no further round, by the maintainer's choice). The maintainer accepts the suite as still bloated (72,365 maintained lines, 6,075 over R/) and routes its rebuild to the second test cut; no time bound was reset. cut29-tests merged into release/v0.2.3 once."
     accepted: "2026-11-29 by the maintainer ('I accept'), after the cut review passed at re-review 2 (cut_review_29_rereview_2.md, PASS, no new finding). Standing instruction: implement workstream 50, then iterate the Codex close review to green."
     opening: >-
       Written by Claude on 2026-11-29 at the maintainer's request, after
@@ -6012,7 +6013,9 @@ workstreams:
   - id: 52
     name: "Test cut: rebuild the fold core and prune the rest"
     cut: 29
-    status: "open"
+    status: "complete"
+    accepted: "2026-12-03 by the maintainer ('yes'), on the close review record; the review was narrowed by the maintainer ('A') to deletion order, dispositions, unchanged oracles, budget and timing records and verification, the per-case read moving to the second test cut. Deletion-order deviation accepted ('A')."
+    close_review: "Independent clean-context Codex CLI (gpt-6.1-sol/high), Type 1, narrowed; round 1 (ws52_close_review_round1.md, at 0db32a57): CHANGES_REQUIRED, findings 1-4; finding 1 dispositioned by the maintainer, findings 2-4 corrected with the reviewer's text and numbers; no re-review round, by the maintainer's choice."
     depends_on_workstream: 51
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "close of workstream 52, after LDG-3299", reason: "Every converted file copies the accepted form; the reviewer reads every converted topic file with its fixture descriptions and declarations, explains what each case distinguishes and how its assertion detects it, and flags cases that need ticket history or opaque helper internals to understand; a case without a distinct explainable purpose is removed or merged or has an accepted exception. The final surviving selection passed clean, including its exact reference comparisons, before run 2 ran on it, and every old fold-core block was deleted only after it and the claim proof; every removed, merged or moved block carries its reason and matches the disposition table; no kept block's setup, fixture or oracle changed to pass; the budgets and the timing records follow decisions 10 and 11 or carry a recorded maintainer disposition; the full suite passes with debug off and on, R CMD check passes and CI is green."}
@@ -10724,7 +10727,7 @@ tickets:
   - id: "LDG-3299"
     title: "Close: budgets, the timing records, the fast bound, documents and the close reviews"
     workstream: 52
-    status: "open"
+    status: "complete"
     priority: "P1"
     effort: "S"
     dependencies: ["LDG-3298"]
