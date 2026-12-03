@@ -46,13 +46,15 @@ worker <- function(out, lib, root) {
     opening_fee = function() {
       with_positions(env$opening_run(function(ctx, params) ctx$flat(), ledgr::ledgr_cost_fixed_fee(5)))
     },
-    refusals = function() list(
-      earlier_cash_overflow = refusal(env$overflow_run(c(A = 1.9, B = 1e308), c(A = 1e308, B = 2))),
-      lot_overflow = refusal(env$overflow_run(c(A = 1e308, B = 1.9), c(A = 2, B = 1e308))),
-      short_exposure = refusal(env$opening_run(short, ledgr::ledgr_cost_zero())),
-      invalid_lot_fill = refusal(tryCatch(ledgr:::ledgr_lot_fill(ledgr:::ledgr_lot_book(1L), 1L, 1L, 1, 100, -0.01),
-                                          error = identity))
-    )
+    refusals = function() {
+      list(
+        earlier_cash_overflow = refusal(env$overflow_run(c(A = 1.9, B = 1e308), c(A = 1e308, B = 2))),
+        lot_overflow = refusal(env$overflow_run(c(A = 1e308, B = 1.9), c(A = 2, B = 1e308))),
+        short_exposure = refusal(env$opening_run(short, ledgr::ledgr_cost_zero())),
+        invalid_lot_fill = refusal(tryCatch(ledgr:::ledgr_lot_fill(ledgr:::ledgr_lot_book(1L), 1L, 1L, 1, 100, -0.01),
+                                            error = identity))
+      )
+    }
   )
   results <- lapply(workloads, function(w) w())
   saveRDS(list(debug = observed, results = results), out)

@@ -131,23 +131,25 @@ test_that("the config validator names each missing or invalid field and refuses 
 
   expect_error(ledgr:::ledgr_validate_config(base), NA)
 
-  refuses <- function(edit, field) {
+  # Sets one field (a path into the nested config; NULL removes it) and
+  # expects the refusal to name `field`.
+  refuses <- function(path, value, field) {
     cfg <- base
-    cfg <- edit(cfg)
+    cfg[[path]] <- value
     expect_error(ledgr:::ledgr_validate_config(cfg), field, fixed = TRUE, class = "ledgr_invalid_config",
                  label = field)
   }
-  refuses(function(c) { c$backtest$initial_cash <- NULL; c }, "backtest.initial_cash")
-  refuses(function(c) { c$universe$instrument_ids <- character(); c }, "universe.instrument_ids")
-  refuses(function(c) { c$backtest$start_ts_utc <- "2030-01-01T00:00:00Z"; c }, "start_ts_utc")
-  refuses(function(c) { c$engine$tz <- "Europe/Vienna"; c }, "engine.tz")
-  refuses(function(c) { c$engine$seed <- 1.2; c }, "engine.seed")
-  refuses(function(c) { c$cost_model$cost_model_hash <- "not-a-hash"; c }, "cost_model.cost_model_hash")
-  refuses(function(c) { c$cost_model$cost_plan_json <- "{}"; c }, "cost_model.cost_model_hash")
-  refuses(function(c) { c$timing_model$type_id <- "market"; c }, "timing_model.type_id")
-  refuses(function(c) { c$backtest$pulse <- "INTRADAY"; c }, "backtest.pulse")
+  refuses(c("backtest", "initial_cash"), NULL, "backtest.initial_cash")
+  refuses(c("universe", "instrument_ids"), character(), "universe.instrument_ids")
+  refuses(c("backtest", "start_ts_utc"), "2030-01-01T00:00:00Z", "start_ts_utc")
+  refuses(c("engine", "tz"), "Europe/Vienna", "engine.tz")
+  refuses(c("engine", "seed"), 1.2, "engine.seed")
+  refuses(c("cost_model", "cost_model_hash"), "not-a-hash", "cost_model.cost_model_hash")
+  refuses(c("cost_model", "cost_plan_json"), "{}", "cost_model.cost_model_hash")
+  refuses(c("timing_model", "type_id"), "market", "timing_model.type_id")
+  refuses(c("backtest", "pulse"), "INTRADAY", "backtest.pulse")
   # The causal-history identity is required, never inferred.
-  refuses(function(c) { c$history <- NULL; c }, "history")
+  refuses("history", NULL, "history")
 
   # Execution is sealed-snapshot only.
   raw <- base
