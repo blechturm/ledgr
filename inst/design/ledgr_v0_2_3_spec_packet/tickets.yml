@@ -5572,13 +5572,17 @@ cuts:
     measured_input: >-
       Measured on release/v0.2.3 at 42405c08 while drafting (planning rule
       11).
-      (a) The old suite: 84 test files and 23 helper files under
-      tests/testthat (Cut 29 close: 72,365 maintained lines against 66,290
-      under R/; 20,544 expectations; complete suite 1,391.68 s locally,
-      dev/test_cut/evidence/ldg3299/README.md). Fixtures: 1.6 MB under
-      tests/testthat/fixtures; each folder's PROVENANCE.md names
-      tools/extract-pin-reference.R, whose per-topic extractors live in
-      tools/pin-reference/. The machinery that leaves with the old suite:
+      (a) The old suite has 84 top-level test files and 22 top-level helper
+      files under tests/testthat, plus fixtures/test_bars.R. Cut 29's recorded
+      close has 72,365 maintained lines against 66,290 under R/, 20,544
+      executed expectations and a complete-suite local time of 1,391.68 s
+      (dev/test_cut/evidence/ldg3299/README.md). Independently recounted here:
+      tests/**/*.R has 60,717 physical lines and R/*.R has 66,290. The fixture
+      tree has 213 files and 1,166,797 working-tree bytes (1,165,061 excluding
+      R); the historical close records 1,164,929 non-R fixture bytes. Use one
+      stated line-ending/byte-count convention for old/new comparison. Pin
+      fixture folders carry provenance notes identifying the extraction tool
+      and selections. The machinery that leaves with the old suite:
       tests/test-control-plane.R, tests/claims.yml, tests/claims-index.md,
       tests/test-gates.yml, tests/heavy-protocols.yml, the helpers
       helper-fold-probe.R and helper-test-control-plane.R, and the tools
@@ -5596,10 +5600,14 @@ cuts:
       (c) Mining sources (seed Section 3.4): 7 named defect regressions and
       116 claims in tests/claims.yml whose source is a past ticket; the 66
       heavy_protocol blocks are old tests like the rest.
-      (d) The fault set: 123 registered product faults with their controls
-      (dev/test_cut/evidence/ldg3294/faults.csv and sites.csv; run 2 in
-      dev/test_cut/evidence/ldg3298/run2/). R/, src/, DESCRIPTION and
-      NAMESPACE are identical between run 2's tree 063cc915 and 42405c08, so
+      (d) The registered product set has 118 distinct mutations and 123
+      mutation/debug/publication-bound combinations, plus four control jobs,
+      as recorded by dev/test_cut/evidence/ldg3294/faults.csv and the run-2
+      outcomes (dev/test_cut/evidence/ldg3298/run2/). The run-2 product
+      condition jobs all detected their faults. The alias and six
+      worker-channel controls are not additional product mutations. R/, src/,
+      DESCRIPTION and NAMESPACE are identical between run 2's tree 063cc915
+      and 42405c08, so
       the sites anchor as recorded and run 2's installed library
       (C:/Users/maxth/ledgr-wt/run2-lib) is the current product. At Cut 29's
       close five faults were detected only by review blocks:
@@ -5609,18 +5617,27 @@ cuts:
       (dev/test_cut/rebuild_probe/): fault_run.R takes --tests and --files,
       runs testthat::test_dir with its own reporter and identifies a block
       by file and title; it reads no claims, profiles or helpers. One plain
-      25-line test file with no helpers (a two-instrument snapshot, one buy,
+      38-physical-line test file with no helpers (a two-instrument snapshot, one buy,
       a fixed fee, hand-computed fill price, fee and final equity) passes
       clean and detects resolved_fees_ignored and swapped_fee_split
       (assertions) and fill_price_ulp (product refusal); it misses
       resolved_price_ignored, which needs a cost step that moves the price.
+      This probe measures only plain-directory runner compatibility at debug 0
+      and the default publication bound. It supplies no forecast for suite
+      size/runtime and no evidence for the other registered conditions,
+      minimal-dependency CI or the cross-process debug comparison.
     decisions: >-
       (1) The product is frozen: no change under R/, src/, vignettes/,
-      DESCRIPTION or NAMESPACE. A new test that exposes a product defect is
-      written to the contract, then skipped with a reason that names the
-      defect and its route to the product cleanup cut; the maintainer is
-      told when it is found, and the cleanup cut removes the skip with the
-      fix.
+      DESCRIPTION or NAMESPACE. A test that exposes a product defect retains
+      its contracted expectation. Stop the affected ticket and report the
+      smallest reproducer and the proposed route to the maintainer
+      immediately; independent work may continue. Do not add a skip, change
+      the expectation or mark the ticket complete to obtain a green rebuild. A
+      missing necessary dependency boundary is also reported and routed under
+      synthesis Section 2. Any deferral requires the maintainer's explicit
+      disposition of that particular case, recorded in its ticket evidence
+      with the receiving owner and what remains unverified; a route alone does
+      not authorize acceptance. Product repairs remain outside this cut.
       (2) The rules are the synthesis's Section 2. LDG-3300 writes them into
       tests/README.md before any test exists. Ordinary review checks them;
       no tool enforces them.
@@ -5635,21 +5652,31 @@ cuts:
       dev/pin_reference/. LDG-3311 deletes the archive after the campaign
       passes; the tag, the cut evidence and the campaign scripts stay.
       (4) Fixtures move as data. A topic that needs a pin fixture folder
-      moves it from the archive with git mv into tests/testthat/fixtures/,
-      with its PROVENANCE.md updated to the extraction tool's new path and
-      nothing else changed. Folders no topic needs leave with the archive.
+      moves it from the archive with git mv into tests/testthat/fixtures/.
+      Update only the extraction command's relocated paths and explicit
+      temporary output argument in PROVENANCE.md; preserve the pin commit,
+      exact inputs/seeds, projections, recorded digests and accepted
+      differences. Fixture values are unchanged. Folders no topic needs leave with the archive.
       Readers parse columns explicitly and distinguish a missing value
       from a literal "NA" identifier. Expectations are never regenerated
       from today's ledgr.
-      (5) Mining, per synthesis Section 5. Before a topic file is written,
-      its ticket's evidence holds the topic's mined list as prose bullets:
-      each named defect, ticket-sourced case, public default, output and
-      empty shape, missing-value rule, cleanup duty and consequential
-      interaction, with its input, expected behaviour, source path or ticket
-      and why it matters. Each of the 7 named regressions and 116
-      ticket-sourced claims is kept or rejected with a reason in the mined
-      list of its topic. Old bodies are not copied and old assertions are
-      not inventoried.
+      (5) Mining follows synthesis Section 5. Read the contract first, then
+      relevant archived tests/helpers and tickets, including heavy_protocol
+      blocks and cross-topic sources; consult public documentation/examples
+      where the contract omits a default or shape. Before writing, put a short
+      selection of consequential behaviours in the topic's ticket evidence as
+      prose bullets, each naming its input, expected behaviour, source path or
+      ticket and why it matters. Coalesce repeated sources of the same
+      behaviour. Do not inventory assertions, copy bodies, create a separate
+      list file or table, synchronize an index, or introduce identifiers or a
+      record format. Each of the seven named regressions and 116
+      ticket-sourced entries is kept or rejected with a reason in its topic's
+      mined list. Each of the 66 archived heavy_protocol blocks is considered
+      by its topic and its consequential behaviour becomes ordinary tests or
+      is rejected with a reason in that evidence; repeated behaviours need no
+      repeated bullet. Keep useful behaviours unless explicitly changed by the
+      maintainer. Inability to test a useful behaviour is a reported gap, not
+      by itself a rejection reason.
       (6) Files. One test-<topic>.R per contract topic; a topic is one rule
       group or a few adjacent groups of the same section, named after the
       contracts.md heading. A short header names the rule groups it covers.
@@ -5685,8 +5712,8 @@ cuts:
       and the time and line records.
     sequencing: >-
       Serial between workstreams. Workstream 53: LDG-3300 (archive and
-      rules), then LDG-3301 (CI and the debug comparison). Workstream 54:
-      LDG-3302 (the pilot), ending in the maintainer's continue decision.
+      rules), then LDG-3301 (CI replacement). Workstream 54:
+      LDG-3302 (the pilot and the first debug comparison), ending in the maintainer's continue decision.
       Workstream 55: LDG-3303 to LDG-3309 in parallel, one bundle each.
       Workstream 56: LDG-3310 (the fault campaign and the rule-group read),
       then LDG-3311 (wording, deletion, close). Cheap checks per change; the
@@ -6196,7 +6223,7 @@ workstreams:
     status: "planned"
     depends_on_workstream: 52
     requires_review_acceptance: true
-    review: {mode: "Type 1", point: "close of workstream 53, after LDG-3301", reason: "The old suite and its machinery are in dev/old-tests/ unchanged (git mv only, the tag on the pre-move commit); nothing of them stays in tests/, tools/ or CI; tests/README.md states the synthesis's Section 2 rules; R/ and the other frozen paths are unchanged; CI runs the whole suite per job with the event tiering unchanged, the minimal-dependency job and report-only coverage; the debug comparison compares outputs across two fresh processes, fails on a seeded difference and passes on Linux and Windows."}
+    review: {mode: "Type 1", point: "close of workstream 53, after LDG-3301", reason: "The old suite and its machinery are in dev/old-tests/ unchanged (git mv only, the tag on the pre-move commit); nothing of them stays in tests/, tools/ or CI; tests/README.md states the synthesis's Section 2 rules; R/ and the other frozen paths are unchanged; CI runs the whole suite per job with the event tiering unchanged, the minimal-dependency job and report-only coverage."}
   - id: 54
     name: "Test rebuild: the pilot"
     cut: 30
@@ -10963,9 +10990,10 @@ tickets:
       - "tests/README.md is rewritten: the synthesis's Section 2 rules, how to run the suite and choose the debug mode, how a fixture is added with its provenance, and where the debug comparison and the fault campaign live. It names no profile, lane, claim, gate or threshold."
       - "tools/governance-report.R no longer reads tests/claims.yml: its claims input and claims checks are removed and nothing replaces them; it still exits 0."
       - "Nothing under R/, src/, vignettes/, DESCRIPTION or NAMESPACE changes. R CMD build and R CMD check --no-manual --no-build-vignettes pass with the empty suite, and the tarball holds nothing from dev/."
+      - "Adapt the retained dev/pin_reference extractor to its new repository root and selection paths (a separate commit after the content-preserving move). Keep dev/test_cut/pin_refusals/capture.R on demand, remove its dependency on tests/testthat/helper-shared-fixtures.R, and keep only the small condition-capture code it needs within dev/. Extraction and capture require an explicit temporary output directory and write all generated records and proposed digests there; neither writes into tests/ or beside tracked case sources. Verify path resolution and the absence of archived/test-helper dependencies without changing expected values or captured case authority. A fixture update is a separate human-reviewed value diff with its authority, never the default consequence of running a tool. Preserve the existing source/case/record digest checks. No archived code is edited, executed or copied to repair these tools."
     evidence: []
   - id: "LDG-3301"
-    title: "CI and the debug comparison"
+    title: "CI replacement"
     workstream: 53
     status: "planned"
     priority: "P1"
@@ -10973,14 +11001,13 @@ tickets:
     dependencies: ["LDG-3300"]
     scope: >-
       Synthesis Section 4: the workflow runs the whole suite, a
-      minimal-dependency job, report-only coverage and one debug comparison
-      script.
+      minimal-dependency job and report-only coverage. LDG-3302 owns the
+      debug comparison once its first real workloads exist.
     acceptance:
-      - "Every CI job runs R CMD check --no-manual --no-build-vignettes with NOT_CRAN=true, so the whole suite runs; no job selects test files or runs a profile. The profile, gate, release-profile, isolated-CRAN-library and rule-4 test_file steps are removed. The workflow's event tiering is unchanged: branch pushes run Linux; Windows, the DESCRIPTION R floor and coverage run on main, pull requests, tags and the nightly."
+      - "Every CI job runs R CMD check --no-manual --no-build-vignettes with NOT_CRAN=true, so the whole suite runs; no job selects test files or runs a profile. The profile, gate, release-profile, isolated-CRAN-library and rule-4 test_file steps are removed. The workflow's event tiering is unchanged: branch pushes run Linux; Windows, the DESCRIPTION R floor and coverage run on main, pull requests, tags and the nightly. The full-tier floor job requests exactly the minimum R version in DESCRIPTION (currently 4.6.0), rather than the minor-series label 4.6, and the standard job log shows the R version actually used. This does not change event tiering."
       - "A minimal-dependency job installs the hard dependencies and the direct test and check dependencies (testthat included), with no other optional package visible, and runs R CMD check with _R_CHECK_FORCE_SUGGESTS_=false; tests of optional packages skip there with skip_if_not_installed(). The ordinary jobs keep the optional packages installed."
       - "tools/check-coverage.R reports total coverage and the least covered files and fails only when coverage cannot be measured; it reads no LEDGR_COVERAGE_THRESHOLD or LEDGR_TEST_PROFILES, and the workflow sets neither."
-      - "The Linux jobs provision the locales the locale-ordering tests need, so an ordering difference is real there."
-      - "tools/debug-comparison.R starts two fresh R processes on the installed package with LEDGR_INTERNAL_DEBUG=0 and 1 set before load, checks that each process runs in the mode it was given, runs the same deterministic workload in both and compares fills, ledger, equity, final positions, and the class and message of each production refusal; any difference exits non-zero. Its workload is the pin-fixture scenarios of the moved fixtures; LDG-3302 adds the pilot's refusal cases. It runs as one CI step on Linux and Windows. It is shown once to fail on a seeded difference (one arm given a different input), recorded in the evidence and not kept as a test."
+      - "Linux and Windows runs exercise locale ordering, paths, locks and resource cleanup. Provision/select supported locales on each platform and show an actual ordering difference against C while the required identity bytes/roots remain equal. Failure to obtain the differing order in these equipped CI jobs is a failure, not a platform skip. Keep standard logs; the minimal-dependency job adds no copied-library manifest."
       - "The branch's push run is green (with the maintainer's yes to push), and the full tier is dispatched once after the push run has registered and is green."
     evidence: []
   - id: "LDG-3302"
@@ -10996,10 +11023,10 @@ tickets:
     acceptance:
       - "Before writing, the evidence holds the three mined lists (Cut 30 decision 5), mined from dev/old-tests/tests/testthat/test-config-construction.R, test-fold-accounting.R and test-json-durable-bytes.R, their helpers and tickets, with the named regressions and ticket-sourced claims of these topics kept or rejected with a reason."
       - "test-config-construction.R covers at least the next-open default, omitted-universe expansion and that construction writes no run row. test-fold-accounting.R covers cost-order arithmetic, FIFO fees, fractional closes, overflow and refusal precedence, restart, no lookahead, distinct instrument opens with their resulting fills and fees (replacing the old next-bar probe) and one numeric comparison with a moved pin fixture. test-json-durable-bytes.R keeps literal byte expectations and the locale checks."
-      - "The pilot's refusal cases join the debug comparison's workload."
+      - "tools/debug-comparison.R starts separate installed-package processes with LEDGR_INTERNAL_DEBUG=0 and 1 before load and verifies both observed modes. It directly compares the pilot's deterministic pin-run economic outputs and production refusal classes/messages; any difference exits non-zero. It compares fills, ledger, equity and final positions where the scenario supplies them. Run it as one CI step on Linux and Windows. Demonstrate once that a seeded difference in an economic output or production refusal fails the comparison, record the result, then remove the demonstration. Empty workloads or two independently green runs are not evidence of parity."
       - "The faults whose run-2 detectors were in the three old files (dev/test_cut/evidence/ldg3298/run2/block_by_fault.csv) run against the pilot files with dev/test_cut/fault_run.R under their registered conditions; each miss is explained."
       - "The record for the maintainer: the files, any helpers, the moved fixtures with their provenance, the mined lists, the clean results with debug off and on, the fault results, the debug comparison, CI on Linux and Windows, the local elapsed time and the old and new line counts including helpers."
-      - "After the Codex Type 1 review, the maintainer reads the record and decides continue, adjust (then rereads) or stop; the decision is recorded here. Only continue starts workstream 55."
+      - "After the independent Type 1 review, the maintainer reads the complete pilot record and decides continue, adjust or stop, recording the decision here. Continue requires preserved useful cases and understandable setup/assertions; the read explicitly considers duplication, omissions, helper growth, elapsed cost and old/new lines including helpers. Adjust is followed by a reread; needing another framework or excessive cost stops expansion for the maintainer's decision. No advance size, time or coverage limit is introduced. Only the recorded continue decision authorizes workstream 55."
     evidence: []
   - id: "LDG-3303"
     title: "Topics: the fold core"
@@ -11013,13 +11040,15 @@ tickets:
       Path; Fold Core And Output Handlers; Typed Fold Carrier; Snapshot
       Trust Boundary; Cost Resolution And Accounting Events; Compiled
       Accounting Dispatch; Decision And Fill Contexts; Fill And Lot
-      Validity. Extends test-fold-accounting.R rather than repeating it.
+      Validity. This ticket owns completion of the fold-accounting topic
+      begun by the pilot; extend that file for the remaining clauses,
+      without a second accounting file or repeated pilot cases.
     acceptance:
       - "For each topic, the mined list (Cut 30 decision 5) is in the evidence before its file is written."
       - "Each topic file follows tests/README.md and the pilot's accepted form; every mined entry is tested or rejected with a reason; every rule group of the bundle is covered or named with the reason it has no test."
       - "Fixtures move as data under Cut 30 decision 4; any helper only builds data, reads fixtures or manages resources."
-      - "The faults whose run-2 detectors were in the old files mined for the bundle run against the new files; each miss is explained (the campaign in LDG-3310 decides acceptance)."
-      - "The bundle's files pass with debug off and on, and the cross-review's findings are settled before the bundle merges into cut30-rebuild."
+      - "When a bundle adds a pin-fixture run, add that run to tools/debug-comparison.R using fresh setup under the same test rules; do not source archived tests or transfer a reference engine. The final comparison includes the pin-fixture runs and the pilot's production refusals. The LDG-3311 close reruns that completed workload on Linux and Windows; the pilot's earlier result does not discharge later additions."
+      - "The bundle passes with debug off and on. Before merge, its cross-review reads the new code against the contract, mined behaviours and accepted pilot, checks for copied archived bodies and unnecessary repeated setup/scenarios, and checks helpers for a reference engine, cache/invalidation scheme, custom record format, general observer or renamed control plane. Resolve consequential duplication and all findings before merge. The WS55 close review checks these same issues across the merged bundle boundaries using the existing files, helpers and line records; it adds no inventory, checker, framework or numerical gate."
     evidence: []
   - id: "LDG-3304"
     title: "Topics: the rest of execution, and sweep promotion"
@@ -11060,7 +11089,7 @@ tickets:
     effort: "L"
     dependencies: ["LDG-3302"]
     scope: >-
-      Codex bundle. Availability Contract: all ten groups.
+      Codex bundle. Availability Contract: all nine rule groups.
     acceptance:
       - "LDG-3303's acceptance list applies to this bundle's rule groups."
     evidence: []
@@ -11086,9 +11115,16 @@ tickets:
     effort: "L"
     dependencies: ["LDG-3302"]
     scope: >-
-      Codex bundle. Result Contract: all eleven groups. Public Naming
-      Contract: all three groups, tested through the exported names and
-      their behaviour, not by parsing source.
+      Codex bundle. Result Contract: all ten rule groups. Public Naming
+      Contract: all three groups, tested through exported names and their
+      behaviour, not by parsing source. Verification Contract: Diagnostic
+      Input Gates (contract-verification-diagnostic-inputs), including
+      incomplete/failed-candidate refusal and equality of mixed-sweep
+      diagnostics to the completed-only sweep. Mine the relevant result and
+      promotion tests, including test-result-validation-diagnostics.R,
+      test-result-fills-and-sweep-restoration.R and
+      test-promotion-selection-status.R; this ticket owns the Verification
+      diagnostic-input group.
     acceptance:
       - "LDG-3303's acceptance list applies to this bundle's rule groups."
     evidence: []
@@ -11100,12 +11136,20 @@ tickets:
     effort: "L"
     dependencies: ["LDG-3302"]
     scope: >-
-      Codex bundle. Persistence Contract: all ten groups. Documentation
-      Contract: the text pins its groups require (for example
-      contract-documentation-terminal-disclosure), nothing else.
-      Verification Contract: the eight terminal cases, one test each, and
-      the runtime store, version, fingerprint and staged-worker refusals;
-      no source census (maintainer decision 2).
+      Codex bundle. Persistence Contract: all nine groups. Documentation
+      Contract: all five groups; retain the explicitly required
+      documentation/runtime checks, including the authored context table
+      against real bar-native and declared-session callbacks, and required
+      executed examples. Keep only the text pins the contract requires,
+      including contract-documentation-terminal-disclosure. Verification
+      Contract: Release Gates, Terminal And Snapshot Gates, and Store And
+      Codebase Gates. Release-gate obligations are discharged through the
+      CI/check/coverage evidence and LDG-3311 wording, not new test-governance
+      tests. Retain the eight terminal cases and runtime store, version,
+      fingerprint and staged-worker refusals; no source census. Diagnostic
+      Input Gates belongs to LDG-3308. Mine cross-topic archived files and
+      helpers where needed; old filenames do not define the contract
+      partition.
     acceptance:
       - "LDG-3303's acceptance list applies to this bundle's rule groups."
     evidence: []
@@ -11120,12 +11164,12 @@ tickets:
       Synthesis Section 7: one campaign on the complete new suite, and
       every rule group read once.
     acceptance:
-      - "The complete new suite passes clean under every registered condition (debug mode and publication bound) before any fault runs."
-      - "Every registered product fault (123) runs once on the complete new suite under its registered debug mode and bound, one fresh R process per fault and condition, with the registered controls, using dev/test_cut/'s tools against the installed current product. A detection is an installed, exercised mutation with a relevant assertion failure or expected refusal; injection errors and unrelated crashes do not count. Worker evidence is reported separately (workers load the unmutated build)."
+      - "Plan the campaign against the installed frozen product and the complete current tests/testthat file list, not the old trace or old filenames. Adapt the existing planner's file selection only as needed so every clean condition and every fault/control job selects that complete list; keep the existing runner, clean checker, controls and summary, with no second campaign framework. Set NOT_CRAN=true and the registered LEDGR_INTERNAL_DEBUG value before each process loads the package. Record the actual commands and file selection in campaign evidence. The five clean conditions d0/b1, d0/b8, d0/b65536, d1/b1 and d1/b65536 pass before any mutation job starts. Any retained non-default-bound exclusion must have the same specific semantic reason as the run-2 exclusion, translated to the new file/title and recorded; no default-bound failure is excused and excluded failures earn no detection credit."
+      - "Execute the registered mutation/debug/bound combinations, preserving every bound in each registration: currently 118 distinct product mutations, 123 product condition jobs, plus four control jobs (127 mutation/control jobs), each in a fresh R process. Reconcile this with the run-2 conditions rather than treating 123 as a distinct-mutation count. A detection requires an installed, exercised mutation and a relevant assertion failure or expected refusal; injection errors, unrelated crashes and unqualified clean failures earn no credit. Inspect error-sensitive/weak-only results for the fault's own symptom as in run 2. Preserve the three detected unrelated controls and the unreached control as controls. Workers load the unmutated build; report their evidence separately. The existing miss-correction, targeted confirmation and genuinely-obsolete retirement requirements still apply to every required product condition job."
       - "Every miss is explained and corrected before acceptance; a corrected miss is confirmed by rerunning that fault, and the clean runs of any changed test file, under the same conditions, with no full rerun. A fault retires only as genuinely obsolete with the maintainer's accepted reason, never for a moved source anchor."
       - "The five faults named in Cut 30 measured input (d) are detected by ordinary tests (no skip_on_cran())."
       - "Every contract rule group (82) is read once with its consequential clauses and interactions; the gaps found and their decisions are recorded in the evidence; header counts confer nothing."
-      - "The mined lists together keep or reject each of the 7 named regressions and 116 ticket-sourced claims."
+      - "The topic evidence finishes the seven named-regression and 116 ticket-sourced-entry triage and accounts for the behaviours of all 66 archived heavy_protocol blocks under decision 5. No useful behaviour is silently dropped, no rejection relies only on inconvenience, and no separate registry or assertion inventory was created."
     evidence: []
   - id: "LDG-3311"
     title: "Contract wording, removal and close"
