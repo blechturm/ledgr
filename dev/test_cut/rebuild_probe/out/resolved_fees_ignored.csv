@@ -1,0 +1,2 @@
+"fault","file","title","status","reached","setup_reached","kinds","message"
+"resolved_fees_ignored","test-probe.R","a fixed fee is charged once on the next-open fill","fail",TRUE,FALSE,"assertion","Expected `fills$fee` to equal 1. Differences:   `actual`: 0.0 `expected`: 1.0  | Expected `equity$equity[nrow(equity)]` to equal `889 + 10 * 13.5`. Differences:   `actual`: 1025.0 `expected`: 1024.0 "
