@@ -36,6 +36,9 @@ whole suite in every job; there are no profiles, lanes or file selections.
 - **Readable together.** Setup and expectations sit next to each other. Use
   small inputs and expectations from independent arithmetic or frozen data;
   never compute an expectation with the code under test.
+- **Run nothing outside `test_that()`.** Definitions only at file level: a run
+  started there that fails aborts the file instead of failing a test, and the
+  failure is then attributed to no test.
 - **Helpers stay small.** A helper builds data, reads a fixture or manages a
   temporary resource. No reference engine, cache scheme, custom record format
   or general observer. Close connections, handles and workers on error too;

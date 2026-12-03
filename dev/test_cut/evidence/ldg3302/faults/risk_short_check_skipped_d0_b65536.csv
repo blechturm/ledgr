@@ -20,7 +20,7 @@
 "risk_short_check_skipped","test-fold-accounting.R","an earlier fill's non-finite cash delta refuses before a later fill's lot overflow","pass",TRUE,FALSE,"",""
 "risk_short_check_skipped","test-fold-accounting.R","a fill whose lot accounting overflows refuses as invalid fill input before any later delta check","pass",TRUE,FALSE,"",""
 "risk_short_check_skipped","test-fold-accounting.R","an opening liquidation's fill keeps its gross P&L while equity realizes it net of the fee","pass",TRUE,FALSE,"",""
-"risk_short_check_skipped","test-fold-accounting.R","a target through zero from an opening long refuses as short exposure","fail",TRUE,FALSE,"assertion","Expected `ledgr::ledgr_run(exp, run_id = ""opening-flip"")` to throw a error with class <ledgr_short_exposure_unsupported>."
+"risk_short_check_skipped","test-fold-accounting.R","a target through zero from an opening long refuses as short exposure","fail",TRUE,FALSE,"assertion","Expected `refused` to be an S3 object. Actual OO type: none."
 "risk_short_check_skipped","test-fold-accounting.R","a rerun after a failed attempt starts at pulse one and realizes the opening basis once","pass",TRUE,FALSE,"",""
 "risk_short_check_skipped","test-json-durable-bytes.R","canonical JSON writes the contracted literal bytes","pass",FALSE,FALSE,"",""
 "risk_short_check_skipped","test-json-durable-bytes.R","keys sort by radix order whatever the collation locale","pass",FALSE,FALSE,"",""

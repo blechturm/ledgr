@@ -9,10 +9,6 @@
 # and fixtures/accounting/ (the old engine at 7f65733f; PROVENANCE.md there),
 # and hand arithmetic written beside each assertion.
 
-# The pin's gate workload s2_sizing_combo (helper-workloads.R), run once for
-# the tests below that read it.
-costed <- costed_run()
-
 # Compares a result table with a frozen one, column by column: numbers and
 # instants exactly as numbers, everything else as text.
 expect_frozen <- function(got, frozen, label) {
@@ -33,7 +29,7 @@ expect_frozen <- function(got, frozen, label) {
 }
 
 test_that("a costed run publishes the fills, ledger and equity the pin recorded", {
-  run <- costed
+  run <- costed_run()
   fills <- run$fills[order(run$fills$event_seq, run$fills$action, method = "radix"), ]
   ledger <- run$ledger[order(run$ledger$event_seq), ]
   equity <- run$equity[order(run$equity$ts_utc), ]
@@ -57,7 +53,7 @@ test_that("a costed run publishes the fills, ledger and equity the pin recorded"
 })
 
 test_that("a decision on the final pulse is recorded and executes nothing", {
-  run <- costed
+  run <- costed_run()
   last <- max(run$equity$ts_utc)
   final <- run$diagnostics[run$diagnostics$decision_ts_utc == last & run$diagnostics$stage == "execution", ]
   # Pulse 30 is a rebalance pulse (30 %% 3 == 0): A, B and C are decided.
@@ -69,7 +65,7 @@ test_that("a decision on the final pulse is recorded and executes nothing", {
 
 test_that("halving every price after a cutoff changes nothing up to it", {
   cutoff <- as.POSIXct("2021-01-20", tz = "UTC")
-  run <- costed
+  run <- costed_run()
   halved <- costed_run(scale_after = cutoff)
   upto <- function(x, col) {
     x <- x[x[[col]] <= cutoff, , drop = FALSE]
