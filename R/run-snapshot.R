@@ -104,27 +104,3 @@ ledgr_run_snapshot_guard <- function(con,
 
   list(snapshot_hash = stored_snapshot_hash)
 }
-
-ledgr_run_snapshot_calendar <- function(con,
-                                        instrument_ids,
-                                        start_ts_utc,
-                                        end_ts_utc) {
-  pulses <- ledgr_pulse_timestamps(
-    con,
-    instrument_ids,
-    start_ts_utc,
-    end_ts_utc
-  )
-  pulses_posix <- as.POSIXct(pulses, tz = "UTC")
-  pulses_iso <- format(
-    pulses_posix,
-    "%Y-%m-%dT%H:%M:%SZ",
-    tz = "UTC"
-  )
-
-  list(
-    pulses = pulses,
-    pulses_posix = pulses_posix,
-    pulses_iso = pulses_iso
-  )
-}

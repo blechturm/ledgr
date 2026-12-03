@@ -1,0 +1,2 @@
+"profile","mode","elapsed_seconds","expected_blocks","executed_blocks","skipped_blocks","failed_blocks","r_version","testthat_version","power_plan","process_affinity"
+"fast","ordinary",625.811,647,647,0,0,"4.6.2","3.3.2",NA,NA

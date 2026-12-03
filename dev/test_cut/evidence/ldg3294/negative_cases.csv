@@ -1,0 +1,23 @@
+"case","expected","exit","pass"
+"dispose: well-formed table","accept",0,TRUE
+"dispose: override deletes a fault's last detector","refuse",1,TRUE
+"dispose: merge into a missing block","refuse",1,TRUE
+"dispose: merge cycle A->B, B->A","refuse",1,TRUE
+"claims: merge into a missing block","refuse",1,TRUE
+"summary: well-formed run credits its detectors","accept",0,TRUE
+"summary: an aborted run credits no detector","accept",0,TRUE
+"summary: a missing expected block is harness","accept",0,TRUE
+"summary: a clean run that did not run ok refuses","refuse",1,TRUE
+"combine: a missing supplemental record refuses","refuse",1,TRUE
+"summary: a clean record shorter than its metadata refuses","refuse",1,TRUE
+"combine: supplemental metadata without its raw records refuses","refuse",1,TRUE
+"claims: an undecided (conflict) row refuses","refuse",1,TRUE
+"check_clean: a listed bound-8 failure passes","accept",0,TRUE
+"check_clean: the same block failing at the default bound refuses","refuse",1,TRUE
+"summary: a fault record of another condition credits no detector","accept",0,TRUE
+"summary: a clean reference of another condition refuses","refuse",1,TRUE
+"combine + summary: two valid portions are joined and credited","accept",0,TRUE
+"combine: a portion of another condition refuses","refuse",1,TRUE
+"driver: a supplemental run is combined with the earlier run, then summarised","accept",0,TRUE
+"driver: a supplemental plan without the earlier run refuses","refuse",1,TRUE
+"fault_run: file setup reach is kept for every later block","accept",0,TRUE

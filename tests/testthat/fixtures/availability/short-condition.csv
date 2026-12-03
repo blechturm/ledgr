@@ -1,0 +1,2 @@
+"class","message","reason","instrument_ids"
+"ledgr_short_exposure_unsupported/ledgr_invalid_strategy_result/rlang_error/error/condition","Availability-aware execution cannot open or enlarge short exposure: CCC.","short_exposure_unsupported","CCC"

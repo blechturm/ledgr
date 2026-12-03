@@ -1,0 +1,5 @@
+"run","what","elapsed_seconds","blocks","failed","power_plan","process_affinity","r_version","ledgr_lib","debug"
+"fast1","fast",93.45,368,0,"High performance","0xFFFF","4.6.1","C:/Users/maxth/ledgr-wt/close29/lib","0"
+"fast2","fast",91.82,368,0,"High performance","0xFFFF","4.6.1","C:/Users/maxth/ledgr-wt/close29/lib","0"
+"fast3","fast",90.69,368,0,"High performance","0xFFFF","4.6.1","C:/Users/maxth/ledgr-wt/close29/lib","0"
+"full","full",1391.68,821,0,"High performance","0xFFFF","4.6.1","C:/Users/maxth/ledgr-wt/close29/lib","0"

@@ -1,0 +1,2 @@
+"candidate_id","candidate_row","status","stop_reason","final_equity","total_return","annualized_return","volatility","sharpe_ratio","max_drawdown","n_trades","win_rate","avg_trade","time_in_market","execution_seed","error_class","error_msg"
+"a","1","DONE",NA,"10008.300000000001","0.00083000000000010843","0.023502287130142685","0.0069068802783291399","3.3665905577199622","-0.00083948371751374484","7","0.5714285714285714","0.77857142857142492","0.90000000000000002","638622155",NA,NA

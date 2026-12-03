@@ -1,0 +1,55 @@
+"id","class","message"
+"unsupported_accounting_model","ledgr_unsupported_accounting_model/ledgr_invalid_execution_spec/ledgr_invalid_fold_execution/rlang_error/error/condition","`compiled_accounting_model` must be NULL or one of: 'spot_fifo'. Got 'futures_margin'. Future accounting models require a separate RFC with their own parity gates; the spot-FIFO kernel must not be extended."
+"run_id_empty","ledgr_invalid_args/rlang_error/error/condition","`run_id` must be NULL or a non-empty character scalar."
+"params_not_list","ledgr_invalid_args/rlang_error/error/condition","`params` must be a list. Use `params = list()` when the strategy has no parameters."
+"snapshot_tampered","LEDGR_SNAPSHOT_CORRUPTED/rlang_error/error/condition","LEDGR_SNAPSHOT_CORRUPTED: stored snapshot_hash does not match recomputed hash."
+"retired_execution_mode_experiment_value","none",NA
+"retired_execution_mode_experiment_null","ledgr_invalid_experiment/rlang_error/error/condition","`execution_mode` must be a non-empty character scalar."
+"retired_execution_mode_run_value","none",NA
+"retired_execution_mode_run_null","none",NA
+"retired_execution_mode_sweep_value","none",NA
+"retired_execution_mode_sweep_null","none",NA
+"retired_execution_mode_walk_forward_argument_value","ledgr_invalid_args/rlang_error/error/condition","`...` is reserved for future walk-forward options."
+"retired_execution_mode_walk_forward_argument_null","ledgr_invalid_args/rlang_error/error/condition","`...` is reserved for future walk-forward options."
+"retired_execution_mode_walk_forward_control_value","none",NA
+"retired_execution_mode_walk_forward_control_null","none",NA
+"retired_event_mode_experiment_value","simpleError/error/condition","unused argument (event_mode = ""buffered"")"
+"retired_event_mode_experiment_null","simpleError/error/condition","unused argument (event_mode = NULL)"
+"retired_event_mode_run_value","none",NA
+"retired_event_mode_run_null","none",NA
+"retired_event_mode_sweep_value","none",NA
+"retired_event_mode_sweep_null","none",NA
+"retired_event_mode_walk_forward_argument_value","ledgr_invalid_args/rlang_error/error/condition","`...` is reserved for future walk-forward options."
+"retired_event_mode_walk_forward_argument_null","ledgr_invalid_args/rlang_error/error/condition","`...` is reserved for future walk-forward options."
+"retired_event_mode_walk_forward_control_value","none",NA
+"retired_event_mode_walk_forward_control_null","none",NA
+"retired_db_live_experiment_value","simpleError/error/condition","unused argument (db_live = TRUE)"
+"retired_db_live_experiment_null","simpleError/error/condition","unused argument (db_live = NULL)"
+"retired_db_live_run_value","none",NA
+"retired_db_live_run_null","none",NA
+"retired_db_live_sweep_value","none",NA
+"retired_db_live_sweep_null","none",NA
+"retired_db_live_walk_forward_argument_value","ledgr_invalid_args/rlang_error/error/condition","`...` is reserved for future walk-forward options."
+"retired_db_live_walk_forward_argument_null","ledgr_invalid_args/rlang_error/error/condition","`...` is reserved for future walk-forward options."
+"retired_db_live_walk_forward_control_value","none",NA
+"retired_db_live_walk_forward_control_null","none",NA
+"retired_checkpoint_every_experiment_value","simpleError/error/condition","unused argument (checkpoint_every = 10000)"
+"retired_checkpoint_every_experiment_null","simpleError/error/condition","unused argument (checkpoint_every = NULL)"
+"retired_checkpoint_every_run_value","none",NA
+"retired_checkpoint_every_run_null","none",NA
+"retired_checkpoint_every_sweep_value","none",NA
+"retired_checkpoint_every_sweep_null","none",NA
+"retired_checkpoint_every_walk_forward_argument_value","ledgr_invalid_args/rlang_error/error/condition","`...` is reserved for future walk-forward options."
+"retired_checkpoint_every_walk_forward_argument_null","ledgr_invalid_args/rlang_error/error/condition","`...` is reserved for future walk-forward options."
+"retired_checkpoint_every_walk_forward_control_value","none",NA
+"retired_checkpoint_every_walk_forward_control_null","none",NA
+"retired_telemetry_stride_experiment_value","simpleError/error/condition","unused argument (telemetry_stride = 1)"
+"retired_telemetry_stride_experiment_null","simpleError/error/condition","unused argument (telemetry_stride = NULL)"
+"retired_telemetry_stride_run_value","none",NA
+"retired_telemetry_stride_run_null","none",NA
+"retired_telemetry_stride_sweep_value","none",NA
+"retired_telemetry_stride_sweep_null","none",NA
+"retired_telemetry_stride_walk_forward_argument_value","ledgr_invalid_args/rlang_error/error/condition","`...` is reserved for future walk-forward options."
+"retired_telemetry_stride_walk_forward_argument_null","ledgr_invalid_args/rlang_error/error/condition","`...` is reserved for future walk-forward options."
+"retired_telemetry_stride_walk_forward_control_value","none",NA
+"retired_telemetry_stride_walk_forward_control_null","none",NA

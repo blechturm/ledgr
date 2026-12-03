@@ -56,6 +56,11 @@ Run, sweep and walk-forward results are unchanged except as listed below.
 
 ## Other changes
 
+- The test suite is rebuilt around one file per contract topic, with
+  reference values recorded from the previous engine: 84 test files instead
+  of 236, and about 61,000 lines instead of 92,000. It still catches every
+  registered product fault the old suite caught. Package behaviour is
+  unchanged.
 - An indicator's `series_fn`, and a TTR-backed indicator, may now return `NA`
   after warmup where the indicator is undefined, as the scalar `fn` already
   could: the strategy reads `NA` and the history evidence reports

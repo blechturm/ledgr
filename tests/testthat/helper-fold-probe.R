@@ -89,14 +89,36 @@ ledgr_test_probe_strip <- function(x) {
     return(x)
   }
   if (!is.call(x)) return(x)
+  # Under covr every traced statement is `if (TRUE) { .Call(covr:::covr_count,
+  # key); statement }`; the probe reads the statement itself, so its anchors
+  # and closure assignments are found as in the uninstrumented body (the probed
+  # copy then runs uncounted).
+  if (ledgr_test_probe_is_covr_trace(x)) return(ledgr_test_probe_strip(x[[3L]][[3L]]))
   # A parsed function expression keeps a fourth element (its srcref, else
   # NULL); it stays, set to NULL, as rlang's trace code expects it.
   if (identical(x[[1L]], as.name("function")) && length(x) >= 4L) x[4L] <- list(NULL)
   attributes(x) <- NULL
   for (k in seq_along(x)) {
-    if (!ledgr_test_probe_missing(x, k) && !is.null(x[[k]])) x[[k]] <- ledgr_test_probe_strip(x[[k]])
+    # x[k] <- list(.) keeps an element that strips to NULL (an unwrapped
+    # covr-traced NULL statement) instead of deleting it.
+    if (!ledgr_test_probe_missing(x, k) && !is.null(x[[k]])) x[k] <- list(ledgr_test_probe_strip(x[[k]]))
+  }
+  # covr 4.1 braces the traced true branch of an if with an else, so
+  # `if (c) a else b` and `if (c) { a } else b` read alike there. Anchors and
+  # bodies both pass through here, so a one-statement braced true branch is
+  # read as its statement on both sides (the same evaluation).
+  if (identical(x[[1L]], as.name("if")) && length(x) == 4L && is.call(x[[3L]]) &&
+      identical(x[[3L]][[1L]], as.name("{")) && length(x[[3L]]) == 2L) {
+    x[3L] <- list(x[[3L]][[2L]])
   }
   x
+}
+
+ledgr_test_probe_is_covr_trace <- function(x) {
+  is.call(x) && identical(x[[1L]], as.name("if")) && length(x) == 3L && isTRUE(x[[2L]]) &&
+    is.call(x[[3L]]) && identical(x[[3L]][[1L]], as.name("{")) && length(x[[3L]]) == 3L &&
+    is.call(x[[3L]][[2L]]) && identical(x[[3L]][[2L]][[1L]], as.name(".Call")) &&
+    identical(x[[3L]][[2L]][[2L]], quote(covr:::covr_count))
 }
 
 ledgr_test_probe_block <- function(stmts) as.call(c(list(as.name("{")), stmts))

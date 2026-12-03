@@ -1,0 +1,2 @@
+"error_class","error_msg"
+"ledgr_strategy_error","Strategy error at ts_utc=2020-01-01T16:00:00Z for run_id=a. Instruments: A. Available feature IDs: <none>. Original error: lean witness: first strategy reached after the appends\nCaused by error in `fn()`:\n! lean witness: first strategy reached after the appends"

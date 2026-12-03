@@ -1,0 +1,25 @@
+build: C:/Users/maxth/ledgr-wt/cut29-lib; helper: C:/Users/maxth/ledgr-wt/cut29-tests/tests/testthat/helper-shared-fixtures.R 
+1. the master is write-protected: TRUE 
+2. a copy is writable: TRUE 
+3. fresh-path tamper (a never-used copy, tampered before any use): refused: LEDGR_SNAPSHOT_CORRUPTED 
+4. a copy run once: ran 
+   deleted when its frame exited: TRUE 
+5. the counterexample: the master copied again to that used path, tampered, run: ran (not rehashed) 
+6. the helper refuses that path: Fixture path C:/Users/maxth/AppData/Local/Temp/RtmpiKeFMW/ledgr-fixtures-128504/three_daily-1f5f868a12820.duckdb was used before. 
+7. failure cleanup: the run failed (Strategy error at ts_utc=2021-01-04T00:00:00Z for run_id=s2-); its copy three_daily-1f5f84442215c.duckdb exists afterwards: FALSE 
+8. a two-worker sweep on a helper copy (windows): candidates DONE, DONE; the copy is deleted afterwards: TRUE 
+9. a child process built a master in ledgr-fixtures-137808 and exited; the directory is gone: TRUE 
+10. first request: ran afresh TRUE 
+10. the same scenario again (reused, so FALSE): ran afresh FALSE 
+10. seed 11 -> 12: ran afresh TRUE 
+10. debug mode changed: ran afresh TRUE 
+10. a ledgr function rebound, as a fault binds one: ran afresh TRUE 
+10. the function restored: ran afresh TRUE 
+11. the fixture's bars changed: a new master was built: TRUE 
+12. write protection fails: Fixture probe could not be write-protected.; a probe master published: FALSE; a copy issued: FALSE 
+13. costed_run after 11 changed its fixture's bars (runs afresh, so TRUE): ran afresh TRUE 
+    the self-contained costed_run again (reused, so FALSE): ran afresh FALSE 
+    captured qty 2 (re-review 1): Reference scenario costed_run is not self-contained (it uses qty); run it with ledgr_test_scenario_run().; a reference path issued: FALSE; uncached run's first qty 2 
+    an environment inside a captured list, qty 3 (re-review 2): Reference scenario costed_run is not self-contained (it uses config); run it with ledgr_test_scenario_run().; a reference path issued: FALSE; uncached run's first qty 3 
+    qty 4 four closures deep (re-review 2): Reference scenario costed_run is not self-contained (it uses read_qty); run it with ledgr_test_scenario_run().; a reference path issued: FALSE; uncached run's first qty 4 
+    the self-contained costed_run restored (reused, so FALSE): ran afresh FALSE 

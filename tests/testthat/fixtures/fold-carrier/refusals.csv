@@ -1,0 +1,4 @@
+"id","class","message"
+"dead_live_slot","ledgr_lot_state_invariant/ledgr_invalid_state/rlang_error/error/condition","Invalid typed lot book at fold entry: live lots must be finite and dead slots NA."
+"flat_net_nonzero","ledgr_lot_state_invariant/ledgr_invalid_state/rlang_error/error/condition","Invalid typed lot book at fold entry: a cached net position is not derived from its live lots."
+"held_off_axis","ledgr_lot_state_invariant/ledgr_invalid_state/rlang_error/error/condition","A lot book does not fit the run's instrument axis."

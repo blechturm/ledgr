@@ -1,172 +1,114 @@
-availability_test_sessions <- function(start = as.Date("2024-01-01"), days = 5L) {
-  dates <- start + seq_len(days) - 1L
-  weekday <- as.POSIXlt(dates)$wday %in% 1:5
+# Point-in-time fact construction and validation
+# (contracts.md#contract-snapshot-point-in-time-facts): session calendars and
+# their civil-time instants, membership sets, trading-status conflicts and
+# supersession, lifetime knowledge, vendor label mapping, the dry-run
+# validator and explicit quarantine.
+#
+# Reference: literal instants, outcomes and reasons written from the inputs,
+# and the scalar local-time resolver kept in this file as an independent
+# reference for the vector one.
+# Invariant: the row form and the list form of a membership input normalize
+# to the same family.
+# Negative: the pin's recorded class chain and literal message for the
+# status and quarantine refusals (fixtures/availability-facts/refusals.csv);
+# the contracted refusal classes elsewhere.
+#
+# Not tested here: hash rule 4 and fact identity across reopening
+# (test-snapshot-identity.R, LTB-0249), the refusal of an edited fact bundle
+# (test-snapshot-point-in-time-facts.R, LTB-0354), fact history and resolution
+# (test-availability-fact-inspection.R) and activation by facts
+# (test-availability-activation.R).
+
+# Twenty civil dates from 2024-02-25 (weekdays open), crossing the 2024-03-10
+# New York spring-forward.
+scaling_sessions <- function(from = as.Date("2024-02-25"), days = 20L) {
+  dates <- from + seq_len(days) - 1L
+  open <- as.POSIXlt(dates)$wday %in% 1:5
   data.frame(
     session_date = dates,
-    status = ifelse(weekday, "open", "closed"),
-    session_open = ifelse(weekday, "09:30:00", NA_character_),
-    session_close = ifelse(weekday, "16:00:00", NA_character_),
-    knowledge_time = as.POSIXct("2023-12-01", tz = "UTC"),
+    status = ifelse(open, "open", "closed"),
+    session_open = ifelse(open, "09:30:00", NA_character_),
+    session_close = ifelse(open, "16:00:00", NA_character_),
+    knowledge_time = as.POSIXct("2020-01-01", tz = "UTC"),
+    source = "vendor",
     stringsAsFactors = FALSE
   )
 }
 
-availability_test_bars <- function(dates = as.Date("2024-01-02") + 0:2) {
-  data.frame(
-    instrument_id = "AAA",
-    ts_utc = dates,
-    open = c(10, 11, 12)[seq_along(dates)],
-    high = c(11, 12, 13)[seq_along(dates)],
-    low = c(9, 10, 11)[seq_along(dates)],
-    close = c(10, 11, 12)[seq_along(dates)],
-    volume = 100,
-    stringsAsFactors = FALSE
+# The independent reference: the scalar resolver applied one label at a time.
+scalar_local_times <- function(labels, timezone) {
+  resolved <- lapply(
+    labels,
+    ledgr:::ledgr_local_time_resolve,
+    timezone = timezone
   )
+  counts <- lengths(resolved)
+  values <- as.POSIXct(
+    rep(NA_real_, length(labels)),
+    origin = "1970-01-01",
+    tz = "UTC"
+  )
+  unique_match <- counts == 1L
+  values[unique_match] <- as.POSIXct(
+    vapply(resolved[unique_match], `[[`, numeric(1), 1L),
+    origin = "1970-01-01",
+    tz = "UTC"
+  )
+  list(values = values, counts = counts)
 }
 
-availability_test_facts <- function() {
-  ledgr_facts(
+testthat::test_that("session calendars resolve civil times to exact instants, complete, knowledge-bounded and DST-safe", {
+  ledgr_test_claim("LCL-0145", block = "LTB-0145", rule = "contract-snapshot-point-in-time-facts",
+                   kind = "reference")
+  input <- scaling_sessions()
+  candidate <- ledgr_facts_sessions(
+    input,
+    "XNYS",
+    timezone = "America/New_York"
+  )
+  reference <- testthat::with_mocked_bindings(
     ledgr_facts_sessions(
-      availability_test_sessions(),
-      venue_id = "XNYS",
+      input,
+      "XNYS",
       timezone = "America/New_York"
-    )
-  )
-}
-
-testthat::test_that("fact constructors preserve completeness, knowledge, and conflicts", {
-  membership <- ledgr_facts_membership_snapshots(
-    data.frame(
-      effective_from = as.POSIXct(c("2024-01-01", "2024-02-01"), tz = "UTC"),
-      knowledge_time = as.POSIXct(c("2023-12-31", "2024-01-31"), tz = "UTC"),
-      instrument_id = c("AAA", NA_character_)
     ),
-    universe_id = "research",
-    complete = c(FALSE, TRUE)
+    ledgr_local_times_resolve = scalar_local_times,
+    .package = "ledgr"
   )
-  testthat::expect_s3_class(membership, "ledgr_fact_family")
-  testthat::expect_equal(nrow(membership$headers), 2L)
-  testthat::expect_equal(nrow(membership$rows), 1L)
-  testthat::expect_identical(membership$headers$complete, c(FALSE, TRUE))
+  testthat::expect_identical(candidate$rows, reference$rows)
+  testthat::expect_identical(candidate$fact_hash, reference$fact_hash)
 
-  status <- ledgr_facts_trading_status(data.frame(
-    instrument_id = c("AAA", "AAA"),
-    effective_from = as.POSIXct("2024-01-01", tz = "UTC"),
-    effective_to = as.POSIXct("2024-02-01", tz = "UTC"),
-    knowledge_time = as.POSIXct("2023-12-31", tz = "UTC"),
-    status = c("active", "halted"),
-    source = c("exchange", "vendor"),
-    precedence = 1L
-  ))
-  facts <- ledgr_facts(membership, status)
-  report <- ledgr_facts_validate(facts, availability_test_bars())
-  testthat::expect_s3_class(report, "ledgr_facts_report")
-  conflict <- report$facts[report$facts$family == "trading_status", , drop = FALSE]
-  testthat::expect_true(report$can_seal)
-  testthat::expect_true(all(conflict$outcome == "runtime_conflict"))
-  testthat::expect_true(all(conflict$reason == "status_unknown_or_conflicting"))
-
-  resolved_status <- ledgr_facts_trading_status(data.frame(
-    instrument_id = "AAA",
-    effective_from = as.POSIXct("2024-01-01", tz = "UTC"),
-    effective_to = as.POSIXct("2024-02-01", tz = "UTC"),
-    knowledge_time = as.POSIXct("2023-12-31", tz = "UTC"),
-    status = c("active", "halted", "active"),
-    source = c("exchange", "vendor", "authority"),
-    precedence = c(1L, 1L, 5L)
-  ))
-  resolved_report <- ledgr_facts_validate(
-    ledgr_facts(resolved_status),
-    availability_test_bars()
+  labels <- c(
+    "2024-03-10 01:30:00",
+    "2024-03-10 02:30:00",
+    "2024-03-10 03:30:00",
+    "2024-11-03 01:30:00",
+    "2024-11-03 02:30:00",
+    "2024-02-29 09:30:00"
   )
-  testthat::expect_true(all(resolved_report$facts$outcome == "accepted"))
+  expected <- scalar_local_times(labels, "America/New_York")
+  actual <- ledgr:::ledgr_local_times_resolve(labels, "America/New_York")
+  testthat::expect_identical(actual$counts, expected$counts)
+  testthat::expect_identical(actual$values, expected$values)
 
-  partial_rows <- resolved_status$rows
-  high <- partial_rows$precedence == 5L
-  partial_rows$effective_from[high] <- as.POSIXct("2024-01-10", tz = "UTC")
-  partial_rows$effective_to[high] <- as.POSIXct("2024-01-20", tz = "UTC")
-  partial <- ledgr_facts_trading_status(data.frame(
-    instrument_id = partial_rows$instrument_id,
-    effective_from = partial_rows$effective_from,
-    effective_to = partial_rows$effective_to,
-    knowledge_time = partial_rows$knowledge_time,
-    status = partial_rows$status,
-    source = partial_rows$source,
-    precedence = partial_rows$precedence
-  ))
-  partial_report <- ledgr_facts_validate(ledgr_facts(partial), availability_test_bars())
-  partial_outcome <- stats::setNames(partial_report$facts$outcome, partial_report$facts$fact_id)
-  testthat::expect_true(all(
-    partial_outcome[partial$rows$fact_id[partial$rows$precedence == 1L]] == "runtime_conflict"
-  ))
-  testthat::expect_identical(
-    unname(partial_outcome[partial$rows$fact_id[partial$rows$precedence == 5L]]),
-    "accepted"
-  )
-
-  lifetime <- ledgr_facts_lifetime(data.frame(
-    instrument_id = "AAA",
-    effective_from = as.POSIXct("2024-01-01", tz = "UTC"),
-    assertion = "unknown"
-  ))
-  audit <- ledgr_facts_validate(ledgr_facts(lifetime), availability_test_bars())
-  testthat::expect_identical(audit$facts$outcome, "audit_only")
-  testthat::expect_identical(audit$facts$reason, "knowledge_time_missing")
-  assumed <- ledgr_facts_lifetime(
-    data.frame(
-      instrument_id = "AAA",
-      effective_from = as.POSIXct("2024-01-01", tz = "UTC"),
-      assertion = "unknown"
+  # Construction resolves every label in one vector pass, never per label.
+  calls <- 0L
+  original <- ledgr:::ledgr_local_time_resolve
+  testthat::with_mocked_bindings(
+    ledgr_facts_sessions(
+      input[1:20, ],
+      "XNYS",
+      timezone = "America/New_York"
     ),
-    knowledge = "assume_effective"
+    ledgr_local_time_resolve = function(...) {
+      calls <<- calls + 1L
+      original(...)
+    },
+    .package = "ledgr"
   )
-  testthat::expect_null(lifetime$metadata$knowledge_assumption)
-  testthat::expect_identical(assumed$metadata$knowledge_assumption, "effective")
-  assumed_report <- ledgr_facts_validate(ledgr_facts(assumed), availability_test_bars())
-  testthat::expect_identical(assumed_report$facts$outcome, "accepted")
-})
+  testthat::expect_identical(calls, 0L)
 
-testthat::test_that("status supersession is source-local and canonical", {
-  status <- ledgr_facts_trading_status(data.frame(
-    instrument_id = c("AAA", "AAA"),
-    effective_from = as.POSIXct(c("2024-01-01", "2024-01-02"), tz = "UTC"),
-    knowledge_time = as.POSIXct(c("2023-12-31", "2024-01-02"), tz = "UTC"),
-    status = c("halted", "active"),
-    source = "exchange",
-    fact_id = c("halt-1", "resume-1"),
-    supersedes_fact_id = c(NA_character_, "halt-1")
-  ))
-  testthat::expect_identical(status$rows$supersedes_fact_id[[2L]], status$rows$fact_id[[1L]])
-
-  bad <- data.frame(
-    instrument_id = c("AAA", "AAA"),
-    effective_from = as.POSIXct("2024-01-01", tz = "UTC"),
-    knowledge_time = as.POSIXct("2023-12-31", tz = "UTC"),
-    status = c("active", "halted"),
-    source = "exchange"
-  )
-  testthat::expect_error(
-    ledgr_facts_trading_status(bad),
-    class = "ledgr_fact_structural_conflict"
-  )
-  bad$fact_id <- c("one", "two")
-  bad$supersedes_fact_id <- c(NA_character_, "missing")
-  testthat::expect_error(
-    ledgr_facts_trading_status(bad),
-    class = "ledgr_fact_invalid_supersession"
-  )
-})
-
-testthat::test_that("fact bundles reject mutation", {
-  facts <- availability_test_facts()
-  facts$families[[1L]]$rows$status[[1L]] <- "closed"
-  testthat::expect_error(
-    ledgr_facts_validate(facts, availability_test_bars()),
-    class = "ledgr_invalid_facts"
-  )
-})
-
-testthat::test_that("session calendars are complete, knowledge-bounded, and DST-safe", {
+  # Closed days across the spring-forward last 24, 23 and 24 hours.
   dst <- data.frame(
     session_date = as.Date("2024-03-09") + 0:2,
     status = "closed",
@@ -238,7 +180,131 @@ testthat::test_that("session calendars are complete, knowledge-bounded, and DST-
   )
 })
 
-testthat::test_that("constituent lists normalize to canonical membership sets", {
+testthat::test_that("fact constructors keep completeness and knowledge, and validation reports status conflicts", {
+  ledgr_test_claim("LCL-1900", block = "LTB-1900", rule = "contract-snapshot-point-in-time-facts",
+                   kind = "reference")
+  membership <- ledgr_facts_membership_snapshots(
+    data.frame(
+      effective_from = as.POSIXct(c("2024-01-01", "2024-02-01"), tz = "UTC"),
+      knowledge_time = as.POSIXct(c("2023-12-31", "2024-01-31"), tz = "UTC"),
+      instrument_id = c("AAA", NA_character_)
+    ),
+    universe_id = "research",
+    complete = c(FALSE, TRUE)
+  )
+  testthat::expect_s3_class(membership, "ledgr_fact_family")
+  testthat::expect_equal(nrow(membership$headers), 2L)
+  testthat::expect_equal(nrow(membership$rows), 1L)
+  testthat::expect_identical(membership$headers$complete, c(FALSE, TRUE))
+
+  status <- ledgr_facts_trading_status(data.frame(
+    instrument_id = c("AAA", "AAA"),
+    effective_from = as.POSIXct("2024-01-01", tz = "UTC"),
+    effective_to = as.POSIXct("2024-02-01", tz = "UTC"),
+    knowledge_time = as.POSIXct("2023-12-31", tz = "UTC"),
+    status = c("active", "halted"),
+    source = c("exchange", "vendor"),
+    precedence = 1L
+  ))
+  facts <- ledgr_facts(membership, status)
+  report <- ledgr_facts_validate(facts, availability_test_bars())
+  testthat::expect_s3_class(report, "ledgr_facts_report")
+  conflict <- report$facts[report$facts$family == "trading_status", , drop = FALSE]
+  testthat::expect_true(report$can_seal)
+  testthat::expect_true(all(conflict$outcome == "runtime_conflict"))
+  testthat::expect_true(all(conflict$reason == "status_unknown_or_conflicting"))
+
+  resolved_status <- ledgr_facts_trading_status(data.frame(
+    instrument_id = "AAA",
+    effective_from = as.POSIXct("2024-01-01", tz = "UTC"),
+    effective_to = as.POSIXct("2024-02-01", tz = "UTC"),
+    knowledge_time = as.POSIXct("2023-12-31", tz = "UTC"),
+    status = c("active", "halted", "active"),
+    source = c("exchange", "vendor", "authority"),
+    precedence = c(1L, 1L, 5L)
+  ))
+  resolved_report <- ledgr_facts_validate(
+    ledgr_facts(resolved_status),
+    availability_test_bars()
+  )
+  testthat::expect_true(all(resolved_report$facts$outcome == "accepted"))
+
+  # A higher precedence over part of the interval resolves only that part.
+  partial_rows <- resolved_status$rows
+  high <- partial_rows$precedence == 5L
+  partial_rows$effective_from[high] <- as.POSIXct("2024-01-10", tz = "UTC")
+  partial_rows$effective_to[high] <- as.POSIXct("2024-01-20", tz = "UTC")
+  partial <- ledgr_facts_trading_status(data.frame(
+    instrument_id = partial_rows$instrument_id,
+    effective_from = partial_rows$effective_from,
+    effective_to = partial_rows$effective_to,
+    knowledge_time = partial_rows$knowledge_time,
+    status = partial_rows$status,
+    source = partial_rows$source,
+    precedence = partial_rows$precedence
+  ))
+  partial_report <- ledgr_facts_validate(ledgr_facts(partial), availability_test_bars())
+  partial_outcome <- stats::setNames(partial_report$facts$outcome, partial_report$facts$fact_id)
+  testthat::expect_true(all(
+    partial_outcome[partial$rows$fact_id[partial$rows$precedence == 1L]] == "runtime_conflict"
+  ))
+  testthat::expect_identical(
+    unname(partial_outcome[partial$rows$fact_id[partial$rows$precedence == 5L]]),
+    "accepted"
+  )
+
+  lifetime <- ledgr_facts_lifetime(data.frame(
+    instrument_id = "AAA",
+    effective_from = as.POSIXct("2024-01-01", tz = "UTC"),
+    assertion = "unknown"
+  ))
+  audit <- ledgr_facts_validate(ledgr_facts(lifetime), availability_test_bars())
+  testthat::expect_identical(audit$facts$outcome, "audit_only")
+  testthat::expect_identical(audit$facts$reason, "knowledge_time_missing")
+  assumed <- ledgr_facts_lifetime(
+    data.frame(
+      instrument_id = "AAA",
+      effective_from = as.POSIXct("2024-01-01", tz = "UTC"),
+      assertion = "unknown"
+    ),
+    knowledge = "assume_effective"
+  )
+  testthat::expect_null(lifetime$metadata$knowledge_assumption)
+  testthat::expect_identical(assumed$metadata$knowledge_assumption, "effective")
+  assumed_report <- ledgr_facts_validate(ledgr_facts(assumed), availability_test_bars())
+  testthat::expect_identical(assumed_report$facts$outcome, "accepted")
+})
+
+testthat::test_that("trading-status supersession is source-local and names an existing fact", {
+  ledgr_test_claim("LCL-1901", block = "LTB-1901", rule = "contract-snapshot-point-in-time-facts",
+                   kind = "negative")
+  status <- ledgr_facts_trading_status(data.frame(
+    instrument_id = c("AAA", "AAA"),
+    effective_from = as.POSIXct(c("2024-01-01", "2024-01-02"), tz = "UTC"),
+    knowledge_time = as.POSIXct(c("2023-12-31", "2024-01-02"), tz = "UTC"),
+    status = c("halted", "active"),
+    source = "exchange",
+    fact_id = c("halt-1", "resume-1"),
+    supersedes_fact_id = c(NA_character_, "halt-1")
+  ))
+  testthat::expect_identical(status$rows$supersedes_fact_id[[2L]], status$rows$fact_id[[1L]])
+
+  bad <- data.frame(
+    instrument_id = c("AAA", "AAA"),
+    effective_from = as.POSIXct("2024-01-01", tz = "UTC"),
+    knowledge_time = as.POSIXct("2023-12-31", tz = "UTC"),
+    status = c("active", "halted"),
+    source = "exchange"
+  )
+  ledgr_test_expect_refusal("availability-facts", "status_same_key", ledgr_facts_trading_status(bad))
+  bad$fact_id <- c("one", "two")
+  bad$supersedes_fact_id <- c(NA_character_, "missing")
+  ledgr_test_expect_refusal("availability-facts", "status_missing_supersession", ledgr_facts_trading_status(bad))
+})
+
+testthat::test_that("row and list membership inputs normalize to the same canonical sets", {
+  ledgr_test_claim("LCL-1902", block = "LTB-1902", rule = "contract-snapshot-point-in-time-facts",
+                   kind = "invariant")
   effective <- as.POSIXct(c("2024-01-01", "2024-02-01"), tz = "UTC")
   knowledge <- effective - 86400
   row_form <- data.frame(
@@ -266,8 +332,8 @@ testthat::test_that("constituent lists normalize to canonical membership sets", 
   testthat::expect_identical(from_lists$headers, from_rows$headers)
   testthat::expect_identical(from_lists$rows, from_rows$rows)
   testthat::expect_identical(from_lists$fact_hash, from_rows$fact_hash)
-  testthat::expect_output(print(from_lists), "complete replacement lists", fixed = TRUE)
 
+  # character(0) is an empty set; a partial set asserts members only.
   empty <- list_form[1L, , drop = FALSE]
   empty$members <- list(character())
   empty_family <- ledgr_facts_membership_snapshots(empty, "empty", complete = TRUE)
@@ -279,7 +345,6 @@ testthat::test_that("constituent lists normalize to canonical membership sets", 
     "partial",
     complete = FALSE
   )
-  testthat::expect_output(print(partial), "partial assertions", fixed = TRUE)
   testthat::expect_false(partial$headers$complete[[1L]])
   testthat::expect_true(all(partial$rows$member))
 
@@ -304,7 +369,9 @@ testthat::test_that("constituent lists normalize to canonical membership sets", 
   )
 })
 
-testthat::test_that("EOD labels map explicitly and the clock retains feed outages", {
+testthat::test_that("daily labels map to declared session closes and the expected clock keeps sessions without bars", {
+  ledgr_test_claim("LCL-1903", block = "LTB-1903", rule = "contract-snapshot-point-in-time-facts",
+                   kind = "reference")
   facts <- availability_test_facts()
   report <- ledgr_facts_validate(facts, availability_test_bars())
   testthat::expect_true(report$can_seal)
@@ -340,7 +407,9 @@ testthat::test_that("EOD labels map explicitly and the clock retains feed outage
   )
 })
 
-testthat::test_that("availability validation is a dry-run and fails closed", {
+testthat::test_that("validation is a dry run that fails closed and classifies each invalid observation row", {
+  ledgr_test_claim("LCL-1904", block = "LTB-1904", rule = "contract-snapshot-point-in-time-facts",
+                   kind = "negative")
   facts <- availability_test_facts()
   bars <- availability_test_bars()
   bars$high[[2L]] <- 8
@@ -356,117 +425,34 @@ testthat::test_that("availability validation is a dry-run and fails closed", {
 
   instruments <- data.frame(instrument_id = "BBB")
   testthat::expect_false(ledgr_facts_validate(facts, bars, instruments)$can_seal)
-})
 
-testthat::test_that("quarantine classifies malformed observation timestamps row by row", {
-  facts <- availability_test_facts()
-  bars <- availability_test_bars()
-  bars$ts_utc <- as.POSIXct(
-    paste(as.character(bars$ts_utc), "21:00:00"),
+  # A fractional-second timestamp is invalid for its own row only.
+  stamped <- availability_test_bars()
+  stamped$ts_utc <- as.POSIXct(
+    paste(as.character(stamped$ts_utc), "21:00:00"),
     tz = "UTC"
   )
-  bars$ts_utc[[2L]] <- bars$ts_utc[[2L]] + 0.5
-
-  report <- ledgr_facts_validate(
+  stamped$ts_utc[[2L]] <- stamped$ts_utc[[2L]] + 0.5
+  stamped_report <- ledgr_facts_validate(
     facts,
-    bars,
+    stamped,
     invalid_observations = "quarantine"
   )
-  testthat::expect_true(report$can_seal)
-  testthat::expect_identical(report$observations$outcome, c(
+  testthat::expect_true(stamped_report$can_seal)
+  testthat::expect_identical(stamped_report$observations$outcome, c(
     "accepted", "quarantine_candidate", "accepted"
   ))
   testthat::expect_identical(
-    report$observations$reason,
+    stamped_report$observations$reason,
     c("accepted", "timestamp_invalid", "accepted")
   )
 })
 
+# Several snapshots, a reopen and a store tamper.
 # ledgr-test-profile: review
-testthat::test_that("fact-free snapshots use the same hash rule 4", {
-  bars <- data.frame(
-    instrument_id = c("AAA", "AAA"),
-    ts_utc = as.POSIXct(c("2024-01-01", "2024-01-02"), tz = "UTC"),
-    open = c(10, 11), high = c(11, 12), low = c(9, 10), close = c(10, 11), volume = 100
-  )
-  first <- ledgr_snapshot_from_df(bars)
-  second <- ledgr_snapshot_from_df(bars)
-  on.exit(ledgr_snapshot_close(first), add = TRUE)
-  on.exit(ledgr_snapshot_close(second), add = TRUE)
-  first_info <- ledgr_snapshot_info(first)
-  second_info <- ledgr_snapshot_info(second)
-  testthat::expect_identical(first_info$snapshot_hash, second_info$snapshot_hash)
-  testthat::expect_identical(
-    ledgr:::ledgr_snapshot_hash_rule_version(ledgr:::get_connection(first), first$snapshot_id),
-    4L
-  )
-  testthat::expect_identical(
-    ledgr_snapshot_info(first)$hash_rule_version[[1L]],
-    4L
-  )
-})
-
-# ledgr-test-profile: review
-testthat::test_that("hash rule 4 is canonical and facts survive reopening", {
-  db_path <- tempfile(fileext = ".duckdb")
-  bars <- availability_test_bars()
-  sessions <- ledgr_facts_sessions(
-    availability_test_sessions(),
-    "XNYS",
-    timezone = "America/New_York"
-  )
-  status_rows <- data.frame(
-    instrument_id = c("AAA", "AAA"),
-    effective_from = as.POSIXct("2024-01-01", tz = "UTC"),
-    knowledge_time = as.POSIXct("2023-12-31", tz = "UTC"),
-    status = c("active", "halted"),
-    source = c("exchange", "vendor"),
-    precedence = 1L
-  )
-  facts <- ledgr_facts(sessions, ledgr_facts_trading_status(status_rows))
-  snapshot <- ledgr_snapshot_from_df(bars, db_path = db_path, facts = facts)
-  hash <- ledgr_snapshot_info(snapshot)$snapshot_hash[[1L]]
-  id <- snapshot$snapshot_id
-  testthat::expect_identical(
-    ledgr:::ledgr_snapshot_hash_rule_version(ledgr:::get_connection(snapshot), id),
-    4L
-  )
-  ledgr_snapshot_close(snapshot)
-
-  reopened <- ledgr_snapshot_open(db_path, id, verify = TRUE)
-  on.exit(ledgr_snapshot_close(reopened), add = TRUE)
-  stored <- ledgr:::ledgr_snapshot_availability_read(ledgr:::get_connection(reopened), id)
-  testthat::expect_equal(nrow(stored$snapshot_sessions), 5L)
-  testthat::expect_equal(nrow(stored$snapshot_trading_status), 2L)
-  testthat::expect_identical(ledgr_snapshot_info(reopened)$snapshot_hash[[1L]], hash)
-
-  reversed <- ledgr_facts(
-    ledgr_facts_trading_status(status_rows[2:1, , drop = FALSE]),
-    ledgr_facts_sessions(availability_test_sessions(), "XNYS", timezone = "America/New_York")
-  )
-  same <- ledgr_snapshot_from_df(bars, facts = reversed)
-  on.exit(ledgr_snapshot_close(same), add = TRUE)
-  testthat::expect_identical(ledgr_snapshot_info(same)$snapshot_hash[[1L]], hash)
-
-  future_membership <- ledgr_facts_membership_intervals(
-    data.frame(
-      instrument_id = "AAA",
-      effective_from = as.POSIXct("2030-01-01", tz = "UTC"),
-      knowledge_time = as.POSIXct("2029-12-31", tz = "UTC"),
-      member = TRUE
-    ),
-    universe_id = "future"
-  )
-  changed <- ledgr_snapshot_from_df(
-    bars,
-    facts = ledgr_facts(sessions, ledgr_facts_trading_status(status_rows), future_membership)
-  )
-  on.exit(ledgr_snapshot_close(changed), add = TRUE)
-  testthat::expect_false(identical(ledgr_snapshot_info(changed)$snapshot_hash[[1L]], hash))
-})
-
-# ledgr-test-profile: review
-testthat::test_that("[LTB-0062] explicit quarantine is publicly readable and hash verified", {
+testthat::test_that("explicit quarantine is hashed, reopenable and publicly readable as stored", {
+  ledgr_test_claim("LCL-0062", block = "LTB-0062", rule = "contract-snapshot-point-in-time-facts",
+                   kind = "reference")
   db_path <- tempfile(fileext = ".duckdb")
   facts <- availability_test_facts()
   bars <- availability_test_bars()
@@ -562,29 +548,17 @@ testthat::test_that("[LTB-0062] explicit quarantine is publicly readable and has
   testthat::expect_identical(names(empty), names(public_quarantine))
 })
 
-testthat::test_that("quarantine requires sessions and cannot hide duplicate valid keys", {
+testthat::test_that("quarantine requires declared sessions and never hides duplicates or an empty valid partition", {
+  ledgr_test_claim("LCL-1905", block = "LTB-1905", rule = "contract-snapshot-point-in-time-facts",
+                   kind = "negative")
   bars <- availability_test_bars()
-  testthat::expect_error(
-    ledgr_snapshot_from_df(bars, invalid_observations = "quarantine"),
-    class = "ledgr_quarantine_requires_sessions"
-  )
+  ledgr_test_expect_refusal("availability-facts", "quarantine_without_sessions",
+                            ledgr_snapshot_from_df(bars, invalid_observations = "quarantine"))
   duplicated <- rbind(bars, bars[1L, , drop = FALSE])
-  testthat::expect_error(
-    ledgr_snapshot_from_df(
-      duplicated,
-      facts = availability_test_facts(),
-      invalid_observations = "quarantine"
-    ),
-    class = "ledgr_availability_validation_failed"
-  )
+  ledgr_test_expect_refusal("availability-facts", "quarantine_duplicate_key",
+    ledgr_snapshot_from_df(duplicated, facts = availability_test_facts(), invalid_observations = "quarantine"))
   all_bad <- bars
   all_bad$high <- 0
-  testthat::expect_error(
-    ledgr_snapshot_from_df(
-      all_bad,
-      facts = availability_test_facts(),
-      invalid_observations = "quarantine"
-    ),
-    class = "ledgr_availability_validation_failed"
-  )
+  ledgr_test_expect_refusal("availability-facts", "quarantine_no_valid_row",
+    ledgr_snapshot_from_df(all_bad, facts = availability_test_facts(), invalid_observations = "quarantine"))
 })

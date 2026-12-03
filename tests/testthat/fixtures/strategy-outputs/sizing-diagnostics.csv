@@ -1,0 +1,25 @@
+"diagnostic_seq","ts_utc","instrument_id","stage","reason_code","reasons","target","quantity","price","target_before_risk","target_after_risk","position_before"
+"1","2021-01-04T00:00:00Z","","decision","strategy_intent","first rebalance",NA,NA,NA,NA,NA,NA
+"2","2021-01-04T00:00:00Z","A","sizing","sizing_rounded","first rebalance","43.043053127752884","43","31.363946139999999","43.043053127752884",NA,"0"
+"3","2021-01-04T00:00:00Z","A","decision","decision_recorded","decision_recorded","43","0","31.363946139999999","43","43","0"
+"4","2021-01-04T00:00:00Z","B","decision","decision_recorded","decision_recorded","0","0","45.317520020000003","0","0","0"
+"5","2021-01-04T00:00:00Z","C","decision","decision_recorded","decision_recorded","0","0","11.545918500000001","0","0","0"
+"6","2021-01-04T00:00:00Z","A","execution","","","43","43","28.515011260000001","43","43","0"
+"7","2021-01-04T00:00:00Z","","reconciliation","affordability_reconciled","affordability_reconciled",NA,NA,NA,NA,NA,NA
+"8","2021-01-05T00:00:00Z","A","sizing","sizing_liquidation",NA,"0","0","30.211680009999998","0",NA,"43"
+"9","2021-01-05T00:00:00Z","B","sizing","sizing_rounded",NA,"31.63480552226839","31","43.297194390000001","31.63480552226839",NA,"0"
+"10","2021-01-05T00:00:00Z","A","decision","decision_recorded","decision_recorded","0","43","30.211680009999998","0","0","43"
+"11","2021-01-05T00:00:00Z","B","decision","decision_recorded","decision_recorded","31","0","43.297194390000001","31","31","0"
+"12","2021-01-05T00:00:00Z","C","decision","decision_recorded","decision_recorded","0","0","11.424645440000001","0","0","0"
+"13","2021-01-05T00:00:00Z","A","execution","","","0","43","29.019534570000001","0","0","43"
+"14","2021-01-05T00:00:00Z","B","execution","","","31","31","45.638239919999997","31","31","0"
+"15","2021-01-05T00:00:00Z","","reconciliation","affordability_reconciled","affordability_reconciled",NA,NA,NA,NA,NA,NA
+"16","2021-01-06T00:00:00Z","A","decision","decision_recorded","decision_recorded","0","0","28.864796259999999","0","0","0"
+"17","2021-01-06T00:00:00Z","B","decision","decision_recorded","decision_recorded","31","31","42.84242038","31","31","31"
+"18","2021-01-06T00:00:00Z","C","decision","decision_recorded","decision_recorded","0","0","11.832350699999999","0","0","0"
+"19","2021-01-06T00:00:00Z","","reconciliation","affordability_reconciled","affordability_reconciled",NA,NA,NA,NA,NA,NA
+"20","2021-01-07T00:00:00Z","","sizing","sizing_intent_unavailable","raw_quantity_targets",NA,NA,NA,NA,NA,NA
+"21","2021-01-07T00:00:00Z","A","decision","decision_recorded","decision_recorded","0","0","28.56161359","0","0","0"
+"22","2021-01-07T00:00:00Z","B","decision","decision_recorded","decision_recorded","31","31","44.371315129999999","31","31","31"
+"23","2021-01-07T00:00:00Z","C","decision","decision_recorded","decision_recorded","0","0","12.394191960000001","0","0","0"
+"24","2021-01-07T00:00:00Z","","reconciliation","affordability_reconciled","affordability_reconciled",NA,NA,NA,NA,NA,NA

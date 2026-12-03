@@ -1,0 +1,2 @@
+file,line,decision,target,reason
+test-documentation-contracts.R,1965,review,,"Overrides the adjudicated delete. The one suite-wide article lint (no eval: false or error passthrough, no stray output, no shorthand, no broken images or local paths) stays in the review lane: executing the articles cannot catch an eval: false chunk, which simply never runs, and the maintainer requires that articles execute every chunk. The class-wide documentation lints merge into it."

@@ -1,0 +1,6 @@
+"id","class","message"
+"missing_target","ledgr_invalid_strategy_result/rlang_error/error/condition","`targets` must be a named numeric target vector, or ledgr_target, with names matching ctx$universe; missing instruments: BBB."
+"post_risk_nan","ledgr_invalid_post_risk_targets/ledgr_risk_application_error/rlang_error/error/condition","`targets` must be a named numeric target vector, or ledgr_target, with names matching ctx$universe. Target quantities must be finite numeric values.
+Caused by error in `ledgr:::ledgr_validate_post_risk_quantities()`:
+! `targets` must be a named numeric target vector, or ledgr_target, with names matching ctx$universe. Target quantities must be finite numeric values."
+"cap_above_one","ledgr_invalid_risk_model/ledgr_invalid_args/rlang_error/error/condition","`max_weight` must be a finite numeric scalar in (0, 1], or `ledgr_param(""name"")`."

@@ -1,0 +1,16 @@
+"measure","value"
+"test R files (tests/**/*.R)",92357
+"test metadata (tests/*.yml)",5062
+"test-runner tools",618
+"maintained test source (sum)",98037
+"R/ (R/*.R)",66661
+"fixture data bytes (tests/testthat/fixtures, non-R)",400307
+"test files with blocks",236
+"blocks",1369
+"fold_core blocks",544
+"fold_core block lines",35753
+"helper lines used by fold_core blocks",3251
+"old fold layer (blocks + helpers)",39004
+"fold_reaching blocks",414
+"other blocks",411
+"dev/test_cut/ lines (one-off tooling, apart; at the re-review 1 correction commit)",1650
