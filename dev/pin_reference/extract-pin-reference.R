@@ -1,15 +1,17 @@
 # Extracts the fold-core reference values from the frozen records of the pin
-# (7f65733f, the old engine) into tests/testthat/fixtures/<topic>/. It loads
-# no ledgr: the values are the pin's recorded outputs, never the code under
-# test. Each topic's selection is tools/pin-reference/<topic>.R; it reads
+# (7f65733f, the old engine) into <out>/<topic>/, a temporary directory the
+# caller names. It loads no ledgr: the values are the pin's recorded outputs,
+# never the code under test. It never writes into tests/: updating a fixture
+# under tests/testthat/fixtures/ is a separate, reviewed value diff with its
+# authority. Each topic's selection is dev/pin_reference/pin-reference/<topic>.R; it reads
 # records only through the verified readers below, which check every source
 # file and record against its committed digest. Every output of every
 # selected topic is prepared before any is written, so a failing check
 # writes nothing.
 #
-#   Rscript --vanilla tools/extract-pin-reference.R
+#   Rscript --vanilla dev/pin_reference/extract-pin-reference.R
 #     --pin=<pin-outcomes-7f65733f> --fifo=<pin-outcomes-7f65733f-fifo-live>
-#     [--refusals=<pin-outcomes-7f65733f-refusals>] [--topic=<topic>] [--out=<dir>]
+#     --out=<temporary directory> [--refusals=<pin-outcomes-7f65733f-refusals>] [--topic=<topic>]
 #
 # Selection, projection and canonical form: fixtures/<topic>/PROVENANCE.md.
 args <- commandArgs(TRUE)
@@ -18,7 +20,7 @@ arg <- function(n, d = NULL) {
   if (length(v)) sub(paste0("^--", n, "="), "", v[[1L]]) else d
 }
 script <- normalizePath(sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)[[1L]]), winslash = "/")
-root <- dirname(dirname(script))
+root <- dirname(dirname(dirname(script)))
 evidence <- file.path(root, "dev", "lean_core", "parity", "evidence")
 records <- utils::read.csv(file.path(evidence, "ldg3282", "oracle_records.csv"), stringsAsFactors = FALSE)
 tables <- utils::read.csv(file.path(evidence, "ldg3282", "oracle_tables.csv"), stringsAsFactors = FALSE)
@@ -85,18 +87,25 @@ pin_refusals <- function(topic) {
 
 # Each topic file calls write(<data frame>, <file name>) for its outputs.
 outputs <- list()
-topics <- sub("[.]R$", "", list.files(file.path(root, "tools", "pin-reference"), "[.]R$"))
+selections <- file.path(root, "dev", "pin_reference", "pin-reference")
+topics <- sub("[.]R$", "", list.files(selections, "[.]R$"))
 selected <- arg("topic", NULL)
 if (!is.null(selected)) topics <- intersect(topics, selected)
 if (!length(topics)) stop("no pin-reference topic selected", call. = FALSE)
 for (topic in topics) {
   write <- function(d, name) outputs[[topic]][[name]] <<- d
-  sys.source(file.path(root, "tools", "pin-reference", paste0(topic, ".R")), envir = environment())
+  sys.source(file.path(selections, paste0(topic, ".R")), envir = environment())
 }
 # Reference text is UTF-8. A session that cannot represent it (a C locale)
 # would write non-ASCII cells as <U+XXXX> escapes, so it writes nothing.
 if (!isTRUE(l10n_info()[["UTF-8"]])) stop("the extractor needs a UTF-8 session; nothing was written", call. = FALSE)
-base_out <- arg("out", file.path(root, "tests", "testthat", "fixtures"))
+base_out <- arg("out")
+if (is.null(base_out) || !nzchar(base_out)) stop("--out=<temporary directory> is required", call. = FALSE)
+tests_dir <- normalizePath(file.path(root, "tests"), winslash = "/", mustWork = FALSE)
+out_norm <- normalizePath(base_out, winslash = "/", mustWork = FALSE)
+if (identical(out_norm, tests_dir) || startsWith(out_norm, paste0(tests_dir, "/"))) {
+  stop("--out must not be under tests/; a fixture update is a separate reviewed diff", call. = FALSE)
+}
 for (topic in names(outputs)) {
   dir <- file.path(base_out, topic)
   dir.create(dir, recursive = TRUE, showWarnings = FALSE)
