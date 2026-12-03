@@ -28,25 +28,64 @@ test_that("canonical JSON writes the contracted literal bytes", {
   }
 })
 
-test_that("keys sort by radix order whatever the collation locale", {
-  # Radix order is byte order: "B_key" < "_key" < "a_key". A locale such as
-  # en_US orders "_key" first and puts "a_key" before "B_key".
-  params <- list(a_key = 1L, B_key = 2L, `_key` = 3L)
-  expected <- "{\"strategy_params\":{\"B_key\":2,\"_key\":3,\"a_key\":1}}"
-  old <- Sys.getlocale("LC_COLLATE")
-  on.exit(Sys.setlocale("LC_COLLATE", old), add = TRUE)
-  results <- list()
-  for (locale in c("C", "en_US.UTF-8", "en-US", "English_United States.utf8")) {
-    if (!nzchar(suppressWarnings(Sys.setlocale("LC_COLLATE", locale)))) next
-    results[[locale]] <- list(order = sort(names(params)),
-                              json = as.character(ledgr:::canonical_json(list(strategy_params = params))))
+# Encodes a named list and a named vector, and hashes a config holding them,
+# in a fresh R process under the given collation locale (a fresh process, so
+# no earlier encoding is reused). Returns the process's sort order of the keys,
+# its JSON and its hash, or NULL when the locale is not available.
+encode_in_locale <- function(locale) {
+  path <- getNamespaceInfo("ledgr", "path")
+  # The installed package (R CMD check) has Meta/package.rds; under load_all
+  # the namespace path is the source tree.
+  load <- if (file.exists(file.path(path, "Meta", "package.rds"))) {
+    sprintf("library(ledgr, lib.loc = %s)", deparse(dirname(path)))
+  } else {
+    sprintf("pkgload::load_all(%s, quiet = TRUE)", deparse(path))
   }
-  expect_true("C" %in% names(results))
-  # At least one locale on this machine sorts differently from C, so the check
-  # is real; CI provisions such a locale on Linux and Windows.
-  other <- Filter(function(r) !identical(r$order, results$C$order), results)
-  expect_gte(length(other), 1L)
-  for (r in results) expect_identical(r$json, expected)
+  script <- tempfile(fileext = ".R")
+  on.exit(unlink(script), add = TRUE)
+  writeLines(c(
+    # The child sees this process's libraries, where ledgr's dependencies are.
+    sprintf(".libPaths(%s)", paste(deparse(.libPaths()), collapse = "")),
+    load,
+    sprintf("active <- suppressWarnings(Sys.setlocale('LC_COLLATE', %s))", deparse(locale)),
+    "if (!nzchar(active)) quit(save = 'no')",
+    "params <- list(a_key = 1L, B_key = 2L, `_key` = 3L, weights = c(a_w = 1, B_w = 2, `_w` = 3))",
+    "config <- list(identity_rule_version = 6L, data = list(snapshot_id = 'local', snapshot_hash = 'hash'),",
+    "  risk_chain = list(risk_chain_hash = 'risk', risk_plan_json = '{}'),",
+    "  history = ledgr:::ledgr_history_policy_identity(ledgr::ledgr_history_policy()), strategy = list(params = params))",
+    "cat('ORDER=', paste(sort(c('a_key', 'B_key', '_key')), collapse = ','), '\\n', sep = '')",
+    "cat('JSON=', ledgr:::canonical_json(list(strategy_params = params)), '\\n', sep = '')",
+    "cat('HASH=', ledgr:::config_hash(config), '\\n', sep = '')"
+  ), script)
+  rscript <- file.path(R.home("bin"), if (.Platform$OS.type == "windows") "Rscript.exe" else "Rscript")
+  out <- system2(rscript, c("--vanilla", shQuote(script)), stdout = TRUE, stderr = FALSE)
+  field <- function(prefix) {
+    hit <- out[startsWith(out, prefix)]
+    if (length(hit) == 1L) substring(hit, nchar(prefix) + 1L) else NA_character_
+  }
+  if (is.na(field("JSON="))) return(NULL)
+  list(order = field("ORDER="), json = field("JSON="), hash = field("HASH="))
+}
+
+test_that("keys of lists and vectors sort by radix order whatever the collation locale", {
+  # Radix order is byte order: "B" (0x42) < "_" (0x5F) < "a" (0x61). A locale
+  # such as en_US orders "_key" first and "a_key" before "B_key".
+  expected <- paste0("{\"strategy_params\":{\"B_key\":2,\"_key\":3,\"a_key\":1,",
+                     "\"weights\":{\"B_w\":2.0,\"_w\":3.0,\"a_w\":1.0}}}")
+  c_locale <- encode_in_locale("C")
+  expect_false(is.null(c_locale))
+  expect_identical(c_locale$json, expected)
+  # The first available locale that sorts differently from C; CI provisions
+  # en_US.UTF-8 on Linux, and Windows has it.
+  other <- NULL
+  for (locale in c("en_US.UTF-8", "en-US", "English_United States.utf8")) {
+    other <- encode_in_locale(locale)
+    if (!is.null(other) && !identical(other$order, c_locale$order)) break
+    other <- NULL
+  }
+  expect_false(is.null(other), label = "a locale that orders differently from C")
+  expect_identical(other$json, expected)
+  expect_identical(other$hash, c_locale$hash)
 })
 
 test_that("a config's JSON and hash do not depend on the order its fields were written in", {
@@ -63,7 +102,7 @@ test_that("a config's JSON and hash do not depend on the order its fields were w
   # written in reverse order.
   shuffled <- cfg[rev(names(cfg))]
   shuffled$strategy_params <- rev(cfg$strategy_params)
-  expect_identical(names(shuffled$strategy_params), rev(names(cfg$strategy_params)))
+  expect_false(identical(names(shuffled$strategy_params), names(cfg$strategy_params)))
   expect_identical(ledgr:::canonical_json(shuffled), ledgr:::canonical_json(cfg))
   expect_identical(ledgr:::config_hash(shuffled), ledgr:::config_hash(cfg))
 

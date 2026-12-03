@@ -34,9 +34,12 @@ test_that("ledgr_opening normalises its date and names and refuses invalid cash,
 test_that("ledgr_experiment applies the documented defaults and writes no run row", {
   snapshot <- two_instrument_snapshot()
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
-  con <- DBI::dbConnect(duckdb::duckdb(), snapshot$db_path, read_only = TRUE)
-  runs_before <- DBI::dbGetQuery(con, "SELECT COUNT(*) AS n FROM runs")$n
-  DBI::dbDisconnect(con, shutdown = TRUE)
+  count_runs <- function() {
+    con <- DBI::dbConnect(duckdb::duckdb(), snapshot$db_path, read_only = TRUE)
+    on.exit(DBI::dbDisconnect(con, shutdown = TRUE), add = TRUE)
+    DBI::dbGetQuery(con, "SELECT COUNT(*) AS n FROM runs")$n
+  }
+  runs_before <- count_runs()
 
   exp <- ledgr::ledgr_experiment(snapshot, flat_strategy, features = list(ledgr::ledgr_ind_sma(2)),
                                  opening = ledgr::ledgr_opening(cash = 1000), universe = "AAA",
@@ -54,9 +57,7 @@ test_that("ledgr_experiment applies the documented defaults and writes no run ro
                                         cost_model = ledgr::ledgr_cost_zero())
   expect_identical(everything$universe, c("AAA", "BBB"))
 
-  con <- DBI::dbConnect(duckdb::duckdb(), snapshot$db_path, read_only = TRUE)
-  on.exit(DBI::dbDisconnect(con, shutdown = TRUE), add = TRUE)
-  expect_identical(DBI::dbGetQuery(con, "SELECT COUNT(*) AS n FROM runs")$n, runs_before)
+  expect_identical(count_runs(), runs_before)
 })
 
 test_that("ledgr_experiment requires an explicit opening and cost model", {
@@ -105,11 +106,13 @@ test_that("a retired run control refuses by name, also as NULL, and any other un
 
 test_that("ledgr_experiment refuses an unsealed snapshot", {
   db_path <- tempfile(fileext = ".duckdb")
-  con <- DBI::dbConnect(duckdb::duckdb(), db_path)
-  ledgr:::ledgr_create_schema(con)
-  snapshot_id <- ledgr::ledgr_snapshot_create(con, snapshot_id = "snapshot_20200101_000000_abcd")
-  DBI::dbDisconnect(con, shutdown = TRUE)
-  snapshot <- ledgr:::new_ledgr_snapshot(db_path = db_path, snapshot_id = snapshot_id)
+  create_unsealed <- function() {
+    con <- DBI::dbConnect(duckdb::duckdb(), db_path)
+    on.exit(DBI::dbDisconnect(con, shutdown = TRUE), add = TRUE)
+    ledgr:::ledgr_create_schema(con)
+    ledgr::ledgr_snapshot_create(con, snapshot_id = "snapshot_20200101_000000_abcd")
+  }
+  snapshot <- ledgr:::new_ledgr_snapshot(db_path = db_path, snapshot_id = create_unsealed())
   expect_error(ledgr::ledgr_experiment(snapshot, flat_strategy, opening = ledgr::ledgr_opening(cash = 1000),
                                        cost_model = ledgr::ledgr_cost_zero()),
                class = "ledgr_invalid_experiment")

@@ -87,11 +87,11 @@ overflow_run <- function(prices, positions) {
 }
 
 # An opening of AAA 100 at cost basis 50, priced 60 on each of `days` daily
-# bars, run under `strategy` and `cost_model`. Returns the run's tables, or the
-# refusal it raised.
-opening_run <- function(strategy, cost_model, days = 3L, run_id = "opening") {
-  snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = rep(60, days))),
-                                            db_path = tempfile(fileext = ".duckdb"))
+# bars, run under `strategy` and `cost_model` in the store at `db_path`.
+# Returns the run's tables, or the refusal it raised.
+opening_run <- function(strategy, cost_model, days = 3L, run_id = "opening",
+                        db_path = tempfile(fileext = ".duckdb")) {
+  snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = rep(60, days))), db_path = db_path)
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   exp <- ledgr::ledgr_experiment(snapshot, strategy, cost_model = cost_model,
     opening = ledgr::ledgr_opening(cash = 10000, positions = c(AAA = 100), cost_basis = c(AAA = 50)))

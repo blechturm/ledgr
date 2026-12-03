@@ -3,7 +3,8 @@
 # contracts.md#contract-execution-cost-model (arithmetic)
 # contracts.md#contract-execution-fills-and-lots
 # contracts.md#contract-execution-decision-and-fill-contexts (next-open fills)
-# contracts.md#contract-persistence-run-lifecycle (rerun from pulse one)
+# contracts.md#contract-execution-fold-carrier (opening book and stored P&L)
+# contracts.md#contract-persistence-fold-evidence (a rerun of a failed attempt)
 #
 # Independent references: the pin's recorded outcomes in fixtures/fold-accounting/
 # and fixtures/accounting/ (the old engine at 7f65733f; PROVENANCE.md there),
@@ -44,12 +45,14 @@ test_that("a costed run publishes the fills, ledger and equity the pin recorded"
   # opening cash plus the cash deltas booked up to its instant; equity is cash
   # plus positions; the fills and the ledger carry the same fees.
   booked <- vapply(equity$ts_utc, function(t) sum(ledger$cash_delta[ledger$ts_utc <= t]), numeric(1))
+  # sum() here adds the deltas in another order than the fold's running cash,
+  # so the last bits can differ (9e-13 measured on cash near 5000).
   expect_equal(equity$cash, 5000 + booked, tolerance = 1e-9)
-  expect_equal(equity$equity, equity$cash + equity$positions_value, tolerance = 1e-9)
-  expect_equal(sum(fills$fee), sum(ledger$fee), tolerance = 1e-12)
+  expect_equal(equity$equity, equity$cash + equity$positions_value, tolerance = 0)
+  expect_equal(sum(fills$fee), sum(ledger$fee), tolerance = 0)
   # A buy pays its notional and its fee; a sell receives its notional less the fee.
   sign <- ifelse(ledger$side == "BUY", -1, 1)
-  expect_equal(ledger$cash_delta, sign * ledger$qty * ledger$price - ledger$fee, tolerance = 1e-9)
+  expect_equal(ledger$cash_delta, sign * ledger$qty * ledger$price - ledger$fee, tolerance = 0)
 })
 
 test_that("a decision on the final pulse is recorded and executes nothing", {
@@ -59,8 +62,10 @@ test_that("a decision on the final pulse is recorded and executes nothing", {
   # Pulse 30 is a rebalance pulse (30 %% 3 == 0): A, B and C are decided.
   expect_identical(final$instrument_id, c("A", "B", "C"))
   expect_identical(unique(final$reason_code), "final_pulse_no_execution")
+  expect_identical(unique(final$outcome), "no_fill")
   expect_true(all(is.na(final$event_seq)))
-  expect_false(any(run$fills$ts_utc > last))
+  expect_true(all(is.na(final$execution_ts_utc)))
+  expect_true(all(is.na(final$price)))
 })
 
 test_that("halving every price after a cutoff changes nothing up to it", {
@@ -75,14 +80,20 @@ test_that("halving every price after a cutoff changes nothing up to it", {
   expect_identical(upto(halved$fills, "ts_utc"), upto(run$fills, "ts_utc"))
   expect_identical(upto(halved$ledger, "ts_utc"), upto(run$ledger, "ts_utc"))
   expect_identical(upto(halved$equity, "ts_utc"), upto(run$equity, "ts_utc"))
-  # Decisions taken before the cutoff; the decision at the cutoff fills at a
-  # later, halved open, so only its decision columns could be compared.
-  before <- function(x) {
-    x <- x[x$decision_ts_utc < cutoff, , drop = FALSE]
+  # Decisions before the cutoff are identical in full. The decision at the
+  # cutoff is identical too, apart from what describes its later execution:
+  # its fill price (the next, halved open) and the detail that carries it.
+  pick <- function(x, keep, drop = character()) {
+    x <- x[keep(x$decision_ts_utc), setdiff(names(x), drop), drop = FALSE]
     rownames(x) <- NULL
     x
   }
-  expect_identical(before(halved$diagnostics), before(run$diagnostics))
+  before <- function(t) t < cutoff
+  at <- function(t) t == cutoff
+  expect_identical(pick(halved$diagnostics, before), pick(run$diagnostics, before))
+  expect_gt(nrow(pick(run$diagnostics, at)), 0L)
+  expect_identical(pick(halved$diagnostics, at, c("price", "detail_json")),
+                   pick(run$diagnostics, at, c("price", "detail_json")))
   # Control: the halving reaches the run after the cutoff.
   expect_false(identical(halved$equity$equity, run$equity$equity))
 })
@@ -107,8 +118,8 @@ test_that("a notional fee is charged on the spread-adjusted price before the pri
     price_round_digits = 2L)
   fill <- resolve(1L, 3, 100.123456789)
   adjusted <- 100.123456789 * (1 + 7 / 20000)
-  expect_equal(fill$price, round(adjusted, 2))
-  expect_equal(fill$fee, 3 * adjusted * 10 / 10000)
+  expect_equal(fill$price, round(adjusted, 2), tolerance = 0)
+  expect_equal(fill$fee, 3 * adjusted * 10 / 10000, tolerance = 0)
 })
 
 test_that("a next-open fill takes its own instrument's next open and resolves its cost there", {
@@ -135,12 +146,12 @@ test_that("a next-open fill takes its own instrument's next open and resolves it
   ledger <- ledger[order(ledger$instrument_id), ]
   expect_identical(ledger$instrument_id, c("AAA", "BBB"))
   expect_identical(format(ledger$ts_utc, "%Y-%m-%d", tz = "UTC"), c("2024-01-02", "2024-01-02"))
-  expect_equal(ledger$qty, c(10, 4))
+  expect_equal(ledger$qty, c(10, 4), tolerance = 0)
   # Half the spread is added to a buy's open, rounded to eight digits.
   price <- round(c(101, 52) * (1 + 7 / 20000), 8)
-  expect_equal(ledger$price, price)
-  expect_equal(ledger$fee, c(1.25, 1.25))
-  expect_equal(ledger$cash_delta, -(c(10, 4) * price + 1.25))
+  expect_equal(ledger$price, price, tolerance = 0)
+  expect_equal(ledger$fee, c(1.25, 1.25), tolerance = 0)
+  expect_equal(ledger$cash_delta, -(c(10, 4) * price + 1.25), tolerance = 0)
 })
 
 # Replays the pin's recorded lot streams on the lot kernel, calling each
@@ -263,17 +274,31 @@ test_that("a fill whose lot accounting overflows refuses as invalid fill input b
   expect_identical(conditionMessage(refused), "Invalid fill input for lot accounting.")
 })
 
-test_that("an opening liquidation's fill keeps its gross P&L while equity realizes it net of the fee", {
+# Reads from a run's store with its own connection, closed on every exit.
+query_store <- function(db_path, sql) {
+  con <- DBI::dbConnect(duckdb::duckdb(), db_path, read_only = TRUE)
+  on.exit(DBI::dbDisconnect(con, shutdown = TRUE), add = TRUE)
+  DBI::dbGetQuery(con, sql)
+}
+
+test_that("an opening liquidation's fill keeps its gross P&L while the stored book realizes it net of the fee", {
   # An opening of AAA 100 at cost basis 50, sold at 60 under a fixed fee of 5.
-  run <- opening_run(function(ctx, params) ctx$flat(), ledgr::ledgr_cost_fixed_fee(5), run_id = "opening-fee")
+  db_path <- tempfile(fileext = ".duckdb")
+  run <- opening_run(function(ctx, params) ctx$flat(), ledgr::ledgr_cost_fixed_fee(5), run_id = "opening-fee",
+                     db_path = db_path)
   fills <- run$fills
-  expect_equal(fills$qty, 100)
-  expect_equal(fills$fee, 5)
-  expect_equal(fills$realized_pnl, 100 * (60 - 50))
-  equity <- run$equity
+  expect_equal(fills$qty, 100, tolerance = 0)
+  expect_equal(fills$fee, 5, tolerance = 0)
+  expect_equal(fills$realized_pnl, 100 * (60 - 50), tolerance = 0)
   # Cash after the sale: 10000 + 100 * 60 - 5; nothing is held.
-  expect_equal(equity$cash[[nrow(equity)]], 10000 + 6000 - 5)
-  expect_equal(equity$equity[[nrow(equity)]], 15995)
+  equity <- run$equity
+  expect_equal(equity$cash[[nrow(equity)]], 10000 + 6000 - 5, tolerance = 0)
+  expect_equal(equity$equity[[nrow(equity)]], 15995, tolerance = 0)
+  # The stored book: realized P&L net of the fee, nothing unrealized.
+  book <- query_store(db_path, "SELECT realized_pnl, unrealized_pnl FROM equity_curve
+                                WHERE run_id = 'opening-fee' ORDER BY ts_utc")
+  expect_equal(book$realized_pnl[[nrow(book)]], 1000 - 5, tolerance = 0)
+  expect_equal(book$unrealized_pnl[[nrow(book)]], 0, tolerance = 0)
 })
 
 test_that("a target through zero from an opening long refuses as short exposure", {
@@ -288,9 +313,11 @@ test_that("a target through zero from an opening long refuses as short exposure"
 
 test_that("a rerun after a failed attempt starts at pulse one and realizes the opening basis once", {
   # Sell 40 on day 1 and the remaining 60 on day 2, both at 60 against a
-  # basis of 50. The first attempt fails when the store refuses the ledger
-  # write (a disk-full error at the database boundary).
-  snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = rep(60, 4))), db_path = tempfile(fileext = ".duckdb"))
+  # basis of 50. The first attempt fails when the store refuses the first
+  # ledger write that carries a fill (a disk-full error at the database
+  # boundary), after the opening has been posted.
+  db_path <- tempfile(fileext = ".duckdb")
+  snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = rep(60, 4))), db_path = db_path)
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   strategy <- function(ctx, params) {
     day <- substr(ctx$ts_utc, 1L, 10L)
@@ -301,20 +328,43 @@ test_that("a rerun after a failed attempt starts at pulse one and realizes the o
   }
   exp <- ledgr::ledgr_experiment(snapshot, strategy, cost_model = ledgr::ledgr_cost_zero(),
     opening = ledgr::ledgr_opening(cash = 10000, positions = c(AAA = 100), cost_basis = c(AAA = 50)))
+  seen <- new.env()
+  seen$fill_write <- FALSE
   local({
     append <- DBI::dbAppendTable
     testthat::local_mocked_bindings(dbAppendTable = function(conn, name, value, ...) {
-      if (identical(name, "ledger_events")) stop("disk full")
+      if (identical(name, "ledger_events") && any(value$event_type == "FILL")) {
+        seen$fill_write <- TRUE
+        stop("disk full")
+      }
       append(conn, name, value, ...)
     }, .package = "DBI")
     expect_error(ledgr::ledgr_run(exp, run_id = "restart"), "disk full")
   })
-  bt <- ledgr::ledgr_run(exp, run_id = "restart")
-  on.exit(close(bt), add = TRUE)
-  fills <- as.data.frame(ledgr::ledgr_results(bt, "fills"))
-  expect_equal(fills$qty, c(40, 60))
-  expect_equal(fills$realized_pnl, c(40 * 10, 60 * 10))
-  equity <- as.data.frame(ledgr::ledgr_results(bt, "equity"))
-  expect_equal(equity$cash[[nrow(equity)]], 10000 + 100 * 60)
-  expect_equal(equity$positions_value[[nrow(equity)]], 0)
+  expect_true(seen$fill_write)
+  failed <- query_store(db_path, "SELECT status FROM runs WHERE run_id = 'restart'")
+  expect_identical(failed$status, "FAILED")
+
+  run <- local({
+    bt <- ledgr::ledgr_run(exp, run_id = "restart")
+    on.exit(close(bt), add = TRUE)
+    run_tables(bt)
+  })
+  fills <- run$fills
+  expect_equal(fills$qty, c(40, 60), tolerance = 0)
+  expect_equal(fills$realized_pnl, c(40 * 10, 60 * 10), tolerance = 0)
+  expect_identical(sum(run$ledger$source %in% "opening_position"), 1L)
+  # The stored book realizes the opening basis once: 100 x (60 - 50).
+  book <- query_store(db_path, "SELECT realized_pnl, unrealized_pnl FROM equity_curve
+                                WHERE run_id = 'restart' ORDER BY ts_utc")
+  expect_equal(book$realized_pnl[[nrow(book)]], 1000, tolerance = 0)
+  expect_equal(book$unrealized_pnl[[nrow(book)]], 0, tolerance = 0)
+  # Reconstruction rebuilds the derived state, so it needs a writable connection.
+  rebuilt <- local({
+    con <- DBI::dbConnect(duckdb::duckdb(), db_path)
+    on.exit(DBI::dbDisconnect(con, shutdown = TRUE), add = TRUE)
+    ledgr::ledgr_state_reconstruct("restart", con)
+  })
+  expect_equal(rebuilt$positions$qty[rebuilt$positions$instrument_id == "AAA"], 0, tolerance = 0)
+  expect_equal(rebuilt$equity_curve$realized_pnl[[nrow(rebuilt$equity_curve)]], 1000, tolerance = 0)
 })
