@@ -21,6 +21,30 @@ arg <- function(n, d = NULL) {
 }
 script <- normalizePath(sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)[[1L]]), winslash = "/")
 root <- dirname(dirname(dirname(script)))
+# An output directory must lie outside the protected trees. Paths are compared
+# after resolving the longest existing ancestor (so relative and differently
+# cased spellings of a directory agree) and, on Windows, case-insensitively.
+canonical_path <- function(p) {
+  p <- normalizePath(p, winslash = "/", mustWork = FALSE)
+  rest <- character()
+  while (!file.exists(p) && !identical(dirname(p), p)) {
+    rest <- c(basename(p), rest)
+    p <- dirname(p)
+  }
+  p <- sub("/+$", "", normalizePath(p, winslash = "/", mustWork = FALSE))
+  out <- paste(c(p, rest), collapse = "/")
+  if (identical(.Platform$OS.type, "windows")) tolower(out) else out
+}
+path_is_under <- function(path, dir) {
+  a <- canonical_path(path)
+  b <- canonical_path(dir)
+  identical(a, b) || startsWith(a, paste0(b, "/"))
+}
+base_out <- arg("out")
+if (is.null(base_out) || !nzchar(base_out)) stop("--out=<temporary directory> is required", call. = FALSE)
+if (path_is_under(base_out, file.path(root, "tests"))) {
+  stop("--out must not be under tests/; a fixture update is a separate reviewed diff", call. = FALSE)
+}
 evidence <- file.path(root, "dev", "lean_core", "parity", "evidence")
 records <- utils::read.csv(file.path(evidence, "ldg3282", "oracle_records.csv"), stringsAsFactors = FALSE)
 tables <- utils::read.csv(file.path(evidence, "ldg3282", "oracle_tables.csv"), stringsAsFactors = FALSE)
@@ -99,13 +123,6 @@ for (topic in topics) {
 # Reference text is UTF-8. A session that cannot represent it (a C locale)
 # would write non-ASCII cells as <U+XXXX> escapes, so it writes nothing.
 if (!isTRUE(l10n_info()[["UTF-8"]])) stop("the extractor needs a UTF-8 session; nothing was written", call. = FALSE)
-base_out <- arg("out")
-if (is.null(base_out) || !nzchar(base_out)) stop("--out=<temporary directory> is required", call. = FALSE)
-tests_dir <- normalizePath(file.path(root, "tests"), winslash = "/", mustWork = FALSE)
-out_norm <- normalizePath(base_out, winslash = "/", mustWork = FALSE)
-if (identical(out_norm, tests_dir) || startsWith(out_norm, paste0(tests_dir, "/"))) {
-  stop("--out must not be under tests/; a fixture update is a separate reviewed diff", call. = FALSE)
-}
 for (topic in names(outputs)) {
   dir <- file.path(base_out, topic)
   dir.create(dir, recursive = TRUE, showWarnings = FALSE)

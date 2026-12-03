@@ -6,17 +6,20 @@ Section 2. Code review checks them; no tool enforces them.
 
 ## Running the suite
 
+In a fresh R session, from the package root:
+
 ```r
-pkgload::load_all(".")
+if (!nzchar(Sys.getenv("LEDGR_INTERNAL_DEBUG"))) {
+  Sys.setenv(LEDGR_INTERNAL_DEBUG = "1")
+}
 testthat::test_local(".")
 ```
 
-The suite runs with ledgr's internal debug checks on. To run it with them
-off, set the variable before ledgr loads, in a fresh R session:
-
-```r
-Sys.setenv(LEDGR_INTERNAL_DEBUG = "0")
-```
+ledgr reads `LEDGR_INTERNAL_DEBUG` when it loads, so the variable must be set
+before that; the lines above run the suite with the internal debug checks on,
+as `R CMD check` does. To run with them off, set it to `"0"` first, in a
+fresh session. Until the first test file exists (LDG-3302), `test_local()`
+reports an empty directory; `tests/testthat.R` skips the run in that case.
 
 `R CMD check` runs the whole suite through `tests/testthat.R`. CI runs the
 whole suite in every job; there are no profiles, lanes or file selections.
@@ -29,7 +32,8 @@ whole suite in every job; there are no profiles, lanes or file selections.
   no declarations, claims, IDs, profiles or other metadata.
 - **A short header** names the `contracts.md#contract-...` rule groups the file
   covers and any independent reference it uses. A regression test carries a
-  line on the defect it guards and its ticket, beside the test.
+  line on the defect it guards and its ticket, beside the test. A header
+  establishes no coverage; only the tests do.
 - **Readable together.** Setup and expectations sit next to each other. Use
   small inputs and expectations from independent arithmetic or frozen data;
   never compute an expectation with the code under test.
@@ -50,6 +54,8 @@ whole suite in every job; there are no profiles, lanes or file selections.
   probe statements, take namespace censuses or rewrite functions to establish
   correctness. Calling internal producers directly is fine: test planner, lot
   and carrier properties there, and integration through run and sweep output.
+  A promise only about where a statement sits is not tested; no general fold
+  observer is added.
 - **Mocks** may provoke a failure at an existing dependency boundary; they
   never supply the result being asserted. A missing boundary is reported to
   the maintainer, not built in a test.
@@ -57,10 +63,13 @@ whole suite in every job; there are no profiles, lanes or file selections.
   `contract-documentation-terminal-disclosure`).
 - **Skips.** `skip_if_not_installed()` for optional packages. `skip_on_cran()`
   only for a workload that is genuinely unsuitable there, with the reason
-  beside it. No coverage-instrumentation or blanket platform skips.
+  beside it; using workers alone does not justify hiding core behaviour. No
+  coverage-instrumentation or blanket platform skips. Skips are reported, and
+  optional cases run in the CI jobs that have the optional packages.
 - **No thresholds.** No test-time, size or coverage limits, confirmation
   clocks, completeness checkers or tests of the test suite. Times are
-  recorded; the CRAN check time is checked before a CRAN submission.
+  recorded; the CRAN check time is checked before a CRAN submission. Existing
+  product performance obligations are separate and stay.
 - **A test that finds a product defect** keeps its contracted expectation. It
   is reported to the maintainer with the smallest reproducer; it is never
   skipped or loosened to turn the suite green.

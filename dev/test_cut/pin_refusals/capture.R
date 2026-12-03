@@ -21,9 +21,27 @@ args <- commandArgs(TRUE)
 arg <- function(n) { v <- grep(paste0("^--", n, "="), args, value = TRUE); if (!length(v)) stop("--", n, " is required", call. = FALSE); sub(paste0("^--", n, "="), "", v[[1L]]) }
 pin_lib <- normalizePath(arg("pin-lib"), winslash = "/"); repo <- normalizePath(arg("repo"), winslash = "/")
 topic <- arg("topic"); out <- arg("out")
-out_norm <- normalizePath(out, winslash = "/", mustWork = FALSE)
+# An output directory must lie outside the protected trees. Paths are compared
+# after resolving the longest existing ancestor (so relative and differently
+# cased spellings of a directory agree) and, on Windows, case-insensitively.
+canonical_path <- function(p) {
+  p <- normalizePath(p, winslash = "/", mustWork = FALSE)
+  rest <- character()
+  while (!file.exists(p) && !identical(dirname(p), p)) {
+    rest <- c(basename(p), rest)
+    p <- dirname(p)
+  }
+  p <- sub("/+$", "", normalizePath(p, winslash = "/", mustWork = FALSE))
+  out <- paste(c(p, rest), collapse = "/")
+  if (identical(.Platform$OS.type, "windows")) tolower(out) else out
+}
+path_is_under <- function(path, dir) {
+  a <- canonical_path(path)
+  b <- canonical_path(dir)
+  identical(a, b) || startsWith(a, paste0(b, "/"))
+}
 for (forbidden in file.path(repo, c("tests", "dev/test_cut/pin_refusals"))) {
-  if (identical(out_norm, forbidden) || startsWith(out_norm, paste0(forbidden, "/"))) {
+  if (path_is_under(out, forbidden)) {
     stop("--out must be a temporary directory, not under ", forbidden, call. = FALSE)
   }
 }
