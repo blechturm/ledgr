@@ -141,6 +141,16 @@ merged tree differs from 063cc915 only in the test-lanes RFC's design files.
 Run 2 and the claim proof are the stated reason for every row of
 `blocks.csv` with `old_block_removed`.
 
+**Order against decision 8 (WS52 close review, finding 1).** Old fold-core
+blocks were deleted on `l98-int` before run 2 and the claim proof; for
+example, 8175ce11 deleted `test-ws4a-carrier.R`. Both proofs exercised the
+already-pruned tree at 063cc915. They preceded its integration into
+`cut29-tests` at 0a711daa, not the deletions. This deviates from decision 8's
+required order. **Maintainer disposition (2026-12-03, "A"): accepted.** Run 2
+had to test the pruned selection, so the deletions had to exist first; the
+merge into `cut29-tests` was the point of no return, and a failed run 2
+would have meant dropping the side branch.
+
 ## Open for LDG-3299
 
 - The fast-lane speed exception: local ~105 s, which suggests about 130 s

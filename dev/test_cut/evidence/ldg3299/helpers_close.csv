@@ -93,7 +93,8 @@
 "helper-fold-probe.R","ledgr_test_probe_state",1,TRUE
 "helper-fold-probe.R","ledgr_test_probe_abort",3,TRUE
 "helper-fold-probe.R","ledgr_test_probe_missing",4,TRUE
-"helper-fold-probe.R","ledgr_test_probe_strip",17,TRUE
+"helper-fold-probe.R","ledgr_test_probe_strip",32,TRUE
+"helper-fold-probe.R","ledgr_test_probe_is_covr_trace",6,TRUE
 "helper-fold-probe.R","ledgr_test_probe_block",1,TRUE
 "helper-fold-probe.R","ledgr_test_probe_edit",49,TRUE
 "helper-fold-probe.R","ledgr_test_probe_defs",10,TRUE

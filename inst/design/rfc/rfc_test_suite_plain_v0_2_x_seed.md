@@ -164,7 +164,7 @@ scripts under `dev/` or `tools/`, run at release or on demand.
 - **Q5. Rebuild or prune.** P0 rebuilds. The alternative is revision 20's
   keep-list over the current suite, with the rules of P4 and P6 applied
   file by file. Which, and with which limits? Proposed: about 20,000 lines
-  of maintained test code in total (about a third of `R/`, against 72,334
+  of maintained test code in total (about a third of `R/`, against 72,365
   today), roughly 150 to 300 lines per contract rule group, the whole suite
   in about 10 minutes on CI; the pilot checks these numbers.
 

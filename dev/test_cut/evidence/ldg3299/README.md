@@ -40,17 +40,17 @@ output on the final tree; the baseline is
 | --- | --- | --- |
 | Test files with blocks | 236 | 84 |
 | Blocks | 1,369 | 821 |
-| Executed expectations (complete suite) | 24,699 | 20,545 |
-| Test R lines (`tests/**/*.R`) | 92,357 | 60,686 |
-| Maintained test source (with metadata, runners, pin extractor, refusal cases) | 98,037 | 72,334 |
+| Executed expectations (complete suite) | 24,699 | 20,544 |
+| Test R lines (`tests/**/*.R`) | 92,357 | 60,717 |
+| Maintained test source (with metadata, runners, pin extractor, refusal cases) | 98,037 | 72,365 |
 | `R/` | 66,661 | 66,290 |
 | Fixture bytes | 400,307 | 1,164,929 |
-| Rebuilt fold layer (blocks, helpers, checker share) | 39,004 | 27,097 |
+| Rebuilt fold layer (blocks, helpers, checker share) | 39,004 | 27,119 |
 
-- The complete maintained suite is smaller than its baseline (72,334 against
-  98,037). It is **6,044 lines above the `R/` budget**: a recorded overrun,
+- The complete maintained suite is smaller than its baseline (72,365 against
+  98,037). It is **6,075 lines above the `R/` budget**: a recorded overrun,
   accepted by the maintainer as above, routed to the second test cut.
-- The rebuilt fold layer is smaller than its scoped baseline (27,097 against
+- The rebuilt fold layer is smaller than its scoped baseline (27,119 against
   39,004).
 - Fixture bytes grew because reference values are now recorded from the pin
   instead of computed in tests.
@@ -92,7 +92,7 @@ Run 2 detected 123 of 123 product faults. Five are now detected only by
 review blocks: `capture_lost_at_growth`, `entitlement_bound_after_fills`,
 `post_cash_not_installed`, `mark_metadata` (LDG-3298,
 `dev/test_cut/evidence/ldg3298/moved_to_review_run2.csv`) and
-`zv_valued_prefix_reported` (38 review detectors; its last fast detector
+`zv_valued_prefix_reported` (39 detectors: 37 in review and two in heavy_protocol; its last fast detector
 moved with LTB-0600). Recorded; the second test cut re-decides placement.
 
 ## Test changes made to get CI green, with their reasons
@@ -101,9 +101,9 @@ None changes the product or a recorded reference value.
 
 | Commit | Change | Reason |
 | --- | --- | --- |
-| 6c0d3dae | workflow: drop the v0.1.x acceptance step; point the rule-4 step at `test-snapshot-identity.R` LTB-0249 | LDG-3298 retired both files; the steps failed with "No test files found" |
-| 6c0d3dae | `test-fold-carrier.R`: both sides re-encoded at the platform's `%.17g` before comparing | glibc and Windows print the 17th digit of `2e-300` differently; the comparison stays exact double equality |
-| 6c0d3dae | formatting of 26 test and extractor files | 1,704 findings of the blocking formatting lint; parse tokens and comments unchanged apart from braces and semicolons |
+| 100b2601 | workflow: drop the v0.1.x acceptance step; point the rule-4 step at `test-snapshot-identity.R` LTB-0249 | LDG-3298 retired both files; the steps failed with "No test files found" |
+| 100b2601 | `test-fold-carrier.R`: both sides re-encoded at the platform's `%.17g` before comparing | glibc and Windows print the 17th digit of `2e-300` differently; the comparison stays exact double equality |
+| 100b2601 | formatting of 26 test and extractor files | 1,704 findings of the blocking formatting lint; parse tokens and comments unchanged apart from braces and semicolons |
 | 9fab435e | fold probe unwraps covr's statement counters; envelope readers and the registry replay read the same; two fingerprint blocks skip under covr; the claims-view block follows the coverage switch | the coverage step had never run on the rebuilt suite; covr rewrites function bodies |
 | da9e9957 | fold probe reads covr 4.1's braced `if` branches as written | covr 4.1.0 (2026-12-01) braces the true branch of a traced `if` with `else` |
 | d9dab692 | PIT regeneration block: md5 comparison deleted | maintainer decision above |
@@ -130,5 +130,13 @@ Coverage locally (covr 4.1.0): 89.15 % against the 80 % threshold.
   WS52: narrowed by the maintainer on 2026-12-03 ("A") to the order of
   deletion, the dispositions, unchanged oracles (including the CI-fix
   commits), the budget and timing records and the verification record; the
-  per-case read of every converted file moves to the second test cut's
-  keep-list. PENDING.
+  per-case read of every converted file moves to the second test cut
+  (now a rebuild). Round 1 (Codex CLI, clean context, at 0db32a57;
+  inst/design/ledgr_v0_2_3_spec_packet/ws52_close_review_round1.md):
+  CHANGES_REQUIRED, findings 1 to 4. Finding 1 (old fold-core blocks deleted
+  on l98-int before run 2, not after): accepted by the maintainer on
+  2026-12-03 ("A"), recorded in the LDG-3298 README and evidence. Findings 2
+  to 4 corrected: the budget CSVs recounted on the final tree (72,365 lines,
+  6,075 over R/, fold layer 27,119, 20,544 expectations); the
+  zv_valued_prefix_reported detector count (39: 37 review, 2 heavy); the CI
+  fix commit 100b2601. No unrecorded weakening of a kept test was found.
