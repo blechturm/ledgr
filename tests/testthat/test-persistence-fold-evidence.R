@@ -1,6 +1,173 @@
 # contracts.md#contract-persistence-fold-evidence
+# contracts.md#contract-context-pulse-data (carried anchors on restart)
 # Independent reference: opening two shares at 8, liquidation at 10 gives
 # cash 120 and realized P&L 4. No attempt may contribute two openings.
+
+# LDG-2993: restarted composition uses the same entitlement boundary as
+# the fold, including the stop pulse even when it values no equity row.
+test_that("restarted acquisition and spin-off composition bind only the processed run", {
+  exercise <- function(subtype, stop_day) {
+    axis <- as.POSIXct("2020-01-01 16:00:00", tz = "UTC") + 86400 * 0:4
+    at <- axis[[1L]] + 86400 * c(0, 2, -1, 4, 5)
+    actions <- ledgr::ledgr_facts_equity_corporate_actions(data.frame(
+      subtype = subtype, parent_instrument_id = c("AAA", "BBB", "BEFORE", "AFTER", "OUTSIDE"),
+      entitlement_time = at, effective_time = at, knowledge_time = axis[[1L]] - 86400 * 2,
+      complete = TRUE, provenance_tier = "snapshot_bound", gross_cash_per_parent_unit = 30,
+      gross_cash_validated = TRUE, recipient_instrument_id = "RECIPIENT",
+      recipient_quantity_per_parent_unit = 0.5, recipient_identity_validated = TRUE,
+      recipient_quantity_validated = TRUE))
+    stop_prices <- rep(1, 5)
+    if (stop_day <= 5) stop_prices[stop_day:5] <- NA_real_
+    snapshot <- persistence_session_snapshot(list(AAA = rep(10, 5), BBB = rep(10, 5), BEFORE = rep(10, 5),
+      AFTER = rep(10, 5), OUTSIDE = rep(10, 5), RECIPIENT = rep(20, 5), STOP = stop_prices,
+      CLOCK = rep(1, 5)), extra_facts = list(actions))
+    on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+    exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
+      if (isTRUE(getOption("ledgr.test.entitlement_failure")) && ctx$ts_utc == "2020-01-03T16:00:00Z") stop("entitlement restart")
+      target <- ctx$hold()
+      if (ctx$ts_utc == "2020-01-02T16:00:00Z") target[["BBB"]] <- 5
+      target
+    }, opening = ledgr::ledgr_opening(cash = 1000, positions = c(AAA = 2, BBB = 2, BEFORE = 2, AFTER = 2, OUTSIDE = 2, STOP = 1),
+      cost_basis = c(AAA = 8, BBB = 8, BEFORE = 8, AFTER = 8, OUTSIDE = 8, STOP = 1)),
+      cost_model = ledgr::ledgr_cost_zero(), valuation_policy = ledgr::ledgr_valuation_stale(0, exhausted = "refuse"),
+      corporate_action_policy = ledgr::ledgr_corporate_actions_research())
+    if (stop_day > 1) {
+      withr::with_options(list(ledgr.test.entitlement_failure = TRUE),
+        expect_error(ledgr::ledgr_run(exp, run_id = "entitlement-restart"), "entitlement restart", fixed = TRUE))
+      expect_identical(ledgr::ledgr_run_info(snapshot, "entitlement-restart")$status, "FAILED")
+    }
+    bt <- ledgr::ledgr_run(exp, run_id = "entitlement-restart")
+    on.exit(close(bt), add = TRUE)
+    report <- ledgr::ledgr_corporate_action_summary(bt)$omitted_value
+    parents <- if (stop_day == 1) "AAA" else if (stop_day == 4) c("AAA", "BBB") else c("AAA", "BBB", "AFTER")
+    expected_ids <- actions$rows$fact_id[match(parents, actions$rows$parent_instrument_id)]
+    expect_setequal(report$source_fact_id, expected_ids)
+    report <- report[match(expected_ids, report$source_fact_id), ]
+    # BBB's three-share fill at the entitlement open is excluded; both
+    # reports bind the two opening shares, and AAA binds on pulse one.
+    expect_identical(report$entitled_parent_quantity, rep(2, length(parents)))
+    expect_identical(report$modeled_cash_credited, if (subtype == "cash_acquisition") {
+      if (stop_day == 1) 20 else if (stop_day == 4) c(20, 50) else c(20, 50, 20)
+    } else {
+      rep(0, length(parents))
+    })
+    expect_identical(ledgr::ledgr_run_info(snapshot, bt$run_id)$status, if (stop_day <= 5) "INCOMPLETE" else "DONE")
+    expect_equal(nrow(ledgr::ledgr_results(bt, "equity")), if (stop_day <= 5) stop_day - 1 else 5)
+    ledger <- ledgr::ledgr_results(bt, "ledger")
+    expect_identical(sum(ledger$source %in% "opening_position"), 6L)
+    excluded <- if (stop_day <= 5) c("BEFORE", "AFTER", "OUTSIDE") else c("BEFORE", "OUTSIDE")
+    expect_false(any(ledger$source_fact_id %in% actions$rows$fact_id[actions$rows$parent_instrument_id %in% excluded]))
+    if (stop_day > 1) {
+      fills <- ledgr::ledgr_results(bt, "fills")
+      expect_identical(fills$instrument_id, "BBB")
+      expect_identical(fills$qty, 3)
+      expect_identical(fills$ts_utc, as.POSIXct("2020-01-03 09:30:00", tz = "UTC"))
+    }
+  }
+  for (subtype in c("cash_acquisition", "spin_off")) {
+    for (stop_day in c(1, 4, 6)) exercise(subtype, stop_day)
+  }
+})
+
+# LCL-0280: exceptions keep the stage of the producer that failed.
+test_that("context construction failures are valuation and state application failures are accounting", {
+  snapshot <- persistence_session_snapshot(list(AAA = rep(10, 3)))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
+    list(targets = ctx$hold(), state_update = list(step = 1L))
+  }, portfolio_state = list(step = 0L), opening = ledgr::ledgr_opening(cash = 100),
+    cost_model = ledgr::ledgr_cost_zero())
+  testthat::with_mocked_bindings({
+    expect_error(ledgr::ledgr_run(exp, run_id = "context-stage"), "context construction failed", fixed = TRUE)
+  }, ledgr_pulse_context_build = function(...) stop("context construction failed"), .package = "ledgr")
+  apply <- ledgr:::ledgr_strategy_state_apply_values
+  testthat::with_mocked_bindings({
+    expect_error(ledgr::ledgr_run(exp, run_id = "state-stage"), "state application failed", fixed = TRUE)
+  }, ledgr_strategy_state_apply_values = function(previous, update, ...) {
+    if (identical(update$step, 1L)) stop("state application failed")
+    apply(previous, update, ...)
+  }, .package = "ledgr")
+  con <- ledgr:::get_connection(snapshot)
+  d <- DBI::dbGetQuery(con, "SELECT run_id, stage, outcome, reason_code FROM run_diagnostics ORDER BY run_id")
+  expect_identical(d$run_id, c("context-stage", "state-stage"))
+  expect_identical(d$stage, c("valuation", "accounting"))
+  expect_identical(d$outcome, rep("error", 2))
+  expect_identical(d$reason_code, rep("fold_exception", 2))
+  expect_identical(DBI::dbGetQuery(con, "SELECT status FROM runs ORDER BY run_id")$status, rep("FAILED", 2))
+})
+
+# LCL-0171: terminal resolution must not escape the fold transaction when
+# its append raises; this is distinct from a later FILL transfer failure.
+test_that("a failure before terminal append preserves the error and commits no terminal effects", {
+  snapshot <- persistence_session_snapshot(list(AAA = c(10, 12, 14)),
+    extra_facts = list(terminal_lifetime("AAA", 2L)))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(),
+    opening = ledgr::ledgr_opening(cash = 100, positions = c(AAA = 2), cost_basis = c(AAA = 8)),
+    cost_model = ledgr::ledgr_cost_zero())
+  got <- testthat::with_mocked_bindings({
+    tryCatch(ledgr::ledgr_run(exp, run_id = "terminal-append"), error = identity)
+  }, ledgr_disposition_post = function(...) stop("terminal append failed"), .package = "ledgr")
+  expect_s3_class(got, "simpleError")
+  expect_identical(conditionMessage(got), "terminal append failed")
+  con <- ledgr:::get_connection(snapshot)
+  row <- DBI::dbGetQuery(con, "SELECT status, error_msg FROM runs WHERE run_id = 'terminal-append'")
+  expect_identical(row$status, "FAILED")
+  expect_identical(row$error_msg, "terminal append failed")
+  ledger <- DBI::dbGetQuery(con, "SELECT event_type, source, cash_delta, position_delta FROM ledger_events WHERE run_id = 'terminal-append' ORDER BY event_seq")
+  expect_identical(ledger$event_type, "CASHFLOW")
+  expect_identical(ledger$source, "opening_position")
+  expect_identical(ledger$cash_delta, 0)
+  expect_identical(ledger$position_delta, 2)
+  for (table in c("equity_curve", "run_completion")) {
+    expect_equal(DBI::dbGetQuery(con, paste0("SELECT COUNT(*) AS n FROM ", table,
+      " WHERE run_id = 'terminal-append'"))$n, 0)
+  }
+  state <- ledgr:::ledgr_state_asof(con, "terminal-append", 100,
+    as.POSIXct("2020-01-03 16:00:00", tz = "UTC"), instrument_ids = "AAA")
+  expect_identical(state$cash, 100)
+  expect_identical(unname(state$positions), 2)
+  expect_identical(ledgr:::ledgr_lot_book_live_count(state$lot_state, 1L), 1L)
+})
+
+# LTB-1159: a fresh attempt retains the declared carried anchors, while
+# ordinary openings obtain anchors only from the new attempt's fills.
+test_that("durable restarts preserve carried entry and exit anchors and absolute bar ages", {
+  snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = 11:16)),
+    db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  for (carried in c(FALSE, TRUE)) {
+    seen <- new.env(parent = emptyenv())
+    seen$rows <- list()
+    strategy <- function(ctx, params) {
+      if (isTRUE(getOption("ledgr.test.anchor_failure")) && ctx$ts_utc == "2020-01-04T00:00:00Z") stop("anchor restart")
+      seen$rows[[ctx$ts_utc]] <- list(entry = as.numeric(ctx$entry_at), exit = as.numeric(ctx$exit_at),
+        age_entry = as.numeric(ctx$bars_since_entry), age_exit = as.numeric(ctx$bars_since_exit),
+        price = unname(ctx$entry_price))
+      day <- as.integer(substr(ctx$ts_utc, 9L, 10L))
+      c(AAA = c(3, 1, 0, 1, 1, 1)[[day]])
+    }
+    opening <- if (carried) ledgr::ledgr_opening(cash = 100, positions = c(AAA = 2), cost_basis = c(AAA = 10)) else
+      ledgr::ledgr_opening(cash = 100)
+    if (carried) opening$carried <- list(lots = NULL, pending = NULL, frozen = character(),
+      position_facts = list(instrument_id = "AAA", entry_at = "2020-01-01T00:00:00Z", exit_at = "2020-01-01T00:00:00Z"))
+    exp <- ledgr::ledgr_experiment(snapshot, strategy, opening = opening, cost_model = ledgr::ledgr_cost_zero())
+    id <- paste0("anchors-", carried)
+    withr::with_options(list(ledgr.test.anchor_failure = TRUE),
+      expect_error(ledgr::ledgr_run(exp, run_id = id), "anchor restart", fixed = TRUE))
+    seen$rows <- list()
+    bt <- ledgr::ledgr_run(exp, run_id = id)
+    on.exit(close(bt), add = TRUE)
+    field <- function(name) unname(vapply(seen$rows, `[[`, numeric(1), name))
+    at <- as.numeric(as.POSIXct("2020-01-01", tz = "UTC")) + 86400 * 0:5
+    expect_identical(field("entry"), if (carried) at[c(1, 1, 1, NA, 5, 5)] else at[c(NA, 2, 2, NA, 5, 5)])
+    expect_identical(field("exit"), if (carried) at[c(1, 1, 1, 4, 4, 4)] else at[c(NA, NA, NA, 4, 4, 4)])
+    expect_identical(field("age_entry"), if (carried) c(0, 1, 2, NA, 0, 1) else c(NA, 0, 1, NA, 0, 1))
+    expect_identical(field("age_exit"), if (carried) c(0, 1, 2, 0, 1, 2) else c(Inf, Inf, Inf, 0, 1, 2))
+    expect_identical(field("price"), if (carried) c(10, 32 / 3, 12, NA, 15, 15) else c(NA, 12, 12, NA, 15, 15))
+    close(bt)
+  }
+})
 
 # Early-exit regression, Cut 10 LDG-2975: preparation interrupts used to leave
 # a nonterminal row behind rather than record FAILED and rethrow.

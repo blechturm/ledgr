@@ -1,5 +1,28 @@
 # contracts.md#contract-availability-provider-and-timing
+# contracts.md#contract-persistence-fold-evidence (entitlement boundaries)
 # References: literal decision/member axes, next-session opens and fact cutoffs.
+
+# LDG-2993: rebuilding a past entitlement uses the prior close, excluding
+# entitlement-session opening fills; the first pulse uses opening quantities.
+test_that("rebuilt entitlements bind prior-pulse holdings and first-pulse openings", {
+  axis <- as.POSIXct("2020-01-01 16:00:00", tz = "UTC") + 86400 * 0:4
+  opening <- ledgr:::ledgr_opening_position_event_rows("entitlement", axis[[1L]], c(AAA = 5), c(AAA = 10), 1L)
+  fills <- ledgr:::ledgr_accounting_rows(event_id = c("buy", "sell"), run_id = "entitlement",
+    ts_utc = axis[c(3, 4)] - 6.5 * 3600, event_type = "FILL", instrument_id = "AAA",
+    side = c("BUY", "SELL"), qty = c(3, 2), price = 10, fee = 0, event_seq = 2:3,
+    cash_delta = c(-30, 20), position_delta = c(3, -2))
+  facts <- ledgr::ledgr_facts_equity_corporate_actions(data.frame(fact_id = c("first", "third", "fourth"),
+    subtype = "ordinary_cash_dividend", parent_instrument_id = "AAA", entitlement_time = axis[c(1, 3, 4)],
+    effective_time = axis[[5L]], knowledge_time = axis[[1L]] - 86400, complete = TRUE,
+    provenance_tier = "snapshot_bound", gross_cash_per_parent_unit = 1, gross_cash_validated = TRUE))$rows
+  facts$snapshot_id <- "entitlement-snapshot"
+  plan <- ledgr:::ledgr_corporate_action_plan(rows = facts,
+    policy_identity = ledgr:::ledgr_corporate_action_policy_identity(ledgr::ledgr_corporate_actions()),
+    pulses_posix = axis, instrument_ids = "AAA", existing_events = rbind(opening, fills), start_idx = 5L)
+  order <- order(facts$entitlement_time)
+  expect_identical(plan$state$bound[order], rep(TRUE, 3))
+  expect_identical(plan$state$quantity[order], c(5, 5, 8))
+})
 
 test_that("members sort by stable ID before held nonmembers and provider reads are independent of query order", {
   membership <- availability_membership(list(c("z", "B"), "a"), days = c(1, 3), known_days = c(1, 4))

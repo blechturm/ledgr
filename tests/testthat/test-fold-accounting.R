@@ -5,11 +5,108 @@
 # contracts.md#contract-execution-decision-and-fill-contexts (next-open fills)
 # contracts.md#contract-execution-fold-carrier (opening book and stored P&L)
 # contracts.md#contract-persistence-fold-evidence (a rerun of a failed attempt)
+# contracts.md#contract-context-pulse-data (non-fill position history)
 #
 # Independent references: the pin's recorded outcomes in fixtures/fold-accounting/,
 # fixtures/accounting/, fixtures/fold-entry/ (the opening-book run) and
 # fixtures/fold-carrier/ (the refused runs) (the old engine at 7f65733f;
 # PROVENANCE.md there), and hand arithmetic written beside each assertion.
+
+test_that("non-fill position history retains earlier changes when its typed buffers grow", {
+  history <- new.env(parent = emptyenv())
+  history$nmv <- 0L
+  history$mv <- list(pulse = integer(2), pos = integer(2), net = numeric(2))
+  ledgr:::ledgr_facts_moved(history, 1L, c(2, 3), c(0, 3))
+  ledgr:::ledgr_facts_moved(history, 2L, c(0, 3), c(4, 0))
+  expect_identical(history$nmv, 3L)
+  expect_identical(history$mv$pulse[1:3], c(1L, 2L, 2L))
+  expect_identical(history$mv$pos[1:3], c(1L, 1L, 2L))
+  expect_identical(history$mv$net[1:3], c(0, 4, 0))
+  ledgr:::ledgr_facts_moved(history, 3L, c(4, 0), c(0, 5))
+  ledgr:::ledgr_facts_moved(history, 4L, c(0, 5), c(6, 0))
+  expect_identical(history$nmv, 7L)
+  expect_identical(history$mv$pulse[1:7], c(1L, 2L, 2L, 3L, 3L, 4L, 4L))
+  expect_identical(history$mv$pos[1:7], c(1L, 1L, 2L, 1L, 2L, 1L, 2L))
+  expect_identical(history$mv$net[1:7], c(0, 4, 0, 0, 5, 6, 0))
+})
+
+# LTB-0663/0669/0670: non-fill history growth and mixed acquisition/fill
+# publication, reduced to integer prices so every economic oracle is by hand.
+test_that("growing non-fill histories and mixed fills conserve the book and preserve earlier output", {
+  for (growth in c(FALSE, TRUE)) {
+    execute <- function(halve_later = FALSE) {
+      ids <- if (growth) paste0("M", 1:8) else "A"
+      days <- if (growth) c(3, 3, 4, 5, 6, 7, 7, 8) else 5
+      axis <- as.POSIXct("2020-01-01 16:00:00", tz = "UTC") + 86400 * 0:9
+      prices <- stats::setNames(rep(list(rep(10, 10)), length(ids)), ids)
+      prices$B <- rep(20, 10)
+      if (halve_later) prices <- lapply(prices, function(x) {
+        x[7:10] <- x[7:10] / 2
+        x
+      })
+      actions <- ledgr::ledgr_facts_equity_corporate_actions(data.frame(fact_id = paste0("acq-", ids),
+        subtype = "cash_acquisition", parent_instrument_id = ids, entitlement_time = axis[days],
+        effective_time = axis[days], knowledge_time = axis[[1L]] - 3600, complete = TRUE,
+        provenance_tier = "snapshot_bound", gross_cash_per_parent_unit = 30, gross_cash_validated = TRUE))
+      snapshot <- availability_snapshot(prices, families = list(actions))
+      on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+      strategy <- function(ctx, params) {
+        target <- ctx$hold()
+        if (ctx$ts_utc == "2020-01-02T16:00:00Z") target[[params$id]] <- params$quantity
+        if (ctx$ts_utc == params$buy_at) target[["B"]] <- params$b_quantity
+        if (params$growth && ctx$ts_utc == "2020-01-06T16:00:00Z") target[["B"]] <- 0
+        target
+      }
+      params <- list(id = if (growth) "M8" else "A", quantity = if (growth) 12 else 14,
+        buy_at = if (growth) "2020-01-03T16:00:00Z" else "2020-01-06T16:00:00Z",
+        b_quantity = if (growth) 1 else 5, growth = growth)
+      exp <- ledgr::ledgr_experiment(snapshot, strategy,
+        opening = ledgr::ledgr_opening(cash = 1000, positions = stats::setNames(rep(10, length(ids)), ids),
+          cost_basis = stats::setNames(rep(8, length(ids)), ids)), cost_model = ledgr::ledgr_cost_zero())
+      bt <- ledgr::ledgr_run(exp, run_id = "nonfill-history", params = params)
+      on.exit(close(bt), add = TRUE)
+      c(run_tables(bt), list(book = DBI::dbGetQuery(ledgr:::get_connection(snapshot),
+        "SELECT realized_pnl, unrealized_pnl FROM equity_curve WHERE run_id = 'nonfill-history' ORDER BY ts_utc")))
+    }
+    run <- execute()
+    ledger <- run$ledger
+    expect_equal(ledger$event_seq, seq_len(if (growth) 19 else 4), tolerance = 0)
+    expect_identical(ledger$event_type, if (growth) c(rep("CASHFLOW", 8), "FILL", rep("DISPOSITION", 2),
+      "FILL", rep("DISPOSITION", 3), "FILL", rep("DISPOSITION", 3)) else c("CASHFLOW", "FILL", "DISPOSITION", "FILL"))
+    expect_identical(ledger$instrument_id, if (growth) c(paste0("M", 1:8), "M8", "M1", "M2", "B",
+      "M3", "M4", "M5", "B", "M6", "M7", "M8") else c("A", "A", "A", "B"))
+    disposed <- ledger[ledger$event_type == "DISPOSITION", ]
+    expect_identical(disposed$qty, if (growth) c(rep(10, 7), 12) else 14)
+    expect_identical(disposed$position_delta, -disposed$qty)
+    expect_identical(disposed$cash_delta, if (growth) c(rep(100, 7), 120) else 140)
+    expect_identical(run$fills$qty, if (growth) c(2, 1, 1) else c(4, 5))
+    expect_identical(run$fills$fee, rep(0, if (growth) 3 else 2))
+    expect_identical(run$equity$cash, if (growth) c(1000, 1000, 1180, 1260, 1360, 1460, 1680, 1800, 1800, 1800) else
+      c(1000, 1000, 960, 960, 1100, 1100, 1000, 1000, 1000, 1000))
+    # 80 opening shares at 10 (growth), or 10 at 10 (mixed), plus 1000 cash.
+    expect_identical(run$equity$equity, rep(if (growth) 1800 else 1100, 10))
+    expect_identical(tail(run$equity$positions_value, 1), if (growth) 0 else 100)
+    expect_identical(tail(run$book$realized_pnl, 1), if (growth) 160 else 20)
+    expect_identical(tail(run$book$unrealized_pnl, 1), 0)
+    expect_identical(sum(ledger$cash_delta), if (growth) 800 else 0)
+    expect_identical(sum(ledger$fee), 0)
+    # The final basis equals the remaining five B at 20, or an empty book.
+    expect_identical(sum(ledger$position_delta[ledger$instrument_id == "B"]), if (growth) 0 else 5)
+    changed <- execute(halve_later = TRUE)
+    cutoff <- as.POSIXct("2020-01-06 16:00:00", tz = "UTC")
+    for (table in c("ledger", "fills", "equity", "diagnostics")) {
+      before <- function(x) {
+        # A decision row also describes its later fill. Compare decisions
+        # strictly before the cutoff; all economics through it remain equal.
+        rows <- if (table == "diagnostics") x$ts_utc < cutoff else x$ts_utc <= cutoff
+        x <- x[rows, , drop = FALSE]
+        rownames(x) <- NULL
+        x
+      }
+      expect_identical(before(changed[[table]]), before(run[[table]]), info = table)
+    }
+  }
+})
 
 # Compares a result table with a frozen one, column by column: numbers and
 # instants exactly as numbers, everything else as text.
