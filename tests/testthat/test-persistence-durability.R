@@ -37,6 +37,19 @@ test_that("closed handles stay locators and verified reopen executes no strategy
   second <- ledgr::ledgr_run(exp, run_id = "second")
   on.exit(close(second), add = TRUE)
   expect_identical(ledgr::ledgr_run_info(reopened, "second")$status, "DONE")
+  # The explicit safety-net boundary reports its action and releases the
+  # durable handle. Fresh reads establish visibility, not that CHECKPOINT ran.
+  ledgr:::ledgr_backtest_open(second)
+  registry <- ledgr:::.ledgr_backtest_lifecycle_registry
+  previous <- registry$auto_checkpoint_message_emitted
+  on.exit(assign("auto_checkpoint_message_emitted", previous, envir = registry), add = TRUE)
+  registry$auto_checkpoint_message_emitted <- FALSE
+  expect_message(ledgr:::ledgr_backtest_auto_checkpoint_state(second$.state),
+    "ledgr auto-checkpointed durable run 'second'", fixed = TRUE)
+  expect_true(second$.state$auto_checkpointed)
+  expect_null(second$.state$con)
+  expect_null(second$.state$drv)
+  expect_identical(ledgr::ledgr_run_info(reopened, "second")$status, "DONE")
 })
 
 test_that("uninterpretable constraint metadata refuses instead of changing durable rows", {

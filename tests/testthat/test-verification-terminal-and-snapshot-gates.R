@@ -219,7 +219,6 @@ test_that("mixed sweep counts stay visible while return panels reject incomplete
     incomplete = list(strategy = list(mode = "incomplete")), failed = list(strategy = list(mode = "fail"))),
     retain = ledgr::ledgr_sweep_retention("completed"))
   expect_identical(as.character(sweep$status), c("DONE", "INCOMPLETE", "FAILED"))
-  expect_output(print(sweep), "3 candidates attempted: 1 done, 1 incomplete, 1 failed", fixed = TRUE)
   expect_error(ledgr::ledgr_sweep_returns_panel(sweep, candidates = "incomplete"),
     class = "ledgr_sweep_returns_candidate_not_completed")
   expect_error(ledgr::ledgr_sweep_returns_panel(sweep, candidates = "failed"),

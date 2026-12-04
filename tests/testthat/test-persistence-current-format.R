@@ -7,11 +7,11 @@ test_that("both schema constructors produce the frozen current catalogue and typ
   file <- ledgr::ledgr_db_init(tempfile(fileext = ".duckdb"))
   on.exit(DBI::dbDisconnect(file, shutdown = TRUE), add = TRUE)
   expect_true(ledgr:::ledgr_create_schema(memory))
-  golden <- utils::read.csv(testthat::test_path("fixtures", "schema-current-golden-rows.csv"),
+  golden <- utils::read.csv(testthat::test_path("fixtures", "persistence-current-format", "schema-current-golden-rows.csv"),
     colClasses = c("integer", rep("character", 3), "integer", "character", "character"),
     na.strings = character(), check.names = FALSE)
   expect_identical(unique(golden$schema_version), 126L)
-  counts <- utils::read.csv(testthat::test_path("fixtures", "schema-current-golden.csv"),
+  counts <- utils::read.csv(testthat::test_path("fixtures", "persistence-current-format", "schema-current-golden.csv"),
     colClasses = c("integer", "character", "character", "integer", "character"), na.strings = character())
   for (con in list(memory, file)) {
     rows <- ledgr:::ledgr_schema_catalogue_rows(ledgr:::ledgr_schema_normalized_catalogue(con))
@@ -109,15 +109,17 @@ test_that("store creation is empty-only and a dependency failure rolls its DDL b
 })
 
 test_that("validation detects a changed catalogue after a successful open and leaves rows intact", {
-  for (sql in c("DROP TABLE run_diagnostics", "ALTER TABLE runs DROP COLUMN label",
-    "DROP INDEX idx_snapshot_sessions_close")) {
+  for (case in list(c("DROP TABLE run_diagnostics", "Missing table: run_diagnostics"),
+    c("ALTER TABLE runs DROP COLUMN label", "Missing columns in runs: label"),
+    c("ALTER TABLE runs ALTER COLUMN status DROP NOT NULL", "Expected NOT NULL constraints missing for runs: status"),
+    c("DROP INDEX idx_snapshot_sessions_close", "missing index snapshot_sessions.idx_snapshot_sessions_close"))) {
     local({
       con <- disposable_connection()
       ledgr:::ledgr_create_schema(con)
       expect_true(ledgr:::ledgr_validate_schema(con))
       DBI::dbExecute(con, "INSERT INTO runs(run_id, created_at_utc, status) VALUES ('kept', CURRENT_TIMESTAMP, 'CREATED')")
-      DBI::dbExecute(con, sql)
-      expect_error(ledgr:::ledgr_validate_schema(con))
+      DBI::dbExecute(con, case[[1L]])
+      expect_error(ledgr:::ledgr_validate_schema(con), case[[2L]], fixed = TRUE)
       expect_identical(DBI::dbGetQuery(con, "SELECT run_id, status FROM runs"),
         data.frame(run_id = "kept", status = "CREATED"))
     })
@@ -130,6 +132,13 @@ test_that("validation detects a changed catalogue after a successful open and le
   expect_true(ledgr:::ledgr_validate_schema(con))
   expect_identical(DBI::dbReadTable(con, "runs"), before)
   expect_identical(nrow(DBI::dbReadTable(con, "ledger_events")), 0L)
+  # A public open after a successful one must notice a later change to the same file.
+  path <- tempfile(fileext = ".duckdb")
+  DBI::dbDisconnect(ledgr::ledgr_db_init(path), shutdown = TRUE)
+  opened <- ledgr::ledgr_db_init(path)
+  DBI::dbExecute(opened, "DROP INDEX idx_snapshot_sessions_close")
+  DBI::dbDisconnect(opened, shutdown = TRUE)
+  expect_error(ledgr::ledgr_db_init(path), "missing index snapshot_sessions.idx_snapshot_sessions_close", fixed = TRUE)
 })
 
 test_that("DuckDB enforces current status, not-null, primary and event sequence constraints", {

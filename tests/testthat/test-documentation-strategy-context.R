@@ -66,46 +66,101 @@ test_that("the authored table matches both callback surfaces including held nonm
   }
 })
 
-test_that("allocation, missing-input hold, zero weights and stateful exits produce hand targets", {
+test_that("contracted teaching articles keep their examples enabled and errors visible", {
+  for (article in c("causal-history", "strategy-development", "minimum-variance", "strategy-authoring-tools")) {
+    lines <- readLines(file.path(documentation_root(), "vignettes", paste0(article, ".qmd")), warn = FALSE)
+    expect_false(any(grepl("^\\s*#\\|\\s*(eval:\\s*false|error:\\s*true)\\s*$", lines)), info = article)
+  }
+})
+
+test_that("strategy-development labelled examples produce hand targets through warmup and returns", {
+  lines <- readLines(file.path(documentation_root(), "vignettes", "strategy-development.qmd"), warn = FALSE)
+  env <- new.env(parent = as.environment("package:ledgr"))
+  for (label in c("hold-example", "flat-strategy", "return-strategy", "return-strategy-helpers")) {
+    start <- which(lines == paste0("#| label: ", label))
+    expect_length(start, 1L)
+    end <- which(seq_along(lines) > start & lines == "```")[[1L]]
+    eval(parse(text = lines[(start + 1L):(end - 1L)]), env)
+  }
+  members <- data.frame(effective_from = ledgr::ledgr_utc("2019-12-31T16:00:00Z"),
+    knowledge_time = ledgr::ledgr_utc("2019-12-31T15:00:00Z"))
+  members$members <- list("AAA")
+  snapshot <- session_snapshot(list(AAA = c(rep(10, 5), 20), BBB = c(rep(20, 5), 10)),
+    extra_facts = list(ledgr::ledgr_facts_membership_snapshots(members, universe_id = "u", complete = TRUE)))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, env$positive_return,
+    universe = ledgr::ledgr_universe_members("u"),
+    features = list(ledgr::ledgr_ind_returns(5L)),
+    opening = ledgr::ledgr_opening(cash = 100, positions = c(BBB = 2), cost_basis = c(BBB = 20)),
+    cost_model = ledgr::ledgr_cost_zero())
+  early <- ledgr::ledgr_pulse_snapshot(exp, ts_utc = "2020-01-01T16:00:00Z")
+  late <- ledgr::ledgr_pulse_snapshot(exp, ts_utc = "2020-01-06T16:00:00Z")
+  on.exit(close(early), add = TRUE)
+  on.exit(close(late), add = TRUE)
+  expect_identical(early$members, "AAA")
+  # The article's hold-and-edit predicate retains the two-share nonmember.
+  expect_equal(c(env$hold_unless_down(early, list())), c(AAA = 0, BBB = 2), tolerance = 0)
+  expect_equal(c(env$flat_strategy(late, list())), c(AAA = 0, BBB = 0), tolerance = 0)
+  for (strategy in c("positive_return", "positive_return_helpers")) {
+    expect_equal(c(env[[strategy]](early, list(min_return = 0, qty = 10))), c(AAA = 0, BBB = 0), tolerance = 0)
+    expect_equal(c(env[[strategy]](late, list(min_return = 0, qty = 10))), c(AAA = 10, BBB = 0), tolerance = 0)
+  }
+})
+
+test_that("authoring article examples allocate, reserve a leaver, hold missing inputs and enter then exit", {
+  lines <- readLines(file.path(documentation_root(), "vignettes", "strategy-authoring-tools.qmd"), warn = FALSE)
+  env <- new.env(parent = as.environment("package:ledgr"))
+  for (label in c("top-momentum", "trend-momentum", "weekly-trend-momentum", "pattern-leavers", "pattern-position-facts-state")) {
+    start <- which(lines == paste0("#| label: ", label))
+    expect_length(start, 1L)
+    end <- which(seq_along(lines) > start & lines == "```")[[1L]]
+    # The first expression is the visible strategy definition; subsequent expressions
+    # run it on the article's larger demo data, which this hand example replaces.
+    eval(parse(text = lines[(start + 1L):(end - 1L)])[[1L]], env)
+  }
   members <- data.frame(effective_from = ledgr::ledgr_utc("2019-12-31T16:00:00Z"),
     knowledge_time = ledgr::ledgr_utc("2019-12-31T15:00:00Z"))
   members$members <- list(c("AAA", "BBB"))
-  snapshot <- session_snapshot(list(AAA = rep(10, 4), BBB = rep(20, 4), OLD = rep(5, 4)),
+  snapshot <- session_snapshot(list(AAA = rep(10, 10), BBB = rep(20, 10), OLD = rep(5, 10)),
     extra_facts = list(ledgr::ledgr_facts_membership_snapshots(members, universe_id = "u", complete = TRUE)))
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
-  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(),
-    universe = ledgr::ledgr_universe_members("u"), features = list(ledgr::ledgr_ind_returns(1L)),
+  exp <- ledgr::ledgr_experiment(snapshot, env$weekly_trend_momentum,
+    universe = ledgr::ledgr_universe_members("u"),
+    features = list(ledgr::ledgr_ind_returns(5L), ledgr::ledgr_ind_sma(10L)),
     opening = ledgr::ledgr_opening(cash = 100, positions = c(OLD = 4), cost_basis = c(OLD = 5)),
-    cost_model = ledgr::ledgr_cost_zero(), portfolio_state = list(entered = FALSE))
-  ctx <- ledgr::ledgr_pulse_snapshot(exp, ts_utc = "2020-01-01T16:00:00Z")
-  on.exit(close(ctx), add = TRUE)
-  equal <- ledgr::ledgr_weight_equal(ctx$members)
-  # Total equity 120, reserved OLD exposure 20: each member gets 50.
-  expect_equal(c(ledgr::ledgr_target_rebalance(ctx, equal, keep = "OLD", capital_base = "remaining_equity")),
+    portfolio_state = list(decisions_seen = 0L), cost_model = ledgr::ledgr_cost_zero())
+  early <- ledgr::ledgr_pulse_snapshot(exp, ts_utc = "2020-01-01T16:00:00Z")
+  late <- ledgr::ledgr_pulse_snapshot(exp, ts_utc = "2020-01-10T16:00:00Z")
+  on.exit(close(early), add = TRUE)
+  on.exit(close(late), add = TRUE)
+  # Equity 120, of which OLD reserves 20: equal members split the remaining 100.
+  expect_equal(c(env$rotation_with_leavers(late, list(n = 2L, keep_leavers = TRUE))),
     c(AAA = 5, BBB = 2, OLD = 4), tolerance = 0)
-  chosen <- ctx$universe[ctx$buyable & ctx$close < 15]
-  expect_equal(c(ledgr::ledgr_target_rebalance(ctx, ledgr::ledgr_weight_equal(chosen), keep = "OLD", capital_base = "remaining_equity")),
-    c(AAA = 10, BBB = 0, OLD = 4), tolerance = 0)
-  momentum <- function(ctx, params) {
-    if (!ledgr::ledgr_passed_warmup(ctx$return_1)) return(ctx$hold())
-    ledgr::ledgr_target_rebalance(ctx, c(AAA = 1, BBB = 0))
-  }
-  expect_equal(c(momentum(ctx, list())), c(AAA = 0, BBB = 0, OLD = 4), tolerance = 0)
-  expect_equal(c(ledgr::ledgr_target_rebalance(ctx, c(AAA = 0, BBB = 0), keep = "OLD", capital_base = "remaining_equity")),
+  # The predicate cannot silently dispose of a held nonmember: the article
+  # requires a deliberate leaver policy, demonstrated by rotation_with_leavers.
+  expect_error(env$trend_momentum(late, list(invested = 1)), "Held index leavers need an explicit decision",
+    fixed = TRUE, class = "ledgr_invalid_strategy_result")
+  expect_equal(c(env$rotation_with_leavers(late, list(n = 0L, keep_leavers = TRUE))),
     c(AAA = 0, BBB = 0, OLD = 4), tolerance = 0)
-  stateful <- function(ctx, params) {
-    targets <- ctx$flat()
-    if (!ctx$state$entered) targets[["AAA"]] <- 1
-    ledgr::ledgr_strategy_result(targets, entered = TRUE)
-  }
-  run_exp <- ledgr::ledgr_experiment(snapshot, stateful, universe = c("AAA", "BBB"),
-    opening = ledgr::ledgr_opening(cash = 100), cost_model = ledgr::ledgr_cost_zero(), portfolio_state = list(entered = FALSE))
-  bt <- ledgr::ledgr_run(run_exp, run_id = "stateful")
+  held <- env$weekly_trend_momentum(early, list(invested = 1))
+  expect_equal(c(held$targets), c(AAA = 0, BBB = 0, OLD = 4), tolerance = 0)
+  members_only <- ledgr::ledgr_pulse_snapshot(snapshot, universe = c("AAA", "BBB"),
+    ts_utc = "2020-01-10T16:00:00Z", cash = 100,
+    features = list(ledgr::ledgr_ind_returns(5L), ledgr::ledgr_ind_sma(10L)))
+  on.exit(close(members_only), add = TRUE)
+  expect_equal(c(env$top_momentum(members_only, list(n = 2L, invested = 1))), c(AAA = 5, BBB = 2), tolerance = 0)
+  expect_equal(c(env$trend_momentum(members_only, list(invested = 1))), c(AAA = 0, BBB = 0), tolerance = 0)
+  # The article's stateful stop enters two shares, then exits below its peak of 10.
+  stop_snapshot <- session_snapshot(list(AAA = c(10, 8, 8)))
+  on.exit(ledgr::ledgr_snapshot_close(stop_snapshot), add = TRUE)
+  stop_exp <- ledgr::ledgr_experiment(stop_snapshot, env$trailing_stop, asset_state = list(peak = NA_real_),
+    opening = ledgr::ledgr_opening(cash = 100), cost_model = ledgr::ledgr_cost_zero())
+  bt <- ledgr::ledgr_run(stop_exp, params = list(stop = 0.05, wait = 5L), run_id = "article-stateful")
   on.exit(close(bt), add = TRUE)
   fills <- ledgr::ledgr_results(bt, "fills")
   expect_identical(fills$side, c("BUY", "SELL"))
-  expect_identical(fills$qty, c(1, 1))
-  expect_identical(fills$ts_utc, ledgr::ledgr_utc(c("2020-01-02T09:30:00Z", "2020-01-03T09:30:00Z")))
+  expect_identical(fills$qty, c(2, 2))
+  expect_identical(fills$price, c(8, 8))
 })
 
 # Cut 17 LDG-3083: execute the article's own solver, with a symmetric

@@ -3,7 +3,7 @@
 
 test_that("narrative examples use base pipes and background articles stay outside installed vignettes", {
   root <- documentation_root()
-  paths <- c(file.path(root, "README.Rmd"), list.files(file.path(root, "vignettes"),
+  paths <- c(file.path(root, "README.md"), list.files(file.path(root, "vignettes"),
     pattern = "[.]qmd$", full.names = TRUE, recursive = TRUE))
   for (path in paths) {
     text <- paste(readLines(path, warn = FALSE, encoding = "UTF-8"), collapse = "\n")

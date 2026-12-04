@@ -56,6 +56,64 @@ test_that("only exact fresh unrestricted marks qualify for implicit clean eviden
   expect_false(ledgr:::ledgr_marks_clean(clean, 10, "AAA", "AAA"))
 })
 
+# Archived LTB-0558 / LTB-0560: sequence and ordinal evidence has independent
+# run-axis and membership authorities, even when both stored fields are changed.
+test_that("fixed and membership diagnostic decoders refuse damaged sequence, order and fill associations", {
+  members <- data.frame(effective_from = ledgr::ledgr_utc("2019-12-31T16:00:00Z"),
+    knowledge_time = ledgr::ledgr_utc("2019-12-31T15:00:00Z"))
+  members$members <- list("BBB")
+  snapshot <- session_snapshot(list(AAA = rep(10, 3), BBB = rep(10, 3)),
+    extra_facts = list(ledgr::ledgr_facts_membership_snapshots(members, universe_id = "u", complete = TRUE)))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  con <- disposable_connection(snapshot$db_path)
+  for (dynamic in c(FALSE, TRUE)) {
+    id <- if (dynamic) "dynamic-order" else "fixed-order"
+    exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
+      targets <- ctx$hold()
+      targets[ctx$buyable] <- 1
+      targets
+    }, universe = if (dynamic) ledgr::ledgr_universe_members("u") else c("AAA", "BBB"),
+      opening = ledgr::ledgr_opening(cash = 100, positions = c(AAA = 1), cost_basis = c(AAA = 10)),
+      cost_model = ledgr::ledgr_cost_zero())
+    bt <- ledgr::ledgr_run(exp, run_id = id)
+    on.exit(close(bt), add = TRUE)
+    rows <- DBI::dbGetQuery(con, "SELECT * FROM run_diagnostic_implicit WHERE run_id = ? ORDER BY decision_seq",
+      params = list(id))
+    pulse <- rows[rows$ts_utc == min(rows$ts_utc), ]
+    expect_identical(pulse$instrument_id, if (dynamic) c("BBB", "AAA") else c("AAA", "BBB"))
+    # Axis size two: order = (context rank - 1) * 2 + immutable axis rank.
+    expect_equal(as.numeric(pulse$decision_order), if (dynamic) c(2, 3) else c(1, 4), tolerance = 0)
+    expect_no_error(ledgr:::ledgr_diagnostic_decode(con, id))
+    for (damage in c("missing", "sequence", "axis", "context_and_sequence", "association")) {
+      if (damage == "missing") {
+        DBI::dbExecute(con, "DELETE FROM run_diagnostic_implicit WHERE run_id = ? AND decision_seq = ?",
+          params = list(id, pulse$decision_seq[[1L]]))
+      } else if (damage == "association") {
+        DBI::dbExecute(con, "UPDATE run_diagnostic_implicit SET fill_price = fill_price + 1 WHERE run_id = ? AND event_seq IS NOT NULL",
+          params = list(id))
+      } else {
+        altered <- pulse
+        if (damage %in% c("sequence", "context_and_sequence")) altered$decision_seq <- rev(pulse$decision_seq)
+        if (damage == "axis") altered$decision_order[[1L]] <- if (dynamic) 1 else 2
+        if (damage == "context_and_sequence") altered$decision_order <- if (dynamic) c(4, 1) else c(3, 2)
+        DBI::dbExecute(con, "DELETE FROM run_diagnostic_implicit WHERE run_id = ? AND ts_utc = ?",
+          params = list(id, pulse$ts_utc[[1L]]))
+        DBI::dbAppendTable(con, "run_diagnostic_implicit", altered)
+      }
+      cause <- switch(damage, missing = "coverage", sequence = "sequence evidence",
+        association = "association evidence", "decision-order evidence")
+      expect_error(ledgr:::ledgr_diagnostic_decode(con, id), paste0(cause, " is corrupt for run `", id, "`"),
+        fixed = TRUE, class = "ledgr_diagnostic_corrupt")
+      DBI::dbExecute(con, "DELETE FROM run_diagnostic_implicit WHERE run_id = ?", params = list(id))
+      DBI::dbAppendTable(con, "run_diagnostic_implicit", rows)
+      expect_no_error(ledgr:::ledgr_diagnostic_decode(con, id))
+    }
+    # The physical primary key separately refuses duplicate sequence evidence.
+    expect_error(DBI::dbAppendTable(con, "run_diagnostic_implicit", pulse[1L, ]), class = "duckdb_error")
+    close(bt)
+  }
+})
+
 test_that("transfer errors and interrupts roll back the attempt and a retry posts the opening once", {
   snapshot <- session_snapshot(list(AAA = rep(10, 4)))
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)

@@ -7,7 +7,13 @@ test_that("source and rendered articles and release notes retain the Sharadar cl
   root <- documentation_root()
   for (path in c("vignettes/survivorship-bias.qmd", "vignettes/survivorship-bias.md",
     "vignettes/missing-data-and-sessions.qmd", "vignettes/missing-data-and-sessions.md", "NEWS.md")) {
-    text <- paste(readLines(file.path(root, path), warn = FALSE, encoding = "UTF-8"), collapse = " ")
+    lines <- readLines(file.path(root, path), warn = FALSE, encoding = "UTF-8")
+    if (path == "NEWS.md") {
+      # 0.2.2 is the current published release; the development section precedes it.
+      releases <- which(grepl("^# ledgr [0-9]", lines))
+      lines <- lines[releases[[1L]]:(releases[[2L]] - 1L)]
+    }
+    text <- paste(lines, collapse = " ")
     text <- gsub("[[:space:]]+", " ", gsub(" > ", " ", text, fixed = TRUE))
     expect_match(text, boundary, fixed = TRUE, info = path)
   }

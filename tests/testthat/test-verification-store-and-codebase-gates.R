@@ -34,14 +34,15 @@ test_that("store fingerprint membership is exact and serialization uses radix or
 })
 
 test_that("public persistent readers, runners and metadata writers all refuse a damaged store marker", {
-  snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = rep(10, 3))),
-    db_path = tempfile(fileext = ".duckdb"))
+  snapshot <- session_snapshot(list(AAA = rep(10, 3)))
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$flat(),
     opening = ledgr::ledgr_opening(cash = 100), cost_model = ledgr::ledgr_cost_zero())
   bt <- ledgr::ledgr_run(exp, run_id = "guarded")
   on.exit(close(bt), add = TRUE)
   con <- disposable_connection(snapshot$db_path)
+  held <- ledgr:::ledgr_store_hold(snapshot$db_path)
+  on.exit(held(), add = TRUE)
   fingerprint <- DBI::dbGetQuery(con,
     "SELECT value FROM ledgr_schema_metadata WHERE key = 'format_fingerprint'")$value
   on.exit(DBI::dbExecute(con,
@@ -55,6 +56,13 @@ test_that("public persistent readers, runners and metadata writers all refuse a 
   expect_error(ledgr::ledgr_run_label(snapshot, "guarded", "changed"), class = "ledgr_store_rebuild_required")
   expect_error(ledgr::ledgr_snapshot_open(snapshot$db_path), class = "ledgr_store_rebuild_required")
   expect_error(ledgr::ledgr_run(exp, run_id = "guarded"), class = "ledgr_store_rebuild_required")
+  expect_error(ledgr::ledgr_snapshot_info(snapshot), class = "ledgr_store_rebuild_required")
+  expect_error(ledgr::ledgr_valuation_summary(bt), class = "ledgr_store_rebuild_required")
+  expect_error(ledgr::ledgr_corporate_action_summary(bt), class = "ledgr_store_rebuild_required")
+  expect_error(ledgr::ledgr_state_reconstruct("guarded", con), class = "ledgr_store_rebuild_required")
+  expect_error(ledgr::ledgr_run_tag(snapshot, "guarded", "changed"), class = "ledgr_store_rebuild_required")
+  expect_error(ledgr::ledgr_run_archive(snapshot, "guarded"), class = "ledgr_store_rebuild_required")
+  expect_error(ledgr::ledgr_sweep(exp, data.frame(x = 1)), class = "ledgr_store_rebuild_required")
   expect_identical(DBI::dbGetQuery(con, "SELECT label FROM runs")$label, NA_character_)
 })
 
