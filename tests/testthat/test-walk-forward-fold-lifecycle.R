@@ -16,7 +16,8 @@ test_that("monthly and yearly boundaries derive from the original anchor without
 })
 
 test_that("carry refuses gaps and overlaps before writes while flat state accepts the layout", {
-  snapshot <- print_session_snapshot(list(AAA = as.numeric(10:21)))
+  snapshot <- availability_snapshot(list(AAA = as.numeric(10:21)),
+    venue_id = "V", knowledge_time = as.POSIXct("2019-12-31", tz = "UTC"))
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) c(AAA = 1),
     opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero())
@@ -45,7 +46,8 @@ test_that("carry refuses gaps and overlaps before writes while flat state accept
 })
 
 test_that("continuous carry executes a boundary decision and carries its separate FIFO lots", {
-  snapshot <- print_session_snapshot(list(AAA = as.numeric(seq(10, 90, 10))))
+  snapshot <- availability_snapshot(list(AAA = as.numeric(seq(10, 90, 10))),
+    venue_id = "V", knowledge_time = as.POSIXct("2019-12-31", tz = "UTC"))
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
     c(AAA = if (ctx$ts_utc >= "2020-01-09") 3 else if (ctx$ts_utc >= "2020-01-06") 2 else 1)
@@ -82,8 +84,9 @@ test_that("continuous carry executes a boundary decision and carries its separat
 })
 
 test_that("no-selection folds reuse the latest selection and none folds create no test run", {
-  snapshot <- print_session_snapshot(list(AAA = c(10, 10, 20, 20, 10, 10, rep(10, 6)),
-    BBB = c(30, 30, 20, 10, 20, 30, rep(30, 6))))
+  snapshot <- availability_snapshot(list(AAA = c(10, 10, 20, 20, 10, 10, rep(10, 6)),
+    BBB = c(30, 30, 20, 10, 20, 30, rep(30, 6))),
+    venue_id = "V", knowledge_time = as.POSIXct("2019-12-31", tz = "UTC"))
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
     targets <- ctx$flat()
@@ -125,7 +128,8 @@ test_that("no-selection folds reuse the latest selection and none folds create n
 })
 
 test_that("a failed test run restarts through the ordinary runner without duplicating its opening", {
-  snapshot <- print_session_snapshot(list(AAA = as.numeric(10:18)))
+  snapshot <- availability_snapshot(list(AAA = as.numeric(10:18)),
+    venue_id = "V", knowledge_time = as.POSIXct("2019-12-31", tz = "UTC"))
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) c(AAA = 1),
     opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero())
@@ -158,7 +162,8 @@ test_that("a failed test run restarts through the ordinary runner without duplic
 })
 
 test_that("cleanup failures preserve a session interruption after closing completed handles", {
-  snapshot <- print_session_snapshot(list(AAA = as.numeric(10:18)))
+  snapshot <- availability_snapshot(list(AAA = as.numeric(10:18)),
+    venue_id = "V", knowledge_time = as.POSIXct("2019-12-31", tz = "UTC"))
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) c(AAA = 1),
     opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero())
@@ -194,7 +199,8 @@ test_that("session creation retains its UTC time of day", {
 })
 
 test_that("an incomplete test run keeps its status when prefix metrics refuse", {
-  snapshot <- print_session_snapshot(list(AAA = c(10, 11, NA_real_, 13), CLOCK = rep(1, 4)))
+  snapshot <- availability_snapshot(list(AAA = c(10, 11, NA_real_, 13), CLOCK = rep(1, 4)),
+    venue_id = "V", knowledge_time = as.POSIXct("2019-12-31", tz = "UTC"))
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(),
     opening = ledgr::ledgr_opening(1000, positions = c(AAA = 1), cost_basis = c(AAA = 10)),
@@ -219,7 +225,8 @@ test_that("continuous carry settles a previously bound dividend once in the next
     knowledge_time = as.POSIXct("2020-01-08 09:00:00", tz = "UTC"), complete = TRUE,
     provenance_tier = "snapshot_bound", gross_cash_per_parent_unit = 0.5, gross_cash_validated = TRUE,
     source = "declared"))
-  snapshot <- print_session_snapshot(list(AAA = as.numeric(10:18)), facts = list(dividend))
+  snapshot <- availability_snapshot(list(AAA = as.numeric(10:18)), families = list(dividend),
+    venue_id = "V", knowledge_time = as.POSIXct("2019-12-31", tz = "UTC"))
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
     if (ctx$state$k >= 3L) stop("strategy state crossed a window")

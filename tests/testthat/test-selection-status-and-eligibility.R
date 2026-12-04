@@ -7,8 +7,9 @@ test_that("mixed status candidates disclose counts and flags while only DONE rem
     effective_from = as.POSIXct(c("2020-01-05 16:00:00", "2020-01-04 16:00:00"), tz = "UTC"),
     knowledge_time = as.POSIXct(c("2020-01-05 15:59:59", "2020-01-04 15:59:59"), tz = "UTC"),
     assertion = "known_inactive", terminal_event = c("bankruptcy", "delisted")))
-  snapshot <- print_session_snapshot(list(AAA = c(100, 100, rep(NA_real_, 4)),
-    BBB = c(50, 50, 50, rep(NA_real_, 3)), CLOCK = rep(10, 6)), facts = list(lifetime))
+  snapshot <- availability_snapshot(list(AAA = c(100, 100, rep(NA_real_, 4)),
+    BBB = c(50, 50, 50, rep(NA_real_, 3)), CLOCK = rep(10, 6)), families = list(lifetime),
+    venue_id = "V", knowledge_time = as.POSIXct("2019-12-31", tz = "UTC"))
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
     if (params$asset == "fail") stop("deliberate candidate failure")

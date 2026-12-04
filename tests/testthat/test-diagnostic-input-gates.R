@@ -13,6 +13,7 @@ test_that("only completed candidates enter return panels trial counts and DSR", 
   mixed <- ledgr::ledgr_sweep(fixture$exp, all, retain = retain)
   done <- ledgr::ledgr_sweep(fixture$exp, completed, retain = retain)
   expect_identical(mixed$status, c("DONE", "DONE", "INCOMPLETE", "FAILED"))
+  expect_identical(ledgr::ledgr_sweep_returns(mixed, candidates = "clean")$candidate_id, rep("clean", 10))
   panel <- ledgr::ledgr_sweep_returns_panel(mixed)
   reference <- ledgr::ledgr_sweep_returns_panel(done)
   expect_identical(panel$candidate_ids, c("clean", "frozen"))
@@ -32,6 +33,8 @@ test_that("only completed candidates enter return panels trial counts and DSR", 
   dsr$sweep_id <- reference_dsr$sweep_id <- NULL
   expect_identical(dsr, reference_dsr)
   for (id in c("incomplete", "failed")) {
+    expect_error(ledgr::ledgr_sweep_returns_panel(mixed, candidates = id),
+      class = "ledgr_sweep_returns_candidate_not_completed")
     chosen <- c("clean", "frozen", id)
     expect_error(ledgr::ledgr_sweep_returns_panel(mixed, candidates = chosen),
       class = "ledgr_sweep_returns_candidate_not_completed")

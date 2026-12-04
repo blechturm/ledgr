@@ -104,3 +104,23 @@ test_that("sizing skips survive raw target conversion in committed and memory di
   expect_identical(memory$instrument_id, "BBB")
   expect_equal(memory$target, 22, tolerance = 0)
 })
+
+test_that("a frozen holding remains visible and the rebalance reserves its exposure once", {
+  snapshot <- availability_snapshot(list(AAA = c(10, NA, NA, NA), BBB = rep(20, 4)),
+    venue_id = "V", knowledge_time = NULL)
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  strategy <- function(ctx, params) {
+    if (ctx$ts_utc != "2020-01-03T16:00:00Z") return(ctx$hold())
+    if (!ctx$held[["AAA"]] || ctx$buyable[["AAA"]] || ctx$holding_value[["AAA"]] != 20) stop("frozen context lost")
+    ledgr::ledgr_target_rebalance(ctx, c(BBB = 1), capital_base = "remaining_equity")
+  }
+  exp <- ledgr::ledgr_experiment(snapshot, strategy,
+    opening = ledgr::ledgr_opening(cash = 100, positions = c(AAA = 2), cost_basis = c(AAA = 10)),
+    valuation_policy = ledgr::ledgr_valuation_stale(1), cost_model = ledgr::ledgr_cost_zero())
+  bt <- ledgr::ledgr_run(exp, run_id = "reserved")
+  on.exit(close(bt), add = TRUE)
+  fills <- ledgr::ledgr_results(bt, "fills")
+  expect_identical(fills$instrument_id, "BBB")
+  expect_identical(fills$qty, 5)
+  expect_identical(tail(ledgr::ledgr_results(bt, "equity")$cash, 1), 0)
+})

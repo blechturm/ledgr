@@ -11,7 +11,8 @@ test_that("public runs transfer accepted cash rows once and memory sweeps count 
       knowledge_time = as.POSIXct("2019-12-31", tz = "UTC"), complete = TRUE,
       provenance_tier = "snapshot_bound", gross_cash_per_parent_unit = 1, gross_cash_validated = TRUE,
       source = "declared"))
-    snapshot <- print_session_snapshot(list(AAA = rep(10, 4)), facts = list(dividends))
+    snapshot <- availability_snapshot(list(AAA = rep(10, 4)), families = list(dividends),
+      venue_id = "V", knowledge_time = as.POSIXct("2019-12-31", tz = "UTC"))
     on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
     exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
       c(AAA = if (ctx$ts_utc < "2020-01-02") 2 else 0)
@@ -138,7 +139,8 @@ test_that("worker setup names missing dependencies and supports sequential execu
 
 test_that("parallel candidates keep order, opening economics, risk identity and their own warnings and errors", {
   skip_if_not_installed("mirai")
-  snapshot <- print_session_snapshot(list(AAA = c(10, 10, 12)))
+  snapshot <- availability_snapshot(list(AAA = c(10, 10, 12)),
+    venue_id = "V", knowledge_time = as.POSIXct("2019-12-31", tz = "UTC"))
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   strategy <- function(ctx, params) {
     if (params$qty < 0) rlang::abort("negative candidate", class = "candidate_negative")
@@ -172,7 +174,8 @@ test_that("parallel candidates keep order, opening economics, risk identity and 
 
 test_that("ambient RNG refuses parallel admission and an interruption discards partial results", {
   skip_if_not_installed("mirai")
-  snapshot <- print_session_snapshot(list(AAA = c(10, 10)))
+  snapshot <- availability_snapshot(list(AAA = c(10, 10)),
+    venue_id = "V", knowledge_time = as.POSIXct("2019-12-31", tz = "UTC"))
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) c(AAA = stats::runif(1)),
     opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero())
@@ -195,7 +198,8 @@ test_that("ambient RNG refuses parallel admission and an interruption discards p
 })
 
 test_that("staged history descriptors refuse missing keys, changed owners and changed content", {
-  snapshot <- print_session_snapshot(list(AAA = c(10, 11, 12)))
+  snapshot <- availability_snapshot(list(AAA = c(10, 11, 12)),
+    venue_id = "V", knowledge_time = as.POSIXct("2019-12-31", tz = "UTC"))
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$flat(),
     opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero())

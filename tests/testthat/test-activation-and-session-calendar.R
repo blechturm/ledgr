@@ -3,8 +3,8 @@
 
 test_that("fact-free experiments keep their bar-native clock and facts default valuation to five-session freeze", {
   bare <- availability_snapshot(sessions = NULL)
-  active <- availability_snapshot()
   on.exit(ledgr::ledgr_snapshot_close(bare), add = TRUE)
+  active <- availability_snapshot()
   on.exit(ledgr::ledgr_snapshot_close(active), add = TRUE)
   hold <- function(ctx, params) ctx$hold()
   plain <- ledgr::ledgr_experiment(bare, hold, opening = ledgr::ledgr_opening(cash = 100),
@@ -35,12 +35,14 @@ test_that("availability requires declared sessions and membership rules must nam
     effective_from = as.POSIXct("2020-01-01", tz = "UTC"), knowledge_time = as.POSIXct("2019-12-31", tz = "UTC")))
   # Each runtime family alone, and a declared valuation policy on a fact-free snapshot, activates the clock.
   for (families in list(list(status), list(availability_membership(list("AAA"))), list(availability_terminal(day = 3)), list())) {
-    no_clock <- availability_snapshot(sessions = NULL, families = families)
-    on.exit(ledgr::ledgr_snapshot_close(no_clock), add = TRUE)
-    expect_error(ledgr::ledgr_experiment(no_clock, function(ctx, params) ctx$hold(), universe = "AAA",
-      opening = ledgr::ledgr_opening(cash = 100), cost_model = ledgr::ledgr_cost_zero(),
-      valuation_policy = if (length(families) == 0L) ledgr::ledgr_valuation_stale(1)),
-      class = "ledgr_availability_sessions_required")
+    local({
+      no_clock <- availability_snapshot(sessions = NULL, families = families)
+      on.exit(ledgr::ledgr_snapshot_close(no_clock), add = TRUE)
+      expect_error(ledgr::ledgr_experiment(no_clock, function(ctx, params) ctx$hold(), universe = "AAA",
+        opening = ledgr::ledgr_opening(cash = 100), cost_model = ledgr::ledgr_cost_zero(),
+        valuation_policy = if (length(families) == 0L) ledgr::ledgr_valuation_stale(1)),
+        class = "ledgr_availability_sessions_required")
+    })
   }
   clock <- availability_snapshot()
   on.exit(ledgr::ledgr_snapshot_close(clock), add = TRUE)

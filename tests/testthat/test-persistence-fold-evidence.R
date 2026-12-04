@@ -18,9 +18,10 @@ test_that("restarted acquisition and spin-off composition bind only the processe
       recipient_quantity_validated = TRUE))
     stop_prices <- rep(1, 5)
     if (stop_day <= 5) stop_prices[stop_day:5] <- NA_real_
-    snapshot <- persistence_session_snapshot(list(AAA = rep(10, 5), BBB = rep(10, 5), BEFORE = rep(10, 5),
+    snapshot <- availability_snapshot(list(AAA = rep(10, 5), BBB = rep(10, 5), BEFORE = rep(10, 5),
       AFTER = rep(10, 5), OUTSIDE = rep(10, 5), RECIPIENT = rep(20, 5), STOP = stop_prices,
-      CLOCK = rep(1, 5)), extra_facts = list(actions))
+      CLOCK = rep(1, 5)), families = list(actions),
+      venue_id = "V", knowledge_time = NULL)
     on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
     exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
       if (isTRUE(getOption("ledgr.test.entitlement_failure")) && ctx$ts_utc == "2020-01-03T16:00:00Z") stop("entitlement restart")
@@ -71,7 +72,8 @@ test_that("restarted acquisition and spin-off composition bind only the processe
 
 # LCL-0280: exceptions keep the stage of the producer that failed.
 test_that("context construction failures are valuation and state application failures are accounting", {
-  snapshot <- persistence_session_snapshot(list(AAA = rep(10, 3)))
+  snapshot <- availability_snapshot(list(AAA = rep(10, 3)),
+    venue_id = "V", knowledge_time = NULL)
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
     list(targets = ctx$hold(), state_update = list(step = 1L))
@@ -99,8 +101,9 @@ test_that("context construction failures are valuation and state application fai
 # LCL-0171: terminal resolution must not escape the fold transaction when
 # its append raises; this is distinct from a later FILL transfer failure.
 test_that("a failure before terminal append preserves the error and commits no terminal effects", {
-  snapshot <- persistence_session_snapshot(list(AAA = c(10, 12, 14)),
-    extra_facts = list(terminal_lifetime("AAA", 2L)))
+  snapshot <- availability_snapshot(list(AAA = c(10, 12, 14)),
+    families = list(availability_terminal("AAA", 2L)),
+    venue_id = "V", knowledge_time = NULL)
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(),
     opening = ledgr::ledgr_opening(cash = 100, positions = c(AAA = 2), cost_basis = c(AAA = 8)),
@@ -193,7 +196,8 @@ test_that("preparation errors and interrupts persist FAILED and reach the caller
 })
 
 test_that("risk-changed decisions keep physical targets and corrupt coverage never implies hold", {
-  snapshot <- persistence_session_snapshot(list(AAA = rep(10, 4)))
+  snapshot <- availability_snapshot(list(AAA = rep(10, 4)),
+    venue_id = "V", knowledge_time = NULL)
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) c(AAA = 20),
     opening = ledgr::ledgr_opening(cash = 100), cost_model = ledgr::ledgr_cost_zero(),
@@ -229,8 +233,9 @@ test_that("fixed and membership diagnostic decoders refuse damaged sequence, ord
   members <- data.frame(effective_from = ledgr::ledgr_utc("2019-12-31T16:00:00Z"),
     knowledge_time = ledgr::ledgr_utc("2019-12-31T15:00:00Z"))
   members$members <- list("BBB")
-  snapshot <- persistence_session_snapshot(list(AAA = rep(10, 3), BBB = rep(10, 3)),
-    extra_facts = list(ledgr::ledgr_facts_membership_snapshots(members, universe_id = "u", complete = TRUE)))
+  snapshot <- availability_snapshot(list(AAA = rep(10, 3), BBB = rep(10, 3)),
+    families = list(ledgr::ledgr_facts_membership_snapshots(members, universe_id = "u", complete = TRUE)),
+    venue_id = "V", knowledge_time = NULL)
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   con <- disposable_connection(snapshot$db_path)
   for (dynamic in c(FALSE, TRUE)) {
@@ -282,7 +287,8 @@ test_that("fixed and membership diagnostic decoders refuse damaged sequence, ord
 })
 
 test_that("transfer errors and interrupts roll back the attempt and a retry posts the opening once", {
-  snapshot <- persistence_session_snapshot(list(AAA = rep(10, 4)))
+  snapshot <- availability_snapshot(list(AAA = rep(10, 4)),
+    venue_id = "V", knowledge_time = NULL)
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$flat(),
     opening = ledgr::ledgr_opening(cash = 100, positions = c(AAA = 2), cost_basis = c(AAA = 8)),

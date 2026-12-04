@@ -82,7 +82,8 @@ test_that("opening dates clamp, round forward to a pulse, or refuse a one-pulse 
 })
 
 test_that("window boundaries preserve sealed dates and refuse a different execution start", {
-  snapshot <- print_session_snapshot(list(AAA = c(10, 11, 12)))
+  snapshot <- availability_snapshot(list(AAA = c(10, 11, 12)),
+    venue_id = "V", knowledge_time = as.POSIXct("2019-12-31", tz = "UTC"))
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$flat(),
     opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero())
@@ -105,7 +106,8 @@ test_that("window boundaries preserve sealed dates and refuse a different execut
 })
 
 test_that("late scoring uses data-start feature history and precompute refuses mismatched causal inputs", {
-  snapshot <- print_session_snapshot(list(AAA = c(10, 20, 30, 40, 50, 60)))
+  snapshot <- availability_snapshot(list(AAA = c(10, 20, 30, 40, 50, 60)),
+    venue_id = "V", knowledge_time = as.POSIXct("2019-12-31", tz = "UTC"))
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   strategy <- function(ctx, params) {
     if (is.na(ctx$average[["AAA"]])) stop("earlier history was lost")

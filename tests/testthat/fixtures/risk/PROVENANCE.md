@@ -8,7 +8,7 @@ no ledgr and checks all file/record digests before writing any output:
 Rscript --vanilla dev/pin_reference/extract-pin-reference.R --pin=<pin-outcomes-7f65733f> --fifo=<pin-outcomes-7f65733f-fifo-live> --refusals=<pin-outcomes-7f65733f-refusals> --topic=risk --out=<temporary-output-directory>
 ```
 
-Selection: `dev/pin_reference/risk.R`. Source digests are committed in
+Selection: `dev/pin_reference/pin-reference/risk.R`. Source digests are committed in
 `dev/lean_core/parity/evidence/ldg3282/oracle_records.csv` and
 `oracle_tables.csv`.
 

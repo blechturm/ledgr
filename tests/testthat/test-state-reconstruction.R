@@ -28,7 +28,8 @@ test_that("public reconstruction rebuilds exact bar-native cash positions P&L an
 # LDG-2995 (audit S2-008): an opening fill later than the last valued close
 # belongs to fills/ledger but must not leak into the reconstructed prefix.
 test_that("fills executed after an incomplete valued prefix stay outside its rebuilt positions and cash", {
-  snapshot <- result_session_snapshot(list(A = c(10, 11, 12, 13), B = c(20, 21, NA, NA)))
+  snapshot <- availability_snapshot(list(A = c(10, 11, 12, 13), B = c(20, 21, NA, NA)),
+    venue_id = "XNYS", knowledge_time = NULL)
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   strategy <- function(ctx, params) {
     target <- ctx$hold()
@@ -84,7 +85,8 @@ test_that("bar-native close maps preserve instrument order and refuse the earlie
 })
 
 test_that("declared-session reconstruction uses carried marks and stops at the last valued prefix", {
-  snapshot <- result_session_snapshot(list(A = c(10, NA, NA, NA), C = c(1, 2, 3, 4)))
+  snapshot <- availability_snapshot(list(A = c(10, NA, NA, NA), C = c(1, 2, 3, 4)),
+    venue_id = "XNYS", knowledge_time = NULL)
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) c(A = 2, C = 1), cost_model = ledgr::ledgr_cost_zero(),
     opening = ledgr::ledgr_opening(cash = 100, positions = c(A = 2), cost_basis = c(A = 10)),

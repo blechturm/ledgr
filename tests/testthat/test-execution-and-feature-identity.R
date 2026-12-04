@@ -173,7 +173,8 @@ test_that("walk-forward candidate overrides verify snapshot ID and hash while al
 })
 
 test_that("scheduled candidates retain distinct authored and resolved schedule identity", {
-  snapshot <- print_session_snapshot(list(AAA = as.numeric(10:44)))
+  snapshot <- availability_snapshot(list(AAA = as.numeric(10:44)),
+    venue_id = "V", knowledge_time = as.POSIXct("2019-12-31", tz = "UTC"))
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) c(AAA = 1),
     schedule = ledgr::ledgr_schedule_from_param("when"),
@@ -249,7 +250,8 @@ test_that("a stored built-in feature rebuilds as the built-in with its stored fi
     snapshot <- if (clock == "bar_native") {
       ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = 100 + 1:5)), db_path = tempfile(fileext = ".duckdb"))
     } else {
-      print_session_snapshot(list(AAA = 100 + 1:5))
+      availability_snapshot(list(AAA = 100 + 1:5),
+        venue_id = "V", knowledge_time = as.POSIXct("2019-12-31", tz = "UTC"))
     }
     on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
     run <- ledgr::ledgr_run(ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$flat(),

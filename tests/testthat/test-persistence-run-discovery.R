@@ -68,7 +68,8 @@ test_that("a preparation failure remains discoverable with unknown completion ev
 })
 
 test_that("scheduled completed readers verify declarations and counts while unfinished counts may be missing", {
-  snapshot <- persistence_session_snapshot(list(AAA = rep(10, 8)))
+  snapshot <- availability_snapshot(list(AAA = rep(10, 8)),
+    venue_id = "V", knowledge_time = NULL)
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(),
     schedule = ledgr::ledgr_schedule_week_start(), opening = ledgr::ledgr_opening(cash = 100),
@@ -95,7 +96,8 @@ test_that("scheduled completed readers verify declarations and counts while unfi
 
 test_that("scheduled completed inventories refuse negative schedule counts", {
   skip("Known product defect, maintainer disposition 2026-12-04: ledgr_run_list() accepts a scheduled DONE run whose scheduled_skip_count is negative; deferred to the product cleanup cut")
-  snapshot <- persistence_session_snapshot(list(AAA = rep(10, 8)))
+  snapshot <- availability_snapshot(list(AAA = rep(10, 8)),
+    venue_id = "V", knowledge_time = NULL)
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(),
     schedule = ledgr::ledgr_schedule_week_start(), opening = ledgr::ledgr_opening(cash = 100),
@@ -108,7 +110,8 @@ test_that("scheduled completed inventories refuse negative schedule counts", {
 })
 
 test_that("an incomplete drawdown retains prefix metrics and prints completion before identity", {
-  snapshot <- persistence_session_snapshot(list(AAA = c(10, 8, NA), CLOCK = rep(1, 3)))
+  snapshot <- availability_snapshot(list(AAA = c(10, 8, NA), CLOCK = rep(1, 3)),
+    venue_id = "V", knowledge_time = NULL)
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(),
     opening = ledgr::ledgr_opening(cash = 100, positions = c(AAA = 2), cost_basis = c(AAA = 10)),

@@ -303,7 +303,8 @@ test_that("CSV text columns keep all-numeric values and a literal NA ticker as t
   expect_identical(instrument_text("metadata", "42")$instruments$meta_json, "42")
   expect_identical(instrument_text("metadata", "\"{}\"")$instruments$meta_json, "{}")
   for (value in c("NA", "0001")) {
-    expect_error(instrument_text("metadata", value), "not valid JSON", fixed = TRUE, class = "ledgr_config_invalid_json")
+    invisible(capture.output(expect_error(instrument_text("metadata", value), "not valid JSON", fixed = TRUE,
+      class = "ledgr_config_invalid_json")))
   }
   expect_identical(instrument_text("meta_json", "abc")$instruments$meta_json, "abc")
 })
@@ -384,7 +385,7 @@ test_that("a quarantined row keeps its extra columns in its saved copy, outside 
                    project(paste0("{", keys, ",\"volume\":100.0,\"other\":\"x\"}")))
   for (bad in list("42", "[]", "null", "\"text\"", "not-json", NA_character_, "",
                    paste0("{", sub("\"close\":11.0", "\"unused\":0", keys, fixed = TRUE), "}"))) {
-    expect_error(project(bad), class = "ledgr_snapshot_fact_json_invalid")
+    invisible(capture.output(expect_error(project(bad), class = "ledgr_snapshot_fact_json_invalid")))
   }
 })
 

@@ -111,7 +111,8 @@ test_that("a DONE run reopens and reads durable results with an unsupported snap
 # DONE read above, reopening an INCOMPLETE run reads snapshot sessions to
 # validate its completion, so an unsupported hash-rule marker refuses.
 test_that("an INCOMPLETE run refuses to reopen over an unsupported snapshot hash-rule marker", {
-  snapshot <- print_session_snapshot(list(AAA = c(10, 11, NA_real_, 13), CLOCK = rep(1, 4)))
+  snapshot <- availability_snapshot(list(AAA = c(10, 11, NA_real_, 13), CLOCK = rep(1, 4)),
+    venue_id = "V", knowledge_time = as.POSIXct("2019-12-31", tz = "UTC"))
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(),
     opening = ledgr::ledgr_opening(1000, positions = c(AAA = 1), cost_basis = c(AAA = 10)),
@@ -177,7 +178,8 @@ test_that("a run in its own store reads over a separate snapshot store and refus
 test_that("summary reports each instrument's unreachable warmup and changes no result, metric or stored row", {
   # AAA prints on the last 10 of 25 declared sessions, BBB on all 25. SMA(20)
   # needs 20 bars: AAA never reaches it, BBB does; both reach SMA(5).
-  snapshot <- print_session_snapshot(list(AAA = c(rep(NA_real_, 15), 100 + 1:10), BBB = 200 + 1:25))
+  snapshot <- availability_snapshot(list(AAA = c(rep(NA_real_, 15), 100 + 1:10), BBB = 200 + 1:25),
+    venue_id = "V", knowledge_time = as.POSIXct("2019-12-31", tz = "UTC"))
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$flat(),
     features = list(ledgr::ledgr_ind_sma(20), ledgr::ledgr_ind_sma(5)),
@@ -237,6 +239,8 @@ test_that("plotting produces a plot without altering run evidence", {
   skip_if_not_installed("ggplot2")
   bt <- result_backtest(list(AAA = c(10, 11, 12)), function(ctx, params) ctx$flat())
   before <- ledgr::ledgr_results(bt, "equity")
+  grDevices::pdf(tempfile(fileext = ".pdf"))
+  on.exit(grDevices::dev.off(), add = TRUE)
   expect_s3_class(plot(bt), "grob")
   expect_identical(ledgr::ledgr_results(bt, "equity"), before)
 })
