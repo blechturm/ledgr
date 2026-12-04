@@ -1,0 +1,90 @@
+# contracts.md#contract-result-completion-and-valuation
+# Stored DONE selection, economic execution times and print-only formatting.
+
+test_that("comparison excludes unfinished runs and explicit selection refuses them", {
+  fixture <- mixed_result_experiment()
+  for (mode in c("clean", "freeze", "refuse")) {
+    bt <- ledgr::ledgr_run(fixture$exp, params = list(mode = mode, qty = 1), run_id = mode)
+    close(bt)
+  }
+  expect_error(ledgr::ledgr_run(fixture$exp, params = list(mode = "error", qty = 1), run_id = "error"),
+    "deliberate candidate failure")
+  cmp <- ledgr::ledgr_run_compare(fixture$snapshot)
+  expect_setequal(cmp$run_id, c("clean", "freeze"))
+  expect_identical(attr(cmp, "selection_counts")[c("attempted", "done", "incomplete", "failed")],
+    list(attempted = 4L, done = 2L, incomplete = 1L, failed = 1L))
+  for (id in c("refuse", "error")) {
+    expect_error(ledgr::ledgr_run_compare(fixture$snapshot, run_ids = id),
+      "ledgr_run_info", class = "ledgr_run_not_complete")
+  }
+  ordered <- ledgr::ledgr_run_compare(fixture$snapshot, run_ids = c("freeze", "clean", "freeze"))
+  expect_identical(ordered$run_id, c("freeze", "clean", "freeze"))
+  expect_type(ordered$total_return, "double")
+  expect_type(ordered$sharpe_ratio, "double")
+  expect_true(isTRUE(attr(ordered, "fill_timing_comparable")))
+  expect_type(attr(ordered, "fill_timing_comparability_reason"), "character")
+  expect_type(ledgr::ledgr_run_info(fixture$snapshot, "clean")$tags, "character")
+  before <- ordered$config_hash
+  ledgr::ledgr_run_tag(fixture$snapshot, "clean", "analysis")
+  tagged <- ledgr::ledgr_run_compare(fixture$snapshot, run_ids = c("freeze", "clean", "freeze"))
+  expect_type(ledgr::ledgr_run_info(fixture$snapshot, "clean")$tags, "character")
+  expect_match(ledgr::ledgr_run_info(fixture$snapshot, "clean")$tags, "analysis")
+  expect_identical(tagged$config_hash, before)
+  expect_identical(tagged$total_return, ordered$total_return)
+  incomplete <- ledgr::ledgr_run_open(fixture$snapshot, "refuse")
+  on.exit(close(incomplete), add = TRUE)
+  completion <- ledgr::ledgr_run_completion(incomplete)
+  expect_identical(completion$complete_performance, FALSE)
+  expect_identical(completion$stop_reason, "terminal_settlement_unsupported")
+  withheld <- ledgr::ledgr_compute_metrics(incomplete)
+  expect_identical(withheld$annualized_return, NA_real_)
+  expect_identical(withheld$volatility, NA_real_)
+  expect_identical(withheld$sharpe_ratio, NA_real_)
+})
+
+test_that("declared-session fills keep economic opens and derive recording closes without duplicating equity", {
+  snapshot <- session_snapshot(list(A = c(10, 11, 12), B = c(20, 21, 22)))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) c(A = 1, B = 2),
+    opening = ledgr::ledgr_opening(cash = 1000), cost_model = ledgr::ledgr_cost_zero())
+  bt <- ledgr::ledgr_run(exp)
+  on.exit(close(bt), add = TRUE)
+  fills <- ledgr::ledgr_run_fills(bt)
+  expect_identical(fills$ts_utc, rep(as.POSIXct("2020-01-02 09:30:00", tz = "UTC"), 2))
+  expect_identical(fills$recording_pulse_ts_utc, rep(as.POSIXct("2020-01-02 16:00:00", tz = "UTC"), 2))
+  expect_identical(ledgr::ledgr_results(bt, "equity")$equity, c(1000, 1000, 1003))
+  expect_equal(ledgr::ledgr_compute_metrics(bt)$n_trades, 0L)
+})
+
+test_that("compact date display leaves returned timestamp instants and types intact", {
+  bt <- result_backtest(list(AAA = c(10, 11, 12)), function(ctx, params) ctx$flat())
+  table <- ledgr::ledgr_results(bt, "equity")
+  before <- table$ts_utc
+  withr::local_options(list(ledgr.print_ts_utc = "auto"))
+  compact <- capture.output(print(table))
+  expect_false(any(grepl("00:00:00", compact, fixed = TRUE)))
+  options(ledgr.print_ts_utc = "datetime")
+  expect_true(any(grepl("00:00:00", capture.output(print(table)), fixed = TRUE)))
+  expect_identical(table$ts_utc, before)
+  expect_s3_class(tibble::as_tibble(table)$ts_utc, "POSIXct")
+  expect_identical(attr(table$ts_utc, "tzone"), "UTC")
+  options(ledgr.print_ts_utc = "date")
+  expect_error(print(table), class = "ledgr_invalid_option")
+})
+
+# LDG-2984 / LDG-3207: association depends on the configured session axis,
+# and unknown or ambiguous openings remain missing rather than restamped.
+test_that("missing and ambiguous fill associations remain typed UTC missing instants", {
+  sessions <- data.frame(status = "open",
+    session_open = as.POSIXct(c("2020-01-01 09:30:00", "2020-01-02 09:30:00"), tz = "UTC"),
+    session_close = as.POSIXct(c("2020-01-01 16:00:00", "2020-01-02 16:00:00"), tz = "UTC"))
+  fills <- data.frame(event_seq = 1:2,
+    ts_utc = as.POSIXct(c("2020-01-02 09:30:00", "2020-01-03 09:30:00"), tz = "UTC"), instrument_id = "A")
+  timing <- list(execution_timing_convention = "availability_open_v2", execution_timing_version = 2L)
+  expect_identical(ledgr:::ledgr_fill_recording_pulses_from_sessions(fills, sessions, timing),
+    as.POSIXct(c("2020-01-02 16:00:00", NA_character_), tz = "UTC"))
+  ambiguous <- rbind(sessions, sessions[2L, ])
+  missing <- as.POSIXct(rep(NA_real_, 2), origin = "1970-01-01", tz = "UTC")
+  expect_identical(ledgr:::ledgr_fill_recording_pulses_from_sessions(fills, ambiguous, timing), missing)
+  expect_identical(ledgr:::ledgr_fill_recording_pulses_from_sessions(fills, sessions[FALSE, ], timing), missing)
+})
