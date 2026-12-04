@@ -63,6 +63,13 @@ worker <- function(out, lib, root) {
         got <- env$refused_run(w)
         c(refusal(got$condition), status = got$status, kept_events = got$kept_events)
       })
+    },
+    entitlement_refusals = function() {
+      list(
+        late_acquisition = refusal(env$entitlement_run("cash_acquisition", effective = 4L, known = 7L)),
+        late_dividend = refusal(env$entitlement_run("ordinary_cash_dividend", effective = 4L, known = 7L)),
+        inside_spin_off = refusal(env$entitlement_run("spin_off", effective = 7L))
+      )
     }
   )
   results <- lapply(workloads, function(w) w())
