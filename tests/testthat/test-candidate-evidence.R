@@ -297,3 +297,15 @@ test_that("walk-forward candidates carry version-2 provenance with their cost an
   attr(moved, "db_path") <- tempfile(fileext = ".duckdb")
   expect_error(ledgr::ledgr_candidate(moved, 1L), class = "LEDGR_SNAPSHOT_DB_NOT_FOUND")
 })
+
+# LCL-0474 (LDG-3310 gap re-reviews): the stored feature-row grouping returns one
+# group per requested candidate row, in request order, repeats included, and
+# an empty list for no request.
+test_that("stored candidate feature rows group per request, keep repeated requests and return nothing for none", {
+  features <- data.frame(candidate_row = c(2L, 1L, 2L), feature_id = c("b1", "a1", "b2"))
+  groups <- ledgr:::ledgr_sweep_storage_candidate_feature_rows(features, c(1L, 2L, 1L))
+  expect_identical(lapply(groups, `[[`, "feature_id"), list("a1", c("b1", "b2"), "a1"))
+  empty <- ledgr:::ledgr_sweep_storage_candidate_feature_rows(
+    data.frame(candidate_row = integer(), feature_id = character()), integer())
+  expect_identical(empty, list())
+})

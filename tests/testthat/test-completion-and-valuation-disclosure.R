@@ -121,7 +121,8 @@ test_that("run info, reopened summaries and comparisons disclose timing conventi
   expect_identical(mixed$execution_timing_convention, c("availability_open_v2", "unknown"))
   expect_false(attr(mixed, "fill_timing_comparable"))
   expect_identical(attr(mixed, "fill_timing_comparability_reason"), "unknown_timing_convention")
-  expect_true("# i Fill timing comparable: no (unknown_timing_convention)." %in% utils::capture.output(print(mixed)))
+  expect_true(any(grepl("Fill timing comparable:\\s+no\\s+\\(unknown_timing_convention\\)",
+    utils::capture.output(print(mixed)))))
 })
 
 test_that("declared-session fills keep economic opens and derive recording closes without duplicating equity", {
