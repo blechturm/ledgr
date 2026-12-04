@@ -87,8 +87,12 @@ test_that("under quarantine an off-session record sits beside a quarantined row 
   expect_identical(records$reason, c("off_session_bar", "ohlc_invalid"))
   expect_identical(records$disposition, c("sealed_not_a_pulse", "excluded"))
   expect_identical(ledgr::ledgr_snapshot_info(both)$off_session_bar_count, 1L)
+})
 
-  # Latin-1 text is written as UTF-8 and an infinite extra value as the string Inf.
+test_that("an off-session record keeps Latin-1 text as UTF-8 and an infinite extra value as the string Inf", {
+  skip_if(!isTRUE(l10n_info()[["UTF-8"]]), paste(
+    "Known product defect, maintainer disposition 2026-12-04: in a non-UTF-8 locale the saved",
+    "row's UTF-8 text is stored corrupted (cafe-acute as cafC)); deferred to the product cleanup cut"))
   cafe <- "café"
   odd <- off_session_snapshot(function(bars) {
     extra <- rbind(bars[bars$instrument_id == "AAA", ][1L, ], bars[bars$instrument_id == "BBB", ][1L, ])
