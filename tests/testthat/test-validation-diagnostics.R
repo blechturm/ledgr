@@ -12,6 +12,7 @@ test_that("complete-linkage clusters duplicates and separates anti-correlated ca
   expect_identical(result$summary$effective_trials, 2L)
   expect_identical(result$membership$candidate_id, c("a", "b", "c"))
   expect_identical(result$membership$cluster_index, c(1L, 1L, 2L))
+  # Correlation normalization and subtraction can round at floating precision.
   expect_equal(result$distances$distance, c(0, 2, 2), tolerance = 1e-14)
   expect_identical(result$summary$panel_hash, panel$panel_hash)
   expect_identical(result$summary$sweep_id, NA_character_)
@@ -32,6 +33,7 @@ test_that("minimum track record length uses per-period Sharpe and population hig
   # Population fourth moment / variance^2 = 1.64, symmetry gives skew 0.
   sharpe <- 0.025 / sqrt(0.001 / 7)
   required <- 1 + (1 + 0.16 * sharpe^2) * (stats::qnorm(0.95) / sharpe)^2
+  # Floating division, population moments and normal quantiles allow 1e-12.
   expect_equal(rows$observed_sharpe, c(sharpe, -sharpe), tolerance = 1e-12)
   expect_equal(rows$skewness, c(0, 0), tolerance = 1e-12)
   expect_equal(rows$kurtosis, c(1.64, 1.64), tolerance = 1e-12)
@@ -70,18 +72,24 @@ test_that("DSR deflates observed Sharpe with candidate variance and an explicit 
   automatic <- ledgr::ledgr_dsr(panel)
   expect_identical(automatic$summary$effective_trials, c(2L, 2L))
   expect_identical(automatic$summary$dsr_probability, result$summary$dsr_probability)
+  # A scaled twin of `a` clusters with it: three candidates, two trials.
+  twins <- ledgr::ledgr_return_panel(cbind(panel$matrix, a2 = panel$matrix[, "a"] * 1.5))
+  expect_identical(ledgr::ledgr_dsr(twins)$summary$effective_trials, rep(2L, 3))
+  expect_identical(ledgr::ledgr_dsr(twins)$summary$raw_trials, rep(3L, 3))
 })
 
 test_that("Kestner 2013 K-Ratio uses the cumulative log trend and explicit periodicity", {
   panel <- ledgr::ledgr_return_panel(cbind(a = exp(c(0.01, 0.03, 0.02, 0.04)) - 1))
-  result <- ledgr::ledgr_k_ratio(panel, periods_per_year = 16)
+  result <- ledgr::ledgr_k_ratio(panel, periods_per_year = 4)
   row <- result$summary
   # Log wealth .01,.04,.06,.10 at x=0,1,2,3: slope .029,
   # residuals .001,.002,-.007,.004, SSE .00007, Sxx 5, df 2.
+  # exp/log round trips and OLS floating arithmetic allow 1e-12.
   expect_equal(row$slope, 0.029, tolerance = 1e-12)
   expect_equal(row$slope_std_error, sqrt(0.000007), tolerance = 1e-12)
   expect_equal(row$raw_k_ratio, 0.029 / sqrt(0.000007), tolerance = 1e-12)
-  expect_equal(row$k_ratio, 0.029 / sqrt(0.000007), tolerance = 1e-12)
+  # Kestner 2013 adjustment: raw * sqrt(periods_per_year) / n = raw * 2 / 4.
+  expect_equal(row$k_ratio, 0.029 / sqrt(0.000007) / 2, tolerance = 1e-12)
   expect_equal(row$cumulative_log_return, 0.1, tolerance = 1e-12)
   expect_identical(row$panel_hash, panel$panel_hash)
   expect_identical(result$metadata$native_version, "ledgr_k_ratio_kestner_2013_v1")
@@ -117,6 +125,7 @@ test_that("optional pbo provides independent CSCV evidence", {
   # its warning does not affect the CSCV overfit probability asserted here.
   reference <- suppressWarnings(pbo::pbo(as.data.frame(returns), s = 4L, f = function(x) colMeans(as.data.frame(x)),
     threshold = 0, allow_parallel = FALSE))
+  # External pbo arithmetic can round differently from the native calculation.
   expect_equal(result$summary$pbo, reference$phi, tolerance = 1e-12)
 })
 
@@ -130,6 +139,7 @@ test_that("optional MinTrackRecord agrees at zero per-period risk-free return an
   result <- ledgr::ledgr_min_track_record(ledgr::ledgr_return_panel(cbind(a = returns)))
   external <- xts::xts(returns, order.by = as.Date("2020-01-01") + 0:7)
   reference <- PerformanceAnalytics::MinTrackRecord(external, Rf = 0, refSR = 0, p = 0.95, ignore_kurtosis = FALSE)
+  # External PerformanceAnalytics moments and normal quantiles can round differently.
   expect_equal(result$summary$min_track_record_length, as.numeric(reference$min_TRL), tolerance = 1e-12)
 })
 

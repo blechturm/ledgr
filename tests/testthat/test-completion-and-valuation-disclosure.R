@@ -36,6 +36,15 @@ test_that("comparison excludes unfinished runs and explicit selection refuses th
   completion <- ledgr::ledgr_run_completion(incomplete)
   expect_identical(completion$complete_performance, FALSE)
   expect_identical(completion$stop_reason, "terminal_settlement_unsupported")
+  info <- ledgr::ledgr_run_info(fixture$snapshot, "refuse")
+  at <- function(x) as.POSIXct(x, tz = "UTC")
+  expect_identical(info[c("requested_start_utc", "requested_end_utc", "achieved_start_utc", "achieved_end_utc",
+    "last_fully_valued_ts_utc", "last_executed_ts_utc")], list(requested_start_utc = at("2020-01-01 16:00:00"),
+    requested_end_utc = at("2020-01-10 16:00:00"), achieved_start_utc = at("2020-01-01 16:00:00"),
+    achieved_end_utc = at("2020-01-03 16:00:00"), last_fully_valued_ts_utc = at("2020-01-03 16:00:00"),
+    last_executed_ts_utc = at("2020-01-02 09:30:00")))
+  expect_identical(info$affected_instrument_ids, "B")
+  expect_identical(info$complete_performance, FALSE)
   withheld <- ledgr::ledgr_compute_metrics(incomplete)
   expect_identical(withheld$annualized_return, NA_real_)
   expect_identical(withheld$volatility, NA_real_)

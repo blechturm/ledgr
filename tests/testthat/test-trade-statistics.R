@@ -36,6 +36,7 @@ test_that("open fills count no trades and fractional closes count once each with
 test_that("time in market uses a strict absolute marked-value threshold", {
   bt <- result_backtest(list(A = c(10, 20, 5)), function(ctx, params) ctx$hold(),
     positions = c(A = 1e-7), cost_basis = c(A = 10))
+  # Decimal micro-quantities and price multiplication round in binary floating point.
   expect_equal(ledgr::ledgr_results(bt, "equity")$positions_value, c(1e-6, 2e-6, 5e-7), tolerance = 1e-14)
   expect_identical(ledgr::ledgr_compute_metrics(bt)$time_in_market, 1 / 3)
 })

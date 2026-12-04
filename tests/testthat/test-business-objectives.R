@@ -35,6 +35,7 @@ test_that("summary thresholds use signed drawdown and trajectory uses log units 
   expect_false(ledgr:::ledgr_objective_step_evaluate(trades, 1)$passed)
   trend <- ledgr::ledgr_objective_positive_trajectory(0.01)
   rising <- ledgr:::ledgr_objective_step_evaluate(trend, exp(c(0, 0.02, 0.04, 0.06)))
+  # exp/log round trips and the fitted floating slope allow 1e-12.
   expect_equal(rising$value, 0.02, tolerance = 1e-12)
   expect_true(rising$passed)
   expect_false(ledgr:::ledgr_objective_step_evaluate(trend, exp(c(0, -0.02, -0.04)))$passed)

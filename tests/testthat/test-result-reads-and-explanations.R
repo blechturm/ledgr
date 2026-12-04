@@ -23,12 +23,19 @@ test_that("result wrappers expose all seven raw tables with UTC times and reject
   invisible(capture.output(summary(bt)))
   expect_identical(bt$config, before)
   expect_identical(lapply(tables, function(what) tibble::as_tibble(bt, what = what)), original)
+  # Another process can write to the store after result inspection, before
+  # close(bt); a connection left open would lock the file against it.
+  script <- tempfile(fileext = ".R")
+  on.exit(unlink(script), add = TRUE)
+  writeLines(c(sprintf(".libPaths(%s)", paste(deparse(.libPaths()), collapse = "")),
+    sprintf("con <- DBI::dbConnect(duckdb::duckdb(), dbdir = %s)", deparse(bt$db_path)),
+    "DBI::dbExecute(con, 'CREATE TABLE later_writer(x INTEGER)')",
+    "DBI::dbDisconnect(con, shutdown = TRUE)", "cat('WRITER_OK\\n')"), script)
+  rscript <- file.path(R.home("bin"), if (.Platform$OS.type == "windows") "Rscript.exe" else "Rscript")
+  expect_true("WRITER_OK" %in% suppressWarnings(system2(rscript, c("--vanilla", shQuote(script)),
+    stdout = TRUE, stderr = TRUE)))
   close(bt)
   expect_identical(tibble::as_tibble(bt, what = "diagnostics"), original[[6L]])
-  # A writer can open immediately after ordinary result inspection.
-  con <- DBI::dbConnect(duckdb::duckdb(), dbdir = bt$db_path)
-  on.exit(DBI::dbDisconnect(con, shutdown = TRUE), add = TRUE)
-  expect_true(DBI::dbIsValid(con))
 })
 
 test_that("unchanged targets explain as no action and explanations survive reopen without callbacks", {
@@ -76,6 +83,28 @@ test_that("unchanged targets explain as no action and explanations survive reope
     class = "ledgr_run_explanation_unavailable")
 })
 
+# Routed by LDG-3305: durable completed-result reads need no snapshot content trust.
+test_that("a DONE run reopens and reads durable results with an unsupported snapshot hash-rule marker", {
+  bt <- result_backtest(list(AAA = c(10, 11, 12)), function(ctx, params) c(AAA = 1))
+  equity <- tibble::as_tibble(bt, what = "equity")
+  fills <- ledgr::ledgr_run_fills(bt)
+  close(bt)
+  snapshot <- ledgr::ledgr_snapshot_open(bt$db_path, bt$config$data$snapshot_id, verify = FALSE)
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  con <- DBI::dbConnect(duckdb::duckdb(), dbdir = bt$db_path)
+  on.exit(DBI::dbDisconnect(con, shutdown = TRUE), add = TRUE)
+  DBI::dbExecute(con, "UPDATE snapshots SET hash_rule_version = 99")
+  ledgr:::ledgr_snapshot_verified_reset()
+  # The same store refuses content verification, while the DONE read is allowed.
+  expect_error(ledgr::ledgr_snapshot_open(bt$db_path, bt$config$data$snapshot_id, verify = TRUE),
+    class = "ledgr_snapshot_hash_rule_unsupported")
+  reopened <- ledgr::ledgr_run_open(snapshot, bt$run_id)
+  on.exit(close(reopened), add = TRUE)
+  expect_s3_class(reopened, "ledgr_backtest")
+  expect_identical(tibble::as_tibble(reopened, what = "equity"), equity)
+  expect_identical(ledgr::ledgr_run_fills(reopened), fills)
+})
+
 test_that("selected display columns preserve order and summary leaves stored evidence untouched", {
   bt <- result_backtest(list(AAA = c(10, 11, 12)), function(ctx, params) ctx$flat())
   snapshot <- ledgr::ledgr_snapshot_open(bt$db_path, bt$config$data$snapshot_id)
@@ -91,14 +120,18 @@ test_that("selected display columns preserve order and summary leaves stored evi
   elapsed <- info$elapsed_sec
   invisible(capture.output(print(info)))
   expect_identical(info$elapsed_sec, elapsed)
+  info$elapsed_sec <- 0.430000000000001
+  shown <- capture.output(print(info))
+  expect_true(any(grepl("0.430", shown, fixed = TRUE)))
+  expect_false(any(grepl("0.430000000000001", shown, fixed = TRUE)))
   before <- ledgr::ledgr_results(bt, "equity")
   output <- capture.output(summary(bt))
   expect_true(any(grepl("[Mm]etrics|[Rr]eturn", output)))
   # Semantic ordering, without fixing whitespace or whole print transcripts.
   metrics <- grep("Metrics|Total Return", output)
-  evidence <- grep("Diagnostics|Provenance|Evidence", output)
-  expect_true(length(metrics) > 0L)
-  if (length(evidence)) expect_lt(min(metrics), max(evidence))
+  evidence <- grep("Evidence", output)
+  expect_true(length(metrics) > 0L && length(evidence) > 0L)
+  expect_lt(max(metrics), min(evidence))
   expect_identical(ledgr::ledgr_results(bt, "equity"), before)
 })
 

@@ -10,6 +10,7 @@ test_that("standard metrics use public first and last equity and adjacent period
   # Three intervals at three bars/year span exactly one year.
   expect_equal(metrics$total_return, 0.25, tolerance = 0)
   expect_equal(metrics$annualized_return, 0.25, tolerance = 0)
+  # Division then subtraction can round differently from the reduced -3/22.
   expect_equal(metrics$max_drawdown, -3 / 22, tolerance = 1e-14)
   # Returns: 1/10, -3/22, 6/19. Floating division/SD allow 1e-14.
   mu <- (1 / 10 - 3 / 22 + 6 / 19) / 3
@@ -99,6 +100,7 @@ test_that("optional PerformanceAnalytics agrees with the owned volatility and Sh
   # SharpeRatio.annualized uses per-period Rf, scale 252 and arithmetic mean.
   reference <- as.numeric(PerformanceAnalytics::SharpeRatio.annualized(external, Rf = 0, scale = 252,
     geometric = FALSE))
+  # External PerformanceAnalytics mean/SD arithmetic can round differently.
   expect_equal(ledgr:::compute_sharpe_ratio(returns, 252), reference, tolerance = 1e-12)
 })
 

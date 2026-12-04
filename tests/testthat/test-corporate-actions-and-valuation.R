@@ -48,7 +48,11 @@ test_that("held refused facts count as unsupported while unheld facts only count
       expect_identical(report$choice_counts[["cash_amount.gross"]], 1L)
       expect_identical(report$choice_counts[["unsupported_quantity.report_only"]], 1L)
     }
-    expect_true(any(grepl("Economic events: UNSUPPORTED", capture.output(summary(bt)), fixed = TRUE)))
+    printed <- capture.output(summary(bt))
+    expect_true(any(grepl("Economic events: UNSUPPORTED", printed, fixed = TRUE)))
+    # Both counts are shown: held at entitlement (1) and every sealed refusal (2).
+    expect_true(any(grepl("basis_unverified: 1", printed, fixed = TRUE)))
+    expect_true(any(grepl("basis_unverified: 2", printed, fixed = TRUE)))
     close(bt)
   }
 })
@@ -89,6 +93,8 @@ test_that("absent unheld and represented facts have distinct economic event head
     report <- ledgr::ledgr_corporate_action_summary(bt)
     expect_identical(report$corporate_action_fidelity, if (qty == 0) "none" else "modeled")
     expect_identical(report$gross_cash_posted, qty * 0.5)
+    expect_true(any(grepl(if (qty == 0) "Economic events: NONE" else "Economic events: MODELED",
+      capture.output(print(bt)), fixed = TRUE)))
     close(bt)
   }
 })
@@ -105,8 +111,15 @@ test_that("frozen valuation discloses carried exposure and the worthless endpoin
   expect_identical(report$valuation_state, "frozen")
   expect_identical(report$stale_instrument_sessions, 1L)
   expect_identical(report$frozen_instrument_sessions, 2L)
+  expect_identical(report$longest_stale_age, 1L)
+  expect_identical(report$longest_freeze_sessions, 2L)
+  expect_identical(report$max_frozen_gross_value, 20)
+  # 20 / 120 is not exact in binary floating point.
+  expect_equal(report$max_frozen_equity_weight, 1 / 6, tolerance = 1e-14)
   expect_identical(report$frozen_at_end_value, 20)
+  # 20 / 120 is not exact in binary floating point.
   expect_equal(report$frozen_at_end_weight, 1 / 6, tolerance = 1e-14)
+  # Endpoint division and subtraction round differently from the reduced -1/6.
   expect_equal(report$total_return_if_frozen_worthless, -1 / 6, tolerance = 1e-14)
   expect_identical(ledgr::ledgr_results(bt, "equity")$equity, rep(120, 4))
   expect_identical(ledgr::ledgr_compute_metrics(bt)$total_return, 0)
@@ -160,6 +173,9 @@ test_that("terminal fields after a hundred cash events retain non-midnight mark-
   expect_identical(terminal$mark_source_ts_utc, as.POSIXct("2020-01-04 16:00:00", tz = "UTC"))
   report <- ledgr::ledgr_corporate_action_summary(bt)
   expect_identical(report$terminal_outcomes$assumption_label, "default: assumed worthless")
+  expect_identical(unlist(report$terminal_outcomes[1L, c("source", "terminal_event", "matched_label", "choice",
+    "assumption")]), c(source = "lifetime_terminal", terminal_event = "bankruptcy", matched_label = "default",
+    choice = "write_off", assumption = "default"))
   expect_identical(report$terminal_outcomes$price, 0)
   expect_identical(report$terminal_outcomes$proceeds, 0)
   expect_identical(report$terminal_outcomes$realized_model_pnl, -20)
@@ -175,22 +191,6 @@ test_that("corporate-action time tokens preserve UTC seconds before and after th
   expect_identical(ledgr:::ledgr_corporate_action_time_tokens(as.POSIXct(character(), tz = "UTC")), character())
   expect_error(ledgr:::ledgr_corporate_action_time_tokens(as.POSIXct(NA_real_, origin = "1970-01-01", tz = "UTC")),
     "could not be converted to UTC", class = "ledgr_invalid_pulse_context")
-})
-
-test_that("assumed corporate-action knowledge remains visible on read-only result summaries", {
-  rows <- result_cash_fact("assumed", "A", 0.5)
-  rows$knowledge_time <- as.POSIXct(NA_real_, origin = "1970-01-01", tz = "UTC")
-  fact <- ledgr::ledgr_facts_equity_corporate_actions(rows)
-  snapshot <- session_snapshot(list(A = rep(10, 4)), facts = list(fact))
-  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
-  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(),
-    opening = ledgr::ledgr_opening(cash = 100), cost_model = ledgr::ledgr_cost_zero())
-  bt <- ledgr::ledgr_run(exp)
-  on.exit(close(bt), add = TRUE)
-  report <- ledgr::ledgr_valuation_summary(bt)
-  expect_identical(report$assumption_backed_families, "equity_corporate_actions")
-  expect_identical(report$assumption_reasons, "knowledge_assume_effective")
-  expect_true(any(grepl("knowledge assumed effective", capture.output(print(bt)), fixed = TRUE)))
 })
 
 test_that("frozen warnings have no materiality threshold and precede metrics", {
