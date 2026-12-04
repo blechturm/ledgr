@@ -51,7 +51,8 @@ test_that("availability requires declared sessions and membership rules must nam
     cost_model = ledgr::ledgr_cost_zero()), class = "ledgr_membership_universe_not_found")
 })
 
-# Regression LTB-1916: ISO parsing once truncated the end to midnight.
+# Regression: ISO parsing once truncated the end to midnight (archived
+# LTB-1916; claims.yml names no ticket for it, its source is this contract group).
 test_that("ISO window bounds preserve time of day and include the final session close", {
   calendar <- ledgr:::ledgr_availability_calendar(list(sessions = availability_sessions()$rows),
     "2020-01-01T16:00:00Z", "2020-01-04T16:00:00Z")
@@ -89,12 +90,32 @@ test_that("Date starts and ends resolve to venue session instants while POSIXct 
 })
 
 test_that("a declared calendar cannot silently drop a sealed endpoint", {
-  snapshot <- availability_snapshot(sessions = availability_sessions(3))
-  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
-  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(),
-    opening = ledgr::ledgr_opening(cash = 100), cost_model = ledgr::ledgr_cost_zero())
-  expect_error(ledgr::ledgr_run(exp), class = "ledgr_sessions_incomplete")
-  expect_error(ledgr::ledgr_sweep(exp, data.frame(qty = 1)), class = "ledgr_sessions_incomplete")
+  # Bars close 2020-01-01 to 2020-01-04. One calendar ends a day early, the
+  # other starts a day late; each refuses at every execution entry point.
+  at <- function(day) as.POSIXct(paste0("2020-01-0", day, " 16:00:00"), tz = "UTC")
+  folds <- ledgr:::ledgr_fold_list(list(ledgr::ledgr_fold(at(1), at(2), at(3), at(4), fold_seq = 1L)),
+    constructor = list(type_id = "explicit"))
+  calendars <- list(early_end = availability_sessions(3), late_start = availability_sessions(4, start = "2020-01-02"))
+  for (case in names(calendars)) {
+    snapshot <- availability_snapshot(sessions = calendars[[case]])
+    on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+    exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(),
+      opening = ledgr::ledgr_opening(cash = 100), cost_model = ledgr::ledgr_cost_zero())
+    expect_error(ledgr::ledgr_run(exp), class = "ledgr_sessions_incomplete", label = case)
+    expect_error(ledgr::ledgr_sweep(exp, data.frame(qty = 1)), class = "ledgr_sessions_incomplete", label = case)
+    expect_error(ledgr:::ledgr_run_window(exp, window = ledgr:::ledgr_experiment_window(exp, at(1), at(4))),
+      class = "ledgr_sessions_incomplete", label = case)
+    expect_error(ledgr::ledgr_walk_forward(exp, ledgr::ledgr_grid_named(one = list(strategy = list())), folds,
+      selection_rule = ledgr::ledgr_rule_argmax("annualized_return"), seed = 1L),
+      class = "ledgr_sessions_incomplete", label = case)
+    expect_identical(store_rows(snapshot$db_path, "SELECT COUNT(*) AS n FROM runs")$n, 0, label = case)
+    expect_identical(store_rows(snapshot$db_path, "SELECT COUNT(*) AS n FROM walk_forward_sessions")$n, 0,
+      label = case)
+  }
+  # The check reads the requested range: a late-start window on the covered sessions runs.
+  inside <- ledgr:::ledgr_run_window(exp, window = ledgr:::ledgr_experiment_window(exp, at(2), at(4)), run_id = "inside")
+  on.exit(close(inside), add = TRUE)
+  expect_identical(ledgr::ledgr_results(inside, "equity")$ts_utc, at(2:4))
 })
 
 test_that("corporate-action facts alone keep a bar-native clock and split-adjusted holdings receive per-unit cash", {

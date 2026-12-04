@@ -95,6 +95,87 @@ test_that("snapshot fact inspection leaves stored rows and caller connections un
     class = "ledgr_facts_snapshot_hash_mismatch")
 })
 
+test_that("synthetic point-in-time inputs are deterministic, calendar-first and locate each teaching case", {
+  ids <- paste0("EX", 1:4)
+  inputs <- ledgr::ledgr_sim_pit_inputs(ids, "2020-01-01", "2020-01-31", seed = 7L)
+  expect_identical(names(inputs), c("bars", "instruments", "sessions", "membership", "lifetime", "trading_status",
+    "corporate_actions", "recipe", "cases"))
+  expect_identical(ledgr::ledgr_sim_pit_inputs(ids, "2020-01-01", "2020-01-31", seed = 7L), inputs)
+  # A changed seed changes prices and volumes only.
+  reseeded <- ledgr::ledgr_sim_pit_inputs(ids, "2020-01-01", "2020-01-31", seed = 8L)
+  expect_identical(reseeded[names(inputs) != "bars"], inputs[names(inputs) != "bars"])
+  expect_identical(reseeded$bars[c("ts_utc", "instrument_id")], inputs$bars[c("ts_utc", "instrument_id")])
+  expect_true(all(reseeded$bars$close != inputs$bars$close))
+  # January 2020 weekdays: the 4th (Jan 6) closes the venue, the 7th (Jan 9)
+  # misses EX4's print, the 10th (Jan 14) delists EX1, the 3rd (Jan 3) halts
+  # EX2 and the 8th (Jan 10) pays EX3's dividend.
+  # Dates compare as days (integer- or double-backed Date), exactly.
+  expect_equal(inputs$cases, data.frame(type = c("venue_closure", "missing_observation", "delisting", "halt",
+    "cash_dividend"), instrument_id = c(NA, "EX4", "EX1", "EX2", "EX3"),
+    date = as.Date(c("2020-01-06", "2020-01-09", "2020-01-14", "2020-01-03", "2020-01-10"))), tolerance = 0)
+  closed <- inputs$sessions$session_date[inputs$sessions$status == "closed"]
+  expect_equal(closed, as.Date(c("2020-01-04", "2020-01-05", "2020-01-06", "2020-01-11", "2020-01-12",
+    "2020-01-18", "2020-01-19", "2020-01-25", "2020-01-26")), tolerance = 0)
+  close_at <- function(day) as.POSIXct(paste0("2020-01-", day, " 16:00:00"), tz = "UTC")
+  bar_days <- function(id) format(inputs$bars$ts_utc[inputs$bars$instrument_id == id], "%d")
+  # 22 open sessions: EX1 stops after its delisting close, EX2 skips the
+  # halted Jan 7 and EX4 misses Jan 9.
+  expect_identical(nrow(inputs$bars), 73L)
+  expect_identical(tail(bar_days("EX1"), 1L), "14")
+  expect_identical(bar_days("EX2")[1:5], c("01", "02", "03", "08", "09"))
+  expect_false("09" %in% bar_days("EX4"))
+  expect_identical(length(bar_days("EX3")), 22L)
+  halt <- inputs$trading_status[inputs$trading_status$status == "halted", ]
+  expect_identical(halt[c("instrument_id", "effective_from", "effective_to", "knowledge_time")],
+    data.frame(instrument_id = "EX2", effective_from = close_at("03"), effective_to = close_at("08"),
+      knowledge_time = close_at("07"), row.names = 5L))
+  delisted <- inputs$lifetime[inputs$lifetime$assertion == "known_inactive", ]
+  expect_identical(c(delisted$instrument_id, delisted$terminal_event), c("EX1", "delisted"))
+  expect_identical(delisted$effective_from, close_at("14"))
+  dividend <- inputs$corporate_actions
+  expect_identical(c(dividend$parent_instrument_id, dividend$subtype), c("EX3", "ordinary_cash_dividend"))
+  expect_identical(dividend$entitlement_time, close_at("10"))
+  expect_identical(dividend$gross_cash_per_parent_unit, 0.75)
+})
+
+test_that("the shipped point-in-time demo is its recorded generator recipe and runs through a sealed, reopened snapshot", {
+  demo <- ledgr::ledgr_demo_pit_inputs
+  # The recipe of data-raw/make_demo_pit_inputs.R.
+  expect_identical(demo, ledgr::ledgr_sim_pit_inputs(sprintf("DEMO_%02d", 1:5), from = "2020-01-01", to = "2020-01-31",
+    seed = 1702L, venue_id = "DEMO_VENUE", universe_id = "demo_members", timezone = "America/New_York"))
+  recipe <- demo$recipe$constructors
+  facts <- ledgr::ledgr_facts(
+    ledgr::ledgr_facts_sessions(demo$sessions, venue_id = recipe$sessions$venue_id, knowledge = recipe$sessions$knowledge,
+      timezone = recipe$sessions$timezone),
+    ledgr::ledgr_facts_membership_snapshots(demo$membership, universe_id = recipe$membership$universe_id,
+      complete = recipe$membership$complete, knowledge = recipe$membership$knowledge),
+    ledgr::ledgr_facts_trading_status(demo$trading_status, knowledge = recipe$trading_status$knowledge),
+    ledgr::ledgr_facts_lifetime(demo$lifetime, knowledge = recipe$lifetime$knowledge),
+    ledgr::ledgr_facts_equity_corporate_actions(demo$corporate_actions))
+  path <- tempfile(fileext = ".duckdb")
+  built <- ledgr::ledgr_snapshot_from_df(demo$bars, instruments_df = demo$instruments, facts = facts, db_path = path,
+    snapshot_id = "demo", price_basis = demo$recipe$price_basis)
+  ledgr::ledgr_snapshot_close(built)
+  snapshot <- ledgr::ledgr_snapshot_open(path, "demo")
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(),
+    universe = ledgr::ledgr_universe_members("demo_members"), cost_model = ledgr::ledgr_cost_zero(),
+    opening = ledgr::ledgr_opening(cash = 1000, positions = c(DEMO_03 = 2), cost_basis = c(DEMO_03 = 50)))
+  bt <- ledgr::ledgr_run(exp, run_id = "demo")
+  on.exit(close(bt), add = TRUE)
+  expect_identical(ledgr::ledgr_run_info(snapshot, "demo")$status, "DONE")
+  equity <- ledgr::ledgr_results(bt, "equity")
+  # 22 New York closes; the 0.75 dividend on two DEMO_03 shares posts at the Jan 10 close.
+  expect_identical(nrow(equity), 22L)
+  expect_identical(equity$ts_utc[[1L]], as.POSIXct("2020-01-01 21:00:00", tz = "UTC"))
+  expect_identical(equity$cash[equity$ts_utc < as.POSIXct("2020-01-10 21:00:00", tz = "UTC")], rep(1000, 6L))
+  expect_identical(unique(equity$cash[equity$ts_utc >= as.POSIXct("2020-01-10 21:00:00", tz = "UTC")]), 1001.5)
+  d <- ledgr::ledgr_results(bt, "diagnostics")
+  halted <- d[d$stage == "decision" & d$reason_code == "trading_halted", ]
+  expect_identical(halted$instrument_id, "DEMO_02")
+  expect_identical(halted$ts_utc, as.POSIXct("2020-01-07 21:00:00", tz = "UTC"))
+})
+
 test_that("qlcal materializes civil dates holiday closures and complete overrides without retaining a calendar", {
   skip_if_not_installed("qlcal")
   calendar <- qlcal::getCalendar("UnitedStates/NYSE")

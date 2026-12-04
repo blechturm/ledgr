@@ -85,6 +85,74 @@ test_that("unchanged targets explain as no action and explanations survive reope
     class = "ledgr_run_explanation_unavailable")
 })
 
+test_that("an executed decision explains its fill, resulting position and completion, and history orders those rows", {
+  # AAA prints 10, 11, -, 13 on declared sessions; the day-1 target of one
+  # share fills at day 2's open of 11, and the missing day-3 mark stops the
+  # run under a zero-session horizon.
+  snapshot <- availability_snapshot(list(AAA = c(10, 11, NA_real_, 13), CLOCK = rep(1, 4)),
+    venue_id = "V", knowledge_time = as.POSIXct("2019-12-31", tz = "UTC"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
+    target <- ctx$hold()
+    if (ctx$ts_utc == "2020-01-01T16:00:00Z") target[["AAA"]] <- 1
+    target
+  }, opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero(),
+  valuation_policy = ledgr::ledgr_valuation_stale(0, exhausted = "refuse"))
+  bt <- ledgr::ledgr_run(exp, run_id = "explained")
+  on.exit(close(bt), add = TRUE)
+  first <- ledgr::ledgr_run_explain(bt, "AAA", as.POSIXct("2020-01-01 16:00:00", tz = "UTC"))
+  expect_identical(first[c("held", "quantity", "target_before_risk", "target_after_risk", "execution_outcome",
+    "execution_reason", "execution_reasons", "resulting_position", "mark_source", "mark_age", "completion_status",
+    "complete_performance")], tibble::tibble(held = FALSE, quantity = 0, target_before_risk = 1, target_after_risk = 1,
+    execution_outcome = "filled", execution_reason = "", execution_reasons = "", resulting_position = 1,
+    mark_source = "current_close", mark_age = 0L, completion_status = "INCOMPLETE", complete_performance = FALSE))
+  second <- ledgr::ledgr_run_explain(bt, "AAA", as.POSIXct("2020-01-02 16:00:00", tz = "UTC"))
+  expect_identical(second[c("held", "quantity", "execution_outcome", "execution_reason", "resulting_position",
+    "completion_status")], tibble::tibble(held = TRUE, quantity = 1, execution_outcome = "no_action",
+    execution_reason = "no_target_change", resulting_position = 1, completion_status = "INCOMPLETE"))
+  # The history form is the ordered scalar explanations; the stopped day has no decision.
+  expect_identical(ledgr::ledgr_run_explain(bt, "AAA"), rbind(first, second))
+  expect_identical(ledgr::ledgr_run_explain(bt, "ZZZ"), first[0L, ])
+})
+
+test_that("a late scoring start reports a stale mark carried from before it on the first pulse", {
+  # AAA prints 10 on day 1 and nothing on day 2, where the run's scoring starts.
+  snapshot <- availability_snapshot(list(AAA = c(10, NA_real_, 12, 13), CLOCK = rep(1, 4)),
+    venue_id = "V", knowledge_time = as.POSIXct("2019-12-31", tz = "UTC"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(), cost_model = ledgr::ledgr_cost_zero(),
+    opening = ledgr::ledgr_opening(date = as.Date("2020-01-02"), cash = 100, positions = c(AAA = 1),
+      cost_basis = c(AAA = 10)))
+  bt <- ledgr::ledgr_run(exp, run_id = "late-start")
+  on.exit(close(bt), add = TRUE)
+  # 100 cash plus one share at the day-1 close of 10, then the day-3 and day-4 closes.
+  expect_identical(ledgr::ledgr_results(bt, "equity")$equity, c(110, 112, 113))
+  available <- ledgr::ledgr_results(bt, "availability")
+  aaa <- available[available$instrument_id == "AAA", ]
+  expect_identical(aaa$mark_source, c("stale_close", "current_close", "current_close"))
+  expect_identical(aaa$mark_age, c(1L, 0L, 0L))
+  explained <- ledgr::ledgr_run_explain(bt, "AAA")
+  expect_identical(explained$mark_source[[1L]], "stale_close")
+  expect_identical(explained$mark_age[[1L]], 1L)
+})
+
+test_that("the print headline states an intraday period in full UTC instants and the closed-trade count", {
+  bars <- constant_bars(list(AAA = c(10, 11, 12, 13)))
+  bars$ts_utc <- as.POSIXct("2020-01-01 09:30:00", tz = "UTC") + 3600 * 0:3
+  snapshot <- ledgr::ledgr_snapshot_from_df(bars, db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  # Buy one share at 11 and sell it at 13: one closed trade.
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
+    c(AAA = if (ctx$ts_utc %in% c("2020-01-01T09:30:00Z", "2020-01-01T10:30:00Z")) 1 else 0)
+  }, opening = ledgr::ledgr_opening(cash = 100), cost_model = ledgr::ledgr_cost_zero())
+  bt <- ledgr::ledgr_run(exp, run_id = "intraday")
+  on.exit(close(bt), add = TRUE)
+  printed <- utils::capture.output(print(bt))
+  expect_identical(sub("^Period:\\s+", "", grep("^Period:", printed, value = TRUE)),
+    "2020-01-01T09:30:00Z to 2020-01-01T12:30:00Z")
+  expect_identical(sub("^Closed Trades:\\s+", "", grep("^Closed Trades:", printed, value = TRUE)), "1")
+})
+
 # Routed by LDG-3305: durable completed-result reads need no snapshot content trust.
 test_that("a DONE run reopens and reads durable results with an unsupported snapshot hash-rule marker", {
   bt <- result_backtest(list(AAA = c(10, 11, 12)), function(ctx, params) c(AAA = 1))

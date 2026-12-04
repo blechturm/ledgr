@@ -183,6 +183,88 @@ test_that("membership segment limits count complete partial and lagged sets with
     c(4L, 3L))
 })
 
+test_that("the default segment limit is four per fact and at least sixteen", {
+  ids <- c("A", "B")
+  passes <- ledgr:::ledgr_history_segment_limit_check(c(2L, 10L), c(16L, 40L), ids, "lifetime", NULL)
+  expect_identical(passes$limit, c(16L, 40L))
+  # 17 segments for 2 facts pass max(8, 16) = 16; 41 for 10 facts pass 40.
+  e <- expect_error(ledgr:::ledgr_history_segment_limit_check(c(2L, 10L), c(17L, 40L), ids, "lifetime", NULL),
+    class = "ledgr_history_segment_limit_exceeded")
+  expect_identical(list(e$instrument_id, e$segment_limit), list("A", 16L))
+  e <- expect_error(ledgr:::ledgr_history_segment_limit_check(c(2L, 10L), c(16L, 41L), ids, "lifetime", NULL),
+    class = "ledgr_history_segment_limit_exceeded")
+  expect_identical(list(e$instrument_id, e$segment_limit), list("B", 40L))
+  # A declared limit replaces the formula for every instrument.
+  expect_identical(ledgr:::ledgr_history_segment_limit_check(c(2L, 10L), c(16L, 41L), ids, "lifetime", 50L)$limit,
+    c(50L, 50L))
+})
+
+test_that("a declared experiment segment limit refuses each fact family at run preparation and enters config identity", {
+  at <- function(day) as.POSIXct(paste0("2020-01-0", day, " 16:00:00"), tz = "UTC")
+  status <- ledgr::ledgr_facts_trading_status(data.frame(instrument_id = "AAA", status = "halted", source = "venue",
+    effective_from = at(2), effective_to = at(3), knowledge_time = as.POSIXct("2019-12-31", tz = "UTC")))
+  # Each one-fact family holds two segments for AAA (before and from the
+  # fact); the two complete membership sets hold three for four facts.
+  families <- list(lifetime = list(availability_terminal(day = 3), "AAA", 2L, 1L),
+    trading_status = list(status, "AAA", 2L, 1L),
+    membership = list(availability_membership(list("AAA", "AAA")), ledgr::ledgr_universe_members("U"), 3L, 4L))
+  for (family in names(families)) {
+    case <- families[[family]]
+    snapshot <- availability_snapshot(list(AAA = rep(10, 4)), families = list(case[[1L]]))
+    on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+    experiment <- function(limit) {
+      ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(), universe = case[[2L]],
+        opening = ledgr::ledgr_opening(cash = 100), cost_model = ledgr::ledgr_cost_zero(),
+        history_policy = ledgr::ledgr_history_policy(segment_limit = limit))
+    }
+    segments <- case[[3L]]
+    e <- expect_error(ledgr::ledgr_run(experiment(segments - 1L), run_id = "below"),
+      class = "ledgr_history_segment_limit_exceeded", label = family)
+    expect_identical(e[c("instrument_id", "family", "fact_count", "segment_count", "segment_limit")],
+      list(instrument_id = "AAA", family = family, fact_count = case[[4L]], segment_count = segments,
+        segment_limit = segments - 1L), label = family)
+    hashes <- vapply(list(NULL, segments), function(limit) {
+      bt <- ledgr::ledgr_run(experiment(limit), run_id = paste0("limit-", format(limit)))
+      on.exit(close(bt), add = TRUE)
+      ledgr:::config_hash(bt$config)
+    }, character(1))
+    expect_false(identical(hashes[[1L]], hashes[[2L]]), label = family)
+  }
+})
+
+test_that("quotation-only and lifetime-inactive instruments are decision restrictions that allow only hold or exit", {
+  status <- ledgr::ledgr_facts_trading_status(data.frame(instrument_id = c("AAA", "BBB"),
+    status = c("quotation_only", "active"), source = "venue", effective_from = as.POSIXct("2020-01-01", tz = "UTC"),
+    knowledge_time = as.POSIXct("2019-12-31", tz = "UTC")))
+  # BBB is known inactive, without a terminal label, from the second close.
+  inactive <- ledgr::ledgr_facts_lifetime(data.frame(instrument_id = "BBB", assertion = "known_inactive",
+    effective_from = as.POSIXct("2020-01-02 16:00:00", tz = "UTC"),
+    knowledge_time = as.POSIXct("2020-01-02 15:00:00", tz = "UTC")))
+  snapshot <- availability_snapshot(list(AAA = rep(10, 4), BBB = rep(20, 4)), families = list(status, inactive))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  experiment <- function(buy = NULL) {
+    ledgr::ledgr_experiment(snapshot, function(ctx, params) {
+      target <- ctx$hold()
+      if (!is.null(buy) && ctx$ts_utc == "2020-01-03T16:00:00Z") target[[buy]] <- 1
+      target
+    }, opening = ledgr::ledgr_opening(cash = 100), cost_model = ledgr::ledgr_cost_zero())
+  }
+  bt <- ledgr::ledgr_run(experiment(), run_id = "restricted")
+  on.exit(close(bt), add = TRUE)
+  available <- ledgr::ledgr_results(bt, "availability")
+  expect_identical(available$target_restriction_reason[available$instrument_id == "AAA"], rep("quotation_only", 4L))
+  expect_identical(available$target_restriction_reason[available$instrument_id == "BBB"],
+    c("", rep("lifetime_inactive", 3L)))
+  expect_identical(available$target_restricted[available$instrument_id == "BBB"], c(FALSE, TRUE, TRUE, TRUE))
+  d <- ledgr::ledgr_results(bt, "diagnostics")
+  decisions <- d[d$stage == "decision" & d$instrument_id == "BBB", ]
+  expect_identical(decisions$reason_code, c("decision_recorded", rep("lifetime_inactive", 3L)))
+  for (id in c("AAA", "BBB")) {
+    expect_error(ledgr::ledgr_run(experiment(id), run_id = paste0("buy-", id)), paste0("current quantity or be zero: ", id),
+      class = "ledgr_restricted_target")
+  }
+})
+
 test_that("future-only membership changes identity but cannot rewrite earlier decisions or economic results", {
   current <- availability_membership(list("AAA"))
   future <- availability_membership(list("AAA", character()), days = c(1, 10))

@@ -72,6 +72,102 @@ test_that("default calendar markers and risk-free labels survive reopen outside 
   expect_error(ledgr::ledgr_calendar(0), class = "ledgr_invalid_args")
 })
 
+test_that("annualized return needs two equity rows, a valid cadence and a nonzero start", {
+  expect_identical(ledgr:::compute_annualized_return(data.frame(equity = numeric()), 252), NA_real_)
+  expect_identical(ledgr:::compute_annualized_return(data.frame(equity = 100), 252), NA_real_)
+  expect_identical(ledgr:::compute_annualized_return(data.frame(equity = c(0, 100)), 252), NA_real_)
+  for (cadence in c(0, -1, NA_real_, Inf)) {
+    expect_identical(ledgr:::compute_annualized_return(data.frame(equity = c(100, 121)), cadence), NA_real_)
+  }
+  # Two intervals at one bar per year: 1.21^(1/2) - 1 = 0.1.
+  expect_equal(ledgr:::compute_annualized_return(data.frame(equity = c(100, 90, 121)), 1), 0.1, tolerance = 1e-15)
+})
+
+test_that("the default calendar marker shows on plan, experiment, run and summary output through reopen", {
+  snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = c(10, 11, 12))), db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  marked <- function(lines, label) grep(label, lines, value = TRUE, fixed = TRUE)
+  for (context in list(NULL, ledgr::ledgr_metric_us_equity())) {
+    exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$flat(), opening = ledgr::ledgr_opening(cash = 100),
+      cost_model = ledgr::ledgr_cost_zero(), metric_context = context)
+    run_id <- if (is.null(context)) "default-calendar" else "explicit-calendar"
+    close(ledgr::ledgr_run(exp, run_id = run_id))
+    reopened <- ledgr::ledgr_run_open(snapshot, run_id)
+    outputs <- list(experiment = utils::capture.output(print(exp)),
+      plan = utils::capture.output(print(ledgr::ledgr_experiment_plan(exp))),
+      run = utils::capture.output(print(reopened)), summary = utils::capture.output(summary(reopened)))
+    close(reopened)
+    lines <- c(experiment = "Metrics:", plan = "Metrics:", run = "Metric Calendar:", summary = "Annualization:")
+    for (surface in names(outputs)) {
+      line <- marked(outputs[[surface]], lines[[surface]])
+      expect_length(line, 1L)
+      expect_identical(grepl("US equity daily (default)", line, fixed = TRUE), is.null(context), label = surface)
+    }
+  }
+})
+
+test_that("printed metrics show withheld fields as withheld and return the metrics unchanged", {
+  snapshot <- availability_snapshot(list(AAA = c(10, 11, NA_real_, 13), CLOCK = rep(1, 4)),
+    venue_id = "V", knowledge_time = as.POSIXct("2019-12-31", tz = "UTC"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(),
+    opening = ledgr::ledgr_opening(1000, positions = c(AAA = 1), cost_basis = c(AAA = 10)),
+    cost_model = ledgr::ledgr_cost_zero(), valuation_policy = ledgr::ledgr_valuation_stale(0, exhausted = "refuse"))
+  bt <- ledgr::ledgr_run(exp, run_id = "withheld")
+  on.exit(close(bt), add = TRUE)
+  metrics <- ledgr::ledgr_compute_metrics(bt)
+  expect_identical(attr(metrics, "withheld"), c("annualized_return", "volatility", "sharpe_ratio"))
+  printed <- utils::capture.output(returned <- print(metrics))
+  expect_identical(returned, metrics)
+  value <- function(label) trimws(sub(paste0("^\\s*", label, ":"), "", grep(paste0("^\\s*", label, ":"), printed, value = TRUE)))
+  for (label in c("Annualized Return", "Volatility \\(annual\\)", "Sharpe Ratio")) {
+    expect_identical(value(label), "withheld (achieved window is shorter than requested)")
+  }
+  # The achieved prefix 1010, 1011 keeps its total return.
+  expect_identical(value("Total Return"), "0.10%")
+})
+
+test_that("sweep and walk-forward metric surfaces warn on subdaily evidence under a daily calendar", {
+  bars <- constant_bars(list(AAA = c(10, 12, 9, 15, 11, 13, 12, 14)))
+  bars$ts_utc <- as.POSIXct("2020-01-01 09:30:00", tz = "UTC") + 3600 * 0:7
+  snapshot <- ledgr::ledgr_snapshot_from_df(bars, db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  grid <- ledgr::ledgr_grid_named(one = list(strategy = list()))
+  folds <- ledgr:::ledgr_fold_list(list(ledgr::ledgr_fold(bars$ts_utc[[1L]], bars$ts_utc[[4L]], bars$ts_utc[[5L]],
+    bars$ts_utc[[8L]], fold_seq = 1L)), constructor = list(type_id = "explicit"))
+  hourly <- function(metric_context) {
+    ledgr::ledgr_experiment(snapshot, function(ctx, params) {
+      warning("caller warning")
+      ctx$hold()
+    }, cost_model = ledgr::ledgr_cost_zero(), metric_context = metric_context,
+    opening = ledgr::ledgr_opening(cash = 10, positions = c(AAA = 1), cost_basis = c(AAA = 10)))
+  }
+  collect <- function(expr) {
+    seen <- list()
+    withCallingHandlers(expr, warning = function(w) {
+      seen[[length(seen) + 1L]] <<- w
+      invokeRestart("muffleWarning")
+    })
+    seen
+  }
+  cadence <- function(seen) sum(vapply(seen, inherits, logical(1), "ledgr_metric_context_cadence_mismatch"))
+  daily <- hourly(ledgr::ledgr_metric_context())
+  expect_identical(cadence(collect(ledgr::ledgr_sweep(daily, grid))), 1L)
+  seen <- collect(wf <- ledgr::ledgr_walk_forward(daily, grid, folds,
+    selection_rule = ledgr::ledgr_rule_argmax("sharpe_ratio"), seed = 1L))
+  on.exit(lapply(wf$test_runs, close), add = TRUE)
+  # Training scores and the test window's metrics each warn once.
+  expect_identical(cadence(seen), 2L)
+  # The strategy's own warnings from the test run still reach the caller.
+  expect_true("caller warning" %in% vapply(seen, conditionMessage, character(1)))
+  intraday <- hourly(ledgr::ledgr_metric_us_equity(bars_per_day = 8))
+  expect_identical(cadence(collect(ledgr::ledgr_sweep(intraday, grid))), 0L)
+  seen <- collect(quiet <- ledgr::ledgr_walk_forward(intraday, grid, folds,
+    selection_rule = ledgr::ledgr_rule_argmax("sharpe_ratio"), seed = 1L))
+  on.exit(lapply(quiet$test_runs, close), add = TRUE)
+  expect_identical(cadence(seen), 0L)
+})
+
 test_that("daily calendars warn on subdaily evidence while explicit intraday calendars stay quiet", {
   bars <- constant_bars(list(AAA = c(10, 12, 9, 15)))
   bars$ts_utc <- as.POSIXct("2020-01-01 09:00:00", tz = "UTC") + 3600 * 0:3

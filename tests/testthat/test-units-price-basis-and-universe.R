@@ -37,6 +37,24 @@ test_that("fixed baskets ignore membership and an undeclared basis stays distinc
     class = "ledgr_distribution_adjusted_bars_unsupported")
 })
 
+test_that("a bar-native experiment runs with an undeclared basis and shows it as undeclared", {
+  snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = c(10, 11, 12))), db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) c(AAA = 1), opening = ledgr::ledgr_opening(cash = 100),
+    cost_model = ledgr::ledgr_cost_zero())
+  expect_true(any(grepl("^Price basis:\\s+<undeclared>$", utils::capture.output(print(exp)))))
+  expect_true(any(grepl("^Price basis:\\s+undeclared$", utils::capture.output(print(ledgr::ledgr_experiment_plan(exp))))))
+  bt <- ledgr::ledgr_run(exp, run_id = "undeclared")
+  on.exit(close(bt), add = TRUE)
+  expect_null(bt$config$data$price_basis)
+  corporate <- ledgr::ledgr_corporate_action_summary(bt)
+  # Not the assumed split-adjusted default of an availability-aware run.
+  expect_identical(corporate$price_basis, "undeclared")
+  expect_false(corporate$price_basis_default)
+  expect_true(any(startsWith(utils::capture.output(print(bt)), "Price basis: UNDECLARED")))
+  expect_false(any(grepl("assumed default", utils::capture.output(print(bt)), fixed = TRUE)))
+})
+
 test_that("price carry has no leading fill, retains the original source and expires after five expected sessions", {
   axis <- as.POSIXct("2020-01-01 16:00:00", tz = "UTC") + 86400 * 0:7
   values <- c(NA_real_, 10, rep(NA_real_, 6))

@@ -151,8 +151,8 @@ test_that("valuation refusal discloses stopped time and holdings without an assu
   expect_length(ledgr:::ledgr_result_assumption_warning(report, ledgr::ledgr_corporate_action_summary(bt)), 0L)
 })
 
-# Late JSON fields were previously lost by probing only the first 100 rows
-# (archived LTB-0553, test-fold-finalisation.R named defect).
+# LDG-3204: late JSON fields were previously lost by probing only the first
+# 100 rows (archived LTB-0553, test-fold-finalisation.R named defect).
 test_that("terminal fields after a hundred cash events retain non-midnight mark-source time", {
   at <- as.POSIXct("2020-01-04 16:00:00", tz = "UTC")
   lifetime <- ledgr::ledgr_facts_lifetime(data.frame(instrument_id = "A", effective_from = at,
