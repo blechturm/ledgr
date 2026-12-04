@@ -5,7 +5,7 @@ guarded implementation. Regenerate with the verified extractor, which loads
 no ledgr and checks all file/record digests before writing any output:
 
 ```sh
-Rscript --vanilla tools/extract-pin-reference.R --pin=<pin-outcomes-7f65733f> --fifo=<pin-outcomes-7f65733f-fifo-live> --refusals=<pin-outcomes-7f65733f-refusals> --topic=risk
+Rscript --vanilla dev/pin_reference/extract-pin-reference.R --pin=<pin-outcomes-7f65733f> --fifo=<pin-outcomes-7f65733f-fifo-live> --refusals=<pin-outcomes-7f65733f-refusals> --topic=risk --out=<temporary-output-directory>
 ```
 
 Selection: `tools/pin-reference/risk.R`. Source digests are committed in
