@@ -82,3 +82,89 @@ test_that("a promotion-context database failure warns and leaves the committed r
   expect_identical(tail(ledgr::ledgr_results(run, "equity")$equity, 1), 1002)
   expect_null(ledgr::ledgr_promotion_context(run))
 })
+
+test_that("each changed candidate identity warns, is recorded as the only mismatch and still commits", {
+  snapshot <- availability_snapshot(list(AAA = c(10, 10, 12, 12), BBB = c(5, 5, 5, 5)),
+    venue_id = "V", knowledge_time = as.POSIXct("2019-12-31", tz = "UTC"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  buy <- function(ctx, params) {
+    targets <- ctx$flat()
+    targets[["AAA"]] <- 1
+    targets
+  }
+  base <- list(snapshot = snapshot, strategy = buy, opening = ledgr::ledgr_opening(1000),
+    cost_model = ledgr::ledgr_cost_zero())
+  candidate <- ledgr::ledgr_candidate(ledgr::ledgr_sweep(do.call(ledgr::ledgr_experiment, base),
+    data.frame(row.names = 1)), 1L)
+  changes <- list(
+    strategy_hash = list(strategy = function(ctx, params) {
+      targets <- ctx$flat()
+      targets[["AAA"]] <- 1
+      targets[["BBB"]] <- 0
+      targets
+    }),
+    feature_set_hash = list(features = list(ledgr::ledgr_ind_sma(2))),
+    universe_hash = list(universe = "AAA"),
+    valuation_policy_hash = list(valuation_policy = ledgr::ledgr_valuation_stale(2)),
+    corporate_action_policy_hash = list(corporate_action_policy = ledgr::ledgr_corporate_actions_strict()),
+    opening_hash = list(opening = ledgr::ledgr_opening(2000)))
+  for (field in names(changes)) {
+    changed <- do.call(ledgr::ledgr_experiment, utils::modifyList(base, changes[[field]]))
+    run <- NULL
+    expect_warning(run <- ledgr::ledgr_promote(changed, candidate, run_id = field), field, fixed = TRUE,
+      class = "ledgr_promote_identity_mismatch")
+    check <- ledgr::ledgr_promotion_context(run)$identity_check
+    expect_identical(check$mismatched, field)
+    expect_identical(check$not_recorded, character())
+    expect_false(identical(check$candidate[[field]], check$promoting[[field]]))
+    # One share bought at 10 marks at 12, from the opening's cash.
+    expect_identical(tail(ledgr::ledgr_results(run, "equity")$equity, 1), if (field == "opening_hash") 2002 else 1002)
+    close(run)
+  }
+  expect_identical(ledgr::ledgr_run_list(snapshot)$status, rep("DONE", 6L))
+  # A walk-forward candidate records only strategy and feature-set identity.
+  folds <- ledgr:::ledgr_fold_list(list(ledgr::ledgr_fold("2020-01-01", "2020-01-02T16:00:00Z", "2020-01-03",
+    "2020-01-04T16:00:00Z", fold_seq = 1L)), constructor = list(type_id = "explicit"))
+  wf <- ledgr::ledgr_walk_forward(do.call(ledgr::ledgr_experiment, base), data.frame(row.names = 1), folds,
+    ledgr::ledgr_rule_argmax("annualized_return"))
+  on.exit(lapply(wf$test_runs, close), add = TRUE)
+  expect_no_warning(run <- ledgr::ledgr_promote(do.call(ledgr::ledgr_experiment, base), ledgr::ledgr_candidate(wf, 1L),
+    run_id = "walk-forward"))
+  on.exit(close(run), add = TRUE)
+  check <- ledgr::ledgr_promotion_context(run)$identity_check
+  expect_identical(sort(names(check$candidate)), c("feature_set_hash", "strategy_hash"))
+  expect_identical(check$mismatched, character())
+  expect_setequal(check$not_recorded, c("universe_hash", "valuation_policy_hash", "corporate_action_policy_hash",
+    "opening_hash"))
+})
+
+# Mined H43 (archived LTB-1858). No contracts.md clause states this refusal;
+# the wording item is recorded for LDG-3311 in LDG-3304's evidence.
+test_that("promotion refuses a candidate from another snapshot unless the caller opts out, and one without a snapshot hash", {
+  snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = c(10, 10, 12))),
+    db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  other <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = c(10, 10, 13))),
+    db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(other), add = TRUE)
+  strategy <- function(ctx, params) c(AAA = 1)
+  make <- function(snap) {
+    ledgr::ledgr_experiment(snap, strategy, opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero())
+  }
+  candidate <- ledgr::ledgr_candidate(ledgr::ledgr_sweep(make(snapshot), data.frame(row.names = 1)), 1L)
+  e <- expect_error(ledgr::ledgr_promote(make(other), candidate, run_id = "elsewhere"),
+    class = "ledgr_candidate_snapshot_mismatch")
+  expect_match(conditionMessage(e), "require_same_snapshot = FALSE", fixed = TRUE)
+  expect_identical(nrow(ledgr::ledgr_run_list(other)), 0L)
+  run <- ledgr::ledgr_promote(make(other), candidate, run_id = "elsewhere", require_same_snapshot = FALSE)
+  on.exit(close(run), add = TRUE)
+  # One share bought at 10 marks at the other snapshot's 13.
+  expect_identical(tail(ledgr::ledgr_results(run, "equity")$equity, 1), 1003)
+  for (hash in list(NULL, NA_character_)) {
+    unhashed <- candidate
+    unhashed$provenance["snapshot_hash"] <- list(hash)
+    expect_error(ledgr::ledgr_promote(make(snapshot), unhashed, run_id = "unhashed"),
+      class = "ledgr_candidate_missing_snapshot_hash")
+  }
+  expect_identical(nrow(ledgr::ledgr_run_list(snapshot)), 0L)
+})

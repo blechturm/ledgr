@@ -1,5 +1,7 @@
 # contracts.md#contract-execution-identity, and the stored built-in rebuild of
-# contracts.md#contract-context-strict-features
+# contracts.md#contract-context-strict-features, the schedule-argument identity
+# of contracts.md#contract-execution-fold-core and the declaration identity of
+# contracts.md#contract-context-indicator-computation
 # Reference: identity equality/sensitivity through real configurations and
 # observable feature-driven fills. No closure-source hash literals.
 
@@ -187,6 +189,158 @@ test_that("scheduled candidates retain distinct authored and resolved schedule i
   expect_identical(first$schedule_hash, second$schedule_hash)
   expect_false(identical(first$resolved_schedule_hash, second$resolved_schedule_hash))
   expect_match(first$schedule_hash, "^[0-9a-f]{64}$")
+  # The saved sweep, the reproduction key, promotion and a walk-forward
+  # candidate carry the same authored and resolved identities (LCL-0499).
+  hashes <- c("schedule_hash", "resolved_schedule_hash")
+  ledgr::ledgr_sweep_save(sweep, snapshot, sweep_id = "scheduled")
+  reopened <- ledgr::ledgr_candidate(ledgr::ledgr_sweep_open(snapshot, "scheduled"), "week")
+  expect_identical(reopened$provenance[hashes], first[hashes])
+  expect_identical(reopened$provenance$resolved_schedule$type_id, "week_start")
+  key <- ledgr::ledgr_candidate_reproduction_key(reopened)
+  expect_identical(key$strategy_schedule[hashes], first[hashes])
+  run <- ledgr::ledgr_promote(exp, reopened, run_id = "scheduled-promoted")
+  on.exit(close(run), add = TRUE)
+  check <- ledgr::ledgr_promotion_context(run)$identity_check
+  expect_identical(c(check$candidate$schedule_hash, check$promoting$schedule_hash), rep(first$schedule_hash, 2L))
+  expect_identical(check$mismatched, character())
+  folds <- ledgr:::ledgr_fold_list(list(ledgr::ledgr_fold("2020-01-01", "2020-01-14T16:00:00Z",
+    "2020-01-15", "2020-01-28T16:00:00Z", fold_seq = 1L)), constructor = list(type_id = "explicit"))
+  wf <- ledgr::ledgr_walk_forward(exp, ledgr::ledgr_strategy_grid(when = "week_start"), folds,
+    ledgr::ledgr_rule_argmax("annualized_return"))
+  on.exit(lapply(wf$test_runs, close), add = TRUE)
+  expect_identical(ledgr::ledgr_candidate(wf, 1L)$provenance[hashes], first[hashes])
+})
+
+test_that("weekday and month-day arguments enter config identity while the strategy source and tier ignore the schedule", {
+  # Daily sessions from Wednesday 2020-01-01 to 2020-02-04; AAA closes and
+  # opens at 9 + k on day k. Mondays are Jan 6, 13, 20, 27 and Feb 3.
+  snapshot <- availability_snapshot(list(AAA = as.numeric(10:44)),
+    venue_id = "V", knowledge_time = as.POSIXct("2019-12-31", tz = "UTC"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  strategy <- function(ctx, params) c(AAA = 1)
+  schedules <- list(every = NULL, monday = ledgr::ledgr_schedule_weekday("monday"),
+    tuesday = ledgr::ledgr_schedule_weekday("tuesday"), day5 = ledgr::ledgr_schedule_month_day(5),
+    day6 = ledgr::ledgr_schedule_month_day(6))
+  runs <- lapply(names(schedules), function(id) {
+    run <- ledgr::ledgr_run(ledgr::ledgr_experiment(snapshot, strategy, schedule = schedules[[id]],
+      opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero()), run_id = id)
+    on.exit(close(run), add = TRUE)
+    list(hash = ledgr:::config_hash(run$config), info = ledgr::ledgr_run_info(snapshot, id),
+      equity = tail(ledgr::ledgr_results(run, "equity")$equity, 1))
+  })
+  expect_identical(anyDuplicated(vapply(runs, `[[`, "", "hash")), 0L)
+  info <- lapply(runs, `[[`, "info")
+  expect_identical(vapply(info, `[[`, 0L, "decision_pulse_count"), c(35L, 5L, 5L, 1L, 1L))
+  # The first decision fills at the next open: 1000 - open + 44 at the end.
+  expect_identical(vapply(runs, `[[`, 0, "equity"), c(1033, 1028, 1027, 1029, 1028))
+  # LCL-0494: the schedule moves config identity only; the strategy source
+  # hash and the preflight tier are those of the unscheduled function.
+  expect_length(unique(vapply(info, `[[`, "", "strategy_source_hash")), 1L)
+  expect_identical(unique(vapply(info, `[[`, "", "reproducibility_level")), "tier_1")
+})
+
+test_that("a config carrying a retired engine field or control key refuses, in memory and when stored", {
+  snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = c(10, 10, 12))),
+    db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  run <- ledgr::ledgr_run(ledgr::ledgr_experiment(snapshot, function(ctx, params) c(AAA = 1),
+    opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero()), run_id = "retired")
+  config <- unclass(run$config)
+  close(run)
+  expect_silent(ledgr:::validate_ledgr_config(config))
+  for (field in c("execution_mode", "checkpoint_every")) {
+    changed <- config
+    changed$engine[[field]] <- if (field == "execution_mode") "audit_log" else 10L
+    expect_error(ledgr:::validate_ledgr_config(changed), paste0("engine.", field), fixed = TRUE,
+      class = "ledgr_invalid_config")
+  }
+  for (key in c("execution_mode", "event_mode", "db_live", "checkpoint_every", "telemetry_stride")) {
+    changed <- config
+    changed$engine$control <- stats::setNames(list(1L), key)
+    e <- expect_error(ledgr:::validate_ledgr_config(changed), key, fixed = TRUE, class = "ledgr_retired_control")
+    expect_s3_class(e, "ledgr_invalid_args")
+  }
+  # A stored config still carrying the field is refused on reopening, not stripped.
+  DBI::dbExecute(ledgr:::get_connection(snapshot), paste("UPDATE runs SET config_json =",
+    "replace(config_json, '\"engine\":{', '\"engine\":{\"execution_mode\":\"audit_log\",') WHERE run_id = 'retired'"))
+  e <- expect_error(ledgr::ledgr_run_open(snapshot, "retired"), class = "ledgr_invalid_run")
+  expect_s3_class(e$parent, "ledgr_invalid_config")
+})
+
+test_that("stored runs, saved sweeps and walk-forward sessions under another identity rule are refused", {
+  snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = as.numeric(10:18))),
+    db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) c(AAA = 1),
+    opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero())
+  con <- ledgr:::get_connection(snapshot)
+  close(ledgr::ledgr_run(exp, run_id = "rule"))
+  json <- DBI::dbGetQuery(con, "SELECT config_json FROM runs WHERE run_id = 'rule'")$config_json
+  expect_match(json, '"identity_rule_version":6,', fixed = TRUE)
+  # A different rule, a differently typed rule and a missing rule.
+  for (stored in c('"identity_rule_version":5,', '"identity_rule_version":"6",', "")) {
+    DBI::dbExecute(con, "UPDATE runs SET config_json = ? WHERE run_id = 'rule'",
+      params = list(sub('"identity_rule_version":6,', stored, json, fixed = TRUE)))
+    e <- expect_error(ledgr::ledgr_run_open(snapshot, "rule"), class = "ledgr_invalid_run")
+    expect_s3_class(e$parent, "ledgr_invalid_config")
+    expect_match(conditionMessage(e$parent), "identity_rule_version must be the integer 6L", fixed = TRUE)
+  }
+  DBI::dbExecute(con, "UPDATE runs SET config_json = ? WHERE run_id = 'rule'", params = list(json))
+  reopened <- ledgr::ledgr_run_open(snapshot, "rule")
+  expect_identical(reopened$config$identity_rule_version, 6L)
+  close(reopened)
+  ledgr::ledgr_sweep_save(ledgr::ledgr_sweep(exp, data.frame(row.names = 1)), snapshot, sweep_id = "rule")
+  DBI::dbExecute(con, "UPDATE sweeps SET identity_rule_version = 5")
+  e <- expect_error(ledgr::ledgr_sweep_open(snapshot, "rule"), "identity rule 5", fixed = TRUE,
+    class = "ledgr_sweep_schema_incompatible")
+  expect_s3_class(e, "ledgr_invalid_store")
+  folds <- ledgr::ledgr_folds_rolling("2020-01-01", "2020-01-07", train_window = "3 days", test_window = "3 days")
+  wf <- ledgr::ledgr_walk_forward(exp, data.frame(row.names = 1), folds, ledgr::ledgr_rule_argmax("annualized_return"))
+  lapply(wf$test_runs, close)
+  meta <- DBI::dbGetQuery(con, "SELECT meta_json FROM walk_forward_sessions")$meta_json
+  expect_match(meta, '"identity_rule_version":6,', fixed = TRUE)
+  for (stored in c(sub('"identity_rule_version":6,', '"identity_rule_version":5,', meta, fixed = TRUE),
+                   sub('"identity_rule_version":6,', "", meta, fixed = TRUE))) {
+    DBI::dbExecute(con, "UPDATE walk_forward_sessions SET meta_json = ?", params = list(stored))
+    expect_error(ledgr::ledgr_walk_forward_open(snapshot, wf$session_id), class = "ledgr_walk_forward_invalid_session")
+  }
+  DBI::dbExecute(con, "UPDATE walk_forward_sessions SET meta_json = ?", params = list(meta))
+  expect_identical(ledgr::ledgr_walk_forward_open(snapshot, wf$session_id)$status, "DONE")
+})
+
+# Routed to LDG-3304 (LTB-0309, contracts.md#contract-context-indicator-computation):
+# each declared-session history declaration enters the feature fingerprint,
+# the bar-native fingerprint omits them.
+test_that("declared-session fingerprints bind each history declaration while bar-native fingerprints omit them", {
+  declared <- availability_snapshot(list(AAA = as.numeric(10:15)),
+    venue_id = "V", knowledge_time = as.POSIXct("2019-12-31", tz = "UTC"))
+  on.exit(ledgr::ledgr_snapshot_close(declared), add = TRUE)
+  native <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = as.numeric(10:15))),
+    db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(native), add = TRUE)
+  base <- list(id = "last", fn = function(window) tail(window$close, 1), requires_bars = 1L,
+    series_fn = function(bars) bars$close, history_class = "bounded")
+  variants <- list(base = list(), series_fn = list(series_fn = function(bars) bars[["close"]]),
+    stable_after = list(stable_after = 2L), input_carry = list(input_carry = "excluded"),
+    required_fields = list(required_fields = c("open", "close")),
+    history_class = list(history_class = "history_dependent"), tolerance = list(tolerance = 1e-6))
+  identity <- function(snapshot) {
+    vapply(names(variants), function(v) {
+      feature <- do.call(ledgr::ledgr_indicator, utils::modifyList(base, variants[[v]]))
+      run <- ledgr::ledgr_run(ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$flat(),
+        features = list(feature), opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero()),
+        run_id = v)
+      on.exit(close(run), add = TRUE)
+      run$config$features$defs[[1]]$fingerprint
+    }, "")
+  }
+  on_sessions <- identity(declared)
+  expect_identical(anyDuplicated(on_sessions), 0L)
+  on_bars <- identity(native)
+  expect_identical(unname(on_bars[c("input_carry", "required_fields", "history_class", "tolerance")]),
+    rep(on_bars[["base"]], 4L))
+  expect_identical(anyDuplicated(on_bars[c("base", "series_fn", "stable_after")]), 0L)
+  expect_false(any(on_bars %in% on_sessions))
 })
 
 # Routed by LDG-3305 and LDG-3307 (LTB-1704): alias identity must not depend

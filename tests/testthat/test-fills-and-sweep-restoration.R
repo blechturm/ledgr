@@ -1,4 +1,5 @@
-# contracts.md#contract-result-fills-and-sweep-restoration
+# contracts.md#contract-result-fills-and-sweep-restoration, and the run-level dust
+# cleanup of contracts.md#contract-execution-fills-and-lots
 # Independent FIFO arithmetic, including the pilot-routed LTB-1077 reversal.
 
 test_that("fills eagerly retain their full schema even when no fill occurred", {
@@ -69,6 +70,55 @@ test_that("sweep review restores ranked risk lineage and leaves presentation top
   selected <- sweep[2L, ]
   expect_identical(ledgr::ledgr_candidate(selected, 1L)$candidate_id, "two")
   expect_identical(attr(selected, "risk_chain_hash"), attr(sweep, "risk_chain_hash"))
+  # H30: review$top is presentation only, and review leaves its source
+  # sweep unchanged, in memory and reopened.
+  ledgr::ledgr_sweep_save(sweep, snapshot, sweep_id = "reviewed")
+  reopened <- ledgr::ledgr_sweep_open(snapshot, "reviewed")
+  for (source in list(sweep, reopened)) {
+    untouched <- source
+    review <- ledgr::ledgr_sweep_review(source, -total_return, n = 1)
+    expect_identical(source, untouched)
+    expect_identical(review$top$candidate_id, "two")
+    expect_error(ledgr::ledgr_candidate(review$top, 1L), class = "ledgr_invalid_sweep_candidate_input")
+    expect_identical(ledgr::ledgr_candidate(review$ranked, 1L)$candidate_id, "two")
+  }
+})
+
+# LCL-0488 (run level): lots of 0.1, 0.2 and 0.3 units close with two sales
+# of 0.3; the float residue of the first sale must not survive as a lot.
+test_that("fractional lots closed by two sales leave a flat position on both clocks, also on reopening and reconstruction", {
+  for (clock in c("bar_native", "declared_sessions")) {
+    snapshot <- if (clock == "bar_native") {
+      ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = rep(10, 6))), db_path = tempfile(fileext = ".duckdb"))
+    } else {
+      availability_snapshot(list(AAA = rep(10, 6)), venue_id = "V", knowledge_time = as.POSIXct("2019-12-31", tz = "UTC"))
+    }
+    on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+    exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
+      k <- ctx$state$k + 1L
+      ledgr::ledgr_strategy_result(c(AAA = c(0.1, 0.3, 0.6, 0.3, 0, 0)[[k]]), k = k)
+    }, portfolio_state = list(k = 0L), opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero())
+    run <- ledgr::ledgr_run(exp, run_id = clock)
+    fills <- ledgr::ledgr_results(run, "fills")
+    expect_identical(fills$action, c("OPEN", "OPEN", "OPEN", "CLOSE", "CLOSE"), label = clock)
+    expect_identical(fills$realized_pnl, rep(0, 5L))
+    expect_identical(unique(ledgr::ledgr_results(run, "ledger")$event_type), "FILL")
+    expect_identical(nrow(ledgr::ledgr_results(run, "trades")), 2L)
+    equity <- as.data.frame(ledgr::ledgr_results(run, "equity"))
+    # Holding 0.6 - 0.3 units leaves float residue in the day-5 value only (tolerance
+    # 1e-12); the closing value is exactly zero.
+    expect_equal(equity$positions_value, c(0, 1, 3, 6, 3, 0), tolerance = 1e-12)
+    expect_identical(equity$positions_value[[6]], 0)
+    expect_identical(equity$equity, rep(1000, 6))
+    close(run)
+    reopened <- ledgr::ledgr_run_open(snapshot, clock)
+    expect_identical(as.data.frame(ledgr::ledgr_results(reopened, "equity")), equity)
+    expect_identical(ledgr::ledgr_results(reopened, "fills")$action, c("OPEN", "OPEN", "OPEN", "CLOSE", "CLOSE"))
+    close(reopened)
+    state <- ledgr::ledgr_state_reconstruct(clock, ledgr:::get_connection(snapshot))
+    expect_identical(state$positions$qty[state$positions$instrument_id == "AAA"], 0)
+    ledgr::ledgr_snapshot_close(snapshot)
+  }
 })
 
 test_that("optional dplyr row operations retain candidate association and risk lineage", {
