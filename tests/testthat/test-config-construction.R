@@ -96,12 +96,37 @@ test_that("a retired run control refuses by name, also as NULL, and any other un
     ledgr::ledgr_experiment(snapshot, flat_strategy, opening = ledgr::ledgr_opening(cash = 1000),
                             cost_model = ledgr::ledgr_cost_zero(), ...)
   }
-  for (control in c("execution_mode", "event_mode", "db_live", "checkpoint_every", "telemetry_stride")) {
-    refused <- tryCatch(do.call(make, stats::setNames(list(NULL), control)), error = identity)
+  exp <- make()
+  folds <- ledgr::ledgr_folds_rolling("2020-01-01", "2020-01-05", train_window = "2 days", test_window = "2 days")
+  walk_forward <- function(experiment, ...) {
+    ledgr::ledgr_walk_forward(experiment, data.frame(row.names = 1), folds, ledgr::ledgr_rule_argmax("annualized_return"), ...)
+  }
+  config <- function(...) {
+    ledgr:::ledgr_config(snapshot = snapshot, universe = "AAA", strategy = flat_strategy, backtest = list(), ...)
+  }
+  retired <- function(expr, where) {
+    refused <- tryCatch(expr, error = identity)
     expect_s3_class(refused, "ledgr_retired_control")
     expect_s3_class(refused, "ledgr_invalid_args")
+    expect_match(conditionMessage(refused), where, fixed = TRUE)
+  }
+  for (control in c("execution_mode", "event_mode", "db_live", "checkpoint_every", "telemetry_stride")) {
+    as_null <- stats::setNames(list(NULL), control)
+    retired(do.call(make, as_null), "supplied to ledgr_experiment()")
+    retired(do.call(config, as_null), "supplied to ledgr_config()")
+    retired(config(control = as_null), "in `control`")
+    retired(do.call(walk_forward, c(list(exp), as_null)), "supplied to ledgr_walk_forward()")
+    carrying <- exp
+    carrying$control <- as_null
+    retired(ledgr::ledgr_run(carrying, run_id = control), "in the experiment control")
+    retired(ledgr::ledgr_sweep(carrying, data.frame(row.names = 1)), "in the experiment control")
+    retired(walk_forward(carrying), "in the experiment control")
   }
   expect_error(make(not_an_argument = 1), class = "ledgr_invalid_args")
+  expect_error(config(not_an_argument = 1), class = "ledgr_invalid_args")
+  # Nothing reached the store.
+  expect_identical(nrow(ledgr::ledgr_run_list(snapshot)), 0L)
+  expect_equal(store_rows(snapshot$db_path, "SELECT COUNT(*) AS n FROM walk_forward_sessions")$n, 0, tolerance = 0)
 })
 
 test_that("ledgr_experiment refuses an unsealed snapshot", {

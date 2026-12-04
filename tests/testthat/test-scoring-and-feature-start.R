@@ -151,4 +151,51 @@ test_that("late scoring uses data-start feature history and precompute refuses m
   changed$snapshot_hash <- "wrong"
   expect_error(ledgr::ledgr_sweep(exp, grid, precomputed_features = changed),
     class = "ledgr_precomputed_snapshot_mismatch")
+  # A payload never serves a different substrate clock kind.
+  expect_identical(payload$clock_kind, "declared_sessions")
+  changed <- payload
+  changed$clock_kind <- "bar_native"
+  expect_error(ledgr::ledgr_sweep(exp, grid, precomputed_features = changed), "different execution clock",
+    fixed = TRUE, class = "ledgr_precomputed_feature_mismatch")
+})
+
+test_that("a dated opening on declared sessions fills at the next open and scores stale marks inside its range", {
+  # AAA closes and opens at 10 * k on day k; day 4 has no print.
+  snapshot <- availability_snapshot(list(AAA = c(10, 20, 30, NA, 50, 60)),
+    venue_id = "V", knowledge_time = as.POSIXct("2019-12-31", tz = "UTC"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  buy <- function(ctx, params) c(AAA = 1)
+  exp <- ledgr::ledgr_experiment(snapshot, buy, opening = ledgr::ledgr_opening(1000, date = "2020-01-02"),
+    cost_model = ledgr::ledgr_cost_zero())
+  run <- ledgr::ledgr_run(exp, run_id = "dated-sessions")
+  on.exit(close(run), add = TRUE)
+  expect_identical(run$config$backtest$start_ts_utc, "2020-01-02T00:00:00Z")
+  # The day-2 decision fills at day 3's open (30); day 4 values the share at
+  # day 3's close (stale, age 1), then 50 and 60.
+  fills <- ledgr::ledgr_results(run, "fills")
+  expect_identical(fills$ts_utc, as.POSIXct("2020-01-03 09:30:00", tz = "UTC"))
+  expect_identical(fills$price, 30)
+  equity <- ledgr::ledgr_results(run, "equity")
+  expect_identical(equity$ts_utc, as.POSIXct("2020-01-02 16:00:00", tz = "UTC") + 86400 * 0:4)
+  expect_identical(equity$equity, c(1000, 1000, 1000, 1020, 1030))
+  diagnostics <- ledgr::ledgr_results(run, "diagnostics")
+  stale <- diagnostics[diagnostics$stage == "decision" & diagnostics$mark_source == "stale_close", ]
+  expect_identical(stale$ts_utc, as.POSIXct("2020-01-04 16:00:00", tz = "UTC"))
+  expect_identical(stale$mark_age, 1L)
+  expect_identical(stale$price, 30)
+  sweep <- ledgr::ledgr_sweep(exp, ledgr::ledgr_grid_named(one = list(strategy = list())))
+  expect_identical(sweep$final_equity, 1030)
+  expect_identical(attr(sweep, "scoring_range"), list(start = "2020-01-02T16:00:00Z", end = "2020-01-06T16:00:00Z"))
+  # Scoring from day 4, the held opening share is first valued at day 3's
+  # close, before the scoring start: 1000 cash plus 30.
+  later <- ledgr::ledgr_experiment(snapshot, buy, cost_model = ledgr::ledgr_cost_zero(),
+    opening = ledgr::ledgr_opening(1000, date = "2020-01-04", positions = c(AAA = 1), cost_basis = c(AAA = 30)))
+  late <- ledgr::ledgr_run(later, run_id = "dated-stale")
+  on.exit(close(late), add = TRUE)
+  expect_identical(ledgr::ledgr_results(late, "equity")$equity, c(1030, 1050, 1060))
+  first <- ledgr::ledgr_results(late, "diagnostics")
+  first <- first[first$stage == "decision", ][1, ]
+  expect_identical(first$mark_source, "stale_close")
+  expect_identical(first$mark_age, 1L)
+  expect_identical(first$price, 30)
 })

@@ -1,5 +1,5 @@
-# The snapshot trust boundary in front of the fold core: runs and sweeps
-# ensure a verified sealed snapshot before any fold work.
+# The snapshot trust boundary in front of the fold core: runs, sweeps and
+# walk-forward sessions ensure a verified sealed snapshot before any fold work.
 # contracts.md#contract-execution-snapshot-trust
 #
 # Independent reference: the pin's recorded refusal of a changed snapshot
@@ -38,7 +38,7 @@ test_that("a sealed snapshot changed after sealing is refused with the recorded 
   expect_equal(store_rows(path, "SELECT COUNT(*) AS n FROM runs")$n, 0, tolerance = 0)
 })
 
-test_that("without a verified entry in the process, a run and a sweep recompute the root and refuse a changed snapshot", {
+test_that("without a verified entry in the process, a run, a sweep and a walk-forward recompute the root and refuse a changed snapshot", {
   snapshot <- ledgr::ledgr_snapshot_from_df(trust_bars(), db_path = tempfile(fileext = ".duckdb"), snapshot_id = "trust")
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   calls <- new.env()
@@ -55,7 +55,13 @@ test_that("without a verified entry in the process, a run and a sweep recompute 
                fixed = TRUE, class = "LEDGR_SNAPSHOT_CORRUPTED")
   expect_error(ledgr::ledgr_sweep(exp, ledgr::ledgr_grid_named(one = list(strategy = list()))),
                "stored snapshot_hash does not match recomputed hash", fixed = TRUE, class = "LEDGR_SNAPSHOT_CORRUPTED")
-  # Neither reached the strategy, and no run row was written.
+  folds <- ledgr:::ledgr_fold_list(list(ledgr::ledgr_fold("2020-01-01", "2020-01-01T23:59:59Z", "2020-01-02",
+    "2020-01-03", fold_seq = 1L)), constructor = list(type_id = "explicit"))
+  expect_error(ledgr::ledgr_walk_forward(exp, data.frame(row.names = 1), folds, ledgr::ledgr_rule_argmax("annualized_return")),
+               "stored snapshot_hash does not match recomputed hash", fixed = TRUE, class = "LEDGR_SNAPSHOT_CORRUPTED")
+  # None reached the strategy, and no run or walk-forward row was written.
   expect_identical(calls$n, 0L)
-  expect_equal(store_rows(snapshot$db_path, "SELECT COUNT(*) AS n FROM runs")$n, 0, tolerance = 0)
+  for (table in c("runs", "walk_forward_sessions", "walk_forward_folds")) {
+    expect_equal(store_rows(snapshot$db_path, paste("SELECT COUNT(*) AS n FROM", table))$n, 0, tolerance = 0)
+  }
 })

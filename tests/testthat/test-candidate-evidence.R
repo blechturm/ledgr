@@ -160,3 +160,113 @@ test_that("walk-forward candidates copy the pulse-seed marker and promotion refu
     expect_identical(ledgr::ledgr_candidate(reopened, 1L)$provenance[names(markers)], markers)
   }
 })
+
+test_that("a reopened feature sweep keeps each candidate's feature rows, fingerprints and provenance in order", {
+  snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = c(10, 10, 12, 14))),
+    db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
+    if (is.na(ctx$average[["AAA"]])) ctx$flat() else c(AAA = params$qty)
+  }, opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero(),
+  features = ledgr::ledgr_feature_map(average = ledgr::ledgr_ind_sma(ledgr::ledgr_param("n"))))
+  # a and c request the same SMA(3); b requests SMA(2).
+  sweep <- ledgr::ledgr_sweep(exp, ledgr::ledgr_grid_named(
+    a = list(feature = list(n = 3L), strategy = list(qty = 3L)),
+    b = list(feature = list(n = 2L), strategy = list(qty = 3L)),
+    c = list(feature = list(n = 3L), strategy = list(qty = 1L))))
+  ledgr::ledgr_sweep_save(sweep, snapshot, sweep_id = "features")
+  reopened <- ledgr::ledgr_sweep_open(snapshot, "features")
+  fields <- c("provenance_version", "snapshot_hash", "strategy_hash", "feature_set_hash", "master_seed",
+    "seed_contract", "evaluation_scope", "cost_model_hash", "risk_chain_hash")
+  for (surface in list(sweep, reopened)) {
+    expect_identical(surface$candidate_id, c("a", "b", "c"))
+    prints <- surface$feature_fingerprints
+    expect_type(prints, "list")
+    expect_identical(lengths(prints), c(1L, 1L, 1L))
+    expect_type(prints[[1]], "character")
+    expect_identical(prints[[1]], prints[[3]])
+    expect_false(identical(prints[[1]], prints[[2]]))
+    rows <- attr(surface, "candidate_features")
+    expect_identical(rows$candidate_label, c("a", "b", "c"))
+    expect_identical(unlist(rows$feature_ids), c("sma_3", "sma_2", "sma_3"))
+    expect_equal(unlist(rows$feature_params), c(n = 3, n = 2, n = 3), tolerance = 0)
+    expect_equal(unlist(rows$params), c(qty = 3, qty = 3, qty = 1), tolerance = 0)
+  }
+  expect_identical(reopened$feature_fingerprints, sweep$feature_fingerprints)
+  expect_identical(lapply(reopened$provenance, `[`, fields), lapply(sweep$provenance, `[`, fields))
+  # b: SMA(2) is ready on day 2; three shares bought at 12 mark at 14.
+  run <- ledgr::ledgr_promote(exp, ledgr::ledgr_candidate(reopened, "b"), run_id = "features-b")
+  on.exit(close(run), add = TRUE)
+  expect_identical(run$config$features$feature_set_hash, sweep$provenance[[2]]$feature_set_hash)
+  expect_identical(tail(ledgr::ledgr_results(run, "equity")$equity, 1), 1006)
+})
+
+test_that("a data-frame grid and the equivalent strategy grid give the same candidates through reopen and promotion", {
+  snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = c(10, 10, 12, 14))),
+    db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) c(AAA = params$qty),
+    opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero())
+  frame <- ledgr::ledgr_sweep(exp, data.frame(qty = c(2L, 1L)), seed = 4L)
+  constructed <- ledgr::ledgr_sweep(exp, ledgr::ledgr_strategy_grid(qty = c(2L, 1L)), seed = 4L)
+  for (column in c("candidate_id", "params", "execution_seed", "provenance", "final_equity")) {
+    expect_identical(frame[[column]], constructed[[column]], label = column)
+  }
+  keys <- lapply(list(frame, constructed), function(s) {
+    key <- ledgr::ledgr_candidate_reproduction_key(ledgr::ledgr_candidate(s, 1L))
+    key[setdiff(names(key), "source_sweep")]
+  })
+  expect_identical(keys[[1]], keys[[2]])
+  ledgr::ledgr_sweep_save(frame, snapshot, sweep_id = "frame")
+  reopened <- ledgr::ledgr_sweep_open(snapshot, "frame")
+  expect_identical(reopened$candidate_id, frame$candidate_id)
+  expect_identical(reopened$params, list(list(qty = 2L), list(qty = 1L)))
+  run <- ledgr::ledgr_promote(exp, ledgr::ledgr_candidate(reopened, 1L), run_id = "frame-promoted")
+  on.exit(close(run), add = TRUE)
+  expect_identical(run$config$strategy_params, list(qty = 2L))
+  # Two shares bought at 10 on day 2 mark at 14.
+  expect_identical(tail(ledgr::ledgr_results(run, "equity")$equity, 1), 1008)
+})
+
+# A walk-forward candidate carries its own cost and risk into promotion, and
+# its locator attributes are verified at resolution (contracts.md#contract-execution-identity).
+test_that("walk-forward candidates carry version-2 provenance with their cost and risk, and refuse a changed locator", {
+  snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = as.numeric(10:18))),
+    db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) c(AAA = 1),
+    opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_fixed_fee(1),
+    risk_chain = ledgr::ledgr_risk_max_weight(0.5))
+  folds <- ledgr:::ledgr_fold_list(list(ledgr::ledgr_fold("2020-01-01", "2020-01-03", "2020-01-04", "2020-01-06",
+    fold_seq = 1L)), constructor = list(type_id = "explicit"))
+  wf <- ledgr::ledgr_walk_forward(exp, data.frame(row.names = 1), folds, ledgr::ledgr_rule_argmax("annualized_return"))
+  on.exit(lapply(wf$test_runs, close), add = TRUE)
+  candidate <- ledgr::ledgr_candidate(wf, 1L)
+  expect_identical(candidate$provenance$provenance_version, "ledgr_walk_forward_candidate_v2")
+  expect_identical(candidate$provenance[c("cost_model_hash", "risk_chain_hash")],
+    list(cost_model_hash = exp$cost_model_hash, risk_chain_hash = exp$risk_chain_hash))
+  swept <- ledgr::ledgr_candidate(ledgr::ledgr_sweep(exp, data.frame(row.names = 1)), 1L)
+  for (base in list(swept, candidate)) {
+    for (version in list("ledgr_provenance_v1", "ledgr_walk_forward_candidate_v1", NULL)) {
+      old <- base
+      old$provenance$provenance_version <- version
+      e <- expect_error(ledgr::ledgr_candidate_reproduction_key(old), class = "ledgr_sweep_schema_incompatible")
+      expect_s3_class(e, "ledgr_invalid_args")
+    }
+  }
+  plain <- ledgr::ledgr_experiment(snapshot, function(ctx, params) c(AAA = 1),
+    opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero())
+  run <- ledgr::ledgr_promote(plain, candidate, run_id = "walk-forward-promoted")
+  on.exit(close(run), add = TRUE)
+  expect_identical(run$config$cost_model$cost_model_hash, exp$cost_model_hash)
+  expect_identical(run$config$risk_chain$risk_chain_hash, exp$risk_chain_hash)
+  # One share bought at 11 on day 2 with a fee of 1, marked at 11 to 18.
+  expect_identical(ledgr::ledgr_results(run, "fills")$fee, 1)
+  expect_identical(ledgr::ledgr_results(run, "equity")$equity, c(1000, 999:1006))
+  tampered <- wf
+  attr(tampered, "snapshot_hash") <- strrep("0", 64)
+  expect_error(ledgr::ledgr_candidate(tampered, 1L), class = "ledgr_walk_forward_snapshot_hash_mismatch")
+  moved <- wf
+  attr(moved, "db_path") <- tempfile(fileext = ".duckdb")
+  expect_error(ledgr::ledgr_candidate(moved, 1L), class = "LEDGR_SNAPSHOT_DB_NOT_FOUND")
+})

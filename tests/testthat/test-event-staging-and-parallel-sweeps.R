@@ -1,4 +1,6 @@
-# contracts.md#contract-execution-event-staging
+# contracts.md#contract-execution-event-staging, with the sequential/parallel completion
+# payload of contracts.md#contract-result-return-panels and the failed-candidate
+# isolation of contracts.md#contract-persistence-fold-evidence
 # Independent reference: opening two shares at basis 8, sold at 10, leaves
 # 1020 cash; one share bought at 10 and marked at 12 ends at 1022.
 
@@ -239,4 +241,57 @@ test_that("memory diagnostic filtering keeps original sequence numbers and an em
   expect_identical(kept$diagnostic_seq, 2:4)
   expect_identical(kept$mark_source, c("stale_close", "frozen_close", ""))
   expect_identical(kept$quantity, c(1, 1, NA_real_))
+})
+
+test_that("worker count stays outside identity and both paths carry the same completion and diagnostics", {
+  skip_if_not_installed("mirai")
+  # "fail" errors first; "stop" buys AAA and BBB on day 1 (at 10 and 50) and
+  # stops when the BBB it holds is delisted on day 3; "plain" buys one AAA
+  # at 10 that marks at 12.
+  snapshot <- availability_snapshot(list(AAA = c(10, 10, 12, 12), BBB = c(50, 50, 50, NA)),
+    families = list(availability_terminal("BBB", day = 3L, label = "delisted")),
+    venue_id = "V", knowledge_time = as.POSIXct("2019-12-31", tz = "UTC"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
+    if (params$mode == "fail") stop("first candidate fails")
+    targets <- ctx$hold()
+    targets[["AAA"]] <- 1
+    if (params$mode == "stop" && ctx$ts_utc == "2020-01-01T16:00:00Z") targets[["BBB"]] <- 1
+    targets
+  }, opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero(),
+  corporate_action_policy = ledgr::ledgr_corporate_actions(
+    held_terminal_position = c(delisted = "refuse", default = "last_permissible")))
+  grid <- ledgr::ledgr_grid_named(fail = list(strategy = list(mode = "fail")),
+    stop = list(strategy = list(mode = "stop")), plain = list(strategy = list(mode = "plain")))
+  sweeps <- lapply(1:2, function(workers) ledgr::ledgr_sweep(exp, grid, workers = workers, seed = 5L))
+  for (sweep in sweeps) {
+    expect_identical(sweep$status, c("FAILED", "INCOMPLETE", "DONE"))
+    # The failed first candidate leaks nothing into the next ones.
+    expect_identical(sweep$final_equity, c(NA_real_, 1000, 1002))
+    expect_identical(attr(sweep, "history_worker_support"), "measured")
+    completion <- jsonlite::fromJSON(sweep$completion_json[[2]], simplifyVector = FALSE)
+    expect_identical(completion$stop_reason, "terminal_settlement_unsupported")
+    expect_identical(completion$affected_instrument_ids, list("BBB"))
+    expect_identical(completion$complete_performance, FALSE)
+    expect_identical(completion$achieved_end_utc, "2020-01-02T16:00:00Z")
+  }
+  for (column in c("completion_json", "stop_reason", "affected_instrument_ids", "diagnostics", "execution_seed",
+                   "provenance")) {
+    expect_identical(sweeps[[2]][[column]], sweeps[[1]][[column]], label = column)
+  }
+  keys <- lapply(sweeps, function(sweep) {
+    key <- ledgr::ledgr_candidate_reproduction_key(ledgr::ledgr_candidate(sweep, "plain"))
+    key[setdiff(names(key), "source_sweep")]
+  })
+  expect_identical(keys[[2]], keys[[1]])
+  hashes <- vapply(1:2, function(k) {
+    run <- ledgr::ledgr_promote(exp, ledgr::ledgr_candidate(sweeps[[k]], "plain"), run_id = paste0("workers-", k))
+    on.exit(close(run), add = TRUE)
+    ledgr:::config_hash(run$config)
+  }, "")
+  expect_identical(hashes[[2]], hashes[[1]])
+  # Counts beyond the measured envelope still run, labelled unmeasured.
+  wide <- ledgr::ledgr_sweep(exp, grid, workers = 3L, seed = 5L)
+  expect_identical(wide$final_equity, sweeps[[1]]$final_equity)
+  expect_identical(attr(wide, "history_worker_support"), "unmeasured")
 })
