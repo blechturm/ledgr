@@ -67,6 +67,40 @@ test_that("a preparation failure remains discoverable with unknown completion ev
   expect_identical(rows$affected_instrument_ids[[1L]], NA_character_)
 })
 
+test_that("FAILED inventory rows expose retained real completion and run info reads without callbacks or writes", {
+  calls <- new.env(parent = emptyenv())
+  calls$n <- 0L
+  snapshot <- availability_snapshot(list(AAA = c(10, NA, NA), CLOCK = rep(1, 3)))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
+    calls$n <- calls$n + 1L
+    ctx$hold()
+  }, opening = ledgr::ledgr_opening(cash = 100, positions = c(AAA = 2), cost_basis = c(AAA = 10)),
+    valuation_policy = ledgr::ledgr_valuation_stale(0, exhausted = "refuse"), cost_model = ledgr::ledgr_cost_zero())
+  bt <- ledgr::ledgr_run(exp, run_id = "retained-prefix")
+  on.exit(close(bt), add = TRUE)
+  con <- disposable_connection(snapshot$db_path)
+  DBI::dbExecute(con, "UPDATE runs SET status = 'FAILED', error_msg = 'publication failed' WHERE run_id = 'retained-prefix'")
+  tables <- DBI::dbListTables(con)
+  before <- lapply(stats::setNames(tables, tables), function(table) DBI::dbReadTable(con, table))
+  invoked <- calls$n
+  inventory <- ledgr::ledgr_run_list(snapshot)
+  info <- ledgr::ledgr_run_info(snapshot, "retained-prefix")
+  for (surface in list(inventory, info)) {
+    expect_identical(surface$status, "FAILED")
+    expect_true(surface$completion_evidence_available)
+    expect_identical(unname(surface$completion_status), "INCOMPLETE")
+    expect_false(surface$complete_performance)
+    expect_identical(unname(surface$stop_reason), "valuation_horizon_exhausted")
+    expect_identical(unname(surface$achieved_end_utc), as.POSIXct("2020-01-01 16:00:00", tz = "UTC"))
+  }
+  expect_identical(inventory$affected_instrument_ids[[1L]], "AAA")
+  expect_identical(info$error_msg, "publication failed")
+  expect_identical(calls$n, invoked)
+  after <- lapply(stats::setNames(tables, tables), function(table) DBI::dbReadTable(con, table))
+  expect_identical(after, before)
+})
+
 test_that("scheduled completed readers verify declarations and counts while unfinished counts may be missing", {
   snapshot <- availability_snapshot(list(AAA = rep(10, 8)),
     venue_id = "V", knowledge_time = NULL)

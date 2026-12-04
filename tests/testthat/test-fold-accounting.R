@@ -643,7 +643,7 @@ test_that("an overflowing dividend, sale or valuation refuses where the pin refu
 
 test_that("a sweep candidate refuses the same overflows as the run, also under spot_fifo", {
   pin <- fixture_table("fold-carrier", "refused-runs.csv")
-  for (workload in c("ovf_hold_1.9", "ovf_sell_1.9", "ovf_sell_10")) {
+  for (workload in c("s4_cash_overflow", "ovf_hold_1.9", "ovf_sell_1.9", "ovf_sell_10")) {
     want <- pin[pin$workload == workload, ]
     got <- refused_run(workload, sweep = TRUE)
     expect_identical(c(got$status, got$class, got$message),
@@ -661,6 +661,37 @@ test_that("a sweep candidate refuses the same overflows as the run, also under s
     expect_identical(c(row$status, row$error_class, row$error_msg),
                      c("FAILED", "ledgr_invalid_lot_fill", "Invalid fill input for lot accounting."))
   }
+})
+
+test_that("stored accounting refuses non-increasing sequences and backwards time across fetched blocks", {
+  at <- as.POSIXct("2020-01-01 16:00:00", tz = "UTC")
+  rows <- ledgr:::ledgr_accounting_rows(event_id = c("buy", "sell"), run_id = "ordered",
+    ts_utc = at + c(0, 86400), event_type = "FILL", instrument_id = "AAA", side = c("BUY", "SELL"),
+    qty = 1, price = c(10, 12), fee = 0, cash_delta = c(-10, 12), position_delta = c(1, -1), event_seq = 1:2)
+  for (seq in list(c(1L, 1L), c(2L, 1L))) {
+    corrupt <- rows
+    corrupt$event_seq <- seq
+    expect_error(ledgr:::ledgr_prepare_accounting_events(corrupt, "AAA"), class = "ledgr_invalid_accounting_event")
+  }
+  corrupt <- rows
+  corrupt$ts_utc <- rev(rows$ts_utc)
+  expect_error(ledgr:::ledgr_prepare_accounting_events(corrupt, "AAA"), class = "ledgr_invalid_accounting_event")
+  first <- ledgr:::ledgr_prepare_accounting_events(rows[1L, ], "AAA")
+  opening <- ledgr:::ledgr_replay_accounting_events(first, initial_cash = 100)
+  next_block <- function(x) ledgr:::ledgr_prepare_accounting_events(x, "AAA", prior_event_seq = 1L, prior_ts_utc = at)
+  replay <- ledgr:::ledgr_replay_accounting_events(next_block(rows[2L, ]), initial_cash = opening$cash,
+    initial_positions = opening$positions, lot_state = opening$lot_state)
+  expect_identical(replay$cash, 102)
+  expect_identical(unname(replay$positions), 0)
+  corrupt <- rows[2L, ]
+  corrupt$event_seq <- 1L
+  expect_error(next_block(corrupt), class = "ledgr_invalid_accounting_event")
+  corrupt <- rows[2L, ]
+  corrupt$ts_utc <- at - 1
+  expect_error(next_block(corrupt), class = "ledgr_invalid_accounting_event")
+  # Equal timestamps are legal for successive events on the same pulse.
+  corrupt$ts_utc <- at
+  expect_no_error(next_block(corrupt))
 })
 
 test_that("a batch refuses at its earliest failing fill, a corrupt book refuses its applied rows, and nothing opens through a lot", {

@@ -15,6 +15,42 @@ test_that("owned drivers keep secret storage inside the current R session when s
   }
 })
 
+test_that("composite sweep promotion precompute walk-forward and development reads release their store connections", {
+  snapshot <- availability_snapshot(list(AAA = as.numeric(10:18)))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(),
+    features = list(ledgr::ledgr_ind_sma(2)), opening = ledgr::ledgr_opening(cash = 100),
+    cost_model = ledgr::ledgr_cost_zero())
+  grid <- ledgr::ledgr_grid_named(one = list(strategy = list()))
+  sweep <- ledgr::ledgr_sweep(exp, grid)
+  payload <- ledgr::ledgr_precompute_features(exp, grid)
+  promoted <- ledgr::ledgr_promote(exp, ledgr::ledgr_candidate(sweep, 1L), run_id = "released-promotion")
+  on.exit(close(promoted), add = TRUE)
+  folds <- ledgr::ledgr_folds_rolling("2020-01-01", "2020-01-09", train_window = "3 days", test_window = "3 days")
+  wf <- ledgr::ledgr_walk_forward(exp, grid, folds, ledgr::ledgr_rule_argmax("annualized_return"))
+  on.exit(lapply(wf$test_runs, close), add = TRUE)
+  reopened <- ledgr::ledgr_walk_forward_open(snapshot, wf$session_id)
+  ledgr::ledgr_walk_forward_folds(snapshot, wf$session_id)
+  ledgr::ledgr_walk_forward_scores(snapshot, wf$session_id)
+  pulse <- ledgr::ledgr_pulse_snapshot(exp, ts_utc = as.Date("2020-01-03"))
+  dev <- ledgr::ledgr_indicator_dev(snapshot, "AAA", "2020-01-03T16:00:00Z", lookback = 2L)
+  # Keep the returned objects alive: eager reads may not need user cleanup.
+  expect_s3_class(payload, "ledgr_precomputed_features")
+  expect_s3_class(reopened, "ledgr_walk_forward_results")
+  expect_s3_class(pulse, "ledgr_pulse_context")
+  expect_s3_class(dev, "ledgr_indicator_dev")
+  script <- tempfile(fileext = ".R")
+  on.exit(unlink(script), add = TRUE)
+  writeLines(c(sprintf(".libPaths(%s)", paste(deparse(.libPaths()), collapse = "")),
+    sprintf("con <- DBI::dbConnect(duckdb::duckdb(), dbdir = %s)", deparse(snapshot$db_path)),
+    "DBI::dbExecute(con, \"UPDATE runs SET label = 'fresh writer' WHERE run_id = 'released-promotion'\")",
+    "DBI::dbDisconnect(con, shutdown = TRUE)", "cat('WRITER_OK\\n')"), script)
+  rscript <- file.path(R.home("bin"), if (.Platform$OS.type == "windows") "Rscript.exe" else "Rscript")
+  expect_true("WRITER_OK" %in% suppressWarnings(system2(rscript, c("--vanilla", shQuote(script)),
+    stdout = TRUE, stderr = TRUE)))
+  expect_identical(ledgr::ledgr_run_info(snapshot, "released-promotion")$label, "fresh writer")
+})
+
 test_that("dependency connection errors reach the caller with their original class and message", {
   snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = c(10, 10))),
     db_path = tempfile(fileext = ".duckdb"))

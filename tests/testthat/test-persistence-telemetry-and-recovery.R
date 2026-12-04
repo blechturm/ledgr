@@ -107,3 +107,30 @@ test_that("ingestion and eager reads preserve both a present seed and its absenc
     ledgr::ledgr_snapshot_close(snapshot)
   }
 })
+
+test_that("a failed success-telemetry write leaves DONE economics and completion durable", {
+  snapshot <- availability_snapshot(list(AAA = rep(10, 3)))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) c(AAA = 1),
+    opening = ledgr::ledgr_opening(cash = 100), cost_model = ledgr::ledgr_cost_zero())
+  finalize <- ledgr:::ledgr_finalize_fold_telemetry
+  reached <- FALSE
+  testthat::with_mocked_bindings({
+    expect_error(ledgr::ledgr_run(exp, run_id = "telemetry-lost"), "telemetry persistence failed", fixed = TRUE)
+  }, ledgr_finalize_fold_telemetry = function(..., status) {
+    if (identical(status, "DONE")) {
+      reached <<- TRUE
+      stop("telemetry persistence failed")
+    }
+    finalize(..., status = status)
+  }, .package = "ledgr")
+  expect_true(reached)
+  info <- ledgr::ledgr_run_info(snapshot, "telemetry-lost")
+  expect_identical(info$status, "DONE")
+  expect_true(info$telemetry_missing)
+  expect_true(info$complete_performance)
+  bt <- ledgr::ledgr_run_open(snapshot, "telemetry-lost")
+  on.exit(close(bt), add = TRUE)
+  expect_identical(ledgr::ledgr_results(bt, "equity")$equity, rep(100, 3))
+  expect_identical(ledgr::ledgr_results(bt, "fills")$qty, 1)
+})

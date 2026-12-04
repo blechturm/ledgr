@@ -169,6 +169,21 @@ test_that("an empty lot operation keeps the book and returns typed empty applied
   }
 })
 
+test_that("reason segments preserve first-emission order and remove repeated tokens within each row", {
+  # The adapter's input is a provider view with repeated reasons on row one.
+  provider <- list(execution_view = function(cutoff, ids) {
+    list(member = stats::setNames(c(TRUE, TRUE), ids), restricted = stats::setNames(c(TRUE, TRUE), ids),
+      reasons = stats::setNames(c("quotation_only|trading_halted|quotation_only", "lifetime_inactive|trading_halted"), ids))
+  })
+  view <- ledgr:::ledgr_carrier_execution_view(provider, 1704292200, c("AAA", "BBB"))
+  expect_identical(view$reason_count, c(2L, 2L))
+  expect_identical(view$reason_code, c(6L, 5L, 9L, 5L))
+  text <- ledgr:::ledgr_carrier_segment_text(view$reason_offset, view$reason_count, view$reason_code,
+    ledgr:::.ledgr_plan_reason_levels)
+  expect_identical(text$reason, c("quotation_only", "lifetime_inactive"))
+  expect_identical(text$reasons, c("quotation_only|trading_halted", "lifetime_inactive|trading_halted"))
+})
+
 test_that("stored replay applies one kernel operation per event and adds each cash effect once, in event order", {
   # Openings A 1.5 at 10.25, A 1.75 at 10.5, B 0.5 at 21 and C -2 at 30; sales
   # of A 2.5 at 11.37 (fee 0.4) and B 1.25 at 20.11 (fee 0.2); corporate cash

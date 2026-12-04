@@ -4,6 +4,30 @@
 # Diagnostic coverage corruption has its more specific production refusal
 # under contracts.md#contract-persistence-fold-evidence.
 
+test_that("an incomplete saved candidate preserves affected-ID arrays and the five valuation assumptions", {
+  snapshot <- availability_snapshot(list(AAA = c(10, NA, NA), CLOCK = rep(1, 3)))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(),
+    opening = ledgr::ledgr_opening(cash = 100, positions = c(AAA = 2), cost_basis = c(AAA = 10)),
+    valuation_policy = ledgr::ledgr_valuation_stale(0, exhausted = "refuse"), cost_model = ledgr::ledgr_cost_zero())
+  sweep <- ledgr::ledgr_sweep(exp, ledgr::ledgr_grid_named(one = list(strategy = list())))
+  ledgr::ledgr_sweep_save(sweep, snapshot, sweep_id = "incomplete-evidence")
+  reopened <- ledgr::ledgr_sweep_open(snapshot, "incomplete-evidence")
+  expect_identical(reopened$completion_json, sweep$completion_json)
+  for (surface in list(sweep, reopened)) {
+    expect_identical(surface$status, "INCOMPLETE")
+    payload <- jsonlite::fromJSON(surface$completion_json, simplifyVector = FALSE)
+    expect_identical(payload$affected_instrument_ids, list("AAA"))
+    expect_identical(payload$stop_reason, "valuation_horizon_exhausted")
+    expect_type(payload$assumptions, "list")
+    expect_setequal(names(payload$assumptions), c("valuation_state", "frozen_instrument_sessions",
+      "max_frozen_equity_weight", "frozen_at_end_value", "assumed_terminal_outcomes"))
+    expect_identical(payload$assumptions$valuation_state, "current")
+    expect_equal(unlist(payload$assumptions[c("frozen_instrument_sessions", "max_frozen_equity_weight",
+      "frozen_at_end_value", "assumed_terminal_outcomes")], use.names = FALSE), rep(0, 4), tolerance = 0)
+  }
+})
+
 test_that("incomplete terminal evidence reopens and repeats unchanged without replay", {
   snapshot <- availability_snapshot(list(AAA = c(10, NA, NA, NA), CLOCK = rep(1, 4)),
     venue_id = "V", knowledge_time = NULL)
@@ -48,6 +72,38 @@ test_that("incomplete terminal evidence reopens and repeats unchanged without re
     DBI::dbAppendTable(con, "equity_curve", equity)
     DBI::dbAppendTable(con, "run_diagnostics", diagnostics)
   }
+})
+
+test_that("interruptions before a stopping pulse and at the final pulse restart to clean completion", {
+  for (stopping in c(FALSE, TRUE)) local({
+    snapshot <- availability_snapshot(list(AAA = if (stopping) c(10, 10, NA, NA) else rep(10, 4), CLOCK = rep(1, 4)))
+    on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+    exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
+      if (isTRUE(getOption("ledgr.test.completion_interrupt")) &&
+        ctx$ts_utc == if (params$stopping) "2020-01-02T16:00:00Z" else "2020-01-04T16:00:00Z") rlang::interrupt()
+      ctx$hold()
+    }, opening = ledgr::ledgr_opening(cash = 100, positions = c(AAA = 2), cost_basis = c(AAA = 8)),
+      valuation_policy = ledgr::ledgr_valuation_stale(0, exhausted = "refuse"), cost_model = ledgr::ledgr_cost_zero())
+    clean <- ledgr::ledgr_run(exp, params = list(stopping = stopping), run_id = "clean")
+    on.exit(close(clean), add = TRUE)
+    withr::with_options(list(ledgr.test.completion_interrupt = TRUE), {
+      got <- tryCatch(ledgr::ledgr_run(exp, params = list(stopping = stopping), run_id = "restarted"), interrupt = identity)
+      expect_s3_class(got, "interrupt")
+    })
+    expect_identical(ledgr::ledgr_run_info(snapshot, "restarted")$status, "FAILED")
+    restarted <- ledgr::ledgr_run(exp, params = list(stopping = stopping), run_id = "restarted")
+    on.exit(close(restarted), add = TRUE)
+    expected <- if (stopping) "INCOMPLETE" else "DONE"
+    expect_identical(ledgr::ledgr_run_completion(restarted)$completion_status, expected)
+    strip_ids <- function(x) as.data.frame(x)[setdiff(names(x), c("event_id", "run_id"))]
+    for (table in c("ledger", "equity", "diagnostics")) {
+      expect_identical(strip_ids(ledgr::ledgr_results(restarted, table)), strip_ids(ledgr::ledgr_results(clean, table)))
+    }
+    con <- disposable_connection(snapshot$db_path)
+    completion <- DBI::dbGetQuery(con, "SELECT * EXCLUDE(run_id) FROM run_completion ORDER BY run_id")
+    expect_identical(completion[1L, , drop = FALSE], `rownames<-`(completion[2L, , drop = FALSE], NULL))
+    expect_identical(ledgr::ledgr_results(restarted, "equity")$equity, rep(120, if (stopping) 2 else 4))
+  })
 })
 
 test_that("nonterminal rows with valid committed completion finalize without a second fold", {

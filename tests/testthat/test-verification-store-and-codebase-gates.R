@@ -33,6 +33,22 @@ test_that("store fingerprint membership is exact and serialization uses radix or
   expect_gte(length(unique(orders)), 2L)
 })
 
+test_that("a split run-store snapshot attachment refuses a damaged snapshot marker and detaches it", {
+  snapshot_path <- tempfile(fileext = ".duckdb")
+  source <- ledgr::ledgr_db_init(snapshot_path)
+  DBI::dbExecute(source, "DELETE FROM ledgr_schema_metadata WHERE key = 'format_fingerprint'")
+  DBI::dbDisconnect(source, shutdown = TRUE)
+  run_path <- tempfile(fileext = ".duckdb")
+  con <- ledgr::ledgr_db_init(run_path)
+  on.exit(DBI::dbDisconnect(con, shutdown = TRUE), add = TRUE)
+  err <- expect_error(ledgr:::ledgr_prepare_snapshot_source_tables(con, snapshot_path, run_path),
+    class = "ledgr_store_rebuild_required")
+  expect_identical(err$cause, "missing_marker")
+  expect_equal(DBI::dbGetQuery(con,
+    "SELECT COUNT(*) AS n FROM duckdb_databases() WHERE database_name = 'ledgr_snapshot_src'")$n, 0)
+  expect_identical(nrow(DBI::dbReadTable(con, "runs")), 0L)
+})
+
 test_that("public persistent readers, runners and metadata writers all refuse a damaged store marker", {
   snapshot <- availability_snapshot(list(AAA = rep(10, 3)),
     venue_id = "V", knowledge_time = NULL)

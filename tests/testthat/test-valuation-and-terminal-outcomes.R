@@ -1,4 +1,6 @@
 # contracts.md#contract-availability-valuation
+# contracts.md#contract-execution-fold-core (counted risk and uncounted valuation stops)
+# contracts.md#contract-availability-affordability (risk reasons)
 # References: hand cash/quantity/mark arithmetic and exact terminal labels.
 
 test_that("stale marks freeze without transactions, resume on a fresh bar and never queue a one-shot exit", {
@@ -47,12 +49,151 @@ test_that("a current-only refusing horizon stops at the first missing close with
   expect_identical(completion$completion_status, "INCOMPLETE")
   expect_identical(completion$stop_reason, "valuation_horizon_exhausted")
   expect_identical(completion$affected_instrument_ids, "AAA")
+  expect_identical(ledgr::ledgr_run_info(snapshot, bt$run_id)$pulse_count, 1L)
   expect_identical(completion$achieved_end_utc, as.POSIXct("2020-01-01 16:00:00", tz = "UTC"))
   d <- ledgr::ledgr_results(bt, "diagnostics")
   stopped <- d[d$outcome == "stopped", ]
   expect_identical(stopped$mark_age, 1L)
   expect_false(any(d$reason_code == "valuation_frozen"))
   expect_equal(ledgr::ledgr_results(bt, "equity")$equity, 120, tolerance = 0)
+})
+
+test_that("an increased long target without a permissible risk mark stops a counted pulse before execution", {
+  snapshot <- availability_snapshot(list(AAA = rep(NA_real_, 4), CLOCK = rep(1, 4)))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
+    target <- ctx$hold()
+    if (ctx$ts_utc == "2020-01-02T16:00:00Z") target[["AAA"]] <- 2
+    target
+  }, opening = ledgr::ledgr_opening(cash = 100), risk_chain = ledgr::ledgr_risk_max_weight(0.5),
+    cost_model = ledgr::ledgr_cost_zero())
+  bt <- ledgr::ledgr_run(exp)
+  on.exit(close(bt), add = TRUE)
+  completion <- ledgr::ledgr_run_completion(bt)
+  expect_identical(completion$completion_status, "INCOMPLETE")
+  expect_identical(completion$stop_reason, "risk_mark_unavailable")
+  expect_identical(completion$affected_instrument_ids, "AAA")
+  expect_identical(ledgr::ledgr_run_info(snapshot, bt$run_id)$pulse_count, 2L)
+  expect_identical(ledgr::ledgr_results(bt, "equity")$equity, c(100, 100))
+  expect_identical(nrow(ledgr::ledgr_results(bt, "ledger")), 0L)
+  d <- ledgr::ledgr_results(bt, "diagnostics")
+  stopped <- d[d$outcome == "stopped", ]
+  expect_identical(stopped$stage, "risk")
+  expect_identical(stopped$reason_code, "risk_mark_unavailable")
+  expect_identical(stopped$instrument_id, "AAA")
+  decided <- d[d$stage == "decision" & d$instrument_id == "AAA" &
+    d$ts_utc == as.POSIXct("2020-01-02 16:00:00", tz = "UTC"), ]
+  expect_identical(decided$target_before_risk, 2)
+  expect_identical(decided$target_after_risk, NA_real_)
+  expect_false(any(d$stage %in% c("execution", "reconciliation") &
+    d$ts_utc == as.POSIXct("2020-01-02 16:00:00", tz = "UTC")))
+})
+
+test_that("an unchanged holding passes risk on a permissible stale mark", {
+  snapshot <- availability_snapshot(list(AAA = c(10, NA, NA, 10), CLOCK = rep(1, 4)))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(),
+    opening = ledgr::ledgr_opening(cash = 100, positions = c(AAA = 2), cost_basis = c(AAA = 10)),
+    risk_chain = ledgr::ledgr_risk_max_weight(1), valuation_policy = ledgr::ledgr_valuation_stale(3),
+    cost_model = ledgr::ledgr_cost_zero())
+  bt <- ledgr::ledgr_run(exp)
+  on.exit(close(bt), add = TRUE)
+  d <- ledgr::ledgr_results(bt, "diagnostics")
+  risk <- d[d$reason_code == "stale_mark_pass_through", ]
+  expect_identical(risk$stage, rep("risk", 2))
+  expect_identical(risk$target_after_risk, c(2, 2))
+  expect_identical(risk$mark_age, 1:2)
+  expect_identical(risk$mark_source, rep("stale_close", 2))
+  expect_identical(ledgr::ledgr_results(bt, "equity")$equity, rep(120, 4))
+})
+
+test_that("an unlabeled terminal reached during a freeze stops without disposing the holding", {
+  snapshot <- availability_snapshot(list(AAA = c(10, NA, NA, NA, NA), CLOCK = rep(1, 5)),
+    families = list(availability_terminal(day = 4, label = "")))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(),
+    opening = ledgr::ledgr_opening(cash = 100, positions = c(AAA = 2), cost_basis = c(AAA = 10)),
+    valuation_policy = ledgr::ledgr_valuation_stale(1), cost_model = ledgr::ledgr_cost_zero())
+  bt <- ledgr::ledgr_run(exp)
+  on.exit(close(bt), add = TRUE)
+  completion <- ledgr::ledgr_run_completion(bt)
+  expect_identical(completion$completion_status, "INCOMPLETE")
+  expect_identical(completion$stop_reason, "terminal_settlement_unsupported")
+  expect_identical(completion$affected_instrument_ids, "AAA")
+  expect_identical(ledgr::ledgr_results(bt, "equity")$equity, rep(120, 3))
+  expect_identical(ledgr::ledgr_run_info(snapshot, bt$run_id)$pulse_count, 3L)
+  expect_false(any(ledgr::ledgr_results(bt, "ledger")$event_type == "DISPOSITION"))
+  d <- ledgr::ledgr_results(bt, "diagnostics")
+  expect_identical(d$mark_age[d$reason_code == "valuation_frozen" & d$stage == "valuation"], 2L)
+})
+
+test_that("closed civil days do not age held marks or bring freezing forward", {
+  days <- as.Date(c("2020-01-03", "2020-01-06", "2020-01-07", "2020-01-08"))
+  snapshot <- session_snapshot(list(AAA = c(10, NA, NA, 12), CLOCK = rep(1, 4)), days = days)
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(),
+    opening = ledgr::ledgr_opening(cash = 100, positions = c(AAA = 2), cost_basis = c(AAA = 10)),
+    valuation_policy = ledgr::ledgr_valuation_stale(1), cost_model = ledgr::ledgr_cost_zero())
+  bt <- ledgr::ledgr_run(exp)
+  on.exit(close(bt), add = TRUE)
+  availability <- ledgr::ledgr_results(bt, "availability")
+  aaa <- availability[availability$instrument_id == "AAA", ]
+  expect_identical(aaa$mark_age, c(0L, 1L, 2L, 0L))
+  expect_identical(aaa$mark_source, c("current_close", "stale_close", "frozen_close", "current_close"))
+  expect_identical(ledgr::ledgr_results(bt, "equity")$equity, c(120, 120, 120, 124))
+})
+
+test_that("known inactivity retains elapsed open-session age on the stopping mark", {
+  days <- as.Date(c("2020-01-03", "2020-01-06", "2020-01-07", "2020-01-08"))
+  lifetime <- data.frame(instrument_id = "AAA", effective_from = as.POSIXct("2020-01-07 21:00:00", tz = "UTC"),
+    knowledge_time = as.POSIXct("2020-01-02", tz = "UTC"), assertion = "known_inactive", terminal_event = "")
+  snapshot <- session_snapshot(list(AAA = c(10, NA, NA, NA), CLOCK = rep(1, 4)), days = days, lifetime = lifetime)
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(),
+    opening = ledgr::ledgr_opening(cash = 100, positions = c(AAA = 2), cost_basis = c(AAA = 10)),
+    valuation_policy = ledgr::ledgr_valuation_stale(1), cost_model = ledgr::ledgr_cost_zero())
+  bt <- ledgr::ledgr_run(exp)
+  on.exit(close(bt), add = TRUE)
+  d <- ledgr::ledgr_results(bt, "diagnostics")
+  stopped <- d[d$outcome == "stopped", ]
+  expect_identical(stopped$reason_code, "terminal_settlement_unsupported")
+  expect_identical(stopped$mark_age, 2L)
+  expect_false(any(d$reason_code == "valuation_frozen"))
+  expect_identical(ledgr::ledgr_results(bt, "equity")$equity, c(120, 120))
+})
+
+test_that("settlement evidence uses the frozen close or an explicit last-mark default without applying modeled fallbacks", {
+  cases <- list(list(day = 4L, choice = "write_off", fallback = "refuse", horizon = 1L),
+    list(day = 4L, choice = "haircut", fallback = "write_off", horizon = 1L),
+    list(day = 2L, choice = "last_mark", fallback = "refuse", horizon = 0L))
+  for (case in cases) local({
+    at <- as.POSIXct("2020-01-01 16:00:00", tz = "UTC") + (case$day - 1L) * 86400
+    action <- ledgr::ledgr_facts_equity_corporate_actions(data.frame(fact_id = "settled", subtype = "cash_acquisition",
+      parent_instrument_id = "AAA", entitlement_time = at, effective_time = at,
+      knowledge_time = as.POSIXct("2019-12-31", tz = "UTC"), complete = TRUE, provenance_tier = "snapshot_bound",
+      gross_cash_validated = FALSE, recipient_identity_validated = FALSE, recipient_quantity_validated = FALSE))
+    snapshot <- availability_snapshot(list(AAA = c(10, NA, NA, NA), CLOCK = rep(1, 4)),
+      families = list(availability_terminal(day = case$day), action))
+    on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+    policy <- ledgr::ledgr_corporate_actions(held_terminal_position = case$choice,
+      frozen_terminal_position = case$fallback, haircut = if (case$choice == "haircut") 0.5 else NULL)
+    exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(),
+      opening = ledgr::ledgr_opening(cash = 100, positions = c(AAA = 2), cost_basis = c(AAA = 8)),
+      valuation_policy = ledgr::ledgr_valuation_stale(case$horizon,
+        exhausted = if (case$choice == "last_mark") "refuse" else "freeze"),
+      corporate_action_policy = policy, cost_model = ledgr::ledgr_cost_zero())
+    bt <- ledgr::ledgr_run(exp)
+    on.exit(close(bt), add = TRUE)
+    ledger <- ledgr::ledgr_results(bt, "ledger")
+    disposition <- ledger[ledger$event_type == "DISPOSITION", ]
+    expect_identical(disposition$source, "corporate_action_disposition")
+    expect_identical(disposition$disposition_basis, "evidence")
+    expect_identical(disposition$price, 10)
+    expect_identical(disposition$cash_delta, 20)
+    expect_identical(disposition$position_delta, -2)
+    expect_identical(ledgr::ledgr_results(bt, "equity")$equity, rep(120, 4))
+    expect_identical(ledgr::ledgr_run_completion(bt)$completion_status, "DONE")
+  })
 })
 
 test_that("a holding without any observed mark stops incomplete rather than inventing a frozen price", {

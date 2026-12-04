@@ -48,6 +48,30 @@ test_that("a committed durable run refuses the spot_fifo selector at entry and w
   expect_identical(got, recorded("s5_compiled_durable"))
 })
 
+test_that("spot_fifo canonicalizes a fractional opening close to an exactly zero holding", {
+  snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = rep(1, 4))),
+    db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  seen <- new.env(parent = emptyenv())
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
+    seen$position <- c(seen$position, unname(ctx$position))
+    c(AAA = 0)
+  },
+    opening = ledgr::ledgr_opening(cash = 100, positions = c(AAA = 0.1 + 0.2), cost_basis = c(AAA = 1)),
+    cost_model = ledgr::ledgr_cost_zero())
+  for (model in list(NULL, "spot_fifo")) {
+    seen$position <- numeric()
+    sweep <- ledgr::ledgr_sweep(exp, ledgr::ledgr_grid_named(one = list(strategy = list())),
+      compiled_accounting_model = model, retain = ledgr::ledgr_sweep_retention(returns = "completed", trades = "closed"))
+    expect_identical(sweep$status, "DONE")
+    expect_identical(sweep$final_equity, 100.3)
+    trades <- ledgr::ledgr_sweep_trades(sweep)
+    expect_identical(nrow(trades), 1L)
+    expect_identical(trades$realized_pnl, 0)
+    expect_identical(seen$position, c(0.1 + 0.2, 0, 0, 0))
+  }
+})
+
 test_that("a spot_fifo sweep refuses a corporate-action plan's CASHFLOW kind at fold entry", {
   # A cash dividend on A, entitled on day 3 and paid on day 6, held from the opening.
   at <- function(k) as.POSIXct(paste(as.Date("2020-01-01") + k - 1L, "16:00:00"), tz = "UTC")
