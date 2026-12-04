@@ -2,6 +2,128 @@
 # Independent reference: opening two shares at basis 8, sold at 10, leaves
 # 1020 cash; one share bought at 10 and marked at 12 ends at 1022.
 
+test_that("public runs transfer accepted cash rows once and memory sweeps count them with fills", {
+  for (n in c(2L, 3L)) {
+    dividends <- ledgr::ledgr_facts_equity_corporate_actions(data.frame(fact_id = paste0("dividend-", seq_len(n)),
+      subtype = "ordinary_cash_dividend", parent_instrument_id = "AAA",
+      entitlement_time = as.POSIXct("2020-01-01 16:00:00", tz = "UTC"),
+      effective_time = as.POSIXct("2020-01-01 16:00:00", tz = "UTC"),
+      knowledge_time = as.POSIXct("2019-12-31", tz = "UTC"), complete = TRUE,
+      provenance_tier = "snapshot_bound", gross_cash_per_parent_unit = 1, gross_cash_validated = TRUE,
+      source = "declared"))
+    snapshot <- session_snapshot(list(AAA = rep(10, 4)), facts = list(dividends))
+    on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+    exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
+      c(AAA = if (ctx$ts_utc < "2020-01-02") 2 else 0)
+    }, opening = ledgr::ledgr_opening(1000, positions = c(AAA = 1), cost_basis = c(AAA = 10)),
+      cost_model = ledgr::ledgr_cost_fixed_fee(1))
+    run <- ledgr::ledgr_run(exp)
+    on.exit(close(run), add = TRUE)
+    ledger <- ledgr::ledgr_results(run, "ledger")
+    expect_identical(ledger$event_seq, seq_len(n + 3L))
+    cash <- ledger[which(ledger$source == "corporate_action_cash"), ]
+    expect_identical(nrow(cash), n)
+    expect_identical(cash$cash_delta, rep(1, n))
+    expect_identical(ledgr::ledgr_results(run, "fills")$qty, c(1, 2))
+    # Liquidate the opening share (10), receive n dividends, pay two fees.
+    expect_identical(tail(ledgr::ledgr_results(run, "equity")$equity, 1), 1008 + n)
+    sweep <- ledgr::ledgr_sweep(exp, data.frame(row.names = 1))
+    if (n == 2L) {
+      expect_identical(sweep$status, "DONE")
+      expect_identical(sweep$final_equity, 1010)
+    } else {
+      # Four pulses leave room for four new rows beyond the opening event.
+      # Three cash rows plus two fills exceed it; durable fills alone fit.
+      expect_identical(sweep$status, "FAILED")
+      expect_identical(sweep$error_class, "ledgr_event_buffer_capacity_exceeded")
+    }
+    expect_equal(DBI::dbGetQuery(ledgr:::get_connection(snapshot), "SELECT COUNT(*) AS n FROM ledger_events")$n,
+      n + 3, tolerance = 0)
+    close(run)
+    ledgr::ledgr_snapshot_close(snapshot)
+  }
+})
+
+test_that("public runs and sweeps transfer every committed fill once across the batch boundary", {
+  # 257 instruments trade on each of 256 executable pulses: 65,792 fills,
+  # crossing the 65,536-row transfer boundary partway through a pulse.
+  ids <- sprintf("I%03d", 1:257)
+  snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(stats::setNames(rep(list(rep(1, 257)), 257), ids)),
+    db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
+    k <- ctx$state$k + 1L
+    targets <- ctx$flat()
+    targets[] <- k %% 2L
+    ledgr::ledgr_strategy_result(targets, k = k)
+  }, opening = ledgr::ledgr_opening(100000), portfolio_state = list(k = 0L),
+    cost_model = ledgr::ledgr_cost_fixed_fee(1))
+  append <- DBI::dbAppendTable
+  local_mocked_bindings(dbAppendTable = function(conn, name, value, ...) {
+    if (identical(name, "ledger_events") && nrow(value) > 65536L) stop("oversized event batch")
+    append(conn, name, value, ...)
+  }, .package = "DBI")
+  run <- ledgr::ledgr_run(exp, run_id = "batched")
+  on.exit(close(run), add = TRUE)
+  ledger <- ledgr::ledgr_results(run, "ledger")
+  fills <- ledgr::ledgr_results(run, "fills")
+  expect_identical(nrow(ledger), 65792L)
+  expect_identical(ledger$event_seq, 1:65792)
+  expect_identical(anyDuplicated(ledger$event_id), 0L)
+  expect_identical(ledger$instrument_id, rep(ids, 256L))
+  expect_identical(ledger$ts_utc, rep(as.POSIXct("2020-01-02", tz = "UTC") + 86400 * 0:255, each = 257L))
+  expect_identical(ledger$position_delta, rep(rep(c(1, -1), each = 257L), 128L))
+  expect_identical(ledger$cash_delta, rep(rep(c(-2, 0), each = 257L), 128L))
+  expect_identical(fills$event_seq, 1:65792)
+  expect_identical(fills$action, rep(rep(c("OPEN", "CLOSE"), each = 257L), 128L))
+  expect_identical(fills$fee, rep(1, 65792L))
+  expect_identical(tail(ledgr::ledgr_results(run, "equity")$equity, 1), 34208)
+  sweep <- ledgr::ledgr_sweep(exp, data.frame(row.names = 1))
+  expect_identical(sweep$status, "DONE")
+  expect_identical(sweep$final_equity, 34208)
+  expect_equal(sweep$n_trades, 32896, tolerance = 0)
+  expect_equal(DBI::dbGetQuery(ledgr:::get_connection(snapshot), "SELECT COUNT(*) AS n FROM ledger_events")$n,
+    65792, tolerance = 0)
+  expect_identical(nrow(ledgr::ledgr_run_list(snapshot)), 1L)
+
+  # Fail a later database append after an earlier batch reached the store.
+  # The fold transaction must discard the whole attempt, including batch 1.
+  reached <- FALSE
+  local_mocked_bindings(dbAppendTable = function(conn, name, value, ...) {
+    if (identical(name, "ledger_events") && any(value$event_seq > 65536L)) {
+      reached <<- TRUE
+      stop("later event batch failed")
+    }
+    append(conn, name, value, ...)
+  }, .package = "DBI")
+  expect_error(ledgr::ledgr_run(exp, run_id = "batch-failure"), "later event batch failed")
+  expect_true(reached)
+  expect_identical(ledgr::ledgr_run_info(snapshot, "batch-failure")$status, "FAILED")
+  for (table in c("ledger_events", "equity_curve")) {
+    expect_equal(DBI::dbGetQuery(ledgr:::get_connection(snapshot),
+      paste("SELECT COUNT(*) AS n FROM", table, "WHERE run_id = 'batch-failure'"))$n, 0, tolerance = 0)
+  }
+})
+
+test_that("a memory sink refuses captured rows beyond its entry-relative room", {
+  entry <- fixture_table("risk", "retaining-entry.csv", integer = "events", time = "ts_utc")
+  recorded <- fixture_table("risk", "retaining-refusal.csv")
+  prefix <- data.frame(event_seq = entry$events, ts_utc = entry$ts_utc)
+  handler <- list(events = function() prefix, init_buffers = function(...) NULL, append_event_rows = function(...) NULL)
+  execution <- list(run_id = "room", pulses_posix = prefix$ts_utc + 86400 * 0:2, event_seq_start = 2L,
+    availability_provider = list(identity = function() list(declared_families = "lifetime")))
+  # One entry event and three pulses on one instrument leave room for three rows.
+  state <- ledgr:::ledgr_facts_run_state(execution, handler, "AAA", FALSE, 3L)
+  expect_no_error(ledgr:::ledgr_facts_capacity(state, 0L, 3L))
+  state <- ledgr:::ledgr_facts_run_state(execution, handler, "AAA", FALSE, 3L)
+  e <- expect_error(ledgr:::ledgr_facts_capacity(state, 0L, 4L), class = recorded$error_class)
+  expect_identical(conditionMessage(e), recorded$error_msg)
+  expect_identical(handler$events(), prefix)
+  at_room <- fixture_table("risk", "retaining-at-room.csv")
+  expect_identical(at_room$error_class, "ledgr_strategy_error")
+  expect_match(at_room$error_msg, "first strategy reached after the appends", fixed = TRUE)
+})
+
 test_that("worker setup names missing dependencies and supports sequential execution without mirai", {
   preflight <- ledgr::ledgr_strategy_preflight(function(ctx, params) ctx$flat())
   e <- expect_error(ledgr:::ledgr_parallel_worker_setup(2L, preflight, backend_available = FALSE),

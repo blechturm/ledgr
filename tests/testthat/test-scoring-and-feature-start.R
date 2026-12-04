@@ -68,6 +68,7 @@ test_that("window boundaries preserve sealed dates and refuse a different execut
     execution_start_utc = "2020-01-02"), class = "ledgr_unsupported_execution_start")
   expect_match(conditionMessage(e), "2020-01-02T00:00:00Z", fixed = TRUE)
   expect_match(conditionMessage(e), "omit `execution_start_utc`", fixed = TRUE)
+  expect_s3_class(ledgr:::ledgr_experiment_window(exp, "2020-01-01", "2020-01-03", execution_start_utc = "2020-01-01"), "ledgr_experiment_window")
   meta <- ledgr:::ledgr_precompute_snapshot_meta(snapshot)
   expect_error(ledgr:::ledgr_precompute_scoring_range(meta, start = "2019-12-31"),
     class = "ledgr_invalid_precompute_range")

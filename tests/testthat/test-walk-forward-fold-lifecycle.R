@@ -21,7 +21,7 @@ test_that("carry refuses gaps and overlaps before writes while flat state accept
   exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) c(AAA = 1),
     opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero())
   first <- ledgr::ledgr_fold("2020-01-01", "2020-01-03", "2020-01-04", "2020-01-06T16:00:00Z", fold_seq = 1L)
-  for (start in c("2020-01-08", "2020-01-06", "2020-01-05", "2020-01-03")) {
+  for (start in c("2020-01-08", "2020-01-06T16:00:00Z", "2020-01-05", "2020-01-03")) {
     second <- ledgr::ledgr_fold("2020-01-01", "2020-01-02T16:00:00Z", start, "2020-01-10", fold_seq = 2L)
     folds <- ledgr:::ledgr_fold_list(list(first, second), constructor = list(type_id = "explicit"))
     class <- if (start == "2020-01-08") "ledgr_walk_forward_gapped_carry" else "ledgr_walk_forward_overlapping_carry"
@@ -33,6 +33,7 @@ test_that("carry refuses gaps and overlaps before writes while flat state accept
     expect_match(conditionMessage(e), "window 1", fixed = TRUE)
     expect_match(conditionMessage(e), "window 2", fixed = TRUE)
     expect_identical(nrow(ledgr::ledgr_run_list(snapshot)), 0L)
+    expect_equal(DBI::dbGetQuery(ledgr:::get_connection(snapshot), "SELECT COUNT(*) AS n FROM walk_forward_sessions")$n, 0, tolerance = 0)
   }
   flat <- NULL
   expect_warning(flat <- ledgr::ledgr_walk_forward(exp, data.frame(row.names = 1), folds,
@@ -47,7 +48,7 @@ test_that("continuous carry executes a boundary decision and carries its separat
   snapshot <- session_snapshot(list(AAA = as.numeric(seq(10, 90, 10))))
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
-    c(AAA = if (ctx$ts_utc >= "2020-01-06") 2 else 1)
+    c(AAA = if (ctx$ts_utc >= "2020-01-09") 3 else if (ctx$ts_utc >= "2020-01-06") 2 else 1)
   }, opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero())
   folds <- ledgr:::ledgr_fold_list(list(
     ledgr::ledgr_fold("2020-01-01", "2020-01-03", "2020-01-04", "2020-01-06T16:00:00Z", fold_seq = 1L),
@@ -69,7 +70,8 @@ test_that("continuous carry executes a boundary decision and carries its separat
   expect_identical(opening$position_delta, c(1, 1))
   expect_identical(opening$price, c(50, 70))
   expect_false("final_pulse_no_execution" %in% ledgr::ledgr_results(first, "diagnostics")$reason_code)
-  # A terminal target change on the last window has no next-window fill.
+  # The last window's final target change (to 3) is recorded, not filled.
+  expect_true("final_pulse_no_execution" %in% ledgr::ledgr_results(second, "diagnostics")$reason_code)
   expect_identical(nrow(ledgr::ledgr_results(second, "fills")), 0L)
   before <- DBI::dbGetQuery(ledgr:::get_connection(snapshot), "SELECT * FROM run_telemetry ORDER BY run_id")
   again <- ledgr::ledgr_walk_forward(exp, data.frame(row.names = 1), folds,
@@ -99,6 +101,18 @@ test_that("no-selection folds reuse the latest selection and none folds create n
   expect_identical(previous$provenance$walk_forward$selection_source_fold_seq, 2L)
   expect_identical(previous$provenance$walk_forward$selected_train_metric_value, NA_real_)
   expect_true(all(is.na(wf$selected$sharpe_ratio[wf$selected$selection_source == "previous"])))
+  # Fold 3's training strategy is flat: its stored score remains its own
+  # 1000 equity, zero return/volatility and missing Sharpe, not fold 2's score.
+  train <- DBI::dbGetQuery(ledgr:::get_connection(snapshot),
+    'SELECT candidate_key, metric_name, metric_value, status FROM walk_forward_scores WHERE session_id = ? AND fold_seq = 3 AND "window" = ?',
+    params = list(wf$session_id, "train"))
+  selected <- train[train$candidate_key == wf$folds$selected_candidate_key[[3]], ]
+  selected <- selected[order(selected$metric_name), ]
+  expect_identical(selected$metric_name, c("annualized_return", "avg_trade", "final_equity", "max_drawdown",
+    "sharpe_ratio", "time_in_market", "total_return", "volatility", "win_rate"))
+  expect_identical(selected$metric_value, c(0, NA_real_, 1000, 0, NA_real_, 0, 0, 0, NA_real_))
+  expect_identical(selected$status, rep("DONE", 9L))
+  expect_identical(nrow(train), 18L)
   cash <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$flat(),
     opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero())
   none <- ledgr::ledgr_walk_forward(cash, data.frame(row.names = 1), folds, ledgr::ledgr_rule_argmax("sharpe_ratio"))
@@ -131,6 +145,11 @@ test_that("a failed test run restarts through the ordinary runner without duplic
       ledgr::ledgr_rule_argmax("annualized_return")), "test write interrupted")
   })
   expect_true(reached)
+  failed <- DBI::dbGetQuery(ledgr:::get_connection(snapshot), "SELECT run_id FROM runs WHERE status = 'FAILED'")
+  expect_identical(nrow(failed), 1L)
+  expect_error(ledgr:::ledgr_walk_forward_run_or_open(exp, params = list(changed = 1), feature_params = list(),
+    window = ledgr:::ledgr_experiment_window(exp, "2020-01-04", "2020-01-06T16:00:00Z"),
+    run_id = failed$run_id[[1]], seed = NULL), class = "ledgr_run_hash_mismatch")
   wf <- ledgr::ledgr_walk_forward(exp, data.frame(row.names = 1), folds, ledgr::ledgr_rule_argmax("annualized_return"))
   on.exit(lapply(wf$test_runs, close), add = TRUE)
   expect_identical(wf$status, "DONE")

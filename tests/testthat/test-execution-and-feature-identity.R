@@ -2,6 +2,31 @@
 # Reference: identity equality/sensitivity through real configurations and
 # observable feature-driven fills. No closure-source hash literals.
 
+test_that("walk-forward recovery locators stay outside run, candidate and session identity", {
+  strategy <- function(ctx, params) c(AAA = 1)
+  folds <- ledgr::ledgr_folds_rolling("2020-01-01", "2020-01-07", train_window = "3 days", test_window = "3 days")
+  identities <- locators <- list()
+  for (id in c("first-store", "second-store")) {
+    snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = as.numeric(10:15))),
+      snapshot_id = id, db_path = tempfile(fileext = ".duckdb"))
+    on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+    exp <- ledgr::ledgr_experiment(snapshot, strategy,
+      opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero())
+    wf <- ledgr::ledgr_walk_forward(exp, data.frame(row.names = 1), folds,
+      ledgr::ledgr_rule_argmax("annualized_return"), seed = 12L)
+    on.exit(lapply(wf$test_runs, close), add = TRUE)
+    locators[[id]] <- attributes(wf)[c("db_path", "snapshot_id", "snapshot_hash")]
+    identities[[id]] <- list(config_hash = ledgr:::config_hash(wf$test_runs[[1]]$config),
+      candidate_key = wf$scores$candidate_key, session_id = wf$session_id)
+    lapply(wf$test_runs, close)
+    ledgr::ledgr_snapshot_close(snapshot)
+  }
+  expect_false(identical(locators[[1]]$db_path, locators[[2]]$db_path))
+  expect_identical(vapply(locators, `[[`, "", "snapshot_id"), c(`first-store` = "first-store", `second-store` = "second-store"))
+  expect_identical(locators[[1]]$snapshot_hash, locators[[2]]$snapshot_hash)
+  expect_identical(identities[[1]], identities[[2]])
+})
+
 test_that("content-equivalent snapshots share rule 6 execution identity across IDs and stores", {
   bars <- constant_bars(list(AAA = c(10, 10, 12)))
   strategy <- function(ctx, params) c(AAA = 1)
@@ -93,7 +118,9 @@ test_that("walk-forward candidate and session identities bind their inputs at se
     cost_model_hash = "cost", risk_chain_hash = "risk")
   base <- do.call(ledgr:::ledgr_walk_forward_candidate_identity,
     c(fields, list(master_seed = 19L, fold_seq = 1L, window = "train")))
-  for (change in list(list(master_seed = 20L), list(fold_seq = 2L), list(window = "test"), list(cost_model_hash = "changed"))) {
+  changes <- c(lapply(names(fields), function(field) stats::setNames(list("changed"), field)),
+    list(list(master_seed = 20L), list(fold_seq = 2L), list(window = "test")))
+  for (change in changes) {
     args <- utils::modifyList(c(fields, list(master_seed = 19L, fold_seq = 1L, window = "train")), change)
     expect_false(identical(do.call(ledgr:::ledgr_walk_forward_candidate_identity, args)$candidate_key, base$candidate_key))
   }
@@ -106,6 +133,9 @@ test_that("walk-forward candidate and session identities bind their inputs at se
     changed <- session
     changed[[field]] <- "changed"
     expect_false(identical(do.call(ledgr:::ledgr_walk_forward_session_id, changed), id))
+  }
+  for (change in list(list(master_seed = 20L), list(opening_state_policy = "flat_test_state"))) {
+    expect_false(identical(do.call(ledgr:::ledgr_walk_forward_session_id, utils::modifyList(session, change)), id))
   }
   fail <- do.call(ledgr:::ledgr_walk_forward_session_payload, c(session, list(no_selection = "fail")))
   expect_false("no_selection" %in% names(fail))

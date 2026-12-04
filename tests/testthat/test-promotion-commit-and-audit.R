@@ -49,6 +49,12 @@ test_that("a changed opening warns, records identity differences and still commi
   expect_identical(tail(ledgr::ledgr_results(run, "equity")$equity, 1), 2002)
   audit <- ledgr::ledgr_promotion_context(run)
   expect_identical(audit$identity_check$mismatched, "opening_hash")
+  failing <- ledgr::ledgr_experiment(snapshot, function(ctx, params) stop("run failed after selection"),
+    opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero())
+  expect_error(suppressWarnings(ledgr::ledgr_promote(failing, candidate, run_id = "failed-promotion")),
+    "run failed after selection")
+  expect_identical(DBI::dbGetQuery(ledgr:::get_connection(snapshot),
+    "SELECT run_id FROM run_promotion_context")$run_id, "changed-opening")
 })
 
 test_that("a promotion-context database failure warns and leaves the committed run DONE", {

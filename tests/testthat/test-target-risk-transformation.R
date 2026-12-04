@@ -1,6 +1,18 @@
 # contracts.md#contract-execution-target-risk
 # Independent reference: cap * equity / mark; no product risk oracle.
 
+# Retain both sides of the binding cap in the pin's full decision table.
+test_that("a public run records the pin's pre-risk and post-risk decisions", {
+  recorded <- fixture_table("risk", "risk-decisions.csv", integer = "diagnostic_seq", time = "ts_utc",
+    numeric = c("target_before_risk", "target_after_risk", "position_before"))
+  run <- costed_run()
+  decisions <- run$diagnostics[run$diagnostics$stage == "decision", ]
+  expect_identical(nrow(decisions), nrow(recorded))
+  for (column in names(recorded)) {
+    expect_identical(decisions[[column]], recorded[[column]], label = column)
+  }
+})
+
 test_that("risk constructors accept only classed objects and normalize no-op chains", {
   expect_s3_class(ledgr::ledgr_risk_none(), "ledgr_risk_model")
   for (bad in list(0, -0.1, 1.1, NA_real_, Inf, c(0.1, 0.2), "0.2")) {
