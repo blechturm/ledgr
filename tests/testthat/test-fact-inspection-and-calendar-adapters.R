@@ -115,6 +115,13 @@ test_that("qlcal materializes civil dates holiday closures and complete override
   expect_type(family$metadata$provider_version, "character")
   expect_false("generated_at" %in% names(family$metadata))
   expect_identical(unserialize(serialize(family, NULL)), family)
+  # Provenance is hashed evidence, and a regeneration hashes identically (no generation time).
+  regenerate <- function(source) {
+    ledgr::ledgr_facts_sessions_qlcal(calendar, as.Date("2024-07-03"), as.Date("2024-07-05"),
+      "NY", "America/New_York", "09:30:00", "16:00:00", overrides = override, provenance = list(source = source))$fact_hash
+  }
+  expect_identical(regenerate("test"), family$fact_hash)
+  expect_false(identical(regenerate("other"), family$fact_hash))
   expect_error(ledgr::ledgr_facts_sessions_qlcal(calendar, as.Date("2024-07-03"), as.Date("2024-07-05"),
     "NY", "America/New_York", "09:30:00", "16:00:00", overrides = rbind(override, override)),
     class = "ledgr_session_override_invalid")

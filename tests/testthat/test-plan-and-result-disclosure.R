@@ -45,6 +45,16 @@ test_that("results disclose assumed session knowledge and mark defaults by value
   expect_output(print(bt), "History policy:", fixed = TRUE)
   expect_output(summary(bt), "History Policy", fixed = TRUE)
   expect_output(summary(bt), "Stale-mark horizon:", fixed = TRUE)
+  # The marker follows the value: a declared two-session horizon is not the default.
+  declared <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(),
+    opening = ledgr::ledgr_opening(cash = 100), cost_model = ledgr::ledgr_cost_zero(),
+    valuation_policy = ledgr::ledgr_valuation_stale(2))
+  a <- ledgr::ledgr_experiment_plan(declared)$assumptions
+  expect_false(a$default[a$setting == "valuation.max_sessions"])
+  two <- ledgr::ledgr_run(declared, run_id = "declared-horizon")
+  on.exit(close(two), add = TRUE)
+  expect_false(ledgr::ledgr_valuation_summary(two)$max_sessions_default)
+  expect_output(print(two), "valuation stale-mark horizon 2 sessions (declared)", fixed = TRUE)
 })
 
 test_that("outer schedules disclose decision and skip counts while inner due queries leave callbacks on every pulse", {

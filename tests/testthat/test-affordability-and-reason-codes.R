@@ -52,30 +52,33 @@ test_that("the fixed affordability tolerance admits a deficit below 1e-8 and rej
 })
 
 test_that("accepted fills keep decision order and reconciliation records both cash orders without an intrapulse cash floor", {
-  snapshot <- availability_snapshot(list(Zbuy = rep(10, 4), Abuy = rep(10, 4), Sell = rep(10, 4)))
+  # Decision axis Bbuy, Zsell, Abuy; C order Abuy, Bbuy, Zsell; the cash scan credits Zsell first.
+  snapshot <- availability_snapshot(list(Bbuy = rep(10, 4), Zsell = rep(10, 4), Abuy = rep(10, 4)))
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
-    if (ctx$ts_utc == "2020-01-01T16:00:00Z") c(Zbuy = 10, Abuy = 10, Sell = 0) else ctx$hold()
-  }, universe = c("Zbuy", "Abuy", "Sell"),
-    opening = ledgr::ledgr_opening(cash = 0, positions = c(Sell = 10), cost_basis = c(Sell = 10)),
+    if (ctx$ts_utc == "2020-01-01T16:00:00Z") c(Bbuy = 5, Zsell = 0, Abuy = 10) else ctx$hold()
+  }, universe = c("Bbuy", "Zsell", "Abuy"),
+    opening = ledgr::ledgr_opening(cash = 0, positions = c(Zsell = 20), cost_basis = c(Zsell = 10)),
     cost_model = ledgr::ledgr_cost_zero())
   bt <- ledgr::ledgr_run(exp)
   on.exit(close(bt), add = TRUE)
   fills <- ledgr::ledgr_results(bt, "fills")
-  expect_identical(fills$instrument_id, c("Abuy", "Sell"))
-  expect_identical(fills$side, c("BUY", "SELL"))
-  expect_equal(fills$qty, c(10, 10), tolerance = 0)
-  expect_equal(ledgr::ledgr_results(bt, "equity")$cash, rep(0, 4), tolerance = 0)
-  expect_equal(ledgr::ledgr_results(bt, "equity")$equity, rep(100, 4), tolerance = 0)
+  # Emitted in axis order, so cash passes through -50 after Bbuy: no intrapulse floor.
+  expect_identical(fills$instrument_id, c("Bbuy", "Zsell", "Abuy"))
+  expect_identical(fills$side, c("BUY", "SELL", "BUY"))
+  expect_equal(fills$qty, c(5, 20, 10), tolerance = 0)
+  # 0 + 20 * 10 - 5 * 10 - 10 * 10 = 50 after the fills at the second open.
+  expect_equal(ledgr::ledgr_results(bt, "equity")$cash, c(0, 50, 50, 50), tolerance = 0)
+  expect_equal(ledgr::ledgr_results(bt, "equity")$equity, rep(200, 4), tolerance = 0)
   d <- ledgr::ledgr_results(bt, "diagnostics")
   execution <- d[d$stage == "execution" & d$outcome == "filled", ]
-  expect_identical(execution$reason_code, c("", ""))
+  expect_identical(execution$reason_code, c("", "", ""))
   reconciliation <- d[d$reason_code == "affordability_reconciled", ]
   expect_equal(nrow(reconciliation), 4L)
   detail <- ledgr:::ledgr_json_read_nested(reconciliation$detail_json[[1]])
   expect_equal(detail$cash_before, 0, tolerance = 0)
-  expect_equal(detail$virtual_final_cash, 0, tolerance = 0)
-  expect_equal(detail$recorded_final_cash, 0, tolerance = 0)
+  expect_equal(detail$virtual_final_cash, 50, tolerance = 0)
+  expect_equal(detail$recorded_final_cash, 50, tolerance = 0)
 })
 
 test_that("publication refuses nonfinite reconciliation values in production", {
