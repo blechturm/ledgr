@@ -1,6 +1,61 @@
 # contracts.md#contract-availability-context-and-state
 # References: hand-written state transitions expressed as decision targets.
 
+# LTB-0215: identical() payload reuse used to miss a list mutated in place.
+test_that("an in-place complete state replacement carries its current value on every pulse", {
+  snapshot <- availability_snapshot(list(AAA = rep(10, 5)))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
+    state <- unclass(ctx$state)
+    collapse::setv(state, 1L, state$x + 1, vind1 = TRUE)
+    list(targets = c(AAA = state$x), state_update = state)
+  }, portfolio_state = list(x = 0), opening = ledgr::ledgr_opening(cash = 1000),
+    cost_model = ledgr::ledgr_cost_zero())
+  bt <- ledgr::ledgr_run(exp)
+  on.exit(close(bt), add = TRUE)
+  d <- ledgr::ledgr_results(bt, "diagnostics")
+  expect_identical(d$target[d$stage == "decision"], c(1, 2, 3, 4, 5))
+})
+
+# LCL-0513, received from LDG-3303 through LDG-3307: both sinks must reject
+# the replacement at the same pulse, after one valid state transition.
+test_that("nonfinite and nondeterministic replacements fail both sinks at the same pulse", {
+  snapshot <- availability_snapshot(list(AAA = rep(10, 4)))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  seen <- new.env(parent = emptyenv())
+  seen$pulses <- character()
+  strategies <- list(function(ctx, params) {
+    seen$pulses <- c(seen$pulses, ctx$ts_utc)
+    value <- if (ctx$state$value == 0) 1 else Inf
+    list(targets = ctx$hold(), state_update = list(value = value))
+  }, function(ctx, params) {
+    seen$pulses <- c(seen$pulses, ctx$ts_utc)
+    value <- if (ctx$state$value == 0) 1 else function(x) x
+    list(targets = ctx$hold(), state_update = list(value = value))
+  })
+  for (i in seq_along(strategies)) {
+    strategy <- strategies[[i]]
+    exp <- ledgr::ledgr_experiment(snapshot, strategy, portfolio_state = list(value = 0),
+      opening = ledgr::ledgr_opening(cash = 100), cost_model = ledgr::ledgr_cost_zero())
+    id <- paste0("invalid-replacement-", i)
+    seen$pulses <- character()
+    expect_error(ledgr::ledgr_run(exp, run_id = id),
+      class = "ledgr_invalid_strategy_state")
+    con <- ledgr:::get_connection(snapshot)
+    d <- DBI::dbGetQuery(con, "SELECT ts_utc, stage, reason_code FROM run_diagnostics WHERE run_id = ?", params = list(id))
+    expect_identical(d$ts_utc, as.POSIXct("2020-01-02 16:00:00", tz = "UTC"))
+    expect_identical(d$stage, "accounting")
+    expect_identical(d$reason_code, "fold_exception")
+    expect_identical(seen$pulses, c("2020-01-01T16:00:00Z", "2020-01-02T16:00:00Z"))
+    seen$pulses <- character()
+    sweep <- ledgr::ledgr_sweep(exp, ledgr::ledgr_grid_named(one = list(strategy = list())))
+    expect_identical(sweep$status, "FAILED")
+    expect_identical(sweep$error_class, "ledgr_invalid_strategy_state")
+    expect_match(sweep$error_msg, "value", fixed = TRUE)
+    expect_identical(seen$pulses, c("2020-01-01T16:00:00Z", "2020-01-02T16:00:00Z"))
+  }
+})
+
 test_that("an empty axis still updates portfolio state and a reentering asset receives its declared default", {
   membership <- availability_membership(list("AAA", character(), character(), "AAA"))
   snapshot <- availability_snapshot(families = list(membership))
