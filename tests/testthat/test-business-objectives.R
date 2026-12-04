@@ -1,0 +1,190 @@
+# contracts.md#contract-result-business-objectives
+# Hand thresholds, lattice neighbours and retained evidence. No selector oracle.
+
+test_that("owned ordered all-pass plans round-trip and reject forged authority", {
+  dd <- ledgr::ledgr_objective_max_drawdown(0.2)
+  count <- ledgr::ledgr_objective_min_trades(2)
+  objective <- ledgr::ledgr_business_objective(dd, count)
+  expect_identical(objective$composition, "all_pass")
+  expect_identical(vapply(objective$criteria, `[[`, character(1), "criterion_id"), c("max_drawdown", "min_trades"))
+  rebuilt <- ledgr:::ledgr_business_objective_from_plan_json(objective$plan_json)
+  expect_identical(rebuilt$business_objective_hash, objective$business_objective_hash)
+  expect_false(identical(ledgr::ledgr_business_objective(count, dd)$business_objective_hash, objective$business_objective_hash))
+  expect_false(identical(ledgr::ledgr_business_objective(ledgr::ledgr_objective_max_drawdown(0.21), count)$business_objective_hash,
+    objective$business_objective_hash))
+  expect_error(ledgr::ledgr_business_objective(), class = "ledgr_invalid_business_objective")
+  expect_error(ledgr::ledgr_business_objective(function(x) TRUE), class = "ledgr_invalid_objective_criterion")
+  expect_error(ledgr::ledgr_business_objective(list(criterion_id = "max_drawdown")), class = "ledgr_invalid_objective_criterion")
+  expect_error(ledgr::ledgr_business_objective(dd, dd), class = "ledgr_duplicate_objective_criterion")
+  expect_error(ledgr:::ledgr_objective_criterion_new("unknown", "custom", list()), class = "ledgr_unknown_objective_criterion")
+  expect_error(ledgr:::ledgr_objective_criterion_new("max_drawdown", "summary.max_drawdown",
+    list(max_drawdown = new.env())), class = "ledgr_invalid_objective_criterion")
+  dd$evaluate <- function(...) stop("untrusted evaluator was executed")
+  rebuilt <- ledgr::ledgr_business_objective(dd)
+  expect_false(ledgr:::ledgr_objective_step_evaluate(rebuilt$criteria[[1L]], -0.3)$passed)
+})
+
+test_that("summary thresholds use signed drawdown and trajectory uses log units per observation", {
+  dd <- ledgr::ledgr_objective_max_drawdown(0.2)
+  pass <- ledgr:::ledgr_objective_step_evaluate(dd, -0.2)
+  expect_identical(pass$value, 0.2)
+  expect_true(pass$passed)
+  expect_false(ledgr:::ledgr_objective_step_evaluate(dd, -0.21)$passed)
+  trades <- ledgr::ledgr_objective_min_trades(2)
+  expect_true(ledgr:::ledgr_objective_step_evaluate(trades, 2)$passed)
+  expect_false(ledgr:::ledgr_objective_step_evaluate(trades, 1)$passed)
+  trend <- ledgr::ledgr_objective_positive_trajectory(0.01)
+  rising <- ledgr:::ledgr_objective_step_evaluate(trend, exp(c(0, 0.02, 0.04, 0.06)))
+  # exp/log round trips and the fitted floating slope allow 1e-12.
+  expect_equal(rising$value, 0.02, tolerance = 1e-12)
+  expect_true(rising$passed)
+  expect_false(ledgr:::ledgr_objective_step_evaluate(trend, exp(c(0, -0.02, -0.04)))$passed)
+  expect_error(ledgr:::ledgr_objective_step_evaluate(dd, NULL), class = "ledgr_objective_missing_evidence")
+  expect_error(ledgr:::ledgr_objective_step_evaluate(dd, NA_real_), class = "ledgr_objective_non_finite_evidence")
+  expect_error(ledgr:::ledgr_objective_step_evaluate(trend, c(100, 0, 101)), class = "ledgr_objective_non_finite_evidence")
+})
+
+test_that("trade criteria use duration bins absolute P&L and ordered streaks with breakeven resets", {
+  start <- as.POSIXct("2020-01-01", tz = "UTC")
+  trades <- data.frame(candidate_id = "a", trade_seq = c(4L, 1L, 3L, 2L),
+    close_ts_utc = start + c(7, 1, 5, 3) * 86400, realized_pnl = c(-4, 1, 2, 1),
+    win_loss = c("LOSS", "WIN", "BREAKEVEN", "WIN"))
+  evidence <- list(trades = trades, scoring_range = list(start = start, end = start + 8 * 86400))
+  bins <- ledgr:::ledgr_objective_step_evaluate(ledgr::ledgr_objective_even_trades(0.3), evidence)
+  expect_identical(bins$value, 0.25)
+  expect_true(bins$passed)
+  profit <- ledgr:::ledgr_objective_step_evaluate(ledgr::ledgr_objective_even_profit(0.4), evidence)
+  expect_identical(profit$value, 0.5)
+  expect_false(profit$passed)
+  streak <- ledgr:::ledgr_objective_step_evaluate(ledgr::ledgr_objective_stable_runs(2), evidence)
+  expect_identical(streak$value, 2)
+  expect_true(streak$passed)
+  evidence$trades$win_loss[] <- "BREAKEVEN"
+  expect_identical(ledgr:::ledgr_objective_step_evaluate(ledgr::ledgr_objective_stable_runs(1), evidence)$value, 0)
+  evidence$trades$realized_pnl[] <- 0
+  expect_error(ledgr:::ledgr_objective_step_evaluate(ledgr::ledgr_objective_even_profit(), evidence),
+    class = "ledgr_objective_non_finite_evidence")
+  evidence$trades$win_loss[[1L]] <- "UNKNOWN"
+  expect_error(ledgr:::ledgr_objective_step_evaluate(ledgr::ledgr_objective_stable_runs(), evidence),
+    class = "ledgr_objective_invalid_evidence")
+})
+
+test_that("strict lattice evidence exposes boundary availability and distinguishes a plateau from a spike", {
+  grid <- data.frame(candidate_id = paste0("p", 1:9), x = rep(1:3, 3), y = rep(1:3, each = 3))
+  # All twelve adjacent edge differences are 1, so their median is 1.
+  plateau <- ledgr:::ledgr_stable_region_detect(grid, c(8, 9, 8, 9, 10, 9, 8, 9, 8), c("x", "y"), min_neighbors = 4)
+  expect_identical(plateau$summary$good_neighbors[[5L]], 4L)
+  expect_identical(plateau$summary$available_neighbors[[1L]], 2L)
+  expect_identical(plateau$summary$tau[[5L]], 1)
+  expect_true(plateau$summary$eligible[[5L]])
+  expect_false(plateau$summary$eligible[[1L]])
+  spike <- ledgr:::ledgr_stable_region_detect(grid, c(0, 0, 0, 0, 10, 0, 0, 0, 0), c("x", "y"), min_neighbors = 1)
+  expect_identical(spike$summary$tau[[5L]], 0)
+  expect_identical(spike$summary$good_neighbors[[5L]], 0L)
+  expect_false(spike$summary$eligible[[5L]])
+  expect_error(ledgr:::ledgr_stable_region_detect(grid[-1L, ], 1:8, c("x", "y")),
+    class = "ledgr_stable_region_incomplete_grid")
+  repeated <- rbind(grid, transform(grid[1L, ], candidate_id = "duplicate"))
+  expect_error(ledgr:::ledgr_stable_region_detect(repeated, 1:10, c("x", "y")),
+    class = "ledgr_stable_region_duplicate_tuple")
+  unordered <- grid
+  unordered$x <- factor(unordered$x)
+  expect_error(ledgr:::ledgr_stable_region_detect(unordered, 1:9, c("x", "y")), class = "ledgr_stable_region_unordered_axis")
+  unordered$x <- as.character(unordered$x)
+  expect_error(ledgr:::ledgr_stable_region_detect(unordered, 1:9, c("x", "y")), class = "ledgr_stable_region_unsupported_axis")
+  grid$x <- 1
+  expect_error(ledgr:::ledgr_stable_region_detect(grid, 1:9, c("x", "y")), class = "ledgr_stable_region_collapsed_axis")
+})
+
+test_that("ordered logical and date lattice axes retain adjacency rather than numeric distance", {
+  for (axis in list(c(FALSE, TRUE), as.Date(c("2020-01-01", "2020-02-01")),
+                    as.POSIXct(c("2020-01-01", "2020-02-01"), tz = "UTC"), ordered(c("low", "high")))) {
+    grid <- data.frame(candidate_id = paste0("p", 1:4), x = rep(axis, each = 2), y = rep(c(10, 100), 2))
+    result <- ledgr:::ledgr_stable_region_detect(grid, c(1, 1, 1, 1), c("x", "y"), min_neighbors = 2)
+    expect_identical(result$summary$available_neighbors, rep(2L, 4))
+    expect_identical(result$summary$eligible, rep(TRUE, 4))
+  }
+})
+
+test_that("diagnostic thresholds snapshot admissible values preserve infinity and refuse tampering", {
+  panel <- ledgr::ledgr_return_panel(cbind(gain = rep(c(0.01, 0.02, 0.03, 0.04), 2),
+    loss = rep(c(-0.02, -0.01, -0.04, -0.03), 2)))
+  diagnostic <- ledgr::ledgr_min_track_record(panel)
+  step <- ledgr::ledgr_objective_diagnostic_threshold(diagnostic, "min_track_record_length", 20)
+  value <- ledgr:::ledgr_objective_step_evaluate(step, candidate_id = "loss")
+  expect_identical(value$value, Inf)
+  expect_false(value$passed)
+  expect_identical(step$params$comparison, "at_most")
+  expect_identical(step$evidence_snapshot$source_metadata$panel_hash, panel$panel_hash)
+  hash <- step$params$source_hash
+  diagnostic$summary$min_track_record_length[] <- 0
+  expect_identical(ledgr:::ledgr_objective_step_evaluate(step, candidate_id = "loss")$value, Inf)
+  expect_identical(step$params$source_hash, hash)
+  changed <- ledgr::ledgr_objective_diagnostic_threshold(ledgr::ledgr_min_track_record(panel), "min_track_record_length", 21)
+  expect_false(identical(step$criterion_hash, changed$criterion_hash))
+  for (missing in c(NA_real_, NaN)) {
+    diagnostic$summary$min_track_record_length[[2L]] <- missing
+    invalid <- ledgr::ledgr_objective_diagnostic_threshold(diagnostic, "min_track_record_length", 20)
+    expect_error(ledgr:::ledgr_objective_step_evaluate(invalid, candidate_id = "loss"),
+      class = "ledgr_objective_non_finite_evidence")
+  }
+  expect_error(ledgr::ledgr_objective_diagnostic_threshold(diagnostic, "unknown", 20), class = "ledgr_invalid_diagnostic_threshold")
+  expect_error(ledgr::ledgr_objective_diagnostic_threshold(ledgr::ledgr_pbo(panel, S = 4), "pbo", 0.5),
+    class = "ledgr_invalid_diagnostic_threshold")
+  status <- ledgr::ledgr_objective_diagnostic_threshold(ledgr::ledgr_min_track_record(panel),
+    "status", "observed_not_above_reference")
+  expect_true(ledgr:::ledgr_objective_step_evaluate(status, candidate_id = "loss")$passed)
+  expect_false(ledgr:::ledgr_objective_step_evaluate(status, candidate_id = "gain")$passed)
+  dsr <- ledgr::ledgr_dsr(panel, effective_trials = 2)
+  probability <- ledgr::ledgr_objective_diagnostic_threshold(dsr, "dsr_probability", 0)
+  expect_identical(probability$params$comparison, "at_least")
+  expect_true(ledgr:::ledgr_objective_step_evaluate(probability, candidate_id = "gain")$passed)
+  expect_error(ledgr::ledgr_objective_diagnostic_threshold(dsr, "p_value", 0.05), class = "ledgr_invalid_diagnostic_threshold")
+  changed_panel <- ledgr::ledgr_return_panel(panel$matrix + 0.0001)
+  other <- ledgr::ledgr_objective_diagnostic_threshold(ledgr::ledgr_dsr(changed_panel, effective_trials = 2),
+    "dsr_probability", 0)
+  expect_false(identical(probability$params$source_hash, other$params$source_hash))
+  expect_false(identical(probability$criterion_hash, other$criterion_hash))
+  step$evidence_snapshot$records[[1L]]$value$value <- 0
+  expect_error(ledgr:::ledgr_objective_step_evaluate(step, candidate_id = "gain"), class = "ledgr_diagnostic_source_hash_mismatch")
+})
+
+test_that("business filters expose every criterion failure and are refused as selection inputs", {
+  snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(A = c(10, 10, 12, 12, 11))))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  strategy <- function(ctx, params) {
+    if (ctx$ts_utc == "2020-01-01T00:00:00Z") c(A = params$qty) else c(A = 0)
+  }
+  exp <- ledgr::ledgr_experiment(snapshot, strategy, opening = ledgr::ledgr_opening(cash = 1000),
+    cost_model = ledgr::ledgr_cost_zero())
+  sweep <- ledgr::ledgr_sweep(exp, ledgr::ledgr_grid_named(flat = list(strategy = list(qty = 0)),
+    traded = list(strategy = list(qty = 1))), retain = ledgr::ledgr_sweep_retention("completed", trades = "closed"))
+  before <- sweep
+  objective <- ledgr::ledgr_business_objective(ledgr::ledgr_objective_min_trades(1), ledgr::ledgr_objective_max_drawdown(0.2))
+  filter <- ledgr::ledgr_sweep_filter(sweep, objective)
+  table <- tibble::as_tibble(filter)
+  expect_identical(table$candidate_id, c("flat", "flat", "traded", "traded"))
+  expect_identical(table$criterion_id, rep(c("min_trades", "max_drawdown"), 2))
+  expect_identical(table$eligible, c(FALSE, FALSE, TRUE, TRUE))
+  expect_identical(table$observed_value, c(0, 0, 1, 0))
+  expect_true(all(c("criterion_params", "details", "evidence_source", "reason") %in% names(table)))
+  expect_false(any(c("rank", "selected_candidate", "chosen_candidate") %in% names(table)))
+  expect_identical(sweep, before)
+  expect_identical(filter$metadata$business_objective_hash, objective$business_objective_hash)
+  expect_error(ledgr::ledgr_candidate(filter), class = "ledgr_sweep_filter_not_candidate")
+  expect_error(ledgr::ledgr_promote(exp, filter), class = "ledgr_sweep_filter_promotion_forbidden")
+  expect_error(ledgr:::ledgr_selection_rule_select(ledgr::ledgr_rule_argmax("total_return"), filter),
+    class = "ledgr_sweep_filter_walk_forward_forbidden")
+  missing <- ledgr::ledgr_business_objective(ledgr::ledgr_objective_even_profit())
+  unretained <- sweep
+  attr(unretained, "sweep_retention") <- ledgr::ledgr_sweep_retention("completed")
+  attr(unretained, "sweep_trades") <- NULL
+  expect_error(ledgr::ledgr_sweep_filter(unretained, missing), class = "ledgr_sweep_trades_unretained")
+  returns <- ledgr::ledgr_sweep_returns_panel(sweep)
+  altered <- ledgr::ledgr_return_panel(cbind(flat = c(0.01, -0.02, 0.03, -0.01),
+    traded = c(-0.01, 0.02, -0.01, 0.03)), ts = returns$ts_utc)
+  diagnostic <- ledgr::ledgr_min_track_record(altered)
+  mismatch <- ledgr::ledgr_business_objective(ledgr::ledgr_objective_diagnostic_threshold(
+    diagnostic, "min_track_record_length", 20))
+  expect_error(ledgr::ledgr_sweep_filter(sweep, mismatch), class = "ledgr_sweep_filter_diagnostic_source_mismatch")
+})
