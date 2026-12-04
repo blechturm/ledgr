@@ -1,4 +1,5 @@
-# contracts.md#contract-execution-identity
+# contracts.md#contract-execution-identity, and the stored built-in rebuild of
+# contracts.md#contract-context-strict-features
 # Reference: identity equality/sensitivity through real configurations and
 # observable feature-driven fills. No closure-source hash literals.
 
@@ -185,4 +186,101 @@ test_that("scheduled candidates retain distinct authored and resolved schedule i
   expect_identical(first$schedule_hash, second$schedule_hash)
   expect_false(identical(first$resolved_schedule_hash, second$resolved_schedule_hash))
   expect_match(first$schedule_hash, "^[0-9a-f]{64}$")
+})
+
+# Routed by LDG-3305 and LDG-3307 (LTB-1704): alias identity must not depend
+# on the order in which the same aliases are declared.
+test_that("the same two aliases declared in opposite orders give equal alias and config identity", {
+  snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = c(10, 10, 12))),
+    db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  declared <- list(
+    slow_first = ledgr::ledgr_feature_map(slow = ledgr::ledgr_ind_ema(3), fast = ledgr::ledgr_ind_sma(2)),
+    fast_first = ledgr::ledgr_feature_map(fast = ledgr::ledgr_ind_sma(2), slow = ledgr::ledgr_ind_ema(3)))
+  configs <- lapply(names(declared), function(id) {
+    run <- ledgr::ledgr_run(ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$flat(),
+      features = declared[[id]], opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero()),
+      run_id = id)
+    on.exit(close(run), add = TRUE)
+    run$config
+  })
+  # The declaration order survives as a diagnostic only.
+  expect_identical(configs[[1]]$alias_map_order, c("slow", "fast"))
+  expect_identical(configs[[2]]$alias_map_order, c("fast", "slow"))
+  expect_match(configs[[1]]$alias_map_hash, "^[0-9a-f]{64}$")
+  expect_identical(configs[[1]]$alias_map_hash, configs[[2]]$alias_map_hash)
+  expect_identical(configs[[1]]$features$feature_set_hash, configs[[2]]$features$feature_set_hash)
+  expect_identical(ledgr:::config_hash(configs[[1]]), ledgr:::config_hash(configs[[2]]))
+})
+
+# Routed by LDG-3305 (LTB-0264): the history identity binds the causal-history
+# rule versions; a config written under another rule is refused, not migrated.
+test_that("a config whose history axis, cutoff or treatment rule version differs is refused", {
+  snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = c(10, 10, 12))),
+    db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  run <- ledgr::ledgr_run(ledgr::ledgr_experiment(snapshot, function(ctx, params) c(AAA = 1),
+    opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero()), run_id = "history")
+  on.exit(close(run), add = TRUE)
+  config <- run$config
+  close(run)
+  expect_identical(config$history[c("axis_rule_version", "cutoff_rule_version", "treatment_rule_version")],
+    list(axis_rule_version = 1L, cutoff_rule_version = 1L, treatment_rule_version = 1L))
+  expect_silent(ledgr:::validate_ledgr_config(config))
+  for (field in c("axis_rule_version", "cutoff_rule_version", "treatment_rule_version")) {
+    changed <- config
+    changed$history[[field]] <- 2L
+    expect_false(identical(ledgr:::config_hash(changed), ledgr:::config_hash(config)), label = field)
+    e <- expect_error(ledgr:::validate_ledgr_config(changed), class = "ledgr_history_identity_mismatch")
+    expect_s3_class(e, "ledgr_invalid_config")
+  }
+  # The same refusal reaches a stored config through the durable reopen.
+  DBI::dbExecute(ledgr:::get_connection(snapshot), paste("UPDATE runs SET config_json =",
+    "replace(config_json, '\"cutoff_rule_version\":1', '\"cutoff_rule_version\":2') WHERE run_id = 'history'"))
+  e <- expect_error(ledgr::ledgr_run_open(snapshot, "history"), class = "ledgr_invalid_run")
+  expect_s3_class(e$parent, "ledgr_history_identity_mismatch")
+})
+
+# Routed by LDG-3307 (LTB-1721): a stored config carries no indicator objects,
+# so a built-in ID rebuilds from the package constructor with its stored
+# fingerprint and declarations, on both clocks.
+test_that("a stored built-in feature rebuilds as the built-in with its stored fingerprint, declarations and width", {
+  for (clock in c("bar_native", "declared_sessions")) {
+    snapshot <- if (clock == "bar_native") {
+      ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = 100 + 1:5)), db_path = tempfile(fileext = ".duckdb"))
+    } else {
+      print_session_snapshot(list(AAA = 100 + 1:5))
+    }
+    on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+    run <- ledgr::ledgr_run(ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$flat(),
+      features = list(ledgr::ledgr_ind_sma(3)), opening = ledgr::ledgr_opening(1000),
+      cost_model = ledgr::ledgr_cost_zero()), run_id = clock)
+    close(run)
+    json <- DBI::dbGetQuery(ledgr:::get_connection(snapshot), "SELECT config_json FROM runs WHERE run_id = ?",
+      params = list(clock))$config_json
+    stored <- ledgr:::ledgr_json_read_config(json)
+    expect_null(attr(stored, "ledgr_feature_indicators"), label = clock)
+    rebuilt <- ledgr:::ledgr_feature_defs_from_config(stored)
+    expect_length(rebuilt, 1L)
+    def <- rebuilt[[1]]
+    expect_identical(def$id, "sma_3")
+    expect_match(stored$features$defs[[1]]$fingerprint, "^[0-9a-f]{64}$")
+    expect_identical(def$fingerprint, stored$features$defs[[1]]$fingerprint)
+    expect_identical(def[c("params", "requires_bars", "stable_after", "source")],
+      list(params = list(n = 3L), requires_bars = 3L, stable_after = 3L, source = "ledgr"))
+    expect_identical(def[c("gap_contract", "history_class", "required_fields", "input_carry", "tolerance")],
+      list(gap_contract = "strict_window", history_class = "bounded", required_fields = "close",
+        input_carry = "eligible", tolerance = 0))
+    expect_identical(ledgr:::ledgr_history_feature_width(def), 3L)
+    expect_identical(ledgr:::ledgr_feature_certify(def)$certification, "builtin")
+    # The rebuilt function is the SMA: closes 101, 102 and 103 average 102.
+    expect_identical(def$fn(data.frame(close = c(101, 102, 103))), 102)
+    # Stored non-default declarations are applied over the built-in's own.
+    stored$features$defs[[1]]$required_fields <- c("open", "close")
+    stored$features$defs[[1]]$tolerance <- 1e-9
+    overlaid <- ledgr:::ledgr_feature_defs_from_config(stored)[[1]]
+    expect_identical(overlaid[c("required_fields", "tolerance", "fingerprint")],
+      list(required_fields = c("open", "close"), tolerance = 1e-9, fingerprint = def$fingerprint))
+    ledgr::ledgr_snapshot_close(snapshot)
+  }
 })

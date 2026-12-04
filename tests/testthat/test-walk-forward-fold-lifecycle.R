@@ -240,3 +240,42 @@ test_that("continuous carry settles a previously bound dividend once in the next
   # Knowledge delays acceptance to day 8, when the cash becomes postable.
   expect_identical(posting$ts_utc, as.POSIXct("2020-01-08 16:00:00", tz = "UTC"))
 })
+
+# Routed by LDG-3307 (LTB-1161, contracts.md#contract-context-pulse-data):
+# carried windows keep the entry and exit anchors of earlier windows.
+test_that("carried test windows continue entry and exit anchors and bar ages from earlier windows", {
+  # AAA opens and closes at 10 + k on day k. Targets 1, 0 and 1 on days 4 to
+  # 6 fill at the next opens: buy at 15, sell at 16, buy at 17 on day 7, the
+  # last pulse of the first test window (days 4-7; then 8-10 and 11-13).
+  snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = 10 + 1:13)), db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  seen <- new.env()
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
+    seen[[paste(ctx$run_id, ctx$ts_utc)]] <- c(entry_at = as.numeric(ctx$entry_at[["AAA"]]),
+      exit_at = as.numeric(ctx$exit_at[["AAA"]]), since_entry = ctx$bars_since_entry[["AAA"]],
+      since_exit = ctx$bars_since_exit[["AAA"]], entry_price = ctx$entry_price[["AAA"]])
+    target <- ctx$hold()
+    day <- substr(ctx$ts_utc, 1L, 10L)
+    if (day %in% c("2020-01-04", "2020-01-06")) target[["AAA"]] <- 1
+    if (day == "2020-01-05") target[["AAA"]] <- 0
+    target
+  }, opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero())
+  day <- function(k) as.POSIXct("2020-01-01", tz = "UTC") + 86400 * (k - 1)
+  folds <- ledgr:::ledgr_fold_list(list(ledgr::ledgr_fold(day(1), day(3), day(4), day(7), fold_seq = 1L),
+    ledgr::ledgr_fold(day(4), day(7), day(8), day(10), fold_seq = 2L),
+    ledgr::ledgr_fold(day(8), day(10), day(11), day(13), fold_seq = 3L)), constructor = list(type_id = "explicit"))
+  wf <- ledgr::ledgr_walk_forward(exp, data.frame(row.names = 1), folds, ledgr::ledgr_rule_argmax("annualized_return"))
+  on.exit(lapply(wf$test_runs, close), add = TRUE)
+  expect_identical(wf$folds$selection_source, rep("train", 3L))
+  expect_identical(ledgr::ledgr_results(wf$test_runs[[1]], "fills")$price, c(15, 16, 17))
+  facts <- function(window, k) unname(seen[[paste(wf$test_runs[[window]]$run_id, format(day(k), "%Y-%m-%dT%H:%M:%SZ"))]])
+  # Entry anchor day 7 at 17 and exit anchor day 6, aged in bars since.
+  expect_identical(facts(1, 7), c(as.numeric(day(7)), as.numeric(day(6)), 0, 1, 17))
+  expect_identical(facts(2, 8), c(as.numeric(day(7)), as.numeric(day(6)), 1, 2, 17))
+  expect_identical(facts(3, 11), c(as.numeric(day(7)), as.numeric(day(6)), 4, 5, 17))
+  expect_identical(facts(3, 13), c(as.numeric(day(7)), as.numeric(day(6)), 6, 7, 17))
+  expect_identical(nrow(ledgr::ledgr_results(wf$test_runs[[3]], "fills")), 0L)
+  # 1000 - 15 + 16 - 17 = 984 cash carries; one share marks at 21 to 23.
+  expect_identical(wf$test_runs[[3]]$config$opening$cash, 984)
+  expect_identical(ledgr::ledgr_results(wf$test_runs[[3]], "equity")$equity, c(1005, 1006, 1007))
+})

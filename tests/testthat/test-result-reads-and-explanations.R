@@ -1,4 +1,6 @@
-# contracts.md#contract-result-read-surfaces
+# contracts.md#contract-result-read-surfaces, with the durable-result-only and
+# snapshot-dependent reopen classes of
+# contracts.md#contract-snapshot-identity-and-verification
 # Hand-sized runs, logical diagnostics and stored evidence, no source probes.
 
 test_that("result wrappers expose all seven raw tables with UTC times and reject unknown tables", {
@@ -103,6 +105,102 @@ test_that("a DONE run reopens and reads durable results with an unsupported snap
   expect_s3_class(reopened, "ledgr_backtest")
   expect_identical(tibble::as_tibble(reopened, what = "equity"), equity)
   expect_identical(ledgr::ledgr_run_fills(reopened), fills)
+})
+
+# Routed by LDG-3305 (the INCOMPLETE reader dropped from LTB-0250): unlike the
+# DONE read above, reopening an INCOMPLETE run reads snapshot sessions to
+# validate its completion, so an unsupported hash-rule marker refuses.
+test_that("an INCOMPLETE run refuses to reopen over an unsupported snapshot hash-rule marker", {
+  snapshot <- print_session_snapshot(list(AAA = c(10, 11, NA_real_, 13), CLOCK = rep(1, 4)))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(),
+    opening = ledgr::ledgr_opening(1000, positions = c(AAA = 1), cost_basis = c(AAA = 10)),
+    cost_model = ledgr::ledgr_cost_zero(), valuation_policy = ledgr::ledgr_valuation_stale(0, exhausted = "refuse"))
+  close(ledgr::ledgr_run(exp, run_id = "incomplete"))
+  expect_identical(ledgr::ledgr_run_info(snapshot, "incomplete")$status, "INCOMPLETE")
+  # Under the current marker the same run reopens.
+  close(ledgr::ledgr_run_open(snapshot, "incomplete"))
+  DBI::dbExecute(ledgr:::get_connection(snapshot), "UPDATE snapshots SET hash_rule_version = 99")
+  ledgr:::ledgr_snapshot_verified_reset()
+  expect_identical(refusal_of(ledgr::ledgr_run_open(snapshot, "incomplete")),
+    refusal_record("snapshot-validation", "marker_unknown"))
+})
+
+# Routed by LDG-3305 (LTB-0564): a run written to its own store over a
+# separate snapshot store. The archived once-per-handle call counters are
+# rejected as statement probes; the reads and the refusals are kept.
+test_that("a run in its own store reads over a separate snapshot store and refuses later damage to either store", {
+  snapshot_path <- tempfile(fileext = ".duckdb")
+  run_path <- tempfile(fileext = ".duckdb")
+  snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = c(10, 11, 12))), db_path = snapshot_path,
+    snapshot_id = "split")
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) c(AAA = 1),
+    opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero())
+  same_store <- ledgr::ledgr_run(exp, run_id = "same-store")
+  on.exit(close(same_store), add = TRUE)
+  config <- same_store$config
+  close(same_store)
+  substrate <- ledgr:::ledgr_history_substrate_for_experiment(exp)
+  # The snapshot store is released so that the run store can attach it.
+  ledgr::ledgr_snapshot_close(snapshot)
+  config$db_path <- run_path
+  expect_identical(config$data$snapshot_db_path, snapshot_path)
+  ledgr:::ledgr_run_config(config, run_id = "split-run", history_substrate = substrate)
+  bt <- ledgr:::new_ledgr_backtest("split-run", run_path, config)
+  on.exit(close(bt), add = TRUE)
+  # Day 1's target of one share fills at day 2's open of 11 and marks at 12.
+  expect_identical(ledgr::ledgr_results(bt, "equity")$equity, c(1000, 1000, 1001))
+  fills <- ledgr::ledgr_results(bt, "fills")
+  expect_identical(c(fills$qty, fills$price), c(1, 11))
+  diagnostics <- ledgr::ledgr_results(bt, "diagnostics")
+  expect_identical(diagnostics$price[diagnostics$stage == "decision"], c(10, 11, 12))
+  expect_identical(store_rows(run_path, "SELECT COUNT(*) AS n FROM snapshots")$n, 0)
+  expect_identical(store_rows(snapshot_path, "SELECT run_id FROM runs")$run_id, "same-store")
+  damage <- function(path, sql) {
+    con <- DBI::dbConnect(duckdb::duckdb(), dbdir = path)
+    on.exit(DBI::dbDisconnect(con, shutdown = TRUE), add = TRUE)
+    DBI::dbExecute(con, sql)
+  }
+  first_close <- "UPDATE snapshot_bars SET close = close %s 1 WHERE ts_utc = (SELECT MIN(ts_utc) FROM snapshot_bars)"
+  damage(snapshot_path, sprintf(first_close, "+"))
+  expect_error(ledgr::ledgr_results(bt, "diagnostics"), class = "ledgr_diagnostic_corrupt")
+  damage(snapshot_path, sprintf(first_close, "-"))
+  expect_identical(ledgr::ledgr_results(bt, "diagnostics"), diagnostics)
+  damage(run_path, paste("UPDATE run_diagnostic_implicit SET decision_price = decision_price + 1",
+    "WHERE decision_seq = (SELECT MIN(decision_seq) FROM run_diagnostic_implicit)"))
+  expect_error(ledgr::ledgr_results(bt, "diagnostics"), class = "ledgr_diagnostic_corrupt")
+})
+
+# Routed by LDG-3309 (archived persistence-durability.R warmup-summary cases):
+# warmup diagnostics are matched per instrument and inspection writes nothing.
+test_that("summary reports each instrument's unreachable warmup and changes no result, metric or stored row", {
+  # AAA prints on the last 10 of 25 declared sessions, BBB on all 25. SMA(20)
+  # needs 20 bars: AAA never reaches it, BBB does; both reach SMA(5).
+  snapshot <- print_session_snapshot(list(AAA = c(rep(NA_real_, 15), 100 + 1:10), BBB = 200 + 1:25))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$flat(),
+    features = list(ledgr::ledgr_ind_sma(20), ledgr::ledgr_ind_sma(5)),
+    opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero())
+  bt <- ledgr::ledgr_run(exp, run_id = "warmup")
+  on.exit(close(bt), add = TRUE)
+  warmup <- ledgr:::ledgr_backtest_warmup_diagnostics(bt)
+  expect_identical(as.data.frame(warmup)[c("feature_id", "instrument_id", "required_bars", "available_bars")],
+    data.frame(feature_id = "sma_20", instrument_id = "AAA", required_bars = 20L, available_bars = 10L))
+  con <- ledgr:::get_connection(snapshot)
+  queries <- c("SELECT * FROM runs ORDER BY run_id", "SELECT * FROM ledger_events ORDER BY event_seq",
+    "SELECT * FROM equity_curve ORDER BY ts_utc", "SELECT * FROM run_diagnostics ORDER BY diagnostic_seq")
+  stored <- lapply(queries, function(sql) DBI::dbGetQuery(con, sql))
+  config <- bt$config
+  metrics <- ledgr::ledgr_compute_metrics(bt)
+  tables <- lapply(c("fills", "trades", "equity"), function(what) ledgr::ledgr_results(bt, what))
+  out <- capture.output(summary(bt))
+  expect_length(grep("sma_20.*AAA", out), 1L)
+  expect_length(grep("BBB|sma_5", out), 0L)
+  expect_identical(lapply(queries, function(sql) DBI::dbGetQuery(con, sql)), stored)
+  expect_identical(bt$config, config)
+  expect_identical(ledgr::ledgr_compute_metrics(bt), metrics)
+  expect_identical(lapply(c("fills", "trades", "equity"), function(what) ledgr::ledgr_results(bt, what)), tables)
 })
 
 test_that("selected display columns preserve order and summary leaves stored evidence untouched", {

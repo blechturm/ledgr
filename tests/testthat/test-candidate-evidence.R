@@ -107,3 +107,56 @@ test_that("seeded stochastic promotion uses the selected candidate's actual exec
   expect_identical(diagnostics$target_after_risk[diagnostics$stage == "decision"], draws)
   expect_identical(run$config$engine$seed, candidate$execution_seed)
 })
+
+# Routed by LDG-3307 (LTB-0946, contracts.md#contract-strategy-reproducibility):
+# a walk-forward candidate copies its results' pulse-seed marker, and
+# promotion refuses an old, missing or changed marker before any run.
+test_that("walk-forward candidates copy the pulse-seed marker and promotion refuses old, missing or changed markers", {
+  snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = as.numeric(10:18))),
+    db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) c(AAA = params$qty),
+    opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero())
+  folds <- ledgr::ledgr_folds_rolling("2020-01-01", "2020-01-09", train_window = "3 days", test_window = "3 days")
+  markers <- list(seed_contract = "ledgr_walk_forward_seed_v1", pulse_seed_contract = "ledgr_seed_v2")
+  for (seed in list(7L, NULL)) {
+    label <- if (is.null(seed)) "unseeded" else "seeded"
+    wf <- ledgr::ledgr_walk_forward(exp, ledgr::ledgr_strategy_grid(qty = c(1, 2)), folds,
+      ledgr::ledgr_rule_argmax("annualized_return"), seed = seed)
+    lapply(wf$test_runs, close)
+    expect_identical(attr(wf, "pulse_seed_contract"), "ledgr_seed_v2")
+    current <- ledgr::ledgr_candidate(wf, 1L)
+    expect_identical(current$provenance[names(markers)], markers, label = label)
+    expect_identical(current$sweep_meta$pulse_seed_contract, "ledgr_seed_v2")
+    expect_identical(is.na(current$execution_seed), is.null(seed))
+    expect_identical(ledgr::ledgr_candidate_reproduction_key(current)$seed[names(markers)], markers)
+    old_wf <- wf
+    attr(old_wf, "pulse_seed_contract") <- "ledgr_seed_v1"
+    old <- ledgr::ledgr_candidate(old_wf, 1L)
+    expect_identical(c(old$provenance$pulse_seed_contract, old$sweep_meta$pulse_seed_contract),
+      c("ledgr_seed_v1", "ledgr_seed_v1"))
+    missing_wf <- wf
+    attr(missing_wf, "pulse_seed_contract") <- NULL
+    missing <- ledgr::ledgr_candidate(missing_wf, 1L)
+    expect_false("pulse_seed_contract" %in% names(missing$provenance))
+    expect_null(missing$sweep_meta$pulse_seed_contract)
+    changed <- current
+    changed$provenance$seed_contract <- "ledgr_seed_v2"
+    before <- ledgr::ledgr_run_list(snapshot)$run_id
+    for (refused in list(old, missing, changed)) {
+      e <- expect_error(ledgr::ledgr_promote(exp, refused, run_id = paste0("refused-", label)),
+        class = "ledgr_seed_rule_mismatch")
+      expect_s3_class(e, "ledgr_invalid_args")
+    }
+    expect_identical(ledgr::ledgr_run_list(snapshot)$run_id, before)
+    promoted <- ledgr::ledgr_promote(exp, current, run_id = paste0("promoted-", label))
+    on.exit(close(promoted), add = TRUE)
+    expect_identical(ledgr::ledgr_promotion_context(promoted)$source_sweep[names(markers)], markers)
+    # qty 2 wins on the rising closes; two shares bought at 11 mark at 18.
+    expect_identical(tail(ledgr::ledgr_results(promoted, "equity")$equity, 1), 1014)
+    close(promoted)
+    reopened <- ledgr::ledgr_walk_forward_open(snapshot, wf$session_id)
+    expect_identical(attr(reopened, "pulse_seed_contract"), "ledgr_seed_v2")
+    expect_identical(ledgr::ledgr_candidate(reopened, 1L)$provenance[names(markers)], markers)
+  }
+})
