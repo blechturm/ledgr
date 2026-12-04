@@ -1,0 +1,84 @@
+# contracts.md#contract-availability-disclosure
+# References: literal family states, default flags and contracted print lines.
+
+test_that("plans disclose effective defaults and assumptions without invoking a strategy or writing a run", {
+  assumed <- availability_sessions(knowledge = "assume_effective")
+  snapshot <- availability_snapshot(sessions = assumed)
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) stop("plan invoked strategy"),
+    opening = ledgr::ledgr_opening(cash = 1234, positions = c(AAA = 2), cost_basis = c(AAA = 10)),
+    cost_model = ledgr::ledgr_cost_zero(), history_policy = ledgr::ledgr_history_policy(price_carry = 2L),
+    corporate_action_policy = ledgr::ledgr_corporate_actions(
+      held_terminal_position = c(bankruptcy = "write_off", default = "last_mark")))
+  plan <- ledgr::ledgr_experiment_plan(exp)
+  expect_identical(plan$checks$status, c("omitted", "assumption_backed", "omitted", "omitted"))
+  expect_identical(plan$checks$assumption_reasons[plan$checks$family == "sessions"], "knowledge_assume_effective")
+  a <- plan$assumptions
+  expect_identical(a$value[a$setting == "valuation.max_sessions"], "5")
+  expect_identical(a$default[a$setting == "valuation.max_sessions"], TRUE)
+  expect_identical(a$value[a$setting == "history.price_carry"], "2 sessions")
+  expect_identical(a$default[a$setting == "history.price_carry"], FALSE)
+  expect_identical(a$setting[startsWith(a$setting, "held_terminal_position.")],
+    c("held_terminal_position.bankruptcy", "held_terminal_position.default"))
+  expect_output(print(plan), "Valuation:", fixed = TRUE)
+  expect_output(print(exp), "History:", fixed = TRUE)
+  expect_output(print(exp), "cash=1234, positions=1", fixed = TRUE)
+  expect_output(print(exp), "Costs:       supplied; ledgr cost model: zero cost", fixed = TRUE)
+  expect_equal(nrow(ledgr::ledgr_run_list(snapshot)), 0L)
+})
+
+test_that("results disclose assumed session knowledge and mark defaults by value", {
+  snapshot <- availability_snapshot(sessions = availability_sessions(knowledge = "assume_effective"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(),
+    opening = ledgr::ledgr_opening(cash = 100), cost_model = ledgr::ledgr_cost_zero(),
+    valuation_policy = ledgr::ledgr_valuation_stale(5))
+  bt <- ledgr::ledgr_run(exp)
+  on.exit(close(bt), add = TRUE)
+  v <- ledgr::ledgr_valuation_summary(bt)
+  expect_identical(v$assumption_backed_families, "sessions")
+  expect_match(paste(v$assumption_reasons, collapse = " "), "knowledge_assume_effective", fixed = TRUE)
+  expect_true(v$max_sessions_default)
+  expect_true(all(v$history_policy$default))
+  expect_output(print(bt), "Point in time:", fixed = TRUE)
+  expect_output(print(bt), "valuation stale-mark horizon 5 sessions (default)", fixed = TRUE)
+  expect_output(print(bt), "History policy:", fixed = TRUE)
+  expect_output(summary(bt), "History Policy", fixed = TRUE)
+  expect_output(summary(bt), "Stale-mark horizon:", fixed = TRUE)
+})
+
+test_that("outer schedules disclose decision and skip counts while inner due queries leave callbacks on every pulse", {
+  snapshot <- availability_snapshot()
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  rule <- ledgr::ledgr_schedule_dates(as.Date(c("2020-01-02", "2020-01-04")))
+  outer <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$flat(), schedule = rule,
+    opening = ledgr::ledgr_opening(cash = 100), cost_model = ledgr::ledgr_cost_zero())
+  expect_output(print(outer), "Strategy schedule: explicit dates (2)", fixed = TRUE)
+  plan <- ledgr::ledgr_experiment_plan(outer)
+  expect_identical(plan$strategy_schedule, rule)
+  expect_output(print(plan), "Strategy schedule: explicit dates (2)", fixed = TRUE)
+  bt <- ledgr::ledgr_run(outer)
+  on.exit(close(bt), add = TRUE)
+  # Two declared dates are due, including the terminal callback.
+  expect_output(print(bt), "Decision pulses: 2; scheduled skips: 2", fixed = TRUE)
+  expect_output(print(bt), "Strategy schedule: explicit dates (2)", fixed = TRUE)
+  expect_output(summary(bt), "Decision pulses: 2; scheduled skips: 2", fixed = TRUE)
+  expect_output(summary(bt), "Strategy schedule: explicit dates (2)", fixed = TRUE)
+  expect_output(print(ledgr::ledgr_run_info(snapshot, bt$run_id)), "Strategy schedule:", fixed = TRUE)
+  inner <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
+    # Querying twice cannot consume a schedule event.
+    due <- ledgr::ledgr_schedule_due(ctx, params$rule)
+    again <- ledgr::ledgr_schedule_due(ctx, params$rule)
+    targets <- ctx$flat()
+    targets["AAA"] <- if (due && again) 1 else 0
+    targets
+  }, opening = ledgr::ledgr_opening(cash = 100), cost_model = ledgr::ledgr_cost_zero())
+  gated <- ledgr::ledgr_run(inner, params = list(rule = rule))
+  on.exit(close(gated), add = TRUE)
+  decisions <- ledgr::ledgr_results(gated, "diagnostics")
+  decisions <- decisions[decisions$stage == "decision", ]
+  expect_equal(decisions$target, c(0, 1, 0, 1), tolerance = 0)
+  printed <- utils::capture.output(print(gated))
+  expect_false(any(grepl("Strategy schedule:|Decision pulses:", printed)))
+  expect_error(ledgr::ledgr_schedule_due(list(), rule), "strategy context", class = "ledgr_invalid_strategy_schedule")
+})

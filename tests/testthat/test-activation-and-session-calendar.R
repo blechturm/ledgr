@@ -1,0 +1,113 @@
+# contracts.md#contract-availability-activation-and-calendar
+# References: literal venue opens/closes and constructor defaults.
+
+test_that("fact-free experiments keep their bar-native clock and facts default valuation to five-session freeze", {
+  bare <- availability_snapshot(sessions = NULL)
+  active <- availability_snapshot()
+  on.exit(ledgr::ledgr_snapshot_close(bare), add = TRUE)
+  on.exit(ledgr::ledgr_snapshot_close(active), add = TRUE)
+  hold <- function(ctx, params) ctx$hold()
+  plain <- ledgr::ledgr_experiment(bare, hold, opening = ledgr::ledgr_opening(cash = 100),
+    cost_model = ledgr::ledgr_cost_zero())
+  expect_null(plain$availability)
+  expect_null(plain$valuation_policy)
+  expect_output(print(ledgr::ledgr_experiment_plan(plain)), "Execution clock: bar_native", fixed = TRUE)
+  implicit <- ledgr::ledgr_experiment(active, hold, opening = ledgr::ledgr_opening(cash = 100),
+    cost_model = ledgr::ledgr_cost_zero())
+  explicit <- ledgr::ledgr_experiment(active, hold, opening = ledgr::ledgr_opening(cash = 100),
+    cost_model = ledgr::ledgr_cost_zero(), valuation_policy = ledgr::ledgr_valuation_stale(5, exhausted = "freeze"))
+  expect_identical(implicit$valuation_policy$max_sessions, 5L)
+  expect_identical(implicit$valuation_policy$exhausted, "freeze")
+  a <- ledgr::ledgr_run(implicit, run_id = "implicit")
+  on.exit(close(a), add = TRUE)
+  b <- ledgr::ledgr_run(explicit, run_id = "explicit")
+  on.exit(close(b), add = TRUE)
+  expect_identical(ledgr:::config_hash(a$config), ledgr:::config_hash(b$config))
+  expect_identical(ledgr::ledgr_valuation_summary(a)$max_sessions_default, TRUE)
+  expect_error(ledgr::ledgr_valuation_stale(-1), class = "ledgr_invalid_valuation_policy")
+})
+
+test_that("availability requires declared sessions and membership rules must name a declared universe", {
+  status <- ledgr::ledgr_facts_trading_status(data.frame(instrument_id = "AAA", status = "active", source = "venue",
+    effective_from = as.POSIXct("2020-01-01", tz = "UTC"), knowledge_time = as.POSIXct("2019-12-31", tz = "UTC")))
+  no_clock <- availability_snapshot(sessions = NULL, families = list(status))
+  clock <- availability_snapshot()
+  on.exit(ledgr::ledgr_snapshot_close(no_clock), add = TRUE)
+  on.exit(ledgr::ledgr_snapshot_close(clock), add = TRUE)
+  expect_error(ledgr::ledgr_experiment(no_clock, function(ctx, params) ctx$hold(),
+    opening = ledgr::ledgr_opening(cash = 100), cost_model = ledgr::ledgr_cost_zero()),
+    class = "ledgr_availability_sessions_required")
+  expect_error(ledgr::ledgr_experiment(clock, function(ctx, params) ctx$hold(),
+    universe = ledgr::ledgr_universe_members("missing"), opening = ledgr::ledgr_opening(cash = 100),
+    cost_model = ledgr::ledgr_cost_zero()), class = "ledgr_membership_universe_not_found")
+})
+
+# Regression LTB-1916: ISO parsing once truncated the end to midnight.
+test_that("ISO window bounds preserve time of day and include the final session close", {
+  calendar <- ledgr:::ledgr_availability_calendar(list(sessions = availability_sessions()$rows),
+    "2020-01-01T16:00:00Z", "2020-01-04T16:00:00Z")
+  expect_identical(calendar$pulses, as.POSIXct("2020-01-01 16:00:00", tz = "UTC") + 86400 * 0:3)
+  expect_identical(calendar$execution_opportunities_posix,
+    as.POSIXct("2020-01-02 09:30:00", tz = "UTC") + 86400 * 0:2)
+  trimmed <- ledgr:::ledgr_availability_calendar(list(sessions = availability_sessions()$rows),
+    "2020-01-01T17:00:00Z", "2020-01-04T16:00:00Z")
+  expect_identical(trimmed$pulses, as.POSIXct("2020-01-02 16:00:00", tz = "UTC") + 86400 * 0:2)
+})
+
+test_that("Date starts and ends resolve to venue session instants while POSIXct stays exact", {
+  sessions <- availability_sessions(timezone = "America/New_York")
+  bars <- constant_bars(list(AAA = rep(10, 4)))
+  bars$ts_utc <- as.Date(bars$ts_utc)
+  snapshot <- ledgr::ledgr_snapshot_from_df(bars, facts = ledgr::ledgr_facts(sessions),
+    price_basis = "split_adjusted", db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(),
+    opening = ledgr::ledgr_opening(date = as.Date("2020-01-01"), cash = 100),
+    cost_model = ledgr::ledgr_cost_zero())
+  window <- ledgr:::ledgr_experiment_window(exp, as.Date("2020-01-02"), as.Date("2020-01-04"))
+  expect_identical(window$scoring_start_utc, as.POSIXct("2020-01-02 14:30:00", tz = "UTC"))
+  expect_identical(window$scoring_end_utc, as.POSIXct("2020-01-04 21:00:00", tz = "UTC"))
+  bt <- ledgr:::ledgr_run_window(exp, window = window)
+  on.exit(close(bt), add = TRUE)
+  expect_identical(ledgr::ledgr_results(bt, "equity")$ts_utc,
+    as.POSIXct("2020-01-02 21:00:00", tz = "UTC") + 86400 * 0:2)
+  ledger <- ledgr::ledgr_results(bt, "ledger")
+  expect_equal(nrow(ledger), 0L)
+})
+
+test_that("a declared calendar cannot silently drop a sealed endpoint", {
+  snapshot <- availability_snapshot(sessions = availability_sessions(3))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(),
+    opening = ledgr::ledgr_opening(cash = 100), cost_model = ledgr::ledgr_cost_zero())
+  expect_error(ledgr::ledgr_run(exp), class = "ledgr_sessions_incomplete")
+  expect_error(ledgr::ledgr_sweep(exp, data.frame(qty = 1)), class = "ledgr_sessions_incomplete")
+})
+
+test_that("corporate-action facts alone keep a bar-native clock and split-adjusted holdings receive per-unit cash", {
+  at <- as.POSIXct("2020-01-02 16:00:00", tz = "UTC")
+  dividend <- ledgr::ledgr_facts_equity_corporate_actions(data.frame(fact_id = "dividend", subtype = "ordinary_cash_dividend",
+    parent_instrument_id = "AAA", entitlement_time = at, effective_time = at, complete = TRUE,
+    provenance_tier = "snapshot_bound", gross_cash_per_parent_unit = 1.25, gross_cash_validated = TRUE,
+    recipient_identity_validated = FALSE, recipient_quantity_validated = FALSE, source = "test"))
+  snapshot <- availability_snapshot(families = list(dividend), sessions = NULL)
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(),
+    opening = ledgr::ledgr_opening(cash = 100, positions = c(AAA = 2), cost_basis = c(AAA = 10)),
+    cost_model = ledgr::ledgr_cost_zero())
+  expect_null(exp$availability)
+  expect_output(print(ledgr::ledgr_experiment_plan(exp)), "bar_native", fixed = TRUE)
+  bt <- ledgr::ledgr_run(exp)
+  on.exit(close(bt), add = TRUE)
+  expect_null(bt$config$availability)
+  expect_equal(tail(ledgr::ledgr_results(bt, "equity")$cash, 1), 102.5, tolerance = 0)
+  expect_equal(tail(ledgr::ledgr_results(bt, "equity")$positions_value, 1), 20, tolerance = 0)
+  active <- availability_snapshot(families = list(dividend))
+  on.exit(ledgr::ledgr_snapshot_close(active), add = TRUE)
+  declared <- ledgr::ledgr_run(ledgr::ledgr_experiment(active, function(ctx, params) ctx$hold(),
+    opening = ledgr::ledgr_opening(cash = 100), cost_model = ledgr::ledgr_cost_zero()))
+  on.exit(close(declared), add = TRUE)
+  v <- ledgr::ledgr_valuation_summary(declared)
+  expect_identical(v$assumption_backed_families, "equity_corporate_actions")
+  expect_match(paste(v$assumption_reasons, collapse = " "), "knowledge_assume_effective", fixed = TRUE)
+})
