@@ -422,6 +422,15 @@ test_that("history metadata lists only requested exclusions and malformed estima
   expect_identical(info$included_ids, "AAA")
   expect_identical(info$excluded_ids, "BBB")
   expect_identical(info$snapshot_hash, ledgr::ledgr_snapshot_info(exp$snapshot)$snapshot_hash[[1L]])
+  # print() of a ledgr_history (wide or long frame) names ledgr_history_info()
+  # in its footer and returns the result; the surrounding prose is not pinned.
+  for (result in list(ledgr::ledgr_history_frame(ctx, bar = "close", lookback = 2),
+                      ledgr::ledgr_history_frame(ctx, bar = "close", lookback = 2, layout = "long"))) {
+    expect_s3_class(result, "ledgr_history")
+    printed <- utils::capture.output(returned <- print(result))
+    expect_match(printed[[length(printed)]], "ledgr_history_info(", fixed = TRUE)
+    expect_identical(returned, result)
+  }
   m <- ledgr::ledgr_history_matrix(ctx, bar = "close", lookback = 2)
   for (bad in list(c(AAA = 0.2, AAA = 0.3, CCC = 0.5), stats::setNames(c(0.2, 0.3, 0.5), c("AAA", "", "CCC")),
                    stats::setNames(c(0.2, 0.3, 0.5), c("AAA", NA, "CCC")), array(1 / 3, c(3, 1, 1)))) {

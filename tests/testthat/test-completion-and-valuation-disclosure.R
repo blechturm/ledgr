@@ -15,8 +15,8 @@ test_that("comparison excludes unfinished runs and explicit selection refuses th
   expect_identical(attr(cmp, "selection_counts")[c("attempted", "done", "incomplete", "failed")],
     list(attempted = 4L, done = 2L, incomplete = 1L, failed = 1L))
   printed <- utils::capture.output(print(cmp))
-  expect_true("# i 4 runs attempted: 2 done, 1 incomplete, 1 failed." %in% printed)
-  expect_true("# i Fill timing comparable: yes (same_timing_convention)." %in% printed)
+  expect_true(any(grepl("4 runs attempted:\\s+2 done,\\s+1 incomplete,\\s+1 failed", printed)))
+  expect_true(any(grepl("Fill timing comparable:\\s+yes\\s+\\(same_timing_convention\\)", printed)))
   expect_identical(cmp$execution_timing_version, c(2L, 2L))
   expect_identical(cmp$execution_timing_convention, rep("availability_open_v2", 2L))
   for (id in c("refuse", "error")) {
@@ -95,11 +95,11 @@ test_that("run info, reopened summaries and comparisons disclose timing conventi
     trimws(utils::capture.output(summary(reopened)))
   }
   bar_summary <- summary_lines(bar_snapshot, "result")
-  expect_true("Fill Timing:         dense_bar_timestamp" %in% bar_summary)
+  expect_true(any(grepl("^Fill Timing:\\s+dense_bar_timestamp$", bar_summary)))
   expect_false(any(startsWith(bar_summary, "Timing Version:")))
   declared_summary <- summary_lines(declared_snapshot, "declared")
-  expect_true("Fill Timing:         availability_open_v2" %in% declared_summary)
-  expect_true("Timing Version:      2" %in% declared_summary)
+  expect_true(any(grepl("^Fill Timing:\\s+availability_open_v2$", declared_summary)))
+  expect_true(any(grepl("^Timing Version:\\s+2$", declared_summary)))
   bar_cmp <- ledgr::ledgr_run_compare(bar_snapshot)
   expect_identical(bar_cmp$execution_timing_convention, "dense_bar_timestamp")
   expect_identical(bar_cmp$execution_timing_version, NA_integer_)

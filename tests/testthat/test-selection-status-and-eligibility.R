@@ -129,3 +129,33 @@ test_that("walk-forward training ranks only DONE candidates and score rows carry
   expect_match(text, "3 train evaluations attempted: 1 done, 1 incomplete, 1 failed.", fixed = TRUE)
   expect_match(text, "1 test runs attempted: 1 done, 0 incomplete, 0 failed.", fixed = TRUE)
 })
+
+test_that("walk-forward score rows carry all five valuation flags by value, also when reopened", {
+  # One AAA bought at 100 on day 2 is held; AAA has no print from day 4, so
+  # under a one-session stale horizon it is frozen on day 5, the last training
+  # session: one frozen session, 100 of 1000 equity (weight 0.1), value 100.
+  snapshot <- availability_snapshot(list(AAA = c(100, 100, 100, NA, NA, NA, NA, NA), CLOCK = rep(10, 8)),
+    venue_id = "V", knowledge_time = as.POSIXct("2019-12-31", tz = "UTC"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
+    targets <- ctx$hold()
+    if (ctx$ts_utc < "2020-01-02") targets[["AAA"]] <- 1
+    targets
+  }, opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero(),
+  valuation_policy = ledgr::ledgr_valuation_stale(1))
+  folds <- ledgr:::ledgr_fold_list(list(ledgr::ledgr_fold("2020-01-01", "2020-01-05T16:00:00Z", "2020-01-06",
+    "2020-01-08T16:00:00Z", fold_seq = 1L)), constructor = list(type_id = "explicit"))
+  wf <- ledgr::ledgr_walk_forward(exp, data.frame(row.names = 1), folds, ledgr::ledgr_rule_argmax("annualized_return"))
+  on.exit(lapply(wf$test_runs, close), add = TRUE)
+  for (scores in list(wf$scores, ledgr::ledgr_walk_forward_scores(snapshot, wf$session_id))) {
+    rows <- as.data.frame(scores)[scores$metric_name == "final_equity", ]
+    rows <- rows[order(rows$window), ]
+    expect_identical(rows$window, c("test", "train"))
+    expect_identical(rows$metric_value, c(1000, 1000))
+    expect_identical(rows$valuation_state, c("current", "frozen"))
+    expect_identical(rows$frozen_instrument_sessions, c(0L, 1L))
+    expect_equal(rows$max_frozen_equity_weight, c(0, 0.1), tolerance = 0)
+    expect_identical(rows$frozen_at_end_value, c(0, 100))
+    expect_identical(rows$assumed_terminal_outcomes, c(0L, 0L))
+  }
+})

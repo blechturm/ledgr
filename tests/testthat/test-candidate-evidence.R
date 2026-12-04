@@ -161,25 +161,34 @@ test_that("walk-forward candidates copy the pulse-seed marker and promotion refu
   }
 })
 
-test_that("a reopened feature sweep keeps each candidate's feature rows, fingerprints and provenance in order", {
-  snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = c(10, 10, 12, 14))),
+test_that("a reopened feature sweep keeps each candidate's feature rows, economics, retained series and provenance", {
+  # AAA closes and opens at 10, 10, 12, 14, 15. Each candidate holds qty from
+  # the pulse its SMA is ready until day 3 and is flat from day 4.
+  snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = c(10, 10, 12, 14, 15))),
     db_path = tempfile(fileext = ".duckdb"))
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
-    if (is.na(ctx$average[["AAA"]])) ctx$flat() else c(AAA = params$qty)
+    if (is.na(ctx$average[["AAA"]]) || ctx$ts_utc >= "2020-01-04") ctx$flat() else c(AAA = params$qty)
   }, opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero(),
   features = ledgr::ledgr_feature_map(average = ledgr::ledgr_ind_sma(ledgr::ledgr_param("n"))))
   # a and c request the same SMA(3); b requests SMA(2).
   sweep <- ledgr::ledgr_sweep(exp, ledgr::ledgr_grid_named(
     a = list(feature = list(n = 3L), strategy = list(qty = 3L)),
     b = list(feature = list(n = 2L), strategy = list(qty = 3L)),
-    c = list(feature = list(n = 3L), strategy = list(qty = 1L))))
+    c = list(feature = list(n = 3L), strategy = list(qty = 1L))),
+    retain = ledgr::ledgr_sweep_retention(returns = "completed", trades = "closed"))
   ledgr::ledgr_sweep_save(sweep, snapshot, sweep_id = "features")
   reopened <- ledgr::ledgr_sweep_open(snapshot, "features")
   fields <- c("provenance_version", "snapshot_hash", "strategy_hash", "feature_set_hash", "master_seed",
     "seed_contract", "evaluation_scope", "cost_model_hash", "risk_chain_hash")
   for (surface in list(sweep, reopened)) {
     expect_identical(surface$candidate_id, c("a", "b", "c"))
+    # a buys 3 at 14 (day 4) and sells at 15; b buys 3 at 12 (day 3) and
+    # sells at 15; c buys 1 at 14 and sells at 15.
+    expect_identical(surface$final_equity, c(1003, 1009, 1001))
+    expect_identical(surface$n_trades, c(1L, 1L, 1L))
+    expect_identical(surface$avg_trade, c(3, 9, 1))
+    expect_identical(surface$win_rate, c(1, 1, 1))
     prints <- surface$feature_fingerprints
     expect_type(prints, "list")
     expect_identical(lengths(prints), c(1L, 1L, 1L))
@@ -188,17 +197,28 @@ test_that("a reopened feature sweep keeps each candidate's feature rows, fingerp
     expect_false(identical(prints[[1]], prints[[2]]))
     rows <- attr(surface, "candidate_features")
     expect_identical(rows$candidate_label, c("a", "b", "c"))
+    # The duplicate SMA(3) request keeps one row per requesting candidate.
     expect_identical(unlist(rows$feature_ids), c("sma_3", "sma_2", "sma_3"))
     expect_equal(unlist(rows$feature_params), c(n = 3, n = 2, n = 3), tolerance = 0)
     expect_equal(unlist(rows$params), c(qty = 3, qty = 3, qty = 1), tolerance = 0)
+    returns <- ledgr::ledgr_sweep_returns(surface)
+    expect_identical(returns$equity[returns$candidate_id == "b"], c(1000, 1000, 1000, 1006, 1009))
+    trades <- ledgr::ledgr_sweep_trades(surface)
+    expect_identical(trades$candidate_id, c("a", "b", "c"))
+    expect_identical(trades$realized_pnl, c(3, 9, 1))
   }
-  expect_identical(reopened$feature_fingerprints, sweep$feature_fingerprints)
+  stable <- c("candidate_row", "status", "completion_json", "total_return", "annualized_return", "volatility",
+    "sharpe_ratio", "max_drawdown", "time_in_market", "execution_seed", "params", "feature_params",
+    "feature_fingerprints", "risk_chain_hash")
+  for (column in stable) expect_identical(reopened[[column]], sweep[[column]], label = column)
   expect_identical(lapply(reopened$provenance, `[`, fields), lapply(sweep$provenance, `[`, fields))
-  # b: SMA(2) is ready on day 2; three shares bought at 12 mark at 14.
+  without_id <- function(x) as.data.frame(x)[setdiff(names(x), "sweep_id")]
+  expect_identical(without_id(ledgr::ledgr_sweep_returns(reopened)), without_id(ledgr::ledgr_sweep_returns(sweep)))
+  expect_identical(without_id(ledgr::ledgr_sweep_trades(reopened)), without_id(ledgr::ledgr_sweep_trades(sweep)))
   run <- ledgr::ledgr_promote(exp, ledgr::ledgr_candidate(reopened, "b"), run_id = "features-b")
   on.exit(close(run), add = TRUE)
   expect_identical(run$config$features$feature_set_hash, sweep$provenance[[2]]$feature_set_hash)
-  expect_identical(tail(ledgr::ledgr_results(run, "equity")$equity, 1), 1006)
+  expect_identical(ledgr::ledgr_results(run, "equity")$equity, c(1000, 1000, 1000, 1006, 1009))
 })
 
 test_that("a data-frame grid and the equivalent strategy grid give the same candidates through reopen and promotion", {
@@ -219,6 +239,13 @@ test_that("a data-frame grid and the equivalent strategy grid give the same cand
   expect_identical(keys[[1]], keys[[2]])
   ledgr::ledgr_sweep_save(frame, snapshot, sweep_id = "frame")
   reopened <- ledgr::ledgr_sweep_open(snapshot, "frame")
+  # An experiment without features keeps one empty feature row per candidate.
+  for (surface in list(frame, reopened)) {
+    expect_identical(lengths(surface$feature_fingerprints), c(0L, 0L))
+    rows <- attr(surface, "candidate_features")
+    expect_identical(rows$candidate_label, frame$candidate_id)
+    expect_identical(lengths(rows$feature_ids), c(0L, 0L))
+  }
   expect_identical(reopened$candidate_id, frame$candidate_id)
   expect_identical(reopened$params, list(list(qty = 2L), list(qty = 1L)))
   run <- ledgr::ledgr_promote(exp, ledgr::ledgr_candidate(reopened, 1L), run_id = "frame-promoted")
