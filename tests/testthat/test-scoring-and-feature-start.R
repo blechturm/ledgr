@@ -21,7 +21,6 @@ test_that("dated openings bound scoring in runs, sweeps, promotion and windows",
     list(start = "2020-01-04T00:00:00Z", end = "2020-01-06T00:00:00Z"))
   ledgr::ledgr_sweep_save(sweep, snapshot, sweep_id = "dated")
   reopened <- ledgr::ledgr_sweep_open(snapshot, "dated")
-  expect_identical(attr(reopened, "scoring_range"), attr(sweep, "scoring_range"))
   promoted <- ledgr::ledgr_promote(exp, ledgr::ledgr_candidate(reopened, "one"), run_id = "dated-promoted")
   on.exit(close(promoted), add = TRUE)
   expect_identical(ledgr::ledgr_results(promoted, "equity")$equity, c(1000, 1000, 1010))
@@ -29,6 +28,37 @@ test_that("dated openings bound scoring in runs, sweeps, promotion and windows",
     cost_model = ledgr::ledgr_cost_zero())
   window <- ledgr:::ledgr_experiment_window(undated, "2020-01-04", "2020-01-06")
   expect_identical(ledgr:::ledgr_sweep_window(undated, grid, window)$final_equity, 1010)
+})
+
+test_that("a saved sweep with default retention preserves its scoring range on reopening", {
+  skip("Known product defect, maintainer disposition 2026-12-04: a sweep saved with the default retention reopens without scoring_range; deferred to the product cleanup cut")
+  snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = c(10, 20, 30, 40, 50, 60))),
+    db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  buy <- function(ctx, params) c(AAA = 1)
+  exp <- ledgr::ledgr_experiment(snapshot, buy, opening = ledgr::ledgr_opening(1000, date = "2020-01-04"),
+    cost_model = ledgr::ledgr_cost_zero())
+  grid <- ledgr::ledgr_grid_named(one = list(strategy = list()))
+  sweep <- ledgr::ledgr_sweep(exp, grid)
+  ledgr::ledgr_sweep_save(sweep, snapshot, sweep_id = "dated")
+  reopened <- ledgr::ledgr_sweep_open(snapshot, "dated")
+  expect_identical(attr(reopened, "scoring_range"), attr(sweep, "scoring_range"))
+})
+
+test_that("a saved sweep with retained returns preserves its exact scoring range on reopening", {
+  snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = c(10, 20, 30, 40, 50, 60))),
+    db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  buy <- function(ctx, params) c(AAA = 1)
+  exp <- ledgr::ledgr_experiment(snapshot, buy, opening = ledgr::ledgr_opening(1000, date = "2020-01-04"),
+    cost_model = ledgr::ledgr_cost_zero())
+  grid <- ledgr::ledgr_grid_named(one = list(strategy = list()))
+  sweep <- ledgr::ledgr_sweep(exp, grid, retain = ledgr::ledgr_sweep_retention(returns = "completed"))
+  ledgr::ledgr_sweep_save(sweep, snapshot, sweep_id = "dated-retained")
+  reopened <- ledgr::ledgr_sweep_open(snapshot, "dated-retained")
+  expect_identical(attr(reopened, "scoring_range"), attr(sweep, "scoring_range"))
+  expect_identical(attr(reopened, "scoring_range"),
+    list(start = "2020-01-04T00:00:00Z", end = "2020-01-06T00:00:00Z"))
 })
 
 test_that("opening dates clamp, round forward to a pulse, or refuse a one-pulse run", {

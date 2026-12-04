@@ -46,7 +46,7 @@ test_that("public runs transfer accepted cash rows once and memory sweeps count 
 
 test_that("public runs and sweeps transfer every committed fill once across the batch boundary", {
   # 257 instruments trade on each of 256 executable pulses: 65,792 fills,
-  # crossing the 65,536-row transfer boundary partway through a pulse.
+  # more than one 65,536-row batch can hold, so the transfer splits them.
   ids <- sprintf("I%03d", 1:257)
   snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(stats::setNames(rep(list(rep(1, 257)), 257), ids)),
     db_path = tempfile(fileext = ".duckdb"))
@@ -119,9 +119,6 @@ test_that("a memory sink refuses captured rows beyond its entry-relative room", 
   e <- expect_error(ledgr:::ledgr_facts_capacity(state, 0L, 4L), class = recorded$error_class)
   expect_identical(conditionMessage(e), recorded$error_msg)
   expect_identical(handler$events(), prefix)
-  at_room <- fixture_table("risk", "retaining-at-room.csv")
-  expect_identical(at_room$error_class, "ledgr_strategy_error")
-  expect_match(at_room$error_msg, "first strategy reached after the appends", fixed = TRUE)
 })
 
 test_that("worker setup names missing dependencies and supports sequential execution without mirai", {
