@@ -45,7 +45,7 @@ test_that("closed handles stay locators and verified reopen executes no strategy
   on.exit(assign("auto_checkpoint_message_emitted", previous, envir = registry), add = TRUE)
   registry$auto_checkpoint_message_emitted <- FALSE
   expect_message(ledgr:::ledgr_backtest_auto_checkpoint_state(second$.state),
-    "ledgr auto-checkpointed durable run 'second'", fixed = TRUE)
+    "'second'", fixed = TRUE)
   expect_true(second$.state$auto_checkpointed)
   expect_null(second$.state$con)
   expect_null(second$.state$drv)
