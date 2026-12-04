@@ -26,6 +26,16 @@ strict_cells <- function(close, feature, policy = ledgr::ledgr_history_policy(),
                                            layout = "long", min_observations = 0))
 }
 
+test_that("a volume-dependent feature never calculates with a carried volume across a missing print", {
+  feature <- ledgr::ledgr_indicator("volume_sum", function(window) sum(window$volume), requires_bars = 2,
+    history_class = "bounded", required_fields = c("close", "volume"))
+  cells <- strict_cells(c(10, 11, NA, 13, 14), feature)
+  expect_identical(cells$value, c(NA, 200, NA, NA, 200))
+  expect_identical(cells$calculation_valid, c(FALSE, TRUE, FALSE, FALSE, TRUE))
+  # The missing volume ends the segment; session 4 starts its two-row warmup.
+  expect_identical(cells$missing_reason[3:4], c("required_input_missing", "not_ready"))
+})
+
 test_that("a bounded window counts only expected sessions, and prints inside a known-inactive interval enter no calculation", {
   # Sessions 3 and 4 are inactive for both, known from session 2. AAA has no
   # print there; BBB prints 24 and 26 anyway.

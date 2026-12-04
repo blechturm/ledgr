@@ -470,6 +470,21 @@ test_that("ledgr restores the caller's RNG kind, seed and next draws around its 
   exp <- seed_experiment(snapshot, draws, features = list(ledgr::ledgr_ind_sma(2)))
   n <- 0L
   calls <- list(
+    sweep_review = function() {
+      sweep <- ledgr::ledgr_sweep(exp, ledgr::ledgr_strategy_grid(k = 1:2))
+      ledgr::ledgr_sweep_review(sweep, rank_by = stats::runif(length(candidate_id)))
+    },
+    indicator_test = function() {
+      dev <- ledgr::ledgr_indicator_dev(snapshot, "AAA", "2020-01-03T00:00:00Z", lookback = 2)
+      on.exit(close(dev), add = TRUE)
+      invisible(capture.output(dev$test(function(window) stats::runif(1))))
+    },
+    indicator_dates = function() {
+      dev <- ledgr::ledgr_indicator_dev(snapshot, "AAA", "2020-01-03T00:00:00Z", lookback = 2)
+      on.exit(close(dev), add = TRUE)
+      invisible(capture.output(dev$test_dates(function(window) stats::runif(1),
+        c("2020-01-03T00:00:00Z", "2020-01-04T00:00:00Z"))))
+    },
     run_unseeded = function() close(ledgr::ledgr_run(exp, run_id = paste0("r", n <<- n + 1L))),
     run_seeded = function() close(ledgr::ledgr_run(exp, run_id = paste0("r", n <<- n + 1L), seed = 3L)),
     sweep_seeded = function() ledgr::ledgr_sweep(exp, ledgr::ledgr_strategy_grid(k = 1:2), seed = 9L),
@@ -496,6 +511,55 @@ test_that("ledgr restores the caller's RNG kind, seed and next draws around its 
       expect_identical(caller_rng(state, calls[[call]]), untouched, label = paste(state, call))
     }
   }
+})
+
+test_that("date and get are forbidden before run or sweep artifacts exist", {
+  snapshot <- seed_snapshot()
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  for (strategy in list(function(ctx, params) {
+    date()
+    ctx$flat()
+  }, function(ctx, params) {
+    get("pi")
+    ctx$flat()
+  })) {
+    result <- ledgr::ledgr_strategy_preflight(strategy)
+    expect_identical(result$tier, "tier_3")
+    expect_false(result$allowed)
+    exp <- seed_experiment(snapshot, strategy)
+    expect_error(ledgr::ledgr_run(exp), class = "ledgr_strategy_tier3")
+    expect_error(ledgr::ledgr_sweep(exp, ledgr::ledgr_strategy_grid(k = 1L)), class = "ledgr_strategy_tier3")
+  }
+  expect_identical(ledgr::ledgr_run_list(snapshot)$run_id, character())
+})
+
+test_that("scheduled decisions retain seeds of their calendar positions across skipped pulses", {
+  snapshot <- session_snapshot(list(AAA = c(10, 11, 12, 13)))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  seen <- new.env()
+  strategy <- function(ctx, params) {
+    seen[[ctx$ts_utc]] <- ctx$pulse_seed
+    ctx$hold()
+  }
+  exp <- ledgr::ledgr_experiment(snapshot, strategy,
+    schedule = ledgr::ledgr_schedule_dates(as.Date(c("2021-01-04", "2021-01-06"))),
+    opening = ledgr::ledgr_opening(cash = 100), cost_model = ledgr::ledgr_cost_zero())
+  close(ledgr::ledgr_run(exp, seed = 7L))
+  expect_identical(sort(ls(seen)), c("2021-01-04T21:00:00Z", "2021-01-06T21:00:00Z"))
+  expect_identical(unname(unlist(mget(sort(ls(seen)), seen))), c(373418371L, 530954868L))
+})
+
+test_that("seeded synthetic bars and PIT inputs pin their RNG kind independently of the caller", {
+  generate <- function(kind) {
+    withr::local_seed(123L, .rng_kind = kind)
+    list(bars = ledgr::ledgr_sim_bars(n_instruments = 2, n_days = 4, seed = 7L),
+      pit = ledgr::ledgr_sim_pit_inputs(c("AAA", "BBB"), from = "2021-01-04", to = "2021-01-08",
+        seed = 7L, cases = character()))
+  }
+  mt <- generate("Mersenne-Twister")
+  expect_identical(generate("L'Ecuyer-CMRG"), mt)
+  expect_identical(nrow(mt$bars), 8L)
+  expect_identical(sort(unique(mt$pit$bars$instrument_id)), c("AAA", "BBB"))
 })
 
 test_that("a seeded fold pins the RNG kind, so its results do not depend on the caller's kind", {

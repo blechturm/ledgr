@@ -238,10 +238,66 @@ test_that("the CSV adapter looks values up by time and instrument, and a strateg
   utils::write.csv(data.frame(ts_utc = ts, instrument_id = "AAA", signal = (1:8) / 100), path, row.names = FALSE)
   csv <- ledgr::ledgr_adapter_csv(path, value_col = "signal", id = "csv_signal")
   expect_identical(indicator_values(list(csv), "csv_signal"), (1:8) / 100)
+  utils::write.csv(data.frame(ts_utc = ts, instrument_id = "AAA", signal = (1:8) / 10), path, row.names = FALSE)
+  changed <- ledgr::ledgr_adapter_csv(path, value_col = "signal", id = "csv_signal")
+  expect_false(identical(changed$params$data_hash, csv$params$data_hash))
+  expect_identical(indicator_values(list(changed), "csv_signal"), (1:8) / 10)
+  original_exp <- indicator_experiment(list(csv))
+  changed_exp <- ledgr::ledgr_experiment(original_exp$snapshot, original_exp$strategy, features = list(changed),
+    opening = original_exp$opening, cost_model = ledgr::ledgr_cost_zero())
+  on.exit(ledgr::ledgr_snapshot_close(original_exp$snapshot), add = TRUE)
+  original <- ledgr::ledgr_run(original_exp, run_id = "csv-original")
+  on.exit(close(original), add = TRUE)
+  updated <- ledgr::ledgr_run(changed_exp, run_id = "csv-changed")
+  on.exit(close(updated), add = TRUE)
+  expect_false(identical(ledgr::ledgr_run_info(original_exp$snapshot, "csv-original")$config_hash,
+    ledgr::ledgr_run_info(original_exp$snapshot, "csv-changed")$config_hash))
   # A key the file does not hold reads as a typed NA, with a warning.
   missing_key <- data.frame(ts_utc = as.POSIXct("2021-01-01", tz = "UTC"), instrument_id = "AAA", close = 1)
   expect_warning(value <- csv$fn(missing_key), "No CSV value", fixed = TRUE)
   expect_identical(value, NA_real_)
+})
+
+test_that("required-field admission ignores an absent unrequired field and records every blocking required field", {
+  days <- as.Date("2021-01-04") + 0:3
+  bars <- constant_bars(list(AAA = c(10, 11, 12, 13)))
+  bars$ts_utc <- as.POSIXct(paste(days, "21:00:00"), tz = "UTC")
+  bars$volume[[2L]] <- NA_real_
+  sessions <- ledgr::ledgr_facts_sessions(data.frame(session_date = days, status = "open",
+    session_open = "14:30:00", session_close = "21:00:00", knowledge_time = as.POSIXct(days, tz = "UTC") - 1), venue_id = "X")
+  snapshot <- ledgr::ledgr_snapshot_from_df(bars, facts = ledgr::ledgr_facts(sessions), price_basis = "split_adjusted",
+    db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  price <- ledgr::ledgr_indicator("price", function(window) window$close[[1L]], 1,
+    history_class = "bounded", required_fields = "close")
+  both <- ledgr::ledgr_indicator("both", function(window) window$close[[1L]] + window$volume[[1L]], 1,
+    history_class = "bounded", required_fields = c("close", "volume"))
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(), features = list(price, both),
+    opening = ledgr::ledgr_opening(cash = 100), cost_model = ledgr::ledgr_cost_zero())
+  ctx <- ledgr::ledgr_pulse_snapshot(exp, ts_utc = days[[4L]])
+  read <- function(id) ledgr::ledgr_history_frame(ctx, feature = id, lookback = Inf, min_observations = 0, layout = "long")
+  expect_identical(read("price")$value, c(10, 11, 12, 13))
+  cells <- read("both")
+  expect_identical(cells$value, c(1010, NA, 1012, 1013))
+  expect_identical(cells$missing_reason[[2L]], "required_input_missing")
+  expect_identical(cells$calculated[[2L]], FALSE)
+})
+
+test_that("a post-warmup NA calculation is ready but invalid with calculation_non_finite evidence on both paths", {
+  snapshot <- session_snapshot(list(AAA = c(10, 11, 12, 13)))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  for (series in list(NULL, function(bars, params) rep(NA_real_, nrow(bars)))) {
+    feature <- ledgr::ledgr_indicator("missing_value", function(window) NA_real_, 2,
+      series_fn = series, history_class = "bounded", required_fields = "close")
+    exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(), features = list(feature),
+      opening = ledgr::ledgr_opening(cash = 100), cost_model = ledgr::ledgr_cost_zero())
+    ctx <- ledgr::ledgr_pulse_snapshot(exp, ts_utc = "2021-01-07T21:00:00Z")
+    cells <- ledgr::ledgr_history_frame(ctx, feature = "missing_value", lookback = Inf, layout = "long", min_observations = 0)
+    expect_identical(cells$value, rep(NA_real_, 4))
+    expect_identical(cells$ready, c(FALSE, TRUE, TRUE, TRUE))
+    expect_identical(cells$calculation_valid, rep(FALSE, 4))
+    expect_identical(cells$missing_reason, c("not_ready", rep("calculation_non_finite", 3)))
+  }
 })
 
 test_that("the session registry registers, finds and removes, and never overwrites silently", {

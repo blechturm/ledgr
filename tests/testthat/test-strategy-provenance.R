@@ -139,6 +139,29 @@ test_that("a stored source whose hash does not match, and a trusted source that 
   broken <- "function(ctx, params) {"
   rewrite_stored_source(db_path, "extract-mismatch", broken, digest::digest(broken, algo = "sha256"))
   expect_identical(refusal_of(read(TRUE)), refusal_record("strategy-surface", "trusted_source_unparsable"))
+  rewrite_stored_source(db_path, "extract-mismatch", "function(ctx, params) ctx$flat()", NA_character_)
+  expect_error(read(TRUE), class = "ledgr_strategy_hash_unverified")
+})
+
+test_that("trusted recovery keeps the bare strategy and its separate schedule declaration", {
+  snapshot <- session_snapshot(list(AAA = c(10, 11, 12, 13)))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  strategy <- function(ctx, params) c(AAA = 1)
+  schedule <- ledgr::ledgr_schedule_dates(as.Date(c("2021-01-04", "2021-01-06")))
+  exp <- ledgr::ledgr_experiment(snapshot, strategy, schedule = schedule,
+    opening = ledgr::ledgr_opening(cash = 100), cost_model = ledgr::ledgr_cost_zero())
+  bt <- ledgr::ledgr_run(exp, run_id = "scheduled-source")
+  on.exit(close(bt), add = TRUE)
+  recovered <- ledgr::ledgr_run_strategy(snapshot, "scheduled-source", trust = TRUE)
+  expect_identical(recovered$strategy_function(NULL, list()), c(AAA = 1))
+  expect_identical(recovered$strategy_schedule, unclass(schedule))
+  rebuilt <- ledgr::ledgr_experiment(snapshot, recovered$strategy_function, schedule = recovered$strategy_schedule,
+    opening = exp$opening, cost_model = ledgr::ledgr_cost_zero())
+  rerun <- ledgr::ledgr_run(rebuilt, run_id = "recovered-schedule")
+  on.exit(close(rerun), add = TRUE)
+  keep <- c("ts_utc", "instrument_id", "side", "qty", "price")
+  expect_identical(as.data.frame(ledgr::ledgr_results(rerun, "fills"))[keep],
+    as.data.frame(ledgr::ledgr_results(bt, "fills"))[keep])
 })
 
 test_that("trusted recovery reproduces the run and resolves what Tier 1 allows and nothing more", {

@@ -390,6 +390,7 @@ test_that("feature history is a vintage view: a late-known inactive interval cha
 
   close7 <- read(7L, bar = "close")
   expect_identical(close7$expected, c(TRUE, TRUE, TRUE, TRUE, FALSE, FALSE, TRUE))
+  expect_identical(close7$value[5:6], c(55, 61))
   expect_identical(close7$missing_reason[5:6], c("inactive_interval_print", "inactive_interval_print"))
   expect_identical(close7$barrier_reason[5:6], c("lifetime_inactive", "lifetime_inactive"))
   sma7 <- read(7L, feature = "sma")
@@ -397,6 +398,83 @@ test_that("feature history is a vintage view: a late-known inactive interval cha
   # skips the inactive sessions: (50 + 68) / 2.
   expect_identical(sma7$value, c(NA, 42, 43, 46.5, 52.5, 58, 59))
   expect_identical(sma7$calculation_valid[5:7], c(TRUE, TRUE, TRUE))
+})
+
+test_that("volume gaps stay missing and feature history reports dependencies before its returned window", {
+  exp <- history_experiment()
+  on.exit(ledgr::ledgr_snapshot_close(exp$snapshot), add = TRUE)
+  ctx <- ledgr::ledgr_pulse_snapshot(exp, ts_utc = history_iso[[5L]])
+  volume <- ledgr::ledgr_history_frame(ctx, bar = "volume", lookback = Inf, instruments = "BBB",
+    min_observations = 0, layout = "long")
+  expect_identical(volume$value, c(100, 100, NA, NA, 100))
+  expect_identical(volume$input_carried, rep(FALSE, 5L))
+  feature <- ledgr::ledgr_history_frame(ctx, feature = "fast", lookback = 1)
+  expect_identical(feature$AAA, 14.5)
+  expect_true(ledgr::ledgr_history_info(feature)$used_before_window)
+})
+
+test_that("history metadata lists only requested exclusions and malformed estimator outputs refuse before alignment", {
+  exp <- history_experiment(features = ledgr::ledgr_feature_map(fast = ledgr::ledgr_ind_returns(1)))
+  on.exit(ledgr::ledgr_snapshot_close(exp$snapshot), add = TRUE)
+  ctx <- ledgr::ledgr_pulse_snapshot(exp, ts_utc = history_iso[[5L]])
+  history <- ledgr::ledgr_history_matrix(ctx, feature = "fast", lookback = 2, instruments = c("BBB", "AAA"))
+  info <- ledgr::ledgr_history_info(history)
+  expect_identical(info$included_ids, "AAA")
+  expect_identical(info$excluded_ids, "BBB")
+  expect_identical(info$snapshot_hash, ledgr::ledgr_snapshot_info(exp$snapshot)$snapshot_hash[[1L]])
+  m <- ledgr::ledgr_history_matrix(ctx, bar = "close", lookback = 2)
+  for (bad in list(c(AAA = 0.2, AAA = 0.3, CCC = 0.5), stats::setNames(c(0.2, 0.3, 0.5), c("AAA", "", "CCC")),
+                   stats::setNames(c(0.2, 0.3, 0.5), c("AAA", NA, "CCC")), array(1 / 3, c(3, 1, 1)))) {
+    error <- tryCatch(ledgr::ledgr_align_weights(bad, m), error = identity)
+    expect_s3_class(error, "ledgr_weight_alignment_mismatch")
+    expect_s3_class(error, "ledgr_invalid_args")
+  }
+  expect_error(ledgr::ledgr_align_weights("invalid solution", m + 0), class = "ledgr_invalid_history_result")
+})
+
+test_that("a Tier 1 history estimator aligns its solution into full execution targets in run and sweep", {
+  strategy <- function(ctx, params) {
+    m <- ledgr::ledgr_history_matrix(ctx, bar = "close", lookback = 2)
+    if (!ledgr::ledgr_passed_warmup(m)) return(ctx$hold())
+    w <- rep(1 / ncol(m), ncol(m)) |> ledgr::ledgr_align_weights(history = m)
+    ledgr::ledgr_target_rebalance(ctx, weights = w, capital_base = "total_equity")
+  }
+  expect_identical(ledgr::ledgr_strategy_preflight(strategy)$tier, "tier_1")
+  snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = rep(10, 4), BBB = rep(20, 4))),
+    db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, strategy, opening = ledgr::ledgr_opening(cash = 100),
+    cost_model = ledgr::ledgr_cost_zero())
+  bt <- ledgr::ledgr_run(exp)
+  on.exit(close(bt), add = TRUE)
+  fills <- ledgr::ledgr_results(bt, "fills")
+  expect_identical(fills$instrument_id, c("AAA", "BBB"))
+  expect_identical(fills$qty, c(5, 2))
+  expect_identical(fills$ts_utc, rep(as.POSIXct("2020-01-03", tz = "UTC"), 2))
+  sweep <- ledgr::ledgr_sweep(exp, ledgr::ledgr_grid_named(one = list(strategy = list())))
+  expect_identical(sweep$status, "DONE")
+  expect_identical(sweep$final_equity, 100)
+})
+
+test_that("sweep and walk-forward strategy history reads retain the run's hand values at the same cutoff", {
+  seen <- new.env()
+  exp <- history_experiment(strategy = function(ctx, params) {
+    if (ctx$ts_utc == "2021-01-08T21:00:00Z") {
+      seen[[params$tag]] <- ledgr::ledgr_history_frame(ctx, bar = "close", lookback = 3, instruments = "BBB")$BBB
+    }
+    ctx$hold()
+  })
+  on.exit(ledgr::ledgr_snapshot_close(exp$snapshot), add = TRUE)
+  close(ledgr::ledgr_run(exp, params = list(tag = "run")))
+  ledgr::ledgr_sweep(exp, ledgr::ledgr_grid_named(one = list(strategy = list(tag = "sweep"))))
+  folds <- ledgr::ledgr_folds_rolling(start = history_days[[1L]], end = history_days[[8L]],
+    train_window = "3 days", test_window = "3 days")
+  wf <- ledgr::ledgr_walk_forward(exp, ledgr::ledgr_grid_named(one = list(strategy = list(tag = "wf"))),
+    folds, ledgr::ledgr_rule_argmax("annualized_return"))
+  on.exit(lapply(wf$test_runs, close), add = TRUE)
+  expect_identical(seen$run, c(22, 22, 25))
+  expect_identical(seen$sweep, c(22, 22, 25))
+  expect_identical(seen$wf, c(22, 22, 25))
 })
 
 test_that("min_observations defaults to the lookback and counts treated finite values; passed_warmup records min_instruments", {

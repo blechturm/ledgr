@@ -225,6 +225,39 @@ test_that("a precompute payload is refused for another snapshot, universe, label
   # A sweep refuses the mismatched payload before any candidate runs.
   expect_error(ledgr::ledgr_sweep(experiment(other, c("AAA", "BBB")), grid, precomputed_features = payload),
                class = "ledgr_precomputed_snapshot_mismatch")
+  # Changing only the authored alias map must invalidate the reusable payload.
+  mapped <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$flat(),
+    features = ledgr::ledgr_feature_map(first = ledgr::ledgr_ind_sma(2)),
+    opening = ledgr::ledgr_opening(cash = 100), cost_model = ledgr::ledgr_cost_zero())
+  single <- ledgr::ledgr_grid_named(one = list(strategy = list()))
+  mapped_payload <- ledgr::ledgr_precompute_features(mapped, single)
+  renamed <- ledgr::ledgr_experiment(snapshot, mapped$strategy,
+    features = ledgr::ledgr_feature_map(second = ledgr::ledgr_ind_sma(2)),
+    opening = mapped$opening, cost_model = ledgr::ledgr_cost_zero())
+  expect_error(ledgr::ledgr_sweep(renamed, single, precomputed_features = mapped_payload),
+    class = "ledgr_precomputed_feature_mismatch")
+  expect_identical(ledgr::ledgr_run_list(snapshot)$run_id, character())
+  expect_identical(ledgr::ledgr_run_list(other)$run_id, character())
+  for (snap in list(snapshot, other)) {
+    con <- ledgr:::get_connection(snap)
+    for (table in c("ledger_events", "equity_curve", "run_diagnostics")) {
+      expect_identical(DBI::dbGetQuery(con, paste("SELECT COUNT(*) AS n FROM", table))$n, 0, label = table)
+    }
+  }
+})
+
+test_that("precomputing bar-native features refuses an in-range instrument gap without writing a run", {
+  bars <- constant_bars(list(AAA = 10 + 1:5, BBB = 20 + 1:5))
+  bars <- bars[!(bars$instrument_id == "BBB" & bars$ts_utc == as.POSIXct("2020-01-03", tz = "UTC")), ]
+  snapshot <- ledgr::ledgr_snapshot_from_df(bars, db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$flat(), features = list(ledgr::ledgr_ind_sma(2)),
+    opening = ledgr::ledgr_opening(cash = 100), cost_model = ledgr::ledgr_cost_zero())
+  expect_identical(refusal_of(ledgr::ledgr_precompute_features(exp, ledgr::ledgr_grid_named(one = list(strategy = list())))),
+    refusal_record("features", "precompute_coverage_gap"))
+  expect_identical(ledgr::ledgr_run_list(snapshot)$run_id, character())
+  con <- ledgr:::get_connection(snapshot)
+  expect_identical(DBI::dbGetQuery(con, "SELECT COUNT(*) AS n FROM ledger_events")$n, 0)
 })
 
 test_that("changing only later bars leaves every earlier prepared feature value unchanged", {

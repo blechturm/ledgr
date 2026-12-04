@@ -1,7 +1,38 @@
 # contracts.md#contract-availability-context-and-state
 # References: hand-written state transitions expressed as decision targets.
 
-# LTB-0215: identical() payload reuse used to miss a list mutated in place.
+# LDG-3188 / LCL-0533: a Turtle port's stop is declared asset state, carried
+# over holding pulses and cleared by the same structured result on exit.
+test_that("a Turtle breakout carries its stop through a holding pulse and exits at the next open", {
+  snapshot <- availability_snapshot(list(AAA = c(10, 11, 13, 14, 9, 8, 7)))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
+    target <- ctx$hold()
+    stop <- ctx$state$stop
+    entries <- !ctx$held & (ctx$close > ctx$prior_high) %in% TRUE
+    exits <- ctx$held & (ctx$close < stop) %in% TRUE
+    target[entries] <- 2
+    target[exits] <- 0
+    stop[entries] <- ctx$close[entries] - 2
+    stop[exits] <- NA_real_
+    ledgr::ledgr_strategy_result(target, stop = stop)
+  }, features = ledgr::ledgr_feature_map(prior_high = ledgr::ledgr_indicator("prior_high_2",
+    function(window) max(window$high[1:2]), requires_bars = 3, history_class = "bounded", required_fields = "high")),
+    asset_state = list(stop = NA_real_), opening = ledgr::ledgr_opening(cash = 100),
+    cost_model = ledgr::ledgr_cost_zero())
+  bt <- ledgr::ledgr_run(exp)
+  on.exit(close(bt), add = TRUE)
+  fills <- ledgr::ledgr_results(bt, "fills")
+  # Close 13 breaks the preceding 10/11 high. Buy 2 at 14, hold with stop
+  # 11, then close 9 crosses that stop; sell 2 at 8: cash 100 - 28 + 16.
+  expect_identical(fills$side, c("BUY", "SELL"))
+  expect_identical(fills$qty, c(2, 2))
+  expect_identical(fills$price, c(14, 8))
+  expect_identical(fills$ts_utc, as.POSIXct(c("2020-01-04 09:30:00", "2020-01-06 09:30:00"), tz = "UTC"))
+  expect_identical(tail(ledgr::ledgr_results(bt, "equity")$equity, 1), 88)
+})
+
+# LDG-2986: identical() payload reuse used to miss a list mutated in place.
 test_that("an in-place complete state replacement carries its current value on every pulse", {
   snapshot <- availability_snapshot(list(AAA = rep(10, 5)))
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
@@ -15,6 +46,48 @@ test_that("an in-place complete state replacement carries its current value on e
   on.exit(close(bt), add = TRUE)
   d <- ledgr::ledgr_results(bt, "diagnostics")
   expect_identical(d$target[d$stage == "decision"], c(1, 2, 3, 4, 5))
+})
+
+test_that("identical sweep candidates each start declared state from defaults sequentially and on workers", {
+  skip_if_not_installed("mirai")
+  snapshot <- availability_snapshot(list(AAA = c(10, 11, 12, 13, 14)))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
+    target <- ctx$flat()
+    target[] <- if (ctx$state$count < 2L) 2 else 0
+    ledgr::ledgr_strategy_result(target, count = ctx$state$count + 1L)
+  }, portfolio_state = list(count = 0L), opening = ledgr::ledgr_opening(cash = 100),
+    cost_model = ledgr::ledgr_cost_zero())
+  grid <- ledgr::ledgr_grid_named(first = list(strategy = list()), second = list(strategy = list()))
+  one <- ledgr::ledgr_sweep(exp, grid, retain = ledgr::ledgr_sweep_retention("completed", trades = "closed"))
+  two <- ledgr::ledgr_sweep(exp, grid, workers = 2L, retain = ledgr::ledgr_sweep_retention("completed", trades = "closed"))
+  # Buy 2 at 11, sell 2 at 13: each independent fold earns 4.
+  expect_identical(one$status, c("DONE", "DONE"))
+  expect_identical(one$final_equity, c(104, 104))
+  expect_identical(one$n_trades, c(1L, 1L))
+  expect_identical(two$final_equity, c(104, 104))
+  expect_identical(two$n_trades, one$n_trades)
+  trades <- ledgr::ledgr_sweep_trades(one)
+  expect_identical(trades$realized_pnl, c(4, 4))
+  economic <- setdiff(names(trades), "sweep_id")
+  expect_identical(ledgr::ledgr_sweep_trades(two)[economic], trades[economic])
+})
+
+test_that("a failed attempt that advanced declared state restarts from its declared default", {
+  snapshot <- availability_snapshot(list(AAA = rep(10, 4)))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
+    if (isTRUE(getOption("ledgr.test_state_failure")) && ctx$state$count == 2L) stop("state advanced")
+    ledgr::ledgr_strategy_result(c(AAA = ctx$state$count), count = ctx$state$count + 1L)
+  }, portfolio_state = list(count = 0L), opening = ledgr::ledgr_opening(cash = 100),
+    cost_model = ledgr::ledgr_cost_zero())
+  withr::local_options(ledgr.test_state_failure = TRUE)
+  expect_error(ledgr::ledgr_run(exp, run_id = "state-retry"), "state advanced", fixed = TRUE)
+  options(ledgr.test_state_failure = FALSE)
+  bt <- ledgr::ledgr_run(exp, run_id = "state-retry")
+  on.exit(close(bt), add = TRUE)
+  d <- ledgr::ledgr_results(bt, "diagnostics")
+  expect_identical(d$target[d$stage == "decision"], c(0, 1, 2, 3))
 })
 
 # LCL-0513, received from LDG-3303 through LDG-3307: both sinks must reject

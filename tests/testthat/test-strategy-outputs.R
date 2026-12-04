@@ -142,6 +142,76 @@ test_that("an intent reason is one portfolio row per invoked pulse and changes n
   expect_identical(strip(ledgr::ledgr_results(with, "equity")), strip(ledgr::ledgr_results(without, "equity")))
   expect_identical(ledgr::ledgr_run_info(snapshot, "with-reasons")$config_hash,
                    ledgr::ledgr_run_info(snapshot, "without-reasons")$config_hash)
+  close(with)
+  close(without)
+  reopened <- ledgr::ledgr_run_open(snapshot, "with-reasons")
+  on.exit(close(reopened), add = TRUE)
+  again <- as.data.frame(ledgr::ledgr_results(reopened, "diagnostics"))
+  expect_identical(again[again$reason_code == "strategy_intent", ], intents)
+  expect_identical(as.data.frame(ledgr::ledgr_run_explain(reopened, "AAA")), explained)
+})
+
+test_that("adjust can explicitly exit a held leaver while unmentioned holdings stay held", {
+  ctx <- book_context()
+  expect_identical(c(ledgr::ledgr_target_adjust(ctx, exit = c(FALSE, FALSE, TRUE, FALSE))),
+    c(AAA = 10, BBB = 5, OLD = 0, MISS = 2))
+})
+
+test_that("the return convenience refuses an undeclared lookback instead of registering it", {
+  snapshot <- two_bar_snapshot()
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(),
+    opening = ledgr::ledgr_opening(cash = 100), cost_model = ledgr::ledgr_cost_zero())
+  ctx <- ledgr::ledgr_pulse_snapshot(exp, ts_utc = "2020-01-03T00:00:00Z")
+  expect_error(ledgr::ledgr_signal_return(ctx, 2), class = "ledgr_unknown_context_field")
+  expect_error(ctx$return_2, class = "ledgr_unknown_context_field")
+})
+
+test_that("sizing coverage pools unequal decisions and promotion discloses native final exposure", {
+  snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = rep(10, 3))), db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
+    day <- as.integer(substr(ctx$ts_utc, 9L, 10L))
+    ledgr::ledgr_target_rebalance(ctx, weights = c(AAA = c(0.25, 0.4, 0.75)[[day]]), capital_base = "total_equity")
+  }, opening = ledgr::ledgr_opening(cash = 100), cost_model = ledgr::ledgr_cost_zero())
+  bt <- ledgr::ledgr_run(exp)
+  on.exit(close(bt), add = TRUE)
+  sweep <- ledgr::ledgr_sweep(exp, ledgr::ledgr_grid_named(one = list(strategy = list())))
+  promoted <- ledgr::ledgr_promote(exp, ledgr::ledgr_candidate(sweep, "one"), run_id = "sizing-promoted")
+  on.exit(close(promoted), add = TRUE)
+  for (run in list(bt, promoted)) {
+    sizing <- ledgr:::ledgr_run_sizing_summary(run)
+    # Decision values 25, 40, 75 round to 20, 40, 70; last decision cannot fill.
+    expect_equal(sizing$pooled_coverage, 130 / 140, tolerance = 1e-15) # division rounding
+    expect_identical(sizing$minimum_decision_coverage, 0.8)
+    expect_equal(sizing$last_decision_coverage, 70 / 75, tolerance = 1e-15)
+    expect_identical(sizing$currency, "USD")
+    expect_match(sizing$decision_clock, "decision mark", fixed = TRUE)
+    expect_identical(sizing$final_actual_invested_exposure, 0.4)
+    expect_identical(sizing$actual_exposure_clock, "final valued pulse")
+    equity <- ledgr::ledgr_results(run, "equity")
+    expect_identical(tail(equity$positions_value, 1), 40)
+    output <- capture.output(summary(run))
+    expect_true(any(grepl("Final actual invested exposure", output, fixed = TRUE)))
+    expect_true(any(grepl("Decision-exposure diagnostics", output, fixed = TRUE)))
+    printed <- capture.output(print(run))
+    expect_true(any(grepl("Sizing coverage (pooled)", printed, fixed = TRUE)))
+    expect_true(any(grepl("Final actual invested exposure", printed, fixed = TRUE)))
+  }
+  raw_exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(), opening = exp$opening,
+    cost_model = ledgr::ledgr_cost_zero())
+  raw <- ledgr::ledgr_run(raw_exp)
+  on.exit(close(raw), add = TRUE)
+  sizing <- ledgr:::ledgr_run_sizing_summary(raw)
+  for (name in c("pooled_coverage", "minimum_decision_coverage", "last_decision_coverage")) {
+    expect_identical(sizing[[name]], NA_real_, label = name)
+  }
+  expect_identical(sizing$unavailable_decisions, 3L)
+  empty_exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ledgr::ledgr_target_adjust(ctx),
+    opening = exp$opening, cost_model = ledgr::ledgr_cost_zero())
+  empty <- ledgr::ledgr_run(empty_exp)
+  on.exit(close(empty), add = TRUE)
+  expect_identical(ledgr:::ledgr_run_sizing_summary(empty)$no_instruction_decisions, 3L)
 })
 
 test_that("a malformed intent reason refuses as recorded and commits no ledger or intent row", {
