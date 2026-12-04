@@ -100,3 +100,62 @@ opening_run <- function(strategy, cost_model, days = 3L, run_id = "opening",
   on.exit(close(bt), add = TRUE)
   run_tables(bt)
 }
+
+# The pin's entitlement-refusal input (dev/test_cut/pin_refusals/snapshot-evidence.R):
+# AAA and BBB on eight sessions from 2021-01-04 (a closed weekend after the
+# fifth), closes 21:00 UTC, an assumed membership of both, an opening of
+# AAA 2 and BBB 1, and one complete corporate action of `subtype` on BBB with
+# no entitlement clock, effective at session `effective` and known 6.5 hours
+# before session `known` closes (NA: no knowledge time). Runs a hold strategy
+# in the store at `db_path` and returns the refusal, or NULL when the run
+# completes. With `folds`, a list of (test start, test end) session pairs, it
+# runs a walk-forward instead, each fold training from the first session to
+# the one before its test start.
+entitlement_run <- function(subtype, effective, known = NA_integer_, folds = NULL,
+                            db_path = tempfile(fileext = ".duckdb")) {
+  days <- as.Date("2021-01-04") + c(0:4, 7:9)
+  utc <- function(d) as.POSIXct(paste(d, "21:00:00"), tz = "UTC")
+  bars <- rbind(data.frame(instrument_id = "AAA", ts_utc = utc(days), close = 10 + seq_along(days)),
+                data.frame(instrument_id = "BBB", ts_utc = utc(days), close = 20 + seq_along(days)))
+  bars$open <- bars$high <- bars$low <- bars$close
+  bars$volume <- 100
+  calendar <- seq(min(days), max(days), by = "day")
+  open <- calendar %in% days
+  sessions <- data.frame(session_date = calendar, status = ifelse(open, "open", "closed"),
+                         session_open = ifelse(open, "14:30:00", NA), session_close = ifelse(open, "21:00:00", NA))
+  membership <- data.frame(effective_from = utc(days[[1L]] - 1), knowledge_time = utc(days[[1L]] - 1), source = "t")
+  membership$members <- I(list(c("AAA", "BBB")))
+  action <- data.frame(fact_id = "ca-unentitled", subtype = subtype, parent_instrument_id = "BBB",
+                       effective_time = utc(days[[effective]]),
+                       knowledge_time = if (is.na(known)) as.POSIXct(NA, tz = "UTC") else utc(days[[known]]) - 6.5 * 3600,
+                       complete = TRUE, provenance_tier = "snapshot_bound", recipient_identity_validated = FALSE,
+                       recipient_quantity_validated = FALSE, source = "ws45", stringsAsFactors = FALSE)
+  snapshot <- ledgr::ledgr_snapshot_from_df(bars, data.frame(instrument_id = c("AAA", "BBB")), db_path = db_path,
+    facts = ledgr::ledgr_facts(ledgr::ledgr_facts_equity_corporate_actions(action),
+                               ledgr::ledgr_facts_sessions(sessions, venue_id = "V", knowledge = "assume_effective"),
+                               ledgr::ledgr_facts_membership_snapshots(membership, universe_id = "u", complete = TRUE,
+                                                                       knowledge = "assume_effective")),
+    price_basis = "split_adjusted")
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(), universe = ledgr::ledgr_universe_members("u"),
+    valuation_policy = ledgr::ledgr_valuation_stale(3), cost_model = ledgr::ledgr_cost_zero(),
+    opening = ledgr::ledgr_opening(cash = 1000, positions = c(AAA = 2, BBB = 1), cost_basis = c(AAA = 10, BBB = 21)),
+    corporate_action_policy = ledgr::ledgr_corporate_actions_research())
+  if (is.null(folds)) {
+    result <- tryCatch(ledgr::ledgr_run(exp, run_id = "entitlement-refusal"), error = identity)
+    if (inherits(result, "error")) return(result)
+    close(result)
+    return(NULL)
+  }
+  fold_list <- lapply(seq_along(folds), function(i) {
+    ledgr::ledgr_fold(days[[1L]], days[[folds[[i]][[1L]] - 1L]], days[[folds[[i]][[1L]]]], days[[folds[[i]][[2L]]]],
+                      fold_seq = i)
+  })
+  result <- tryCatch(suppressWarnings(ledgr::ledgr_walk_forward(
+    exp, ledgr::ledgr_grid_named(candidate_1 = list(strategy = list())),
+    ledgr:::ledgr_fold_list(fold_list, constructor = list(type_id = "explicit")),
+    selection_rule = ledgr::ledgr_rule_argmax("annualized_return"), seed = 1L)), error = identity)
+  if (inherits(result, "error")) return(result)
+  lapply(result$test_runs, close)
+  NULL
+}

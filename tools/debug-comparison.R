@@ -54,6 +54,13 @@ worker <- function(out, lib, root) {
         invalid_lot_fill = refusal(tryCatch(ledgr:::ledgr_lot_fill(ledgr:::ledgr_lot_book(1L), 1L, 1L, 1, 100, -0.01),
                                             error = identity))
       )
+    },
+    entitlement_refusals = function() {
+      list(
+        late_acquisition = refusal(env$entitlement_run("cash_acquisition", effective = 4L, known = 7L)),
+        late_dividend = refusal(env$entitlement_run("ordinary_cash_dividend", effective = 4L, known = 7L)),
+        inside_spin_off = refusal(env$entitlement_run("spin_off", effective = 7L))
+      )
     }
   )
   results <- lapply(workloads, function(w) w())

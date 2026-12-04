@@ -27,3 +27,37 @@ constant_bars <- function(prices, start = "2020-01-01") {
                low = prices[[id]], close = prices[[id]], volume = 1000, stringsAsFactors = FALSE)
   }))
 }
+
+# Instrument rows as snapshot_instruments stores them (USD equities,
+# multiplier 1, tick 0.01, empty metadata).
+instrument_rows <- function(ids) {
+  n <- length(ids)
+  data.frame(instrument_id = ids, symbol = ids, currency = rep("USD", n), asset_class = rep("equity", n), multiplier = rep(1, n),
+             tick_size = rep(0.01, n), meta_json = rep("{}", n), stringsAsFactors = FALSE)
+}
+
+# A snapshot built the low-level way: ledgr_snapshot_create() in a new store,
+# `instruments` and `bars` appended to its tables exactly as given, then sealed
+# unless `seal = FALSE`. Returns the store path, the snapshot ID and the root
+# the seal returned (NULL when not sealed); the connection is closed on return.
+direct_snapshot <- function(instruments, bars, path = tempfile(fileext = ".duckdb"), snapshot_id = "direct",
+                            threads = 1L, seal = TRUE) {
+  con <- ledgr::ledgr_db_init(path)
+  on.exit(DBI::dbDisconnect(con, shutdown = TRUE), add = TRUE)
+  DBI::dbExecute(con, sprintf("SET threads = %d", as.integer(threads)))
+  id <- ledgr::ledgr_snapshot_create(con, snapshot_id)
+  if (nrow(instruments)) {
+    DBI::dbAppendTable(con, "snapshot_instruments", cbind(snapshot_id = id, instruments, stringsAsFactors = FALSE))
+  }
+  if (nrow(bars)) DBI::dbAppendTable(con, "snapshot_bars", cbind(snapshot_id = id, bars, stringsAsFactors = FALSE))
+  root <- if (seal) ledgr::ledgr_snapshot_seal(con, id) else NULL
+  list(path = path, snapshot_id = id, root = root)
+}
+
+# Runs `code(con)` on a fresh connection to the store at `path`, closing it on
+# exit (also on error).
+with_store <- function(path, code) {
+  con <- ledgr::ledgr_db_init(path)
+  on.exit(DBI::dbDisconnect(con, shutdown = TRUE), add = TRUE)
+  code(con)
+}

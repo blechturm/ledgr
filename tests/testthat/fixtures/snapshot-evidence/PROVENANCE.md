@@ -21,10 +21,10 @@ Record from outside the worktree in a UTF-8 session:
 & 'C:/Program Files/R/R-4.6.1/bin/x64/Rscript.exe' --vanilla <repo>/dev/test_cut/pin_refusals/capture.R --pin-lib=C:/Users/maxth/ledgr-wt/pin-lib-7f65733f --repo=<repo> --topic=snapshot-evidence --out=C:/Users/maxth/ledgr-wt/pin-outcomes-7f65733f-refusals
 ```
 
-Extract with `tools/pin-reference/snapshot-evidence.R`:
+Extract with `dev/pin_reference/pin-reference/snapshot-evidence.R`:
 
 ```powershell
-& 'C:/Program Files/R/R-4.6.1/bin/x64/Rscript.exe' --vanilla <repo>/tools/extract-pin-reference.R --pin=C:/Users/maxth/ledgr-wt/pin-outcomes-7f65733f --fifo=C:/Users/maxth/ledgr-wt/pin-outcomes-7f65733f-fifo-live --refusals=C:/Users/maxth/ledgr-wt/pin-outcomes-7f65733f-refusals --topic=snapshot-evidence
+& 'C:/Program Files/R/R-4.6.1/bin/x64/Rscript.exe' --vanilla <repo>/dev/pin_reference/extract-pin-reference.R --pin=C:/Users/maxth/ledgr-wt/pin-outcomes-7f65733f --fifo=C:/Users/maxth/ledgr-wt/pin-outcomes-7f65733f-fifo-live --refusals=C:/Users/maxth/ledgr-wt/pin-outcomes-7f65733f-refusals --topic=snapshot-evidence --out=<temporary directory>
 ```
 
 The extractor checks the record and normalized case-file digests against
