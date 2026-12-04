@@ -65,6 +65,12 @@ test_that("a feature map refuses missing, invalid, repeated and colliding aliase
     features = ledgr::ledgr_feature_map(sma_10 = ledgr::ledgr_ind_sma(5), candidate = ledgr::ledgr_ind_sma(ledgr::ledgr_param("n"))),
     opening = ledgr::ledgr_opening(cash = 100000), cost_model = ledgr::ledgr_cost_zero())
   expect_identical(refusal_of(ledgr::ledgr_run(exp, feature_params = list(n = 10L))), refusal_record("features", "map_run_collision"))
+  grid <- ledgr::ledgr_grid_cross(features = ledgr::ledgr_feature_grid(n = c(10L, 3L)),
+    strategy = ledgr::ledgr_strategy_grid(qty = 1))
+  sweep <- ledgr::ledgr_sweep(exp, grid)
+  expect_identical(sweep$status, c("FAILED", "DONE"))
+  expect_identical(sweep$error_class, c("ledgr_invalid_feature_map", NA_character_))
+  expect_identical(attr(sweep, "candidate_features")$status, c("failed", "ok"))
 })
 
 test_that("a named bundle entry and duplicate generated bundle IDs refuse, naming what to change", {

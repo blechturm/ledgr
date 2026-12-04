@@ -305,3 +305,33 @@ test_that("history reads select admissible, decision-axis or explicit instrument
   expect_identical(selection$admissible, c(FALSE, FALSE))
   expect_identical(selection$admissibility_reason, c("not_member", "target_restricted"))
 })
+
+test_that("quantity selection clears an unselected eligible holding, including a missing decision excluded explicitly", {
+  snapshot <- session_snapshot(list(AAA = c(10, 10, 10), BBB = c(20, 20, 20)), days = as.Date("2021-01-04") + 0:2)
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(),
+    opening = ledgr::ledgr_opening(cash = 100, positions = c(AAA = 3), cost_basis = c(AAA = 10)),
+    cost_model = ledgr::ledgr_cost_zero())
+  ctx <- ledgr::ledgr_pulse_snapshot(exp, ts_utc = "2021-01-05T21:00:00Z")
+  for (where in list(c(AAA = FALSE, BBB = TRUE), c(AAA = NA, BBB = TRUE))) {
+    selection <- ledgr::ledgr_selection(ctx, where = where, missing = "exclude")
+    expect_identical(c(ledgr::ledgr_target_quantity(selection, ctx, 2)), c(AAA = 0, BBB = 2))
+  }
+})
+
+test_that("an explicit known instrument outside the decision axis retains its history and exclusion reason", {
+  snapshot <- session_snapshot(list(AAA = c(10, 11, 12), BBB = c(20, 21, 22)),
+    days = as.Date("2021-01-04") + 0:2, membership = list("AAA"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(), universe = ledgr::ledgr_universe_members("u"),
+    opening = ledgr::ledgr_opening(cash = 100), cost_model = ledgr::ledgr_cost_zero())
+  ctx <- ledgr::ledgr_pulse_snapshot(exp, ts_utc = "2021-01-06T21:00:00Z")
+  history <- ledgr::ledgr_history_frame(ctx, bar = "close", lookback = 2, instruments = "BBB")
+  expect_identical(history$BBB, c(21, 22))
+  selection <- ledgr::ledgr_history_info(history)$selection
+  selection <- selection[selection$instrument_id == "BBB", ]
+  expect_identical(selection$instrument_id, "BBB")
+  expect_identical(selection$included, TRUE)
+  expect_identical(selection$admissible, FALSE)
+  expect_identical(selection$admissibility_reason, "not_on_decision_axis")
+})

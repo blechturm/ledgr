@@ -8,6 +8,37 @@
 # arithmetic, and the pin's recorded refusals (fixtures/features/refusals.csv;
 # PROVENANCE.md there).
 
+test_that("a Date cutoff settles a due dividend at that session close just as the first execution pulse", {
+  at <- as.POSIXct("2020-01-01 16:00:00", tz = "UTC")
+  dividend <- ledgr::ledgr_facts_equity_corporate_actions(data.frame(fact_id = "due", subtype = "ordinary_cash_dividend",
+    parent_instrument_id = "AAA", entitlement_time = at, effective_time = at, knowledge_time = at - 86400,
+    complete = TRUE, provenance_tier = "snapshot_bound", gross_cash_per_parent_unit = 0.5,
+    gross_cash_validated = TRUE, source = "test"))
+  snapshot <- availability_snapshot(families = list(dividend))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  seen <- new.env()
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
+    if (is.null(seen$first)) seen$first <- c(cash = ctx$cash, equity = ctx$equity, quantity = ctx$position[["AAA"]])
+    ctx$hold()
+  }, opening = ledgr::ledgr_opening(cash = 100, positions = c(AAA = 2), cost_basis = c(AAA = 10)),
+    cost_model = ledgr::ledgr_cost_zero())
+  con <- ledgr:::get_connection(snapshot)
+  counts <- function() {
+    vapply(c("runs", "ledger_events", "equity_curve", "run_diagnostics"), function(table) {
+      DBI::dbGetQuery(con, paste("SELECT COUNT(*) AS n FROM", table))$n
+    }, numeric(1))
+  }
+  before <- counts()
+  pulse <- ledgr::ledgr_pulse_snapshot(exp, ts_utc = as.Date("2020-01-01"))
+  expect_identical(pulse$ts_utc, "2020-01-01T16:00:00Z")
+  expect_identical(c(cash = pulse$cash, equity = pulse$equity, quantity = pulse$position[["AAA"]]),
+    c(cash = 101, equity = 121, quantity = 2))
+  expect_identical(counts(), before)
+  expect_null(seen$first)
+  close(ledgr::ledgr_run(exp))
+  expect_identical(seen$first, c(cash = 101, equity = 121, quantity = 2))
+})
+
 # AAA and BBB on eight daily bars from 2020-01-01, closing 110 + k and 120 + k.
 inspection_snapshot <- function() {
   ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = 110 + 1:8, BBB = 120 + 1:8)), db_path = tempfile(fileext = ".duckdb"))

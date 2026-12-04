@@ -140,6 +140,31 @@ test_that("every listed rule gives its documented width, and inputs map to their
   expect_identical(fields("MFI", "hlcv", n = 5), c("high", "low", "close", "volume"))
 })
 
+test_that("TTR catalogue declarations distinguish recursive algorithms and exclude return and dispersion inputs", {
+  skip_if_not_installed("TTR")
+  for (case in ttr_cases()) {
+    definition <- ttr_indicator(case)
+    recursive <- case$fn %in% c("EMA", "RSI", "MACD") && !identical(case$args$maType, "SMA")
+    recursive <- recursive || (case$fn == "ATR" && identical(case$output, "atr") && !identical(case$args$maType, "SMA"))
+    recursive <- recursive || (case$fn %in% c("CCI", "BBands") && identical(case$args$maType, "EMA"))
+    excluded <- case$fn %in% c("RSI", "ROC", "momentum", "CCI", "MFI", "runSD", "runVar", "runMAD", "ATR", "BBands")
+    # The middle band is a price-level moving average; the other outputs
+    # depend on dispersion.
+    if (case$fn == "BBands" && identical(case$output, "mavg")) excluded <- FALSE
+    expect_identical(definition$history_source, "catalogue", label = definition$id)
+    expect_identical(definition$history_class, if (recursive) "history_dependent" else "bounded", label = definition$id)
+    expect_identical(definition$input_carry, if (excluded) "excluded" else "eligible", label = definition$id)
+  }
+  # A noncatalogue argument and an explicitly changed dependency width follow
+  # the undeclared custom defaults, rather than inheriting certification.
+  for (definition in list(ledgr::ledgr_ind_ttr("SMA", input = "close", n = 3, requires_bars = 4),
+                          ledgr::ledgr_ind_ttr("RSI", input = "close", n = 3, maType = "EMA"))) {
+    expect_identical(definition$history_source, "default")
+    expect_identical(definition$history_class, "history_dependent")
+    expect_identical(definition$input_carry, "eligible")
+  }
+})
+
 test_that("ledgr's TTR values equal direct TTR output for every listed rule and documented output", {
   skip_if_not_installed("TTR")
   bars <- ttr_bars()
