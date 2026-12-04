@@ -54,6 +54,15 @@ worker <- function(out, lib, root) {
         invalid_lot_fill = refusal(tryCatch(ledgr:::ledgr_lot_fill(ledgr:::ledgr_lot_book(1L), 1L, 1L, 1, 100, -0.01),
                                             error = identity))
       )
+    },
+    tight_cash = function() with_positions(env$tight_cash_run()),
+    opening_book = function() with_positions(env$opening_book_run()),
+    refused_runs = function() {
+      lapply(c(s4_cash_overflow = "s4_cash_overflow", ovf_hold_1.9 = "ovf_hold_1.9", ovf_sell_1.9 = "ovf_sell_1.9",
+               ovf_sell_10 = "ovf_sell_10"), function(w) {
+        got <- env$refused_run(w)
+        c(refusal(got$condition), status = got$status, kept_events = got$kept_events)
+      })
     }
   )
   results <- lapply(workloads, function(w) w())

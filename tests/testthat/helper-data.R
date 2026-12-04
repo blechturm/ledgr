@@ -27,3 +27,36 @@ constant_bars <- function(prices, start = "2020-01-01") {
                low = prices[[id]], close = prices[[id]], volume = 1000, stringsAsFactors = FALSE)
   }))
 }
+
+# Daily bars from 2021-01-04, one row per instrument and day, prices swinging
+# `drift` around each instrument's level in `px` (open on a cosine, close on a
+# sine), volume 1000: the input of several pin gate workloads.
+wave_bars <- function(px, n_days, drift) {
+  dates <- as.POSIXct("2021-01-04", tz = "UTC") + 86400 * (seq_len(n_days) - 1L)
+  do.call(rbind, lapply(names(px), function(id) {
+    step <- seq_len(n_days)
+    close <- px[[id]] * (1 + drift * sin(step + match(id, names(px))))
+    open <- px[[id]] * (1 + drift * cos(step + match(id, names(px))))
+    data.frame(instrument_id = id, ts_utc = dates, open = open, high = pmax(open, close) * 1.001,
+               low = pmin(open, close) * 0.999, close = close, volume = 1000, stringsAsFactors = FALSE)
+  }))
+}
+
+# A declared session calendar (venue XNYS, known from the start of each day)
+# whose open sessions are `dates`; the other civil days between them are
+# closed.
+session_facts <- function(dates, open = "09:30:00", close = "16:00:00") {
+  dates <- as.Date(dates)
+  days <- seq(min(dates), max(dates), by = "day")
+  is_open <- days %in% dates
+  ledgr::ledgr_facts_sessions(data.frame(session_date = days, status = ifelse(is_open, "open", "closed"),
+    session_open = ifelse(is_open, open, NA), session_close = ifelse(is_open, close, NA),
+    knowledge_time = as.POSIXct(days, tz = "UTC") - 1), venue_id = "XNYS")
+}
+
+# Rows of a store, read with their own connection, closed on every exit.
+store_rows <- function(db_path, sql, params = list()) {
+  con <- DBI::dbConnect(duckdb::duckdb(), db_path, read_only = TRUE)
+  on.exit(DBI::dbDisconnect(con, shutdown = TRUE), add = TRUE)
+  DBI::dbGetQuery(con, sql, params = params)
+}
