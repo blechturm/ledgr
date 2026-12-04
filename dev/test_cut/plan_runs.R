@@ -15,7 +15,10 @@ arg <- function(n, d = NULL) { v <- grep(paste0("^--", n, "="), argv, value = TR
 here <- dirname(normalizePath(sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)[[1L]]), winslash = "/"))
 runs <- arg("runs"); dir.create(runs, recursive = TRUE, showWarnings = FALSE)
 rd <- function(f) utils::read.csv(f, stringsAsFactors = FALSE, na.strings = character())
-hits <- rd(file.path(arg("trace"), "trace_hits.csv"))
+# --all-files=<file of test file names> (Cut 30, LDG-3310): every clean and fault job runs the
+# complete list, not a trace selection; --trace is then not read.
+all_files <- arg("all-files", "")
+hits <- if (nzchar(all_files)) data.frame(file = character(), fn = character()) else rd(file.path(arg("trace"), "trace_hits.csv"))
 faults <- rd(file.path(arg("faults"), "faults.csv")); sites <- rd(file.path(arg("faults"), "sites.csv"))
 only <- arg("only-files", "")
 if (nzchar(only)) hits <- hits[hits$file %in% readLines(only), ]
@@ -27,7 +30,7 @@ for (k in seq_len(nrow(run_faults))) {
   fns <- unique(sites$fn[sites$fault == id])
   host <- unique(ifelse(fns %in% toplevel & fns != "ledgr_fold_envelope_plain", fns, "ledgr_fold_envelope"))
   if (!length(host)) host <- "ledgr_fold_envelope"
-  files <- sort(unique(hits$file[hits$fn %in% host]))
+  files <- if (nzchar(all_files)) readLines(all_files) else sort(unique(hits$file[hits$fn %in% host]))
   for (b in strsplit(as.character(run_faults$bounds[[k]]), "/", fixed = TRUE)[[1L]]) {
     sel[[length(sel) + 1L]] <- data.frame(fault = id, kind = run_faults$kind[[k]], debug = run_faults$debug[[k]], bound = as.integer(b),
       host = paste(host, collapse = ";"), n_files = length(files), files = paste(files, collapse = ";"))
@@ -49,7 +52,7 @@ if (nzchar(minus)) {
 }
 rscript <- "C:/Program Files/R/R-4.6.1/bin/x64/Rscript.exe"
 job <- function(fault, debug, bound, files_txt, out) sprintf(
-  "cd %s && LEDGR_INTERNAL_DEBUG=%d \"%s\" %s --lib=%s --repo=%s --commit=%s --tests=%s --files=%s --sites=%s --fault=%s --bound=%d --out=%s > %s 2>&1",
+  "cd %s && NOT_CRAN=true LEDGR_INTERNAL_DEBUG=%d \"%s\" %s --lib=%s --repo=%s --commit=%s --tests=%s --files=%s --sites=%s --fault=%s --bound=%d --out=%s > %s 2>&1",
   runs, debug, rscript, file.path(here, "fault_run.R"), arg("lib"), arg("repo"), arg("commit"), arg("tests"), files_txt,
   file.path(arg("faults"), "sites.csv"), fault, bound, out, sub("[.]csv$", ".log", out))
 # Two job lists: the clean runs (one per condition) first; a driver runs the fault jobs only after
