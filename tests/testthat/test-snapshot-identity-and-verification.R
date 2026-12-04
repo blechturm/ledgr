@@ -166,31 +166,87 @@ test_that("the root excludes the snapshot ID and envelope metadata and binds bar
   days <- as.POSIXct("2020-01-01", tz = "UTC") + 0:2 * 86400
   instruments <- instrument_rows(c("AAA", "BBB"))
   bars <- corpus_bars(c("AAA", "BBB"), days)
-  changed_root <- function(statement) {
-    built <- direct_snapshot(instruments, bars)
-    with_store(built$path, function(con) {
-      DBI::dbExecute(con, statement, params = list(built$snapshot_id))
-      ledgr:::ledgr_snapshot_hash(con, built$snapshot_id)
-    })
-  }
-  root <- direct_snapshot(instruments, bars)$root
+  built <- direct_snapshot(instruments, bars)
+  root <- built$root
   expect_identical(direct_snapshot(instruments[2:1, ], bars[rev(seq_len(nrow(bars))), ])$root, root)
-  expect_false(identical(changed_root(
-    "UPDATE snapshot_bars SET close = close + 0.01 WHERE snapshot_id = ? AND instrument_id = 'AAA'"), root))
-  expect_false(identical(changed_root(
-    "UPDATE snapshot_instruments SET multiplier = 2 WHERE snapshot_id = ? AND instrument_id = 'AAA'"), root))
-  expect_identical(changed_root("UPDATE snapshots SET meta_json = '{\"changed\":true}' WHERE snapshot_id = ?"), root)
-
-  # The same content under another snapshot ID.
-  renamed <- direct_snapshot(instruments, bars)
-  renamed_root <- with_store(renamed$path, function(con) {
+  with_store(built$path, function(con) {
+    # Applies `change`, recomputes the root, then applies `restore`.
+    root_after <- function(change, restore) {
+      DBI::dbExecute(con, change, params = list(built$snapshot_id))
+      out <- ledgr:::ledgr_snapshot_hash(con, built$snapshot_id)
+      DBI::dbExecute(con, restore, params = list(built$snapshot_id))
+      out
+    }
+    expect_false(identical(root_after(
+      "UPDATE snapshot_bars SET close = close + 0.01 WHERE snapshot_id = ? AND instrument_id = 'AAA'",
+      "UPDATE snapshot_bars SET close = close - 0.01 WHERE snapshot_id = ? AND instrument_id = 'AAA'"), root))
+    expect_false(identical(root_after(
+      "UPDATE snapshot_instruments SET multiplier = 2 WHERE snapshot_id = ? AND instrument_id = 'AAA'",
+      "UPDATE snapshot_instruments SET multiplier = 1 WHERE snapshot_id = ? AND instrument_id = 'AAA'"), root))
+    expect_identical(ledgr:::ledgr_snapshot_hash(con, built$snapshot_id), root)
+    DBI::dbExecute(con, "UPDATE snapshots SET meta_json = '{\"changed\":true}' WHERE snapshot_id = ?",
+                   params = list(built$snapshot_id))
+    expect_identical(ledgr:::ledgr_snapshot_hash(con, built$snapshot_id), root)
+    # The same content under another snapshot ID.
     for (table in c("snapshots", "snapshot_instruments", "snapshot_bars")) {
       DBI::dbExecute(con, paste("UPDATE", table, "SET snapshot_id = 'renamed' WHERE snapshot_id = ?"),
-                     params = list(renamed$snapshot_id))
+                     params = list(built$snapshot_id))
     }
-    ledgr:::ledgr_snapshot_hash(con, "renamed")
+    expect_identical(ledgr:::ledgr_snapshot_hash(con, "renamed"), root)
   })
-  expect_identical(renamed_root, root)
+})
+
+test_that("rule 4 reproduces the conformance roots of real inputs holding every fact family", {
+  # Instant clocks: sessions, a complete membership set, a halt, lifetime
+  # facts, a dividend and one quarantined bar.
+  snapshot <- all_family_snapshot()
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  expect_identical(ledgr::ledgr_snapshot_info(snapshot)$snapshot_hash,
+                   "029f4cf4557412b7cd8daab1be622c51547089ae7289e6473e028c9d739e97ac")
+
+  # Civil dates in New York: sessions, a membership set, a membership
+  # interval, a halt, a lifetime fact and a dividend dated by session, plus a
+  # bar quarantined for a zero low.
+  days <- as.Date("2021-01-04") + 0:4
+  closes <- as.POSIXct(paste(days, "21:00:00"), tz = "UTC")
+  bars <- rbind(data.frame(instrument_id = "AAA", ts_utc = closes, open = 10, high = 11, low = 9, close = 10, volume = 100),
+                data.frame(instrument_id = "BBB", ts_utc = closes, open = 20, high = 21, low = 19, close = 20, volume = 100))
+  bars$low[[7L]] <- 0
+  set <- data.frame(effective_from = days[[1L]], knowledge_time = days[[1L]], source = "v")
+  set$members <- I(list(c("AAA", "BBB")))
+  civil <- ledgr::ledgr_snapshot_from_df(bars, instruments_df = data.frame(instrument_id = c("AAA", "BBB")),
+    facts = ledgr::ledgr_facts(
+      ledgr::ledgr_facts_sessions(data.frame(session_date = days, status = "open", session_open = "09:30:00",
+                                             session_close = "16:00:00"),
+                                  venue_id = "XNYS", timezone = "America/New_York", knowledge = "assume_effective"),
+      ledgr::ledgr_facts_membership_snapshots(set, universe_id = "u", complete = TRUE),
+      ledgr::ledgr_facts_membership_intervals(data.frame(instrument_id = "BBB", effective_from = days[[2L]],
+                                                         effective_to = days[[4L]], knowledge_time = days[[2L]], member = TRUE,
+                                                         source = "v"), universe_id = "w"),
+      ledgr::ledgr_facts_trading_status(data.frame(instrument_id = "BBB", effective_from = days[[3L]], effective_to = days[[4L]],
+                                                   status = "halted", source = "venue"), knowledge = "assume_effective"),
+      ledgr::ledgr_facts_lifetime(data.frame(instrument_id = "AAA", effective_from = days[[1L]], assertion = "known_active",
+                                             source = "v"), knowledge = "assume_effective"),
+      ledgr::ledgr_facts_equity_corporate_actions(data.frame(
+        fact_id = "div", subtype = "ordinary_cash_dividend", parent_instrument_id = "AAA", entitlement_time = days[[2L]],
+        effective_time = days[[3L]], complete = TRUE, provenance_tier = "snapshot_bound", gross_cash_per_parent_unit = 0.25,
+        gross_cash_validated = TRUE, source = "v"))),
+    invalid_observations = "quarantine", price_basis = "split_adjusted", db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(civil), add = TRUE)
+  expect_identical(ledgr::ledgr_snapshot_info(civil)$snapshot_hash,
+                   "b4ba19be08cc923acb18fad93bf3e5d0c3d4e9a592cb80312ca9a3c0cccd3e85")
+
+  # 10,001 lifetime facts: the fact section crosses the 10,000-row block.
+  ids <- sprintf("L%05d", 1:10001)
+  many <- ledgr::ledgr_snapshot_from_df(
+    constant_bars(list(AAA = c(10, 11, 12))), instruments_df = data.frame(instrument_id = c("AAA", ids)),
+    facts = ledgr::ledgr_facts(ledgr::ledgr_facts_lifetime(data.frame(
+      instrument_id = ids, effective_from = as.POSIXct("2020-01-01", tz = "UTC"),
+      knowledge_time = as.POSIXct("2019-12-31", tz = "UTC"), assertion = "known_active", source = "v"))),
+    price_basis = "split_adjusted", db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(many), add = TRUE)
+  expect_identical(ledgr::ledgr_snapshot_info(many)$snapshot_hash,
+                   "f200a1a36adf53243fa0bf9ccbfa8555746d4ee8cd69092f9889b53fabb2a5e3")
 })
 
 test_that("fact content moves the root, while the order facts and rows arrive in does not", {
@@ -237,8 +293,9 @@ test_that("a tampered fact table keeps the stored root but refuses the next run 
     snapshot_sessions = "UPDATE snapshot_sessions SET status = 'closed' WHERE snapshot_id = ? AND session_date = DATE '2020-01-05'",
     snapshot_observation_quarantine = "UPDATE snapshot_observation_quarantine SET reason = 'tampered' WHERE snapshot_id = ?"
   )
-  for (table in names(tampers)) {
+  tamper <- function(table) {
     snapshot <- all_family_snapshot()
+    on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
     root <- ledgr::ledgr_snapshot_info(snapshot)$snapshot_hash[[1L]]
     expect_gt(DBI::dbExecute(ledgr:::get_connection(snapshot), tampers[[table]], params = list(snapshot$snapshot_id)), 0)
     # A metadata read still returns the stored root.
@@ -251,15 +308,16 @@ test_that("a tampered fact table keeps the stored root but refuses the next run 
                    "Snapshot hash mismatch; facts inspection refuses corrupted evidence.", fixed = TRUE,
                    class = "ledgr_facts_snapshot_hash_mismatch")
     }
-    ledgr::ledgr_snapshot_close(snapshot)
   }
+  for (table in names(tampers)) tamper(table)
 })
 
 test_that("a stored hash-rule marker other than 4 refuses at every content boundary", {
   ids <- c(marker_missing = NA_integer_, marker_one = 1L, marker_three = 3L, marker_unknown = 99L)
-  for (id in names(ids)) {
+  marker_case <- function(id) {
     path <- tempfile(fileext = ".duckdb")
     snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = c(1, 1, 1))), db_path = path, snapshot_id = "marker")
+    on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
     exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$flat(), opening = ledgr::ledgr_opening(cash = 1000),
                                    cost_model = ledgr::ledgr_cost_zero())
     DBI::dbExecute(ledgr:::get_connection(snapshot), "UPDATE snapshots SET hash_rule_version = ? WHERE snapshot_id = 'marker'",
@@ -276,8 +334,8 @@ test_that("a stored hash-rule marker other than 4 refuses at every content bound
     for (boundary in names(refusals)) expect_recorded_refusal(refusals[[boundary]], "snapshot-validation", id)
     # Metadata-only reads still answer.
     expect_identical(ledgr::ledgr_snapshot_info(snapshot)$hash_rule_version, ids[[id]])
-    ledgr::ledgr_snapshot_close(snapshot)
   }
+  for (id in names(ids)) marker_case(id)
 })
 
 test_that("a committed seal or a successful verification establishes the process-local verified entry", {
@@ -315,7 +373,7 @@ test_that("a committed seal or a successful verification establishes the process
   expect_true(verified(copy))
 })
 
-test_that("a seal whose commit fails, or one in an in-memory store, enters nothing", {
+test_that("a seal whose hash read or commit fails, or one in an in-memory store, enters nothing", {
   bars <- constant_bars(list(AAA = c(10, 11, 12)))
   failed <- direct_snapshot(instrument_rows("AAA"), bars, seal = FALSE)
   execute <- DBI::dbExecute
@@ -334,6 +392,25 @@ test_that("a seal whose commit fails, or one in an in-memory store, enters nothi
     info <- ledgr::ledgr_snapshot_info(con, failed$snapshot_id)
     expect_identical(info$status, "CREATED")
     expect_identical(info$snapshot_hash, NA_character_)
+    expect_false(info$verified_in_process)
+  })
+
+  # A read failure while hashing, at the DBI boundary, fails the seal: FAILED
+  # with its error recorded, no root, no seal time, no entry.
+  unreadable <- direct_snapshot(instrument_rows("AAA"), bars, seal = FALSE)
+  query <- DBI::dbGetQuery
+  with_store(unreadable$path, function(con) {
+    refusal <- tryCatch(testthat::with_mocked_bindings(
+      dbGetQuery = function(conn, statement, ...) {
+        if (startsWith(statement, "SELECT instrument_id, symbol, currency, asset_class,")) stop("injected hash read failure")
+        query(conn, statement, ...)
+      },
+      ledgr::ledgr_snapshot_seal(con, unreadable$snapshot_id), .package = "DBI"), error = identity)
+    expect_s3_class(refusal, "LEDGR_SNAPSHOT_SEAL_FAILED")
+    info <- ledgr::ledgr_snapshot_info(con, unreadable$snapshot_id)
+    expect_identical(info$status, "FAILED")
+    expect_identical(c(info$snapshot_hash, info$sealed_at_utc), c(NA_character_, NA_character_))
+    expect_identical(info$error_msg, "LEDGR_SNAPSHOT_SEAL_FAILED: injected hash read failure")
     expect_false(info$verified_in_process)
   })
 
@@ -429,6 +506,7 @@ test_that("an explicit verification recomputes the root even for a verified hand
 test_that("serialized research objects start unverified in a fresh R process", {
   path <- tempfile(fileext = ".duckdb")
   snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = c(10, 11, 12))), db_path = path)
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$flat(), opening = ledgr::ledgr_opening(cash = 1000),
                                  cost_model = ledgr::ledgr_cost_zero())
   expect_true(ledgr::ledgr_snapshot_info(snapshot)$verified_in_process)

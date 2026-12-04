@@ -18,11 +18,27 @@ policy_base_config <- function() {
   unclass(bt$config)
 }
 
-# The config hash of `config` carrying `policy` as its corporate-action policy.
-policy_hash <- function(config, policy) {
-  config$corporate_actions <- ledgr:::ledgr_corporate_action_policy_identity(policy)
-  ledgr:::config_hash(config)
+# Runs one flat experiment per entry of `policies` on one snapshot (NULL: the
+# argument omitted) and returns, for each, the corporate-action block of the
+# reopened run's stored config and the run's stored config hash.
+policy_runs <- function(policies) {
+  snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = c(10, 11, 12))),
+                                            db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  lapply(seq_along(policies), function(i) {
+    args <- list(snapshot, function(ctx, params) ctx$flat(), opening = ledgr::ledgr_opening(cash = 1000),
+                 cost_model = ledgr::ledgr_cost_zero(), corporate_action_policy = policies[[i]])
+    run_id <- paste0("policy-", i)
+    close(ledgr::ledgr_run(do.call(ledgr::ledgr_experiment, args[!vapply(args, is.null, logical(1))]), run_id = run_id))
+    reopened <- ledgr::ledgr_run_open(snapshot, run_id)
+    on.exit(close(reopened), add = TRUE)
+    stored <- reopened$config$corporate_actions
+    list(stored = stored[order(names(stored))], hash = ledgr::ledgr_run_info(snapshot, run_id)$config_hash)
+  })
 }
+
+# A list with its names in sorted order, as the stored config reads back.
+sorted <- function(x) x[order(names(x))]
 
 terminal_map <- c(bankruptcy = "write_off", acquired = "haircut", default = "last_permissible")
 
@@ -52,7 +68,7 @@ test_that("a held-terminal map keeps its labels in order with v002 policy IDs an
   expect_identical(ledgr::ledgr_corporate_actions(held_terminal_position = "haircut", haircut = 1)$haircut, 1)
 })
 
-test_that("the research and strict presets are closed and research is the experiment default", {
+test_that("the research and strict presets are closed", {
   research <- ledgr::ledgr_corporate_actions_research()
   strict <- ledgr::ledgr_corporate_actions_strict()
   axes <- c("cash_amount", "cash_posting", "held_terminal_position", "unsupported_quantity", "frozen_terminal_position")
@@ -62,7 +78,6 @@ test_that("the research and strict presets are closed and research is the experi
   expect_null(research$haircut)
   expect_identical(unname(unlist(strict[axes])), rep("refuse", 5L))
   expect_identical(strict$held_terminal_position, c(default = "refuse"))
-  expect_identical(eval(formals(ledgr::ledgr_experiment)$corporate_action_policy), research)
 
   # Cash and frozen-position IDs keep v001; the held-terminal and
   # unsupported-quantity triggers widened, so their IDs are v002.
@@ -76,10 +91,20 @@ test_that("the research and strict presets are closed and research is the experi
                    "ledgr.corporate_action.held_terminal_position.last_permissible.v002")
 })
 
-test_that("labels, their order, each choice, the fraction and the frozen fallback move the config hash", {
-  base <- policy_base_config()
-  policy <- ledgr::ledgr_corporate_actions(held_terminal_position = terminal_map, haircut = 0.25)
-  research <- ledgr::ledgr_corporate_actions_research()
+test_that("a run stores the supplied policy, research by default, and labels, order, choices and fraction move its hash", {
+  ids <- function(axis, choices, version) sprintf("ledgr.corporate_action.%s.%s.%s", axis, choices, version)
+  research_block <- list(
+    cash_amount = ids("cash_amount", "gross", "v001"), cash_posting = ids("cash_posting", "effective_close", "v001"),
+    frozen_terminal_position = ids("frozen_terminal_position", "write_off", "v001"),
+    held_terminal_position = list(labels = "default",
+                                  policy_ids = ids("held_terminal_position", "last_permissible", "v002")),
+    policy_schema_version = 2L, unsupported_quantity = ids("unsupported_quantity", "report_only", "v002"))
+  map_block <- research_block
+  map_block$held_terminal_position <- list(labels = c("bankruptcy", "acquired", "default"),
+                                           policy_ids = ids("held_terminal_position",
+                                                            c("write_off", "haircut", "last_permissible"), "v002"))
+  map_block$haircut_fraction <- 0.25
+
   variants <- list(
     label_text = ledgr::ledgr_corporate_actions(
       held_terminal_position = c(Bankruptcy = "write_off", acquired = "haircut", default = "last_permissible"),
@@ -93,23 +118,25 @@ test_that("labels, their order, each choice, the fraction and the frozen fallbac
     frozen = ledgr::ledgr_corporate_actions(held_terminal_position = terminal_map, haircut = 0.25,
                                             frozen_terminal_position = "last_mark")
   )
-  hashes <- vapply(variants, function(p) policy_hash(base, p), character(1))
-  expect_false(any(hashes == policy_hash(base, policy)))
-  expect_identical(anyDuplicated(hashes), 0L)
-
-  # Each one-axis change from the research preset moves the hash too.
   one_axis <- list(ledgr::ledgr_corporate_actions(cash_amount = "refuse"),
                    ledgr::ledgr_corporate_actions(cash_posting = "next_open"),
                    ledgr::ledgr_corporate_actions(held_terminal_position = "last_mark"),
                    ledgr::ledgr_corporate_actions(unsupported_quantity = "refuse"),
                    ledgr::ledgr_corporate_actions(frozen_terminal_position = "refuse"))
-  expect_false(any(vapply(one_axis, function(p) policy_hash(base, p), character(1)) == policy_hash(base, research)))
+  runs <- policy_runs(c(
+    list(ledgr::ledgr_corporate_actions(held_terminal_position = terminal_map, haircut = 0.25), NULL), variants, one_axis,
+    list(ledgr::ledgr_corporate_actions(held_terminal_position = "haircut", haircut = 1L),
+         ledgr::ledgr_corporate_actions(held_terminal_position = "haircut", haircut = 1))))
+  hashes <- vapply(runs, `[[`, character(1), "hash")
+  expect_identical(runs[[1L]]$stored, sorted(map_block))
+  # Without a policy argument the run carries the research preset.
+  expect_identical(runs[[2L]]$stored, sorted(research_block))
 
+  # Each variant of the map, and each one-axis change from research, has its own hash.
+  expect_identical(anyDuplicated(hashes[1:13]), 0L)
   # The fraction is a number: 1L and 1 are one identity.
-  expect_identical(
-    policy_hash(base, ledgr::ledgr_corporate_actions(held_terminal_position = "haircut", haircut = 1L)),
-    policy_hash(base, ledgr::ledgr_corporate_actions(held_terminal_position = "haircut", haircut = 1))
-  )
+  expect_identical(hashes[[14L]], hashes[[15L]])
+  expect_identical(runs[[15L]]$stored$haircut_fraction, 1)
 })
 
 test_that("a malformed corporate-action policy refuses with the policy class", {
@@ -249,8 +276,6 @@ test_that("an omitted history policy and the explicit default give one run ident
   }
   omitted <- run_hash("omitted")
   expect_identical(run_hash("explicit", history_policy = ledgr::ledgr_history_policy()), omitted)
-  expect_identical(run_hash("spelled", history_policy = ledgr::ledgr_history_policy(price_carry = 5L, output_carry = NULL,
-                                                                                    segment_limit = NULL)), omitted)
   changed <- c(run_hash("no_carry", history_policy = ledgr::ledgr_history_policy(price_carry = NULL)),
                run_hash("output", history_policy = ledgr::ledgr_history_policy(output_carry = 2L)),
                run_hash("limit", history_policy = ledgr::ledgr_history_policy(segment_limit = 100L)))

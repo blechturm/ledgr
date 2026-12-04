@@ -35,7 +35,9 @@ test_that("an off-session bar is sealed and recorded outside the hash, and is ne
   expect_identical(record$disposition, "sealed_not_a_pulse")
   expect_identical(record$supplied_instrument_id, "AAA")
   expect_identical(as.numeric(record$supplied_ts_utc), as.numeric(saturday))
-  expect_match(record$original_row_json, "\"close\":999.0", fixed = TRUE)
+  saved <- yyjsonr::read_json_str(record$original_row_json)
+  expect_identical(c(saved$open, saved$high, saved$low, saved$close), c(999, 999, 999, 999))
+  expect_identical(c(saved$instrument_id, saved$ts_utc), c("AAA", "2024-01-06T16:00:00Z"))
   con <- ledgr:::get_connection(snapshot)
   expect_identical(DBI::dbGetQuery(con, "SELECT COUNT(*) AS n FROM snapshot_bars WHERE close = 999")$n, 1)
   # Derived evidence: no quarantined observation is counted.
@@ -103,7 +105,8 @@ test_that("under quarantine an off-session record sits beside a quarantined row 
   records <- as.data.frame(ledgr::ledgr_snapshot_quarantine(odd))
   records <- records[order(records$supplied_instrument_id), ]
   expect_identical(records$supplied_instrument_id, c("AAA", "BBB"))
-  expect_true(all(grepl(paste0("\"note\":\"", cafe, "\""), records$original_row_json, fixed = TRUE)))
-  expect_match(records$original_row_json[[1L]], "\"score\":\"Inf\"", fixed = TRUE)
-  expect_match(records$original_row_json[[2L]], "\"score\":1.0", fixed = TRUE)
+  saved <- lapply(records$original_row_json, yyjsonr::read_json_str)
+  expect_identical(vapply(saved, `[[`, character(1), "note"), rep(cafe, 2L))
+  expect_identical(saved[[1L]]$score, "Inf")
+  expect_identical(saved[[2L]]$score, 1)
 })

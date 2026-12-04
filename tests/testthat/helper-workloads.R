@@ -108,10 +108,11 @@ opening_run <- function(strategy, cost_model, days = 3L, run_id = "opening",
 # no entitlement clock, effective at session `effective` and known 6.5 hours
 # before session `known` closes (NA: no knowledge time). Runs a hold strategy
 # in the store at `db_path` and returns the refusal, or NULL when the run
-# completes. With `folds`, a list of (test start, test end) session pairs, it
-# runs a walk-forward instead, each fold training from the first session to
-# the one before its test start.
-entitlement_run <- function(subtype, effective, known = NA_integer_, folds = NULL,
+# completes. `window`, a (start, end) session pair, runs only that window.
+# With `folds`, a list of (test start, test end) session pairs, it runs a
+# walk-forward instead, each fold training from the first session to the one
+# before its test start.
+entitlement_run <- function(subtype, effective, known = NA_integer_, window = NULL, folds = NULL,
                             db_path = tempfile(fileext = ".duckdb")) {
   days <- as.Date("2021-01-04") + c(0:4, 7:9)
   utc <- function(d) as.POSIXct(paste(d, "21:00:00"), tz = "UTC")
@@ -142,7 +143,12 @@ entitlement_run <- function(subtype, effective, known = NA_integer_, folds = NUL
     opening = ledgr::ledgr_opening(cash = 1000, positions = c(AAA = 2, BBB = 1), cost_basis = c(AAA = 10, BBB = 21)),
     corporate_action_policy = ledgr::ledgr_corporate_actions_research())
   if (is.null(folds)) {
-    result <- tryCatch(ledgr::ledgr_run(exp, run_id = "entitlement-refusal"), error = identity)
+    result <- tryCatch(if (is.null(window)) {
+      ledgr::ledgr_run(exp, run_id = "entitlement-refusal")
+    } else {
+      ledgr:::ledgr_run_window(exp, window = ledgr:::ledgr_experiment_window(exp, days[[window[[1L]]]], days[[window[[2L]]]]),
+                               run_id = "entitlement-window")
+    }, error = identity)
     if (inherits(result, "error")) return(result)
     close(result)
     return(NULL)

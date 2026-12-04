@@ -28,6 +28,18 @@ test_that("ingest finds one instrument and instant given in two spellings as a d
                "duplicate (instrument_id, ts_utc) rows", fixed = TRUE, class = "ledgr_invalid_args")
 })
 
+test_that("ingest keeps two instants that print alike in a local zone as two bars", {
+  # 05:30 and 06:30 UTC on 2021-11-07 both print as 01:30 in New York (the
+  # fall-back hour); the instrument-and-instant key must keep them apart.
+  instants <- .POSIXct(c(1636263000, 1636266600), tz = "America/New_York")
+  expect_identical(format(instants[[1L]]), format(instants[[2L]]))
+  snapshot <- ledgr::ledgr_snapshot_from_df(data.frame(instrument_id = "AAA", ts_utc = instants, open = 1, high = 1, low = 1,
+                                                       close = 1, volume = 1), db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  stored <- DBI::dbGetQuery(ledgr:::get_connection(snapshot), "SELECT ts_utc FROM snapshot_bars ORDER BY ts_utc")$ts_utc
+  expect_identical(as.numeric(stored), c(1636263000, 1636266600))
+})
+
 test_that("canonical JSON's session cache never returns one input's bytes for another", {
   expect_identical(as.character(ledgr:::canonical_json(list(x = 1L))), "{\"x\":1}")
   expect_identical(as.character(ledgr:::canonical_json(list(x = 1))), "{\"x\":1.0}")

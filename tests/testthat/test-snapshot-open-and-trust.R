@@ -87,12 +87,15 @@ test_that("opening takes the only sealed snapshot and never creates a store or o
   expect_false(file.exists(path))
 
   only <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = c(10, 11, 12))), db_path = path, snapshot_id = "only")
+  on.exit(ledgr::ledgr_snapshot_close(only), add = TRUE)
   ledgr::ledgr_snapshot_close(only)
   opened <- ledgr::ledgr_snapshot_open(path)
+  on.exit(ledgr::ledgr_snapshot_close(opened), add = TRUE)
   expect_identical(opened$snapshot_id, "only")
   ledgr::ledgr_snapshot_close(opened)
-  ledgr::ledgr_snapshot_close(ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = c(10, 11, 12))), db_path = path,
-                                                            snapshot_id = "other"))
+  other <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = c(10, 11, 12))), db_path = path, snapshot_id = "other")
+  on.exit(ledgr::ledgr_snapshot_close(other), add = TRUE)
+  ledgr::ledgr_snapshot_close(other)
   expect_error(ledgr::ledgr_snapshot_open(path), "ledgr_snapshot_list", fixed = TRUE, class = "ledgr_snapshot_id_required")
 
   unsealed_path <- tempfile(fileext = ".duckdb")

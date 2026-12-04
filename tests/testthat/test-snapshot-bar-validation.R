@@ -362,10 +362,16 @@ test_that("a quarantined row keeps its extra columns in its saved copy, outside 
   }
   baseline <- seal()
   expect_length(baseline$saved, 1L)
-  for (extra in list(c("extra", "1"), c("extra", "0001"), c("extra", "NA"), c("note", "anything"))) {
+  # Each extra value is kept as the reader typed it: 1 a number, the rest text.
+  extras <- list(list("extra", "1", 1), list("extra", "0001", "0001"), list("extra", "NA", "NA"),
+                 list("note", "anything", "anything"))
+  for (extra in extras) {
     with_extra <- seal(paste0(bars_header, ",", extra[[1L]]), paste0(rows, ",", extra[[2L]]))
     expect_identical(with_extra$root, baseline$root)
-    expect_match(with_extra$saved, paste0("\"", extra[[1L]], "\""), fixed = TRUE)
+    saved <- yyjsonr::read_json_str(with_extra$saved)
+    expect_identical(saved[[extra[[1L]]]], extra[[3L]], label = extra[[2L]])
+    expect_identical(c(saved$instrument_id, saved$ts_utc), c("AAA", "2024-01-03"))
+    expect_identical(c(saved$open, saved$high, saved$low, saved$close, saved$volume), c(11, 8, 10, 11, 100))
   }
   # The quarantine itself is hashed: without the invalid row the root differs.
   clean <- seal(body = sub(",8,", ",12,", rows, fixed = TRUE))
