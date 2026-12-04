@@ -5,7 +5,8 @@
 # under contracts.md#contract-persistence-fold-evidence.
 
 test_that("incomplete terminal evidence reopens and repeats unchanged without replay", {
-  snapshot <- persistence_session_snapshot(list(AAA = c(10, NA, NA, NA), CLOCK = rep(1, 4)))
+  snapshot <- availability_snapshot(list(AAA = c(10, NA, NA, NA), CLOCK = rep(1, 4)),
+    venue_id = "V", knowledge_time = NULL)
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(),
     opening = ledgr::ledgr_opening(cash = 100, positions = c(AAA = 2), cost_basis = c(AAA = 8)),
@@ -50,7 +51,8 @@ test_that("incomplete terminal evidence reopens and repeats unchanged without re
 })
 
 test_that("nonterminal rows with valid committed completion finalize without a second fold", {
-  snapshot <- persistence_session_snapshot(list(AAA = c(10, NA, NA, NA), CLOCK = rep(1, 4)))
+  snapshot <- availability_snapshot(list(AAA = c(10, NA, NA, NA), CLOCK = rep(1, 4)),
+    venue_id = "V", knowledge_time = NULL)
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(),
     opening = ledgr::ledgr_opening(cash = 100, positions = c(AAA = 2), cost_basis = c(AAA = 8)),
@@ -76,7 +78,8 @@ test_that("nonterminal rows with valid committed completion finalize without a s
 })
 
 test_that("a stop on the first pulse persists typed empty equity without an invented valuation", {
-  snapshot <- persistence_session_snapshot(list(AAA = c(NA, NA, 10, 10), CLOCK = rep(1, 4)))
+  snapshot <- availability_snapshot(list(AAA = c(NA, NA, 10, 10), CLOCK = rep(1, 4)),
+    venue_id = "V", knowledge_time = NULL)
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(),
     opening = ledgr::ledgr_opening(cash = 100, positions = c(AAA = 2), cost_basis = c(AAA = 8)),

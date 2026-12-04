@@ -30,17 +30,24 @@ constant_bars <- function(prices, start = "2020-01-01") {
 
 # Declared daily sessions and bars. NA prices mean an absent observation,
 # while the snapshot's instrument table still declares that instrument.
-availability_sessions <- function(days = 4L, timezone = "UTC", knowledge = "evidenced") {
-  rows <- data.frame(session_date = as.Date("2020-01-01") + seq_len(days) - 1L,
+# NULL knowledge_time means one second before each session date's UTC midnight.
+availability_sessions <- function(days = 4L, timezone = "UTC", knowledge = "evidenced", venue_id = "TEST",
+                                  knowledge_time = as.POSIXct("2019-12-01", tz = "UTC"), start = "2020-01-01") {
+  rows <- data.frame(session_date = as.Date(start) + seq_len(days) - 1L,
     status = "open", session_open = "09:30:00", session_close = "16:00:00")
-  if (knowledge == "evidenced") rows$knowledge_time <- as.POSIXct("2019-12-01", tz = "UTC")
-  ledgr::ledgr_facts_sessions(rows, "TEST", timezone = timezone, knowledge = knowledge)
+  if (knowledge == "evidenced") {
+    rows$knowledge_time <- if (is.null(knowledge_time)) as.POSIXct(rows$session_date, tz = "UTC") - 1 else knowledge_time
+  }
+  ledgr::ledgr_facts_sessions(rows, venue_id, timezone = timezone, knowledge = knowledge)
 }
 
 availability_snapshot <- function(prices = list(AAA = rep(10, 4)), families = list(),
-                                  sessions = availability_sessions(length(prices[[1L]])),
-                                  price_basis = "split_adjusted", db_path = tempfile(fileext = ".duckdb")) {
-  bars <- constant_bars(prices)
+                                  sessions = availability_sessions(length(prices[[1L]]), venue_id = venue_id,
+                                    knowledge_time = knowledge_time, start = start),
+                                  price_basis = "split_adjusted", db_path = tempfile(fileext = ".duckdb"),
+                                  start = "2020-01-01", venue_id = "TEST",
+                                  knowledge_time = as.POSIXct("2019-12-01", tz = "UTC")) {
+  bars <- constant_bars(prices, start)
   bars$ts_utc <- bars$ts_utc + 16 * 3600
   bars <- bars[!is.na(bars$close), ]
   facts <- c(if (!is.null(sessions)) list(sessions), families)
@@ -192,37 +199,6 @@ session_snapshot <- function(closes, days = as.Date("2021-01-04") + 0:3, members
                                 facts = do.call(ledgr::ledgr_facts, families), price_basis = "split_adjusted")
 }
 
-# Daily 16:00 UTC prints and declared 09:30-16:00 UTC sessions. Missing
-# prices mean no print; the calendar still contains that session. Callers
-# close the returned snapshot, including on failure.
-print_session_snapshot <- function(prices, facts = list()) {
-  bars <- constant_bars(prices)
-  bars$ts_utc <- bars$ts_utc + 16 * 3600
-  dates <- sort(unique(as.Date(bars$ts_utc)))
-  sessions <- ledgr::ledgr_facts_sessions(data.frame(
-    session_date = dates, status = "open", session_open = "09:30:00", session_close = "16:00:00",
-    knowledge_time = as.POSIXct("2019-12-31", tz = "UTC")), venue_id = "V", timezone = "UTC")
-  ledgr::ledgr_snapshot_from_df(bars[!is.na(bars$close), ],
-    instruments_df = data.frame(instrument_id = names(prices)),
-    facts = do.call(ledgr::ledgr_facts, c(list(sessions), facts)), price_basis = "split_adjusted",
-    db_path = tempfile(fileext = ".duckdb"))
-}
-
-# A declared daily session calendar at 09:30/16:00 UTC. Missing prices omit
-# that instrument's bar, while keeping the session and instrument declared.
-# Extra fact families are supplied by the caller, unchanged.
-result_session_snapshot <- function(prices, facts = list()) {
-  bars <- constant_bars(prices, start = "2020-01-01 16:00:00")
-  bars <- bars[!is.na(bars$close), ]
-  dates <- as.Date("2020-01-01") + seq_along(prices[[1L]]) - 1L
-  sessions <- ledgr::ledgr_facts_sessions(data.frame(session_date = dates, status = "open",
-    session_open = "09:30:00", session_close = "16:00:00",
-    knowledge_time = as.POSIXct(dates, tz = "UTC") - 1), venue_id = "XNYS")
-  ledgr::ledgr_snapshot_from_df(bars, instruments_df = data.frame(instrument_id = names(prices)),
-    facts = do.call(ledgr::ledgr_facts, c(list(sessions), facts)), price_basis = "split_adjusted",
-    db_path = tempfile(fileext = ".duckdb"))
-}
-
 # A temporary bar-native run. Both handles close even if the caller's test
 # fails; callers inspect the returned handle directly, without cached output.
 result_backtest <- function(prices, strategy, cash = 1000, positions = NULL, cost_basis = NULL,
@@ -244,8 +220,9 @@ mixed_result_experiment <- function(envir = parent.frame()) {
   at <- as.POSIXct(c("2020-01-05 16:00:00", "2020-01-04 16:00:00"), tz = "UTC")
   lifetime <- ledgr::ledgr_facts_lifetime(data.frame(instrument_id = c("A", "B"), effective_from = at,
     knowledge_time = at - 1, assertion = "known_inactive", terminal_event = c("bankruptcy", "delisted")))
-  snapshot <- result_session_snapshot(list(A = c(10, 11, rep(NA_real_, 8)), B = c(20, 21, 22, rep(NA_real_, 7)),
-    C = c(5, 6, 5, 7, 6, 8, 7, 9, 8, 10)), facts = list(lifetime))
+  snapshot <- availability_snapshot(list(A = c(10, 11, rep(NA_real_, 8)), B = c(20, 21, 22, rep(NA_real_, 7)),
+    C = c(5, 6, 5, 7, 6, 8, 7, 9, 8, 10)), families = list(lifetime),
+    venue_id = "XNYS", knowledge_time = NULL)
   withr::defer(ledgr::ledgr_snapshot_close(snapshot), envir = envir)
   strategy <- function(ctx, params) {
     if (params$mode == "error" && ctx$ts_utc == "2020-01-03T16:00:00Z") stop("deliberate candidate failure")
@@ -269,28 +246,6 @@ disposable_connection <- function(path = ":memory:", envir = parent.frame()) {
   con <- DBI::dbConnect(duckdb::duckdb(), path)
   withr::defer(if (DBI::dbIsValid(con)) DBI::dbDisconnect(con, shutdown = TRUE), envir = envir)
   con
-}
-
-# Declared daily sessions at 16:00 UTC. Missing prices omit bars; the calendar
-# still includes those sessions. Extra facts can declare membership or events.
-persistence_session_snapshot <- function(prices, extra_facts = list(), start = "2020-01-01") {
-  bars <- constant_bars(prices, start)
-  bars$ts_utc <- bars$ts_utc + 16 * 3600
-  bars <- bars[!is.na(bars$close), ]
-  dates <- as.Date(start) + seq_along(prices[[1L]]) - 1L
-  sessions <- ledgr::ledgr_facts_sessions(data.frame(
-    session_date = dates, status = "open", session_open = "09:30:00", session_close = "16:00:00",
-    knowledge_time = as.POSIXct(dates, tz = "UTC") - 1), venue_id = "V")
-  ledgr::ledgr_snapshot_from_df(bars, instruments_df = data.frame(instrument_id = names(prices)),
-    facts = do.call(ledgr::ledgr_facts, c(list(sessions), extra_facts)), price_basis = "split_adjusted",
-    db_path = tempfile(fileext = ".duckdb"))
-}
-
-# One known inactive lifetime assertion, known before its effective close.
-terminal_lifetime <- function(id = "AAA", day = 3L, label = "bankruptcy") {
-  at <- as.POSIXct("2020-01-01 16:00:00", tz = "UTC") + (day - 1L) * 86400
-  ledgr::ledgr_facts_lifetime(data.frame(instrument_id = id, effective_from = at, knowledge_time = at - 1,
-    assertion = "known_inactive", terminal_event = label))
 }
 
 # Locate the authored documentation when tests run in a checkout or in the

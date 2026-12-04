@@ -12,11 +12,12 @@ test_that("the authored table matches both callback surfaces including held nonm
   membership <- data.frame(effective_from = ledgr::ledgr_utc(c("2020-01-01T16:00:00Z", "2020-01-02T16:00:00Z")),
     knowledge_time = ledgr::ledgr_utc(c("2020-01-01T15:00:00Z", "2020-01-02T15:00:00Z")))
   membership$members <- list("AAA", character())
-  sessions <- persistence_session_snapshot(list(AAA = rep(10, 4)), extra_facts = list(
-    ledgr::ledgr_facts_membership_snapshots(membership, universe_id = "u", complete = TRUE)))
+  sessions <- availability_snapshot(list(AAA = rep(10, 4)), families = list(
+    ledgr::ledgr_facts_membership_snapshots(membership, universe_id = "u", complete = TRUE)),
+    venue_id = "V", knowledge_time = NULL)
+  on.exit(ledgr::ledgr_snapshot_close(sessions), add = TRUE)
   native <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = rep(10, 4))),
     db_path = tempfile(fileext = ".duckdb"))
-  on.exit(ledgr::ledgr_snapshot_close(sessions), add = TRUE)
   on.exit(ledgr::ledgr_snapshot_close(native), add = TRUE)
   strategy <- function(ctx, params) {
     table <- params$surface
@@ -85,8 +86,9 @@ test_that("strategy-development labelled examples produce hand targets through w
   members <- data.frame(effective_from = ledgr::ledgr_utc("2019-12-31T16:00:00Z"),
     knowledge_time = ledgr::ledgr_utc("2019-12-31T15:00:00Z"))
   members$members <- list("AAA")
-  snapshot <- persistence_session_snapshot(list(AAA = c(rep(10, 5), 20), BBB = c(rep(20, 5), 10)),
-    extra_facts = list(ledgr::ledgr_facts_membership_snapshots(members, universe_id = "u", complete = TRUE)))
+  snapshot <- availability_snapshot(list(AAA = c(rep(10, 5), 20), BBB = c(rep(20, 5), 10)),
+    families = list(ledgr::ledgr_facts_membership_snapshots(members, universe_id = "u", complete = TRUE)),
+    venue_id = "V", knowledge_time = NULL)
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   exp <- ledgr::ledgr_experiment(snapshot, env$positive_return,
     universe = ledgr::ledgr_universe_members("u"),
@@ -121,8 +123,9 @@ test_that("authoring article examples allocate, reserve a leaver, hold missing i
   members <- data.frame(effective_from = ledgr::ledgr_utc("2019-12-31T16:00:00Z"),
     knowledge_time = ledgr::ledgr_utc("2019-12-31T15:00:00Z"))
   members$members <- list(c("AAA", "BBB"))
-  snapshot <- persistence_session_snapshot(list(AAA = rep(10, 10), BBB = rep(20, 10), OLD = rep(5, 10)),
-    extra_facts = list(ledgr::ledgr_facts_membership_snapshots(members, universe_id = "u", complete = TRUE)))
+  snapshot <- availability_snapshot(list(AAA = rep(10, 10), BBB = rep(20, 10), OLD = rep(5, 10)),
+    families = list(ledgr::ledgr_facts_membership_snapshots(members, universe_id = "u", complete = TRUE)),
+    venue_id = "V", knowledge_time = NULL)
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   exp <- ledgr::ledgr_experiment(snapshot, env$weekly_trend_momentum,
     universe = ledgr::ledgr_universe_members("u"),
@@ -151,7 +154,8 @@ test_that("authoring article examples allocate, reserve a leaver, hold missing i
   expect_equal(c(env$top_momentum(members_only, list(n = 2L, invested = 1))), c(AAA = 5, BBB = 2), tolerance = 0)
   expect_equal(c(env$trend_momentum(members_only, list(invested = 1))), c(AAA = 0, BBB = 0), tolerance = 0)
   # The article's stateful stop enters two shares, then exits below its peak of 10.
-  stop_snapshot <- persistence_session_snapshot(list(AAA = c(10, 8, 8)))
+  stop_snapshot <- availability_snapshot(list(AAA = c(10, 8, 8)),
+    venue_id = "V", knowledge_time = NULL)
   on.exit(ledgr::ledgr_snapshot_close(stop_snapshot), add = TRUE)
   stop_exp <- ledgr::ledgr_experiment(stop_snapshot, env$trailing_stop, asset_state = list(peak = NA_real_),
     opening = ledgr::ledgr_opening(cash = 100), cost_model = ledgr::ledgr_cost_zero())
@@ -174,8 +178,9 @@ test_that("the minimum-variance article holds warmup and solves a symmetric admi
   eval(parse(text = lines[(start + 1L):(end - 1L)]), env)
   # Return vectors (1, -1/2, 1, -1/2) and (-1/2, 1, -1/2, 1)
   # have equal positive variance; terminal prices are 20 and 10.
-  snapshot <- persistence_session_snapshot(list(AAA = c(10, 20, 10, 20, 10, 20), BBB = c(20, 10, 20, 10, 20, 10),
-    MISS = c(10, NA, NA, NA, NA, 10)))
+  snapshot <- availability_snapshot(list(AAA = c(10, 20, 10, 20, 10, 20), BBB = c(20, 10, 20, 10, 20, 10),
+    MISS = c(10, NA, NA, NA, NA, 10)),
+    venue_id = "V", knowledge_time = NULL)
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   exp <- ledgr::ledgr_experiment(snapshot, env$min_variance, features = list(ledgr::ledgr_ind_returns(1L)),
     opening = ledgr::ledgr_opening(cash = 1000), cost_model = ledgr::ledgr_cost_zero())
@@ -198,8 +203,9 @@ test_that("the minimum-variance article holds warmup and solves a symmetric admi
   membership <- data.frame(effective_from = ledgr::ledgr_utc(c("2019-12-31T16:00:00Z", "2020-01-06T16:00:00Z")),
     knowledge_time = ledgr::ledgr_utc(c("2019-12-31T15:00:00Z", "2020-01-06T15:00:00Z")))
   membership$members <- list(c("AAA", "BBB"), "AAA")
-  changing <- persistence_session_snapshot(list(AAA = c(10, 20, 10, 20, 10, 20), BBB = c(20, 10, 20, 10, 20, 10)),
-    extra_facts = list(ledgr::ledgr_facts_membership_snapshots(membership, universe_id = "u", complete = TRUE)))
+  changing <- availability_snapshot(list(AAA = c(10, 20, 10, 20, 10, 20), BBB = c(20, 10, 20, 10, 20, 10)),
+    families = list(ledgr::ledgr_facts_membership_snapshots(membership, universe_id = "u", complete = TRUE)),
+    venue_id = "V", knowledge_time = NULL)
   on.exit(ledgr::ledgr_snapshot_close(changing), add = TRUE)
   leaver_exp <- ledgr::ledgr_experiment(changing, env$min_variance, universe = ledgr::ledgr_universe_members("u"),
     features = list(ledgr::ledgr_ind_returns(1L)), cost_model = ledgr::ledgr_cost_zero(),
@@ -212,8 +218,9 @@ test_that("the minimum-variance article holds warmup and solves a symmetric admi
 })
 
 test_that("causal-history visible reads and its single-read estimator execute on a small sealed snapshot", {
-  snapshot <- persistence_session_snapshot(list(AAA = c(10, 11, 10, 11, 12, 12), BBB = c(20, 20, 21, 21, 20, 20),
-    CCC = c(30, 30, 30, 33, 33, 33)))
+  snapshot <- availability_snapshot(list(AAA = c(10, 11, 10, 11, 12, 12), BBB = c(20, 20, 21, 21, 20, 20),
+    CCC = c(30, 30, 30, 33, 33, 33)),
+    venue_id = "V", knowledge_time = NULL)
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   lines <- readLines(file.path(documentation_root(), "vignettes", "causal-history.qmd"), warn = FALSE)
   start <- which(lines == "#| label: portfolio")

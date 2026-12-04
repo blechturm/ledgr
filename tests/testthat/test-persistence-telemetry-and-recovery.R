@@ -36,7 +36,8 @@ test_that("compact success and failure telemetry persists while detailed clocks 
 # Publication recovery regression: valid completion evidence must finish a
 # failed finalisation without folding again (Cut 12 LDG-2994).
 test_that("a post-fold error survives telemetry failure and committed completion recovers without replay", {
-  snapshot <- persistence_session_snapshot(list(AAA = rep(10, 4)))
+  snapshot <- availability_snapshot(list(AAA = rep(10, 4)),
+    venue_id = "V", knowledge_time = NULL)
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) c(AAA = 1),
     opening = ledgr::ledgr_opening(cash = 100), cost_model = ledgr::ledgr_cost_zero())

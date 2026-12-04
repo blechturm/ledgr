@@ -34,7 +34,8 @@ test_that("store fingerprint membership is exact and serialization uses radix or
 })
 
 test_that("public persistent readers, runners and metadata writers all refuse a damaged store marker", {
-  snapshot <- persistence_session_snapshot(list(AAA = rep(10, 3)))
+  snapshot <- availability_snapshot(list(AAA = rep(10, 3)),
+    venue_id = "V", knowledge_time = NULL)
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$flat(),
     opening = ledgr::ledgr_opening(cash = 100), cost_model = ledgr::ledgr_cost_zero())

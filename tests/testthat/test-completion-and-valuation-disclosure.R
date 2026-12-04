@@ -68,7 +68,8 @@ test_that("the run comparison and its print carry no execution mode", {
 })
 
 test_that("declared-session fills keep economic opens and derive recording closes without duplicating equity", {
-  snapshot <- result_session_snapshot(list(A = c(10, 11, 12), B = c(20, 21, 22)))
+  snapshot <- availability_snapshot(list(A = c(10, 11, 12), B = c(20, 21, 22)),
+    venue_id = "XNYS", knowledge_time = NULL)
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) c(A = 1, B = 2),
     opening = ledgr::ledgr_opening(cash = 1000), cost_model = ledgr::ledgr_cost_zero())

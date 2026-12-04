@@ -19,14 +19,16 @@ test_that("held refused facts count as unsupported while unheld facts only count
   rows <- rbind(result_cash_fact("paid", "A", 0.5), result_cash_fact("held", "A"),
     result_cash_fact("unheld", "B"))
   facts <- ledgr::ledgr_facts_equity_corporate_actions(rows)
-  snapshot <- result_session_snapshot(list(A = rep(10, 4), B = rep(20, 4)), facts = list(facts))
+  snapshot <- availability_snapshot(list(A = rep(10, 4), B = rep(20, 4)), families = list(facts),
+    venue_id = "XNYS", knowledge_time = NULL)
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   for (strict in c(FALSE, TRUE)) {
     policy <- if (strict) ledgr::ledgr_corporate_actions_strict() else ledgr::ledgr_corporate_actions_research()
     # Strict cash policy would refuse the supported dividend first. Give
     # this refusal test only the two refused facts so quantity is reached.
-    source <- if (strict) result_session_snapshot(list(A = rep(10, 4), B = rep(20, 4)),
-      facts = list(ledgr::ledgr_facts_equity_corporate_actions(rows[-1L, ]))) else snapshot
+    source <- if (strict) availability_snapshot(list(A = rep(10, 4), B = rep(20, 4)),
+      families = list(ledgr::ledgr_facts_equity_corporate_actions(rows[-1L, ])),
+      venue_id = "XNYS", knowledge_time = NULL) else snapshot
     on.exit(ledgr::ledgr_snapshot_close(source), add = TRUE)
     exp <- ledgr::ledgr_experiment(source, function(ctx, params) ctx$hold(), cost_model = ledgr::ledgr_cost_zero(),
       opening = ledgr::ledgr_opening(cash = 100, positions = c(A = 2), cost_basis = c(A = 10)),
@@ -61,7 +63,8 @@ test_that("unsupported subtypes and missing effective clocks disclose unrepresen
   for (effective in c("2020-01-03 16:00:00", NA_character_)) {
     fact <- ledgr::ledgr_facts_equity_corporate_actions(result_cash_fact("unsupported", "A", 1,
       subtype = "cash_dividend", effective = effective))
-    snapshot <- result_session_snapshot(list(A = rep(10, 4)), facts = list(fact))
+    snapshot <- availability_snapshot(list(A = rep(10, 4)), families = list(fact),
+      venue_id = "XNYS", knowledge_time = NULL)
     on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
     exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(), cost_model = ledgr::ledgr_cost_zero(),
       opening = ledgr::ledgr_opening(cash = 100, positions = c(A = 2), cost_basis = c(A = 10)),
@@ -83,7 +86,8 @@ test_that("absent unheld and represented facts have distinct economic event head
   expect_identical(ledgr::ledgr_corporate_action_summary(absent)$corporate_action_fidelity, "not_supplied")
   expect_true(any(grepl("Economic events: NOT SUPPLIED", capture.output(print(absent)), fixed = TRUE)))
   fact <- ledgr::ledgr_facts_equity_corporate_actions(result_cash_fact("dividend", "A", 0.5))
-  snapshot <- result_session_snapshot(list(A = rep(10, 4)), facts = list(fact))
+  snapshot <- availability_snapshot(list(A = rep(10, 4)), families = list(fact),
+    venue_id = "XNYS", knowledge_time = NULL)
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   for (qty in c(0, 2)) {
     exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(), cost_model = ledgr::ledgr_cost_zero(),
@@ -100,7 +104,8 @@ test_that("absent unheld and represented facts have distinct economic event head
 })
 
 test_that("frozen valuation discloses carried exposure and the worthless endpoint bound", {
-  snapshot <- result_session_snapshot(list(A = c(10, NA, NA, NA), C = rep(1, 4)))
+  snapshot <- availability_snapshot(list(A = c(10, NA, NA, NA), C = rep(1, 4)),
+    venue_id = "XNYS", knowledge_time = NULL)
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(), cost_model = ledgr::ledgr_cost_zero(),
     opening = ledgr::ledgr_opening(cash = 100, positions = c(A = 2), cost_basis = c(A = 10)),
@@ -130,7 +135,8 @@ test_that("frozen valuation discloses carried exposure and the worthless endpoin
 })
 
 test_that("valuation refusal discloses stopped time and holdings without an assumption warning", {
-  snapshot <- result_session_snapshot(list(A = c(10, NA, NA, NA), C = rep(1, 4)))
+  snapshot <- availability_snapshot(list(A = c(10, NA, NA, NA), C = rep(1, 4)),
+    venue_id = "XNYS", knowledge_time = NULL)
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(), cost_model = ledgr::ledgr_cost_zero(),
     opening = ledgr::ledgr_opening(cash = 100, positions = c(A = 2), cost_basis = c(A = 10)),
@@ -151,7 +157,8 @@ test_that("terminal fields after a hundred cash events retain non-midnight mark-
   at <- as.POSIXct("2020-01-04 16:00:00", tz = "UTC")
   lifetime <- ledgr::ledgr_facts_lifetime(data.frame(instrument_id = "A", effective_from = at,
     knowledge_time = at - 1, assertion = "known_inactive", terminal_event = "bankruptcy"))
-  snapshot <- result_session_snapshot(list(A = c(10, NA, NA, NA), C = rep(1, 4)), facts = list(lifetime))
+  snapshot <- availability_snapshot(list(A = c(10, NA, NA, NA), C = rep(1, 4)), families = list(lifetime),
+    venue_id = "XNYS", knowledge_time = NULL)
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(), cost_model = ledgr::ledgr_cost_zero(),
     opening = ledgr::ledgr_opening(cash = 100, positions = c(A = 2), cost_basis = c(A = 10)),
@@ -194,7 +201,8 @@ test_that("corporate-action time tokens preserve UTC seconds before and after th
 })
 
 test_that("frozen warnings have no materiality threshold and precede metrics", {
-  snapshot <- result_session_snapshot(list(A = c(10, NA, NA), C = rep(1, 3)))
+  snapshot <- availability_snapshot(list(A = c(10, NA, NA), C = rep(1, 3)),
+    venue_id = "XNYS", knowledge_time = NULL)
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(),
     opening = ledgr::ledgr_opening(cash = 1e12, positions = c(A = 0.001), cost_basis = c(A = 10)),

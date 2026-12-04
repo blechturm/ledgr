@@ -72,7 +72,28 @@ worker <- function(out, lib, root) {
       )
     },
     sizing_notice = function() with_positions(env$sizing_notice_run()),
-    seeded_restart = function() with_positions(env$seeded_restart_run())
+    seeded_restart = function() with_positions(env$seeded_restart_run()),
+    entitlement_windows = function() {
+      late <- lapply(c(cash_acquisition = "cash_acquisition", ordinary_cash_dividend = "ordinary_cash_dividend"), function(subtype) {
+        list(
+          before = refusal(env$entitlement_run(subtype, effective = 4L, known = 7L, window = c(3L, 6L))),
+          due = refusal(env$entitlement_run(subtype, effective = 4L, known = 7L, window = c(3L, 7L))),
+          carried_before = refusal(env$entitlement_run(subtype, effective = 4L, known = 7L,
+            folds = list(c(3L, 4L), c(5L, 6L)))),
+          carried_due = refusal(env$entitlement_run(subtype, effective = 4L, known = 7L,
+            folds = list(c(3L, 4L), c(5L, 7L))))
+        )
+      })
+      c(late, list(spin_off = list(
+        before = refusal(env$entitlement_run("spin_off", effective = 7L, window = c(3L, 6L))),
+        due = refusal(env$entitlement_run("spin_off", effective = 7L, window = c(3L, 7L)))
+      )))
+    },
+    refused_sweeps = function() {
+      lapply(c(ovf_hold_1.9 = "ovf_hold_1.9", ovf_sell_1.9 = "ovf_sell_1.9", ovf_sell_10 = "ovf_sell_10"), function(w) {
+        env$refused_run(w, sweep = TRUE)
+      })
+    }
   )
   results <- lapply(workloads, function(w) w())
   saveRDS(list(debug = observed, results = results), out)
