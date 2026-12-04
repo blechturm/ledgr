@@ -155,12 +155,22 @@ test_that("feature computation is uncached: a changed direct capture recomputes 
   expect_false(identical(one$hash, two$hash))
 })
 
-test_that("a precompute payload resolves factories per candidate, dedupes by fingerprint and serves a sweep", {
+test_that("a precompute payload resolves factories per candidate, dedupes by fingerprint and serves each candidate its feature", {
   snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = 110 + 1:5, BBB = 120 + 1:5)), db_path = tempfile(fileext = ".duckdb"))
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
-  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$flat(), features = function(params) list(ledgr::ledgr_ind_sma(params$n)),
+  seen <- new.env()
+  # Each candidate reads its own SMA and holds floor(SMA) - 110 of AAA.
+  strategy <- function(ctx, params) {
+    value <- ctx[[paste0("sma_", params$n)]][["AAA"]]
+    seen[[paste(params$tag, ctx$ts_utc)]] <- value
+    targets <- ctx$flat()
+    if (!is.na(value)) targets[["AAA"]] <- floor(value) - 110
+    targets
+  }
+  exp <- ledgr::ledgr_experiment(snapshot, strategy, features = function(params) list(ledgr::ledgr_ind_sma(params$n)),
                                  opening = ledgr::ledgr_opening(cash = 100000), cost_model = ledgr::ledgr_cost_zero())
-  grid <- ledgr::ledgr_grid_named(a = list(strategy = list(n = 2)), b = list(strategy = list(n = 2)), c = list(strategy = list(n = 4)))
+  grid <- ledgr::ledgr_grid_named(a = list(strategy = list(n = 2, tag = "a")), b = list(strategy = list(n = 2, tag = "b")),
+                                  c = list(strategy = list(n = 4, tag = "c")))
   payload <- ledgr::ledgr_precompute_features(exp, grid)
   expect_s3_class(payload, "ledgr_precomputed_features")
   # Two candidates share SMA(2); the union holds two definitions.
@@ -168,7 +178,18 @@ test_that("a precompute payload resolves factories per candidate, dedupes by fin
   expect_identical(sort(payload$feature_union$feature_id), c("sma_2", "sma_4"))
   sweep <- ledgr::ledgr_sweep(exp, grid, precomputed_features = payload)
   expect_identical(sweep$status, c("DONE", "DONE", "DONE"))
-  expect_identical(sweep$final_equity, ledgr::ledgr_sweep(exp, grid)$final_equity)
+  read <- function(tag) unname(unlist(mget(sprintf("%s 2020-01-%02dT00:00:00Z", tag, 1:5), envir = seen)))
+  # AAA closes 110 + d on day d: SMA(2) is 109.5 + d from day 2, SMA(4)
+  # 108.5 + d from day 4.
+  expect_identical(read("a"), c(NA, 111.5, 112.5, 113.5, 114.5))
+  expect_identical(read("b"), read("a"))
+  expect_identical(read("c"), c(NA, NA, NA, 112.5, 113.5))
+  # SMA(2): targets 1, 2, 3 fill at the opens of days 3 to 5 (113, 114, 115),
+  # so cash is 100000 - 342 with three held at 115. SMA(4): 2 bought at 115.
+  expect_identical(sweep$final_equity, c(100003, 100003, 100000))
+  rm(list = ls(seen), envir = seen)
+  expect_identical(ledgr::ledgr_sweep(exp, grid)$final_equity, sweep$final_equity)
+  expect_identical(read("c"), c(NA, NA, NA, 112.5, 113.5))
 })
 
 test_that("a precompute payload is refused for another snapshot, universe, labels, engine or feature set as recorded", {

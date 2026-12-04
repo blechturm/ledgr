@@ -39,7 +39,17 @@ ttr_cases <- function() {
     lapply(c("dn", "mavg", "up", "pctB"), function(o) case("BBands", "close", o, list(n = 20), 20L)),
     # aroon depends on n + 1 rows although TTR answers at row n.
     lapply(c("aroonUp", "aroonDn", "oscillator"), function(o) case("aroon", "hl", o, list(n = 20), 21L)),
-    lapply(c("high", "mid", "low"), function(o) case("DonchianChannel", "hl", o, list(n = 20), 20L)))
+    lapply(c("high", "mid", "low"), function(o) case("DonchianChannel", "hl", o, list(n = 20), 20L)),
+    # The registered algorithm variants (maType and wilder).
+    list(case("RSI", "close", NULL, list(n = 14, maType = "SMA"), 15L),
+         case("EMA", "close", NULL, list(n = 20, wilder = TRUE), 20L),
+         case("EMA", "close", NULL, list(n = 3, wilder = TRUE), 3L),
+         case("CCI", "hlc", NULL, list(n = 20, maType = "EMA"), 20L)),
+    lapply(c("tr", "atr", "trueHigh", "trueLow"), function(o) case("ATR", "hlc", o, list(n = 20, maType = "SMA"), 21L)),
+    lapply(c("macd", "signal", "histogram"), function(o) {
+      case("MACD", "close", o, list(nFast = 12, nSlow = 26, nSig = 9, maType = "SMA"), 34L)
+    }),
+    lapply(c("dn", "mavg", "up", "pctB"), function(o) case("BBands", "close", o, list(n = 20, maType = "EMA"), 20L)))
 }
 
 # TTR's own output for a case, with NaN as NA and rows before the width masked.
@@ -140,6 +150,49 @@ test_that("ledgr's TTR values equal direct TTR output for every listed rule and 
     expect_identical(got, ttr_direct(cases[[k]], bars), label = names(series)[[k]])
     expect_false(is.na(got[[cases[[k]]$width]]), label = names(series)[[k]])
   }
+})
+
+test_that("the wilder variant of EMA gives direct TTR's value, not the plain EMA's", {
+  skip_if_not_installed("TTR")
+  close <- c(10, 11, 9, 13, 12, 14, 17, 16)
+  bars <- data.frame(ts_utc = as.POSIXct("2020-01-01", tz = "UTC") + 86400 * 0:7, instrument_id = "AAA", open = close,
+                     high = close, low = close, close = close, volume = 1000)
+  cases <- list(list(fn = "EMA", input = "close", output = NULL, args = list(n = 3, wilder = TRUE), width = 3L),
+                list(fn = "EMA", input = "close", output = NULL, args = list(n = 3), width = 3L))
+  series <- ttr_feature_series(bars, cases)
+  expect_identical(series[[1L]], ttr_direct(cases[[1L]], bars))
+  expect_identical(series[[2L]], ttr_direct(cases[[2L]], bars))
+  # The plain EMA ends at 15.46875; the wilder form does not.
+  expect_identical(series[[2L]][[8L]], 15.46875)
+  expect_false(identical(series[[1L]][[8L]], 15.46875))
+})
+
+test_that("a history-dependent TTR row restarts on each segment as direct TTR on that segment gives", {
+  skip_if_not_installed("TTR")
+  # Closes 10, 11, 12, -, 14, 15, 16, six missing, 24 to 28 on declared
+  # sessions. With the default five-session carry the segments are sessions
+  # 1 to 12 (session 4 and 8 to 12 carried) and 14 to 18; with no carry they
+  # are 1 to 3, 5 to 7 and 14 to 18. EMA(3) restarts in each.
+  close <- c(10, 11, 12, NA, 14, 15, 16, rep(NA, 6L), 24, 25, 26, 27, 28)
+  days <- as.Date("2021-01-04") + seq_along(close) - 1L
+  snapshot <- session_snapshot(list(AAA = close), days = days)
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  ema <- function(policy) {
+    exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(), universe = ledgr::ledgr_universe_members("u"),
+      features = ledgr::ledgr_feature_map(ema = ledgr::ledgr_ind_ttr("EMA", input = "close", n = 3)), history_policy = policy,
+      valuation_policy = ledgr::ledgr_valuation_stale(10), opening = ledgr::ledgr_opening(cash = 100),
+      cost_model = ledgr::ledgr_cost_zero())
+    ctx <- ledgr::ledgr_pulse_snapshot(exp, ts_utc = "2021-01-21T21:00:00Z")
+    ledgr::ledgr_history_frame(ctx, feature = "ema", lookback = Inf, instruments = "decision_axis", min_observations = 0)$AAA
+  }
+  segments <- function(values, spans) {
+    out <- rep(NA_real_, length(values))
+    for (span in spans) out[span] <- as.numeric(TTR::EMA(values[span], n = 3))
+    out
+  }
+  carried <- c(10, 11, 12, 12, 14, 15, 16, 16, 16, 16, 16, 16, NA, 24, 25, 26, 27, 28)
+  expect_identical(ema(ledgr::ledgr_history_policy()), segments(carried, list(1:12, 14:18)))
+  expect_identical(ema(ledgr::ledgr_history_policy(price_carry = NULL)), segments(close, list(1:3, 5:7, 14:18)))
 })
 
 test_that("a supported TTR indicator returns aligned warm-up NA on a short sample instead of a TTR error", {

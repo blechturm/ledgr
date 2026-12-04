@@ -156,6 +156,20 @@ test_that("series_fn output is used in place of fn and must be numeric, aligned 
   expect_identical(indicator_values(list(gap), "gap"), c(101, 102, 103, NA, 105, 106, 107, 108))
 })
 
+test_that("requires_bars is the window handed to fn and stable_after, declared apart, its first-valid row", {
+  # A mean of the last two closes, first valid at the fourth bar: closes 101
+  # to 108 give (103 + 104) / 2 first.
+  late <- ledgr::ledgr_indicator("late_mean", fn = function(window) mean(window$close), requires_bars = 2, stable_after = 4,
+                                 history_class = "bounded", required_fields = "close")
+  expect_identical(late$requires_bars, 2L)
+  expect_identical(late$stable_after, 4L)
+  expect_identical(indicator_values(list(late), "late_mean"), c(NA, NA, NA, 103.5, 104.5, 105.5, 106.5, 107.5))
+  # The window's row count, never an expanding history.
+  rows <- ledgr::ledgr_indicator("rows", fn = function(window) nrow(window), requires_bars = 3, history_class = "bounded",
+                                 required_fields = "close")
+  expect_identical(indicator_values(list(rows), "rows"), c(NA, NA, 3, 3, 3, 3, 3, 3))
+})
+
 test_that("post-warmup NA is accepted on the fn path, while NaN and Inf fail the run before any strategy call", {
   # The last close until it exceeds 103, then NA, NaN or Inf.
   probes <- list(

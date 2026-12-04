@@ -71,6 +71,41 @@ test_that("a history-dependent definition restarts after a gap beyond the carry 
   expect_identical(cells$value, c(1, 2, 3, NA, 1, 2))
 })
 
+test_that("stable_after is the first-valid boundary, separate from the window width, and applies again after a restart", {
+  # A mean of the last two closes, first valid at the fourth row.
+  late <- ledgr::ledgr_indicator("late_mean", fn = function(window) mean(window$close), requires_bars = 2, stable_after = 4,
+                                 history_class = "bounded", required_fields = "close")
+  cells <- strict_cells(c(10, 11, 12, 13), late)
+  expect_identical(cells$value, c(NA, NA, NA, 12.5))
+  expect_identical(cells$ready, c(FALSE, FALSE, FALSE, TRUE))
+  expect_identical(cells$missing_reason, c("not_ready", "not_ready", "not_ready", ""))
+
+  # The window handed to fn: its row count times 1000 plus its last close.
+  # Closes 10, 11, 12, -, 14, 15, 16, then six missing, then 24 to 28; the
+  # default policy carries up to five sessions, so session 13 ends the
+  # segment and the new one is ready again at its fourth row (session 17).
+  close <- c(10, 11, 12, NA, 14, 15, 16, rep(NA, 6L), 24, 25, 26, 27, 28)
+  width <- ledgr::ledgr_indicator("width_probe", fn = function(window) nrow(window) * 1000 + tail(window$close, 1L),
+                                  requires_bars = 2, stable_after = 4, history_class = "bounded", required_fields = "close")
+  expect_identical(strict_cells(close, width)$value,
+                   c(NA, NA, NA, 2012, 2014, 2015, 2016, 2016, 2016, 2016, 2016, 2016, NA, NA, NA, NA, 2027, 2028))
+})
+
+test_that("SMA and returns restart over carried and strict segments as hand arithmetic gives", {
+  close <- c(10, 11, 12, NA, 14, 15, 16, rep(NA, 6L), 24, 25, 26, 27, 28)
+  # Carried closes: 12 at session 4 and 16 at sessions 8 to 12; session 13
+  # is beyond the horizon.
+  expect_identical(strict_cells(close, ledgr::ledgr_ind_sma(2))$value,
+                   c(NA, 10.5, 11.5, 12, 13, 14.5, 15.5, 16, 16, 16, 16, 16, NA, NA, 24.5, 25.5, 26.5, 27.5))
+  expect_identical(strict_cells(close, ledgr::ledgr_ind_sma(2), policy = ledgr::ledgr_history_policy(price_carry = NULL))$value,
+                   c(NA, 10.5, 11.5, NA, NA, 14.5, 15.5, rep(NA, 7L), 24.5, 25.5, 26.5, 27.5))
+  returns <- c(NA, (11 - 10) / 10, (12 - 11) / 11, NA, NA, (15 - 14) / 14, (16 - 15) / 15, rep(NA, 7L),
+               (25 - 24) / 24, (26 - 25) / 25, (27 - 26) / 26, (28 - 27) / 27)
+  expect_identical(strict_cells(close, ledgr::ledgr_ind_returns(1))$value, returns)
+  expect_identical(strict_cells(close, ledgr::ledgr_ind_returns(1), policy = ledgr::ledgr_history_policy(price_carry = NULL))$value,
+                   returns)
+})
+
 test_that("raw missingness, input carry, readiness, validity and output carry are separate planes", {
   close <- c(10, 11, NA, 13, NA, NA, 16, 17)
   carried <- strict_cells(close, ledgr::ledgr_ind_sma(2))
@@ -113,7 +148,7 @@ test_that("a terminal interval ends carry and bounded windows, which restart aft
   expect_identical(cells$missing_reason[7:10], c("not_ready", "required_input_missing", "not_ready", ""))
 })
 
-test_that("only canonical built-ins certify as built-in, and a definition claiming that identity is certified as the built-in", {
+test_that("only canonical built-ins certify as built-in, and a definition claiming that identity computes with the package's functions", {
   certify <- function(x) ledgr:::ledgr_feature_certify(x)$certification
   expect_identical(certify(ledgr::ledgr_ind_sma(3)), "builtin")
   expect_identical(certify(ledgr::ledgr_ind_returns(2)), "builtin")
@@ -125,12 +160,27 @@ test_that("only canonical built-ins certify as built-in, and a definition claimi
                                                   params = list(n = 3L), source = "TTR")), "custom")
   # A prepared built-in definition whose functions were replaced keeps the
   # built-in's identity, so it is computed with the package's functions.
-  tampered <- ledgr:::ledgr_precompute_feature_def_from_indicator(ledgr::ledgr_ind_sma(3L))
-  tampered$fn <- function(window) stop("tampered fn must not run")
-  tampered$series_fn <- function(bars, params) stop("tampered series_fn must not run")
-  certified <- ledgr:::ledgr_feature_certify(tampered)
+  tampered <- function(indicator) {
+    def <- ledgr:::ledgr_precompute_feature_def_from_indicator(indicator)
+    def$fn <- function(window) 999
+    def$series_fn <- function(bars, params) rep(999, nrow(bars))
+    def
+  }
+  sma <- tampered(ledgr::ledgr_ind_sma(2L))
+  certified <- ledgr:::ledgr_feature_certify(sma)
   expect_identical(certified$certification, "builtin")
   expect_identical(certified$kind, "sma")
+  # Computed through the shared feature calculation on closes 10 to 13, the
+  # replaced functions never run: SMA(2) and the one-session return.
+  snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = c(10, 11, 12, 13))), db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$flat(), opening = ledgr::ledgr_opening(cash = 100),
+                                 cost_model = ledgr::ledgr_cost_zero())
+  substrate <- ledgr:::ledgr_history_substrate_for_experiment(exp)
+  series <- ledgr:::ledgr_history_compute_feature_series(substrate,
+                                                         list(sma = sma, ret = tampered(ledgr::ledgr_ind_returns(1L))))
+  expect_identical(series$sma[1L, ], c(NA, 10.5, 11.5, 12.5))
+  expect_identical(series$ret[1L, ], c(NA, (11 - 10) / 10, (12 - 11) / 11, (13 - 12) / 12))
 })
 
 test_that("a custom indicator with a built-in ID runs its own function, in any order, and never touches the registry", {
