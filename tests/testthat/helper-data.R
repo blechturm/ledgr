@@ -191,3 +191,19 @@ session_snapshot <- function(closes, days = as.Date("2021-01-04") + 0:3, members
   ledgr::ledgr_snapshot_from_df(bars, data.frame(instrument_id = names(closes)), db_path = tempfile(fileext = ".duckdb"),
                                 facts = do.call(ledgr::ledgr_facts, families), price_basis = "split_adjusted")
 }
+
+# Daily 16:00 UTC prints and declared 09:30-16:00 UTC sessions. Missing
+# prices mean no print; the calendar still contains that session. Callers
+# close the returned snapshot, including on failure.
+print_session_snapshot <- function(prices, facts = list()) {
+  bars <- constant_bars(prices)
+  bars$ts_utc <- bars$ts_utc + 16 * 3600
+  dates <- sort(unique(as.Date(bars$ts_utc)))
+  sessions <- ledgr::ledgr_facts_sessions(data.frame(
+    session_date = dates, status = "open", session_open = "09:30:00", session_close = "16:00:00",
+    knowledge_time = as.POSIXct("2019-12-31", tz = "UTC")), venue_id = "V", timezone = "UTC")
+  ledgr::ledgr_snapshot_from_df(bars[!is.na(bars$close), ],
+    instruments_df = data.frame(instrument_id = names(prices)),
+    facts = do.call(ledgr::ledgr_facts, c(list(sessions), facts)), price_basis = "split_adjusted",
+    db_path = tempfile(fileext = ".duckdb"))
+}
