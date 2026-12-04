@@ -14,6 +14,11 @@ test_that("comparison excludes unfinished runs and explicit selection refuses th
   expect_setequal(cmp$run_id, c("clean", "freeze"))
   expect_identical(attr(cmp, "selection_counts")[c("attempted", "done", "incomplete", "failed")],
     list(attempted = 4L, done = 2L, incomplete = 1L, failed = 1L))
+  printed <- utils::capture.output(print(cmp))
+  expect_true("# i 4 runs attempted: 2 done, 1 incomplete, 1 failed." %in% printed)
+  expect_true("# i Fill timing comparable: yes (same_timing_convention)." %in% printed)
+  expect_identical(cmp$execution_timing_version, c(2L, 2L))
+  expect_identical(cmp$execution_timing_convention, rep("availability_open_v2", 2L))
   for (id in c("refuse", "error")) {
     expect_error(ledgr::ledgr_run_compare(fixture$snapshot, run_ids = id),
       "ledgr_run_info", class = "ledgr_run_not_complete")
@@ -65,6 +70,58 @@ test_that("the run comparison and its print carry no execution mode", {
   printed <- capture.output(print(cmp))
   expect_true(any(grepl("result", printed, fixed = TRUE)))
   expect_false(any(grepl("mode", printed, ignore.case = TRUE)))
+})
+
+test_that("run info, reopened summaries and comparisons disclose timing conventions, and differing conventions are not comparable", {
+  bar <- result_backtest(list(AAA = c(10, 11, 12)), function(ctx, params) c(AAA = 1))
+  close(bar)
+  bar_snapshot <- ledgr::ledgr_snapshot_open(bar$db_path, bar$config$data$snapshot_id)
+  on.exit(ledgr::ledgr_snapshot_close(bar_snapshot), add = TRUE)
+  declared_snapshot <- availability_snapshot(list(AAA = c(10, 11, 12)))
+  on.exit(ledgr::ledgr_snapshot_close(declared_snapshot), add = TRUE)
+  declared <- ledgr::ledgr_run(ledgr::ledgr_experiment(declared_snapshot, function(ctx, params) c(AAA = 1),
+    opening = ledgr::ledgr_opening(cash = 1000), cost_model = ledgr::ledgr_cost_zero()), run_id = "declared")
+  close(declared)
+  timing <- c("execution_timing_version", "execution_timing_convention")
+  bar_info <- ledgr::ledgr_run_info(bar_snapshot, "result")
+  declared_info <- ledgr::ledgr_run_info(declared_snapshot, "declared")
+  expect_identical(bar_info[timing], list(execution_timing_version = NA_integer_,
+    execution_timing_convention = "dense_bar_timestamp"))
+  expect_identical(declared_info[timing], list(execution_timing_version = 2L,
+    execution_timing_convention = "availability_open_v2"))
+  summary_lines <- function(snapshot, run_id) {
+    reopened <- ledgr::ledgr_run_open(snapshot, run_id)
+    on.exit(close(reopened), add = TRUE)
+    trimws(utils::capture.output(summary(reopened)))
+  }
+  bar_summary <- summary_lines(bar_snapshot, "result")
+  expect_true("Fill Timing:         dense_bar_timestamp" %in% bar_summary)
+  expect_false(any(startsWith(bar_summary, "Timing Version:")))
+  declared_summary <- summary_lines(declared_snapshot, "declared")
+  expect_true("Fill Timing:         availability_open_v2" %in% declared_summary)
+  expect_true("Timing Version:      2" %in% declared_summary)
+  bar_cmp <- ledgr::ledgr_run_compare(bar_snapshot)
+  expect_identical(bar_cmp$execution_timing_convention, "dense_bar_timestamp")
+  expect_identical(bar_cmp$execution_timing_version, NA_integer_)
+  # Runs of two stores cannot share one comparison table; the selected-set
+  # rule is read with their recorded conventions.
+  expect_identical(ledgr:::ledgr_fill_timing_comparison(list(bar_info[timing], declared_info[timing])),
+    list(comparable = FALSE, reason = "mixed_timing_conventions"))
+  expect_identical(ledgr:::ledgr_fill_timing_comparison(list(declared_info[timing], declared_info[timing])),
+    list(comparable = TRUE, reason = "same_timing_convention"))
+  # A stored config recording another timing version, supplied at the storage
+  # boundary, reads as an unknown convention and is never inferred.
+  close(ledgr::ledgr_run(ledgr::ledgr_experiment(declared_snapshot, function(ctx, params) c(AAA = 2),
+    opening = ledgr::ledgr_opening(cash = 1000), cost_model = ledgr::ledgr_cost_zero()), run_id = "other"))
+  DBI::dbExecute(ledgr:::get_connection(declared_snapshot), paste("UPDATE runs SET config_json = replace(config_json,",
+    "'\"execution_timing_version\":2', '\"execution_timing_version\":3') WHERE run_id = 'other'"))
+  expect_identical(ledgr::ledgr_run_info(declared_snapshot, "other")[timing],
+    list(execution_timing_version = NA_integer_, execution_timing_convention = "unknown"))
+  mixed <- ledgr::ledgr_run_compare(declared_snapshot)
+  expect_identical(mixed$execution_timing_convention, c("availability_open_v2", "unknown"))
+  expect_false(attr(mixed, "fill_timing_comparable"))
+  expect_identical(attr(mixed, "fill_timing_comparability_reason"), "unknown_timing_convention")
+  expect_true("# i Fill timing comparable: no (unknown_timing_convention)." %in% utils::capture.output(print(mixed)))
 })
 
 test_that("declared-session fills keep economic opens and derive recording closes without duplicating equity", {

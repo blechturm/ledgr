@@ -57,6 +57,54 @@ test_that("results disclose assumed session knowledge and mark defaults by value
   expect_output(print(two), "valuation stale-mark horizon 2 sessions (declared)", fixed = TRUE)
 })
 
+test_that("results name a membership universe and show no assumption label when every applied fact is evidenced", {
+  snapshot <- availability_snapshot(list(AAA = c(10, 11, 12, 13)), families = list(availability_membership(list("AAA"))))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  for (universe in list(ledgr::ledgr_universe_members("U"), "AAA")) {
+    exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(), universe = universe,
+      opening = ledgr::ledgr_opening(cash = 100), cost_model = ledgr::ledgr_cost_zero())
+    bt <- ledgr::ledgr_run(exp, run_id = if (is.character(universe)) "fixed" else "members")
+    v <- ledgr::ledgr_valuation_summary(bt)
+    printed <- utils::capture.output(print(bt))
+    summarized <- utils::capture.output(summary(bt))
+    close(bt)
+    if (is.character(universe)) {
+      expect_identical(v[c("universe_kind", "universe_id")], list(universe_kind = "fixed", universe_id = NA_character_))
+      expect_true(paste("Point in time: fixed basket (the snapshot's membership facts are not applied);",
+        "valuation stale-mark horizon 5 sessions (default)") %in% printed)
+    } else {
+      expect_identical(v[c("universe_kind", "universe_id")], list(universe_kind = "membership", universe_id = "U"))
+      expect_true("Point in time: membership rule 'U'; valuation stale-mark horizon 5 sessions (default)" %in% printed)
+    }
+    expect_true(v$membership_declared)
+    # Sessions and membership both carry supplied knowledge times.
+    expect_identical(v$assumption_backed_families, character())
+    expect_identical(v$assumption_reasons, character())
+    expect_false(any(grepl("assumption-backed", printed, ignore.case = TRUE)))
+    expect_false(any(grepl("assumption-backed", summarized, ignore.case = TRUE)))
+  }
+})
+
+test_that("bar-native results, experiments and plans disclose their clock and no history policy", {
+  snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = c(10, 11, 12))), db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) c(AAA = 1), opening = ledgr::ledgr_opening(cash = 100),
+    cost_model = ledgr::ledgr_cost_zero())
+  plan <- ledgr::ledgr_experiment_plan(exp)
+  expect_false(any(startsWith(plan$assumptions$setting, "history.")))
+  bt <- ledgr::ledgr_run(exp, run_id = "bar-native")
+  on.exit(close(bt), add = TRUE)
+  outputs <- list(experiment = utils::capture.output(print(exp)), plan = utils::capture.output(print(plan)),
+    print = utils::capture.output(print(bt)), summary = trimws(utils::capture.output(summary(bt))))
+  clock <- c(experiment = "^Clock:\\s+bar_native$", plan = "^Execution clock: bar_native$",
+    print = "^Execution Clock:\\s+bar_native$", summary = "^Execution Clock:\\s+bar_native$")
+  for (surface in names(outputs)) {
+    expect_true(any(grepl(clock[[surface]], outputs[[surface]])), label = surface)
+    expect_false(any(grepl("^History( policy| Policy)?:?", outputs[[surface]])), label = surface)
+    expect_false(any(grepl("Price carry|Output carry|Segment limit", outputs[[surface]])), label = surface)
+  }
+})
+
 test_that("outer schedules disclose decision and skip counts while inner due queries leave callbacks on every pulse", {
   snapshot <- availability_snapshot()
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)

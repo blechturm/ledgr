@@ -1,7 +1,8 @@
 # contracts.md#contract-availability-context-and-state
 # References: hand-written state transitions expressed as decision targets.
 
-# LTB-0215: identical() payload reuse used to miss a list mutated in place.
+# LDG-2986: identical() payload reuse used to miss a list mutated in place
+# (archived LTB-0215).
 test_that("an in-place complete state replacement carries its current value on every pulse", {
   snapshot <- availability_snapshot(list(AAA = rep(10, 5)))
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)

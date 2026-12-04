@@ -329,7 +329,9 @@ test_that("a stored hash-rule marker other than 4 refuses at every content bound
       seal = tryCatch(ledgr::ledgr_snapshot_seal(snapshot), error = identity),
       run = tryCatch(ledgr::ledgr_run(exp, run_id = "marker-run"), error = identity),
       pulse = tryCatch(ledgr::ledgr_pulse_snapshot(snapshot, universe = "AAA", ts_utc = "2020-01-02T00:00:00Z"),
-                       error = identity)
+                       error = identity),
+      # Its per-instrument rows are content, not metadata.
+      summary = tryCatch(utils::capture.output(summary(snapshot)), error = identity)
     )
     for (boundary in names(refusals)) expect_recorded_refusal(refusals[[boundary]], "snapshot-validation", id)
     # Metadata-only reads still answer.
@@ -469,6 +471,9 @@ test_that("a failed check removes every proof for the snapshot, so restoring the
                           "snapshot-evidence", "ensure_changed_close")
   expect_recorded_refusal(tryCatch(ledgr:::ledgr_snapshot_validate(snapshot), error = identity),
                           "snapshot-evidence", "validate_changed_close")
+  # The summary's instrument rows are content: it recomputes and refuses as the run did.
+  expect_recorded_refusal(tryCatch(utils::capture.output(summary(snapshot)), error = identity),
+                          "snapshot-evidence", "ensure_changed_close")
   expect_false(verified())
   expect_match(paste(utils::capture.output(print(snapshot)), collapse = "\n"), "not verified in this process", fixed = TRUE)
 
