@@ -6240,7 +6240,8 @@ workstreams:
   - id: 55
     name: "Test rebuild: the remaining contract topics"
     cut: 30
-    status: "in_progress"
+    status: "complete"
+    accepted: "2026-12-04 by the maintainer ('amazing, I accept. good work'), on the close record after re-review 1 (PASS_WITH_PATCHES, P1 applied) and the green push tier on b7918131 (run 47363542151); the full tier on the final commit is recorded in LDG-3310 when it completes."
     close_review: "Each bundle cross-reviewed by the other side before merge (Cut 30 decision 8; reports ldg33NN_cross_review_round1.md and ldg33NN_cross_rereview_1.md in this packet; every first review found faults the tests let through, all fixed, no third round). Close review: independent clean-context Codex CLI (gpt-6.1-sol/high), Type 1, across the merged bundle boundaries. Round 1 (ws55_close_review_round1.md, at d3b431e4): CHANGES_REQUIRED, findings 1-6: (1) C-locale saved-row corruption, a product defect, disposed by the maintainer 2026-12-04 ('A', deferred to the product cleanup cut; LDG-3305); (2-4) sixteen routed behaviours that landed in no receiving bundle, among them the named in-place state regression (LTB-0215), alias declaration order and run comparison without execution mode; (5) leaked connections and an Rplots.pdf; (6) pin-fixture windows and sweep refusals missing from the debug comparison; and consolidation notes (terminal-gate tests duplicating the valuation topic, four overlapping snapshot builders, parser output in the log, a provenance path). Fixed on three branches: ws55-close-a 943239a8 (fold, state and persistence routes, Codex), ws55-close-b 73fcab65 (identity, results and walk-forward routes, a Claude agent), ws55-close-c 45a7a6aa (resources, debug comparison 11 workloads / 48 outputs, consolidation, noise, Codex); every route closed by a test, none by rejection. Re-review 1 (ws55_close_rereview_1.md, at b7918131): PASS_WITH_PATCHES, one patch P1 (the warmup summary's displayed required and available counts), applied verbatim; twenty route faults each detected; the consolidation lost no assertion; whole suite 510 tests, 0 failures, two disposition skips with debug 0 and 1 (about 585 s each), three skips and no failure in a C locale."
     depends_on_workstream: 54
     requires_review_acceptance: true
@@ -6248,7 +6249,7 @@ workstreams:
   - id: 56
     name: "Test rebuild: fault campaign, contract wording and removal"
     cut: 30
-    status: "planned"
+    status: "in_progress"
     depends_on_workstream: 55
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "close of workstream 56, after LDG-3311", reason: "The campaign ran every registered product fault under its registered conditions on the complete new suite, with clean baselines and controls; every miss was corrected and its fault rerun, or retired with an accepted reason; the five faults named in measured input (d) have ordinary detectors; every rule group was read once and its gaps recorded; the contract and RFC wording matches the maintainer's Section 8 decisions; the archive is deleted; R CMD check passes and CI is green on every tier; times and coverage are recorded."}
