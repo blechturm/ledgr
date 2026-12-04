@@ -1,0 +1,185 @@
+# Strategy provenance and recovery: what a run stores about its strategy and
+# params, and what ledgr_run_strategy() returns from it with and without
+# trust.
+# contracts.md#contract-strategy-provenance
+#
+# Independent references: the stored source read back, the original run's
+# fills, and the pin's recorded refusals
+# (fixtures/strategy-surface/refusals.csv; PROVENANCE.md there).
+
+# AAA and BBB on five daily bars from 2020-01-01 (closes 10 + k and 20 + k).
+provenance_snapshot <- function(db_path = tempfile(fileext = ".duckdb")) {
+  ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = 10 + 1:5, BBB = 20 + 1:5)), db_path = db_path)
+}
+
+qty_strategy <- function(ctx, params) {
+  targets <- ctx$flat()
+  targets[["AAA"]] <- if (is.null(params$qty)) 1 else params$qty
+  targets
+}
+
+# Replaces run `run_id`'s stored strategy source and hash in the closed store
+# at `db_path` (the stored-text tampering a hash check must catch).
+rewrite_stored_source <- function(db_path, run_id, source, hash) {
+  con <- DBI::dbConnect(duckdb::duckdb(), db_path)
+  on.exit(DBI::dbDisconnect(con, shutdown = TRUE), add = TRUE)
+  DBI::dbExecute(con, "UPDATE run_provenance SET strategy_source = ?, strategy_source_hash = ? WHERE run_id = ?",
+                 params = list(source, hash, run_id))
+}
+
+test_that("a run passes its params to the strategy, list() by default, and stores the strategy's provenance", {
+  snapshot <- provenance_snapshot()
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, qty_strategy, opening = ledgr::ledgr_opening(cash = 10000),
+                                 cost_model = ledgr::ledgr_cost_zero())
+  seen <- new.env()
+  probe <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
+    seen$params <- params
+    ctx$flat()
+  }, opening = ledgr::ledgr_opening(cash = 10000), cost_model = ledgr::ledgr_cost_zero())
+  close(ledgr::ledgr_run(probe, run_id = "default-params"))
+  expect_identical(seen$params, list())
+
+  bt <- ledgr::ledgr_run(exp, params = list(qty = 2), run_id = "params-run")
+  fills <- as.data.frame(ledgr::ledgr_results(bt, "fills"))
+  close(bt)
+  expect_identical(fills$qty, 2)
+  stored <- ledgr::ledgr_run_strategy(snapshot, "params-run")
+  expect_s3_class(stored, "ledgr_extracted_strategy")
+  expect_identical(stored$strategy_type, "functional")
+  expect_identical(stored$reproducibility_level, "tier_1")
+  expect_identical(stored$strategy_source_capture_method, "deparse_function")
+  expect_match(stored$strategy_source_text, "params$qty", fixed = TRUE)
+  expect_match(stored$strategy_source_hash, "^[0-9a-f]{64}$")
+  expect_match(stored$strategy_params_hash, "^[0-9a-f]{64}$")
+  expect_identical(stored$strategy_params, list(qty = 2))
+  expect_identical(stored$R_version, as.character(getRversion()))
+  expect_identical(stored$ledgr_version, as.character(utils::packageVersion("ledgr")))
+  expect_identical(stored$dependency_versions$ledgr, as.character(utils::packageVersion("ledgr")))
+  info <- ledgr::ledgr_run_info(snapshot, "params-run")
+  expect_identical(info$strategy_source_hash, stored$strategy_source_hash)
+  expect_identical(info$strategy_params_hash, stored$strategy_params_hash)
+})
+
+test_that("changing params changes the params hash and changing source changes the source hash", {
+  snapshot <- provenance_snapshot()
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  run <- function(strategy, params, run_id) {
+    exp <- ledgr::ledgr_experiment(snapshot, strategy, opening = ledgr::ledgr_opening(cash = 10000),
+                                   cost_model = ledgr::ledgr_cost_zero())
+    close(ledgr::ledgr_run(exp, params = params, run_id = run_id))
+    ledgr::ledgr_run_info(snapshot, run_id)
+  }
+  a <- run(qty_strategy, list(qty = 1), "hash-a")
+  b <- run(qty_strategy, list(qty = 2), "hash-b")
+  changed <- run(function(ctx, params) {
+    targets <- ctx$flat()
+    targets[["AAA"]] <- params$qty + 1
+    targets
+  }, list(qty = 1), "hash-c")
+  expect_identical(b$strategy_source_hash, a$strategy_source_hash)
+  expect_false(identical(b$strategy_params_hash, a$strategy_params_hash))
+  expect_identical(changed$strategy_params_hash, a$strategy_params_hash)
+  expect_false(identical(changed$strategy_source_hash, a$strategy_source_hash))
+  # Canonical JSON writes NULL and NA alike, so they hash alike.
+  missing_value <- run(qty_strategy, list(qty = 1, note = NA), "hash-na")
+  null_value <- run(qty_strategy, list(qty = 1, note = NULL), "hash-null")
+  expect_identical(null_value$strategy_params_hash, missing_value$strategy_params_hash)
+})
+
+test_that("without trust the stored source is returned as text, unparsed, with tier warnings", {
+  db_path <- tempfile(fileext = ".duckdb")
+  snapshot <- provenance_snapshot(db_path)
+  exp <- ledgr::ledgr_experiment(snapshot, qty_strategy, opening = ledgr::ledgr_opening(cash = 10000),
+                                 cost_model = ledgr::ledgr_cost_zero())
+  close(ledgr::ledgr_run(exp, params = list(qty = 2), run_id = "extract"))
+  stored <- ledgr::ledgr_run_strategy(snapshot, "extract", trust = FALSE)
+  expect_null(stored$strategy_function)
+  expect_true(stored$hash_verified)
+  expect_false(stored$trust)
+  expect_identical(stored$strategy_params$qty, 2)
+  expect_output(print(stored), "ledgr Extracted Strategy", fixed = TRUE)
+  expect_identical(stored$warnings, character())
+  # A Tier 2 strategy (a captured value) is returned with a warning.
+  extra <- 1
+  tier2 <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$flat() + 0 * extra,
+                                   opening = ledgr::ledgr_opening(cash = 10000), cost_model = ledgr::ledgr_cost_zero())
+  close(ledgr::ledgr_run(tier2, run_id = "extract-tier-2"))
+  warned <- ledgr::ledgr_run_strategy(snapshot, "extract-tier-2", trust = FALSE)
+  expect_identical(warned$reproducibility_level, "tier_2")
+  expect_true(any(grepl("may depend on external state", warned$warnings, fixed = TRUE)))
+  snapshot_id <- snapshot$snapshot_id
+  ledgr::ledgr_snapshot_close(snapshot)
+
+  # Text that does not parse comes back verbatim without trust.
+  broken <- "function(ctx, params) {"
+  rewrite_stored_source(db_path, "extract", broken, digest::digest(broken, algo = "sha256"))
+  reopened <- ledgr::ledgr_snapshot_open(db_path, snapshot_id)
+  on.exit(ledgr::ledgr_snapshot_close(reopened), add = TRUE)
+  untrusted <- ledgr::ledgr_run_strategy(reopened, "extract", trust = FALSE)
+  expect_identical(untrusted$strategy_source_text, broken)
+  expect_null(untrusted$strategy_function)
+})
+
+test_that("a stored source whose hash does not match, and a trusted source that cannot parse, refuse as recorded", {
+  db_path <- tempfile(fileext = ".duckdb")
+  snapshot <- provenance_snapshot(db_path)
+  exp <- ledgr::ledgr_experiment(snapshot, qty_strategy, opening = ledgr::ledgr_opening(cash = 10000),
+                                 cost_model = ledgr::ledgr_cost_zero())
+  close(ledgr::ledgr_run(exp, run_id = "extract-mismatch"))
+  snapshot_id <- snapshot$snapshot_id
+  ledgr::ledgr_snapshot_close(snapshot)
+  read <- function(trust) {
+    reopened <- ledgr::ledgr_snapshot_open(db_path, snapshot_id)
+    on.exit(ledgr::ledgr_snapshot_close(reopened), add = TRUE)
+    ledgr::ledgr_run_strategy(reopened, "extract-mismatch", trust = trust)
+  }
+  rewrite_stored_source(db_path, "extract-mismatch", "function(ctx, params) ctx$flat()", "definitely-not-the-current-source-hash")
+  expect_identical(refusal_of(read(FALSE)), refusal_record("strategy-surface", "source_hash_mismatch"))
+  broken <- "function(ctx, params) {"
+  rewrite_stored_source(db_path, "extract-mismatch", broken, digest::digest(broken, algo = "sha256"))
+  expect_identical(refusal_of(read(TRUE)), refusal_record("strategy-surface", "trusted_source_unparsable"))
+})
+
+test_that("trusted recovery reproduces the run and resolves what Tier 1 allows and nothing more", {
+  db_path <- tempfile(fileext = ".duckdb")
+  snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = 100 + 0:11, BBB = 100 - (0:11) / 2)), db_path = db_path)
+  strategy <- function(ctx, params) {
+    returns <- ledgr::ledgr_signal_return(ctx, 5)
+    if (!ledgr::ledgr_passed_warmup(ctx, returns)) return(ctx$flat())
+    picked <- ledgr::ledgr_selection(ctx, where = returns > stats::median(c(params$min_return, returns)))
+    ledgr::ledgr_target_quantity(picked, ctx, params$qty)
+  }
+  expect_identical(ledgr::ledgr_strategy_preflight(strategy)$tier, "tier_1")
+  exp <- ledgr::ledgr_experiment(snapshot, strategy, features = list(ledgr::ledgr_ind_returns(5)),
+                                 opening = ledgr::ledgr_opening(cash = 10000), cost_model = ledgr::ledgr_cost_zero())
+  original <- ledgr::ledgr_run(exp, params = list(min_return = 0, qty = 3), run_id = "original")
+  original_fills <- as.data.frame(ledgr::ledgr_results(original, "fills"))
+  close(original)
+  expect_true(nrow(original_fills) > 0L)
+
+  recovered <- ledgr::ledgr_run_strategy(snapshot, "original", trust = TRUE)
+  expect_true(recovered$hash_verified)
+  expect_true(recovered$trust)
+  expect_identical(names(formals(recovered$strategy_function)), c("ctx", "params"))
+  rerun_exp <- ledgr::ledgr_experiment(snapshot, recovered$strategy_function, features = list(ledgr::ledgr_ind_returns(5)),
+                                       opening = ledgr::ledgr_opening(cash = 10000), cost_model = ledgr::ledgr_cost_zero())
+  rerun <- ledgr::ledgr_run(rerun_exp, params = recovered$strategy_params, run_id = "recovered")
+  rerun_fills <- as.data.frame(ledgr::ledgr_results(rerun, "fills"))
+  close(rerun)
+  keep <- setdiff(names(original_fills), c("run_id", "event_id"))
+  expect_identical(rerun_fills[keep], original_fills[keep])
+  snapshot_id <- snapshot$snapshot_id
+  ledgr::ledgr_snapshot_close(snapshot)
+
+  # A recovered function resolves only base R and exported ledgr: a global or
+  # a ledgr internal named in its source fails, naming the symbol.
+  for (body in c("ledgr_test_recovery_global", "ledgr_strategy_tier1_package(\"sum\")")) {
+    source <- paste0("function(ctx, params) { x <- ", body, "; ctx$flat() }")
+    rewrite_stored_source(db_path, "original", source, digest::digest(source, algo = "sha256"))
+    reopened <- ledgr::ledgr_snapshot_open(db_path, snapshot_id)
+    fn <- ledgr::ledgr_run_strategy(reopened, "original", trust = TRUE)$strategy_function
+    ledgr::ledgr_snapshot_close(reopened)
+    expect_error(fn(list(flat = function() c(AAA = 0)), list()), sub("[(].*$", "", body), fixed = TRUE)
+  }
+})

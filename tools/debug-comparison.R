@@ -70,7 +70,9 @@ worker <- function(out, lib, root) {
         late_dividend = refusal(env$entitlement_run("ordinary_cash_dividend", effective = 4L, known = 7L)),
         inside_spin_off = refusal(env$entitlement_run("spin_off", effective = 7L))
       )
-    }
+    },
+    sizing_notice = function() with_positions(env$sizing_notice_run()),
+    seeded_restart = function() with_positions(env$seeded_restart_run())
   )
   results <- lapply(workloads, function(w) w())
   saveRDS(list(debug = observed, results = results), out)

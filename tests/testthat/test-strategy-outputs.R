@@ -1,0 +1,547 @@
+# Strategy outputs and helper values: what a strategy may return, the target
+# validator, intent reasons, the selection, weight and target helpers, and the
+# sizing evidence the target helpers attach and a run stores.
+# contracts.md#contract-strategy-outputs
+#
+# Independent references: hand arithmetic beside each sizing expectation; the
+# pin's recorded refusals (fixtures/strategy-outputs/refusals.csv and
+# boundary-cases.csv, fixtures/strategy-surface/refusals.csv) and the pin's
+# sizing-notice run (fixtures/strategy-outputs/sizing-*.csv; PROVENANCE.md
+# there).
+
+# Two instruments at constant prices on four daily bars: AAA 10, 11, 12, 13
+# and BBB 20, 21, 22, 23 (open = close), so a day-1 target fills at day 2's
+# open.
+two_bar_snapshot <- function() {
+  ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = c(10, 11, 12, 13), BBB = c(20, 21, 22, 23))),
+                                db_path = tempfile(fileext = ".duckdb"))
+}
+
+# A hand-built context (the helpers read only its public columns): equity
+# 1000 and cash 400; AAA 10 held at 10, BBB 5 held at 20, OLD 4 held but no
+# longer a member (not buyable), MISS 2 held, a member without a current close
+# but valued at 30.
+book_context <- function() {
+  list(universe = c("AAA", "BBB", "OLD", "MISS"), cash = 400, equity = 1000,
+       close = c(AAA = 10, BBB = 20, OLD = 5, MISS = NA), position = c(AAA = 10, BBB = 5, OLD = 4, MISS = 2),
+       held = c(AAA = TRUE, BBB = TRUE, OLD = TRUE, MISS = TRUE),
+       member = c(AAA = TRUE, BBB = TRUE, OLD = FALSE, MISS = TRUE),
+       buyable = c(AAA = TRUE, BBB = TRUE, OLD = FALSE, MISS = TRUE),
+       holding_value = c(AAA = 100, BBB = 100, OLD = 20, MISS = 30))
+}
+
+test_that("a named vector, a ledgr_target, a list of targets and a strategy result run to the same fills", {
+  snapshot <- two_bar_snapshot()
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  forms <- list(
+    vector = function(ctx, params) c(AAA = 1, BBB = 2),
+    target = function(ctx, params) ledgr::ledgr_target(c(BBB = 2, AAA = 1), universe = ctx$universe),
+    list = function(ctx, params) list(targets = c(BBB = 2, AAA = 1)),
+    result = function(ctx, params) ledgr::ledgr_strategy_result(c(AAA = 1, BBB = 2)))
+  for (form in names(forms)) {
+    exp <- ledgr::ledgr_experiment(snapshot, forms[[form]], opening = ledgr::ledgr_opening(cash = 1000),
+                                   cost_model = ledgr::ledgr_cost_zero())
+    bt <- ledgr::ledgr_run(exp, run_id = paste0("form-", form))
+    fills <- as.data.frame(ledgr::ledgr_results(bt, "fills"))
+    close(bt)
+    fills <- fills[order(fills$instrument_id), ]
+    # Day 1's targets fill once, at day 2's opens.
+    expect_identical(fills$instrument_id, c("AAA", "BBB"), label = form)
+    expect_identical(format(fills$ts_utc, "%Y-%m-%d", tz = "UTC"), c("2020-01-02", "2020-01-02"), label = form)
+    expect_equal(fills$qty, c(1, 2), tolerance = 0, label = form)
+    expect_equal(fills$price, c(11, 21), tolerance = 0, label = form)
+  }
+})
+
+test_that("a ledgr_target unwraps to a bare vector in axis order", {
+  got <- ledgr:::ledgr_validate_strategy_targets(ledgr::ledgr_target(c(B = 2, A = 1), universe = c("A", "B")),
+                                                 c("A", "B"))
+  expect_identical(got, c(A = 1, B = 2))
+  expect_identical(ledgr:::ledgr_validate_strategy_targets(c(B = 2, A = 1), c("A", "B")), c(A = 1, B = 2))
+})
+
+test_that("incomplete, non-finite, unnamed, non-numeric and intermediate targets refuse as recorded", {
+  ab <- c("A", "B")
+  validate <- function(targets, universe = ab) ledgr:::ledgr_validate_strategy_targets(targets, universe)
+  expect_identical(refusal_of(validate(c(A = 0, C = 1))), refusal_record("strategy-outputs", "targets_missing_and_extra"))
+  expect_identical(refusal_of(validate(c(A = 0, B = Inf))), refusal_record("strategy-outputs", "targets_infinite"))
+  expect_identical(refusal_of(validate(ledgr::ledgr_selection(c(A = TRUE, B = FALSE), universe = ab))),
+                   refusal_record("strategy-outputs", "targets_selection_returned"))
+
+  # The pin's R3 cases on the axis CCC, AAA, BBB: first class and message.
+  frozen <- fixture_table("strategy-outputs", "boundary-cases.csv", na = c("value", "class", "message"))
+  frozen <- frozen[frozen$group == "R3", ]
+  axis <- c("CCC", "AAA", "BBB")
+  cases <- list(
+    plain_unnamed = c(1, 2, 3),
+    duplicate_names = c(CCC = 1, AAA = 2, AAA = 3),
+    plain_nan = c(CCC = 1, AAA = NaN, BBB = 3),
+    helper_missing_instrument = c(CCC = 1, AAA = 2),
+    extra_instrument = c(CCC = 1, AAA = 2, BBB = 3, ZZZ = 4),
+    character_targets = c(CCC = "1", AAA = "2", BBB = "3"),
+    list_targets = list(CCC = 1, AAA = 2, BBB = 3),
+    signal_intermediate = ledgr::ledgr_signal(c(CCC = 1, AAA = 2, BBB = 3)))
+  for (case in names(cases)) {
+    e <- tryCatch(validate(cases[[case]], axis), error = identity)
+    expect_identical(class(e)[[1L]], frozen$class[frozen$case == case], label = case)
+    expect_identical(conditionMessage(e), frozen$message[frozen$case == case], label = case)
+  }
+  weights <- tryCatch(validate(ledgr::ledgr_weights(c(A = 0.5, B = 0.5))), error = identity)
+  expect_s3_class(weights, "ledgr_invalid_strategy_result")
+  expect_match(conditionMessage(weights), "must not return `ledgr_weights` directly", fixed = TRUE)
+})
+
+test_that("a run whose strategy returns an incomplete target fails instead of treating the gap as zero", {
+  snapshot <- two_bar_snapshot()
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) c(AAA = 1), opening = ledgr::ledgr_opening(cash = 1000),
+                                 cost_model = ledgr::ledgr_cost_zero())
+  expect_error(ledgr::ledgr_run(exp, run_id = "incomplete"), "missing instruments: BBB", fixed = TRUE,
+               class = "ledgr_invalid_strategy_result")
+  runs <- ledgr::ledgr_run_list(snapshot)
+  expect_identical(runs$status[runs$run_id == "incomplete"], "FAILED")
+})
+
+test_that("an intent reason is one portfolio row per invoked pulse and changes no economics or identity", {
+  snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = c(100, 101, 102))), db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  # Buys 2 on the first pulse and holds; when an option asks for reasons, the
+  # first pulse says "buy_two", the second none and the third "hold". The
+  # option leaves the strategy, its params and so the config identical.
+  strategy <- function(ctx, params) {
+    day <- substr(ctx$ts_utc, 1L, 10L)
+    reason <- if (!isTRUE(getOption("ledgr.test_reasons")) || day == "2020-01-02") NULL else
+      if (day == "2020-01-01") "buy_two" else "hold"
+    ledgr::ledgr_strategy_result(c(AAA = 2), intent_reason = reason)
+  }
+  exp <- ledgr::ledgr_experiment(snapshot, strategy, opening = ledgr::ledgr_opening(cash = 1000),
+                                 cost_model = ledgr::ledgr_cost_zero())
+  with <- withr::with_options(list(ledgr.test_reasons = TRUE), ledgr::ledgr_run(exp, run_id = "with-reasons"))
+  on.exit(close(with), add = TRUE)
+  without <- ledgr::ledgr_run(exp, run_id = "without-reasons")
+  on.exit(close(without), add = TRUE)
+
+  diagnostics <- as.data.frame(ledgr::ledgr_results(with, "diagnostics"))
+  intents <- diagnostics[diagnostics$reason_code == "strategy_intent", ]
+  expect_identical(format(intents$ts_utc, "%Y-%m-%d", tz = "UTC"), c("2020-01-01", "2020-01-03"))
+  expect_identical(intents$instrument_id, c("", ""))
+  expect_identical(intents$stage, c("decision", "decision"))
+  expect_identical(intents$outcome, c("recorded", "recorded"))
+  expect_identical(intents$reasons, c("buy_two", "hold"))
+  expect_identical(intents$detail_json, c("{}", "{}"))
+  explained <- as.data.frame(ledgr::ledgr_run_explain(with, "AAA"))
+  expect_identical(explained$intent_reason, c("buy_two", NA, "hold"))
+
+  plain <- as.data.frame(ledgr::ledgr_results(without, "diagnostics"))
+  expect_false("strategy_intent" %in% plain$reason_code)
+  strip <- function(x) {
+    x <- as.data.frame(x)
+    x[setdiff(names(x), c("run_id", "event_id"))]
+  }
+  expect_identical(strip(ledgr::ledgr_results(with, "fills")), strip(ledgr::ledgr_results(without, "fills")))
+  expect_identical(strip(ledgr::ledgr_results(with, "equity")), strip(ledgr::ledgr_results(without, "equity")))
+  expect_identical(ledgr::ledgr_run_info(snapshot, "with-reasons")$config_hash,
+                   ledgr::ledgr_run_info(snapshot, "without-reasons")$config_hash)
+})
+
+test_that("a malformed intent reason refuses as recorded and commits no ledger or intent row", {
+  check <- ledgr:::ledgr_validate_strategy_intent_reason
+  expect_identical(refusal_of(check(character(2L))), refusal_record("strategy-outputs", "intent_two_values"))
+  expect_identical(refusal_of(check(NA_character_)), refusal_record("strategy-outputs", "intent_missing"))
+  expect_identical(refusal_of(check("")), refusal_record("strategy-outputs", "intent_empty"))
+  expect_identical(refusal_of(check(1)), refusal_record("strategy-outputs", "intent_numeric"))
+  expect_null(check(NULL))
+  expect_identical(check("rebalance_due"), "rebalance_due")
+
+  snapshot <- two_bar_snapshot()
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  strategy <- function(ctx, params) ledgr::ledgr_strategy_result(c(AAA = 1, BBB = 0), intent_reason = "")
+  exp <- ledgr::ledgr_experiment(snapshot, strategy, opening = ledgr::ledgr_opening(cash = 1000),
+                                 cost_model = ledgr::ledgr_cost_zero())
+  expect_error(ledgr::ledgr_run(exp, run_id = "bad-reason"), class = "ledgr_invalid_strategy_result")
+  con <- DBI::dbConnect(duckdb::duckdb(), snapshot$db_path, read_only = TRUE)
+  on.exit(DBI::dbDisconnect(con, shutdown = TRUE), add = TRUE)
+  expect_identical(DBI::dbGetQuery(con, "SELECT COUNT(*) AS n FROM ledger_events WHERE run_id = 'bad-reason'")$n, 0)
+  diagnostics <- as.data.frame(ledgr:::ledgr_diagnostic_decode(con, "bad-reason"))
+  expect_false("strategy_intent" %in% diagnostics$reason_code)
+})
+
+test_that("a rerun after an interrupted attempt records every invoked reason once", {
+  snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = c(10, 11, 12, 13))), db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  strategy <- function(ctx, params) {
+    day <- substr(ctx$ts_utc, 1L, 10L)
+    if (isTRUE(getOption("ledgr.test_interrupt")) && day == "2020-01-02") rlang::interrupt()
+    ledgr::ledgr_strategy_result(c(AAA = 1), intent_reason = paste0("pulse_", day))
+  }
+  exp <- ledgr::ledgr_experiment(snapshot, strategy, opening = ledgr::ledgr_opening(cash = 1000),
+                                 cost_model = ledgr::ledgr_cost_zero())
+  interrupted <- withr::with_options(list(ledgr.test_interrupt = TRUE),
+    tryCatch(ledgr::ledgr_run(exp, run_id = "interrupted"), interrupt = function(e) "interrupted"))
+  expect_identical(interrupted, "interrupted")
+  bt <- ledgr::ledgr_run(exp, run_id = "interrupted")
+  on.exit(close(bt), add = TRUE)
+  diagnostics <- as.data.frame(ledgr::ledgr_results(bt, "diagnostics"))
+  intents <- diagnostics[diagnostics$reason_code == "strategy_intent", ]
+  expect_identical(intents$reasons, paste0("pulse_2020-01-0", 1:4))
+})
+
+test_that("selection ranks plain scores by count or fraction within a pool, ties in radix order, and weights equally", {
+  score <- c(z = 2, A = 2, b = NA, q = 1)
+  expect_identical(ledgr::ledgr_select_top(score, n = 2), c("A", "z"))
+  expect_identical(ledgr::ledgr_select_lowest(score, n = 2), c("q", "A"))
+  expect_identical(ledgr::ledgr_select_top(score, n = 0), character())
+  # A quarter of the three usable scores rounds to one ID.
+  expect_identical(ledgr::ledgr_select_top(score, fraction = 0.25), "A")
+  # A logical pool by name: NA is an unknown decision and excluded.
+  expect_identical(ledgr::ledgr_select_top(score, n = 4, within = c(q = TRUE, z = NA, A = TRUE, b = FALSE)), c("A", "q"))
+  expect_identical(ledgr::ledgr_select_lowest(score, n = 2, within = c("z", "q")), c("q", "z"))
+  # Ties break by C-locale (radix) order: upper case before lower case, which
+  # a natural-language collation would interleave (a3, A4, b2, B1).
+  expect_identical(ledgr::ledgr_select_top(c(b2 = 1, B1 = 1, a3 = 1, A4 = 1), n = 2), c("A4", "B1"))
+  # A short or all-missing pool is valid.
+  expect_identical(ledgr::ledgr_select_top(c(BBB = 0.3, AAA = 0.3, CCC = NA, DDD = 0.1), n = 4), c("AAA", "BBB", "DDD"))
+  expect_identical(ledgr::ledgr_select_top(c(AAA = NA_real_, BBB = NA_real_), n = 1), character())
+  expect_false(inherits(ledgr::ledgr_select_top(score, n = 1), "ledgr_selection"))
+
+  expect_identical(ledgr::ledgr_weight_equal(c("A", "q")), c(A = 0.5, q = 0.5))
+  expect_identical(ledgr::ledgr_weight_equal(c("A", "q"), each = 0.2), c(A = 0.2, q = 0.2))
+  expect_identical(ledgr::ledgr_weight_equal(character()), stats::setNames(numeric(), character()))
+  expect_false(inherits(ledgr::ledgr_weight_equal("A"), "ledgr_weights"))
+
+  expect_error(ledgr::ledgr_select_top(score, n = 1, fraction = 0.5))
+  expect_error(ledgr::ledgr_select_top(score, n = -1))
+  expect_error(ledgr::ledgr_select_top(score, fraction = 0))
+  expect_error(ledgr::ledgr_select_top(score, n = 1, within = c(TRUE, FALSE)))
+  expect_error(ledgr::ledgr_select_top(score, n = 1, within = c(nope = TRUE)))
+  expect_error(ledgr::ledgr_weight_equal(c("A", "A")))
+  # Two IDs at 0.6 each would lever the book.
+  expect_error(ledgr::ledgr_weight_equal(c("A", "q"), each = 0.6))
+})
+
+test_that("rebalance replaces the decided allocation with explicit leaver policy and unpriced members held", {
+  ctx <- book_context()
+  # keep OLD (worth 20) is reserved first: 1000 - 20 = 980, of which 80
+  # percent is invested; AAA 0.5 * 784 / 10 = 39.2 -> 39, BBB 392 / 20 = 19.6
+  # -> 19. MISS is an unweighted member, so it is sold.
+  targets <- ledgr::ledgr_target_rebalance(ctx, weights = c(AAA = 0.5, BBB = 0.5), keep = "OLD", index_leavers = "sell",
+                                           capital_base = "remaining_equity", invest_fraction = 0.8)
+  expect_s3_class(targets, "ledgr_target")
+  expect_identical(c(targets), c(AAA = 39, BBB = 19, OLD = 4, MISS = 0))
+  expect_identical(attr(targets, "origin")$capital_base, "remaining_equity")
+  expect_identical(attr(targets, "origin")$invest_fraction, 0.8)
+
+  # Leaver policy: a character keep beats index_leavers, which beats a
+  # logical keep mask; with no weights the decided allocation is cleared.
+  sell_old_keep <- ledgr::ledgr_target_rebalance(ctx, keep = "OLD", index_leavers = "sell")
+  expect_identical(c(sell_old_keep), c(AAA = 0, BBB = 0, OLD = 4, MISS = 0))
+  expect_identical(c(ledgr::ledgr_target_rebalance(ctx, index_leavers = "keep")), c(AAA = 0, BBB = 0, OLD = 4, MISS = 0))
+  kept_all <- ledgr::ledgr_target_rebalance(ctx, keep = c(AAA = TRUE, BBB = TRUE, OLD = TRUE, MISS = TRUE),
+                                            index_leavers = "sell")
+  expect_identical(c(kept_all), c(AAA = 10, BBB = 5, OLD = 0, MISS = 2))
+
+  # An undecided held leaver, a missing capital base, a weighted ineligible ID
+  # and contradictory instructions refuse.
+  expect_error(ledgr::ledgr_target_rebalance(ctx, weights = c(AAA = 1)), "leaver", class = "ledgr_invalid_strategy_result")
+  expect_error(ledgr::ledgr_target_rebalance(ctx, weights = c(AAA = 1), keep = "OLD", index_leavers = "sell"),
+               "capital_base", class = "ledgr_invalid_args")
+  expect_error(ledgr::ledgr_target_rebalance(ctx, weights = c(OLD = 0.5), index_leavers = "keep",
+                                             capital_base = "total_equity"), class = "ledgr_invalid_strategy_helper")
+  expect_error(ledgr::ledgr_target_rebalance(ctx, weights = c(AAA = 1), keep = c(AAA = TRUE, BBB = FALSE, OLD = TRUE, MISS = FALSE),
+                                             index_leavers = "sell", capital_base = "total_equity"),
+               class = "ledgr_invalid_strategy_result")
+  # Negative, levered and unknown weights.
+  for (w in list(c(AAA = -0.1), c(AAA = 0.8, BBB = 0.3), c(ZZZ = 0.1))) {
+    expect_error(ledgr::ledgr_target_rebalance(ctx, weights = w, keep = "OLD", index_leavers = "sell",
+                                               capital_base = "total_equity"), class = "ledgr_invalid_strategy_type")
+  }
+})
+
+test_that("adjust changes only named positions, reserves held exposure once and never redistributes an unavailable weight", {
+  ctx <- book_context()
+  held <- ledgr::ledgr_target_adjust(ctx)
+  expect_identical(c(held), c(AAA = 10, BBB = 5, OLD = 4, MISS = 2))
+  expect_identical(attr(held, "origin")$capital_base, "not_required")
+  # Total equity 1000: AAA 0.5 * 1000 / 10 = 50; BBB adds 40 / 20 = 2 to 5.
+  expect_identical(c(ledgr::ledgr_target_adjust(ctx, weights = c(AAA = 0.5), add_value = c(BBB = 40),
+                                                capital_base = "total_equity")), c(AAA = 50, BBB = 7, OLD = 4, MISS = 2))
+  # Remaining equity reserves BBB 100 + 40, OLD 20 and MISS 30 once:
+  # 1000 - 190 = 810 for AAA, 81 shares.
+  expect_identical(c(ledgr::ledgr_target_adjust(ctx, weights = c(AAA = 1), add_value = c(BBB = 40),
+                                                capital_base = "remaining_equity")), c(AAA = 81, BBB = 7, OLD = 4, MISS = 2))
+  # MISS has no close to size at: its quantity is kept and it is reported.
+  skipped <- ledgr::ledgr_target_adjust(ctx, weights = c(MISS = 0.2), capital_base = "total_equity")
+  expect_identical(c(skipped), c(AAA = 10, BBB = 5, OLD = 4, MISS = 2))
+  expect_identical(attr(skipped, "sizing_skipped"), "MISS")
+  # An unheld unpriced member keeps 0; its weight is not given to AAA.
+  unheld <- ctx
+  unheld$position[["MISS"]] <- 0
+  unheld$holding_value[["MISS"]] <- 0
+  expect_identical(c(ledgr::ledgr_target_adjust(unheld, weights = c(AAA = 0.4, MISS = 0.2), capital_base = "total_equity")),
+                   c(AAA = 40, BBB = 5, OLD = 4, MISS = 0))
+  # A zero weight targets zero without a price: MISS is sold.
+  expect_identical(c(ledgr::ledgr_target_rebalance(ctx, weights = c(MISS = 0), keep = "OLD", index_leavers = "sell",
+                                                   capital_base = "total_equity")), c(AAA = 0, BBB = 0, OLD = 4, MISS = 0))
+  # Contradictory adjust instructions.
+  expect_error(ledgr::ledgr_target_adjust(ctx, weights = c(AAA = 0.5), exit = c(AAA = TRUE, BBB = FALSE, OLD = FALSE, MISS = FALSE),
+                                          capital_base = "total_equity"), class = "ledgr_invalid_strategy_result")
+  expect_error(ledgr::ledgr_target_adjust(ctx, weights = c(AAA = 0.5), add_value = c(AAA = 10), capital_base = "total_equity"),
+               class = "ledgr_invalid_strategy_result")
+  # A held instrument whose value is unknown cannot be reserved.
+  unknown <- ctx
+  unknown$holding_value[["OLD"]] <- NA_real_
+  expect_error(ledgr::ledgr_target_adjust(unknown, weights = c(AAA = 0.1), capital_base = "remaining_equity"),
+               class = "ledgr_target_sizing_unavailable")
+})
+
+test_that("the four helper value types keep their class, accept an empty universe and refuse malformed values as recorded", {
+  expect_s3_class(ledgr::ledgr_signal(c(AAA = 0.1, BBB = NA)), "ledgr_signal")
+  expect_s3_class(ledgr::ledgr_selection(c(AAA = TRUE, BBB = FALSE)), "ledgr_selection")
+  expect_s3_class(ledgr::ledgr_weights(c(AAA = 0.4)), "ledgr_weights")
+  expect_s3_class(ledgr::ledgr_target(c(AAA = 1, BBB = 0), universe = c("AAA", "BBB")), "ledgr_target")
+  expect_output(print(ledgr::ledgr_signal(c(AAA = 0.1))), "<ledgr_signal>", fixed = TRUE)
+  expect_output(print(ledgr::ledgr_selection(c(AAA = TRUE))), "<ledgr_selection>", fixed = TRUE)
+  expect_output(print(ledgr::ledgr_weights(c(AAA = 0.4))), "<ledgr_weights>", fixed = TRUE)
+  expect_output(print(ledgr::ledgr_target(c(AAA = 1), universe = "AAA")), "<ledgr_target>", fixed = TRUE)
+
+  empty <- list(ledgr::ledgr_signal(numeric(), universe = character()),
+                ledgr::ledgr_selection(logical(), universe = character()),
+                ledgr::ledgr_weights(numeric(), universe = character()),
+                ledgr::ledgr_target(numeric(), universe = character()))
+  expect_identical(vapply(empty, function(x) class(x)[[1L]], character(1)),
+                   c("ledgr_signal", "ledgr_selection", "ledgr_weights", "ledgr_target"))
+  expect_identical(lapply(empty, names), rep(list(character()), 4L))
+  # A nonempty axis still needs every target.
+  expect_error(ledgr::ledgr_target(numeric(), universe = "AAA"), class = "ledgr_invalid_strategy_type")
+
+  expect_identical(refusal_of(ledgr::ledgr_signal(c(AAA = Inf))), refusal_record("strategy-surface", "signal_infinite"))
+  expect_identical(refusal_of(ledgr::ledgr_signal(c(0.2, 0.5))), refusal_record("strategy-surface", "signal_unnamed"))
+  expect_identical(refusal_of(ledgr::ledgr_selection(c(AAA = NA))), refusal_record("strategy-surface", "selection_missing"))
+  expect_identical(refusal_of(ledgr::ledgr_weights(c(AAA = NA_real_))), refusal_record("strategy-surface", "weights_missing"))
+  expect_identical(refusal_of(ledgr::ledgr_target(c(AAA = 1), universe = c("AAA", "BBB"))),
+                   refusal_record("strategy-surface", "target_missing_instrument"))
+})
+
+test_that("helper targets carry typed sizing evidence for rounded, zero, liquidated, unavailable and guard-bound instruments", {
+  ctx <- book_context()
+  # 980 remaining after OLD's 20, all invested: AAA 0.4 * 980 / 10 = 39.2,
+  # BBB 0.001 * 980 / 20 = 0.049 (a held BBB rounded to zero), MISS has no
+  # close and keeps its 2.
+  targets <- ledgr::ledgr_target_rebalance(ctx, weights = c(AAA = 0.4, BBB = 0.001, MISS = 0.2), keep = "OLD",
+                                           index_leavers = "sell", capital_base = "remaining_equity")
+  evidence <- attr(targets, "sizing_evidence")
+  expect_s3_class(evidence, "ledgr_sizing_evidence")
+  expect_identical(names(evidence), c("instrument_id", "requested_quantity", "pre_floor_quantity", "rounded_quantity",
+                                      "price", "position_before", "reason_code"))
+  expect_identical(evidence$instrument_id, c("AAA", "BBB", "MISS"))
+  expect_equal(evidence$requested_quantity, c(39.2, 0.049, NA), tolerance = 1e-12) # 980 * 0.4 / 10 in doubles
+  expect_identical(evidence$rounded_quantity, c(39, 0, 2))
+  expect_identical(evidence$price, c(10, 20, NA))
+  expect_identical(evidence$position_before, c(10, 5, 2))
+  expect_identical(evidence$reason_code, c("sizing_rounded", "sizing_rounded_to_zero_liquidation", "sizing_unavailable"))
+
+  # A zero weight on a held member is an exact liquidation, priced or not.
+  liquidated <- attr(ledgr::ledgr_target_rebalance(ctx, weights = c(MISS = 0), keep = "OLD", index_leavers = "sell",
+                                                   capital_base = "total_equity"), "sizing_evidence")
+  expect_identical(liquidated$reason_code[liquidated$instrument_id == "MISS"], "sizing_liquidation")
+  # Adding 1 of value to an unheld BBB rounds to zero shares.
+  unheld <- ctx
+  unheld$position[["BBB"]] <- 0
+  unheld$holding_value[["BBB"]] <- 0
+  added <- attr(ledgr::ledgr_target_adjust(unheld, add_value = c(BBB = 1), capital_base = "total_equity"), "sizing_evidence")
+  expect_identical(added$reason_code, "sizing_rounded_to_zero_addition")
+  # The guard: with equity 100 and MISS's 80 reserved, AAA's requested 8
+  # (0.8 * 100 / 10) is cut to the 20 left, 2 shares.
+  guarded <- ctx
+  guarded$equity <- 100
+  guarded$position[["MISS"]] <- 8
+  guarded$holding_value[c("AAA", "BBB", "OLD", "MISS")] <- c(0, 0, 0, 80)
+  guarded$position[c("AAA", "BBB", "OLD")] <- 0
+  guard <- attr(ledgr::ledgr_target_rebalance(guarded, weights = c(AAA = 0.8, MISS = 0.2), capital_base = "total_equity"),
+                "sizing_evidence")
+  expect_identical(guard$requested_quantity[guard$instrument_id == "AAA"], 8)
+  expect_identical(guard$pre_floor_quantity[guard$instrument_id == "AAA"], 2)
+  expect_identical(guard$rounded_quantity[guard$instrument_id == "AAA"], 2)
+})
+
+test_that("malformed sizing evidence refuses as recorded and evidence made stale by an edit is discarded", {
+  # The pin's R4 boundary: axis CCC, AAA, BBB at 37.13, 101.7 and 9.83, CCC
+  # 10 held, equity 1e6.
+  ctx <- list(universe = c("CCC", "AAA", "BBB"), cash = 1e6 - 371.3, equity = 1e6,
+              close = c(CCC = 37.13, AAA = 101.7, BBB = 9.83), position = c(CCC = 10, AAA = 0, BBB = 0),
+              held = c(CCC = TRUE, AAA = FALSE, BBB = FALSE), member = c(CCC = TRUE, AAA = TRUE, BBB = TRUE),
+              buyable = c(CCC = TRUE, AAA = TRUE, BBB = TRUE), holding_value = c(CCC = 371.3, AAA = 0, BBB = 0))
+  targets <- ledgr::ledgr_target_rebalance(ctx, weights = c(CCC = 0.2, AAA = 0.3, BBB = 0.1), invest_fraction = 0.9)
+  expect_identical(c(targets), c(CCC = 4847, AAA = 2654, BBB = 9155))
+  evidence <- attr(targets, "sizing_evidence")
+  validate <- function(x, quantities = c(targets)) {
+    ledgr:::ledgr_validate_sizing_evidence(x, quantities, ctx$universe, ctx$position, ctx$close)
+  }
+  expect_identical(validate(evidence), evidence)
+  # An ordinary edit of the target after construction makes it stale.
+  expect_null(validate(evidence, c(targets) + c(1, 0, 0)))
+
+  frozen <- fixture_table("strategy-outputs", "boundary-cases.csv", na = c("value", "class", "message"))
+  message_of <- function(case) frozen$message[frozen$group == "R4" & frozen$case == case]
+  refuses <- function(x, case) {
+    expect_error(validate(x), message_of(case), fixed = TRUE, class = "ledgr_invalid_strategy_result", label = case)
+  }
+  refuses(structure(unclass(evidence), class = "something_else"), "wrong_class")
+  refuses(c(1, 2, 3), "atomic_numeric")
+  short <- evidence
+  short$reason_code <- short$reason_code[1:2]
+  refuses(short, "length_mismatch")
+  nan <- evidence
+  nan$requested_quantity[[1L]] <- NaN
+  refuses(nan, "requested_nan")
+  priced_unavailable <- evidence
+  priced_unavailable$reason_code[[3L]] <- "sizing_unavailable"
+  refuses(priced_unavailable, "unavailable_row_with_price")
+})
+
+test_that("a run stores sizing rows and one raw notice, a sweep stores none, and the summary reports coverage", {
+  snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = rep(30, 4), BBB = rep(200, 4), CCC = rep(10, 4))),
+                                            db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  opening <- ledgr::ledgr_opening(cash = 100, positions = c(CCC = 1), cost_basis = c(CCC = 10))
+  sized <- function(ctx, params) {
+    ledgr::ledgr_strategy_result(ledgr::ledgr_target_rebalance(ctx, weights = c(AAA = 0.5, BBB = 0.1, CCC = 0),
+                                                               capital_base = "total_equity"), intent_reason = "rebalanced")
+  }
+  exp <- ledgr::ledgr_experiment(snapshot, sized, opening = opening, cost_model = ledgr::ledgr_cost_zero())
+  bt <- ledgr::ledgr_run(exp, run_id = "sized")
+  on.exit(close(bt), add = TRUE)
+  diagnostics <- as.data.frame(ledgr::ledgr_results(bt, "diagnostics"))
+  first <- diagnostics[diagnostics$stage == "sizing" & diagnostics$ts_utc == min(diagnostics$ts_utc), ]
+  # Equity 110: AAA 55 / 30 -> 1, BBB 11 / 200 -> 0, CCC liquidated at 10.
+  expect_identical(first$instrument_id, c("AAA", "BBB", "CCC"))
+  expect_identical(first$reason_code, c("sizing_rounded", "sizing_rounded_to_zero_addition", "sizing_liquidation"))
+  expect_equal(first$target_before_risk, c(55 / 30, 11 / 200, 0), tolerance = 1e-15) # one division each
+  expect_equal(first$target, c(55 / 30, 11 / 200, 0), tolerance = 1e-15)
+  expect_identical(first$quantity, c(1, 0, 0))
+  expect_identical(first$price, c(30, 200, 10))
+  expect_identical(first$position_before, c(0, 0, 1))
+  expect_identical(first$reasons, rep("rebalanced", 3L))
+  # Each decision requests 55 + 11 = 66 of value and rounds to 30.
+  summary <- ledgr:::ledgr_run_sizing_summary(bt)
+  expect_true(summary$available)
+  expect_identical(summary$evidenced_decisions, 4L)
+  expect_equal(summary$pooled_coverage, 30 / 66, tolerance = 1e-15)
+  expect_equal(summary$last_decision_coverage, 30 / 66, tolerance = 1e-15)
+  expect_identical(summary$currency, "USD")
+
+  # A sweep candidate keeps no sizing row.
+  sweep <- ledgr::ledgr_sweep(exp, ledgr::ledgr_strategy_grid(k = 1:2))
+  expect_identical(sweep$status, c("DONE", "DONE"))
+  for (rows in sweep$diagnostics) {
+    expect_false(any(as.data.frame(rows)$stage %in% "sizing"))
+  }
+
+  # Raw quantities, and a helper target edited by ordinary R code, give one
+  # run-level notice and no per-instrument sizing row.
+  raw <- list(
+    hold = function(ctx, params) ctx$hold(),
+    edited = function(ctx, params) {
+      targets <- ledgr::ledgr_target_rebalance(ctx, weights = c(AAA = 0.5), index_leavers = "sell",
+                                               capital_base = "total_equity")
+      targets[["AAA"]] <- targets[["AAA"]] + 1
+      targets
+    })
+  for (name in names(raw)) {
+    rb <- ledgr::ledgr_run(ledgr::ledgr_experiment(snapshot, raw[[name]], opening = opening,
+                                                   cost_model = ledgr::ledgr_cost_zero()), run_id = paste0("raw-", name))
+    d <- as.data.frame(ledgr::ledgr_results(rb, "diagnostics"))
+    close(rb)
+    expect_identical(d$reason_code[d$stage == "sizing"], "sizing_intent_unavailable", label = name)
+    expect_identical(d$reasons[d$stage == "sizing"], "raw_quantity_targets", label = name)
+  }
+})
+
+test_that("a binding risk cap and a later cash rejection leave the helper's sizing rows labelled as rounded", {
+  snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = c(10, 100, 100))), db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  strategy <- function(ctx, params) ledgr::ledgr_target_rebalance(ctx, weights = c(AAA = 0.8), capital_base = "total_equity")
+  capped <- ledgr::ledgr_run(ledgr::ledgr_experiment(snapshot, strategy, opening = ledgr::ledgr_opening(cash = 1000),
+    cost_model = ledgr::ledgr_cost_zero(), risk_chain = ledgr::ledgr_risk_max_weight(0.2)), run_id = "capped")
+  d <- as.data.frame(ledgr::ledgr_results(capped, "diagnostics"))
+  close(capped)
+  expect_identical(unique(d$reason_code[d$stage == "sizing"]), "sizing_rounded")
+  # Day 1: 0.8 * 1000 / 10 = 80 requested; the cap allows 0.2 * 1000 / 10 = 20.
+  day1 <- d[d$stage == "decision" & d$instrument_id == "AAA" & d$ts_utc == min(d$ts_utc), ]
+  expect_identical(c(day1$target_before_risk, day1$target_after_risk), c(80, 20))
+
+  # 50 of cash buys 4 at the day-1 close of 10; the day-2 open of 100 cannot be paid.
+  short <- ledgr::ledgr_run(ledgr::ledgr_experiment(snapshot, strategy, opening = ledgr::ledgr_opening(cash = 50),
+    cost_model = ledgr::ledgr_cost_zero()), run_id = "cash")
+  d <- as.data.frame(ledgr::ledgr_results(short, "diagnostics"))
+  close(short)
+  day1 <- d[d$ts_utc == min(d$ts_utc), ]
+  expect_identical(day1$reason_code[day1$stage == "sizing"], "sizing_rounded")
+  expect_identical(day1$quantity[day1$stage == "sizing"], 4)
+  expect_true("insufficient_cash" %in% d$reason_code)
+})
+
+test_that("the sizing-notice run publishes the sizing rows, fills, ledger and equity the pin recorded", {
+  run <- sizing_notice_run()
+  diagnostics <- run$diagnostics[order(run$diagnostics$diagnostic_seq), ]
+  frozen <- fixture_table("strategy-outputs", "sizing-diagnostics.csv",
+    numeric = c("diagnostic_seq", "target", "quantity", "price", "target_before_risk", "target_after_risk", "position_before"),
+    time = "ts_utc", na = c("reasons", "target", "quantity", "price", "target_before_risk", "target_after_risk",
+                            "position_before"))
+  got <- diagnostics[diagnostics$ts_utc <= max(frozen$ts_utc), names(frozen)]
+  rownames(got) <- NULL
+  got$diagnostic_seq <- as.numeric(got$diagnostic_seq)
+  got$ts_utc <- as.POSIXct(as.numeric(got$ts_utc), origin = "1970-01-01", tz = "UTC")
+  expect_identical(got, frozen)
+
+  fills <- run$fills[order(run$fills$event_seq, run$fills$action, method = "radix"), ]
+  frozen_fills <- fixture_table("strategy-outputs", "sizing-fills.csv",
+    numeric = c("event_seq", "qty", "price", "fee", "realized_pnl"), time = "ts_utc")
+  for (k in names(frozen_fills)) {
+    have <- fills[[k]]
+    if (is.numeric(frozen_fills[[k]])) have <- as.numeric(have)
+    if (is.character(frozen_fills[[k]])) have <- as.character(have)
+    expect_identical(have, frozen_fills[[k]], label = paste("fills", k))
+  }
+  ledger <- run$ledger[order(run$ledger$event_seq), ]
+  frozen_ledger <- fixture_table("strategy-outputs", "sizing-ledger.csv",
+    numeric = c("event_seq", "qty", "price", "fee", "cash_delta", "position_delta"), time = "ts_utc")
+  for (k in names(frozen_ledger)) {
+    have <- ledger[[k]]
+    if (is.numeric(frozen_ledger[[k]])) have <- as.numeric(have)
+    if (is.character(frozen_ledger[[k]])) have <- as.character(have)
+    expect_identical(have, frozen_ledger[[k]], label = paste("ledger", k))
+  }
+  equity <- run$equity[order(run$equity$ts_utc), ]
+  frozen_equity <- fixture_table("strategy-outputs", "sizing-equity.csv",
+                                 numeric = c("cash", "positions_value", "equity"), time = "ts_utc")
+  for (k in names(frozen_equity)) expect_identical(equity[[k]], frozen_equity[[k]], label = paste("equity", k))
+})
+
+test_that("an instrument excluded from a history read still receives its target and is not sold", {
+  # BBB has no print on sessions 3 and 4, so a strict three-session close
+  # window excludes it there; the strategy buys AAA once and leaves BBB's
+  # opening 5 untouched.
+  snapshot <- session_snapshot(list(AAA = c(10, 11, 12, 13, 14), BBB = c(20, 21, NA, NA, 24)),
+                               days = as.Date("2021-01-04") + 0:4)
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  excluded <- new.env()
+  strategy <- function(ctx, params) {
+    read <- ledgr::ledgr_history_frame(ctx, bar = "close", lookback = 3)
+    info <- ledgr::ledgr_history_info(read)
+    excluded[[ctx$ts_utc]] <- info$excluded_ids
+    targets <- ctx$hold()
+    targets[["AAA"]] <- 1
+    targets
+  }
+  exp <- ledgr::ledgr_experiment(snapshot, strategy, universe = ledgr::ledgr_universe_members("u"),
+    history_policy = ledgr::ledgr_history_policy(price_carry = NULL), valuation_policy = ledgr::ledgr_valuation_stale(3),
+    opening = ledgr::ledgr_opening(cash = 1000, positions = c(BBB = 5), cost_basis = c(BBB = 20)),
+    cost_model = ledgr::ledgr_cost_zero())
+  bt <- ledgr::ledgr_run(exp, run_id = "excluded")
+  on.exit(close(bt), add = TRUE)
+  expect_true("BBB" %in% excluded[["2021-01-07T21:00:00Z"]])
+  fills <- as.data.frame(ledgr::ledgr_results(bt, "fills"))
+  expect_identical(fills$instrument_id, "AAA")
+  expect_identical(fills$qty, 1)
+})

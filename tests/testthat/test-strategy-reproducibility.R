@@ -1,0 +1,594 @@
+# Reproducibility and preflight: the tiers and the preflight result, the
+# best-effort refusal of private context access, the stop before any side
+# effect, pulse-seed rule 2 and its markers, the pinned RNG kind, and the
+# caller's RNG around ledgr's work and the user code it runs.
+# contracts.md#contract-strategy-reproducibility
+#
+# Independent references: hand-written strategies of known tier; the golden
+# pulse-seed table (fixtures/pulse-seed-v2-golden.csv: exact Python
+# integers, never generated from ledgr; provenance in LDG-3159's evidence in
+# inst/design/ledgr_v0_2_3_spec_packet/tickets.yml); the pin's recorded
+# refusals (fixtures/strategy-surface/refusals.csv,
+# fixtures/fold-pulse-seeds/refusals.csv) and restart run
+# (fixtures/fold-pulse-seeds/restart-*.csv; PROVENANCE.md there); an
+# untouched session's next draws.
+
+# AAA and BBB on six daily bars from 2020-01-01 (closes 10 + k and 20 + k).
+seed_snapshot <- function() {
+  ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = 10 + 1:6, BBB = 20 + 1:6)), db_path = tempfile(fileext = ".duckdb"))
+}
+
+seed_experiment <- function(snapshot, strategy, ...) {
+  ledgr::ledgr_experiment(snapshot, strategy, opening = ledgr::ledgr_opening(cash = 1e5),
+                          cost_model = ledgr::ledgr_cost_zero(), ...)
+}
+
+# The caller's RNG kind, .Random.seed (NULL when absent) and next two draws
+# (none when the seed is absent, since R then seeds itself from the clock)
+# after `code` runs from the caller state `state` ("mt": seed 123 under
+# Mersenne-Twister; "lecuyer": seed 123 under L'Ecuyer-CMRG; "absent": no
+# .Random.seed under L'Ecuyer-CMRG). Without `code` it is the untouched
+# session's state. The caller's kind and seed are restored afterwards.
+caller_rng <- function(state, code = NULL) {
+  withr::local_preserve_seed()
+  old_kind <- RNGkind()
+  on.exit(RNGkind(old_kind[[1L]], old_kind[[2L]], old_kind[[3L]]), add = TRUE)
+  if (state == "mt") set.seed(123L, kind = "Mersenne-Twister", normal.kind = "Inversion", sample.kind = "Rejection")
+  if (state != "mt") set.seed(123L, kind = "L'Ecuyer-CMRG", normal.kind = "Inversion", sample.kind = "Rejection")
+  if (state == "absent") rm(".Random.seed", envir = globalenv())
+  if (!is.null(code)) code()
+  seed <- if (exists(".Random.seed", envir = globalenv(), inherits = FALSE)) get(".Random.seed", envir = globalenv())
+  list(kind = RNGkind(), seed = seed, draws = if (!is.null(seed)) c(stats::runif(1L), sample(10L, 1L)))
+}
+
+test_that("the preflight result has its contracted fields, and ledgr's exported helpers and base calls are Tier 1", {
+  pipeline <- function(ctx, params) {
+    score <- ledgr::ledgr_signal_return(ctx, 5)
+    picked <- ledgr::ledgr_select_top(score, 1, within = ctx$buyable)
+    if (!ledgr_passed_warmup(c(x = stats::sd(c(1, 2))))) return(ctx$hold())
+    ledgr_target_rebalance(ctx, weights = ledgr_weight_equal(picked), capital_base = "total_equity")
+  }
+  for (strategy in list(ledgr::ledgr_demo_sma_crossover_strategy(), pipeline)) {
+    result <- ledgr::ledgr_strategy_preflight(strategy)
+    expect_s3_class(result, "ledgr_strategy_preflight")
+    expect_true(all(c("tier", "allowed", "reason", "unresolved_symbols", "package_dependencies", "ambient_rng_symbols",
+                      "notes") %in% names(result)))
+    expect_identical(result$tier, "tier_1")
+    expect_true(result$allowed)
+    expect_identical(result$unresolved_symbols, character())
+    expect_identical(result$package_dependencies, character())
+    expect_identical(result$worker_dependencies$require_namespace, character())
+    expect_identical(result$worker_dependencies$attach, character())
+  }
+})
+
+test_that("outside packages and captured values are Tier 2, with their worker dependencies named", {
+  qualified <- ledgr::ledgr_strategy_preflight(function(ctx, params) {
+    yyjsonr::write_json_str(list(a = 1))
+    ctx$flat()
+  })
+  expect_identical(qualified$tier, "tier_2")
+  expect_true(qualified$allowed)
+  expect_identical(qualified$package_dependencies, "yyjsonr")
+  expect_identical(qualified$qualified_package_dependencies, "yyjsonr")
+  expect_identical(qualified$worker_dependencies$require_namespace, "yyjsonr")
+  expect_identical(qualified$attached_package_dependencies, character())
+
+  threshold <- 100
+  captured <- ledgr::ledgr_strategy_preflight(function(ctx, params) ctx$flat() + (threshold > 0))
+  expect_identical(captured$tier, "tier_2")
+  expect_true(any(grepl("threshold", captured$notes, fixed = TRUE)))
+  external_env <- new.env()
+  external_env$offset <- 0
+  mutable <- ledgr::ledgr_strategy_preflight(function(ctx, params) ctx$flat() + external_env$offset)
+  expect_identical(mutable$tier, "tier_2")
+  expect_true(any(grepl("external_env", mutable$notes, fixed = TRUE)))
+  wrapped <- ledgr::ledgr_strategy_preflight(ledgr::ledgr_signal_strategy(function(ctx, params) c(AAA = "LONG")))
+  expect_identical(wrapped$tier, "tier_2")
+  expect_match(wrapped$reason, "ledgr_signal_strategy", fixed = TRUE)
+})
+
+test_that("an unqualified captured package function is Tier 2 and is attached on workers", {
+  skip_if_not_installed("TTR")
+  SMA <- getExportedValue("TTR", "SMA")
+  result <- ledgr::ledgr_strategy_preflight(function(ctx, params) {
+    SMA(c(1, 2, 3), n = 2)
+    ctx$flat()
+  })
+  expect_identical(result$tier, "tier_2")
+  expect_identical(result$package_dependencies, "TTR")
+  expect_identical(result$attached_package_dependencies, "TTR")
+  expect_identical(result$worker_dependencies$attach, "TTR")
+  expect_identical(result$qualified_package_dependencies, character())
+})
+
+test_that("unresolved helpers, forbidden calls, RNG mutation, global assignment and context mutation are Tier 3, naming the cause", {
+  my_helper <- function(ctx) ctx$flat()
+  cases <- list(
+    my_helper = function(ctx, params) my_helper(ctx),
+    Sys.time = function(ctx, params) {
+      Sys.time()
+      ctx$flat()
+    },
+    Sys.Date = function(ctx, params) {
+      Sys.Date()
+      ctx$flat()
+    },
+    Sys.getenv = function(ctx, params) {
+      Sys.getenv("HOME")
+      ctx$flat()
+    },
+    do.call = function(ctx, params) {
+      do.call("eval", list(quote(1)))
+      ctx$flat()
+    },
+    set.seed = function(ctx, params) {
+      set.seed(1)
+      ctx$flat()
+    },
+    RNGkind = function(ctx, params) {
+      base::RNGkind("Mersenne-Twister")
+      ctx$flat()
+    },
+    "<<-" = function(ctx, params) {
+      counter <<- 1
+      ctx$flat()
+    },
+    "attr(ctx" = function(ctx, params) {
+      attr(ctx, "secret") <- 1
+      ctx$flat()
+    })
+  for (cause in names(cases)) {
+    result <- ledgr::ledgr_strategy_preflight(cases[[cause]])
+    expect_identical(result$tier, "tier_3", label = cause)
+    expect_false(result$allowed, label = cause)
+    expect_match(result$reason, cause, fixed = TRUE, label = cause)
+  }
+  expect_identical(ledgr::ledgr_strategy_preflight(cases$my_helper)$unresolved_symbols, "my_helper")
+  # The assigned global is not reported as unresolved.
+  expect_identical(ledgr::ledgr_strategy_preflight(cases[["<<-"]])$unresolved_symbols, character())
+})
+
+test_that("ambient draws are Tier 2 with their symbols named, not Tier 1", {
+  result <- ledgr::ledgr_strategy_preflight(function(ctx, params) {
+    if (stats::runif(1) > 0.5) ctx$flat() else ctx$hold()
+  })
+  expect_identical(result$tier, "tier_2")
+  expect_true(result$allowed)
+  expect_identical(result$ambient_rng_symbols, "runif")
+  expect_identical(result$unresolved_symbols, character())
+})
+
+test_that("preflight refuses each route to private context carriers, ledgr internals and environments, and keeps data names Tier 1", {
+  # Each refused strategy with a fragment its reason must contain.
+  refused <- list(
+    "$.history" = function(ctx, params) {
+      bars <- ctx$.history
+      ctx$hold()
+    },
+    "[[\".history\"]]" = function(ctx, params) {
+      view <- ctx[[".history"]]
+      ctx$hold()
+    },
+    "[\".pulse_lookup\"]" = function(ctx, params) {
+      lookup <- ctx[".pulse_lookup"]
+      ctx$hold()
+    },
+    "@.notes" = function(ctx, params) {
+      notes <- ctx@.notes
+      ctx$hold()
+    },
+    "$.notes" = function(ctx, params) {
+      ctx$.notes <- NULL
+      ctx$hold()
+    },
+    "\".history\"" = function(ctx, params) {
+      view <- getElement(ctx, ".history")
+      ctx$hold()
+    },
+    ".feature_vector" = function(ctx, params) {
+      field <- quote(.feature_vector)
+      ctx$hold()
+    },
+    "ledgr:::ledgr_history_context_view (not exported)" = function(ctx, params) {
+      view <- ledgr:::ledgr_history_context_view(ctx)
+      ctx$hold()
+    },
+    "environment()" = function(ctx, params) {
+      env <- environment(ctx$hold)
+      ctx$hold()
+    },
+    "base::environment()" = function(ctx, params) {
+      env <- base::environment(ctx$hold)
+      ctx$hold()
+    },
+    "parent.frame()" = function(ctx, params) {
+      caller <- parent.frame()
+      ctx$hold()
+    },
+    "sys.function()" = function(ctx, params) {
+      self <- sys.function()
+      ctx$hold()
+    },
+    "asNamespace()" = function(ctx, params) {
+      ns <- asNamespace("ledgr")
+      ctx$hold()
+    },
+    "utils::getFromNamespace()" = function(ctx, params) {
+      f <- utils::getFromNamespace("ledgr_history_context_view", "ledgr")
+      ctx$hold()
+    },
+    "mget()" = function(ctx, params) {
+      found <- mget("x", envir = baseenv())
+      ctx$hold()
+    },
+    "rlang::fn_env()" = function(ctx, params) {
+      env <- rlang::fn_env(ctx$hold)
+      ctx$hold()
+    },
+    "\"environment\"" = function(ctx, params) {
+      envs <- lapply(list(ctx$hold), "environment")
+      ctx$hold()
+    },
+    "$environment" = function(ctx, params) {
+      env <- baseenv()$environment(ctx$hold)
+      ctx$hold()
+    },
+    "body<-()" = function(ctx, params) {
+      f <- ctx$hold
+      body(f) <- quote(1)
+      ctx$hold()
+    },
+    "base::formals<-()" = function(ctx, params) {
+      f <- ctx$hold
+      base::formals(f) <- alist(x = )
+      ctx$hold()
+    },
+    "as.function()" = function(ctx, params) {
+      g <- as.function(alist(x = , x))
+      ctx$hold()
+    },
+    "unserialize()" = function(ctx, params) {
+      g <- unserialize(serialize(ctx$hold, NULL))
+      ctx$hold()
+    },
+    "substitute(<expr>, <env>)" = function(ctx, params) {
+      v <- substitute(x, list(x = 1))
+      ctx$hold()
+    },
+    "bquote(<expr>, where = <env>)" = function(ctx, params) {
+      v <- bquote(.(x), where = list2env(list(x = 1)))
+      ctx$hold()
+    })
+  for (fragment in names(refused)) {
+    result <- ledgr::ledgr_strategy_preflight(refused[[fragment]])
+    expect_identical(result$tier, "tier_3", label = fragment)
+    expect_match(result$reason, "Strategy reaches private context internals:", fixed = TRUE, label = fragment)
+    expect_match(result$reason, fragment, fixed = TRUE, label = fragment)
+  }
+
+  # Names that are data keep Tier 1.
+  data_names <- list(
+    fitted = function(ctx, params) {
+      fit <- list(.fitted = c(AAA = 1))
+      ctx$flat() + fit$.fitted[["AAA"]] * 0
+    },
+    column = function(ctx, params) {
+      d <- data.frame(environment = c("a", "b"), value = c(1, 2))
+      totals <- tapply(d$value, d$environment, sum)
+      ctx$flat() + 0 * length(totals)
+    },
+    labels = function(ctx, params) {
+      s <- list(list(environment = "x"))
+      labels <- sapply(s, "[[", "environment")
+      ctx$flat() + 0 * length(labels)
+    },
+    own_name = function(ctx, params) {
+      config_hash <- "mine"
+      ctx$flat() + 0 * nchar(config_hash)
+    },
+    history = function(ctx, params) {
+      x <- ledgr::ledgr_history_matrix(ctx, bar = "close", lookback = 2)
+      ctx$flat() + 0 * length(x)
+    })
+  for (name in names(data_names)) {
+    expect_identical(ledgr::ledgr_strategy_preflight(data_names[[name]])$tier, "tier_1", label = name)
+  }
+})
+
+test_that("a run, a sweep and a walk-forward refuse a Tier 3 strategy as recorded before any run row or strategy call", {
+  snapshot <- seed_snapshot()
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  my_helper <- function(ctx) ctx$flat()
+  counter <- 0L
+  cases <- list(
+    tier3_user_helper = function(ctx, params) my_helper(ctx),
+    tier3_sys_time = function(ctx, params) {
+      Sys.time()
+      ctx$flat()
+    },
+    tier3_do_call = function(ctx, params) {
+      do.call("Sys.time", list())
+      ctx$flat()
+    },
+    tier3_context_attribute = function(ctx, params) {
+      attr(ctx, "secret") <- 1
+      ctx$flat()
+    },
+    tier3_global_assignment = function(ctx, params) {
+      counter <<- counter + 1L
+      ctx$flat()
+    })
+  for (id in names(cases)) {
+    exp <- seed_experiment(snapshot, cases[[id]])
+    expect_identical(refusal_of(ledgr::ledgr_run(exp, params = list())), refusal_record("strategy-surface", id), label = id)
+    refused <- tryCatch(ledgr::ledgr_sweep(exp, ledgr::ledgr_strategy_grid(k = 1:2)), error = identity)
+    expect_s3_class(refused, "ledgr_strategy_tier3")
+  }
+  exp <- seed_experiment(snapshot, cases$tier3_global_assignment)
+  folds <- ledgr::ledgr_folds_rolling(start = "2020-01-01", end = "2020-01-06", train_window = "3 days",
+                                      test_window = "2 days")
+  walked <- tryCatch(ledgr::ledgr_walk_forward(exp, ledgr::ledgr_strategy_grid(k = 1:2), folds,
+                                               ledgr::ledgr_rule_argmax("total_return"), seed = 1L), error = identity)
+  expect_s3_class(walked, "ledgr_strategy_tier3")
+  expect_identical(counter, 0L)
+  expect_identical(ledgr::ledgr_run_list(snapshot)$run_id, character())
+  # No public entry offers an override.
+  expect_error(ledgr::ledgr_run(exp, force = TRUE))
+})
+
+test_that("a sweep with two workers refuses a strategy that draws with runif", {
+  snapshot <- seed_snapshot()
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- seed_experiment(snapshot, function(ctx, params) {
+    targets <- ctx$flat()
+    targets[["AAA"]] <- if (stats::runif(1) > 0.5) 1 else 0
+    targets
+  })
+  expect_error(ledgr::ledgr_sweep(exp, ledgr::ledgr_strategy_grid(k = 1:2), workers = 2L),
+               class = "ledgr_strategy_ambient_rng_parallel")
+})
+
+test_that("pulse-seed rule 2 reproduces the golden table and refuses malformed seeds and pulse indices", {
+  golden <- utils::read.csv(testthat::test_path("fixtures", "pulse-seed-v2-golden.csv"),
+                            colClasses = c("numeric", "numeric", "integer"))
+  for (s in unique(golden$execution_seed)) {
+    rows <- golden[golden$execution_seed == s, ]
+    expect_identical(ledgr:::ledgr_pulse_seeds(s, rows$pulse_idx), rows$pulse_seed, label = s)
+  }
+  expect_identical(ledgr:::ledgr_pulse_seeds(7L, 1:3), c(373418371L, 879019655L, 530954868L))
+  expect_null(ledgr:::ledgr_pulse_seeds(NULL, 1:3))
+  for (bad in list(-2147483648, NA_integer_, 1.5)) {
+    expect_error(ledgr:::ledgr_pulse_seeds(bad, 1L), class = "ledgr_invalid_args")
+  }
+  for (bad in list(0L, -1L, 1.5, NA, 2147483648, c(1, Inf), "1")) {
+    expect_error(ledgr:::ledgr_pulse_seeds(7L, bad), class = "ledgr_invalid_args")
+  }
+})
+
+test_that("a seeded run hands each pulse its rule-2 seed, an unseeded run NULL, and a window, a sweep and a promotion the same seeds by position", {
+  snapshot <- seed_snapshot()
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  seen <- new.env()
+  strategy <- function(ctx, params) {
+    seen[[paste(params$tag, ctx$ts_utc)]] <- if (is.null(ctx$pulse_seed)) NA_integer_ else ctx$pulse_seed
+    ctx$flat()
+  }
+  seeds_of <- function(tag) {
+    keys <- sort(grep(paste0("^", tag, " "), ls(seen), value = TRUE))
+    unname(unlist(mget(keys, envir = seen)))
+  }
+  exp <- seed_experiment(snapshot, strategy)
+  close(ledgr::ledgr_run(exp, params = list(tag = "straight"), run_id = "straight", seed = 7L))
+  close(ledgr::ledgr_run(exp, params = list(tag = "unseeded"), run_id = "unseeded"))
+  straight <- seeds_of("straight")
+  expect_length(straight, 6L)
+  expect_identical(straight[1:3], c(373418371L, 879019655L, 530954868L))
+  expect_identical(seeds_of("unseeded"), rep(NA_integer_, 6L))
+
+  # A run whose opening starts on day 3 has four pulses: positions 1 to 4.
+  windowed <- ledgr::ledgr_experiment(snapshot, strategy, opening = ledgr::ledgr_opening(cash = 1e5, date = "2020-01-03"),
+                                      cost_model = ledgr::ledgr_cost_zero())
+  close(ledgr::ledgr_run(windowed, params = list(tag = "window"), run_id = "window", seed = 7L))
+  expect_identical(seeds_of("window"), straight[1:4])
+
+  sweep <- ledgr::ledgr_sweep(exp, ledgr::ledgr_grid_named(only = list(strategy = list(tag = "sweep"))), seed = 7L)
+  expect_identical(attr(sweep, "seed_contract"), "ledgr_seed_v2")
+  candidate <- ledgr::ledgr_candidate(sweep, "only")
+  expect_identical(candidate$provenance$seed_contract, "ledgr_seed_v2")
+  close(ledgr::ledgr_run(exp, params = list(tag = "same_seed"), run_id = "same-seed", seed = candidate$execution_seed))
+  expect_identical(seeds_of("sweep"), seeds_of("same_seed"))
+  promoted <- ledgr::ledgr_promote(exp, candidate, run_id = "promoted")
+  close(promoted)
+  # The promotion runs the candidate's params, so it writes the sweep's keys again.
+  expect_identical(seeds_of("sweep"), seeds_of("same_seed"))
+  expect_identical(promoted$config$engine$seed, candidate$execution_seed)
+  expect_identical(promoted$config$engine$pulse_seed_rule, 2L)
+})
+
+test_that("a fresh rerun of a failed seeded attempt restarts the seeded stream at pulse one, as the pin recorded", {
+  run <- seeded_restart_run()
+  expect_identical(run$status, c(first = "FAILED", rerun = "DONE"))
+  fills <- run$fills[order(run$fills$event_seq, run$fills$action, method = "radix"), ]
+  frozen <- fixture_table("fold-pulse-seeds", "restart-fills.csv", numeric = c("event_seq", "qty", "price", "fee", "realized_pnl"),
+                          time = "ts_utc")
+  for (k in names(frozen)) {
+    have <- fills[[k]]
+    if (is.numeric(frozen[[k]])) have <- as.numeric(have)
+    if (is.character(frozen[[k]])) have <- as.character(have)
+    expect_identical(have, frozen[[k]], label = paste("fills", k))
+  }
+  equity <- run$equity[order(run$equity$ts_utc), ]
+  frozen <- fixture_table("fold-pulse-seeds", "restart-equity-curve.csv", numeric = c("cash", "positions_value", "equity"),
+                          time = "ts_utc")
+  for (k in names(frozen)) expect_identical(equity[[k]], frozen[[k]], label = paste("equity", k))
+})
+
+test_that("a seeded config records pulse-seed rule 2, an unseeded one none, and another rule refuses as recorded", {
+  snapshot <- seed_snapshot()
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- seed_experiment(snapshot, function(ctx, params) ctx$flat())
+  seeded <- ledgr::ledgr_run(exp, run_id = "seeded", seed = 5L)
+  config <- unclass(seeded$config)
+  close(seeded)
+  expect_identical(config$engine$pulse_seed_rule, 2L)
+  expect_identical(config$engine$seed, 5L)
+  unseeded <- ledgr::ledgr_run(exp, run_id = "unseeded")
+  expect_false("pulse_seed_rule" %in% names(unclass(unseeded$config)$engine))
+  close(unseeded)
+
+  expect_error(ledgr:::ledgr_validate_config(config), NA)
+  config$engine$pulse_seed_rule <- 1L
+  expect_identical(refusal_of(ledgr:::ledgr_validate_config(config)), refusal_record("fold-pulse-seeds", "seed_rule_1"))
+  config$engine["pulse_seed_rule"] <- NULL
+  expect_identical(refusal_of(ledgr:::ledgr_validate_config(config)), refusal_record("fold-pulse-seeds", "seed_rule_null"))
+})
+
+test_that("promotion refuses a sweep candidate with an old or missing seed marker before any run", {
+  snapshot <- seed_snapshot()
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- seed_experiment(snapshot, function(ctx, params) ctx$flat())
+  candidate <- ledgr::ledgr_candidate(ledgr::ledgr_sweep(exp, ledgr::ledgr_strategy_grid(k = 1L), seed = 7L), 1L)
+  for (marker in list("ledgr_seed_v1", NULL)) {
+    stale <- candidate
+    stale$provenance["seed_contract"] <- list(marker)
+    refused <- tryCatch(ledgr::ledgr_promote(exp, stale, run_id = "stale"), error = identity)
+    expect_s3_class(refused, "ledgr_seed_rule_mismatch")
+    expect_s3_class(refused, "ledgr_invalid_args")
+  }
+  expect_identical(ledgr::ledgr_run_list(snapshot)$run_id, character())
+})
+
+test_that("ledgr restores the caller's RNG kind, seed and next draws around its exports, seeded or not", {
+  snapshot <- seed_snapshot()
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  draws <- function(ctx, params) {
+    targets <- ctx$flat()
+    targets[["AAA"]] <- if (stats::runif(1) > 0.5) 1 else 0
+    targets
+  }
+  exp <- seed_experiment(snapshot, draws, features = list(ledgr::ledgr_ind_sma(2)))
+  n <- 0L
+  calls <- list(
+    run_unseeded = function() close(ledgr::ledgr_run(exp, run_id = paste0("r", n <<- n + 1L))),
+    run_seeded = function() close(ledgr::ledgr_run(exp, run_id = paste0("r", n <<- n + 1L), seed = 3L)),
+    sweep_seeded = function() ledgr::ledgr_sweep(exp, ledgr::ledgr_strategy_grid(k = 1:2), seed = 9L),
+    sweep_unseeded = function() ledgr::ledgr_sweep(exp, ledgr::ledgr_strategy_grid(k = 1:2)),
+    precompute = function() ledgr::ledgr_precompute_features(exp, ledgr::ledgr_strategy_grid(k = 1L)),
+    pulse_snapshot = function() ledgr::ledgr_pulse_snapshot(exp, ts_utc = "2020-01-03T00:00:00Z"),
+    sim_bars = function() ledgr::ledgr_sim_bars(n_instruments = 2, n_days = 5, seed = 3),
+    snapshot_from_df = function() {
+      ledgr::ledgr_snapshot_close(ledgr::ledgr_snapshot_from_df(constant_bars(list(X = c(1, 2))), db_path = tempfile(fileext = ".duckdb")))
+    },
+    # A draw is no valid filter: the refusal still restores the caller.
+    grid_filter = function() try(ledgr::ledgr_strategy_grid(k = 1:3, .filter = runif(1) > 0), silent = TRUE),
+    failing_run = function() {
+      try(ledgr::ledgr_run(seed_experiment(snapshot, function(ctx, params) stop("boom")), run_id = paste0("r", n <<- n + 1L),
+                           seed = 3L), silent = TRUE)
+    },
+    interrupted_run = function() {
+      tryCatch(ledgr::ledgr_run(seed_experiment(snapshot, function(ctx, params) rlang::interrupt()),
+                                run_id = paste0("r", n <<- n + 1L)), interrupt = function(e) NULL)
+    })
+  for (state in c("mt", "lecuyer", "absent")) {
+    untouched <- caller_rng(state)
+    for (call in names(calls)) {
+      expect_identical(caller_rng(state, calls[[call]]), untouched, label = paste(state, call))
+    }
+  }
+})
+
+test_that("a seeded fold pins the RNG kind, so its results do not depend on the caller's kind", {
+  snapshot <- seed_snapshot()
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- seed_experiment(snapshot, function(ctx, params) {
+    targets <- ctx$flat()
+    targets[["AAA"]] <- floor(10 * stats::runif(1))
+    targets
+  })
+  fills_under <- function(kind, run_id) {
+    withr::local_seed(1L, .rng_kind = kind)
+    bt <- ledgr::ledgr_run(exp, run_id = run_id, seed = 7L)
+    on.exit(close(bt), add = TRUE)
+    fills <- as.data.frame(ledgr::ledgr_results(bt, "fills"))
+    fills[setdiff(names(fills), c("run_id", "event_id"))]
+  }
+  mt <- fills_under("Mersenne-Twister", "kind-mt")
+  expect_true(nrow(mt) > 2L)
+  expect_identical(fills_under("L'Ecuyer-CMRG", "kind-lecuyer"), mt)
+})
+
+test_that("an ambient-RNG strategy gives the same results through ledgr_run and ledgr_sweep from one caller seed", {
+  snapshot <- seed_snapshot()
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- seed_experiment(snapshot, function(ctx, params) {
+    targets <- ctx$flat()
+    targets[["AAA"]] <- floor(10 * stats::runif(1))
+    targets
+  })
+  withr::local_seed(1L, .rng_kind = "Mersenne-Twister")
+  bt <- ledgr::ledgr_run(exp, run_id = "ambient")
+  equity <- as.data.frame(ledgr::ledgr_results(bt, "equity"))
+  close(bt)
+  withr::local_seed(1L, .rng_kind = "Mersenne-Twister")
+  sweep <- ledgr::ledgr_sweep(exp, ledgr::ledgr_grid_named(only = list(strategy = list())))
+  expect_identical(sweep$final_equity, equity$equity[[nrow(equity)]])
+})
+
+test_that("draws in ordinary arguments are the caller's own, and an argument error comes before any run row", {
+  snapshot <- seed_snapshot()
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- seed_experiment(snapshot, function(ctx, params) ctx$flat())
+  withr::local_seed(5L, .rng_kind = "Mersenne-Twister")
+  direct <- c(sample.int(1e6, 1L), sample.int(1e6, 1L))
+  withr::local_seed(5L, .rng_kind = "Mersenne-Twister")
+  first <- ledgr::ledgr_run(exp, run_id = "arg-1", seed = sample.int(1e6, 1L))
+  second <- ledgr::ledgr_run(exp, run_id = "arg-2", seed = sample.int(1e6, 1L))
+  expect_identical(c(first$config$engine$seed, second$config$engine$seed), direct)
+  close(first)
+  close(second)
+  expect_error(ledgr::ledgr_run(exp, run_id = "never", seed = stop("bad seed")), "bad seed", fixed = TRUE)
+  expect_false("never" %in% ledgr::ledgr_run_list(snapshot)$run_id)
+})
+
+test_that("a store append leaves the caller's seed as it was on normal and error exits", {
+  con <- DBI::dbConnect(duckdb::duckdb())
+  on.exit(DBI::dbDisconnect(con, shutdown = TRUE), add = TRUE)
+  DBI::dbExecute(con, "CREATE TABLE t (x DOUBLE)")
+  withr::local_seed(11L, .rng_kind = "Mersenne-Twister")
+  before <- get(".Random.seed", envir = globalenv())
+  # The boundary: a raw nonempty append draws from the caller's stream.
+  DBI::dbAppendTable(con, "t", data.frame(x = 1))
+  expect_false(identical(get(".Random.seed", envir = globalenv()), before))
+  before <- get(".Random.seed", envir = globalenv())
+  ledgr:::ledgr_store_append(con, "t", data.frame(x = 2))
+  expect_identical(get(".Random.seed", envir = globalenv()), before)
+  expect_error(ledgr:::ledgr_store_append(con, "t", data.frame(x = "bad")))
+  expect_identical(get(".Random.seed", envir = globalenv()), before)
+  expect_identical(DBI::dbGetQuery(con, "SELECT COUNT(*) AS n FROM t")$n, 2)
+})
+
+test_that("the pulse-seed recipe gives the same results with one and two workers and in the committed run", {
+  skip_if_not_installed("mirai")
+  snapshot <- seed_snapshot()
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  recipe <- function(ctx, params) {
+    if (is.null(ctx$pulse_seed)) stop("this strategy needs a seeded run")
+    draw <- withr::with_seed(ctx$pulse_seed, sample.int(10L, 1L))
+    targets <- ctx$flat()
+    targets[["AAA"]] <- (draw %% 3) + params$qty
+    targets
+  }
+  exp <- seed_experiment(snapshot, recipe)
+  grid <- ledgr::ledgr_grid_named(a = list(strategy = list(qty = 1)), b = list(strategy = list(qty = 2)))
+  one <- ledgr::ledgr_sweep(exp, grid, seed = 7L)
+  two <- ledgr::ledgr_sweep(exp, grid, seed = 7L, workers = 2L)
+  expect_identical(one$status, c("DONE", "DONE"))
+  expect_identical(two$execution_seed, one$execution_seed)
+  expect_identical(two$final_equity, one$final_equity)
+  expect_identical(two$n_trades, one$n_trades)
+  committed <- ledgr::ledgr_promote(exp, ledgr::ledgr_candidate(one, "b"), run_id = "recipe")
+  on.exit(close(committed), add = TRUE)
+  equity <- as.data.frame(ledgr::ledgr_results(committed, "equity"))
+  expect_identical(equity$equity[[nrow(equity)]], one$final_equity[[2L]])
+})
