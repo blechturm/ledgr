@@ -6,9 +6,10 @@
 # contracts.md#contract-execution-fold-carrier (opening book and stored P&L)
 # contracts.md#contract-persistence-fold-evidence (a rerun of a failed attempt)
 #
-# Independent references: the pin's recorded outcomes in fixtures/fold-accounting/
-# and fixtures/accounting/ (the old engine at 7f65733f; PROVENANCE.md there),
-# and hand arithmetic written beside each assertion.
+# Independent references: the pin's recorded outcomes in fixtures/fold-accounting/,
+# fixtures/accounting/, fixtures/fold-entry/ (the opening-book run) and
+# fixtures/fold-carrier/ (the refused runs) (the old engine at 7f65733f;
+# PROVENANCE.md there), and hand arithmetic written beside each assertion.
 
 # Compares a result table with a frozen one, column by column: numbers and
 # instants exactly as numbers, everything else as text.
@@ -376,4 +377,266 @@ test_that("a rerun after a failed attempt starts at pulse one and realizes the o
   expect_equal(rebuilt$positions$qty[rebuilt$positions$instrument_id == "AAA"], 0, tolerance = 0)
   expect_equal(rebuilt$equity_curve$realized_pnl[[nrow(rebuilt$equity_curve)]], 1000, tolerance = 0)
   expect_equal(rebuilt$equity_curve$unrealized_pnl[[nrow(rebuilt$equity_curve)]], 0, tolerance = 0)
+})
+
+test_that("an opening book enters as opening rows and its lots are closed first, as the pin recorded", {
+  run <- opening_book_run()
+  ledger <- run$ledger[order(run$ledger$event_seq), ]
+  expect_frozen(run$fills[order(run$fills$event_seq, run$fills$action, method = "radix"), ],
+    fixture_table("fold-entry", "opening-fills.csv", numeric = c("event_seq", "qty", "price", "fee", "realized_pnl"),
+                  time = "ts_utc"), "fills")
+  expect_frozen(ledger, fixture_table("fold-entry", "opening-ledger-events.csv",
+    numeric = c("event_seq", "qty", "price", "fee", "cash_delta", "position_delta"), time = "ts_utc",
+    na = c("event_seq", "qty", "price", "fee", "cash_delta", "position_delta", "ts_utc", "side", "source")), "ledger")
+  expect_frozen(run$equity[order(run$equity$ts_utc), ],
+    fixture_table("fold-entry", "opening-equity-curve.csv", numeric = c("cash", "positions_value", "equity"),
+                  time = "ts_utc"), "equity")
+  # By hand: the openings move positions and no cash; A's sale of 14 at 32.25
+  # closes the opening lot of 10 at 28 before the 4 bought at 31.
+  openings <- ledger[ledger$source %in% "opening_position", ]
+  expect_identical(list(openings$event_type, openings$cash_delta), list(c("CASHFLOW", "CASHFLOW"), c(0, 0)))
+  sale <- run$fills[run$fills$instrument_id == "A" & run$fills$side == "SELL", ]
+  expect_equal(sale$realized_pnl, 10 * (32.25 - 28) + 4 * (32.25 - 31), tolerance = 0)
+})
+
+test_that("a lifetime terminal posts one disposition before the decision, at its mark, with no fee and no fill", {
+  # AAA's lifetime ends on day 4 (no bar from day 4); the opening holds 5 AAA
+  # at 8. Its last permissible mark is day 3's close of 12. The cost model
+  # would charge 2 a fill.
+  days <- as.Date("2020-01-01") + 0:4
+  k <- seq_along(days)
+  bars <- rbind(data.frame(ts_utc = as.POSIXct(paste(days, "16:00:00"), tz = "UTC"), instrument_id = "AAA",
+                           open = 9 + k, high = 10 + k, low = 8 + k, close = 9 + k, volume = 1000)[1:3, ],
+                data.frame(ts_utc = as.POSIXct(paste(days, "16:00:00"), tz = "UTC"), instrument_id = "BBB",
+                           open = 20, high = 21, low = 19, close = 20, volume = 1000))
+  ended <- as.POSIXct("2020-01-04", tz = "UTC")
+  lifetime <- ledgr::ledgr_facts_lifetime(data.frame(instrument_id = "AAA", effective_from = ended,
+    knowledge_time = ended - 7 * 3600, assertion = "known_inactive", terminal_event = "delisted"))
+  snapshot <- ledgr::ledgr_snapshot_from_df(bars, instruments_df = data.frame(instrument_id = c("AAA", "BBB")),
+    facts = ledgr::ledgr_facts(session_facts(days), lifetime), price_basis = "split_adjusted",
+    db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  seen <- new.env()
+  seen$aaa <- numeric()
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
+    seen$aaa <- c(seen$aaa, ctx$position[["AAA"]])
+    ctx$hold()
+  }, cost_model = ledgr::ledgr_cost_fixed_fee(2),
+  opening = ledgr::ledgr_opening(cash = 1000, positions = c(AAA = 5), cost_basis = c(AAA = 8)))
+  bt <- ledgr::ledgr_run(exp, run_id = "terminal")
+  on.exit(close(bt), add = TRUE)
+  run <- run_tables(bt)
+  disposition <- run$ledger[run$ledger$event_type == "DISPOSITION", ]
+  expect_identical(nrow(disposition), 1L)
+  expect_identical(format(disposition$ts_utc, "%Y-%m-%d %H:%M", tz = "UTC"), "2020-01-04 16:00")
+  expect_identical(list(disposition$instrument_id, disposition$source, disposition$terminal_event),
+                   list("AAA", "lifetime_terminal_disposition", "delisted"))
+  expect_false(is.na(disposition$source_fact_id))
+  expect_identical(c(disposition$qty, disposition$price, disposition$fee), c(5, 12, 0))
+  expect_identical(c(disposition$cash_delta, disposition$position_delta), c(5 * 12, -5))
+  expect_identical(c(disposition$position_before, disposition$realized_model_pnl), c(5, 5 * (12 - 8)))
+  # Posted before the day-4 decision, which already sees no AAA; not a fill.
+  expect_identical(seen$aaa, c(5, 5, 5, 0, 0))
+  expect_identical(nrow(run$fills), 0L)
+  expect_identical(run$equity$cash[[4L]], 1000 + 60)
+})
+
+test_that("a fill's fee is split over its close and open legs in proportion to their quantities, close leg first", {
+  fee <- c(1, 0.3, 5, 0.7)
+  close <- c(2, 0, 3, 0)
+  open <- c(3, 4, 0, 0)
+  legs <- ledgr:::ledgr_fill_leg_fees(fee, close, open)
+  # A pure open or close takes the whole fee; a row with no quantity splits nothing.
+  expect_identical(legs$close, c(1 * 2 / 5, 0, 5, 0))
+  expect_identical(legs$open, c(1 - 1 * 2 / 5, 0.3, 0, 0))
+  # A reversal: long 1 AAA at 10, sold 3 at 12 with a fee of 0.3, closes 1
+  # and opens 2 short.
+  long <- ledgr:::ledgr_lot_fill(ledgr:::ledgr_lot_book(1L), 1L, 1L, 1, 10, 0)$book
+  applied <- ledgr:::ledgr_lot_fill(long, 1L, -1L, 3, 12, 0.3)$applied
+  block <- list(event_seq = 7L, instrument_id = "AAA", side = "SELL", price = 12, fee = 0.3,
+                ts_utc = as.numeric(as.POSIXct("2020-01-02", tz = "UTC")))
+  leg <- ledgr:::ledgr_fill_leg_block(block, applied)
+  expect_identical(leg$action, c("CLOSE", "OPEN"))
+  expect_identical(leg$qty, c(1, 2))
+  expect_identical(leg$fee, c(0.3 * 1 / 3, 0.3 - 0.3 * 1 / 3))
+  expect_identical(leg$realized_pnl, c(1 * (12 - 10), 0))
+  expect_identical(leg$event_seq, c(7L, 7L))
+})
+
+test_that("stored ledger rows are validated before replay: malformed rows refuse", {
+  # An opening of 10 at 100 and a sale of 15 at 120 with a fee of 5.
+  rows <- ledgr:::ledgr_accounting_rows(event_id = c("e1", "e2"), run_id = "r",
+    ts_utc = as.POSIXct("2020-01-01", tz = "UTC") + 0:1, event_type = c("CASHFLOW", "FILL"), instrument_id = "AAA",
+    side = c(NA, "SELL"), qty = c(10, 15), price = c(100, 120), fee = c(0, 5), event_seq = 1:2,
+    cash_delta = c(0, 15 * 120 - 5), position_delta = c(10, -15), source = c("opening_position", NA))
+  replay <- ledgr:::ledgr_replay_accounting_events(ledgr:::ledgr_prepare_accounting_events(rows, "AAA"),
+                                                   initial_cash = 1000)
+  expect_identical(replay$cash, 1000 + 1795)
+  malformed <- function(i, column, value) {
+    rows[[column]][[i]] <- value
+    tryCatch(ledgr:::ledgr_prepare_accounting_events(rows, "AAA"), error = identity)
+  }
+  for (bad in list(list(2L, "event_type", "FEE"), list(2L, "side", "SHORT"), list(2L, "qty", 0), list(2L, "price", 0),
+                   list(2L, "fee", -1))) {
+    refused <- do.call(malformed, bad)
+    expect_s3_class(refused, "ledgr_invalid_accounting_event")
+    expect_s3_class(refused, "ledgr_invalid_ledger_event")
+  }
+  # An opening whose position moves by another quantity than its own.
+  refused <- malformed(1L, "position_delta", 1)
+  expect_s3_class(refused, "ledgr_invalid_accounting_event")
+  expect_s3_class(refused, "ledgr_invalid_ledger_meta")
+})
+
+test_that("stored dispositions replay only with their FIFO realization and quantity, the earliest bad event refusing first", {
+  # Stored buys of AAA 2 at 10 and BBB 3 at 20, then the given dispositions,
+  # each closing `before` units at `mark` with a recorded realization witness.
+  d1 <- as.POSIXct("2020-01-02 21:00:00", tz = "UTC")
+  disposition <- function(x, event_seq) {
+    ledgr:::ledgr_accounting_rows(event_id = paste0("e", event_seq), run_id = "r", ts_utc = d1 + 86400 * x$day,
+      event_type = "DISPOSITION", instrument_id = x$id, side = NA_character_, qty = x$quantity, price = x$mark, fee = 0,
+      event_seq = event_seq, cash_delta = x$before * x$mark, position_delta = -x$before,
+      source = "corporate_action_disposition", source_fact_id = paste0("f-", x$id), disposition_policy_id = "p",
+      disposition_choice = "last_mark", disposition_basis = "evidence", mark_source = "current_close",
+      mark_source_ts_utc = d1 + 86400, mark_age = 0L, affected_marked_exposure = abs(x$before * x$mark),
+      position_before = x$before, realized_model_pnl = x$pnl)
+  }
+  replay <- function(...) {
+    buys <- ledgr:::ledgr_accounting_rows(event_id = c("e1", "e2"), run_id = "r", ts_utc = d1, event_type = "FILL",
+      instrument_id = c("AAA", "BBB"), side = "BUY", qty = c(2, 3), price = c(10, 20), fee = 0, event_seq = 1:2,
+      cash_delta = -c(2 * 10, 3 * 20), position_delta = c(2, 3))
+    events <- do.call(rbind, c(list(buys), Map(disposition, list(...), seq_along(list(...)) + 2L)))
+    tryCatch(ledgr:::ledgr_replay_accounting_events(ledgr:::ledgr_prepare_accounting_events(events, c("AAA", "BBB"))),
+             error = identity)
+  }
+  # AAA's 2 at 10 disposed at 12 realize 2 x (12 - 10) = 4.
+  witnessed <- list(id = "AAA", before = 2, quantity = 2, mark = 12, pnl = 4, day = 1)
+  expect_identical(replay(witnessed)$realized_delta[[3L]], 4)
+  wrong_witness <- utils::modifyList(witnessed, list(pnl = 999))
+  # BBB's disposition states a quantity of 2.5 for a position of 2.
+  wrong_quantity <- list(id = "BBB", before = 2, quantity = 2.5, mark = 25, pnl = 10, day = 1)
+  witness_message <- "DISPOSITION realized model PnL does not match canonical FIFO realization."
+  quantity_message <- "DISPOSITION lot metadata is malformed."
+  expect_refusal <- function(refused, message) {
+    expect_s3_class(refused, "ledgr_invalid_ledger_meta")
+    expect_identical(if (inherits(refused, "error")) conditionMessage(refused) else "<replayed>", message)
+  }
+  expect_refusal(replay(wrong_witness), witness_message)
+  expect_refusal(replay(wrong_quantity), quantity_message)
+  # The earlier event refuses first, in either order and across days.
+  expect_refusal(replay(wrong_witness, wrong_quantity), witness_message)
+  expect_refusal(replay(wrong_witness, utils::modifyList(wrong_quantity, list(day = 2))), witness_message)
+  expect_refusal(replay(wrong_quantity, wrong_witness), quantity_message)
+})
+
+test_that("an overflowing dividend, sale or valuation refuses where the pin refused it, keeping only the opening row", {
+  # s4_cash_overflow: the dividend's cash is not finite when P1 accepts it.
+  # ovf_sell_1.9: 1e308 sold at 1.9 has infinite proceeds at P4.
+  # ovf_sell_10: 1e308 sold at 10 realizes 9 x 1e308 in the lot accounting.
+  # ovf_hold_1.9: 1e308 held at 1.9 values to Inf; P5's reconciliation refuses.
+  pin <- fixture_table("fold-carrier", "refused-runs.csv", numeric = "kept_events")
+  for (i in seq_len(nrow(pin))) {
+    got <- refused_run(pin$workload[[i]])
+    expect_identical(c(paste(class(got$condition), collapse = "/"), conditionMessage(got$condition)),
+                     c(pin$class[[i]], pin$message[[i]]), label = pin$workload[[i]])
+    expect_identical(got$status, pin$status[[i]], label = pin$workload[[i]])
+    expect_equal(got$kept_events, pin$kept_events[[i]], tolerance = 0, label = pin$workload[[i]])
+  }
+})
+
+test_that("a sweep candidate refuses the same overflows as the run, also under spot_fifo", {
+  pin <- fixture_table("fold-carrier", "refused-runs.csv")
+  for (workload in c("ovf_hold_1.9", "ovf_sell_1.9", "ovf_sell_10")) {
+    want <- pin[pin$workload == workload, ]
+    got <- refused_run(workload, sweep = TRUE)
+    expect_identical(c(got$status, got$class, got$message),
+                     c("FAILED", sub("/.*", "", want$class), want$message), label = workload)
+  }
+  # spot_fifo sweeps take fixed baskets only: 1e308 S at basis 1 sold at 10
+  # on a fixed basket, on both accounting paths.
+  snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(S = rep(10, 4))), db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$flat(), cost_model = ledgr::ledgr_cost_zero(),
+    opening = ledgr::ledgr_opening(cash = 1000, positions = c(S = 1e308), cost_basis = c(S = 1)))
+  for (model in list(NULL, "spot_fifo")) {
+    row <- ledgr::ledgr_sweep(exp, ledgr::ledgr_grid_named(one = list(strategy = list())), seed = 1L,
+                              compiled_accounting_model = model)
+    expect_identical(c(row$status, row$error_class, row$error_msg),
+                     c("FAILED", "ledgr_invalid_lot_fill", "Invalid fill input for lot accounting."))
+  }
+})
+
+test_that("a batch refuses at its earliest failing fill, a corrupt book refuses its applied rows, and nothing opens through a lot", {
+  input <- c("ledgr_invalid_lot_fill", "Invalid fill input for lot accounting.")
+  applied <- c("ledgr_lot_state_invariant", "Invalid applied lot rows.")
+  through <- c("ledgr_lot_state_invariant", "Lot accounting cannot open through an unconsumed opposing lot.")
+  refusal <- function(expr) {
+    e <- tryCatch(expr, error = identity)
+    if (inherits(e, "error")) c(class(e)[[1L]], conditionMessage(e)) else "none"
+  }
+  # Three buys at 10 on an empty book: the batch's refusal is that of the
+  # first row that fails when the rows are applied one at a time.
+  empty3 <- ledgr:::ledgr_lot_book(3L)
+  first_failure <- function(qty, fee) {
+    fills <- list(k = 1:3, pos = 1:3, side = rep(1L, 3L), qty = qty, price = rep(10, 3L), fee = fee)
+    out <- tryCatch(ledgr:::ledgr_lot_fill(empty3, fills$pos, fills$side, fills$qty, fills$price, fills$fee),
+                    error = identity)
+    if (!inherits(out, "error")) return("none")
+    found <- ledgr:::ledgr_lot_first_failure(empty3, fills, out)
+    c(found$row, refusal(stop(found$error)))
+  }
+  # Row 1's basis overflows (1e308 x 10) before row 2's NaN fee.
+  expect_identical(first_failure(c(1e308, 1, 1), c(0, NaN, 0)), c("1", input))
+  # Row 2's NaN fee before row 3's overflow.
+  expect_identical(first_failure(c(1, 1, 1e308), c(0, NaN, 0)), c("2", input))
+  expect_identical(first_failure(c(1, 2, 3), c(0, 0.5, 1)), "none")
+  # A live lot without a price, or an infinite total: the book is corrupt.
+  corrupt <- utils::modifyList(ledgr:::ledgr_lot_book(2L), list(capacity = c(1L, 0L), offset = c(0L, 1L),
+    tail = c(1L, 0L), lot_qty = -1, lot_price = NA_real_, net_by_inst = c(-1, 0), cost_basis_by_inst = c(-1, 0),
+    total_cost_basis = -1))
+  expect_identical(refusal(ledgr:::ledgr_lot_fill(corrupt, 1L, 1L, 1, 10)), applied)
+  infinite <- utils::modifyList(ledgr:::ledgr_lot_book(2L), list(total_cost_basis = Inf))
+  expect_identical(refusal(ledgr:::ledgr_lot_fill(infinite, 1L, 1L, 1, 10)), applied)
+  # A live lot of zero on the other side cannot be opened through.
+  zero <- utils::modifyList(ledgr:::ledgr_lot_book(2L), list(capacity = c(1L, 0L), offset = c(0L, 1L),
+    tail = c(1L, 0L), lot_qty = 0, lot_price = 1))
+  expect_identical(refusal(ledgr:::ledgr_lot_fill(zero, 1L, 1L, 1e308, 10)), through)
+})
+
+test_that("a terminal disposition may close lots at a price of zero, never at a negative price", {
+  book <- ledgr:::ledgr_lot_opening(ledgr:::ledgr_lot_book(1L), 1L, 4, 25)$book
+  written_off <- ledgr:::ledgr_lot_disposition(book, 1L, -1L, 4, 0)
+  expect_identical(written_off$book$net_by_inst, 0)
+  expect_identical(written_off$applied$realized_close, 4 * (0 - 25))
+  refused <- tryCatch(ledgr:::ledgr_lot_disposition(book, 1L, -1L, 4, -1), error = identity)
+  expect_s3_class(refused, "ledgr_invalid_lot_fill")
+  expect_identical(book$net_by_inst, 4)
+})
+
+test_that("a declared-session fill at the next session's opening is recorded at that session's close and first valued there", {
+  # AAA on three sessions (open 10 + k, close 10.5 + k); one bought at the
+  # first close fills at the second session's 09:30 opening of 12.
+  days <- as.Date("2024-01-02") + 0:2
+  k <- seq_along(days)
+  bars <- data.frame(ts_utc = as.POSIXct(paste(days, "16:00:00"), tz = "UTC"), instrument_id = "AAA", open = 10 + k,
+                     high = 11 + k, low = 9 + k, close = 10.5 + k, volume = 1000)
+  snapshot <- ledgr::ledgr_snapshot_from_df(bars, instruments_df = data.frame(instrument_id = "AAA"),
+    facts = ledgr::ledgr_facts(session_facts(days)), price_basis = "split_adjusted", db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  strategy <- function(ctx, params) {
+    targets <- ctx$hold()
+    if (substr(ctx$ts_utc, 1L, 10L) == "2024-01-02") targets[["AAA"]] <- 1
+    targets
+  }
+  exp <- ledgr::ledgr_experiment(snapshot, strategy, opening = ledgr::ledgr_opening(cash = 1000),
+                                 cost_model = ledgr::ledgr_cost_zero())
+  bt <- ledgr::ledgr_run(exp, run_id = "session-fill")
+  on.exit(close(bt), add = TRUE)
+  run <- run_tables(bt)
+  expect_identical(format(run$fills$ts_utc, "%Y-%m-%d %H:%M", tz = "UTC"), "2024-01-03 09:30")
+  expect_identical(format(run$fills$recording_pulse_ts_utc, "%Y-%m-%d %H:%M", tz = "UTC"), "2024-01-03 16:00")
+  expect_identical(run$fills$price, 12)
+  # The deciding pulse holds nothing; the next pulse's row holds the fill.
+  expect_identical(run$equity$cash, c(1000, 1000 - 12, 1000 - 12))
+  expect_identical(run$equity$positions_value, c(0, 12.5, 13.5))
 })

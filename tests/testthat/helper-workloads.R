@@ -100,3 +100,120 @@ opening_run <- function(strategy, cost_model, days = 3L, run_id = "opening",
   on.exit(close(bt), add = TRUE)
   run_tables(bt)
 }
+
+# The pin's gate workload tight_cash: A, B and C on ten wave bars around 10,
+# 20 and 30 (1 percent), 100 opening cash, zero cost, seed 11. It buys 3/2/2
+# on the second pulse, sells A and buys C on the fourth, buys 5/4/4 on the
+# sixth and sells B on the eighth, so cash limits the buys.
+tight_cash_run <- function() {
+  snapshot <- ledgr::ledgr_snapshot_from_df(wave_bars(c(A = 10, B = 20, C = 30), 10L, drift = 0.01),
+                                            snapshot_id = "lw_tight_cash", db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  strategy <- function(ctx, params) {
+    targets <- ctx$hold()
+    want <- switch(substr(ctx$ts_utc, 1L, 10L), "2021-01-05" = c(A = 3, B = 2, C = 2), "2021-01-07" = c(A = 0, C = 3),
+                   "2021-01-09" = c(A = 5, B = 4, C = 4), "2021-01-11" = c(B = 0), NULL)
+    if (!is.null(want)) targets[names(want)] <- want
+    targets
+  }
+  exp <- ledgr::ledgr_experiment(snapshot, strategy, opening = ledgr::ledgr_opening(cash = 100),
+                                 cost_model = ledgr::ledgr_cost_zero())
+  bt <- ledgr::ledgr_run(exp, run_id = "lw-lw_tight_cash", seed = 11L)
+  on.exit(close(bt), add = TRUE)
+  run_tables(bt)
+}
+
+# The pin's slice-4 bars: A, B and C on ten daily 16:00 UTC bars from
+# 2020-01-01, open equal to close, high and low one away.
+slice4_bars <- function() {
+  at <- as.POSIXct(paste(as.Date("2020-01-01") + 0:9, "16:00:00"), tz = "UTC")
+  closes <- list(A = 30 + (1:10) / 4, B = 45 - (1:10) / 5, C = 12 + ((1:10) %% 3))
+  do.call(rbind, lapply(names(closes), function(id) {
+    data.frame(ts_utc = at, instrument_id = id, open = closes[[id]], high = closes[[id]] + 1, low = closes[[id]] - 1,
+               close = closes[[id]], volume = 1000, stringsAsFactors = FALSE)
+  }))
+}
+
+# The slice-4 bars sealed with their instrument table, split-adjusted, with
+# the given facts, as `snapshot_id` in a temporary file (open).
+slice4_snapshot <- function(snapshot_id, facts = NULL) {
+  ledgr::ledgr_snapshot_from_df(slice4_bars(), instruments_df = data.frame(instrument_id = c("A", "B", "C")),
+                                facts = facts, price_basis = "split_adjusted", snapshot_id = snapshot_id,
+                                db_path = tempfile(fileext = ".duckdb"))
+}
+
+# The pin's s4_opening: an opening of A 10 at 28 and B 5 at 47 with 10,000
+# cash on the slice-4 bars, zero cost, seed 21; A to 14 on day 3, B to 2 on
+# day 5, A out and 3 C on day 8.
+opening_book_run <- function() {
+  snapshot <- slice4_snapshot("s4_opening")
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  plan <- list("2020-01-03T16:00:00Z" = c(A = 14), "2020-01-05T16:00:00Z" = c(B = 2),
+               "2020-01-08T16:00:00Z" = c(A = 0, C = 3))
+  strategy <- function(ctx, params) {
+    targets <- ctx$hold()
+    step <- plan[[ctx$ts_utc]]
+    if (!is.null(step)) targets[names(step)] <- step
+    targets
+  }
+  exp <- ledgr::ledgr_experiment(snapshot, strategy, cost_model = ledgr::ledgr_cost_zero(),
+    opening = ledgr::ledgr_opening(cash = 1e4, positions = c(A = 10, B = 5), cost_basis = c(A = 28, B = 47)))
+  bt <- ledgr::ledgr_run(exp, run_id = "s4-s4_opening", seed = 21L)
+  on.exit(close(bt), add = TRUE)
+  run_tables(bt)
+}
+
+# The pin's refused runs. "s4_cash_overflow": the slice-4 bars, an opening of
+# A 10 at 28 held, and a dividend on A of 1e308 per unit entitled on day 3
+# and paid on day 6 (seed 21). "ovf_<hold|sell>_<price>": S alone at a
+# constant price on four declared sessions from 2024-01-01, an opening of
+# 1e308 S at basis 1 and 1000 cash, held or sold to zero on the first
+# session (seed 1). Returns the condition, the run's stored status and the
+# number of ledger rows the store kept; with `sweep`, the same experiment as
+# a one-candidate sweep instead: its status, error class and message.
+refused_run <- function(workload, sweep = FALSE) {
+  if (identical(workload, "s4_cash_overflow")) {
+    at <- function(k) as.POSIXct(paste(as.Date("2020-01-01") + k - 1L, "16:00:00"), tz = "UTC")
+    dividend <- data.frame(fact_id = "d1", subtype = "ordinary_cash_dividend", parent_instrument_id = "A",
+      entitlement_time = at(3L), effective_time = at(6L), knowledge_time = at(1L) - 3600, complete = TRUE,
+      refusal_reason = NA_character_, provenance_tier = "snapshot_bound", gross_cash_per_parent_unit = 1e308,
+      gross_cash_validated = TRUE, recipient_identity_validated = FALSE, recipient_quantity_validated = FALSE,
+      source = "s4", stringsAsFactors = FALSE)
+    snapshot <- slice4_snapshot(workload, ledgr::ledgr_facts(ledgr::ledgr_facts_equity_corporate_actions(dividend)))
+    strategy <- function(ctx, params) ctx$hold()
+    opening <- ledgr::ledgr_opening(cash = 1e4, positions = c(A = 10), cost_basis = c(A = 28))
+    run_id <- "s4-s4_cash_overflow"
+    seed <- 21L
+  } else {
+    price <- as.numeric(sub(".*_", "", workload))
+    pulses <- as.POSIXct("2024-01-01 16:00:00", tz = "UTC") + 86400 * 0:3
+    bars <- data.frame(ts_utc = pulses, instrument_id = "S", open = price, high = price, low = price, close = price,
+                       volume = 1000)
+    snapshot <- ledgr::ledgr_snapshot_from_df(bars, instruments_df = data.frame(instrument_id = "S"),
+      facts = ledgr::ledgr_facts(session_facts(as.Date(pulses))), price_basis = "split_adjusted",
+      snapshot_id = workload, db_path = tempfile(fileext = ".duckdb"))
+    sell <- startsWith(workload, "ovf_sell")
+    strategy <- function(ctx, params) {
+      targets <- ctx$hold()
+      if (sell && identical(substr(ctx$ts_utc, 1L, 10L), "2024-01-01")) targets[["S"]] <- 0
+      targets
+    }
+    opening <- ledgr::ledgr_opening(cash = 1000, positions = c(S = 1e308), cost_basis = c(S = 1))
+    run_id <- paste0("ovf-", workload)
+    seed <- 1L
+  }
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, strategy, cost_model = ledgr::ledgr_cost_zero(), opening = opening)
+  if (sweep) {
+    row <- ledgr::ledgr_sweep(exp, ledgr::ledgr_grid_named(one = list(strategy = list())), seed = seed)
+    return(list(status = row$status, class = row$error_class, message = row$error_msg))
+  }
+  condition <- tryCatch({
+    close(ledgr::ledgr_run(exp, run_id = run_id, seed = seed))
+    NULL
+  }, error = identity)
+  list(condition = condition,
+       status = store_rows(snapshot$db_path, "SELECT status FROM runs WHERE run_id = ?", list(run_id))$status,
+       kept_events = store_rows(snapshot$db_path, "SELECT COUNT(*) AS n FROM ledger_events WHERE run_id = ?",
+                                list(run_id))$n)
+}
