@@ -5,10 +5,10 @@ loads no ledgr and never derives expectations from the installed candidate.
 From the repository root, regenerate with:
 
 ```powershell
-& "C:/Program Files/R/R-4.6.1/bin/x64/Rscript.exe" --vanilla tools/extract-pin-reference.R --pin=C:/Users/maxth/ledgr-wt/pin-outcomes-7f65733f --fifo=C:/Users/maxth/ledgr-wt/pin-outcomes-7f65733f-fifo-live --refusals=C:/Users/maxth/ledgr-wt/pin-outcomes-7f65733f-refusals --topic=context
+& "C:/Program Files/R/R-4.6.1/bin/x64/Rscript.exe" --vanilla dev/pin_reference/extract-pin-reference.R --pin=C:/Users/maxth/ledgr-wt/pin-outcomes-7f65733f --fifo=C:/Users/maxth/ledgr-wt/pin-outcomes-7f65733f-fifo-live --refusals=C:/Users/maxth/ledgr-wt/pin-outcomes-7f65733f-refusals --topic=context --out=<temporary directory>
 ```
 
-`tools/pin-reference/context.R` reads only through the core's verified
+`dev/pin_reference/pin-reference/context.R` reads only through the core's verified
 `pin_gate_table()`, `pin_cut18_case()` and `pin_refusals()`. Every source file and complete
 selected source record is checked against the SHA-256 manifests
 `dev/lean_core/parity/evidence/ldg3282/oracle_records.csv` and

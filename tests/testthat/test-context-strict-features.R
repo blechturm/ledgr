@@ -1,0 +1,189 @@
+# Availability-aware strict features: bounded windows on the expected-session
+# mask, carried and strict inputs, segments that restart, the separate
+# evidence planes with output carry, terminal intervals, built-in identity,
+# custom definitions with built-in IDs and stored IDs, and the same values on
+# every route.
+# contracts.md#contract-context-strict-features
+#
+# Independent references: hand window arithmetic on literal closes written
+# beside each expectation, and the pin's recorded refusals
+# (fixtures/features/refusals.csv; PROVENANCE.md there).
+
+# The long history of feature `name` for AAA at the last of `days`, on
+# declared sessions with closes `close`, the history `policy` and optional
+# lifetime facts. Every instrument is admitted (min_observations = 0).
+strict_cells <- function(close, feature, policy = ledgr::ledgr_history_policy(), lifetime = NULL,
+                         days = as.Date("2021-01-04") + seq_along(close) - 1L) {
+  snapshot <- session_snapshot(list(AAA = close), days = days, lifetime = lifetime)
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(), universe = ledgr::ledgr_universe_members("u"),
+    features = ledgr::ledgr_feature_map(f = feature), history_policy = policy,
+    valuation_policy = ledgr::ledgr_valuation_stale(10), opening = ledgr::ledgr_opening(cash = 100),
+    cost_model = ledgr::ledgr_cost_zero())
+  last <- format(as.POSIXct(paste(max(days), "21:00:00"), tz = "UTC"), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
+  ctx <- ledgr::ledgr_pulse_snapshot(exp, ts_utc = last)
+  as.data.frame(ledgr::ledgr_history_frame(ctx, feature = "f", lookback = Inf, instruments = "decision_axis",
+                                           layout = "long", min_observations = 0))
+}
+
+test_that("a bounded window counts only expected sessions, and prints inside a known-inactive interval enter no calculation", {
+  # Sessions 3 and 4 are inactive for both, known from session 2. AAA has no
+  # print there; BBB prints 24 and 26 anyway.
+  days <- as.Date("2021-01-04") + 0:4
+  axis <- as.POSIXct(paste(days, "21:00:00"), tz = "UTC")
+  snapshot <- session_snapshot(list(AAA = c(10, 12, NA, NA, 18), BBB = c(20, 22, 24, 26, 28)), days = days,
+    lifetime = data.frame(instrument_id = c("AAA", "BBB"), effective_from = axis[[3L]] - 6.5 * 3600,
+                          effective_to = axis[[5L]] - 6.5 * 3600, knowledge_time = axis[[2L]] + 3600,
+                          assertion = "known_inactive", terminal_event = NA_character_))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(), universe = ledgr::ledgr_universe_members("u"),
+    features = ledgr::ledgr_feature_map(sma = ledgr::ledgr_ind_sma(2)), valuation_policy = ledgr::ledgr_valuation_stale(3),
+    opening = ledgr::ledgr_opening(cash = 100), cost_model = ledgr::ledgr_cost_zero())
+  ctx <- ledgr::ledgr_pulse_snapshot(exp, ts_utc = "2021-01-08T21:00:00Z")
+  wide <- ledgr::ledgr_history_frame(ctx, feature = "sma", lookback = Inf, instruments = "decision_axis", min_observations = 0)
+  # Session 5's window is sessions 2 and 5: (12 + 18) / 2 and (22 + 28) / 2.
+  expect_identical(wide$AAA, c(NA, 11, NA, NA, 15))
+  expect_identical(wide$BBB, c(NA, 21, NA, NA, 25))
+})
+
+test_that("built-in SMA and returns keep exact values on carried and strict inputs; returns never use a carried price", {
+  close <- c(10, 11, NA, 13, 12, 14)
+  carried <- strict_cells(close, ledgr::ledgr_ind_sma(3))
+  # Session 3's close is carried from 11. Tolerance: the hand means sum in
+  # another order than the package's window mean (at most a few ulps).
+  expect_equal(carried$value, c(NA, NA, 32 / 3, 35 / 3, 12, 13), tolerance = 1e-12)
+  expect_identical(carried$input_carried, c(FALSE, FALSE, TRUE, FALSE, FALSE, FALSE))
+  strict <- strict_cells(close, ledgr::ledgr_ind_sma(3), policy = ledgr::ledgr_history_policy(price_carry = NULL))
+  expect_equal(strict$value, c(NA, NA, NA, NA, NA, 13), tolerance = 1e-12)
+  # A one-session return is (close - previous close) / previous close.
+  returns <- c(NA, (11 - 10) / 10, NA, NA, (12 - 13) / 13, (14 - 12) / 12)
+  expect_identical(strict_cells(close, ledgr::ledgr_ind_returns(1))$value, returns)
+  expect_identical(strict_cells(close, ledgr::ledgr_ind_returns(1), policy = ledgr::ledgr_history_policy(price_carry = NULL))$value,
+                   returns)
+})
+
+test_that("a history-dependent definition restarts after a gap beyond the carry horizon", {
+  # Its value is the position within its segment. With a one-session carry
+  # horizon, session 3 is carried and session 4 ends the segment.
+  position <- ledgr::ledgr_indicator("seg_position", fn = function(window) 1, requires_bars = 1, history_class = "history_dependent",
+                                     required_fields = "close", series_fn = function(bars, params) as.numeric(seq_len(nrow(bars))))
+  cells <- strict_cells(c(10, 11, NA, NA, 14, 15), position, policy = ledgr::ledgr_history_policy(price_carry = 1))
+  expect_identical(cells$value, c(1, 2, 3, NA, 1, 2))
+})
+
+test_that("raw missingness, input carry, readiness, validity and output carry are separate planes", {
+  close <- c(10, 11, NA, 13, NA, NA, 16, 17)
+  carried <- strict_cells(close, ledgr::ledgr_ind_sma(2))
+  # Carried closes: 10, 11, 11, 13, 13, 13, 16, 17.
+  expect_identical(carried$value, c(NA, 10.5, 11, 12, 13, 13, 14.5, 16.5))
+  expect_identical(carried$observed, c(TRUE, TRUE, FALSE, TRUE, FALSE, FALSE, TRUE, TRUE))
+  expect_identical(carried$input_carried, c(FALSE, FALSE, TRUE, FALSE, TRUE, TRUE, FALSE, FALSE))
+  expect_identical(carried$ready, c(FALSE, rep(TRUE, 7L)))
+  expect_identical(carried$output_carried, rep(FALSE, 8L))
+  expect_identical(carried$missing_reason, c("not_ready", rep("", 7L)))
+
+  # Returns never consume a carried close.
+  returns <- strict_cells(close, ledgr::ledgr_ind_returns(1))
+  expect_identical(returns$missing_reason, c("not_ready", "", "carried_input_excluded", "not_ready", "carried_input_excluded",
+                                             "carried_input_excluded", "not_ready", ""))
+
+  # Strict input with outputs carried up to three sessions: session 3 and 5
+  # take session 2's value (ages 1 and 3), session 6 is past the age limit,
+  # and sessions 4 and 7 have their own input but re-warm.
+  output <- strict_cells(close, ledgr::ledgr_ind_sma(2), policy = ledgr::ledgr_history_policy(price_carry = NULL, output_carry = 3))
+  expect_identical(output$value, c(NA, 10.5, 10.5, NA, 10.5, NA, NA, 16.5))
+  expect_identical(output$output_carried, c(FALSE, FALSE, TRUE, FALSE, TRUE, FALSE, FALSE, FALSE))
+  expect_identical(as.numeric(output$carry_age_sessions), c(NA, 0, 1, NA, 3, NA, NA, 0))
+  expect_identical(output$missing_reason, c("not_ready", "", "output_carried", "not_ready", "output_carried",
+                                            "output_carry_expired", "not_ready", ""))
+  expect_identical(output$calculation_valid, c(FALSE, TRUE, FALSE, FALSE, FALSE, FALSE, FALSE, TRUE))
+})
+
+test_that("a terminal interval ends carry and bounded windows, which restart after the relisting", {
+  # Delisted from session 4 to session 7: its print of 99 at session 4 is
+  # not used, session 8 has no print and nothing is carried past the barrier.
+  days <- as.Date("2021-01-04") + c(0:4, 7:11)
+  axis <- as.POSIXct(paste(days, "21:00:00"), tz = "UTC")
+  delisting <- data.frame(instrument_id = "AAA", effective_from = axis[[4L]], effective_to = axis[[7L]],
+                          knowledge_time = axis[[1L]] - 3600, assertion = "known_inactive", terminal_event = "delisted")
+  cells <- strict_cells(c(10, 11, 12, 99, NA, NA, 17, NA, 19, 20), ledgr::ledgr_ind_sma(2), lifetime = delisting, days = days)
+  expect_identical(cells$value, c(NA, 10.5, 11.5, NA, NA, NA, NA, NA, NA, 19.5))
+  expect_identical(cells$input_carried, rep(FALSE, 10L))
+  expect_identical(cells$barrier_reason[3:4], c("", "terminal"))
+  expect_identical(cells$missing_reason[7:10], c("not_ready", "required_input_missing", "not_ready", ""))
+})
+
+test_that("only canonical built-ins certify as built-in, and a definition claiming that identity is certified as the built-in", {
+  certify <- function(x) ledgr:::ledgr_feature_certify(x)$certification
+  expect_identical(certify(ledgr::ledgr_ind_sma(3)), "builtin")
+  expect_identical(certify(ledgr::ledgr_ind_returns(2)), "builtin")
+  # An ID, a source label or a mean of its own claims nothing.
+  claimed <- ledgr::ledgr_indicator(id = "sma_3", fn = function(window) mean(window$close) + 1, requires_bars = 3L,
+                                    params = list(n = 3L), source = "ledgr", gap_contract = "strict_window")
+  expect_identical(certify(claimed), "custom")
+  expect_identical(certify(ledgr::ledgr_indicator(id = "ttr_sma_3", fn = function(window) mean(window$close), requires_bars = 3L,
+                                                  params = list(n = 3L), source = "TTR")), "custom")
+  # A prepared built-in definition whose functions were replaced keeps the
+  # built-in's identity, so it is computed with the package's functions.
+  tampered <- ledgr:::ledgr_precompute_feature_def_from_indicator(ledgr::ledgr_ind_sma(3L))
+  tampered$fn <- function(window) stop("tampered fn must not run")
+  tampered$series_fn <- function(bars, params) stop("tampered series_fn must not run")
+  certified <- ledgr:::ledgr_feature_certify(tampered)
+  expect_identical(certified$certification, "builtin")
+  expect_identical(certified$kind, "sma")
+})
+
+test_that("a custom indicator with a built-in ID runs its own function, in any order, and never touches the registry", {
+  snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = 100 + 1:5)), db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  custom <- ledgr::ledgr_indicator("sma_3", fn = function(window) 42, requires_bars = 3)
+  registry <- ledgr::ledgr_indicator_list()
+  read <- function(feature, run_id) {
+    seen <- new.env()
+    exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
+      seen[[ctx$ts_utc]] <- ctx[["sma_3"]][["AAA"]]
+      ctx$flat()
+    }, features = list(feature), opening = ledgr::ledgr_opening(cash = 100), cost_model = ledgr::ledgr_cost_zero())
+    close(ledgr::ledgr_run(exp, run_id = run_id))
+    unname(unlist(mget(sort(ls(seen)), envir = seen)))
+  }
+  # Day 3 to 5: SMA(3) of 101 to 103, 102 to 104, 103 to 105.
+  expect_identical(read(ledgr::ledgr_ind_sma(3), "builtin-first"), c(NA, NA, 102, 103, 104))
+  expect_identical(read(custom, "custom"), c(NA, NA, 42, 42, 42))
+  expect_identical(read(ledgr::ledgr_ind_sma(3), "builtin-again"), c(NA, NA, 102, 103, 104))
+  expect_identical(ledgr::ledgr_indicator_list(), registry)
+})
+
+test_that("a stored feature ID rebuilds like the constructor, and a fingerprint matching nothing refuses as a run-hash mismatch", {
+  stored <- function(...) ledgr:::ledgr_feature_defs_from_config(list(features = list(enabled = TRUE, defs = list(list(...)))))
+  expect_identical(refusal_of(stored(id = "sma_0")), refusal_record("features", "stored_sma_0"))
+  expect_identical(refusal_of(stored(id = "sma_1.5")), refusal_record("features", "stored_sma_fraction"))
+  expect_identical(refusal_of(stored(id = "sma_997", fingerprint = "not-the-builtin")),
+                   refusal_record("features", "stored_sma_unknown_fingerprint"))
+})
+
+test_that("feature values reach the strategy identically in a run and in a sweep", {
+  # AAA misses its print on session 3 and BBB on sessions 2 to 4.
+  snapshot <- session_snapshot(list(AAA = c(10, 11, NA, 13, 14, 15), BBB = c(20, NA, NA, NA, 24, 25)),
+                               days = as.Date("2021-01-04") + c(0:4, 7))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  seen <- new.env()
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
+    seen[[paste(params$route, ctx$ts_utc)]] <- c(ctx$sma, ctx$ret, ctx$last)
+    ctx$hold()
+  }, universe = ledgr::ledgr_universe_members("u"),
+  features = ledgr::ledgr_feature_map(sma = ledgr::ledgr_ind_sma(2), ret = ledgr::ledgr_ind_returns(1),
+    last = ledgr::ledgr_indicator("last_close", fn = function(window) tail(window$close, 1L), requires_bars = 2,
+                                  history_class = "bounded", required_fields = "close")),
+  valuation_policy = ledgr::ledgr_valuation_stale(5), opening = ledgr::ledgr_opening(cash = 100),
+  cost_model = ledgr::ledgr_cost_zero())
+  close(ledgr::ledgr_run(exp, params = list(route = "run"), run_id = "route-run"))
+  ledgr::ledgr_sweep(exp, ledgr::ledgr_grid_named(only = list(strategy = list(route = "sweep"))))
+  keys <- sort(grep("^run ", ls(seen), value = TRUE))
+  expect_length(keys, 6L)
+  for (key in keys) {
+    expect_identical(seen[[sub("^run ", "sweep ", key)]], seen[[key]], label = key)
+  }
+  # Session 4 (2021-01-07): AAA's SMA(2) of 11 carried and 13 is 12.
+  expect_identical(seen[["run 2021-01-07T21:00:00Z"]][["AAA"]], 12)
+})

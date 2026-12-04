@@ -54,7 +54,9 @@ worker <- function(out, lib, root) {
         invalid_lot_fill = refusal(tryCatch(ledgr:::ledgr_lot_fill(ledgr:::ledgr_lot_book(1L), 1L, 1L, 1, 100, -0.01),
                                             error = identity))
       )
-    }
+    },
+    sizing_notice = function() with_positions(env$sizing_notice_run()),
+    seeded_restart = function() with_positions(env$seeded_restart_run())
   )
   results <- lapply(workloads, function(w) w())
   saveRDS(list(debug = observed, results = results), out)

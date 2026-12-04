@@ -7,10 +7,10 @@ Regenerate:
 
 ```sh
 Rscript --vanilla dev/test_cut/pin_refusals/capture.R --pin-lib=<pin-lib-7f65733f> --repo=<worktree> --topic=features --out=<pin-outcomes-7f65733f-refusals>
-Rscript --vanilla tools/extract-pin-reference.R --refusals=<pin-outcomes-7f65733f-refusals> --topic=features
+Rscript --vanilla dev/pin_reference/extract-pin-reference.R --refusals=<pin-outcomes-7f65733f-refusals> --topic=features --out=<temporary directory>
 ```
 
-Selection: `tools/pin-reference/features.R`.
+Selection: `dev/pin_reference/pin-reference/features.R`.
 
 | File | Source record | Selection |
 | --- | --- | --- |

@@ -16,7 +16,7 @@ From a directory outside the checkout, capture with:
 From the repository root, extract with:
 
 ```powershell
-& "C:/Program Files/R/R-4.6.1/bin/x64/Rscript.exe" --vanilla tools/extract-pin-reference.R --pin=C:/Users/maxth/ledgr-wt/pin-outcomes-7f65733f --fifo=C:/Users/maxth/ledgr-wt/pin-outcomes-7f65733f-fifo-live --refusals=C:/Users/maxth/ledgr-wt/pin-outcomes-7f65733f-refusals --topic=context-helpers
+& "C:/Program Files/R/R-4.6.1/bin/x64/Rscript.exe" --vanilla dev/pin_reference/extract-pin-reference.R --pin=C:/Users/maxth/ledgr-wt/pin-outcomes-7f65733f --fifo=C:/Users/maxth/ledgr-wt/pin-outcomes-7f65733f-fifo-live --refusals=C:/Users/maxth/ledgr-wt/pin-outcomes-7f65733f-refusals --topic=context-helpers --out=<temporary directory>
 ```
 
 Use a UTF-8 session. The extractor loads no ledgr. The adjacent case digest

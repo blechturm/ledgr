@@ -100,3 +100,71 @@ opening_run <- function(strategy, cost_model, days = 3L, run_id = "opening",
   on.exit(close(bt), add = TRUE)
   run_tables(bt)
 }
+
+# The pin's workload s2_sizing_notice on the bars of costed_run() (A, B, C on
+# 30 daily bars from 2021-01-04): the first pulse rebalances to A at 30
+# percent of 90 percent of equity with the intent reason "first rebalance",
+# the second to B alone, the third is an empty adjust and later pulses hold;
+# 5000 opening cash, zero cost, seed 11.
+sizing_notice_run <- function() {
+  px <- c(A = 30, B = 45, C = 12)
+  dates <- as.POSIXct("2021-01-04", tz = "UTC") + 86400 * 0:29
+  bars <- do.call(rbind, lapply(names(px), function(id) {
+    step <- 1:30
+    close <- px[[id]] * (1 + 0.05 * sin(step + match(id, names(px))))
+    open <- px[[id]] * (1 + 0.05 * cos(step + match(id, names(px))))
+    data.frame(instrument_id = id, ts_utc = dates, open = open, high = pmax(open, close) * 1.001,
+               low = pmin(open, close) * 0.999, close = close, volume = 1000, stringsAsFactors = FALSE)
+  }))
+  snapshot <- ledgr::ledgr_snapshot_from_df(bars, snapshot_id = "s2_sizing_notice", db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  strategy <- function(ctx, params) {
+    k <- ctx$state$k + 1L
+    targets <- switch(as.character(k),
+      "1" = ledgr::ledgr_target_rebalance(ctx, weights = c(A = 0.3), invest_fraction = 0.9),
+      "2" = ledgr::ledgr_target_rebalance(ctx, weights = c(B = 0.3), invest_fraction = 0.9),
+      "3" = ledgr::ledgr_target_adjust(ctx), ctx$hold())
+    ledgr::ledgr_strategy_result(targets, k = k, intent_reason = if (k == 1L) "first rebalance" else NULL)
+  }
+  exp <- ledgr::ledgr_experiment(snapshot, strategy, opening = ledgr::ledgr_opening(cash = 5000),
+                                 cost_model = ledgr::ledgr_cost_zero(), portfolio_state = list(k = 0L))
+  bt <- ledgr::ledgr_run(exp, run_id = "s2-s2_sizing_notice", seed = 11L)
+  on.exit(close(bt), add = TRUE)
+  run_tables(bt)
+}
+
+# The pin's workload s5_restart_plain: A, B and C on ten daily 16:00 UTC bars
+# from 2020-01-01 (closes 30 + k / 4, 45 - k / 5 and 12 + k %% 3; open =
+# close, high and low 1 apart), seed 21, 10,000 cash, zero cost. The strategy
+# targets A 5 on day 2, C 3 or 2 from a draw on day 3, B 2 on day 4 and A 1
+# on day 7. The first attempt fails on day 5 (option ledgr.s5_fail); a fresh
+# invocation under the same run ID then completes. Returns both attempts'
+# statuses and the completed run's tables.
+seeded_restart_run <- function() {
+  at <- as.POSIXct(paste(as.Date("2020-01-01") + 0:9, "16:00:00"), tz = "UTC")
+  closes <- list(A = 30 + (1:10) / 4, B = 45 - (1:10) / 5, C = 12 + ((1:10) %% 3))
+  bars <- do.call(rbind, lapply(names(closes), function(id) {
+    data.frame(ts_utc = at, instrument_id = id, open = closes[[id]], high = closes[[id]] + 1, low = closes[[id]] - 1,
+               close = closes[[id]], volume = 1000, stringsAsFactors = FALSE)
+  }))
+  snapshot <- ledgr::ledgr_snapshot_from_df(bars, instruments_df = data.frame(instrument_id = c("A", "B", "C")),
+    price_basis = "split_adjusted", snapshot_id = "s5_restart_plain", db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  strategy <- function(ctx, params) {
+    target <- ctx$hold()
+    if (isTRUE(getOption("ledgr.s5_fail")) && identical(ctx$ts_utc, "2020-01-05T16:00:00Z")) stop("s5 probe failure")
+    if (identical(ctx$ts_utc, "2020-01-02T16:00:00Z")) target[["A"]] <- 5
+    if (identical(ctx$ts_utc, "2020-01-03T16:00:00Z")) target[["C"]] <- if (stats::runif(1L) > 0.5) 3 else 2
+    if (identical(ctx$ts_utc, "2020-01-04T16:00:00Z")) target[["B"]] <- 2
+    if (identical(ctx$ts_utc, "2020-01-07T16:00:00Z")) target[["A"]] <- 1
+    target
+  }
+  exp <- ledgr::ledgr_experiment(snapshot, strategy, opening = ledgr::ledgr_opening(cash = 1e4),
+                                 cost_model = ledgr::ledgr_cost_zero())
+  withr::with_options(list(ledgr.s5_fail = TRUE),
+    try(close(ledgr::ledgr_run(exp, run_id = "s5-s5_restart_plain", seed = 21L)), silent = TRUE))
+  first <- ledgr::ledgr_run_list(snapshot)$status
+  bt <- ledgr::ledgr_run(exp, run_id = "s5-s5_restart_plain", seed = 21L)
+  on.exit(close(bt), add = TRUE)
+  c(run_tables(bt), list(status = c(first = first, rerun = ledgr::ledgr_run_list(snapshot)$status)))
+}
