@@ -263,3 +263,42 @@ mixed_result_experiment <- function(envir = parent.frame()) {
       held_terminal_position = c(delisted = "refuse", default = "last_permissible")))
   list(snapshot = snapshot, exp = exp)
 }
+
+# A caller-owned temporary connection, closed even when its test fails.
+disposable_connection <- function(path = ":memory:", envir = parent.frame()) {
+  con <- DBI::dbConnect(duckdb::duckdb(), path)
+  withr::defer(if (DBI::dbIsValid(con)) DBI::dbDisconnect(con, shutdown = TRUE), envir = envir)
+  con
+}
+
+# Declared daily sessions at 16:00 UTC. Missing prices omit bars; the calendar
+# still includes those sessions. Extra facts can declare membership or events.
+persistence_session_snapshot <- function(prices, extra_facts = list(), start = "2020-01-01") {
+  bars <- constant_bars(prices, start)
+  bars$ts_utc <- bars$ts_utc + 16 * 3600
+  bars <- bars[!is.na(bars$close), ]
+  dates <- as.Date(start) + seq_along(prices[[1L]]) - 1L
+  sessions <- ledgr::ledgr_facts_sessions(data.frame(
+    session_date = dates, status = "open", session_open = "09:30:00", session_close = "16:00:00",
+    knowledge_time = as.POSIXct(dates, tz = "UTC") - 1), venue_id = "V")
+  ledgr::ledgr_snapshot_from_df(bars, instruments_df = data.frame(instrument_id = names(prices)),
+    facts = do.call(ledgr::ledgr_facts, c(list(sessions), extra_facts)), price_basis = "split_adjusted",
+    db_path = tempfile(fileext = ".duckdb"))
+}
+
+# One known inactive lifetime assertion, known before its effective close.
+terminal_lifetime <- function(id = "AAA", day = 3L, label = "bankruptcy") {
+  at <- as.POSIXct("2020-01-01 16:00:00", tz = "UTC") + (day - 1L) * 86400
+  ledgr::ledgr_facts_lifetime(data.frame(instrument_id = id, effective_from = at, knowledge_time = at - 1,
+    assertion = "known_inactive", terminal_event = label))
+}
+
+# Locate the authored documentation when tests run in a checkout or in the
+# source tree retained by R CMD check. This reads documentation fixtures only.
+documentation_root <- function() {
+  candidates <- c(testthat::test_path("..", ".."), testthat::test_path("..", "..", "00_pkg_src", "ledgr"),
+    Sys.getenv("R_PACKAGE_SOURCE"))
+  found <- candidates[file.exists(file.path(candidates, "man", "ledgr_strategy_context.Rd"))]
+  if (!length(found)) stop("The authored documentation source tree is unavailable.")
+  found[[1L]]
+}
