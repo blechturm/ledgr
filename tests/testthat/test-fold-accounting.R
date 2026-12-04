@@ -488,6 +488,47 @@ test_that("stored ledger rows are validated before replay: malformed rows refuse
   expect_s3_class(refused, "ledgr_invalid_ledger_meta")
 })
 
+test_that("stored dispositions replay only with their FIFO realization and quantity, the earliest bad event refusing first", {
+  # Stored buys of AAA 2 at 10 and BBB 3 at 20, then the given dispositions,
+  # each closing `before` units at `mark` with a recorded realization witness.
+  d1 <- as.POSIXct("2020-01-02 21:00:00", tz = "UTC")
+  disposition <- function(x, event_seq) {
+    ledgr:::ledgr_accounting_rows(event_id = paste0("e", event_seq), run_id = "r", ts_utc = d1 + 86400 * x$day,
+      event_type = "DISPOSITION", instrument_id = x$id, side = NA_character_, qty = x$quantity, price = x$mark, fee = 0,
+      event_seq = event_seq, cash_delta = x$before * x$mark, position_delta = -x$before,
+      source = "corporate_action_disposition", source_fact_id = paste0("f-", x$id), disposition_policy_id = "p",
+      disposition_choice = "last_mark", disposition_basis = "evidence", mark_source = "current_close",
+      mark_source_ts_utc = d1 + 86400, mark_age = 0L, affected_marked_exposure = abs(x$before * x$mark),
+      position_before = x$before, realized_model_pnl = x$pnl)
+  }
+  replay <- function(...) {
+    buys <- ledgr:::ledgr_accounting_rows(event_id = c("e1", "e2"), run_id = "r", ts_utc = d1, event_type = "FILL",
+      instrument_id = c("AAA", "BBB"), side = "BUY", qty = c(2, 3), price = c(10, 20), fee = 0, event_seq = 1:2,
+      cash_delta = -c(2 * 10, 3 * 20), position_delta = c(2, 3))
+    events <- do.call(rbind, c(list(buys), Map(disposition, list(...), seq_along(list(...)) + 2L)))
+    tryCatch(ledgr:::ledgr_replay_accounting_events(ledgr:::ledgr_prepare_accounting_events(events, c("AAA", "BBB"))),
+             error = identity)
+  }
+  # AAA's 2 at 10 disposed at 12 realize 2 x (12 - 10) = 4.
+  witnessed <- list(id = "AAA", before = 2, quantity = 2, mark = 12, pnl = 4, day = 1)
+  expect_identical(replay(witnessed)$realized_delta[[3L]], 4)
+  wrong_witness <- utils::modifyList(witnessed, list(pnl = 999))
+  # BBB's disposition states a quantity of 2.5 for a position of 2.
+  wrong_quantity <- list(id = "BBB", before = 2, quantity = 2.5, mark = 25, pnl = 10, day = 1)
+  witness_message <- "DISPOSITION realized model PnL does not match canonical FIFO realization."
+  quantity_message <- "DISPOSITION lot metadata is malformed."
+  expect_refusal <- function(refused, message) {
+    expect_s3_class(refused, "ledgr_invalid_ledger_meta")
+    expect_identical(if (inherits(refused, "error")) conditionMessage(refused) else "<replayed>", message)
+  }
+  expect_refusal(replay(wrong_witness), witness_message)
+  expect_refusal(replay(wrong_quantity), quantity_message)
+  # The earlier event refuses first, in either order and across days.
+  expect_refusal(replay(wrong_witness, wrong_quantity), witness_message)
+  expect_refusal(replay(wrong_witness, utils::modifyList(wrong_quantity, list(day = 2))), witness_message)
+  expect_refusal(replay(wrong_quantity, wrong_witness), quantity_message)
+})
+
 test_that("an overflowing dividend, sale or valuation refuses where the pin refused it, keeping only the opening row", {
   # s4_cash_overflow: the dividend's cash is not finite when P1 accepts it.
   # ovf_sell_1.9: 1e308 sold at 1.9 has infinite proceeds at P4.

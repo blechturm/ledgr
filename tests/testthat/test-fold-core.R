@@ -350,6 +350,63 @@ test_that("the memory summary reads the fold's equity record with its values, UT
   expect_identical(empty$final_equity, NA_real_)
 })
 
+# One run from 1e16 cash at zero cost on three constant daily bars, holding
+# `held` at basis 1 and returning `target` on every pulse. Returns the run's
+# condition, stored status, ledger and equity rows, and its diagnostics and
+# run info when it returned.
+reconcile <- function(prices, held, target) {
+  snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(prices), db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) target, cost_model = ledgr::ledgr_cost_zero(),
+    opening = ledgr::ledgr_opening(cash = 1e16, positions = held, cost_basis = stats::setNames(rep(1, length(held)), names(held))))
+  bt <- tryCatch(ledgr::ledgr_run(exp, run_id = "reconcile"), error = identity)
+  out <- list(condition = if (inherits(bt, "error")) bt,
+              status = store_rows(snapshot$db_path, "SELECT status FROM runs WHERE run_id = 'reconcile'")$status,
+              ledger = store_rows(snapshot$db_path, "SELECT event_type, instrument_id FROM ledger_events ORDER BY event_seq"),
+              equity = store_rows(snapshot$db_path, "SELECT cash, positions_value FROM equity_curve ORDER BY ts_utc"))
+  if (inherits(bt, "error")) return(out)
+  on.exit(close(bt), add = TRUE)
+  c(out, list(info = ledgr::ledgr_run_info(snapshot, "reconcile"),
+              diagnostics = as.data.frame(ledgr::ledgr_results(bt, "diagnostics"))))
+}
+
+test_that("a pulse whose recorded cash differs from the affordability scan's stops INCOMPLETE at P3 with no P4 effect", {
+  # Sell 1 A at 1 and buy 1 B at 1e16 - 2 from 1e16 cash. Recorded cash adds
+  # the fills' sum, 1 - (1e16 - 2) = -(1e16 - 3), which rounds to -(1e16 - 4):
+  # 1e16 - (1e16 - 4) = 4. The scan takes the sale first: 1e16 + 1 rounds to
+  # 1e16, less 1e16 - 2 leaves 2.
+  run <- reconcile(list(A = rep(1, 3), B = rep(1e16 - 2, 3)), c(A = 1), c(A = 0, B = 1))
+  expect_null(run$condition)
+  expect_identical(list(run$info$status, run$info$pulse_count), list("INCOMPLETE", 1L))
+  stop_row <- run$diagnostics[run$diagnostics$outcome == "stopped", ]
+  expect_identical(list(stop_row$stage, stop_row$reason_code), list("affordability", "affordability_reconciliation_failed"))
+  expect_identical(stop_row$detail_json,
+                   "{\"cash_before\":10000000000000000.0,\"recorded_final_cash\":4.0,\"virtual_final_cash\":2.0}")
+  # The stopped pulse counts as processed and is valued, but nothing is filled.
+  expect_identical(run$ledger$event_type, "CASHFLOW")
+  expect_identical(list(run$equity$cash, run$equity$positions_value), list(1e16, 1))
+})
+
+test_that("P5 refuses a recorded cash that differs from the scan's cash, before the non-finite reconciliation check", {
+  # Buy 1 A at 1e16 and sell 1 B at 1 from 1e16 cash. P3 agrees: recorded
+  # 1e16 + (-1e16 + 1, which rounds to -1e16) = 0, and the scan, sale first,
+  # 1e16 + 1 rounds to 1e16, less 1e16 leaves 0. P4's ordered cash scan in
+  # fill order gives 1e16 - 1e16 + 1 = 1.
+  message <- "Recorded cash does not reconcile with the availability affordability ledger."
+  run <- reconcile(list(A = rep(1e16, 3), B = rep(1, 3)), c(B = 1), c(A = 1, B = 0))
+  expect_s3_class(run$condition, "ledgr_affordability_reconciliation_failed")
+  expect_s3_class(run$condition, "ledgr_invalid_fold_execution")
+  expect_identical(conditionMessage(run$condition), message)
+  expect_identical(run$status, "FAILED")
+  expect_identical(run$ledger$event_type, "CASHFLOW")
+  # A held C of 1e308 marked at 1.9 values to Inf, which P5's reconciliation
+  # check would refuse as ledgr_config_non_finite; the cash refusal comes first.
+  run <- reconcile(list(A = rep(1e16, 3), B = rep(1, 3), C = rep(1.9, 3)), c(B = 1, C = 1e308),
+                   c(A = 1, B = 0, C = 1e308))
+  expect_s3_class(run$condition, "ledgr_affordability_reconciliation_failed")
+  expect_identical(conditionMessage(run$condition), message)
+})
+
 test_that("the debug mode accepts only unset, 0 and 1, and its debug-only post-risk check refuses a missing quantity", {
   expect_false(ledgr:::ledgr_internal_debug_parse(""))
   expect_false(ledgr:::ledgr_internal_debug_parse("0"))
@@ -423,6 +480,25 @@ test_that("one compiler maps each schedule rule onto the parent session axis wit
   }
   expect_identical(mask(ledgr::ledgr_schedule_quarter_start()), c(FALSE, TRUE, FALSE, TRUE))
   expect_identical(mask(ledgr::ledgr_schedule_year_start()), c(FALSE, TRUE, FALSE, FALSE))
+  # Month boundaries on the weekdays from Monday 2024-01-29 to Wednesday
+  # 2024-03-06: January's start lies before the axis and March's end after
+  # it; 31 January and 29 February end their months (the next session is in
+  # the next month), 1 February and 1 March start theirs.
+  month_days <- seq(as.Date("2024-01-29"), as.Date("2024-03-06"), by = "day")
+  month_days <- month_days[!format(month_days, "%u") %in% c("6", "7")]
+  month_sessions <- data.frame(session_date = month_days, status = "open",
+                               session_close = as.POSIXct(paste(month_days, "21:00:00"), tz = "UTC"))
+  month_due <- function(rule, params = list()) {
+    pulses <- month_sessions$session_close
+    out <- ledgr:::ledgr_compile_strategy_schedule(unclass(rule), params, month_sessions, pulses)
+    format(as.Date(pulses[out$decision_due]))
+  }
+  expect_identical(month_due(ledgr::ledgr_schedule_month_start()), c("2024-02-01", "2024-03-01"))
+  expect_identical(month_due(ledgr::ledgr_schedule_month_end()), c("2024-01-31", "2024-02-29"))
+  expect_identical(month_due(ledgr::ledgr_schedule_from_param("when"), list(when = "month_end")),
+                   c("2024-01-31", "2024-02-29"))
+  expect_identical(month_due(ledgr::ledgr_schedule_from_param("when"), list(when = "month_start")),
+                   c("2024-02-01", "2024-03-01"))
   # No schedule: every pulse decides.
   none <- ledgr:::ledgr_compile_strategy_schedule(NULL, list(), NULL, sessions$session_close)
   expect_identical(list(none$decision_due, none$decision_pulse_count, none$scheduled_skip_count), list(NULL, 10L, 0L))

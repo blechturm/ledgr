@@ -9,7 +9,7 @@
 fixture_table <- function(dir, file, numeric = character(), integer = character(), time = character(),
                           na = c(numeric, integer, time)) {
   x <- utils::read.csv(testthat::test_path("fixtures", dir, file), colClasses = "character",
-                       na.strings = character(), fileEncoding = "UTF-8")
+                       na.strings = character(), encoding = "UTF-8")
   for (k in na) x[[k]][x[[k]] == "NA"] <- NA_character_
   for (k in numeric) x[[k]] <- as.numeric(x[[k]])
   for (k in integer) x[[k]] <- as.integer(x[[k]])
