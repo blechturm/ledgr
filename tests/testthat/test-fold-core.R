@@ -610,6 +610,51 @@ test_that("a scheduled skip writes one skip row, decides and plans nothing, and 
   # The sweep candidate under the same schedule ends on the same equity.
   sweep <- ledgr::ledgr_sweep(make(ledgr::ledgr_schedule_week_start()), ledgr::ledgr_grid_named(one = list(strategy = list())))
   expect_identical(sweep$final_equity, run$equity$equity[[10L]])
+  valuation <- ledgr::ledgr_valuation_summary(bt)
+  expect_identical(valuation$valuation_state, "stale")
+  expect_identical(valuation$stale_instrument_sessions, 2L)
+  expect_identical(valuation$longest_stale_age, 2L)
+  expect_identical(sweep$valuation_state, "stale")
+  expect_identical(sweep$frozen_instrument_sessions, 0L)
+  expect_identical(sweep$assumed_terminal_outcomes, 0L)
+})
+
+test_that("scheduled skips bind and settle dividends and a failed scheduled attempt restarts to clean economics", {
+  at <- as.POSIXct("2020-01-01 16:00:00", tz = "UTC") + 86400 * 0:5
+  action <- ledgr::ledgr_facts_equity_corporate_actions(data.frame(fact_id = "skip-dividend",
+    subtype = "ordinary_cash_dividend", parent_instrument_id = "AAA", entitlement_time = at[[4L]],
+    effective_time = at[[4L]], knowledge_time = at[[1L]] - 86400, complete = TRUE,
+    provenance_tier = "snapshot_bound", gross_cash_per_parent_unit = 0.5, gross_cash_validated = TRUE))
+  snapshot <- availability_snapshot(list(AAA = rep(10, 6)), families = list(action))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
+    if (isTRUE(getOption("ledgr.test.scheduled_failure"))) stop("scheduled attempt failed")
+    ctx$hold()
+  }, opening = ledgr::ledgr_opening(cash = 100, positions = c(AAA = 2), cost_basis = c(AAA = 8)),
+    schedule = ledgr::ledgr_schedule_week_start(), cost_model = ledgr::ledgr_cost_zero())
+  clean <- ledgr::ledgr_run(exp, run_id = "clean-schedule")
+  on.exit(close(clean), add = TRUE)
+  withr::with_options(list(ledgr.test.scheduled_failure = TRUE),
+    expect_error(ledgr::ledgr_run(exp, run_id = "restart-schedule"), "scheduled attempt failed", fixed = TRUE))
+  expect_identical(ledgr::ledgr_run_info(snapshot, "restart-schedule")$status, "FAILED")
+  restarted <- ledgr::ledgr_run(exp, run_id = "restart-schedule")
+  on.exit(close(restarted), add = TRUE)
+  for (bt in list(clean, restarted)) {
+    ledger <- ledgr::ledgr_results(bt, "ledger")
+    paid <- ledger[ledger$source %in% "corporate_action_cash", ]
+    expect_identical(paid$source_fact_id, action$rows$fact_id)
+    expect_identical(paid$entitled_quantity, 2)
+    expect_identical(paid$cash_delta, 1)
+    expect_identical(paid$ts_utc, at[[4L]])
+    expect_identical(ledgr::ledgr_results(bt, "equity")$cash, c(100, 100, 100, 101, 101, 101))
+    expect_identical(ledgr::ledgr_results(bt, "equity")$equity, c(120, 120, 120, 121, 121, 121))
+    info <- ledgr::ledgr_run_info(snapshot, bt$run_id)
+    expect_identical(c(info$decision_pulse_count, info$scheduled_skip_count), c(1L, 5L))
+  }
+  strip_ids <- function(x) as.data.frame(x)[setdiff(names(x), c("run_id", "event_id"))]
+  for (table in c("ledger", "equity", "diagnostics")) {
+    expect_identical(strip_ids(ledgr::ledgr_results(restarted, table)), strip_ids(ledgr::ledgr_results(clean, table)))
+  }
 })
 
 test_that("a schedule with no due pulse refuses a flat run but runs a held opening, and needs declared sessions", {

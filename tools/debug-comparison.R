@@ -90,7 +90,8 @@ worker <- function(out, lib, root) {
       )))
     },
     refused_sweeps = function() {
-      lapply(c(ovf_hold_1.9 = "ovf_hold_1.9", ovf_sell_1.9 = "ovf_sell_1.9", ovf_sell_10 = "ovf_sell_10"), function(w) {
+      lapply(c(s4_cash_overflow = "s4_cash_overflow", ovf_hold_1.9 = "ovf_hold_1.9",
+        ovf_sell_1.9 = "ovf_sell_1.9", ovf_sell_10 = "ovf_sell_10"), function(w) {
         env$refused_run(w, sweep = TRUE)
       })
     }

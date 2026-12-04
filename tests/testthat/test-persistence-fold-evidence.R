@@ -227,6 +227,60 @@ test_that("only exact fresh unrestricted marks qualify for implicit clean eviden
   expect_false(ledgr:::ledgr_marks_clean(clean, 10, "AAA", "AAA"))
 })
 
+test_that("no-fill rows retain strategy and risk targets and the actual pulse-start holding", {
+  snapshot <- availability_snapshot(list(AAA = c(10, NA, NA), CLOCK = rep(1, 3)))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
+    target <- ctx$hold()
+    target[["AAA"]] <- 20
+    target
+  }, opening = ledgr::ledgr_opening(cash = 100, positions = c(AAA = 2), cost_basis = c(AAA = 10)),
+    cost_model = ledgr::ledgr_cost_zero(),
+    risk_chain = ledgr::ledgr_risk_max_weight(0.1))
+  bt <- ledgr::ledgr_run(exp)
+  on.exit(close(bt), add = TRUE)
+  d <- ledgr::ledgr_results(bt, "diagnostics")
+  no_fill <- d[d$stage == "execution" & d$outcome == "no_fill", ]
+  expect_identical(no_fill$instrument_id, rep("AAA", 3))
+  expect_identical(no_fill$reason_code, c("execution_bar_missing", "execution_bar_missing", "final_pulse_no_execution"))
+  expect_identical(no_fill$target_before_risk, rep(20, 3))
+  # Opening equity 120 and a 10% cap at mark 10 permit 1.2 shares.
+  expect_identical(no_fill$target_after_risk, rep(1.2, 3))
+  expect_identical(no_fill$target, rep(1.2, 3))
+  for (field in c("quantity", "position_before", "position_after")) expect_identical(no_fill[[field]], rep(2, 3))
+  expect_identical(no_fill$price, rep(NA_real_, 3))
+  expect_identical(no_fill$execution_ts_utc[[3L]], as.POSIXct(NA, tz = "UTC"))
+  opened <- ledgr::ledgr_run_open(snapshot, bt$run_id)
+  on.exit(close(opened), add = TRUE)
+  expect_identical(ledgr::ledgr_results(opened, "diagnostics"), d)
+})
+
+test_that("empty CREATED and RUNNING attempts restart from pulse one and post their opening once", {
+  snapshot <- availability_snapshot(list(AAA = rep(10, 3)))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$flat(),
+    opening = ledgr::ledgr_opening(cash = 100, positions = c(AAA = 2), cost_basis = c(AAA = 8)),
+    cost_model = ledgr::ledgr_cost_zero())
+  clean <- ledgr::ledgr_run(exp, run_id = "clean-opening")
+  on.exit(close(clean), add = TRUE)
+  con <- disposable_connection(snapshot$db_path)
+  for (status in c("CREATED", "RUNNING")) {
+    ledgr:::ledgr_run_registration(con, cfg = clean$config, run_id = status, seed = NULL,
+      snapshot_id = snapshot$snapshot_id, metric_context = ledgr::ledgr_metric_context())
+    DBI::dbExecute(con, "UPDATE runs SET status = ? WHERE run_id = ?", params = list(status, status))
+    expect_equal(DBI::dbGetQuery(con, "SELECT COUNT(*) AS n FROM ledger_events WHERE run_id = ?", params = list(status))$n, 0)
+    bt <- ledgr::ledgr_run(exp, run_id = status)
+    on.exit(close(bt), add = TRUE)
+    expect_identical(ledgr::ledgr_run_info(snapshot, status)$status, "DONE")
+    events <- ledgr::ledgr_results(bt, "ledger")
+    expect_identical(events$source, c("opening_position", NA_character_))
+    expect_identical(events$position_delta, c(2, -2))
+    expect_identical(ledgr::ledgr_results(bt, "equity")$cash, c(100, 120, 120))
+    expect_identical(ledgr::ledgr_results(bt, "equity")$equity, rep(120, 3))
+    close(bt)
+  }
+})
+
 # Archived LTB-0558 / LTB-0560: sequence and ordinal evidence has independent
 # run-axis and membership authorities, even when both stored fields are changed.
 test_that("fixed and membership diagnostic decoders refuse damaged sequence, order and fill associations", {

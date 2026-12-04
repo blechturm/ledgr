@@ -44,10 +44,14 @@ test_that("held refused facts count as unsupported while unheld facts only count
     if (strict) {
       expect_identical(ledgr::ledgr_run_completion(bt)$stop_reason, "corporate_action_quantity_refused")
       expect_identical(report$choice_counts[["unsupported_quantity.report_only"]], 0L)
+      expect_identical(ledgr::ledgr_run_info(source, bt$run_id)$pulse_count, 2L)
+      d <- ledgr::ledgr_results(bt, "diagnostics")
+      expect_identical(d$ts_utc[d$outcome == "stopped"], as.POSIXct("2020-01-03 16:00:00", tz = "UTC"))
     } else {
       expect_identical(report$unsupported_facts, 1L)
       expect_identical(report$gross_cash_posted, 1)
       expect_identical(report$choice_counts[["cash_amount.gross"]], 1L)
+      expect_identical(report$choice_counts[["cash_posting.effective_close"]], 1L)
       expect_identical(report$choice_counts[["unsupported_quantity.report_only"]], 1L)
     }
     printed <- capture.output(summary(bt))
@@ -148,6 +152,9 @@ test_that("valuation refusal discloses stopped time and holdings without an assu
   expect_identical(report$valuation_stop_ts_utc, as.POSIXct("2020-01-03 16:00:00", tz = "UTC"))
   expect_identical(report$valuation_stop_instruments, "A")
   expect_true(any(grepl("STOPPED", capture.output(print(bt)), fixed = TRUE)))
+  for (printer in list(print, summary)) {
+    expect_false(any(grepl("Valuation: (CURRENT|STALE|FROZEN)", capture.output(printer(bt)))))
+  }
   expect_length(ledgr:::ledgr_result_assumption_warning(report, ledgr::ledgr_corporate_action_summary(bt)), 0L)
 })
 
@@ -188,6 +195,117 @@ test_that("terminal fields after a hundred cash events retain non-midnight mark-
   expect_identical(report$terminal_outcomes$realized_model_pnl, -20)
   expect_no_error(ledgr::ledgr_run_info(snapshot, bt$run_id))
   expect_no_error(ledgr::ledgr_compute_metrics(bt))
+})
+
+test_that("cash refusal stops at the effective pulse without posting the dividend", {
+  fact <- ledgr::ledgr_facts_equity_corporate_actions(result_cash_fact("refused-cash", "A", 0.5))
+  snapshot <- availability_snapshot(list(A = rep(10, 4)), families = list(fact))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  for (policy in list(ledgr::ledgr_corporate_actions(cash_amount = "refuse"),
+    ledgr::ledgr_corporate_actions(cash_posting = "refuse"))) {
+    exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(),
+      opening = ledgr::ledgr_opening(cash = 100, positions = c(A = 2), cost_basis = c(A = 10)),
+      corporate_action_policy = policy, cost_model = ledgr::ledgr_cost_zero())
+    bt <- ledgr::ledgr_run(exp)
+    on.exit(close(bt), add = TRUE)
+    completion <- ledgr::ledgr_run_completion(bt)
+    expect_identical(completion$completion_status, "INCOMPLETE")
+    expect_identical(completion$stop_reason, "corporate_action_cash_refused")
+    expect_identical(completion$affected_instrument_ids, "A")
+    expect_identical(ledgr::ledgr_run_info(snapshot, bt$run_id)$pulse_count, 2L)
+    expect_identical(ledgr::ledgr_results(bt, "equity")$equity, c(120, 120))
+    ledger <- ledgr::ledgr_results(bt, "ledger")
+    expect_identical(ledger$source, "opening_position")
+    expect_identical(ledger$cash_delta, 0)
+    stopped <- ledgr::ledgr_results(bt, "diagnostics")
+    stopped <- stopped[stopped$outcome == "stopped", ]
+    expect_identical(stopped$ts_utc, as.POSIXct("2020-01-03 16:00:00", tz = "UTC"))
+    expect_identical(stopped$stage, "valuation")
+    close(bt)
+  }
+})
+
+test_that("strict unsupported facts with no effective clock only count and never stop", {
+  fact <- ledgr::ledgr_facts_equity_corporate_actions(result_cash_fact("undated", "A", 1,
+    subtype = "cash_dividend", effective = NA_character_))
+  snapshot <- availability_snapshot(list(A = rep(10, 4)), families = list(fact))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(),
+    opening = ledgr::ledgr_opening(cash = 100, positions = c(A = 2), cost_basis = c(A = 10)),
+    corporate_action_policy = ledgr::ledgr_corporate_actions_strict(), cost_model = ledgr::ledgr_cost_zero())
+  bt <- ledgr::ledgr_run(exp)
+  on.exit(close(bt), add = TRUE)
+  report <- ledgr::ledgr_corporate_action_summary(bt)
+  expect_identical(report$unsupported_facts, 1L)
+  expect_identical(report$corporate_action_fidelity, "unsupported")
+  expect_identical(report$choice_counts[["unsupported_quantity.refuse"]], 0L)
+  expect_identical(ledgr::ledgr_run_completion(bt)$completion_status, "DONE")
+  expect_identical(ledgr::ledgr_results(bt, "equity")$equity, rep(120, 4))
+  expect_identical(ledgr::ledgr_results(bt, "ledger")$source, "opening_position")
+})
+
+test_that("terminal mark refusal prints only STOPPED and assumed terminals warn before metrics", {
+  for (missing in c(FALSE, TRUE)) local({
+    snapshot <- availability_snapshot(list(A = if (missing) c(10, NA, NA) else c(10, 12, 14), C = rep(1, 3)),
+      families = list(availability_terminal("A")))
+    on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+    exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(),
+      opening = ledgr::ledgr_opening(cash = 100, positions = c(A = 2), cost_basis = c(A = 10)),
+      valuation_policy = ledgr::ledgr_valuation_stale(0, exhausted = "refuse"), cost_model = ledgr::ledgr_cost_zero())
+    bt <- ledgr::ledgr_run(exp)
+    on.exit(close(bt), add = TRUE)
+    report <- ledgr::ledgr_valuation_summary(bt)
+    corporate <- ledgr::ledgr_corporate_action_summary(bt)
+    if (missing) {
+      expect_identical(report$valuation_stop_reason, "terminal_mark_unavailable")
+      expect_identical(report$valuation_stop_ts_utc, as.POSIXct("2020-01-02 16:00:00", tz = "UTC"))
+      expect_identical(report$valuation_stop_instruments, "A")
+    } else {
+      expect_identical(corporate$choice_counts[["held_terminal_position.last_permissible"]], 1L)
+      expect_identical(corporate$choice_counts[["held_terminal_position.refuse"]], 0L)
+    }
+    for (printer in list(print, summary)) {
+      output <- capture.output(printer(bt))
+      if (missing) {
+        expect_equal(sum(grepl("Valuation: STOPPED", output, fixed = TRUE)), 1)
+        expect_false(any(grepl("Valuation: (CURRENT|STALE|FROZEN)", output)))
+      } else {
+        warning <- grep("[Ww]arning|[Aa]ssumption", output)
+        metrics <- grep("Metrics|Total Return", output)
+        expect_gt(length(warning), 0L)
+        expect_lt(min(warning), min(metrics))
+        expect_true(any(grepl("held_terminal_position", output, fixed = TRUE)))
+      }
+    }
+  })
+})
+
+test_that("clean and settlement-only results do not warn and bar-native output omits valuation", {
+  for (kind in c("bar_native", "clean", "settlement")) local({
+    action <- ledgr::ledgr_facts_equity_corporate_actions(result_cash_fact("settled", "A", 1, subtype = "cash_acquisition"))
+    snapshot <- availability_snapshot(list(A = rep(10, 4)),
+      sessions = if (kind == "bar_native") NULL else availability_sessions(),
+      families = if (kind == "settlement") list(action) else list())
+    on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+    exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(),
+      opening = ledgr::ledgr_opening(cash = 100, positions = c(A = 2), cost_basis = c(A = 10)),
+      cost_model = ledgr::ledgr_cost_zero())
+    bt <- ledgr::ledgr_run(exp)
+    on.exit(close(bt), add = TRUE)
+    report <- ledgr::ledgr_valuation_summary(bt)
+    corporate <- ledgr::ledgr_corporate_action_summary(bt)
+    expect_identical(report$valuation_state, if (kind == "bar_native") "not_applicable" else "current")
+    expect_length(ledgr:::ledgr_result_assumption_warning(report, corporate), 0L)
+    for (printer in list(print, summary)) {
+      output <- capture.output(printer(bt))
+      expect_false(any(grepl("WARNING|Warning|Assumption", output)))
+      if (kind == "bar_native") expect_false(any(grepl("[Vv]aluation", output)))
+    }
+    if (kind == "settlement") {
+      expect_identical(corporate$terminal_outcomes$assumption, "evidence")
+      expect_identical(corporate$choice_counts[["cash_posting.effective_close"]], 0L)
+    }
+  })
 })
 
 test_that("corporate-action time tokens preserve UTC seconds before and after the epoch and empty shape", {

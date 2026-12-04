@@ -29,6 +29,120 @@ test_that("both schema constructors produce the frozen current catalogue and typ
   expect_identical(ledgr:::ledgr_saved_sweep_schema_version, 6L)
 })
 
+# LDG-3310 / LCL-0258 (Cut 14 LDG-3025): the marker gate reads only the store's markers.
+test_that("marker gating ignores temporary markers on an unmarked populated store", {
+  skip(paste("Known product defect, maintainer disposition 2026-12-04: the marker gate reads markers from a",
+             "session TEMP table and admits an unmarked populated store; deferred to the product cleanup cut"))
+  con <- disposable_connection()
+  DBI::dbExecute(con, "CREATE TABLE runs(run_id VARCHAR, status VARCHAR CHECK(length(status) > 0))")
+  DBI::dbExecute(con, "INSERT INTO runs VALUES ('kept', 'uninterpretable')")
+  DBI::dbExecute(con, "CREATE TEMP TABLE ledgr_schema_metadata(key VARCHAR, value VARCHAR, updated_at_utc TIMESTAMP)")
+  DBI::dbExecute(con, "INSERT INTO ledgr_schema_metadata VALUES ('experiment_store_schema_version', '126', CURRENT_TIMESTAMP)")
+  DBI::dbExecute(con, "INSERT INTO ledgr_schema_metadata VALUES ('format_fingerprint', ?, CURRENT_TIMESTAMP)",
+    params = list(ledgr:::ledgr_store_format_json(ledgr:::ledgr_store_format_bindings())))
+  err <- expect_error(ledgr:::ledgr_store_assert_current(con), class = "ledgr_store_rebuild_required")
+  expect_identical(err$cause, "missing_marker")
+  expect_identical(DBI::dbReadTable(con, "runs"), data.frame(run_id = "kept", status = "uninterpretable"))
+})
+
+test_that("marker gating precedes constraints while current markers leave missing tables to validation", {
+  con <- disposable_connection()
+  DBI::dbExecute(con, "CREATE TABLE runs(run_id VARCHAR, status VARCHAR CHECK(length(status) > 0))")
+  DBI::dbExecute(con, "INSERT INTO runs VALUES ('kept', 'uninterpretable')")
+  err <- expect_error(ledgr:::ledgr_create_schema(con), class = "ledgr_store_rebuild_required")
+  expect_identical(err$cause, "missing_marker")
+  expect_identical(DBI::dbReadTable(con, "runs"), data.frame(run_id = "kept", status = "uninterpretable"))
+  current <- disposable_connection()
+  ledgr:::ledgr_create_schema(current)
+  DBI::dbExecute(current, "DROP TABLE bars")
+  expect_true(ledgr:::ledgr_store_assert_current(current))
+  expect_error(ledgr:::ledgr_validate_schema(current), "Missing table: bars", fixed = TRUE, class = "simpleError")
+})
+
+test_that("a stored identity-rule fingerprint mismatch names the identity binding", {
+  con <- disposable_connection()
+  ledgr:::ledgr_create_schema(con)
+  bindings <- ledgr:::ledgr_store_format_bindings()
+  bindings$ledgr_identity_rule_version <- 4L
+  DBI::dbExecute(con, "UPDATE ledgr_schema_metadata SET value = ? WHERE key = 'format_fingerprint'",
+    params = list(ledgr:::ledgr_store_format_json(bindings)))
+  err <- expect_error(ledgr:::ledgr_store_assert_current(con), class = "ledgr_store_rebuild_required")
+  expect_identical(err$cause, "fingerprint_mismatch")
+  expect_identical(err$differing_constants, "ledgr_identity_rule_version")
+})
+
+test_that("catalogue validation refuses changed defaults types and extra columns but ignores other catalogues", {
+  cases <- list(c("ALTER TABLE runs ALTER COLUMN schema_version SET DEFAULT 120", "column_default"),
+    c("ALTER TABLE runs ALTER COLUMN schema_version SET DATA TYPE BIGINT", "data_type"),
+    c("ALTER TABLE runs ADD COLUMN surprise INTEGER", "extra column runs.surprise"))
+  for (case in cases) local({
+    con <- disposable_connection()
+    ledgr:::ledgr_create_schema(con)
+    DBI::dbExecute(con, "INSERT INTO runs(run_id, created_at_utc, status) VALUES ('kept', CURRENT_TIMESTAMP, 'CREATED')")
+    DBI::dbExecute(con, case[[1L]])
+    expect_error(ledgr:::ledgr_validate_schema(con), case[[2L]], fixed = TRUE, class = "simpleError")
+    expect_identical(DBI::dbGetQuery(con, "SELECT run_id, status FROM runs"), data.frame(run_id = "kept", status = "CREATED"))
+  })
+  con <- disposable_connection()
+  ledgr:::ledgr_create_schema(con)
+  DBI::dbExecute(con, "CREATE TEMP TABLE unrelated(value INTEGER)")
+  DBI::dbExecute(con, "CREATE TEMP TABLE runs(surprise INTEGER)")
+  path <- tempfile(fileext = ".duckdb")
+  DBI::dbExecute(con, paste("ATTACH", DBI::dbQuoteString(con, path), "AS foreign_catalog"))
+  on.exit(DBI::dbExecute(con, "DETACH foreign_catalog"), add = TRUE, after = FALSE)
+  DBI::dbExecute(con, "CREATE TABLE foreign_catalog.main.runs(surprise INTEGER)")
+  expect_true(ledgr:::ledgr_validate_schema(con))
+})
+
+test_that("saved-sweep reopening validates the current catalogue and refuses an older identity rule", {
+  snapshot <- availability_snapshot(list(AAA = rep(10, 4)))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(),
+    opening = ledgr::ledgr_opening(cash = 100), cost_model = ledgr::ledgr_cost_zero())
+  sweep <- ledgr::ledgr_sweep(exp, ledgr::ledgr_grid_named(one = list(strategy = list())))
+  ledgr::ledgr_sweep_save(sweep, snapshot, sweep_id = "current-sweep")
+  con <- disposable_connection(snapshot$db_path)
+  expect_identical(attr(ledgr::ledgr_sweep_open(snapshot, "current-sweep"), "identity_rule_version"), 6L)
+  DBI::dbExecute(con, "UPDATE sweeps SET identity_rule_version = 4 WHERE sweep_id = 'current-sweep'")
+  expect_error(ledgr::ledgr_sweep_open(snapshot, "current-sweep"), class = "ledgr_sweep_schema_incompatible")
+  DBI::dbExecute(con, "UPDATE sweeps SET identity_rule_version = 6 WHERE sweep_id = 'current-sweep'")
+  before <- DBI::dbReadTable(con, "sweeps")
+  DBI::dbExecute(con, "ALTER TABLE sweeps ADD COLUMN surprise INTEGER")
+  expect_error(ledgr::ledgr_sweep_open(snapshot, "current-sweep"), "extra column sweeps.surprise", fixed = TRUE,
+    class = "simpleError")
+  expect_identical(DBI::dbReadTable(con, "sweeps")[names(before)], before)
+})
+
+test_that("stored runs and walk-forward sessions refuse missing differently typed and older identity rules", {
+  snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = as.numeric(10:18))),
+    db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) c(AAA = 1),
+    opening = ledgr::ledgr_opening(cash = 100), cost_model = ledgr::ledgr_cost_zero())
+  bt <- ledgr::ledgr_run(exp, run_id = "current-rule")
+  on.exit(close(bt), add = TRUE)
+  folds <- ledgr::ledgr_folds_rolling("2020-01-01", "2020-01-09", train_window = "3 days", test_window = "3 days")
+  wf <- ledgr::ledgr_walk_forward(exp, ledgr::ledgr_grid_named(one = list(strategy = list())), folds,
+    ledgr::ledgr_rule_argmax("annualized_return"))
+  on.exit(lapply(wf$test_runs, close), add = TRUE)
+  con <- disposable_connection(snapshot$db_path)
+  meta <- ledgr:::ledgr_json_read_nested(DBI::dbGetQuery(con,
+    "SELECT meta_json FROM walk_forward_sessions WHERE session_id = ?", params = list(wf$session_id))$meta_json)
+  expect_identical(meta$identity_rule_version, 6L)
+  for (rule in list(NULL, "6", 4L)) {
+    config <- bt$config
+    config$identity_rule_version <- rule
+    DBI::dbExecute(con, "UPDATE runs SET config_json = ? WHERE run_id = 'current-rule'",
+      params = list(as.character(ledgr:::canonical_json(config))))
+    expect_error(ledgr::ledgr_run_open(snapshot, "current-rule"), class = "ledgr_invalid_run")
+    changed <- meta
+    changed$identity_rule_version <- rule
+    DBI::dbExecute(con, "UPDATE walk_forward_sessions SET meta_json = ? WHERE session_id = ?",
+      params = list(as.character(ledgr:::canonical_json(changed)), wf$session_id))
+    expect_error(ledgr::ledgr_walk_forward_open(snapshot, wf$session_id), class = "ledgr_walk_forward_invalid_session")
+  }
+})
+
 test_that("noncurrent markers refuse with their cause and never repair a populated store", {
   cases <- list(list(NULL, "missing_marker", NA_integer_), list("broken", "invalid_marker", NA_integer_),
     list("120", "older", 120L), list("121", "older", 121L), list("122", "older", 122L),

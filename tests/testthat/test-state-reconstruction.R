@@ -25,6 +25,20 @@ test_that("public reconstruction rebuilds exact bar-native cash positions P&L an
   expect_error(ledgr::ledgr_state_reconstruct(bt$run_id), "run_id, con", class = "ledgr_invalid_con")
 })
 
+test_that("an incomplete close map refuses missing bars before nonfinite values on the same pulse", {
+  con <- disposable_connection()
+  at <- as.POSIXct("2020-01-01", tz = "UTC")
+  for (ids in list("A", c("A", "A"))) {
+    DBI::dbWriteTable(con, "bars", data.frame(instrument_id = ids, ts_utc = at, close = NaN), overwrite = TRUE)
+    message <- if (length(ids) == 1L) "Missing bars.close for universe" else "Missing bars.close for some instruments"
+    expect_error(ledgr:::ledgr_derived_state_dense_close_map(con, "'A','B'", c("A", "B"), at, at, at),
+      message, fixed = TRUE, class = "ledgr_missing_bars")
+  }
+  DBI::dbWriteTable(con, "bars", data.frame(instrument_id = c("A", "B"), ts_utc = at, close = c(NaN, 20)), overwrite = TRUE)
+  expect_error(ledgr:::ledgr_derived_state_dense_close_map(con, "'A','B'", c("A", "B"), at, at, at),
+    "bars.close must be finite", fixed = TRUE, class = "ledgr_missing_bars")
+})
+
 # LDG-2995 (audit S2-008): an opening fill later than the last valued close
 # belongs to fills/ledger but must not leak into the reconstructed prefix.
 test_that("fills executed after an incomplete valued prefix stay outside its rebuilt positions and cash", {
