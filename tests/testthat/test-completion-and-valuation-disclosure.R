@@ -1,4 +1,5 @@
-# contracts.md#contract-result-completion-and-valuation
+# contracts.md#contract-result-completion-and-valuation, and the comparison
+# clause of contracts.md#contract-persistence-run-discovery (no execution mode)
 # Stored DONE selection, economic execution times and print-only formatting.
 
 test_that("comparison excludes unfinished runs and explicit selection refuses them", {
@@ -49,6 +50,21 @@ test_that("comparison excludes unfinished runs and explicit selection refuses th
   expect_identical(withheld$annualized_return, NA_real_)
   expect_identical(withheld$volatility, NA_real_)
   expect_identical(withheld$sharpe_ratio, NA_real_)
+})
+
+# Routed by LDG-3309 (contracts.md#contract-persistence-run-discovery, LR-12):
+# the retired execution mode is absent from the comparison and its print.
+test_that("the run comparison and its print carry no execution mode", {
+  bt <- result_backtest(list(AAA = c(10, 11, 12)), function(ctx, params) c(AAA = 1))
+  snapshot <- ledgr::ledgr_snapshot_open(bt$db_path, bt$config$data$snapshot_id)
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  cmp <- ledgr::ledgr_run_compare(snapshot)
+  expect_identical(cmp$run_id, "result")
+  expect_identical(cmp$final_equity, 1001)
+  expect_false(any(grepl("mode", names(cmp), ignore.case = TRUE)))
+  printed <- capture.output(print(cmp))
+  expect_true(any(grepl("result", printed, fixed = TRUE)))
+  expect_false(any(grepl("mode", printed, ignore.case = TRUE)))
 })
 
 test_that("declared-session fills keep economic opens and derive recording closes without duplicating equity", {
