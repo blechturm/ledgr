@@ -308,6 +308,27 @@ test_that("stored runs, saved sweeps and walk-forward sessions under another ide
   expect_identical(ledgr::ledgr_walk_forward_open(snapshot, wf$session_id)$status, "DONE")
 })
 
+# A stored config whose identity rule key is only a near-miss name has no
+# identity rule: R's partial `$` matching must not read the near miss as rule 6.
+test_that("a stored config with a near-miss identity rule key refuses as a missing rule", {
+  skip(paste("Known product defect, maintainer disposition 2026-12-04: a stored config whose identity_rule_version",
+             "key is renamed identity_rule_version_x reopens as rule 6 through partial name matching; deferred to",
+             "the product cleanup cut"))
+  snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = as.numeric(10:13))),
+    db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) c(AAA = 1),
+    opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero())
+  con <- ledgr:::get_connection(snapshot)
+  close(ledgr::ledgr_run(exp, run_id = "near-miss"))
+  json <- DBI::dbGetQuery(con, "SELECT config_json FROM runs WHERE run_id = 'near-miss'")$config_json
+  DBI::dbExecute(con, "UPDATE runs SET config_json = ? WHERE run_id = 'near-miss'",
+    params = list(sub('"identity_rule_version":6,', '"identity_rule_version_x":6,', json, fixed = TRUE)))
+  e <- expect_error(ledgr::ledgr_run_open(snapshot, "near-miss"), class = "ledgr_invalid_run")
+  expect_s3_class(e$parent, "ledgr_invalid_config")
+  expect_match(conditionMessage(e$parent), "identity_rule_version must be the integer 6L", fixed = TRUE)
+})
+
 # Routed to LDG-3304 (LTB-0309, contracts.md#contract-context-indicator-computation):
 # each declared-session history declaration enters the feature fingerprint,
 # the bar-native fingerprint omits them.
