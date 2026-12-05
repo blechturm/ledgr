@@ -227,3 +227,29 @@ test_that("the indicator development window holds exactly the lookback rows and 
   expect_identical(ledgr::ledgr_snapshot_info(snapshot), before)
   expect_identical(ledgr::ledgr_run_list(snapshot)$run_id, character())
 })
+
+test_that("strategy cleanup finishes before its error receives pulse context", {
+  snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = c(10, 10))),
+    db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  strategy <- function(ctx, params) {
+    # Cleanup changes the existing lookup's error disclosure. The wrapper
+    # must read that disclosure after unwinding the strategy callback.
+    on.exit({
+      lookup <- .subset2(ctx, ".pulse_lookup")
+      lookup$feature_lookup$available_message <- "cleanup-complete"
+    })
+    stop("primary failure", call. = FALSE)
+  }
+  exp <- ledgr::ledgr_experiment(snapshot, strategy, opening = ledgr::ledgr_opening(cash = 100),
+    cost_model = ledgr::ledgr_cost_zero())
+  # Exercise the internal fold producer: public strategy preflight correctly
+  # rejects private lookup access, which this unwind input needs.
+  spec <- fold_input(exp)
+  handler <- ledgr:::ledgr_output_handler(ledgr:::ledgr_output_sink_memory("cleanup"))
+  error <- tryCatch(ledgr:::ledgr_fold_envelope(spec, handler), error = identity)
+  expect_s3_class(error, "ledgr_strategy_error")
+  expect_match(conditionMessage(error), "Available feature IDs: cleanup-complete", fixed = TRUE)
+  expect_identical(conditionMessage(error$parent), "primary failure")
+  expect_identical(error$original_error, error$parent)
+})

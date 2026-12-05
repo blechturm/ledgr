@@ -1,6 +1,32 @@
 # contracts.md#contract-availability-context-and-state
 # References: hand-written state transitions expressed as decision targets.
 
+test_that("state updates refuse malformed containers before reading their fields", {
+  declaration <- ledgr:::ledgr_strategy_state_normalize(portfolio_state = list(count = 0L))
+  previous <- list(count = 2L)
+  malformed <- list(c(count = 3L), data.frame(count = 3L), list(3L),
+    structure(list(3L), names = ""), structure(list(3L), names = NA_character_),
+    structure(list(3L, 4L), names = c("count", "count")))
+  for (patch in c(FALSE, TRUE)) {
+    for (update in malformed) {
+      expect_error(ledgr:::ledgr_strategy_state_apply_values(previous, update, declaration,
+        "AAA", patch = patch), "uniquely named list", class = "ledgr_invalid_strategy_state")
+    }
+  }
+})
+
+test_that("a declared state view is a list and retains its typed values after later updates", {
+  values <- list(count = 2L, peak = c(BBB = NA_real_, AAA = 10))
+  view <- ledgr:::ledgr_strategy_state_view(values)
+  expect_identical(class(view), c("ledgr_strategy_state_view", "list"))
+  expect_identical(view$count, 2L)
+  expect_identical(view$peak, c(BBB = NA_real_, AAA = 10))
+  values$count <- 3L
+  values$peak[["AAA"]] <- 20
+  expect_identical(view$count, 2L)
+  expect_identical(view$peak, c(BBB = NA_real_, AAA = 10))
+})
+
 # LDG-3188 / LCL-0533: a Turtle port's stop is declared asset state, carried
 # over holding pulses and cleared by the same structured result on exit.
 test_that("a Turtle breakout carries its stop through a holding pulse and exits at the next open", {
