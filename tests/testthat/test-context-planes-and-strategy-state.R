@@ -246,3 +246,21 @@ test_that("unknown state reads undeclared updates type changes and incomplete as
   expect_error(ledgr::ledgr_strategy_result(c(AAA = 0), count = 1L, reset_state = TRUE),
     class = "ledgr_invalid_strategy_state")
 })
+
+# LDG-3310: a typed missing patch must become the declared default before use.
+test_that("state patch resets preserve scalar types and the named asset axis", {
+  declaration <- ledgr:::ledgr_strategy_state_normalize(asset_state = list(age = 2L),
+    portfolio_state = list(count = 3L))
+  fields <- declaration$fields
+  names(fields) <- vapply(fields, `[[`, "", "name")
+  previous <- ledgr:::ledgr_strategy_state_defaults(declaration, c("B", "A"))
+  previous$age <- c(B = 8L, A = 9L)
+  previous$count <- 10L
+  actual <- ledgr:::ledgr_strategy_state_apply_values(previous,
+    list(age = c(B = NA_integer_, A = 7L), count = NA_integer_), declaration, c("B", "A"),
+    patch = TRUE, fields = fields)
+  expect_identical(actual$age, c(B = 2L, A = 7L))
+  expect_identical(actual$count, 3L)
+  expect_identical(previous$age, c(B = 8L, A = 9L))
+  expect_identical(previous$count, 10L)
+})

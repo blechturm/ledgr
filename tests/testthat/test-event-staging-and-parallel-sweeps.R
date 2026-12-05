@@ -328,3 +328,23 @@ test_that("worker count stays outside identity and both paths carry the same com
   expect_identical(wide$final_equity, sweeps[[1]]$final_equity)
   expect_identical(attr(wide, "history_worker_support"), "unmeasured")
 })
+
+# LDG-3310: the accepted-row producer splits at its explicit publication bound.
+test_that("corporate-action publication emits bounded ordered prefixes and resumes at the next row", {
+  accepted <- data.frame(event_seq = 2:5, cash_delta = c(3, 5, 7, 11))
+  blocks <- list()
+  handler <- list(append_event_rows = function(rows) {
+    blocks[[length(blocks) + 1L]] <<- rows
+  })
+  next_row <- ledgr:::ledgr_facts_emit_ca(handler, accepted, 1L, 5L, 1L, function() NULL)
+  expect_identical(next_row, 4L)
+  expect_identical(vapply(blocks, nrow, 0L), c(1L, 1L, 1L))
+  expect_identical(vapply(blocks, function(x) x$event_seq, 0L), 2:4)
+  expect_identical(vapply(blocks, function(x) x$cash_delta, 0), c(3, 5, 7))
+  next_row <- ledgr:::ledgr_facts_emit_ca(handler, accepted, next_row, 6L, 1L, function() NULL)
+  expect_identical(next_row, 5L)
+  expect_identical(vapply(blocks, function(x) x$event_seq, 0L), 2:5)
+  expect_identical(vapply(blocks, function(x) x$cash_delta, 0), c(3, 5, 7, 11))
+  expect_identical(ledgr:::ledgr_facts_emit_ca(handler, accepted, next_row, 6L, 1L, function() NULL), 5L)
+  expect_length(blocks, 4L)
+})

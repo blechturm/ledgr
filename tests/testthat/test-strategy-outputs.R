@@ -642,3 +642,27 @@ test_that("a duplicate decision axis refuses before a helper target can take the
   expect_identical(paste(class(e), collapse = "/"), recorded$class)
   expect_identical(conditionMessage(e), recorded$message)
 })
+
+# LDG-3310: malformed containers refuse before any field access.
+test_that("atomic sizing evidence raises the strategy refusal rather than a field-access error", {
+  actual <- tryCatch(ledgr:::ledgr_validate_sizing_evidence(1, c(A = 0), "A", c(A = 0), c(A = 10)),
+    error = identity)
+  expect_s3_class(actual, "ledgr_invalid_strategy_result")
+  expect_identical(conditionMessage(actual), "Strategy sizing evidence has an invalid shape.")
+})
+
+# LDG-3310: the sizing fast path must defer classed columns to typed checks.
+test_that("sizing validation respects a classed quantity column's subset semantics", {
+  # Register the user column's method where the validator's S3 dispatch sees
+  # it, and remove this test-only method on error as well as success.
+  registerS3method("[", "sizing_subset_quantity", function(x, i, ...) NA_real_)
+  on.exit(rm("[.sizing_subset_quantity", envir = get(".__S3MethodsTable__.", baseenv())), add = TRUE)
+  evidence <- structure(list(instrument_id = "A",
+    requested_quantity = structure(0, class = "sizing_subset_quantity"), pre_floor_quantity = 0,
+    rounded_quantity = 0, price = NA_real_, position_before = 0, reason_code = "sizing_zero_target"),
+    class = "ledgr_sizing_evidence")
+  actual <- tryCatch(ledgr:::ledgr_validate_sizing_evidence(evidence, c(A = 0), "A", c(A = 0), c(A = 10)),
+    error = identity)
+  expect_s3_class(actual, "ledgr_invalid_strategy_result")
+  expect_identical(conditionMessage(actual), "Strategy sizing evidence contains an invalid typed value.")
+})
