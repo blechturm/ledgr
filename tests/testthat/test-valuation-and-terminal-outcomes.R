@@ -3,6 +3,56 @@
 # contracts.md#contract-availability-affordability (risk reasons)
 # References: hand cash/quantity/mark arithmetic and exact terminal labels.
 
+test_that("the marks producer retains carried frozen IDs and emits their resumption once", {
+  snapshot <- availability_snapshot(list(AAA = c(10, 12, 12)))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(),
+    opening = ledgr::ledgr_opening(cash = 100, positions = c(AAA = 2), cost_basis = c(AAA = 8)),
+    cost_model = ledgr::ledgr_cost_zero())
+  spec <- fold_input(exp)
+  substrate <- spec$history_substrate
+  reader <- ledgr:::ledgr_history_substrate_fold_reader(substrate, spec$pulses_posix)
+  marks <- ledgr:::ledgr_marks_run_state(substrate$bars, "AAA", substrate,
+    spec$availability_provider, reader, due = NULL, frozen = "AAA")
+  expect_identical(marks$frozen, "AAA")
+  pulse <- ledgr:::ledgr_marks_pulse(spec$availability_provider, marks$state, 1L,
+    spec$pulses_posix[[1L]], c(AAA = 2), "AAA")
+  resumed <- ledgr:::ledgr_marks_frozen(pulse, marks$frozen)
+  expect_identical(resumed$set, character())
+  expect_length(resumed$groups, 1L)
+  expect_identical(resumed$groups[[1L]]$reason_code, "valuation_freeze_exited")
+  expect_identical(resumed$groups[[1L]]$instrument_id, "AAA")
+  expect_identical(resumed$groups[[1L]]$quantity, 2)
+  expect_identical(resumed$groups[[1L]]$price, 10)
+  expect_length(ledgr:::ledgr_marks_frozen(pulse, resumed$set)$groups, 0L)
+})
+
+test_that("one refused member of a terminal group stops the whole group before any disposal", {
+  at <- as.POSIXct("2020-01-03 16:00:00", tz = "UTC")
+  lifetime <- ledgr::ledgr_facts_lifetime(data.frame(instrument_id = c("A", "B"),
+    effective_from = at, knowledge_time = at - 86400, assertion = "known_inactive",
+    terminal_event = c("bankrupt", "delisted")))
+  snapshot <- availability_snapshot(list(A = rep(10, 4), B = rep(20, 4)), families = list(lifetime))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(),
+    opening = ledgr::ledgr_opening(cash = 100, positions = c(A = 2, B = 3), cost_basis = c(A = 8, B = 15)),
+    cost_model = ledgr::ledgr_cost_zero(), corporate_action_policy = ledgr::ledgr_corporate_actions(
+      held_terminal_position = c(bankrupt = "write_off", delisted = "refuse", default = "last_permissible")))
+  bt <- ledgr::ledgr_run(exp)
+  on.exit(close(bt), add = TRUE)
+  completion <- ledgr::ledgr_run_completion(bt)
+  expect_identical(completion$completion_status, "INCOMPLETE")
+  expect_identical(completion$stop_reason, "terminal_settlement_unsupported")
+  ledger <- ledgr::ledgr_results(bt, "ledger")
+  expect_identical(ledger$event_type, c("CASHFLOW", "CASHFLOW"))
+  expect_identical(ledger$position_delta, c(2, 3))
+  expect_identical(ledger$cash_delta, c(0, 0))
+  equity <- ledgr::ledgr_results(bt, "equity")
+  expect_identical(equity$cash, c(100, 100))
+  expect_identical(equity$positions_value, c(80, 80))
+  expect_identical(equity$equity, c(180, 180))
+})
+
 test_that("stale marks freeze without transactions, resume on a fresh bar and never queue a one-shot exit", {
   snapshot <- availability_snapshot(list(AAA = c(10, NA, NA, NA, 12, 12), CLOCK = rep(1, 6)))
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)

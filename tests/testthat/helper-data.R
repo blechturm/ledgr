@@ -257,3 +257,28 @@ documentation_root <- function() {
   if (!length(found)) stop("The authored documentation source tree is unavailable.")
   found[[1L]]
 }
+
+# A feature-free, zero-cost fold input from an experiment's production substrate.
+# Callers own the snapshot and choose the executed pulse subset explicitly.
+fold_input <- function(exp, pulses = NULL) {
+  substrate <- ledgr:::ledgr_history_substrate_for_experiment(exp)
+  projection <- ledgr:::ledgr_projection_from_feature_matrix(list(), exp$universe, substrate$axis)
+  substrate <- ledgr:::ledgr_history_substrate_bind_features(substrate, projection)
+  provider <- ledgr:::ledgr_availability_provider_from_substrate(substrate,
+    ledgr:::ledgr_execution_provider_config(exp), substrate$snapshot_hash)
+  if (is.null(pulses)) pulses <- substrate$axis
+  positions <- stats::setNames(rep(0, length(exp$universe)), exp$universe)
+  positions[names(exp$opening$positions)] <- exp$opening$positions
+  ledgr:::ledgr_execution_spec(run_id = "fold-input", instrument_ids = exp$universe,
+    strategy_fn = exp$strategy, strategy_params = list(),
+    strategy_call_signature = ledgr:::ledgr_strategy_signature(exp$strategy),
+    pulses_posix = pulses, pulses_iso = format(pulses, "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"), max_pulses = Inf,
+    state = list(cash = exp$opening$cash, positions = positions,
+      lot_state = ledgr:::ledgr_lot_book_from_opening(exp$universe, exp$opening$positions, exp$opening$cost_basis)),
+    strategy_state = list(values = ledgr:::ledgr_strategy_state_defaults(exp$strategy_state, exp$universe),
+      axis = exp$universe), strategy_state_declaration = exp$strategy_state,
+    history_substrate = substrate, feature_defs = list(),
+    cost_resolver = ledgr:::ledgr_cost_resolver_from_model(ledgr::ledgr_cost_zero()),
+    event_seq_start = 1L, telemetry = new.env(parent = emptyenv()), availability_provider = provider,
+    execution_opportunities_posix = pulses[-1L])
+}

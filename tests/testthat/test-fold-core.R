@@ -10,6 +10,30 @@
 # (tight-cash run, affordability scan; PROVENANCE.md there), and literals and
 # hand arithmetic beside each assertion.
 
+test_that("a fold without pulses preserves its opening state axis and writes no completion", {
+  snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(A = c(10, 10), B = c(20, 20))),
+    db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) stop("no callback is due"),
+    opening = ledgr::ledgr_opening(cash = 100), asset_state = list(flag = FALSE),
+    cost_model = ledgr::ledgr_cost_zero())
+  spec <- fold_input(exp, as.POSIXct(character(), tz = "UTC"))
+  spec$strategy_state <- list(axis = c("B", "A"), values = list(flag = c(B = TRUE, A = FALSE)))
+  handler <- ledgr:::ledgr_output_handler(ledgr:::ledgr_output_sink_memory("empty"))
+  result <- ledgr:::ledgr_fold_envelope(spec, handler)
+  expect_identical(result$status, "DONE")
+  expect_identical(result$processed, 0L)
+  expect_identical(result$state$cash, 100)
+  expect_identical(result$state$positions, c(A = 0, B = 0))
+  expect_identical(result$strategy_state$flag, c(B = TRUE, A = FALSE))
+  expect_identical(result$next_event_seq, 1L)
+  expect_identical(result$equity_facts$n, 0L)
+  expect_identical(result$equity_facts$ts, numeric())
+  expect_identical(result$equity_facts$cash, numeric())
+  expect_null(handler$diagnostics())
+  expect_null(handler$completion())
+})
+
 # Compares a result table with a frozen one, column by column: numbers and
 # instants exactly as numbers, everything else as text.
 expect_frozen_table <- function(got, frozen, label) {

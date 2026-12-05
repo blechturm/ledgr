@@ -388,3 +388,27 @@ test_that("transfer errors and interrupts roll back the attempt and a retry post
     close(bt)
   }
 })
+test_that("a dividend excludes shares bought at the entitlement session open", {
+  axis <- as.POSIXct("2020-01-01 16:00:00", tz = "UTC") + 86400 * 0:3
+  actions <- ledgr::ledgr_facts_equity_corporate_actions(data.frame(fact_id = "dividend",
+    subtype = "ordinary_cash_dividend", parent_instrument_id = "AAA", entitlement_time = axis[[3L]],
+    effective_time = axis[[4L]], knowledge_time = axis[[1L]] - 3600, complete = TRUE,
+    provenance_tier = "snapshot_bound", gross_cash_per_parent_unit = 3, gross_cash_validated = TRUE))
+  snapshot <- availability_snapshot(list(AAA = rep(10, 4)), families = list(actions))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
+    c(AAA = if (ctx$ts_utc >= "2020-01-02") 5 else 2)
+  }, opening = ledgr::ledgr_opening(cash = 100, positions = c(AAA = 2), cost_basis = c(AAA = 10)),
+    cost_model = ledgr::ledgr_cost_zero())
+  bt <- ledgr::ledgr_run(exp)
+  on.exit(close(bt), add = TRUE)
+  ledger <- ledgr::ledgr_results(bt, "ledger")
+  cash <- ledger[ledger$source %in% "corporate_action_cash", ]
+  expect_identical(cash$entitled_quantity, 2)
+  expect_identical(cash$cash_delta, 6)
+  # effective_close posts at the entitlement close (corporate-action-cash).
+  expect_identical(cash$ts_utc, axis[[3L]])
+  expect_identical(ledgr::ledgr_results(bt, "fills")$qty, 3)
+  expect_identical(ledgr::ledgr_results(bt, "equity")$cash, c(100, 100, 76, 76))
+  expect_identical(ledgr::ledgr_results(bt, "equity")$equity, c(120, 120, 126, 126))
+})
