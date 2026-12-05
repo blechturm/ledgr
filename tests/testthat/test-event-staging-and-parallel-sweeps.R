@@ -112,7 +112,10 @@ test_that("a memory sink refuses captured rows beyond its entry-relative room", 
   entry <- fixture_table("risk", "retaining-entry.csv", integer = "events", time = "ts_utc")
   recorded <- fixture_table("risk", "retaining-refusal.csv")
   prefix <- data.frame(event_seq = entry$events, ts_utc = entry$ts_utc)
-  handler <- list(events = function() prefix, init_buffers = function(...) NULL, append_event_rows = function(...) NULL)
+  # An opaque handler: its methods' own environment holds no state, so the
+  # room must come from events() and the loop's limit, never a closure.
+  handler <- local(list(events = function() prefix, init_buffers = function(...) NULL,
+                        append_event_rows = function(...) NULL))
   execution <- list(run_id = "room", pulses_posix = prefix$ts_utc + 86400 * 0:2, event_seq_start = 2L,
     availability_provider = list(identity = function() list(declared_families = "lifetime")))
   # One entry event and three pulses on one instrument leave room for three rows.

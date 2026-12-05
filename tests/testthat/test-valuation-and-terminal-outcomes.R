@@ -370,3 +370,51 @@ test_that("permissible stale closes feed risk reductions without becoming observ
   expect_true(nrow(missing) > 0L)
   expect_true(all(is.na(missing$price)))
 })
+
+test_that("a pulse records a newly frozen holding before a holding that leaves the frozen set", {
+  # One stale session is permitted. AAA freezes on day 3 and resumes on day 4,
+  # when BBB freezes; BBB resumes on day 5. The pin recorded the same order
+  # (s3_mixed_transition: I009 frozen before I008 exited on one pulse).
+  snapshot <- availability_snapshot(list(AAA = c(10, NA, NA, 12, 12), BBB = c(20, 20, NA, NA, 20), CLOCK = rep(1, 5)))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(),
+    opening = ledgr::ledgr_opening(cash = 100, positions = c(AAA = 2, BBB = 1), cost_basis = c(AAA = 10, BBB = 20)),
+    valuation_policy = ledgr::ledgr_valuation_stale(1), cost_model = ledgr::ledgr_cost_zero())
+  bt <- ledgr::ledgr_run(exp)
+  on.exit(close(bt), add = TRUE)
+  d <- ledgr::ledgr_results(bt, "diagnostics")
+  d <- d[order(d$diagnostic_seq), ]
+  moved <- d[d$stage == "valuation" & d$reason_code %in% c("valuation_frozen", "valuation_freeze_exited"), ]
+  expect_identical(format(moved$ts_utc, "%Y-%m-%d", tz = "UTC"), c("2020-01-03", "2020-01-04", "2020-01-04", "2020-01-05"))
+  expect_identical(moved$instrument_id, c("AAA", "BBB", "AAA", "BBB"))
+  expect_identical(moved$reason_code, c("valuation_frozen", "valuation_frozen", "valuation_freeze_exited", "valuation_freeze_exited"))
+  # Frozen at the last closes 10 and 20; resumed at the fresh closes 12 and 20.
+  expect_identical(moved$price, c(10, 20, 12, 20))
+})
+
+test_that("every stale-mark pass-through row of a long stale stretch is published", {
+  # Ten holdings without a bar on days 2 to 8: seven pulses of ten risk rows,
+  # 70 rows, more than the mark record's first allocation.
+  ids <- sprintf("S%02d", 1:10)
+  prices <- c(stats::setNames(rep(list(c(10, rep(NA, 7))), 10L), ids), list(CLOCK = rep(1, 8)))
+  snapshot <- availability_snapshot(prices)
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(),
+    opening = ledgr::ledgr_opening(cash = 100, positions = stats::setNames(rep(1, 10), ids),
+                                   cost_basis = stats::setNames(rep(10, 10), ids)),
+    risk_chain = ledgr::ledgr_risk_max_weight(1), valuation_policy = ledgr::ledgr_valuation_stale(7),
+    cost_model = ledgr::ledgr_cost_zero())
+  bt <- ledgr::ledgr_run(exp)
+  on.exit(close(bt), add = TRUE)
+  d <- ledgr::ledgr_results(bt, "diagnostics")
+  d <- d[order(d$diagnostic_seq), ]
+  risk <- d[d$stage == "risk", ]
+  expect_identical(risk$reason_code, rep("stale_mark_pass_through", 70L))
+  expect_identical(risk$instrument_id, rep(ids, 7L))
+  expect_identical(format(risk$ts_utc, "%Y-%m-%d", tz = "UTC"), rep(sprintf("2020-01-%02d", 2:8), each = 10L))
+  expect_identical(risk$mark_age, rep(1:7, each = 10L))
+  expect_identical(risk$mark_source, rep("stale_close", 70L))
+  expect_identical(risk$target_after_risk, rep(1, 70L))
+  # Cash 100 and ten shares carried at 10.
+  expect_identical(ledgr::ledgr_results(bt, "equity")$equity, rep(200, 8L))
+})
