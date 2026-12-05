@@ -20,7 +20,8 @@ test_that("a fold without pulses preserves its opening state axis and writes no 
   spec <- fold_input(exp, as.POSIXct(character(), tz = "UTC"))
   spec$strategy_state <- list(axis = c("B", "A"), values = list(flag = c(B = TRUE, A = FALSE)))
   handler <- ledgr:::ledgr_output_handler(ledgr:::ledgr_output_sink_memory("empty"))
-  result <- ledgr:::ledgr_fold_envelope(spec, handler)
+  # A fold with no pulses completes; it does not enter the publication path.
+  expect_no_error(result <- ledgr:::ledgr_fold_envelope(spec, handler))
   expect_identical(result$status, "DONE")
   expect_identical(result$processed, 0L)
   expect_identical(result$state$cash, 100)
