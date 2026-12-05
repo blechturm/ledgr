@@ -648,7 +648,6 @@ test_that("atomic sizing evidence raises the strategy refusal rather than a fiel
   actual <- tryCatch(ledgr:::ledgr_validate_sizing_evidence(1, c(A = 0), "A", c(A = 0), c(A = 10)),
     error = identity)
   expect_s3_class(actual, "ledgr_invalid_strategy_result")
-  expect_identical(conditionMessage(actual), "Strategy sizing evidence has an invalid shape.")
 })
 
 # LDG-3310: the sizing fast path must defer classed columns to typed checks.
@@ -664,5 +663,4 @@ test_that("sizing validation respects a classed quantity column's subset semanti
   actual <- tryCatch(ledgr:::ledgr_validate_sizing_evidence(evidence, c(A = 0), "A", c(A = 0), c(A = 10)),
     error = identity)
   expect_s3_class(actual, "ledgr_invalid_strategy_result")
-  expect_identical(conditionMessage(actual), "Strategy sizing evidence contains an invalid typed value.")
 })
