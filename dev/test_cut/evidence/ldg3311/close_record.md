@@ -20,10 +20,13 @@ close review (ws56_close_review_round1.md, finding 2):
 | Fixture bytes (blob bytes, provenance notes and R fixtures included) | 1,157,576 | 613,577 |
 | Executed expectations, whole suite, debug off | 20,544 | 7,965 |
 
-The old expectation count is Cut 29's close record (LDG-3298 evidence; the
-WS52 close review recounted 20,545 on its run). The new count is the per-test
-timing run of 2026-12-05 (dev/test_cut/evidence/ldg3311/timing/summary.txt) and
-the WS56 close review's run (613 tests, 7,965 expectations, 4 disposition skips).
+The old expectation count is Cut 29's final close record
+(dev/test_cut/evidence/ldg3299/README.md, Budgets; 20,544 expectations).
+The WS52 close review, finding 2, corrected the earlier recorded 20,545
+to 20,544 using the final debug-off censuses at d9dab692. The new count
+is the per-test timing run of 2026-12-05
+(dev/test_cut/evidence/ldg3311/timing/summary.txt) and the WS56 close
+review's run at 2d621b40 (613 tests, 7,965 expectations, 4 disposition skips).
 
 Beyond the test files, the old suite had 12,549 lines of claims registry,
 heavy-protocol, gate and index files, an 875-line control plane and 2,940 lines
@@ -35,14 +38,14 @@ tools/check-coverage.R; 227 lines). All of the old is deleted.
 
 Whole suite, quiet Windows host, R 4.6.1, installed frozen product
 (dev/test_cut/evidence/ldg3311/timing/): debug off 901 s wall, debug on 915 s.
-Median test 1.03 s; the slowest 20 tests take 20.8 % of the time. Hosted CI job
-times are recorded in LDG-3311's evidence with the CI runs.
+Median test 1.03 s; the slowest 20 tests take 20.8 % of the time. Hosted CI job times are being recorded separately under LDG-3311.
 
 ## Coverage
 
-tools/check-coverage.R, local run of 2026-12-05 on the cov-fix branch
-(df7934b0, the suite before the campaign-miss tests): 82.70 % total. The 15
-least covered files:
+tools/check-coverage.R, local cov-fix run of 2026-12-04, recorded by
+df7934b0 (the suite before the campaign-miss tests): 82.70 % total.
+Source: C:/Users/maxth/ledgr-wt/cut30-ldg3306/coverage.html and the
+LDG-3311 coverage-tool-fix evidence. The 15 least covered files:
 
 | File | Coverage |
 |---|---:|
@@ -62,5 +65,5 @@ least covered files:
 | R/sweep-persistence-schema.R | 70.3 % |
 | R/param-grid.R | 70.5 % |
 
-The hosted coverage of the final commit is recorded with the full-tier CI run in
-LDG-3311's evidence.
+Final hosted coverage is being recorded separately with LDG-3311's
+full-tier CI results; this record reports the local coverage run above.
