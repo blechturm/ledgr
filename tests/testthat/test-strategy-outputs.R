@@ -615,3 +615,30 @@ test_that("an instrument excluded from a history read still receives its target 
   expect_identical(fills$instrument_id, "AAA")
   expect_identical(fills$qty, 1)
 })
+
+# The fold checks each target with its run-constant axis predicate and axis
+# names (fold_check below). The pin recorded these values and the refusal
+# (fixtures/strategy-outputs/boundary-cases.csv R3 helper_empty_axis;
+# fixtures/context/duplicate-axis-refusal.csv).
+test_that("the fold's target check unwraps a helper target to its bare axis vector and keeps an empty one's origin", {
+  fold_check <- function(targets, axis) {
+    ledgr:::ledgr_validate_strategy_targets(targets, axis, allow_empty = TRUE,
+                                            axis_ok = ledgr:::ledgr_targets_axis_ok(axis), axis_attr = list(names = axis))
+  }
+  axis <- c("CCC", "AAA", "BBB")
+  helper <- ledgr::ledgr_target(c(CCC = 1, AAA = 2, BBB = 3), universe = axis, origin = "review")
+  expect_identical(fold_check(helper, axis), c(CCC = 1, AAA = 2, BBB = 3))
+  empty <- ledgr::ledgr_target(numeric(), universe = character(), origin = "review")
+  expect_identical(fold_check(empty, character()), structure(numeric(), names = character(), origin = "review"))
+})
+
+test_that("a duplicate decision axis refuses before a helper target can take the fold's fast check", {
+  recorded <- fixture_table("context", "duplicate-axis-refusal.csv")
+  axis <- c("A", "A")
+  target <- structure(c(A = 1, A = 2), class = c("ledgr_target", "numeric"))
+  e <- tryCatch(ledgr:::ledgr_validate_strategy_targets(target, axis, allow_empty = TRUE,
+                                                        axis_ok = ledgr:::ledgr_targets_axis_ok(axis),
+                                                        axis_attr = list(names = axis)), error = identity)
+  expect_identical(paste(class(e), collapse = "/"), recorded$class)
+  expect_identical(conditionMessage(e), recorded$message)
+})

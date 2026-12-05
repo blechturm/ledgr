@@ -388,6 +388,7 @@ test_that("transfer errors and interrupts roll back the attempt and a retry post
     close(bt)
   }
 })
+
 test_that("a dividend excludes shares bought at the entitlement session open", {
   axis <- as.POSIXct("2020-01-01 16:00:00", tz = "UTC") + 86400 * 0:3
   actions <- ledgr::ledgr_facts_equity_corporate_actions(data.frame(fact_id = "dividend",
@@ -411,4 +412,39 @@ test_that("a dividend excludes shares bought at the entitlement session open", {
   expect_identical(ledgr::ledgr_results(bt, "fills")$qty, 3)
   expect_identical(ledgr::ledgr_results(bt, "equity")$cash, c(100, 100, 76, 76))
   expect_identical(ledgr::ledgr_results(bt, "equity")$equity, c(120, 120, 126, 126))
+})
+
+test_that("decisions after a fill and a cash acquisition record the holding each change left", {
+  # AAA opens with 2, buys 1 at the day-3 open and is acquired at the day-3
+  # close; the strategy then holds. As in the pin's s4_acq_fills, the default
+  # policy disposes the holding at its permissible mark, 10.
+  at <- as.POSIXct("2020-01-03 16:00:00", tz = "UTC")
+  acquisition <- ledgr::ledgr_facts_equity_corporate_actions(data.frame(fact_id = "buyout", subtype = "cash_acquisition",
+    parent_instrument_id = "AAA", entitlement_time = at, effective_time = at,
+    knowledge_time = as.POSIXct("2019-12-31", tz = "UTC"), complete = TRUE, provenance_tier = "snapshot_bound",
+    gross_cash_per_parent_unit = 12, gross_cash_validated = TRUE, recipient_instrument_id = NA_character_,
+    recipient_quantity_per_parent_unit = NA_real_, recipient_identity_validated = FALSE,
+    recipient_quantity_validated = FALSE, source = "test"))
+  snapshot <- availability_snapshot(list(AAA = rep(10, 5), BBB = rep(20, 5)), families = list(acquisition))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
+    target <- ctx$hold()
+    if (ctx$ts_utc == "2020-01-02T16:00:00Z") target[["AAA"]] <- 3
+    target
+  }, opening = ledgr::ledgr_opening(cash = 100, positions = c(AAA = 2), cost_basis = c(AAA = 10)),
+    cost_model = ledgr::ledgr_cost_zero())
+  bt <- ledgr::ledgr_run(exp)
+  on.exit(close(bt), add = TRUE)
+  d <- ledgr::ledgr_results(bt, "diagnostics")
+  decided <- d[d$stage == "decision" & d$instrument_id == "AAA", ]
+  decided <- decided[order(decided$diagnostic_seq), ]
+  expect_identical(format(decided$ts_utc, "%Y-%m-%d", tz = "UTC"), sprintf("2020-01-%02d", 1:5))
+  for (field in c("quantity", "position_before", "position_after")) {
+    expect_identical(decided[[field]], c(2, 2, 0, 0, 0), label = field)
+  }
+  disposed <- ledgr::ledgr_results(bt, "ledger")
+  disposed <- disposed[disposed$event_type == "DISPOSITION", ]
+  expect_identical(c(disposed$position_delta, disposed$price, disposed$cash_delta), c(-3, 10, 30))
+  # Cash 100 - 10 + 3 * 10 = 120 after the acquisition.
+  expect_identical(ledgr::ledgr_results(bt, "equity")$equity, rep(120, 5L))
 })
