@@ -1,0 +1,128 @@
+"fault","debug","bound","outcome","note","detections","wrong_signal","unrelated","reached_blocks","blocks","registry","kind","signal","weak_only"
+"control_simple_unrelated_error",0,65536,"detected","ok",13,18,0,31,510,"fifo_parity.R","control","",TRUE
+"control_unreached",0,65536,"unreached","ok",0,0,0,0,510,"loop_parity.R","control","",FALSE
+"control_unrelated",0,65536,"detected","ok",23,96,0,120,510,"loop_parity.R","control","",TRUE
+"control_wrong_store_path",0,65536,"missed","ok",0,0,0,120,510,"item 6 (i6_registered_faults.R)","control","",FALSE
+"affected_contribution_dropped",0,65536,"missed","ok",0,0,0,21,510,"loop_parity.R","product","",FALSE
+"afford_axis_order",0,65536,"detected","ok",2,0,0,30,510,"cut18_witness.R","product","",FALSE
+"afford_generators_last",0,65536,"detected","ok",6,0,0,30,510,"cut18_witness.R","product","",FALSE
+"batch_fault",0,8,"detected","ok",190,14,0,205,510,"item 6 (i6_registered_faults.R)","product","lean witness: batch fault",FALSE
+"blocked_group_partial_disposal",0,65536,"missed","ok",0,0,0,10,510,"loop_parity.R","product",".",FALSE
+"capacity_check_dropped",0,65536,"detected","ok",1,0,0,26,510,"loop_parity.R","product",".",FALSE
+"capacity_late",0,1,"missed","ok",0,0,0,213,510,"loop_parity.R","product","",FALSE
+"capacity_late",0,65536,"missed","ok",0,0,0,213,510,"loop_parity.R","product","",FALSE
+"capture_lost_at_growth",0,65536,"detected","ok",1,0,0,1,510,"loop_parity.R","product",".",FALSE
+"capture_validation_deferred",1,65536,"detected","ok",1,0,0,20,510,"loop_parity.R","product",".",FALSE
+"captured_row_dropped",0,65536,"detected","ok",14,0,0,19,510,"loop_parity.R","product","",FALSE
+"captured_row_duplicated",1,1,"detected","ok",19,0,0,208,510,"loop_parity.R","product","strictly increasing",FALSE
+"clean_rule_ignores_marks",0,65536,"detected","ok",5,0,0,59,510,"loop_parity.R","product",".",FALSE
+"commit_late",0,65536,"missed","ok",0,0,0,213,510,"loop_parity.R","product","",FALSE
+"compiled_dispatch_skipped",0,65536,"detected","ok",1,0,0,5,510,"loop_parity.R","product","",FALSE
+"compiled_event_kinds_skipped",0,65536,"detected","ok",1,0,0,1,510,"loop_parity.R","product","",FALSE
+"context_lost_at_growth",0,65536,"detected","ok",17,0,0,19,510,"loop_parity.R","product",".",FALSE
+"corporate_rows_after_fills",1,65536,"detected","ok",3,0,0,118,510,"loop_parity.R","product","strictly increasing",FALSE
+"cost_columns_short",1,65536,"detected","ok",119,14,0,134,510,"loop_parity.R","product","The cost resolver must return one price and one fee per fill",FALSE
+"cost_fees_presummed",0,65536,"detected","ok",1,0,0,134,510,"cut18_witness.R","product","",FALSE
+"cost_notional_reassociated",0,65536,"detected","ok",1,0,0,7,510,"cut18_witness.R","product","",FALSE
+"cost_rounding_skipped",0,65536,"detected","ok",6,0,0,134,510,"cut18_witness.R","product","",FALSE
+"decision_on_run_axis",0,65536,"detected","ok",1,0,0,87,510,"loop_parity.R","product",".",FALSE
+"decision_order_run_axis",0,65536,"detected","ok",2,0,0,191,510,"loop_parity.R","product","decision-order evidence is corrupt",FALSE
+"disposition_skipped",0,65536,"detected","ok",4,0,0,91,510,"loop_parity.R","product",".",FALSE
+"drop_hold",0,8,"detected","ok",166,1,0,191,510,"loop_parity.R","product","Diagnostic codec coverage is corrupt",FALSE
+"early_wrap",0,65536,"missed","ok",0,0,0,266,510,"loop_parity.R","product","cleanup failure|Strategy error",FALSE
+"empty_domain_row_dropped",0,65536,"detected","ok",1,0,0,215,510,"loop_parity.R","product",".",FALSE
+"entitlement_bound_after_fills",0,65536,"missed","ok",0,0,0,215,510,"loop_parity.R","product",".",FALSE
+"execution_view_fixed",0,65536,"detected","ok",3,0,0,127,510,"loop_parity.R","product",".",FALSE
+"expand_extra",0,1,"missed","ok",0,0,0,208,510,"item 6 (i6_registered_faults.R)","product","",FALSE
+"expand_whole",0,1,"missed","ok",0,0,0,208,510,"item 6 (i6_registered_faults.R)","product","",FALSE
+"fault_before_append",0,8,"detected","ok",190,14,0,205,510,"item 6 (i6_registered_faults.R)","product","lean witness: early batch fault",FALSE
+"feat_alias_swapped",0,65536,"detected","ok",7,0,0,272,510,"loop_parity.R","product","",FALSE
+"feat_value_perturbed",0,65536,"detected","ok",24,0,0,32,510,"loop_parity.R","product","Lean context field .* differs from the pin's",FALSE
+"fill_price_ulp",0,8,"detected","ok",69,9,0,208,510,"loop_parity.R;plan_parity.R","product","FILL cash and position deltas do not reconcile",FALSE
+"fill_price_ulp",0,65536,"detected","ok",69,9,0,208,510,"loop_parity.R;plan_parity.R","product","FILL cash and position deltas do not reconcile",FALSE
+"fill_seq_contiguous",0,65536,"detected","ok",3,0,0,120,510,"loop_parity.R","product",".",FALSE
+"frozen_opening_ignored",0,65536,"missed","ok",0,0,0,272,510,"loop_parity.R","product","",FALSE
+"frozen_restriction_dropped",0,65536,"detected","ok",2,0,0,91,510,"loop_parity.R","product",".",FALSE
+"handler_state_via_init",0,65536,"missed","ok",0,0,0,271,510,"loop_parity.R","product",".",FALSE
+"hold_in_loop",0,8,"missed","ok",0,0,0,211,510,"item 6 (i6_registered_faults.R)","product","",FALSE
+"hold_position",0,8,"detected","ok",6,0,0,191,510,"loop_parity.R","product","",FALSE
+"implicit_row_old_rule",0,65536,"detected","ok",2,0,0,215,510,"loop_parity.R","product","Diagnostic codec coverage is corrupt",FALSE
+"kahan_step_on_openings",0,65536,"detected","ok",1,0,0,188,510,"fifo_parity.R","product","",FALSE
+"last_row_refusal",0,65536,"detected","ok",1,0,0,9,510,"fifo_parity.R","product","",FALSE
+"leg_error_replaced",0,65536,"detected","ok",10,19,0,31,510,"O8 (sites_o8.csv)","product","",FALSE
+"leg_rollback_skipped",0,65536,"detected","ok",2,0,0,207,510,"O8 (sites_o8.csv)","product","",FALSE
+"lifetime_after_blocked_scheduled",0,65536,"detected","ok",1,0,0,5,510,"loop_parity.R","product",".",FALSE
+"lifetime_capture_population_dropped",0,65536,"missed","ok",0,0,0,271,510,"loop_parity.R","product",".",FALSE
+"live_positions",0,65536,"detected","ok",5,4,0,266,510,"loop_parity.R","product","",FALSE
+"lost_parent",0,65536,"detected","ok",2,0,0,15,510,"loop_parity.R","product","Strategy error at",FALSE
+"mark_metadata",0,65536,"detected","ok",2,0,0,58,510,"loop_parity.R","product",".",FALSE
+"marks_from_close",0,65536,"detected","ok",20,0,0,88,510,"loop_parity.R","product",".",FALSE
+"merged_repeated_openings",0,65536,"detected","ok",3,0,0,143,510,"fifo_parity.R","product","",FALSE
+"moves_lost_at_growth",0,65536,"detected","ok",2,0,0,2,510,"loop_parity.R","product",".",FALSE
+"no_dust_snap",0,65536,"detected","ok",2,0,0,55,510,"fifo_parity.R","product","",FALSE
+"nonfill_block_unsplit",0,1,"missed","ok",0,0,0,19,510,"item 6 (i6_registered_faults.R)","product","",FALSE
+"nonfill_position_history_ignored",0,1,"missed","ok",0,0,0,22,510,"loop_parity.R","product",".",FALSE
+"nonfill_position_history_ignored",0,65536,"missed","ok",0,0,0,22,510,"loop_parity.R","product",".",FALSE
+"ordered_total_by_sum",0,65536,"detected","ok",1,0,0,188,510,"fifo_parity.R","product","",TRUE
+"outside_context_actionable",0,65536,"detected","ok",2,0,0,127,510,"loop_parity.R","product",".",FALSE
+"ovf_check_too_early",0,65536,"detected","ok",3,0,0,124,510,"loop_parity.R","product","finite cash_delta and position_delta",FALSE
+"ovf_delta_check_omitted",0,65536,"detected","ok",3,0,0,124,510,"loop_parity.R","product","canonical_json[(][)] does not allow non-finite|Invalid fill input for lot accounting",FALSE
+"ovf_earlier_rows_skipped",0,65536,"detected","ok",1,0,0,4,510,"loop_parity.R","product","Invalid fill input for lot accounting",TRUE
+"patch_container",0,65536,"missed","ok",0,0,0,8,510,"loop_parity.R","product","",FALSE
+"post_cash_not_installed",0,65536,"detected","ok",3,0,0,14,510,"loop_parity.R","product","Lean corporate-action settlement was not installed",FALSE
+"post_omitted",0,65536,"detected","ok",8,1,0,14,510,"loop_parity.R","product","Lean corporate-action settlement ran 0 post calls",FALSE
+"raw_notice_with_evidence",0,65536,"detected","ok",4,0,0,11,510,"loop_parity.R","product","Current transaction is aborted",FALSE
+"reasons_not_defaulted",0,65536,"detected","ok",1,0,0,40,510,"loop_parity.R","product","",FALSE
+"record_lost_at_growth",0,65536,"unreached","ok",0,0,0,0,510,"loop_parity.R","product",".",FALSE
+"resolved_fees_ignored",0,65536,"detected","ok",9,1,0,133,510,"loop_parity.R","product","",FALSE
+"resolved_price_ignored",0,65536,"detected","ok",4,0,0,133,510,"loop_parity.R","product","",FALSE
+"retains_via_append_closure",0,65536,"missed","ok",0,0,0,271,510,"loop_parity.R","product",".",FALSE
+"reused_lookup",0,65536,"detected","ok",69,0,0,266,510,"loop_parity.R","product",".",FALSE
+"risk_cap_order",0,65536,"detected","ok",1,0,0,12,510,"cut18_witness.R","product","",FALSE
+"risk_not_applied",0,65536,"detected","ok",9,1,0,15,510,"loop_parity.R","product","Lean risk plan differs from the pin's",FALSE
+"risk_price_refusal_skipped",0,65536,"detected","ok",1,0,0,12,510,"cut18_witness.R","product","",FALSE
+"risk_short_check_skipped",0,65536,"detected","ok",4,0,0,219,510,"cut18_witness.R","product","",FALSE
+"risk_steps_reversed",0,65536,"missed","ok",0,1,0,15,510,"cut18_witness.R","product","",FALSE
+"room_without_entry",0,65536,"detected","ok",2,0,0,271,510,"loop_parity.R","product",".",FALSE
+"simple_admits_over",0,65536,"detected","ok",5,0,0,138,510,"fifo_parity.R","product","",FALSE
+"simple_close_sign",0,65536,"detected","ok",10,0,0,31,510,"fifo_parity.R","product","",FALSE
+"sizing_classed_column_taken",0,65536,"missed","ok",0,1,0,12,510,"cut18_witness.R","product","",FALSE
+"sizing_field_before_shape",0,65536,"missed","ok",0,1,0,12,510,"cut18_witness.R","product","",FALSE
+"sizing_intent_dropped",0,65536,"detected","ok",2,0,0,11,510,"loop_parity.R","product","",FALSE
+"sizing_requested_unchecked",0,65536,"detected","ok",1,0,0,12,510,"cut18_witness.R","product","",FALSE
+"sizing_rows_after_decisions",0,65536,"detected","ok",8,3,0,11,510,"loop_parity.R","product","Current transaction is aborted",FALSE
+"sizing_skip_recorded",1,65536,"detected","ok",145,19,0,217,510,"loop_parity.R","product","Lean sizing skipped an instrument",FALSE
+"sizing_stale_not_detected",0,65536,"detected","ok",2,0,0,12,510,"cut18_witness.R","product","",FALSE
+"sizing_unavailable_on_plain_path",0,65536,"detected","ok",1,0,0,12,510,"cut18_witness.R","product","",FALSE
+"skip_calls_strategy",0,65536,"detected","ok",1,0,0,267,510,"loop_parity.R","product",".",FALSE
+"skip_evidence_dropped",0,65536,"detected","ok",1,0,0,2,510,"loop_parity.R","product",".",FALSE
+"stale_risk_rows_dropped",0,65536,"detected","ok",1,0,0,18,510,"loop_parity.R","product",".",FALSE
+"state_broadcast_accepted",0,65536,"detected","ok",1,0,0,13,510,"cut18_witness.R","product","",FALSE
+"state_nan_accepted",0,65536,"detected","ok",1,0,0,13,510,"cut18_witness.R","product","",FALSE
+"state_not_aligned",0,65536,"detected","ok",1,0,0,88,510,"loop_parity.R","product",".",FALSE
+"state_reset_skipped",0,65536,"missed","ok",0,1,0,10,510,"cut18_witness.R","product","",FALSE
+"state_view_fast",1,65536,"missed","ok",0,0,0,270,510,"loop_parity.R","product",".",FALSE
+"stop_affected_unspecified",0,65536,"missed","ok",0,0,0,21,510,"loop_parity.R","product","",FALSE
+"store_append",0,8,"missed","ok",0,0,0,120,510,"item 6 (i6_registered_faults.R)","product","",FALSE
+"store_bind",0,8,"missed","ok",0,0,0,120,510,"item 6 (i6_registered_faults.R)","product","",FALSE
+"store_execute",0,65536,"missed","ok",0,0,0,120,510,"item 6 (i6_registered_faults.R)","product","",FALSE
+"store_execute",0,8,"missed","ok",0,0,0,120,510,"item 6 (i6_registered_faults.R)","product","",FALSE
+"store_query",0,8,"missed","ok",0,0,0,120,510,"item 6 (i6_registered_faults.R)","product","",FALSE
+"swapped_fee_split",0,65536,"detected","ok",7,0,0,95,510,"fifo_parity.R","product","",FALSE
+"targets_axis_check_skipped",0,65536,"missed","ok",0,0,0,223,510,"cut18_witness.R","product","",FALSE
+"targets_empty_helper_taken",0,65536,"missed","ok",0,0,0,14,510,"cut18_witness.R","product","",FALSE
+"targets_helper_attributes_kept",0,65536,"missed","ok",0,0,0,13,510,"cut18_witness.R","product","",FALSE
+"targets_helper_reorder_accepted",0,65536,"detected","ok",1,0,0,13,510,"cut18_witness.R","product","",FALSE
+"targets_wrong_refusal",1,65536,"detected","ok",198,18,0,218,510,"loop_parity.R","product","wrong target refusal",FALSE
+"terminal_stop_counts_pulse",0,65536,"missed","ok",0,0,0,21,510,"loop_parity.R","product","",FALSE
+"transition_groups_interleaved",0,65536,"missed","ok",0,0,0,88,510,"loop_parity.R","product","",FALSE
+"valuation_stop_counts_pulse",0,65536,"missed","ok",0,0,0,21,510,"loop_parity.R","product","",FALSE
+"worker_capacity_lowered",0,65536,"detected","ok",45,1,0,270,510,"loop_parity.R","product","exceeded the run's maximum event capacity",FALSE
+"write_in_loop",0,65536,"detected","ok",4,101,0,120,510,"item 6 (i6_registered_faults.R)","product","event_seq values must be integral and strictly increasing",TRUE
+"write_in_loop",0,8,"detected","ok",4,101,0,120,510,"item 6 (i6_registered_faults.R)","product","event_seq values must be integral and strictly increasing",TRUE
+"wrong_origin",0,65536,"detected","ok",2,0,0,92,510,"loop_parity.R","product",".",FALSE
+"zero_pulse_align",0,65536,"missed","ok",0,0,0,270,510,"loop_parity.R","product","",FALSE
+"zero_pulse_completion",0,65536,"missed","ok",0,0,0,208,510,"loop_parity.R","product","",FALSE
+"zv_metrics_not_withheld",0,65536,"detected","ok",2,1,0,34,510,"O8 (sites_o8.csv)","product","",FALSE
+"zv_valued_prefix_reported",0,65536,"detected","ok",10,178,0,208,510,"O8 (sites_o8.csv)","product","",FALSE
+"reason_levels_swapped",0,65536,"detected","ok",9,0,0,0,510,"plan_parity.R","product (value binding)","",FALSE

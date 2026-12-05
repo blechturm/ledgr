@@ -1,0 +1,14 @@
+clean runs:
+             run blocks failing
+     clean_d0_b1    596       0
+ clean_d0_b65536    596       0
+     clean_d0_b8    596       0
+ clean_d1_b65536    596       0
+
+fault outcomes:
+         
+          detected missed unreached
+  control        0      1         1
+  product        4     33         1
+
+5 detecting blocks (0 error-sensitive); 3 faults detected by exactly one distinct block; weak_only: 

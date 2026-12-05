@@ -1,0 +1,24 @@
+"file","title","fault","n_faults","error_sensitive"
+"test-valuation-and-terminal-outcomes.R","a current-only refusing horizon stops at the first missing close with its valued prefix","valuation_stop_counts_pulse",1,FALSE
+"test-context-planes-and-strategy-state.R","a declared state view is a list and retains its typed values after later updates","state_view_fast",1,FALSE
+"test-persistence-fold-evidence.R","a dividend excludes shares bought at the entitlement session open","entitlement_bound_after_fills",1,FALSE
+"test-strategy-outputs.R","a duplicate decision axis refuses before a helper target can take the fold's fast check","targets_axis_check_skipped",1,FALSE
+"test-fold-core.R","a fold without pulses preserves its opening state axis and writes no completion","zero_pulse_align",1,FALSE
+"test-event-staging-and-parallel-sweeps.R","a memory sink refuses captured rows beyond its entry-relative room","handler_state_via_init;retains_via_append_closure",2,FALSE
+"test-valuation-and-terminal-outcomes.R","a pulse records a newly frozen holding before a holding that leaves the frozen set","transition_groups_interleaved",1,FALSE
+"test-valuation-and-terminal-outcomes.R","an unlabeled terminal reached during a freeze stops without disposing the holding","terminal_stop_counts_pulse;valuation_stop_counts_pulse",2,FALSE
+"test-strategy-outputs.R","atomic sizing evidence raises the strategy refusal rather than a field-access error","sizing_field_before_shape",1,FALSE
+"test-corporate-actions-and-valuation.R","cash refusal stops at the effective pulse without posting the dividend","valuation_stop_counts_pulse",1,FALSE
+"test-event-staging-and-parallel-sweeps.R","corporate-action publication emits bounded ordered prefixes and resumes at the next row","nonfill_block_unsplit",1,FALSE
+"test-persistence-fold-evidence.R","decisions after a fill and a cash acquisition record the holding each change left","nonfill_position_history_ignored",1,FALSE
+"test-valuation-and-terminal-outcomes.R","every stale-mark pass-through row of a long stale stretch is published","record_lost_at_growth",1,FALSE
+"test-corporate-actions-and-valuation.R","held refused facts count as unsupported while unheld facts only count as sealed refusals","valuation_stop_counts_pulse",1,FALSE
+"test-target-risk-transformation.R","long-only removes an unpriced short before the later weight cap reads marks","risk_steps_reversed",1,FALSE
+"test-valuation-and-terminal-outcomes.R","one refused member of a terminal group stops the whole group before any disposal","blocked_group_partial_disposal",1,FALSE
+"test-strategy-outputs.R","sizing validation respects a classed quantity column's subset semantics","sizing_classed_column_taken",1,FALSE
+"test-context-planes-and-strategy-state.R","state patch resets preserve scalar types and the named asset axis","state_reset_skipped",1,FALSE
+"test-context-planes-and-strategy-state.R","state updates refuse malformed containers before reading their fields","patch_container",1,FALSE
+"test-context-inspection.R","strategy cleanup finishes before its error receives pulse context","early_wrap",1,FALSE
+"test-strategy-outputs.R","the fold's target check unwraps a helper target to its bare axis vector and keeps an empty one's origin","targets_empty_helper_taken;targets_helper_attributes_kept",2,FALSE
+"test-valuation-and-terminal-outcomes.R","the marks producer retains carried frozen IDs and emits their resumption once","frozen_opening_ignored",1,FALSE
+"test-event-staging-and-parallel-sweeps.R","worker count stays outside identity and both paths carry the same completion, diagnostics and schedule","affected_contribution_dropped;stop_affected_unspecified",2,FALSE
