@@ -132,3 +132,13 @@ test_that("long-only transforms negative requests before short exposure validati
   expect_identical(nrow(ledgr::ledgr_results(run, "fills")), 0L)
   expect_identical(ledgr::ledgr_results(run, "equity")$equity, c(1000, 1000))
 })
+
+# LDG-3310: reversing the chain tries to price a short that long-only removes.
+test_that("long-only removes an unpriced short before the later weight cap reads marks", {
+  steps <- ledgr:::ledgr_risk_compile_steps(ledgr:::ledgr_risk_plan_compile(
+    ledgr::ledgr_risk_chain(ledgr::ledgr_risk_long_only(), ledgr::ledgr_risk_max_weight(0.25)), list()))
+  actual <- tryCatch(ledgr:::ledgr_apply_risk_plan(c(-5, 100), steps, 1000, c(0, 25), c("A", "B")),
+    error = identity)
+  # A is removed; B is capped at 0.25 * 1000 / 25 = 10.
+  expect_identical(actual, c(0, 10))
+})
