@@ -5,6 +5,9 @@ confirmation PASS (Codex, 2026-10-15), explicitly including the Section 5.5
 live-return exception to decision (7). Sections 3 to 8 and 11 bind; the
 acceptance commit applies Section 3 to Cut 15 authority and rewrites the
 Workstream 38 tickets. Acceptance claims no implementation.
+**Amended 2026-12-04:** [plain-suite verification](#amendment-maintainer-2026-12-04-plain-suite-verification),
+under the accepted plain-test-suite maintainer decisions (2026-12-03) and
+Cut 30 LDG-3311.
 **Author/date:** Claude, 2026-10-15. Author of the Type 2 response; not
 author of either seed. Final review belongs to an author who wrote neither
 seed v2 nor this synthesis.
@@ -366,6 +369,8 @@ envelope or fallback is decided here.
 
 ## 7. Oracle And Evidence Before Extraction
 
+> Standing stage-ownership verification follows [plain-suite verification (maintainer, 2026-12-04)](#amendment-maintainer-2026-12-04-plain-suite-verification); the extraction evidence below remains historical.
+
 **Recorder repair.** Schema 120 deleted feature persistence; one query line
 executed under two tags (`dev/bench/v0_2_2_real_data_scale/run_record.R:148`)
 aborts the recorder. The repair is evidence tooling and adds no compatibility
@@ -428,6 +433,8 @@ commit.
    a synthesis resolution; seed v2 left telemetry sampling open.
 
 ## 8. Ticket Consequences And Gates
+
+> Standing structural-detector obligations follow [plain-suite verification (maintainer, 2026-12-04)](#amendment-maintainer-2026-12-04-plain-suite-verification); the Workstream 38 gates remain historical records.
 
 Rewritten at acceptance by the maintainer; this synthesis names content, not
 text. LDG-3052 owns the inventory, the carrier constructor and lock, the stop
@@ -603,3 +610,24 @@ ticket admits; no shipped contract rule changes. A design concern returns
   (11) and (7), rewrites LDG-3052 to LDG-3054 and the Workstream 38 review
   reason, moves the pipeline row to obligations open and parks the Section 11
   speculative deferrals in `../horizon.md`.
+
+## Amendment (maintainer, 2026-12-04): plain-suite verification
+
+The accepted plain-test-suite synthesis, Section 8 maintainer decisions of
+2026-12-03, and Cut 30 LDG-3311 amend standing stage-ownership verification.
+The check runs on demand, at close reviews, from
+`dev/fold_phase_check/check-fold-phase-contract.R`, with no test or CI call.
+Stage isolation is covered by behaviour tests. The suite runs with internal
+debug checks on; `tools/debug-comparison.R` discharges the debug-on/off parity
+obligation through separate fresh processes that set and verify their modes
+before comparing deterministic economic outputs and production refusals.
+Any difference fails; CI runs the comparison on Linux and Windows.
+The Workstream 38 extraction evidence and gates remain historical records;
+this amendment changes no stage's ownership or economic behaviour.
+
+| Target artifact | Section | Disposition | Replacement |
+| --- | --- | --- | --- |
+| This synthesis | Section 7, standing ownership inventory and structural detectors (witnesses 1-2) | Amended | This amendment: on-demand stage-ownership checker under `dev/fold_phase_check/`, behaviour tests for isolation |
+| This synthesis | Section 8, standing structural-detector obligations | Amended | This amendment: no test or CI call to the stage-ownership checker |
+| Pulse-plumbing synthesis | Section 3, R1 debug-on/off parity | Amended | Its [plain-suite verification amendment](rfc_lean_core_pulse_plumbing_v0_2_3_synthesis.md#amendment-maintainer-2026-12-04-plain-suite-verification): `tools/debug-comparison.R` |
+| This synthesis | Sections 4-6, bound architecture and state ownership | Unchanged | Sections 4-6 and subsequent accepted amendments |
