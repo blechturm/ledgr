@@ -1,3 +1,0 @@
-"id","class","message"
-"promote_marker_old","ledgr_seed_rule_mismatch/ledgr_invalid_args/rlang_error/error/condition","Candidate 'a' records seed_contract ledgr_seed_v1; this ledgr requires ledgr_seed_v2. Re-run the sweep or walk-forward session with this ledgr version before promoting."
-"promote_marker_missing","ledgr_seed_rule_mismatch/ledgr_invalid_args/rlang_error/error/condition","Candidate 'a' records seed_contract <missing>; this ledgr requires ledgr_seed_v2. Re-run the sweep or walk-forward session with this ledgr version before promoting."

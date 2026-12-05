@@ -1,8 +1,0 @@
-"id","class","message"
-"reserved_alias","ledgr_invalid_feature_map/ledgr_invalid_args/rlang_error/error/condition","Feature map alias `close` collides with a reserved pulse context field."
-"alias_collision","ledgr_invalid_feature_map/ledgr_invalid_args/rlang_error/error/condition","Feature map alias `sma_10` maps to feature `sma_5` but also names feature `sma_10` from entry `sma_5`; aliases must not name another entry's feature."
-"history_contradiction","ledgr_indicator_history_contradiction/ledgr_invalid_indicator_declaration/ledgr_invalid_args/rlang_error/error/condition","`gap_contract = ""strict_window""` declares a bounded window and contradicts `history_class = ""history_dependent""` (indicator `bad`)."
-"invalid_history","ledgr_invalid_indicator_declaration/ledgr_invalid_args/rlang_error/error/condition","`history_class` must be NULL, ""bounded"" or ""history_dependent"" (indicator `bad`)."
-"invalid_fields","ledgr_invalid_indicator_declaration/ledgr_invalid_args/rlang_error/error/condition","`required_fields` must be a non-empty set of unique bar fields from open, high, low, close, volume (indicator `bad`)."
-"invalid_tolerance","ledgr_invalid_indicator_declaration/ledgr_invalid_args/rlang_error/error/condition","`tolerance` must be NULL or one finite number >= 0 (indicator `bad`)."
-"tolerance_without_series","ledgr_indicator_history_contradiction/ledgr_invalid_indicator_declaration/ledgr_invalid_args/rlang_error/error/condition","A nonzero `tolerance` applies only to a bounded definition that supplies `series_fn` (indicator `bad`)."

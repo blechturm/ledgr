@@ -1,5 +1,0 @@
-"run_id","diagnostic_seq","ts_utc","instrument_id","stage","outcome","reason_code"
-"a","96","2021-01-17T00:00:00Z","A","execution","no_fill","final_pulse_no_execution"
-"a","97","2021-01-17T00:00:00Z","C","execution","no_fill","final_pulse_no_execution"
-"b","96","2021-01-17T00:00:00Z","A","execution","no_fill","final_pulse_no_execution"
-"b","97","2021-01-17T00:00:00Z","C","execution","no_fill","final_pulse_no_execution"

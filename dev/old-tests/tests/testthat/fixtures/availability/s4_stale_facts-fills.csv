@@ -1,3 +1,0 @@
-"event_seq","ts_utc","instrument_id","side","qty","price","fee","realized_pnl","action"
-"1","2020-01-03T09:30:00Z","B","BUY","5","20.600000000000001","0","0","OPEN"
-"2","2020-01-03T09:30:00Z","C","BUY","2","29.699999999999999","0","0","OPEN"

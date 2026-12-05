@@ -1,7 +1,0 @@
-"id","class","message"
-"unknown_type","ledgr_invalid_accounting_event/ledgr_invalid_ledger_event/rlang_error/error/condition","Unsupported accounting event_type: FEE."
-"unknown_side","ledgr_invalid_accounting_event/ledgr_invalid_ledger_event/rlang_error/error/condition","FILL requires BUY or SELL, a non-empty instrument, positive qty and price, and non-negative fee."
-"zero_qty","ledgr_invalid_accounting_event/ledgr_invalid_ledger_event/rlang_error/error/condition","FILL requires BUY or SELL, a non-empty instrument, positive qty and price, and non-negative fee."
-"zero_price","ledgr_invalid_accounting_event/ledgr_invalid_ledger_event/rlang_error/error/condition","FILL requires BUY or SELL, a non-empty instrument, positive qty and price, and non-negative fee."
-"negative_fee","ledgr_invalid_accounting_event/ledgr_invalid_ledger_event/rlang_error/error/condition","FILL requires BUY or SELL, a non-empty instrument, positive qty and price, and non-negative fee."
-"opening_moves_other_qty","ledgr_invalid_accounting_event/ledgr_invalid_ledger_meta/rlang_error/error/condition","Opening-position metadata is malformed."

@@ -1,2 +1,0 @@
-"class","message","reason","instrument_ids"
-"ledgr_restricted_target/ledgr_invalid_strategy_result/rlang_error/error/condition","Restricted targets must hold the current quantity or be zero: B.","restricted_target","B"
