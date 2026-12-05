@@ -2,6 +2,7 @@
 
 - Status: **accepted** by the maintainer on 2026-11-06 after the Type 1 final review (PASS_AFTER_PATCHES, patches applied in 0f531a04). Its Section 6 installation is applied in the acceptance commit; no implementation is claimed.
 - Amended 2026-11-10: [terminal physical writes (D3)](#amendment-terminal-physical-writes-d3-2026-11-10), from the [diagnostic-records D3 synthesis](rfc_diagnostic_records_v0_2_3_synthesis_d3.md), accepted by the maintainer on 2026-11-10 after the Type 1 final review (PASS). Amends R7-R10, Sections 5-7 and the Section 8 open questions in pending lean-core scope.
+- Amended 2026-12-04: [plain-suite verification](#amendment-maintainer-2026-12-04-plain-suite-verification), under the accepted plain-test-suite maintainer decisions (2026-12-03) and Cut 30 LDG-3311: on-demand stage-ownership check, behaviour tests for isolation, and `tools/debug-comparison.R` for debug parity.
 - Mode: Decision synthesis, RFC cycle stage 7. Codex, 2026-11-06; author of neither seed v2 nor its co-written brief. The maintainer approved the Claude-drafted brief.
 - Reviewed tree: `ef8be540ec2860434fb1453a83e7faf1256e44ba`. Git confirms no `R/`, `src/` or `tests/` difference from `d5b3a151`; that old fold remains the frozen oracle and is not edited.
 - Inputs: [seed v2](rfc_lean_core_pulse_plumbing_v0_2_3_seed_v2.md), [Type 2 response](rfc_lean_core_pulse_plumbing_v0_2_3_response.md), [maintainer response review](rfc_lean_core_pulse_plumbing_v0_2_3_response_review.md), especially D1-D8. The review decisions govern over the seed.
@@ -77,6 +78,8 @@ registration warnings occurred; native execution remains unverified. No full
 suite, package check, timing rerun, durable run or vendor-data access occurred.
 
 ## 3. Exact Skeleton Amendment: R1-R13
+
+> R1's debug parity obligation is discharged as stated in [plain-suite verification (maintainer, 2026-12-04)](#amendment-maintainer-2026-12-04-plain-suite-verification).
 
 At acceptance append this section's R1-R13 to K as `Amendment (maintainer, acceptance date): pulse plumbing`, linking this record and acceptance provenance.
 These are the operative replacements, not seed v2 Section 4's shorter paraphrases.
@@ -323,6 +326,8 @@ from today's schema number.
 
 ## 6. Exact Installation At Acceptance
 
+> The standing ownership-check obligation is amended by [plain-suite verification (maintainer, 2026-12-04)](#amendment-maintainer-2026-12-04-plain-suite-verification).
+
 > Amended in pending lean-core scope by [Amendment: terminal physical writes (D3, 2026-11-10)](#amendment-terminal-physical-writes-d3-2026-11-10). Per-pulse logical commitment remains; persistent writes and bounded expansion occur after the loop. Run-long record storage replaces the chunk-sized working-storage bound; checkpoint_every follows LR-20 and the D3 adapter/switch disposition.
 
 **Seed Section 5 is not complete.** Its named passages leave contradictory
@@ -381,6 +386,8 @@ unverified. The switch's live-source census must find no remaining operative
 contradiction, rather than relying on the seed's table as a complete census.
 
 ## 7. Switch-Cut Obligations
+
+> Standing stage-ownership and debug parity verification follow [plain-suite verification (maintainer, 2026-12-04)](#amendment-maintainer-2026-12-04-plain-suite-verification); historical switch evidence remains unchanged.
 
 > Amended in pending lean-core scope by [Amendment: terminal physical writes (D3, 2026-11-10)](#amendment-terminal-physical-writes-d3-2026-11-10). Per-pulse logical commitment remains; persistent writes and bounded expansion occur after the loop. Run-long record storage replaces the chunk-sized working-storage bound; checkpoint_every follows LR-20 and the D3 adapter/switch disposition.
 
@@ -771,3 +778,23 @@ text is in `contracts.md` under contract-execution-accounting-events.
 - Consequence: inventory row R168 checks the order book and rows with legs,
   sequence, positions, cash, through actual state observations (the seam
   seed's "required under either choice" text).
+
+## Amendment (maintainer, 2026-12-04): plain-suite verification
+
+The accepted plain-test-suite synthesis, Section 8 maintainer decisions of
+2026-12-03, and Cut 30 LDG-3311 amend the standing verification obligations.
+The stage-ownership check runs on demand, at close reviews, from
+`dev/fold_phase_check/check-fold-phase-contract.R`; no test or CI step calls
+it. Stage isolation remains covered by behaviour tests. The suite runs with
+internal debug checks on. `tools/debug-comparison.R` discharges the debug-on/off
+parity obligation: separate fresh processes set the mode before load, verify
+the observed mode, and compare the same deterministic economic outputs and
+production refusals directly; any difference fails. CI runs it on Linux and
+Windows. Two passing suite runs alone do not discharge parity.
+
+| Target artifact | Section | Disposition | Replacement |
+| --- | --- | --- | --- |
+| This synthesis | Section 3, R1 debug-on/off parity | Amended | This amendment: `tools/debug-comparison.R`, with suite debug-on and module properties retained |
+| This synthesis | Section 6, five-scenario ownership check and P1/P2 isolation | Amended | This amendment: on-demand checker under `dev/fold_phase_check/`, behaviour tests for stage isolation |
+| This synthesis | Section 7, standing ownership and parity verification | Amended | This amendment; historical switch evidence remains a record |
+| This synthesis | Sections 3-7, economic, snapshot, ownership and publication semantics | Unchanged | Sections 3-7 and their existing accepted amendments |

@@ -23,6 +23,10 @@ fresh session.
 `R CMD check` runs the whole suite through `tests/testthat.R`. CI runs the
 whole suite in every job; there are no profiles, lanes or file selections.
 
+While editing an area, run its topic file or files with
+`testthat::test_file()` or `devtools::test(filter = )`. Run the whole suite
+before pushing. This is local iteration guidance only.
+
 ## Rules for a test file
 
 - **One file per contract topic.** `test-<topic>.R`, named after its heading in
@@ -94,9 +98,10 @@ from a literal `"NA"` identifier.
   refusals. CI runs it on Linux and Windows. A topic that adds a run against a
   pin fixture adds that run to the comparison's workloads.
 - `tools/check-coverage.R` reports coverage and the least covered files. The
-  target is at least 80 %; a drop is raised in review and never fails the
-  build.
-- The registered fault campaign lives in `dev/test_cut/` and runs on demand,
-  after substantial suite changes and before a release.
+  target is at least 80 %, reported on every coverage run; a drop below it or a
+  large drop in one change is raised in review and does not fail the build.
+- Cut 30 was the only full fault campaign. Afterwards, a reviewer who doubts a
+  test plants a targeted fault in a scratch copy, as the Cut 30 cross-reviews
+  did.
 - `dev/fold_phase_check/` holds the fold stage-ownership check, run on demand
   at close reviews.
