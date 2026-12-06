@@ -5883,8 +5883,9 @@ cuts:
   - id: 32
     name: "Align governance with the plain test suite"
     cut: "2026-12-06"
-    status: "open"
+    status: "closed"
     accepted: "2026-12-06 by the maintainer ('I accept Cut 32'), after the independent focused confirmation passed. Commit the accepted draft, implement WS60, and obtain an independent clean-context Claude CLI Type 1 close review."
+    closed: "2026-12-06 by the maintainer ('i accept'), following WS60's independent focused PASS and the advisory report on de79dcbb. Both tickets are complete."
     opening: >-
       Drafted by Codex at release/v0.2.3 83c8d5ad for maintainer acceptance.
       Cut 30 rebuilt the suite; Cut 31 verified the cleaned code on that
@@ -5956,7 +5957,21 @@ cuts:
       the CRAN option item (including a separate coverage job) keeps its
       own scope and disposition.
     workstreams: [60]
-    cut_review: "CHANGES_REQUIRED in cut_review_32.md (independent clean-context Claude CLI, Type 1 and ticket grain, at draft base 83c8d5ad). Revised the draft to route the WS13 conflict, name stale live references, carry the recorded maintainer-only deferral and align debug-on verification. Fresh independent Claude CLI focused confirmation: PASS, all four findings resolved and no new finding. Maintainer accepted the reviewed cut on 2026-12-06."
+    cut_review: "CHANGES_REQUIRED in [cut_review_32.md](https://github.com/blechturm/ledgr/blob/f16d2be868c20c533bbbcca6daa9985065f6a99a/inst/design/ledgr_v0_2_3_spec_packet/cut_review_32.md) (independent clean-context Claude CLI, Type 1 and ticket grain, at draft base 83c8d5ad). Revised the draft to route the WS13 conflict, name stale live references, carry the recorded maintainer-only deferral and align debug-on verification. Fresh independent Claude CLI focused confirmation: PASS, all four findings resolved and no new finding. Maintainer accepted the reviewed cut on 2026-12-06."
+    closeout: >-
+      Four independent verdicts over two completed tickets (2.000,
+      measured, not gated). Type 1 cut review with ticket-grain check:
+      CHANGES_REQUIRED, four findings changed routing, stale-reference
+      scope, and how the draft carries the existing deferral and debug
+      rules; focused PASS. Type 1 workstream close: PASS_AFTER_PATCHES,
+      two findings changed the written setup/fixture guard and local debug
+      instructions; focused PASS. No Type 2 concern or dropped ticket.
+      The maintainer accepted the reviewed draft, then accepted WS60 and
+      cut close; no new policy choice was made. The exact-candidate
+      governance report is advisory (LDG-3327); code, executable tests,
+      fixtures and CI remain unchanged. After integration, WS14 measures
+      the cleaned baseline. The certification conflict stays routed to a
+      maintainer amendment before WS13 is cut.
 review_gate:
   status: "retired"
   authority: "inst/design/rfc/rfc_governance_lifecycle_v0_2_2_synthesis.md Section 5, accepted 2026-10-14"
@@ -6500,11 +6515,12 @@ workstreams:
   - id: 60
     name: "Codify plain-suite governance and retire misleading instructions"
     cut: 32
-    status: "planned"
+    status: "complete"
+    accepted: "2026-12-06 by the maintainer ('i accept') after the independent focused PASS and exact-candidate advisory report at de79dcbb, recorded in f16d2be8."
     depends_on_workstream: 59
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "after LDG-3327", reason: "Check that an agent can tell when a test is warranted, the live documents point to plain-suite authority, and report-only use stays intact without reviving test machinery or changing release obligations."}
-    close_review: "PASS_AFTER_PATCHES at 8b6241df (independent clean-context Claude CLI, Type 1; close_review_60.md). Restored the setup/fixture guard and made local release and WSL checks explicitly debug-on. Fresh independent Claude CLI focused confirmation at de79dcbb: PASS, no required patch remains. Awaiting maintainer acceptance."
+    close_review: "PASS_AFTER_PATCHES at 8b6241df (independent clean-context Claude CLI, Type 1; [close_review_60.md](https://github.com/blechturm/ledgr/blob/f16d2be868c20c533bbbcca6daa9985065f6a99a/inst/design/ledgr_v0_2_3_spec_packet/close_review_60.md)). Restored the setup/fixture guard and made local release and WSL checks explicitly debug-on. Fresh independent Claude CLI focused confirmation at de79dcbb: PASS, no required patch remains."
 tickets:
   - id: "LDG-3126"
     title: "Activate the v0.2.3 ticket authority"
@@ -12169,7 +12185,7 @@ tickets:
   - id: "LDG-3326"
     title: "Make test creation and evidence follow the plain-suite rules"
     workstream: 60
-    status: "planned"
+    status: "complete"
     priority: "P1"
     effort: "S"
     dependencies: []
@@ -12192,7 +12208,7 @@ tickets:
   - id: "LDG-3327"
     title: "Reconcile active test-governance references and verify the handoff"
     workstream: 60
-    status: "planned"
+    status: "complete"
     priority: "P1"
     effort: "S"
     dependencies: ["LDG-3326"]
