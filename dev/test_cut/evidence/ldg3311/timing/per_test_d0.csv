@@ -1,0 +1,614 @@
+"file","test","nb","failed","skipped","error","real"
+"test-activation-and-session-calendar.R","fact-free experiments keep their bar-native clock and facts default valuation to five-session freeze",10,0,FALSE,FALSE,1.97
+"test-activation-and-session-calendar.R","availability requires declared sessions and membership rules must name a declared universe",5,0,FALSE,FALSE,1.55
+"test-activation-and-session-calendar.R","ISO window bounds preserve time of day and include the final session close",3,0,FALSE,FALSE,0.0700000000000003
+"test-activation-and-session-calendar.R","Date starts and ends resolve to venue session instants while POSIXct stays exact",6,0,FALSE,FALSE,1.5
+"test-activation-and-session-calendar.R","a declared calendar cannot silently drop a sealed endpoint",13,0,FALSE,FALSE,3.19
+"test-activation-and-session-calendar.R","corporate-action facts alone keep a bar-native clock and split-adjusted holdings receive per-unit cash",7,0,FALSE,FALSE,2.49
+"test-affordability-and-reason-codes.R","affordability credits accepted sales first and scans purchases in stable ID order before emitting axis order",5,0,FALSE,FALSE,0.0199999999999996
+"test-affordability-and-reason-codes.R","rejected sales fund no purchases and no-bar execution never fabricates a price",6,0,FALSE,FALSE,0.00999999999999979
+"test-affordability-and-reason-codes.R","the fixed affordability tolerance admits a deficit below 1e-8 and rejects one above it",5,0,FALSE,FALSE,0.00999999999999979
+"test-affordability-and-reason-codes.R","accepted fills keep decision order and reconciliation records both cash orders without an intrapulse cash floor",10,0,FALSE,FALSE,1.46
+"test-affordability-and-reason-codes.R","publication refuses nonfinite reconciliation values in production",7,0,FALSE,FALSE,0.0300000000000011
+"test-business-objectives.R","owned ordered all-pass plans round-trip and reject forged authority",12,0,FALSE,FALSE,0.0600000000000005
+"test-business-objectives.R","summary thresholds use signed drawdown and trajectory uses log units per observation",11,0,FALSE,FALSE,0.0499999999999989
+"test-business-objectives.R","trade criteria use duration bins absolute P&L and ordered streaks with breakeven resets",9,0,FALSE,FALSE,0.0600000000000005
+"test-business-objectives.R","strict lattice evidence exposes boundary availability and distinguishes a plateau from a spike",13,0,FALSE,FALSE,0.0600000000000005
+"test-business-objectives.R","ordered logical and date lattice axes retain adjacency rather than numeric distance",8,0,FALSE,FALSE,0.0499999999999989
+"test-business-objectives.R","diagnostic thresholds snapshot admissible values preserve infinity and refuse tampering",19,0,FALSE,FALSE,0.130000000000001
+"test-business-objectives.R","business filters expose every criterion failure and are refused as selection inputs",13,0,FALSE,FALSE,0.58
+"test-candidate-evidence.R","rectangular grids preserve row order and primitive strategy types",5,0,FALSE,FALSE,0.00999999999999979
+"test-candidate-evidence.R","invalid grid cells, duplicates and classed columns refuse before evaluation",11,0,FALSE,FALSE,0.0600000000000005
+"test-candidate-evidence.R","candidate extraction retains complete params, typed seeds and compact provenance",22,0,FALSE,FALSE,1.74
+"test-candidate-evidence.R","crossed feature and strategy namespaces survive promotion and parameter summaries lead printing",15,0,FALSE,FALSE,1.67
+"test-candidate-evidence.R","seeded stochastic promotion uses the selected candidate's actual execution seed",2,0,FALSE,FALSE,1.34
+"test-candidate-evidence.R","walk-forward candidates copy the pulse-seed marker and promotion refuses old, missing or changed markers",38,0,FALSE,FALSE,6.83
+"test-candidate-evidence.R","a reopened feature sweep keeps each candidate's feature rows, economics, retained series and provenance",53,0,FALSE,FALSE,1.91
+"test-candidate-evidence.R","a data-frame grid and the equivalent strategy grid give the same candidates through reopen and promotion",16,0,FALSE,FALSE,1.69
+"test-candidate-evidence.R","walk-forward candidates carry version-2 provenance with their cost and risk, and refuse a changed locator",20,0,FALSE,FALSE,3.12
+"test-candidate-evidence.R","stored candidate feature rows group per request, keep repeated requests and return nothing for none",2,0,FALSE,FALSE,0
+"test-compiled-accounting.R","a committed durable run refuses the spot_fifo selector at entry and writes no run row",1,0,FALSE,FALSE,0.380000000000003
+"test-compiled-accounting.R","spot_fifo canonicalizes a fractional opening close to an exactly zero holding",10,0,FALSE,FALSE,0.75
+"test-compiled-accounting.R","a spot_fifo sweep refuses a corporate-action plan's CASHFLOW kind at fold entry",1,0,FALSE,FALSE,0.729999999999997
+"test-compiled-accounting.R","a spot_fifo sweep refuses at fold entry when the compiled routine is missing from the install",1,0,FALSE,FALSE,0.720000000000006
+"test-compiled-accounting.R","an accounting model other than spot_fifo fails closed before any candidate runs",2,0,FALSE,FALSE,0.309999999999995
+"test-compiled-accounting.R","a spot_fifo sweep accounts multi-lot partial closes exactly as the canonical R path",10,0,FALSE,FALSE,1.5
+"test-compiled-accounting.R","a spot_fifo sweep under a parameterized weight cap equals the R path, a failing candidate included",6,0,FALSE,FALSE,0.809999999999995
+"test-completion-and-valuation-disclosure.R","comparison excludes unfinished runs and explicit selection refuses them",27,0,FALSE,FALSE,5.29
+"test-completion-and-valuation-disclosure.R","the run comparison and its print carry no execution mode",5,0,FALSE,FALSE,1.1
+"test-completion-and-valuation-disclosure.R","run info, reopened summaries and comparisons disclose timing conventions, and differing conventions are not comparable",15,0,FALSE,FALSE,4.53
+"test-completion-and-valuation-disclosure.R","declared-session fills keep economic opens and derive recording closes without duplicating equity",4,0,FALSE,FALSE,1.55
+"test-completion-and-valuation-disclosure.R","compact date display leaves returned timestamp instants and types intact",6,0,FALSE,FALSE,1.13
+"test-completion-and-valuation-disclosure.R","missing and ambiguous fill associations remain typed UTC missing instants",3,0,FALSE,FALSE,0.00999999999999801
+"test-config-construction.R","ledgr_opening normalises its date and names and refuses invalid cash, positions and cost basis",12,0,FALSE,FALSE,0.0700000000000003
+"test-config-construction.R","ledgr_experiment applies the documented defaults and writes no run row",9,0,FALSE,FALSE,0.519999999999996
+"test-config-construction.R","ledgr_experiment requires an explicit opening and cost model",2,0,FALSE,FALSE,0.300000000000004
+"test-config-construction.R","ledgr_experiment refuses a malformed strategy, universe, feature set or opening",7,0,FALSE,FALSE,0.729999999999997
+"test-config-construction.R","a retired run control refuses by name, also as NULL, and any other unused argument refuses",109,0,FALSE,FALSE,0.660000000000004
+"test-config-construction.R","ledgr_experiment refuses an unsealed snapshot",1,0,FALSE,FALSE,0.149999999999999
+"test-config-construction.R","ledgr_opening_from_broker refuses every call as a reserved hook",1,0,FALSE,FALSE,0.0200000000000031
+"test-config-construction.R","the config validator names each missing or invalid field and refuses a config without snapshot data",12,0,FALSE,FALSE,0.969999999999999
+"test-config-policies.R","a held-terminal map keeps its labels in order with v002 policy IDs and its haircut fraction",10,0,FALSE,FALSE,0.029999999999994
+"test-config-policies.R","the research and strict presets are closed",10,0,FALSE,FALSE,0.0300000000000011
+"test-config-policies.R","a run stores the supplied policy, research by default, and labels, order, choices and fraction move its hash",5,0,FALSE,FALSE,14.92
+"test-config-policies.R","a malformed corporate-action policy refuses with the policy class",28,0,FALSE,FALSE,0.150000000000006
+"test-config-policies.R","stale valuation freezes exhausted marks by default, refuses on request and both move run identity",29,0,FALSE,FALSE,2.22
+"test-config-policies.R","a current config carries the schema-2 corporate-action policy, never a missing or older one",4,0,FALSE,FALSE,0.939999999999998
+"test-config-policies.R","the history policy defaults to a five-session price carry and validates each stage",30,0,FALSE,FALSE,0.109999999999999
+"test-config-policies.R","an omitted history policy and the explicit default give one run identity, a changed policy another",3,0,FALSE,FALSE,4.48
+"test-context-feature-path.R","preparation refuses a look-ahead definition as recorded before any payload, candidate or strategy call",8,0,FALSE,FALSE,1.62
+"test-context-feature-path.R","a series_fn that leaks the final close is refused and its causal twin passes",2,0,FALSE,FALSE,0.689999999999998
+"test-context-feature-path.R","the causality check probes the instrument with the most calculated cells at no more than four fixed positions",5,0,FALSE,FALSE,0.689999999999998
+"test-context-feature-path.R","a custom bounded fn and series_fn pair is refuted at a sampled position unless a tolerance is declared",6,0,FALSE,FALSE,1.11000000000001
+"test-context-feature-path.R","feature computation is uncached: a changed direct capture recomputes values and changes config identity",3,0,FALSE,FALSE,2.09999999999999
+"test-context-feature-path.R","a precompute payload resolves factories per candidate, dedupes by fingerprint and serves each candidate its feature",10,0,FALSE,FALSE,1.06
+"test-context-feature-path.R","a precompute payload is refused for another snapshot, universe, labels, engine or feature set as recorded",15,0,FALSE,FALSE,2.22
+"test-context-feature-path.R","precomputing bar-native features refuses an in-range instrument gap without writing a run",3,0,FALSE,FALSE,0.610000000000014
+"test-context-feature-path.R","changing only later bars leaves every earlier prepared feature value unchanged",3,0,FALSE,FALSE,0.989999999999995
+"test-context-feature-path.R","a grid of more than twenty candidates without a precompute payload warns with its class",2,0,FALSE,FALSE,1.44
+"test-context-feature-resolution.R","reads resolve aliases first, a warm-up value is a plain NA and an unknown name refuses",7,0,FALSE,FALSE,0.769999999999996
+"test-context-feature-resolution.R","an explicit map adds a call-local alias but cannot redefine an active alias",10,0,FALSE,FALSE,0.480000000000004
+"test-context-feature-resolution.R","no alias or feature ID may shadow a reserved context field",2,0,FALSE,FALSE,0.019999999999996
+"test-context-feature-resolution.R","alias and concrete-ID reads agree in a run, and each sweep candidate resolves its own alias map",4,0,FALSE,FALSE,1.34
+"test-context-feature-resolution.R","a feature read of an instrument off the current decision axis fails",5,0,FALSE,FALSE,0.700000000000003
+"test-context-indicator-computation.R","an indicator definition refuses invalid IDs, functions, widths, params and impure functions as recorded",12,0,FALSE,FALSE,0.0799999999999983
+"test-context-indicator-computation.R","an undeclared definition is history-dependent on the four price fields; declarations are checked",17,0,FALSE,FALSE,0.0799999999999983
+"test-context-indicator-computation.R","built-ins take their declarations from the package catalogue, and another family on a catalogue row refuses",4,0,FALSE,FALSE,0.469999999999999
+"test-context-indicator-computation.R","a custom input_carry = excluded definition never consumes a carried price",4,0,FALSE,FALSE,1.11
+"test-context-indicator-computation.R","series_fn output is used in place of fn and must be numeric, aligned and finite after warmup",7,0,FALSE,FALSE,6.05
+"test-context-indicator-computation.R","requires_bars is the window handed to fn and stable_after, declared apart, its first-valid row",4,0,FALSE,FALSE,1.98
+"test-context-indicator-computation.R","post-warmup NA is accepted on the fn path, while NaN and Inf fail the run before any strategy call",7,0,FALSE,FALSE,2.77
+"test-context-indicator-computation.R","equal captures give equal identity and a changed capture or series_fn another; an environment capture refuses",5,0,FALSE,FALSE,3.34
+"test-context-indicator-computation.R","the R adapter wraps a function into an indicator and refuses a missing package",4,0,FALSE,FALSE,1.03
+"test-context-indicator-computation.R","the CSV adapter looks values up by time and instrument, and a strategy reads them",6,0,FALSE,FALSE,4.05
+"test-context-indicator-computation.R","required-field admission ignores an absent unrequired field and records every blocking required field",4,0,FALSE,FALSE,0.859999999999999
+"test-context-indicator-computation.R","a post-warmup NA calculation is ready but invalid with calculation_non_finite evidence on both paths",8,0,FALSE,FALSE,1.05
+"test-context-indicator-computation.R","the session registry registers, finds and removes, and never overwrites silently",10,0,FALSE,FALSE,0.0600000000000023
+"test-context-inspection.R","a Date cutoff settles a due dividend at that session close just as the first execution pulse",5,0,FALSE,FALSE,1.31
+"test-context-inspection.R","feature contracts list alias, ID, source and warmup for maps, lists and custom indicators",9,0,FALSE,FALSE,0.0499999999999972
+"test-context-inspection.R","the contract check reports each instrument's bars and warmup feasibility without changing the snapshot",6,0,FALSE,FALSE,0.469999999999999
+"test-context-inspection.R","inspection refuses unresolved parameterized maps and factories, and resolves feature params like a run",13,0,FALSE,FALSE,1.53
+"test-context-inspection.R","long and wide pulse views name and order rows and columns as contracted and equal the flat reads",14,0,FALSE,FALSE,0.819999999999993
+"test-context-inspection.R","a known mapped feature over an empty decision axis gives typed empty views",5,0,FALSE,FALSE,0.620000000000005
+"test-context-inspection.R","a pulse snapshot is the context a run starting at the cutoff passes its strategy, and it writes nothing",11,0,FALSE,FALSE,1.47999999999999
+"test-context-inspection.R","a pulse snapshot whose observe-and-settle stops before the context refuses",1,0,FALSE,FALSE,0.660000000000011
+"test-context-inspection.R","a strategy error is wrapped naming the run, the pulse, the instruments and the feature IDs",6,0,FALSE,FALSE,1
+"test-context-inspection.R","the indicator development window holds exactly the lookback rows and changes nothing",6,0,FALSE,FALSE,0.5
+"test-context-inspection.R","strategy cleanup finishes before its error receives pulse context",4,0,FALSE,FALSE,0.5
+"test-context-planes-and-strategy-state.R","state updates refuse malformed containers before reading their fields",12,0,FALSE,FALSE,0.0600000000000023
+"test-context-planes-and-strategy-state.R","a declared state view is a list and retains its typed values after later updates",5,0,FALSE,FALSE,0.0300000000000011
+"test-context-planes-and-strategy-state.R","a Turtle breakout carries its stop through a holding pulse and exits at the next open",5,0,FALSE,FALSE,1.34
+"test-context-planes-and-strategy-state.R","an in-place complete state replacement carries its current value on every pulse",1,0,FALSE,FALSE,1.44
+"test-context-planes-and-strategy-state.R","identical sweep candidates each start declared state from defaults sequentially and on workers",7,0,FALSE,FALSE,1.59
+"test-context-planes-and-strategy-state.R","a failed attempt that advanced declared state restarts from its declared default",2,0,FALSE,FALSE,1.82999999999998
+"test-context-planes-and-strategy-state.R","nonfinite and nondeterministic replacements fail both sinks at the same pulse",18,0,FALSE,FALSE,1.94
+"test-context-planes-and-strategy-state.R","an empty axis still updates portfolio state and a reentering asset receives its declared default",4,0,FALSE,FALSE,1.53
+"test-context-planes-and-strategy-state.R","held nonmembers stay on the decision axis with holding value but outside the allocation membership",3,0,FALSE,FALSE,1.28
+"test-context-planes-and-strategy-state.R","patch omission retains state while typed NA raw replacement and reset restore declared defaults",2,0,FALSE,FALSE,2.20999999999998
+"test-context-planes-and-strategy-state.R","unknown state reads undeclared updates type changes and incomplete asset coverage refuse",5,0,FALSE,FALSE,2.87
+"test-context-planes-and-strategy-state.R","state patch resets preserve scalar types and the named asset axis",4,0,FALSE,FALSE,0.00999999999999091
+"test-context-prepared-views.R","buyable is eligibility, not a price plane: a member without a bar stays buyable",4,0,FALSE,FALSE,0.609999999999985
+"test-context-prepared-views.R","a frozen holding stays on the axis, valued at its last close, restricted and not buyable",7,0,FALSE,FALSE,1.5
+"test-context-prepared-views.R","the warmup guard refuses zero-length input and the context form passes with no eligible ID",3,0,FALSE,FALSE,0.609999999999985
+"test-context-pulse-data.R","a run's context is a flat view of asset columns, aliases and engine IDs on its universe, and a saved view keeps its pulse",13,0,FALSE,FALSE,1.16999999999999
+"test-context-pulse-data.R","unknown, retired and private context names refuse with the recorded class and message",21,0,FALSE,FALSE,0.659999999999997
+"test-context-pulse-data.R","editing a returned column or a hold target never changes the view",6,0,FALSE,FALSE,0.469999999999999
+"test-context-pulse-data.R","holding_value is zero unheld, quantity times a permissible mark when held, and NA without one; bar columns are NA without a bar",7,0,FALSE,FALSE,0.950000000000017
+"test-context-pulse-data.R","a shrinking decision axis leaks no names from an earlier context",7,0,FALSE,FALSE,1.12
+"test-context-pulse-data.R","entry and exit facts and bar ages follow the fills; additions and partial exits keep the entry anchor",6,0,FALSE,FALSE,1.04999999999998
+"test-context-pulse-data.R","a supplied opening and a non-fill close carry no invented entry or exit",6,0,FALSE,FALSE,1.53
+"test-context-pulse-data.R","history frames and matrices return the hand values, their carry evidence and selection, and refuse malformed requests",44,0,FALSE,FALSE,1.16
+"test-context-pulse-data.R","a finite lookback is the exact suffix of the whole history, and empty results keep typed shapes",16,0,FALSE,FALSE,0.840000000000003
+"test-context-pulse-data.R","bar history is restated at the cutoff and an earlier returned frame never changes",7,0,FALSE,FALSE,1.42000000000002
+"test-context-pulse-data.R","feature history is a vintage view: a late-known inactive interval changes only later cells",9,0,FALSE,FALSE,1.38
+"test-context-pulse-data.R","volume gaps stay missing and feature history reports dependencies before its returned window",4,0,FALSE,FALSE,0.780000000000001
+"test-context-pulse-data.R","history metadata lists only requested exclusions and malformed estimator outputs refuse before alignment",18,0,FALSE,FALSE,0.799999999999983
+"test-context-pulse-data.R","a Tier 1 history estimator aligns its solution into full execution targets in run and sweep",6,0,FALSE,FALSE,1.28
+"test-context-pulse-data.R","sweep and walk-forward strategy history reads retain the run's hand values at the same cutoff",3,0,FALSE,FALSE,4.26000000000002
+"test-context-pulse-data.R","min_observations defaults to the lookback and counts treated finite values; passed_warmup records min_instruments",11,0,FALSE,FALSE,1.07999999999998
+"test-context-pulse-data.R","weights align to an intact matrix's instruments, and arithmetic or subsetting removes its provenance",12,0,FALSE,FALSE,0.77000000000001
+"test-context-strict-features.R","a volume-dependent feature never calculates with a carried volume across a missing print",3,0,FALSE,FALSE,0.710000000000008
+"test-context-strict-features.R","a bounded window counts only expected sessions, and prints inside a known-inactive interval enter no calculation",2,0,FALSE,FALSE,0.639999999999986
+"test-context-strict-features.R","built-in SMA and returns keep exact values on carried and strict inputs; returns never use a carried price",5,0,FALSE,FALSE,2.79000000000002
+"test-context-strict-features.R","a history-dependent definition restarts after a gap beyond the carry horizon",1,0,FALSE,FALSE,0.659999999999997
+"test-context-strict-features.R","stable_after is the first-valid boundary, separate from the window width, and applies again after a restart",4,0,FALSE,FALSE,1.37
+"test-context-strict-features.R","SMA and returns restart over carried and strict segments as hand arithmetic gives",4,0,FALSE,FALSE,2.83000000000001
+"test-context-strict-features.R","raw missingness, input carry, readiness, validity and output carry are separate planes",12,0,FALSE,FALSE,2.03999999999999
+"test-context-strict-features.R","a terminal interval ends carry and bounded windows, which restart after the relisting",4,0,FALSE,FALSE,0.670000000000016
+"test-context-strict-features.R","only canonical built-ins certify as built-in, and a definition claiming that identity computes with the package's functions",8,0,FALSE,FALSE,0.659999999999997
+"test-context-strict-features.R","a custom indicator with a built-in ID runs its own function, in any order, and never touches the registry",4,0,FALSE,FALSE,2.53
+"test-context-strict-features.R","a stored feature ID rebuilds like the constructor, and a fingerprint matching nothing refuses as a run-hash mismatch",3,0,FALSE,FALSE,0.0500000000000114
+"test-context-strict-features.R","feature values reach the strategy identically in a run and in a sweep",8,0,FALSE,FALSE,1.55999999999997
+"test-context-ttr-adapter.R","ledgr_ind_ttr builds IDs from the rule's ID arguments, then other scalar arguments, and stores its params",11,0,FALSE,FALSE,0.0800000000000125
+"test-context-ttr-adapter.R","the TTR constructor refuses missing widths, unlisted functions, unsupported inputs and unknown outputs as recorded",7,0,FALSE,FALSE,0.0900000000000034
+"test-context-ttr-adapter.R","every listed rule gives its documented width, and inputs map to their required fields",52,0,FALSE,FALSE,0.469999999999999
+"test-context-ttr-adapter.R","TTR catalogue declarations distinguish recursive algorithms and exclude return and dispersion inputs",144,0,FALSE,FALSE,0.870000000000005
+"test-context-ttr-adapter.R","ledgr's TTR values equal direct TTR output for every listed rule and documented output",92,0,FALSE,FALSE,1.79999999999998
+"test-context-ttr-adapter.R","the wilder variant of EMA gives direct TTR's value, not the plain EMA's",4,0,FALSE,FALSE,0.52000000000001
+"test-context-ttr-adapter.R","a history-dependent TTR row restarts on each segment as direct TTR on that segment gives",2,0,FALSE,FALSE,0.930000000000007
+"test-context-ttr-adapter.R","a supported TTR indicator returns aligned warm-up NA on a short sample instead of a TTR error",368,0,FALSE,FALSE,11.63
+"test-context-ttr-adapter.R","a TTR output bundle materializes one ordinary indicator per selected output under stable names",9,0,FALSE,FALSE,0.650000000000006
+"test-context-ttr-adapter.R","ledgr_feature_id discovers IDs of existing indicators in list order and refuses anything else",4,0,FALSE,FALSE,0.0200000000000102
+"test-corporate-actions-and-valuation.R","held refused facts count as unsupported while unheld facts only count as sealed refusals",25,0,FALSE,FALSE,3.47
+"test-corporate-actions-and-valuation.R","unsupported subtypes and missing effective clocks disclose unrepresented held effects",8,0,FALSE,FALSE,2.62
+"test-corporate-actions-and-valuation.R","absent unheld and represented facts have distinct economic event headlines",8,0,FALSE,FALSE,3.75
+"test-corporate-actions-and-valuation.R","frozen valuation discloses carried exposure and the worthless endpoint bound",14,0,FALSE,FALSE,1.72
+"test-corporate-actions-and-valuation.R","valuation refusal discloses stopped time and holdings without an assumption warning",7,0,FALSE,FALSE,1.84
+"test-corporate-actions-and-valuation.R","terminal fields after a hundred cash events retain non-midnight mark-source time",8,0,FALSE,FALSE,1.73999999999998
+"test-corporate-actions-and-valuation.R","cash refusal stops at the effective pulse without posting the dividend",18,0,FALSE,FALSE,2.90000000000001
+"test-corporate-actions-and-valuation.R","strict unsupported facts with no effective clock only count and never stop",6,0,FALSE,FALSE,1.5
+"test-corporate-actions-and-valuation.R","terminal mark refusal prints only STOPPED and assumed terminals warn before metrics",15,0,FALSE,FALSE,3.34999999999999
+"test-corporate-actions-and-valuation.R","clean and settlement-only results do not warn and bar-native output omits valuation",16,0,FALSE,FALSE,4.76999999999998
+"test-corporate-actions-and-valuation.R","corporate-action time tokens preserve UTC seconds before and after the epoch and empty shape",3,0,FALSE,FALSE,0.0100000000000193
+"test-corporate-actions-and-valuation.R","frozen warnings have no materiality threshold and precede metrics",5,0,FALSE,FALSE,1.48999999999998
+"test-cost-model-identity-and-arithmetic.R","cost chains flatten no-ops, preserve order and reject invalid costs",16,0,FALSE,FALSE,0.0499999999999829
+"test-cost-model-identity-and-arithmetic.R","saved candidates, promotion and direct runs preserve cost identity and arithmetic",11,0,FALSE,FALSE,2.42000000000002
+"test-diagnostic-input-gates.R","only completed candidates enter return panels trial counts and DSR",23,0,FALSE,FALSE,1.11000000000001
+"test-documentation-discovery.R","README and package help expose browser-free installed documentation discovery",49,0,FALSE,FALSE,0.0800000000000125
+"test-documentation-example-style.R","narrative examples use base pipes and background articles stay outside installed vignettes",35,0,FALSE,FALSE,0.189999999999998
+"test-documentation-example-style.R","rendered narrative output contains no dependency startup debris",203,0,FALSE,FALSE,0.949999999999989
+"test-documentation-indicators.R","indicator concepts and the TTR adapter have installed articles without retired links",218,0,FALSE,FALSE,0.97999999999999
+"test-documentation-strategy-context.R","the authored table matches both callback surfaces including held nonmembers and an empty axis",6,0,FALSE,FALSE,2.72
+"test-documentation-strategy-context.R","contracted teaching articles keep their examples enabled and errors visible",4,0,FALSE,FALSE,0.0300000000000011
+"test-documentation-strategy-context.R","strategy-development labelled examples produce hand targets through warmup and returns",11,0,FALSE,FALSE,1.07999999999998
+"test-documentation-strategy-context.R","authoring article examples allocate, reserve a leaver, hold missing inputs and enter then exit",14,0,FALSE,FALSE,2.59
+"test-documentation-strategy-context.R","the minimum-variance article holds warmup and solves a symmetric admitted history",5,0,FALSE,FALSE,2.58000000000001
+"test-documentation-strategy-context.R","causal-history visible reads and its single-read estimator execute on a small sealed snapshot",10,0,FALSE,FALSE,1.57999999999998
+"test-documentation-terminal-disclosure.R","source and rendered articles and release notes retain the Sharadar claim boundary",5,0,FALSE,FALSE,0.0300000000000011
+"test-event-staging-and-parallel-sweeps.R","public runs transfer accepted cash rows once and memory sweeps count them with fills",16,0,FALSE,FALSE,3.59
+"test-event-staging-and-parallel-sweeps.R","public runs and sweeps transfer every committed fill once across the batch boundary",21,0,FALSE,FALSE,6.28
+"test-event-staging-and-parallel-sweeps.R","a memory sink refuses captured rows beyond its entry-relative room",4,0,FALSE,FALSE,0.0200000000000102
+"test-event-staging-and-parallel-sweeps.R","worker setup names missing dependencies and supports sequential execution without mirai",7,0,FALSE,FALSE,0.0300000000000011
+"test-event-staging-and-parallel-sweeps.R","parallel candidates keep order, opening economics, risk identity and their own warnings and errors",31,0,FALSE,FALSE,1.82999999999998
+"test-event-staging-and-parallel-sweeps.R","ambient RNG refuses parallel admission and an interruption discards partial results",5,0,FALSE,FALSE,0.449999999999989
+"test-event-staging-and-parallel-sweeps.R","staged history descriptors refuse missing keys, changed owners and changed content",5,0,FALSE,FALSE,0.670000000000016
+"test-event-staging-and-parallel-sweeps.R","memory diagnostic filtering keeps original sequence numbers and an empty NULL shape",4,0,FALSE,FALSE,0.0199999999999818
+"test-event-staging-and-parallel-sweeps.R","worker count stays outside identity and both paths carry the same completion, diagnostics and schedule",61,0,FALSE,FALSE,4.61000000000001
+"test-event-staging-and-parallel-sweeps.R","corporate-action publication emits bounded ordered prefixes and resumes at the next row",9,0,FALSE,FALSE,0.0799999999999841
+"test-execution-and-feature-identity.R","walk-forward recovery locators stay outside run, candidate and session identity",4,0,FALSE,FALSE,3.31999999999999
+"test-execution-and-feature-identity.R","content-equivalent snapshots share rule 6 execution identity across IDs and stores",9,0,FALSE,FALSE,3.06
+"test-execution-and-feature-identity.R","direct indicator captures change feature identity and observable fills",5,0,FALSE,FALSE,2.13
+"test-execution-and-feature-identity.R","concrete feature parameters change feature identity while authored aliases stay stable",6,0,FALSE,FALSE,2.11000000000001
+"test-execution-and-feature-identity.R","walk-forward candidate and session identities bind their inputs at separate layers",23,0,FALSE,FALSE,0.139999999999986
+"test-execution-and-feature-identity.R","walk-forward candidate overrides verify snapshot ID and hash while allowing another path",4,0,FALSE,FALSE,2.39999999999998
+"test-execution-and-feature-identity.R","scheduled candidates retain distinct authored and resolved schedule identity",9,0,FALSE,FALSE,3.29999999999995
+"test-execution-and-feature-identity.R","weekday and month-day arguments enter config identity while the strategy source and tier ignore the schedule",5,0,FALSE,FALSE,4.98000000000002
+"test-execution-and-feature-identity.R","a config carrying a retired engine field or control key refuses, in memory and when stored",15,0,FALSE,FALSE,1.26999999999998
+"test-execution-and-feature-identity.R","stored runs, saved sweeps and walk-forward sessions under another identity rule are refused",17,0,FALSE,FALSE,3.01999999999998
+"test-execution-and-feature-identity.R","a stored config with a near-miss identity rule key refuses as a missing rule",1,0,TRUE,FALSE,0
+"test-execution-and-feature-identity.R","declared-session fingerprints bind each history declaration while bar-native fingerprints omit them",4,0,FALSE,FALSE,11.63
+"test-execution-and-feature-identity.R","the same two aliases declared in opposite orders give equal alias and config identity",6,0,FALSE,FALSE,1.87
+"test-execution-and-feature-identity.R","a config whose history axis, cutoff or treatment rule version differs is refused",13,0,FALSE,FALSE,1.11000000000001
+"test-execution-and-feature-identity.R","a stored built-in feature rebuilds as the built-in with its stored fingerprint, declarations and width",22,0,FALSE,FALSE,2.34999999999997
+"test-execution-and-target-semantics.R","restricted holdings allow hold or exit and held nonmembers may reduce without reversing",11,0,FALSE,FALSE,0.0299999999999727
+"test-execution-and-target-semantics.R","post-risk targets can only shrink strategy intent and existing shorts may hold or cover",12,0,FALSE,FALSE,0.0300000000000296
+"test-execution-and-target-semantics.R","short exposure refuses before any fill and declared sessions refuse compiled spot FIFO at preparation",3,0,FALSE,FALSE,1.15999999999997
+"test-execution-and-target-semantics.R","rebalance and adjust reserve preserved exposure once and distinguish remaining from total capital",6,0,FALSE,FALSE,0.0300000000000296
+"test-execution-and-target-semantics.R","unpriced rebalance weights remain unspent and held skipped exposure caps priced allocations",4,0,FALSE,FALSE,0.0299999999999727
+"test-execution-and-target-semantics.R","sizing skips survive raw target conversion in committed and memory diagnostics",7,0,FALSE,FALSE,1.69999999999999
+"test-execution-and-target-semantics.R","a frozen holding remains visible and the rebalance reserves its exposure once",3,0,FALSE,FALSE,1.32999999999998
+"test-execution-entry-points.R","ledgr_run refuses an empty run_id and non-list params with the recorded conditions before any run row",4,0,FALSE,FALSE,0.420000000000016
+"test-execution-entry-points.R","a run without params hands the strategy an empty list on every pulse",1,0,FALSE,FALSE,1.07999999999998
+"test-execution-entry-points.R","a run on a subset universe of a sealed snapshot completes and stores its snapshot ID",2,0,FALSE,FALSE,1.25
+"test-execution-entry-points.R","bar coverage is required from the executable start: an earlier gap runs, a later gap is refused",2,0,FALSE,FALSE,1.46000000000004
+"test-export-and-family-name-shapes.R","public helpers use package prefixes and durable families have open accessors",4,0,FALSE,FALSE,0.0299999999999727
+"test-export-and-family-name-shapes.R","indicator constructors and registry access have distinct public roles",4,0,FALSE,FALSE,0.0200000000000387
+"test-export-and-family-name-shapes.R","argmax and argmin create selection rules with explicit metric and direction",7,0,FALSE,FALSE,0.0399999999999636
+"test-fact-inspection-and-calendar-adapters.R","history retains future assertions and resolution returns requested true false and unknown states",18,0,FALSE,FALSE,0.110000000000014
+"test-fact-inspection-and-calendar-adapters.R","complete-set omission cites its header while a later partial set and setless assertion add members",4,0,FALSE,FALSE,0.0500000000000114
+"test-fact-inspection-and-calendar-adapters.R","civil sessions cross DST with exact UTC instants and resolution knowledge is presentation-only",7,0,FALSE,FALSE,0.110000000000014
+"test-fact-inspection-and-calendar-adapters.R","snapshot fact inspection leaves stored rows and caller connections unchanged and closes its own connection",7,0,FALSE,FALSE,0.71999999999997
+"test-fact-inspection-and-calendar-adapters.R","synthetic point-in-time inputs are deterministic, calendar-first and locate each teaching case",18,0,FALSE,FALSE,0.210000000000036
+"test-fact-inspection-and-calendar-adapters.R","the shipped point-in-time demo is its recorded generator recipe and runs through a sealed, reopened snapshot",8,0,FALSE,FALSE,1.87
+"test-fact-inspection-and-calendar-adapters.R","qlcal materializes civil dates holiday closures and complete overrides without retaining a calendar",14,0,FALSE,FALSE,0.269999999999982
+"test-fact-inspection-and-calendar-adapters.R","materialized qlcal sessions reopen inspect and run in a fresh process without loading qlcal",4,0,FALSE,FALSE,1.77999999999997
+"test-fills-and-sweep-restoration.R","fills eagerly retain their full schema even when no fill occurred",10,0,FALSE,FALSE,2.20999999999998
+"test-fills-and-sweep-restoration.R","reversal legs split source fees and realize their own gross FIFO P&L",8,0,FALSE,FALSE,1.07999999999998
+"test-fills-and-sweep-restoration.R","sweep review restores ranked risk lineage and leaves presentation top lineage free",20,0,FALSE,FALSE,0.779999999999973
+"test-fills-and-sweep-restoration.R","fractional lots closed by two sales leave a flat position on both clocks, also on reopening and reconstruction",20,0,FALSE,FALSE,3.28000000000003
+"test-fills-and-sweep-restoration.R","optional dplyr row operations retain candidate association and risk lineage",12,0,FALSE,FALSE,0.610000000000014
+"test-fold-accounting.R","non-fill position history retains earlier changes when its typed buffers grow",8,0,FALSE,FALSE,0.0299999999999727
+"test-fold-accounting.R","growing non-fill histories and mixed fills conserve the book and preserve earlier output",40,0,FALSE,FALSE,6.69
+"test-fold-accounting.R","a costed run publishes the fills, ledger and equity the pin recorded",30,0,FALSE,FALSE,1.5
+"test-fold-accounting.R","a decision on the final pulse is recorded and executes nothing",6,0,FALSE,FALSE,1.55000000000001
+"test-fold-accounting.R","halving every price after a cutoff changes nothing up to it",7,0,FALSE,FALSE,2.81999999999999
+"test-fold-accounting.R","a cost chain resolves each fill's price and fee as the pin recorded them",18,0,FALSE,FALSE,0.089999999999975
+"test-fold-accounting.R","a notional fee is charged on the spread-adjusted price before the price is rounded",2,0,FALSE,FALSE,0.0199999999999818
+"test-fold-accounting.R","a next-open fill takes its own instrument's next open and resolves its cost there",6,0,FALSE,FALSE,1.02000000000004
+"test-fold-accounting.R","the lot kernel replays the pin's recorded streams row for row",2,0,FALSE,FALSE,0.0600000000000023
+"test-fold-accounting.R","exact closes, over-closes and several live lots give the pin's complete books",10,0,FALSE,FALSE,0.0600000000000023
+"test-fold-accounting.R","invalid fill quantities, prices, sides and fees refuse and leave the book unchanged",12,0,FALSE,FALSE,0.0400000000000205
+"test-fold-accounting.R","fractional long and short lots closed to zero leave no live lot and no basis",4,0,FALSE,FALSE,0.0199999999999818
+"test-fold-accounting.R","an earlier fill's non-finite cash delta refuses before a later fill's lot overflow",2,0,FALSE,FALSE,1.02999999999997
+"test-fold-accounting.R","a fill whose lot accounting overflows refuses as invalid fill input before any later delta check",2,0,FALSE,FALSE,1.14000000000004
+"test-fold-accounting.R","an opening liquidation's fill keeps its gross P&L while the stored book realizes it net of the fee",7,0,FALSE,FALSE,1.31999999999999
+"test-fold-accounting.R","a target through zero from an opening long refuses as short exposure",1,0,FALSE,FALSE,0.870000000000005
+"test-fold-accounting.R","a rerun after a failed attempt starts at pulse one and realizes the opening basis once",14,0,FALSE,FALSE,2.02000000000004
+"test-fold-accounting.R","an opening book enters as opening rows and its lots are closed first, as the pin recorded",29,0,FALSE,FALSE,1.56
+"test-fold-accounting.R","a lifetime terminal posts one disposition before the decision, at its mark, with no fee and no fill",10,0,FALSE,FALSE,1.54999999999995
+"test-fold-accounting.R","a fill's fee is split over its close and open legs in proportion to their quantities, close leg first",7,0,FALSE,FALSE,0.0300000000000296
+"test-fold-accounting.R","stored ledger rows are validated before replay: malformed rows refuse",13,0,FALSE,FALSE,0.0500000000000114
+"test-fold-accounting.R","stored dispositions replay only with their FIFO realization and quantity, the earliest bad event refusing first",11,0,FALSE,FALSE,0.109999999999957
+"test-fold-accounting.R","an overflowing dividend, sale or valuation refuses where the pin refused it, keeping only the opening row",12,0,FALSE,FALSE,4.34000000000003
+"test-fold-accounting.R","a sweep candidate refuses the same overflows as the run, also under spot_fifo",6,0,FALSE,FALSE,3.19999999999999
+"test-fold-accounting.R","stored accounting refuses non-increasing sequences and backwards time across fetched blocks",8,0,FALSE,FALSE,0.0300000000000296
+"test-fold-accounting.R","a batch refuses at its earliest failing fill, a corrupt book refuses its applied rows, and nothing opens through a lot",6,0,FALSE,FALSE,0.0500000000000114
+"test-fold-accounting.R","a terminal disposition may close lots at a price of zero, never at a negative price",4,0,FALSE,FALSE,0.0299999999999727
+"test-fold-accounting.R","a declared-session fill at the next session's opening is recorded at that session's close and first valued there",5,0,FALSE,FALSE,1.31
+"test-fold-carrier.R","opening import builds the pin's lot books and refuses what the pin refused",218,0,FALSE,FALSE,0.900000000000034
+"test-fold-carrier.R","a single fill gives the pin's book and applied row, leaves its input book unchanged and computes no cash",285,0,FALSE,FALSE,1.13999999999999
+"test-fold-carrier.R","the lot kernel replays the pin's Kahan, disposition, earliest-row and through-lot streams step for step",106,0,FALSE,FALSE,0.520000000000039
+"test-fold-carrier.R","a corrupt imported lot book refuses at fold entry, while imported positions are kept as given",7,0,FALSE,FALSE,0.0299999999999727
+"test-fold-carrier.R","the code dictionaries hold the contract's tokens in order, and code 0 decodes to the empty string",5,0,FALSE,FALSE,0.0200000000000387
+"test-fold-carrier.R","an empty lot operation keeps the book and returns typed empty applied rows",6,0,FALSE,FALSE,0.0199999999999818
+"test-fold-carrier.R","reason segments preserve first-emission order and remove repeated tokens within each row",4,0,FALSE,FALSE,0.00999999999999091
+"test-fold-carrier.R","stored replay applies one kernel operation per event and adds each cash effect once, in event order",43,0,FALSE,FALSE,0.169999999999959
+"test-fold-carrier.R","a malformed plan hand-off refuses at its debug-only carrier check",7,0,FALSE,FALSE,0.0200000000000387
+"test-fold-core.R","a fold without pulses preserves its opening state axis and writes no completion",12,0,FALSE,FALSE,0.550000000000011
+"test-fold-core.R","the tight-cash run publishes the ledger, equity and diagnostics the pin recorded",29,0,FALSE,FALSE,1.35999999999996
+"test-fold-core.R","the affordability scan accepts and rejects the pin's candidates",30,0,FALSE,FALSE,0.149999999999977
+"test-fold-core.R","a pulse plan holds each decision once: fills in decision order, then early and affordability rejections",11,0,FALSE,FALSE,0.0600000000000023
+"test-fold-core.R","a plan rejects what it cannot fill instead of filling a non-finite or unaffordable row",4,0,FALSE,FALSE,0.0400000000000205
+"test-fold-core.R","the planner refuses an invalid row with the per-fill class, the earliest row first",5,0,FALSE,FALSE,0.0299999999999727
+"test-fold-core.R","a target change is absolute at small magnitude and relative above it",4,0,FALSE,FALSE,0.00999999999999091
+"test-fold-core.R","a run and a sweep candidate of one experiment give the same equity, closed trades and final-pulse row",15,0,FALSE,FALSE,1.5
+"test-fold-core.R","an error inside the fold reaches the caller and leaves no published result of the run or candidate",7,0,FALSE,FALSE,1.33999999999997
+"test-fold-core.R","the strategy sees decision-time values only, and the fill takes the next open it could not see",3,0,FALSE,FALSE,1.10000000000002
+"test-fold-core.R","an exception diagnostic after a rolled-back pulse continues the durable diagnostic sequence",3,0,FALSE,FALSE,0.229999999999961
+"test-fold-core.R","the fold's diagnostic writer hands rows to the sink in chunks of at most 65,536, in order",4,0,FALSE,FALSE,0.0399999999999636
+"test-fold-core.R","a diagnostic chunk whose write failed is kept and written once by the retry",2,0,FALSE,FALSE,0.0200000000000387
+"test-fold-core.R","the memory summary reads the fold's equity record with its values, UTC times and final equity",6,0,FALSE,FALSE,0.0399999999999636
+"test-fold-core.R","a pulse whose recorded cash differs from the affordability scan's stops INCOMPLETE at P3 with no P4 effect",6,0,FALSE,FALSE,1.40000000000003
+"test-fold-core.R","P5 refuses a recorded cash that differs from the scan's cash, before the non-finite reconciliation check",7,0,FALSE,FALSE,2.25
+"test-fold-core.R","the debug mode accepts only unset, 0 and 1, and its debug-only post-risk check refuses a missing quantity",8,0,FALSE,FALSE,0.0299999999999727
+"test-fold-core.R","a worker that loads ledgr in another debug mode than its parent refuses",3,0,FALSE,FALSE,0.420000000000016
+"test-fold-core.R","one compiler maps each schedule rule onto the parent session axis with exact boundaries",18,0,FALSE,FALSE,0.0800000000000409
+"test-fold-core.R","the schedule compiler and declarations refuse what they cannot resolve",14,0,FALSE,FALSE,0.0500000000000114
+"test-fold-core.R","a scheduled skip writes one skip row, decides and plans nothing, and still values and reconciles the pulse",19,0,FALSE,FALSE,3.08999999999997
+"test-fold-core.R","scheduled skips bind and settle dividends and a failed scheduled attempt restarts to clean economics",19,0,FALSE,FALSE,3.55000000000001
+"test-fold-core.R","a schedule with no due pulse refuses a flat run but runs a held opening, and needs declared sessions",6,0,FALSE,FALSE,2.31999999999999
+"test-json-durable-bytes.R","canonical JSON writes the contracted literal bytes",13,0,FALSE,FALSE,0.0699999999999932
+"test-json-durable-bytes.R","keys of lists and vectors sort by radix order whatever the collation locale",5,0,FALSE,FALSE,1.18000000000001
+"test-json-durable-bytes.R","a config's JSON and hash do not depend on the order its fields were written in",5,0,FALSE,FALSE,1.10000000000002
+"test-json-durable-bytes.R","the nested reader keeps singleton arrays as arrays and the config reader unboxes them",5,0,FALSE,FALSE,0.00999999999999091
+"test-json-feature-map-objects.R","a feature map and the equivalent plain list give one feature identity, and the aliases enter the config",6,0,FALSE,FALSE,2.42000000000002
+"test-json-session-local-keys.R","the pair key keeps the duplicates of the text it replaced and never collides across the separator",4,0,FALSE,FALSE,0.0300000000000296
+"test-json-session-local-keys.R","ingest finds one instrument and instant given in two spellings as a duplicate",1,0,FALSE,FALSE,0
+"test-json-session-local-keys.R","ingest keeps two instants that print alike in a local zone as two bars",2,0,FALSE,FALSE,0.279999999999973
+"test-json-session-local-keys.R","canonical JSON's session cache never returns one input's bytes for another",7,0,FALSE,FALSE,0.0400000000000205
+"test-persistence-completion-evidence.R","an incomplete saved candidate preserves affected-ID arrays and the five valuation assumptions",15,0,FALSE,FALSE,0.849999999999966
+"test-persistence-completion-evidence.R","incomplete terminal evidence reopens and repeats unchanged without replay",19,0,FALSE,FALSE,2.86000000000001
+"test-persistence-completion-evidence.R","interruptions before a stopping pulse and at the final pulse restart to clean completion",16,0,FALSE,FALSE,5.53000000000003
+"test-persistence-completion-evidence.R","nonterminal rows with valid committed completion finalize without a second fold",8,0,FALSE,FALSE,1.90999999999997
+"test-persistence-completion-evidence.R","a stop on the first pulse persists typed empty equity without an invented valuation",9,0,FALSE,FALSE,1.61000000000001
+"test-persistence-connections.R","owned drivers keep secret storage inside the current R session when supported",3,0,FALSE,FALSE,0.140000000000043
+"test-persistence-connections.R","composite sweep promotion precompute walk-forward and development reads release their store connections",6,0,FALSE,FALSE,4.02999999999997
+"test-persistence-connections.R","dependency connection errors reach the caller with their original class and message",1,0,FALSE,FALSE,11.45
+"test-persistence-connections.R","completed economics and metadata are durable before the handle is closed",12,0,FALSE,FALSE,1.59999999999997
+"test-persistence-connections.R","ledgr joins a caller's DuckDB instance and leaves its connection usable",3,0,FALSE,FALSE,1.05000000000001
+"test-persistence-connections.R","closing a borrower releases no resource owned by a held store",2,0,FALSE,FALSE,0.28000000000003
+"test-persistence-current-format.R","both schema constructors produce the frozen current catalogue and typed storage",21,0,FALSE,FALSE,0.449999999999989
+"test-persistence-current-format.R","marker gating ignores temporary markers on an unmarked populated store",1,0,TRUE,FALSE,0
+"test-persistence-current-format.R","marker gating precedes constraints while current markers leave missing tables to validation",5,0,FALSE,FALSE,0.210000000000036
+"test-persistence-current-format.R","a stored identity-rule fingerprint mismatch names the identity binding",3,0,FALSE,FALSE,0.0999999999999659
+"test-persistence-current-format.R","catalogue validation refuses changed defaults types and extra columns but ignores other catalogues",7,0,FALSE,FALSE,0.430000000000007
+"test-persistence-current-format.R","saved-sweep reopening validates the current catalogue and refuses an older identity rule",4,0,FALSE,FALSE,1
+"test-persistence-current-format.R","stored runs and walk-forward sessions refuse missing differently typed and older identity rules",7,0,FALSE,FALSE,2.72000000000003
+"test-persistence-current-format.R","noncurrent markers refuse with their cause and never repair a populated store",70,0,FALSE,FALSE,0.680000000000007
+"test-persistence-current-format.R","invalid and mismatched fingerprints fail closed and identify changed constants",11,0,FALSE,FALSE,0.120000000000005
+"test-persistence-current-format.R","store creation is empty-only and a dependency failure rolls its DDL back",9,0,FALSE,FALSE,0.170000000000016
+"test-persistence-current-format.R","validation detects a changed catalogue after a successful open and leaves rows intact",17,0,FALSE,FALSE,0.889999999999986
+"test-persistence-current-format.R","DuckDB enforces current status, not-null, primary and event sequence constraints",10,0,FALSE,FALSE,0.140000000000043
+"test-persistence-durability.R","closed handles stay locators and verified reopen executes no strategy or writes",17,0,FALSE,FALSE,2.56999999999999
+"test-persistence-durability.R","uninterpretable constraint metadata refuses instead of changing durable rows",2,0,FALSE,FALSE,0.0900000000000318
+"test-persistence-fold-evidence.R","restarted acquisition and spin-off composition bind only the processed run",62,0,FALSE,FALSE,12.3
+"test-persistence-fold-evidence.R","context construction failures are valuation and state application failures are accounting",7,0,FALSE,FALSE,1.71999999999997
+"test-persistence-fold-evidence.R","a failure before terminal append preserves the error and commits no terminal effects",13,0,FALSE,FALSE,1.28000000000003
+"test-persistence-fold-evidence.R","durable restarts preserve carried entry and exit anchors and absolute bar ages",12,0,FALSE,FALSE,3.13
+"test-persistence-fold-evidence.R","preparation errors and interrupts persist FAILED and reach the caller",6,0,FALSE,FALSE,1.06999999999999
+"test-persistence-fold-evidence.R","risk-changed decisions keep physical targets and corrupt coverage never implies hold",7,0,FALSE,FALSE,1.20999999999998
+"test-persistence-fold-evidence.R","only exact fresh unrestricted marks qualify for implicit clean evidence",8,0,FALSE,FALSE,0.0400000000000205
+"test-persistence-fold-evidence.R","no-fill rows retain strategy and risk targets and the actual pulse-start holding",11,0,FALSE,FALSE,1.55000000000001
+"test-persistence-fold-evidence.R","empty CREATED and RUNNING attempts restart from pulse one and post their opening once",12,0,FALSE,FALSE,2.96999999999997
+"test-persistence-fold-evidence.R","fixed and membership diagnostic decoders refuse damaged sequence, order and fill associations",28,0,FALSE,FALSE,3.55000000000001
+"test-persistence-fold-evidence.R","transfer errors and interrupts roll back the attempt and a retry posts the opening once",26,0,FALSE,FALSE,3.13999999999999
+"test-persistence-fold-evidence.R","a dividend excludes shares bought at the entitlement session open",6,0,FALSE,FALSE,1.46000000000004
+"test-persistence-fold-evidence.R","decisions after a fill and a cash acquisition record the holding each change left",6,0,FALSE,FALSE,1.38999999999999
+"test-persistence-run-discovery.R","empty and unfinished inventories retain typed unknown completion and telemetry",25,0,FALSE,FALSE,1.97000000000003
+"test-persistence-run-discovery.R","a preparation failure remains discoverable with unknown completion evidence",5,0,FALSE,FALSE,0.910000000000025
+"test-persistence-run-discovery.R","FAILED inventory rows expose retained real completion and run info reads without callbacks or writes",16,0,FALSE,FALSE,1.53999999999996
+"test-persistence-run-discovery.R","scheduled completed readers verify declarations and counts while unfinished counts may be missing",9,0,FALSE,FALSE,1.55000000000001
+"test-persistence-run-discovery.R","scheduled completed inventories refuse negative schedule counts",1,0,TRUE,FALSE,0
+"test-persistence-run-discovery.R","an incomplete drawdown retains prefix metrics and prints completion before identity",18,0,FALSE,FALSE,1.91000000000003
+"test-persistence-run-lifecycle.R","labels, archives and tags preserve identity and artifacts and archived runs still open",23,0,FALSE,FALSE,2.63999999999999
+"test-persistence-run-lifecycle.R","failed runs report their original error and cannot open as completed handles",3,0,FALSE,FALSE,1.05000000000001
+"test-persistence-snapshot-workflows.R","CSV snapshots preserve seal metadata through verified reopen and execute later",7,0,FALSE,FALSE,1.38
+"test-persistence-snapshot-workflows.R","direct snapshot construction exposes CREATED until sealing",3,0,FALSE,FALSE,0.189999999999998
+"test-persistence-telemetry-and-recovery.R","compact success and failure telemetry persists while detailed clocks are session-scoped",16,0,FALSE,FALSE,1.96999999999997
+"test-persistence-telemetry-and-recovery.R","a post-fold error survives telemetry failure and committed completion recovers without replay",10,0,FALSE,FALSE,1.5
+"test-persistence-telemetry-and-recovery.R","ingestion and eager reads preserve both a present seed and its absence",7,0,FALSE,FALSE,2.36000000000001
+"test-persistence-telemetry-and-recovery.R","a failed success-telemetry write leaves DONE economics and completion durable",7,0,FALSE,FALSE,1.50999999999999
+"test-plan-and-result-disclosure.R","plans disclose effective defaults and assumptions without invoking a strategy or writing a run",12,0,FALSE,FALSE,0.569999999999993
+"test-plan-and-result-disclosure.R","results disclose assumed session knowledge and mark defaults by value",12,0,FALSE,FALSE,3.28000000000003
+"test-plan-and-result-disclosure.R","results name a membership universe and show no assumption label when every applied fact is evidenced",14,0,FALSE,FALSE,3.10999999999996
+"test-plan-and-result-disclosure.R","bar-native results, experiments and plans disclose their clock and no history policy",13,0,FALSE,FALSE,1.44
+"test-plan-and-result-disclosure.R","outer schedules disclose decision and skip counts while inner due queries leave callbacks on every pulse",11,0,FALSE,FALSE,3.07999999999998
+"test-promotion-commit-and-audit.R","promotion records the original row and reordered selection view after a successful run",13,0,FALSE,FALSE,2.56999999999999
+"test-promotion-commit-and-audit.R","a changed opening warns, records identity differences and still commits",5,0,FALSE,FALSE,2.34000000000003
+"test-promotion-commit-and-audit.R","a promotion-context database failure warns and leaves the committed run DONE",5,0,FALSE,FALSE,1.56
+"test-promotion-commit-and-audit.R","each changed candidate identity warns, is recorded as the only mismatch and still commits",35,0,FALSE,FALSE,9.37
+"test-promotion-commit-and-audit.R","promotion refuses a candidate from another snapshot unless the caller opts out, and one without a snapshot hash",7,0,FALSE,FALSE,2.09999999999997
+"test-provider-knowledge-and-timing.R","rebuilt entitlements bind prior-pulse holdings and first-pulse openings",2,0,FALSE,FALSE,0.0199999999999818
+"test-provider-knowledge-and-timing.R","members sort by stable ID before held nonmembers and provider reads are independent of query order",8,0,FALSE,FALSE,0.510000000000105
+"test-provider-knowledge-and-timing.R","status coverage is all or nothing and a future-known winner cannot shadow a current conflict",4,0,FALSE,FALSE,0.409999999999968
+"test-provider-knowledge-and-timing.R","next-open eligibility uses both execution clocks and a rejected order does not stand over",6,0,FALSE,FALSE,2.98000000000002
+"test-provider-knowledge-and-timing.R","membership stays frozen from the decision and the final close has no execution opportunity",8,0,FALSE,FALSE,1.65999999999997
+"test-provider-knowledge-and-timing.R","missing fact knowledge refuses every preparation entry before persistent work",27,0,FALSE,FALSE,4.25
+"test-provider-knowledge-and-timing.R","membership segment limits count complete partial and lagged sets without truncation",8,0,FALSE,FALSE,0.0499999999999545
+"test-provider-knowledge-and-timing.R","the default segment limit is four per fact and at least sixteen",6,0,FALSE,FALSE,0.0400000000000773
+"test-provider-knowledge-and-timing.R","a declared experiment segment limit refuses each fact family at run preparation and enters config identity",9,0,FALSE,FALSE,6.63
+"test-provider-knowledge-and-timing.R","quotation-only and lifetime-inactive instruments are decision restrictions that allow only hold or exit",6,0,FALSE,FALSE,3.07999999999993
+"test-provider-knowledge-and-timing.R","future-only membership changes identity but cannot rewrite earlier decisions or economic results",4,0,FALSE,FALSE,3.17000000000007
+"test-provider-knowledge-and-timing.R","assume-effective knowledge fills missing values without replacing supplied evidence",3,0,FALSE,FALSE,0.0499999999999545
+"test-provider-knowledge-and-timing.R","the penultimate close fills at the final open and a target change at the terminal close records no fill",8,0,FALSE,FALSE,1.45000000000005
+"test-result-reads-and-explanations.R","result wrappers expose all seven raw tables with UTC times and reject unknown tables",36,0,FALSE,FALSE,2.98000000000002
+"test-result-reads-and-explanations.R","unchanged targets explain as no action and explanations survive reopen without callbacks",15,0,FALSE,FALSE,1.87
+"test-result-reads-and-explanations.R","an executed decision explains its fill, resulting position and completion, and history orders those rows",4,0,FALSE,FALSE,1.79999999999995
+"test-result-reads-and-explanations.R","a late scoring start reports a stale mark carried from before it on the first pulse",5,0,FALSE,FALSE,1.49000000000001
+"test-result-reads-and-explanations.R","the print headline states an intraday period in full UTC instants and the closed-trade count",2,0,FALSE,FALSE,1.24000000000001
+"test-result-reads-and-explanations.R","a DONE run reopens and reads durable results with an unsupported snapshot hash-rule marker",4,0,FALSE,FALSE,1.55999999999995
+"test-result-reads-and-explanations.R","an INCOMPLETE run refuses to reopen over an unsupported snapshot hash-rule marker",2,0,FALSE,FALSE,1.53999999999996
+"test-result-reads-and-explanations.R","a run in its own store reads over a separate snapshot store and refuses later damage to either store",9,0,FALSE,FALSE,3.10000000000002
+"test-result-reads-and-explanations.R","summary reports each instrument's unreachable warmup and changes no result, metric or stored row",9,0,FALSE,FALSE,1.94999999999993
+"test-result-reads-and-explanations.R","selected display columns preserve order and summary leaves stored evidence untouched",10,0,FALSE,FALSE,1.72000000000003
+"test-result-reads-and-explanations.R","plotting produces a plot without altering run evidence",2,0,FALSE,FALSE,1.75
+"test-result-reads-and-explanations.R","diagnostic query failures retain caller memory settings and classify real backend exhaustion",4,0,FALSE,FALSE,0.0600000000000591
+"test-return-panels-and-retained-evidence.R","wide and long panels normalize labels and preserve ordered candidate values",13,0,FALSE,FALSE,0.0799999999999272
+"test-return-panels-and-retained-evidence.R","malformed or tampered panels cannot enter native diagnostics",5,0,FALSE,FALSE,0.0300000000000864
+"test-return-panels-and-retained-evidence.R","retained series drop structural first NA and wide names escape only reserved candidate ids",15,0,FALSE,FALSE,0.909999999999968
+"test-return-panels-and-retained-evidence.R","closed trade retention is minimal opt-in evidence and reopens without reconstructing fills",9,0,FALSE,FALSE,1.02999999999997
+"test-return-panels-and-retained-evidence.R","optional xts projection preserves candidate names as external evidence",4,0,FALSE,FALSE,0.519999999999982
+"test-scoring-and-feature-start.R","dated openings bound scoring in runs, sweeps, promotion and windows",7,0,FALSE,FALSE,3.01999999999998
+"test-scoring-and-feature-start.R","a saved sweep with default retention preserves its scoring range on reopening",1,0,TRUE,FALSE,0
+"test-scoring-and-feature-start.R","a saved sweep with retained returns preserves its exact scoring range on reopening",2,0,FALSE,FALSE,0.690000000000055
+"test-scoring-and-feature-start.R","opening dates clamp, round forward to a pulse, or refuse a one-pulse run",6,0,FALSE,FALSE,2.16999999999996
+"test-scoring-and-feature-start.R","window boundaries preserve sealed dates and refuse a different execution start",11,0,FALSE,FALSE,1.28000000000009
+"test-scoring-and-feature-start.R","late scoring uses data-start feature history and precompute refuses mismatched causal inputs",13,0,FALSE,FALSE,4
+"test-scoring-and-feature-start.R","a dated opening on declared sessions fills at the next open and scores stale marks inside its range",14,0,FALSE,FALSE,2.57999999999993
+"test-selection-status-and-eligibility.R","mixed status candidates disclose counts and flags while only DONE remains eligible",34,0,FALSE,FALSE,4.98000000000002
+"test-selection-status-and-eligibility.R","walk-forward training ranks only DONE candidates and score rows carry completion fields after completion_json",12,0,FALSE,FALSE,2.30000000000007
+"test-selection-status-and-eligibility.R","walk-forward score rows carry all five valuation flags by value, also when reopened",14,0,FALSE,FALSE,2.04999999999995
+"test-snapshot-bar-validation.R","sealing refuses invalid directly appended bars and publishes no root or sealed status",49,0,FALSE,FALSE,1.63
+"test-snapshot-bar-validation.R","no non-positive price becomes a mark, while zero volume with positive prices is valid",13,0,FALSE,FALSE,2.27999999999997
+"test-snapshot-bar-validation.R","sub-second instants refuse at the adapter and in timestamp normalization",6,0,FALSE,FALSE,0.0100000000001046
+"test-snapshot-bar-validation.R","hash timestamps must be POSIXct and encode as a presence byte and little-endian seconds",4,0,FALSE,FALSE,0.0199999999999818
+"test-snapshot-bar-validation.R","integer-backed and double-backed POSIXct inputs store the same bars, sessions and root",3,0,FALSE,FALSE,0.840000000000032
+"test-snapshot-bar-validation.R","the adapters store prices rounded to eight decimals and directly appended rows as given",3,0,FALSE,FALSE,1.26999999999998
+"test-snapshot-bar-validation.R","bars must be chronological per instrument and timestamps normalize to literal ISO-Z text",15,0,FALSE,FALSE,0.0599999999999454
+"test-snapshot-bar-validation.R","ledgr_iso_utc and ledgr_utc convert supported instants and refuse the rest",14,0,FALSE,FALSE,0.0600000000000591
+"test-snapshot-bar-validation.R","ledgr_utc reproduces the frozen scalar results, alone and inside a vector",173,0,FALSE,FALSE,0.860000000000014
+"test-snapshot-bar-validation.R","CSV text columns keep all-numeric values and a literal NA ticker as text",17,0,FALSE,FALSE,3.80999999999995
+"test-snapshot-bar-validation.R","the CSV reader refuses a bad path, a non-UTF-8 encoding and each malformed file",12,0,FALSE,FALSE,0.870000000000005
+"test-snapshot-bar-validation.R","a CSV timestamp without Z and a UTF-8 byte-order mark are accepted",2,0,FALSE,FALSE,0.509999999999991
+"test-snapshot-bar-validation.R","a quarantined row keeps its extra columns in its saved copy, outside the root",27,0,FALSE,FALSE,3.31999999999994
+"test-snapshot-bar-validation.R","simulated bars are seeded, typed and argument-checked",11,0,FALSE,FALSE,0.07000000000005
+"test-snapshot-bar-validation.R","Yahoo extraction returns one instrument's bars with ISO-Z instants",3,0,FALSE,FALSE,0.00999999999999091
+"test-snapshot-identity-and-verification.R","rule 4 reproduces the conformance roots of the bar corpus",13,0,FALSE,FALSE,2.28999999999996
+"test-snapshot-identity-and-verification.R","rule 4 reproduces the conformance roots of civil-time session and membership facts",2,0,FALSE,FALSE,0.860000000000014
+"test-snapshot-identity-and-verification.R","the root excludes the snapshot ID and envelope metadata and binds bar and instrument values",6,0,FALSE,FALSE,0.670000000000073
+"test-snapshot-identity-and-verification.R","rule 4 reproduces the conformance roots of real inputs holding every fact family",3,0,FALSE,FALSE,6.15999999999997
+"test-snapshot-identity-and-verification.R","fact content moves the root, while the order facts and rows arrive in does not",6,0,FALSE,FALSE,2.75999999999999
+"test-snapshot-identity-and-verification.R","a tampered fact table keeps the stored root but refuses the next run and fact read",25,0,FALSE,FALSE,5.86000000000001
+"test-snapshot-identity-and-verification.R","a stored hash-rule marker other than 4 refuses at every content boundary",76,0,FALSE,FALSE,2.42000000000007
+"test-snapshot-identity-and-verification.R","a committed seal or a successful verification establishes the process-local verified entry",10,0,FALSE,FALSE,2.04999999999995
+"test-snapshot-identity-and-verification.R","a seal whose hash read or commit fails, or one in an in-memory store, enters nothing",11,0,FALSE,FALSE,0.870000000000005
+"test-snapshot-identity-and-verification.R","a seal stores its status, time and root, and sealing again returns the same root",8,0,FALSE,FALSE,0.279999999999973
+"test-snapshot-identity-and-verification.R","a failed check removes every proof for the snapshot, so restoring the old root revives none",24,0,FALSE,FALSE,0.830000000000041
+"test-snapshot-identity-and-verification.R","an explicit verification recomputes the root even for a verified handle",3,0,FALSE,FALSE,0.360000000000014
+"test-snapshot-identity-and-verification.R","serialized research objects start unverified in a fresh R process",3,0,FALSE,FALSE,1.21999999999991
+"test-snapshot-off-session-bars.R","an off-session bar is sealed and recorded outside the hash, and is never a pulse",17,0,FALSE,FALSE,3.17999999999995
+"test-snapshot-off-session-bars.R","under quarantine an off-session record sits beside a quarantined row and keeps the supplied text",3,0,FALSE,FALSE,0.5
+"test-snapshot-off-session-bars.R","an off-session record keeps Latin-1 text as UTF-8 and an infinite extra value as the string Inf",4,0,FALSE,FALSE,0.419999999999959
+"test-snapshot-open-and-trust.R","a custom snapshot ID needs no warning and a malformed generated-style ID warns",3,0,FALSE,FALSE,0.460000000000036
+"test-snapshot-open-and-trust.R","creation stores a CREATED row with canonical metadata, generates IDs and refuses a duplicate",5,0,FALSE,FALSE,0.120000000000005
+"test-snapshot-open-and-trust.R","snapshot info returns its columns in order before and after sealing",13,0,FALSE,FALSE,0.350000000000023
+"test-snapshot-open-and-trust.R","snapshots are listed through a connection or a path, by status, and the path is closed again",12,0,FALSE,FALSE,0.259999999999991
+"test-snapshot-open-and-trust.R","opening takes the only sealed snapshot and never creates a store or opens an unsealed snapshot",7,0,FALSE,FALSE,0.730000000000018
+"test-snapshot-open-and-trust.R","a snapshot built by direct appends records its metadata, reopens verified and runs",5,0,FALSE,FALSE,1.37
+"test-snapshot-open-and-trust.R","a run store over a separate snapshot store keys its verification by the snapshot store",3,0,FALSE,FALSE,0.529999999999973
+"test-snapshot-point-in-time-facts.R","session calendars are complete, knowledge-bounded and resolve local times across DST",12,0,FALSE,FALSE,0.360000000000014
+"test-snapshot-point-in-time-facts.R","a session's instants must fall on its date and no two sessions share one",4,0,FALSE,FALSE,0.190000000000055
+"test-snapshot-point-in-time-facts.R","a Date fact resolves to its venue session's open and records its civil evidence",17,0,FALSE,FALSE,0.340000000000032
+"test-snapshot-point-in-time-facts.R","assume_effective fills only missing knowledge times, and set headers order by resolved knowledge",8,0,FALSE,FALSE,0.269999999999982
+"test-snapshot-point-in-time-facts.R","corporate-action clocks are ordered on resolved instants and knowledge defaults to the effective session",12,0,FALSE,FALSE,0.42999999999995
+"test-snapshot-point-in-time-facts.R","filled corporate-action knowledge is recorded as assumed and supplied knowledge as evidenced",7,0,FALSE,FALSE,0.0500000000000682
+"test-snapshot-point-in-time-facts.R","a dated dividend is known at its session's open and posts its cash once at the effective close",5,0,FALSE,FALSE,1.30999999999995
+"test-snapshot-point-in-time-facts.R","a known corporate action without an event clock refuses exactly at its knowledge pulse, in a run and a sweep",11,0,FALSE,FALSE,3.63
+"test-snapshot-point-in-time-facts.R","an effect without an entitlement clock refuses exactly at the pulse it would act on and posts nothing",41,0,FALSE,FALSE,25.9400000000001
+"test-snapshot-point-in-time-facts.R","corporate-action rows refuse unvalidated terms, inconsistent completeness, incomplete tiers and payment before effect",11,0,FALSE,FALSE,0.0900000000000318
+"test-snapshot-point-in-time-facts.R","trading-status corrections form an acyclic forest and only true conflicts refuse",15,0,FALSE,FALSE,0.110000000000014
+"test-snapshot-point-in-time-facts.R","membership and lifetime intervals are half-open and refuse incompatible overlapping states",12,0,FALSE,FALSE,0.139999999999986
+"test-snapshot-point-in-time-facts.R","identical fact rows collapse and one identity with two payloads refuses",6,0,FALSE,FALSE,0.0699999999999363
+"test-snapshot-point-in-time-facts.R","a family edited after construction is refused whatever else the bundle holds",10,0,FALSE,FALSE,0.230000000000018
+"test-snapshot-point-in-time-facts.R","a halt superseded by its correction gives way before precedence, and applies only once known",3,0,FALSE,FALSE,5.04999999999995
+"test-snapshot-point-in-time-facts.R","membership snapshots take rows or member lists, never both, and keep completeness per set",11,0,FALSE,FALSE,0.1099999999999
+"test-snapshot-point-in-time-facts.R","validation is a dry run that maps daily labels to session closes and classifies every row and fact",20,0,FALSE,FALSE,0.530000000000086
+"test-snapshot-point-in-time-facts.R","explicit quarantine is hashed, reopenable and read back as stored",15,0,FALSE,FALSE,1.96999999999991
+"test-snapshot-point-in-time-facts.R","quarantine needs declared sessions and never hides a duplicate or an empty valid partition",3,0,FALSE,FALSE,0.129999999999995
+"test-snapshot-point-in-time-facts.R","seal validation checks a complete membership set's stored rows",2,0,FALSE,FALSE,0.530000000000086
+"test-snapshot-trust-boundary.R","a sealed snapshot changed after sealing is refused with the recorded condition before any run row",4,0,FALSE,FALSE,0.469999999999914
+"test-snapshot-trust-boundary.R","without a verified entry in the process, a run, a sweep and a walk-forward recompute the root and refuse a changed snapshot",7,0,FALSE,FALSE,0.700000000000045
+"test-standard-metrics.R","standard metrics use public first and last equity and adjacent period returns",9,0,FALSE,FALSE,1.60000000000002
+"test-standard-metrics.R","short flat missing constant and invalid Sharpe inputs return typed missing values",20,0,FALSE,FALSE,1.39999999999998
+"test-standard-metrics.R","default calendar markers and risk-free labels survive reopen outside execution identity",13,0,FALSE,FALSE,1.27999999999997
+"test-standard-metrics.R","annualized return needs two equity rows, a valid cadence and a nonzero start",8,0,FALSE,FALSE,0.0300000000000864
+"test-standard-metrics.R","the default calendar marker shows on plan, experiment, run and summary output through reopen",16,0,FALSE,FALSE,2.63999999999999
+"test-standard-metrics.R","printed metrics show withheld fields as withheld and return the metrics unchanged",6,0,FALSE,FALSE,1.38999999999999
+"test-standard-metrics.R","sweep and walk-forward metric surfaces warn on subdaily evidence under a daily calendar",5,0,FALSE,FALSE,3.49000000000001
+"test-standard-metrics.R","daily calendars warn on subdaily evidence while explicit intraday calendars stay quiet",5,0,FALSE,FALSE,1.52999999999997
+"test-standard-metrics.R","optional PerformanceAnalytics agrees with the owned volatility and Sharpe formulas",1,0,FALSE,FALSE,0.00999999999999091
+"test-standard-metrics.R","comparisons require one observed cadence and promotion separates source and run metric contexts",7,0,FALSE,FALSE,2.31000000000006
+"test-state-reconstruction.R","public reconstruction rebuilds exact bar-native cash positions P&L and equity",13,0,FALSE,FALSE,1.32999999999993
+"test-state-reconstruction.R","an incomplete close map refuses missing bars before nonfinite values on the same pulse",3,0,FALSE,FALSE,0.170000000000073
+"test-state-reconstruction.R","fills executed after an incomplete valued prefix stay outside its rebuilt positions and cash",8,0,FALSE,FALSE,1.54999999999995
+"test-state-reconstruction.R","invalid recorded fill effects refuse reconstruction before replacing any equity row",2,0,FALSE,FALSE,1.05000000000007
+"test-state-reconstruction.R","bar-native close maps preserve instrument order and refuse the earliest incomplete pulse",3,0,FALSE,FALSE,0.120000000000005
+"test-state-reconstruction.R","declared-session reconstruction uses carried marks and stops at the last valued prefix",5,0,FALSE,FALSE,1.61000000000001
+"test-strategy-decision-axis.R","the contract's domain table holds on a declared-session context",17,0,FALSE,FALSE,0.830000000000041
+"test-strategy-decision-axis.R","a fixed basket exposes its members as the universe, all member and buyable",4,0,FALSE,FALSE,0.549999999999955
+"test-strategy-decision-axis.R","malformed context payloads refuse with the recorded class and message",18,0,FALSE,FALSE,0.779999999999973
+"test-strategy-decision-axis.R","context payloads align by position or by name, and an uncovered ineligible ID is missing",13,0,FALSE,FALSE,0.75
+"test-strategy-decision-axis.R","a strict missing decision names the members and points to missing = exclude",5,0,FALSE,FALSE,0.5
+"test-strategy-decision-axis.R","the target helpers never buy an ineligible ID and rebalance needs a decision for each held leaver",6,0,FALSE,FALSE,0.780000000000086
+"test-strategy-decision-axis.R","the signal wrapper maps eligible instruments, holds the rest and refuses an incomplete or unknown signal",6,0,FALSE,FALSE,0.849999999999909
+"test-strategy-decision-axis.R","an empty decision axis gives zero-length named results and the wrapper still calls its function",12,0,FALSE,FALSE,0.720000000000027
+"test-strategy-decision-axis.R","the context warmup form checks eligible values only and passes with none eligible",11,0,FALSE,FALSE,0.680000000000064
+"test-strategy-decision-axis.R","a malformed eligibility plane fails closed in every helper and in the signal wrapper",20,0,FALSE,FALSE,0.0999999999999091
+"test-strategy-decision-axis.R","literal targets in a run: flat sells a departed holding, a halted exit is recorded and discarded, restricted changes refuse",9,0,FALSE,FALSE,2.95000000000005
+"test-strategy-decision-axis.R","history reads select admissible, decision-axis or explicit instruments and say why an explicit ID is inadmissible",7,0,FALSE,FALSE,0.779999999999973
+"test-strategy-decision-axis.R","quantity selection clears an unselected eligible holding, including a missing decision excluded explicitly",2,0,FALSE,FALSE,0.670000000000073
+"test-strategy-decision-axis.R","an explicit known instrument outside the decision axis retains its history and exclusion reason",5,0,FALSE,FALSE,0.659999999999968
+"test-strategy-feature-maps.R","a feature map carries aliases and concrete IDs, and a strategy reads it like a feature list",9,0,FALSE,FALSE,0.940000000000055
+"test-strategy-feature-maps.R","a feature map refuses missing, invalid, repeated and colliding aliases and non-indicators as recorded",14,0,FALSE,FALSE,0.829999999999927
+"test-strategy-feature-maps.R","a named bundle entry and duplicate generated bundle IDs refuse, naming what to change",2,0,FALSE,FALSE,0.0299999999999727
+"test-strategy-feature-maps.R","a parameterized map resolves to concrete IDs only with concrete feature params",10,0,FALSE,FALSE,0.610000000000014
+"test-strategy-feature-maps.R","an experiment copies its feature map, so a later edit of the map does not reach it",2,0,FALSE,FALSE,0.530000000000086
+"test-strategy-feature-maps.R","a feature factory refuses a separate feature grid in a sweep and a precompute as recorded",3,0,FALSE,FALSE,0.689999999999941
+"test-strategy-outputs.R","a named vector, a ledgr_target, a list of targets and a strategy result run to the same fills",16,0,FALSE,FALSE,3.69000000000005
+"test-strategy-outputs.R","a ledgr_target unwraps to a bare vector in axis order",2,0,FALSE,FALSE,0.0199999999999818
+"test-strategy-outputs.R","incomplete, non-finite, unnamed, non-numeric and intermediate targets refuse as recorded",21,0,FALSE,FALSE,0.139999999999986
+"test-strategy-outputs.R","a run whose strategy returns an incomplete target fails instead of treating the gap as zero",2,0,FALSE,FALSE,0.940000000000055
+"test-strategy-outputs.R","an intent reason is one portfolio row per invoked pulse and changes no economics or identity",13,0,FALSE,FALSE,3.12
+"test-strategy-outputs.R","adjust can explicitly exit a held leaver while unmentioned holdings stay held",1,0,FALSE,FALSE,0.0199999999999818
+"test-strategy-outputs.R","the return convenience refuses an undeclared lookback instead of registering it",2,0,FALSE,FALSE,0.480000000000018
+"test-strategy-outputs.R","sizing coverage pools unequal decisions and promotion discloses native final exposure",29,0,FALSE,FALSE,4.58999999999992
+"test-strategy-outputs.R","a malformed intent reason refuses as recorded and commits no ledger or intent row",9,0,FALSE,FALSE,1.10000000000002
+"test-strategy-outputs.R","a rerun after an interrupted attempt records every invoked reason once",2,0,FALSE,FALSE,1.48000000000002
+"test-strategy-outputs.R","selection ranks plain scores by count or fraction within a pool, ties in radix order, and weights equally",21,0,FALSE,FALSE,0.110000000000014
+"test-strategy-outputs.R","rebalance replaces the decided allocation with explicit leaver policy and unpriced members held",14,0,FALSE,FALSE,0.0600000000000591
+"test-strategy-outputs.R","adjust changes only named positions, reserves held exposure once and never redistributes an unavailable weight",11,0,FALSE,FALSE,0.0599999999999454
+"test-strategy-outputs.R","the four helper value types keep their class, accept an empty universe and refuse malformed values as recorded",16,0,FALSE,FALSE,0.0600000000000591
+"test-strategy-outputs.R","helper targets carry typed sizing evidence for rounded, zero, liquidated, unavailable and guard-bound instruments",13,0,FALSE,FALSE,0.0499999999999545
+"test-strategy-outputs.R","malformed sizing evidence refuses as recorded and evidence made stale by an edit is discarded",8,0,FALSE,FALSE,0.0299999999999727
+"test-strategy-outputs.R","a run stores sizing rows and one raw notice, a sweep stores none, and the summary reports coverage",20,0,FALSE,FALSE,3.19000000000005
+"test-strategy-outputs.R","a binding risk cap and a later cash rejection leave the helper's sizing rows labelled as rounded",5,0,FALSE,FALSE,2.02999999999997
+"test-strategy-outputs.R","the sizing-notice run publishes the sizing rows, fills, ledger and equity the pin recorded",24,0,FALSE,FALSE,1.63999999999999
+"test-strategy-outputs.R","an instrument excluded from a history read still receives its target and is not sold",3,0,FALSE,FALSE,1.28000000000009
+"test-strategy-outputs.R","the fold's target check unwraps a helper target to its bare axis vector and keeps an empty one's origin",2,0,FALSE,FALSE,0.0199999999999818
+"test-strategy-outputs.R","a duplicate decision axis refuses before a helper target can take the fold's fast check",2,0,FALSE,FALSE,0.00999999999999091
+"test-strategy-outputs.R","atomic sizing evidence raises the strategy refusal rather than a field-access error",2,0,FALSE,FALSE,0.00999999999999091
+"test-strategy-outputs.R","sizing validation respects a classed quantity column's subset semantics",2,0,FALSE,FALSE,0.0199999999999818
+"test-strategy-preflight.R","Tier 1 and deterministic captured-value Tier 2 strategies execute",4,0,FALSE,FALSE,2.25999999999999
+"test-strategy-preflight.R","Tier 3 strategies refuse before run or sweep artifacts exist",11,0,FALSE,FALSE,1.66000000000008
+"test-strategy-provenance.R","a run passes its params to the strategy, list() by default, and stores the strategy's provenance",15,0,FALSE,FALSE,2.02999999999997
+"test-strategy-provenance.R","changing params changes the params hash and changing source changes the source hash",5,0,FALSE,FALSE,5.07000000000005
+"test-strategy-provenance.R","without trust the stored source is returned as text, unparsed, with tier warnings",10,0,FALSE,FALSE,2.09000000000003
+"test-strategy-provenance.R","a stored source whose hash does not match, and a trusted source that cannot parse, refuse as recorded",3,0,FALSE,FALSE,1.51999999999998
+"test-strategy-provenance.R","trusted recovery keeps the bare strategy and its separate schedule declaration",3,0,FALSE,FALSE,2.23000000000002
+"test-strategy-provenance.R","trusted recovery reproduces the run and resolves what Tier 1 allows and nothing more",8,0,FALSE,FALSE,2.30999999999995
+"test-strategy-reproducibility.R","the preflight result has its contracted fields, and ledgr's exported helpers and base calls are Tier 1",16,0,FALSE,FALSE,0.0600000000000591
+"test-strategy-reproducibility.R","outside packages and captured values are Tier 2, with their worker dependencies named",12,0,FALSE,FALSE,0.0599999999999454
+"test-strategy-reproducibility.R","an unqualified captured package function is Tier 2 and is attached on workers",5,0,FALSE,FALSE,0.0300000000000864
+"test-strategy-reproducibility.R","unresolved helpers, forbidden calls, RNG mutation, global assignment and context mutation are Tier 3, naming the cause",29,0,FALSE,FALSE,0.159999999999968
+"test-strategy-reproducibility.R","ambient draws are Tier 2 with their symbols named, not Tier 1",4,0,FALSE,FALSE,0.0299999999999727
+"test-strategy-reproducibility.R","preflight refuses each route to private context carriers, ledgr internals and environments, and keeps data names Tier 1",77,0,FALSE,FALSE,0.230000000000018
+"test-strategy-reproducibility.R","a run, a sweep and a walk-forward refuse a Tier 3 strategy as recorded before any run row or strategy call",14,0,FALSE,FALSE,1.90999999999997
+"test-strategy-reproducibility.R","a sweep with two workers refuses a strategy that draws with runif",1,0,FALSE,FALSE,0.350000000000023
+"test-strategy-reproducibility.R","pulse-seed rule 2 reproduces the golden table and refuses malformed seeds and pulse indices",21,0,FALSE,FALSE,0.0900000000000318
+"test-strategy-reproducibility.R","a seeded run hands each pulse its rule-2 seed, an unseeded run NULL, and a window, a sweep and a promotion the same seeds by position",10,0,FALSE,FALSE,4.05999999999995
+"test-strategy-reproducibility.R","a fresh rerun of a failed seeded attempt restarts the seeded stream at pulse one, as the pin recorded",14,0,FALSE,FALSE,1.96000000000004
+"test-strategy-reproducibility.R","a seeded config records pulse-seed rule 2, an unseeded one none, and another rule refuses as recorded",6,0,FALSE,FALSE,1.70000000000005
+"test-strategy-reproducibility.R","promotion refuses a sweep candidate with an old or missing seed marker before any run",5,0,FALSE,FALSE,0.579999999999927
+"test-strategy-reproducibility.R","ledgr restores the caller's RNG kind, seed and next draws around its exports, seeded or not",42,0,FALSE,FALSE,12.88
+"test-strategy-reproducibility.R","date and get are forbidden before run or sweep artifacts exist",9,0,FALSE,FALSE,0.760000000000105
+"test-strategy-reproducibility.R","scheduled decisions retain seeds of their calendar positions across skipped pulses",2,0,FALSE,FALSE,1.06999999999994
+"test-strategy-reproducibility.R","seeded synthetic bars and PIT inputs pin their RNG kind independently of the caller",3,0,FALSE,FALSE,0.0600000000000591
+"test-strategy-reproducibility.R","a seeded fold pins the RNG kind, so its results do not depend on the caller's kind",2,0,FALSE,FALSE,1.77999999999997
+"test-strategy-reproducibility.R","an ambient-RNG strategy gives the same results through ledgr_run and ledgr_sweep from one caller seed",1,0,FALSE,FALSE,1.29999999999995
+"test-strategy-reproducibility.R","draws in ordinary arguments are the caller's own, and an argument error comes before any run row",3,0,FALSE,FALSE,1.61000000000001
+"test-strategy-reproducibility.R","a store append leaves the caller's seed as it was on normal and error exits",5,0,FALSE,FALSE,0.100000000000023
+"test-strategy-reproducibility.R","the pulse-seed recipe gives the same results with one and two workers and in the committed run",5,0,FALSE,FALSE,2.5
+"test-strategy-supported-surface.R","the signal wrapper maps scalar and named signals to its configured quantities",4,0,FALSE,FALSE,0.07000000000005
+"test-strategy-supported-surface.R","a signal-wrapper strategy runs through ledgr_run, every fill buying the long quantity",3,0,FALSE,FALSE,1.23000000000002
+"test-strategy-supported-surface.R","another signature, params holding a function and a legacy strategy object refuse",4,0,FALSE,FALSE,0.719999999999914
+"test-strategy-supported-surface.R","the demo SMA crossover refuses at run when its fast alias is undeclared",2,0,FALSE,FALSE,1.81000000000006
+"test-target-risk-transformation.R","a public run records the pin's pre-risk and post-risk decisions",8,0,FALSE,FALSE,1.31000000000006
+"test-target-risk-transformation.R","risk constructors accept only classed objects and normalize no-op chains",15,0,FALSE,FALSE,0.0499999999999545
+"test-target-risk-transformation.R","risk applies signed exposure caps at decision marks and respects chain order",8,0,FALSE,FALSE,0.0299999999999727
+"test-target-risk-transformation.R","the risk cap preserves the pin's floating-point multiplication and division order",1,0,FALSE,FALSE,0.0199999999999818
+"test-target-risk-transformation.R","no-op risk forms share identity and unresolved parameters refuse before later invalid steps",6,0,FALSE,FALSE,1.1400000000001
+"test-target-risk-transformation.R","candidate risk parameters resolve independently and promotion preserves the selected plan",13,0,FALSE,FALSE,2.27999999999997
+"test-target-risk-transformation.R","long-only transforms negative requests before short exposure validation",2,0,FALSE,FALSE,0.960000000000036
+"test-target-risk-transformation.R","long-only removes an unpriced short before the later weight cap reads marks",1,0,FALSE,FALSE,0
+"test-trade-statistics.R","open fills count no trades and fractional closes count once each with breakeven not a win",13,0,FALSE,FALSE,2.75
+"test-trade-statistics.R","time in market uses a strict absolute marked-value threshold",2,0,FALSE,FALSE,1.17999999999995
+"test-trade-statistics.R","closed trade averages use gross FIFO realization rather than fees or accumulated book P&L",4,0,FALSE,FALSE,1.35000000000002
+"test-units-price-basis-and-universe.R","fixed baskets ignore membership and an undeclared basis stays distinct from a declared basis",16,0,FALSE,FALSE,3.26999999999998
+"test-units-price-basis-and-universe.R","a bar-native experiment runs with an undeclared basis and shows it as undeclared",7,0,FALSE,FALSE,1.37
+"test-units-price-basis-and-universe.R","price carry has no leading fill, retains the original source and expires after five expected sessions",8,0,FALSE,FALSE,0.0500000000000682
+"test-units-price-basis-and-universe.R","a terminal barrier blocks carry through later relisting and observed prices",3,0,FALSE,FALSE,0.0199999999999818
+"test-validation-diagnostics.R","complete-linkage clusters duplicates and separates anti-correlated candidates without RNG",11,0,FALSE,FALSE,0.07000000000005
+"test-validation-diagnostics.R","minimum track record length uses per-period Sharpe and population higher moments",9,0,FALSE,FALSE,0.0699999999999363
+"test-validation-diagnostics.R","DSR deflates observed Sharpe with candidate variance and an explicit or clustered trial count",15,0,FALSE,FALSE,0.110000000000014
+"test-validation-diagnostics.R","Kestner 2013 K-Ratio uses the cumulative log trend and explicit periodicity",9,0,FALSE,FALSE,0.0299999999999727
+"test-validation-diagnostics.R","CSCV ranks an always-best candidate above the median in every held-out partition",9,0,FALSE,FALSE,0.0600000000000591
+"test-validation-diagnostics.R","optional pbo provides independent CSCV evidence",1,0,FALSE,FALSE,0.0600000000000591
+"test-validation-diagnostics.R","optional MinTrackRecord agrees at zero per-period risk-free return and 95 percent confidence",1,0,FALSE,FALSE,0.0399999999999636
+"test-validation-diagnostics.R","invalid arguments and degenerate diagnostic evidence fail closed",14,0,FALSE,FALSE,0.0499999999999545
+"test-valuation-and-terminal-outcomes.R","the marks producer retains carried frozen IDs and emits their resumption once",8,0,FALSE,FALSE,0.659999999999968
+"test-valuation-and-terminal-outcomes.R","one refused member of a terminal group stops the whole group before any disposal",8,0,FALSE,FALSE,1.47000000000003
+"test-valuation-and-terminal-outcomes.R","stale marks freeze without transactions, resume on a fresh bar and never queue a one-shot exit",13,0,FALSE,FALSE,1.6099999999999
+"test-valuation-and-terminal-outcomes.R","a current-only refusing horizon stops at the first missing close with its valued prefix",8,0,FALSE,FALSE,1.57999999999993
+"test-valuation-and-terminal-outcomes.R","an increased long target without a permissible risk mark stops a counted pulse before execution",12,0,FALSE,FALSE,1.56000000000006
+"test-valuation-and-terminal-outcomes.R","an unchanged holding passes risk on a permissible stale mark",5,0,FALSE,FALSE,1.32999999999993
+"test-valuation-and-terminal-outcomes.R","an unlabeled terminal reached during a freeze stops without disposing the holding",7,0,FALSE,FALSE,1.53000000000009
+"test-valuation-and-terminal-outcomes.R","closed civil days do not age held marks or bring freezing forward",3,0,FALSE,FALSE,1.38999999999999
+"test-valuation-and-terminal-outcomes.R","known inactivity retains elapsed open-session age on the stopping mark",4,0,FALSE,FALSE,1.40999999999997
+"test-valuation-and-terminal-outcomes.R","settlement evidence uses the frozen close or an explicit last-mark default without applying modeled fallbacks",21,0,FALSE,FALSE,4.51999999999998
+"test-valuation-and-terminal-outcomes.R","a holding without any observed mark stops incomplete rather than inventing a frozen price",4,0,FALSE,FALSE,1.25999999999999
+"test-valuation-and-terminal-outcomes.R","terminal labels match exactly and default, haircut, write-off and strict policies change economics and identity",44,0,FALSE,FALSE,7.67000000000007
+"test-valuation-and-terminal-outcomes.R","unlabeled inactivity and an unavailable terminal mark stop before any terminal transaction",15,0,FALSE,FALSE,4.16999999999996
+"test-valuation-and-terminal-outcomes.R","frozen terminals use fallbacks only for mark-dependent choices and explicit last_mark ignores mark age",22,0,FALSE,FALSE,6.01999999999998
+"test-valuation-and-terminal-outcomes.R","scheduled settlement evidence preempts modeled writeoffs and a refused settlement blocks the lifetime path",9,0,FALSE,FALSE,2.62
+"test-valuation-and-terminal-outcomes.R","permissible stale closes feed risk reductions without becoming observed closes or execution prices",6,0,FALSE,FALSE,1.36000000000001
+"test-valuation-and-terminal-outcomes.R","a pulse records a newly frozen holding before a holding that leaves the frozen set",4,0,FALSE,FALSE,1.23000000000002
+"test-valuation-and-terminal-outcomes.R","every stale-mark pass-through row of a long stale stretch is published",7,0,FALSE,FALSE,1.40999999999997
+"test-verification-store-and-codebase-gates.R","store fingerprint membership is exact and serialization uses radix order",10,0,FALSE,FALSE,0.07000000000005
+"test-verification-store-and-codebase-gates.R","a split run-store snapshot attachment refuses a damaged snapshot marker and detaches it",4,0,FALSE,FALSE,0.259999999999991
+"test-verification-store-and-codebase-gates.R","public persistent readers, runners and metadata writers all refuse a damaged store marker",15,0,FALSE,FALSE,1.35000000000002
+"test-verification-store-and-codebase-gates.R","missing and stale staged identities refuse before candidate evaluation",3,0,FALSE,FALSE,0.00999999999999091
+"test-verification-store-and-codebase-gates.R","staged history rejects changed snapshot, policy, axis, owner and version evidence",7,0,FALSE,FALSE,0.0399999999999636
+"test-verification-terminal-and-snapshot-gates.R","memory, durable reopen and restart agree across freeze and resumption",22,0,FALSE,FALSE,4.2299999999999
+"test-walk-forward-fold-lifecycle.R","monthly and yearly boundaries derive from the original anchor without clamp drift",5,0,FALSE,FALSE,0.0599999999999454
+"test-walk-forward-fold-lifecycle.R","carry refuses gaps and overlaps before writes while flat state accepts the layout",35,0,FALSE,FALSE,4.73000000000002
+"test-walk-forward-fold-lifecycle.R","continuous carry executes a boundary decision and carries its separate FIFO lots",17,0,FALSE,FALSE,5.48000000000002
+"test-walk-forward-fold-lifecycle.R","no-selection folds reuse the latest selection and none folds create no test run",15,0,FALSE,FALSE,7.20000000000005
+"test-walk-forward-fold-lifecycle.R","a failed test run restarts through the ordinary runner without duplicating its opening",12,0,FALSE,FALSE,3.06999999999994
+"test-walk-forward-fold-lifecycle.R","cleanup failures preserve a session interruption after closing completed handles",3,0,FALSE,FALSE,2.04000000000008
+"test-walk-forward-fold-lifecycle.R","session creation retains its UTC time of day",4,0,FALSE,FALSE,0
+"test-walk-forward-fold-lifecycle.R","an incomplete test run keeps its status when prefix metrics refuse",4,0,FALSE,FALSE,1.50999999999999
+"test-walk-forward-fold-lifecycle.R","continuous carry settles a previously bound dividend once in the next window",4,0,FALSE,FALSE,3.40999999999997
+"test-walk-forward-fold-lifecycle.R","carried test windows continue entry and exit anchors and bar ages from earlier windows",9,0,FALSE,FALSE,3.93000000000006
+"test-walk-forward-fold-lifecycle.R","a fold before any training selection runs no test and the next fold opens from the original opening",17,0,FALSE,FALSE,3.36000000000001
+"test-walk-forward-fold-lifecycle.R","an incomplete test run marks fold and session PARTIAL, ends the carry chain and withholds rate metrics",20,0,FALSE,FALSE,4.07999999999993
+"test-walk-forward-fold-lifecycle.R","an interrupted session reopens PARTIAL with its completed fold",6,0,FALSE,FALSE,2.19000000000005

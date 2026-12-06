@@ -1,0 +1,2 @@
+"fault","file","title","status","reached","setup_reached","kinds","message"
+"clean","test-probe.R","a fixed fee is charged once on the next-open fill","pass",FALSE,FALSE,"",""

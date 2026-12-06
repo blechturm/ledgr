@@ -1,0 +1,4 @@
+debug 0: 613 tests, 7965 expectations, 0 failed, 0 errors, 4 skipped; wall 901.0 s, sum of test times 898.0 s
+debug 1: 613 tests; wall 915.0 s
+slowest 20 tests: 186.5 s, 20.8 % of the debug-0 test time
+tests under 1 s: 302 of 613; the median test takes 1.03 s

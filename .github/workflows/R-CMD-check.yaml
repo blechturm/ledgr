@@ -26,10 +26,10 @@ env:
 
 jobs:
   # Decides, in one readable place, whether this event needs a run at all and
-  # which tier it gets. Tiering is by what only CI can prove: a branch push
-  # gets the ubuntu fast lane and R CMD check, while windows, the isolated
-  # CRAN library and coverage wait for main, a release tag, a pull request or
-  # the nightly schedule.
+  # which tier it gets. Every job runs the whole test suite through R CMD
+  # check. A branch push gets ubuntu with the R release and the
+  # minimal-dependency job; windows, the DESCRIPTION floor and coverage wait
+  # for main, a release tag, a pull request or the nightly schedule.
   plan:
     runs-on: ubuntu-latest
     outputs:
@@ -86,16 +86,19 @@ jobs:
             fi
           fi
 
-          # The full tier also checks the R release declared as the floor in
-          # DESCRIPTION, pinned by version, so the floor stays the oldest R
-          # tested after the next release.  Until then it repeats release.
-          # Windows runs the test profiles and R CMD check --as-cran, as CRAN
-          # does there; the isolated CRAN profile runs on Ubuntu, because what
-          # it checks does not depend on the platform.
+          # The full tier also checks exactly the R version DESCRIPTION
+          # declares as its floor (R >= 4.6.0), so the oldest supported R is
+          # tested, not the latest patch of its series. Windows runs
+          # R CMD check --as-cran, as CRAN does there.
+          floor="$(sed -n 's/.*R (>= *\([0-9.]*\)).*/\1/p' DESCRIPTION | head -n 1)"
+          if [ -z "$floor" ]; then
+            echo "no R floor found in DESCRIPTION" >&2
+            exit 1
+          fi
           if [ "$tier" = "full" ]; then
-            matrix='[{"os":"ubuntu-latest","r":"release","coverage":true,"cran":true},{"os":"windows-latest","r":"release","coverage":false,"cran":false},{"os":"ubuntu-latest","r":"4.6","coverage":false,"cran":true}]'
+            matrix='[{"os":"ubuntu-latest","r":"release","coverage":true},{"os":"windows-latest","r":"release","coverage":false},{"os":"ubuntu-latest","r":"'"$floor"'","coverage":false}]'
           else
-            matrix='[{"os":"ubuntu-latest","r":"release","coverage":false,"cran":false}]'
+            matrix='[{"os":"ubuntu-latest","r":"release","coverage":false}]'
           fi
 
           {
@@ -165,7 +168,8 @@ jobs:
 
     env:
       _R_CHECK_FORCE_SUGGESTS_: "false"
-      LEDGR_COVERAGE_THRESHOLD: "80"
+      # Tests that skip on CRAN run here.
+      NOT_CRAN: "true"
 
     steps:
       - uses: actions/checkout@v4
@@ -192,89 +196,42 @@ jobs:
             any::htmltools
           needs: check
 
+      - name: Show the R version in use
+        shell: bash
+        run: |
+          Rscript --vanilla -e "cat(R.version.string, '\n')"
+
+      - name: Install a collation locale (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo locale-gen en_US.UTF-8
+          sudo update-locale
+
+      # Tests of locale ordering need a locale that sorts differently from C.
+      # Fail here, visibly, if the runner cannot provide one.
+      - name: Show a collation order that differs from C
+        shell: bash
+        run: |
+          Rscript --vanilla -e 'x <- c("b", "A", "a", "B", "_z"); invisible(Sys.setlocale("LC_COLLATE", "C")); c_order <- sort(x); cands <- c("en_US.UTF-8", "en-US", "English_United States.utf8"); used <- NA; for (l in cands) if (nzchar(suppressWarnings(Sys.setlocale("LC_COLLATE", l)))) { used <- l; break }; if (is.na(used)) stop("no supported collation locale among: ", paste(cands, collapse = ", ")); l_order <- sort(x); cat("C order:", c_order, "\n"); cat(used, "order:", l_order, "\n"); if (identical(c_order, l_order)) stop("locale ", used, " orders like C")'
+
       - name: Run README cold-start check
         run: |
           Rscript --vanilla tools/check-readme-example.R
 
-      # The rule-4 corpus block is in the review profile; the full tier runs it
-      # on every platform of the matrix.
-      - name: Reproduce rule-4 roots on the full platform matrix
-        if: needs.plan.outputs.tier == 'full'
-        run: |
-          Rscript -e "pkgload::load_all('.', quiet = TRUE); testthat::test_file('tests/testthat/test-snapshot-identity.R', desc = 'production rule 4 matches the registered corpus', reporter = 'summary')"
-
-      - name: Run ordinary fast profile
-        id: ordinary_fast_1
-        run: |
-          Rscript --vanilla tools/run-test-profile.R --profile=fast --mode=ordinary --records=test-profile-artifacts/ordinary --run-index=1
-
-      # The timing bounds in tests/test-gates.yml are calibrated on the
-      # registered runner, ubuntu-latest with the R release. Hosted runners vary
-      # more than the bounds' headroom, so in CI the timing check is advisory:
-      # it records the time and warns. Test failures in every job still fail.
-      # The binding timing check is the local one on the reference machine.
-      - name: Confirm ordinary fast profile (run 2)
-        if: matrix.config.os == 'ubuntu-latest' && matrix.config.r == 'release' && steps.ordinary_fast_1.outputs.exceeded == 'true'
-        run: |
-          Rscript --vanilla tools/run-test-profile.R --profile=fast --mode=ordinary --records=test-profile-artifacts/ordinary --run-index=2
-
-      - name: Confirm ordinary fast profile (run 3)
-        if: matrix.config.os == 'ubuntu-latest' && matrix.config.r == 'release' && steps.ordinary_fast_1.outputs.exceeded == 'true'
-        run: |
-          Rscript --vanilla tools/run-test-profile.R --profile=fast --mode=ordinary --records=test-profile-artifacts/ordinary --run-index=3
-
-      - name: Check ordinary fast-profile gate
-        if: matrix.config.os == 'ubuntu-latest' && matrix.config.r == 'release'
-        run: |
-          Rscript --vanilla tools/check-test-gate.R --profile=fast --mode=ordinary --records=test-profile-artifacts/ordinary --advisory
-
-      - name: Prepare isolated CRAN library
-        if: matrix.config.cran
-        run: |
-          Rscript --vanilla tools/prepare-cran-test-library.R --library=.ledgr-cran-test-library
-
-      - name: Run isolated CRAN fast profile
-        id: cran_fast_1
-        if: matrix.config.cran
-        run: |
-          Rscript --vanilla tools/run-test-profile.R --profile=fast --mode=cran --library=.ledgr-cran-test-library --records=test-profile-artifacts/cran --run-index=1
-
-      - name: Confirm isolated CRAN fast profile (run 2)
-        if: matrix.config.cran && matrix.config.os == 'ubuntu-latest' && matrix.config.r == 'release' && steps.cran_fast_1.outputs.exceeded == 'true'
-        run: |
-          Rscript --vanilla tools/run-test-profile.R --profile=fast --mode=cran --library=.ledgr-cran-test-library --records=test-profile-artifacts/cran --run-index=2
-
-      - name: Confirm isolated CRAN fast profile (run 3)
-        if: matrix.config.cran && matrix.config.os == 'ubuntu-latest' && matrix.config.r == 'release' && steps.cran_fast_1.outputs.exceeded == 'true'
-        run: |
-          Rscript --vanilla tools/run-test-profile.R --profile=fast --mode=cran --library=.ledgr-cran-test-library --records=test-profile-artifacts/cran --run-index=3
-
-      - name: Check isolated CRAN-profile gate
-        if: matrix.config.cran && matrix.config.os == 'ubuntu-latest' && matrix.config.r == 'release'
-        run: |
-          Rscript --vanilla tools/check-test-gate.R --profile=fast --mode=cran --records=test-profile-artifacts/cran --advisory
-
-      - name: Run nightly and release review profile
-        if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'schedule'
-        run: |
-          Rscript --vanilla tools/run-test-profile.R --profile=review --mode=ordinary --reporter=summary --census=test-profile-artifacts/review/census.csv --summary=test-profile-artifacts/review/summary.csv
-
-      - name: Require fast and review evidence at release
-        if: startsWith(github.ref, 'refs/tags/v')
-        run: |
-          Rscript --vanilla tools/check-release-test-profiles.R --fast-summary=test-profile-artifacts/ordinary/run-1-summary.csv --review-summary=test-profile-artifacts/review/summary.csv
-
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: test-profile-evidence-${{ runner.os }}
-          path: test-profile-artifacts
-
+      # R CMD check runs the whole test suite (tests/testthat.R, debug checks
+      # on).
       - name: Run R CMD check
         run: |
           Rscript -e "rcmdcheck::rcmdcheck(args = c('--no-manual', '--no-build-vignettes', if (identical(.Platform[['OS.type']], 'windows')) '--as-cran'), error_on = 'warning', check_dir = 'check')"
 
-      - name: Run coverage threshold
+      # The same workload with the internal debug checks off and on, in two
+      # fresh processes on the package R CMD check installed; any difference
+      # in outputs or production refusals fails.
+      - name: Compare debug off and on
+        run: |
+          Rscript --vanilla tools/debug-comparison.R --lib=check/ledgr.Rcheck
+
+      - name: Report coverage
         if: matrix.config.coverage
         run: |
           rm -f coverage.html
@@ -285,3 +242,45 @@ jobs:
         with:
           name: coverage-report
           path: coverage.html
+
+  # The package with only its hard dependencies and what R CMD check and the
+  # tests themselves need (testthat); no other suggested package is installed,
+  # so tests of optional packages must skip cleanly. Vignettes are not checked
+  # here: their engines are optional packages.
+  R-CMD-check-minimal:
+    needs: plan
+    if: needs.plan.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    env:
+      _R_CHECK_FORCE_SUGGESTS_: "false"
+      NOT_CRAN: "true"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: release
+          use-public-rspm: true
+
+      # No cache: a restored library would bring the ordinary jobs' suggested
+      # packages back.
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          cache: false
+          dependencies: '"hard"'
+          extra-packages: |
+            any::testthat
+
+      # Fails if a suggested package is visible that testthat itself does not
+      # need.
+      - name: Show the installed packages and refuse stray suggested ones
+        run: |
+          Rscript --vanilla -e "cat(R.version.string, '\n'); ip <- installed.packages(); cat(sort(rownames(ip)[is.na(ip[, 'Priority'])]), sep = '\n'); sugg <- trimws(sub('[ (].*', '', strsplit(read.dcf('DESCRIPTION', 'Suggests'), ',')[[1]])); sugg <- sugg[nzchar(sugg)]; need <- c('testthat', unlist(tools::package_dependencies('testthat', db = ip, recursive = TRUE))); stray <- setdiff(intersect(sugg, rownames(ip)), need); if (length(stray)) stop('suggested packages visible in the minimal job: ', paste(stray, collapse = ', '))"
+
+      - name: Run R CMD check without suggested packages
+        run: |
+          R CMD build --no-build-vignettes --no-manual .
+          R CMD check --no-manual --no-build-vignettes --ignore-vignettes ledgr_*.tar.gz

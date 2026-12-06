@@ -23,9 +23,9 @@ the execution contracts in `inst/design/contracts.md`.
   migrations, old-format readers, missing-marker fallbacks or compatibility
   arguments. A stored-format change bumps its version, and older stores refuse
   with a classed condition.
-- Never change a registered test's setup, fixture or oracle to make a product
-  failure pass. Fix the product, or stop and report the failure; a test change
-  needs its own stated reason in the ticket evidence.
+- Tests follow `tests/README.md`. Never change a test's setup, fixture or
+  expected value to make a product failure pass: report the defect; only a
+  maintainer disposition puts it behind a skip naming it and its receiving cut.
 - Do not commit generated local artifacts: `*.tar.gz`, `*.Rcheck/`,
   `coverage.html`, `tests/testthat/Rplots.pdf`.
 - Use UTF-8 or ASCII encoding only. Do not introduce other encodings in R
@@ -47,7 +47,7 @@ the execution contracts in `inst/design/contracts.md`.
   treat acceptance alone as a change to shipped behavior.
 - Contracts and specifications define semantics; canonical R is the normative executable oracle for optimized or compiled paths; runtime default is separate and divergence fails closed pending RFC.
   In the fold core, validate external entry and retain contracted refusals in production; check internal hand-offs only in debug.
-  [Pulse plumbing](inst/design/rfc/rfc_lean_core_pulse_plumbing_v0_2_3_synthesis.md) binds module-property tests, suite debug-on and parity debug-on/off.
+  [Pulse plumbing](inst/design/rfc/rfc_lean_core_pulse_plumbing_v0_2_3_synthesis.md) binds module-property tests, the suite run with debug on, and `tools/debug-comparison.R` (debug off against on).
 - Code on ingest, seal, fold, hydration, finalisation, or result-reader paths
   follows the optimization coding style in
   `inst/design/manual/optimization_coding_style.qmd` (reviewable draft):
@@ -117,7 +117,7 @@ planning are evidence, not authorization for new work.
 ## Local Verification
 
 Current Windows R path used here; it does not change the `DESCRIPTION` floor.
-Prefer targeted checks while editing, then full tests and package check.
+While editing, run the topic test file(s); run the whole suite before pushing.
 
 ```powershell
 & "C:\Program Files\R\R-4.6.1\bin\x64\Rscript.exe" -e "pkgload::load_all('.', quiet=TRUE); testthat::test_local('.', reporter='summary')"
@@ -139,7 +139,7 @@ The live site redeploys from the `pkgdown` workflow on push to `main`.
 ## Ticket Workflow
 
 1. Read the ticket, its dependencies, and the relevant contract section.
-2. Add or update tests for the acceptance criteria.
+2. Add or update tests in the topic file of the contract rule group touched.
 3. Implement the smallest change that satisfies the ticket.
 4. Run targeted tests, then full tests/package checks when the change affects
    public API, runner behavior, snapshots, CI, or release gates.

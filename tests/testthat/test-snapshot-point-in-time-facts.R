@@ -1,1952 +1,785 @@
-# contracts.md#contract-availability-activation-and-calendar
-# contracts.md#contract-availability-disclosure
-# contracts.md#contract-availability-fact-inspection
-# contracts.md#contract-availability-units-and-universe
+# Point-in-time facts: session calendars, civil and instant clocks, knowledge,
+# corrections, corporate-action clocks, membership shapes, validation and
+# quarantine.
 # contracts.md#contract-snapshot-point-in-time-facts
 #
-# Reference: frozen fact bytes, hashes, civil instants and an ancestry oracle.
-# Negative: constructor refusals, including recorded conditions in
-# fixtures/snapshot-evidence/refusals.csv.
-#
-# Not tested here: stored content verification (test-snapshot-identity.R);
-# off-session evidence (test-snapshot-off-session-bars.R);
-# fold postings (test-fold-corporate-actions.R).
+# Independent reference: UTC instants worked out by hand from each venue's
+# zone and the inputs' calendars, literal reasons and refusal classes, and the
+# pin's recorded entitlement refusals in fixtures/snapshot-evidence (inputs
+# as in dev/test_cut/pin_refusals/snapshot-evidence.R, built by
+# entitlement_run() in helper-workloads.R).
 
+utc <- function(x) as.POSIXct(x, tz = "UTC")
 
-fact_clock_sessions <- function(dates = as.Date("2021-01-04") + 0:4) {
-  ledgr_facts_sessions(
-    data.frame(
-      session_date = dates,
-      status = "open",
-      session_open = "09:30:00",
-      session_close = "16:00:00",
-      knowledge_time = as.POSIXct("2020-12-31", tz = "UTC"),
-      stringsAsFactors = FALSE
-    ),
-    venue_id = "XNYS",
-    timezone = "America/New_York"
-  )
+# New York sessions 2021-01-04 to 2021-01-08, 09:30 to 16:00 local, which is
+# 14:30 to 21:00 UTC in January.
+ny_sessions <- function() {
+  ledgr::ledgr_facts_sessions(data.frame(session_date = as.Date("2021-01-04") + 0:4, status = "open",
+                                         session_open = "09:30:00", session_close = "16:00:00",
+                                         knowledge_time = utc("2020-12-31")),
+                              venue_id = "XNYS", timezone = "America/New_York")
 }
 
-fact_clock_utc <- function(x) as.POSIXct(x, tz = "UTC")
-
-fact_clock_action <- function(...) {
-  base <- data.frame(
-    fact_id = "ca-1",
-    subtype = "ordinary_cash_dividend",
-    parent_instrument_id = "AAA",
-    complete = TRUE,
-    provenance_tier = "snapshot_bound",
-    gross_cash_per_parent_unit = 1,
-    gross_cash_validated = TRUE,
-    source = "fact_clock",
-    stringsAsFactors = FALSE
-  )
+# A complete, validated ordinary dividend of 1 per AAA share, with `...`
+# setting or adding columns.
+dividend <- function(...) {
+  row <- data.frame(fact_id = "ca-1", subtype = "ordinary_cash_dividend", parent_instrument_id = "AAA", complete = TRUE,
+                    provenance_tier = "snapshot_bound", gross_cash_per_parent_unit = 1, gross_cash_validated = TRUE,
+                    source = "fact_clock", stringsAsFactors = FALSE)
   extra <- list(...)
-  for (name in names(extra)) base[[name]] <- extra[[name]]
-  base
+  for (name in names(extra)) row[[name]] <- extra[[name]]
+  row
 }
 
-fact_clock_action_row <- function(bundle) {
-  ledgr:::ledgr_facts_family(bundle, "equity_corporate_actions")[[1L]]$rows
+# The resolved rows of `family` in `bundle`.
+resolved_rows <- function(bundle, family) ledgr:::ledgr_facts_family(bundle, family)[[1L]]$rows
+
+refused_with <- function(expr) {
+  tryCatch({
+    force(expr)
+    NULL
+  }, error = identity)
 }
 
-fact_clock_ancestry_oracle <- function(rows) {
-  parent <- match(rows$supersedes_fact_id, rows$fact_id)
-  n <- nrow(rows)
-  out <- matrix(FALSE, n, n)
-  for (d in seq_len(n)) {
-    a <- parent[[d]]
-    steps <- 0L
-    while (!is.na(a) && steps <= n) {
-      out[a, d] <- TRUE
-      a <- parent[[a]]
-      steps <- steps + 1L
-    }
-  }
-  out
-}
+test_that("session calendars are complete, knowledge-bounded and resolve local times across DST", {
+  # Closed New York days across the spring-forward last 24, 23 and 24 hours.
+  closed <- data.frame(session_date = as.Date("2024-03-09") + 0:2, status = "closed", session_open = NA_character_,
+                       session_close = NA_character_, knowledge_time = utc("2024-03-01"))
+  family <- ledgr::ledgr_facts_sessions(closed, "XNYS", timezone = "America/New_York")
+  expect_identical(as.numeric(difftime(family$rows$effective_to, family$rows$effective_from, units = "hours")), c(24, 23, 24))
+  expect_identical(family$metadata$timezone, "America/New_York")
 
-fact_clock_random_forest <- function(acyclic = TRUE) {
-  at <- function(day) fact_clock_utc("2020-01-01") + day * 86400
-  n <- sample.int(12L, 1L)
-  ids <- sprintf("f%02d", seq_len(n))
-  parent <- rep(NA_character_, n)
-  for (i in seq_len(n)) {
-    if (i > 1L && stats::runif(1) < 0.55) parent[[i]] <- ids[[sample.int(i - 1L, 1L)]]
-  }
-  if (!acyclic) {
-    # A closed chain f01 <- f02 <- ... <- f0k <- f01 among the rows.
-    k <- max(2L, sample.int(n, 1L))
-    if (n < k) {
-      n <- k
-      ids <- sprintf("f%02d", seq_len(n))
-      parent <- c(parent, rep(NA_character_, k - length(parent)))
-    }
-    parent[seq_len(k)] <- ids[c(k, seq_len(k - 1L))]
-  }
-  from <- sample(0:9, n, replace = TRUE)
-  to <- at(from + sample(1:5, n, replace = TRUE))
-  to[stats::runif(n) < 0.2] <- fact_clock_utc(NA)
-  rows <- data.frame(
-    fact_id = ids,
-    instrument_id = sample(c("AAA", "BBB"), n, replace = TRUE, prob = c(0.8, 0.2)),
-    source = sample(c("venue", "vendor"), n, replace = TRUE, prob = c(0.85, 0.15)),
-    precedence = sample(1:2, n, replace = TRUE, prob = c(0.85, 0.15)),
-    status = sample(c("active", "halted", "quotation_only"), n, replace = TRUE),
-    effective_from = at(from),
-    effective_to = to,
-    knowledge_time = at(from),
-    supersedes_fact_id = parent,
-    stringsAsFactors = FALSE
-  )
-  rows[sample.int(n), , drop = FALSE]
-}
+  # 09:30 New York is 14:30 UTC on Friday 2024-03-08 and 13:30 UTC on Monday 2024-03-11.
+  open <- data.frame(session_date = as.Date("2024-03-08") + 0:3, status = c("open", "closed", "closed", "open"),
+                     session_open = c("09:30:00", NA, NA, "09:30:00"), session_close = c("16:00:00", NA, NA, "16:00:00"),
+                     knowledge_time = utc("2024-03-01"))
+  rows <- ledgr::ledgr_facts_sessions(open, "XNYS", timezone = "America/New_York")$rows
+  expect_identical(as.numeric(rows$session_open[rows$status == "open"]),
+                   as.numeric(utc(c("2024-03-08 14:30:00", "2024-03-11 13:30:00"))))
+  expect_identical(as.numeric(rows$session_close[rows$status == "open"]),
+                   as.numeric(utc(c("2024-03-08 21:00:00", "2024-03-11 20:00:00"))))
 
-fact_clock_unentitled_fixture <- function(subtype, effective, known = NA_integer_) {
-  days <- as.Date("2021-01-04") + c(0:4, 7:9)
-  utc <- function(d) fact_clock_utc(paste(d, "21:00:00"))
-  k <- seq_along(days)
-  bars <- rbind(
-    data.frame(instrument_id = "AAA", ts_utc = utc(days), close = 10 + k),
-    data.frame(instrument_id = "BBB", ts_utc = utc(days), close = 20 + k)
-  )
-  bars$open <- bars$high <- bars$low <- bars$close
-  bars$volume <- 100
-  calendar <- seq(min(days), max(days), by = "day")
-  open <- calendar %in% days
-  sessions <- data.frame(
-    session_date = calendar, status = ifelse(open, "open", "closed"),
-    session_open = ifelse(open, "14:30:00", NA), session_close = ifelse(open, "21:00:00", NA)
-  )
-  membership <- data.frame(
-    effective_from = utc(days[[1]] - 1), knowledge_time = utc(days[[1]] - 1), source = "t"
-  )
-  membership$members <- I(list(c("AAA", "BBB")))
-  action <- data.frame(
-    fact_id = "ca-unentitled", subtype = subtype, parent_instrument_id = "BBB",
-    effective_time = utc(days[[effective]]),
-    knowledge_time = if (is.na(known)) fact_clock_utc(NA) else utc(days[[known]]) - 6.5 * 3600,
-    complete = TRUE, provenance_tier = "snapshot_bound",
-    recipient_identity_validated = FALSE, recipient_quantity_validated = FALSE,
-    source = "fact_clock", stringsAsFactors = FALSE
-  )
-  snapshot <- ledgr_snapshot_from_df(
-    bars, data.frame(instrument_id = c("AAA", "BBB")),
-    db_path = tempfile(fileext = ".duckdb"),
-    facts = ledgr_facts(
-      ledgr_facts_equity_corporate_actions(action),
-      ledgr_facts_sessions(sessions, venue_id = "V", knowledge = "assume_effective"),
-      ledgr_facts_membership_snapshots(
-        membership,
-        universe_id = "u", complete = TRUE, knowledge = "assume_effective"
-      )
-    ),
-    price_basis = "split_adjusted"
-  )
-  exp <- ledgr_experiment(
-    snapshot, function(ctx, params) ctx$hold(),
-    universe = ledgr_universe_members("u"),
-    valuation_policy = ledgr_valuation_stale(3), cost_model = ledgr_cost_zero(),
-    opening = ledgr_opening(cash = 1000, positions = c(AAA = 2, BBB = 1), cost_basis = c(AAA = 10, BBB = 21)),
-    corporate_action_policy = ledgr_corporate_actions_research()
-  )
-  folds <- ledgr:::ledgr_fold_list(
-    list(
-      ledgr_fold(days[[1L]], days[[2L]], days[[3L]], days[[5L]], fold_seq = 1L),
-      ledgr_fold(days[[1L]], days[[5L]], days[[6L]], days[[8L]], fold_seq = 2L)
-    ),
-    constructor = list(type_id = "explicit")
-  )
-  list(snapshot = snapshot, exp = exp, days = days, folds = folds)
-}
+  # Knowledge must be supplied or explicitly assumed, and known by the open.
+  unknown <- closed[, setdiff(names(closed), "knowledge_time")]
+  expect_error(ledgr::ledgr_facts_sessions(unknown, "XNYS", timezone = "America/New_York"), class = "ledgr_session_knowledge_late")
+  assumed <- ledgr::ledgr_facts_sessions(unknown, "XNYS", knowledge = "assume_effective", timezone = "America/New_York")
+  expect_identical(assumed$metadata$knowledge_assumption, "effective")
+  expect_false(anyNA(assumed$rows$knowledge_time))
+  late <- open[1L, ]
+  late$knowledge_time <- utc("2024-03-08 15:00:00")
+  expect_error(ledgr::ledgr_facts_sessions(late, "XNYS", timezone = "America/New_York"), class = "ledgr_session_knowledge_late")
+  # One row per civil date, with no gap.
+  expect_error(ledgr::ledgr_facts_sessions(closed[c(1L, 3L), ], "XNYS", timezone = "America/New_York"),
+               class = "ledgr_session_coverage_incomplete")
 
-pit_families <- function(inputs) {
-  out <- list(
-    do.call(
-      ledgr_facts_sessions,
-      c(list(df = inputs$sessions), pit_constructor_args(inputs, "sessions"))
-    ),
-    do.call(
-      ledgr_facts_membership_snapshots,
-      c(
-        list(df = inputs$membership),
-        pit_constructor_args(inputs, "membership")
-      )
-    ),
-    do.call(
-      ledgr_facts_lifetime,
-      c(list(df = inputs$lifetime), pit_constructor_args(inputs, "lifetime"))
-    ),
-    do.call(
-      ledgr_facts_trading_status,
-      c(
-        list(df = inputs$trading_status),
-        pit_constructor_args(inputs, "trading_status")
-      )
-    )
-  )
-  if (isTRUE(inputs$recipe$constructors$corporate_actions$enabled)) {
-    out[[length(out) + 1L]] <- ledgr_facts_equity_corporate_actions(
-      inputs$corporate_actions
-    )
-  }
-  out
-}
-
-pit_constructor_args <- function(inputs, family) {
-  args <- inputs$recipe$constructors[[family]]
-  args[names(args) != "enabled"]
-}
-
-testthat::test_that("corporate-action facts validate each sealed field", {
-  ledgr_test_claim("LCL-1410", block = "LTB-0027",
-    rule = "contract-snapshot-point-in-time-facts", kind = "reference")
-  rows <- equity_corporate_action_rows()
-  family <- ledgr_facts_equity_corporate_actions(rows)
-
-  testthat::expect_s3_class(family, "ledgr_facts_equity_corporate_actions")
-  testthat::expect_identical(family$family, "equity_corporate_actions")
-  testthat::expect_identical(family$scope_id, "equity")
-  testthat::expect_true(is.na(family$rows$payment_time[[1L]]))
-  testthat::expect_identical(
-    family$rows$recipient_instrument_id[[2L]],
-    "CHILD"
-  )
-  testthat::expect_true(is.na(
-    family$rows$recipient_quantity_per_parent_unit[[2L]]
-  ))
-
-  unvalidated <- rows
-  unvalidated$gross_cash_validated[[1L]] <- FALSE
-  testthat::expect_error(
-    ledgr_facts_equity_corporate_actions(unvalidated),
-    class = "ledgr_fact_unvalidated_term"
-  )
-  unvalidated <- rows
-  unvalidated$recipient_identity_validated[[2L]] <- FALSE
-  testthat::expect_error(
-    ledgr_facts_equity_corporate_actions(unvalidated),
-    class = "ledgr_fact_unvalidated_term"
-  )
-  unvalidated <- rows
-  unvalidated$recipient_quantity_per_parent_unit[[2L]] <- 0.5
-  testthat::expect_error(
-    ledgr_facts_equity_corporate_actions(unvalidated),
-    class = "ledgr_fact_unvalidated_term"
-  )
-
-  invalid_state <- rows
-  invalid_state$refusal_reason[[2L]] <- NA
-  testthat::expect_error(
-    ledgr_facts_equity_corporate_actions(invalid_state),
-    class = "ledgr_fact_invalid_completeness"
-  )
-  invalid_state <- rows
-  invalid_state$refusal_reason[[1L]] <- "not_actually_complete"
-  testthat::expect_error(
-    ledgr_facts_equity_corporate_actions(invalid_state),
-    class = "ledgr_fact_invalid_completeness"
-  )
-
-  invalid_tier <- rows
-  invalid_tier$upstream_build_id[[1L]] <- "unexpected_build"
-  testthat::expect_error(
-    ledgr_facts_equity_corporate_actions(invalid_tier),
-    class = "ledgr_fact_invalid_provenance_tier"
-  )
-  invalid_tier <- rows
-  invalid_tier$bar_vintage_id[[2L]] <- NA
-  testthat::expect_error(
-    ledgr_facts_equity_corporate_actions(invalid_tier),
-    class = "ledgr_fact_invalid_provenance_tier"
-  )
-  invalid_tier <- rows
-  invalid_tier$upstream_build_id[[2L]] <- NA
-  testthat::expect_error(
-    ledgr_facts_equity_corporate_actions(invalid_tier),
-    class = "ledgr_fact_invalid_provenance_tier"
-  )
-  invalid_tier <- rows
-  invalid_tier$upstream_build_id[[2L]] <- NA
-  invalid_tier$bar_vintage_id[[2L]] <- NA
-  testthat::expect_error(
-    ledgr_facts_equity_corporate_actions(invalid_tier),
-    class = "ledgr_fact_invalid_provenance_tier"
-  )
-
-  invalid_clock <- rows
-  invalid_clock$payment_time[[1L]] <- as.POSIXct(
-    "2020-01-01 16:00:00",
-    tz = "UTC"
-  )
-  testthat::expect_error(
-    ledgr_facts_equity_corporate_actions(invalid_clock),
-    class = "ledgr_fact_invalid_clock_order"
-  )
+  # Local labels in the fall-back hour are ambiguous and in the spring-forward
+  # hour do not exist; an explicit instant is already resolved.
+  ambiguous <- data.frame(session_date = as.Date("2024-11-03"), status = "open", session_open = "01:30:00",
+                          session_close = "03:00:00", knowledge_time = utc("2024-01-01"))
+  expect_error(ledgr::ledgr_facts_sessions(ambiguous, "XNYS", timezone = "America/New_York"), class = "ledgr_session_time_ambiguous")
+  nonexistent <- data.frame(session_date = as.Date("2024-03-10"), status = "open", session_open = "02:30:00",
+                            session_close = "04:00:00", knowledge_time = utc("2024-01-01"))
+  expect_error(ledgr::ledgr_facts_sessions(nonexistent, "XNYS", timezone = "America/New_York"),
+               class = "ledgr_session_time_nonexistent")
+  explicit <- ambiguous
+  explicit$session_open <- utc("2024-11-03 05:30:00")
+  explicit$session_close <- utc("2024-11-03 08:00:00")
+  expect_identical(as.numeric(ledgr::ledgr_facts_sessions(explicit, "XNYS", timezone = "America/New_York")$rows$session_open),
+                   as.numeric(utc("2024-11-03 05:30:00")))
 })
 
-# Runs declared and assumed price-basis experiments on separate snapshots.
-# ledgr-test-profile: review
-testthat::test_that("experiment construction enforces the declared price basis", {
-  ledgr_test_claim("LCL-0025", block = "LTB-0031",
-    rule = "contract-availability-units-and-universe", kind = "reference",
-    faults = c("batch_fault", "clean_rule_ignores_marks", "context_lost_at_growth", "drop_hold", "fault_before_append", "sizing_skip_recorded", "targets_wrong_refusal"))
-  bars <- equity_corporate_action_bars()
-  facts <- ledgr_facts(
-    ledgr_facts_equity_corporate_actions(equity_corporate_action_rows())
-  )
-  snapshots <- list(
-    undeclared = ledgr_snapshot_from_df(bars),
-    split = ledgr_snapshot_from_df(bars, price_basis = "split_adjusted"),
-    distribution_without_facts = ledgr_snapshot_from_df(
-      bars,
-      price_basis = "distribution_adjusted"
-    ),
-    distribution_with_facts = ledgr_snapshot_from_df(
-      bars,
-      facts = facts,
-      price_basis = "distribution_adjusted"
-    )
-  )
-  withr::defer(lapply(snapshots, ledgr_snapshot_close))
-
-  strategy <- function(ctx, params) ctx$flat()
-  make_experiment <- function(snapshot) {
-    ledgr_experiment(opening = ledgr_opening(cash = 100000),
-      snapshot = snapshot,
-      strategy = strategy,
-      cost_model = ledgr_cost_zero()
-    )
-  }
-
-  undeclared <- make_experiment(snapshots$undeclared)
-  split <- make_experiment(snapshots$split)
-  testthat::expect_null(undeclared$data_identity$price_basis)
-  testthat::expect_identical(split$data_identity$price_basis, "split_adjusted")
-  testthat::expect_null(snapshots$undeclared$metadata$price_basis)
-  testthat::expect_identical(
-    snapshots$split$metadata$price_basis,
-    "split_adjusted"
-  )
-  make_config <- function(experiment) {
-    ledgr:::ledgr_config(
-      snapshot = experiment$snapshot,
-      universe = experiment$universe,
-      strategy = experiment$strategy,
-      backtest = ledgr:::ledgr_backtest_config(
-        start = experiment$snapshot$metadata$start_date,
-        end = experiment$snapshot$metadata$end_date,
-        initial_cash = experiment$opening$cash
-      ),
-      cost_model_hash = experiment$cost_model_hash,
-      cost_plan_json = experiment$cost_plan_json
-    )
-  }
-  undeclared_config <- make_config(undeclared)
-  split_config <- make_config(split)
-  testthat::expect_null(undeclared_config$data$price_basis)
-  testthat::expect_identical(
-    split_config$data$price_basis,
-    "split_adjusted"
-  )
-  testthat::expect_false(identical(
-    ledgr:::config_hash(undeclared_config),
-    ledgr:::config_hash(split_config)
-  ))
-
-  for (name in c("distribution_without_facts", "distribution_with_facts")) {
-    testthat::expect_error(
-      make_experiment(snapshots[[name]]),
-      class = "ledgr_distribution_adjusted_bars_unsupported",
-      info = paste("distribution-adjusted execution must refuse", name)
-    )
-  }
-
-  testthat::expect_error(
-    ledgr_snapshot_from_df(bars, price_basis = "total_return"),
-    class = "ledgr_invalid_price_basis"
-  )
-
-  local({
-  hold <- function(ctx, params) ctx$hold()
-  experiment <- function(snapshot) {
-    ledgr_experiment(snapshot, hold,
-      universe = ledgr_universe_members("u"), valuation_policy = ledgr_valuation_stale(2),
-      cost_model = ledgr_cost_zero(), opening = ledgr_opening(cash = 1000)
-    )
-  }
-  undeclared <- scale_test_events_snapshot(price_basis = NULL)
-  on.exit(ledgr_snapshot_close(undeclared), add = TRUE)
-  exp <- experiment(undeclared)
-  # Identity keeps the basis undeclared; disclosure shows the assumed model.
-  testthat::expect_null(exp$data_identity$price_basis)
-  plan <- ledgr_experiment_plan(exp)
-  testthat::expect_identical(plan$price_basis, "split_adjusted")
-  testthat::expect_true(plan$price_basis_default)
-  assumed <- "split_adjusted (assumed default; the snapshot declares none)"
-  testthat::expect_true(paste0("Price basis:  ", assumed) %in% utils::capture.output(print(plan)))
-  testthat::expect_true(paste0("Price basis: ", assumed) %in% utils::capture.output(print(exp)))
-  bt <- ledgr_run(exp, run_id = "assumed_basis")
-  on.exit(close(bt), add = TRUE)
-  testthat::expect_null(bt$config$data$price_basis)
-  summary_ca <- ledgr_corporate_action_summary(bt)
-  testthat::expect_identical(summary_ca$price_basis, "split_adjusted")
-  testthat::expect_true(summary_ca$price_basis_default)
-  testthat::expect_true(paste0("Price basis: ", assumed) %in% utils::capture.output(print(bt)))
-
-  declared <- scale_test_events_snapshot()
-  on.exit(ledgr_snapshot_close(declared), add = TRUE)
-  exp_declared <- experiment(declared)
-  testthat::expect_identical(exp_declared$data_identity$price_basis, "split_adjusted")
-  plan_declared <- ledgr_experiment_plan(exp_declared)
-  testthat::expect_false(plan_declared$price_basis_default)
-  testthat::expect_true("Price basis:  split_adjusted (declared)" %in% utils::capture.output(print(plan_declared)))
-  bt_declared <- ledgr_run(exp_declared, run_id = "declared_basis_label")
-  on.exit(close(bt_declared), add = TRUE)
-  testthat::expect_identical(bt_declared$config$data$price_basis, "split_adjusted")
-  testthat::expect_false(ledgr_corporate_action_summary(bt_declared)$price_basis_default)
-  printed <- utils::capture.output(print(bt_declared))
-  testthat::expect_true("Price basis: split_adjusted (declared)" %in% printed)
-  testthat::expect_false(any(grepl("assumed default", printed, fixed = TRUE)))
-  })
-
-  local({
-  days <- ledgr_test_pit_days()
-  at <- function(d) as.POSIXct(paste(d, "21:00:00"), tz = "UTC")
-  hold <- function(ctx, params) ctx$hold()
-  experiment <- function(snapshot, ...) {
-    ledgr_experiment(snapshot, hold, cost_model = ledgr_cost_zero(), opening = ledgr_opening(cash = 1000), ...)
-  }
-  dense <- ledgr_snapshot_from_df(
-    data.frame(instrument_id = "AAA", ts_utc = at(days[1:3]), open = 10, high = 10, low = 10, close = 10, volume = 1),
-    db_path = tempfile(fileext = ".duckdb")
-  )
-  on.exit(ledgr_snapshot_close(dense), add = TRUE)
-  dense_exp <- experiment(dense, universe = "AAA")
-  testthat::expect_identical(ledgr_experiment_plan(dense_exp)$price_basis, "undeclared")
-  close(ledgr_run(dense_exp, run_id = "dense_undeclared"))
-  testthat::expect_identical(ledgr_run_info(dense, "dense_undeclared")$status, "DONE")
-  })
-})
-
-testthat::test_that("Fact preparation preserves canonical bytes, duplicate outcomes and validation precedence", {
-  ledgr_test_claim("LCL-1411", block = "LTB-0042",
-    rule = "contract-snapshot-point-in-time-facts", kind = "reference")
-  matrix <- ledgr_test_fact_matrix()
-  expected_hashes <- c(
-    membership =
-      "89b0466aa60184e5feae775b3752438521f7db098ffd8bb219322bd5f804d635",
-    trading_status =
-      "0e8e2289cb9a7c46a03fbde663fea733b693bed4a231f2b5a0da6d408b6ba807",
-    lifetime =
-      "80c9e88012b2e33da6e8d90a1fa822d90b9f9be634c93ecc60155ac679cd1f57",
-    equity_corporate_actions =
-      "4e71cd7200024a15cd8b16d634579ea6a86b24ad34765e2c9912c39cbc2661ce",
-    sessions =
-      "8291dc7b34d38098cb8b812245b83148080d4a4a6d51af3e940f6f63c6c09b90"
-  )
-  actual_hashes <- vapply(
-    matrix$families,
-    `[[`,
-    character(1),
-    "fact_hash"
-  )
-  expect_identical(actual_hashes, expected_hashes)
-  expect_identical(
-    matrix$facts$bundle_hash,
-    "6e72cbbb01e0dbcf44c1d48c92650781bf5bfdc063dca86bb6024777e51147b4"
-  )
-  expect_identical(
-    matrix$families$membership$rows$fact_id,
-    c(
-      "fact_34276deeffd7053b87c31fb57cd253c0",
-      "fact_14aa5dcbeb1d5a7638a430d256f530de",
-      "fact_be9d663ab150fcce72cfe3f21874c357",
-      "fact_cebba8309beaef431572d9568328ce83"
-    )
-  )
-
-  manifest <- ledgr_test_read_oracle_manifest()
-  shapes <- ledgr_test_fact_shapes()
-  bundle <- ledgr_test_fact_bundle()
-
-  testthat::expect_identical(nrow(manifest), 20L)
-  testthat::expect_setequal(
-    unique(manifest$shape[manifest$record_type == "family"]),
-    names(shapes)
-  )
-  for (shape in names(shapes)) {
-    family <- shapes[[shape]]
-    actual <- list(
-      rows = ledgr:::ledgr_fact_frame_payload_json(family$rows),
-      headers = ledgr:::ledgr_fact_frame_payload_json(family$headers),
-      family = ledgr:::ledgr_fact_family_payload_json(
-        family$family,
-        family$scope_id,
-        family$rows,
-        family$headers,
-        family$metadata
-      )
-    )
-    for (kind in names(actual)) {
-      record <- manifest[
-        manifest$artifact_id == paste(shape, kind, sep = ":"),
-        ,
-        drop = FALSE
-      ]
-      expected <- ledgr_test_read_oracle_bytes(record$file[[1L]])
-      testthat::expect_identical(actual[[kind]], expected, info = record$artifact_id)
-      testthat::expect_identical(
-        length(charToRaw(enc2utf8(actual[[kind]]))),
-        record$byte_length[[1L]],
-        info = record$artifact_id
-      )
-      testthat::expect_identical(
-        digest::digest(
-          charToRaw(enc2utf8(actual[[kind]])),
-          algo = "sha256",
-          serialize = FALSE
-        ),
-        record$sha256[[1L]],
-        info = record$artifact_id
-      )
-      if (identical(kind, "family")) {
-        testthat::expect_identical(
-          family$fact_hash,
-          record$identity_hash[[1L]],
-          info = record$artifact_id
-        )
-      }
-    }
-  }
-
-  bundle_record <- manifest[manifest$record_type == "bundle", , drop = FALSE]
-  bundle_payload <- as.character(ledgr:::canonical_json(list(
-    schema = "ledgr_facts_v1",
-    family_hashes = vapply(
-      bundle$families,
-      `[[`,
-      character(1),
-      "fact_hash"
-    )
-  )))
-  testthat::expect_identical(
-    bundle_payload,
-    ledgr_test_read_oracle_bytes(bundle_record$file[[1L]])
-  )
-  testthat::expect_identical(
-    bundle$bundle_hash,
-    bundle_record$identity_hash[[1L]]
-  )
-  testthat::expect_true(all(nzchar(manifest$public_boundary)))
-  testthat::expect_true(all(nzchar(manifest$oracle_independence)))
-
-  interval_family <- shapes$membership_intervals
-  testthat::expect_identical(nrow(interval_family$headers), 0L)
-  testthat::expect_true(anyNA(interval_family$rows$effective_to))
-  testthat::expect_identical(
-    length(unique(interval_family$rows$effective_from)),
-    1L
-  )
-  testthat::expect_true(anyNA(shapes$lifetime$rows$effective_to))
-  testthat::expect_true(anyNA(
-    shapes$equity_corporate_actions$rows$payment_time
-  ))
-
-  local({
-  identity_families <- matrix$families[c(
-    "membership",
-    "trading_status",
-    "lifetime",
-    "equity_corporate_actions"
-  )]
-  for (family in identity_families) {
-    rows <- family$rows
-    compatible <- rbind(rows, rows[1L, , drop = FALSE])
-    expect_identical(
-      ledgr:::ledgr_fact_deduplicate(compatible, family$family),
-      rows
-    )
-
-    conflicting <- rbind(rows, rows[1L, , drop = FALSE])
-    conflicting$source[[nrow(conflicting)]] <- "conflicting_source"
-    condition <- tryCatch(
-      ledgr:::ledgr_fact_deduplicate(conflicting, family$family),
-      error = identity
-    )
-    expect_s3_class(condition, "ledgr_fact_identity_conflict")
-    expect_identical(
-      condition$message,
-      paste0(
-        family$family,
-        " contains incompatible payloads for the same canonical fact identity."
-      )
-    )
-    expect_identical(condition$fact_ids, rows$fact_id[[1L]])
-  }
-
-  original_row_payload <- ledgr:::ledgr_fact_row_payload
-  original_canonical_json <- ledgr:::canonical_json
-  original_time_token <- ledgr:::ledgr_fact_time_token
-  observe_counts <- function(n) {
-    counts <- c(row_payload = 0L, canonical_json = 0L, time_token = 0L)
-    rows <- ledgr_test_scale_action_rows(n)
-    normalized <- ledgr_facts_equity_corporate_actions(rows)$rows
-    testthat::local_mocked_bindings(
-      ledgr_fact_row_payload = function(...) {
-        counts[["row_payload"]] <<- counts[["row_payload"]] + 1L
-        original_row_payload(...)
-      },
-      canonical_json = function(...) {
-        counts[["canonical_json"]] <<- counts[["canonical_json"]] + 1L
-        original_canonical_json(...)
-      },
-      ledgr_fact_time_token = function(...) {
-        counts[["time_token"]] <<- counts[["time_token"]] + 1L
-        original_time_token(...)
-      },
-      .package = "ledgr"
-    )
-    ledgr:::ledgr_fact_deduplicate(normalized, "equity corporate actions")
-    ledgr:::ledgr_fact_family_hash(
-      "equity_corporate_actions",
-      "equity",
-      normalized,
-      NULL,
-      list(contract = "count_probe")
-    )
-    counts
-  }
-  small_counts <- observe_counts(20L)
-  expect_identical(small_counts, observe_counts(200L))
-  expect_identical(small_counts[["row_payload"]], 0L)
-  })
-
-  local({
-  stamp <- ledgr_test_utc("2020-01-02 16:00:00")
-  invalid_interval <- function() {
-    data.frame(
-      fact_id = c("shared", "shared"),
-      instrument_id = "AAA",
-      effective_from = stamp,
-      effective_to = stamp,
-      member = c(TRUE, FALSE),
-      status = c("active", "halted"),
-      assertion = c("known_active", "known_inactive"),
-      source = "matrix",
-      stringsAsFactors = FALSE
-    )
-  }
-  cases <- list(
-    membership = list(
-      call = function() {
-        ledgr_facts_membership_intervals(
-          invalid_interval(),
-          universe_id = "matrix"
-        )
-      },
-      class = "ledgr_fact_invalid_interval",
-      message = paste0(
-        "membership intervals effective intervals must be half-open with ",
-        "`effective_to > effective_from`."
-      )
-    ),
-    trading_status = list(
-      call = function() ledgr_facts_trading_status(invalid_interval()),
-      class = "ledgr_fact_invalid_interval",
-      message = paste0(
-        "trading status effective intervals must be half-open with ",
-        "`effective_to > effective_from`."
-      )
-    ),
-    lifetime = list(
-      call = function() ledgr_facts_lifetime(invalid_interval()),
-      class = "ledgr_fact_invalid_interval",
-      message = paste0(
-        "lifetime effective intervals must be half-open with ",
-        "`effective_to > effective_from`."
-      )
-    ),
-    equity_corporate_actions = list(
-      call = function() {
-        ledgr_facts_equity_corporate_actions(data.frame(
-          fact_id = c("shared", "shared"),
-          subtype = "ordinary_cash_dividend",
-          parent_instrument_id = "AAA",
-          entitlement_time = stamp,
-          effective_time = stamp,
-          knowledge_time = stamp,
-          complete = TRUE,
-          provenance_tier = "snapshot_bound",
-          gross_cash_per_parent_unit = c(1, 2),
-          gross_cash_validated = FALSE,
-          recipient_identity_validated = FALSE,
-          recipient_quantity_validated = FALSE,
-          stringsAsFactors = FALSE
-        ))
-      },
-      class = "ledgr_fact_identity_conflict",
-      message = paste0(
-        "Equity corporate-action `fact_id` values must be non-empty and ",
-        "unique."
-      )
-    ),
-    sessions = list(
-      call = function() {
-        ledgr_facts_sessions(
-          data.frame(
-            session_date = as.Date(c("2020-01-01", "2020-01-01")),
-            status = c("invalid", "closed"),
-            session_open = c("09:30:00", NA_character_),
-            session_close = c("16:00:00", NA_character_),
-            stringsAsFactors = FALSE
-          ),
-          venue_id = "MATRIX"
-        )
-      },
-      class = "ledgr_session_invalid",
-      message = "Session calendar contains duplicate `session_date` values."
-    )
-  )
-  for (case in cases) {
-    condition <- tryCatch(case$call(), error = identity)
-    expect_s3_class(condition, case$class)
-    expect_identical(condition$message, case$message)
-  }
-  })
-})
-
-
-testthat::test_that("constructed fact corruption fails at the exact boundary", {
-  ledgr_test_claim("LCL-0150", block = "LTB-0150",
-    rule = "contract-snapshot-point-in-time-facts", kind = "negative")
-  base <- ledgr_test_fact_bundle()
-  family_index <- function(family_name, scope_id = NULL) {
-    matches <- vapply(base$families, function(family) {
-      identical(family$family, family_name) &&
-        (is.null(scope_id) || identical(family$scope_id, scope_id))
-    }, logical(1))
-    which(matches)[[1L]]
-  }
-  expect_corruption <- function(family_name, field, value, scope_id = NULL) {
-    mutated <- base
-    index <- family_index(family_name, scope_id)
-    mutated$families[[index]]$rows[[field]][[1L]] <- value
-    condition <- tryCatch(ledgr:::ledgr_facts_assert(mutated), error = identity)
-    testthat::expect_s3_class(condition, "ledgr_invalid_facts")
-    testthat::expect_identical(
-      condition$message,
-      "`facts` must be an untampered ledgr_facts object."
-    )
-  }
-
-  membership <- base$families[[family_index("membership", "matrix")]]
-  status <- base$families[[family_index("trading_status")]]
-  lifetime <- base$families[[family_index("lifetime")]]
-  actions <- base$families[[family_index("equity_corporate_actions")]]
-  sessions <- base$families[[family_index("sessions")]]
-  expect_corruption(
-    "membership",
-    "effective_from",
-    membership$rows$effective_from[[1L]] + 1,
-    "matrix"
-  )
-  expect_corruption("membership", "member", FALSE, "matrix")
-  expect_corruption(
-    "trading_status",
-    "effective_from",
-    status$rows$effective_from[[1L]] + 1
-  )
-  expect_corruption(
-    "lifetime",
-    "knowledge_time",
-    lifetime$rows$knowledge_time[[1L]] + 1
-  )
-  expect_corruption(
-    "equity_corporate_actions",
-    "entitlement_time",
-    actions$rows$entitlement_time[[1L]] + 1
-  )
-  expect_corruption(
-    "sessions",
-    "knowledge_time",
-    sessions$rows$knowledge_time[[1L]] + 1
-  )
-
-  fractional <- ledgr_test_utc("2020-01-01 16:00:00") + 0.5
-  condition <- tryCatch(
-    ledgr_facts_membership_intervals(
-      data.frame(
-        instrument_id = "AAA",
-        effective_from = fractional,
-        member = TRUE,
-        stringsAsFactors = FALSE
-      ),
-      universe_id = "fractional",
-      knowledge = "assume_effective"
-    ),
-    error = identity
-  )
-  testthat::expect_s3_class(condition, "LEDGR_SUBSECOND_TIMESTAMP")
-  testthat::expect_s3_class(condition, "ledgr_fact_invalid_time")
-  testthat::expect_match(
-    condition$message,
-    "whole-second UTC timestamps",
-    fixed = TRUE
-  )
-})
-
-# Checks randomized correction forests and durable preparation counters; accepted review profile.
-# ledgr-test-profile: review
-testthat::test_that("Correction lineage matches the ancestry oracle and is constructed once per corrected family", {
-  ledgr_test_claim("LCL-0341", block = "LTB-0351",
-    rule = "contract-snapshot-point-in-time-facts", kind = "reference")
-  withr::local_seed(20261021)
-  for (i in seq_len(300L)) {
-    rows <- fact_clock_random_forest()
-    lineage <- ledgr:::ledgr_status_lineage(rows)
-    n <- nrow(rows)
-    pairs <- expand.grid(a = seq_len(n), d = seq_len(n))
-    observed <- matrix(
-      ledgr:::ledgr_status_is_ancestor(lineage, pairs$a, pairs$d),
-      n,
-      n
-    )
-    testthat::expect_identical(observed, fact_clock_ancestry_oracle(rows), info = i)
-    testthat::expect_setequal(lineage$entry, seq_len(n))
-  }
-  for (i in seq_len(20L)) {
-    testthat::expect_error(
-      ledgr:::ledgr_status_lineage(fact_clock_random_forest(acyclic = FALSE)),
-      class = "ledgr_fact_invalid_supersession"
-    )
-  }
-
-  plain <- data.frame(
-    fact_id = c("a", "b", "c"),
-    supersedes_fact_id = NA_character_,
-    stringsAsFactors = FALSE
-  )
-  trivial <- ledgr:::ledgr_status_lineage(plain)
-  testthat::expect_identical(trivial$entry, 1:3)
-  testthat::expect_identical(trivial$exit, 1:3)
-
-  at <- function(day) fact_clock_utc("2021-01-01") + day * 86400
-  status <- data.frame(
-    instrument_id = "AAA",
-    effective_from = at(c(1, 1, 1, 5)),
-    effective_to = at(c(4, 4, 4, 8)),
-    knowledge_time = at(c(1, 2, 3, 5)),
-    status = c("halted", "active", "quotation_only", "active"),
-    source = "venue",
-    fact_id = c("a", "b", "c", "d"),
-    supersedes_fact_id = c(NA, "a", "b", NA),
-    stringsAsFactors = FALSE
-  )
-  calls <- 0L
-  lineage_fn <- ledgr:::ledgr_status_lineage
-  testthat::local_mocked_bindings(
-    ledgr_status_lineage = function(rows) {
-      calls <<- calls + 1L
-      lineage_fn(rows)
-    },
-    .package = "ledgr"
-  )
-  ledgr_facts_trading_status(status)
-  testthat::expect_identical(calls, 1L)
-  calls <- 0L
-  ledgr_facts_trading_status(status[c(1L, 4L), setdiff(names(status), "supersedes_fact_id")])
-  testthat::expect_identical(calls, 0L)
-  calls <- 0L
-  dated <- status
-  dated$knowledge_time <- as.Date("2021-01-04") + c(0L, 1L, 2L, 3L)
-  family <- ledgr_facts_trading_status(dated)
-  testthat::expect_identical(calls, 0L)
-  ledgr_facts(fact_clock_sessions(), family)
-  testthat::expect_identical(calls, 1L)
-})
-
-# Compares tied-source resolution with a pairwise ancestry oracle; accepted review profile.
-# ledgr-test-profile: review
-testthat::test_that("tied-source conflicts with corrections equal a pairwise ancestry oracle", {
-  ledgr_test_claim("LCL-0342", block = "LTB-0352",
-    rule = "contract-snapshot-point-in-time-facts", kind = "reference")
-  withr::local_seed(20261022)
-  oracle <- function(rows) {
-    related <- fact_clock_ancestry_oracle(rows)
-    related <- related | t(related)
-    starts <- as.numeric(rows$effective_from)
-    ends <- as.numeric(rows$effective_to)
-    ends[is.na(ends)] <- Inf
-    n <- nrow(rows)
-    for (i in seq_len(n)) {
-      for (j in seq_len(n)) {
-        if (i < j && !related[i, j] &&
-          rows$instrument_id[[i]] == rows$instrument_id[[j]] &&
-          rows$source[[i]] == rows$source[[j]] &&
-          rows$precedence[[i]] == rows$precedence[[j]] &&
-          rows$status[[i]] != rows$status[[j]] &&
-          starts[[i]] < ends[[j]] && starts[[j]] < ends[[i]]) {
-          return("conflict")
-        }
-      }
-    }
-    "ok"
-  }
-  outcomes <- character()
-  for (i in seq_len(400L)) {
-    rows <- fact_clock_random_forest()
-    observed <- tryCatch(
-      {
-        ledgr:::ledgr_fact_validate_source_conflicts(rows)
-        "ok"
-      },
-      ledgr_fact_structural_conflict = function(e) "conflict"
-    )
-    testthat::expect_identical(observed, oracle(rows), info = i)
-    outcomes <- c(outcomes, observed)
-  }
-  testthat::expect_true(all(c("ok", "conflict") %in% outcomes))
-})
-
-testthat::test_that("an edited family is refused whatever else the bundle holds", {
-  ledgr_test_claim("LCL-0344", block = "LTB-0354",
-    rule = "contract-snapshot-point-in-time-facts", kind = "negative")
-  at <- function(day) fact_clock_utc("2021-01-01") + day * 86400
-  status <- ledgr_facts_trading_status(data.frame(
-    instrument_id = "AAA", effective_from = at(3), effective_to = at(6),
-    knowledge_time = at(3), status = "halted", source = "venue",
-    stringsAsFactors = FALSE
-  ))
-  edited <- status
-  edited$rows$status <- "active"
-  civil <- ledgr_facts_membership_intervals(
-    data.frame(
-      instrument_id = "AAA", effective_from = as.Date("2021-01-04"),
-      knowledge_time = as.Date("2021-01-04"), member = TRUE, source = "fact_clock"
-    ),
-    universe_id = "u"
-  )
-  refusal <- function(bundle) {
-    tryCatch(
-      {
-        ledgr:::ledgr_facts_assert(bundle)
-        "accepted"
-      },
-      ledgr_invalid_facts = function(e) conditionMessage(e)
-    )
-  }
-  without_civil <- refusal(ledgr_facts(edited))
-  with_civil <- refusal(ledgr_facts(fact_clock_sessions(), civil, edited))
-  testthat::expect_identical(
-    without_civil,
-    "`facts` must be an untampered ledgr_facts object."
-  )
-  testthat::expect_identical(with_civil, without_civil)
-  testthat::expect_identical(
-    refusal(ledgr_facts(fact_clock_sessions(), civil, status)),
-    "accepted"
-  )
-
-  edited_civil <- civil
-  edited_civil$rows$member <- FALSE
-  testthat::expect_error(
-    ledgr_facts(fact_clock_sessions(), edited_civil),
-    class = "ledgr_invalid_facts"
-  )
-
-  shifted <- fact_clock_sessions()
-  shifted$rows$session_open <- shifted$rows$session_open - 3600
-  testthat::expect_error(
-    ledgr_facts(shifted, civil),
-    class = "ledgr_invalid_facts"
-  )
-
-  facts <- availability_test_facts()
-  facts$families[[1L]]$rows$status[[1L]] <- "closed"
-  testthat::expect_error(
-    ledgr_facts_validate(facts, availability_test_bars()),
-    class = "ledgr_invalid_facts"
-  )
-})
-
-# Resolves mixed civil and instant clocks on declared sessions; accepted review profile.
-# ledgr-test-profile: review
-testthat::test_that("mixed Date and POSIXct clocks are validated on resolved instants", {
-  ledgr_test_claim("LCL-0345", block = "LTB-0355",
-    rule = "contract-snapshot-point-in-time-facts", kind = "reference")
-  sessions <- fact_clock_sessions()
-  # Entitlement 2021-01-05 is that session's close, 21:00 UTC, so an
-  # effective instant of 15:00 UTC the same day precedes it: refused. The
-  # UTC-midnight (00:00) would incorrectly accept it.
-  late_entitlement <- ledgr_facts_equity_corporate_actions(fact_clock_action(
-    entitlement_time = as.Date("2021-01-05"),
-    effective_time = fact_clock_utc("2021-01-05 15:00:00")
-  ))
-  testthat::expect_error(
-    ledgr_facts(sessions, late_entitlement),
-    class = "ledgr_fact_invalid_clock_order"
-  )
-  # Effective 2021-01-05 is 21:00 UTC, after an entitlement at 15:00 UTC the
-  # same day: accepted. UTC-midnight (00:00) would incorrectly refuse it.
-  early_entitlement <- ledgr_facts_equity_corporate_actions(fact_clock_action(
-    entitlement_time = fact_clock_utc("2021-01-05 15:00:00"),
-    effective_time = as.Date("2021-01-05")
-  ))
-  row <- fact_clock_action_row(ledgr_facts(sessions, early_entitlement))
-  testthat::expect_identical(
-    as.numeric(row$entitlement_time),
-    as.numeric(fact_clock_utc("2021-01-05 15:00:00"))
-  )
-  testthat::expect_identical(
-    as.numeric(row$effective_time),
-    as.numeric(fact_clock_utc("2021-01-05 21:00:00"))
-  )
-
-  interval <- function(from) {
-    ledgr_facts_membership_intervals(
-      data.frame(
-        instrument_id = "AAA", effective_from = fact_clock_utc(from),
-        effective_to = as.Date("2021-01-05"),
-        knowledge_time = fact_clock_utc(from), member = TRUE, source = "fact_clock"
-      ),
-      universe_id = "u"
-    )
-  }
-  accepted <- ledgr:::ledgr_facts_family(
-    ledgr_facts(sessions, interval("2021-01-05 10:00:00")),
-    "membership"
-  )[[1L]]$rows
-  testthat::expect_identical(
-    as.numeric(accepted$effective_to),
-    as.numeric(fact_clock_utc("2021-01-05 14:30:00"))
-  )
-  testthat::expect_error(
-    ledgr_facts(sessions, interval("2021-01-05 15:00:00")),
-    class = "ledgr_fact_invalid_interval"
-  )
-})
-
-# Runs unentitled corporate-action variants to check refusal timing; accepted review profile.
-# ledgr-test-profile: review
-testthat::test_that("An effective event without entitlement refuses before it can post", {
-  ledgr_test_claim("LCL-0347", block = "LTB-0357",
-    rule = "contract-snapshot-point-in-time-facts", kind = "negative",
-    faults = c("batch_fault", "drop_hold", "fault_before_append", "post_omitted", "targets_wrong_refusal"))
-  refusal <- function(expr) {
-    tryCatch(
-      {
-        force(expr)
-        NULL
-      },
-      ledgr_corporate_action_entitlement_missing = function(e) e
-    )
-  }
-  disposition_events <- function(fixture, run_id) {
-    DBI::dbGetQuery(
-      ledgr:::get_connection(fixture$snapshot),
-      "SELECT COUNT(*) AS n FROM ledger_events WHERE run_id = ? AND event_type = 'DISPOSITION'",
-      params = list(run_id)
-    )$n
-  }
-  check_late <- function(subtype) {
-  # Effective at session 4 (first test window), known at session 7 (second).
-  late <- fact_clock_unentitled_fixture(subtype, effective = 4L, known = 7L)
-  on.exit(ledgr_snapshot_close(late$snapshot), add = TRUE)
-  one <- refusal(ledgr:::ledgr_run_window(
-    late$exp,
-    params = list(),
-    window = ledgr:::ledgr_experiment_window(late$exp, late$days[[3L]], late$days[[8L]]),
-    run_id = "fact-clock-unentitled-single"
-  ))
-  testthat::expect_s3_class(one, "ledgr_invalid_corporate_action_event")
-  refusal_id <- if (identical(subtype, "ordinary_cash_dividend")) "late_dividend" else "late_acquisition"
-  ledgr_test_expect_refusal("snapshot-evidence", refusal_id, stop(one))
-  testthat::expect_identical(one$subtype, subtype)
-  testthat::expect_identical(one$parent_instrument_id, "BBB")
-  testthat::expect_identical(
-    as.numeric(one$effective_time),
-    as.numeric(fact_clock_utc("2021-01-07 21:00:00"))
-  )
-  testthat::expect_identical(
-    as.numeric(one$knowledge_time),
-    as.numeric(fact_clock_utc("2021-01-12 14:30:00"))
-  )
-  testthat::expect_identical(disposition_events(late, "fact-clock-unentitled-single"), 0)
-  # The first test window alone reaches the effective clock but not the
-  # knowledge clock, so it completes; the carried chain refuses in the
-  # second window, as the single run does.
-  first <- ledgr:::ledgr_run_window(
-    late$exp,
-    params = list(),
-    window = ledgr:::ledgr_experiment_window(late$exp, late$days[[3L]], late$days[[5L]]),
-    run_id = "fact-clock-unentitled-first"
-  )
-  on.exit(close(first), add = TRUE)
-  chain <- refusal(suppressWarnings(ledgr_walk_forward(
-    late$exp, ledgr_grid_named(candidate_1 = list(strategy = list())), late$folds,
-    selection_rule = ledgr_rule_argmax("annualized_return"), seed = 1L
-  )))
-  testthat::expect_s3_class(chain, "ledgr_corporate_action_entitlement_missing")
-  ledgr_test_expect_refusal("snapshot-evidence", refusal_id, stop(chain))
-  testthat::expect_identical(chain$fact_id, one$fact_id)
-
-  }
-  for (subtype in c("cash_acquisition", "ordinary_cash_dividend")) check_late(subtype)
-
-  # Effective (and known) inside the second window: a spin-off refuses there.
-  inside <- fact_clock_unentitled_fixture("spin_off", effective = 7L)
-  on.exit(ledgr_snapshot_close(inside$snapshot), add = TRUE)
-  inside_one <- refusal(ledgr_run(inside$exp, run_id = "fact-clock-unentitled-spin-off"))
-  testthat::expect_identical(inside_one$subtype, "spin_off")
-  testthat::expect_identical(
-    as.numeric(inside_one$knowledge_time),
-    as.numeric(fact_clock_utc("2021-01-12 21:00:00"))
-  )
-  inside_chain <- refusal(suppressWarnings(ledgr_walk_forward(
-    inside$exp, ledgr_grid_named(candidate_1 = list(strategy = list())), inside$folds,
-    selection_rule = ledgr_rule_argmax("annualized_return"), seed = 1L
-  )))
-  testthat::expect_identical(inside_chain$fact_id, inside_one$fact_id)
-  ledgr_test_expect_refusal("snapshot-evidence", "inside_spin_off", stop(inside_one))
-  ledgr_test_expect_refusal("snapshot-evidence", "inside_spin_off", stop(inside_chain))
-
-  # Dense execution follows the same rule.
-  bars <- data.frame(
-    instrument_id = "AAA",
-    ts_utc = fact_clock_utc("2021-01-04 21:00:00") + 86400 * 0:3,
-    open = 10, high = 10, low = 10, close = 10, volume = 100
-  )
-  dense <- ledgr_snapshot_from_df(
-    bars,
-    facts = ledgr_facts(ledgr_facts_equity_corporate_actions(data.frame(
-      subtype = "stock_acquisition", parent_instrument_id = "AAA",
-      effective_time = bars$ts_utc[[3L]], complete = TRUE,
-      provenance_tier = "snapshot_bound", source = "fact_clock",
-      stringsAsFactors = FALSE
-    ))),
-    price_basis = "split_adjusted"
-  )
-  on.exit(ledgr_snapshot_close(dense), add = TRUE)
-  dense_refusal <- refusal(ledgr_run(
-    ledgr_experiment(
-      dense, function(ctx, params) ctx$hold(),
-      opening = ledgr_opening(cash = 100, positions = c(AAA = 1), cost_basis = c(AAA = 10)),
-      cost_model = ledgr_cost_zero()
-    ),
-    run_id = "fact-clock-unentitled-dense"
-  ))
-  testthat::expect_identical(dense_refusal$subtype, "stock_acquisition")
-  ledgr_test_expect_refusal("snapshot-evidence", "late_acquisition", stop(dense_refusal))
-
-  dense <- ledgr_snapshot_from_df(
-    bars,
-    facts = ledgr_facts(ledgr_facts_equity_corporate_actions(data.frame(
-      subtype = "ordinary_cash_dividend", parent_instrument_id = "AAA",
-      effective_time = bars$ts_utc[[3L]], complete = TRUE,
-      provenance_tier = "snapshot_bound", gross_cash_per_parent_unit = 1,
-      gross_cash_validated = TRUE, source = "fact_clock", stringsAsFactors = FALSE
-    ))),
-    price_basis = "split_adjusted"
-  )
-  on.exit(ledgr_snapshot_close(dense), add = TRUE)
-  dense_refusal <- refusal(ledgr_run(
-    ledgr_experiment(
-      dense, function(ctx, params) ctx$hold(),
-      opening = ledgr_opening(cash = 100, positions = c(AAA = 1), cost_basis = c(AAA = 10)),
-      cost_model = ledgr_cost_zero()
-    ),
-    run_id = "fact-clock-unentitled-dividend-dense"
-  ))
-  testthat::expect_identical(dense_refusal$subtype, "ordinary_cash_dividend")
-  ledgr_test_expect_refusal("snapshot-evidence", "late_acquisition", stop(dense_refusal))
-  testthat::expect_identical(
-    as.numeric(dense_refusal$effective_time),
-    as.numeric(bars$ts_utc[[3L]])
-  )
-})
-
-# Checks assumed knowledge for corporate-action and interval families; accepted review profile.
-# ledgr-test-profile: review
-testthat::test_that("Assumed effective knowledge fills only missing knowledge times", {
-  ledgr_test_claim("LCL-0348", block = "LTB-0358",
-    rule = "contract-snapshot-point-in-time-facts", kind = "reference")
-  sessions <- fact_clock_sessions()
-  # Effective 2021-01-05 resolves to 14:30 UTC. Row 1 supplies a POSIXct
-  # knowledge time of 2021-01-06 18:00 UTC (later than the open); row 2
-  # supplies none, so it is known at the effective session's open.
-  supplied <- fact_clock_utc(c("2021-01-06 18:00:00", NA))
-  resolved <- function(family, kind = "membership") {
-    ledgr:::ledgr_facts_family(ledgr_facts(sessions, family), kind)[[1L]]
-  }
-  expected <- as.numeric(fact_clock_utc(c("2021-01-06 18:00:00", "2021-01-05 14:30:00")))
-  intervals <- resolved(ledgr_facts_membership_intervals(
-    data.frame(
-      instrument_id = c("AAA", "BBB"), effective_from = as.Date("2021-01-05"),
-      knowledge_time = supplied, member = TRUE, source = "fact_clock"
-    ),
-    universe_id = "u", knowledge = "assume_effective"
-  ))
-  rows <- intervals$rows[order(intervals$rows$instrument_id), ]
-  testthat::expect_identical(as.numeric(rows$knowledge_time), expected)
-  testthat::expect_null(ledgr:::ledgr_json_read_nested(rows$civil_time_json[[1L]])$knowledge_time)
-  testthat::expect_identical(
-    ledgr:::ledgr_json_read_nested(rows$civil_time_json[[2L]])$knowledge_time$civil_date,
-    "2021-01-05"
-  )
-  status <- resolved(ledgr_facts_trading_status(
-    data.frame(
-      instrument_id = c("AAA", "BBB"), effective_from = as.Date("2021-01-05"),
-      knowledge_time = supplied, status = "halted", source = "fact_clock"
-    ),
-    knowledge = "assume_effective"
-  ), "trading_status")
-  rows <- status$rows[order(status$rows$instrument_id), ]
-  testthat::expect_identical(as.numeric(rows$knowledge_time), expected)
-  lifetime <- resolved(ledgr_facts_lifetime(
-    data.frame(
-      instrument_id = c("AAA", "BBB"), effective_from = as.Date("2021-01-05"),
-      knowledge_time = supplied, assertion = "known_active", source = "fact_clock"
-    ),
-    knowledge = "assume_effective"
-  ), "lifetime")
-  rows <- lifetime$rows[order(lifetime$rows$instrument_id), ]
-  testthat::expect_identical(as.numeric(rows$knowledge_time), expected)
-  snapshots <- resolved(ledgr_facts_membership_snapshots(
-    data.frame(
-      effective_from = as.Date("2021-01-05"), knowledge_time = supplied,
-      instrument_id = c("AAA", "BBB"), set_id = c("s1", "s2"), source = "fact_clock"
-    ),
-    universe_id = "u", knowledge = "assume_effective"
-  ))
-  headers <- snapshots$headers[order(snapshots$headers$set_id), ]
-  testthat::expect_identical(as.numeric(headers$knowledge_time), expected)
-})
-
-# Orders membership headers after civil-clock resolution; accepted review profile.
-# ledgr-test-profile: review
-testthat::test_that("Snapshot headers follow resolved knowledge times", {
-  ledgr_test_claim("LCL-0350", block = "LTB-0360",
-    rule = "contract-snapshot-point-in-time-facts", kind = "reference")
-  input <- data.frame(
-    effective_from = fact_clock_utc("2021-01-05 10:00:00"),
-    instrument_id = c("AAA", "CCC", "AAA", "BBB"),
-    set_id = c("set_a", "set_a", "set_z", "set_z"),
-    source = "fact_clock",
-    stringsAsFactors = FALSE
-  )
-  input$knowledge_time <- as.Date(c("2021-01-05", "2021-01-05", NA, NA))
-  family <- ledgr:::ledgr_facts_family(
-    ledgr_facts(
-      fact_clock_sessions(),
-      ledgr_facts_membership_snapshots(input, "u", knowledge = "assume_effective")
-    ),
-    "membership"
-  )[[1L]]
-  testthat::expect_identical(family$headers$set_id, c("set_z", "set_a"))
-  testthat::expect_identical(
-    as.numeric(family$headers$knowledge_time),
-    as.numeric(fact_clock_utc(c("2021-01-05 10:00:00", "2021-01-05 14:30:00")))
-  )
-})
-
-testthat::test_that("session instants must fall on their date and stay distinct", {
-  ledgr_test_claim("LCL-0221", block = "LTB-0223",
-    rule = "contract-snapshot-point-in-time-facts", kind = "reference")
-  days <- as.Date(c("2021-03-01", "2021-03-02", "2021-03-03", "2021-03-04", "2021-03-05"))
+test_that("a session's instants must fall on its date and no two sessions share one", {
+  days <- as.Date("2021-03-01") + 0:4
   at <- function(d, hms) as.POSIXct(paste(d, hms), tz = "America/New_York")
-  calendar <- function(open, close) {
-    data.frame(session_date = days, status = "open", session_open = open, session_close = close)
-  }
-  build <- function(sessions) {
-    ledgr_facts_sessions(sessions, venue_id = "XNYS", timezone = "America/New_York", knowledge = "assume_effective")
+  build <- function(open, close) {
+    ledgr::ledgr_facts_sessions(data.frame(session_date = days, status = "open", session_open = open, session_close = close),
+                                venue_id = "XNYS", timezone = "America/New_York", knowledge = "assume_effective")
   }
   open <- do.call(c, lapply(days, at, hms = "09:30:00"))
   close <- do.call(c, lapply(days, at, hms = "16:00:00"))
-  testthat::expect_s3_class(build(calendar(open, close)), "ledgr_facts_sessions")
-
-  # One session's instants on the next date, distinct from every other session.
-  shifted_open <- open
-  shifted_close <- close
-  shifted_open[[2]] <- at(days[[3]], "07:00:00")
-  shifted_close[[2]] <- at(days[[3]], "08:00:00")
-  testthat::expect_error(build(calendar(shifted_open, shifted_close)), class = "ledgr_session_instant_off_date")
-  # A vendor off-by-one: the 2021-03-02 row repeats the 2021-03-03 instants.
-  dup_open <- open
-  dup_close <- close
-  dup_open[[2]] <- open[[3]]
-  dup_close[[2]] <- close[[3]]
-  testthat::expect_error(build(calendar(dup_open, dup_close)), class = "ledgr_session_instant_duplicate")
-  # A close past local midnight is off its date even when the open is not.
+  expect_s3_class(build(open, close), "ledgr_facts_sessions")
+  # The 2021-03-02 session placed on the next date.
+  moved_open <- open
+  moved_close <- close
+  moved_open[[2L]] <- at(days[[3L]], "07:00:00")
+  moved_close[[2L]] <- at(days[[3L]], "08:00:00")
+  expect_error(build(moved_open, moved_close), class = "ledgr_session_instant_off_date")
+  # A vendor off-by-one: 2021-03-02 repeats 2021-03-03's instants.
+  repeated_open <- open
+  repeated_close <- close
+  repeated_open[[2L]] <- open[[3L]]
+  repeated_close[[2L]] <- close[[3L]]
+  expect_error(build(repeated_open, repeated_close), class = "ledgr_session_instant_duplicate")
+  # A close past local midnight is off its date.
   late_close <- close
-  late_close[[4]] <- at(days[[5]], "00:30:00")
-  testthat::expect_error(build(calendar(open, late_close)), class = "ledgr_session_instant_off_date")
+  late_close[[4L]] <- at(days[[5L]], "00:30:00")
+  expect_error(build(open, late_close), class = "ledgr_session_instant_off_date")
 })
 
-# Checks refused run, sweep and walk-forward calls plus covered durable windows.
-# ledgr-test-profile: review
-testthat::test_that("Every entry point enforces calendar coverage and resolves New York opening dates", {
-  ledgr_test_claim("LCL-1417", block = "LTB-0224",
-    rule = "contract-availability-activation-and-calendar", kind = "reference",
-    faults = c("batch_fault", "clean_rule_ignores_marks", "context_lost_at_growth", "drop_hold", "fault_before_append", "sizing_skip_recorded", "targets_wrong_refusal"))
-  days <- ledgr_test_pit_days()
-  at <- function(d) as.POSIXct(paste(d, "21:00:00"), tz = "UTC")
-  hold <- function(ctx, params) ctx$hold()
-  experiment <- function(snapshot) {
-    ledgr_experiment(
-      snapshot, hold,
-      universe = ledgr_universe_members("u"),
-      valuation_policy = ledgr_valuation_stale(2), cost_model = ledgr_cost_zero(), opening = ledgr_opening(cash = 1000)
-    )
+test_that("a Date fact resolves to its venue session's open and records its civil evidence", {
+  # 09:30 local on 2020-01-02 and 2020-01-06, in UTC.
+  cases <- list(
+    list(zone = "Australia/Sydney", venue = "XASX", from = "2020-01-01T22:30:00Z", to = "2020-01-05T22:30:00Z"),
+    list(zone = "Pacific/Honolulu", venue = "XHNL", from = "2020-01-02T19:30:00Z", to = "2020-01-06T19:30:00Z"),
+    list(zone = "America/New_York", venue = "XNYS", from = "2020-01-02T14:30:00Z", to = "2020-01-06T14:30:00Z")
+  )
+  membership <- ledgr::ledgr_facts_membership_intervals(
+    data.frame(instrument_id = "AAA", effective_from = as.Date("2020-01-02"), effective_to = as.Date("2020-01-06"),
+               knowledge_time = as.Date("2020-01-02"), member = TRUE, source = "fixture"), universe_id = "research")
+  sessions <- function(zone, venue) {
+    ledgr::ledgr_facts_sessions(data.frame(session_date = as.Date("2020-01-02") + 0:4, status = "open",
+                                           session_open = "09:30:00", session_close = "16:00:00"),
+                                venue_id = venue, timezone = zone, knowledge = "assume_effective")
   }
-  short_end <- scale_test_events_snapshot(sessions_to = days[[10]])
-  on.exit(ledgr_snapshot_close(short_end), add = TRUE)
-  exp <- experiment(short_end)
-  testthat::expect_error(ledgr_run(exp, run_id = "short_calendar"), class = "ledgr_sessions_incomplete")
-  testthat::expect_error(ledgr_sweep(exp, ledgr_grid_named(a = list(strategy = list()))), class = "ledgr_sessions_incomplete")
-  folds <- ledgr:::ledgr_fold_list(
-    list(ledgr_fold(at(days[[2]]), at(days[[7]]), at(days[[8]]), at(days[[13]]), fold_seq = 1L)),
-    constructor = list(type_id = "explicit")
-  )
-  testthat::expect_error(
-    ledgr_walk_forward(exp, grid = ledgr_grid_named(a = list(strategy = list())), folds = folds, selection_rule = ledgr_rule_argmax("sharpe_ratio")),
-    class = "ledgr_sessions_incomplete"
-  )
-  window <- ledgr_experiment_window(exp, at(days[[1]]), at(days[[10]]))
-  close(ledgr_run_window(exp, window = window, run_id = "covered_window"))
-  testthat::expect_identical(ledgr_run_info(short_end, "covered_window")$status, "DONE")
-
-  # The calendar starts after the first bar (K2): the run refuses.
-  late_start <- scale_test_events_snapshot(sessions_from = days[[4]])
-  on.exit(ledgr_snapshot_close(late_start), add = TRUE)
-  testthat::expect_error(ledgr_run(experiment(late_start), run_id = "short_calendar"), class = "ledgr_sessions_incomplete")
-
-  ny_days <- as.Date("2021-03-01") + 0:4
-  ny_close <- as.POSIXct(paste(ny_days, "16:00:00"), tz = "America/New_York")
-  attr(ny_close, "tzone") <- "UTC"
-  late <- ledgr_snapshot_from_df(
-    data.frame(instrument_id = "AAA", ts_utc = ny_close, open = 10, high = 10, low = 10, close = 10, volume = 1),
-    db_path = tempfile(fileext = ".duckdb"), price_basis = "split_adjusted",
-    facts = ledgr_facts(ledgr_facts_sessions(
-      data.frame(session_date = ny_days[-1], status = "open", session_open = "09:30:00", session_close = "16:00:00"),
-      venue_id = "XNYS", timezone = "America/New_York", knowledge = "assume_effective"
-    ))
-  )
-  on.exit(ledgr_snapshot_close(late), add = TRUE)
-  late_exp <- ledgr_experiment(late, hold,
-    universe = "AAA", valuation_policy = ledgr_valuation_stale(1),
-    cost_model = ledgr_cost_zero(), opening = ledgr_opening(cash = 1000)
-  )
-  testthat::expect_error(ledgr_run(late_exp, run_id = "late_calendar_full"), class = "ledgr_sessions_incomplete")
-  testthat::expect_error(ledgr_experiment_window(late_exp, ny_close[[1]], ny_close[[3]]),
-    class = "ledgr_sessions_incomplete"
-  )
-
-  snapshot <- late_start
-  exp <- experiment(snapshot)
-  testthat::expect_error(ledgr_sweep(exp, ledgr_grid_named(a = list(strategy = list()))), class = "ledgr_sessions_incomplete")
-  folds <- ledgr:::ledgr_fold_list(
-    list(ledgr_fold(at(days[[2]]), at(days[[7]]), at(days[[8]]), at(days[[10]]), fold_seq = 1L)),
-    constructor = list(type_id = "explicit")
-  )
-  testthat::expect_error(
-    ledgr_walk_forward(exp, grid = ledgr_grid_named(a = list(strategy = list())), folds = folds, selection_rule = ledgr_rule_argmax("sharpe_ratio")),
-    class = "ledgr_sessions_incomplete"
-  )
-  window <- ledgr_experiment_window(exp, at(days[[4]]), at(days[[15]]))
-  close(ledgr_run_window(exp, window = window, run_id = "covered_window"))
-  testthat::expect_identical(ledgr_run_info(snapshot, "covered_window")$status, "DONE")
-
-  # A New York calendar whose civil days start at 05:00Z: an opening dated on
-  # the first session resolves to that session, and the run and sweep agree.
-  ny_days <- as.Date("2021-03-01") + 0:4
-  ny_close <- as.POSIXct(paste(ny_days, "16:00:00"), tz = "America/New_York")
-  attr(ny_close, "tzone") <- "UTC"
-  ny <- ledgr_snapshot_from_df(
-    data.frame(instrument_id = "AAA", ts_utc = ny_close, open = 10, high = 10, low = 10, close = 10, volume = 1),
-    db_path = tempfile(fileext = ".duckdb"), price_basis = "split_adjusted",
-    facts = ledgr_facts(ledgr_facts_sessions(
-      data.frame(session_date = ny_days, status = "open", session_open = "09:30:00", session_close = "16:00:00"),
-      venue_id = "XNYS", timezone = "America/New_York", knowledge = "assume_effective"
-    ))
-  )
-  on.exit(ledgr_snapshot_close(ny), add = TRUE)
-  exp <- ledgr_experiment(ny, hold,
-    universe = "AAA", valuation_policy = ledgr_valuation_stale(1),
-    cost_model = ledgr_cost_zero(), opening = ledgr_opening(cash = 1000, date = ny_days[[1]])
-  )
-  close(ledgr_run(exp, run_id = "ny_opening_first"))
-  testthat::expect_identical(ledgr_run_info(ny, "ny_opening_first")$status, "DONE")
-  testthat::expect_identical(ledgr_sweep(exp, ledgr_grid_named(a = list(strategy = list())))$status[[1]], "DONE")
-  testthat::expect_error(
-    ledgr_experiment(ny, hold,
-      universe = "AAA", valuation_policy = ledgr_valuation_stale(1),
-      cost_model = ledgr_cost_zero(),
-      opening = ledgr_opening(cash = 1000, date = ny_days[[1]] - 10)
-    ),
-    class = "ledgr_session_boundary_unresolved"
-  )
-  before <- ledgr_experiment(ny, hold,
-    universe = "AAA", valuation_policy = ledgr_valuation_stale(1),
-    cost_model = ledgr_cost_zero(),
-    opening = ledgr_opening(
-      cash = 1000,
-      date = as.POSIXct(ny_days[[1]] - 10, tz = "UTC")
-    )
-  )
-  close(ledgr_run(before, run_id = "ny_opening_before_exact"))
-  testthat::expect_identical(
-    ledgr_run_info(ny, "ny_opening_before_exact")$status,
-    "DONE"
-  )
-
-  late_exp <- function(...) {
-    ledgr_experiment(late, hold,
-      universe = "AAA", valuation_policy = ledgr_valuation_stale(1),
-      cost_model = ledgr_cost_zero(), opening = ledgr_opening(cash = 1000, ...)
-    )
+  for (case in cases) {
+    row <- resolved_rows(ledgr::ledgr_facts(sessions(case$zone, case$venue), membership), "membership")
+    expect_identical(as.numeric(row$effective_from), as.numeric(utc(sub("T", " ", sub("Z", "", case$from)))))
+    expect_identical(as.numeric(row$effective_to), as.numeric(utc(sub("T", " ", sub("Z", "", case$to)))))
+    expect_identical(as.numeric(row$knowledge_time), as.numeric(row$effective_from))
+    evidence <- ledgr:::ledgr_json_read_nested(row$civil_time_json)
+    expect_identical(evidence$effective_from[c("civil_date", "timezone", "venue_id", "calendar_id", "resolved_ts_utc")],
+                     list(civil_date = "2020-01-02", timezone = case$zone, venue_id = case$venue, calendar_id = case$venue,
+                          resolved_ts_utc = case$from))
+    expect_identical(evidence$effective_to$resolved_ts_utc, case$to)
   }
-  close(ledgr_run(late_exp(date = ny_days[[2]]), run_id = "late_calendar_opening"))
-  testthat::expect_identical(ledgr_run_info(late, "late_calendar_opening")$status, "DONE")
-  testthat::expect_identical(ledgr_sweep(late_exp(date = ny_days[[2]]), ledgr_grid_named(a = list(strategy = list())))$status[[1]], "DONE")
-  window <- ledgr_experiment_window(late_exp(), as.POSIXct(paste(ny_days[[2]], "00:00:00"), tz = "UTC"), ny_close[[5]])
-  close(ledgr_run_window(late_exp(), window = window, run_id = "late_calendar_window"))
-  testthat::expect_identical(ledgr_run_info(late, "late_calendar_window")$status, "DONE")
+  # Without exactly one declared venue a civil date cannot resolve.
+  expect_error(ledgr::ledgr_facts(membership), class = "ledgr_fact_civil_date_unresolved")
+  expect_error(ledgr::ledgr_facts(sessions("America/New_York", "A"), sessions("America/New_York", "B"), membership),
+               class = "ledgr_fact_civil_date_unresolved")
 })
 
-# Runs membership, fixed-basket and evidenced disclosure variants.
-# ledgr-test-profile: review
-testthat::test_that("results name the universe kind and the assumption-backed fact families", {
-  ledgr_test_claim("LCL-1419", block = "LTB-0234",
-    rule = "contract-availability-disclosure", kind = "reference",
-    faults = c("batch_fault", "clean_rule_ignores_marks", "context_lost_at_growth", "drop_hold", "fault_before_append", "marks_from_close", "targets_wrong_refusal"))
-  hold <- function(ctx, params) ctx$hold()
-  run <- function(snapshot, universe, run_id) {
-    exp <- ledgr_experiment(snapshot, hold,
-      universe = universe, valuation_policy = ledgr_valuation_stale(2),
-      cost_model = ledgr_cost_zero(), opening = ledgr_opening(cash = 1000)
-    )
-    ledgr_run(exp, run_id = run_id)
-  }
-  assumed <- scale_test_events_snapshot()
-  on.exit(ledgr_snapshot_close(assumed), add = TRUE)
+test_that("assume_effective fills only missing knowledge times, and set headers order by resolved knowledge", {
+  # Effective 2021-01-05 resolves to 14:30 UTC; row 1 supplies a later knowledge time.
+  supplied <- utc(c("2021-01-06 18:00:00", NA))
+  expected <- as.numeric(utc(c("2021-01-06 18:00:00", "2021-01-05 14:30:00")))
+  by_id <- function(rows) rows[order(rows$instrument_id), ]
+  intervals <- by_id(resolved_rows(ledgr::ledgr_facts(ny_sessions(), ledgr::ledgr_facts_membership_intervals(
+    data.frame(instrument_id = c("AAA", "BBB"), effective_from = as.Date("2021-01-05"), knowledge_time = supplied,
+               member = TRUE, source = "fact_clock"), universe_id = "u", knowledge = "assume_effective")), "membership"))
+  expect_identical(as.numeric(intervals$knowledge_time), expected)
+  expect_null(ledgr:::ledgr_json_read_nested(intervals$civil_time_json[[1L]])$knowledge_time)
+  expect_identical(ledgr:::ledgr_json_read_nested(intervals$civil_time_json[[2L]])$knowledge_time$civil_date, "2021-01-05")
+  status <- by_id(resolved_rows(ledgr::ledgr_facts(ny_sessions(), ledgr::ledgr_facts_trading_status(
+    data.frame(instrument_id = c("AAA", "BBB"), effective_from = as.Date("2021-01-05"), knowledge_time = supplied,
+               status = "halted", source = "fact_clock"), knowledge = "assume_effective")), "trading_status"))
+  expect_identical(as.numeric(status$knowledge_time), expected)
+  lifetime <- by_id(resolved_rows(ledgr::ledgr_facts(ny_sessions(), ledgr::ledgr_facts_lifetime(
+    data.frame(instrument_id = c("AAA", "BBB"), effective_from = as.Date("2021-01-05"), knowledge_time = supplied,
+               assertion = "known_active", source = "fact_clock"), knowledge = "assume_effective")), "lifetime"))
+  expect_identical(as.numeric(lifetime$knowledge_time), expected)
+  sets <- ledgr:::ledgr_facts_family(ledgr::ledgr_facts(ny_sessions(), ledgr::ledgr_facts_membership_snapshots(
+    data.frame(effective_from = as.Date("2021-01-05"), knowledge_time = supplied, instrument_id = c("AAA", "BBB"),
+               set_id = c("s1", "s2"), source = "fact_clock"), universe_id = "u", knowledge = "assume_effective")),
+    "membership")[[1L]]$headers
+  expect_identical(as.numeric(sets$knowledge_time[order(sets$set_id)]), expected)
 
-  # Membership rule over assume_effective sessions and membership (I_paths P6).
-  rule <- run(assumed, ledgr_universe_members("u"), "kind_membership")
-  on.exit(close(rule), add = TRUE)
-  valuation <- ledgr_valuation_summary(rule)
-  testthat::expect_identical(valuation$universe_kind, "membership")
-  testthat::expect_identical(valuation$universe_id, "u")
-  testthat::expect_identical(valuation$assumption_backed_families, c("membership", "sessions"))
-  testthat::expect_identical(valuation$assumption_reasons, c("knowledge_assume_effective", "knowledge_assume_effective"))
-  testthat::expect_true(paste(
-    "Point in time: membership rule 'u'; valuation stale-mark horizon 2 sessions (declared);",
-    "assumption-backed facts: membership (knowledge assumed effective); sessions (knowledge assumed effective)"
-  ) %in% utils::capture.output(print(rule)))
-  summary_lines <- utils::capture.output(summary(rule))
-  testthat::expect_true("  Universe:                    membership rule 'u'" %in% summary_lines)
-  testthat::expect_true(paste0(
-    "  Assumption-backed facts:     membership (knowledge assumed effective); sessions (knowledge assumed effective)"
-  ) %in% summary_lines)
-
-  # A fixed basket on the same snapshot does not apply membership (I_paths P8).
-  basket <- run(assumed, c("AAA", "BBB"), "kind_basket")
-  on.exit(close(basket), add = TRUE)
-  valuation_basket <- ledgr_valuation_summary(basket)
-  testthat::expect_identical(valuation_basket$universe_kind, "fixed")
-  testthat::expect_true(is.na(valuation_basket$universe_id))
-  testthat::expect_true(valuation_basket$membership_declared)
-  testthat::expect_identical(valuation_basket$assumption_backed_families, "sessions")
-  testthat::expect_true(paste(
-    "Point in time: fixed basket (the snapshot's membership facts are not applied); valuation stale-mark horizon 2 sessions (declared);",
-    "assumption-backed facts: sessions (knowledge assumed effective)"
-  ) %in% utils::capture.output(print(basket)))
-  testthat::expect_true(
-    "  Universe:                    fixed basket (the snapshot's membership facts are not applied)" %in%
-      utils::capture.output(summary(basket))
-  )
-
-  # Evidenced facts carry no assumption label on any surface.
-  evidenced <- scale_test_events_snapshot(knowledge = "evidenced")
-  on.exit(ledgr_snapshot_close(evidenced), add = TRUE)
-  clean <- run(evidenced, ledgr_universe_members("u"), "kind_evidenced")
-  on.exit(close(clean), add = TRUE)
-  testthat::expect_identical(ledgr_valuation_summary(clean)$assumption_backed_families, character())
-  testthat::expect_true("Point in time: membership rule 'u'; valuation stale-mark horizon 2 sessions (declared)" %in% utils::capture.output(print(clean)))
-  testthat::expect_false(any(grepl("Assumption-backed", utils::capture.output(summary(clean)), fixed = TRUE)))
-
-  second <- data.frame(
-    effective_from = as.POSIXct("2021-01-03 21:00:00", tz = "UTC"),
-    knowledge_time = as.POSIXct("2021-01-03 21:00:00", tz = "UTC"), source = "t"
-  )
-  second$members <- I(list(c("AAA", "BBB")))
-  mixed <- scale_test_events_snapshot(knowledge = "evidenced", extra_facts = ledgr_facts_membership_snapshots(
-    second,
-    universe_id = "v", complete = TRUE, knowledge = "assume_effective"
-  ))
-  on.exit(ledgr_snapshot_close(mixed), add = TRUE)
-  evidenced_rule <- run(mixed, ledgr_universe_members("u"), "kind_mixed_u")
-  on.exit(close(evidenced_rule), add = TRUE)
-  testthat::expect_identical(ledgr_valuation_summary(evidenced_rule)$assumption_backed_families, character())
-  assumed_rule <- run(mixed, ledgr_universe_members("v"), "kind_mixed_v")
-  on.exit(close(assumed_rule), add = TRUE)
-  testthat::expect_identical(ledgr_valuation_summary(assumed_rule)$assumption_backed_families, "membership")
+  # Set headers order by their resolved knowledge times: set_z, known at its
+  # 10:00 UTC effective time, before set_a, known at the 14:30 UTC open.
+  input <- data.frame(effective_from = utc("2021-01-05 10:00:00"), instrument_id = c("AAA", "CCC", "AAA", "BBB"),
+                      set_id = c("set_a", "set_a", "set_z", "set_z"), source = "fact_clock")
+  input$knowledge_time <- as.Date(c("2021-01-05", "2021-01-05", NA, NA))
+  headers <- ledgr:::ledgr_facts_family(ledgr::ledgr_facts(ny_sessions(), ledgr::ledgr_facts_membership_snapshots(
+    input, "u", knowledge = "assume_effective")), "membership")[[1L]]$headers
+  expect_identical(headers$set_id, c("set_z", "set_a"))
+  expect_identical(as.numeric(headers$knowledge_time), as.numeric(utc(c("2021-01-05 10:00:00", "2021-01-05 14:30:00"))))
 })
 
-testthat::test_that("PIT inputs are calendar-first and case-locatable", {
-  ledgr_test_claim("LCL-0076", block = "LTB-0076",
-    rule = "contract-availability-fact-inspection", kind = "reference")
-  args <- list(
-    instrument_ids = paste0("PIT", 1:4),
-    from = "2020-01-01",
-    to = "2020-01-31",
-    seed = 17L,
-    venue_id = "PIT_VENUE",
-    universe_id = "PIT_UNIVERSE",
-    timezone = "UTC",
-    session_open = "09:30:00",
-    session_close = "16:00:00"
-  )
-  inputs <- do.call(ledgr_sim_pit_inputs, args)
-  repeated <- do.call(ledgr_sim_pit_inputs, args)
-  changed_seed <- do.call(
-    ledgr_sim_pit_inputs,
-    utils::modifyList(args, list(seed = 18L))
-  )
-
-  testthat::expect_identical(inputs, repeated)
-  testthat::expect_identical(class(inputs), "list")
-  testthat::expect_identical(names(attributes(inputs)), "names")
-  testthat::expect_identical(
-    names(inputs),
-    c(
-      "bars", "instruments", "sessions", "membership", "lifetime",
-      "trading_status", "corporate_actions", "recipe", "cases"
-    )
-  )
-  frames <- c(
-    "bars", "instruments", "sessions", "membership", "lifetime",
-    "trading_status", "corporate_actions", "cases"
-  )
-  testthat::expect_true(all(vapply(inputs[frames], is.data.frame, logical(1))))
-  testthat::expect_identical(names(inputs$bars), names(changed_seed$bars))
-  testthat::expect_identical(
-    inputs$bars[c("ts_utc", "instrument_id")],
-    changed_seed$bars[c("ts_utc", "instrument_id")]
-  )
-  testthat::expect_false(identical(inputs$bars$close, changed_seed$bars$close))
-  testthat::expect_identical(
-    inputs[names(inputs) != "bars"],
-    changed_seed[names(changed_seed) != "bars"]
-  )
-
-  families <- pit_families(inputs)
-  facts <- do.call(ledgr_facts, families)
-  testthat::expect_s3_class(facts, "ledgr_facts")
-  testthat::expect_identical(length(facts$families), 5L)
-
-  closure_row <- inputs$cases$type == "venue_closure"
-  missing_row <- inputs$cases$type == "missing_observation"
-  closure_date <- inputs$cases$date[closure_row][[1L]]
-  missing_date <- inputs$cases$date[missing_row][[1L]]
-  missing_id <- inputs$cases$instrument_id[missing_row][[1L]]
-  bar_dates <- as.Date(inputs$bars$ts_utc, tz = "UTC")
-  testthat::expect_false(closure_date %in% bar_dates)
-  testthat::expect_identical(
-    inputs$sessions$status[inputs$sessions$session_date == closure_date],
-    "closed"
-  )
-  testthat::expect_identical(
-    inputs$sessions$status[inputs$sessions$session_date == missing_date],
-    "open"
-  )
-  testthat::expect_false(any(
-    inputs$bars$instrument_id == missing_id & bar_dates == missing_date
-  ))
-  testthat::expect_true(all(
-    setdiff(args$instrument_ids, missing_id) %in%
-      inputs$bars$instrument_id[bar_dates == missing_date]
-  ))
-
-  normalized_sessions <- families[[1L]]$rows
-  expected_close <- normalized_sessions$session_close[
-    match(bar_dates, normalized_sessions$session_date)
-  ]
-  testthat::expect_identical(inputs$bars$ts_utc, expected_close)
-  testthat::expect_true(any(
-    inputs$trading_status$knowledge_time >
-      inputs$trading_status$effective_from,
-    na.rm = TRUE
-  ))
-
-  delisting <- inputs$lifetime[
-    inputs$lifetime$instrument_id == args$instrument_ids[[1L]] &
-      inputs$lifetime$assertion == "known_inactive", , drop = FALSE
-  ]
-  delisting_at <- delisting$effective_from[[1L]]
-  delisted_bars <- inputs$bars$ts_utc[
-    inputs$bars$instrument_id == args$instrument_ids[[1L]]
-  ]
-  testthat::expect_true(delisting_at %in% delisted_bars)
-  testthat::expect_false(any(delisted_bars > delisting_at))
-  delisted_status <- inputs$trading_status[
-    inputs$trading_status$instrument_id == args$instrument_ids[[1L]],
-    , drop = FALSE
-  ]
-  testthat::expect_identical(delisted_status$effective_to, delisting_at)
-
-  halted <- inputs$trading_status[
-    inputs$trading_status$status == "halted", , drop = FALSE
-  ]
-  halt_id <- halted$instrument_id[[1L]]
-  halt_bars <- inputs$bars$ts_utc[inputs$bars$instrument_id == halt_id]
-  testthat::expect_gt(halted$knowledge_time[[1L]], halted$effective_from[[1L]])
-  testthat::expect_identical(halted$precedence[[1L]], 1L)
-  testthat::expect_true(halted$effective_from[[1L]] %in% halt_bars)
-  testthat::expect_false(any(
-    halt_bars > halted$effective_from[[1L]] &
-      halt_bars < halted$effective_to[[1L]]
-  ))
-  testthat::expect_true(halted$effective_to[[1L]] %in% halt_bars)
-
-  all_cases <- inputs$cases$type
-  for (disabled_case in all_cases) {
-    disabled <- do.call(
-      ledgr_sim_pit_inputs,
-      c(args, list(cases = setdiff(all_cases, disabled_case)))
-    )
-    testthat::expect_false(disabled_case %in% disabled$cases$type)
-    testthat::expect_s3_class(
-      do.call(ledgr_facts, pit_families(disabled)),
-      "ledgr_facts"
-    )
+test_that("corporate-action clocks are ordered on resolved instants and knowledge defaults to the effective session", {
+  actions <- function(...) {
+    resolved_rows(ledgr::ledgr_facts(ny_sessions(), ledgr::ledgr_facts_equity_corporate_actions(dividend(...))),
+                  "equity_corporate_actions")
   }
-  no_cases <- do.call(
-    ledgr_sim_pit_inputs,
-    c(args, list(cases = character()))
-  )
-  testthat::expect_identical(nrow(no_cases$cases), 0L)
-  testthat::expect_identical(nrow(no_cases$corporate_actions), 0L)
-  testthat::expect_false(no_cases$recipe$constructors$corporate_actions$enabled)
-  testthat::expect_s3_class(
-    do.call(ledgr_facts, pit_families(no_cases)),
-    "ledgr_facts"
-  )
+  # A Date entitlement is its session's close (21:00 UTC): a 15:00 UTC
+  # effective time the same day precedes it; a UTC-midnight reading would not.
+  expect_error(actions(entitlement_time = as.Date("2021-01-05"), effective_time = utc("2021-01-05 15:00:00")),
+               class = "ledgr_fact_invalid_clock_order")
+  early <- actions(entitlement_time = utc("2021-01-05 15:00:00"), effective_time = as.Date("2021-01-05"))
+  expect_identical(as.numeric(c(early$entitlement_time, early$effective_time)),
+                   as.numeric(utc(c("2021-01-05 15:00:00", "2021-01-05 21:00:00"))))
+  # An interval ending on a Date ends at that session's open.
+  interval <- function(from) {
+    ledgr::ledgr_facts(ny_sessions(), ledgr::ledgr_facts_membership_intervals(
+      data.frame(instrument_id = "AAA", effective_from = utc(from), effective_to = as.Date("2021-01-05"),
+                 knowledge_time = utc(from), member = TRUE, source = "fact_clock"), universe_id = "u"))
+  }
+  expect_identical(as.numeric(resolved_rows(interval("2021-01-05 10:00:00"), "membership")$effective_to),
+                   as.numeric(utc("2021-01-05 14:30:00")))
+  expect_error(interval("2021-01-05 15:00:00"), class = "ledgr_fact_invalid_interval")
 
-  testthat::expect_error(
-    ledgr_sim_pit_inputs("ONE", "2020-01-01", "2020-01-31"),
-    class = "ledgr_sim_pit_insufficient_shape"
-  )
-  testthat::expect_error(
-    ledgr_sim_pit_inputs(paste0("X", 1:4), "2020-01-01", "2020-01-07"),
-    class = "ledgr_sim_pit_insufficient_shape"
-  )
-  testthat::expect_error(
-    ledgr_sim_pit_inputs(
-      paste0("X", 1:4), "2020-01-01", "2020-01-31",
-      cases = "invented"
-    ),
-    class = "ledgr_sim_pit_invalid"
-  )
-  testthat::expect_error(
-    ledgr_sim_pit_inputs(
-      paste0("X", 1:4), "2020-01-01", "2020-01-31",
-      knowledge = c(sessions = "evidenced")
-    ),
-    class = "ledgr_sim_pit_invalid"
-  )
+  # Without a knowledge time an event is known when it becomes effective: at
+  # the open of a Date effective session, at an instant itself.
+  dated <- actions(entitlement_time = as.Date("2021-01-05"), effective_time = as.Date("2021-01-06"))
+  expect_identical(as.numeric(c(dated$knowledge_time, dated$effective_time)),
+                   as.numeric(utc(c("2021-01-06 14:30:00", "2021-01-06 21:00:00"))))
+  expect_identical(ledgr:::ledgr_json_read_nested(dated$civil_time_json)$knowledge_time$civil_date, "2021-01-06")
+  entitled <- actions(entitlement_time = as.Date("2021-01-05"))
+  expect_identical(as.numeric(entitled$knowledge_time), as.numeric(utc("2021-01-05 14:30:00")))
+  exact <- actions(entitlement_time = as.Date("2021-01-05"), effective_time = utc("2021-01-06 21:00:00"))
+  expect_identical(as.numeric(exact$knowledge_time), as.numeric(utc("2021-01-06 21:00:00")))
+  instant <- ledgr::ledgr_facts_equity_corporate_actions(dividend(entitlement_time = utc("2020-01-03 16:00:00")))$rows
+  expect_identical(as.numeric(instant$knowledge_time), as.numeric(utc("2020-01-03 16:00:00")))
+  # A supplied knowledge time is kept and carries no civil evidence.
+  supplied <- actions(effective_time = as.Date("2021-01-06"), knowledge_time = utc("2021-01-07 12:00:00"))
+  expect_identical(as.numeric(supplied$knowledge_time), as.numeric(utc("2021-01-07 12:00:00")))
+  expect_null(ledgr:::ledgr_json_read_nested(supplied$civil_time_json)$knowledge_time)
+  # A fact with no event clock and no knowledge is audit-only.
+  expect_true(is.na(ledgr::ledgr_facts_equity_corporate_actions(dividend())$rows$knowledge_time))
 })
 
-# Seals, reopens and executes generated point-in-time inputs.
-# ledgr-test-profile: review
-testthat::test_that("PIT inputs seal, reopen, and run publicly", {
-  ledgr_test_claim("LCL-0077", block = "LTB-0077",
-    rule = "contract-availability-fact-inspection", kind = "reference",
-    faults = c("batch_fault", "clean_rule_ignores_marks", "context_lost_at_growth", "drop_hold", "fault_before_append", "targets_wrong_refusal"))
-  inputs <- ledgr_sim_pit_inputs(
-    instrument_ids = paste0("FLOW", 1:4),
-    from = "2020-01-01",
-    to = "2020-01-31",
-    seed = 23L,
-    venue_id = "FLOW_VENUE",
-    universe_id = "FLOW_UNIVERSE"
+test_that("filled corporate-action knowledge is recorded as assumed and supplied knowledge as evidenced", {
+  rows <- rbind(dividend(fact_id = "filled", entitlement_time = utc("2021-01-08 21:00:00"), knowledge_time = utc(NA)),
+                dividend(fact_id = "supplied", parent_instrument_id = "BBB", entitlement_time = utc("2021-01-08 21:00:00"),
+                         knowledge_time = utc("2021-01-04 21:00:00")))
+  mixed <- ledgr::ledgr_facts_equity_corporate_actions(rows)
+  provenance <- lapply(mixed$rows$provenance_json, ledgr:::ledgr_json_read_nested)
+  filled <- provenance[[match("AAA", mixed$rows$parent_instrument_id)]]
+  given <- provenance[[match("BBB", mixed$rows$parent_instrument_id)]]
+  expect_identical(c(filled$knowledge, filled$knowledge_reason), c("assumed", "knowledge_assume_effective"))
+  expect_identical(given$knowledge, "evidenced")
+  expect_null(given$knowledge_reason)
+  expect_identical(mixed$metadata$knowledge, "assume_effective")
+  expect_identical(as.numeric(mixed$rows$knowledge_time[mixed$rows$parent_instrument_id == "AAA"]),
+                   as.numeric(utc("2021-01-08 21:00:00")))
+  evidenced <- ledgr::ledgr_facts_equity_corporate_actions(rows[2L, ])
+  expect_identical(ledgr:::ledgr_json_read_nested(evidenced$rows$provenance_json)$knowledge, "evidenced")
+  expect_null(evidenced$metadata$knowledge)
+})
+
+test_that("a dated dividend is known at its session's open and posts its cash once at the effective close", {
+  members <- data.frame(effective_from = utc("2021-01-03"), knowledge_time = utc("2021-01-03"), source = "dated")
+  members$members <- I(list("AAA"))
+  snapshot <- ledgr::ledgr_snapshot_from_df(
+    constant_bars(list(AAA = rep(10, 5)), start = "2021-01-04 21:00:00"), data.frame(instrument_id = "AAA"),
+    facts = ledgr::ledgr_facts(ny_sessions(), ledgr::ledgr_facts_membership_snapshots(members, universe_id = "u"),
+                               ledgr::ledgr_facts_equity_corporate_actions(
+                                 dividend(entitlement_time = as.Date("2021-01-06"), effective_time = as.Date("2021-01-06")))),
+    price_basis = "split_adjusted", db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  stored <- DBI::dbGetQuery(ledgr:::get_connection(snapshot), "SELECT knowledge_time FROM snapshot_equity_corporate_actions")
+  expect_identical(as.numeric(stored$knowledge_time), as.numeric(utc("2021-01-06 14:30:00")))
+  bt <- ledgr::ledgr_run(ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(),
+                                                 universe = ledgr::ledgr_universe_members("u"),
+                                                 opening = ledgr::ledgr_opening(cash = 100, positions = c(AAA = 2),
+                                                                                cost_basis = c(AAA = 10)),
+                                                 cost_model = ledgr::ledgr_cost_zero()), run_id = "dated-dividend")
+  on.exit(close(bt), add = TRUE)
+  ledger <- as.data.frame(ledgr::ledgr_results(bt, "ledger"))
+  cash <- ledger[ledger$source == "corporate_action_cash", ]
+  expect_identical(nrow(cash), 1L)
+  expect_identical(as.numeric(cash$ts_utc), as.numeric(utc("2021-01-06 21:00:00")))
+  # 2 shares x 1.0 per share.
+  expect_identical(cash$cash_delta, 2)
+  expect_identical(cash$late_arrival, FALSE)
+})
+
+# Runs `exp` over the window from `start` to `end` (instants) and returns the
+# refusal, or NULL when the window completes.
+window_outcome <- function(exp, start, end, run_id) {
+  bt <- tryCatch(ledgr:::ledgr_run_window(exp, window = ledgr:::ledgr_experiment_window(exp, start, end), run_id = run_id),
+                 error = identity)
+  if (inherits(bt, "error")) return(bt)
+  close(bt)
+  NULL
+}
+
+test_that("a known corporate action without an event clock refuses exactly at its knowledge pulse, in a run and a sweep", {
+  bars <- constant_bars(list(AAA = rep(100, 4)), start = "2020-01-01 16:00:00")
+  clockless <- dividend(knowledge_time = utc("2020-01-03 16:00:00"))
+  snapshot <- ledgr::ledgr_snapshot_from_df(bars, facts = ledgr::ledgr_facts(ledgr::ledgr_facts_equity_corporate_actions(clockless)),
+                                            price_basis = "split_adjusted", db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(), opening = ledgr::ledgr_opening(cash = 1000),
+                                 cost_model = ledgr::ledgr_cost_zero())
+  # Through the pulse before the knowledge time the run completes; a window
+  # ending at the knowledge pulse refuses.
+  expect_null(window_outcome(exp, utc("2020-01-01 16:00:00"), utc("2020-01-02 16:00:00"), "before"))
+  refusal <- window_outcome(exp, utc("2020-01-01 16:00:00"), utc("2020-01-03 16:00:00"), "due")
+  expect_s3_class(refusal, "ledgr_corporate_action_clock_missing")
+  expect_s3_class(refusal, "ledgr_invalid_corporate_action_event")
+  expect_identical(refusal$parent_instrument_id, "AAA")
+  expect_identical(as.numeric(refusal$knowledge_time), as.numeric(utc("2020-01-03 16:00:00")))
+  expect_true(is.na(refusal$entitlement_time))
+  expect_true(is.na(refusal$effective_time))
+  expect_match(refusal$fact_id, "^fact_")
+  sweep <- ledgr::ledgr_sweep(exp, ledgr::ledgr_grid_named(candidate_1 = list(strategy = list())))
+  expect_identical(sweep$status, "FAILED")
+  expect_identical(sweep$error_class, "ledgr_corporate_action_clock_missing")
+
+  # With only an entitlement instant the dividend is known then and posts.
+  entitled <- ledgr::ledgr_snapshot_from_df(bars, price_basis = "split_adjusted", db_path = tempfile(fileext = ".duckdb"),
+    facts = ledgr::ledgr_facts(ledgr::ledgr_facts_equity_corporate_actions(dividend(entitlement_time = utc("2020-01-02 16:00:00")))))
+  on.exit(ledgr::ledgr_snapshot_close(entitled), add = TRUE)
+  bt <- ledgr::ledgr_run(ledgr::ledgr_experiment(entitled, function(ctx, params) ctx$hold(),
+                                                 opening = ledgr::ledgr_opening(cash = 1000, positions = c(AAA = 2),
+                                                                                cost_basis = c(AAA = 100)),
+                                                 cost_model = ledgr::ledgr_cost_zero()), run_id = "entitled")
+  on.exit(close(bt), add = TRUE)
+  ledger <- as.data.frame(ledgr::ledgr_results(bt, "ledger"))
+  expect_identical(ledger$cash_delta[ledger$source == "corporate_action_cash"], 2)
+})
+
+test_that("an effect without an entitlement clock refuses exactly at the pulse it would act on and posts nothing", {
+  recorded <- fixture_table("snapshot-evidence", "refusals.csv")
+  expect_recorded <- function(condition, id) {
+    expect_s3_class(condition, "error")
+    expect_identical(paste(class(condition), collapse = "/"), recorded$class[recorded$id == id], label = id)
+    expect_identical(conditionMessage(condition), recorded$message[recorded$id == id], label = id)
+  }
+  # Effective at session 4 (2021-01-07 21:00 UTC), known at session 7
+  # (2021-01-12, 6.5 hours before its 21:00 UTC close), so due at session 7.
+  for (case in list(c("cash_acquisition", "late_acquisition"), c("ordinary_cash_dividend", "late_dividend"))) {
+    # Sessions 3 to 6 complete; sessions 3 to 7 refuse.
+    expect_null(entitlement_run(case[[1L]], effective = 4L, known = 7L, window = c(3L, 6L)))
+    db_path <- tempfile(fileext = ".duckdb")
+    refusal <- entitlement_run(case[[1L]], effective = 4L, known = 7L, window = c(3L, 7L), db_path = db_path)
+    expect_recorded(refusal, case[[2L]])
+    expect_identical(c(refusal$subtype, refusal$parent_instrument_id), c(case[[1L]], "BBB"))
+    expect_identical(as.numeric(c(refusal$effective_time, refusal$knowledge_time)),
+                     as.numeric(utc(c("2021-01-07 21:00:00", "2021-01-12 14:30:00"))))
+    # Only the two opening postings were written.
+    ledger <- with_store(db_path, function(con) DBI::dbGetQuery(con, "SELECT source FROM ledger_events"))
+    expect_identical(ledger$source, c("opening_position", "opening_position"))
+    # A carried walk-forward chain whose first test window holds the effective
+    # clock: tested through session 6 it completes, through session 7 it
+    # refuses with the same fact.
+    expect_null(entitlement_run(case[[1L]], effective = 4L, known = 7L, folds = list(c(3L, 4L), c(5L, 6L))))
+    chain <- entitlement_run(case[[1L]], effective = 4L, known = 7L, folds = list(c(3L, 4L), c(5L, 7L)))
+    expect_recorded(chain, case[[2L]])
+    expect_identical(chain$fact_id, refusal$fact_id)
+  }
+  # Effective and known at session 7.
+  expect_null(entitlement_run("spin_off", effective = 7L, window = c(3L, 6L)))
+  spin_off <- entitlement_run("spin_off", effective = 7L, window = c(3L, 7L))
+  expect_recorded(spin_off, "inside_spin_off")
+  expect_identical(as.numeric(spin_off$knowledge_time), as.numeric(utc("2021-01-12 21:00:00")))
+
+  # Without declared sessions the same rule applies: effective at the third of
+  # four daily bars.
+  actions <- list(
+    stock_acquisition = data.frame(subtype = "stock_acquisition", parent_instrument_id = "AAA",
+                                   effective_time = utc("2021-01-06 21:00:00"), complete = TRUE,
+                                   provenance_tier = "snapshot_bound", source = "fact_clock"),
+    ordinary_cash_dividend = dividend(effective_time = utc("2021-01-06 21:00:00"))
   )
-  families <- pit_families(inputs)
-  facts <- do.call(ledgr_facts, families)
+  dense_case <- function(subtype) {
+    dense <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = rep(10, 4)), start = "2021-01-04 21:00:00"),
+                                           facts = ledgr::ledgr_facts(ledgr::ledgr_facts_equity_corporate_actions(actions[[subtype]])),
+                                           price_basis = "split_adjusted", db_path = tempfile(fileext = ".duckdb"))
+    on.exit(ledgr::ledgr_snapshot_close(dense), add = TRUE)
+    exp <- ledgr::ledgr_experiment(dense, function(ctx, params) ctx$hold(), cost_model = ledgr::ledgr_cost_zero(),
+                                   opening = ledgr::ledgr_opening(cash = 100, positions = c(AAA = 1), cost_basis = c(AAA = 10)))
+    expect_null(window_outcome(exp, utc("2021-01-04 21:00:00"), utc("2021-01-05 21:00:00"), "before"))
+    refusal <- window_outcome(exp, utc("2021-01-04 21:00:00"), utc("2021-01-06 21:00:00"), "due")
+    expect_recorded(refusal, "late_acquisition")
+    expect_identical(refusal$subtype, subtype)
+    expect_identical(as.numeric(refusal$effective_time), as.numeric(utc("2021-01-06 21:00:00")))
+  }
+  for (subtype in names(actions)) dense_case(subtype)
+})
+
+test_that("corporate-action rows refuse unvalidated terms, inconsistent completeness, incomplete tiers and payment before effect", {
+  rows <- data.frame(
+    fact_id = c("cash_1", "spin_1"), subtype = c("ordinary_cash_dividend", "spin_off"), parent_instrument_id = "PARENT",
+    entitlement_time = utc(c("2020-01-02 16:00:00", "2020-01-03 16:00:00")),
+    effective_time = utc(c("2020-01-02 16:00:00", "2020-01-03 16:00:00")),
+    knowledge_time = utc(c("2020-01-01 12:00:00", "2020-01-02 12:00:00")), payment_time = utc(c(NA, NA)),
+    complete = c(TRUE, FALSE), refusal_reason = c(NA, "recipient_quantity_unavailable"),
+    provenance_tier = c("snapshot_bound", "upstream_vintage_bound"), upstream_build_id = c(NA, "build_1"),
+    bar_vintage_id = c(NA, "bars_1"), gross_cash_per_parent_unit = c(1.25, NA), gross_cash_validated = c(TRUE, FALSE),
+    recipient_instrument_id = c(NA, "CHILD"), recipient_identity_validated = c(FALSE, TRUE),
+    recipient_quantity_per_parent_unit = c(NA, NA), recipient_quantity_validated = c(FALSE, FALSE), source = "fictional",
+    stringsAsFactors = FALSE)
+  family <- ledgr::ledgr_facts_equity_corporate_actions(rows)
+  expect_s3_class(family, "ledgr_facts_equity_corporate_actions")
+  expect_identical(c(family$family, family$scope_id), c("equity_corporate_actions", "equity"))
+  refuses <- function(field, row, value, class) {
+    changed <- rows
+    changed[[field]][[row]] <- value
+    expect_error(ledgr::ledgr_facts_equity_corporate_actions(changed), class = class, label = paste(field, row))
+  }
+  refuses("gross_cash_validated", 1L, FALSE, "ledgr_fact_unvalidated_term")
+  refuses("recipient_identity_validated", 2L, FALSE, "ledgr_fact_unvalidated_term")
+  refuses("recipient_quantity_per_parent_unit", 2L, 0.5, "ledgr_fact_unvalidated_term")
+  refuses("refusal_reason", 2L, NA, "ledgr_fact_invalid_completeness")
+  refuses("refusal_reason", 1L, "not_actually_complete", "ledgr_fact_invalid_completeness")
+  refuses("upstream_build_id", 1L, "unexpected_build", "ledgr_fact_invalid_provenance_tier")
+  refuses("bar_vintage_id", 2L, NA, "ledgr_fact_invalid_provenance_tier")
+  refuses("upstream_build_id", 2L, NA, "ledgr_fact_invalid_provenance_tier")
+  refuses("payment_time", 1L, utc("2020-01-01 16:00:00"), "ledgr_fact_invalid_clock_order")
+})
+
+test_that("trading-status corrections form an acyclic forest and only true conflicts refuse", {
+  at <- function(day) utc("2020-01-01") + (day - 1) * 86400
+  status <- function(ids, from, to, known, status, supersedes, precedence = 1L, source = "fixture", instrument = "AAA") {
+    ledgr::ledgr_facts_trading_status(data.frame(instrument_id = instrument, effective_from = from, effective_to = to,
+                                                 knowledge_time = known, status = status, source = source,
+                                                 precedence = precedence, fact_id = ids, supersedes_fact_id = supersedes))
+  }
+  chain <- status(c("a", "b", "c"), at(2), at(7), at(2:4), c("halted", "active", "quotation_only"), c(NA, "a", "b"))
+  expect_s3_class(chain, "ledgr_facts_trading_status")
+  # A successor may start earlier than its predecessor.
+  expect_s3_class(status(c("a", "b"), c(at(3), at(2)), at(7), at(2:3), c("halted", "active"), c(NA, "a")), "ledgr_facts_trading_status")
+  # Same-assertion siblings and a later revival are valid.
+  expect_s3_class(status(c("a", "b", "c"), at(2), at(7), at(2:4), rep("halted", 3L), c(NA, "a", "a")), "ledgr_facts_trading_status")
+  expect_s3_class(status(c("a", "b", "c"), at(2), at(7), at(2:4), c("halted", "active", "halted"), c(NA, "a", "b")),
+                  "ledgr_facts_trading_status")
+  invalid <- list(
+    known_before_predecessor = function() {
+      status(c("a", "b", "c"), at(2), at(7), at(c(2, 5, 3)), c("halted", "active", "quotation_only"), c(NA, "a", "b"))
+    },
+    ends_early = function() status(c("a", "b"), c(at(2), at(3)), c(at(7), at(5)), at(2:3), c("halted", "active"), c(NA, "a")),
+    cycle = function() status(c("a", "b"), at(2), at(7), at(2), c("halted", "active"), c("b", "a")),
+    unknown_reference = function() status("a", at(2), at(7), at(2), "halted", "missing"),
+    other_source = function() status(c("a", "b"), at(2), at(7), at(2:3), c("halted", "active"), c(NA, "a"), source = c("x", "y"))
+  )
+  for (name in names(invalid)) expect_error(invalid[[name]](), class = "ledgr_fact_invalid_supersession", label = name)
+  conflicts <- list(
+    tied_siblings = function() {
+      status(c("a", "b", "c"), at(2), at(7), at(2:4), c("halted", "active", "quotation_only"), c(NA, "a", "a"))
+    },
+    unrelated_descendants = function() {
+      status(c("a", "b", "c", "d"), at(2), at(7), at(2:5), c("halted", "active", "halted", "quotation_only"),
+             c(NA, "a", NA, "c"), precedence = c(1L, 2L, 1L, 2L))
+    },
+    tied_sources = function() status(c("a", "b"), at(2), at(7), at(1), c("active", "halted"), NA)
+  )
+  for (name in names(conflicts)) expect_error(conflicts[[name]](), class = "ledgr_fact_structural_conflict", label = name)
+  # Another source, another precedence, or another instrument does not conflict,
+  # also when the IDs would collide as pasted text.
+  expect_s3_class(status(c("a", "b"), at(2), at(7), at(1), c("active", "halted"), NA, source = c("x", "y")), "ledgr_facts_trading_status")
+  expect_s3_class(status(c("a", "b"), at(2), at(7), at(1), c("active", "halted"), NA, precedence = c(1L, 2L)),
+                  "ledgr_facts_trading_status")
+  expect_s3_class(status(c("a", "b"), at(2), at(7), at(1), c("active", "halted"), NA, source = c("C", "B\rC"),
+                         instrument = c("A\rB", "A")), "ledgr_facts_trading_status")
+})
+
+test_that("membership and lifetime intervals are half-open and refuse incompatible overlapping states", {
+  at <- function(day) utc("2024-01-01") + day * 86400
+  membership <- function(member, from, to, instrument = "AAA", universe = "U") {
+    ledgr::ledgr_facts_membership_intervals(data.frame(instrument_id = instrument, effective_from = at(from), effective_to = at(to),
+                                                       knowledge_time = at(-1), member = member, source = "v"),
+                                            universe_id = universe)
+  }
+  expect_error(membership(c(TRUE, FALSE), c(0, 2), c(10, 8)), class = "ledgr_fact_structural_conflict")
+  expect_error(membership(c(TRUE, FALSE), c(0, 0), c(10, 10)), class = "ledgr_fact_structural_conflict")
+  expect_s3_class(membership(c(TRUE, FALSE), c(0, 10), c(10, 20)), "ledgr_fact_family")
+  expect_s3_class(membership(c(TRUE, TRUE), c(0, 2), c(10, 8)), "ledgr_fact_family")
+  expect_s3_class(membership(c(TRUE, FALSE), c(0, 0), c(10, 10), instrument = c("AAA", "BBB")), "ledgr_fact_family")
+  expect_s3_class(ledgr::ledgr_facts(membership(TRUE, 0, 10), membership(FALSE, 0, 10, universe = "V")), "ledgr_facts")
+  lifetime <- function(from, to) {
+    ledgr::ledgr_facts_lifetime(data.frame(instrument_id = "AAA", assertion = c("known_active", "known_inactive"),
+                                           effective_from = at(from), effective_to = to, knowledge_time = at(-1)))
+  }
+  expect_s3_class(lifetime(c(0, 10), c(at(10), NA)), "ledgr_fact_family")
+  expect_error(lifetime(c(0, 5), c(at(10), NA)), class = "ledgr_fact_structural_conflict")
+
+  # An empty interval refuses in every interval family, with its literal message.
+  stamp <- at(1)
+  empty <- data.frame(fact_id = "shared", instrument_id = "AAA", effective_from = stamp, effective_to = stamp, member = TRUE,
+                      status = "active", assertion = "known_active", source = "m")
+  messages <- c(membership = "membership intervals", trading_status = "trading status", lifetime = "lifetime")
+  calls <- list(membership = function() ledgr::ledgr_facts_membership_intervals(empty, universe_id = "m"),
+                trading_status = function() ledgr::ledgr_facts_trading_status(empty),
+                lifetime = function() ledgr::ledgr_facts_lifetime(empty))
+  for (family in names(calls)) {
+    expect_error(calls[[family]](), paste0(messages[[family]], " effective intervals must be half-open with ",
+                                           "`effective_to > effective_from`."),
+                 fixed = TRUE, class = "ledgr_fact_invalid_interval")
+  }
+  expect_error(ledgr::ledgr_facts_sessions(data.frame(session_date = as.Date(c("2020-01-01", "2020-01-01")), status = "closed",
+                                                      session_open = NA_character_, session_close = NA_character_),
+                                           venue_id = "M"),
+               "Session calendar contains duplicate `session_date` values.", fixed = TRUE, class = "ledgr_session_invalid")
+})
+
+test_that("identical fact rows collapse and one identity with two payloads refuses", {
+  row <- data.frame(instrument_id = "AAA", effective_from = utc("2020-01-02"), effective_to = utc("2020-01-05"),
+                    knowledge_time = utc("2020-01-01"), status = "halted", source = "venue")
+  expect_identical(nrow(ledgr::ledgr_facts_trading_status(rbind(row, row))$rows), 1L)
+  family <- ledgr::ledgr_facts_trading_status(row)$rows
+  conflicting <- rbind(family, family)
+  conflicting$source[[2L]] <- "other"
+  refusal <- refused_with(ledgr:::ledgr_fact_deduplicate(conflicting, "trading_status"))
+  expect_s3_class(refusal, "ledgr_fact_identity_conflict")
+  expect_identical(conditionMessage(refusal), "trading_status contains incompatible payloads for the same canonical fact identity.")
+  expect_identical(refusal$fact_ids, family$fact_id)
+  named <- rbind(row, row)
+  named$fact_id <- "same"
+  named$status[[2L]] <- "active"
+  expect_error(ledgr::ledgr_facts_trading_status(named), class = "ledgr_fact_identity_conflict")
+  expect_error(ledgr::ledgr_facts_equity_corporate_actions(rbind(dividend(entitlement_time = utc("2020-01-02")),
+                                                                 dividend(entitlement_time = utc("2020-01-02"),
+                                                                          gross_cash_per_parent_unit = 2))),
+               "Equity corporate-action `fact_id` values must be non-empty and unique.", fixed = TRUE,
+               class = "ledgr_fact_identity_conflict")
+})
+
+test_that("a family edited after construction is refused whatever else the bundle holds", {
+  at <- function(day) utc("2021-01-01") + day * 86400
+  status <- ledgr::ledgr_facts_trading_status(data.frame(instrument_id = "AAA", effective_from = at(3), effective_to = at(6),
+                                                         knowledge_time = at(3), status = "halted", source = "venue"))
+  civil <- ledgr::ledgr_facts_membership_intervals(data.frame(instrument_id = "AAA", effective_from = as.Date("2021-01-04"),
+                                                              knowledge_time = as.Date("2021-01-04"), member = TRUE,
+                                                              source = "fact_clock"), universe_id = "u")
+  expect_s3_class(ledgr::ledgr_facts(ny_sessions(), civil, status), "ledgr_facts")
+  untampered <- "`facts` must be an untampered ledgr_facts object."
+  edited <- status
+  edited$rows$status <- "active"
+  # A non-civil family keeps its recorded hash through ledgr_facts(), so the
+  # edit is refused where the bundle is checked, with or without a civil
+  # family beside it; ingest refuses it too.
+  for (bundle in list(ledgr::ledgr_facts(edited), ledgr::ledgr_facts(ny_sessions(), civil, edited))) {
+    expect_error(ledgr:::ledgr_facts_assert(bundle), untampered, fixed = TRUE, class = "ledgr_invalid_facts")
+  }
+  expect_error(ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = c(10, 11))), facts = ledgr::ledgr_facts(edited),
+                                             db_path = tempfile(fileext = ".duckdb")),
+               untampered, fixed = TRUE, class = "ledgr_invalid_facts")
+  # A civil family is rehashed by ledgr_facts(), which checks its recorded hash first.
+  edited_civil <- civil
+  edited_civil$rows$member <- FALSE
+  expect_error(ledgr::ledgr_facts(ny_sessions(), edited_civil), class = "ledgr_invalid_facts")
+  shifted <- ny_sessions()
+  shifted$rows$session_open <- shifted$rows$session_open - 3600
+  expect_error(ledgr::ledgr_facts(shifted, civil), class = "ledgr_invalid_facts")
+  # Any field of any family, edited inside a constructed bundle.
+  bundle <- ledgr::ledgr_facts(status, ledgr::ledgr_facts_equity_corporate_actions(dividend(entitlement_time = at(2))))
+  for (i in seq_along(bundle$families)) {
+    field <- intersect(c("effective_from", "entitlement_time"), names(bundle$families[[i]]$rows))[[1L]]
+    tampered <- bundle
+    tampered$families[[i]]$rows[[field]][[1L]] <- tampered$families[[i]]$rows[[field]][[1L]] + 1
+    expect_error(ledgr:::ledgr_facts_assert(tampered), untampered, fixed = TRUE, class = "ledgr_invalid_facts")
+  }
+  # A fact time must be a whole second.
+  fractional <- refused_with(ledgr::ledgr_facts_membership_intervals(
+    data.frame(instrument_id = "AAA", effective_from = utc("2020-01-01 16:00:00") + 0.5, member = TRUE),
+    universe_id = "fractional", knowledge = "assume_effective"))
+  expect_s3_class(fractional, "LEDGR_SUBSECOND_TIMESTAMP")
+  expect_s3_class(fractional, "ledgr_fact_invalid_time")
+})
+
+test_that("a halt superseded by its correction gives way before precedence, and applies only once known", {
+  day <- function(d) utc(paste(as.Date("2020-01-01") + d - 1, "16:00:00"))
+  sessions <- ledgr::ledgr_facts_sessions(data.frame(session_date = as.Date("2020-01-01") + 0:7, status = "open",
+                                                     session_open = "09:30:00", session_close = "16:00:00",
+                                                     knowledge_time = utc("2019-12-01")), venue_id = "V")
+  reasons <- function(status, days, run_id) {
+    snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = rep(10, 8)), start = "2020-01-01 16:00:00"),
+                                              facts = ledgr::ledgr_facts(sessions, status), price_basis = "split_adjusted",
+                                              db_path = tempfile(fileext = ".duckdb"))
+    on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+    bt <- ledgr::ledgr_run(ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(),
+                                                   opening = ledgr::ledgr_opening(cash = 1000),
+                                                   cost_model = ledgr::ledgr_cost_zero()), run_id = run_id)
+    on.exit(close(bt), add = TRUE)
+    vapply(days, function(d) ledgr::ledgr_run_explain(bt, "AAA", day(d))$target_restriction_reason, character(1))
+  }
+  # A precedence-5 halt from day 3, known day 2, corrected by a precedence-1
+  # active status from day 2, known day 3.
+  corrected <- function(supersedes) {
+    ledgr::ledgr_facts_trading_status(data.frame(instrument_id = "AAA", effective_from = c(day(3), day(2)), effective_to = day(7),
+                                                 knowledge_time = c(day(2), day(3)), status = c("halted", "active"),
+                                                 source = "venue", precedence = c(5L, 1L), fact_id = c("a", "b"),
+                                                 supersedes_fact_id = supersedes))
+  }
+  expect_identical(reasons(corrected(c(NA, "a")), 3:5, "corrected"), c("", "", ""))
+  # Without the correction link precedence keeps the halt.
+  expect_identical(reasons(corrected(NA), 3:5, "uncorrected"), rep("trading_halted", 3L))
+
+  # A halt effective from day 2 but known only on day 4.
+  late <- ledgr::ledgr_facts_trading_status(data.frame(instrument_id = "AAA", effective_from = day(2), effective_to = day(6),
+                                                       knowledge_time = day(4), status = "halted", source = "venue"))
+  expect_identical(reasons(late, 3:6, "late"), c("status_unknown", "trading_halted", "trading_halted", "status_unknown"))
+})
+
+test_that("membership snapshots take rows or member lists, never both, and keep completeness per set", {
+  effective <- utc(c("2024-01-01", "2024-02-01"))
+  knowledge <- effective - 86400
+  row_form <- data.frame(effective_from = effective[c(1L, 1L, 2L)], knowledge_time = knowledge[c(1L, 1L, 2L)],
+                         instrument_id = c("AAA", "BBB", "BBB"), source = "vendor")
+  list_form <- data.frame(effective_from = effective, knowledge_time = knowledge, source = "vendor")
+  list_form$members <- list(c("AAA", "BBB"), "BBB")
+  from_rows <- ledgr::ledgr_facts_membership_snapshots(row_form, "research", complete = TRUE)
+  from_lists <- ledgr::ledgr_facts_membership_snapshots(list_form, "research", complete = TRUE)
+  expect_identical(from_lists$headers, from_rows$headers)
+  expect_identical(from_lists$rows, from_rows$rows)
+  expect_identical(from_lists$fact_hash, from_rows$fact_hash)
+
+  empty <- list_form[1L, ]
+  empty$members <- list(character())
+  empty_family <- ledgr::ledgr_facts_membership_snapshots(empty, "empty", complete = TRUE)
+  expect_identical(c(nrow(empty_family$headers), nrow(empty_family$rows)), c(1L, 0L))
+  partial <- ledgr::ledgr_facts_membership_snapshots(list_form[1L, ], "partial", complete = FALSE)
+  expect_false(partial$headers$complete)
+  expect_true(all(partial$rows$member))
+  per_set <- ledgr::ledgr_facts_membership_snapshots(
+    data.frame(effective_from = effective, knowledge_time = knowledge, instrument_id = c("AAA", NA)), "per_set",
+    complete = c(FALSE, TRUE))
+  expect_identical(per_set$headers$complete, c(FALSE, TRUE))
+  expect_identical(nrow(per_set$rows), 1L)
+
+  both <- list_form
+  both$instrument_id <- c("AAA", "BBB")
+  expect_error(ledgr::ledgr_facts_membership_snapshots(both, "both"), class = "ledgr_fact_ambiguous_membership_shape")
+  repeated <- list_form[1L, ]
+  repeated$members <- list(c("AAA", "AAA"))
+  expect_error(ledgr::ledgr_facts_membership_snapshots(repeated, "repeated"), class = "ledgr_fact_invalid_membership_list")
+  inconsistent <- list_form
+  inconsistent$effective_from[[2L]] <- inconsistent$effective_from[[1L]]
+  inconsistent$knowledge_time[[2L]] <- inconsistent$knowledge_time[[1L]]
+  expect_error(ledgr::ledgr_facts_membership_snapshots(inconsistent, "inconsistent", complete = c(TRUE, FALSE)),
+               class = "ledgr_fact_invalid_complete")
+})
+
+# New York sessions 2024-01-01 to 2024-01-05 (closes 21:00 UTC) and AAA's
+# daily labels for 2024-01-02 to 2024-01-04.
+ny_2024_facts <- function(...) {
+  ledgr::ledgr_facts(ledgr::ledgr_facts_sessions(data.frame(session_date = as.Date("2024-01-01") + 0:4, status = "open",
+                                                             session_open = "09:30:00", session_close = "16:00:00",
+                                                             knowledge_time = utc("2023-12-01")),
+                                                  venue_id = "XNYS", timezone = "America/New_York"), ...)
+}
+daily_labels <- function() {
+  data.frame(instrument_id = "AAA", ts_utc = as.Date("2024-01-02") + 0:2, open = c(10, 11, 12), high = c(11, 12, 13),
+             low = c(9, 10, 11), close = c(10, 11, 12), volume = 100)
+}
+
+test_that("validation is a dry run that maps daily labels to session closes and classifies every row and fact", {
+  report <- ledgr::ledgr_facts_validate(ny_2024_facts(), daily_labels())
+  expect_s3_class(report, "ledgr_facts_report")
+  expect_true(report$can_seal)
+  expect_identical(report$observations$ts_utc, c("2024-01-02T21:00:00Z", "2024-01-03T21:00:00Z", "2024-01-04T21:00:00Z"))
+  expect_false(any(c("con", "db_path", "snapshot_id") %in% names(report)))
+  # A row on no session close is accepted and reported.
+  off <- daily_labels()[1L, ]
+  off$ts_utc <- utc("2024-01-06 21:00:00")
+  off_report <- ledgr::ledgr_facts_validate(ny_2024_facts(), off)
+  expect_identical(c(off_report$observations$outcome, off_report$observations$reason), c("accepted", "observed_row_outside_expectation"))
+
+  broken <- daily_labels()
+  broken$high[[2L]] <- 8
+  refused <- ledgr::ledgr_facts_validate(ny_2024_facts(), broken)
+  expect_false(refused$can_seal)
+  expect_identical(c(refused$observations$outcome[[2L]], refused$observations$reason[[2L]]), c("quarantine_candidate", "ohlc_invalid"))
+  quarantined <- ledgr::ledgr_facts_validate(ny_2024_facts(), broken, invalid_observations = "quarantine")
+  expect_true(quarantined$can_seal)
+  expect_identical(quarantined$summary$n[quarantined$summary$category == "observations_quarantine_candidate"], 1L)
+  expect_false(ledgr::ledgr_facts_validate(ny_2024_facts(), daily_labels(), data.frame(instrument_id = "BBB"))$can_seal)
+  stamped <- daily_labels()
+  stamped$ts_utc <- utc(paste(stamped$ts_utc, "21:00:00"))
+  stamped$ts_utc[[2L]] <- stamped$ts_utc[[2L]] + 0.5
+  stamped_report <- ledgr::ledgr_facts_validate(ny_2024_facts(), stamped, invalid_observations = "quarantine")
+  expect_identical(stamped_report$observations$reason, c("accepted", "timestamp_invalid", "accepted"))
+
+  # Tied contradictory statuses from two sources are a runtime conflict; a
+  # higher precedence resolves only the part it covers.
+  statuses <- function(precedence, from = utc("2024-01-01"), to = utc("2024-02-01")) {
+    ledgr::ledgr_facts_trading_status(data.frame(instrument_id = "AAA", effective_from = from, effective_to = to,
+                                                 knowledge_time = utc("2023-12-31"), status = c("active", "halted", "active")[seq_along(precedence)],
+                                                 source = c("exchange", "vendor", "authority")[seq_along(precedence)],
+                                                 precedence = precedence))
+  }
+  tied <- ledgr::ledgr_facts_validate(ny_2024_facts(statuses(c(1L, 1L))), daily_labels())
+  expect_true(tied$can_seal)
+  tied_rows <- tied$facts[tied$facts$family == "trading_status", ]
+  expect_identical(unique(c(tied_rows$outcome, tied_rows$reason)), c("runtime_conflict", "status_unknown_or_conflicting"))
+  resolved <- ledgr::ledgr_facts_validate(ledgr::ledgr_facts(statuses(c(1L, 1L, 5L))), daily_labels())
+  expect_true(all(resolved$facts$outcome == "accepted"))
+  partly <- statuses(c(1L, 1L, 5L), from = utc(c("2024-01-01", "2024-01-01", "2024-01-10")),
+                     to = utc(c("2024-02-01", "2024-02-01", "2024-01-20")))
+  partly_report <- ledgr::ledgr_facts_validate(ledgr::ledgr_facts(partly), daily_labels())
+  outcome <- stats::setNames(partly_report$facts$outcome, partly_report$facts$fact_id)
+  expect_identical(unname(outcome[partly$rows$fact_id[partly$rows$precedence == 1L]]), rep("runtime_conflict", 2L))
+  expect_identical(unname(outcome[partly$rows$fact_id[partly$rows$precedence == 5L]]), "accepted")
+
+  # A lifetime fact without knowledge is audit-only unless knowledge is assumed.
+  lifetime <- function(...) {
+    ledgr::ledgr_facts_lifetime(data.frame(instrument_id = "AAA", effective_from = utc("2024-01-01"), assertion = "unknown"), ...)
+  }
+  audit <- ledgr::ledgr_facts_validate(ledgr::ledgr_facts(lifetime()), daily_labels())
+  expect_identical(c(audit$facts$outcome, audit$facts$reason), c("audit_only", "knowledge_time_missing"))
+  expect_null(lifetime()$metadata$knowledge_assumption)
+  assumed <- lifetime(knowledge = "assume_effective")
+  expect_identical(assumed$metadata$knowledge_assumption, "effective")
+  expect_identical(ledgr::ledgr_facts_validate(ledgr::ledgr_facts(assumed), daily_labels())$facts$outcome, "accepted")
+})
+
+test_that("explicit quarantine is hashed, reopenable and read back as stored", {
+  bars <- daily_labels()
+  bars$high[[2L]] <- 8
+  unknown <- bars[1L, ]
+  unknown$instrument_id <- "UNKNOWN"
+  bars <- rbind(bars, unknown)
+  instruments <- data.frame(instrument_id = "AAA")
   db_path <- tempfile(fileext = ".duckdb")
-  on.exit(unlink(db_path), add = TRUE)
-  snapshot <- ledgr_snapshot_from_df(
-    inputs$bars,
-    instruments_df = inputs$instruments,
-    facts = facts,
-    db_path = db_path,
-    price_basis = inputs$recipe$price_basis
-  )
-  snapshot_id <- snapshot$snapshot_id
-  testthat::expect_true(ledgr_experiment_plan(ledgr_experiment(opening = ledgr_opening(cash = 100000),
-    snapshot,
-    function(ctx, params) ctx$flat(),
-    universe = ledgr_universe_members(inputs$recipe$scopes$universe_id),
-    valuation_policy = ledgr_valuation_stale(2),
-    cost_model = ledgr_cost_zero()
-  ))$availability_active)
-  ledgr_snapshot_close(snapshot)
+  expect_error(ledgr::ledgr_snapshot_from_df(bars, instruments_df = instruments, facts = ny_2024_facts(), db_path = db_path),
+               class = "ledgr_availability_validation_failed")
+  expect_identical(with_store(db_path, function(con) DBI::dbGetQuery(con, "SELECT COUNT(*) AS n FROM snapshots")$n), 0)
 
-  reopened <- ledgr_snapshot_open(db_path, snapshot_id, verify = TRUE)
-  on.exit(ledgr_snapshot_close(reopened), add = TRUE)
-  experiment <- ledgr_experiment(opening = ledgr_opening(cash = 100000),
-    reopened,
-    function(ctx, params) ctx$flat(),
-    universe = ledgr_universe_members(inputs$recipe$scopes$universe_id),
-    valuation_policy = ledgr_valuation_stale(2),
-    cost_model = ledgr_cost_zero()
-  )
-  run <- ledgr_run(experiment, run_id = "pit-input-workflow")
-  on.exit(close(run), add = TRUE)
-  completion <- ledgr_run_completion(run)
-  testthat::expect_identical(completion$completion_status, "DONE")
-  testthat::expect_true(completion$complete_performance)
+  snapshot <- ledgr::ledgr_snapshot_from_df(bars, instruments_df = instruments, facts = ny_2024_facts(), db_path = db_path,
+                                            invalid_observations = "quarantine")
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  expect_match(paste(utils::capture.output(print(snapshot)), collapse = "\n"), "Quarantined:  2", fixed = TRUE)
+  id <- snapshot$snapshot_id
+  root <- ledgr::ledgr_snapshot_info(snapshot)$snapshot_hash
+  ledgr::ledgr_snapshot_close(snapshot)
+  changed <- bars
+  changed$high[[2L]] <- 7
+  other <- ledgr::ledgr_snapshot_from_df(changed, instruments_df = instruments, facts = ny_2024_facts(),
+                                         invalid_observations = "quarantine", db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(other), add = TRUE)
+  expect_false(identical(ledgr::ledgr_snapshot_info(other)$snapshot_hash, root))
 
-  session_rows <- families[[1L]]$rows
-  halted <- inputs$trading_status[
-    inputs$trading_status$status == "halted", , drop = FALSE
-  ]
-  before_known <- ledgr_run_explain(
-    run, halted$instrument_id[[1L]], halted$effective_from[[1L]]
-  )
-  when_known <- ledgr_run_explain(
-    run, halted$instrument_id[[1L]], halted$knowledge_time[[1L]]
-  )
-  after_halt <- ledgr_run_explain(
-    run, halted$instrument_id[[1L]], halted$effective_to[[1L]]
-  )
-  testthat::expect_false(before_known$target_restricted[[1L]])
-  testthat::expect_true(when_known$target_restricted[[1L]])
-  testthat::expect_identical(
-    when_known$target_restriction_reason[[1L]],
-    "trading_halted"
-  )
-  testthat::expect_false(after_halt$target_restricted[[1L]])
+  reopened <- ledgr::ledgr_snapshot_open(db_path, id, verify = TRUE)
+  on.exit(ledgr::ledgr_snapshot_close(reopened), add = TRUE)
+  con <- ledgr:::get_connection(reopened)
+  expect_identical(DBI::dbGetQuery(con, "SELECT COUNT(*) AS n FROM snapshot_bars")$n, 2)
+  expect_identical(DBI::dbGetQuery(con, "SELECT instrument_id FROM snapshot_instruments")$instrument_id, "AAA")
+  stored <- DBI::dbGetQuery(con, paste("SELECT quarantine_id, supplied_instrument_id, reason, original_row_json, provenance_json",
+                                       "FROM snapshot_observation_quarantine ORDER BY quarantine_id"))
+  public <- as.data.frame(ledgr::ledgr_snapshot_quarantine(reopened))
+  public <- public[order(public$quarantine_id), ]
+  rownames(public) <- NULL
+  expect_identical(public[names(stored)], stored)
+  expect_identical(sort(public$reason), c("instrument_unknown", "ohlc_invalid"))
+  expect_identical(public$disposition, c("excluded", "excluded"))
+  expect_true(any(grepl("\"high\":8.0", public$original_row_json, fixed = TRUE)))
+  expect_identical(ledgr::ledgr_snapshot_info(reopened)$snapshot_hash, root)
+  DBI::dbExecute(con, "UPDATE snapshot_observation_quarantine SET reason = 'tampered'")
+  expect_error(ledgr:::ledgr_snapshot_validate(reopened), class = "ledgr_invalid_snapshot")
 
-  delisting_at <- inputs$lifetime$effective_from[
-    inputs$lifetime$assertion == "known_inactive"
-  ][[1L]]
-  after_delisting <- session_rows$session_close[
-    session_rows$status == "open" &
-      session_rows$session_close > delisting_at
-  ]
-  first_stale <- ledgr_run_explain(
-    run, inputs$instruments$instrument_id[[1L]], after_delisting[[1L]]
-  )
-  first_expired <- ledgr_run_explain(
-    run, inputs$instruments$instrument_id[[1L]], after_delisting[[3L]]
-  )
-  testthat::expect_true(first_stale$target_restricted[[1L]])
-  testthat::expect_identical(first_stale$mark_source[[1L]], "stale_close")
-  testthat::expect_identical(first_stale$mark_age[[1L]], 1L)
-  testthat::expect_identical(first_expired$mark_source[[1L]], "expired_close")
-  testthat::expect_identical(first_expired$mark_age[[1L]], 3L)
-
-  gap_date <- inputs$cases$date[
-    inputs$cases$type == "missing_observation"
-  ][[1L]]
-  gap_close <- session_rows$session_close[
-    session_rows$session_date == gap_date
-  ][[1L]]
-  gap_inputs <- inputs
-  gap_inputs$bars <- gap_inputs$bars[
-    as.Date(gap_inputs$bars$ts_utc, tz = "UTC") != gap_date,
-    , drop = FALSE
-  ]
-  gap_path <- tempfile(fileext = ".duckdb")
-  on.exit(unlink(gap_path), add = TRUE)
-  gap_snapshot <- ledgr_snapshot_from_df(
-    gap_inputs$bars,
-    instruments_df = gap_inputs$instruments,
-    facts = facts,
-    db_path = gap_path,
-    price_basis = gap_inputs$recipe$price_basis
-  )
-  gap_experiment <- ledgr_experiment(opening = ledgr_opening(cash = 100000),
-    gap_snapshot,
-    function(ctx, params) ctx$flat(),
-    universe = ledgr_universe_members(
-      gap_inputs$recipe$scopes$universe_id
-    ),
-    valuation_policy = ledgr_valuation_stale(2),
-    cost_model = ledgr_cost_zero()
-  )
-  gap_run <- ledgr_run(gap_experiment, run_id = "pit-empty-session")
-  on.exit(close(gap_run), add = TRUE)
-  gap_equity <- tibble::as_tibble(gap_run, what = "equity")
-  testthat::expect_true(gap_close %in% gap_equity$ts_utc)
-  gap_explain <- ledgr_run_explain(
-    gap_run, inputs$instruments$instrument_id[[3L]], gap_close
-  )
-  testthat::expect_identical(gap_explain$mark_source[[1L]], "stale_close")
-  testthat::expect_identical(gap_explain$mark_age[[1L]], 1L)
-  testthat::expect_identical(
-    ledgr_run_completion(gap_run)$completion_status,
-    "DONE"
-  )
+  clean <- ledgr::ledgr_snapshot_from_df(daily_labels(), facts = ny_2024_facts(), db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(clean), add = TRUE)
+  none <- ledgr::ledgr_snapshot_quarantine(clean)
+  expect_s3_class(none, "tbl_df")
+  expect_identical(nrow(none), 0L)
+  expect_identical(names(none), names(public))
 })
 
-# Regenerates and executes several point-in-time input variants.
-# ledgr-test-profile: review
-testthat::test_that("committed PIT inputs regenerate and compose", {
-  ledgr_test_claim("LCL-0078", block = "LTB-0078",
-    rule = "contract-availability-fact-inspection", kind = "reference",
-    faults = c("batch_fault", "captured_row_dropped", "captured_row_duplicated", "clean_rule_ignores_marks", "context_lost_at_growth", "drop_hold", "fault_before_append", "post_omitted", "targets_wrong_refusal"))
-  script_path <- normalizePath(
-    testthat::test_path("..", "..", "data-raw", "make_demo_pit_inputs.R"),
-    winslash = "/",
-    mustWork = TRUE
-  )
-  package_root <- normalizePath(
-    testthat::test_path("..", ".."),
-    winslash = "/",
-    mustWork = TRUE
-  )
-  regenerated_path <- tempfile(fileext = ".rda")
-  on.exit(unlink(regenerated_path), add = TRUE)
-  script_env <- new.env(parent = globalenv())
-  sys.source(script_path, envir = script_env)
-  testthat::expect_true(is.function(script_env$make_ledgr_demo_pit_inputs))
-  generated <- script_env$make_ledgr_demo_pit_inputs(
-    output_path = regenerated_path,
-    package_root = package_root,
-    load_package = FALSE
-  )
-  testthat::expect_identical(environment(ledgr_sim_pit_inputs), asNamespace("ledgr"))
-  # Content identity is the regeneration claim; the saved file's bytes carry
-  # the writing R version, so they are not compared (maintainer, 2026-12-02).
-  testthat::expect_identical(generated, ledgr_demo_pit_inputs)
-
-  data_help_path <- normalizePath(
-    testthat::test_path("..", "..", "man", "ledgr_demo_pit_inputs.Rd"),
-    winslash = "/",
-    mustWork = TRUE
-  )
-  data_help <- paste(readLines(data_help_path, warn = FALSE), collapse = "\n")
-  for (label in c(
-    "DEMO_01", "DEMO_05", "DEMO_VENUE", "demo_members"
-  )) {
-    testthat::expect_match(data_help, label, fixed = TRUE)
-  }
-  for (constructor in c(
-    "ledgr_facts_sessions", "ledgr_facts_membership_snapshots",
-    "ledgr_facts_lifetime", "ledgr_facts_trading_status",
-    "ledgr_facts_equity_corporate_actions"
-  )) {
-    testthat::expect_match(
-      data_help,
-      paste0("\\link[=", constructor, "]"),
-      fixed = TRUE
-    )
-  }
-
-  closure <- ledgr_demo_pit_inputs$cases$date[
-    ledgr_demo_pit_inputs$cases$type == "venue_closure"
-  ][[1L]]
-  gap <- ledgr_demo_pit_inputs$cases[
-    ledgr_demo_pit_inputs$cases$type == "missing_observation", , drop = FALSE
-  ]
-  bar_dates <- as.Date(ledgr_demo_pit_inputs$bars$ts_utc,
-    tz = "America/New_York"
-  )
-  testthat::expect_false(closure %in% bar_dates)
-  testthat::expect_identical(
-    ledgr_demo_pit_inputs$sessions$status[
-      ledgr_demo_pit_inputs$sessions$session_date == gap$date[[1L]]
-    ],
-    "open"
-  )
-  testthat::expect_false(any(
-    ledgr_demo_pit_inputs$bars$instrument_id == gap$instrument_id[[1L]] &
-      bar_dates == gap$date[[1L]]
-  ))
-
-  facts <- do.call(ledgr_facts, pit_families(ledgr_demo_pit_inputs))
-  db_path <- tempfile(fileext = ".duckdb")
-  on.exit(unlink(db_path), add = TRUE)
-  snapshot <- ledgr_snapshot_from_df(
-    ledgr_demo_pit_inputs$bars,
-    instruments_df = ledgr_demo_pit_inputs$instruments,
-    facts = facts,
-    db_path = db_path,
-    price_basis = ledgr_demo_pit_inputs$recipe$price_basis
-  )
-  snapshot_id <- snapshot$snapshot_id
-  ledgr_snapshot_close(snapshot)
-  reopened <- ledgr_snapshot_open(db_path, snapshot_id, verify = TRUE)
-  on.exit(ledgr_snapshot_close(reopened), add = TRUE)
-  experiment <- ledgr_experiment(opening = ledgr_opening(cash = 100000),
-    reopened,
-    function(ctx, params) ctx$flat(),
-    universe = ledgr_universe_members(
-      ledgr_demo_pit_inputs$recipe$scopes$universe_id
-    ),
-    valuation_policy = ledgr_valuation_stale(2),
-    cost_model = ledgr_cost_zero()
-  )
-  testthat::expect_true(ledgr_experiment_plan(experiment)$availability_active)
-  run <- ledgr_run(experiment, run_id = "committed-pit-input-workflow")
-  on.exit(close(run), add = TRUE)
-  testthat::expect_identical(
-    ledgr_run_completion(run)$completion_status,
-    "DONE"
-  )
-
-  cash_row <- ledgr_demo_pit_inputs$corporate_actions[
-    ledgr_demo_pit_inputs$corporate_actions$parent_instrument_id ==
-      "DEMO_03", , drop = FALSE
-  ]
-  testthat::expect_identical(
-    cash_row$subtype,
-    "ordinary_cash_dividend"
-  )
-  hold_strategy <- function(ctx, params) ctx$hold()
-  held_opening <- ledgr_opening(
-    cash = 1000,
-    positions = c(DEMO_03 = 2),
-    cost_basis = c(DEMO_03 = 100)
-  )
-  research_experiment <- ledgr_experiment(
-    reopened,
-    hold_strategy,
-    universe = ledgr_universe_members(
-      ledgr_demo_pit_inputs$recipe$scopes$universe_id
-    ),
-    opening = held_opening,
-    valuation_policy = ledgr_valuation_stale(2),
-    cost_model = ledgr_cost_zero()
-  )
-  research_run <- ledgr_run(
-    research_experiment,
-    run_id = "committed-pit-cash-research"
-  )
-  on.exit(close(research_run), add = TRUE)
-  testthat::expect_identical(
-    ledgr:::ledgr_corporate_action_summary(research_run)$gross_cash_posted,
-    1.5
-  )
-
-  strict_experiment <- ledgr_experiment(
-    reopened,
-    hold_strategy,
-    universe = ledgr_universe_members(
-      ledgr_demo_pit_inputs$recipe$scopes$universe_id
-    ),
-    opening = held_opening,
-    valuation_policy = ledgr_valuation_stale(2),
-    cost_model = ledgr_cost_zero(),
-    corporate_action_policy = ledgr_corporate_actions_strict()
-  )
-  strict_run <- ledgr_run(strict_experiment, run_id = "committed-pit-cash-strict")
-  on.exit(close(strict_run), add = TRUE)
-  strict_completion <- ledgr_run_completion(strict_run)
-  testthat::expect_identical(strict_completion$completion_status, "INCOMPLETE")
-  testthat::expect_identical(strict_completion$stop_reason, "corporate_action_cash_refused")
+test_that("quarantine needs declared sessions and never hides a duplicate or an empty valid partition", {
+  expect_error(ledgr::ledgr_snapshot_from_df(daily_labels(), invalid_observations = "quarantine",
+                                             db_path = tempfile(fileext = ".duckdb")),
+               class = "ledgr_quarantine_requires_sessions")
+  duplicated <- rbind(daily_labels(), daily_labels()[1L, ])
+  expect_error(ledgr::ledgr_snapshot_from_df(duplicated, facts = ny_2024_facts(), invalid_observations = "quarantine",
+                                             db_path = tempfile(fileext = ".duckdb")),
+               "duplicate_valid_observation_key", fixed = TRUE, class = "ledgr_availability_validation_failed")
+  all_bad <- daily_labels()
+  all_bad$high <- 0
+  expect_error(ledgr::ledgr_snapshot_from_df(all_bad, facts = ny_2024_facts(), invalid_observations = "quarantine",
+                                             db_path = tempfile(fileext = ".duckdb")),
+               "ohlc_non_positive", fixed = TRUE, class = "ledgr_availability_validation_failed")
 })
 
+test_that("seal validation checks a complete membership set's stored rows", {
+  members <- data.frame(effective_from = utc("2023-12-01"), knowledge_time = utc("2023-12-01"), source = "v")
+  members$members <- I(list(c("AAA", "BBB")))
+  bars <- rbind(daily_labels(), transform(daily_labels(), instrument_id = "BBB"))
+  snapshot <- ledgr::ledgr_snapshot_from_df(bars, facts = ny_2024_facts(ledgr::ledgr_facts_membership_snapshots(
+    members, universe_id = "U", complete = TRUE)), db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  con <- ledgr:::get_connection(snapshot)
+  expect_true(ledgr:::ledgr_snapshot_validate_availability_for_seal(con, snapshot$snapshot_id))
+  DBI::dbExecute(con, "UPDATE snapshot_membership SET member = FALSE WHERE instrument_id = 'AAA'")
+  expect_error(ledgr:::ledgr_snapshot_validate_availability_for_seal(con, snapshot$snapshot_id),
+               class = "ledgr_snapshot_membership_set_invalid")
+})

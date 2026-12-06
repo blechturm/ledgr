@@ -1,3 +1,0 @@
-"fold_seq","event_seq","ts_utc","event_type","instrument_id","side","qty","price","fee","cash_delta","position_delta","source"
-"1","1","2021-01-09T00:00:00Z","FILL","A","BUY","4","31.130853380000001","0","-124.52341352000001","4",NA
-"2","1","2021-01-12T00:00:00Z","CASHFLOW","A",NA,"4","31.130853380000001","0","0","4","opening_position"

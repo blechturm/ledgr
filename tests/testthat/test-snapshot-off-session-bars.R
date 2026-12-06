@@ -1,45 +1,48 @@
+# Off-session bars: sealed, recorded and reported, never a pulse.
 # contracts.md#contract-snapshot-off-session-bars
 #
-# Reference: Saturday bar evidence, exceptional JSON bytes and serializer counts.
-# Invariant: off-session evidence leaves identity and quarantine counts unchanged.
-#
-# Not tested here: bar admission (test-snapshot-bar-validation.R);
-# fact construction (test-snapshot-point-in-time-facts.R).
+# Independent reference: the inputs' own calendar (2024-01-06 is a Saturday,
+# closed) and literal reasons, dispositions and summary text.
 
+# AAA and BBB at the 16:00 UTC close of the five weekday sessions from
+# 2024-01-01, a calendar running to the closed Sunday 2024-01-07, and
+# `edit(bars)` applied before sealing.
+off_session_snapshot <- function(edit = identity, invalid_observations = "error") {
+  dates <- as.Date("2024-01-01") + 0:6
+  open <- as.POSIXlt(dates)$wday %in% 1:5
+  sessions <- ledgr::ledgr_facts_sessions(data.frame(
+    session_date = dates, status = ifelse(open, "open", "closed"), session_open = ifelse(open, "09:30:00", NA),
+    session_close = ifelse(open, "16:00:00", NA), knowledge_time = as.POSIXct("2023-12-01", tz = "UTC")), venue_id = "XNYS")
+  bars <- constant_bars(list(AAA = 10 + 0:4, BBB = 20 + 0:4), start = "2024-01-01 16:00:00")
+  ledgr::ledgr_snapshot_from_df(edit(bars), instruments_df = data.frame(instrument_id = c("AAA", "BBB")),
+                                facts = ledgr::ledgr_facts(sessions), invalid_observations = invalid_observations,
+                                price_basis = "split_adjusted", db_path = tempfile(fileext = ".duckdb"))
+}
+saturday <- as.POSIXct("2024-01-06 16:00:00", tz = "UTC")
+add_saturday <- function(bars) {
+  extra <- bars[bars$instrument_id == "AAA", ][1L, ]
+  extra$ts_utc <- saturday
+  extra[c("open", "high", "low", "close")] <- 999
+  rbind(bars, extra)
+}
 
-testthat::test_that("an off-session bar is sealed, recorded and reported, never a pulse", {
-  ledgr_test_claim("LCL-1418", block = "LTB-0226",
-    rule = "contract-snapshot-off-session-bars", kind = "reference",
-    faults = c("batch_fault", "clean_rule_ignores_marks", "context_lost_at_growth", "drop_hold", "fault_before_append", "targets_wrong_refusal"))
-  days <- ledgr_test_pit_days()
-  saturday <- as.POSIXct(paste(days[[5]] + 1, "21:00:00"), tz = "UTC")
-  add_off_session <- function(bars) {
-    extra <- bars[bars$instrument_id == "AAA", , drop = FALSE][1L, ]
-    extra$ts_utc <- saturday
-    extra[c("open", "high", "low", "close")] <- 999
-    rbind(bars, extra)
-  }
-  snapshot <- scale_test_events_snapshot(edit_bars = add_off_session)
-  on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
-  info <- ledgr_snapshot_info(snapshot)
-  testthat::expect_identical(info$off_session_bar_count, 1L)
-  evidence <- ledgr_snapshot_quarantine(snapshot)
-  testthat::expect_identical(evidence$reason, "off_session_bar")
-  testthat::expect_identical(evidence$disposition, "sealed_not_a_pulse")
-  testthat::expect_true(grepl("\"close\":999", evidence$original_row_json, fixed = TRUE))
-  testthat::expect_identical(evidence$supplied_instrument_id, "AAA")
-  testthat::expect_equal(evidence$supplied_ts_utc, saturday, ignore_attr = TRUE)
-  # The bar stays sealed and the record stays outside the hash: the snapshot
-  # reopens with verification.
+test_that("an off-session bar is sealed and recorded outside the hash, and is never a pulse", {
+  snapshot <- off_session_snapshot(add_saturday)
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  expect_identical(ledgr::ledgr_snapshot_info(snapshot)$off_session_bar_count, 1L)
+  record <- ledgr::ledgr_snapshot_quarantine(snapshot)
+  expect_identical(record$reason, "off_session_bar")
+  expect_identical(record$disposition, "sealed_not_a_pulse")
+  expect_identical(record$supplied_instrument_id, "AAA")
+  expect_identical(as.numeric(record$supplied_ts_utc), as.numeric(saturday))
+  saved <- yyjsonr::read_json_str(record$original_row_json)
+  expect_identical(c(saved$open, saved$high, saved$low, saved$close), c(999, 999, 999, 999))
+  expect_identical(c(saved$instrument_id, saved$ts_utc), c("AAA", "2024-01-06T16:00:00Z"))
   con <- ledgr:::get_connection(snapshot)
-  testthat::expect_identical(
-    DBI::dbGetQuery(con, "SELECT COUNT(*) AS n FROM snapshot_bars WHERE close = 999")$n,
-    1
-  )
-  db_path <- snapshot$db_path
-  snapshot_id <- snapshot$snapshot_id
-  ledgr_snapshot_close(snapshot)
-  snapshot <- ledgr_snapshot_open(db_path, snapshot_id, verify = TRUE)
+  expect_identical(DBI::dbGetQuery(con, "SELECT COUNT(*) AS n FROM snapshot_bars WHERE close = 999")$n, 1)
+  # Derived evidence: no quarantined observation is counted.
+  meta <- ledgr:::ledgr_json_read_nested(ledgr::ledgr_snapshot_info(snapshot)$meta_json)
+  expect_identical(as.integer(meta$quarantined_observation_count), 0L)
 
   seen <- new.env()
   seen$ts <- character()
@@ -47,87 +50,52 @@ testthat::test_that("an off-session bar is sealed, recorded and reported, never 
     seen$ts <- c(seen$ts, ctx$ts_utc)
     ctx$hold()
   }
-  exp <- ledgr_experiment(
-    snapshot, spy,
-    universe = ledgr_universe_members("u"),
-    valuation_policy = ledgr_valuation_stale(2), cost_model = ledgr_cost_zero(), opening = ledgr_opening(cash = 1000)
-  )
-  bt <- ledgr_run(exp, run_id = "off_session_run")
-  testthat::expect_false(any(substr(seen$ts, 1, 10) == as.character(days[[5]] + 1)))
-  testthat::expect_false(any(as.Date(ledgr_results(bt, "equity")$ts_utc) == days[[5]] + 1))
-  testthat::expect_true(any(grepl("Off-session bars: 1 sealed bar in the snapshot", utils::capture.output(summary(bt)), fixed = TRUE)))
-  # The record is derived evidence: it is not counted as quarantined, and
-  # removing it leaves the snapshot hash verifying.
-  meta <- ledgr:::ledgr_json_read_nested(ledgr_snapshot_info(snapshot)$meta_json)
-  testthat::expect_identical(as.integer(meta$quarantined_observation_count), 0L)
-  close(bt)
-  DBI::dbExecute(ledgr:::get_connection(snapshot), "DELETE FROM snapshot_observation_quarantine WHERE reason = 'off_session_bar'")
-  ledgr_snapshot_close(snapshot)
-  snapshot <- ledgr_snapshot_open(db_path, snapshot_id, verify = TRUE)
-  testthat::expect_identical(ledgr_snapshot_info(snapshot)$off_session_bar_count, 0L)
+  bt <- ledgr::ledgr_run(ledgr::ledgr_experiment(snapshot, spy, opening = ledgr::ledgr_opening(cash = 1000),
+                                                 cost_model = ledgr::ledgr_cost_zero()), run_id = "off-session")
+  on.exit(close(bt), add = TRUE)
+  expect_identical(seen$ts, sprintf("2024-01-0%dT16:00:00Z", 1:5))
+  expect_false(any(as.numeric(ledgr::ledgr_results(bt, "equity")$ts_utc) == as.numeric(saturday)))
+  expect_true(any(startsWith(utils::capture.output(summary(bt)), "Off-session bars: 1 sealed bar in the snapshot")))
 
-  clean <- scale_test_events_snapshot()
-  on.exit(ledgr_snapshot_close(clean), add = TRUE)
-  testthat::expect_identical(ledgr_snapshot_info(clean)$off_session_bar_count, 0L)
+  # The record is outside the hash: removing it leaves verification passing.
+  DBI::dbExecute(con, "DELETE FROM snapshot_observation_quarantine WHERE reason = 'off_session_bar'")
+  ledgr:::ledgr_snapshot_verified_reset()
+  expect_silent(ledgr:::ledgr_snapshot_validate(snapshot))
+  expect_identical(ledgr::ledgr_snapshot_info(snapshot)$off_session_bar_count, 0L)
 
-  cafe <- "caf\u00e9"
-  # The record serializer never visits a row on its own, even when every row
-  # holds an exceptional value: the whole frame is one NDJSON write, the bytes
-  # match the per-row form, and that form is never called.
-  exceptional <- data.frame(
-    instrument_id = "AAA", ts_utc = saturday + 86400 * 0:2, open = 1, high = 1, low = 1,
-    close = 1, volume = 1, score = c(Inf, -Inf, Inf), note = iconv(cafe, "UTF-8", "latin1")
-  )
-  testthat::expect_identical(Encoding(exceptional$note), rep("latin1", 3L))
-  expected <- vapply(1:3, function(i) ledgr:::ledgr_availability_original_row_json(exceptional[i, , drop = FALSE]), character(1))
-  writes <- 0L
-  write_ndjson <- ledgr:::ledgr_json_write_canonical_ndjson
-  testthat::local_mocked_bindings(
-    ledgr_availability_original_row_json = function(...) stop("per-row serializer used"),
-    ledgr_json_write_canonical_ndjson = function(frame) {
-      writes <<- writes + 1L
-      write_ndjson(frame)
-    },
-    .package = "ledgr"
-  )
-  testthat::expect_identical(ledgr:::ledgr_availability_original_rows_json(exceptional), expected)
-  testthat::expect_identical(writes, 1L)
-
+  clean <- off_session_snapshot()
+  on.exit(ledgr::ledgr_snapshot_close(clean), add = TRUE)
+  expect_identical(ledgr::ledgr_snapshot_info(clean)$off_session_bar_count, 0L)
+  expect_identical(nrow(ledgr::ledgr_snapshot_quarantine(clean)), 0L)
+  clean_bt <- ledgr::ledgr_run(ledgr::ledgr_experiment(clean, function(ctx, params) ctx$hold(),
+                                                       opening = ledgr::ledgr_opening(cash = 1000),
+                                                       cost_model = ledgr::ledgr_cost_zero()), run_id = "on-session")
+  on.exit(close(clean_bt), add = TRUE)
+  expect_false(any(startsWith(utils::capture.output(summary(clean_bt)), "Off-session bars")))
 })
 
-# Seals separate quarantine and exceptional-value snapshots.
-# ledgr-test-profile: review
-testthat::test_that("Off-session records beside quarantine preserve exceptional text and numbers", {
-  ledgr_test_claim("LCL-1449", block = "LTB-1449",
-    rule = "contract-snapshot-off-session-bars", kind = "reference")
-  days <- ledgr_test_pit_days()
-  saturday <- as.POSIXct(paste(days[[5]] + 1, "21:00:00"), tz = "UTC")
-  add_off_session <- function(bars) {
-    extra <- bars[bars$instrument_id == "AAA", , drop = FALSE][1L, ]
-    extra$ts_utc <- saturday
-    extra[c("open", "high", "low", "close")] <- 999
-    rbind(bars, extra)
-  }
-  # Under quarantine the record sits beside a quarantined row; the
-  # acknowledgement counts only the quarantined one.
-  both <- scale_test_events_snapshot(
-    edit_bars = function(bars) {
-      bars <- add_off_session(bars)
-      k <- bars$instrument_id == "BBB" & bars$ts_utc == as.POSIXct(paste(days[[2]], "21:00:00"), tz = "UTC")
-      bars$high[k] <- bars$low[k] - 1
-      bars
-    },
-    invalid_observations = "quarantine"
-  )
-  on.exit(ledgr_snapshot_close(both), add = TRUE)
-  testthat::expect_setequal(ledgr_snapshot_quarantine(both)$reason, c("off_session_bar", "ohlc_invalid"))
-  testthat::expect_identical(ledgr_snapshot_info(both)$off_session_bar_count, 1L)
+test_that("under quarantine an off-session record sits beside a quarantined row and keeps the supplied text", {
+  both <- off_session_snapshot(function(bars) {
+    bars <- add_saturday(bars)
+    broken <- bars$instrument_id == "BBB" & bars$ts_utc == as.POSIXct("2024-01-02 16:00:00", tz = "UTC")
+    bars$high[broken] <- bars$low[broken] - 1
+    bars
+  }, invalid_observations = "quarantine")
+  on.exit(ledgr::ledgr_snapshot_close(both), add = TRUE)
+  records <- as.data.frame(ledgr::ledgr_snapshot_quarantine(both))
+  records <- records[order(records$reason), ]
+  expect_identical(records$reason, c("off_session_bar", "ohlc_invalid"))
+  expect_identical(records$disposition, c("sealed_not_a_pulse", "excluded"))
+  expect_identical(ledgr::ledgr_snapshot_info(both)$off_session_bar_count, 1L)
+})
 
-  # Records keep the supplied row: latin1 text is written as UTF-8 and an
-  # infinite extra value as a string, both as canonical JSON.
+test_that("an off-session record keeps Latin-1 text as UTF-8 and an infinite extra value as the string Inf", {
+  skip_if(!isTRUE(l10n_info()[["UTF-8"]]), paste(
+    "Known product defect, maintainer disposition 2026-12-04: in a non-UTF-8 locale the saved",
+    "row's UTF-8 text is stored corrupted (cafe-acute as cafC)); deferred to the product cleanup cut"))
   cafe <- "café"
-  odd <- scale_test_events_snapshot(edit_bars = function(bars) {
-    extra <- rbind(bars[bars$instrument_id == "AAA", , drop = FALSE][1L, ], bars[bars$instrument_id == "BBB", , drop = FALSE][1L, ])
+  odd <- off_session_snapshot(function(bars) {
+    extra <- rbind(bars[bars$instrument_id == "AAA", ][1L, ], bars[bars$instrument_id == "BBB", ][1L, ])
     extra$ts_utc <- saturday
     bars <- rbind(bars, extra)
     bars$note <- "plain"
@@ -137,12 +105,12 @@ testthat::test_that("Off-session records beside quarantine preserve exceptional 
     bars$score[off & bars$instrument_id == "AAA"] <- Inf
     bars
   })
-  on.exit(ledgr_snapshot_close(odd), add = TRUE)
-  records <- ledgr_snapshot_quarantine(odd)
-  records <- records[order(records$supplied_instrument_id), , drop = FALSE]
-  testthat::expect_identical(records$supplied_instrument_id, c("AAA", "BBB"))
-  testthat::expect_true(all(grepl(paste0("\"note\":\"", cafe, "\""), records$original_row_json, fixed = TRUE)))
-  testthat::expect_true(grepl("\"score\":\"Inf\"", records$original_row_json[[1L]], fixed = TRUE))
-  testthat::expect_true(grepl("\"score\":1", records$original_row_json[[2L]], fixed = TRUE))
-  testthat::expect_true(all(vapply(records$original_row_json, ledgr:::ledgr_snapshot_valid_canonical_json, logical(1))))
+  on.exit(ledgr::ledgr_snapshot_close(odd), add = TRUE)
+  records <- as.data.frame(ledgr::ledgr_snapshot_quarantine(odd))
+  records <- records[order(records$supplied_instrument_id), ]
+  expect_identical(records$supplied_instrument_id, c("AAA", "BBB"))
+  saved <- lapply(records$original_row_json, yyjsonr::read_json_str)
+  expect_identical(vapply(saved, `[[`, character(1), "note"), rep(cafe, 2L))
+  expect_identical(saved[[1L]]$score, "Inf")
+  expect_identical(saved[[2L]]$score, 1)
 })

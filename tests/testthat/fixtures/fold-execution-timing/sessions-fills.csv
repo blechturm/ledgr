@@ -1,3 +1,0 @@
-"event_seq","ts_utc","recording_pulse_ts_utc","instrument_id","side","qty","price","fee","realized_pnl","action"
-"2","2020-01-05T09:30:00Z","2020-01-05T16:00:00Z","A","SELL","3","31.25","0","6.75","CLOSE"
-"3","2020-01-08T09:30:00Z","2020-01-08T16:00:00Z","B","BUY","9","43.399999999999999","0","0","OPEN"

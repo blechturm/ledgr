@@ -1,4 +1,0 @@
-"workload","run_id","kind","class","message"
-"s4_clock_missing","s4-s4_clock_missing","error","ledgr_corporate_action_clock_missing/ledgr_invalid_corporate_action_event/ledgr_invalid_state/rlang_error/error/condition","A knowable corporate-action fact requires an entitlement or effective event clock."
-"s4_entitlement_missing","s4-s4_entitlement_missing","error","ledgr_corporate_action_entitlement_missing/ledgr_invalid_corporate_action_event/ledgr_invalid_state/rlang_error/error/condition","A corporate-action cash, disposition or quantity effect requires an entitlement clock; supply the fact's entitlement time."
-"s4_cash_overflow","s4-s4_cash_overflow","error","ledgr_invalid_accounting_event/ledgr_invalid_ledger_meta/rlang_error/error/condition","Accounting event metadata must provide finite cash_delta and position_delta values."

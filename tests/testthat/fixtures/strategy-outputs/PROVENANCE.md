@@ -5,10 +5,10 @@ verifies files/records against `ldg3282/oracle_records.csv` and
 `oracle_tables.csv` before writing anything. Regenerate:
 
 ```sh
-Rscript --vanilla tools/extract-pin-reference.R --pin=<pin-outcomes-7f65733f> --fifo=<pin-outcomes-7f65733f-fifo-live> --refusals=<pin-outcomes-7f65733f-refusals> --topic=strategy-outputs
+Rscript --vanilla dev/pin_reference/extract-pin-reference.R --pin=<pin-outcomes-7f65733f> --fifo=<pin-outcomes-7f65733f-fifo-live> --refusals=<pin-outcomes-7f65733f-refusals> --topic=strategy-outputs --out=<temporary directory>
 ```
 
-Selection: `tools/pin-reference/strategy-outputs.R`.
+Selection: `dev/pin_reference/pin-reference/strategy-outputs.R`.
 
 | File | Source record | Selection |
 | --- | --- | --- |

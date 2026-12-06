@@ -1,0 +1,161 @@
+# contracts.md#contract-promotion-selection-status, and the incomplete-candidate
+# refusals of contracts.md#contract-result-return-panels
+# Reference: clean cash 1000; bankrupt AAA costs 100 and writes off to zero;
+# delisted BBB stops rather than assuming a terminal settlement.
+
+test_that("mixed status candidates disclose counts and flags while only DONE remains eligible", {
+  lifetime <- ledgr::ledgr_facts_lifetime(data.frame(instrument_id = c("AAA", "BBB"),
+    effective_from = as.POSIXct(c("2020-01-05 16:00:00", "2020-01-04 16:00:00"), tz = "UTC"),
+    knowledge_time = as.POSIXct(c("2020-01-05 15:59:59", "2020-01-04 15:59:59"), tz = "UTC"),
+    assertion = "known_inactive", terminal_event = c("bankruptcy", "delisted")))
+  snapshot <- availability_snapshot(list(AAA = c(100, 100, rep(NA_real_, 4)),
+    BBB = c(50, 50, 50, rep(NA_real_, 3)), CLOCK = rep(10, 6)), families = list(lifetime),
+    venue_id = "V", knowledge_time = as.POSIXct("2019-12-31", tz = "UTC"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
+    if (params$asset == "fail") stop("deliberate candidate failure")
+    targets <- ctx$hold()
+    if (ctx$ts_utc == "2020-01-01T16:00:00Z" && params$asset != "clean") targets[[params$asset]] <- 1
+    targets
+  }, opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero(),
+  valuation_policy = ledgr::ledgr_valuation_stale(1),
+  corporate_action_policy = ledgr::ledgr_corporate_actions(
+    held_terminal_position = c(delisted = "refuse", default = "last_permissible")))
+  sweep <- ledgr::ledgr_sweep(exp, ledgr::ledgr_grid_named(clean = list(strategy = list(asset = "clean")),
+    frozen = list(strategy = list(asset = "AAA")), incomplete = list(strategy = list(asset = "BBB")),
+    failed = list(strategy = list(asset = "fail"))))
+  expect_identical(sweep$status, c("DONE", "DONE", "INCOMPLETE", "FAILED"))
+  expect_identical(sweep$valuation_state, c("current", "frozen", "current", NA_character_))
+  expect_identical(sweep$frozen_instrument_sessions, c(0L, 1L, 0L, NA_integer_))
+  expect_identical(sweep$assumed_terminal_outcomes, c(0L, 1L, 0L, NA_integer_))
+  expect_identical(sweep$stop_reason, c(NA_character_, NA_character_, "terminal_settlement_unsupported", NA_character_))
+  expect_identical(unname(sweep$affected_instrument_ids), list(character(), character(), "BBB", NA_character_))
+  expect_identical(sweep$final_equity[1:2], c(1000, 900))
+  expect_equal(sweep$max_frozen_equity_weight[[2]], 0.1, tolerance = 0)
+  expect_identical(sweep$frozen_at_end_value[[2]], 0)
+  columns <- match(c("completion_json", "stop_reason", "affected_instrument_ids", "valuation_state"), names(sweep))
+  expect_identical(diff(columns), rep(1L, 3))
+  # LCL-0541 (the LDG-3202 correction): an incomplete candidate's annualized
+  # return is a typed missing value, never 0, in memory and after reopening.
+  expect_identical(sweep$annualized_return[[1]], 0)
+  expect_identical(sweep$annualized_return[3:4], c(NA_real_, NA_real_))
+  ledgr::ledgr_sweep_save(sweep, snapshot, sweep_id = "mixed")
+  reopened <- ledgr::ledgr_sweep_open(snapshot, "mixed")
+  expect_identical(reopened$status, sweep$status)
+  expect_identical(reopened$annualized_return[3:4], c(NA_real_, NA_real_))
+  review <- ledgr::ledgr_sweep_review(sweep, rank_by = -final_equity)
+  expect_identical(review$counts[c("attempted", "done", "incomplete", "failed", "frozen_done", "assumed_done")],
+    list(attempted = 4L, done = 2L, incomplete = 1L, failed = 1L, frozen_done = 1L, assumed_done = 1L))
+  expect_identical(review$ranked$candidate_id, c("clean", "frozen"))
+  # Valuation flags travel beside the ranking.
+  expect_identical(review$ranked$valuation_state, c("current", "frozen"))
+  expect_identical(review$ranked$frozen_instrument_sessions, c(0L, 1L))
+  expect_identical(review$ranked$assumed_terminal_outcomes, c(0L, 1L))
+  expect_identical(review$issues$candidate_id, c("incomplete", "failed"))
+  expect_identical(review$issues$stop_reason, c("terminal_settlement_unsupported", NA_character_))
+  filtered <- ledgr::ledgr_sweep_filter(sweep,
+    ledgr::ledgr_business_objective(ledgr::ledgr_objective_max_drawdown(1)))
+  expect_setequal(unique(filtered$tear_down$candidate_id), c("clean", "frozen"))
+  expect_error(ledgr::ledgr_candidate(sweep, "incomplete", allow_failed = TRUE), class = "ledgr_incomplete_sweep_candidate")
+  expect_error(ledgr::ledgr_candidate(sweep, "failed"), class = "ledgr_failed_sweep_candidate")
+  failed <- ledgr::ledgr_candidate(sweep, "failed", allow_failed = TRUE)
+  expect_error(ledgr::ledgr_promote(exp, failed, run_id = "failed"), class = "ledgr_promote_failed_candidate")
+  # ledgr_candidate() never extracts an INCOMPLETE row, so a candidate object
+  # carrying that status is built from the failed one to reach the promotion refusal.
+  incomplete <- failed
+  incomplete$status <- "INCOMPLETE"
+  expect_error(ledgr::ledgr_promote(exp, incomplete, run_id = "incomplete"), class = "ledgr_promote_incomplete_candidate")
+  expect_identical(nrow(ledgr::ledgr_run_list(snapshot)), 0L)
+  run <- ledgr::ledgr_promote(exp, ledgr::ledgr_candidate(sweep, "frozen"), run_id = "eligible-frozen")
+  on.exit(close(run), add = TRUE)
+  expect_identical(ledgr::ledgr_run_info(snapshot, "eligible-frozen")$status, "DONE")
+  expect_identical(tail(ledgr::ledgr_results(run, "equity")$equity, 1), 900)
+  for (surface in list(sweep, review)) {
+    text <- paste(capture.output(print(surface)), collapse = "\n")
+    expect_match(text, "4 candidates attempted: 2 done, 1 incomplete, 1 failed.", fixed = TRUE)
+  }
+  # Run-list and comparison prints count stored runs by status.
+  clean <- ledgr::ledgr_run(exp, params = list(asset = "clean"), run_id = "clean")
+  on.exit(close(clean), add = TRUE)
+  stopped <- ledgr::ledgr_run(exp, params = list(asset = "BBB"), run_id = "stopped")
+  on.exit(close(stopped), add = TRUE)
+  expect_error(ledgr::ledgr_run(exp, params = list(asset = "fail"), run_id = "broken"), "deliberate candidate failure")
+  for (surface in list(ledgr::ledgr_run_list(snapshot), ledgr::ledgr_run_compare(snapshot))) {
+    text <- paste(capture.output(print(surface)), collapse = "\n")
+    expect_match(text, "4 runs attempted: 2 done, 1 incomplete, 1 failed.", fixed = TRUE)
+  }
+})
+
+test_that("walk-forward training ranks only DONE candidates and score rows carry completion fields after completion_json", {
+  # AAA closes and opens at 10 * k on day k. "stopper" buys two AAA and one
+  # BBB on day 1 and sells AAA on day 2 (bought at 20, sold at 30: avg_trade
+  # 20), then stops when the BBB it holds is delisted on day 4. "steady" buys
+  # and sells one AAA (avg_trade 10) and completes. "broken" fails.
+  snapshot <- availability_snapshot(list(AAA = 10 * (1:8), BBB = c(5, 5, 5, 5, NA, NA, NA, NA)),
+    families = list(availability_terminal("BBB", day = 4L, label = "delisted")),
+    venue_id = "V", knowledge_time = as.POSIXct("2019-12-31", tz = "UTC"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
+    if (params$qty == 0) stop("deliberate training failure")
+    targets <- ctx$hold()
+    targets[["AAA"]] <- if (ctx$ts_utc < "2020-01-02") params$qty else 0
+    if (params$bbb && ctx$ts_utc < "2020-01-02") targets[["BBB"]] <- 1
+    targets
+  }, opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero(),
+  corporate_action_policy = ledgr::ledgr_corporate_actions(
+    held_terminal_position = c(delisted = "refuse", default = "last_permissible")))
+  grid <- ledgr::ledgr_grid_named(stopper = list(strategy = list(qty = 2, bbb = TRUE)),
+    steady = list(strategy = list(qty = 1, bbb = FALSE)), broken = list(strategy = list(qty = 0, bbb = FALSE)))
+  folds <- ledgr:::ledgr_fold_list(list(ledgr::ledgr_fold("2020-01-01", "2020-01-05T16:00:00Z", "2020-01-06",
+    "2020-01-08T16:00:00Z", fold_seq = 1L)), constructor = list(type_id = "explicit"))
+  wf <- ledgr::ledgr_walk_forward(exp, grid, folds, ledgr::ledgr_rule_argmax("avg_trade"))
+  on.exit(lapply(wf$test_runs, close), add = TRUE)
+  expect_identical(ledgr::ledgr_candidate(wf, 1L)$params, list(bbb = FALSE, qty = 1))
+  scores <- wf$scores
+  train <- scores[scores$window == "train" & scores$metric_name == "avg_trade", ]
+  train <- train[order(train$candidate_label), ]
+  expect_identical(train$candidate_label, c("broken", "steady", "stopper"))
+  expect_identical(train$status, c("FAILED", "DONE", "INCOMPLETE"))
+  expect_identical(train$metric_value, c(NA_real_, 10, 20))
+  expect_identical(train$stop_reason, c(NA_character_, NA_character_, "terminal_settlement_unsupported"))
+  expect_identical(train$affected_instrument_ids[[3]], "BBB")
+  expect_identical(train$valuation_state[2:3], c("current", "current"))
+  expect_identical(train$frozen_instrument_sessions[2:3], c(0L, 0L))
+  expect_identical(train$assumed_terminal_outcomes[2:3], c(0L, 0L))
+  flags <- c("completion_json", "stop_reason", "affected_instrument_ids", "valuation_state",
+    "frozen_instrument_sessions", "max_frozen_equity_weight", "frozen_at_end_value", "assumed_terminal_outcomes")
+  expect_identical(diff(match(flags, names(scores))), rep(1L, 7L))
+  text <- paste(capture.output(print(wf)), collapse = "\n")
+  expect_match(text, "3 train evaluations attempted: 1 done, 1 incomplete, 1 failed.", fixed = TRUE)
+  expect_match(text, "1 test runs attempted: 1 done, 0 incomplete, 0 failed.", fixed = TRUE)
+})
+
+test_that("walk-forward score rows carry all five valuation flags by value, also when reopened", {
+  # One AAA bought at 100 on day 2 is held; AAA has no print from day 4, so
+  # under a one-session stale horizon it is frozen on day 5, the last training
+  # session: one frozen session, 100 of 1000 equity (weight 0.1), value 100.
+  snapshot <- availability_snapshot(list(AAA = c(100, 100, 100, NA, NA, NA, NA, NA), CLOCK = rep(10, 8)),
+    venue_id = "V", knowledge_time = as.POSIXct("2019-12-31", tz = "UTC"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
+    targets <- ctx$hold()
+    if (ctx$ts_utc < "2020-01-02") targets[["AAA"]] <- 1
+    targets
+  }, opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero(),
+  valuation_policy = ledgr::ledgr_valuation_stale(1))
+  folds <- ledgr:::ledgr_fold_list(list(ledgr::ledgr_fold("2020-01-01", "2020-01-05T16:00:00Z", "2020-01-06",
+    "2020-01-08T16:00:00Z", fold_seq = 1L)), constructor = list(type_id = "explicit"))
+  wf <- ledgr::ledgr_walk_forward(exp, data.frame(row.names = 1), folds, ledgr::ledgr_rule_argmax("annualized_return"))
+  on.exit(lapply(wf$test_runs, close), add = TRUE)
+  for (scores in list(wf$scores, ledgr::ledgr_walk_forward_scores(snapshot, wf$session_id))) {
+    rows <- as.data.frame(scores)[scores$metric_name == "final_equity", ]
+    rows <- rows[order(rows$window), ]
+    expect_identical(rows$window, c("test", "train"))
+    expect_identical(rows$metric_value, c(1000, 1000))
+    expect_identical(rows$valuation_state, c("current", "frozen"))
+    expect_identical(rows$frozen_instrument_sessions, c(0L, 1L))
+    expect_equal(rows$max_frozen_equity_weight, c(0, 0.1), tolerance = 0)
+    expect_identical(rows$frozen_at_end_value, c(0, 100))
+    expect_identical(rows$assumed_terminal_outcomes, c(0L, 0L))
+  }
+})

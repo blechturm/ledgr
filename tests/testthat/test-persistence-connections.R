@@ -1,350 +1,132 @@
-# Connections: how many store connections a public call opens, that it leaves
-# none open, that a held or borrowed connection is reused and not closed, and
-# that a fresh connection sees what a run and a metadata write committed
-# (contracts.md#contract-persistence-connections, with the metadata
-# visibility rule of contracts.md#contract-persistence-durability).
-#
-# Reference: the expected number of opens per call, counted at
-# DBI::dbConnect().
-# Invariant: no connection opened by a call is still valid after it; rows
-# read back on a new connection equal what was written.
-#
-# Not tested here: the store gate every connection passes
-# (test-persistence-current-format.R); closed handles as locators
-# (test-persistence-durability.R).
+# contracts.md#contract-persistence-connections
+# contracts.md#contract-persistence-durability (fresh metadata visibility)
+# Independent reference: one share at 10, cash 100, zero fees.
 
-testthat::test_that("public calls open the store once, plus once per committed run, and leave no connection open", {
-  ledgr_test_claim("LCL-0131", block = "LTB-0131", rule = "contract-persistence-connections", kind = "reference",
-                   faults = c("batch_fault", "drop_hold", "fault_before_append", "sizing_skip_recorded", "targets_wrong_refusal"))
-  # Prime the process-wide schema oracle before counting file-store opens. Its
-  # one in-memory DuckDB connection is package setup, not a user store open.
-  ledgr:::ledgr_current_schema_catalogue()
-  connections <- new.env(parent = emptyenv())
-  connections$all <- list()
-  real_connect <- DBI::dbConnect
-  testthat::local_mocked_bindings(
-    dbConnect = function(drv, ...) {
-      con <- real_connect(drv, ...)
-      connections$all[[length(connections$all) + 1L]] <- con
-      con
-    },
-    .package = "DBI"
-  )
-  # Opens made by one public call, after checking that no connection opened
-  # so far, by this call or an earlier one, is still live.
-  opens <- function(expr) {
-    before <- length(connections$all)
-    force(expr)
-    live <- vapply(connections$all, DBI::dbIsValid, logical(1))
-    testthat::expect_false(any(live))
-    length(connections$all) - before
+test_that("owned drivers keep secret storage inside the current R session when supported", {
+  opened <- ledgr:::ledgr_store_open(tempfile(fileext = ".duckdb"), mode = "create")
+  on.exit(DBI::dbDisconnect(opened$con, shutdown = TRUE), add = TRUE)
+  expect_true(DBI::dbIsValid(opened$con))
+  if ("shared_home" %in% names(formals(duckdb::duckdb))) {
+    settings <- DBI::dbGetQuery(opened$con, "SELECT value FROM duckdb_settings() WHERE name = 'secret_directory'")
+    expect_identical(nrow(settings), 1L)
+    directory <- gsub("/+", "/", chartr("\\", "/", settings$value))
+    session <- gsub("/+", "/", chartr("\\", "/", tempdir()))
+    expect_true(startsWith(directory, paste0(session, "/")))
   }
-
-  bars <- data.frame(
-    ts_utc = rep(as.POSIXct(paste(as.Date("2026-02-02") + 0:3, "16:00:00"), tz = "UTC"), each = 2L),
-    instrument_id = rep(c("AAA", "BBB"), 4L),
-    open = 10, high = 10, low = 10, close = 10, volume = 1000
-  )
-  path <- tempfile(fileext = ".duckdb")
-  on.exit(unlink(c(path, paste0(path, ".wal")), force = TRUE), add = TRUE)
-  strategy <- function(ctx, params) ctx$flat()
-  grid <- ledgr_grid_named(a = list(strategy = list()), b = list(strategy = list()))
-
-  testthat::expect_identical(opens(
-    snapshot <- ledgr_snapshot_from_df(bars, db_path = path, snapshot_id = "lifecycle")
-  ), 1L)
-  testthat::expect_identical(opens(
-    exp <- ledgr_experiment(snapshot, strategy, opening = ledgr_opening(cash = 1000), cost_model = ledgr_cost_zero())
-  ), 1L)
-  testthat::expect_identical(opens(bt <- ledgr_run(exp, run_id = "lifecycle_run")), 1L)
-  testthat::expect_identical(opens(utils::capture.output(summary(bt))), 1L)
-  testthat::expect_identical(opens(ledgr_results(bt, "fills")), 1L)
-  testthat::expect_identical(opens(close(bt)), 1L)
-  testthat::expect_identical(opens(ledgr_snapshot_info(snapshot)), 1L)
-  # Sweeps, precompute, the data-first wrapper, walk-forward, promotion and
-  # the interactive contexts are counted by LTB-0241 (review).
-
-  # A connection the caller opened stays open and is reused, not reopened.
-  held <- ledgr:::get_connection(snapshot)
-  testthat::expect_identical(length(connections$all), 8L)
-  ledgr_snapshot_info(snapshot)
-  ledgr_experiment(snapshot, strategy, opening = ledgr_opening(cash = 1000), cost_model = ledgr_cost_zero())
-  testthat::expect_true(DBI::dbIsValid(held))
-  testthat::expect_identical(length(connections$all), 8L)
-  ledgr_snapshot_close(snapshot)
-  testthat::expect_false(DBI::dbIsValid(held))
-
-  # A snapshot that borrowed a call's held connection does not close it.
-  release <- ledgr:::ledgr_store_hold(path)
-  borrower <- ledgr_snapshot_open(path)
-  held_store <- ledgr:::get_connection(borrower)
-  ledgr_snapshot_close(borrower)
-  testthat::expect_true(DBI::dbIsValid(held_store))
-  release()
-  testthat::expect_false(DBI::dbIsValid(held_store))
 })
 
-# Sweeps, a walk-forward, promotion and interactive contexts on two stores, so review.
-# ledgr-test-profile: review
-testthat::test_that("composite and interactive calls open the store once per read or commit and leave none open", {
-  ledgr_test_claim("LCL-0239", block = "LTB-0241", rule = "contract-persistence-connections", kind = "reference",
-                   faults = c("batch_fault", "control_unrelated", "cost_columns_short", "drop_hold", "fault_before_append", "sizing_skip_recorded", "targets_wrong_refusal"))
-  ledgr:::ledgr_current_schema_catalogue()
-  connections <- new.env(parent = emptyenv())
-  connections$all <- list()
-  real_connect <- DBI::dbConnect
-  testthat::local_mocked_bindings(
-    dbConnect = function(drv, ...) {
-      con <- real_connect(drv, ...)
-      connections$all[[length(connections$all) + 1L]] <- con
-      con
-    },
-    .package = "DBI"
-  )
-  # Opens made by one public call, after checking that no connection opened
-  # so far, by this call or an earlier one, is still live.
-  opens <- function(expr) {
-    before <- length(connections$all)
-    force(expr)
-    live <- vapply(connections$all, DBI::dbIsValid, logical(1))
-    testthat::expect_false(any(live))
-    length(connections$all) - before
-  }
-
-  bars <- data.frame(
-    ts_utc = rep(as.POSIXct(paste(as.Date("2026-02-02") + 0:3, "16:00:00"), tz = "UTC"), each = 2L),
-    instrument_id = rep(c("AAA", "BBB"), 4L),
-    open = 10, high = 10, low = 10, close = 10, volume = 1000
-  )
-  path <- tempfile(fileext = ".duckdb")
-  on.exit(unlink(c(path, paste0(path, ".wal")), force = TRUE), add = TRUE)
-  strategy <- function(ctx, params) ctx$flat()
-  grid <- ledgr_grid_named(a = list(strategy = list()), b = list(strategy = list()))
-
-  testthat::expect_identical(opens(
-    snapshot <- ledgr_snapshot_from_df(bars, db_path = path, snapshot_id = "lifecycle")
-  ), 1L)
-  testthat::expect_identical(opens(
-    exp <- ledgr_experiment(snapshot, strategy, opening = ledgr_opening(cash = 1000), cost_model = ledgr_cost_zero())
-  ), 1L)
-  testthat::expect_identical(opens(ledgr_feature_contract_check(snapshot, list(ledgr_ind_returns(1)))), 1L)
-  testthat::expect_identical(opens(precomputed <- ledgr_precompute_features(exp, grid)), 1L)
-  testthat::expect_identical(opens(ledgr_sweep(exp, grid)), 1L)
-  testthat::expect_identical(opens(ledgr_sweep(exp, grid, precomputed_features = precomputed)), 1L)
-  # The data-first wrapper prepares and commits through one held store;
-  # close() is the second open.
-  testthat::expect_identical(opens(close(ledgr_test_run(
-    snapshot = snapshot, strategy = strategy, initial_cash = 1000, cost_model = ledgr_cost_zero()
-  ))), 2L)
-
-  # Composite calls hold one store connection across preparation, candidate
-  # execution and committed runs; readers of what they wrote open once.
-  wf_path <- tempfile(fileext = ".duckdb")
-  on.exit(unlink(c(wf_path, paste0(wf_path, ".wal")), force = TRUE), add = TRUE)
-  wf_bars <- data.frame(
-    ts_utc = as.POSIXct("2020-01-01", tz = "UTC") + 86400 * 0:11,
-    instrument_id = "AAA",
-    open = 100 + 1:12, high = 101 + 1:12, low = 99 + 1:12, close = 100 + 1:12, volume = 1000
-  )
-  wf_snapshot <- ledgr_snapshot_from_df(wf_bars, db_path = wf_path)
-  wf_strategy <- function(ctx, params) {
-    targets <- ctx$flat()
-    if (ctx$close[["AAA"]] >= params$threshold) targets["AAA"] <- params$qty
-    targets
-  }
-  wf_exp <- ledgr_experiment(
-    wf_snapshot, wf_strategy,
-    opening = ledgr_opening(cash = 10000), cost_model = ledgr_cost_zero()
-  )
-  folds <- ledgr:::ledgr_fold_list(
-    list(
-      ledgr_fold("2020-01-01", "2020-01-04", "2020-01-05", "2020-01-07", fold_seq = 1L),
-      ledgr_fold("2020-01-04", "2020-01-07", "2020-01-08", "2020-01-10", fold_seq = 2L)
-    ),
-    constructor = list(type_id = "explicit")
-  )
-  testthat::expect_identical(opens(wf <- ledgr_walk_forward(
-    wf_exp,
-    grid = ledgr_grid_named(trade = list(strategy = list(qty = 1, threshold = 101))),
-    folds = folds,
-    selection_rule = ledgr_rule_argmax("sharpe_ratio"),
-    seed = 101L
-  )), 1L)
-  testthat::expect_identical(opens(invisible(lapply(wf$test_runs, close))), 2L)
-  testthat::expect_identical(opens(ledgr_walk_forward_open(wf_snapshot, wf$session_id)), 1L)
-  testthat::expect_identical(opens(ledgr_walk_forward_scores(wf_snapshot, wf$session_id)), 1L)
-  testthat::expect_identical(opens(ledgr_walk_forward_folds(wf_snapshot, wf$session_id)), 1L)
-  testthat::expect_identical(opens(candidate <- ledgr_candidate(wf, fold_seq = 1L)), 1L)
-  testthat::expect_identical(opens(ledgr_candidate(wf, fold_seq = 1L, snapshot = wf_snapshot)), 1L)
-  testthat::expect_identical(opens(
-    promoted <- ledgr_promote(wf_exp, candidate, run_id = "lifecycle_promoted")
-  ), 1L)
-  testthat::expect_identical(opens(close(promoted)), 1L)
-
-  # Interactive contexts read what they need when built and keep no connection.
-  testthat::expect_identical(opens(
-    pulse <- ledgr_pulse_snapshot(wf_snapshot, "AAA", "2020-01-05T00:00:00Z")
-  ), 1L)
-  testthat::expect_identical(opens(close(pulse)), 0L)
-  testthat::expect_identical(opens(
-    dev <- ledgr_indicator_dev(wf_snapshot, "AAA", "2020-01-06T00:00:00Z", lookback = 3)
-  ), 1L)
-  testthat::expect_identical(opens(dev$test_dates(
-    function(window) mean(window$close),
-    c("2020-01-05T00:00:00Z", "2020-01-06T00:00:00Z")
-  )), 1L)
-  testthat::expect_identical(opens(close(dev)), 0L)
-  ledgr_snapshot_close(wf_snapshot)
-  ledgr_snapshot_close(snapshot)
+test_that("composite sweep promotion precompute walk-forward and development reads release their store connections", {
+  snapshot <- availability_snapshot(list(AAA = as.numeric(10:18)))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(),
+    features = list(ledgr::ledgr_ind_sma(2)), opening = ledgr::ledgr_opening(cash = 100),
+    cost_model = ledgr::ledgr_cost_zero())
+  grid <- ledgr::ledgr_grid_named(one = list(strategy = list()))
+  sweep <- ledgr::ledgr_sweep(exp, grid)
+  payload <- ledgr::ledgr_precompute_features(exp, grid)
+  promoted <- ledgr::ledgr_promote(exp, ledgr::ledgr_candidate(sweep, 1L), run_id = "released-promotion")
+  on.exit(close(promoted), add = TRUE)
+  folds <- ledgr::ledgr_folds_rolling("2020-01-01", "2020-01-09", train_window = "3 days", test_window = "3 days")
+  wf <- ledgr::ledgr_walk_forward(exp, grid, folds, ledgr::ledgr_rule_argmax("annualized_return"))
+  on.exit(lapply(wf$test_runs, close), add = TRUE)
+  reopened <- ledgr::ledgr_walk_forward_open(snapshot, wf$session_id)
+  ledgr::ledgr_walk_forward_folds(snapshot, wf$session_id)
+  ledgr::ledgr_walk_forward_scores(snapshot, wf$session_id)
+  pulse <- ledgr::ledgr_pulse_snapshot(exp, ts_utc = as.Date("2020-01-03"))
+  dev <- ledgr::ledgr_indicator_dev(snapshot, "AAA", "2020-01-03T16:00:00Z", lookback = 2L)
+  # Keep the returned objects alive: eager reads may not need user cleanup.
+  expect_s3_class(payload, "ledgr_precomputed_features")
+  expect_s3_class(reopened, "ledgr_walk_forward_results")
+  expect_s3_class(pulse, "ledgr_pulse_context")
+  expect_s3_class(dev, "ledgr_indicator_dev")
+  script <- tempfile(fileext = ".R")
+  on.exit(unlink(script), add = TRUE)
+  writeLines(c(sprintf(".libPaths(%s)", paste(deparse(.libPaths()), collapse = "")),
+    sprintf("con <- DBI::dbConnect(duckdb::duckdb(), dbdir = %s)", deparse(snapshot$db_path)),
+    "DBI::dbExecute(con, \"UPDATE runs SET label = 'fresh writer' WHERE run_id = 'released-promotion'\")",
+    "DBI::dbDisconnect(con, shutdown = TRUE)", "cat('WRITER_OK\\n')"), script)
+  rscript <- file.path(R.home("bin"), if (.Platform$OS.type == "windows") "Rscript.exe" else "Rscript")
+  expect_true("WRITER_OK" %in% suppressWarnings(system2(rscript, c("--vanilla", shQuote(script)),
+    stdout = TRUE, stderr = TRUE)))
+  expect_identical(ledgr::ledgr_run_info(snapshot, "released-promotion")$label, "fresh writer")
 })
 
-# Two durable runs on a user-held store, so review (the fast-lane budget).
-# ledgr-test-profile: review
-testthat::test_that("ledgr opens a store the user holds open with their own DuckDB connection", {
-  ledgr_test_claim("LCL-0132", block = "LTB-0132", rule = "contract-persistence-connections", kind = "invariant",
-                   faults = c("batch_fault", "drop_hold", "fault_before_append", "sizing_skip_recorded", "targets_wrong_refusal"))
-  bars <- data.frame(
-    ts_utc = rep(as.POSIXct(paste(as.Date("2026-02-02") + 0:3, "16:00:00"), tz = "UTC"), each = 2L),
-    instrument_id = rep(c("AAA", "BBB"), 4L),
-    open = 10, high = 10, low = 10, close = 10, volume = 1000
-  )
-  path <- tempfile(fileext = ".duckdb")
-  on.exit(unlink(c(path, paste0(path, ".wal")), force = TRUE), add = TRUE)
-  snapshot <- ledgr_snapshot_from_df(bars, db_path = path, snapshot_id = "user_held")
-  ledgr_snapshot_close(snapshot)
-
-  # A connection whose instance settings differ from ledgr's. DuckDB's own
-  # defaults differ from them on some platforms only, so the block sets its own
-  # storage directories, under the session's temporary directory.
-  drv <- duckdb::duckdb(config = list(
-    extension_directory = file.path(tempdir(), "ledgr-user-extensions"),
-    secret_directory = file.path(tempdir(), "ledgr-user-secrets")
-  ))
-  con <- DBI::dbConnect(drv, dbdir = path)
-  on.exit(duckdb::duckdb_shutdown(drv), add = TRUE)
-  on.exit(DBI::dbDisconnect(con, shutdown = TRUE), add = TRUE)
-
-  exp <- ledgr_experiment(
-    snapshot, function(ctx, params) ctx$flat(),
-    opening = ledgr_opening(cash = 1000), cost_model = ledgr_cost_zero()
-  )
-  bt <- ledgr_run(exp, run_id = "user_held_run")
-  testthat::expect_identical(nrow(ledgr_results(bt, "equity")), 4L)
-  close(bt)
-  testthat::expect_true(DBI::dbIsValid(con))
-  testthat::expect_identical(
-    DBI::dbGetQuery(con, "SELECT run_id FROM runs")$run_id,
-    "user_held_run"
-  )
-  # Closing the joined connections left the user's database registered:
-  # ledgr joins it again.
-  bt_again <- ledgr_run(exp, run_id = "user_held_again")
-  close(bt_again)
-  testthat::expect_identical(
-    sort(DBI::dbGetQuery(con, "SELECT run_id FROM runs")$run_id),
-    c("user_held_again", "user_held_run")
-  )
-
-  # Only DuckDB's own settings-mismatch error is joined, and joining does not
-  # hide DuckDB's messages.
-  refused <- tryCatch(
-    DBI::dbConnect(duckdb::duckdb(shared_home = FALSE), dbdir = path),
-    error = identity
-  )
-  testthat::expect_s3_class(refused, "error")
-  # The join builds its driver from `dbdir` alone; `dbConnect()` also calls
-  # `duckdb()` internally, positionally, outside the join's control.
-  real_duckdb <- duckdb::duckdb
-  testthat::local_mocked_bindings(
-    duckdb = function(...) {
-      if (identical(...names(), "dbdir")) message("duckdb driver message")
-      real_duckdb(...)
-    },
-    .package = "duckdb"
-  )
-  testthat::expect_message(
-    joined <- ledgr:::ledgr_join_open_duckdb(path, refused),
-    "duckdb driver message"
-  )
-  testthat::expect_true(DBI::dbIsValid(joined$con))
-  testthat::expect_null(joined$drv)
-  DBI::dbDisconnect(joined$con, shutdown = TRUE)
-  testthat::expect_true(DBI::dbIsValid(con))
-  unrelated <- tempfile(fileext = ".duckdb")
-  testthat::expect_null(ledgr:::ledgr_join_open_duckdb(
-    unrelated,
-    simpleError("unrelated object which already exists")
-  ))
-  read_only <- simpleError(paste(
-    "`read_only`, `config$extension_directory` can't be applied to the database",
-    "instance for `x`, which already exists. These settings take effect only",
-    "when the instance is created."
-  ))
-  testthat::expect_null(ledgr:::ledgr_join_open_duckdb(unrelated, read_only))
-  not_a_refusal <- simpleError("`config$extension_directory` is not writable.")
-  testthat::expect_null(ledgr:::ledgr_join_open_duckdb(unrelated, not_a_refusal))
-  testthat::expect_false(file.exists(unrelated))
+test_that("dependency connection errors reach the caller with their original class and message", {
+  snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = c(10, 10))),
+    db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  failure <- structure(list(message = "driver connection failed", call = NULL),
+    class = c("driver_connection_error", "error", "condition"))
+  testthat::with_mocked_bindings({
+    expect_error(ledgr::ledgr_snapshot_info(snapshot), "driver connection failed", fixed = TRUE,
+      class = "driver_connection_error")
+  }, dbConnect = function(...) stop(failure), .package = "DBI")
 })
 
-# A durable run and four metadata writes read back on a new connection; heavy protocol, as the disposition kept it.
-# ledgr-test-profile: heavy_protocol
-testthat::test_that("a completed run, its ledger and equity rows and its label, archive and tags are visible from a fresh connection", {
-  ledgr_test_claim("LCL-1517", block = "LTB-1517", rule = "contract-persistence-connections", kind = "invariant",
-                   faults = c("batch_fault", "cost_columns_short", "drop_hold", "fault_before_append", "sizing_skip_recorded", "targets_wrong_refusal"))
-  db_path <- tempfile(fileext = ".duckdb")
-  on.exit(unlink(db_path), add = TRUE)
-
-  snapshot <- ledgr_snapshot_from_df(ledgr_test_compact_bars(), db_path = db_path)
-  on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
-
-  strategy <- function(ctx, params) {
-    targets <- ctx$flat()
-    targets["TEST_A"] <- 1
-    targets
-  }
-  exp <- ledgr_experiment(
-    snapshot = snapshot,
-    strategy = strategy,
-    opening = ledgr_opening(cash = 10000),
-    universe = c("TEST_A", "TEST_B"),
-    cost_model = ledgr_cost_zero()
-  )
-
-  bt <- ledgr_run(exp, params = list(), run_id = "fresh-run")
+test_that("completed economics and metadata are durable before the handle is closed", {
+  snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = c(10, 10, 10))),
+    db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  strategy <- function(ctx, params) c(AAA = 1)
+  exp <- ledgr::ledgr_experiment(snapshot, strategy, opening = ledgr::ledgr_opening(cash = 100),
+    cost_model = ledgr::ledgr_cost_zero())
+  bt <- ledgr::ledgr_run(exp, run_id = "durable")
   on.exit(close(bt), add = TRUE)
-  ledgr_run_label(snapshot, "fresh-run", "baseline")
-  ledgr_run_archive(snapshot, "fresh-run", reason = "fresh read")
-  ledgr_run_tag(snapshot, "fresh-run", c("demo", "release-gate"))
-  ledgr_run_untag(snapshot, "fresh-run", "demo")
+  # Every call opens a fresh connection, before any explicit close(bt).
+  read <- function(sql) {
+    con <- disposable_connection(snapshot$db_path)
+    DBI::dbGetQuery(con, sql)
+  }
+  expect_identical(read("SELECT status FROM runs")$status, "DONE")
+  events <- read("SELECT qty, price, cash_delta, position_delta FROM ledger_events WHERE event_type = 'FILL'")
+  expect_identical(events$qty, 1)
+  expect_identical(events$price, 10)
+  expect_identical(events$cash_delta, -10)
+  expect_identical(events$position_delta, 1)
+  equity <- read("SELECT cash, positions_value, equity FROM equity_curve ORDER BY ts_utc")
+  expect_identical(equity$cash, c(100, 90, 90))
+  expect_identical(equity$positions_value, c(0, 10, 10))
+  expect_identical(equity$equity, rep(100, 3))
 
-  opened <- ledgr_test_open_duckdb(db_path)
-  on.exit(ledgr_test_close_duckdb(opened$con, opened$drv), add = TRUE)
+  ledgr::ledgr_run_label(snapshot, "durable", "baseline")
+  expect_identical(read("SELECT label FROM runs")$label, "baseline")
+  ledgr::ledgr_run_archive(snapshot, "durable", reason = "kept evidence")
+  expect_identical(read("SELECT archived, archive_reason FROM runs"),
+    data.frame(archived = TRUE, archive_reason = "kept evidence"))
+  ledgr::ledgr_run_tag(snapshot, "durable", c(" demo ", "baseline", "demo"))
+  expect_identical(read("SELECT tag FROM run_tags ORDER BY tag")$tag, c("baseline", "demo"))
+  ledgr::ledgr_run_untag(snapshot, "durable", "demo")
+  expect_identical(read("SELECT tag FROM run_tags")$tag, "baseline")
+})
 
-  run_row <- DBI::dbGetQuery(
-    opened$con,
-    "SELECT status, config_json, config_hash, snapshot_id, error_msg, label, archived, archive_reason
-     FROM runs WHERE run_id = 'fresh-run'"
-  )
-  ledger_n <- DBI::dbGetQuery(
-    opened$con,
-    "SELECT COUNT(*) AS n FROM ledger_events WHERE run_id = 'fresh-run'"
-  )$n[[1]]
-  equity_n <- DBI::dbGetQuery(
-    opened$con,
-    "SELECT COUNT(*) AS n FROM equity_curve WHERE run_id = 'fresh-run'"
-  )$n[[1]]
-  tags <- DBI::dbGetQuery(opened$con, "SELECT tag FROM run_tags WHERE run_id = 'fresh-run' ORDER BY tag")
+test_that("ledgr joins a caller's DuckDB instance and leaves its connection usable", {
+  snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = c(10, 10, 10))),
+    db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  drv <- duckdb::duckdb(config = list(extension_directory = tempfile(), secret_directory = tempfile()))
+  con <- DBI::dbConnect(drv, snapshot$db_path)
+  on.exit(DBI::dbDisconnect(con, shutdown = TRUE), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$flat(),
+    opening = ledgr::ledgr_opening(cash = 100), cost_model = ledgr::ledgr_cost_zero())
+  bt <- ledgr::ledgr_run(exp, run_id = "joined")
+  on.exit(close(bt), add = TRUE)
+  expect_identical(ledgr::ledgr_results(bt, "equity")$equity, rep(100, 3))
+  close(bt)
+  ledgr::ledgr_snapshot_close(snapshot)
+  expect_true(DBI::dbIsValid(con))
+  expect_identical(DBI::dbGetQuery(con, "SELECT run_id FROM runs")$run_id, "joined")
+})
 
-  testthat::expect_identical(nrow(run_row), 1L)
-  testthat::expect_identical(run_row$status[[1]], "DONE")
-  testthat::expect_true(nzchar(run_row$config_json[[1]]))
-  testthat::expect_true(nzchar(run_row$config_hash[[1]]))
-  testthat::expect_identical(run_row$snapshot_id[[1]], snapshot$snapshot_id)
-  testthat::expect_true(is.na(run_row$error_msg[[1]]))
-  testthat::expect_gt(ledger_n, 0)
-  testthat::expect_gt(equity_n, 0)
-  testthat::expect_identical(run_row$label[[1]], "baseline")
-  testthat::expect_true(isTRUE(run_row$archived[[1]]))
-  testthat::expect_identical(run_row$archive_reason[[1]], "fresh read")
-  testthat::expect_identical(tags$tag, "release-gate")
+test_that("closing a borrower releases no resource owned by a held store", {
+  snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = c(10, 10))),
+    db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  release <- ledgr:::ledgr_store_hold(snapshot$db_path)
+  on.exit(release(), add = TRUE)
+  borrower <- ledgr::ledgr_snapshot_open(snapshot$db_path)
+  con <- ledgr:::get_connection(borrower)
+  ledgr::ledgr_snapshot_close(borrower)
+  expect_true(DBI::dbIsValid(con))
+  release()
+  expect_false(DBI::dbIsValid(con))
 })

@@ -1,0 +1,41 @@
+"fault","debug","bound","outcome","note","detections","wrong_signal","unrelated","reached_blocks","blocks","registry","kind","signal","weak_only"
+"control_unreached",0,65536,"unreached","ok",0,0,0,0,596,"loop_parity.R","control","",FALSE
+"control_wrong_store_path",0,65536,"missed","ok",0,0,0,151,596,"item 6 (i6_registered_faults.R)","control","",FALSE
+"affected_contribution_dropped",0,65536,"detected","ok",1,0,0,33,596,"loop_parity.R","product","",FALSE
+"blocked_group_partial_disposal",0,65536,"missed","ok",0,0,0,16,596,"loop_parity.R","product",".",FALSE
+"capacity_late",0,1,"missed","ok",0,0,0,275,596,"loop_parity.R","product","",FALSE
+"capacity_late",0,65536,"missed","ok",0,0,0,275,596,"loop_parity.R","product","",FALSE
+"commit_late",0,65536,"missed","ok",0,0,0,275,596,"loop_parity.R","product","",FALSE
+"early_wrap",0,65536,"missed","ok",0,0,0,336,596,"loop_parity.R","product","cleanup failure|Strategy error",FALSE
+"entitlement_bound_after_fills",0,65536,"missed","ok",0,0,0,277,596,"loop_parity.R","product",".",FALSE
+"expand_extra",0,1,"missed","ok",0,0,0,270,596,"item 6 (i6_registered_faults.R)","product","",FALSE
+"expand_whole",0,1,"missed","ok",0,0,0,270,596,"item 6 (i6_registered_faults.R)","product","",FALSE
+"frozen_opening_ignored",0,65536,"missed","ok",0,0,0,342,596,"loop_parity.R","product","",FALSE
+"handler_state_via_init",0,65536,"missed","ok",0,0,0,341,596,"loop_parity.R","product",".",FALSE
+"hold_in_loop",0,8,"missed","ok",0,0,0,274,596,"item 6 (i6_registered_faults.R)","product","",FALSE
+"lifetime_capture_population_dropped",0,65536,"missed","ok",0,0,0,341,596,"loop_parity.R","product",".",FALSE
+"nonfill_block_unsplit",0,1,"missed","ok",0,0,0,25,596,"item 6 (i6_registered_faults.R)","product","",FALSE
+"nonfill_position_history_ignored",0,1,"missed","ok",0,0,0,31,596,"loop_parity.R","product",".",FALSE
+"nonfill_position_history_ignored",0,65536,"missed","ok",0,0,0,31,596,"loop_parity.R","product",".",FALSE
+"patch_container",0,65536,"missed","ok",0,0,0,8,596,"loop_parity.R","product","",FALSE
+"record_lost_at_growth",0,65536,"unreached","ok",0,0,0,0,596,"loop_parity.R","product",".",FALSE
+"retains_via_append_closure",0,65536,"missed","ok",0,0,0,341,596,"loop_parity.R","product",".",FALSE
+"risk_steps_reversed",0,65536,"missed","ok",0,1,0,19,596,"cut18_witness.R","product","",FALSE
+"sizing_classed_column_taken",0,65536,"missed","ok",0,1,0,14,596,"cut18_witness.R","product","",FALSE
+"sizing_field_before_shape",0,65536,"missed","ok",0,1,0,14,596,"cut18_witness.R","product","",FALSE
+"state_reset_skipped",0,65536,"missed","ok",0,1,0,14,596,"cut18_witness.R","product","",FALSE
+"state_view_fast",1,65536,"missed","ok",0,0,0,340,596,"loop_parity.R","product",".",FALSE
+"stop_affected_unspecified",0,65536,"detected","ok",1,0,0,34,596,"loop_parity.R","product","",FALSE
+"store_append",0,8,"missed","ok",0,0,0,151,596,"item 6 (i6_registered_faults.R)","product","",FALSE
+"store_bind",0,8,"missed","ok",0,0,0,151,596,"item 6 (i6_registered_faults.R)","product","",FALSE
+"store_execute",0,65536,"missed","ok",0,0,0,151,596,"item 6 (i6_registered_faults.R)","product","",FALSE
+"store_execute",0,8,"missed","ok",0,0,0,151,596,"item 6 (i6_registered_faults.R)","product","",FALSE
+"store_query",0,8,"missed","ok",0,0,0,151,596,"item 6 (i6_registered_faults.R)","product","",FALSE
+"targets_axis_check_skipped",0,65536,"missed","ok",0,0,0,285,596,"cut18_witness.R","product","",FALSE
+"targets_empty_helper_taken",0,65536,"missed","ok",0,0,0,16,596,"cut18_witness.R","product","",FALSE
+"targets_helper_attributes_kept",0,65536,"missed","ok",0,0,0,15,596,"cut18_witness.R","product","",FALSE
+"terminal_stop_counts_pulse",0,65536,"detected","ok",1,0,0,33,596,"loop_parity.R","product","",FALSE
+"transition_groups_interleaved",0,65536,"missed","ok",0,0,0,126,596,"loop_parity.R","product","",FALSE
+"valuation_stop_counts_pulse",0,65536,"detected","ok",4,0,0,33,596,"loop_parity.R","product","",FALSE
+"zero_pulse_align",0,65536,"missed","ok",0,0,0,340,596,"loop_parity.R","product","",FALSE
+"zero_pulse_completion",0,65536,"missed","ok",0,0,0,270,596,"loop_parity.R","product","",FALSE

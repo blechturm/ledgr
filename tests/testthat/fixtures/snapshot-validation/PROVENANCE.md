@@ -13,11 +13,11 @@ Record from a directory outside the worktree:
 & 'C:/Program Files/R/R-4.6.1/bin/x64/Rscript.exe' --vanilla <repo>/dev/test_cut/pin_refusals/capture.R --pin-lib=C:/Users/maxth/ledgr-wt/pin-lib-7f65733f --repo=<repo> --topic=snapshot-validation --out=C:/Users/maxth/ledgr-wt/pin-outcomes-7f65733f-refusals
 ```
 
-Extract with `tools/extract-pin-reference.R` and selection
-`tools/pin-reference/snapshot-validation.R`:
+Extract with `dev/pin_reference/extract-pin-reference.R` and selection
+`dev/pin_reference/pin-reference/snapshot-validation.R`:
 
 ```powershell
-& 'C:/Program Files/R/R-4.6.1/bin/x64/Rscript.exe' --vanilla <repo>/tools/extract-pin-reference.R --pin=C:/Users/maxth/ledgr-wt/pin-outcomes-7f65733f --fifo=C:/Users/maxth/ledgr-wt/pin-outcomes-7f65733f-fifo-live --refusals=C:/Users/maxth/ledgr-wt/pin-outcomes-7f65733f-refusals --topic=snapshot-validation
+& 'C:/Program Files/R/R-4.6.1/bin/x64/Rscript.exe' --vanilla <repo>/dev/pin_reference/extract-pin-reference.R --pin=C:/Users/maxth/ledgr-wt/pin-outcomes-7f65733f --fifo=C:/Users/maxth/ledgr-wt/pin-outcomes-7f65733f-fifo-live --refusals=C:/Users/maxth/ledgr-wt/pin-outcomes-7f65733f-refusals --topic=snapshot-validation --out=<temporary directory>
 ```
 
 The extractor verifies both the record digest and the normalized case-file

@@ -1,263 +1,138 @@
-# Private callers, public conditions and typed source-census boundaries
 # contracts.md#contract-verification-store-and-codebase-gates
-#
-# Reference: the declared schema census and literal public condition aliases. Invariant: executable callers
-# and empty census summaries. Negative: altered mode-branch records refuse.
-#
-# Not tested here: connection and format trust (test-persistence-current-format.R, LTB-0263); snapshot integrity
-# (test-snapshot-identity.R, LTB-0254).
+# Independent reference: the current scalar binding names/types and literal
+# radix JSON. Source censuses retired by the plain-suite synthesis Section 8.
 
-ledgr_test_structure_inventory <- local({
-  cached <- NULL
-  function() {
-    if (!is.null(cached)) return(cached)
-    root <- ledgr_test_source_root()
-    scanner <- new.env(parent = globalenv())
-    sys.source(file.path(root, "tools", "codebase-structure.R"), envir = scanner)
-    scan <- scanner$ledgr_structure_scan(root)
-    r_files <- list.files(file.path(root, "R"), pattern = "[.]R$", full.names = TRUE)
-    cached <<- list(root = root, scan = scan, r_files = r_files,
-      bind_rows = scanner$ledgr_census_bind_rows,
-      schemas = scanner$ledgr_census_schemas(), summarize = scanner$ledgr_census_summary)
-    cached
+test_that("store fingerprint membership is exact and serialization uses radix order", {
+  keys <- c("availability_execution_timing_rule", "business_objective_schema", "canonical_json_rule",
+    "corporate_action_policy_schema", "cost_schema", "diagnostic_codec_rule", "experiment_store_schema",
+    "fact_schema", "feature_history_rule", "fold_list_schema", "fold_schema", "history_axis_rule",
+    "history_cutoff_rule", "history_policy_schema", "history_treatment_rule", "identity_rule",
+    "objective_criterion_schema", "pulse_seed_rule", "risk_schema", "saved_sweep_schema", "selection_rule_schema",
+    "sizing_evidence_rule", "snapshot_content_hash_rule", "strategy_state_rule", "sweep_filter_schema",
+    "sweep_retention_schema", "timing_schema", "universe_rule_schema", "valuation_policy_schema",
+    "walk_forward_candidate_schema", "walk_forward_schema")
+  keys <- paste0("ledgr_", keys, "_version")
+  expected_types <- stats::setNames(rep("integer", 31), keys)
+  expected_types[c(10, 11, 21, 30, 31)] <- "character"
+  bindings <- ledgr:::ledgr_store_format_bindings()
+  expect_identical(vapply(bindings, typeof, character(1)), expected_types)
+  expect_true(all(lengths(bindings) == 1L))
+  expect_identical(bindings$ledgr_experiment_store_schema_version, 126L)
+  expect_identical(bindings$ledgr_saved_sweep_schema_version, 6L)
+  expect_identical(bindings$ledgr_sizing_evidence_rule_version, 1L)
+  expect_identical(bindings$ledgr_diagnostic_codec_rule_version, 1L)
+  original <- Sys.getlocale("LC_COLLATE")
+  on.exit(suppressWarnings(Sys.setlocale("LC_COLLATE", original)), add = TRUE)
+  orders <- character()
+  for (locale in c("C", "en_US.UTF-8", "English_United States.utf8")) {
+    active <- suppressWarnings(Sys.setlocale("LC_COLLATE", locale))
+    if (is.na(active) || !nzchar(active)) next
+    orders <- c(orders, paste(sort(c("a", "B")), collapse = ","))
+    expect_identical(ledgr:::ledgr_store_format_json(list(a = 2L, B = "v", A = 1L)), '{"A":1,"B":"v","a":2}')
   }
+  expect_gte(length(unique(orders)), 2L)
 })
 
-testthat::test_that("Private helpers have callers and schema literals keep their declared persistence boundary", {
-  ledgr_test_claim("LCL-0268", block = "LTB-0270",
-    rule = "contract-verification-store-and-codebase-gates", kind = "invariant")
-  inventory <- ledgr_test_structure_inventory()
-  testthat::expect_gt(length(inventory$scan$helpers), 0L)
-  testthat::expect_gt(length(inventory$scan$private_helpers), 0L)
-  testthat::expect_identical(inventory$scan$orphan_helpers, character())
-
-  literal_pattern <- paste0(
-    "schema_version\\s*=\\s*1L\\b|",
-    "snapshot\\$snapshot_schema_version\\),\\s*1L\\b|",
-    "schema_version[^\\n]*%\\|\\|%\\s*1L\\b|",
-    "schema_version\\s*=\\s*ledgr_universe_rule_schema_version\\b"
-  )
-  observed <- unlist(lapply(inventory$r_files, function(path) {
-    lines <- readLines(path, warn = FALSE)
-    hit <- grep(literal_pattern, lines, perl = TRUE)
-    if (length(hit) == 0L) return(character())
-    sprintf("R/%s:%d", basename(path), hit)
-  }), use.names = FALSE)
-  census_path <- testthat::test_path(
-    "fixtures", "schema-version-literal-census.csv"
-  )
-  census <- utils::read.csv(
-    census_path,
-    stringsAsFactors = FALSE,
-    na.strings = character()
-  )
-  testthat::expect_identical(sort(observed), sort(census$source_location),
-    info = "contract-verification-store-and-codebase-gates: every source line enters the literal census")
-  testthat::expect_false(anyDuplicated(census$source_location) > 0L)
-  testthat::expect_setequal(
-    unique(census$classification),
-    c("config_persisted", "memory_only")
-  )
-  testthat::expect_true(all(nzchar(census$enclosing_object)))
-  testthat::expect_true(all(nzchar(census$field)))
-  testthat::expect_true(all(nzchar(census$persistence_path)))
-  testthat::expect_true(all(nzchar(census$disposition)))
-
-  persisted <- census[census$classification == "config_persisted", , drop = FALSE]
-  testthat::expect_identical(nrow(persisted), 1L)
-  testthat::expect_identical(
-    persisted$disposition,
-    "fingerprinted_constant:ledgr_universe_rule_schema_version"
-  )
-  testthat::expect_identical(
-    unname(ledgr:::ledgr_store_format_bindings()[[
-      "ledgr_universe_rule_schema_version"
-    ]]),
-    1L
-  )
+test_that("a split run-store snapshot attachment refuses a damaged snapshot marker and detaches it", {
+  snapshot_path <- tempfile(fileext = ".duckdb")
+  source <- ledgr::ledgr_db_init(snapshot_path)
+  DBI::dbExecute(source, "DELETE FROM ledgr_schema_metadata WHERE key = 'format_fingerprint'")
+  DBI::dbDisconnect(source, shutdown = TRUE)
+  run_path <- tempfile(fileext = ".duckdb")
+  con <- ledgr::ledgr_db_init(run_path)
+  on.exit(DBI::dbDisconnect(con, shutdown = TRUE), add = TRUE)
+  err <- expect_error(ledgr:::ledgr_prepare_snapshot_source_tables(con, snapshot_path, run_path),
+    class = "ledgr_store_rebuild_required")
+  expect_identical(err$cause, "missing_marker")
+  expect_equal(DBI::dbGetQuery(con,
+    "SELECT COUNT(*) AS n FROM duckdb_databases() WHERE database_name = 'ledgr_snapshot_src'")$n, 0)
+  expect_identical(nrow(DBI::dbReadTable(con, "runs")), 0L)
 })
 
-testthat::test_that("public condition classes remain documented", {
-  ledgr_test_claim("LCL-0269", block = "LTB-0271",
-    rule = "contract-verification-store-and-codebase-gates", kind = "reference")
-  inventory <- ledgr_test_structure_inventory()
-  reference <- readLines(
-    file.path(inventory$root, "R", "condition-reference.R"),
-    warn = FALSE
-  )
-  alias_lines <- grep("^#' @aliases ", reference, value = TRUE)
-  aliases <- unique(unlist(strsplit(
-    sub("^#' @aliases ", "", alias_lines),
-    "[[:space:]]+"
-  )))
-  descriptions <- unique(gsub(
-    "`", "",
-    unlist(regmatches(
-      reference,
-      gregexpr("`ledgr_[A-Za-z0-9_]+`", reference, perl = TRUE)
-    ))
-  ))
-  public <- inventory$scan$condition_classes[
-    !grepl("^ledgr_internal_", inventory$scan$condition_classes)
-  ]
-  testthat::expect_gt(length(public), 0L)
-  testthat::expect_true("ledgr_strategy_error" %in% public)
-  testthat::expect_setequal(setdiff(public, aliases), character())
-  testthat::expect_setequal(setdiff(public, descriptions), character())
+test_that("public persistent readers, runners and metadata writers all refuse a damaged store marker", {
+  snapshot <- availability_snapshot(list(AAA = rep(10, 3)),
+    venue_id = "V", knowledge_time = NULL)
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$flat(),
+    opening = ledgr::ledgr_opening(cash = 100), cost_model = ledgr::ledgr_cost_zero())
+  bt <- ledgr::ledgr_run(exp, run_id = "guarded")
+  on.exit(close(bt), add = TRUE)
+  con <- disposable_connection(snapshot$db_path)
+  held <- ledgr:::ledgr_store_hold(snapshot$db_path)
+  on.exit(held(), add = TRUE)
+  fingerprint <- DBI::dbGetQuery(con,
+    "SELECT value FROM ledgr_schema_metadata WHERE key = 'format_fingerprint'")$value
+  on.exit(DBI::dbExecute(con,
+    "INSERT INTO ledgr_schema_metadata VALUES ('format_fingerprint', ?, CURRENT_TIMESTAMP)", params = list(fingerprint)),
+    add = TRUE, after = FALSE)
+  DBI::dbExecute(con, "DELETE FROM ledgr_schema_metadata WHERE key = 'format_fingerprint'")
+  expect_error(ledgr::ledgr_run_list(snapshot), class = "ledgr_store_rebuild_required")
+  expect_error(ledgr::ledgr_run_info(snapshot, "guarded"), class = "ledgr_store_rebuild_required")
+  expect_error(ledgr::ledgr_run_open(snapshot, "guarded"), class = "ledgr_store_rebuild_required")
+  expect_error(ledgr::ledgr_results(bt, "equity"), class = "ledgr_store_rebuild_required")
+  expect_error(ledgr::ledgr_run_label(snapshot, "guarded", "changed"), class = "ledgr_store_rebuild_required")
+  expect_error(ledgr::ledgr_snapshot_open(snapshot$db_path), class = "ledgr_store_rebuild_required")
+  expect_error(ledgr::ledgr_run(exp, run_id = "guarded"), class = "ledgr_store_rebuild_required")
+  expect_error(ledgr::ledgr_snapshot_info(snapshot), class = "ledgr_store_rebuild_required")
+  expect_error(ledgr::ledgr_valuation_summary(bt), class = "ledgr_store_rebuild_required")
+  expect_error(ledgr::ledgr_corporate_action_summary(bt), class = "ledgr_store_rebuild_required")
+  expect_error(ledgr::ledgr_state_reconstruct("guarded", con), class = "ledgr_store_rebuild_required")
+  expect_error(ledgr::ledgr_run_tag(snapshot, "guarded", "changed"), class = "ledgr_store_rebuild_required")
+  expect_error(ledgr::ledgr_run_archive(snapshot, "guarded"), class = "ledgr_store_rebuild_required")
+  expect_error(ledgr::ledgr_sweep(exp, data.frame(x = 1)), class = "ledgr_store_rebuild_required")
+  expect_identical(DBI::dbGetQuery(con, "SELECT label FROM runs")$label, NA_character_)
 })
 
-testthat::test_that("an empty census family remains a valid table", {
-  ledgr_test_claim("LCL-0270", block = "LTB-0272",
-    rule = "contract-verification-store-and-codebase-gates", kind = "reference")
-  inventory <- ledgr_test_structure_inventory()
-  empty <- lapply(inventory$schemas, function(schema) {
-    inventory$bind_rows(list(), schema)
-  })
-  summary <- inventory$summarize(empty)
-
-  testthat::expect_true(all(vapply(empty, inherits, logical(1), "data.frame")))
-  testthat::expect_true(all(vapply(empty, nrow, integer(1)) == 0L))
-  testthat::expect_identical(summary$rows, rep(0L, 6L))
-  testthat::expect_identical(summary$findings, rep(0L, 6L))
-
-  checker <- readLines(
-    file.path(inventory$root, "tools", "check-codebase-contracts.R"),
-    warn = FALSE
-  )
-  testthat::expect_match(
-    paste(checker, collapse = "\n"),
-    "version_rows <- ledgr_census_bind_rows\\(",
-    perl = TRUE
-  )
-  testthat::expect_match(
-    paste(checker, collapse = "\n"),
-    "summary <- ledgr_census_summary\\(list\\(",
-    perl = TRUE
-  )
+test_that("missing and stale staged identities refuse before candidate evaluation", {
+  ledgr:::ledgr_history_worker_clear()
+  on.exit(ledgr:::ledgr_history_worker_clear(), add = TRUE)
+  reached <- FALSE
+  testthat::with_mocked_bindings({
+    expect_error(ledgr:::ledgr_sweep_worker_eval_candidate_task(list(staged_invariant_identity = "absent")),
+      class = "ledgr_staged_history_mismatch")
+    expect_error(ledgr:::ledgr_history_worker_take("stale"), class = "ledgr_staged_history_mismatch")
+  }, ledgr_sweep_eval_candidate_task = function(...) {
+    reached <<- TRUE
+    stop("candidate reached")
+  }, .package = "ledgr")
+  expect_false(reached)
 })
 
-testthat::test_that("execution-mode branches match the committed census record", {
-  ledgr_test_claim("LCL-1600", block = "LTB-0331",
-    rule = "contract-verification-store-and-codebase-gates", kind = "reference")
-  root <- ledgr_test_source_root()
-  scanner <- new.env(parent = globalenv())
-  sys.source(file.path(root, "tools", "codebase-structure.R"), envir = scanner)
-  sites <- scanner$ledgr_mode_branch_scan(root)
-  testthat::expect_gt(sum(sites$kind == "branch"), 0L)
-  testthat::expect_gt(sum(sites$kind == "flow"), 0L)
-  testthat::expect_true(all(
-    c("R/backtest-runner.R", "R/sweep.R", "R/walk-forward.R") %in% sites$file
-  ))
-  fold_files <- file.path("R", list.files(file.path(root, "R"), "^fold-.*[.]R$"))
-  testthat::expect_true(all(c("R/fold-engine.R", "R/fold-loop.R", "R/fold-plan.R") %in% fold_files))
-  testthat::expect_length(intersect(fold_files, sites$file), 0L)
-
-  if (ledgr_test_checkout_context(root)) {
-    record <- utils::read.csv(
-      file.path(
-        root, "dev", "bench", "v0_2_2_pre_cran_removal", "census",
-        "mode_branches.csv"
-      ),
-      colClasses = "character",
-      na.strings = character(),
-      encoding = "UTF-8"
-    )
-    record$occurrence <- as.integer(record$occurrence)
-    testthat::expect_true(scanner$ledgr_mode_branch_check(sites, record))
-  } else {
-    testthat::expect_false(dir.exists(file.path(root, "dev")))
-  }
-
-  # A synthetic source tree: each switch form is found, a matching record
-  # passes, and one added branch or one removed site fails the check.
-  probe <- withr::local_tempdir("ledgr-mode-branch-")
-  dir.create(file.path(probe, "R"))
-  probe_file <- file.path(probe, "R", "probe.R")
-  base_source <- c(
-    "probe_runner <- function(exp, services, history_substrate = NULL) {",
-    "  use_dense <- !isTRUE(exp$availability$active)",
-    "  if (use_dense) return(1)",
-    "  if (services$availability_active && is.null(history_substrate)) 2",
-    "  run(dispositions_active = ledgr_availability_config_active(exp))",
-    "}"
-  )
-  writeLines(base_source, probe_file)
-  recorded <- scanner$ledgr_mode_branch_scan(probe)
-  testthat::expect_identical(
-    recorded[, c("kind", "switch", "context")],
-    data.frame(
-      kind = c("branch", "branch", "flow", "flow", "flow"),
-      switch = c(
-        "$availability_active+is.null(history_substrate)", "alias:use_dense",
-        "alias:use_dense", "availability$active",
-        "ledgr_availability_config_active()"
-      ),
-      context = c(
-        "if: services$availability_active && is.null(history_substrate)",
-        "if: use_dense", "assign_target", "assign:use_dense",
-        "arg:run:dispositions_active"
-      ),
-      stringsAsFactors = FALSE
-    )
-  )
-  testthat::expect_true(scanner$ledgr_mode_branch_check(recorded, recorded))
-
-  # A result reader may branch on the prepared execution-clock kind without
-  # retaining any old execution mode. The prefilter must still walk it.
-  clock_probe <- c(
-    "probe_result <- function(cfg, history_substrate) {",
-    "  clock_kind <- ledgr_execution_clock_kind_from_config(cfg)",
-    "  if (identical(clock_kind, 'declared_sessions')) 1 else 2",
-    "  local_kind <- history_substrate$clock_kind",
-    "  if (identical(local_kind, 'bar_native')) 3 else 4",
-    "}"
-  )
-  writeLines(clock_probe, probe_file)
-  clock_sites <- scanner$ledgr_mode_branch_scan(probe)
-  testthat::expect_true(nrow(clock_sites) > 0L)
-  testthat::expect_true(all(clock_sites$owner == "probe_result"))
-  testthat::expect_true(any(clock_sites$kind == "branch"))
-  testthat::expect_true("clock_kind" %in% clock_sites$switch)
-  testthat::expect_true("$clock_kind" %in% clock_sites$switch)
-  testthat::expect_true("alias:local_kind" %in% clock_sites$switch)
-
-  writeLines(base_source, probe_file)
-
-  writeLines(
-    c(base_source[1:5], "  if (!availability_active) 3", base_source[[6L]]),
-    probe_file
-  )
-  added <- scanner$ledgr_mode_branch_scan(probe)
-  testthat::expect_error(
-    scanner$ledgr_mode_branch_check(added, recorded),
-    "LEDGR_MODE_BRANCH_CENSUS_FAILED unrecorded=1 stale=0",
-    fixed = TRUE
-  )
-  difference <- scanner$ledgr_mode_branch_compare(added, recorded)
-  testthat::expect_identical(
-    unlist(difference$unrecorded[1L, c("owner", "kind", "switch", "context")]),
-    c(
-      owner = "probe_runner", kind = "branch", switch = "availability_active",
-      context = "if: !availability_active"
-    )
-  )
-  writeLines(base_source[-4L], probe_file)
-  testthat::expect_error(
-    scanner$ledgr_mode_branch_check(scanner$ledgr_mode_branch_scan(probe), recorded),
-    "LEDGR_MODE_BRANCH_CENSUS_FAILED unrecorded=0 stale=1",
-    fixed = TRUE
-  )
-
-  # Check mode compares before it writes any record.
-  checker <- paste(readLines(
-    file.path(root, "tools", "check-codebase-contracts.R"),
-    warn = FALSE
-  ), collapse = "\n")
-  check_at <- regexpr(
-    "ledgr_mode_branch_check(mode_branch_sites, mode_branch_record)",
-    checker, fixed = TRUE
-  )
-  write_at <- regexpr("dir.create(output, recursive = TRUE", checker, fixed = TRUE)
-  testthat::expect_gt(check_at, 0L)
-  testthat::expect_lt(check_at, write_at)
+test_that("staged history rejects changed snapshot, policy, axis, owner and version evidence", {
+  axis <- ledgr::ledgr_utc(c("2020-01-01T16:00:00Z", "2020-01-02T16:00:00Z", "2020-01-03T16:00:00Z"))
+  planes <- list(open = matrix(c(10, 11, 12), 1), high = matrix(c(10, 11, 12), 1),
+    low = matrix(c(10, 11, 12), 1), close = matrix(c(10, 11, 12), 1), volume = matrix(rep(1000, 3), 1),
+    observed = matrix(rep(TRUE, 3), 1))
+  bars <- structure(list(planes = planes, duplicate = FALSE, fetched = 3L), class = "ledgr_bars")
+  availability <- list(families = data.frame(family = "sessions"), sessions = data.frame(
+    venue_id = "V", session_date = as.Date(axis), status = "open", session_open = axis - 6 * 3600,
+    session_close = axis, knowledge_time = axis - 86400))
+  config <- list(universe = list(instrument_ids = "AAA"), availability = list(universe_rule = NULL,
+    valuation_policy = unclass(ledgr::ledgr_valuation_stale(1))), history_policy = ledgr::ledgr_history_policy())
+  substrate <- ledgr:::ledgr_history_substrate(bars = bars, instrument_ids = "AAA", axis = axis,
+    availability_data = availability, availability_config = config, snapshot_hash = "staged-snapshot")
+  substrate$feature_projection <- list(feature_engine_version = "test", feature_values = list())
+  identity <- ledgr:::ledgr_history_stage_identity(substrate, "owner")
+  invariant <- list(history_substrate = substrate, pulses_posix = axis, availability_config = config,
+    snapshot_hash = "staged-snapshot", staged_owner_id = "owner", staged_invariant_identity = identity)
+  ledgr:::ledgr_history_worker_clear()
+  on.exit(ledgr:::ledgr_history_worker_clear(), add = TRUE)
+  ledgr:::ledgr_history_worker_stage(invariant, identity)
+  expect_identical(ledgr:::ledgr_history_worker_take(identity)$history_substrate$snapshot_hash, "staged-snapshot")
+  expect_error(ledgr:::ledgr_history_worker_take(paste0(identity, "stale")), class = "ledgr_staged_history_mismatch")
+  changed <- invariant
+  changed$history_substrate$snapshot_hash <- "edited"
+  expect_error(ledgr:::ledgr_history_worker_stage(changed, identity), class = "ledgr_staged_history_mismatch")
+  changed <- invariant
+  changed$history_substrate$policy_identity <- "edited"
+  expect_error(ledgr:::ledgr_history_worker_stage(changed, identity), class = "ledgr_staged_history_mismatch")
+  changed <- invariant
+  changed$history_substrate$axis[[1L]] <- axis[[1L]] + 1
+  expect_error(ledgr:::ledgr_history_worker_stage(changed, identity), class = "ledgr_staged_history_mismatch")
+  changed <- invariant
+  changed$staged_owner_id <- "other-owner"
+  expect_error(ledgr:::ledgr_history_worker_stage(changed, identity), class = "ledgr_staged_history_mismatch")
+  changed <- invariant
+  changed$history_substrate$substrate_version <- substrate$substrate_version + 1L
+  expect_error(ledgr:::ledgr_history_worker_stage(changed, identity), class = "ledgr_staged_history_mismatch")
 })

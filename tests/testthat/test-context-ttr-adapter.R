@@ -1,329 +1,271 @@
-# TTR adapter (contracts.md#contract-context-ttr-adapter): ledgr_ind_ttr()
-# IDs and stored params, actionable constructor refusals, warmup inference for
-# every listed rule, input mappings, parity with direct TTR output for every
-# rule and documented output (MACD histogram by its derivation), aligned
-# warmup NA on short samples, and multi-output bundles as ordinary
-# indicators.
+# The TTR adapter: ledgr_ind_ttr() IDs and stored params, constructor
+# refusals, the warm-up rule of every listed function, input mappings as
+# required fields, parity with direct TTR output for every rule and
+# documented output, aligned warm-up NA on short samples, output bundles and
+# the feature-ID discovery helper. TTR is optional: every test skips without
+# it.
+# contracts.md#contract-context-ttr-adapter
 #
-# Reference: direct TTR output after normalisation (NaN to NA, warmup rows
-# masked), the rules table and literal IDs.
-# Negative: unsupported functions, inputs, outputs and missing arguments
-# refuse with the class chain and message the pin recorded
-# (fixtures/features/refusals.csv), each naming the fix.
-#
-# Not tested here: catalogue declarations and hostile-fixture certification
-# (test-context-indicator-computation.R), segment computation of TTR rows
-# (test-context-strict-features.R), TTR bundles in feature maps
-# (test-strategy-feature-maps.R) and the TTR version in rule-4 identity
-# (test-context-indicator-computation.R).
+# Independent references: TTR's own functions called directly (NaN read as
+# NA, rows before the warm-up width masked, MACD's histogram as macd minus
+# signal), the documented widths, and the pin's recorded refusals
+# (fixtures/features/refusals.csv; PROVENANCE.md there).
 
-ttr_cases <- function() {
-  list(
-    list(fn = "RSI", input = "close", output = NULL, args = list(n = 14), requires_bars = 15L, id = "ttr_rsi_14"),
-    list(fn = "SMA", input = "close", output = NULL, args = list(n = 20), requires_bars = 20L, id = "ttr_sma_20"),
-    list(fn = "EMA", input = "close", output = NULL, args = list(n = 20), requires_bars = 20L, id = "ttr_ema_20"),
-    list(fn = "ATR", input = "hlc", output = "atr", args = list(n = 20), requires_bars = 21L, id = "ttr_atr_20_atr"),
-    list(fn = "MACD", input = "close", output = "macd", args = list(nFast = 12, nSlow = 26, nSig = 9), requires_bars = 34L,
-         id = "ttr_macd_12_26_9_macd"),
-    list(fn = "WMA", input = "close", output = NULL, args = list(n = 10), requires_bars = 10L, id = "ttr_wma_10"),
-    list(fn = "ROC", input = "close", output = NULL, args = list(n = 10), requires_bars = 11L, id = "ttr_roc_10"),
-    list(fn = "momentum", input = "close", output = NULL, args = list(n = 10), requires_bars = 11L, id = "ttr_momentum_10"),
-    list(fn = "CCI", input = "hlc", output = NULL, args = list(n = 20), requires_bars = 20L, id = "ttr_cci_20"),
-    list(fn = "BBands", input = "close", output = "up", args = list(n = 20), requires_bars = 20L, id = "ttr_bbands_20_up"),
-    list(fn = "aroon", input = "hl", output = "oscillator", args = list(n = 20), requires_bars = 21L, first_callable = 20L,
-         id = "ttr_aroon_20_oscillator"),
-    list(fn = "DonchianChannel", input = "hl", output = "mid", args = list(n = 20), requires_bars = 20L,
-         id = "ttr_donchianchannel_20_mid"),
-    list(fn = "MFI", input = "hlcv", output = NULL, args = list(n = 14), requires_bars = 15L, id = "ttr_mfi_14"),
-    list(fn = "CMF", input = "hlcv", output = NULL, args = list(n = 20), requires_bars = 20L, id = "ttr_cmf_20"),
-    list(fn = "runMean", input = "close", output = NULL, args = list(n = 20), requires_bars = 20L, id = "ttr_runmean_20"),
-    list(fn = "runSD", input = "close", output = NULL, args = list(n = 20), requires_bars = 20L, id = "ttr_runsd_20"),
-    list(fn = "runVar", input = "close", output = NULL, args = list(n = 20), requires_bars = 20L, id = "ttr_runvar_20"),
-    list(fn = "runMAD", input = "close", output = NULL, args = list(n = 20), requires_bars = 20L, id = "ttr_runmad_20")
-  )
-}
-
-# Every rule, plus every further documented output of the multi-output rules.
-ttr_parity_cases <- function() {
-  c(ttr_cases(), list(
-    list(fn = "ATR", input = "hlc", output = "tr", args = list(n = 20), requires_bars = 21L, id = "ttr_atr_20_tr"),
-    list(fn = "ATR", input = "hlc", output = "trueHigh", args = list(n = 20), requires_bars = 21L, id = "ttr_atr_20_truehigh"),
-    list(fn = "ATR", input = "hlc", output = "trueLow", args = list(n = 20), requires_bars = 21L, id = "ttr_atr_20_truelow"),
-    list(fn = "MACD", input = "close", output = "signal", args = list(nFast = 12, nSlow = 26, nSig = 9), requires_bars = 34L,
-         id = "ttr_macd_12_26_9_signal"),
-    list(fn = "MACD", input = "close", output = "histogram", args = list(nFast = 12, nSlow = 26, nSig = 9),
-         requires_bars = 34L, id = "ttr_macd_12_26_9_histogram"),
-    list(fn = "BBands", input = "close", output = "dn", args = list(n = 20), requires_bars = 20L, id = "ttr_bbands_20_dn"),
-    list(fn = "BBands", input = "close", output = "mavg", args = list(n = 20), requires_bars = 20L, id = "ttr_bbands_20_mavg"),
-    list(fn = "BBands", input = "close", output = "pctB", args = list(n = 20), requires_bars = 20L, id = "ttr_bbands_20_pctb"),
-    list(fn = "aroon", input = "hl", output = "aroonUp", args = list(n = 20), requires_bars = 21L, first_callable = 20L,
-         id = "ttr_aroon_20_aroonup"),
-    list(fn = "aroon", input = "hl", output = "aroonDn", args = list(n = 20), requires_bars = 21L, first_callable = 20L,
-         id = "ttr_aroon_20_aroondn"),
-    list(fn = "DonchianChannel", input = "hl", output = "high", args = list(n = 20), requires_bars = 20L,
-         id = "ttr_donchianchannel_20_high"),
-    list(fn = "DonchianChannel", input = "hl", output = "low", args = list(n = 20), requires_bars = 20L,
-         id = "ttr_donchianchannel_20_low")
-  ))
-}
-
-# MACD's three outputs with percent TRUE and FALSE.
-ttr_macd_warmup_cases <- function() {
-  unlist(lapply(c("macd", "signal", "histogram"), function(output) {
-    lapply(c(TRUE, FALSE), function(percent) {
-      args <- list(nFast = 12, nSlow = 26, nSig = 9, percent = percent)
-      list(fn = "MACD", input = "close", output = output, percent = percent, args = args, requires_bars = 34L,
-           id = ledgr:::ledgr_ttr_default_id("MACD", c("nFast", "nSlow", "nSig"), args, output))
-    })
-  }), recursive = FALSE)
-}
-
+# 80 daily bars of one instrument with an uneven path, at four decimals so
+# the sealed snapshot holds exactly these values.
 ttr_bars <- function(n = 80L) {
   x <- seq_len(n)
-  data.frame(ts_utc = as.POSIXct("2020-01-01", tz = "UTC") + 86400 * (x - 1L), instrument_id = "AAA", open = 100 + x,
-             high = 101 + x, low = 99 + x, close = 100 + x, volume = 1000 + x)
+  close <- round(100 + 10 * sin(x / 5) + x / 10, 4)
+  data.frame(ts_utc = as.POSIXct("2020-01-01", tz = "UTC") + 86400 * (x - 1), instrument_id = "AAA",
+             open = round(close - 0.5 * cos(x), 4), high = round(close + 1 + abs(cos(x)), 4),
+             low = round(close - 1 - abs(sin(x)), 4), close = close, volume = round(1000 + 100 * cos(x / 3), 4),
+             stringsAsFactors = FALSE)
 }
 
-ttr_case_label <- function(case) {
-  sprintf("%s input=%s output=%s args=%s TTR=%s", case$fn, case$input, if (is.null(case$output)) "<vector>" else case$output,
-          paste(sprintf("%s=%s", names(case$args), unlist(case$args, use.names = FALSE)), collapse = ","),
-          as.character(utils::packageVersion("TTR")))
+# One case per listed rule and documented output: function, input, output,
+# arguments and the catalogue width.
+ttr_cases <- function() {
+  case <- function(fn, input, output, args, width) list(fn = fn, input = input, output = output, args = args, width = width)
+  c(list(case("RSI", "close", NULL, list(n = 14), 15L), case("SMA", "close", NULL, list(n = 20), 20L),
+         case("EMA", "close", NULL, list(n = 20), 20L), case("WMA", "close", NULL, list(n = 10), 10L),
+         case("ROC", "close", NULL, list(n = 10), 11L), case("momentum", "close", NULL, list(n = 10), 11L),
+         case("CCI", "hlc", NULL, list(n = 20), 20L), case("MFI", "hlcv", NULL, list(n = 14), 15L),
+         case("CMF", "hlcv", NULL, list(n = 20), 20L), case("runMean", "close", NULL, list(n = 20), 20L),
+         case("runSD", "close", NULL, list(n = 20), 20L), case("runVar", "close", NULL, list(n = 20), 20L),
+         case("runMAD", "close", NULL, list(n = 20), 20L)),
+    lapply(c("tr", "atr", "trueHigh", "trueLow"), function(o) case("ATR", "hlc", o, list(n = 20), 21L)),
+    lapply(c("macd", "signal", "histogram"), function(o) case("MACD", "close", o, list(nFast = 12, nSlow = 26, nSig = 9), 34L)),
+    list(case("MACD", "close", "macd", list(nFast = 12, nSlow = 26, nSig = 9, percent = FALSE), 34L)),
+    lapply(c("dn", "mavg", "up", "pctB"), function(o) case("BBands", "close", o, list(n = 20), 20L)),
+    # aroon depends on n + 1 rows although TTR answers at row n.
+    lapply(c("aroonUp", "aroonDn", "oscillator"), function(o) case("aroon", "hl", o, list(n = 20), 21L)),
+    lapply(c("high", "mid", "low"), function(o) case("DonchianChannel", "hl", o, list(n = 20), 20L)),
+    # The registered algorithm variants (maType and wilder).
+    list(case("RSI", "close", NULL, list(n = 14, maType = "SMA"), 15L),
+         case("EMA", "close", NULL, list(n = 20, wilder = TRUE), 20L),
+         case("EMA", "close", NULL, list(n = 3, wilder = TRUE), 3L),
+         case("CCI", "hlc", NULL, list(n = 20, maType = "EMA"), 20L)),
+    lapply(c("tr", "atr", "trueHigh", "trueLow"), function(o) case("ATR", "hlc", o, list(n = 20, maType = "SMA"), 21L)),
+    lapply(c("macd", "signal", "histogram"), function(o) {
+      case("MACD", "close", o, list(nFast = 12, nSlow = 26, nSig = 9, maType = "SMA"), 34L)
+    }),
+    lapply(c("dn", "mavg", "up", "pctB"), function(o) case("BBands", "close", o, list(n = 20, maType = "EMA"), 20L)))
 }
 
-ttr_indicator <- function(case) do.call(ledgr_ind_ttr, c(list(case$fn, input = case$input, output = case$output), case$args))
-
-ttr_raw_result <- function(bars, case) {
-  x <- ledgr:::ledgr_ttr_build_input(bars, case$input)
-  ttr_fn <- getExportedValue("TTR", case$fn)
-  if (identical(case$input, "hlcv") && case$fn %in% c("MFI", "CMF")) {
-    do.call(ttr_fn, c(list(x[, c("High", "Low", "Close"), drop = FALSE], x[, "Volume"]), case$args))
-  } else {
-    do.call(ttr_fn, c(list(x), case$args))
+# TTR's own output for a case, with NaN as NA and rows before the width masked.
+ttr_direct <- function(case, bars) {
+  hl <- cbind(High = bars$high, Low = bars$low)
+  hlc <- cbind(hl, Close = bars$close)
+  fn <- getExportedValue("TTR", case$fn)
+  out <- switch(case$input,
+    close = do.call(fn, c(list(bars$close), case$args)),
+    hl = do.call(fn, c(list(hl), case$args)),
+    hlc = do.call(fn, c(list(hlc), case$args)),
+    hlcv = do.call(fn, c(list(hlc, bars$volume), case$args)))
+  if (identical(case$output, "histogram")) {
+    out <- out[, "macd"] - out[, "signal"]
+  } else if (!is.null(case$output)) {
+    out <- out[, case$output]
   }
+  out <- as.numeric(out)
+  out[is.nan(out)] <- NA_real_
+  out[seq_len(case$width - 1L)] <- NA_real_
+  out
 }
 
-# The case's output column of a direct TTR result; MACD histogram is its
-# documented derivation, macd minus signal.
-ttr_select_direct <- function(result, case) {
-  if (is.null(dim(result))) {
-    if (!is.null(case$output)) stop(sprintf("TTR::%s returned a vector for output %s.", case$fn, case$output))
-    return(as.numeric(result))
-  }
-  cols <- colnames(result)
-  if (is.null(cols) || any(!nzchar(cols))) cols <- as.character(seq_len(ncol(result)))
-  if (identical(case$fn, "MACD") && identical(case$output, "histogram")) {
-    return(as.numeric(result[, "macd"] - result[, "signal"]))
-  }
-  output <- case$output
-  if (is.null(output)) {
-    if (ncol(result) != 1L) stop(sprintf("TTR::%s returned multiple columns without an output.", case$fn))
-    output <- cols[[1L]]
-  }
-  if (!output %in% cols) {
-    stop(sprintf("Missing output %s from TTR::%s. Available: %s", output, case$fn, paste(cols, collapse = ", ")))
-  }
-  as.numeric(result[, output])
+ttr_indicator <- function(case) {
+  do.call(ledgr::ledgr_ind_ttr, c(list(case$fn, input = case$input, output = case$output), case$args))
 }
 
-ttr_direct_values <- function(bars, case) {
-  values <- ttr_select_direct(ttr_raw_result(bars, case), case)
-  values[is.nan(values)] <- NA_real_
-  unname(values)
+# The strategy-visible series of each case's indicator on `bars`: a snapshot
+# of the bars, an experiment declaring every indicator, and each feature's
+# whole history at the last bar. Named by indicator ID.
+ttr_feature_series <- function(bars, cases) {
+  snapshot <- ledgr::ledgr_snapshot_from_df(bars, db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  indicators <- lapply(cases, ttr_indicator)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$flat(), features = indicators,
+                                 opening = ledgr::ledgr_opening(cash = 100), cost_model = ledgr::ledgr_cost_zero())
+  ctx <- ledgr::ledgr_pulse_snapshot(exp, ts_utc = format(max(bars$ts_utc), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"))
+  ids <- vapply(indicators, `[[`, character(1), "id")
+  stats::setNames(lapply(ids, function(id) {
+    ledgr::ledgr_history_frame(ctx, feature = id, lookback = Inf, min_observations = 0)$AAA
+  }), ids)
 }
 
-# Direct TTR output with rows before requires_bars masked as warmup NA.
-ttr_expected_values <- function(bars, case) {
-  values <- ttr_direct_values(bars, case)
-  if (case$requires_bars > 1L && length(values) > 0L) values[seq_len(min(case$requires_bars - 1L, length(values)))] <- NA_real_
-  values
-}
-
-# The first sample length at which direct TTR returns a finite last value.
-ttr_first_callable <- function(case, max_n = 80L) {
-  for (n in seq_len(max_n)) {
-    value <- tryCatch(utils::tail(ttr_direct_values(ttr_bars(n), case), 1L), error = function(e) NA_real_)
-    if (is.numeric(value) && length(value) == 1L && !is.na(value) && is.finite(value)) return(n)
-  }
-  NA_integer_
-}
-
-# Needs the optional TTR package; review profile as the disposition decided.
-# ledgr-test-profile: review
-testthat::test_that("ledgr_ind_ttr builds IDs from the rule's ID arguments, then the other scalar arguments, and stores its params", {
-  ledgr_test_claim("LCL-1730", block = "LTB-1730", rule = "contract-context-ttr-adapter", kind = "reference")
-  testthat::skip_if_not_installed("TTR")
-  rsi <- ledgr_ind_ttr("RSI", input = "close", n = 14)
-  atr <- ledgr_ind_ttr("ATR", input = "hlc", output = "atr", n = 20)
-  macd <- ledgr_ind_ttr("MACD", input = "close", output = "macd", nFast = 12, nSlow = 26, nSig = 9)
-  for (ind in list(rsi, atr, macd)) testthat::expect_s3_class(ind, "ledgr_indicator")
-  testthat::expect_identical(rsi$id, "ttr_rsi_14")
-  testthat::expect_identical(atr$id, "ttr_atr_20_atr")
-  testthat::expect_identical(macd$id, "ttr_macd_12_26_9_macd")
-  testthat::expect_identical(rsi$params$args, list(n = 14))
-  testthat::expect_identical(atr$params$input, "hlc")
-  testthat::expect_true(nzchar(atr$params$ttr_version))
-  testthat::expect_identical(ledgr_ind_ttr("WMA", input = "close", n = 10)$id, "ttr_wma_10")
-  testthat::expect_identical(ledgr_ind_ttr("BBands", input = "close", output = "up", n = 20)$id, "ttr_bbands_20_up")
-  testthat::expect_identical(ledgr_ind_ttr("BBands", input = "close", output = "up", n = 20, sd = 3)$id, "ttr_bbands_20_3_up")
-  # An explicit width is kept as given.
-  explicit <- ledgr_ind_ttr("WMA", input = "close", n = 10, requires_bars = 10)
-  testthat::expect_s3_class(explicit, "ledgr_indicator")
-  testthat::expect_identical(explicit$id, "ttr_wma_10")
-  testthat::expect_identical(explicit$requires_bars, 10L)
+test_that("ledgr_ind_ttr builds IDs from the rule's ID arguments, then other scalar arguments, and stores its params", {
+  skip_if_not_installed("TTR")
+  rsi <- ledgr::ledgr_ind_ttr("RSI", input = "close", n = 14)
+  expect_identical(rsi$id, "ttr_rsi_14")
+  expect_identical(rsi$params$ttr_fn, "RSI")
+  expect_identical(rsi$params$input, "close")
+  expect_identical(rsi$params$args, list(n = 14))
+  expect_identical(rsi$params$ttr_version, as.character(utils::packageVersion("TTR")))
+  expect_identical(rsi$source, "TTR")
+  expect_identical(ledgr::ledgr_ind_ttr("ATR", input = "hlc", output = "atr", n = 20)$id, "ttr_atr_20_atr")
+  expect_identical(ledgr::ledgr_ind_ttr("MACD", input = "close", output = "macd", nFast = 12, nSlow = 26, nSig = 9)$id,
+                   "ttr_macd_12_26_9_macd")
+  expect_identical(ledgr::ledgr_ind_ttr("BBands", input = "close", output = "up", n = 20)$id, "ttr_bbands_20_up")
+  expect_identical(ledgr::ledgr_ind_ttr("BBands", input = "close", output = "up", n = 20, sd = 3)$id, "ttr_bbands_20_3_up")
+  expect_identical(ledgr::ledgr_ind_ttr("SMA", input = "close", n = 5, id = "fast")$id, "fast")
 })
 
-# Needs the optional TTR package; review profile as the disposition decided.
-# ledgr-test-profile: review
-testthat::test_that("the TTR constructor refuses missing widths, unlisted functions, unsupported inputs and unknown outputs, naming the fix", {
-  ledgr_test_claim("LCL-1731", block = "LTB-1731", rule = "contract-context-ttr-adapter", kind = "negative")
-  testthat::skip_if_not_installed("TTR")
-  # Class chains and messages recorded on the pin (fixtures/features/refusals.csv).
-  ledgr_test_expect_refusal("features", "ttr_rsi_without_n", ledgr_ind_ttr("RSI", input = "close"))
-  ledgr_test_expect_refusal("features", "ttr_bbands_without_n", ledgr_ind_ttr("BBands", input = "close", output = "up"))
-  ledgr_test_expect_refusal("features", "ttr_unlisted_dema", ledgr_ind_ttr("DEMA", input = "close", n = 10))
-  ledgr_test_expect_refusal("features", "ttr_rsi_hlc", ledgr_ind_ttr("RSI", input = "hlc", n = 14))
-  ledgr_test_expect_refusal("features", "ttr_aroon_hlc", ledgr_ind_ttr("aroon", input = "hlc", output = "oscillator", n = 20))
-  ledgr_test_expect_refusal("features", "ttr_atr_without_output", ledgr_ind_ttr("ATR", input = "hlc", n = 20))
-  ledgr_test_expect_refusal("features", "ttr_atr_unknown_output", ledgr_ind_ttr("ATR", input = "hlc", output = "missing", n = 20))
+test_that("the TTR constructor refuses missing widths, unlisted functions, unsupported inputs and unknown outputs as recorded", {
+  skip_if_not_installed("TTR")
+  cases <- list(
+    ttr_rsi_without_n = function() ledgr::ledgr_ind_ttr("RSI", input = "close"),
+    ttr_bbands_without_n = function() ledgr::ledgr_ind_ttr("BBands", input = "close", output = "up"),
+    ttr_unlisted_dema = function() ledgr::ledgr_ind_ttr("DEMA", input = "close", n = 10),
+    ttr_rsi_hlc = function() ledgr::ledgr_ind_ttr("RSI", input = "hlc", n = 14),
+    ttr_aroon_hlc = function() ledgr::ledgr_ind_ttr("aroon", input = "hlc", output = "oscillator", n = 20),
+    ttr_atr_without_output = function() ledgr::ledgr_ind_ttr("ATR", input = "hlc", n = 20),
+    ttr_atr_unknown_output = function() ledgr::ledgr_ind_ttr("ATR", input = "hlc", output = "missing", n = 20))
+  for (id in names(cases)) expect_identical(refusal_of(cases[[id]]()), refusal_record("features", id), label = id)
 })
 
-testthat::test_that("warmup inference gives every listed rule its catalogue width, and the rules table has its documented columns", {
-  ledgr_test_claim("LCL-1732", block = "LTB-1732", rule = "contract-context-ttr-adapter", kind = "reference")
-  rules <- ledgr_ind_ttr_warmup_rules()
-  testthat::expect_s3_class(rules, "tbl_df")
-  testthat::expect_true(all(c("ttr_fn", "input", "formula", "required_args", "id_args") %in% names(rules)))
-  testthat::expect_true(is.list(rules$required_args))
-  testthat::expect_true(is.list(rules$id_args))
-  testthat::expect_setequal(rules$ttr_fn, unique(vapply(ttr_cases(), `[[`, character(1), "fn")))
-  for (case in ttr_cases()) {
-    testthat::expect_identical(ledgr:::ledgr_ttr_infer_requires_bars(case$fn, case$args, output = case$output),
-                               case$requires_bars, info = case$id)
-  }
-  macd_args <- list(nFast = 12, nSlow = 26, nSig = 9)
-  for (output in c("macd", "signal", "histogram")) {
-    testthat::expect_identical(ledgr:::ledgr_ttr_infer_requires_bars("MACD", macd_args, output = output), 34L, info = output)
-  }
-})
-
-testthat::test_that("TTR input mappings build TTR's own column names", {
-  ledgr_test_claim("LCL-1742", block = "LTB-1742", rule = "contract-context-ttr-adapter", kind = "reference")
-  shapes <- data.frame(open = 1:3, high = 2:4, low = 0:2, close = 1:3, volume = 10:12)
-  testthat::expect_identical(colnames(ledgr:::ledgr_ttr_build_input(shapes, "hl")), c("High", "Low"))
-  testthat::expect_identical(colnames(ledgr:::ledgr_ttr_build_input(shapes, "hlc")), c("High", "Low", "Close"))
-  testthat::expect_identical(colnames(ledgr:::ledgr_ttr_build_input(shapes, "ohlc")), c("Open", "High", "Low", "Close"))
-  testthat::expect_identical(colnames(ledgr:::ledgr_ttr_build_input(shapes, "hlcv")), c("High", "Low", "Close", "Volume"))
-})
-
-# Every rule and output against direct TTR on an 80-row series.
-# ledgr-test-profile: review
-testthat::test_that("ledgr's TTR values equal direct TTR output for every listed rule, every documented output and both MACD percent forms", {
-  ledgr_test_claim("LCL-1733", block = "LTB-1733", rule = "contract-context-ttr-adapter", kind = "reference")
-  testthat::skip_if_not_installed("TTR")
-
-  # The cases cover every listed rule and every documented output.
-  cases <- ttr_parity_cases()
-  fns <- vapply(cases, `[[`, character(1), "fn")
-  outputs <- function(fn) vapply(cases[fns == fn], `[[`, character(1), "output")
-  testthat::expect_setequal(unique(fns), ledgr_ind_ttr_warmup_rules()$ttr_fn)
-  testthat::expect_setequal(outputs("ATR"), c("atr", "tr", "trueHigh", "trueLow"))
-  testthat::expect_setequal(outputs("BBands"), c("up", "dn", "mavg", "pctB"))
-  testthat::expect_setequal(outputs("MACD"), c("macd", "signal", "histogram"))
-  testthat::expect_setequal(outputs("aroon"), c("oscillator", "aroonUp", "aroonDn"))
-  testthat::expect_setequal(outputs("DonchianChannel"), c("mid", "high", "low"))
-
-  bars <- ttr_bars()
-  for (case in c(cases, ttr_macd_warmup_cases())) {
-    label <- ttr_case_label(case)
-    ind <- ttr_indicator(case)
-    values_from_ttr <- ttr_expected_values(bars, case)
-    values_from_ledgr <- indicator_bars_feature_values(bars, ind)
-    testthat::expect_identical(ind$id, case$id, info = label)
-    testthat::expect_identical(ind$requires_bars, case$requires_bars, info = label)
-    # requires_bars is the dependency width. TTR aroon returns a
-    # partial-window value at row n but depends on n + 1 rows, so its first
-    # callable row is recorded separately from its declared width.
-    testthat::expect_identical(ttr_first_callable(case, max_n = nrow(bars)),
-                               if (is.null(case$first_callable)) case$requires_bars else case$first_callable, info = label)
-    testthat::expect_identical(which(!is.na(values_from_ledgr))[1], case$requires_bars, info = label)
-    # Rows before requires_bars are warmup on both sides. Full-series MACD has
-    # finite macd values at rows 26-33, but TTR::MACD cannot be called on
-    # fewer than nSlow + nSig - 1 rows, so those rows are warmup NA in ledgr.
-    testthat::expect_equal(values_from_ledgr, values_from_ttr, tolerance = 1e-12, info = label)
-    testthat::expect_equal(ind$fn(bars), utils::tail(values_from_ledgr, 1), tolerance = 1e-12, info = label)
-  }
-})
-
-# Needs the optional TTR package and computes eleven cases at three sample lengths.
-# ledgr-test-profile: review
-testthat::test_that("a supported TTR indicator returns aligned warmup NA on a short sample instead of a TTR error", {
-  ledgr_test_claim("LCL-1734", block = "LTB-1734", rule = "contract-context-ttr-adapter", kind = "reference")
-  testthat::skip_if_not_installed("TTR")
-  cases <- c(ttr_macd_warmup_cases(), list(
-    list(fn = "RSI", input = "close", output = NULL, args = list(n = 14), requires_bars = 15L, id = "ttr_rsi_14"),
-    list(fn = "ATR", input = "hlc", output = "atr", args = list(n = 20), requires_bars = 21L, id = "ttr_atr_20_atr"),
-    list(fn = "BBands", input = "close", output = "up", args = list(n = 20), requires_bars = 20L, id = "ttr_bbands_20_up"),
-    list(fn = "aroon", input = "hl", output = "oscillator", args = list(n = 20), requires_bars = 21L, first_callable = 20L,
-         id = "ttr_aroon_20_oscillator"),
-    list(fn = "DonchianChannel", input = "hl", output = "mid", args = list(n = 20), requires_bars = 20L,
-         id = "ttr_donchianchannel_20_mid")
-  ))
+test_that("every listed rule gives its documented width, and inputs map to their required fields", {
+  skip_if_not_installed("TTR")
+  rules <- ledgr::ledgr_ind_ttr_warmup_rules()
+  expect_identical(names(rules), c("ttr_fn", "input", "formula", "required_args", "id_args"))
+  cases <- ttr_cases()
+  expect_setequal(rules$ttr_fn, unique(vapply(cases, `[[`, character(1), "fn")))
   for (case in cases) {
-    ind <- ttr_indicator(case)
-    for (n in unique(pmax(1L, c(case$requires_bars - 1L, case$requires_bars, case$requires_bars + 1L)))) {
-      values <- indicator_bars_feature_values(ttr_bars(n), ind)
-      label <- paste(ttr_case_label(case), "n=", n)
-      testthat::expect_equal(length(values), n, info = label)
-      if (n < case$requires_bars) {
-        testthat::expect_true(all(is.na(values)), info = label)
-      } else {
-        testthat::expect_false(is.na(utils::tail(values, 1L)), info = label)
-      }
+    indicator <- ttr_indicator(case)
+    expect_identical(indicator$requires_bars, case$width, label = indicator$id)
+  }
+  fields <- function(fn, input, ...) ledgr::ledgr_ind_ttr(fn, input = input, ...)$required_fields
+  expect_identical(fields("SMA", "close", n = 5), "close")
+  expect_identical(fields("aroon", "hl", output = "oscillator", n = 5), c("high", "low"))
+  expect_identical(fields("ATR", "hlc", output = "atr", n = 5), c("high", "low", "close"))
+  expect_identical(fields("MFI", "hlcv", n = 5), c("high", "low", "close", "volume"))
+})
+
+test_that("TTR catalogue declarations distinguish recursive algorithms and exclude return and dispersion inputs", {
+  skip_if_not_installed("TTR")
+  for (case in ttr_cases()) {
+    definition <- ttr_indicator(case)
+    recursive <- case$fn %in% c("EMA", "RSI", "MACD") && !identical(case$args$maType, "SMA")
+    recursive <- recursive || (case$fn == "ATR" && identical(case$output, "atr") && !identical(case$args$maType, "SMA"))
+    recursive <- recursive || (case$fn %in% c("CCI", "BBands") && identical(case$args$maType, "EMA"))
+    excluded <- case$fn %in% c("RSI", "ROC", "momentum", "CCI", "MFI", "runSD", "runVar", "runMAD", "ATR", "BBands")
+    # The middle band is a price-level moving average; the other outputs
+    # depend on dispersion.
+    if (case$fn == "BBands" && identical(case$output, "mavg")) excluded <- FALSE
+    expect_identical(definition$history_source, "catalogue", label = definition$id)
+    expect_identical(definition$history_class, if (recursive) "history_dependent" else "bounded", label = definition$id)
+    expect_identical(definition$input_carry, if (excluded) "excluded" else "eligible", label = definition$id)
+  }
+  # A noncatalogue argument and an explicitly changed dependency width follow
+  # the undeclared custom defaults, rather than inheriting certification.
+  for (definition in list(ledgr::ledgr_ind_ttr("SMA", input = "close", n = 3, requires_bars = 4),
+                          ledgr::ledgr_ind_ttr("RSI", input = "close", n = 3, maType = "EMA"))) {
+    expect_identical(definition$history_source, "default")
+    expect_identical(definition$history_class, "history_dependent")
+    expect_identical(definition$input_carry, "eligible")
+  }
+})
+
+test_that("ledgr's TTR values equal direct TTR output for every listed rule and documented output", {
+  skip_if_not_installed("TTR")
+  bars <- ttr_bars()
+  cases <- ttr_cases()
+  series <- ttr_feature_series(bars, cases)
+  for (k in seq_along(cases)) {
+    got <- series[[k]]
+    expect_identical(got, ttr_direct(cases[[k]], bars), label = names(series)[[k]])
+    expect_false(is.na(got[[cases[[k]]$width]]), label = names(series)[[k]])
+  }
+})
+
+test_that("the wilder variant of EMA gives direct TTR's value, not the plain EMA's", {
+  skip_if_not_installed("TTR")
+  close <- c(10, 11, 9, 13, 12, 14, 17, 16)
+  bars <- data.frame(ts_utc = as.POSIXct("2020-01-01", tz = "UTC") + 86400 * 0:7, instrument_id = "AAA", open = close,
+                     high = close, low = close, close = close, volume = 1000)
+  cases <- list(list(fn = "EMA", input = "close", output = NULL, args = list(n = 3, wilder = TRUE), width = 3L),
+                list(fn = "EMA", input = "close", output = NULL, args = list(n = 3), width = 3L))
+  series <- ttr_feature_series(bars, cases)
+  expect_identical(series[[1L]], ttr_direct(cases[[1L]], bars))
+  expect_identical(series[[2L]], ttr_direct(cases[[2L]], bars))
+  # The plain EMA ends at 15.46875; the wilder form does not.
+  expect_identical(series[[2L]][[8L]], 15.46875)
+  expect_false(identical(series[[1L]][[8L]], 15.46875))
+})
+
+test_that("a history-dependent TTR row restarts on each segment as direct TTR on that segment gives", {
+  skip_if_not_installed("TTR")
+  # Closes 10, 11, 12, -, 14, 15, 16, six missing, 24 to 28 on declared
+  # sessions. With the default five-session carry the segments are sessions
+  # 1 to 12 (session 4 and 8 to 12 carried) and 14 to 18; with no carry they
+  # are 1 to 3, 5 to 7 and 14 to 18. EMA(3) restarts in each.
+  close <- c(10, 11, 12, NA, 14, 15, 16, rep(NA, 6L), 24, 25, 26, 27, 28)
+  days <- as.Date("2021-01-04") + seq_along(close) - 1L
+  snapshot <- session_snapshot(list(AAA = close), days = days)
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  ema <- function(policy) {
+    exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(), universe = ledgr::ledgr_universe_members("u"),
+      features = ledgr::ledgr_feature_map(ema = ledgr::ledgr_ind_ttr("EMA", input = "close", n = 3)), history_policy = policy,
+      valuation_policy = ledgr::ledgr_valuation_stale(10), opening = ledgr::ledgr_opening(cash = 100),
+      cost_model = ledgr::ledgr_cost_zero())
+    ctx <- ledgr::ledgr_pulse_snapshot(exp, ts_utc = "2021-01-21T21:00:00Z")
+    ledgr::ledgr_history_frame(ctx, feature = "ema", lookback = Inf, instruments = "decision_axis", min_observations = 0)$AAA
+  }
+  segments <- function(values, spans) {
+    out <- rep(NA_real_, length(values))
+    for (span in spans) out[span] <- as.numeric(TTR::EMA(values[span], n = 3))
+    out
+  }
+  carried <- c(10, 11, 12, 12, 14, 15, 16, 16, 16, 16, 16, 16, NA, 24, 25, 26, 27, 28)
+  expect_identical(ema(ledgr::ledgr_history_policy()), segments(carried, list(1:12, 14:18)))
+  expect_identical(ema(ledgr::ledgr_history_policy(price_carry = NULL)), segments(close, list(1:3, 5:7, 14:18)))
+})
+
+test_that("a supported TTR indicator returns aligned warm-up NA on a short sample instead of a TTR error", {
+  skip_if_not_installed("TTR")
+  cases <- ttr_cases()
+  widths <- vapply(cases, `[[`, integer(1), "width")
+  for (n in sort(unique(c(widths - 1L, widths, widths + 1L)))) {
+    near <- cases[abs(widths - n) <= 1L]
+    series <- ttr_feature_series(ttr_bars(n), near)
+    for (k in seq_along(near)) {
+      got <- series[[k]]
+      label <- paste(names(series)[[k]], n)
+      expect_length(got, n)
+      expect_true(all(is.na(got[seq_len(min(n, near[[k]]$width - 1L))])), label = label)
+      if (n >= near[[k]]$width) expect_false(is.na(got[[n]]), label = label)
     }
   }
 })
 
-# Needs the optional TTR package; review profile as the disposition decided.
-# ledgr-test-profile: review
-testthat::test_that("a TTR output bundle materializes one ordinary indicator per selected output under stable names", {
-  ledgr_test_claim("LCL-1735", block = "LTB-1735", rule = "contract-context-ttr-adapter", kind = "reference")
-  testthat::skip_if_not_installed("TTR")
-  bundle <- ledgr_ind_ttr_outputs("BBands", input = "close", n = 20)
-  indicators <- ledgr:::ledgr_indicator_bundle_indicators(bundle)
-  testthat::expect_s3_class(bundle, "ledgr_indicator_bundle")
-  testthat::expect_true(all(vapply(indicators, inherits, logical(1), "ledgr_indicator")))
-  testthat::expect_identical(ledgr_feature_id(bundle), c("bbands_dn", "bbands_mavg", "bbands_up", "bbands_pctb"))
-  testthat::expect_identical(ledgr_feature_id(indicators), c("bbands_dn", "bbands_mavg", "bbands_up", "bbands_pctb"))
-  testthat::expect_identical(vapply(indicators, function(ind) ind$params$output, character(1)), c("dn", "mavg", "up", "pctB"))
-  fingerprints <- vapply(indicators, ledgr:::ledgr_indicator_fingerprint, character(1))
-  testthat::expect_length(unique(fingerprints), length(fingerprints))
+test_that("a TTR output bundle materializes one ordinary indicator per selected output under stable names", {
+  skip_if_not_installed("TTR")
+  bands <- ledgr::ledgr_ind_ttr_outputs("BBands", input = "close", n = 20)
+  expect_s3_class(bands, "ledgr_indicator_bundle")
+  expect_identical(ledgr::ledgr_feature_id(bands), c("bbands_dn", "bbands_mavg", "bbands_up", "bbands_pctb"))
+  expect_identical(ledgr::ledgr_feature_id(ledgr::ledgr_ind_ttr_outputs("MACD", input = "close", nFast = 12, nSlow = 26, nSig = 9)),
+                   c("macd_macd", "macd_signal", "macd_histogram"))
+  expect_identical(ledgr::ledgr_feature_id(ledgr::ledgr_ind_ttr_outputs("BBands", input = "close", outputs = c("dn", "up"), n = 20)),
+                   c("bbands_dn", "bbands_up"))
+  expect_identical(ledgr::ledgr_feature_id(ledgr::ledgr_ind_ttr_outputs("BBands", input = "close", outputs = c("dn", "up"),
+                                                                        prefix = "bb", n = 20)), c("bb_dn", "bb_up"))
+  expect_identical(ledgr::ledgr_feature_id(ledgr::ledgr_ind_ttr_outputs("BBands", input = "close", outputs = c("dn", "up"),
+    naming = c(dn = "lower_band", up = "upper_band"), n = 20)), c("lower_band", "upper_band"))
+  expect_error(ledgr::ledgr_ind_ttr_outputs("BBands", input = "close", outputs = "missing", n = 20),
+               "Available outputs: dn, mavg, up, pctB", fixed = TRUE, class = "ledgr_invalid_args")
+  # Each output is an ordinary indicator with the single-output values.
+  snapshot <- ledgr::ledgr_snapshot_from_df(ttr_bars(), db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$flat(),
+    features = list(bands, ledgr::ledgr_ind_ttr("BBands", input = "close", output = "up", n = 20)),
+    opening = ledgr::ledgr_opening(cash = 100), cost_model = ledgr::ledgr_cost_zero())
+  ctx <- ledgr::ledgr_pulse_snapshot(exp, ts_utc = "2020-03-20T00:00:00Z")
+  expect_identical(ctx$bbands_up, ctx$ttr_bbands_20_up)
+  expect_false(is.na(ctx$bbands_up[["AAA"]]))
+})
 
-  # MACD's bundle includes the derived histogram output.
-  macd <- ledgr_ind_ttr_outputs("MACD", input = "close", nFast = 12, nSlow = 26, nSig = 9, percent = FALSE)
-  testthat::expect_identical(ledgr_feature_id(macd), c("macd_macd", "macd_signal", "macd_histogram"))
-  testthat::expect_identical(vapply(ledgr:::ledgr_indicator_bundle_indicators(macd), function(ind) ind$params$output,
-                                    character(1)), c("macd", "signal", "histogram"))
-
-  # Outputs can be filtered, prefixed, unprefixed or renamed; naming renames
-  # selected outputs and never filters.
-  testthat::expect_identical(ledgr_feature_id(ledgr_ind_ttr_outputs("BBands", input = "close", outputs = c("dn", "up"), n = 20)),
-                             c("bbands_dn", "bbands_up"))
-  testthat::expect_identical(
-    ledgr_feature_id(ledgr_ind_ttr_outputs("BBands", input = "close", outputs = c("dn", "up"), prefix = "bb", n = 20)),
-    c("bb_dn", "bb_up")
-  )
-  testthat::expect_identical(
-    ledgr_feature_id(ledgr_ind_ttr_outputs("BBands", input = "close", outputs = c("dn", "pctB"), prefix = NULL, n = 20)),
-    c("dn", "pctb")
-  )
-  testthat::expect_identical(
-    ledgr_feature_id(ledgr_ind_ttr_outputs("BBands", input = "close", outputs = c("dn", "up"),
-                                           naming = c(dn = "lower_band", up = "upper_band"), n = 20)),
-    c("lower_band", "upper_band")
-  )
-  testthat::expect_error(ledgr_ind_ttr_outputs("BBands", input = "close", outputs = c("missing"), n = 20),
-                         "Available outputs: dn, mavg, up, pctB", class = "ledgr_invalid_args")
-  testthat::expect_error(
-    ledgr_ind_ttr_outputs("BBands", input = "close", naming = c(dn = "lower_band", up = "upper_band"), n = 20),
-    "`naming` renames selected outputs; it does not filter outputs", fixed = TRUE, class = "ledgr_invalid_args"
-  )
+test_that("ledgr_feature_id discovers IDs of existing indicators in list order and refuses anything else", {
+  expect_identical(ledgr::ledgr_feature_id(list(ledgr::ledgr_ind_sma(20), ledgr::ledgr_ind_returns(5))), c("sma_20", "return_5"))
+  expect_identical(ledgr::ledgr_feature_id(ledgr::ledgr_ind_sma(20)), "sma_20")
+  expect_error(ledgr::ledgr_feature_id("sma_20"), class = "ledgr_invalid_args")
+  expect_error(ledgr::ledgr_feature_id(list(list(ledgr::ledgr_ind_sma(2)))), class = "ledgr_invalid_args")
 })

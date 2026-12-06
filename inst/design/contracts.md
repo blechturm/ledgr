@@ -667,8 +667,10 @@ Accepted change pending: [OMS order lifecycle](decisions.md#oms-order-lifecycle)
   `NULL` means the canonical R fold path and remains the default. Unsupported
   accounting-model values must fail closed with a named
   unsupported-accounting-model error before compiled work runs. Committed
-  durable `ledgr_run()` execution fails closed for `"spot_fifo"` with
-  `ledgr_compiled_spot_fifo_unavailable`.
+  durable `ledgr_run()` execution on a fixed basket fails closed for
+  `"spot_fifo"` with `ledgr_compiled_spot_fifo_unavailable`. Declared-session
+  execution refuses `"spot_fifo"` at preparation with
+  `ledgr_compiled_availability_unsupported`.
 - A sweep that selects `"spot_fifo"` keeps the selector's two admission
   checks at fold entry (`ledgr_require_compiled_spot_fifo_dispatch()`,
   `ledgr_require_compiled_spot_fifo_event_kinds()`), which refuse as before,
@@ -912,6 +914,12 @@ Accepted change pending:
 <a id="contract-promotion-commit"></a>
 ### Promotion Commit And Audit
 
+- `ledgr_promote()` requires the candidate and experiment to have the same
+  snapshot hash by default. A mismatch refuses with
+  `ledgr_candidate_snapshot_mismatch` before creating a run; the message names
+  `require_same_snapshot = FALSE`, which permits promotion on the experiment's
+  snapshot. A missing or `NA` candidate snapshot hash refuses with
+  `ledgr_candidate_missing_snapshot_hash`.
 - Runs created through `ledgr_promote()` store durable selection-audit metadata
   in `run_promotion_context` with
   `promotion_context_version = "ledgr_promotion_v3"`. Promotion context records
@@ -3461,8 +3469,7 @@ Accepted change pending:
 
 - Indicator concepts must have one installed teaching article, `indicators`,
   covering built-in indicators, TTR-backed indicators, feature IDs, and warmup
-  `NA`. `ttr-indicators` must not remain as a parallel installed teaching
-  vignette unless the contract explicitly documents why both are needed.
+  `NA`. `ttr-indicators` is the installed TTR adapter article.
 - TTR-specific reference facts, including multi-output column names and
   detailed warmup formulas, belong in function help such as `?ledgr_ind_ttr`
   and `?ledgr_ind_ttr_warmup_rules`.
@@ -3480,8 +3487,7 @@ Accepted change pending:
   exported helpers such as `ledgr_utc()` or show local helpers before first
   visible use.
 - Installed documentation must not expose stale retired article paths such as
-  `ttr-indicators` after `indicators` is the single installed indicator
-  article, unless the contract explicitly documents why both are needed.
+  `ttr-and-adapter-indicators`; pkgdown redirects may retain the retired path.
 - Indicator teaching distinguishes bounded and history-dependent definitions,
   teaches `stable_after` as first-valid rather than converged, and cites the
   measured gap-recovery ranges as evidence instead of promising convergence.
@@ -3555,16 +3561,14 @@ Accepted change pending:
 <a id="contract-verification-release-gates"></a>
 ### Release Gates
 
-Accepted change pending:
-[plain test suite](decisions.md#plain-test-suite).
-
 - Full regression tests must pass before release-ticket completion.
 - Package check target:
   `R CMD check --no-manual --no-build-vignettes ledgr_*.tar.gz`.
-- Coverage gate target: at least 80% total coverage via `tools/check-coverage.R`.
-- CI must run acceptance tests before the full package check and include at
-  least Ubuntu and Windows R CMD check coverage appropriate to the release,
-  with coverage-threshold enforcement where configured.
+- Coverage target: at least 80 % total coverage, reported on every coverage
+  run via `tools/check-coverage.R`. A drop below 80 %, or a large drop in one
+  change, is raised in review and does not fail the build.
+- CI runs the whole suite through the full package check and includes at least
+  Ubuntu and Windows R CMD check coverage appropriate to the release.
 - For tickets that touch executable R code, package metadata, vignettes,
   pkgdown, DuckDB persistence, snapshots, file paths, time zones, encodings, or
   other OS-sensitive behavior, a local WSL/Ubuntu gate should run before push.
@@ -3611,14 +3615,14 @@ Accepted change pending:
 <a id="contract-verification-terminal-and-snapshot-gates"></a>
 ### Terminal And Snapshot Gates
 
-Accepted change pending:
-[plain test suite](decisions.md#plain-test-suite).
-
-- The terminal-outcomes gate is one registry. Each of the eight synthesis
-  Section 7 cases has one owning ticket and one failure-sensitive block, as
-  mapped in the v0.2.2 packet's `terminal_outcomes_reconciliation.md`. A
-  vendor-neutral release fixture crossing a held terminal, freeze, resume and
-  frozen-at-end case runs only through the long-window suite's
+- Each of the eight terminal-outcomes synthesis Section 7 cases has a test:
+  settlement precedence; policy outcomes and identity; missing terminal labels
+  or marks; freeze, resumption and one-shot non-queueing; frozen-holding
+  visibility, restriction and reservation; frozen-terminal fallback and
+  evidence precedence; memory, reopen and restart agreement; selection counts
+  and completed-panel diagnostic inputs. A vendor-neutral release fixture
+  crossing a held terminal, freeze, resume and frozen-at-end case runs only
+  through the long-window suite's
   `run_release.R --release` entry point.
 - Fold-core trust-boundary work must include regression coverage proving that
   public production run/sweep paths cannot reach fold execution without the
@@ -3632,40 +3636,29 @@ Accepted change pending:
 <a id="contract-verification-store-and-codebase-gates"></a>
 ### Store And Codebase Gates
 
-Accepted change pending:
-[plain test suite](decisions.md#plain-test-suite).
-
 - Package code obtains a persistent store connection through
   `ledgr_store_open(path, mode)` or passes a borrowed, cached or
-  caller-supplied connection through its one existing-connection check. The
-  connection census must fail if a package entry opens, accepts, borrows or
-  attaches a persistent ledgr store without checking the current store version
-  and format fingerprint first.
+  caller-supplied connection through its one existing-connection check. Each
+  entry that opens, accepts, borrows or attaches a persistent ledgr store
+  checks the current store version and format fingerprint first. Code review
+  checks these connection boundaries; runtime store refusals remain.
 - The format fingerprint enumerates every namespace binding matching
   `^ledgr_[a-z_]+_(schema|rule)_version$` whose value is a length-one atomic
   scalar. A dedicated serializer applies radix key order without depending on
   locale collation. Its independent literal oracle fails when a matching
   binding is omitted, an extra binding appears or either replacement constant
   keeps its former name.
-- The fast codebase-contract gate parses package and test source once. Its
-  private-helper detector fails when a top-level, non-exported, non-S3 helper
-  has no static or resolved string reference in `R/` or `tests/testthat`; hooks
-  are classified separately. This is the executable no-uncalled-function
-  floor, not a claim that every one-caller helper is justified.
-- The same gate derives literal elements of `rlang::abort()` and
-  `rlang::warn()` class vectors, including positional class arguments,
-  resolvable class-builder calls and statically resolvable package wrappers.
-  Every public `ledgr_` element must have both an alias and prose description
-  in the condition reference. A newly introduced wholly private class uses
-  the `ledgr_internal_` prefix. Dynamic class expressions remain visible in
-  the source census and require explicit review disposition.
-- A zero-row source-census family is a valid typed table with its declared
-  columns. The fast boundary block runs every empty family through the shared
-  summary arithmetic and pins the report to that boundary; the full populated
-  census remains a report/check tool rather than running inside the test lane.
-- A structural check fails if availability run, sweep or fold code builds a
-  per-instrument bar list, aligned bar matrices or static bar views beside the
-  causal-history substrate, or gives a fold stage other than observe-and-settle
-  a substrate reader (LTB-0293). A daemon refuses a missing, stale or altered
-  staged-invariant identity before any strategy call, fill or result write
-  (LTB-0294).
+- Code review checks that each top-level, non-exported, non-S3 helper has a
+  static or resolved string reference in `R/` or `tests/testthat`; hooks are
+  considered separately. Having a reference does not by itself justify a
+  one-caller helper.
+- Every public `ledgr_` condition class must have both an alias and prose
+  description in the condition reference. A newly introduced wholly private
+  class uses the `ledgr_internal_` prefix. Code review checks these naming and
+  documentation rules, including dynamic class expressions.
+- Availability run, sweep and fold code must not build a per-instrument bar
+  list, aligned bar matrices or static bar views beside the causal-history
+  substrate, or give a fold stage other than observe-and-settle a substrate
+  reader. Code review checks these architectural rules.
+- A daemon refuses a missing, stale or altered staged-invariant identity
+  before any strategy call, fill or result write.

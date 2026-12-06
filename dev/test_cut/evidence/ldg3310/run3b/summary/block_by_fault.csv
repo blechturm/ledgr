@@ -1,0 +1,6 @@
+"file","title","fault","n_faults","error_sensitive"
+"test-valuation-and-terminal-outcomes.R","a current-only refusing horizon stops at the first missing close with its valued prefix","valuation_stop_counts_pulse",1,FALSE
+"test-valuation-and-terminal-outcomes.R","an unlabeled terminal reached during a freeze stops without disposing the holding","terminal_stop_counts_pulse;valuation_stop_counts_pulse",2,FALSE
+"test-corporate-actions-and-valuation.R","cash refusal stops at the effective pulse without posting the dividend","valuation_stop_counts_pulse",1,FALSE
+"test-corporate-actions-and-valuation.R","held refused facts count as unsupported while unheld facts only count as sealed refusals","valuation_stop_counts_pulse",1,FALSE
+"test-event-staging-and-parallel-sweeps.R","worker count stays outside identity and both paths carry the same completion, diagnostics and schedule","affected_contribution_dropped;stop_affected_unspecified",2,FALSE

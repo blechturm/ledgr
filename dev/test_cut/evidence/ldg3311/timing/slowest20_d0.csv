@@ -1,0 +1,21 @@
+"file","test","nb","failed","skipped","error","real","share_pct","suite_without_s"
+"test-snapshot-point-in-time-facts.R","an effect without an entitlement clock refuses exactly at the pulse it would act on and posts nothing",41,0,FALSE,FALSE,25.9400000000001,2.9,872
+"test-config-policies.R","a run stores the supplied policy, research by default, and labels, order, choices and fraction move its hash",5,0,FALSE,FALSE,14.92,1.7,883
+"test-strategy-reproducibility.R","ledgr restores the caller's RNG kind, seed and next draws around its exports, seeded or not",42,0,FALSE,FALSE,12.88,1.4,885.1
+"test-persistence-fold-evidence.R","restarted acquisition and spin-off composition bind only the processed run",62,0,FALSE,FALSE,12.3,1.4,885.7
+"test-context-ttr-adapter.R","a supported TTR indicator returns aligned warm-up NA on a short sample instead of a TTR error",368,0,FALSE,FALSE,11.63,1.3,886.3
+"test-execution-and-feature-identity.R","declared-session fingerprints bind each history declaration while bar-native fingerprints omit them",4,0,FALSE,FALSE,11.63,1.3,886.3
+"test-persistence-connections.R","dependency connection errors reach the caller with their original class and message",1,0,FALSE,FALSE,11.45,1.3,886.5
+"test-promotion-commit-and-audit.R","each changed candidate identity warns, is recorded as the only mismatch and still commits",35,0,FALSE,FALSE,9.37,1,888.6
+"test-valuation-and-terminal-outcomes.R","terminal labels match exactly and default, haircut, write-off and strict policies change economics and identity",44,0,FALSE,FALSE,7.67000000000007,0.9,890.3
+"test-walk-forward-fold-lifecycle.R","no-selection folds reuse the latest selection and none folds create no test run",15,0,FALSE,FALSE,7.20000000000005,0.8,890.8
+"test-candidate-evidence.R","walk-forward candidates copy the pulse-seed marker and promotion refuses old, missing or changed markers",38,0,FALSE,FALSE,6.83,0.8,891.1
+"test-fold-accounting.R","growing non-fill histories and mixed fills conserve the book and preserve earlier output",40,0,FALSE,FALSE,6.69,0.7,891.3
+"test-provider-knowledge-and-timing.R","a declared experiment segment limit refuses each fact family at run preparation and enters config identity",9,0,FALSE,FALSE,6.63,0.7,891.3
+"test-event-staging-and-parallel-sweeps.R","public runs and sweeps transfer every committed fill once across the batch boundary",21,0,FALSE,FALSE,6.28,0.7,891.7
+"test-snapshot-identity-and-verification.R","rule 4 reproduces the conformance roots of real inputs holding every fact family",3,0,FALSE,FALSE,6.15999999999997,0.7,891.8
+"test-context-indicator-computation.R","series_fn output is used in place of fn and must be numeric, aligned and finite after warmup",7,0,FALSE,FALSE,6.05,0.7,891.9
+"test-valuation-and-terminal-outcomes.R","frozen terminals use fallbacks only for mark-dependent choices and explicit last_mark ignores mark age",22,0,FALSE,FALSE,6.01999999999998,0.7,891.9
+"test-snapshot-identity-and-verification.R","a tampered fact table keeps the stored root but refuses the next run and fact read",25,0,FALSE,FALSE,5.86000000000001,0.7,892.1
+"test-persistence-completion-evidence.R","interruptions before a stopping pulse and at the final pulse restart to clean completion",16,0,FALSE,FALSE,5.53000000000003,0.6,892.4
+"test-walk-forward-fold-lifecycle.R","continuous carry executes a boundary decision and carries its separate FIFO lots",17,0,FALSE,FALSE,5.48000000000002,0.6,892.5

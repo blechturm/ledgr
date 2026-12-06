@@ -6,10 +6,10 @@ To regenerate them, run the extraction command against the pin's frozen
 records:
 
 ```sh
-Rscript --vanilla tools/extract-pin-reference.R --pin=<pin-outcomes-7f65733f> --fifo=<pin-outcomes-7f65733f-fifo-live> --topic=fold-carrier
+Rscript --vanilla dev/pin_reference/extract-pin-reference.R --pin=<pin-outcomes-7f65733f> --fifo=<pin-outcomes-7f65733f-fifo-live> --topic=fold-carrier --out=<temporary directory>
 ```
 
-The extractor (this topic's selection is `tools/pin-reference/fold-carrier.R`)
+The extractor (this topic's selection is `dev/pin_reference/pin-reference/fold-carrier.R`)
 loads no ledgr and checks every source file and selected record against its
 committed digest before writing anything (`dev/lean_core/parity/evidence/ldg3282/oracle_records.csv`
 and `oracle_tables.csv`; for the FIFO capture, the digest in

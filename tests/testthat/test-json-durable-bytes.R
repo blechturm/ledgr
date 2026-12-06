@@ -1,282 +1,136 @@
-# contracts.md#contract-execution-identity
+# Canonical JSON: the durable byte format and the identity built on it.
 # contracts.md#contract-json-durable-bytes
 #
-# Reference: literal canonical JSON bytes and indicator fingerprints.
-# Invariant: equal identity JSON and hashes across process locales.
-#
-# Not tested here: snapshot content roots (test-snapshot-identity.R);
-# fold accounting (test-fold-accounting.R).
+# Independent reference: literal bytes written from the contract's format
+# rules (sorted keys, whole doubles with a decimal suffix, shortest
+# round-trippable doubles, UTC instants, null for missing values).
 
-
-ledgr_test_cost_identity <- ledgr_test_cost_config
-
-testthat::test_that("Canonical JSON preserves literal bytes, key order and reader shapes", {
-  ledgr_test_claim("LCL-1401", block = "LTB-1401",
-    rule = "contract-json-durable-bytes", kind = "reference")
-  fixtures <- list(
-    scalar_int = list(value = 42L, expected = "42"),
-    numeric_integer_lookalike = list(value = list(x = 1.0), expected = "{\"x\":1.0}"),
-    numeric_irrational = list(value = list(x = pi), expected = "{\"x\":3.141592653589793}"),
-    numeric_exponent = list(
-      value = list(x = .Machine$double.xmax / 1e10),
-      expected = "{\"x\":1.7976931348623157e298}"
-    ),
-    meta_fill = list(
-      value = list(cash_delta = -100, position_delta = 1, realized_pnl = NULL),
-      expected = "{\"cash_delta\":-100.0,\"position_delta\":1.0,\"realized_pnl\":null}"
-    ),
-    string_escape = list(
-      value = list(x = "line1\n\"quote\""),
-      expected = "{\"x\":\"line1\\n\\\"quote\\\"\"}"
-    ),
-    posixt = list(
-      value = list(ts = as.POSIXct("2026-01-01 12:34:56", tz = "UTC")),
-      expected = "{\"ts\":\"2026-01-01T12:34:56Z\"}"
-    ),
-    nested_sorted = list(
-      value = list(z = 1, a = list(b = 2, a = 1)),
-      expected = "{\"a\":{\"a\":1.0,\"b\":2.0},\"z\":1.0}"
-    )
+test_that("canonical JSON writes the contracted literal bytes", {
+  cases <- list(
+    list(42L, "42"),
+    list(list(x = 1.0), "{\"x\":1.0}"),
+    list(list(x = pi), "{\"x\":3.141592653589793}"),
+    list(list(x = .Machine$double.xmax / 1e10), "{\"x\":1.7976931348623157e298}"),
+    list(list(cash_delta = -100, position_delta = 1, realized_pnl = NULL),
+         "{\"cash_delta\":-100.0,\"position_delta\":1.0,\"realized_pnl\":null}"),
+    list(list(x = "line1\n\"quote\""), "{\"x\":\"line1\\n\\\"quote\\\"\"}"),
+    list(list(ts = as.POSIXct("2026-01-01 12:34:56", tz = "UTC")), "{\"ts\":\"2026-01-01T12:34:56Z\"}"),
+    list(list(z = 1, a = list(b = 2, a = 1)), "{\"a\":{\"a\":1.0,\"b\":2.0},\"z\":1.0}"),
+    list(list(x = list()), "{\"x\":[]}")
   )
-
-  for (fixture in fixtures) {
-    testthat::expect_identical(
-      as.character(ledgr:::canonical_json(fixture$value)),
-      fixture$expected
-    )
+  for (case in cases) {
+    expect_identical(as.character(ledgr:::canonical_json(case[[1L]])), case[[2L]])
   }
-
-  nested_json <- "{\"cash_delta\":-100.0,\"position_delta\":1.0,\"fills\":[{\"qty\":1.0}],\"singleton\":[\"x\"]}"
-  nested <- ledgr:::ledgr_json_read_nested(nested_json)
-  testthat::expect_type(nested, "list")
-  testthat::expect_type(nested$fills, "list")
-  testthat::expect_s3_class(nested$singleton, "AsIs")
-
-  config <- ledgr:::ledgr_json_read_config(nested_json)
-  testthat::expect_type(config, "list")
-  testthat::expect_type(config$fills, "list")
-  testthat::expect_false(inherits(config$singleton, "AsIs"))
-  testthat::expect_identical(config$singleton, "x")
-
-  cost_cfg <- ledgr_test_cost_config(ledgr_cost_spread_bps(1))
-  cfg1 <- list(
-    db_path = "db.duckdb",
-    engine = list(seed = 1L, tz = "UTC"),
-    universe = list(instrument_ids = c("B", "A")),
-    backtest = list(
-      start_ts_utc = "2020-01-01T00:00:00Z",
-      end_ts_utc = "2020-01-10T00:00:00Z",
-      pulse = "EOD",
-      initial_cash = 1000
-    ),
-    timing_model = ledgr_test_timing_model(),
-    cost_model = cost_cfg,
-    data = list(source = "snapshot", snapshot_hash = "test-hash"),
-    identity_rule_version = 3L,
-    strategy = list(id = "buy_and_hold", params = list(z = 1, a = 2))
-  )
-  cfg1 <- ledgr_test_current_config(cfg1)
-
-  cfg2 <- list(
-    strategy = list(params = list(a = 2, z = 1), id = "buy_and_hold"),
-    cost_model = cost_cfg,
-    timing_model = ledgr_test_timing_model(),
-    backtest = list(
-      initial_cash = 1000,
-      pulse = "EOD",
-      end_ts_utc = "2020-01-10T00:00:00Z",
-      start_ts_utc = "2020-01-01T00:00:00Z"
-    ),
-    universe = list(instrument_ids = c("B", "A")),
-    engine = list(tz = "UTC", seed = 1L),
-    data = list(source = "snapshot", snapshot_hash = "test-hash"),
-    identity_rule_version = 3L,
-    db_path = "db.duckdb"
-  )
-  cfg2 <- ledgr_test_current_config(cfg2)
-
-  j1 <- ledgr:::canonical_json(cfg1)
-  j2 <- ledgr:::canonical_json(cfg2)
-  testthat::expect_identical(j1, j2)
-
-  h1 <- ledgr:::config_hash(cfg1)
-  h2 <- ledgr:::config_hash(cfg2)
-  testthat::expect_identical(h1, h2)
-
-  cost_cfg <- ledgr_test_cost_config(ledgr_cost_spread_bps(1))
-  cfg1 <- list(
-    db_path = "db.duckdb",
-    engine = list(seed = 1L, tz = "UTC"),
-    universe = list(instrument_ids = c("A", "B")),
-    backtest = list(
-      start_ts_utc = "2020-01-01T00:00:00Z",
-      end_ts_utc = "2020-01-02T00:00:00Z",
-      pulse = "EOD",
-      initial_cash = 1000
-    ),
-    timing_model = ledgr_test_timing_model(),
-    cost_model = cost_cfg,
-    data = list(source = "snapshot", snapshot_hash = "test-hash"),
-    identity_rule_version = 3L,
-    strategy = list(id = "x")
-  )
-  cfg1 <- ledgr_test_current_config(cfg1)
-
-  cfg2 <- cfg1
-  cfg2$universe$instrument_ids <- c("B", "A")
-
-  testthat::expect_false(identical(ledgr:::canonical_json(cfg1), ledgr:::canonical_json(cfg2)))
-  testthat::expect_false(identical(ledgr:::config_hash(cfg1), ledgr:::config_hash(cfg2)))
-})
-
-testthat::test_that("core indicator fingerprints remain stable", {
-  ledgr_test_claim("LCL-1415", block = "LTB-1410",
-    rule = "contract-execution-identity", kind = "reference")
-  testthat::skip_if(
-    requireNamespace("covr", quietly = TRUE) && covr::in_covr(),
-    "Core fingerprint pins are normal-runtime invariants; covr instruments closures."
-  )
-
-  local_fn <- function(x) stats::median(x, na.rm = TRUE)
-  strategy <- function(ctx, params) {
-    targets <- ctx$flat()
-    targets["AAA"] <- params$qty
-    targets
+  # A missing, infinite or undefined number has no identity; it refuses
+  # instead of silently writing null.
+  for (x in c(NA_real_, Inf, -Inf, NaN)) {
+    expect_error(ledgr:::canonical_json(list(x = x)), class = "ledgr_config_non_finite")
   }
-
-  pins <- c(
-    sma_20 = "722be865c97f7cc5d2aa85b95d7ceef74959da6c754d643cde2063ed5d0366a0",
-    ema_20 = "74dfc14203e87304e4a819c47f4ae45cc743723b940e3f6022bd5dd33d655fe9",
-    rsi_14 = "bc3a58bbd1657d24ebb73b2b8141e392a8989c0391677b0b0a9865773e72e092",
-    return_5 = "d3feff6aeb660729888928583c4cf36150a66dba0053ab944783e064f090d9cb",
-    adapter_r = "1db65a21158519f20fed668b45dcedf54cd076c94af7f3c8fb7789dadc675508",
-    strategy_fn = "bf2bef3c9c4540717f9165a987e62d35033f4af3c706f22014e5ae78ff6393c8",
-    feature_engine = "09e7379dc0edb47e0c77a427624d3d467a56653709000494a8ae8419d03ba40d"
-  )
-
-  observed <- c(
-    sma_20 = ledgr:::ledgr_indicator_fingerprint(ledgr_ind_sma(20)),
-    ema_20 = ledgr:::ledgr_indicator_fingerprint(ledgr_ind_ema(20)),
-    rsi_14 = ledgr:::ledgr_indicator_fingerprint(ledgr_ind_rsi(14)),
-    return_5 = ledgr:::ledgr_indicator_fingerprint(ledgr_ind_returns(5)),
-    adapter_r = ledgr:::ledgr_indicator_fingerprint(
-      ledgr_adapter_r(local_fn, id = "median_close", requires_bars = 3)
-    ),
-    strategy_fn = ledgr:::ledgr_function_fingerprint(
-      strategy,
-      include_captures = FALSE,
-      label = "`strategy`",
-      allow_rng = TRUE
-    ),
-    feature_engine = ledgr:::ledgr_feature_engine_version()
-  )
-
-  testthat::expect_identical(observed, pins)
-  testthat::expect_identical(ledgr_feature_id(list(
-    ledgr_ind_sma(20),
-    ledgr_ind_ema(20),
-    ledgr_ind_rsi(14),
-    ledgr_ind_returns(5)
-  )), c("sma_20", "ema_20", "rsi_14", "return_5"))
 })
 
-# Loads TTR and checks fingerprints specific to the installed TTR release; accepted review profile.
-# ledgr-test-profile: review
-testthat::test_that("TTR indicator fingerprints remain stable by TTR version", {
-  ledgr_test_claim("LCL-1416", block = "LTB-1411",
-    rule = "contract-execution-identity", kind = "reference")
-  testthat::skip_if(
-    requireNamespace("covr", quietly = TRUE) && covr::in_covr(),
-    "TTR fingerprint pins are normal-runtime invariants; covr instruments closures."
-  )
-
-  testthat::skip_if_not_installed("TTR")
-  testthat::skip_if_not(
-    identical(as.character(utils::packageVersion("TTR")), "0.24.4"),
-    "TTR fingerprint pins are version-conditional and recorded for TTR 0.24.4."
-  )
-
-  observed <- c(
-    ttr_rsi_14 = ledgr:::ledgr_indicator_fingerprint(
-      ledgr_ind_ttr("RSI", input = "close", n = 14)
-    ),
-    ttr_bbands_up_20 = ledgr:::ledgr_indicator_fingerprint(
-      ledgr_ind_ttr("BBands", input = "close", output = "up", n = 20)
-    )
-  )
-  pins <- c(
-    ttr_rsi_14 = "8670b3cd92078b67319bda000591f3d8bc0c176d229fcc6310aadc590501eae6",
-    ttr_bbands_up_20 = "fb7649a1cb8d1c2668d0a98ff637e8797367f8299c8ea0136c26301222324aae"
-  )
-
-  testthat::expect_identical(observed, pins)
-})
-
-# Starts child processes under different collation locales.
-# ledgr-test-profile: review
-testthat::test_that("identity JSON is locale-independent across processes", {
-  ledgr_test_claim("LCL-0264", block = "LTB-0266",
-    rule = "contract-json-durable-bytes", kind = "invariant")
-  testthat::skip_if_not_installed("pkgload")
-  testthat::expect_identical(
-    as.character(ledgr:::canonical_json(list(
-      strategy_params = list(lookback = 60L, n = 20L)
-    ))),
-    '{"strategy_params":{"lookback":60,"n":20}}'
-  )
-  root <- normalizePath(testthat::test_path("..", ".."), winslash = "/")
+# Encodes a named list and a named vector, and hashes a config holding them,
+# in a fresh R process under the given collation locale (a fresh process, so
+# no earlier encoding is reused). Returns the process's sort order of the keys,
+# its JSON and its hash, or NULL when the locale is not available; stops when
+# the process fails or does not report all three.
+encode_in_locale <- function(locale) {
+  path <- getNamespaceInfo("ledgr", "path")
+  # The installed package (R CMD check) has Meta/package.rds; under load_all
+  # the namespace path is the source tree.
+  load <- if (file.exists(file.path(path, "Meta", "package.rds"))) {
+    sprintf("library(ledgr, lib.loc = %s)", deparse(dirname(path)))
+  } else {
+    sprintf("pkgload::load_all(%s, quiet = TRUE)", deparse(path))
+  }
   script <- tempfile(fileext = ".R")
   on.exit(unlink(script), add = TRUE)
   writeLines(c(
-    ".libPaths(c(Sys.getenv('R_LIBS_USER'), .libPaths()))",
-    "pkgload::load_all(commandArgs(TRUE)[[1L]], quiet = TRUE)",
-    "active <- suppressWarnings(Sys.setlocale('LC_COLLATE', commandArgs(TRUE)[[2L]]))",
-    "if (is.na(active) || !nzchar(active)) { cat('LEDGR_LOCALE_UNAVAILABLE\\n'); quit(save = 'no') }",
-    "keys <- c('a_key', 'B_key', '_key')",
-    "params <- stats::setNames(list(1L, 2L, 3L), keys)",
-    "config <- list(identity_rule_version = 6L, data = list(snapshot_id = 'local', snapshot_hash = 'hash'), risk_chain = list(risk_chain_hash = 'risk', risk_plan_json = '{}'), history = ledgr:::ledgr_history_policy_identity(ledgr_history_policy()), strategy = list(params = params))",
-    "cat(paste0('LEDGR_ACTIVE=', active, '\\n'))",
-    "cat(paste0('LEDGR_ORDER=', paste(order(keys), collapse = ','), '\\n'))",
-    "cat(paste0('LEDGR_JSON=', unname(ledgr:::canonical_json(list(strategy_params = params))), '\\n'))",
-    "cat(paste0('LEDGR_HASH=', ledgr:::config_hash(config), '\\n'))"
-  ), script, useBytes = TRUE)
-  run_locale <- function(locale) {
-    output <- suppressWarnings(ledgr_test_system2(
-      file.path(R.home("bin"), "Rscript"),
-      c("--vanilla", shQuote(script), shQuote(root), shQuote(locale)),
-      stdout = TRUE,
-      stderr = TRUE
-    ))
-    if (any(output == "LEDGR_LOCALE_UNAVAILABLE")) return(NULL)
-    field <- function(prefix) {
-      hit <- output[startsWith(output, prefix)]
-      if (length(hit) != 1L) return(NA_character_)
-      substring(hit, nchar(prefix) + 1L)
-    }
-    list(
-      active = field("LEDGR_ACTIVE="),
-      order = field("LEDGR_ORDER="),
-      json = field("LEDGR_JSON="),
-      hash = field("LEDGR_HASH=")
-    )
+    # The child sees this process's libraries, where ledgr's dependencies are.
+    sprintf(".libPaths(%s)", paste(deparse(.libPaths()), collapse = "")),
+    load,
+    sprintf("active <- suppressWarnings(Sys.setlocale('LC_COLLATE', %s))", deparse(locale)),
+    "if (!nzchar(active)) {",
+    "  cat('LOCALE_UNAVAILABLE\\n')",
+    "  quit(save = 'no')",
+    "}",
+    "params <- list(a_key = 1L, B_key = 2L, `_key` = 3L, weights = c(a_w = 1, B_w = 2, `_w` = 3))",
+    "config <- list(identity_rule_version = 6L, data = list(snapshot_id = 'local', snapshot_hash = 'hash'),",
+    "  risk_chain = list(risk_chain_hash = 'risk', risk_plan_json = '{}'),",
+    "  history = ledgr:::ledgr_history_policy_identity(ledgr::ledgr_history_policy()), strategy = list(params = params))",
+    "cat('ORDER=', paste(sort(c('a_key', 'B_key', '_key')), collapse = ','), '\\n', sep = '')",
+    "cat('JSON=', ledgr:::canonical_json(list(strategy_params = params)), '\\n', sep = '')",
+    "cat('HASH=', ledgr:::config_hash(config), '\\n', sep = '')"
+  ), script)
+  rscript <- file.path(R.home("bin"), if (.Platform$OS.type == "windows") "Rscript.exe" else "Rscript")
+  out <- suppressWarnings(system2(rscript, c("--vanilla", shQuote(script)), stdout = TRUE, stderr = TRUE))
+  status <- attr(out, "status")
+  if (!is.null(status) && status != 0L) {
+    stop(sprintf("the %s process failed (status %s): %s", locale, status, paste(utils::tail(out, 5L), collapse = " | ")))
   }
-  c_result <- run_locale("C")
-  testthat::expect_false(is.null(c_result))
-  candidates <- c(
-    "en_US.UTF-8", "English_United States.1252",
-    "English_United States.utf8", "de_AT.UTF-8",
-    "German_Germany.1252"
-  )
+  if (any(out == "LOCALE_UNAVAILABLE")) return(NULL)
+  field <- function(prefix) {
+    hit <- out[startsWith(out, prefix)]
+    if (length(hit) != 1L) stop(sprintf("the %s process reported %d %s lines", locale, length(hit), prefix))
+    substring(hit, nchar(prefix) + 1L)
+  }
+  result <- list(order = field("ORDER="), json = field("JSON="), hash = field("HASH="))
+  if (!grepl("^[0-9a-f]{64}$", result$hash)) stop(sprintf("the %s process reported no SHA-256 hash", locale))
+  result
+}
+
+test_that("keys of lists and vectors sort by radix order whatever the collation locale", {
+  # Radix order is byte order: "B" (0x42) < "_" (0x5F) < "a" (0x61). A locale
+  # such as en_US orders "_key" first and "a_key" before "B_key".
+  expected <- paste0("{\"strategy_params\":{\"B_key\":2,\"_key\":3,\"a_key\":1,",
+                     "\"weights\":{\"B_w\":2.0,\"_w\":3.0,\"a_w\":1.0}}}")
+  c_locale <- encode_in_locale("C")
+  expect_false(is.null(c_locale))
+  expect_identical(c_locale$json, expected)
+  # The first available locale that sorts differently from C; CI provisions
+  # en_US.UTF-8 on Linux, and Windows has it.
   other <- NULL
-  for (candidate in candidates) {
-    result <- run_locale(candidate)
-    if (!is.null(result) && !identical(result$order, c_result$order)) {
-      other <- result
-      break
-    }
+  for (locale in c("en_US.UTF-8", "en-US", "English_United States.utf8")) {
+    other <- encode_in_locale(locale)
+    if (!is.null(other) && !identical(other$order, c_locale$order)) break
+    other <- NULL
   }
-  testthat::expect_false(is.null(other))
-  testthat::expect_identical(other$json, c_result$json)
-  testthat::expect_identical(other$hash, c_result$hash)
+  expect_false(is.null(other), label = "a locale that orders differently from C")
+  expect_identical(other$json, expected)
+  expect_identical(other$hash, c_locale$hash)
 })
 
+test_that("a config's JSON and hash do not depend on the order its fields were written in", {
+  snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = c(10, 11, 12), BBB = c(20, 21, 22))),
+                                            db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$flat(),
+                                 opening = ledgr::ledgr_opening(cash = 1000), cost_model = ledgr::ledgr_cost_zero())
+  bt <- ledgr::ledgr_run(exp, params = list(z = 1, a = 2), run_id = "order")
+  cfg <- unclass(bt$config)
+  close(bt)
+
+  # The same config with its top-level fields and its strategy parameters
+  # written in reverse order.
+  shuffled <- cfg[rev(names(cfg))]
+  shuffled$strategy_params <- rev(cfg$strategy_params)
+  expect_false(identical(names(shuffled$strategy_params), names(cfg$strategy_params)))
+  expect_identical(ledgr:::canonical_json(shuffled), ledgr:::canonical_json(cfg))
+  expect_identical(ledgr:::config_hash(shuffled), ledgr:::config_hash(cfg))
+
+  # Instrument order is content, not field order: reversing it changes both.
+  reordered <- cfg
+  reordered$universe$instrument_ids <- rev(cfg$universe$instrument_ids)
+  expect_false(identical(ledgr:::canonical_json(reordered), ledgr:::canonical_json(cfg)))
+  expect_false(identical(ledgr:::config_hash(reordered), ledgr:::config_hash(cfg)))
+})
+
+test_that("the nested reader keeps singleton arrays as arrays and the config reader unboxes them", {
+  text <- "{\"cash_delta\":-100.0,\"fills\":[{\"qty\":1.0}],\"singleton\":[\"x\"]}"
+  nested <- ledgr:::ledgr_json_read_nested(text)
+  expect_type(nested$fills, "list")
+  expect_s3_class(nested$singleton, "AsIs")
+  config <- ledgr:::ledgr_json_read_config(text)
+  expect_type(config$fills, "list")
+  expect_identical(config$singleton, "x")
+  expect_identical(config$cash_delta, -100)
+})

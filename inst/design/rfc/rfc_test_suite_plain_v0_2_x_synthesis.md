@@ -4,6 +4,8 @@ Author: Codex. Mode: Decision synthesis.
 Status: accepted by the maintainer on 2026-12-03, with macro plan revision 21;
 Type 1 final review (clean-context Claude agent) PASS_WITH_PATCHES, patches
 applied. The three Section 8 decisions are recorded at the end of Section 8.
+Amended by the maintainer on 2026-12-04: [the one full fault campaign](#amendment-maintainer-2026-12-04-one-full-fault-campaign),
+recorded in Cut 30 LDG-3311.
 
 Inputs: `inst/design/rfc/rfc_test_suite_plain_v0_2_x_seed.md` (seed), Section 2;
 `inst/design/rfc/rfc_test_suite_plain_v0_2_x_response.md` (response), points 2-11;
@@ -75,6 +77,8 @@ Ordinary code review checks these rules. No tool enforces them.
 
 ## 3. Move and removal
 
+> Campaign-tool retention is amended by [the maintainer's 2026-12-04 decision](#amendment-maintainer-2026-12-04-one-full-fault-campaign).
+
 Tag the pre-move commit; record both in cut evidence. Move old `tests/` and
 suite-only support files under `dev/old-tests/`, preserving relative paths.
 Never edit, execute or copy this reference code. `.Rbuildignore` already
@@ -104,7 +108,8 @@ Move pin extraction and refusal capture to `dev/`: on demand, temporary
 output, human review of value differences and their authority.
 
 The rebuild owns removal and CI replacement. Delete the archive after
-Section 7 passes; retain the tag, cut evidence and fault campaign scripts.
+Section 7 passes; retain the tag and cut evidence. Delete the campaign tools
+after the campaign's records are filed in the cut evidence.
 
 ## 4. CI and debug comparison
 
@@ -178,6 +183,8 @@ authorizes expansion.
 
 ## 7. Rebuild acceptance
 
+> Recurring campaigns are superseded by [the maintainer's 2026-12-04 decision](#amendment-maintainer-2026-12-04-one-full-fault-campaign).
+
 - Read every contract rule group once (82 at this checkout), including its
   consequential clauses and interactions. Record actual gaps and decisions
   in ordinary cut evidence; header counts confer nothing.
@@ -201,8 +208,9 @@ authorizes expansion.
   explained. Report time and coverage; neither is an acceptance threshold.
 
 Then delete the archived suite. There is no completeness certificate or
-permanent detector map. Full fault campaigns recur after substantial suite
-changes and before release; targeted faults remain on demand (response point 8).
+permanent detector map. The Cut 30 campaign was the only full campaign.
+Afterwards, a reviewer who doubts a test plants a targeted fault in a scratch
+copy, as the Cut 30 cross-reviews did.
 
 ## 8. Contract decisions and routing
 
@@ -273,3 +281,18 @@ machinery.
    pulse-plumbing and fold-phase text that keeps the check.
 
 The CI event tiering in Section 4 stays as written.
+
+## Amendment (maintainer, 2026-12-04): one full fault campaign
+
+Accepted by the maintainer on 2026-12-04, recorded in Cut 30 LDG-3311.
+Run 3 is the last full fault campaign: recurring campaigns would bring back
+the retired test machinery. Afterwards, a reviewer who doubts a test plants a
+targeted fault in a scratch copy, as the Cut 30 cross-reviews did. There is no
+campaign schedule or CI step. Once its records are filed in the cut evidence,
+the campaign tooling is deleted; the tag, cut evidence and git history stay.
+
+| Target artifact | Section | Disposition | Replacement |
+| --- | --- | --- | --- |
+| This synthesis | Section 3, campaign scripts retained after archive deletion | Amended | This amendment: delete campaign tools after filing records; retain tag, cut evidence and git history |
+| This synthesis | Section 7, full campaigns after substantial suite changes and before release | Superseded | This amendment: Cut 30 is the only full campaign; subsequent targeted faults are planted by reviewers in scratch copies |
+| This synthesis | Section 7, Cut 30 campaign acceptance and miss investigation | Unchanged | Section 7 |

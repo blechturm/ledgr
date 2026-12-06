@@ -983,37 +983,6 @@ governance_validate_baseline <- function(baseline) {
   invisible(TRUE)
 }
 
-governance_validate_claims <- function(claims) {
-  if (!is.list(claims) || !is.list(claims$claims)) {
-    governance_abort("claims input must contain a claims list")
-  }
-  for (i in seq_along(claims$claims)) {
-    claim <- claims$claims[[i]]
-    if (!is.list(claim) || !is.character(claim$id) || length(claim$id) != 1L ||
-        !nzchar(claim$id) || is.null(claim$source)) {
-      governance_abort(sprintf("claims entry %d lacks id or source", i))
-    }
-  }
-  invisible(TRUE)
-}
-
-governance_claim_warnings <- function(claims, source = "tests/claims.yml") {
-  rows <- list()
-  for (claim in claims$claims) {
-    claim_source <- paste(unlist(claim$source), collapse = " ")
-    has_contract <- grepl("contracts[.]md|[A-Z][A-Za-z]+ Contract", claim_source)
-    has_accepted <- grepl("[Ss]ynthesis|rfc_|accepted", claim_source)
-    has_ticket <- grepl("LDG-|Cut [0-9]|Workstream|WS[0-9]", claim_source)
-    if (has_ticket && !has_contract && !has_accepted) {
-      rows[[length(rows) + 1L]] <- governance_finding(
-        "advisory", "claim_source_ticket_only", source, 0L,
-        claim$id, "claim source names ticket authority without a contract or accepted section"
-      )
-    }
-  }
-  governance_bind_findings(rows)
-}
-
 governance_ticket_line <- function(lines, ticket_id) {
   match <- grep(
     sprintf("^[[:space:]]*-[[:space:]]+id:[[:space:]]+[\"']?%s[\"']?[[:space:]]*$", ticket_id),
@@ -1446,16 +1415,12 @@ governance_escape <- function(value) {
   trimws(value)
 }
 
-governance_report <- function(root, baseline_path, claims_path,
+governance_report <- function(root, baseline_path,
                               tracked_path = NULL,
                               current_packet = "inst/design/ledgr_v0_2_3_spec_packet") {
   root <- normalizePath(root, winslash = "/", mustWork = TRUE)
   baseline <- governance_read_yaml(baseline_path)
-  claims <- governance_read_yaml(claims_path)
   governance_validate_baseline(baseline)
-  governance_validate_claims(claims)
-  claims_input <- governance_root_relative(root, claims_path, "claims")
-  claims_sha256 <- governance_sha256_file(claims_path)
   tracked <- governance_read_tracked(root, tracked_path)
   sources <- governance_population(tracked, current_packet)
   if (!length(sources)) {
@@ -1476,8 +1441,7 @@ governance_report <- function(root, baseline_path, claims_path,
     governance_scan_mappings(root, sources),
     governance_scan_states_and_verdicts(root, sources),
     governance_scan_ticket_evidence(root, current_packet),
-    governance_scan_horizon(root, sources, current_packet),
-    governance_claim_warnings(claims, claims_input)
+    governance_scan_horizon(root, sources, current_packet)
   ))
   findings <- governance_apply_baseline(findings, baseline)
   population_hash <- governance_sha256_lines(sources)
@@ -1526,9 +1490,6 @@ governance_report <- function(root, baseline_path, claims_path,
     sprintf("RESOLVED_BASELINE_ENTRY_COUNT\t%d", resolved_baseline),
     sprintf("SCAN_SOURCE_COUNT\t%d", length(sources)),
     sprintf("SCAN_SOURCE_SHA256\t%s", population_hash),
-    sprintf("CLAIMS_INPUT\t%s", governance_escape(claims_input)),
-    sprintf("CLAIMS_SHA256\t%s", claims_sha256),
-    sprintf("CLAIMS_COUNT\t%d", length(claims$claims)),
     sprintf("FINDING_COUNT\t%d", nrow(findings)),
     sprintf("NEW_STRUCTURAL_COUNT\t%d", sum(findings$severity == "structural" & findings$state == "new"))
   )
@@ -1584,7 +1545,6 @@ governance_parse_args <- function(args) {
   values <- list(
     root = ".",
     baseline = "dev/governance_guard/baseline.yml",
-    claims = "tests/claims.yml",
     tracked = NULL,
     current_packet = "inst/design/ledgr_v0_2_3_spec_packet"
   )
@@ -1603,7 +1563,7 @@ governance_parse_args <- function(args) {
     }
   }
   values$root <- normalizePath(values$root, winslash = "/", mustWork = TRUE)
-  for (name in c("baseline", "claims", "tracked")) {
+  for (name in c("baseline", "tracked")) {
     value <- values[[name]]
     if (!is.null(value) && !grepl("^(?:[A-Za-z]:)?/", gsub("\\\\", "/", value))) {
       values[[name]] <- file.path(values$root, value)
@@ -1618,7 +1578,6 @@ governance_main <- function(args = commandArgs(trailingOnly = TRUE)) {
     report <- governance_report(
       root = parsed$root,
       baseline_path = parsed$baseline,
-      claims_path = parsed$claims,
       tracked_path = parsed$tracked,
       current_packet = parsed$current_packet
     )

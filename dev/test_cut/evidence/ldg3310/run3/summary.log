@@ -1,0 +1,16 @@
+clean runs:
+             run blocks failing
+     clean_d0_b1    510       0
+ clean_d0_b65536    510       0
+     clean_d0_b8    510       0
+     clean_d1_b1    510       0
+ clean_d1_b65536    510       0
+
+fault outcomes:
+                         
+                          detected missed unreached
+  control                        2      1         1
+  product                       84     37         1
+  product (value binding)        1      0         0
+
+275 detecting blocks (30 error-sensitive); 26 faults detected by exactly one distinct block; weak_only: control_simple_unrelated_error, control_unrelated, ordered_total_by_sum, ovf_earlier_rows_skipped, write_in_loop
