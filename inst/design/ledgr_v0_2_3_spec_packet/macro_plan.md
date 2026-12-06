@@ -1529,7 +1529,11 @@ execution-sensitive economics cuts are held to rule 17 instead.
     (a rule change), cheaper setup, a few skip_on_cran() lines for genuinely
     heavy workloads with their reasons, or a combination. No option is
     pre-selected; the measurement and the choice come back to the maintainer
-    before any change.
+    before any change. With it, CI wall time: the full tier takes about 55
+    minutes because the Linux release job runs the whole suite twice (R CMD
+    check, then coverage under covr); moving coverage into its own parallel
+    job should bring the run near the Windows job's ~35 minutes with nothing
+    dropped (maintainer, 2026-12-06).
 - **Old-code citations (maintainer, 2026-11-04).** Before the switch cut
   deletes the current fold, it tags the last commit with the old core as
   `pre-lean-core` and adds one sentence to `inst/design/README.md`: code
