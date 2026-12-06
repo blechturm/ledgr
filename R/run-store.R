@@ -64,11 +64,8 @@ ledgr_run_store_close <- function(opened) {
   }
   if (is.list(opened) && !is.null(opened$con) && DBI::dbIsValid(opened$con)) {
     ledgr_checkpoint_duckdb(opened$con)
-    suppressWarnings(try(DBI::dbDisconnect(opened$con, shutdown = FALSE), silent = TRUE))
   }
-  if (is.list(opened) && !is.null(opened$drv)) {
-    suppressWarnings(try(duckdb::duckdb_shutdown(opened$drv), silent = TRUE))
-  }
+  if (is.list(opened)) ledgr_close_duckdb(opened$con, opened$drv)
   invisible(TRUE)
 }
 

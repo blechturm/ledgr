@@ -706,16 +706,18 @@ ledgr_strategy_priority_packages <- local({
     }
     # The priority set is session-local. Package installs during the same R
     # session are picked up after restart, which is enough for preflight policy.
-    installed <- tryCatch(
-      utils::installed.packages(fields = "Priority"),
-      error = function(e) NULL
-    )
-    if (is.null(installed) || !"Priority" %in% colnames(installed)) {
-      cache <<- character()
-      return(cache)
-    }
-    priority <- installed[, "Priority"]
-    cache <<- rownames(installed)[!is.na(priority) & priority %in% c("base", "recommended")]
+    # installed.packages() loads tools even when we only need Priority.
+    # Read the installed metadata once without loading any package.
+    dirs <- unlist(lapply(.libPaths(), list.dirs, recursive = FALSE), use.names = FALSE)
+    paths <- file.path(dirs, "Meta", "package.rds")
+    priority <- vapply(paths[file.exists(paths)], function(path) {
+      fields <- tryCatch(readRDS(path)$DESCRIPTION, error = function(e) NULL)
+      if (isTRUE(fields["Priority"] %in% c("base", "recommended"))) {
+        return(unname(fields["Package"]))
+      }
+      NA_character_
+    }, character(1), USE.NAMES = FALSE)
+    cache <<- priority[!is.na(priority)]
     cache
   }
 })
@@ -728,6 +730,15 @@ ledgr_strategy_package_is_tier1 <- function(package) {
 }
 
 ledgr_strategy_priority_package_has_symbol <- function(package, symbol) {
+  # A failed unqualified search used to load tools (and its hooks) even for
+  # symbols it does not export. Consult its declarations without loading it.
+  if (identical(package, "tools") && !package %in% loadedNamespaces()) {
+    exports <- parseNamespaceFile(package, dirname(find.package(package)))
+    if (!symbol %in% exports$exports &&
+        !any(vapply(exports$exportPatterns, grepl, logical(1), x = symbol))) {
+      return(FALSE)
+    }
+  }
   available <- if (package %in% loadedNamespaces()) {
     TRUE
   } else {

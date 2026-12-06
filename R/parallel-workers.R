@@ -308,7 +308,11 @@ ledgr_parallel_build_files <- function() {
   }
   dll <- getLoadedDLLs()[["ledgr"]][["path"]]
   if (is.null(dll)) return(NULL)
-  unname(tools::md5sum(c(file.path(path, c("DESCRIPTION", "NAMESPACE")), sort(code, method = "radix"), dll)))
+  files <- c(file.path(path, c("DESCRIPTION", "NAMESPACE")), sort(code, method = "radix"), dll)
+  vapply(files, function(file) {
+    if (!file.exists(file)) return(NA_character_)
+    digest::digest(file = file, algo = "md5")
+  }, character(1), USE.NAMES = FALSE)
 }
 
 ledgr_parallel_ledgr_load_expr <- function(source_path) {

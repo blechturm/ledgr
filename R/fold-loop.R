@@ -428,12 +428,6 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
     # rows write nothing.
     sizing_evidence <- ledgr_validate_sizing_evidence(sizing_evidence, targets = targets,
       context_ids = decision_ids, position = pos_start, mark = mk)
-    # On complete planes no sizing helper can skip an instrument; on a
-    # marked run a skip takes the sizing_unavailable path.
-    if (.ledgr_debug && is.null(marks) && length(pulse_notes$sizing_skipped) > 0L) {
-      rlang::abort(sprintf("Lean sizing skipped an instrument at pulse %d, unreachable in slice 2.", i),
-                   class = "ledgr_internal_error")
-    }
     m <- length(sizing_evidence$instrument_id)
     if (m > 0L) {
       loop_add_sizing(sizing_evidence, intent_reason, i, m)

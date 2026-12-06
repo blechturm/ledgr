@@ -29,17 +29,7 @@ ledgr_snapshot_register_finalizer <- function(state) {
   reg.finalizer(
     state,
     function(env) {
-      con <- env$con
-      drv <- env$drv
-      if (isTRUE(env$borrowed)) {
-        con <- NULL
-      }
-      if (!is.null(con) && DBI::dbIsValid(con)) {
-        suppressWarnings(try(DBI::dbDisconnect(con, shutdown = TRUE), silent = TRUE))
-      }
-      if (!is.null(drv)) {
-        suppressWarnings(try(duckdb::duckdb_shutdown(drv), silent = TRUE))
-      }
+      if (!isTRUE(env$borrowed)) ledgr_close_duckdb(env$con, env$drv)
       env$con <- NULL
       env$drv <- NULL
       invisible(TRUE)
@@ -143,7 +133,10 @@ ledgr_store_hold <- function(db_path) {
   }
   opened <- ledgr_store_open(db_path, mode = "open")
   con <- opened$con
+  ok <- FALSE
+  on.exit(if (!ok) ledgr_close_duckdb(con, opened$drv), add = TRUE)
   unregister <- ledgr_store_register(db_path, con)
+  ok <- TRUE
   function() {
     unregister()
     ledgr_checkpoint_duckdb(con)
@@ -161,7 +154,10 @@ ledgr_snapshot_hold <- function(snapshot) {
     return(function() invisible(FALSE))
   }
   opened <- ledgr_snapshot_connection(snapshot)
+  ok <- FALSE
+  on.exit(if (!ok && isTRUE(opened$opened_new)) ledgr_snapshot_close(snapshot), add = TRUE)
   unregister <- ledgr_store_register(snapshot$db_path, opened$con)
+  ok <- TRUE
   if (!isTRUE(opened$opened_new)) {
     return(unregister)
   }
@@ -214,12 +210,7 @@ ledgr_snapshot_close <- function(snapshot) {
     con <- NULL
     state$borrowed <- FALSE
   }
-  if (!is.null(con) && DBI::dbIsValid(con)) {
-    suppressWarnings(try(DBI::dbDisconnect(con, shutdown = TRUE), silent = TRUE))
-  }
-  if (!is.null(drv)) {
-    suppressWarnings(try(duckdb::duckdb_shutdown(drv), silent = TRUE))
-  }
+  ledgr_close_duckdb(con, drv)
 
   state$con <- NULL
   state$drv <- NULL

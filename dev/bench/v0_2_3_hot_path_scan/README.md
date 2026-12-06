@@ -1,8 +1,10 @@
 # Hot-path scan, 2026-11-02
 
 A one-off list of banned calls in package code that can run per pulse, kept
-as input for the WS14a holistic review (macro plan rule 17). It is not a
-test and nothing runs it automatically.
+as input for the WS14a holistic review (macro plan rule 17). Cut 31
+re-roots it at the six closures in `ledgr_fold_envelope_plain`: P1 through
+P5 and `e_advance`. A missing named root refuses and names the root.
+It is not a test and nothing runs it automatically.
 
 `scan.R` parses `R/` and walks from the fold stages, the helpers the pulse
 loop calls between them and what a strategy can call while deciding. It
@@ -22,9 +24,10 @@ lookup preparation already present at the Workstream 20 base; Workstream 21
 changes no product hot path and adds no scan row. The record still includes
 the per-fill JSON in
 `ledgr_fill_event_payload`, the strategy-state encode and the
-scheduled-skip helper's `%in%`. Re-run it with
-`Rscript dev/bench/v0_2_3_hot_path_scan/scan.R --write` and compare the
-diff.
+scheduled-skip helper's `%in%`. That file is historical and not rewritten.
+Run `Rscript dev/bench/v0_2_3_hot_path_scan/scan.R` to compare with `cut31.csv`.
+`--write` refreshes only that live-root reference after an intentional,
+reviewed hot-path change.
 
 The scan counts calls, not cost. The largest per-pulse costs in
 `dev/bench/v0_2_3_fill_heavy_profile/` (DuckDB writes, carrier validation

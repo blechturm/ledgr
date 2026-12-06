@@ -278,11 +278,7 @@ ledgr_availability_snapshot_connection <- function(bt, run_con) {
   opened <- ledgr_store_open(path, mode = "open")
   list(
     con = opened$con,
-    close = function() {
-      suppressWarnings(try(DBI::dbDisconnect(opened$con, shutdown = TRUE), silent = TRUE))
-      suppressWarnings(try(duckdb::duckdb_shutdown(opened$drv), silent = TRUE))
-      invisible(TRUE)
-    }
+    close = function() ledgr_close_duckdb(opened$con, opened$drv)
   )
 }
 

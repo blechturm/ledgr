@@ -18,17 +18,9 @@ ledgr_config_named_numeric <- function(x) {
 }
 
 validate_ledgr_config <- function(config) {
-  if (is.character(config) && length(config) == 1 && !is.na(config)) {
-    config <- tryCatch(
-      ledgr_json_read_config(config),
-      error = function(e) {
-        rlang::abort("`config` is not valid JSON.", class = "ledgr_invalid_config")
-      }
-    )
-  }
 
   if (!is.list(config)) {
-    rlang::abort("`config` must be a list (or parsed JSON list).", class = "ledgr_invalid_config")
+    rlang::abort("`config` must be a list.", class = "ledgr_invalid_config")
   }
   ledgr_strategy_state_from_identity(config$strategy_state)
   cfg_get <- function(path) {

@@ -575,12 +575,13 @@ with its amendments). The codec is a store-format binding.
   measured history envelope;
   larger counts remain runnable but are labelled unmeasured. Worker count and
   resource settings never enter experiment, candidate or run identity.
-- A sweep that computes its own features, and experiment-derived pulse
-  inspection, release the feature payload once the runtime projection that
-  holds every value they read exists. When that sweep stages two or more
-  workers it then runs one garbage collection before staging, so the
-  released payload does not stay resident through serialization; sequential
-  sweeps and pulse inspection do not collect (Cut 16 decisions 25 and 26).
+- An implicit feature sweep and experiment-derived pulse inspection project
+  the prepared feature matrices directly. Only explicit
+  `ledgr_precompute_features()` materializes the per-instrument payload as
+  returned data. Before staging its implicit preparation for two or more
+  workers, the sweep runs one garbage collection to release temporary objects;
+  sequential sweeps and pulse inspection do not collect (Cut 16 decisions
+  25 and 26, Cut 31 LDG-3312).
 
 <a id="contract-execution-snapshot-trust"></a>
 ### Snapshot Trust Boundary

@@ -348,10 +348,7 @@ ledgr_run_fold_impl <- function(config,
   con <- opened$con
   on.exit({
     ledgr_checkpoint_duckdb(con)
-    if (!isTRUE(opened$borrowed)) {
-      suppressWarnings(try(DBI::dbDisconnect(con, shutdown = TRUE), silent = TRUE))
-      suppressWarnings(try(duckdb::duckdb_shutdown(drv), silent = TRUE))
-    }
+    if (!isTRUE(opened$borrowed)) ledgr_close_duckdb(con, drv)
   }, add = TRUE)
 
   ledgr_validate_schema_once(con)

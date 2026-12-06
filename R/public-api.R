@@ -17,7 +17,13 @@ ledgr_open_duckdb_with_retry <- function(db_path, attempts = 50L, sleep_s = 0.05
     out <- tryCatch(
       {
         con <- DBI::dbConnect(drv, dbdir = db_path)
-        list(con = con, drv = drv)
+        # A file connection can replace the seed driver. Retire the seed
+        # here and pass the actual driver to the connection's owner.
+        actual <- con@driver
+        if (!identical(actual@database_ref, drv@database_ref)) {
+          suppressWarnings(try(duckdb::duckdb_shutdown(drv), silent = TRUE))
+        }
+        list(con = con, drv = actual)
       },
       error = function(e) {
         last_err <<- e
@@ -30,6 +36,19 @@ ledgr_open_duckdb_with_retry <- function(db_path, attempts = 50L, sleep_s = 0.05
     Sys.sleep(sleep_s)
   }
   stop(last_err)
+}
+
+# DuckDB may share a file driver across independently opened connections.
+# Disconnect our connection first; shut down only a driver we were given
+# to close and only once no live connection still needs the database.
+ledgr_close_duckdb <- function(con, drv) {
+  suppressWarnings(try({
+    if (!is.null(con) && DBI::dbIsValid(con)) DBI::dbDisconnect(con, shutdown = FALSE)
+  }, silent = TRUE))
+  suppressWarnings(try({
+    if (!is.null(drv) && (is.null(con) || !DBI::dbIsValid(drv))) duckdb::duckdb_shutdown(drv)
+  }, silent = TRUE))
+  invisible(TRUE)
 }
 
 # duckdb 1.5.6 refuses a driver whose instance settings differ from those of a
@@ -99,6 +118,8 @@ ledgr_db_init <- function(db_path) {
   }
 
   opened <- ledgr_store_open(db_path, mode = "create")
+  ok <- FALSE
+  on.exit(if (!ok) ledgr_close_duckdb(opened$con, opened$drv), add = TRUE)
   con <- opened$con
   drv <- opened$drv
   attr(con, "ledgr_duckdb_drv") <- drv
@@ -106,6 +127,8 @@ ledgr_db_init <- function(db_path) {
   if (!isTRUE(opened$created_current)) {
     ledgr_validate_schema_once(con)
   }
+  # On success the raw connection belongs to the caller.
+  ok <- TRUE
   con
 }
 

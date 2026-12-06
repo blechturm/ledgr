@@ -250,15 +250,7 @@ ledgr_store_open <- function(path, mode = c("open", "create"),
   }
   opened <- ledgr_open_duckdb_with_retry(path, attempts, sleep_s)
   ok <- FALSE
-  on.exit({
-    if (!ok) {
-      try(
-        DBI::dbDisconnect(opened$con, shutdown = !is.null(opened$drv)),
-        silent = TRUE
-      )
-      if (!is.null(opened$drv)) try(duckdb::duckdb_shutdown(opened$drv), silent = TRUE)
-    }
-  }, add = TRUE)
+  on.exit(if (!ok) ledgr_close_duckdb(opened$con, opened$drv), add = TRUE)
   if (identical(mode, "create")) {
     opened$created_current <- isTRUE(
       ledgr_store_create_current(opened$con, path)
