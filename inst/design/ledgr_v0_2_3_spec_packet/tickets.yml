@@ -6379,11 +6379,12 @@ workstreams:
   - id: 58
     name: "Close routed product defects"
     cut: 31
-    status: "planned"
+    status: "complete"
+    accepted: "2026-12-06 by the maintainer ('I accept WS58'), following the clean-context Claude CLI focused PASS at f216cbb2 and the green local check recorded in 7d455890."
     depends_on_workstream: 57
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "after LDG-3322", reason: "Each routed defect has a failure-sensitive witness and the scoped fix; the persisted range has one format bump, with honest identity attribution and no compatibility code."}
-    close_review: "CHANGES_REQUIRED at 0c87e5e0 (independent clean-context Claude CLI, Type 1); close_review_58.md. Corrected the first-error latch and worker attach, expanded their detecting witnesses, scoped the installed-parent test, declared the mirai floor and guarded subset printing. Focused independent Claude CLI review at f216cbb2: PASS, no new findings (source review). Awaiting maintainer acceptance."
+    close_review: "CHANGES_REQUIRED at 0c87e5e0 (independent clean-context Claude CLI, Type 1); close_review_58.md. Corrected the first-error latch and worker attach, expanded their detecting witnesses, scoped the installed-parent test, declared the mirai floor and guarded subset printing. Focused independent Claude CLI review at f216cbb2: PASS, no new findings (source review)."
   - id: 59
     name: "Finish narrow cleanup handoffs and verify the cut"
     cut: 31
@@ -11871,7 +11872,7 @@ tickets:
   - id: "LDG-3315"
     title: "Bind sweep workers to the parent's ledgr build"
     workstream: 58
-    status: "planned"
+    status: "complete"
     priority: "P0"
     effort: "M"
     dependencies: ["LDG-3314"]
@@ -11886,7 +11887,7 @@ tickets:
   - id: "LDG-3316"
     title: "Reject an undersized supplied history substrate"
     workstream: 58
-    status: "planned"
+    status: "complete"
     priority: "P1"
     effort: "S"
     dependencies: ["LDG-3315"]
@@ -11898,7 +11899,7 @@ tickets:
   - id: "LDG-3317"
     title: "Keep the original store append failure"
     workstream: 58
-    status: "planned"
+    status: "complete"
     priority: "P1"
     effort: "M"
     dependencies: ["LDG-3316"]
@@ -11911,7 +11912,7 @@ tickets:
   - id: "LDG-3318"
     title: "Read markers and stored identity from their exact owners"
     workstream: 58
-    status: "planned"
+    status: "complete"
     priority: "P0"
     effort: "M"
     dependencies: ["LDG-3317"]
@@ -11926,7 +11927,7 @@ tickets:
   - id: "LDG-3319"
     title: "Preserve original-row text in non-UTF-8 locales"
     workstream: 58
-    status: "planned"
+    status: "complete"
     priority: "P1"
     effort: "S"
     dependencies: ["LDG-3318"]
@@ -11938,7 +11939,7 @@ tickets:
   - id: "LDG-3320"
     title: "Persist the sweep scoring range independently of retention"
     workstream: 58
-    status: "planned"
+    status: "complete"
     priority: "P1"
     effort: "M"
     dependencies: ["LDG-3319"]
@@ -11960,7 +11961,7 @@ tickets:
   - id: "LDG-3321"
     title: "Flag invalid schedule evidence without blocking run discovery"
     workstream: 58
-    status: "planned"
+    status: "complete"
     priority: "P1"
     effort: "S"
     dependencies: ["LDG-3320"]
@@ -11986,7 +11987,7 @@ tickets:
   - id: "LDG-3322"
     title: "Dispose of the unresolved risk-parameter refusal handoff"
     workstream: 58
-    status: "planned"
+    status: "complete"
     priority: "P2"
     effort: "S"
     dependencies: ["LDG-3321"]
