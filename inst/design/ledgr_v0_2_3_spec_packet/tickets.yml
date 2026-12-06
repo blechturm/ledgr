@@ -6370,11 +6370,12 @@ workstreams:
   - id: 57
     name: "Subtract redundant product work"
     cut: 31
-    status: "planned"
+    status: "complete"
+    accepted: "2026-12-06 by the maintainer ('I accept WS57'), after the clean-context Claude CLI focused PASS at 669f4036 and the green local package check recorded in 9e5f3317."
     depends_on_workstream: 56
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "after LDG-3314", reason: "Confirm the work was removed, not hidden behind another layer; the rebuilt suite and fixed parity comparisons detect regressions without an oracle change. Walk the seven optimization shapes on touched production paths."}
-    close_review: "PASS_AFTER_PATCHES at 07f8e18d (independent clean-context Claude CLI, Type 1); close_review_57.md. Corrected the peer oracle, debug transfer and payload lifetime; routed contract wording and corrected completion evidence. Focused independent Claude CLI review at 669f4036: PASS, all five findings resolved, no new findings (source review). Awaiting maintainer acceptance."
+    close_review: "PASS_AFTER_PATCHES at 07f8e18d (independent clean-context Claude CLI, Type 1); close_review_57.md. Corrected the peer oracle, debug transfer and payload lifetime; routed contract wording and corrected completion evidence. Focused independent Claude CLI review at 669f4036: PASS, all five findings resolved, no new findings (source review)."
   - id: 58
     name: "Close routed product defects"
     cut: 31
@@ -11812,7 +11813,7 @@ tickets:
   - id: "LDG-3312"
     title: "Remove the feature payload round trip and dead context accessors"
     workstream: 57
-    status: "planned"
+    status: "complete"
     priority: "P1"
     effort: "M"
     dependencies: ["LDG-3311"]
@@ -11836,7 +11837,7 @@ tickets:
   - id: "LDG-3313"
     title: "Remove repeated membership, walk-forward and pulse work"
     workstream: 57
-    status: "planned"
+    status: "complete"
     priority: "P1"
     effort: "L"
     dependencies: ["LDG-3312"]
@@ -11852,7 +11853,7 @@ tickets:
   - id: "LDG-3314"
     title: "Keep one publication boundary and remove dead plumbing"
     workstream: 57
-    status: "planned"
+    status: "complete"
     priority: "P1"
     effort: "L"
     dependencies: ["LDG-3313"]
