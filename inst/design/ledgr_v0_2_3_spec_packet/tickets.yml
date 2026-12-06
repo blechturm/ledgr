@@ -6383,7 +6383,7 @@ workstreams:
     depends_on_workstream: 57
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "after LDG-3322", reason: "Each routed defect has a failure-sensitive witness and the scoped fix; the persisted range has one format bump, with honest identity attribution and no compatibility code."}
-    close_review: "CHANGES_REQUIRED at 0c87e5e0 (independent clean-context Claude CLI, Type 1); close_review_58.md. Corrected the first-error latch and worker attach, expanded their detecting witnesses, scoped the installed-parent test, declared the mirai floor and guarded subset printing. Focused confirmation pending."
+    close_review: "CHANGES_REQUIRED at 0c87e5e0 (independent clean-context Claude CLI, Type 1); close_review_58.md. Corrected the first-error latch and worker attach, expanded their detecting witnesses, scoped the installed-parent test, declared the mirai floor and guarded subset printing. Focused independent Claude CLI review at f216cbb2: PASS, no new findings (source review). Awaiting maintainer acceptance."
   - id: 59
     name: "Finish narrow cleanup handoffs and verify the cut"
     cut: 31
@@ -11996,6 +11996,7 @@ tickets:
     evidence:
       - "Draft baseline 0a0fdaf9: the public unresolved-risk case in test-target-risk-transformation.R passes with ledgr_invalid_risk_plan before any ledger write, matching contract-execution-target-risk. No product or test change proposed; verify the no-change disposition at close."
       - "WS58 reran test-target-risk-transformation.R: an unresolved ledgr_param() passed as cap refuses ledgr_run() and marks the sweep candidate FAILED with ledgr_invalid_risk_plan, as contract-execution-target-risk specifies. No change to the refusal or its expectation; the only edit in the test file is LDG-3320's format-7 literal."
+      - "WS58 close verification, Windows R 4.6.1 on an exact archive of f216cbb2: R CMD build --no-build-vignettes --no-manual and R CMD check --no-manual --ignore-vignettes return Status: OK. The full debug-on suite reports 8,017 passing expectations, zero failures, warnings or skips; the five WS58 disposition guards are removed. Vignettes were not rebuilt. tools/debug-comparison.R on the corrected build: 11 workloads and all 49 outputs identical debug off/on. Formatting lint found nothing on the touched R and test files."
   - id: "LDG-3323"
     title: "Close owned DuckDB drivers and review cleanup handoffs"
     workstream: 59
