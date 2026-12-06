@@ -1519,6 +1519,17 @@ execution-sensitive economics cuts are held to rule 17 instead.
     line count and its identity impact under rule 5. A finding that turns
     out to need a behavior or contract change goes to its owner. WS14
     measures after it.
+  - **Test cost and the CRAN option (maintainer, 2026-12-06).** The rebuilt
+    suite takes about 15 minutes with debug off, spread flat (median test
+    1.03 s; the slowest 20 tests are 21 %; Cut 30 record
+    dev/test_cut/evidence/ldg3311/timing/). Scheduled after the test rebuild
+    cut: first measure where the per-test time goes (snapshot and store
+    setup, in-memory against on-disk stores, shared small builders), then
+    decide. All options stay open until the measurement is in: a CRAN subset
+    (a rule change), cheaper setup, a few skip_on_cran() lines for genuinely
+    heavy workloads with their reasons, or a combination. No option is
+    pre-selected; the measurement and the choice come back to the maintainer
+    before any change.
 - **Old-code citations (maintainer, 2026-11-04).** Before the switch cut
   deletes the current fold, it tags the last commit with the old core as
   `pre-lean-core` and adds one sentence to `inst/design/README.md`: code
