@@ -94,6 +94,11 @@ doing. This supersedes the one-pass limit in revision 5.
 Revision 23 records the maintainer's 2026-12-06 narrow WS58 exception for
 the named Cut 31 defects and their detecting tests. The subtraction rules
 remain unchanged for WS57.
+
+Status on 2026-12-06: Cut 30 (plain test suite) and Cut 31 (product
+cleanup) are closed. The next cut is governance, then WS14 measures the
+cleaned core. See [tickets.yml](tickets.yml) for Cut 31's closeout and
+verification evidence. This status update does not change the sequence.
 Inputs: the roadmap and the [inventory reconciliation](https://github.com/blechturm/ledgr/blob/ea580bc6b1d345f7aae9e6836b4f12fe94e18afe/inst/design/ledgr_v0_2_3_spec_packet/inventory_reconciliation.md).
 
 **Release goal:** a coherent, readable path from declared features to

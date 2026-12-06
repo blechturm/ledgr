@@ -1,7 +1,8 @@
 # ledgr v0.2.3 Spec Packet
 
 Role: living; current packet front door.
-Status: working. Cut 24 (feature engine stages 2-3) is the current cut.
+Status: working. Cut 31 (product cleanup after the test rebuild) is closed;
+the governance cut is next in the macro plan.
 Authority: routing only. The roadmap owns scope, the macro plan owns uncut
 order, and the tickets file owns accepted cuts and implementation sequence.
 

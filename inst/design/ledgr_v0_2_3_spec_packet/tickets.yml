@@ -5746,8 +5746,9 @@ cuts:
   - id: 31
     name: "Product cleanup after the test rebuild"
     cut: "2026-12-05"
-    status: "open"
+    status: "closed"
     accepted: "2026-12-06 by the maintainer after reconciliation on 0a0fdaf9 ('I accept Cut 31'). Implement WS57, then obtain independent clean-context Claude CLI Type 1 close review and correct in scope; WS58 waits for WS57 acceptance."
+    closed: "2026-12-06 by the maintainer ('I accept WS59 and Cut 31'), after WS59's independent focused PASS and exact-candidate verification at 7ca8808b. All fourteen tickets are complete."
     opening: >-
       Drafted by Codex for maintainer edit. Reconciled on 2026-12-06 against
       accepted Cut 30 at release/v0.2.3 0a0fdaf9 (WS56 accepted; LDG-3310
@@ -5852,8 +5853,22 @@ cuts:
       peer repair or publication, editorial rewrite, governance rewrite,
       private-lake rebuild and new test selection or timing gates.
     workstreams: [57, 58, 59]
-    cut_review: "Provisional CHANGES_REQUIRED in cut_review_31.md (independent clean-context Codex, Type 1 and ticket grain, against draft base be3c3397); seven draft patches applied, then focused confirmation PASS. Cut 30 handoff reconciled by the draft author at 0a0fdaf9; not a new independent verdict. Maintainer accepted the reconciled cut on 2026-12-06."
-    close_review: "WS57 and WS58 are accepted. WS59 independent clean-context Claude CLI Type 1 at 5f49b7aa: PASS_AFTER_PATCHES; close_review_59.md. Focused independent review at 7ca8808b: PASS (source review). Exact-candidate package check, full suite and parity pass (LDG-3325). Awaiting maintainer acceptance. Record independent verdicts, consequences and maintainer decision turns once at actual cut close."
+    cut_review: "Provisional CHANGES_REQUIRED in [cut_review_31.md](https://github.com/blechturm/ledgr/blob/3ee3568126acd04979e2019ac829d01f7f6db8b7/inst/design/ledgr_v0_2_3_spec_packet/cut_review_31.md) (independent clean-context Codex, Type 1 and ticket grain, against draft base be3c3397); seven draft patches applied, then focused confirmation PASS. Cut 30 handoff reconciled by the draft author at 0a0fdaf9; not a new independent verdict. Maintainer accepted the reconciled cut on 2026-12-06."
+    close_review: "WS57-WS59 accepted after their independent focused reviews. Exact-candidate package check, full suite and parity pass at 7ca8808b (LDG-3325). The original reviews are preserved at pre-close commit 3ee35681."
+    closeout: >-
+      Eight independent verdicts over fourteen completed tickets (0.571,
+      measured, not gated): two at cut review and six across workstream close
+      and focused reviews. Four Type 1 reviews with findings (two
+      CHANGES_REQUIRED and two PASS_AFTER_PATCHES) produced seven draft
+      corrections and five WS57, six WS58 and four WS59 findings. These changed
+      ticket scope or detectors, implementation, or the verification and
+      handoff record; no Type 2 concern was raised. Four finding-free PASS
+      verdicts confirmed the corrections without new changes. The maintainer
+      directed row-local flagging with strict single-run refusal, authorized
+      the narrow WS58 defect/test lane, accepted the reconciled cut, and
+      separately accepted WS57, WS58, and WS59 with cut close. No tickets were
+      dropped. No performance claim was made; private and peer measurements
+      stay with WS14/WS3, and governance and teaching follow the handoff below.
     handoff: >-
       After acceptance and integration, the governance cut receives the
       rebuilt plain suite, with the Cut 30 one-time fault tooling still
@@ -6386,7 +6401,7 @@ workstreams:
     depends_on_workstream: 56
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "after LDG-3314", reason: "Confirm the work was removed, not hidden behind another layer; the rebuilt suite and fixed parity comparisons detect regressions without an oracle change. Walk the seven optimization shapes on touched production paths."}
-    close_review: "PASS_AFTER_PATCHES at 07f8e18d (independent clean-context Claude CLI, Type 1); close_review_57.md. Corrected the peer oracle, debug transfer and payload lifetime; routed contract wording and corrected completion evidence. Focused independent Claude CLI review at 669f4036: PASS, all five findings resolved, no new findings (source review)."
+    close_review: "PASS_AFTER_PATCHES at 07f8e18d (independent clean-context Claude CLI, Type 1); [close_review_57.md](https://github.com/blechturm/ledgr/blob/3ee3568126acd04979e2019ac829d01f7f6db8b7/inst/design/ledgr_v0_2_3_spec_packet/close_review_57.md). Corrected the peer oracle, debug transfer and payload lifetime; routed contract wording and corrected completion evidence. Focused independent Claude CLI review at 669f4036: PASS, all five findings resolved, no new findings (source review)."
   - id: 58
     name: "Close routed product defects"
     cut: 31
@@ -6395,15 +6410,16 @@ workstreams:
     depends_on_workstream: 57
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "after LDG-3322", reason: "Each routed defect has a failure-sensitive witness and the scoped fix; the persisted range has one format bump, with honest identity attribution and no compatibility code."}
-    close_review: "CHANGES_REQUIRED at 0c87e5e0 (independent clean-context Claude CLI, Type 1); close_review_58.md. Corrected the first-error latch and worker attach, expanded their detecting witnesses, scoped the installed-parent test, declared the mirai floor and guarded subset printing. Focused independent Claude CLI review at f216cbb2: PASS, no new findings (source review)."
+    close_review: "CHANGES_REQUIRED at 0c87e5e0 (independent clean-context Claude CLI, Type 1); [close_review_58.md](https://github.com/blechturm/ledgr/blob/3ee3568126acd04979e2019ac829d01f7f6db8b7/inst/design/ledgr_v0_2_3_spec_packet/close_review_58.md). Corrected the first-error latch and worker attach, expanded their detecting witnesses, scoped the installed-parent test, declared the mirai floor and guarded subset printing. Focused independent Claude CLI review at f216cbb2: PASS, no new findings (source review)."
   - id: 59
     name: "Finish narrow cleanup handoffs and verify the cut"
     cut: 31
-    status: "planned"
+    status: "complete"
+    accepted: "2026-12-06 by the maintainer ('I accept WS59 and Cut 31'), after the clean-context Claude CLI focused PASS at 7ca8808b and the green exact-candidate verification recorded in 3ee35681."
     depends_on_workstream: 58
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "after LDG-3325", reason: "Drivers close when owned, the on-demand scan reaches the live fold, handoffs have concrete dispositions, and the final cut is verified on the rebuilt suite without new governance machinery."}
-    close_review: "PASS_AFTER_PATCHES at 5f49b7aa (independent clean-context Claude CLI, Type 1); close_review_59.md. Removed the unreachable runner JSON branch and recorded the preflight remainder and governance/WS14 handoff. Focused independent review at 7ca8808b: PASS, no new findings (source review). Awaiting maintainer acceptance."
+    close_review: "PASS_AFTER_PATCHES at 5f49b7aa (independent clean-context Claude CLI, Type 1); [close_review_59.md](https://github.com/blechturm/ledgr/blob/3ee3568126acd04979e2019ac829d01f7f6db8b7/inst/design/ledgr_v0_2_3_spec_packet/close_review_59.md). Removed the unreachable runner JSON branch and recorded the preflight remainder and governance/WS14 handoff. Focused independent review at 7ca8808b: PASS, no new findings (source review)."
 tickets:
   - id: "LDG-3126"
     title: "Activate the v0.2.3 ticket authority"
@@ -12013,7 +12029,7 @@ tickets:
   - id: "LDG-3323"
     title: "Close owned DuckDB drivers and review cleanup handoffs"
     workstream: 59
-    status: "planned"
+    status: "complete"
     priority: "P1"
     effort: "M"
     dependencies: ["LDG-3322"]
@@ -12032,12 +12048,12 @@ tickets:
       - "Scratch ws59/owner_probe.R traces actual duckdb_shutdown calls by database path, not just connection invalidation. The 0a0fdaf9 opener tracks the memory seed instead of its actual file driver. Candidate explicitly closes the actual driver after ordinary and refused file opens, neither a borrowed close nor closing one of two live connections shuts it down early, and CSV success and invalid-UTF-8 refusal each close their owned in-memory driver. Raw ledgr_db_init() success still transfers the connection to the caller."
       - "Scratch ws59/preflight_probe.R: a fresh installed process refuses an unknown strategy symbol without loading tools, then accepts the legitimate file_ext Tier 1 lookup, loading tools only for that match. Priority metadata is read once without installed.packages(); worker identity still hashes the same files with the existing digest dependency, eliminating WS58's eager tools import. No strategy tier policy or collapse default changed. R/collapse-determinism.R had no surviving caller or test."
       - "Cut 28 item 10 rows 29/33/34: removed only the debug sizing-skip check on complete planes (the sizing path cannot emit that skip there); retained the independent simple/general lot equivalence check and the no-overlapping-hydration-chunk write invariant. No production refusal removed. In R/config-validate.R the discarded JSON-text branch had no caller: config construction and private run prepare use lists, and persisted run/walk-forward readers decode before validation."
-      - "Review corrections (close_review_59.md): removed the unreachable JSON branch in run-prepare.R after list validation. Retained the existing Tier 1 lookup policy and routed broader preflight startup loads to WS14; documented the tested DuckDB 2.0.1 driver validity semantics."
+      - "Review corrections (see WS59's close_review link): removed the unreachable JSON branch in run-prepare.R after list validation. Retained the existing Tier 1 lookup policy and routed broader preflight startup loads to WS14; documented the tested DuckDB 2.0.1 driver validity semantics."
       - "Current guarded vignette labels (four articles, nine chunks): custom-indicators adapter-csv and data-input-and-snapshots csv-snapshot/csv-with-instruments require reader-supplied files; yahoo-snapshot requires a network download, so their guards stay. Indicators timestamp-troubleshooting and zero-sizing-troubleshooting require a live ctx or user strategy/setup; metric-contexts-and-conventions comparison-context, promotion-contexts and comparison-report require runs/experiments not built by those examples. Route these five teaching-only snippets to the existing WS12 editorial pass for runnable replacements where they earn their setup. No article edit or blanket enable."
   - id: "LDG-3324"
     title: "Re-root the on-demand scan on the live fold"
     workstream: 59
-    status: "planned"
+    status: "complete"
     priority: "P2"
     effort: "S"
     dependencies: ["LDG-3323"]
@@ -12049,7 +12065,7 @@ tickets:
   - id: "LDG-3325"
     title: "Verify and close the cleanup cut on the rebuilt suite"
     workstream: 59
-    status: "planned"
+    status: "complete"
     priority: "P1"
     effort: "M"
     dependencies: ["LDG-3324"]
