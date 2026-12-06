@@ -5743,6 +5743,117 @@ cuts:
       ranges and consequential rejection reasons are kept under
       rfc_cycle.md's record rule.
     cut_review: "Round 1 CHANGES_REQUIRED in cut_review_30.md (independent clean-context Codex CLI, gpt-6.1-sol/high, Type 2, at ca3f34b6): findings 1-9 (a found product defect stops for the maintainer instead of a skip; unowned diagnostic-input and documentation groups and corrected group counts; heavy-block mining and keep-useful rule; the debug comparison moved to the pilot; the retained extractor and refusal capture adapted to temporary output; the campaign planned on the complete new suite with 118 mutations, 123 condition jobs and 4 controls; the exact R floor and real locale differences; bundle fault batches dropped and duplication review named; corrected measured input), each applied with the reviewer's text at 613a0ab6. Re-review 1 PASS_WITH_PATCHES (cut_review_30_rereview_1.md, at 613a0ab6): one patch (platform workload evidence belongs to LDG-3302 and LDG-3311, not the empty-suite CI ticket), applied verbatim. Ratio: 2 reviews, 1 correction pass."
+  - id: 31
+    name: "Product cleanup after the test rebuild"
+    cut: "2026-12-05"
+    status: "open"
+    accepted: "2026-12-06 by the maintainer after reconciliation on 0a0fdaf9 ('I accept Cut 31'). Implement WS57, then obtain independent clean-context Claude CLI Type 1 close review and correct in scope; WS58 waits for WS57 acceptance."
+    opening: >-
+      Drafted by Codex for maintainer edit. Reconciled on 2026-12-06 against
+      accepted Cut 30 at release/v0.2.3 0a0fdaf9 (WS56 accepted; LDG-3310
+      and LDG-3311 complete; full tier 47636921160). IDs LDG-3312-LDG-3325
+      and workstreams 57-59 were free on that baseline.
+    authority: >-
+      macro_plan.md revisions 21 and 23 (WS14a product cleanup and order,
+      WS58-only exception; rules 5, 6, 16 and 17); contracts.md; the dated
+      maintainer dispositions in
+      Cut 28 amendments ws49, ws49d, ws49f and ws49j, summarized in
+      dev/lean_core/parity/evidence/ldg3293/routed.md; the Cut 29 handoff in
+      dev/test_cut/evidence/ldg3298/README.md; and the Cut 30 dispositions in
+      LDG-3302, LDG-3304, LDG-3305, LDG-3309 and LDG-3310.
+    source_table: >-
+      WS57 owns the A H2/H3/H11-H14 and B H8/H9/H11/H13/H14 subtraction
+      list and the A1-A4 switch cost corrections. WS58 owns the three
+      Cut 28 product defects and all five explicitly received Cut 30 defects,
+      including row-local schedule-evidence flagging. WS59 owns the
+      scan/lifecycle handoff and narrowly disposes of the remaining Cut 29
+      handoffs. The Cut 30 records of zero-feature sweep list shape,
+      PARTIAL walk-forward selection and v1 promotion provenance do not
+      establish product defects or authorize changing those behaviors.
+    baseline_handoff: >-
+      At 0a0fdaf9 the five skipped witnesses are present and still skipped:
+      TEMP marker and near-miss identity key (LDG-3318,
+      test-persistence-current-format.R and test-execution-and-feature-identity.R);
+      C-locale original-row text (LDG-3319, test-snapshot-off-session-bars.R);
+      default-retention scoring range (LDG-3320, test-scoring-and-feature-start.R);
+      negative schedule count (LDG-3321, test-persistence-run-discovery.R).
+      The two format versions are 126 and 6. The risk pin expects
+      ledgr_invalid_risk_plan, as does contract-execution-target-risk;
+      keep LDG-3322 as a no-change disposition on that evidence. The
+      disconnected collapse wrapper has no production caller or surviving
+      plain-suite test. The Cut 29 handoff pointers and Cut 30 fault records
+      survive; the one-time fault runner does not.
+    parity_baseline: >-
+      Use the unchanged Cut 30 topic pins (tests/testthat/) on the installed
+      0a0fdaf9 build. Sixteen focused topic files passed with debug on under
+      R 4.6.1, with only the five named skips and no changes to the suite.
+      LDG-3312: test-scoring-and-feature-start.R (late-start
+      SMA and implicit/precomputed sweep), test-execution-and-feature-identity.R
+      (feature aliases), and test-context-inspection.R (flat/long/wide views,
+      known empty mapped axis); compare ledgr_precompute_features()'s public
+      payload, ledgr_sweep() rows and ledgr_pulse_snapshot() reads. LDG-3313:
+      test-provider-knowledge-and-timing.R (complete/partial/lagged sets and
+      limit counters/refusals), test-walk-forward-fold-lifecycle.R (boundary
+      fill and distinct carried lots), test-selection-status-and-eligibility.R
+      (live and reopened scores), test-state-reconstruction.R (cash, positions
+      and equity) and test-target-risk-transformation.R (arithmetic and
+      refusal order); compare ledgr_walk_forward_folds(),
+      ledgr_walk_forward_scores(), ledgr_state_reconstruct() and fills, equity
+      and ledger via ledgr_results(). LDG-3314: the once-only cash/fill
+      transfer in test-event-staging-and-parallel-sweeps.R, and the finalise
+      without refolding, rollback and restart cases in
+      test-persistence-completion-evidence.R and test-persistence-fold-evidence.R;
+      compare ledgr_results() ledger/fills/equity/diagnostics and
+      ledgr_run_completion(). Pins constrain values; they do not prove work
+      was removed. Use fixed-input before/after probes on the reviewed
+      candidate only for uncovered edges (full payload and empty output
+      shape, combined membership overlap and lag, exact reconstruction
+      timestamp bytes, and removed work/ownership). Do not use the retired
+      Cut 28 fold test seam or substitute debug off/on for before/after.
+    decisions: >-
+      (1) Subtraction preserves observable behavior
+      without changing tests, fixtures or oracles. Preserve the exported
+      precompute result shape; removal of its payload member is not owned
+      here. The expected feature-engine provenance change from replacing a
+      fingerprinted representation path is recorded explicitly; do not
+      suppress it to keep old precomputes reusable. Other proposed behavior
+      changes return to their owners. (2) Under the narrow WS58 exception,
+      fix only the named defects and re-enable or add only their focused
+      detectors, keeping existing fixtures and expected results except for
+      the explicitly authorized decision (4) and the literal expectations
+      needed for the format bump in decision (3). No unrelated test edits.
+      (3) Only the scoring-range ticket is expected to change the
+      store format. Bump the experiment-store version/fingerprint and the
+      saved-sweep record version together; older artifacts refuse with the
+      existing classed gates. No migrations, legacy readers or
+      missing-marker fallbacks. Record snapshot hash rule, run identity and
+      store fingerprint impacts separately under rule 5; do not assume the
+      format bump leaves the other two unchanged without checking.
+      (4) Maintainer decision, 2026-12-05: ledgr_run_list() keeps the whole
+      inventory visible and explicitly flags a row with invalid recorded
+      schedule evidence. Amend contract-persistence-run-discovery to
+      distinguish inventory from single-run readers: ledgr_run_info() and
+      ledgr_run_open() keep their classed refusals. Do not drop the row, hide
+      corruption as missing telemetry, or weaken any store/snapshot gate.
+      Rejected: refuse the whole list because one bad run would make otherwise
+      healthy runs undiscoverable.
+    sequencing: >-
+      Cut 30 is accepted and integrated. The draft review, focused
+      confirmation and maintainer acceptance are recorded here. WS57 -> WS58 ->
+      WS59, with independent Type 1 close reviews and maintainer acceptance
+      at each boundary. No preparation step modifies Cut 30. Reuse an
+      on-demand targeted fault where useful; do not restore the retired
+      campaign tooling. Governance follows this cut, then WS14 measures the
+      cleaned product.
+    out_of_scope: >-
+      Another engine, new public capabilities other than the LDG-3321
+      inventory flag, changes to economic semantics,
+      retuning WS14, general verification or worker-transport redesign, WS3
+      peer repair or publication, editorial rewrite, governance rewrite,
+      private-lake rebuild and new test selection or timing gates.
+    workstreams: [57, 58, 59]
+    cut_review: "Provisional CHANGES_REQUIRED in cut_review_31.md (independent clean-context Codex, Type 1 and ticket grain, against draft base be3c3397); seven draft patches applied, then focused confirmation PASS. Cut 30 handoff reconciled by the draft author at 0a0fdaf9; not a new independent verdict. Maintainer accepted the reconciled cut on 2026-12-06."
+    close_review: "Pending. Record independent verdicts, consequence of findings by mode and maintainer decision turns once at close."
 review_gate:
   status: "retired"
   authority: "inst/design/rfc/rfc_governance_lifecycle_v0_2_2_synthesis.md Section 5, accepted 2026-10-14"
@@ -6256,6 +6367,27 @@ workstreams:
     depends_on_workstream: 55
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "close of workstream 56, after LDG-3311", reason: "The campaign ran every registered product fault under its registered conditions on the complete new suite, with clean baselines and controls; every miss was corrected and its fault rerun, or retired with an accepted reason; the five faults named in measured input (d) have ordinary detectors; every rule group was read once and its gaps recorded; the contract and RFC wording matches the maintainer's Section 8 decisions; the archive is deleted; R CMD check passes and CI is green on every tier; times and coverage are recorded."}
+  - id: 57
+    name: "Subtract redundant product work"
+    cut: 31
+    status: "planned"
+    depends_on_workstream: 56
+    requires_review_acceptance: true
+    review: {mode: "Type 1", point: "after LDG-3314", reason: "Confirm the work was removed, not hidden behind another layer; the rebuilt suite and fixed parity comparisons detect regressions without an oracle change. Walk the seven optimization shapes on touched production paths."}
+  - id: 58
+    name: "Close routed product defects"
+    cut: 31
+    status: "planned"
+    depends_on_workstream: 57
+    requires_review_acceptance: true
+    review: {mode: "Type 1", point: "after LDG-3322", reason: "Each routed defect has a failure-sensitive witness and the scoped fix; the persisted range has one format bump, with honest identity attribution and no compatibility code."}
+  - id: 59
+    name: "Finish narrow cleanup handoffs and verify the cut"
+    cut: 31
+    status: "planned"
+    depends_on_workstream: 58
+    requires_review_acceptance: true
+    review: {mode: "Type 1", point: "after LDG-3325", reason: "Drivers close when owned, the on-demand scan reaches the live fold, handoffs have concrete dispositions, and the final cut is verified on the rebuilt suite without new governance machinery."}
 tickets:
   - id: "LDG-3126"
     title: "Activate the v0.2.3 ticket authority"
@@ -11675,3 +11807,193 @@ tickets:
       - "Full tier 47581011574 on the WS56 close commit c11e1278 (after the re-review patches): lint, the minimal job, Linux release (R CMD check, debug comparison, coverage) and Linux R 4.6.0 green; Windows release failed R CMD check with one WARNING, \"'::' or ':::' import not declared from: 'jsonlite'\" (checking for unstated dependencies in tests): two campaign-era tests parsed completion JSON with jsonlite, which DESCRIPTION does not declare (frozen). Both now use the declared yyjsonr with length1_array_asis = TRUE, and assert a one-element array as I(\"BBB\") / I(\"AAA\"), as strict as the former list(\"BBB\"): a scalar still fails. A scan of every pkg:: use in the test R files against DESCRIPTION finds no other undeclared package (NotAPkg in test-context-indicator-computation.R is a string input). The two files pass with debug 1 (15 tests, 230 expectations)."
       - "CI on the final cut commits: push tier 47619401917 green on the yyjsonr fix (lint, minimal job, Linux release); full tier 47636921160 green on the commit after it (documentation-only change): Linux release R CMD check Status OK, DEBUG_COMPARISON_IDENTICAL (11 workloads, 49 outputs), hosted coverage 82.83 % (reported, not enforced; least covered files as in close_record.md: demo-strategies 0, collapse-determinism 0, ledgr-package 0, compiled-spot-fifo 26.5, feature-parameters 51.8, fold-reconstruction 57.6 ...); Windows release Status 3 NOTEs (the pre-existing product notes) and DEBUG_COMPARISON_IDENTICAL; Linux R 4.6.0 green; minimal job green; lint green. Hosted job times: Linux release 50.0 min (the suite twice: check and coverage), Windows 41.5, Linux R 4.6.0 28.7, minimal 22.8, lint 2.8."
       - "Maintainer acceptance (2026-12-06, 'once the CI is green please do the merge'), after the WS56 close review (round 1 CHANGES_REQUIRED, two findings fixed; re-review 1 PASS_WITH_PATCHES, three wording patches applied verbatim) and the green full tier 47636921160."
+
+  - id: "LDG-3312"
+    title: "Remove the feature payload round trip and dead context accessors"
+    workstream: 57
+    status: "planned"
+    priority: "P1"
+    effort: "M"
+    dependencies: ["LDG-3311"]
+    scope: >-
+      A H2/H3. Trace current callers, including sweep, explicit precompute,
+      experiment pulse inspection, active tests and tooling. Remove the
+      matrix-to-payload-to-matrix pass by consuming the prepared matrices
+      directly at those boundaries. Keep the existing payload member of
+      ledgr_precompute_features() with its current shape and values: explicit
+      precompute materializes it once as returned data, not as projection
+      input. Remove only demonstrably dead accessors. Update the existing
+      feature-engine fingerprint binding for any replaced helper, not the
+      history or snapshot hash rule.
+    acceptance:
+      - "Trace or source evidence distinguishes the old round trip from direct projection. Implicit sweep and experiment pulse inspection do not construct the discarded payload; explicit precompute keeps the same exported members and constructs the payload once, without rebuilding the projection from it."
+      - "Feature and history values, concrete IDs and aliases, axes, missingness, evidence planes and surviving context reads agree, including an empty axis. Old precomputes refuse via ledgr_precomputed_engine_mismatch when the feature-engine digest changes; current precompute reuse agrees with the implicit path. Record the precise digest and any downstream identity delta. The rebuilt suite passes unchanged; record removed paths and net lines."
+  - id: "LDG-3313"
+    title: "Remove repeated membership, walk-forward and pulse work"
+    workstream: 57
+    status: "planned"
+    priority: "P1"
+    effort: "L"
+    dependencies: ["LDG-3312"]
+    scope: "A H11-H14 and Cut 28 A1-A4. Replace pairwise membership checking with ordered/grouped checks, remove intermediate walk-forward score frames and the second carry replay, vector-format the public reconstruction equity POSIXct column once, restore the three cheap risk-step guards and drop the duplicate close-missing check. Do not alter membership, score, carry, timestamp or risk semantics."
+    acceptance:
+      - "A grouped check replaces pairwise work. Compare exact canonical membership counts and refusal payloads with the baseline on adversarial complete/incomplete and overlapping records with distinct effective and knowledge clocks, including revisions superseded between sessions, below and above the segment limit."
+      - "The active walk-forward path has no intermediate score-frame round trip and no second replay. Score order, fields and flat/carry outputs agree with the baseline. A frozen carry witness has differing positions at the last decision and after a later fill, so substituting terminal replay positions fails."
+      - "Timestamp columns are byte-identical across the relevant empty and nonempty paths; hot-path source or trace shows no per-row reformatting at the removed site. Risk guard probes preserve original classes, text, validation order and successful results."
+      - "Walk the seven optimization shapes on the touched paths; the existing Cut 28 two-pass scan may supply the fold roots before WS57 close, without waiting for LDG-3324. The rebuilt suite and relevant parity evidence remain unchanged; no per-workstream timing gate."
+  - id: "LDG-3314"
+    title: "Keep one publication boundary and remove dead plumbing"
+    workstream: 57
+    status: "planned"
+    priority: "P1"
+    effort: "L"
+    dependencies: ["LDG-3313"]
+    scope: "B H8/H9/H11/H13/H14. Retire the duplicate output-handler append boundary and dead methods; remove only finalisation rereads/revalidation already discharged by the same authoritative owner. Clean shadowed names and obsolete internal design-history vocabulary. Retain all external validation, transaction, publication and resume guarantees."
+    acceptance:
+      - "An owner/call trace shows one publication boundary and identifies each removed duplicate check and its surviving owner. No constructor, active caller or documented contract references a removed method."
+      - "Same committed event order, typed accounting, diagnostic content, completion, stop and recovery outcomes before and after; use the existing pin and fixture comparisons. No test, fixture or oracle rewrite. Record removed lines, identity and rule-17 disposition with the review."
+  - id: "LDG-3315"
+    title: "Bind sweep workers to the parent's ledgr build"
+    workstream: 58
+    status: "planned"
+    priority: "P0"
+    effort: "M"
+    dependencies: ["LDG-3314"]
+    scope: "Cut 28 routed item 4. Remove getwd() as authority to select worker package code. Workers reproduce the parent's actual installed or explicitly loaded development build, or refuse a mismatch before candidate evaluation; no new backend or transport."
+    acceptance:
+      - "An installed parent launched from a different ledgr source checkout gives workers the installed parent code or refuses before any candidate is evaluated. Use distinguishable builds, not a version string shared by both. Reinstating the old getwd() fallback must fail the witness."
+      - "A supported development parent still gives workers the same actual code; serial/parallel results, candidate order and identity agree on the unchanged case."
+  - id: "LDG-3316"
+    title: "Reject an undersized supplied history substrate"
+    workstream: 58
+    status: "planned"
+    priority: "P1"
+    effort: "S"
+    dependencies: ["LDG-3315"]
+    scope: "Cut 28 routed item 1. Check the trusted substrate's prepared coverage once at the private runner boundary against the authoritative required range including hydration where applicable, not an axis derived from its possibly truncated calendar. Do not hash or reprepare the substrate."
+    acceptance:
+      - "A genuinely prepared bar-native substrate from the same snapshot, ending before a later required execution pulse, refuses with ledgr_invalid_history_substrate before the fold; this input must pass the old guard. A full-range twin and the ordinary internally prepared case produce the same results; preserve declared-session and continuation semantics."
+  - id: "LDG-3317"
+    title: "Keep the original store append failure"
+    workstream: 58
+    status: "planned"
+    priority: "P1"
+    effort: "M"
+    dependencies: ["LDG-3316"]
+    scope: "Cut 28 routed item 2 and its mask_probe.R. Preserve the first database failure when the append cleanup also faults. Keep the existing transaction owner and no partial write; no connection wrapper."
+    acceptance:
+      - "A reproducible constraint failure during append reports that failure rather than the subsequent aborted-transaction cleanup message, with no ledger rows committed by the failed operation. Clean append results are identical."
+  - id: "LDG-3318"
+    title: "Read markers and stored identity from their exact owners"
+    workstream: 58
+    status: "planned"
+    priority: "P0"
+    effort: "M"
+    dependencies: ["LDG-3317"]
+    scope: "Cut 30 K1/K2, LDG-3310 and LDG-3304 evidence. Qualify store markers by the intended store catalogue and main schema; read stored identity fields by exact key. No rehash, additional store pass or fallback."
+    acceptance:
+      - "A populated store with no real marker still refuses with ledgr_store_rebuild_required and cause missing_marker despite a same-name TEMP marker carrying the executing build's exact current version and fingerprint. Activate the preserved test in test-persistence-current-format.R and make this decoy track the version bump in LDG-3320 so it remains capable of admitting the store on the old guard. Real markers are read on ordinary and attached-store routes."
+      - "Replacing identity_rule_version with identity_rule_version_x is treated exactly as a missing identity rule, with each existing classed refusal; a valid exact key still works. Activate the preserved stored-configuration witness in test-execution-and-feature-identity.R, and distinguish the independent existing-run registration/resume and persisted walk-forward session metadata readers as well as reopen."
+  - id: "LDG-3319"
+    title: "Preserve original-row text in non-UTF-8 locales"
+    workstream: 58
+    status: "planned"
+    priority: "P1"
+    effort: "S"
+    dependencies: ["LDG-3318"]
+    scope: "Cut 30 LDG-3305 evidence. Mark already-encoded UTF-8 at the original-row serialization boundary; no changing the canonical record or re-encoding row by row."
+    acceptance:
+      - "The existing original-row text oracle in test-snapshot-off-session-bars.R passes under a real C-locale writer and under a UTF-8 writer for off-session and quarantine records; removing the encoding fix fails the C-locale witness. Remove the defect-specific guard and preserve existing good UTF-8 bytes."
+  - id: "LDG-3320"
+    title: "Persist the sweep scoring range independently of retention"
+    workstream: 58
+    status: "planned"
+    priority: "P1"
+    effort: "M"
+    dependencies: ["LDG-3319"]
+    scope: >-
+      Cut 30 LDG-3304; contract-execution-window-start and
+      contract-persistence-current-format. Store the scoring range with the
+      saved sweep and reopen from that record, not retained return rows.
+      Own the experiment-store version (baseline 126) and saved-sweep
+      record version (baseline 6) bumps, store fingerprint, golden
+      catalogue and dependent literal expectations, contract/help version
+      references, old-artifact refusals and rebuild note. The old versions
+      were checked at the accepted Cut 30 baseline 0a0fdaf9.
+    acceptance:
+      - "Default-retention save/reopen preserves the same exact dated scoring bounds without retained returns; activate the existing skipped assertion. Retained-return and undated witness behavior and promotion stay intact. Removing the saved-range read or write fails the dated default-retention case."
+      - "Current-format stores work. The previous store version refuses with ledgr_store_rebuild_required and cause older; separately, a current store containing a previous saved-sweep record version refuses with ledgr_sweep_schema_incompatible. No migration or missing-field interpretation. Keep the TEMP decoy regression sensitive after the bump and report native snapshot, config and store identity effects separately."
+  - id: "LDG-3321"
+    title: "Flag invalid schedule evidence without blocking run discovery"
+    workstream: 58
+    status: "planned"
+    priority: "P1"
+    effort: "S"
+    dependencies: ["LDG-3320"]
+    scope: >-
+      Cut 30 LDG-3309 and decision (4). Amend
+      contract-persistence-run-discovery and the run-list help. Expose one
+      row-aligned logical schedule_evidence_invalid field in ledgr_run_list()
+      and visibly identify the flagged run in its print. Flag only row-local
+      ledgr_schedule_identity_mismatch findings under the existing schedule
+      validation rules; do not convert unrelated errors into flags. Preserve
+      the recorded fields, row order and filters. Place the new flag before
+      the contracted completion/valuation column tail. Retain the existing
+      ledgr_run_info() and ledgr_run_open() checks. No schema change, per-run
+      database round trips or full trace reads.
+    acceptance:
+      - "A mixed inventory returns the healthy and corrupt rows together in the original order; a completed scheduled run with scheduled_skip_count = -1 is TRUE in schedule_evidence_invalid and keeps the recorded value. The print names the flagged run even when the ordinary or include_archived display truncates table rows. Healthy scheduled and genuinely unscheduled runs are FALSE; an unfinished run is not flagged merely for missing counts. An empty inventory has a logical(0) flag."
+      - "Reuse the skipped LDG-3309 inventory witness with the expectation change attributed to decision (4). Independently of the bad count, cover both provenance fields absent with the config still declaring a schedule, and valid self-consistent provenance disagreeing with config; the count-only and provenance-only shortcuts must fail. The corrupt completed run still refuses under ledgr_run_info() and ledgr_run_open() with ledgr_schedule_identity_mismatch, and a healthy run in the mixed list still opens."
+      - "Existing public current-store and split attached-snapshot gate witnesses in test-verification-store-and-codebase-gates.R still pass. The inventory propagates its store-level refusal, does not mark a whole store valid based on row flags and does not do one query per run. Document the flag as row-local evidence, not a validation certificate."
+  - id: "LDG-3322"
+    title: "Dispose of the unresolved risk-parameter refusal handoff"
+    workstream: 58
+    status: "planned"
+    priority: "P2"
+    effort: "S"
+    dependencies: ["LDG-3321"]
+    scope: "Cut 29 handoff: the pin and contract named different refusal classes for an unresolved ledgr_param() risk value. Check the current public failure and active contract. Do not change the pin or select new semantics to make a test green."
+    acceptance:
+      - "Record the minimal public probe and cite the controlling rule. If already aligned, close without change; if the authoritative class unambiguously differs, restore and test it in the risk topic. If authority conflicts, obtain a maintainer disposition before any code or expected-result change."
+    evidence:
+      - "Draft baseline 0a0fdaf9: the public unresolved-risk case in test-target-risk-transformation.R passes with ledgr_invalid_risk_plan before any ledger write, matching contract-execution-target-risk. No product or test change proposed; verify the no-change disposition at close."
+  - id: "LDG-3323"
+    title: "Close owned DuckDB drivers and review cleanup handoffs"
+    workstream: 59
+    status: "planned"
+    priority: "P1"
+    effort: "M"
+    dependencies: ["LDG-3322"]
+    scope: >-
+      Cut 28 routed items 6-7; Cut 29 FIX_ROUND_3 D3 and four vignette
+      handoffs; Cut 30 LDG-3302's dead JSON-text config-validator candidate.
+      Close drivers only where ledgr owns them. Recheck live callers for
+      the candidates and identify the affected eval:false chunks within
+      the four named articles. No changes to collapse defaults or editorial
+      rewrite.
+    acceptance:
+      - "Success and failure release ledgr-owned drivers at the owner boundary, while borrowed or still-held connections are usable. A small owner-site check or one-off observer distinguishes explicit shutdown from omission; dbIsValid() after disconnect alone is not evidence. The change does not mask failure or move cleanup into the fold."
+      - "A clean R process exercises ledgr_strategy_preflight() without loading tools as a side effect while the legitimate tier lookup still works. Remove the named disconnected collapse wrapper once non-use is confirmed; no test of it survives in the Cut 30 suite. Do not change the live tests or rewrite deterministic behavior."
+      - "Each of the three unreachable debug assertions is retained for a named invariant or removed as dead, without removing a production refusal. Dispose explicitly of the JSON-text validator branch after checking actual callers and of the affected vignette examples by keeping a necessary eval:false guard, enabling a deterministic example, or naming a receiving owner. Do not generically execute network-dependent examples."
+  - id: "LDG-3324"
+    title: "Re-root the on-demand scan on the live fold"
+    workstream: 59
+    status: "planned"
+    priority: "P2"
+    effort: "S"
+    dependencies: ["LDG-3323"]
+    scope: "Cut 28 routed item 5: use the existing dev/bench/v0_2_3_hot_path_scan entry point and the switch's observed closure roots to cover the live fold. No reintroduction of scan as a suite or CI gate."
+    acceptance:
+      - "The scan names live fold roots and reaches per-pulse closures rather than only strategy helpers; missing roots are reported rather than silently ignored. Record the touched-code seven-shape and rule-17 disposition without editing historical records."
+  - id: "LDG-3325"
+    title: "Verify and close the cleanup cut on the rebuilt suite"
+    workstream: 59
+    status: "planned"
+    priority: "P1"
+    effort: "M"
+    dependencies: ["LDG-3324"]
+    scope: "Run the integrated rebuilt suite, package check and existing current parity/debug checks on the final candidate. Use macro rules 5, 6, 16 and 17. Carry one compact handoff to governance and WS14, not a new verification framework."
+    acceptance:
+      - "Record exact baseline and candidate; full suite, debug parity and package check pass under the current policy. The fixed baseline cases and side-by-side comparisons named at handoff compare unchanged results exactly and name every intended refusal, persisted field or identity delta. Debug on/off checks do not substitute for before/after evidence; do not regenerate an oracle from the candidate."
+      - "Record the net removed production lines for WS57, identity impact for the cut, the rule-17 disposition, concise witness pointers and a NEWS entry for observable fixes/format refusal. Timing is descriptive when required; no timing threshold or peer/Sharadar rerun is a close gate for this cut."
+      - "If Cut 30 closes with its one-time fault tooling deleted, use no replacement; keep its historical evidence, and run only a narrow scratch mutation when review doubts a witness. Every accepted handoff is closed or routed with an owner and reason."
