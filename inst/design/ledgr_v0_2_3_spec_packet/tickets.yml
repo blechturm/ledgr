@@ -6374,7 +6374,7 @@ workstreams:
     depends_on_workstream: 56
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "after LDG-3314", reason: "Confirm the work was removed, not hidden behind another layer; the rebuilt suite and fixed parity comparisons detect regressions without an oracle change. Walk the seven optimization shapes on touched production paths."}
-    close_review: "PASS_AFTER_PATCHES at 07f8e18d (independent clean-context Claude CLI, Type 1); close_review_57.md. Correct the active peer oracle, debug transfer boundary and payload lifetime; route the wording and record completion-check placement. Focused confirmation pending."
+    close_review: "PASS_AFTER_PATCHES at 07f8e18d (independent clean-context Claude CLI, Type 1); close_review_57.md. Corrected the peer oracle, debug transfer and payload lifetime; routed contract wording and corrected completion evidence. Focused independent Claude CLI review at 669f4036: PASS, all five findings resolved, no new findings (source review). Awaiting maintainer acceptance."
   - id: 58
     name: "Close routed product defects"
     cut: 31
@@ -11862,8 +11862,10 @@ tickets:
       - "Same committed event order, typed accounting, diagnostic content, completion, stop and recovery outcomes before and after; use the existing pin and fixture comparisons. No test, fixture or oracle rewrite. Record removed lines, identity and rule-17 disposition with the review."
     evidence:
       - "The fold capture and typed fills own production event order/time; terminal transfer drains one block at a time, checking cross-block sequence and time in debug only. On fresh runs completion validation moves from production reread to debug validation of the in-memory publication; stored recovery evidence still validates at the production entry boundary. Normalize current equity once; the stored-prior and exact-prefix checks remain."
-      - "Unchanged focused suite: 16 files, no failures or errors; the two exercised WS58 skips remain. tools/debug-comparison.R: 11 workloads/49 outputs identical debug off/on; its unchanged worker results also matched before/after at debug off. One-off rule-17 scan with live P1-P5 closure roots: 154 rows/217 calls to 153/215, only two removed setNames calls. Net 211 fewer production R lines. No package schema or stored-format bump; feature-engine digest delta under LDG-3312."
+      - "Unchanged focused suite: 16 files, no failures or errors; the two exercised WS58 skips remain. One-off rule-17 scan with live P1-P5 closure roots: 154 rows/217 calls to 153/215, only two removed setNames calls. Net 185 fewer production R lines at 669f4036. No package schema or stored-format bump; feature-engine digest delta under LDG-3312."
       - "Review F2/F5 correction: only debug transfer tracks the previous sequence/UTC time and seeds it after durable opening. Scratch ws57/review_probes.R rejects a duplicate sequence and backwards time across separate fill blocks, then admits the valid next block. Production uses the fold admission boundary; recovery still validates stored completion on entry."
+      - "tools/debug-comparison.R against installed 669f4036: 11 workloads, 49 outputs identical debug off/on, including durable opening positions in opening_fee and opening_book. The unchanged worker results also match 0a0fdaf9 on all 11 workloads at debug off."
+      - "Windows R 4.6.1 on 669f4036: R CMD build --no-build-vignettes --no-manual and R CMD check --no-manual --ignore-vignettes return Status: OK. The unchanged suite reports 7,955 passing expectations, zero failures or warnings, and five known WS58 skips. Vignettes were not rebuilt. Repository formatting lint reports zero findings on the 15 changed R files."
   - id: "LDG-3315"
     title: "Bind sweep workers to the parent's ledgr build"
     workstream: 58
