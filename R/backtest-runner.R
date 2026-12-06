@@ -506,9 +506,6 @@ ledgr_run_fold_impl <- function(config,
     )
   }
   next_event_seq <- restart$next_event_seq
-  if (!is.na(next_event_seq) && next_event_seq > 1L) {
-    output_handler$seed_event_boundary(next_event_seq - 1L, start_ts_utc)
-  }
 
   prepared_control <- ledgr_run_prepare_control(control)
   max_pulses <- prepared_control$max_pulses
@@ -619,7 +616,8 @@ ledgr_run_fold_impl <- function(config,
         processed = recovery_equity$n,
         status = as.character(terminal_completion$intended_terminal_status[[1L]]),
         equity_facts = recovery_equity
-      )
+      ),
+      completion = terminal_completion
     )
     return(ledgr_run_fold_return(exit_state, run_id, db_path))
   }
@@ -782,7 +780,8 @@ ledgr_run_fold_impl <- function(config,
       processed = processed,
       status = fold_result$status,
       equity_facts = fold_result$equity_facts
-    )
+    ),
+    completion = output_handler$completion()
   )
   telemetry <- finalized$telemetry
 

@@ -11828,6 +11828,9 @@ tickets:
     acceptance:
       - "Trace or source evidence distinguishes the old round trip from direct projection. Implicit sweep and experiment pulse inspection do not construct the discarded payload; explicit precompute keeps the same exported members and constructs the payload once, without rebuilding the projection from it."
       - "Feature and history values, concrete IDs and aliases, axes, missingness, evidence planes and surviving context reads agree, including an empty axis. Old precomputes refuse via ledgr_precomputed_engine_mismatch when the feature-engine digest changes; current precompute reuse agrees with the implicit path. Record the precise digest and any downstream identity delta. The rebuilt suite passes unchanged; record removed paths and net lines."
+    evidence:
+      - "Owner trace: sweep.R and pulse-snapshot.R project the computed feature matrices directly; only precompute-features.R materializes the public per-instrument payload, once. Removed projection_from_payload and the two unread lookup environments; the six retired accessors were already absent at 0a0fdaf9."
+      - "Fixed-input before/after, scratch ws57/public_parity.R with installed 0a0fdaf9 and WS57: 17 surfaces identical (including public payload members and values, sparse evidence planes, shaped empties, alias reads, history metadata, synthetic snapshot root and run outputs); old precompute through ledgr_sweep refuses ledgr_precomputed_engine_mismatch. Feature-engine digest 09e7379dc0edb47e0c77a427624d3d467a56653709000494a8ae8419d03ba40d -> 9de418351821b2625bf7a3f555c2075ff12c3804f112d7d74e18bf15a439be08."
   - id: "LDG-3313"
     title: "Remove repeated membership, walk-forward and pulse work"
     workstream: 57
@@ -11841,6 +11844,9 @@ tickets:
       - "The active walk-forward path has no intermediate score-frame round trip and no second replay. Score order, fields and flat/carry outputs agree with the baseline. A frozen carry witness has differing positions at the last decision and after a later fill, so substituting terminal replay positions fails."
       - "Timestamp columns are byte-identical across the relevant empty and nonempty paths; hot-path source or trace shows no per-row reformatting at the removed site. Risk guard probes preserve original classes, text, validation order and successful results."
       - "Walk the seven optimization shapes on the touched paths; the existing Cut 28 two-pass scan may supply the fold roots before WS57 close, without waiting for LDG-3324. The rebuilt suite and relevant parity evidence remain unchanged; no per-workstream timing gate."
+    evidence:
+      - "Scratch ws57/shape_parity.R against installed 0a0fdaf9: 2,400 generated membership groups and 2,400 admission/refusal comparisons exact (two clocks, partial/complete sets, overlap, touching/open intervals, tied clocks and empty axes). The mixed ordered sweep skips uniform blocked/won ranges over compressed endpoints rather than scanning fact pairs; the header-only path shares a sorted count. Vector score comparison exact for mixed statuses, missing/default values, short identity rows and empty input."
+      - "Scratch ws57/public_parity.R: a frozen AAA at the last decision sells at the following open; carried positions are empty but the last-decision frozen list still contains AAA, with score rows, fill and equity output exact. The existing per-event position_after query reuses the first replay. Exact public reconstruction time strings; A1-A4 guards precede the same classed validators."
   - id: "LDG-3314"
     title: "Keep one publication boundary and remove dead plumbing"
     workstream: 57
@@ -11852,6 +11858,9 @@ tickets:
     acceptance:
       - "An owner/call trace shows one publication boundary and identifies each removed duplicate check and its surviving owner. No constructor, active caller or documented contract references a removed method."
       - "Same committed event order, typed accounting, diagnostic content, completion, stop and recovery outcomes before and after; use the existing pin and fixture comparisons. No test, fixture or oracle rewrite. Record removed lines, identity and rule-17 disposition with the review."
+    evidence:
+      - "The fold capture and typed fills own event order/time; terminal transfer drains one block at a time without maintaining a second sequence boundary, with debug fill-block checks retained. Finalization consumes published in-memory completion or already validated recovery completion and normalizes current equity once; the stored-prior and exact-prefix checks remain."
+      - "Unchanged focused suite: 16 files, no failures or errors; the two exercised WS58 skips remain. tools/debug-comparison.R: 11 workloads/49 outputs identical debug off/on; its unchanged worker results also matched before/after at debug off. One-off rule-17 scan with live P1-P5 closure roots: 154 rows/217 calls to 153/215, only two removed setNames calls. Net 211 fewer production R lines. No package schema or stored-format bump; feature-engine digest delta under LDG-3312."
   - id: "LDG-3315"
     title: "Bind sweep workers to the parent's ledgr build"
     workstream: 58

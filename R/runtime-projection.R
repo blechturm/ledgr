@@ -111,9 +111,29 @@ ledgr_projection_from_feature_matrix <- function(feature_matrix,
                                                  universe,
                                                  pulses_posix,
                                                  feature_engine_version = ledgr_feature_engine_version(),
-                                                 alias_index = NULL) {
+                                                 alias_index = NULL,
+                                                 definitions = NULL) {
   feature_matrix <- feature_matrix %||% list()
   records <- attr(feature_matrix, "ledgr_feature_planes")
+  if (!is.null(definitions)) {
+    # Sweep definitions are deduplicated by fingerprint, while a projection
+    # is addressed by concrete ID. Two definitions with one ID still refuse.
+    if (length(definitions) == 0L) {
+      feature_matrix <- list()
+      records <- NULL
+    } else {
+      ids <- vapply(definitions, function(def) def$id, character(1), USE.NAMES = FALSE)
+      duplicate <- anyDuplicated(ids)
+      if (duplicate) {
+        rlang::abort(
+          sprintf("Runtime projection cannot represent duplicate concrete feature ID `%s`.",
+                  ids[[duplicate]]),
+          class = "ledgr_invalid_runtime_projection"
+        )
+      }
+      names(feature_matrix) <- ids
+    }
+  }
   feature_planes <- if (is.null(records)) {
     NULL
   } else {
@@ -130,61 +150,6 @@ ledgr_projection_from_feature_matrix <- function(feature_matrix,
     feature_engine_version = feature_engine_version,
     alias_index = alias_index,
     feature_planes = feature_planes
-  )
-}
-
-ledgr_projection_from_payload <- function(payload,
-                                          universe,
-                                          pulses_posix,
-                                          feature_engine_version = ledgr_feature_engine_version(),
-                                          alias_index = NULL) {
-  payload <- payload %||% list()
-  if (length(payload) == 0L) {
-    return(ledgr_runtime_projection(
-      feature_values = list(),
-      universe = universe,
-      pulses_posix = pulses_posix,
-      feature_engine_version = feature_engine_version,
-      alias_index = alias_index
-    ))
-  }
-
-  feature_values <- list()
-  feature_planes <- list()
-  for (entry in payload) {
-    feature_id <- entry$feature_id
-    if (!is.character(feature_id) || length(feature_id) != 1L || is.na(feature_id) || !nzchar(feature_id)) {
-      rlang::abort("Precomputed payload entries must include a non-empty `feature_id`.", class = "ledgr_invalid_runtime_projection")
-    }
-    if (!is.null(feature_values[[feature_id]])) {
-      rlang::abort(
-        sprintf("Runtime projection cannot represent duplicate concrete feature ID `%s`.", feature_id),
-        class = "ledgr_invalid_runtime_projection"
-      )
-    }
-    mat <- matrix(NA_real_, nrow = length(universe), ncol = length(pulses_posix))
-    for (j in seq_along(universe)) {
-      values <- entry$values[[universe[[j]]]]
-      if (is.null(values)) {
-        next
-      }
-      mat[j, seq_along(values)] <- as.numeric(values)
-    }
-    feature_values[[feature_id]] <- mat
-    if (!is.null(entry$planes)) {
-      feature_planes[[feature_id]] <- ledgr_projection_index_planes(
-        entry$planes, universe, length(pulses_posix)
-      )
-    }
-  }
-
-  ledgr_runtime_projection(
-    feature_values = feature_values,
-    universe = universe,
-    pulses_posix = pulses_posix,
-    feature_engine_version = feature_engine_version,
-    alias_index = alias_index,
-    feature_planes = if (length(feature_planes) > 0L) feature_planes else NULL
   )
 }
 
@@ -320,34 +285,17 @@ ledgr_projection_feature_lookup_state <- function(projection,
     )
   }
   available_features <- feature_name_state$available_features
-  instrument_index <- projection$instrument_index
-  instrument_rows <- list2env(
-    stats::setNames(as.list(unname(instrument_index)), names(instrument_index)),
-    hash = TRUE,
-    parent = emptyenv()
-  )
   known_features <- feature_name_state$known_features
   universe <- if (is.null(universe)) NULL else as.character(universe)
-  universe_members <- if (is.null(universe)) {
-    NULL
-  } else {
-    list2env(
-      stats::setNames(as.list(rep(TRUE, length(universe))), universe),
-      hash = TRUE,
-      parent = emptyenv()
-    )
-  }
   active_lookup <- feature_name_state$active_lookup
   name_lookup <- feature_name_state$name_lookup
 
   list(
     available_features = available_features,
     available_message = feature_name_state$available_message,
-    instrument_rows = instrument_rows,
     known_features = known_features,
     feature_values = projection$feature_values,
     universe = universe,
-    universe_members = universe_members,
     active_lookup = active_lookup,
     name_lookup = name_lookup,
     readable_names = feature_name_state$readable_names,

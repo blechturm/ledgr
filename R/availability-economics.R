@@ -189,9 +189,7 @@ ledgr_availability_restrict_frozen <- function(view, valuation) {
 # Holdings frozen at one committed pulse, reconstructed at a selected
 # boundary. Ledger events up to the pulse timestamp give the decision-time
 # holdings after that pulse's dispositions.
-ledgr_availability_frozen_at <- function(con,
-                                         run_id,
-                                         initial_cash,
+ledgr_availability_frozen_at <- function(positions,
                                          provider,
                                          bars_mat,
                                          instrument_ids,
@@ -202,10 +200,6 @@ ledgr_availability_frozen_at <- function(con,
   exhausted <- ledgr_availability_exhausted_choice(provider$valuation_policy)
   if (!identical(exhausted, "freeze")) return(character())
   ts <- pulses_posix[[pulse_idx]]
-  state <- ledgr_state_asof(con, run_id, initial_cash, ts, instrument_ids = instrument_ids)
-  positions <- stats::setNames(rep(0, length(instrument_ids)), instrument_ids)
-  present <- intersect(names(state$positions), instrument_ids)
-  positions[present] <- as.numeric(state$positions[present])
   view <- provider$decision_view(ts, positions)
   ids <- as.character(view$axis)
   valuation <- ledgr_availability_valuation_state(

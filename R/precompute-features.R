@@ -88,9 +88,8 @@ ledgr_precompute_features_impl <- function(exp, param_grid, start, end) {
     coverage_start = range$scoring_start
   )
   calculation_start <- ledgr_history_calculation_start(substrate)
-  payload <- ledgr_history_precompute_payload(
-    unique_defs,
-    substrate,
+  values <- ledgr_history_compute_feature_series(
+    substrate, unique_defs,
     calculation_start = calculation_start,
     calculation_end = range$scoring_end
   )
@@ -100,13 +99,15 @@ ledgr_precompute_features_impl <- function(exp, param_grid, start, end) {
     substrate$axis,
     range$scoring_start
   )
-  projection <- ledgr_projection_from_payload(
-    payload = payload,
+  projection <- ledgr_projection_from_feature_matrix(
+    feature_matrix = values,
     universe = exp$universe,
     pulses_posix = substrate$axis,
     feature_engine_version = feature_engine_version,
-    alias_index = NULL
+    definitions = unique_defs
   )
+  payload <- ledgr_history_precompute_payload(values, unique_defs, substrate$instrument_ids)
+  rm(values)
   history_axis <- ledgr_precompute_history_axis(
     substrate, calculation_start, range$scoring_end, projection$pulses_iso
   )

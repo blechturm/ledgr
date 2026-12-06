@@ -82,8 +82,6 @@ ledgr_output_sink_duckdb <- function(con, run_id, run_wall_start) {
 
   sink <- list(run_id = run_id)
   sink$drains <- TRUE
-  sink$requires_init <- TRUE
-  sink$nonwrote_buffer_result <- FALSE
   sink$refresh_seq_on_exception <- TRUE
   # Physical rows retain their logical sequence positions; the codec may
   # leave certified holes which the decoder fills from implicit evidence.
@@ -194,8 +192,6 @@ ledgr_output_sink_duckdb <- function(con, run_id, run_wall_start) {
 ledgr_output_sink_memory <- function(run_id) {
   sink <- list(run_id = run_id)
   sink$drains <- FALSE
-  sink$requires_init <- FALSE
-  sink$nonwrote_buffer_result <- TRUE
   sink$refresh_seq_on_exception <- FALSE
 
   # The fill legs of the pulse's published blocks: leg columns (the leg
@@ -209,12 +205,7 @@ ledgr_output_sink_memory <- function(run_id) {
     invisible(TRUE)
   }
   sink$stage_legs <- function(legs) {
-    if (is.null(pending_legs)) {
-      pending_legs <<- legs
-    } else {
-      # A second block before the flush: its columns appended once.
-      for (name in names(legs)) pending_legs[[name]] <<- c(pending_legs[[name]], legs[[name]])
-    }
+    pending_legs <<- legs
     invisible(TRUE)
   }
   add_legs <- function(legs) {
@@ -231,7 +222,6 @@ ledgr_output_sink_memory <- function(run_id) {
       action = legs$action
     )
   }
-  sink$add_legs <- add_legs
   sink$add_legs_many <- function(batch) {
     ledgr_fill_row_buffer_add_many(
       inline_fills,
@@ -335,8 +325,6 @@ ledgr_output_handler <- function(sink, .event_initial_capacity = 1024L) {
   state <- new.env(parent = emptyenv())
   state$event_cols <- NULL
   state$event_count <- 0L
-  state$last_event_seq <- NULL
-  state$last_event_ts_utc <- NULL
   state$event_capacity <- 0L
   state$event_max_capacity <- .Machine$integer.max
   state$event_initial_capacity <- ledgr_event_buffer_checked_capacity(
@@ -354,29 +342,6 @@ ledgr_output_handler <- function(sink, .event_initial_capacity = 1024L) {
   pending_fills <- NULL
   handler <- list()
   handler$diagnostic_keep <- sink$diagnostic_keep
-
-  # Install the durable append boundary after opening rows are written. The
-  # first fill block must still be checked against their final sequence and
-  # timestamp.
-  handler$seed_event_boundary <- function(event_seq, ts_utc) {
-    event_seq_value <- as.numeric(event_seq)
-    if (length(event_seq_value) != 1L || is.na(event_seq_value) ||
-        !is.finite(event_seq_value) || event_seq_value < 1 ||
-        event_seq_value > .Machine$integer.max || event_seq_value %% 1 != 0) {
-      rlang::abort("`event_seq` must be an integer >= 1.", class = "ledgr_invalid_args")
-    }
-    ts <- ledgr_assert_whole_second_utc(
-      ledgr_utc(ts_utc),
-      label = "`ts_utc`",
-      class = "ledgr_invalid_args"
-    )
-    if (length(ts) != 1L || is.na(ts)) {
-      rlang::abort("`ts_utc` must be one finite UTC timestamp.", class = "ledgr_invalid_args")
-    }
-    state$last_event_seq <- as.integer(event_seq_value)
-    state$last_event_ts_utc <- ts
-    invisible(TRUE)
-  }
 
   # -- Event column buffer and capacity growth -------------------------------
 
@@ -413,58 +378,6 @@ ledgr_output_handler <- function(sink, .event_initial_capacity = 1024L) {
     invisible(TRUE)
   }
 
-  set_event_value <- function(name, i, value) {
-    col <- state$event_cols[[name]]
-    if (is.list(col)) {
-      return(ledgr_event_buffer_setv(state$event_cols, name, i, list(value)))
-    }
-    value <- if (inherits(col, "POSIXct")) {
-      as.POSIXct(value, tz = "UTC")[[1]]
-    } else if (is.character(col)) {
-      as.character(value)[[1]]
-    } else if (is.integer(col)) {
-      as.integer(value)[[1]]
-    } else {
-      as.numeric(value)[[1]]
-    }
-    ledgr_event_buffer_setv(state$event_cols, name, i, value)
-  }
-
-  require_initialized <- function() {
-    if (isTRUE(sink$requires_init) && is.null(state$event_cols)) {
-      rlang::abort("Ledger event buffer has not been initialized.", class = "ledgr_invalid_state")
-    }
-    invisible(TRUE)
-  }
-
-  is_wrote <- function(write_res) {
-    inherits(write_res, "ledgr_ledger_write_result") && identical(write_res$status, "WROTE")
-  }
-
-  # ledgr's own rows: the generic accounting validator runs in debug only
-  # (LR-15, pulse plumbing R4); production advances the carried sequence and
-  # time boundary from the rows themselves.
-  validate_append <- function(rows,
-                              commit_boundary = TRUE) {
-    if (.ledgr_debug) {
-      prepared <- ledgr_validate_accounting_append(
-        rows,
-        prior_event_seq = state$last_event_seq,
-        prior_ts_utc = state$last_event_ts_utc
-      )
-      seq_values <- prepared$event_seq
-      ts_values <- prepared$ts_utc
-    } else {
-      seq_values <- as.integer(rows$event_seq)
-      ts_values <- .POSIXct(as.numeric(rows$ts_utc), tz = "UTC")
-    }
-    if (isTRUE(commit_boundary) && length(seq_values) > 0L) {
-      state$last_event_seq <- utils::tail(seq_values, 1L)
-      state$last_event_ts_utc <- utils::tail(ts_values, 1L)
-    }
-    invisible(NULL)
-  }
-
   handler$init_buffers <- function(max_events) {
     if (isTRUE(sink$drains)) {
       # A draining sink starts every fold with an empty buffer.
@@ -483,46 +396,11 @@ ledgr_output_handler <- function(sink, .event_initial_capacity = 1024L) {
     invisible(TRUE)
   }
 
-  handler$buffer_event <- function(write_res) {
-    if (!is_wrote(write_res)) {
-      return(invisible(isTRUE(sink$nonwrote_buffer_result)))
-    }
-    require_initialized()
-    i <- state$event_count + 1L
-    ensure_event_capacity(i)
-    row <- write_res$row
-    for (name in ledgr_output_event_columns) set_event_value(name, i, row[[name]])
-    state$event_count <- i
-    invisible(TRUE)
-  }
-
   # -- Pulse fill publication ------------------------------------------------
 
-  # Holds a published block until the pulse flush. A second block before the
-  # flush (handler-level writes) has its columns appended once.
-  stage_fill_block <- function(block) {
-    if (!identical(block$status, "WROTE")) {
-      return(invisible(FALSE))
-    }
-    require_initialized()
-    if (is.null(pending_fills)) {
-      pending_fills <<- block
-    } else {
-      for (name in setdiff(names(block), c("status", "next_event_seq"))) {
-        pending_fills[[name]] <<- c(pending_fills[[name]], block[[name]])
-      }
-      pending_fills$next_event_seq <<- block$next_event_seq
-    }
-    invisible(TRUE)
-  }
-
-  # Fill input: rows `i` of P3's typed fill group with one instrument ID per
-  # row, published as one block with contiguous sequences from `event_seq`;
-  # the computed effects are reused by every sink. Returns the published
-  # block. With `stage = FALSE` the block is built and checked as this sink
-  # would publish it, but neither staged nor written. `use_transaction` is
-  # not read: every sink publishes through the one staged write path.
-  handler$write_fill_events <- function(fill, i, instrument_id, event_seq, use_transaction = FALSE, stage = TRUE) {
+  # Terminal transfer drains each block before staging another. Fold event
+  # admission owns sequence/time; debug checks the constructed block here.
+  handler$write_fill_events <- function(fill, i, instrument_id, event_seq) {
     block <- ledgr_fill_event_payload(
       run_id = run_id,
       fill = fill,
@@ -531,12 +409,12 @@ ledgr_output_handler <- function(sink, .event_initial_capacity = 1024L) {
       event_seq = event_seq
     )
     if (identical(block$status, "WROTE")) {
-      validate_append(
-        block[ledgr_output_event_columns],
-        commit_boundary = isTRUE(stage)
-      )
+      if (.ledgr_debug) {
+        stopifnot(is.null(pending_fills))
+        ledgr_validate_accounting_append(block[ledgr_output_event_columns])
+      }
+      pending_fills <<- block
     }
-    if (isTRUE(stage)) stage_fill_block(block)
     block
   }
 
@@ -614,6 +492,7 @@ ledgr_output_handler <- function(sink, .event_initial_capacity = 1024L) {
     handler$write_run_diagnostics(diagnostics)
     invisible(TRUE)
   }
+  handler$completion <- function() state$completion
   handler$write_exception_diagnostic <- function(diagnostic) {
     refresh <- isTRUE(sink$refresh_seq_on_exception)
     diagnostic$diagnostic_seq <- next_diagnostic_seq(refresh = refresh)
@@ -639,7 +518,6 @@ ledgr_output_handler <- function(sink, .event_initial_capacity = 1024L) {
     handler$pending_event_count <- function() as.integer(state$event_count)
     handler$append_event_rows <- function(rows) {
       if (!is.null(rows) && nrow(rows) > 0L) {
-        validate_append(rows)
         sink$append_events(rows)
       }
       invisible(TRUE)
@@ -666,13 +544,12 @@ ledgr_output_handler <- function(sink, .event_initial_capacity = 1024L) {
   handler$store_session_telemetry <- function(...) invisible(TRUE)
   handler$pending_event_count <- function() 0L
   handler$flush_pending <- function() invisible(TRUE)
-  handler$completion <- function() state$completion
   handler$diagnostics <- sink$diagnostics
   handler$inline_summary <- sink$inline_summary
 
   handler$append_event_rows <- function(rows) {
     if (!is.null(rows) && nrow(rows) > 0L) {
-      validate_append(rows)
+      if (.ledgr_debug) ledgr_validate_accounting_append(rows)
       n <- nrow(rows)
       start <- state$event_count + 1L
       end <- state$event_count + n
@@ -705,7 +582,7 @@ ledgr_output_handler <- function(sink, .event_initial_capacity = 1024L) {
       cash_delta = batch$cash_delta,
       position_delta = batch$position_delta
     )
-    validate_append(rows)
+    if (.ledgr_debug) ledgr_validate_accounting_append(rows)
     start <- state$event_count + 1L
     end <- state$event_count + n
     ensure_event_capacity(end)
@@ -736,12 +613,10 @@ ledgr_output_handler <- function(sink, .event_initial_capacity = 1024L) {
   # effects already live in the typed block. Only the fill-leg projection is
   # retained for the memory candidate's inline summary.
   handler$record_accounting_fact <- function(block, applied) {
-    staged <- !is.null(pending_fills)
-    if (!identical(block$status, "WROTE") || (!staged && state$event_count == 0L)) {
+    if (!identical(block$status, "WROTE")) {
       return(invisible(FALSE))
     }
-    legs <- ledgr_fill_leg_block(block, applied)
-    if (staged) sink$stage_legs(legs) else sink$add_legs(legs)
+    sink$stage_legs(ledgr_fill_leg_block(block, applied))
     invisible(TRUE)
   }
 

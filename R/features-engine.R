@@ -79,8 +79,7 @@ ledgr_feature_engine_version <- function() {
     "ledgr_history_precompute_payload", "ledgr_precompute_feature_union",
     "ledgr_precompute_available_counts", "ledgr_precompute_warmup_table",
     "ledgr_precompute_history_axis", "ledgr_normalize_ts_utc", "ledgr_runtime_projection",
-    "ledgr_projection_pulse_names", "ledgr_projection_from_feature_matrix",
-    "ledgr_projection_from_payload"
+    "ledgr_projection_pulse_names", "ledgr_projection_from_feature_matrix"
   )
   bound <- unique(c(bound, unlist(lapply(ledgr_feature_adapters(), function(adapter) adapter$bind),
                                   use.names = FALSE)))

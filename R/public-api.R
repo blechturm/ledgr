@@ -198,7 +198,7 @@ ledgr_state_reconstruct <- function(run_id, con) {
 
   eq <- rebuilt$equity_curve
   if (nrow(eq) > 0) {
-    eq$ts_utc <- vapply(eq$ts_utc, ledgr_normalize_ts_utc, character(1))
+    eq$ts_utc <- ledgr_projection_pulse_names(eq$ts_utc)
     eq$cash <- as.numeric(eq$cash)
     eq$positions_value <- as.numeric(eq$positions_value)
     eq$equity <- as.numeric(eq$equity)

@@ -428,7 +428,7 @@ ledgr_apply_risk_plan <- function(sq, steps, equity, close, ids) {
       )
     }
     nonzero <- abs(out) > sqrt(.Machine$double.eps)
-    invalid_price <- nonzero & (!is.finite(close) | is.na(close) | close <= 0)
+    invalid_price <- nonzero & (!is.finite(close) | close <= 0)
     if (any(invalid_price)) {
       rlang::abort(
         sprintf(
