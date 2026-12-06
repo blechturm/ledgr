@@ -5545,7 +5545,8 @@ cuts:
   - id: 30
     name: "The test rebuild: a plain suite written from the contracts (macro WS14a, revision 21)"
     cut: "2026-12-03"
-    status: "accepted"
+    status: "closed"
+    closed: "2026-12-06, accepted by the maintainer ('once the CI is green please do the merge') after workstream 56's close review and the green full tier 47636921160. The old suite (76,154 lines with its registry, protocols, control plane and tools) is replaced by 77 plain topic files and two helpers (17,815 R test lines); every registered product fault is detected except ten the maintainer retired as unobservable; five product defects are deferred to the product cleanup cut behind named skips. cut30-rebuild merged into release/v0.2.3 once."
     accepted: "2026-12-03 by the maintainer ('yes'), after the cut review passed at re-review 1 (cut_review_30_rereview_1.md). Standing instruction: implement workstream 53, then iterate the Codex close review to green and present the results. Branch pushes of cut30-rebuild for CI during workstream 53 authorized ('push freely'); the tag stays local until the maintainer says so."
     opening: >-
       Written by Claude on 2026-12-03 at the maintainer's request, after
@@ -6249,7 +6250,9 @@ workstreams:
   - id: 56
     name: "Test rebuild: fault campaign, contract wording and removal"
     cut: 30
-    status: "in_progress"
+    status: "complete"
+    accepted: "2026-12-06 by the maintainer ('once the CI is green please do the merge'), after the close review (ws56_close_review_round1.md, ws56_close_rereview_1.md) and the green full tier 47636921160."
+    close_review: "Independent clean-context Codex CLI (gpt-6.1-sol/high), Type 1, across the campaign, the rule-group read and LDG-3311. Round 1 (at 2d621b40): CHANGES_REQUIRED, two findings (two uncontracted refusal-message pins; the close record of sizes and coverage), fixed in 4a7517d6. Re-review 1 (at 4a7517d6): PASS_WITH_PATCHES, three record-wording patches applied verbatim. Full tier 47636921160 green after the Windows check fix (jsonlite to yyjsonr in two tests)."
     depends_on_workstream: 55
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "close of workstream 56, after LDG-3311", reason: "The campaign ran every registered product fault under its registered conditions on the complete new suite, with clean baselines and controls; every miss was corrected and its fault rerun, or retired with an accepted reason; the five faults named in measured input (d) have ordinary detectors; every rule group was read once and its gaps recorded; the contract and RFC wording matches the maintainer's Section 8 decisions; the archive is deleted; R CMD check passes and CI is green on every tier; times and coverage are recorded."}
@@ -11615,7 +11618,7 @@ tickets:
   - id: "LDG-3310"
     title: "The fault campaign and the rule-group read"
     workstream: 56
-    status: "planned"
+    status: "complete"
     priority: "P1"
     effort: "M"
     dependencies: ["LDG-3303", "LDG-3304", "LDG-3305", "LDG-3306", "LDG-3307", "LDG-3308", "LDG-3309"]
@@ -11634,7 +11637,7 @@ tickets:
   - id: "LDG-3311"
     title: "Contract wording, removal and close"
     workstream: 56
-    status: "planned"
+    status: "complete"
     priority: "P1"
     effort: "M"
     dependencies: ["LDG-3310"]
@@ -11670,3 +11673,5 @@ tickets:
       - "Per-test timing record (2026-12-05, quiet Windows host, R 4.6.1, the installed frozen product, tree at the campaign close; dev/test_cut/evidence/ldg3311/timing/ with its script): debug 0: 613 tests, 7,965 expectations, 0 failed, 0 errors, 4 skipped (the dispositions), wall 901 s; debug 1: wall 915 s. The time is spread flat: median test 1.03 s, 302 of 613 tests under 1 s, 90th percentile 3.3 s, slowest test 25.9 s; the slowest 20 tests take 186.5 s (20.8 %), and the suite without all twenty would still take about 711 s. Costliest files: valuation-and-terminal-outcomes 43 s, execution-and-feature-identity 43 s, snapshot-point-in-time-facts 41 s, walk-forward-fold-lifecycle 41 s, persistence-fold-evidence 35 s. Reading for the CRAN option: a handful of skip_on_cran() lines cannot bring the tests near a CRAN-sized budget; the cost is the roughly one-second setup most tests pay (their own snapshot and store), so cheaper setup within tests/README.md (small in-memory stores, shared builders) is the lever. No skip_on_cran() was added; the decision is the maintainer's, later."
       - "WS56 close review round 1 (ws56_close_review_round1.md, at 2d621b40): CHANGES_REQUIRED, two findings, everything else accepted as-is (campaign, retirements, triage closure, wording, deletions, records; whole suite 613 tests / 7,965 expectations / 0 failed / 4 disposition skips; DEBUG_COMPARISON_IDENTICAL). Finding 1: two uncontracted refusal-message pins in test-strategy-outputs.R removed, the class assertions kept; sizing_field_before_shape and sizing_classed_column_taken rerun against the file with the frozen campaign tree's runner (cut30-rv3307 at 125dd61e) still fail their tests through an assertion, and the clean condition passes all 24 blocks. Finding 2: the close record dev/test_cut/evidence/ldg3311/close_record.md gives the old/new size comparison (counted from git blobs by the reviewer: R test lines including helpers 60,717 -> 17,815; topic files 84 -> 77; helpers 22 -> 2; fixture files 213 -> 86, fixture bytes 1,157,576 -> 613,577; executed expectations 20,544 -> 7,965), the timing summary and the coverage total with its 15 least covered files."
       - "Full tier 47581011574 on the WS56 close commit c11e1278 (after the re-review patches): lint, the minimal job, Linux release (R CMD check, debug comparison, coverage) and Linux R 4.6.0 green; Windows release failed R CMD check with one WARNING, \"'::' or ':::' import not declared from: 'jsonlite'\" (checking for unstated dependencies in tests): two campaign-era tests parsed completion JSON with jsonlite, which DESCRIPTION does not declare (frozen). Both now use the declared yyjsonr with length1_array_asis = TRUE, and assert a one-element array as I(\"BBB\") / I(\"AAA\"), as strict as the former list(\"BBB\"): a scalar still fails. A scan of every pkg:: use in the test R files against DESCRIPTION finds no other undeclared package (NotAPkg in test-context-indicator-computation.R is a string input). The two files pass with debug 1 (15 tests, 230 expectations)."
+      - "CI on the final cut commits: push tier 47619401917 green on the yyjsonr fix (lint, minimal job, Linux release); full tier 47636921160 green on the commit after it (documentation-only change): Linux release R CMD check Status OK, DEBUG_COMPARISON_IDENTICAL (11 workloads, 49 outputs), hosted coverage 82.83 % (reported, not enforced; least covered files as in close_record.md: demo-strategies 0, collapse-determinism 0, ledgr-package 0, compiled-spot-fifo 26.5, feature-parameters 51.8, fold-reconstruction 57.6 ...); Windows release Status 3 NOTEs (the pre-existing product notes) and DEBUG_COMPARISON_IDENTICAL; Linux R 4.6.0 green; minimal job green; lint green. Hosted job times: Linux release 50.0 min (the suite twice: check and coverage), Windows 41.5, Linux R 4.6.0 28.7, minimal 22.8, lint 2.8."
+      - "Maintainer acceptance (2026-12-06, 'once the CI is green please do the merge'), after the WS56 close review (round 1 CHANGES_REQUIRED, two findings fixed; re-review 1 PASS_WITH_PATCHES, three wording patches applied verbatim) and the green full tier 47636921160."
