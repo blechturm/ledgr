@@ -127,6 +127,36 @@ test_that("a memory sink refuses captured rows beyond its entry-relative room", 
   expect_identical(handler$events(), prefix)
 })
 
+# LDG-3317: a second rollback error must not replace the first DuckDB error.
+test_that("a store append preserves a constraint error when rollback also faults", {
+  snapshot <- availability_snapshot(list(AAA = c(10, 11, 12)))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) c(AAA = 1),
+    opening = ledgr::ledgr_opening(100), cost_model = ledgr::ledgr_cost_zero())
+  append <- DBI::dbAppendTable
+  local_mocked_bindings(dbAppendTable = function(conn, name, value, ...) {
+    saved <- append(conn, name, value, ...)
+    if (identical(name, "ledger_events") && identical(unique(value$run_id), "broken-append")) {
+      # The first append is still inside the fold transaction. Roll it back on
+      # the error so DBI's subsequent rollback hits the real "no transaction" error.
+      on.exit(DBI::dbRollback(conn), add = TRUE)
+      DBI::dbExecute(conn, "INSERT INTO ledger_events SELECT * FROM ledger_events WHERE run_id = 'broken-append'")
+    }
+    saved
+  }, .package = "DBI")
+  failure <- expect_error(ledgr::ledgr_run(exp, run_id = "broken-append"),
+    "duplicate key", fixed = TRUE, class = "duckdb_error")
+  expect_identical(failure$error_type, "CONSTRAINT")
+  expect_identical(ledgr::ledgr_run_info(snapshot, "broken-append")$status, "FAILED")
+  con <- ledgr:::get_connection(snapshot)
+  expect_equal(DBI::dbGetQuery(con, "SELECT count(*) AS n FROM ledger_events WHERE run_id = 'broken-append'")$n,
+    0, tolerance = 0)
+  ordinary <- ledgr::ledgr_run(exp, run_id = "clean-append")
+  on.exit(close(ordinary), add = TRUE)
+  expect_identical(ledgr::ledgr_results(ordinary, "fills")$qty, 1)
+  expect_identical(ledgr::ledgr_results(ordinary, "equity")$equity, c(100, 100, 101))
+})
+
 test_that("worker setup names missing dependencies and supports sequential execution without mirai", {
   preflight <- ledgr::ledgr_strategy_preflight(function(ctx, params) ctx$flat())
   e <- expect_error(ledgr:::ledgr_parallel_worker_setup(2L, preflight, backend_available = FALSE),
@@ -140,6 +170,55 @@ test_that("worker setup names missing dependencies and supports sequential execu
     worker_packages = "ledgrMissingDependency", backend_available = TRUE, dry_run = TRUE),
     class = "ledgr_parallel_worker_package_missing")
   expect_match(conditionMessage(e), "ledgrMissingDependency", fixed = TRUE)
+})
+
+# LDG-3315: a source checkout with the same package name and version is not
+# authority to replace an installed parent's code.
+test_that("an installed sweep ignores an unrelated ledgr source checkout", {
+  skip_if_not_installed("mirai")
+  checkout <- withr::local_tempdir()
+  dir.create(file.path(checkout, "R"))
+  writeLines(c("Package: ledgr", paste("Version:", utils::packageVersion("ledgr")),
+    "Title: Unrelated Source Checkout", "Description: A worker package selection witness.",
+    "License: MIT"), file.path(checkout, "DESCRIPTION"))
+  writeLines("export(ledgr_cost_zero)", file.path(checkout, "NAMESPACE"))
+  writeLines("ledgr_cost_zero <- function() stop('unrelated checkout selected')", file.path(checkout, "R", "other.R"))
+  script <- file.path(checkout, "parent.R")
+  writeLines(c(
+    sprintf(".libPaths(%s)", paste(deparse(.libPaths()), collapse = "")),
+    "suppressPackageStartupMessages(library(ledgr))",
+    "stopifnot(is.null(ledgr:::ledgr_parallel_ledgr_source_path()))",
+    "bars <- data.frame(instrument_id = 'AAA', ts_utc = as.POSIXct('2024-01-01', tz = 'UTC') + 86400 * 0:2,",
+    "  open = c(10, 11, 12), high = c(10, 11, 12), low = c(10, 11, 12), close = c(10, 11, 12), volume = 100)",
+    "s <- ledgr_snapshot_from_df(bars, db_path = tempfile(fileext = '.duckdb'))",
+    "exp <- ledgr_experiment(s, function(ctx, params) c(AAA = params$qty),",
+    "  opening = ledgr_opening(100), cost_model = ledgr_cost_zero())",
+    "grid <- ledgr_grid_named(one = list(strategy = list(qty = 1)), two = list(strategy = list(qty = 2)))",
+    "serial <- ledgr_sweep(exp, grid)",
+    "parallel <- ledgr_sweep(exp, grid, workers = 2L)",
+    "stopifnot(identical(parallel$candidate_id, c('one', 'two')), identical(parallel$final_equity, c(101, 102)),",
+    "  identical(parallel$provenance, serial$provenance))",
+    "ledgr_snapshot_close(s)"
+  ), script, useBytes = TRUE)
+  withr::local_dir(checkout)
+  rscript <- file.path(R.home("bin"), if (.Platform$OS.type == "windows") "Rscript.exe" else "Rscript")
+  result <- system2(rscript, c("--vanilla", shQuote(script)), stdout = TRUE, stderr = TRUE)
+  expect_null(attr(result, "status"), info = paste(result, collapse = "\n"))
+})
+
+test_that("worker bootstrap refuses a different build before any candidate strategy runs", {
+  skip_if_not_installed("mirai")
+  snapshot <- availability_snapshot(list(AAA = c(10, 11, 12)))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) c(AAA = 1),
+    opening = ledgr::ledgr_opening(100), cost_model = ledgr::ledgr_cost_zero())
+  # Stand in for a loaded build whose same-path replacement workers now see.
+  # The worker bootstrap and the backend actually run.
+  grid <- ledgr::ledgr_grid_named(one = list(strategy = list()))
+  local_mocked_bindings(.ledgr_worker_build = "a different build", .package = "ledgr")
+  expect_error(ledgr::ledgr_sweep(exp, grid, workers = 2L), "code differs from the parent's ledgr build",
+    fixed = TRUE, class = "ledgr_parallel_worker_build_mismatch")
+  expect_identical(as.integer(mirai::status()[["connections"]]), 0L)
 })
 
 test_that("parallel candidates keep order, opening economics, risk identity and their own warnings and errors", {

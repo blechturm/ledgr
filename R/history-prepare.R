@@ -133,6 +133,8 @@ ledgr_history_substrate_for_experiment <- function(exp, meta = NULL, end = NULL,
     availability_config = config, snapshot_hash = meta$snapshot_hash,
     source_start_utc = meta$start, clock_kind = clock_kind
   )
+  # The query bound is independent of the last observed or declared pulse.
+  substrate$prepared_end_utc <- ledgr_history_utc(end)
   ledgr_history_substrate_require_rectangular(substrate, coverage_start = coverage_start)
   substrate
 }

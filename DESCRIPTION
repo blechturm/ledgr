@@ -26,6 +26,7 @@ Imports:
     duckdb (>= 2.0.0),
     rlang,
     tibble,
+    tools,
     yyjsonr (>= 0.1.22)
 LinkingTo:
     cpp11

@@ -3,7 +3,7 @@ config_hash <- function(config) {
 }
 
 config_hash_payload <- function(config) {
-  if (!identical(config$identity_rule_version, ledgr_identity_rule_version)) {
+  if (!identical(config[["identity_rule_version"]], ledgr_identity_rule_version)) {
     rlang::abort(
       sprintf("Config identity_rule_version must equal %d.", ledgr_identity_rule_version),
       class = "ledgr_invalid_config"

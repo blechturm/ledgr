@@ -398,8 +398,9 @@ validate_ledgr_config <- function(config) {
     )
   }
 
-  data_source <- config$data$source
-  snapshot_id <- config$data$snapshot_id
+  data <- config[["data"]]
+  data_source <- data[["source"]]
+  snapshot_id <- data[["snapshot_id"]]
 
   assert_scalar_chr(data_source, "data.source")
   if (!identical(data_source, "snapshot")) {
@@ -423,7 +424,7 @@ validate_ledgr_config <- function(config) {
     assert_scalar_chr(config$data$snapshot_db_path, "data.snapshot_db_path")
   }
 
-  identity_rule <- config$identity_rule_version
+  identity_rule <- config[["identity_rule_version"]]
   if (!is.integer(identity_rule) || length(identity_rule) != 1L ||
       is.na(identity_rule) ||
       !identical(identity_rule, ledgr_identity_rule_version)) {
@@ -453,7 +454,7 @@ validate_ledgr_config <- function(config) {
       ledgr_refuse_retired_controls(names(config$engine$control), "in config field engine.control")
     }
   }
-  assert_scalar_chr(config$data$snapshot_hash, "data.snapshot_hash")
+  assert_scalar_chr(data[["snapshot_hash"]], "data.snapshot_hash")
 
   ledgr_history_identity_require_current(config$history)
 

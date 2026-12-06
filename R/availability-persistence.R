@@ -796,7 +796,12 @@ ledgr_snapshot_validate_availability_for_seal <- function(con, snapshot_id) {
 
 ledgr_snapshot_valid_canonical_json <- function(x) {
   tryCatch(
-    identical(as.character(canonical_json(ledgr_json_read_nested(x))), x),
+    {
+      json <- as.character(canonical_json(ledgr_json_read_nested(x)))
+      # The canonical writer returns UTF-8 bytes, even without an R mark.
+      Encoding(json) <- "UTF-8"
+      identical(json, x)
+    },
     error = function(e) FALSE
   )
 }

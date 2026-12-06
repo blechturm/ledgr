@@ -49,7 +49,8 @@ its reproduction key against the sealed snapshot.
 \section{Functions}{
 \itemize{
 \item \code{ledgr_sweep_open()}: Reopen a compact saved sweep from the snapshot
-experiment store.
+experiment store. The scoring range is available even when no return
+rows were retained. Only the current saved-sweep format (7) is supported.
 
 \item \code{ledgr_sweep_list()}: List saved sweeps in a snapshot experiment
 store.

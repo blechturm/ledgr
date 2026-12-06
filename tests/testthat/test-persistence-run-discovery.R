@@ -128,19 +128,53 @@ test_that("scheduled completed readers verify declarations and counts while unfi
   expect_error(ledgr::ledgr_run_info(snapshot, "scheduled"), class = "ledgr_schedule_identity_mismatch")
 })
 
-test_that("scheduled completed inventories refuse negative schedule counts", {
-  skip("Known product defect, maintainer disposition 2026-12-04: ledgr_run_list() accepts a scheduled DONE run whose scheduled_skip_count is negative; deferred to the product cleanup cut")
+# LDG-3321: inventory flags invalid schedule evidence without refusing other rows.
+test_that("inventories flag invalid schedules and print flagged IDs outside the shown rows", {
   snapshot <- availability_snapshot(list(AAA = rep(10, 8)),
     venue_id = "V", knowledge_time = NULL)
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(),
     schedule = ledgr::ledgr_schedule_week_start(), opening = ledgr::ledgr_opening(cash = 100),
     cost_model = ledgr::ledgr_cost_zero())
-  bt <- ledgr::ledgr_run(exp, run_id = "scheduled")
-  on.exit(close(bt), add = TRUE)
+  expect_identical(ledgr::ledgr_run_list(snapshot)$schedule_evidence_invalid, logical())
+  for (id in c("healthy", "unfinished", "z-bad")) close(ledgr::ledgr_run(exp, run_id = id))
+  unscheduled <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(),
+    opening = ledgr::ledgr_opening(100), cost_model = ledgr::ledgr_cost_zero())
+  close(ledgr::ledgr_run(unscheduled, run_id = "unscheduled"))
   con <- disposable_connection(snapshot$db_path)
-  DBI::dbExecute(con, "UPDATE run_telemetry SET scheduled_skip_count = -1 WHERE run_id = 'scheduled'")
-  expect_error(ledgr::ledgr_run_list(snapshot), class = "ledgr_schedule_identity_mismatch")
+  DBI::dbExecute(con, "UPDATE runs SET created_at_utc = TIMESTAMP '2024-01-01'")
+  DBI::dbExecute(con, "UPDATE runs SET status = 'RUNNING' WHERE run_id = 'unfinished'")
+  DBI::dbExecute(con, "DELETE FROM run_telemetry WHERE run_id = 'unfinished'")
+  DBI::dbExecute(con, "UPDATE run_telemetry SET scheduled_skip_count = -1 WHERE run_id = 'z-bad'")
+  inventory <- ledgr::ledgr_run_list(snapshot)
+  expect_identical(inventory$run_id, c("healthy", "unfinished", "unscheduled", "z-bad"))
+  expect_identical(inventory$schedule_evidence_invalid, c(FALSE, FALSE, FALSE, TRUE))
+  expect_identical(inventory$scheduled_skip_count[[4L]], -1L)
+  expect_identical(match("schedule_evidence_invalid", names(inventory)) + 1L,
+    match("completion_evidence_available", names(inventory)))
+  expect_output(print(inventory, n = 1L), "Invalid schedule evidence: z-bad", fixed = TRUE)
+  expect_error(ledgr::ledgr_run_info(snapshot, "z-bad"), class = "ledgr_schedule_identity_mismatch")
+  expect_error(ledgr::ledgr_run_open(snapshot, "z-bad"), class = "ledgr_schedule_identity_mismatch")
+  close(ledgr::ledgr_run_open(snapshot, "healthy"))
+
+  DBI::dbExecute(con, "UPDATE run_telemetry SET scheduled_skip_count = 7 WHERE run_id = 'z-bad'")
+  DBI::dbExecute(con, "UPDATE run_provenance SET schedule_json = NULL, schedule_hash = NULL WHERE run_id = 'z-bad'")
+  expect_identical(ledgr::ledgr_run_list(snapshot)$schedule_evidence_invalid, c(FALSE, FALSE, FALSE, TRUE))
+  expect_error(ledgr::ledgr_run_info(snapshot, "z-bad"), class = "ledgr_schedule_identity_mismatch")
+  expect_error(ledgr::ledgr_run_open(snapshot, "z-bad"), class = "ledgr_schedule_identity_mismatch")
+
+  other <- unclass(ledgr::ledgr_schedule_month_start())
+  DBI::dbExecute(con, "UPDATE run_provenance SET schedule_json = ?, schedule_hash = ? WHERE run_id = 'z-bad'",
+    params = list(as.character(ledgr:::canonical_json(other)), ledgr:::ledgr_strategy_schedule_hash(other)))
+  expect_identical(ledgr::ledgr_run_list(snapshot)$schedule_evidence_invalid, c(FALSE, FALSE, FALSE, TRUE))
+  expect_error(ledgr::ledgr_run_info(snapshot, "z-bad"), "disagrees with the run configuration", fixed = TRUE,
+    class = "ledgr_schedule_identity_mismatch")
+  expect_error(ledgr::ledgr_run_open(snapshot, "z-bad"), class = "ledgr_schedule_identity_mismatch")
+  ledgr::ledgr_run_archive(snapshot, "z-bad")
+  expect_identical(ledgr::ledgr_run_list(snapshot)$run_id, c("healthy", "unfinished", "unscheduled"))
+  archived <- ledgr::ledgr_run_list(snapshot, include_archived = TRUE)
+  expect_identical(archived$schedule_evidence_invalid, c(FALSE, FALSE, FALSE, TRUE))
+  expect_output(print(archived, n = 1L), "Invalid schedule evidence: z-bad", fixed = TRUE)
 })
 
 test_that("an incomplete drawdown retains prefix metrics and prints completion before identity", {

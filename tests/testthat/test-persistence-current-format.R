@@ -1,6 +1,6 @@
 # contracts.md#contract-persistence-current-format
-# Independent reference: frozen schema-126 catalogue rows (DuckDB 2.0.1),
-# moved unchanged from the archive; literal format versions and SQL constraints.
+# Independent reference: frozen catalogue rows (DuckDB 2.0.1), plus the two
+# schema-127 sweep range columns (LDG-3320); literal versions and SQL constraints.
 
 test_that("both schema constructors produce the frozen current catalogue and typed storage", {
   memory <- disposable_connection()
@@ -10,7 +10,7 @@ test_that("both schema constructors produce the frozen current catalogue and typ
   golden <- utils::read.csv(testthat::test_path("fixtures", "persistence-current-format", "schema-current-golden-rows.csv"),
     colClasses = c("integer", rep("character", 3), "integer", "character", "character"),
     na.strings = character(), check.names = FALSE)
-  expect_identical(unique(golden$schema_version), 126L)
+  expect_identical(unique(golden$schema_version), 127L)
   counts <- utils::read.csv(testthat::test_path("fixtures", "persistence-current-format", "schema-current-golden.csv"),
     colClasses = c("integer", "character", "character", "integer", "character"), na.strings = character())
   for (con in list(memory, file)) {
@@ -18,7 +18,7 @@ test_that("both schema constructors produce the frozen current catalogue and typ
     expect_identical(rows, golden[c("dimension", "object", "position", "attribute", "value")])
     expect_identical(as.integer(table(factor(rows$dimension, levels = counts$dimension))), counts$rows)
     expect_true(ledgr:::ledgr_validate_schema(con))
-    expect_identical(ledgr:::ledgr_experiment_store_version(con), 126L)
+    expect_identical(ledgr:::ledgr_experiment_store_version(con), 127L)
     expect_false("execution_mode" %in% DBI::dbListFields(con, "runs"))
     expect_false("execution_mode" %in% DBI::dbListFields(con, "run_telemetry"))
     expect_false("hydration_start_utc" %in% DBI::dbListFields(con, "walk_forward_folds"))
@@ -26,18 +26,17 @@ test_that("both schema constructors produce the frozen current catalogue and typ
     expect_true(all(c("cash_delta", "position_delta", "event_seq", "qty", "fee") %in%
       DBI::dbListFields(con, "ledger_events")))
   }
-  expect_identical(ledgr:::ledgr_saved_sweep_schema_version, 6L)
+  expect_identical(ledgr:::ledgr_saved_sweep_schema_version, 7L)
 })
 
 # LDG-3310 / LCL-0258 (Cut 14 LDG-3025): the marker gate reads only the store's markers.
 test_that("marker gating ignores temporary markers on an unmarked populated store", {
-  skip(paste("Known product defect, maintainer disposition 2026-12-04: the marker gate reads markers from a",
-             "session TEMP table and admits an unmarked populated store; deferred to the product cleanup cut"))
   con <- disposable_connection()
   DBI::dbExecute(con, "CREATE TABLE runs(run_id VARCHAR, status VARCHAR CHECK(length(status) > 0))")
   DBI::dbExecute(con, "INSERT INTO runs VALUES ('kept', 'uninterpretable')")
   DBI::dbExecute(con, "CREATE TEMP TABLE ledgr_schema_metadata(key VARCHAR, value VARCHAR, updated_at_utc TIMESTAMP)")
-  DBI::dbExecute(con, "INSERT INTO ledgr_schema_metadata VALUES ('experiment_store_schema_version', '126', CURRENT_TIMESTAMP)")
+  DBI::dbExecute(con, "INSERT INTO ledgr_schema_metadata VALUES ('experiment_store_schema_version', ?, CURRENT_TIMESTAMP)",
+    params = list(as.character(ledgr:::ledgr_experiment_store_schema_version)))
   DBI::dbExecute(con, "INSERT INTO ledgr_schema_metadata VALUES ('format_fingerprint', ?, CURRENT_TIMESTAMP)",
     params = list(ledgr:::ledgr_store_format_json(ledgr:::ledgr_store_format_bindings())))
   err <- expect_error(ledgr:::ledgr_store_assert_current(con), class = "ledgr_store_rebuild_required")
@@ -103,6 +102,10 @@ test_that("saved-sweep reopening validates the current catalogue and refuses an 
   ledgr::ledgr_sweep_save(sweep, snapshot, sweep_id = "current-sweep")
   con <- disposable_connection(snapshot$db_path)
   expect_identical(attr(ledgr::ledgr_sweep_open(snapshot, "current-sweep"), "identity_rule_version"), 6L)
+  DBI::dbExecute(con, "UPDATE sweeps SET sweep_schema_version = 6 WHERE sweep_id = 'current-sweep'")
+  expect_error(ledgr::ledgr_sweep_open(snapshot, "current-sweep"), "schema version 6", fixed = TRUE,
+    class = "ledgr_sweep_schema_incompatible")
+  DBI::dbExecute(con, "UPDATE sweeps SET sweep_schema_version = 7 WHERE sweep_id = 'current-sweep'")
   DBI::dbExecute(con, "UPDATE sweeps SET identity_rule_version = 4 WHERE sweep_id = 'current-sweep'")
   expect_error(ledgr::ledgr_sweep_open(snapshot, "current-sweep"), class = "ledgr_sweep_schema_incompatible")
   DBI::dbExecute(con, "UPDATE sweeps SET identity_rule_version = 6 WHERE sweep_id = 'current-sweep'")
@@ -147,7 +150,7 @@ test_that("noncurrent markers refuse with their cause and never repair a populat
   cases <- list(list(NULL, "missing_marker", NA_integer_), list("broken", "invalid_marker", NA_integer_),
     list("120", "older", 120L), list("121", "older", 121L), list("122", "older", 122L),
     list("123", "older", 123L), list("124", "older", 124L), list("125", "older", 125L),
-    list("999", "newer", 999L), list("126", "missing_marker", 126L))
+    list("126", "older", 126L), list("999", "newer", 999L), list("127", "missing_marker", 127L))
   for (case in cases) {
     local({
       con <- disposable_connection()

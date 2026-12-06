@@ -427,8 +427,9 @@ ledgr_run_fold_impl <- function(config,
   # runner checks only that it belongs to this snapshot, policy, universe
   # and history range.
   availability_sessions <- history_substrate$sessions
-  continuation <- ledgr_availability_continuation(availability_sessions, final_execution_ts_utc)
-  if (!is.null(continuation)) history_end_ts_utc <- continuation$close
+  if (declared_sessions && !is.null(final_execution_ts_utc)) {
+    history_end_ts_utc <- ledgr_availability_continuation(availability_sessions, final_execution_ts_utc)$close
+  }
   ledgr_history_substrate_validate_owner(
     history_substrate,
     snapshot_hash = snapshot_hash_for_features,
@@ -721,14 +722,14 @@ ledgr_run_fold_impl <- function(config,
   fold_result <- tryCatch(
     ledgr_execute_fold(fold_execution, output_handler),
     error = function(e) {
-      output_handler$record_failure(conditionMessage(e))
-      ledgr_finalize_fold_telemetry(
+      try(output_handler$record_failure(conditionMessage(e)), silent = TRUE)
+      try(ledgr_finalize_fold_telemetry(
         output_handler = output_handler,
         status = "FAILED",
         telemetry = telemetry,
         processed = 0L,
         strict = FALSE
-      )
+      ), silent = TRUE)
       rlang::cnd_signal(e)
     }
   )

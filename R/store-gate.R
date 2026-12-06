@@ -97,15 +97,10 @@ ledgr_store_catalog <- function(catalog = NULL) {
 
 ledgr_store_read_markers <- function(con, catalog = NULL) {
   catalog <- ledgr_store_catalog(catalog)
-  metadata_id <- if (is.null(catalog)) {
-    DBI::Id(schema = "main", table = "ledgr_schema_metadata")
-  } else {
-    DBI::Id(
-      catalog = catalog,
-      schema = "main",
-      table = "ledgr_schema_metadata"
-    )
+  if (is.null(catalog)) {
+    catalog <- DBI::dbGetQuery(con, "SELECT current_database() AS catalog")$catalog[[1L]]
   }
+  metadata_id <- DBI::Id(catalog = catalog, schema = "main", table = "ledgr_schema_metadata")
   metadata <- DBI::dbQuoteIdentifier(con, metadata_id)
   rows <- tryCatch(
     DBI::dbGetQuery(

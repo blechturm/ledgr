@@ -321,7 +321,9 @@ ledgr_availability_original_rows_json <- function(df) {
     stringsAsFactors = FALSE, optional = TRUE
   )
   for (j in which(listed)) frame[[j]] <- cols[[j]]
-  lines <- strsplit(ledgr_json_write_canonical_ndjson(frame), "\n", fixed = TRUE)[[1L]]
+  json <- ledgr_json_write_canonical_ndjson(frame)
+  Encoding(json) <- "UTF-8"
+  lines <- strsplit(json, "\n", fixed = TRUE)[[1L]]
   lines[nzchar(lines)]
 }
 
@@ -345,7 +347,9 @@ ledgr_availability_original_row_json <- function(row) {
     if (is.character(value)) value <- enc2utf8(value)
     unname(value)
   })
-  as.character(canonical_json(payload))
+  json <- as.character(canonical_json(payload))
+  Encoding(json) <- "UTF-8"
+  json
 }
 
 ledgr_availability_fact_report <- function(facts, instrument_ids) {

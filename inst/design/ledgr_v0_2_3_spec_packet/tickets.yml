@@ -11878,6 +11878,9 @@ tickets:
     acceptance:
       - "An installed parent launched from a different ledgr source checkout gives workers the installed parent code or refuses before any candidate is evaluated. Use distinguishable builds, not a version string shared by both. Reinstating the old getwd() fallback must fail the witness."
       - "A supported development parent still gives workers the same actual code; serial/parallel results, candidate order and identity agree on the unchanged case."
+    evidence:
+      - "test-event-staging-and-parallel-sweeps.R: a fresh installed parent launched in a distinguishable same-version source checkout runs two workers in original candidate order with exact economics and provenance. The source-selector assertion fails against the 669f4036 installed build in that checkout. A separate bootstrap witness forces a build mismatch and confirms the workers stop before dispatch."
+      - "Scratch ws58/dev_worker.R: pkgload parent and two workers use its source build; candidate order, final equity and provenance match serial. Adding source code at the same path after the parent loads refuses with ledgr_parallel_worker_build_mismatch and stops both daemons. The package checks build files once at namespace load; their fingerprints are not execution identity."
   - id: "LDG-3316"
     title: "Reject an undersized supplied history substrate"
     workstream: 58
@@ -11888,6 +11891,8 @@ tickets:
     scope: "Cut 28 routed item 1. Check the trusted substrate's prepared coverage once at the private runner boundary against the authoritative required range including hydration where applicable, not an axis derived from its possibly truncated calendar. Do not hash or reprepare the substrate."
     acceptance:
       - "A genuinely prepared bar-native substrate from the same snapshot, ending before a later required execution pulse, refuses with ledgr_invalid_history_substrate before the fold; this input must pass the old guard. A full-range twin and the ordinary internally prepared case produce the same results; preserve declared-session and continuation semantics."
+    evidence:
+      - "test-scoring-and-feature-start.R: a genuinely prepared January 1-4 substrate for a January 2-6 run was admitted by 669f4036; now fails the end_covered check. Full preprepared and ordinary runs observe all five requested pulses with identical equity. Checks use an authoritative window/continuation bound and the original preparation query bound, not a calendar made from supplied observations."
   - id: "LDG-3317"
     title: "Keep the original store append failure"
     workstream: 58
@@ -11898,6 +11903,8 @@ tickets:
     scope: "Cut 28 routed item 2 and its mask_probe.R. Preserve the first database failure when the append cleanup also faults. Keep the existing transaction owner and no partial write; no connection wrapper."
     acceptance:
       - "A reproducible constraint failure during append reports that failure rather than the subsequent aborted-transaction cleanup message, with no ledger rows committed by the failed operation. Clean append results are identical."
+    evidence:
+      - "test-event-staging-and-parallel-sweeps.R: append valid ledger rows, cause a real duplicate-key violation, then rollback before DBI's own now-failing rollback. 669f4036 surfaces the transaction cleanup error; the candidate surfaces the original DuckDB CONSTRAINT with zero failed-attempt ledger rows. The clean arm's fill and equity are unchanged. DBI retains ownership of commit and rollback."
   - id: "LDG-3318"
     title: "Read markers and stored identity from their exact owners"
     workstream: 58
@@ -11909,6 +11916,9 @@ tickets:
     acceptance:
       - "A populated store with no real marker still refuses with ledgr_store_rebuild_required and cause missing_marker despite a same-name TEMP marker carrying the executing build's exact current version and fingerprint. Activate the preserved test in test-persistence-current-format.R and make this decoy track the version bump in LDG-3320 so it remains capable of admitting the store on the old guard. Real markers are read on ordinary and attached-store routes."
       - "Replacing identity_rule_version with identity_rule_version_x is treated exactly as a missing identity rule, with each existing classed refusal; a valid exact key still works. Activate the preserved stored-configuration witness in test-execution-and-feature-identity.R, and distinguish the independent existing-run registration/resume and persisted walk-forward session metadata readers as well as reopen."
+    evidence:
+      - "test-persistence-current-format.R reactivates the TEMP decoy on an unmarked populated store, with the current version and fingerprint. test-verification-store-and-codebase-gates.R covers ordinary and attached markers. The marker query takes an explicit attached catalogue or resolves the connection's current catalogue before qualifying main; no table scan or new fingerprint pass."
+      - "test-execution-and-feature-identity.R replaces the stored key with identity_rule_version_x; a real run reopen, a RUNNING registration and a persisted walk-forward reopen refuse under their existing classes, and exact rule 6 still opens. The WS57 baseline accepted the renamed run-config key."
   - id: "LDG-3319"
     title: "Preserve original-row text in non-UTF-8 locales"
     workstream: 58
@@ -11919,6 +11929,8 @@ tickets:
     scope: "Cut 30 LDG-3305 evidence. Mark already-encoded UTF-8 at the original-row serialization boundary; no changing the canonical record or re-encoding row by row."
     acceptance:
       - "The existing original-row text oracle in test-snapshot-off-session-bars.R passes under a real C-locale writer and under a UTF-8 writer for off-session and quarantine records; removing the encoding fix fails the C-locale witness. Remove the defect-specific guard and preserve existing good UTF-8 bytes."
+    evidence:
+      - "test-snapshot-off-session-bars.R seals two off-session and one invalid observation under LC_CTYPE=C and UTF-8, including Latin-1 input and an infinite auxiliary value. The canonical bytes agree between locales; the WS57 build fails the C-locale decode. Scratch ws58/encoding_probe.R locates the separate false canonical comparison when the writer emits correct UTF-8 bytes without an R encoding mark. The marks are set at serialization and comparison; no record encoding changes."
   - id: "LDG-3320"
     title: "Persist the sweep scoring range independently of retention"
     workstream: 58
@@ -11938,6 +11950,9 @@ tickets:
     acceptance:
       - "Default-retention save/reopen preserves the same exact dated scoring bounds without retained returns; activate the existing skipped assertion. Retained-return and undated witness behavior and promotion stay intact. Removing the saved-range read or write fails the dated default-retention case."
       - "Current-format stores work. The previous store version refuses with ledgr_store_rebuild_required and cause older; separately, a current store containing a previous saved-sweep record version refuses with ledgr_sweep_schema_incompatible. No migration or missing-field interpretation. Keep the TEMP decoy regression sensitive after the bump and report native snapshot, config and store identity effects separately."
+    evidence:
+      - "test-scoring-and-feature-start.R: default retention reopens exact dated first/last scoring pulses despite returns being unavailable; retained and undated arms plus saved-candidate promotion pass. The dated default witness fails on 669f4036. test-persistence-current-format.R independently refuses store 126 and a sweep-6 record in store 127, and checks current store creation against the catalogue fixture (twelve added column properties and no others)."
+      - "Scratch ws58/identity_probe.R: paired fresh stores on 669f4036 and the candidate have the same native snapshot and config hashes, rule 6, fills, ledger, equity, candidate economics and scoring bounds; promotion agrees. An actual baseline file refuses as older. Fingerprint delta only store 126 to 127 and saved sweep 6 to 7; no migration. The separate feature-engine digest change (a78873d2 to 9eb0d600) comes from LDG-3316's preparation seam; stored native identities did not move."
   - id: "LDG-3321"
     title: "Flag invalid schedule evidence without blocking run discovery"
     workstream: 58
@@ -11960,6 +11975,9 @@ tickets:
       - "A mixed inventory returns the healthy and corrupt rows together in the original order; a completed scheduled run with scheduled_skip_count = -1 is TRUE in schedule_evidence_invalid and keeps the recorded value. The print names the flagged run even when the ordinary or include_archived display truncates table rows. Healthy scheduled and genuinely unscheduled runs are FALSE; an unfinished run is not flagged merely for missing counts. An empty inventory has a logical(0) flag."
       - "Reuse the skipped LDG-3309 inventory witness with the expectation change attributed to decision (4). Independently of the bad count, cover both provenance fields absent with the config still declaring a schedule, and valid self-consistent provenance disagreeing with config; the count-only and provenance-only shortcuts must fail. The corrupt completed run still refuses under ledgr_run_info() and ledgr_run_open() with ledgr_schedule_identity_mismatch, and a healthy run in the mixed list still opens."
       - "Existing public current-store and split attached-snapshot gate witnesses in test-verification-store-and-codebase-gates.R still pass. The inventory propagates its store-level refusal, does not mark a whole store valid based on row flags and does not do one query per run. Document the flag as row-local evidence, not a validation certificate."
+    evidence:
+      - "test-persistence-run-discovery.R: negative skip count, absent declaration pair, and self-consistent provenance disagreeing with config each flag the stored row while run_info/open still refuse. Empty, healthy scheduled, unscheduled and unfinished-without-counts cases pass, ordered and archived inventories are pinned, and both truncated displays name the corrupt row. The count witness fails on 669f4036."
+      - "The assertion runs over existing in-memory inventory columns and catches only ledgr_schedule_identity_mismatch. test-verification-store-and-codebase-gates.R passes store-level and split attached refusals. Contract and regenerated Rd document flag position and limit."
   - id: "LDG-3322"
     title: "Dispose of the unresolved risk-parameter refusal handoff"
     workstream: 58
@@ -11972,6 +11990,7 @@ tickets:
       - "Record the minimal public probe and cite the controlling rule. If already aligned, close without change; if the authoritative class unambiguously differs, restore and test it in the risk topic. If authority conflicts, obtain a maintainer disposition before any code or expected-result change."
     evidence:
       - "Draft baseline 0a0fdaf9: the public unresolved-risk case in test-target-risk-transformation.R passes with ledgr_invalid_risk_plan before any ledger write, matching contract-execution-target-risk. No product or test change proposed; verify the no-change disposition at close."
+      - "WS58 reran test-target-risk-transformation.R: an unresolved ledgr_param() passed as cap refuses ledgr_run() and marks the sweep candidate FAILED with ledgr_invalid_risk_plan, as contract-execution-target-risk specifies. No change to the refusal or its expectation; the only edit in the test file is LDG-3320's format-7 literal."
   - id: "LDG-3323"
     title: "Close owned DuckDB drivers and review cleanup handoffs"
     workstream: 59

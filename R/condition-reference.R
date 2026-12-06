@@ -879,6 +879,8 @@
 #' - `ledgr_parallel_backend_missing` reports the parallel backend missing
 #'   boundary.
 #' - `ledgr_parallel_error` reports the parallel error boundary.
+#' - `ledgr_parallel_worker_build_mismatch` refuses a worker that cannot load
+#'   its parent's ledgr build before any sweep candidate executes.
 #' - `ledgr_parallel_strategy_not_allowed` reports the parallel strategy not
 #'   allowed boundary.
 #' - `ledgr_parallel_sweep_interrupted` reports the parallel sweep
@@ -1177,6 +1179,7 @@
 #' @aliases ledgr_opening_cost_basis_missing
 #' @aliases ledgr_parallel_backend_missing
 #' @aliases ledgr_parallel_error
+#' @aliases ledgr_parallel_worker_build_mismatch
 #' @aliases ledgr_parallel_strategy_not_allowed
 #' @aliases ledgr_parallel_sweep_interrupted
 #' @aliases ledgr_parallel_worker_failed

@@ -95,9 +95,14 @@ ledgr_output_sink_duckdb <- function(con, run_id, run_wall_start) {
   # never existed. Re-raise the interrupt after the rollback instead.
   sink$transaction <- function(fn) {
     interrupted <- FALSE
-    result <- DBI::dbWithTransaction(
-      con,
-      withCallingHandlers(fn(), interrupt = function(cnd) interrupted <<- TRUE)
+    primary <- NULL
+    result <- tryCatch(
+      DBI::dbWithTransaction(con, withCallingHandlers(
+        fn(),
+        error = function(cnd) primary <<- cnd,
+        interrupt = function(cnd) interrupted <<- TRUE
+      )),
+      error = function(cnd) stop(primary %||% cnd)
     )
     if (interrupted) rlang::interrupt()
     result

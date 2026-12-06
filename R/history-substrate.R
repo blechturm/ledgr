@@ -265,21 +265,10 @@ ledgr_history_substrate_validate_owner <- function(substrate,
   }
   if (!is.null(required_end)) {
     required_end <- ledgr_history_utc(required_end)
-    required_axis <- if (all(checks) && length(substrate$axis) > 0L &&
-        !is.na(required_end)) {
-      ledgr_availability_calendar(
-        list(sessions = substrate$sessions),
-        substrate$data_start_utc,
-        required_end
-      )$pulses_posix
-    } else {
-      as.POSIXct(character(), tz = "UTC")
-    }
     checks <- c(
       checks,
       end_present = length(substrate$axis) > 0L && !is.na(required_end),
-      end_covered = length(required_axis) > 0L &&
-        max(substrate$axis) >= max(required_axis)
+      end_covered = isTRUE(substrate$prepared_end_utc >= required_end)
     )
   }
   if (!all(checks)) {
