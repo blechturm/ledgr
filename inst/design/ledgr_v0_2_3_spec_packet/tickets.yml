@@ -5880,6 +5880,83 @@ cuts:
       only the tools regression was owned here). WS12 receives the five
       teaching-only guarded snippets named under LDG-3323; input-dependent
       and network examples stay guarded.
+  - id: 32
+    name: "Align governance with the plain test suite"
+    cut: "2026-12-06"
+    status: "open"
+    accepted: "2026-12-06 by the maintainer ('I accept Cut 32'), after the independent focused confirmation passed. Commit the accepted draft, implement WS60, and obtain an independent clean-context Claude CLI Type 1 close review."
+    opening: >-
+      Drafted by Codex at release/v0.2.3 83c8d5ad for maintainer acceptance.
+      Cut 30 rebuilt the suite; Cut 31 verified the cleaned code on that
+      suite. This cut implements only the governance handoff and precedes
+      macro WS14. The maintainer's acceptance authorizes implementation.
+    authority: >-
+      macro_plan.md revision 23, WS14a (Test rules in governance, as
+      amended by revision 21) and Cut 31 handoff; Cut 30 decision (1) and
+      LDG-3311's 2026-12-04 maintainer disposition on the defect rule;
+      rfc_test_suite_plain_v0_2_x_synthesis.md Sections 2,
+      4 and 8, including the accepted Section 8 decisions and 2026-12-04
+      amendment; current tests/README.md as the living test instructions;
+      rfc_cycle.md's existing review, evidence and retention rules. The
+      withdrawn test-lanes synthesis and historical keep-list and fault
+      re-anchoring instructions are not current authority.
+    measured_inputs: >-
+      At 83c8d5ad AGENTS.md Ticket Workflow step 2 still prescribes adding
+      or updating tests on every ticket. tests/README.md already describes
+      plain topic files, full-suite CI, reported coverage and targeted
+      scratch faults. decisions.md's Testing architecture row still calls
+      the deleted claims and gates files current; release_ci_playbook.md
+      still teaches the retired fast profile and timing gate. The live
+      report no longer reads claims (Cut 30 LDG-3300); the usage in
+      dev/governance_guard/README.md still says it does. Cut 31 closes
+      with 8,017 passing expectations and Status: OK on 7ca8808b; its merge
+      and closeout are documentation-only relative to that candidate.
+      Read-only governance-report smoke on the draft checkout: Windows
+      R 4.6.1, report-only exit 0 with 1,351 findings, including the macro
+      plan's missing Role and Authority headers. On this host the UTF-8
+      character locale is needed for the packet YAML; the count is
+      descriptive, not a threshold or a rebaseline.
+    decisions: >-
+      Keep one source for detailed test rules (tests/README.md); the agent
+      workflow and RFC cycle point there and explain when a detector is
+      needed and how evidence is recorded. Ordinary review enforces the
+      rules. No ticket needs a new test merely because it exists; extend
+      an existing topic case first. The author must not skip or weaken a
+      test that exposes a product defect; Cut 30's explicit, case-specific
+      maintainer deferral is the only route to a named temporary skip
+      with a receiving owner. Keep accepted contract and product
+      verification obligations. Retain the report-only governance tool,
+      existing coverage review target, existing debug comparison and
+      report-only or on-demand boundary of retained tools. Do not revive
+      claims, lanes, automated source policing, timings as test gates, or
+      a recurring fault campaign. Preserve historical records and the
+      decision bridge until its normal release-close routing.
+    sequencing: >-
+      One workstream after WS59: LDG-3326, then LDG-3327, then one
+      independent Type 1 close review and maintainer acceptance. Macro
+      WS14 measures the cleaned product after governance closes; the
+      Cut 31 performance, peer and teaching handoffs are not reassigned.
+    identity_and_release_impact: >-
+      Documentation and planning records only, including one clarification
+      to tests/README.md. No package code, executable tests, fixtures, CI,
+      report code or baseline inputs change. Snapshot, run,
+      feature, persisted formats and published API are unchanged. Reuse
+      Cut 31 package and parity evidence for the unchanged executable
+      tree; this cut verifies its docs and the existing reporter directly.
+    out_of_scope: >-
+      Product or test changes, new tools or gates, scanner or baseline
+      redesign, broad link/header cleanup across historical artifacts,
+      another fault campaign, coverage or timing runs, benchmark or sweep
+      design and optimization, teaching editorial changes, actual release
+      rehearsal or certification. WS13 owns the playbook replacement, the
+      install-floor runner's retired test command and any certification
+      amendment; edit only the playbook's superseded test/CI instructions
+      here. The benchmark manual's obsolete fast-profile section goes to
+      WS14 preparation, before it is used. The macro plan's Test cost and
+      the CRAN option item (including a separate coverage job) keeps its
+      own scope and disposition.
+    workstreams: [60]
+    cut_review: "CHANGES_REQUIRED in cut_review_32.md (independent clean-context Claude CLI, Type 1 and ticket grain, at draft base 83c8d5ad). Revised the draft to route the WS13 conflict, name stale live references, carry the recorded maintainer-only deferral and align debug-on verification. Fresh independent Claude CLI focused confirmation: PASS, all four findings resolved and no new finding. Maintainer accepted the reviewed cut on 2026-12-06."
 review_gate:
   status: "retired"
   authority: "inst/design/rfc/rfc_governance_lifecycle_v0_2_2_synthesis.md Section 5, accepted 2026-10-14"
@@ -6420,6 +6497,13 @@ workstreams:
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "after LDG-3325", reason: "Drivers close when owned, the on-demand scan reaches the live fold, handoffs have concrete dispositions, and the final cut is verified on the rebuilt suite without new governance machinery."}
     close_review: "PASS_AFTER_PATCHES at 5f49b7aa (independent clean-context Claude CLI, Type 1); [close_review_59.md](https://github.com/blechturm/ledgr/blob/3ee3568126acd04979e2019ac829d01f7f6db8b7/inst/design/ledgr_v0_2_3_spec_packet/close_review_59.md). Removed the unreachable runner JSON branch and recorded the preflight remainder and governance/WS14 handoff. Focused independent review at 7ca8808b: PASS, no new findings (source review)."
+  - id: 60
+    name: "Codify plain-suite governance and retire misleading instructions"
+    cut: 32
+    status: "planned"
+    depends_on_workstream: 59
+    requires_review_acceptance: true
+    review: {mode: "Type 1", point: "after LDG-3327", reason: "Check that an agent can tell when a test is warranted, the live documents point to plain-suite authority, and report-only use stays intact without reviving test machinery or changing release obligations."}
 tickets:
   - id: "LDG-3126"
     title: "Activate the v0.2.3 ticket authority"
@@ -12081,3 +12165,43 @@ tickets:
       - "WS58's intended defect outcomes (LDG-3315..3321): a foreign worker build and short genuine substrate refuse, original append error survives cleanup, unowned markers and near-miss identity keys refuse, original UTF-8 bytes survive, the saved scoring range does not depend on retention, and invalid schedule evidence is row-local in list only. WS59 changes lifecycle and preflight side effects, not results. Store 126 to 127 and saved sweep 6 to 7 change just those fingerprint bindings; snapshot hash rule and run identity rule 6 are unchanged. Prior artifacts refuse with no migration. NEWS records the behavior and rebuild boundary."
       - "contracts.md#contract-execution-event-staging documents direct matrices for implicit sweeps and pulse inspection, explicit precompute alone building the returned payload, and unchanged GC-before-implicit-worker-staging. WS57 removed a net 185 production R lines. Seven shapes: no new pulse/row/frame/append/copy pattern; the driver closes and preflight metadata census are owner-boundary work, not fold work. No Cut 30 campaign runner restored."
       - "Exact reviewed archive 7ca8808b, Windows R 4.6.1 and DuckDB 2.0.1 (scratch ws59/final-check/ledgr.Rcheck): R CMD build --no-build-vignettes --no-manual and R CMD check --no-manual --ignore-vignettes finished with Status: OK. The full debug-on suite passed 8,017 expectations with zero failures, warnings or skips. Vignettes and the manual were not rebuilt. The owner and preflight probes pass again on that installed archive."
+  - id: "LDG-3326"
+    title: "Make test creation and evidence follow the plain-suite rules"
+    workstream: 60
+    status: "planned"
+    priority: "P1"
+    effort: "S"
+    dependencies: []
+    scope: >-
+      Update AGENTS.md's test rule, Ticket Workflow and Local Verification,
+      and rfc_cycle.md's operative ticket-evidence wording. Point to
+      tests/README.md rather than duplicating the full rules. Clarify only
+      its defect bullet to match Cut 30 decision (1) and the approved
+      LDG-3311 wording. Preserve review records and existing verification.
+    acceptance:
+      - "AGENTS.md stays under 150 lines. Its workflow says a new or strengthened test is warranted for a contract rule or a found defect, not per ticket; extend the existing topic case first where suitable. Step 4 and Local Verification defer to tests/README.md's Running the suite: debug on before load, topic files while editing and whole suite before pushing."
+      - "Both test instructions preserve contracted expectations and forbid author-initiated skips. Only an explicit maintainer disposition of the particular product defect permits a temporary skip that names the defect and receiving cut, with the owner and remaining gap in ticket evidence. This is the existing Cut 30 rule, not a new skip class."
+      - "rfc_cycle.md retains a pointer and a one-line result per acceptance item. It permits ordinary test, probe or inspection evidence appropriate to the claim; no claim/block registry, profiles, test budgets or recurring campaign. A reviewer doubting a detector may plant a targeted fault in a scratch copy. The ordinary review mode, accounting, archive policy and escalation are unchanged."
+      - "Record three short traces for close review to recheck: a contract defect strengthens an existing topic test, a pure deletion can cite existing evidence, and a test exposing a product defect keeps its expectation and routes the defect. Use the existing documents and a diff, not a new prose test or checker."
+  - id: "LDG-3327"
+    title: "Reconcile active test-governance references and verify the handoff"
+    workstream: 60
+    status: "planned"
+    priority: "P1"
+    effort: "S"
+    dependencies: ["LDG-3326"]
+    scope: >-
+      Reconcile only the operative test/verification references and report
+      usage in inst/design/decisions.md, inst/design/rfc/README.md,
+      inst/design/README.md, inst/design/release_ci_playbook.md, the active
+      packet's README.md and macro_plan.md, and dev/governance_guard/README.md.
+      Fix Role, Status or Authority headers only on these active surfaces
+      where they misstate this handoff. Check the existing report once on
+      the candidate; no reporter, baseline, CI or suite changes. Preserve
+      historical decisions, old-cut evidence and unrelated obligations.
+      Record the release-candidate RFC conflict in its decision bridge and
+      pipeline row; point there from macro WS13 without deciding the gates.
+    acceptance:
+      - "The named active surfaces distinguish plain-suite instructions from historical claims, lanes, gate paths, IDs and re-anchoring. Keep the playbook's release-claim sentence and gate; repoint the retired LTB-0181 path to test-documentation-terminal-disclosure.R. The reporter README describes actual inputs/output and report mode only; mark the LTB-0273 fixtures (including their claims file) and default_packet_revert_demo.R historical, not live verification. The packet front door links the completed M4 measurement at dev/bench/v0_2_3_install_floor/closeout.md, rather than prescribing the old profile command. The plain-suite RFC and bridge say what Cuts 30 and 32 discharged, without removing the bridge early. Refresh the design front door's obsolete Cut 1/2 navigation to the active packet and tickets instead of adding another status ledger."
+      - "The playbook agrees with CI and tests/README.md: full ordinary suite in each applicable job, existing event tiering, debug parity and 80% coverage as a review target only. Route the conflicting release-candidate synthesis clauses (D3 G5's old isolated test lane and G8, D5's fast-profile example and D6's retired profile completeness, coverage threshold and local tests/test-gates.yml budget) against the plain-suite synthesis and contract-verification-release-gates to a maintainer amendment before WS13 is cut. Preserve minimal-dependency and platform checks under current authority. Cut 32 does not edit the release-candidate synthesis or select certification gates. The macro plan points to the WS14 preparation route for superseded test-lane instructions in benchmark_methodology.qmd; the manual stays unchanged here."
+      - "On the exact governance candidate run the existing governance report from the root (Rscript --vanilla tools/governance-report.R --root=.; record the UTF-8 character locale or equivalent invocation if needed) and record exit and the disposition of findings on the named surfaces. Report-only findings are not a zero-count gate. Verify the base-to-candidate diff is limited to the named governance docs, AGENTS.md, rfc_cycle.md, the one tests/README.md clarification and packet records. Cite LDG-3325's package/parity result for the unchanged product and executable suite, then route the merged baseline to WS14; no redundant package or timing run is required."
