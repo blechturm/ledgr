@@ -18,7 +18,8 @@ ledgr_open_duckdb_with_retry <- function(db_path, attempts = 50L, sleep_s = 0.05
       {
         con <- DBI::dbConnect(drv, dbdir = db_path)
         # A file connection can replace the seed driver. Retire the seed
-        # here and pass the actual driver to the connection's owner.
+        # here and pass the actual driver to the connection's owner. These
+        # are the connection/driver slots provided by DuckDB 2.0.x.
         actual <- con@driver
         if (!identical(actual@database_ref, drv@database_ref)) {
           suppressWarnings(try(duckdb::duckdb_shutdown(drv), silent = TRUE))
@@ -40,7 +41,8 @@ ledgr_open_duckdb_with_retry <- function(db_path, attempts = 50L, sleep_s = 0.05
 
 # DuckDB may share a file driver across independently opened connections.
 # Disconnect our connection first; shut down only a driver we were given
-# to close and only once no live connection still needs the database.
+# to close and only once no live connection still needs the database. DuckDB
+# 2.0.1 reports driver validity while it still has live connections (G20).
 ledgr_close_duckdb <- function(con, drv) {
   suppressWarnings(try({
     if (!is.null(con) && DBI::dbIsValid(con)) DBI::dbDisconnect(con, shutdown = FALSE)
