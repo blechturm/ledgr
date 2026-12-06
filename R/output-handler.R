@@ -343,6 +343,26 @@ ledgr_output_handler <- function(sink, .event_initial_capacity = 1024L) {
   handler <- list()
   handler$diagnostic_keep <- sink$diagnostic_keep
 
+  # Production trusts the fold's admitted events. Debug checks the physical
+  # transfer across block boundaries, including after durable opening rows.
+  if (.ledgr_debug) {
+    state$debug_seq <- NULL
+    state$debug_ts <- NULL
+    handler$debug_seed_event_boundary <- function(event_seq, ts_utc) {
+      state$debug_seq <- event_seq
+      state$debug_ts <- ts_utc
+      invisible(TRUE)
+    }
+  }
+  debug_append <- function(rows) {
+    prepared <- ledgr_validate_accounting_append(
+      rows, prior_event_seq = state$debug_seq, prior_ts_utc = state$debug_ts
+    )
+    n <- length(prepared$event_seq)
+    if (n > 0L) handler$debug_seed_event_boundary(prepared$event_seq[[n]], prepared$ts_utc[[n]])
+    invisible(NULL)
+  }
+
   # -- Event column buffer and capacity growth -------------------------------
 
   init_event_cols <- function(capacity) {
@@ -411,7 +431,7 @@ ledgr_output_handler <- function(sink, .event_initial_capacity = 1024L) {
     if (identical(block$status, "WROTE")) {
       if (.ledgr_debug) {
         stopifnot(is.null(pending_fills))
-        ledgr_validate_accounting_append(block[ledgr_output_event_columns])
+        debug_append(block[ledgr_output_event_columns])
       }
       pending_fills <<- block
     }
@@ -518,6 +538,7 @@ ledgr_output_handler <- function(sink, .event_initial_capacity = 1024L) {
     handler$pending_event_count <- function() as.integer(state$event_count)
     handler$append_event_rows <- function(rows) {
       if (!is.null(rows) && nrow(rows) > 0L) {
+        if (.ledgr_debug) debug_append(rows)
         sink$append_events(rows)
       }
       invisible(TRUE)
@@ -549,7 +570,7 @@ ledgr_output_handler <- function(sink, .event_initial_capacity = 1024L) {
 
   handler$append_event_rows <- function(rows) {
     if (!is.null(rows) && nrow(rows) > 0L) {
-      if (.ledgr_debug) ledgr_validate_accounting_append(rows)
+      if (.ledgr_debug) debug_append(rows)
       n <- nrow(rows)
       start <- state$event_count + 1L
       end <- state$event_count + n
@@ -582,7 +603,7 @@ ledgr_output_handler <- function(sink, .event_initial_capacity = 1024L) {
       cash_delta = batch$cash_delta,
       position_delta = batch$position_delta
     )
-    if (.ledgr_debug) ledgr_validate_accounting_append(rows)
+    if (.ledgr_debug) debug_append(rows)
     start <- state$event_count + 1L
     end <- state$event_count + n
     ensure_event_capacity(end)

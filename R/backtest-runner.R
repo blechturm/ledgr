@@ -506,6 +506,9 @@ ledgr_run_fold_impl <- function(config,
     )
   }
   next_event_seq <- restart$next_event_seq
+  if (.ledgr_debug && !is.na(next_event_seq) && next_event_seq > 1L) {
+    output_handler$debug_seed_event_boundary(next_event_seq - 1L, start_ts_utc)
+  }
 
   prepared_control <- ledgr_run_prepare_control(control)
   max_pulses <- prepared_control$max_pulses

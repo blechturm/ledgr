@@ -313,9 +313,8 @@ ledgr_history_calculation_start <- function(substrate) {
 
 # Only explicit precompute returns the per-instrument payload to the caller.
 # Runtime reads use the original matrices, not a reconstruction from it.
-ledgr_history_precompute_payload <- function(values, unique_defs, instrument_ids) {
+ledgr_history_precompute_payload <- function(values, planes, unique_defs, instrument_ids) {
   fingerprints <- names(unique_defs)
-  planes <- attr(values, "ledgr_feature_planes")
   out <- vector("list", length(fingerprints))
   for (d in seq_along(fingerprints)) {
     matrix_values <- values[[d]]
@@ -323,7 +322,7 @@ ledgr_history_precompute_payload <- function(values, unique_defs, instrument_ids
       feature_id = unique_defs[[d]]$id,
       fingerprint = fingerprints[[d]],
       values = stats::setNames(
-        lapply(seq_along(instrument_ids), function(i) matrix_values[i, ]),
+        lapply(seq_along(instrument_ids), function(i) unname(matrix_values[i, ])),
         instrument_ids
       ),
       planes = planes[[d]]

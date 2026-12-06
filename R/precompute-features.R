@@ -99,6 +99,7 @@ ledgr_precompute_features_impl <- function(exp, param_grid, start, end) {
     substrate$axis,
     range$scoring_start
   )
+  planes <- attr(values, "ledgr_feature_planes")
   projection <- ledgr_projection_from_feature_matrix(
     feature_matrix = values,
     universe = exp$universe,
@@ -106,8 +107,10 @@ ledgr_precompute_features_impl <- function(exp, param_grid, start, end) {
     feature_engine_version = feature_engine_version,
     definitions = unique_defs
   )
-  payload <- ledgr_history_precompute_payload(values, unique_defs, substrate$instrument_ids)
   rm(values)
+  payload <- ledgr_history_precompute_payload(
+    projection$feature_values, planes, unique_defs, substrate$instrument_ids
+  )
   history_axis <- ledgr_precompute_history_axis(
     substrate, calculation_start, range$scoring_end, projection$pulses_iso
   )

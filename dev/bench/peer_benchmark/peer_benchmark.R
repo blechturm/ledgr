@@ -679,18 +679,17 @@ peer_ledgr_ephemeral_experiment_setup <- function(prep, features) {
     feature_defs <- ledgr:::ledgr_flatten_feature_list(features, context = "`features`")
     active_alias_map <- NULL
   }
-  payload <- ledgr:::ledgr_history_precompute_payload(
-    ledgr:::ledgr_precompute_unique_feature_defs(list(list(feature_defs = feature_defs))),
-    prep$history_substrate,
-    calculation_start = ledgr:::ledgr_history_calculation_start(prep$history_substrate),
-    calculation_end = utils::tail(prep$pulses_posix, 1L)
-  )
-  runtime_projection <- ledgr:::ledgr_projection_from_payload(
-    payload = payload,
+  unique_defs <- ledgr:::ledgr_precompute_unique_feature_defs(list(list(feature_defs = feature_defs)))
+  runtime_projection <- ledgr:::ledgr_projection_from_feature_matrix(
+    feature_matrix = ledgr:::ledgr_history_compute_feature_series(
+      prep$history_substrate, unique_defs,
+      calculation_start = ledgr:::ledgr_history_calculation_start(prep$history_substrate),
+      calculation_end = utils::tail(prep$pulses_posix, 1L)
+    ),
     universe = prep$universe,
     pulses_posix = prep$pulses_posix,
     feature_engine_version = ledgr:::ledgr_feature_engine_version(),
-    alias_index = NULL
+    definitions = unique_defs
   )
   history_substrate <- ledgr:::ledgr_history_substrate_bind_features(
     prep$history_substrate,

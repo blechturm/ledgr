@@ -6374,6 +6374,7 @@ workstreams:
     depends_on_workstream: 56
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "after LDG-3314", reason: "Confirm the work was removed, not hidden behind another layer; the rebuilt suite and fixed parity comparisons detect regressions without an oracle change. Walk the seven optimization shapes on touched production paths."}
+    close_review: "PASS_AFTER_PATCHES at 07f8e18d (independent clean-context Claude CLI, Type 1); close_review_57.md. Correct the active peer oracle, debug transfer boundary and payload lifetime; route the wording and record completion-check placement. Focused confirmation pending."
   - id: 58
     name: "Close routed product defects"
     cut: 31
@@ -11831,6 +11832,7 @@ tickets:
     evidence:
       - "Owner trace: sweep.R and pulse-snapshot.R project the computed feature matrices directly; only precompute-features.R materializes the public per-instrument payload, once. Removed projection_from_payload and the two unread lookup environments; the six retired accessors were already absent at 0a0fdaf9."
       - "Fixed-input before/after, scratch ws57/public_parity.R with installed 0a0fdaf9 and WS57: 17 surfaces identical (including public payload members and values, sparse evidence planes, shaped empties, alias reads, history metadata, synthetic snapshot root and run outputs); old precompute through ledgr_sweep refuses ledgr_precomputed_engine_mismatch. Feature-engine digest 09e7379dc0edb47e0c77a427624d3d467a56653709000494a8ae8419d03ba40d -> 9de418351821b2625bf7a3f555c2075ff12c3804f112d7d74e18bf15a439be08."
+      - "Review F1/F3 correction: the active peer internal oracle uses the direct matrices; scratch ws57/review_probes.R compares 29 fills, equity, trades and metrics exactly against 0a0fdaf9. Explicit precompute drops raw matrices before splitting the dimnamed projection output into unnamed public rows. Scratch public_parity.R: 18 exact surfaces including config and snapshot identities; real old-payload refusal still fires. Corrected feature-engine digest a78873d21275f732e51ca6c12886fbbc5c76d066ee2a7953d1feff0bd037ffd7."
   - id: "LDG-3313"
     title: "Remove repeated membership, walk-forward and pulse work"
     workstream: 57
@@ -11859,8 +11861,9 @@ tickets:
       - "An owner/call trace shows one publication boundary and identifies each removed duplicate check and its surviving owner. No constructor, active caller or documented contract references a removed method."
       - "Same committed event order, typed accounting, diagnostic content, completion, stop and recovery outcomes before and after; use the existing pin and fixture comparisons. No test, fixture or oracle rewrite. Record removed lines, identity and rule-17 disposition with the review."
     evidence:
-      - "The fold capture and typed fills own event order/time; terminal transfer drains one block at a time without maintaining a second sequence boundary, with debug fill-block checks retained. Finalization consumes published in-memory completion or already validated recovery completion and normalizes current equity once; the stored-prior and exact-prefix checks remain."
+      - "The fold capture and typed fills own production event order/time; terminal transfer drains one block at a time, checking cross-block sequence and time in debug only. On fresh runs completion validation moves from production reread to debug validation of the in-memory publication; stored recovery evidence still validates at the production entry boundary. Normalize current equity once; the stored-prior and exact-prefix checks remain."
       - "Unchanged focused suite: 16 files, no failures or errors; the two exercised WS58 skips remain. tools/debug-comparison.R: 11 workloads/49 outputs identical debug off/on; its unchanged worker results also matched before/after at debug off. One-off rule-17 scan with live P1-P5 closure roots: 154 rows/217 calls to 153/215, only two removed setNames calls. Net 211 fewer production R lines. No package schema or stored-format bump; feature-engine digest delta under LDG-3312."
+      - "Review F2/F5 correction: only debug transfer tracks the previous sequence/UTC time and seeds it after durable opening. Scratch ws57/review_probes.R rejects a duplicate sequence and backwards time across separate fill blocks, then admits the valid next block. Production uses the fold admission boundary; recovery still validates stored completion on entry."
   - id: "LDG-3315"
     title: "Bind sweep workers to the parent's ledgr build"
     workstream: 58
@@ -12006,3 +12009,4 @@ tickets:
       - "Record exact baseline and candidate; full suite, debug parity and package check pass under the current policy. The fixed baseline cases and side-by-side comparisons named at handoff compare unchanged results exactly and name every intended refusal, persisted field or identity delta. Debug on/off checks do not substitute for before/after evidence; do not regenerate an oracle from the candidate."
       - "Record the net removed production lines for WS57, identity impact for the cut, the rule-17 disposition, concise witness pointers and a NEWS entry for observable fixes/format refusal. Timing is descriptive when required; no timing threshold or peer/Sharadar rerun is a close gate for this cut."
       - "If Cut 30 closes with its one-time fault tooling deleted, use no replacement; keep its historical evidence, and run only a narrow scratch mutation when review doubts a witness. Every accepted handoff is closed or routed with an owner and reason."
+      - "WS57 review F4: correct the descriptive feature-path wording in contracts.md#contract-execution-event-staging: implicit sweep and pulse inspection project matrices directly, only explicit precompute materializes the payload, and the GC-before-worker-staging rule is unchanged. No contract behavior changes."
