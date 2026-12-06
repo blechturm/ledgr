@@ -87,6 +87,10 @@ synthesis withdrawn; the keep-list cut replaced by a test rebuild cut that
 starts from scratch under the plain-test-suite RFC; and the order test
 rebuild cut, then the product cleanup cut, then the governance cut, then
 WS14.
+Revision 22 records the maintainer's 2026-12-06 WS14 amendment: measure
+Sharadar and dense workloads separately, take straightforward measured wins
+first, then reprofile before deciding whether another bounded pass is worth
+doing. This supersedes the one-pass limit in revision 5.
 Inputs: the roadmap and the [inventory reconciliation](https://github.com/blechturm/ledgr/blob/ea580bc6b1d345f7aae9e6836b4f12fe94e18afe/inst/design/ledgr_v0_2_3_spec_packet/inventory_reconciliation.md).
 
 **Release goal:** a coherent, readable path from declared features to
@@ -190,7 +194,7 @@ a cut is accepted, `tickets.yml` alone sequences it. Inventory IDs (C1, X3,
     to settle a design choice; that measurement is evidence, not a gate.
     Correctness oracles, cases and the real-data oracle run as before
     (maintainer, 2026-10-31, after workstream 12 timed twice). After the
-    surviving core is measured, WS14 provides the one bounded response to a
+    surviving core is measured, WS14 provides a staged, bounded response to a
     material miss; milestone deferral is not permission to ship an
     uninvestigated performance result. **WS16 is excepted (maintainer,
     2026-11-05):** speed and maintainability are the point of the lean
@@ -1697,6 +1701,13 @@ semantically qualified peer cells. Attribute the durable premium with internal
 phase clocks; do not add a public full-output ephemeral mode merely to create
 a benchmark counterfactual.
 
+Keep two separate workload records: Sharadar point-in-time workloads and
+dense fixed-basket workloads on the same core. Profile cold and warm runs,
+and record wall time, stage costs and peak memory (including workers where
+applicable). Include a Sharadar sweep and dense shapes that distinguish
+many pulses, wide payloads and high fill volume. Do not pool ratios across
+the two families or use a win on one as evidence for the other.
+
 The provisional stretch objectives are 100-200 microseconds per ordinary
 no-fill pulse, at most 10 microseconds of marginal work per fill, an ephemeral
 array-friendly lane within about 3x PMwR, and a durable lane within about 2x
@@ -1704,20 +1715,28 @@ its matched ephemeral lane. These are design objectives, not claims or gates,
 until the post-consolidation record fixes the exact workload boundaries and
 noise protocol at the cut.
 
-If the record misses a fixed target, one bounded optimization cut owns the
-largest measured remaining costs. It may remove redundant validation after a
-trusted carrier boundary, reuse flat contexts and buffers, prebind strategy
-and feature access, precompute pulse invariants, fuse vector stages, avoid
-unretained diagnostics, batch publication or keep measured state resident.
-It may introduce a compiled kernel only when the profile shows that ordinary R
-representation and allocation work is no longer the dominant cost. If meeting
-an accepted target would require making compiled execution the default, WS14
-returns that choice through a focused Type 2 decision before implementation;
-the R implementation remains the executable oracle and no second semantics is
-permitted. The cut may not otherwise create a second execution path, relax
-point-in-time or accounting rules, or weaken evidence and reproducibility. If
-the targets are met, it closes as a measurement and disposition record with no
-product change.
+If the record misses a fixed target, the first bounded pass takes the
+straightforward wins on the largest measured costs. Start with redundant
+validation after a trusted carrier boundary, repeated preparation of pulse
+invariants, avoidable allocation or copies, and unnecessary publication work
+where the profile supports them. If the targets are met, WS14 closes with
+measurement and disposition only.
+
+After the first pass, remeasure and reprofile both families on the resulting
+build with the same workloads, output checks and noise protocol. A second
+bounded pass is optional: bring the maintainer a named remaining bottleneck
+with a reproducible, material wall-time or peak-memory cost on at least one
+release workload, a credible fix, and a stopping criterion. Check the other
+family for regressions. If the remaining opportunity is within noise or not
+worth the change, record the disposition and move to release rehearsal.
+
+Either pass may introduce a compiled kernel only when the profile shows
+ordinary R representation and allocation work is no longer the dominant
+cost. Compiled-by-default execution or a change to the verification trust
+boundary or execution semantics requires a focused Type 2 decision before
+implementation. The R implementation remains the executable oracle. Neither
+pass may create a second execution path, relax point-in-time or accounting
+rules, or weaken evidence and reproducibility.
 
 WS3 reruns the affected peer cells after any product change. Release
 certification records the final targets, results and any consciously accepted
@@ -1762,8 +1781,8 @@ core took 43.1 s end to end. Three costs account for about 26 s:
   reusing the output of `ledgr_precompute_features()`.
 
 Recheck the attribution on a real-data minimum-variance run and include it
-in the existing cold, warm and sweep comparisons before choosing the
-bounded optimization work.
+in the existing cold, warm and sweep comparisons before choosing work for
+the first bounded pass.
 
 Publish the final peer benchmark on [blechturm.com](https://blechturm.com/)
 alongside the v0.2.3 release, and feature it in the release announcement. Use
@@ -1882,9 +1901,10 @@ link the methodology and reproducible records.
   own; none changes `R/` until the switch cut.
 - Cut 12 is WS16's first checkpoint: workstreams 26-28 and
   LDG-3211-LDG-3217, accepted by the maintainer on 2026-11-06.
-- WS14 is conditional on its checkpoint: one measurement/disposition cut,
-  with at most one bounded product-optimization workstream before the final
-  release rehearsal.
+- WS14 is conditional on its checkpoint: measure Sharadar and dense
+  separately, take the straightforward wins in the first bounded pass, then
+  reprofile both. Before final release rehearsal, a second bounded pass is
+  allowed only if the residual evidence and scope justify it.
 
 ## 5. Explicit non-goals
 
@@ -1930,6 +1950,7 @@ defined there.
   v0.2.3 core is measured, WS14 owns one bounded response to the largest
   remaining costs while preserving one execution semantics and ledgr's
   point-in-time, accounting, evidence and reproducibility guarantees.
+  Revision 22 supersedes the one-pass limit, not those guarantees.
 - **Peer scaling, 2026-10-31:** the observed suite distinguishes process-cold
   setup from the large warm lifecycle cost of every independent book. WS3 now
   measures actual parameter grids, WS9b owns bounded candidate batching, and
@@ -2006,6 +2027,11 @@ defined there.
   the old suite out of `tests/` as a read-only reference, a pilot first,
   and the test rebuild cut before the product cleanup cut. The
   plain-test-suite synthesis binds the cut. Routed in WS14a.
+- **WS14 staged optimization, 2026-12-06 (revision 22):** The maintainer
+  directed separate Sharadar and dense measurements, a first bounded pass
+  for straightforward measured wins, and reprofiling of both workload
+  families before an optional second bounded pass. The second pass requires
+  a material measured residual and maintainer agreement on the scope.
 
 A, B and the scope answers were accepted with this plan on 2026-10-28. The
 typed-accounting and typed-fold-carrier amendments were accepted on
