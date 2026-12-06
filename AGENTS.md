@@ -23,9 +23,10 @@ the execution contracts in `inst/design/contracts.md`.
   migrations, old-format readers, missing-marker fallbacks or compatibility
   arguments. A stored-format change bumps its version, and older stores refuse
   with a classed condition.
-- Tests follow `tests/README.md`. Never change a test's setup, fixture or
-  expected value to make a product failure pass: report the defect; only a
-  maintainer disposition puts it behind a skip naming it and its receiving cut.
+- Tests follow [tests/README.md](tests/README.md). Never weaken a failing
+  test's setup, fixture or expectation to pass around a product defect.
+  Report the defect; only an explicit maintainer disposition permits a
+  temporary skip naming the defect and receiving cut.
 - Do not commit generated local artifacts: `*.tar.gz`, `*.Rcheck/`,
   `coverage.html`, `tests/testthat/Rplots.pdf`.
 - Use UTF-8 or ASCII encoding only. Do not introduce other encodings in R
@@ -117,10 +118,10 @@ planning are evidence, not authorization for new work.
 ## Local Verification
 
 Current Windows R path used here; it does not change the `DESCRIPTION` floor.
-While editing, run the topic test file(s); run the whole suite before pushing.
+Follow [Running the suite](tests/README.md#running-the-suite): set debug on
+before loading ledgr; run topic files while editing and the whole suite before pushing.
 
 ```powershell
-& "C:\Program Files\R\R-4.6.1\bin\x64\Rscript.exe" -e "pkgload::load_all('.', quiet=TRUE); testthat::test_local('.', reporter='summary')"
 & "C:\Program Files\R\R-4.6.1\bin\x64\R.exe" CMD build .
 & "C:\Program Files\R\R-4.6.1\bin\x64\R.exe" CMD check --no-manual --no-build-vignettes ledgr_<version>.tar.gz
 & "C:\Program Files\R\R-4.6.1\bin\x64\Rscript.exe" tools/check-coverage.R
@@ -139,9 +140,10 @@ The live site redeploys from the `pkgdown` workflow on push to `main`.
 ## Ticket Workflow
 
 1. Read the ticket, its dependencies, and the relevant contract section.
-2. Add or update tests in the topic file of the contract rule group touched.
+2. Add or strengthen a test for a contract rule that needs a witness or a
+   found defect, not per ticket. Prefer extending a suitable topic case.
 3. Implement the smallest change that satisfies the ticket.
-4. Run targeted tests, then full tests/package checks when the change affects
-   public API, runner behavior, snapshots, CI, or release gates.
+4. Verify the change as above; keep package checks for API, runner, snapshot,
+   CI or release-gate changes. Ticket evidence may reuse existing results.
 5. Update `tickets.yml`; it is the only ticket authority. Any readable view
    is generated, not edited.

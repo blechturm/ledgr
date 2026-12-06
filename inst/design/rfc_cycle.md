@@ -302,7 +302,12 @@ an outcome and maintainer decision turns. These are closeout evidence, not
 success gates.
 
 **Evidence and findings.** Ticket evidence gives every acceptance item a
-record pointer and one-line result. Empirical evidence also records input
+record pointer and one-line result. Choose an ordinary test, probe or
+inspection appropriate to the claim; a ticket is not itself a reason to
+add a test. Read [the plain-suite rules](../../tests/README.md#rules-for-a-test-file).
+Reviewers who doubt a detector may plant a targeted fault in a scratch copy;
+this is not a recurring campaign. Use no claim or block registry, test
+profiles, or test budgets. Empirical evidence also records input
 identity, environment, source commit, reproduction command, result and clock
 where applicable. Preserve reviewed ranges and consequential rejection
 reasons; neither all raw files nor summary-only evidence is a universal rule.

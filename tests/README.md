@@ -77,8 +77,10 @@ before pushing. This is local iteration guidance only.
   recorded; the CRAN check time is checked before a CRAN submission. Existing
   product performance obligations are separate and stay.
 - **A test that finds a product defect** keeps its contracted expectation. It
-  is reported to the maintainer with the smallest reproducer; it is never
-  skipped or loosened to turn the suite green.
+  is reported to the maintainer with the smallest reproducer. The author
+  must not skip or weaken it to turn the suite green. Only an explicit
+  maintainer disposition of that case permits a temporary skip naming the
+  defect and receiving cut; record the owner and remaining gap in the ticket.
 
 ## Fixtures
 

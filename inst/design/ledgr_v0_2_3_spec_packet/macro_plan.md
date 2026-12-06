@@ -1,8 +1,12 @@
 # ledgr v0.2.3 Macro Plan
 
+Role: living; v0.2.3 release sequencing.
 **Status:** Accepted by the maintainer on 2026-10-28 (revision 8, written by
-Claude and amended by the maintainer). It is the within-release order for
-uncut work. Revision 2 applies
+Claude and amended by the maintainer).
+Authority: within-release order for uncut work; [tickets.yml](tickets.yml)
+alone sequences work once cut. The [roadmap](../ledgr_roadmap.md) owns scope.
+
+Revision 2 applies
 the [Type 2 review](https://github.com/blechturm/ledgr/blob/ea580bc6b1d345f7aae9e6836b4f12fe94e18afe/inst/design/ledgr_v0_2_3_spec_packet/macro_plan_review.md) (RESTRUCTURE) as dispositioned in
 the [response](https://github.com/blechturm/ledgr/blob/ea580bc6b1d345f7aae9e6836b4f12fe94e18afe/inst/design/ledgr_v0_2_3_spec_packet/macro_plan_response.md), the maintainer's scope answers of
 2026-10-28 (Section 6) and the release-process proposal of the same day.
@@ -95,10 +99,10 @@ Revision 23 records the maintainer's 2026-12-06 narrow WS58 exception for
 the named Cut 31 defects and their detecting tests. The subtraction rules
 remain unchanged for WS57.
 
-Status on 2026-12-06: Cut 30 (plain test suite) and Cut 31 (product
-cleanup) are closed. The next cut is governance, then WS14 measures the
-cleaned core. See [tickets.yml](tickets.yml) for Cut 31's closeout and
-verification evidence. This status update does not change the sequence.
+Cut 30 (plain test suite) and Cut 31 (product cleanup) are closed. See
+[tickets.yml](tickets.yml) for Cut 32 (governance), the Cut 31 evidence and
+the handoff to WS14 to measure the cleaned core. This does not change the
+sequence.
 Inputs: the roadmap and the [inventory reconciliation](https://github.com/blechturm/ledgr/blob/ea580bc6b1d345f7aae9e6836b4f12fe94e18afe/inst/design/ledgr_v0_2_3_spec_packet/inventory_reconciliation.md).
 
 **Release goal:** a coherent, readable path from declared features to
@@ -870,19 +874,22 @@ CRAN release.
 
 The focused release-candidate RFC, seeded from the 2026-10-28 proposal: one
 candidate = one commit SHA, one tarball hash, one declared toolchain; one
-build fanning out to independent jobs (lint, Ubuntu current and minimum
-dependencies, Windows/CRAN check, isolated-CRAN, coverage, documentation and
-pkgdown, review profile, registered-record validation) ending in a candidate
-certificate; promotion of that exact SHA to `main` and the tag without
-rebuilding; site deployed from the built artifact.
+build fanning out to independent checks (lint, Ubuntu current and minimum
+dependencies, Windows/CRAN check, coverage, documentation and pkgdown,
+and registered-record validation) and ending in a candidate certificate;
+promotion of that exact SHA to `main` and the tag without rebuilding; site
+deployed from the built artifact. Before cutting WS13, route the disputed
+certification gates in the [decision bridge](../decisions.md#release-candidate-ci-evidence)
+to a maintainer amendment. Do not rely on the retired profile and threshold
+clauses. The current platform and minimal-dependency checks remain in force.
 - Registered-host timings and Sharadar real-data checks run locally when
   their declared invalidation set changes; CI validates their committed
   records, not their timings.
-- M4 install-floor measurement comes first: it defines the
-  minimum-dependency job.
+- Use the completed [M4 floor measurement](../../../dev/bench/v0_2_3_install_floor/closeout.md)
+  as the minimum-dependency input. Refresh its retired test command in WS13.
 - Process targets (certification critical path, release-day human time) are
   bound after the first rehearsal measures them.
-- The playbook's release order is replaced once the RFC is accepted.
+- WS13 implementation replaces the playbook's release order.
 
 ### WS16. Lean fold core (accepted synthesis)
 
@@ -1572,7 +1579,8 @@ execution-sensitive economics cuts are held to rule 17 instead.
   strength. Its enumerated behavior/identity/contract changes are an explicit
   exception to the subtraction cut's no-behavior rule. Historical test and
   evidence records are not rewritten.
-- **Test suite (maintainer, 2026-11-02).** The suite grew the same way: on
+- **Historical test-suite review input (maintainer, 2026-11-02).** The
+  claims-based deletion rule below was superseded by revision 21. At the time,
   2026-11-02 it held 221 test files and 81,023 test lines against 65,287
   product lines, about 1,300 blocks and 10,500 expectations, and the
   ordinary fast lane ran about 211 s against its 112 s bound. Every ticket
@@ -1698,9 +1706,11 @@ execution-sensitive economics cuts are held to rule 17 instead.
   - **Order.** Cut 29 (closed), then this cut, then the product cleanup cut
     on the new suite, then the governance cut, then WS14. The old suite's
     tests of internals read what the cleanup removes and would block it; the
-    new suite is proven on the same fault set. The fault anchors are
-    re-anchored once, after the cleanup, by `dev/test_cut/faults.R`; a
-    fault whose target code the cleanup deleted retires with that reason.
+    rebuilt suite used the one full campaign in Cut 30. The former
+    post-cleanup re-anchoring instruction was superseded by the
+    [2026-12-04 amendment](../rfc/rfc_test_suite_plain_v0_2_x_synthesis.md#amendment-maintainer-2026-12-04-one-full-fault-campaign):
+    campaign tooling is retired, and later reviewers plant targeted
+    faults in scratch copies as needed.
   - Revision 20's keep-list plan, its confirmation run and its lane
     ceilings are superseded. Its run-2 readings stay in the history at
     02c8bffe.
@@ -1742,6 +1752,10 @@ array-friendly lane within about 3x PMwR, and a durable lane within about 2x
 its matched ephemeral lane. These are design objectives, not claims or gates,
 until the post-consolidation record fixes the exact workload boundaries and
 noise protocol at the cut.
+
+WS14 preparation owns reconciling the superseded fast-profile test-gate
+instructions in the [benchmark manual](../manual/benchmark_methodology.qmd)
+before using it. Existing product timing protocols are separate and unchanged.
 
 If the record misses a fixed target, the first bounded pass takes the
 straightforward wins on the largest measured costs. Start with redundant
@@ -2020,12 +2034,14 @@ defined there.
   sweep seed to consider future repeated simulation. No new workstream,
   implementation ticket, model lifecycle or session API is authorized. The
   remaining research ideas stay in the horizon.
-- **Test rules in governance, 2026-11-30 (amended by revision 21: the rules are the plain-test-suite synthesis Section 2):** the test suite grew without
+- **Test rules in governance, 2026-11-30 (historical proposal):** the test suite grew without
   design because agents write a test per ticket. After the test cut and the
   product cleanup cut, one governance chore codifies the test cut's rules
   (topic files, a named rule per block, fixed oracle kinds, a not-tested
   list, shared fixtures, per-layer budgets, and an agent rule replacing
-  "add tests for the acceptance criteria"). Routed in WS14a.
+  "add tests for the acceptance criteria"). Revision 21 replaces the
+  proposed per-block metadata and budgets with the plain-suite synthesis
+  Section 2; Cut 32 implements that narrower route.
 - **Test lanes, 2026-12-02:** the fast lane is also CRAN's set and grows
   with every feature. The test-lanes RFC (two memberships, explicit profile
   failing closed, a binding local ceiling frozen after Cut 29, a CI cost

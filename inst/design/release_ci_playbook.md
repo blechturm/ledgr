@@ -1,5 +1,11 @@
 # ledgr Release CI Playbook
 
+Role: living; release procedure and evidence routes.
+Status: working
+Authority: the [release-gates contract](contracts.md#contract-verification-release-gates)
+and the active release cut govern verification. The certification transition
+is routed to [WS13](rfc/README.md#release-candidate-ci-evidence).
+
 This playbook records the release-gate lessons from v0.1.7.2. It is meant for
 maintainers and coding agents working the final release ticket.
 
@@ -39,36 +45,35 @@ tier, and whether the run was skipped.
 
 | Event | Tier | What runs |
 | --- | --- | --- |
-| Branch push touching code | quick | ubuntu only: README cold start, v0.1.x acceptance, ordinary fast profile with its advisory timing check, `R CMD check` |
-| Branch push touching only `inst/design/**` or `docs/**` | none | no run at all |
-| Push to `main`, tag `v*`, any pull request, nightly 04:17 UTC | full | ubuntu (R release and the pinned floor release) and windows; the isolated CRAN library and CRAN-mode fast profile on ubuntu; `R CMD check --as-cran` on windows; coverage |
+| Branch push touching code | quick | Ubuntu with R release and the minimal-dependency job |
+| Branch push touching only `inst/design/**` or `docs/**` | none | plan only; check jobs do not run |
+| Push to `main`, tag `v*`, any pull request, nightly 04:17 UTC | full | Ubuntu (R release and the declared R floor), Windows with `R CMD check --as-cran`, minimal-dependency check and coverage on Ubuntu R release |
 | `workflow_dispatch` | chosen | the `tier` input, defaulting to full |
+
+Each package-check job runs the whole ordinary suite. The platform matrix
+runs the README cold-start check and compares outputs and refusals with
+internal debug off and on in fresh processes. The Ubuntu minimal-dependency
+job checks the package with hard dependencies and direct test/check
+dependencies, with unrelated suggested packages absent. This is not a
+separate test profile. See [running the suite](../../tests/README.md#running-the-suite).
 
 Three consequences for the release gate:
 
-- **Branch CI no longer proves what it used to.** A green branch run means the
-  ubuntu fast lane and `R CMD check` passed. Windows, CRAN mode, and coverage
+- **Quick CI does not prove the full tier.** A green branch run means the
+  Ubuntu package and minimal-dependency checks passed. Windows, the R floor and coverage
   are not exercised until the branch reaches `main`, opens a pull request, or
   gets a dispatched full run. Do not treat a quick run as the merge gate for a
   release branch.
-- **A docs-only push produces no run.** That is not a stuck queue. Read the
+- **A design- or site-only push can stop after planning.** That is not a stuck queue. Read the
   `plan` job summary before waiting on a run that will never appear.
 - **Cancelled branch runs are expected.** Concurrency supersedes an in-flight
   run when the same branch is pushed again. `main` and release tags are never
   cancelled.
 
-Timing is advisory in CI (maintainer decision, 2026-09-30). The fast-profile
-bounds in `tests/test-gates.yml` are checked on the registered runner, ubuntu
-with the R release, and an overrun there prints a warning and records
-`gate_passed = FALSE` instead of failing the job; the same runner once measured
-103 and 135 seconds on identical code. Test failures still fail every job. The
-binding timing check is the local fast-profile gate recorded in ticket evidence
-and re-measured in close reviews.
-
-The isolated CRAN profile runs on ubuntu only. What it checks, a library of
-hard dependencies only and a read-only working directory, does not depend on
-the platform; windows runs the test profiles and `R CMD check --as-cran`, as
-CRAN does there.
+Record test time without a local or hosted test-time gate; check CRAN check
+time before submission. Existing product performance obligations are separate.
+Report coverage with an 80% review target, not a pass/fail threshold. Test
+failures, including actual failures during coverage, are not waived by this.
 
 The nightly schedule fires only from the default branch, so a release branch
 gets no nightly coverage of its own. The tiering is deliberately asymmetric
@@ -84,7 +89,8 @@ first place a documentation break surfaces.
 
 1. Finish the release ticket on the release branch.
 2. Run the local gates before merge:
-   - full package tests;
+   - the whole suite with debug on before load, as in
+     [running the suite](../../tests/README.md#running-the-suite);
    - README cold-start under installed-package semantics:
      `Rscript --vanilla tools/check-readme-example.R`;
    - `R CMD check --no-manual --no-build-vignettes`;
@@ -121,10 +127,10 @@ first place a documentation break surfaces.
 4. Run the local WSL/Ubuntu gate for any change touching executable R code,
    DuckDB persistence, snapshots, file paths, time zones, vignettes, pkgdown, or
    CI.
-5. Push the branch and wait for branch CI. This is the quick tier: the ubuntu
-   fast lane and `R CMD check`, nothing else.
-6. Dispatch the full tier on the release branch and wait for it, so windows,
-   the isolated CRAN profile, and coverage are proven before the merge rather
+5. Push the branch and wait for branch CI. The quick tier runs the Ubuntu
+   package and minimal-dependency checks when applicable.
+6. Dispatch the full tier on the release branch and wait for it, so Windows,
+   the declared R floor and coverage are exercised before the merge rather
    than after it:
 
    ```sh
@@ -232,9 +238,10 @@ in its closeout note.
   `inst/design/contracts.md` does: "Halts and untraded sessions that a data
   source encodes as zero-volume bars carrying the previous close, as the
   reference Sharadar data does, are still read as observed prices: they can
-  fill and they bypass valuation ageing and freezing." LTB-0181 in
-  `tests/testthat/test-release-claim-boundary.R` must pass. Removing the
-  sentence or the test is allowed only in the change that links that evidence.
+  fill and they bypass valuation ageing and freezing." The documentation
+  contract test in `tests/testthat/test-documentation-terminal-disclosure.R`
+  must pass. Removing the sentence or the test is allowed only in the change
+  that links that evidence.
 - **Terminal-outcome release fixture** (registered 2026-10-05 by LDG-2961).
   Run `dev/bench/v0_2_2_long_window_regression/run_release.R --release
   terminal <repo> <out_dir>` on the committed release candidate and record
@@ -309,7 +316,8 @@ When Ubuntu CI fails around experiment-store behavior:
    - a coverage-only abort after `R CMD check` passed.
 3. Reproduce locally under WSL/Ubuntu with the same class of command:
    - targeted `testthat::test_file()` for a named failing test;
-   - full `testthat::test_local()` for cross-test interactions;
+   - the whole suite for cross-test interactions, as in CI: set
+     `LEDGR_INTERNAL_DEBUG=1` before loading ledgr;
    - `rcmdcheck::rcmdcheck()` for installed-package behavior;
    - `Rscript tools/check-coverage.R` for coverage-only failures.
 4. If fresh connections miss writes, inspect checkpoint placement. User-facing
@@ -332,8 +340,8 @@ another local Ubuntu environment is available.
 The minimum DuckDB-sensitive gate is:
 
 ```sh
-Rscript -e "pkgload::load_all('.', quiet=TRUE); testthat::test_file('tests/testthat/test-persistence-current-format.R')"
-Rscript -e "pkgload::load_all('.', quiet=TRUE); testthat::test_file('tests/testthat/test-persistence-connections.R')"
+LEDGR_INTERNAL_DEBUG=1 Rscript -e "pkgload::load_all('.', quiet=TRUE); testthat::test_file('tests/testthat/test-persistence-current-format.R')"
+LEDGR_INTERNAL_DEBUG=1 Rscript -e "pkgload::load_all('.', quiet=TRUE); testthat::test_file('tests/testthat/test-persistence-connections.R')"
 ```
 
 If the ticket touched executable documentation or pkgdown-sensitive examples,
@@ -435,8 +443,9 @@ speculative fixes while the root cause is still uncertain.
 
 ## Coverage Triage
 
-The coverage gate enforces the numeric threshold, but it also reruns tests under
-instrumentation. For v0.1.7.2, Ubuntu occasionally aborted in native code during
+Coverage reruns tests under instrumentation. Its percentage is reported;
+below 80% or a large drop raises a review question, not a failing build.
+For v0.1.7.2, Ubuntu occasionally aborted in native code during
 this coverage run even when:
 
 - README cold-start passed;
@@ -455,8 +464,8 @@ the failed job once and record the evidence. Do not hide three expensive
 coverage attempts inside one CI job by default; that makes failures slower and
 less legible.
 
-If the rerun fails too, treat it as a release blocker and inspect the failed
-log. Do not lower the coverage threshold to pass a release.
+If the rerun fails too, treat the execution failure as a release blocker and
+inspect the log. A low reported percentage is not that failure.
 
 ## What Counts as Green
 
