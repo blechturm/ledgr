@@ -153,6 +153,7 @@ test_that("inventories flag invalid schedules and print flagged IDs outside the 
   expect_identical(match("schedule_evidence_invalid", names(inventory)) + 1L,
     match("completion_evidence_available", names(inventory)))
   expect_output(print(inventory, n = 1L), "Invalid schedule evidence: z-bad", fixed = TRUE)
+  expect_no_warning(invisible(capture.output(print(inventory[, c("run_id", "status")]))))
   expect_error(ledgr::ledgr_run_info(snapshot, "z-bad"), class = "ledgr_schedule_identity_mismatch")
   expect_error(ledgr::ledgr_run_open(snapshot, "z-bad"), class = "ledgr_schedule_identity_mismatch")
   close(ledgr::ledgr_run_open(snapshot, "healthy"))

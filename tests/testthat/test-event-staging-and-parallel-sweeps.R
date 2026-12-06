@@ -136,21 +136,29 @@ test_that("a store append preserves a constraint error when rollback also faults
   append <- DBI::dbAppendTable
   local_mocked_bindings(dbAppendTable = function(conn, name, value, ...) {
     saved <- append(conn, name, value, ...)
-    if (identical(name, "ledger_events") && identical(unique(value$run_id), "broken-append")) {
-      # The first append is still inside the fold transaction. Roll it back on
-      # the error so DBI's subsequent rollback hits the real "no transaction" error.
-      on.exit(DBI::dbRollback(conn), add = TRUE)
-      DBI::dbExecute(conn, "INSERT INTO ledger_events SELECT * FROM ledger_events WHERE run_id = 'broken-append'")
+    if (identical(name, "ledger_events")) {
+      id <- unique(value$run_id)
+      if (identical(id, "broken-append")) {
+        # A second native append hits the PK; DuckDB then unregisters its
+        # data frame while the transaction is aborted.
+        append(conn, name, value, ...)
+      } else if (identical(id, "broken-rollback")) {
+        # Roll back during unwinding so DBI's own rollback then also faults.
+        on.exit(DBI::dbRollback(conn), add = TRUE)
+        DBI::dbExecute(conn, "INSERT INTO ledger_events SELECT * FROM ledger_events WHERE run_id = 'broken-rollback'")
+      }
     }
     saved
   }, .package = "DBI")
-  failure <- expect_error(ledgr::ledgr_run(exp, run_id = "broken-append"),
-    "duplicate key", fixed = TRUE, class = "duckdb_error")
-  expect_identical(failure$error_type, "CONSTRAINT")
-  expect_identical(ledgr::ledgr_run_info(snapshot, "broken-append")$status, "FAILED")
   con <- ledgr:::get_connection(snapshot)
-  expect_equal(DBI::dbGetQuery(con, "SELECT count(*) AS n FROM ledger_events WHERE run_id = 'broken-append'")$n,
-    0, tolerance = 0)
+  for (id in c("broken-append", "broken-rollback")) {
+    failure <- expect_error(ledgr::ledgr_run(exp, run_id = id),
+      "duplicate key", fixed = TRUE, class = "duckdb_error")
+    expect_identical(failure$error_type, "CONSTRAINT")
+    expect_identical(ledgr::ledgr_run_info(snapshot, id)$status, "FAILED")
+    expect_equal(DBI::dbGetQuery(con, "SELECT count(*) AS n FROM ledger_events WHERE run_id = ?",
+      params = list(id))$n, 0, tolerance = 0)
+  }
   ordinary <- ledgr::ledgr_run(exp, run_id = "clean-append")
   on.exit(close(ordinary), add = TRUE)
   expect_identical(ledgr::ledgr_results(ordinary, "fills")$qty, 1)
@@ -174,19 +182,34 @@ test_that("worker setup names missing dependencies and supports sequential execu
 
 # LDG-3315: a source checkout with the same package name and version is not
 # authority to replace an installed parent's code.
-test_that("an installed sweep ignores an unrelated ledgr source checkout", {
-  skip_if_not_installed("mirai")
+test_that("an installed sweep ignores an unrelated ledgr source checkout and an earlier library", {
+  skip_if_not_installed("mirai", minimum_version = "2.5.1")
+  pkg <- getNamespaceInfo("ledgr", "path")
+  skip_if(file.exists(file.path(pkg, "R", "ledgr-package.R")),
+    "Installed-parent regression runs in R CMD check; load_all uses the development worker path.")
   checkout <- withr::local_tempdir()
+  shadow <- withr::local_tempdir()
+  shadow_lib <- withr::local_tempdir()
   dir.create(file.path(checkout, "R"))
-  writeLines(c("Package: ledgr", paste("Version:", utils::packageVersion("ledgr")),
+  desc <- c("Package: ledgr", paste("Version:", utils::packageVersion("ledgr")),
     "Title: Unrelated Source Checkout", "Description: A worker package selection witness.",
-    "License: MIT"), file.path(checkout, "DESCRIPTION"))
+    "Author: Test Author", "Maintainer: Test Author <author@example.com>", "License: MIT")
+  writeLines(desc, file.path(checkout, "DESCRIPTION"))
   writeLines("export(ledgr_cost_zero)", file.path(checkout, "NAMESPACE"))
   writeLines("ledgr_cost_zero <- function() stop('unrelated checkout selected')", file.path(checkout, "R", "other.R"))
+  file.copy(file.path(checkout, c("R", "NAMESPACE")), shadow, recursive = TRUE)
+  desc[[2L]] <- "Version: 99.1.0"
+  writeLines(desc, file.path(shadow, "DESCRIPTION"))
+  r <- file.path(R.home("bin"), if (.Platform$OS.type == "windows") "R.exe" else "R")
+  install <- system2(r, c("CMD", "INSTALL", "--no-multiarch", "--no-test-load",
+    shQuote(paste0("--library=", shadow_lib)), shQuote(shadow)), stdout = TRUE, stderr = TRUE)
+  expect_null(attr(install, "status"), info = paste(install, collapse = "\n"))
   script <- file.path(checkout, "parent.R")
   writeLines(c(
     sprintf(".libPaths(%s)", paste(deparse(.libPaths()), collapse = "")),
-    "suppressPackageStartupMessages(library(ledgr))",
+    sprintf("suppressPackageStartupMessages(library(ledgr, lib.loc = %s))", deparse(dirname(pkg))),
+    sprintf(".libPaths(c(%s, .libPaths()))", deparse(shadow_lib)),
+    "stopifnot(as.character(utils::packageVersion('ledgr', lib.loc = .libPaths()[[1L]])) == '99.1.0')",
     "stopifnot(is.null(ledgr:::ledgr_parallel_ledgr_source_path()))",
     "bars <- data.frame(instrument_id = 'AAA', ts_utc = as.POSIXct('2024-01-01', tz = 'UTC') + 86400 * 0:2,",
     "  open = c(10, 11, 12), high = c(10, 11, 12), low = c(10, 11, 12), close = c(10, 11, 12), volume = 100)",

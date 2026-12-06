@@ -19,7 +19,7 @@ ledgr_parallel_workers_normalize <- function(workers) {
 ledgr_parallel_backend_available <- function(backend = "mirai") {
   backend <- ledgr_parallel_backend_normalize(backend)
   if (identical(backend, "mirai")) {
-    return(requireNamespace("mirai", quietly = TRUE))
+    return(requireNamespace("mirai", quietly = TRUE, versionCheck = list(op = ">=", version = "2.5.1")))
   }
   FALSE
 }
@@ -52,7 +52,7 @@ ledgr_parallel_require_backend <- function(workers,
   if (!isTRUE(backend_available)) {
     rlang::abort(
       paste0(
-        "Parallel sweep with `workers > 1` requires optional package `mirai`. ",
+        "Parallel sweep with `workers > 1` requires optional package `mirai` (>= 2.5.1). ",
         "Install it with `install.packages(\"mirai\")`, or run with `workers = 1`."
       ),
       class = c("ledgr_parallel_backend_missing", "ledgr_parallel_error")
@@ -339,6 +339,7 @@ ledgr_parallel_ledgr_load_expr <- function(source_path) {
           loadNamespace("ledgr", lib.loc = dirname(NAMESPACE_PATH))
         }
       }
+      if (!nzchar(SOURCE_PATH)) library(ledgr, lib.loc = dirname(NAMESPACE_PATH))
       .ledgr_worker_path <- normalizePath(getNamespaceInfo("ledgr", "path"), winslash = "/")
       if (!identical(.ledgr_worker_path, NAMESPACE_PATH)) {
         rlang::abort("The loaded worker namespace differs from the parent's ledgr package path.",
@@ -349,7 +350,6 @@ ledgr_parallel_ledgr_load_expr <- function(source_path) {
         rlang::abort("The loaded worker code differs from the parent's ledgr build at the same path.",
           class = "ledgr_parallel_worker_build_mismatch")
       }
-      if (!nzchar(SOURCE_PATH)) library(ledgr)
       .ledgr_observed <- isTRUE(get(".ledgr_debug", envir = asNamespace("ledgr")))
       if (!identical(.ledgr_observed, DEBUG)) .ledgr_debug_mismatch(.ledgr_observed)
       TRUE

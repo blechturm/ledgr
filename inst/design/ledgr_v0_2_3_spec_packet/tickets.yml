@@ -6383,6 +6383,7 @@ workstreams:
     depends_on_workstream: 57
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "after LDG-3322", reason: "Each routed defect has a failure-sensitive witness and the scoped fix; the persisted range has one format bump, with honest identity attribution and no compatibility code."}
+    close_review: "CHANGES_REQUIRED at 0c87e5e0 (independent clean-context Claude CLI, Type 1); close_review_58.md. Corrected the first-error latch and worker attach, expanded their detecting witnesses, scoped the installed-parent test, declared the mirai floor and guarded subset printing. Focused confirmation pending."
   - id: 59
     name: "Finish narrow cleanup handoffs and verify the cut"
     cut: 31
@@ -11881,6 +11882,7 @@ tickets:
     evidence:
       - "test-event-staging-and-parallel-sweeps.R: a fresh installed parent launched in a distinguishable same-version source checkout runs two workers in original candidate order with exact economics and provenance. The source-selector assertion fails against the 669f4036 installed build in that checkout. A separate bootstrap witness forces a build mismatch and confirms the workers stop before dispatch."
       - "Scratch ws58/dev_worker.R: pkgload parent and two workers use its source build; candidate order, final equity and provenance match serial. Adding source code at the same path after the parent loads refuses with ledgr_parallel_worker_build_mismatch and stops both daemons. The package checks build files once at namespace load; their fingerprints are not execution identity."
+      - "Close review F2-F4: worker attachment names the parent's library and verifies after attaching. The expanded installed-parent witness runs from a same-version source checkout with a distinguishable version-99 ledgr installed first on .libPaths(); 0c87e5e0 loads the decoy and fails bootstrap, corrected workers return exact candidates. The installed-only witness states its precondition in load_all; the separate development probe still runs. mirai >= 2.5.1 is the floor for the existing .min argument and returned map ([upstream changelog](https://mirai.r-lib.org/news/index.html#mirai-251))."
   - id: "LDG-3316"
     title: "Reject an undersized supplied history substrate"
     workstream: 58
@@ -11905,6 +11907,7 @@ tickets:
       - "A reproducible constraint failure during append reports that failure rather than the subsequent aborted-transaction cleanup message, with no ledger rows committed by the failed operation. Clean append results are identical."
     evidence:
       - "test-event-staging-and-parallel-sweeps.R: append valid ledger rows, cause a real duplicate-key violation, then rollback before DBI's own now-failing rollback. 669f4036 surfaces the transaction cleanup error; the candidate surfaces the original DuckDB CONSTRAINT with zero failed-attempt ledger rows. The clean arm's fill and equity are unchanged. DBI retains ownership of commit and rollback."
+      - "Close review F1: the expanded witness calls native dbAppendTable twice inside the fold transaction. At 0c87e5e0 the error is rapi_unregister_df / TRANSACTION; the first-error latch now retains the original CONSTRAINT. This and the distinct outer rollback fault both leave zero failed-attempt ledger rows."
   - id: "LDG-3318"
     title: "Read markers and stored identity from their exact owners"
     workstream: 58
@@ -11919,6 +11922,7 @@ tickets:
     evidence:
       - "test-persistence-current-format.R reactivates the TEMP decoy on an unmarked populated store, with the current version and fingerprint. test-verification-store-and-codebase-gates.R covers ordinary and attached markers. The marker query takes an explicit attached catalogue or resolves the connection's current catalogue before qualifying main; no table scan or new fingerprint pass."
       - "test-execution-and-feature-identity.R replaces the stored key with identity_rule_version_x; a real run reopen, a RUNNING registration and a persisted walk-forward reopen refuse under their existing classes, and exact rule 6 still opens. The WS57 baseline accepted the renamed run-config key."
+      - "Scratch ws58/failure_witnesses.R: restoring only the old marker reader, registration reader or session reader independently fails that reader's witness. The marker mutation uses the current schema-127 value and fingerprint in the TEMP decoy."
   - id: "LDG-3319"
     title: "Preserve original-row text in non-UTF-8 locales"
     workstream: 58
@@ -11978,6 +11982,7 @@ tickets:
     evidence:
       - "test-persistence-run-discovery.R: negative skip count, absent declaration pair, and self-consistent provenance disagreeing with config each flag the stored row while run_info/open still refuse. Empty, healthy scheduled, unscheduled and unfinished-without-counts cases pass, ordered and archived inventories are pinned, and both truncated displays name the corrupt row. The count witness fails on 669f4036."
       - "The assertion runs over existing in-memory inventory columns and catches only ledgr_schedule_identity_mismatch. test-verification-store-and-codebase-gates.R passes store-level and split attached refusals. Contract and regenerated Rd document flag position and limit."
+      - "Close review F5: exact access tolerates an omitted flag when printing a column subset. Scratch ws58/failure_witnesses.R shows both a skip-count shortcut and a provenance-only shortcut fail their inventory assertions."
   - id: "LDG-3322"
     title: "Dispose of the unresolved risk-parameter refusal handoff"
     workstream: 58

@@ -928,7 +928,7 @@ ledgr_run_list <- function(snapshot, include_archived = FALSE) {
 #' @export
 print.ledgr_run_list <- function(x, ...) {
   count_lines <- ledgr_selection_table_lines(x, noun = "runs")
-  flagged <- x$run_id[which(x$schedule_evidence_invalid)]
+  flagged <- x[["run_id"]][x[["schedule_evidence_invalid"]] %in% TRUE]
   if (length(flagged)) {
     count_lines <- c(count_lines, paste("Invalid schedule evidence:", paste(flagged, collapse = ", ")))
   }

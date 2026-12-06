@@ -38,7 +38,7 @@ Suggests:
     gridExtra,
     knitr,
     microbenchmark,
-    mirai,
+    mirai (>= 2.5.1),
     nanotime,
     PerformanceAnalytics,
     pbo,

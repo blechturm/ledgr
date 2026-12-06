@@ -99,7 +99,9 @@ ledgr_output_sink_duckdb <- function(con, run_id, run_wall_start) {
     result <- tryCatch(
       DBI::dbWithTransaction(con, withCallingHandlers(
         fn(),
-        error = function(cnd) primary <<- cnd,
+        # Both the append and its own exit handler may signal before DBI's
+        # transaction cleanup runs. Keep the first cause in either case.
+        error = function(cnd) if (is.null(primary)) primary <<- cnd,
         interrupt = function(cnd) interrupted <<- TRUE
       )),
       error = function(cnd) stop(primary %||% cnd)
