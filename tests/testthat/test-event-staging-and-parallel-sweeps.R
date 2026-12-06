@@ -289,9 +289,10 @@ test_that("worker count stays outside identity and both paths carry the same com
     expect_identical(plain_returns(sweep), plain_returns(solo))
     expect_identical(plain_returns(sweep)$equity, c(1000, 1000, 1002, 1002))
     expect_identical(attr(sweep, "history_worker_support"), "measured")
-    completion <- jsonlite::fromJSON(sweep$completion_json[[2]], simplifyVector = FALSE)
+    completion <- yyjsonr::read_json_str(sweep$completion_json[[2]],
+      opts = yyjsonr::opts_read_json(length1_array_asis = TRUE))
     expect_identical(completion$stop_reason, "terminal_settlement_unsupported")
-    expect_identical(completion$affected_instrument_ids, list("BBB"))
+    expect_identical(completion$affected_instrument_ids, I("BBB"))
     expect_identical(completion$complete_performance, FALSE)
     expect_identical(completion$achieved_end_utc, "2020-01-02T16:00:00Z")
     # The authored dates declaration and its resolved rule travel with every candidate.

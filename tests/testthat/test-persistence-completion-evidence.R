@@ -16,8 +16,9 @@ test_that("an incomplete saved candidate preserves affected-ID arrays and the fi
   expect_identical(reopened$completion_json, sweep$completion_json)
   for (surface in list(sweep, reopened)) {
     expect_identical(surface$status, "INCOMPLETE")
-    payload <- jsonlite::fromJSON(surface$completion_json, simplifyVector = FALSE)
-    expect_identical(payload$affected_instrument_ids, list("AAA"))
+    payload <- yyjsonr::read_json_str(surface$completion_json,
+      opts = yyjsonr::opts_read_json(length1_array_asis = TRUE))
+    expect_identical(payload$affected_instrument_ids, I("AAA"))
     expect_identical(payload$stop_reason, "valuation_horizon_exhausted")
     expect_type(payload$assumptions, "list")
     expect_setequal(names(payload$assumptions), c("valuation_state", "frozen_instrument_sessions",
