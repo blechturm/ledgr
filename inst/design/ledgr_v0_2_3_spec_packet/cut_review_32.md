@@ -1,5 +1,9 @@
 # Cut 32 draft review
 
+Role: record.
+Status: working; retained until Cut 32 closes.
+Authority: non-binding independent review evidence for Cut 32.
+
 **CHANGES_REQUIRED**, independent clean-context Claude CLI, Type 1 authority
 and input check plus ticket-grain review, draft based on `83c8d5ad`
 (2026-12-06). Source-only: no edits, tests or private data. One workstream
