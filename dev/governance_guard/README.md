@@ -1,23 +1,24 @@
 # Governance Report Evidence
 
-Role: record; Workstream 32 implementation evidence and reviewed fixtures.
-Status: working
+Role: living usage note; Workstream 32 evidence and fixtures are historical.
+Status: working; advisory only.
 Authority: Cut 15 LDG-3042 and the accepted governance-lifecycle synthesis
-Section 6 define this report-only tool and its evidence boundary.
+Section 6 define the report-only boundary. Cut 30 LDG-3300 retired claim
+ingestion; Cut 32 LDG-3327 reconciles these instructions.
 
 From the repository root, run:
 
 ```text
-Rscript tools/governance-report.R
+Rscript --vanilla tools/governance-report.R --root=.
 ```
 
 The command reads tracked Markdown and Quarto sources at top-level
 `inst/design` and recursively below `rfc/`, `manual/` and the current packet.
-It also reads `tests/claims.yml`. It prints the baseline commit, every scanned
-path, the population digest, counts and each finding. The claims identity is
-the repository-root-relative path plus SHA-256 of its UTF-8 text normalized to
-LF with one terminal newline. No checkout directory enters report content, but
-raw shell stdout uses the platform's line endings. The report SHA recorded in
+It also reads the current packet tickets and horizon inputs, and the historical
+link baseline described below. It prints the baseline commit, scanned paths,
+population digest, counts and findings. It no longer reads a claims registry.
+No checkout directory enters report content, but raw shell stdout uses the
+platform's line endings. The report SHA recorded in
 ticket evidence is instead computed over the returned report lines joined
 with LF and no final newline. The tool never changes a file, offers no check
 mode and returns success when structural findings exist. Missing or malformed
@@ -35,7 +36,8 @@ historical census. A resolved entry is printed with its full identity, and a
 kind change appears as a resolved old entry plus a new finding. The baseline
 describes structural evidence, not semantic completeness.
 
-`Receiver`, `Replacement`, `Operative remainder` and `Reason` are provisional
-fixture labels used to exercise the accepted provenance requirements. They do
-not settle Workstream 35's final header names. `fixtures/reviewed/` contains
-the maintained pass cases and mutation substrate used by LTB-0273.
+`fixtures/reviewed/`, including its `claims.yml`, records the old LTB-0273
+fixture and mutations. Its `Receiver`, `Replacement`, `Operative remainder`
+and `Reason` labels were provisional, not new header authority. Those fixtures
+and `default_packet_revert_demo.R`, which depends on the retired
+`test-governance-report.R`, are historical and are not current verification.

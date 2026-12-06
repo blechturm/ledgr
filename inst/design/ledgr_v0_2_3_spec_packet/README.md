@@ -1,8 +1,8 @@
 # ledgr v0.2.3 Spec Packet
 
 Role: living; current packet front door.
-Status: working. Cut 31 (product cleanup after the test rebuild) is closed;
-the governance cut is next in the macro plan.
+Status: working. See the tickets for Cut 32 (governance) and the macro plan
+for the WS14 measurement handoff.
 Authority: routing only. The roadmap owns scope, the macro plan owns uncut
 order, and the tickets file owns accepted cuts and implementation sequence.
 
@@ -13,9 +13,10 @@ order, and the tickets file owns accepted cuts and implementation sequence.
 - [Lean-core interface](lean_core_interface.md) and [rules ledger](lean_core_rules_ledger.md)
   for the lean-core implementation and switch.
 - [Horizon classification](horizon_open_classification.md) for the active
-  governance checker.
-- [M4 install-floor brief](m4_install_floor_brief.md) for the pending
-  release-certification measurement.
+  advisory governance report.
+- [M4 install-floor closeout](../../../dev/bench/v0_2_3_install_floor/closeout.md)
+  for the completed measurement. The [brief](m4_install_floor_brief.md)
+  records the historical protocol, not current test commands.
 
 Release scope lives in the [roadmap](../ledgr_roadmap.md#next-release).
 See the [RFC pipeline](../rfc/README.md#rfc-pipeline),
