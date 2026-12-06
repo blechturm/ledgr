@@ -89,7 +89,8 @@ first place a documentation break surfaces.
 
 1. Finish the release ticket on the release branch.
 2. Run the local gates before merge:
-   - full package tests;
+   - the whole suite with debug on before load, as in
+     [running the suite](../../tests/README.md#running-the-suite);
    - README cold-start under installed-package semantics:
      `Rscript --vanilla tools/check-readme-example.R`;
    - `R CMD check --no-manual --no-build-vignettes`;
@@ -315,7 +316,8 @@ When Ubuntu CI fails around experiment-store behavior:
    - a coverage-only abort after `R CMD check` passed.
 3. Reproduce locally under WSL/Ubuntu with the same class of command:
    - targeted `testthat::test_file()` for a named failing test;
-   - full `testthat::test_local()` for cross-test interactions;
+   - the whole suite for cross-test interactions, as in CI: set
+     `LEDGR_INTERNAL_DEBUG=1` before loading ledgr;
    - `rcmdcheck::rcmdcheck()` for installed-package behavior;
    - `Rscript tools/check-coverage.R` for coverage-only failures.
 4. If fresh connections miss writes, inspect checkpoint placement. User-facing
@@ -338,8 +340,8 @@ another local Ubuntu environment is available.
 The minimum DuckDB-sensitive gate is:
 
 ```sh
-Rscript -e "pkgload::load_all('.', quiet=TRUE); testthat::test_file('tests/testthat/test-persistence-current-format.R')"
-Rscript -e "pkgload::load_all('.', quiet=TRUE); testthat::test_file('tests/testthat/test-persistence-connections.R')"
+LEDGR_INTERNAL_DEBUG=1 Rscript -e "pkgload::load_all('.', quiet=TRUE); testthat::test_file('tests/testthat/test-persistence-current-format.R')"
+LEDGR_INTERNAL_DEBUG=1 Rscript -e "pkgload::load_all('.', quiet=TRUE); testthat::test_file('tests/testthat/test-persistence-connections.R')"
 ```
 
 If the ticket touched executable documentation or pkgdown-sensitive examples,

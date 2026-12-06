@@ -23,9 +23,10 @@ the execution contracts in `inst/design/contracts.md`.
   migrations, old-format readers, missing-marker fallbacks or compatibility
   arguments. A stored-format change bumps its version, and older stores refuse
   with a classed condition.
-- Tests follow [tests/README.md](tests/README.md). Preserve contracted
-  expectations and report product failures; only an explicit maintainer
-  disposition permits a temporary skip naming the defect and receiving cut.
+- Tests follow [tests/README.md](tests/README.md). Never weaken a failing
+  test's setup, fixture or expectation to pass around a product defect.
+  Report the defect; only an explicit maintainer disposition permits a
+  temporary skip naming the defect and receiving cut.
 - Do not commit generated local artifacts: `*.tar.gz`, `*.Rcheck/`,
   `coverage.html`, `tests/testthat/Rplots.pdf`.
 - Use UTF-8 or ASCII encoding only. Do not introduce other encodings in R
@@ -143,6 +144,6 @@ The live site redeploys from the `pkgdown` workflow on push to `main`.
    found defect, not per ticket. Prefer extending a suitable topic case.
 3. Implement the smallest change that satisfies the ticket.
 4. Verify the change as above; keep package checks for API, runner, snapshot,
-   CI or release-gate changes. Reuse existing evidence when it suffices.
+   CI or release-gate changes. Ticket evidence may reuse existing results.
 5. Update `tickets.yml`; it is the only ticket authority. Any readable view
    is generated, not edited.

@@ -874,7 +874,9 @@ CRAN release.
 
 The focused release-candidate RFC, seeded from the 2026-10-28 proposal: one
 candidate = one commit SHA, one tarball hash, one declared toolchain; one
-build fanning out to independent checks and ending in a candidate certificate;
+build fanning out to independent checks (lint, Ubuntu current and minimum
+dependencies, Windows/CRAN check, coverage, documentation and pkgdown,
+and registered-record validation) and ending in a candidate certificate;
 promotion of that exact SHA to `main` and the tag without rebuilding; site
 deployed from the built artifact. Before cutting WS13, route the disputed
 certification gates in the [decision bridge](../decisions.md#release-candidate-ci-evidence)

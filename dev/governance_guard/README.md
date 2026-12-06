@@ -12,6 +12,10 @@ From the repository root, run:
 Rscript --vanilla tools/governance-report.R --root=.
 ```
 
+Run with a UTF-8 character locale. If Windows R did not start in one, set
+`Sys.setlocale("LC_CTYPE", "English_United States.utf8")` in the session
+before sourcing the script and calling `governance_main("--root=.")`.
+
 The command reads tracked Markdown and Quarto sources at top-level
 `inst/design` and recursively below `rfc/`, `manual/` and the current packet.
 It also reads the current packet tickets and horizon inputs, and the historical
