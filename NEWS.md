@@ -22,11 +22,22 @@ Run, sweep and walk-forward results are unchanged except as listed below.
   `config_hash`, default run IDs, the walk-forward `experiment_hash` and
   `session_id` change. A config that still carries one of those fields is
   refused with `ledgr_invalid_config`.
-- Experiment-store schema 126 drops the `execution_mode` columns from `runs`
+- Experiment-store schema 127 drops the `execution_mode` columns from `runs`
   and `run_telemetry`. `ledgr_run_info()`, `ledgr_run_list()`, run
   comparison and their prints no longer report an execution mode.
-  Schema-125 and older stores refuse with `ledgr_store_rebuild_required`;
+  Schema-126 and older stores refuse with `ledgr_store_rebuild_required`;
   rebuild them from source inputs.
+- Saved-sweep format 7 preserves the scoring range on reopen even when returns
+  were not retained. Older saved-sweep records refuse.
+- Run discovery flags a row with invalid schedule evidence without hiding
+  other runs. Inspecting or reopening that run still refuses the bad evidence.
+- Sweeps use the parent's loaded ledgr build on workers. Runs reject an
+  undersized prepared history before the fold and report the original
+  DuckDB write failure if cleanup also fails.
+- The store gate ignores temporary copies of its markers and reads stored
+  identity keys exactly. Sealed observation evidence keeps its UTF-8 bytes
+  in non-UTF-8 locales. ledgr explicitly releases the DuckDB drivers it owns
+  without closing connections still held elsewhere.
 - `ledgr_backtest_bench()` reports three run clocks, `t_pre`, `t_loop` and
   `t_post`. The ten sampled per-stage clocks (`t_pulse`, `t_bars`, `t_ctx`,
   `t_fill`, `t_state`, `t_feats`, `t_strat`, `t_target`, `t_event`,

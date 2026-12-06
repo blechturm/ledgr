@@ -102,7 +102,7 @@ test_that("candidate risk parameters resolve independently and promotion preserv
   expect_identical(sweep$error_class[[3]], "ledgr_invalid_risk_model")
   ledgr::ledgr_sweep_save(sweep, snapshot, sweep_id = "risk")
   expect_identical(DBI::dbGetQuery(ledgr:::get_connection(snapshot),
-    "SELECT sweep_schema_version FROM sweeps WHERE sweep_id = 'risk'")$sweep_schema_version, 6L)
+    "SELECT sweep_schema_version FROM sweeps WHERE sweep_id = 'risk'")$sweep_schema_version, 7L)
   candidate <- ledgr::ledgr_candidate(ledgr::ledgr_sweep_open(snapshot, "risk"), "high")
   run <- ledgr::ledgr_promote(exp, candidate, run_id = "risk-selected")
   on.exit(close(run), add = TRUE)

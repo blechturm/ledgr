@@ -100,13 +100,14 @@ ledgr_run_registration <- function(con,
     })
   } else {
     stored_cfg <- ledgr_json_read_config(run_row$config_json[[1]])
+    stored_snapshot_hash <- stored_cfg[["data"]][["snapshot_hash"]]
     if (!identical(
-      stored_cfg$identity_rule_version,
+      stored_cfg[["identity_rule_version"]],
       ledgr_identity_rule_version
-    ) || !is.character(stored_cfg$data$snapshot_hash) ||
-        length(stored_cfg$data$snapshot_hash) != 1L ||
-        is.na(stored_cfg$data$snapshot_hash) ||
-        !nzchar(stored_cfg$data$snapshot_hash)) {
+    ) || !is.character(stored_snapshot_hash) ||
+        length(stored_snapshot_hash) != 1L ||
+        is.na(stored_snapshot_hash) ||
+        !nzchar(stored_snapshot_hash)) {
       rlang::abort(
         sprintf("Run '%s' has an invalid current identity record.", run_id),
         class = "ledgr_invalid_config"

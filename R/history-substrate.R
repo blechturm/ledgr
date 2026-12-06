@@ -265,21 +265,10 @@ ledgr_history_substrate_validate_owner <- function(substrate,
   }
   if (!is.null(required_end)) {
     required_end <- ledgr_history_utc(required_end)
-    required_axis <- if (all(checks) && length(substrate$axis) > 0L &&
-        !is.na(required_end)) {
-      ledgr_availability_calendar(
-        list(sessions = substrate$sessions),
-        substrate$data_start_utc,
-        required_end
-      )$pulses_posix
-    } else {
-      as.POSIXct(character(), tz = "UTC")
-    }
     checks <- c(
       checks,
       end_present = length(substrate$axis) > 0L && !is.na(required_end),
-      end_covered = length(required_axis) > 0L &&
-        max(substrate$axis) >= max(required_axis)
+      end_covered = isTRUE(substrate$prepared_end_utc >= required_end)
     )
   }
   if (!all(checks)) {
@@ -311,31 +300,19 @@ ledgr_history_calculation_start <- function(substrate) {
   substrate$data_start_utc
 }
 
-ledgr_history_precompute_payload <- function(unique_defs,
-                                             substrate,
-                                             calculation_start = NULL,
-                                             calculation_end = NULL) {
-  ledgr_history_substrate_require(substrate)
-  values <- ledgr_history_compute_feature_series(
-    substrate = substrate,
-    definitions = unique_defs,
-    calculation_start = calculation_start,
-    calculation_end = calculation_end
-  )
+# Only explicit precompute returns the per-instrument payload to the caller.
+# Runtime reads use the original matrices, not a reconstruction from it.
+ledgr_history_precompute_payload <- function(values, planes, unique_defs, instrument_ids) {
   fingerprints <- names(unique_defs)
-  planes <- attr(values, "ledgr_feature_planes")
   out <- vector("list", length(fingerprints))
   for (d in seq_along(fingerprints)) {
     matrix_values <- values[[d]]
-    # Release each matrix once it is split so the payload and the matrices
-    # are never both held in full.
-    values[d] <- list(NULL)
     out[[d]] <- list(
       feature_id = unique_defs[[d]]$id,
       fingerprint = fingerprints[[d]],
       values = stats::setNames(
-        lapply(seq_along(substrate$instrument_ids), function(i) matrix_values[i, ]),
-        substrate$instrument_ids
+        lapply(seq_along(instrument_ids), function(i) unname(matrix_values[i, ])),
+        instrument_ids
       ),
       planes = planes[[d]]
     )
@@ -811,40 +788,62 @@ ledgr_history_segment_limit_check <- function(fact_count,
   )
 }
 
-# Number of maximal blocks of [a, z) (half-open axis positions) that no cover
-# interval [cover_start, cover_end) reaches, for each region a[k], z[k].
-ledgr_history_uncovered_pieces <- function(a, z, cover_start, cover_end) {
-  keep <- cover_start < cover_end
-  cover_start <- cover_start[keep]
-  cover_end <- cover_end[keep]
-  if (length(cover_start) == 0L) return(as.integer(a < z))
-  ord <- order(cover_start, cover_end)
-  cover_start <- cover_start[ord]
-  cover_end <- cover_end[ord]
-  # Merge overlapping or touching cover intervals.
-  reach <- cummax(cover_end)
-  opens <- c(TRUE, cover_start[-1L] > reach[-length(reach)])
-  group <- cumsum(opens)
-  merged_start <- cover_start[opens]
-  merged_end <- as.numeric(tapply(reach, group, max))
-  gap_start <- c(-Inf, merged_end)
-  gap_end <- c(merged_start, Inf)
-  pieces <- outer(z, gap_end, pmin) > outer(a, gap_start, pmax)
-  as.integer(rowSums(pieces))
+# In a header-only group, a header can win at its first axis cell iff no
+# later-ranked header at that same cell is already known. Ranks increase
+# between cells, so one cumulative maximum also resets between cells.
+ledgr_history_membership_header_count <- function(start, known, rank, end) {
+  keep <- which(start < end)
+  ord <- keep[order(start[keep], known[keep], -rank[keep], method = "radix")]
+  1L + sum(!duplicated(cummax(rank[ord])))
 }
 
-# Two-clock membership segment counts for every membership shape (Cut 16
-# decisions 22 and 24). An instrument's answer at an observation break
-# and knowledge cutoff is decided by one fact: the last applicable interval
-# row, else the last eligible relevant header in canonical order (every
-# complete header, and the incomplete headers that list the instrument), else
-# none. Distinct facts give distinct (state, winner, reason) answers, so the
-# segments the canonical epoch compilers produced are exactly one initial
-# segment plus, for every fact, the number of contiguous axis blocks it wins
-# when it becomes known (together with every fact known no later). A header
-# wins from its own break until the next later-ranked relevant header known by
-# then, minus the axis covered by intervals known by then; an interval wins
-# its own span minus later-ordered intervals known by then.
+# Mixed groups overlay one fact at a time in knowledge order (best rank
+# first on ties). A fact contributes only the contiguous cells it wins at
+# admission. The tree spans compressed half-open endpoint cells, skipping
+# fully blocked ranges and painting fully won ranges without visiting their
+# cells. Its walk over insertions is sequential because each update depends
+# on the current winners; there are no fact-pair masks or Cartesian grids.
+ledgr_history_membership_mixed_count <- function(start, end, known, rank) {
+  keep <- which(start < end)
+  if (!length(keep)) return(1L)
+  breaks <- sort(unique(c(start[keep], end[keep])), method = "radix")
+  a <- match(start, breaks)
+  z <- match(end, breaks) - 1L
+  ord <- keep[order(known[keep], -rank[keep], method = "radix")]
+  cells <- length(breaks) - 1L
+  low <- integer(4 * cells)
+  high <- integer(4 * cells)
+  blocked <- c(0L, 0L, 0L)
+  won <- c(1L, 1L, 1L)
+  paint <- function(node, first, last, from, to, priority) {
+    if (to < first || from > last || low[[node]] >= priority) return(blocked)
+    if (from <= first && last <= to && high[[node]] < priority) {
+      collapse::setv(low, node, priority, vind1 = TRUE)
+      collapse::setv(high, node, priority, vind1 = TRUE)
+      return(won)
+    }
+    mid <- (first + last) %/% 2L
+    left <- 2L * node
+    right <- left + 1L
+    if (low[[node]] == high[[node]]) {
+      collapse::setv(low, c(left, right), low[[node]], vind1 = TRUE)
+      collapse::setv(high, c(left, right), high[[node]], vind1 = TRUE)
+    }
+    l <- paint(left, first, mid, from, to, priority)
+    r <- paint(right, mid + 1L, last, from, to, priority)
+    collapse::setv(low, node, min(low[[left]], low[[right]]), vind1 = TRUE)
+    collapse::setv(high, node, max(high[[left]], high[[right]]), vind1 = TRUE)
+    # Subtract one when the two winning boundary cells touch.
+    c(l[[1L]] + r[[1L]] - l[[3L]] * r[[2L]], l[[2L]], r[[3L]])
+  }
+  count <- 1L
+  for (i in ord) count <- count + paint(1L, 1L, cells, a[[i]], z[[i]], rank[[i]])[[1L]]
+  count
+}
+
+# One initial segment, then each later winner's contiguous blocks at its
+# knowledge cutoff. Intervals outrank all headers; among relevant headers a
+# complete header applies to everyone, a partial header only to listed IDs.
 ledgr_history_membership_fact_counts <- function(headers,
                                                  set_rows,
                                                  interval,
@@ -871,15 +870,9 @@ ledgr_history_membership_fact_counts <- function(headers,
   head_valid <- is.finite(head_known) & !is.na(headers$effective_from)
   head_complete <- head_valid & !is.na(headers$complete) & as.logical(headers$complete)
   complete <- which(head_complete)
-  # First break, per header, of a later-ranked complete header known by the
-  # time that header is known.
-  blocked_by_complete <- rep.int(none, n_head)
-  for (y in complete) {
-    later <- head_rank[[y]] > head_rank & head_known[[y]] <= head_known
-    blocked_by_complete[later] <- pmin(blocked_by_complete[later], head_break[[y]])
-  }
-  complete_wins <- head_break[complete] < pmin(blocked_by_complete[complete], none)
-  shared <- 1L + sum(complete_wins)
+  shared <- ledgr_history_membership_header_count(
+    head_break[complete], head_known[complete], head_rank[complete], none
+  )
   counts <- rep.int(shared, n_inst)
 
   member_header <- match(as.character(set_rows$set_id), as.character(headers$set_id))
@@ -914,36 +907,18 @@ ledgr_history_membership_fact_counts <- function(headers,
   # the complete headers; the others are counted from their own facts.
   touched <- which(lengths(incomplete_by_inst) > 0L | lengths(intervals_by_inst) > 0L)
   for (i in touched) {
-    own <- sort(unique(incomplete_by_inst[[i]]))
-    relevant <- c(complete, own)
-    stop_at <- blocked_by_complete[relevant]
-    for (y in own) {
-      later <- head_rank[[y]] > head_rank[relevant] & head_known[[y]] <= head_known[relevant]
-      stop_at[later] <- pmin(stop_at[later], head_break[[y]])
-    }
-    region_start <- head_break[relevant]
-    region_end <- pmin(stop_at, none)
+    relevant <- c(complete, unique(incomplete_by_inst[[i]]))
     rows <- intervals_by_inst[[i]]
     if (length(rows) == 0L) {
-      counts[[i]] <- 1L + sum(region_start < region_end)
+      counts[[i]] <- ledgr_history_membership_header_count(
+        head_break[relevant], head_known[relevant], head_rank[relevant], none
+      )
       next
     }
-    # Header regions lose the axis covered by intervals known by then.
-    header_pieces <- integer(length(relevant))
-    known_levels <- sort(unique(iv_known[rows]))
-    level <- findInterval(head_known[relevant], known_levels)
-    for (lv in unique(level)) {
-      at <- which(level == lv)
-      cover <- rows[iv_known[rows] <= if (lv > 0L) known_levels[[lv]] else -Inf]
-      header_pieces[at] <- ledgr_history_uncovered_pieces(
-        region_start[at], region_end[at], iv_start[cover], iv_end[cover]
-      )
-    }
-    interval_pieces <- vapply(rows, function(x) {
-      cover <- rows[iv_known[rows] <= iv_known[[x]] & iv_order[rows] > iv_order[[x]]]
-      ledgr_history_uncovered_pieces(iv_start[[x]], iv_end[[x]], iv_start[cover], iv_end[cover])
-    }, integer(1))
-    counts[[i]] <- 1L + sum(header_pieces) + sum(interval_pieces)
+    counts[[i]] <- ledgr_history_membership_mixed_count(
+      c(head_break[relevant], iv_start[rows]), c(rep.int(none, length(relevant)), iv_end[rows]),
+      c(head_known[relevant], iv_known[rows]), c(head_rank[relevant], n_head + iv_order[rows])
+    )
   }
   as.integer(counts)
 }

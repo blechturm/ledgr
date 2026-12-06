@@ -135,7 +135,8 @@ ledgr_current_schema_definition <- function() {
         "execution_assumptions_json VARCHAR NOT NULL,",
         "feature_union_hash VARCHAR NOT NULL,",
         "feature_engine_version VARCHAR NOT NULL,",
-        "candidate_features_json VARCHAR NOT NULL, grid_json VARCHAR NOT NULL)"
+        "candidate_features_json VARCHAR NOT NULL, grid_json VARCHAR NOT NULL,",
+        "scoring_start_utc TIMESTAMP NOT NULL, scoring_end_utc TIMESTAMP NOT NULL)"
       ),
       sweep_candidates = sql(
         "CREATE TABLE sweep_candidates(",

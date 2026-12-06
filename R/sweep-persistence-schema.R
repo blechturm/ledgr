@@ -48,6 +48,16 @@ ledgr_sweep_storage_parent_row <- function(sweep,
   } else {
     list()
   }
+  range <- attr(sweep, "scoring_range", exact = TRUE)
+  bounds <- if (is.list(range) && ledgr_sweep_storage_scalar_chr(range[["start"]]) &&
+      ledgr_sweep_storage_scalar_chr(range[["end"]])) {
+    ledgr_history_utc_many(c(range[["start"]], range[["end"]]))
+  } else {
+    NULL
+  }
+  if (length(bounds) != 2L || !isTRUE(bounds[[1L]] <= bounds[[2L]])) {
+    rlang::abort("Saved sweeps require a valid scoring range.", class = "ledgr_invalid_args")
+  }
   tibble::tibble(
     sweep_id = as.character(sweep_id),
     snapshot_id = as.character(snapshot_id),
@@ -73,7 +83,9 @@ ledgr_sweep_storage_parent_row <- function(sweep,
     candidate_features_json = ledgr_sweep_storage_json(
       ledgr_sweep_storage_records(attr(sweep, "candidate_features", exact = TRUE))
     ),
-    grid_json = ledgr_sweep_storage_json(ledgr_sweep_storage_grid_records(sweep))
+    grid_json = ledgr_sweep_storage_json(ledgr_sweep_storage_grid_records(sweep)),
+    scoring_start_utc = bounds[[1L]],
+    scoring_end_utc = bounds[[2L]]
   )
 }
 

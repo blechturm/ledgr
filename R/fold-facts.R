@@ -351,7 +351,7 @@ ledgr_facts_emit <- function(h, fl, ids, fr, ca, cur, bound, tick) {
       tick()
       rows <- fr[r[seq.int(s, min(length(r), s + bound - 1L))]]
       block <- h$write_fill_events(fill = fl, i = rows, instrument_id = ids[fl$pos[rows]],
-        event_seq = fl$evseq[[rows[[1L]]]], use_transaction = FALSE)
+        event_seq = fl$evseq[[rows[[1L]]]])
       if (is.function(h$record_accounting_fact)) {
         h$record_accounting_fact(block = block, applied = list(close_qty = fl$close_qty[rows],
           open_qty = fl$open_qty[rows], realized_close = fl$realized_close[rows]))

@@ -1,17 +1,7 @@
 ledgr_run_prepare_config <- function(config) {
   validate_ledgr_config(config)
 
-  cfg <- if (is.character(config)) {
-    ledgr_json_read_config(config)
-  } else {
-    config
-  }
-  if (!is.list(cfg)) {
-    rlang::abort(
-      "`config` must be a list (or JSON string).",
-      class = "ledgr_invalid_config"
-    )
-  }
+  cfg <- config
   ledgr_execution_timing_require_current(cfg)
   ledgr_policy_schema_require_current(cfg)
 

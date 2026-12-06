@@ -348,10 +348,7 @@ ledgr_run_fold_impl <- function(config,
   con <- opened$con
   on.exit({
     ledgr_checkpoint_duckdb(con)
-    if (!isTRUE(opened$borrowed)) {
-      suppressWarnings(try(DBI::dbDisconnect(con, shutdown = TRUE), silent = TRUE))
-      suppressWarnings(try(duckdb::duckdb_shutdown(drv), silent = TRUE))
-    }
+    if (!isTRUE(opened$borrowed)) ledgr_close_duckdb(con, drv)
   }, add = TRUE)
 
   ledgr_validate_schema_once(con)
@@ -427,8 +424,9 @@ ledgr_run_fold_impl <- function(config,
   # runner checks only that it belongs to this snapshot, policy, universe
   # and history range.
   availability_sessions <- history_substrate$sessions
-  continuation <- ledgr_availability_continuation(availability_sessions, final_execution_ts_utc)
-  if (!is.null(continuation)) history_end_ts_utc <- continuation$close
+  if (declared_sessions && !is.null(final_execution_ts_utc)) {
+    history_end_ts_utc <- ledgr_availability_continuation(availability_sessions, final_execution_ts_utc)$close
+  }
   ledgr_history_substrate_validate_owner(
     history_substrate,
     snapshot_hash = snapshot_hash_for_features,
@@ -506,8 +504,8 @@ ledgr_run_fold_impl <- function(config,
     )
   }
   next_event_seq <- restart$next_event_seq
-  if (!is.na(next_event_seq) && next_event_seq > 1L) {
-    output_handler$seed_event_boundary(next_event_seq - 1L, start_ts_utc)
+  if (.ledgr_debug && !is.na(next_event_seq) && next_event_seq > 1L) {
+    output_handler$debug_seed_event_boundary(next_event_seq - 1L, start_ts_utc)
   }
 
   prepared_control <- ledgr_run_prepare_control(control)
@@ -619,7 +617,8 @@ ledgr_run_fold_impl <- function(config,
         processed = recovery_equity$n,
         status = as.character(terminal_completion$intended_terminal_status[[1L]]),
         equity_facts = recovery_equity
-      )
+      ),
+      completion = terminal_completion
     )
     return(ledgr_run_fold_return(exit_state, run_id, db_path))
   }
@@ -720,14 +719,14 @@ ledgr_run_fold_impl <- function(config,
   fold_result <- tryCatch(
     ledgr_execute_fold(fold_execution, output_handler),
     error = function(e) {
-      output_handler$record_failure(conditionMessage(e))
-      ledgr_finalize_fold_telemetry(
+      try(output_handler$record_failure(conditionMessage(e)), silent = TRUE)
+      try(ledgr_finalize_fold_telemetry(
         output_handler = output_handler,
         status = "FAILED",
         telemetry = telemetry,
         processed = 0L,
         strict = FALSE
-      )
+      ), silent = TRUE)
       rlang::cnd_signal(e)
     }
   )
@@ -782,7 +781,8 @@ ledgr_run_fold_impl <- function(config,
       processed = processed,
       status = fold_result$status,
       equity_facts = fold_result$equity_facts
-    )
+    ),
+    completion = output_handler$completion()
   )
   telemetry <- finalized$telemetry
 

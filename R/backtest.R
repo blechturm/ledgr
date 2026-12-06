@@ -191,7 +191,7 @@ ledgr_run_experiment <- function(exp,
     history_substrate <- ledgr_history_substrate_for_experiment(
       exp,
       meta = ledgr_precompute_snapshot_meta(exp$snapshot),
-      end = end,
+      end = if (!isTRUE(exp$availability$active) && !is.null(final_execution)) max(end, final_execution) else end,
       coverage_start = start
     )
   }

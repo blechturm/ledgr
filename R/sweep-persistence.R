@@ -74,7 +74,8 @@ ledgr_sweep_save <- function(sweep, snapshot, sweep_id = NULL, note = NULL) {
 }
 
 #' @describeIn ledgr_sweep_save Reopen a compact saved sweep from the snapshot
-#'   experiment store.
+#'   experiment store. The scoring range is available even when no return
+#'   rows were retained. Only the current saved-sweep format (7) is supported.
 #' @return `ledgr_sweep_open()` returns a `ledgr_sweep_results`-compatible
 #'   tibble.
 #' @export
@@ -578,7 +579,7 @@ ledgr_sweep_reconstruct <- function(parent, candidates, returns, trades, univers
   attr(out, "identity_rule_version") <- as.integer(
     parent$identity_rule_version[[1]]
   )
-  attr(out, "scoring_range") <- ledgr_sweep_reconstructed_scoring_range(returns)
+  attr(out, "scoring_range") <- ledgr_sweep_stored_scoring_range(parent)
   attr(out, "universe") <- as.character(universe)
   attr(out, "master_seed") <- first_provenance$master_seed
   attr(out, "seed_contract") <- first_provenance$seed_contract
@@ -714,14 +715,17 @@ ledgr_sweep_first_reconstructed_provenance <- function(out) {
   list()
 }
 
-ledgr_sweep_reconstructed_scoring_range <- function(returns) {
-  if (!is.data.frame(returns) || nrow(returns) == 0L || !"ts_utc" %in% names(returns)) {
-    return(NULL)
+ledgr_sweep_stored_scoring_range <- function(parent) {
+  start <- parent[["scoring_start_utc"]]
+  end <- parent[["scoring_end_utc"]]
+  if (length(start) != 1L || length(end) != 1L || !isTRUE(start <= end)) {
+    rlang::abort("Saved sweep scoring range is invalid.",
+      class = c("ledgr_sweep_schema_incompatible", "ledgr_invalid_store")
+    )
   }
-  ts_utc <- as.POSIXct(returns$ts_utc, tz = "UTC")
   list(
-    start = format(min(ts_utc, na.rm = TRUE), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"),
-    end = format(max(ts_utc, na.rm = TRUE), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
+    start = ledgr_normalize_ts_utc(start),
+    end = ledgr_normalize_ts_utc(end)
   )
 }
 

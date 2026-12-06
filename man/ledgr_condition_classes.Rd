@@ -292,6 +292,7 @@
 \alias{ledgr_opening_cost_basis_missing}
 \alias{ledgr_parallel_backend_missing}
 \alias{ledgr_parallel_error}
+\alias{ledgr_parallel_worker_build_mismatch}
 \alias{ledgr_parallel_strategy_not_allowed}
 \alias{ledgr_parallel_sweep_interrupted}
 \alias{ledgr_parallel_worker_failed}
@@ -1190,6 +1191,8 @@ missing boundary.
 \item \code{ledgr_parallel_backend_missing} reports the parallel backend missing
 boundary.
 \item \code{ledgr_parallel_error} reports the parallel error boundary.
+\item \code{ledgr_parallel_worker_build_mismatch} refuses a worker that cannot load
+its parent's ledgr build before any sweep candidate executes.
 \item \code{ledgr_parallel_strategy_not_allowed} reports the parallel strategy not
 allowed boundary.
 \item \code{ledgr_parallel_sweep_interrupted} reports the parallel sweep

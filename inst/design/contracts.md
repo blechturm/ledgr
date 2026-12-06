@@ -409,7 +409,8 @@ with its amendments). The codec is a store-format binding.
   scoring range with fewer than two pulses refuses with
   `ledgr_run_window_too_short` in runs and sweeps alike. A sweep's
   `scoring_range` names the first and last pulse it scored, in memory and
-  after reopening.
+  after reopening, regardless of which return rows were retained. Its two
+  endpoints are stored on the saved sweep, not inferred from retained rows.
 - **History start (Cut 16, LDG-3064; Cut 6, LDG-3172).** History has one start,
   the data start: the first pulse of the experiment's prepared substrate.
   Every run, sweep, promotion, run or sweep window, walk-forward
@@ -555,6 +556,10 @@ with its amendments). The codec is a store-format binding.
   candidate ledgers, equity curves, feature panels, run telemetry, or promotion
   artifacts. The orchestrator owns row ordering, warning/error association,
   result binding, and any durable writes.
+- Workers load the parent's installed namespace or its explicitly loaded
+  source build. Their package path and code must match before the first
+  candidate; the working directory is never a selector. A bootstrap mismatch
+  refuses with `ledgr_parallel_worker_build_mismatch` and stops the workers.
 - Parallel sweep interruption is discard-all. If a worker-backed
   sweep is interrupted before all candidate results return, ledgr must stop the
   worker backend where possible and throw a structured
@@ -570,12 +575,13 @@ with its amendments). The codec is a store-format binding.
   measured history envelope;
   larger counts remain runnable but are labelled unmeasured. Worker count and
   resource settings never enter experiment, candidate or run identity.
-- A sweep that computes its own features, and experiment-derived pulse
-  inspection, release the feature payload once the runtime projection that
-  holds every value they read exists. When that sweep stages two or more
-  workers it then runs one garbage collection before staging, so the
-  released payload does not stay resident through serialization; sequential
-  sweeps and pulse inspection do not collect (Cut 16 decisions 25 and 26).
+- An implicit feature sweep and experiment-derived pulse inspection project
+  the prepared feature matrices directly. Only explicit
+  `ledgr_precompute_features()` materializes the per-instrument payload as
+  returned data. Before staging its implicit preparation for two or more
+  workers, the sweep runs one garbage collection to release temporary objects;
+  sequential sweeps and pulse inspection do not collect (Cut 16 decisions
+  25 and 26, Cut 31 LDG-3312).
 
 <a id="contract-execution-snapshot-trust"></a>
 ### Snapshot Trust Boundary
@@ -743,7 +749,7 @@ Accepted change pending: [OMS order lifecycle](decisions.md#oms-order-lifecycle)
   risk controls, cost estimation, or automatic candidate selection. Those
   remain separate future layers or RFC topics.
 - Risk-enabled sweep rows expose `risk_chain_hash`, and row-level provenance
-  carries `risk_plan_json`. Saved sweep schema 6 stores `risk_chain_hash` and
+  carries `risk_plan_json`. Saved sweep schema 7 stores `risk_chain_hash` and
   `risk_plan_json` on `sweeps` and `sweep_candidates`; any other saved-sweep
   schema value refuses with `ledgr_sweep_schema_incompatible`.
   Promotion must preserve the selected candidate's risk identity and re-execute
@@ -1637,7 +1643,7 @@ Accepted change pending:
 <a id="contract-persistence-current-format"></a>
 ### Current Store Format
 
-- Experiment-store schema 126 is the sole current store schema. It replaces
+- Experiment-store schema 127 is the sole current store schema. It replaces
   the accounting event JSON envelope with the typed `ledger_events` columns
   bound by the accounting contract, and retains the canonical
   strategy-schedule declaration and hash in `run_provenance` and
@@ -1651,8 +1657,8 @@ Accepted change pending:
   `walk_forward_folds.hydration_start_utc` column, and its sealed
   corporate-action provenance distinguishes assumed from evidenced knowledge
   (Cut 17 LDG-3085). Neither `runs` nor `run_telemetry` has an
-  `execution_mode` column (LR-12). Schema-120 through schema-125 stores are
-  older stores. One opener and
+  `execution_mode` column (LR-12). Saved sweeps persist both scoring bounds.
+  Schema-126 and earlier stores are older stores. One opener and
   one gate compare its version and canonical format fingerprint before any
   package-owned persistent read or write. `mode = "create"` may initialize an
   empty file transactionally with the marker written last; every non-empty
@@ -1744,7 +1750,7 @@ Accepted change pending:
 ### Completion And Resume Evidence
 
 - Sweep-candidate and walk-forward score evidence carries nullable canonical
-  `completion_json` and admits `INCOMPLETE` on those rows. Saved-sweep schema 6
+  `completion_json` and admits `INCOMPLETE` on those rows. Saved-sweep schema 7
   and candidate, sweep, run, and walk-forward identity formats remain
   distinct.
 - Availability-aware `DONE` and `INCOMPLETE` completion rows are terminal
@@ -1812,13 +1818,19 @@ Accepted change pending:
   `schedule_hash`, `decision_pulse_count`, and `scheduled_skip_count` columns.
   `ledgr_run_info()` additionally exposes the verified canonical declaration
   as `strategy_schedule`. For a scheduled completed (`DONE` or `INCOMPLETE`)
-  run, readers require both provenance fields, exact agreement with
+  run, `ledgr_run_info()` and `ledgr_run_open()` require both provenance fields, exact agreement with
   `config_json`, and finite
   non-negative integer counts; missing, malformed or inconsistent evidence
   refuses with `ledgr_schedule_identity_mismatch` rather than hiding the
   schedule or printing unknown counts. Failed and unfinished scheduled runs
   keep verified schedule provenance but may expose missing counts so
   `ledgr_run_info()` can report their status and original error.
+- `ledgr_run_list()` preserves stored schedule evidence and flags row-local
+  `ledgr_schedule_identity_mismatch` findings in the logical
+  `schedule_evidence_invalid` column, before the completion/valuation tail.
+  Healthy and corrupt rows remain discoverable together. Print names flagged
+  runs even if their rows are not printed. This is not a validation
+  certificate: store-level refusals and unrelated errors still propagate.
 - `ledgr_run_list()` appends the recorded completion projection in this order:
   `completion_evidence_available`, `completion_status`,
   `requested_start_utc`, `requested_end_utc`, `achieved_start_utc`,

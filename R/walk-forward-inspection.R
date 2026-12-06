@@ -450,23 +450,21 @@ ledgr_walk_forward_parse_session_meta <- function(meta_json) {
       rlang::abort("Walk-forward session meta_json is invalid.", class = "ledgr_walk_forward_invalid_session", parent = e)
     }
   )
-  if (!identical(meta$walk_forward_schema_version, ledgr_walk_forward_schema_version)) {
+  if (!identical(meta[["walk_forward_schema_version"]], ledgr_walk_forward_schema_version)) {
     rlang::abort("Walk-forward session schema version is not supported.", class = "ledgr_walk_forward_invalid_session")
   }
-  if (!identical(
-    meta$candidate_schema_version,
-    ledgr_walk_forward_candidate_schema_version
-  )) {
+  candidate_schema_version <- meta[["candidate_schema_version"]]
+  if (!identical(candidate_schema_version, ledgr_walk_forward_candidate_schema_version)) {
     rlang::abort(
       sprintf(
         "Walk-forward candidate schema version %s is not current; required %s.",
-        meta$candidate_schema_version %||% "<missing>",
+        candidate_schema_version %||% "<missing>",
         ledgr_walk_forward_candidate_schema_version
       ),
       class = "ledgr_walk_forward_invalid_session"
     )
   }
-  if (!identical(meta$identity_rule_version, ledgr_identity_rule_version)) {
+  if (!identical(meta[["identity_rule_version"]], ledgr_identity_rule_version)) {
     rlang::abort(
       "Walk-forward session identity rule is not supported.",
       class = "ledgr_walk_forward_invalid_session"

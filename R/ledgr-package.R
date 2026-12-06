@@ -73,6 +73,7 @@
   # the namespace is not sealed yet, so the binding is assigned directly.
   assign(".ledgr_debug", ledgr_internal_debug_parse(Sys.getenv("LEDGR_INTERNAL_DEBUG")),
          envir = parent.env(environment()))
+  assign(".ledgr_worker_build", ledgr_parallel_build_files(), envir = parent.env(environment()))
   ledgr_indicator_register(ledgr_ind_sma(50), "sma_50")
   ledgr_indicator_register(ledgr_ind_sma(200), "sma_200")
   ledgr_indicator_register(ledgr_ind_ema(12), "ema_12")

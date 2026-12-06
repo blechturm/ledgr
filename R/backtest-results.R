@@ -1045,11 +1045,7 @@ ledgr_backtest_bar_counts <- function(bt, con = NULL) {
   if (!isTRUE(use_existing)) {
     opened <- ledgr_store_open(bt$db_path, mode = "open")
     query_con <- opened$con
-    close_query <- function() {
-      suppressWarnings(try(DBI::dbDisconnect(opened$con, shutdown = TRUE), silent = TRUE))
-      suppressWarnings(try(duckdb::duckdb_shutdown(opened$drv), silent = TRUE))
-      invisible(TRUE)
-    }
+    close_query <- function() ledgr_close_duckdb(opened$con, opened$drv)
   }
   on.exit(close_query(), add = TRUE)
 

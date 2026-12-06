@@ -29,11 +29,10 @@ ledgr_current_schema_catalogue <- function() {
   if (!is.null(cached)) {
     return(cached)
   }
-  con <- DBI::dbConnect(
-    duckdb::duckdb(shared_home = FALSE),
-    dbdir = ":memory:"
-  )
-  on.exit(DBI::dbDisconnect(con, shutdown = TRUE), add = TRUE)
+  drv <- ledgr_duckdb_driver()
+  con <- NULL
+  on.exit(ledgr_close_duckdb(con, drv), add = TRUE)
+  con <- DBI::dbConnect(drv)
   ledgr_schema_render_current(con)
   catalogue <- ledgr_schema_normalized_catalogue(con)
   .ledgr_current_schema_catalogue_cache$catalogue <- catalogue

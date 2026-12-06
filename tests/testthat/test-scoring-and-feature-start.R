@@ -30,8 +30,8 @@ test_that("dated openings bound scoring in runs, sweeps, promotion and windows",
   expect_identical(ledgr:::ledgr_sweep_window(undated, grid, window)$final_equity, 1010)
 })
 
+# LDG-3320: without retained returns the old reader silently lost the range.
 test_that("a saved sweep with default retention preserves its scoring range on reopening", {
-  skip("Known product defect, maintainer disposition 2026-12-04: a sweep saved with the default retention reopens without scoring_range; deferred to the product cleanup cut")
   snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = c(10, 20, 30, 40, 50, 60))),
     db_path = tempfile(fileext = ".duckdb"))
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
@@ -42,7 +42,31 @@ test_that("a saved sweep with default retention preserves its scoring range on r
   sweep <- ledgr::ledgr_sweep(exp, grid)
   ledgr::ledgr_sweep_save(sweep, snapshot, sweep_id = "dated")
   reopened <- ledgr::ledgr_sweep_open(snapshot, "dated")
+  expect_error(ledgr::ledgr_sweep_returns(reopened), class = "ledgr_sweep_returns_unretained")
   expect_identical(attr(reopened, "scoring_range"), attr(sweep, "scoring_range"))
+  expect_identical(attr(reopened, "scoring_range"),
+    list(start = "2020-01-04T00:00:00Z", end = "2020-01-06T00:00:00Z"))
+})
+
+# LDG-3316: the old guard asked the truncated substrate to define the required calendar.
+test_that("the runner refuses genuine bar-native preparation that ends before its window", {
+  snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = as.numeric(10:15))),
+    db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) c(AAA = 1),
+    opening = ledgr::ledgr_opening(100), cost_model = ledgr::ledgr_cost_zero())
+  window <- ledgr:::ledgr_experiment_window(exp, "2020-01-02", "2020-01-06")
+  short <- ledgr:::ledgr_history_substrate_for_experiment(exp, end = as.POSIXct("2020-01-04", tz = "UTC"))
+  full <- ledgr:::ledgr_history_substrate_for_experiment(exp)
+  err <- expect_error(ledgr:::ledgr_run_window(exp, window = window,
+    run_id = "short", history_substrate = short), class = "ledgr_invalid_history_substrate")
+  expect_false(unname(err$ownership_checks[["end_covered"]]))
+  supplied <- ledgr:::ledgr_run_window(exp, window = window, run_id = "full", history_substrate = full)
+  on.exit(close(supplied), add = TRUE)
+  ordinary <- ledgr:::ledgr_run_window(exp, window = window, run_id = "ordinary")
+  on.exit(close(ordinary), add = TRUE)
+  expect_identical(ledgr::ledgr_results(supplied, "equity")$equity, c(100, 100, 101, 102, 103))
+  expect_identical(ledgr::ledgr_results(supplied, "equity"), ledgr::ledgr_results(ordinary, "equity"))
 })
 
 test_that("a saved sweep with retained returns preserves its exact scoring range on reopening", {

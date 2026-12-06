@@ -91,6 +91,14 @@ Revision 22 records the maintainer's 2026-12-06 WS14 amendment: measure
 Sharadar and dense workloads separately, take straightforward measured wins
 first, then reprofile before deciding whether another bounded pass is worth
 doing. This supersedes the one-pass limit in revision 5.
+Revision 23 records the maintainer's 2026-12-06 narrow WS58 exception for
+the named Cut 31 defects and their detecting tests. The subtraction rules
+remain unchanged for WS57.
+
+Status on 2026-12-06: Cut 30 (plain test suite) and Cut 31 (product
+cleanup) are closed. The next cut is governance, then WS14 measures the
+cleaned core. See [tickets.yml](tickets.yml) for Cut 31's closeout and
+verification evidence. This status update does not change the sequence.
 Inputs: the roadmap and the [inventory reconciliation](https://github.com/blechturm/ledgr/blob/ea580bc6b1d345f7aae9e6836b4f12fe94e18afe/inst/design/ledgr_v0_2_3_spec_packet/inventory_reconciliation.md).
 
 **Release goal:** a coherent, readable path from declared features to
@@ -1518,11 +1526,16 @@ execution-sensitive economics cuts are held to rule 17 instead.
     - finalisation's re-reading and re-validation (B H9);
     - the shadowed names and design-history vocabulary (B H11, H13, H14).
 
-    It follows the subtraction cut's rules below. It adds no behavior and
-    changes no registered test, fixture or oracle. It records its removed
-    line count and its identity impact under rule 5. A finding that turns
-    out to need a behavior or contract change goes to its owner. WS14
-    measures after it.
+    WS57 follows the subtraction cut's rules below: no behavior, test,
+    fixture or oracle changes. Record removed lines and identity impact
+    under rule 5. WS58 is the only exception: it may fix the defects named
+    in Cut 31 and re-enable or add the focused tests that detect them. The
+    row-local schedule-evidence flag and the saved scoring-range format
+    change are the only planned contract changes; follow their named
+    decisions. Do not weaken existing oracles or alter unrelated behavior
+    or tests. New findings go to their owners. WS59 finishes the named
+    handoffs and verifies the cut; WS14 measures the cleaned product after
+    the governance cut.
   - **Test cost and the CRAN option (maintainer, 2026-12-06).** The rebuilt
     suite takes about 15 minutes with debug off, spread flat (median test
     1.03 s; the slowest 20 tests are 21 %; Cut 30 record
@@ -2047,6 +2060,11 @@ defined there.
   for straightforward measured wins, and reprofiling of both workload
   families before an optional second bounded pass. The second pass requires
   a material measured residual and maintainer agreement on the scope.
+- **Cut 31 defect lane, 2026-12-06 (revision 23):** The maintainer kept the
+  named defects in WS58 of the product cleanup cut, with their focused
+  tests, rather than broadening subtraction or making a separate cut. The
+  unchanged-test and unchanged-behavior rules still bind WS57. This change
+  does not accept Cut 31 or authorize implementation.
 
 A, B and the scope answers were accepted with this plan on 2026-10-28. The
 typed-accounting and typed-fold-carrier amendments were accepted on

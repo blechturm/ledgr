@@ -89,28 +89,39 @@ test_that("under quarantine an off-session record sits beside a quarantined row 
   expect_identical(ledgr::ledgr_snapshot_info(both)$off_session_bar_count, 1L)
 })
 
-test_that("an off-session record keeps Latin-1 text as UTF-8 and an infinite extra value as the string Inf", {
-  skip_if(!isTRUE(l10n_info()[["UTF-8"]]), paste(
-    "Known product defect, maintainer disposition 2026-12-04: in a non-UTF-8 locale the saved",
-    "row's UTF-8 text is stored corrupted (cafe-acute as cafC)); deferred to the product cleanup cut"))
-  cafe <- "café"
-  odd <- off_session_snapshot(function(bars) {
-    extra <- rbind(bars[bars$instrument_id == "AAA", ][1L, ], bars[bars$instrument_id == "BBB", ][1L, ])
-    extra$ts_utc <- saturday
-    bars <- rbind(bars, extra)
-    bars$note <- "plain"
-    bars$score <- 1
-    off <- bars$ts_utc == saturday
-    bars$note[off] <- iconv(cafe, "UTF-8", "latin1")
-    bars$score[off & bars$instrument_id == "AAA"] <- Inf
-    bars
-  })
-  on.exit(ledgr::ledgr_snapshot_close(odd), add = TRUE)
-  records <- as.data.frame(ledgr::ledgr_snapshot_quarantine(odd))
-  records <- records[order(records$supplied_instrument_id), ]
-  expect_identical(records$supplied_instrument_id, c("AAA", "BBB"))
+# LDG-3319: encoded JSON must keep its UTF-8 mark before the store binds text.
+test_that("off-session and invalid records preserve UTF-8 text in the C locale", {
+  cafe <- "caf\u00e9"
+  read_records <- function(locale) {
+    withr::local_locale(c(LC_CTYPE = locale))
+    if (identical(locale, "C")) expect_false(isTRUE(l10n_info()[["UTF-8"]]))
+    odd <- off_session_snapshot(function(bars) {
+      extra <- rbind(bars[bars$instrument_id == "AAA", ][1L, ], bars[bars$instrument_id == "BBB", ][1L, ])
+      extra$ts_utc <- saturday
+      bars <- rbind(bars, extra)
+      bars$note <- "plain"
+      bars$score <- 1
+      off <- bars$ts_utc == saturday
+      invalid <- bars$instrument_id == "BBB" & bars$ts_utc == as.POSIXct("2024-01-02 16:00:00", tz = "UTC")
+      bars$high[invalid] <- bars$low[invalid] - 1
+      bars$note[off | invalid] <- iconv(cafe, "UTF-8", "latin1")
+      bars$score[off & bars$instrument_id == "AAA"] <- Inf
+      bars
+    }, invalid_observations = "quarantine")
+    on.exit(ledgr::ledgr_snapshot_close(odd), add = TRUE)
+    records <- ledgr::ledgr_snapshot_quarantine(odd)
+    records[order(records$reason, records$supplied_instrument_id), ]
+  }
+  native_utf8 <- if (isTRUE(l10n_info()[["UTF-8"]])) Sys.getlocale("LC_CTYPE") else NULL
+  records <- read_records("C")
+  expect_identical(records$reason, c("off_session_bar", "off_session_bar", "ohlc_invalid"))
+  expect_identical(records$supplied_instrument_id, c("AAA", "BBB", "BBB"))
   saved <- lapply(records$original_row_json, yyjsonr::read_json_str)
-  expect_identical(vapply(saved, `[[`, character(1), "note"), rep(cafe, 2L))
+  expect_identical(lapply(saved, function(row) charToRaw(row$note)), rep(list(charToRaw(cafe)), 3L))
   expect_identical(saved[[1L]]$score, "Inf")
   expect_identical(saved[[2L]]$score, 1)
+  if (!is.null(native_utf8)) {
+    expect_identical(lapply(read_records(native_utf8)$original_row_json, charToRaw),
+      lapply(records$original_row_json, charToRaw))
+  }
 })

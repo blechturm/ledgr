@@ -258,17 +258,7 @@ ledgr_snapshot_from_df <- function(bars_df,
 
   con <- NULL
   drv <- NULL
-  on.exit(
-    {
-      if (!is.null(con) && DBI::dbIsValid(con)) {
-        suppressWarnings(try(DBI::dbDisconnect(con, shutdown = TRUE), silent = TRUE))
-      }
-      if (!is.null(drv)) {
-        suppressWarnings(try(duckdb::duckdb_shutdown(drv), silent = TRUE))
-      }
-    },
-    add = TRUE
-  )
+  on.exit(ledgr_close_duckdb(con, drv), add = TRUE)
 
   opened <- ledgr_store_open(db_path, mode = "create")
   con <- opened$con

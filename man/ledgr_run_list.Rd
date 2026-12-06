@@ -16,7 +16,12 @@ DuckDB file in a new R session.}
 \value{
 A \code{ledgr_run_list} object, which is a classed tibble with run
 identity, including \code{feature_set_hash}, provenance, status, telemetry
-summary, and basic result summary columns. Eleven appended completion
+summary, and basic result summary columns. The logical
+\code{schedule_evidence_invalid} flags row-local schedule inconsistencies
+without blocking discovery or changing recorded values. It is not a
+validation certificate. \code{\link[=ledgr_run_info]{ledgr_run_info()}} and \code{\link[=ledgr_run_open]{ledgr_run_open()}} still
+refuse inconsistent schedule evidence. Print names flagged runs even
+when the table is truncated. Eleven appended completion
 columns distinguish requested and achieved windows, completion status,
 prefix-only performance, and affected instruments. Five further columns
 flag declared valuation assumptions: \code{valuation_state} (\code{"current"},

@@ -107,10 +107,7 @@ ledgr_backtest_checkpoint_state <- function(state, strict = FALSE) {
     return(invisible(FALSE))
   }
   opened <- ledgr_store_open(state$db_path, mode = "open")
-  on.exit({
-    suppressWarnings(try(DBI::dbDisconnect(opened$con, shutdown = TRUE), silent = TRUE))
-    suppressWarnings(try(duckdb::duckdb_shutdown(opened$drv), silent = TRUE))
-  }, add = TRUE)
+  on.exit(ledgr_close_duckdb(opened$con, opened$drv), add = TRUE)
   ledgr_checkpoint_duckdb(opened$con, strict = strict)
 }
 
@@ -118,12 +115,7 @@ ledgr_backtest_disconnect_state <- function(state) {
   if (!is.environment(state)) {
     return(invisible(FALSE))
   }
-  if (!is.null(state$con) && DBI::dbIsValid(state$con)) {
-    suppressWarnings(try(DBI::dbDisconnect(state$con, shutdown = TRUE), silent = TRUE))
-  }
-  if (!is.null(state$drv)) {
-    suppressWarnings(try(duckdb::duckdb_shutdown(state$drv), silent = TRUE))
-  }
+  ledgr_close_duckdb(state$con, state$drv)
   state$con <- NULL
   state$drv <- NULL
   invisible(TRUE)
@@ -245,14 +237,14 @@ ledgr_backtest_read_connection <- function(bt) {
   }
 
   opened <- ledgr_store_open(bt$db_path, mode = "open")
+  ok <- FALSE
+  on.exit(if (!ok) ledgr_close_duckdb(opened$con, opened$drv), add = TRUE)
+  prepared <- prepare_snapshot(opened$con)
+  ok <- TRUE
   list(
-    con = prepare_snapshot(opened$con),
+    con = prepared,
     temporary = TRUE,
-    close = function() {
-      suppressWarnings(try(DBI::dbDisconnect(opened$con, shutdown = TRUE), silent = TRUE))
-      suppressWarnings(try(duckdb::duckdb_shutdown(opened$drv), silent = TRUE))
-      invisible(TRUE)
-    }
+    close = function() ledgr_close_duckdb(opened$con, opened$drv)
   )
 }
 

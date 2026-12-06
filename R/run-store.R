@@ -64,11 +64,8 @@ ledgr_run_store_close <- function(opened) {
   }
   if (is.list(opened) && !is.null(opened$con) && DBI::dbIsValid(opened$con)) {
     ledgr_checkpoint_duckdb(opened$con)
-    suppressWarnings(try(DBI::dbDisconnect(opened$con, shutdown = FALSE), silent = TRUE))
   }
-  if (is.list(opened) && !is.null(opened$drv)) {
-    suppressWarnings(try(duckdb::duckdb_shutdown(opened$drv), silent = TRUE))
-  }
+  if (is.list(opened)) ledgr_close_duckdb(opened$con, opened$drv)
   invisible(TRUE)
 }
 
@@ -842,7 +839,12 @@ print.ledgr_comparison <- function(x, ...) {
 #' @param include_archived Logical scalar. If `TRUE`, include archived runs.
 #' @return A `ledgr_run_list` object, which is a classed tibble with run
 #'   identity, including `feature_set_hash`, provenance, status, telemetry
-#'   summary, and basic result summary columns. Eleven appended completion
+#'   summary, and basic result summary columns. The logical
+#'   `schedule_evidence_invalid` flags row-local schedule inconsistencies
+#'   without blocking discovery or changing recorded values. It is not a
+#'   validation certificate. [ledgr_run_info()] and [ledgr_run_open()] still
+#'   refuse inconsistent schedule evidence. Print names flagged runs even
+#'   when the table is truncated. Eleven appended completion
 #'   columns distinguish requested and achieved windows, completion status,
 #'   prefix-only performance, and affected instruments. Five further columns
 #'   flag declared valuation assumptions: `valuation_state` (`"current"`,
@@ -872,6 +874,17 @@ ledgr_run_list <- function(snapshot, include_archived = FALSE) {
   opened <- ledgr_run_store_open(db_path)
   on.exit(ledgr_run_store_close(opened), add = TRUE)
   out <- ledgr_run_store_fetch(opened$con, include_archived = include_archived, snapshot_id = snapshot_id)
+  out$schedule_evidence_invalid <- vapply(seq_len(nrow(out)), function(i) {
+    tryCatch({
+      schedule <- ledgr_strategy_schedule_from_record(
+        out$schedule_json[[i]], out$schedule_hash[[i]], out$config_json[[i]]
+      )
+      if (!is.null(schedule) && out$status[[i]] %in% c("DONE", "INCOMPLETE")) {
+        ledgr_strategy_schedule_counts(out$decision_pulse_count[[i]], out$scheduled_skip_count[[i]])
+      }
+      FALSE
+    }, ledgr_schedule_identity_mismatch = function(cnd) TRUE)
+  }, logical(1))
   detail_cols <- c("config_json", "dependency_versions_json", "strategy_params_json")
   out <- out[setdiff(names(out), detail_cols)]
   completion <- ledgr_run_completion_info_many(opened$con, out$run_id)
@@ -912,6 +925,10 @@ ledgr_run_list <- function(snapshot, include_archived = FALSE) {
 #' @export
 print.ledgr_run_list <- function(x, ...) {
   count_lines <- ledgr_selection_table_lines(x, noun = "runs")
+  flagged <- x[["run_id"]][x[["schedule_evidence_invalid"]] %in% TRUE]
+  if (length(flagged)) {
+    count_lines <- c(count_lines, paste("Invalid schedule evidence:", paste(flagged, collapse = ", ")))
+  }
   cols <- c(
     "run_id", "label", "tags", "status", "final_equity",
     "total_return", "complete_performance", "achieved_end_utc",

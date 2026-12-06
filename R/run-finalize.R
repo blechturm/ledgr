@@ -333,7 +333,6 @@ ledgr_run_equity_prefix_merge <- function(prior,
                                           calendar,
                                           achieved_end_utc) {
   prior <- ledgr_run_equity_prefix_normalize(prior, run_id, calendar, "Prior")
-  current <- ledgr_run_equity_prefix_normalize(current, run_id, calendar, "Current")
   combined <- rbind(prior, current)
   expected <- ledgr_run_equity_prefix_expected(calendar, achieved_end_utc)
   if (nrow(combined) == 0L) {
@@ -440,7 +439,8 @@ ledgr_run_finalize <- function(con,
                                output_handler,
                                run,
                                calendar,
-                               fold) {
+                               fold,
+                               completion) {
   run_id <- run$run_id
   telemetry <- fold$telemetry
   processed <- fold$processed
@@ -449,8 +449,11 @@ ledgr_run_finalize <- function(con,
   finalization_error <- tryCatch({
     post_start <- ledgr_time_now()
     eq_df <- ledgr_run_fold_equity_frame(run_id, fold_equity)
-    completion <- ledgr_run_completion_read(con, run_id, required = TRUE)
-    completion <- ledgr_run_completion_validate(completion, run_id, calendar)
+    # Fresh evidence comes from publication; recovery evidence has already
+    # been read and validated at the restart boundary.
+    if (.ledgr_debug) {
+      completion <- ledgr_run_completion_validate(completion, run_id, calendar)
+    }
     if (!identical(
       as.character(completion$intended_terminal_status[[1L]]),
       as.character(terminal_status)

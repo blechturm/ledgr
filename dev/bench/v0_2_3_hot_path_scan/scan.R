@@ -1,8 +1,8 @@
 # One-off hot-path scan (macro plan rule 17, WS14a input). Lists the banned
 # calls in package code that can run per pulse. Not a test: run it by hand.
 #
-#   Rscript dev/bench/v0_2_3_hot_path_scan/scan.R           compare with scan.csv
-#   Rscript dev/bench/v0_2_3_hot_path_scan/scan.R --write   rewrite scan.csv
+#   Rscript dev/bench/v0_2_3_hot_path_scan/scan.R           compare with cut31.csv
+#   Rscript dev/bench/v0_2_3_hot_path_scan/scan.R --write   refresh cut31.csv
 #
 # The walk is static and deliberately simple: calls through variables,
 # arguments or computed `[[` are not followed unless listed below.
@@ -22,10 +22,10 @@ ledgr_hot_path_banned <- c(
 # calls between them, and what a strategy can call while deciding.
 ledgr_hot_path_roots <- function(keys) {
   c(
-    "ledgr_fold_stage_observe_settle", "ledgr_fold_stage_decide",
-    "ledgr_fold_stage_plan", "ledgr_fold_stage_apply", "ledgr_fold_stage_commit",
-    "ledgr_fold_scheduled_skip_decision", "ledgr_fold_scheduled_skip_plan",
-    "ledgr_fold_apply_stop", "ledgr_strategy_result",
+    paste0("ledgr_fold_envelope_plain/", c(
+      "p1_value", "p2_decide", "p3_plan", "p4_apply", "p5_commit", "e_advance"
+    )),
+    "ledgr_strategy_result",
     "ledgr_align_weights", "ledgr_passed_warmup", "ledgr_select_lowest",
     "ledgr_select_top", "ledgr_selection", "ledgr_signal", "ledgr_signal_return",
     "ledgr_target", "ledgr_target_adjust", "ledgr_target_quantity",
@@ -177,7 +177,8 @@ ledgr_hot_path_scan <- function(root) {
     top = list2env(stats::setNames(as.list(rep(TRUE, length(top))), top), hash = TRUE),
     member = list2env(split(members, sub("^.*[$]", "", sub("#.*", "", members))), hash = TRUE)
   )
-  roots <- intersect(ledgr_hot_path_roots(keys), keys)
+  requested <- ledgr_hot_path_roots(keys)
+  roots <- intersect(requested, keys)
   seen <- new.env(hash = TRUE, parent = emptyenv())
   queue <- roots
   rows <- list()
@@ -199,12 +200,13 @@ ledgr_hot_path_scan <- function(root) {
   out <- out[order(out$node, out$call, method = "radix"), , drop = FALSE]
   rownames(out) <- NULL
   attr(out, "roots") <- roots
+  attr(out, "missing_roots") <- setdiff(requested, keys)
   attr(out, "reached") <- ls(seen)
   out
 }
 
 ledgr_hot_path_baseline_path <- function(root) {
-  file.path(root, "dev", "bench", "v0_2_3_hot_path_scan", "scan.csv")
+  file.path(root, "dev", "bench", "v0_2_3_hot_path_scan", "cut31.csv")
 }
 
 # Differences between a scan and the baseline, one line per changed row.
@@ -224,6 +226,12 @@ if (sys.nframe() == 0L) {
   root <- normalizePath(file.path(dirname(sub("^--file=", "", file_arg[[1L]])), "..", "..", ".."),
                         winslash = "/")
   scan <- ledgr_hot_path_scan(root)
+  if (length(attr(scan, "missing_roots"))) {
+    cat("LEDGR_HOT_PATH_ROOTS_MISSING: ", paste(attr(scan, "missing_roots"), collapse = ", "), "\n", sep = "")
+    quit(status = 1L)
+  }
+  cat("Live fold roots: ", paste(sub("^ledgr_fold_envelope_plain/", "",
+    grep("^ledgr_fold_envelope_plain/", attr(scan, "roots"), value = TRUE)), collapse = ", "), "\n", sep = "")
   path <- ledgr_hot_path_baseline_path(root)
   if ("--write" %in% commandArgs(TRUE)) {
     utils::write.csv(scan, path, row.names = FALSE, fileEncoding = "UTF-8", eol = "\n")

@@ -19,7 +19,7 @@ ledgr_parallel_workers_normalize <- function(workers) {
 ledgr_parallel_backend_available <- function(backend = "mirai") {
   backend <- ledgr_parallel_backend_normalize(backend)
   if (identical(backend, "mirai")) {
-    return(requireNamespace("mirai", quietly = TRUE))
+    return(requireNamespace("mirai", quietly = TRUE, versionCheck = list(op = ">=", version = "2.5.1")))
   }
   FALSE
 }
@@ -52,7 +52,7 @@ ledgr_parallel_require_backend <- function(workers,
   if (!isTRUE(backend_available)) {
     rlang::abort(
       paste0(
-        "Parallel sweep with `workers > 1` requires optional package `mirai`. ",
+        "Parallel sweep with `workers > 1` requires optional package `mirai` (>= 2.5.1). ",
         "Install it with `install.packages(\"mirai\")`, or run with `workers = 1`."
       ),
       class = c("ledgr_parallel_backend_missing", "ledgr_parallel_error")
@@ -200,17 +200,29 @@ ledgr_parallel_worker_setup <- function(workers = 1L,
   )
   if (!isTRUE(dry_run)) {
     ledgr_parallel_mirai_start(workers)
+    ready <- FALSE
+    on.exit(if (!ready) ledgr_parallel_mirai_stop(), add = TRUE)
     ledgr_parallel_worker_rng_pin(workers)
-    ledgr_parallel_mirai_everywhere_expr(
+    loaded <- ledgr_parallel_mirai_everywhere_expr(
       ledgr_parallel_ledgr_load_expr(source_path),
       workers = workers
     )
+    results <- loaded[]
+    failed <- which(!vapply(results, identical, logical(1), TRUE))
+    if (length(results) < workers || length(failed)) {
+      rlang::abort(
+        paste0("A sweep worker could not load the parent's ledgr build.",
+          if (length(failed)) paste0(" ", paste(as.character(results[[failed[[1L]]]]), collapse = " "))),
+        class = c("ledgr_parallel_worker_build_mismatch", "ledgr_parallel_error")
+      )
+    }
     for (pkg in dependencies$attach) {
       ledgr_parallel_mirai_everywhere_expr(
         ledgr_parallel_worker_attach_expr(pkg),
         workers = workers
       )
     }
+    ready <- TRUE
   }
   ledgr_parallel_worker_setup_plan(
     workers = workers,
@@ -251,13 +263,6 @@ ledgr_parallel_ledgr_source_path <- function() {
       return(normalizePath(namespace_path, winslash = "/", mustWork = FALSE))
     }
   }
-  desc <- file.path(getwd(), "DESCRIPTION")
-  if (!file.exists(desc)) {
-    return(NULL)
-  }
-  if (ledgr_parallel_is_source_package_path(getwd())) {
-    return(normalizePath(getwd(), winslash = "/", mustWork = FALSE))
-  }
   NULL
 }
 
@@ -290,10 +295,31 @@ ledgr_parallel_ledgr_load_action <- function(source_path) {
   "library:ledgr"
 }
 
+# Observe the build at namespace load, not when the next sweep starts: the
+# source tree or installed package at that path may have changed since then.
+# This is local bootstrap evidence, not execution or persisted identity.
+ledgr_parallel_build_files <- function() {
+  path <- getNamespaceInfo("ledgr", "path")
+  r <- file.path(path, "R")
+  code <- if (ledgr_parallel_is_source_package_path(path)) {
+    list.files(r, pattern = "[.][Rr]$", full.names = TRUE)
+  } else {
+    file.path(r, c("ledgr", "ledgr.rdb", "ledgr.rdx"))
+  }
+  dll <- getLoadedDLLs()[["ledgr"]][["path"]]
+  if (is.null(dll)) return(NULL)
+  files <- c(file.path(path, c("DESCRIPTION", "NAMESPACE")), sort(code, method = "radix"), dll)
+  vapply(files, function(file) {
+    if (!file.exists(file)) return(NA_character_)
+    digest::digest(file = file, algo = "md5")
+  }, character(1), USE.NAMES = FALSE)
+}
+
 ledgr_parallel_ledgr_load_expr <- function(source_path) {
   # The parent's observed debug mode, as a constant (seed v3 Section 8.3):
   # a worker loads in that mode and refuses a namespace in another.
   debug <- isTRUE(get(".ledgr_debug", envir = asNamespace("ledgr")))
+  namespace_path <- normalizePath(getNamespaceInfo("ledgr", "path"), winslash = "/")
   substitute(
     {
       .ledgr_lib_paths <- LIB_PATHS
@@ -311,22 +337,29 @@ ledgr_parallel_ledgr_load_expr <- function(source_path) {
         if (!identical(.ledgr_observed, DEBUG)) .ledgr_debug_mismatch(.ledgr_observed)
       } else {
         Sys.setenv(LEDGR_INTERNAL_DEBUG = if (DEBUG) "1" else "0")
+        if (nzchar(SOURCE_PATH)) {
+          pkgload::load_all(SOURCE_PATH, quiet = TRUE)
+        } else {
+          loadNamespace("ledgr", lib.loc = dirname(NAMESPACE_PATH))
+        }
       }
-      .ledgr_source_path <- SOURCE_PATH
-      if (is.character(.ledgr_source_path) &&
-          length(.ledgr_source_path) == 1L &&
-          nzchar(.ledgr_source_path) &&
-          file.exists(file.path(.ledgr_source_path, "DESCRIPTION")) &&
-          requireNamespace("pkgload", quietly = TRUE)) {
-        pkgload::load_all(.ledgr_source_path, quiet = TRUE)
-      } else {
-        library(ledgr)
+      if (!nzchar(SOURCE_PATH)) library(ledgr, lib.loc = dirname(NAMESPACE_PATH))
+      .ledgr_worker_path <- normalizePath(getNamespaceInfo("ledgr", "path"), winslash = "/")
+      if (!identical(.ledgr_worker_path, NAMESPACE_PATH)) {
+        rlang::abort("The loaded worker namespace differs from the parent's ledgr package path.",
+          class = "ledgr_parallel_worker_build_mismatch")
+      }
+      .ledgr_loaded_build <- get(".ledgr_worker_build", envir = asNamespace("ledgr"))
+      if (is.null(BUILD) || anyNA(BUILD) || !identical(.ledgr_loaded_build, BUILD)) {
+        rlang::abort("The loaded worker code differs from the parent's ledgr build at the same path.",
+          class = "ledgr_parallel_worker_build_mismatch")
       }
       .ledgr_observed <- isTRUE(get(".ledgr_debug", envir = asNamespace("ledgr")))
       if (!identical(.ledgr_observed, DEBUG)) .ledgr_debug_mismatch(.ledgr_observed)
       TRUE
     },
-    list(SOURCE_PATH = source_path %||% "", LIB_PATHS = .libPaths(), DEBUG = debug)
+    list(SOURCE_PATH = source_path %||% "", NAMESPACE_PATH = namespace_path,
+      BUILD = .ledgr_worker_build, LIB_PATHS = .libPaths(), DEBUG = debug)
   )
 }
 
@@ -369,7 +402,6 @@ ledgr_parallel_mirai_everywhere_expr <- function(expr, workers = 1L) {
   workers <- ledgr_parallel_workers_normalize(workers)
   everywhere <- getExportedValue("mirai", "everywhere")
   eval(substitute(FUN(EXPR, .min = WORKERS), list(FUN = everywhere, EXPR = expr, WORKERS = workers)))
-  invisible(TRUE)
 }
 
 ledgr_parallel_mirai_stage_history <- function(invariant,

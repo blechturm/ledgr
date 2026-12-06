@@ -993,54 +993,48 @@ ledgr_walk_forward_score_rows <- function(session_id,
     "final_equity", "total_return", "annualized_return", "volatility",
     "sharpe_ratio", "max_drawdown", "win_rate", "avg_trade", "time_in_market"
   )
-  rows <- list()
   scores <- tibble::as_tibble(scores)
-  if (nrow(scores) < 1L) {
+  n <- nrow(scores)
+  if (n < 1L) {
     return(tibble::tibble())
   }
-  for (i in seq_len(nrow(scores))) {
-    identity <- identities[min(i, nrow(identities)), , drop = FALSE]
-    for (metric in metrics) {
-      rows[[length(rows) + 1L]] <- data.frame(
-        session_id = session_id,
-        fold_id = fold$fold_id,
-        fold_seq = as.integer(fold$fold_seq),
-        candidate_key = identity$candidate_key[[1]],
-        candidate_label = as.character(scores$candidate_id[[i]] %||% NA_character_),
-        params_hash = identity$params_hash[[1]],
-        feature_params_hash = identity$feature_params_hash[[1]],
-        feature_set_hash = identity$feature_set_hash[[1]],
-        alias_map_hash = identity$alias_map_hash[[1]],
-        metric_context_hash = identity$metric_context_hash[[1]],
-        cost_model_hash = identity$cost_model_hash[[1]],
-        risk_chain_hash = identity$risk_chain_hash[[1]],
-        window = window,
-        metric_name = metric,
-        metric_value = as.numeric(ledgr_walk_forward_score_value(scores, metric, i, NA_real_)),
-        n_trades = as.integer(ledgr_walk_forward_score_value(scores, "n_trades", i, NA_integer_)),
-        status = as.character(ledgr_walk_forward_score_value(scores, "status", i, "DONE")),
-        completion_json = as.character(
-          ledgr_walk_forward_score_value(scores, "completion_json", i, NA_character_)
-        ),
-        error_class = as.character(ledgr_walk_forward_score_value(scores, "error_class", i, NA_character_)),
-        error_msg = as.character(ledgr_walk_forward_score_value(scores, "error_msg", i, NA_character_)),
-        execution_seed = as.integer(identity$execution_seed[[1]]),
-        stringsAsFactors = FALSE
-      )
+  column <- function(name, default) {
+    value <- scores[[name]]
+    if (is.null(value)) return(rep.int(default, n))
+    if (is.list(value)) {
+      value[lengths(value) == 0L] <- list(default)
+      value <- unlist(value, use.names = FALSE)
     }
+    value
   }
-  ledgr_walk_forward_bind_rows(rows)
-}
-
-ledgr_walk_forward_score_value <- function(scores, column, row, default) {
-  if (!column %in% names(scores)) {
-    return(default)
-  }
-  value <- scores[[column]][[row]]
-  if (is.null(value) || length(value) == 0L) {
-    return(default)
-  }
-  value
+  candidate <- rep(seq_len(n), each = length(metrics))
+  metric <- rep.int(seq_along(metrics), n)
+  identity <- pmin(candidate, nrow(identities))
+  values <- unlist(lapply(metrics, function(name) as.numeric(column(name, NA_real_))),
+                   use.names = FALSE)
+  tibble::tibble(
+    session_id = session_id,
+    fold_id = fold$fold_id,
+    fold_seq = as.integer(fold$fold_seq),
+    candidate_key = identities$candidate_key[identity],
+    candidate_label = as.character(column("candidate_id", NA_character_))[candidate],
+    params_hash = identities$params_hash[identity],
+    feature_params_hash = identities$feature_params_hash[identity],
+    feature_set_hash = identities$feature_set_hash[identity],
+    alias_map_hash = identities$alias_map_hash[identity],
+    metric_context_hash = identities$metric_context_hash[identity],
+    cost_model_hash = identities$cost_model_hash[identity],
+    risk_chain_hash = identities$risk_chain_hash[identity],
+    window = window,
+    metric_name = metrics[metric],
+    metric_value = values[(metric - 1) * n + candidate],
+    n_trades = as.integer(column("n_trades", NA_integer_))[candidate],
+    status = as.character(column("status", "DONE"))[candidate],
+    completion_json = as.character(column("completion_json", NA_character_))[candidate],
+    error_class = as.character(column("error_class", NA_character_))[candidate],
+    error_msg = as.character(column("error_msg", NA_character_))[candidate],
+    execution_seed = as.integer(identities$execution_seed[identity])
+  )
 }
 
 ledgr_walk_forward_fold_row <- function(session_id,
@@ -1313,9 +1307,7 @@ ledgr_walk_forward_carried_opening <- function(exp, run_id, window, history_subs
   pending <- ledgr_walk_forward_pending_entitlements(
     exp, events, calendar$pulses_posix, history_substrate
   )
-  frozen <- ledgr_walk_forward_frozen_at_end(
-    exp, opened$con, run_id, calendar$pulses_posix, history_substrate
-  )
+  frozen <- ledgr_walk_forward_frozen_at_end(exp, replay, calendar$pulses_posix, history_substrate)
   if (length(held) == 0L) {
     opening <- ledgr_opening(cash = replay$cash)
     opening$carried <- list(
@@ -1392,7 +1384,7 @@ ledgr_walk_forward_pending_entitlements <- function(exp, events, pulses, history
   )
 }
 
-ledgr_walk_forward_frozen_at_end <- function(exp, con, run_id, pulses, history_substrate) {
+ledgr_walk_forward_frozen_at_end <- function(exp, replay, pulses, history_substrate) {
   exhausted <- ledgr_availability_exhausted_choice(exp$valuation_policy)
   if (!identical(exhausted, "freeze")) {
     return(character())
@@ -1404,10 +1396,15 @@ ledgr_walk_forward_frozen_at_end <- function(exp, con, run_id, pulses, history_s
     snapshot_hash
   )
   pulses <- as.POSIXct(pulses, tz = "UTC")
+  last_pulse <- length(pulses)
+  ids <- as.character(exp$universe)
+  # Carry lots include a possible later boundary fill; frozen marks use
+  # holdings at the last decision, from the already validated replay.
+  positions <- stats::setNames(ledgr_accounting_positions_at_pairs(
+    replay, ids, rep(pulses[[last_pulse]], length(ids))
+  ), ids)
   ledgr_availability_frozen_at(
-    con, run_id, as.numeric(exp$opening$cash), provider,
-    history_substrate$bars,
-    as.character(exp$universe), pulses, length(pulses),
+    positions, provider, history_substrate$bars, ids, pulses, last_pulse,
     source_pulses_posix = history_substrate$axis,
     pulse_columns = unname(history_substrate$pulse_index[ledgr_projection_pulse_names(pulses)])
   )

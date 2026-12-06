@@ -69,8 +69,10 @@ ledgr_read_csv_strict <- function(path, encoding = "UTF-8", strict = TRUE) {
     )
   }
 
-  con <- tryCatch(DBI::dbConnect(duckdb::duckdb()), error = fail)
-  on.exit(try(DBI::dbDisconnect(con, shutdown = TRUE), silent = TRUE), add = TRUE)
+  drv <- tryCatch(ledgr_duckdb_driver(), error = fail)
+  con <- NULL
+  on.exit(ledgr_close_duckdb(con, drv), add = TRUE)
+  con <- tryCatch(DBI::dbConnect(drv), error = fail)
 
   present <- tryCatch(
     names(DBI::dbGetQuery(
