@@ -1,4 +1,4 @@
-ledgr_snapshot_content_hash_rule_version <- 4L
+ledgr_snapshot_content_hash_rule_version <- 5L
 ledgr_snapshot_hash_block_rows <- 10000L
 
 ledgr_snapshot_hash_u32_le <- function(x) {
@@ -38,31 +38,6 @@ ledgr_snapshot_hash_u64_vec_le <- function(x) {
   out
 }
 
-ledgr_snapshot_hash_i64_vec_le <- function(x) {
-  x <- as.numeric(x)
-  if (anyNA(x) || any(!is.finite(x)) || any(abs(x) > 2^53) ||
-      any(x != floor(x))) {
-    rlang::abort(
-      "Snapshot timestamps must be finite whole seconds representable in R.",
-      class = c("ledgr_snapshot_hash_invalid_timestamp", "ledgr_invalid_state")
-    )
-  }
-  out <- raw(8L * length(x))
-  if (length(x) == 0L) return(out)
-  if (all(x >= 0) && all(x <= .Machine$integer.max)) {
-    low <- writeBin(as.integer(x), raw(), size = 4L, endian = "little")
-    for (k in 0:3) {
-      out[seq.int(k + 1L, length(out), by = 8L)] <-
-        low[seq.int(k + 1L, length(low), by = 4L)]
-    }
-    return(out)
-  }
-  for (k in 0:7) {
-    out[seq.int(k + 1L, length(out), by = 8L)] <-
-      as.raw(floor(x / 256^k) %% 256)
-  }
-  out
-}
 
 ledgr_snapshot_hash_sha256 <- function(bytes) {
   digest::digest(bytes, algo = "sha256", serialize = FALSE, raw = TRUE)
@@ -114,41 +89,9 @@ ledgr_snapshot_hash_encode_number <- function(x) {
   )
 }
 
-ledgr_snapshot_hash_encode_time <- function(x) {
-  if (!inherits(x, "POSIXct")) {
-    rlang::abort(
-      "Snapshot timestamps must be POSIXct while hashing.",
-      class = c("ledgr_snapshot_hash_invalid_timestamp", "ledgr_invalid_state")
-    )
-  }
-  x <- as.numeric(x)
-  present <- !is.na(x)
-  if (any(!is.finite(x[present])) || any(x[present] != floor(x[present]))) {
-    rlang::abort(
-      "Snapshot timestamps must be finite whole seconds.",
-      class = c("ledgr_snapshot_hash_invalid_timestamp", "ledgr_invalid_state")
-    )
-  }
-  payload <- x
-  payload[!present] <- 0
-  c(
-    as.raw(as.integer(present)),
-    ledgr_snapshot_hash_i64_vec_le(payload)
-  )
-}
-
-ledgr_snapshot_hash_encode_field <- function(x, type) {
-  switch(
-    type,
-    text = ledgr_snapshot_hash_encode_text(x),
-    json = ledgr_snapshot_hash_encode_text(x),
-    number = ledgr_snapshot_hash_encode_number(x),
-    time = ledgr_snapshot_hash_encode_time(x),
-    rlang::abort(
-      sprintf("Unknown snapshot hash field type: %s.", type),
-      class = c("ledgr_snapshot_hash_encoding_invalid", "ledgr_invalid_state")
-    )
-  )
+ledgr_snapshot_hash_instrument_field <- function(x, type) {
+  if (identical(type, "text")) ledgr_snapshot_hash_encode_text(x) else
+    ledgr_snapshot_hash_encode_number(x)
 }
 
 ledgr_snapshot_hash_order_abort <- function(message) {
@@ -223,7 +166,7 @@ ledgr_snapshot_hash_block <- function(frame, section_tag, block_index,
   )
   columns <- Map(
     function(name, type) {
-      ledgr_snapshot_hash_encode_field(frame[[name]], type)
+      ledgr_snapshot_hash_instrument_field(frame[[name]], type)
     },
     names(fields),
     unname(fields)
@@ -378,143 +321,76 @@ ledgr_snapshot_hash_stream_section <- function(con, sql, params, total_rows,
   )
 }
 
-ledgr_snapshot_hash_single_block_section <- function(frame, section_tag,
-                                                     fields, keys) {
-  encoded <- ledgr_snapshot_hash_block(
-    frame,
-    section_tag,
-    0L,
-    fields,
-    keys
-  )
-  ledgr_snapshot_hash_section_finish(
-    section_tag,
-    nrow(frame),
-    encoded$digest
-  )
+ledgr_r5_quarantine <- function(con, source, snapshot_id, present) {
+  q <- NULL
+  if (present) {
+    q <- ledgr_r5_query(con, paste(
+      "SELECT supplied_instrument_id, supplied_ts_utc, reason, original_row_json, provenance_json",
+      "FROM", source$relation[["snapshot_observation_quarantine"]],
+      "WHERE", ledgr_r5_snapshot_filter,
+      "AND system.main.encode(reason) <> 'off_session_bar'::BLOB"
+    ), list(snapshot_id))
+    q$original_row_json <- ledgr_snapshot_quarantine_hashed_row(q$original_row_json)
+    q <- q[do.call(order, c(unname(q), list(method = "radix", na.last = TRUE))), , drop = FALSE]
+  }
+  ledgr_snapshot_hash_hex(ledgr_snapshot_hash_sha256(
+    charToRaw(enc2utf8(paste0("LEDGR-R5-QUARANTINE:", ledgr_fact_frame_payload_json(q))))
+  ))
 }
 
-ledgr_snapshot_hash <- function(con, snapshot_id, chunk_size = 10000) {
+ledgr_snapshot_hash <- function(con, snapshot_id, chunk_size = 10000L,
+                                catalog = NULL, batch_rows = 400000L) {
   if (!DBI::dbIsValid(con)) {
     rlang::abort("`con` must be a valid DBI connection.", class = "ledgr_invalid_con")
   }
   if (!is.character(snapshot_id) || length(snapshot_id) != 1L ||
       is.na(snapshot_id) || !nzchar(snapshot_id)) {
-    rlang::abort(
-      "`snapshot_id` must be a non-empty character scalar.",
-      class = "ledgr_invalid_args"
-    )
+    rlang::abort("`snapshot_id` must be a non-empty character scalar.", class = "ledgr_invalid_args")
   }
-  if (!is.numeric(chunk_size) || length(chunk_size) != 1L ||
-      is.na(chunk_size) || !is.finite(chunk_size)) {
-    rlang::abort(
-      "`chunk_size` must be a finite numeric scalar.",
-      class = "ledgr_invalid_args"
-    )
+  if (!is.numeric(chunk_size) || length(chunk_size) != 1L || !is.finite(chunk_size) ||
+      chunk_size < 1L || chunk_size > .Machine$integer.max) {
+    rlang::abort("`chunk_size` must be a positive numeric scalar in integer range.", class = "ledgr_invalid_args")
   }
-  chunk_size <- as.integer(chunk_size)
-  if (chunk_size < 1L) {
-    rlang::abort("`chunk_size` must be >= 1.", class = "ledgr_invalid_args")
+  if (!is.numeric(batch_rows) || length(batch_rows) != 1L || !is.finite(batch_rows) ||
+      batch_rows < ledgr_snapshot_hash_block_rows || batch_rows > 400000 ||
+      batch_rows %% ledgr_snapshot_hash_block_rows != 0) {
+    rlang::abort("Hash batches must contain whole logical blocks and at most 400,000 rows.",
+                 class = "ledgr_invalid_args")
   }
-  fetch_size <- min(chunk_size, ledgr_snapshot_hash_block_rows)
 
-  envelope <- DBI::dbGetQuery(
-    con,
-    paste(
-      "SELECT hash_rule_version,",
-      "(SELECT COUNT(*) FROM snapshot_instruments i",
-      " WHERE i.snapshot_id = snapshots.snapshot_id) AS instrument_rows,",
-      "(SELECT COUNT(*) FROM snapshot_bars b",
-      " WHERE b.snapshot_id = snapshots.snapshot_id) AS bar_rows,",
-      ledgr_snapshot_availability_presence_sql(),
-      "AS availability_rows",
-      "FROM snapshots WHERE snapshot_id = ?"
+  source <- ledgr_r5_store(con, catalog)
+  marker <- ledgr_r5_query(con, paste(
+    "SELECT hash_rule_version FROM", source$relation[["snapshots"]], "WHERE", ledgr_r5_snapshot_filter
+  ), list(snapshot_id))
+  if (nrow(marker) != 1L) {
+    rlang::abort(sprintf("Snapshot not found: %s", snapshot_id), class = "LEDGR_SNAPSHOT_NOT_FOUND")
+  }
+  ledgr_snapshot_require_current_hash_rule(marker$hash_rule_version[[1L]])
+  ledgr_r5_require_engine(con)
+  key_proven <- ledgr_r5_catalogue(con, source)
+  counts <- ledgr_r5_counts(con, source, snapshot_id, key_proven)
+  sections <- ledgr_r5_sections(con, source, snapshot_id, counts, batch_rows)
+
+  instrument_fields <- c(instrument_id = "text", symbol = "text", currency = "text",
+                         asset_class = "text", multiplier = "number", tick_size = "number", meta_json = "text")
+  # The instrument section keeps its prior byte domains and R rounding.
+  sections[["snapshot_instruments"]] <- ledgr_snapshot_hash_hex(ledgr_snapshot_hash_stream_section(
+    con, paste(
+      "SELECT instrument_id, symbol, currency, asset_class, multiplier, tick_size, meta_json",
+      "FROM", source$relation[["snapshot_instruments"]],
+      "WHERE", ledgr_r5_snapshot_filter, "ORDER BY system.main.encode(instrument_id) ASC NULLS LAST"
     ),
-    params = c(
-      rep(
-        list(snapshot_id),
-        length(ledgr_snapshot_availability_tables())
-      ),
-      list(snapshot_id)
-    )
+    list(snapshot_id), counts[["snapshot_instruments"]], 1L, instrument_fields,
+    "instrument_id", min(as.integer(chunk_size), ledgr_snapshot_hash_block_rows)
+  ))
+  sections[["snapshot_observation_quarantine"]] <- ledgr_r5_quarantine(
+    con, source, snapshot_id, counts[["snapshot_observation_quarantine"]] > 0L
   )
-  if (nrow(envelope) != 1L) {
-    rlang::abort(
-      sprintf("Snapshot not found: %s", snapshot_id),
-      class = "LEDGR_SNAPSHOT_NOT_FOUND"
-    )
-  }
-  ledgr_snapshot_require_current_hash_rule(envelope$hash_rule_version[[1L]])
-
-  instrument_fields <- c(
-    instrument_id = "text",
-    symbol = "text",
-    currency = "text",
-    asset_class = "text",
-    multiplier = "number",
-    tick_size = "number",
-    meta_json = "text"
-  )
-  bar_fields <- c(
-    instrument_id = "text",
-    ts_utc = "time",
-    open = "number",
-    high = "number",
-    low = "number",
-    close = "number",
-    volume = "number"
-  )
-
-  instruments <- ledgr_snapshot_hash_stream_section(
-    con,
-    paste(
-      "SELECT instrument_id, symbol, currency, asset_class,",
-      "multiplier, tick_size, meta_json",
-      "FROM snapshot_instruments",
-      "WHERE snapshot_id = ? ORDER BY instrument_id"
-    ),
-    list(snapshot_id),
-    envelope$instrument_rows[[1L]],
-    1L,
-    instrument_fields,
-    "instrument_id",
-    fetch_size
-  )
-  bars <- ledgr_snapshot_hash_stream_section(
-    con,
-    paste(
-      "SELECT instrument_id, ts_utc, open, high, low, close, volume",
-      "FROM snapshot_bars",
-      "WHERE snapshot_id = ? ORDER BY instrument_id, ts_utc"
-    ),
-    list(snapshot_id),
-    envelope$bar_rows[[1L]],
-    2L,
-    bar_fields,
-    c("instrument_id", "ts_utc"),
-    fetch_size
-  )
-  fact_frame <- data.frame(
-    payload = as.character(ledgr_snapshot_availability_hash_payload(
-      con,
-      snapshot_id,
-      has_rows = isTRUE(envelope$availability_rows[[1L]])
-    )),
-    stringsAsFactors = FALSE
-  )
-  facts <- ledgr_snapshot_hash_single_block_section(
-    fact_frame,
-    3L,
-    c(payload = "json"),
-    "payload"
-  )
-
+  sections <- sections[order(names(sections), method = "radix")]
+  manifest <- paste(paste(names(sections), sections, sep = ":"), collapse = ":")
   ledgr_snapshot_hash_hex(ledgr_snapshot_hash_sha256(c(
-    charToRaw("LEDGR-SNAPSHOT"),
-    ledgr_snapshot_hash_u32_le(ledgr_snapshot_content_hash_rule_version),
-    instruments,
-    bars,
-    facts
+    charToRaw("LEDGR-SNAPSHOT"), ledgr_snapshot_hash_u32_le(ledgr_snapshot_content_hash_rule_version),
+    charToRaw(manifest)
   )))
 }
 

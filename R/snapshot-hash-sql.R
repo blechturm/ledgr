@@ -1,0 +1,338 @@
+# Rule 5. Projection order and key order are content identity, not live
+# catalogue column order. SQL names below are package constants.
+ledgr_r5_layout <- list(
+  snapshot_bars = c(instrument_id = "s", ts_utc = "t", open = "n", high = "n",
+                    low = "n", close = "n", volume = "n"),
+  snapshot_fact_families = c(family = "s", scope_id = "s",
+                             family_schema_version = "i", metadata_json = "s"),
+  snapshot_membership_sets = c(universe_id = "s", set_id = "s", effective_from = "t",
+                               knowledge_time = "t", complete = "l", civil_time_json = "s",
+                               provenance_json = "s"),
+  snapshot_membership = c(fact_id = "s", instrument_id = "s", universe_id = "s", set_id = "s",
+                          effective_from = "t", effective_to = "t", knowledge_time = "t", member = "l",
+                          civil_time_json = "s", provenance_json = "s"),
+  snapshot_trading_status = c(fact_id = "s", instrument_id = "s", effective_from = "t", effective_to = "t",
+                              knowledge_time = "t", status = "s", source = "s", precedence = "i",
+                              revision_id = "s", supersedes_fact_id = "s", civil_time_json = "s",
+                              provenance_json = "s"),
+  snapshot_lifetime = c(fact_id = "s", instrument_id = "s", effective_from = "t", effective_to = "t",
+                        knowledge_time = "t", assertion = "s", terminal_event = "s",
+                        civil_time_json = "s", provenance_json = "s"),
+  snapshot_equity_corporate_actions = c(
+    fact_id = "s", subtype = "s", parent_instrument_id = "s", entitlement_time = "t",
+    effective_time = "t", knowledge_time = "t", payment_time = "t", complete = "l",
+    refusal_reason = "s", provenance_tier = "s", upstream_build_id = "s", bar_vintage_id = "s",
+    gross_cash_per_parent_unit = "n", gross_cash_validated = "l", recipient_instrument_id = "s",
+    recipient_identity_validated = "l", recipient_quantity_per_parent_unit = "n",
+    recipient_quantity_validated = "l", civil_time_json = "s", provenance_json = "s"
+  ),
+  snapshot_sessions = c(venue_id = "s", session_date = "d", effective_from = "t", effective_to = "t",
+                         knowledge_time = "t", status = "s", session_open = "t", session_close = "t",
+                         provenance_json = "s")
+)
+
+ledgr_r5_keys <- list(
+  snapshot_bars = c("instrument_id", "ts_utc"),
+  snapshot_fact_families = c("family", "scope_id"),
+  snapshot_membership_sets = c("universe_id", "set_id"),
+  snapshot_membership = "fact_id",
+  snapshot_trading_status = "fact_id",
+  snapshot_lifetime = "fact_id",
+  snapshot_equity_corporate_actions = "fact_id",
+  snapshot_sessions = c("venue_id", "session_date")
+)
+
+ledgr_r5_identifier <- function(x) paste0('"', x, '"')
+
+ledgr_r5_query <- function(con, sql, params = NULL) {
+  tryCatch(
+    if (is.null(params)) DBI::dbGetQuery(con, sql) else DBI::dbGetQuery(con, sql, params = params),
+    error = function(e) {
+      headline <- sub("\n.*", "", conditionMessage(e))
+      if (identical(headline, "Invalid Input Error: ledgr-r5:invalid-timestamp")) {
+        rlang::abort("Snapshot timestamps and dates must be finite whole values.",
+                     class = c("ledgr_snapshot_hash_invalid_timestamp", "ledgr_invalid_state"), parent = e)
+      }
+      if (identical(headline, "Invalid Input Error: ledgr-r5:invalid-number")) {
+        rlang::abort("Non-finite numeric encountered while hashing snapshot.",
+                     class = c("ledgr_snapshot_hash_encoding_invalid", "ledgr_invalid_state"), parent = e)
+      }
+      stop(e)
+    }
+  )
+}
+
+ledgr_r5_row <- function(fields, bars = FALSE) {
+  cols <- ledgr_r5_identifier(names(fields))
+  args <- vapply(seq_along(cols), function(i) {
+    x <- cols[[i]]
+    switch(fields[[i]],
+      s = x, i = x, l = x,
+      t = sprintf(paste0("CASE WHEN NOT system.main.isfinite(%1$s) OR ",
+        "system.main.epoch_us(%1$s) %% 1000000 <> 0 ",
+        "THEN system.main.error('ledgr-r5:invalid-timestamp') ",
+        "ELSE system.main.epoch_us(%1$s) // 1000000 END"), x),
+      d = sprintf(paste0("CASE WHEN NOT system.main.isfinite(%1$s) ",
+        "THEN system.main.error('ledgr-r5:invalid-timestamp') ",
+        "ELSE system.main.date_diff('day', DATE '1970-01-01', %1$s) END"), x),
+      n = if (bars) sprintf(paste0("CASE WHEN NOT system.main.isfinite(%1$s) ",
+        "THEN system.main.error('ledgr-r5:invalid-number') ELSE %1$s END"), x)
+      else sprintf(paste0("CASE WHEN system.main.isnan(%1$s) THEN NULL ",
+        "WHEN system.main.isinf(%1$s) THEN system.main.error('ledgr-r5:invalid-number') ",
+        "ELSE %1$s END"), x)
+    )
+  }, "")
+  numbers <- cols[fields == "n"]
+  if (length(numbers)) {
+    masks <- sprintf("CASE WHEN system.main.signbit(%s) AND %s = 0::DOUBLE THEN %d ELSE 0 END",
+                     numbers, numbers, 2^(seq_along(numbers) - 1L))
+    args <- c(args, paste0("(", paste(masks, collapse = " + "), ")::TINYINT"))
+  }
+  paste0("system.main.row(", paste(args, collapse = ", "), ")")
+}
+
+ledgr_r5_bytes <- function() {
+  paste0("system.main.create_sort_key(system.main.list(content ORDER BY rn ASC NULLS LAST), ",
+         "'ASC NULLS LAST')")
+}
+
+.ledgr_r5_engine <- new.env(parent = emptyenv())
+
+ledgr_r5_engine_read <- function(con) {
+  columns <- c(s = "s", i = "i", b = "l", t = "t", d = "d", n = "n")
+  ledgr_r5_query(con, paste0(
+    "WITH witness(rn, s, i, b, t, d, n) AS (VALUES ",
+    "(1, '\u00e9' || system.main.repeat('x', 257), -17::INTEGER, TRUE, ",
+    "TIMESTAMP '1969-12-31 23:59:59', DATE '1969-12-30', '-0.0'::DOUBLE), ",
+    "(2, '', 3::INTEGER, FALSE, TIMESTAMP '1970-01-01', DATE '1970-01-02', -1.5::DOUBLE), ",
+    "(3, NULL, NULL, NULL, NULL, NULL, NULL)), ",
+    "numbered AS (SELECT rn, ", ledgr_r5_row(columns), " AS content FROM witness), ",
+    "bytes AS (SELECT ", ledgr_r5_bytes(), " AS b FROM numbered) ",
+    "SELECT system.main.hex(b) AS bytes, system.main.sha256(b) AS digest FROM bytes"
+  ))
+}
+
+ledgr_r5_require_engine <- function(con) {
+  generation <- ledgr_snapshot_verified_generation()$nonce
+  if (identical(.ledgr_r5_engine$generation, generation)) return(invisible(NULL))
+  observed <- ledgr_r5_engine_read(con)
+  # Independent R byte grammar: one long UTF-8 string, two signed numeric
+  # cases, all other field types, and one all-missing row.
+  pin <- paste0(
+    "010101C4AA", strrep("79", 257L),
+    "00017FFFFFEF0101017FFFFFFFFFFFFFFF017FFFFFFFFFFFFFFE0180000000000000000181",
+    "01010001800000030100018000000000000000018000000000000001014007FFFFFFFFFFFF0180",
+    "01020202020202018000"
+  )
+  if (!identical(observed$bytes, pin) ||
+      !identical(observed$digest, "97c98e15d8fa800610542f3e6ed17535e7238c91cc7f56be8823c00d0d86f68a")) {
+    rlang::abort("DuckDB binary encoding does not match snapshot hash rule 5.",
+                 class = c("ledgr_snapshot_hash_engine_incompatible", "ledgr_invalid_state"))
+  }
+  .ledgr_r5_engine$generation <- generation
+  invisible(NULL)
+}
+
+ledgr_r5_store <- function(con, catalog) {
+  if (is.null(catalog)) {
+    catalog <- ledgr_r5_query(con, "SELECT system.main.current_database() AS catalog")$catalog[[1L]]
+  }
+  tables <- c(names(ledgr_r5_layout), "snapshot_instruments", "snapshot_observation_quarantine", "snapshots")
+  relation <- stats::setNames(vapply(tables, function(table) {
+    as.character(DBI::dbQuoteIdentifier(con, DBI::Id(catalog = catalog, schema = "main", table = table)))
+  }, ""), tables)
+  list(catalog = catalog, relation = relation)
+}
+
+ledgr_r5_catalogue <- function(con, source) {
+  tables <- names(source$relation)
+  filter_sql <- paste0(
+    " WHERE system.main.encode(database_name) = system.main.encode(?::VARCHAR) ",
+    "AND system.main.encode(schema_name) = 'main'::BLOB AND table_name IN (",
+    paste0("'", tables, "'", collapse = ", "), ")"
+  )
+  # A valid format marker alone does not certify key uniqueness or bound types.
+  # Both facts are read from the exact catalogue used for data, including ATTACH.
+  meta <- ledgr_r5_query(con, paste0(
+    "SELECT table_name, column_name, data_type, NULL::VARCHAR[] AS pk ",
+    "FROM system.main.duckdb_columns()", filter_sql,
+    " UNION ALL SELECT table_name, NULL, NULL, constraint_column_names ",
+    "FROM system.main.duckdb_constraints()", filter_sql, " AND constraint_type = 'PRIMARY KEY'"
+  ), list(source$catalog, source$catalog))
+  type <- c(s = "VARCHAR", i = "INTEGER", l = "BOOLEAN", n = "DOUBLE", t = "TIMESTAMP", d = "DATE")
+  vapply(names(ledgr_r5_layout), function(table) {
+    section <- meta[meta$table_name == table, , drop = FALSE]
+    fields <- c(snapshot_id = "s", ledgr_r5_layout[[table]])
+    actual <- section$data_type[match(names(fields), section$column_name)]
+    if (!identical(actual, unname(type[fields]))) {
+      rlang::abort(sprintf("Invalid snapshot hash projection types for %s.", table),
+                   class = c("ledgr_snapshot_hash_encoding_invalid", "ledgr_invalid_state"))
+    }
+    key <- c("snapshot_id", ledgr_r5_keys[[table]])
+    any(vapply(section$pk, function(pk) is.character(pk) &&
+      identical(sort(pk, method = "radix"), sort(key, method = "radix")), FALSE))
+  }, FALSE, USE.NAMES = TRUE)
+}
+
+ledgr_r5_snapshot_filter <- "system.main.encode(snapshot_id) = system.main.encode(?::VARCHAR)"
+
+ledgr_r5_key_expr <- function(keys, fields) {
+  cols <- ledgr_r5_identifier(keys)
+  text <- fields[keys] == "s"
+  cols[text] <- paste0("system.main.encode(", cols[text], ")")
+  cols
+}
+
+ledgr_r5_counts <- function(con, source, id, key_proven) {
+  ordinary <- names(ledgr_r5_layout)
+  selections <- vapply(ordinary, function(table) {
+    keys <- ledgr_r5_keys[[table]]
+    expr <- ledgr_r5_key_expr(keys, ledgr_r5_layout[[table]])
+    valid <- "TRUE"
+    if (!key_proven[[table]]) {
+      valid <- paste0(
+        "system.main.count(*) = system.main.count(DISTINCT system.main.row(",
+        paste(expr, collapse = ", "), ")) AND system.main.count(*) = system.main.count(*) FILTER (WHERE ",
+        paste(ledgr_r5_identifier(keys), "IS NOT NULL", collapse = " AND "), ")"
+      )
+    }
+    paste0("SELECT '", table, "' AS section, system.main.count(*) AS n, ", valid,
+           " AS key_valid FROM ", source$relation[[table]], " WHERE ", ledgr_r5_snapshot_filter)
+  }, "")
+  ins <- paste0("SELECT 'snapshot_instruments', system.main.count(*), TRUE FROM ",
+                source$relation[["snapshot_instruments"]], " WHERE ", ledgr_r5_snapshot_filter)
+  q <- paste0("SELECT 'snapshot_observation_quarantine', CAST(EXISTS (SELECT 1 FROM ",
+              source$relation[["snapshot_observation_quarantine"]], " WHERE ", ledgr_r5_snapshot_filter,
+              " AND system.main.encode(reason) <> 'off_session_bar'::BLOB) AS BIGINT), TRUE")
+  result <- ledgr_r5_query(con, paste(c(selections, ins, q), collapse = " UNION ALL "),
+                           rep(list(id), length(selections) + 2L))
+  if (!all(result$key_valid)) {
+    ledgr_snapshot_hash_order_abort("Snapshot hash identity keys must be nonmissing and unique.")
+  }
+  stats::setNames(as.numeric(result$n), result$section)
+}
+
+ledgr_r5_block_sql <- function(table, row, order, from, offset = 0) {
+  paste0("WITH numbered AS (SELECT ", format(offset, scientific = FALSE, trim = TRUE),
+         " + system.main.row_number() OVER (ORDER BY ", order, ") AS rn, ", row, " AS content FROM ", from,
+         ") SELECT (rn - 1) // ", ledgr_snapshot_hash_block_rows,
+         " AS block_no, system.main.count(*) AS n, system.main.sha256(system.main.encode(",
+         "'LEDGR-R5-BLOCK:", table, ":' || block_no || ':' || n || ':') || ", ledgr_r5_bytes(),
+         ") AS digest FROM numbered GROUP BY block_no")
+}
+
+ledgr_r5_section_sql <- function(table, query) {
+  paste0("SELECT '", table, "' AS section, COALESCE(system.main.sum(n), 0)::BIGINT AS n, ",
+         "system.main.count(*) AS blocks, system.main.sha256('LEDGR-R5-SECTION:", table, ":' || ",
+         "COALESCE(system.main.sum(n), 0) || ':' || system.main.count(*) || ':' || ",
+         "COALESCE(system.main.string_agg(digest, '' ORDER BY block_no ASC NULLS LAST), '')) AS digest ",
+         "FROM (", query, ") AS blocks")
+}
+
+ledgr_r5_batch_ranges <- function(con, from, id, keys, fields, order, n, batch_rows) {
+  type <- unname(fields[keys])
+  columns <- ledgr_r5_identifier(keys)
+  boundary_value <- mapply(function(col, kind) switch(kind,
+    s = col,
+    t = paste0("system.main.epoch_us(", col, ")::VARCHAR AS ", col),
+    d = paste0("system.main.date_diff('day', DATE '1970-01-01', ", col, ")::VARCHAR AS ", col)
+  ), columns, type, USE.NAMES = FALSE)
+  sql <- paste0(
+    "SELECT rn, ", paste(boundary_value, collapse = ", "),
+    " FROM (SELECT system.main.row_number() OVER (ORDER BY ", order, ") AS rn, ",
+    paste(columns, collapse = ", "), " FROM ", from, ") AS ordered ",
+    "WHERE (rn-1) % ", batch_rows, " = 0 ORDER BY rn ASC NULLS LAST"
+  )
+  plan <- ledgr_r5_query(con, sql, list(id))
+  if (!identical(as.numeric(plan$rn), as.numeric(seq.int(1, n, by = batch_rows)))) {
+    ledgr_snapshot_hash_order_abort("Snapshot hash batch boundary positions changed during verification.")
+  }
+  if (anyNA(plan[keys])) {
+    rlang::abort("Snapshot hash batch boundary has an invalid timestamp or date.",
+                 class = c("ledgr_snapshot_hash_invalid_timestamp", "ledgr_invalid_state"))
+  }
+  plan
+}
+
+ledgr_r5_batched_section <- function(con, table, from, id, fields, keys, n, batch_rows) {
+  expr <- ledgr_r5_key_expr(keys, fields)
+  order <- paste(expr, "ASC NULLS LAST", collapse = ", ")
+  plan <- ledgr_r5_batch_ranges(con, from, id, keys, fields, order, n, batch_rows)
+  lo <- plan[keys]
+  # Bind timestamp endpoints as exact microsecond integers, not R doubles.
+  param <- vapply(unname(fields[keys]), function(kind) switch(kind,
+    s = "system.main.encode(?::VARCHAR)", t = "system.main.make_timestamp(?::BIGINT)",
+    d = "(DATE '1970-01-01' + ?::INTEGER)"
+  ), "")
+  tuple <- function(x) if (length(x) == 1L) x else paste0("system.main.row(", paste(x, collapse = ", "), ")")
+  bound <- paste0(tuple(expr), c(" >= ", " < "), tuple(param))
+  blocks <- ceiling(n / ledgr_snapshot_hash_block_rows)
+  digests <- character(blocks)
+  row <- ledgr_r5_row(fields, bars = identical(table, "snapshot_bars"))
+  for (i in seq_len(nrow(lo))) {
+    offset <- as.numeric(plan$rn[[i]]) - 1
+    last <- i == nrow(lo)
+    range <- paste(bound[seq_len(if (last) 1L else 2L)], collapse = " AND ")
+    params <- unname(c(list(id), as.list(lo[i, , drop = FALSE]),
+                       if (!last) as.list(lo[i + 1L, , drop = FALSE])))
+    batch <- ledgr_r5_query(con, ledgr_r5_block_sql(table, row, order, paste(from, "AND", range), offset),
+                            params)
+    at <- as.numeric(batch$block_no) + 1
+    want <- seq.int(offset / ledgr_snapshot_hash_block_rows + 1,
+                    min(blocks, (offset + batch_rows) / ledgr_snapshot_hash_block_rows))
+    expected <- pmin(ledgr_snapshot_hash_block_rows, n - (at - 1) * ledgr_snapshot_hash_block_rows)
+    if (!identical(sort(at), as.numeric(want)) || !identical(as.numeric(batch$n), expected)) {
+      ledgr_snapshot_hash_order_abort("Snapshot hash range no longer matches its logical block positions.")
+    }
+    digests[at] <- batch$digest
+  }
+  payload <- paste0("LEDGR-R5-SECTION:", table, ":", format(n, scientific = FALSE, trim = TRUE),
+                    ":", format(blocks, scientific = FALSE, trim = TRUE), ":", paste(digests, collapse = ""))
+  ledgr_r5_query(con, "SELECT system.main.sha256(?::VARCHAR) AS digest", list(payload))$digest[[1L]]
+}
+
+ledgr_r5_sections <- function(con, source, id, counts, batch_rows) {
+  tables <- names(ledgr_r5_layout)
+  sections <- stats::setNames(character(length(tables)), tables)
+  small <- tables[counts[tables] <= batch_rows]
+  query <- vapply(small, function(table) {
+    fields <- ledgr_r5_layout[[table]]
+    if (counts[[table]] == 0) {
+      return(paste0("SELECT '", table, "' AS section, 0::BIGINT AS n, 0::BIGINT AS blocks, ",
+                    "system.main.sha256('LEDGR-R5-SECTION:", table, ":0:0:') AS digest"))
+    }
+    from <- paste(source$relation[[table]], "WHERE", ledgr_r5_snapshot_filter)
+    row <- ledgr_r5_row(fields, bars = identical(table, "snapshot_bars"))
+    order <- paste(ledgr_r5_key_expr(ledgr_r5_keys[[table]], fields), "ASC NULLS LAST", collapse = ", ")
+    ledgr_r5_section_sql(table, ledgr_r5_block_sql(table, row, order, from))
+  }, "")
+  # Fuse tiny sections without making the query larger than one physical
+  # batch. The loop is over the fixed set of projections, not stored rows.
+  group <- integer(length(small))
+  current <- total <- 0L
+  for (i in seq_along(small)) {
+    rows <- counts[[small[[i]]]]
+    if (total + rows > batch_rows) {
+      current <- current + 1L
+      total <- 0L
+    }
+    group[[i]] <- current
+    total <- total + rows
+  }
+  for (ix in split(seq_along(query), group)) {
+    params <- rep(list(id), sum(counts[small[ix]] > 0))
+    got <- ledgr_r5_query(con, paste(query[ix], collapse = " UNION ALL "), if (length(params)) params)
+    n <- unname(counts[got$section])
+    if (!identical(as.numeric(got$n), n) ||
+        !identical(as.numeric(got$blocks), ceiling(n / ledgr_snapshot_hash_block_rows))) {
+      ledgr_snapshot_hash_order_abort("Snapshot hash query row count changed during verification.")
+    }
+    sections[got$section] <- got$digest
+  }
+  for (table in setdiff(tables, small)) {
+    from <- paste(source$relation[[table]], "WHERE", ledgr_r5_snapshot_filter)
+    sections[[table]] <- ledgr_r5_batched_section(con, table, from, id, ledgr_r5_layout[[table]],
+                                                 ledgr_r5_keys[[table]], counts[[table]], batch_rows)
+  }
+  sections
+}

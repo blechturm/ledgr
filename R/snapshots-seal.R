@@ -172,8 +172,10 @@ ledgr_snapshot_seal <- function(con, snapshot_id) {
     error = function(e) {
       msg <- sprintf("LEDGR_SNAPSHOT_SEAL_FAILED: %s", conditionMessage(e))
       try(DBI::dbExecute(con, "ROLLBACK"), silent = TRUE)
+      ledgr_snapshot_verified_remove(ledgr_snapshot_connection_store_key(con), snapshot_id)
+      if (inherits(e, "ledgr_snapshot_hash_engine_incompatible")) stop(e)
       seal_failed(msg)
-      rlang::abort(msg, class = "LEDGR_SNAPSHOT_SEAL_FAILED")
+      rlang::abort(msg, class = "LEDGR_SNAPSHOT_SEAL_FAILED", parent = e)
     }
   )
 

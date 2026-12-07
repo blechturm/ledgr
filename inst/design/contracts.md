@@ -1026,27 +1026,22 @@ Accepted change pending:
 <a id="contract-snapshot-identity-and-verification"></a>
 ### Identity And Verification
 
-> **Accepted change pending (Cut 33 / LDG-3328):** the [snapshot hash rule-5
-> amendment](rfc/rfc_snapshot_hash_rule_5_v0_2_3_amendment.md) Sections 2-4
-> bind the next encoder, current-format rule/marker and engine compatibility
-> refusal, with exact stored bar and ordinary fact doubles. Keep admission,
-> instruments and counted-quarantine semantics, full coverage, read classes
-> and proof reuse as bound there. The clauses below describe shipped rule 4;
-> LDG-3328 updates these clauses and the linked format and verification rules
-> only as the accepted change lands. No parallel legacy encoder remains.
-
 - Backtests run against sealed snapshots.
-- Snapshot hash rule 4 is the sole executable content-identity rule. It retains
-  the rule-3 bytes defined by
-  `rfc/rfc_snapshot_verification_policy_v0_2_2_seed_v2.md`, Section 5:
-  R-owned column-major binary blocks of 10,000 logical rows; bytewise UTF-8
-  composite-key order asserted in R; little-endian typed payloads with a
-  presence byte per field; the exact fact projection; and domain-separated
-  block, section and root SHA-256. Rule 4 adds the hashed civil-time evidence
-  columns and its own block, section and root domains. Snapshot IDs and
-  envelope metadata remain excluded.
-- Every newly sealed snapshot records `hash_rule_version = 4`. In a current
-  store, a snapshot row whose marker is missing or is not 4 is invalid stored
+- Snapshot hash rule 5 is the sole executable content-identity rule. The
+  [rule-5 amendment](rfc/rfc_snapshot_hash_rule_5_v0_2_3_amendment.md#2-proposed-bytes-and-execution)
+  binds its exact fields, bytes, bytewise identity order, 10,000-row logical
+  blocks and SHA-256 domains. DuckDB hashes bounded binary bar and ordinary
+  fact blocks, including exact stored doubles; R retains instrument rounding,
+  counted quarantine and the root comparison. No change to admission or
+  execution values. Physical order, batches, thread settings, snapshot IDs
+  and envelope metadata cannot affect the root. Verification never changes
+  DuckDB's thread setting.
+- Before rule-5 encoding, a process-local check compares DuckDB's actual
+  binary encoding against independent literal pins. Drift refuses with
+  `ledgr_snapshot_hash_engine_incompatible`, never a fallback or a corrupt
+  snapshot diagnosis. A successful engine check is not snapshot proof.
+- Every newly sealed snapshot records `hash_rule_version = 5`. In a current
+  store, a snapshot row whose marker is missing or is not 5 is invalid stored
   evidence and refuses with `ledgr_snapshot_hash_rule_unsupported`. No legacy
   root, fallback encoder or missing-marker default remains executable.
 - Snapshot content reads have three classes. Metadata-only reads may return
@@ -1078,15 +1073,15 @@ Accepted change pending:
   is none), and `summary()` of an availability-aware result reports the
   snapshot-wide count when it is not zero. The record is derived from hashed
   bars and sessions, so it is outside the snapshot hash and the quarantine
-  acknowledgement; rule 4 continues to exclude that derived record (Cut 12
+  acknowledgement; rule 5 continues to exclude that derived record (Cut 12
   LDG-3011).
 
 <a id="contract-snapshot-bar-validation"></a>
 ### Bar Validation
 
-- Snapshot hash timestamp inputs must be POSIXct values. Non-POSIXct `ts_utc`
-  vectors fail closed during hashing rather than being string-formatted through
-  an implicit representation that could silently re-key a snapshot.
+- Snapshot hash clocks come from typed stored `TIMESTAMP` or `DATE` columns.
+  Noncanonical column types, infinite dates or timestamps and non-integral
+  timestamp seconds all fail closed; clocks are not rendered as text.
 - Sealing validates referential integrity and OHLC consistency before writing a
   snapshot hash or transitioning to `SEALED`. Every stored open, high, low and
   close is positive (after rounding to 8 digits): a fact-free snapshot refuses a
@@ -1192,7 +1187,7 @@ Accepted change pending:
   the snapshot store, never the run store.
 - `ledgr_snapshot_open(db_path, snapshot_id)` may reopen an existing sealed
   snapshot. It must never create, silently overwrite, or silently reseal a
-  snapshot. `verify = TRUE` always recomputes the complete rule-4 root before
+  snapshot. `verify = TRUE` always recomputes the complete rule-5 root before
   returning, even when the snapshot is already verified in the process.
 - Snapshot sealing, loading, and fold-entry guards form the trust boundary for
   normalized market data. After a production caller has accepted a sealed
@@ -1652,7 +1647,8 @@ Accepted change pending:
 <a id="contract-persistence-current-format"></a>
 ### Current Store Format
 
-- Experiment-store schema 127 is the sole current store schema. It replaces
+- Experiment-store schema 128 is the sole current store schema. It binds
+  snapshot hash rule 5 without changing the table catalogue. It retains
   the accounting event JSON envelope with the typed `ledger_events` columns
   bound by the accounting contract, and retains the canonical
   strategy-schedule declaration and hash in `run_provenance` and
@@ -3649,10 +3645,11 @@ Accepted change pending:
   public production run/sweep paths cannot reach fold execution without the
   accepted sealed-snapshot guard. The guard belongs at entry/setup boundaries,
   not inside per-cell, per-feature, or per-pulse hot loops.
-- The production rule-4 encoder must reproduce its re-derived conformance
-  roots on both Windows and Ubuntu CI. Hosted-CI clocks are advisory;
-  the registered one-thread local benchmark host owns the absolute cost and
-  growth gates.
+- The production rule-5 encoder must reproduce the independent byte and root
+  pins on Windows and Ubuntu. The [rule-5 amendment, Section 4](rfc/rfc_snapshot_hash_rule_5_v0_2_3_amendment.md#4-detecting-evidence-before-adoption)
+  binds local floor-version evidence, tiny/default installed gates and
+  one-thread growth. Report every installed one-thread loss to the
+  maintainer. Hosted-CI clocks do not gate.
 
 <a id="contract-verification-store-and-codebase-gates"></a>
 ### Store And Codebase Gates

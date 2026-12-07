@@ -1,6 +1,6 @@
 # contracts.md#contract-persistence-current-format
 # Independent reference: frozen catalogue rows (DuckDB 2.0.1), plus the two
-# schema-127 sweep range columns (LDG-3320); literal versions and SQL constraints.
+# schema-127 sweep range columns (LDG-3320), unchanged in schema 128.
 
 test_that("both schema constructors produce the frozen current catalogue and typed storage", {
   memory <- disposable_connection()
@@ -10,7 +10,7 @@ test_that("both schema constructors produce the frozen current catalogue and typ
   golden <- utils::read.csv(testthat::test_path("fixtures", "persistence-current-format", "schema-current-golden-rows.csv"),
     colClasses = c("integer", rep("character", 3), "integer", "character", "character"),
     na.strings = character(), check.names = FALSE)
-  expect_identical(unique(golden$schema_version), 127L)
+  expect_identical(unique(golden$schema_version), 128L)
   counts <- utils::read.csv(testthat::test_path("fixtures", "persistence-current-format", "schema-current-golden.csv"),
     colClasses = c("integer", "character", "character", "integer", "character"), na.strings = character())
   for (con in list(memory, file)) {
@@ -18,7 +18,7 @@ test_that("both schema constructors produce the frozen current catalogue and typ
     expect_identical(rows, golden[c("dimension", "object", "position", "attribute", "value")])
     expect_identical(as.integer(table(factor(rows$dimension, levels = counts$dimension))), counts$rows)
     expect_true(ledgr:::ledgr_validate_schema(con))
-    expect_identical(ledgr:::ledgr_experiment_store_version(con), 127L)
+    expect_identical(ledgr:::ledgr_experiment_store_version(con), 128L)
     expect_false("execution_mode" %in% DBI::dbListFields(con, "runs"))
     expect_false("execution_mode" %in% DBI::dbListFields(con, "run_telemetry"))
     expect_false("hydration_start_utc" %in% DBI::dbListFields(con, "walk_forward_folds"))
@@ -150,7 +150,8 @@ test_that("noncurrent markers refuse with their cause and never repair a populat
   cases <- list(list(NULL, "missing_marker", NA_integer_), list("broken", "invalid_marker", NA_integer_),
     list("120", "older", 120L), list("121", "older", 121L), list("122", "older", 122L),
     list("123", "older", 123L), list("124", "older", 124L), list("125", "older", 125L),
-    list("126", "older", 126L), list("999", "newer", 999L), list("127", "missing_marker", 127L))
+    list("126", "older", 126L), list("127", "older", 127L), list("999", "newer", 999L),
+    list("128", "missing_marker", 128L))
   for (case in cases) {
     local({
       con <- disposable_connection()

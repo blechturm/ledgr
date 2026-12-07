@@ -1,6 +1,6 @@
 # contracts.md#contract-verification-terminal-and-snapshot-gates
 # Independent reference: literal holdings, closes and policy arithmetic.
-# Snapshot entry guards and rule-4 roots are owned by their snapshot topics.
+# Snapshot entry guards and rule-5 roots are owned by their snapshot topics.
 # Eight terminal cases and their owning test titles (ordinary tests, no registry):
 # 1 Settlement: "scheduled settlement evidence preempts modeled writeoffs and a refused settlement blocks the lifetime path"
 # 2 Policies: "terminal labels match exactly and default, haircut, write-off and strict policies change economics and identity"

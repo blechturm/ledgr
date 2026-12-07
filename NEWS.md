@@ -1,5 +1,15 @@
 # ledgr (development version)
 
+## Snapshot verification
+
+- Snapshot hash rule 5 computes the bar and ordinary fact hashes inside
+  DuckDB, keeping full-snapshot verification and the existing process-local
+  proof. It does not change trading inputs or override DuckDB threads.
+  Store schema 128 requires rebuilding older stores from their sources;
+  there is no migration or alternate encoder. Snapshot roots and identities
+  that depend on them change. A DuckDB encoder that does not match the
+  rule-5 byte pins refuses with `ledgr_snapshot_hash_engine_incompatible`.
+
 ## One fold engine
 
 ledgr now has one fold engine. During the pulse loop it keeps compact

@@ -404,7 +404,7 @@ ledgr_walk_forward_session_identity <- function(exp,
   cost_model_hash <- exp$cost_model_hash %||% ledgr_cost_model_hash(exp$cost_model)
   risk_chain <- exp$risk_chain %||% ledgr_risk_none()
   risk_chain_hash <- exp$risk_chain_hash %||% ledgr_risk_chain_hash(risk_chain)
-  # The experiment hash binds sealed content and causal history under rule 4.
+  # The experiment hash binds sealed content and causal history.
   experiment_hash <- ledgr_walk_forward_experiment_hash(ledgr_walk_forward_base_config(exp, meta))
   param_grid_hash <- ledgr_walk_forward_param_grid_hash(grid)
   fold_list_hash <- ledgr_fold_list_hash(folds)

@@ -1,9 +1,9 @@
-# Snapshot identity: the rule-4 content root, what it binds and excludes, the
+# Snapshot identity: the rule-5 content root, what it binds and excludes, the
 # stored hash-rule marker and the process-local verified entry.
 # contracts.md#contract-snapshot-identity-and-verification
-# contracts.md#contract-verification-terminal-and-snapshot-gates (the cross-platform rule-4 roots)
+# contracts.md#contract-verification-terminal-and-snapshot-gates (the cross-platform rule-5 roots)
 #
-# Independent reference: literal rule-4 roots re-derived for the conformance
+# Independent reference: literal rule-5 roots re-derived for the conformance
 # corpus (identical on Windows and Ubuntu CI), and the pin's recorded refusals
 # in fixtures/snapshot-validation and fixtures/snapshot-evidence.
 
@@ -100,14 +100,14 @@ expect_recorded_refusal <- function(condition, dir, id) {
   expect_identical(conditionMessage(condition), recorded$message, label = id)
 }
 
-test_that("rule 4 reproduces the conformance roots of the bar corpus", {
+test_that("rule 5 reproduces the conformance roots of the bar corpus", {
   roots <- c(
-    dense = "d451fb533a8ac3f688624e6e28cb653efe16f416a5e66331fcd8f3d0d9dde488",
-    boundary = "912a40fce4cf9612ea0174ae5a51e9e849004b9abca62452ab69166cfd41611c",
-    unicode = "23a8f85b8b93e6eecb0f3814e8294c9c914cbbea4d1e86707c25d5070677153f",
-    dst = "13604d26dfde93d715cdbbdcdb46e667d1cbd71748efaa1961367fdcb2ae185b",
-    numeric = "2bdd5f74f6969e1b620119a02ceea9424c496978cff967eff2e1932b1e53d06e",
-    mutation = "ed03f6ea6d2c794df0bba6c902eaeaac52c95d6fbe8bc1797033156220954ed1"
+    dense = "81aad18ddeb12184addf097e69b1b191e22fc80c50f185b3b61582303bcc846d",
+    boundary = "44e83eeab609191d8e1b36ccf20e0c24890172176413da8d602b0bd067a0202f",
+    unicode = "13cdfe33505c0cb0fefee0516cb59f1ee3de6c2bfd59077f99529b9efbe7d7ed",
+    dst = "29ece6005798025ad6faad822de0423b3b972566131f08ef73c2f9fa17ffa8fb",
+    numeric = "e1f68f5bac624f5ff05e4dd91a185e0db9121d6b913847dec8d6dc3edad76a91",
+    mutation = "90c92a27db225ba58ac9999221530ca1c8254d74cd2870550bb017308a13ff97"
   )
   days <- as.POSIXct("2020-01-01", tz = "UTC") + 0:2 * 86400
   instruments <- instrument_rows(c("AAA", "BBB"))
@@ -117,7 +117,7 @@ test_that("rule 4 reproduces the conformance roots of the bar corpus", {
   expect_identical(dense$root, roots[["dense"]])
   expect_identical(recomputed_root(dense$path, dense$snapshot_id, chunk_size = 1L), roots[["dense"]])
   expect_identical(with_store(dense$path, function(con) ledgr::ledgr_snapshot_info(con, dense$snapshot_id)$hash_rule_version),
-                   4L)
+                   5L)
   # Insertion order, DuckDB threads and an in-memory store do not move it.
   expect_identical(direct_snapshot(instruments[2:1, ], bars[c(6L, 2L, 5L, 1L, 4L, 3L), ], threads = 2L)$root,
                    roots[["dense"]])
@@ -129,6 +129,9 @@ test_that("rule 4 reproduces the conformance roots of the bar corpus", {
   expect_identical(boundary$root, roots[["boundary"]])
   expect_identical(recomputed_root(boundary$path, boundary$snapshot_id, chunk_size = 4096L), roots[["boundary"]])
   expect_identical(recomputed_root(boundary$path, boundary$snapshot_id, chunk_size = 7777L), roots[["boundary"]])
+  expect_identical(with_store(boundary$path, function(con) {
+    ledgr:::ledgr_snapshot_hash(con, boundary$snapshot_id, batch_rows = 10000L)
+  }), roots[["boundary"]])
 
   # Instrument IDs order by their UTF-8 bytes, whatever order they arrive in.
   ids <- c("A", "B", "a", "b", "z", "é")
@@ -155,11 +158,11 @@ test_that("rule 4 reproduces the conformance roots of the bar corpus", {
   expect_identical(direct_snapshot(instruments, mutated)$root, roots[["mutation"]])
 })
 
-test_that("rule 4 reproduces the conformance roots of civil-time session and membership facts", {
+test_that("rule 5 reproduces the conformance roots of civil-time session and membership facts", {
   expect_identical(civil_root("Australia/Sydney", "XASX", "10:00:00", "16:00:00"),
-                   "3f26b87b1d2759c27127b4cadfa0593344493447cb2573e6b037ad5d6fcc193b")
+                   "f93595587fbde9d7b1f585c681c92466ca62d86061fef0c9c3ab395e0feca77a")
   expect_identical(civil_root("America/New_York", "XNYS", "09:30:00", "16:00:00"),
-                   "47ec2b5d06895af6dd38f2cc12149e12733480afc77a8033c6695c582d7086c7")
+                   "ff180d51ee3c875762797c359db120e3acd4a77cc3b41372f9ce54798c903781")
 })
 
 test_that("the root excludes the snapshot ID and envelope metadata and binds bar and instrument values", {
@@ -196,13 +199,13 @@ test_that("the root excludes the snapshot ID and envelope metadata and binds bar
   })
 })
 
-test_that("rule 4 reproduces the conformance roots of real inputs holding every fact family", {
+test_that("rule 5 reproduces the conformance roots of real inputs holding every fact family", {
   # Instant clocks: sessions, a complete membership set, a halt, lifetime
   # facts, a dividend and one quarantined bar.
   snapshot <- all_family_snapshot()
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   expect_identical(ledgr::ledgr_snapshot_info(snapshot)$snapshot_hash,
-                   "029f4cf4557412b7cd8daab1be622c51547089ae7289e6473e028c9d739e97ac")
+                   "476d359b6302b7d8b3d5de437a69caf1558d595822034bce0e3877e4dff6fec0")
 
   # Civil dates in New York: sessions, a membership set, a membership
   # interval, a halt, a lifetime fact and a dividend dated by session, plus a
@@ -234,7 +237,7 @@ test_that("rule 4 reproduces the conformance roots of real inputs holding every 
     invalid_observations = "quarantine", price_basis = "split_adjusted", db_path = tempfile(fileext = ".duckdb"))
   on.exit(ledgr::ledgr_snapshot_close(civil), add = TRUE)
   expect_identical(ledgr::ledgr_snapshot_info(civil)$snapshot_hash,
-                   "b4ba19be08cc923acb18fad93bf3e5d0c3d4e9a592cb80312ca9a3c0cccd3e85")
+                   "ed177cd292f196bfe6bf76a85a37f6bd7544e7e30398c174705a65c5bcfab6c7")
 
   # 10,001 lifetime facts: the fact section crosses the 10,000-row block.
   ids <- sprintf("L%05d", 1:10001)
@@ -246,14 +249,17 @@ test_that("rule 4 reproduces the conformance roots of real inputs holding every 
     price_basis = "split_adjusted", db_path = tempfile(fileext = ".duckdb"))
   on.exit(ledgr::ledgr_snapshot_close(many), add = TRUE)
   expect_identical(ledgr::ledgr_snapshot_info(many)$snapshot_hash,
-                   "f200a1a36adf53243fa0bf9ccbfa8555746d4ee8cd69092f9889b53fabb2a5e3")
+                   "41099f8e0287cff365ae8530966c6d60e620ee8c0d00ebe083b0838bbdb39217")
+  expect_identical(ledgr:::ledgr_snapshot_hash(ledgr:::get_connection(many), many$snapshot_id,
+                                              batch_rows = 10000L),
+                   "41099f8e0287cff365ae8530966c6d60e620ee8c0d00ebe083b0838bbdb39217")
 })
 
 test_that("fact content moves the root, while the order facts and rows arrive in does not", {
   snapshot <- all_family_snapshot()
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   root <- ledgr::ledgr_snapshot_info(snapshot)$snapshot_hash[[1L]]
-  expect_identical(ledgr::ledgr_snapshot_info(snapshot)$hash_rule_version, 4L)
+  expect_identical(ledgr::ledgr_snapshot_info(snapshot)$hash_rule_version, 5L)
 
   reversed <- all_family_snapshot(reversed = TRUE)
   on.exit(ledgr::ledgr_snapshot_close(reversed), add = TRUE)
@@ -312,8 +318,9 @@ test_that("a tampered fact table keeps the stored root but refuses the next run 
   for (table in names(tampers)) tamper(table)
 })
 
-test_that("a stored hash-rule marker other than 4 refuses at every content boundary", {
-  ids <- c(marker_missing = NA_integer_, marker_one = 1L, marker_three = 3L, marker_unknown = 99L)
+test_that("a stored hash-rule marker other than 5 refuses at every content boundary", {
+  ids <- c(marker_missing = NA_integer_, marker_one = 1L, marker_three = 3L,
+           marker_four = 4L, marker_unknown = 99L)
   marker_case <- function(id) {
     path <- tempfile(fileext = ".duckdb")
     snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = c(1, 1, 1))), db_path = path, snapshot_id = "marker")

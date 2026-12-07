@@ -16,6 +16,7 @@
 \alias{ledgr_internal_debug_mismatch}
 \alias{ledgr_invalid_lot_fill}
 \alias{ledgr_snapshot_hash_invalid_timestamp}
+\alias{ledgr_snapshot_hash_engine_incompatible}
 \alias{ledgr_snapshot_hash_rule_unsupported}
 \alias{ledgr_snapshot_hash_order_invalid}
 \alias{ledgr_store_rebuild_required}
@@ -463,8 +464,10 @@ fails closed because the ledger event stream and lot state must not diverge.
 \section{Snapshot hash classes}{
 
 \code{ledgr_snapshot_hash_invalid_timestamp} is raised when snapshot hashing sees
-a non-POSIXct \code{ts_utc} representation. Snapshot hashes fail closed on driver
-timestamp representation drift instead of silently re-keying sealed data.
+an infinite UTC timestamp or date, or a fractional timestamp second.
+\code{ledgr_snapshot_hash_engine_incompatible} means the installed DuckDB
+encoder differs from the byte pins for rule 5. No snapshot proof or
+new root is written and no fallback encoder is used.
 
 \code{ledgr_snapshot_hash_rule_unsupported} is raised when a snapshot does not
 carry the current content-hash rule.

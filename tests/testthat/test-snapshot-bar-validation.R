@@ -122,17 +122,18 @@ test_that("sub-second instants refuse at the adapter and in timestamp normalizat
                            error = identity), "normalize_subsecond")
 })
 
-test_that("hash timestamps must be POSIXct and encode as a presence byte and little-endian seconds", {
-  expect_recorded(tryCatch(ledgr:::ledgr_snapshot_hash_encode_time("2020-01-01T00:00:00Z"), error = identity),
-                  "hash_timestamp_string")
-  # 2020-01-01 is 1577836800 s and 2020-01-02 1577923200 s: each field is a
-  # presence byte, then the seconds as a four-byte little-endian integer and
-  # four zero bytes.
-  axis <- as.POSIXct(c("2020-01-01", "2020-01-02"), tz = "UTC")
-  expected <- c(as.raw(c(1, 1)),
-                writeBin(1577836800L, raw(), size = 4L, endian = "little"), raw(4L),
-                writeBin(1577923200L, raw(), size = 4L, endian = "little"), raw(4L))
-  expect_identical(ledgr:::ledgr_snapshot_hash_encode_time(axis), expected)
+test_that("hashing refuses wrong timestamp types and non-integral stored instants", {
+  snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = c(1, 2, 3))),
+                                          db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  con <- ledgr:::get_connection(snapshot)
+  DBI::dbExecute(con, "CREATE TABLE substitute AS SELECT * FROM snapshot_bars")
+  DBI::dbExecute(con, "DROP TABLE snapshot_bars")
+  DBI::dbExecute(con, "ALTER TABLE substitute RENAME TO snapshot_bars")
+  DBI::dbExecute(con, "UPDATE snapshot_bars SET ts_utc = ts_utc + INTERVAL 1 MICROSECOND")
+  expect_error(ledgr:::ledgr_snapshot_validate(snapshot), class = "ledgr_snapshot_hash_invalid_timestamp")
+  DBI::dbExecute(con, "ALTER TABLE snapshot_bars ALTER ts_utc TYPE VARCHAR")
+  expect_error(ledgr:::ledgr_snapshot_validate(snapshot), class = "ledgr_snapshot_hash_encoding_invalid")
 })
 
 test_that("integer-backed and double-backed POSIXct inputs store the same bars, sessions and root", {

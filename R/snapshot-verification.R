@@ -176,8 +176,14 @@ ledgr_snapshot_ensure_verified <- function(con,
       ledgr_snapshot_verified_contains(store_key, snapshot_id, root, rule)) {
     return(root)
   }
-  computed <- tryCatch(
-    ledgr_snapshot_hash(con, snapshot_id),
+  computed <- tryCatch({
+    # Split-mode callers have already attached and gated the source. Bind
+    # the hash to that catalogue rather than the run-store tables or TEMP.
+    catalog <- if (!is.null(store_key) && !is.null(snapshot_db_path) &&
+      !identical(store_key, ledgr_snapshot_connection_store_key(con))) "ledgr_snapshot_src"
+    if (is.null(catalog)) ledgr_snapshot_hash(con, snapshot_id) else
+      ledgr_snapshot_hash(con, snapshot_id, catalog = catalog)
+  },
     error = function(e) {
       ledgr_snapshot_verified_remove(store_key, snapshot_id)
       stop(e)

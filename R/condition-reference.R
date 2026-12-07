@@ -51,8 +51,10 @@
 #'
 #' @section Snapshot hash classes:
 #' `ledgr_snapshot_hash_invalid_timestamp` is raised when snapshot hashing sees
-#' a non-POSIXct `ts_utc` representation. Snapshot hashes fail closed on driver
-#' timestamp representation drift instead of silently re-keying sealed data.
+#' an infinite UTC timestamp or date, or a fractional timestamp second.
+#' `ledgr_snapshot_hash_engine_incompatible` means the installed DuckDB
+#' encoder differs from the byte pins for rule 5. No snapshot proof or
+#' new root is written and no fallback encoder is used.
 #'
 #' `ledgr_snapshot_hash_rule_unsupported` is raised when a snapshot does not
 #' carry the current content-hash rule.
@@ -558,6 +560,7 @@
 #' @aliases ledgr_invalid_internal_debug ledgr_internal_debug_mismatch
 #' @aliases ledgr_invalid_lot_fill
 #' @aliases ledgr_snapshot_hash_invalid_timestamp
+#' @aliases ledgr_snapshot_hash_engine_incompatible
 #' @aliases ledgr_snapshot_hash_rule_unsupported
 #' @aliases ledgr_snapshot_hash_order_invalid
 #' @aliases ledgr_store_rebuild_required ledgr_invalid_store
