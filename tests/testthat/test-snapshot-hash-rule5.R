@@ -117,3 +117,20 @@ test_that("rule 5 refuses malformed ordinary evidence and keeps unrelated DBI er
                  class = "duckdb_error")
   })
 })
+
+test_that("binary composite ranges do not lose rows when the first key changes", {
+  con <- disposable_connection()
+  expect_true(ledgr:::ledgr_create_schema(con))
+  id <- ledgr::ledgr_snapshot_create(con, "ranged")
+  DBI::dbAppendTable(con, "snapshot_instruments", cbind(snapshot_id = id, instrument_rows(c("B", "A", "a"))))
+  DBI::dbExecute(con, paste(
+    "INSERT INTO snapshot_bars SELECT 'ranged', CASE WHEN i % 4 = 0 THEN 'B' WHEN i % 4 = 1 THEN 'A' ELSE 'a' END,",
+    "TIMESTAMP '2000-01-01' + i * INTERVAL 1 MINUTE, 1, 1, 1, 1, i::DOUBLE",
+    "FROM range(23000) q(i) ORDER BY i DESC"
+  ))
+  ref <- r5_reference_root(con, id)
+  DBI::dbExecute(con, "SET default_order='DESC'")
+  DBI::dbExecute(con, "SET default_collation='NOCASE'")
+  expect_identical(ledgr:::ledgr_snapshot_hash(con, id, batch_rows = 10000L), ref)
+  expect_identical(ledgr:::ledgr_snapshot_hash(con, id, batch_rows = 20000L), ref)
+})

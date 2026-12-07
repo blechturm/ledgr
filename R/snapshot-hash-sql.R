@@ -254,6 +254,46 @@ ledgr_r5_batch_ranges <- function(con, from, id, keys, fields, order, n, batch_r
   plan
 }
 
+ledgr_r5_select_range <- function(from, id, keys, cast, text_cols, lo, hi) {
+  # Tuple range comparison is not portable to DuckDB 2.0.0. Disjoint
+  # scalar branches also let the optimiser reason about the component keys
+  # before numbering the rows. The tail has no upper endpoint.
+  compare <- function(j, op, value) {
+    sql <- paste(keys[[j]], op, cast[[j]])
+    params <- list(value)
+    if (!is.na(text_cols[[j]])) {
+      # The additional explicit binary VARCHAR predicate allows row-group
+      # pruning. The BLOB comparison remains the canonical predicate.
+      sql <- paste(text_cols[[j]], 'COLLATE "binary"', op, "?::VARCHAR AND", sql)
+      params <- rep(params, 2L)
+    }
+    list(sql = sql, params = params)
+  }
+  scan <- function(...) {
+    bound <- list(...)
+    list(sql = paste(from, "AND", paste(vapply(bound, `[[`, "", "sql"), collapse = " AND ")),
+         params = c(list(id), unlist(lapply(bound, `[[`, "params"), recursive = FALSE)))
+  }
+  if (length(keys) == 1L) {
+    lower <- compare(1L, ">=", lo[[1L]])
+    return(if (is.null(hi)) scan(lower) else scan(lower, compare(1L, "<", hi[[1L]])))
+  }
+  eq <- compare(1L, "=", lo[[1L]])
+  lower <- compare(2L, ">=", lo[[2L]])
+  between <- compare(1L, ">", lo[[1L]])
+  if (!is.null(hi) && identical(lo[[1L]], hi[[1L]])) {
+    return(scan(eq, lower, compare(2L, "<", hi[[2L]])))
+  }
+  first <- scan(eq, lower)
+  parts <- if (is.null(hi)) list(first, scan(between)) else list(
+    first,
+    scan(between, compare(1L, "<", hi[[1L]])),
+    scan(compare(1L, "=", hi[[1L]]), compare(2L, "<", hi[[2L]]))
+  )
+  list(sql = paste(vapply(parts, `[[`, "", "sql"), collapse = " UNION ALL "),
+       params = unlist(lapply(parts, `[[`, "params"), recursive = FALSE))
+}
+
 ledgr_r5_batched_section <- function(con, table, from, id, fields, keys, n, batch_rows) {
   expr <- ledgr_r5_key_expr(keys, fields)
   order <- paste(expr, "ASC NULLS LAST", collapse = ", ")
@@ -264,19 +304,18 @@ ledgr_r5_batched_section <- function(con, table, from, id, fields, keys, n, batc
     s = "system.main.encode(?::VARCHAR)", t = "system.main.make_timestamp(?::BIGINT)",
     d = "(DATE '1970-01-01' + ?::INTEGER)"
   ), "")
-  tuple <- function(x) if (length(x) == 1L) x else paste0("system.main.row(", paste(x, collapse = ", "), ")")
-  bound <- paste0(tuple(expr), c(" >= ", " < "), tuple(param))
+  text_cols <- ifelse(fields[keys] == "s", ledgr_r5_identifier(keys), NA_character_)
   blocks <- ceiling(n / ledgr_snapshot_hash_block_rows)
   digests <- character(blocks)
   row <- ledgr_r5_row(fields, bars = identical(table, "snapshot_bars"))
   for (i in seq_len(nrow(lo))) {
     offset <- as.numeric(plan$rn[[i]]) - 1
     last <- i == nrow(lo)
-    range <- paste(bound[seq_len(if (last) 1L else 2L)], collapse = " AND ")
-    params <- unname(c(list(id), as.list(lo[i, , drop = FALSE]),
-                       if (!last) as.list(lo[i + 1L, , drop = FALSE])))
-    batch <- ledgr_r5_query(con, ledgr_r5_block_sql(table, row, order, paste(from, "AND", range), offset),
-                            params)
+    range <- ledgr_r5_select_range(paste("SELECT", paste(ledgr_r5_identifier(names(fields)), collapse = ", "),
+                                         "FROM", from), id, expr, param, text_cols, as.list(lo[i, , drop = FALSE]),
+                                   if (!last) as.list(lo[i + 1L, , drop = FALSE]))
+    batch <- ledgr_r5_query(con, ledgr_r5_block_sql(table, row, order, paste0("(", range$sql, ") AS batch"), offset),
+                            unname(range$params))
     at <- as.numeric(batch$block_no) + 1
     want <- seq.int(offset / ledgr_snapshot_hash_block_rows + 1,
                     min(blocks, (offset + batch_rows) / ledgr_snapshot_hash_block_rows))
