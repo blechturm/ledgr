@@ -1,0 +1,12 @@
+cell,workload,clock,args,pairs
+tiny_bars,cut33_snapshot,cold,fixture=tiny_bars;threads=default,12
+tiny_facts,cut33_snapshot,cold,fixture=tiny_facts;threads=default,12
+sharadar_default,cut33_snapshot,cold,fixture=sharadar;threads=default,12
+sharadar_one,cut33_snapshot,cold,fixture=sharadar;threads=1,12
+sharadar_four,cut33_snapshot,cold,fixture=sharadar;threads=4,12
+dense_default,cut33_snapshot,cold,fixture=dense;threads=default,12
+large_facts,cut33_snapshot,cold,fixture=large_facts;threads=default,12
+warm_dense_run,cut33_snapshot,run,fixture=dense;threads=default;cycle=run,12
+warm_dense_sweep,cut33_snapshot,sweep,fixture=dense;threads=default;cycle=sweep,12
+warm_sharadar_run,cut33_snapshot,run,fixture=sharadar;threads=default;cycle=run,12
+warm_sharadar_sweep,cut33_snapshot,sweep,fixture=sharadar;threads=default;cycle=sweep,12

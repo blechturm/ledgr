@@ -185,11 +185,10 @@ The benchmark harnesses guard against stale source where possible. They are
 still local records: hardware, operating system, loaded package versions,
 Python peer environments, and thermal state can change the timing rows.
 
-## Timing Gates On The Maintainer Host
+## Product Timing On The Maintainer Host
 
-The fast-profile gate (`tools/run-test-profile.R`, `tools/check-test-gate.R`)
-compares a wall clock with an absolute bound, so the host conditions are part
-of the measurement. The maintainer host is an i9-12900K with performance cores
+The plain test suite is a correctness check, not a timing gate. Product
+timing remains local. The maintainer host is an i9-12900K with performance cores
 (logical processors 0-15) and efficiency cores (16-23). A single-threaded R
 loop runs in about 2.15 seconds on a performance core and 5.2 seconds on an
 efficiency core, and the Balanced power plan lets Windows schedule R on the
@@ -208,10 +207,8 @@ Time a gate under these conditions:
 - base and candidate runs alternating, one each in turn, when the record
   compares two trees, so drift over the session reaches both.
 
-`run-test-profile.R` writes `power_plan` and `process_affinity` into each run
-summary, so a gate record shows the conditions it was measured under. A record
-whose summaries name another plan or an unpinned mask is not gate evidence on
-this host.
+The shared timing harness records the power plan and affinity from the measured
+process. A record with the wrong plan or an unpinned mask is not gate evidence.
 
 Three further habits, each learned from a lost run:
 
@@ -247,7 +244,7 @@ Three further habits, each learned from a lost run:
 A before/after regression gate asks whether a candidate tree is slower than a
 base tree by more than a stated bound. This section governs those paired
 gates only. It does not change the five-process descriptive baseline, the
-peer-comparison policies or the fast-profile gate above; they keep their own
+peer-comparison policies; they keep their own
 rules.
 
 Every such gate uses the shared harness in `dev/bench/timing/` (runner,
@@ -313,6 +310,8 @@ The rules:
   every timed section should last about 3 s or more. A protocol lengthens a
   short cell by repeating its timed path a frozen number of times inside one
   timed section, with distinct run identifiers per repetition.
+  A cold first-use gate instead uses one call per fresh process and an A/A
+  screen; repetition within the process would measure a different lifecycle.
 - **Inputs.** The runner records the commit it runs from. Before the first
   slot it copies the six harness files and the four protocol files into the
   attempt and checks the copies against that commit. Every slot executes
@@ -349,8 +348,11 @@ The rules:
   noise observation. Run on the normal desktop, it calibrates the noise a
   later gate on that desktop can expect. In gate mode an A/A record always
   fails.
-- **Memory.** The harness has no memory sampler. Peak-memory gates wait for
-  the peer suite's sampler to land on the release branch.
+- **Memory.** The harness has no built-in memory sampler. A protocol with a
+  binding memory gate names its companion OS sampler, process scope and
+  measurement point. Use the same sampler and lifecycle in both arms. Cut 33
+  uses Windows peak working set in the measured process before disconnect,
+  not periodic samples or a process-tree estimate.
 
 A raw row records the slot, pair, cell, arm, clock, seconds, outcome and work,
 plus the evidence the checker re-reads: launch time, PID, creation time,
