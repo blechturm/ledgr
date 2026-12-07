@@ -12455,8 +12455,24 @@ tickets:
         [Independent implementation review](code_review_3328.md):
         PASS_AFTER_PATCHES on 93c82563. The correction qualifies built-in
         operators, extends independent pins and refusal witnesses, and
-        supplies the worker and growth checks. Focused confirmation and
-        installed adoption remain separate from this source verdict.
+        supplies the worker and growth checks. Clean-context focused
+        confirmation: PASS at f5930476 for the source corrections. Installed
+        adoption remains open; the date-major growth gate resolves F6.
+      - >-
+        Windows worker witness at the corrected product code: one parent
+        full hash at each requested setting (one and four threads), matching
+        two-worker outcomes, no worker store open or inherited proof, and
+        unchanged DuckDB, OMP and BLAS settings in the workers. The scratch
+        branch at 93c82563 detected removal of explicit ASC, bytewise BLOB
+        comparison and fallback key validation, and an injected SET threads.
+      - >-
+        Seven-shape source walk: fixed projections use typed setwise SQL, not
+        row frames, R scalar parsing, new JSON conversion or pairwise key
+        validators. Ordinary rows stay in DuckDB; R receives batch summaries
+        into a pre-sized digest vector, with no environment-held vector writes.
+        The retained instrument and quarantine paths keep their existing
+        framing. Batching may rescan date-major row groups; the measured
+        endpoint exponent, not this source walk, is the admission witness.
   - id: "LDG-3329"
     title: "Remove duplicate reads in the shared snapshot-metadata helper"
     workstream: 61
