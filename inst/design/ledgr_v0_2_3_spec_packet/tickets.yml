@@ -6026,6 +6026,11 @@ cuts:
       installed Sharadar must win beyond measured noise with no higher
       peak RSS. Any one-thread loss against installed rule 4 returns to
       the maintainer; no implicit exception, minimum or second codec.
+      After 0b5b0f76 the maintainer accepted the tiny-bars cold-start
+      miss for the exact measured 41e0dccf product: 14.534 ms paired
+      median slowdown against the 10 ms limit, with valid 2.663 ms A/A
+      noise. The result remains a miss, the limit is unchanged, and the
+      exception neither admits LDG-3328 nor waives remaining gates.
       LDG-3329 changes only internal metadata calls.
     sequencing: >-
       Cut 32 is integrated. One workstream (61), serial tickets:
@@ -12509,7 +12514,9 @@ tickets:
         Sharadar passes (6.200 s saving, 1393.68 to 1301.46 MiB); at one
         thread it saves 4.254 s. Tiny facts passes. Tiny bars is the sole
         timing miss (14.534 ms slowdown against 10 ms, with 2.663 ms A/A
-        noise). No exception or admission is recorded; LDG-3329 is not started.
+        noise). Maintainer accepted this measured miss for 41e0dccf only;
+        the gate itself did not pass. No admission is recorded; LDG-3329
+        is not started.
   - id: "LDG-3329"
     title: "Remove duplicate reads in the shared snapshot-metadata helper"
     workstream: 61

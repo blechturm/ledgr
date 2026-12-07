@@ -131,5 +131,11 @@ one-thread arms used one each. The two tiny calibrations were both below
 Raw windows are retained locally under `.scratch/ws14-cut33/f5930476-cold`
 as `aa/attempt-2` and `compare/attempt-2`, with matching `-2-observations`
 directories. The four-thread, dense report-only, and warm cells were not
-retimed in this bounded pass. No waiver, admission, or start of LDG-3329
-is implied. Full package checks and end-to-end economic parity remain open.
+retimed in this bounded pass.
+
+After `0b5b0f76`, the maintainer accepted the measured tiny-bars miss for
+the exact `41e0dccf` product. The user-visible cost is about 14.5 ms on one
+tiny cold open, 4.5 ms beyond the gate. The 10 ms threshold remains in
+force and the CSV still records the miss. This exception is not admission
+and does not waive package checks or end-to-end economic parity.
+LDG-3329 has not started.
