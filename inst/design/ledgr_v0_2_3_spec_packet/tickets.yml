@@ -12494,6 +12494,22 @@ tickets:
         debug comparison is identical (11 workloads, 49 outputs), and
         source build succeeds. Ordinary full suite, R CMD check, hosted CI
         and economic parity remain open for the admission candidate.
+      - >-
+        [Maintainer-authorized bounded pass](../../../dev/bench/v0_2_3_cut33_snapshot/evidence/README.md#maintainer-authorized-bounded-pass),
+        product 8217e462 and test-only 41e0dccf: prefix-count boundary
+        planning and tiny hash setup changed with no rule-byte, cap or
+        thread policy change. Focused Claude finding corrected and
+        confirmation PASS. Windows/Ubuntu floor/current pins, the two
+        composite fact roots and debug comparison pass. All 66 one-thread
+        growth slots complete; all exponents pass and none of the revised
+        synthetic one-thread wall medians is slower than rule 4.
+      - >-
+        [Installed cold attempt 2](../../../dev/bench/v0_2_3_cut33_snapshot/evidence/cold-attempt-2.csv),
+        71d2684c versus 41e0dccf: 96/96 slots in each valid window. Default
+        Sharadar passes (6.200 s saving, 1393.68 to 1301.46 MiB); at one
+        thread it saves 4.254 s. Tiny facts passes. Tiny bars is the sole
+        timing miss (14.534 ms slowdown against 10 ms, with 2.663 ms A/A
+        noise). No exception or admission is recorded; LDG-3329 is not started.
   - id: "LDG-3329"
     title: "Remove duplicate reads in the shared snapshot-metadata helper"
     workstream: 61

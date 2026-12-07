@@ -61,3 +61,75 @@ resolves the scaling condition from the focused source review.
 The ordinary full suite and R CMD check on the final admission candidate,
 hosted CI and the fixture and private end-to-end economic comparison are
 not claimed by this record. The current candidate is not admitted.
+
+## Maintainer-authorized bounded pass
+
+The maintainer requested one correction and an affected-gate rerun after
+`a720dfdf`; the first miss is not waived. Tiny fresh-open traces on the
+registered host settings put about 30 to 32 ms in the initial rule-5
+hash versus 11 to 12 ms for rule 4. The connection opener cost about 53
+ms in both arms. Rule 5 spent around 4 ms constructing qualified names,
+8 to 9 ms on catalogue checks, 4 ms counting, and 7 ms executing its
+ordinary sections on tiny bars. These are inclusive, exploratory stage
+clocks, not binding timing slots.
+
+The default-thread memory peak rose during the key-only window sort of
+the full bar axis. Probes of 300k and 200k physical caps and moving bars
+before facts did not fix the high-water peak. `8217e462` leaves the cap
+at 400k and finds boundary groups with prefix counts, then sorts the
+second keys only in those groups. It quotes the catalogue once, returns
+empty section digests with counts, and uses the same ordered binary
+list without a row-number window for one logical block. No code change
+to the rule marker, hash bytes, engine checks, key/type validation,
+thread policy or proof lifetime. The scalar catalogue metadata variant
+did not help and was not kept.
+
+[Focused review](../../../../inst/design/ledgr_v0_2_3_spec_packet/code_review_3328_bounded.md):
+Claude found no product defect and found one test coverage gap. `41e0dccf`
+restores warm hostile-operator coverage through the single-key and
+composite batch paths. A clean-context confirmation returned PASS. The
+installed `8217e462` product passed the focused Windows current checks,
+Windows floor pins and both Ubuntu pins. Debug off/on is identical on
+11 workloads and 49 outputs. The amended hostile-operator file also
+passed on the installed Windows candidate. A scratch witness matched
+the independent R root on 21,000 DATE- and text-keyed fact rows per
+table at both 10,000- and 20,000-row cap settings.
+
+[One-thread growth rerun](growth-attempt-2.csv): all 66 fresh slots
+completed on rule 4 (`71d2684c`) and revised rule 5 (`8217e462`). The rule-5
+endpoint exponents are 0.8648 for instrument-major bars, 0.9374 for
+date-major bars and 0.7007 for ordinary facts; all pass the 1.10 limit.
+Rule-4 exponents are 0.9459, 0.9551 and 0.9705. End-of-operation spill
+samples are all zero, not a proof of no earlier spill.
+
+No revised one-thread wall median is slower in these synthetic series.
+At 5M date-major bars, rule 4 takes 5.1988 s / 841.5 MiB and revised rule 5
+takes 4.1400 s / 387.9 MiB. The revised boundary-plan median is 0.0498 s
+(prior rule-5 attempt: 1.1452 s). The smaller bar fixtures can still use
+more peak memory than rule 4; the size-specific figures are in the CSV.
+Raw data is retained locally in `.scratch/ws14-cut33/8217e462-growth`.
+
+[Installed cold attempt 2](cold-attempt-2.csv), Windows R 4.6.1 and DuckDB
+2.0.1, compared exact releases `71d2684c` and `41e0dccf` using the same
+separately sealed inputs. The registered disposition reference is
+`maintainer-bounded-pass-after-a720dfdf`. The shared checker validated
+both windows: 96/96 slots each, twelve alternating fresh-process pairs
+per cell. Both default arms used 16 DuckDB threads, and the explicit
+one-thread arms used one each. The two tiny calibrations were both below
+5 ms; thresholds and the host mechanism are unchanged.
+
+- Default Sharadar passes: 6.200 s paired median saving against 39.859 ms
+  A/A noise, with median peak down from 1393.68 to 1301.46 MiB.
+- One-thread Sharadar has no loss: 4.254 s paired median saving against
+  26.850 ms A/A noise; median peak falls from 1379.92 to 1119.23 MiB.
+- Tiny facts passes: 3.467 ms faster, with A/A noise of 2.321 ms.
+- Tiny bars is the sole timing miss: 14.534 ms paired median slowdown
+  exceeds the 10 ms limit, with a valid 2.663 ms A/A calibration. The
+  first attempt was inconclusive for that cell; its descriptive paired
+  slowdown was 20.157 ms. Attempt 2 is a measured miss, not a noise miss.
+
+Raw windows are retained locally under `.scratch/ws14-cut33/f5930476-cold`
+as `aa/attempt-2` and `compare/attempt-2`, with matching `-2-observations`
+directories. The four-thread, dense report-only, and warm cells were not
+retimed in this bounded pass. No waiver, admission, or start of LDG-3329
+is implied. Full package checks and end-to-end economic parity remain open.
