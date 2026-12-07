@@ -12473,6 +12473,27 @@ tickets:
         The retained instrument and quarantine paths keep their existing
         framing. Batching may rescan date-major row groups; the measured
         endpoint exponent, not this source walk, is the admission witness.
+      - >-
+        [Installed cold attempt 1](../../../dev/bench/v0_2_3_cut33_snapshot/evidence/README.md),
+        71d2684c versus f5930476: 144/144 slots in each valid A/A and A/B
+        record. Sharadar at one thread is 3.288 s faster. Default Sharadar saves
+        6.074 s but misses peak memory (1394.57 to 1471.47 MiB). Tiny bars
+        misses calibration (14.403 ms noise); tiny facts passes. Neither
+        miss is waived and LDG-3329 has not started.
+      - >-
+        [One-thread growth companion](../../../dev/bench/v0_2_3_cut33_snapshot/evidence/growth-attempt-1.csv):
+        66/66 fresh opens; candidate exponents 0.8950 instrument-major,
+        0.9725 date-major and 0.6978 ordinary facts pass the 1.10 limit.
+        At 5M date-major bars the candidate median is 68.7 ms slower even
+        with lower peak memory; it is also 2.5 and 5.3 ms slower at 1M
+        and 2M, respectively. These are descriptive one-thread losses
+        without per-size calibration, not a Sharadar loss.
+      - >-
+        [Installed correctness evidence](../../../dev/bench/v0_2_3_cut33_snapshot/evidence/README.md#correctness-checks-on-the-measured-candidate):
+        Windows and Ubuntu floor/current pins pass at f5930476; Windows
+        debug comparison is identical (11 workloads, 49 outputs), and
+        source build succeeds. Ordinary full suite, R CMD check, hosted CI
+        and economic parity remain open for the admission candidate.
   - id: "LDG-3329"
     title: "Remove duplicate reads in the shared snapshot-metadata helper"
     workstream: 61
