@@ -1,9 +1,13 @@
 # Synthesis: Snapshot Verification Policy For v0.2.2
 
 Role: record; amended RFC-cycle synthesis and durable decision record.
-Status: amended 2026-10-13
+Status: amended 2026-10-13 and 2026-12-07
 Authority: accepted synthesis as amended; binds only its stated scope.
 Amendments: 2026-10-13 [pre-CRAN legacy removal](rfc_pre_cran_legacy_removal_v0_2_2_synthesis.md) replaced the temporary legacy-readability boundary.
+2026-12-07 [snapshot hash rule 5](rfc_snapshot_hash_rule_5_v0_2_3_amendment.md),
+accepted by the maintainer after focused confirmation and P1-P4, supersedes
+only the placements, bytes and gates named in its Section 5. Pending Cut 33;
+this notice does not change shipped rule 4 or the accepted proof boundary.
 
 **Status:** Accepted by the maintainer on 2026-10-12 after Codex's Type 1
 final review returned PASS_AFTER_PATCHES and all three patches were applied.
@@ -22,6 +26,9 @@ verification policy; ledgr's roadmap has no verification v1 milestone.
 Post-v1 work lives in the obligations of Section 9 at their own windows.
 
 ## 1. Decision
+
+> 2026-12-07: D1, D8 and D9 are superseded in part for snapshot hash rule 5
+> only; see the [supersession map](rfc_snapshot_hash_rule_5_v0_2_3_amendment.md#5-alternatives-and-routing).
 
 - **D1. Rule 3 is bound as the exact bytes of seed v2 Section 5** (5.1 to
   5.4, revision of 2026-10-12): R-owned, column-major 10,000-row blocks,
@@ -95,6 +102,9 @@ the spike's encoder-only gate (Section 6).
 ## 3. Bound Architecture
 
 ### 3.1 Rule 3
+
+> 2026-12-07: this byte and placement rule is historical for rule 5; its
+> pending replacement is [Sections 2-3](rfc_snapshot_hash_rule_5_v0_2_3_amendment.md#2-proposed-bytes-and-execution).
 
 Seed v2 Section 5 is the normative byte definition and is copied into the
 Snapshot Contract at ticket cut without reinterpretation. Four properties
@@ -191,6 +201,10 @@ its end-to-end clocks show a pause that needs explaining.
 
 ## 4. Rejected, One Line Each
 
+> 2026-12-07: typed text stays rejected. The focused rule-5 amendment
+> accepts bounded binary DuckDB with an independent R oracle and an
+> installed one-thread comparison; it does not waive the cost concern.
+
 - DuckDB-computed typed text: no R oracle, 7.1 s against 2.6 s at 5.5M rows
   on one thread, and the migration the parked placement RFC gates.
 - Locator-scoped lease: the guard never receives the locator, adapters build
@@ -236,6 +250,10 @@ Applied at ticket cut, not before implementation:
   CI platforms.
 
 ## 6. Implementation Sequence And Detecting Gates
+
+> 2026-12-07: for rule 5, [its gates](rfc_snapshot_hash_rule_5_v0_2_3_amendment.md#4-detecting-evidence-before-adoption)
+> replace the cost and memory requirements in gates 3-4. The other
+> proof, failure-sensitivity and end-to-end gates remain.
 
 **Ticket 1, rule 3.** Replace the encoder in `ledgr_snapshot_hash()`
 (`R/snapshots-hash.R`), bind the marker, refuse legacy rules, fix every
@@ -315,6 +333,10 @@ Detecting gates, retained by the cut:
   the first bar read; either satisfies gate 6.
 
 ## 9. Future Obligations Recorded
+
+> 2026-12-07: the focused rule-5 amendment owns only this encoder's SQL
+> placement and fact-path measurement. The general placement question
+> and unrelated obligations below stay outside Cut 33.
 
 - **WS5-B feature-artifact policy:** after WS3 and WS4 bind history and
   recursive-indicator semantics; reuse keys per macro plan WS5.

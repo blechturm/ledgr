@@ -1026,6 +1026,15 @@ Accepted change pending:
 <a id="contract-snapshot-identity-and-verification"></a>
 ### Identity And Verification
 
+> **Accepted change pending (Cut 33 / LDG-3328):** the [snapshot hash rule-5
+> amendment](rfc/rfc_snapshot_hash_rule_5_v0_2_3_amendment.md) Sections 2-4
+> bind the next encoder, current-format rule/marker and engine compatibility
+> refusal, with exact stored bar and ordinary fact doubles. Keep admission,
+> instruments and counted-quarantine semantics, full coverage, read classes
+> and proof reuse as bound there. The clauses below describe shipped rule 4;
+> LDG-3328 updates these clauses and the linked format and verification rules
+> only as the accepted change lands. No parallel legacy encoder remains.
+
 - Backtests run against sealed snapshots.
 - Snapshot hash rule 4 is the sole executable content-identity rule. It retains
   the rule-3 bytes defined by

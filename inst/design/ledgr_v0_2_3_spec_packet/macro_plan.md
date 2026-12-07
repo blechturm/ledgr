@@ -98,6 +98,11 @@ doing. This supersedes the one-pass limit in revision 5.
 Revision 23 records the maintainer's 2026-12-06 narrow WS58 exception for
 the named Cut 31 defects and their detecting tests. The subtraction rules
 remain unchanged for WS57.
+Revision 24 puts snapshot hashing and narrower internal metadata reads
+first, then fresh profiles before cutting bounded history preparation or
+sweep reuse. Revision 25 advanced the binary DuckDB candidate for review;
+revision 26 records its acceptance and routes the first pass to Cut 33.
+
 
 Cut 30 (plain test suite) and Cut 31 (product cleanup) are closed. See
 [tickets.yml](tickets.yml) for Cut 32 (governance), the Cut 31 evidence and
@@ -890,6 +895,10 @@ clauses. The current platform and minimal-dependency checks remain in force.
 - Process targets (certification critical path, release-day human time) are
   bound after the first rehearsal measures them.
 - WS13 implementation replaces the playbook's release order.
+- The release-certification owner carries the
+  [rule-5 engine-dependency reassessment](../rfc/rfc_snapshot_hash_rule_5_v0_2_3_amendment.md#5-alternatives-and-routing)
+  to the first CRAN release. If this release is not that release, retain the
+  obligation for its successor; installed rule-5 pins do not discharge it.
 
 ### WS16. Lean fold core (accepted synthesis)
 
@@ -1757,20 +1766,73 @@ WS14 preparation owns reconciling the superseded fast-profile test-gate
 instructions in the [benchmark manual](../manual/benchmark_methodology.qmd)
 before using it. Existing product timing protocols are separate and unchanged.
 
-If the record misses a fixed target, the first bounded pass takes the
-straightforward wins on the largest measured costs. Start with redundant
-validation after a trusted carrier boundary, repeated preparation of pulse
-invariants, avoidable allocation or copies, and unnecessary publication work
-where the profile supports them. If the targets are met, WS14 closes with
-measurement and disposition only.
+**First bounded pass (maintainer, 2026-12-06; reconciled 2026-12-07).**
+[Cut 33](tickets.yml), accepted 2026-12-07, owns these two items in order.
+Rule 4 remains shipped until the implementation clears its gates.
+
+1. LDG-3328 implements the [accepted snapshot hash rule-5 amendment](../rfc/rfc_snapshot_hash_rule_5_v0_2_3_amendment.md).
+   DuckDB hashes bounded binary bar and ordinary fact blocks; R keeps the
+   instrument and counted quarantine sections and the proof. Never set
+   DuckDB threads for this work; use the instance reached by the existing
+   opener or caller connection, including the run-store instance in split
+   mode. The runtime compatibility check fails closed. Keep full-snapshot
+   proof, refusals and reuse. The installed default-thread Sharadar gate
+   compares to installed rule 4; any measured one-thread loss against that
+   baseline returns to the maintainer. The one-buffer and R hybrid paths
+   remain spike evidence, not implementations.
+2. LDG-3329 removes redundant internal snapshot metadata work. Read only the fields
+   the caller uses and pass checked values to the next internal step in the
+   same operation. In particular, feature preparation currently calls
+   `ledgr_snapshot_info()` twice even though it only needs the sealed status,
+   hash and dates. Keep public summary counts, independent entry guards and
+   refusal behavior. Measure the warm effect separately from the hash change.
 
 After the first pass, remeasure and reprofile both families on the resulting
-build with the same workloads, output checks and noise protocol. A second
-bounded pass is optional: bring the maintainer a named remaining bottleneck
-with a reproducible, material wall-time or peak-memory cost on at least one
+build with the same workloads, output checks and noise protocol. Do not cut
+bounded history preparation or sweep reuse before that record. For history,
+preserve causal and pre-score values and the full-history path where no
+bound can be proved. For sweeps, distinguish invariant setup (for example
+corporate-action clock mapping) from candidate-local holdings, entitlement
+quantities and settlement state. A second bounded pass is optional: bring
+the maintainer a named remaining bottleneck with a reproducible, material
+wall-time or peak-memory cost on at least one
 release workload, a credible fix, and a stopping criterion. Check the other
 family for regressions. If the remaining opportunity is within noise or not
 worth the change, record the disposition and move to release rehearsal.
+
+**DuckDB follow-ups for the reprofile (2026-12-07; not ticketed).** Keep
+the first pass above unchanged. Use separate Sharadar and dense records;
+do not infer a warm or dense improvement from the full-window Sharadar probe.
+
+- **Durable publication first if it still dominates.** The long Sharadar
+  profile attributed about 6.45 s to append/commit, which is not a measured
+  saving. The writer already batches appends. Time each table's append,
+  diagnostic validation and summary, and commit/checkpoint separately before
+  choosing a change. Preserve transaction boundaries, fail-closed checks,
+  result ordering and exact durable outputs.
+- **Seal metadata only.** Replace the full fact-table fetch for the family
+  and counted-quarantine counts with two SQL scalars. A three-pair Sharadar
+  probe measured 884 ms versus 4.7 ms for this step, with equal counts.
+  Preserve metadata defaults, the derived off-session exclusion and all
+  admission/refusal behavior. Measure the effect on seal or rebuild wall
+  and peak memory; it is not a run or sweep saving. Test counted and
+  excluded quarantine separately: both probe arms had zero counted rows.
+- **Bar hydration ordering.** Evaluate dropping the SQL sort where
+  `ledgr_hydrate()` writes by mapped instrument and session index. Removing
+  only that sort measured 2.52 s versus 2.32 s in the same three-pair probe;
+  all six hydration matrices were exact. Recheck dense and bounded windows,
+  and prove insertion-order independence and unchanged duplicate handling
+  before cutting. Do not remove sorting from other readers by analogy.
+- **Lower priority: snapshot ingest.** Benchmark the existing registered
+  frame -> temporary Parquet -> DuckDB path against direct typed ingest only
+  if rebuild profiling makes it material. Keep identical sealed roots and
+  refusals; no staging rewrite without a measured wall or peak-memory win.
+
+Probe inputs: installed `71d2684c`, DuckDB 2.0.1 (16 observed threads),
+5,481,906 Sharadar bars, read-only on the verified store. Aggregate clocks
+and hashes are in ledgr-research `.scratch/ws14-rule5-route/scan.csv`;
+the publication attribution is in
+`.scratch/ws14-profile-71d2684c/sharadar/sharadar_long_stages.csv`.
 
 Either pass may introduce a compiled kernel only when the profile shows
 ordinary R representation and allocation work is no longer the dominant
@@ -2081,6 +2143,24 @@ defined there.
   tests, rather than broadening subtraction or making a separate cut. The
   unchanged-test and unchanged-behavior rules still bind WS57. This change
   does not accept Cut 31 or authorize implementation.
+- **WS14 first-pass order, 2026-12-06 (revision 24):** The maintainer put
+  the hybrid hash candidate and redundant metadata reads first. Reprofile
+  Sharadar and dense separately before cutting bounded history preparation
+  or sweep reuse. This routes work only; it does not bind a new hash rule,
+  accept a cut or authorize implementation.
+- **WS14 binary hash candidate, 2026-12-07 (revision 25):** Advance binary
+  DuckDB for review after the default-thread Sharadar comparison. Keep
+  DuckDB's default for an owned fresh instance absent an explicit budget;
+  honor borrowed settings and leave sweep workers alone. This updates the
+  candidate, not the work order or the proof boundary. Rule 4 still ships;
+  this does not accept a rule, cut a ticket or authorize implementation.
+- **WS14 accepted snapshot hash rule-5 design, 2026-12-07 (revision 26):**
+  The maintainer accepted the focused amendment after confirmation and
+  the four patches. Cut 33 replaces the one-buffer draft with LDG-3328 and
+  adds metadata ticket LDG-3329, serial, before the separate reprofiles.
+  No thread override or rule-4 fallback. Rule 4 remains shipped. The cut
+  was accepted separately on 2026-12-07 after the cut review and F1-F8.
+
 
 A, B and the scope answers were accepted with this plan on 2026-10-28. The
 typed-accounting and typed-fold-carrier amendments were accepted on

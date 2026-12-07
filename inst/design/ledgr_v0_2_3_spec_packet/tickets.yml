@@ -5972,6 +5972,96 @@ cuts:
       fixtures and CI remain unchanged. After integration, WS14 measures
       the cleaned baseline. The certification conflict stays routed to a
       maintainer amendment before WS13 is cut.
+  - id: 33
+    name: "WS14 first pass: snapshot hash rule 5 and redundant metadata reads"
+    cut: "2026-12-07"
+    status: "open"
+    accepted: >-
+      2026-12-07 by the maintainer after the independent Type 1 cut review
+      and exact F1-F8 patches. Commit the cut, implement LDG-3328 and obtain
+      a clean-context Claude CLI Type 1 code review. Report any one-thread
+      loss against installed rule 4 before LDG-3329; the maintainer admits
+      the exact intermediate under this cut's sequencing.
+    opening: >-
+      Reconciled by Codex at release/v0.2.3 71d2684c. The maintainer
+      accepted the rule-5 amendment on 2026-12-07 after focused confirmation
+      PASS_AFTER_PATCHES and application of P1-P4, then accepted this cut
+      separately. The unaccepted one-buffer draft is replaced in place;
+      its results remain comparative evidence.
+    authority: >-
+      macro_plan.md#ws14-performance-convergence-checkpoint and revision
+      26; ../rfc/rfc_snapshot_hash_rule_5_v0_2_3_amendment.md Sections 1-5;
+      ../contracts.md#contract-snapshot-identity-and-verification,
+      #contract-snapshot-off-session-bars, #contract-snapshot-bar-validation,
+      #contract-persistence-current-format and
+      #contract-verification-terminal-and-snapshot-gates. The parent
+      verification synthesis's unsuperseded proof and end-to-end gates,
+      current optimization manual and plain-suite policy remain binding.
+    measured_inputs: >-
+      Installed baseline 71d2684c, Windows R 4.6.1 and DuckDB 2.0.1.
+      Sharadar schema-127 control: same 5,481,906 bars, native root
+      e8cbb805...6430a1. The default-thread prototype comparison was binary
+      SQL 3.70 s / 1,137 MiB vs native-packer R 6.85 s / 1,359 MiB; at one
+      thread 12.24 s vs 7.41 s, not an installed rule-4 comparison.
+      Windows/Ubuntu on the same x86-64 host agreed on 590 SQL block
+      digests and the prototype root across batches of 200k and 400k;
+      independent R matched 17.3 MB of sampled bytes from four of eight
+      SQL-hashed tables. See amendment Section 1 for versions, limits and
+      aggregate records. Separate ledgr-research scratch notes:
+      .scratch/ws14-verification-71d2684c/summary.csv records 10.16 s for
+      the plain installed rule-4 cold open at default threads;
+      .scratch/ws14-combined-r4-spike/README.md and summary.csv record
+      10.59 s native vs 6.94 s copy-free with exact rule-4 bytes.
+      Neither is a matched installed rule-5 adoption result. The metadata
+      input is a source trace of two full snapshot-info calls in feature
+      preparation; the warm saving is not yet measured.
+    decisions: >-
+      Use the one canonical rule-5 byte format: bounded binary SQL for
+      bars and ordinary facts, R for instrument rounding, counted
+      quarantine, the root and proof. Pin the engine byte check and never
+      override DuckDB threads, including when attached in split mode.
+      Preserve full-snapshot verification and all read classes. Rule 5
+      identifies exact stored bar and ordinary fact doubles; do not change
+      admission, stored execution inputs or economics. Default-thread
+      installed Sharadar must win beyond measured noise with no higher
+      peak RSS. Any one-thread loss against installed rule 4 returns to
+      the maintainer; no implicit exception, minimum or second codec.
+      LDG-3329 changes only internal metadata calls.
+    sequencing: >-
+      Cut 32 is integrated. One workstream (61), serial tickets:
+      LDG-3328 first. The maintainer admits the rule-5 intermediate by
+      recording its exact commit after every LDG-3328 binding gate passes,
+      or after an explicit disposition of a reported one-thread loss;
+      LDG-3329 starts from that commit. No downstream work while LDG-3328
+      awaits a gate disposition. A missed, tied or inconclusive binding
+      gate leaves rule 4 shipped on release/v0.2.3: the candidate is not
+      merged and the result returns to the maintainer. If the close review
+      changes rule-5 product code, rerun LDG-3329's paired comparison and
+      the final reprofile on the corrected build. After independent cut
+      review and maintainer acceptance,
+      reconcile the benchmark manual's retired test-profile instructions
+      inside LDG-3328 before freezing any binding protocol. One independent
+      Type 1 close review follows both tickets and the final separate
+      Sharadar/dense reprofile. No second-pass ticket here.
+    identity_and_release_impact: >-
+      LDG-3328 changes snapshot root/rule, the store version 127 to 128
+      and format fingerprint. Identity algorithms outside snapshot hashing
+      do not change; record consequent snapshot-derived run, configuration,
+      feature/reuse and session identity differences where they consume the
+      changed root. Same-source economics and stored execution data are exact.
+      Build separate validation stores now; production lake rebuild is owned
+      by the existing final format freeze/rebuild route, not this cut.
+      User-facing: NEWS, package/help and contract notes on rebuild refusal
+      and scope; no new API or dependency. LDG-3329 adds no identity change.
+    out_of_scope: >-
+      Compatibility code, fallback encoders, digest sidecars, part-wise
+      verification, general DuckDB placement, worker tuning, skipping
+      proof, bounded history, sweep reuse, P1, publication, seal count
+      replacement, hydration sort removal, direct ingest and peer
+      publication. Publish no speed claim from prototypes; hand affected
+      peer cells to WS3 and route measured residuals to the macro plan.
+    workstreams: [61]
+    cut_review: "Independent clean-context Claude CLI, Type 1: PASS_AFTER_PATCHES in [cut_review_33.md](cut_review_33.md); F1-F8 applied as directed, no further confirmation required. Accepted 2026-12-07."
 review_gate:
   status: "retired"
   authority: "inst/design/rfc/rfc_governance_lifecycle_v0_2_2_synthesis.md Section 5, accepted 2026-10-14"
@@ -6521,6 +6611,13 @@ workstreams:
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "after LDG-3327", reason: "Check that an agent can tell when a test is warranted, the live documents point to plain-suite authority, and report-only use stays intact without reviving test machinery or changing release obligations."}
     close_review: "PASS_AFTER_PATCHES at 8b6241df (independent clean-context Claude CLI, Type 1; [close_review_60.md](https://github.com/blechturm/ledgr/blob/f16d2be868c20c533bbbcca6daa9985065f6a99a/inst/design/ledgr_v0_2_3_spec_packet/close_review_60.md)). Restored the setup/fixture guard and made local release and WSL checks explicitly debug-on. Fresh independent Claude CLI focused confirmation at de79dcbb: PASS, no required patch remains."
+  - id: 61
+    name: "Reduce snapshot startup work (macro WS14)"
+    cut: 33
+    status: "pending"
+    depends_on_workstream: 60
+    requires_review_acceptance: true
+    review: {mode: "Type 1", point: "after LDG-3329 and the final reprofile, before the cut closes", reason: "Check rule-5 byte pins, compatibility/refusal and proof scope, matched installed adoption and separate metadata attribution. Walk the seven shapes on touched paths; inspect the dense and Sharadar end-to-end and exact economic records."}
 tickets:
   - id: "LDG-3126"
     title: "Activate the v0.2.3 ticket authority"
@@ -12231,3 +12328,179 @@ tickets:
       - "inst/design/release_ci_playbook.md#standing-release-claim-gates names the surviving disclosure test and preserves the exact sentence and terminal fixture gate. dev/governance_guard/README.md marks the claims fixtures and revert demo historical. The design and packet READMEs route to current tickets and the completed M4 closeout; the plain-suite bridge and RFC row retain the completed Cut 30 evidence and the Cut 32 record until release closeout."
       - "inst/design/decisions.md#release-candidate-ci-evidence and inst/design/rfc/README.md#release-candidate-ci-evidence explicitly route the D3/D5/D6 conflict to a maintainer amendment before WS13 is cut. The playbook agrees with .github/workflows/R-CMD-check.yaml and tests/README.md, including debug on before load for the local gate and WSL examples; no replacement gates were selected. The macro plan routes the benchmark manual to WS14 preparation."
       - "Empirical: input tracked Cut 32 checkout, environment Windows R 4.6.1 (UTF-8 character locale), exact reviewed commit de79dcbb, reviewed range beb06c0f..de79dcbb. Command from the root: Rscript --vanilla -e with Sys.setlocale('LC_CTYPE','English_United States.utf8'), source('tools/governance-report.R'), and quit(status=governance_main('--root=.')). Result exit 0, report-only; clock 114.7 s. No finding on the changed RFC rows, macro-plan or Cut 32 review headers, or the two ticket evidence entries; the 17 findings on named documents are state/routing findings on untouched RFC rows. Repository-wide totals (1,344 findings) are descriptive, not a gate. The executable tree, reporter and baseline match 7ca8808b; LDG-3325's package/parity result applies unchanged. No package or benchmark rerun. WS14 receives the cleaned baseline after acceptance and integration."
+  - id: "LDG-3328"
+    title: "Implement and gate canonical snapshot hash rule 5"
+    workstream: 61
+    status: "pending"
+    priority: "P1"
+    effort: "L"
+    dependencies: []
+    scope: >-
+      Implement only the accepted rule-5 amendment at the existing
+      seal/verification boundary, for same-store, split, borrowed and owned
+      connections. Bind its independent R byte oracle as test evidence, not
+      a runtime codec. Keep the two retained R sections and the existing
+      proof, with catalogue-independent built-ins and canonical ordering.
+      Update the rule marker, next store version and format fingerprint
+      and pins together; consolidate the pending contract note in this
+      ticket. Retire rule-4 literal pins only as independently authored
+      rule-5 pins replace them. No backfill, default marker, migration,
+      fallback or automatic reseal; no change to execution values or to
+      thread policy.
+    acceptance:
+      - >-
+        Sections 2 and 4.1: on Windows and Ubuntu, with floor (2.0.0) and
+        current DuckDB: CI's Windows and Ubuntu release jobs run the literal
+        pins at current DuckDB through the ordinary suite; record the same
+        pin tests run locally on Windows and Ubuntu against a library holding
+        duckdb 2.0.0 (as in the M4 floor closeout), with versions; no CI or
+        dependency change. Reproduce independent literal scalar, row,
+        section and production-root bytes from same-source stores. Exercise
+        the fixed projections, UTF-8/ordering, block and batch edges, temporal and
+        floating-point edges, R instrument rounding and counted versus
+        derived quarantine; no re-pin to bless DuckDB drift. Vary layout,
+        order, batching and threads; a large ordinary fact table above the
+        batch cap is exercised (include a composite key if such a table can
+        exceed the cap). Keep Windows/Ubuntu results separate from the
+        prototype's same-host evidence.
+      - >-
+        Sections 3 and 4.2/4.5: inject encoder drift and show a distinct
+        classed refusal before seal writes or verify establishes proof.
+        Check once per PID/generation, built-in binding on a warm check,
+        exact sentinel translation, unrelated DB error propagation and
+        proof invalidation. Borrowed connections under hostile ordering and
+        split-store verification produce canonical roots without editing
+        settings; witness unchanged sibling and worker settings, one parent
+        full verification, and no worker snapshot open or proof inheritance.
+        Preserve invalid evidence refusals, marker/schema precedence, repeat
+        forced verification, current-process reuse and cold tamper detection
+        outside the scored window. Keep the read-class/source census current.
+        Each new witness is failure-sensitive: in a scratch copy, removing
+        an explicit ASC, the bytewise BLOB key comparison or the
+        encoder-boundary key check makes a pinned test fail, and a planted
+        SET threads on the hash path trips the sibling/run-store settings
+        witness.
+      - >-
+        Before product edits, reconcile the benchmark manual's obsolete
+        test-profile timing instructions with current plain-suite authority,
+        and its Memory rule so that the binding peak-RSS gate has a named
+        sampler,
+        then register one Cut 33 protocol under dev/bench/timing/protocols/.
+        Reuse the shared runner/checker for its supported boundaries and
+        for paired memory one named OS per-process peak (Windows peak
+        working set read in the measured process before disconnect, as in the
+        prototype records), applied identically to both arms and named in
+        protocol.md; document any
+        workload-specific driver leg, never a fork of the harness.
+        Register in that one protocol, before its first record, every Cut 33
+        paired cell: LDG-3328's tiny, Sharadar and one/four-thread cells and
+        LDG-3329's warm comparison; time subsets with --cells. The shared
+        checker's median-ratio verdict establishes record validity only.
+        Compute the Section 4.4 statistics (A/A median absolute paired
+        difference, paired median slowdown or saving in ms, paired peak
+        memory) from a checker-valid record with one script committed under
+        the cut's dev/bench folder before the first slot and named in
+        protocol.md. Preregister the Sharadar pair count. Each tiny cell
+        times exactly one cold open per fresh process; do not lengthen it by
+        in-process repetition.
+        Register the four-thread cell as report-only. Keep private paths and
+        vendor rows out of committed records, including args and work strings.
+        Section 4.3: gate growth at one thread at endpoint exponent <=1.10 over
+        0.5M, 1M, 2M, 5M bars for instrument-major and date-major layout,
+        plus at least three ordinary-fact sizes including above 400k.
+        Include planning and batching, and report spill, wall and peak RSS
+        against installed rule 4; dense, Sharadar and large-fact are separate.
+      - >-
+        Section 4.4: installed 71d2684c rule 4 and the installed rule-5-only
+        candidate use separately sealed same-source stores, fresh alternating
+        public forced-open processes and matched host, affinity and dependency
+        settings. Include first connection use and compatibility check.
+        Both tiny fixtures (128-bar fact-free and a small facts-bearing store)
+        use at least 12 alternating pairs and same-build A/A: median absolute
+        noise <=5 ms and paired median slowdown <=10 ms. For default-thread
+        Sharadar, the paired median cold saving exceeds preregistered A/A
+        noise, and median peak RSS is no higher. Measure both installed arms
+        at one and four threads through one documented harness mechanism
+        applied identically to both arms, never a ledgr argument, option,
+        environment variable or code path. Every slot records the effective
+        DuckDB threads value read from the instance it timed; default-thread
+        arms record the observed value without setting it. Disclose any
+        open-path difference the mechanism introduces. If no harness-only
+        mechanism reaches the installed public open, report that to the
+        maintainer instead of adding a product setting. A one-thread median
+        loss returns even if within noise; disclose magnitude/noise and wait
+        for disposition. An inconclusive or missed binding gate never counts
+        as pass. No hosted timing gate.
+      - >-
+        Same-source private rebuild evidence and exact economic outputs, with
+        only named root, marker, fingerprint and dependent identity fields
+        allowed to differ; retain separate fixture and Sharadar end-to-end
+        records for seal, forced open, single run, three-candidate sweep and
+        26-fold walk-forward as in parent Section 6 gate 5. Show a rejected
+        old store and unsupported marker, and update
+        #contract-snapshot-identity-and-verification,
+        #contract-snapshot-off-session-bars, #contract-snapshot-bar-validation,
+        #contract-persistence-current-format and
+        #contract-verification-terminal-and-snapshot-gates (rule-5 pins on
+        both CI platforms; the one-thread absolute cost clause gives way to
+        the Section 4.3-4.4 installed gates) without claiming economics
+        changed; move the decisions-bridge and RFC-pipeline rows from pending
+        to implemented at cut close.
+        Record reviewed candidate, NEWS, seven shapes, full ordinary suite,
+        debug parity, build and R CMD check before the maintainer admits the
+        intermediate (Cut 33 sequencing).
+        Only aggregates leave the private boundary.
+  - id: "LDG-3329"
+    title: "Remove duplicate reads in the shared snapshot-metadata helper"
+    workstream: 61
+    status: "pending"
+    priority: "P1"
+    effort: "M"
+    dependencies: ["LDG-3328"]
+    scope: >-
+      Replace the two full ledgr_snapshot_info() calls on the
+      ledgr_precompute_snapshot_meta() / feature-contract validator path
+      with one checked internal read of only the fields used in the same
+      operation. The helper is shared by run, sweep, walk-forward,
+      walk-forward inspection, history and feature preparation; the change
+      stays in the helper and its validator, and every caller inherits it.
+      Audit other callers of the shared validator to preserve
+      independent entry checks. Keep public snapshot-info counts, types,
+      status and errors unchanged. No cross-call metadata cache, removal of
+      verification, coverage/range rewrite or snapshot-open refactor.
+    acceptance:
+      - >-
+        At the feature-preparation entry, observe one checked metadata read
+        and no full snapshot-info counts for sealed status, stored root and
+        dates. An independent validator entry still checks its input; public
+        info still produces the same counts, including off-session evidence.
+        Pin unchanged valid results and refusal classes, messages and order
+        for invalid, missing, unsealed, stale and wrong-store inputs where
+        the current path reaches them. The checked read keeps
+        ledgr_store_assert_current() before any snapshot row read, the
+        not-found refusal, status before hash and dates, and malformed or
+        missing seal meta_json still ends in today's ledgr_invalid_snapshot
+        start/end refusal, not a parse error. Show that restoring the repeated
+        reads trips the witness without adding a permanent query log.
+      - >-
+        Compare against the exact LDG-3328-only installed build using the
+        same rule-5 stores and warm lifecycle with proof already verified.
+        Record paired query/phase and end-to-end wall and peak-memory
+        separately for dense and Sharadar, and exact outputs, roots, config,
+        run and session identities. Preregister in the Cut 33 protocol,
+        before the first LDG-3329 slot, the warm cells (at least a warm
+        Sharadar single run and sweep and their dense counterparts, proof
+        already verified) and the materiality bound. Keep the change only
+        for a paired saving at or beyond that bound without regression
+        beyond A/A noise in the other family; an immaterial or inconclusive
+        result is recorded and returned rather than declared green.
+      - >-
+        Whether or not the metadata change is kept, run the final separate
+        Sharadar and dense reprofile on the build the maintainer admits
+        after LDG-3329's disposition, with WS14's
+        workloads and noise protocol; keep cold/warm, run/sweep, and parent
+        and workers attributed, not pooled. Record remaining options and
+        disposition, not a second-pass cut. Verify exact final candidate
+        under ordinary full suite, debug parity and package check; walk
+        the seven shapes, record accepted identity deltas from LDG-3328
+        alone and route affected peer cells to WS3 before certification.
