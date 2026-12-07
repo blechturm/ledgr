@@ -141,6 +141,6 @@ test_that("a run store over a separate snapshot store keys its verification by t
     ledgr:::ledgr_snapshot_ensure_verified(run_con, "split", snapshot_db_path = snapshot_path)
   })
   expect_true(ledgr::ledgr_snapshot_info(snapshot)$verified_in_process)
-  expect_true(ledgr:::ledgr_snapshot_verified_contains(ledgr:::ledgr_store_key(snapshot_path), "split", root, 4L))
-  expect_false(ledgr:::ledgr_snapshot_verified_contains(ledgr:::ledgr_store_key(run_path), "split", root, 4L))
+  expect_true(ledgr:::ledgr_snapshot_verified_contains(ledgr:::ledgr_store_key(snapshot_path), "split", root, 5L))
+  expect_false(ledgr:::ledgr_snapshot_verified_contains(ledgr:::ledgr_store_key(run_path), "split", root, 5L))
 })
