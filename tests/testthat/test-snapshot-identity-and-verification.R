@@ -704,6 +704,13 @@ test_that("rule 5 refuses malformed ordinary evidence and keeps unrelated DBI er
     DBI::dbExecute(con, "ALTER TABLE substitute RENAME TO snapshot_bars")
     DBI::dbExecute(con, "INSERT INTO snapshot_bars SELECT * FROM snapshot_bars LIMIT 1")
     expect_error(hash(), class = "ledgr_snapshot_hash_order_invalid")
+
+    # A primary key that includes another column does not prove hash-key
+    # uniqueness, even though its members include every hash key column.
+    DBI::dbExecute(con, "DELETE FROM snapshot_bars WHERE rowid = (SELECT max(rowid) FROM snapshot_bars)")
+    DBI::dbExecute(con, "ALTER TABLE snapshot_bars ADD PRIMARY KEY (snapshot_id, instrument_id, ts_utc, open)")
+    DBI::dbExecute(con, "INSERT INTO snapshot_bars SELECT * REPLACE (open + 1 AS open) FROM snapshot_bars LIMIT 1")
+    expect_error(hash(), class = "ledgr_snapshot_hash_order_invalid")
     expect_error(ledgr:::ledgr_r5_query(con, "SELECT error('prefix ledgr-r5:invalid-timestamp')"),
                  class = "duckdb_error")
   })
@@ -745,9 +752,12 @@ test_that("binary composite ranges do not lose rows when the first key changes",
   con <- disposable_connection()
   expect_true(ledgr:::ledgr_create_schema(con))
   id <- ledgr::ledgr_snapshot_create(con, "ranged")
-  DBI::dbAppendTable(con, "snapshot_instruments", cbind(snapshot_id = id, instrument_rows(c("B", "A", "a"))))
+  DBI::dbAppendTable(con, "snapshot_instruments", cbind(snapshot_id = id, instrument_rows(c("B", "A", "C", "a"))))
+  # With 10,000 rows per batch the first boundary lands exactly at B;
+  # another is inside a. C has no boundary and sorts between B and a.
   DBI::dbExecute(con, paste(
-    "INSERT INTO snapshot_bars SELECT 'ranged', CASE WHEN i % 4 = 0 THEN 'B' WHEN i % 4 = 1 THEN 'A' ELSE 'a' END,",
+    "INSERT INTO snapshot_bars SELECT 'ranged',",
+    "CASE WHEN i < 10000 THEN 'A' WHEN i < 11500 THEN 'B' WHEN i < 13000 THEN 'C' ELSE 'a' END,",
     "TIMESTAMP '2000-01-01' + i * INTERVAL 1 MINUTE, 1, 1, 1, 1, i::DOUBLE",
     "FROM range(23000) q(i) ORDER BY i DESC"
   ))

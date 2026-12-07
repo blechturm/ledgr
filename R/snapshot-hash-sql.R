@@ -102,8 +102,8 @@ ledgr_r5_row <- function(fields, bars = FALSE) {
   paste0("system.main.row(", paste(args, collapse = ", "), ")")
 }
 
-ledgr_r5_bytes <- function() {
-  paste0("system.main.create_sort_key(system.main.list(content ORDER BY rn ASC NULLS LAST), ",
+ledgr_r5_bytes <- function(order = "rn ASC NULLS LAST", row = "content") {
+  paste0("system.main.create_sort_key(system.main.list(", row, " ORDER BY ", order, "), ",
          "'ASC NULLS LAST')")
 }
 
@@ -149,9 +149,10 @@ ledgr_r5_store <- function(con, catalog) {
     catalog <- ledgr_r5_query(con, "SELECT system.main.current_database() AS catalog")$catalog[[1L]]
   }
   tables <- c(names(ledgr_r5_layout), "snapshot_instruments", "snapshot_observation_quarantine", "snapshots")
-  relation <- stats::setNames(vapply(tables, function(table) {
-    as.character(DBI::dbQuoteIdentifier(con, DBI::Id(catalog = catalog, schema = "main", table = table)))
-  }, ""), tables)
+  # Only the catalogue is connection-dependent; schema and table names are
+  # fixed, quoted package identifiers.
+  prefix <- paste0(as.character(DBI::dbQuoteIdentifier(con, catalog)), '."main".')
+  relation <- stats::setNames(paste0(prefix, ledgr_r5_identifier(tables)), tables)
   list(catalog = catalog, relation = relation)
 }
 
@@ -215,12 +216,18 @@ ledgr_r5_counts <- function(con, source, id, key_proven) {
   q <- paste0("SELECT 'snapshot_observation_quarantine', CAST(EXISTS (SELECT 1 FROM ",
               source$relation[["snapshot_observation_quarantine"]], " WHERE ", ledgr_r5_snapshot_filter,
               " AND system.main.encode(reason) <> 'off_session_bar'::BLOB) AS BIGINT), TRUE")
-  result <- ledgr_r5_query(con, paste(c(selections, ins, q), collapse = " UNION ALL "),
-                           rep(list(id), length(selections) + 2L))
+  # Include fixed empty-section digests in this round trip. They cover only
+  # an empty framing string, never inferred absence from the fact headers.
+  result <- ledgr_r5_query(con, paste0(
+    "SELECT *, CASE WHEN n = 0 THEN system.main.sha256(",
+    "system.main.concat('LEDGR-R5-SECTION:', section, ':0:0:')) END AS empty_digest FROM (",
+    paste(c(selections, ins, q), collapse = " UNION ALL "), ") AS counted"
+  ), rep(list(id), length(selections) + 2L))
   if (!all(result$key_valid)) {
     ledgr_snapshot_hash_order_abort("Snapshot hash identity keys must be nonmissing and unique.")
   }
-  stats::setNames(as.numeric(result$n), result$section)
+  list(n = stats::setNames(as.numeric(result$n), result$section),
+       empty_digest = stats::setNames(result$empty_digest, result$section))
 }
 
 ledgr_r5_block_sql <- function(table, row, order, from, offset = 0) {
@@ -232,12 +239,38 @@ ledgr_r5_block_sql <- function(table, row, order, from, offset = 0) {
          ledgr_r5_bytes(), ")) AS digest FROM numbered GROUP BY block_no")
 }
 
+ledgr_r5_single_block_sql <- function(table, row, order, from) {
+  # One logical block needs no window numbering or GROUP BY. Keep the same
+  # ordered list and block number; the caller checks the returned row count.
+  paste0("SELECT 0::BIGINT AS block_no, system.main.count(*) AS n, system.main.sha256(system.main.\"||\"(",
+         "system.main.encode(system.main.concat('LEDGR-R5-BLOCK:", table, ":0:', n, ':')), ",
+         ledgr_r5_bytes(order, row), ")) AS digest FROM ", from)
+}
+
 ledgr_r5_section_sql <- function(table, query) {
   paste0("SELECT '", table, "' AS section, COALESCE(system.main.sum(n), 0)::BIGINT AS n, ",
          "system.main.count(*) AS blocks, system.main.sha256(system.main.concat('LEDGR-R5-SECTION:", table, ":', ",
          "COALESCE(system.main.sum(n), 0), ':', system.main.count(*), ':', ",
          "COALESCE(system.main.string_agg(digest, '' ORDER BY block_no ASC NULLS LAST), ''))) AS digest ",
          "FROM (", query, ") AS blocks")
+}
+
+ledgr_r5_composite_boundary_sql <- function(from, keys, fields, columns, batch_rows) {
+  # Count first-key groups before ordering their rows. Only the groups
+  # containing a physical boundary need to sort on the second key.
+  expr <- ledgr_r5_key_expr(keys, fields)
+  paste0(
+    "WITH key_counts AS (SELECT ", expr[[1L]], " AS key_prefix, system.main.count(*) AS n FROM ", from,
+    " GROUP BY key_prefix), indexed AS (SELECT key_prefix, n, system.main.\"-\"(",
+    "system.main.sum(n) OVER (ORDER BY key_prefix ASC NULLS LAST ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)::BIGINT, n)",
+    " AS offset_rows FROM key_counts), needed AS (SELECT key_prefix, offset_rows FROM indexed WHERE offset_rows = 0 OR ",
+    'system.main."//"(system.main."-"(system.main."+"(offset_rows, n), 1), ', batch_rows,
+    ') > system.main."//"(system.main."-"(offset_rows, 1), ', batch_rows, ")), source_rows AS (SELECT ",
+    paste(columns, collapse = ", "), " FROM ", from, ") ",
+    'SELECT system.main."+"(offset_rows, system.main.row_number() OVER (PARTITION BY key_prefix ORDER BY ',
+    expr[[2L]], " ASC NULLS LAST)) AS rn, ", paste(columns, collapse = ", "),
+    " FROM source_rows JOIN needed ON ", expr[[1L]], " = needed.key_prefix"
+  )
 }
 
 ledgr_r5_batch_ranges <- function(con, from, id, keys, fields, order, n, batch_rows) {
@@ -249,13 +282,17 @@ ledgr_r5_batch_ranges <- function(con, from, id, keys, fields, order, n, batch_r
     d = sprintf(paste0("CASE WHEN system.main.isfinite(%1$s) THEN ",
       "system.main.date_diff('day', DATE '1970-01-01', %1$s)::VARCHAR END AS %1$s"), col)
   ), columns, type, USE.NAMES = FALSE)
+  composite <- length(keys) == 2L
+  rows <- if (composite) ledgr_r5_composite_boundary_sql(from, keys, fields, columns, batch_rows) else paste0(
+    "SELECT system.main.row_number() OVER (ORDER BY ", order, ") AS rn, ",
+    paste(columns, collapse = ", "), " FROM ", from
+  )
   sql <- paste0(
     "SELECT rn, ", paste(boundary_value, collapse = ", "),
-    " FROM (SELECT system.main.row_number() OVER (ORDER BY ", order, ") AS rn, ",
-    paste(columns, collapse = ", "), " FROM ", from, ") AS ordered ",
+    " FROM (", rows, ") AS ordered ",
     'WHERE system.main."%"(system.main."-"(rn, 1), ', batch_rows, ") = 0 ORDER BY rn ASC NULLS LAST"
   )
-  plan <- ledgr_r5_query(con, sql, list(id))
+  plan <- ledgr_r5_query(con, sql, rep(list(id), if (composite) 2L else 1L))
   if (!identical(as.numeric(plan$rn), as.numeric(seq.int(1, n, by = batch_rows)))) {
     ledgr_snapshot_hash_order_abort("Snapshot hash batch boundary positions changed during verification.")
   }
@@ -347,17 +384,23 @@ ledgr_r5_batched_section <- function(con, table, from, id, fields, keys, n, batc
 ledgr_r5_sections <- function(con, source, id, counts, batch_rows) {
   tables <- names(ledgr_r5_layout)
   sections <- stats::setNames(character(length(tables)), tables)
-  small <- tables[counts[tables] <= batch_rows]
+  # The count query already established emptiness for this snapshot. No SQL
+  # UNION arm is needed to hash a fixed section framing string.
+  empty <- tables[counts$n[tables] == 0]
+  sections[empty] <- counts$empty_digest[empty]
+  counts <- counts$n
+  small <- tables[counts[tables] > 0 & counts[tables] <= batch_rows]
   query <- vapply(small, function(table) {
     fields <- ledgr_r5_layout[[table]]
-    if (counts[[table]] == 0) {
-      return(paste0("SELECT '", table, "' AS section, 0::BIGINT AS n, 0::BIGINT AS blocks, ",
-                    "system.main.sha256('LEDGR-R5-SECTION:", table, ":0:0:') AS digest"))
-    }
     from <- paste(source$relation[[table]], "WHERE", ledgr_r5_snapshot_filter)
     row <- ledgr_r5_row(fields, bars = identical(table, "snapshot_bars"))
     order <- paste(ledgr_r5_key_expr(ledgr_r5_keys[[table]], fields), "ASC NULLS LAST", collapse = ", ")
-    ledgr_r5_section_sql(table, ledgr_r5_block_sql(table, row, order, from))
+    block <- if (counts[[table]] <= ledgr_snapshot_hash_block_rows) {
+      ledgr_r5_single_block_sql(table, row, order, from)
+    } else {
+      ledgr_r5_block_sql(table, row, order, from)
+    }
+    ledgr_r5_section_sql(table, block)
   }, "")
   # Fuse tiny sections without making the query larger than one physical
   # batch. The loop is over the fixed set of projections, not stored rows.
@@ -382,7 +425,7 @@ ledgr_r5_sections <- function(con, source, id, counts, batch_rows) {
     }
     sections[got$section] <- got$digest
   }
-  for (table in setdiff(tables, small)) {
+  for (table in tables[counts[tables] > batch_rows]) {
     from <- paste(source$relation[[table]], "WHERE", ledgr_r5_snapshot_filter)
     sections[[table]] <- ledgr_r5_batched_section(con, table, from, id, ledgr_r5_layout[[table]],
                                                  ledgr_r5_keys[[table]], counts[[table]], batch_rows)

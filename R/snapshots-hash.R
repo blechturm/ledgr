@@ -380,11 +380,11 @@ ledgr_snapshot_hash <- function(con, snapshot_id, chunk_size = 10000L,
       "FROM", source$relation[["snapshot_instruments"]],
       "WHERE", ledgr_r5_snapshot_filter, "ORDER BY system.main.encode(instrument_id) ASC NULLS LAST"
     ),
-    list(snapshot_id), counts[["snapshot_instruments"]], 1L, instrument_fields,
+    list(snapshot_id), counts$n[["snapshot_instruments"]], 1L, instrument_fields,
     "instrument_id", min(as.integer(chunk_size), ledgr_snapshot_hash_block_rows)
   ))
   sections[["snapshot_observation_quarantine"]] <- ledgr_r5_quarantine(
-    con, source, snapshot_id, counts[["snapshot_observation_quarantine"]] > 0L
+    con, source, snapshot_id, counts$n[["snapshot_observation_quarantine"]] > 0L
   )
   sections <- sections[order(names(sections), method = "radix")]
   manifest <- paste(paste(names(sections), sections, sep = ":"), collapse = ":")
