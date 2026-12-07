@@ -1,12 +1,14 @@
 cut33_momentum <- function(ctx, params) {
-  weights <- ctx |>
-    ledgr::ledgr_signal_return(lookback = 252L) |>
-    ledgr::ledgr_select_top_n(params$n) |>
-    ledgr::ledgr_weight_equal()
-  ledgr::ledgr_target_rebalance(ctx, weights, equity_fraction = 0.95)
+  score <- ledgr::ledgr_signal_return(ctx, 252L)
+  selected <- ledgr::ledgr_select_top(score, n = params$n, within = ctx$buyable)
+  weights <- ledgr::ledgr_weight_equal(selected)
+  target <- ledgr::ledgr_target_rebalance(ctx, weights = weights, invest_fraction = 0.95,
+    index_leavers = "keep", capital_base = "remaining_equity")
+  list(targets = target)
 }
 
 cut33_snapshot <- function(args, work_dir) {
+  if (!requireNamespace("ps", quietly = TRUE)) stop("Cut 33 requires the declared peak sampler")
   ns <- asNamespace("ledgr")
   schema <- get("ledgr_experiment_store_schema_version", envir = ns)
   inputs <- utils::read.csv(Sys.getenv("CUT33_INPUTS"), stringsAsFactors = FALSE)
@@ -23,6 +25,9 @@ cut33_snapshot <- function(args, work_dir) {
   obs <- new.env(parent = emptyenv())
   obs$requested <- args$threads
   obs$threads <- obs$peak <- NULL
+  obs$planner <- if (isTRUE(args$growth) && exists("ledgr_r5_batch_ranges", envir = ns)) 0 else NA_real_
+  obs$spill <- NA_real_
+  obs$growth <- isTRUE(args$growth)
   assign(".cut33_observation", obs, envir = .GlobalEnv)
   on.exit(rm(".cut33_observation", envir = .GlobalEnv), add = TRUE)
   suppressMessages(trace("ledgr_open_duckdb_with_retry", where = ns, print = FALSE,
@@ -39,10 +44,19 @@ cut33_snapshot <- function(args, work_dir) {
     tracer = quote({
       obs <- get(".cut33_observation", envir = .GlobalEnv)
       obs$peak <- unname(ps::ps_memory_info()[["peak_wset"]])
+      if (obs$growth) obs$spill <- as.numeric(DBI::dbGetQuery(opened$con,
+        "SELECT COALESCE(sum(size), 0) n FROM duckdb_temporary_files()")$n[[1L]])
+    })))
+  observe_plan <- !is.na(obs$planner)
+  if (observe_plan) suppressMessages(trace("ledgr_r5_batch_ranges", where = ns, print = FALSE,
+    tracer = quote(.r5_plan_start <- as.numeric(Sys.time())), exit = quote({
+      obs <- get(".cut33_observation", envir = .GlobalEnv)
+      obs$planner <- obs$planner + as.numeric(Sys.time()) - .r5_plan_start
     })))
   clear_traces <- function() {
     suppressMessages(untrace("ledgr_open_duckdb_with_retry", where = ns))
     suppressMessages(untrace("ledgr_run_store_close", where = ns))
+    if (observe_plan) suppressMessages(untrace("ledgr_r5_batch_ranges", where = ns))
   }
   snapshot <- NULL
   tryCatch({
@@ -88,7 +102,8 @@ cut33_snapshot <- function(args, work_dir) {
   out <- file.path(dir, paste0(slot, ".csv"))
   if (file.exists(out)) stop("Cut 33 sidecar already exists")
   utils::write.csv(data.frame(slot = slot, cell = opt("cell"), arm = opt("arm"),
-                              threads = obs$threads, peak_bytes = obs$peak),
+                              threads = obs$threads, peak_bytes = obs$peak,
+                              planner_s = obs$planner, end_spill_bytes = obs$spill),
                    out, row.names = FALSE)
   list(seconds = seconds, work = paste(args$fixture, input$source, sep = ":"))
 }

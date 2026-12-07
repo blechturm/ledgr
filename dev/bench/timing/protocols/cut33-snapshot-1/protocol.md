@@ -15,13 +15,17 @@ arms. `tiny_bars` is two instruments by 64 simulated dates; `tiny_facts`
 is the same prices with declared venue sessions. `dense` is the frozen
 WS14 100 instruments by 756 sessions (seed 420). `sharadar` is the frozen
 5,481,906-bar WS14 input. For `large_facts`, prebuild the 800,000-row
-ordinary-fact fixture also used by the growth check. Growth companion
+ordinary-fact fixture also used by the growth check. `dev/bench/v0_2_3_cut33_snapshot/run-growth.R`
+is the growth companion: its
 arms use 0.5M, 1M, 2M and 5M bars in each of instrument-major and date-major
 physical order; facts use 100k, 400k and 800k identical-width rows. Use one
 DuckDB thread, fresh verified opens, three observations per size and
 layout, and the endpoint exponent of median cold wall including planning.
 The limit is 1.10 for each candidate series. Report both arms' wall, peak
-working set and spill, keeping synthetic and private evidence distinct.
+working set and temporary-file bytes sampled just before disconnect. The
+spill sample is an end-of-operation gauge, not a peak, and cannot rule out
+earlier spill. Record the candidate's range-planning clock separately.
+Keep synthetic and private evidence distinct.
 
 `CUT33_INPUTS` names a local CSV with columns `schema,fixture,path,id,root,source,universe`.
 Use one row per rule/store and workload. Each arm uses a separately sealed

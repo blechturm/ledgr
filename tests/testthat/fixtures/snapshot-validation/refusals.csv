@@ -13,4 +13,3 @@
 "marker_three","ledgr_snapshot_hash_rule_unsupported/ledgr_invalid_state/rlang_error/error/condition","Unsupported snapshot hash rule version: 3."
 "marker_four","ledgr_snapshot_hash_rule_unsupported/ledgr_invalid_state/rlang_error/error/condition","Unsupported snapshot hash rule version: 4."
 "marker_unknown","ledgr_snapshot_hash_rule_unsupported/ledgr_invalid_state/rlang_error/error/condition","Unsupported snapshot hash rule version: 99."
-"hash_timestamp_string","ledgr_snapshot_hash_invalid_timestamp/ledgr_invalid_state/rlang_error/error/condition","Snapshot timestamps must be POSIXct while hashing."

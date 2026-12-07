@@ -1663,7 +1663,7 @@ Accepted change pending:
   corporate-action provenance distinguishes assumed from evidenced knowledge
   (Cut 17 LDG-3085). Neither `runs` nor `run_telemetry` has an
   `execution_mode` column (LR-12). Saved sweeps persist both scoring bounds.
-  Schema-126 and earlier stores are older stores. One opener and
+  Schema-127 and earlier stores are older stores. One opener and
   one gate compare its version and canonical format fingerprint before any
   package-owned persistent read or write. `mode = "create"` may initialize an
   empty file transactionally with the marker written last; every non-empty

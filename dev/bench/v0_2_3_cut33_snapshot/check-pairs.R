@@ -4,6 +4,8 @@ stopifnot(length(args) %in% c(2L, 3L))
 here <- dirname(sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)[[1L]]))
 harness <- normalizePath(file.path(here, "..", "timing"), winslash = "/")
 protocol <- file.path(harness, "protocols", "cut33-snapshot-1")
+source(file.path(harness, "host.R"))
+source(file.path(harness, "protocol.R"))
 source(file.path(harness, "check.R"))
 
 checked <- function(dir, aa) {
@@ -21,7 +23,16 @@ paired <- function(rows) {
 aa <- length(args) == 2L
 r <- checked(args[[1L]], aa = aa)
 d <- paired(r)
-noise <- paired(if (aa) r else checked(args[[3L]], aa = TRUE))
+calibration <- if (aa) r else checked(args[[3L]], aa = TRUE)
+if (!aa) {
+  baseline <- unique(r$ledgr_commit[r$arm == "base"])
+  stopifnot(identical(unique(calibration$ledgr_commit), baseline))
+  same_work <- merge(unique(r[c("cell", "work")]), unique(calibration[c("cell", "work")]), by = "cell")
+  stopifnot(nrow(same_work) == length(unique(r$cell)), identical(same_work$work.x, same_work$work.y))
+  cold_rule <- any(!startsWith(r$cell, "warm_"))
+  if (cold_rule) stopifnot(identical(baseline, "71d2684cbd264980f70cdce7224cf72653ce3255"))
+}
+noise <- paired(calibration)
 noise <- tapply(abs(noise$diff_ms), noise$cell, median)
 records <- lapply(file.path(args[[2L]], paste0(r$slot, ".csv")), read.csv)
 obs <- do.call(rbind, records)
@@ -29,6 +40,9 @@ stopifnot(identical(obs$slot, r$slot), identical(obs$cell, r$cell),
           identical(obs$arm, r$arm), all(is.finite(obs$peak_bytes)), all(obs$peak_bytes > 0),
           all(obs$threads[r$cell == "sharadar_one"] == 1L),
           all(obs$threads[r$cell == "sharadar_four"] == 4L))
+stopifnot(all(vapply(split(obs$threads, obs$cell), function(x) {
+  all(is.finite(x) & x >= 1L) && length(unique(x)) == 1L
+}, TRUE)))
 peak <- with(obs, tapply(peak_bytes / 2^20, list(cell, arm), median))
 cells <- unique(r$cell)
 stopifnot(all(cells %in% names(noise)))
@@ -57,4 +71,4 @@ if (!aa) {
   }
 }
 print(ans, row.names = FALSE)
-if (any(ans$result %in% c("MISS", "MAINTAINER"))) quit(status = 1L)
+if (anyNA(ans$result) || any(ans$result %in% c("MISS", "MAINTAINER"))) quit(status = 1L)

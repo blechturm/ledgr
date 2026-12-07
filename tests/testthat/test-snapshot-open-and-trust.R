@@ -43,7 +43,7 @@ test_that("snapshot info returns its columns in order before and after sealing",
     expect_identical(before$status, "CREATED")
     expect_match(before$created_at_utc, iso_z)
     expect_identical(c(before$sealed_at_utc, before$snapshot_hash, before$start_date, before$end_date), rep(NA_character_, 4L))
-    expect_identical(before$hash_rule_version, 4L)
+    expect_identical(before$hash_rule_version, 5L)
     expect_false(before$verified_in_process)
     expect_identical(c(before$bar_count, before$instrument_count, before$off_session_bar_count), c(2L, 1L, 0L))
 

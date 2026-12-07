@@ -12450,6 +12450,13 @@ tickets:
         debug parity, build and R CMD check before the maintainer admits the
         intermediate (Cut 33 sequencing).
         Only aggregates leave the private boundary.
+    evidence:
+      - >-
+        [Independent implementation review](code_review_3328.md):
+        PASS_AFTER_PATCHES on 93c82563. The correction qualifies built-in
+        operators, extends independent pins and refusal witnesses, and
+        supplies the worker and growth checks. Focused confirmation and
+        installed adoption remain separate from this source verdict.
   - id: "LDG-3329"
     title: "Remove duplicate reads in the shared snapshot-metadata helper"
     workstream: 61

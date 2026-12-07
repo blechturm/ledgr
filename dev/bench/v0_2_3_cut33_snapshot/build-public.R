@@ -50,7 +50,8 @@ large <- function(id, n, order = NULL) {
                      params = list(id))
       DBI::dbExecute(con, paste("INSERT INTO snapshot_bars SELECT ?, 'A',",
         "TIMESTAMP '2000-01-01' + i * INTERVAL 1 DAY, 10, 11, 9, 10, 1 FROM range(2) t(i)"), params = list(id))
-      DBI::dbExecute(con, "INSERT INTO snapshot_fact_families VALUES (?, 'lifetime', 'A', 1, '{}')", params = list(id))
+      DBI::dbExecute(con, "INSERT INTO snapshot_fact_families VALUES (?, 'lifetime', 'instrument', 1, '{}')",
+                     params = list(id))
       DBI::dbExecute(con, paste("INSERT INTO snapshot_lifetime SELECT ?, printf('L%07d', i), 'A',",
         "TIMESTAMP '1900-01-01' + i * INTERVAL 1 DAY, TIMESTAMP '1900-01-02' + i * INTERVAL 1 DAY,",
         "NULL, 'known_active', NULL, '{}', '{}' FROM range(?) t(i)"), params = list(id, n))

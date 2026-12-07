@@ -1,5 +1,6 @@
-# Independent R reference for conformance fixtures only. No SQL codec,
-# catalogue policy, production hash helper or stored root determines its bytes.
+# Independent R reference for conformance fixtures only. The new SQL bytes,
+# retained instrument bytes and root do not use production hash helpers.
+# Counted quarantine reuses the established R projection bound by rule 5.
 r5_reference_integer <- function(x, width, ascending = TRUE) {
   b <- as.integer(floor(as.numeric(x) / 256^seq.int(0L, width - 1L)) %% 256)
   if (!ascending) return(as.raw(b))

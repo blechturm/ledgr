@@ -49,11 +49,21 @@ ledgr_r5_query <- function(con, sql, params = NULL) {
     if (is.null(params)) DBI::dbGetQuery(con, sql) else DBI::dbGetQuery(con, sql, params = params),
     error = function(e) {
       headline <- sub("\n.*", "", conditionMessage(e))
-      if (identical(headline, "Invalid Input Error: ledgr-r5:invalid-timestamp")) {
+      prefix <- "Invalid Input Error: "
+      sentinel <- if (startsWith(headline, prefix)) substring(headline, nchar(prefix) + 1L)
+      if (startsWith(headline, "{")) {
+        # Borrowed connections can ask DuckDB for JSON errors. Do not alter
+        # the caller's setting, and accept only the exact engine error field.
+        details <- tryCatch(ledgr_json_read_nested(headline), error = function(e) NULL)
+        if (is.list(details) && identical(details$exception_type, "Invalid Input")) {
+          sentinel <- details$exception_message
+        }
+      }
+      if (identical(sentinel, "ledgr-r5:invalid-timestamp")) {
         rlang::abort("Snapshot timestamps and dates must be finite whole values.",
                      class = c("ledgr_snapshot_hash_invalid_timestamp", "ledgr_invalid_state"), parent = e)
       }
-      if (identical(headline, "Invalid Input Error: ledgr-r5:invalid-number")) {
+      if (identical(sentinel, "ledgr-r5:invalid-number")) {
         rlang::abort("Non-finite numeric encountered while hashing snapshot.",
                      class = c("ledgr_snapshot_hash_encoding_invalid", "ledgr_invalid_state"), parent = e)
       }
@@ -69,9 +79,9 @@ ledgr_r5_row <- function(fields, bars = FALSE) {
     switch(fields[[i]],
       s = x, i = x, l = x,
       t = sprintf(paste0("CASE WHEN NOT system.main.isfinite(%1$s) OR ",
-        "system.main.epoch_us(%1$s) %% 1000000 <> 0 ",
+        "system.main.\"%%\"(system.main.epoch_us(%1$s), 1000000) <> 0 ",
         "THEN system.main.error('ledgr-r5:invalid-timestamp') ",
-        "ELSE system.main.epoch_us(%1$s) // 1000000 END"), x),
+        "ELSE system.main.\"//\"(system.main.epoch_us(%1$s), 1000000) END"), x),
       d = sprintf(paste0("CASE WHEN NOT system.main.isfinite(%1$s) ",
         "THEN system.main.error('ledgr-r5:invalid-timestamp') ",
         "ELSE system.main.date_diff('day', DATE '1970-01-01', %1$s) END"), x),
@@ -86,7 +96,8 @@ ledgr_r5_row <- function(fields, bars = FALSE) {
   if (length(numbers)) {
     masks <- sprintf("CASE WHEN system.main.signbit(%s) AND %s = 0::DOUBLE THEN %d ELSE 0 END",
                      numbers, numbers, 2^(seq_along(numbers) - 1L))
-    args <- c(args, paste0("(", paste(masks, collapse = " + "), ")::TINYINT"))
+    mask <- Reduce(function(a, b) paste0('system.main."+"(', a, ', ', b, ')'), masks)
+    args <- c(args, paste0("(", mask, ")::TINYINT"))
   }
   paste0("system.main.row(", paste(args, collapse = ", "), ")")
 }
@@ -102,9 +113,9 @@ ledgr_r5_engine_read <- function(con) {
   columns <- c(s = "s", i = "i", b = "l", t = "t", d = "d", n = "n")
   ledgr_r5_query(con, paste0(
     "WITH witness(rn, s, i, b, t, d, n) AS (VALUES ",
-    "(1, '\u00e9' || system.main.repeat('x', 257), -17::INTEGER, TRUE, ",
+    "(1, system.main.concat('B\u00dc\u00e9', system.main.repeat('x', 257)), '-17'::INTEGER, TRUE, ",
     "TIMESTAMP '1969-12-31 23:59:59', DATE '1969-12-30', '-0.0'::DOUBLE), ",
-    "(2, '', 3::INTEGER, FALSE, TIMESTAMP '1970-01-01', DATE '1970-01-02', -1.5::DOUBLE), ",
+    "(2, '', 3::INTEGER, FALSE, TIMESTAMP '1970-01-01', DATE '1970-01-02', '-1.5'::DOUBLE), ",
     "(3, NULL, NULL, NULL, NULL, NULL, NULL)), ",
     "numbered AS (SELECT rn, ", ledgr_r5_row(columns), " AS content FROM witness), ",
     "bytes AS (SELECT ", ledgr_r5_bytes(), " AS b FROM numbered) ",
@@ -119,13 +130,13 @@ ledgr_r5_require_engine <- function(con) {
   # Independent R byte grammar: one long UTF-8 string, two signed numeric
   # cases, all other field types, and one all-missing row.
   pin <- paste0(
-    "010101C4AA", strrep("79", 257L),
+    "01010143C49DC4AA", strrep("79", 257L),
     "00017FFFFFEF0101017FFFFFFFFFFFFFFF017FFFFFFFFFFFFFFE0180000000000000000181",
     "01010001800000030100018000000000000000018000000000000001014007FFFFFFFFFFFF0180",
     "01020202020202018000"
   )
   if (!identical(observed$bytes, pin) ||
-      !identical(observed$digest, "97c98e15d8fa800610542f3e6ed17535e7238c91cc7f56be8823c00d0d86f68a")) {
+      !identical(observed$digest, "532f3c89d8ec370edf97f830fcb3746b1415eab7fd6d016312358549f30cece0")) {
     rlang::abort("DuckDB binary encoding does not match snapshot hash rule 5.",
                  class = c("ledgr_snapshot_hash_engine_incompatible", "ledgr_invalid_state"))
   }
@@ -213,19 +224,19 @@ ledgr_r5_counts <- function(con, source, id, key_proven) {
 }
 
 ledgr_r5_block_sql <- function(table, row, order, from, offset = 0) {
-  paste0("WITH numbered AS (SELECT ", format(offset, scientific = FALSE, trim = TRUE),
-         " + system.main.row_number() OVER (ORDER BY ", order, ") AS rn, ", row, " AS content FROM ", from,
-         ") SELECT (rn - 1) // ", ledgr_snapshot_hash_block_rows,
-         " AS block_no, system.main.count(*) AS n, system.main.sha256(system.main.encode(",
-         "'LEDGR-R5-BLOCK:", table, ":' || block_no || ':' || n || ':') || ", ledgr_r5_bytes(),
-         ") AS digest FROM numbered GROUP BY block_no")
+  paste0('WITH numbered AS (SELECT system.main."+"(', format(offset, scientific = FALSE, trim = TRUE),
+         ", system.main.row_number() OVER (ORDER BY ", order, ")) AS rn, ", row, " AS content FROM ", from,
+         ') SELECT system.main."//"(system.main."-"(rn, 1), ', ledgr_snapshot_hash_block_rows,
+         ' ) AS block_no, system.main.count(*) AS n, system.main.sha256(system.main."||"(',
+         "system.main.encode(system.main.concat('LEDGR-R5-BLOCK:", table, ":', block_no, ':', n, ':')), ",
+         ledgr_r5_bytes(), ")) AS digest FROM numbered GROUP BY block_no")
 }
 
 ledgr_r5_section_sql <- function(table, query) {
   paste0("SELECT '", table, "' AS section, COALESCE(system.main.sum(n), 0)::BIGINT AS n, ",
-         "system.main.count(*) AS blocks, system.main.sha256('LEDGR-R5-SECTION:", table, ":' || ",
-         "COALESCE(system.main.sum(n), 0) || ':' || system.main.count(*) || ':' || ",
-         "COALESCE(system.main.string_agg(digest, '' ORDER BY block_no ASC NULLS LAST), '')) AS digest ",
+         "system.main.count(*) AS blocks, system.main.sha256(system.main.concat('LEDGR-R5-SECTION:", table, ":', ",
+         "COALESCE(system.main.sum(n), 0), ':', system.main.count(*), ':', ",
+         "COALESCE(system.main.string_agg(digest, '' ORDER BY block_no ASC NULLS LAST), ''))) AS digest ",
          "FROM (", query, ") AS blocks")
 }
 
@@ -234,14 +245,15 @@ ledgr_r5_batch_ranges <- function(con, from, id, keys, fields, order, n, batch_r
   columns <- ledgr_r5_identifier(keys)
   boundary_value <- mapply(function(col, kind) switch(kind,
     s = col,
-    t = paste0("system.main.epoch_us(", col, ")::VARCHAR AS ", col),
-    d = paste0("system.main.date_diff('day', DATE '1970-01-01', ", col, ")::VARCHAR AS ", col)
+    t = sprintf("CASE WHEN system.main.isfinite(%1$s) THEN system.main.epoch_us(%1$s)::VARCHAR END AS %1$s", col),
+    d = sprintf(paste0("CASE WHEN system.main.isfinite(%1$s) THEN ",
+      "system.main.date_diff('day', DATE '1970-01-01', %1$s)::VARCHAR END AS %1$s"), col)
   ), columns, type, USE.NAMES = FALSE)
   sql <- paste0(
     "SELECT rn, ", paste(boundary_value, collapse = ", "),
     " FROM (SELECT system.main.row_number() OVER (ORDER BY ", order, ") AS rn, ",
     paste(columns, collapse = ", "), " FROM ", from, ") AS ordered ",
-    "WHERE (rn-1) % ", batch_rows, " = 0 ORDER BY rn ASC NULLS LAST"
+    'WHERE system.main."%"(system.main."-"(rn, 1), ', batch_rows, ") = 0 ORDER BY rn ASC NULLS LAST"
   )
   plan <- ledgr_r5_query(con, sql, list(id))
   if (!identical(as.numeric(plan$rn), as.numeric(seq.int(1, n, by = batch_rows)))) {
@@ -302,12 +314,14 @@ ledgr_r5_batched_section <- function(con, table, from, id, fields, keys, n, batc
   # Bind timestamp endpoints as exact microsecond integers, not R doubles.
   param <- vapply(unname(fields[keys]), function(kind) switch(kind,
     s = "system.main.encode(?::VARCHAR)", t = "system.main.make_timestamp(?::BIGINT)",
-    d = "(DATE '1970-01-01' + ?::INTEGER)"
+    d = 'system.main."+"(DATE \'1970-01-01\', ?::INTEGER)'
   ), "")
   text_cols <- ifelse(fields[keys] == "s", ledgr_r5_identifier(keys), NA_character_)
   blocks <- ceiling(n / ledgr_snapshot_hash_block_rows)
   digests <- character(blocks)
   row <- ledgr_r5_row(fields, bars = identical(table, "snapshot_bars"))
+  # One query per bounded physical batch, not per row. Retain only the
+  # compact block digests; a whole-table list aggregate defeats the cap.
   for (i in seq_len(nrow(lo))) {
     offset <- as.numeric(plan$rn[[i]]) - 1
     last <- i == nrow(lo)
