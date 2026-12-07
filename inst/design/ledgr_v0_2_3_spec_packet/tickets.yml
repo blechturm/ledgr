@@ -12526,6 +12526,12 @@ tickets:
         zero unmatched fields (877 dense and 953 Sharadar compared fields).
         Rule 5 refuses schema 127 and unsupported snapshot markers. No
         private rows left the guarded boundary; clocks are descriptive.
+      - >-
+        [Ordinary admission check](../../../dev/bench/v0_2_3_cut33_snapshot/evidence/README.md#admission-verification-on-41e0dccf),
+        exact 41e0dccf: Windows R CMD build and R CMD check without
+        vignettes or manual pass, Status OK. Debug-on testthat: 77 files,
+        8084 passes, 0 failures, warnings or skips. Hosted CI has not run;
+        no admission, merge or LDG-3329 execution is recorded.
   - id: "LDG-3329"
     title: "Remove duplicate reads in the shared snapshot-metadata helper"
     workstream: 61

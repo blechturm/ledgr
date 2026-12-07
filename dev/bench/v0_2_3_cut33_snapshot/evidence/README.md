@@ -144,9 +144,14 @@ LDG-3329 has not started.
 
 An exact Git archive built and installed under Windows R 4.6.1 for
 `R CMD check --no-manual --no-build-vignettes --ignore-vignettes`, with
-the ordinary tests running under `LEDGR_INTERNAL_DEBUG=1`. R 4.6.1 and
-DuckDB 2.0.1 were used for the economic comparison. Hosted CI was not
-run from the unpushed isolated branch.
+the ordinary tests running under `LEDGR_INTERNAL_DEBUG=1`. Both build
+and check passed; the check ended `Status: OK`. Across 77 ordinary test
+files, testthat reported 8,084 passes and zero failures, warnings or
+skips. Vignettes and the manual were outside this local check. The
+unabridged logs are in the local `pinned-41e0dccf/check/ledgr.Rcheck`
+directory under `.scratch/ws14-cut33`. R 4.6.1 and DuckDB 2.0.1 were
+used for the economic comparison. Hosted CI was not run from the
+unpushed isolated branch. The candidate still awaits admission.
 
 The exact new installed build refused a schema-127 fixture with
 `ledgr_store_rebuild_required` (cause `older`) and a current-format
