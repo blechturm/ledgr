@@ -7,6 +7,14 @@
 # corpus (identical on Windows and Ubuntu CI), and the pin's recorded refusals
 # in fixtures/snapshot-validation and fixtures/snapshot-evidence.
 
+shadow_r5_operators <- function(con) {
+  for (scope in c("TEMP ", "")) {
+    for (op in c("||", "+", "-", "//", "%")) {
+      DBI::dbExecute(con, paste0("CREATE ", scope, "MACRO \"", op, "\"(a,b) AS 77"))
+    }
+  }
+}
+
 # The conformance corpus: instruments `ids` at `times`, ordered by instrument
 # and time, open 100 + k/100 for row k, high and low one above and below,
 # close open + 0.25, volume 1000 + k.
@@ -258,8 +266,9 @@ test_that("rule 5 reproduces the conformance roots of real inputs holding every 
   on.exit(ledgr::ledgr_snapshot_close(many), add = TRUE)
   expect_identical(ledgr::ledgr_snapshot_info(many)$snapshot_hash,
                    "41099f8e0287cff365ae8530966c6d60e620ee8c0d00ebe083b0838bbdb39217")
-  expect_identical(ledgr:::ledgr_snapshot_hash(ledgr:::get_connection(many), many$snapshot_id,
-                                              batch_rows = 10000L),
+  many_con <- ledgr:::get_connection(many)
+  shadow_r5_operators(many_con)
+  expect_identical(ledgr:::ledgr_snapshot_hash(many_con, many$snapshot_id, batch_rows = 10000L),
                    "41099f8e0287cff365ae8530966c6d60e620ee8c0d00ebe083b0838bbdb39217")
 })
 
@@ -642,14 +651,10 @@ test_that("the rule-5 canary runs once and refuses drift before seal or proof", 
 test_that("borrowed and attached verification keep canonical order and the actual thread setting", {
   ids <- c("B", "a", "A")
   bars <- constant_bars(setNames(rep(list(c(1, 2, 3)), length(ids)), ids))
-  candidate <- direct_snapshot(instrument_rows(ids), bars, seal = FALSE)
+  candidate <- direct_snapshot(instrument_rows(ids), bars, seal = FALSE,
+                               path = tempfile("quoted-store-", fileext = ".duckdb"))
   baseline <- direct_snapshot(instrument_rows(ids), bars)
   threads <- function(con) DBI::dbGetQuery(con, "SELECT current_setting('threads') n")$n
-  shadow_operators <- function(con, temp) {
-    for (op in c("||", "+", "-", "//", "%")) {
-      DBI::dbExecute(con, paste0("CREATE ", temp, " MACRO \"", op, "\"(a,b) AS 77"))
-    }
-  }
   with_store(candidate$path, function(con) {
     DBI::dbExecute(con, "SET threads = 2")
     brother <- DBI::dbConnect(con@driver, dbdir = candidate$path)
@@ -660,8 +665,7 @@ test_that("borrowed and attached verification keep canonical order and the actua
     # A caller macro must never replace a built-in even after the engine
     # check has already succeeded on a different connection.
     DBI::dbExecute(con, "CREATE MACRO sha256(x) AS 'wrong'")
-    shadow_operators(con, "TEMP")
-    shadow_operators(con, "")
+    shadow_r5_operators(con)
     expect_identical(ledgr::ledgr_snapshot_seal(con, candidate$snapshot_id), baseline$root)
     expect_identical(r5_reference_root(con, candidate$snapshot_id), baseline$root)
     expect_equal(threads(con), 2)
@@ -672,8 +676,7 @@ test_that("borrowed and attached verification keep canonical order and the actua
     DBI::dbExecute(con, "SET threads = 2")
     sibling <- DBI::dbConnect(con@driver, dbdir = run_path)
     on.exit(DBI::dbDisconnect(sibling), add = TRUE)
-    shadow_operators(con, "TEMP")
-    shadow_operators(con, "")
+    shadow_r5_operators(con)
     ledgr:::ledgr_prepare_snapshot_source_tables(con, candidate$path, run_path)
     expect_identical(ledgr:::ledgr_snapshot_ensure_verified(con, candidate$snapshot_id,
       snapshot_db_path = candidate$path, force = TRUE), baseline$root)
@@ -764,6 +767,7 @@ test_that("binary composite ranges do not lose rows when the first key changes",
   ref <- r5_reference_root(con, id)
   DBI::dbExecute(con, "SET default_order='DESC'")
   DBI::dbExecute(con, "SET default_collation='NOCASE'")
+  shadow_r5_operators(con)
   expect_identical(ledgr:::ledgr_snapshot_hash(con, id, batch_rows = 10000L), ref)
   expect_identical(ledgr:::ledgr_snapshot_hash(con, id, batch_rows = 20000L), ref)
 })
