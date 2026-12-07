@@ -12517,6 +12517,15 @@ tickets:
         noise). Maintainer accepted this measured miss for 41e0dccf only;
         the gate itself did not pass. No admission is recorded; LDG-3329
         is not started.
+      - >-
+        [Admission parity](../../../dev/bench/v0_2_3_cut33_snapshot/evidence/admission-parity.csv),
+        71d2684c versus 41e0dccf: both fixtures reproduced their respective
+        seal roots and completed the run, all three sweep candidates and
+        all 26 walk-forward folds. On each fixture 138 surfaces match
+        directly; 30 were checked after validating generated IDs, with
+        zero unmatched fields (877 dense and 953 Sharadar compared fields).
+        Rule 5 refuses schema 127 and unsupported snapshot markers. No
+        private rows left the guarded boundary; clocks are descriptive.
   - id: "LDG-3329"
     title: "Remove duplicate reads in the shared snapshot-metadata helper"
     workstream: 61

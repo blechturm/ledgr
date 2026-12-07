@@ -1,0 +1,3 @@
+fixture,base_schema,candidate_schema,folds,sweep_candidates,exact_surface_digests,normalized_surfaces,compared_fields,unmatched_fields,rule4_seal_s,rule5_seal_s,rule4_forced_open_s,rule5_forced_open_s,rule4_run_s,rule5_run_s,rule4_sweep_s,rule5_sweep_s,rule4_walk_forward_s,rule5_walk_forward_s
+dense,127,128,26,3,138,30,877,0,0.340,0.260,0.360,0.280,3.560,3.800,4.460,5.280,49.620,62.220
+sharadar,127,128,26,3,138,30,953,0,30.900,15.750,17.940,7.510,55.940,53.200,79.300,74.790,554.310,544.640

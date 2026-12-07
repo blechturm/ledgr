@@ -139,3 +139,54 @@ tiny cold open, 4.5 ms beyond the gate. The 10 ms threshold remains in
 force and the CSV still records the miss. This exception is not admission
 and does not waive package checks or end-to-end economic parity.
 LDG-3329 has not started.
+
+## Admission verification on `41e0dccf`
+
+An exact Git archive built and installed under Windows R 4.6.1 for
+`R CMD check --no-manual --no-build-vignettes --ignore-vignettes`, with
+the ordinary tests running under `LEDGR_INTERNAL_DEBUG=1`. R 4.6.1 and
+DuckDB 2.0.1 were used for the economic comparison. Hosted CI was not
+run from the unpushed isolated branch.
+
+The exact new installed build refused a schema-127 fixture with
+`ledgr_store_rebuild_required` (cause `older`) and a current-format
+fixture whose snapshot marker was 99 with
+`ledgr_snapshot_hash_rule_unsupported`.
+
+The rule-4 and rule-5 arms use separately sealed stores from the same
+inputs. For Sharadar, the earlier schema-128 native adapter rebuild
+matched the v004 canonical build ID and input fingerprint of the rule-4
+arm. This admission check copies the already rebuilt stores, resets only
+the publication envelope on separate seal witnesses, and runs public
+`ledgr_snapshot_seal()`; both arms reproduce their own expected roots on
+both fixtures. Forced opens and the research workloads use other fresh
+copies so a seal cannot warm their first verification. Source stores
+are not changed. Private files and detailed logs stay on E:.
+
+On the public 100-instrument, 756-session dense fixture, both arms
+completed the run, all three sweep candidates, and all 26 walk-forward
+folds. 138 of 168 surface digests match directly. The other 30 were
+checked field by field after validating and normalizing generated IDs;
+877 compared fields match exactly. Clocks are reported separately from
+economic values. The checks verify that sweep locators point to their
+own sweep, test score labels point to the correct fold's test run, and
+ledger event IDs are their run ID plus event sequence. Train labels,
+event sequence and payloads, selected candidates, weights, cash, fills,
+equity, trades, and other compared values are not normalized. The R
+digest uses ordered typed column vectors, not printed rounding.
+
+On Sharadar, both arms completed all 26 walk-forward folds. Their first
+comparison matched the same 138 directly comparable surfaces, and the
+field-level comparison of derived identifiers and outcomes matched all
+953 fields. Both exact installed arms completed a single non-windowed
+run and all three full-history sweep candidates; retained sweep returns
+and closed trades and the full run's public economic tables matched.
+
+[Admission aggregates](admission-parity.csv) retain seal, forced-open,
+run, sweep and walk-forward clocks separately by fixture. The Sharadar
+run/sweep values in this file are from the full-window companion. These
+are descriptive clocks from concurrent verification, not the paired
+performance gates in `cold-attempt-2.csv`. The economic scripts and
+comparator are retained in the local `.scratch/ws14-cut33` directory
+as `economic.R`, `economic-diagnose.R`, `seal-copy.R` and
+`check-economic.R`; only aggregate evidence is committed.
