@@ -242,4 +242,5 @@ shared-reader refactor at `f9523726`.
 On 2026-12-08 the maintainer accepted keeping the shared checked reader
 for maintainability despite the 5% miss. This is a candidate-specific
 exception, not a pass or a threshold change. Independent code review,
-final verification and the dense/Sharadar reprofile remain before merge.
+requested before merge, passed on the first review. Final verification
+and the dense/Sharadar reprofile remain before integration.
