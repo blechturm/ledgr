@@ -518,7 +518,9 @@ ledgr_availability_provider_from_plan <- function(plan,
     cutoff <- as.POSIXct(cutoff, tz = "UTC")
     members <- members_at(as.numeric(cutoff))
     held <- names(positions)[as.numeric(positions) != 0]
-    held_nonmembers <- ledgr_availability_stable_ids(setdiff(held, members))
+    # Held nonmembers, usually none; the stable-ID order drops duplicates.
+    extra <- held[!held %in% members]
+    held_nonmembers <- if (length(extra) > 0L) ledgr_availability_stable_ids(extra) else character()
     axis <- unique(c(members, held_nonmembers))
     resolved <- prepared_facts(cutoff, axis)
     restrictions <- ledgr_availability_restrictions(

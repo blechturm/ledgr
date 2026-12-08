@@ -240,6 +240,22 @@ ledgr_corporate_action_plan <- function(rows,
   entitlement_missing_idx <- pmax(effective_idx, knowledge_idx, na.rm = FALSE)
   entitlement_missing_idx[!entitlement_missing] <- NA_integer_
 
+  # Rows by the pulse they are due on: one slot per pulse position, rows in
+  # their own order, and a row with no due pulse (NA) in no slot.
+  n_pulse <- length(pulses_posix)
+  by_pulse <- function(row, due) {
+    slots <- vector("list", n_pulse)
+    groups <- split(row, due)
+    slots[as.integer(names(groups))] <- groups
+    slots
+  }
+  # The rows of pulse `index`; none for an index that is not a pulse
+  # position (zero, past the last pulse, NA or fractional).
+  rows_at <- function(slots, index) {
+    if (is.na(index) || index < 1L || index > n_pulse || index != trunc(index)) return(integer())
+    slots[[index]] %||% integer()
+  }
+
   state <- new.env(parent = emptyenv())
   state$rows <- rows
   state$entitlement_idx <- as.integer(entitlement_idx)
@@ -253,12 +269,12 @@ ledgr_corporate_action_plan <- function(rows,
   state$disposition_due_idx <- as.integer(disposition_due_idx)
   state$quantity_due_idx <- as.integer(quantity_due_idx)
   state$clock_missing <- clock_missing
-  state$clock_missing_by_pulse <- split(
+  state$clock_missing_by_pulse <- by_pulse(
     seq_len(nrow(rows))[clock_missing],
     knowledge_idx[clock_missing]
   )
   state$entitlement_missing <- entitlement_missing
-  state$entitlement_missing_by_pulse <- split(
+  state$entitlement_missing_by_pulse <- by_pulse(
     seq_len(nrow(rows)),
     entitlement_missing_idx
   )
@@ -272,13 +288,13 @@ ledgr_corporate_action_plan <- function(rows,
   state$policy <- ledgr_corporate_action_identity_decode(policy_identity)$policy
   state$identity <- policy_identity
   state$instrument_ids <- instrument_ids
-  state$entitlement_by_pulse <- split(seq_len(nrow(rows)), entitlement_idx)
-  state$cash_due_by_pulse <- split(seq_len(nrow(rows)), cash_due_idx)
-  state$disposition_due_by_pulse <- split(
+  state$entitlement_by_pulse <- by_pulse(seq_len(nrow(rows)), entitlement_idx)
+  state$cash_due_by_pulse <- by_pulse(seq_len(nrow(rows)), cash_due_idx)
+  state$disposition_due_by_pulse <- by_pulse(
     seq_len(nrow(rows)),
     disposition_due_idx
   )
-  state$quantity_due_by_pulse <- split(seq_len(nrow(rows)), quantity_due_idx)
+  state$quantity_due_by_pulse <- by_pulse(seq_len(nrow(rows)), quantity_due_idx)
 
   if (is.null(existing_postings)) {
     existing_postings <- if (all(c("source", "source_fact_id") %in% names(existing_events))) {
@@ -354,7 +370,7 @@ ledgr_corporate_action_plan <- function(rows,
   }
 
   bind_boundary <- function(index, positions) {
-    selected <- state$entitlement_by_pulse[[as.character(index)]] %||% integer()
+    selected <- rows_at(state$entitlement_by_pulse, index)
     selected <- selected[!state$bound[selected]]
     if (length(selected) > 0L) {
       ids <- as.character(state$rows$parent_instrument_id[selected])
@@ -367,10 +383,8 @@ ledgr_corporate_action_plan <- function(rows,
   }
 
   check_clocks <- function(index) {
-    missing_entitlement <-
-      state$entitlement_missing_by_pulse[[as.character(index)]] %||% integer()
-    selected <- state$clock_missing_by_pulse[[as.character(index)]] %||%
-      integer()
+    missing_entitlement <- rows_at(state$entitlement_missing_by_pulse, index)
+    selected <- rows_at(state$clock_missing_by_pulse, index)
     if (length(selected) == 0L && length(missing_entitlement) > 0L) {
       row <- state$rows[missing_entitlement[[1L]], , drop = FALSE]
       rlang::abort(
@@ -411,7 +425,9 @@ ledgr_corporate_action_plan <- function(rows,
   }
 
   has_cashflow <- function() any(state$cash_eligible)
-  has_disposition <- function() any(state$disposition_eligible)
+  # Eligibility is fixed when the plan is built.
+  any_disposition <- any(disposition_eligible)
+  has_disposition <- function() any_disposition
   event_kinds <- function() {
     c(
       if (has_cashflow()) "CASHFLOW",
@@ -420,8 +436,7 @@ ledgr_corporate_action_plan <- function(rows,
   }
 
   check_quantity_effects <- function(index) {
-    selected <- state$quantity_due_by_pulse[[as.character(index)]] %||%
-      integer()
+    selected <- rows_at(state$quantity_due_by_pulse, index)
     selected <- selected[
       !state$quantity_checked[selected] & state$bound[selected]
     ]
@@ -440,7 +455,7 @@ ledgr_corporate_action_plan <- function(rows,
 
   post_cash <- function(index, run_id, event_seq, output_handler, state_value,
                         marks = NULL) {
-    selected <- state$cash_due_by_pulse[[as.character(index)]] %||% integer()
+    selected <- rows_at(state$cash_due_by_pulse, index)
     selected <- selected[!state$cash_posted[selected] & state$bound[selected]]
     if (length(selected) == 0L) {
       return(list(state = state_value, next_event_seq = as.integer(event_seq)))
@@ -507,8 +522,7 @@ ledgr_corporate_action_plan <- function(rows,
       dispositions = 0L,
       stopped = NULL
     )
-    selected <- state$disposition_due_by_pulse[[as.character(index)]] %||%
-      integer()
+    selected <- rows_at(state$disposition_due_by_pulse, index)
     selected <- selected[
       !state$disposition_posted[selected] & state$bound[selected]
     ]

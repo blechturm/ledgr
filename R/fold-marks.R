@@ -132,8 +132,9 @@ ledgr_marks_valuation_stop <- function(m, ts_posix, ids = m$cids[m$columns$held 
 ledgr_marks_frozen <- function(m, before) {
   ids <- m$cids
   now <- ids[m$columns$held & m$columns$frozen]
-  entered <- setdiff(now, before)
-  exited <- setdiff(before, now)
+  # setdiff() of an empty set is that set; most pulses have no frozen holding.
+  entered <- if (length(now) > 0L) setdiff(now, before) else now
+  exited <- if (length(before) > 0L) setdiff(before, now) else before
   v <- m$valuation
   groups <- list()
   if (length(entered) > 0L) {

@@ -125,10 +125,7 @@ ledgr_availability_valuation_state <- function(bars_mat,
       source[frozen] <- "frozen_close"
     }
     names(source) <- axis
-    source_ts <- stats::setNames(
-      as.POSIXct(rep(NA_real_, length(axis)), origin = "1970-01-01", tz = "UTC"),
-      axis
-    )
+    source_ts <- stats::setNames(.POSIXct(rep(NA_real_, length(axis)), tz = "UTC"), axis)
     has_source <- !is.na(source_position)
     source_ts[has_source] <- pulses_posix[source_position[has_source]]
 
