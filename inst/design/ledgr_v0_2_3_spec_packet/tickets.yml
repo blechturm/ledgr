@@ -12646,3 +12646,16 @@ tickets:
         review is recorded below; final verification and reprofile
         remain before merge.
       - "Implementation review: PASS (independent clean-context Claude CLI, Type 1; product range 6bd03cf1..f9523726, exception at e9baeb53). No findings after checking the shared read, refusal order, proof boundary, connection lifecycle and detector scope. Source review only; not the post-reprofile workstream close."
+      - >-
+        [Final candidate verification and separate reprofiles](../../../dev/bench/v0_2_3_cut33_snapshot/evidence/final-reprofile.md):
+        exact e9baeb53 builds and R CMD check passes (8,098 debug-on
+        assertions, no failures, warnings or skips); debug parity is
+        exact across 11 workloads and 49 outputs. Installed 6f8e7012
+        versus e9baeb53 matches 21 output/identity surfaces per family.
+        The final warm record is valid (96/96), but Sharadar durable run
+        is 4.80% slower (+491.6 ms, A/A noise 102.5 ms, all 12 pairs
+        slower). No other cell shows a wall regression. The existing
+        maintainability exception covers the 5% saving miss, not this
+        slowdown. Diagnostic profiles locate the direct header read
+        saving but do not establish the slowdown's cause. No gate retry,
+        final workstream review, cut close or merge before disposition.

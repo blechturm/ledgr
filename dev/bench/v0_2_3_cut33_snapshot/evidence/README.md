@@ -243,4 +243,7 @@ On 2026-12-08 the maintainer accepted keeping the shared checked reader
 for maintainability despite the 5% miss. This is a candidate-specific
 exception, not a pass or a threshold change. Independent code review,
 requested before merge, passed on the first review. Final verification
-and the dense/Sharadar reprofile remain before integration.
+and the separate dense and Sharadar reprofiles are in the
+[final-candidate record](final-reprofile.md). The final warm Sharadar
+durable-run slowdown is outside this exception, so integration and the
+formal workstream close review are held.
