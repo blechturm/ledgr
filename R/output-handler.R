@@ -405,7 +405,12 @@ ledgr_output_handler <- function(sink, .event_initial_capacity = 1024L) {
     invisible(TRUE)
   }
 
-  handler$init_buffers <- function(max_events) {
+  # `max_events` is the run's fill-event limit and `batch_rows` the terminal
+  # transfer's batch bound. A retaining sink's room is its entry events plus
+  # the limit. A draining sink's buffer stages one transfer batch of fills
+  # and accepted rows, so its room is the batch bound; the limit stays P5's
+  # refusal (fold-loop.R).
+  handler$init_buffers <- function(max_events, batch_rows) {
     if (isTRUE(sink$drains)) {
       # A draining sink starts every fold with an empty buffer.
       state$event_count <- 0L
@@ -413,13 +418,47 @@ ledgr_output_handler <- function(sink, .event_initial_capacity = 1024L) {
       state$event_capacity <- 0L
       if (is.function(sink$reset_states)) sink$reset_states()
     }
-    state$event_max_capacity <- ledgr_event_buffer_checked_capacity(
+    limit <- ledgr_event_buffer_checked_capacity(
       if (isTRUE(sink$drains)) max_events else state$event_count + as.integer(max_events),
       "`max_events`"
     )
+    state$event_max_capacity <- if (isTRUE(sink$drains)) {
+      ledgr_event_buffer_checked_capacity(batch_rows, "`batch_rows`")
+    } else {
+      limit
+    }
     ensure_event_capacity(state$event_count + 1L)
     pending_fills <<- NULL
     if (is.function(sink$reset_legs)) sink$reset_legs()
+    invisible(TRUE)
+  }
+
+  # -- Staging ---------------------------------------------------------------
+
+  # Room for `n` more staged rows. A retaining sink only grows its buffer. A
+  # draining sink first appends its staged batch when the rows would pass the
+  # batch bound, so an append holds at most that many rows whatever the mix
+  # of fills and accepted rows.
+  make_room <- function(n) {
+    if (isTRUE(sink$drains) && state$event_count + n > state$event_max_capacity) handler$flush_pending()
+    invisible(NULL)
+  }
+
+  # Stages accepted rows by index into the event buffer, column by column.
+  stage_event_rows <- function(rows) {
+    if (!is.null(rows) && nrow(rows) > 0L) {
+      if (.ledgr_debug) debug_append(rows)
+      n <- nrow(rows)
+      make_room(n)
+      start <- state$event_count + 1L
+      end <- state$event_count + n
+      ensure_event_capacity(end)
+      idx <- start:end
+      for (name in ledgr_output_event_columns) {
+        ledgr_event_buffer_setv(state$event_cols, name, idx, rows[[name]])
+      }
+      state$event_count <- end
+    }
     invisible(TRUE)
   }
 
@@ -451,6 +490,7 @@ ledgr_output_handler <- function(sink, .event_initial_capacity = 1024L) {
     block <- pending_fills
     if (!is.null(block)) {
       n <- length(block$event_seq)
+      make_room(n)
       start <- state$event_count + 1L
       end <- state$event_count + n
       ensure_event_capacity(end)
@@ -543,13 +583,10 @@ ledgr_output_handler <- function(sink, .event_initial_capacity = 1024L) {
     handler$write_telemetry <- sink$write_telemetry
     handler$store_session_telemetry <- sink$store_session_telemetry
     handler$pending_event_count <- function() as.integer(state$event_count)
-    handler$append_event_rows <- function(rows) {
-      if (!is.null(rows) && nrow(rows) > 0L) {
-        if (.ledgr_debug) debug_append(rows)
-        sink$append_events(rows)
-      }
-      invisible(TRUE)
-    }
+    # Fill blocks and accepted rows share the staged batch; make_room()
+    # appends it before a block that would pass the batch bound, and the
+    # transfer appends the rest once at its end.
+    handler$append_event_rows <- stage_event_rows
     handler$flush_pending <- function() {
       n <- state$event_count
       if (n > 0L) {
@@ -575,21 +612,7 @@ ledgr_output_handler <- function(sink, .event_initial_capacity = 1024L) {
   handler$diagnostics <- sink$diagnostics
   handler$inline_summary <- sink$inline_summary
 
-  handler$append_event_rows <- function(rows) {
-    if (!is.null(rows) && nrow(rows) > 0L) {
-      if (.ledgr_debug) debug_append(rows)
-      n <- nrow(rows)
-      start <- state$event_count + 1L
-      end <- state$event_count + n
-      ensure_event_capacity(end)
-      idx <- start:end
-      for (name in ledgr_output_event_columns) {
-        ledgr_event_buffer_setv(state$event_cols, name, idx, rows[[name]])
-      }
-      state$event_count <- end
-    }
-    invisible(TRUE)
-  }
+  handler$append_event_rows <- stage_event_rows
 
   handler$append_compiled_spot_batch <- function(batch) {
     n <- length(batch$event_seq)

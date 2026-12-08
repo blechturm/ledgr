@@ -79,7 +79,8 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
     }
   }
   max_events <- max(1L, n_pulse * n)
-  output_handler$init_buffers(max_events)
+  bound <- 65536L                     # the terminal transfer's batch bound, in rows
+  output_handler$init_buffers(max_events, bound)
   # Corporate actions (fold-facts.R, Section 19.13): the corporate-action
   # plan, its capture and the accepted rows, and on a marked run each pulse's
   # context; one binding, as marks_state. Built from the fold's own handler
@@ -784,8 +785,9 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
   # in bounded terminal batches: pulse ranges whose rows fit the batch bound are
   # expanded one range at a time, and each range's writes are split into
   # batches of at most that many rows (a single pulse wider than the bound
-  # is expanded alone and written in several batches). Durable events drain
-  # after every batch, so each batch is one real store append.
+  # is expanded alone and written in several batches). A draining handler
+  # stages fills and accepted rows together and appends when the next block
+  # would pass the bound; the rest is appended once after the last row.
   loop_publish <- function() {
     if (n_pulse == 0L) {
       # No pulse: drain the empty writer, no completion evidence.
@@ -795,7 +797,6 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
       return(invisible(NULL))
     }
     lay <- loop_layout()
-    bound <- 65536L
     # The writer's chunk holds at most the rows this fold can write (the
     # layout's upper bound), never more than the batch bound (holistic B H5);
     # with fewer rows than the bound nothing flushes before drain(), as before.

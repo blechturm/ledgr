@@ -338,10 +338,12 @@ ledgr_facts_rows <- function(facts_state) {
 }
 
 # Fill rows `fr` (ascending) of the typed fill records `fl` to handler `h` in
-# event_seq order: each run of contiguous fill numbers in appends of at most
+# event_seq order: each run of contiguous fill numbers in blocks of at most
 # `bound` rows, preceded by the accepted corporate-action rows `ca` numbered
 # below it, from row `cur`. Returns the next corporate-action
-# row. Loops over runs and batches, not over events.
+# row. Loops over runs and batches, not over events. The handler stages the
+# blocks: a draining one appends its staged batch when the next block would
+# pass its batch bound, and the caller flushes the rest after the last row.
 ledgr_facts_emit <- function(h, fl, ids, fr, ca, cur, bound, tick) {
   if (length(fr) == 0L) return(cur)
   ev <- fl$evseq[fr]
@@ -357,13 +359,12 @@ ledgr_facts_emit <- function(h, fl, ids, fr, ca, cur, bound, tick) {
           open_qty = fl$open_qty[rows], realized_close = fl$realized_close[rows]))
       }
       h$flush_pulse_events()
-      if (h$pending_event_count() > 0L) h$flush_pending()
     }
   }
   cur
 }
 
-# Writes accepted rows `cur`.. numbered below `below` to `h`, in appends of at
+# Hands accepted rows `cur`.. numbered below `below` to `h`, in blocks of at
 # most `bound` rows; returns the next row to write. `ca$event_seq` is
 # immutable and increasing (blocks are accepted in event_seq order; asserted
 # once in debug by the terminal transfer), so the search skips findInterval's
