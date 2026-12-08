@@ -12530,8 +12530,15 @@ tickets:
         [Ordinary admission check](../../../dev/bench/v0_2_3_cut33_snapshot/evidence/README.md#admission-verification-on-41e0dccf),
         exact 41e0dccf: Windows R CMD build and R CMD check without
         vignettes or manual pass, Status OK. Debug-on testthat: 77 files,
-        8084 passes, 0 failures, warnings or skips. Hosted CI has not run;
-        no admission, merge or LDG-3329 execution is recorded.
+        8084 passes, 0 failures, warnings or skips.
+      - >-
+        [Hosted CI and formatting correction](../../../dev/bench/v0_2_3_cut33_snapshot/evidence/README.md#hosted-ci-and-formatting-correction):
+        the full tier on c291456d passed all package jobs but failed the
+        blocking formatting job on five brace findings. The maintainer
+        accepted LDG-3328 on 2026-12-08 with the formatting block to fix;
+        571a81d4 adds only the required braces and whitespace. Record
+        admission after the corrected hosted run passes. No merge or
+        LDG-3329 execution is recorded.
   - id: "LDG-3329"
     title: "Remove duplicate reads in the shared snapshot-metadata helper"
     workstream: 61

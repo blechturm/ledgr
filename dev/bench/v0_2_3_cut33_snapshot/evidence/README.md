@@ -150,8 +150,8 @@ files, testthat reported 8,084 passes and zero failures, warnings or
 skips. Vignettes and the manual were outside this local check. The
 unabridged logs are in the local `pinned-41e0dccf/check/ledgr.Rcheck`
 directory under `.scratch/ws14-cut33`. R 4.6.1 and DuckDB 2.0.1 were
-used for the economic comparison. Hosted CI was not run from the
-unpushed isolated branch. The candidate still awaits admission.
+used for the economic comparison. See the hosted CI record below for the
+subsequent branch checks.
 
 The exact new installed build refused a schema-127 fixture with
 `ledgr_store_rebuild_required` (cause `older`) and a current-format
@@ -195,3 +195,15 @@ performance gates in `cold-attempt-2.csv`. The economic scripts and
 comparator are retained in the local `.scratch/ws14-cut33` directory
 as `economic.R`, `economic-diagnose.R`, `seal-copy.R` and
 `check-economic.R`; only aggregate evidence is committed.
+
+## Hosted CI and formatting correction
+
+The [first full run](https://github.com/blechturm/ledgr/actions/runs/47944850796)
+on `c291456d` passed Windows, Ubuntu release, Ubuntu R 4.6.0 and the
+minimal-dependency check. It failed the blocking formatting job on five
+brace findings in the SQL encoder and the reference-test helper. The
+maintainer accepted LDG-3328 on 2026-12-08 with that block to fix.
+`571a81d4` adds only the required braces and whitespace; both files have
+identical non-brace R parse tokens to the reviewed `41e0dccf`. No change
+to rule-5 bytes, SQL statements, refusals or thread policy is intended.
+The corrected head still needs a green hosted run before admission.
