@@ -12601,3 +12601,16 @@ tickets:
         under ordinary full suite, debug parity and package check; walk
         the seven shapes, record accepted identity deltas from LDG-3328
         alone and route affected peer cells to WS3 before certification.
+    evidence:
+      - >-
+        Initial candidate, not admitted. The shared validator reads one
+        checked snapshot header; preparation reuses it and parses seal
+        metadata only after the stored-root check. The independent public
+        validator entry and public snapshot-info counts remain available.
+        dev/bench/v0_2_3_cut33_snapshot/check-warm-metadata.R observes one
+        header read and zero count queries on the candidate, versus two
+        header reads and four count queries on the earlier rule-5 build
+        41e0dccf. The three focused suites for scoring, context and
+        off-session bars pass. The four registered warm cells, installed
+        comparison, exact output and identity checks, and final reprofile
+        are not yet run for this ticket.

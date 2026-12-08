@@ -1,6 +1,49 @@
 # contracts.md#contract-execution-window-start
 # Independent reference: one share bought at 50 and marked at 60 earns 10.
 
+# LDG-3329: sharing the header read must not change the order of refusals.
+test_that("feature metadata preserves missing, unsealed, root and date refusal order", {
+  snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = c(10, 11, 12))),
+    db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  read_meta <- ledgr:::ledgr_precompute_snapshot_meta
+  expect_identical(read_meta(snapshot), list(snapshot_hash = ledgr::ledgr_snapshot_info(snapshot)$snapshot_hash,
+    start = "2020-01-01T00:00:00Z", end = "2020-01-03T00:00:00Z"))
+  expect_error(read_meta(NULL), "`snapshot` must be a ledgr_snapshot.",
+    fixed = TRUE, class = "ledgr_invalid_args")
+  missing <- snapshot
+  missing$snapshot_id <- "absent"
+  expect_error(read_meta(missing), "Snapshot not found: absent",
+    fixed = TRUE, class = "LEDGR_SNAPSHOT_NOT_FOUND")
+  missing$snapshot_id <- ""
+  expect_error(read_meta(missing), "`snapshot_id` must be a non-empty character scalar.",
+    fixed = TRUE, class = "ledgr_invalid_args")
+
+  con <- ledgr:::get_connection(snapshot)
+  hash <- ledgr::ledgr_snapshot_info(snapshot)$snapshot_hash
+  update <- function(status, root, metadata) {
+    DBI::dbExecute(con, "UPDATE snapshots SET status = ?, snapshot_hash = ?, meta_json = ? WHERE snapshot_id = ?",
+      params = list(status, root, metadata, snapshot$snapshot_id))
+  }
+  update("CREATED", NA_character_, "{")
+  feature <- list(ledgr::ledgr_ind_sma(2L))
+  expect_error(ledgr::ledgr_feature_contract_check(snapshot, feature), "current status is CREATED.",
+    fixed = TRUE, class = "ledgr_snapshot_not_sealed")
+  expect_error(read_meta(snapshot), "current status is CREATED.", fixed = TRUE, class = "ledgr_snapshot_not_sealed")
+  update("SEALED", NA_character_, "{")
+  expect_error(read_meta(snapshot), "`snapshot` must have a stored snapshot_hash.",
+    fixed = TRUE, class = "ledgr_invalid_snapshot")
+  update("SEALED", hash, "{")
+  expect_error(read_meta(snapshot), "`snapshot` must provide start/end metadata.",
+    fixed = TRUE, class = "ledgr_invalid_snapshot")
+  update("SEALED", hash, NA_character_)
+  expect_error(read_meta(snapshot), "`snapshot` must provide start/end metadata.",
+    fixed = TRUE, class = "ledgr_invalid_snapshot")
+  DBI::dbExecute(con, "UPDATE ledgr_schema_metadata SET value = '127' WHERE key = 'experiment_store_schema_version'")
+  err <- expect_error(read_meta(snapshot), class = "ledgr_store_rebuild_required")
+  expect_identical(err$cause, "older")
+})
+
 test_that("dated openings bound scoring in runs, sweeps, promotion and windows", {
   snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = c(10, 20, 30, 40, 50, 60))),
     db_path = tempfile(fileext = ".duckdb"))

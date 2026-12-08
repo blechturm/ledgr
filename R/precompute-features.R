@@ -387,16 +387,14 @@ ledgr_warn_large_grid_without_precomputed_features <- function(param_grid, preco
 }
 
 ledgr_precompute_snapshot_meta <- function(snapshot) {
-  release <- ledgr_snapshot_hold(snapshot)
-  on.exit(release(), add = TRUE)
-  ledgr_feature_contract_check_validate_snapshot(snapshot)
-  info <- ledgr_snapshot_info(snapshot)
-  snapshot_hash <- info$snapshot_hash[[1]]
-  start <- info$start_date[[1]]
-  end <- info$end_date[[1]]
+  info <- ledgr_feature_contract_check_validate_snapshot(snapshot)
+  snapshot_hash <- info$snapshot_hash[[1L]]
   if (!is.character(snapshot_hash) || length(snapshot_hash) != 1L || is.na(snapshot_hash) || !nzchar(snapshot_hash)) {
     rlang::abort("`snapshot` must have a stored snapshot_hash.", class = "ledgr_invalid_snapshot")
   }
+  metadata <- ledgr_snapshot_info_parse_meta(info$meta_json[[1L]])
+  start <- ledgr_snapshot_info_meta_chr(metadata, "start_date")
+  end <- ledgr_snapshot_info_meta_chr(metadata, "end_date")
   if (!is.character(start) || length(start) != 1L || is.na(start) || !nzchar(start) ||
       !is.character(end) || length(end) != 1L || is.na(end) || !nzchar(end)) {
     rlang::abort("`snapshot` must provide start/end metadata.", class = "ledgr_invalid_snapshot")

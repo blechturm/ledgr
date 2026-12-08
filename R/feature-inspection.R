@@ -160,14 +160,28 @@ ledgr_feature_contract_check_validate_snapshot <- function(snapshot) {
   if (!inherits(snapshot, "ledgr_snapshot")) {
     rlang::abort("`snapshot` must be a ledgr_snapshot.", class = "ledgr_invalid_args")
   }
-  info <- ledgr_snapshot_info(snapshot)
-  if (!identical(info$status[[1]], "SEALED")) {
+  release <- ledgr_snapshot_hold(snapshot)
+  on.exit(release(), add = TRUE)
+  con <- get_connection(snapshot)
+  ledgr_store_assert_current(con)
+  id <- snapshot$snapshot_id
+  if (!is.character(id) || length(id) != 1L || is.na(id) || !nzchar(id)) {
+    rlang::abort("`snapshot_id` must be a non-empty character scalar.", class = "ledgr_invalid_args")
+  }
+  info <- DBI::dbGetQuery(con,
+    "SELECT status, snapshot_hash, meta_json FROM snapshots WHERE snapshot_id = ?",
+    params = list(id)
+  )
+  if (nrow(info) != 1L) {
+    rlang::abort(sprintf("Snapshot not found: %s", id), class = "LEDGR_SNAPSHOT_NOT_FOUND")
+  }
+  if (!identical(info$status[[1L]], "SEALED")) {
     rlang::abort(
-      sprintf("`snapshot` must be SEALED for feature-contract feasibility checks; current status is %s.", info$status[[1]]),
+      sprintf("`snapshot` must be SEALED for feature-contract feasibility checks; current status is %s.", info$status[[1L]]),
       class = c("ledgr_snapshot_not_sealed", "ledgr_invalid_snapshot")
     )
   }
-  invisible(TRUE)
+  invisible(info)
 }
 
 ledgr_snapshot_bar_counts <- function(snapshot) {
