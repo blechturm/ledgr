@@ -6781,6 +6781,7 @@ workstreams:
     depends_on_workstream: 61
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "after LDG-3330's final verification, before the cut closes", reason: "Check that stored events, their order, the single transaction and every refusal are unchanged, that the staging room no longer depends on the fill-event limit while the P5 limit refusal does, and that the paired record supports the keep decision. Walk the seven shapes on the transfer path and inspect the dense and sweep regression cells."}
+    close_review: "PASS at a68512da, product 46cd0745 (independent clean-context Codex, Type 1); no findings and no patch. The review probed partial-room batches, repeated drains, the oversized-block and limit refusals and the memory sink against the baseline in both debug modes, recomputed every timing aggregate from the raw pairs, and compared all 15 output digest files. It inspected the suite, check and lint logs without rerunning them, and ran no timing job or profile."
 tickets:
   - id: "LDG-3126"
     title: "Activate the v0.2.3 ticket authority"
@@ -12828,7 +12829,7 @@ tickets:
   - id: "LDG-3330"
     title: "Append durable events once per row batch, not per fill or corporate-action run"
     workstream: 62
-    status: "open"
+    status: "complete"
     priority: "P1"
     effort: "M"
     dependencies: []
