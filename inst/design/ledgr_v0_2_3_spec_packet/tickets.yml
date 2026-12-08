@@ -6113,6 +6113,109 @@ cuts:
       and point-in-time run/sweep paths, before certification. The
       production lake rebuild stays at final format freeze; WS13 owns
       the rule-5 engine-dependency reassessment. No second-pass ticket.
+  - id: 34
+    name: "WS14 second pass: one store append per event batch"
+    cut: "2026-12-08"
+    status: "accepted"
+    accepted: >-
+      2026-12-08 by the maintainer ("accepted") after the cut review's
+      NEEDS_TYPE_2, the maintainer's disposition to drop the contract
+      clause, and the focused confirmation PASS with no patch.
+      Implementation starts with LDG-3330's protocol and baseline record
+      before any product edit. No push or merge into release/v0.2.3
+      without a separate instruction.
+    opening: >-
+      Drafted by Claude at release/v0.2.3 5f90ad6a on 2026-12-08 at the
+      maintainer's direction ("good let's do it") after the publication
+      finding below. Claude implements; Codex reviews the cut, the
+      implementation and the evidence.
+    authority: >-
+      macro_plan.md#ws14-performance-convergence-checkpoint: the optional
+      second bounded pass (a named bottleneck with a reproducible, material
+      cost on a release workload, a credible fix and a stopping criterion)
+      and its "Durable publication first" follow-up. Cut 33's
+      [remaining options](../../../dev/bench/v0_2_3_cut33_snapshot/evidence/final-reprofile.md#remaining-options-and-disposition).
+      ../contracts.md#contract-execution-event-staging, the terminal-transfer
+      rule ("transferred exactly once, in event-sequence order and in
+      batches of at most 65,536 rows ... The durable sink appends each
+      batch to the store inside the fold's one transaction"). The
+      optimization manual and plain-suite policy remain binding.
+    measured_inputs: >-
+      Product e9baeb53 (R/ and src/ identical at 5f90ad6a), Windows R 4.6.1,
+      DuckDB 2.0.1. Cut 33's final reprofile of the full-history Sharadar
+      momentum run (7,213 pulses, run wall 29.86 s under Rprof) attributes
+      7.26 s to durable publication. Re-bucketing the same stack file:
+      all DBI appends account for about 6.87 s; ledger-event appends
+      account for about 6.67 s inside DBI and 6.72 s including their sink
+      wrapper, 3.51 s from fill flushes (ledgr_facts_emit) and 3.20 s
+      from accepted P1 rows (ledgr_facts_emit_ca). Commit accounts for
+      0.28 s. Native execution samples do not separately measure
+      insertion cost. The stored run holds 4,009 event rows (3,594
+      fills, 415 corporate-action rows) in 469 alternating fill and
+      corporate-action runs on 725 pulses. Codex's independent
+      reconstruction of the run's layout through the unchanged emitters
+      counts three expansion windows and exactly 469 appends, where the
+      row bound would allow one. Replaying those rows into an in-memory
+      table with the store's ledger_events definition, five repetitions:
+      469 appends take a median 9.80 s (20.9 ms each; 10.54 s in Codex's
+      repeat) and one append of all rows takes 0.02 s (0.03 s). The
+      short-window run (672 pulses,
+      12.24 s) attributes 0.90 s to publication. The replay is an isolated
+      probe, not an end-to-end saving; sampling is about 15.6 ms. The
+      macro plan's 2026-12-07 note that "the writer already batches
+      appends" holds for fill-only runs, not for runs whose
+      corporate-action rows interleave with fills.
+    decisions: >-
+      Proposed, accepted only with this cut. (1) One change: accepted P1
+      rows and fill blocks stage in the handler's one event buffer in
+      event-sequence order, and the durable sink appends when the next
+      block would pass the 65,536-row bound and once at the end. Nothing
+      else about publication changes. (2) The staging room of a batch is
+      the row bound, not the run's fill-event limit; the limit and its
+      ledgr_event_buffer_capacity_exceeded refusal stay at P5, counted
+      over fill events only; the memory sink's entry-relative room is
+      unchanged. (3) No contract change. The terminal-transfer rule keeps
+      "at most 65,536 rows", which both the current per-run appends and
+      the combined batches satisfy; a batch may end short of the bound.
+      The first draft added a clause requiring combined batches split
+      only at the bound; the cut review returned NEEDS_TYPE_2 because a
+      contract change needs an RFC, and the maintainer dropped the clause
+      on 2026-12-08. Combined batching is therefore an implementation
+      property recorded by this cut's dev check and timing record, not a
+      contracted rule, and the suite gains no test for it. (4) Keep the
+      change only if the full-history Sharadar durable run saves at least
+      10% of its paired median wall and more than its A/A noise, with no
+      slowdown beyond A/A noise in the short-window Sharadar run, the
+      dense run or either sweep. A miss, tie, contradictory record or any
+      output difference reverts the change and returns to the maintainer;
+      no retry and no widened noise. (5) Stopping
+      criterion: this one change. No second attempt at publication in
+      this cut, whatever remains in the bucket afterwards.
+    sequencing: >-
+      Cut 33 is integrated. One workstream (62), one ticket (LDG-3330).
+      Order inside the ticket: register the protocol and record the
+      baseline A/A before product edits; implement; exact-output
+      comparison; paired timing; final verification. One independent
+      Type 1 close review follows. After close, the choice between a
+      further bounded pass (the P1 R-side probes remain the named
+      alternative) and release rehearsal returns to the maintainer.
+    identity_and_release_impact: >-
+      Snapshot content identity none; run configuration identity none;
+      store format and fingerprint unchanged at 128. Stored ledger_events
+      rows and their insertion order are unchanged. Release impact: one
+      NEWS line under performance and the affected durable-run peer cells
+      handed to WS3. No contract, taught behavior, API or dependency
+      change.
+    out_of_scope: >-
+      Replacing DBI::dbAppendTable() or its statement building, a DuckDB
+      appender, prepared-statement or connection caching, diagnostics and
+      summary appends, commit or checkpoint changes, the memory sink and
+      sweeps beyond the regression check, P1 valuation and settlement,
+      bounded history, sweep reuse, seal metadata counts, hydration sort
+      and ingest. No compiled code, no cache, no new execution-mode
+      branch. Publish no speed claim from the probe.
+    workstreams: [62]
+    cut_review: "Round 1: NEEDS_TYPE_2 in [cut_review_34.md](cut_review_34.md) (independent clean-context Codex, Type 1). F1 (the added contract clause needs an RFC) resolved by the maintainer's 2026-12-08 disposition to drop the clause; F2 (flush-before-overflow contradicts full batches) falls with it; F3 (witness boundaries) and F4 (profile attribution) applied. The review reproduced the event counts, the 469 appends and the replay timing by its own route. Round 2: focused confirmation PASS (independent clean-context Codex, Type 1), no findings and no patch: no contract change or contracted obligation remains, the flush rule is consistent, the dev check can fail and is not a suite test, and the measured inputs match the reproduced aggregates."
 review_gate:
   status: "retired"
   authority: "inst/design/rfc/rfc_governance_lifecycle_v0_2_2_synthesis.md Section 5, accepted 2026-10-14"
@@ -6671,6 +6774,13 @@ workstreams:
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "after LDG-3329 and the final reprofile, before the cut closes", reason: "Check rule-5 byte pins, compatibility/refusal and proof scope, matched installed adoption and separate metadata attribution. Walk the seven shapes on touched paths; inspect the dense and Sharadar end-to-end and exact economic records."}
     close_review: "PASS_AFTER_PATCHES at 71a084ff (independent clean-context Claude CLI, Type 1; [close_review_61.md](close_review_61.md)); F1-F5 satisfied by recording the remaining routes, identity deltas, table text, inherited tiny-bars exception and passing formatting lint. No product change, new benchmark or unresolved finding."
+  - id: 62
+    name: "One store append per event batch (macro WS14)"
+    cut: 34
+    status: "open"
+    depends_on_workstream: 61
+    requires_review_acceptance: true
+    review: {mode: "Type 1", point: "after LDG-3330's final verification, before the cut closes", reason: "Check that stored events, their order, the single transaction and every refusal are unchanged, that the staging room no longer depends on the fill-event limit while the P5 limit refusal does, and that the paired record supports the keep decision. Walk the seven shapes on the transfer path and inspect the dense and sweep regression cells."}
 tickets:
   - id: "LDG-3126"
     title: "Activate the v0.2.3 ticket authority"
@@ -12715,3 +12825,78 @@ tickets:
         [blocking formatting lint](../../../dev/bench/v0_2_3_cut33_snapshot/evidence/final-reprofile.md#final-formatting-check)
         on lint inputs identical to e9baeb53 (229 files, zero findings).
         No test or product changes and no further timing attempt.
+  - id: "LDG-3330"
+    title: "Append durable events once per row batch, not per fill or corporate-action run"
+    workstream: 62
+    status: "open"
+    priority: "P1"
+    effort: "M"
+    dependencies: []
+    scope: >-
+      On a draining sink, stage accepted P1 rows in the handler's event
+      buffer beside the fill blocks instead of appending them directly,
+      and flush the buffer when the next block would pass the row bound
+      and once after the last row; the buffer carries across event-kind
+      boundaries and diagnostic expansion windows. The change sits in the
+      terminal transfer (ledgr_facts_emit, ledgr_facts_emit_ca and their
+      caller in the loop's publication) and the output handler's draining
+      methods. Keep flush_pulse_events() after each fill block (it clears
+      the pending block and flushes memory legs) and the debug append
+      check once per incoming block, its boundary carried across physical
+      flushes. The retaining sink and its room, opening rows, the fill
+      payload, event numbering, leg and accounting-fact recording,
+      diagnostics publication and the store append wrapper are unchanged.
+      No contract change and no change outside the transfer path.
+    acceptance:
+      - >-
+        Stored outputs are exact. For the installed baseline 5f90ad6a and
+        the candidate, on the full-history and short-window Sharadar
+        momentum runs and the dense run and sweep: identical ledger_events
+        rows in stored order, fills, equity, completion and diagnostic
+        records, configuration hash and run identities (generated IDs
+        normalized as in Cut 33). The debug comparison
+        (tools/debug-comparison.R) is exact. Every refusal on the path
+        keeps its class, message and order: the P5 fill-event limit, a
+        failed later batch leaving no partial run, and the debug append
+        check across block boundaries.
+      - >-
+        The suite is unchanged and stays green as preservation evidence,
+        not as a batching detector: the small durable cash-row case in
+        test-event-staging-and-parallel-sweeps.R (three cash rows plus two
+        fills against room four) fails if staging room is tied to
+        max_events, and keeps its memory-sink refusal; the batch-boundary
+        case keeps its oversized-batch guard and its later-batch
+        rollback. Verify by inspection that the cumulative fill-only P5
+        check, its class, message and position before commitment are
+        untouched; the memory-room refusal is a different refusal and
+        does not stand in for it. Combined batching itself is shown by
+        one dev check committed under the cut's dev/bench folder, outside
+        the suite: on a public mixed-event run with no opening position,
+        it counts ledger_events appends at the DBI boundary and their
+        event-sequence slices, expects one append below the bound, and
+        fails on a scratch copy with the per-run flush restored. No
+        append-count or timing expectation enters the suite.
+      - >-
+        Before product edits, register one Cut 34 protocol under
+        dev/bench/timing/protocols/ on the shared runner and checker,
+        reusing Cut 33's warm lifecycle (proof already verified, disposable
+        per-slot store copy, private inputs named only by a local CSV):
+        durable run cells for full-history Sharadar, short-window Sharadar
+        and dense, and sweep cells for Sharadar and dense, twelve
+        alternating fresh-process pairs each, same-build A/A on the
+        baseline first. The full-history cell sets its opening explicitly
+        and does not reuse Cut 33's fixed 2024 opening. Freeze the paired
+        percentage-saving and per-cell A/A formulas in one script
+        committed under the cut's dev/bench folder before the first slot.
+        Keep the change only under decision (4); record peak working set
+        as report-only. No invalid, dropped, late or retried pair is
+        treated as green, and a miss is recorded and returned.
+      - >-
+        On the kept candidate: ordinary full suite and the suite with
+        debug on, package check, blocking formatting lint, and a walk of
+        the seven shapes over the touched lines. Record the publication
+        bucket of one fresh full-history profile beside Cut 33's, the
+        accepted identity impact (none), the WS3 handoff of the affected
+        durable-run cells, and the remaining WS14 options for the
+        maintainer's next choice.
+    evidence: []
