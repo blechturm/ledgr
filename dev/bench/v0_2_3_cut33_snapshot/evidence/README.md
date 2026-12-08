@@ -1,4 +1,6 @@
-# LDG-3328: installed cold attempt 1
+# Cut 33: snapshot startup evidence
+
+## LDG-3328: installed cold attempt 1
 
 2026-12-07. Windows R 4.6.1 and DuckDB 2.0.1. The source and measured
 harness commit was `f5930476`; the installed arms were release rule 4
@@ -195,6 +197,29 @@ performance gates in `cold-attempt-2.csv`. The economic scripts and
 comparator are retained in the local `.scratch/ws14-cut33` directory
 as `economic.R`, `economic-diagnose.R`, `seal-copy.R` and
 `check-economic.R`; only aggregate evidence is committed.
+
+### Rule-5 identity deltas
+
+The direct format changes are the snapshot root, its
+`hash_rule_version` (4 to 5), store schema (127 to 128) and format
+fingerprint. The root feeds `data.snapshot_hash` and `config_hash`,
+root-bearing feature/precompute reuse identity, the walk-forward
+`experiment_hash`, `session_id` and generated fold test-run IDs.
+Configured feature fingerprints and the algorithms that consume the
+root did not change. The standalone parity run has an explicit run
+ID that stays fixed; its configured identity still consumes the new
+root. LDG-3329 changes none of these identities.
+
+The normalized economic surfaces account for the observed root and
+identifier differences: sweep provenance's `snapshot_hash`,
+walk-forward `session_id`, fold `test_run_id`, test-score
+`candidate_label` derived from that ID, and fold ledger `run_id` and
+`event_id`. Generated unsaved `sweep_id` in retained returns and
+trades was checked against its own sweep before normalization; it
+is a per-invocation locator, not evidence of a rule-5 ID change.
+Wall-clock fields and the selection timestamp are operational
+metadata, not identity deltas. The comparator found no other
+unmatched fields on the declared economic surfaces.
 
 ## Hosted CI and formatting correction
 

@@ -81,11 +81,11 @@ Cold verification is excluded from sweep wall.
 
 | Shape | Workers | Cold open (s) | Sweep (s) | Parent history (s) | Worker setup / stage (s) | Dispatch wall (s) | Candidate engine sum (s) | Parent / tree private peak (MiB) | Worker working-set peaks (MiB) |
 | --- | ---: | ---: | ---: | ---: | --- | ---: | ---: | --- | --- |
-| Dense daily | 1 | 0.43 | 17.52 | 0.11 | 0 / â€” | â€” | 16.98 | 325 / 325 | â€” |
+| Dense daily | 1 | 0.43 | 17.52 | 0.11 | 0 / n/a | n/a | 16.98 | 325 / 325 | n/a |
 | Dense daily | 2 | 0.42 | 9.86 | 0.13 | 0.46 / 0.00 | 8.73 | 17.23 | 256 / 778 | 261, 277 |
-| Dense minute-shaped | 1 | 0.44 | 18.83 | 0.18 | 0 / â€” | â€” | 18.10 | 283 / 283 | â€” |
+| Dense minute-shaped | 1 | 0.44 | 18.83 | 0.18 | 0 / n/a | n/a | 18.10 | 283 / 283 | n/a |
 | Dense minute-shaped | 2 | 0.45 | 10.72 | 0.17 | 0.47 / 0.02 | 9.39 | 18.38 | 253 / 687 | 221, 221 |
-| Sharadar | 1 | 4.16 | 39.14 | 3.22 | 0 / â€” | â€” | 29.48 | 1,654 / 1,654 | â€” |
+| Sharadar | 1 | 4.16 | 39.14 | 3.22 | 0 / n/a | n/a | 29.48 | 1,654 / 1,654 | n/a |
 | Sharadar | 2 | 3.91 | 30.71 | 3.34 | 0.49 / 1.06 | 20.46 | 37.13 | 2,450 / 4,232 | 1,092, 1,058 |
 
 Tree private is the sampled simultaneous peak, not a sum of process
@@ -171,7 +171,9 @@ for base and 1,612.6 MiB for final. The shared timing checker
 validated both windows. The authorized focused comparison against
 fresh noise returns `SLOWDOWN_HOLDS`.
 
-The previous wider 491.6 ms, 4.80% miss remains in the record. The
+The previous wider 491.6 ms, 4.80% miss remains in the record. Peak
+working set also rose by 96.8 MiB in this confirmation; neither direct
+diagnostic reproduced an increase of that size. The
 maintainability exception for missing the 5% saving does not dispose
 this independent regression. The original snapshot's size and UTC
 mtime were unchanged and the host plan was restored. The local
@@ -220,3 +222,32 @@ candidate-specific disposition of the Sharadar warm timing miss; the
 existing 5% maintainability exception and thresholds are unchanged.
 The cause of the earlier slowdown is unresolved. Final independent
 Type 1 review, then close and local integration only on green.
+
+## Remaining options and disposition
+
+The [WS14 checkpoint](../../../../inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md#ws14-performance-convergence-checkpoint)
+owns these options, not a second Cut 33 ticket:
+
+- **Durable publication and P1 valuation.** On the full-history Sharadar
+  run, sampled costs were 7.26 s for publication and 8.37 s for valuation
+  and settlement. Publication is the first DuckDB follow-up candidate:
+  separate append, validation and commit before selecting a change.
+  Keep the existing P1 R-side probes as the alternative, not a compiled
+  redesign. Neither sampled cost is a measured saving.
+- **History and candidate reuse.** Features are about 4.6-4.85 s and
+  history/facts about 3 s, even on the short window; the two-worker
+  Sharadar sweep spends 3.34 s on parent history and 0.49 / 1.06 s on
+  worker setup / staging. Bounded history must preserve causal and
+  pre-score values and fall back to full history where a bound cannot
+  be proved. Sweep reuse may move only candidate-invariant work.
+  Dense shows a different profile; evaluate it separately.
+- **Narrow DuckDB follow-ups.** Seal-time metadata counts belong to the
+  rebuild path, not warm execution. Hydration-sort removal still needs
+  an order-independent check; direct ingest is lower priority unless
+  rebuild profiling makes it material.
+
+No option is cut or approved for implementation here. The maintainer
+chooses whether a named option warrants another bounded WS14 pass or
+whether to proceed toward release rehearsal under the macro plan.
+WS3 owns affected peer cells on the admitted build before certification;
+the production lake rebuild remains at the final format freeze.

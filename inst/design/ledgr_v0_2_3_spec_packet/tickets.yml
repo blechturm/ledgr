@@ -6052,6 +6052,10 @@ cuts:
       a miss, now explicitly accepted for this candidate, not regraded
       by the later diagnostic. Close and integrate only after the
       independent final workstream review is green.
+      The tiny-bars admission disposition carries to e9baeb53: the
+      cold-path public SQL and rule-5 verifier are unchanged, and the
+      shared reader only removes a duplicate DBI-validity check there.
+      This is not a new tiny timing observation or a threshold change.
     sequencing: >-
       Cut 32 is integrated. One workstream (61), serial tickets:
       LDG-3328 first. The maintainer admits the rule-5 intermediate by
