@@ -102,6 +102,11 @@ Run, sweep and walk-forward results are unchanged except as listed below.
   rows. One full-history point-in-time run with monthly rebalancing took
   about 24% less time. Stored events, their order and all results are
   unchanged.
+- Runs on point-in-time data spend less time valuing the portfolio at each
+  pulse: five values that are fixed for the run, or computed on empty sets,
+  are no longer recomputed every pulse. One full-history point-in-time run
+  with monthly rebalancing took about 10% less time. Results, records and
+  refusals are unchanged.
 - Nonterminal runs no longer continue from durable pulse checkpoints. A rerun
   verifies the same run and snapshot, atomically replaces the earlier attempt's
   derived ledger, equity, diagnostic, completion and telemetry output, and

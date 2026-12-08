@@ -1,0 +1,6 @@
+cell,pairs,base_median_s,aa_noise_ms,median_paired_change_ms,median_saving_pct,pairs_faster,base_peak_mib,candidate_peak_mib,result
+run_sharadar_long,12,19.594597,57.11865,-1946.820617,9.9707886,12,1851.5996,1852.2734,PASS
+run_sharadar_short,12,10.214762,141.23940,-238.976955,2.3274772,11,1702.9336,1658.4023,PASS
+run_dense,12,1.719963,12.61151,12.416720,-0.7226442,5,421.0469,414.9551,PASS
+sweep_sharadar_short,12,10.840115,103.06752,-486.087322,4.4668419,12,1326.9688,1294.5977,PASS
+sweep_dense,12,2.223687,11.11102,-6.897569,0.3117916,7,288.7012,290.1758,PASS

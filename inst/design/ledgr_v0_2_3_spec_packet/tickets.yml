@@ -13174,4 +13174,57 @@ tickets:
         identity impact (none), the WS3 handoff of the affected
         point-in-time durable-run cells, and the remaining WS14 options
         for the maintainer's next choice.
-    evidence: []
+    evidence:
+      - >-
+        Protocol cut35-p1-valuation-1 and the frozen statistics
+        (check-pairs.R) registered at 04fe9cec and the same-build A/A
+        recorded before the product edit; product change 36f6db98 in
+        R/availability-economics.R, R/fold-marks.R,
+        R/availability-provider-prepared.R and
+        R/corporate-action-settlement.R, the five sites and nothing else.
+        No test changes.
+      - >-
+        [Exact outputs](../../../dev/bench/v0_2_3_cut35_p1_valuation/evidence/README.md#exact-outputs):
+        five workloads, two baseline runs and one candidate run each. Runs
+        13 surfaces and 195 columns, 191 exact including ledger_events in
+        stored order and the run configuration; the four differing columns
+        are wall-clock values that also differ between the two baseline
+        runs. Sweeps 34 columns, exact apart from their clock columns.
+        ledgr_feature_engine_version() equal on both builds.
+        tools/debug-comparison.R identical across 11 workloads and 49
+        outputs.
+      - >-
+        [Same values at the five sites](../../../dev/bench/v0_2_3_cut35_p1_valuation/evidence/README.md#same-values-at-the-five-sites-outside-the-suite),
+        check-equivalence.R against both installed builds: 1,970 cases, 7
+        refusals, none differing (CUT35_EQUIVALENCE_OK). Against the
+        scratch probe build 00b6e6c1 it exits 1, every differing leaf in
+        the odd-index group. The walks complete real disposition postings
+        (c2d561ad gave them a lot book).
+        [Caller inspection](../../../dev/bench/v0_2_3_cut35_p1_valuation/evidence/README.md#who-calls-the-five-sites)
+        recorded beside it. Not a suite test.
+      - >-
+        [Timing](../../../dev/bench/v0_2_3_cut35_p1_valuation/evidence/README.md#timing):
+        A/A and comparison windows valid, 120/120 slots each, one attempt.
+        CUT35_KEEP_RULE_PASS: run_sharadar_long saves 9.97% (-1,946.8 ms
+        at the paired median, A/A noise 57.1 ms, 12/12 pairs faster);
+        run_sharadar_short -239.0 ms (2.33%), sweep_sharadar_short
+        -486.1 ms (4.47%), sweep_dense -6.9 ms, run_dense +12.4 ms inside
+        its 12.6 ms noise by 0.2 ms. Report-only peak working set: no
+        cell's median rose by more than 2 MiB; the short-window run's
+        counter moves by about 70 MiB between arms of one build.
+      - >-
+        [Final verification on 36f6db98](../../../dev/bench/v0_2_3_cut35_p1_valuation/evidence/README.md#final-verification-on-36f6db98):
+        whole suite debug off and debug on, 625 tests and 8,098
+        expectations each, none failed or skipped; package check without
+        error or note, tests step passing, two warnings from building
+        without vignettes; blocking formatting lint 229 files, zero
+        findings; seven shapes walked, five instances of shape 5 removed
+        and none added.
+      - >-
+        [P1 beside Cut 34's profile](../../../dev/bench/v0_2_3_cut35_p1_valuation/evidence/README.md#p1-beside-cut-34s-profile):
+        one fresh full-history profile on Cut 34's cell, P1 8.52 s to
+        6.05 s (548 to 390 samples), profiled run 23.13 s to 20.55 s, fill
+        and equity digests equal. Identity impact none; WS3 receives the
+        affected point-in-time peer cells; the
+        [remaining WS14 options](../../../dev/bench/v0_2_3_cut35_p1_valuation/evidence/README.md#identity-handoff-and-remaining-options)
+        return to the maintainer.
