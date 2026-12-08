@@ -6932,10 +6932,11 @@ workstreams:
   - id: 63
     name: "Remove discarded per-pulse work from P1 valuation (macro WS14)"
     cut: 35
-    status: "open"
+    status: "complete"
     depends_on_workstream: 62
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "after LDG-3331's final verification, before the cut closes", reason: "Check that each of the five spellings returns the identical value on every input its callers can pass, including the non-fold callers (run finalisation, the availability result readers, sweep and walk-forward plans), that no refusal changes class, message or order, that nothing beyond the five sites changed, and that the paired record supports the keep decision. Walk the seven shapes on the touched lines and inspect the dense and sweep regression cells."}
+    close_review: "PASS_AFTER_PATCHES at 21315bb3, product 36f6db98 (independent clean-context Codex, Type 1; [close_review_63.md](close_review_63.md)). One low finding, evidence text only: the remaining-options note called the residual P1 cost mostly the provider's label round trip, which the profile does not isolate (decision view and carrier provider view are 157 of 390 P1 samples); replaced with the review's exact text. No product patch. The review traced every caller of the five sites, ran the equivalence check and extra probes (calendar-projected pulse columns, zero-pulse plans, odd indices), recomputed the paired statistics and profile counts from the raw records, compared all 15 digest files and reran the debug comparison. Outside the caller domain a vector or NULL index now errs with a different message; no production caller passes one. It ran no timing job, profile, whole suite or package check."
 tickets:
   - id: "LDG-3126"
     title: "Activate the v0.2.3 ticket authority"
@@ -13104,7 +13105,7 @@ tickets:
   - id: "LDG-3331"
     title: "Remove five pieces of discarded per-pulse work from P1 valuation"
     workstream: 63
-    status: "open"
+    status: "complete"
     priority: "P1"
     effort: "S"
     dependencies: []

@@ -1,0 +1,43 @@
+**Verdict: PASS_AFTER_PATCHES**
+
+Reviewed WS63 / LDG-3331 at `21315bb3`, product `36f6db98`, against `06cafefd`. One evidence-text patch is required; no product patch or Type 2 referral.
+
+1. **Low — unsupported residual-cost attribution.** `dev/bench/v0_2_3_cut35_p1_valuation/evidence/README.md:208` says the remaining P1 cost is “mostly” the provider's label round trip. Independently parsed candidate stacks give 390 P1 samples / 6.0532 s: decision view 131 samples / 2.0333 s, carrier provider view 26 / 0.4035 s. Their union, including sampled frozen restrictions, is 157/390 (40.3%). `prepared_facts` and restrictions are nested in those counts; even these whole functions do not isolate conversion cost. This could misdirect the maintainer's next bottleneck choice. Replace the entire provider option with this exact text:
+
+   ```markdown
+   - **The provider's coded view.** The candidate profile attributes 2.03 s
+     to the decision view and 0.40 s to the carrier's provider view, together
+     157 of 390 P1 samples (40.3%). These inclusive function costs do not
+     isolate the codes-to-labels round trip or measure a redesign's saving.
+     The coded-view redesign remains an uncut option requiring a probe.
+   ```
+
+Checked and found clean:
+
+- **Scope and callers.** Read the whole baseline-to-HEAD diff, accepted cut, cut review and ticket. Only the five authorized sites change under `R/`; contracts, tests and compiled source are untouched. Independently traced `advance()` through fold marks, run finalisation, availability result readers and `ledgr_availability_frozen_at()`; `decision_view()` through marks, readers and that helper; frozen transitions through the fold; and plan construction through run, sweep and walk-forward. Walk-forward's non-fold plan consumer calls `carry_out()`. Dense runs with corporate actions or missing closes reach the shared helpers too.
+- **Values and boundaries.** The source-time vector preserves double storage, names, `POSIXct/POSIXt` classes, UTC zone and subassigned instants, including empty axes. Attribute pairlist ordering changes; R's `identical()` treats attributes as a set. Empty frozen differences are never materialized into groups, so NULL, named and non-character empty operands do not change returned values; production carried IDs are coerced to character. Stable-ID normalization removes duplicate, NA and empty held names after the new membership filter. `disposition_eligible` has one initialization and no production reassignment; posting changes other flags. Its hoisted `any()` preserves TRUE, FALSE and NA semantics without invalidation.
+- **Plan indexing.** Production lookups receive bounded scalar integer positions: `i`, guarded `i + 1L`, or guarded `1L`. Clock mapping yields only positions or NA; next-open overflow becomes NA, and carried clocks map to 1 or a valid position. Thus `by_pulse()` cannot receive an out-of-range nonmissing due index from these callers. `split()` preserves within-group row order and omits NA. Empty rows return NULL before the edit; additional probes found equal observable answers for a zero-pulse plan. Zero, negative, past-end, NA, fractional, named integer and whole-double scalar lookup probes agree.
+- **Executable preservation check.** Ran committed `check-equivalence.R <root> <baseline library> <candidate library>`: 1,970 comparisons, seven captured refusals, zero differences. It calls all five installed sites and covers acceptance item 2, including completed dispositions, carried pending rows, start indices and coinciding clock refusals. Its full-result `identical()` check also catches differences beyond its leaf display. A scratch copy with one deliberately changed worker result exited 1; this verifies the comparator, not an additional product fault detector. The committed negative probe result was inspected, not rerun.
+- **Uncovered caller-reachable case.** The script always uses default `pulse_columns`; walk-forward and reader/finalisation paths can supply a calendar projection. `additional-values.R` compares `pulse_columns = c(2L, 4L, 5L)` on five source dates, with repeated and skipped advances. After `advance(3L, "A", held = TRUE)`, both builds return `source_ts` with named double `A = 1578153600`, classes `c("POSIXct", "POSIXt")`, zone `UTC` (2020-01-04 16:00:00 UTC). Complete returned values are identical. Extra frozen-operand and future-clock probes also agree.
+- **Refusals.** No caller-reachable class, message or precedence change found. The two clock refusals due together retain clock-missing precedence (`contract-snapshot-point-in-time-facts`); valuation and provider semantics remain consistent with `contract-availability-valuation` and `contract-availability-provider-and-timing`. Outside the caller domain, vector indices and NULL indices do change errors: `bind_boundary(c(2L, 3L), ...)` changes `subscriptOutOfBoundsError` / “subscript out of bounds” to `simpleError` / “'length = 2' in coercion to 'logical(1)'”; NULL keeps `simpleError` but changes its message. No production caller supplies either, and the accepted extra preservation promise is for scalar indices.
+- **Seven shapes.** (1) No per-element frames added; (2) no full-table per-ID subsets; (3) origin parsing removed, no per-element parsing added; (4) no JSON added; (5) empty/repeated work removed or hoisted; (6) no quadratic validator; (7) no environment-held scalar buffer write added. The six splits run once into local lists. `by_pulse()` and `rows_at()` each have six call sites and documented positional contracts, satisfying the helper criterion. No second engine, execution-mode branch or compiled path; only the authorized build-time scalar is retained.
+
+Recomputed evidence from the raw records, independently of `check-pairs.R`:
+
+| Cell | Paired change (ms) | A/A noise (ms) | Median saving | Faster pairs |
+| --- | ---: | ---: | ---: | ---: |
+| Long Sharadar run | -1946.820617 | 57.118654 | 9.970789% | 12/12 |
+| Short Sharadar run | -238.976955 | 141.239405 | 2.327477% | 11/12 |
+| Dense run | +12.416720 | 12.611508 | -0.722644% | 5/12 |
+| Short Sharadar sweep | -486.087322 | 103.067517 | 4.466842% | 12/12 |
+| Dense sweep | -6.897569 | 11.111021 | 0.311792% | 7/12 |
+
+Both windows contain 120 successful, unique slots. Reran the committed checker: both records validate and `CUT35_KEEP_RULE_PASS` is reproduced. Decision (4) passes; dense-run margin is exactly 0.194788 ms. The statistics script is unchanged from preregistration `04fe9cec` (21:01:42 UTC), before the first A/A slot (21:02:55); A/A launches end at 21:33:35, before product commit `36f6db98` (21:34:39). No retry or widened noise appears in the retained records. Sidecar medians reproduce the report-only memory numbers.
+
+All 15 digest files agree on keys, row counts and recorded classes. Each run has 13 surfaces / 195 columns, 191 exact; only the four named clocks vary between baseline repetitions and candidate. Sweep exact counts are 32/34 and 33/34, with only their declared clocks excluded. Stored event counts reproduce 4,981 / 477 / 4,603. The extractor reads stored `rowid` order. These records support the five-workload exact-output claim using the accepted Cut 34 method.
+
+Raw profiles reproduce P1 548/1,488 samples / 8.5183 s versus 390/1,324 / 6.0532 s and the table's direct marks, nested advance, decision-view, cash-posting and disposition estimates. Stage summaries reproduce the other buckets; profile fill/equity digest records are identical (3,594 fills, 7,213 pulses). The profile and timing workloads are correctly distinguished. Finding 1 concerns the interpretation after the table.
+
+Identity impact “none” is supported: baseline installed product `46cd0745` has identical `R/` and `src/` at `06cafefd`; feature-engine versions compare equal; no format, hash, configuration or identity code changes. NEWS, WS3's affected-cell handoff and the return of uncut WS14 options to the maintainer are recorded. Reran `tools/debug-comparison.R` against the installed candidate: 11 workloads / 49 outputs identical, debug off versus on. Suite logs report 625 tests / 8,098 expectations at each debug setting without failures or skips. Check logs show only the two missing-built-vignette warnings; blocking lint metadata records 229 files and zero findings.
+
+Limits: no timing job, new profile, whole suite or package check was run. Historical slot-library provenance rests on the retained shared-checker records; I did not reconstruct old installations or re-extract vendor-store outputs. Private files were read only and only aggregates printed. The worktree remains unchanged; review scripts and this report are under `cut35-shared/reviews/`.

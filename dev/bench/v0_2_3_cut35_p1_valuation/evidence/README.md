@@ -205,10 +205,11 @@ and not cut here:
   profiled full-history run, unchanged by Cuts 34 and 35 and paid by the
   short-window run as well. The maintainer has named this the next
   candidate; it needs a probe before any cut.
-- **The provider's coded view.** What is left in P1 (6.0 s) is mostly the
-  provider's per-pulse round trip from codes to name-keyed labels and back
-  (`prepared_facts`, restrictions, the carrier's provider view). A
-  redesign, not a removal.
+- **The provider's coded view.** The candidate profile attributes 2.03 s
+  to the decision view and 0.40 s to the carrier's provider view, together
+  157 of 390 P1 samples (40.3%). These inclusive function costs do not
+  isolate the codes-to-labels round trip or measure a redesign's saving.
+  The coded-view redesign remains an uncut option requiring a probe.
 - **Remaining store I/O.** 1.3 s of other store I/O and 0.5 s of
   publication.
 
