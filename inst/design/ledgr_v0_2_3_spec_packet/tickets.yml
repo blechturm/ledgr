@@ -12899,4 +12899,50 @@ tickets:
         accepted identity impact (none), the WS3 handoff of the affected
         durable-run cells, and the remaining WS14 options for the
         maintainer's next choice.
-    evidence: []
+    evidence:
+      - >-
+        Protocol cut34-publication-1 and the frozen statistics
+        (check-pairs.R) registered at 340ec3a8 before the product edit;
+        product change 46cd0745 in R/output-handler.R, R/fold-facts.R and
+        R/fold-loop.R. The flush decision sits in the handler (make_room),
+        so ledgr_facts_emit_ca is unchanged and no test changes. The
+        draining buffer's room is the batch bound; the P5 fill-event limit
+        check is untouched.
+      - >-
+        [Exact outputs](../../../dev/bench/v0_2_3_cut34_publication/evidence/README.md#exact-outputs):
+        five workloads, two baseline runs and one candidate run each. Runs
+        13 surfaces and 195 columns, 191 exact including ledger_events in
+        stored order; the four differing columns are wall-clock values
+        that also differ between the two baseline runs. Sweeps 34
+        columns, 32 exact, two clocks. tools/debug-comparison.R identical
+        across 11 workloads and 49 outputs.
+      - >-
+        [Combined batching](../../../dev/bench/v0_2_3_cut34_publication/evidence/README.md#combined-batching-outside-the-suite),
+        check-appends.R: baseline 11 appends for 12 rows (fails), candidate
+        one append (CUT34_APPENDS_OK), scratch copy with the per-run flush
+        restored 6 appends (fails). Not a suite test.
+      - >-
+        [Timing](../../../dev/bench/v0_2_3_cut34_publication/evidence/README.md#timing):
+        A/A and comparison windows valid, 120/120 slots each, one attempt.
+        CUT34_KEEP_RULE_PASS: run_sharadar_long saves 23.57% (-6,035.6 ms
+        at the paired median, A/A noise 137.6 ms, 12/12 pairs faster);
+        run_sharadar_short -571.4 ms (5.32%), run_dense -17.3 ms,
+        sweep_sharadar_short -163.4 ms, sweep_dense +5.5 ms inside its
+        16.8 ms noise. Report-only peak working set: the short-window
+        run's median rose 1,542 to 1,700 MiB, outside the R heap, cause
+        not established; the other cells moved by 30 MiB or less.
+      - >-
+        [Final verification on 46cd0745](../../../dev/bench/v0_2_3_cut34_publication/evidence/README.md#final-verification-on-46cd0745):
+        whole suite debug off and debug on, 625 tests and 8,098
+        expectations each, none failed or skipped; package check without
+        error or note, tests step passing, two warnings from building
+        without vignettes; blocking formatting lint 229 files, zero
+        findings; seven shapes walked, none present.
+      - >-
+        [Publication bucket beside Cut 33's](../../../dev/bench/v0_2_3_cut34_publication/evidence/README.md#publication-bucket-beside-cut-33s):
+        one fresh full-history profile on Cut 33's cell, 7.26 s to 0.51 s
+        (467 to 33 samples), profiled run 29.86 s to 23.13 s, fill and
+        equity digests equal. Identity impact none; WS3 receives the
+        affected durable-run peer cells; the
+        [remaining WS14 options](../../../dev/bench/v0_2_3_cut34_publication/evidence/README.md#identity-handoff-and-remaining-options)
+        return to the maintainer.

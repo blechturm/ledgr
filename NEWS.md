@@ -96,6 +96,12 @@ Run, sweep and walk-forward results are unchanged except as listed below.
   set operations, which since R 4.5 cost two `tryCatch()` calls each; large
   universes use `collapse::fmatch()`. Results, sizing evidence, notes and
   refusals are unchanged.
+- A durable run whose corporate-action rows interleave with its fills is
+  faster to store: ledger events are appended once per batch of at most
+  65,536 rows, no longer once per switch between fills and corporate-action
+  rows. One full-history point-in-time run with monthly rebalancing took
+  about 24% less time. Stored events, their order and all results are
+  unchanged.
 - Nonterminal runs no longer continue from durable pulse checkpoints. A rerun
   verifies the same run and snapshot, atomically replaces the earlier attempt's
   derived ledger, equity, diagnostic, completion and telemetry output, and
