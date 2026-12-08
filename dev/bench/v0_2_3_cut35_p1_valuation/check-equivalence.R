@@ -105,7 +105,9 @@ worker <- function(root, lib, out) {
   step <- function(p, i, held = c(A = 2, B = 3)) {
     emitted <- list()
     handler <- list(append_event_rows = function(rows) emitted[[length(emitted) + 1L]] <<- rows)
-    value <- list(cash = 100, positions = held, lot_state = NULL)
+    book <- g("ledgr_lot_book_from_opening")(names(held), positions = held,
+      cost_basis = stats::setNames(rep(8, length(held)), names(held)))
+    value <- list(cash = 100, positions = held, lot_state = book)
     valuation <- seen(vs()$advance(min(max(as.integer(i), 1L), 5L), c("A", "B"), held = c(TRUE, TRUE)))$value
     list(index = i, has_before = seen(p$has_disposition()), kinds_before = seen(p$event_kinds()),
       bind = seen(p$bind_boundary(i, held)), clocks = seen(p$check_clocks(i)),
