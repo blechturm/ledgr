@@ -6046,6 +6046,12 @@ cuts:
       not waive correctness, identity, final verification or reprofile,
       and a clean-context Claude CLI code review must be green before
       integration.
+      Separately on 2026-12-08, the maintainer accepted retaining
+      e9baeb53 after both direct Sharadar diagnostics. Record both;
+      no further reruns. The registered warm durable-run miss remains
+      a miss, now explicitly accepted for this candidate, not regraded
+      by the later diagnostic. Close and integrate only after the
+      independent final workstream review is green.
     sequencing: >-
       Cut 32 is integrated. One workstream (61), serial tickets:
       LDG-3328 first. The maintainer admits the rule-5 intermediate by
@@ -12663,5 +12669,14 @@ tickets:
         valid 24/24 slots per window (12 pairs), fresh same-build noise
         82.9 ms; paired warm Sharadar durable-run slowdown 423.8 ms
         (4.15%) at e9baeb53 versus 6f8e7012, with all twelve pairs
-        slower. SLOWDOWN_HOLDS. The final workstream review, cut close
-        and merge remain held for the maintainer. No further attempt.
+        slower. SLOWDOWN_HOLDS; this result remains a miss.
+      - >-
+        [Direct warm Sharadar diagnostics and maintainer disposition](../../../dev/bench/v0_2_3_cut33_snapshot/evidence/final-reprofile.md#direct-sharadar-follow-ups-and-maintainer-disposition):
+        installed 2bed4a34 versus e9baeb53, 12 pairs each. The first
+        comparison was 510.8 ms (5.01%) slower, all 12 pairs. The
+        unprofiled telemetry repeat was 25.2 ms (0.23%) faster at the
+        paired median, slower in 5/12; config, fills and equity match.
+        The two records do not establish a stable penalty or a cause.
+        The maintainer keeps e9baeb53, accepts the registered Sharadar
+        miss separately from the 5% saving exception, and directs no
+        more reruns. Neither diagnostic supersedes the earlier record.

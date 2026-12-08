@@ -245,5 +245,5 @@ exception, not a pass or a threshold change. Independent code review,
 requested before merge, passed on the first review. Final verification
 and the separate dense and Sharadar reprofiles are in the
 [final-candidate record](final-reprofile.md). The final warm Sharadar
-durable-run slowdown is outside this exception, so integration and the
-formal workstream close review are held.
+durable-run slowdown was outside this exception and remains a miss. See
+the [two direct results and separate maintainer disposition](final-reprofile.md#direct-sharadar-follow-ups-and-maintainer-disposition).

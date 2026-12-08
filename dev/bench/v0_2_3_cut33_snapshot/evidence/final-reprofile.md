@@ -117,7 +117,7 @@ time changes and percentage savings are medians computed within pairs.
 | Sharadar run | 10.188 | 10.710 | +491.6 | -4.80% | 102.5 | 1,518.1 / 1,536.6 |
 | Sharadar sweep | 11.180 | 11.085 | -31.4 | 0.28% | 127.8 | 1,334.9 / 1,333.4 |
 
-**Binding disposition: held.** No cell meets 5%; the maintainer's
+**At this measurement: held.** No cell meets 5%; the maintainer's
 exception covers retaining the refactor for maintainability despite
 that materiality miss. The final Sharadar durable run also regresses
 beyond A/A noise, which the exception does not cover. All 12 pairs were
@@ -135,9 +135,9 @@ feature calculation/projection (3.54 to 3.86 s); publication rose from
 did not account for the regression; the two profiles do not establish
 a stable cause. Neither pair waives or overwrites the registered result.
 
-Workstream 61 final review, Cut 33 close, and merge await maintainer
-disposition of the new slowdown. No rerun or second-pass cut is opened.
-Future WS3 reruns would cover the affected ledgr cold snapshot/setup cells
+The hold was resolved by the maintainer disposition below, not by a
+passing replacement for this record. Future WS3 reruns cover the
+affected ledgr cold snapshot/setup cells
 and warm feature-preparation paths in dense and point-in-time run/sweep
 cells on the final admitted build, not a new speed claim.
 
@@ -177,5 +177,46 @@ this independent regression. The original snapshot's size and UTC
 mtime were unchanged and the host plan was restored. The local
 `run-focused-sharadar.ps1` and `check-focused-sharadar.R` in
 `ledgr-research/.scratch/ws14-cut33` preserve the invocation and
-aggregate check. No repeated attempt, final workstream review, close,
-or merge follows without a maintainer decision.
+aggregate check. This confirmation stood as a miss for maintainer
+disposition.
+
+## Direct Sharadar follow-ups and maintainer disposition
+
+The direct diagnostic comparison isolates the shared-header refactor:
+installed `2bed4a34` versus `e9baeb53`, not the registered
+`6f8e7012` comparison. Both records use the same schema-128 fixture,
+2024-2026 monthly momentum, verified proof before timing, 16 DuckDB
+threads, the High performance plan and P-core mask `0xFFFF`. Each
+record completed 12 alternating fresh-process pairs. No profiler ran
+inside either clocked window.
+
+| Direct diagnostic | Old median (s) | Final median (s) | Paired median change | Final slower | Median peak working set (MiB) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Registered workload, diagnostic arms | 10.307 | 10.972 | +510.8 ms (+5.01%) | 12/12 | 1,526.8 / 1,534.6 |
+| Same workload, native telemetry read after timing | 11.105 | 11.028 | -25.2 ms (-0.23%) | 5/12 | 1,551.2 / 1,547.9 |
+
+In the telemetry record, paired median changes were -90 ms for feature
+preflight, +75 ms for the fold and publication (slower in 10/12 pairs),
+0 ms for finalization and -1.4 ms outside those clocks. The fold clock
+includes the write transaction and does not split execution from writes.
+Medians of the separate paired deltas need not add to the wall-time
+median. Config hash, fills and equity matched across all 24 telemetry
+slots (672 pulses). In both records the original fixture's size and UTC
+mtime stayed unchanged, and the host plan was restored.
+
+The first direct comparison reproduced a slowdown; the telemetry repeat
+did not establish a stable penalty. Neither replaces the registered
+warm miss or supplies a speed claim. The first direct run used
+`run-direct-refactor.ps1` and the shared checker; the telemetry run used
+`run-direct-profile.ps1 -Telemetry` and `summarize-direct-telemetry.R`.
+The local launchers and aggregate CSVs live in
+`ledgr-research/.scratch/ws14-cut33`. Neither diagnostic uses a new
+gate or changes the earlier noise records. No raw vendor data is
+included here.
+
+On 2026-12-08 the maintainer accepted retaining `e9baeb53` with both
+direct results recorded and no more reruns. This is a separate
+candidate-specific disposition of the Sharadar warm timing miss; the
+existing 5% maintainability exception and thresholds are unchanged.
+The cause of the earlier slowdown is unresolved. Final independent
+Type 1 review, then close and local integration only on green.
