@@ -37,7 +37,9 @@ r5_reference_block <- function(frame, fact = TRUE) {
     mask <- if (length(numbers)) {
       neg_zero <- !is.na(numbers) & numbers == 0 & (1 / numbers == -Inf)
       c(as.raw(1L), r5_reference_integer(sum(neg_zero * 2^(seq_along(numbers) - 1L)), 1L))
-    } else raw()
+    } else {
+      raw()
+    }
     c(as.raw(1L), payload, mask)
   })
   c(as.raw(1L), do.call(c, rows), as.raw(0L))
@@ -88,8 +90,10 @@ r5_reference_root <- function(con, id) {
     snapshot_membership_sets = c("universe_id", "set_id"), snapshot_membership = "fact_id",
     snapshot_trading_status = "fact_id", snapshot_lifetime = "fact_id",
     snapshot_equity_corporate_actions = "fact_id", snapshot_sessions = c("venue_id", "session_date"))
-  get_rows <- function(table) DBI::dbGetQuery(con, paste("SELECT * EXCLUDE(snapshot_id) FROM", table,
-                                                         "WHERE snapshot_id = ?"), params = list(id))
+  get_rows <- function(table) {
+    DBI::dbGetQuery(con, paste("SELECT * EXCLUDE(snapshot_id) FROM", table,
+                               "WHERE snapshot_id = ?"), params = list(id))
+  }
   sort_rows <- function(x, cols) x[do.call(order, c(unname(x[cols]), list(method = "radix"))), , drop = FALSE]
   sections <- vapply(names(keys), function(table) {
     r5_reference_section(sort_rows(get_rows(table), keys[[table]]), table)

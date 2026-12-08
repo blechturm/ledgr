@@ -181,8 +181,10 @@ ledgr_r5_catalogue <- function(con, source) {
                    class = c("ledgr_snapshot_hash_encoding_invalid", "ledgr_invalid_state"))
     }
     key <- c("snapshot_id", ledgr_r5_keys[[table]])
-    any(vapply(section$pk, function(pk) is.character(pk) &&
-      identical(sort(pk, method = "radix"), sort(key, method = "radix")), FALSE))
+    any(vapply(section$pk, function(pk) {
+      is.character(pk) &&
+        identical(sort(pk, method = "radix"), sort(key, method = "radix"))
+    }, FALSE))
   }, FALSE, USE.NAMES = TRUE)
 }
 
@@ -276,12 +278,14 @@ ledgr_r5_composite_boundary_sql <- function(from, keys, fields, columns, batch_r
 ledgr_r5_batch_ranges <- function(con, from, id, keys, fields, order, n, batch_rows) {
   type <- unname(fields[keys])
   columns <- ledgr_r5_identifier(keys)
-  boundary_value <- mapply(function(col, kind) switch(kind,
-    s = col,
-    t = sprintf("CASE WHEN system.main.isfinite(%1$s) THEN system.main.epoch_us(%1$s)::VARCHAR END AS %1$s", col),
-    d = sprintf(paste0("CASE WHEN system.main.isfinite(%1$s) THEN ",
-      "system.main.date_diff('day', DATE '1970-01-01', %1$s)::VARCHAR END AS %1$s"), col)
-  ), columns, type, USE.NAMES = FALSE)
+  boundary_value <- mapply(function(col, kind) {
+    switch(kind,
+      s = col,
+      t = sprintf("CASE WHEN system.main.isfinite(%1$s) THEN system.main.epoch_us(%1$s)::VARCHAR END AS %1$s", col),
+      d = sprintf(paste0("CASE WHEN system.main.isfinite(%1$s) THEN ",
+        "system.main.date_diff('day', DATE '1970-01-01', %1$s)::VARCHAR END AS %1$s"), col)
+    )
+  }, columns, type, USE.NAMES = FALSE)
   composite <- length(keys) == 2L
   rows <- if (composite) ledgr_r5_composite_boundary_sql(from, keys, fields, columns, batch_rows) else paste0(
     "SELECT system.main.row_number() OVER (ORDER BY ", order, ") AS rn, ",
@@ -349,10 +353,12 @@ ledgr_r5_batched_section <- function(con, table, from, id, fields, keys, n, batc
   plan <- ledgr_r5_batch_ranges(con, from, id, keys, fields, order, n, batch_rows)
   lo <- plan[keys]
   # Bind timestamp endpoints as exact microsecond integers, not R doubles.
-  param <- vapply(unname(fields[keys]), function(kind) switch(kind,
-    s = "system.main.encode(?::VARCHAR)", t = "system.main.make_timestamp(?::BIGINT)",
-    d = 'system.main."+"(DATE \'1970-01-01\', ?::INTEGER)'
-  ), "")
+  param <- vapply(unname(fields[keys]), function(kind) {
+    switch(kind,
+      s = "system.main.encode(?::VARCHAR)", t = "system.main.make_timestamp(?::BIGINT)",
+      d = 'system.main."+"(DATE \'1970-01-01\', ?::INTEGER)'
+    )
+  }, "")
   text_cols <- ifelse(fields[keys] == "s", ledgr_r5_identifier(keys), NA_character_)
   blocks <- ceiling(n / ledgr_snapshot_hash_block_rows)
   digests <- character(blocks)
