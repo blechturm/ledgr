@@ -6038,6 +6038,14 @@ cuts:
       brace-only correction does not change the measured rule-5
       behavior or the tiny-bars disposition. Workstream close remains
       after LDG-3329 and the final reprofile.
+      On 2026-12-08 the maintainer accepted keeping the shared checked
+      header reader in f9523726 for maintainability, with an explicit
+      exception to LDG-3329's 5% warm saving requirement. The installed
+      measurement on 2bed4a34 remains a miss; the refactor was not timed
+      in those windows. The threshold is unchanged. The exception does
+      not waive correctness, identity, final verification or reprofile,
+      and a clean-context Claude CLI code review must be green before
+      integration.
     sequencing: >-
       Cut 32 is integrated. One workstream (61), serial tickets:
       LDG-3328 first. The maintainer admits the rule-5 intermediate by
@@ -12565,6 +12573,13 @@ tickets:
       independent entry checks. Keep public snapshot-info counts, types,
       status and errors unchanged. No cross-call metadata cache, removal of
       verification, coverage/range rewrite or snapshot-open refactor.
+    scope_change: >-
+      2026-12-08 by the maintainer: let public snapshot info call the same
+      checked reader so store validation, ID validation and missing-row
+      refusal are defined once. The existing public SQL, live counts and
+      returned values remain unchanged. Keep this refactor for code
+      quality under the Cut 33 warm timing exception, not as a timing
+      pass. All other acceptance requirements remain in force.
     acceptance:
       - >-
         At the feature-preparation entry, observe one checked metadata read
@@ -12626,5 +12641,6 @@ tickets:
         unchanged from 2bed4a34, the dev witness still observes one
         header read and zero count queries, and five focused suites pass
         with debug on, including public info and rule-5 identity. This
-        isolated refactor neither changes the gate nor inherits a timing
-        verdict from the earlier candidate. No merge or final reprofile.
+        isolated refactor is accepted for maintainability under the
+        recorded 5% exception, not as a timing pass. Independent code
+        review, final verification and reprofile remain before merge.

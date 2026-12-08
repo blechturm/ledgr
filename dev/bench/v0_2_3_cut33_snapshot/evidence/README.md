@@ -236,5 +236,10 @@ The registered keep rule was not met. Only the Sharadar run exceeded
 its A/A noise, and no cell reached 5%. Median process peak working set
 changed from 446.2 to 451.8 MiB (dense run), 295.7 to 294.9 MiB (dense
 sweep), 1,532.2 to 1,516.0 MiB (Sharadar run) and 1,336.7 to 1,331.6 MiB
-(Sharadar sweep). Neither `2bed4a34` nor the subsequent shared-reader
-refactor is admitted. This record measures `2bed4a34`, not the refactor.
+(Sharadar sweep). This record measures `2bed4a34`, not the subsequent
+shared-reader refactor at `f9523726`.
+
+On 2026-12-08 the maintainer accepted keeping the shared checked reader
+for maintainability despite the 5% miss. This is a candidate-specific
+exception, not a pass or a threshold change. Independent code review,
+final verification and the dense/Sharadar reprofile remain before merge.
