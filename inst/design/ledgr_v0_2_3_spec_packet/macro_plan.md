@@ -1767,8 +1767,11 @@ instructions in the [benchmark manual](../manual/benchmark_methodology.qmd)
 before using it. Existing product timing protocols are separate and unchanged.
 
 **First bounded pass (maintainer, 2026-12-06; reconciled 2026-12-07).**
-[Cut 33](tickets.yml), accepted 2026-12-07, owns these two items in order.
-Rule 4 remains shipped until the implementation clears its gates.
+[Cut 33](tickets.yml), accepted 2026-12-07 and closed 2026-12-08, completed
+these two items in order. Rule 5 is now the sole rule in the v0.2.3
+release branch. Both warm Sharadar diagnostics and the admitted timing
+misses are preserved in the
+[final reprofile](../../../dev/bench/v0_2_3_cut33_snapshot/evidence/final-reprofile.md).
 
 1. LDG-3328 implements the [accepted snapshot hash rule-5 amendment](../rfc/rfc_snapshot_hash_rule_5_v0_2_3_amendment.md).
    DuckDB hashes bounded binary bar and ordinary fact blocks; R keeps the
@@ -1782,14 +1785,15 @@ Rule 4 remains shipped until the implementation clears its gates.
    remain spike evidence, not implementations.
 2. LDG-3329 removes redundant internal snapshot metadata work. Read only the fields
    the caller uses and pass checked values to the next internal step in the
-   same operation. In particular, feature preparation currently calls
+  same operation. Before LDG-3329, feature preparation called
    `ledgr_snapshot_info()` twice even though it only needs the sealed status,
    hash and dates. Keep public summary counts, independent entry guards and
    refusal behavior. Measure the warm effect separately from the hash change.
 
-After the first pass, remeasure and reprofile both families on the resulting
-build with the same workloads, output checks and noise protocol. Do not cut
-bounded history preparation or sweep reuse before that record. For history,
+The first-pass reprofile covers both families on the resulting build,
+with separate output and noise records. Its
+[remaining options](../../../dev/bench/v0_2_3_cut33_snapshot/evidence/final-reprofile.md#remaining-options-and-disposition)
+are inputs to the maintainer's choice, not a second-pass cut. For history,
 preserve causal and pre-score values and the full-history path where no
 bound can be proved. For sweeps, distinguish invariant setup (for example
 corporate-action clock mapping) from candidate-local holdings, entitlement

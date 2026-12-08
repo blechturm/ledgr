@@ -1,8 +1,10 @@
 # ledgr v0.2.3 Spec Packet
 
 Role: living; current packet front door.
-Status: working. Cut 32 (governance) is closed. Accepted Cut 33 owns the first
-WS14 pass: snapshot hash rule 5, then narrower shared snapshot metadata.
+Status: working. Cut 33 is closed: the first WS14 pass implemented snapshot
+hash rule 5 and the shared checked snapshot-header read. The
+[macro plan](macro_plan.md#ws14-performance-convergence-checkpoint)
+holds the remaining release choices.
 Authority: routing only. The roadmap owns scope, the macro plan owns uncut
 order, and the tickets file owns accepted cuts and implementation sequence.
 

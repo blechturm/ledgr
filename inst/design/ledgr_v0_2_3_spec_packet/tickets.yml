@@ -5975,7 +5975,7 @@ cuts:
   - id: 33
     name: "WS14 first pass: snapshot hash rule 5 and redundant metadata reads"
     cut: "2026-12-07"
-    status: "open"
+    status: "closed"
     accepted: >-
       2026-12-07 by the maintainer after the independent Type 1 cut review
       and exact F1-F8 patches. Commit the cut, implement LDG-3328 and obtain
@@ -6091,6 +6091,28 @@ cuts:
       peer cells to WS3 and route measured residuals to the macro plan.
     workstreams: [61]
     cut_review: "Independent clean-context Claude CLI, Type 1: PASS_AFTER_PATCHES in [cut_review_33.md](cut_review_33.md); F1-F8 applied as directed, no further confirmation required. Accepted 2026-12-07."
+    closeout: >-
+      Seven independent Type 1 verdicts over two completed tickets
+      (3.500, measured, not gated); no dropped ticket. The cut review's
+      F1-F8 changed the sequencing, protocol, pins and scope. LDG-3328's
+      implementation review changed source, witnesses, evidence and
+      the growth check; focused confirmation passed. Its authorized
+      bounded pass had a blocking test-gap finding that changed the
+      witness and a nonblocking coverage note; focused confirmation
+      passed. LDG-3329's implementation review passed with no findings.
+      The final close review changed five record or validation items,
+      not product behavior or gate outcomes. No Type 2 concern in these
+      cut reviews. Maintainer turns: accepted the cut, authorized the
+      bounded pass, accepted the tiny-bars miss and conditionally admitted
+      rule 5 after hosted CI, kept the shared read under the 5% exception,
+      authorized the focused and direct Sharadar diagnostics, then kept
+      e9baeb53 with both direct results recorded and no more reruns.
+      On 2026-12-08 the maintainer authorized close and integration
+      after the independent review cleared. WS3 receives the affected
+      ledgr cold setup and warm feature-preparation peer cells, in dense
+      and point-in-time run/sweep paths, before certification. The
+      production lake rebuild stays at final format freeze; WS13 owns
+      the rule-5 engine-dependency reassessment. No second-pass ticket.
 review_gate:
   status: "retired"
   authority: "inst/design/rfc/rfc_governance_lifecycle_v0_2_2_synthesis.md Section 5, accepted 2026-10-14"
@@ -6643,10 +6665,12 @@ workstreams:
   - id: 61
     name: "Reduce snapshot startup work (macro WS14)"
     cut: 33
-    status: "pending"
+    status: "complete"
+    accepted: "2026-12-08 by the maintainer: keep e9baeb53, record both direct Sharadar results, no more reruns, and close and merge after the final review clears."
     depends_on_workstream: 60
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "after LDG-3329 and the final reprofile, before the cut closes", reason: "Check rule-5 byte pins, compatibility/refusal and proof scope, matched installed adoption and separate metadata attribution. Walk the seven shapes on touched paths; inspect the dense and Sharadar end-to-end and exact economic records."}
+    close_review: "PASS_AFTER_PATCHES at 71a084ff (independent clean-context Claude CLI, Type 1; [close_review_61.md](close_review_61.md)); F1-F5 satisfied by recording the remaining routes, identity deltas, table text, inherited tiny-bars exception and passing formatting lint. No product change, new benchmark or unresolved finding."
 tickets:
   - id: "LDG-3126"
     title: "Activate the v0.2.3 ticket authority"
@@ -12568,7 +12592,7 @@ tickets:
   - id: "LDG-3329"
     title: "Remove duplicate reads in the shared snapshot-metadata helper"
     workstream: 61
-    status: "pending"
+    status: "complete"
     priority: "P1"
     effort: "M"
     dependencies: ["LDG-3328"]
@@ -12684,3 +12708,10 @@ tickets:
         The maintainer keeps e9baeb53, accepts the registered Sharadar
         miss separately from the 5% saving exception, and directs no
         more reruns. Neither diagnostic supersedes the earlier record.
+      - >-
+        Final review F1-F5: [remaining options and WS3 handoff](../../../dev/bench/v0_2_3_cut33_snapshot/evidence/final-reprofile.md#remaining-options-and-disposition),
+        [LDG-3328-only identity deltas](../../../dev/bench/v0_2_3_cut33_snapshot/evidence/README.md#rule-5-identity-deltas),
+        corrected table text, the inherited tiny-bars disposition, and
+        [blocking formatting lint](../../../dev/bench/v0_2_3_cut33_snapshot/evidence/final-reprofile.md#final-formatting-check)
+        on lint inputs identical to e9baeb53 (229 files, zero findings).
+        No test or product changes and no further timing attempt.

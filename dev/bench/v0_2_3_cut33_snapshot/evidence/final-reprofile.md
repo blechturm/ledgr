@@ -220,8 +220,21 @@ On 2026-12-08 the maintainer accepted retaining `e9baeb53` with both
 direct results recorded and no more reruns. This is a separate
 candidate-specific disposition of the Sharadar warm timing miss; the
 existing 5% maintainability exception and thresholds are unchanged.
-The cause of the earlier slowdown is unresolved. Final independent
-Type 1 review, then close and local integration only on green.
+The cause of the earlier slowdown is unresolved. The
+[final independent Type 1 review](../../../../inst/design/ledgr_v0_2_3_spec_packet/close_review_61.md)
+returned PASS_AFTER_PATCHES; the record patches and blocking lint below
+clear its conditions without changing the product.
+
+## Final formatting check
+
+On the clean evidence commit `71a084ff`, the lint inputs (`R/`,
+`tests/`, `tools/` and `.lintr`) match the exact executable candidate
+`e9baeb53`. Using Windows R 4.6.1 and lintr 3.4.0, the existing
+`tools/run-advisory-lint.R --source-commit=71a084ff --fail-on-findings=true`
+returned exit 0: 229 files, zero findings, blocking mode. The local
+`ledgr-research/.scratch/ws14-cut33/final-ws61-lint` report preserves
+the command's metadata and result. This is a local formatting pass,
+not hosted CI or a performance rerun.
 
 ## Remaining options and disposition
 

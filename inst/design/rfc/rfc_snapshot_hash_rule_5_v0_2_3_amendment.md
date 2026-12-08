@@ -3,8 +3,8 @@
 **Status:** Revised after [Type 2 review](rfc_snapshot_hash_rule_5_v0_2_3_amendment_review.md);
 [focused confirmation](rfc_snapshot_hash_rule_5_v0_2_3_amendment_confirmation.md)
 returned `PASS_AFTER_PATCHES`; the four document patches are applied.
-Accepted by the maintainer on 2026-12-07. Cut 33 / LDG-3328 owns
-implementation and installed adoption gates. Rule 4 remains shipped.
+Accepted by the maintainer on 2026-12-07; implemented by Cut 33 /
+LDG-3328, closed 2026-12-08. Rule 5 is current on the v0.2.3 release branch.
 **Author:** Codex, for maintainer adjudication. **Date:** 2026-12-06.
 **Parent authority:** [snapshot verification synthesis](rfc_snapshot_verification_policy_v0_2_2_synthesis.md)
 and the [Snapshot Contract](../contracts.md#contract-snapshot-identity-and-verification).

@@ -33,13 +33,13 @@ identity obligation. Current behavior is consolidated in the
 historical authority remains in the
 [accepted synthesis, amended 2026-10-13](rfc_snapshot_verification_policy_v0_2_2_synthesis.md).
 The [focused hash-rule-5 amendment](rfc_snapshot_hash_rule_5_v0_2_3_amendment.md)
-is **Accepted, implementation pending** for WS14 (2026-12-07), after
+was **Accepted** for WS14 on 2026-12-07, after
 [focused confirmation](rfc_snapshot_hash_rule_5_v0_2_3_amendment_confirmation.md)
 and P1-P4. [Cut 33 / LDG-3328](../ledgr_v0_2_3_spec_packet/tickets.yml)
-owns implementation and installed gates; the [decisions bridge](../decisions.md#snapshot-hash-rule-5)
-links current contract groups. Cut 33 was accepted separately on 2026-12-07.
-Rule 4 remains current. A one-thread loss against installed rule 4 returns
-to the maintainer.
+implemented rule 5 and closed on 2026-12-08. The
+[decisions bridge](../decisions.md#snapshot-hash-rule-5) links the current
+contract groups. Rule 5 is current on the v0.2.3 release branch. The
+engine-dependency reassessment stays with WS13 before the first CRAN release.
 
 <a id="terminal-outcome-policy"></a>**Terminal-outcome redirect:** the cycle is
 closed; current authority is
