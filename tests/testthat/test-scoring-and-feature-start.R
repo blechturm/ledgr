@@ -42,6 +42,9 @@ test_that("feature metadata preserves missing, unsealed, root and date refusal o
   DBI::dbExecute(con, "UPDATE ledgr_schema_metadata SET value = '127' WHERE key = 'experiment_store_schema_version'")
   err <- expect_error(read_meta(snapshot), class = "ledgr_store_rebuild_required")
   expect_identical(err$cause, "older")
+  # For a direct public info call, the stale store wins even with a bad ID.
+  err <- expect_error(ledgr::ledgr_snapshot_info(con, ""), class = "ledgr_store_rebuild_required")
+  expect_identical(err$cause, "older")
 })
 
 test_that("dated openings bound scoring in runs, sweeps, promotion and windows", {

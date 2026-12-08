@@ -217,3 +217,24 @@ minimal-dependency check. On 2026-12-08 the maintainer's acceptance and
 instruction to merge after green CI admitted that exact commit as the
 LDG-3328-only comparison arm for LDG-3329. The 10 ms tiny-bars limit
 and the recorded miss are unchanged; this is not Workstream 61 close.
+
+## LDG-3329 warm comparison
+
+Installed `6f8e7012` versus `2bed4a34`, on rule-5 stores with proof
+already verified. The A/A and comparison windows each completed all
+96 slots, 12 pairs per cell; the shared checker validated both records.
+Only aggregate results are reported here.
+
+| Workload | Base median (s) | Candidate median (s) | Paired saving | A/A noise (ms) | Paired saving (ms) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Dense run | 1.721 | 1.700 | 0.77% | 26.5 | 13.2 |
+| Dense sweep | 2.225 | 2.220 | 0.41% | 10.4 | 8.9 |
+| Sharadar run | 10.263 | 10.172 | 1.05% | 102.5 | 111.3 |
+| Sharadar sweep | 11.166 | 11.137 | 0.46% | 127.8 | 51.2 |
+
+The registered keep rule was not met. Only the Sharadar run exceeded
+its A/A noise, and no cell reached 5%. Median process peak working set
+changed from 446.2 to 451.8 MiB (dense run), 295.7 to 294.9 MiB (dense
+sweep), 1,532.2 to 1,516.0 MiB (Sharadar run) and 1,336.7 to 1,331.6 MiB
+(Sharadar sweep). Neither `2bed4a34` nor the subsequent shared-reader
+refactor is admitted. This record measures `2bed4a34`, not the refactor.

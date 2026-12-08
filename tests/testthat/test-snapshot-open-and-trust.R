@@ -53,7 +53,10 @@ test_that("snapshot info returns its columns in order before and after sealing",
     expect_match(after$sealed_at_utc, iso_z)
     expect_match(after$snapshot_hash, "^[0-9a-f]{64}$")
     expect_identical(c(after$start_date, after$end_date), c("2020-01-01T00:00:00Z", "2020-01-02T00:00:00Z"))
-    expect_error(ledgr::ledgr_snapshot_info(con, "missing"), class = "LEDGR_SNAPSHOT_NOT_FOUND")
+    expect_error(ledgr::ledgr_snapshot_info(con, "missing"), "Snapshot not found: missing",
+      fixed = TRUE, class = "LEDGR_SNAPSHOT_NOT_FOUND")
+    expect_error(ledgr::ledgr_snapshot_info(con, ""), "`snapshot_id` must be a non-empty character scalar.",
+      fixed = TRUE, class = "ledgr_invalid_args")
   })
 })
 

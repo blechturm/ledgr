@@ -387,7 +387,7 @@ ledgr_warn_large_grid_without_precomputed_features <- function(param_grid, preco
 }
 
 ledgr_precompute_snapshot_meta <- function(snapshot) {
-  info <- ledgr_feature_contract_check_validate_snapshot(snapshot)
+  info <- ledgr_feature_snapshot_header(snapshot)
   snapshot_hash <- info$snapshot_hash[[1L]]
   if (!is.character(snapshot_hash) || length(snapshot_hash) != 1L || is.na(snapshot_hash) || !nzchar(snapshot_hash)) {
     rlang::abort("`snapshot` must have a stored snapshot_hash.", class = "ledgr_invalid_snapshot")

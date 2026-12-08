@@ -12611,6 +12611,20 @@ tickets:
         header read and zero count queries on the candidate, versus two
         header reads and four count queries on the earlier rule-5 build
         41e0dccf. The three focused suites for scoring, context and
-        off-session bars pass. The four registered warm cells, installed
-        comparison, exact output and identity checks, and final reprofile
-        are not yet run for this ticket.
+        off-session bars pass.
+      - >-
+        [Installed warm comparison](../../../dev/bench/v0_2_3_cut33_snapshot/evidence/README.md#ldg-3329-warm-comparison),
+        6f8e7012 versus 2bed4a34: both windows are valid with 96/96 slots.
+        Paired savings are 0.77% and 0.41% for dense run and sweep and
+        1.05% and 0.46% for Sharadar run and sweep. The 5% keep gate misses.
+      - >-
+        The maintainer requested a shared checked header reader for code
+        quality after the timing result. The public info and feature
+        preparation paths now share current-store, ID and not-found
+        checks; public info retains its full query, counts and types, and
+        feature preparation retains the narrow query. SQL literals are
+        unchanged from 2bed4a34, the dev witness still observes one
+        header read and zero count queries, and five focused suites pass
+        with debug on, including public info and rule-5 identity. This
+        isolated refactor neither changes the gate nor inherits a timing
+        verdict from the earlier candidate. No merge or final reprofile.

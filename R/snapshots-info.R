@@ -65,50 +65,7 @@ ledgr_snapshot_info <- function(con, snapshot_id) {
   } else {
     store_key <- ledgr_snapshot_connection_store_key(con)
   }
-  if (!DBI::dbIsValid(con)) {
-    rlang::abort("`con` must be a valid DBI connection.", class = "ledgr_invalid_con")
-  }
-  ledgr_store_assert_current(con)
-  if (!is.character(snapshot_id) || length(snapshot_id) != 1 || is.na(snapshot_id) || !nzchar(snapshot_id)) {
-    rlang::abort("`snapshot_id` must be a non-empty character scalar.", class = "ledgr_invalid_args")
-  }
-
-  df <- DBI::dbGetQuery(
-    con,
-    "
-    SELECT
-      s.snapshot_id,
-      s.status,
-      s.created_at_utc,
-      s.sealed_at_utc,
-      s.snapshot_hash,
-      s.hash_rule_version,
-      COALESCE(b.bar_count, 0) AS bar_count,
-      COALESCE(i.instrument_count, 0) AS instrument_count,
-      s.meta_json,
-      s.error_msg
-    FROM snapshots s
-    LEFT JOIN (
-      SELECT snapshot_id, COUNT(*) AS bar_count
-      FROM snapshot_bars
-      GROUP BY snapshot_id
-    ) b
-      ON s.snapshot_id = b.snapshot_id
-    LEFT JOIN (
-      SELECT snapshot_id, COUNT(*) AS instrument_count
-      FROM snapshot_instruments
-      GROUP BY snapshot_id
-    ) i
-      ON s.snapshot_id = i.snapshot_id
-    WHERE s.snapshot_id = ?
-    ",
-    params = list(snapshot_id)
-  )
-
-  if (nrow(df) != 1) {
-    rlang::abort(sprintf("Snapshot not found: %s", snapshot_id), class = "LEDGR_SNAPSHOT_NOT_FOUND")
-  }
-
+  df <- ledgr_snapshot_read_header(con, snapshot_id, with_counts = TRUE)
   df$created_at_utc <- ledgr_normalize_ts_utc(df$created_at_utc[[1]])
   df$sealed_at_utc <- {
     x <- df$sealed_at_utc[[1]]
@@ -152,6 +109,51 @@ ledgr_snapshot_info <- function(con, snapshot_id) {
     "meta_json",
     "error_msg"
   ), drop = FALSE])
+}
+
+# Feature preparation needs only the status, root and seal metadata. For
+# public info, read the header and its live bar and instrument counts together.
+ledgr_snapshot_read_header <- function(con, snapshot_id, with_counts = FALSE) {
+  ledgr_store_assert_current(con)
+  if (!is.character(snapshot_id) || length(snapshot_id) != 1L || is.na(snapshot_id) || !nzchar(snapshot_id)) {
+    rlang::abort("`snapshot_id` must be a non-empty character scalar.", class = "ledgr_invalid_args")
+  }
+  statement <- if (with_counts) {
+    "
+    SELECT
+      s.snapshot_id,
+      s.status,
+      s.created_at_utc,
+      s.sealed_at_utc,
+      s.snapshot_hash,
+      s.hash_rule_version,
+      COALESCE(b.bar_count, 0) AS bar_count,
+      COALESCE(i.instrument_count, 0) AS instrument_count,
+      s.meta_json,
+      s.error_msg
+    FROM snapshots s
+    LEFT JOIN (
+      SELECT snapshot_id, COUNT(*) AS bar_count
+      FROM snapshot_bars
+      GROUP BY snapshot_id
+    ) b
+      ON s.snapshot_id = b.snapshot_id
+    LEFT JOIN (
+      SELECT snapshot_id, COUNT(*) AS instrument_count
+      FROM snapshot_instruments
+      GROUP BY snapshot_id
+    ) i
+      ON s.snapshot_id = i.snapshot_id
+    WHERE s.snapshot_id = ?
+    "
+  } else {
+    "SELECT status, snapshot_hash, meta_json FROM snapshots WHERE snapshot_id = ?"
+  }
+  row <- DBI::dbGetQuery(con, statement, params = list(snapshot_id))
+  if (nrow(row) != 1L) {
+    rlang::abort(sprintf("Snapshot not found: %s", snapshot_id), class = "LEDGR_SNAPSHOT_NOT_FOUND")
+  }
+  row
 }
 
 ledgr_snapshot_info_parse_meta <- function(meta_json) {
