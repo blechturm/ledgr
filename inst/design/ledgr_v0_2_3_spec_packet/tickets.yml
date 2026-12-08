@@ -12657,5 +12657,11 @@ tickets:
         slower). No other cell shows a wall regression. The existing
         maintainability exception covers the 5% saving miss, not this
         slowdown. Diagnostic profiles locate the direct header read
-        saving but do not establish the slowdown's cause. No gate retry,
-        final workstream review, cut close or merge before disposition.
+        saving but do not establish the slowdown's cause.
+      - >-
+        [Maintainer-authorized focused confirmation](../../../dev/bench/v0_2_3_cut33_snapshot/evidence/final-reprofile.md#focused-sharadar-confirmation):
+        valid 24/24 slots per window (12 pairs), fresh same-build noise
+        82.9 ms; paired warm Sharadar durable-run slowdown 423.8 ms
+        (4.15%) at e9baeb53 versus 6f8e7012, with all twelve pairs
+        slower. SLOWDOWN_HOLDS. The final workstream review, cut close
+        and merge remain held for the maintainer. No further attempt.

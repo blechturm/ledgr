@@ -155,3 +155,27 @@ paired warm records is established outside the timed interval;
 all process peaks are sampled or high-water counters, not incremental
 warm allocations. Raw vendor rows, private paths and stacks are not
 included in this record. The original host power plan was restored.
+
+## Focused Sharadar confirmation
+
+The maintainer authorized one repeat of `warm_sharadar_run` after
+`e3bb0b01`, with fresh A/A calibration. The registered protocol and
+exact installed arms (`6f8e7012`, `e9baeb53`) did not change. Both
+windows validated 24/24 slots with 12 alternating pairs and 16 DuckDB
+threads; only the affected cell was rerun. The fresh A/A median
+absolute difference was 82.9 ms. The base and final arm medians were
+10.209 s and 10.684 s. The median paired slowdown was **423.8 ms
+(4.15%)**, above the fresh noise. All twelve pairs were slower
+(133.6–679.6 ms). Median process peak working set was 1,515.8 MiB
+for base and 1,612.6 MiB for final. The shared timing checker
+validated both windows. The authorized focused comparison against
+fresh noise returns `SLOWDOWN_HOLDS`.
+
+The previous wider 491.6 ms, 4.80% miss remains in the record. The
+maintainability exception for missing the 5% saving does not dispose
+this independent regression. The original snapshot's size and UTC
+mtime were unchanged and the host plan was restored. The local
+`run-focused-sharadar.ps1` and `check-focused-sharadar.R` in
+`ledgr-research/.scratch/ws14-cut33` preserve the invocation and
+aggregate check. No repeated attempt, final workstream review, close,
+or merge follows without a maintainer decision.
