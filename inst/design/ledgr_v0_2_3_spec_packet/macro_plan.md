@@ -1804,6 +1804,14 @@ release workload, a credible fix, and a stopping criterion. Check the other
 family for regressions. If the remaining opportunity is within noise or not
 worth the change, record the disposition and move to release rehearsal.
 
+**Second bounded pass (Cut 34, closed 2026-12-08).** [Cut 34](tickets.yml)
+took the durable-publication item below: a durable run's ledger events are
+appended once per row batch, no longer once per switch between fills and
+corporate-action rows. The
+[record](../../../dev/bench/v0_2_3_cut34_publication/evidence/README.md)
+holds the paired result, the profile beside Cut 33's and the remaining
+options. Whether another bounded pass follows is the maintainer's choice.
+
 **DuckDB follow-ups for the reprofile (2026-12-07; not ticketed).** Keep
 the first pass above unchanged. Use separate Sharadar and dense records;
 do not infer a warm or dense improvement from the full-window Sharadar probe.

@@ -6116,7 +6116,7 @@ cuts:
   - id: 34
     name: "WS14 second pass: one store append per event batch"
     cut: "2026-12-08"
-    status: "accepted"
+    status: "closed"
     accepted: >-
       2026-12-08 by the maintainer ("accepted") after the cut review's
       NEEDS_TYPE_2, the maintainer's disposition to drop the contract
@@ -6216,6 +6216,26 @@ cuts:
       branch. Publish no speed claim from the probe.
     workstreams: [62]
     cut_review: "Round 1: NEEDS_TYPE_2 in [cut_review_34.md](cut_review_34.md) (independent clean-context Codex, Type 1). F1 (the added contract clause needs an RFC) resolved by the maintainer's 2026-12-08 disposition to drop the clause; F2 (flush-before-overflow contradicts full batches) falls with it; F3 (witness boundaries) and F4 (profile attribution) applied. The review reproduced the event counts, the 469 appends and the replay timing by its own route. Round 2: focused confirmation PASS (independent clean-context Codex, Type 1), no findings and no patch: no contract change or contracted obligation remains, the flush rule is consistent, the dev check can fail and is not a suite test, and the measured inputs match the reproduced aggregates."
+    closeout: >-
+      Three independent Type 1 verdicts over one completed ticket (3.000,
+      measured, not gated); no dropped ticket. The cut review returned
+      NEEDS_TYPE_2 on an added contract clause; the maintainer dropped the
+      clause and the focused confirmation passed with no patch. The close
+      review passed with no findings. The keep rule passed in one attempt:
+      the full-history Sharadar durable run saves 23.57% at the paired
+      median, with no slowdown beyond noise in the other four cells, and
+      one fresh profile puts durable publication at 0.51 s beside Cut 33's
+      7.26 s. Stored outputs are exact; no contract, test, identity or
+      compiled-code change. Maintainer turns: directed the cut, dropped
+      the clause, accepted the cut, and on 2026-12-08 accepted the close
+      and the fast-forward into local release/v0.2.3 ("yes"); a push stays
+      a separate instruction. Carried forward, not resolved here: the
+      short-window Sharadar run's report-only peak working set rose 1,542
+      to 1,700 MiB at the median, outside the R heap, cause not
+      established; the package check ran without built vignettes. WS3
+      receives the affected durable-run peer cells before certification.
+      The [remaining WS14 options](../../../dev/bench/v0_2_3_cut34_publication/evidence/README.md#identity-handoff-and-remaining-options)
+      return to the maintainer. No second publication attempt.
 review_gate:
   status: "retired"
   authority: "inst/design/rfc/rfc_governance_lifecycle_v0_2_2_synthesis.md Section 5, accepted 2026-10-14"
@@ -6777,7 +6797,8 @@ workstreams:
   - id: 62
     name: "One store append per event batch (macro WS14)"
     cut: 34
-    status: "open"
+    status: "complete"
+    accepted: "2026-12-08 by the maintainer ('yes') after the independent close review's PASS with no findings: close the cut and fast-forward local release/v0.2.3; no push."
     depends_on_workstream: 61
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "after LDG-3330's final verification, before the cut closes", reason: "Check that stored events, their order, the single transaction and every refusal are unchanged, that the staging room no longer depends on the fill-event limit while the P5 limit refusal does, and that the paired record supports the keep decision. Walk the seven shapes on the transfer path and inspect the dense and sweep regression cells."}
