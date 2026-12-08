@@ -6032,6 +6032,12 @@ cuts:
       noise. The result remains a miss, the limit is unchanged, and the
       exception neither admits LDG-3328 nor waives remaining gates.
       LDG-3329 changes only internal metadata calls.
+      Admission recorded 2026-12-08 under the maintainer's acceptance
+      and instruction to merge after green CI: the exact LDG-3328-only
+      baseline is 6f8e7012da12b10bc2489b646e5b22875365996e. The
+      brace-only correction does not change the measured rule-5
+      behavior or the tiny-bars disposition. Workstream close remains
+      after LDG-3329 and the final reprofile.
     sequencing: >-
       Cut 32 is integrated. One workstream (61), serial tickets:
       LDG-3328 first. The maintainer admits the rule-5 intermediate by
@@ -12336,7 +12342,7 @@ tickets:
   - id: "LDG-3328"
     title: "Implement and gate canonical snapshot hash rule 5"
     workstream: 61
-    status: "pending"
+    status: "complete"
     priority: "P1"
     effort: "L"
     dependencies: []
@@ -12515,8 +12521,7 @@ tickets:
         thread it saves 4.254 s. Tiny facts passes. Tiny bars is the sole
         timing miss (14.534 ms slowdown against 10 ms, with 2.663 ms A/A
         noise). Maintainer accepted this measured miss for 41e0dccf only;
-        the gate itself did not pass. No admission is recorded; LDG-3329
-        is not started.
+        the gate itself did not pass. Admission awaited the later checks.
       - >-
         [Admission parity](../../../dev/bench/v0_2_3_cut33_snapshot/evidence/admission-parity.csv),
         71d2684c versus 41e0dccf: both fixtures reproduced their respective
@@ -12536,9 +12541,12 @@ tickets:
         the full tier on c291456d passed all package jobs but failed the
         blocking formatting job on five brace findings. The maintainer
         accepted LDG-3328 on 2026-12-08 with the formatting block to fix;
-        571a81d4 adds only the required braces and whitespace. Record
-        admission after the corrected hosted run passes. No merge or
-        LDG-3329 execution is recorded.
+        571a81d4 adds only the required braces and whitespace.
+        [Corrected full tier](https://github.com/blechturm/ledgr/actions/runs/48035135221)
+        passed on 6f8e7012: lint, Windows, Ubuntu release with coverage,
+        Ubuntu R 4.6.0 and minimal dependencies. The maintainer authorized
+        local integration after this result. Admit exact 6f8e7012 as the
+        installed base for LDG-3329; no threshold or format changes here.
   - id: "LDG-3329"
     title: "Remove duplicate reads in the shared snapshot-metadata helper"
     workstream: 61

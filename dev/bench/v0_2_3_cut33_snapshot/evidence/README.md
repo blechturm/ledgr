@@ -206,4 +206,14 @@ maintainer accepted LDG-3328 on 2026-12-08 with that block to fix.
 `571a81d4` adds only the required braces and whitespace; both files have
 identical non-brace R parse tokens to the reviewed `41e0dccf`. No change
 to rule-5 bytes, SQL statements, refusals or thread policy is intended.
-The corrected head still needs a green hosted run before admission.
+Local formatting passed on all 229 files, and the 77-file debug-on
+checkout suite passed. Its installed-only worker regression was skipped
+locally as intended and covered by the installed checks.
+
+The [corrected full run](https://github.com/blechturm/ledgr/actions/runs/48035135221)
+passed on `6f8e7012da12b10bc2489b646e5b22875365996e`: formatting,
+Windows release, Ubuntu release with coverage, Ubuntu R 4.6.0, and the
+minimal-dependency check. On 2026-12-08 the maintainer's acceptance and
+instruction to merge after green CI admitted that exact commit as the
+LDG-3328-only comparison arm for LDG-3329. The 10 ms tiny-bars limit
+and the recorded miss are unchanged; this is not Workstream 61 close.
