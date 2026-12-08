@@ -6236,6 +6236,132 @@ cuts:
       receives the affected durable-run peer cells before certification.
       The [remaining WS14 options](../../../dev/bench/v0_2_3_cut34_publication/evidence/README.md#identity-handoff-and-remaining-options)
       return to the maintainer. No second publication attempt.
+  - id: 35
+    name: "WS14 third pass: remove discarded per-pulse work from P1 valuation"
+    cut: "2026-12-08"
+    status: "accepted"
+    accepted: >-
+      2026-12-08 by the maintainer ("lets do 1 then 3") after the cut
+      review's PASS_AFTER_PATCHES and its three patches: take the five
+      removals as cleanup with the 5% keep bar, knowing the saving is
+      about 10% on long point-in-time runs only, then probe feature and
+      history preparation as the next candidate. Implementation starts
+      with LDG-3331's protocol and baseline record before any product
+      edit. No push or merge into release/v0.2.3 without a separate
+      instruction.
+    opening: >-
+      Drafted by Claude at release/v0.2.3 06cafefd on 2026-12-08 at the
+      maintainer's direction ("lets do P1 and valuation next") after the
+      probe below. Claude implements; Codex reviews the cut, the
+      implementation and the evidence.
+    authority: >-
+      macro_plan.md#ws14-performance-convergence-checkpoint: the optional
+      further bounded pass (a named bottleneck with a reproducible,
+      material cost on a release workload, a credible fix and a stopping
+      criterion). Cut 34's
+      [remaining options](../../../dev/bench/v0_2_3_cut34_publication/evidence/README.md#identity-handoff-and-remaining-options),
+      "P1 marks and valuation". ../contracts.md is unchanged: the change
+      removes work whose result is fixed for the run or discarded, and
+      changes no value, order or refusal. The optimization manual and
+      plain-suite policy remain binding.
+    measured_inputs: >-
+      Product 46cd0745 (R/ and src/ identical at 06cafefd), Windows R
+      4.6.1, DuckDB 2.0.1. Cut 34's fresh full-history Sharadar profile
+      (7,213 pulses, run wall 23.13 s under Rprof, about 15.5 ms per
+      sample) attributes 8.52 s to P1 (p1_value), about 1.2 ms per pulse:
+      5.25 s in ledgr_marks_pulse (2.44 s the provider's decision view,
+      1.88 s advancing the valuation state), 1.38 s in ledgr_facts_post,
+      0.62 s in ledgr_facts_dispose and 0.37 s in ledgr_marks_frozen.
+      Reading those paths names five pieces of work that are constant for
+      the run or computed on empty inputs: (a) the valuation state's
+      advance() builds its empty source-time vector with
+      as.POSIXct(..., origin = "1970-01-01"), parsing that string every
+      pulse; (b) ledgr_marks_frozen() calls setdiff() twice per pulse,
+      almost always on empty sets; (c) the provider's decision view calls
+      setdiff() and the stable-ID sort every pulse for held nonmembers,
+      usually none; (d) plan$has_disposition() recomputes any() over
+      every corporate-action row each pulse, a value fixed when the plan
+      is built; (e) the plan's six per-pulse row lists are read by pulse
+      name ([[as.character(index)]]), a linear name search, where the
+      pulse position is at hand. Isolated on this host at the current
+      power plan, per call: (a) 120 us against 5.5 us for .POSIXct(), with
+      identical values; (b) and (c) 30-40 us per setdiff() against 7.5 us
+      for the %in% form, identical; (d) 136 us at 120,000 flags; (e) 90 us
+      by name against 1 us by position in a 6,000-entry list. A scratch
+      build with all five changed (probe branch claude/p1-valuation-probe,
+      00b6e6c1, not for merge) stores identical outputs on the
+      full-history run (13 surfaces, 195 columns, 191 exact, the other
+      four wall clocks). Six alternating fresh-process pairs through the
+      shared measure.R on the registered plan and mask, a probe and not a
+      record: full-history run 20.36 s to 18.04 s, paired median change
+      -2,143 ms (10.5%), faster in 6/6; short-window run -114 ms (1.1%),
+      5/6, about that cell's A/A noise in Cut 34 (108 ms) and so not a
+      measured saving. The five sites were measured together, not one by
+      one; dense and sweep cells were not run. The long-run probe saving
+      is about 0.3 ms per pulse on that workload. The profile uses n = 8
+      and investment fraction 0.60 on Balanced; the timing probe uses
+      n = 10 and fraction 0.95 on High performance. Profile attribution
+      and paired savings are separate observations; they do not measure
+      the residual P1 cost or establish pulse-count scaling. The
+      provider's coded-view redesign remains outside this cut.
+    decisions: >-
+      Proposed, accepted only with this cut. (1) Five removals and nothing
+      else, each a cheaper spelling of the same value: .POSIXct() for the
+      empty source-time vector in advance(); an empty-set guard on the
+      two setdiff() calls in ledgr_marks_frozen(); the %in% form and an
+      empty guard for held nonmembers in the prepared provider's decision
+      view; has_disposition() returning the value computed when the plan
+      is built; and the plan's six per-pulse row lists indexed by pulse
+      position. (2) No contract change, no new test and no dev check: the
+      values, their order, every record and every refusal are unchanged,
+      and the unchanged suite plus exact stored outputs are the
+      preservation evidence. (3) The sites are shared: the corporate-action
+      plan is built for runs, sweeps and walk-forward, and the valuation
+      state and decision view also serve run finalisation and the
+      availability result readers. One implementation at each site, no
+      fold-only copy and no mode branch. (4) Keep the change only if the
+      full-history Sharadar durable run saves at least 5% of its paired
+      median wall and more than its A/A noise, with no slowdown beyond
+      A/A noise in the short-window Sharadar run, the dense run or either
+      sweep. 5% is the materiality bound Cut 33 used; the probe's 10.5% on
+      six pairs is too close to Cut 34's 10% bar to preregister that bar
+      honestly. A miss, tie, contradictory record or any output
+      difference reverts the change and returns to the maintainer; no
+      retry and no widened noise. (5) If the registered record passes,
+      all five stay; the cut does not attribute the saving per site and
+      does not drop a site for being small. (6) Stopping criterion: these
+      five sites. No further P1 change in this cut, whatever remains.
+    sequencing: >-
+      Cut 34 is integrated. One workstream (63), one ticket (LDG-3331).
+      Order inside the ticket: register the protocol and record the
+      baseline A/A before product edits; implement; exact-output
+      comparison; paired timing; final verification. One independent Type
+      1 close review follows. After close, the choice between the
+      provider's coded-view redesign, another option or release rehearsal
+      returns to the maintainer.
+    identity_and_release_impact: >-
+      Snapshot content identity none; run configuration identity none;
+      store format and fingerprint unchanged at 128. None of the five
+      edited functions is named in the feature-engine version's bound
+      list (ledgr_availability_stable_ids is bound and is not edited);
+      confirm by comparing ledgr_feature_engine_version() on both builds.
+      Release impact: one NEWS line and the affected point-in-time
+      durable-run peer cells handed to WS3. No contract, taught behavior,
+      API or dependency change.
+    out_of_scope: >-
+      The provider's name-keyed decision view and its text round trip
+      (prepared_facts, ledgr_availability_restrictions, the carrier's
+      provider view), the named vectors the valuation state returns, the
+      one data frame per corporate-action posting in
+      ledgr_accounting_rows(), the replace() copies of the plan's row
+      flags, P2 to P5, feature and history preparation, the durable sink
+      and its peak working set. No compiled code, no cache beyond the one
+      value fixed at plan build, no new execution-mode branch, unchanged
+      dense fixed-basket semantics, including shared-helper callers with
+      corporate actions or missing marks. Publish no
+      speed claim from the probe.
+    workstreams: [63]
+    cut_review: "PASS_AFTER_PATCHES in [cut_review_35.md](cut_review_35.md) (independent clean-context Codex, Type 1); no Type 2 concern. Three ticket-text patches applied as written: F1 the position-indexed lists must keep the name lookup's no-row answers for zero, past-end, NA and fractional indices, and the scratch equivalence check names its cases and fails on any difference (the probe patch erred on those indices, which no production caller passes); F2 the profile and the timing probe are different workloads, so the residual P1 cost and pulse-count scaling are not measured; F3 dense fixed-basket callers with corporate actions or missing marks do reach the shared helpers. The review reproduced the profile buckets, all 24 probe slots and the output digests, found zero eligible dispositions and zero freeze transitions on the profiled run, and confirmed the feature-engine version is equal on both builds."
 review_gate:
   status: "retired"
   authority: "inst/design/rfc/rfc_governance_lifecycle_v0_2_2_synthesis.md Section 5, accepted 2026-10-14"
@@ -6803,6 +6929,13 @@ workstreams:
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "after LDG-3330's final verification, before the cut closes", reason: "Check that stored events, their order, the single transaction and every refusal are unchanged, that the staging room no longer depends on the fill-event limit while the P5 limit refusal does, and that the paired record supports the keep decision. Walk the seven shapes on the transfer path and inspect the dense and sweep regression cells."}
     close_review: "PASS at a68512da, product 46cd0745 (independent clean-context Codex, Type 1); no findings and no patch. The review probed partial-room batches, repeated drains, the oversized-block and limit refusals and the memory sink against the baseline in both debug modes, recomputed every timing aggregate from the raw pairs, and compared all 15 output digest files. It inspected the suite, check and lint logs without rerunning them, and ran no timing job or profile."
+  - id: 63
+    name: "Remove discarded per-pulse work from P1 valuation (macro WS14)"
+    cut: 35
+    status: "open"
+    depends_on_workstream: 62
+    requires_review_acceptance: true
+    review: {mode: "Type 1", point: "after LDG-3331's final verification, before the cut closes", reason: "Check that each of the five spellings returns the identical value on every input its callers can pass, including the non-fold callers (run finalisation, the availability result readers, sweep and walk-forward plans), that no refusal changes class, message or order, that nothing beyond the five sites changed, and that the paired record supports the keep decision. Walk the seven shapes on the touched lines and inspect the dense and sweep regression cells."}
 tickets:
   - id: "LDG-3126"
     title: "Activate the v0.2.3 ticket authority"
@@ -12968,3 +13101,77 @@ tickets:
         affected durable-run peer cells; the
         [remaining WS14 options](../../../dev/bench/v0_2_3_cut34_publication/evidence/README.md#identity-handoff-and-remaining-options)
         return to the maintainer.
+  - id: "LDG-3331"
+    title: "Remove five pieces of discarded per-pulse work from P1 valuation"
+    workstream: 63
+    status: "open"
+    priority: "P1"
+    effort: "S"
+    dependencies: []
+    scope: >-
+      Five edits, each returning the value the current code returns.
+      (a) R/availability-economics.R, advance() in
+      ledgr_availability_valuation_state(): build the empty source-time
+      vector with .POSIXct(rep(NA_real_, n), tz = "UTC"). (b)
+      R/fold-marks.R, ledgr_marks_frozen(): call setdiff() only when its
+      first argument is not empty. (c) R/availability-provider-prepared.R,
+      decision_view(): held nonmembers as held[!held %in% members], sorted
+      by ledgr_availability_stable_ids() only when there are any. (d)
+      R/corporate-action-settlement.R, the plan: has_disposition() returns
+      a value computed once when the plan is built. (e) the same file: the
+      six per-pulse row lists (clock-missing, entitlement-missing,
+      entitlement, cash-due, disposition-due, quantity-due) are built
+      once as lists indexed by pulse position and read by position. Give
+      every pulse a slot in each list; preserve row order and omission of
+      NA due indices. Preserve the old no-row answers for zero, past-end,
+      NA and fractional scalar indices; do not truncate a fractional index
+      into an occupied pulse or add an error. No
+      other change to these functions, their callers, their outputs or
+      any other file under R/.
+    acceptance:
+      - >-
+        Stored outputs are exact. For the installed baseline 06cafefd and
+        the candidate, on the full-history and short-window Sharadar
+        momentum runs and the dense run and both sweeps: identical
+        ledger_events rows in stored order, fills, equity, completion and
+        diagnostic records, configuration hash and run identities, with
+        the comparison method of Cut 34 (two baseline runs name the
+        wall-clock columns; every other column must match).
+        ledgr_feature_engine_version() is equal on both builds. The debug
+        comparison (tools/debug-comparison.R) is exact.
+      - >-
+        Record caller-domain inspection and a reproducible scratch command
+        against both installed builds, outside the suite. Assert identical
+        complete values, types, attributes, names and order, and identical
+        refusal classes and messages. Cover timestamp vectors of lengths
+        zero, one and several after subassignment; frozen entry and exit,
+        empty operands and a carried opening normalized by the runner;
+        duplicate and NA held names before stable-ID normalization;
+        disposition eligibility with active TRUE and FALSE before and
+        after posting; and all six row-list lookups with an empty valid
+        pulse, the first and last pulse, zero, last plus one, NA and a
+        fractional index targeting an occupied slot. Include NA due
+        indices, start_idx greater than one, a carried pending row, and
+        both clock refusals due together to check their precedence. The
+        scratch command exits nonzero on any difference. Keep the suite
+        unchanged unless an uncovered contracted defect needs a witness
+        under tests/README.md; add no timing or call-count expectation.
+      - >-
+        Before product edits, register one Cut 35 protocol under
+        dev/bench/timing/protocols/ on the shared runner and checker with
+        Cut 34's five cells and warm lifecycle, twelve alternating
+        fresh-process pairs each, same-build A/A on the baseline 06cafefd
+        first. Freeze the paired statistics in one script committed under
+        the cut's dev/bench folder before the first slot. Keep the change
+        only under decision (4); record peak working set as report-only.
+        No invalid, dropped, late or retried pair is treated as green,
+        and a miss is recorded and returned.
+      - >-
+        On the kept candidate: ordinary full suite and the suite with
+        debug on, package check, blocking formatting lint, and a walk of
+        the seven shapes over the touched lines. Record the P1 bucket of
+        one fresh full-history profile beside Cut 34's, the accepted
+        identity impact (none), the WS3 handoff of the affected
+        point-in-time durable-run cells, and the remaining WS14 options
+        for the maintainer's next choice.
+    evidence: []
