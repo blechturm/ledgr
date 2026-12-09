@@ -1,0 +1,14 @@
+             clock            entry calls            ids
+        bar_native              run     1 return_1,sma_3
+        bar_native            sweep     0               
+        bar_native       precompute     0               
+        bar_native precompute_reuse     0               
+        bar_native          inspect     0               
+        bar_native        dated_run     0 return_1,sma_3
+ declared_sessions              run     1 return_1,sma_3
+ declared_sessions            sweep     0               
+ declared_sessions       precompute     0               
+ declared_sessions precompute_reuse     0               
+ declared_sessions          inspect     0               
+ declared_sessions        dated_run     0 return_1,sma_3
+REBUILD ASSERT FAIL

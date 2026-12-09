@@ -13751,4 +13751,50 @@ tickets:
         census.csv differs. The formatting lint passes on the changed
         files. The evidence states the time spent on repair against the
         two-hour stop.
-    evidence: []
+    evidence:
+      - >-
+        Harness repair at 79479f87: corpus.R (fx_prepared), runner.R (the
+        snapshot hash as agreement with the fixture), census.R (root
+        dropped), census.csv and README.md. Commands, results and
+        transcripts: [COMMANDS.md](../../../dev/feature_parity/evidence/ldg3333/COMMANDS.md).
+      - >-
+        [Pin check](../../../dev/feature_parity/evidence/ldg3333/COMMANDS.md#pin-check-acceptance-1):
+        the runner completes 694 cases on the pin (11,791 observations,
+        twice) and on 26f3f369 (12,051); check.R passes on the baseline
+        with the committed declared files and on the pin's repeat with
+        --declared=none; the pin's record differs from the retained
+        LDG-3264 record in exactly the 12 named rows, none added or lost.
+      - >-
+        [Corpus conversion](../../../dev/feature_parity/evidence/ldg3333/COMMANDS.md#corpus-conversion-acceptance-2):
+        identical to ledgr_hydrate() on both end-to-end snapshots and
+        equal to literal expectations on duplicate, off-axis, foreign,
+        no-bar and empty input; forcing duplicate = FALSE, counting
+        fetched after axis filtering, and dropping a fixture bar each
+        fail.
+      - >-
+        [Snapshot-hash treatment](../../../dev/feature_parity/evidence/ldg3333/COMMANDS.md#snapshot-hash-treatment-acceptance-3):
+        a wrong frame hash gives only the history signal, a wrong
+        precompute hash only the precompute signal, and the reverted
+        treatment reproduces the 12 signals. faults.R: FAULTS PASS on the
+        baseline.
+      - >-
+        [Census](../../../dev/feature_parity/evidence/ldg3333/COMMANDS.md#census-acceptance-4):
+        CENSUS CHECK PASS, 323 helpers, 162 engine rows; 15 rows removed,
+        29 added (4 engine version, 23 infrastructure, 2 fold facts), 294
+        surviving with category and binding unchanged, 87 locations
+        refreshed from a static scan; both relabelling controls fail. No
+        unbound helper is returned to the maintainer.
+      - >-
+        [Other standing tools](../../../dev/feature_parity/evidence/ldg3333/COMMANDS.md#other-standing-tools-acceptance-5):
+        counts.R, emitted_pin.R and its controls, identity.R with
+        identity_check.R in unchanged-engine mode, identity_controls.R,
+        declared_controls.R and rebuild_coverage.R with its assertion all
+        pass on the baseline.
+      - >-
+        [Scope, lint and time](../../../dev/feature_parity/evidence/ldg3333/COMMANDS.md#scope-lint-and-time-acceptance-6):
+        changes only under dev/feature_parity and this packet; no
+        expected file but census.csv differs. The lint clause could not
+        fail as written (the lint tool and .lintr exclude dev/); the same
+        nine linters run directly on the three changed files give the
+        same findings before and after. About 25 minutes of repair work
+        after acceptance; the two-hour stop was not reached.

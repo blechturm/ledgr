@@ -1,0 +1,43 @@
+declared file columns: family case rows 52 
+pin rows 11791 build rows 11791 only pin 0 only build 0 
+< table of extent 0 x 0 >
+shared rows differing 12 
+     
+      history precompute
+  e2e      10          2
+bar_native|dated_run | history 
+  pin  : 30d7323cea9598375a53b37edc1dd74d40eb74441e8b81f2a99e0237bba4d1d1 
+  build: 8e8735e17f0cc3e0c00ded3200a0dcd74e5fc0700fe50c08b71a5085315fda5a 
+bar_native|inspect | history 
+  pin  : b28f11da7bc2aa85f9c6b0620988512f93280f9962223cb9e28d197fec4be090 
+  build: 5d11d9120b1712eaebbca0e9aadbaf492fa2928ef27f71180533be38351c2e51 
+bar_native|precompute | precompute 
+  pin  : 9c6acf7339feca8ce74fdc6b48590ea151a635286c56340848f2f383445a7a87 
+  build: 4486888f9746bbd61d28b0d3556b30331657d9e06209db8b93eaf20285b735b6 
+bar_native|precompute_reuse | history 
+  pin  : 6fd6caceae667f8b631756b05cc4a8f7af3ca9a46d2cb6c9074239c1150fee20 
+  build: ba7a12e27c40abeb44693c667c7413439b2b5ab8e8a7d65e166fc2fba7c9eae4 
+bar_native|run | history 
+  pin  : 68e0138de6e16b32d457644082745e86e274fad71aedc452ba0af5dd205b0b8e 
+  build: a47263137db7f0bfffedfb7659613437fa546a48bce55271c867af9d12f6a5aa 
+bar_native|sweep | history 
+  pin  : 089a994c173f27a22a6e57e93a1b0f03eb377bc99fac15d56ceef13f912c884a 
+  build: b22605c12b9dadeb06282143ed837cbc98e632b7cfc152369665bba500e7baea 
+declared_sessions|dated_run | history 
+  pin  : dc087b958361b53bf9882dd5582230964b65e53787cd3fac8fdb7ff169210247 
+  build: 143ed5cd0242b2da2cb422f3bf40ecdbbd770cc0397cf03a6dcd707d1ed49266 
+declared_sessions|inspect | history 
+  pin  : bea0ddcd408fb3e9287fc7f067d19c15de875ececb110368557ece39ee877dba 
+  build: 1ca33300617e9d99daeac9ffe072b6d3d8a3595e28e3ec49819c9c033ee50e28 
+declared_sessions|precompute | precompute 
+  pin  : 2da71166bc50ac8a6af5342340d6aa3e6e11170ad47f25a50fa1daa4f7fc0946 
+  build: bbca621cc42f572faedc8d5a4cfc0b611e04cc9216c976a24fb88523fd6304d5 
+declared_sessions|precompute_reuse | history 
+  pin  : 30036bbfa259ed059d58e164de167be6b7e3f1373b4e50349989ea011ec1a234 
+  build: 299951b57325ce1a2e720dd26dd2717aa86cc6bad75dfa416ae88d070f63f1ab 
+declared_sessions|run | history 
+  pin  : 3a78b9290e232324a749261d48a1eeb94c3f136db8a5a3326cfb10eb7cb59c3e 
+  build: 2bb274228f1f1cb88fcaa11f40b512ca86ebd094e3250c1bf83183a1d8755d74 
+declared_sessions|sweep | history 
+  pin  : a71fdfffae292c81f5b32bc0f16fd42d6688c388d6f526ca627755f49769894b 
+  build: 2a057c46f2a48f93d57558c49cc9f1d9d6d44d45c79f8d6c2d30fc5139a56ea9 

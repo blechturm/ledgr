@@ -1,0 +1,8 @@
+reachable: 323  bound by the engine version: 162 
+bound but not reachable:  
+FAIL: census engine rows and the engine's helper list differ: ledgr_history_membership_mixed_count 
+FAIL: replacement disagrees with the claimed binding: ledgr_history_membership_mixed_count 
+kind
+  engine excluded 
+     163      160 
+CENSUS CHECK FAIL: 2 

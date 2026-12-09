@@ -1,0 +1,11 @@
+old rows 309 new rows 323 removed 15 added 29 surviving 294 
+surviving rows with a changed category or binding: 0 
+surviving rows with a changed location: 87 ; with a changed first_root: 0 
+added by category:
+
+                                                   fold facts 
+                                                            2 
+                                               infrastructure 
+                                                           23 
+input mapping and treatment (substrate construction included) 
+                                                            4 

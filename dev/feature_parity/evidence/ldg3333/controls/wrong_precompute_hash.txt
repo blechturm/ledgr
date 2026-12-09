@@ -1,0 +1,4 @@
+SIGNAL precompute 2  (candidate differs from pin; first: e2e | bar_native|precompute)
+cases 694 (refusing on the pin 99), observations pin 11791 candidate 12051
+declared: 52 cases compared with declared_expected.csv
+CHECK FAIL: 1 signal(s)

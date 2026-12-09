@@ -1,0 +1,9 @@
+corpus.R findings 0 
+runner.R findings 46 
+
+    brace_linter semicolon_linter 
+              44                2 
+census.R findings 3 
+
+    brace_linter semicolon_linter 
+               2                1 

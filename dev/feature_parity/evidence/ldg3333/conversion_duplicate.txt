@@ -1,0 +1,6 @@
+ok   bar_native: equals ledgr_hydrate() (90 rows fetched, 90 cells observed, duplicate FALSE) 
+ok   declared: equals ledgr_hydrate() (58 rows fetched, 58 cells observed, duplicate FALSE) 
+DIFF literal: duplicate rows keep the last, the off-axis bar is fetched and fills no cell, the foreign row is neither 
+ok   literal: empty input 
+ok   literal: the same rows without the duplicate 
+CONVERSION CHECK FAIL: 1 

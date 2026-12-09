@@ -1,0 +1,8 @@
+reachable: 323  bound by the engine version: 162 
+bound but not reachable:  
+FAIL: census engine rows and the engine's helper list differ: ledgr_hydrate 
+FAIL: replacement disagrees with the claimed binding: ledgr_hydrate 
+kind
+  engine excluded 
+     161      162 
+CENSUS CHECK FAIL: 2 
