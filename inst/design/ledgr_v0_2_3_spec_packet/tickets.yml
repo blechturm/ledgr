@@ -6567,7 +6567,31 @@ cuts:
   - id: 37
     name: "Repair the feature-path oracle on the current build"
     cut: "2026-12-09"
-    status: "accepted"
+    status: "closed"
+    closeout: >-
+      Three independent Type 1 verdicts over one completed ticket (3.000,
+      measured, not gated); no dropped ticket. The cut review returned
+      CHANGES_REQUIRED with four patches, applied as written, and round 2
+      PASS_AFTER_PATCHES with one wording patch. The close review
+      returned PASS_AFTER_PATCHES with one text patch (the removed census
+      root belongs to Cut 31, with three call sites), applied as written;
+      no harness patch. The harness runs and passes on 26f3f369: the pin
+      check on 694 cases, the census on 323 helpers, and every other
+      standing tool with its controls. The pin's record changed in
+      exactly the 12 snapshot-hash rows. Dev tooling only: no product,
+      test, contract, identity or NEWS change, so no suite or package
+      check was run. About 25 minutes of repair after acceptance; the
+      two-hour stop was not reached, and nothing was returned under
+      decisions (4) or (5). Maintainer turns: chose the repair as its own
+      cut, authorized the snapshot-hash treatment, accepted the cut
+      ("accepted, go ahead with cut 37") and on 2026-12-09 accepted the
+      close and the fast-forward into local release/v0.2.3 ("accepted");
+      a push stays a separate instruction. Carried forward, not resolved
+      here: nothing runs the harness on a schedule, so it can go stale
+      again; the lint excludes dev/, and the three changed harness files
+      carry 49 older formatting findings; the seven one-off ticket tools
+      were not run, and certification_outcomes.R is marked historical.
+      Cut 36 is unblocked for its second cut-review round.
     accepted: >-
       2026-12-09 by the maintainer ("accepted, go ahead with cut 37")
       after the cut review's CHANGES_REQUIRED, its four patches, and
@@ -7279,11 +7303,12 @@ workstreams:
   - id: 65
     name: "Repair the feature-path oracle on the current build"
     cut: 37
-    status: "open"
+    status: "complete"
+    accepted: "2026-12-09 by the maintainer ('accepted') after the independent close review's PASS_AFTER_PATCHES and its one text patch: close the cut and fast-forward local release/v0.2.3; no push."
     depends_on_workstream: 63
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "after LDG-3333's evidence, before the cut closes", reason: "Check that nothing outside dev/feature_parity changed, that the corpus conversion equals ledgr_hydrate() where both can run, that the snapshot-hash treatment is the only pin comparison that changed and that it can fail, that the pin's new record differs from the retained one in the 12 named rows only, that census.csv equals the walk in helpers and engine bindings, with surviving category and binding text unchanged, first_root taken from the library walk, location verified against a static scan of this tree's R sources, and each new exclusion true on reading, and that no expected file but census.csv changed."}
-    close_review: "PASS_AFTER_PATCHES at c6900da2 (independent clean-context Codex, Type 1; [close_review_65.md](close_review_65.md)). One low finding, text only: the removed census root was attributed to Cut 33 with two call sites; 07f8e18d is Cut 31 (WS57) and replaced three. Corrected in the README and the cut's measured inputs with the review's exact text. No harness patch. The review ran a fresh baseline runner arm (byte-identical to the evidence run), reran the pin checks, the conversion check with both faults, the census walk and proof, and independently reproduced the 12 differing pin rows, the census arithmetic (309 - 15 + 29 = 323; 294 surviving rows byte-equal in category and binding; 87 locations, all 323 matching its own static scan), and read all 25 new exclusions. It ran no fresh pin arm, fault campaign, suite or build. Awaiting maintainer acceptance."
+    close_review: "PASS_AFTER_PATCHES at c6900da2 (independent clean-context Codex, Type 1; [close_review_65.md](close_review_65.md)). One low finding, text only: the removed census root was attributed to Cut 33 with two call sites; 07f8e18d is Cut 31 (WS57) and replaced three. Corrected in the README and the cut's measured inputs with the review's exact text. No harness patch. The review ran a fresh baseline runner arm (byte-identical to the evidence run), reran the pin checks, the conversion check with both faults, the census walk and proof, and independently reproduced the 12 differing pin rows, the census arithmetic (309 - 15 + 29 = 323; 294 surviving rows byte-equal in category and binding; 87 locations, all 323 matching its own static scan), and read all 25 new exclusions. It ran no fresh pin arm, fault campaign, suite or build."
 tickets:
   - id: "LDG-3126"
     title: "Activate the v0.2.3 ticket authority"
