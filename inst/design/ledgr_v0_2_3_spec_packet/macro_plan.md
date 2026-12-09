@@ -1812,6 +1812,13 @@ corporate-action rows. The
 holds the paired result, the profile beside Cut 33's and the remaining
 options. Whether another bounded pass follows is the maintainer's choice.
 
+**Third bounded pass (Cut 35, closed 2026-12-09).** [Cut 35](tickets.yml)
+took the P1 valuation item: five values that are fixed for the run, or
+computed on empty sets, are no longer recomputed at every pulse. The
+[record](../../../dev/bench/v0_2_3_cut35_p1_valuation/evidence/README.md)
+holds the paired result, the profile beside Cut 34's and the remaining
+options. Whether another bounded pass follows is the maintainer's choice.
+
 **DuckDB follow-ups for the reprofile (2026-12-07; not ticketed).** Keep
 the first pass above unchanged. Use separate Sharadar and dense records;
 do not infer a warm or dense improvement from the full-window Sharadar probe.

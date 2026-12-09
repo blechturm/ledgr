@@ -6239,7 +6239,32 @@ cuts:
   - id: 35
     name: "WS14 third pass: remove discarded per-pulse work from P1 valuation"
     cut: "2026-12-08"
-    status: "accepted"
+    status: "closed"
+    closeout: >-
+      Two independent Type 1 verdicts over one completed ticket (2.000,
+      measured, not gated); no dropped ticket. The cut review returned
+      PASS_AFTER_PATCHES with three ticket-text patches, applied as
+      written. The close review returned PASS_AFTER_PATCHES with one
+      evidence-text patch, applied as written; no product patch. The keep
+      rule passed in one attempt: the full-history Sharadar durable run
+      saves 9.97% at the paired median (12/12 pairs), with no slowdown
+      beyond noise in the other four cells, and one fresh profile puts P1
+      at 6.05 s beside Cut 34's 8.52 s. Stored outputs are exact; no
+      contract, test, identity or compiled-code change. Maintainer turns:
+      directed the cut, accepted it after the cut review ("lets do 1 then
+      3"), and on 2026-12-09 accepted the close and the fast-forward into
+      local release/v0.2.3 ("accepted, route 1 next"); a push stays a
+      separate instruction. Carried forward, not resolved here: the dense
+      run's +12.4 ms sits 0.2 ms inside its A/A noise; the short-window
+      Sharadar run's report-only peak working set moves by about 70 MiB
+      between arms of one build, so Cut 34's rise on that cell is not
+      separable and its cause is not established; the package check ran
+      without built vignettes. WS3 receives the affected point-in-time
+      peer cells before certification. The
+      [remaining WS14 options](../../../dev/bench/v0_2_3_cut35_p1_valuation/evidence/README.md#identity-handoff-and-remaining-options)
+      return to the maintainer, who named removals inside feature input
+      preparation as the next candidate. No further P1 change under this
+      cut.
     accepted: >-
       2026-12-08 by the maintainer ("lets do 1 then 3") after the cut
       review's PASS_AFTER_PATCHES and its three patches: take the five
@@ -6933,6 +6958,7 @@ workstreams:
     name: "Remove discarded per-pulse work from P1 valuation (macro WS14)"
     cut: 35
     status: "complete"
+    accepted: "2026-12-09 by the maintainer ('accepted, route 1 next') after the independent close review's PASS_AFTER_PATCHES and its one evidence-text patch: close the cut and fast-forward local release/v0.2.3; no push."
     depends_on_workstream: 62
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "after LDG-3331's final verification, before the cut closes", reason: "Check that each of the five spellings returns the identical value on every input its callers can pass, including the non-fold callers (run finalisation, the availability result readers, sweep and walk-forward plans), that no refusal changes class, message or order, that nothing beyond the five sites changed, and that the paired record supports the keep decision. Walk the seven shapes on the touched lines and inspect the dense and sweep regression cells."}

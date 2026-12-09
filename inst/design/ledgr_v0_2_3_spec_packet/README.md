@@ -1,9 +1,10 @@
 # ledgr v0.2.3 Spec Packet
 
 Role: living; current packet front door.
-Status: working. Cuts 33 and 34 are closed: the first WS14 pass implemented
-snapshot hash rule 5 and the shared checked snapshot-header read, and the
-second appends a durable run's ledger events once per row batch. The
+Status: working. Cuts 33 to 35 are closed: the first WS14 pass implemented
+snapshot hash rule 5 and the shared checked snapshot-header read, the
+second appends a durable run's ledger events once per row batch, and the
+third removes five pieces of repeated per-pulse work from P1 valuation. The
 [macro plan](macro_plan.md#ws14-performance-convergence-checkpoint)
 holds the remaining release choices.
 Authority: routing only. The roadmap owns scope, the macro plan owns uncut
