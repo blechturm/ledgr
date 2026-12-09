@@ -6390,7 +6390,17 @@ cuts:
   - id: 36
     name: "WS14 fourth pass: remove unread and repeated work from feature input preparation"
     cut: "2026-12-09"
-    status: "proposed"
+    status: "accepted"
+    accepted: >-
+      2026-12-09 by the maintainer ("accepted, go ahead with cut 36")
+      after the cut review's NEEDS_TYPE_2, the maintainer's three
+      dispositions, the harness repair of Cut 37 and round 2's
+      PASS_AFTER_PATCHES: take the two removals with the 5% keep bar on
+      the short-window Sharadar run, accepting the feature-engine version
+      change and a peak working set rise that repeats the probe.
+      Implementation starts with LDG-3332's protocol and baseline record
+      before any product edit. No push or merge into release/v0.2.3
+      without a separate instruction.
     opening: >-
       Drafted by Claude at release/v0.2.3 26f3f369 on 2026-12-09 at the
       maintainer's direction ("accepted, route 1 next") after the probe
@@ -6459,12 +6469,12 @@ cuts:
       high-water identical (950 MiB), working set equal entering the fold
       (1,155 and 1,137 MiB), the higher peak reached inside the fold with
       57 collections against 62. That fits later garbage collection after
-      less allocation, not more live memory; it is not proven; (iii) the
-      harness does not run on the current build as committed: its corpus
-      hands bar rows to ledgr_history_substrate(), which has taken
+      less allocation, not more live memory; it is not proven; (iii) at
+      the probe baseline 26f3f369, the committed harness did not run: its
+      corpus hands bar rows to ledgr_history_substrate(), which has taken
       prepared bar planes since the lean-core switch (2dd1cc4a). The
       comparison above used a 15-line conversion in a scratch copy.
-      Through that copy the current build also differs from the pin
+      Through that copy the baseline also differed from the pin
       d5b3a151 in 12 end-to-end observations (history 10, precompute 2)
       outside the 52 declared cases. Diagnosed after the cut review from
       the raw objects: all 4,004 history frames are identical to the
@@ -6475,13 +6485,16 @@ cuts:
       already compares the generated snapshot ID, the existing pin
       checker passes on the baseline and on the probe build (694 cases,
       52 declared); that treatment is an oracle change, which the
-      maintainer authorized on 2026-12-09; Cut 37 installs it. The census
-      tool also fails on the current tree and its table is stale; Cut 37
-      repairs both. identity.R and identity_check.R run unchanged: in
-      changed-engine mode between the baseline and the probe build, 155
-      identities are equal, the old precompute is refused before any
-      strategy call, and the old store stays readable with its stored
-      engine marker.
+      maintainer authorized on 2026-12-09. Cut 37 (closed at 4a4655cc;
+      R/ and src/ still identical at 26f3f369) installed it and repaired
+      the corpus and the census. On the harness as committed there, the
+      probe build completes 694 cases, check.R passes against the pin,
+      its 12,051 observations are byte-identical to the baseline's, and
+      census.R's replacement proof passes with census.csv unchanged.
+      identity.R and identity_check.R run unchanged: in changed-engine
+      mode between the baseline and the probe build, 155 identities are
+      equal, the old precompute is refused before any strategy call, and
+      the old store stays readable with its stored engine marker.
     decisions: >-
       Proposed, accepted only with this cut. (1) Two removals and nothing
       else. (a) ledgr_history_segments_materialize() resolves and returns
@@ -6503,9 +6516,9 @@ cuts:
       no mode branch. (4) The feature-engine version changes and the cut
       accepts that: a precomputed object from an earlier build refuses
       with ledgr_precomputed_engine_mismatch, as after this release's
-      earlier engine changes; one NEWS line says so. (5) The harness is repaired by
-      Cut 37, not here: this cut starts after Cut 37 closes and changes
-      nothing under dev/feature_parity but its ticket's evidence folder.
+      earlier engine changes; one NEWS line says so. (5) The harness was repaired by
+      Cut 37, not here: this cut changes nothing under
+      dev/feature_parity but its ticket's evidence folder.
       The pin checker, with only the declarations authorized before this
       cut and the snapshot-hash treatment the maintainer authorized on
       2026-12-09, must pass on both baseline and candidate;
@@ -6529,8 +6542,8 @@ cuts:
       (8) Stopping criterion: these two sites. No further feature or
       history preparation change in this cut, whatever remains.
     sequencing: >-
-      Cut 35 is integrated; Cut 37 (the harness repair) closes first.
-      One workstream (64), one ticket (LDG-3332). Order inside the
+      Cuts 35 and 37 are integrated; the baseline is release/v0.2.3
+      4a4655cc. One workstream (64), one ticket (LDG-3332). Order inside the
       ticket: record the baseline's harness observations and identity
       record; register the protocol and record the
       baseline A/A before product edits; implement; harness and
@@ -6563,7 +6576,7 @@ cuts:
       (Cut 37). No compiled code, no cache, no new execution-mode
       branch. Publish no speed claim from the probe.
     workstreams: [64]
-    cut_review: "Round 1: NEEDS_TYPE_2 in [cut_review_36.md](cut_review_36.md) (independent clean-context Codex, Type 1). F1: decision (5) replaced the pin gate with a baseline/candidate comparison while the baseline already failed the pin checker; that chooses an evidence boundary. The review's replacement text for decision (5) and its acceptance item is applied as written, and the 12 differences are diagnosed (snapshot hash rule 5 only); whether the harness may compare the snapshot hash as agreement with the fixture is not authorized and awaits the maintainer. F2 (identity consequence not verified; census stale) and F3 (segment-missing refusal and landed edits not witnessed) applied as written. The engine-version change itself needs no Type 2. The review reproduced the profile buckets, probe pairs, digests, peaks and the diagnostic, and found no reader of the removed planes. Maintainer disposition 2026-12-09 ('agreed'): repair the harness first as its own cut (Cut 37) and run this cut after it; the snapshot-hash agreement treatment is authorized directly on the strength of Cut 33's hash rule 5, without a Type 2 round; the peak working set rise is accepted report-only if the registered record repeats the probe. The draft is revised to that: decision (5) and the first two acceptance items now point at Cut 37's harness, decision (7) carries the disposition as given, with no numerical rule added (cut review 37, finding 2). Round 2 of this review follows Cut 37's close."
+    cut_review: "Round 1: NEEDS_TYPE_2 in [cut_review_36.md](cut_review_36.md) (independent clean-context Codex, Type 1). F1: decision (5) replaced the pin gate with a baseline/candidate comparison while the baseline already failed the pin checker; that chooses an evidence boundary. Round 1 required the existing pin gate on both arms plus baseline/candidate equality, with unresolved differences blocking; it rejected substituting equality for that gate. The 12 differences were subsequently diagnosed as snapshot hash rule 5 only; at that point the fixture-hash agreement treatment still awaited maintainer authorization. F2 (identity consequence not verified; census stale) and F3 (segment-missing refusal and landed edits not witnessed) applied as written. The engine-version change itself needs no Type 2. The review reproduced the profile buckets, probe pairs, digests, peaks and the diagnostic, and found no reader of the removed planes. Maintainer disposition 2026-12-09 ('agreed'): repair the harness first as its own cut (Cut 37) and run this cut after it; the snapshot-hash agreement treatment is authorized directly on the strength of Cut 33's hash rule 5, without a Type 2 round; the peak working set rise is accepted report-only if the registered record repeats the probe. The draft is revised to that: decision (5) and the first two acceptance items now point at Cut 37's harness, decision (7) carries the disposition as given, with no numerical rule added (cut review 37, finding 2). Cut 37 closed at 4a4655cc; the draft's harness statements are updated to it. Round 2: PASS_AFTER_PATCHES (cut_review_36_round2.md in the review folder, not committed): three tense corrections to statements Cut 37 had made historical, applied as written. It reran the pin check on the baseline and the probe build (both pass; the two records byte-identical), the changed-engine identity check (155 identities equal, old precompute refused with no strategy call) and the census proof with both relabelling controls on the probe build, and found all six acceptance items able to fail."
   - id: 37
     name: "Repair the feature-path oracle on the current build"
     cut: "2026-12-09"
@@ -13622,8 +13635,8 @@ tickets:
       change.
     acceptance:
       - >-
-        On the harness as Cut 37 leaves it, the pin checker passes on
-        both the baseline 26f3f369 and the candidate; baseline and
+        On the harness as Cut 37 left it, the pin checker passes on
+        both the baseline 4a4655cc and the candidate; baseline and
         candidate observations are also identical in every row. An
         unresolved difference blocks this ticket. Two scratch faults,
         not committed, each make the comparison fail: one that changes
