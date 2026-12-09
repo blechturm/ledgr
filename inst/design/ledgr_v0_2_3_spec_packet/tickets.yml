@@ -7279,7 +7279,7 @@ workstreams:
   - id: 65
     name: "Repair the feature-path oracle on the current build"
     cut: 37
-    status: "complete"
+    status: "open"
     depends_on_workstream: 63
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "after LDG-3333's evidence, before the cut closes", reason: "Check that nothing outside dev/feature_parity changed, that the corpus conversion equals ledgr_hydrate() where both can run, that the snapshot-hash treatment is the only pin comparison that changed and that it can fail, that the pin's new record differs from the retained one in the 12 named rows only, that census.csv equals the walk in helpers and engine bindings, with surviving category and binding text unchanged, first_root taken from the library walk, location verified against a static scan of this tree's R sources, and each new exclusion true on reading, and that no expected file but census.csv changed."}
