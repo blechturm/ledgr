@@ -6611,8 +6611,8 @@ cuts:
       rows, none added or lost), and check.R passes on the baseline and
       on Cut 36's probe build (694 cases, 99 refusing on the pin, 52
       declared). (iv) census.R stops: its root list names
-      ledgr_projection_from_payload, removed in 07f8e18d (Cut 33), whose
-      two call sites now use ledgr_projection_from_feature_matrix,
+      ledgr_projection_from_payload, removed in 07f8e18d (Cut 31), whose
+      three call sites now use ledgr_projection_from_feature_matrix,
       already a root. With that root dropped the walk reaches 323
       helpers, 162 of them bound, none bound and unreached; census.csv
       (309 rows) lacks 29 reached helpers (the bound ledgr_prepare_bars,
@@ -6630,7 +6630,7 @@ cuts:
       both repairs, passes on the baseline (FAULTS PASS: every fault that
       runs exits 1 with its own signal set, the sets pairwise distinct;
       about 40 minutes). No cut since Cut 25 ran the harness, which is how
-      it went stale across the lean-core switch and Cut 33.
+      it went stale across the lean-core switch, Cut 31 and Cut 33.
     decisions: >-
       Proposed, accepted only with this cut. (1) Dev tooling only: every
       edit is under dev/feature_parity. Nothing under R/, src/, tests/,
@@ -7279,10 +7279,11 @@ workstreams:
   - id: 65
     name: "Repair the feature-path oracle on the current build"
     cut: 37
-    status: "open"
+    status: "complete"
     depends_on_workstream: 63
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "after LDG-3333's evidence, before the cut closes", reason: "Check that nothing outside dev/feature_parity changed, that the corpus conversion equals ledgr_hydrate() where both can run, that the snapshot-hash treatment is the only pin comparison that changed and that it can fail, that the pin's new record differs from the retained one in the 12 named rows only, that census.csv equals the walk in helpers and engine bindings, with surviving category and binding text unchanged, first_root taken from the library walk, location verified against a static scan of this tree's R sources, and each new exclusion true on reading, and that no expected file but census.csv changed."}
+    close_review: "PASS_AFTER_PATCHES at c6900da2 (independent clean-context Codex, Type 1; [close_review_65.md](close_review_65.md)). One low finding, text only: the removed census root was attributed to Cut 33 with two call sites; 07f8e18d is Cut 31 (WS57) and replaced three. Corrected in the README and the cut's measured inputs with the review's exact text. No harness patch. The review ran a fresh baseline runner arm (byte-identical to the evidence run), reran the pin checks, the conversion check with both faults, the census walk and proof, and independently reproduced the 12 differing pin rows, the census arithmetic (309 - 15 + 29 = 323; 294 surviving rows byte-equal in category and binding; 87 locations, all 323 matching its own static scan), and read all 25 new exclusions. It ran no fresh pin arm, fault campaign, suite or build. Awaiting maintainer acceptance."
 tickets:
   - id: "LDG-3126"
     title: "Activate the v0.2.3 ticket authority"
@@ -13664,7 +13665,7 @@ tickets:
   - id: "LDG-3333"
     title: "Make the feature-path harness run and pass on the current build"
     workstream: 65
-    status: "open"
+    status: "complete"
     priority: "P1"
     effort: "S"
     dependencies: []

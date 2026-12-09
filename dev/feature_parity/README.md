@@ -225,8 +225,9 @@ on the pin and now complete.
 ## Repair on the current build (Cut 37)
 
 No ticket after Cut 25 left evidence here, and the harness stopped running:
-the lean-core switch changed what the substrate constructor takes, Cut 33
-changed every snapshot hash and removed a census root. Cut 37 (LDG-3333)
+the lean-core switch changed what the substrate constructor takes, Cut 31
+removed a census root, and Cut 33 changed every snapshot hash. Cut 37
+(LDG-3333)
 repaired the corpus hand-off, the snapshot-hash comparison and the census
 table, and ran every standing tool here on `26f3f369`. `census.R` was run
 with `--lib=`; `census.csv`'s `location` column comes from a static scan of
