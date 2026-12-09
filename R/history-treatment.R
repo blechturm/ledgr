@@ -24,20 +24,12 @@ ledgr_history_input_carry_calculation <- function(value,
   admissible_observation <- observed & expected & !terminal_barrier
   source <- rep(NA_integer_, n)
   if (n > 0L) {
-    source <- as.integer(collapse::na_locf(ifelse(
-      admissible_observation,
-      seq_len(n),
-      NA_integer_
-    )))
+    source <- as.integer(collapse::na_locf(replace(seq_len(n), !admissible_observation, NA_integer_)))
   }
   barrier <- !expected | terminal_barrier
   last_barrier <- rep(NA_integer_, n)
   if (n > 0L && any(barrier)) {
-    last_barrier <- as.integer(collapse::na_locf(ifelse(
-      barrier,
-      seq_len(n),
-      NA_integer_
-    )))
+    last_barrier <- as.integer(collapse::na_locf(replace(seq_len(n), !barrier, NA_integer_)))
   }
   crossed_barrier <- !is.na(source) & !is.na(last_barrier) &
     source <= last_barrier

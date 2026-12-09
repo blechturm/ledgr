@@ -1166,6 +1166,8 @@ ledgr_history_segments_query <- function(segments,
   )
 }
 
+# The state plane only: every caller reads the state, and the segments'
+# winner and reason codes are read through ledgr_history_segments_query().
 ledgr_history_segments_materialize <- function(segments,
                                                 cutoff,
                                                 observation_idx,
@@ -1175,7 +1177,7 @@ ledgr_history_segments_materialize <- function(segments,
   instrument_idx <- as.integer(instrument_idx)
   n_inst <- length(instrument_idx)
   n_obs <- length(observation_idx)
-  state <- winner <- reason <- matrix(NA_integer_, nrow = n_inst, ncol = n_obs)
+  state <- matrix(NA_integer_, nrow = n_inst, ncol = n_obs)
   for (j in seq_along(instrument_idx)) {
     i <- instrument_idx[[j]]
     rows <- seq.int(segments$off[[i]], length.out = segments$count[[i]])
@@ -1190,21 +1192,15 @@ ledgr_history_segments_materialize <- function(segments,
         observation_idx < segments$observation_to[[row]]
       if (!any(hit)) next
       state[j, hit] <- segments$state[[row]]
-      winner[j, hit] <- segments$winner[[row]]
-      reason[j, hit] <- segments$reason[[row]]
     }
   }
-  if (anyNA(state) || anyNA(winner) || anyNA(reason)) {
+  if (anyNA(state)) {
     rlang::abort(
       "History segments do not cover the requested observation plane.",
       class = c("ledgr_history_segment_missing", "ledgr_invalid_history_substrate")
     )
   }
-  list(
-    state = matrix(segments$state_levels[state], nrow = n_inst, ncol = n_obs),
-    winner = matrix(segments$winner_levels[winner], nrow = n_inst, ncol = n_obs),
-    reason = matrix(segments$reason_levels[reason], nrow = n_inst, ncol = n_obs)
-  )
+  list(state = matrix(segments$state_levels[state], nrow = n_inst, ncol = n_obs))
 }
 
 ledgr_history_substrate_fact_plane <- function(substrate,
