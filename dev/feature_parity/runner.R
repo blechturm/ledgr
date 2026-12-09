@@ -538,10 +538,24 @@ local({
   # left out (decision 1) and the payload is compared by feature, as matrices
   # with their planes and fingerprint-to-ID mapping, whatever its physical
   # shape. The snapshot ID is generated afresh with every fixture snapshot,
-  # so only its agreement with the fixture's is compared.
+  # so only its agreement with the fixture's is compared. The snapshot hash
+  # is compared the same way (Cut 37, LDG-3333; maintainer disposition
+  # 2026-12-09): hash rule 5 (Cut 33) changed its value by decision, so a
+  # frame's or a precompute's hash must equal its own fixture snapshot's.
+  fixture_hash <- function(snapshot) ledgr::ledgr_snapshot_info(snapshot)$snapshot_hash[[1L]]
+  frames_logical <- function(frames, snapshot) {
+    want <- fixture_hash(snapshot)
+    lapply(frames, function(f) {
+      meta <- attr(f, "ledgr_history")
+      meta$snapshot_hash <- identical(meta$snapshot_hash, want)
+      attr(f, "ledgr_history") <- meta
+      f
+    })
+  }
   precompute_logical <- function(pre, snapshot) {
     pre <- unclass(pre)
     pre$snapshot_id <- identical(pre$snapshot_id, snapshot$snapshot_id)
+    pre$snapshot_hash <- identical(pre$snapshot_hash, fixture_hash(snapshot))
     pre$feature_engine_version <- NULL
     pre$projection$feature_engine_version <- NULL
     pre$payload <- ns_payload_logical(pre$payload, pre$universe)
@@ -557,7 +571,9 @@ local({
   db_dir <- file.path(out, "db")
   unlink(db_dir, recursive = TRUE)
   dir.create(db_dir)
-  history <- function(seen) dig(mget(sort(ls(seen), method = "radix"), envir = seen))
+  history <- function(seen, snapshot) {
+    dig(frames_logical(mget(sort(ls(seen), method = "radix"), envir = seen), snapshot))
+  }
   e2e <- function(clock, build) {
     features <- fx_e2e_features()
     ids <- vapply(features, function(f) f$id, "")
@@ -574,12 +590,12 @@ local({
     }
     if (!is.null(observe("e2e", case("run"),
         close(ledgr::ledgr_run(fx$exp, params = list(tag = "run", features = ids), run_id = "run"))))) {
-      emit("e2e", case("run"), "history", history(seen))
+      emit("e2e", case("run"), "history", history(seen, fx$snapshot))
     }
     rm(list = ls(seen), envir = seen)
     res <- observe("e2e", case("sweep"), ledgr::ledgr_sweep(fx$exp, grid("sweep")))
     if (!is.null(res)) {
-      emit("e2e", case("sweep"), "history", history(seen))
+      emit("e2e", case("sweep"), "history", history(seen, fx$snapshot))
       emit("e2e", case("sweep"), "sweep_table", dig(sweep_core(res)))
     }
     rm(list = ls(seen), envir = seen)
@@ -592,15 +608,16 @@ local({
       ledgr::ledgr_sweep(fx$exp, grid("pre"), precomputed_features = pre)
     })
     if (!is.null(res)) {
-      emit("e2e", case("precompute_reuse"), "history", history(seen))
+      emit("e2e", case("precompute_reuse"), "history", history(seen, fx$snapshot))
       emit("e2e", case("precompute_reuse"), "sweep_table", dig(sweep_core(res)))
     }
     rm(list = ls(seen), envir = seen)
     ctx <- observe("e2e", case("inspect"),
                    ledgr::ledgr_pulse_snapshot(fx$exp, ts_utc = fx$axis[[20L]], params = list(tag = "inspect")))
     if (!is.null(ctx)) {
-      emit("e2e", case("inspect"), "history", dig(lapply(ids, function(f) ledgr::ledgr_history_frame(
-        ctx, feature = f, lookback = Inf, instruments = "decision_axis", min_observations = 0L, layout = "long"))))
+      emit("e2e", case("inspect"), "history", dig(frames_logical(lapply(ids, function(f) ledgr::ledgr_history_frame(
+        ctx, feature = f, lookback = Inf, instruments = "decision_axis", min_observations = 0L, layout = "long")),
+        fx$snapshot)))
     }
     # A scoring start after the data start.
     dated <- build(file.path(db_dir, paste0(clock, "_dated.duckdb")), fx_spy(seen), features,
@@ -608,7 +625,7 @@ local({
     on.exit(ledgr::ledgr_snapshot_close(dated$snapshot), add = TRUE)
     if (!is.null(observe("e2e", case("dated_run"),
         close(ledgr::ledgr_run(dated$exp, params = list(tag = "dated", features = ids), run_id = "dated"))))) {
-      emit("e2e", case("dated_run"), "history", history(seen))
+      emit("e2e", case("dated_run"), "history", history(seen, dated$snapshot))
     }
     rm(list = ls(seen), envir = seen)
     # A preparation refusal: before any candidate or fold, a FAILED durable

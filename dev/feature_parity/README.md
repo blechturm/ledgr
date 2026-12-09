@@ -7,7 +7,7 @@ it lands.
 
 | file | role |
 | --- | --- |
-| `corpus.R` | substrates, definition sets, axes and public-entry fixtures (from `dev/spikes/feature_stage1_probe/fixtures.R`, extended with the RFC's case list) |
+| `corpus.R` | substrates, definition sets, axes and public-entry fixtures (from `dev/spikes/feature_stage1_probe/fixtures.R`, extended with the RFC's case list); `fx_prepared()` hands each arm its bars in the form its substrate constructor takes (rows on the pin, the prepared planes of `ledgr_hydrate()` since the lean-core switch; Cut 37) |
 | `runner.R` | one arm per fresh process: loads ledgr from a library (`--lib`) or a source tree (`--source`), runs every case, writes `observations.csv` and `provenance.csv` |
 | `check.R` | diffs a candidate's observations against the pin's and both against `corpus_expected.csv`; exit 0 pass, 1 difference (one `SIGNAL` line per differing component), 2 refusal (missing arm, case or component) |
 | `faults.R` | the fault controls: eight deliberate faults, and on a library with the direct path five stage-3 faults (LDG-3264), each exit 1 with their own signal (all_fields not run, and recorded so, on a library without the field selector, checked before running; any runner failure fails the driver); a missing arm, case or component refuses; a cleared treated-fields observation, a dropped causality phase, or the preparation observer's outputs lost on refusing cases in both arms fails; the pin against itself passes |
@@ -84,7 +84,11 @@ names and encodings are compared exactly. The declared differences of
 decision 1 are left out: the engine version (passed as `"fixed"` or
 removed) and the precompute payload's physical shape (compared by feature as
 matrices with planes and fingerprint-to-ID mapping). The generated snapshot
-ID is compared only as agreement with its fixture.
+ID is compared only as agreement with its fixture. So is the snapshot hash
+in a history frame's metadata and in a precompute object (Cut 37,
+maintainer disposition 2026-12-09): hash rule 5 (Cut 33) changed its value
+by decision, so the pin's bytes are no longer the expectation; each arm's
+hash must equal its own fixture snapshot's.
 
 ## Commands
 
@@ -124,12 +128,14 @@ Cut 24 (LDG-3258 and LDG-3259) adds:
 - the certification outcomes of every catalogue row and the hostile
   witnesses (tests/testthat/helper-cut24-certification.R), frozen on the cut
   base in tests/testthat/fixtures/cut24-certification-outcomes.csv.
+  Historical: that helper and fixture no longer exist, so
+  certification_outcomes.R does not run on the current tree.
 
     Rscript dev/feature_parity/identity_controls.R --mode=changed-engine --base=<dir> --candidate=<dir> --scratch=<dir>
     Rscript dev/feature_parity/emitted_pin.R --record=<identity.R out dir> [--write-expected]
     Rscript dev/feature_parity/emitted_pin_controls.R --record=<identity.R out dir> --scratch=<dir>
     Rscript dev/feature_parity/counts.R --lib=<library> --out=<dir> [--write-expected] [--fault=count]
-    Rscript dev/feature_parity/certification_outcomes.R --lib=<library> (--write | --out=<csv>)
+    Rscript dev/feature_parity/certification_outcomes.R --lib=<library> (--write | --out=<csv>)   # historical, see above
 
 Cut 24 stage 3 (LDG-3264, synthesis rule 11; the test-change reason: the
 direct path removes treatment hand-offs and adds debug shadow work, so
@@ -215,5 +221,18 @@ on the pin and now complete.
     Rscript dev/feature_parity/declared_semantics.R --compare --out=<dir>
     Rscript dev/feature_parity/declared_controls.R --pin=<pin out> --candidate=<out> --scratch=<dir> --evidence=<dir>
     Rscript dev/feature_parity/faults.R --lib=<library> --pin=<pin out> --declared=<csv|none> --scratch=<dir> --evidence=<dir>
+
+## Repair on the current build (Cut 37)
+
+No ticket after Cut 25 left evidence here, and the harness stopped running:
+the lean-core switch changed what the substrate constructor takes, Cut 33
+changed every snapshot hash and removed a census root. Cut 37 (LDG-3333)
+repaired the corpus hand-off, the snapshot-hash comparison and the census
+table, and ran every standing tool here on `26f3f369`. `census.R` was run
+with `--lib=`; `census.csv`'s `location` column comes from a static scan of
+`R/`. The one-off ticket tools (`memory.R`, `lines.R`,
+`census_reconcile.R`, `lean_gate.R`, `timing_launch.R`,
+`declared_semantics.R`, `certification_outcomes.R`) were neither run nor
+changed.
 
 Each ticket's exact commands and results are in `evidence/<ticket>/COMMANDS.md`.

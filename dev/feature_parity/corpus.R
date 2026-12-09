@@ -17,6 +17,30 @@ fx_sessions <- function(axis) {
              knowledge_time = axis - 6 * 3600, stringsAsFactors = FALSE)
 }
 
+# Bar rows as the arm's substrate constructor takes them (Cut 37, LDG-3333).
+# Since the lean-core switch ledgr_history_substrate() takes the prepared
+# planes of ledgr_hydrate(): five field matrices and the observed plane
+# (instruments x axis), the duplicate flag and the fetched count. An arm
+# without ledgr_hydrate (the pin) takes the rows themselves. As in
+# ledgr_hydrate(), a row outside `ids` is not fetched, a bar off the axis is
+# fetched and fills no cell, and the last of duplicate rows is kept.
+fx_prepared <- function(bars, ids, axis) {
+  if (!exists("ledgr_hydrate", envir = ns, inherits = FALSE)) return(bars)
+  i <- match(as.character(bars$instrument_id), ids)
+  j <- match(as.numeric(as.POSIXct(bars$ts_utc, tz = "UTC")), as.numeric(axis))
+  keep <- !is.na(i) & !is.na(j)
+  cell <- cbind(i[keep], j[keep])
+  planes <- lapply(c(open = "open", high = "high", low = "low", close = "close", volume = "volume"), function(f) {
+    m <- matrix(NA_real_, length(ids), length(axis))
+    m[cell] <- as.numeric(bars[[f]][keep])
+    m
+  })
+  planes$observed <- matrix(FALSE, length(ids), length(axis))
+  planes$observed[cell] <- TRUE
+  structure(list(planes = planes, duplicate = anyDuplicated(cell) > 0L, fetched = sum(!is.na(i))),
+            class = "ledgr_bars")
+}
+
 # Late-known inactive sessions, a delisting, a relisting, missing bars and an
 # NA volume (a copy of test-history-frame.R's ws42_hostile_substrate()).
 fx_hostile <- function(policy) {
@@ -49,7 +73,8 @@ fx_hostile <- function(policy) {
   config <- list(universe = list(instrument_ids = c("AAA", "BBB", "CCC")),
                  availability = list(valuation_policy = unclass(ledgr::ledgr_valuation_stale())),
                  history_policy = policy)
-  ns$ledgr_history_substrate(bars = bars, instrument_ids = c("AAA", "BBB", "CCC"), axis = axis,
+  ns$ledgr_history_substrate(bars = fx_prepared(bars, c("AAA", "BBB", "CCC"), axis),
+    instrument_ids = c("AAA", "BBB", "CCC"), axis = axis,
     availability_data = data, availability_config = config, snapshot_hash = "fx-hostile")
 }
 
@@ -82,7 +107,8 @@ fx_plain_substrate <- function(bars, ids, axis, hash, policy) {
   config <- list(universe = list(instrument_ids = ids),
                  availability = list(universe_rule = NULL, valuation_policy = unclass(ledgr::ledgr_valuation_stale())),
                  history_policy = policy)
-  ns$ledgr_history_substrate(bars = bars[c("instrument_id", "ts_utc", "open", "high", "low", "close", "volume")],
+  rows <- bars[c("instrument_id", "ts_utc", "open", "high", "low", "close", "volume")]
+  ns$ledgr_history_substrate(bars = fx_prepared(rows, ids, axis),
     instrument_ids = ids, axis = axis, availability_data = data, availability_config = config,
     snapshot_hash = hash)
 }

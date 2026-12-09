@@ -46,7 +46,7 @@ local({
     "ledgr_precompute_feature_def_from_indicator", "ledgr_history_compute_feature_series",
     "ledgr_projection_from_feature_matrix",
     # the prepared representation (implicit sweep, explicit precompute, pulse inspection)
-    "ledgr_precompute_unique_feature_defs", "ledgr_history_precompute_payload", "ledgr_projection_from_payload",
+    "ledgr_precompute_unique_feature_defs", "ledgr_history_precompute_payload",
     "ledgr_precompute_history_axis", "ledgr_precompute_available_counts", "ledgr_precompute_warmup_table",
     "ledgr_precompute_feature_union",
     # the five read-side entries left unbound by decision 5 (walked so their
