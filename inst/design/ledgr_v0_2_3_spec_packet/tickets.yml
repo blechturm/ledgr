@@ -6387,6 +6387,312 @@ cuts:
       speed claim from the probe.
     workstreams: [63]
     cut_review: "PASS_AFTER_PATCHES in [cut_review_35.md](cut_review_35.md) (independent clean-context Codex, Type 1); no Type 2 concern. Three ticket-text patches applied as written: F1 the position-indexed lists must keep the name lookup's no-row answers for zero, past-end, NA and fractional indices, and the scratch equivalence check names its cases and fails on any difference (the probe patch erred on those indices, which no production caller passes); F2 the profile and the timing probe are different workloads, so the residual P1 cost and pulse-count scaling are not measured; F3 dense fixed-basket callers with corporate actions or missing marks do reach the shared helpers. The review reproduced the profile buckets, all 24 probe slots and the output digests, found zero eligible dispositions and zero freeze transitions on the profiled run, and confirmed the feature-engine version is equal on both builds."
+  - id: 36
+    name: "WS14 fourth pass: remove unread and repeated work from feature input preparation"
+    cut: "2026-12-09"
+    status: "proposed"
+    opening: >-
+      Drafted by Claude at release/v0.2.3 26f3f369 on 2026-12-09 at the
+      maintainer's direction ("accepted, route 1 next") after the probe
+      below. Claude implements; Codex reviews the cut, the implementation
+      and the evidence. Not accepted: no protocol, baseline record or
+      product edit starts before the maintainer accepts this cut.
+    authority: >-
+      macro_plan.md#ws14-performance-convergence-checkpoint: the optional
+      further bounded pass (a named bottleneck with a reproducible,
+      material cost on a release workload, a credible fix and a stopping
+      criterion). Cut 35's
+      [remaining options](../../../dev/bench/v0_2_3_cut35_p1_valuation/evidence/README.md#identity-handoff-and-remaining-options),
+      "Feature calculation and history preparation". ../contracts.md is
+      unchanged: history still starts at the data start
+      (contract-execution-window-start, "History start"), every prepared
+      value, evidence
+      plane and refusal is unchanged, and the change only stops building
+      values no caller reads and respells one index build. The
+      feature-engine version changes because it binds both edited
+      helpers by their code; that is the existing rule, not a new one.
+      The optimization manual and plain-suite policy remain binding.
+    measured_inputs: >-
+      Product 36f6db98 (R/ and src/ identical at 26f3f369), Windows R
+      4.6.1, DuckDB 2.0.1. One Rprof profile per window of the timing
+      protocol's own workload (momentum n = 10, one 252-session return
+      feature, 1,166 instruments by 7,213 sessions), Balanced plan, about
+      15.5 ms per sample: preparation costs the same in both windows
+      because history starts at the data start. Short-window run
+      (672 pulses, 11.61 s profiled): feature calculation 4.69 s, history
+      and bar preparation 3.31 s, the fold 2.45 s. Full-history run
+      (7,213 pulses, 20.60 s): 4.55 s, 3.29 s and 11.43 s. Inside the
+      short window's feature calculation:
+      ledgr_history_feature_inputs() 2.72 s, of which
+      ledgr_history_segments_materialize() 1.23 s inclusive over 2,352 calls (two
+      per instrument and knowledge range, a mean of 2.7 segment rows
+      each) and ledgr_history_input_carry_calculation() 0.78 s over 1,167
+      calls. Reading those two functions: (a) materialize builds three
+      integer planes and three text planes (state, winner, reason) per
+      call; its only callers, ledgr_history_substrate_expected_at() and
+      ledgr_history_substrate_terminal_planes() through
+      ledgr_history_substrate_fact_plane(), read the state plane alone,
+      and no other R, test or dev file calls either function; (b) the
+      carry calculation builds its two index vectors with ifelse() over
+      the whole prefix. A scratch build with both changed (probe branch
+      claude/feature-inputs-probe, 94085d54, not for merge): stored
+      outputs identical on all five protocol workloads with Cut 34's
+      method (runs 13 surfaces, 195 columns, 191 exact, the other four
+      wall clocks; sweeps exact apart from their clock columns; the dense
+      sweep's t_results clock happened to agree between the two baseline
+      runs and is flagged by the method, not a result difference); the
+      feature-path harness (dev/feature_parity, 694 cases, 12,051
+      observations of values, NA positions, evidence planes, projections,
+      history reads, refusals and routes) identical between the baseline
+      and the probe build. Six alternating fresh-process pairs per cell
+      through the shared measure.R on the registered plan and mask, a
+      probe and not a record: full-history run 17.96 s to 16.96 s
+      (-1,004 ms, 5.59%, 6/6); short-window run 10.09 s to 9.11 s
+      (-1,006 ms, 9.98%, 6/6); short-window sweep 10.55 s to 9.53 s
+      (-1,073 ms, 10.08%, 6/6); dense run -22 ms (1.22%, 6/6); dense
+      sweep -1 ms (3/6). The two sites were measured together. Costs
+      found by the probe: (i) ledgr_feature_engine_version() changes
+      (9eb0d600 to 09e335e5 on the probe build); (ii) the report-only
+      peak working set rose in every Sharadar run slot, medians 1,852 to
+      1,973 MiB (full history), 1,562 to 1,780 MiB (short window) and
+      1,285 to 1,371 MiB (sweep). One diagnostic run per build: R heap
+      high-water identical (950 MiB), working set equal entering the fold
+      (1,155 and 1,137 MiB), the higher peak reached inside the fold with
+      57 collections against 62. That fits later garbage collection after
+      less allocation, not more live memory; it is not proven; (iii) the
+      harness does not run on the current build as committed: its corpus
+      hands bar rows to ledgr_history_substrate(), which has taken
+      prepared bar planes since the lean-core switch (2dd1cc4a). The
+      comparison above used a 15-line conversion in a scratch copy.
+      Through that copy the current build also differs from the pin
+      d5b3a151 in 12 end-to-end observations (history 10, precompute 2)
+      outside the 52 declared cases. Diagnosed after the cut review from
+      the raw objects: all 4,004 history frames are identical to the
+      pin's apart from the snapshot_hash field of their metadata, and
+      both precompute objects apart from snapshot_hash; the cause is
+      snapshot hash rule 5 (Cut 33, LDG-3328). With the hash compared as
+      agreement with the fixture snapshot's own hash, as the harness
+      already compares the generated snapshot ID, the existing pin
+      checker passes on the baseline and on the probe build (694 cases,
+      52 declared); that treatment is an oracle change, which the
+      maintainer authorized on 2026-12-09; Cut 37 installs it. The census
+      tool also fails on the current tree and its table is stale; Cut 37
+      repairs both. identity.R and identity_check.R run unchanged: in
+      changed-engine mode between the baseline and the probe build, 155
+      identities are equal, the old precompute is refused before any
+      strategy call, and the old store stays readable with its stored
+      engine marker.
+    decisions: >-
+      Proposed, accepted only with this cut. (1) Two removals and nothing
+      else. (a) ledgr_history_segments_materialize() resolves and returns
+      the state plane only; the winner and reason planes are no longer
+      built or returned. Its segment-missing refusal keeps its class,
+      message and condition: the three planes were assigned under one
+      mask from codes that are never NA, so the state plane is NA exactly
+      where any plane was. (b) ledgr_history_input_carry_calculation()
+      builds its two index vectors by assignment
+      (replace(seq_len(n), !flag, NA_integer_)); every returned field is
+      unchanged. (2) No contract change and no new suite test: prepared
+      values, evidence, their order and every refusal are unchanged, and
+      the unchanged suite, exact stored outputs and the feature-path
+      harness are the preservation evidence. (3) The sites are shared:
+      the fact planes also serve the history-read masks
+      (ledgr_history_prepare_masks()) and the treated-field read, and the
+      carry calculation also serves ledgr_history_input_carry()'s
+      evidence. One implementation at each site, no feature-only copy and
+      no mode branch. (4) The feature-engine version changes and the cut
+      accepts that: a precomputed object from an earlier build refuses
+      with ledgr_precomputed_engine_mismatch, as after this release's
+      earlier engine changes; one NEWS line says so. (5) The harness is repaired by
+      Cut 37, not here: this cut starts after Cut 37 closes and changes
+      nothing under dev/feature_parity but its ticket's evidence folder.
+      The pin checker, with only the declarations authorized before this
+      cut and the snapshot-hash treatment the maintainer authorized on
+      2026-12-09, must pass on both baseline and candidate;
+      baseline/candidate equality is an additional comparison. An
+      unresolved difference blocks this cut.
+      (6) Keep the change only if the
+      short-window Sharadar durable run saves at least 5% of its paired
+      median wall and more than its A/A noise, with no slowdown beyond
+      A/A noise in the full-history run, the dense run or either sweep.
+      A miss, tie, contradictory record or any output or harness
+      difference reverts the change and returns to the maintainer; no
+      retry and no widened noise. (7) Peak working set stays report-only and is
+      reported per cell with the stage-marked diagnostic. Maintainer
+      disposition 2026-12-09: a rise that repeats the probe's (about 120,
+      220 and 85 MiB on the full-history run, the short-window run and
+      the sweep) is accepted. A registered result outside the
+      maintainer's 'repeats the probe' disposition returns to the
+      maintainer before the change is kept. This draft supplies no
+      additional numerical memory acceptance rule. No gc() call
+      or other memory workaround is added under this cut.
+      (8) Stopping criterion: these two sites. No further feature or
+      history preparation change in this cut, whatever remains.
+    sequencing: >-
+      Cut 35 is integrated; Cut 37 (the harness repair) closes first.
+      One workstream (64), one ticket (LDG-3332). Order inside the
+      ticket: record the baseline's harness observations and identity
+      record; register the protocol and record the
+      baseline A/A before product edits; implement; harness and
+      exact-output comparison; paired timing; final verification. One
+      independent Type 1 close review follows. After close, the choice
+      between a bounded-calculation RFC, another option or release
+      rehearsal returns to the maintainer.
+    identity_and_release_impact: >-
+      Snapshot content identity none; run configuration identity none;
+      store format and fingerprint unchanged at 128; stored run outputs
+      and sweep result values exact; newly saved sweep
+      feature_engine_version metadata changes. Feature-engine version changes (both edited helpers
+      are on its bound list): precomputed feature objects built before
+      the change refuse and must be rebuilt, and a saved sweep records
+      the new value in its metadata. Release impact: one NEWS line
+      (speed and the engine-version change together) and the affected
+      point-in-time peer cells handed to WS3. No contract, taught
+      behavior, API or dependency change.
+    out_of_scope: >-
+      Starting the calculation later than the data start or bounding it
+      by a feature's lookback (needs an RFC:
+      contract-execution-window-start fixes one history start), letting
+      ledgr_run() reuse a precompute (new public surface), whole-plane or
+      per-cutoff sharing of the fact planes across instruments, coded
+      comparison in place of the state labels, the remaining costs of
+      ledgr_history_feature_calculate() (field admission, run detection,
+      segment output normalisation), bar hydration and its SQL ordering,
+      the substrate constructor, P1 and the provider's coded view, the
+      durable sink. Any repair of the harness, its corpus or its census
+      (Cut 37). No compiled code, no cache, no new execution-mode
+      branch. Publish no speed claim from the probe.
+    workstreams: [64]
+    cut_review: "Round 1: NEEDS_TYPE_2 in [cut_review_36.md](cut_review_36.md) (independent clean-context Codex, Type 1). F1: decision (5) replaced the pin gate with a baseline/candidate comparison while the baseline already failed the pin checker; that chooses an evidence boundary. The review's replacement text for decision (5) and its acceptance item is applied as written, and the 12 differences are diagnosed (snapshot hash rule 5 only); whether the harness may compare the snapshot hash as agreement with the fixture is not authorized and awaits the maintainer. F2 (identity consequence not verified; census stale) and F3 (segment-missing refusal and landed edits not witnessed) applied as written. The engine-version change itself needs no Type 2. The review reproduced the profile buckets, probe pairs, digests, peaks and the diagnostic, and found no reader of the removed planes. Maintainer disposition 2026-12-09 ('agreed'): repair the harness first as its own cut (Cut 37) and run this cut after it; the snapshot-hash agreement treatment is authorized directly on the strength of Cut 33's hash rule 5, without a Type 2 round; the peak working set rise is accepted report-only if the registered record repeats the probe. The draft is revised to that: decision (5) and the first two acceptance items now point at Cut 37's harness, decision (7) carries the disposition as given, with no numerical rule added (cut review 37, finding 2). Round 2 of this review follows Cut 37's close."
+  - id: 37
+    name: "Repair the feature-path oracle on the current build"
+    cut: "2026-12-09"
+    status: "accepted"
+    accepted: >-
+      2026-12-09 by the maintainer ("accepted, go ahead with cut 37")
+      after the cut review's CHANGES_REQUIRED, its four patches, and
+      round 2's PASS_AFTER_PATCHES with one wording patch. Dev tooling
+      only, with the two-hour stop on repair work. Cut 36 stays proposed
+      and blocked until this cut closes. No push or merge into
+      release/v0.2.3 without a separate instruction.
+    opening: >-
+      Drafted by Claude at release/v0.2.3 26f3f369 on 2026-12-09 at the
+      maintainer's direction ("agreed": repair the harness first as its
+      own small cut, then run Cut 36 unchanged). Claude implements; Codex
+      reviews the cut and the close. Not accepted: no committed harness
+      edit before the maintainer accepts this cut.
+    authority: >-
+      [dev/feature_parity/README.md](../../../dev/feature_parity/README.md):
+      the permanent differential harness of Cut 22 decision 2, "Any
+      feature-path change is compared with it before it lands". Cut 36's
+      cut review, findings 1 and 2 ([cut_review_36.md](cut_review_36.md)).
+      Maintainer disposition 2026-12-09 on the snapshot hash (decision 3
+      below), on the strength of Cut 33's snapshot hash rule 5
+      (LDG-3328), which changed every snapshot hash on purpose. No
+      contract, product, test or NEWS change: this is dev tooling.
+    measured_inputs: >-
+      Probes on 26f3f369 (installed build 36f6db98, R/ and src/
+      identical) against the pin d5b3a151, Windows R 4.6.1, in a scratch
+      copy of dev/feature_parity. (i) runner.R stops on the current build
+      ("Error in if (bars$duplicate)"): corpus.R hands bar rows to
+      ledgr_history_substrate(), which has taken prepared bar planes
+      since the lean-core switch (2dd1cc4a). With a 15-line conversion in
+      the corpus it runs all 694 cases (12,051 observations). (ii)
+      check.R then exits 1 against the retained LDG-3264 pin record: 12
+      signals, all end-to-end, outside the 52 declared cases (history on
+      run, sweep, precompute reuse, inspection and dated run, and the
+      precompute object, on both clocks). The raw objects show one
+      cause: all 4,004 history frames equal the pin's apart from the
+      snapshot_hash field of their metadata, and both precompute objects
+      apart from snapshot_hash. Cut 33's hash rule 5 changed that value.
+      (iii) With the hash compared as agreement with the fixture
+      snapshot's own hash, the pin's record under the same runner
+      differs from the retained one in exactly those 12 rows (11,791
+      rows, none added or lost), and check.R passes on the baseline and
+      on Cut 36's probe build (694 cases, 99 refusing on the pin, 52
+      declared). (iv) census.R stops: its root list names
+      ledgr_projection_from_payload, removed in 07f8e18d (Cut 33), whose
+      two call sites now use ledgr_projection_from_feature_matrix,
+      already a root. With that root dropped the walk reaches 323
+      helpers, 162 of them bound, none bound and unreached; census.csv
+      (309 rows) lacks 29 reached helpers (the bound ledgr_prepare_bars,
+      ledgr_hydrate, ledgr_chunk_width and ledgr_bar_axis, and 25
+      unbound: 19 ledgr_r5_* hash-engine helpers, two snapshot header
+      readers, ledgr_snapshot_hash_instrument_field, ledgr_close_duckdb
+      and two ledgr_history_membership_* counters) and holds 15 rows no
+      longer reached (10 of them no longer in the package). (v) Running
+      unchanged and passing on the baseline: counts.R (385 cells),
+      emitted_pin.R (134 identities), rebuild_coverage.R, and identity.R
+      with identity_check.R in changed-engine mode between the baseline
+      and Cut 36's probe build. (vi) Not probed: identity_controls.R,
+      emitted_pin_controls.R, declared_controls.R and the unchanged-engine
+      identity mode. (vii) faults.R, through the scratch copy with
+      both repairs, passes on the baseline (FAULTS PASS: every fault that
+      runs exits 1 with its own signal set, the sets pairwise distinct;
+      about 40 minutes). No cut since Cut 25 ran the harness, which is how
+      it went stale across the lean-core switch and Cut 33.
+    decisions: >-
+      Proposed, accepted only with this cut. (1) Dev tooling only: every
+      edit is under dev/feature_parity. Nothing under R/, src/, tests/,
+      contracts.md or NEWS changes, and no expected file changes except
+      census.csv. (2) corpus.R converts each fixture's bar rows to the
+      planes ledgr_hydrate() produces (five field matrices, the observed
+      plane, the duplicate flag, the fetched count) where the arm's
+      substrate constructor takes prepared bars; the pin arm keeps
+      passing rows. The existing direct substrates contain no duplicate
+      or off-axis bars. Keep their inputs unchanged; check the converter
+      separately on these shapes. The conversion is also compared with
+      ledgr_hydrate() on the two end-to-end snapshots. (3) Maintainer disposition 2026-12-09: the snapshot hash a
+      history frame's metadata or a precompute object carries is compared
+      as agreement with its fixture snapshot's own hash, the same way
+      the generated snapshot ID already is. The hash value itself is no
+      longer compared with the pin's, since rule 5 changed it by
+      decision. No other pin comparison changes, and no case is added to
+      declared_cases.csv. (4) census.R drops the removed root and
+      nothing else. census.csv is reconciled to the walk: the 15
+      unreached rows leave, the 29 reached helpers enter, and every
+      surviving row keeps its category and binding text unchanged. The
+      four bound helpers enter as engine version; each of the 25 unbound
+      helpers is classified by reading it, with one of the table's
+      existing exclusion reasons, and the replacement proof must agree.
+      A reached helper that reading shows to be a rule of reusable
+      prepared state but that the engine version does not bind is not
+      classified away: it is recorded and returned to the maintainer,
+      because binding it is a product change. (5) The other standing
+      tools (faults.R, counts.R, emitted_pin.R and its controls,
+      identity.R with identity_check.R and identity_controls.R,
+      declared_controls.R, rebuild_coverage.R) are run on the baseline.
+      One that fails is repaired only if the repair stays inside
+      dev/feature_parity and leaves its expected file unchanged;
+      otherwise the failure is recorded and returned. (6) Stopping
+      criterion: the harness runs and its checks pass on 26f3f369, or
+      two hours of repair work are spent; at two hours the state is
+      recorded and returned to the maintainer.
+    sequencing: >-
+      Cut 35 is integrated. One workstream (65), one ticket (LDG-3333),
+      before Cut 36's workstream 64. Order inside the ticket: corpus
+      conversion and its check against ledgr_hydrate(); the snapshot-hash
+      treatment, the pin's record under it and the pin check; the
+      scratch controls; the census; the other standing tools; README and
+      the ticket's evidence folder. One independent Type 1 close review
+      follows.
+    identity_and_release_impact: >-
+      None. No product, stored-format, identity, contract, API or
+      dependency change, and no NEWS line. The comparison with the pin
+      loses one value (the snapshot hash's bytes) and gains its
+      agreement with the fixture.
+    out_of_scope: >-
+      Any edit under R/, src/ or tests/, including the engine version's
+      bound list. Cut 36's two product edits. Moving the pin, new cases
+      or components, and regenerating corpus_expected.csv,
+      gate_expected.csv, declared_expected.csv, counts_expected.csv,
+      emitted_pin_expected.csv or the identity name lists. The one-off
+      ticket tools (memory.R, lines.R, census_reconcile.R, lean_gate.R,
+      timing_launch.R, declared_semantics.R, certification_outcomes.R):
+      neither run nor changed. Running the harness in CI or adding it to
+      a recurring gate.
+    workstreams: [65]
+    cut_review: "Round 1: CHANGES_REQUIRED in [cut_review_37.md](cut_review_37.md) (independent clean-context Codex, Type 1); its four patches are applied as written. F1: the direct substrates hold no duplicate or off-axis bars, so neither the pin check nor the comparison with ledgr_hydrate() tests those branches of the conversion; a scratch check on literal expected planes is added. F2: Cut 36's 250 MiB line was a memory rule the maintainer did not give; removed. F3: recording a failed tool could satisfy acceptance; every standing check must now pass or the ticket stays open, and rebuild_coverage.R gets an assertion. F4: a library walk has no source locations; they come from a static scan. The review reproduced the 12 rows, the single cause, the census counts and the hash controls, and found the authorized treatment confined to the 12 observations. Round 2: PASS_AFTER_PATCHES (cut_review_37_round2.md in the review folder, not committed): all four remedies applied verbatim; one consistency patch to workstream 65's review reason (locations are refreshed, so surviving rows are not untouched), applied as written."
 review_gate:
   status: "retired"
   authority: "inst/design/rfc/rfc_governance_lifecycle_v0_2_2_synthesis.md Section 5, accepted 2026-10-14"
@@ -6963,6 +7269,20 @@ workstreams:
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "after LDG-3331's final verification, before the cut closes", reason: "Check that each of the five spellings returns the identical value on every input its callers can pass, including the non-fold callers (run finalisation, the availability result readers, sweep and walk-forward plans), that no refusal changes class, message or order, that nothing beyond the five sites changed, and that the paired record supports the keep decision. Walk the seven shapes on the touched lines and inspect the dense and sweep regression cells."}
     close_review: "PASS_AFTER_PATCHES at 21315bb3, product 36f6db98 (independent clean-context Codex, Type 1; [close_review_63.md](close_review_63.md)). One low finding, evidence text only: the remaining-options note called the residual P1 cost mostly the provider's label round trip, which the profile does not isolate (decision view and carrier provider view are 157 of 390 P1 samples); replaced with the review's exact text. No product patch. The review traced every caller of the five sites, ran the equivalence check and extra probes (calendar-projected pulse columns, zero-pulse plans, odd indices), recomputed the paired statistics and profile counts from the raw records, compared all 15 digest files and reran the debug comparison. Outside the caller domain a vector or NULL index now errs with a different message; no production caller passes one. It ran no timing job, profile, whole suite or package check."
+  - id: 64
+    name: "Remove unread and repeated work from feature input preparation (macro WS14)"
+    cut: 36
+    status: "open"
+    depends_on_workstream: 65
+    requires_review_acceptance: true
+    review: {mode: "Type 1", point: "after LDG-3332's final verification, before the cut closes", reason: "Check that no caller reads the removed planes, that the segment-missing refusal and every value of the carry calculation are unchanged on every input their callers can pass (feature inputs, the history-read masks, the treated-field read, the carry evidence), that nothing beyond the two sites changed under R/, that the harness's pin checker passes and can fail on both sites, and that the paired record supports the keep decision. Walk the seven shapes on the touched lines and inspect the dense cells and the peak working set."}
+  - id: 65
+    name: "Repair the feature-path oracle on the current build"
+    cut: 37
+    status: "open"
+    depends_on_workstream: 63
+    requires_review_acceptance: true
+    review: {mode: "Type 1", point: "after LDG-3333's evidence, before the cut closes", reason: "Check that nothing outside dev/feature_parity changed, that the corpus conversion equals ledgr_hydrate() where both can run, that the snapshot-hash treatment is the only pin comparison that changed and that it can fail, that the pin's new record differs from the retained one in the 12 named rows only, that census.csv equals the walk in helpers and engine bindings, with surviving category and binding text unchanged, first_root taken from the library walk, location verified against a static scan of this tree's R sources, and each new exclusion true on reading, and that no expected file but census.csv changed."}
 tickets:
   - id: "LDG-3126"
     title: "Activate the v0.2.3 ticket authority"
@@ -13255,3 +13575,180 @@ tickets:
         affected point-in-time peer cells; the
         [remaining WS14 options](../../../dev/bench/v0_2_3_cut35_p1_valuation/evidence/README.md#identity-handoff-and-remaining-options)
         return to the maintainer.
+  - id: "LDG-3332"
+    title: "Build only the fact plane that is read, and the carry indices without ifelse()"
+    workstream: 64
+    status: "open"
+    priority: "P1"
+    effort: "S"
+    dependencies: ["LDG-3333"]
+    scope: >-
+      Two product edits. (a) R/history-substrate.R,
+      ledgr_history_segments_materialize(): allocate, fill and check the
+      state plane only and return list(state = <text matrix>); the row
+      selection, its order, the overwrite rule and the refusal are
+      otherwise as they are. (b) R/history-treatment.R,
+      ledgr_history_input_carry_calculation(): build `source` and
+      `last_barrier` from replace(seq_len(n), !flag, NA_integer_) in place
+      of ifelse(flag, seq_len(n), NA_integer_); the n == 0 and any(barrier)
+      guards stay. No other change under R/, no change under
+      dev/feature_parity but this ticket's evidence folder, and no test
+      change.
+    acceptance:
+      - >-
+        On the harness as Cut 37 leaves it, the pin checker passes on
+        both the baseline 26f3f369 and the candidate; baseline and
+        candidate observations are also identical in every row. An
+        unresolved difference blocks this ticket. Two scratch faults,
+        not committed, each make the comparison fail: one that changes
+        the state plane the fact reader returns, one that changes a carry
+        index.
+      - >-
+        Run dev/feature_parity/identity.R on both installed builds,
+        saving the baseline store and precompute and passing
+        --old=<baseline output> to the candidate; require
+        identity_check.R --mode=changed-engine to pass. census.R's
+        replacement proof passes on the candidate with census.csv as
+        Cut 37 leaves it: no helper is added, removed or rebound. Old
+        precomputes refuse before strategy calls; old runs and saved
+        sweeps remain readable and the latter retain their stored engine
+        marker. Record the new saved sweep's marker separately.
+      - >-
+        Record caller-domain inspection and a reproducible scratch
+        equivalence command against both installed builds, exiting
+        nonzero on any difference. Compare complete carry results and
+        carry evidence, including types, names, attributes, zero length,
+        all-missing input, normalized attributed inputs, barriers and
+        rejected NA/misaligned masks. Compare state outputs and
+        downstream mask/treated-field reads across empty families,
+        knowledge cutoffs and serialization round trips. An uncovered
+        requested observation must retain the segment-missing class and
+        message. By source inspection, verify both specified removals
+        landed and no other R/ change occurred. Keep the suite unchanged
+        unless tests/README.md calls for an uncovered contracted-defect
+        witness.
+      - >-
+        Stored outputs are exact. For the installed baseline and the
+        candidate, on the full-history and short-window Sharadar momentum
+        runs, the dense run and both sweeps: identical ledger_events rows
+        in stored order, fills, equity, completion and diagnostic records,
+        configuration hash and run identities, with the comparison method
+        of Cut 34 (two baseline runs name the wall-clock columns; every
+        other column must match; a clock column that the two baseline
+        runs happen to share is named as such, not waved through
+        silently). The debug comparison (tools/debug-comparison.R) is
+        exact. ledgr_feature_engine_version() differs between the builds
+        and both values are recorded.
+      - >-
+        Before product edits, register one Cut 36 protocol under
+        dev/bench/timing/protocols/ on the shared runner and checker with
+        Cut 35's five cells and warm lifecycle, twelve alternating
+        fresh-process pairs each, same-build A/A on the baseline first.
+        Freeze the paired statistics in one script committed under the
+        cut's dev/bench folder before the first slot. Keep the change
+        only under decision (6); record peak working set per cell as
+        report-only, with one stage-marked diagnostic run per build (R
+        heap high-water, working set at the fold's entry, collection
+        count). No invalid, dropped, late or retried pair is treated as
+        green, and a miss is recorded and returned.
+      - >-
+        On the kept candidate: ordinary full suite and the suite with
+        debug on, package check, blocking formatting lint, and a walk of
+        the seven shapes over the touched lines. Record one fresh profile
+        of the short-window run with the feature-input costs beside the
+        probe profile's, the identity impact (feature-engine version
+        only), one NEWS line, the WS3 handoff of the affected
+        point-in-time cells, and the remaining WS14 options for the
+        maintainer's next choice.
+    evidence: []
+  - id: "LDG-3333"
+    title: "Make the feature-path harness run and pass on the current build"
+    workstream: 65
+    status: "open"
+    priority: "P1"
+    effort: "S"
+    dependencies: []
+    scope: >-
+      Under dev/feature_parity only. (a) corpus.R: one conversion from a
+      fixture's bar rows to prepared bar planes, used at the two
+      ledgr_history_substrate() call sites when the arm's namespace has
+      ledgr_hydrate; the fetched count is the universe's rows before
+      axis filtering, as in ledgr_hydrate(). (b) runner.R: the
+      snapshot_hash in a history frame's metadata and in a precompute
+      object is replaced by its agreement with the fixture snapshot's
+      hash before the digest, for the five history observations and the
+      precompute observation of each clock. (c) census.R: remove
+      ledgr_projection_from_payload from the roots. census.csv: remove
+      the 15 unreached rows, add the 29 reached helpers, refresh
+      first_root from the library walk and location from a static scan
+      of this tree's R sources, without loading the source package;
+      verify the locations against that scan. Show surviving
+      category/binding equality by helper key separately from locator
+      changes. (d) README.md: the snapshot-hash
+      sentence beside the snapshot-ID one, certification_outcomes.R
+      marked historical (it references a removed test helper), and
+      anything the repair makes untrue. (e) evidence/ldg3333/: COMMANDS.md and the transcripts.
+    acceptance:
+      - >-
+        The repaired runner completes all 694 cases on the pin d5b3a151
+        and on 26f3f369. The pin's record differs from the retained
+        LDG-3264 pin record in exactly the 12 end-to-end rows named in
+        the measured inputs, with no row added or lost, shown by a diff
+        command recorded in the evidence. check.R passes on the baseline
+        with the committed declared files unchanged, and the pin passes
+        against its own repeat with --declared=none.
+      - >-
+        The corpus conversion equals the product: on both end-to-end
+        fixture snapshots, its planes, duplicate flag and fetched count
+        are identical to ledgr_hydrate()'s for the same universe, range
+        and axis, by a recorded scratch command that exits nonzero on
+        any difference. One scratch fault, not committed, that drops a
+        fixture bar in the conversion makes check.R exit 1. A recorded
+        scratch check also verifies literal expected planes, observed
+        cells, duplicate flag and fetched count for duplicate
+        instrument/session rows, an in-range off-axis bar, an
+        out-of-universe row, an instrument with no bars and empty input.
+        Off-axis universe rows count as fetched but populate no cell;
+        foreign rows count in neither. Forcing duplicate = FALSE and
+        restoring the probe's post-axis fetched count each fail this
+        check. These are scratch checks, not new permanent corpus cases.
+      - >-
+        The snapshot-hash treatment can fail and changes nothing else.
+        Scratch controls, not committed: a history frame and a
+        precompute object carrying a hash other than their fixture's
+        each make check.R exit 1 with a history or precompute signal;
+        the runner with the treatment reverted reproduces the 12
+        signals. faults.R passes on the baseline: every fault that runs
+        exits 1 with its own signal, and the refusals refuse.
+      - >-
+        census.R passes on the baseline library (CENSUS CHECK PASS):
+        the table's helpers equal the walk, its engine rows equal the
+        bound list, and the replacement proof agrees with every row. A
+        recorded diff shows category and binding unchanged on every
+        surviving row. Two scratch controls, not committed, fail: a new
+        engine row relabelled excluded, and a new excluded row
+        relabelled engine version. Any reached, unbound helper that
+        reading shows to be a rule of prepared state is listed in the
+        evidence and returned, not classified.
+      - >-
+        The other standing tools are run on the baseline and their
+        results recorded: counts.R, emitted_pin.R and
+        emitted_pin_controls.R, identity.R with identity_check.R in
+        unchanged-engine mode against a second record of the same build,
+        identity_controls.R, declared_controls.R and rebuild_coverage.R.
+        Every listed standing check passes before Cut 37 closes. For
+        rebuild_coverage.R, a recorded scratch assertion fails unless
+        each clock has one rebuild on run and dated_run, rebuilding
+        return_1 and sma_3, and zero on sweep, precompute, reuse and
+        inspection. An unresolved tool failure, an unbound semantic
+        helper or the two-hour stop leaves LDG-3333 open and Cut 36
+        blocked pending maintainer disposition. Tool repairs preserve
+        fixtures, compared fields and fault meanings except for decision
+        (3); another oracle change returns to the maintainer.
+      - >-
+        git diff against 26f3f369 shows changes only under
+        dev/feature_parity and this packet; no expected file but
+        census.csv differs. The formatting lint passes on the changed
+        files. The evidence states the time spent on repair against the
+        two-hour stop.
+    evidence: []
