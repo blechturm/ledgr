@@ -72,10 +72,18 @@ test_that("price carry has no leading fill, retains the original source and expi
 
 test_that("a terminal barrier blocks carry through later relisting and observed prices", {
   axis <- as.POSIXct("2020-01-01 16:00:00", tz = "UTC") + 86400 * 0:4
-  treated <- ledgr:::ledgr_history_input_carry_matrix(matrix(c(10, NA, NA, 20, NA), nrow = 1),
+  values <- c(10, NA, NA, 20, NA)
+  terminal <- c(FALSE, TRUE, TRUE, TRUE, TRUE)
+  treated <- ledgr:::ledgr_history_input_carry_matrix(matrix(values, nrow = 1),
     matrix(TRUE, nrow = 1, ncol = 5), axis, max_sessions = 5L,
-    terminal_barrier = matrix(c(FALSE, TRUE, TRUE, TRUE, TRUE), nrow = 1))
-  expect_equal(unname(treated$value[1, ]), c(10, NA, NA, 20, NA), tolerance = 0)
+    terminal_barrier = matrix(terminal, nrow = 1))
+  expect_equal(unname(treated$value[1, ]), values, tolerance = 0)
   expect_false(any(treated$input_carried))
   expect_identical(treated$barrier_reason[1, 2], "terminal")
+  # Feature inputs and output carry take the per-series form of the same rule.
+  series <- ledgr:::ledgr_history_input_carry(values, rep(TRUE, 5), axis, max_sessions = 5L,
+    terminal_barrier = terminal)
+  expect_equal(series$value, values, tolerance = 0)
+  expect_false(any(series$input_carried))
+  expect_identical(series$barrier_reason[2], "terminal")
 })
