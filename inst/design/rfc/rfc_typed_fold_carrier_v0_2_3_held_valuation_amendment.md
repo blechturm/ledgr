@@ -5,9 +5,9 @@ mechanism choices of Section 2.7, after the
 [Type 2 review](rfc_typed_fold_carrier_v0_2_3_held_valuation_amendment_review.md)
 (`CHANGES_REQUIRED`, five findings, all applied with the review's text) and the
 [focused confirmation](rfc_typed_fold_carrier_v0_2_3_held_valuation_amendment_confirmation.md)
-(`PASS_AFTER_PATCHES`, one patch applied). Pending implementation: owned by
-Cut 39 / LDG-3335 (accepted 2026-12-10). Shipped contract text is installed only with a
-kept implementation; until then `../contracts.md` is unchanged.
+(`PASS_AFTER_PATCHES`, one patch applied). Implemented by Cut 39 / LDG-3335
+(product `6e516740`), kept by the maintainer on 2026-12-11; the Section 3
+text is installed in `../contracts.md`. The cut's close review is pending.
 **Author:** Claude, for maintainer adjudication. **Date:** 2026-12-10.
 **Amends:** Sections 3.2 and 4 of the
 [accepted typed-fold-carrier synthesis](rfc_typed_fold_carrier_v0_2_3_synthesis.md)
@@ -407,3 +407,6 @@ exception, and the answers to 3 and 4 are its findings 1 to 3.
 - 2026-12-10: accepted by the maintainer ("accepted"). Status, the parent
   synthesis notices, the decisions index and the RFC index updated; Cut 39
   revised to this record for its second cut-review round.
+- 2026-12-11: implemented by Cut 39 (`6e516740`) and kept by the maintainer
+  after the registered timing and memory result; Section 3 installed in
+  `contracts.md`.

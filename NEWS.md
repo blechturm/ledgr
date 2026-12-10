@@ -121,6 +121,11 @@ Run, sweep and walk-forward results are unchanged except as listed below.
   reduced time and peak memory in the paired Sharadar runs without
   changing results or refusals. The feature-engine version changes;
   regenerate precomputed features from earlier builds.
+- Scheduled runs on point-in-time data resolve and value only their holdings
+  on sessions the schedule does not decide, and corporate-action settlement
+  updates its plan in place. One full-history point-in-time run with monthly
+  rebalancing took about 16% less time. Results, evidence and refusals are
+  unchanged, and precomputed features stay valid.
 - Nonterminal runs no longer continue from durable pulse checkpoints. A rerun
   verifies the same run and snapshot, atomically replaces the earlier attempt's
   derived ledger, equity, diagnostic, completion and telemetry output, and

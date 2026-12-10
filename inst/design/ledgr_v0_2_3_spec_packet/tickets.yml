@@ -14545,4 +14545,76 @@ tickets:
         the outcome, restore the baseline product and tests, install no
         contract text, mark the decisions index row unimplemented and add
         no NEWS line or WS3 handoff.
-    evidence: []
+    evidence:
+      - >-
+        Protocol cut39-quiet-pulses-1 and the frozen check-pairs.R
+        registered at fbed8d3e and the same-build A/A recorded before any
+        product edit. Product and tests 6e516740: six files under R/ (292
+        lines added, 16 removed), the fold-core topic case, the carrier
+        module test, the shared scenarios and their debug-comparison
+        workload.
+      - >-
+        [Exact outputs and identity](../../../dev/bench/v0_2_3_cut39_quiet_pulses/evidence/README.md#exact-outputs-and-identity):
+        two fresh baseline runs and the candidate in one work folder on
+        the five cells; the runs compare 191 of 195 columns exactly and
+        the sweeps 32 of 34, the rest being the named wall clocks;
+        runs/config_json is compared. ledgr_feature_engine_version() is
+        ecf366fe on both builds, and census.R's replacement proof passes
+        with census.csv unchanged (323 reachable, 162 bound).
+      - >-
+        [Debug comparison, scenarios and faults](../../../dev/bench/v0_2_3_cut39_quiet_pulses/evidence/README.md#debug-comparison-scenarios-and-faults):
+        the record's construction check and the differential run on every
+        eligible initial skip view before the first consumer effect. Whole
+        suite 629 tests and 8,189 expectations with debug on and with
+        debug off, none failed or skipped. The full-history run, the
+        short-window run and the short-window sweep each completed once
+        with debug on. tools/debug-comparison.R identical in fresh
+        debug-off and debug-on processes, 12 workloads and 57 outputs,
+        including the eight scheduled-skip scenarios with their completion
+        records. Four scratch faults, one-off and not committed, each fail
+        the fold-core file in both debug modes; with debug on the
+        refusal fault stops at "pulse 2: refusal" and the frozen-set fault
+        at "pulse 3: freeze".
+      - >-
+        The scheduled-skip topic case holds all eight required behaviors
+        on the public surface (no holding; freeze and exit; a frozen
+        holding sold before a skip; a labelled terminal; a held nonmember;
+        departure and re-entry observed through asset state; a
+        valuation-horizon stop; a refusal for an instrument entitled but
+        sold). It was written and passed on the unchanged baseline first;
+        baseline and candidate return identical tables and completion
+        records for all eight in both debug modes. Nothing was left
+        unresolved at the two-hour stop.
+      - >-
+        [Timing](../../../dev/bench/v0_2_3_cut39_quiet_pulses/evidence/README.md#timing): both windows valid, 120/120 slots each.
+        Timing keep rule PASS: run_sharadar_long saves 15.72% (-2,573.0 ms
+        at the paired median, A/A noise 113.8 ms, 12/12 pairs faster);
+        run_sharadar_short -314.0 ms (3.57%), sweep_sharadar_short
+        -834.8 ms (8.86%), run_dense +1.6 ms, sweep_dense -7.2 ms. The
+        first launch of the comparison window named a mistyped commit and
+        was refused before any record or slot, so the window ran once.
+        [Peak working set](../../../dev/bench/v0_2_3_cut39_quiet_pulses/evidence/README.md#peak-working-set): the frozen script
+        exits 3. Median paired rise 117.4 MiB on the full-history run
+        (1,833 to 1,947; A/A peak noise 9.4) and 70.6 MiB on the
+        short-window run (1,581 to 1,654; noise 5.0); the sweep fell by
+        47.3 MiB. One diagnostic run per build: R's vector heap after a
+        collection is lower on the candidate on both cells and it
+        collects less often; the cause of the registered rise is not
+        established. Returned to the maintainer with the speedup beside
+        the cost. Maintainer disposition 2026-12-11 ("keep"): the change
+        is kept with the registered increases; no numerical memory rule
+        follows.
+      - >-
+        [Final verification on 6e516740](../../../dev/bench/v0_2_3_cut39_quiet_pulses/evidence/README.md#final-verification-on-6e516740):
+        package build and check exit 0 with the tests step passing and
+        two warnings from building without vignettes; blocking formatting
+        lint 229 files, zero findings; seven shapes walked, two instances
+        of shape 5 and one of shape 7 removed and none added. One profile
+        per build of the full-history run: 16.55 s to 14.00 s, per-pulse
+        marks 3.52 s to 2.04 s, replace() under P4 0.44 s to none. The
+        amendment's Section 3 text is installed in contracts.md with row
+        V-1a in the history representation map; one NEWS line; WS3
+        receives the affected point-in-time peer cells. Open for the
+        close: the installed skip rule points to a debug comparison that
+        the carrier section does not state; no contract text was added
+        for it.

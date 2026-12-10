@@ -134,8 +134,9 @@ Accepted change pending: [OMS order lifecycle](decisions.md#oms-order-lifecycle)
   authoritative session axis.
 - The stages read the substrate's immutable prepared planes by pulse column
   and copy no N-wide packet per pulse. P1 (observe and settle) reads the
-  pulse's closes and, on a run valued from the valuation state, the
-  provider's decision view and marks. P2 (decide) builds the strategy context
+  pulse's closes and, on a run valued from the valuation state, the provider
+  observation and valuation represented by the decision packet or held
+  valuation record under the scheduled-skip rule. P2 (decide) builds the strategy context
   from the pulse's column, the prepared feature projection and the
   cutoff-bound history view. P3 reads only the next bar's open on the run
   axis, for execution pricing. No stage reads a later column for a decision,
@@ -148,7 +149,17 @@ Accepted change pending: [OMS order lifecycle](decisions.md#oms-order-lifecycle)
   usual. On a scheduled skip P1 still observes and settles, P4 still binds the
   next corporate-action boundary and applies an empty plan, and P5 still
   reconciles, updates carried in-memory strategy state and commits evidence.
-  Only P2 context/callback work and P3 planning are skipped.
+  P2 decision work and P3 planning are skipped. On a run valued from the
+  valuation state, an initial scheduled-skip view uses the held valuation
+  record when no corporate-action refusal is pending after cash posting and
+  the quantity check, and every ID in the carried frozen set has a nonzero
+  current position. Otherwise it uses the full decision packet. A successful
+  disposition always triggers the existing full re-read with the installed
+  positions. Every valuation-state view preserves the complete ordered
+  context, and valuation history advances over every prepared instrument on
+  every pulse. The record and debug comparison follow
+  [Typed Fold Carrier](#contract-execution-fold-carrier). Runs valued
+  directly from complete prepared closes retain their constant-view path.
   The skip writes one pulse diagnostic with stage `decision`, outcome
   `skipped`, reason `scheduled_skip`, empty instrument ID and `{}` detail;
   it is not an explicit strategy hold and creates no target or instrument
@@ -183,10 +194,10 @@ Accepted change pending: [OMS order lifecycle](decisions.md#oms-order-lifecycle)
   close, no declared fact family other than sessions, no corporate-action
   plan and no frozen opening holding) values at the pulse close and builds
   its P2 availability view once, setting only `held` and the risk mark per
-  pulse. Any other run takes its marks, decision axis, membership and
-  restrictions per pulse from the valuation state and the provider's
-  decision view (`ledgr_carrier_provider_view()`). Both kinds run the same
-  stages.
+  pulse. Any other run obtains its complete ordered axis and valuation per
+  pulse from the provider and valuation state. Full decision views
+  additionally resolve membership and restrictions; eligible initial skip
+  views use the held valuation record. Both kinds run the same stages.
 - P2 normalizes the strategy return once per decided pulse, on the complete
   context axis (`ledgr_validate_strategy_targets()`); a missing target is
   refused, never zero-filled. The intent reason and sizing evidence are
@@ -327,7 +338,8 @@ with its amendments). The codec is a store-format binding.
 | Group | Fields | Rules | Writer; lifetime |
 | --- | --- | --- | --- |
 | book | `offset`, `capacity`, `head`, `tail`; `lot_qty`, `lot_price`; `net_by_inst`, `cost_basis_by_inst`; `total_cost_basis`, `realized_pnl`, `realized_comp` | disjoint prefix segments in axis order; live lots `head..tail` in FIFO order, finite; dead slots NA; an empty segment has head 1 and tail 0; finite aggregates and totals; a flat instrument's net is exactly 0 | E, P1, P4 and replay through the lot operations; run |
-| decision packet | `context_pos`, `member`, `held`, `buyable`, `target_restricted`, `restriction_offset`, `restriction_count`, `restriction_code`, `status`, `lifetime`, `terminal_event`, `lifetime_fact_id`, `mark`, `reference`, `source_ts`, `mark_age`, `mark_source`, `priced`, `permissible`, `frozen` | `context_pos` unique run positions in prepared decision order; buyable implies member; `target_restricted` exactly when a restriction segment is non-empty; `priced` exactly when the mark is finite; a missing mark keeps its age, source and reference; non-negative mark age; marks finite where present | P1, once per produced view through `ledgr_carrier_provider_view()`, on a run valued from the valuation state; through P5 |
+| decision packet | `context_pos`, `member`, `held`, `buyable`, `target_restricted`, `restriction_offset`, `restriction_count`, `restriction_code`, `status`, `lifetime`, `terminal_event`, `lifetime_fact_id`, `mark`, `reference`, `source_ts`, `mark_age`, `mark_source`, `priced`, `permissible`, `frozen` | `context_pos` unique run positions in prepared decision order; buyable implies member; `target_restricted` exactly when a restriction segment is non-empty; `priced` exactly when the mark is finite; a missing mark keeps its age, source and reference; non-negative mark age; marks finite where present | P1, once per full produced view through `ledgr_carrier_provider_view()`, on a run valued from the valuation state: every deciding or unscheduled pulse, every ineligible initial skip view, and every re-read after a disposition, including on an initially eligible skip; through P5. |
+| held valuation | `context_k`, `pos`, `lifetime`, `terminal_event`, `lifetime_fact_id`, `mark`, `reference`, `source_ts`, `mark_age`, `mark_source`, `priced`, `permissible`, `frozen` | plain vectors in this order, one entry per instrument with a nonzero position after cash posting and its quantity check, in context order; `context_k` exactly `which(position[context_pos] != 0)` and `pos` exactly `context_pos[context_k]`, nonmissing, within the context and the run axis; codes, text and flags never NA; `priced` exactly when the mark is finite; a missing mark keeps its age, source and reference; non-negative mark age; marks finite where present; no membership, status or restriction field | P1 through `ledgr_carrier_held_valuation()`, on a run valued from the valuation state: the initial eligible skip view; replaced by a full view after any successful disposition; otherwise through P5 |
 | execution view | `member`, `restricted`, `reason_offset`, `reason_count`, `reason_code` | contiguous code segments; restricted exactly when a segment is non-empty | P3 through `ledgr_carrier_execution_view()` on a run valued from the valuation state, else a constant unrestricted view; P3 |
 | plan | `expected_final_cash`, `economic_event_kinds`, `fill`, `rejection` | distinct kind codes; `FILL` declared exactly when the plan has fills; an empty plan declares no kind; one row per actionable ordinal; `expected_final_cash` is the affordability scan's cash, which an accepted sale's infinite proceeds may carry to Inf; the acceptance mask and priority permutation stay private to `ledgr_plan_affordability()` | P3; P5 |
 | fill | `k`, `pos`, `side`, `qty`, `price`, `fee`, `cash_delta`, `position_delta`, `exec_ts`, `position_before`, `planned_position_after`, `info_offset`, `info_count`, `info_code` | `pos = context_pos[k]`, distinct, in decision order; side +1 or -1; positive quantity and price; `position_delta = side * qty`; `planned_position_after` is diagnostic only; `fee` and `cash_delta` admit infinities and arithmetic NaN (NaN cash only with a non-finite fee), which accounting refuses as before, but never NA | P3; P5 |
@@ -342,7 +354,8 @@ with its amendments). The codec is a store-format binding.
 
 - The fold samples no stage clocks. It records the loop total `t_loop` and
   `telemetry_samples = 0`; compact `run_telemetry` is unchanged (LR-27).
-  Every execution clock emits the same carrier groups.
+  Every execution clock uses the same carrier schemas and the same
+  conditional production rules above.
 - One typed lot implementation serves every consumer: the fold (also when a
   sweep selects `compiled_accounting_model = "spot_fifo"`, LR-25), replay,
   the chunked fills reader, opening initialisation, walk-forward carry and
@@ -371,8 +384,8 @@ with its amendments). The codec is a store-format binding.
   terminal transfer (one instrument ID per fill row), the fold's returned
   state (positions named by instrument) and the walk-forward carry.
   Transitional adapters name their removers:
-  `ledgr_carrier_provider_view()` and `ledgr_carrier_execution_view()`
-  (WS4b), and `ledgr_carrier_settlement_state()` and
+  `ledgr_carrier_provider_view()`, `ledgr_carrier_held_valuation()` and
+  `ledgr_carrier_execution_view()` (WS4b), and `ledgr_carrier_settlement_state()` and
   `ledgr_carrier_settlement_install()` (WS8).
 - The fold owns its state and its run-long records through the terminal
   transfer, the handler owns event and leg retention, and the diagnostic
