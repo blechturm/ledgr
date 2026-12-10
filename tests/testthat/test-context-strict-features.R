@@ -191,8 +191,9 @@ test_that("contiguous fact planes agree with irregular reads of the same observa
   fallback_error <- err(7:5)
   expect_s3_class(error, "ledgr_history_segment_missing")
   expect_identical(class(error), class(fallback_error))
-  expect_identical(conditionMessage(error), conditionMessage(fallback_error))
-  expect_identical(conditionMessage(error),
+  message <- function(x) if (inherits(x, "error")) conditionMessage(x) else NULL
+  expect_identical(message(error), message(fallback_error))
+  expect_identical(message(error),
                    "History segments do not cover the requested observation plane.")
   uncovered <- segments
   uncovered$observation_to[1:2] <- 5L
