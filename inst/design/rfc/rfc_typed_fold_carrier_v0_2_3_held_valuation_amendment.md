@@ -1,13 +1,15 @@
 # Focused Amendment: Held Valuation Record On Scheduled Skips
 
-**Status:** Revised after the
+**Status:** Accepted by the maintainer on 2026-12-10 ("accepted"), with the
+mechanism choices of Section 2.7, after the
 [Type 2 review](rfc_typed_fold_carrier_v0_2_3_held_valuation_amendment_review.md)
-(`CHANGES_REQUIRED`, five findings, all applied with the review's text);
-the [focused confirmation](rfc_typed_fold_carrier_v0_2_3_held_valuation_amendment_confirmation.md)
-returned `PASS_AFTER_PATCHES` and its one evidence-scope patch is applied.
-Not accepted; nothing here is implemented or binding.
+(`CHANGES_REQUIRED`, five findings, all applied with the review's text) and the
+[focused confirmation](rfc_typed_fold_carrier_v0_2_3_held_valuation_amendment_confirmation.md)
+(`PASS_AFTER_PATCHES`, one patch applied). Pending implementation: owned by
+proposed Cut 39 / LDG-3335. Shipped contract text is installed only with a
+kept implementation; until then `../contracts.md` is unchanged.
 **Author:** Claude, for maintainer adjudication. **Date:** 2026-12-10.
-**Would amend if accepted:** Sections 3.2 and 4 of the
+**Amends:** Sections 3.2 and 4 of the
 [accepted typed-fold-carrier synthesis](rfc_typed_fold_carrier_v0_2_3_synthesis.md)
 through a dated amendment notice and the supersession table in Section 6,
 and two rule groups of `../contracts.md`:
@@ -207,10 +209,10 @@ dispositions; runs valued directly from complete prepared closes, which
 keep their constant view. No pulse is skipped or batched, and no cache is
 added.
 
-**2.7 Mechanism choices this draft makes, for adjudication.** The maintainer
+**2.7 Mechanism choices, accepted with this text.** The maintainer
 directed the record, the full axis, the two exceptions and the debug
-comparison. Three choices below that level are the author's or the
-reviewer's and are accepted only with this text:
+comparison. Three choices below that level were the author's or the
+reviewer's; the maintainer accepted them with the amendment on 2026-12-10:
 
 - the provider keeps four operations, and `decision_view` gains an internal
   projection argument that retains the complete ordered axis and resolves
@@ -346,12 +348,11 @@ execution clock emits the same carrier groups." with:
 
 ## 6. Routing and supersession
 
-Focused confirmation of these patches by the reviewer, then the
-maintainer's decision. On acceptance: this file's status, a dated notice on
-Sections 3.2 and 4 of the parent synthesis, a `../decisions.md` row marked
-pending implementation and the RFC index entry are updated; Cut 39 is
-revised to this record and returns to its cut review before the maintainer
-accepts the cut. Shipped contract text is installed only with a kept
+Accepted on 2026-12-10 after the Type 2 review and its focused confirmation.
+With acceptance this file's status, a dated notice on Sections 3.2 and 4 of
+the parent synthesis, a `../decisions.md` row marked pending implementation
+and the RFC index entry were updated; Cut 39 was revised to this record and
+returns to its cut review before the maintainer decides on the cut. Shipped contract text is installed only with a kept
 implementation. A fallback or revert does not erase the accepted pending
 decision: it is recorded as unimplemented or explicitly withdrawn.
 
@@ -403,3 +404,6 @@ exception, and the answers to 3 and 4 are its findings 1 to 3.
   maintainer.
 - 2026-12-10: focused confirmation (Codex, `PASS_AFTER_PATCHES`): Section 1
   now says which completion fields the review's five cases compared.
+- 2026-12-10: accepted by the maintainer ("accepted"). Status, the parent
+  synthesis notices, the decisions index and the RFC index updated; Cut 39
+  revised to this record for its second cut-review round.

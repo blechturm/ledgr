@@ -11,6 +11,11 @@ accepted by the maintainer on 2026-11-06 after the Type 1 final review
 clauses below for the pending WS16 lean core only; see the local notices and
 the [appended skeleton
 amendment](rfc_lean_core_skeleton_v0_2_3_synthesis.md#amendment-maintainer-2026-11-06-pulse-plumbing).
+Amended 2026-12-10: the [held-valuation amendment](rfc_typed_fold_carrier_v0_2_3_held_valuation_amendment.md),
+accepted by the maintainer on 2026-12-10 after its Type 2 review and focused
+confirmation, amends Sections 3.2 and 4 for eligible initial scheduled-skip
+views only, as its Section 6 table states; pending implementation (Cut 39).
+See the local notices.
 Mode: Decision synthesis, RFC cycle stage 7. Author: Codex (response author).
 Date: 2026-10-30. Brief: drafted by Claude for, and owned by, the maintainer.
 Baseline: `a86dbc228dae312129da31a6f872d294c00ad57d`; `R/` and contracts have
@@ -153,6 +158,12 @@ copy-on-modify; changing this requires scale evidence and a cut ownership proof
 (Style:157-172; V2:182-184). Candidates/workers never share mutable books.
 
 ### 3.2 P1 observation and P2 decision
+
+> Held-valuation amendment (2026-12-10): for eligible initial scheduled-skip
+> views only, the [held-valuation amendment](rfc_typed_fold_carrier_v0_2_3_held_valuation_amendment.md)
+> supersedes the addressed clauses below as its Section 6 table states.
+> Accepted by the maintainer on 2026-12-10. Pending implementation: shipped
+> behavior and `contracts.md` change only with a kept Cut 39.
 
 > Pulse-plumbing amendment (2026-11-06): For the pending WS16 lean core only,
 > the pulse-plumbing amendment supersedes the addressed clauses below. Shipped
@@ -342,6 +353,12 @@ opaque affected exposure stay; stop diagnostics use the same staging schema.
 Telemetry retains its present typed arrays (`R/fold-engine.R:1533-1558`).
 
 ## 4. Carrier Contract
+
+> Held-valuation amendment (2026-12-10): for eligible initial scheduled-skip
+> views only, the [held-valuation amendment](rfc_typed_fold_carrier_v0_2_3_held_valuation_amendment.md)
+> supersedes the addressed clauses below as its Section 6 table states.
+> Accepted by the maintainer on 2026-12-10. Pending implementation: shipped
+> behavior and `contracts.md` change only with a kept Cut 39.
 
 > Pulse-plumbing amendment (2026-11-06): For the pending WS16 lean core only,
 > the pulse-plumbing amendment supersedes the addressed clauses below. Shipped
