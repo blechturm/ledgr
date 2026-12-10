@@ -116,6 +116,11 @@ Run, sweep and walk-forward results are unchanged except as listed below.
   `ledgr_precompute_features()` made before this change must be
   regenerated; `ledgr_sweep()` refuses them with
   `ledgr_precomputed_engine_mismatch`.
+- Contiguous feature fact intervals are filled directly, and a
+  single-instrument terminal barrier uses the first resolved hit. This
+  reduced time and peak memory in the paired Sharadar runs without
+  changing results or refusals. The feature-engine version changes;
+  regenerate precomputed features from earlier builds.
 - Nonterminal runs no longer continue from durable pulse checkpoints. A rerun
   verifies the same run and snapshot, atomically replaces the earlier attempt's
   derived ledger, equity, diagnostic, completion and telemetry output, and

@@ -14156,4 +14156,36 @@ tickets:
         without performing, the next macro-plan diagnostic-grid
         measurement; its counts and costs are not LDG-3334 evidence.
         One independent Type 1 close review.
-    evidence: []
+    evidence:
+      - >-
+        [Exactness](../../../dev/bench/v0_2_3_cut38_fact_intervals/evidence/README.md#exactness-and-identity-acceptance-1-2):
+        baseline c3e0d4af and candidate b9a257e8 each pass the
+        694-case repaired pin with 12,051 identical observations;
+        both focused tests pass 21 assertions and all three scratch
+        faults are caught (7/2/2 intended assertions).
+      - >-
+        [Identity and outputs](../../../dev/bench/v0_2_3_cut38_fact_intervals/evidence/README.md#exactness-and-identity-acceptance-1-2):
+        155/155 identities exact, census 323/162 passes, engine
+        09e335e5 to ecf366fe. The old precompute refuses before a
+        strategy call, old records read, and a new saved sweep
+        records and reopens with the new marker. All five cells are
+        exact apart from named clocks and the joined transient sweep
+        key, with the original ordered durable outputs and retained
+        sweep returns/trades compared.
+      - >-
+        [Paired gates](../../../dev/bench/v0_2_3_cut38_fact_intervals/evidence/README.md#registered-timing-and-memory-acceptance-3):
+        preregistration 1962d7d0 and 120/120 A/A before product edits;
+        comparison 120/120, CUT38_KEEP_RULE_PASS, no retries or memory
+        dispositions. Short Sharadar saves 3.25% and 214.9 MiB in
+        paired medians; full-history run saves 2.26% and 141.8 MiB.
+        Sharadar sweep plus 48.1 ms within its 103.0 ms A/A noise,
+        both dense cells pass. This is a keep-rule pass, not cut close.
+      - >-
+        [Retained-build checks](../../../dev/bench/v0_2_3_cut38_fact_intervals/evidence/README.md#retained-build-verification-and-reprofile-acceptance-4):
+        627 tests / 8,119 expectations in each debug mode, no fails,
+        errors or skips; 11 debug-parity workloads / 49 outputs exact;
+        229 linted files, zero findings; package build and check exit 0,
+        with Cut 36's two unbuilt-vignette warnings only. Seven-shape
+        walk, separate short Sharadar and dense attribution, NEWS and
+        WS3 point-in-time peer-cell handoff recorded. The diagnostic
+        grid remains a separate next measurement and was not changed.
