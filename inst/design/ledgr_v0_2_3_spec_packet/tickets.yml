@@ -6859,6 +6859,176 @@ cuts:
       grid itself, and other optimizations.
     workstreams: [66]
     cut_review: "Round 1: CHANGES_REQUIRED in [cut_review_38.md](cut_review_38.md) (independent clean-context Claude CLI, Type 1 with input check). F1-F7 draft patches applied: disclose the projection under the old bar, bind the revert and peak rule, register the canonical-path differential and fault witnesses, name baseline and identity, and keep diagnostic measurement outside the cut. The maintainer binds a 2.5% Cut 38 threshold in D1 before preregistration. Round 2: PASS_AFTER_PATCHES in [cut_review_38_round2.md](cut_review_38_round2.md) (independent clean-context Claude CLI, focused Type 1); confirmed F1-F7 and D1, and its sole patch N1 specifies how the differential reaches the inline canonical fallback. Applied as written before cut acceptance."
+  - id: 39
+    name: "WS14 sixth pass: held-only valuation on pulses that do not decide"
+    cut: "2026-12-10"
+    status: "proposed"
+    opening: >-
+      Drafted by Claude at release/v0.2.3 cd056d51 on 2026-12-10 at the
+      maintainer's direction ("okay, then lets do another pass in WS14")
+      after the probe below. Claude implements; Codex reviews the cut, the
+      implementation and the evidence. Not accepted: no protocol, baseline
+      record or product edit starts before the maintainer accepts this cut.
+    authority: >-
+      macro_plan.md#ws14-performance-convergence-checkpoint: the optional
+      further bounded pass, and its Sharadar stage profile's P1 item "Build
+      the full named strategy view only when a decision is due. Use
+      prepared mark columns for valuation and scheduled-skip evidence."
+      ../contracts.md is unchanged. contract-execution-fold-core: on a
+      scheduled skip P1 still observes and settles, P4 still binds the
+      next corporate-action boundary, and P5 still reconciles and updates
+      strategy state; only P2 context and callback work and P3 planning
+      are skipped. This cut skips no pulse and moves no stage: on such a
+      pulse P1 resolves facts and marks for the held instruments, which
+      are the only instruments its outputs read.
+      contract-availability-provider-and-timing: the provider keeps its
+      four operations and its decision-axis order.
+      contract-availability-context-and-state: the decision axis is
+      resolved on every pulse and strategy state follows it as today.
+      contract-availability-valuation is unchanged. The optimization
+      manual's fast-path rule (canonical path, differential, exit) and
+      its shape 7 apply, with the plain-suite policy.
+    measured_inputs: >-
+      Product b9a257e8 (R/ and src/ identical at cd056d51), Windows R
+      4.6.1, DuckDB 2.0.1. The registered Sharadar cells are scheduled
+      monthly: the full-history run has 7,213 pulses of which 344 decide,
+      the short-window run 672 of which 33 decide. One Rprof profile of
+      the full-history run on f147b19b (17.19 s; nothing under R/ but
+      R/history-substrate.R changed since): P1 takes 5.43 s. Of that the
+      per-pulse marks take 3.43 s on every pulse: the provider's decision
+      view 1.94 s, the valuation advanced over the whole decision axis
+      1.01 s, the carrier's provider view 0.34 s and the P2 input 0.09 s,
+      all built before P2 finds the pulse not due. The corporate-action
+      plan's bind_boundary() spends 0.54 s in replace() on two columns of
+      the 57,593-row plan, called from P4 on every pulse, and the plan's
+      post step another 0.12 s.
+      Scratch probe on branch claude/quiet-pulse-probe, not for merge:
+      99b2dee8 resolves held instruments only on a pulse that does not
+      decide; dab719c9 also writes the plan's five per-pulse columns by
+      index. Fresh-process alternating pairs of ledgr_run() or
+      ledgr_sweep() on the protocol's own workloads, Balanced plan, a
+      probe and not a record. First site alone, six pairs: full-history
+      run 16.83 s to 15.34 s (-1,699 ms, 10.1%, 6/6); short-window run
+      -103 ms (1.2%, 5/6). Both sites, six pairs: full-history run
+      16.55 s to 14.11 s (-2,454 ms, 14.8%, 6/6); short-window run
+      -227 ms (2.7%, 6/6). Both sites, four pairs per cell with the
+      process peak working set: full-history run -2,626 ms (15.6%, 4/4),
+      peak +37 MiB; short-window run -337 ms (3.8%, 4/4), peak +163 MiB;
+      short-window sweep -778 ms (8.0%, 4/4), peak -6 MiB; dense run
+      +6 ms (1/4 faster), peak +1 MiB; dense sweep +2 ms (1/4 faster),
+      peak -1 MiB. Stored outputs by Cut 34's method on the five cells:
+      every column but the wall clocks identical for both probe builds
+      (one elapsed-seconds clock agreed between the two baseline runs and
+      is named as a clock). ledgr_feature_engine_version() is ecf366fe on
+      the baseline and on dab719c9. The whole suite against dab719c9
+      passes with debug on and with debug off (627 tests, 8,119
+      expectations each, none failed or skipped). Costs and gaps the
+      probe found: (i) the short-window run's peak working set rose in
+      all four pairs (61 to 170 MiB); Cut 36's record shows this peak
+      moves with collection timing on unchanged code, and its cause is
+      not established; (ii) the probe fills the unread entries of its
+      context-length columns with placeholders and has no check that
+      nothing reads them; (iii) reading the consumers found one input the
+      five cells do not hold: a corporate-action refusal names
+      instruments by their entitled quantity, which can be nonzero for an
+      instrument no longer held, and the stop record reads that
+      instrument's mark. The probe would fail or differ there; decision
+      (1) takes the full view on any pending refusal; (iv) the probe has
+      no witness for a freeze, a terminal disposition or a stop on a
+      pulse that does not decide beyond what the five cells contain (the
+      full-history run posts 20 dispositions and 502 dividends).
+    decisions: >-
+      Proposed, accepted only with this cut. (1) Held-only facts and marks
+      on a pulse that does not decide. In P1, when the compiled schedule
+      says the pulse does not decide, no corporate-action refusal is
+      pending and every holding in the carried frozen set is still held,
+      ledgr_marks_pulse() resolves the decision axis as today (members in
+      provider order, then held nonmembers) with its run positions, and
+      resolves lifetime facts and the valuation for the held instruments
+      only. Trading status, target restrictions, the frozen restriction,
+      the carrier's provider view and the P2 input are not built on such
+      a pulse; the unread entries of the context-length columns are NA,
+      not plausible values. On a deciding pulse, on an unscheduled run,
+      with a pending refusal, with a frozen holding no longer held and on
+      the re-read after a disposition the full view is built as today.
+      The valuation state still advances over every prepared instrument
+      on every pulse. (2) The provider keeps four operations:
+      decision_view() takes one more argument that limits fact resolution
+      to the held instruments; no operation is added. (3) Under the
+      manual's fast-path rule the canonical path is the full decision
+      view with the valuation over the whole axis. The differential runs
+      in debug mode: on every pulse that takes the held-only path the
+      fold also builds the canonical view and requires an identical axis,
+      identical run positions and, for every held instrument, identical
+      lifetime state, terminal label, winning fact, mark, reference, age,
+      source, source time, permissible, priced and frozen values; a
+      difference aborts with ledgr_internal_error. The suite runs with
+      debug on, so every scheduled pulse of every test is compared, and
+      the ticket runs the three Sharadar cells once with debug on. Exit:
+      the held-only branch is removed when one resolution serves both
+      kinds of pulse at this cost, for which the provider's coded view
+      (Cut 35's remaining P1 option) is the named candidate. (4) The
+      corporate-action plan writes its five per-pulse column updates by
+      index into the detached column (quantity and bound in
+      bind_boundary(), quantity_checked in check_quantity_effects(),
+      cash_posted twice in post_cash()) instead of replace() on the whole
+      column (shape 7). Values, order and refusals are unchanged; the
+      set-up and disposition writes stay as they are. (5) The decision
+      axis is still resolved on every pulse, the pulse's context is still
+      recorded and strategy state is still aligned whenever the axis
+      changes; nothing about departed or re-entering instruments changes.
+      (6) No contract change. The witness is an extension of the existing
+      scheduled-skip topic case in tests/testthat/test-fold-core.R, which
+      already compares a scheduled run with the same decisions taken by
+      hand on every pulse; no new test file and no test that reads
+      internals. (7) Keep the change only if the full-history Sharadar
+      durable run saves at least 5% of its paired median wall and more
+      than its A/A noise, with no slowdown beyond A/A noise in the
+      short-window run, the dense run or either sweep. A miss, tie,
+      contradictory record or any output or differential difference
+      reverts the change and returns to the maintainer; no retry and no
+      widened noise. (8) Peak working set stays report-only and is
+      reported per cell with the per-build collection diagnostic. A
+      registered paired-median rise beyond that cell's median absolute
+      A/A peak difference returns to the maintainer before the change is
+      kept; the probe's +163 MiB on the short-window run makes that
+      return likely, and this draft supplies no numerical memory
+      acceptance rule. No gc() call or other memory workaround is added.
+      (9) Stopping criterion: these two sites. Considered and not taken:
+      valuing a stretch of pulses in one step (a second path inside the
+      fold core, with bit-identical sums unproven); making P1 held-only
+      on every pulse and moving the decision view into P2 (it changes the
+      stage hand-off on deciding pulses and is larger than a bounded
+      pass); keeping the decision view between fact changes (a cache
+      before the work is removed).
+    sequencing: >-
+      Cuts 36 and 38 are integrated; the baseline is release/v0.2.3
+      cd056d51 (product b9a257e8). One workstream (67), one ticket
+      (LDG-3335). Order inside the ticket: register the protocol and
+      record the baseline A/A before product edits; implement with the
+      debug differential and the extended topic case; exact-output
+      comparison; paired timing; final verification. One independent
+      Type 1 close review follows. After close, WS14's next step returns
+      to the maintainer.
+    identity_and_release_impact: >-
+      None expected, and the ticket verifies it: snapshot content
+      identity, run configuration identity, store format and fingerprint
+      (128), the feature-engine version (no bound helper's code changes)
+      and stored run outputs and sweep result values are unchanged, so
+      precomputed feature objects stay valid. Release impact: one NEWS
+      line (scheduled point-in-time runs are faster; results unchanged)
+      and the affected point-in-time peer cells handed to WS3. No
+      contract, taught behavior, API or dependency change.
+    out_of_scope: >-
+      Skipping pulses or valuing several in one step; any change to a
+      deciding pulse or to an unscheduled run; the provider's coded view
+      and the decision view's own cost; the scheduled-skip row and the
+      generic mark-row writer; the accounting rows of cash postings; the
+      plan's set-up and disposition column writes; P2 to P5; feature and
+      history preparation; the durable sink; the peer suite. No compiled
+      code, no cache, no new provider operation, no new execution-mode
+      branch. Publish no speed claim from the probe.
+    workstreams: [67]
 review_gate:
   status: "retired"
   authority: "inst/design/rfc/rfc_governance_lifecycle_v0_2_2_synthesis.md Section 5, accepted 2026-10-14"
@@ -7462,6 +7632,13 @@ workstreams:
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "after LDG-3334's checks and either the retained-build reprofile or the recorded revert, before Cut 38 closes", reason: "Check half-open clipped writes, exact fallback and sticky terminal semantics, the existing feature-engine identity disposition, the three failure-sensitive witnesses, the paired Sharadar and dense gates and the seven shapes. Confirm the diagnostic grid remains a separate measurement after the reprofile."}
     close_review: "PASS at 297ddf65 (independent clean-context Claude CLI, Type 1): no findings. Clipped half-open writes, fallback precedence, overflow guard, resolved first terminal hit, three fault witnesses, census locations, D1 checker arithmetic and five cells' medians (recomputed from paired-slots.csv) agree with the record. No timing, suite, build or fault campaign was rerun."
+  - id: 67
+    name: "Held-only valuation on pulses that do not decide (macro WS14)"
+    cut: 39
+    status: "open"
+    depends_on_workstream: 66
+    requires_review_acceptance: true
+    review: {mode: "Type 1", point: "after LDG-3335's final verification, before the cut closes", reason: "Check that on a pulse that takes the held-only path every value P1 hands on is identical to the canonical view's wherever a consumer reads it (the equity row, cash postings, dispositions, stops, freeze entry and exit, the skip row and its valuation evidence, reconciliation, the context record and strategy-state alignment), and that the three selecting conditions are sufficient: name an input on which a consumer reads an entry of an instrument that is not held, if there is one. Check that the debug differential compares what it claims, runs on every such pulse and can fail; that the provider still has four operations and its axis order; that the plan's five column writes are value-identical and no other write changed; that nothing else changed under R/; that identity is untouched; and that the paired record supports the keep decision. Walk the seven shapes on the touched lines and inspect the dense cells, the sweeps and the peak working set."}
 tickets:
   - id: "LDG-3126"
     title: "Activate the v0.2.3 ticket authority"
@@ -14209,3 +14386,87 @@ tickets:
         walk, separate short Sharadar and dense attribution, NEWS and
         WS3 point-in-time peer-cell handoff recorded. The diagnostic
         grid remains a separate next measurement and was not changed.
+  - id: "LDG-3335"
+    title: "Resolve held instruments only on pulses that do not decide, and write the corporate-action plan's columns by index"
+    workstream: 67
+    status: "open"
+    priority: "P1"
+    effort: "M"
+    dependencies: ["LDG-3334"]
+    scope: >-
+      Product edits in four files and one test extension. (a)
+      R/availability-provider-prepared.R: decision_view() takes one more
+      argument; with it the view carries the decision axis as today and
+      the lifetime state, terminal label and winning fact of the held
+      instruments only. (b) R/fold-marks.R, ledgr_marks_pulse(): the
+      held-only form of decision (1), its three selecting conditions, the
+      NA entries, and in debug mode the differential of decision (3)
+      against the canonical view. (c) R/fold-loop.R, p1_value(): pass the
+      pulse's due flag, the pending refusal and the carried frozen set;
+      no new binding in the envelope's frame. (d)
+      R/corporate-action-settlement.R: the five per-pulse column writes
+      of decision (4) through one by-index helper. (e)
+      tests/testthat/test-fold-core.R: the scheduled-skip topic case
+      extended under decision (6). No other change under R/, src/ or
+      tests/.
+    acceptance:
+      - >-
+        Stored outputs are exact. For the installed baseline cd056d51 and
+        the candidate, on the full-history and short-window Sharadar
+        momentum runs, the dense run and both sweeps: identical
+        ledger_events rows in stored order, fills, equity, completion,
+        reconciliation and diagnostic records, configuration hash and run
+        identities, with the comparison method of Cut 34 (two baseline
+        runs name the wall-clock columns; every other column must match;
+        a clock column that the two baseline runs happen to share is
+        named as such). tools/debug-comparison.R is exact.
+        ledgr_feature_engine_version() is equal on both builds, and
+        census.R's replacement proof passes with no helper added, removed
+        or rebound (source locations may be refreshed).
+      - >-
+        The differential of decision (3) exists, runs in debug mode on
+        every pulse that takes the held-only path and aborts with
+        ledgr_internal_error on a difference. The whole suite passes with
+        debug on. The full-history and short-window Sharadar runs and the
+        short-window sweep each complete once with debug on. Three
+        scratch faults, one-off and not committed, are each detected by
+        the differential or the extended topic case: the held-only
+        valuation returning another instrument's mark for a held
+        nonmember; the pending-refusal condition removed; one plan column
+        write dropping its last index.
+      - >-
+        The scheduled-skip topic case compares a scheduled run with the
+        same decisions taken by hand on every pulse (ledger, equity, stop
+        reason and pulse, valuation and disposition rows) on sessions the
+        schedule skips that hold: a holding that freezes and later leaves
+        the frozen set; a held instrument disposed at a labelled
+        terminal; a held nonmember; a valuation-horizon stop; a
+        corporate-action refusal for an instrument entitled but sold
+        before the effect. It uses the public surface and the existing
+        helpers. The two-hour stop applies: a behavior not witnessed by
+        then is named in the evidence and returns to the maintainer; it
+        is not dropped silently.
+      - >-
+        Before product edits, register one Cut 39 protocol under
+        dev/bench/timing/protocols/ on the shared runner and checker with
+        Cut 36's five cells and warm lifecycle, twelve alternating
+        fresh-process pairs each, same-build A/A on the baseline first.
+        Freeze the paired statistics in one script committed under the
+        cut's dev/bench folder before the first slot. Keep the change
+        only under decision (7); record peak working set per cell under
+        decision (8), with one diagnostic run per build that reports R's
+        vector heap after each collection and the process peak by stage.
+        No invalid, dropped, late or retried pair is treated as green,
+        and a miss is recorded and returned.
+      - >-
+        On the kept candidate: the ordinary full suite and the suite with
+        debug on, package check, blocking formatting lint, and a walk of
+        the seven shapes over the touched lines. One profile per build of
+        the full-history run beside the baseline's. Record the canonical
+        path, the differential and the exit of decision (3) where the
+        held-only form is defined. One NEWS line. Hand the affected
+        point-in-time peer cells to WS3 and return the remaining WS14
+        options to the maintainer. On a revert: record the miss, restore
+        the baseline product and tests, and add no NEWS line or WS3
+        handoff.
+    evidence: []
