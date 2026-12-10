@@ -4,8 +4,9 @@
 timing. Baseline `4a4655cc` (Cut 37 close), candidate `f147b19b`. The
 protocol is
 [cut36-feature-inputs-1](../../timing/protocols/cut36-feature-inputs-1/protocol.md),
-registered at `8e3cd992` before the product edit. Result: the keep rule
-passed and the change is kept.
+registered at `8e3cd992` before the product edit. Result: the numerical timing keep rule
+passed. Retention awaits the maintainer's disposition of the registered
+peak working set increases.
 
 ## What changed
 
@@ -204,9 +205,10 @@ Sharadar cells. The rise is larger than the probe's on the short-window run
 medians are lower in this window: the same build's short-window median was
 1,585 and 1,570 in the two arms of the A/A window, 1,562 in the probe and
 1,516 here. The median of the per-pair differences is +197 on the
-short-window run and +103 on the sweep. This is read here as a rise that
-repeats the probe's, the case the maintainer accepted on 2026-12-09; the
-numbers are set out so that reading can be checked at the close.
+short-window run and +103 on the sweep. The registered
+increases exceed the probe's on the short-window run and sweep. Whether
+these repeat the accepted probe is returned to the maintainer; retention
+is pending that disposition.
 
 One stage-marked diagnostic run of the short-window workload per build
 (not a record):

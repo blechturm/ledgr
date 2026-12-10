@@ -3,8 +3,8 @@
 #   Rscript fault_install36.R <repo> <commit> <library dir> <state|carry|carry_source|carry_neutral>
 # state: the fact reader keeps the first-known segment at a cell where a
 #        later-known one should overwrite it.
-# carry: the last-barrier index ignores the terminal barrier, so a value
-#        carries across a terminal.
+# carry: the last-barrier index ignores the terminal mask. This changes
+#        direct-mask results; the tested real-caller outputs stay equal.
 # carry_source: the source index is built from every expected cell, observed
 #        or not, so a missing cell is its own source.
 # carry_neutral: the source index is built from every observed cell. Tried
