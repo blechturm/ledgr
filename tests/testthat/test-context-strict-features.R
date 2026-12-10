@@ -158,6 +158,76 @@ test_that("a terminal interval ends carry and bounded windows, which restart aft
   expect_identical(cells$missing_reason[7:10], c("not_ready", "required_input_missing", "not_ready", ""))
 })
 
+# LDG-3334: a clipped write must not move overlaps or fill an uncovered cell.
+test_that("contiguous fact planes agree with irregular reads of the same observations", {
+  materialize <- ledgr:::ledgr_history_segments_materialize
+  # AAA starts unknown. At cutoff 2 the newer [3, 5) assertion wins,
+  # including its later row tied at the same two clocks.
+  segments <- list(
+    off = c(1L, 5L), count = c(4L, 1L),
+    observation_from = c(1L, 2L, 3L, 3L, 1L),
+    observation_to = c(7L, 7L, 5L, 5L, 7L),
+    knowledge_from = c(0, 0, 2, 2, 0),
+    state = c(1L, 2L, 3L, 4L, 1L),
+    state_levels = c("unknown", "active", "inactive", "corrected")
+  )
+  read <- function(columns, cutoff = 2, ids = 1:2, facts = segments) {
+    materialize(facts, cutoff, columns, ids)$state
+  }
+  expected <- rbind(c("active", "corrected", "corrected", "active", "active"),
+                    rep("unknown", 5L))
+  expect_identical(read(2:6), expected)
+  expect_identical(read(2:6, cutoff = 1)[1L, ], rep("active", 5L))
+  expect_identical(read(2:6), read(6:2)[, 5:1, drop = FALSE])
+  expect_identical(read(3L), read(c(3L, 3L))[, 1L, drop = FALSE])
+  expect_identical(read(c(2L, 5L, 3L, 4L, 6L)), expected[, c(1, 4, 2, 3, 5)])
+  expect_identical(read(c(2L, 2L, 4L, 5L, 6L)), expected[, c(1, 1, 3, 4, 5)])
+  expect_identical(read(integer()), matrix(character(), 2L, 0L))
+
+  err <- function(columns, facts = segments) {
+    tryCatch(read(columns, ids = 1L, facts = facts), error = identity)
+  }
+  error <- err(5:7)
+  fallback_error <- err(7:5)
+  expect_s3_class(error, "ledgr_history_segment_missing")
+  expect_identical(class(error), class(fallback_error))
+  expect_identical(conditionMessage(error), conditionMessage(fallback_error))
+  expect_identical(conditionMessage(error),
+                   "History segments do not cover the requested observation plane.")
+  uncovered <- segments
+  uncovered$observation_to[1:2] <- 5L
+  expect_s3_class(err(3:5, uncovered), "ledgr_history_segment_missing")
+  expect_s3_class(err(c(-2147483647L, -2147483646L), segments), "ledgr_history_segment_missing")
+})
+
+# LDG-3334: a raw fact start can precede the first resolved terminal hit.
+test_that("the first terminal barrier follows the resolved prefix after a correction", {
+  axis <- as.POSIXct("2021-01-04 21:00:00", tz = "UTC") + 86400 * 0:5
+  # Both facts start on day 2. At the early cutoff the delisting wins
+  # through day 4. The later correction clears days 2-3, not day 4.
+  life <- data.frame(instrument_id = c("AAA", "AAA"), fact_id = c("terminal", "correction"),
+    effective_from = axis[c(2L, 2L)], effective_to = axis[c(5L, 4L)],
+    knowledge_time = axis[c(1L, 3L)], assertion = c("known_inactive", "known_active"),
+    terminal_event = c("delisted", NA_character_))
+  terminal <- ledgr:::ledgr_history_terminal_segments(list(lifetime = life), c("AAA", "BBB"), axis, NULL)
+  substrate <- structure(list(substrate_version = ledgr:::ledgr_history_substrate_version,
+    axis = axis, instrument_ids = c("AAA", "BBB"), segments = list(lifetime_terminal = terminal)),
+    class = c("ledgr_history_substrate", "list"))
+  planes <- ledgr:::ledgr_history_substrate_terminal_planes
+  early <- planes(substrate, axis[[2L]], instrument_idx = 1L)
+  expect_identical(as.logical(early$asserted), c(FALSE, TRUE, TRUE, TRUE, FALSE, FALSE))
+  expect_identical(as.logical(early$sticky), c(FALSE, TRUE, TRUE, TRUE, TRUE, TRUE))
+  later <- planes(substrate, axis[[6L]], instrument_idx = 1L)
+  expect_identical(as.logical(later$asserted), c(FALSE, FALSE, FALSE, TRUE, FALSE, FALSE))
+  expect_identical(as.logical(later$sticky), c(FALSE, FALSE, FALSE, TRUE, TRUE, TRUE))
+  late_window <- planes(substrate, axis[[6L]], 5:6, 1L)
+  expect_identical(as.logical(late_window$asserted), c(FALSE, FALSE))
+  expect_identical(as.logical(late_window$sticky), c(TRUE, TRUE))
+  multi <- planes(substrate, axis[[6L]], instrument_idx = 1:2)
+  expect_identical(multi$sticky[1L, , drop = FALSE], later$sticky)
+  expect_identical(as.logical(multi$sticky[2L, ]), rep(FALSE, 6L))
+})
+
 test_that("only canonical built-ins certify as built-in, and a definition claiming that identity computes with the package's functions", {
   certify <- function(x) ledgr:::ledgr_feature_certify(x)$certification
   expect_identical(certify(ledgr::ledgr_ind_sma(3)), "builtin")

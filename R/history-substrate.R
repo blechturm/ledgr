@@ -1178,6 +1178,12 @@ ledgr_history_segments_materialize <- function(segments,
   n_inst <- length(instrument_idx)
   n_obs <- length(observation_idx)
   state <- matrix(NA_integer_, nrow = n_inst, ncol = n_obs)
+  direct <- n_inst > 0L && n_obs > 0L && !anyNA(observation_idx) &&
+    is.vector(segments$observation_from, "integer") &&
+    is.vector(segments$observation_to, "integer") &&
+    identical(observation_idx, seq.int(observation_idx[[1L]], length.out = n_obs))
+  # Widen before subtracting so even extreme request indices cannot overflow.
+  if (direct) origin <- as.double(observation_idx[[1L]])
   for (j in seq_along(instrument_idx)) {
     i <- instrument_idx[[j]]
     rows <- seq.int(segments$off[[i]], length.out = segments$count[[i]])
@@ -1188,6 +1194,16 @@ ledgr_history_segments_materialize <- function(segments,
       method = "radix"
     )]
     for (row in rows) {
+      if (direct) {
+        from <- segments$observation_from[[row]]
+        to <- segments$observation_to[[row]]
+        if (!is.na(from) && !is.na(to)) {
+          lo <- max(1L, from - origin + 1)
+          hi <- min(n_obs, to - origin)
+          if (lo <= hi) state[j, seq.int(lo, hi)] <- segments$state[[row]]
+          next
+        }
+      }
       hit <- observation_idx >= segments$observation_from[[row]] &
         observation_idx < segments$observation_to[[row]]
       if (!any(hit)) next
@@ -1273,11 +1289,16 @@ ledgr_history_substrate_terminal_planes <- function(
     ncol = ncol(terminal$state)
   )
   first <- rep.int(length(prefix_idx) + 1L, length(instrument_idx))
-  hit <- which(asserted, arr.ind = TRUE)
-  if (nrow(hit) > 0L) {
-    hit <- hit[order(hit[, 1L], hit[, 2L]), , drop = FALSE]
-    hit <- hit[!duplicated(hit[, 1L]), , drop = FALSE]
-    first[hit[, 1L]] <- hit[, 2L]
+  if (nrow(asserted) == 1L) {
+    # Search the resolved prefix, not individual terminal fact starts.
+    first <- match(TRUE, asserted, nomatch = first)
+  } else {
+    hit <- which(asserted, arr.ind = TRUE)
+    if (nrow(hit) > 0L) {
+      hit <- hit[order(hit[, 1L], hit[, 2L]), , drop = FALSE]
+      hit <- hit[!duplicated(hit[, 1L]), , drop = FALSE]
+      first[hit[, 1L]] <- hit[, 2L]
+    }
   }
   list(
     asserted = asserted[, observation_idx, drop = FALSE],
