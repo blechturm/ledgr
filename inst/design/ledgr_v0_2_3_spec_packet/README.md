@@ -1,15 +1,15 @@
 # ledgr v0.2.3 Spec Packet
 
 Role: living; current packet front door.
-Status: working. Cuts 33 to 37 are closed: the first WS14 pass implemented
+Status: working. Cuts 33 to 38 are closed: the first WS14 pass implemented
 snapshot hash rule 5 and the shared checked snapshot-header read, the
 second appends a durable run's ledger events once per row batch, the
 third removes five pieces of repeated per-pulse work from P1 valuation,
 and the fourth (Cut 36) removes unread and repeated work from feature
 input preparation. Cut 37 repaired the feature-path oracle
-(`dev/feature_parity`) on the current build. Cut 38 is accepted: one WS14
-ticket for bounded fact-plane writes, with paired Sharadar and dense
-run/sweep gates. The
+(`dev/feature_parity`) on the current build. Cut 38 retained bounded
+fact-plane writes after the paired Sharadar and dense run/sweep gates.
+Diagnostic-grid measurement is next, without a product change. The
 [macro plan](macro_plan.md#ws14-performance-convergence-checkpoint)
 holds the remaining release choices.
 Authority: routing only. The roadmap owns scope, the macro plan owns uncut

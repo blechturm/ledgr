@@ -1830,7 +1830,7 @@ maintainer kept the change with, the profile beside the baseline's and the
 remaining options. Whether another bounded pass follows is the
 maintainer's choice.
 
-**Fifth bounded pass (Cut 38, accepted 2026-12-10).** LDG-3334 in
+**Fifth bounded pass (Cut 38, closed 2026-12-10).** LDG-3334 in
 [Cut 38](tickets.yml) takes contiguous fact-interval writes and the
 single-instrument terminal first-hit shortcut together, after Cut 36.
 Write each clipped half-open observation

@@ -6775,7 +6775,25 @@ cuts:
   - id: 38
     name: "WS14 fifth pass: write fact intervals directly"
     cut: "2026-12-10"
-    status: "accepted"
+    status: "closed"
+    closeout: >-
+      The maintainer accepted Cut 38 and directed the local release merge
+      and the separate diagnostic-grid measurement. Keep LDG-3334:
+      short-window Sharadar run 3.25% and 214.9 MiB lower at the paired
+      median; full-history run 2.26% and 141.8 MiB lower; Sharadar sweep
+      and both dense clocks within noise, with all five gates passing.
+      Exact outputs and refusals hold; only the feature-engine version
+      changes. WS3 receives the affected point-in-time peer cells.
+      Diagnostic publication is measured next, with no product change.
+      Three independent Type 1 verdicts over one completed ticket
+      (3.000, measured, not gated); no dropped tickets. The cut review
+      changed the draft (F1-F7); the focused cut re-review changed the
+      canonical-fallback witness wording (N1); the workstream close
+      review passed with no findings or change in outcome. Maintainer
+      decisions: lower the cut-only short-window keep threshold to 2.5%
+      before registration; keep the reviewed cut unchanged after the
+      collapse spike and authorize implementation; accept the completed
+      cut and direct its local release merge. No push authorized.
     accepted: >-
       2026-12-10: the maintainer kept the reviewed cut unchanged after
       the collapse spike and instructed implementation with independent
@@ -6840,7 +6858,7 @@ cuts:
       widening compatibility, compiled code, the diagnostic publication
       grid itself, and other optimizations.
     workstreams: [66]
-    cut_review: "Round 1: CHANGES_REQUIRED in [cut_review_38.md](cut_review_38.md) (independent clean-context Claude CLI, Type 1 with input check). F1-F7 draft patches applied: disclose the projection under the old bar, bind the revert and peak rule, register the canonical-path differential and fault witnesses, name baseline and identity, and keep diagnostic measurement outside the cut. The maintainer binds a 2.5% Cut 38 threshold in D1 before preregistration. Round 2: PASS_AFTER_PATCHES in [cut_review_38_round2.md](cut_review_38_round2.md) (independent clean-context Claude CLI, focused Type 1); confirmed F1-F7 and D1, and its sole patch N1 specifies how the differential reaches the inline canonical fallback. Applied as written; awaiting cut acceptance."
+    cut_review: "Round 1: CHANGES_REQUIRED in [cut_review_38.md](cut_review_38.md) (independent clean-context Claude CLI, Type 1 with input check). F1-F7 draft patches applied: disclose the projection under the old bar, bind the revert and peak rule, register the canonical-path differential and fault witnesses, name baseline and identity, and keep diagnostic measurement outside the cut. The maintainer binds a 2.5% Cut 38 threshold in D1 before preregistration. Round 2: PASS_AFTER_PATCHES in [cut_review_38_round2.md](cut_review_38_round2.md) (independent clean-context Claude CLI, focused Type 1); confirmed F1-F7 and D1, and its sole patch N1 specifies how the differential reaches the inline canonical fallback. Applied as written before cut acceptance."
 review_gate:
   status: "retired"
   authority: "inst/design/rfc/rfc_governance_lifecycle_v0_2_2_synthesis.md Section 5, accepted 2026-10-14"
@@ -7438,11 +7456,12 @@ workstreams:
   - id: 66
     name: "Bound feature fact-plane work to affected ranges (macro WS14)"
     cut: 38
-    status: "open"
+    status: "complete"
+    accepted: "2026-12-10: the maintainer accepted Cut 38 following the finding-free independent close review and directed closure and a local release/v0.2.3 merge; no push."
     depends_on_workstream: 64
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "after LDG-3334's checks and either the retained-build reprofile or the recorded revert, before Cut 38 closes", reason: "Check half-open clipped writes, exact fallback and sticky terminal semantics, the existing feature-engine identity disposition, the three failure-sensitive witnesses, the paired Sharadar and dense gates and the seven shapes. Confirm the diagnostic grid remains a separate measurement after the reprofile."}
-    close_review: "PASS at 297ddf65 (independent clean-context Claude CLI, Type 1): no findings. Clipped half-open writes, fallback precedence, overflow guard, resolved first terminal hit, three fault witnesses, census locations, D1 checker arithmetic and five cells' medians (recomputed from paired-slots.csv) agree with the record. No timing, suite, build or fault campaign was rerun. Awaiting maintainer acceptance."
+    close_review: "PASS at 297ddf65 (independent clean-context Claude CLI, Type 1): no findings. Clipped half-open writes, fallback precedence, overflow guard, resolved first terminal hit, three fault witnesses, census locations, D1 checker arithmetic and five cells' medians (recomputed from paired-slots.csv) agree with the record. No timing, suite, build or fault campaign was rerun."
 tickets:
   - id: "LDG-3126"
     title: "Activate the v0.2.3 ticket authority"
@@ -14052,7 +14071,7 @@ tickets:
   - id: "LDG-3334"
     title: "Write clipped fact intervals and use the first resolved terminal hit"
     workstream: 66
-    status: "open"
+    status: "complete"
     priority: "P1"
     effort: "S"
     dependencies: ["LDG-3332", "LDG-3333"]
