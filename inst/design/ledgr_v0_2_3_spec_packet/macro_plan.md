@@ -1892,6 +1892,25 @@ materializing and writing the real rows. Aggregate record and runner:
 ledgr-research `.scratch/sd2-ledgr-spikes/grid-publication-3ff5b7fb/summary.csv`
 and `run-diagnostic-grid.ps1` in its parent directory.
 
+**Next measurement after Cut 39: the per-pulse loop on dense shapes
+(maintainer, 2026-12-11; not ticketed).** The dense many-pulse shapes are
+there to make intraday use plausible and to check that the engine itself
+is efficient; they are not only peer-benchmark cells. On the build Cut 39
+leaves, take one profile per shape of the 10 x 7,200 and 20 x 23,400
+crossover runs and of the registered dense cells. Attribute the pulse loop
+to the order planner, the declared-state update, the context build and
+call wrapper, the stage hand-offs, the lot kernel and the strategy call,
+and report the loop alone per pulse beside the fold. Read it beside the
+November attribution in `dev/spikes/r_floor/stage2b/README.md` (lean loop
+286 and 611 us per pulse; the hashed frame of Cut 20 took 40 to 56 off).
+That record's reference figures, 108 and 345 us, are descriptive and not
+an attainable floor: its reference omits some guarantees (cut review 18).
+Nothing has measured the loop alone since the switch. Measurement only,
+with no product change. A named item with a material, reproducible cost
+returns to the maintainer as a candidate for one more bounded pass; a cost
+spread across the stage hand-offs is routed to the sweep-architecture RFC,
+which reshapes the same code.
+
 **DuckDB follow-ups for the reprofile (2026-12-07; not ticketed).** Keep
 the first pass above unchanged. Use separate Sharadar and dense records;
 do not infer a warm or dense improvement from the full-window Sharadar probe.
