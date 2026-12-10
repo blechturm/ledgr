@@ -6862,7 +6862,17 @@ cuts:
   - id: 39
     name: "WS14 sixth pass: held-only valuation on pulses that do not decide"
     cut: "2026-12-10"
-    status: "proposed"
+    status: "accepted"
+    accepted: >-
+      2026-12-10 by the maintainer ("accepted") after the cut review's
+      NEEDS_TYPE_2, the maintainer's direction of a separate held
+      valuation record, the accepted held-valuation amendment and round
+      2's PASS_AFTER_PATCHES: implement the amendment's record and the
+      corporate-action plan's column writes, with the 5% keep bar on the
+      full-history Sharadar run and the unchanged memory rule.
+      Implementation starts with LDG-3335's protocol and baseline record
+      before any product edit. No push or merge into release/v0.2.3
+      without a separate instruction.
     opening: >-
       Drafted by Claude at release/v0.2.3 cd056d51 on 2026-12-10 at the
       maintainer's direction ("okay, then lets do another pass in WS14")

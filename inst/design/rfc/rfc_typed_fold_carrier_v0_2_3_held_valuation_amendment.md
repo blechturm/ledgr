@@ -6,7 +6,7 @@ mechanism choices of Section 2.7, after the
 (`CHANGES_REQUIRED`, five findings, all applied with the review's text) and the
 [focused confirmation](rfc_typed_fold_carrier_v0_2_3_held_valuation_amendment_confirmation.md)
 (`PASS_AFTER_PATCHES`, one patch applied). Pending implementation: owned by
-proposed Cut 39 / LDG-3335. Shipped contract text is installed only with a
+Cut 39 / LDG-3335 (accepted 2026-12-10). Shipped contract text is installed only with a
 kept implementation; until then `../contracts.md` is unchanged.
 **Author:** Claude, for maintainer adjudication. **Date:** 2026-12-10.
 **Amends:** Sections 3.2 and 4 of the
