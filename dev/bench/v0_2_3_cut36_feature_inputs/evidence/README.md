@@ -5,8 +5,9 @@ timing. Baseline `4a4655cc` (Cut 37 close), candidate `f147b19b`. The
 protocol is
 [cut36-feature-inputs-1](../../timing/protocols/cut36-feature-inputs-1/protocol.md),
 registered at `8e3cd992` before the product edit. Result: the numerical timing keep rule
-passed. Retention awaits the maintainer's disposition of the registered
-peak working set increases.
+passed and the change is kept. The registered peak working set increases
+exceed the probe's on two cells; the maintainer kept the change with them
+on 2026-12-10.
 
 ## What changed
 
@@ -206,9 +207,11 @@ medians are lower in this window: the same build's short-window median was
 1,585 and 1,570 in the two arms of the A/A window, 1,562 in the probe and
 1,516 here. The median of the per-pair differences is +197 on the
 short-window run and +103 on the sweep. The registered
-increases exceed the probe's on the short-window run and sweep. Whether
-these repeat the accepted probe is returned to the maintainer; retention
-is pending that disposition.
+increases exceed the probe's on the short-window run and sweep, so they
+are outside the 2026-12-09 acceptance of a rise repeating the probe and
+were returned to the maintainer. Maintainer disposition 2026-12-10
+("keep it, go ahead with the close"): the change is kept with the
+registered increases. No numerical memory rule follows from this.
 
 One stage-marked diagnostic run of the short-window workload per build
 (not a record):
@@ -225,6 +228,27 @@ The higher peak is reached inside the fold with the same R heap high-water
 and five fewer collections. That fits later collection after less
 allocation, not more live memory. It is not proven, and its cause is not
 established. No `gc()` call or other memory workaround is added.
+
+Before the disposition the maintainer also saw two further scratch
+variants of the same diagnostic (not a record, not in the repository; the
+product code is the same in every row):
+
+| Diagnostic script | Baseline peak | Candidate peak |
+| --- | --- | --- |
+| As above | 1,559 MiB | 1,779 MiB |
+| One `gc()` on entering the fold | 1,665 MiB | 1,729 MiB |
+| One finalizer registered before the run, stage marks on stderr; two runs | 1,620 and 1,632 MiB | 1,621 and 1,627 MiB |
+
+In the four runs of the last row R's vector heap after a collection never
+exceeded 592 MiB on the baseline and 604 MiB on the candidate, and the
+collection trigger never exceeded 823 MiB on either. The two runs of one
+build printed the same collection sequence and still differed in process
+peak by 12 and 6 MiB. Across the three scripts the baseline's peak spans
+1,559 to 1,665 MiB and the candidate's 1,621 to 1,779 MiB on unchanged
+product code, and the two builds do not differ under the third script.
+That fits the timing of collections against memory outside R's heap. The
+memory outside R's heap was not measured, and the cause is still not
+established.
 
 ## The short-window profile beside the probe's
 

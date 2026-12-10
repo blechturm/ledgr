@@ -7313,7 +7313,7 @@ workstreams:
     depends_on_workstream: 65
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "after LDG-3332's final verification, before the cut closes", reason: "Check that no caller reads the removed planes, that the segment-missing refusal and every value of the carry calculation are unchanged on every input their callers can pass (feature inputs, the history-read masks, the treated-field read, the carry evidence), that nothing beyond the two sites changed under R/, that the harness's pin checker passes and can fail on both sites, and that the paired record supports the keep decision. Walk the seven shapes on the touched lines and inspect the dense cells and the peak working set."}
-    close_review: "Round 1: CHANGES_REQUIRED at 01bbed6e, product f147b19b (independent clean-context Codex, Type 1; [close_review_64.md](close_review_64.md)). No product defect. F1 (high): the registered peak working set rose by 114.6, 253.9 and 109.4 MiB (differences of medians, full-history run, short-window run, sweep) against the probe's about 121, 218 and 86; the last two are larger, decision (7) gives no tolerance, and the evidence had read them as repeating the probe and kept the change. Returned to the maintainer for an explicit keep or revert disposition before retention or closure; the review's three interim text patches applied as written. F2 (low): the scratch last-barrier mutation's comment promised a carry across a terminal that it does not produce through a real caller; replaced with the review's exact text. The review traced every caller of both sites, ran the equivalence check on both builds and on two mutations, reran the pin checks, the candidate identity record and the census proof, compared all 15 digest files, recomputed the paired statistics from the raw records and all 240 peak sidecars, and rebucketed the three profiles. It built a real-caller case the equivalence check does not hold (a relisting after a delisting, with a missing session after the relisted price): baseline and candidate both block the carry and agree, so the terminal barrier is not redundant after a relisting, and the candidate does not regress it. It ran no timing job, profile, whole suite or package check."
+    close_review: "Round 1: CHANGES_REQUIRED at 01bbed6e, product f147b19b (independent clean-context Codex, Type 1; [close_review_64.md](close_review_64.md)). No product defect. F1 (high): the registered peak working set rose by 114.6, 253.9 and 109.4 MiB (differences of medians, full-history run, short-window run, sweep) against the probe's about 121, 218 and 86; the last two are larger, decision (7) gives no tolerance, and the evidence had read them as repeating the probe and kept the change. Returned to the maintainer for an explicit keep or revert disposition before retention or closure; the review's three interim text patches applied as written. F2 (low): the scratch last-barrier mutation's comment promised a carry across a terminal that it does not produce through a real caller; replaced with the review's exact text. The review traced every caller of both sites, ran the equivalence check on both builds and on two mutations, reran the pin checks, the candidate identity record and the census proof, compared all 15 digest files, recomputed the paired statistics from the raw records and all 240 peak sidecars, and rebucketed the three profiles. It built a real-caller case the equivalence check does not hold (a relisting after a delisting, with a missing session after the relisted price): baseline and candidate both block the carry and agree, so the terminal barrier is not redundant after a relisting, and the candidate does not regress it. It ran no timing job, profile, whole suite or package check. Maintainer disposition 2026-12-10 ('keep it, go ahead with the close') on F1: the change is kept with the registered increases; no numerical memory rule follows. Recorded in the evidence and in LDG-3332, with the two further scratch diagnostic variants the maintainer saw before deciding."
   - id: 65
     name: "Repair the feature-path oracle on the current build"
     cut: 37
@@ -13762,12 +13762,19 @@ tickets:
         medians rose 1,856 to 1,970, 1,516 to 1,770 and 1,260 to 1,370 MiB
         on the full-history run, the short-window run and the sweep (+115,
         +254, +110; the probe showed about +120, +220, +85 with candidate
-        medians within 10 MiB of these). Returned to the maintainer for explicit
-        disposition of the registered increases before retention or
-        closure; the 2026-12-09 acceptance of a rise repeating the probe
-        does not resolve these larger differences. Stage-marked diagnostic per build: R heap high-water
+        medians within 10 MiB of these). The last two exceed the probe's, so
+        they were outside the 2026-12-09 acceptance of a rise repeating the
+        probe and were returned to the maintainer. Maintainer disposition
+        2026-12-10 ("keep it, go ahead with the close"): the change is kept
+        with the registered increases; no numerical memory rule follows.
+        Stage-marked diagnostic per build: R heap high-water
         950 MiB on both, working set entering the fold 1,154 and 1,145 MiB,
-        62 and 57 collections; the cause of the higher peak is not
+        62 and 57 collections. Two further scratch variants of that
+        diagnostic, seen by the maintainer before the disposition, moved
+        the peak to 1,665 and 1,729 MiB (one gc() on entering the fold) and
+        to 1,620 and 1,632 against 1,621 and 1,627 MiB (one finalizer
+        registered before the run, two runs per build), on unchanged
+        product code. The cause of the higher registered peak is not
         established.
       - >-
         [Final verification on f147b19b](../../../dev/bench/v0_2_3_cut36_feature_inputs/evidence/README.md#final-verification-on-f147b19b):
