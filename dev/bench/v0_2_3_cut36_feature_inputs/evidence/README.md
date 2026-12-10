@@ -239,15 +239,16 @@ product code is the same in every row):
 | One `gc()` on entering the fold | 1,665 MiB | 1,729 MiB |
 | One finalizer registered before the run, stage marks on stderr; two runs | 1,620 and 1,632 MiB | 1,621 and 1,627 MiB |
 
-In the four runs of the last row R's vector heap after a collection never
-exceeded 592 MiB on the baseline and 604 MiB on the candidate, and the
-collection trigger never exceeded 823 MiB on either. The two runs of one
-build printed the same collection sequence and still differed in process
-peak by 12 and 6 MiB. Across the three scripts the baseline's peak spans
-1,559 to 1,665 MiB and the candidate's 1,621 to 1,779 MiB on unchanged
-product code, and the two builds do not differ under the third script.
-That fits the timing of collections against memory outside R's heap. The
-memory outside R's heap was not measured, and the cause is still not
+In the four runs of the last row the largest reported vector heap usage
+after a collection was 591.7 MiB on the baseline and 603.8 MiB on the
+candidate. The largest collection-trigger estimates from gcinfo's rounded
+percentages were about 823 MiB on both builds; the triggers were not logged
+directly. Each build's two runs printed the same collection sequence and
+still differed in process peak by 12 MiB on the baseline and 6 MiB on the
+candidate. Across the three scripts the baseline's peak spans 1,559 to 1,665
+MiB and the candidate's 1,621 to 1,779 MiB on unchanged product code. Under
+the third script the observed ranges overlap: 1,620 to 1,632 MiB and 1,621
+to 1,627 MiB. Memory outside R's heap was not measured, and the cause is not
 established.
 
 ## The short-window profile beside the probe's
