@@ -1,0 +1,6 @@
+cell,workload,clock,args,pairs
+run_sharadar_long,cut36_feature_inputs,run,fixture=sharadar;window=long;cycle=run,12
+run_sharadar_short,cut36_feature_inputs,run,fixture=sharadar;window=short;cycle=run,12
+run_dense,cut36_feature_inputs,run,fixture=dense;window=all;cycle=run,12
+sweep_sharadar_short,cut36_feature_inputs,sweep,fixture=sharadar;window=short;cycle=sweep,12
+sweep_dense,cut36_feature_inputs,sweep,fixture=dense;window=all;cycle=sweep,12

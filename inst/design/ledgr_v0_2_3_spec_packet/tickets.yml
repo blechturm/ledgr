@@ -6772,6 +6772,75 @@ cuts:
       a recurring gate.
     workstreams: [65]
     cut_review: "Round 1: CHANGES_REQUIRED in [cut_review_37.md](cut_review_37.md) (independent clean-context Codex, Type 1); its four patches are applied as written. F1: the direct substrates hold no duplicate or off-axis bars, so neither the pin check nor the comparison with ledgr_hydrate() tests those branches of the conversion; a scratch check on literal expected planes is added. F2: Cut 36's 250 MiB line was a memory rule the maintainer did not give; removed. F3: recording a failed tool could satisfy acceptance; every standing check must now pass or the ticket stays open, and rebuild_coverage.R gets an assertion. F4: a library walk has no source locations; they come from a static scan. The review reproduced the 12 rows, the single cause, the census counts and the hash controls, and found the authorized treatment confined to the 12 observations. Round 2: PASS_AFTER_PATCHES (cut_review_37_round2.md in the review folder, not committed): all four remedies applied verbatim; one consistency patch to workstream 65's review reason (locations are refreshed, so surviving rows are not untouched), applied as written."
+  - id: 38
+    name: "WS14 fifth pass: write fact intervals directly"
+    cut: "2026-12-10"
+    status: "accepted"
+    accepted: >-
+      2026-12-10: the maintainer kept the reviewed cut unchanged after
+      the collapse spike and instructed implementation with independent
+      Claude code review. No release merge or push was requested.
+    opening: >-
+      Drafted from release/v0.2.3 c3e0d4af at the maintainer's direction.
+      One workstream and one ticket. Preregister the timing protocol and
+      complete baseline calibration before product edits.
+    authority: >-
+      macro_plan.md#ws14-performance-convergence-checkpoint (next bounded
+      candidate), the repaired Cut 37 feature-path oracle, and the unchanged
+      history-start, point-in-time fact, sticky-terminal and feature-engine
+      provenance rules in ../contracts.md. Follow the optimization manual
+      and the plain-suite policy.
+    measured_inputs: >-
+      Verified schema-128 Sharadar snapshot, 1,166 instruments by 7,213
+      sessions, installed f147b19b (R/ and src/ identical at c3e0d4af).
+      Each instrument has one feature calculation range and at most
+      three lifetime or terminal segments; no late-known lifetime or
+      explicit membership intervals. Six rotated fresh-process blocks
+      with unchanged control and 252-session returns on the prepared
+      substrate: direct writes save 195 ms (5.8%) and both changes 320 ms
+      (9.7%) in paired medians; A/A absolute paired median 58 ms. All
+      24 serialized output digests match. The combined phase peak fell
+      41 MiB in paired medians, within 47.5 MiB A/A noise; no process-peak
+      or end-to-end win is established. These percentages are of feature
+      preparation (3.35 s), not a run. Against the unchanged control arm
+      the savings are 186 and 271 ms; that control itself was 46 ms faster
+      than base (5/6 pairs) and 42 MiB lower in phase peak. At Cut 36's
+      9.10 s short Sharadar run median, 271-320 ms projects to 3.0-3.5%,
+      below the inherited 5% bar (about 455 ms), absent additional
+      savings outside the measured feature preparation. Aggregate source:
+      ledgr-research .scratch/sd2-ledgr-spikes/, interval-follow-up.md,
+      sharadar-interval-census.csv and sharadar-interval-pairs/{records,summary}.csv.
+    decisions: >-
+      D1 (maintainer, 2026-12-10, "agreed, lets lower the gate for this
+      one"): before preregistration, set Cut 38's short-window Sharadar
+      run keep threshold to 2.5% paired median wall-time saving, in
+      addition to beating its same-build A/A noise. The prior 5% rule
+      stays historical for Cut 36; this decision changes neither other
+      cells' no-regression rules nor parity, memory, or miss/revert
+      handling. No timing pass, cut acceptance or implementation is
+      implied. The diagnostic grid still follows the reprofile.
+    sequencing: >-
+      WS66 follows completed WS64 (and inherits its repaired WS65 oracle).
+      LDG-3334 preregisters and completes the baseline window before
+      product edits; the installed candidate, correctness gates and
+      reprofile follow. Measure the diagnostic publication grid next,
+      after the reprofile of the retained build and this cut's disposition.
+      It is measurement-only and outside this cut; a change needs its
+      own cut and evidence.
+    identity_and_release_impact: >-
+      Both edited helpers already bind by their code, so the existing
+      feature-engine version changes. No change to snapshot, config,
+      run, store-format, public API or contract; the saved candidate
+      sweep's engine marker changes while old records remain readable.
+      Old precomputed inputs refuse as ledgr_precomputed_engine_mismatch. On a
+      retained change add a NEWS line and hand affected peer cells to WS3.
+    out_of_scope: >-
+      Changing history-start or verification semantics, replacing the
+      fact compiler or provider, changing feature admission or carry,
+      widening compatibility, compiled code, the diagnostic publication
+      grid itself, and other optimizations.
+    workstreams: [66]
+    cut_review: "Round 1: CHANGES_REQUIRED in [cut_review_38.md](cut_review_38.md) (independent clean-context Claude CLI, Type 1 with input check). F1-F7 draft patches applied: disclose the projection under the old bar, bind the revert and peak rule, register the canonical-path differential and fault witnesses, name baseline and identity, and keep diagnostic measurement outside the cut. The maintainer binds a 2.5% Cut 38 threshold in D1 before preregistration. Round 2: PASS_AFTER_PATCHES in [cut_review_38_round2.md](cut_review_38_round2.md) (independent clean-context Claude CLI, focused Type 1); confirmed F1-F7 and D1, and its sole patch N1 specifies how the differential reaches the inline canonical fallback. Applied as written; awaiting cut acceptance."
 review_gate:
   status: "retired"
   authority: "inst/design/rfc/rfc_governance_lifecycle_v0_2_2_synthesis.md Section 5, accepted 2026-10-14"
@@ -7366,6 +7435,13 @@ workstreams:
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "after LDG-3333's evidence, before the cut closes", reason: "Check that nothing outside dev/feature_parity changed, that the corpus conversion equals ledgr_hydrate() where both can run, that the snapshot-hash treatment is the only pin comparison that changed and that it can fail, that the pin's new record differs from the retained one in the 12 named rows only, that census.csv equals the walk in helpers and engine bindings, with surviving category and binding text unchanged, first_root taken from the library walk, location verified against a static scan of this tree's R sources, and each new exclusion true on reading, and that no expected file but census.csv changed."}
     close_review: "PASS_AFTER_PATCHES at c6900da2 (independent clean-context Codex, Type 1; [close_review_65.md](close_review_65.md)). One low finding, text only: the removed census root was attributed to Cut 33 with two call sites; 07f8e18d is Cut 31 (WS57) and replaced three. Corrected in the README and the cut's measured inputs with the review's exact text. No harness patch. The review ran a fresh baseline runner arm (byte-identical to the evidence run), reran the pin checks, the conversion check with both faults, the census walk and proof, and independently reproduced the 12 differing pin rows, the census arithmetic (309 - 15 + 29 = 323; 294 surviving rows byte-equal in category and binding; 87 locations, all 323 matching its own static scan), and read all 25 new exclusions. It ran no fresh pin arm, fault campaign, suite or build."
+  - id: 66
+    name: "Bound feature fact-plane work to affected ranges (macro WS14)"
+    cut: 38
+    status: "open"
+    depends_on_workstream: 64
+    requires_review_acceptance: true
+    review: {mode: "Type 1", point: "after LDG-3334's checks and either the retained-build reprofile or the recorded revert, before Cut 38 closes", reason: "Check half-open clipped writes, exact fallback and sticky terminal semantics, the existing feature-engine identity disposition, the three failure-sensitive witnesses, the paired Sharadar and dense gates and the seven shapes. Confirm the diagnostic grid remains a separate measurement after the reprofile."}
 tickets:
   - id: "LDG-3126"
     title: "Activate the v0.2.3 ticket authority"
@@ -13972,3 +14048,112 @@ tickets:
         nine linters run directly on the three changed files give the
         same findings before and after. About 25 minutes of repair work
         after acceptance; the two-hour stop was not reached.
+  - id: "LDG-3334"
+    title: "Write clipped fact intervals and use the first resolved terminal hit"
+    workstream: 66
+    status: "open"
+    priority: "P1"
+    effort: "S"
+    dependencies: ["LDG-3332", "LDG-3333"]
+    scope: >-
+      In R/history-substrate.R only, change
+      ledgr_history_segments_materialize() to clip half-open observation
+      intervals and write their ranges on a proved contiguous integer
+      observation axis. After existing coercion, a nonempty axis must
+      have no NA and be identical to seq.int(first, length.out = n);
+      any start value is allowed. Keep the exact canonical comparison
+      path for irregular, reordered, repeated or otherwise unproved
+      inputs. The empty plane may use either path with exact behavior.
+      Keep the knowledge filter, stable overwrite order and output/refusal.
+      In ledgr_history_substrate_terminal_planes() use the first hit in
+      the resolved single-instrument mask, not a raw terminal fact;
+      preserve the full prefix, asserted and sticky masks, and multi-row
+      behavior. Keep the changes inline in the two bound helpers.
+      A new helper requiring a binding returns to the maintainer.
+      Do not change caller objects, defaults, feature or snapshot
+      windows, the bound helper list, or format versions.
+    acceptance:
+      - >-
+        The repaired dev/feature_parity pin check passes separately
+        on both installed builds and exact baseline/candidate
+        observations agree. A focused reproducible check compares
+        exact state, asserted/sticky masks and downstream evidence
+        including half-open endpoints, clipping, zero observations,
+        irregular/repeated/reordered requests, multiple instruments,
+        knowledge-time ties and late overwrites, a relisting after a
+        terminal interval, and exact class/message on an uncovered
+        cell. The comparison path is canonical. A registered
+        differential in the ordinary suite compares exact state, missing values and error
+        class/message, including start other than 1, n = 1 and
+        beyond-axis indices. It reaches the inline canonical path on
+        the same observations through a non-contiguous request (the
+        reversed request, or the request with one observation repeated,
+        as for n = 1), then restores the order or drops the repeat;
+        no new argument, option or helper selects a path. Record a
+        fast-path row next to M-7 in
+        the history representation map. Reconsider merging/removing
+        the comparison path only after a caller census proves the
+        contiguous precondition and the maintainer accepts narrowing.
+        Each scratch fault must fail: (i) inclusive end, on a
+        late-known interval ending inside an earlier-known one and
+        on a segment followed by an uncovered cell; (ii) taking the
+        first hit from raw terminal starts in a case where they differ
+        from the resolved mask; (iii) proving contiguity with endpoints
+        or length alone, on duplicate and reordered requests with
+        the same endpoints and length as a contiguous range.
+        No pin update or substitute baseline equality.
+      - >-
+        Run the existing feature identity and census proof on the
+        candidate, including the installed baseline store/precompute
+        control with identity_check.R --mode=changed-engine. The bound
+        helper list is unchanged; verify any moved source locations
+        in its census. Record both engine versions, the old precompute
+        mismatch before any strategy call, old run and saved sweep
+        readability, and the new stored sweep marker. All other
+        identifiers and non-clock output fields agree: for durable runs
+        compare ordered stored events, fills, equity, diagnostics and
+        completion; for sweeps compare candidates, metrics and retained
+        outputs, as exposed by the matched workload. Name permitted
+        clock/engine-marker deltas, no broad normalization.
+      - >-
+        Before product edits register a protocol and frozen checker under
+        dev/bench/timing/ and the cut evidence folder, on the shared
+        installed-build runner. Use the Cut 36 verified-open warm
+        lifecycle and its five cells: Sharadar full-history run,
+        Sharadar short-window run and three-candidate serial sweep,
+        and dense fixed-basket run and three-candidate serial sweep.
+        The baseline is the installed release/v0.2.3 c3e0d4af build
+        (product f147b19b, feature-engine version 09e335e5).
+        Twelve same-build A/A pairs per cell first, then twelve
+        alternating fresh-process baseline/candidate pairs per cell on
+        the registered host;
+        exclude explicit cold verification from the wall clock in
+        every slot. Report each cell separately: paired wall deltas
+        and ratios, A/A noise, and peak working set and its spread.
+        Apply Cut 38 decision D1: the short-window Sharadar run must
+        save at least 2.5% at the paired median and more than its
+        median absolute paired A/A noise. No other cell may show a
+        median slowdown exceeding its own A/A noise.
+        No pooled ratio, feature-only substitute, invalid slot,
+        or automatic retry to pass. A miss, tie, contradictory
+        record, or any output or harness difference reverts the
+        candidate and returns to the maintainer. Keeping it after a
+        miss requires a new recorded decision, not an exception
+        under this rule. Peak working set is report-only per cell;
+        a paired-median increase larger than that cell's median
+        absolute A/A paired peak difference returns to the maintainer
+        before retention. No earlier memory acceptance carries over.
+      - >-
+        On the retained build record debug off/on parity, the ordinary
+        suite in both debug modes, package check, formatting lint
+        and the seven-shape walk. Reprofile Sharadar short and dense
+        separately on that build, attributing feature preparation and
+        diagnostic publication without claiming a grid saving. Record
+        the keep conclusion and NEWS/WS3 handoff if retained. On a
+        revert, record the miss and revert to the baseline: Cut 36's
+        suite, check and reprofile evidence for f147b19b stands for
+        the retained build, without reruns, NEWS or WS3 handoff. Name,
+        without performing, the next macro-plan diagnostic-grid
+        measurement; its counts and costs are not LDG-3334 evidence.
+        One independent Type 1 close review.
+    evidence: []

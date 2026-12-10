@@ -1830,6 +1830,50 @@ maintainer kept the change with, the profile beside the baseline's and the
 remaining options. Whether another bounded pass follows is the
 maintainer's choice.
 
+**Fifth bounded pass (Cut 38, accepted 2026-12-10).** LDG-3334 in
+[Cut 38](tickets.yml) takes contiguous fact-interval writes and the
+single-instrument terminal first-hit shortcut together, after Cut 36.
+Write each clipped half-open observation
+range directly instead of scanning the requested axis per visible segment;
+keep the comparison path for non-contiguous, reordered or repeated requests.
+Derive the sticky barrier from the first hit in the resolved terminal mask,
+not from raw fact starts. Preserve cutoff, winner order, terminal and relist
+semantics, exact feature values and evidence, and all refusals. Do not change
+the history start or verification rules. The cut must name the feature-engine
+version disposition explicitly.
+
+On the verified schema-128 Sharadar workload, all 1,166 instruments had a
+single feature calculation range and at most three segments per family.
+Six paired blocks on installed `f147b19b` saved 195 ms (5.8%) in feature
+preparation with direct writes and 320 ms (9.7%) with both changes; median
+absolute same-build noise was 58 ms. All 24 output digests agreed. The phase
+peak working-set difference was within same-build noise. Local aggregate
+records and runner: ledgr-research `.scratch/sd2-ledgr-spikes/`,
+`interval-follow-up.md` and `sharadar-interval-pairs/summary.csv`.
+
+The feature-only gain projects to 3.0-3.5% against Cut 36's 9.10 s short
+Sharadar run (271 ms against the unchanged control, 320 ms against base),
+below Cut 36's 5% bar. The maintainer sets the Cut 38-only bar at a 2.5%
+paired median saving on the short-window Sharadar run before registration.
+The saving must still beat same-build noise, and the other cells keep their
+no-regression gates. The projection is not an end-to-end pass.
+
+After cut acceptance, preregister LDG-3334's paired installed-build rule.
+Check exact outputs and refusals, attribute feature prep, and measure wall
+and peak working set for runs and sweeps on Sharadar and dense separately.
+A feature-only gain does not pass an end-to-end gate; return a miss to the
+maintainer instead of assuming an exception.
+
+**Next measurement after the Cut 38 reprofile: diagnostic publication.**
+On the retained build measure the implicit-hold rectangle at
+`R/fold-loop.R` (`loop_expand()`): compare scheduled wide/sparse durable
+runs with a dense control, and count tested cells, emitted holds and the
+time and peak working set attributable to constructing the grid. Check
+whether enumerating only eligible per-pulse ranges is worth a later cut.
+It must preserve pulse-major order, explicit/fill/rejection exclusions,
+diagnostic coverage and stored outputs. No implementation in Cut 38; if
+the attributed cost is within noise, record that and stop.
+
 **DuckDB follow-ups for the reprofile (2026-12-07; not ticketed).** Keep
 the first pass above unchanged. Use separate Sharadar and dense records;
 do not infer a warm or dense improvement from the full-window Sharadar probe.
