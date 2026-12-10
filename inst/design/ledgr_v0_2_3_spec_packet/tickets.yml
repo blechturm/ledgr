@@ -6871,10 +6871,11 @@ cuts:
       record or product edit starts before the maintainer accepts this cut.
     authority: >-
       macro_plan.md#ws14-performance-convergence-checkpoint: the optional
-      further bounded pass, and its Sharadar stage profile's P1 item "Build
-      the full named strategy view only when a decision is due. Use
+      further bounded pass, and its Sharadar stage profile's P1 item
+      "Build the full named strategy view only when a decision is due. Use
       prepared mark columns for valuation and scheduled-skip evidence."
-      ../contracts.md is unchanged. contract-execution-fold-core: on a
+      contract-execution-fold-carrier's decision packet is the open
+      question of decision (6). contract-execution-fold-core: on a
       scheduled skip P1 still observes and settles, P4 still binds the
       next corporate-action boundary, and P5 still reconciles and updates
       strategy state; only P2 context and callback work and P3 planning
@@ -6886,8 +6887,8 @@ cuts:
       contract-availability-context-and-state: the decision axis is
       resolved on every pulse and strategy state follows it as today.
       contract-availability-valuation is unchanged. The optimization
-      manual's fast-path rule (canonical path, differential, exit) and
-      its shape 7 apply, with the plain-suite policy.
+      manual's fast-path rule (canonical path, differential, exit) and its
+      shape 7 apply, with the plain-suite policy.
     measured_inputs: >-
       Product b9a257e8 (R/ and src/ identical at cd056d51), Windows R
       4.6.1, DuckDB 2.0.1. The registered Sharadar cells are scheduled
@@ -6901,42 +6902,47 @@ cuts:
       all built before P2 finds the pulse not due. The corporate-action
       plan's bind_boundary() spends 0.54 s in replace() on two columns of
       the 57,593-row plan, called from P4 on every pulse, and the plan's
-      post step another 0.12 s.
-      Scratch probe on branch claude/quiet-pulse-probe, not for merge:
-      99b2dee8 resolves held instruments only on a pulse that does not
-      decide; dab719c9 also writes the plan's five per-pulse columns by
-      index. Fresh-process alternating pairs of ledgr_run() or
-      ledgr_sweep() on the protocol's own workloads, Balanced plan, a
-      probe and not a record. First site alone, six pairs: full-history
-      run 16.83 s to 15.34 s (-1,699 ms, 10.1%, 6/6); short-window run
-      -103 ms (1.2%, 5/6). Both sites, six pairs: full-history run
-      16.55 s to 14.11 s (-2,454 ms, 14.8%, 6/6); short-window run
-      -227 ms (2.7%, 6/6). Both sites, four pairs per cell with the
-      process peak working set: full-history run -2,626 ms (15.6%, 4/4),
-      peak +37 MiB; short-window run -337 ms (3.8%, 4/4), peak +163 MiB;
-      short-window sweep -778 ms (8.0%, 4/4), peak -6 MiB; dense run
-      +6 ms (1/4 faster), peak +1 MiB; dense sweep +2 ms (1/4 faster),
-      peak -1 MiB. Stored outputs by Cut 34's method on the five cells:
-      every column but the wall clocks identical for both probe builds
-      (one elapsed-seconds clock agreed between the two baseline runs and
-      is named as a clock). ledgr_feature_engine_version() is ecf366fe on
-      the baseline and on dab719c9. The whole suite against dab719c9
-      passes with debug on and with debug off (627 tests, 8,119
-      expectations each, none failed or skipped). Costs and gaps the
-      probe found: (i) the short-window run's peak working set rose in
-      all four pairs (61 to 170 MiB); Cut 36's record shows this peak
-      moves with collection timing on unchanged code, and its cause is
-      not established; (ii) the probe fills the unread entries of its
+      post step another 0.12 s. Scratch probe on branch
+      claude/quiet-pulse-probe, not for merge: 99b2dee8 resolves held
+      instruments only on a pulse that does not decide; dab719c9 also
+      writes the plan's five per-pulse columns by index. Fresh-process
+      alternating pairs of ledgr_run() or ledgr_sweep() on the protocol's
+      own workloads, Balanced plan, a probe and not a record. First site
+      alone, six pairs: full-history run 16.83 s to 15.34 s (-1,699 ms,
+      10.1%, 6/6); short-window run -103 ms (1.2%, 5/6). Both sites, six
+      pairs: full-history run 16.55 s to 14.11 s (-2,454 ms, 14.8%, 6/6);
+      short-window run -227 ms (2.7%, 6/6). Both sites, four pairs per
+      cell with the process peak working set: full-history run -2,626 ms
+      (15.6%, 4/4), peak +37 MiB; short-window run -337 ms (3.8%, 4/4),
+      peak +163 MiB; short-window sweep -778 ms (8.0%, 4/4), peak -6 MiB;
+      dense run +6 ms (1/4 faster), peak +1 MiB; dense sweep +2 ms (1/4
+      faster), peak -1 MiB. The five-cell digest comparisons found no
+      economic or diagnostic difference. Both sweeps passed. Run
+      comparisons flagged elapsed_sec where two baseline clocks happened
+      to agree; the second probe also flagged runs/config_json after
+      baseline digests were reused from a different work folder. Saved
+      dense configs produced at the same path agree on all 156 flattened
+      leaves, supporting the path explanation, but this is not a passing
+      exact-config comparison for all three run arms. The registered
+      candidate comparison must use the same working-store path and pass
+      without excluding config_json. ledgr_feature_engine_version() is
+      ecf366fe on the baseline and on dab719c9. The whole suite against
+      dab719c9 passes with debug on and with debug off (627 tests, 8,119
+      expectations each, none failed or skipped). Costs and gaps the probe
+      found: (i) the short-window run's peak working set rose in all four
+      pairs (61 to 170 MiB); Cut 36's record shows this peak moves with
+      collection timing on unchanged code, and its cause is not
+      established; (ii) the probe fills the unread entries of its
       context-length columns with placeholders and has no check that
       nothing reads them; (iii) reading the consumers found one input the
-      five cells do not hold: a corporate-action refusal names
-      instruments by their entitled quantity, which can be nonzero for an
-      instrument no longer held, and the stop record reads that
-      instrument's mark. The probe would fail or differ there; decision
-      (1) takes the full view on any pending refusal; (iv) the probe has
-      no witness for a freeze, a terminal disposition or a stop on a
-      pulse that does not decide beyond what the five cells contain (the
-      full-history run posts 20 dispositions and 502 dividends).
+      five cells do not hold: a corporate-action refusal names instruments
+      by their entitled quantity, which can be nonzero for an instrument
+      no longer held, and the stop record reads that instrument's mark.
+      The probe would fail or differ there; decision (1) takes the full
+      view on any pending refusal; (iv) the probe has no witness for a
+      freeze, a terminal disposition or a stop on a pulse that does not
+      decide beyond what the five cells contain (the full-history run
+      posts 20 dispositions and 502 dividends).
     decisions: >-
       Proposed, accepted only with this cut. (1) Held-only facts and marks
       on a pulse that does not decide. In P1, when the compiled schedule
@@ -6946,19 +6952,27 @@ cuts:
       provider order, then held nonmembers) with its run positions, and
       resolves lifetime facts and the valuation for the held instruments
       only. Trading status, target restrictions, the frozen restriction,
-      the carrier's provider view and the P2 input are not built on such
-      a pulse; the unread entries of the context-length columns are NA,
-      not plausible values. On a deciding pulse, on an unscheduled run,
-      with a pending refusal, with a frozen holding no longer held and on
-      the re-read after a disposition the full view is built as today.
-      The valuation state still advances over every prepared instrument
-      on every pulse. (2) The provider keeps four operations:
+      the carrier's provider view and the P2 input are not built on such a
+      pulse; the unread entries of the context-length columns are NA, not
+      plausible values. On a deciding pulse, on an unscheduled run, with a
+      pending refusal, with a frozen holding no longer held and on the
+      re-read after a disposition the full view is built as today. The
+      valuation state still advances over every prepared instrument on
+      every pulse. The complete ordered axis, context_pos and nonmissing
+      held mask are retained. The skip-row writer receives the exact
+      context-aligned mark-source text for held entries, either through
+      its existing minimal p2$mark_source field or an explicitly updated
+      hand-off within fold-marks.R. Only the strategy-facing P2 view and
+      restrictions are omitted. The public witness must retain
+      stale/frozen skip valuation rows. NA padding applies only to fields
+      whose unheld entries have no semantic consumer, subject to the Type
+      2 carrier disposition. (2) The provider keeps four operations:
       decision_view() takes one more argument that limits fact resolution
       to the held instruments; no operation is added. (3) Under the
-      manual's fast-path rule the canonical path is the full decision
-      view with the valuation over the whole axis. The differential runs
-      in debug mode: on every pulse that takes the held-only path the
-      fold also builds the canonical view and requires an identical axis,
+      manual's fast-path rule the canonical path is the full decision view
+      with the valuation over the whole axis. The differential runs in
+      debug mode: on every pulse that takes the held-only path the fold
+      also builds the canonical view and requires an identical axis,
       identical run positions and, for every held instrument, identical
       lifetime state, terminal label, winning fact, mark, reference, age,
       source, source time, permissible, priced and frozen values; a
@@ -6967,9 +6981,25 @@ cuts:
       the ticket runs the three Sharadar cells once with debug on. Exit:
       the held-only branch is removed when one resolution serves both
       kinds of pulse at this cost, for which the provider's coded view
-      (Cut 35's remaining P1 option) is the named candidate. (4) The
-      corporate-action plan writes its five per-pulse column updates by
-      index into the detached column (quantity and bound in
+      (Cut 35's remaining P1 option) is the named candidate. Register the
+      differential and its exercised cases in the existing scheduled-skip
+      topic test and ticket evidence. Compare the complete ordered axis,
+      context_pos and held mask, and every consumed held field, including
+      the skip-source hand-off, with identical() (types, names,
+      attributes, typed missing values and order included). Capture both
+      builders' outcomes: compare success versus error, and errors' full
+      class vector, message and semantic payload; a mismatch raises
+      ledgr_internal_error. Compare the complete observable projection
+      consumed by P1-P5, naming deliberately omitted fields, rather than
+      claiming equality of the unequal full packets. Exercise empty
+      holdings, a membership departure/re-entry during skipped pulses with
+      an asset-state value observed at the next decision, and the carried
+      frozen-but-no-longer-held fallback, as well as the listed refusal,
+      terminal and horizon cases. Add the path, selector, oracle and exit
+      to
+      inst/design/ledgr_v0_2_2_spec_packet/history_representation_map.md.
+      (4) The corporate-action plan writes its five per-pulse column
+      updates by index into the detached column (quantity and bound in
       bind_boundary(), quantity_checked in check_quantity_effects(),
       cash_posted twice in post_cash()) instead of replace() on the whole
       column (shape 7). Values, order and refusals are unchanged; the
@@ -6977,30 +7007,36 @@ cuts:
       axis is still resolved on every pulse, the pulse's context is still
       recorded and strategy state is still aligned whenever the axis
       changes; nothing about departed or re-entering instruments changes.
-      (6) No contract change. The witness is an extension of the existing
-      scheduled-skip topic case in tests/testthat/test-fold-core.R, which
-      already compares a scheduled run with the same decisions taken by
-      hand on every pulse; no new test file and no test that reads
-      internals. (7) Keep the change only if the full-history Sharadar
-      durable run saves at least 5% of its paired median wall and more
-      than its A/A noise, with no slowdown beyond A/A noise in the
-      short-window run, the dense run or either sweep. A miss, tie,
-      contradictory record or any output or differential difference
-      reverts the change and returns to the maintainer; no retry and no
-      widened noise. (8) Peak working set stays report-only and is
-      reported per cell with the per-build collection diagnostic. A
-      registered paired-median rise beyond that cell's median absolute
-      A/A peak difference returns to the maintainer before the change is
-      kept; the probe's +163 MiB on the short-window run makes that
-      return likely, and this draft supplies no numerical memory
-      acceptance rule. No gc() call or other memory workaround is added.
-      (9) Stopping criterion: these two sites. Considered and not taken:
-      valuing a stretch of pulses in one step (a second path inside the
-      fold core, with bit-identical sums unproven); making P1 held-only
-      on every pulse and moving the decision view into P2 (it changes the
-      stage hand-off on deciding pulses and is larger than a bounded
-      pass); keeping the decision view between fact changes (a cache
-      before the work is removed).
+      (6) Implementation is blocked pending a focused Type 2 disposition
+      reconciling the proposed partial P1 group with
+      contracts.md#contract-execution-fold-carrier. The disposition must
+      either preserve the existing packet guarantees or explicitly amend
+      the skipped-pulse representation, its missingness and its producer
+      checks. Unchanged stored outputs alone do not authorize an
+      internal-contract exception. The witness is an extension of the
+      existing scheduled-skip topic case in
+      tests/testthat/test-fold-core.R, which already compares a scheduled
+      run with the same decisions taken by hand on every pulse; no new
+      test file and no test that reads internals. (7) Keep the change only
+      if the full-history Sharadar durable run saves at least 5% of its
+      paired median wall and more than its A/A noise, with no slowdown
+      beyond A/A noise in the short-window run, the dense run or either
+      sweep. A miss, tie, contradictory record or any output or
+      differential difference reverts the change and returns to the
+      maintainer; no retry and no widened noise. (8) Peak working set
+      stays report-only and is reported per cell with the per-build
+      collection diagnostic. A registered paired-median rise beyond that
+      cell's median absolute A/A peak difference returns to the maintainer
+      before the change is kept; the probe's +163 MiB on the short-window
+      run makes that return likely, and this draft supplies no numerical
+      memory acceptance rule. No gc() call or other memory workaround is
+      added. (9) Stopping criterion: these two sites. Considered and not
+      taken: valuing a stretch of pulses in one step (a second path inside
+      the fold core, with bit-identical sums unproven); making P1
+      held-only on every pulse and moving the decision view into P2 (it
+      changes the stage hand-off on deciding pulses and is larger than a
+      bounded pass); keeping the decision view between fact changes (a
+      cache before the work is removed).
     sequencing: >-
       Cuts 36 and 38 are integrated; the baseline is release/v0.2.3
       cd056d51 (product b9a257e8). One workstream (67), one ticket
@@ -7017,8 +7053,9 @@ cuts:
       and stored run outputs and sweep result values are unchanged, so
       precomputed feature objects stay valid. Release impact: one NEWS
       line (scheduled point-in-time runs are faster; results unchanged)
-      and the affected point-in-time peer cells handed to WS3. No
-      contract, taught behavior, API or dependency change.
+      and the affected point-in-time peer cells handed to WS3. No taught
+      behavior, API or dependency change; whether the contract's carrier
+      rule changes is decision (6)'s open question.
     out_of_scope: >-
       Skipping pulses or valuing several in one step; any change to a
       deciding pulse or to an unscheduled run; the provider's coded view
@@ -7029,6 +7066,7 @@ cuts:
       code, no cache, no new provider operation, no new execution-mode
       branch. Publish no speed claim from the probe.
     workstreams: [67]
+    cut_review: "Round 1: NEEDS_TYPE_2 in [cut_review_39.md](cut_review_39.md) (independent clean-context Codex, Type 1). F1 (high): the held-only P1 result is a partial decision packet, while contract-execution-fold-carrier fixes the packet's field set, types and missingness and names ledgr_carrier_provider_view() as its producer; unchanged stored outputs do not authorize that. The question returns to the maintainer as a focused Type 2 disposition: a distinct skipped-pulse observation group with stated guarantees and debug checks, or the existing packet preserved. Its interim patch (decision (6) blocked, the unconditional no-contract-change claims removed) applied as written. F2 (medium): the draft dropped the skip-row writer's mark-source hand-off and left the held mask's completeness unstated; F3 (medium): the differential did not compare the held mask, the hand-off or error outcomes, registered no exercised cases and added no representation-map row; F4 (low): the measured inputs overstated the probe's exact-output records. All three applied as written. The review recomputed every probe timing, peak and profile bucket, walked every consumer of P1's result through P5 and publication and found no further input on which the held-only form changes a stored output under the three selectors, found the added decision_view() argument inside the four-operation rule and the branch inside the existing due/not-due distinction (neither needs Type 2), the five column writes value-identical, identity untouched, and one ticket and the full-history keep cell defensible. It reviewed no implementation."
 review_gate:
   status: "retired"
   authority: "inst/design/rfc/rfc_governance_lifecycle_v0_2_2_synthesis.md Section 5, accepted 2026-10-14"
@@ -14401,7 +14439,8 @@ tickets:
       instruments only. (b) R/fold-marks.R, ledgr_marks_pulse(): the
       held-only form of decision (1), its three selecting conditions, the
       NA entries, and in debug mode the differential of decision (3)
-      against the canonical view. (c) R/fold-loop.R, p1_value(): pass the
+      against the canonical view; ledgr_marks_skip_rows() if its
+      hand-off changes. (c) R/fold-loop.R, p1_value(): pass the
       pulse's due flag, the pending refusal and the carried frozen set;
       no new binding in the envelope's frame. (d)
       R/corporate-action-settlement.R: the five per-pulse column writes
