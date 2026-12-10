@@ -9,7 +9,7 @@ and the fourth (Cut 36) removes unread and repeated work from feature
 input preparation. Cut 37 repaired the feature-path oracle
 (`dev/feature_parity`) on the current build. Cut 38 retained bounded
 fact-plane writes after the paired Sharadar and dense run/sweep gates.
-Diagnostic-grid measurement is next, without a product change. The
+The diagnostic grid was measured separately; no product change followed. The
 [macro plan](macro_plan.md#ws14-performance-convergence-checkpoint)
 holds the remaining release choices.
 Authority: routing only. The roadmap owns scope, the macro plan owns uncut

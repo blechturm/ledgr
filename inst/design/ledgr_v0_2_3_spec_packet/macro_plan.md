@@ -1874,6 +1874,24 @@ It must preserve pulse-major order, explicit/fill/rejection exclusions,
 diagnostic coverage and stored outputs. No implementation in Cut 38; if
 the attributed cost is within noise, record that and stop.
 
+**Result (2026-12-10, measurement only).** On release `3ff5b7fb`
+(installed `b9a257e8`, identical product files), three timed observations
+per shape were alternated with unmodified runs; working set was sampled
+separately. The scheduled Sharadar short and full runs tested 783,552 and
+8,410,358 cells, with about 98% outside the eligible decision ranges, and
+emitted 16,183 and 168,116 implicit holds. The unscheduled dense control
+tested 75,600 cells and emitted 70,988 holds. The grid through `which()`
+took 4.2, 44.5 and 0.65 ms respectively (0.05%, 0.27% and 0.04% of the
+warm run), below each cell's Cut 38 A/A wall noise. The greatest sampled
+working-set rises during the grid were 7.3, 32.7 and 1.1 MiB; it did not
+raise the Sharadar process peaks. Diagnostic rows in stored order,
+coverage, summary, completion, ledger, fills and equity were identical
+for all seven observations per shape. Stop here: no grid ticket or
+product change. Eliminating this scan would not eliminate the cost of
+materializing and writing the real rows. Aggregate record and runner:
+ledgr-research `.scratch/sd2-ledgr-spikes/grid-publication-3ff5b7fb/summary.csv`
+and `run-diagnostic-grid.ps1` in its parent directory.
+
 **DuckDB follow-ups for the reprofile (2026-12-07; not ticketed).** Keep
 the first pass above unchanged. Use separate Sharadar and dense records;
 do not infer a warm or dense improvement from the full-window Sharadar probe.
