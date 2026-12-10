@@ -2,7 +2,9 @@
 
 **Status:** Revised after the
 [Type 2 review](rfc_typed_fold_carrier_v0_2_3_held_valuation_amendment_review.md)
-(`CHANGES_REQUIRED`, five findings, all applied with the review's text).
+(`CHANGES_REQUIRED`, five findings, all applied with the review's text);
+the [focused confirmation](rfc_typed_fold_carrier_v0_2_3_held_valuation_amendment_confirmation.md)
+returned `PASS_AFTER_PATCHES` and its one evidence-scope patch is applied.
 Not accepted; nothing here is implemented or binding.
 **Author:** Claude, for maintainer adjudication. **Date:** 2026-12-10.
 **Would amend if accepted:** Sections 3.2 and 4 of the
@@ -84,8 +86,9 @@ Measured on release `cd056d51` (product `b9a257e8`), Windows R 4.6.1, DuckDB
   requires all three. The Type 2 review ran five synthetic public cases
   against both installed builds (a formerly frozen holding sold before a
   skip, a frozen terminal, a held nonmember, an empty axis, a holding
-  never marked) and found equity, ledger, diagnostics and completion
-  identical.
+  never marked) and found equity, ledger and diagnostics identical with
+  only run/event IDs excluded, and completion status and stop reason
+  identical. The remaining completion fields were not compared.
 
 The contract stands in the way, and rightly. The carrier rule fixes the
 decision packet's fields, types and missingness and names its producer. A
@@ -398,3 +401,5 @@ exception, and the answers to 3 and 4 are its findings 1 to 3.
   decision-packet row (Section 6). The measurement table gained its
   statistic note, and Section 2.7 lists the mechanism choices left to the
   maintainer.
+- 2026-12-10: focused confirmation (Codex, `PASS_AFTER_PATCHES`): Section 1
+  now says which completion fields the review's five cases compared.
