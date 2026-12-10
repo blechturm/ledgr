@@ -7442,6 +7442,7 @@ workstreams:
     depends_on_workstream: 64
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "after LDG-3334's checks and either the retained-build reprofile or the recorded revert, before Cut 38 closes", reason: "Check half-open clipped writes, exact fallback and sticky terminal semantics, the existing feature-engine identity disposition, the three failure-sensitive witnesses, the paired Sharadar and dense gates and the seven shapes. Confirm the diagnostic grid remains a separate measurement after the reprofile."}
+    close_review: "PASS at 297ddf65 (independent clean-context Claude CLI, Type 1): no findings. Clipped half-open writes, fallback precedence, overflow guard, resolved first terminal hit, three fault witnesses, census locations, D1 checker arithmetic and five cells' medians (recomputed from paired-slots.csv) agree with the record. No timing, suite, build or fault campaign was rerun. Awaiting maintainer acceptance."
 tickets:
   - id: "LDG-3126"
     title: "Activate the v0.2.3 ticket authority"
