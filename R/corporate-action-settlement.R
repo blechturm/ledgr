@@ -369,6 +369,15 @@ ledgr_corporate_action_plan <- function(rows,
     state$bound <- replace(state$bound, past, TRUE)
   }
 
+  # One state column written by index. The column is detached while written,
+  # so the write does not copy it (optimization coding style, shape 7).
+  set_rows <- function(field, at, value) {
+    column <- state[[field]]
+    state[[field]] <- NULL
+    column[at] <- value
+    state[[field]] <- column
+  }
+
   bind_boundary <- function(index, positions) {
     selected <- rows_at(state$entitlement_by_pulse, index)
     selected <- selected[!state$bound[selected]]
@@ -376,8 +385,8 @@ ledgr_corporate_action_plan <- function(rows,
       ids <- as.character(state$rows$parent_instrument_id[selected])
       quantity <- as.numeric(positions[match(ids, names(positions))])
       quantity[is.na(quantity)] <- 0
-      state$quantity <- replace(state$quantity, selected, quantity)
-      state$bound <- replace(state$bound, selected, TRUE)
+      set_rows("quantity", selected, quantity)
+      set_rows("bound", selected, TRUE)
     }
     invisible(TRUE)
   }
@@ -449,7 +458,7 @@ ledgr_corporate_action_plan <- function(rows,
       identical(state$settings[["unsupported_quantity"]], "refuse")) {
       return(ledgr_corporate_action_refusal(state$rows[held, , drop = FALSE], "quantity"))
     }
-    state$quantity_checked <- replace(state$quantity_checked, selected, TRUE)
+    set_rows("quantity_checked", selected, TRUE)
     NULL
   }
 
@@ -471,7 +480,7 @@ ledgr_corporate_action_plan <- function(rows,
       ))
     }
     if (length(held) == 0L) {
-      state$cash_posted <- replace(state$cash_posted, selected, TRUE)
+      set_rows("cash_posted", selected, TRUE)
       return(list(state = state_value, next_event_seq = as.integer(event_seq)))
     }
     source_rows <- state$rows[held, , drop = FALSE]
@@ -503,7 +512,7 @@ ledgr_corporate_action_plan <- function(rows,
     )
     output_handler$append_event_rows(event_rows)
     state_value$cash <- as.numeric(state_value$cash) + sum(cash_delta)
-    state$cash_posted <- replace(state$cash_posted, selected, TRUE)
+    set_rows("cash_posted", selected, TRUE)
     list(
       state = state_value,
       next_event_seq = as.integer(event_seq) + nrow(event_rows)

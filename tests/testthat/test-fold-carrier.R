@@ -244,3 +244,46 @@ test_that("a malformed plan hand-off refuses at its debug-only carrier check", {
     expect_s3_class(refused, "ledgr_invalid_fold_execution")
   }
 })
+
+test_that("the held valuation adapter maps each holding to its context ordinal and run position, and its debug-only check refuses a malformed record", {
+  # Run axis AAA, BBB, CCC holding 2, 0 and 5; the context is CCC, BBB, AAA.
+  view <- list(axis = c("CCC", "BBB", "AAA"), held_k = c(1L, 3L),
+    lifetime = c(CCC = "known_active", AAA = "known_inactive"), terminal_event = c(CCC = "", AAA = "bankruptcy"),
+    lifetime_fact_id = c(CCC = "", AAA = "f1"))
+  valuation <- list(mark = c(CCC = 10, AAA = NA), reference = c(CCC = 10, AAA = 9),
+    source_ts = .POSIXct(c(CCC = 1704297600, AAA = 1704211200), tz = "UTC"), age = c(CCC = 0L, AAA = 7L),
+    source = c(CCC = "current_close", AAA = "expired_close"), permissible = c(CCC = TRUE, AAA = FALSE),
+    frozen = c(CCC = FALSE, AAA = FALSE), priced = c(CCC = TRUE, AAA = FALSE))
+  position <- c(2, 0, 5)
+  out <- ledgr:::ledgr_carrier_held_valuation(view, valuation, c("AAA", "BBB", "CCC"), position)
+  expect_identical(out$context_pos, c(3L, 2L, 1L))
+  record <- list(context_k = c(1L, 3L), pos = c(3L, 1L), lifetime = c(2L, 3L), terminal_event = c("", "bankruptcy"),
+    lifetime_fact_id = c("", "f1"), mark = c(10, NA), reference = c(10, 9), source_ts = c(1704297600, 1704211200),
+    mark_age = c(0L, 7L), mark_source = c(3L, 2L), priced = c(TRUE, FALSE), permissible = c(TRUE, FALSE),
+    frozen = c(FALSE, FALSE))
+  expect_identical(out$record, record)
+  check <- function(x, held = position) {
+    ledgr:::ledgr_carrier_new(x, "held_valuation", 3L, list(context_pos = out$context_pos, position = held))
+  }
+  expect_identical(check(record), record)
+  # No holding: typed length-zero columns.
+  empty <- lapply(record, `[`, 0L)
+  expect_identical(check(empty, c(0, 0, 0)), empty)
+  broken <- list(
+    field_order = record[c(2L, 1L, 3:13)],
+    storage_type = within(record, pos <- as.numeric(pos)),
+    short_column = within(record, mark <- numeric()),
+    missing_code = within(record, lifetime[[1L]] <- NA_integer_),
+    missing_flag = within(record, frozen[[2L]] <- NA),
+    permuted_mapping = within(record, pos <- rev(pos)),
+    incomplete_coverage = lapply(record, `[`, 1L),
+    priced_without_mark = within(record, priced[[2L]] <- TRUE),
+    negative_age = within(record, mark_age[[1L]] <- -1L),
+    code_outside_dictionary = within(record, mark_source[[1L]] <- 9L),
+    infinite_mark = within(record, mark[[1L]] <- Inf))
+  for (name in names(broken)) {
+    expect_s3_class(tryCatch(check(broken[[name]]), error = identity), "ledgr_internal_error")
+  }
+  # An entry for an instrument that is not held.
+  expect_s3_class(tryCatch(check(record, c(2, 0, 0)), error = identity), "ledgr_internal_error")
+})

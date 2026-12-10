@@ -92,8 +92,23 @@ ledgr_marks_state <- function(bars, ids, substrate, provider, history_reader) {
 # restricted view (lifetime and terminal facts), the context ids `cids` (the
 # decision axis: members, then held nonmembers, as the prepared provider
 # orders them; no run-axis refusal) and the P2 input on that axis.
-ledgr_marks_pulse <- function(provider, vs, i, ts_posix, pos, ids) {
+#
+# `held_only` builds an eligible initial scheduled-skip view instead
+# (held-valuation amendment, Sections 2.2 and 2.3): the same complete ordered
+# axis and its run positions `context_pos`, and in place of the columns and
+# the P2 input the held valuation record `held`, one entry per holding. The
+# provider's view and the valuation then cover the held instruments only; the
+# valuation state still advances over every prepared instrument.
+ledgr_marks_pulse <- function(provider, vs, i, ts_posix, pos, ids, held_only = FALSE) {
   full <- stats::setNames(pos, ids)
+  if (held_only) {
+    view <- provider$decision_view(ts_posix, full, held_only = TRUE)
+    axis <- as.character(view$axis)
+    valuation <- vs$advance(i, axis[view$held_k], held = rep(TRUE, length(view$held_k)))
+    record <- ledgr_carrier_held_valuation(view, valuation, ids, pos)
+    return(list(held = record$record, context_pos = record$context_pos, valuation = valuation, full = full,
+                view = view, cids = axis))
+  }
   view <- provider$decision_view(ts_posix, full)
   axis <- as.character(view$axis)
   valuation <- vs$advance(i, axis, held = as.logical(view$held[axis]))
@@ -101,6 +116,139 @@ ledgr_marks_pulse <- function(provider, vs, i, ts_posix, pos, ids) {
   columns <- ledgr_carrier_provider_view(view, valuation)
   list(columns = columns, valuation = valuation, full = full, view = view, cids = axis,
        p2 = ledgr_carrier_p2_input(columns, axis))
+}
+
+# The readers below take a pulse's marks in either form: the decision packet
+# columns of a full view, or the held valuation record.
+
+# The run positions of the pulse's context, in context order.
+ledgr_marks_context_pos <- function(m) if (is.null(m$held)) m$columns$context_pos else m$context_pos
+
+# The held instruments in context order, with their priced and frozen flags.
+ledgr_marks_held <- function(m) {
+  if (is.null(m$held)) {
+    h <- m$columns$held
+    return(list(ids = m$cids[h], priced = m$columns$priced[h], frozen = m$columns$frozen[h]))
+  }
+  list(ids = m$cids[m$held$context_k], priced = m$held$priced, frozen = m$held$frozen)
+}
+
+# The marks scattered onto the run axis of length `n`, NA where the pulse
+# carries none; the equity row sums the holdings there in run order.
+ledgr_marks_run_marks <- function(m, n) {
+  if (is.null(m$held)) return(replace(rep(NA_real_, n), m$columns$context_pos, m$columns$mark))
+  replace(rep(NA_real_, n), m$held$pos, m$held$mark)
+}
+
+# The positions and marks a scheduled skip's reconciliation reduces, in
+# context order: its targets equal its positions, so its three gross exposures
+# are the holdings at their marks. A zero position contributes exactly 0
+# (ledgr_availability_marked_gross()), so the record's holdings and the full
+# context give the same sums.
+ledgr_marks_gross_operands <- function(m, pos) {
+  if (is.null(m$held)) return(list(position = pos[m$columns$context_pos], mark = m$columns$mark))
+  list(position = pos[m$held$pos], mark = m$held$mark)
+}
+
+# Debug only (held-valuation amendment, Section 2.5): an eligible initial
+# scheduled-skip view built in both forms from the same pulse and positions,
+# before any consumer effect, and compared in what its readers are handed.
+# The canonical form is the full view. Returns the held form, the production
+# representation; a difference raises ledgr_internal_error. A refusal is an
+# outcome too: both builders must refuse alike, and the held builder's
+# condition is then signalled unchanged.
+#
+# Building both is safe: the valuation state advances to a pulse once (a
+# second advance to the same pulse reads and writes no history), the
+# provider's cursors answer by cutoff whatever was read before, and neither
+# builder draws random numbers, writes a diagnostic or posts.
+ledgr_marks_pulse_differential <- function(provider, vs, i, ts_posix, pos, ids, frozen, policy, refused = NULL) {
+  build <- function(held_only) {
+    tryCatch(list(value = ledgr_marks_pulse(provider, vs, i, ts_posix, pos, ids, held_only = held_only)),
+             error = function(e) list(error = e))
+  }
+  fail <- function(what) {
+    rlang::abort(sprintf("The held valuation record and the full view differ at pulse %d: %s.", i, what),
+                 class = "ledgr_internal_error")
+  }
+  held <- build(TRUE)
+  full <- build(FALSE)
+  if (!is.null(held$error) || !is.null(full$error)) {
+    if (is.null(held$error) || is.null(full$error)) fail("one builder refused")
+    payload <- function(e) {
+      fields <- unclass(e)
+      c(list(class = class(e)), fields[setdiff(names(fields), c("call", "trace", "parent"))])
+    }
+    if (!identical(payload(held$error), payload(full$error))) fail("the builders refuse differently")
+    stop(held$error)
+  }
+  a <- ledgr_marks_skip_projection(held$value, pos, ids, frozen, policy, ts_posix, refused)
+  b <- ledgr_marks_skip_projection(full$value, pos, ids, frozen, policy, ts_posix, refused)
+  differs <- names(a)[!unlist(Map(identical, a, b), use.names = FALSE)]
+  if (length(differs) > 0L) fail(paste(differs, collapse = ", "))
+  held$value
+}
+
+# Debug only: what the readers of a scheduled skip are handed from marks `m`
+# of either form. The ordered context, its run positions, the held mask and
+# the record's fields; then, each computed by the production helper its
+# reader calls: the equity reduction's operands in run order and its result;
+# the lifetime facts and the valuation the disposition step reads by held ID,
+# with the scheduled and the lifetime resolution and its mark metadata; the
+# valuation stop, the stop evidence of every holding (any P1 stop on such a
+# pulse names holdings) and the stop of a pending refusal, which names
+# instruments by entitlement; the freeze transitions against the carried
+# set; the skip row and its valuation evidence; P3's input (targets equal
+# these positions, so it plans nothing); and the reconciliation's gross.
+# P4 binds the next boundary from the run positions alone and writes no
+# decision cell on a skip, and the carried strategy state follows the
+# context; neither reads the marks. A helper's refusal is compared by class
+# and message.
+ledgr_marks_skip_projection <- function(m, pos, ids, frozen, policy, ts_posix, refused = NULL) {
+  outcome <- function(expr) {
+    tryCatch(expr, error = function(e) list(refused = class(e), message = conditionMessage(e)))
+  }
+  context_pos <- ledgr_marks_context_pos(m)
+  held <- ledgr_marks_held(m)
+  if (is.null(m$held)) {
+    k <- which(m$columns$held)
+    record <- c(list(context_k = k, pos = context_pos[k]),
+      lapply(m$columns[setdiff(names(.ledgr_carrier_fields$held_valuation), c("context_k", "pos"))], `[`, k))
+    held_mask <- m$columns$held
+    source_text <- m$p2$mark_source[k]
+  } else {
+    record <- m$held
+    held_mask <- replace(logical(length(context_pos)), m$held$context_k, TRUE)
+    source_text <- .ledgr_carrier_mark_source_levels[m$held$mark_source]
+  }
+  run_marks <- ledgr_marks_run_marks(m, length(ids))
+  active <- pos != 0
+  gross <- ledgr_marks_gross_operands(m, pos)
+  v <- m$valuation
+  list(
+    context = m$cids, context_pos = context_pos, held_mask = held_mask, record = record,
+    skip_source = source_text,
+    equity = list(position = pos[active], mark = run_marks[active],
+                  value = if (any(active)) sum(pos[active] * run_marks[active]) else 0),
+    facts = lapply(m$view[c("lifetime", "terminal_event", "lifetime_fact_id")], `[`, held$ids),
+    valuation = lapply(v[c("mark", "reference", "source_ts", "age", "source", "permissible", "frozen", "priced")],
+                       `[`, held$ids),
+    scheduled = outcome(ledgr_terminal_resolve_scheduled(policy, held$ids, v)),
+    terminal = outcome({
+      resolved <- ledgr_terminal_resolve(policy, held$ids, as.character(m$view$terminal_event[held$ids]), v)
+      list(resolution = resolved, mark_meta = ledgr_terminal_mark_meta(resolved, v, ts_posix))
+    }),
+    stop = outcome(ledgr_marks_valuation_stop(m, ts_posix)),
+    stop_evidence = outcome(ledgr_marks_valuation_stop(m, ts_posix, held$ids, "held", "held")),
+    refusal = if (!is.null(refused)) {
+      outcome(ledgr_marks_valuation_stop(m, ts_posix, refused$ids, refused$reason_code,
+                                         rep_len(refused$reasons, length(refused$ids))))
+    },
+    freeze = outcome(ledgr_marks_frozen(m, frozen)),
+    skip_rows = outcome(ledgr_marks_skip_rows(m, m$cids, pos[context_pos])),
+    plan_position = pos[context_pos],
+    reconciliation = ledgr_availability_marked_gross(gross$position, gross$mark)
+  )
 }
 
 # A group of diagnostic rows (one per entry of `ids`), with the segment
@@ -113,7 +261,7 @@ ledgr_marks_group <- function(ids, stage, outcome, reason_code, ..., reasons = r
 # stop, the held instruments without a usable mark, NULL when every holding
 # is priced; or a given stop, such as a corporate-action refusal. Its rows,
 # reason and the affected exposure the completion row records.
-ledgr_marks_valuation_stop <- function(m, ts_posix, ids = m$cids[m$columns$held & !m$columns$priced],
+ledgr_marks_valuation_stop <- function(m, ts_posix, ids = with(ledgr_marks_held(m), ids[!priced]),
                                       reason_code = "valuation_horizon_exhausted", reasons = reason_code) {
   if (length(ids) == 0L) return(NULL)
   v <- m$valuation
@@ -130,8 +278,8 @@ ledgr_marks_valuation_stop <- function(m, ts_posix, ids = m$cids[m$columns$held 
 # context order, then holdings that left the frozen set in the previous
 # set's order. Returns the new set and the row groups.
 ledgr_marks_frozen <- function(m, before) {
-  ids <- m$cids
-  now <- ids[m$columns$held & m$columns$frozen]
+  held <- ledgr_marks_held(m)
+  now <- held$ids[held$frozen]
   # setdiff() of an empty set is that set; most pulses have no frozen holding.
   entered <- if (length(now) > 0L) setdiff(now, before) else now
   exited <- if (length(before) > 0L) setdiff(before, now) else before
@@ -177,6 +325,19 @@ ledgr_marks_decision_fields <- function(m, ids, skipped_ids) {
 ledgr_marks_skip_rows <- function(m, ids, pos) {
   groups <- list(ledgr_marks_group("", "decision", "skipped", "scheduled_skip", detail_json = "{}"))
   if (is.null(m)) return(groups)
+  if (!is.null(m$held)) {
+    # The held valuation record: every entry is a holding, in context order.
+    h <- m$held
+    src <- .ledgr_carrier_mark_source_levels[h$mark_source]
+    ev <- which(src %in% c("stale_close", "frozen_close"))
+    if (length(ev) > 0L) {
+      k <- h$context_k[ev]
+      groups[[2L]] <- ledgr_marks_group(ids[k], "valuation", "marked", "", reasons = "", quantity = pos[k],
+        price = h$mark[ev], mark_source = src[ev], mark_age = h$mark_age[ev], position_before = pos[k],
+        position_after = pos[k])
+    }
+    return(groups)
+  }
   src <- m$p2$mark_source
   ev <- which(pos != 0 & src %in% c("stale_close", "frozen_close"))
   if (length(ev) > 0L) {

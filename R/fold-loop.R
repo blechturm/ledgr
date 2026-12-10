@@ -315,7 +315,20 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
     mk <- close
     m <- NULL
     if (!is.null(marks_state$state)) {
-      m <- ledgr_marks_pulse(provider, marks_state$state, i, pulses_posix[[i]], pos, ids)
+      # An eligible initial scheduled-skip view takes the held valuation
+      # record (contracts.md, Fold Core). Two cases keep the full view because
+      # their evidence can name an instrument that is not held: a pending
+      # corporate-action refusal, raised on the entitled quantity, and a
+      # carried frozen holding that has left the book, whose exit row reads
+      # its valuation. In debug the view is built in both forms and compared.
+      held_only <- !is.null(marks_state$due) && !isTRUE(marks_state$due[[i]]) && is.null(refused) &&
+        (length(marks_state$frozen) == 0L || all(marks_state$frozen %in% ids[pos != 0]))
+      m <- if (held_only && .ledgr_debug) {
+        ledgr_marks_pulse_differential(provider, marks_state$state, i, pulses_posix[[i]], pos, ids,
+          marks_state$frozen, facts_state$policy, refused)
+      } else {
+        ledgr_marks_pulse(provider, marks_state$state, i, pulses_posix[[i]], pos, ids, held_only = held_only)
+      }
       # The dispositions, then the one P1 stop path (fold-facts.R).
       d <- ledgr_facts_dispose(marks_state, facts_state, m, i, refused, list(cash = cash, positions = pos, lot_state = book, seq = event_seq),
         function(v, s) settle(v, i, s))
@@ -333,16 +346,18 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
       fz <- ledgr_marks_frozen(m, marks_state$frozen)
       marks_state$frozen <- fz$set
       for (g in fz$groups) ledgr_marks_add_rows(marks_state, i, 1L, g)
+      # The context-length marks of a full view; a held valuation record has
+      # none, and its readers take the record (fold-marks.R).
       mk <- m$columns$mark
       # The pulse's context: P2-P5 and the records use it, and
       # the strategy state follows it.
-      ctx_pos <<- m$columns$context_pos
+      ctx_pos <<- ledgr_marks_context_pos(m)
       ledgr_facts_context(facts_state, i, ctx_pos)
       if (!identical(m$cids, facts_state$axis)) strategy_state <<- ledgr_facts_align(facts_state, strategy_state, state_declaration,
         m$cids, execution$strategy_state_default_scalars)
     }
     # Marks scattered onto the run axis and summed in run order.
-    mr <- if (is.null(m)) mk else replace(rep(NA_real_, n), ctx_pos, mk)
+    mr <- if (is.null(m)) mk else ledgr_marks_run_marks(m, n)
     active <- pos != 0
     pv <- if (any(active)) sum(pos[active] * mr[active]) else 0
     last_fully_valued <<- ts
@@ -669,6 +684,13 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
     # Gross and the state update on the decision axis (P2).
     decision_pos <- if (is.null(v1$m)) pos else pos[ctx_pos]
     decision_ids <- if (is.null(v1$m)) ids else v1$m$cids
+    if (!is.null(v1$m$held)) {
+      # A scheduled skip on the held valuation record: targets equal
+      # positions, so the three gross exposures are the holdings at their marks.
+      gross <- ledgr_marks_gross_operands(v1$m, pos)
+      close <- gross$mark
+      decision_pos <- sq <- tq <- gross$position
+    }
     live$cur_stage <- "accounting"
     if (nf > capacity) {
       rlang::abort("Ledger event buffer exceeded the run's maximum event capacity.",

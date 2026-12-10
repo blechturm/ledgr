@@ -63,6 +63,20 @@
     priced = "logical:context:none", permissible = "logical:context:none",
     frozen = "logical:context:none"
   ),
+  # The held valuation record of an eligible initial scheduled-skip view
+  # (held-valuation amendment, Section 2.3): one entry per holding in context
+  # order, with the decision packet's lifetime and valuation fields and rules.
+  # Its axis is the holdings, not the context.
+  held_valuation = c(
+    context_k = "integer:context:none", pos = "integer:context:none",
+    lifetime = "integer:context:none",
+    terminal_event = "character:context:none", lifetime_fact_id = "character:context:none",
+    mark = "double:context:na", reference = "double:context:na",
+    source_ts = "double:context:na", mark_age = "integer:context:na",
+    mark_source = "integer:context:none",
+    priced = "logical:context:none", permissible = "logical:context:none",
+    frozen = "logical:context:none"
+  ),
   decision_data = c(
     open = "double:context:na", high = "double:context:na", low = "double:context:na",
     close = "double:context:na", volume = "double:context:na",
@@ -183,7 +197,8 @@
 # Per group: the field whose length is the group's own axis, and the count
 # field of its code segment.
 .ledgr_carrier_axes <- list(
-  decision_packet = c("context_pos", "restriction_count"), decision_data = c("source_row", NA),
+  decision_packet = c("context_pos", "restriction_count"), held_valuation = c("context_k", NA),
+  decision_data = c("source_row", NA),
   execution_packet = c(NA, NA), decision = c("context_pos", NA),
   execution_view = c("member", "reason_count"), fill = c("k", "info_count"),
   rejection = c("k", "reason_count"), plan = c(NA, NA),
@@ -203,7 +218,9 @@
 # NULL, or the first violated rule of group `group` on run axis length
 # `n_run`: the exact field set and order, storage types, axis lengths,
 # missingness, bounds and the group's invariants. The plan groups also take
-# `plan_axis`: the decision's context_pos and actionable_k.
+# `plan_axis`: the decision's context_pos and actionable_k. The held
+# valuation group takes the pulse's full context_pos and the run positions
+# there.
 ledgr_carrier_problem <- function(x, group, n_run, plan_axis = NULL) {
   spec <- .ledgr_carrier_fields[[group]]
   if (!is.list(x) || is.data.frame(x) || !identical(names(x), names(spec))) {
@@ -273,6 +290,25 @@ ledgr_carrier_problem <- function(x, group, n_run, plan_axis = NULL) {
       if (any(x$status < 1L | x$status > length(.ledgr_carrier_status_levels)) ||
           any(x$lifetime < 1L | x$lifetime > length(.ledgr_carrier_lifetime_levels))) {
         return("a status or lifetime code is outside its levels")
+      }
+      if (any(x$mark_source < 1L | x$mark_source > length(.ledgr_carrier_mark_source_levels))) {
+        return("a mark source code is outside its dictionary")
+      }
+      if (any(x$mark_age < 0L, na.rm = TRUE)) return("a mark age is negative")
+      if (!identical(x$priced, is.finite(x$mark))) return("`priced` does not match the marks")
+      NULL
+    },
+    held_valuation = {
+      context_pos <- plan_axis$context_pos
+      # Complete coverage and the exact mapping: every holding of the context,
+      # in context order, at its run position.
+      if (!identical(x$context_k, which(plan_axis$position[context_pos] != 0))) {
+        return("`context_k` is not the context's holdings in context order")
+      }
+      if (!identical(x$pos, context_pos[x$context_k])) return("`pos` is not the run positions of `context_k`")
+      if (!valid_pos(x$pos)) return("`pos` is not unique run positions")
+      if (any(x$lifetime < 1L | x$lifetime > length(.ledgr_carrier_lifetime_levels))) {
+        return("a lifetime code is outside its levels")
       }
       if (any(x$mark_source < 1L | x$mark_source > length(.ledgr_carrier_mark_source_levels))) {
         return("a mark source code is outside its dictionary")
@@ -576,6 +612,43 @@ ledgr_carrier_provider_view <- function(view, valuation) {
     permissible = plane(valuation$permissible),
     frozen = plane(valuation$frozen)
   )
+}
+
+# The held valuation adapter (held-valuation amendment, Sections 2.3 and
+# 2.7): the provider's held-only decision view and the valuation of its
+# holdings, both keyed by the held instruments in axis order, become the held
+# valuation record, and the complete ordered axis becomes the pulse's context
+# mapping. An ID-to-position boundary, as the provider adapter is: `ids` is
+# the run axis and `position` the run positions after cash posting. Returns
+# the record and the full `context_pos`. The record is checked here in debug
+# only; production does not revalidate its own hand-off.
+ledgr_carrier_held_valuation <- function(view, valuation, ids, position) {
+  axis <- as.character(view$axis)
+  context_pos <- match(axis, ids)
+  k <- as.integer(view$held_k)
+  record <- list(
+    context_k = k,
+    pos = context_pos[k],
+    lifetime = match(unname(view$lifetime), .ledgr_carrier_lifetime_levels),
+    terminal_event = unname(view$terminal_event),
+    lifetime_fact_id = unname(view$lifetime_fact_id),
+    mark = unname(valuation$mark),
+    reference = unname(valuation$reference),
+    source_ts = as.numeric(unname(valuation$source_ts)),
+    mark_age = unname(valuation$age),
+    mark_source = match(unname(valuation$source), .ledgr_carrier_mark_source_levels),
+    priced = unname(valuation$priced),
+    permissible = unname(valuation$permissible),
+    frozen = unname(valuation$frozen)
+  )
+  if (.ledgr_debug) {
+    if (anyNA(context_pos) || anyDuplicated(context_pos)) {
+      rlang::abort("Invalid internal held valuation: the context is not unique run positions.",
+                   class = "ledgr_internal_error")
+    }
+    ledgr_carrier_new(record, "held_valuation", length(ids), list(context_pos = context_pos, position = position))
+  }
+  list(record = record, context_pos = context_pos)
 }
 
 # The restriction segments as text on the context axis: the primary reason

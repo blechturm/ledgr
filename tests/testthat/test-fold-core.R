@@ -682,6 +682,104 @@ test_that("scheduled skips bind and settle dividends and a failed scheduled atte
   }
 })
 
+test_that("a scheduled skip values, freezes, disposes and stops what is held, as the same decisions taken by hand do", {
+  cases <- c("no_holding", "freeze_exit", "sold_frozen", "terminal", "held_nonmember", "reentry_state",
+             "horizon_stop", "refusal_sold")
+  runs <- lapply(stats::setNames(cases, cases), scheduled_skip_run)
+  # The same decisions taken by a strategy that holds on every other session
+  # give the same economics and end the same way; their hold rows differ from
+  # skip rows by design and are not compared.
+  economic <- function(x) x[setdiff(names(x), c("event_id", "run_id"))]
+  ending <- c("completion_status", "stop_reason", "affected_exposure", "affected_exposure_ts_utc")
+  for (case in cases) {
+    by_hand <- scheduled_skip_run(case, by_hand = TRUE)
+    expect_identical(economic(by_hand$ledger), economic(runs[[case]]$ledger), label = case)
+    expect_identical(by_hand$equity, runs[[case]]$equity, label = case)
+    expect_identical(by_hand$completion[ending], runs[[case]]$completion[ending], label = case)
+  }
+  session <- function(ts) as.integer(as.Date(ts) - as.Date("2019-12-31"))
+  skipped <- function(case) {
+    d <- runs[[case]]$diagnostics
+    session(d$ts_utc[d$reason_code == "scheduled_skip"])
+  }
+  # The valuation rows of AAA, the only instrument these scenarios mark.
+  marks <- function(case) {
+    d <- runs[[case]]$diagnostics
+    d <- d[d$stage == "valuation", ]
+    stopifnot(all(d$instrument_id == "AAA"))
+    data.frame(session = session(d$ts_utc), outcome = d$outcome, quantity = d$quantity, price = d$price,
+               mark_source = d$mark_source, mark_age = d$mark_age)
+  }
+  rows <- function(session, outcome, quantity, price, mark_source, mark_age) {
+    n <- length(session)
+    data.frame(session = as.integer(session), outcome = outcome, quantity = rep_len(quantity, n),
+               price = rep_len(price, n), mark_source = mark_source, mark_age = as.integer(mark_age))
+  }
+  equity <- function(case) runs[[case]]$equity$equity
+  status <- function(case) unname(unlist(runs[[case]]$completion[c("completion_status", "stop_reason")]))
+
+  # No holding: three skips, nothing to value, and the opening cash throughout.
+  expect_identical(skipped("no_holding"), 1:3)
+  expect_identical(nrow(marks("no_holding")), 0L)
+  expect_identical(equity("no_holding"), rep(100, 4))
+
+  # AAA's close of 10 is one session old on day 2: it freezes there, is valued
+  # frozen on days 2 and 3, and leaves the frozen set at day 4's close of 13.
+  frozen <- rows(c(2, 2, 3, 4), c("frozen", "marked", "marked", "exited"), 2, c(10, 10, 10, 13),
+                 c("frozen_close", "frozen_close", "frozen_close", "current_close"), c(1, 1, 2, 0))
+  expect_identical(skipped("freeze_exit"), 1:4)
+  expect_identical(marks("freeze_exit"), frozen)
+  expect_identical(equity("freeze_exit"), c(120, 120, 120, 126, 126))
+  # The same holding as a nonmember of the universe.
+  expect_identical(skipped("held_nonmember"), 1:3)
+  expect_identical(marks("held_nonmember"), frozen)
+  expect_identical(equity("held_nonmember"), c(120, 120, 120, 126))
+
+  # Frozen on day 2 and sold by that day's decision at day 3's open of 12: the
+  # skipped day 3 still writes the exit of a holding that has left the book.
+  expect_identical(skipped("sold_frozen"), c(1L, 3L, 4L))
+  expect_identical(marks("sold_frozen"), rows(2:3, c("frozen", "exited"), c(2, 0), c(10, 12),
+                                              c("frozen_close", "current_close"), c(1, 0)))
+  expect_identical(list(runs$sold_frozen$fills$side, runs$sold_frozen$fills$qty, runs$sold_frozen$fills$price),
+                   list("SELL", 2, 12))
+  expect_identical(equity("sold_frozen"), c(120, 120, 124, 124))
+
+  # Known inactive from the skipped day 3: written off there, and its exit from
+  # the frozen set follows the disposition.
+  expect_identical(skipped("terminal"), 1:3)
+  expect_identical(marks("terminal"), rows(c(2, 2, 3, 3), c("frozen", "marked", "disposed", "exited"), c(2, 2, 2, 0),
+    c(10, 10, 0, NA), c("frozen_close", "frozen_close", "write_off", "expired_close"), c(1, 1, 0, 2)))
+  disposed <- runs$terminal$ledger[runs$terminal$ledger$event_type == "DISPOSITION", ]
+  expect_identical(list(session(disposed$ts_utc), disposed$instrument_id, disposed$position_delta, disposed$cash_delta),
+                   list(3L, "AAA", -2, 0))
+  expect_identical(equity("terminal"), c(120, 120, 100, 100))
+
+  # AAA leaves the universe on the skipped day 2 and returns on day 3 with its
+  # counter back at the default, so the day-4 decision buys it; BBB, seen on
+  # day 1, is not bought again.
+  expect_identical(skipped("reentry_state"), c(2L, 3L, 5L))
+  fills <- runs$reentry_state$fills
+  expect_identical(list(session(fills$ts_utc), fills$instrument_id, fills$qty, fills$price),
+                   list(c(2L, 5L), c("BBB", "AAA"), c(1, 1), c(20, 10)))
+
+  # A one-session horizon that refuses: stale on day 2, and the skipped day 3
+  # stops the run on AAA's 20 of exposure.
+  expect_identical(skipped("horizon_stop"), 1:2)
+  expect_identical(marks("horizon_stop"), rows(2:3, c("marked", "stopped"), 2, 10, c("stale_close", "expired_close"), 1:2))
+  expect_identical(status("horizon_stop"), c("INCOMPLETE", "valuation_horizon_exhausted"))
+  expect_identical(runs$horizon_stop$completion$affected_exposure, 20)
+  expect_identical(session(runs$horizon_stop$completion$affected_exposure_ts_utc), 3L)
+  expect_identical(equity("horizon_stop"), c(120, 120))
+
+  # Entitled on day 2 and sold at that day's open: the refused cash stops the
+  # run there on an instrument that is no longer held, with its current mark.
+  expect_identical(skipped("refusal_sold"), integer())
+  expect_identical(marks("refusal_sold"), rows(2, "stopped", 0, 10, "current_close", 0))
+  expect_identical(status("refusal_sold"), c("INCOMPLETE", "corporate_action_cash_refused"))
+  expect_identical(runs$refusal_sold$completion$affected_exposure, 0)
+  expect_identical(equity("refusal_sold"), 120)
+})
+
 test_that("a schedule with no due pulse refuses a flat run but runs a held opening, and needs declared sessions", {
   snapshot <- schedule_snapshot()
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)

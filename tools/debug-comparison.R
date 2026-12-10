@@ -89,6 +89,19 @@ worker <- function(out, lib, root) {
         due = refusal(env$entitlement_run("spin_off", effective = 7L, window = c(3L, 7L)))
       )))
     },
+    # Scheduled skips on the held valuation record, its two exceptions (a
+    # refusal for an instrument already sold, a frozen holding that left the
+    # book) and the stops and dispositions a skip can reach: economics, the
+    # complete diagnostics and the completion record with its affected
+    # exposure and time.
+    scheduled_skips = function() {
+      cases <- c("no_holding", "freeze_exit", "sold_frozen", "terminal", "held_nonmember", "reentry_state",
+                 "horizon_stop", "refusal_sold")
+      lapply(stats::setNames(cases, cases), function(case) {
+        got <- env$scheduled_skip_run(case)
+        if (inherits(got, "error")) refusal(got) else with_positions(got)
+      })
+    },
     refused_sweeps = function() {
       lapply(c(s4_cash_overflow = "s4_cash_overflow", ovf_hold_1.9 = "ovf_hold_1.9",
         ovf_sell_1.9 = "ovf_sell_1.9", ovf_sell_10 = "ovf_sell_10"), function(w) {

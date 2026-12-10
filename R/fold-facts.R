@@ -286,7 +286,7 @@ ledgr_facts_dispose <- function(marks_state, facts_state, m, i, refused, state, 
     if (!is.null(d$stopped)) return(stop(d$stopped$ids, d$stopped$reason_code, d$stopped$reasons))
     if (d$dispositions > 0L) m <- reread()
   }
-  held <- m$cids[m$columns$held]
+  held <- ledgr_marks_held(m)$ids
   inactive <- held[as.character(m$view$lifetime[held]) %in% "known_inactive"]
   if (length(inactive) > 0L) {
     labels <- as.character(m$view$terminal_event[inactive])

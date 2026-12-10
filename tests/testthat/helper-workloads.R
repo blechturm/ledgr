@@ -350,3 +350,104 @@ seeded_restart_run <- function() {
   on.exit(close(bt), add = TRUE)
   c(run_tables(bt), list(status = c(first = first, rerun = ledgr::ledgr_run_list(snapshot)$status)))
 }
+
+# Scheduled-skip scenarios: declared daily sessions from 2020-01-01 closing at
+# 16:00 UTC, zero cost, CLOCK trading every session at 1, and unless stated an
+# opening of 100 cash and 2 AAA at basis 8 held without a decision. `due`
+# names the sessions the schedule decides; every other session is a skip.
+# `by_hand` is the same decision written for a run without a schedule: it
+# holds on every session that is not due.
+#   no_holding      no position; the membership is AAA, then empty, then AAA.
+#   freeze_exit     AAA trades on days 1, 4 and 5; under a zero-session stale
+#                   horizon that freezes, it freezes on day 2 and leaves the
+#                   frozen set on day 4.
+#   sold_frozen     AAA trades on days 1, 3 and 4; the day-2 decision sells it
+#                   while frozen, at day 3's open.
+#   terminal        AAA trades on day 1 only and is known inactive, labelled
+#                   bankruptcy, from day 3; the policy writes it off.
+#   held_nonmember  the membership is CLOCK alone, so AAA is a held nonmember.
+#   reentry_state   AAA at 10 and BBB at 20, nothing held; the membership is
+#                   both, then BBB alone on day 2, then both from day 3. An
+#                   asset counter `seen` starts at 0. A decision buys one BBB
+#                   when nothing was seen, else one of each unseen member, and
+#                   counts every member it saw.
+#   horizon_stop    AAA trades on day 1 only; a one-session stale horizon that
+#                   refuses.
+#   refusal_sold    AAA at 10 with a 0.5 dividend entitled on day 2 and
+#                   effective on day 4; the day-1 decision sells it at day 2's
+#                   open, and the policy refuses the cash amount.
+scheduled_skip_case <- function(case) {
+  at <- function(day) as.POSIXct("2020-01-01 16:00:00", tz = "UTC") + (day - 1) * 86400
+  hold <- function(ctx, params) ctx$hold()
+  freeze <- function(sessions) ledgr::ledgr_valuation_stale(sessions, exhausted = "freeze")
+  held <- ledgr::ledgr_opening(cash = 100, positions = c(AAA = 2), cost_basis = c(AAA = 8))
+  spec <- list(families = list(), opening = held, strategy = hold, by_hand = hold, universe = NULL,
+               valuation = freeze(0L), asset_state = NULL,
+               policy = ledgr::ledgr_corporate_actions(held_terminal_position = "write_off"))
+  case_spec <- switch(case,
+    no_holding = list(prices = list(AAA = rep(10, 4), CLOCK = rep(1, 4)), due = "2020-01-04",
+      families = list(availability_membership(list("AAA", character(), "AAA"), days = c(1L, 2L, 4L))),
+      opening = ledgr::ledgr_opening(cash = 100), universe = ledgr::ledgr_universe_members("U")),
+    freeze_exit = list(prices = list(AAA = c(10, NA, NA, 13, 13), CLOCK = rep(1, 5)), due = "2020-01-05"),
+    sold_frozen = list(prices = list(AAA = c(10, NA, 12, 13), CLOCK = rep(1, 4)), due = "2020-01-02",
+      strategy = function(ctx, params) ctx$flat(),
+      by_hand = function(ctx, params) if (substr(ctx$ts_utc, 1L, 10L) == "2020-01-02") ctx$flat() else ctx$hold()),
+    terminal = list(prices = list(AAA = c(10, NA, NA, NA), CLOCK = rep(1, 4)), due = "2020-01-04",
+      families = list(availability_terminal(day = 3L))),
+    held_nonmember = list(prices = list(AAA = c(10, NA, NA, 13), CLOCK = rep(1, 4)), due = "2020-01-04",
+      families = list(availability_membership(list("CLOCK"), days = 1L)),
+      universe = ledgr::ledgr_universe_members("U")),
+    reentry_state = list(prices = list(AAA = rep(10, 5), BBB = rep(20, 5)), due = c("2020-01-01", "2020-01-04"),
+      families = list(availability_membership(list(c("AAA", "BBB"), "BBB", c("AAA", "BBB")), days = 1:3)),
+      opening = ledgr::ledgr_opening(cash = 100), universe = ledgr::ledgr_universe_members("U"),
+      asset_state = list(seen = 0L),
+      strategy = function(ctx, params) {
+        seen <- ctx$state$seen
+        targets <- ctx$hold()
+        if (all(seen == 0L)) targets[["BBB"]] <- 1 else targets[names(seen)[seen == 0L]] <- 1
+        ledgr::ledgr_strategy_result(targets, seen = seen + 1L)
+      },
+      by_hand = function(ctx, params) {
+        if (!substr(ctx$ts_utc, 1L, 10L) %in% c("2020-01-01", "2020-01-04")) return(ctx$hold())
+        seen <- ctx$state$seen
+        targets <- ctx$hold()
+        if (all(seen == 0L)) targets[["BBB"]] <- 1 else targets[names(seen)[seen == 0L]] <- 1
+        ledgr::ledgr_strategy_result(targets, seen = seen + 1L)
+      }),
+    horizon_stop = list(prices = list(AAA = c(10, NA, NA, NA), CLOCK = rep(1, 4)), due = "2020-01-04",
+      valuation = ledgr::ledgr_valuation_stale(1L, exhausted = "refuse")),
+    refusal_sold = list(prices = list(AAA = rep(10, 5), CLOCK = rep(1, 5)), due = "2020-01-01",
+      strategy = function(ctx, params) ctx$flat(),
+      by_hand = function(ctx, params) if (substr(ctx$ts_utc, 1L, 10L) == "2020-01-01") ctx$flat() else ctx$hold(),
+      families = list(ledgr::ledgr_facts_equity_corporate_actions(data.frame(fact_id = "sold-dividend",
+        subtype = "ordinary_cash_dividend", parent_instrument_id = "AAA", entitlement_time = at(2L),
+        effective_time = at(4L), knowledge_time = at(1L) - 86400, complete = TRUE,
+        provenance_tier = "snapshot_bound", gross_cash_per_parent_unit = 0.5, gross_cash_validated = TRUE))),
+      policy = ledgr::ledgr_corporate_actions(cash_amount = "refuse")),
+    stop("unknown scheduled-skip case: ", case))
+  spec[names(case_spec)] <- case_spec
+  spec
+}
+
+# Runs one scheduled-skip scenario and returns its plain tables with the
+# completion record, or the refusal it raised. `by_hand` drops the schedule
+# and takes the same decisions on the due sessions inside a strategy that
+# holds on every other session.
+scheduled_skip_run <- function(case, by_hand = FALSE) {
+  s <- scheduled_skip_case(case)
+  snapshot <- availability_snapshot(s$prices, s$families)
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  args <- list(snapshot, if (by_hand) s$by_hand else s$strategy, opening = s$opening,
+               cost_model = ledgr::ledgr_cost_zero(), valuation_policy = s$valuation,
+               corporate_action_policy = s$policy,
+               schedule = if (!by_hand) ledgr::ledgr_schedule_dates(as.Date(s$due)))
+  if (!is.null(s$universe)) args$universe <- s$universe
+  if (!is.null(s$asset_state)) args$asset_state <- s$asset_state
+  bt <- tryCatch(ledgr::ledgr_run(do.call(ledgr::ledgr_experiment, args), run_id = case), error = identity)
+  if (inherits(bt, "error")) return(bt)
+  on.exit(close(bt), add = TRUE)
+  tables <- run_tables(bt)
+  completion <- unclass(ledgr::ledgr_run_completion(bt))
+  tables$completion <- completion[setdiff(names(completion), "run_id")]
+  tables
+}

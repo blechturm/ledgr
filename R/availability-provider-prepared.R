@@ -514,7 +514,12 @@ ledgr_availability_provider_from_plan <- function(plan,
     )
   }
 
-  decision_view <- function(cutoff, positions) {
+  # `held_only` is the internal projection of the held-valuation amendment
+  # (Section 2.7): the complete ordered axis as always, with the lifetime and
+  # terminal facts of the held instruments only, in axis order (`held_k` their
+  # axis ordinals). Membership flags, trading status and restrictions are not
+  # resolved. The default is the full view.
+  decision_view <- function(cutoff, positions, held_only = FALSE) {
     cutoff <- as.POSIXct(cutoff, tz = "UTC")
     members <- members_at(as.numeric(cutoff))
     held <- names(positions)[as.numeric(positions) != 0]
@@ -522,6 +527,12 @@ ledgr_availability_provider_from_plan <- function(plan,
     extra <- held[!held %in% members]
     held_nonmembers <- if (length(extra) > 0L) ledgr_availability_stable_ids(extra) else character()
     axis <- unique(c(members, held_nonmembers))
+    if (held_only) {
+      held_k <- which(axis %in% held)
+      resolved <- prepared_facts(cutoff, axis[held_k])
+      return(list(axis = axis, held_k = held_k, lifetime = resolved$lifetime,
+                  terminal_event = resolved$terminal_event, lifetime_fact_id = resolved$lifetime_fact_id))
+    }
     resolved <- prepared_facts(cutoff, axis)
     restrictions <- ledgr_availability_restrictions(
       resolved$status,
