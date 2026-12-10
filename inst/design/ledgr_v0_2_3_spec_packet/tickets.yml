@@ -13699,7 +13699,90 @@ tickets:
         only), one NEWS line, the WS3 handoff of the affected
         point-in-time cells, and the remaining WS14 options for the
         maintainer's next choice.
-    evidence: []
+    evidence:
+      - >-
+        Protocol cut36-feature-inputs-1 and the frozen statistics
+        (check-pairs.R) registered at 8e3cd992, the equivalence check at
+        73f4b895 and the same-build A/A recorded before the product edit;
+        product change f147b19b in R/history-substrate.R and
+        R/history-treatment.R, the two sites and nothing else under R/ or
+        src/ ([what changed](../../../dev/bench/v0_2_3_cut36_feature_inputs/evidence/README.md#what-changed),
+        [callers](../../../dev/bench/v0_2_3_cut36_feature_inputs/evidence/README.md#who-calls-the-two-sites)). No test changes; nothing
+        under dev/feature_parity but
+        [the ticket's evidence folder](../../../dev/feature_parity/evidence/ldg3332/COMMANDS.md).
+      - >-
+        [The feature-path harness](../../../dev/bench/v0_2_3_cut36_feature_inputs/evidence/README.md#the-feature-path-harness) as Cut
+        37 left it: check.R passes against the pin on the baseline 4a4655cc
+        and on the candidate (694 cases, 52 declared), and their 12,051
+        observations are byte-identical. Two scratch faults fail it: the
+        state plane (26 signals) and the carry source index (25 signals).
+        Two further scratch builds pass it and are recorded: a provably
+        neutral edit, and a per-series last-barrier index that ignores the
+        terminal barrier, which also passes the whole suite and differs only
+        on direct calls with synthetic masks. Nothing was added to the suite
+        or the corpus for it; the finding is returned to the maintainer.
+      - >-
+        [Identity record and census](../../../dev/bench/v0_2_3_cut36_feature_inputs/evidence/README.md#identity-record-and-census):
+        identity_check.R --mode=changed-engine passes with 155 identities
+        equal; feature-engine version 9eb0d600 on the baseline and 09e335e5
+        on the candidate; the baseline's precompute refused with
+        ledgr_precomputed_engine_mismatch before any strategy call; the
+        baseline's run and saved sweep readable on the candidate, the sweep
+        keeping its stored marker; the candidate's own saved sweep read back
+        with 09e335e5. census.R's proof passes on the candidate with
+        census.csv unchanged (323 reachable, 162 bound).
+      - >-
+        [Same values at the two sites](../../../dev/bench/v0_2_3_cut36_feature_inputs/evidence/README.md#same-values-at-the-two-sites-outside-the-suite),
+        check-equivalence.R against both installed builds: 28,484 cases, 52
+        refusals of which 24 segment-missing, none differing
+        (CUT36_EQUIVALENCE_OK). It exits 1 on the state fault (72 differing),
+        the carry-source fault (11,164) and the terminal-barrier fault
+        (10,807). Not a suite test.
+      - >-
+        [Exact outputs](../../../dev/bench/v0_2_3_cut36_feature_inputs/evidence/README.md#exact-outputs): five workloads, two baseline
+        runs and one candidate run each (CUT36_PARITY_ALL_OK). Runs 13
+        surfaces and 195 columns, 191 exact including ledger_events in
+        stored order and the run configuration; the four differing columns
+        are wall-clock values that also differ between the two baseline
+        runs. Sweeps 34 columns, exact apart from their clock columns; the
+        dense sweep's t_results clock happened to agree in all three runs
+        and is named as such. tools/debug-comparison.R identical across 11
+        workloads and 49 outputs.
+      - >-
+        [Timing](../../../dev/bench/v0_2_3_cut36_feature_inputs/evidence/README.md#timing): A/A and comparison windows valid, 120/120
+        slots each. CUT36_KEEP_RULE_PASS: run_sharadar_short saves 9.40%
+        (-943.7 ms at the paired median, A/A noise 53.8 ms, 12/12 pairs
+        faster); run_sharadar_long -976.2 ms (5.42%), sweep_sharadar_short
+        -1,128.5 ms (10.54%), run_dense -4.3 ms, sweep_dense -8.5 ms. The
+        first A/A window was stopped by the maintainer after 11 slots
+        (competing R timing runs on the host) and restarted from slot 1; the
+        stopped slots are in neither record.
+        [Peak working set](../../../dev/bench/v0_2_3_cut36_feature_inputs/evidence/README.md#peak-working-set-report-only), report-only:
+        medians rose 1,856 to 1,970, 1,516 to 1,770 and 1,260 to 1,370 MiB
+        on the full-history run, the short-window run and the sweep (+115,
+        +254, +110; the probe showed about +120, +220, +85 with candidate
+        medians within 10 MiB of these). Read as repeating the probe under
+        the maintainer's 2026-12-09 disposition, with the numbers set out
+        for the close. Stage-marked diagnostic per build: R heap high-water
+        950 MiB on both, working set entering the fold 1,154 and 1,145 MiB,
+        62 and 57 collections; the cause of the higher peak is not
+        established.
+      - >-
+        [Final verification on f147b19b](../../../dev/bench/v0_2_3_cut36_feature_inputs/evidence/README.md#final-verification-on-f147b19b):
+        whole suite debug off and debug on, 625 tests and 8,098 expectations
+        each, none failed or skipped; package check without error or note, tests step passing, two warnings from building without vignettes; blocking formatting lint 229
+        files, zero findings; seven shapes walked, one instance of shape 5
+        removed and none added.
+      - >-
+        [The short-window profile](../../../dev/bench/v0_2_3_cut36_feature_inputs/evidence/README.md#the-short-window-profile-beside-the-probes):
+        feature inputs 2.51 s on the baseline and 1.52 s on the candidate
+        (2.72 s in the probe's profile), the fact reader over all callers
+        1.75 s to 0.73 s, the profiled run 10.37 s to 9.28 s. Identity
+        impact: the feature-engine version only. One NEWS line carries the
+        speed and the engine-version change. WS3 receives the affected
+        point-in-time peer cells; the
+        [remaining WS14 options](../../../dev/bench/v0_2_3_cut36_feature_inputs/evidence/README.md#identity-handoff-and-remaining-options)
+        return to the maintainer.
   - id: "LDG-3333"
     title: "Make the feature-path harness run and pass on the current build"
     workstream: 65

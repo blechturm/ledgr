@@ -1,0 +1,7 @@
+expected identities: 155 compared besides the engine version (identity_names_changed_engine.csv)
+identities compared: 155, equal: 155
+engine version base 9eb0d600e34f43be6ed410d0618185894713198d7c699bf62368c6e53f96f7d0 candidate 09e335e59a218b215b9f0043e67a5e11d3aee0d07e9332fa276929d46475bdf9 
+old precompute: ledgr_precomputed_engine_mismatch strategy calls 0 
+old store: run readable equity rows 30 sweep list 1 
+old stored sweep keeps its engine version: 9eb0d600e34f43be6ed410d0618185894713198d7c699bf62368c6e53f96f7d0 (saved with 9eb0d600e34f43be6ed410d0618185894713198d7c699bf62368c6e53f96f7d0 )
+IDENTITY CHECK PASS

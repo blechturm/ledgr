@@ -107,6 +107,15 @@ Run, sweep and walk-forward results are unchanged except as listed below.
   are no longer recomputed every pulse. One full-history point-in-time run
   with monthly rebalancing took about 10% less time. Results, records and
   refusals are unchanged.
+- Runs and sweeps on point-in-time data prepare feature inputs faster: the
+  lifetime and terminal fact reader no longer builds two planes that nothing
+  reads, and the price-carry positions are built without `ifelse()`. One
+  short-window point-in-time run with monthly rebalancing took about 9%
+  less time. Feature values, evidence, results and refusals are unchanged.
+  The feature engine version changes, so objects from
+  `ledgr_precompute_features()` made before this change must be
+  regenerated; `ledgr_sweep()` refuses them with
+  `ledgr_precomputed_engine_mismatch`.
 - Nonterminal runs no longer continue from durable pulse checkpoints. A rerun
   verifies the same run and snapshot, atomically replaces the earlier attempt's
   derived ledger, equity, diagnostic, completion and telemetry output, and
