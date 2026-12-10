@@ -6390,7 +6390,49 @@ cuts:
   - id: 36
     name: "WS14 fourth pass: remove unread and repeated work from feature input preparation"
     cut: "2026-12-09"
-    status: "accepted"
+    status: "closed"
+    closeout: >-
+      Four independent Type 1 verdicts over one completed ticket (4.000,
+      measured, not gated); no dropped ticket. The cut review returned
+      NEEDS_TYPE_2 on the evidence boundary; the maintainer dispositioned
+      it (repair the harness first as Cut 37, authorize the snapshot-hash
+      treatment, accept a memory rise that repeats the probe), and round 2
+      returned PASS_AFTER_PATCHES with three tense corrections, applied as
+      written. The close review returned CHANGES_REQUIRED with no product
+      defect: the registered peak working set increases (+115, +254 and
+      +110 MiB on the full-history run, the short-window run and the
+      sweep) exceed the probe's on the last two, and the evidence had read
+      them as repeating the probe and kept the change. That returned to
+      the maintainer, who kept the change on 2026-12-10 ("keep it, go
+      ahead with the close"); no numerical memory rule follows. Round 2
+      returned PASS_AFTER_PATCHES with one evidence-text patch, applied as
+      written; no product patch. The keep rule passed in one attempt: the
+      short-window Sharadar durable run saves 9.40% at the paired median
+      (12/12 pairs), the full-history run 5.42% and the short-window sweep
+      10.54%, with no slowdown beyond noise in the dense cells, and one
+      fresh profile puts feature inputs at 1.52 s beside the baseline's
+      2.51 s. Stored outputs are exact, and the pin check passes on both
+      builds with byte-identical observations. Identity impact: the
+      feature-engine version only; no contract, test, store-format or
+      compiled-code change. Maintainer turns: named the candidate,
+      dispositioned the cut review, accepted the cut ("accepted, go ahead
+      with cut 36"), stopped the first A/A window for competing R timing
+      runs on the host, kept the change with the registered memory
+      increases, and on 2026-12-10 accepted the close and the fast-forward
+      into local release/v0.2.3 ("accepted"); a push stays a separate
+      instruction. Carried forward, not resolved here: the cause of the
+      higher registered peak working set is not established (scratch
+      diagnostics move each build's peak by 100 to 160 MiB with the
+      measuring script on unchanged product code; memory outside R's heap
+      was not measured); the suite's terminal-barrier case calls the
+      matrix form of the carry rule only, and the close review's
+      real-caller relisting case is in no suite or corpus, so where a
+      per-series or public-surface case lands is the maintainer's choice;
+      the package check ran without built vignettes. WS3 receives the
+      affected point-in-time peer cells before certification. The
+      [remaining WS14 options](../../../dev/bench/v0_2_3_cut36_feature_inputs/evidence/README.md#identity-handoff-and-remaining-options)
+      return to the maintainer. No further feature or history preparation
+      change under this cut.
     accepted: >-
       2026-12-09 by the maintainer ("accepted, go ahead with cut 36")
       after the cut review's NEEDS_TYPE_2, the maintainer's three
@@ -7309,7 +7351,8 @@ workstreams:
   - id: 64
     name: "Remove unread and repeated work from feature input preparation (macro WS14)"
     cut: 36
-    status: "open"
+    status: "complete"
+    accepted: "2026-12-10 by the maintainer ('accepted') after the independent close review's CHANGES_REQUIRED, the maintainer's keep disposition on the registered peak working set increases, and round 2's PASS_AFTER_PATCHES with its one evidence-text patch: close the cut and fast-forward local release/v0.2.3; no push."
     depends_on_workstream: 65
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "after LDG-3332's final verification, before the cut closes", reason: "Check that no caller reads the removed planes, that the segment-missing refusal and every value of the carry calculation are unchanged on every input their callers can pass (feature inputs, the history-read masks, the treated-field read, the carry evidence), that nothing beyond the two sites changed under R/, that the harness's pin checker passes and can fail on both sites, and that the paired record supports the keep decision. Walk the seven shapes on the touched lines and inspect the dense cells and the peak working set."}

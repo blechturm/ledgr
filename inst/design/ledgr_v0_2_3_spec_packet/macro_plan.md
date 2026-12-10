@@ -1819,6 +1819,17 @@ computed on empty sets, are no longer recomputed at every pulse. The
 holds the paired result, the profile beside Cut 34's and the remaining
 options. Whether another bounded pass follows is the maintainer's choice.
 
+**Fourth bounded pass (Cut 36, closed 2026-12-10).** [Cut 36](tickets.yml)
+took two removals inside feature input preparation: the lifetime and
+terminal fact reader builds only the plane that is read, and the
+price-carry indices are built without `ifelse()`. The feature-engine
+version changes. The
+[record](../../../dev/bench/v0_2_3_cut36_feature_inputs/evidence/README.md)
+holds the paired result, the report-only peak working set increases the
+maintainer kept the change with, the profile beside the baseline's and the
+remaining options. Whether another bounded pass follows is the
+maintainer's choice.
+
 **DuckDB follow-ups for the reprofile (2026-12-07; not ticketed).** Keep
 the first pass above unchanged. Use separate Sharadar and dense records;
 do not infer a warm or dense improvement from the full-window Sharadar probe.
