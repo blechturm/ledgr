@@ -6884,9 +6884,12 @@ cuts:
       observes and settles, P4 still binds the next corporate-action
       boundary, and P5 still reconciles and updates strategy state; only
       P2 context and callback work and P3 planning are skipped. This cut
-      skips no pulse and moves no stage: on such a pulse P1 resolves facts
-      and marks for the held instruments, which are the only instruments
-      its outputs read. contract-availability-provider-and-timing: the
+      skips no pulse and moves no stage. Only an eligible initial
+      scheduled-skip view uses the held valuation record. It preserves the
+      full ordered axis and advances valuation history over every prepared
+      instrument. All other valuation-state views remain full, including
+      both exceptions and disposition re-reads; complete-close runs retain
+      their constant view. contract-availability-provider-and-timing: the
       provider keeps its four operations and its decision-axis order.
       contract-availability-context-and-state: the decision axis is
       resolved on every pulse and strategy state follows it as today.
@@ -6983,55 +6986,57 @@ cuts:
       context, the context-to-run mapping, the held mask, every field of
       the record and what each reader is handed (equity, dispositions,
       stops, freeze rows, skip evidence, reconciliation and carried
-      state), before any effect is installed, and compares errors as well
-      as values; a mismatch raises ledgr_internal_error. Debug consumes
-      the production representation after the comparison. The canonical
-      path is the full view and the exit is the amendment's. (4) The
-      corporate-action plan writes its five per-pulse column updates by
-      index into the detached column (quantity and bound in
-      bind_boundary(), quantity_checked in check_quantity_effects(),
-      cash_posted twice in post_cash()) instead of replace() on the whole
-      column (shape 7). Values, order and refusals are unchanged; the
-      set-up and disposition writes stay as they are. (5) Context
-      recording and strategy-state alignment keep their existing placement
-      after P1 stop handling and dispositions, on the final full axis;
-      nothing about departed or re-entering instruments changes, and a P1
-      stop keeps today's unprocessed-pulse behavior. (6) The replacement
-      contract text of the amendment's Section 3 is installed in
-      ../contracts.md by this cut together with a kept product change,
-      with the row in the history representation map. On a revert nothing
-      is installed and the decisions index records the accepted decision
-      as unimplemented. The witness is the extension of the existing
-      scheduled-skip topic case that the amendment's Section 5 lists:
-      public topic witnesses assert independently expected skip, freeze,
-      disposition and stop evidence, and by-hand every-pulse runs compare
-      economics and applicable state. No new test file and no test that
-      reads internals. (7) Keep the change only if the full-history
-      Sharadar durable run saves at least 5% of its paired median wall and
-      more than its A/A noise, with no slowdown beyond A/A noise in the
-      short-window run, the dense run or either sweep. A miss, tie,
-      contradictory record or any output or differential difference
-      reverts the change and returns to the maintainer; no retry and no
-      widened noise. (8) Peak working set stays report-only and is
-      reported per cell with the per-build collection diagnostic. A
-      registered paired-median rise beyond that cell's median absolute A/A
-      peak difference returns to the maintainer with the measured cost and
-      the measured speedup together, before the change is kept. No rise is
-      approved in advance, and no gc() call or other memory workaround is
-      added. (9) If implementing the record needs a reader or an exception
-      the amendment does not name, implementation stops and returns to the
-      maintainer. The fallback keeps the decision packet on every pulse
-      and measures the column writes on their own; their estimated 4.7% is
-      the difference of two probe arms, and no gate is lowered on it. (10)
-      Stopping criterion: these two sites. Considered and not taken: a
-      decision packet with missing entries for instruments that are not
-      held (ruled out by the maintainer on 2026-12-10); valuing a stretch
-      of pulses in one step (a second path inside the fold core, with
-      bit-identical sums unproven); making P1 held-only on every pulse and
-      moving the decision view into P2 (it changes the stage hand-off on
-      deciding pulses and is larger than a bounded pass); keeping the
-      decision view between fact changes (a cache before the work is
-      removed).
+      state), before the corresponding consumer effect is installed or
+      published, and compares errors as well as values; a mismatch raises
+      ledgr_internal_error. Debug consumes the production representation
+      after the comparison. The canonical path is the full view and the
+      exit is the amendment's. (4) The corporate-action plan writes its
+      five per-pulse column updates by index into the detached column
+      (quantity and bound in bind_boundary(), quantity_checked in
+      check_quantity_effects(), cash_posted twice in post_cash()) instead
+      of replace() on the whole column (shape 7). Values, order and
+      refusals are unchanged; the set-up and disposition writes stay as
+      they are. (5) Context recording and strategy-state alignment keep
+      their existing placement after P1 stop handling and dispositions, on
+      the final full axis; nothing about departed or re-entering
+      instruments changes, and a P1 stop keeps today's unprocessed-pulse
+      behavior. (6) The replacement contract text of the amendment's
+      Section 3 is installed in ../contracts.md by this cut together with
+      a kept product change, with the row in the history representation
+      map. On a revert nothing is installed and the decisions index
+      records the accepted decision as unimplemented. The witness is the
+      extension of the existing scheduled-skip topic case that the
+      amendment's Section 5 lists: public topic witnesses assert
+      independently expected skip, freeze, disposition and stop evidence,
+      and by-hand every-pulse runs compare economics and applicable state.
+      No new test file. The scheduled-skip witnesses use the public
+      surface; carrier module-property tests may call internal producers
+      directly. No test reads product source. (7) Keep the change only if
+      the full-history Sharadar durable run saves at least 5% of its
+      paired median wall and more than its A/A noise, with no slowdown
+      beyond A/A noise in the short-window run, the dense run or either
+      sweep. A miss, tie, contradictory record or any output or
+      differential difference reverts the change and returns to the
+      maintainer; no retry and no widened noise. (8) Peak working set
+      stays report-only and is reported per cell with the per-build
+      collection diagnostic. A registered paired-median rise beyond that
+      cell's median absolute A/A peak difference returns to the maintainer
+      with the measured cost and the measured speedup together, before the
+      change is kept. No rise is approved in advance, and no gc() call or
+      other memory workaround is added. (9) If implementing the record
+      needs a reader or an exception the amendment does not name,
+      implementation stops and returns to the maintainer. The fallback
+      keeps the decision packet on every pulse and measures the column
+      writes on their own; their estimated 4.7% is the difference of two
+      probe arms, and no gate is lowered on it. (10) Stopping criterion:
+      these two sites. Considered and not taken: a decision packet with
+      missing entries for instruments that are not held (ruled out by the
+      maintainer on 2026-12-10); valuing a stretch of pulses in one step
+      (a second path inside the fold core, with bit-identical sums
+      unproven); making P1 held-only on every pulse and moving the
+      decision view into P2 (it changes the stage hand-off on deciding
+      pulses and is larger than a bounded pass); keeping the decision view
+      between fact changes (a cache before the work is removed).
     sequencing: >-
       Cuts 36 and 38 are integrated; the baseline is release/v0.2.3
       cd056d51 (product b9a257e8). One workstream (67), one ticket
@@ -7055,14 +7060,16 @@ cuts:
     out_of_scope: >-
       Skipping pulses or valuing several in one step; any change to a
       deciding pulse or to an unscheduled run; the provider's coded view
-      and the decision view's own cost; the scheduled-skip row and the
-      generic mark-row writer; the accounting rows of cash postings; the
-      plan's set-up and disposition column writes; P2 to P5; feature and
-      history preparation; the durable sink; the peer suite. No compiled
-      code, no cache, no new provider operation, no new execution-mode
-      branch. Publish no speed claim from the probe.
+      and the decision view's own cost; changes to stored scheduled-skip
+      and mark-row contents; the accounting rows of cash postings; the
+      plan's set-up and disposition column writes; changes to P2 to P5
+      behavior beyond the held-record reader plumbing and debug
+      projections expressly required by amendment Sections 2.4 and 2.5;
+      feature and history preparation; the durable sink; the peer suite.
+      No compiled code, no cache, no new provider operation, no new
+      execution-mode branch. Publish no speed claim from the probe.
     workstreams: [67]
-    cut_review: "Round 1: NEEDS_TYPE_2 in [cut_review_39.md](cut_review_39.md) (independent clean-context Codex, Type 1). F1 (high): the held-only P1 result is a partial decision packet, while contract-execution-fold-carrier fixes the packet's field set, types and missingness and names ledgr_carrier_provider_view() as its producer; unchanged stored outputs do not authorize that. The question returns to the maintainer as a focused Type 2 disposition: a distinct skipped-pulse observation group with stated guarantees and debug checks, or the existing packet preserved. Its interim patch (decision (6) blocked, the unconditional no-contract-change claims removed) applied as written. F2 (medium): the draft dropped the skip-row writer's mark-source hand-off and left the held mask's completeness unstated; F3 (medium): the differential did not compare the held mask, the hand-off or error outcomes, registered no exercised cases and added no representation-map row; F4 (low): the measured inputs overstated the probe's exact-output records. All three applied as written. The review recomputed every probe timing, peak and profile bucket, walked every consumer of P1's result through P5 and publication and found no further input on which the held-only form changes a stored output under the three selectors, found the added decision_view() argument inside the four-operation rule and the branch inside the existing due/not-due distinction (neither needs Type 2), the five column writes value-identical, identity untouched, and one ticket and the full-history keep cell defensible. It reviewed no implementation. Maintainer direction 2026-12-10 on F1: a small held-valuation record for eligible scheduled skips, separate from the decision packet, written up as a short RFC amendment before implementing ('I wouldn't treat a chat decision as approval of the replacement contract text'). Bound in the direction: the full ordered axis and the valuation state advanced every pulse; the full path kept for exceptions (a pending corporate-action refusal, a formerly frozen holding that left the book); a debug comparison of what downstream stages consume against the full path. The 5% full-history gate and the memory rule stay; no peak rise is approved in advance. A packet with missing entries is ruled out; keeping the full packet is the fallback, and no gate is lowered on the column writes' estimated share. The amendment is drafted in [rfc_typed_fold_carrier_v0_2_3_held_valuation_amendment.md](../rfc/rfc_typed_fold_carrier_v0_2_3_held_valuation_amendment.md) for Type 2 review; this cut stays proposed and its decisions (1) to (3) and (6) are revised only after the amendment is accepted. The amendment's Type 2 review (Codex, CHANGES_REQUIRED, five findings applied) and focused confirmation (PASS_AFTER_PATCHES, one patch applied) are recorded beside it; the maintainer accepted the amendment and its mechanism choices on 2026-12-10 ('accepted'). This draft is revised to the accepted record: decisions (1) to (3), (5), (6), (8) and (9), the authority, the measured inputs with probe 66d251c1, workstream 67's review brief and LDG-3335's scope and acceptance. Round 2 of the cut review follows before the maintainer decides on the cut."
+    cut_review: "Round 1: NEEDS_TYPE_2 in [cut_review_39.md](cut_review_39.md) (independent clean-context Codex, Type 1). F1 (high): the held-only P1 result is a partial decision packet, while contract-execution-fold-carrier fixes the packet's field set, types and missingness and names ledgr_carrier_provider_view() as its producer; unchanged stored outputs do not authorize that. The question returns to the maintainer as a focused Type 2 disposition: a distinct skipped-pulse observation group with stated guarantees and debug checks, or the existing packet preserved. Its interim patch (decision (6) blocked, the unconditional no-contract-change claims removed) applied as written. F2 (medium): the draft dropped the skip-row writer's mark-source hand-off and left the held mask's completeness unstated; F3 (medium): the differential did not compare the held mask, the hand-off or error outcomes, registered no exercised cases and added no representation-map row; F4 (low): the measured inputs overstated the probe's exact-output records. All three applied as written. The review recomputed every probe timing, peak and profile bucket, walked every consumer of P1's result through P5 and publication and found no further input on which the held-only form changes a stored output under the three selectors, found the added decision_view() argument inside the four-operation rule and the branch inside the existing due/not-due distinction (neither needs Type 2), the five column writes value-identical, identity untouched, and one ticket and the full-history keep cell defensible. It reviewed no implementation. Maintainer direction 2026-12-10 on F1: a small held-valuation record for eligible scheduled skips, separate from the decision packet, written up as a short RFC amendment before implementing ('I wouldn't treat a chat decision as approval of the replacement contract text'). Bound in the direction: the full ordered axis and the valuation state advanced every pulse; the full path kept for exceptions (a pending corporate-action refusal, a formerly frozen holding that left the book); a debug comparison of what downstream stages consume against the full path. The 5% full-history gate and the memory rule stay; no peak rise is approved in advance. A packet with missing entries is ruled out; keeping the full packet is the fallback, and no gate is lowered on the column writes' estimated share. The amendment is drafted in [rfc_typed_fold_carrier_v0_2_3_held_valuation_amendment.md](../rfc/rfc_typed_fold_carrier_v0_2_3_held_valuation_amendment.md) for Type 2 review; this cut stays proposed and its decisions (1) to (3) and (6) are revised only after the amendment is accepted. The amendment's Type 2 review (Codex, CHANGES_REQUIRED, five findings applied) and focused confirmation (PASS_AFTER_PATCHES, one patch applied) are recorded beside it; the maintainer accepted the amendment and its mechanism choices on 2026-12-10 ('accepted'). This draft is revised to the accepted record: decisions (1) to (3), (5), (6), (8) and (9), the authority, the measured inputs with probe 66d251c1, workstream 67's review brief and LDG-3335's scope and acceptance. Round 2: PASS_AFTER_PATCHES at 9949074e in [cut_review_39_round2.md](cut_review_39_round2.md) (independent clean-context Codex, focused Type 1). Three text findings, applied as written: F1 (medium) the ticket now names its test homes (the fold-core topic cases, the carrier module-property tests in test-fold-carrier.R, the shared scenario builders in helper-workloads.R) and what the debug-comparison workloads compare; F2 (medium) the exclusions no longer contradict the held-record reader changes in the skip row and P5, and the differential runs before the corresponding consumer effect, cash posting having already happened once; F3 (low) the authority paragraph no longer says a skip reads holdings only. The review compared the decisions, workstream brief and five acceptance items with the amendment's Sections 2, 3 and 5 and found no dropped requirement or unauthorized extension, every acceptance item able to fail, every required topic case reachable from the public surface by reading, the acceptance records accurate with contracts.md unchanged, and the probe numbers matching the logs. No further design disposition is needed on the evidence inspected. It ran no R job."
 review_gate:
   status: "retired"
   authority: "inst/design/rfc/rfc_governance_lifecycle_v0_2_2_synthesis.md Section 5, accepted 2026-10-14"
@@ -7672,7 +7679,7 @@ workstreams:
     status: "open"
     depends_on_workstream: 66
     requires_review_acceptance: true
-    review: {mode: "Type 1", point: "after LDG-3335's final verification, before the cut closes", reason: "Check the product against the accepted held-valuation amendment (rfc_typed_fold_carrier_v0_2_3_held_valuation_amendment.md) and nothing wider: that the record, its eligibility, its two exceptions, the re-read after a disposition and the adapter are implemented as Sections 2.1 to 2.4 and 2.7 state; that on an eligible skip every value a reader is handed is identical to the full view's (the equity row, cash postings, dispositions, stops, freeze entry and exit, the skip row and its valuation evidence, reconciliation, the context record and strategy-state alignment), and name an input on which a reader needs an instrument the record does not hold, if there is one; that the debug construction check and the differential of Section 2.5 compare what they claim, run on every eligible skip before any effect, can fail, and leave debug off and debug on identical; that the installed contract text is the amendment's Section 3 and is true of the code; that the provider still has four operations and its axis order; that the plan's five column writes are value-identical and no other write changed; that nothing else changed under R/; that identity is untouched; and that the paired record supports the keep decision under the unchanged 5% and memory rules. Walk the seven shapes on the touched lines and inspect the dense cells, the sweeps and the peak working set."}
+    review: {mode: "Type 1", point: "after LDG-3335's final verification, before the cut closes", reason: "Check the product against the accepted held-valuation amendment (rfc_typed_fold_carrier_v0_2_3_held_valuation_amendment.md) and nothing wider: that the record, its eligibility, its two exceptions, the re-read after a disposition and the adapter are implemented as Sections 2.1 to 2.4 and 2.7 state; that on an eligible skip every value a reader is handed is identical to the full view's (the equity row, cash postings, dispositions, stops, freeze entry and exit, the skip row and its valuation evidence, reconciliation, the context record and strategy-state alignment), and name an input on which a reader needs an instrument the record does not hold, if there is one; that the debug construction check and the differential of Section 2.5 compare what they claim, run on every eligible skip before the corresponding consumer effect is installed or published, can fail, and leave debug off and debug on identical; that the installed contract text is the amendment's Section 3 and is true of the code; that the provider still has four operations and its axis order; that the plan's five column writes are value-identical and no other write changed; that nothing else changed under R/; that identity is untouched; and that the paired record supports the keep decision under the unchanged 5% and memory rules. Walk the seven shapes on the touched lines and inspect the dense cells, the sweeps and the peak working set."}
 tickets:
   - id: "LDG-3126"
     title: "Activate the v0.2.3 ticket authority"
@@ -14432,8 +14439,8 @@ tickets:
       the corporate-action plan's column writes. (a)
       R/availability-provider-prepared.R: decision_view() takes the
       internal projection argument; with it the view carries the complete
-      ordered axis and the lifetime state, terminal label and winning
-      fact of the held instruments only. (b) R/fold-carrier.R:
+      ordered axis and the lifetime state, terminal label and winning fact
+      of the held instruments only. (b) R/fold-carrier.R:
       ledgr_carrier_held_valuation(), the held valuation group in the
       field specifications and its debug construction check. (c)
       R/fold-marks.R: the held form of ledgr_marks_pulse(), the readers
@@ -14444,13 +14451,18 @@ tickets:
       p1_value() and p5_commit(): the eligibility test, the equity
       reduction and the reconciliation on the record; no new binding in
       the envelope's frame. (f) R/corporate-action-settlement.R: the five
-      per-pulse column writes of decision (4) through one by-index
-      helper. (g) tests/testthat/test-fold-core.R: the scheduled-skip
-      topic case extended under decision (6), and the carrier module
-      test extended to the new group if one covers carrier groups. (h)
-      tools/debug-comparison.R: workloads that take the eligible path and
-      both exceptions. (i) On a kept change: the amendment's Section 3
-      text in inst/design/contracts.md and the row in
+      per-pulse column writes of decision (4) through one by-index helper.
+      (g) tests/testthat/test-fold-core.R: the public scheduled-skip topic
+      cases of decision (6). tests/testthat/test-fold-carrier.R:
+      module-property tests of the new group's construction rules.
+      tests/testthat/helper-workloads.R: the small scenario builders
+      shared by the topic cases and debug comparison. (h)
+      tools/debug-comparison.R: register those scenarios to exercise the
+      eligible path and both exceptions, comparing economics, complete
+      diagnostic evidence, stops and refusals, including the completion
+      fields that carry affected exposure and time. (i) On a kept change:
+      the amendment's Section 3 text in inst/design/contracts.md and the
+      row in
       inst/design/ledgr_v0_2_2_spec_packet/history_representation_map.md.
       No other change under R/, src/ or tests/.
     acceptance:
@@ -14470,16 +14482,18 @@ tickets:
       - >-
         The record's debug construction check and the differential of the
         amendment's Section 2.5 exist and run on every eligible initial
-        skip view before any effect is installed. The whole suite passes
-        with debug on. The full-history and short-window Sharadar runs
-        and the short-window sweep each complete once with debug on.
-        tools/debug-comparison.R, run in fresh debug-off and debug-on
-        processes against the installed candidate, is exact on workloads
-        that take the eligible path and both exceptions. Four scratch
-        faults, one-off and not committed, are each detected by the
-        differential or the extended topic case: a wrong mark for a held
-        nonmember; the pending-refusal exception removed; the frozen-set
-        exception removed; one plan column write dropping its last index.
+        skip view before the corresponding consumer effect is installed or
+        published. The new held-group module-property tests pass, and the
+        whole suite passes with debug on. The full-history and
+        short-window Sharadar runs and the short-window sweep each
+        complete once with debug on. tools/debug-comparison.R, run in
+        fresh debug-off and debug-on processes against the installed
+        candidate, is exact on workloads that take the eligible path and
+        both exceptions. Four scratch faults, one-off and not committed,
+        are each detected by the differential or the extended topic case:
+        a wrong mark for a held nonmember; the pending-refusal exception
+        removed; the frozen-set exception removed; one plan column write
+        dropping its last index.
       - >-
         The scheduled-skip topic case is extended on the public surface so
         that skipped sessions hold: a pulse with no holding; a holding
