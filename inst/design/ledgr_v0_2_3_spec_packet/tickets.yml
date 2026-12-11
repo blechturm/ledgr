@@ -7328,7 +7328,19 @@ cuts:
   - id: 41
     name: "WS14 last pass: the reading pass's plain removals"
     cut: "2026-12-11"
-    status: "proposed"
+    status: "accepted"
+    accepted: >-
+      2026-12-11 by the maintainer ("1. dropping 2. accepted") after the
+      cut review's round 1 CHANGES_REQUIRED with nine applied patches and
+      round 2 PASS_AFTER_PATCHES with two: implement the retained items
+      with the six-cell protocol, the keep rule of decision (6) and the
+      memory and host rules of decisions (7) and (8). On the two items
+      decision (4) returned, the maintainer answered "dropping" to the
+      question whether to drop each or allow the test edit it needs.
+      Claude reads that as both A-12 and C-01 dropped, the reading under
+      which no test changes; 32 items remain. Implementation starts with
+      LDG-3337's protocol and baseline record before any product edit. No
+      push or merge into release/v0.2.3 without a separate instruction.
     opening: >-
       Drafted by Claude at release/v0.2.3 fb4b2113 on 2026-12-11 after the
       reading pass of the fold core returned its list to the maintainer,
