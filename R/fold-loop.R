@@ -27,10 +27,15 @@ ledgr_pulse_context_helpers <- function(lookup) {
 # in a hashed frame, or calls this function as it stands with debug on.
 ledgr_fold_envelope_plain <- function(execution, output_handler) {
   execution <- ledgr_validate_execution_spec(execution)
+  # The run's own ISO names index every pulse column below; they are the
+  # calendar's formatting of these pulses, an internal hand-off.
+  if (.ledgr_debug && !identical(execution$pulses_iso,
+      ledgr_projection_pulse_names(as.POSIXct(execution$pulses_posix, tz = "UTC")))) {
+    rlang::abort("The execution's pulse names are not the names of its pulses.", class = "ledgr_internal_error")
+  }
   # The pulses' columns on the prepared axis. A pulse outside the axis is
   # refused at E by ledgr_history_substrate_fold_reader() below.
-  pulse_cols <- unname(execution$history_substrate$pulse_index[
-    ledgr_projection_pulse_names(as.POSIXct(execution$pulses_posix, tz = "UTC"))])
+  pulse_cols <- unname(execution$history_substrate$pulse_index[execution$pulses_iso])
   run_id <- execution$run_id
   ids <- execution$instrument_ids
   n <- length(ids)
@@ -62,7 +67,7 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
     pulse_seeds <- ledgr_pulse_seeds(seed, seq_len(n_pulse))
   }
   history_reader <- ledgr_history_substrate_fold_reader(substrate, pulses_posix,
-    feature_defs = feature_defs, active_alias_map = active_alias_map)
+    feature_defs = feature_defs, active_alias_map = active_alias_map, pulse_names = pulses_iso)
   # The mark state owns the schedule, frozen holdings and valuation rows.
   marks_state <- ledgr_marks_run_state(bars, ids, substrate, provider, history_reader, execution$decision_due,
     as.character(execution$opening_frozen %||% character()), marked = !is.null(execution$corporate_action_plan) ||
@@ -86,7 +91,7 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
   # context; one binding, as marks_state. Built from the fold's own handler
   # after init_buffers() (its room).
   facts_state <- ledgr_facts_run_state(execution, output_handler, ids, !is.null(marks_state$state), max_events)
-  projection_idx <- as.integer(unname(projection$pulse_index[ledgr_projection_pulse_names(pulses_posix)]))
+  projection_idx <- as.integer(unname(projection$pulse_index[pulses_iso]))
   if (anyNA(projection_idx)) {
     rlang::abort("Runtime projection must cover every fold pulse.", class = "ledgr_invalid_fold_execution")
   }
@@ -307,8 +312,12 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
       # The plan's clocks, cash posting into the capture and quantity
       # checks, in their fixed order (fold-facts.R).
       posted <- ledgr_facts_post(facts_state, i, run_id, event_seq, cash, pos, book, ids, close)
-      settle(posted$state, i)
-      event_seq <<- posted$next_event_seq
+      # A post that leaves the sequence unchanged returns the state it was
+      # given: installing it would change nothing.
+      if (posted$next_event_seq != event_seq) {
+        settle(posted$state, i)
+        event_seq <<- posted$next_event_seq
+      }
       refused <- posted$stopped %||% facts_state$plan$check_quantity_effects(i)
     }
     if (.ledgr_debug && !is.null(facts_state$plan)) ledgr_facts_debug_settled(facts_state, i, cash, pos, book)

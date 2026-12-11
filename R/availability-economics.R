@@ -50,6 +50,7 @@ ledgr_availability_valuation_state <- function(bars_mat,
   row_by_id <- stats::setNames(seq_len(n_source), instrument_ids)
   row_index_builds <- row_index_builds + 1L
   row_index_cells <- length(row_by_id)
+  pulses_num <- as.numeric(pulses_posix)
   last_close <- rep(NA_real_, n_source)
   last_pulse <- rep(NA_integer_, n_source)
   current_pulse <- 0L
@@ -130,9 +131,10 @@ ledgr_availability_valuation_state <- function(bars_mat,
       source[frozen] <- "frozen_close"
     }
     names(source) <- axis
-    source_ts <- stats::setNames(.POSIXct(rep(NA_real_, length(axis)), tz = "UTC"), axis)
     has_source <- !is.na(source_position)
-    source_ts[has_source] <- pulses_posix[source_position[has_source]]
+    source_num <- rep(NA_real_, length(axis))
+    source_num[has_source] <- pulses_num[source_position[has_source]]
+    source_ts <- stats::setNames(.POSIXct(source_num, tz = "UTC"), axis)
 
     list(
       mark = mark,

@@ -339,7 +339,8 @@ ledgr_history_substrate_bind_features <- function(substrate, projection) {
 ledgr_history_substrate_fold_reader <- function(substrate,
                                                 pulses_posix,
                                                 feature_defs = list(),
-                                                active_alias_map = NULL) {
+                                                active_alias_map = NULL,
+                                                pulse_names = NULL) {
   ledgr_history_substrate_require(substrate)
   service <- ledgr_history_read_service(
     substrate,
@@ -347,7 +348,7 @@ ledgr_history_substrate_fold_reader <- function(substrate,
     active_alias_map = active_alias_map
   )
   pulse_columns <- unname(substrate$pulse_index[
-    ledgr_projection_pulse_names(as.POSIXct(pulses_posix, tz = "UTC"))
+    pulse_names %||% ledgr_projection_pulse_names(as.POSIXct(pulses_posix, tz = "UTC"))
   ])
   if (anyNA(pulse_columns)) {
     rlang::abort(

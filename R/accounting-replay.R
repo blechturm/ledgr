@@ -59,7 +59,31 @@ ledgr_accounting_rows <- function(..., .n = NULL) {
     ))
   }
   for (name in names(supplied)) out[[name]] <- supplied[[name]]
-  as.data.frame(out[ledgr_accounting_event_columns()], stringsAsFactors = FALSE)
+  out <- out[ledgr_accounting_event_columns()]
+  # Plain full-length columns are a frame already. Everything else, and
+  # every refusal, is as.data.frame()'s (the canonical path): recycling,
+  # element names, classed and structured columns. The direct frame goes
+  # when no caller on the fold path builds one frame per posting.
+  if (.n > 0L && all(vapply(out, ledgr_accounting_plain_column, logical(1), n = .n))) {
+    rows <- structure(out, class = "data.frame", row.names = .set_row_names(.n))
+    if (.ledgr_debug && !identical(rows, as.data.frame(out, stringsAsFactors = FALSE))) {
+      rlang::abort("Directly framed accounting rows differ from as.data.frame().", class = "ledgr_internal_error")
+    }
+    return(rows)
+  }
+  as.data.frame(out, stringsAsFactors = FALSE)
+}
+
+# A column the direct frame accepts: an atomic vector of length `n` with no
+# attributes, or a plain POSIXct (class exactly POSIXct/POSIXt, integer or
+# double storage, no attribute but class and an optional tzone). A POSIXct
+# subclass can have its own as.data.frame() method and is not accepted.
+ledgr_accounting_plain_column <- function(x, n) {
+  if (!is.atomic(x) || length(x) != n) return(FALSE)
+  a <- attributes(x)
+  if (is.null(a)) return(TRUE)
+  identical(a[["class"]], c("POSIXct", "POSIXt")) && (is.integer(x) || is.double(x)) &&
+    all(names(a) %in% c("class", "tzone"))
 }
 
 ledgr_empty_prepared_accounting_events <- function(instrument_ids = character()) {

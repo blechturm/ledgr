@@ -560,6 +560,56 @@ test_that("a fill's fee is split over its close and open legs in proportion to t
   expect_identical(leg$event_seq, c(7L, 7L))
 })
 
+test_that("accounting rows are as.data.frame() of their ordered columns for every kind of column", {
+  # The typed columns in event order with `supplied` set, and what
+  # as.data.frame() makes of them: a frame, or a refusal's class and message.
+  outcome <- function(expr) tryCatch(expr, error = function(e) list(class = class(e), message = conditionMessage(e)))
+  canonical <- function(supplied, n) {
+    cols <- ledgr:::ledgr_accounting_empty_columns(n)
+    cols[names(supplied)] <- supplied
+    outcome(as.data.frame(cols[ledgr:::ledgr_accounting_event_columns()], stringsAsFactors = FALSE))
+  }
+  rows <- function(supplied, n) outcome(do.call(ledgr:::ledgr_accounting_rows, c(supplied, list(.n = n))))
+  same <- function(supplied, n) {
+    expected <- canonical(supplied, n)
+    expect_identical(rows(supplied, n), expected)
+    expected
+  }
+  at <- as.POSIXct("2020-01-01", tz = "UTC") + 0:1
+  # Plain full-length columns of every stored type, with double-stored,
+  # integer-stored and zone-less plain times.
+  plain <- list(event_id = c("e1", "e2"), ts_utc = at, event_type = c("CASHFLOW", "CASHFLOW"), event_seq = 1:2,
+                cash_delta = c(1.5, -2), late_arrival = c(TRUE, NA), mark_age = c(0L, NA),
+                mark_source_ts_utc = .POSIXct(1:2, tz = "UTC"))
+  frame <- same(plain, 2L)
+  expect_s3_class(frame, "data.frame")
+  expect_identical(names(frame), ledgr:::ledgr_accounting_event_columns())
+  expect_identical(frame$ts_utc, at)
+  expect_identical(do.call(ledgr:::ledgr_accounting_rows, plain), frame)
+  same(list(event_id = "e1", ts_utc = .POSIXct(1)), 1L)
+  # A named column gives the frame its row names and loses its own.
+  named <- same(list(event_id = c(a = "e1", b = "e2")), 2L)
+  expect_identical(rownames(named), c("a", "b"))
+  expect_null(names(named$event_id))
+  # A subclass of POSIXct keeps its own conversion.
+  registerS3method("as.data.frame", "ledgr_accounting_test_time",
+                   function(x, ...) data.frame(x = as.numeric(x) + 99), envir = baseenv())
+  shifted <- same(list(ts_utc = structure(c(1, 2), class = c("ledgr_accounting_test_time", "POSIXct", "POSIXt"),
+                                          tzone = "UTC")), 2L)
+  expect_identical(shifted[[3L]], c(100, 101))
+  # List and matrix columns are expanded, not stored.
+  expect_gt(ncol(same(list(matched_label = list("a", "b")), 2L)), 31L)
+  expect_null(dim(same(list(qty = matrix(c(1, 2), ncol = 1L)), 2L)$qty))
+  # Factor, AsIs and attributed columns go through their own methods.
+  expect_s3_class(same(list(side = factor(c("BUY", "SELL"))), 2L)$side, "factor")
+  same(list(source = I(c("s1", "s2"))), 2L)
+  same(list(ts_utc = structure(at, label = "close")), 2L)
+  # A short column recycles to a larger `.n` or refuses; no row is a frame too.
+  expect_identical(same(list(event_id = "e1"), 3L)$event_id, rep("e1", 3L))
+  expect_identical(same(list(event_id = c("e1", "e2")), 3L)$class[[1L]], "simpleError")
+  expect_identical(nrow(same(list(), 0L)), 0L)
+})
+
 test_that("stored ledger rows are validated before replay: malformed rows refuse", {
   # An opening of 10 at 100 and a sale of 15 at 120 with a fee of 5.
   rows <- ledgr:::ledgr_accounting_rows(event_id = c("e1", "e2"), run_id = "r",
