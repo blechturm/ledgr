@@ -7388,44 +7388,131 @@ cuts:
       Proposed, accepted only with this cut. (1) The batch is the 36 items
       of section 1 of the list (A-01 to A-07, A-09 to A-17, A-20 to A-22;
       C-01 to C-15, C-18, C-21), each implemented as the smallest edit
-      that removes the work the item names. Nothing else changes under R/.
-      (2) Every item leaves every stored output, every context value a
-      strategy can read and every refusal (class, message, payload and
-      order) identical. An item that cannot be made so, whose edit would
-      change a bound helper of the feature engine (the census decides), or
-      whose description turns out wrong on a closer reading, is dropped
-      from the batch and named in the evidence with the reason; it is not
-      replaced by another change. (3) Four items rest on an invariant or
-      rewrite a comparison, and each gets a debug check that compares it
-      with the existing form and raises ledgr_internal_error on a
-      difference: A-02, the scalar cash test against all.equal() on every
-      evaluation; A-13, the carried key positions against match(); A-15,
-      the decision axis without duplicates; A-20, a skipped cursor seek
-      against the full scan. The existing form is the canonical one. The
-      other items are deletions of values no reader takes or rewrites
-      whose result is the same object, and get no check of their own. (4)
-      Tests. No new test file and no test per item. The existing suite in
-      both debug modes, the exact-output comparison and
-      tools/debug-comparison.R are the witnesses. Each of the four debug
-      checks is shown to fail once by a scratch fault that is not kept. If
-      a suite test reads something an item removes (the durable handler's
-      keep method in C-15, a lookup field in A-09 to A-11), that item
-      returns to the maintainer; no test is changed to make room for it.
-      No test reads product source or asserts a time. (5) Measurement. One
+      that removes the work the item names, except where decision (2)
+      drops an item or decision (4) returns one. Nothing else changes
+      under R/. (2) Every item leaves every stored output, every context
+      value a strategy can read and every refusal (class, message, payload
+      and order) identical. An item that cannot be made so, whose edit
+      would change a bound helper of the feature engine (the census
+      decides), or whose description turns out wrong on a closer reading,
+      is dropped from the batch and named in the evidence with the reason;
+      it is not replaced by another change. C-03 is dropped. Its
+      normalizer checks the input names before a dispatched numeric
+      conversion; this does not prove uniqueness of names read from the
+      converted amount. Retain the fast-path duplicate guards. No
+      replacement optimization or normalizer change enters this cut. A-15
+      is dropped: fixed_ids is not proved unique at every provider entry,
+      and removing unique() changes the existing provider answer for
+      duplicate configured members. Keep the existing axis construction.
+      A-16 may use a member-prefix construction only where the member list
+      is proved distinct; preserve the canonical membership result for
+      duplicate fixed members, or drop A-16 and record why. Do not
+      strengthen config validation in this cut. A-13 and A-21 change only
+      provider-internal plumbing. facts, decision_view and execution_view
+      keep their existing arguments, output field order, names, types,
+      attributes, cutoff values and refusal behavior for all callers.
+      Preserve configured member order, duplicate requested IDs, unknown
+      held IDs and empty selections. Before timing, compare complete
+      baseline/candidate operation results on mixed calls with repeated
+      and descending cutoffs, including a next-open cutoff followed by an
+      earlier close. Numeric epoch plumbing does not replace the classed
+      boundary behavior seen by independent callers. C-18 preserves the
+      canonical ordered column list before framing, including supplied
+      NULLs, repeated names and original replacement order. Invalid or
+      nonplain .n inputs retain the original constructor path and its
+      refusal before unknown-column checks; do not normalize .n earlier or
+      differently. Supplied columns retain their existing handling and
+      nonplain framing delegates to as.data.frame() exactly as before.
+      C-21 omits later repeated shape/equity checks only on the fold's
+      plain immutable operands: sq, equity, close, IDs and the primitive
+      compiled-step contents. Inputs that can dispatch user methods retain
+      the original checks at every max-weight step. Do not coerce them
+      into the optimized domain. The first check remains at the first
+      max-weight step, after any preceding long-only steps, and every
+      per-step price refusal and debug post-risk check stays. (3) Four
+      items rest on an invariant or rewrite a comparison, and each gets a
+      debug check that compares it with the existing form and raises
+      ledgr_internal_error on a difference: A-02, the scalar cash test
+      against all.equal() on every evaluation; A-13, the carried key
+      positions against match(); A-15, the decision axis without
+      duplicates; A-20, a skipped cursor seek against the full scan. The
+      existing form is the canonical one. The A-15 check is omitted with
+      that dropped item. Where A-16 uses the member-prefix shortcut, debug
+      compares its flags with axis %in% members. For C-18, debug
+      constructs the canonical ordered column list using the original
+      defaults and replacement operations and compares it with the
+      replacement list by identical() before framing; a difference raises
+      ledgr_internal_error. Keep the existing direct-frame/as.data.frame
+      debug comparison on its existing plain-input domain. Do not invoke
+      user S3 framing methods an extra time. C-07 captures
+      tail_before_append under the same debug argument that reads the
+      witness, before tail is modified; the appended-lot assertion and its
+      inputs remain unchanged. Other existing debug checks stay. Each new
+      comparison must fail under a scratch fault. A-02 preserves
+      all.equal's target/current direction: recorded cash is the target at
+      P3 and posted cash at P5. After numeric conversion, paired missing
+      operands compare equal; exactly equal operands, including equal
+      infinities, compare equal. Otherwise use abs(target-current)/scale
+      <= t, rejecting missing differences, with scale = abs(target) only
+      when that scale is finite and greater than t, and scale = 1
+      otherwise. Keep the exact-equality short circuit and both refusals
+      in their existing order. Debug compares the replacement Boolean with
+      the canonical expression on every evaluation that reaches the
+      tolerance test, before acting on it. A-20 caches the earliest unread
+      boundary of its own immutable segment table. Initialize or recompute
+      it after every full re-seek and every advancing scan, including
+      rewinds. A skip requires a nondecreasing cutoff strictly below that
+      boundary, and still records last_cutoff. Equality takes the
+      canonical scan. Define the exhausted/empty case as Inf without
+      adding warnings. Debug evaluates the full scan from a copy of the
+      pre-seek cursor and compares the resulting cursor and readable
+      codes, without changing production cursor state or instrumentation.
+      (4) Tests. No new test file and no test per item. The existing suite
+      in both debug modes, the exact-output comparison and
+      tools/debug-comparison.R are the witnesses. Each debug check
+      required by decision (3) is shown to fail once by a scratch fault
+      that is not kept. If a suite test reads something an item removes
+      (the durable handler's keep method in C-15, a lookup field in A-09
+      to A-11), that item returns to the maintainer; no test is changed to
+      make room for it. No test reads product source or asserts a time.
+      A-12 and C-01 return to the maintainer before implementation.
+      Existing tests consume the planner's run-axis next_open argument and
+      the emitter's tick argument. Their proposed interface changes are
+      not authorized by this no-test-change cut. Until an explicit
+      disposition, leave both items unimplemented and record them as
+      returned, not done. Keep no unused compatibility argument and do not
+      alter a fixture to make either edit fit. (5) Measurement. One
       protocol on the shared harness with Cut 40's five cells and a sixth,
       the full-history Sharadar run with no schedule
       (run_sharadar_long_unscheduled: the same workload with schedule =
       NULL), twelve alternating fresh-process pairs per cell, the
       same-build A/A on the baseline first, the paired statistics frozen
-      in one script before the first slot. (6) Keep rule, set by the
-      maintainer on 2026-12-11 ("Faster beyond noise"). Keep the batch
-      only if (a) no cell's paired median is slower by more than that
-      cell's A/A noise, and (b) the unscheduled full-history run's paired
-      median saving is greater than its A/A noise and at least 7 of its 12
-      pairs are faster. There is no 5% threshold. A miss, a tie, a
-      contradictory record or any output difference reverts the whole
-      batch and returns to the maintainer; no retry, no widened noise, and
-      no subset is kept without the maintainer. (7) Peak working set stays
+      in one script before the first slot. The frozen script checks all
+      six cells and all twelve unaltered pairs in both windows, with
+      matching work and baseline identity. Preserve Cut 40's five
+      workloads exactly; the sixth differs from its long Sharadar run only
+      by schedule = NULL and carries a distinct work descriptor. Ratio
+      bounds remain validity sentinels. Before the first slot, demonstrate
+      the frozen decision logic on synthetic records that separately
+      violate a regression bound, the main saving bound, the seven-pair
+      count, the peak-memory return and the foreign-R rule; none may
+      report KEEP. These are checker probes, not product tests or a timing
+      window. (6) Keep rule, set by the maintainer on 2026-12-11 ("Faster
+      beyond noise"). For each cell let d_i = 1000 * (candidate_seconds_i
+      - base_seconds_i) for its twelve registered pairs, and N =
+      median(abs(d_i)) from that cell's baseline A/A record. N is in
+      milliseconds and is not MAD about the paired median or a
+      percentage/ratio statistic. Keep only if median(d_i) <= N for every
+      cell, and, for run_sharadar_long_unscheduled, -median(d_i) > N and
+      sum(d_i < 0) >= 7. Equality of a pair's times does not count as
+      faster. Equality of the main saving to noise fails; equality of a
+      regression-cell slowdown to noise satisfies its non-regression
+      bound. The seven-pair condition additionally rejects a
+      six-faster/six-slower split whose even-sample median saving exceeds
+      noise. There is no 5% threshold. A failed bound or count, invalid
+      record, contradictory record or output difference reverts the entire
+      batch and returns to the maintainer. No retry, widened noise or
+      retained subset is authorized. (7) Peak working set stays
       report-only and is reported per cell. A registered paired-median
       rise beyond that cell's median absolute A/A peak difference returns
       to the maintainer with the measured cost and the measured saving
@@ -7433,18 +7520,38 @@ cuts:
       workaround is added. (8) A window that shares the host with another
       R process is not a record; it returns to the maintainer and is not
       rerun without their word. The exception made for Cut 40 does not
-      carry over. (9) The registered window measures the verified
+      carry over. The Cut 41 script checks foreign_r in every raw.csv row
+      and every host.csv before/during/after snapshot for both windows.
+      Any nonempty annotation returns the window to the maintainer;
+      missing required host evidence refuses it. No annotation is silently
+      filtered. The host must remain reserved throughout; endpoint samples
+      cannot establish the absence of a process that starts and exits
+      entirely between samples. Record that observation limit. The shared
+      checker's background-activity policy does not discharge this
+      cut-specific rule. (9) The registered window measures the verified
       candidate. If a later review changes a file under R/ or src/,
       whether the record stands returns to the maintainer before the
-      close. (10) The evidence accounts for every item: done or dropped,
-      its actual net production lines, and, where the list gives a profile
-      size, its functions' samples before and after in one scheduled and
-      one unscheduled profile per build. (11) Stopping criterion: these 36
-      items. Not taken: the list's section 2 (A-08, A-23 to A-27, C-16,
-      C-17, C-19, C-20, C-23), which goes to the sweep-architecture RFC as
-      input, and its section 3 (A-18, A-19, A-28, C-22), which needs a
-      contract or amendment change. This is the last WS14 pass, whatever
-      the record shows.
+      close. (10) One item table records all 36 candidates as done,
+      dropped or returned, with reason, changed symbols and final diff
+      locations, actual net production lines, the invariant/reader or
+      refusal argument, and a pointer to the applicable existing test or
+      baseline/candidate probe. Record shared edits once and
+      cross-reference overlapping items. Give the total and, where the
+      list gives a profile size, the functions' before/after samples in
+      one scheduled and one unscheduled profile per build. Before timing,
+      exercise retained changes outside the six workloads with small exact
+      comparisons: corporate cash/disposition, declared state with skip
+      and changing axes, multiple max-weight steps and refusal order,
+      provider mixed/rewinding reads, fixture contexts and pulse
+      inspection. Reuse suitable existing suite cases; missing equivalence
+      evidence uses a small probe, without changing tests or adding one
+      test per item. These records support the one batch decision and do
+      not authorize keeping a subset. (11) Stopping criterion: the items
+      decision (1) keeps. Not taken: the list's section 2 (A-08, A-23 to
+      A-27, C-16, C-17, C-19, C-20, C-23), which goes to the
+      sweep-architecture RFC as input, and its section 3 (A-18, A-19,
+      A-28, C-22), which needs a contract or amendment change. This is the
+      last WS14 pass, whatever the record shows.
     sequencing: >-
       Cut 40 is integrated; the baseline is release/v0.2.3 fb4b2113
       (product 5811b926). One workstream (69), one ticket (LDG-3337).
@@ -7477,6 +7584,7 @@ cuts:
       no new execution-mode branch. Publish no speed claim from the
       estimates.
     workstreams: [69]
+    cut_review: "Round 1: CHANGES_REQUIRED in [cut_review_41.md](cut_review_41.md) (independent clean-context Codex CLI, gpt-6.1-sol/high, Type 1, draft d6ee6b72). It read every one of the 36 items against its readers and callers: 22 hold, ten hold with a stated condition, two are wrong and two are not plain as described; two of the 36 (A-12 and C-01) change interfaces that suite tests call. F1 (high): C-03 is wrong; names read after a dispatched numeric conversion are not proved unique, and a reproduced helper input changes its result; dropped. F2 (medium): A-15 is wrong for a provider built with duplicate fixed members; dropped, and A-16 is conditioned on a distinct member list. F3 (high): A-12 and C-01 change interfaces that existing tests call; both return to the maintainer before implementation. F4 (medium): A-02's scalar test is stated exactly, with its direction and missing and non-finite cases. F5 (medium): A-13, A-20 and A-21 are conditioned on unchanged provider operations for every caller, complete invalidation of the cursor's remembered boundary and a baseline/candidate comparison on rewinding reads. F6 (high): C-18 and C-21 are conditioned on unchanged refusal order and on plain operands only. F7 (medium): the debug checks are reset (A-02, A-13, A-16, A-20, C-18; C-07's witness captured under the kernel's own debug argument). F8 (medium): the keep rule's noise statistic, ties and the seven-pair count are defined, the frozen script must itself enforce the foreign-R rule, and its decision logic is probed on synthetic records before the first slot. F9 (low): decision (10) becomes one item table with changed symbols, the argument for each item and comparisons outside the six workloads. All nine applied with the review's text. Found clean: the scheduled-skip items against contract-execution-fold-core, the lookup fields' readers, routing through the one fold, and identity (no edited function is a bound helper; census 323 reachable, 162 bound, replacement proof PASS). It did not find the reading's note that inspection code calls provider$facts directly. It reviewed no implementation."
 review_gate:
   status: "retired"
   authority: "inst/design/rfc/rfc_governance_lifecycle_v0_2_2_synthesis.md Section 5, accepted 2026-10-14"
@@ -8104,7 +8212,7 @@ workstreams:
     status: "open"
     depends_on_workstream: 68
     requires_review_acceptance: true
-    review: {mode: "Type 1", point: "after LDG-3337's final verification, before the cut closes", reason: "Check that each kept item leaves every value identical and nothing wider, against the list's own claim for it: that a deleted value has no reader on any path (run, sweep, walk-forward, pulse inspection, fixtures); that a skipped computation is skipped only where its result is unread, and that a scheduled skip still does what contract-execution-fold-core keeps on it; that a rewrite returns the same value, type, names and attributes on every input its callers can pass, including empty, NA and non-finite operands; that the scalar cash test equals all.equal() wherever the two refusals can be reached and that their class, message and order are unchanged; that the provider's public facts entry and its four operations are unchanged; that the four debug checks compare what they claim, run where decision (3) says and can fail; that every dropped item is named with a reason and no other change entered under R/; that no bound helper of the feature engine changed and identity is untouched; that no test was changed to make room for an item; and that the paired record supports the keep decision under decisions (6) to (8). Walk the seven shapes on the touched lines and inspect all six cells and the peak working set."}
+    review: {mode: "Type 1", point: "after LDG-3337's final verification, before the cut closes", reason: "Check that each kept item leaves every value identical and nothing wider, against the list's own claim for it: that a deleted value has no reader on any path (run, sweep, walk-forward, pulse inspection, fixtures); that a skipped computation is skipped only where its result is unread, and that a scheduled skip still does what contract-execution-fold-core keeps on it; that a rewrite returns the same value, type, names and attributes on every input its callers can pass, including empty, NA and non-finite operands; that the scalar cash test equals all.equal() wherever the two refusals can be reached and that their class, message and order are unchanged; that the provider's public facts entry and its four operations are unchanged; that the debug checks required by decision (3) compare what they claim, run where decision (3) says and can fail; that every dropped item is named with a reason and no other change entered under R/; that no bound helper of the feature engine changed and identity is untouched; that no test was changed to make room for an item; and that the paired record supports the keep decision under decisions (6) to (8). Walk the seven shapes on the touched lines and inspect all six cells and the peak working set."}
 tickets:
   - id: "LDG-3126"
     title: "Activate the v0.2.3 ticket authority"
@@ -15243,7 +15351,7 @@ tickets:
         failed, and the two warnings are the absence of built vignettes;
         later commits change only tickets.yml, which the build ignores.
   - id: "LDG-3337"
-    title: "Remove the 36 pieces of unread, repeated and re-checked per-pulse work the reading pass listed"
+    title: "Remove the unread, repeated and re-checked per-pulse work the reading pass listed"
     workstream: 69
     status: "open"
     priority: "P1"
@@ -15254,26 +15362,29 @@ tickets:
       sorted
       list](../../../dev/bench/v0_2_3_cut41_reading_removals/reading/reading_pass_list.md)
       describes it. (a) R/fold-loop.R: A-02, A-03, A-04, A-05, A-06, A-07,
-      A-09, A-10, A-11, A-12, C-01, C-13, C-14. (b) R/pulse-context.R:
-      A-09, A-10, A-11. (c) R/strategy-contracts.R: A-01. (d)
-      R/fold-plan.R: A-12. (e) R/availability-provider-prepared.R: A-13,
-      A-14, A-15, A-16, A-20, A-21. (f) R/availability-provider.R: A-22.
-      (g) R/fold-carrier.R: A-21. (h) R/fold-marks.R: A-17. (i)
-      R/fold-facts.R: C-01. (j) R/strategy-helpers.R and
-      R/strategy-types.R: C-02, C-03, C-04, C-05. (k)
-      R/availability-economics.R: C-06. (l) R/lot-accounting.R: C-07. (m)
-      R/corporate-action-settlement.R: C-08, C-09, C-10. (n)
+      A-09, A-10, A-11, C-13, C-14. (b) R/pulse-context.R: A-09, A-10,
+      A-11. (c) R/strategy-contracts.R: A-01. (e)
+      R/availability-provider-prepared.R: A-13, A-14, A-16, A-20, A-21.
+      (f) R/availability-provider.R: A-22. (g) R/fold-carrier.R: A-21. (h)
+      R/fold-marks.R: A-17. (j) R/strategy-helpers.R: C-02, C-04, C-05.
+      (k) R/availability-economics.R: C-06. (l) R/lot-accounting.R: C-07.
+      (m) R/corporate-action-settlement.R: C-08, C-09, C-10. (n)
       R/position-facts.R: C-11, C-12. (o) R/output-handler.R: C-15. (p)
       R/accounting-replay.R and R/backtest-runner.R: C-18. (q)
-      R/risk-model.R: C-21. The four debug checks of decision (3) sit
-      beside A-02, A-13, A-15 and A-20. No other change under R/ or src/,
-      and no change under tests/.
+      R/risk-model.R: C-21. Decision (3) owns the debug comparisons for
+      A-02, A-13, A-16, A-20 and C-18, where those items are retained, and
+      the preservation of C-07's existing witness. Dropped items add no
+      checks. Dropped by the cut review: C-03 and A-15. Returned to the
+      maintainer before implementation: A-12 (R/fold-loop.R,
+      R/fold-plan.R) and C-01 (R/fold-loop.R, R/fold-facts.R). No other
+      change under R/ or src/, and no change under tests/.
     acceptance:
       - >-
-        Every one of the 36 items is implemented as the list states, or
-        dropped and named with its reason under decision (2). The evidence
-        gives each item's outcome and its actual net production lines, and
-        the total. No other change entered under R/, src/ or tests/.
+        Every one of the 36 candidates is recorded as done, dropped or
+        returned under decisions (2), (4) and (10), and each done item is
+        implemented as the list and those decisions state. The evidence
+        holds decision (10)'s item table and comparisons. No other change
+        entered under R/, src/ or tests/.
       - >-
         Stored outputs are exact. For the installed baseline fb4b2113 and
         the candidate, run in the same work folder, on the six cells of
@@ -15286,12 +15397,12 @@ tickets:
         census.R's replacement proof passes with no helper added, removed or
         rebound (source locations may be refreshed).
       - >-
-        The four debug checks of decision (3) exist, run where it says and
-        each fails once under a scratch fault that is not kept. The whole
-        suite passes with debug on and with debug off, unchanged. The six
-        cells each complete once with debug on. tools/debug-comparison.R,
-        run in fresh debug-off and debug-on processes against the installed
-        candidate, is exact.
+        The debug checks required by decision (3) exist, run where it says
+        and each fails once under a scratch fault that is not kept. The
+        whole suite passes with debug on and with debug off, unchanged. The
+        six cells each complete once with debug on.
+        tools/debug-comparison.R, run in fresh debug-off and debug-on
+        processes against the installed candidate, is exact.
       - >-
         Before product edits, register one Cut 41 protocol under
         dev/bench/timing/protocols/ on the shared runner and checker with
