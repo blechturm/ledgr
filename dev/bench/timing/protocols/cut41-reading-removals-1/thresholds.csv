@@ -1,0 +1,7 @@
+cell,bound
+run_sharadar_long,1000
+run_sharadar_short,1000
+run_dense,1000
+sweep_sharadar_short,1000
+sweep_dense,1000
+run_sharadar_long_unscheduled,1000

@@ -1,0 +1,11 @@
+control: saving 2 ms, nothing else       CUT41_KEEP           as required
+regression cell 2 ms slower              CUT41_TIMING_MISS    as required
+regression cell exactly at its noise     CUT41_KEEP           as required
+main saving equal to noise               CUT41_TIMING_MISS    as required
+main cell unchanged                      CUT41_TIMING_MISS    as required
+six pairs faster, six slower             CUT41_TIMING_MISS    as required
+peak rise 2 MiB                          CUT41_MEMORY_RETURN  as required
+foreign R in one raw row                 CUT41_HOST_RETURN    as required
+foreign R in one host snapshot           CUT41_HOST_RETURN    as required
+one slot's host snapshot missing         refused              as required
+CUT41_PROBES_PASS
