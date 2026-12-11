@@ -313,3 +313,10 @@ sidecars, reproduced the foreign-R slots and the sensitivity figures of the
 record, re-ran the census proof, counted the profile stacks, ran the module
 case with three scratch faults in the gate (each fails it in both debug
 modes), and found the three maintainer dispositions accurately recorded.
+
+Final head `8b7bcd87`: no file under `R/`, `src/`, `tests/` or `tools/`
+differs from `5811b926`; blocking lint with `--source-commit`, 229 files and
+zero findings. The package check built from 661f2d1d exits 0: the tests step
+passes 8,222 expectations with none failed, and the two warnings are the
+absence of built vignettes; later commits change only tickets.yml, which the
+build ignores. The maintainer accepted the close on 2026-12-11.

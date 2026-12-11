@@ -7119,7 +7119,36 @@ cuts:
   - id: 40
     name: "WS14 seventh pass: remove repeated and discarded per-pulse work"
     cut: "2026-12-11"
-    status: "accepted"
+    status: "closed"
+    closeout: >-
+      The maintainer accepted the close of Cut 40 on 2026-12-11
+      ("accepted"), with the local release fast-forward. The package check
+      built from 661f2d1d exits 0: the tests step passes 8,222
+      expectations with none failed, and the two warnings are the absence
+      of built vignettes; later commits change only tickets.yml, which the
+      build ignores. Keep LDG-3336: at the paired median the full-history
+      Sharadar run is 991.8 ms (7.09%) faster in 12 of 12 pairs, the
+      short-window sweep 278.7 ms (3.21%), the short-window run 96.7 ms
+      (1.14%) and the dense sweep 45.0 ms (2.03%); the dense run is within
+      noise. Peak working set rose 23.9 MiB on the short-window sweep,
+      beyond its registered noise of 13.2; the checker returned it and the
+      maintainer kept the change. The full-history run's peak fell 137.4
+      MiB. Exact outputs and refusals hold; identity is unchanged and no
+      contract text changes. Both timing windows ran twice: the first pair
+      passed and shared the host, the maintainer ordered the rerun as an
+      exception to decision (6)'s no-retry rule, and then took the rerun
+      as the record although its comparison window was shared too (other
+      Rscript processes at ten slots, a busy Chrome), with that disclosed.
+      WS3 receives the affected point-in-time peer cells. Two independent
+      verdicts over one completed ticket (2.000, measured, not gated): the
+      cut review and the close review; no dropped tickets. The cut review
+      narrowed the accounting gate to exactly classed plain times and
+      replaced one sentence; the close review changed the evidence text
+      only. Maintainer decisions: one more bounded pass; accept the cut;
+      schedule the reading pass of the fold core after this cut under four
+      conditions, as the last WS14 pass; rerun the timing; accept the
+      memory rise; take the rerun as the record; accept the close. No push
+      authorized.
     accepted: >-
       2026-12-11 by the maintainer ("yes") after the cut review's
       PASS_AFTER_PATCHES and its two applied patches: implement the four
@@ -7911,7 +7940,8 @@ workstreams:
   - id: 68
     name: "Remove repeated and discarded per-pulse work (macro WS14)"
     cut: 40
-    status: "open"
+    status: "complete"
+    accepted: "2026-12-11: the maintainer accepted the close of Cut 40 (\"accepted\") after the close review's PASS_AFTER_PATCHES and its three applied record patches, with a local release/v0.2.3 fast-forward; no push."
     depends_on_workstream: 67
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "after LDG-3336's final verification, before the cut closes", reason: "Check that each of the four changes leaves every value identical and nothing wider: that execution$pulses_iso equals the formatted pulses on the run, sweep and walk-forward paths, that the debug check compares what it claims and can fail, and that the fold reader's other callers are unchanged; that the plain accept gate of ledgr_accounting_rows() tests the columns themselves and admits no input on which as.data.frame() would give another frame or an error (names, recycling, classes, attributes, zero rows, list or matrix columns), that the debug comparison runs on every call, and that the module case can fail; that every return of post_cash() which leaves next_event_seq unchanged returns the given state, that nothing else reads an effect of settle() on such a pulse, and that the pending-refusal and quantity-check reads are unchanged; that mark source times are identical in value, class, tzone and names; that no bound helper of the feature engine changed and identity is untouched; that nothing else changed under R/; and that the paired record supports the keep decision under the 5% and memory rules. Walk the seven shapes on the touched lines and inspect the dense cells, the sweeps and the peak working set."}
@@ -15047,3 +15077,9 @@ tickets:
         heap diagnostic's observable, and the split of the remaining
         as.data.frame samples. All applied with the review's text. No
         file under R/, src/, tests/ or tools/ changes after 5811b926.
+        Final head 8b7bcd87 (no file under R/, src/, tests/ or tools/
+        differs from 5811b926): blocking lint with --source-commit, 229
+        files and zero findings. The package check built from 661f2d1d
+        exits 0: the tests step passes 8,222 expectations with none
+        failed, and the two warnings are the absence of built vignettes;
+        later commits change only tickets.yml, which the build ignores.

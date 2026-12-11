@@ -1948,6 +1948,23 @@ maintainer directed one more bounded pass on 2026-12-11; it is not yet cut.
 Whether the diagnostic re-check at publication may run in debug only is an
 open maintainer question.
 
+**Seventh bounded pass (Cut 40, closed 2026-12-11).** LDG-3336 in [Cut
+40](tickets.yml) removes four pieces of repeated or discarded per-pulse work
+and adds no kernel, cache or stage. The envelope and the fold reader read
+pulse columns by the names the calendar already formatted; corporate-action
+cash rows are framed directly when every column is plain, and go through
+`as.data.frame()` otherwise; P1 installs the settled state only after a post
+that wrote events; mark source times are built from numbers and classed once.
+Two checks run in debug only. Stored outputs, identity, contract text and the
+public API are unchanged. Registered result against `3e570a11`: full-history
+Sharadar run 14.04 to 13.09 s (7.09%, 12 of 12 pairs), short-window sweep
+3.21%, short-window run 1.14%, dense sweep 2.03%, dense run within noise. Peak
+working set rose 23.9 MiB on the short-window sweep; the checker returned that
+and the maintainer kept the change. The full-history run's peak fell 137.4
+MiB. The windows ran twice by the maintainer's decision, and the record's
+comparison window shared the host, which the evidence discloses. Evidence:
+[README](../../../dev/bench/v0_2_3_cut40_removals/evidence/README.md).
+
 **Next measurement after Cut 40: a reading pass of the fold core (maintainer,
 2026-12-11; not ticketed).** The core unification leaves one fold to read, and
 the wins a profile can point at are largely taken. The aim is the leanest fold
