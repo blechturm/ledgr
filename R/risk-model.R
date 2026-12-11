@@ -409,24 +409,30 @@ ledgr_risk_compile_steps <- function(risk_plan) {
 # nonzero target without a positive finite price.
 ledgr_apply_risk_plan <- function(sq, steps, equity, close, ids) {
   out <- sq
+  # Plain operands cannot answer the equity and shape checks differently on a
+  # later step, so those two run once; an operand with a class can dispatch
+  # and keeps them at every max-weight step.
+  once <- !is.object(equity) && !is.object(close) && !is.object(ids)
+  checked <- FALSE
   for (s in steps) {
     if (s$long_only) {
       out[out < 0] <- 0
       next
     }
-    if (!is.numeric(equity) || length(equity) != 1L ||
-        is.na(equity) || !is.finite(equity) || equity < 0) {
+    if (!(once && checked) && (!is.numeric(equity) || length(equity) != 1L ||
+        is.na(equity) || !is.finite(equity) || equity < 0)) {
       rlang::abort(
         "`ctx$equity` must be a finite non-negative numeric scalar for risk application.",
         class = c("ledgr_invalid_risk_context", "ledgr_risk_application_error")
       )
     }
-    if (!is.numeric(close) || length(close) != length(ids)) {
+    if (!(once && checked) && (!is.numeric(close) || length(close) != length(ids))) {
       rlang::abort(
         "Risk application requires one flat decision-time close per instrument.",
         class = c("ledgr_invalid_risk_context", "ledgr_risk_application_error")
       )
     }
+    checked <- TRUE
     nonzero <- abs(out) > sqrt(.Machine$double.eps)
     invalid_price <- nonzero & (!is.finite(close) | close <= 0)
     if (any(invalid_price)) {

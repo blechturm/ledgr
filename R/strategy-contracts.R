@@ -34,7 +34,10 @@ ledgr_validate_strategy_targets <- function(targets, universe, allow_empty = FAL
     if (is.numeric(targets) && identical(attributes(targets), axis_attr) && all(is.finite(targets))) return(targets)
     if (length(universe) > 0L && identical(class(targets), c("ledgr_target", "numeric"))) {
       u <- unclass(targets)
-      if (is.numeric(u) && identical(names(u), universe) && all(is.finite(u))) return(u[universe])
+      if (is.numeric(u) && identical(names(u), universe) && all(is.finite(u))) {
+        attributes(u) <- list(names = universe)   # u[universe]: the names just compared, nothing else
+        return(u)
+      }
     }
   }
   if (!is.character(universe) || (!isTRUE(allow_empty) && length(universe) < 1L) ||

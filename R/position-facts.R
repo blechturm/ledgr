@@ -215,38 +215,40 @@ ledgr_position_facts_apply <- function(state, pos, before, after, bar, fill) {
 
 
 ledgr_position_fact_field <- function(source, name) {
+  # Each field prepares only its own operands: the exit fields read the exit
+  # anchors, the entry fields the holdings and, but for the price, the entry
+  # anchors.
   pos <- source$context_pos
+  if (name %in% c("exit_at", "bars_since_exit")) {
+    exit_bar <- source$exit_bar[pos]
+    known_exit <- !is.na(exit_bar)
+    if (identical(name, "exit_at")) {
+      out <- as.POSIXct(rep(NA_real_, length(pos)), origin = "1970-01-01", tz = "UTC")
+      out[known_exit] <- source$bar_axis[exit_bar[known_exit]]
+      return(out)
+    }
+    out <- rep(Inf, length(pos))
+    out[known_exit] <- as.numeric(source$current_bar - exit_bar[known_exit])
+    return(out)
+  }
   position <- source$position[pos]
   held <- abs(position) > 1e-12
-  entry_bar <- source$entry_bar[pos]
-  exit_bar <- source$exit_bar[pos]
-  known_entry <- held & !is.na(entry_bar)
-  known_exit <- !is.na(exit_bar)
-
   if (identical(name, "entry_price")) {
     out <- rep(NA_real_, length(pos))
     known_basis <- held & !source$unknown_basis[pos]
     out[known_basis] <- source$cost_basis[pos[known_basis]] / abs(position[known_basis])
     return(out)
   }
+  entry_bar <- source$entry_bar[pos]
+  known_entry <- held & !is.na(entry_bar)
   if (identical(name, "entry_at")) {
     out <- as.POSIXct(rep(NA_real_, length(pos)), origin = "1970-01-01", tz = "UTC")
     out[known_entry] <- source$bar_axis[entry_bar[known_entry]]
     return(out)
   }
-  if (identical(name, "exit_at")) {
-    out <- as.POSIXct(rep(NA_real_, length(pos)), origin = "1970-01-01", tz = "UTC")
-    out[known_exit] <- source$bar_axis[exit_bar[known_exit]]
-    return(out)
-  }
   if (identical(name, "bars_since_entry")) {
     out <- rep(NA_real_, length(pos))
     out[known_entry] <- as.numeric(source$current_bar - entry_bar[known_entry])
-    return(out)
-  }
-  if (identical(name, "bars_since_exit")) {
-    out <- rep(Inf, length(pos))
-    out[known_exit] <- as.numeric(source$current_bar - exit_bar[known_exit])
     return(out)
   }
   rlang::abort("Unknown position-fact field.", class = "ledgr_internal_error")

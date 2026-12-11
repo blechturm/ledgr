@@ -121,7 +121,7 @@ ledgr_select_ranked <- function(score, n, fraction, within, decreasing) {
       class = "ledgr_invalid_strategy_type"
     )
   }
-  if (sum(!vapply(list(n, fraction), is.null, logical(1))) != 1L) {
+  if (is.null(n) == is.null(fraction)) {
     rlang::abort(
       "Supply exactly one of `n` or `fraction`.",
       class = c("ledgr_invalid_strategy_helper", "ledgr_invalid_args")
@@ -475,9 +475,6 @@ ledgr_target_size <- function(ctx,
 
   target <- position
   preserve <- rep(TRUE, length(universe))
-  explicit_keep <- character()
-  logical_keep <- rep(FALSE, length(universe))
-  exits <- rep(FALSE, length(universe))
 
   if (identical(verb, "rebalance")) {
     parsed_keep <- ledgr_target_keep(keep, universe)
@@ -737,7 +734,7 @@ ledgr_target_size <- function(ctx,
   if (is.environment(notes) && length(skipped) > 0L) {
     notes$sizing_skipped <- union(notes$sizing_skipped %||% character(), skipped)
   }
-  out <- ledgr_target(target, universe = universe, origin = paste0("ledgr_target_", verb))
+  out <- ledgr_target(target, universe = universe)
   attr(out, "origin") <- list(
     helper = paste0("ledgr_target_", verb),
     capital_base = capital_base %||% "not_required",

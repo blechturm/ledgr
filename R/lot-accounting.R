@@ -969,7 +969,7 @@ ledgr_lot_general <- function(book, input) {
     off <- new_off
   }
 
-  tail_before_append <- tail
+  if (debug) tail_before_append <- tail   # the debug witness below reads it
   if (length(a) > 0L) {
     slot <- off[pos[a]] + tail[a] + 1L
     q[slot] <- signed

@@ -254,13 +254,15 @@ ledgr_availability_restrictions <- function(status, lifetime, status_declared, l
   }
   if (isTRUE(lifetime_declared)) {
     hit <- lifetime == "known_inactive"
-    restricted[hit] <- TRUE
-    reason[hit & !nzchar(reason)] <- "lifetime_inactive"
-    reasons[hit] <- ifelse(
-      nzchar(reasons[hit]),
-      paste(reasons[hit], "lifetime_inactive", sep = "|"),
-      "lifetime_inactive"
-    )
+    if (anyNA(hit) || any(hit)) {   # no inactive entry: nothing below writes
+      restricted[hit] <- TRUE
+      reason[hit & !nzchar(reason)] <- "lifetime_inactive"
+      reasons[hit] <- ifelse(
+        nzchar(reasons[hit]),
+        paste(reasons[hit], "lifetime_inactive", sep = "|"),
+        "lifetime_inactive"
+      )
+    }
   }
   list(restricted = restricted, reason = reason, reasons = reasons)
 }

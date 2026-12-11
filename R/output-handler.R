@@ -85,10 +85,7 @@ ledgr_output_sink_duckdb <- function(con, run_id, run_wall_start) {
   sink$refresh_seq_on_exception <- TRUE
   # Physical rows retain their logical sequence positions; the codec may
   # leave certified holes which the decoder fills from implicit evidence.
-  sink$diagnostic_keep <- function(diagnostics, n = NULL) {
-    if (is.null(n)) n <- if (is.data.frame(diagnostics)) nrow(diagnostics) else length(diagnostics$stage)
-    rep(TRUE, n)
-  }
+  # The durable sink keeps every row, so it declares no keep rule.
 
   # DBI::dbWithTransaction() rolls back on an interrupt but then returns
   # normally, which would let a run finalize as if its rolled-back pulses had

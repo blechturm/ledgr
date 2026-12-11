@@ -483,10 +483,10 @@ ledgr_corporate_action_plan <- function(rows,
       set_rows("cash_posted", selected, TRUE)
       return(list(state = state_value, next_event_seq = as.integer(event_seq)))
     }
-    source_rows <- state$rows[held, , drop = FALSE]
-    ids <- as.character(source_rows$parent_instrument_id)
+    ids <- as.character(state$rows$parent_instrument_id[held])
     quantity <- state$quantity[held]
-    cash_delta <- quantity * as.numeric(source_rows$gross_cash_per_parent_unit)
+    gross_cash <- as.numeric(state$rows$gross_cash_per_parent_unit[held])
+    cash_delta <- quantity * gross_cash
     mark <- rep(NA_real_, length(held))
     if (!is.null(marks)) mark <- as.numeric(marks[match(ids, names(marks))])
     affected_exposure <- ifelse(is.finite(mark), abs(quantity * mark), 0)
@@ -502,9 +502,9 @@ ledgr_corporate_action_plan <- function(rows,
       cash_delta = cash_delta,
       position_delta = rep(0, length(held)),
       source = rep("corporate_action_cash", length(held)),
-      source_fact_id = as.character(source_rows$fact_id),
+      source_fact_id = as.character(state$rows$fact_id[held]),
       entitled_quantity = quantity,
-      gross_cash_per_parent_unit = as.numeric(source_rows$gross_cash_per_parent_unit),
+      gross_cash_per_parent_unit = gross_cash,
       amount_policy_id = rep(state$identity$cash_amount, length(held)),
       posting_policy_id = rep(state$identity$cash_posting, length(held)),
       late_arrival = as.logical(state$late[held]),
@@ -588,12 +588,11 @@ ledgr_corporate_action_plan <- function(rows,
       valuation,
       pulses_posix[[index]]
     )
-    source_rows <- state$rows[selected, , drop = FALSE]
     posted <- ledgr_disposition_post(
       ids = ids,
       price = resolved$price,
       source = rep("corporate_action_disposition", length(ids)),
-      source_fact_id = as.character(source_rows$fact_id),
+      source_fact_id = as.character(state$rows$fact_id[selected]),
       disposition_policy_id = resolved$policy_id,
       disposition_choice = resolved$choice,
       disposition_basis = resolved$basis,

@@ -115,8 +115,7 @@ ledgr_availability_valuation_state <- function(bars_mat,
 
     reference <- stats::setNames(last_close[source_row], axis)
     source_position <- last_pulse[source_row]
-    age <- stats::setNames(as.integer(target_column - source_position), axis)
-    age[is.na(source_position)] <- NA_integer_
+    age <- stats::setNames(as.integer(target_column - source_position), axis)   # NA where no close was observed
     permissible <- stats::setNames(!is.na(age) & age <= max_sessions, axis)
     mark <- reference
     mark[!permissible] <- NA_real_

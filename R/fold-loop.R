@@ -13,6 +13,24 @@ ledgr_availability_marked_gross <- function(q, m) {
   v[which(q == 0)] <- 0
   if (anyNA(v) || !all(is.finite(v))) NA_real_ else sum(v)
 }
+# Whether recorded cash reconciles with the plan's expected cash: the scalar
+# case of isTRUE(all.equal(target, current, tolerance = t)), which stays the
+# canonical form (any other operand shape goes to it, and debug compares).
+ledgr_cash_reconciles <- function(target, current, t = ledgr_availability_cash_tolerance) {
+  a <- as.numeric(target)
+  b <- as.numeric(current)
+  if (length(a) != 1L || length(b) != 1L) return(isTRUE(all.equal(a, b, tolerance = t)))
+  equal <- if (is.na(a) || is.na(b)) is.na(a) && is.na(b) else if (a == b) TRUE else {
+    scale <- abs(a)
+    if (!is.finite(scale) || scale <= t) scale <- 1
+    d <- abs(a - b) / scale
+    !is.na(d) && d <= t
+  }
+  if (.ledgr_debug && !identical(equal, isTRUE(all.equal(a, b, tolerance = t)))) {
+    rlang::abort("The scalar cash comparison differs from all.equal().", class = "ledgr_internal_error")
+  }
+  equal
+}
 # The context helpers call their semantic owners: flat() reads the targets
 # through ledgr_pulse_context_targets(), hold() the positions through
 # ledgr_pulse_context_current_targets() (deletion-readiness addendum 1 rule 3).
@@ -100,8 +118,6 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
   feature_lookup_state <- ledgr_projection_feature_lookup_state(projection, feature_ids = def_ids,
     universe = ids, active_alias_map = active_alias_map, feature_name_state = feature_name_state)
   fill_axis <- ledgr_position_fact_fill_axis(substrate$axis, pulses_posix, execution$execution_opportunities_posix)
-  context_build_counts <- new.env(parent = emptyenv())
-  context_preparation_counts <- new.env(parent = emptyenv())
   pulse_notes <- new.env(parent = emptyenv())
   pulse_notes$raw_sizing_notice_written <- isTRUE(execution$raw_sizing_notice_written)
   schedule_query <- ledgr_strategy_schedule_query(execution$schedule_sessions, pulses_posix, execution$schedule_params)
@@ -212,12 +228,10 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
     mark_source = rep(3L, n)), ids)
   view0 <- p2_0$view
   members0 <- p2_0$members
-  id_to_idx <- ledgr_pulse_context_id_to_idx(ids)
   feature_values <- projection$feature_values
   name_lookup <- feature_lookup_state$name_lookup
   n_proj <- length(projection$instrument_index)
   no_basis <- ids %in% execution$position_fact_unknown_basis   # the unknown-basis mask
-  counts <- list(build = context_build_counts, prep = context_preparation_counts)
   schedule_fn <- function(i) {
     force(i)
     function(schedule) schedule_query(schedule, i)
@@ -237,25 +251,21 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
   # The pulse context: its class, raw-field order and lookup service,
   # filled directly from the prepared planes; on a marked run (`marks`) its
   # universe is the pulse's context, rows ctx_pos.
-  pulse_context <- function(i, col, close, pv, positions_snapshot, view, counts, marks = NULL) {
+  pulse_context <- function(i, col, close, pv, positions_snapshot, view, marks = NULL) {
     fv <- feature_fn(projection_idx[[i]], ctx_pos)
     r <- if (is.null(marks)) TRUE else ctx_pos
     u <- if (is.null(marks)) ids else marks$cids
     lookup <- list2env(list(
-      feature_lookup = feature_lookup_state, feature_vector = fv, projection_idx = projection_idx[[i]],
-      cutoff_num = ts_num[[i]], readable_feature_names = feature_lookup_state$readable_names,
+      feature_lookup = feature_lookup_state, feature_vector = fv, cutoff_num = ts_num[[i]],
       bars = list(open = as.numeric(bars$open[r, col]), high = as.numeric(bars$high[r, col]),
                   low = as.numeric(bars$low[r, col]), close = as.numeric(close[r]),
                   volume = as.numeric(bars$volume[r, col])),
       positions = positions_snapshot, universe = u, bar_index = integer(),
-      id_to_idx = if (is.null(marks)) id_to_idx else ledgr_pulse_context_id_to_idx(u),
       availability = view, bars_aligned = TRUE, positions_aligned = TRUE, availability_aligned = TRUE,
       position_facts = list(entry_bar = position_facts$entry_bar, exit_bar = position_facts$exit_bar,
         cost_basis = book$cost_basis_by_inst, position = pos, current_bar = projection_idx[[i]],
         bar_axis = bar_axis, context_pos = ctx_pos, unknown_basis = no_basis),
       cache = new.env(parent = emptyenv())), parent = emptyenv())
-    lookup$build_counts <- counts$build
-    lookup$preparation_counts <- counts$prep
     ledgr_pulse_context_build(run_id, pulses_iso[[i]], u, lookup, positions_snapshot, cash, cash + pv,
       ledgr_strategy_state_view(strategy_state), seed = seed,
       pulse_seed = if (is.null(pulse_seeds)) NULL else pulse_seeds[[i]],
@@ -382,8 +392,8 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
   # P2: a fresh context, the strategy call, the checks on its
   # output, the risk plan and the short-exposure refusal.
   # Shared envelope state, including through pulse_context, loop_add_sizing, loop_add_decisions, feature_fn, schedule_fn, grow:
-  #   reads: bar_axis, bars, book, cash, counts, ctx_pos, dcap, dr, facts_state,
-  #      feature_lookup_state, feature_values, has_risk, history_reader, id_to_idx, ids,
+  #   reads: bar_axis, bars, book, cash, ctx_pos, dcap, dr, facts_state,
+  #      feature_lookup_state, feature_values, has_risk, history_reader, ids,
   #      marks_state, members0, n_proj, name_lookup, nd, no_basis, nsz, pos, position_facts,
   #      processed, projection_idx, pulse_cols, pulse_notes, pulse_seeds, pulses_iso, pulses_posix,
   #      risk_steps, run_id, scap, seed, strategy_fn, strategy_params, strategy_signature,
@@ -395,9 +405,6 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
     # P2 runs on the pulse's decision axis: the run axis, or on a marked run
     # its context, bound here; targets and records stay on it.
     decision_ids <- if (is.null(marks)) ids else marks$cids
-    decision_names <- if (is.null(marks)) ids_attr else list(names = decision_ids)
-    decision_axis_ok <- if (is.null(marks)) ids_ok else facts_state$ok
-    n_decision <- length(decision_ids)
     pos_start <- if (is.null(marks)) pos else pos[ctx_pos]
     if (!is.null(marks_state$due) && !isTRUE(marks_state$due[[i]])) {
       # A pulse the schedule does not decide: no strategy
@@ -408,6 +415,9 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
       return(list(result = list(state_update = NULL), sq = pos_start, tq = pos_start, pos_start = pos_start, fields = NULL,
                   risk_ids = character(), stop = FALSE, skip = TRUE))
     }
+    decision_names <- if (is.null(marks)) ids_attr else list(names = decision_ids)
+    decision_axis_ok <- if (is.null(marks)) ids_ok else facts_state$ok
+    n_decision <- length(decision_ids)
     col <- v1$col
     close <- v1$close
     pv <- v1$pv
@@ -421,7 +431,7 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
     } else {
       view <- marks$p2$view
     }
-    ctx <- pulse_context(i, col, close, pv, positions_snapshot, view, counts, marks)
+    ctx <- pulse_context(i, col, close, pv, positions_snapshot, view, marks)
     pulse_notes$sizing_skipped <- character()
     result <- tryCatch({
       live$cur_stage <- "strategy"
@@ -529,7 +539,8 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
     marks <- v1$m
     pos_start <- v2$pos_start
     live$cur_stage <- "execution"
-    actionable <- which(abs(tq - pos_start) > act_tol)
+    # A scheduled skip's targets are its positions: nothing is planned.
+    actionable <- if (isTRUE(v2$skip)) integer() else which(abs(tq - pos_start) > act_tol)
     exec_ts <- if (i <= length(epochs)) epochs[[i]] else NA_real_
     batch <- NULL
     if (length(actionable) > 0L) {
@@ -553,9 +564,7 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
       }
       fill <- batch$fill
       recorded <- cash + sum(fill$cash_delta)
-      if (!isTRUE(recorded == batch$expected_final_cash) &&
-          !isTRUE(all.equal(as.numeric(recorded), as.numeric(batch$expected_final_cash),
-                            tolerance = ledgr_availability_cash_tolerance))) {
+      if (!isTRUE(recorded == batch$expected_final_cash) && !ledgr_cash_reconciles(recorded, batch$expected_final_cash)) {
         hd_all_explicit[[i]] <<- TRUE
         loop_add_decisions(seq_along(sq), i, sq, tq, pos_start, v2$fields)
         hd_stop_detail[[i]] <<- canonical_json(list(cash_before = cash,
@@ -585,7 +594,8 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
     # cells and fills are keyed by context ordinal.
     d <- v2$fields
     pos_start <- v2$pos_start
-    cleanc <- ledgr_marks_clean(d, close, v1$m$cids %||% ids, v2$risk_ids)
+    # A scheduled skip has no decision cell and no fill, so nothing reads the clean marks.
+    cleanc <- if (isTRUE(v2$skip)) NULL else ledgr_marks_clean(d, close, v1$m$cids %||% ids, v2$risk_ids)
     differs <- if (isTRUE(v2$skip)) integer() else which(!(is.finite(sq) & sq == pos_start & tq == sq & cleanc))
     # The next pulse's entitled holder of record, before fills.
     if (!is.null(facts_state$plan) && i < n_pulse) facts_state$plan$bind_boundary(i + 1L, ledgr_fold_positions_snapshot(pos, ids))
@@ -707,26 +717,28 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
     }
     if (facts_state$captures) facts_state$nfc <- ledgr_facts_capacity(facts_state, nf)   # a retaining handler also holds captured rows
     n_committed <<- nf                # the pulse's fills are committed here, before reconciliation
-    if (!is.null(batch) && !isTRUE(cash == batch$expected_final_cash) && !isTRUE(all.equal(as.numeric(cash), as.numeric(batch$expected_final_cash),
-                                             tolerance = ledgr_availability_cash_tolerance))) {
+    if (!is.null(batch) && !isTRUE(cash == batch$expected_final_cash) && !ledgr_cash_reconciles(cash, batch$expected_final_cash)) {
       rlang::abort("Recorded cash does not reconcile with the availability affordability ledger.",
         class = c("ledgr_affordability_reconciliation_failed", "ledgr_invalid_fold_execution"))
     }
     expected <- if (is.null(batch)) cash else batch$expected_final_cash
     fill_cash <- if (n_fill > 0L) batch$fill$cash_delta else numeric()
     gross_sq <- ledgr_availability_marked_gross(sq, close)
+    skip <- isTRUE(v2$skip)   # targets equal positions: the three gross exposures are one
     recon <- c(
-      ledgr_availability_marked_gross(decision_pos, close),
+      if (skip) gross_sq else ledgr_availability_marked_gross(decision_pos, close),
       cash - sum(fill_cash),
       gross_sq,
-      if (has_risk) ledgr_availability_marked_gross(tq, close) else gross_sq,   # no second gross without a risk step
+      if (has_risk && !skip) ledgr_availability_marked_gross(tq, close) else gross_sq,   # no second gross without a risk step
       cash,
       expected)
     ledgr_fold_reconciliation_check(recon[[2L]], recon[[6L]], recon[[5L]], recon[[3L]], recon[[4L]], recon[[1L]])
     hd_recon[i, ] <<- recon
     hd_has_recon[[i]] <<- TRUE
     state_update <- v2$result$state_update
-    if (inherits(state_update, "ledgr_strategy_state_reset")) {
+    if (is.null(state_update)) {
+      NULL
+    } else if (inherits(state_update, "ledgr_strategy_state_reset")) {
       strategy_state <<- ledgr_strategy_state_defaults(state_declaration, decision_ids, default_scalars = state_defaults)
     } else if (inherits(state_update, "ledgr_strategy_state_patch")) {
       update <- unclass(state_update)
@@ -734,7 +746,7 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
       strategy_state <<- ledgr_strategy_state_apply_values(strategy_state, update, state_declaration, decision_ids, patch = TRUE,
         default_scalars = state_defaults, fields = state_fields, axis_attr = decision_names, state_names = state_names,
         names_ok = state_names_ok)
-    } else if (!is.null(state_update)) {
+    } else {
       strategy_state <<- ledgr_strategy_state_apply_values(strategy_state, state_update,
         state_declaration, decision_ids, patch = FALSE, default_scalars = state_defaults)
     }
@@ -1058,8 +1070,8 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
     k <- keep_fn(block, length(block$diagnostic_seq))
     lapply(block, function(v) v[k])
   }
+  names_out <- names(ledgr_availability_diagnostic_columns(0L))   # the explicit block's schema names, once
   loop_explicit_block <- function(parts) {
-    names_out <- names(ledgr_availability_diagnostic_columns(0L))
     if (length(parts) == 0L) {
       out <- ledgr_availability_diagnostic_columns(0L)
       return(out)
@@ -1092,7 +1104,7 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
       if (name %in% .ledgr_diagnostic_epoch_fields) v <- .POSIXct(v, tz = "UTC")
       out[[name]] <- v
     }
-    out[names_out]
+    out   # built in schema order
   }
   loop_start <- ledgr_time_now()
   fold_error <- tryCatch({

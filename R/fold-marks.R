@@ -113,7 +113,7 @@ ledgr_marks_pulse <- function(provider, vs, i, ts_posix, pos, ids, held_only = F
   }
   view <- provider$decision_view(ts_posix, full)
   axis <- as.character(view$axis)
-  valuation <- vs$advance(i, axis, held = as.logical(view$held[axis]), count_lookups = count_lookups)
+  valuation <- vs$advance(i, axis, held = unname(view$held), count_lookups = count_lookups)
   view <- ledgr_availability_restrict_frozen(view, valuation)
   columns <- ledgr_carrier_provider_view(view, valuation)
   list(columns = columns, valuation = valuation, full = full, view = view, cids = axis,

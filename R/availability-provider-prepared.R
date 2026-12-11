@@ -249,7 +249,8 @@ ledgr_availability_prepared_membership_from_plan <- function(plan) {
       knowledge = selected_knowledge
     )
   }
-  prepared_members_at <- function(cutoff) {
+  # The members' key positions at a cutoff; the members are those keys.
+  prepared_positions_at <- function(cutoff) {
     advance_headers(cutoff)
     known <- cached_known
     member <- cached_member
@@ -259,9 +260,11 @@ ledgr_availability_prepared_membership_from_plan <- function(plan) {
       known[selected] <- TRUE
       member[selected] <- iv_member[applicable]
     }
-    key[known & member]
+    which(known & member)
   }
+  prepared_members_at <- function(cutoff) key[prepared_positions_at(cutoff)]
   attr(prepared_members_at, "resolve") <- prepared_resolve_at
+  attr(prepared_members_at, "positions") <- prepared_positions_at
   prepared_members_at
 }
 
@@ -321,12 +324,23 @@ ledgr_availability_prepared_cursor <- function(segments) {
   limit <- off + cnt
   cur <- off
   last_cutoff <- NA_real_
+  # The earliest boundary no cursor has passed (Inf when none is left),
+  # recomputed after every re-seek and every advancing scan. A later cutoff
+  # strictly below it moves no cursor, so its scan is skipped; with debug on
+  # the first step of that scan is evaluated and must advance nothing.
+  next_bound <- -Inf
+  unread <- function() {
+    nxt <- cur + 1L
+    can <- nxt < limit
+    next_bound <<- if (any(can)) min(bound[nxt[can]]) else Inf
+  }
   prepared_seek <- function(cutoff) {
     if (is.na(last_cutoff) || cutoff < last_cutoff) {
       le <- bound <= cutoff
       cs <- c(0L, cumsum(le))
       cur <<- off + (cs[limit] - cs[off]) - 1L
-    } else if (cutoff > last_cutoff) {
+      unread()
+    } else if (cutoff > last_cutoff && cutoff >= next_bound) {
       repeat {
         nxt <- cur + 1L
         can <- nxt < limit
@@ -334,6 +348,13 @@ ledgr_availability_prepared_cursor <- function(segments) {
         adv[can] <- bound[nxt[can]] <= cutoff
         if (!any(adv)) break
         cur[adv] <<- nxt[adv]
+      }
+      unread()
+    } else if (.ledgr_debug && cutoff > last_cutoff) {
+      nxt <- cur + 1L
+      can <- nxt < limit
+      if (any(bound[nxt[can]] <= cutoff)) {
+        rlang::abort("A skipped cursor seek would have advanced a cursor.", class = "ledgr_internal_error")
       }
     }
     last_cutoff <<- cutoff
@@ -474,6 +495,9 @@ ledgr_availability_provider_from_plan <- function(plan,
   } else {
     ledgr_availability_prepared_membership_from_plan(plan$membership)
   }
+  # The members' key positions, in the members' order.
+  fixed_positions <- match(fixed_ids, key)
+  positions_at <- attr(members_at, "positions") %||% function(cutoff) fixed_positions
   status_cursor <- if (has_status) {
     ledgr_availability_prepared_cursor(plan$status_segments)
   } else {
@@ -485,10 +509,15 @@ ledgr_availability_provider_from_plan <- function(plan,
     NULL
   }
 
-  prepared_facts <- function(cutoff, ids = config$universe$instrument_ids) {
-    cutoff <- as.POSIXct(cutoff, tz = "UTC")
-    seconds <- as.numeric(cutoff)
-    idx <- match(as.character(ids), key)
+  # The facts of `ids` at an epoch in seconds. `idx` are their key positions
+  # when the caller already holds them (NA for an ID outside the key); with
+  # debug on they are compared with the lookup they replace.
+  facts_at <- function(seconds, ids, idx = NULL) {
+    if (is.null(idx)) {
+      idx <- match(as.character(ids), key)
+    } else if (.ledgr_debug && !identical(idx, match(as.character(ids), key))) {
+      rlang::abort("Carried key positions differ from the IDs' positions.", class = "ledgr_internal_error")
+    }
     known <- !is.na(idx)
     status <- rep(if (has_status) "unknown" else "active", length(ids))
     lifetime <- rep("unknown", length(ids))
@@ -503,15 +532,21 @@ ledgr_availability_provider_from_plan <- function(plan,
       lifetime[known] <- lifetime_levels[lifetime_cursor$read(1L, idx[known])]
       terminal_event[known] <- terminal_levels[lifetime_cursor$read(2L, idx[known])]
       winner <- lifetime_cursor$read(3L, idx[known])
-      lifetime_fact_id[known] <- ifelse(winner > 0L, lifetime_fact_ids[pmax(winner, 1L)], "")
+      won <- which(winner > 0L)
+      fact <- character(length(winner))
+      fact[won] <- lifetime_fact_ids[winner[won]]
+      lifetime_fact_id[known] <- fact
     }
     list(
       status = stats::setNames(status, ids),
       lifetime = stats::setNames(lifetime, ids),
       terminal_event = stats::setNames(terminal_event, ids),
-      lifetime_fact_id = stats::setNames(lifetime_fact_id, ids),
-      cutoff = cutoff
+      lifetime_fact_id = stats::setNames(lifetime_fact_id, ids)
     )
+  }
+  prepared_facts <- function(cutoff, ids = config$universe$instrument_ids) {
+    cutoff <- as.POSIXct(cutoff, tz = "UTC")
+    c(facts_at(as.numeric(cutoff), ids), list(cutoff = cutoff))
   }
 
   # `held_only` is the internal projection of the held-valuation amendment
@@ -520,20 +555,29 @@ ledgr_availability_provider_from_plan <- function(plan,
   # axis ordinals). Membership flags, trading status and restrictions are not
   # resolved. The default is the full view.
   decision_view <- function(cutoff, positions, held_only = FALSE) {
-    cutoff <- as.POSIXct(cutoff, tz = "UTC")
-    members <- members_at(as.numeric(cutoff))
+    seconds <- as.numeric(as.POSIXct(cutoff, tz = "UTC"))
+    member_positions <- positions_at(seconds)
+    members <- if (is.null(plan$membership)) fixed_ids else key[member_positions]
     held <- names(positions)[as.numeric(positions) != 0]
     # Held nonmembers, usually none; the stable-ID order drops duplicates.
     extra <- held[!held %in% members]
     held_nonmembers <- if (length(extra) > 0L) ledgr_availability_stable_ids(extra) else character()
     axis <- unique(c(members, held_nonmembers))
+    # When unique() dropped nothing, the axis is the members followed by the
+    # held nonmembers, so its key positions and member flags are known.
+    whole <- length(axis) == length(members) + length(held_nonmembers)
+    axis_positions <- if (whole) c(member_positions, match(held_nonmembers, key))
     if (held_only) {
       held_k <- which(axis %in% held)
-      resolved <- prepared_facts(cutoff, axis[held_k])
+      resolved <- facts_at(seconds, axis[held_k], axis_positions[held_k])
       return(list(axis = axis, held_k = held_k, lifetime = resolved$lifetime,
                   terminal_event = resolved$terminal_event, lifetime_fact_id = resolved$lifetime_fact_id))
     }
-    resolved <- prepared_facts(cutoff, axis)
+    resolved <- facts_at(seconds, axis, axis_positions)
+    member <- if (whole) rep(c(TRUE, FALSE), c(length(members), length(held_nonmembers))) else axis %in% members
+    if (.ledgr_debug && !identical(member, axis %in% members)) {
+      rlang::abort("The member-prefix flags differ from the axis membership.", class = "ledgr_internal_error")
+    }
     restrictions <- ledgr_availability_restrictions(
       resolved$status,
       resolved$lifetime,
@@ -543,7 +587,7 @@ ledgr_availability_provider_from_plan <- function(plan,
     list(
       axis = axis,
       members = members,
-      member = stats::setNames(axis %in% members, axis),
+      member = stats::setNames(member, axis),
       held = stats::setNames(axis %in% held, axis),
       target_restricted = restrictions$restricted,
       target_restriction_reason = restrictions$reason,
@@ -556,8 +600,10 @@ ledgr_availability_provider_from_plan <- function(plan,
   }
 
   execution_view <- function(cutoff, ids) {
-    resolved <- prepared_facts(cutoff, ids)
-    members <- members_at(as.numeric(as.POSIXct(cutoff, tz = "UTC")))
+    cutoff <- as.POSIXct(cutoff, tz = "UTC")
+    seconds <- as.numeric(cutoff)
+    resolved <- c(facts_at(seconds, ids), list(cutoff = cutoff))
+    members <- members_at(seconds)
     restrictions <- ledgr_availability_restrictions(
       resolved$status,
       resolved$lifetime,

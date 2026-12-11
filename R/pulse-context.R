@@ -1,7 +1,7 @@
 # The pulse context (deletion-readiness addendum 1 rule 4): the context the
 # fold builds on every pulse, and the one ledgr_pulse_context() builds for a
 # fixture. `lookup` is the pulse-local lookup environment (bars, positions,
-# availability, position facts, counters); the stored fields keep the fold's
+# availability, position facts); the stored fields keep the fold's
 # raw order. With `projection`, the feature lookup and accessor are prepared
 # here from the projection's pulse `pulse_idx`, its `feature_ids` and the
 # active alias map, which is normalised (and refused) at entry; otherwise
@@ -20,8 +20,6 @@ ledgr_pulse_context_build <- function(run_id, ts_utc, universe, lookup, position
       feature_ids = feature_ids, prepared = prepared)
     lookup$feature_lookup <- prepared
     lookup$feature_vector <- feature_vector
-    lookup$projection_idx <- as.integer(pulse_idx)
-    lookup$readable_feature_names <- prepared$readable_names
   }
   helpers <- ledgr_pulse_context_helpers(lookup)
   ctx <- list(
@@ -120,10 +118,6 @@ ledgr_pulse_context_available_fields <- function(x) {
 }
 
 ledgr_pulse_context_cache_set <- function(lookup, name, value) {
-  if (is.environment(lookup$build_counts)) {
-    count <- lookup$build_counts[[name]] %||% 0L
-    lookup$build_counts[[name]] <- as.integer(count + 1L)
-  }
   assign(name, value, envir = lookup$cache)
   value
 }
@@ -358,14 +352,11 @@ ledgr_attach_feature_helpers <- function(ctx,
     )
     ctx$.pulse_lookup$feature_lookup <- prepared_feature_lookup
     ctx$.pulse_lookup$feature_vector <- feature_vector
-    ctx$.pulse_lookup$projection_idx <- as.integer(pulse_idx)
     cutoff_num <- cutoff_num %||% NA_real_
     if (!is.finite(cutoff_num)) {
       cutoff_num <- ledgr_pulse_context_fixture_cutoff(ctx$ts_utc)
     }
     ctx$.pulse_lookup$cutoff_num <- cutoff_num
-    ctx$.pulse_lookup$readable_feature_names <-
-      prepared_feature_lookup$readable_names
     if (is.environment(ctx)) {
       ctx$.feature_vector <- feature_vector
       return(invisible(ctx))
@@ -473,11 +464,8 @@ ledgr_refresh_pulse_context_lookup <- function(ctx,
                                                bars = NULL,
                                                positions = ctx$.positions,
                                                universe = ctx$universe,
-                                               id_to_idx = NULL,
                                                availability = NULL,
                                                position_facts = NULL,
-                                               build_counts = NULL,
-                                               preparation_counts = NULL,
                                                bars_aligned = FALSE,
                                                positions_aligned = FALSE,
                                                availability_aligned = FALSE) {
@@ -529,7 +517,6 @@ ledgr_refresh_pulse_context_lookup <- function(ctx,
   }
   lookup$positions <- if (is.null(positions)) NULL else if (isTRUE(positions_aligned)) positions else structure(as.numeric(positions), names = names(positions))
   lookup$universe <- universe
-  lookup$id_to_idx <- ledgr_pulse_context_id_to_idx(universe, id_to_idx)
   lookup$feature_vector <- ctx$.feature_vector
   lookup$bar_index <- bar_index
   if (!is.list(availability)) {
@@ -551,8 +538,6 @@ ledgr_refresh_pulse_context_lookup <- function(ctx,
   lookup$availability_aligned <- isTRUE(availability_aligned)
   lookup$position_facts <- position_facts
   lookup$cache <- new.env(parent = emptyenv())
-  lookup$build_counts <- build_counts
-  lookup$preparation_counts <- preparation_counts
   if (is.environment(ctx)) {
     return(invisible(ctx))
   }
@@ -587,20 +572,6 @@ ledgr_pulse_context_default_availability <- function(universe, positions, bars) 
     risk_mark = stats::setNames(close, universe),
     mark_source = stats::setNames(ifelse(priced, "current_close", ""), universe)
   )
-}
-
-ledgr_pulse_context_id_to_idx <- function(universe, id_to_idx = NULL) {
-  universe <- as.character(universe)
-  if (is.null(id_to_idx)) {
-    return(stats::setNames(as.integer(seq_along(universe)), universe))
-  }
-  out <- as.integer(id_to_idx)
-  names(out) <- names(id_to_idx)
-  if (!identical(names(out), universe) ||
-      !identical(as.integer(out), as.integer(seq_along(universe)))) {
-    rlang::abort("Pulse context `id_to_idx` must align with ctx$universe.", class = "ledgr_invalid_pulse_context")
-  }
-  out
 }
 
 ledgr_pulse_context_nrows <- function(x) {
