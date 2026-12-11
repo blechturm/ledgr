@@ -227,20 +227,19 @@ failed or skipped); blocking lint 229 files, zero findings. The package
 check was not repeated: the correction changes debug paths and one
 defaulted argument.
 
-The timing and memory records above are of `6e516740`, not of `7cf432f9`.
-Six alternating scratch pairs of the full-history run on the Balanced plan
-had the corrected build 596 ms faster (13.75 s against 14.35 s), which the
-correction cannot explain. A control build, `6e516740` with one added
-function that nothing calls, ran 0.7 s faster than `6e516740` over six
-rotating rounds and peaked about 100 MiB higher; under a second script with
-two extra calls the time gap was about 0.15 s and the memory gap the same.
-Time in garbage collection was equal on all three builds (about 1.75 s).
-So two builds that do the same work can differ by up to about 5% in run
-time and 100 MiB in peak on this workload, which the same-build A/A window
-cannot see. Cut 39's 2,573 ms saving and its profile's removed work are far
-above that; its peak working set changes are inside it. The cause is not
-established. A control window under gate conditions is the maintainer's
-next measurement (2026-12-11) and is not part of this record.
+The registered timing and memory records are of `6e516740`, not `7cf432f9`.
+Six scratch confirmation pairs measured a 596.5 ms median paired saving for
+`7cf432f9` (arm medians 14.335 and 13.749 s). In six rotating control
+rounds, `6e516740` plus one unused function was 768 ms faster by paired
+median and +88 MiB in paired peak; in three rounds with GC timing enabled
+those differences were 179 ms and +104 MiB. These are observations on the
+full-history workload, not bounds on build variation or a replacement for
+the registered A/A noise. Their cause is unestablished. They neither erase
+the registered memory increases nor establish the corrected build's five-
+cell gate result. The original keep disposition remains recorded. Close on
+`7cf432f9` awaits explicit maintainer disposition of reusing that record or
+of further evidence under decision (7)'s no-retry rule. The planned gate-
+condition control is outside this record.
 
 The review's third finding is a sentence for the contract's Typed Fold
 Carrier section, stating the debug comparison the installed skip rule
