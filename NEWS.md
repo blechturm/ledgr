@@ -129,7 +129,7 @@ Run, sweep and walk-forward results are unchanged except as listed below.
 - Runs do less repeated work per session: pulse names are formatted once,
   corporate-action cash rows are built without a frame conversion, and
   settlement state is installed only on sessions that posted cash. The same
-  full-history run took about a further 6% less time. Results, evidence and
+  full-history run took about a further 7% less time. Results, evidence and
   refusals are unchanged, and precomputed features stay valid.
 - Nonterminal runs no longer continue from durable pulse checkpoints. A rerun
   verifies the same run and snapshot, atomically replaces the earlier attempt's

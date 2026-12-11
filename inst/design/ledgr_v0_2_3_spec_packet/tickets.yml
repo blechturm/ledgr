@@ -14960,3 +14960,76 @@ tickets:
         peer cells to WS3 and return the remaining WS14 options to the
         maintainer. On a revert: record the outcome, restore the baseline
         product and tests, and add no NEWS line or WS3 handoff.
+    evidence:
+      - >-
+        Protocol cut40-removals-1 and the frozen check-pairs.R registered
+        at 7148505a before any product edit. Product and test 5811b926:
+        four files under R/ (47 lines added, 11 removed), nothing under
+        src/, and the module-property case in
+        tests/testthat/test-fold-accounting.R.
+      - >-
+        [Exact outputs and identity](../../../dev/bench/v0_2_3_cut40_removals/evidence/README.md#exact-outputs-and-identity):
+        two fresh baseline runs and the candidate in one work folder on
+        the five cells; the runs compare 191 of 195 columns exactly and
+        the sweeps 32 of 34, the rest being the named wall clocks;
+        runs/config_json is compared. ledgr_feature_engine_version() is
+        ecf366fe on both builds, and census.R's replacement proof passes
+        with census.csv unchanged (323 reachable, 162 bound).
+      - >-
+        [Debug checks and the module case](../../../dev/bench/v0_2_3_cut40_removals/evidence/README.md#debug-checks-and-the-module-case):
+        whole suite 631 tests and 8,222 expectations with debug on and
+        with debug off, none failed or skipped. The full-history run, the
+        short-window run and the short-window sweep each completed once
+        with debug on. tools/debug-comparison.R identical in fresh
+        debug-off and debug-on processes, 12 workloads and 57 outputs. The
+        module case compares ledgr_accounting_rows() with as.data.frame()
+        of the same ordered columns on every input decision (5) names,
+        including the plain POSIXct accept path and the POSIXct subclass
+        with its own as.data.frame() method.
+      - >-
+        [Timing](../../../dev/bench/v0_2_3_cut40_removals/evidence/README.md#timing): each window ran twice. The first pair
+        passed the keep rule (run_sharadar_long 6.27%, 12/12 pairs) and
+        returned no memory rise, and shared the host with another session;
+        reported with that, the maintainer ordered both windows run again
+        on 2026-12-11 ("accepted, lets rerun the timing"), an exception to
+        decision (6)'s no-retry rule by the maintainer's decision. The
+        rerun is the record: both windows valid, 120/120 slots each.
+        Timing keep rule PASS: run_sharadar_long saves 7.09% (-991.8 ms at
+        the paired median, A/A noise 54.2 ms, 12/12 pairs faster);
+        run_sharadar_short -96.7 ms (1.14%), sweep_sharadar_short -278.7
+        ms (3.21%), sweep_dense -45.0 ms (2.03%), run_dense -6.4 ms. The
+        rerun's same-build window had no other R process. Its comparison
+        window had eight other Rscript processes at ten slots (at most 0.7
+        s of CPU among a slot's five largest users) and chrome.exe at 3 s
+        or more of CPU in 31 slots; without the pairs that held another R
+        process the full-history saving is 7.04%. Maintainer disposition
+        2026-12-11 ("Take the current rerun"): this rerun stands as the
+        record with the sharing disclosed, in place of a third run of the
+        comparison window.
+      - >-
+        [Peak working set](../../../dev/bench/v0_2_3_cut40_removals/evidence/README.md#peak-working-set): the frozen script exits
+        3. Median paired rise 23.9 MiB on the short-window sweep (1,255 to
+        1,266; A/A peak noise 13.2); the full-history run falls by 137.4
+        MiB (1,954 to 1,817; noise 6.1) and no other cell rises beyond its
+        noise. The sweep's rise is +14.6 MiB in the first attempt and
+        +18.2 in the probe, and 29 of the 36 pairs rise. One diagnostic,
+        three processes per build: the largest R heap in use at any
+        collection during the sweep is 973.7 MiB on both builds; the cause
+        of the working-set rise is not established. Returned to the
+        maintainer with the speedup beside the cost. Maintainer
+        disposition 2026-12-11 ("yes I accept"): the change is kept with
+        the registered rise; no numerical memory rule follows.
+      - >-
+        [Final verification](../../../dev/bench/v0_2_3_cut40_removals/evidence/README.md#final-verification) on b780cd95, the
+        candidate plus the NEWS line: package build and check exit 0 with
+        the tests step passing 8,222 expectations and two warnings from
+        building without vignettes; blocking formatting lint 229 files,
+        zero findings; seven shapes walked, none added. Three profiled
+        full-history runs per build: ledgr_run 13.64 s to 12.52 s,
+        p1_value 3.46 to 2.63, ledgr_accounting_rows 0.60 to 0.13,
+        settle 0.20 to 0.02, ledgr_projection_pulse_names 0.18 to 0.07,
+        the classed assignment of mark source times 0.07 to 0.01; each
+        change's functions fell. One NEWS line, whose figure follows the
+        record ("about a further 7%"). WS3 receives the affected
+        point-in-time peer cells, and the remaining WS14 options are
+        listed for the maintainer.
