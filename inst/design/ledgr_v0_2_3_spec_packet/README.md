@@ -12,7 +12,7 @@ fact-plane writes after the paired Sharadar and dense run/sweep gates.
 The diagnostic grid was measured separately; no product change followed.
 Cut 39 retained held-only valuation on pulses that do not decide after the
 paired gates and closed on 2026-12-11. Cut 40 (four removals of repeated
-and discarded per-pulse work) is proposed. The
+and discarded per-pulse work) is accepted. The
 [macro plan](macro_plan.md#ws14-performance-convergence-checkpoint)
 holds the remaining release choices.
 Authority: routing only. The roadmap owns scope, the macro plan owns uncut

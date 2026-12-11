@@ -7119,7 +7119,14 @@ cuts:
   - id: 40
     name: "WS14 seventh pass: remove repeated and discarded per-pulse work"
     cut: "2026-12-11"
-    status: "proposed"
+    status: "accepted"
+    accepted: >-
+      2026-12-11 by the maintainer ("yes") after the cut review's
+      PASS_AFTER_PATCHES and its two applied patches: implement the four
+      removals with the 5% keep bar on the full-history Sharadar run and
+      the unchanged memory rule. Implementation starts with LDG-3336's
+      protocol and baseline record before any product edit. No push or
+      merge into release/v0.2.3 without a separate instruction.
     opening: >-
       Drafted by Claude at release/v0.2.3 3e570a11 on 2026-12-11 at the
       maintainer's direction ("good lets do one more pass in ws14 then")
