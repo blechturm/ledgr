@@ -7915,6 +7915,7 @@ workstreams:
     depends_on_workstream: 67
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "after LDG-3336's final verification, before the cut closes", reason: "Check that each of the four changes leaves every value identical and nothing wider: that execution$pulses_iso equals the formatted pulses on the run, sweep and walk-forward paths, that the debug check compares what it claims and can fail, and that the fold reader's other callers are unchanged; that the plain accept gate of ledgr_accounting_rows() tests the columns themselves and admits no input on which as.data.frame() would give another frame or an error (names, recycling, classes, attributes, zero rows, list or matrix columns), that the debug comparison runs on every call, and that the module case can fail; that every return of post_cash() which leaves next_event_seq unchanged returns the given state, that nothing else reads an effect of settle() on such a pulse, and that the pending-refusal and quantity-check reads are unchanged; that mark source times are identical in value, class, tzone and names; that no bound helper of the feature engine changed and identity is untouched; that nothing else changed under R/; and that the paired record supports the keep decision under the 5% and memory rules. Walk the seven shapes on the touched lines and inspect the dense cells, the sweeps and the peak working set."}
+    close_review: "PASS_AFTER_PATCHES at 09d86dc1, product 5811b926 (independent clean-context Codex CLI, gpt-6.1-sol/high, Type 1; [close_review_68.md](close_review_68.md)). No product defect and no Type 2 concern; three corrections to the evidence and the ticket, all applied with the review's text. F1 (medium): the host account omitted first-attempt slots 68, 70 and 9 and assigned each CPU annotation to the labelled slot, while an annotation is taken before its slot and covers the preceding execution; the evidence now states what the annotations measure, that unreadable and endpoint-absent processes are unmeasured, and that the first attempt's sensitivity exclusions are not a subset free of other R processes. F2 (low): the heap diagnostic reports separate Ncell and Vcell maxima, not one combined maximum at one collection. F3 (low): two of the candidate's nine as.data.frame samples are outside ledgr_accounting_rows(). The review found both cut-review patches applied as written; the pulse names equal to the formatter's on the run, sweep, walk-forward and pulse-inspection paths and the debug check failing on a reversed axis before any strategy call; the accounting gate admitting no named, short, zero-row, list, matrix, classed or extra-attribute input, the debug comparison on every direct frame, and the module case failing under three scratch gate faults in both debug modes; all three no-advance returns of post_cash() keeping the given state, with clock, pending-refusal and quantity-check reads unchanged; mark source times identical over storage types, zones, names and missing sources; all 20 aggregate rows reproduced from raw pairs and sidecars, the timing keep decision supported under decision (6), the short-window sweep's memory return and the three maintainer dispositions accurately recorded; exact outputs, engine version ecf366fe, store bindings, census, suites, debug comparison, package check and lint supported by their logs; scope limited to the four named R files and the accounting topic test; seven shapes walked, none added."
 tickets:
   - id: "LDG-3126"
     title: "Activate the v0.2.3 ticket authority"
@@ -14893,7 +14894,7 @@ tickets:
   - id: "LDG-3336"
     title: "Read pulse columns by the run's names, build accounting rows directly, install settlements only when posted, and build mark source times from numbers"
     workstream: 68
-    status: "open"
+    status: "complete"
     priority: "P1"
     effort: "S"
     dependencies: ["LDG-3335"]
@@ -15000,8 +15001,10 @@ tickets:
         ms (3.21%), sweep_dense -45.0 ms (2.03%), run_dense -6.4 ms. The
         rerun's same-build window had no other R process. Its comparison
         window had eight other Rscript processes at ten slots (at most 0.7
-        s of CPU among a slot's five largest users) and chrome.exe at 3 s
-        or more of CPU in 31 slots; without the pairs that held another R
+        s of observed CPU among an interval's five largest users) and chrome.exe
+        leading 31 pre-slot interval annotations at 3 s or more; these
+        annotations cover the preceding executions and intervening work,
+        with unreadable and endpoint-absent processes unmeasured; without the pairs that held another R
         process the full-history saving is 7.04%. Maintainer disposition
         2026-12-11 ("Take the current rerun"): this rerun stands as the
         record with the sharing disclosed, in place of a third run of the
@@ -15013,8 +15016,9 @@ tickets:
         MiB (1,954 to 1,817; noise 6.1) and no other cell rises beyond its
         noise. The sweep's rise is +14.6 MiB in the first attempt and
         +18.2 in the probe, and 29 of the 36 pairs rise. One diagnostic,
-        three processes per build: the largest R heap in use at any
-        collection during the sweep is 973.7 MiB on both builds; the cause
+        three processes per build: the reported maximum-used Ncell and
+        Vcell sizes sum to 973.7 MiB on both builds; their maxima need not
+        coincide; the cause
         of the working-set rise is not established. Returned to the
         maintainer with the speedup beside the cost. Maintainer
         disposition 2026-12-11 ("yes I accept"): the change is kept with
@@ -15033,3 +15037,12 @@ tickets:
         record ("about a further 7%"). WS3 receives the affected
         point-in-time peer cells, and the remaining WS14 options are
         listed for the maintainer.
+      - >-
+        [Close review](../../../dev/bench/v0_2_3_cut40_removals/evidence/README.md#close-review):
+        PASS_AFTER_PATCHES at 09d86dc1 ([close_review_68.md](close_review_68.md)).
+        Three corrections to the record, no product defect: the host
+        account (three omitted first-attempt slots, and CPU annotations
+        described as covering the interval before the labelled slot), the
+        heap diagnostic's observable, and the split of the remaining
+        as.data.frame samples. All applied with the review's text. No
+        file under R/, src/, tests/ or tools/ changes after 5811b926.

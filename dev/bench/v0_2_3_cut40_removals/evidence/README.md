@@ -122,27 +122,35 @@ result.
 
 ### Shared host
 
-The harness records other R processes and each slot's largest CPU use by
-another process as annotations and does not refuse on them; the shared
-checker accepted all four records. No process below was started by this
-work.
+Foreign-R presence below combines `raw.csv`'s in-process snapshot and
+`host.csv`'s pre-slot snapshot. CPU figures are deltas between successive
+host snapshots for processes present and readable at both endpoints,
+excluding the probing ancestor chain. A during row labelled slot s is taken
+before s: except for the first row's setup interval, it covers the preceding
+execution plus intervening work; the after row covers the final execution.
+Slot numbers attached to CPU figures below are annotation labels, not
+timed-call intervals. Around 210 processes per interval have unreadable CPU,
+and processes missing at either endpoint are unmeasured. The shared checker
+accepts these annotations. No process below was started by this work.
 
 The record:
 
 - **Same-build window (`aa-rerun`).** No other R process at any slot. The
-  largest CPU use by another process within a slot has median 0.6 s and
-  maximum 4.3 s; four slots reach 3 s.
-- **Comparison window (`gate-rerun`).** Eight other `Rscript.exe`
-  processes, started between 14:45:56 and 14:52:48, were present at ten
-  slots (49, 53, 54, 63, 64 and 77 to 81): pair 9 of the full-history run,
-  pairs 6 and 7 of the short-window run, pairs 5 and 8 of the dense sweep
-  and pair 8 of the short-window sweep. The largest CPU use of any of them
-  among a slot's five largest users is 0.7 s. `chrome.exe` was the largest
-  other user with 3 s or more in 31 slots, up to 19.0 s (slot 15), and
-  `backgroundTaskHost.exe` used 15.1 and 11.7 s at slots 114 and 115. In
-  all, 34 slots have another process at 3 s or more, spread over every
-  pair; the median is 1.5 s. The base arm's medians are higher than in the
-  same-build window (14.040 against 13.696 s on the full-history run).
+  largest CPU use by another process between host snapshots has median 0.6 s
+  and maximum 4.3 s; four annotations reach 3 s.
+- **Comparison window (`gate-rerun`).** Eight other `Rscript.exe` processes,
+  started between 14:45:56 and 14:52:48, were present at ten slots (49, 53,
+  54, 63, 64 and 77 to 81): pair 9 of the full-history run, pairs 6 and 7 of
+  the short-window run, pairs 5 and 8 of the dense sweep and pair 8 of the
+  short-window sweep. The largest CPU use of any of them among an interval's
+  five largest users is 0.7 s. `chrome.exe` was the largest other user with
+  3 s or more in 31 annotations, up to 19.0 s (annotation 15), and
+  `backgroundTaskHost.exe` used 15.1 and 11.7 s at annotations 114 and 115.
+  In all, 34 pre-slot interval annotations record a maximum of at least 3 s:
+  Chrome leads 31, `Snagit32.exe` one, and `backgroundTaskHost.exe` two; the
+  median maximum is 1.5 s. These intervals span every pair. The base arm's
+  medians are higher than in the same-build window (14.040 against 13.696 s
+  on the full-history run).
 - **Sensitivity, not a replacement record** (the protocol drops no pair):
   without the pairs that had another R process the changes are -969.9 ms
   (7.04%, 11 of 11 faster) on the full-history run, -96.7 ms on the
@@ -153,19 +161,21 @@ The record:
 
 The first attempt, another Codex CLI session being active on the host:
 
-- **Same-build window (`aa`).** In pair 8 (slots 71 to 77) another
-  `Rscript.exe` used up to 28.8 s of CPU within one slot's interval. Both
-  arms of that pair's full-history run took about 1 s longer than the other
-  pairs (14.78 and 14.68 s). Positron was open for the first three slots.
-- **Comparison window (`gate`).** In the first two pairs `codex.exe` used
-  at most 2.2 s of CPU within a slot, and another `Rscript.exe` was present
-  at six slots (5, 7, 12, 13, 16 and 20) without appearing among any slot's
-  five largest CPU users.
-- **Sensitivity:** without pair 8 the same-build noise is 142.0, 28.2,
-  51.9, 8.6 and 8.6 ms (full-history run, short-window run, short-window
-  sweep, dense sweep, dense run); without pairs 1 and 2 the comparison's
-  changes are -869.8, -83.8, -273.1, -35.1 and +4.2 ms, and the
-  full-history saving is 6.36%.
+- **Same-build window (`aa`).** Other R processes are annotated at slots 1
+  to 3 (Rterm/ark, Positron open), 68 and 70 (pair 7), and 71 to 77 (pair
+  8). Around pair 8, another `Rscript.exe` used up to 28.8 s of CPU between
+  two host snapshots. Both arms of that pair's full-history run took about 1
+  s longer than the other pairs (14.78 and 14.68 s).
+- **Comparison window (`gate`).** In the first two pairs `codex.exe` used at
+  most 2.2 s of CPU between host snapshots, and another `Rscript.exe` was
+  present at seven slots (5, 7, 9, 12, 13, 16 and 20) without appearing
+  among any interval's five largest CPU users.
+- **Sensitivity:** without pair 8 the same-build noise is 142.0, 28.2, 51.9,
+  8.6 and 8.6 ms (full-history run, short-window run, short-window sweep,
+  dense sweep, dense run); without pairs 1 and 2 the comparison's changes
+  are -869.8, -83.8, -273.1, -35.1 and +4.2 ms, and the full-history saving
+  is 6.36%. These exclusions are not a subset free of other R processes:
+  same-build pair 7 stays in.
 
 Across the probe and the two registered comparison windows the
 full-history run saves 7.71%, 6.27% and 7.09%, with every pair faster in
@@ -194,12 +204,14 @@ MiB (7.0%).
   pairs rising.
 - **One diagnostic, not a record.** Three fresh processes per build of the
   short-window sweep on the unpinned host, with R's heap statistics reset
-  before the timed call (`cell_heap.R`): the largest heap in use at any
-  collection during the sweep is 973.7 MiB on both builds in all six runs
-  (130.7 cells, 843.0 vectors). The candidate holds no larger R heap at
-  its high-water mark. The diagnostic's own collections change when later
-  ones run, so its working set is not comparable with a slot's. The cause
-  of the working-set rise is not established.
+  before the timed call (`cell_heap.R`): the reported maximum-used Ncell
+  and Vcell sizes are 130.7 and 843.0 MiB on both builds in all six runs,
+  summing to 973.7 MiB, and again in a repeat of the six whose output is
+  `cell_heap40.log`. These are separate
+  component maxima, not a measured maximum combined heap at one collection.
+  The diagnostic's own collections change when later ones run, so its
+  working set is not comparable with a slot's. The cause of the working-set
+  rise is not established.
 - **Maintainer disposition, 2026-12-11 ("yes I accept"):** the change is
   kept with the registered rise on the short-window sweep, reported beside
   the speedup and the full-history run's fall as decision (7) requires. No
@@ -227,10 +239,11 @@ every 15.6 ms); inclusive seconds per run. A decomposition, not a clock.
 | `ledgr_marks_pulse` | 1.78 | 1.78 |
 | `loop_publish` | 1.55 | 1.55 |
 
-Each change's functions fell. The 0.05 s that remains under
-`as.data.frame()` is the calls that take the canonical path. The mark
-source times show in the classed assignment and not in the inclusive time
-of the per-pulse marks, which did not move in these samples.
+Each change's functions fell. Of the candidate's nine `as.data.frame`
+samples, seven are under `ledgr_accounting_rows()` and two are elsewhere.
+Accounting inputs outside the plain gate retain canonical conversion. The
+mark source times show in the classed assignment and not in the inclusive
+time of the per-pulse marks, which did not move in these samples.
 `ledgr_accounting_plain_column()` has no sample.
 
 ## Final verification
@@ -273,6 +286,30 @@ this cut, as the last WS14 pass.
 Scripts, logs and installed libraries are in the scratch folder
 `C:/Users/maxth/ledgr-wt/quiet-shared/` (`run-window40.ps1`,
 `run-window40-rerun.ps1`, `chain40.sh`, `chain40_final.sh`,
-`removals_profile_compare.py`, `rerun40_evidence.py`, `cell_heap.R`). Private records stay
+`removals_profile_compare.py`, `rerun40_evidence.py`, `cell_heap.R`,
+`cell_heap40.log`). Private records stay
 under `E:/ledgr-data/sharadar/experiments/WS14-cut40-removals/`; this
 record holds aggregates only.
+
+## Close review
+
+Workstream 68's Type 1 close review at `09d86dc1` returned
+PASS_AFTER_PATCHES ([close_review_68.md](../../../inst/design/ledgr_v0_2_3_spec_packet/close_review_68.md)):
+three corrections to this record and the ticket, no product defect and no
+Type 2 concern. All three are applied with the review's text.
+
+- **F1 (medium).** The host account omitted first-attempt slots 68, 70 and
+  9, and read each CPU annotation as the labelled slot's own interval; an
+  annotation is taken before its slot and covers the preceding execution.
+  [Shared host](#shared-host) now states what the annotations measure and
+  what they cannot.
+- **F2 (low).** The heap diagnostic reports separate maxima for cells and
+  vectors, not one combined maximum at one collection.
+- **F3 (low).** Two of the candidate's nine `as.data.frame` samples are
+  outside `ledgr_accounting_rows()`.
+
+The review recomputed all 20 aggregate rows from the raw pairs and
+sidecars, reproduced the foreign-R slots and the sensitivity figures of the
+record, re-ran the census proof, counted the profile stacks, ran the module
+case with three scratch faults in the gate (each fails it in both debug
+modes), and found the three maintainer dispositions accurately recorded.
