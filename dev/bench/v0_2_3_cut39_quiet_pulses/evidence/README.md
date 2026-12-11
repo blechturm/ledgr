@@ -1,7 +1,8 @@
 # Cut 39: the held valuation record on scheduled skips (LDG-3335)
 
 2026-12-10 and 11. Windows R 4.6.1 and DuckDB 2.0.1, debug off for every
-timing. Baseline `cd056d51` (product `b9a257e8`), candidate `6e516740`. The
+timing. Baseline `cd056d51` (product `b9a257e8`), candidate `6e516740`, with
+the close review's two debug corrections at `7cf432f9` (below). The
 protocol is
 [cut39-quiet-pulses-1](../../timing/protocols/cut39-quiet-pulses-1/protocol.md),
 registered at `fbed8d3e` before the product edit. Design authority: the
@@ -191,6 +192,60 @@ estimates from one profile each; buckets overlap):
   plan). It adds no frame, no growing accumulator, no per-row loop and no
   new environment-held vector; the readers index typed vectors of the
   holdings.
+
+## Close review round 1 and its corrections (`7cf432f9`)
+
+The [close review](../../../../inst/design/ledgr_v0_2_3_spec_packet/close_review_67.md)
+returned `CHANGES_REQUIRED` with no finding about a result. Two findings
+concern the debug comparison and are applied with the review's code:
+
+- **Refusals are compared with their payload.** The comparison had reduced
+  a refusal to class and message, and dropped parent conditions.
+  `ledgr_marks_condition()` now carries the class vector, the message and
+  every semantic field, parents included, for the builders and for every
+  reader projection.
+- **The debug build leaves the valuation's counters alone.** The second,
+  debug-only materialization of a pulse counted index lookups a production
+  run does not make. `advance()` and `ledgr_marks_pulse()` take
+  `count_lookups` (default TRUE); the debug-only full build passes FALSE.
+  This adds `R/availability-economics.R` to the ticket's file list, as the
+  review proposed.
+
+One module test in `tests/testthat/test-fold-carrier.R` holds both: equal
+views return the held form with the production call's statistics; a
+differing fact, one builder refusing, and equal class and message with
+another payload (direct or in a parent) are each refused; equal refusals
+are signalled as raised. The review's own reproduction now reports both
+gaps detected and equal counters.
+
+Re-verification on `7cf432f9`: exact outputs pass on the five cells
+(191 of 195 and 32 of 34 columns, the named clocks excluded);
+`tools/debug-comparison.R` identical, 12 workloads and 57 outputs; the
+three Sharadar cells complete with debug on; the whole suite passes with
+debug on and with debug off (630 tests, 8,197 expectations each, none
+failed or skipped); blocking lint 229 files, zero findings. The package
+check was not repeated: the correction changes debug paths and one
+defaulted argument.
+
+The timing and memory records above are of `6e516740`, not of `7cf432f9`.
+Six alternating scratch pairs of the full-history run on the Balanced plan
+had the corrected build 596 ms faster (13.75 s against 14.35 s), which the
+correction cannot explain. A control build, `6e516740` with one added
+function that nothing calls, ran 0.7 s faster than `6e516740` over six
+rotating rounds and peaked about 100 MiB higher; under a second script with
+two extra calls the time gap was about 0.15 s and the memory gap the same.
+Time in garbage collection was equal on all three builds (about 1.75 s).
+So two builds that do the same work can differ by up to about 5% in run
+time and 100 MiB in peak on this workload, which the same-build A/A window
+cannot see. Cut 39's 2,573 ms saving and its profile's removed work are far
+above that; its peak working set changes are inside it. The cause is not
+established. A control window under gate conditions is the maintainer's
+next measurement (2026-12-11) and is not part of this record.
+
+The review's third finding is a sentence for the contract's Typed Fold
+Carrier section, stating the debug comparison the installed skip rule
+points to. It is new contract text for the maintainer to accept and is
+not applied.
 
 ## Contract text, identity and handoff
 

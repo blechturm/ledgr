@@ -7690,6 +7690,7 @@ workstreams:
     depends_on_workstream: 66
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "after LDG-3335's final verification, before the cut closes", reason: "Check the product against the accepted held-valuation amendment (rfc_typed_fold_carrier_v0_2_3_held_valuation_amendment.md) and nothing wider: that the record, its eligibility, its two exceptions, the re-read after a disposition and the adapter are implemented as Sections 2.1 to 2.4 and 2.7 state; that on an eligible skip every value a reader is handed is identical to the full view's (the equity row, cash postings, dispositions, stops, freeze entry and exit, the skip row and its valuation evidence, reconciliation, the context record and strategy-state alignment), and name an input on which a reader needs an instrument the record does not hold, if there is one; that the debug construction check and the differential of Section 2.5 compare what they claim, run on every eligible skip before the corresponding consumer effect is installed or published, can fail, and leave debug off and debug on identical; that the installed contract text is the amendment's Section 3 and is true of the code; that the provider still has four operations and its axis order; that the plan's five column writes are value-identical and no other write changed; that nothing else changed under R/; that identity is untouched; and that the paired record supports the keep decision under the unchanged 5% and memory rules. Walk the seven shapes on the touched lines and inspect the dense cells, the sweeps and the peak working set."}
+    close_review: "Round 1: CHANGES_REQUIRED at 30f05815, product 6e516740 (independent clean-context Codex, Type 1; [close_review_67.md](close_review_67.md)). No finding about a result. F1 (medium): the debug comparison reduced refusals to class and message and dropped parent conditions, so equal text with another payload passed; F2 (medium): the debug-only second materialization of a pulse counted valuation index lookups a production run does not make. Both applied with the review's code at 7cf432f9, with one module test; the remedy for F2 adds R/availability-economics.R to the ticket's file list. F3 (low): the installed skip rule points to a debug comparison that the carrier section does not state; the review proposes one contract sentence for the maintainer, not applied. The review found the record, its eligibility, both exceptions, the re-reads and every reader as the amendment states, no public input needing an instrument that is not held, the tests rule-named and independent, the paired statistics and all sidecars reproducing the timing keep decision and the memory return, the evidence claims supported by their logs, scope and identity as recorded. Re-verification on 7cf432f9: exact outputs on five cells, debug comparison identical, three Sharadar cells with debug on, whole suite 630 tests and 8,197 expectations in both debug modes, lint clean."
 tickets:
   - id: "LDG-3126"
     title: "Activate the v0.2.3 ticket authority"
@@ -14618,3 +14619,20 @@ tickets:
         close: the installed skip rule points to a debug comparison that
         the carrier section does not state; no contract text was added
         for it.
+      - >-
+        [Close review round 1 and its corrections](../../../dev/bench/v0_2_3_cut39_quiet_pulses/evidence/README.md#close-review-round-1-and-its-corrections-7cf432f9):
+        7cf432f9 applies the review's two debug remedies (refusal payloads
+        compared with their parents; the debug-only build does not count
+        valuation index lookups) with one module test, and adds
+        R/availability-economics.R to the file list as the review
+        proposed. Re-verified on 7cf432f9: exact outputs on five cells,
+        debug comparison identical, three Sharadar cells with debug on,
+        whole suite 630 tests and 8,197 expectations in both debug modes,
+        lint clean. The timing and memory records are of 6e516740. Scratch
+        pairs found a control build, 6e516740 plus one function nothing
+        calls, up to 0.7 s faster and about 100 MiB heavier than 6e516740
+        on the full-history run, so builds that do the same work can
+        differ by about 5% and 100 MiB there; this cut's 2,573 ms saving
+        is far above that and its peak changes are inside it. The cause
+        is not established; a control window under gate conditions is
+        the maintainer's next measurement and not part of this record.
