@@ -287,3 +287,56 @@ test_that("the held valuation adapter maps each holding to its context ordinal a
   # An entry for an instrument that is not held.
   expect_s3_class(tryCatch(check(record, c(2, 0, 0)), error = identity), "ledgr_internal_error")
 })
+
+test_that("the scheduled-skip debug comparison refuses unequal views and refusals, and leaves the valuation's counters as the held view does", {
+  # AAA held and known inactive, BBB a member that is not held.
+  ids <- c("AAA", "BBB")
+  pos <- c(2, 0)
+  ts <- as.POSIXct("2020-01-01 16:00:00", tz = "UTC")
+  provider <- function(held_label = "bankruptcy", refuse = function(held_only) NULL) {
+    list(decision_view = function(cutoff, positions, held_only = FALSE) {
+      refusal <- refuse(held_only)
+      if (!is.null(refusal)) stop(refusal)
+      if (held_only) {
+        return(list(axis = ids, held_k = which(positions != 0), lifetime = c(AAA = "known_inactive"),
+                    terminal_event = c(AAA = held_label), lifetime_fact_id = c(AAA = "")))
+      }
+      named <- function(x) stats::setNames(x, ids)
+      list(axis = ids, member = named(c(TRUE, TRUE)), held = named(pos != 0), target_restricted = named(c(TRUE, FALSE)),
+           target_restriction_reasons = named(c("lifetime_inactive", "")), status = named(c("active", "active")),
+           lifetime = named(c("known_inactive", "known_active")), terminal_event = named(c("bankruptcy", "")),
+           lifetime_fact_id = named(c("", "")))
+    })
+  }
+  state <- function() ledgr:::ledgr_availability_valuation_state(list(close = matrix(c(10, 20), 2)), ids, ts, 1L)
+  compare <- function(p, vs = state()) {
+    tryCatch(ledgr:::ledgr_marks_pulse_differential(p, vs, 1L, ts, pos, ids, character(), ledgr::ledgr_corporate_actions()),
+             error = identity)
+  }
+  # Equal views: the held form comes back, and the state reports the lookups
+  # of the held build alone.
+  production <- state()
+  compared <- state()
+  held <- ledgr:::ledgr_marks_pulse(provider(), production, 1L, ts, pos, ids, held_only = TRUE)
+  expect_identical(compare(provider(), compared), held)
+  expect_identical(compared$stats(), production$stats())
+  # A holding's fact that differs between the two views.
+  expect_s3_class(compare(provider(held_label = "merger")), "ledgr_internal_error")
+  # Refusals are outcomes. One builder refusing, or both refusing with the same
+  # class and message but another payload, here or in a parent, is a difference.
+  refusal <- function(affected, cause = NULL) {
+    rlang::error_cnd("ledgr_probe_refusal", message = "same refusal", affected_ids = affected, parent = cause)
+  }
+  cause <- function(affected) rlang::error_cnd("ledgr_probe_cause", message = "same cause", affected_ids = affected)
+  unequal <- list(
+    one_builder = function(held_only) if (held_only) refusal("AAA"),
+    payload = function(held_only) refusal(if (held_only) "AAA" else ids),
+    parent_payload = function(held_only) refusal("AAA", cause(if (held_only) "AAA" else ids)))
+  for (name in names(unequal)) {
+    expect_s3_class(compare(provider(refuse = unequal[[name]])), "ledgr_internal_error")
+  }
+  # Equal refusals are signalled as the held build raised them.
+  same <- compare(provider(refuse = function(held_only) refusal("AAA", cause("AAA"))))
+  expect_s3_class(same, "ledgr_probe_refusal")
+  expect_identical(same$affected_ids, "AAA")
+})

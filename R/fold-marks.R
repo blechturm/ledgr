@@ -99,19 +99,21 @@ ledgr_marks_state <- function(bars, ids, substrate, provider, history_reader) {
 # the P2 input the held valuation record `held`, one entry per holding. The
 # provider's view and the valuation then cover the held instruments only; the
 # valuation state still advances over every prepared instrument.
-ledgr_marks_pulse <- function(provider, vs, i, ts_posix, pos, ids, held_only = FALSE) {
+# `count_lookups` is the valuation state's own switch.
+ledgr_marks_pulse <- function(provider, vs, i, ts_posix, pos, ids, held_only = FALSE, count_lookups = TRUE) {
   full <- stats::setNames(pos, ids)
   if (held_only) {
     view <- provider$decision_view(ts_posix, full, held_only = TRUE)
     axis <- as.character(view$axis)
-    valuation <- vs$advance(i, axis[view$held_k], held = rep(TRUE, length(view$held_k)))
+    valuation <- vs$advance(i, axis[view$held_k], held = rep(TRUE, length(view$held_k)),
+                            count_lookups = count_lookups)
     record <- ledgr_carrier_held_valuation(view, valuation, ids, pos)
     return(list(held = record$record, context_pos = record$context_pos, valuation = valuation, full = full,
                 view = view, cids = axis))
   }
   view <- provider$decision_view(ts_posix, full)
   axis <- as.character(view$axis)
-  valuation <- vs$advance(i, axis, held = as.logical(view$held[axis]))
+  valuation <- vs$advance(i, axis, held = as.logical(view$held[axis]), count_lookups = count_lookups)
   view <- ledgr_availability_restrict_frozen(view, valuation)
   columns <- ledgr_carrier_provider_view(view, valuation)
   list(columns = columns, valuation = valuation, full = full, view = view, cids = axis,
@@ -159,12 +161,15 @@ ledgr_marks_gross_operands <- function(m, pos) {
 # condition is then signalled unchanged.
 #
 # Building both is safe: the valuation state advances to a pulse once (a
-# second advance to the same pulse reads and writes no history), the
-# provider's cursors answer by cutoff whatever was read before, and neither
-# builder draws random numbers, writes a diagnostic or posts.
+# second advance to the same pulse reads and writes no history), and only the
+# held build, the production one, counts its index lookups, so the state's
+# statistics are those of a production run. The provider's cursors answer by
+# cutoff whatever was read before, and neither builder draws random numbers,
+# writes a diagnostic or posts.
 ledgr_marks_pulse_differential <- function(provider, vs, i, ts_posix, pos, ids, frozen, policy, refused = NULL) {
   build <- function(held_only) {
-    tryCatch(list(value = ledgr_marks_pulse(provider, vs, i, ts_posix, pos, ids, held_only = held_only)),
+    tryCatch(list(value = ledgr_marks_pulse(provider, vs, i, ts_posix, pos, ids, held_only = held_only,
+                                            count_lookups = held_only)),
              error = function(e) list(error = e))
   }
   fail <- function(what) {
@@ -175,11 +180,9 @@ ledgr_marks_pulse_differential <- function(provider, vs, i, ts_posix, pos, ids, 
   full <- build(FALSE)
   if (!is.null(held$error) || !is.null(full$error)) {
     if (is.null(held$error) || is.null(full$error)) fail("one builder refused")
-    payload <- function(e) {
-      fields <- unclass(e)
-      c(list(class = class(e)), fields[setdiff(names(fields), c("call", "trace", "parent"))])
+    if (!identical(ledgr_marks_condition(held$error), ledgr_marks_condition(full$error))) {
+      fail("the builders refuse differently")
     }
-    if (!identical(payload(held$error), payload(full$error))) fail("the builders refuse differently")
     stop(held$error)
   }
   a <- ledgr_marks_skip_projection(held$value, pos, ids, frozen, policy, ts_posix, refused)
@@ -187,6 +190,18 @@ ledgr_marks_pulse_differential <- function(provider, vs, i, ts_posix, pos, ids, 
   differs <- names(a)[!unlist(Map(identical, a, b), use.names = FALSE)]
   if (length(differs) > 0L) fail(paste(differs, collapse = ", "))
   held$value
+}
+
+# Debug only: a condition as the comparison reads it: its class vector, its
+# message and every semantic field, and its parent conditions the same way.
+# The call and the trace say where it was raised, not what it refuses.
+ledgr_marks_condition <- function(e) {
+  fields <- unclass(e)
+  fields[c("call", "trace")] <- NULL
+  if (inherits(fields$parent, "condition")) {
+    fields$parent <- ledgr_marks_condition(fields$parent)
+  }
+  c(list(class = class(e)), fields)
 }
 
 # Debug only: what the readers of a scheduled skip are handed from marks `m`
@@ -202,11 +217,12 @@ ledgr_marks_pulse_differential <- function(provider, vs, i, ts_posix, pos, ids, 
 # these positions, so it plans nothing); and the reconciliation's gross.
 # P4 binds the next boundary from the run positions alone and writes no
 # decision cell on a skip, and the carried strategy state follows the
-# context; neither reads the marks. A helper's refusal is compared by class
-# and message.
+# context; neither reads the marks. A helper's refusal is an outcome,
+# compared as ledgr_marks_condition() reads it.
 ledgr_marks_skip_projection <- function(m, pos, ids, frozen, policy, ts_posix, refused = NULL) {
   outcome <- function(expr) {
-    tryCatch(expr, error = function(e) list(refused = class(e), message = conditionMessage(e)))
+    tryCatch(list(value = expr),
+      error = function(e) list(error = ledgr_marks_condition(e)))
   }
   context_pos <- ledgr_marks_context_pos(m)
   held <- ledgr_marks_held(m)

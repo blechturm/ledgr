@@ -59,7 +59,10 @@ ledgr_availability_valuation_state <- function(bars_mat,
   # `held` marks axis holdings. Under exhausted = "freeze" a held holding
   # whose last observed close is older than max_sessions keeps that close as an
   # assumption-backed frozen mark; quantity and cash are never touched here.
-  advance <- function(pulse_idx, axis, held = NULL) {
+  # `count_lookups = FALSE` leaves the lookup counter alone: the debug-only
+  # second materialization of a pulse must not change the instrumentation a
+  # production run would report.
+  advance <- function(pulse_idx, axis, held = NULL, count_lookups = TRUE) {
     pulse_idx <- as.integer(pulse_idx)
     if (length(pulse_idx) != 1L || is.na(pulse_idx) ||
         pulse_idx < 1L || pulse_idx > length(pulse_columns)) {
@@ -79,7 +82,9 @@ ledgr_availability_valuation_state <- function(bars_mat,
     }
     axis <- as.character(axis)
     source_row <- unname(row_by_id[axis])
-    source_index_lookups <<- source_index_lookups + length(source_row)
+    if (count_lookups) {
+      source_index_lookups <<- source_index_lookups + length(source_row)
+    }
     if (anyNA(axis) || any(!nzchar(axis)) || anyDuplicated(axis) || anyNA(source_row)) {
       rlang::abort(
         "Availability valuation axis must contain unique prepared instrument IDs.",
