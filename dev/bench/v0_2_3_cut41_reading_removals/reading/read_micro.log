@@ -1,0 +1,34 @@
+   13.50 us  targets: u[universe] (m names)
+    1.50 us  targets: attributes(u) <- axis_attr
+   14.50 us  isTRUE(all.equal(a, b, tolerance))
+   -0.00 us  abs(a - b) <= tol * abs(a)
+   22.50 us  ifelse(winner > 0, ids[pmax(winner, 1)], '') (m)
+    8.00 us  indexed fill of the same (m)
+   18.50 us  match(axis, key) (m in n)
+   16.50 us  match(held, key) (10 in n)
+   25.00 us  unname(row_by_id[axis]) (m in n)
+   14.50 us  as.logical(view$held[axis]) (m)
+    1.50 us  unname(view$held) (m)
+   11.00 us  unique(c(members, extra)) (m)
+    2.50 us  c(members, extra) (m)
+   11.00 us  axis %in% members (m)
+    5.50 us  axis %in% held (m, 10)
+    6.50 us  held[!held %in% members] (10 in m)
+    7.50 us  anyNA + nzchar + anyDuplicated (m)
+    0.50 us  stats::setNames(x, axis) (m)
+    6.50 us  four as.numeric(mat[ctx_pos, col]) (m of n)
+   15.50 us  four as.numeric(mat[TRUE, col]) (n)
+    1.00 us  id_to_idx: setNames(seq_along(u), u) (m)
+    3.50 us  mat[, col] (n)
+    1.50 us  is.finite(close) (n)
+    3.50 us  which(abs(tq - pos) > tol) (m)
+    2.50 us  marked gross, 10 holdings
+    7.00 us  marked gross, m with 10 nonzero
+    3.50 us  as.POSIXct(POSIXct, tz)
+    1.50 us  .POSIXct(num, tz)
+    3.00 us  pulses_posix[[i]]
+   20.00 us  cursor seek with nothing to advance (n)
+    2.50 us  build_counts increment
+    1.00 us  inherits(NULL, a); inherits(NULL, b); is.null
+    1.00 us  stats::setNames(pos, ids) (n)
+    7.00 us  pos != 0; any; sum (n)

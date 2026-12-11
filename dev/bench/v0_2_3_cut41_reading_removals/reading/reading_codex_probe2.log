@@ -1,0 +1,55 @@
+Rscript.exe : During startup - Warning messages:
+At line:2 char:1
++ & 'C:\Program Files\R\R-4.6.1\bin\x64\Rscript.exe' 'C:\Users\maxth\le ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (During startup - Warning messages::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+1: Setting LC_COLLATE=C.UTF-8 failed 
+2: Setting LC_CTYPE=C.UTF-8 failed 
+3: Setting LC_MONETARY=C.UTF-8 failed 
+4: Setting LC_TIME=C.UTF-8 failed 
+Tracing function "ledgr_lot_general" in package "namespace:ledgr"
+Tracing function "ledgr_cash_scan" in package "namespace:ledgr"
+Tracing function "ledgr_target_size" in package "namespace:ledgr"
+Tracing function "ledgr_facts_moves" in package "namespace:ledgr"
+FIXTURE run expand=1 cash_scan_rows=369 tick=3 keep_blocks=1 facts_moves=1 lot_general_rows=369 facts_moves_rows=369 explicit_blocks=1 keep_input_rows=458 expand_pulses=40 sizing_rows=400 target_size=40 cash_scan=39 lot_general=39 decision_rows=9 
+FIXTURE sweep expand=1 cash_scan_rows=369 tick=2 keep_blocks=1 facts_moves=1 lot_general_rows=369 facts_moves_rows=369 explicit_blocks=1 keep_input_rows=1196 expand_pulses=40 sizing_rows=400 target_size=40 cash_scan=39 lot_general=39 decision_rows=378 
+Untracing function "ledgr_lot_general" in package "namespace:ledgr"
+Untracing function "ledgr_cash_scan" in package "namespace:ledgr"
+Untracing function "ledgr_target_size" in package "namespace:ledgr"
+Untracing function "ledgr_facts_moves" in package "namespace:ledgr"
+ALLOC dead_helper_initializers_10 events 0 bytes 0 
+ALLOC duplicate_anyDuplicated_10 events 0 bytes 0 
+ALLOC overwritten_origin_10 events 0 bytes 0 
+ALLOC unused_entry_price_anchors_10 events 0 bytes 0 
+ALLOC redundant_age_NA_write_10 events 0 bytes 0 
+ALLOC empty_schema_names events 2 bytes 448 
+ALLOC implicit_full_subset_100 events 41 bytes 31168 
+ALLOC implicit_no_subset_100 events 22 bytes 17056 
+ALLOC corporate_source_frame_11_columns_1_row events 0 bytes 0 
+ALLOC corporate_source_needed_3_columns_1_row events 0 bytes 0 
+ALLOC accounting_defaults_10 events 2 bytes 592 
+ALLOC writer_final_reset_100 events 55 bytes 42592 
+ALLOC general_tail_witness_100 events 128 bytes 82696 
+ALLOC general_without_production_tail_witness_100 events 127 bytes 82248 
+ALLOC cash_prefix_100 events 1 bytes 848 
+ALLOC cash_last_100 events 0 bytes 0 
+ALLOC dead_helper_initializers_100 events 2 bytes 896 
+ALLOC unused_entry_price_anchors_100 events 10 bytes 4480 
+ALLOC redundant_age_NA_write_100 events 3 bytes 1352 
+ALLOC corporate_source_frame_11_columns_100_rows events 14 bytes 11296 
+ALLOC corporate_source_needed_3_columns_100_rows events 6 bytes 3888 
+ALLOC unused_accounting_fill_defaults_100 events 35 bytes 27376 
+ALLOC unused_lot_position_before_100 events 1 bytes 848 
+ALLOC diagnostic_reorder_list_22 events 38 bytes 26736 
+ALLOC diagnostic_without_reorder_22 events 33 bytes 25536 
+ALLOC durable_keep_all_100 events 104 bytes 66096 
+ALLOC all_accounting_defaults_100 events 35 bytes 27376 
+ALLOC only_unsupplied_fill_defaults_100 events 22 bytes 16560 
+EXPR rank_argument_list_vapply reps 5000 elapsed_ms 20 
+EXPR rank_argument_direct reps 5000 elapsed_ms 0 
+EXPR duplicate_anyDuplicated_100 reps 5000 elapsed_ms 30 
+EXPR origin_created_then_replaced reps 5000 elapsed_ms 20 
+EXPR cash_prefix_100 reps 1000 elapsed_ms 0 
+EXPR cash_last_100 reps 1000 elapsed_ms 30 

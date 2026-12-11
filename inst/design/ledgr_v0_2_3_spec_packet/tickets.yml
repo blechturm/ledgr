@@ -7325,6 +7325,158 @@ cuts:
       execution-mode branch. Publish no speed claim from the probe.
     workstreams: [68]
     cut_review: "PASS_AFTER_PATCHES in [cut_review_40.md](cut_review_40.md) (independent clean-context Codex CLI, gpt-6.1-sol/high, Type 1, 2026-12-11, draft 1e3edea6). F1 (medium): the accounting gate's POSIXct exception admitted POSIXct subclasses, whose own as.data.frame() method can give another frame; the gate now accepts only class exactly POSIXct/POSIXt with class and optional tzone, and the module case names the subclass and the other delegated inputs. F2 (low): one sentence turned selected profile buckets into a bound on all work outside the fold; replaced with the review's text. Both applied with the review's exact text. Also taken from its clean checks: the debug check of the pulse names precedes the first index read (the review's reversed-names counterexample reads a future close with debug off on a hand-built spec; no public producer emits it, so the debug-only weight stands). The review recomputed the probe's paired statistics, peaks and profile buckets, and found the four changes value-identical on the inspected inputs, identity untouched, one ticket and the 5% bar on the full-history run appropriate. No Type 2 concern."
+  - id: 41
+    name: "WS14 last pass: the reading pass's plain removals"
+    cut: "2026-12-11"
+    status: "proposed"
+    opening: >-
+      Drafted by Claude at release/v0.2.3 fb4b2113 on 2026-12-11 after the
+      reading pass of the fold core returned its list to the maintainer,
+      who directed: "well do all 36 and well add unscheduled", and chose
+      the keep rule "Faster beyond noise". Claude implements; Codex
+      reviews the cut, the implementation and the evidence. Not accepted:
+      no protocol, baseline record or product edit starts before the
+      maintainer accepts this cut.
+    authority: >-
+      macro_plan.md#ws14-performance-convergence-checkpoint, "Next
+      measurement after Cut 40: a reading pass of the fold core", and its
+      four conditions: the reading was time-boxed and its list returned to
+      the maintainer; the list is sorted into plain removals, items for
+      the sweep-architecture RFC and items that need a contract change;
+      only the plain removals become a cut, as one batch, with the keep
+      rule set by the maintainer after the list; and this is the last WS14
+      pass. No contract text changes. contract-execution-fold-core: on a
+      scheduled skip P2 decision work and P3 planning are skipped, P4
+      still binds the next corporate-action boundary and applies an empty
+      plan, and P5 still reconciles; every valuation-state view preserves
+      the complete ordered context; state the stages assemble from
+      accepted values is not revalidated in production.
+      contract-execution-fold-carrier: every carrier schema is unchanged.
+      AGENTS.md core rules: contracted refusals stay in production and
+      internal hand-offs are checked in debug only; one fold core and no
+      new execution-mode branch; no compiled code. The optimization
+      manual: remove work before adding.
+    measured_inputs: >-
+      Product fb4b2113 (R/ and src/ as at 5811b926), Windows R 4.6.1. The
+      reading pass (Claude and Codex, split by file, each half read
+      against the other where they overlap) is recorded in [the sorted
+      list](../../../dev/bench/v0_2_3_cut41_reading_removals/reading/reading_pass_list.md)
+      with both halves beside it. Profiles, debug off, one sample about
+      15.5 ms on this host: the scheduled full-history Sharadar momentum
+      run (12.55 s, 7,213 pulses, about 340 deciding, 4,459 fills); the
+      same run without a schedule, so that every pulse decides (41.23 s,
+      74,640 fills, one run); a scheduled full-history sweep of three
+      candidates (25.68 s). On the short window the run axis has 1,166
+      instruments, the decision axis 503 and the book 10 holdings. The
+      list's first section holds 36 plain removals: 27 deletions or plain
+      rewrites, 9 skips of work whose result is not read on that pulse, no
+      second path; about 28 production lines fewer by estimate. Sizes are
+      profile samples or per-call times multiplied by calls per run,
+      unpinned, and the items overlap: if every estimate held and none
+      overlapped, about 0.5 s of the scheduled run (4%) and about 1.9 s of
+      the unscheduled run (5%). The 17 Codex items carry allocation counts
+      on a small fixture and no time. Largest by estimate: all.equal() on
+      the cash reconciliation (0.40 s unscheduled), ifelse() and pmax() in
+      the provider's lifetime facts (0.34 s), key positions matched back
+      from IDs (0.25 s unscheduled, 0.12 s scheduled), the cursor scan
+      that advances nothing (0.23 s and 0.10 s). The pass found no large
+      removable item: the unscheduled run's time is in the strategy
+      helpers (6.1 s), publication (8.9 s), the provider's views (5.4 s)
+      and the lot kernel (2.3 s). Nothing here is an end-to-end
+      measurement, a gate record or a speed claim.
+    decisions: >-
+      Proposed, accepted only with this cut. (1) The batch is the 36 items
+      of section 1 of the list (A-01 to A-07, A-09 to A-17, A-20 to A-22;
+      C-01 to C-15, C-18, C-21), each implemented as the smallest edit
+      that removes the work the item names. Nothing else changes under R/.
+      (2) Every item leaves every stored output, every context value a
+      strategy can read and every refusal (class, message, payload and
+      order) identical. An item that cannot be made so, whose edit would
+      change a bound helper of the feature engine (the census decides), or
+      whose description turns out wrong on a closer reading, is dropped
+      from the batch and named in the evidence with the reason; it is not
+      replaced by another change. (3) Four items rest on an invariant or
+      rewrite a comparison, and each gets a debug check that compares it
+      with the existing form and raises ledgr_internal_error on a
+      difference: A-02, the scalar cash test against all.equal() on every
+      evaluation; A-13, the carried key positions against match(); A-15,
+      the decision axis without duplicates; A-20, a skipped cursor seek
+      against the full scan. The existing form is the canonical one. The
+      other items are deletions of values no reader takes or rewrites
+      whose result is the same object, and get no check of their own. (4)
+      Tests. No new test file and no test per item. The existing suite in
+      both debug modes, the exact-output comparison and
+      tools/debug-comparison.R are the witnesses. Each of the four debug
+      checks is shown to fail once by a scratch fault that is not kept. If
+      a suite test reads something an item removes (the durable handler's
+      keep method in C-15, a lookup field in A-09 to A-11), that item
+      returns to the maintainer; no test is changed to make room for it.
+      No test reads product source or asserts a time. (5) Measurement. One
+      protocol on the shared harness with Cut 40's five cells and a sixth,
+      the full-history Sharadar run with no schedule
+      (run_sharadar_long_unscheduled: the same workload with schedule =
+      NULL), twelve alternating fresh-process pairs per cell, the
+      same-build A/A on the baseline first, the paired statistics frozen
+      in one script before the first slot. (6) Keep rule, set by the
+      maintainer on 2026-12-11 ("Faster beyond noise"). Keep the batch
+      only if (a) no cell's paired median is slower by more than that
+      cell's A/A noise, and (b) the unscheduled full-history run's paired
+      median saving is greater than its A/A noise and at least 7 of its 12
+      pairs are faster. There is no 5% threshold. A miss, a tie, a
+      contradictory record or any output difference reverts the whole
+      batch and returns to the maintainer; no retry, no widened noise, and
+      no subset is kept without the maintainer. (7) Peak working set stays
+      report-only and is reported per cell. A registered paired-median
+      rise beyond that cell's median absolute A/A peak difference returns
+      to the maintainer with the measured cost and the measured saving
+      together, before the batch is kept. No gc() call or other memory
+      workaround is added. (8) A window that shares the host with another
+      R process is not a record; it returns to the maintainer and is not
+      rerun without their word. The exception made for Cut 40 does not
+      carry over. (9) The registered window measures the verified
+      candidate. If a later review changes a file under R/ or src/,
+      whether the record stands returns to the maintainer before the
+      close. (10) The evidence accounts for every item: done or dropped,
+      its actual net production lines, and, where the list gives a profile
+      size, its functions' samples before and after in one scheduled and
+      one unscheduled profile per build. (11) Stopping criterion: these 36
+      items. Not taken: the list's section 2 (A-08, A-23 to A-27, C-16,
+      C-17, C-19, C-20, C-23), which goes to the sweep-architecture RFC as
+      input, and its section 3 (A-18, A-19, A-28, C-22), which needs a
+      contract or amendment change. This is the last WS14 pass, whatever
+      the record shows.
+    sequencing: >-
+      Cut 40 is integrated; the baseline is release/v0.2.3 fb4b2113
+      (product 5811b926). One workstream (69), one ticket (LDG-3337).
+      Order inside the ticket: register the protocol with the sixth cell
+      and record the baseline A/A before product edits; implement the
+      items file by file with the four debug checks; exact-output
+      comparison and census; verification in both debug modes; paired
+      timing; final verification. One independent Type 1 close review
+      follows. After the close WS14 ends, and the macro plan's next choice
+      returns to the maintainer.
+    identity_and_release_impact: >-
+      None expected, and the ticket verifies it: snapshot content
+      identity, run configuration identity, store format and fingerprint,
+      the feature-engine version (no bound helper's code changes; an item
+      that would change one is dropped) and stored run outputs and sweep
+      result values are unchanged, so precomputed feature objects stay
+      valid. Release impact: at most one NEWS line if the batch is kept,
+      and the affected point-in-time peer cells handed to WS3. No taught
+      behavior, API, dependency or contract text change.
+    out_of_scope: >-
+      Any change to stored outputs, carrier schemas, refusals or the order
+      of a stage's steps; the list's sections 2 and 3; the complete
+      ordered context on a scheduled skip; the valuation state's
+      production check and counters; the lot-input shape; names and index
+      spaces handed between the provider, the valuation state and the
+      carrier; per-candidate work in a sweep; the memory sink's explicit
+      rows; publication below the fold; feature and history preparation;
+      the peer suite. No compiled code, no cache beyond the one remembered
+      boundary time per cursor in A-20, no new plan or provider operation,
+      no new execution-mode branch. Publish no speed claim from the
+      estimates.
+    workstreams: [69]
 review_gate:
   status: "retired"
   authority: "inst/design/rfc/rfc_governance_lifecycle_v0_2_2_synthesis.md Section 5, accepted 2026-10-14"
@@ -7946,6 +8098,13 @@ workstreams:
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "after LDG-3336's final verification, before the cut closes", reason: "Check that each of the four changes leaves every value identical and nothing wider: that execution$pulses_iso equals the formatted pulses on the run, sweep and walk-forward paths, that the debug check compares what it claims and can fail, and that the fold reader's other callers are unchanged; that the plain accept gate of ledgr_accounting_rows() tests the columns themselves and admits no input on which as.data.frame() would give another frame or an error (names, recycling, classes, attributes, zero rows, list or matrix columns), that the debug comparison runs on every call, and that the module case can fail; that every return of post_cash() which leaves next_event_seq unchanged returns the given state, that nothing else reads an effect of settle() on such a pulse, and that the pending-refusal and quantity-check reads are unchanged; that mark source times are identical in value, class, tzone and names; that no bound helper of the feature engine changed and identity is untouched; that nothing else changed under R/; and that the paired record supports the keep decision under the 5% and memory rules. Walk the seven shapes on the touched lines and inspect the dense cells, the sweeps and the peak working set."}
     close_review: "PASS_AFTER_PATCHES at 09d86dc1, product 5811b926 (independent clean-context Codex CLI, gpt-6.1-sol/high, Type 1; [close_review_68.md](close_review_68.md)). No product defect and no Type 2 concern; three corrections to the evidence and the ticket, all applied with the review's text. F1 (medium): the host account omitted first-attempt slots 68, 70 and 9 and assigned each CPU annotation to the labelled slot, while an annotation is taken before its slot and covers the preceding execution; the evidence now states what the annotations measure, that unreadable and endpoint-absent processes are unmeasured, and that the first attempt's sensitivity exclusions are not a subset free of other R processes. F2 (low): the heap diagnostic reports separate Ncell and Vcell maxima, not one combined maximum at one collection. F3 (low): two of the candidate's nine as.data.frame samples are outside ledgr_accounting_rows(). The review found both cut-review patches applied as written; the pulse names equal to the formatter's on the run, sweep, walk-forward and pulse-inspection paths and the debug check failing on a reversed axis before any strategy call; the accounting gate admitting no named, short, zero-row, list, matrix, classed or extra-attribute input, the debug comparison on every direct frame, and the module case failing under three scratch gate faults in both debug modes; all three no-advance returns of post_cash() keeping the given state, with clock, pending-refusal and quantity-check reads unchanged; mark source times identical over storage types, zones, names and missing sources; all 20 aggregate rows reproduced from raw pairs and sidecars, the timing keep decision supported under decision (6), the short-window sweep's memory return and the three maintainer dispositions accurately recorded; exact outputs, engine version ecf366fe, store bindings, census, suites, debug comparison, package check and lint supported by their logs; scope limited to the four named R files and the accounting topic test; seven shapes walked, none added."
+  - id: 69
+    name: "The reading pass's plain removals (macro WS14)"
+    cut: 41
+    status: "open"
+    depends_on_workstream: 68
+    requires_review_acceptance: true
+    review: {mode: "Type 1", point: "after LDG-3337's final verification, before the cut closes", reason: "Check that each kept item leaves every value identical and nothing wider, against the list's own claim for it: that a deleted value has no reader on any path (run, sweep, walk-forward, pulse inspection, fixtures); that a skipped computation is skipped only where its result is unread, and that a scheduled skip still does what contract-execution-fold-core keeps on it; that a rewrite returns the same value, type, names and attributes on every input its callers can pass, including empty, NA and non-finite operands; that the scalar cash test equals all.equal() wherever the two refusals can be reached and that their class, message and order are unchanged; that the provider's public facts entry and its four operations are unchanged; that the four debug checks compare what they claim, run where decision (3) says and can fail; that every dropped item is named with a reason and no other change entered under R/; that no bound helper of the feature engine changed and identity is untouched; that no test was changed to make room for an item; and that the paired record supports the keep decision under decisions (6) to (8). Walk the seven shapes on the touched lines and inspect all six cells and the peak working set."}
 tickets:
   - id: "LDG-3126"
     title: "Activate the v0.2.3 ticket authority"
@@ -15083,3 +15242,73 @@ tickets:
         exits 0: the tests step passes 8,222 expectations with none
         failed, and the two warnings are the absence of built vignettes;
         later commits change only tickets.yml, which the build ignores.
+  - id: "LDG-3337"
+    title: "Remove the 36 pieces of unread, repeated and re-checked per-pulse work the reading pass listed"
+    workstream: 69
+    status: "open"
+    priority: "P1"
+    effort: "M"
+    dependencies: ["LDG-3336"]
+    scope: >-
+      Cut 41's batch, as its decisions (1) to (3) state; each item as [the
+      sorted
+      list](../../../dev/bench/v0_2_3_cut41_reading_removals/reading/reading_pass_list.md)
+      describes it. (a) R/fold-loop.R: A-02, A-03, A-04, A-05, A-06, A-07,
+      A-09, A-10, A-11, A-12, C-01, C-13, C-14. (b) R/pulse-context.R:
+      A-09, A-10, A-11. (c) R/strategy-contracts.R: A-01. (d)
+      R/fold-plan.R: A-12. (e) R/availability-provider-prepared.R: A-13,
+      A-14, A-15, A-16, A-20, A-21. (f) R/availability-provider.R: A-22.
+      (g) R/fold-carrier.R: A-21. (h) R/fold-marks.R: A-17. (i)
+      R/fold-facts.R: C-01. (j) R/strategy-helpers.R and
+      R/strategy-types.R: C-02, C-03, C-04, C-05. (k)
+      R/availability-economics.R: C-06. (l) R/lot-accounting.R: C-07. (m)
+      R/corporate-action-settlement.R: C-08, C-09, C-10. (n)
+      R/position-facts.R: C-11, C-12. (o) R/output-handler.R: C-15. (p)
+      R/accounting-replay.R and R/backtest-runner.R: C-18. (q)
+      R/risk-model.R: C-21. The four debug checks of decision (3) sit
+      beside A-02, A-13, A-15 and A-20. No other change under R/ or src/,
+      and no change under tests/.
+    acceptance:
+      - >-
+        Every one of the 36 items is implemented as the list states, or
+        dropped and named with its reason under decision (2). The evidence
+        gives each item's outcome and its actual net production lines, and
+        the total. No other change entered under R/, src/ or tests/.
+      - >-
+        Stored outputs are exact. For the installed baseline fb4b2113 and
+        the candidate, run in the same work folder, on the six cells of
+        decision (5): identical ledger_events rows in stored order, fills,
+        equity, completion, reconciliation and diagnostic records,
+        configuration and run identities, and sweep result values, with the
+        comparison method of Cut 34 (two baseline runs name the wall-clock
+        columns; no other column is excluded).
+        ledgr_feature_engine_version() is equal on both builds, and
+        census.R's replacement proof passes with no helper added, removed or
+        rebound (source locations may be refreshed).
+      - >-
+        The four debug checks of decision (3) exist, run where it says and
+        each fails once under a scratch fault that is not kept. The whole
+        suite passes with debug on and with debug off, unchanged. The six
+        cells each complete once with debug on. tools/debug-comparison.R,
+        run in fresh debug-off and debug-on processes against the installed
+        candidate, is exact.
+      - >-
+        Before product edits, register one Cut 41 protocol under
+        dev/bench/timing/protocols/ on the shared runner and checker with
+        the six cells, twelve alternating fresh-process pairs each,
+        same-build A/A on the baseline first. Freeze the paired statistics
+        in one script committed under the cut's dev/bench folder before the
+        first slot. Keep the batch only under decision (6); record peak
+        working set per cell under decision (7); apply decision (8) to the
+        host. No invalid, dropped, late or retried pair is treated as green,
+        and a miss is recorded and returned.
+      - >-
+        On the kept candidate: the ordinary full suite and the suite with
+        debug on, package check, blocking formatting lint, and a walk of the
+        seven shapes over the touched lines. One scheduled and one
+        unscheduled profile per build with the sample counts of decision
+        (10). One NEWS line. Hand the affected point-in-time peer cells to
+        WS3, hand the list's section 2 to the sweep-architecture RFC as
+        input, and return the macro plan's next choice to the maintainer. On
+        a revert: record the outcome, restore the baseline product, and add
+        no NEWS line or WS3 handoff.
