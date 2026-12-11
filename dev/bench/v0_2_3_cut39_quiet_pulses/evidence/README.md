@@ -246,6 +246,44 @@ Carrier section, stating the debug comparison the installed skip rule
 points to. It is new contract text for the maintainer to accept and is
 not applied.
 
+## Maintainer disposition and the control window (2026-12-11)
+
+After round 2 the maintainer decided three things ("agreed to all"):
+
+- **The close on `7cf432f9` reuses the registered timing and memory record
+  of `6e516740`.** In a production run the two builds differ by one
+  defaulted argument and one `if` per valuation advance. No window measured
+  `7cf432f9`, and the scratch pairs above are no evidence for it either
+  way.
+- **The review's contract sentence is accepted as written** and installed
+  after the carrier table in Typed Fold Carrier.
+- **The control window's result is added to this record.**
+
+The control used the shared harness, this cut's frozen protocol and
+checker, and the gate's host settings (High performance, performance
+cores). Two windows, each valid with 120 of 120 slots: `6e516740` against
+itself for its same-build noise, then `6e516740` against the control build
+(`6e516740` plus one function that nothing calls; `efed87d6` on
+`claude/layout-control`, not for merge).
+
+| cell | `6e516740` (s) | control (s) | median paired change (ms) | same-build noise (ms) | median peak change (MiB) | same-build noise (MiB) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `run_sharadar_long` | 13.829 | 13.837 | -19.9 | 66.0 | -1.1 | 7.9 |
+| `run_sharadar_short` | 8.429 | 8.395 | -21.9 | 85.1 | +4.1 | 9.4 |
+| `sweep_sharadar_short` | 8.598 | 8.607 | +1.5 | 61.2 | -1.0 | 38.6 |
+| `run_dense` | 1.722 | 1.717 | -3.7 | 16.0 | +0.1 | 9.1 |
+| `sweep_dense` | 2.216 | 2.221 | +8.9 | 25.7 | +0.1 | 0.6 |
+
+Every change is inside the same-build noise. Under the gate's conditions
+the difference seen in the scratch rounds does not appear. Those rounds ran
+on the Balanced plan without pinned affinity, which the
+[benchmark methodology](../../../../inst/design/manual/benchmark_methodology.qmd#product-timing-on-the-maintainer-host)
+excludes as gate evidence; their cause remains unestablished. The checker
+printed MISS for the full-history run because its keep rule asks for a 5%
+saving, which a control cannot have; that is no verdict. The window says
+nothing about `7cf432f9`. Private records:
+`E:/ledgr-data/sharadar/experiments/WS14-layout-control/`.
+
 ## Contract text, identity and handoff
 
 - The amendment's Section 3 text is installed in
@@ -254,12 +292,10 @@ not applied.
   the decision packet's writer cell, the new held valuation row, the
   carrier groups sentence and the transitional adapters), with row V-1a in
   the history representation map.
-- Open point for the close: the installed skip rule says "The record and
-  debug comparison follow Typed Fold Carrier", and the carrier section
-  states the record but not the comparison. The comparison is bound by the
-  amendment's Section 2.5 through the decisions index. Adding a sentence
-  to the contract would be new contract text and is the maintainer's to
-  accept; nothing was added.
+- The installed skip rule says "The record and debug comparison follow
+  Typed Fold Carrier". The carrier section now states the comparison in
+  one sentence after the carrier table: the close review's text, accepted
+  by the maintainer on 2026-12-11.
 - Identity impact: none. One NEWS line. WS3 owns the affected
   point-in-time peer cells before certification; this record is not a peer
   or public speed claim.

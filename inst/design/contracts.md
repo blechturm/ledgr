@@ -352,6 +352,8 @@ with its amendments). The codec is a store-format binding.
 | leg | `event_seq`, `instrument_id`, `side`, `action`, `ts_utc`, `qty`, `price`, `fee`, `realized_pnl` | event order with CLOSE before OPEN, once each; the canonical fee split (`ledgr_fill_leg_fees()`); an OPEN leg realizes 0 | `ledgr_fill_leg_block()` at the terminal transfer, from the fill record; the memory sink retains it |
 | equity | `ts`, `cash`, `positions_value`, `realized_pnl`, `cost_basis`, `n` | rows preallocated to the pulse count, at most one per pulse; only the first `n` are valid, in strictly increasing time; values as valued | P1; E hands its used prefix |
 
+On every eligible initial scheduled-skip view, debug compares the full-path and held-path ordered context, mapping, complete held mask, every held-record field and reader projections, including error outcomes, exactly as specified in the [held-valuation amendment, Section 2.5](rfc/rfc_typed_fold_carrier_v0_2_3_held_valuation_amendment.md#2-what-the-amendment-binds); it preserves production effects and instrumentation and consumes the held representation after successful comparison.
+
 - The fold samples no stage clocks. It records the loop total `t_loop` and
   `telemetry_samples = 0`; compact `run_telemetry` is unchanged (LR-27).
   Every execution clock uses the same carrier schemas and the same
