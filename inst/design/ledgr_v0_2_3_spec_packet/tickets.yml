@@ -14963,12 +14963,6 @@ tickets:
         product and tests, and add no NEWS line or WS3 handoff.
     evidence:
       - >-
-        Protocol cut40-removals-1 and the frozen check-pairs.R registered
-        at 7148505a before any product edit. Product and test 5811b926:
-        four files under R/ (47 lines added, 11 removed), nothing under
-        src/, and the module-property case in
-        tests/testthat/test-fold-accounting.R.
-      - >-
         [Exact outputs and identity](../../../dev/bench/v0_2_3_cut40_removals/evidence/README.md#exact-outputs-and-identity):
         two fresh baseline runs and the candidate in one work folder on
         the five cells; the runs compare 191 of 195 columns exactly and
@@ -14977,17 +14971,24 @@ tickets:
         ecf366fe on both builds, and census.R's replacement proof passes
         with census.csv unchanged (323 reachable, 162 bound).
       - >-
-        [Debug checks and the module case](../../../dev/bench/v0_2_3_cut40_removals/evidence/README.md#debug-checks-and-the-module-case):
+        [Debug checks and the module
+        case](../../../dev/bench/v0_2_3_cut40_removals/evidence/README.md#debug-checks-and-the-module-case):
         whole suite 631 tests and 8,222 expectations with debug on and
         with debug off, none failed or skipped. The full-history run, the
         short-window run and the short-window sweep each completed once
         with debug on. tools/debug-comparison.R identical in fresh
-        debug-off and debug-on processes, 12 workloads and 57 outputs. The
-        module case compares ledgr_accounting_rows() with as.data.frame()
-        of the same ordered columns on every input decision (5) names,
-        including the plain POSIXct accept path and the POSIXct subclass
-        with its own as.data.frame() method.
+        debug-off and debug-on processes, 12 workloads and 57 outputs.
       - >-
+        The module case compares ledgr_accounting_rows() with
+        as.data.frame() of the same ordered columns on every input
+        decision (5) names, including the plain POSIXct accept path and
+        the POSIXct subclass with its own as.data.frame() method.
+      - >-
+        Protocol cut40-removals-1 and the frozen check-pairs.R registered
+        at 7148505a before any product edit. Product and test 5811b926:
+        four files under R/ (47 lines added, 11 removed), nothing under
+        src/, and the module-property case in
+        tests/testthat/test-fold-accounting.R.
         [Timing](../../../dev/bench/v0_2_3_cut40_removals/evidence/README.md#timing): each window ran twice. The first pair
         passed the keep rule (run_sharadar_long 6.27%, 12/12 pairs) and
         returned no memory rise, and shared the host with another session;
@@ -15009,7 +15010,6 @@ tickets:
         2026-12-11 ("Take the current rerun"): this rerun stands as the
         record with the sharing disclosed, in place of a third run of the
         comparison window.
-      - >-
         [Peak working set](../../../dev/bench/v0_2_3_cut40_removals/evidence/README.md#peak-working-set): the frozen script exits
         3. Median paired rise 23.9 MiB on the short-window sweep (1,255 to
         1,266; A/A peak noise 13.2); the full-history run falls by 137.4
@@ -15037,7 +15037,6 @@ tickets:
         record ("about a further 7%"). WS3 receives the affected
         point-in-time peer cells, and the remaining WS14 options are
         listed for the maintainer.
-      - >-
         [Close review](../../../dev/bench/v0_2_3_cut40_removals/evidence/README.md#close-review):
         PASS_AFTER_PATCHES at 09d86dc1 ([close_review_68.md](close_review_68.md)).
         Three corrections to the record, no product defect: the host
