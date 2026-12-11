@@ -7429,14 +7429,14 @@ cuts:
       the original checks at every max-weight step. Do not coerce them
       into the optimized domain. The first check remains at the first
       max-weight step, after any preceding long-only steps, and every
-      per-step price refusal and debug post-risk check stays. (3) Four
-      items rest on an invariant or rewrite a comparison, and each gets a
-      debug check that compares it with the existing form and raises
-      ledgr_internal_error on a difference: A-02, the scalar cash test
-      against all.equal() on every evaluation; A-13, the carried key
-      positions against match(); A-15, the decision axis without
-      duplicates; A-20, a skipped cursor seek against the full scan. The
-      existing form is the canonical one. The A-15 check is omitted with
+      per-step price refusal and debug post-risk check stays. (3) The
+      retained A-02, A-13, A-16, A-20 and C-18 edits receive the debug
+      comparisons specified here. Each comparison uses the existing form
+      as its canonical oracle and raises ledgr_internal_error on a
+      difference. A-02 compares the scalar cash test against all.equal()
+      on every evaluation that reaches the tolerance test; A-13 compares
+      the carried key positions against match(); A-20 compares a skipped
+      cursor seek against the full scan. The A-15 check is omitted with
       that dropped item. Where A-16 uses the member-prefix shortcut, debug
       compares its flags with axis %in% members. For C-18, debug
       constructs the canonical ordered column list using the original
@@ -7557,11 +7557,11 @@ cuts:
       (product 5811b926). One workstream (69), one ticket (LDG-3337).
       Order inside the ticket: register the protocol with the sixth cell
       and record the baseline A/A before product edits; implement the
-      items file by file with the four debug checks; exact-output
-      comparison and census; verification in both debug modes; paired
-      timing; final verification. One independent Type 1 close review
-      follows. After the close WS14 ends, and the macro plan's next choice
-      returns to the maintainer.
+      items file by file with the debug checks required by decision (3);
+      exact-output comparison and census; verification in both debug
+      modes; paired timing; final verification. One independent Type 1
+      close review follows. After the close WS14 ends, and the macro
+      plan's next choice returns to the maintainer.
     identity_and_release_impact: >-
       None expected, and the ticket verifies it: snapshot content
       identity, run configuration identity, store format and fingerprint,
@@ -7572,19 +7572,22 @@ cuts:
       and the affected point-in-time peer cells handed to WS3. No taught
       behavior, API, dependency or contract text change.
     out_of_scope: >-
-      Any change to stored outputs, carrier schemas, refusals or the order
-      of a stage's steps; the list's sections 2 and 3; the complete
-      ordered context on a scheduled skip; the valuation state's
+      Any change to stored outputs, carrier schemas or refusals (including
+      their order), or to economic ordering within and between stages;
+      preparation may move or be skipped only as the retained items and
+      decisions (2) to (4) specify; the list's sections 2 and 3; the
+      complete ordered context on a scheduled skip; the valuation state's
       production check and counters; the lot-input shape; names and index
       spaces handed between the provider, the valuation state and the
       carrier; per-candidate work in a sweep; the memory sink's explicit
-      rows; publication below the fold; feature and history preparation;
+      rows; publication below the fold except the retained C-15 and C-18
+      edits under decisions (1) and (2); feature and history preparation;
       the peer suite. No compiled code, no cache beyond the one remembered
       boundary time per cursor in A-20, no new plan or provider operation,
       no new execution-mode branch. Publish no speed claim from the
       estimates.
     workstreams: [69]
-    cut_review: "Round 1: CHANGES_REQUIRED in [cut_review_41.md](cut_review_41.md) (independent clean-context Codex CLI, gpt-6.1-sol/high, Type 1, draft d6ee6b72). It read every one of the 36 items against its readers and callers: 22 hold, ten hold with a stated condition, two are wrong and two are not plain as described; two of the 36 (A-12 and C-01) change interfaces that suite tests call. F1 (high): C-03 is wrong; names read after a dispatched numeric conversion are not proved unique, and a reproduced helper input changes its result; dropped. F2 (medium): A-15 is wrong for a provider built with duplicate fixed members; dropped, and A-16 is conditioned on a distinct member list. F3 (high): A-12 and C-01 change interfaces that existing tests call; both return to the maintainer before implementation. F4 (medium): A-02's scalar test is stated exactly, with its direction and missing and non-finite cases. F5 (medium): A-13, A-20 and A-21 are conditioned on unchanged provider operations for every caller, complete invalidation of the cursor's remembered boundary and a baseline/candidate comparison on rewinding reads. F6 (high): C-18 and C-21 are conditioned on unchanged refusal order and on plain operands only. F7 (medium): the debug checks are reset (A-02, A-13, A-16, A-20, C-18; C-07's witness captured under the kernel's own debug argument). F8 (medium): the keep rule's noise statistic, ties and the seven-pair count are defined, the frozen script must itself enforce the foreign-R rule, and its decision logic is probed on synthetic records before the first slot. F9 (low): decision (10) becomes one item table with changed symbols, the argument for each item and comparisons outside the six workloads. All nine applied with the review's text. Found clean: the scheduled-skip items against contract-execution-fold-core, the lookup fields' readers, routing through the one fold, and identity (no edited function is a bound helper; census 323 reachable, 162 bound, replacement proof PASS). It did not find the reading's note that inspection code calls provider$facts directly. It reviewed no implementation."
+    cut_review: "Round 1: CHANGES_REQUIRED in [cut_review_41.md](cut_review_41.md) (independent clean-context Codex CLI, gpt-6.1-sol/high, Type 1, draft d6ee6b72). It read every one of the 36 items against its readers and callers: 22 hold, ten hold with a stated condition, two are wrong and two are not plain as described; two of the 36 (A-12 and C-01) change interfaces that suite tests call. F1 (high): C-03 is wrong; names read after a dispatched numeric conversion are not proved unique, and a reproduced helper input changes its result; dropped. F2 (medium): A-15 is wrong for a provider built with duplicate fixed members; dropped, and A-16 is conditioned on a distinct member list. F3 (high): A-12 and C-01 change interfaces that existing tests call; both return to the maintainer before implementation. F4 (medium): A-02's scalar test is stated exactly, with its direction and missing and non-finite cases. F5 (medium): A-13, A-20 and A-21 are conditioned on unchanged provider operations for every caller, complete invalidation of the cursor's remembered boundary and a baseline/candidate comparison on rewinding reads. F6 (high): C-18 and C-21 are conditioned on unchanged refusal order and on plain operands only. F7 (medium): the debug checks are reset (A-02, A-13, A-16, A-20, C-18; C-07's witness captured under the kernel's own debug argument). F8 (medium): the keep rule's noise statistic, ties and the seven-pair count are defined, the frozen script must itself enforce the foreign-R rule, and its decision logic is probed on synthetic records before the first slot. F9 (low): decision (10) becomes one item table with changed symbols, the argument for each item and comparisons outside the six workloads. All nine applied with the review's text. Found clean: the scheduled-skip items against contract-execution-fold-core, the lookup fields' readers, routing through the one fold, and identity (no edited function is a bound helper; census 323 reachable, 162 bound, replacement proof PASS). It did not find the reading's note that inspection code calls provider$facts directly. It reviewed no implementation. Round 2: PASS_AFTER_PATCHES in [cut_review_41_round2.md](cut_review_41_round2.md) (independent clean-context Codex CLI, gpt-6.1-sol/high, focused Type 1, draft 90928bf3). It compared all thirteen prescribed passages of round 1 with the draft and found no wording deviation, the retained scope 32 distinct items (36 less the dropped A-15 and C-03 and the returned A-12 and C-01), and decisions (5) to (8) implementable in one frozen script with a failure witness for each rule. Two wording patches, both applied with its text: the opening of decision (3) and the sequencing phrase still counted four debug checks, and two blanket out-of-scope clauses also excluded retained items (A-06, A-07, C-15, C-18). No Type 2 concern in either round."
 review_gate:
   status: "retired"
   authority: "inst/design/rfc/rfc_governance_lifecycle_v0_2_2_synthesis.md Section 5, accepted 2026-10-14"
