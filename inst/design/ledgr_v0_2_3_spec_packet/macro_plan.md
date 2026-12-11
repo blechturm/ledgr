@@ -1892,6 +1892,23 @@ materializing and writing the real rows. Aggregate record and runner:
 ledgr-research `.scratch/sd2-ledgr-spikes/grid-publication-3ff5b7fb/summary.csv`
 and `run-diagnostic-grid.ps1` in its parent directory.
 
+**Sixth bounded pass (Cut 39, closed 2026-12-11).** LDG-3335 in [Cut
+39](tickets.yml) implements the accepted [held-valuation
+amendment](../rfc/rfc_typed_fold_carrier_v0_2_3_held_valuation_amendment.md).
+On an eligible scheduled skip P1 hands downstream one valuation entry per
+holding instead of the decision packet. The full ordered axis is still
+resolved and valuation state still advances over every prepared instrument on
+every pulse. The full view stays on deciding and unscheduled pulses, with a
+pending corporate-action refusal, when a frozen holding has left the book, and
+on the re-read after a disposition. The corporate-action plan's five column
+writes go by index. No pulse is skipped and no stage moves; scheduling, stored
+outputs, identity and the public API are unchanged. Registered result against
+`cd056d51`: full-history Sharadar run 16.41 to 13.82 s (15.72%, 12 of 12
+pairs), short-window run 3.57%, short-window sweep 8.86%, dense clocks within
+noise. Peak working set rose 117.4 and 70.6 MiB on the two runs; the checker
+returned that and the maintainer kept the change. Evidence:
+[README](../../../dev/bench/v0_2_3_cut39_quiet_pulses/evidence/README.md).
+
 **Next measurement after Cut 39: the per-pulse loop on dense shapes
 (maintainer, 2026-12-11; not ticketed).** The dense many-pulse shapes are
 there to make intraday use plausible and to check that the engine itself
@@ -1910,6 +1927,26 @@ with no product change. A named item with a material, reproducible cost
 returns to the maintainer as a candidate for one more bounded pass; a cost
 spread across the stage hand-offs is routed to the sweep-architecture RFC,
 which reshapes the same code.
+
+**Result (2026-12-11, measurement only).** Scratch profiles of the Cut 39
+candidate `6e516740`, repeated full runs with distinct run identifiers. They
+are sample decompositions, not gate records, and the registered dense cells
+were not profiled separately. On 10 x 7,200 a run takes 3.14 s and the five
+stages 266 us per pulse: P2 111.5 (strategy call 61.8, context 29.9), P4 69.2
+(lot kernel 41.1), P3 49.7 (planner 38.4), P5 28.1 (state update 10.3);
+publication adds 45.7 per pulse. On 20 x 23,400 a run takes 10.53 s and the
+stages 317 us per pulse. Outside the stages, formatting pulse names takes 0.16
+and 0.53 s (about 5% of each run; they are formatted five times per run), the
+diagnostic summary read back from the store 0.18 and 0.28 s, and the store
+append 0.13 s on the smaller shape. No single stage item dominates: the stage
+cost is spread over many small calls and hand-offs and is routed to the
+sweep-architecture RFC as stated above. The named items outside the stages
+returned to the maintainer with those of the full-history Sharadar profile
+(the dividend rows' frame construction at about 0.45 s, settlement on pulses
+that posted nothing, per-pulse class conversion of mark source times). The
+maintainer directed one more bounded pass on 2026-12-11; it is not yet cut.
+Whether the diagnostic re-check at publication may run in debug only is an
+open maintainer question.
 
 **DuckDB follow-ups for the reprofile (2026-12-07; not ticketed).** Keep
 the first pass above unchanged. Use separate Sharadar and dense records;

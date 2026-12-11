@@ -284,6 +284,13 @@ saving, which a control cannot have; that is no verdict. The window says
 nothing about `7cf432f9`. Private records:
 `E:/ledgr-data/sharadar/experiments/WS14-layout-control/`.
 
+Final head `f1ecc9bb`: no file under `R/`, `src/`, `tests/` or `tools/`
+differs from `7cf432f9`; blocking lint with `--source-commit`, 229 files and
+zero findings. The package check built from f1ecc9bb exits 0: the tests step
+passes 8,197 expectations with none failed, and the two vignette warnings
+are those of the earlier check on 6e516740. The maintainer accepted the
+close on 2026-12-11 on the condition that this package check passes.
+
 ## Contract text, identity and handoff
 
 - The amendment's Section 3 text is installed in

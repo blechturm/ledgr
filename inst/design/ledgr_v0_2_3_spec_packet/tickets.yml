@@ -6862,7 +6862,43 @@ cuts:
   - id: 39
     name: "WS14 sixth pass: held-only valuation on pulses that do not decide"
     cut: "2026-12-10"
-    status: "accepted"
+    status: "closed"
+    closeout: >-
+      The maintainer accepted the close of Cut 39 on 2026-12-11 ("I
+      accept"), on the condition that the package check on the final head
+      passes, with the local release fast-forward. The package check built
+      from f1ecc9bb exits 0: the tests step passes 8,197 expectations with
+      none failed, and the two vignette warnings are those of the earlier
+      check on 6e516740. Keep LDG-3335: at the paired median the
+      full-history Sharadar run is 2,573.0 ms (15.72%) faster in 12 of 12
+      pairs, the short-window run 314.0 ms (3.57%) and the short-window
+      sweep 834.8 ms (8.86%); both dense clocks are within noise. Peak
+      working set rose 117.4 MiB on the full-history run and 70.6 MiB on
+      the short-window run, beyond the registered noise; the checker
+      returned the memory result and the maintainer kept the change. Exact
+      outputs and refusals hold; identity is unchanged. The registered
+      record is of 6e516740. The kept product is 7cf432f9, whose two debug
+      corrections came from the close review, and the maintainer decided
+      that the close reuses the record. A control window under gate
+      conditions found a build with one unused function added inside
+      same-build noise on all five cells. The held-valuation amendment is
+      implemented and its contract text installed, with the close review's
+      comparison sentence accepted as written. WS3 receives the affected
+      point-in-time peer cells. Six independent verdicts over one
+      completed ticket (6.000, measured, not gated): two cut reviews, the
+      amendment's Type 2 review and confirmation, and two close reviews;
+      no dropped tickets. Cut review round 1 returned NEEDS_TYPE_2 against
+      the draft's partial decision packet; the amendment review changed
+      the debug comparison, the record mapping and the contract text; cut
+      review round 2 changed the named test homes and two sentences; close
+      review round 1 changed the debug comparison (refusal payloads,
+      counters); round 2 changed the evidence text only. Maintainer
+      decisions: a separate held valuation record through a written
+      amendment, with the 5% bar and the memory rule unchanged; accept the
+      amendment; accept the cut; keep the change after the memory return;
+      schedule the dense per-pulse measurement after the cut; reuse the
+      registered record, accept the contract sentence and record the
+      control; accept the close. No push authorized.
     accepted: >-
       2026-12-10 by the maintainer ("accepted") after the cut review's
       NEEDS_TYPE_2, the maintainer's direction of a separate held
@@ -7686,7 +7722,8 @@ workstreams:
   - id: 67
     name: "Held-only valuation on pulses that do not decide (macro WS14)"
     cut: 39
-    status: "open"
+    status: "complete"
+    accepted: "2026-12-11: the maintainer accepted the close of Cut 39 after two close review rounds and their dispositions, on the condition that the final-head package check passes (it did), with a local release/v0.2.3 fast-forward; no push."
     depends_on_workstream: 66
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "after LDG-3335's final verification, before the cut closes", reason: "Check the product against the accepted held-valuation amendment (rfc_typed_fold_carrier_v0_2_3_held_valuation_amendment.md) and nothing wider: that the record, its eligibility, its two exceptions, the re-read after a disposition and the adapter are implemented as Sections 2.1 to 2.4 and 2.7 state; that on an eligible skip every value a reader is handed is identical to the full view's (the equity row, cash postings, dispositions, stops, freeze entry and exit, the skip row and its valuation evidence, reconciliation, the context record and strategy-state alignment), and name an input on which a reader needs an instrument the record does not hold, if there is one; that the debug construction check and the differential of Section 2.5 compare what they claim, run on every eligible skip before the corresponding consumer effect is installed or published, can fail, and leave debug off and debug on identical; that the installed contract text is the amendment's Section 3 and is true of the code; that the provider still has four operations and its axis order; that the plan's five column writes are value-identical and no other write changed; that nothing else changed under R/; that identity is untouched; and that the paired record supports the keep decision under the unchanged 5% and memory rules. Walk the seven shapes on the touched lines and inspect the dense cells, the sweeps and the peak working set."}
@@ -14659,3 +14696,10 @@ tickets:
         and 25.7 ms, and by at most 4.1 MiB in median peak. The difference
         seen in the scratch rounds does not appear under gate conditions;
         its cause remains unestablished.
+      - >-
+        Final head f1ecc9bb (no file under R/, src/, tests/ or tools/
+        differs from 7cf432f9): blocking lint with --source-commit, 229
+        files and zero findings. The package check built from f1ecc9bb
+        exits 0: the tests step passes 8,197 expectations with none
+        failed, and the two vignette warnings are those of the earlier
+        check on 6e516740.

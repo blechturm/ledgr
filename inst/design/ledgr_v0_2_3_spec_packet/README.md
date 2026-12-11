@@ -10,7 +10,8 @@ input preparation. Cut 37 repaired the feature-path oracle
 (`dev/feature_parity`) on the current build. Cut 38 retained bounded
 fact-plane writes after the paired Sharadar and dense run/sweep gates.
 The diagnostic grid was measured separately; no product change followed.
-Cut 39 (held-only valuation on pulses that do not decide) is accepted. The
+Cut 39 retained held-only valuation on pulses that do not decide after the
+paired gates and closed on 2026-12-11. The
 [macro plan](macro_plan.md#ws14-performance-convergence-checkpoint)
 holds the remaining release choices.
 Authority: routing only. The roadmap owns scope, the macro plan owns uncut

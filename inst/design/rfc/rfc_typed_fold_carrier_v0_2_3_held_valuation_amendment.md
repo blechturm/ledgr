@@ -7,7 +7,9 @@ mechanism choices of Section 2.7, after the
 [focused confirmation](rfc_typed_fold_carrier_v0_2_3_held_valuation_amendment_confirmation.md)
 (`PASS_AFTER_PATCHES`, one patch applied). Implemented by Cut 39 / LDG-3335
 (product `6e516740`), kept by the maintainer on 2026-12-11; the Section 3
-text is installed in `../contracts.md`. The cut's close review is pending.
+text is installed in `../contracts.md`. Cut 39 closed on 2026-12-11 after two
+close review rounds; the corrected product is `7cf432f9`, and the review's
+comparison sentence is installed in the contract's Typed Fold Carrier section.
 **Author:** Claude, for maintainer adjudication. **Date:** 2026-12-10.
 **Amends:** Sections 3.2 and 4 of the
 [accepted typed-fold-carrier synthesis](rfc_typed_fold_carrier_v0_2_3_synthesis.md)
@@ -410,3 +412,7 @@ exception, and the answers to 3 and 4 are its findings 1 to 3.
 - 2026-12-11: implemented by Cut 39 (`6e516740`) and kept by the maintainer
   after the registered timing and memory result; Section 3 installed in
   `contracts.md`.
+- 2026-12-11: Cut 39 closed. The close review's two debug corrections are in
+  `7cf432f9` (refusal payloads compared with their parents; the debug-only
+  build leaves the valuation's counters alone), and its sentence stating
+  Section 2.5's comparison is installed after the contract's carrier table.
