@@ -1948,6 +1948,30 @@ maintainer directed one more bounded pass on 2026-12-11; it is not yet cut.
 Whether the diagnostic re-check at publication may run in debug only is an
 open maintainer question.
 
+**Next measurement after Cut 40: a reading pass of the fold core (maintainer,
+2026-12-11; not ticketed).** The core unification leaves one fold to read, and
+the wins a profile can point at are largely taken. The aim is the leanest fold
+the guarantees allow. Read the fold core and its direct helpers function by
+function and list everything computed per pulse that the pulse's result does
+not need: values nobody reads, work done more than once, checks that repeat an
+earlier check, and names or classes carried only for convenience. There is no
+size floor: small items are listed too. Contracted refusals, stored outputs
+and the debug checks stay. For the paths the profiled workloads do not
+exercise, take one profile each of a sweep and of an unscheduled real-data
+run. Claude and Codex split the files and cross-check each other's lists. Each
+item carries a measured size (profile samples or allocation counts), its kind
+(plain deletion, skip when not needed, or second path beside an existing one)
+and the net production lines it adds or removes. Deletions are preferred, a
+skip needs a clear saving, and a second path is the exception that needs a
+real number behind it. Measurement only, with no product change. The
+maintainer's four conditions bind it: (1) the reading is time-boxed to about a
+day across both agents, then the list returns to the maintainer; (2) the list
+is sorted into plain removals, items the sweep-architecture RFC should decide
+(anything about the shape of what stages hand each other) and items that need
+a contract change; (3) only the plain removals become a cut, as one batch,
+with its keep rule set by the maintainer after the list (small items cannot
+each pass a 5% gate); (4) it is the last WS14 pass, whatever the list shows.
+
 **DuckDB follow-ups for the reprofile (2026-12-07; not ticketed).** Keep
 the first pass above unchanged. Use separate Sharadar and dense records;
 do not infer a warm or dense improvement from the full-window Sharadar probe.

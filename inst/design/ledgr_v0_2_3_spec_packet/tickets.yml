@@ -7176,79 +7176,89 @@ cuts:
       (reference noise 38.6), dense cells within 7.1 MiB. The probe's
       profile: accounting rows 0.77 to 0.08 s, settle 0.27 to 0.02 s, pulse
       names 0.22 to 0.09 s, the per-pulse marks 2.85 to 2.46 s, the fold
-      9.95 to 8.38 s; nothing outside the fold moved by more than 0.06 s.
-      The probe is no gate evidence and no speed claim.
+      9.95 to 8.38 s; the reported substrate-preparation bucket moved by
+      +0.02 s and feature-series computation by -0.06 s. These sampled
+      inclusive decompositions do not bound every function outside the fold
+      or isolate each change's causal saving. The probe is no gate evidence
+      and no speed claim.
     decisions: >-
       Proposed, accepted only with this cut. (1) Pulse columns by the run's
       own names. The envelope reads the history substrate's and the
       projection's pulse_index with execution$pulses_iso and hands the same
       names to ledgr_history_substrate_fold_reader() through a new defaulted
       internal argument; the reader's default keeps today's formatting for
-      its other callers. With debug on the envelope checks once per run that
-      execution$pulses_iso is identical to ledgr_projection_pulse_names() of
-      the run's pulses and raises ledgr_internal_error otherwise.
-      ledgr_projection_pulse_names() itself is unchanged: it is a bound
-      helper of the feature engine and is called less, not edited. (2)
-      Accounting rows without as.data.frame(). ledgr_accounting_rows()
-      returns its ordered column list as a data frame directly when .n is
-      positive and every column is a plain full-length vector: atomic, of
-      length .n, and either without attributes or a POSIXct whose only
-      attributes are class and tzone. The gate tests the columns themselves.
-      Every other input goes to as.data.frame() as today, which keeps
-      recycling, the handling of names and every error with its class and
-      message. With debug on, the direct frame is compared with
-      as.data.frame()'s by identical() on every call, and a difference
-      raises ledgr_internal_error. The canonical path is as.data.frame().
-      The exit: the direct frame goes when no caller on the fold path builds
-      one frame per posting. (3) Settlement is installed only after a post
-      that wrote events. p1_value() calls settle() and advances event_seq
-      only when posted$next_event_seq differs from event_seq. Each of
-      post_cash()'s three returns that leave the sequence unchanged returns
-      the state value it was given, so cash, positions, lots, position facts
-      and the moved-position record are the same without the installation. A
-      pending refusal and the quantity check are read as today, and the
-      existing debug check that one post call ran and that its state is the
-      installed one stays. (4) Mark source times from numbers. advance()
-      fills a numeric vector from the pulses' numeric times and classes it
-      once with .POSIXct(tz = "UTC"), in place of assigning POSIXct elements
-      into a classed vector. Value, class, tzone and names are unchanged.
-      (5) Tests. No new test file and no test per change. One
-      module-property case for ledgr_accounting_rows() extends the
-      accounting topic file tests/testthat/test-fold-accounting.R: over
+      its other callers. With debug on the envelope checks once per run,
+      before the first index read, that execution$pulses_iso is identical to
+      ledgr_projection_pulse_names() of the run's pulses and raises
+      ledgr_internal_error otherwise. ledgr_projection_pulse_names() itself
+      is unchanged: it is a bound helper of the feature engine and is called
+      less, not edited. (2) Accounting rows without as.data.frame().
+      ledgr_accounting_rows() returns its ordered column list as a data
+      frame directly when .n is positive and every column is a plain
+      full-length vector: atomic, of length .n, and either without
+      attributes or an integer- or double-stored vector whose class is
+      exactly c("POSIXct", "POSIXt") and whose only attributes are class and
+      optional tzone. POSIXct subclasses take the canonical path. The gate
+      tests the columns themselves. Every other input goes to
+      as.data.frame() as today, which keeps recycling, the handling of names
+      and every error with its class and message. With debug on, the direct
+      frame is compared with as.data.frame()'s by identical() on every call,
+      and a difference raises ledgr_internal_error. The canonical path is
+      as.data.frame(). The exit: the direct frame goes when no caller on the
+      fold path builds one frame per posting. (3) Settlement is installed
+      only after a post that wrote events. p1_value() calls settle() and
+      advances event_seq only when posted$next_event_seq differs from
+      event_seq. Each of post_cash()'s three returns that leave the sequence
+      unchanged returns the state value it was given, so cash, positions,
+      lots, position facts and the moved-position record are the same
+      without the installation. A pending refusal and the quantity check are
+      read as today, and the existing debug check that one post call ran and
+      that its state is the installed one stays. (4) Mark source times from
+      numbers. advance() fills a numeric vector from the pulses' numeric
+      times and classes it once with .POSIXct(tz = "UTC"), in place of
+      assigning POSIXct elements into a classed vector. Value, class, tzone
+      and names are unchanged. (5) Tests. No new test file and no test per
+      change. One module-property case for ledgr_accounting_rows() extends
+      the accounting topic file tests/testthat/test-fold-accounting.R: over
       plain columns the result is identical to as.data.frame()'s; a named
       column, a short column, an attributed or classed column and zero rows
-      each give as.data.frame()'s result or its error. The other three
-      changes are witnessed by the existing suite in both debug modes, the
-      exact-output comparison and tools/debug-comparison.R. No test reads
-      product source or asserts a time. (6) Keep the change only if the
-      full-history Sharadar durable run saves at least 5% of its paired
-      median wall and more than its A/A noise, with no slowdown beyond A/A
-      noise in the short-window run, the dense run or either sweep. A miss,
-      tie, contradictory record or any output difference reverts the change
-      and returns to the maintainer; no retry and no widened noise. The four
-      changes are measured together; the evidence gives each change's
-      profile samples before and after, and names any change whose functions
-      did not fall. (7) Peak working set stays report-only and is reported
-      per cell. A registered paired-median rise beyond that cell's median
-      absolute A/A peak difference returns to the maintainer with the
-      measured cost and the measured speedup together, before the change is
-      kept. No gc() call or other memory workaround is added. (8) The
-      registered window measures the verified candidate. If a later review
-      changes a file under R/ or src/, whether the record stands for the
-      changed product returns to the maintainer before the close, as in Cut
-      39. (9) Stopping criterion: these four sites. Considered and not
-      taken: the decision axis without unique() (the probe's fifth change;
-      under 0.1 s in the profile, and it needs a uniqueness invariant of the
-      membership key argued and checked); building the history-read owner
-      summaries on first use (0.43 s in the profile; they are prepared
-      before the loop by a stated design choice, so that a strategy's first
-      history read hides no set-up cost; the maintainer's decision, not this
-      cut's); moving the diagnostic re-check at publication to debug (an
-      open maintainer question); dropping names from the valuation's
-      per-pulse vectors and the held adapter (it changes what readers are
-      handed); asking the plan whether cash is due before the state value is
-      built (a new plan operation); position reconstruction at publication;
-      compiled code; any cache.
+      each give as.data.frame()'s result or its error. Include ordinary
+      POSIXct columns in the plain comparison, and a POSIXct subclass with a
+      distinguishing as.data.frame() method in the delegated comparison.
+      Include list, matrix, factor and AsIs columns, a POSIXct column with
+      an extra attribute, and an explicitly short column against a larger
+      .n. Compare full frames by identical(), and refusal class and message.
+      The other three changes are witnessed by the existing suite in both
+      debug modes, the exact-output comparison and tools/debug-comparison.R.
+      No test reads product source or asserts a time. (6) Keep the change
+      only if the full-history Sharadar durable run saves at least 5% of its
+      paired median wall and more than its A/A noise, with no slowdown
+      beyond A/A noise in the short-window run, the dense run or either
+      sweep. A miss, tie, contradictory record or any output difference
+      reverts the change and returns to the maintainer; no retry and no
+      widened noise. The four changes are measured together; the evidence
+      gives each change's profile samples before and after, and names any
+      change whose functions did not fall. (7) Peak working set stays
+      report-only and is reported per cell. A registered paired-median rise
+      beyond that cell's median absolute A/A peak difference returns to the
+      maintainer with the measured cost and the measured speedup together,
+      before the change is kept. No gc() call or other memory workaround is
+      added. (8) The registered window measures the verified candidate. If a
+      later review changes a file under R/ or src/, whether the record
+      stands for the changed product returns to the maintainer before the
+      close, as in Cut 39. (9) Stopping criterion: these four sites.
+      Considered and not taken: the decision axis without unique() (the
+      probe's fifth change; under 0.1 s in the profile, and it needs a
+      uniqueness invariant of the membership key argued and checked);
+      building the history-read owner summaries on first use (0.43 s in the
+      profile; they are prepared before the loop by a stated design choice,
+      so that a strategy's first history read hides no set-up cost; the
+      maintainer's decision, not this cut's); moving the diagnostic re-check
+      at publication to debug (an open maintainer question); dropping names
+      from the valuation's per-pulse vectors and the held adapter (it
+      changes what readers are handed); asking the plan whether cash is due
+      before the state value is built (a new plan operation); position
+      reconstruction at publication; compiled code; any cache.
     sequencing: >-
       Cut 39 is integrated; the baseline is release/v0.2.3 3e570a11 (product
       7cf432f9). One workstream (68), one ticket (LDG-3336). Order inside
@@ -7278,6 +7288,7 @@ cuts:
       compiled code, no cache, no new plan or provider operation, no new
       execution-mode branch. Publish no speed claim from the probe.
     workstreams: [68]
+    cut_review: "PASS_AFTER_PATCHES in [cut_review_40.md](cut_review_40.md) (independent clean-context Codex CLI, gpt-6.1-sol/high, Type 1, 2026-12-11, draft 1e3edea6). F1 (medium): the accounting gate's POSIXct exception admitted POSIXct subclasses, whose own as.data.frame() method can give another frame; the gate now accepts only class exactly POSIXct/POSIXt with class and optional tzone, and the module case names the subclass and the other delegated inputs. F2 (low): one sentence turned selected profile buckets into a bound on all work outside the fold; replaced with the review's text. Both applied with the review's exact text. Also taken from its clean checks: the debug check of the pulse names precedes the first index read (the review's reversed-names counterexample reads a future close with debug off on a hand-built spec; no public producer emits it, so the debug-only weight stands). The review recomputed the probe's paired statistics, peaks and profile buckets, and found the four changes value-identical on the inspected inputs, identity untouched, one ticket and the 5% bar on the full-history run appropriate. No Type 2 concern."
 review_gate:
   status: "retired"
   authority: "inst/design/rfc/rfc_governance_lifecycle_v0_2_2_synthesis.md Section 5, accepted 2026-10-14"
@@ -14919,7 +14930,10 @@ tickets:
         (5): identical to as.data.frame() on plain columns, and
         as.data.frame()'s result or error for a named column, a short
         column, an attributed or classed column and zero rows. It calls the
-        function directly and reads no product source.
+        function directly and reads no product source. The case includes the
+        ordinary POSIXct accept path and the distinguishing POSIXct
+        subclass, list, matrix, factor, AsIs, extra-attribute and explicitly
+        short-column inputs named in decision (5).
       - >-
         Before product edits, register one Cut 40 protocol under
         dev/bench/timing/protocols/ on the shared runner and checker with
