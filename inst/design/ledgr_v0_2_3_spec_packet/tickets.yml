@@ -7116,6 +7116,168 @@ cuts:
       execution-mode branch. Publish no speed claim from the probe.
     workstreams: [67]
     cut_review: "Round 1: NEEDS_TYPE_2 in [cut_review_39.md](cut_review_39.md) (independent clean-context Codex, Type 1). F1 (high): the held-only P1 result is a partial decision packet, while contract-execution-fold-carrier fixes the packet's field set, types and missingness and names ledgr_carrier_provider_view() as its producer; unchanged stored outputs do not authorize that. The question returns to the maintainer as a focused Type 2 disposition: a distinct skipped-pulse observation group with stated guarantees and debug checks, or the existing packet preserved. Its interim patch (decision (6) blocked, the unconditional no-contract-change claims removed) applied as written. F2 (medium): the draft dropped the skip-row writer's mark-source hand-off and left the held mask's completeness unstated; F3 (medium): the differential did not compare the held mask, the hand-off or error outcomes, registered no exercised cases and added no representation-map row; F4 (low): the measured inputs overstated the probe's exact-output records. All three applied as written. The review recomputed every probe timing, peak and profile bucket, walked every consumer of P1's result through P5 and publication and found no further input on which the held-only form changes a stored output under the three selectors, found the added decision_view() argument inside the four-operation rule and the branch inside the existing due/not-due distinction (neither needs Type 2), the five column writes value-identical, identity untouched, and one ticket and the full-history keep cell defensible. It reviewed no implementation. Maintainer direction 2026-12-10 on F1: a small held-valuation record for eligible scheduled skips, separate from the decision packet, written up as a short RFC amendment before implementing ('I wouldn't treat a chat decision as approval of the replacement contract text'). Bound in the direction: the full ordered axis and the valuation state advanced every pulse; the full path kept for exceptions (a pending corporate-action refusal, a formerly frozen holding that left the book); a debug comparison of what downstream stages consume against the full path. The 5% full-history gate and the memory rule stay; no peak rise is approved in advance. A packet with missing entries is ruled out; keeping the full packet is the fallback, and no gate is lowered on the column writes' estimated share. The amendment is drafted in [rfc_typed_fold_carrier_v0_2_3_held_valuation_amendment.md](../rfc/rfc_typed_fold_carrier_v0_2_3_held_valuation_amendment.md) for Type 2 review; this cut stays proposed and its decisions (1) to (3) and (6) are revised only after the amendment is accepted. The amendment's Type 2 review (Codex, CHANGES_REQUIRED, five findings applied) and focused confirmation (PASS_AFTER_PATCHES, one patch applied) are recorded beside it; the maintainer accepted the amendment and its mechanism choices on 2026-12-10 ('accepted'). This draft is revised to the accepted record: decisions (1) to (3), (5), (6), (8) and (9), the authority, the measured inputs with probe 66d251c1, workstream 67's review brief and LDG-3335's scope and acceptance. Round 2: PASS_AFTER_PATCHES at 9949074e in [cut_review_39_round2.md](cut_review_39_round2.md) (independent clean-context Codex, focused Type 1). Three text findings, applied as written: F1 (medium) the ticket now names its test homes (the fold-core topic cases, the carrier module-property tests in test-fold-carrier.R, the shared scenario builders in helper-workloads.R) and what the debug-comparison workloads compare; F2 (medium) the exclusions no longer contradict the held-record reader changes in the skip row and P5, and the differential runs before the corresponding consumer effect, cash posting having already happened once; F3 (low) the authority paragraph no longer says a skip reads holdings only. The review compared the decisions, workstream brief and five acceptance items with the amendment's Sections 2, 3 and 5 and found no dropped requirement or unauthorized extension, every acceptance item able to fail, every required topic case reachable from the public surface by reading, the acceptance records accurate with contracts.md unchanged, and the probe numbers matching the logs. No further design disposition is needed on the evidence inspected. It ran no R job."
+  - id: 40
+    name: "WS14 seventh pass: remove repeated and discarded per-pulse work"
+    cut: "2026-12-11"
+    status: "proposed"
+    opening: >-
+      Drafted by Claude at release/v0.2.3 3e570a11 on 2026-12-11 at the
+      maintainer's direction ("good lets do one more pass in ws14 then")
+      after the profile of the build Cut 39 leaves and the probe below.
+      Claude implements; Codex reviews the cut, the implementation and the
+      evidence. Not accepted: no protocol, baseline record or product edit
+      starts before the maintainer accepts this cut.
+    authority: >-
+      macro_plan.md#ws14-performance-convergence-checkpoint: the optional
+      further bounded pass, and the result of "Next measurement after Cut
+      39", whose named items outside the stages returned to the maintainer,
+      who directed one more bounded pass. No contract text changes.
+      contract-execution-fold-core: P1 posts corporate-action cash and
+      installs the settled state before valuation; this cut skips the
+      installation only where the post returned the state it was given.
+      contract-execution-fold-carrier: every carrier schema is unchanged,
+      including the ledger event columns and the types of the valuation
+      fields. contract-availability-valuation: mark source times are
+      unchanged in value and type. The optimization manual: remove work
+      before adding; its fast-path rule and "Exact by construction: a plain
+      accept path, the rest delegated" for the accounting rows; its gate
+      rule that a fast path tests the source operands. AGENTS.md core rules:
+      internal hand-offs are checked in debug only.
+    measured_inputs: >-
+      Product 7cf432f9 (R/ and src/ identical at 3e570a11), Windows R 4.6.1.
+      The full-history Sharadar momentum run has 7,213 pulses, 344 deciding,
+      and 502 cash postings. Scratch profiles of that run, three runs per
+      build at a 5 ms request; sample decompositions and not clocks (a
+      profiled run takes 19.4 s, an unprofiled one 13.7 s). On 7cf432f9: (a)
+      ledgr_accounting_rows() takes 0.77 s, of which as.data.frame() 0.72 s,
+      building one frame per cash posting from 31 columns it has already
+      made full length. (b) settle() takes 0.27 s: p1_value() installs the
+      posted state on every pulse of a run with a plan, and post_cash()
+      returns the state it was given on every pulse that writes no event.
+      (c) ledgr_projection_pulse_names() takes 0.22 s: the calendar already
+      formats the run's pulses (execution$pulses_iso), and the envelope
+      formats them twice more and the fold reader once. (d) In the
+      valuation's advance(), the classed assignment `[<-.POSIXct` takes 0.11
+      s building the mark source times on every pulse. Probe on
+      claude/removals-probe at 663def50 (these four changes and a fifth, the
+      decision axis without unique(); not for merge): exact outputs on the
+      five cells against 7cf432f9, tools/debug-comparison.R identical,
+      ledgr_feature_engine_version() ecf366fe on both builds. One probe
+      window on the shared harness with Cut 39's protocol and host settings,
+      twelve pairs per cell, all 120 slots valid; it is not a registered
+      gate, and it has no same-build record of its own baseline (the A/A of
+      6e516740 from the Cut 39 control window is the reference, 16 to 85 ms
+      per cell). Full-history run 13.709 to 12.676 s, 1,056.4 ms (7.71%)
+      faster, 12 of 12 pairs, every pair between 942.7 and 1,169.2 ms.
+      Short-window run 100.7 ms (1.21%), short-window sweep 231.4 ms
+      (2.72%), dense sweep 32.0 ms (1.44%), each 12 of 12; dense run 4.1 ms,
+      9 of 12. Median peak working set: full-history run 124.5 MiB lower,
+      short-window run 22.3 MiB lower, short-window sweep 18.2 MiB higher
+      (reference noise 38.6), dense cells within 7.1 MiB. The probe's
+      profile: accounting rows 0.77 to 0.08 s, settle 0.27 to 0.02 s, pulse
+      names 0.22 to 0.09 s, the per-pulse marks 2.85 to 2.46 s, the fold
+      9.95 to 8.38 s; nothing outside the fold moved by more than 0.06 s.
+      The probe is no gate evidence and no speed claim.
+    decisions: >-
+      Proposed, accepted only with this cut. (1) Pulse columns by the run's
+      own names. The envelope reads the history substrate's and the
+      projection's pulse_index with execution$pulses_iso and hands the same
+      names to ledgr_history_substrate_fold_reader() through a new defaulted
+      internal argument; the reader's default keeps today's formatting for
+      its other callers. With debug on the envelope checks once per run that
+      execution$pulses_iso is identical to ledgr_projection_pulse_names() of
+      the run's pulses and raises ledgr_internal_error otherwise.
+      ledgr_projection_pulse_names() itself is unchanged: it is a bound
+      helper of the feature engine and is called less, not edited. (2)
+      Accounting rows without as.data.frame(). ledgr_accounting_rows()
+      returns its ordered column list as a data frame directly when .n is
+      positive and every column is a plain full-length vector: atomic, of
+      length .n, and either without attributes or a POSIXct whose only
+      attributes are class and tzone. The gate tests the columns themselves.
+      Every other input goes to as.data.frame() as today, which keeps
+      recycling, the handling of names and every error with its class and
+      message. With debug on, the direct frame is compared with
+      as.data.frame()'s by identical() on every call, and a difference
+      raises ledgr_internal_error. The canonical path is as.data.frame().
+      The exit: the direct frame goes when no caller on the fold path builds
+      one frame per posting. (3) Settlement is installed only after a post
+      that wrote events. p1_value() calls settle() and advances event_seq
+      only when posted$next_event_seq differs from event_seq. Each of
+      post_cash()'s three returns that leave the sequence unchanged returns
+      the state value it was given, so cash, positions, lots, position facts
+      and the moved-position record are the same without the installation. A
+      pending refusal and the quantity check are read as today, and the
+      existing debug check that one post call ran and that its state is the
+      installed one stays. (4) Mark source times from numbers. advance()
+      fills a numeric vector from the pulses' numeric times and classes it
+      once with .POSIXct(tz = "UTC"), in place of assigning POSIXct elements
+      into a classed vector. Value, class, tzone and names are unchanged.
+      (5) Tests. No new test file and no test per change. One
+      module-property case for ledgr_accounting_rows() extends the
+      accounting topic file tests/testthat/test-fold-accounting.R: over
+      plain columns the result is identical to as.data.frame()'s; a named
+      column, a short column, an attributed or classed column and zero rows
+      each give as.data.frame()'s result or its error. The other three
+      changes are witnessed by the existing suite in both debug modes, the
+      exact-output comparison and tools/debug-comparison.R. No test reads
+      product source or asserts a time. (6) Keep the change only if the
+      full-history Sharadar durable run saves at least 5% of its paired
+      median wall and more than its A/A noise, with no slowdown beyond A/A
+      noise in the short-window run, the dense run or either sweep. A miss,
+      tie, contradictory record or any output difference reverts the change
+      and returns to the maintainer; no retry and no widened noise. The four
+      changes are measured together; the evidence gives each change's
+      profile samples before and after, and names any change whose functions
+      did not fall. (7) Peak working set stays report-only and is reported
+      per cell. A registered paired-median rise beyond that cell's median
+      absolute A/A peak difference returns to the maintainer with the
+      measured cost and the measured speedup together, before the change is
+      kept. No gc() call or other memory workaround is added. (8) The
+      registered window measures the verified candidate. If a later review
+      changes a file under R/ or src/, whether the record stands for the
+      changed product returns to the maintainer before the close, as in Cut
+      39. (9) Stopping criterion: these four sites. Considered and not
+      taken: the decision axis without unique() (the probe's fifth change;
+      under 0.1 s in the profile, and it needs a uniqueness invariant of the
+      membership key argued and checked); building the history-read owner
+      summaries on first use (0.43 s in the profile; they are prepared
+      before the loop by a stated design choice, so that a strategy's first
+      history read hides no set-up cost; the maintainer's decision, not this
+      cut's); moving the diagnostic re-check at publication to debug (an
+      open maintainer question); dropping names from the valuation's
+      per-pulse vectors and the held adapter (it changes what readers are
+      handed); asking the plan whether cash is due before the state value is
+      built (a new plan operation); position reconstruction at publication;
+      compiled code; any cache.
+    sequencing: >-
+      Cut 39 is integrated; the baseline is release/v0.2.3 3e570a11 (product
+      7cf432f9). One workstream (68), one ticket (LDG-3336). Order inside
+      the ticket: register the protocol and record the baseline A/A before
+      product edits; implement the four changes with the two debug checks
+      and the module case; exact-output comparison; verification in both
+      debug modes; paired timing; final verification. One independent Type 1
+      close review follows. After close, WS14's next step returns to the
+      maintainer.
+    identity_and_release_impact: >-
+      None expected, and the ticket verifies it: snapshot content identity,
+      run configuration identity, store format and fingerprint (128), the
+      feature-engine version (no bound helper's code changes) and stored run
+      outputs and sweep result values are unchanged, so precomputed feature
+      objects stay valid. Release impact: one NEWS line (runs with corporate
+      actions do less work per pulse; results unchanged) and the affected
+      point-in-time peer cells handed to WS3. No taught behavior, API,
+      dependency or contract text change.
+    out_of_scope: >-
+      Any change to stored outputs, the ledger event columns, the valuation
+      state's fields or the order of P1's steps;
+      ledgr_projection_pulse_names() and every other bound helper of the
+      feature engine; the execution spec's validation; the plan's posting
+      and quantity logic; the decision axis and the provider; the
+      history-read owner summaries; publication and the diagnostic re-check;
+      the durable sink; feature and history preparation; the peer suite. No
+      compiled code, no cache, no new plan or provider operation, no new
+      execution-mode branch. Publish no speed claim from the probe.
+    workstreams: [68]
 review_gate:
   status: "retired"
   authority: "inst/design/rfc/rfc_governance_lifecycle_v0_2_2_synthesis.md Section 5, accepted 2026-10-14"
@@ -7728,6 +7890,13 @@ workstreams:
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "after LDG-3335's final verification, before the cut closes", reason: "Check the product against the accepted held-valuation amendment (rfc_typed_fold_carrier_v0_2_3_held_valuation_amendment.md) and nothing wider: that the record, its eligibility, its two exceptions, the re-read after a disposition and the adapter are implemented as Sections 2.1 to 2.4 and 2.7 state; that on an eligible skip every value a reader is handed is identical to the full view's (the equity row, cash postings, dispositions, stops, freeze entry and exit, the skip row and its valuation evidence, reconciliation, the context record and strategy-state alignment), and name an input on which a reader needs an instrument the record does not hold, if there is one; that the debug construction check and the differential of Section 2.5 compare what they claim, run on every eligible skip before the corresponding consumer effect is installed or published, can fail, and leave debug off and debug on identical; that the installed contract text is the amendment's Section 3 and is true of the code; that the provider still has four operations and its axis order; that the plan's five column writes are value-identical and no other write changed; that nothing else changed under R/; that identity is untouched; and that the paired record supports the keep decision under the unchanged 5% and memory rules. Walk the seven shapes on the touched lines and inspect the dense cells, the sweeps and the peak working set."}
     close_review: "Round 1: CHANGES_REQUIRED at 30f05815, product 6e516740 (independent clean-context Codex, Type 1; [close_review_67.md](close_review_67.md)). No finding about a result. F1 (medium): the debug comparison reduced refusals to class and message and dropped parent conditions, so equal text with another payload passed; F2 (medium): the debug-only second materialization of a pulse counted valuation index lookups a production run does not make. Both applied with the review's code at 7cf432f9, with one module test; the remedy for F2 adds R/availability-economics.R to the ticket's file list. F3 (low): the installed skip rule points to a debug comparison that the carrier section does not state; the review proposes one contract sentence for the maintainer, not applied. The review found the record, its eligibility, both exceptions, the re-reads and every reader as the amendment states, no public input needing an instrument that is not held, the tests rule-named and independent, the paired statistics and all sidecars reproducing the timing keep decision and the memory return, the evidence claims supported by their logs, scope and identity as recorded. Re-verification on 7cf432f9: exact outputs on five cells, debug comparison identical, three Sharadar cells with debug on, whole suite 630 tests and 8,197 expectations in both debug modes, lint clean. Round 2: CHANGES_REQUIRED at 278174a5 (independent clean-context Codex, focused Type 1; [close_review_67_round2.md](close_review_67_round2.md)). No further product defect. It confirmed both corrections as proposed, the module test, the scope (three files; debug-off answers and default counting unchanged), every re-verification claim, the package check's reuse for this narrow correction, and its round 1 contract sentence as true of the corrected code and acceptable as written. One finding (medium), record only: the evidence used the scratch timing control beyond what it shows (it inferred an envelope and classified this cut's changes against it), and the kept product 7cf432f9 has no registered timing window; the registered record passes decision (7) for 6e516740. Its exact replacement text is applied to the evidence and to LDG-3335. Returned to the maintainer with two decisions: whether the close on 7cf432f9 reuses the registered record of 6e516740 or needs further evidence under the no-retry rule, and whether the proposed contract sentence is accepted. No third correction review and no further gate without that disposition. Maintainer disposition, 2026-12-11 (\"agreed to all\"): the close on 7cf432f9 reuses the registered record of 6e516740; the contract sentence is accepted as written and installed; the gate-condition control window (6e516740 against the same build plus one unused function: every cell inside same-build noise in time and peak) is added to the evidence."
+  - id: 68
+    name: "Remove repeated and discarded per-pulse work (macro WS14)"
+    cut: 40
+    status: "open"
+    depends_on_workstream: 67
+    requires_review_acceptance: true
+    review: {mode: "Type 1", point: "after LDG-3336's final verification, before the cut closes", reason: "Check that each of the four changes leaves every value identical and nothing wider: that execution$pulses_iso equals the formatted pulses on the run, sweep and walk-forward paths, that the debug check compares what it claims and can fail, and that the fold reader's other callers are unchanged; that the plain accept gate of ledgr_accounting_rows() tests the columns themselves and admits no input on which as.data.frame() would give another frame or an error (names, recycling, classes, attributes, zero rows, list or matrix columns), that the debug comparison runs on every call, and that the module case can fail; that every return of post_cash() which leaves next_event_seq unchanged returns the given state, that nothing else reads an effect of settle() on such a pulse, and that the pending-refusal and quantity-check reads are unchanged; that mark source times are identical in value, class, tzone and names; that no bound helper of the feature engine changed and identity is untouched; that nothing else changed under R/; and that the paired record supports the keep decision under the 5% and memory rules. Walk the seven shapes on the touched lines and inspect the dense cells, the sweeps and the peak working set."}
 tickets:
   - id: "LDG-3126"
     title: "Activate the v0.2.3 ticket authority"
@@ -14703,3 +14872,70 @@ tickets:
         exits 0: the tests step passes 8,197 expectations with none
         failed, and the two vignette warnings are those of the earlier
         check on 6e516740.
+  - id: "LDG-3336"
+    title: "Read pulse columns by the run's names, build accounting rows directly, install settlements only when posted, and build mark source times from numbers"
+    workstream: 68
+    status: "open"
+    priority: "P1"
+    effort: "S"
+    dependencies: ["LDG-3335"]
+    scope: >-
+      Cut 40's four changes, as its decisions (1) to (4) state. (a)
+      R/fold-loop.R: the envelope reads both pulse_index vectors with
+      execution$pulses_iso, passes those names to the fold reader, checks
+      them once in debug, and p1_value() installs the posted state only
+      when the post advanced the event sequence. (b)
+      R/history-substrate.R: ledgr_history_substrate_fold_reader() takes
+      the defaulted internal pulse_names argument. (c)
+      R/accounting-replay.R: ledgr_accounting_rows() returns the direct
+      frame on the plain accept path, delegates everything else to
+      as.data.frame(), and compares the two in debug. (d)
+      R/availability-economics.R: advance() builds the mark source times
+      from numbers. (e) tests/testthat/test-fold-accounting.R: the
+      module-property case of decision (5). No other change under R/, src/
+      or tests/.
+    acceptance:
+      - >-
+        Stored outputs are exact. For the installed baseline 3e570a11 and
+        the candidate, run in the same work folder, on the full-history and
+        short-window Sharadar momentum runs, the dense run and both sweeps:
+        identical ledger_events rows in stored order, fills, equity,
+        completion, reconciliation and diagnostic records, configuration and
+        run identities, with the comparison method of Cut 34 (two baseline
+        runs name the wall-clock columns; no other column is excluded).
+        ledgr_feature_engine_version() is equal on both builds, and
+        census.R's replacement proof passes with no helper added, removed or
+        rebound (source locations may be refreshed).
+      - >-
+        The debug check of the pulse names and the debug comparison of the
+        accounting rows exist and run as decisions (1) and (2) state. The
+        whole suite passes with debug on and with debug off. The
+        full-history and short-window Sharadar runs and the short-window
+        sweep each complete once with debug on. tools/debug-comparison.R,
+        run in fresh debug-off and debug-on processes against the installed
+        candidate, is exact.
+      - >-
+        The module-property case for ledgr_accounting_rows() holds decision
+        (5): identical to as.data.frame() on plain columns, and
+        as.data.frame()'s result or error for a named column, a short
+        column, an attributed or classed column and zero rows. It calls the
+        function directly and reads no product source.
+      - >-
+        Before product edits, register one Cut 40 protocol under
+        dev/bench/timing/protocols/ on the shared runner and checker with
+        Cut 36's five cells and warm lifecycle, twelve alternating
+        fresh-process pairs each, same-build A/A on the baseline first.
+        Freeze the paired statistics in one script committed under the cut's
+        dev/bench folder before the first slot. Keep the change only under
+        decision (6); record peak working set per cell under decision (7).
+        No invalid, dropped, late or retried pair is treated as green, and a
+        miss is recorded and returned.
+      - >-
+        On the kept candidate: the ordinary full suite and the suite with
+        debug on, package check, blocking formatting lint, and a walk of the
+        seven shapes over the touched lines. One profile per build of the
+        full-history run, with the sample counts of each change's functions
+        before and after. One NEWS line. Hand the affected point-in-time
+        peer cells to WS3 and return the remaining WS14 options to the
+        maintainer. On a revert: record the outcome, restore the baseline
+        product and tests, and add no NEWS line or WS3 handoff.
