@@ -141,6 +141,21 @@ and this record does not claim it is.
 The base arm's 2 of 100 is lower than the same cell's rate inside Cut 41's
 timing windows (5 of 84). Nothing here explains the difference.
 
+### Second run, ordered by the maintainer
+
+Told this result, the maintainer ordered one more run ("rerun it"; cut 42's
+second disposition in `tickets.yml`). It repeats the same plan, builds,
+cell, controller and host settings into a new records folder. The rule for
+the two runs together is `exposure_check_combined.R`, committed before the
+second run started: RETURN on any missing or mismatched row, candidate
+failure or other control error in either run; PASS with at least three
+Roaring failures among the 200 control runs and none among the 200
+candidate runs; otherwise uninformative, returned without a further run. No
+slot of either run is excluded. The second run was ordered after the first
+run's result was known, and any pass is to be read with that.
+
+Result: not yet run at this commit.
+
 ## Verification
 
 - Whole suite on `5b3e6b79`, debug on and debug off: 631 tests, 8,224
@@ -155,7 +170,9 @@ timing windows (5 of 84). Nothing here explains the difference.
 - Blocking lint (`tools/run-advisory-lint.R --fail-on-findings=true`) on
   `949ff816`: 229 files, one finding, `brace_linter` at `R/fold-loop.R:23`.
   The line is Cut 41's scalar cash comparison, not this cut's change. It is
-  corrected in `131f0c71`, formatting only, under LDG-3337.
+  corrected in `131f0c71`, formatting only, under LDG-3337. On `0257f299`
+  (the same `R/`, `src/` and `tests/` as `131f0c71`): 229 files, zero
+  findings.
 
 ## The Cut 41 handoff (decision 9)
 

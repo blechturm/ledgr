@@ -7649,7 +7649,24 @@ cuts:
       implement it?", the maintainer answered "accepted". The acceptance
       covers the contract sentence of decision (4) and the amendment of
       Cut 41's baseline, A/A sequencing and revert target under decision
-      (9).
+      (9). Second disposition, 2026-12-12, on decision (6): the exposure
+      check ran once as frozen and was uninformative (the control arm
+      failed 2 of 100 runs with the Roaring error, the candidate arm 0 of
+      100), and was returned. Told the result, that the rule forbids an
+      automatic rerun, and that one more run judged together with the
+      first takes about 2 h 15 min and has about a 13% chance of falling
+      short again, the maintainer answered "rerun it". One second run of
+      the same frozen plan, builds, cell, controller and host settings,
+      into a new records folder. The rule for the two runs together,
+      fixed in exposure_check_combined.R before the second run started:
+      RETURN if in either run a row is missing or mismatched, a candidate
+      slot failed or a control slot failed with another error; otherwise
+      PASS if the control arm has at least three Roaring failures in its
+      200 runs and the candidate arm none in its 200; otherwise
+      uninformative, returned without a further run. No slot of either
+      run is excluded. A pass is described as decision (6) allows,
+      together with the fact that the second run was ordered after the
+      first run's result was known.
     opening: >-
       Drafted by Claude at 3cfb6125 (branch claude/cut41-reading-removals,
       product 81dee06b) on 2026-12-12. Five Cut 41 gate windows in a row
