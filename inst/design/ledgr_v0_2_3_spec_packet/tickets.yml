@@ -7640,7 +7640,39 @@ cuts:
   - id: 42
     name: "Stopgap for the DuckDB Roaring storage fault"
     cut: "2026-12-12"
-    status: "accepted"
+    status: "closed"
+    closeout: >-
+      The maintainer accepted the close of Cut 42 on 2026-12-12, in
+      advance and on a condition: "I'll preaprove the workaround given your codex rounds are finished and green. please then proceed to the timing". The condition was met: the close
+      review returned PASS_AFTER_PATCHES with two corrections to the
+      evidence text, both applied as written, and no product finding or
+      Type 2 concern. Before that statement the maintainer had been told
+      that Cut 41's candidate C is 131f0c71, one formatting commit beyond
+      the 5b3e6b79 that decision (9) names; the statement does not name
+      it separately. Keep LDG-3338: ledgr_store_open() adds Roaring to
+      the instance's disabled compression methods, and
+      contract-persistence-connections gains one sentence. Exposure
+      check: the one registered run was uninformative (control 2 of 100)
+      and was returned; the maintainer ordered a second run, and under
+      the rule committed before it the two together pass, with the
+      control failing 5 of 200 runs with the Roaring error and the
+      candidate 0 of 200. Every slot but the last four carries
+      annotations of three foreign R processes whose CPU use is not
+      recorded. Made-up-data inventory: 150 Roaring segments without the
+      setting, none with it. Stored outputs and identity are equal on the
+      six cells; the unscheduled full-history store is 2.5 MiB (0.3%)
+      larger. No timing gate (decision 8). Not fixed and not claimed: the
+      DuckDB fault itself, existing segments, raw caller connections and
+      recovery before the statement. Three independent verdicts over one
+      completed ticket (3.000, measured, not gated): two cut review
+      rounds and the close review; no dropped tickets. Maintainer
+      decisions: order the cut; accept it with the contract sentence and
+      the Cut 41 amendment; rerun the exposure check; accept the close on
+      the condition above. No local release fast-forward: this branch
+      sits on Cut 41's unclosed candidate, B (0b2525b1) carries the
+      stopgap alone on the release product, and the branches are
+      reconciled at Cut 41's close. Cut 41's new A/A and gate under
+      cut41-reading-removals-2 follow under LDG-3337. No push authorized.
     accepted: >-
       2026-12-12 by the maintainer, after the cut review's round 2
       (PASS_AFTER_PATCHES) and its three patches, at e0c0be2a. Asked
@@ -8522,7 +8554,8 @@ workstreams:
   - id: 70
     name: "DuckDB Roaring stopgap (macro WS17, related defect)"
     cut: 42
-    status: "open"
+    status: "complete"
+    accepted: "2026-12-12: the maintainer accepted the close of Cut 42 in advance (\"I'll preaprove the workaround given your codex rounds are finished and green. please then proceed to the timing\"), on the condition of a finished and green close review; the review returned PASS_AFTER_PATCHES and its two record patches are applied. No local release fast-forward; no push."
     close_review: "PASS_AFTER_PATCHES at eace6cc5, product 5b3e6b79 with 131f0c71 (independent clean-context Codex CLI, gpt-6.1-sol/high, Type 1, brief drafted by Claude; [close_review_70.md](close_review_70.md)). No product defect and no Type 2 concern; two corrections to the evidence text, both applied with the review's text. F1 (medium): the exposure runs' raw rows annotate three foreign R process identities (two ark.exe, one Rterm.exe) in all 200 slots of the first run and slots 1-196 of the second, with CPU use not recorded; the evidence had said one idle foreign R session. F2 (low): the sentence that nothing else changed under R/ was true of 5b3e6b79 and not of the final tree, which holds the disclosed formatting correction. The review traced every file opener and its public callers to ledgr_store_open(), forced a real refusal of the statement on owned and shared instances, reran the scratch faults, recomputed both exposure runs from all 400 private rows (control 2 and 3, candidate 0 and 0; the combined rule was committed eight seconds before the second run's controller started), reopened both made-up stores, recomputed the six parity comparisons, showed 131f0c71 parse-identical after brace normalisation, and found the setting a supported input for a bounded stopgap. It ran no timing job, suite or package check."
     depends_on_workstream: null
     requires_review_acceptance: true
@@ -15740,7 +15773,7 @@ tickets:
   - id: "LDG-3338"
     title: "Disable DuckDB's Roaring compression on every store connection ledgr opens"
     workstream: 70
-    status: "open"
+    status: "complete"
     priority: "P1"
     effort: "S"
     dependencies: []

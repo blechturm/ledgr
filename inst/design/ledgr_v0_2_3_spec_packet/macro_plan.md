@@ -2201,7 +2201,7 @@ implementation.
   partly-null columns whose filled rows come in blocks. That is this table's
   layout. It reproduces without ledgr and with made-up data; DuckDB 2.0.0
   showed no failure in the same tests. Fewer stored rows reduce the exposure
-  and do not remove it. The stopgap is Cut 42 (revision 28): ledgr turns
+  and do not remove it. The stopgap is Cut 42 (revision 28, closed 2026-12-12): ledgr turns
   that compression off on the store connections it opens. It is temporary
   and is removed when the DESCRIPTION floor for duckdb reaches a release
   that fixes the fault. The upstream report is a separate maintainer

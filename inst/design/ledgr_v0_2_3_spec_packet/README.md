@@ -14,7 +14,9 @@ Cut 39 retained held-only valuation on pulses that do not decide after the
 paired gates and closed on 2026-12-11. Cut 40 retained four removals of
 repeated and discarded per-pulse work after the paired gates and closed on
 2026-12-11. Cut 41 (the 36 plain removals of the fold-core reading pass,
-the last WS14 pass) is accepted. The
+the last WS14 pass) is accepted. Cut 42 (a temporary setting that keeps
+a DuckDB 2.0.1 storage fault out of newly written stores, ordered before
+Cut 41's timing) closed on 2026-12-12. The
 [macro plan](macro_plan.md#ws14-performance-convergence-checkpoint)
 holds the remaining release choices.
 Authority: routing only. The roadmap owns scope, the macro plan owns uncut
