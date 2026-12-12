@@ -106,6 +106,9 @@ Revision 27 records the maintainer's 2026-12-12 decision that redesigning the
 stored diagnostic trace is in scope for this release: WS17 routes it through
 the open decisions of the diagnostic-records amendment and orders its
 implementation cut after WS14 and before the final format/data freeze.
+Revision 28 records the maintainer's 2026-12-12 decision that a stopgap for
+the DuckDB storage fault lands as its own one-ticket cut (Cut 42) before
+Cut 41's timing.
 
 
 Cut 30 (plain test suite) and Cut 31 (product cleanup) are closed. See
@@ -2198,8 +2201,11 @@ implementation.
   partly-null columns whose filled rows come in blocks. That is this table's
   layout. It reproduces without ledgr and with made-up data; DuckDB 2.0.0
   showed no failure in the same tests. Fewer stored rows reduce the exposure
-  and do not remove it. A stopgap setting and the upstream report are
-  separate maintainer decisions and are not scheduled here.
+  and do not remove it. The stopgap is Cut 42 (revision 28): ledgr turns
+  that compression off on the store connections it opens. It is temporary
+  and is removed when the DESCRIPTION floor for duckdb reaches a release
+  that fixes the fault. The upstream report is a separate maintainer
+  decision and is not scheduled here.
 - **Route.** The open decisions of the
   [diagnostic-records amendment](../rfc/README.md#diagnostic-records): D1
   (clean holds stored as counts), D2, D4 (the summary from the fold's own
@@ -2425,6 +2431,12 @@ defined there.
   owns it. The decision sets scope and order only: the diagnostic-records
   amendment decides the design, and no contract, codec or store change is
   accepted or authorized by this entry.
+- **Stopgap for the DuckDB storage fault, 2026-12-12 (revision 28):** Five
+  Cut 41 gate windows in a row each lost a slot to the fault. Asked "Draft
+  the Roaring stopgap as a one-ticket cut and send that draft to Codex for
+  the cut review, to land before Cut 41's timing?", the maintainer answered
+  "agreed". Cut 42 owns it. The decision orders the cut; the cut itself is
+  accepted separately after its review.
 
 
 A, B and the scope answers were accepted with this plan on 2026-10-28. The

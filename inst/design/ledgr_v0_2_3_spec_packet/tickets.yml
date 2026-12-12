@@ -7628,6 +7628,154 @@ cuts:
       estimates.
     workstreams: [69]
     cut_review: "Round 1: CHANGES_REQUIRED in [cut_review_41.md](cut_review_41.md) (independent clean-context Codex CLI, gpt-6.1-sol/high, Type 1, draft d6ee6b72). It read every one of the 36 items against its readers and callers: 22 hold, ten hold with a stated condition, two are wrong and two are not plain as described; two of the 36 (A-12 and C-01) change interfaces that suite tests call. F1 (high): C-03 is wrong; names read after a dispatched numeric conversion are not proved unique, and a reproduced helper input changes its result; dropped. F2 (medium): A-15 is wrong for a provider built with duplicate fixed members; dropped, and A-16 is conditioned on a distinct member list. F3 (high): A-12 and C-01 change interfaces that existing tests call; both return to the maintainer before implementation. F4 (medium): A-02's scalar test is stated exactly, with its direction and missing and non-finite cases. F5 (medium): A-13, A-20 and A-21 are conditioned on unchanged provider operations for every caller, complete invalidation of the cursor's remembered boundary and a baseline/candidate comparison on rewinding reads. F6 (high): C-18 and C-21 are conditioned on unchanged refusal order and on plain operands only. F7 (medium): the debug checks are reset (A-02, A-13, A-16, A-20, C-18; C-07's witness captured under the kernel's own debug argument). F8 (medium): the keep rule's noise statistic, ties and the seven-pair count are defined, the frozen script must itself enforce the foreign-R rule, and its decision logic is probed on synthetic records before the first slot. F9 (low): decision (10) becomes one item table with changed symbols, the argument for each item and comparisons outside the six workloads. All nine applied with the review's text. Found clean: the scheduled-skip items against contract-execution-fold-core, the lookup fields' readers, routing through the one fold, and identity (no edited function is a bound helper; census 323 reachable, 162 bound, replacement proof PASS). It did not find the reading's note that inspection code calls provider$facts directly. It reviewed no implementation. Round 2: PASS_AFTER_PATCHES in [cut_review_41_round2.md](cut_review_41_round2.md) (independent clean-context Codex CLI, gpt-6.1-sol/high, focused Type 1, draft 90928bf3). It compared all thirteen prescribed passages of round 1 with the draft and found no wording deviation, the retained scope 32 distinct items (36 less the dropped A-15 and C-03 and the returned A-12 and C-01), and decisions (5) to (8) implementable in one frozen script with a failure witness for each rule. Two wording patches, both applied with its text: the opening of decision (3) and the sequencing phrase still counted four debug checks, and two blanket out-of-scope clauses also excluded retained items (A-06, A-07, C-15, C-18). No Type 2 concern in either round."
+  - id: 42
+    name: "Stopgap for the DuckDB Roaring storage fault"
+    cut: "2026-12-12"
+    status: "proposed"
+    opening: >-
+      Drafted by Claude at 3cfb6125 (branch claude/cut41-reading-removals,
+      product 81dee06b) on 2026-12-12. Five Cut 41 gate windows in a row
+      each lost one slot of the unscheduled full-history run to DuckDB's
+      "Corrupted Roaring segment: invalid run bounds or ordering". Asked
+      "Draft the Roaring stopgap as a one-ticket cut and send that draft
+      to Codex for the cut review, to land before Cut 41's timing?", the
+      maintainer answered "agreed". Claude implements; Codex reviews the
+      cut, the implementation and the evidence. Not accepted: no product
+      edit starts before the maintainer accepts this cut.
+    authority: >-
+      The maintainer's decision above, recorded as macro plan revision 28
+      under macro_plan.md#ws17-stored-diagnostic-trace-redesign-maintainer-2026-12-12,
+      "Related defect". The redesign itself stays with WS17 and its RFC.
+      contract-persistence-connections: ledgr-owned drivers already bring
+      session-local storage settings; checkpoint and cross-connection
+      read-back rules are unchanged. contract-persistence-current-format:
+      the store schema, fingerprint and codec rule are unchanged; the
+      setting changes how DuckDB compresses null markers on disk and no
+      logical content. No contract text changes (decision (4)). AGENTS.md:
+      interactive tools stay read-only; no compatibility argument; the
+      smallest change that satisfies the ticket.
+    measured_inputs: >-
+      Windows R 4.6.1, duckdb R package 2.0.1, product 81dee06b and the
+      builds named. (a) In ledgr: the unscheduled full-history Sharadar
+      run, which writes 3,619,427 rows to run_diagnostic_implicit, stopped
+      with the error in 7 of 585 runs of an overnight repeat loop (E: with
+      24 DuckDB threads 3 of 157, E: with one thread 2 of 157, D: 1 of
+      146, the build before Cut 39 1 of 125) and in 5 of 84 runs inside
+      timing windows. Every stop was at the read-back of that table
+      inside the run's transaction (ledgr_diagnostic_require_coverage);
+      the seven kept stores of the loop read back without error and hold
+      nothing of the failed run. (b) Outside ledgr, the recorded appends
+      of one run replayed through DBI: when the transaction is committed
+      without the read-back, the file fails on every later read of the
+      affected columns, also from a new connection (3 of 441). (c)
+      Made-up data, one table of the same layout, DuckDB's early writes
+      off: filled rows scattered singly 0 of 300; in regular blocks of 11,
+      26 of 400; in irregular blocks of 8 to 14, 46 of 400; the same with
+      SET disabled_compression_methods = 'roaring', 0 of 200. With the
+      recorded rows and that setting: 0 of 143 and 0 of 160, against 24
+      of 142 and 1 of 160 without it. (d) duckdb 2.0.0 with the recorded
+      rows: 0 of 351, against 8 of 353 on 2.0.1 in the same test. (e) A
+      kept store of that run holds Roaring segments in
+      run_diagnostic_implicit (145), ledger_events (10), run_diagnostics
+      (5) and one corporate-action table (1); snapshot_bars has none. (f)
+      Cost of the setting on that table loaded alone: 306.8 against 304.3
+      MiB, write 5.9 against 5.8 s, read equal. (g) The setting
+      (cut42_setting_probe.R, scratch): scope GLOBAL; set by SET on one
+      connection it holds for every connection of that database instance;
+      it is not stored in the file, so a new instance starts without it;
+      0.95 ms per statement; a checkpoint under it writes null markers
+      Uncompressed where the default writes Roaring. (h) Every file
+      database ledgr opens passes through ledgr_store_open()
+      (R/store-gate.R:241), the only caller of
+      ledgr_open_duckdb_with_retry() (R/public-api.R:10), which also
+      returns a joined caller instance (R/public-api.R:64). The two other
+      drivers are in-memory readers (R/csv-utils.R:72,
+      R/db-schema-validate.R:32), and the one ATTACH is READ_ONLY
+      (R/snapshot-source.R:48). The records behind (a) to (f) are scratch
+      logs and private stores; the ticket commits the made-up-data script
+      and the aggregate counts.
+    decisions: >-
+      (1) The change. ledgr_store_open() executes SET
+      disabled_compression_methods = 'roaring' on the connection it has
+      just opened, before it creates or checks the store, in both modes
+      and also when the connection joined a caller's instance. If DuckDB
+      refuses the statement the open fails with DuckDB's error and the
+      connection is closed by the existing exit handler. No argument,
+      option or environment switch. (2) A joined instance. The setting is
+      instance-wide, so a caller's own connection to the same file also
+      writes without Roaring for the rest of that instance's life. ledgr
+      does not set it back at close, because another ledgr connection may
+      still be writing. The NEWS line says so. (3) Limits, stated and not
+      fixed here: segments already written stay as they are; a write-ahead
+      log replayed when the file is opened is checkpointed before the
+      setting applies; a DuckDB session the user opens alone on the file
+      is not covered. (4) No contract text. The setting is temporary and
+      changes no logical content, identity or format. A comment at the
+      statement names the DuckDB defect and the removal condition: the
+      DESCRIPTION floor for duckdb at a release that fixes it. If the cut
+      review holds that contract-persistence-connections needs a sentence,
+      it proposes the sentence and the question returns to the maintainer.
+      (5) Witness in the suite: the two existing cases of
+      tests/testthat/test-persistence-connections.R that open an owned
+      store connection and join a caller's instance each gain one
+      expectation that the connection reports the setting. No new file
+      and no run of the fault in the suite: it is intermittent and takes
+      minutes. (6) Evidence that the fault is gone: the unscheduled
+      full-history run in fresh processes, alternating the baseline build
+      (fb4b2113) and the same build with this cut's product commit, 100
+      runs each, under the timing driver's power plan, affinity and
+      environment. The build with the setting must show no failure. The
+      build without it must fail at least three times for the result to
+      count; otherwise the result is uninformative and returns to the
+      maintainer. Beside it: a store written by each build, with Roaring
+      segments counted per table through pragma_storage_info (none with
+      the setting; some without). (7) Exact outputs: the six cells of
+      Cut 41 by Cut 34's comparison method, between 81dee06b and the
+      candidate: every stored and public column outside the named
+      wall-clock columns is equal; configuration and run identities, the
+      store fingerprint and ledgr_feature_engine_version() are equal. (8)
+      No timing gate. This is not a performance cut, and a paired window
+      against a build without the setting would lose slots to the fault.
+      Reported and not gated: store size per cell on both builds, and the
+      medians of Cut 41's new A/A window beside those of its earlier A/A.
+      (9) Cut 41's timing. Its gate then compares fb4b2113 plus this
+      cut's product commit (a cherry-picked build commit that is not
+      merged) against the branch product (81dee06b plus the same commit),
+      after a new A/A on the former. Cells, pairs, checker, keep rule and
+      host rule are unchanged. The earlier A/A on fb4b2113 and the five
+      set-aside gate windows stay recorded and unused. Cut 41's windows
+      start after this cut's close is accepted, so that a correction to
+      this cut cannot change a measured build. This amends Cut 41's
+      baseline and takes effect when the maintainer accepts this cut.
+      (10) Removal and upstream. The macro plan's WS17 entry carries the
+      removal condition of decision (4). The report to DuckDB is the
+      maintainer's separate step and no part of this cut.
+    sequencing: >-
+      One workstream (70), one ticket (LDG-3338), on the Cut 41 branch
+      after its candidate; the product change touches no file that Cut 41
+      touches. Order inside the ticket: the product line, the two
+      expectations and the NEWS line; the suite in both debug modes; exact
+      outputs; the storage count; the alternating repeat test; package
+      check and lint. One independent Type 1 close review follows.
+      Workstream 69's timing waits for this cut's close under decision
+      (9).
+    identity_and_release_impact: >-
+      None on identity: snapshot content identity, run configuration
+      identity, store schema and fingerprint, the codec rule, the
+      feature-engine version and every stored value are unchanged. The
+      bytes of newly written stores differ, because null markers are no
+      longer Roaring-compressed; measured at under 1% on the most
+      affected table. Stores written earlier stay readable. One NEWS
+      line. No API, dependency, DESCRIPTION or contract text change.
+    out_of_scope: >-
+      The stored-trace redesign (WS17) and anything in the
+      diagnostic-records amendment; a duckdb version pin, ceiling or floor
+      change; a user-visible option to keep or restore Roaring; rewriting
+      or repairing existing stores; any change to the read-back before
+      commit, to publication or to the diagnostic codec; a retry rule in
+      the timing harness; DuckDB thread or memory settings; the upstream
+      report; the peer suite.
+    workstreams: [70]
 review_gate:
   status: "retired"
   authority: "inst/design/rfc/rfc_governance_lifecycle_v0_2_2_synthesis.md Section 5, accepted 2026-10-14"
@@ -8256,6 +8404,13 @@ workstreams:
     depends_on_workstream: 68
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "after LDG-3337's final verification, before the cut closes", reason: "Check that each kept item leaves every value identical and nothing wider, against the list's own claim for it: that a deleted value has no reader on any path (run, sweep, walk-forward, pulse inspection, fixtures); that a skipped computation is skipped only where its result is unread, and that a scheduled skip still does what contract-execution-fold-core keeps on it; that a rewrite returns the same value, type, names and attributes on every input its callers can pass, including empty, NA and non-finite operands; that the scalar cash test equals all.equal() wherever the two refusals can be reached and that their class, message and order are unchanged; that the provider's public facts entry and its four operations are unchanged; that the debug checks required by decision (3) compare what they claim, run where decision (3) says and can fail; that every dropped item is named with a reason and no other change entered under R/; that no bound helper of the feature engine changed and identity is untouched; that no test was changed to make room for an item; and that the paired record supports the keep decision under decisions (6) to (8). Walk the seven shapes on the touched lines and inspect all six cells and the peak working set."}
+  - id: 70
+    name: "DuckDB Roaring stopgap (macro WS17, related defect)"
+    cut: 42
+    status: "open"
+    depends_on_workstream: null
+    requires_review_acceptance: true
+    review: {mode: "Type 1", point: "after LDG-3338's final verification, before the cut closes", reason: "Check that every file database ledgr opens carries the setting before ledgr writes to it, on owned and joined instances and on every public path that opens a store, and name a path that writes without it, if there is one; that nothing else changed under R/ and that the product change is the one statement of decision (1) with its failure behavior; that the two added expectations can fail and test what they claim; that the alternating repeat test ran the two builds it names under the host settings it names, that the control failed often enough for a clean candidate arm to mean something, and that the storage count separates the builds; that stored values, identities and the fingerprint are equal on the six cells; that the limits of decision (3) are stated truthfully in the code comment and NEWS; and that nothing claims the DuckDB defect is fixed or that the setting protects files it does not. Say independently whether the setting is the right input: whether the fault is in the Roaring path as the measured inputs claim."}
 tickets:
   - id: "LDG-3126"
     title: "Activate the v0.2.3 ticket authority"
@@ -15466,3 +15621,52 @@ tickets:
         input, and return the macro plan's next choice to the maintainer. On
         a revert: record the outcome, restore the baseline product, and add
         no NEWS line or WS3 handoff.
+  - id: "LDG-3338"
+    title: "Disable DuckDB's Roaring compression on every store connection ledgr opens"
+    workstream: 70
+    status: "open"
+    priority: "P1"
+    effort: "S"
+    dependencies: []
+    scope: >-
+      Cut 42's change, as its decisions (1) to (5) state. (a)
+      R/store-gate.R: ledgr_store_open() sets the DuckDB option on the
+      opened connection, with the comment of decision (4). (b)
+      tests/testthat/test-persistence-connections.R: one expectation in
+      each of the two existing cases of decision (5). (c) NEWS.md: one
+      line naming the DuckDB defect, the setting, its effect on a joined
+      instance and its limits. (d)
+      dev/bench/v0_2_3_cut42_roaring_stopgap/: the made-up-data
+      reproduction script, the repeat-test and storage-count scripts, and
+      an evidence README with aggregate counts only. No other change
+      under R/, src/ or tests/, and no private data in the repository.
+    acceptance:
+      - >-
+        Every file database ledgr opens has the setting before ledgr
+        writes to it: ledgr_store_open() is the only place that opens one,
+        sets it in both modes and on a joined instance, and fails the open
+        when DuckDB refuses the statement. The two expectations of
+        decision (5) pass and each fails with the statement removed in a
+        scratch copy that is not kept.
+      - >-
+        The fault does not occur with the setting. Decision (6)'s
+        alternating repeat test: no failure in 100 runs of the build with
+        the setting and at least three failures in 100 runs of the build
+        without it; fewer than three is recorded as uninformative and
+        returned. A store written by the candidate holds no Roaring
+        segment in any table; a store written by the baseline holds some.
+      - >-
+        Stored outputs are exact on Cut 41's six cells between 81dee06b
+        and the candidate under decision (7), and configuration and run
+        identities, the store fingerprint and
+        ledgr_feature_engine_version() are equal. Store size per cell is
+        recorded for both builds.
+      - >-
+        On the candidate: the whole suite with debug on and with debug
+        off, package check and blocking formatting lint. One NEWS line.
+        The code comment and the NEWS line state the limits of decision
+        (3) and the removal condition, and claim nothing more.
+      - >-
+        After the maintainer accepts this cut's close: Cut 41's record
+        names its new baseline under decision (9), and a new A/A window
+        on it is recorded before Cut 41's gate window starts.
