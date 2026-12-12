@@ -118,7 +118,11 @@ windows), arm "candidate" is B (`0b2525b1`). Plan, controller and rule were
 committed at `df67f78b` before the first slot; a two-slot smoke run of the
 controller preceded it and is not part of the record. No timing is read.
 
-**Outcome: UNINFORMATIVE.** Run once, 2026-12-12 16:19 to 18:31 UTC, harness
+**Outcome of the two runs together: PASS under the rule of the second
+disposition** (below): the base arm failed 5 of 200 runs with the Roaring
+error, the candidate arm 0 of 200.
+
+**First run: UNINFORMATIVE.** Run 2026-12-12 16:19 to 18:31 UTC, harness
 checkout `bfe34d08`, alone on the host apart from one idle foreign R session.
 All 200 slots were attempted and every row matches the plan.
 
@@ -134,9 +138,9 @@ rows. Aggregates: [exposure_aggregates.csv](exposure_aggregates.csv).
 The frozen rule needs at least three matching failures in the base arm to
 call the check informative. It got two, so the check is recorded as
 uninformative and returned to the maintainer without extension, exclusion or
-a rerun. Acceptance item 2's exposure clause is therefore not met as
-written. The candidate arm's zero is not evidence of anything by this rule,
-and this record does not claim it is.
+a rerun. Acceptance item 2's exposure clause, which names one run, is
+therefore not met as written; it is met only under the maintainer's second
+disposition.
 
 The base arm's 2 of 100 is lower than the same cell's rate inside Cut 41's
 timing windows (5 of 84). Nothing here explains the difference.
@@ -154,7 +158,29 @@ candidate runs; otherwise uninformative, returned without a further run. No
 slot of either run is excluded. The second run was ordered after the first
 run's result was known, and any pass is to be read with that.
 
-Result: not yet run at this commit.
+Second run: 2026-12-12 19:45 to 21:58 UTC, rule committed at `ab4f7cb3`
+before its first slot, same harness checkout, same idle foreign R session.
+All 200 slots were attempted and every row matches the plan.
+
+| Arm | Commit | Attempted | Completed | Roaring error | Other error |
+| --- | --- | ---: | ---: | ---: | ---: |
+| base, second run | `5811b926` | 100 | 97 | 3 (slots 8, 33, 153) | 0 |
+| candidate, second run | `0b2525b1` | 100 | 100 | 0 | 0 |
+| base, both runs | `5811b926` | 200 | 195 | 5 | 0 |
+| candidate, both runs | `0b2525b1` | 200 | 200 | 0 | 0 |
+
+`exposure_check_combined.R` prints PASS. The second run alone would also
+pass the original rule. One library path, power plan and affinity per arm
+across both runs. Aggregates:
+[exposure_run2_aggregates.csv](exposure_run2_aggregates.csv),
+[exposure_combined_aggregates.csv](exposure_combined_aggregates.csv).
+
+What this supports: zero observed candidate failures in 200 runs of this
+cell under this exposure check, beside five in the control. If the setting
+did nothing and the candidate failed at the control's observed rate (2.5%),
+200 clean runs would occur about 0.6% of the time. It does not establish a
+failure rate for the setting, and it excludes neither faults in other
+compression methods or tables nor faults under other load.
 
 ## Verification
 
@@ -237,4 +263,5 @@ fixed here and no report has been filed by this cut.
   <label>`.
 - `exposure.ps1` with a clean harness checkout, the plan, the two installed
   libraries, the private input registry and a new private records folder;
-  then `exposure_check.R <plan> <records>`.
+  then `exposure_check.R <plan> <records>`. Two runs together:
+  `exposure_check_combined.R <plan> <records 1> <records 2>`.

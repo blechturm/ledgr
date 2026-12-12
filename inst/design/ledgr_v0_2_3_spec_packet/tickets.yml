@@ -15807,3 +15807,66 @@ tickets:
         the amended revert target under decision (9). LDG-3337 owns
         executing and checking the new A/A and gate after Cut 42 close
         acceptance; neither is an acceptance prerequisite of LDG-3338.
+    evidence:
+      - >-
+        [The change](../../../dev/bench/v0_2_3_cut42_roaring_stopgap/README.md#the-change)
+        and [the two expectations](../../../dev/bench/v0_2_3_cut42_roaring_stopgap/README.md#the-two-expectations)
+        (item 1): ledgr_store_open() is the only place under R/ that
+        opens a file database and executes decision (1)'s statement
+        after its cleanup handler is registered and before the store is
+        created or checked. test-persistence-connections.R passes on the
+        candidate (6 tests, 29 expectations). In a scratch copy that is
+        not kept, removing the statement fails the owned and the joined
+        case, one expectation each, and replacing it with the literal
+        SET fails the joined case.
+      - >-
+        [Exposure check](../../../dev/bench/v0_2_3_cut42_roaring_stopgap/README.md#exposure-check)
+        (item 2). The one run item 2 names was uninformative: the
+        control arm failed 2 of 100 runs with the Roaring error, the
+        candidate arm 0 of 100; it was returned. The maintainer ordered
+        one more run (cut 42's second disposition). Under that
+        disposition's rule, committed at ab4f7cb3 before the second run
+        started, the two runs together pass: control 5 of 200 (2 and
+        3), candidate 0 of 200, no other error, no slot excluded. The
+        second run was ordered after the first run's result was known.
+        [Compression inventory](../../../dev/bench/v0_2_3_cut42_roaring_stopgap/README.md#store-size-and-compression-inventory)
+        on made-up data in initially empty stores created through each
+        build's opener: 150 Roaring segments without the setting, all
+        in the made-up table, and none with it (34 tables and 995
+        segments each). On the copied Sharadar stores the three
+        inherited segments are reported separately and the run-written
+        tables hold none with the setting.
+      - >-
+        [Exact outputs and identity](../../../dev/bench/v0_2_3_cut42_roaring_stopgap/README.md#exact-outputs-and-identity)
+        (item 3): on the six cells between 81dee06b and 5b3e6b79, the
+        four run cells compare 191 of 195 columns exactly, the
+        short-window sweep 32 of 34 and the dense sweep 33 of 34, the
+        rest being the named wall clocks. One baseline run of the sixth
+        cell died with the Roaring error and the comparison was resumed
+        there. ledgr_feature_engine_version() is ecf366fe and the store
+        fingerprint is equal on both builds. Complete store size per
+        cell is recorded for both builds: equal to 0.1 MiB on five
+        cells, 2.5 MiB (0.3%) larger with the setting on the
+        unscheduled full-history run.
+      - >-
+        [Verification](../../../dev/bench/v0_2_3_cut42_roaring_stopgap/README.md#verification)
+        (item 4): whole suite on 5b3e6b79 and again on 131f0c71, debug
+        on and debug off, 631 tests and 8,224 expectations each, none
+        failed or skipped. Package build and check exit 0 on 949ff816
+        and on 3b014c92; the tests step passes 8,224 expectations and
+        the two warnings are the absence of built vignettes. Blocking
+        lint: one finding on 949ff816, in Cut 41's scalar cash
+        comparison (R/fold-loop.R:23), corrected by formatting in
+        131f0c71 under LDG-3337; zero findings in 229 files on
+        0257f299. One NEWS entry; the contract sentence is present; the
+        code comment and the NEWS entry state the limits and the
+        removal condition.
+      - >-
+        [The Cut 41 handoff](../../../dev/bench/v0_2_3_cut42_roaring_stopgap/README.md#the-cut-41-handoff-decision-9)
+        (item 5): B is 0b2525b1. C is 131f0c71, one formatting commit
+        beyond the 5b3e6b79 that decision (9) names; accepting that is
+        the maintainer's step at close. Successor protocol
+        cut41-reading-removals-2 is byte-identical to protocol 1 outside
+        its prose, both checker routes and commands are recorded and
+        check-pairs.R --probe passes, protocol 1's records are
+        preserved, and the revert target is B.
