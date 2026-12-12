@@ -1651,6 +1651,11 @@ Accepted change pending:
   startup notices on affected versions without suppressing package messages,
   warnings, errors, or rendered example output. Older DuckDB versions retain their
   native driver behavior.
+- On every connection opened by `ledgr_store_open()`, before store creation or
+  validation, ledgr adds Roaring to the database instance's disabled
+  compression methods, preserving other exclusions; this also affects joined
+  caller connections, is not restored at close, and failure to apply it fails
+  the open.
 - Runner-owned DuckDB write connections must issue `CHECKPOINT` before
   disconnect/shutdown when a later fresh connection is expected to read the
   same database file.

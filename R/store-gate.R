@@ -251,6 +251,19 @@ ledgr_store_open <- function(path, mode = c("open", "create"),
   opened <- ledgr_open_duckdb_with_retry(path, attempts, sleep_s)
   ok <- FALSE
   on.exit(if (!ok) ledgr_close_duckdb(opened$con, opened$drv), add = TRUE)
+  # Stopgap for a DuckDB 2.0.1 fault: it can write a Roaring-compressed
+  # null-marker segment that it then rejects as corrupt. Add Roaring to the
+  # instance's disabled compression methods, keeping any a caller disabled.
+  # This covers segments compressed after this point through this instance.
+  # It does not rewrite existing segments, and it does not cover recovery of
+  # a write-ahead log at open, an instance the caller opened without ledgr
+  # (a raw connection passed to snapshot creation or sealing), or a later
+  # change of the setting by the caller. Remove when DESCRIPTION's duckdb
+  # floor reaches a release that fixes the fault.
+  DBI::dbExecute(opened$con, paste0(
+    "SET disabled_compression_methods = concat_ws(',', ",
+    "nullif(current_setting('disabled_compression_methods'), ''), 'roaring')"
+  ))
   if (identical(mode, "create")) {
     opened$created_current <- isTRUE(
       ledgr_store_create_current(opened$con, path)

@@ -77,6 +77,19 @@ Run, sweep and walk-forward results are unchanged except as listed below.
 
 ## Other changes
 
+- Workaround for a DuckDB 2.0.1 storage fault. DuckDB 2.0.1 can write a
+  Roaring-compressed null-marker segment that it then rejects with
+  `Corrupted Roaring segment: invalid run bounds or ordering`; a run that
+  stores a large, mostly empty decision trace could stop with it. Every store
+  connection ledgr opens now adds Roaring to DuckDB's disabled compression
+  methods, keeping any you disabled yourself. When ledgr joins a DuckDB
+  instance you opened, the setting applies to your connections too and stays
+  until you change it or the instance ends. It does not rewrite segments
+  already on disk, and it does not cover recovery of a write-ahead log when a
+  file is opened or a database you write to without opening it through ledgr.
+  Stored values and identities are unchanged; newly written stores can be
+  slightly larger. The workaround goes when ledgr requires a DuckDB release
+  that fixes the fault.
 - The test suite is rebuilt from the contracts as plain testthat, with one file per topic and coverage reported for review.
 - An indicator's `series_fn`, and a TTR-backed indicator, may now return `NA`
   after warmup where the indicator is undefined, as the scalar `fn` already

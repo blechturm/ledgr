@@ -2,6 +2,12 @@
 # contracts.md#contract-persistence-durability (fresh metadata visibility)
 # Independent reference: one share at 10, cash 100, zero fees.
 
+# The compression methods DuckDB reports as disabled, as sorted lower-case tokens.
+disabled_compression <- function(con) {
+  value <- DBI::dbGetQuery(con, "SELECT current_setting('disabled_compression_methods') AS v")$v
+  sort(tolower(trimws(strsplit(value, ",", fixed = TRUE)[[1L]])))
+}
+
 test_that("owned drivers keep secret storage inside the current R session when supported", {
   opened <- ledgr:::ledgr_store_open(tempfile(fileext = ".duckdb"), mode = "create")
   on.exit(DBI::dbDisconnect(opened$con, shutdown = TRUE), add = TRUE)
@@ -13,6 +19,7 @@ test_that("owned drivers keep secret storage inside the current R session when s
     session <- gsub("/+", "/", chartr("\\", "/", tempdir()))
     expect_true(startsWith(directory, paste0(session, "/")))
   }
+  expect_identical(disabled_compression(opened$con), "roaring")
 })
 
 test_that("composite sweep promotion precompute walk-forward and development reads release their store connections", {
@@ -106,6 +113,7 @@ test_that("ledgr joins a caller's DuckDB instance and leaves its connection usab
   drv <- duckdb::duckdb(config = list(extension_directory = tempfile(), secret_directory = tempfile()))
   con <- DBI::dbConnect(drv, snapshot$db_path)
   on.exit(DBI::dbDisconnect(con, shutdown = TRUE), add = TRUE)
+  DBI::dbExecute(con, "SET disabled_compression_methods = 'rle'")
   exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$flat(),
     opening = ledgr::ledgr_opening(cash = 100), cost_model = ledgr::ledgr_cost_zero())
   bt <- ledgr::ledgr_run(exp, run_id = "joined")
@@ -115,6 +123,7 @@ test_that("ledgr joins a caller's DuckDB instance and leaves its connection usab
   ledgr::ledgr_snapshot_close(snapshot)
   expect_true(DBI::dbIsValid(con))
   expect_identical(DBI::dbGetQuery(con, "SELECT run_id FROM runs")$run_id, "joined")
+  expect_identical(disabled_compression(con), c("rle", "roaring"))
 })
 
 test_that("closing a borrower releases no resource owned by a held store", {
