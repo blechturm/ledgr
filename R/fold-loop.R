@@ -20,7 +20,11 @@ ledgr_cash_reconciles <- function(target, current, t = ledgr_availability_cash_t
   a <- as.numeric(target)
   b <- as.numeric(current)
   if (length(a) != 1L || length(b) != 1L) return(isTRUE(all.equal(a, b, tolerance = t)))
-  equal <- if (is.na(a) || is.na(b)) is.na(a) && is.na(b) else if (a == b) TRUE else {
+  equal <- if (is.na(a) || is.na(b)) {
+    is.na(a) && is.na(b)
+  } else if (a == b) {
+    TRUE
+  } else {
     scale <- abs(a)
     if (!is.finite(scale) || scale <= t) scale <- 1
     d <- abs(a - b) / scale
