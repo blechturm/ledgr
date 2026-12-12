@@ -17,7 +17,9 @@ SET disabled_compression_methods = concat_ws(',',
   nullif(current_setting('disabled_compression_methods'), ''), 'roaring')
 ```
 
-Nothing else changed under `R/`. `inst/design/contracts.md` gains the
+At `5b3e6b79`, `R/store-gate.R` is the only changed file under `R/`; the
+final tree also includes `131f0c71`'s formatting-only correction to
+`R/fold-loop.R`, disclosed below. `inst/design/contracts.md` gains the
 accepted sentence in `contract-persistence-connections`,
 `tests/testthat/test-persistence-connections.R` two expectations and one
 small reader of the setting, and `NEWS.md` one entry.
@@ -123,8 +125,10 @@ disposition** (below): the base arm failed 5 of 200 runs with the Roaring
 error, the candidate arm 0 of 200.
 
 **First run: UNINFORMATIVE.** Run 2026-12-12 16:19 to 18:31 UTC, harness
-checkout `bfe34d08`, alone on the host apart from one idle foreign R session.
-All 200 slots were attempted and every row matches the plan.
+checkout `bfe34d08`. Every slot's raw row annotates three foreign R process
+identities (two `ark.exe`, one `Rterm.exe`). Their CPU use is not recorded,
+so these annotations do not establish idleness. All 200 slots were attempted
+and every row matches the plan.
 
 | Arm | Commit | Attempted | Completed | Roaring error | Other error |
 | --- | --- | ---: | ---: | ---: | ---: |
@@ -159,8 +163,10 @@ slot of either run is excluded. The second run was ordered after the first
 run's result was known, and any pass is to be read with that.
 
 Second run: 2026-12-12 19:45 to 21:58 UTC, rule committed at `ab4f7cb3`
-before its first slot, same harness checkout, same idle foreign R session.
-All 200 slots were attempted and every row matches the plan.
+before its first slot, same harness checkout. Raw rows annotate the same
+three foreign R process identities in slots 1-196 and none in slots 197-200;
+their CPU use is not recorded. All 200 slots were attempted and every row
+matches the plan.
 
 | Arm | Commit | Attempted | Completed | Roaring error | Other error |
 | --- | --- | ---: | ---: | ---: | ---: |
