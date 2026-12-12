@@ -16,8 +16,10 @@ registered maintainer host: High performance plan, affinity 0xFFFF, debug
 off, the same R, DuckDB and dependency library in both arms. The baseline is
 B, `0b2525b1`: `fb4b2113` (product code `5811b926`, feature engine
 `ecf366fe`) plus the stopgap's product commit. The candidate is C,
-`5b3e6b79`: the LDG-3337 candidate `81dee06b` plus the same change. B to C
-changes exactly the product files LDG-3337 changed. Run the same-build A/A
+`131f0c71`: the LDG-3337 candidate `81dee06b` plus the same change and one
+formatting correction to a line of that candidate (braces in
+`ledgr_cash_reconciles()`, for the blocking lint). B to C changes only
+product files LDG-3337 changed. Run the same-build A/A
 on B after the maintainer has accepted Cut 42's close, then compare B with C
 once. Each window is twelve alternating fresh-process pairs per cell, 144
 slots. No slot is dropped or retried, and the permissions recorded for
