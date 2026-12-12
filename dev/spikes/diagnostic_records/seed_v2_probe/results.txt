@@ -1,0 +1,22 @@
+Output of probe.R on 2026-12-12, build fb4b2113 (library of the Cut 41 timing
+baseline), R 4.6.1, DuckDB 2.0.1, strategy cut36_momentum with n = 10.
+One run per line group; the host ran other jobs at the time. The readers ran
+in this order in one session: whole-history explain first (it pays the
+first-read validation), then the one-time explain, then the full table.
+
+SEED_PROBE dense unscheduled: run 2.6 s; compact rows 75591 = fills 4603 + zero holds 70162 (92.8%) + open-position holds 826; full rows 6212 (decisions 9, reconciliation 756)
+SEED_PROBE dense unscheduled reads: explain one instrument at one time 0.27 s (1 rows); explain one instrument, whole history 0.69 s (756 rows); full diagnostics 0.12 s (86406 rows, 14 MiB in R)
+SEED_PROBE dense unscheduled: store 10.8 MiB before, 20.5 MiB after
+
+SEED_PROBE sharadar scheduled: run 19.4 s; compact rows 172574 = fills 4458 + zero holds 168034 (97.4%) + open-position holds 82; full rows 18655 (decisions 6956, reconciliation 7213)
+SEED_PROBE sharadar scheduled reads: explain one instrument at one time 0.92 s (1 rows); explain one instrument, whole history 1.98 s (298 rows); full diagnostics 0.21 s (195687 rows, 33 MiB in R)
+SEED_PROBE sharadar scheduled: store 597.8 MiB before, 620.5 MiB after
+
+SEED_PROBE sharadar unscheduled: run 48.1 s; compact rows 3619427 = fills 74638 + zero holds 3542315 (97.9%) + open-position holds 2474; full rows 83636 (decisions 910, reconciliation 7213)
+SEED_PROBE sharadar unscheduled reads: explain one instrument at one time 3.91 s (1 rows); explain one instrument, whole history 9.95 s (6229 rows); full diagnostics 2.41 s (3777701 rows, 593 MiB in R)
+SEED_PROBE sharadar unscheduled: store 597.8 MiB before, 905.0 MiB after
+
+"compact rows" are rows of run_diagnostic_implicit, "full rows" rows of
+run_diagnostics. A zero hold is a compact row without a fill whose target
+and position are both 0. "sharadar scheduled" decides at month starts;
+"unscheduled" decides at all 7,213 pulses.
