@@ -7686,7 +7686,12 @@ cuts:
       optimistic writes disabled in both conditions: control 46/400 and
       Roaring disabled 0/200. (d) duckdb 2.0.0 with the recorded rows: 0
       of 351, against 8 of 353 on 2.0.1 in the same test; this does not
-      prove 2.0.0 immune. (e) A kept store of that run holds Roaring
+      prove 2.0.0 immune. Added after round 2 of the cut review and not
+      reviewed: the made-up-data script on both versions side by side,
+      three processes each, 150 tries each: 2.0.0 0 of 450, 2.0.1 55 of
+      450. The rate rises with machine load (the same script failed 1 of
+      300 with two processes running), so a control must share its arm's
+      load. (e) A kept store of that run holds Roaring
       segments in run_diagnostic_implicit (145), ledger_events (10),
       run_diagnostics (5) and one corporate-action table; snapshot_bars
       has none. (f) duck_size.R probes a fresh database populated with
@@ -7734,11 +7739,12 @@ cuts:
       Held and borrowed connections inherit the setting from their
       originating ledgr open; they do not reapply it on every borrow. No
       universal protection of an existing file is claimed. (4) Add one
-      sentence to contract-persistence-connections: "Before store creation
-      or validation on every connection it opens, ledgr adds Roaring to
-      the database instance's disabled compression methods, preserving
-      other exclusions; this also affects joined caller connections, is
-      not restored at close, and failure to apply it fails the open." The
+      sentence to contract-persistence-connections: "On every connection
+      opened by ledgr_store_open(), before store creation or validation,
+      ledgr adds Roaring to the database instance's disabled compression
+      methods, preserving other exclusions; this also affects joined
+      caller connections, is not restored at close, and failure to apply
+      it fails the open." The
       statement's comment names the DuckDB fault, decision (3)'s limits
       and removal when the DESCRIPTION duckdb floor reaches a release
       fixing the fault. No identity or stored-format rule changes. (5)
@@ -7768,7 +7774,7 @@ cuts:
       supported by the separate compression inventory and the matched
       synthetic evidence; it does not establish a universal failure rate
       or exclude faults in other compression methods or tables. Beside
-      it, the compression inventory: count compression per table after
+      it, the compression inventory. Count compression per table after
       checkpoint and fresh reopen in initially empty stores created
       through each installed build's ledgr opener and populated with the
       made-up-data reproduction. Require zero Roaring segments across the
@@ -7798,7 +7804,14 @@ cuts:
       host rules; its prose names B, C and this amendment. Preserve
       protocol 1 and all earlier records. Change only the cut-specific
       checker's protocol locator for the successor; its decision logic and
-      the shared checker remain unchanged. After the maintainer accepts
+      the shared checker remain unchanged. The handoff records two checker
+      routes: the successor uses the updated checker; protocol-1 records
+      use dev/bench/v0_2_3_cut41_reading_removals/check-pairs.R from tree
+      5841f5b767e34e3ee14dc3b4ea25b30587b49d01, executed in that
+      historical tree with protocol 1. Record the reproduction commands
+      for both. The updated checker is not a checker for protocol-1
+      records. Protocol 1's frozen prose remains historical. After the
+      maintainer accepts
       Cut 42's close, LDG-3337 records a new A/A on B, then the comparison
       B against C. Its paired noise, seven-pair condition, memory return
       and host refusal rules are unchanged. The earlier A/A and all five
@@ -7842,7 +7855,7 @@ cuts:
       diagnostic codec; a retry rule in the timing harness; DuckDB thread
       or memory settings; the upstream report; the peer suite.
     workstreams: [70]
-    cut_review: "Round 1: CHANGES_REQUIRED at b959cae8 in [cut_review_42.md](cut_review_42.md) (independent clean-context Codex CLI, gpt-6.1-sol/high, Type 1, brief drafted by Claude). Five findings, each applied with the review's replacement text. F1 (high): the literal SET replaced the instance's list and so re-enabled any method a caller had disabled; the statement now appends, the joined case's effect is stated, the two expectations cover preservation, and the review proposes one sentence for contract-persistence-connections, which is the maintainer's to accept with this cut. F2 (high): zero Roaring segments in an existing input store is impossible (the registered input already holds three), and raw caller connections passed to snapshot creation or sealing never visit the opener; the limits and the compression inventory are restated. F3 (high): the Cut 41 handoff was cyclic and its frozen protocol needs a successor; decision (9) now names commits B and C, successor protocol cut41-reading-removals-2, the checker's locator and the amended revert target, and LDG-3337 owns the new A/A and gate. F4 (medium): three measured inputs said more than their records (the postmortems, a replay arm that changed two settings, the size probe). F5 (medium): 100 clean runs are an exposure check, not proof; the rule is frozen in advance and an uninformative control returns without a rerun. The review recomputed every count from the logs, found them to support a DuckDB Roaring-path fault independent of ledgr, vendor values and data-frame appends, read every caller of ledgr_store_open() and found no other file opener under R/, and found no version bump needed. It ran four focused scripts and no timing job, suite or package check."
+    cut_review: "Round 1: CHANGES_REQUIRED at b959cae8 in [cut_review_42.md](cut_review_42.md) (independent clean-context Codex CLI, gpt-6.1-sol/high, Type 1, brief drafted by Claude). Five findings, each applied with the review's replacement text. F1 (high): the literal SET replaced the instance's list and so re-enabled any method a caller had disabled; the statement now appends, the joined case's effect is stated, the two expectations cover preservation, and the review proposes one sentence for contract-persistence-connections, which is the maintainer's to accept with this cut. F2 (high): zero Roaring segments in an existing input store is impossible (the registered input already holds three), and raw caller connections passed to snapshot creation or sealing never visit the opener; the limits and the compression inventory are restated. F3 (high): the Cut 41 handoff was cyclic and its frozen protocol needs a successor; decision (9) now names commits B and C, successor protocol cut41-reading-removals-2, the checker's locator and the amended revert target, and LDG-3337 owns the new A/A and gate. F4 (medium): three measured inputs said more than their records (the postmortems, a replay arm that changed two settings, the size probe). F5 (medium): 100 clean runs are an exposure check, not proof; the rule is frozen in advance and an uninformative control returns without a rerun. The review recomputed every count from the logs, found them to support a DuckDB Roaring-path fault independent of ledgr, vendor values and data-frame appends, read every caller of ledgr_store_open() and found no other file opener under R/, and found no version bump needed. It ran four focused scripts and no timing job, suite or package check. Round 2: PASS_AFTER_PATCHES at 5841f5b7 in [cut_review_42_round2.md](cut_review_42_round2.md) (independent clean-context Codex, focused Type 1). Three patches, applied as written: P1 (medium) the proposed contract sentence said 'every connection it opens', which would include the in-memory schema-catalogue connection; it now names ledgr_store_open(), correcting round 1's own wording. P2 (low) two places had not carried round 1's F2 text verbatim (decision (6) and acceptance item 2); both now do. P3 (medium) changing the checker's protocol locator makes the current command refuse protocol-1 records; the handoff now records both checker routes and their commands. The review found every other remedy applied as written, executed decision (1)'s statement through DBI on DuckDB 2.0.0 and 2.0.1, on file and memory databases, from four starting lists (16 cases, 48 calls: valid and idempotent), found the successor protocol and the exposure check implementable on the harness as it is, no result-dependent choice left open, and no Type 2 concern. One sentence was added to measured input (d) after round 2 (the side-by-side version result under load) and is not reviewed."
 review_gate:
   status: "retired"
   authority: "inst/design/rfc/rfc_governance_lifecycle_v0_2_2_synthesis.md Section 5, accepted 2026-10-14"
@@ -15729,11 +15742,17 @@ tickets:
         No failure is observed in the registered candidate arm of decision
         (6)'s exposure check, run once as frozen: 100 runs per arm, at
         least three matching failures in the control arm; fewer is
-        recorded as uninformative and returned without a rerun. The
-        compression inventory of decision (6) shows zero Roaring segments
-        across the candidate's initially empty store and a positive count
-        in the control's, with inherited segments of copied Sharadar
-        stores inventoried separately.
+        recorded as uninformative and returned without a rerun. Count
+        compression per table after checkpoint and fresh reopen in
+        initially empty stores created through each installed build's
+        ledgr opener and populated with the made-up-data reproduction.
+        Require zero Roaring segments across the candidate store and a
+        positive count in the control. On copied Sharadar stores,
+        inventory inherited segments separately and report the run-written
+        tables separately; inherited segments are not failures of this
+        setting. Record input identity and the inventory procedure. This
+        check demonstrates exclusion of the compression path, not repair
+        of old segments.
       - >-
         Stored outputs are exact on Cut 41's six cells between 81dee06b
         and the candidate under decision (7), and configuration and run
@@ -15748,7 +15767,8 @@ tickets:
         the removal condition, and claim nothing more.
       - >-
         Before close, the Cut 41 handoff records B and C, the successor
-        protocol and checker locator, the preserved historical records and
+        protocol and both checker routes and commands, the preserved
+        historical records and
         the amended revert target under decision (9). LDG-3337 owns
         executing and checking the new A/A and gate after Cut 42 close
         acceptance; neither is an acceptance prerequisite of LDG-3338.
