@@ -7368,7 +7368,16 @@ cuts:
       that error is set aside whole. The first window that completes is
       the record, whatever it shows. Three such windows in a row, or any
       other dead slot, return to the maintainer. Decision (6) is
-      otherwise unchanged.
+      otherwise unchanged. Third disposition, maintainer, 2026-12-12: all
+      three further windows died the same way (slots 36, 35 and 132), so
+      five gate windows are set aside and no timing was read. The
+      maintainer accepted Cut 42, whose decision (9) amends this cut: the
+      comparison becomes B (fb4b2113 plus the stopgap product commit)
+      against C (81dee06b plus the same change) under successor protocol
+      cut41-reading-removals-2, after a new A/A on B and after Cut 42's
+      close is accepted; a miss restores B; the permissions above do not
+      authorize a retry of the successor window. Items, cells, pairs,
+      keep rule, memory rule and host rule stand.
     opening: >-
       Drafted by Claude at release/v0.2.3 fb4b2113 on 2026-12-11 after the
       reading pass of the fold core returned its list to the maintainer,
@@ -7631,7 +7640,16 @@ cuts:
   - id: 42
     name: "Stopgap for the DuckDB Roaring storage fault"
     cut: "2026-12-12"
-    status: "proposed"
+    status: "accepted"
+    accepted: >-
+      2026-12-12 by the maintainer, after the cut review's round 2
+      (PASS_AFTER_PATCHES) and its three patches, at e0c0be2a. Asked
+      "Accept Cut 42 as drafted at commit e0c0be2a, including the new
+      contract sentence and the amendment to Cut 41's timing, so that I
+      implement it?", the maintainer answered "accepted". The acceptance
+      covers the contract sentence of decision (4) and the amendment of
+      Cut 41's baseline, A/A sequencing and revert target under decision
+      (9).
     opening: >-
       Drafted by Claude at 3cfb6125 (branch claude/cut41-reading-removals,
       product 81dee06b) on 2026-12-12. Five Cut 41 gate windows in a row
