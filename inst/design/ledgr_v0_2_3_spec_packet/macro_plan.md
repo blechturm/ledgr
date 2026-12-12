@@ -102,6 +102,10 @@ Revision 24 puts snapshot hashing and narrower internal metadata reads
 first, then fresh profiles before cutting bounded history preparation or
 sweep reuse. Revision 25 advanced the binary DuckDB candidate for review;
 revision 26 records its acceptance and routes the first pass to Cut 33.
+Revision 27 records the maintainer's 2026-12-12 decision that redesigning the
+stored diagnostic trace is in scope for this release: WS17 routes it through
+the open decisions of the diagnostic-records amendment and orders its
+implementation cut after WS14 and before the final format/data freeze.
 
 
 Cut 30 (plain test suite) and Cut 31 (product cleanup) are closed. See
@@ -278,6 +282,8 @@ Phase D   WS9b structural memory -> worker budgets -> H9 daemon reuse
           cut (product subtraction) -> test cut (Cut 29, closed) -> test
           rebuild cut (plain suite) -> product cleanup cut -> governance
           cut -> WS14 convergence
+          diagnostic-records amendment (open decisions) -> WS17 stored
+          diagnostic trace redesign, cut after WS14's last pass
                               |
 Phase E   WS11b C10 ADR, H1, C9   WS12 documentation and debt
           final format/data freeze -> one lake rebuild -> integrated record
@@ -314,6 +320,9 @@ Phase E   WS11b C10 ADR, H1, C9   WS12 documentation and debt
 | R2 decision, WS11b and WS14 -> editorial pass -> rehearsal | evidence prerequisite: edit the documentation once, for the surviving API and core, before certification |
 | WS14a product subtraction cut -> final format/data freeze | binding constraint (rule 5): deletions that change identity land before the freeze |
 | each economics RFC -> its implementation | binding constraint |
+| accepted synthesis of the diagnostic-records amendment's open decisions -> WS17 cut | binding constraint: the RFC decides the stored form; nothing is implemented before it is accepted |
+| WS14's last pass (Cut 41) closed -> WS17 cut | preference: one change at a time on the publication path; the RFC work needs no cut and starts earlier |
+| WS17 cut -> final format/data freeze | binding constraint (rule 5): it changes the diagnostic codec rule and the store version |
 | R2 -> M5, M7; H4 -> M5 | binding constraint |
 | H4 -> C10 ADR -> C9 | binding constraint (inventory chain 2) |
 | last identity-changing cut -> lake rebuild | binding constraint (rule 5) |
@@ -2163,6 +2172,63 @@ link the methodology and reproducible records.
   history admission); until the switch, the feature-window growth is a known
   cost of the current core.
 
+### WS17. Stored diagnostic trace redesign (maintainer, 2026-12-12)
+
+The maintainer decided on 2026-12-12 that redesigning how a run stores its
+decision trace is in scope for v0.2.3 (revision 27). The logical trace and
+every public read stay as they are. What changes is the stored form. This
+section routes and orders the work; it decides no design and authorizes no
+implementation.
+
+- **Why.** Measured on 2026-12-11 and 2026-12-12 at `fb4b2113` on the
+  full-history Sharadar run without a schedule (7,213 pulses):
+  - the run stores 3,619,427 compact trace rows in `run_diagnostic_implicit`.
+    3,542,315 of them (97.9%) record an instrument that was not held and not
+    wanted, 74,638 are decisions with a fill and 2,474 are kept positions;
+  - building and writing those rows took about 3.7 s, and reading the trace
+    back for the summary and the check before commit about 2.8 s, of a
+    43.1 s profiled run (one profile; shares, not exact seconds). The
+    monthly-scheduled run pays about 1.1 s of 17.6 s, nearly all of it the
+    read-back;
+  - the store grew by about 304 MiB per run. The table's data is about
+    36 MiB of that; the rest is presumed to be its keys and index, which
+    were not measured separately.
+- **Related defect, not fixed by this workstream.** DuckDB 2.0.1
+  intermittently produces a Roaring segment it then rejects as corrupt, for
+  partly-null columns whose filled rows come in blocks. That is this table's
+  layout. It reproduces without ledgr and with made-up data; DuckDB 2.0.0
+  showed no failure in the same tests. Fewer stored rows reduce the exposure
+  and do not remove it. A stopgap setting and the upstream report are
+  separate maintainer decisions and are not scheduled here.
+- **Route.** The open decisions of the
+  [diagnostic-records amendment](../rfc/README.md#diagnostic-records): D1
+  (clean holds stored as counts), D2, D4 (the summary from the fold's own
+  counts), D5 (the reader rebuilds holds) and seed Section 4 (trace by
+  default or on request). A revised seed is due and the maintainer names its
+  review mode. The
+  [Type 2 response](../rfc/rfc_diagnostic_records_v0_2_3_response.md)'s
+  objections are inputs the revision answers: an exact owner for rebuilt
+  positions, read-cost parity for full and point reads, an explicit
+  per-pulse certificate in place of placement by the next stored row, and
+  the corrected D4 count rule.
+- **Design inputs from the 2026-12-12 discussion (not decisions).** Store
+  zero-position clean holds as one certified count per decided pulse, since
+  a zero position needs no exact position owner; keep holds of open
+  positions as rows at first; consider separate storage for fills and kept
+  positions so that no column is partly null; take the summary from the
+  fold's counts so that publication does not read the trace back.
+- **Order.** The RFC work needs no cut and starts now. The implementation
+  cut follows the accepted synthesis and the close of Cut 41, WS14's last
+  pass, and precedes the final format/data freeze (rule 5), because it
+  changes the diagnostic codec rule and the store version. Older stores
+  refuse; no migration (pre-CRAN policy). It is not a WS14 pass.
+- **Gate.** The synthesis sets it. It includes at least: exact logical
+  trace, explanation, summary, sequence and economic parity on WS15's proof
+  families, with the private Sharadar reference and the unscheduled
+  full-history run; the corruption refusals kept; no strategy code run on
+  read; stored rows, bytes, publication time and explanation latency
+  recorded before and after.
+
 ## 4. Cut strategy
 
 - First cut: WS1, after A0. WS2, C4 and the Phase A chores may form a second
@@ -2198,6 +2264,9 @@ link the methodology and reproducible records.
   separately, take the straightforward wins in the first bounded pass, then
   reprofile both. Before final release rehearsal, a second bounded pass is
   allowed only if the residual evidence and scope justify it.
+- WS17 gets its own cut once the synthesis of the diagnostic-records
+  amendment's open decisions is accepted, after Cut 41 and before the final
+  format/data freeze.
 
 ## 5. Explicit non-goals
 
@@ -2349,6 +2418,13 @@ defined there.
   adds metadata ticket LDG-3329, serial, before the separate reprofiles.
   No thread override or rule-4 fallback. Rule 4 remains shipped. The cut
   was accepted separately on 2026-12-07 after the cut review and F1-F8.
+- **Stored diagnostic trace redesign in scope, 2026-12-12 (revision 27):**
+  After the Cut 41 investigation showed what the unscheduled full-history
+  run stores, the maintainer said: "okay I am deciding that this redesign is
+  in scope for this version. please schedule it in the macro plan". WS17
+  owns it. The decision sets scope and order only: the diagnostic-records
+  amendment decides the design, and no contract, codec or store change is
+  accepted or authorized by this entry.
 
 
 A, B and the scope answers were accepted with this plan on 2026-10-28. The
@@ -2381,6 +2457,8 @@ per-pulse durable records routing was accepted on 2026-11-03; the test-lanes rou
 - The R2 documentation decision accepted and the editorial pass closed; the
   strategy-authoring teaching examples render and pass the cold read, and
   the background articles are moved to blechturm.com and linked.
+- WS17 closed: the stored diagnostic trace redesigned under its accepted
+  synthesis, with the logical trace and every public read unchanged.
 - Debt M1, M5, H5b closed; plots signed off.
 - Final format/data freeze, one lake rebuild, an integrated release record.
 - A certified candidate promoted under the WS13 process.
