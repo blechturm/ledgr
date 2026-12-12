@@ -7353,7 +7353,22 @@ cuts:
       slot dies with exactly that error is set aside whole and the window
       is run once more in full. A second such window, any other dead
       slot, or a loop result that follows drive E: returns to the
-      maintainer. Decision (6) is otherwise unchanged.
+      maintainer. Decision (6) is otherwise unchanged. Second disposition,
+      maintainer, 2026-12-12: the first gate window died at slot 108
+      (candidate) and the allowed rerun at slot 59 (baseline), both in
+      the unscheduled full-history run and both with exactly that error;
+      both are set aside whole and no timing was read from either. The
+      loop had finished at 7 failures in 585 runs, on drives E: and D:,
+      with and without one DuckDB thread, and on the build before Cut
+      39, so it follows neither drive E: nor this cut. Asked "Run the Cut
+      41 timing window up to three more times, each in full, stopping at
+      the first that completes, and meanwhile draft the DuckDB report and
+      the Type 2 review brief for seed v2 as files for you to edit?", the
+      maintainer answered "yes". A window whose slot dies with exactly
+      that error is set aside whole. The first window that completes is
+      the record, whatever it shows. Three such windows in a row, or any
+      other dead slot, return to the maintainer. Decision (6) is
+      otherwise unchanged.
     opening: >-
       Drafted by Claude at release/v0.2.3 fb4b2113 on 2026-12-11 after the
       reading pass of the fold core returned its list to the maintainer,
