@@ -1,0 +1,3 @@
+"arm","planned","attempted","ok","roaring_fault","other_error","commits","libraries","plan_guids","affinities","work","outcome"
+"base",100,100,98,2,0,"5811b92638569466b0a574876ba15eb5c80e573e",1,"8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c","65535","sharadar:long:245629648db62ba49250eefeb5b6ca6e7b198df7a1f8ea75c1084d7295e3917c:unscheduled","UNINFORMATIVE"
+"candidate",100,100,100,0,0,"0b2525b1cd76ad4305784a69b443cb5010c67241",1,"8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c","65535","sharadar:long:245629648db62ba49250eefeb5b6ca6e7b198df7a1f8ea75c1084d7295e3917c:unscheduled","UNINFORMATIVE"
