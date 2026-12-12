@@ -99,7 +99,10 @@ if (identical(args, "--probe")) {
 stopifnot(length(args) %in% c(2L, 4L))
 here <- dirname(sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)[[1L]]))
 harness <- normalizePath(file.path(here, "..", "timing"), winslash = "/")
-protocol <- file.path(harness, "protocols", "cut41-reading-removals-1")
+# Cut 42 decision (9): this checker locates the successor protocol. Records
+# of protocol 1 are checked with this file as it was at 5841f5b7, run in that
+# tree. Nothing else changed here.
+protocol <- file.path(harness, "protocols", "cut41-reading-removals-2")
 source(file.path(harness, "host.R"))
 source(file.path(harness, "protocol.R"))
 source(file.path(harness, "check.R"))
