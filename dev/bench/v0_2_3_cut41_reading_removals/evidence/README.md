@@ -329,6 +329,13 @@ on. The review's reproducers on `2fc398a0`: the 64 ordinary provider cases
 give B's digest, the two contrived cutoff classes answer as on C (F1,
 overruled), and the planted cursor fault is refused with debug on (F2).
 
+Round 2,
+[close_review_69_round2.md](../../../../inst/design/ledgr_v0_2_3_spec_packet/close_review_69_round2.md):
+PASS at `fe8d8db4`, no finding. It confirms F2 as written, the product
+difference from C as those hunks only, and, asked independently, that it
+found no caller outside ledgr's own code and no public route that carries an
+unconverted user time to the provider's operations.
+
 ## Final verification
 
 - Whole suite on `2fc398a0`, debug on and debug off: 631 tests, 8,224
