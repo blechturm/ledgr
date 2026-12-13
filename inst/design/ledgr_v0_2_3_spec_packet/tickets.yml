@@ -8103,10 +8103,16 @@ cuts:
       with the chain starting from the opening postings, and refusal of a
       difference or bound that is not finite. It leaves to this cut the
       witnesses on a stored run that the stored anchors are what it
-      assumes. (f) Where a position changes, by reading 2fc398a0. Opening:
-      the configured opening positions become the fold's first positions
-      (R/backtest-runner.R:533-538) and are posted one CASHFLOW row per lot
-      with source opening_position (R/fold-event-buffer.R:88-143). P1: the
+      assumes. (f) Where a position changes, by reading 2fc398a0.
+      Opening: the configured opening positions become the fold's first
+      positions (R/backtest-runner.R:533-538). Their postings, one
+      CASHFLOW row per lot with source opening_position
+      (R/fold-event-buffer.R:88-143), are written by attempt
+      initialization (R/run-resume.R:33-42, called at
+      R/backtest-runner.R:493-505) before the fold's transaction starts,
+      so they remain when a fold raises and is rolled back
+      (R/fold-loop.R:1114-1126). A configured zero opening posts nothing.
+      P1: the
       corporate-action posting (R/fold-loop.R:332), scheduled dispositions
       and lifetime-terminal dispositions (R/fold-facts.R:284,314) each
       install through one settlement, which records the instruments whose
@@ -8118,11 +8124,16 @@ cuts:
       including a continued window's final execution, which is an ordinary
       fill at one added opening (R/availability-provider.R:443-462), stores
       the book net after it (R/fold-loop.R:664-665). The ledger admits no
-      other event type or source (R/db-schema-current.R:80-83). Two gaps
-      for the writer: the P1 record is keyed by a changed net and holds no
-      event sequence, so a P1 boundary whose events leave the net unchanged
-      has no record; and several P1 settlements of one pulse record several
-      nets, of which the last is the boundary's. This map is read, not
+      other event type or source (R/db-schema-current.R:80-83).
+      Three gaps for the writer: the P1 record is keyed by a changed net
+      and holds no event sequence, so a P1 boundary whose events leave the
+      net unchanged has no record; several P1 settlements of one pulse
+      record several nets, of which the last is the boundary's; and the
+      openings are published outside the fold's transaction, so an opening
+      anchor written only at the terminal transfer would be lost on a
+      rollback while its postings remain, and a valid failed attempt would
+      then be refused as incomplete.
+      This map is read, not
       executed; LDG-3340 witnesses it on stored runs. (g) Readers of the
       trace under R/: ten decode calls (R/availability-results.R:22,34,42,73,
       R/corporate-action-results.R:184, R/run-finalize.R:126,
@@ -8162,35 +8173,56 @@ cuts:
       base_seq. If LDG-3340's field map finds a retained row whose place
       does not follow from that, the case returns to the maintainer;
       nothing is added in advance (final review, item 9). (3) Which holds
-      are omitted. Every hold the fold builds today is omitted, on every
-      path, and no path that keeps holds as stored rows is built in
-      advance. Synthesis 2.1 forbids omitting a hold whose exact
-      reconstruction is unproved. The proof for each path is the boundary
-      map of input (f), witnessed on stored runs, and exact equality of the
-      decoded holds with the frozen oracle on that path's proof family,
-      with position bits and zero signs compared as bits. A path that does
-      not reach equality (corporate-action and disposition boundaries, tied
-      settlements, a signed zero, an opening position configured as zero)
-      returns to the maintainer with its witness and the two choices,
-      repair or stored rows for that path with a proved end boundary; it is
-      not shipped approximately and no test is weakened around it. (4)
-      Anchors. The writer derives anchor keys from the position-affecting
-      ledger events the fold posts (opening postings, fills and
-      dispositions), not from a changed net, and copies each net from its
-      exact owner of input (f); it sums no ledger delta and uses no planned
-      fill net. One anchor per instrument, pulse and phase with the final
-      net of that boundary, a final zero included, and the event sequence
-      of the boundary's last such event. Both gaps of input (f) are closed
-      in the fold's own record (the P1 record gains the event sequence and
-      a row for an unchanged net), without a second pass over the ledger.
+      are omitted.
+      The plan is to omit every hold the fold builds today, on every path,
+      and to build no path that keeps holds as stored rows in advance.
+      Synthesis 2.1 forbids omitting a hold whose exact reconstruction is
+      unproved. Omission is authorized per producer path only after the
+      boundary map establishes, from the producer and its hand-offs, the
+      exact net owner, complete boundary keys, canonical last-event
+      selection and decision cutoff for every admitted case on that path.
+      Frozen family equality, including position bits and zero signs,
+      witnesses this argument; it is not by itself a proof of the path. A
+      missing proof or unequal witness stops the path and returns to the
+      maintainer before it ships, even if the other sampled outputs agree.
+      The choices remain repair or physical residual holds through a
+      separately proved end boundary. No fallback implementation is
+      required in advance if every path is proved. No unproved path is
+      omitted and no expectation is weakened.
+      (4)
+      Anchors.
+      The writer derives anchor keys from the attempt's position-affecting
+      ledger events (opening postings, fills and dispositions), not from a
+      changed net, and copies each net from its exact owner of input (f);
+      it sums no ledger delta and uses no planned fill net. One anchor per
+      instrument, pulse and phase with the final net of that boundary, a
+      final zero included, and the event sequence of the boundary's last
+      such event. Opening anchors are published with the opening ledger
+      postings at the initialization and replacement boundary in
+      R/run-resume.R, in the same transaction, using the configured
+      position and each instrument's last opening posting sequence; no
+      ledger event or anchor is fabricated for a configured zero opening.
+      The terminal transfer writes only the accepted P1 and P4 anchors.
+      The two P1 gaps of input (f) are closed in the fold's own record
+      (the P1 record gains the event sequence and a row for an unchanged
+      net), without a second pass over the ledger.
       (5) Validation. One function checks the persisted evidence of the
       whole run, in grouped DuckDB work, without building a hold row,
       calling user code, replaying lots or recomputing an anchor: the six
       checks of synthesis 2.2, with today's association, price and
-      execution-order checks kept on stored pairs. It runs in production
-      inside the run's transaction after the terminal transfer and before
-      the fold commits, as an explicit call that no longer depends on
-      summary production, and before every diagnostic read. The existing
+      execution-order checks kept on stored pairs.
+      It runs in production and no longer depends on summary production.
+      On the normal fold path, including a no-pulse fold and a stopped
+      prefix, explicitly validate persisted evidence after the terminal
+      writes and before the fold transaction commits. After an unexpected
+      fold error rolls that transaction back, the exception writer reduces
+      its row with the same summary function and explicitly validates the
+      persisted exception evidence where the store-summary call validates
+      it today; preserve original-error precedence and existing exception
+      handling. Known-empty registration and atomic attempt initialization
+      write empty summary/coverage directly without validation. The same
+      validation runs before every diagnostic read.
+      The existing
       persisted-state proof is kept in kind and covers the new tables
       through the same store token. Refusals keep class
       ledgr_diagnostic_corrupt and the resource translation
@@ -8230,10 +8262,18 @@ cuts:
       or events; no persistent write; no strategy, indicator, risk or cost
       callback. Sequence allocation counts header tails. Attempt
       replacement clears the two new tables in the same transaction. (8)
-      Explanation. LDG-3343 reads the economic-time position from the
-      anchors only where the cutoff takes each coalesced boundary whole;
-      inside a coalesced boundary today's accounting projection stays. It
-      changes no other reader. Keeping the prepared provider between reads
+      Explanation.
+      Under LDG-3343 the explanation-only position lookup may use an
+      anchor only when the economic cutoff takes every coalesced boundary
+      whole and that anchor is proved exact for the accounting-derived
+      economic prefix. Keep today's projection inside a boundary and on
+      any unproved producer prefix, including a carried opening whose
+      configured net differs from its opening-lot replay. Freeze that
+      carried case and demonstrate that the eligibility check prevents
+      substituting its configured opening net for the replay net. Preserve
+      the shared standalone availability path and its existing validation
+      boundaries.
+      Keeping the prepared provider between reads
       is not built. If the history gate of decision (9) is missed with the
       anchor read in place, the measured gap and that question go to the
       maintainer together. (9) Gates, from synthesis Section 5 as accepted,
@@ -8256,8 +8296,10 @@ cuts:
       six that is slower beyond its A/A noise is stated at the close with
       its size. A missed gate stays open and returns to the maintainer with
       the record: no retry, widened limit, selected subset or waiver. (10)
-      Exactness. LDG-3340 freezes, from the pinned base build and outside
-      any runtime reader, the full trace, filtered reads, explanations of
+      Exactness.
+      LDG-3340 freezes as files, extracted once through the pinned base
+      build's public readers before any product edit,
+      the full trace, filtered reads, explanations of
       one decision and of one instrument's history, summary, sequences and
       economic outputs of every proof family: the seven of the per-pulse
       records synthesis Section 6 and the additions of the WS17 synthesis
@@ -8265,8 +8307,10 @@ cuts:
       residuals, tied settlements, high turnover and held nonmembers at
       scale). The candidate's outputs equal them in every column outside
       the named wall clocks, with doubles compared as bits, on first read,
-      after close and reopen and on the prefix of a stopped run. Old and
-      new stores are produced separately; no code reads both forms. The
+      after close and reopen and on the prefix of a stopped run.
+      Old and new stores are produced separately; the comparison reads the
+      frozen files, and no code reads both stored forms.
+      The
       two private Sharadar runs (the registered reference and the same run
       without a schedule) are compared in memory on drive E:; counts and
       equal or unequal are committed, no private row, value or path. A
@@ -8281,11 +8325,20 @@ cuts:
       row is returned. (12) Tests. No test per ticket and no new test
       file. The rules of decisions (5), (7) and (11) are witnessed by
       extending the topic cases of test-persistence-fold-evidence.R and
-      test-persistence-current-format.R. LDG-3340 lists every test that
-      reads or damages a stored trace table; such a test moves to the new
-      form with its fixture, fault and expectation otherwise unchanged and
-      the stored-form change as its stated reason. A test whose
-      expectation cannot be kept returns to the maintainer. One planted
+      test-persistence-current-format.R.
+      LDG-3340 inventories stored-table tests and maps each existing
+      behavior, corruption property, refusal class and required message to
+      the new form. Preserve their input scenarios and logical
+      expectations; change a physical injection only as needed to damage
+      the same property in the new evidence, and show that its detector
+      still fails. Explicit format exceptions: update schema/version/codec
+      literals, fingerprint probes and the two persistence-current-format
+      catalogue fixtures to the accepted DDL. Review the catalogue value
+      diff against that DDL and update PROVENANCE.md with the extraction
+      command and authority; do not silently regenerate other pin
+      fixtures. Any logical expectation that cannot be preserved returns
+      to the maintainer.
+      One planted
       fault per new refusal is shown to be caught, and one detector is
       gutted in scratch to show its witness fails; neither is kept. No
       test reads product source or asserts a time. (13) Measurement. One
@@ -8317,13 +8370,15 @@ cuts:
     sequencing: >-
       Cut 41 and Cut 42 are closed; the base is release/v0.2.3 dfda8552
       (product 2fc398a0). Two serial workstreams. Workstream 71: LDG-3340
-      (the oracle, the maps, the inventories and the protocol with its
-      base records; no product edit), then LDG-3341 (the summary from the
+      (the frozen records, the maps, the inventories and the registered
+      protocol with its base A/A and entry measurements; no product edit)
+      , then LDG-3341 (the summary from the
       fold), then its Type 1 close review. Workstream 72, after that
       review is accepted: LDG-3342 (codec rule 2: writer, validation,
       decoder, store version), LDG-3343 (the explanation's anchor read),
-      LDG-3210 (the gates and records; the reserved ticket WS17 took over
-      from WS9b), LDG-3344 (contract text, records and final
+      LDG-3210 (one paired base and candidate record for the gates; the
+      reserved ticket WS17 took over from WS9b)
+      , LDG-3344 (contract text, records and final
       verification), then its Type 1 close review. Ticket dependencies
       bind. The oracle records and every edit that needs no timing may
       proceed while the machine is in use; the protocol's windows wait for
@@ -8361,6 +8416,7 @@ cuts:
       telemetry (D7); sweeps, which keep no trace; WS9's general memory
       and worker obligations; the peer suite; compiled code.
     workstreams: [71, 72]
+    cut_review: "Round 1: CHANGES_REQUIRED at ba0cfbce in [cut_review_43.md](cut_review_43.md) (independent clean-context Codex CLI, gpt-6.1-sol/high, Type 1, brief drafted by Claude). Six findings, each applied with the review's text; no Type 2 concern and no request to reopen the accepted design. F1 (high): the opening postings are written by attempt initialization before the fold's transaction, so opening anchors written only at the terminal transfer would vanish on a rollback and a valid failed attempt would be refused; the exception path and the no-pulse fold also lost their validation owner once the summary no longer validates. Opening anchors are now published with the opening postings, and decision (5) names every place the validation runs. F2 (medium): equality on a family witnesses a path and does not prove it; omission is now authorized per path by the boundary map's argument, and a missing proof stops the path even when outputs agree. F3 (medium): the explanation's anchor read also needs an anchor that is exact for the accounting-derived prefix; a carried opening whose configured net differs from its lot replay keeps today's projection, and that case is frozen. F4 (medium): the format test pins schema 128, its catalogue and codec rule 1, and one order test damages hold rows that will not exist; decision (12) now names the format exceptions and maps each physical injection to the same property. F5 (medium): base records before implementation and a candidate window later are not a paired record; LDG-3210 now runs one alternating base and candidate record, and entry measurements supply no denominator. F6 (low): 'no process state survives a read' contradicted the retained validation proof; reworded. Found clean: every clause of synthesis 2.1 to 2.6, 3 and 5 has an owner; the three rounding differences match the derivation; no stored ordinal is needed; the NOT NULL fill columns hold; no fourth position-changing event type exists; the keys cover the named cases; the store token covers the new tables; the summary can move to the fold; every gate figure matches Section 5; the six-cell report is a record, not a gate. It ran one short installed-library probe and no timing job, suite, package check or private-store read. Added by Claude beyond the review's patches: LDG-3342 keeps its clause that a restart leaves no header of the earlier attempt; and, from the review's 'Oracles and tests' paragraph, decision (10) now says the frozen records are extracted once through the base build's public readers and the comparison reads those files, and LDG-3340's inventory names the ten test files the review listed."
 review_gate:
   status: "retired"
   authority: "inst/design/rfc/rfc_governance_lifecycle_v0_2_2_synthesis.md Section 5, accepted 2026-10-14"
@@ -16489,15 +16545,26 @@ tickets:
       settlements and a continued window's final fills, the hold positions
       the base build stores equal the owners the map names, and the
       position-affecting ledger events and their pulses and phases are
-      listed. (d) Inventories: every reader of a stored trace table under
-      R/, every test that reads or damages one, every refusal witness that
-      exists today and the new faults of decision (11). (e) The protocol:
+      listed.
+      (d) Inventories: every reader of a stored trace table under R/;
+      every test that reads or damages one, mapped under decision (12)
+      (the cut review found direct table users in
+      test-persistence-fold-evidence.R, test-persistence-current-format.R,
+      test-persistence-completion-evidence.R,
+      test-result-reads-and-explanations.R,
+      test-verification-terminal-and-snapshot-gates.R, test-fold-core.R,
+      test-event-staging-and-parallel-sweeps.R, test-context-inspection.R,
+      test-context-feature-path.R and
+      test-context-planes-and-strategy-state.R); every refusal witness
+      that exists today and the new faults of decision (11).
+      (e) The protocol:
       cells, clocks and endpoints, thresholds, the frozen queries (full,
       history and one decision; forward, backward, repeated and
       different-instrument requests; cutoffs inside a coalesced boundary),
       the phase sampler, the workload matrix with the 1.5 and 2 million
       fill shapes and a long held-nonmember case, the frozen checker with
-      its probes, and the base arm's A/A and base records. No change under
+      its probes, and the base A/A and entry measurements.
+      No change under
       R/, src/ or tests/.
     acceptance:
       - >-
@@ -16521,19 +16588,27 @@ tickets:
       - >-
         The boundary map is confirmed or corrected on stored runs: every
         path that changes a position is named with its owner, its ledger
-        events and its phase. A path the map of measured input (f) misses
-        is reported to the maintainer before LDG-3342 starts.
+        events and its phase. For each path it establishes, from the
+        producer and its hand-offs, the exact net owner, complete boundary
+        keys, canonical last-event selection and decision cutoff for every
+        admitted case, with a reachable witness or a reachability argument
+        for repeated changes of one instrument in one pulse and for a
+        carried opening followed by its first P1 disposition or P4 fill. A
+        path the map of measured input (f) misses, or a path without that
+        proof, is reported to the maintainer before LDG-3342 starts.
       - >-
         The inventories are complete against a search of R/ and tests/,
         and each listed test names the stored table it touches and what
         it expects.
       - >-
-        The protocol is registered on the shared harness, its checker
-        refuses made-up records that violate each gate of decision (9) and
-        the host rule, and the base arm's A/A and base records exist for
-        every gated and recorded cell. These windows run only after the
-        maintainer says the machine is free; until then this item is open
-        and LDG-3341 may proceed on items 1 to 5.
+        Register the protocol, frozen inputs and queries, exact output
+        projection with every excluded wall-clock field named, endpoints,
+        phase sampler, thresholds and checker before the first slot. Probe
+        each gate and the host rule with failing records. Run the base A/A
+        and entry measurements only when the maintainer releases the host;
+        otherwise leave this item open while LDG-3341 proceeds on items 1
+        to 5. Entry measurements do not supply the denominator of a later
+        separately run candidate window.
   - id: "LDG-3341"
     title: "Compute the run summary from the fold's records and make the validation before commit an explicit step"
     workstream: 71
@@ -16548,12 +16623,18 @@ tickets:
       decision times and the counts, with the arithmetic and order of
       R/diagnostic-codec.R:36-141. (b) The fold applies it to its own
       records before persistence and hands the summary row to the sink;
-      the sink no longer reads the stored trace back to reduce it. (c) The
-      validation of the persisted trace stays in production inside the
-      run's transaction, after the terminal transfer and before the fold
-      commits, as its own call. (d) Registration and attempt replacement
-      write the exact empty summary and zero coverage directly. (e) The
-      exception path reduces its one row with the same function. No
+      the sink no longer reads the stored trace back to reduce it.
+      (c) On the normal fold path, including a no-pulse fold and a stopped
+      prefix, explicitly validate persisted evidence after the terminal
+      writes and before the fold transaction commits. (d) After an
+      unexpected fold error rolls that transaction back, the exception
+      writer reduces its row with the same summary function and explicitly
+      validates the persisted exception evidence where the store-summary
+      call validates it today; preserve original-error precedence and
+      existing exception handling. (e) Known-empty registration and atomic
+      attempt initialization write empty summary/coverage directly without
+      validation.
+      No
       schema, codec, contract or test-expectation change; the summary
       row's columns and hash are unchanged.
     acceptance:
@@ -16570,10 +16651,12 @@ tickets:
         equal to the frozen records on every family: this ticket changes
         no trace row.
       - >-
-        The validation runs in production before the fold commits: the
-        existing corruption witnesses of test-persistence-fold-evidence.R
-        still refuse, and removing the explicit call in scratch lets a
-        planted fault commit.
+        The validation runs in production before the fold commits, on a
+        no-pulse fold and a stopped prefix too, and on the exception path
+        after the rollback: the existing corruption witnesses of
+        test-persistence-fold-evidence.R still refuse, removing the
+        explicit call in scratch lets a planted fault commit, and a fold
+        that raises still reports its original error.
       - >-
         No statement on the publication path reads the stored trace for
         the reduction; the reads that remain there are the validation's.
@@ -16598,8 +16681,14 @@ tickets:
       the two tables added to attempt replacement. (b) Writer: no hold
       row; one header per nonempty instrument decision block and one
       anchor per instrument, pulse and phase under decision (4), written
-      in the bounded terminal batches the fold already uses, with the P1
-      record extended as decision (4) says. (c) Validation: the six checks
+      in the bounded terminal batches the fold already uses,
+      with the P1 record extended as decision (4) says. Opening anchors
+      are published with the opening ledger postings at the
+      initialization/replacement boundary in R/run-resume.R, in the same
+      transaction, using the configured position and each instrument's
+      last opening posting sequence. Terminal transfer writes only the
+      accepted P1/P4 anchors.
+      (c) Validation: the six checks
       of synthesis 2.2 with the rounding rule of decision (5), in grouped
       DuckDB work, in production before commit and before every
       diagnostic read. (d) Decoder: one decoder that validates the whole
@@ -16617,8 +16706,11 @@ tickets:
         outside the named wall clocks, with position bits and zero signs
         compared as bits, on first read, after close and reopen and on a
         stopped prefix; the two private runs equal theirs, compared in
-        memory. A family that does not reach equality returns to the
-        maintainer under decision (3).
+        memory.
+        Family equality witnesses a path's proof and is not the proof: a
+        path with a missing proof or an unequal witness is stopped and
+        returned to the maintainer under decision (3), even if the other
+        sampled outputs agree.
       - >-
         Omission happens: on the broad made-up family and on both private
         runs the stored hold rows are zero and the rebuilt holds are
@@ -16656,12 +16748,25 @@ tickets:
         and a store with a mismatched fingerprint each refuse with
         ledgr_store_rebuild_required; no code reads codec rule 1. Sequence
         allocation after a stopped run continues after the last header
-        tail; a restarted attempt leaves no header or anchor of the
-        earlier attempt and posts its opening once.
+        tail. An exception or preparation failure after opening
+        publication retains valid opening anchors; a fold rollback retains
+        none of its P1/P4 anchors. Restart clears and republishes both
+        kinds once and leaves no header of the earlier attempt.
+        Demonstrate these states, a no-pulse fold, and
+        committed-fold finalization recovery without callbacks or a new
+        diagnostic guard on recovery. Enumerate configured zero openings
+        separately: no ledger event or anchor is fabricated for them.
       - >-
-        The test changes are exactly those listed by LDG-3340, each with
-        its fixture, fault and expectation otherwise unchanged; a test
-        that could not be kept is returned, not edited.
+        The test changes are those mapped by LDG-3340 under decision (12):
+        input scenarios and logical expectations are preserved; a physical
+        injection changes only as needed to damage the same property in
+        the new evidence, and its detector is shown to fail. The explicit
+        format exceptions are the schema/version/codec literals, the
+        fingerprint probes and the two persistence-current-format
+        catalogue fixtures, whose value diff is reviewed against the
+        accepted DDL with PROVENANCE.md updated; no other pin fixture is
+        regenerated. A logical expectation that cannot be preserved
+        returns to the maintainer.
   - id: "LDG-3343"
     title: "Read the explanation's position from the anchors where the cutoff takes whole boundaries"
     workstream: 72
@@ -16673,13 +16778,23 @@ tickets:
       Cut 43 decision (8), under synthesis 2.5. The explanation of a
       decision takes its economic-time position from the anchors, through
       each anchor's ledger event, in place of replaying the whole ledger
-      (R/availability-results.R:314-349), only where the requested cutoff
-      includes or excludes each coalesced boundary in full; at equal
-      economic times the canonical event order and the final included net
-      decide. A cutoff inside a coalesced boundary keeps today's
-      accounting projection. The decision-time lookup of the decoder and
-      this economic-time lookup stay separate. No other reader changes; no
-      state is kept between reads.
+      (R/availability-results.R:314-349). The explanation-only position
+      lookup may use an anchor only when the economic cutoff takes every
+      coalesced boundary whole and that anchor is proved exact for the
+      accounting-derived economic prefix; at equal economic times the
+      canonical event order and the final included net decide. Keep
+      today's projection inside a boundary and on any unproved producer
+      prefix, including a carried opening whose configured net differs
+      from its opening-lot replay. Freeze that carried case and
+      demonstrate that the eligibility check prevents substituting its
+      configured opening net for the replay net. Preserve the shared
+      standalone availability path and its existing validation boundaries.
+      The decision-time lookup of the decoder and this economic-time
+      lookup stay separate. No new prepared provider, position timeline or
+      mutable query cursor survives an explanation read. Preserve the
+      existing diagnostic validation proof and its
+      persisted-state/transaction invalidation rules; this ticket adds no
+      other cross-read state.
     acceptance:
       - >-
         Every frozen explanation (one decision and one instrument's
@@ -16689,12 +16804,17 @@ tickets:
         projection and equal their records.
       - >-
         In scratch, using the anchor read inside a coalesced boundary
-        makes at least one frozen record differ; the eligibility test is
-        what prevents it.
+        makes at least one frozen record differ, and using the configured
+        opening net of the frozen carried case in place of its replay net
+        changes the dependency net; the eligibility check is what prevents
+        both.
       - >-
         Equity, returns, fills, trades, ledger, availability and
-        comparison outputs are equal to the frozen records, and no process
-        state survives a read.
+        comparison outputs are equal to the frozen records. No new
+        prepared provider, position timeline or mutable query cursor
+        survives an explanation read. Preserve the existing diagnostic
+        validation proof and its persisted-state/transaction invalidation
+        rules; this ticket adds no other cross-read state.
   - id: "LDG-3210"
     title: "Cold diagnostic validation and decode: time, memory and read gates on the new stored form"
     workstream: 72
@@ -16705,10 +16825,16 @@ tickets:
     scope: >-
       The ticket reserved at LDG-3209's acceptance for the cold validation
       and decode cost, moved from WS9b to WS17 at macro plan revision 29.
-      It runs the candidate arm of protocol cut43-diagnostic-records-1
-      against the base records of LDG-3340 under Cut 43 decisions (9) and
-      (13): the gated cells, the recorded cells and the storage and
-      publication records. Evidence under
+      Under protocol cut43-diagnostic-records-1 and Cut 43 decisions (9)
+      and (13): run one complete base/final-candidate paired record on the
+      shared harness, with at least eight fresh-process pairs per gated
+      cell and adjacent arms in alternating order. Use the pinned base
+      installation again in these slots and compare candidate median with
+      base median from this same valid record. Retain the registered A/A,
+      host checks and no-retry rule. Entry output oracles remain frozen
+      artifacts. The record covers the gated cells, the recorded cells and
+      the storage and publication records.
+      Evidence under
       dev/bench/v0_2_3_cut43_diagnostic_records/, aggregates only for the
       private runs. No product edit; a miss returns to the maintainer.
     acceptance:
@@ -16739,8 +16865,12 @@ tickets:
         build and write time, summary time and validation time
         separately, full invocation time and peak on the six registered
         cells with any cell slower beyond its A/A noise named, the
-        full-result peak and the read latencies of the other families. No
-        saving is claimed from a row ratio.
+        full-result peak and the read latencies of the other families.
+        Record used and allocated producer/writer buffer capacities as
+        well as stored row categories, including zero residual-hold counts
+        when applicable. Report the six Cut 41 cells without applying a
+        new pass/fail threshold to their invocation-time or peak records.
+        No saving is claimed from a row ratio.
       - >-
         Each window is one valid record under the frozen checker and the
         host rule; a window with a dead slot or a foreign R process
