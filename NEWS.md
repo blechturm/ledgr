@@ -144,6 +144,13 @@ Run, sweep and walk-forward results are unchanged except as listed below.
   settlement state is installed only on sessions that posted cash. The same
   full-history run took about a further 7% less time. Results, evidence and
   refusals are unchanged, and precomputed features stay valid.
+- Runs no longer compute per-session values that nothing reads: unread
+  context lookups and counters are gone, the availability provider no
+  longer scans every instrument on sessions where no fact changes, and the
+  cash reconciliation compares its two numbers directly. A full-history
+  point-in-time run that decides on every session took about 4% less time,
+  and the run with monthly rebalancing about a further 3%. Results,
+  evidence and refusals are unchanged, and precomputed features stay valid.
 - Nonterminal runs no longer continue from durable pulse checkpoints. A rerun
   verifies the same run and snapshot, atomically replaces the earlier attempt's
   derived ledger, equity, diagnostic, completion and telemetry output, and
