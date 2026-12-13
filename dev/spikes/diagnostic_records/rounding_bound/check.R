@@ -1,17 +1,22 @@
-# Checker (spike protocol section 6): reruns run.R into a scratch directory,
-# diffs its table against the recorded evidence and guards package scope.
+# Checker (spike protocol section 6): reruns run.R and carried_run.R into a
+# scratch directory, diffs their tables against the recorded evidence and
+# guards package scope.
 #   Rscript dev/spikes/diagnostic_records/rounding_bound/check.R <library> <scratch dir>
 args <- commandArgs(TRUE)
 stopifnot(length(args) == 2L)
 here <- dirname(normalizePath(sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)[[1L]]),
                               winslash = "/"))
 repo <- normalizePath(file.path(here, "..", "..", "..", ".."), winslash = "/")
-status <- system2(file.path(R.home("bin"), "Rscript"), c(file.path(here, "run.R"), args),
-                  stdout = FALSE, stderr = FALSE)
-if (!identical(status, 0L)) stop("run.R exited with ", status)
-want <- utils::read.csv(file.path(here, "evidence", "cases.csv"), colClasses = "character")
-got <- utils::read.csv(file.path(args[[2L]], "cases.csv"), colClasses = "character")
-problems <- if (identical(got, want)) character() else "cases.csv differs from the recorded evidence"
+problems <- character()
+for (name in c("run", "carried_run")) {
+  status <- system2(file.path(R.home("bin"), "Rscript"), c(file.path(here, paste0(name, ".R")), args),
+                    stdout = FALSE, stderr = FALSE)
+  if (!identical(status, 0L)) stop(name, ".R exited with ", status)
+  table <- if (name == "run") "cases.csv" else "carried_run.csv"
+  want <- utils::read.csv(file.path(here, "evidence", table), colClasses = "character")
+  got <- utils::read.csv(file.path(args[[2L]], table), colClasses = "character")
+  if (!identical(got, want)) problems <- c(problems, paste(table, "differs from the recorded evidence"))
+}
 scope <- suppressWarnings(system2("git", c("-C", repo, "status", "--porcelain", "--", "R", "src", "tests",
                                            "NAMESPACE", "DESCRIPTION", "man", "inst/design"),
                                   stdout = TRUE, stderr = TRUE))

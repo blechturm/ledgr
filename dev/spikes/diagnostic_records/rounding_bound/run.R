@@ -3,15 +3,20 @@
 # deltas within a bound that never refuses a valid run?
 #
 # The product's lot kernel plays each case for one instrument; the check is
-# then evaluated in DuckDB, in the grouped form a validation would use. Three
-# bounds are compared on every boundary:
-#   local    gamma(8 (h + 1)) * max(1, |previous|, sum |delta|, |anchor|)
-#            (the synthesis's candidate)
-#   running  gamma(8 (h + 1)) * running max of max(1, |anchor|, sum |delta|)
-#            (derivation.md)
-#   no_h     gamma(8) * the running scale (the event count gutted)
+# then evaluated in DuckDB over the two things a validation has, the ledger's
+# position deltas and the stored anchors. The rule of derivation.md:
+#   - the chain starts at 0 and compares at every anchor except the opening
+#     anchor; the opening postings count with the instrument's next boundary;
+#   - |anchor - (previous + sum(delta))| <= gamma(8 (h + 1)) * running scale,
+#     running scale = the largest of 1, |anchor| and sum |delta| so far;
+#   - a value that is not finite refuses.
 # with gamma(k) = k eps / (1 - k eps), eps = 2^-52, and h the instrument's
-# position-affecting ledger events through the boundary.
+# position-affecting ledger events through the boundary. Each column below
+# guts one part of it:
+#   local            the scale of the boundary alone (the synthesis's candidate)
+#   no_h             gamma(8), the event count dropped
+#   through_opening  the chain run through the opening anchor (round 1)
+#   no_guard         the comparison without the finite guard
 #   Rscript dev/spikes/diagnostic_records/rounding_bound/run.R <library> <output dir>
 a <- commandArgs(trailingOnly = TRUE)
 stopifnot(length(a) == 2L)
@@ -24,103 +29,124 @@ eps <- 2^-52
 gam <- function(k) k * eps / (1 - k * eps)
 
 # One instrument through the kernel. `ev`: b (boundary), op, delta (signed
-# quantity; a disposition takes the book's own net, as the product does).
-play <- function(ev) {
+# quantity), price. Opening lots sit in boundary 1. `imported` is the opening
+# position the run was handed; the product shows it until the instrument's
+# first later event and shows the book's net from then on. A disposition takes
+# the shown position, as the product does (R/terminal-outcomes.R:151-175).
+play <- function(ev, imported = NULL) {
   book <- ns$ledgr_lot_book(1L)
   ev$net <- NA_real_
+  shown <- NULL
   for (i in seq_len(nrow(ev))) {
     d <- ev$delta[[i]]
     res <- switch(ev$op[[i]],
-      open = ns$ledgr_lot_opening(book, 1L, d, 10),
-      fill = ns$ledgr_lot_fill(book, 1L, if (d > 0) 1L else -1L, abs(d), 10, 0),
+      open = ns$ledgr_lot_opening(book, 1L, d, ev$price[[i]]),
+      fill = ns$ledgr_lot_fill(book, 1L, if (d > 0) 1L else -1L, abs(d), ev$price[[i]], 0),
       dispose = {
-        before <- book$net_by_inst[[1L]]
-        ev$delta[[i]] <- -before
-        ns$ledgr_lot_disposition(book, 1L, if (before > 0) -1L else 1L, abs(before), 10)
+        ev$delta[[i]] <- -shown
+        ns$ledgr_lot_disposition(book, 1L, if (shown > 0) -1L else 1L, abs(shown), ev$price[[i]])
       })
     book <- res$book
     ev$net[[i]] <- res$applied$position_after
+    shown <- if (ev$op[[i]] == "open" && !is.null(imported)) imported else ev$net[[i]]
   }
-  ev
+  last <- !duplicated(ev$b, fromLast = TRUE)
+  anc <- data.frame(b = ev$b[last], anchor = ev$net[last], opening = ev$op[last] == "open")
+  if (!is.null(imported)) anc$anchor[anc$opening] <- imported
+  list(ev = ev, anc = anc, lots = ns$ledgr_lot_book_live(book)$qty, net = book$net_by_inst[[1L]])
 }
 
 con <- DBI::dbConnect(duckdb::duckdb())
 DBI::dbExecute(con, "PRAGMA threads=1")
-check_sql <- paste(
-  "WITH g AS (SELECT id, b, SUM(delta) delta, SUM(ABS(delta)) magnitude, COUNT(*) n,",
-  "arg_max(net, seq) net FROM ev GROUP BY id, b),",
-  "w AS (SELECT *, LAG(net, 1, 0) OVER o prev,",
-  "SUM(n) OVER (o ROWS UNBOUNDED PRECEDING) h,",
-  "MAX(GREATEST(1, ABS(net), magnitude)) OVER (o ROWS UNBOUNDED PRECEDING) running",
-  "FROM g WINDOW o AS (PARTITION BY id ORDER BY b))",
+check_sql <- function(through_opening) paste(
+  "WITH e AS (SELECT ev.id, ev.delta,",
+  if (through_opening) "ev.b cb" else paste(
+    "CASE WHEN a.opening THEN MIN(CASE WHEN NOT a.opening THEN ev.b END) OVER (PARTITION BY ev.id)",
+    "ELSE ev.b END cb"),
+  "FROM ev JOIN anc a ON a.id = ev.id AND a.b = ev.b),",
+  "g AS (SELECT id, cb b, SUM(delta) delta, SUM(ABS(delta)) magnitude, COUNT(*) n",
+  "FROM e WHERE cb IS NOT NULL GROUP BY id, cb),",
+  "w AS (SELECT g.*, a.anchor net, LAG(a.anchor, 1, 0) OVER o prev,",
+  "SUM(g.n) OVER (o ROWS UNBOUNDED PRECEDING) h,",
+  "MAX(GREATEST(1, ABS(a.anchor), g.magnitude)) OVER (o ROWS UNBOUNDED PRECEDING) running",
+  "FROM g JOIN anc a ON a.id = g.id AND a.b = g.b WINDOW o AS (PARTITION BY g.id ORDER BY g.b))",
   "SELECT id, b, h, net, prev, delta, ABS(net - (prev + delta)) err,",
   "GREATEST(1, ABS(prev), magnitude, ABS(net)) local, running FROM w ORDER BY id, b"
 )
-# Every boundary of every sequence in `evs` (a list of played event frames).
-boundaries <- function(evs) {
-  all <- do.call(rbind, lapply(seq_along(evs), function(i) {
-    cbind(id = i, seq = seq_len(nrow(evs[[i]])), evs[[i]][c("b", "delta", "net")])
+exceeds <- function(err, bound) sum(is.finite(err) & is.finite(bound) & err > bound)
+summarise <- function(name, played, refused = 0L) {
+  stack <- function(part, cols) do.call(rbind, lapply(seq_along(played), function(i) {
+    x <- played[[i]][[part]]
+    cbind(id = rep(i, nrow(x)), x[cols])
   }))
-  DBI::dbWriteTable(con, "ev", all, overwrite = TRUE)
-  z <- DBI::dbGetQuery(con, check_sql)
-  z$bound_local <- gam(8 * (z$h + 1)) * z$local
-  z$bound_running <- gam(8 * (z$h + 1)) * z$running
-  z$bound_no_h <- gam(8) * z$running
-  z
-}
-summarise <- function(name, evs, refused = 0L) {
-  z <- boundaries(evs)
-  damaged <- abs((z$net + 0.125) - (z$prev + z$delta)) > z$bound_running
+  DBI::dbWriteTable(con, "ev", stack("ev", c("b", "delta")), overwrite = TRUE)
+  DBI::dbWriteTable(con, "anc", stack("anc", c("b", "anchor", "opening")), overwrite = TRUE)
+  z <- DBI::dbGetQuery(con, check_sql(FALSE))
+  t <- DBI::dbGetQuery(con, check_sql(TRUE))
+  bound <- gam(8 * (z$h + 1)) * z$running
+  nonfinite <- !is.finite(z$err) | !is.finite(bound)
+  damaged <- abs((z$net + 0.125) - (z$prev + z$delta))
   data.frame(
-    case = name, sequences = length(evs), events = sum(vapply(evs, nrow, 1L)),
-    boundaries = nrow(z), kernel_refused = refused,
+    case = name, sequences = length(played), events = sum(vapply(played, function(p) nrow(p$ev), 1L)),
+    compared = nrow(z), kernel_refused = refused,
     max_err = trimws(formatC(max(z$err), digits = 6, format = "g")),
-    exceed_local = sum(z$err > z$bound_local),
-    exceed_running = sum(z$err > z$bound_running),
-    exceed_no_h = sum(z$err > z$bound_no_h),
-    max_ratio_running = trimws(formatC(max(z$err / z$bound_running), digits = 4, format = "g")),
-    damage_0125_refused = paste0(sum(damaged), "/", nrow(z)),
+    exceed = exceeds(z$err, bound),
+    nonfinite = sum(nonfinite),
+    exceed_local = exceeds(z$err, gam(8 * (z$h + 1)) * z$local),
+    exceed_no_h = exceeds(z$err, gam(8) * z$running),
+    exceed_through_opening = exceeds(t$err, gam(8 * (t$h + 1)) * t$running),
+    max_ratio = trimws(formatC(max((z$err / bound)[!nonfinite], 0), digits = 4, format = "g")),
+    damage_0125_refused = paste0(sum(nonfinite | damaged > bound), "/", nrow(z)),
+    damage_0125_refused_no_guard = paste0(exceeds(damaged, bound), "/", nrow(z)),
     stringsAsFactors = FALSE
   )
 }
-ev <- function(op, delta, b = seq_along(delta)) {
-  data.frame(b = b, op = rep_len(op, length(delta)), delta = delta, stringsAsFactors = FALSE)
+ev <- function(op, delta, b = seq_along(delta), price = 10) {
+  data.frame(b = b, op = rep_len(op, length(delta)), delta = delta, price = price, stringsAsFactors = FALSE)
 }
 
 # Named cases. Each exists because a bound or the kernel can fail on it.
 tiny <- 2^-33 * (1 + 2^-20)      # just over half an ulp of 2^20: every buy rounds up
+drifted <- (1000 + 0.1) - 1000   # the net a book shows after buy 1000, buy 0.1, sell 1000
 cases <- list(
-  plain4 = ev("fill", c(1000, 0.1, -1000, -0.1)),
-  big4 = ev("fill", c(1e9, 0.1, -1e9, -0.1)),
-  drift200 = ev("fill", c(2^20, rep(tiny, 200L), -2^20, -sum(rep(tiny, 200L)))),
-  deep1000 = ev("fill", c(rep(0.1, 1000L), -sum(rep(0.1, 1000L)))),
-  dust_snap = ev("fill", c(0.1, 0.1, 0.1, -0.3)),
-  flip = ev("fill", c(0.7, -1.1, 0.4, 1.5, -4.25, 2.75)),
-  carried_lots = ev(c("open", "open", "open", "open", "fill", "fill", "fill"),
-                    c(1e9, 0.1, 0.2, 3e-7, -1e9, -0.25, -0.05), b = c(1L, 1L, 1L, 1L, 2L, 3L, 4L)),
-  opposed_lots = ev(c("open", "open", "fill", "fill"), c(1e9, -1e9, -0.3, 0.3), b = c(1L, 1L, 2L, 3L)),
-  dispose_clean = ev(c("open", "fill", "fill", "dispose"), c(100.5, 1.5, 2.25, 0), b = c(1L, 2L, 2L, 3L)),
+  plain4 = list(ev("fill", c(1000, 0.1, -1000, -0.1))),
+  drift200 = list(ev("fill", c(2^20, rep(tiny, 200L), -2^20, -sum(rep(tiny, 200L))))),
+  deep1000 = list(ev("fill", c(rep(0.1, 1000L), -sum(rep(0.1, 1000L))))),
+  dust_snap = list(ev("fill", c(0.1, 0.1, 0.1, -0.3))),
+  opposed_lots = list(ev(c("open", "open", "fill", "fill"), c(1e9, -1e9, -0.3, 0.3), b = c(1L, 1L, 2L, 3L))),
+  dispose_clean = list(ev(c("open", "fill", "fill", "dispose"), c(100.5, 1.5, 2.25, 0), b = c(1L, 2L, 2L, 3L))),
+  # A carried window: the lot is 0.1, the position handed over is the
+  # predecessor's drifted net.
+  carried_imported = list(ev(c("open", "fill", "fill"), c(0.1, 0.2, -0.3)), drifted),
+  # Disposed before its first trade: the quantity is the handed-over position,
+  # one ulp (2^-46) above the lot, which the kernel's dust tolerance absorbs.
+  carried_dispose = list(ev(c("open", "dispose"), c(100.5, 0)), 100.5 + 2^-46),
+  # The kernel accepts; the check's own turnover sum overflows.
+  overflow = list(ev("fill", c(1e308, -1e308), b = c(1L, 1L), price = 1e-8)),
   # Not a bound case: the kernel refuses to dispose a net that rounding has
   # moved away from its lots (0.10000000000002274 held against a 0.1 lot).
-  dispose_after_drift = ev(c("fill", "fill", "fill", "dispose"), c(1000, 0.1, -1000, 0))
+  dispose_after_drift = list(ev(c("fill", "fill", "fill", "dispose"), c(1000, 0.1, -1000, 0)))
 )
 rows <- lapply(names(cases), function(name) {
-  played <- tryCatch(play(cases[[name]]), error = function(e) e)
+  played <- tryCatch(do.call(play, unname(cases[[name]])), error = function(e) e)
   if (inherits(played, "error")) {
-    return(data.frame(case = name, sequences = 1L, events = nrow(cases[[name]]), boundaries = NA,
-      kernel_refused = 1L, max_err = NA, exceed_local = NA, exceed_running = NA, exceed_no_h = NA,
-      max_ratio_running = NA, damage_0125_refused = class(played)[[1L]], stringsAsFactors = FALSE))
+    return(data.frame(case = name, sequences = 1L, events = nrow(cases[[name]][[1L]]), compared = NA,
+      kernel_refused = 1L, max_err = NA, exceed = NA, nonfinite = NA, exceed_local = NA, exceed_no_h = NA,
+      exceed_through_opening = NA, max_ratio = NA, damage_0125_refused = class(played)[[1L]],
+      damage_0125_refused_no_guard = NA, stringsAsFactors = FALSE))
   }
   summarise(name, list(played))
 })
 
 # Random search: mixed magnitudes, exact and near-exact closes, flips, and
-# random grouping of consecutive events into boundaries.
+# random grouping of consecutive events into boundaries. Every third sequence
+# is a carried window: it opens with the lots and the cached net that an
+# earlier random sequence ended with.
 set.seed(20261213L)
-generate <- function(n) {
+generate <- function(n, lots = numeric()) {
+  carried <- lots
   delta <- numeric(n)
-  lots <- numeric()                      # steers the generator only
-  for (i in seq_len(n)) {
+  for (i in seq_len(n)) {              # `lots` steers the generator only
     kind <- sample.int(6L, 1L)
     pos <- sum(lots)
     q <- if (kind == 1L && length(lots)) {
@@ -146,15 +172,30 @@ generate <- function(n) {
     }
     if (rem != 0) lots <- c(lots, rem)
   }
-  ev("fill", delta, b = cumsum(c(TRUE, runif(n - 1L) < 0.7)))
+  fills <- ev("fill", delta, b = cumsum(c(TRUE, runif(n - 1L) < 0.7)))
+  if (!length(carried)) return(fills)
+  fills$b <- fills$b + 1L
+  rbind(ev("open", carried, b = 1L), fills)
 }
 played <- list()
 refused <- 0L
+carried_windows <- 0L
 for (s in seq_len(3000L)) {
-  one <- tryCatch(play(generate(sample(c(8L, 30L, 120L), 1L))), error = function(e) NULL)
-  if (is.null(one)) refused <- refused + 1L else played[[length(played) + 1L]] <- one
+  before <- NULL
+  if (s %% 3L == 0L) {
+    before <- tryCatch(play(generate(sample(c(8L, 30L), 1L))), error = function(e) NULL)
+    if (!length(before$lots)) before <- NULL
+  }
+  one <- tryCatch(play(generate(sample(c(8L, 30L, 120L), 1L), before$lots), before$net),
+                  error = function(e) NULL)
+  if (is.null(one)) {
+    refused <- refused + 1L
+  } else {
+    played[[length(played) + 1L]] <- one
+    carried_windows <- carried_windows + !is.null(before)
+  }
 }
-rows[[length(rows) + 1L]] <- summarise("random3000", played, refused)
+rows[[length(rows) + 1L]] <- summarise(sprintf("random3000 (%d carried)", carried_windows), played, refused)
 
 DBI::dbDisconnect(con, shutdown = TRUE)
 utils::write.csv(do.call(rbind, rows), file.path(out_dir, "cases.csv"), row.names = FALSE, na = "")
