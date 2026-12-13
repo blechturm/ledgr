@@ -4,6 +4,10 @@
   ([macro plan WS17](../ledgr_v0_2_3_spec_packet/macro_plan.md#ws17-stored-diagnostic-trace-redesign-maintainer-2026-12-12),
   revision 27).
 - Status: seed v2. The maintainer names the review mode.
+- Revised by Claude on 2026-12-13, before any review, after the memory
+  measurement of that day and the maintainer's "okay we have to tackle this.
+  this is obviously a bad design". Section 1 gains the memory figures, D4
+  changes its recommendation, D8 is new, and Sections 4 and 6 follow.
 - Revises [seed v1](rfc_diagnostic_records_v0_2_3_seed.md) after the
   [Type 2 response](rfc_diagnostic_records_v0_2_3_response.md). D3 is
   accepted and implemented
@@ -12,8 +16,10 @@
   D6 and leaves D7 where it is (Section 5).
 - Code citations resolve at `1fface52`. Evidence: the
   [probe and its output](../../../dev/spikes/diagnostic_records/seed_v2_probe/results.txt)
-  (aggregates only), and the profile figures of the Cut 41 investigation
-  that WS17 records.
+  (aggregates only), the
+  [memory probes and their output](../../../dev/spikes/diagnostic_records/seed_v2_probe/check_results.txt)
+  of 2026-12-13 (build `131f0c71`), and the profile figures of the Cut 41
+  investigation that WS17 records.
 - The logical trace, its sequence numbers and every public read stay exactly
   as today. Only the stored form changes.
 
@@ -56,8 +62,28 @@ wanted: target 0, position 0, valued at the current close.
   that validation scans the whole logical trace. In one session, in this
   order: a whole-history explain took 10.0 s, a one-time explain 3.9 s, the
   full table 2.4 s (3.8 million rows, 593 MiB in R). On the month-start
-  run: 2.0 s, 0.9 s, 0.2 s. How much of each is validation was not
-  measured.
+  run: 2.0 s, 0.9 s, 0.2 s.
+- Memory: the validation sets the run's peak. On the every-pulse run the
+  process's peak stays at or below 1.5 GiB until publication. The validation's
+  queries then raise it to 5.6 GiB; the decision-order query
+  (`ledgr_diagnostic_decision_order_bad`, `R/diagnostic-decoder.R:137`)
+  alone adds 3.0 GiB in 2.3 s. R's heap peaks at 1.1 GiB, so the rest is
+  DuckDB's working memory. On the month-start run the same query sets the
+  peak, at 1.9 GiB. A run calls the validation three times: at registration
+  and restart on the still empty trace (0.2 s each; the first raises the
+  peak by 0.2 to 0.3 GiB) and at publication.
+- A first read of a stored run pays the same validation. On its own in a
+  fresh process it takes 3.0 s and 5.2 GiB on the every-pulse run, and 0.6 s
+  and 1.1 GiB on the month-start run. About 1 GiB of it therefore does not
+  depend on the number of stored rows.
+- A DuckDB memory limit does not bound it. With a 1 GB limit the validation
+  passes at a 1.9 GiB process peak; with 512 MB it refuses with
+  `ledgr_diagnostic_resource_exhausted`. On one thread it takes 3.3 GiB and
+  13 s.
+- Running the decision-order query over ranges of pulses bounds its memory
+  but not its time: 1,184 MiB and 6.9 s in 8 ranges, 785 MiB and 17.4 s in
+  29, 663 MiB and 48.8 s in 145, against 5,207 MiB and 2.9 s in one. Each call of
+  today's query carries a fixed cost of about 0.3 s.
 
 **A storage fault scales with these rows.** DuckDB 2.0.1 intermittently
 produces a compressed null-marker segment it then rejects, for exactly this
@@ -104,13 +130,30 @@ decides it from its own exact net.
 
 **D2. No further decision.** Implemented by the lean core.
 
-**D4. Optional, and not recommended in this amendment.** After D1 the
-read-back before commit reads about 2% of today's rows on the large run. It
-is also the check that caught every bad segment of the storage fault before
-it was committed. This seed keeps it. The summary's reductions change only
-to count certificates: decisions are explicit decision rows, clean-fill
-decisions, stored holds and certified zero holds; decision times include
-every certified pulse.
+**D4. The run does not read its own trace back (recommendation changed on
+2026-12-13).** The first draft of this seed kept the read-back before
+commit, because after D1 it reads about 2% of today's rows on the large run
+and because it caught every bad segment of the storage fault before it was
+committed. The memory figures change that: the validation costs about 1 GiB
+whatever the row count, it sets the peak of both runs measured, and it runs
+three times per run. Proposed:
+
+- The summary comes from the fold's own counts. Decisions are explicit
+  decision rows, clean-fill decisions, stored holds and certified zero
+  holds; decision times include every certified pulse.
+- Registration and restart write the empty trace's summary directly and
+  validate nothing.
+- At publication the full validation runs in debug mode only. It checks the
+  writer's own output, an internal hand-off under the fold-core rule of
+  `AGENTS.md`, and the suite runs with debug on.
+- Every read still validates before it decodes, so a corrupt store is still
+  refused before any result is shown.
+
+What this gives up: a store that was damaged between the append and the
+commit is found at the first read, not when the run ends. That is the case
+the storage fault produced, and Cut 42's stopgap is today's protection
+against it. Whether a cheap read-back should stay in production for it is
+question 6.
 
 **D5. One decoder; zero holds are generated on read.** The logical view
 gains a branch that generates zero holds from the certificates, the decision
@@ -119,6 +162,20 @@ The validation checks certificates and stored rows without generating every
 hold. With the format change: sequence numbering accounts for certified
 cells, restart clears the certificate table with the other evidence tables,
 the codec rule and store versions bump, and older stores refuse.
+
+**D8. The validation's memory does not grow with the run (new on
+2026-12-13).** A read validates what it is about to decode, and the working
+memory of that validation is bounded by a stated number of pulses, not by
+the length of the run or the width of the axis times the run. The same
+refusals stay: every stored row and every certificate is still checked
+before the first row is returned, and a failure is still
+`ledgr_diagnostic_corrupt`. The probe shows that slicing today's queries is
+not enough, because each call repeats a fixed cost (the membership states
+and the sealed-bar lookups are rebuilt per call). The implementing cut
+rewrites the validation so that the run-wide inputs are prepared once and
+the per-row work goes range by range. The reserved follow-up LDG-3210
+(macro WS9) names this cost; whether WS17 takes it over is the maintainer's
+decision.
 
 **Section 4 of v1: the trace stays on by default.** With D1 the default
 stores about 2% of today's rows on a run like the large one. Making the
@@ -131,9 +188,17 @@ On the Sharadar run that decides at every pulse, D1 would store about
 77,000 compact rows and 7,213 certificates in place of 3.6 million rows. By
 row count, store growth would fall from about 307 MiB to something near the
 month-start run's 23 MiB, and the 3.7 s of building and writing would mostly
-go. The read-back would approach the month-start run's 1.0 s. A strategy
-that keeps a broad book without trading daily keeps one stored hold per held
-name per decided pulse; for it D1 saves the unheld share of the axis only.
+go. A strategy that keeps a broad book without trading daily keeps one
+stored hold per held name per decided pulse; for it D1 saves the unheld
+share of the axis only.
+
+Memory, from the month-start run's figures: with D1 alone the every-pulse
+run's validation would cost about what the month-start run's does, so its
+peak would be near 1.9 GiB in place of 5.6 GiB, and a first read near
+1.1 GiB in place of 5.2 GiB. With D4 a run's peak would be set by snapshot
+verification and feature preparation, 1.2 to 1.5 GiB on this snapshot. D8
+is what holds for the broad book, where D1 removes few rows, and what takes
+the fixed 1 GiB off the first read.
 
 ## 5. Out of scope
 
@@ -164,5 +229,13 @@ synthesis.
 5. Can the D5 reader meet today's cost for the full table, a whole-history
    explain and a one-time explain on the large run, first read and later
    reads? Use the shared timing harness for the eventual gate.
-6. After D1, is D4 still worth a change, given what the read-back before
-   commit protects?
+6. D4: does any production path depend on the validation at publication
+   beyond the storage-fault case? Is a cheap read-back worth keeping in
+   production for that case, and which of today's queries would it be?
+7. D8: can the validation prepare the membership states and the sealed-bar
+   lookups once and check the rows range by range, with the same refusals,
+   at a peak that does not grow with the run and at about today's time?
+   Measure it on the every-pulse run and on a broad book. What is the
+   about 1 GiB that today's validation costs on the month-start run?
+8. May a point read (a one-time explain) validate only what it decodes, or
+   must every read prove the whole trace first, as today?

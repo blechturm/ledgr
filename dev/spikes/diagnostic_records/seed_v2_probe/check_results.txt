@@ -1,0 +1,70 @@
+Output of run_marks.R and check_probe.R on 2026-12-13, installed build
+131f0c71 (the Cut 41 candidate), R 4.6.1, DuckDB 2.0.1, 24 logical
+processors, strategy cut36_momentum with n = 10 on the full-history Sharadar
+cell. One measurement per line, in fresh processes; no other R job ran. Peak
+working set is the Windows process figure (ps::ps_memory_info "peak_wset").
+Not a timing record.
+
+1. Where a run's peak arises (run_marks.R). Marks cost a few milliseconds
+   each, so the run seconds are not comparable to a timed run.
+
+RUN_MARKS sharadar scheduled: run 13.5 s with 94 marks; peak working set 1937 MiB; R heap max used 1116 MiB
+RUN_MARKS   peak +1157 MiB to 1284 MiB in 3.61 s, between snapshot open and verify:in and snapshot open and verify:out
+RUN_MARKS   peak +244 MiB to 1528 MiB in 0.09 s, between query:in and query:out [WITH run_meta AS (SELECT DISTINCT run_id, snapshot_id, unive]
+RUN_MARKS   peak +408 MiB to 1937 MiB in 0.42 s, between query:in and query:out [WITH run_meta AS (SELECT DISTINCT run_id, snapshot_id, unive]
+RUN_MARKS   validation calls 3, seconds each: 0.19, 0.17, 0.57; working set before the last call 1094 MiB
+RUN_MARKS sharadar unscheduled: run 33.3 s with 149 marks; peak working set 5777 MiB; R heap max used 1123 MiB
+RUN_MARKS   peak +1103 MiB to 1230 MiB in 3.67 s, between snapshot open and verify:in and snapshot open and verify:out
+RUN_MARKS   peak +299 MiB to 1529 MiB in 0.09 s, between query:in and query:out [WITH run_meta AS (SELECT DISTINCT run_id, snapshot_id, unive]
+RUN_MARKS   peak +35 MiB to 1573 MiB in 0.09 s, between append and append run_diagnostic_implicit 65536
+RUN_MARKS   peak +308 MiB to 1886 MiB in 0.10 s, between query:in and query:out [SELECT run_id, COUNT(*) AS n, COUNT(DISTINCT diagnostic_seq)]
+RUN_MARKS   peak +822 MiB to 2709 MiB in 0.28 s, between query:in and query:out [SELECT DISTINCT i.run_id FROM run_diagnostic_implicit i JOIN]
+RUN_MARKS   peak +3068 MiB to 5777 MiB in 2.32 s, between query:in and query:out [WITH run_meta AS (SELECT DISTINCT run_id, snapshot_id, unive]
+RUN_MARKS   validation calls 3, seconds each: 0.19, 0.17, 2.81; working set before the last call 1459 MiB
+
+   The first two validation calls of a run are on the still empty trace
+   (registration and restart); the third is at publication. The statement
+   beginning "WITH run_meta" is the decision-order query
+   (ledgr_diagnostic_decision_order_bad).
+
+2. The validation on its own, as the first read of a stored run pays it
+   (check_probe.R check). The store is opened read-only in a fresh process.
+
+CHECK_PROBE sharadar scheduled: stored; compact rows 172574, full rows 18655, sealed bars 5481906
+CHECK_PROBE   memory limit 50.0 GiB, threads 24: 0.64 s, peak working set 148 -> 1168 MiB, passes
+CHECK_PROBE   memory limit 3.7 GiB, threads 24: 0.47 s, peak working set 149 -> 1076 MiB, passes
+CHECK_PROBE   memory limit 1.8 GiB, threads 24: 0.45 s, peak working set 148 -> 1046 MiB, passes
+CHECK_PROBE   memory limit 953.6 MiB, threads 24: 0.49 s, peak working set 148 -> 1037 MiB, passes
+CHECK_PROBE   memory limit 488.2 MiB, threads 24: 0.62 s, peak working set 148 -> 759 MiB, passes
+CHECK_PROBE   memory limit 50.0 GiB, threads 4: 0.52 s, peak working set 148 -> 1025 MiB, passes
+CHECK_PROBE   memory limit 50.0 GiB, threads 1: 1.27 s, peak working set 148 -> 936 MiB, passes
+CHECK_PROBE   memory limit 953.6 MiB, threads 1: 1.25 s, peak working set 148 -> 833 MiB, passes
+CHECK_PROBE sharadar unscheduled: stored; compact rows 3619427, full rows 83636, sealed bars 5481906
+CHECK_PROBE   memory limit 50.0 GiB, threads 24: 3.02 s, peak working set 148 -> 5297 MiB, passes
+CHECK_PROBE   memory limit 3.7 GiB, threads 24: 2.37 s, peak working set 148 -> 4131 MiB, passes
+CHECK_PROBE   memory limit 1.8 GiB, threads 24: 2.75 s, peak working set 148 -> 2508 MiB, passes
+CHECK_PROBE   memory limit 953.6 MiB, threads 24: 3.99 s, peak working set 149 -> 1939 MiB, passes
+CHECK_PROBE   memory limit 488.2 MiB, threads 24: 2.77 s, peak working set 148 -> 1749 MiB, refuses: ledgr_diagnostic_resource_exhausted
+CHECK_PROBE   memory limit 50.0 GiB, threads 4: 4.16 s, peak working set 148 -> 3546 MiB, passes
+CHECK_PROBE   memory limit 50.0 GiB, threads 1: 12.96 s, peak working set 148 -> 3408 MiB, passes
+CHECK_PROBE   memory limit 953.6 MiB, threads 1: 19.28 s, peak working set 148 -> 1163 MiB, passes
+
+3. The decision-order query alone over consecutive ranges of pulses
+   (check_probe.R batched). "bars range" also restricts the sealed bars to
+   the range. Each call re-reads the run's configuration, so the seconds are
+   an upper bound for a sliced version of today's query.
+
+CHECK_PROBE sharadar unscheduled:
+CHECK_PROBE   decision-order query in 1 ranges of up to 7213 pulses, bars all: 2.94 s, peak working set 170 -> 5207 MiB, bad rows 0
+CHECK_PROBE   decision-order query in 1 ranges of up to 7213 pulses, bars range: 2.93 s, peak working set 169 -> 5158 MiB, bad rows 0
+CHECK_PROBE   decision-order query in 8 ranges of up to 1000 pulses, bars all: 8.05 s, peak working set 169 -> 1612 MiB, bad rows 0
+CHECK_PROBE   decision-order query in 8 ranges of up to 1000 pulses, bars range: 6.92 s, peak working set 169 -> 1184 MiB, bad rows 0
+CHECK_PROBE   decision-order query in 29 ranges of up to 250 pulses, bars range: 17.38 s, peak working set 169 -> 785 MiB, bad rows 0
+CHECK_PROBE   decision-order query in 145 ranges of up to 50 pulses, bars range: 48.82 s, peak working set 169 -> 663 MiB, bad rows 0
+CHECK_PROBE sharadar scheduled:
+CHECK_PROBE   decision-order query in 1 ranges of up to 344 pulses, bars all: 0.58 s, peak working set 154 -> 1146 MiB, bad rows 0
+CHECK_PROBE   decision-order query in 1 ranges of up to 344 pulses, bars range: 0.54 s, peak working set 155 -> 1144 MiB, bad rows 0
+
+"compact rows" are rows of run_diagnostic_implicit, "full rows" rows of
+run_diagnostics. "scheduled" decides at month starts; "unscheduled" decides
+at all 7,213 pulses.
