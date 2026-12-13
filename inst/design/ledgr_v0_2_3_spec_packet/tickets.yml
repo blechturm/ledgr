@@ -7996,7 +7996,22 @@ cuts:
   - id: 43
     name: "Stored diagnostic trace: events, pulse headers and position anchors (macro WS17)"
     cut: "2026-12-13"
-    status: "proposed"
+    status: "accepted"
+    accepted: >-
+      2026-12-13 by the maintainer, after the cut review's round 1
+      (CHANGES_REQUIRED, six findings applied) and round 2
+      (PASS_AFTER_PATCHES, three patches applied), at 20e029ee. Told the
+      four choices of the draft (no path keeps stored holds in advance,
+      two reviewed workstreams, no ordinal column, NOT NULL fill columns),
+      that older stores refuse after the change, and the two open risks
+      (the history-explanation gate and the unprototyped membership
+      resolver), and asked "Do you accept Cut 43 as drafted at commit
+      20e029ee, so that I start with the reference-freezing ticket?", the
+      maintainer answered "yes". The acceptance adopts the rounding rule
+      of decision (5) in place of the candidate text of synthesis 2.3.
+      Implementation starts with LDG-3340, which edits no product file;
+      the private runs and every timing window wait for the maintainer's
+      word that the machine is free. No push is authorized.
     opening: >-
       Drafted by Claude at f6cf0f16 (branch claude/ws17-diagnostic-records;
       the product is release/v0.2.3 dfda8552, with R/ and src/ as at
