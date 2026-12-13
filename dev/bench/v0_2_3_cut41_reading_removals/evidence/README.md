@@ -12,7 +12,11 @@ A-02) after the blocking lint found their style; with it the product diff of
 this cut is 160 lines added and 122 removed. Everything below up to the
 timing sections was measured on `81dee06b` before those two additions; Cut
 42's evidence shows stored outputs, engine version and fingerprint equal
-from `81dee06b` through `131f0c71`.
+from `81dee06b` through `131f0c71`. The close review then strengthened one
+debug comparison (A-20): the final candidate is `2fc398a0`, which differs
+from C under `R/` in that comparison only (14 lines added and 5 removed in
+`R/availability-provider-prepared.R`; 169 added and 122 removed against B).
+See [Close review](#close-review).
 
 ## The 36 candidates
 
@@ -47,8 +51,8 @@ comparison, `provider probe` and `risk probe` the comparisons below.
 | A-15 | dropped by the cut review | | | A provider built with duplicate fixed members relies on `unique()`. | |
 | A-16 | done | `decision_view` (availability-provider-prepared.R) | +4 | When `unique()` dropped nothing, the axis is the members followed by the held nonmembers, so the member flags are a prefix; otherwise `axis %in% members` as before. Debug compares the two. | debug check (fault `members`); provider probe |
 | A-17 | done | `ledgr_marks_pulse` (fold-marks.R) | 0 | The view's `held` is keyed by the axis in axis order; `unname()` gives what the lookup by name gave. | six cells; suite with debug on (the carrier's key check) |
-| A-20 | done | `ledgr_availability_prepared_cursor` (availability-provider-prepared.R) | +18 | The cursor remembers the earliest boundary no cursor has passed, recomputed after every re-seek and every advancing scan. A nondecreasing cutoff strictly below it skips the scan; equality scans. Debug evaluates the first step of a skipped scan and refuses if it would advance. | debug check (fault `cursor`); provider probe (rewinds, repeats, an open followed by an earlier close) |
-| A-21 | done | `prepared_facts`, `decision_view`, `execution_view` (availability-provider-prepared.R) | +5 | Each view converts its cutoff once and passes seconds inside the provider. The `cutoff` field of `facts` and of the execution view keeps its class, tzone and value. `fold-carrier.R` did not need to change. | provider probe; six cells |
+| A-20 | done | `ledgr_availability_prepared_cursor` (availability-provider-prepared.R) | +27 | The cursor remembers the earliest boundary no cursor has passed, recomputed after every re-seek and every advancing scan. A nondecreasing cutoff strictly below it skips the scan; equality scans. Debug compares the cursor and its readable codes after a skipped scan with a full scan from the cursor before the seek (close review F2, nine of the lines). | debug check (fault `cursor`); provider probe (rewinds, repeats, an open followed by an earlier close) |
+| A-21 | done | `prepared_facts`, `decision_view`, `execution_view` (availability-provider-prepared.R) | +5 | Each view converts its cutoff once and passes seconds inside the provider. The `cutoff` field of `facts` and of the execution view keeps its class, tzone and value. `fold-carrier.R` did not need to change. The close review's F1 (a cutoff class whose conversion answers differently on a second call) was overruled by the maintainer: every caller is inside ledgr and passes a plain POSIXct. | provider probe; six cells |
 | A-22 | done | `ledgr_availability_restrictions` (availability-provider.R) | +2 | The lifetime branch writes nothing when no entry is inactive; a missing lifetime still takes the old lines. | provider probe; six cells |
 | C-01 | dropped by the maintainer | | | Three suite calls pass the emitter's `tick` argument. | |
 | C-02 | done | `ledgr_target_size` (strategy-helpers.R) | -3 | Three initial values were assigned again before their only readers. | suite (test-strategy-outputs.R, test-execution-and-target-semantics.R); six cells |
@@ -106,6 +110,10 @@ passes.
   at 5 and 7, seek 1 then 6). Each fault raised that item's own
   `ledgr_internal_error`.
 - C-18's debug comparison was not added, with the item dropped.
+- After the close review, on `2fc398a0`: the four faults fail as before, and
+  the review's own planted fault (a cursor moved one step inside the skip
+  branch; one instrument, boundaries -Inf and 5, seek 1 then 3) is refused
+  with debug on. C accepted it and read the wrong code.
 
 ## Outside the six workloads
 
@@ -280,21 +288,60 @@ deciding pulses' own, and on the scheduled run the count is two or three
 samples in about 2,500. The other items carry per-call estimates or no time
 in the list and have no profile figure.
 
+## Close review
+
+[close_review_69.md](../../../../inst/design/ledgr_v0_2_3_spec_packet/close_review_69.md):
+CHANGES_REQUIRED at `e72c9666` (independent clean-context Codex, Type 1,
+brief drafted by Claude). Two findings, both in
+`R/availability-provider-prepared.R`. Everything else was found clean,
+including the timing record, which the review recomputed from the private
+rows.
+
+- F1 (A-21). For a cutoff of a class whose conversion to POSIXct answers
+  differently on a second call, C's provider views answer differently from
+  B's. The review built two such classes and called the views directly.
+  **Overruled by the maintainer on 2026-12-13.** Every caller of the views
+  is inside ledgr (the fold, the corporate-action valuation and the
+  availability inspection of a stored run) and passes a plain POSIXct that
+  ledgr made; the provider is not exported. Told that, the maintainer said
+  "we have the rule to trust our internals"; asked "Should I put the removed speed-up back and reject that finding on the grounds that it is an internal hand-off?", the maintainer answered "I overrule it. we keep it and keep the timings". A-21 stays
+  as implemented. The review's patch for F1 had been applied in `c3012ab2`
+  and is reverted in `2fc398a0`.
+- F2 (A-20). The debug check of a skipped cursor seek looked one step ahead
+  from the current cursor; decision (3) prescribes a comparison with a scan
+  from the cursor before the seek. Applied with the review's patch.
+- Decision (9). The review changed a file under `R/` after the timing, so
+  whether the record stands returned to the maintainer. Asked whether to
+  measure again on the corrected build or keep the measurements with a
+  note, the maintainer answered "no I am doing other stuff with the machine", and then "I overrule it. we keep it and keep the timings". The timing
+  record stands. `2fc398a0` differs from the timed candidate C in the debug
+  comparison and in one line that also runs with debug off,
+  `if (.ledgr_debug) cur_before <- cur`, a test of a constant once per
+  cursor seek.
+
+Re-verification of `2fc398a0`, untimed (`chain41_c2.sh`): engine version and
+store fingerprint equal on B, C and `2fc398a0`; stored outputs exact against
+two runs of C on the six cells (191 of 195 columns on the runs, the rest the
+named clocks); the provider probe's digest equal on B and on `2fc398a0` with
+debug off and on; `tools/debug-comparison.R` identical (12 workloads, 57
+outputs); the census check passes; the six cells each complete with debug
+on. The review's reproducers on `2fc398a0`: the 64 ordinary provider cases
+give B's digest, the two contrived cutoff classes answer as on C (F1,
+overruled), and the planted cursor fault is refused with debug on (F2).
+
 ## Final verification
 
-- Whole suite on C (`131f0c71`), debug on and debug off: 631 tests, 8,224
-  expectations each, none failed or skipped (935 and 931 s on the unpinned
+- Whole suite on `2fc398a0`, debug on and debug off: 631 tests, 8,224
+  expectations each, none failed or skipped (886 and 862 s on the unpinned
   host; not timing evidence). The two expectations beyond the 8,222 above
   are Cut 42's.
 - `R CMD build --no-build-vignettes` and `R CMD check --no-manual
-  --no-build-vignettes` on `a27ab7a3`, the candidate plus the NEWS line (no
-  file under `R/`, `src/`, `tests/` or `tools/` differs from `131f0c71`):
-  both exit 0. The tests step passes 8,224 expectations, none failed, warned
-  or skipped. Status is 2 warnings, both the absence of built vignettes that
-  follows from the build option.
-- `tools/run-advisory-lint.R --fail-on-findings=true` on the working tree of
-  `a27ab7a3` with this record's edits: 229 files, zero findings, blocking
-  mode.
+  --no-build-vignettes` on `2fc398a0`, the final candidate with the NEWS
+  line: both exit 0. The tests step passes 8,224 expectations, none failed,
+  warned or skipped. Status is 2 warnings, both the absence of built
+  vignettes that follows from the build option.
+- `tools/run-advisory-lint.R --fail-on-findings=true` on the working tree
+  of `2fc398a0`: 229 files, zero findings, blocking mode.
 - Seven shapes over the touched lines: the change removes work that was
   computed and discarded or recomputed on every pulse (unread lookups and
   counters, the cursor scan when no boundary is passed, two conversions of
@@ -303,8 +350,8 @@ in the list and have no profile figure.
   per-instrument loop, per-element formatting, JSON, pairwise validator or
   write into an environment-held vector. The cursor's remembered boundary is
   one number per cursor, recomputed in one vector pass after a re-seek or an
-  advancing scan. The risk plan's loop is the existing loop over a
-  plan's steps.
+  advancing scan. The risk plan's loop is the existing loop over a plan's
+  steps. The debug comparison's scan runs with debug on only.
 
 ## Identity and handoff
 
@@ -343,7 +390,8 @@ Scripts, logs and installed libraries are in the scratch folder
 `C:/Users/maxth/ledgr-wt/quiet-shared/` (`chain41.sh`, `parity_all41.R`,
 `fault41.R`, `provider_probe41.R`, `risk_probe41.R`, `repeat41.sh`,
 `run-window41b.ps1`, `run-window41b-chain.ps1`, `aggregates41b.R`,
-`cell_heap41.R`, `profiles41.sh`, `final41.sh`, with their logs). Private
+`cell_heap41.R`, `profiles41.sh`, `final41.sh`, `chain41_c2.sh`, with their logs; the
+close review's reproducers are in its `reviews/` subfolder). Private
 records stay outside the repository under the Sharadar experiments folder
 `WS14-cut41-reading-removals-2` (and `WS14-cut41-reading-removals` for
 protocol 1). This folder holds aggregates and function names only.

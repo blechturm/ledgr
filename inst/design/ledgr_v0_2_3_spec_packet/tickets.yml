@@ -7388,7 +7388,21 @@ cuts:
       R heap's high-water mark is equal on both builds, asked "Do you accept the memory rise and keep Cut 41's changes, or do you want the cause tracked down first, or the cut reverted?", the
       maintainer answered "we'll keep cut41 since the core RAM issue lies somewhere else". The batch is kept with the registered
       rise; no numerical memory rule follows. The cause of the rise is
-      not established.
+      not established. Fifth disposition, maintainer, 2026-12-13, on
+      close review 69 (CHANGES_REQUIRED, two findings). F1 said that
+      A-21 changes a provider answer for a cutoff of a class whose
+      conversion answers differently on a second call. Told that every
+      caller of the provider's views is inside ledgr and passes a plain
+      POSIXct that ledgr made, the maintainer said "we have the rule to trust our internals"; asked "Should I put the removed speed-up back and reject that finding on the grounds that it is an internal hand-off?", the
+      maintainer answered "I overrule it. we keep it and keep the timings". F1 is overruled and A-21 stays; decision
+      (2)'s condition on every caller is read as every caller ledgr has
+      (Claude's wording of the ruling). F2, the debug comparison of a
+      skipped cursor seek, is applied with the review's patch. Under
+      decision (9), asked whether to measure again on the corrected
+      build or keep the measurements with a note, the maintainer
+      answered "no I am doing other stuff with the machine" and then the sentence above: the timing record
+      stands for final candidate 2fc398a0, which differs from the timed
+      C under R/ in that debug comparison only.
     opening: >-
       Drafted by Claude at release/v0.2.3 fb4b2113 on 2026-12-11 after the
       reading pass of the fold core returned its list to the maintainer,
@@ -8561,6 +8575,7 @@ workstreams:
     status: "open"
     depends_on_workstream: 68
     requires_review_acceptance: true
+    close_review: "Round 1: CHANGES_REQUIRED at e72c9666, product 131f0c71 (independent clean-context Codex CLI, gpt-6.1-sol/high, Type 1, brief drafted by Claude; [close_review_69.md](close_review_69.md)). Two findings in R/availability-provider-prepared.R, no Type 2 concern. F1 (medium, A-21): for a cutoff of a class whose conversion to POSIXct answers differently on a second call, C's provider views answer differently from B's; the review built two such classes and called the views directly. Overruled by the maintainer on 2026-12-13 (cut 41, fifth disposition): every caller is inside ledgr and passes a plain POSIXct, so the views are an internal hand-off; A-21 stays. The review's patch for F1 was applied in c3012ab2 and reverted in 2fc398a0. F2 (medium, A-20): the debug check of a skipped cursor seek looked one step ahead instead of comparing with a scan from the pre-seek cursor as decision (3) prescribes; applied with the review's patch, and its planted fault is now refused with debug on. Found clean: all 36 items accounted for; no wider product edit; no bound census helper touched; A-01 to A-07, A-09 to A-11, A-13, A-14, A-16, A-17, A-22 and every C item on their domains; 64 synthetic provider cases equal on B and debug-on C; the six parity comparisons recomputed; both successor windows recomputed from every private row (one attempt each, 144 slots, no foreign R, all six cells PASS); the peak returns reproduced; the four profiles recounted; suite, build, check and lint logs; the NEWS figures (4.073% and 2.725%). It ran no timing job, suite or package check."
     review: {mode: "Type 1", point: "after LDG-3337's final verification, before the cut closes", reason: "Check that each kept item leaves every value identical and nothing wider, against the list's own claim for it: that a deleted value has no reader on any path (run, sweep, walk-forward, pulse inspection, fixtures); that a skipped computation is skipped only where its result is unread, and that a scheduled skip still does what contract-execution-fold-core keeps on it; that a rewrite returns the same value, type, names and attributes on every input its callers can pass, including empty, NA and non-finite operands; that the scalar cash test equals all.equal() wherever the two refusals can be reached and that their class, message and order are unchanged; that the provider's public facts entry and its four operations are unchanged; that the debug checks required by decision (3) compare what they claim, run where decision (3) says and can fail; that every dropped item is named with a reason and no other change entered under R/; that no bound helper of the feature engine changed and identity is untouched; that no test was changed to make room for an item; and that the paired record supports the keep decision under decisions (6) to (8). Walk the seven shapes on the touched lines and inspect all six cells and the peak working set."}
   - id: 70
     name: "DuckDB Roaring stopgap (macro WS17, related defect)"
@@ -15861,6 +15876,25 @@ tickets:
         rfc/README.md; the DuckDB failure is recorded as its own defect
         under Cut 42 and macro WS17; the remaining options are listed
         for the maintainer, to whom the macro plan's next choice returns.
+      - >-
+        [Close review](../../../dev/bench/v0_2_3_cut41_reading_removals/evidence/README.md#close-review):
+        CHANGES_REQUIRED at e72c9666 ([close_review_69.md](close_review_69.md)).
+        F1 (A-21, a contrived cutoff class) overruled by the maintainer
+        on 2026-12-13 ("I overrule it. we keep it and keep the timings"); F2 (A-20's debug comparison) applied
+        with the review's patch. Final candidate 2fc398a0: under R/ it
+        differs from the timed C in that debug comparison only (14 lines
+        added, 5 removed; 169 added and 122 removed against B), and by
+        the maintainer's word under decision (9) the timing record
+        stands. Re-verified untimed on 2fc398a0: engine version and
+        fingerprint equal; stored outputs exact against two runs of C on
+        the six cells; provider digest equal on B and on 2fc398a0 in
+        both debug modes; the four scratch faults and the review's
+        planted cursor fault refused; debug comparison identical (12
+        workloads, 57 outputs); census passes; six cells complete with
+        debug on; whole suite 631 tests and 8,224 expectations in both
+        debug modes, none failed or skipped; package build and check
+        exit 0 with 8,224 expectations passing and the two vignette
+        warnings; blocking lint 229 files, zero findings.
   - id: "LDG-3338"
     title: "Disable DuckDB's Roaring compression on every store connection ledgr opens"
     workstream: 70
