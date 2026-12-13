@@ -228,8 +228,125 @@ in the window, and the difference between the builds is smaller and
 noisier). The cause is not established. For scale, the same cell's baseline
 peak was 1948.4 MiB before Cut 40, whose change lowered it by 137.4 MiB.
 
-Whether the batch is kept with this rise is the maintainer's decision and is
-not made in this record.
+Maintainer disposition, 2026-12-13. Asked "Do you accept the memory rise and
+keep Cut 41's changes, or do you want the cause tracked down first, or the
+cut reverted?", the maintainer answered: "we'll keep cut41 since the core
+RAM issue lies somewhere else". The batch is kept with the registered rise;
+no numerical memory rule follows.
+
+The "somewhere else" was measured the same day on C and is recorded with the
+diagnostic-records seed
+([probe output](../../../spikes/diagnostic_records/seed_v2_probe/check_results.txt)).
+The scheduled full-history run's peak is reached inside the diagnostic
+validation at publication: its decision-order query raises the peak by 408
+MiB to 1,937 MiB, from a working set of 1,094 MiB before the validation. The
+unscheduled run's peak, 5,777 MiB in that probe, is reached the same way.
+That locates where the peak is set on C. It does not establish why C's peak
+is higher than B's on the scheduled run.
+
+## Profiles
+
+Decision (10): one scheduled and one unscheduled profile per build, taken on
+2026-12-13 with [the reading pass's script](../reading/profile_read.R) as the
+reading pass used it. The scheduled profile is three runs, the unscheduled
+one run; one sample is about 15.5 ms. B `0b2525b1`, C `131f0c71`. A Codex
+review was running on the host, so these are sample decompositions and not
+timing evidence. Counts below about ten samples are inside sampling noise.
+
+| | Unscheduled, B | Unscheduled, C | Scheduled, B | Scheduled, C |
+| --- | ---: | ---: | ---: | ---: |
+| Profile samples | 2,248 | 2,112 | 2,630 | 2,520 |
+| Wall per run, s | 34.86 | 32.75 | 13.59 | 13.01 |
+| `ledgr_fold_envelope` | 1,750 | 1,640 | 1,274 | 1,177 |
+| `provider$decision_view` | 130 | 68 | 233 | 157 |
+
+The items for which the list gives a profile size, as inclusive samples:
+
+| Item | Samples counted | Unscheduled, B | Unscheduled, C | Scheduled, B | Scheduled, C |
+| --- | --- | ---: | ---: | ---: | ---: |
+| A-02 | `all.equal` under `p3_plan` and `p5_commit` | 22 | 0 | 1 | 0 |
+| A-14 | `ifelse` under the facts lookup (`prepared_facts` on B, `facts_at` on C) | 23 | 0 | 23 | 0 |
+| A-20 | `lifetime_cursor$seek` | 14 | 1 | 24 | 5 |
+| A-21 | `as.POSIXct` under the two provider views | 14 | 10 | 30 | 25 |
+| A-04 | `which` under `p3_plan` | 5 | 10 | 3 | 2 |
+| A-15 | dropped | | | | |
+
+A-02, A-14 and A-20 fall to nothing or nearly. `ledgr_cash_reconciles`, which
+replaces the two `all.equal()` calls, has 2 samples in the unscheduled
+profile on C and none in the scheduled one. A-21's conversions fall by a few
+samples, inside sampling noise. A-04 cannot be read from these profiles: the
+unscheduled run has no scheduled skip, so its `which` samples are the
+deciding pulses' own, and on the scheduled run the count is two or three
+samples in about 2,500. The other items carry per-call estimates or no time
+in the list and have no profile figure.
+
+## Final verification
+
+- Whole suite on C (`131f0c71`), debug on and debug off: 631 tests, 8,224
+  expectations each, none failed or skipped (935 and 931 s on the unpinned
+  host; not timing evidence). The two expectations beyond the 8,222 above
+  are Cut 42's.
+- `R CMD build --no-build-vignettes` and `R CMD check --no-manual
+  --no-build-vignettes` on `a27ab7a3`, the candidate plus the NEWS line (no
+  file under `R/`, `src/`, `tests/` or `tools/` differs from `131f0c71`):
+  both exit 0. The tests step passes 8,224 expectations, none failed, warned
+  or skipped. Status is 2 warnings, both the absence of built vignettes that
+  follows from the build option.
+- `tools/run-advisory-lint.R --fail-on-findings=true` on the working tree of
+  `a27ab7a3` with this record's edits: 229 files, zero findings, blocking
+  mode.
+- Seven shapes over the touched lines: the change removes work that was
+  computed and discarded or recomputed on every pulse (unread lookups and
+  counters, the cursor scan when no boundary is passed, two conversions of
+  the pulse time per view, a fill through `ifelse()`) and a full-row subset
+  read for three columns. It adds no frame, accumulator, per-row or
+  per-instrument loop, per-element formatting, JSON, pairwise validator or
+  write into an environment-held vector. The cursor's remembered boundary is
+  one number per cursor, recomputed in one vector pass after a re-seek or an
+  advancing scan. The risk plan's loop is the existing loop over a
+  plan's steps.
+
+## Identity and handoff
+
+- Identity impact: none. Stored outputs, configuration and run identities,
+  the store fingerprint and the feature-engine version are equal (above, and
+  Cut 42's evidence from `81dee06b` through `131f0c71`). This cut changes no
+  contract text. One NEWS line, whose two figures follow the timing record.
+- WS3 owns the affected point-in-time peer cells before certification; this
+  record is not a peer or public speed claim.
+- The list's section 2 (A-08, A-23 to A-27, C-16, C-17, C-19, C-20, C-23)
+  goes to the sweep-architecture RFC as input; its
+  [index row](../../../../inst/design/rfc/README.md#sweep-architecture)
+  names the list.
+- The DuckDB failure is its own defect, recorded under Cut 42 and macro WS17.
+- This is the last WS14 pass. The macro plan's next choice returns to the
+  maintainer.
+
+## Remaining options
+
+Not taken by this cut and listed for the maintainer:
+
+- The five items not done: A-12 and C-01 (suite tests call the interfaces
+  they change), C-03 and A-15 (wrong as listed), C-18 (removes no work as
+  the cut review requires it written).
+- The list's section 3 (A-18, A-19, A-28, C-22), each of which needs a
+  contract or amendment change. A-28, the complete context built on a
+  scheduled skip, is the largest at about 0.45 s of the scheduled run.
+- The cause of the peak working-set rise on the scheduled runs, which is
+  not established.
+- The diagnostic validation's memory at publication and at a first read,
+  which WS17's seed now carries.
+
+## Reproduction and data boundary
+
+Scripts, logs and installed libraries are in the scratch folder
+`C:/Users/maxth/ledgr-wt/quiet-shared/` (`chain41.sh`, `parity_all41.R`,
+`fault41.R`, `provider_probe41.R`, `risk_probe41.R`, `repeat41.sh`,
+`run-window41b.ps1`, `run-window41b-chain.ps1`, `aggregates41b.R`,
+`cell_heap41.R`, `profiles41.sh`, `final41.sh`, with their logs). Private
+records stay outside the repository under the Sharadar experiments folder
+`WS14-cut41-reading-removals-2` (and `WS14-cut41-reading-removals` for
+protocol 1). This folder holds aggregates and function names only.
 
 ## Earlier windows under protocol 1
 

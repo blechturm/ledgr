@@ -7377,7 +7377,18 @@ cuts:
       cut41-reading-removals-2, after a new A/A on B and after Cut 42's
       close is accepted; a miss restores B; the permissions above do not
       authorize a retry of the successor window. Items, cells, pairs,
-      keep rule, memory rule and host rule stand.
+      keep rule, memory rule and host rule stand. Fourth disposition,
+      maintainer, 2026-12-13, under decision (7): the successor A/A and
+      gate each completed in one try (144 slots each, none dead, no
+      foreign R process). The timing rule of decision (6) is met on all
+      six cells. The frozen checker returned the peak working set: a
+      median paired rise of 163.3 MiB on the scheduled full-history run
+      (1,822.8 to 1,986.8 MiB; A/A noise 8.5) and 36.6 MiB on the
+      short-window run (noise 14.9). Told both together, and that the
+      R heap's high-water mark is equal on both builds, asked "Do you accept the memory rise and keep Cut 41's changes, or do you want the cause tracked down first, or the cut reverted?", the
+      maintainer answered "we'll keep cut41 since the core RAM issue lies somewhere else". The batch is kept with the registered
+      rise; no numerical memory rule follows. The cause of the rise is
+      not established.
     opening: >-
       Drafted by Claude at release/v0.2.3 fb4b2113 on 2026-12-11 after the
       reading pass of the fold core returned its list to the maintainer,
@@ -15770,6 +15781,86 @@ tickets:
         input, and return the macro plan's next choice to the maintainer. On
         a revert: record the outcome, restore the baseline product, and add
         no NEWS line or WS3 handoff.
+    evidence:
+      - >-
+        [The 36 candidates](../../../dev/bench/v0_2_3_cut41_reading_removals/evidence/README.md#the-36-candidates)
+        (item 1): 31 done and 5 not, each with its reason: C-03 and A-15
+        dropped by the cut review, A-12 and C-01 dropped by the
+        maintainer, C-18 dropped at implementation because, written as
+        the cut review requires, it removes no work. The table gives
+        changed symbols, net production lines, the argument and a witness
+        per item. Product 81dee06b plus the formatting commit 131f0c71:
+        13 files under R/, 160 lines added and 122 removed against B;
+        nothing under src/ or tests/.
+      - >-
+        [Exact outputs](../../../dev/bench/v0_2_3_cut41_reading_removals/evidence/README.md#exact-outputs)
+        (item 2): two baseline runs and the candidate per cell on the six
+        cells; the four run cells compare 191 of 195 columns exactly and
+        the two sweeps 32 of 34, the rest being the named wall clocks (the
+        dense sweep's t_results settled by further runs).
+        ledgr_feature_engine_version() is ecf366fe on both builds and
+        census.R's replacement proof passes (323 reachable, 162 bound).
+        Cut 42's evidence carries the equality from 81dee06b through
+        131f0c71.
+      - >-
+        [Debug](../../../dev/bench/v0_2_3_cut41_reading_removals/evidence/README.md#debug)
+        and [outside the six workloads](../../../dev/bench/v0_2_3_cut41_reading_removals/evidence/README.md#outside-the-six-workloads)
+        (item 3): the four debug comparisons of decision (3) that belong
+        to retained items (A-02, A-13, A-16, A-20) each fail once under a
+        scratch fault that is not kept; C-18's is absent with the item,
+        and C-07's witness stays under the kernel's debug flag. Whole
+        suite with debug on and with debug off: 631 tests and 8,222
+        expectations on 81dee06b, 8,224 on 131f0c71 (the two more are
+        Cut 42's), none failed or skipped. The six cells each complete
+        once with debug on. tools/debug-comparison.R is identical in
+        fresh debug-off and debug-on processes (12 workloads, 57
+        outputs). Provider and risk-plan probes give one equal digest
+        each on baseline and candidate.
+      - >-
+        Protocol cut41-reading-removals-1 and the frozen check-pairs.R
+        were registered at bfe34d08 before any product edit, with an A/A
+        record on fb4b2113. Five gate windows under it each lost one slot
+        of the unscheduled run to the DuckDB Roaring error and were set
+        aside whole under the maintainer's dispositions; no timing was
+        read from them. Cut 42 put its setting on both builds and
+        registered successor protocol cut41-reading-removals-2.
+        [Timing](../../../dev/bench/v0_2_3_cut41_reading_removals/evidence/README.md#timing)
+        under the successor, B 0b2525b1 against C 131f0c71: the A/A and
+        the gate each ran once, 144 slots each, none dead, late or
+        retried, no foreign R process. Decision (6) is met: unscheduled
+        full-history run -1,336.2 ms at the paired median (4.07%, A/A
+        noise 108.5 ms, 12 of 12 pairs faster); scheduled full-history
+        run -349.2 ms (2.72%), short-window sweep -110.7 ms (1.34%),
+        dense sweep -92.5 ms (4.20%), short-window run -29.6 ms and dense
+        run -16.9 ms, both inside noise.
+        [Peak working set](../../../dev/bench/v0_2_3_cut41_reading_removals/evidence/README.md#peak-working-set-returned-to-the-maintainer):
+        the frozen script exits 3. Median paired rise 163.3 MiB on the
+        scheduled full-history run (1,822.8 to 1,986.8; A/A noise 8.5)
+        and 36.6 MiB on the short-window run (noise 14.9); the
+        unscheduled run falls by 73.9 MiB and no other cell moves beyond
+        its noise. One diagnostic: the R heap's high-water mark and the
+        heap in use afterwards are equal on both builds, and C runs
+        fewer collections; the cause of the rise is not established.
+        Returned to the maintainer with the saving beside the cost.
+        Maintainer disposition 2026-12-13 ("we'll keep cut41 since the core RAM issue lies somewhere else"): the batch is kept
+        with the registered rise; no numerical memory rule follows.
+      - >-
+        [Final verification](../../../dev/bench/v0_2_3_cut41_reading_removals/evidence/README.md#final-verification)
+        on a27ab7a3, the candidate plus the NEWS line: package build and
+        check exit 0 with the tests step passing 8,224 expectations and
+        two warnings from building without vignettes; blocking formatting
+        lint 229 files, zero findings; seven shapes walked, none added.
+        [Profiles](../../../dev/bench/v0_2_3_cut41_reading_removals/evidence/README.md#profiles),
+        one scheduled and one unscheduled per build: all.equal under P3
+        and P5 22 samples to 0 (unscheduled), the facts lookup's ifelse
+        23 to 0 in both, the lifetime cursor's seek 14 to 1 and 24 to 5;
+        A-21 and A-04 are inside sampling noise. One NEWS line, whose
+        figures follow the record ("about 4%" and "about a further 3%").
+        WS3 receives the affected point-in-time peer cells; the list's
+        section 2 is linked from the sweep-architecture row of
+        rfc/README.md; the DuckDB failure is recorded as its own defect
+        under Cut 42 and macro WS17; the remaining options are listed
+        for the maintainer, to whom the macro plan's next choice returns.
   - id: "LDG-3338"
     title: "Disable DuckDB's Roaring compression on every store connection ledgr opens"
     workstream: 70
