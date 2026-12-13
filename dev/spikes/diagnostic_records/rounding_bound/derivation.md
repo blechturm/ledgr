@@ -11,10 +11,14 @@
   [`evidence/carried_run.csv`](evidence/carried_run.csv) from
   [`carried_run.R`](carried_run.R); both reproduced by [`check.R`](check.R).
 
-## State: revision 2, awaiting its second review
+## State: revision 2, reviewed twice
 
 [Codex's review of revision 1](review_round1.md) returned **unsound as
-written**. This revision answers it. It has not been reviewed.
+written**. This revision answers it. [Codex's second review](review_round2.md)
+returned **sound with corrections, no remaining numerical blocker**: one
+wording correction, applied under "For the cut". The numerical bound is
+ready for the WS17 cut to adopt. The witnesses on a stored run listed under
+"For the cut" are still owed by the cut.
 
 | Finding | State |
 | --- | --- |
@@ -277,7 +281,10 @@ What the rule cannot see:
   the cut records when it adopts them: the running scale in place of the
   boundary's (this derivation); the opening anchor compared with the
   configuration and the chain started at the lots (maintainer, 2026-12-13);
-  the refusal above `2^1022` (maintainer, 2026-12-13).
+  the refusal of a difference or bound that is not finite (maintainer,
+  2026-12-13). `2^1022` is not a ceiling the check enforces: up to it no
+  such refusal can happen, and above it one may. Buy and sell `2^1022` in
+  one boundary has a turnover of `2^1023` and passes (review round 2).
 - Premises the cut must keep true and witness on a stored run: the opening
   anchor is the configured opening position; every later anchor is the
   kernel's cached net after its boundary's last event, on every path that
