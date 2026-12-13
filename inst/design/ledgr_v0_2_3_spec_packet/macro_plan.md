@@ -109,6 +109,9 @@ implementation cut after WS14 and before the final format/data freeze.
 Revision 28 records the maintainer's 2026-12-12 decision that a stopgap for
 the DuckDB storage fault lands as its own one-ticket cut (Cut 42) before
 Cut 41's timing.
+Revision 29 records the maintainer's 2026-12-13 acceptance of the
+diagnostic-records synthesis: WS17's design is decided, its cut may now be
+written, and WS17 takes reserved LDG-3210 over from WS9b.
 
 
 Cut 30 (plain test suite) and Cut 31 (product cleanup) are closed. See
@@ -659,7 +662,8 @@ freezes behavior (synthesis Section 6).
   on the WS16 lean core before the switch, including whether sweep workers
   share prepared planes ([lean core skeleton RFC](../rfc/README.md#lean-core-skeleton),
   memory checkpoint).
-- **LDG-3210, reserved for the later WS9b cut (maintainer, 2026-11-05).**
+- **LDG-3210, reserved for the later WS9b cut (maintainer, 2026-11-05);
+  moved to WS17 on 2026-12-13 (revision 29).**
   Reduce cold full-trace diagnostic validation/decode memory and time without
   weakening exact corruption refusal or adding a second reader. The accepted
   WS25 exception is the measured input: private largest-workload peak rises
@@ -669,9 +673,10 @@ freezes behavior (synthesis Section 6).
   `ledgr_run()` pays store-wide validation three times: registration and
   restart over an empty trace, then publication over the full trace; the first
   public read on the opened handle validates once more. The H1 private-commit
-  peak rises inside registration and publication. The ID is routed here for
-  the next WS9b cut and is not operative implementation authority before that
-  cut is written and accepted.
+  peak rises inside registration and publication. The ID was routed here for
+  the next WS9b cut. Since revision 29 WS17 owns this diagnostic repair; WS9's
+  other memory and worker obligations stay here. It is not operative
+  implementation authority before WS17's cut is written and accepted.
 
 ### WS10. Economics (C11, C12a, U2, X2): design and implementation
 
@@ -2248,12 +2253,23 @@ implementation.
   positions as rows at first; consider separate storage for fills and kept
   positions so that no column is partly null; take the summary from the
   fold's counts so that publication does not read the trace back.
+- **Decided, 2026-12-13 (revision 29).** The maintainer accepted the
+  [diagnostic-records synthesis](../rfc/rfc_diagnostic_records_v0_2_3_synthesis.md) with
+  three changes, after its Type 1 final review. It decides D1 (events,
+  pulse headers and exact position anchors in place of hold rows), D4, D5,
+  D8 (the validation reads the stored events and trusts the anchors) and
+  the trace on by default. D2 is implemented by the lean core, D6 is
+  withdrawn and D7 keeps its separate route. The Route and Design inputs
+  bullets above are the record of 2026-12-12, superseded where they differ.
+  WS17 owns reserved LDG-3210's diagnostic validation and decode repair.
 - **Order.** The RFC work needs no cut and starts now. The implementation
   cut follows the accepted synthesis and the close of Cut 41, WS14's last
   pass, and precedes the final format/data freeze (rule 5), because it
   changes the diagnostic codec rule and the store version. Older stores
   refuse; no migration (pre-CRAN policy). It is not a WS14 pass.
-- **Gate.** The synthesis sets it. It includes at least: exact logical
+- **Gate.** The synthesis sets it, in its Section 5 as changed at
+  acceptance; the cut settles the rounding bound of its Section 2.3 before
+  implementation tickets are accepted. It includes at least: exact logical
   trace, explanation, summary, sequence and economic parity on WS15's proof
   families, with the private Sharadar reference and the unscheduled
   full-history run; the corruption refusals kept; no strategy code run on
@@ -2462,6 +2478,14 @@ defined there.
   the cut review, to land before Cut 41's timing?", the maintainer answered
   "agreed". Cut 42 owns it. The decision orders the cut; the cut itself is
   accepted separately after its review.
+- **Diagnostic-records synthesis accepted, 2026-12-13 (revision 29):** After
+  the Type 1 final review (PASS with corrections) the maintainer was asked
+  "Do you accept the decision document with my three changes (the two
+  memory limits become record-only, and the cache needs your yes first),
+  accept it as written, or send it back?" and answered "accepted", read as
+  the first option. WS17's design is decided and its cut may be written;
+  WS17 takes reserved LDG-3210 over from WS9b. No contract, codec or store
+  change ships by this entry; the cut is accepted separately.
 
 
 A, B and the scope answers were accepted with this plan on 2026-10-28. The

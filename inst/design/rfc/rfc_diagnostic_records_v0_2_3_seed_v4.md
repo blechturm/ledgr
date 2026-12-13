@@ -2,6 +2,9 @@
 
 - Author: Claude, 2026-12-13, at the maintainer's request.
 - Status: seed v4. The maintainer names the review mode.
+- Historical input since 2026-12-13: the
+  [accepted synthesis](rfc_diagnostic_records_v0_2_3_synthesis.md) decides D1, D4, D5, D8
+  and the default. This seed is not implementation authority.
 - Revises [seed v3](rfc_diagnostic_records_v0_2_3_seed_v3.md) after its
   [Type 2 response](rfc_diagnostic_records_v0_2_3_response_v3.md) (Codex,
   2026-12-13, **Revise before synthesis**, the second in a row). The response

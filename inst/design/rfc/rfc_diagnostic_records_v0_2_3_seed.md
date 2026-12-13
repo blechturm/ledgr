@@ -2,6 +2,9 @@
 
 - Author: Claude, 2026-11-09, at the maintainer's request.
 - Status: seed. The maintainer names the review mode.
+- Historical input since 2026-12-13: the
+  [accepted synthesis](rfc_diagnostic_records_v0_2_3_synthesis.md) decides D1, D4, D5, D8
+  and the default. This seed is not implementation authority.
 - Amends: the [per-pulse durable records synthesis](rfc_per_pulse_durable_records_v0_2_3_synthesis.md)
   (accepted 2026-11-03, implemented in Cut 11) Sections 2-3, and the
   [lean core pulse plumbing synthesis](rfc_lean_core_pulse_plumbing_v0_2_3_synthesis.md)

@@ -4,6 +4,9 @@
   ([macro plan WS17](../ledgr_v0_2_3_spec_packet/macro_plan.md#ws17-stored-diagnostic-trace-redesign-maintainer-2026-12-12),
   revision 27).
 - Status: seed v2. The maintainer names the review mode.
+- Historical input since 2026-12-13: the
+  [accepted synthesis](rfc_diagnostic_records_v0_2_3_synthesis.md) decides D1, D4, D5, D8
+  and the default. This seed is not implementation authority.
 - Revised by Claude on 2026-12-13, before any review, after the memory
   measurement of that day and the maintainer's "okay we have to tackle this.
   this is obviously a bad design". Section 1 gains the memory figures, D4
