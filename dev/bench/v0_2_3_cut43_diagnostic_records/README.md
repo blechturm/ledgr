@@ -1,0 +1,363 @@
+# Cut 43: frozen trace records, maps and inventories (LDG-3340)
+
+Entry record of [Cut 43](../../../inst/design/ledgr_v0_2_3_spec_packet/tickets.yml)
+(stored diagnostic trace redesign, macro WS17). Nothing under `R/`, `src/` or
+`tests/` changes with this folder.
+
+**State.** Acceptance items 1, 3, 4 and 5 of LDG-3340 are done for the made-up
+families. Item 2 (the two private Sharadar runs) and item 6 (the protocol's
+registration and base measurements) are open: both wait for the maintainer's
+word that the machine is free.
+
+## Files
+
+| File | What it does |
+| --- | --- |
+| `lib.R` | The canonical text form of a record (a double is its 64 bits) and the comparison of two record directories. |
+| `run.R` | Runs every proof family on one installed build through the exported readers and writes its record. |
+| `boundary.R` | The boundary map witnessed on each run; its two tables are part of every record. |
+| `fieldmap.R` | The field map's claims about a clean hold, counted on a store of the base form (`run.R --base-form`); not part of the frozen records. |
+| `check.R` | Reruns `run.R` on a build and diffs against `records/`. |
+| `gut.R` | Shows that the comparison can fail. |
+| `report.R` | One line per family; writes `records/aggregates.csv`. |
+| `records/` | The frozen records of the pinned base build: one file per family, `manifest.csv` with a digest per table and per column, `aggregates.csv`. |
+
+The base build is product `2fc398a0` (release/v0.2.3 `dfda8552`), installed
+in a pinned library outside the repository; Windows R 4.6.1, duckdb 2.0.1.
+
+```
+Rscript dev/bench/v0_2_3_cut43_diagnostic_records/check.R --lib=<library> --scratch=<new dir>
+Rscript dev/bench/v0_2_3_cut43_diagnostic_records/check.R --lib=<library> --scratch=<new dir> --reopen
+Rscript dev/bench/v0_2_3_cut43_diagnostic_records/gut.R --scratch=<new dir>
+Rscript dev/bench/v0_2_3_cut43_diagnostic_records/report.R
+```
+
+## What a record holds
+
+Per run, read through exported functions from the handle `ledgr_run()`
+returned: the full trace (`ledgr_results(bt, "diagnostics")`), the
+availability plane, equity, returns, fills, trades and ledger; the
+explanation of one instrument's whole history and of single decisions
+(`ledgr_run_explain()`), for up to three instruments at the first, middle
+and last pulse, asked forward and again backward; the completion record, the
+valuation summary, the corporate-action summary and the metrics. Two reads
+have no exported function: the sizing summary
+(`ledgr:::ledgr_run_sizing_summary()`) and the stored summary row (table
+`run_diagnostic_summary`, whose columns Cut 43 keeps), with the logical row
+count. `reopen` records what the store does when the run is closed and
+opened again. A refusal is recorded as its condition classes and message.
+
+Row order is kept as returned. A table of more than 500 rows is not written;
+its row count and one digest per column are its record. No wall-clock column
+had to be excluded: two runs of the base build give identical records.
+
+The frozen records are extracted through the base build's own readers before
+any product edit. The comparison reads these files; no code reads a store of
+the old form with a build of the new one.
+
+## Families
+
+Each family names the suite scenario it reuses. `helper` is
+`tests/testthat/helper-workloads.R`.
+
+| Family | What it exercises | Reuses |
+| --- | --- | --- |
+| `quiet` | holds only, no fill | test-result-reads-and-explanations.R:43 |
+| `fill_heavy` | fills on every third pulse under a cost chain and a weight cap (risk-changed decisions) | helper `costed_run()` |
+| `tight_cash` | cash rejections | helper `tight_cash_run()` |
+| `turnover` | 20 instruments trading on each of 120 pulses | new |
+| `sizing_mixed` | helper instructions, a pulse with no instruction, raw targets | helper `sizing_notice_run()` |
+| `sizing_rounding` | rounded, rounded-to-zero and liquidation instructions | test-strategy-outputs.R:472 |
+| `sizing_unavailable` | an instruction without a price | test-execution-and-target-semantics.R:85 |
+| `sizing_integer_2`, `sizing_integer_3` | an exact instruction that changes nothing, on pulse two or three | the probe of the per-pulse records synthesis, Section 3 |
+| `halted_flat`, `halted_hold` | a halted member, a held nonmember, declared sessions | test-strategy-decision-axis.R:15,254 |
+| `stale_marks` | stale and frozen marks, a queued exit | test-valuation-and-terminal-outcomes.R:56 |
+| `lifetime_terminal` | a lifetime-terminal disposition in P1 | test-fold-accounting.R:499 |
+| `empty_axis` | pulses with no instrument decision, strategy state | test-context-planes-and-strategy-state.R:159 |
+| `skip_*` (eight) | due and skipped pulses: no holding, freeze and exit, sold while frozen, a terminal, a held nonmember, re-entry with state, a horizon stop, a refusal for a sold instrument | helper `scheduled_skip_run()` |
+| `weekly` | a weekly schedule over missing bars | test-fold-core.R:576 |
+| `opening_book`, `opening_sold` | opening positions, one sold to zero and then held | helper `opening_book_run()`, `opening_run()` |
+| `opening_zero` | opening positions configured as zero and as negative zero | new |
+| `carried_lot` | a carried lot whose handed-over position is 164 ulps from the lot, then traded | dev/spikes/diagnostic_records/rounding_bound/carried_run.R |
+| `carried_lot_disposed` | a carried lot one ulp from its handed-over position, acquired before any trade | new |
+| `dividend` | a cash dividend with a fill at the entitlement open | test-persistence-fold-evidence.R:392 |
+| `fill_then_acquisition` | a fill and a cash acquisition of one instrument on one day | test-persistence-fold-evidence.R:417 |
+| `acquisition`, `spin_off` | the corporate-action composition over eight instruments | test-persistence-fold-evidence.R:8 |
+| `continued_window_1`, `continued_window_2` | a window whose final decision executes at the next open, and the window that carries its lots | test-walk-forward-fold-lifecycle.R:51 |
+| `reconcile_stop` | INCOMPLETE at the affordability reconciliation | test-fold-core.R:398 |
+| `valuation_stop` | INCOMPLETE at the valuation horizon | test-valuation-and-terminal-outcomes.R:90 |
+| `fold_raises` | a strategy error on day four with an opening position posted | test-fold-core.R:225 |
+| `restart`, `restart_composition` | a failed attempt replaced by a second one | helper `seeded_restart_run()`; test-persistence-fold-evidence.R:8 |
+| `recovered` | a committed fold whose run row says RUNNING, finalized by the next call | test-persistence-completion-evidence.R:110 |
+| `membership_reentry` | complete sets: an exit, a held nonmember, a re-entry | the E3 prototype's fixture |
+| `membership_partial` | a partial set adding a member, a complete set dropping a held one | new |
+| `membership_interval` | interval facts: one that ends, one asserting a held instrument out | new |
+| `held_nonmembers` | members rotating over 30 instruments, a growing tail of held nonmembers | new |
+| `fractional`, `fractional_to_zero` | fractional quantities, sales to exactly zero | the E3 prototype's fixture; new |
+| `broad` | 100 instruments over 500 pulses, almost all holds | the E3 prototype's fixture |
+
+Against the proof families of the per-pulse records synthesis, Section 6:
+(1) quiet and fill-heavy; (2) sizing; (3) sessions, restrictions, marks,
+terminals and empty axes; (4) schedules; (5) openings, carried lots, corporate
+actions and continued final fills; (6) stops, rollback, restart and
+publication recovery are covered as listed. (7), the two private runs, is
+open. The WS17 additions: partial and interval membership, exits and
+relisting, tied settlements, high turnover and held nonmembers are covered;
+signed zero is covered only as far as it can be reached (finding 5).
+
+Not in the runner, and left with the suite cases that mock product
+functions: a transfer that fails inside the terminal write
+(test-persistence-fold-evidence.R:343,
+test-verification-terminal-and-snapshot-gates.R:14) and an interrupted
+equity finalization (test-persistence-telemetry-and-recovery.R:38). A run
+store separate from its snapshot store is built only through internals
+(test-result-reads-and-explanations.R:201) and is not a family.
+
+## Results on the base build
+
+`records/aggregates.csv` has one line per family.
+
+- **Reproducible.** `check.R` on the base build passes: 927 tables of 47
+  families equal the frozen records, on a first read and again with every
+  run read after close and reopen (`--reopen`). `reconcile_stop` is the one
+  run the store refuses to reopen (finding 2); its record is its first read
+  in both modes.
+- **The comparison can fail.** `gut.R` alters `fractional/diagnostics` four
+  ways (the last bit of one position, one zero sign, two rows swapped, one
+  sequence number shifted). Each is reported, with the table's file present
+  and from the manifest's digests alone; the unaltered copy is equal.
+- **Totals.** 47 families, 927 tables, 58,237 trace rows; 1.76 MB of kept
+  records. `fold_raises` has no trace read (finding 3).
+
+## Field map
+
+Logical row kinds, from `loop_expand` (`R/fold-loop.R:950-1018`) and the
+logical union (`R/diagnostic-decoder.R:13-35`). Only the clean hold changes
+its stored form.
+
+| Row kind | Stored today | Under codec rule 2 |
+| --- | --- | --- |
+| Strategy intent disclosure (decision, no instrument) | `run_diagnostics` | unchanged; a single sequence outside the decision block |
+| Empty-axis disclosure (decision, no instrument) | `run_diagnostics` | unchanged; the pulse has no block and no header |
+| Raw-sizing notice and sizing instructions | `run_diagnostics` | unchanged |
+| Valuation, scheduled-skip, evidence and risk rows | `run_diagnostics` | unchanged |
+| Instrument decision that is not clean (risk-changed, a mark that is not the current close, a sizing reason, a rejected or restricted change) | `run_diagnostics` | unchanged; a member of its pulse's block |
+| Rejection, and a fill that is not clean | `run_diagnostics` | unchanged |
+| Clean fill: its decision and its execution | one row of `run_diagnostic_implicit` | unchanged; the decision is a member of the block |
+| **Clean hold** | one row of `run_diagnostic_implicit` | **not stored; derived as below** |
+| Reconciliation, stop rows, the exception row | `run_diagnostics` | unchanged |
+
+A clean hold's 22 logical fields:
+
+| Field | Derivation |
+| --- | --- |
+| `run_id`, `ts_utc`, `decision_ts_utc` | the pulse header |
+| `diagnostic_seq` | the header's `base_seq` plus the cell's ordinal |
+| `instrument_id` | the resolved axis at that ordinal |
+| `stage`, `outcome`, `reason_code`, `reasons` | constants: `decision`, `recorded`, `decision_recorded`, `decision_recorded` |
+| `target`, `quantity`, `target_before_risk`, `target_after_risk`, `position_before`, `position_after` | one value: the latest P1 anchor through the pulse or P4 anchor before it, the opening anchor first, positive zero where the complete keys show none |
+| `price` | the sealed close of the instrument's bar at the pulse |
+| `mark_source`, `mark_age` | constants: `current_close`, 0 |
+| `execution_ts_utc`, `event_seq`, `feature_identity_json` | missing |
+| `detail_json` | the constant `{}` |
+
+Presence: a hold exists for each cell of the header's extent that is not a
+stored decision; the header's `holds` is their count. Order: the sequence.
+The compact `decision_order` of a hold is no longer stored; stored pairs
+keep theirs.
+
+**No stored ordinal is needed.** A decision's sequence is its block's base
+plus its context ordinal for stored decisions and compact rows alike
+(`R/fold-loop.R:975,1051`). Counted on the base stores of all families
+(`fieldmap.R`): 959 decision blocks with 54,105 cells, of which 51,100 are
+stored as clean holds; 670 blocks are all holds and 168 have none. No block's
+sequences are broken (0 of 959), and no compact row's stored decision order
+gives another ordinal than its sequence minus the block's base (0). Of the
+51,100 holds none has a target, position before and position after that
+differ, zero sign included; none has a mark other than the current close at
+age zero; none has a price other than its sealed bar's finite close.
+
+**One consequence for refusals.** Today a hold stores its price, and the
+validation compares it with the sealed bar (`R/diagnostic-decoder.R:380-385`),
+so a sealed close changed after the run is refused on a diagnostic read.
+Under the new form a hold's price is read from the bar. A changed close on a
+hold cell then leaves the diagnostic validation with nothing to compare; it
+is snapshot verification's to refuse. Stored pairs and stored decisions keep
+the comparison. The one suite case that damages a sealed bar
+(test-result-reads-and-explanations.R:234) damages the bar of a clean fill
+and still refuses. This follows from the accepted synthesis (2.1, "its price
+is the sealed close"; 2.2 check 5 counts finite closes); it is stated here
+because it narrows what a diagnostic read refuses.
+
+## Boundary map
+
+Where a position changes, with the owner of its exact net, its ledger rows,
+its key and the decisions that show it. Each row is argued from the producer
+and witnessed by `boundary.R` on every family.
+
+| Path | Exact net owner | Ledger rows and key | Last event | First shown |
+| --- | --- | --- | --- | --- |
+| Opening (phase 0) | the configured opening positions, which become the fold's first positions (`R/backtest-runner.R:533-538`, `R/fold-loop.R:142,857`) | one CASHFLOW row per lot, source `opening_position`, written by attempt initialization before the fold's transaction (`R/run-resume.R:33-42`, `R/fold-event-buffer.R:88-143`); one boundary per instrument with a posting | the instrument's last opening posting | the first pulse's decisions, until the instrument's first later boundary |
+| Disposition in P1 (phase 1), scheduled or lifetime-terminal | the positions each settlement installs (`R/fold-loop.R:296-301`), recorded with the installed net (`R/fold-facts.R:199-214`) | DISPOSITION rows (`R/terminal-outcomes.R:190`, `R/corporate-action-settlement.R:594`); key: instrument and the pulse | the one disposition row | the same pulse's decisions: P1 precedes them |
+| Fill in P4 (phase 4), a continued window's final execution included | the book's net after the fill (`R/fold-loop.R:664-665`) | FILL rows; key: instrument and the pulse that decided the fill | the instrument's fill of that pulse | the next pulse's decisions |
+
+Arguments the witnesses do not carry alone:
+
+- **Nothing else changes a position.** The ledger admits three event types
+  and four sources (`R/db-schema-current.R:80-83`). Corporate-action cash
+  rows carry a position delta of zero
+  (`R/corporate-action-settlement.R:498-504`); the research policy reports a
+  spin-off without posting a position (`spin_off`: its ledger holds the six
+  opening postings and one fill).
+- **One P1 change per instrument and pulse.** P1 posts cash, then the plan's
+  scheduled dispositions, re-reads the view, and then disposes what is still
+  held and lifetime-inactive (`R/fold-facts.R:272-322`). An instrument
+  disposed by the first step is no longer held at the second. A disposition
+  takes a live position to zero, so its net always changes. Repeated changes
+  of one instrument inside one P1 are not reachable through the public
+  producers; the two helper calls of the E3 prototype are not a run.
+- **A fill's pulse is the pulse that decided it.** That is the time of its
+  execution row in the trace. The fills table's `recording_pulse_ts_utc` is
+  the pulse the execution falls in, one pulse later; the anchor of decision
+  (2) is keyed by the deciding pulse. (`boundary.R` first used the later
+  pulse and reported unexplained changes on five of twelve families, which
+  is also how it is known that the witness can fail.)
+- **The opening's two authorities.** Until an instrument's first later
+  event the trace shows the configured position, not the lots' net
+  (`carried_lot`: 164 ulps apart, and the configured value is shown). After
+  the first fill or disposition it shows the kernel's net. The rounding
+  rule's opening rule and the explanation's eligibility test (decision (8))
+  rest on this.
+
+Witness over the 46 families with a trace: 3,007 boundaries (50 openings,
+10 dispositions in P1, 2,947 fills in P4), of which 2,993 are shown by a
+later decision of the instrument; the other 14 are followed by another
+boundary before the next decision, or by none.
+
+| Count | Result |
+| --- | --- |
+| Shown positions that change between two decisions with no boundary between them | 0 |
+| Positions shown after a P1 or P4 boundary that are not the lot kernel's net, bit for bit | 0 |
+| Openings shown otherwise than configured, bit for bit | 0 |
+| Boundaries of phase 1 or 4 with more than one ledger event | 0 and 0 |
+| Boundaries the rounding rule would refuse, with the shown positions as anchors | 0 |
+
+The kernel's net is computed by replaying each instrument's ledger rows
+through the product's lot functions, as the rounding spike does.
+
+## Inventories
+
+### Readers of a stored trace table under `R/`
+
+- Ten decode calls: `R/availability-results.R:22,34,42,73`,
+  `R/corporate-action-results.R:184`, `R/run-finalize.R:126`,
+  `R/valuation-summary.R:81,104,497,639`.
+- One direct read of stopped rows in `run_diagnostics`:
+  `R/availability-results.R:118`. Stop rows stay stored rows.
+- Two summary reads: `R/sizing-evidence.R:166`, `R/valuation-summary.R:622`.
+- The summary reduction and the validation themselves:
+  `R/diagnostic-codec.R:34-65`, `R/diagnostic-decoder.R:285-463`.
+- Writers and sequence allocation: `R/fold-loop.R:838-897,1029-1066`,
+  `R/availability-diagnostic-writer.R`, `R/output-handler.R:124-153,534-570`,
+  `R/diagnostic-decoder.R:524-537`; clearing: `R/run-resume.R:15-24`;
+  schema: `R/db-schema-current.R:318-362,402-404`.
+
+### Tests that read or damage a stored trace table
+
+| Test | Table | What it does and expects | Under codec rule 2 |
+| --- | --- | --- | --- |
+| test-persistence-fold-evidence.R:74 (line 93) | `run_diagnostics` | reads stage, outcome and reason of failed runs | unchanged |
+| test-persistence-fold-evidence.R:198 | `run_diagnostics` | reads risk-changed decision rows; deletes one and expects `ledgr_diagnostic_corrupt` | unchanged: the row is a stored decision; its deletion leaves a hole in the block |
+| test-persistence-fold-evidence.R:286 | `run_diagnostic_implicit` | reads the first pulse's compact rows (one hold, one fill pair) with their `decision_order`; five damages: a deleted compact row (coverage), reversed sequences (sequence), a wrong axis position and a wrong context rank (decision order), a changed fill price (association); a duplicate key is refused by the table | the hold row no longer exists. Properties to keep: missing compact evidence, a sequence permuted inside a pulse, an axis position and a context rank that disagree with the resolved axis, a fill that disagrees with its ledger event, duplicate keys. The injections move to the pair row, the header and the anchors |
+| test-persistence-completion-evidence.R:32 | `run_diagnostics` | reads, deletes the stop row (`ledgr_diagnostic_corrupt` at run and at open), restores | unchanged; a hold-only prefix now restores headers and anchors too if the test clears them |
+| test-persistence-current-format.R:8 | catalogue | pins schema 128 and the frozen catalogue rows | format exception of decision (12): literals and the two catalogue fixtures |
+| test-persistence-current-format.R (fingerprint cases, to line 201) | markers | pins the codec rule in the fingerprint | format exception: codec rule 2 |
+| test-persistence-current-format.R:229 | `run_diagnostics` | drops the table and expects "Missing table" | unchanged |
+| test-result-reads-and-explanations.R:43 (line 77), :246 (line 262) | `run_diagnostics` | reads stored rows before and after reads to show a read writes nothing | unchanged; the new tables join the list of what a read must not change |
+| test-result-reads-and-explanations.R:201 | `snapshot_bars`, `run_diagnostic_implicit` | changes the first bar's close, then the first compact row's price; expects `ledgr_diagnostic_corrupt` | unchanged: the first decision is a clean fill, whose row stays |
+| test-verification-terminal-and-snapshot-gates.R:14 | `run_diagnostics` | fails the append of that table inside the terminal write and restarts | unchanged; the same failure on the new tables is a new injection point |
+| test-fold-core.R:277 | `run_diagnostics` | seven stored rows, a rolled-back write, then the exception row continues the sequence at eight | unchanged. For LDG-3341: the exception path's summary must equal today's with rows already stored |
+| test-fold-core.R:304,323 | sink | the diagnostic writer's chunking and retry, through a mock sink | unchanged |
+| test-event-staging-and-parallel-sweeps.R:334 | memory sink | the memory sink's keep rule | unchanged; sweeps keep no trace |
+| test-context-feature-path.R:243, test-context-inspection.R:27 | `run_diagnostics` | row counts are unchanged by a refused sweep and by pulse inspection | unchanged; counts of the new tables may be added |
+| test-context-planes-and-strategy-state.R:145 | `run_diagnostics` | reads the exception row of a failed run | unchanged |
+
+### Refusal witnesses that exist today
+
+All raise `ledgr_diagnostic_corrupt` unless noted.
+
+- Missing or duplicated summary row; a summary whose hash does not match
+  (`R/diagnostic-codec.R:158-184`).
+- Missing coverage or another codec rule; a logical count, distinct count,
+  first or last sequence that disagrees with the coverage row
+  (`R/diagnostic-decoder.R:324-373`). Suite: fold-evidence :198 and :286
+  ("coverage"), completion-evidence :32.
+- Association: a mark that is not the current close at age zero, a missing
+  bar, a price that is not the bar's close, a fill that disagrees with its
+  ledger event in type, instrument, time, quantity, price or position, a
+  decision not before its execution, a hold whose target or position after
+  differs from its position before (`:374-409`). Suite: fold-evidence :286
+  ("association"), result-reads :201.
+- Execution order inside a pulse (`:410-432`); decision order and sequence
+  against the resolved axis (`:137-283,433-448`). Suite: fold-evidence :286.
+- Backend allocation failure: `ledgr_diagnostic_resource_exhausted`
+  (`:41-63`).
+- Store gate: an older, newer, unmarked or mismatched store,
+  `ledgr_store_rebuild_required` (test-persistence-current-format.R).
+
+### New faults of decision (11)
+
+A missing header; a duplicated header (refused by the key); a gap and an
+overlap in the sequence intervals; a missing anchor; an extra anchor; two
+anchors for one boundary (refused by the key); an anchor with the wrong
+phase; an anchor tied to the wrong ledger event; an omitted block; an
+outside-axis bar standing in for a missing close; a fractional anchor
+changed by 0.125; and each of these outside the window a filtered read asks
+for. The E4 prototype planted eight faults; five of them are representable
+today and refuse there too.
+
+## Findings for the maintainer
+
+1. **The disposition refusal of LDG-3339 is reachable through
+   `ledgr_run()`.** A carried lot of 0.1 with a handed-over position of
+   `(1000 + 0.1) - 1000`, acquired for cash before its first trade, is
+   refused with `ledgr_lot_state_invariant` ("Disposition left live lots
+   after reaching zero position."). The derivation had this at the lot
+   kernel only. `carried_lot_disposed` therefore uses a handed-over position
+   one ulp from the lot, which the kernel's tolerance accepts. Nothing is
+   changed to route around the defect; it stays with LDG-3339.
+2. **A stopped run on plain bars cannot be opened again.** `reconcile_stop`
+   returns an INCOMPLETE run from `ledgr_run()`; `ledgr_run_open()` then
+   refuses it with `ledgr_run_terminal_evidence_invalid` ("INCOMPLETE
+   without an availability-aware terminal contract"). Existing behaviour,
+   outside this cut; recorded in the family's `reopen` table.
+3. **A failed run has no public trace read.** `ledgr_run_open()` refuses a
+   FAILED run, so the exception row of `fold_raises` is recorded from the
+   stored tables. Its opening posting remains in the ledger after the
+   rollback, as the cut review's F1 says.
+4. **Sets and interval facts cannot share a universe** through the public
+   constructors ("Fact family scopes must be unique"). The resolver's
+   internal input allows both together
+   (test-fact-inspection-and-calendar-adapters.R:47). The families cover
+   each alone.
+5. **No hold at negative zero was reached.** Of 51,100 holds none is at
+   negative zero. A position configured as zero or as negative zero posts
+   nothing and is shown as positive zero (`opening_zero`); a sale to exactly
+   zero leaves positive zero (`fractional_to_zero`, `opening_sold`). The
+   signed-zero family of the WS17 synthesis therefore has no member here; a
+   route that produces one would be a new input, and returns to the
+   maintainer under decision (3).
+6. **A changed sealed close on a hold cell** is no longer refused by the
+   diagnostic read under the new form (Field map, above).
+
+## Open
+
+- The two private Sharadar runs (the registered reference and the same run
+  without a schedule): recorded on drive E: only, counts and equal or
+  unequal committed here. Not run.
+- The protocol `dev/bench/timing/protocols/cut43-diagnostic-records-1`: not
+  registered. Its base A/A and entry measurements need the reserved host.
+- The stored-run witnesses of the rounding rule that need the new anchors
+  (the opening anchor equals the configured position; every later anchor
+  equals the kernel's net) are shown here on the positions the base build's
+  trace shows; LDG-3342 repeats them on the stored anchors.

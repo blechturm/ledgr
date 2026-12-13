@@ -1,0 +1,270 @@
+@@table diagnostics
+run_id:c	diagnostic_seq:i	ts_utc:t	instrument_id:c	stage:c	outcome:c	reason_code:c	reasons:c	target:d	quantity:d	price:d	mark_source:c	mark_age:i	decision_ts_utc:t	execution_ts_utc:t	event_seq:i	target_before_risk:d	target_after_risk:d	position_before:d	position_after:d	feature_identity_json:c	detail_json:c
+lw-lw_tight_cash	1	41d7fc96a0000000		sizing	unavailable	sizing_intent_unavailable	raw_quantity_targets	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2		NA	41d7fc96a0000000	7ff00000000007a2	NA	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2	\N	{}
+lw-lw_tight_cash	2	41d7fc96a0000000	A	decision	recorded	decision_recorded	decision_recorded	0000000000000000	0000000000000000	40242e8e57c7114c	current_close	0	41d7fc96a0000000	7ff00000000007a2	NA	0000000000000000	0000000000000000	0000000000000000	0000000000000000	\N	{}
+lw-lw_tight_cash	3	41d7fc96a0000000	B	decision	recorded	decision_recorded	decision_recorded	0000000000000000	0000000000000000	40340739b024f65a	current_close	0	41d7fc96a0000000	7ff00000000007a2	NA	0000000000000000	0000000000000000	0000000000000000	0000000000000000	\N	{}
+lw-lw_tight_cash	4	41d7fc96a0000000	C	decision	recorded	decision_recorded	decision_recorded	0000000000000000	0000000000000000	403dc5e0a84be404	current_close	0	41d7fc96a0000000	7ff00000000007a2	NA	0000000000000000	0000000000000000	0000000000000000	0000000000000000	\N	{}
+lw-lw_tight_cash	5	41d7fc96a0000000		reconciliation	reconciled	affordability_reconciled	affordability_reconciled	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2		NA	41d7fc96a0000000	7ff00000000007a2	NA	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2	\N	{"actual_gross_exposure":0.0,"cash_before":100.0,"exposure_basis":"decision_mark_gross","intended_gross_exposure":0.0,"post_risk_gross_exposure":0.0,"recorded_final_cash":100.0,"virtual_final_cash":100.0}
+lw-lw_tight_cash	6	41d7fceb00000000	A	decision	recorded	decision_recorded	decision_recorded	4008000000000000	0000000000000000	40240739b024f65a	current_close	0	41d7fceb00000000	7ff00000000007a2	NA	4008000000000000	4008000000000000	0000000000000000	0000000000000000	\N	{}
+lw-lw_tight_cash	7	41d7fceb00000000	B	decision	recorded	decision_recorded	decision_recorded	4000000000000000	0000000000000000	4033d94070329803	current_close	0	41d7fceb00000000	7ff00000000007a2	NA	4000000000000000	4000000000000000	0000000000000000	0000000000000000	\N	{}
+lw-lw_tight_cash	8	41d7fceb00000000	C	decision	recorded	decision_recorded	decision_recorded	4000000000000000	0000000000000000	403db65ac8229907	current_close	0	41d7fceb00000000	7ff00000000007a2	NA	4000000000000000	4000000000000000	0000000000000000	0000000000000000	\N	{}
+lw-lw_tight_cash	9	41d7fceb00000000	C	execution	no_fill	insufficient_cash	insufficient_cash	4000000000000000	0000000000000000	403e49bdb75b208d		NA	41d7fceb00000000	41d7fd3f60000000	NA	4000000000000000	4000000000000000	0000000000000000	0000000000000000	\N	{}
+lw-lw_tight_cash	10	41d7fceb00000000	A	execution	filled			4008000000000000	4008000000000000	4023de889006f3ba		NA	41d7fceb00000000	41d7fd3f60000000	1	4008000000000000	4008000000000000	0000000000000000	4008000000000000	\N	{}
+lw-lw_tight_cash	11	41d7fceb00000000	B	execution	filled			4000000000000000	4000000000000000	40340e8604666c1b		NA	41d7fceb00000000	41d7fd3f60000000	2	4000000000000000	4000000000000000	0000000000000000	4000000000000000	\N	{}
+lw-lw_tight_cash	12	41d7fceb00000000		reconciliation	reconciled	affordability_reconciled	affordability_reconciled	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2		NA	41d7fceb00000000	7ff00000000007a2	NA	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2	\N	{"actual_gross_exposure":69.739615,"cash_before":100.0,"exposure_basis":"decision_mark_gross","intended_gross_exposure":129.16426044,"post_risk_gross_exposure":129.16426044,"recorded_final_cash":30.082628199999995,"virtual_final_cash":30.082628199999995}
+lw-lw_tight_cash	13	41d7fd3f60000000	A	decision	recorded	decision_recorded	decision_recorded	4008000000000000	4008000000000000	4023d94070329803	current_close	0	41d7fd3f60000000	7ff00000000007a2	NA	4008000000000000	4008000000000000	4008000000000000	4008000000000000	\N	{}
+lw-lw_tight_cash	14	41d7fd3f60000000	B	decision	recorded	decision_recorded	decision_recorded	4000000000000000	4000000000000000	4033cee7302561b9	current_close	0	41d7fd3f60000000	7ff00000000007a2	NA	4000000000000000	4000000000000000	4000000000000000	4000000000000000	\N	{}
+lw-lw_tight_cash	15	41d7fd3f60000000	C	decision	recorded	decision_recorded	decision_recorded	0000000000000000	0000000000000000	403dea8a77bda6bf	current_close	0	41d7fd3f60000000	7ff00000000007a2	NA	0000000000000000	0000000000000000	0000000000000000	0000000000000000	\N	{}
+lw-lw_tight_cash	16	41d7fd3f60000000		reconciliation	reconciled	affordability_reconciled	affordability_reconciled	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2		NA	41d7fd3f60000000	7ff00000000007a2	NA	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2	\N	{"actual_gross_exposure":69.38938955,"cash_before":30.082628199999995,"exposure_basis":"decision_mark_gross","intended_gross_exposure":69.38938955,"post_risk_gross_exposure":69.38938955,"recorded_final_cash":30.082628199999995,"virtual_final_cash":30.082628199999995}
+lw-lw_tight_cash	17	41d7fd93c0000000	A	decision	recorded	decision_recorded	decision_recorded	0000000000000000	4008000000000000	4023cee72ffa6e9c	current_close	0	41d7fd93c0000000	7ff00000000007a2	NA	0000000000000000	0000000000000000	4008000000000000	4008000000000000	\N	{}
+lw-lw_tight_cash	18	41d7fd93c0000000	B	decision	recorded	decision_recorded	decision_recorded	4000000000000000	4000000000000000	4033f1b1a52919d5	current_close	0	41d7fd93c0000000	7ff00000000007a2	NA	4000000000000000	4000000000000000	4000000000000000	4000000000000000	\N	{}
+lw-lw_tight_cash	19	41d7fd93c0000000	C	decision	recorded	decision_recorded	decision_recorded	4008000000000000	0000000000000000	403e3274e1d445e8	current_close	0	41d7fd93c0000000	7ff00000000007a2	NA	4008000000000000	4008000000000000	0000000000000000	0000000000000000	\N	{}
+lw-lw_tight_cash	20	41d7fd93c0000000	C	execution	no_fill	insufficient_cash	insufficient_cash	4008000000000000	0000000000000000	403df4d35a5a9476		NA	41d7fd93c0000000	41d7fde820000000	NA	4008000000000000	4008000000000000	0000000000000000	0000000000000000	\N	{}
+lw-lw_tight_cash	21	41d7fd93c0000000	A	execution	filled			0000000000000000	4008000000000000	4024312924e76b09		NA	41d7fd93c0000000	41d7fde820000000	3	0000000000000000	0000000000000000	4008000000000000	0000000000000000	\N	{}
+lw-lw_tight_cash	22	41d7fd93c0000000		reconciliation	reconciled	affordability_reconciled	affordability_reconciled	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2		NA	41d7fd93c0000000	7ff00000000007a2	NA	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2	\N	{"actual_gross_exposure":39.8882338,"cash_before":30.082628199999995,"exposure_basis":"decision_mark_gross","intended_gross_exposure":130.47952174,"post_risk_gross_exposure":130.47952174,"recorded_final_cash":60.37067929,"virtual_final_cash":60.37067929}
+lw-lw_tight_cash	23	41d7fde820000000	A	decision	recorded	decision_recorded	decision_recorded	0000000000000000	0000000000000000	4023f1b1a52919d5	current_close	0	41d7fde820000000	7ff00000000007a2	NA	0000000000000000	0000000000000000	0000000000000000	0000000000000000	\N	{}
+lw-lw_tight_cash	24	41d7fde820000000	B	decision	recorded	decision_recorded	decision_recorded	4000000000000000	4000000000000000	403421a341382e9b	current_close	0	41d7fde820000000	7ff00000000007a2	NA	4000000000000000	4000000000000000	4000000000000000	4000000000000000	\N	{}
+lw-lw_tight_cash	25	41d7fde820000000	C	decision	recorded	decision_recorded	decision_recorded	0000000000000000	0000000000000000	403e4bfb9308dbc7	current_close	0	41d7fde820000000	7ff00000000007a2	NA	0000000000000000	0000000000000000	0000000000000000	0000000000000000	\N	{}
+lw-lw_tight_cash	26	41d7fde820000000		reconciliation	reconciled	affordability_reconciled	affordability_reconciled	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2		NA	41d7fde820000000	7ff00000000007a2	NA	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2	\N	{"actual_gross_exposure":40.26279464,"cash_before":60.37067929,"exposure_basis":"decision_mark_gross","intended_gross_exposure":40.26279464,"post_risk_gross_exposure":40.26279464,"recorded_final_cash":60.37067929,"virtual_final_cash":60.37067929}
+lw-lw_tight_cash	27	41d7fe3c80000000	A	decision	recorded	decision_recorded	decision_recorded	4014000000000000	0000000000000000	402421a341382e9b	current_close	0	41d7fe3c80000000	7ff00000000007a2	NA	4014000000000000	4014000000000000	0000000000000000	0000000000000000	\N	{}
+lw-lw_tight_cash	28	41d7fe3c80000000	B	decision	recorded	decision_recorded	decision_recorded	4010000000000000	4000000000000000	403432a7b7698e39	current_close	0	41d7fe3c80000000	7ff00000000007a2	NA	4010000000000000	4010000000000000	4000000000000000	4000000000000000	\N	{}
+lw-lw_tight_cash	29	41d7fe3c80000000	C	decision	recorded	decision_recorded	decision_recorded	4010000000000000	0000000000000000	403e1fa69453df7b	current_close	0	41d7fe3c80000000	7ff00000000007a2	NA	4010000000000000	4010000000000000	0000000000000000	0000000000000000	\N	{}
+lw-lw_tight_cash	30	41d7fe3c80000000	B	execution	no_fill	insufficient_cash	insufficient_cash	4010000000000000	4000000000000000	4033d159a232c54f		NA	41d7fe3c80000000	41d7fe90e0000000	NA	4010000000000000	4010000000000000	4000000000000000	4000000000000000	\N	{}
+lw-lw_tight_cash	31	41d7fe3c80000000	C	execution	no_fill	insufficient_cash	insufficient_cash	4010000000000000	0000000000000000	403dbf8f2eb19940		NA	41d7fe3c80000000	41d7fe90e0000000	NA	4010000000000000	4010000000000000	0000000000000000	0000000000000000	\N	{}
+lw-lw_tight_cash	32	41d7fe3c80000000	A	execution	filled			4014000000000000	4014000000000000	4023f88ce703afb8		NA	41d7fe3c80000000	41d7fe90e0000000	4	4014000000000000	4014000000000000	0000000000000000	4014000000000000	\N	{}
+lw-lw_tight_cash	33	41d7fe3c80000000		reconciliation	reconciled	affordability_reconciled	affordability_reconciled	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2		NA	41d7fe3c80000000	7ff00000000007a2	NA	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2	\N	{"actual_gross_exposure":90.72423660000001,"cash_before":60.37067929,"exposure_basis":"decision_mark_gross","intended_gross_exposure":251.6145221,"post_risk_gross_exposure":251.6145221,"recorded_final_cash":10.443429289999997,"virtual_final_cash":10.443429289999997}
+lw-lw_tight_cash	34	41d7fe90e0000000	A	decision	recorded	decision_recorded	decision_recorded	4014000000000000	4014000000000000	402432a7b73e9b1b	current_close	0	41d7fe90e0000000	7ff00000000007a2	NA	4014000000000000	4014000000000000	4014000000000000	4014000000000000	\N	{}
+lw-lw_tight_cash	35	41d7fe90e0000000	B	decision	recorded	decision_recorded	decision_recorded	4000000000000000	4000000000000000	40341519b837ea52	current_close	0	41d7fe90e0000000	7ff00000000007a2	NA	4000000000000000	4000000000000000	4000000000000000	4000000000000000	\N	{}
+lw-lw_tight_cash	36	41d7fe90e0000000	C	decision	recorded	decision_recorded	decision_recorded	0000000000000000	0000000000000000	403dd6381c26265a	current_close	0	41d7fe90e0000000	7ff00000000007a2	NA	0000000000000000	0000000000000000	0000000000000000	0000000000000000	\N	{}
+lw-lw_tight_cash	37	41d7fe90e0000000		reconciliation	reconciled	affordability_reconciled	affordability_reconciled	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2		NA	41d7fe90e0000000	7ff00000000007a2	NA	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2	\N	{"actual_gross_exposure":90.6595265,"cash_before":10.443429289999997,"exposure_basis":"decision_mark_gross","intended_gross_exposure":90.6595265,"post_risk_gross_exposure":90.6595265,"recorded_final_cash":10.443429289999997,"virtual_final_cash":10.443429289999997}
+lw-lw_tight_cash	38	41d7fee540000000	A	decision	recorded	decision_recorded	decision_recorded	4014000000000000	4014000000000000	40241519b837ea52	current_close	0	41d7fee540000000	7ff00000000007a2	NA	4014000000000000	4014000000000000	4014000000000000	4014000000000000	\N	{}
+lw-lw_tight_cash	39	41d7fee540000000	B	decision	recorded	decision_recorded	decision_recorded	0000000000000000	4000000000000000	4033e42568196ee7	current_close	0	41d7fee540000000	7ff00000000007a2	NA	0000000000000000	0000000000000000	4000000000000000	4000000000000000	\N	{}
+lw-lw_tight_cash	40	41d7fee540000000	C	decision	recorded	decision_recorded	decision_recorded	0000000000000000	0000000000000000	403db33364866763	current_close	0	41d7fee540000000	7ff00000000007a2	NA	0000000000000000	0000000000000000	0000000000000000	0000000000000000	\N	{}
+lw-lw_tight_cash	41	41d7fee540000000	B	execution	filled			0000000000000000	4000000000000000	4034003a022f5a36		NA	41d7fee540000000	41d7ff39a0000000	5	0000000000000000	0000000000000000	4000000000000000	0000000000000000	\N	{}
+lw-lw_tight_cash	42	41d7fee540000000		reconciliation	reconciled	affordability_reconciled	affordability_reconciled	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2		NA	41d7fee540000000	7ff00000000007a2	NA	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2	\N	{"actual_gross_exposure":50.206059249999996,"cash_before":10.443429289999997,"exposure_basis":"decision_mark_gross","intended_gross_exposure":50.206059249999996,"post_risk_gross_exposure":50.206059249999996,"recorded_final_cash":50.44519957,"virtual_final_cash":50.44519957}
+lw-lw_tight_cash	43	41d7ff39a0000000	A	decision	recorded	decision_recorded	decision_recorded	4014000000000000	4014000000000000	4023e42568196ee7	current_close	0	41d7ff39a0000000	7ff00000000007a2	NA	4014000000000000	4014000000000000	4014000000000000	4014000000000000	\N	{}
+lw-lw_tight_cash	44	41d7ff39a0000000	B	decision	recorded	decision_recorded	decision_recorded	0000000000000000	0000000000000000	4033ccccedaeef97	current_close	0	41d7ff39a0000000	7ff00000000007a2	NA	0000000000000000	0000000000000000	0000000000000000	0000000000000000	\N	{}
+lw-lw_tight_cash	45	41d7ff39a0000000	C	decision	recorded	decision_recorded	decision_recorded	0000000000000000	0000000000000000	403dd6ca8bffd309	current_close	0	41d7ff39a0000000	7ff00000000007a2	NA	0000000000000000	0000000000000000	0000000000000000	0000000000000000	\N	{}
+lw-lw_tight_cash	46	41d7ff39a0000000		reconciliation	reconciled	affordability_reconciled	affordability_reconciled	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2		NA	41d7ff39a0000000	7ff00000000007a2	NA	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2	\N	{"actual_gross_exposure":49.72798945,"cash_before":50.44519957,"exposure_basis":"decision_mark_gross","intended_gross_exposure":49.72798945,"post_risk_gross_exposure":49.72798945,"recorded_final_cash":50.44519957,"virtual_final_cash":50.44519957}
+lw-lw_tight_cash	47	41d7ff8e00000000	A	decision	recorded	decision_recorded	decision_recorded	4014000000000000	4014000000000000	4023ccccedaeef97	current_close	0	41d7ff8e00000000	7ff00000000007a2	NA	4014000000000000	4014000000000000	4014000000000000	4014000000000000	\N	{}
+lw-lw_tight_cash	48	41d7ff8e00000000	B	decision	recorded	decision_recorded	decision_recorded	0000000000000000	0000000000000000	4033e487081c841a	current_close	0	41d7ff8e00000000	7ff00000000007a2	NA	0000000000000000	0000000000000000	0000000000000000	0000000000000000	\N	{}
+lw-lw_tight_cash	49	41d7ff8e00000000	C	decision	recorded	decision_recorded	decision_recorded	0000000000000000	0000000000000000	403e2044d1ec1b72	current_close	0	41d7ff8e00000000	7ff00000000007a2	NA	0000000000000000	0000000000000000	0000000000000000	0000000000000000	\N	{}
+lw-lw_tight_cash	50	41d7ff8e00000000		reconciliation	reconciled	affordability_reconciled	affordability_reconciled	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2		NA	41d7ff8e00000000	7ff00000000007a2	NA	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2	\N	{"actual_gross_exposure":49.5000049,"cash_before":50.44519957,"exposure_basis":"decision_mark_gross","intended_gross_exposure":49.5000049,"post_risk_gross_exposure":49.5000049,"recorded_final_cash":50.44519957,"virtual_final_cash":50.44519957}
+@@table availability
+ts_utc:t	instrument_id:c	member:l	held:l	target_restricted:l	admissible:l	target_restriction_reason:c	target_restriction_reasons:c	priced:l	mark_source:c	mark_age:i	status:c
+41d7fc96a0000000	A	T	F	F	T			T	current_close	0	active
+41d7fc96a0000000	B	T	F	F	T			T	current_close	0	active
+41d7fc96a0000000	C	T	F	F	T			T	current_close	0	active
+41d7fceb00000000	A	T	F	F	T			T	current_close	0	active
+41d7fceb00000000	B	T	F	F	T			T	current_close	0	active
+41d7fceb00000000	C	T	F	F	T			T	current_close	0	active
+41d7fd3f60000000	A	T	T	F	T			T	current_close	0	active
+41d7fd3f60000000	B	T	T	F	T			T	current_close	0	active
+41d7fd3f60000000	C	T	F	F	T			T	current_close	0	active
+41d7fd93c0000000	A	T	T	F	T			T	current_close	0	active
+41d7fd93c0000000	B	T	T	F	T			T	current_close	0	active
+41d7fd93c0000000	C	T	F	F	T			T	current_close	0	active
+41d7fde820000000	A	T	F	F	T			T	current_close	0	active
+41d7fde820000000	B	T	T	F	T			T	current_close	0	active
+41d7fde820000000	C	T	F	F	T			T	current_close	0	active
+41d7fe3c80000000	A	T	F	F	T			T	current_close	0	active
+41d7fe3c80000000	B	T	T	F	T			T	current_close	0	active
+41d7fe3c80000000	C	T	F	F	T			T	current_close	0	active
+41d7fe90e0000000	A	T	T	F	T			T	current_close	0	active
+41d7fe90e0000000	B	T	T	F	T			T	current_close	0	active
+41d7fe90e0000000	C	T	F	F	T			T	current_close	0	active
+41d7fee540000000	A	T	T	F	T			T	current_close	0	active
+41d7fee540000000	B	T	T	F	T			T	current_close	0	active
+41d7fee540000000	C	T	F	F	T			T	current_close	0	active
+41d7ff39a0000000	A	T	T	F	T			T	current_close	0	active
+41d7ff39a0000000	B	T	F	F	T			T	current_close	0	active
+41d7ff39a0000000	C	T	F	F	T			T	current_close	0	active
+41d7ff8e00000000	A	T	T	F	T			T	current_close	0	active
+41d7ff8e00000000	B	T	F	F	T			T	current_close	0	active
+41d7ff8e00000000	C	T	F	F	T			T	current_close	0	active
+@@table equity
+ts_utc:t	equity:d	cash:d	positions_value:d	running_max:d	drawdown:d
+41d7fc96a0000000	4059000000000000	4059000000000000	0000000000000000	4059000000000000	0000000000000000
+41d7fceb00000000	4059000000000000	4059000000000000	0000000000000000	4059000000000000	0000000000000000
+41d7fd3f60000000	4058de3589efd86a	403e15271f28ba32	405158ebc225a9de	4059000000000000	bf75a04b8f757e80
+41d7fd93c0000000	4058ebb94c5ca4f2	403e15271f28ba32	4051666f84927665	4059000000000000	bf69f4192303e900
+41d7fde820000000	4059288ad63d0dfe	404e2f726b41ed60	404421a341382e9b	4059288ad63d0dfe	0000000000000000
+41d7fe3c80000000	4059310d1155bdcc	404e2f726b41ed60	404432a7b7698e39	4059310d1155bdcc	0000000000000000
+41d7fe90e0000000	40594696d3e1bef7	4024e30929f546e8	4056aa35aea3161a	40594696d3e1bef7	0000000000000000
+41d7fee540000000	40591ba3ec6e52c3	4024e30929f546e8	40567f42c72fa9e6	40594696d3e1bef7	bf7b2ff9239f0100
+41d7ff39a0000000	40590b1587663b48	404938fc4cacabf0	4048dd2ec21fcaa1	40594696d3e1bef7	bf82d57a1284c2c0
+41d7ff8e00000000	4058fc7e3ae3abb6	404938fc4cacabf0	4048c000291aab7d	40594696d3e1bef7	bf8773bb93baaa00
+@@table returns
+ts_utc:t	equity:d	period_return:d
+41d7fc96a0000000	4059000000000000	7ff00000000007a2
+41d7fceb00000000	4059000000000000	0000000000000000
+41d7fd3f60000000	4058de3589efd86a	bf75a04b8f757e80
+41d7fd93c0000000	4058ebb94c5ca4f2	3f6163ff754c4800
+41d7fde820000000	4059288ad63d0dfe	3f83861648e43380
+41d7fe3c80000000	4059310d1155bdcc	3f55a52b4a4f9400
+41d7fe90e0000000	40594696d3e1bef7	3f6b5beed9b91600
+41d7fee540000000	40591ba3ec6e52c3	bf7b2ff9239f0100
+41d7ff39a0000000	40590b1587663b48	bf6519d0d7a72900
+41d7ff8e00000000	4058fc7e3ae3abb6	bf62a4ea9811f800
+@@table fills
+event_seq:i	ts_utc:t	recording_pulse_ts_utc:t	instrument_id:c	side:c	qty:d	price:d	fee:d	realized_pnl:d	action:c
+1	41d7fd3f60000000	41d7fd3f60000000	A	BUY	4008000000000000	4023de889006f3ba	0000000000000000	0000000000000000	OPEN
+2	41d7fd3f60000000	41d7fd3f60000000	B	BUY	4000000000000000	40340e8604666c1b	0000000000000000	0000000000000000	OPEN
+3	41d7fde820000000	41d7fde820000000	A	SELL	4008000000000000	4024312924e76b09	0000000000000000	3fdefc37d42cbda0	CLOSE
+4	41d7fe90e0000000	41d7fe90e0000000	A	BUY	4014000000000000	4023f88ce703afb8	0000000000000000	0000000000000000	OPEN
+5	41d7ff39a0000000	41d7ff39a0000000	B	SELL	4000000000000000	4034003a022f5a36	0000000000000000	bfbc98046e23ca00	CLOSE
+@@table trades
+event_seq:i	ts_utc:t	recording_pulse_ts_utc:t	instrument_id:c	side:c	qty:d	price:d	fee:d	realized_pnl:d	action:c
+3	41d7fde820000000	41d7fde820000000	A	SELL	4008000000000000	4024312924e76b09	0000000000000000	3fdefc37d42cbda0	CLOSE
+5	41d7ff39a0000000	41d7ff39a0000000	B	SELL	4000000000000000	4034003a022f5a36	0000000000000000	bfbc98046e23ca00	CLOSE
+@@table ledger
+event_id:c	run_id:c	ts_utc:t	event_type:c	instrument_id:c	side:c	qty:d	price:d	fee:d	event_seq:i	cash_delta:d	position_delta:d	source:c	source_fact_id:c	entitled_quantity:d	gross_cash_per_parent_unit:d	amount_policy_id:c	posting_policy_id:c	late_arrival:l	affected_marked_exposure:d	terminal_event:c	matched_label:c	disposition_policy_id:c	disposition_choice:c	disposition_basis:c	mark_source:c	mark_source_ts_utc:t	mark_age:i	haircut_fraction:d	position_before:d	realized_model_pnl:d
+lw-lw_tight_cash_00000001	lw-lw_tight_cash	41d7fd3f60000000	FILL	A	BUY	4008000000000000	4023de889006f3ba	0000000000000000	1	c03dcdccd80a6d97	4008000000000000	\N	\N	7ff00000000007a2	7ff00000000007a2	\N	\N	NA	7ff00000000007a2	\N	\N	\N	\N	\N	\N	7ff00000000007a2	NA	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2
+lw-lw_tight_cash_00000002	lw-lw_tight_cash	41d7fd3f60000000	FILL	B	BUY	4000000000000000	40340e8604666c1b	0000000000000000	2	c0440e8604666c1b	4000000000000000	\N	\N	7ff00000000007a2	7ff00000000007a2	\N	\N	NA	7ff00000000007a2	\N	\N	\N	\N	\N	\N	7ff00000000007a2	NA	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2
+lw-lw_tight_cash_00000003	lw-lw_tight_cash	41d7fde820000000	FILL	A	SELL	4008000000000000	4024312924e76b09	0000000000000000	3	403e49bdb75b208e	c008000000000000	\N	\N	7ff00000000007a2	7ff00000000007a2	\N	\N	NA	7ff00000000007a2	\N	\N	\N	\N	\N	\N	7ff00000000007a2	NA	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2
+lw-lw_tight_cash_00000004	lw-lw_tight_cash	41d7fe90e0000000	FILL	A	BUY	4014000000000000	4023f88ce703afb8	0000000000000000	4	c048f6b020c49ba6	4014000000000000	\N	\N	7ff00000000007a2	7ff00000000007a2	\N	\N	NA	7ff00000000007a2	\N	\N	\N	\N	\N	\N	7ff00000000007a2	NA	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2
+lw-lw_tight_cash_00000005	lw-lw_tight_cash	41d7ff39a0000000	FILL	B	SELL	4000000000000000	4034003a022f5a36	0000000000000000	5	4044003a022f5a36	c000000000000000	\N	\N	7ff00000000007a2	7ff00000000007a2	\N	\N	NA	7ff00000000007a2	\N	\N	\N	\N	\N	\N	7ff00000000007a2	NA	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2
+@@table explain_history
+asked_instrument:c	asked_ts:c	run_id:c	ts_utc:t	instrument_id:c	member:l	held:l	target_restricted:l	target_restriction_reason:c	target_restriction_reasons:c	feature_identity_json:c	intent_reason:c	quantity:d	target_before_risk:d	target_after_risk:d	execution_outcome:c	execution_reason:c	execution_reasons:c	resulting_position:d	mark_source:c	mark_age:i	completion_status:c	complete_performance:l
+A	\N	lw-lw_tight_cash	41d7fc96a0000000	A	T	F	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	0000000000000000	0000000000000000	0000000000000000	no_action	no_target_change	no_target_change	0000000000000000	current_close	0	DONE	T
+A	\N	lw-lw_tight_cash	41d7fceb00000000	A	T	F	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	0000000000000000	4008000000000000	4008000000000000	filled			4008000000000000	current_close	0	DONE	T
+A	\N	lw-lw_tight_cash	41d7fd3f60000000	A	T	T	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	4008000000000000	4008000000000000	4008000000000000	no_action	no_target_change	no_target_change	4008000000000000	current_close	0	DONE	T
+A	\N	lw-lw_tight_cash	41d7fd93c0000000	A	T	T	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	4008000000000000	0000000000000000	0000000000000000	filled			0000000000000000	current_close	0	DONE	T
+A	\N	lw-lw_tight_cash	41d7fde820000000	A	T	F	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	0000000000000000	0000000000000000	0000000000000000	no_action	no_target_change	no_target_change	0000000000000000	current_close	0	DONE	T
+A	\N	lw-lw_tight_cash	41d7fe3c80000000	A	T	F	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	0000000000000000	4014000000000000	4014000000000000	filled			4014000000000000	current_close	0	DONE	T
+A	\N	lw-lw_tight_cash	41d7fe90e0000000	A	T	T	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	4014000000000000	4014000000000000	4014000000000000	no_action	no_target_change	no_target_change	4014000000000000	current_close	0	DONE	T
+A	\N	lw-lw_tight_cash	41d7fee540000000	A	T	T	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	4014000000000000	4014000000000000	4014000000000000	no_action	no_target_change	no_target_change	4014000000000000	current_close	0	DONE	T
+A	\N	lw-lw_tight_cash	41d7ff39a0000000	A	T	T	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	4014000000000000	4014000000000000	4014000000000000	no_action	no_target_change	no_target_change	4014000000000000	current_close	0	DONE	T
+A	\N	lw-lw_tight_cash	41d7ff8e00000000	A	T	T	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	4014000000000000	4014000000000000	4014000000000000	no_action	no_target_change	no_target_change	4014000000000000	current_close	0	DONE	T
+B	\N	lw-lw_tight_cash	41d7fc96a0000000	B	T	F	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	0000000000000000	0000000000000000	0000000000000000	no_action	no_target_change	no_target_change	0000000000000000	current_close	0	DONE	T
+B	\N	lw-lw_tight_cash	41d7fceb00000000	B	T	F	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	0000000000000000	4000000000000000	4000000000000000	filled			4000000000000000	current_close	0	DONE	T
+B	\N	lw-lw_tight_cash	41d7fd3f60000000	B	T	T	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	4000000000000000	4000000000000000	4000000000000000	no_action	no_target_change	no_target_change	4000000000000000	current_close	0	DONE	T
+B	\N	lw-lw_tight_cash	41d7fd93c0000000	B	T	T	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	4000000000000000	4000000000000000	4000000000000000	no_action	no_target_change	no_target_change	4000000000000000	current_close	0	DONE	T
+B	\N	lw-lw_tight_cash	41d7fde820000000	B	T	T	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	4000000000000000	4000000000000000	4000000000000000	no_action	no_target_change	no_target_change	4000000000000000	current_close	0	DONE	T
+B	\N	lw-lw_tight_cash	41d7fe3c80000000	B	T	T	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	4000000000000000	4010000000000000	4010000000000000	no_fill	insufficient_cash	insufficient_cash	4000000000000000	current_close	0	DONE	T
+B	\N	lw-lw_tight_cash	41d7fe90e0000000	B	T	T	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	4000000000000000	4000000000000000	4000000000000000	no_action	no_target_change	no_target_change	4000000000000000	current_close	0	DONE	T
+B	\N	lw-lw_tight_cash	41d7fee540000000	B	T	T	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	4000000000000000	0000000000000000	0000000000000000	filled			0000000000000000	current_close	0	DONE	T
+B	\N	lw-lw_tight_cash	41d7ff39a0000000	B	T	F	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	0000000000000000	0000000000000000	0000000000000000	no_action	no_target_change	no_target_change	0000000000000000	current_close	0	DONE	T
+B	\N	lw-lw_tight_cash	41d7ff8e00000000	B	T	F	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	0000000000000000	0000000000000000	0000000000000000	no_action	no_target_change	no_target_change	0000000000000000	current_close	0	DONE	T
+C	\N	lw-lw_tight_cash	41d7fc96a0000000	C	T	F	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	0000000000000000	0000000000000000	0000000000000000	no_action	no_target_change	no_target_change	0000000000000000	current_close	0	DONE	T
+C	\N	lw-lw_tight_cash	41d7fceb00000000	C	T	F	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	0000000000000000	4000000000000000	4000000000000000	no_fill	insufficient_cash	insufficient_cash	0000000000000000	current_close	0	DONE	T
+C	\N	lw-lw_tight_cash	41d7fd3f60000000	C	T	F	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	0000000000000000	0000000000000000	0000000000000000	no_action	no_target_change	no_target_change	0000000000000000	current_close	0	DONE	T
+C	\N	lw-lw_tight_cash	41d7fd93c0000000	C	T	F	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	0000000000000000	4008000000000000	4008000000000000	no_fill	insufficient_cash	insufficient_cash	0000000000000000	current_close	0	DONE	T
+C	\N	lw-lw_tight_cash	41d7fde820000000	C	T	F	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	0000000000000000	0000000000000000	0000000000000000	no_action	no_target_change	no_target_change	0000000000000000	current_close	0	DONE	T
+C	\N	lw-lw_tight_cash	41d7fe3c80000000	C	T	F	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	0000000000000000	4010000000000000	4010000000000000	no_fill	insufficient_cash	insufficient_cash	0000000000000000	current_close	0	DONE	T
+C	\N	lw-lw_tight_cash	41d7fe90e0000000	C	T	F	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	0000000000000000	0000000000000000	0000000000000000	no_action	no_target_change	no_target_change	0000000000000000	current_close	0	DONE	T
+C	\N	lw-lw_tight_cash	41d7fee540000000	C	T	F	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	0000000000000000	0000000000000000	0000000000000000	no_action	no_target_change	no_target_change	0000000000000000	current_close	0	DONE	T
+C	\N	lw-lw_tight_cash	41d7ff39a0000000	C	T	F	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	0000000000000000	0000000000000000	0000000000000000	no_action	no_target_change	no_target_change	0000000000000000	current_close	0	DONE	T
+C	\N	lw-lw_tight_cash	41d7ff8e00000000	C	T	F	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	0000000000000000	0000000000000000	0000000000000000	no_action	no_target_change	no_target_change	0000000000000000	current_close	0	DONE	T
+@@table explain_decision
+asked_instrument:c	asked_ts:c	run_id:c	ts_utc:t	instrument_id:c	member:l	held:l	target_restricted:l	target_restriction_reason:c	target_restriction_reasons:c	feature_identity_json:c	intent_reason:c	quantity:d	target_before_risk:d	target_after_risk:d	execution_outcome:c	execution_reason:c	execution_reasons:c	resulting_position:d	mark_source:c	mark_age:i	completion_status:c	complete_performance:l
+A	2021-01-04T00:00:00Z	lw-lw_tight_cash	41d7fc96a0000000	A	T	F	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	0000000000000000	0000000000000000	0000000000000000	no_action	no_target_change	no_target_change	0000000000000000	current_close	0	DONE	T
+B	2021-01-04T00:00:00Z	lw-lw_tight_cash	41d7fc96a0000000	B	T	F	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	0000000000000000	0000000000000000	0000000000000000	no_action	no_target_change	no_target_change	0000000000000000	current_close	0	DONE	T
+C	2021-01-04T00:00:00Z	lw-lw_tight_cash	41d7fc96a0000000	C	T	F	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	0000000000000000	0000000000000000	0000000000000000	no_action	no_target_change	no_target_change	0000000000000000	current_close	0	DONE	T
+A	2021-01-08T00:00:00Z	lw-lw_tight_cash	41d7fde820000000	A	T	F	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	0000000000000000	0000000000000000	0000000000000000	no_action	no_target_change	no_target_change	0000000000000000	current_close	0	DONE	T
+B	2021-01-08T00:00:00Z	lw-lw_tight_cash	41d7fde820000000	B	T	T	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	4000000000000000	4000000000000000	4000000000000000	no_action	no_target_change	no_target_change	4000000000000000	current_close	0	DONE	T
+C	2021-01-08T00:00:00Z	lw-lw_tight_cash	41d7fde820000000	C	T	F	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	0000000000000000	0000000000000000	0000000000000000	no_action	no_target_change	no_target_change	0000000000000000	current_close	0	DONE	T
+A	2021-01-13T00:00:00Z	lw-lw_tight_cash	41d7ff8e00000000	A	T	T	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	4014000000000000	4014000000000000	4014000000000000	no_action	no_target_change	no_target_change	4014000000000000	current_close	0	DONE	T
+B	2021-01-13T00:00:00Z	lw-lw_tight_cash	41d7ff8e00000000	B	T	F	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	0000000000000000	0000000000000000	0000000000000000	no_action	no_target_change	no_target_change	0000000000000000	current_close	0	DONE	T
+C	2021-01-13T00:00:00Z	lw-lw_tight_cash	41d7ff8e00000000	C	T	F	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	0000000000000000	0000000000000000	0000000000000000	no_action	no_target_change	no_target_change	0000000000000000	current_close	0	DONE	T
+@@table explain_decision_backward
+asked_instrument:c	asked_ts:c	run_id:c	ts_utc:t	instrument_id:c	member:l	held:l	target_restricted:l	target_restriction_reason:c	target_restriction_reasons:c	feature_identity_json:c	intent_reason:c	quantity:d	target_before_risk:d	target_after_risk:d	execution_outcome:c	execution_reason:c	execution_reasons:c	resulting_position:d	mark_source:c	mark_age:i	completion_status:c	complete_performance:l
+C	2021-01-13T00:00:00Z	lw-lw_tight_cash	41d7ff8e00000000	C	T	F	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	0000000000000000	0000000000000000	0000000000000000	no_action	no_target_change	no_target_change	0000000000000000	current_close	0	DONE	T
+B	2021-01-13T00:00:00Z	lw-lw_tight_cash	41d7ff8e00000000	B	T	F	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	0000000000000000	0000000000000000	0000000000000000	no_action	no_target_change	no_target_change	0000000000000000	current_close	0	DONE	T
+A	2021-01-13T00:00:00Z	lw-lw_tight_cash	41d7ff8e00000000	A	T	T	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	4014000000000000	4014000000000000	4014000000000000	no_action	no_target_change	no_target_change	4014000000000000	current_close	0	DONE	T
+C	2021-01-08T00:00:00Z	lw-lw_tight_cash	41d7fde820000000	C	T	F	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	0000000000000000	0000000000000000	0000000000000000	no_action	no_target_change	no_target_change	0000000000000000	current_close	0	DONE	T
+B	2021-01-08T00:00:00Z	lw-lw_tight_cash	41d7fde820000000	B	T	T	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	4000000000000000	4000000000000000	4000000000000000	no_action	no_target_change	no_target_change	4000000000000000	current_close	0	DONE	T
+A	2021-01-08T00:00:00Z	lw-lw_tight_cash	41d7fde820000000	A	T	F	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	0000000000000000	0000000000000000	0000000000000000	no_action	no_target_change	no_target_change	0000000000000000	current_close	0	DONE	T
+C	2021-01-04T00:00:00Z	lw-lw_tight_cash	41d7fc96a0000000	C	T	F	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	0000000000000000	0000000000000000	0000000000000000	no_action	no_target_change	no_target_change	0000000000000000	current_close	0	DONE	T
+B	2021-01-04T00:00:00Z	lw-lw_tight_cash	41d7fc96a0000000	B	T	F	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	0000000000000000	0000000000000000	0000000000000000	no_action	no_target_change	no_target_change	0000000000000000	current_close	0	DONE	T
+A	2021-01-04T00:00:00Z	lw-lw_tight_cash	41d7fc96a0000000	A	T	F	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	0000000000000000	0000000000000000	0000000000000000	no_action	no_target_change	no_target_change	0000000000000000	current_close	0	DONE	T
+@@table completion
+field:c	type:c	value:c
+completion_evidence_available	l	T
+completion_status	c	DONE
+requested_start_utc	d	41d7fc96a0000000
+requested_end_utc	d	41d7ff8e00000000
+achieved_start_utc	d	41d7fc96a0000000
+achieved_end_utc	d	41d7ff8e00000000
+stop_reason	c	\\N
+last_fully_valued_ts_utc	d	41d7ff8e00000000
+last_executed_ts_utc	d	41d7ff39a0000000
+complete_performance	l	T
+affected_instrument_ids	c	
+affected_exposure	d	7ff00000000007a2
+affected_exposure_ts_utc	d	7ff00000000007a2
+affected_exposure_basis	c	\\N
+@@table valuation_summary
+field:c	type:c	value:c
+valuation_state	c	not_applicable
+@@table corporate_action_summary
+field:c	type:c	value:c
+corporate_action_fidelity	c	not_supplied
+facts_supplied	l	F
+price_basis	c	undeclared
+price_basis_default	l	F
+selected_settings	c	cash_amount=gross|cash_posting=effective_close|held_terminal_position=last_permissible|unsupported_quantity=report_only|frozen_terminal_position=write_off
+selected_identities	c	cash_amount=ledgr.corporate_action.cash_amount.gross.v001|cash_posting=ledgr.corporate_action.cash_posting.effective_close.v001|held_terminal_position=ledgr.corporate_action.held_terminal_position.last_permissible.v002|unsupported_quantity=ledgr.corporate_action.unsupported_quantity.report_only.v002|frozen_terminal_position=ledgr.corporate_action.frozen_terminal_position.write_off.v001
+terminal_outcomes	table	3ccfeb0ed7fe3477ef7f3e21b485250b35c6e835a30e6195c115548adefe9a5e
+choice_counts	i	cash_amount.gross=0|cash_amount.refuse=0|cash_posting.effective_close=0|cash_posting.next_open=0|cash_posting.refuse=0|held_terminal_position.last_permissible=0|held_terminal_position.last_mark=0|held_terminal_position.haircut=0|held_terminal_position.write_off=0|held_terminal_position.refuse=0|unsupported_quantity.report_only=0|unsupported_quantity.refuse=0|frozen_terminal_position.write_off=0|frozen_terminal_position.last_mark=0|frozen_terminal_position.refuse=0
+refusal_counts	i	
+refusal_entitled_quantity	d	
+sealed_refusal_counts	i	
+late_arrival_count	i	0
+affected_marked_exposure	d	0000000000000000
+gross_cash_posted	d	0000000000000000
+modeled_terminal_proceeds	d	0000000000000000
+positions_disposed	i	0
+realized_model_pnl	d	0000000000000000
+unsupported_facts	i	0
+omitted_value	table	a499e045b24fc513e17d320add9bc18ba9a8f4c0c77174bedf4672483739c6ea
+@@table sizing_summary
+field:c	type:c	value:c
+available	l	F
+decision_clock	c	accepted decision mark
+currency	c	USD
+aggregation	c	exposure-weighted across priced sizing rows
+evidenced_decisions	i	0
+unavailable_decisions	i	10
+no_instruction_decisions	i	0
+raw_intent_unavailable	l	T
+rounded_to_zero_instructions	i	0
+pooled_coverage	d	7ff00000000007a2
+minimum_decision_coverage	d	7ff00000000007a2
+last_decision_coverage	d	7ff00000000007a2
+requested_value_diagnostic	d	7ff00000000007a2
+post_guard_value_diagnostic	d	7ff00000000007a2
+rounded_value_diagnostic	d	7ff00000000007a2
+rounding_difference_diagnostic	d	7ff80000000007a2
+final_actual_invested_exposure	d	3fdfb286f6a51960
+actual_exposure_clock	c	final valued pulse
+@@table metrics
+field:c	type:c	value:c
+total_return	d	bf41f4950bed0000
+annualized_return	d	bf8f30cbb2b37540
+volatility	d	3fb3e8ce9e23e5e5
+sharpe_ratio	d	bfc4d73cbd8c2afd
+max_drawdown	d	bf8773bb93baaa00
+n_trades	i	2
+win_rate	d	3fe0000000000000
+avg_trade	d	3fc7d636b8a3cb20
+time_in_market	d	3fe999999999999a
+@@table summary_row
+run_id:c	decisions:i	stale:i	frozen:i	assumed:i	sizing_available:l	evidenced_decisions:i	unavailable_decisions:i	no_instruction_decisions:i	raw_intent_unavailable:l	rounded_to_zero_instructions:i	pooled_numerator:d	pooled_denominator:d	minimum_decision_coverage:d	last_decision_coverage:d	requested_value_diagnostic:d	post_guard_value_diagnostic:d	rounded_value_diagnostic:d	summary_hash:c
+lw-lw_tight_cash	30	0	0	0	F	0	10	0	T	0	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2	06afcec52bde2c19800e625e77e858322000d56043a31aeb55b3cd038a1fbf5d
+@@table coverage
+run_id:c	logical_count:i
+lw-lw_tight_cash	50
+@@table boundaries
+instrument_id:c	pulse_ts_utc:t	phase:i	events:i	last_event_seq:i	delta_sum:d	kernel_net:d	shown_after:d
+A	41d7fceb00000000	4	1	1	4008000000000000	4008000000000000	4008000000000000
+A	41d7fd93c0000000	4	1	3	c008000000000000	0000000000000000	0000000000000000
+A	41d7fe3c80000000	4	1	4	4014000000000000	4014000000000000	4014000000000000
+B	41d7fceb00000000	4	1	2	4000000000000000	4000000000000000	4000000000000000
+B	41d7fee540000000	4	1	5	c000000000000000	0000000000000000	0000000000000000
+@@table boundary_checks
+boundaries:i	shown:i	openings:i	p1:i	p4:i	several_events_p1:i	several_events_p4:i	unexplained_changes:i	shown_differs_from_kernel:i	opening_differs_from_configuration:i	rule_refusals:i
+5	5	0	0	5	0	0	0	0	0	0
+@@table reopen
+refusal:c	message:c
+none	

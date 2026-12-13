@@ -1,0 +1,168 @@
+@@table diagnostics
+run_id:c	diagnostic_seq:i	ts_utc:t	instrument_id:c	stage:c	outcome:c	reason_code:c	reasons:c	target:d	quantity:d	price:d	mark_source:c	mark_age:i	decision_ts_utc:t	execution_ts_utc:t	event_seq:i	target_before_risk:d	target_after_risk:d	position_before:d	position_after:d	feature_identity_json:c	detail_json:c
+dividend	1	41d7833080000000		sizing	unavailable	sizing_intent_unavailable	raw_quantity_targets	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2		NA	41d7833080000000	7ff00000000007a2	NA	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2	\N	{}
+dividend	2	41d7833080000000	AAA	decision	recorded	decision_recorded	decision_recorded	4000000000000000	4000000000000000	4024000000000000	current_close	0	41d7833080000000	7ff00000000007a2	NA	4000000000000000	4000000000000000	4000000000000000	4000000000000000	\N	{}
+dividend	3	41d7833080000000		reconciliation	reconciled	affordability_reconciled	affordability_reconciled	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2		NA	41d7833080000000	7ff00000000007a2	NA	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2	\N	{"actual_gross_exposure":20.0,"cash_before":100.0,"exposure_basis":"decision_mark_gross","intended_gross_exposure":20.0,"post_risk_gross_exposure":20.0,"recorded_final_cash":100.0,"virtual_final_cash":100.0}
+dividend	4	41d78384e0000000	AAA	decision	recorded	decision_recorded	decision_recorded	4014000000000000	4000000000000000	4024000000000000	current_close	0	41d78384e0000000	7ff00000000007a2	NA	4014000000000000	4014000000000000	4000000000000000	4000000000000000	\N	{}
+dividend	5	41d78384e0000000	AAA	execution	filled			4014000000000000	4008000000000000	4024000000000000		NA	41d78384e0000000	41d783c266000000	2	4014000000000000	4014000000000000	4000000000000000	4014000000000000	\N	{}
+dividend	6	41d78384e0000000		reconciliation	reconciled	affordability_reconciled	affordability_reconciled	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2		NA	41d78384e0000000	7ff00000000007a2	NA	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2	\N	{"actual_gross_exposure":50.0,"cash_before":100.0,"exposure_basis":"decision_mark_gross","intended_gross_exposure":50.0,"post_risk_gross_exposure":50.0,"recorded_final_cash":70.0,"virtual_final_cash":70.0}
+dividend	7	41d783d940000000	AAA	decision	recorded	decision_recorded	decision_recorded	4014000000000000	4014000000000000	4024000000000000	current_close	0	41d783d940000000	7ff00000000007a2	NA	4014000000000000	4014000000000000	4014000000000000	4014000000000000	\N	{}
+dividend	8	41d783d940000000		reconciliation	reconciled	affordability_reconciled	affordability_reconciled	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2		NA	41d783d940000000	7ff00000000007a2	NA	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2	\N	{"actual_gross_exposure":50.0,"cash_before":76.0,"exposure_basis":"decision_mark_gross","intended_gross_exposure":50.0,"post_risk_gross_exposure":50.0,"recorded_final_cash":76.0,"virtual_final_cash":76.0}
+dividend	9	41d7842da0000000	AAA	decision	recorded	decision_recorded	decision_recorded	4014000000000000	4014000000000000	4024000000000000	current_close	0	41d7842da0000000	7ff00000000007a2	NA	4014000000000000	4014000000000000	4014000000000000	4014000000000000	\N	{}
+dividend	10	41d7842da0000000		reconciliation	reconciled	affordability_reconciled	affordability_reconciled	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2		NA	41d7842da0000000	7ff00000000007a2	NA	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2	\N	{"actual_gross_exposure":50.0,"cash_before":76.0,"exposure_basis":"decision_mark_gross","intended_gross_exposure":50.0,"post_risk_gross_exposure":50.0,"recorded_final_cash":76.0,"virtual_final_cash":76.0}
+@@table availability
+ts_utc:t	instrument_id:c	member:l	held:l	target_restricted:l	admissible:l	target_restriction_reason:c	target_restriction_reasons:c	priced:l	mark_source:c	mark_age:i	status:c
+41d7833080000000	AAA	T	T	F	T			T	current_close	0	active
+41d78384e0000000	AAA	T	T	F	T			T	current_close	0	active
+41d783d940000000	AAA	T	T	F	T			T	current_close	0	active
+41d7842da0000000	AAA	T	T	F	T			T	current_close	0	active
+@@table equity
+ts_utc:t	equity:d	cash:d	positions_value:d	running_max:d	drawdown:d
+41d7833080000000	405e000000000000	4059000000000000	4034000000000000	405e000000000000	0000000000000000
+41d78384e0000000	405e000000000000	4059000000000000	4034000000000000	405e000000000000	0000000000000000
+41d783d940000000	405f800000000000	4053000000000000	4049000000000000	405f800000000000	0000000000000000
+41d7842da0000000	405f800000000000	4053000000000000	4049000000000000	405f800000000000	0000000000000000
+@@table returns
+ts_utc:t	equity:d	period_return:d
+41d7833080000000	405e000000000000	7ff00000000007a2
+41d78384e0000000	405e000000000000	0000000000000000
+41d783d940000000	405f800000000000	3fa99999999999a0
+41d7842da0000000	405f800000000000	0000000000000000
+@@table fills
+event_seq:i	ts_utc:t	recording_pulse_ts_utc:t	instrument_id:c	side:c	qty:d	price:d	fee:d	realized_pnl:d	action:c
+2	41d783c266000000	41d783d940000000	AAA	BUY	4008000000000000	4024000000000000	0000000000000000	0000000000000000	OPEN
+@@table trades
+event_seq:i	ts_utc:t	recording_pulse_ts_utc:t	instrument_id:c	side:c	qty:d	price:d	fee:d	realized_pnl:d	action:c
+@@table ledger
+event_id:c	run_id:c	ts_utc:t	event_type:c	instrument_id:c	side:c	qty:d	price:d	fee:d	event_seq:i	cash_delta:d	position_delta:d	source:c	source_fact_id:c	entitled_quantity:d	gross_cash_per_parent_unit:d	amount_policy_id:c	posting_policy_id:c	late_arrival:l	affected_marked_exposure:d	terminal_event:c	matched_label:c	disposition_policy_id:c	disposition_choice:c	disposition_basis:c	mark_source:c	mark_source_ts_utc:t	mark_age:i	haircut_fraction:d	position_before:d	realized_model_pnl:d
+dividend_00000001	dividend	41d7833080000000	CASHFLOW	AAA	\N	4000000000000000	4024000000000000	0000000000000000	1	0000000000000000	4000000000000000	opening_position	\N	7ff00000000007a2	7ff00000000007a2	\N	\N	NA	7ff00000000007a2	\N	\N	\N	\N	\N	\N	7ff00000000007a2	NA	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2
+dividend_00000002	dividend	41d783c266000000	FILL	AAA	BUY	4008000000000000	4024000000000000	0000000000000000	2	c03e000000000000	4008000000000000	\N	\N	7ff00000000007a2	7ff00000000007a2	\N	\N	NA	7ff00000000007a2	\N	\N	\N	\N	\N	\N	7ff00000000007a2	NA	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2
+dividend_00000003	dividend	41d783d940000000	CASHFLOW	AAA	\N	7ff00000000007a2	7ff00000000007a2	0000000000000000	3	4018000000000000	0000000000000000	corporate_action_cash	fact_fd887442c5f8d32b6e0c398696c8828c	4000000000000000	4008000000000000	ledgr.corporate_action.cash_amount.gross.v001	ledgr.corporate_action.cash_posting.effective_close.v001	F	4034000000000000	\N	\N	\N	\N	\N	\N	7ff00000000007a2	NA	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2
+@@table explain_history
+asked_instrument:c	asked_ts:c	run_id:c	ts_utc:t	instrument_id:c	member:l	held:l	target_restricted:l	target_restriction_reason:c	target_restriction_reasons:c	feature_identity_json:c	intent_reason:c	quantity:d	target_before_risk:d	target_after_risk:d	execution_outcome:c	execution_reason:c	execution_reasons:c	resulting_position:d	mark_source:c	mark_age:i	completion_status:c	complete_performance:l
+AAA	\N	dividend	41d7833080000000	AAA	T	T	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	4000000000000000	4000000000000000	4000000000000000	no_action	no_target_change	no_target_change	4000000000000000	current_close	0	DONE	T
+AAA	\N	dividend	41d78384e0000000	AAA	T	T	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	4000000000000000	4014000000000000	4014000000000000	filled			4014000000000000	current_close	0	DONE	T
+AAA	\N	dividend	41d783d940000000	AAA	T	T	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	4014000000000000	4014000000000000	4014000000000000	no_action	no_target_change	no_target_change	4014000000000000	current_close	0	DONE	T
+AAA	\N	dividend	41d7842da0000000	AAA	T	T	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	4014000000000000	4014000000000000	4014000000000000	no_action	no_target_change	no_target_change	4014000000000000	current_close	0	DONE	T
+@@table explain_decision
+asked_instrument:c	asked_ts:c	run_id:c	ts_utc:t	instrument_id:c	member:l	held:l	target_restricted:l	target_restriction_reason:c	target_restriction_reasons:c	feature_identity_json:c	intent_reason:c	quantity:d	target_before_risk:d	target_after_risk:d	execution_outcome:c	execution_reason:c	execution_reasons:c	resulting_position:d	mark_source:c	mark_age:i	completion_status:c	complete_performance:l
+AAA	2020-01-01T16:00:00Z	dividend	41d7833080000000	AAA	T	T	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	4000000000000000	4000000000000000	4000000000000000	no_action	no_target_change	no_target_change	4000000000000000	current_close	0	DONE	T
+AAA	2020-01-02T16:00:00Z	dividend	41d78384e0000000	AAA	T	T	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	4000000000000000	4014000000000000	4014000000000000	filled			4014000000000000	current_close	0	DONE	T
+AAA	2020-01-04T16:00:00Z	dividend	41d7842da0000000	AAA	T	T	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	4014000000000000	4014000000000000	4014000000000000	no_action	no_target_change	no_target_change	4014000000000000	current_close	0	DONE	T
+@@table explain_decision_backward
+asked_instrument:c	asked_ts:c	run_id:c	ts_utc:t	instrument_id:c	member:l	held:l	target_restricted:l	target_restriction_reason:c	target_restriction_reasons:c	feature_identity_json:c	intent_reason:c	quantity:d	target_before_risk:d	target_after_risk:d	execution_outcome:c	execution_reason:c	execution_reasons:c	resulting_position:d	mark_source:c	mark_age:i	completion_status:c	complete_performance:l
+AAA	2020-01-04T16:00:00Z	dividend	41d7842da0000000	AAA	T	T	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	4014000000000000	4014000000000000	4014000000000000	no_action	no_target_change	no_target_change	4014000000000000	current_close	0	DONE	T
+AAA	2020-01-02T16:00:00Z	dividend	41d78384e0000000	AAA	T	T	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	4000000000000000	4014000000000000	4014000000000000	filled			4014000000000000	current_close	0	DONE	T
+AAA	2020-01-01T16:00:00Z	dividend	41d7833080000000	AAA	T	T	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	4000000000000000	4000000000000000	4000000000000000	no_action	no_target_change	no_target_change	4000000000000000	current_close	0	DONE	T
+@@table completion
+field:c	type:c	value:c
+completion_evidence_available	l	T
+completion_status	c	DONE
+requested_start_utc	d	41d7833080000000
+requested_end_utc	d	41d7842da0000000
+achieved_start_utc	d	41d7833080000000
+achieved_end_utc	d	41d7842da0000000
+stop_reason	c	\\N
+last_fully_valued_ts_utc	d	41d7842da0000000
+last_executed_ts_utc	d	41d783c266000000
+complete_performance	l	T
+affected_instrument_ids	c	
+affected_exposure	d	7ff00000000007a2
+affected_exposure_ts_utc	d	7ff00000000007a2
+affected_exposure_basis	c	\\N
+@@table valuation_summary
+field:c	type:c	value:c
+valuation_state	c	current
+max_sessions	i	5
+max_sessions_default	l	T
+exhausted	c	freeze
+stale_instrument_sessions	i	0
+stale_instruments	i	0
+longest_stale_age	i	NA
+frozen_instrument_sessions	i	0
+frozen_instruments	i	0
+longest_freeze_sessions	i	0
+max_frozen_gross_value	d	0000000000000000
+max_frozen_equity_weight	d	0000000000000000
+frozen_at_end_count	i	0
+frozen_at_end_value	d	0000000000000000
+frozen_at_end_weight	d	0000000000000000
+total_return	d	3fa99999999999a0
+total_return_if_frozen_worthless	d	7ff00000000007a2
+valuation_stop_reason	c	\\N
+valuation_stop_ts_utc	d	7ff80000000007a2
+valuation_stop_instruments	c	
+universe_kind	c	fixed
+universe_id	c	\\N
+membership_declared	l	F
+assumption_backed_families	c	
+assumption_reasons	c	
+history_policy	table	6a3c20dd7cd78eb0b9a99c93cc4a1eaed735a45294b72c60a826ca27e84c52c3
+@@table corporate_action_summary
+field:c	type:c	value:c
+corporate_action_fidelity	c	modeled
+facts_supplied	l	T
+price_basis	c	split_adjusted
+price_basis_default	l	F
+selected_settings	c	cash_amount=gross|cash_posting=effective_close|held_terminal_position=last_permissible|unsupported_quantity=report_only|frozen_terminal_position=write_off
+selected_identities	c	cash_amount=ledgr.corporate_action.cash_amount.gross.v001|cash_posting=ledgr.corporate_action.cash_posting.effective_close.v001|held_terminal_position=ledgr.corporate_action.held_terminal_position.last_permissible.v002|unsupported_quantity=ledgr.corporate_action.unsupported_quantity.report_only.v002|frozen_terminal_position=ledgr.corporate_action.frozen_terminal_position.write_off.v001
+terminal_outcomes	table	3ccfeb0ed7fe3477ef7f3e21b485250b35c6e835a30e6195c115548adefe9a5e
+choice_counts	i	cash_amount.gross=1|cash_amount.refuse=0|cash_posting.effective_close=1|cash_posting.next_open=0|cash_posting.refuse=0|held_terminal_position.last_permissible=0|held_terminal_position.last_mark=0|held_terminal_position.haircut=0|held_terminal_position.write_off=0|held_terminal_position.refuse=0|unsupported_quantity.report_only=0|unsupported_quantity.refuse=0|frozen_terminal_position.write_off=0|frozen_terminal_position.last_mark=0|frozen_terminal_position.refuse=0
+refusal_counts	i	
+refusal_entitled_quantity	d	
+sealed_refusal_counts	i	
+late_arrival_count	i	0
+affected_marked_exposure	d	4034000000000000
+gross_cash_posted	d	4018000000000000
+modeled_terminal_proceeds	d	0000000000000000
+positions_disposed	i	0
+realized_model_pnl	d	0000000000000000
+unsupported_facts	i	0
+omitted_value	table	a499e045b24fc513e17d320add9bc18ba9a8f4c0c77174bedf4672483739c6ea
+@@table sizing_summary
+field:c	type:c	value:c
+available	l	F
+decision_clock	c	accepted decision mark
+currency	c	USD
+aggregation	c	exposure-weighted across priced sizing rows
+evidenced_decisions	i	0
+unavailable_decisions	i	4
+no_instruction_decisions	i	0
+raw_intent_unavailable	l	T
+rounded_to_zero_instructions	i	0
+pooled_coverage	d	7ff00000000007a2
+minimum_decision_coverage	d	7ff00000000007a2
+last_decision_coverage	d	7ff00000000007a2
+requested_value_diagnostic	d	7ff00000000007a2
+post_guard_value_diagnostic	d	7ff00000000007a2
+rounded_value_diagnostic	d	7ff00000000007a2
+rounding_difference_diagnostic	d	7ff80000000007a2
+final_actual_invested_exposure	d	3fd9659659659659
+actual_exposure_clock	c	final valued pulse
+@@table metrics
+field:c	type:c	value:c
+total_return	d	3fa99999999999a0
+annualized_return	d	404d9f01c3f14cea
+volatility	d	3fdd54178e8830dd
+sharpe_ratio	d	4022548eb9151e85
+max_drawdown	d	0000000000000000
+n_trades	i	0
+win_rate	d	7ff00000000007a2
+avg_trade	d	7ff00000000007a2
+time_in_market	d	3ff0000000000000
+@@table summary_row
+run_id:c	decisions:i	stale:i	frozen:i	assumed:i	sizing_available:l	evidenced_decisions:i	unavailable_decisions:i	no_instruction_decisions:i	raw_intent_unavailable:l	rounded_to_zero_instructions:i	pooled_numerator:d	pooled_denominator:d	minimum_decision_coverage:d	last_decision_coverage:d	requested_value_diagnostic:d	post_guard_value_diagnostic:d	rounded_value_diagnostic:d	summary_hash:c
+dividend	4	0	0	0	F	0	4	0	T	0	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2	ae2810874549c650453eee297555a6851da653637b798ea76928e00d63a0a123
+@@table coverage
+run_id:c	logical_count:i
+dividend	10
+@@table boundaries
+instrument_id:c	pulse_ts_utc:t	phase:i	events:i	last_event_seq:i	delta_sum:d	kernel_net:d	shown_after:d
+AAA	41d7833080000000	0	1	1	4000000000000000	4000000000000000	4000000000000000
+AAA	41d78384e0000000	4	1	2	4008000000000000	4014000000000000	4014000000000000
+@@table boundary_checks
+boundaries:i	shown:i	openings:i	p1:i	p4:i	several_events_p1:i	several_events_p4:i	unexplained_changes:i	shown_differs_from_kernel:i	opening_differs_from_configuration:i	rule_refusals:i
+2	2	1	0	1	0	0	0	0	0	0
+@@table reopen
+refusal:c	message:c
+none	

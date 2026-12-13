@@ -16628,6 +16628,23 @@ tickets:
         otherwise leave this item open while LDG-3341 proceeds on items 1
         to 5. Entry measurements do not supply the denominator of a later
         separately run candidate window.
+    evidence:
+      - >-
+        Partial, 2026-12-14; the ticket stays open.
+        [Entry record](../../../dev/bench/v0_2_3_cut43_diagnostic_records/README.md):
+        items 1, 3, 4 and 5 are done for the made-up families. 47 families
+        recorded from the pinned base build (927 tables, 58,237 trace
+        rows); check.R passes on a first read and after close and reopen;
+        gut.R reports each of the four planted changes. Field map: 959
+        decision blocks and 51,100 stored holds, no broken block and no
+        ordinal that differs from sequence minus base, so no ordinal column
+        is needed. Boundary map: 3,007 boundaries, no unexplained change,
+        every shown position after a P1 or P4 boundary equal to the lot
+        kernel's net and every opening equal to its configuration, bit for
+        bit; no path missed. Six findings are listed there for the
+        maintainer, among them that LDG-3339's refusal is reachable through
+        ledgr_run(). Open: item 2 (the two private runs) and item 6 (the
+        protocol and its base measurements), both waiting for the host.
   - id: "LDG-3341"
     title: "Compute the run summary from the fold's records and make the validation before commit an explicit step"
     workstream: 71

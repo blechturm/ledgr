@@ -1,0 +1,25 @@
+@@table raised
+refusal:c	message:c
+ledgr_strategy_error/simpleError/rlang_error/error/condition	Strategy error at ts_utc=2020-01-04T00:00:00Z for run_id=fold-raises. Instruments: AAA, BBB. Available feature IDs: <none>. Original error: strategy failed on day 4\nCaused by error in `fn()`:\n! strategy failed on day 4
+@@table run_info
+field:c	type:c	value:c
+run_id	c	fold-raises
+status	c	FAILED
+pulse_count	i	0
+decision_pulse_count	i	6
+scheduled_skip_count	i	0
+error_msg	c	Strategy error at ts_utc=2020-01-04T00:00:00Z for run_id=fold-raises. Instruments: AAA, BBB. Available feature IDs: <none>. Original error: strategy failed on day 4\\nCaused by error in `fn()`:\\n! strategy failed on day 4
+stop_reason	c	\\N
+last_executed_ts_utc	d	7ff80000000007a2
+@@table diagnostics_stored
+run_id:c	diagnostic_seq:i	ts_utc:t	instrument_id:c	stage:c	outcome:c	reason_code:c	reasons:c	target:d	quantity:d	price:d	mark_source:c	mark_age:i	decision_ts_utc:t	execution_ts_utc:t	event_seq:i	target_before_risk:d	target_after_risk:d	position_before:d	position_after:d	feature_identity_json:c	detail_json:c
+fold-raises	1	41d783f560000000		strategy	error	fold_exception	fold_exception	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2		NA	41d783f560000000	7ff00000000007a2	NA	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2	\N	{"condition_class":["ledgr_strategy_error","simpleError","rlang_error","error","condition"],"message":"Strategy error at ts_utc=2020-01-04T00:00:00Z for run_id=fold-raises. Instruments: AAA, BBB. Available feature IDs: <none>. Original error: strategy failed on day 4\\nCaused by error in `fn()`:\\n! strategy failed on day 4"}
+@@table summary_row
+run_id:c	decisions:i	stale:i	frozen:i	assumed:i	sizing_available:l	evidenced_decisions:i	unavailable_decisions:i	no_instruction_decisions:i	raw_intent_unavailable:l	rounded_to_zero_instructions:i	pooled_numerator:d	pooled_denominator:d	minimum_decision_coverage:d	last_decision_coverage:d	requested_value_diagnostic:d	post_guard_value_diagnostic:d	rounded_value_diagnostic:d	summary_hash:c
+fold-raises	0	0	0	0	F	0	0	0	F	0	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2	5cff44c508ebc56062ef88e773e609d923382612f39634d348519fe413f4d280
+@@table coverage
+run_id:c	logical_count:i
+fold-raises	1
+@@table ledger_stored
+event_seq:i	ts_utc:t	event_type:c	instrument_id:c	qty:d	price:d	position_delta:d	source:c
+1	41d782f840000000	CASHFLOW	BBB	4008000000000000	4049000000000000	4008000000000000	opening_position

@@ -1,0 +1,281 @@
+@@table diagnostics
+run_id:c	diagnostic_seq:i	ts_utc:t	instrument_id:c	stage:c	outcome:c	reason_code:c	reasons:c	target:d	quantity:d	price:d	mark_source:c	mark_age:i	decision_ts_utc:t	execution_ts_utc:t	event_seq:i	target_before_risk:d	target_after_risk:d	position_before:d	position_after:d	feature_identity_json:c	detail_json:c
+acquisition	1	41d7833080000000		sizing	unavailable	sizing_intent_unavailable	raw_quantity_targets	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2		NA	41d7833080000000	7ff00000000007a2	NA	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2	\N	{}
+acquisition	2	41d7833080000000	AAA	decision	recorded	decision_recorded	decision_recorded	0000000000000000	0000000000000000	4024000000000000	current_close	0	41d7833080000000	7ff00000000007a2	NA	0000000000000000	0000000000000000	0000000000000000	0000000000000000	\N	{}
+acquisition	3	41d7833080000000	AFTER	decision	recorded	decision_recorded	decision_recorded	4000000000000000	4000000000000000	4024000000000000	current_close	0	41d7833080000000	7ff00000000007a2	NA	4000000000000000	4000000000000000	4000000000000000	4000000000000000	\N	{}
+acquisition	4	41d7833080000000	BBB	decision	recorded	decision_recorded	decision_recorded	4000000000000000	4000000000000000	4024000000000000	current_close	0	41d7833080000000	7ff00000000007a2	NA	4000000000000000	4000000000000000	4000000000000000	4000000000000000	\N	{}
+acquisition	5	41d7833080000000	BEFORE	decision	recorded	decision_recorded	decision_recorded	4000000000000000	4000000000000000	4024000000000000	current_close	0	41d7833080000000	7ff00000000007a2	NA	4000000000000000	4000000000000000	4000000000000000	4000000000000000	\N	{}
+acquisition	6	41d7833080000000	CLOCK	decision	recorded	decision_recorded	decision_recorded	0000000000000000	0000000000000000	3ff0000000000000	current_close	0	41d7833080000000	7ff00000000007a2	NA	0000000000000000	0000000000000000	0000000000000000	0000000000000000	\N	{}
+acquisition	7	41d7833080000000	OUTSIDE	decision	recorded	decision_recorded	decision_recorded	4000000000000000	4000000000000000	4024000000000000	current_close	0	41d7833080000000	7ff00000000007a2	NA	4000000000000000	4000000000000000	4000000000000000	4000000000000000	\N	{}
+acquisition	8	41d7833080000000	RECIPIENT	decision	recorded	decision_recorded	decision_recorded	0000000000000000	0000000000000000	4034000000000000	current_close	0	41d7833080000000	7ff00000000007a2	NA	0000000000000000	0000000000000000	0000000000000000	0000000000000000	\N	{}
+acquisition	9	41d7833080000000	STOP	decision	recorded	decision_recorded	decision_recorded	3ff0000000000000	3ff0000000000000	3ff0000000000000	current_close	0	41d7833080000000	7ff00000000007a2	NA	3ff0000000000000	3ff0000000000000	3ff0000000000000	3ff0000000000000	\N	{}
+acquisition	10	41d7833080000000		reconciliation	reconciled	affordability_reconciled	affordability_reconciled	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2		NA	41d7833080000000	7ff00000000007a2	NA	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2	\N	{"actual_gross_exposure":81.0,"cash_before":1020.0,"exposure_basis":"decision_mark_gross","intended_gross_exposure":81.0,"post_risk_gross_exposure":81.0,"recorded_final_cash":1020.0,"virtual_final_cash":1020.0}
+acquisition	11	41d78384e0000000	AAA	decision	recorded	decision_recorded	decision_recorded	0000000000000000	0000000000000000	4024000000000000	current_close	0	41d78384e0000000	7ff00000000007a2	NA	0000000000000000	0000000000000000	0000000000000000	0000000000000000	\N	{}
+acquisition	12	41d78384e0000000	AFTER	decision	recorded	decision_recorded	decision_recorded	4000000000000000	4000000000000000	4024000000000000	current_close	0	41d78384e0000000	7ff00000000007a2	NA	4000000000000000	4000000000000000	4000000000000000	4000000000000000	\N	{}
+acquisition	13	41d78384e0000000	BBB	decision	recorded	decision_recorded	decision_recorded	4014000000000000	4000000000000000	4024000000000000	current_close	0	41d78384e0000000	7ff00000000007a2	NA	4014000000000000	4014000000000000	4000000000000000	4000000000000000	\N	{}
+acquisition	14	41d78384e0000000	BEFORE	decision	recorded	decision_recorded	decision_recorded	4000000000000000	4000000000000000	4024000000000000	current_close	0	41d78384e0000000	7ff00000000007a2	NA	4000000000000000	4000000000000000	4000000000000000	4000000000000000	\N	{}
+acquisition	15	41d78384e0000000	CLOCK	decision	recorded	decision_recorded	decision_recorded	0000000000000000	0000000000000000	3ff0000000000000	current_close	0	41d78384e0000000	7ff00000000007a2	NA	0000000000000000	0000000000000000	0000000000000000	0000000000000000	\N	{}
+acquisition	16	41d78384e0000000	OUTSIDE	decision	recorded	decision_recorded	decision_recorded	4000000000000000	4000000000000000	4024000000000000	current_close	0	41d78384e0000000	7ff00000000007a2	NA	4000000000000000	4000000000000000	4000000000000000	4000000000000000	\N	{}
+acquisition	17	41d78384e0000000	RECIPIENT	decision	recorded	decision_recorded	decision_recorded	0000000000000000	0000000000000000	4034000000000000	current_close	0	41d78384e0000000	7ff00000000007a2	NA	0000000000000000	0000000000000000	0000000000000000	0000000000000000	\N	{}
+acquisition	18	41d78384e0000000	STOP	decision	recorded	decision_recorded	decision_recorded	3ff0000000000000	3ff0000000000000	3ff0000000000000	current_close	0	41d78384e0000000	7ff00000000007a2	NA	3ff0000000000000	3ff0000000000000	3ff0000000000000	3ff0000000000000	\N	{}
+acquisition	19	41d78384e0000000	BBB	execution	filled			4014000000000000	4008000000000000	4024000000000000		NA	41d78384e0000000	41d783c266000000	8	4014000000000000	4014000000000000	4000000000000000	4014000000000000	\N	{}
+acquisition	20	41d78384e0000000		reconciliation	reconciled	affordability_reconciled	affordability_reconciled	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2		NA	41d78384e0000000	7ff00000000007a2	NA	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2	\N	{"actual_gross_exposure":111.0,"cash_before":1020.0,"exposure_basis":"decision_mark_gross","intended_gross_exposure":111.0,"post_risk_gross_exposure":111.0,"recorded_final_cash":990.0,"virtual_final_cash":990.0}
+acquisition	21	41d783d940000000	AAA	decision	recorded	decision_recorded	decision_recorded	0000000000000000	0000000000000000	4024000000000000	current_close	0	41d783d940000000	7ff00000000007a2	NA	0000000000000000	0000000000000000	0000000000000000	0000000000000000	\N	{}
+acquisition	22	41d783d940000000	AFTER	decision	recorded	decision_recorded	decision_recorded	4000000000000000	4000000000000000	4024000000000000	current_close	0	41d783d940000000	7ff00000000007a2	NA	4000000000000000	4000000000000000	4000000000000000	4000000000000000	\N	{}
+acquisition	23	41d783d940000000	BBB	decision	recorded	decision_recorded	decision_recorded	0000000000000000	0000000000000000	4024000000000000	current_close	0	41d783d940000000	7ff00000000007a2	NA	0000000000000000	0000000000000000	0000000000000000	0000000000000000	\N	{}
+acquisition	24	41d783d940000000	BEFORE	decision	recorded	decision_recorded	decision_recorded	4000000000000000	4000000000000000	4024000000000000	current_close	0	41d783d940000000	7ff00000000007a2	NA	4000000000000000	4000000000000000	4000000000000000	4000000000000000	\N	{}
+acquisition	25	41d783d940000000	CLOCK	decision	recorded	decision_recorded	decision_recorded	0000000000000000	0000000000000000	3ff0000000000000	current_close	0	41d783d940000000	7ff00000000007a2	NA	0000000000000000	0000000000000000	0000000000000000	0000000000000000	\N	{}
+acquisition	26	41d783d940000000	OUTSIDE	decision	recorded	decision_recorded	decision_recorded	4000000000000000	4000000000000000	4024000000000000	current_close	0	41d783d940000000	7ff00000000007a2	NA	4000000000000000	4000000000000000	4000000000000000	4000000000000000	\N	{}
+acquisition	27	41d783d940000000	RECIPIENT	decision	recorded	decision_recorded	decision_recorded	0000000000000000	0000000000000000	4034000000000000	current_close	0	41d783d940000000	7ff00000000007a2	NA	0000000000000000	0000000000000000	0000000000000000	0000000000000000	\N	{}
+acquisition	28	41d783d940000000	STOP	decision	recorded	decision_recorded	decision_recorded	3ff0000000000000	3ff0000000000000	3ff0000000000000	current_close	0	41d783d940000000	7ff00000000007a2	NA	3ff0000000000000	3ff0000000000000	3ff0000000000000	3ff0000000000000	\N	{}
+acquisition	29	41d783d940000000		reconciliation	reconciled	affordability_reconciled	affordability_reconciled	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2		NA	41d783d940000000	7ff00000000007a2	NA	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2	\N	{"actual_gross_exposure":61.0,"cash_before":1040.0,"exposure_basis":"decision_mark_gross","intended_gross_exposure":61.0,"post_risk_gross_exposure":61.0,"recorded_final_cash":1040.0,"virtual_final_cash":1040.0}
+acquisition	30	41d7842da0000000	AAA	decision	recorded	decision_recorded	decision_recorded	0000000000000000	0000000000000000	4024000000000000	current_close	0	41d7842da0000000	7ff00000000007a2	NA	0000000000000000	0000000000000000	0000000000000000	0000000000000000	\N	{}
+acquisition	31	41d7842da0000000	AFTER	decision	recorded	decision_recorded	decision_recorded	4000000000000000	4000000000000000	4024000000000000	current_close	0	41d7842da0000000	7ff00000000007a2	NA	4000000000000000	4000000000000000	4000000000000000	4000000000000000	\N	{}
+acquisition	32	41d7842da0000000	BBB	decision	recorded	decision_recorded	decision_recorded	0000000000000000	0000000000000000	4024000000000000	current_close	0	41d7842da0000000	7ff00000000007a2	NA	0000000000000000	0000000000000000	0000000000000000	0000000000000000	\N	{}
+acquisition	33	41d7842da0000000	BEFORE	decision	recorded	decision_recorded	decision_recorded	4000000000000000	4000000000000000	4024000000000000	current_close	0	41d7842da0000000	7ff00000000007a2	NA	4000000000000000	4000000000000000	4000000000000000	4000000000000000	\N	{}
+acquisition	34	41d7842da0000000	CLOCK	decision	recorded	decision_recorded	decision_recorded	0000000000000000	0000000000000000	3ff0000000000000	current_close	0	41d7842da0000000	7ff00000000007a2	NA	0000000000000000	0000000000000000	0000000000000000	0000000000000000	\N	{}
+acquisition	35	41d7842da0000000	OUTSIDE	decision	recorded	decision_recorded	decision_recorded	4000000000000000	4000000000000000	4024000000000000	current_close	0	41d7842da0000000	7ff00000000007a2	NA	4000000000000000	4000000000000000	4000000000000000	4000000000000000	\N	{}
+acquisition	36	41d7842da0000000	RECIPIENT	decision	recorded	decision_recorded	decision_recorded	0000000000000000	0000000000000000	4034000000000000	current_close	0	41d7842da0000000	7ff00000000007a2	NA	0000000000000000	0000000000000000	0000000000000000	0000000000000000	\N	{}
+acquisition	37	41d7842da0000000	STOP	decision	recorded	decision_recorded	decision_recorded	3ff0000000000000	3ff0000000000000	3ff0000000000000	current_close	0	41d7842da0000000	7ff00000000007a2	NA	3ff0000000000000	3ff0000000000000	3ff0000000000000	3ff0000000000000	\N	{}
+acquisition	38	41d7842da0000000		reconciliation	reconciled	affordability_reconciled	affordability_reconciled	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2		NA	41d7842da0000000	7ff00000000007a2	NA	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2	\N	{"actual_gross_exposure":61.0,"cash_before":1040.0,"exposure_basis":"decision_mark_gross","intended_gross_exposure":61.0,"post_risk_gross_exposure":61.0,"recorded_final_cash":1040.0,"virtual_final_cash":1040.0}
+acquisition	39	41d7848200000000	AAA	decision	recorded	decision_recorded	decision_recorded	0000000000000000	0000000000000000	4024000000000000	current_close	0	41d7848200000000	7ff00000000007a2	NA	0000000000000000	0000000000000000	0000000000000000	0000000000000000	\N	{}
+acquisition	40	41d7848200000000	AFTER	decision	recorded	decision_recorded	decision_recorded	0000000000000000	0000000000000000	4024000000000000	current_close	0	41d7848200000000	7ff00000000007a2	NA	0000000000000000	0000000000000000	0000000000000000	0000000000000000	\N	{}
+acquisition	41	41d7848200000000	BBB	decision	recorded	decision_recorded	decision_recorded	0000000000000000	0000000000000000	4024000000000000	current_close	0	41d7848200000000	7ff00000000007a2	NA	0000000000000000	0000000000000000	0000000000000000	0000000000000000	\N	{}
+acquisition	42	41d7848200000000	BEFORE	decision	recorded	decision_recorded	decision_recorded	4000000000000000	4000000000000000	4024000000000000	current_close	0	41d7848200000000	7ff00000000007a2	NA	4000000000000000	4000000000000000	4000000000000000	4000000000000000	\N	{}
+acquisition	43	41d7848200000000	CLOCK	decision	recorded	decision_recorded	decision_recorded	0000000000000000	0000000000000000	3ff0000000000000	current_close	0	41d7848200000000	7ff00000000007a2	NA	0000000000000000	0000000000000000	0000000000000000	0000000000000000	\N	{}
+acquisition	44	41d7848200000000	OUTSIDE	decision	recorded	decision_recorded	decision_recorded	4000000000000000	4000000000000000	4024000000000000	current_close	0	41d7848200000000	7ff00000000007a2	NA	4000000000000000	4000000000000000	4000000000000000	4000000000000000	\N	{}
+acquisition	45	41d7848200000000	RECIPIENT	decision	recorded	decision_recorded	decision_recorded	0000000000000000	0000000000000000	4034000000000000	current_close	0	41d7848200000000	7ff00000000007a2	NA	0000000000000000	0000000000000000	0000000000000000	0000000000000000	\N	{}
+acquisition	46	41d7848200000000	STOP	decision	recorded	decision_recorded	decision_recorded	3ff0000000000000	3ff0000000000000	3ff0000000000000	current_close	0	41d7848200000000	7ff00000000007a2	NA	3ff0000000000000	3ff0000000000000	3ff0000000000000	3ff0000000000000	\N	{}
+acquisition	47	41d7848200000000		reconciliation	reconciled	affordability_reconciled	affordability_reconciled	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2		NA	41d7848200000000	7ff00000000007a2	NA	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2	\N	{"actual_gross_exposure":41.0,"cash_before":1060.0,"exposure_basis":"decision_mark_gross","intended_gross_exposure":41.0,"post_risk_gross_exposure":41.0,"recorded_final_cash":1060.0,"virtual_final_cash":1060.0}
+@@table availability
+ts_utc:t	instrument_id:c	member:l	held:l	target_restricted:l	admissible:l	target_restriction_reason:c	target_restriction_reasons:c	priced:l	mark_source:c	mark_age:i	status:c
+41d7833080000000	AAA	T	F	F	T			T	current_close	0	active
+41d7833080000000	AFTER	T	T	F	T			T	current_close	0	active
+41d7833080000000	BBB	T	T	F	T			T	current_close	0	active
+41d7833080000000	BEFORE	T	T	F	T			T	current_close	0	active
+41d7833080000000	CLOCK	T	F	F	T			T	current_close	0	active
+41d7833080000000	OUTSIDE	T	T	F	T			T	current_close	0	active
+41d7833080000000	RECIPIENT	T	F	F	T			T	current_close	0	active
+41d7833080000000	STOP	T	T	F	T			T	current_close	0	active
+41d78384e0000000	AAA	T	F	F	T			T	current_close	0	active
+41d78384e0000000	AFTER	T	T	F	T			T	current_close	0	active
+41d78384e0000000	BBB	T	T	F	T			T	current_close	0	active
+41d78384e0000000	BEFORE	T	T	F	T			T	current_close	0	active
+41d78384e0000000	CLOCK	T	F	F	T			T	current_close	0	active
+41d78384e0000000	OUTSIDE	T	T	F	T			T	current_close	0	active
+41d78384e0000000	RECIPIENT	T	F	F	T			T	current_close	0	active
+41d78384e0000000	STOP	T	T	F	T			T	current_close	0	active
+41d783d940000000	AAA	T	F	F	T			T	current_close	0	active
+41d783d940000000	AFTER	T	T	F	T			T	current_close	0	active
+41d783d940000000	BBB	T	F	F	T			T	current_close	0	active
+41d783d940000000	BEFORE	T	T	F	T			T	current_close	0	active
+41d783d940000000	CLOCK	T	F	F	T			T	current_close	0	active
+41d783d940000000	OUTSIDE	T	T	F	T			T	current_close	0	active
+41d783d940000000	RECIPIENT	T	F	F	T			T	current_close	0	active
+41d783d940000000	STOP	T	T	F	T			T	current_close	0	active
+41d7842da0000000	AAA	T	F	F	T			T	current_close	0	active
+41d7842da0000000	AFTER	T	T	F	T			T	current_close	0	active
+41d7842da0000000	BBB	T	F	F	T			T	current_close	0	active
+41d7842da0000000	BEFORE	T	T	F	T			T	current_close	0	active
+41d7842da0000000	CLOCK	T	F	F	T			T	current_close	0	active
+41d7842da0000000	OUTSIDE	T	T	F	T			T	current_close	0	active
+41d7842da0000000	RECIPIENT	T	F	F	T			T	current_close	0	active
+41d7842da0000000	STOP	T	T	F	T			T	current_close	0	active
+41d7848200000000	AAA	T	F	F	T			T	current_close	0	active
+41d7848200000000	AFTER	T	F	F	T			T	current_close	0	active
+41d7848200000000	BBB	T	F	F	T			T	current_close	0	active
+41d7848200000000	BEFORE	T	T	F	T			T	current_close	0	active
+41d7848200000000	CLOCK	T	F	F	T			T	current_close	0	active
+41d7848200000000	OUTSIDE	T	T	F	T			T	current_close	0	active
+41d7848200000000	RECIPIENT	T	F	F	T			T	current_close	0	active
+41d7848200000000	STOP	T	T	F	T			T	current_close	0	active
+@@table equity
+ts_utc:t	equity:d	cash:d	positions_value:d	running_max:d	drawdown:d
+41d7833080000000	4091340000000000	408fe00000000000	4054400000000000	4091340000000000	0000000000000000
+41d78384e0000000	4091340000000000	408fe00000000000	4054400000000000	4091340000000000	0000000000000000
+41d783d940000000	4091340000000000	4090400000000000	404e800000000000	4091340000000000	0000000000000000
+41d7842da0000000	4091340000000000	4090400000000000	404e800000000000	4091340000000000	0000000000000000
+41d7848200000000	4091340000000000	4090900000000000	4044800000000000	4091340000000000	0000000000000000
+@@table returns
+ts_utc:t	equity:d	period_return:d
+41d7833080000000	4091340000000000	7ff00000000007a2
+41d78384e0000000	4091340000000000	0000000000000000
+41d783d940000000	4091340000000000	0000000000000000
+41d7842da0000000	4091340000000000	0000000000000000
+41d7848200000000	4091340000000000	0000000000000000
+@@table fills
+event_seq:i	ts_utc:t	recording_pulse_ts_utc:t	instrument_id:c	side:c	qty:d	price:d	fee:d	realized_pnl:d	action:c
+8	41d783c266000000	41d783d940000000	BBB	BUY	4008000000000000	4024000000000000	0000000000000000	0000000000000000	OPEN
+@@table trades
+event_seq:i	ts_utc:t	recording_pulse_ts_utc:t	instrument_id:c	side:c	qty:d	price:d	fee:d	realized_pnl:d	action:c
+@@table ledger
+event_id:c	run_id:c	ts_utc:t	event_type:c	instrument_id:c	side:c	qty:d	price:d	fee:d	event_seq:i	cash_delta:d	position_delta:d	source:c	source_fact_id:c	entitled_quantity:d	gross_cash_per_parent_unit:d	amount_policy_id:c	posting_policy_id:c	late_arrival:l	affected_marked_exposure:d	terminal_event:c	matched_label:c	disposition_policy_id:c	disposition_choice:c	disposition_basis:c	mark_source:c	mark_source_ts_utc:t	mark_age:i	haircut_fraction:d	position_before:d	realized_model_pnl:d
+acquisition_00000001	acquisition	41d7833080000000	CASHFLOW	AAA	\N	4000000000000000	4020000000000000	0000000000000000	1	0000000000000000	4000000000000000	opening_position	\N	7ff00000000007a2	7ff00000000007a2	\N	\N	NA	7ff00000000007a2	\N	\N	\N	\N	\N	\N	7ff00000000007a2	NA	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2
+acquisition_00000002	acquisition	41d7833080000000	CASHFLOW	BBB	\N	4000000000000000	4020000000000000	0000000000000000	2	0000000000000000	4000000000000000	opening_position	\N	7ff00000000007a2	7ff00000000007a2	\N	\N	NA	7ff00000000007a2	\N	\N	\N	\N	\N	\N	7ff00000000007a2	NA	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2
+acquisition_00000003	acquisition	41d7833080000000	CASHFLOW	BEFORE	\N	4000000000000000	4020000000000000	0000000000000000	3	0000000000000000	4000000000000000	opening_position	\N	7ff00000000007a2	7ff00000000007a2	\N	\N	NA	7ff00000000007a2	\N	\N	\N	\N	\N	\N	7ff00000000007a2	NA	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2
+acquisition_00000004	acquisition	41d7833080000000	CASHFLOW	AFTER	\N	4000000000000000	4020000000000000	0000000000000000	4	0000000000000000	4000000000000000	opening_position	\N	7ff00000000007a2	7ff00000000007a2	\N	\N	NA	7ff00000000007a2	\N	\N	\N	\N	\N	\N	7ff00000000007a2	NA	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2
+acquisition_00000005	acquisition	41d7833080000000	CASHFLOW	OUTSIDE	\N	4000000000000000	4020000000000000	0000000000000000	5	0000000000000000	4000000000000000	opening_position	\N	7ff00000000007a2	7ff00000000007a2	\N	\N	NA	7ff00000000007a2	\N	\N	\N	\N	\N	\N	7ff00000000007a2	NA	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2
+acquisition_00000006	acquisition	41d7833080000000	CASHFLOW	STOP	\N	3ff0000000000000	3ff0000000000000	0000000000000000	6	0000000000000000	3ff0000000000000	opening_position	\N	7ff00000000007a2	7ff00000000007a2	\N	\N	NA	7ff00000000007a2	\N	\N	\N	\N	\N	\N	7ff00000000007a2	NA	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2
+acquisition_00000007	acquisition	41d7833080000000	DISPOSITION	AAA	\N	4000000000000000	4024000000000000	0000000000000000	7	4034000000000000	c000000000000000	corporate_action_disposition	fact_796e8d6c917a2589f421818a808829a3	7ff00000000007a2	7ff00000000007a2	\N	\N	NA	4034000000000000	\N	\N	ledgr.corporate_action.held_terminal_position.last_permissible.v002	last_permissible	evidence	current_close	41d7833080000000	0	7ff00000000007a2	4000000000000000	4010000000000000
+acquisition_00000008	acquisition	41d783c266000000	FILL	BBB	BUY	4008000000000000	4024000000000000	0000000000000000	8	c03e000000000000	4008000000000000	\N	\N	7ff00000000007a2	7ff00000000007a2	\N	\N	NA	7ff00000000007a2	\N	\N	\N	\N	\N	\N	7ff00000000007a2	NA	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2
+acquisition_00000009	acquisition	41d783d940000000	DISPOSITION	BBB	\N	4014000000000000	4024000000000000	0000000000000000	9	4049000000000000	c014000000000000	corporate_action_disposition	fact_2d0aaddef09c816ba60088fc5cf43abb	7ff00000000007a2	7ff00000000007a2	\N	\N	NA	4049000000000000	\N	\N	ledgr.corporate_action.held_terminal_position.last_permissible.v002	last_permissible	evidence	current_close	41d783d940000000	0	7ff00000000007a2	4014000000000000	4010000000000000
+acquisition_00000010	acquisition	41d7848200000000	DISPOSITION	AFTER	\N	4000000000000000	4024000000000000	0000000000000000	10	4034000000000000	c000000000000000	corporate_action_disposition	fact_2954e97596eb72794e08458fd5047702	7ff00000000007a2	7ff00000000007a2	\N	\N	NA	4034000000000000	\N	\N	ledgr.corporate_action.held_terminal_position.last_permissible.v002	last_permissible	evidence	current_close	41d7848200000000	0	7ff00000000007a2	4000000000000000	4010000000000000
+@@table explain_history
+asked_instrument:c	asked_ts:c	run_id:c	ts_utc:t	instrument_id:c	member:l	held:l	target_restricted:l	target_restriction_reason:c	target_restriction_reasons:c	feature_identity_json:c	intent_reason:c	quantity:d	target_before_risk:d	target_after_risk:d	execution_outcome:c	execution_reason:c	execution_reasons:c	resulting_position:d	mark_source:c	mark_age:i	completion_status:c	complete_performance:l
+AAA	\N	acquisition	41d7833080000000	AAA	T	F	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	0000000000000000	0000000000000000	0000000000000000	no_action	no_target_change	no_target_change	0000000000000000	current_close	0	DONE	T
+AAA	\N	acquisition	41d78384e0000000	AAA	T	F	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	0000000000000000	0000000000000000	0000000000000000	no_action	no_target_change	no_target_change	0000000000000000	current_close	0	DONE	T
+AAA	\N	acquisition	41d783d940000000	AAA	T	F	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	0000000000000000	0000000000000000	0000000000000000	no_action	no_target_change	no_target_change	0000000000000000	current_close	0	DONE	T
+AAA	\N	acquisition	41d7842da0000000	AAA	T	F	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	0000000000000000	0000000000000000	0000000000000000	no_action	no_target_change	no_target_change	0000000000000000	current_close	0	DONE	T
+AAA	\N	acquisition	41d7848200000000	AAA	T	F	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	0000000000000000	0000000000000000	0000000000000000	no_action	no_target_change	no_target_change	0000000000000000	current_close	0	DONE	T
+BEFORE	\N	acquisition	41d7833080000000	BEFORE	T	T	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	4000000000000000	4000000000000000	4000000000000000	no_action	no_target_change	no_target_change	4000000000000000	current_close	0	DONE	T
+BEFORE	\N	acquisition	41d78384e0000000	BEFORE	T	T	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	4000000000000000	4000000000000000	4000000000000000	no_action	no_target_change	no_target_change	4000000000000000	current_close	0	DONE	T
+BEFORE	\N	acquisition	41d783d940000000	BEFORE	T	T	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	4000000000000000	4000000000000000	4000000000000000	no_action	no_target_change	no_target_change	4000000000000000	current_close	0	DONE	T
+BEFORE	\N	acquisition	41d7842da0000000	BEFORE	T	T	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	4000000000000000	4000000000000000	4000000000000000	no_action	no_target_change	no_target_change	4000000000000000	current_close	0	DONE	T
+BEFORE	\N	acquisition	41d7848200000000	BEFORE	T	T	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	4000000000000000	4000000000000000	4000000000000000	no_action	no_target_change	no_target_change	4000000000000000	current_close	0	DONE	T
+STOP	\N	acquisition	41d7833080000000	STOP	T	T	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	3ff0000000000000	3ff0000000000000	3ff0000000000000	no_action	no_target_change	no_target_change	3ff0000000000000	current_close	0	DONE	T
+STOP	\N	acquisition	41d78384e0000000	STOP	T	T	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	3ff0000000000000	3ff0000000000000	3ff0000000000000	no_action	no_target_change	no_target_change	3ff0000000000000	current_close	0	DONE	T
+STOP	\N	acquisition	41d783d940000000	STOP	T	T	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	3ff0000000000000	3ff0000000000000	3ff0000000000000	no_action	no_target_change	no_target_change	3ff0000000000000	current_close	0	DONE	T
+STOP	\N	acquisition	41d7842da0000000	STOP	T	T	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	3ff0000000000000	3ff0000000000000	3ff0000000000000	no_action	no_target_change	no_target_change	3ff0000000000000	current_close	0	DONE	T
+STOP	\N	acquisition	41d7848200000000	STOP	T	T	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	3ff0000000000000	3ff0000000000000	3ff0000000000000	no_action	no_target_change	no_target_change	3ff0000000000000	current_close	0	DONE	T
+@@table explain_decision
+asked_instrument:c	asked_ts:c	run_id:c	ts_utc:t	instrument_id:c	member:l	held:l	target_restricted:l	target_restriction_reason:c	target_restriction_reasons:c	feature_identity_json:c	intent_reason:c	quantity:d	target_before_risk:d	target_after_risk:d	execution_outcome:c	execution_reason:c	execution_reasons:c	resulting_position:d	mark_source:c	mark_age:i	completion_status:c	complete_performance:l
+AAA	2020-01-01T16:00:00Z	acquisition	41d7833080000000	AAA	T	F	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	0000000000000000	0000000000000000	0000000000000000	no_action	no_target_change	no_target_change	0000000000000000	current_close	0	DONE	T
+BEFORE	2020-01-01T16:00:00Z	acquisition	41d7833080000000	BEFORE	T	T	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	4000000000000000	4000000000000000	4000000000000000	no_action	no_target_change	no_target_change	4000000000000000	current_close	0	DONE	T
+STOP	2020-01-01T16:00:00Z	acquisition	41d7833080000000	STOP	T	T	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	3ff0000000000000	3ff0000000000000	3ff0000000000000	no_action	no_target_change	no_target_change	3ff0000000000000	current_close	0	DONE	T
+AAA	2020-01-03T16:00:00Z	acquisition	41d783d940000000	AAA	T	F	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	0000000000000000	0000000000000000	0000000000000000	no_action	no_target_change	no_target_change	0000000000000000	current_close	0	DONE	T
+BEFORE	2020-01-03T16:00:00Z	acquisition	41d783d940000000	BEFORE	T	T	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	4000000000000000	4000000000000000	4000000000000000	no_action	no_target_change	no_target_change	4000000000000000	current_close	0	DONE	T
+STOP	2020-01-03T16:00:00Z	acquisition	41d783d940000000	STOP	T	T	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	3ff0000000000000	3ff0000000000000	3ff0000000000000	no_action	no_target_change	no_target_change	3ff0000000000000	current_close	0	DONE	T
+AAA	2020-01-05T16:00:00Z	acquisition	41d7848200000000	AAA	T	F	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	0000000000000000	0000000000000000	0000000000000000	no_action	no_target_change	no_target_change	0000000000000000	current_close	0	DONE	T
+BEFORE	2020-01-05T16:00:00Z	acquisition	41d7848200000000	BEFORE	T	T	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	4000000000000000	4000000000000000	4000000000000000	no_action	no_target_change	no_target_change	4000000000000000	current_close	0	DONE	T
+STOP	2020-01-05T16:00:00Z	acquisition	41d7848200000000	STOP	T	T	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	3ff0000000000000	3ff0000000000000	3ff0000000000000	no_action	no_target_change	no_target_change	3ff0000000000000	current_close	0	DONE	T
+@@table explain_decision_backward
+asked_instrument:c	asked_ts:c	run_id:c	ts_utc:t	instrument_id:c	member:l	held:l	target_restricted:l	target_restriction_reason:c	target_restriction_reasons:c	feature_identity_json:c	intent_reason:c	quantity:d	target_before_risk:d	target_after_risk:d	execution_outcome:c	execution_reason:c	execution_reasons:c	resulting_position:d	mark_source:c	mark_age:i	completion_status:c	complete_performance:l
+STOP	2020-01-05T16:00:00Z	acquisition	41d7848200000000	STOP	T	T	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	3ff0000000000000	3ff0000000000000	3ff0000000000000	no_action	no_target_change	no_target_change	3ff0000000000000	current_close	0	DONE	T
+BEFORE	2020-01-05T16:00:00Z	acquisition	41d7848200000000	BEFORE	T	T	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	4000000000000000	4000000000000000	4000000000000000	no_action	no_target_change	no_target_change	4000000000000000	current_close	0	DONE	T
+AAA	2020-01-05T16:00:00Z	acquisition	41d7848200000000	AAA	T	F	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	0000000000000000	0000000000000000	0000000000000000	no_action	no_target_change	no_target_change	0000000000000000	current_close	0	DONE	T
+STOP	2020-01-03T16:00:00Z	acquisition	41d783d940000000	STOP	T	T	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	3ff0000000000000	3ff0000000000000	3ff0000000000000	no_action	no_target_change	no_target_change	3ff0000000000000	current_close	0	DONE	T
+BEFORE	2020-01-03T16:00:00Z	acquisition	41d783d940000000	BEFORE	T	T	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	4000000000000000	4000000000000000	4000000000000000	no_action	no_target_change	no_target_change	4000000000000000	current_close	0	DONE	T
+AAA	2020-01-03T16:00:00Z	acquisition	41d783d940000000	AAA	T	F	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	0000000000000000	0000000000000000	0000000000000000	no_action	no_target_change	no_target_change	0000000000000000	current_close	0	DONE	T
+STOP	2020-01-01T16:00:00Z	acquisition	41d7833080000000	STOP	T	T	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	3ff0000000000000	3ff0000000000000	3ff0000000000000	no_action	no_target_change	no_target_change	3ff0000000000000	current_close	0	DONE	T
+BEFORE	2020-01-01T16:00:00Z	acquisition	41d7833080000000	BEFORE	T	T	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	4000000000000000	4000000000000000	4000000000000000	no_action	no_target_change	no_target_change	4000000000000000	current_close	0	DONE	T
+AAA	2020-01-01T16:00:00Z	acquisition	41d7833080000000	AAA	T	F	F			{"feature_set_hash":"0a88f6f723b5489a2ceb2496a0031cb4bc8ddb15be59bb362c4c13f72e81d5d4"}	\N	0000000000000000	0000000000000000	0000000000000000	no_action	no_target_change	no_target_change	0000000000000000	current_close	0	DONE	T
+@@table completion
+field:c	type:c	value:c
+completion_evidence_available	l	T
+completion_status	c	DONE
+requested_start_utc	d	41d7833080000000
+requested_end_utc	d	41d7848200000000
+achieved_start_utc	d	41d7833080000000
+achieved_end_utc	d	41d7848200000000
+stop_reason	c	\\N
+last_fully_valued_ts_utc	d	41d7848200000000
+last_executed_ts_utc	d	41d783c266000000
+complete_performance	l	T
+affected_instrument_ids	c	
+affected_exposure	d	7ff00000000007a2
+affected_exposure_ts_utc	d	7ff00000000007a2
+affected_exposure_basis	c	\\N
+@@table valuation_summary
+field:c	type:c	value:c
+valuation_state	c	current
+max_sessions	i	0
+max_sessions_default	l	F
+exhausted	c	refuse
+stale_instrument_sessions	i	0
+stale_instruments	i	0
+longest_stale_age	i	NA
+frozen_instrument_sessions	i	0
+frozen_instruments	i	0
+longest_freeze_sessions	i	0
+max_frozen_gross_value	d	0000000000000000
+max_frozen_equity_weight	d	0000000000000000
+frozen_at_end_count	i	0
+frozen_at_end_value	d	0000000000000000
+frozen_at_end_weight	d	0000000000000000
+total_return	d	0000000000000000
+total_return_if_frozen_worthless	d	7ff00000000007a2
+valuation_stop_reason	c	\\N
+valuation_stop_ts_utc	d	7ff80000000007a2
+valuation_stop_instruments	c	
+universe_kind	c	fixed
+universe_id	c	\\N
+membership_declared	l	F
+assumption_backed_families	c	
+assumption_reasons	c	
+history_policy	table	6a3c20dd7cd78eb0b9a99c93cc4a1eaed735a45294b72c60a826ca27e84c52c3
+@@table corporate_action_summary
+field:c	type:c	value:c
+corporate_action_fidelity	c	modeled
+facts_supplied	l	T
+price_basis	c	split_adjusted
+price_basis_default	l	F
+selected_settings	c	cash_amount=gross|cash_posting=effective_close|held_terminal_position=last_permissible|unsupported_quantity=report_only|frozen_terminal_position=write_off
+selected_identities	c	cash_amount=ledgr.corporate_action.cash_amount.gross.v001|cash_posting=ledgr.corporate_action.cash_posting.effective_close.v001|held_terminal_position=ledgr.corporate_action.held_terminal_position.last_permissible.v002|unsupported_quantity=ledgr.corporate_action.unsupported_quantity.report_only.v002|frozen_terminal_position=ledgr.corporate_action.frozen_terminal_position.write_off.v001
+terminal_outcomes	table	1668aec9c1063068859a17a3e518cc0b2988e9642e98cecf03f74705dbd248d8
+choice_counts	i	cash_amount.gross=0|cash_amount.refuse=0|cash_posting.effective_close=0|cash_posting.next_open=0|cash_posting.refuse=0|held_terminal_position.last_permissible=3|held_terminal_position.last_mark=0|held_terminal_position.haircut=0|held_terminal_position.write_off=0|held_terminal_position.refuse=0|unsupported_quantity.report_only=0|unsupported_quantity.refuse=0|frozen_terminal_position.write_off=0|frozen_terminal_position.last_mark=0|frozen_terminal_position.refuse=0
+refusal_counts	i	
+refusal_entitled_quantity	d	
+sealed_refusal_counts	i	
+late_arrival_count	i	0
+affected_marked_exposure	d	404e000000000000
+gross_cash_posted	d	0000000000000000
+modeled_terminal_proceeds	d	4056800000000000
+positions_disposed	i	3
+realized_model_pnl	d	4028000000000000
+unsupported_facts	i	0
+omitted_value	table	5e949358a5b19598aacb955581d29658ba2023e2a4f56a80d2c6599486cc9bd6
+@@table sizing_summary
+field:c	type:c	value:c
+available	l	F
+decision_clock	c	accepted decision mark
+currency	c	USD
+aggregation	c	exposure-weighted across priced sizing rows
+evidenced_decisions	i	0
+unavailable_decisions	i	5
+no_instruction_decisions	i	0
+raw_intent_unavailable	l	T
+rounded_to_zero_instructions	i	0
+pooled_coverage	d	7ff00000000007a2
+minimum_decision_coverage	d	7ff00000000007a2
+last_decision_coverage	d	7ff00000000007a2
+requested_value_diagnostic	d	7ff00000000007a2
+post_guard_value_diagnostic	d	7ff00000000007a2
+rounded_value_diagnostic	d	7ff00000000007a2
+rounding_difference_diagnostic	d	7ff80000000007a2
+final_actual_invested_exposure	d	3fa310f941cd4fc1
+actual_exposure_clock	c	final valued pulse
+@@table metrics
+field:c	type:c	value:c
+total_return	d	0000000000000000
+annualized_return	d	0000000000000000
+volatility	d	0000000000000000
+sharpe_ratio	d	7ff00000000007a2
+max_drawdown	d	0000000000000000
+n_trades	i	0
+win_rate	d	7ff00000000007a2
+avg_trade	d	7ff00000000007a2
+time_in_market	d	3ff0000000000000
+@@table summary_row
+run_id:c	decisions:i	stale:i	frozen:i	assumed:i	sizing_available:l	evidenced_decisions:i	unavailable_decisions:i	no_instruction_decisions:i	raw_intent_unavailable:l	rounded_to_zero_instructions:i	pooled_numerator:d	pooled_denominator:d	minimum_decision_coverage:d	last_decision_coverage:d	requested_value_diagnostic:d	post_guard_value_diagnostic:d	rounded_value_diagnostic:d	summary_hash:c
+acquisition	40	0	0	0	F	0	5	0	T	0	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2	7ff00000000007a2	dfb14de1aaf7f6acc4aa8cc995d6db09888499815f3cfe286091503a022c49b0
+@@table coverage
+run_id:c	logical_count:i
+acquisition	47
+@@table boundaries
+instrument_id:c	pulse_ts_utc:t	phase:i	events:i	last_event_seq:i	delta_sum:d	kernel_net:d	shown_after:d
+AAA	41d7833080000000	0	1	1	4000000000000000	4000000000000000	7ff00000000007a2
+AAA	41d7833080000000	1	1	7	c000000000000000	0000000000000000	0000000000000000
+BBB	41d7833080000000	0	1	2	4000000000000000	4000000000000000	4000000000000000
+BBB	41d78384e0000000	4	1	8	4008000000000000	4014000000000000	7ff00000000007a2
+BBB	41d783d940000000	1	1	9	c014000000000000	0000000000000000	0000000000000000
+BEFORE	41d7833080000000	0	1	3	4000000000000000	4000000000000000	4000000000000000
+AFTER	41d7833080000000	0	1	4	4000000000000000	4000000000000000	4000000000000000
+AFTER	41d7848200000000	1	1	10	c000000000000000	0000000000000000	0000000000000000
+OUTSIDE	41d7833080000000	0	1	5	4000000000000000	4000000000000000	4000000000000000
+STOP	41d7833080000000	0	1	6	3ff0000000000000	3ff0000000000000	3ff0000000000000
+@@table boundary_checks
+boundaries:i	shown:i	openings:i	p1:i	p4:i	several_events_p1:i	several_events_p4:i	unexplained_changes:i	shown_differs_from_kernel:i	opening_differs_from_configuration:i	rule_refusals:i
+10	8	6	3	1	0	0	0	0	0	0
+@@table reopen
+refusal:c	message:c
+none	
