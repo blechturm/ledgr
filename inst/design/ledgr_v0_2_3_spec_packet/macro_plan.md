@@ -2001,6 +2001,31 @@ a contract change; (3) only the plain removals become a cut, as one batch,
 with its keep rule set by the maintainer after the list (small items cannot
 each pass a 5% gate); (4) it is the last WS14 pass, whatever the list shows.
 
+**Eighth and last bounded pass (Cut 41, closed 2026-12-13).** The reading
+pass returned 36 plain removals; LDG-3337 in [Cut 41](tickets.yml) kept 31
+of them as one batch under the maintainer's keep rule ("Faster beyond
+noise") with a sixth cell, the full-history Sharadar run with no schedule.
+The batch removes unread context lookups and counters, the provider's
+cursor scan when no boundary is passed, repeated conversions and lookups in
+the provider's views, and writes the scalar cash comparison out; four debug
+comparisons guard the rewrites. Stored outputs, identity, contract text and
+the public API are unchanged. Registered result of B `0b2525b1` against C
+`131f0c71` under successor protocol `cut41-reading-removals-2`: unscheduled
+full-history run 32.99 to 31.62 s (4.07%, 12 of 12 pairs), scheduled
+full-history run 2.72%, short-window sweep 1.34%, dense sweep 4.20%,
+short-window run and dense run within noise. Peak working set rose 163.3
+and 36.6 MiB on the two scheduled Sharadar runs; the checker returned that
+and the maintainer kept the batch. Five gate windows under the first
+protocol were lost to the DuckDB storage fault before Cut 42's stopgap. The
+close review's first finding was overruled by the maintainer (the
+provider's views are an internal hand-off) and its second, a debug
+comparison, was applied after the timing; the maintainer kept the timing
+record. Evidence:
+[README](../../../dev/bench/v0_2_3_cut41_reading_removals/evidence/README.md).
+WS14 ends with this cut. The list's section 2 is input to the
+sweep-architecture RFC and its section 3 needs a contract or amendment
+change. The next choice in this plan is the maintainer's.
+
 **DuckDB follow-ups for the reprofile (2026-12-07; not ticketed).** Keep
 the first pass above unchanged. Use separate Sharadar and dense records;
 do not infer a warm or dense improvement from the full-window Sharadar probe.

@@ -7328,7 +7328,52 @@ cuts:
   - id: 41
     name: "WS14 last pass: the reading pass's plain removals"
     cut: "2026-12-11"
-    status: "accepted"
+    status: "closed"
+    closeout: >-
+      The maintainer accepted the close of Cut 41 on 2026-12-13 ("I
+      accept"), with the record updates and the local release
+      fast-forward, and no push. Keep LDG-3337: 31 of the 36 candidates
+      are done and five are not (C-03 and A-15 dropped by the cut review,
+      A-12 and C-01 by the maintainer, C-18 at implementation). Final
+      candidate 2fc398a0: 13 files under R/, 169 lines added and 122
+      removed against B (0b2525b1), nothing under src/ or tests/. Timing
+      under successor protocol cut41-reading-removals-2, B against C
+      (131f0c71), one A/A and one gate window, each tried once, 144 slots
+      each, no foreign R process: at the paired median the unscheduled
+      full-history Sharadar run is 1,336.2 ms (4.07%) faster in 12 of 12
+      pairs, the scheduled full-history run 349.2 ms (2.72%), the
+      short-window sweep 110.7 ms (1.34%) and the dense sweep 92.5 ms
+      (4.20%); the short-window run and the dense run are within noise.
+      Decision (6) is met. Peak working set rose 163.3 MiB on the
+      scheduled full-history run (noise 8.5) and 36.6 MiB on the
+      short-window run (noise 14.9); the checker returned both and the
+      maintainer kept the batch; the cause is not established. Exact
+      outputs and refusals hold; identity is unchanged and no contract
+      text changes in this cut. Five gate windows under protocol 1 each
+      lost a slot to the DuckDB Roaring fault and were set aside whole;
+      Cut 42's stopgap and the successor protocol followed. The close
+      review's round 1 returned two findings: the maintainer overruled F1
+      (A-21; every caller of the provider's views is inside ledgr) and
+      F2 (A-20's debug comparison) is applied, so the final candidate
+      differs from the timed C under R/ in that debug comparison only,
+      and by the maintainer's word under decision (9) the timing record
+      stands without a fresh measurement. Round 2: PASS. On 2fc398a0 the
+      whole suite passes in both debug modes (631 tests, 8,224
+      expectations), package build and check exit 0 with the two
+      vignette warnings, and the blocking lint has no finding. WS3
+      receives the affected point-in-time peer cells; the reading list's
+      section 2 is input to the sweep-architecture RFC; its section 3
+      needs a contract or amendment change and is not taken. Four
+      independent verdicts over one completed ticket (4.000, measured,
+      not gated): two cut review rounds and two close review rounds; no
+      dropped tickets. Maintainer decisions: do all 36 and add the
+      unscheduled cell; the keep rule "Faster beyond noise"; drop A-12
+      and C-01 and accept the cut; three dispositions on timing windows
+      lost to the DuckDB fault; Cut 42 and its amendment of this cut's
+      timing; keep the batch with the memory rise; overrule F1; keep the
+      timing record; accept the close. This is the last WS14 pass: WS14
+      ends, and the macro plan's next choice returns to the maintainer.
+      No push authorized.
     accepted: >-
       2026-12-11 by the maintainer ("1. dropping 2. accepted") after the
       cut review's round 1 CHANGES_REQUIRED with nine applied patches and
@@ -8572,7 +8617,8 @@ workstreams:
   - id: 69
     name: "The reading pass's plain removals (macro WS14)"
     cut: 41
-    status: "open"
+    status: "complete"
+    accepted: "2026-12-13: the maintainer accepted the close of Cut 41 (\"I accept\") after the close review's round 1 (CHANGES_REQUIRED: F1 overruled by the maintainer, F2 applied) and round 2 (PASS), with a local release/v0.2.3 fast-forward; no push."
     depends_on_workstream: 68
     requires_review_acceptance: true
     close_review: "Round 1: CHANGES_REQUIRED at e72c9666, product 131f0c71 (independent clean-context Codex CLI, gpt-6.1-sol/high, Type 1, brief drafted by Claude; [close_review_69.md](close_review_69.md)). Two findings in R/availability-provider-prepared.R, no Type 2 concern. F1 (medium, A-21): for a cutoff of a class whose conversion to POSIXct answers differently on a second call, C's provider views answer differently from B's; the review built two such classes and called the views directly. Overruled by the maintainer on 2026-12-13 (cut 41, fifth disposition): every caller is inside ledgr and passes a plain POSIXct, so the views are an internal hand-off; A-21 stays. The review's patch for F1 was applied in c3012ab2 and reverted in 2fc398a0. F2 (medium, A-20): the debug check of a skipped cursor seek looked one step ahead instead of comparing with a scan from the pre-seek cursor as decision (3) prescribes; applied with the review's patch, and its planted fault is now refused with debug on. Found clean: all 36 items accounted for; no wider product edit; no bound census helper touched; A-01 to A-07, A-09 to A-11, A-13, A-14, A-16, A-17, A-22 and every C item on their domains; 64 synthetic provider cases equal on B and debug-on C; the six parity comparisons recomputed; both successor windows recomputed from every private row (one attempt each, 144 slots, no foreign R, all six cells PASS); the peak returns reproduced; the four profiles recounted; suite, build, check and lint logs; the NEWS figures (4.073% and 2.725%). It ran no timing job, suite or package check. Round 2: PASS at fe8d8db4, product 2fc398a0 (focused Type 1, same reviewer; [close_review_69_round2.md](close_review_69_round2.md)), no finding and no patch. F2 is the round 1 patch as written and its planted fault now fails; 131f0c71..2fc398a0 under R/, src/, tests/ and tools/ is those hunks only (one file, 14 lines added and 5 removed) and A-21's function is parse-identical to C; the added debug-off line changes no value. Asked independently whether F1's premise holds, the review found no caller outside ledgr's own code and no public route that carries an unconverted user time to the provider's operations. The logs support the re-verification and final verification, and the records state both findings, F1's overruling and the reason the timing record stands, with no fresh timing claimed."
@@ -15726,7 +15772,7 @@ tickets:
   - id: "LDG-3337"
     title: "Remove the unread, repeated and re-checked per-pulse work the reading pass listed"
     workstream: 69
-    status: "open"
+    status: "complete"
     priority: "P1"
     effort: "M"
     dependencies: ["LDG-3336"]
