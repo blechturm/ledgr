@@ -564,8 +564,7 @@ ledgr_availability_provider_from_plan <- function(plan,
   # axis ordinals). Membership flags, trading status and restrictions are not
   # resolved. The default is the full view.
   decision_view <- function(cutoff, positions, held_only = FALSE) {
-    cutoff <- as.POSIXct(cutoff, tz = "UTC")
-    seconds <- as.numeric(cutoff)
+    seconds <- as.numeric(as.POSIXct(cutoff, tz = "UTC"))
     member_positions <- positions_at(seconds)
     members <- if (is.null(plan$membership)) fixed_ids else key[member_positions]
     held <- names(positions)[as.numeric(positions) != 0]
@@ -579,11 +578,11 @@ ledgr_availability_provider_from_plan <- function(plan,
     axis_positions <- if (whole) c(member_positions, match(held_nonmembers, key))
     if (held_only) {
       held_k <- which(axis %in% held)
-      resolved <- facts_at(as.numeric(as.POSIXct(cutoff, tz = "UTC")), axis[held_k], axis_positions[held_k])
+      resolved <- facts_at(seconds, axis[held_k], axis_positions[held_k])
       return(list(axis = axis, held_k = held_k, lifetime = resolved$lifetime,
                   terminal_event = resolved$terminal_event, lifetime_fact_id = resolved$lifetime_fact_id))
     }
-    resolved <- facts_at(as.numeric(as.POSIXct(cutoff, tz = "UTC")), axis, axis_positions)
+    resolved <- facts_at(seconds, axis, axis_positions)
     member <- if (whole) rep(c(TRUE, FALSE), c(length(members), length(held_nonmembers))) else axis %in% members
     if (.ledgr_debug && !identical(member, axis %in% members)) {
       rlang::abort("The member-prefix flags differ from the axis membership.", class = "ledgr_internal_error")
@@ -610,8 +609,10 @@ ledgr_availability_provider_from_plan <- function(plan,
   }
 
   execution_view <- function(cutoff, ids) {
-    resolved <- prepared_facts(cutoff, ids)
-    members <- members_at(as.numeric(as.POSIXct(cutoff, tz = "UTC")))
+    cutoff <- as.POSIXct(cutoff, tz = "UTC")
+    seconds <- as.numeric(cutoff)
+    resolved <- c(facts_at(seconds, ids), list(cutoff = cutoff))
+    members <- members_at(seconds)
     restrictions <- ledgr_availability_restrictions(
       resolved$status,
       resolved$lifetime,
