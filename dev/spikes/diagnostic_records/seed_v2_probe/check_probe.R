@@ -7,6 +7,7 @@
 #   Rscript dev/spikes/diagnostic_records/seed_v2_probe/check_probe.R make  <library> <work dir> <scheduled|unscheduled>
 #   Rscript dev/spikes/diagnostic_records/seed_v2_probe/check_probe.R check <library> <work dir> <memory limit|default> <threads|default>
 #   Rscript dev/spikes/diagnostic_records/seed_v2_probe/check_probe.R batched <library> <work dir> <pulses per range, 0 = all> <bars: all|range>
+#   Rscript dev/spikes/diagnostic_records/seed_v2_probe/check_probe.R reduced <library> <work dir> <rows: all|d1|fills> <session check: keep|drop>
 # "make" runs the full-history Sharadar cell once and keeps its store in the
 # work folder. "check" opens that store read-only in a fresh process and
 # calls ledgr_diagnostic_require_coverage() once. "batched" runs the
@@ -101,6 +102,63 @@ if (identical(mode, "make")) {
   cat(sprintf("CHECK_PROBE   decision-order query in %d ranges of up to %d pulses, bars %s: %.2f s, peak working set %.0f -> %.0f MiB, bad rows %d\n",
     length(starts), per, bars, secs, before, peak(), bad))
   DBI::dbDisconnect(con, shutdown = TRUE)
+} else if (identical(mode, "reduced")) {
+  # What would today's row checks cost on the rows a redesigned store keeps?
+  # A temporary view shadows the compact table with a subset: all rows, the
+  # rows D1 keeps (no zero-position clean hold) or the fills alone. The
+  # association query (copied from ledgr_diagnostic_require_coverage) and
+  # the package's decision-order query then run once. "session drop"
+  # replaces the decision-order query's session-existence expression with
+  # TRUE. Verdicts are not read: the queries are not written for a reduced
+  # store, so this is a cost proxy only.
+  stopifnot(length(a) == 5L)
+  rows <- a[[4L]]; session <- a[[5L]]
+  stopifnot(rows %in% c("all", "d1", "fills"), session %in% c("keep", "drop"))
+  run_id <- readLines(file.path(work, "run_id.txt"))[[1L]]
+  con <- DBI::dbConnect(duckdb::duckdb(), path, read_only = TRUE)
+  db <- as.character(DBI::dbQuoteIdentifier(con,
+    DBI::dbGetQuery(con, "SELECT current_database() AS d")$d[[1L]]))
+  keep <- c(all = "TRUE", fills = "execution_seq IS NOT NULL",
+    d1 = "NOT (execution_seq IS NULL AND \"target\" = 0 AND position_before = 0)")[[rows]]
+  DBI::dbExecute(con, sprintf(
+    "CREATE OR REPLACE TEMP VIEW run_diagnostic_implicit AS SELECT * FROM %s.main.run_diagnostic_implicit WHERE %s", db, keep))
+  kept <- DBI::dbGetQuery(con, "SELECT COUNT(*) AS n FROM run_diagnostic_implicit")$n
+  if (identical(session, "drop")) {
+    suppressMessages(trace("ledgr_diagnostic_db_get_query", where = ns, print = FALSE, tracer = quote({
+      statement <- sub("EXISTS \\(SELECT 1 FROM snapshot_sessions.*AS session_ok", "TRUE AS session_ok", statement)
+    })))
+  }
+  association <- paste0(
+    "SELECT DISTINCT i.run_id FROM run_diagnostic_implicit i ",
+    "JOIN runs r ON r.run_id = i.run_id ",
+    "LEFT JOIN snapshot_bars b ON b.snapshot_id = r.snapshot_id ",
+    "AND b.instrument_id = i.instrument_id AND b.ts_utc = i.ts_utc ",
+    "LEFT JOIN ledger_events e ON e.run_id = i.run_id AND e.event_seq = i.event_seq ",
+    "WHERE i.run_id IN (?) AND (",
+    "i.decision_mark_source <> 'current_close' OR i.decision_mark_age <> 0 OR ",
+    "b.ts_utc IS NULL OR b.close IS DISTINCT FROM i.decision_price OR ",
+    "(i.execution_seq IS NOT NULL AND (",
+    "e.event_seq IS NULL OR e.event_type <> 'FILL' OR ",
+    "e.instrument_id IS DISTINCT FROM i.instrument_id OR ",
+    "e.ts_utc IS DISTINCT FROM i.execution_ts_utc OR ",
+    "e.qty IS DISTINCT FROM i.fill_quantity OR ",
+    "e.price IS DISTINCT FROM i.fill_price OR ",
+    "i.position_after IS DISTINCT FROM (i.position_before + e.position_delta) OR ",
+    "i.target IS DISTINCT FROM i.position_after OR ",
+    "i.decision_seq >= i.execution_seq)) OR ",
+    "(i.execution_seq IS NULL AND (i.target IS DISTINCT FROM i.position_before OR ",
+    "i.position_after IS DISTINCT FROM i.position_before))) ",
+    "ORDER BY i.run_id LIMIT 1")
+  before <- peak()
+  t0 <- proc.time()[["elapsed"]]
+  a_bad <- nrow(DBI::dbGetQuery(con, association, params = list(run_id)))
+  t1 <- proc.time()[["elapsed"]]
+  after_association <- peak()
+  invisible(get("ledgr_diagnostic_decision_order_bad", envir = ns)(con, run_id))
+  t2 <- proc.time()[["elapsed"]]
+  cat(sprintf("CHECK_PROBE   rows %s (%d kept), session check %s: association %.2f s to %.0f MiB (bad %d), decision order %.2f s to %.0f MiB; both %.2f s, peak working set %.0f -> %.0f MiB\n",
+    rows, kept, session, t1 - t0, after_association, a_bad, t2 - t1, peak(), t2 - t0, before, peak()))
+  DBI::dbDisconnect(con, shutdown = TRUE)
 } else {
-  stop("mode must be make, check or batched")
+  stop("mode must be make, check, batched or reduced")
 }

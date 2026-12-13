@@ -65,6 +65,29 @@ CHECK_PROBE sharadar scheduled:
 CHECK_PROBE   decision-order query in 1 ranges of up to 344 pulses, bars all: 0.58 s, peak working set 154 -> 1146 MiB, bad rows 0
 CHECK_PROBE   decision-order query in 1 ranges of up to 344 pulses, bars range: 0.54 s, peak working set 155 -> 1144 MiB, bad rows 0
 
+4. Today's row checks on the rows a redesigned store would keep
+   (check_probe.R reduced, added for seed v3). A temporary view shadows the
+   compact table: all rows, the rows left without zero-position clean holds
+   (d1), or the fills alone. "session check drop" replaces the
+   decision-order query's session-existence expression with TRUE. The
+   queries are not written for a reduced store and their verdicts are not
+   read: this is a cost proxy, not a validator.
+
+CHECK_PROBE sharadar unscheduled:
+CHECK_PROBE   rows all (3619427 kept), session check keep: association 0.29 s to 1484 MiB (bad 0), decision order 2.77 s to 5218 MiB; both 3.06 s, peak working set 150 -> 5218 MiB
+CHECK_PROBE   rows all (3619427 kept), session check drop: association 0.28 s to 1479 MiB (bad 0), decision order 2.44 s to 4942 MiB; both 2.72 s, peak working set 150 -> 4942 MiB
+CHECK_PROBE   rows d1 (77112 kept), session check keep: association 0.04 s to 327 MiB (bad 0), decision order 0.61 s to 1098 MiB; both 0.65 s, peak working set 174 -> 1098 MiB
+CHECK_PROBE   rows d1 (77112 kept), session check drop: association 0.06 s to 329 MiB (bad 0), decision order 0.47 s to 672 MiB; both 0.53 s, peak working set 174 -> 672 MiB
+CHECK_PROBE   rows fills (74638 kept), session check keep: association 0.04 s to 315 MiB (bad 0), decision order 0.68 s to 1121 MiB; both 0.72 s, peak working set 161 -> 1121 MiB
+CHECK_PROBE   rows fills (74638 kept), session check drop: association 0.04 s to 314 MiB (bad 0), decision order 0.52 s to 734 MiB; both 0.56 s, peak working set 161 -> 734 MiB
+CHECK_PROBE sharadar scheduled:
+CHECK_PROBE   rows all (172574 kept), session check keep: association 0.06 s to 304 MiB (bad 0), decision order 0.54 s to 1177 MiB; both 0.60 s, peak working set 150 -> 1177 MiB
+CHECK_PROBE   rows all (172574 kept), session check drop: association 0.05 s to 306 MiB (bad 0), decision order 0.42 s to 743 MiB; both 0.47 s, peak working set 150 -> 743 MiB
+CHECK_PROBE   rows d1 (4540 kept), session check keep: association 0.02 s to 240 MiB (bad 0), decision order 0.28 s to 898 MiB; both 0.30 s, peak working set 152 -> 898 MiB
+CHECK_PROBE   rows d1 (4540 kept), session check drop: association 0.03 s to 241 MiB (bad 0), decision order 0.22 s to 459 MiB; both 0.25 s, peak working set 152 -> 459 MiB
+CHECK_PROBE   rows fills (4458 kept), session check keep: association 0.03 s to 239 MiB (bad 0), decision order 0.30 s to 896 MiB; both 0.33 s, peak working set 151 -> 896 MiB
+CHECK_PROBE   rows fills (4458 kept), session check drop: association 0.01 s to 240 MiB (bad 0), decision order 0.24 s to 448 MiB; both 0.25 s, peak working set 151 -> 448 MiB
+
 "compact rows" are rows of run_diagnostic_implicit, "full rows" rows of
 run_diagnostics. "scheduled" decides at month starts; "unscheduled" decides
 at all 7,213 pulses.
