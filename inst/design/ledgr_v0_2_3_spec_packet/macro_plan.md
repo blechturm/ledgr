@@ -112,6 +112,9 @@ Cut 41's timing.
 Revision 29 records the maintainer's 2026-12-13 acceptance of the
 diagnostic-records synthesis: WS17's design is decided, its cut may now be
 written, and WS17 takes reserved LDG-3210 over from WS9b.
+Revision 30 records the maintainer's 2026-12-13 decision that the
+disposition refusal found by WS17's rounding work gets its own fix ticket
+(reserved LDG-3339).
 
 
 Cut 30 (plain test suite) and Cut 31 (product cleanup) are closed. See
@@ -2236,6 +2239,21 @@ implementation.
   and is removed when the DESCRIPTION floor for duckdb reaches a release
   that fixes the fault. The upstream report is a separate maintainer
   decision and is not scheduled here.
+- **Second related defect, its own ticket (maintainer, 2026-12-13;
+  revision 30): LDG-3339, reserved.** A terminal disposition takes the
+  position the run shows as its quantity. After ordinary fractional trading
+  that position can differ from the lots by more than the lot kernel's dust
+  tolerance; the kernel then refuses the disposition with
+  `ledgr_lot_state_invariant`, and a valid run aborts at a delisting.
+  Witness, debug on and off: targets `c(.1, 1000.1, .1, .3, 10.1, 1000.1, .3)`
+  on ten daily sessions at a price of 10 complete without a terminal fact
+  and abort with one on day 9
+  (`dev/spikes/diagnostic_records/rounding_bound/review_round1.md`, item 5).
+  It is older than WS17 and WS17 does not fix it. The fix is not designed.
+  It keeps the disposition's cash, quantity and realization rules
+  ([accounting events](../contracts.md#contract-execution-accounting-events))
+  and keeps this witness. Its cut and its place in the order are the
+  maintainer's to set.
 - **Route.** The open decisions of the
   [diagnostic-records amendment](../rfc/README.md#diagnostic-records): D1
   (clean holds stored as counts), D2, D4 (the summary from the fold's own
@@ -2486,6 +2504,15 @@ defined there.
   the first option. WS17's design is decided and its cut may be written;
   WS17 takes reserved LDG-3210 over from WS9b. No contract, codec or store
   change ships by this entry; the cut is accepted separately.
+- **Disposition refusal gets its own ticket, 2026-12-13 (revision 30):** The
+  review of WS17's rounding bound reproduced a product defect through
+  `ledgr_run()` (WS17, second related defect). Asked "Do you agree with all
+  three recommendations: refuse the overflow case, check the opening
+  position against the configuration, and open a separate fix ticket for
+  the delisting bug?", the maintainer answered "yes". LDG-3339 is reserved
+  for the fix. The other two answers settle open points of the rounding
+  bound; its derivation records them and WS17's cut adopts them. Nothing
+  ships by this entry.
 
 
 A, B and the scope answers were accepted with this plan on 2026-10-28. The
