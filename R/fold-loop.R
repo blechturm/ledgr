@@ -841,6 +841,7 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
       writer <- ledgr_fold_diagnostic_writer(run_id, output_handler, chunk_rows = 1L)
       output_handler$write_run_diagnostics(writer$drain())
       writer$release()
+      loop_validate()
       return(invisible(NULL))
     }
     lay <- loop_layout()
@@ -894,6 +895,15 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
       output_handler$write_run_diagnostics(diagnostics)
     }
     writer$release()
+    loop_validate()
+  }
+  # The persisted diagnostic evidence of the whole run is validated after the
+  # terminal writes and before the fold's transaction commits, on a complete
+  # fold, a stopped prefix and a fold without a pulse alike. A sink that
+  # keeps no trace has nothing to validate.
+  loop_validate <- function() {
+    if (is.function(output_handler$validate_diagnostics)) output_handler$validate_diagnostics()
+    invisible(NULL)
   }
   # Per pulse: logical rows and sequence offsets, and the rows a pulse can
   # expand to (an upper bound: every decision cell may be a hold).

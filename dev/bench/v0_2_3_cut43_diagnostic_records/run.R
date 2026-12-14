@@ -3,7 +3,7 @@
 # on the pinned base build; check.R reruns it on a build and diffs.
 #
 #   Rscript run.R --lib=<library holding ledgr> --out=<empty dir>
-#     [--families=a,b] [--reopen] [--replace] [--base-form]
+#     [--families=a,b] [--reopen] [--replace] [--base-form] [--stored]
 #
 # --reopen reads each run from the handle the store gives when the run is
 # closed and opened again. --replace first removes this script's earlier
@@ -25,6 +25,7 @@ suppressPackageStartupMessages(library(ledgr, lib.loc = c43_arg("lib")))
 out <- c43_arg("out")
 reopen <- "--reopen" %in% args
 base_form <- "--base-form" %in% args
+stored_form <- "--stored" %in% args
 if (is.null(out)) stop("--out is required")
 # --replace removes this script's earlier output from --out, nothing else.
 if ("--replace" %in% args) unlink(c(list.files(out, pattern = "[.]tsv$", full.names = TRUE),
@@ -125,6 +126,13 @@ reads <- function(bt) {
   witness <- tryCatch(c43_boundaries(bt, rec$ledger, rec$fills, rec$diagnostics),
     error = function(e) list(boundaries = refusal(e), boundary_checks = refusal(e)))
   if (base_form) witness$fieldmap_checks <- tryCatch(c43_fieldmap(bt, env$store_rows), error = refusal)
+  # --stored: the run's stored rows as they are, for comparing two builds of
+  # one stored form (compare.R). Not frozen: Cut 43 changes the form.
+  if (stored_form) for (table in c("run_diagnostics", "run_diagnostic_implicit", "run_diagnostic_coverage", "run_completion",
+    "ledger_events", "equity_curve")) {
+    rec[[paste0("stored_", table)]] <- read(env$store_rows(bt$db_path,
+      sprintf("SELECT * FROM %s WHERE run_id = ? ORDER BY ALL", table), list(bt$run_id)))
+  }
   c(rec, witness)
 }
 # The suite's workloads return run_tables(bt); here that is the whole record.

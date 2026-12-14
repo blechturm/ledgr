@@ -24,6 +24,7 @@ measurements, which wait for the maintainer's word that the machine is free.
 | `timing/marks.R`, `timing/steps_base.txt` | The phase sampler: one untimed run with a memory mark at the entry and exit of named steps and of every validation query. |
 | `timing/shapes.R` | The made-up scale shapes of the validation memory record (1.5 and 2 million fills, a long held-nonmember case). |
 | `ldg3341_witness.R`, `ldg3341_gut.R` | LDG-3341: where the validation before commit runs, on one build, and the scratch removal of its two calls. |
+| `compare.R` | Diffs two record directories that are not frozen (`run.R --stored` on two builds of one stored form). |
 
 The base build is product `2fc398a0` (release/v0.2.3 `dfda8552`), installed
 in a pinned library outside the repository; Windows R 4.6.1, duckdb 2.0.1.
@@ -418,6 +419,24 @@ small scale. No slot of the registered inputs was timed.
 On the base build the first diagnostic read validates; `ledgr_run_open()`
 does not. The protocol's first-read clock runs from the verified snapshot to
 the first read's return, so it holds both.
+
+## LDG-3341: the summary from the fold
+
+The candidate equals the frozen records on every family and on both private
+runs, on a first read and after reopen; its stored rows equal the base's
+table for table (`run.R --stored`, `compare.R`). `ldg3341_witness.R` prints
+the same lines on the base and on the candidate, and these on a scratch
+build without the two explicit validation calls:
+
+| State | Base and candidate | Without the two calls |
+| --- | --- | --- |
+| Registered, never executed | empty summary, coverage 0 | the same |
+| Fold without a pulse | returns; empty summary | the same |
+| Fold without a pulse, a stray stored row | `ledgr_diagnostic_corrupt` | returns |
+| Complete run, one hold row lost in the write | `ledgr_diagnostic_corrupt`; the run is FAILED with its exception row only | DONE; refused only by a later read |
+| Stopped prefix, one hold row lost | `ledgr_diagnostic_corrupt`; FAILED | INCOMPLETE; refused only by a later read |
+| Fold raises | its own strategy error; validated after the exception row | its own error; not validated |
+| Fold raises, its row stored under another sequence | its own strategy error; validated | its own error; not validated |
 
 ## Open
 

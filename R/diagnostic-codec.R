@@ -4,7 +4,10 @@ ledgr_diagnostic_codec_rule_version <- 1L
 
 # Every registered attempt has a valid empty logical trace before execution.
 # This makes CREATED and crash-orphan RUNNING rows readable without inventing
-# a read-time missing-evidence exception.
+# a read-time missing-evidence exception. Registration and attempt
+# replacement know the trace is empty (a new run, or one whose derived tables
+# were cleared in the same transaction), so they write the zero coverage and
+# the empty summary directly, without validating or reading the trace.
 ledgr_diagnostic_initialize_run <- function(con, run_id) {
   DBI::dbExecute(
     con,
@@ -16,63 +19,94 @@ ledgr_diagnostic_initialize_run <- function(con, run_id) {
     ),
     params = list(run_id, ledgr_diagnostic_codec_rule_version)
   )
-  row <- ledgr_diagnostic_summary_from_store(con, run_id)
+  ledgr_diagnostic_summary_write(con, ledgr_diagnostic_summary_collector()$row(run_id))
+  invisible(TRUE)
+}
+
+ledgr_diagnostic_summary_write <- function(con, row) {
+  run_id <- as.character(row$run_id[[1L]])
   row$summary_hash <- ledgr_diagnostic_summary_hash(row)
   DBI::dbExecute(con, "DELETE FROM run_diagnostic_summary WHERE run_id = ?", params = list(run_id))
   ledgr_store_append(con, "run_diagnostic_summary", row)
   invisible(TRUE)
 }
 
+# Collects the summary's inputs from the fold's own diagnostic records as its
+# writer receives them, block by block in diagnostic sequence order: the four
+# counts, the sizing rows and the times of the instrument decisions. row()
+# reduces them once. Nothing is read back from the store.
+#   add_explicit(block): one block of stored-form rows (the writer's schema).
+#   add_implicit(ts_utc): the pulse times of one block of compact rows; each
+#     is one instrument decision marked at the current close.
+ledgr_diagnostic_summary_collector <- function() {
+  decisions <- stale <- frozen <- assumed <- 0L
+  sizing <- list()
+  times <- list()
+  add_explicit <- function(block) {
+    stage <- block$stage
+    if (length(stage) == 0L) return(invisible(NULL))
+    decision <- stage %in% "decision"
+    # The stored comparison `quantity <> 0`: a missing quantity is not
+    # counted, a NaN one is.
+    held <- is.nan(block$quantity) | (!is.na(block$quantity) & block$quantity != 0)
+    marked <- held & (decision | (stage %in% "valuation" & block$outcome %in% "marked"))
+    decisions <<- decisions + sum(decision)
+    stale <<- stale + sum(marked & block$mark_source %in% "stale_close")
+    frozen <<- frozen + sum(marked & block$mark_source %in% "frozen_close")
+    assumed <<- assumed + sum(stage %in% "valuation" & block$reason_code %in% "terminal_disposition")
+    instrument <- decision & !is.na(block$instrument_id) & block$instrument_id != ""
+    if (any(instrument)) times[[length(times) + 1L]] <<- unique(as.numeric(block$ts_utc[instrument]))
+    sz <- which(stage %in% "sizing")
+    if (length(sz) > 0L) {
+      sizing[[length(sizing) + 1L]] <<- list(
+        time = as.numeric(block$ts_utc[sz]), reason_code = block$reason_code[sz],
+        instrument_id = block$instrument_id[sz], price = block$price[sz], target = block$target[sz],
+        quantity = block$quantity[sz], target_before_risk = block$target_before_risk[sz]
+      )
+    }
+    invisible(NULL)
+  }
+  add_implicit <- function(ts_utc) {
+    if (length(ts_utc) == 0L) return(invisible(NULL))
+    decisions <<- decisions + length(ts_utc)
+    times[[length(times) + 1L]] <<- unique(as.numeric(ts_utc))
+    invisible(NULL)
+  }
+  row <- function(run_id) {
+    column <- function(name) unlist(lapply(sizing, `[[`, name), use.names = FALSE)
+    ledgr_diagnostic_summary_reduce(
+      run_id,
+      counts = list(decisions = decisions, stale = stale, frozen = frozen, assumed = assumed),
+      rows = if (length(sizing) == 0L) NULL else list(
+        time = column("time"), reason_code = column("reason_code"), instrument_id = column("instrument_id"),
+        price = column("price"), target = column("target"), quantity = column("quantity"),
+        target_before_risk = column("target_before_risk")
+      ),
+      decision_time = sort(unique(as.numeric(unlist(times, use.names = FALSE))), method = "radix")
+    )
+  }
+  list(add_explicit = add_explicit, add_implicit = add_implicit, row = row)
+}
 
-
-
-
-
-# One terminal reduction over the exact logical rows, in diagnostic sequence
-# order. This intentionally mirrors the former read-time reduction rather
-# than incrementally adding per-pulse floating-point subtotals.
-ledgr_diagnostic_summary_from_store <- function(con, run_id) {
-  ledgr_diagnostic_require_coverage(con, run_id)
-  flags <- ledgr_diagnostic_db_get_query(
-    con,
-    paste0(
-      "SELECT COUNT(*) FILTER (WHERE stage = 'decision') AS decisions, ",
-      "COUNT(*) FILTER (WHERE quantity <> 0 AND (stage = 'decision' OR ",
-      "(stage = 'valuation' AND outcome = 'marked')) AND mark_source = 'stale_close') AS stale, ",
-      "COUNT(*) FILTER (WHERE quantity <> 0 AND (stage = 'decision' OR ",
-      "(stage = 'valuation' AND outcome = 'marked')) AND mark_source = 'frozen_close') AS frozen, ",
-      "COUNT(*) FILTER (WHERE stage = 'valuation' AND reason_code = 'terminal_disposition') AS assumed ",
-      "FROM (", ledgr_diagnostic_logical_sql(), ") logical WHERE run_id = ?"
-    ),
-    params = list(run_id)
-  )
-  decisions <- as.integer(flags$decisions[[1L]])
-  stale <- as.integer(flags$stale[[1L]])
-  frozen <- as.integer(flags$frozen[[1L]])
-  assumed <- as.integer(flags$assumed[[1L]])
-  rows <- ledgr_diagnostic_db_get_query(
-    con,
-    "SELECT * FROM run_diagnostics WHERE run_id = ? AND stage = 'sizing' ORDER BY diagnostic_seq",
-    params = list(run_id)
-  )
-  decision_times <- ledgr_diagnostic_db_get_query(
-    con,
-    paste0(
-      "SELECT DISTINCT ts_utc FROM (", ledgr_diagnostic_logical_sql(),
-      ") logical WHERE run_id = ? AND stage = 'decision' AND instrument_id <> '' ORDER BY ts_utc"
-    ),
-    params = list(run_id)
-  )$ts_utc
+# One terminal reduction over the exact logical rows: the counts, the sizing
+# rows in diagnostic sequence order (`rows`, NULL when there are none) and the
+# sorted distinct times of the instrument decisions, in seconds. This
+# intentionally mirrors the former read-time reduction rather than
+# incrementally adding per-pulse floating-point subtotals.
+ledgr_diagnostic_summary_reduce <- function(run_id, counts, rows, decision_time) {
+  decisions <- as.integer(counts$decisions)
+  stale <- as.integer(counts$stale)
+  frozen <- as.integer(counts$frozen)
+  assumed <- as.integer(counts$assumed)
   evidenced_decisions <- unavailable_decisions <- rounded_to_zero <- 0L
-  no_instruction <- length(decision_times)
+  no_instruction <- length(decision_time)
   raw_notice <- FALSE
   available <- FALSE
   pooled_numerator <- pooled_denominator <- NA_real_
   minimum_coverage <- last_coverage <- NA_real_
   requested_total <- post_guard_total <- rounded_total <- NA_real_
-  if (nrow(rows) > 0L) {
-    time <- as.numeric(as.POSIXct(rows$ts_utc, tz = "UTC"))
-    decision_time <- as.numeric(as.POSIXct(decision_times, tz = "UTC"))
+  if (!is.null(rows) && length(rows$time) > 0L) {
+    time <- rows$time
     unavailable <- rows$reason_code == "sizing_unavailable"
     raw_notice <- any(rows$reason_code == "sizing_intent_unavailable")
     instrument_row <- !is.na(rows$instrument_id) & nzchar(rows$instrument_id)

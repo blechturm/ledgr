@@ -85,6 +85,10 @@ ledgr_columnar_diagnostic_writer <- function(run_id,
   n <- 0L
   implicit_n <- 0L
   logical_count <- 0L
+  # The run summary is reduced from the blocks this writer receives, never
+  # from the store (diagnostic-codec.R).
+  can_summarize <- is.function(output_handler$write_diagnostic_summary)
+  summary <- if (can_summarize) ledgr_diagnostic_summary_collector() else NULL
   reset <- function() {
     fresh <- ledgr_availability_diagnostic_columns(chunk_rows)
     for (nm in column_names) assign(nm, fresh[[nm]], envir = cols)
@@ -152,6 +156,7 @@ ledgr_columnar_diagnostic_writer <- function(run_id,
       n <<- n + take
       start <- start + take
     }
+    if (can_summarize) summary$add_explicit(fields)
     invisible(NULL)
   }
   append_implicit <- function(fields) {
@@ -176,6 +181,7 @@ ledgr_columnar_diagnostic_writer <- function(run_id,
       implicit_n <<- implicit_n + take
       start <- start + take
     }
+    if (can_summarize) summary$add_implicit(fields$ts_utc)
     invisible(NULL)
   }
   drain <- function() {
@@ -184,9 +190,7 @@ ledgr_columnar_diagnostic_writer <- function(run_id,
     if (is.function(output_handler$write_diagnostic_coverage)) {
       output_handler$write_diagnostic_coverage(logical_count)
     }
-    if (is.function(output_handler$write_diagnostic_summary)) {
-      output_handler$write_diagnostic_summary()
-    }
+    if (can_summarize) output_handler$write_diagnostic_summary(summary)
     build(n)
   }
   list(
@@ -206,6 +210,7 @@ ledgr_columnar_diagnostic_writer <- function(run_id,
       implicit_n <<- 0L
       implicit_cols <<- if (can_encode) new.env(parent = emptyenv()) else NULL
       logical_count <<- 0L
+      summary <<- if (can_summarize) ledgr_diagnostic_summary_collector() else NULL
       invisible(NULL)
     }
   )

@@ -16667,7 +16667,7 @@ tickets:
   - id: "LDG-3341"
     title: "Compute the run summary from the fold's records and make the validation before commit an explicit step"
     workstream: 71
-    status: "open"
+    status: "complete"
     priority: "P1"
     effort: "M"
     dependencies: ["LDG-3340"]
@@ -16724,6 +16724,81 @@ tickets:
         current format pass in both debug modes, and tools/debug-comparison.R
         passes. The whole suite, package check and lint belong to
         LDG-3344.
+    evidence:
+      - >-
+        2026-12-14. What changed, under R/ only (four files, no schema,
+        codec, contract, test or fixture change).
+        R/diagnostic-codec.R: ledgr_diagnostic_summary_reduce() is the one
+        reduction, the arithmetic and order of the former store reduction
+        moved as it was; ledgr_diagnostic_summary_collector() takes its
+        inputs (the four counts, the sizing rows in sequence order, the
+        times of the instrument decisions) from the blocks the fold hands
+        its diagnostic writer; ledgr_diagnostic_summary_from_store() and its
+        three reads of the logical trace are removed; registration and
+        attempt initialization write the zero coverage and the empty
+        summary directly. R/availability-diagnostic-writer.R: the writer
+        collects each block once it is placed and hands the collector to
+        the sink at drain. R/output-handler.R: the sink writes the handed
+        summary and gains validate_diagnostics(); the exception writer
+        validates where the store reduction validated and reduces its one
+        row. R/fold-loop.R: loop_validate() after the terminal writes, on
+        the complete, stopped and no-pulse paths.
+        Summary and outputs (acceptance 1 and 2): check.R on the candidate
+        equals the frozen records on all 927 tables of the 47 made-up
+        families, on a first read and after close and reopen, and on all 40
+        tables of the two private runs; the summary row and the logical
+        count are tables of every record. Beyond the frozen reads, the
+        stored rows of run_diagnostics, run_diagnostic_implicit,
+        run_diagnostic_coverage, run_completion, ledger_events and
+        equity_curve are equal between the base and the candidate on every
+        family (run.R --stored on both, compare.R: 1,203 tables equal, 276
+        of them stored tables); no wall-clock column had to be excluded.
+        The registered run that never executed and the durable fold without
+        a pulse are not families; ldg3341_witness.R shows their summary and
+        coverage equal on both builds.
+        Validation (acceptance 3): ldg3341_witness.R prints the same lines
+        on the base and on the candidate: a stray stored row refuses a fold
+        without a pulse; a hold row lost in the terminal write refuses a
+        complete run and a stopped prefix with ledgr_diagnostic_corrupt
+        before commit (the run ends FAILED with its exception row only); a
+        fold that raises reports its own strategy error, also when its
+        exception row is stored under another sequence, and the validation
+        runs after that row is stored. On a scratch build without the two
+        explicit calls (ldg3341_gut.R) the stray row passes, both planted
+        faults commit (DONE and INCOMPLETE, refused only by a later read)
+        and the exception evidence is not validated. The corruption
+        witnesses of test-persistence-fold-evidence.R pass unchanged.
+        No read-back (acceptance 4): the publication path's only reads of
+        the stored trace are the validation's; the base validates three
+        times in a run (registration, initialization, publication) and the
+        candidate once. Seven shapes on the touched lines: (1) the
+        collector keeps one list entry per writer block, a bounded batch,
+        and binds once at the end; no frame per row; (2) no subset inside a
+        loop over ids; (3) and (4) no per-element parsing and no JSON; (5)
+        the three summary queries over the expanded logical trace and two
+        validations of a known-empty trace are removed, and the collector
+        exists only for a sink that writes a summary; (6) no pairwise
+        validator; (7) the collector's two lists are appended once per
+        block, not per row, and no vector sized by rows is written by
+        element. No R-level loop over pulses, cells or events is added.
+        Tests (acceptance 5): test-persistence-fold-evidence.R,
+        test-persistence-completion-evidence.R,
+        test-persistence-current-format.R, test-fold-core.R and
+        test-result-reads-and-explanations.R pass with debug on and off
+        (844 expectations each, none failed); tools/debug-comparison.R is
+        identical on 12 workloads and 57 outputs. Run although they belong
+        to LDG-3344: the whole suite with debug on (77 files, 8,224 expectations, none failed) and the blocking
+        lint (229 files, no finding).
+        End-to-end timing, one fresh process per build on a machine in use,
+        not a gate record: the unscheduled full-history run takes 42.0 s on
+        the base and 38.5 s on the candidate; the complete validation is
+        3.26 s on both and lifts the process peak from about 1,500 MiB to
+        about 5,600 MiB on both, which this ticket does not change.
+        One limit for the review: the exception summary is the reduction
+        of the exception row alone. Where rows of the run are already
+        stored outside a fold transaction, the former code reduced them
+        too; that state was found only by calling the handler directly
+        (test-fold-core.R:277), not through ledgr_run().
   - id: "LDG-3342"
     title: "Store pulse headers and position anchors in place of hold rows, and validate and decode them (codec rule 2)"
     workstream: 72

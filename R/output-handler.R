@@ -144,11 +144,15 @@ ledgr_output_sink_duckdb <- function(con, run_id, run_wall_start) {
     )
     invisible(TRUE)
   }
-  sink$write_diagnostic_summary <- function() {
-    row <- ledgr_diagnostic_summary_from_store(con, run_id)
-    row$summary_hash <- ledgr_diagnostic_summary_hash(row)
-    DBI::dbExecute(con, "DELETE FROM run_diagnostic_summary WHERE run_id = ?", params = list(run_id))
-    ledgr_store_append(con, "run_diagnostic_summary", row)
+  # The summary arrives reduced from the fold's records (`summary` is their
+  # collector); the stored trace is not read back for it.
+  sink$write_diagnostic_summary <- function(summary) {
+    ledgr_diagnostic_summary_write(con, summary$row(run_id))
+  }
+  # The whole-run validation of the persisted diagnostic evidence, inside the
+  # caller's transaction when it has one.
+  sink$validate_diagnostics <- function() {
+    ledgr_diagnostic_require_coverage(con, run_id)
     invisible(TRUE)
   }
   sink$append_events <- function(rows) {
@@ -550,6 +554,9 @@ ledgr_output_handler <- function(sink, .event_initial_capacity = 1024L) {
   if (is.function(sink$write_diagnostic_summary)) {
     handler$write_diagnostic_summary <- sink$write_diagnostic_summary
   }
+  if (is.function(sink$validate_diagnostics)) {
+    handler$validate_diagnostics <- sink$validate_diagnostics
+  }
   handler$write_run_evidence <- function(completion, diagnostics) {
     state$completion <- completion
     if (is.function(sink$write_completion)) sink$write_completion(completion)
@@ -564,8 +571,15 @@ ledgr_output_handler <- function(sink, .event_initial_capacity = 1024L) {
     if (is.function(sink$write_diagnostic_coverage)) {
       sink$write_diagnostic_coverage(diagnostic$diagnostic_seq[[1L]])
     }
+    # The exception evidence is validated where the store reduction
+    # validated it, before its summary replaces the attempt's empty one. The
+    # summary is the reduction of this one row: a run's fold transaction was
+    # rolled back, so the row is the attempt's whole trace.
+    if (is.function(sink$validate_diagnostics)) sink$validate_diagnostics()
     if (is.function(sink$write_diagnostic_summary)) {
-      sink$write_diagnostic_summary()
+      summary <- ledgr_diagnostic_summary_collector()
+      summary$add_explicit(diagnostic)
+      sink$write_diagnostic_summary(summary)
     }
     if (!refresh) state$next_diagnostic_seq <- state$next_diagnostic_seq + 1L
     invisible(TRUE)
