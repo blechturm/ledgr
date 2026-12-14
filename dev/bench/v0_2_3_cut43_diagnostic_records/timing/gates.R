@@ -41,7 +41,9 @@ gates <- data.frame(
 cut43_report <- function(slots, aa_slots, aa) {
   arm_median <- function(x, cell, measure, arm) {
     v <- x[[measure]][x$cell == cell & x$arm == arm]
-    if (length(v) != pairs_n || any(!is.finite(v))) stop(sprintf("measure %s of cell %s is incomplete", measure, cell))
+    if (length(v) != pairs_n || any(!is.finite(v)) || any(v <= 0)) {
+      stop(sprintf("measure %s of cell %s is incomplete or invalid", measure, cell))
+    }
     stats::median(v)
   }
   do.call(rbind, lapply(seq_len(nrow(gates)), function(i) {
@@ -91,6 +93,23 @@ cut43_host <- function(raw, host) {
   if (any(seen(raw$foreign_r)) || any(seen(host$foreign_r))) "RETURN" else "CLEAR"
 }
 
+# What every slot must have measured before any gate is read: at least one
+# validation call with a positive time and positive peaks on every cell that
+# keeps a trace (a sweep keeps none), and positive read clocks on the read
+# cells. A negative, zero or missing measure refuses the record.
+cut43_valid_measures <- function(slots) {
+  durable <- slots$cell %in% c(setdiff(run_cells, c("sweep_sharadar_short", "sweep_dense")), read_cells)
+  calls <- slots$validation_calls[durable]
+  if (any(!is.finite(calls)) || any(calls < 1) || any(calls != floor(calls))) stop("a slot that keeps a trace reports no validation call")
+  positive <- function(measure, rows) {
+    v <- slots[[measure]][rows]
+    if (any(!is.finite(v)) || any(v <= 0)) stop(sprintf("measure %s is missing, zero or negative in a slot", measure))
+  }
+  for (m in c("validation_s", "validation_peak_in_mib", "validation_peak_out_mib")) positive(m, durable)
+  for (m in c("first", "later_s")) positive(m, slots$cell %in% read_cells)
+  invisible(TRUE)
+}
+
 # Work the two arms must agree on: the frozen requests and the rows returned.
 cut43_same_work <- function(slots) {
   for (cell in read_cells) {
@@ -115,6 +134,11 @@ if (identical(args, "--probe")) {
     x <- expand.grid(pair = seq_len(pairs_n), arm = c("base", "candidate"), cell = cells, stringsAsFactors = FALSE)
     x$seconds <- 10; x$peak_mib <- 500; x$first <- 1.5; x$later_s <- 0.8
     x$validation_s <- 0.3; x$validation_peak_in_mib <- 400; x$validation_peak_out_mib <- 900
+    x$validation_calls <- 1
+    # A sweep keeps no trace and validates nothing.
+    sweep <- x$cell %in% c("sweep_sharadar_short", "sweep_dense")
+    x$validation_calls[sweep] <- 0
+    x$validation_s[sweep] <- x$validation_peak_in_mib[sweep] <- x$validation_peak_out_mib[sweep] <- NA
     x$requests_md5 <- "r"; x$rows <- "1 1"
     x
   }
@@ -152,6 +176,8 @@ if (identical(args, "--probe")) {
   }
   for (name in names(cases)) {
     k <- cases[[name]]
+    cut43_valid_measures(k[[1L]])
+    cut43_valid_measures(k[[2L]])
     cut43_same_work(k[[1L]])
     say(name, cut43_outcome(cut43_report(k[[1L]], k[[2L]], FALSE), c(cut43_host(k[[3L]], k[[4L]]), "CLEAR"), FALSE)$line, k[[5L]])
   }
@@ -165,6 +191,23 @@ if (identical(args, "--probe")) {
   odd <- good
   odd$rows[which(odd$cell == "read_full_unscheduled" & odd$arm == "candidate")] <- "1 2"
   say("the candidate returns other row counts", refused(cut43_same_work(odd)), "refused")
+  # A measure that would pass a gate by being absurd refuses the record.
+  one <- function(x, cell, measure, value) {
+    x[[measure]][which(x$cell == cell & x$arm == "candidate")[[2L]]] <- value
+    x
+  }
+  invalid <- list(
+    "a negative validation time in one slot" = one(good, main_run, "validation_s", -1),
+    "a zero validation time in one slot" = one(good, "read_full_unscheduled", "validation_s", 0),
+    "a negative validation peak in one slot" = one(good, "read_full_scheduled", "validation_peak_out_mib", -1),
+    "a negative later read in one slot" = one(good, "read_history_unscheduled", "later_s", -1),
+    "a zero first read in one slot" = one(good, "read_point_unscheduled", "first", 0),
+    "no validation call, a positive time" = one(good, main_run, "validation_calls", 0),
+    "a missing validation call count" = one(good, "run_dense", "validation_calls", NA),
+    "no validation call and no time, in a run cell" = one(one(good, "run_sharadar_short", "validation_calls", 0),
+      "run_sharadar_short", "validation_s", NA))
+  for (name in names(invalid)) say(name, refused(cut43_valid_measures(invalid[[name]])), "refused")
+  say("a negative time reaching the gate statistic", refused(cut43_report(set(good, main_run, "validation_s", -1), flat, FALSE)), "refused")
   slow <- cut43_records(set(good, "run_dense", "seconds", 10.002), set(flat, "run_dense", "seconds", 10.001))
   say("a recorded cell 2 ms slower, noise 1 ms", if (slow$slower_beyond_noise[slow$cell == "run_dense"]) "named" else "not named", "named")
   say("the other recorded cells", if (any(slow$slower_beyond_noise[slow$cell != "run_dense"])) "named" else "not named", "not named")
@@ -206,6 +249,7 @@ read_window <- function(attempt, sides, same) {
   rows$validation_peak_in_mib <- rows$validation_peak_in_bytes / mib
   rows$validation_peak_out_mib <- rows$validation_peak_out_bytes / mib
   stopifnot(all(is.finite(rows$peak_mib)), all(rows$peak_mib > 0))
+  cut43_valid_measures(rows)
   cut43_same_work(rows)
   list(rows = rows, host = cut43_host(rows, host))
 }

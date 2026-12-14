@@ -1,10 +1,14 @@
 # Steps of the base build (product 2fc398a0) the phase sampler marks.
+# The summary function encloses its validation; the validation runs three
+# times in a run (registration, initialization, publication).
 ledgr_history_substrate_for_experiment
 ledgr_run_registration
 ledgr_run_snapshot_guard
 ledgr_run_restart_nonterminal
 ledgr_history_compute_feature_series
-ledgr_fold_envelope
-ledgr_diagnostic_summary_from_store
-ledgr_diagnostic_require_coverage
+fold=ledgr_fold_envelope
+transfer=ledgr_fold_diagnostic_writer
+summary=ledgr_diagnostic_summary_from_store
+validation=ledgr_diagnostic_require_coverage
+decode=ledgr_diagnostic_decode
 ledgr_run_finalize

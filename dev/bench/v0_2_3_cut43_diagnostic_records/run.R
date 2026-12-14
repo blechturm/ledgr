@@ -406,6 +406,17 @@ families <- list(
       }, universe = ledgr::ledgr_universe_members("U"), opening = ledgr::ledgr_opening(cash = 1e5), cost_model = zero),
       "held-nonmembers")
   },
+  # A raw target of negative zero on a stale-mark decision: the stored
+  # decision keeps the target's sign while its position is positive zero
+  # (close review of workstream 71, finding 1).
+  signed_zero_residual = function() run(ledgr::ledgr_experiment(
+    env$availability_snapshot(list(AAA = c(10, NA, 10), CLOCK = c(1, 1, 1))),
+    function(ctx, params) {
+      x <- ctx$hold()
+      x[["AAA"]] <- -0
+      x
+    }, opening = ledgr::ledgr_opening(100), cost_model = zero,
+    valuation_policy = ledgr::ledgr_valuation_stale(3)), "signed-zero-residual"),
   # 8. fractional quantities, a broad book of holds, a sale to zero
   fractional = function() run(ledgr::ledgr_experiment(bars_snapshot(list(AAA = rep(13.37, 48))), function(ctx, params) {
     i <- as.integer(as.Date(substr(ctx$ts_utc, 1L, 10L)) - as.Date("2020-01-01") + 1L)

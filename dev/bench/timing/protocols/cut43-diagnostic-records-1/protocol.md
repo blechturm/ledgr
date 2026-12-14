@@ -69,7 +69,19 @@ other's store.
   is the process peak at the end of the slot.
 
 Summary, terminal build and write, and decode are outside the validation
-clock by construction; the phase sampler below reports them.
+clock. The phase sampler reports them from its own marks, each beside the
+inclusive interval it is taken from:
+
+- **Summary, exclusive:** the calls of the function that produces the
+  summary row, less the validation calls nested in them.
+- **Terminal build and write, exclusive:** from the first call of the
+  fold's diagnostic writer constructor inside the fold to the fold's return
+  (the expansion, the appends and the commit), less the summary calls and
+  the validation calls inside that interval. The row layout computed just
+  before the writer is constructed is not in it, and the fold's few
+  statements after the commit are.
+- **Decode, exclusive:** in the sampler's read mode, the decoder's calls
+  during one cold full-table read, less the validation nested in them.
 
 ## Frozen requests
 
@@ -128,10 +140,17 @@ its snapshot refuses the record. Nothing is filtered. A process that starts
 and exits between two samples is not seen, so the host must be kept free of
 other R work for the whole window, and the record cannot prove that it was.
 
+Before any gate is read, every slot must have measured what its cell
+measures: a slot that keeps a trace (every cell but the two sweeps) reports
+at least one validation call, a positive validation time and positive peaks,
+and a read slot positive read clocks. A missing, zero or negative measure
+refuses the record.
+
 `gates.R --probe` runs the decision logic on made-up records that violate
 each gate, the screen and the host rule in turn, and on records with a
-missing snapshot, a missing slot, a missing validation time, other requests
-and other row counts. They are checker probes, not a timing window.
+missing snapshot, a missing slot, a missing validation time, other requests,
+other row counts, and a negative, zero or absent measure. They are checker
+probes, not a timing window.
 
 ## Recorded, not gated
 
@@ -141,12 +160,15 @@ and other row counts. They are checker probes, not a timing window.
 - Whether the validation sets the unscheduled run's process peak and by how
   much: `validation_peak_out_bytes - validation_peak_in_bytes` in
   `run_sharadar_long_unscheduled`.
-- The phase sampler, `timing/marks.R`: one separate untimed run per arm and
-  schedule with a memory mark at the entry and exit of the named internal
-  steps and of every query on the validation path. It reports where the peak
-  arises, each step's seconds and the R heap maximum. Its step list for the
-  base is `timing/steps_base.txt`; LDG-3210 adds the candidate's steps
-  before its window.
+- The phase sampler, `timing/marks.R`: per arm and schedule, one separate
+  untimed run and one cold full-table read of the run it stored, with a time
+  and memory mark at the entry and exit of the named internal steps and of
+  every query on the validation path. It reports where the peak arises,
+  each step's seconds, the R heap maximum and the three exclusive clocks
+  above. A steps file gives each build's function for each role:
+  `timing/steps_base.txt` for the base, `timing/steps_ldg3341.txt` for the
+  build after LDG-3341; LDG-3210 adds the final candidate's before its
+  window. `marks.R --probe` checks the clock arithmetic on made-up marks.
 - The made-up scale shapes, `timing/shapes.R`, one fresh process to run and
   one to read, per arm: 100 instruments traded on every one of 15,000 and
   20,000 pulses (1.5 and 2 million fills), and 200 instruments over 5,000

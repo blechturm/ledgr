@@ -21,7 +21,8 @@ measurements, which wait for the maintainer's word that the machine is free.
 | `report.R` | One line per family; writes `records/aggregates.csv`. |
 | `records/` | The frozen records of the pinned base build: one file per family, `manifest.csv` with a digest per table and per column, `aggregates.csv`. |
 | `timing/gates.R` | The frozen checker of protocol `cut43-diagnostic-records-1`: the gates of decision (9), the A/A screen, the host rule, and its probes (`--probe`). |
-| `timing/marks.R`, `timing/steps_base.txt` | The phase sampler: one untimed run with a memory mark at the entry and exit of named steps and of every validation query. |
+| `timing/marks.R`, `timing/steps_*.txt` | The phase sampler: one untimed run, or one cold full read, with a mark at the entry and exit of named steps and of every validation query; the summary, terminal-write and decode clocks exclusive of validation; its probes (`--probe`). |
+| `add_family.R` | Adds a family recorded later to `records/` without touching the records already frozen. |
 | `timing/shapes.R` | The made-up scale shapes of the validation memory record (1.5 and 2 million fills, a long held-nonmember case). |
 | `ldg3341_witness.R`, `ldg3341_gut.R` | LDG-3341: where the validation before commit runs, on one build, and the scratch removal of its two calls. |
 | `compare.R` | Diffs two record directories that are not frozen (`run.R --stored` on two builds of one stored form). |
@@ -88,6 +89,7 @@ Each family names the suite scenario it reuses. `helper` is
 | `weekly` | a weekly schedule over missing bars | test-fold-core.R:576 |
 | `opening_book`, `opening_sold` | opening positions, one sold to zero and then held | helper `opening_book_run()`, `opening_run()` |
 | `opening_zero` | opening positions configured as zero and as negative zero | new |
+| `signed_zero_residual` | a raw target of negative zero on a stale-mark decision: the stored decision keeps the target's sign, its position is positive zero | new (close review of workstream 71, finding 1) |
 | `carried_lot` | a carried lot whose handed-over position is 164 ulps from the lot, then traded | dev/spikes/diagnostic_records/rounding_bound/carried_run.R |
 | `carried_lot_disposed` | a carried lot one ulp from its handed-over position, acquired before any trade | new |
 | `dividend` | a cash dividend with a fill at the entitlement open | test-persistence-fold-evidence.R:392 |
@@ -113,7 +115,7 @@ actions and continued final fills; (6) stops, rollback, restart and
 publication recovery are covered as listed. (7), the two private runs, is
 open. The WS17 additions: partial and interval membership, exits and
 relisting, tied settlements, high turnover and held nonmembers are covered;
-signed zero is covered only as far as it can be reached (finding 5).
+signed-zero residuals by `signed_zero_residual` (finding 5).
 
 Not in the runner, and left with the suite cases that mock product
 functions: a transfer that fails inside the terminal write
@@ -127,7 +129,7 @@ store separate from its snapshot store is built only through internals
 
 `records/aggregates.csv` has one line per family.
 
-- **Reproducible.** `check.R` on the base build passes: 927 tables of 47
+- **Reproducible.** `check.R` on the base build passes: 947 tables of 48
   families equal the frozen records, on a first read and again with every
   run read after close and reopen (`--reopen`). `reconcile_stop` is the one
   run the store refuses to reopen (finding 2); its record is its first read
@@ -136,8 +138,13 @@ store separate from its snapshot store is built only through internals
   ways (the last bit of one position, one zero sign, two rows swapped, one
   sequence number shifted). Each is reported, with the table's file present
   and from the manifest's digests alone; the unaltered copy is equal.
-- **Totals.** 47 families, 927 tables, 58,237 trace rows; 1.76 MB of kept
+- **Totals.** 48 families, 947 tables, 58,247 trace rows; 1.78 MB of kept
   records. `fold_raises` has no trace read (finding 3).
+- **One family is frozen late.** `signed_zero_residual` was recorded from
+  the pinned base build after LDG-3341's product commit, when the close
+  review of workstream 71 found it missing. The base library it was
+  extracted with was installed before that commit, and the family
+  reproduces on it. The other 47 records are as first frozen.
 
 ## The two private runs
 
@@ -377,13 +384,19 @@ today and refuse there too.
    internal input allows both together
    (test-fact-inspection-and-calendar-adapters.R:47). The families cover
    each alone.
-5. **No hold at negative zero was reached.** Of 51,100 holds none is at
-   negative zero. A position configured as zero or as negative zero posts
-   nothing and is shown as positive zero (`opening_zero`); a sale to exactly
-   zero leaves positive zero (`fractional_to_zero`, `opening_sold`). The
-   signed-zero family of the WS17 synthesis therefore has no member here; a
-   route that produces one would be a new input, and returns to the
-   maintainer under decision (3).
+5. **Signed-zero residual coverage.** No negative-zero clean hold was
+   reached: of 51,100 holds none is at negative zero, a position configured
+   as zero or as negative zero posts nothing and is shown as positive zero
+   (`opening_zero`), and a sale to exactly zero leaves positive zero
+   (`fractional_to_zero`, `opening_sold`). That does not discharge the
+   signed-zero residual family: a raw target of negative zero on a
+   stale-mark decision is retained as negative zero while its position is
+   positive zero. The close review of workstream 71 found this case
+   missing. It is now the family `signed_zero_residual`, frozen from the
+   pinned base build (four record lines carry the negative zero) and equal
+   on the candidate, on a first read and after reopen, in its full read and
+   its explanations. Its late extraction is for the maintainer's
+   disposition.
 6. **A changed sealed close on a hold cell** is no longer refused by the
    diagnostic read under the new form (Field map, above).
 7. **A cutoff inside a coalesced boundary cannot be asked.** A boundary with
@@ -408,13 +421,16 @@ the frozen requests, the gates of decision (9) with an A/A screen, the host
 rule, the phase sampler and the scale shapes. `timing/gates.R --probe`
 passes: each gate one step over its limit is a miss, a value at its limit
 passes, a noisy A/A returns, a foreign R process returns, and a record with a
-missing snapshot, slot or validation time, other requests or other row counts
-is refused.
+missing snapshot, slot or validation time, other requests, other row counts
+or a negative, zero or absent measure is refused. `timing/marks.R --probe`
+passes: the exclusive clocks are right on made-up marks with the validation
+inside the summary and after it.
 
 Checked without a window, on a small made-up store registered under the
 protocol's fixture names: each workload runs once outside the harness and
-writes its sidecar; the phase sampler and both shape generators run at a
-small scale. No slot of the registered inputs was timed.
+writes its sidecar; the phase sampler runs in both modes on the base build
+and on the build after LDG-3341, and both shape generators run at a small
+scale. No slot of the registered inputs was timed.
 
 On the base build the first diagnostic read validates; `ledgr_run_open()`
 does not. The protocol's first-read clock runs from the verified snapshot to

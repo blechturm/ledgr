@@ -1,0 +1,13 @@
+# Steps of the build after LDG-3341 the phase sampler marks. The summary is
+# written from the fold's records and the validation follows it, once.
+ledgr_history_substrate_for_experiment
+ledgr_run_registration
+ledgr_run_snapshot_guard
+ledgr_run_restart_nonterminal
+ledgr_history_compute_feature_series
+fold=ledgr_fold_envelope
+transfer=ledgr_fold_diagnostic_writer
+summary=ledgr_diagnostic_summary_write
+validation=ledgr_diagnostic_require_coverage
+decode=ledgr_diagnostic_decode
+ledgr_run_finalize
