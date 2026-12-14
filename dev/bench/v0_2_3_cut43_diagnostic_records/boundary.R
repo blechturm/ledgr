@@ -52,11 +52,13 @@ c43_boundaries <- function(bt, ledger, fills, diagnostics) {
     c("diagnostic_seq", "ts_utc", "instrument_id", "position_before"), drop = FALSE]
   dec <- dec[order(dec$diagnostic_seq), , drop = FALSE]
   configured <- unlist(bt$config$opening$positions)
-  out <- NULL
+  parts <- list()
   unexplained <- 0L
+  ev_rows <- split(seq_len(nrow(ev)), ev$instrument_id)
+  dec_rows <- split(seq_len(nrow(dec)), dec$instrument_id)
   for (id in unique(ev$instrument_id)) {
-    e <- ev[ev$instrument_id == id, , drop = FALSE]
-    d <- dec[dec$instrument_id == id, , drop = FALSE]
+    e <- ev[ev_rows[[id]], , drop = FALSE]
+    d <- dec[if (is.null(dec_rows[[id]])) integer() else dec_rows[[id]], , drop = FALSE]
     # Replay through the lot kernel. A disposition takes the shown position.
     book <- ns$ledgr_lot_book(1L)
     net <- numeric(nrow(e))
@@ -96,8 +98,9 @@ c43_boundaries <- function(bt, ledger, fills, diagnostics) {
       changed <- which(bits(d$position_before[-1L]) != bits(d$position_before[-nrow(d)])) + 1L
       unexplained <- unexplained + sum(!changed %in% first_seen)
     }
-    out <- rbind(out, b)
+    parts[[length(parts) + 1L]] <- b
   }
+  out <- do.call(rbind, parts)
   rownames(out) <- NULL
   shown <- !is.na(out$shown_after)
   open0 <- out$phase == 0L
@@ -106,9 +109,10 @@ c43_boundaries <- function(bt, ledger, fills, diagnostics) {
   # opening, opening postings counted with the first of them, start 0.
   eps <- 2^-52
   refusals <- 0L
+  out_rows <- split(seq_len(nrow(out)), out$instrument_id)
   for (id in unique(out$instrument_id)) {
-    r <- out[out$instrument_id == id, , drop = FALSE]
-    e <- ev[ev$instrument_id == id, , drop = FALSE]
+    r <- out[out_rows[[id]], , drop = FALSE]
+    e <- ev[ev_rows[[id]], , drop = FALSE]
     prev <- 0
     h <- 0L
     scale <- 1

@@ -4,10 +4,9 @@ Entry record of [Cut 43](../../../inst/design/ledgr_v0_2_3_spec_packet/tickets.y
 (stored diagnostic trace redesign, macro WS17). Nothing under `R/`, `src/` or
 `tests/` changes with this folder.
 
-**State.** Acceptance items 1, 3, 4 and 5 of LDG-3340 are done for the made-up
-families. Item 2 (the two private Sharadar runs) and item 6 (the protocol's
-registration and base measurements) are open: both wait for the maintainer's
-word that the machine is free.
+**State.** Acceptance items 1 to 5 of LDG-3340 are done, and the protocol of
+item 6 is registered. Open in item 6: the base A/A window and the entry
+measurements, which wait for the maintainer's word that the machine is free.
 
 ## Files
 
@@ -21,6 +20,10 @@ word that the machine is free.
 | `gut.R` | Shows that the comparison can fail. |
 | `report.R` | One line per family; writes `records/aggregates.csv`. |
 | `records/` | The frozen records of the pinned base build: one file per family, `manifest.csv` with a digest per table and per column, `aggregates.csv`. |
+| `timing/gates.R` | The frozen checker of protocol `cut43-diagnostic-records-1`: the gates of decision (9), the A/A screen, the host rule, and its probes (`--probe`). |
+| `timing/marks.R`, `timing/steps_base.txt` | The phase sampler: one untimed run with a memory mark at the entry and exit of named steps and of every validation query. |
+| `timing/shapes.R` | The made-up scale shapes of the validation memory record (1.5 and 2 million fills, a long held-nonmember case). |
+| `ldg3341_witness.R`, `ldg3341_gut.R` | LDG-3341: where the validation before commit runs, on one build, and the scratch removal of its two calls. |
 
 The base build is product `2fc398a0` (release/v0.2.3 `dfda8552`), installed
 in a pinned library outside the repository; Windows R 4.6.1, duckdb 2.0.1.
@@ -30,6 +33,9 @@ Rscript dev/bench/v0_2_3_cut43_diagnostic_records/check.R --lib=<library> --scra
 Rscript dev/bench/v0_2_3_cut43_diagnostic_records/check.R --lib=<library> --scratch=<new dir> --reopen
 Rscript dev/bench/v0_2_3_cut43_diagnostic_records/gut.R --scratch=<new dir>
 Rscript dev/bench/v0_2_3_cut43_diagnostic_records/report.R
+Rscript dev/bench/v0_2_3_cut43_diagnostic_records/run.R --lib=<library> --out=<new dir> --private=<local input registry> --work=<new dir>
+Rscript dev/bench/v0_2_3_cut43_diagnostic_records/check.R --lib=<library> --scratch=<new dir> --frozen=<private record dir> --private=<local input registry> --work=<new dir>
+Rscript dev/bench/v0_2_3_cut43_diagnostic_records/timing/gates.R --probe
 ```
 
 ## What a record holds
@@ -48,8 +54,11 @@ count. `reopen` records what the store does when the run is closed and
 opened again. A refusal is recorded as its condition classes and message.
 
 Row order is kept as returned. A table of more than 500 rows is not written;
-its row count and one digest per column are its record. No wall-clock column
-had to be excluded: two runs of the base build give identical records.
+its row count and one digest per column are its record. A table of more than
+200,000 rows is digested one column at a time, and its table digest is the
+digest of its header and column digests (only the private runs have such
+tables). No wall-clock column had to be excluded: two runs of the base build
+give identical records.
 
 The frozen records are extracted through the base build's own readers before
 any product edit. The comparison reads these files; no code reads a store of
@@ -128,6 +137,33 @@ store separate from its snapshot store is built only through internals
   and from the manifest's digests alone; the unaltered copy is equal.
 - **Totals.** 47 families, 927 tables, 58,237 trace rows; 1.76 MB of kept
   records. `fold_raises` has no trace read (finding 3).
+
+## The two private runs
+
+The registered month-start reference and the same run without a schedule
+(family 7), with the experiment of the timing protocol's cells
+(`run.R --private`). Their records hold private values and lie outside the
+repository; this section holds counts and results only.
+
+| | Reference (month start) | Unscheduled |
+| --- | --- | --- |
+| Trace rows | 195,687 | 3,777,701 |
+| Ledger rows | 4,981 | 75,183 |
+| Fills | 4,459 | 74,640 |
+| Pulses | 7,213 | 7,213 |
+| Boundaries witnessed | 4,479 | 74,663 |
+
+- **Reproducible.** A second run of the base build, read after close and
+  reopen, equals the first record on all 40 tables of the two runs
+  (`check.R --private --reopen`: pass). Both runs reopen.
+- **Boundary witness, both runs together.** 79,142 boundaries (no opening
+  position, 43 dispositions in P1, 79,099 fills in P4), 79,088 of them shown
+  by a later decision. Unexplained changes 0; shown positions that are not
+  the lot kernel's net 0; boundaries of phase 1 or 4 with more than one
+  ledger event 0 and 0; boundaries the rounding rule would refuse 0. The
+  boundary counts equal the anchors of the E4 prototype (4,479 and 74,663).
+- The field map's counts on the base form were not taken on the private
+  runs.
 
 ## Field map
 
@@ -349,14 +385,45 @@ today and refuse there too.
    maintainer under decision (3).
 6. **A changed sealed close on a hold cell** is no longer refused by the
    diagnostic read under the new form (Field map, above).
+7. **A cutoff inside a coalesced boundary cannot be asked.** A boundary with
+   several ledger events exists only as an opening with several lots; no
+   phase 1 or phase 4 boundary has more than one event, on any family or
+   private run. All postings of one opening carry one timestamp
+   (`R/fold-event-buffer.R:131-133`), and the explanation's economic cutoff
+   is a timestamp search (`R/availability-results.R:341`), so a cutoff takes
+   every boundary whole. The first condition of decision (8) therefore always
+   holds through the public readers; its second condition (an anchor exact
+   for the accounting-derived prefix, `carried_lot`) is the one that can
+   fail. LDG-3343's scratch demonstration "inside a coalesced boundary" has
+   no reachable case and returns to the maintainer before that ticket; the
+   timing protocol times no such request.
+
+## Timing protocol
+
+[cut43-diagnostic-records-1](../timing/protocols/cut43-diagnostic-records-1/protocol.md)
+is registered: ten cells (the six invocation cells of Cut 41 and four read
+cells on stored full-history runs), eight pairs, the clocks and endpoints,
+the frozen requests, the gates of decision (9) with an A/A screen, the host
+rule, the phase sampler and the scale shapes. `timing/gates.R --probe`
+passes: each gate one step over its limit is a miss, a value at its limit
+passes, a noisy A/A returns, a foreign R process returns, and a record with a
+missing snapshot, slot or validation time, other requests or other row counts
+is refused.
+
+Checked without a window, on a small made-up store registered under the
+protocol's fixture names: each workload runs once outside the harness and
+writes its sidecar; the phase sampler and both shape generators run at a
+small scale. No slot of the registered inputs was timed.
+
+On the base build the first diagnostic read validates; `ledgr_run_open()`
+does not. The protocol's first-read clock runs from the verified snapshot to
+the first read's return, so it holds both.
 
 ## Open
 
-- The two private Sharadar runs (the registered reference and the same run
-  without a schedule): recorded on drive E: only, counts and equal or
-  unequal committed here. Not run.
-- The protocol `dev/bench/timing/protocols/cut43-diagnostic-records-1`: not
-  registered. Its base A/A and entry measurements need the reserved host.
+- The base A/A window of the protocol and the entry measurements (the phase
+  sampler and the scale shapes on the base build): they need the reserved
+  host and the maintainer's word.
 - The stored-run witnesses of the rounding rule that need the new anchors
   (the opening anchor equals the configured position; every later anchor
   equals the kernel's net) are shown here on the positions the base build's

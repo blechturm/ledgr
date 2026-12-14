@@ -1,0 +1,11 @@
+cell,workload,clock,args,pairs
+run_sharadar_long,cut43_run,run,fixture=sharadar;window=long;cycle=run,8
+run_sharadar_short,cut43_run,run,fixture=sharadar;window=short;cycle=run,8
+run_dense,cut43_run,run,fixture=dense;window=all;cycle=run,8
+sweep_sharadar_short,cut43_run,sweep,fixture=sharadar;window=short;cycle=sweep,8
+sweep_dense,cut43_run,sweep,fixture=dense;window=all;cycle=sweep,8
+run_sharadar_long_unscheduled,cut43_run,run,fixture=sharadar;window=long;cycle=run;schedule=none,8
+read_full_unscheduled,cut43_read,first,fixture=sharadar;schedule=none;read=full,8
+read_history_unscheduled,cut43_read,first,fixture=sharadar;schedule=none;read=history,8
+read_point_unscheduled,cut43_read,first,fixture=sharadar;schedule=none;read=point,8
+read_full_scheduled,cut43_read,first,fixture=sharadar;schedule=month;read=full,8

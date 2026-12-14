@@ -84,17 +84,39 @@ c43_manifest_row <- function(family, table, x, kept) {
 # Writes one family's record as `out/<family>.tsv`: each kept table's lines
 # under a line "@@table <name>". A table with more than `max_rows` rows is
 # not written; its row count and per-column digests in the manifest are its
-# record. Returns the family's manifest rows.
-c43_write <- function(tables, family, out, max_rows = 500L) {
+# record. A table with more than `big_rows` rows is digested one column at a
+# time and its `sha256` is the digest of its header and column digests, not
+# of its lines, so its text is never held whole (the private runs). Returns
+# the family's manifest rows.
+c43_write <- function(tables, family, out, max_rows = 500L, big_rows = 200000L) {
   dir.create(out, recursive = TRUE, showWarnings = FALSE)
-  texts <- lapply(tables, c43_text)
-  kept <- vapply(texts, function(x) (if (length(x$text)) length(x$text[[1L]]) else 0L) <= max_rows, logical(1L))
-  c43_write_family(lapply(texts[kept], c43_text_lines), family, out)
-  do.call(rbind, lapply(names(texts), function(name) c43_manifest_row(family, name, texts[[name]], kept[[name]])))
+  kept <- list()
+  manifest <- vector("list", length(tables))
+  for (i in seq_along(tables)) {
+    name <- names(tables)[[i]]
+    df <- as.data.frame(tables[[i]], stringsAsFactors = FALSE)
+    if (nrow(df) > big_rows) {
+      header <- digests <- character(length(df))
+      for (j in seq_along(df)) {
+        col <- c43_column(df[[j]])
+        header[[j]] <- sprintf("%s:%s", names(df)[[j]], col$type)
+        digests[[j]] <- substr(c43_sha(col$text), 1L, 16L)
+      }
+      manifest[[i]] <- data.frame(family = family, table = name, rows = nrow(df), kept = FALSE,
+        sha256 = c43_sha(c(header, digests)), columns = paste(sprintf("%s=%s", header, digests), collapse = " "),
+        stringsAsFactors = FALSE)
+    } else {
+      x <- c43_text(df)
+      if (nrow(df) <= max_rows) kept[[name]] <- c43_text_lines(x)
+      manifest[[i]] <- c43_manifest_row(family, name, x, nrow(df) <= max_rows)
+    }
+  }
+  c43_write_family(kept, family, out)
+  do.call(rbind, manifest)
 }
 c43_write_family <- function(lines_by_table, family, out) {
-  writeLines(unlist(lapply(names(lines_by_table), function(name) c(paste("@@table", name), lines_by_table[[name]])),
-    use.names = FALSE), file.path(out, paste0(family, ".tsv")), useBytes = TRUE)
+  writeLines(as.character(unlist(lapply(names(lines_by_table), function(name) c(paste("@@table", name), lines_by_table[[name]])),
+    use.names = FALSE)), file.path(out, paste0(family, ".tsv")), useBytes = TRUE)
 }
 # The kept tables of one family as a named list of line vectors.
 c43_read_family <- function(dir, family) {

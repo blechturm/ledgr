@@ -4,9 +4,11 @@
 #
 #   Rscript check.R --lib=<library holding ledgr> --scratch=<new dir>
 #     [--frozen=<record dir>] [--families=a,b] [--reopen]
+#     [--private=<local input registry> --work=<new dir>]
 #
 # --reopen reads every run after closing and reopening it; the frozen records
-# are the same either way.
+# are the same either way. --private compares the two private runs with their
+# records under --frozen, which lie outside the repository.
 
 here <- normalizePath(dirname(sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)[[1L]])),
   winslash = "/")
@@ -18,6 +20,7 @@ picked <- c43_arg("families")
 status <- system2(file.path(R.home("bin"), "Rscript"), c(shQuote(file.path(here, "run.R")),
   paste0("--lib=", shQuote(c43_arg("lib"))), paste0("--out=", shQuote(scratch)),
   if (!is.null(picked)) paste0("--families=", picked),
+  if (!is.null(c43_arg("private"))) c(paste0("--private=", shQuote(c43_arg("private"))), paste0("--work=", shQuote(c43_arg("work")))),
   if ("--reopen" %in% commandArgs(trailingOnly = TRUE)) "--reopen"), stdout = FALSE)
 if (!identical(status, 0L)) stop("run.R failed with status ", status)
 differences <- c43_diff(frozen, scratch, families = if (!is.null(picked)) strsplit(picked, ",", fixed = TRUE)[[1L]])

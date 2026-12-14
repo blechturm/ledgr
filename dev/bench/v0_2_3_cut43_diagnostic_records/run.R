@@ -499,6 +499,29 @@ membership_general <- function(kind) {
 
 # ---- run and write ----------------------------------------------------------
 
+# --private=<local input registry> --work=<new dir>: the two private Sharadar
+# runs in place of the made-up families, with the experiment of the timing
+# protocol's cells: the registered month-start reference and the same run
+# without a schedule. Their records hold private values and are written
+# outside the repository; only counts and equal or unequal are committed.
+private <- c43_arg("private")
+if (!is.null(private)) {
+  Sys.setenv(CUT43_INPUTS = private)
+  cells <- new.env()
+  sys.source(file.path(root, "dev", "bench", "timing", "protocols", "cut43-diagnostic-records-1", "workloads.R"), envir = cells)
+  work <- c43_arg("work")
+  if (is.null(work) || file.exists(work)) stop("--work must name a directory that does not exist yet")
+  dir.create(work, recursive = TRUE)
+  private_run <- function(schedule) function() {
+    input <- cells$cut43_input("sharadar")
+    path <- file.path(work, paste0(schedule, ".duckdb"))
+    if (!file.copy(input$path, path)) stop("working store not copied")
+    exp <- cells$cut43_experiment(cells$cut43_open(path, input), input, TRUE, "long", schedule)
+    run(exp, paste0("cut43-", schedule), seed = 420L, params = list(n = 10L))
+  }
+  families <- list(sharadar_reference = private_run("month"), sharadar_unscheduled = private_run("none"))
+}
+
 pick <- c43_arg("families")
 names_run <- if (is.null(pick)) names(families) else strsplit(pick, ",", fixed = TRUE)[[1L]]
 stopifnot(all(names_run %in% names(families)))
