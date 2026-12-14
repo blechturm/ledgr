@@ -4,9 +4,11 @@ Entry record of [Cut 43](../../../inst/design/ledgr_v0_2_3_spec_packet/tickets.y
 (stored diagnostic trace redesign, macro WS17). Nothing under `R/`, `src/` or
 `tests/` changes with this folder.
 
-**State.** Acceptance items 1 to 5 of LDG-3340 are done, and the protocol of
-item 6 is registered. Open in item 6: the base A/A window and the entry
-measurements, which wait for the maintainer's word that the machine is free.
+**State.** Items 2 to 5 of LDG-3340 are done and item 6's protocol is
+registered. Item 1 remains open for the P2 risk-mark-stop signed-zero record
+(finding 5). The existing 49-family totals describe the recorded population.
+The base A/A window and entry measurements remain open; they wait for the
+maintainer's word that the machine is free.
 
 ## Files
 
@@ -406,7 +408,13 @@ today and refuse there too.
    review found that route unwitnessed, and it is now the family
    `signed_zero_stopped`, frozen and compared the same way (four record
    lines carry its negative zero at the current close). Both late
-   extractions are for the maintainer's disposition.
+   extractions are for the maintainer's disposition. Round 3 found a third
+   route: a risk-mark stop retains a current-close negative-zero target
+   with positive-zero positions and missing post-risk target. Its frozen
+   witness remains outstanding and blocks close. The report bounds the
+   search: the fold stores a decision segment at three call sites only
+   (`R/fold-loop.R:494,573,693`), and this is the third. Adding it is a
+   third correction round and waits for the maintainer.
 6. **A changed sealed close on a hold cell** is no longer refused by the
    diagnostic read under the new form (Field map, above).
 7. **A cutoff inside a coalesced boundary cannot be asked.** A boundary with
