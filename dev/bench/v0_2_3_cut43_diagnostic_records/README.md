@@ -62,9 +62,11 @@ digest of its header and column digests (only the private runs have such
 tables). No wall-clock column had to be excluded: two runs of the base build
 give identical records.
 
-The frozen records are extracted through the base build's own readers before
-any product edit. The comparison reads these files; no code reads a store of
-the old form with a build of the new one.
+The original 47 families were extracted through the pinned base build's
+readers before product edits. `signed_zero_residual` and
+`signed_zero_stopped` were extracted later from the retained base library, as
+recorded below. The comparison reads these files; no build reads the other
+stored form.
 
 ## Families
 
@@ -90,6 +92,7 @@ Each family names the suite scenario it reuses. `helper` is
 | `opening_book`, `opening_sold` | opening positions, one sold to zero and then held | helper `opening_book_run()`, `opening_run()` |
 | `opening_zero` | opening positions configured as zero and as negative zero | new |
 | `signed_zero_residual` | a raw target of negative zero on a stale-mark decision: the stored decision keeps the target's sign, its position is positive zero | new (close review of workstream 71, finding 1) |
+| `signed_zero_stopped` | a reconciliation stop that keeps its decision segment: a current-close target of negative zero beside a position of positive zero | new (the same review, round 2, finding 2); the stop of test-fold-core.R:398 on declared sessions |
 | `carried_lot` | a carried lot whose handed-over position is 164 ulps from the lot, then traded | dev/spikes/diagnostic_records/rounding_bound/carried_run.R |
 | `carried_lot_disposed` | a carried lot one ulp from its handed-over position, acquired before any trade | new |
 | `dividend` | a cash dividend with a fill at the entitlement open | test-persistence-fold-evidence.R:392 |
@@ -113,9 +116,11 @@ Against the proof families of the per-pulse records synthesis, Section 6:
 terminals and empty axes; (4) schedules; (5) openings, carried lots, corporate
 actions and continued final fills; (6) stops, rollback, restart and
 publication recovery are covered as listed. (7), the two private runs, is
-open. The WS17 additions: partial and interval membership, exits and
+recorded outside the repository; counts and reported comparisons follow
+below. The WS17 additions: partial and interval membership, exits and
 relisting, tied settlements, high turnover and held nonmembers are covered;
-signed-zero residuals by `signed_zero_residual` (finding 5).
+signed-zero residuals by `signed_zero_residual` and `signed_zero_stopped`
+(finding 5).
 
 Not in the runner, and left with the suite cases that mock product
 functions: a transfer that fails inside the terminal write
@@ -129,7 +134,7 @@ store separate from its snapshot store is built only through internals
 
 `records/aggregates.csv` has one line per family.
 
-- **Reproducible.** `check.R` on the base build passes: 947 tables of 48
+- **Reproducible.** `check.R` on the base build passes: 967 tables of 49
   families equal the frozen records, on a first read and again with every
   run read after close and reopen (`--reopen`). `reconcile_stop` is the one
   run the store refuses to reopen (finding 2); its record is its first read
@@ -138,13 +143,14 @@ store separate from its snapshot store is built only through internals
   ways (the last bit of one position, one zero sign, two rows swapped, one
   sequence number shifted). Each is reported, with the table's file present
   and from the manifest's digests alone; the unaltered copy is equal.
-- **Totals.** 48 families, 947 tables, 58,247 trace rows; 1.78 MB of kept
+- **Totals.** 49 families, 967 tables, 58,252 trace rows; 1.79 MB of kept
   records. `fold_raises` has no trace read (finding 3).
-- **One family is frozen late.** `signed_zero_residual` was recorded from
-  the pinned base build after LDG-3341's product commit, when the close
-  review of workstream 71 found it missing. The base library it was
-  extracted with was installed before that commit, and the family
-  reproduces on it. The other 47 records are as first frozen.
+- **Two families are frozen late.** `signed_zero_residual` and
+  `signed_zero_stopped` were recorded from the pinned base build after
+  LDG-3341's product commit, when the close review of workstream 71 found
+  them missing (rounds 1 and 2). The base library they were extracted with
+  was installed before that commit, and both reproduce on it. The other 47
+  records are as first frozen: `add_family.R` only adds.
 
 ## The two private runs
 
@@ -212,12 +218,12 @@ keep theirs.
 
 **No stored ordinal is needed.** A decision's sequence is its block's base
 plus its context ordinal for stored decisions and compact rows alike
-(`R/fold-loop.R:975,1051`). Counted on the base stores of all families
-(`fieldmap.R`): 959 decision blocks with 54,105 cells, of which 51,100 are
-stored as clean holds; 670 blocks are all holds and 168 have none. No block's
-sequences are broken (0 of 959), and no compact row's stored decision order
+(`R/fold-loop.R:975,1051`). Counted on the base stores of all 49 families
+(`fieldmap.R`): 963 decision blocks with 54,114 cells, of which 51,105 are
+stored as clean holds; 672 blocks are all holds and 169 have none. No block's
+sequences are broken (0 of 963), and no compact row's stored decision order
 gives another ordinal than its sequence minus the block's base (0). Of the
-51,100 holds none has a target, position before and position after that
+51,105 holds none has a target, position before and position after that
 differ, zero sign included; none has a mark other than the current close at
 age zero; none has a price other than its sealed bar's finite close.
 
@@ -273,8 +279,8 @@ Arguments the witnesses do not carry alone:
   rule's opening rule and the explanation's eligibility test (decision (8))
   rest on this.
 
-Witness over the 46 families with a trace: 3,007 boundaries (50 openings,
-10 dispositions in P1, 2,947 fills in P4), of which 2,993 are shown by a
+Witness over the 48 families with a public trace: 3,008 boundaries (51 openings,
+10 dispositions in P1, 2,947 fills in P4), of which 2,994 are shown by a
 later decision of the instrument; the other 14 are followed by another
 boundary before the next decision, or by none.
 
@@ -385,7 +391,7 @@ today and refuse there too.
    (test-fact-inspection-and-calendar-adapters.R:47). The families cover
    each alone.
 5. **Signed-zero residual coverage.** No negative-zero clean hold was
-   reached: of 51,100 holds none is at negative zero, a position configured
+   reached: of 51,105 holds none is at negative zero, a position configured
    as zero or as negative zero posts nothing and is shown as positive zero
    (`opening_zero`), and a sale to exactly zero leaves positive zero
    (`fractional_to_zero`, `opening_sold`). That does not discharge the
@@ -395,8 +401,12 @@ today and refuse there too.
    missing. It is now the family `signed_zero_residual`, frozen from the
    pinned base build (four record lines carry the negative zero) and equal
    on the candidate, on a first read and after reopen, in its full read and
-   its explanations. Its late extraction is for the maintainer's
-   disposition.
+   its explanations. A reconciliation stop can also retain a current-close
+   negative-zero target beside a positive-zero position: round 2 of the
+   review found that route unwitnessed, and it is now the family
+   `signed_zero_stopped`, frozen and compared the same way (four record
+   lines carry its negative zero at the current close). Both late
+   extractions are for the maintainer's disposition.
 6. **A changed sealed close on a hold cell** is no longer refused by the
    diagnostic read under the new form (Field map, above).
 7. **A cutoff inside a coalesced boundary cannot be asked.** A boundary with
@@ -424,7 +434,8 @@ passes, a noisy A/A returns, a foreign R process returns, and a record with a
 missing snapshot, slot or validation time, other requests, other row counts
 or a negative, zero or absent measure is refused. `timing/marks.R --probe`
 passes: the exclusive clocks are right on made-up marks with the validation
-inside the summary and after it.
+inside the summary and after it, the terminal clock runs from the layout to
+the fold's commit, and the work after the commit is apart.
 
 Checked without a window, on a small made-up store registered under the
 protocol's fixture names: each workload runs once outside the harness and

@@ -9079,7 +9079,7 @@ workstreams:
     name: "Frozen trace records and the summary from the fold (macro WS17, D4)"
     cut: 43
     status: "open"
-    close_review: "Independent clean-context Codex CLI (gpt-6.1-sol/high), Type 1, brief drafted by Claude at the maintainer's instruction; reports in this packet. Round 1 ([ws71_close_review.md](ws71_close_review.md), at 6a8df5ab): CHANGES_REQUIRED, no product defect and no Type 2 concern; three findings in the entry record and the protocol. F1 (high): the signed-zero residual family was missing; added as the report writes it and frozen late from the pinned base build, equal on the candidate. F2 (medium): the gate checker accepted negative, zero or absent sidecar measures; it refuses them now, with probes. F3 (medium): the phase sampler did not isolate the summary, terminal-write and decode clocks the protocol promised; it does now, with probes and a read mode, in place of the report's wording of the limit. The review ran before LDG-3340's base A/A window and entry measurements, against the cut's sequencing, at the maintainer's instruction; the report says its functional observations do not depend on them and that those records are to be reviewed before workstream 72 starts."
+    close_review: "Independent clean-context Codex CLI (gpt-6.1-sol/high), Type 1, brief drafted by Claude at the maintainer's instruction; reports in this packet. Round 1 ([ws71_close_review.md](ws71_close_review.md), at 6a8df5ab): CHANGES_REQUIRED, no product defect and no Type 2 concern; three findings in the entry record and the protocol. F1 (high): the signed-zero residual family was missing; added as the report writes it and frozen late from the pinned base build, equal on the candidate. F2 (medium): the gate checker accepted negative, zero or absent sidecar measures; it refuses them now, with probes. F3 (medium): the phase sampler did not isolate the summary, terminal-write and decode clocks the protocol promised; it does now, with probes and a read mode, in place of the report's wording of the limit. The review ran before LDG-3340's base A/A window and entry measurements, against the cut's sequencing, at the maintainer's instruction; the report says its functional observations do not depend on them and that those records are to be reviewed before workstream 72 starts. Round 2 ([ws71_close_review_round2.md](ws71_close_review_round2.md), at 181cd798): CHANGES_REQUIRED, again no product defect and no Type 2 concern; round 1's F1 and F2 confirmed, the 47 original records confirmed byte-identical. R2-1 (medium): the sampler's terminal clock was a proxy, from the writer's construction to the fold's return; it now runs from the row layout to the fold's commit, with the work after the commit apart. R2-2 (medium): a second signed-zero route, a reconciliation stop keeping a current-close negative-zero target, was unwitnessed; added as signed_zero_stopped and frozen late. R2-3 (low): four README statements described the state before round 1; corrected, with the field map's counts taken again on all 49 families."
     depends_on_workstream: null
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "after LDG-3341's verification, before workstream 72 starts", reason: "Check that the frozen records are what the cut says: extracted through the pinned base build's public readers before product edits and retained as external files, for every proof family of decision (10), with doubles kept as bits, and that the comparison reads those files and can fail (alter one value, one zero sign, one order and one sequence in scratch). Check the field map against the code: every field, presence and order rule of every logical row kind has a derivation or a stored row, and every reader and every test that touches a stored trace table is listed. Check the boundary map against the producer and its hand-offs, not only the stored-run witnesses: for every admitted case on each path it must establish the exact net owner, complete boundary keys, canonical last-event selection and decision cutoff under decision (3). Check the reachable witnesses or reachability arguments required by LDG-3340, including the carried opening's first P1 disposition or P4 fill. Family equality witnesses this argument and is not its proof; a missing proof or unequal witness returns to the maintainer before omission ships. Check that the summary from the fold equals the stored reduction on every family, value for value and bit for bit, including the empty, exception, stopped and restarted cases; that the reduction order is today's; that explicit production validation runs after terminal writes and before commit on normal, no-pulse and stopped folds, and after rollback on the exception path with original-error precedence preserved; and that only known-empty registration and atomic attempt initialization bypass validation; that the stored trace is byte-equal outside the wall clocks; and that nothing else changed under R/. Walk the seven shapes on the touched lines. Say independently whether the proof families and the frozen queries are the right inputs for workstream 72's gates."}
@@ -16635,20 +16635,21 @@ tickets:
         registered; the ticket stays open for the base A/A window and the
         entry measurements, which wait for the host.
         [Entry record](../../../dev/bench/v0_2_3_cut43_diagnostic_records/README.md).
-        Item 1: 48 made-up families recorded from the pinned base build (947
-        tables, 58,247 trace rows); check.R passes on a first read and after
+        Item 1: 49 made-up families recorded from the pinned base build (967
+        tables, 58,252 trace rows); check.R passes on a first read and after
         close and reopen; gut.R reports each of the four planted changes.
-        One of them, signed_zero_residual, was found missing by the close
-        review of workstream 71 and frozen late, after LDG-3341's product
-        commit, from the base library installed before it; that lateness is
-        for the maintainer's disposition.
+        Two of them, signed_zero_residual and signed_zero_stopped, were
+        found missing by the close review of workstream 71 (rounds 1 and 2)
+        and frozen late, after LDG-3341's product commit, from the base
+        library installed before it; that lateness is for the maintainer's
+        disposition.
         Item 2: the two private runs are recorded outside the repository
         (195,687 and 3,777,701 trace rows); a second run of the base build,
         read after close and reopen, equals them on all 40 tables; counts
-        and results only are committed. Item 3, field map: 959 decision
-        blocks and 51,100 stored holds on the made-up families, no broken
+        and results only are committed. Item 3, field map: 963 decision
+        blocks and 51,105 stored holds on the 49 made-up families, no broken
         block and no ordinal that differs from sequence minus base, so no
-        ordinal column is needed. Item 4, boundary map: 3,007 boundaries on
+        ordinal column is needed. Item 4, boundary map: 3,008 boundaries on
         the made-up families and 79,142 on the private runs, no unexplained
         change, every shown position after a P1 or P4 boundary equal to the
         lot kernel's net and every opening equal to its configuration, bit
@@ -16662,8 +16663,9 @@ tickets:
         misses, a value at its limit passes, a noisy A/A and a foreign R
         process return, an incomplete record and one with a negative, zero
         or absent measure are refused); timing/marks.R reports the summary,
-        the terminal build and write and the decode exclusive of the
-        validation, and its --probe passes; each workload, the phase
+        the terminal build and write (from the row layout to the fold's
+        commit) and the decode exclusive of the validation, and the work
+        after the commit apart, and its --probe passes; each workload, the phase
         sampler in both modes and the shape generators ran once on a small
         made-up store; no registered input was timed. Seven findings are
         listed for the maintainer, among them that LDG-3339's refusal is
@@ -16752,15 +16754,16 @@ tickets:
         row. R/fold-loop.R: loop_validate() after the terminal writes, on
         the complete, stopped and no-pulse paths.
         Summary and outputs (acceptance 1 and 2): check.R on the candidate
-        equals the frozen records on all 947 tables of the 48 made-up
+        equals the frozen records on all 967 tables of the 49 made-up
         families, on a first read and after close and reopen, and on all 40
         tables of the two private runs; the summary row and the logical
         count are tables of every record. Beyond the frozen reads, the
         stored rows of run_diagnostics, run_diagnostic_implicit,
         run_diagnostic_coverage, run_completion, ledger_events and
         equity_curve are equal between the base and the candidate on every
-        family (run.R --stored on both, compare.R: 1,229 tables equal, 282
-        of them stored tables); no wall-clock column had to be excluded.
+        family (run.R --base-form --stored on both, compare.R: 1,303 tables
+        equal, 288 of them stored tables); no wall-clock column had to be
+        excluded.
         The registered run that never executed and the durable fold without
         a pulse are not families; ldg3341_witness.R shows their summary and
         coverage equal on both builds.

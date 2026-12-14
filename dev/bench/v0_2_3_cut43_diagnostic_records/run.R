@@ -417,6 +417,15 @@ families <- list(
       x
     }, opening = ledgr::ledgr_opening(100), cost_model = zero,
     valuation_policy = ledgr::ledgr_valuation_stale(3)), "signed-zero-residual"),
+  # The other stored route: a reconciliation stop keeps the whole decision
+  # segment, here a current-close target of negative zero beside a position
+  # of positive zero (close review of workstream 71, round 2, finding 2).
+  signed_zero_stopped = function() run(ledgr::ledgr_experiment(
+    env$availability_snapshot(list(A = rep(1, 3), B = rep(1e16 - 2, 3), ZERO = rep(10, 3))),
+    function(ctx, params) c(A = 0, B = 1, ZERO = -0),
+    cost_model = zero,
+    opening = ledgr::ledgr_opening(cash = 1e16, positions = c(A = 1), cost_basis = c(A = 1))),
+    "signed-zero-stopped"),
   # 8. fractional quantities, a broad book of holds, a sale to zero
   fractional = function() run(ledgr::ledgr_experiment(bars_snapshot(list(AAA = rep(13.37, 48))), function(ctx, params) {
     i <- as.integer(as.Date(substr(ctx$ts_utc, 1L, 10L)) - as.Date("2020-01-01") + 1L)

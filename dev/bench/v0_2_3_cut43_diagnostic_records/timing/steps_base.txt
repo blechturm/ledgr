@@ -7,7 +7,8 @@ ledgr_run_snapshot_guard
 ledgr_run_restart_nonterminal
 ledgr_history_compute_feature_series
 fold=ledgr_fold_envelope
-transfer=ledgr_fold_diagnostic_writer
+layout=ledgr_marks_part_counts
+ledgr_fold_diagnostic_writer
 summary=ledgr_diagnostic_summary_from_store
 validation=ledgr_diagnostic_require_coverage
 decode=ledgr_diagnostic_decode

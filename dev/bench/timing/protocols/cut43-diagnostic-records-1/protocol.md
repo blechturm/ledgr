@@ -74,12 +74,17 @@ inclusive interval it is taken from:
 
 - **Summary, exclusive:** the calls of the function that produces the
   summary row, less the validation calls nested in them.
-- **Terminal build and write, exclusive:** from the first call of the
-  fold's diagnostic writer constructor inside the fold to the fold's return
-  (the expansion, the appends and the commit), less the summary calls and
-  the validation calls inside that interval. The row layout computed just
-  before the writer is constructed is not in it, and the fold's few
-  statements after the commit are.
+- **Terminal build and write, exclusive:** from the entry of the row
+  layout inside the fold (`ledgr_marks_part_counts()`, which only the
+  publication's layout calls) to the return of the fold's commit
+  (`DBI::dbCommit`): the layout, the expansion, the appends, the completion
+  row and the commit, less the summary calls and the validation calls inside
+  that interval, each once. The few statements of the publication before
+  that first call are not in it. A fold with no layout mark or no commit has
+  no such clock, and none is estimated.
+- **After the commit:** from the commit's return to the fold's return, the
+  equity record and the returned state, reported apart. The run's
+  finalization outside the fold is the named step `ledgr_run_finalize`.
 - **Decode, exclusive:** in the sampler's read mode, the decoder's calls
   during one cold full-table read, less the validation nested in them.
 

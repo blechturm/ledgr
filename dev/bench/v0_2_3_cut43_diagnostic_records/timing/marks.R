@@ -15,20 +15,28 @@
 #
 # A steps file names one function per line, optionally as role=function.
 # Roles: `validation` (the one validation entry), `summary` (the function
-# that produces the summary row), `transfer` (called once where the terminal
-# transfer starts), `fold` (the fold, whose return ends the transfer) and
-# `decode` (the decoder entry). A step the build does not have is reported
-# as absent and skipped. steps_base.txt holds the base build's steps and
+# that produces the summary row), `layout` (the first function the fold's
+# publication calls, in its row layout, and nowhere else), `fold` (the fold)
+# and `decode` (the decoder entry). A step the build does not have is
+# reported as absent and skipped. The transaction's commit is marked on
+# DBI::dbCommit. steps_base.txt holds the base build's steps and
 # steps_ldg3341.txt the build's after LDG-3341; LDG-3210 adds the final
 # candidate's before its window.
 #
 # Clocks, from the marks (inclusive intervals are printed beside them):
-#   validation            every call of the validation entry
-#   summary, exclusive    the summary calls less the validation nested in them
-#   transfer, exclusive   from the first transfer call inside the fold to the
-#                         fold's return, less the summary calls and the
-#                         validation calls inside that interval
-#   decode, exclusive     the decoder calls less the validation nested in them
+#   validation              every call of the validation entry
+#   summary, exclusive      the summary calls less the validation nested in
+#                           them
+#   publication, exclusive  the terminal build and write: from the layout's
+#                           entry inside the fold to the return of the fold's
+#                           commit, less the summary calls and the validation
+#                           calls inside that interval, each once
+#   after the commit        from the commit's return to the fold's return
+#                           (equity and returned state), reported apart
+#   decode, exclusive       the decoder calls less the validation nested in
+#                           them
+# Without a layout mark or a commit inside the fold (a fold without a pulse,
+# a rolled-back fold) there is no publication clock, and none is estimated.
 
 # The intervals of one step: its entries and exits paired in order.
 c43_intervals <- function(tag, at, name) {
@@ -52,21 +60,27 @@ c43_phase_clocks <- function(tag, at, roles) {
   summary <- of("summary")
   decode <- of("decode")
   fold <- of("fold")
-  start <- of("transfer")
+  layout <- of("layout")
+  commit <- c43_intervals(tag, at, "commit")
   out <- c(validation = span(validation), validation_calls = nrow(validation), summary_inclusive = span(summary),
     summary_exclusive = span(summary) - c43_inside(validation, summary),
     decode_inclusive = span(decode), decode_exclusive = span(decode) - c43_inside(validation, decode),
-    transfer_inclusive = NA_real_, transfer_exclusive = NA_real_)
-  if (nrow(fold) == 1L && nrow(start) >= 1L && start$from[[1L]] >= fold$from && start$from[[1L]] <= fold$to) {
-    transfer <- data.frame(from = start$from[[1L]], to = fold$to)
-    # Validation nested in a summary call is removed with that call.
-    alone <- validation
-    if (nrow(alone) && nrow(summary)) {
-      nested <- vapply(seq_len(nrow(alone)), function(k) any(alone$from[[k]] >= summary$from & alone$to[[k]] <= summary$to), logical(1L))
-      alone <- alone[!nested, , drop = FALSE]
+    publication_inclusive = NA_real_, publication_exclusive = NA_real_, after_commit = NA_real_)
+  if (nrow(fold) == 1L) {
+    start <- layout$from[layout$from >= fold$from & layout$from <= fold$to]
+    end <- commit$to[commit$to >= fold$from & commit$to <= fold$to]
+    if (length(start) && length(end) && max(end) >= start[[1L]]) {
+      publication <- data.frame(from = start[[1L]], to = max(end))
+      # Validation nested in a summary call is removed with that call.
+      alone <- validation
+      if (nrow(alone) && nrow(summary)) {
+        nested <- vapply(seq_len(nrow(alone)), function(k) any(alone$from[[k]] >= summary$from & alone$to[[k]] <= summary$to), logical(1L))
+        alone <- alone[!nested, , drop = FALSE]
+      }
+      out[["publication_inclusive"]] <- span(publication)
+      out[["publication_exclusive"]] <- span(publication) - c43_inside(summary, publication) - c43_inside(alone, publication)
+      out[["after_commit"]] <- fold$to - publication$to
     }
-    out[["transfer_inclusive"]] <- span(transfer)
-    out[["transfer_exclusive"]] <- span(transfer) - c43_inside(summary, transfer) - c43_inside(alone, transfer)
   }
   if (any(out[!is.na(out)] < 0)) stop("a phase clock is negative: the marks are not nested as the roles say")
   out
@@ -80,32 +94,41 @@ if (identical(args, "--probe")) {
     x <- list(...)
     list(tag = vapply(x, `[[`, "", 1L), at = vapply(x, function(m) m[[2L]], 0))
   }
-  roles <- c(validation = "v", summary = "s", transfer = "t", fold = "f", decode = "d")
+  roles <- c(validation = "v", summary = "s", layout = "l", fold = "f", decode = "d")
   ok <- TRUE
   say <- function(name, got, want) {
     same <- isTRUE(all.equal(unname(got), want))
-    cat(sprintf("%-58s %-10s %s\n", name, paste(format(unname(got)), collapse = " "), if (same) "as required" else "WRONG"))
+    cat(sprintf("%-62s %-12s %s\n", name, paste(format(unname(got)), collapse = " "), if (same) "as required" else "WRONG"))
     ok <<- ok && same
   }
-  base <- marks(list("f:in", 0), list("t:in", 10), list("t:out", 10.1), list("s:in", 14), list("v:in", 14.5), list("v:out", 17.5),
-    list("s:out", 18), list("f:out", 20))
+  # The layout at 8 to 10, the summary at 14 to 18 around its validation, the
+  # commit returning at 19 and a second of work after it.
+  base <- marks(list("f:in", 0), list("l:in", 8), list("l:out", 10), list("s:in", 14), list("v:in", 14.5), list("v:out", 17.5),
+    list("s:out", 18), list("commit:in", 18.5), list("commit:out", 19), list("f:out", 20))
   k <- do.call(c43_phase_clocks, c(base, list(roles = roles)))
   say("summary encloses validation: validation 3", k[["validation"]], 3)
   say("  summary inclusive 4, exclusive 1", k[c("summary_inclusive", "summary_exclusive")], c(4, 1))
-  say("  transfer inclusive 10, exclusive 6", k[c("transfer_inclusive", "transfer_exclusive")], c(10, 6))
-  later <- marks(list("f:in", 0), list("t:in", 10), list("t:out", 10.1), list("s:in", 14), list("s:out", 14.5), list("v:in", 15),
-    list("v:out", 18), list("f:out", 20), list("d:in", 30), list("v:in", 30.5), list("v:out", 30.6), list("d:out", 33))
+  say("  publication from the layout to the commit: 11, exclusive 7", k[c("publication_inclusive", "publication_exclusive")], c(11, 7))
+  say("  after the commit 1", k[["after_commit"]], 1)
+  later <- marks(list("f:in", 0), list("l:in", 8), list("l:out", 10), list("s:in", 14), list("s:out", 14.5), list("v:in", 15),
+    list("v:out", 18), list("commit:in", 18.5), list("commit:out", 19), list("f:out", 20), list("d:in", 30), list("v:in", 30.5),
+    list("v:out", 30.6), list("d:out", 33))
   k <- do.call(c43_phase_clocks, c(later, list(roles = roles)))
   say("validation after the summary: validation 3.1 in 2 calls", k[c("validation", "validation_calls")], c(3.1, 2))
   say("  summary inclusive 0.5, exclusive 0.5", k[c("summary_inclusive", "summary_exclusive")], c(0.5, 0.5))
-  say("  transfer inclusive 10, exclusive 6.5", k[c("transfer_inclusive", "transfer_exclusive")], c(10, 6.5))
+  say("  publication 11, exclusive 7.5", k[c("publication_inclusive", "publication_exclusive")], c(11, 7.5))
   say("  decode inclusive 3, exclusive 2.9", k[c("decode_inclusive", "decode_exclusive")], c(3, 2.9))
-  none <- do.call(c43_phase_clocks, c(marks(list("f:in", 0), list("f:out", 1)), list(roles = roles)))
-  say("a fold with no transfer mark: no transfer clock", is.na(none[["transfer_inclusive"]]), TRUE)
+  early <- marks(list("commit:in", 1), list("commit:out", 2), list("f:in", 3), list("l:in", 8), list("l:out", 10),
+    list("commit:in", 18), list("commit:out", 19), list("f:out", 20), list("commit:in", 21), list("commit:out", 22))
+  say("commits outside the fold are not its commit: publication 11", do.call(c43_phase_clocks, c(early, list(roles = roles)))[["publication_inclusive"]], 11)
+  none <- do.call(c43_phase_clocks, c(marks(list("f:in", 0), list("commit:in", 0.5), list("commit:out", 0.6), list("f:out", 1)), list(roles = roles)))
+  say("a fold without a layout mark: no publication clock", is.na(none[["publication_inclusive"]]), TRUE)
+  rolled <- do.call(c43_phase_clocks, c(marks(list("f:in", 0), list("l:in", 0.2), list("l:out", 0.3), list("f:out", 1)), list(roles = roles)))
+  say("a fold without a commit: no publication clock", is.na(rolled[["publication_inclusive"]]), TRUE)
   broken <- inherits(try(do.call(c43_phase_clocks, c(marks(list("v:in", 1), list("f:in", 2)), list(roles = roles))), silent = TRUE), "try-error")
   say("an entry without its exit is refused", broken, TRUE)
-  absent <- do.call(c43_phase_clocks, c(base, list(roles = c(validation = "v", summary = NA, transfer = "t", fold = "f", decode = NA))))
-  say("a role the build lacks: transfer less validation alone, 7", absent[["transfer_exclusive"]], 7)
+  absent <- do.call(c43_phase_clocks, c(base, list(roles = c(validation = "v", summary = NA, layout = "l", fold = "f", decode = NA))))
+  say("a role the build lacks: publication less validation alone, 8", absent[["publication_exclusive"]], 8)
   if (!ok) quit(status = 1L)
   cat("MARKS_PROBES_PASS\n")
   quit(status = 0L)
@@ -150,7 +173,7 @@ lines <- lines[nzchar(lines) & !startsWith(lines, "#")]
 steps <- sub("^[a-z]+=", "", lines)
 role_of <- ifelse(grepl("=", lines, fixed = TRUE), sub("=.*$", "", lines), NA_character_)
 absent <- steps[!vapply(steps, exists, logical(1L), envir = ns, inherits = FALSE)]
-roles <- c(validation = NA_character_, summary = NA_character_, transfer = NA_character_, fold = NA_character_, decode = NA_character_)
+roles <- c(validation = NA_character_, summary = NA_character_, layout = NA_character_, fold = NA_character_, decode = NA_character_)
 known <- !is.na(role_of) & !steps %in% absent
 stopifnot(all(role_of[known] %in% names(roles)), !anyDuplicated(role_of[known]))
 roles[role_of[known]] <- steps[known]
@@ -158,6 +181,9 @@ for (f in setdiff(steps, absent)) {
   invisible(suppressMessages(trace(f, tracer = bquote(.GlobalEnv$MARK(.(paste0(f, ":in")))),
     exit = bquote(.GlobalEnv$MARK(.(paste0(f, ":out")))), where = ns, print = FALSE)))
 }
+# The transaction's commit, on the generic every commit goes through.
+invisible(suppressMessages(trace("dbCommit", tracer = quote(.GlobalEnv$MARK("commit:in")), exit = quote(.GlobalEnv$MARK("commit:out")),
+  where = asNamespace("DBI"), print = FALSE)))
 if (exists("ledgr_diagnostic_db_get_query", envir = ns, inherits = FALSE)) {
   invisible(suppressMessages(trace("ledgr_diagnostic_db_get_query",
     tracer = quote(.GlobalEnv$MARK("query:in", substr(gsub("\\s+", " ", statement), 1L, 60L))),
@@ -207,5 +233,6 @@ clocks <- c43_phase_clocks(tag[k], at[k], roles)
 cat(sprintf("MARKS   clocks, seconds: validation %.2f in %d call(s); summary %.2f, exclusive of validation %.2f; %s\n",
   clocks[["validation"]], as.integer(clocks[["validation_calls"]]), clocks[["summary_inclusive"]], clocks[["summary_exclusive"]],
   if (read) sprintf("decode %.2f, exclusive of validation %.2f", clocks[["decode_inclusive"]], clocks[["decode_exclusive"]]) else
-    sprintf("terminal build and write %.2f, exclusive of summary and validation %.2f", clocks[["transfer_inclusive"]],
-      clocks[["transfer_exclusive"]])))
+    if (is.na(clocks[["publication_inclusive"]])) "no publication clock: the fold has no layout mark or no commit" else
+      sprintf("terminal build and write, layout to commit, %.2f, exclusive of summary and validation %.2f; after the commit %.2f",
+        clocks[["publication_inclusive"]], clocks[["publication_exclusive"]], clocks[["after_commit"]])))
