@@ -1,6 +1,8 @@
 # contracts.md#contract-persistence-current-format
 # Independent reference: frozen catalogue rows (DuckDB 2.0.1), plus the two
-# schema-127 sweep range columns (LDG-3320), unchanged in schema 128.
+# schema-127 sweep range columns (LDG-3320), unchanged in schema 128, and the
+# diagnostic tables of codec rule 2 in schema 129 (Cut 43, LDG-3342; the
+# accepted DDL is the cut's decision (2), PROVENANCE.md beside the fixtures).
 
 test_that("both schema constructors produce the frozen current catalogue and typed storage", {
   memory <- disposable_connection()
@@ -10,7 +12,7 @@ test_that("both schema constructors produce the frozen current catalogue and typ
   golden <- utils::read.csv(testthat::test_path("fixtures", "persistence-current-format", "schema-current-golden-rows.csv"),
     colClasses = c("integer", rep("character", 3), "integer", "character", "character"),
     na.strings = character(), check.names = FALSE)
-  expect_identical(unique(golden$schema_version), 128L)
+  expect_identical(unique(golden$schema_version), 129L)
   counts <- utils::read.csv(testthat::test_path("fixtures", "persistence-current-format", "schema-current-golden.csv"),
     colClasses = c("integer", "character", "character", "integer", "character"), na.strings = character())
   for (con in list(memory, file)) {
@@ -18,7 +20,7 @@ test_that("both schema constructors produce the frozen current catalogue and typ
     expect_identical(rows, golden[c("dimension", "object", "position", "attribute", "value")])
     expect_identical(as.integer(table(factor(rows$dimension, levels = counts$dimension))), counts$rows)
     expect_true(ledgr:::ledgr_validate_schema(con))
-    expect_identical(ledgr:::ledgr_experiment_store_version(con), 128L)
+    expect_identical(ledgr:::ledgr_experiment_store_version(con), 129L)
     expect_false("execution_mode" %in% DBI::dbListFields(con, "runs"))
     expect_false("execution_mode" %in% DBI::dbListFields(con, "run_telemetry"))
     expect_false("hydration_start_utc" %in% DBI::dbListFields(con, "walk_forward_folds"))
@@ -150,8 +152,8 @@ test_that("noncurrent markers refuse with their cause and never repair a populat
   cases <- list(list(NULL, "missing_marker", NA_integer_), list("broken", "invalid_marker", NA_integer_),
     list("120", "older", 120L), list("121", "older", 121L), list("122", "older", 122L),
     list("123", "older", 123L), list("124", "older", 124L), list("125", "older", 125L),
-    list("126", "older", 126L), list("127", "older", 127L), list("999", "newer", 999L),
-    list("128", "missing_marker", 128L))
+    list("126", "older", 126L), list("127", "older", 127L), list("128", "older", 128L),
+    list("999", "newer", 999L), list("129", "missing_marker", 129L))
   for (case in cases) {
     local({
       con <- disposable_connection()
@@ -181,7 +183,7 @@ test_that("invalid and mismatched fingerprints fail closed and identify changed 
     "SELECT value FROM ledgr_schema_metadata WHERE key = 'format_fingerprint'")$value
   for (fingerprint in c("not-json", sub('"ledgr_cost_schema_version":1',
     '"ledgr_cost_schema_version":999', original, fixed = TRUE),
-    sub('"ledgr_diagnostic_codec_rule_version":1,', "", original, fixed = TRUE))) {
+    sub('"ledgr_diagnostic_codec_rule_version":2,', "", original, fixed = TRUE))) {
     DBI::dbExecute(con, "UPDATE ledgr_schema_metadata SET value = ? WHERE key = 'format_fingerprint'",
       params = list(fingerprint))
     err <- expect_error(ledgr:::ledgr_store_assert_current(con, "refused.duckdb"),

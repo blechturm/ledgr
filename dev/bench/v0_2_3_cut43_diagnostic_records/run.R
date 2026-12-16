@@ -3,12 +3,14 @@
 # on the pinned base build; check.R reruns it on a build and diffs.
 #
 #   Rscript run.R --lib=<library holding ledgr> --out=<empty dir>
-#     [--families=a,b] [--reopen] [--replace] [--base-form] [--stored]
+#     [--families=a,b] [--reopen] [--replace] [--base-form] [--rule2] [--stored]
 #
 # --reopen reads each run from the handle the store gives when the run is
 # closed and opened again. --replace first removes this script's earlier
 # output from --out. --base-form adds the field map's counts (fieldmap.R),
-# which exist only on a store of the base form and are not frozen.
+# which exist only on a store of the base form and are not frozen. --rule2
+# adds the counts and anchor checks of the new stored form (storedform.R),
+# which exist only on a store of codec rule 2 and are not frozen either.
 # Every read goes through an exported reader, except the two that have none:
 # the sizing summary (ledgr:::ledgr_run_sizing_summary) and the stored summary
 # row (table run_diagnostic_summary, whose columns Cut 43 keeps).
@@ -20,12 +22,14 @@ here <- normalizePath(dirname(sub("^--file=", "", grep("^--file=", commandArgs(F
 source(file.path(here, "lib.R"))
 source(file.path(here, "boundary.R"))
 source(file.path(here, "fieldmap.R"))
+source(file.path(here, "storedform.R"))
 root <- normalizePath(file.path(here, "..", "..", ".."), winslash = "/")
 suppressPackageStartupMessages(library(ledgr, lib.loc = c43_arg("lib")))
 out <- c43_arg("out")
 reopen <- "--reopen" %in% args
 base_form <- "--base-form" %in% args
 stored_form <- "--stored" %in% args
+rule2 <- "--rule2" %in% args
 if (is.null(out)) stop("--out is required")
 # --replace removes this script's earlier output from --out, nothing else.
 if ("--replace" %in% args) unlink(c(list.files(out, pattern = "[.]tsv$", full.names = TRUE),
@@ -126,6 +130,7 @@ reads <- function(bt) {
   witness <- tryCatch(c43_boundaries(bt, rec$ledger, rec$fills, rec$diagnostics),
     error = function(e) list(boundaries = refusal(e), boundary_checks = refusal(e)))
   if (base_form) witness$fieldmap_checks <- tryCatch(c43_fieldmap(bt, env$store_rows), error = refusal)
+  if (rule2) witness$stored_form <- tryCatch(c43_stored_form(bt, env$store_rows, witness$boundaries), error = refusal)
   # --stored: the run's stored rows as they are, for comparing two builds of
   # one stored form (compare.R). Not frozen: Cut 43 changes the form.
   if (stored_form) for (table in c("run_diagnostics", "run_diagnostic_implicit", "run_diagnostic_coverage", "run_completion",

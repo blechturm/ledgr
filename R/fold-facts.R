@@ -49,8 +49,10 @@ ledgr_facts_run_state <- function(execution, handler, ids, marked, max_events, c
   facts_state$pulses <- execution$pulses_posix
   facts_state$ids <- facts_state$axis <- ids
   facts_state$ok <- ledgr_targets_axis_ok(ids)   # the target check's universe predicate on that axis (strategy-contracts.R)
-  facts_state$mv <- list(pulse = integer(cap), pos = integer(cap), net = numeric(cap))   # P1 position changes
+  # P1 position boundaries: one row per position-affecting captured event
+  facts_state$mv <- list(pulse = integer(cap), pos = integer(cap), net = numeric(cap), evseq = integer(cap))
   facts_state$nmv <- 0L
+  facts_state$nbm <- 0L        # captured blocks already read into `mv`
   if (marked) {
     facts_state$cx <- integer(4L * max(1L, length(ids)))
     facts_state$ncx <- 0L
@@ -192,12 +194,38 @@ ledgr_facts_rpos <- function(facts_state, k, p) if (is.null(facts_state$cxi)) k 
 
 # --- the position history ------------------------------------------------------
 
-# Records the run positions a P1 settlement changed, with their exact
-# installed book nets and pulse (the stage is P1: fills are in the fill
-# records), typed, written by index, doubled when full and detached while
-# written.
+# Records a P1 settlement's position boundaries: one row per
+# position-affecting ledger event the settlement posted into the capture (a
+# disposition, or any row with a position delta), with its run position, the
+# book net the settlement installed there, its event sequence and the pulse.
+# The rows are keyed by the events, not by a changed net, so a boundary whose
+# events leave the net unchanged is recorded too, and the last row of an
+# instrument on a pulse carries that boundary's final net and last event.
+# Typed, written by index, doubled when full and detached while written.
+#
+# A settlement that changes a net without such an event is refused, in
+# production: the stored position anchors are keyed by the ledger, and a hold
+# decoded after an unrecorded change would show a net the book never had.
 ledgr_facts_moved <- function(facts_state, i, before, after) {
-  k <- which(before != after)
+  first <- facts_state$nbm + 1L
+  last <- facts_state$nb
+  facts_state$nbm <- last
+  k <- integer()
+  evseq <- integer()
+  if (last >= first) {
+    rows <- if (last == first) facts_state$blocks[[first]] else do.call(rbind, facts_state$blocks[first:last])
+    hit <- which(nzchar(as.character(rows$instrument_id)) &
+      (rows$position_delta != 0 | as.character(rows$event_type) == "DISPOSITION"))
+    k <- match(as.character(rows$instrument_id[hit]), facts_state$ids)
+    evseq <- as.integer(rows$event_seq[hit])
+  }
+  changed <- which(before != after)
+  if (anyNA(k) || length(changed) > 0L && !all(changed %in% k)) {
+    rlang::abort(
+      "A settlement changed a position without a position-affecting ledger event on the run axis.",
+      class = "ledgr_internal_error"
+    )
+  }
   if (length(k) == 0L) return(invisible(NULL))
   mv <- facts_state$mv
   facts_state$mv <- NULL
@@ -209,42 +237,9 @@ ledgr_facts_moved <- function(facts_state, i, before, after) {
   mv$pulse[r] <- i
   mv$pos[r] <- k
   mv$net[r] <- after[k]
+  mv$evseq[r] <- evseq
   facts_state$mv <- mv
   facts_state$nmv <- facts_state$nmv + length(k)
-}
-
-# The position changes of pulses a..b in time order: P1 changes of pulse p
-# at slot 2 (p - a) + 2, before p's fills at 2 (p - a) + 3 (slot 1 is the
-# carry entering a); record order within a slot. `fl` holds the typed fill
-# records, `fr` their rows in a..b, and `t` the P1 change rows of a..b,
-# selected from the terminal layout's per-pulse offsets (holistic A H10).
-ledgr_facts_moves <- function(facts_state, fl, fr, t, a) {
-  slot <- c(2L * (facts_state$mv$pulse[t] - a) + 2L, 2L * (fl$pulse[fr] - a) + 3L)
-  o <- order(slot, method = "radix")
-  list(k = c(facts_state$mv$pos[t], fl$pos[fr])[o], slot = slot[o], v = c(facts_state$mv$net[t], fl$net_after[fr])[o])
-}
-
-# Positions of run positions `rk` entering the decisions of pulses `hp` (a <=
-# hp <= b), for the holds of one expansion range: the
-# book net after the latest change `ev` (ledgr_facts_moves) on rk at a P1 of
-# a pulse up to hp or a fill of an earlier pulse, else its position entering
-# a (`carry`); never a sum of deltas.
-ledgr_facts_positions_at <- function(ev, rk, hp, a, b, carry) {
-  out <- carry[rk]
-  if (length(ev$k) == 0L || length(rk) == 0L) return(out)
-  n <- length(carry)
-  stride <- 2L * (b - a) + 3L
-  key <- (ev$k - 1L) * stride + ev$slot
-  val <- numeric(n * stride)
-  has <- logical(n * stride)
-  val[key] <- ev$v
-  has[key] <- TRUE
-  idx <- seq_len(n * stride)
-  last <- cummax(ifelse(has, idx, (idx - 1L) %/% stride * stride))
-  src <- last[(rk - 1L) * stride + 2L * (hp - a) + 2L]
-  found <- src %% stride != 0L
-  out[found] <- val[src[found]]
-  out
 }
 
 # The strategy state aligned to a changed context, from the axis it is on; the target check's axis predicate follows the context.

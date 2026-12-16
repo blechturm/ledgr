@@ -1,5 +1,7 @@
-# One logical diagnostic read boundary. Physical residual rows and certified
-# implicit clean pairs are unioned here; no consumer may infer omitted rows.
+# One logical diagnostic read boundary under codec rule 2. Stored rows
+# (physical residuals and certified clean-fill pairs) are unioned with the
+# clean holds generated from pulse headers, the resolved decision axis and
+# position anchors; no consumer may infer omitted rows.
 ledgr_diagnostic_add_in <- function(where, params, column, values) {
   if (is.null(values)) return(list(where = where, params = params))
   values <- as.character(values)
@@ -10,6 +12,8 @@ ledgr_diagnostic_add_in <- function(where, params, column, values) {
   )
 }
 
+# The stored logical rows: every physical row, and each clean-fill pair as
+# its decision row and its execution row.
 ledgr_diagnostic_logical_sql <- function() {
   paste(
     "SELECT * FROM run_diagnostics",
@@ -30,7 +34,7 @@ ledgr_diagnostic_logical_sql <- function() {
     "NULL::INTEGER AS mark_age, ts_utc AS decision_ts_utc, execution_ts_utc,",
     "event_seq, \"target\" AS target_before_risk, \"target\" AS target_after_risk,",
     "position_before, position_after, NULL::VARCHAR AS feature_identity_json,",
-    "'{}' AS detail_json FROM run_diagnostic_implicit WHERE execution_seq IS NOT NULL"
+    "'{}' AS detail_json FROM run_diagnostic_implicit"
   )
 }
 
@@ -129,157 +133,385 @@ ledgr_diagnostic_persisted_state <- function(con, coverage, summaries) {
   )
 }
 
-# Validate the compact decision order wholly inside DuckDB. The only R-side
-# inputs are one run's already-authoritative configuration axis and universe
-# rule; the query returns at most one offending run/issue row. In particular,
-# no implicit diagnostic row or per-row timestamp/string key crosses the DBI
-# boundary.
-ledgr_diagnostic_decision_order_bad <- function(con, run_ids) {
-  if (length(run_ids) == 0L) {
-    return(data.frame(run_id = character(), issue = character()))
-  }
-  marks <- paste(rep("?", length(run_ids)), collapse = ", ")
-  metadata <- ledgr_diagnostic_db_get_query(
+# --- the resolved decision axis ----------------------------------------------
+
+# One run's authoritative axis inputs, read once per validation or decode:
+# its snapshot, its configured instrument axis and universe rule, and its
+# configured opening positions. NULL when the run has no row.
+ledgr_diagnostic_run_axis <- function(con, run_id) {
+  row <- ledgr_diagnostic_db_get_query(
     con,
-    paste0(
-      "SELECT run_id, snapshot_id, config_json FROM runs WHERE run_id IN (",
-      marks, ")"
-    ),
-    params = as.list(run_ids)
+    "SELECT run_id, snapshot_id, config_json FROM runs WHERE run_id = ?",
+    params = list(run_id)
   )
-  metadata <- metadata[match(run_ids, metadata$run_id), , drop = FALSE]
-  if (nrow(metadata) != length(run_ids) || anyNA(metadata$run_id)) {
-    missing <- run_ids[is.na(match(run_ids, metadata$run_id))]
-    affected <- if (length(missing) > 0L) missing[[1L]] else run_ids[[1L]]
-    return(data.frame(
-      run_id = affected,
-      issue = "decision_order",
-      stringsAsFactors = FALSE
+  if (nrow(row) != 1L) return(NULL)
+  config <- ledgr_json_read_config(row$config_json[[1L]])
+  axis <- as.character(config$universe$instrument_ids)
+  rule <- config$availability$universe_rule %||% NULL
+  opening <- ledgr_config_opening_positions(config)
+  list(
+    run_id = as.character(row$run_id[[1L]]),
+    snapshot_id = as.character(row$snapshot_id[[1L]]),
+    universe_id = if (is.null(rule)) NA_character_ else as.character(rule$universe_id),
+    axis = data.frame(instrument_id = axis, axis_pos = seq_along(axis), stringsAsFactors = FALSE),
+    opening = data.frame(instrument_id = as.character(names(opening)), net = as.numeric(opening),
+                         stringsAsFactors = FALSE)
+  )
+}
+
+# Registers a data frame under a fresh name for one statement batch; the
+# returned function removes it.
+ledgr_diagnostic_register <- function(con, prefix, rows) {
+  name <- basename(tempfile(pattern = prefix))
+  duckdb::duckdb_register(con, name, rows)
+  list(
+    relation = as.character(DBI::dbQuoteIdentifier(con, name)),
+    release = function() try(duckdb::duckdb_unregister(con, name), silent = TRUE)
+  )
+}
+
+# The decision axis of every header pulse of one run, as common table
+# expressions shared by the validation and the decoder. It is the provider's
+# axis: the members at the pulse in instrument order (the configured order on
+# a fixed universe), then the held nonmembers in instrument order, held
+# meaning a nonzero decision-time net: the latest anchor of the opening, of a
+# P1 through the pulse or of a P4 before it.
+#
+# Membership is resolved as the provider resolves it. A set becomes eligible
+# at the later of its effective and knowledge times, in the order (effective,
+# knowledge, set); an instrument is a set member while the latest eligible set
+# naming it is not older than the latest eligible complete set. An interval
+# fact applicable at a time (the latest by effective, knowledge and fact)
+# overrides the sets for its instrument. Both are reduced to membership spans
+# per instrument; the distinct span ends are the epochs at which any
+# membership changes, and `dict` holds one ordered member list per epoch a
+# header pulse falls in. No relation here has one row per decision cell.
+#
+#   mspans instrument_id, lo, hi: the spans of time an instrument is a member
+#   hx     one row per header: ts_utc, base_seq, cells, holds, ep (its epoch),
+#          member_n and slot (its decision-time anchor slot)
+#   dict   ep, instrument_id, axis_pos, ordinal: the members of each used epoch
+#   extras ts_utc, base_seq, instrument_id, axis_pos, ordinal: held nonmembers
+#   aslot  the run's anchors with their time slot `lo`
+# `header_ts` limits the headers to one pulse (a point read).
+ledgr_diagnostic_axis_cte <- function(con, meta, axis_relation, header_ts = NULL) {
+  q <- function(x) as.character(DBI::dbQuoteString(con, x))
+  run <- q(meta$run_id)
+  snapshot <- q(meta$snapshot_id)
+  slot <- "3 * epoch(ts_utc) + CASE phase WHEN 0 THEN 0 WHEN 1 THEN 1 ELSE 2 END"
+  head <- paste0(
+    # `irank` is the instrument order as an integer, for the sorts below.
+    "ax AS MATERIALIZED (SELECT instrument_id, CAST(axis_pos AS BIGINT) AS axis_pos, ",
+    "ROW_NUMBER() OVER (ORDER BY instrument_id) AS irank FROM ", axis_relation, "), ",
+    "hdr AS MATERIALIZED (SELECT ts_utc, base_seq, cells, holds FROM run_diagnostic_pulses WHERE run_id = ", run,
+    if (is.null(header_ts)) "" else paste0(" AND ts_utc = ", q(format(as.POSIXct(header_ts, tz = "UTC"),
+      "%Y-%m-%d %H:%M:%S", tz = "UTC")), "::TIMESTAMP"),
+    "), ",
+    "aslot AS MATERIALIZED (SELECT instrument_id, net, ", slot, " AS lo ",
+    "FROM run_diagnostic_anchors WHERE run_id = ", run, "), ",
+    "arange AS (SELECT instrument_id, net, lo, ",
+    "LEAD(lo, 1, 'infinity'::DOUBLE) OVER (PARTITION BY instrument_id ORDER BY lo) AS hi FROM aslot), "
+  )
+  if (is.na(meta$universe_id)) {
+    # A fixed universe: every axis instrument on every pulse, in axis order.
+    return(paste0(
+      head,
+      "mspans AS MATERIALIZED (SELECT instrument_id, '-infinity'::TIMESTAMP AS lo, ",
+      "'infinity'::TIMESTAMP AS hi FROM ax), ",
+      "dict AS MATERIALIZED (SELECT TIMESTAMP '1970-01-01 00:00:00' AS ep, instrument_id, axis_pos, ",
+      "axis_pos AS ordinal FROM ax), ",
+      "hx AS MATERIALIZED (SELECT ts_utc, base_seq, cells, holds, TIMESTAMP '1970-01-01 00:00:00' AS ep, ",
+      "(SELECT COUNT(*) FROM ax) AS member_n, 3 * epoch(ts_utc) + 1 AS slot FROM hdr), ",
+      "extras AS MATERIALIZED (SELECT ts_utc, base_seq, instrument_id, axis_pos, ordinal ",
+      "FROM (SELECT h.ts_utc, h.base_seq, a.instrument_id, a.axis_pos, a.axis_pos AS ordinal ",
+      "FROM hdr h, ax a WHERE FALSE) none)"
     ))
   }
+  universe <- q(meta$universe_id)
+  inf <- "'infinity'::TIMESTAMP"
+  paste0(
+    head,
+    "sets AS (SELECT set_id, complete, effective_from, knowledge_time, ",
+    "ROW_NUMBER() OVER (ORDER BY effective_from, knowledge_time, set_id) AS rk ",
+    "FROM snapshot_membership_sets WHERE snapshot_id = ", snapshot, " AND universe_id = ", universe, "), ",
+    "elig AS (SELECT set_id, complete, rk, GREATEST(effective_from, knowledge_time) AS t0 ",
+    "FROM sets WHERE knowledge_time IS NOT NULL), ",
+    "mpoints AS (SELECT a.irank, e.t0, MAX(e.rk) AS rk FROM elig e JOIN snapshot_membership m ",
+    "ON m.snapshot_id = ", snapshot, " AND m.universe_id = ", universe, " AND m.set_id = e.set_id ",
+    "JOIN ax a ON a.instrument_id = m.instrument_id GROUP BY a.irank, e.t0), ",
+    "mstate AS (SELECT irank, t0, ",
+    "MAX(rk) OVER (PARTITION BY irank ORDER BY t0 ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS rk, ",
+    "LEAD(t0, 1, ", inf, ") OVER (PARTITION BY irank ORDER BY t0) AS nxt FROM mpoints), ",
+    "cstate AS (SELECT t0, MAX(rk) OVER (ORDER BY t0 ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS rk ",
+    "FROM (SELECT t0, MAX(rk) AS rk FROM elig WHERE complete GROUP BY t0) c), ",
+    # The time the latest complete set first outranks a member's set: the
+    # complete rank only rises, so it is the first time of the next rank above.
+    "cfirst AS (SELECT rk, MIN(t0) AS t0 FROM cstate GROUP BY rk), ",
+    # One cut time per set rank, so the member states join it by equality.
+    "cut AS (SELECT s.rk, c.t0 FROM sets s ASOF LEFT JOIN cfirst c ON c.rk > s.rk), ",
+    "sraw AS (SELECT irank, lo, hi FROM (SELECT m.irank, m.t0 AS lo, ",
+    "LEAST(m.nxt, COALESCE(c.t0, ", inf, ")) AS hi FROM mstate m LEFT JOIN cut c ON c.rk = m.rk) s ",
+    "WHERE lo < hi), ",
+    # Consecutive sets that keep an instrument make one span, not one per
+    # set: an instrument's intervals are disjoint and rise, so a span opens
+    # where an interval does not start at the end of the one before, and
+    # closes where the next does not start at its end.
+    "sedge AS (SELECT irank, lo, hi, lo IS DISTINCT FROM LAG(hi) OVER w AS opens, ",
+    "hi IS DISTINCT FROM LEAD(lo) OVER w AS closes FROM sraw ",
+    "WINDOW w AS (PARTITION BY irank ORDER BY lo)), ",
+    "sspans AS (SELECT a.instrument_id, e.span_lo AS lo, e.hi FROM (SELECT irank, hi, closes, ",
+    "MAX(CASE WHEN opens THEN lo END) OVER (PARTITION BY irank ORDER BY lo ",
+    "ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS span_lo FROM sedge WHERE opens OR closes) e ",
+    "JOIN ax a ON a.irank = e.irank WHERE e.closes), ",
+    "iv AS (SELECT m.instrument_id, GREATEST(m.effective_from, m.knowledge_time) AS lo, ",
+    "COALESCE(m.effective_to, ", inf, ") AS hi, COALESCE(m.member, FALSE) AS member, ",
+    "m.effective_from, m.knowledge_time, m.fact_id FROM snapshot_membership m ",
+    "JOIN ax a ON a.instrument_id = m.instrument_id WHERE m.snapshot_id = ", snapshot,
+    " AND m.universe_id = ", universe, " AND m.set_id IS NULL AND m.effective_from IS NOT NULL ",
+    "AND m.knowledge_time IS NOT NULL), ",
+    "bounds AS (SELECT instrument_id, lo AS b FROM sspans UNION SELECT instrument_id, hi FROM sspans ",
+    "UNION SELECT instrument_id, lo FROM iv UNION SELECT instrument_id, hi FROM iv), ",
+    "segs AS (SELECT instrument_id, b AS lo, ",
+    "LEAD(b, 1, ", inf, ") OVER (PARTITION BY instrument_id ORDER BY b) AS hi FROM bounds), ",
+    "seg_iv AS (SELECT g.instrument_id, g.lo, f.member FROM segs g JOIN iv f ",
+    "ON f.instrument_id = g.instrument_id AND f.lo <= g.lo AND g.lo < f.hi ",
+    "QUALIFY ROW_NUMBER() OVER (PARTITION BY g.instrument_id, g.lo ORDER BY ",
+    "f.effective_from DESC NULLS LAST, f.knowledge_time DESC NULLS LAST, f.fact_id DESC NULLS LAST) = 1), ",
+    "mspans AS MATERIALIZED (SELECT g.instrument_id, g.lo, g.hi FROM segs g ",
+    "LEFT JOIN sspans s ON s.instrument_id = g.instrument_id AND s.lo <= g.lo AND g.lo < s.hi ",
+    "LEFT JOIN seg_iv v ON v.instrument_id = g.instrument_id AND v.lo = g.lo ",
+    "WHERE g.lo < ", inf, " AND COALESCE(v.member, s.instrument_id IS NOT NULL)), ",
+    "cps AS (SELECT lo AS t0 FROM mspans UNION SELECT hi FROM mspans WHERE hi < ", inf, "), ",
+    "hep AS MATERIALIZED (SELECT h.ts_utc, h.base_seq, h.cells, h.holds, c.t0 AS ep ",
+    "FROM hdr h ASOF LEFT JOIN cps c ON c.t0 <= h.ts_utc), ",
+    "dict AS MATERIALIZED (SELECT e.ep, s.instrument_id, a.axis_pos, ",
+    "ROW_NUMBER() OVER (PARTITION BY e.ep ORDER BY a.irank) AS ordinal ",
+    "FROM (SELECT DISTINCT ep FROM hep WHERE ep IS NOT NULL) e ",
+    "JOIN mspans s ON s.lo <= e.ep AND e.ep < s.hi JOIN ax a ON a.instrument_id = s.instrument_id), ",
+    "hx AS MATERIALIZED (SELECT h.ts_utc, h.base_seq, h.cells, h.holds, h.ep, ",
+    "COALESCE(m.member_n, 0) AS member_n, 3 * epoch(h.ts_utc) + 1 AS slot FROM hep h ",
+    "LEFT JOIN (SELECT ep, COUNT(*) AS member_n FROM dict GROUP BY ep) m ON m.ep = h.ep), ",
+    # A held interval inside one member span has no nonmember pulse; only the
+    # others are matched against the pulses.
+    "mslot AS (SELECT instrument_id, 3 * epoch(lo) + 1 AS lo, CASE WHEN hi = ", inf,
+    " THEN 'infinity'::DOUBLE ELSE 3 * epoch(hi) + 1 END AS hi FROM mspans), ",
+    "loose AS (SELECT r.instrument_id, r.lo, r.hi FROM arange r WHERE r.net <> 0 AND NOT EXISTS (",
+    "SELECT 1 FROM mslot s WHERE s.instrument_id = r.instrument_id AND s.lo <= r.lo AND r.hi <= s.hi)), ",
+    "extras AS MATERIALIZED (SELECT h.ts_utc, h.base_seq, r.instrument_id, a.axis_pos, ",
+    "h.member_n + ROW_NUMBER() OVER (PARTITION BY h.ts_utc ORDER BY a.irank) AS ordinal ",
+    "FROM loose r JOIN hx h ON h.slot >= r.lo AND h.slot < r.hi ",
+    "JOIN ax a ON a.instrument_id = r.instrument_id WHERE NOT EXISTS (SELECT 1 FROM mspans s ",
+    "WHERE s.instrument_id = r.instrument_id AND s.lo <= h.ts_utc AND h.ts_utc < s.hi))"
+  )
+}
 
-  axis_rows <- lapply(seq_len(nrow(metadata)), function(row) {
-    config <- ledgr_json_read_config(metadata$config_json[[row]])
-    axis <- as.character(config$universe$instrument_ids)
-    universe_rule <- config$availability$universe_rule %||% NULL
-    uses_membership <- !is.null(universe_rule)
-    n <- max(1L, length(axis))
-    data.frame(
-      run_id = rep(as.character(metadata$run_id[[row]]), n),
-      snapshot_id = rep(as.character(metadata$snapshot_id[[row]]), n),
-      universe_id = rep(
-        if (uses_membership) as.character(universe_rule$universe_id) else NA_character_,
-        n
-      ),
-      uses_membership = rep(uses_membership, n),
-      instrument_id = if (length(axis) > 0L) axis else NA_character_,
-      axis_pos = if (length(axis) > 0L) seq_along(axis) else NA_integer_,
-      axis_size = rep(length(axis), n),
-      stringsAsFactors = FALSE
-    )
-  })
-  axis_rows <- do.call(rbind, axis_rows)
-  relation_name <- basename(tempfile(pattern = "ledgr_diagnostic_axis_"))
-  duckdb::duckdb_register(con, relation_name, axis_rows)
-  on.exit(
-    try(duckdb::duckdb_unregister(con, relation_name), silent = TRUE),
-    add = TRUE
+# The stored instrument decisions of one run: physical rows and pair
+# decisions. `ord` is a pair's stored decision order; `fin` says whether a
+# pair's sealed close is finite (its decision price, which the association
+# check has compared with the bar) and is missing for a physical row.
+ledgr_diagnostic_stored_decisions_sql <- function(run) {
+  paste0(
+    "SELECT ts_utc, instrument_id, diagnostic_seq AS seq, NULL::BIGINT AS ord, NULL::BOOLEAN AS fin ",
+    "FROM run_diagnostics WHERE run_id = ", run, " AND stage = 'decision' AND instrument_id <> '' UNION ALL ",
+    "SELECT ts_utc, instrument_id, decision_seq, decision_order, COALESCE(isfinite(decision_price), FALSE) ",
+    "FROM run_diagnostic_implicit WHERE run_id = ", run
   )
-  relation <- as.character(DBI::dbQuoteIdentifier(con, relation_name))
+}
 
-  query <- paste0(
-    "WITH run_meta AS (SELECT DISTINCT run_id, snapshot_id, universe_id, ",
-    "uses_membership, CAST(axis_size AS BIGINT) AS axis_size FROM ", relation,
-    "), axis AS (SELECT run_id, instrument_id, CAST(axis_pos AS BIGINT) AS axis_pos, ",
-    "CAST(axis_size AS BIGINT) AS axis_size FROM ", relation,
-    " WHERE instrument_id IS NOT NULL), logical_decisions AS (",
-    "SELECT run_id, ts_utc, instrument_id, diagnostic_seq AS decision_seq, ",
-    "NULL::BIGINT AS decision_order, FALSE AS is_implicit FROM run_diagnostics ",
-    "WHERE run_id IN (", marks,
-    ") AND stage = 'decision' AND instrument_id <> '' UNION ALL ",
-    "SELECT run_id, ts_utc, instrument_id, decision_seq, decision_order, TRUE ",
-    "FROM run_diagnostic_implicit WHERE run_id IN (", marks,
-    ")), decision_rows AS (SELECT * FROM logical_decisions), header_ranked AS (",
-    "SELECT rm.run_id, rm.snapshot_id, rm.universe_id, h.set_id, h.complete, ",
-    "h.effective_from, h.knowledge_time, ROW_NUMBER() OVER (PARTITION BY rm.run_id ",
-    "ORDER BY h.effective_from, h.knowledge_time, h.set_id) AS header_rank ",
-    "FROM run_meta rm JOIN snapshot_membership_sets h ON ",
-    "h.snapshot_id = rm.snapshot_id AND h.universe_id = rm.universe_id ",
-    "WHERE rm.uses_membership), headers AS (SELECT *, ",
-    "GREATEST(effective_from, knowledge_time) AS available_from ",
-    "FROM header_ranked WHERE knowledge_time IS NOT NULL), ",
-    "member_event_points AS (SELECT h.run_id, m.instrument_id, h.available_from, ",
-    "MAX(h.header_rank) AS event_rank FROM headers h JOIN snapshot_membership m ",
-    "ON m.snapshot_id = h.snapshot_id AND m.universe_id = h.universe_id ",
-    "AND m.set_id = h.set_id GROUP BY h.run_id, m.instrument_id, h.available_from), ",
-    "member_states AS (SELECT run_id, instrument_id, available_from, ",
-    "MAX(event_rank) OVER (PARTITION BY run_id, instrument_id ORDER BY available_from ",
-    "ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS member_rank ",
-    "FROM member_event_points), complete_event_points AS (SELECT run_id, ",
-    "available_from, MAX(header_rank) AS event_rank FROM headers WHERE complete ",
-    "GROUP BY run_id, available_from), complete_states AS (SELECT run_id, ",
-    "available_from, MAX(event_rank) OVER (PARTITION BY run_id ORDER BY available_from ",
-    "ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS complete_rank ",
-    "FROM complete_event_points), decision_header AS (SELECT d.*, rm.snapshot_id, ",
-    "rm.universe_id, COALESCE(m.member_rank, 0) AS member_rank, ",
-    "COALESCE(c.complete_rank, 0) AS complete_rank FROM decision_rows d ",
-    "JOIN run_meta rm USING (run_id) ASOF LEFT JOIN member_states m ON ",
-    "m.run_id = d.run_id AND m.instrument_id = d.instrument_id ",
-    "AND m.available_from <= d.ts_utc ASOF LEFT JOIN complete_states c ON ",
-    "c.run_id = d.run_id AND c.available_from <= d.ts_utc ",
-    "WHERE rm.uses_membership), interval_ranked AS (SELECT d.*, ",
-    "m.fact_id AS interval_fact_id, m.member AS interval_member, ROW_NUMBER() OVER ",
-    "(PARTITION BY d.run_id, d.ts_utc, d.instrument_id ORDER BY ",
-    "m.effective_from DESC NULLS LAST, m.knowledge_time DESC NULLS LAST, ",
-    "m.fact_id DESC NULLS LAST) AS interval_rank FROM decision_header d ",
-    "LEFT JOIN snapshot_membership m ON m.snapshot_id = d.snapshot_id ",
-    "AND m.universe_id = d.universe_id AND m.set_id IS NULL ",
-    "AND m.instrument_id = d.instrument_id AND m.effective_from <= d.ts_utc ",
-    "AND m.knowledge_time <= d.ts_utc AND ",
-    "(m.effective_to IS NULL OR d.ts_utc < m.effective_to)), ",
-    "dynamic_classified AS (SELECT *, CASE WHEN interval_rank = 1 ",
-    "AND interval_fact_id IS NOT NULL THEN interval_member ELSE ",
-    "member_rank > 0 AND member_rank >= complete_rank END AS is_member ",
-    "FROM interval_ranked WHERE interval_rank = 1), dynamic_expected AS (",
-    "SELECT run_id, ts_utc, instrument_id, decision_seq, decision_order, is_implicit, ",
-    "ROW_NUMBER() OVER (PARTITION BY run_id, ts_utc ORDER BY ",
-    "CASE WHEN is_member THEN 0 ELSE 1 END, instrument_id) AS expected_context ",
-    "FROM dynamic_classified), fixed_expected AS (SELECT d.run_id, d.ts_utc, ",
-    "d.instrument_id, d.decision_seq, d.decision_order, d.is_implicit, ",
-    "a.axis_pos AS expected_context FROM decision_rows d JOIN run_meta rm ",
-    "USING (run_id) LEFT JOIN axis a USING (run_id, instrument_id) ",
-    "WHERE NOT rm.uses_membership), expected_rows AS (",
-    "SELECT * FROM dynamic_expected UNION ALL SELECT * FROM fixed_expected), ",
-    "decoded AS (SELECT i.*, e.expected_context, a.axis_pos, rm.axis_size, ",
-    "CASE WHEN i.decision_order BETWEEN 1 AND rm.axis_size * rm.axis_size ",
-    "THEN ((i.decision_order - 1) // rm.axis_size) + 1 END AS context_order, ",
-    "CASE WHEN i.decision_order BETWEEN 1 AND rm.axis_size * rm.axis_size ",
-    "THEN ((i.decision_order - 1) % rm.axis_size) + 1 END AS decoded_axis, ",
-    "EXISTS (SELECT 1 FROM snapshot_sessions s WHERE ",
-    "s.snapshot_id = rm.snapshot_id AND s.status = 'open' ",
-    "AND s.session_close = i.ts_utc) OR EXISTS (SELECT 1 FROM snapshot_bars b ",
-    "WHERE b.snapshot_id = rm.snapshot_id AND b.ts_utc = i.ts_utc) AS session_ok ",
-    "FROM decision_rows i JOIN run_meta rm USING (run_id) LEFT JOIN expected_rows e ",
-    "USING (run_id, ts_utc, instrument_id, decision_seq, decision_order, is_implicit) ",
-    "LEFT JOIN axis a USING (run_id, instrument_id) WHERE i.is_implicit), ",
-    "neighbors AS (SELECT *, COUNT(*) OVER ",
-    "(PARTITION BY run_id, ts_utc, context_order) AS order_n, ",
-    "LAG(decision_seq) OVER (PARTITION BY run_id, ts_utc ORDER BY context_order) ",
-    "AS prior_seq FROM decoded), issues AS (SELECT *, CASE WHEN ",
-    "axis_pos IS NULL OR expected_context IS NULL OR context_order IS NULL OR ",
-    "decoded_axis IS NULL OR decoded_axis <> axis_pos OR ",
-    "context_order <> expected_context OR order_n <> 1 OR NOT session_ok ",
-    "THEN 'decision_order' WHEN prior_seq IS NOT NULL AND ",
-    "decision_seq <= prior_seq THEN 'sequence' END AS issue FROM neighbors) ",
-    "SELECT run_id, issue FROM issues WHERE issue IS NOT NULL ",
-    "ORDER BY run_id, issue LIMIT 1"
+# --- validation ---------------------------------------------------------------
+
+ledgr_diagnostic_abort_corrupt <- function(what, run_id) {
+  rlang::abort(
+    sprintf("Diagnostic codec %s is corrupt for run `%s`.", what, run_id),
+    class = "ledgr_diagnostic_corrupt"
   )
-  bad <- ledgr_diagnostic_db_get_query(
-    con,
-    query,
-    params = c(as.list(run_ids), as.list(run_ids))
-  )
-  bad[seq_len(min(1L, nrow(bad))), c("run_id", "issue"), drop = FALSE]
+}
+
+# The persisted evidence of one run under codec rule 2 (the diagnostic-records
+# amendment, Section 2.2). Grouped DuckDB work only: no hold row is built, no
+# user code runs, no lot is replayed and no anchor is recomputed.
+#   1. the header intervals and the single sequences of every other stored
+#      row partition [1, logical_count]; header pulses rise with their bases;
+#   2. stored pairs keep their association, price and execution-order checks,
+#      and a stored fill row names its own ledger fill;
+#   3. anchor keys equal the position-affecting ledger boundaries in both
+#      directions with each boundary's last event; an opening anchor equals
+#      the configured opening position; later anchors agree with the ledger
+#      deltas within the rounding rule of the cut's derivation;
+#   4. on the axis resolved with those anchors each header's extent is its
+#      members and held nonmembers, each stored decision sits at its base
+#      plus its ordinal (a pair also at its stored decision order), stored
+#      decisions and omitted holds make the extent, and the omitted cells
+#      have exactly as many finite sealed closes as the header certifies
+#      holds.
+ledgr_diagnostic_validate_run <- function(con, run_id, logical_count) {
+  run <- as.character(DBI::dbQuoteString(con, run_id))
+  get <- function(sql) ledgr_diagnostic_db_get_query(con, sql)
+  intervals <- get(paste0(
+    "WITH iv AS (SELECT base_seq + 1 AS lo, base_seq + cells AS hi FROM run_diagnostic_pulses WHERE run_id = ", run,
+    " UNION ALL SELECT diagnostic_seq, diagnostic_seq FROM run_diagnostics WHERE run_id = ", run,
+    " AND NOT (stage = 'decision' AND instrument_id <> '') UNION ALL ",
+    "SELECT execution_seq, execution_seq FROM run_diagnostic_implicit WHERE run_id = ", run, "), ",
+    "n AS (SELECT lo, hi, LAG(hi, 1, 0) OVER (ORDER BY lo, hi) AS prev FROM iv), ",
+    "h AS (SELECT ts_utc, LAG(ts_utc) OVER (ORDER BY base_seq) AS prior FROM run_diagnostic_pulses WHERE run_id = ", run, ") ",
+    "SELECT (SELECT COUNT(*) FROM n WHERE lo <> prev + 1 OR hi < lo) AS bad, ",
+    "(SELECT COALESCE(MAX(hi), 0) FROM n) AS total, ",
+    "(SELECT COUNT(*) FROM h WHERE prior IS NOT NULL AND ts_utc <= prior) AS disorder"
+  ))
+  if (intervals$bad[[1L]] != 0 || intervals$total[[1L]] != logical_count) {
+    ledgr_diagnostic_abort_corrupt("coverage", run_id)
+  }
+  if (intervals$disorder[[1L]] != 0) ledgr_diagnostic_abort_corrupt("header evidence", run_id)
+
+  association <- get(paste0(
+    "SELECT (SELECT COUNT(*) FROM run_diagnostic_implicit i ",
+    "JOIN runs r ON r.run_id = i.run_id ",
+    "LEFT JOIN snapshot_bars b ON b.snapshot_id = r.snapshot_id ",
+    "AND b.instrument_id = i.instrument_id AND b.ts_utc = i.ts_utc ",
+    "LEFT JOIN ledger_events e ON e.run_id = i.run_id AND e.event_seq = i.event_seq ",
+    "WHERE i.run_id = ", run, " AND (",
+    "i.decision_mark_source <> 'current_close' OR i.decision_mark_age <> 0 OR ",
+    "b.ts_utc IS NULL OR b.close IS DISTINCT FROM i.decision_price OR ",
+    "e.event_seq IS NULL OR e.event_type <> 'FILL' OR ",
+    "e.instrument_id IS DISTINCT FROM i.instrument_id OR ",
+    "e.ts_utc IS DISTINCT FROM i.execution_ts_utc OR ",
+    "e.qty IS DISTINCT FROM i.fill_quantity OR ",
+    "e.price IS DISTINCT FROM i.fill_price OR ",
+    "i.position_after IS DISTINCT FROM (i.position_before + e.position_delta) OR ",
+    "i.target IS DISTINCT FROM i.position_after OR ",
+    "i.decision_seq >= i.execution_seq)) AS pairs, ",
+    # A stored fill row places its ledger fill on a pulse, which the anchor
+    # keys below rest on.
+    "(SELECT COUNT(*) FROM run_diagnostics d ",
+    "LEFT JOIN ledger_events e ON e.run_id = d.run_id AND e.event_seq = d.event_seq ",
+    "WHERE d.run_id = ", run, " AND d.stage = 'execution' AND d.outcome = 'filled' AND (",
+    "e.event_seq IS NULL OR e.event_type <> 'FILL' OR ",
+    "e.instrument_id IS DISTINCT FROM d.instrument_id OR ",
+    "e.ts_utc IS DISTINCT FROM d.execution_ts_utc)) AS fills"
+  ))
+  if (association$pairs[[1L]] != 0 || association$fills[[1L]] != 0) {
+    ledgr_diagnostic_abort_corrupt("association evidence", run_id)
+  }
+
+  order_bad <- get(paste0(
+    "SELECT COUNT(*) AS bad FROM (",
+    "SELECT seq, ord, LAG(seq) OVER (PARTITION BY ts_utc ORDER BY ord) AS prior_seq, ",
+    "COUNT(*) OVER (PARTITION BY ts_utc, ord) AS ord_n FROM (",
+    "SELECT ts_utc, execution_seq AS seq, event_seq AS ord ",
+    "FROM run_diagnostic_implicit WHERE run_id = ", run,
+    ") evidence) x WHERE ord IS NULL OR ord <= 0 OR ord_n <> 1 OR ",
+    "(prior_seq IS NOT NULL AND seq <= prior_seq)"
+  ))
+  if (order_bad$bad[[1L]] != 0) ledgr_diagnostic_abort_corrupt("sequence evidence", run_id)
+
+  meta <- ledgr_diagnostic_run_axis(con, run_id)
+  if (is.null(meta)) ledgr_diagnostic_abort_corrupt("decision-order evidence", run_id)
+  axis <- ledgr_diagnostic_register(con, "ledgr_diagnostic_axis_", meta$axis)
+  on.exit(axis$release(), add = TRUE)
+  opening <- ledgr_diagnostic_register(con, "ledgr_diagnostic_opening_", meta$opening)
+  on.exit(opening$release(), add = TRUE)
+  snapshot <- as.character(DBI::dbQuoteString(con, meta$snapshot_id))
+  axis_size <- nrow(meta$axis)
+  # The anchors first: the axis below reads them for its held nonmembers, so
+  # a damaged anchor is named as such and not by the axis it would distort.
+  slot <- "3 * epoch(ts_utc) + CASE phase WHEN 0 THEN 0 WHEN 1 THEN 1 ELSE 2 END"
+  anchors <- get(paste0(
+    "WITH exec AS (SELECT event_seq, ts_utc FROM run_diagnostic_implicit WHERE run_id = ", run,
+    " UNION ALL SELECT event_seq, ts_utc FROM run_diagnostics WHERE run_id = ", run,
+    " AND stage = 'execution' AND outcome = 'filled'), ",
+    # The position-affecting ledger events on their recording boundary: a
+    # fill on the pulse that decided it, an opening posting and a
+    # disposition on their own time.
+    "changes AS (SELECT e.instrument_id, e.event_seq, e.position_delta AS delta, ",
+    "CASE WHEN e.event_type = 'FILL' THEN 4 WHEN e.source = 'opening_position' THEN 0 ELSE 1 END AS phase, ",
+    "CASE WHEN e.event_type = 'FILL' THEN x.ts_utc ELSE e.ts_utc END AS ts_utc ",
+    "FROM ledger_events e LEFT JOIN exec x ON e.event_type = 'FILL' AND x.event_seq = e.event_seq ",
+    "WHERE e.run_id = ", run, " AND e.instrument_id <> '' AND ",
+    "(e.position_delta <> 0 OR e.event_type = 'DISPOSITION')), ",
+    "keys AS (SELECT instrument_id, ts_utc, phase, MAX(event_seq) AS last_seq FROM changes ",
+    "GROUP BY instrument_id, ts_utc, phase), ",
+    "anc AS (SELECT instrument_id, ts_utc, phase, net, event_seq FROM run_diagnostic_anchors WHERE run_id = ", run, "), ",
+    "keybad AS (SELECT COUNT(*) AS bad FROM anc a FULL JOIN keys k ",
+    "ON k.instrument_id = a.instrument_id AND k.ts_utc = a.ts_utc AND k.phase = a.phase ",
+    "WHERE a.event_seq IS NULL OR k.last_seq IS NULL OR a.event_seq <> k.last_seq OR NOT isfinite(a.net)), ",
+    "openbad AS (SELECT COUNT(*) AS bad FROM anc a LEFT JOIN ", opening$relation, " o ",
+    "ON o.instrument_id = a.instrument_id WHERE a.phase = 0 AND a.net IS DISTINCT FROM o.net), ",
+    # The chain of the derivation: the boundaries after the opening, the
+    # opening postings counted with the first of them, from a start of zero.
+    "ev AS (SELECT instrument_id, delta, phase, ", slot, " AS slot FROM changes), ",
+    "ev2 AS (SELECT instrument_id, delta, CASE WHEN phase = 0 THEN ",
+    "MIN(CASE WHEN phase <> 0 THEN slot END) OVER (PARTITION BY instrument_id) ELSE slot END AS cb FROM ev), ",
+    "grp AS (SELECT instrument_id, cb, SUM(delta) AS d, SUM(ABS(delta)) AS t, COUNT(*) AS n ",
+    "FROM ev2 WHERE cb IS NOT NULL GROUP BY instrument_id, cb), ",
+    "w AS (SELECT a.net, g.d, LAG(a.net, 1, 0.0) OVER o AS prev, ",
+    "SUM(g.n) OVER (o ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS h, ",
+    "MAX(GREATEST(1.0, ABS(a.net), g.t)) OVER (o ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS s ",
+    "FROM grp g JOIN (SELECT instrument_id, net, ", slot, " AS slot FROM anc WHERE phase <> 0) a ",
+    "ON a.instrument_id = g.instrument_id AND a.slot = g.cb ",
+    "WINDOW o AS (PARTITION BY g.instrument_id ORDER BY g.cb)), ",
+    "b AS (SELECT ABS(net - (prev + d)) AS err, 8.0 * (h + 1) * 2.220446049250313e-16 AS k, s FROM w), ",
+    "chainbad AS (SELECT COUNT(*) AS bad FROM b WHERE NOT isfinite(err) OR k > 0.001953125 OR ",
+    "NOT isfinite(k / (1 - k) * s) OR err > k / (1 - k) * s) ",
+    "SELECT (SELECT bad FROM keybad) AS keys, (SELECT bad FROM openbad) AS opening, ",
+    "(SELECT bad FROM chainbad) AS chain"
+  ))
+  if (anchors$keys[[1L]] != 0 || anchors$opening[[1L]] != 0 || anchors$chain[[1L]] != 0) {
+    ledgr_diagnostic_abort_corrupt("anchor evidence", run_id)
+  }
+
+  axis_bad <- get(paste0(
+    "WITH ", ledgr_diagnostic_axis_cte(con, meta, axis$relation), ", ",
+    "stored AS MATERIALIZED (", ledgr_diagnostic_stored_decisions_sql(run), "), ",
+    "scount AS (SELECT ts_utc, COUNT(*) AS n, COUNT(DISTINCT instrument_id) AS uniq FROM stored GROUP BY ts_utc), ",
+    "xcount AS (SELECT ts_utc, COUNT(*) AS n FROM extras GROUP BY ts_utc), ",
+    "extent AS (SELECT COUNT(*) AS bad FROM hx h LEFT JOIN scount s ON s.ts_utc = h.ts_utc ",
+    "LEFT JOIN xcount x ON x.ts_utc = h.ts_utc WHERE h.cells <> h.member_n + COALESCE(x.n, 0) OR ",
+    "COALESCE(s.n, 0) + h.holds <> h.cells OR COALESCE(s.n, 0) <> COALESCE(s.uniq, 0)), ",
+    "orphan AS (SELECT COUNT(*) AS bad FROM scount s LEFT JOIN hdr h ON h.ts_utc = s.ts_utc WHERE h.ts_utc IS NULL), ",
+    "placed AS (SELECT s.seq, s.ord, h.base_seq, COALESCE(d.ordinal, x.ordinal) AS ordinal, ",
+    "COALESCE(d.axis_pos, x.axis_pos) AS axis_pos FROM stored s JOIN hx h ON h.ts_utc = s.ts_utc ",
+    "LEFT JOIN dict d ON d.ep = h.ep AND d.instrument_id = s.instrument_id ",
+    "LEFT JOIN extras x ON x.ts_utc = s.ts_utc AND x.instrument_id = s.instrument_id), ",
+    # A decision off the resolved axis, or a pair whose stored decision order
+    # is not its axis place, is an order fault; a decision on the axis at
+    # another sequence than its base plus its ordinal is a sequence fault.
+    "ordering AS (SELECT COUNT(*) FILTER (WHERE ordinal IS NULL OR ",
+    "(ord IS NOT NULL AND ord <> (ordinal - 1) * ", axis_size, " + axis_pos)) AS bad, ",
+    "COUNT(*) FILTER (WHERE seq <> base_seq + ordinal) AS shifted FROM placed), ",
+    # Finite sealed closes of the omitted cells of each header: those of its
+    # members and held nonmembers less those of its stored decisions, which
+    # the checks before this one place on that axis once each. The members'
+    # closes are counted from the bars against the membership spans, so no
+    # relation has a row per decision cell.
+    "mclose AS (SELECT b.ts_utc, COUNT(*) AS n FROM snapshot_bars b JOIN mspans s ",
+    "ON s.instrument_id = b.instrument_id AND s.lo <= b.ts_utc AND b.ts_utc < s.hi ",
+    "WHERE b.snapshot_id = ", snapshot, " AND isfinite(b.close) GROUP BY b.ts_utc), ",
+    # The bars of the held nonmembers and of the physical decisions are few:
+    # the bars are filtered by those keys, never joined or grouped whole.
+    "need AS (SELECT ts_utc, instrument_id FROM extras UNION ",
+    "SELECT ts_utc, instrument_id FROM stored WHERE fin IS NULL), ",
+    "fbar AS MATERIALIZED (SELECT b.ts_utc, b.instrument_id FROM snapshot_bars b ",
+    "WHERE b.snapshot_id = ", snapshot, " AND isfinite(b.close) AND ",
+    "(b.instrument_id, b.ts_utc) IN (SELECT instrument_id, ts_utc FROM need)), ",
+    "xclose AS (SELECT x.ts_utc, COUNT(*) AS n FROM extras x JOIN fbar f ",
+    "ON f.ts_utc = x.ts_utc AND f.instrument_id = x.instrument_id GROUP BY x.ts_utc), ",
+    "sclose AS (SELECT ts_utc, COUNT(*) AS n FROM (SELECT ts_utc FROM stored WHERE fin UNION ALL ",
+    "SELECT s.ts_utc FROM stored s JOIN fbar f ON f.ts_utc = s.ts_utc AND f.instrument_id = s.instrument_id ",
+    "WHERE s.fin IS NULL) c GROUP BY ts_utc), ",
+    "closes AS (SELECT COUNT(*) AS bad FROM hx h LEFT JOIN mclose m ON m.ts_utc = h.ts_utc ",
+    "LEFT JOIN xclose x ON x.ts_utc = h.ts_utc LEFT JOIN sclose s ON s.ts_utc = h.ts_utc ",
+    "WHERE h.holds > 0 AND h.holds <> COALESCE(m.n, 0) + COALESCE(x.n, 0) - COALESCE(s.n, 0)) ",
+    "SELECT (SELECT bad FROM extent) AS extent, (SELECT bad FROM orphan) AS orphan, ",
+    "(SELECT bad FROM ordering) AS ordering, (SELECT shifted FROM ordering) AS shifted, ",
+    "(SELECT bad FROM closes) AS closes"
+  ))
+  if (axis_bad$ordering[[1L]] != 0) ledgr_diagnostic_abort_corrupt("decision-order evidence", run_id)
+  if (axis_bad$shifted[[1L]] != 0) ledgr_diagnostic_abort_corrupt("sequence evidence", run_id)
+  if (axis_bad$orphan[[1L]] != 0 || axis_bad$extent[[1L]] != 0) {
+    ledgr_diagnostic_abort_corrupt("header evidence", run_id)
+  }
+  if (axis_bad$closes[[1L]] != 0) ledgr_diagnostic_abort_corrupt("hold evidence", run_id)
+  invisible(TRUE)
 }
 
 ledgr_diagnostic_require_coverage <- function(con, run_ids) {
@@ -339,115 +571,18 @@ ledgr_diagnostic_require_coverage <- function(con, run_ids) {
       class = "ledgr_diagnostic_corrupt"
     )
   }
-  counts <- ledgr_diagnostic_db_get_query(
-    con,
-    paste0(
-      "SELECT run_id, COUNT(*) AS n, COUNT(DISTINCT diagnostic_seq) AS distinct_n, ",
-      "MIN(diagnostic_seq) AS first_seq, MAX(diagnostic_seq) AS last_seq FROM (",
-      ledgr_diagnostic_logical_sql(), ") logical WHERE run_id IN (", marks,
-      ") GROUP BY run_id"
-    ),
-    params = as.list(run_ids)
-  )
-  covered <- intersect(run_ids, as.character(coverage$run_id))
-  expected <- as.integer(coverage$logical_count[match(covered, coverage$run_id)])
-  row <- match(covered, as.character(counts$run_id))
-  present <- !is.na(row)
-  observed <- rep.int(NA_integer_, length(covered))
-  distinct <- first <- last <- observed
-  observed[present] <- as.integer(counts$n[row[present]])
-  distinct[present] <- as.integer(counts$distinct_n[row[present]])
-  first[present] <- as.integer(counts$first_seq[row[present]])
-  last[present] <- as.integer(counts$last_seq[row[present]])
-  ok <- (expected == 0L & !present) |
-    (expected > 0L & present & observed == expected & distinct == expected &
-       first == 1L & last == expected)
-  if (any(!ok)) {
-    rlang::abort(
-      sprintf(
-        "Diagnostic codec coverage is corrupt for run `%s`.",
-        covered[which(!ok)[[1L]]]
-      ),
-      class = "ledgr_diagnostic_corrupt"
-    )
-  }
-  association_params <- as.list(run_ids)
-  association <- ledgr_diagnostic_db_get_query(
-    con,
-    paste0(
-      "SELECT DISTINCT i.run_id FROM run_diagnostic_implicit i ",
-      "JOIN runs r ON r.run_id = i.run_id ",
-      "LEFT JOIN snapshot_bars b ON b.snapshot_id = r.snapshot_id ",
-      "AND b.instrument_id = i.instrument_id AND b.ts_utc = i.ts_utc ",
-      "LEFT JOIN ledger_events e ON e.run_id = i.run_id AND e.event_seq = i.event_seq ",
-      "WHERE i.run_id IN (", marks, ") AND (",
-      "i.decision_mark_source <> 'current_close' OR i.decision_mark_age <> 0 OR ",
-      "b.ts_utc IS NULL OR b.close IS DISTINCT FROM i.decision_price OR ",
-      "(i.execution_seq IS NOT NULL AND (",
-      "e.event_seq IS NULL OR e.event_type <> 'FILL' OR ",
-      "e.instrument_id IS DISTINCT FROM i.instrument_id OR ",
-      "e.ts_utc IS DISTINCT FROM i.execution_ts_utc OR ",
-      "e.qty IS DISTINCT FROM i.fill_quantity OR ",
-      "e.price IS DISTINCT FROM i.fill_price OR ",
-      "i.position_after IS DISTINCT FROM (i.position_before + e.position_delta) OR ",
-      "i.target IS DISTINCT FROM i.position_after OR ",
-      "i.decision_seq >= i.execution_seq)) OR ",
-      "(i.execution_seq IS NULL AND (i.target IS DISTINCT FROM i.position_before OR ",
-      "i.position_after IS DISTINCT FROM i.position_before))) ",
-      "ORDER BY i.run_id LIMIT 1"
-    ),
-    params = association_params
-  )
-  if (nrow(association) != 0L) {
-    rlang::abort(
-      sprintf(
-        "Diagnostic codec association evidence is corrupt for run `%s`.",
-        as.character(association$run_id[[1L]])
-      ),
-      class = "ledgr_diagnostic_corrupt"
-    )
-  }
-  order_bad <- ledgr_diagnostic_db_get_query(
-    con,
-    paste0(
-      "SELECT run_id, COUNT(*) AS bad FROM (",
-      "SELECT run_id, seq, ord, LAG(seq) OVER (PARTITION BY run_id, ts_utc ORDER BY ord) AS prior_seq, ",
-      "COUNT(*) OVER (PARTITION BY run_id, ts_utc, ord) AS ord_n FROM (",
-      "SELECT run_id, ts_utc, execution_seq AS seq, event_seq AS ord ",
-      "FROM run_diagnostic_implicit WHERE run_id IN (", marks, ") AND execution_seq IS NOT NULL",
-      ") evidence) x WHERE ord IS NULL OR ord <= 0 OR ord_n <> 1 OR ",
-      "(prior_seq IS NOT NULL AND seq <= prior_seq) ",
-      "GROUP BY run_id ORDER BY run_id LIMIT 1"
-    ),
-    params = as.list(run_ids)
-  )
-  if (nrow(order_bad) != 0L) {
-    rlang::abort(
-      sprintf(
-        "Diagnostic codec sequence evidence is corrupt for run `%s`.",
-        as.character(order_bad$run_id[[1L]])
-      ),
-      class = "ledgr_diagnostic_corrupt"
-    )
-  }
-  order_bad <- ledgr_diagnostic_decision_order_bad(con, run_ids)
-  if (nrow(order_bad) > 0L) {
-    label <- if (identical(order_bad$issue[[1L]], "sequence")) {
-      "sequence"
-    } else {
-      "decision-order"
-    }
-    rlang::abort(
-      sprintf(
-        "Diagnostic codec %s evidence is corrupt for run `%s`.",
-        label,
-        as.character(order_bad$run_id[[1L]])
-      ),
-      class = "ledgr_diagnostic_corrupt"
+  # One run at a time: each run has its own snapshot, axis and universe, the
+  # runs of one call are the caller's handful, and the axis joins are ranges
+  # over one run's pulses and anchors.
+  covered <- unique(as.character(run_ids))
+  for (run_id in covered) {
+    ledgr_diagnostic_validate_run(
+      con, run_id,
+      as.integer(coverage$logical_count[[match(run_id, as.character(coverage$run_id))]])
     )
   }
   if (!is.null(cache)) {
-    # Validation registers and removes a temporary axis relation. Capture the
+    # Validation registers and removes temporary relations. Capture the
     # store token after that work so the proof describes the persisted state
     # that later public reads will observe.
     summaries <- ledgr_diagnostic_summary_read(con, run_ids)
@@ -462,6 +597,68 @@ ledgr_diagnostic_require_coverage <- function(con, run_ids) {
   invisible(TRUE)
 }
 
+# --- the decoder ---------------------------------------------------------------
+
+# The clean holds of one run as logical rows, generated from the headers, the
+# resolved axis and the anchors: every cell of a header's extent that is not
+# a stored decision. Its position is the latest anchor of the opening, of a
+# P1 through the pulse or of a P4 before it, and positive zero where the
+# anchors (validated complete against the ledger) show none; its price is the
+# sealed close. `instrument_id` and `header_ts` limit the cells generated,
+# after the axis is resolved, so a filter never moves an ordinal.
+#
+# The member cells are read from the bars: the validation has shown that every
+# omitted cell has a sealed bar, so a member's bar at a header pulse is its
+# cell, its ordinal is the dictionary's, and its close comes with it. The
+# position comes from the held intervals laid on the pulses (`hnet`), which
+# has one row per held cell; no relation is joined once per cell to the
+# anchors or to the whole bar table.
+ledgr_diagnostic_holds_cte <- function(con, meta, axis_relation, instrument_id = NULL, header_ts = NULL) {
+  q <- function(x) as.character(DBI::dbQuoteString(con, x))
+  run <- q(meta$run_id)
+  snapshot <- q(meta$snapshot_id)
+  wanted <- function(alias = "") {
+    if (is.null(instrument_id)) "" else paste0(" AND ", alias, "instrument_id = ", q(instrument_id))
+  }
+  paste0(
+    ledgr_diagnostic_axis_cte(con, meta, axis_relation, header_ts = header_ts), ", ",
+    "stored AS MATERIALIZED (SELECT ts_utc, instrument_id FROM run_diagnostics ",
+    "WHERE run_id = ", run, " AND stage = 'decision' AND instrument_id <> ''", wanted(),
+    " UNION ALL SELECT ts_utc, instrument_id FROM run_diagnostic_implicit WHERE run_id = ", run, wanted(), "), ",
+    # A held interval is an anchor of a net other than positive zero, up to
+    # the instrument's next anchor. Its pulses are a run of pulse numbers:
+    # from the pulse after the last one before it to the last one before its
+    # end.
+    "hpos AS MATERIALIZED (SELECT ts_utc, slot, ROW_NUMBER() OVER (ORDER BY slot) AS pidx FROM hx), ",
+    "hrun AS (SELECT r.instrument_id, r.net, COALESCE(a.pidx, 0) + 1 AS i0, COALESCE(b.pidx, 0) AS i1 ",
+    "FROM (SELECT instrument_id, net, lo, hi FROM arange WHERE (net <> 0 OR signbit(net))", wanted(), ") r ",
+    "ASOF LEFT JOIN hpos a ON a.slot < r.lo ASOF LEFT JOIN hpos b ON b.slot < r.hi), ",
+    "hnet AS MATERIALIZED (SELECT p.ts_utc, e.instrument_id, e.net FROM (SELECT instrument_id, net, ",
+    "UNNEST(range(i0, i1 + 1)) AS pidx FROM hrun WHERE i1 >= i0) e JOIN hpos p ON p.pidx = e.pidx), ",
+    "xbar AS (SELECT b.ts_utc, b.instrument_id, b.close FROM snapshot_bars b WHERE b.snapshot_id = ", snapshot,
+    " AND (b.instrument_id, b.ts_utc) IN (SELECT instrument_id, ts_utc FROM extras WHERE TRUE", wanted(), ")), ",
+    "cells AS (SELECT h.ts_utc, h.base_seq, d.instrument_id, d.ordinal, b.close FROM snapshot_bars b ",
+    "JOIN (SELECT * FROM mspans WHERE TRUE", wanted(), ") s ",
+    "ON s.instrument_id = b.instrument_id AND s.lo <= b.ts_utc AND b.ts_utc < s.hi ",
+    "JOIN hx h ON h.ts_utc = b.ts_utc ",
+    "JOIN (SELECT * FROM dict WHERE TRUE", wanted(), ") d ON d.ep = h.ep AND d.instrument_id = b.instrument_id ",
+    "WHERE b.snapshot_id = ", snapshot, wanted("b."), " AND h.holds > 0 UNION ALL ",
+    "SELECT x.ts_utc, x.base_seq, x.instrument_id, x.ordinal, b.close FROM extras x ",
+    "JOIN xbar b ON b.ts_utc = x.ts_utc AND b.instrument_id = x.instrument_id), ",
+    "gaps AS (SELECT c.* FROM cells c WHERE NOT EXISTS (SELECT 1 FROM stored s ",
+    "WHERE s.ts_utc = c.ts_utc AND s.instrument_id = c.instrument_id)), ",
+    "held AS (SELECT g.ts_utc, g.base_seq, g.instrument_id, g.ordinal, g.close, COALESCE((SELECT n.net ",
+    "FROM hnet n WHERE n.ts_utc = g.ts_utc AND n.instrument_id = g.instrument_id), 0.0) AS net FROM gaps g), ",
+    "holds AS (SELECT ", run, " AS run_id, CAST(h.base_seq + h.ordinal AS INTEGER) AS diagnostic_seq, h.ts_utc, ",
+    "h.instrument_id, 'decision' AS stage, 'recorded' AS outcome, 'decision_recorded' AS reason_code, ",
+    "'decision_recorded' AS reasons, h.net AS \"target\", h.net AS quantity, h.close AS price, ",
+    "'current_close' AS mark_source, 0::INTEGER AS mark_age, h.ts_utc AS decision_ts_utc, ",
+    "NULL::TIMESTAMP AS execution_ts_utc, NULL::INTEGER AS event_seq, h.net AS target_before_risk, ",
+    "h.net AS target_after_risk, h.net AS position_before, h.net AS position_after, ",
+    "NULL::VARCHAR AS feature_identity_json, '{}' AS detail_json FROM held h)"
+  )
+}
+
 ledgr_diagnostic_decode <- function(con, run_ids, stage = NULL, outcome = NULL,
                                     reason_code = NULL, mark_source = NULL,
                                     instrument_id = NULL, explain_ts_utc = NULL,
@@ -471,56 +668,95 @@ ledgr_diagnostic_decode <- function(con, run_ids, stage = NULL, outcome = NULL,
     con,
     run_ids
   )
-  where <- character()
-  params <- list()
-  add <- function(column, values) {
-    result <- ledgr_diagnostic_add_in(where, params, column, values)
-    where <<- result$where
-    params <<- result$params
+  if (!is.null(instrument_id) && (length(instrument_id) != 1L || is.na(instrument_id))) {
+    rlang::abort("`instrument_id` must be one non-missing value.", class = "ledgr_internal_error")
   }
-  add("run_id", run_ids)
-  add("stage", stage)
-  add("outcome", outcome)
-  add("reason_code", reason_code)
-  add("mark_source", mark_source)
-  if (!is.null(instrument_id)) {
-    if (length(instrument_id) != 1L || is.na(instrument_id)) {
-      rlang::abort("`instrument_id` must be one non-missing value.", class = "ledgr_internal_error")
+  if (!is.null(explain_ts_utc) && (length(explain_ts_utc) != 1L || is.na(explain_ts_utc))) {
+    rlang::abort("`explain_ts_utc` must be one non-missing time.", class = "ledgr_internal_error")
+  }
+  # A clean hold is a recorded decision at the current close; a filter that
+  # excludes those constants asks for no hold, and none is generated.
+  has <- function(values, constant) is.null(values) || constant %in% as.character(values)
+  holds <- has(stage, "decision") && has(outcome, "recorded") &&
+    has(reason_code, "decision_recorded") && has(mark_source, "current_close")
+  read <- function(ids, with_holds) {
+    where <- character()
+    params <- list()
+    add <- function(column, values) {
+      result <- ledgr_diagnostic_add_in(where, params, column, values)
+      where <<- result$where
+      params <<- result$params
     }
-    if (isTRUE(include_strategy_intent)) {
-      where <- c(where, paste(
-        "((instrument_id = ? AND stage IN ('decision', 'execution'))",
-        "OR (instrument_id = '' AND stage = 'decision'",
-        "AND reason_code = 'strategy_intent'))"
-      ))
+    add("run_id", ids)
+    add("stage", stage)
+    add("outcome", outcome)
+    add("reason_code", reason_code)
+    add("mark_source", mark_source)
+    if (!is.null(instrument_id)) {
+      if (isTRUE(include_strategy_intent)) {
+        where <- c(where, paste(
+          "((instrument_id = ? AND stage IN ('decision', 'execution'))",
+          "OR (instrument_id = '' AND stage = 'decision'",
+          "AND reason_code = 'strategy_intent'))"
+        ))
+      } else {
+        where <- c(where, "instrument_id = ?", "stage IN ('decision', 'execution')")
+      }
+      params <- c(params, list(as.character(instrument_id)))
+    }
+    if (!is.null(explain_ts_utc)) {
+      where <- c(where, "((stage = 'decision' AND ts_utc = ?) OR (stage = 'execution' AND decision_ts_utc = ?))")
+      time <- as.POSIXct(explain_ts_utc, tz = "UTC")
+      params <- c(params, list(time, time))
+    }
+    prefix <- ""
+    union <- ""
+    if (with_holds) {
+      meta <- ledgr_diagnostic_run_axis(con, ids)
+      if (is.null(meta)) ledgr_diagnostic_abort_corrupt("decision-order evidence", ids)
+      axis <- ledgr_diagnostic_register(con, "ledgr_diagnostic_axis_", meta$axis)
+      on.exit(axis$release(), add = TRUE)
+      prefix <- paste0("WITH ", ledgr_diagnostic_holds_cte(
+        con, meta, axis$relation,
+        instrument_id = if (is.null(instrument_id)) NULL else as.character(instrument_id),
+        header_ts = explain_ts_utc
+      ), " ")
+      union <- " UNION ALL SELECT * FROM holds"
+    }
+    order <- if (length(ids) > 1L) "run_id, diagnostic_seq" else "diagnostic_seq"
+    ledgr_diagnostic_db_get_query(
+      con,
+      paste0(
+        prefix, "SELECT * FROM (", ledgr_diagnostic_logical_sql(), union, ") logical ",
+        if (length(where) > 0L) paste("WHERE", paste(where, collapse = " AND ")) else "",
+        " ORDER BY ", order
+      ),
+      params = params
+    )
+  }
+  rows <- if (!holds || length(run_ids) == 0L) {
+    read(run_ids, FALSE)
+  } else if (length(run_ids) == 1L) {
+    # A cell has one decision. Where the one cell asked for has a stored
+    # decision, that row is the answer and no axis is resolved for a hold.
+    stored <- if (is.null(instrument_id) || is.null(explain_ts_utc)) NULL else read(run_ids, FALSE)
+    if (!is.null(stored) && any(stored$stage == "decision" & stored$instrument_id == as.character(instrument_id))) {
+      stored
     } else {
-      where <- c(where, "instrument_id = ?", "stage IN ('decision', 'execution')")
+      read(run_ids, TRUE)
     }
-    params <- c(params, list(as.character(instrument_id)))
+  } else {
+    # Holds are generated on one run's axis; several runs are read in run
+    # order, as the stored rows are ordered.
+    do.call(rbind, lapply(sort(run_ids, method = "radix"), read, with_holds = TRUE))
   }
-  if (!is.null(explain_ts_utc)) {
-    if (length(explain_ts_utc) != 1L || is.na(explain_ts_utc)) {
-      rlang::abort("`explain_ts_utc` must be one non-missing time.", class = "ledgr_internal_error")
-    }
-    where <- c(where, "((stage = 'decision' AND ts_utc = ?) OR (stage = 'execution' AND decision_ts_utc = ?))")
-    time <- as.POSIXct(explain_ts_utc, tz = "UTC")
-    params <- c(params, list(time, time))
-  }
-  order <- if (length(run_ids) > 1L) "run_id, diagnostic_seq" else "diagnostic_seq"
-  rows <- ledgr_diagnostic_db_get_query(
-    con,
-    paste(
-      "SELECT * FROM (", ledgr_diagnostic_logical_sql(), ") logical",
-      if (length(where) > 0L) paste("WHERE", paste(where, collapse = " AND ")) else "",
-      paste("ORDER BY", order)
-    ),
-    params = params
-  )
   absent_sizing_reason <- rows$stage == "sizing" & !nzchar(rows$reasons)
   rows$reasons[absent_sizing_reason] <- NA_character_
   tibble::as_tibble(rows)
 }
 
+# The next sequence after everything the run has stored: physical rows, pair
+# rows and the tails of the header intervals, whose holds are not stored.
 ledgr_diagnostic_next_seq <- function(con, run_id) {
   row <- ledgr_diagnostic_db_get_query(
     con,
@@ -528,10 +764,11 @@ ledgr_diagnostic_next_seq <- function(con, run_id) {
       "SELECT GREATEST(",
       "COALESCE((SELECT MAX(diagnostic_seq) FROM run_diagnostics WHERE run_id = ?), 0), ",
       "COALESCE((SELECT MAX(decision_seq) FROM run_diagnostic_implicit WHERE run_id = ?), 0), ",
-      "COALESCE((SELECT MAX(execution_seq) FROM run_diagnostic_implicit WHERE run_id = ?), 0)",
+      "COALESCE((SELECT MAX(execution_seq) FROM run_diagnostic_implicit WHERE run_id = ?), 0), ",
+      "COALESCE((SELECT MAX(base_seq + cells) FROM run_diagnostic_pulses WHERE run_id = ?), 0)",
       ") + 1 AS next_seq"
     ),
-    params = list(run_id, run_id, run_id)
+    params = list(run_id, run_id, run_id, run_id)
   )
   as.integer(row$next_seq[[1L]])
 }

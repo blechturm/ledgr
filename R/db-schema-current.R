@@ -331,16 +331,32 @@ ledgr_current_schema_definition <- function() {
       ),
       run_diagnostic_implicit = sql(
         "CREATE TABLE run_diagnostic_implicit(",
-        "run_id VARCHAR, decision_seq INTEGER, execution_seq INTEGER,",
+        "run_id VARCHAR, decision_seq INTEGER, execution_seq INTEGER NOT NULL,",
         "decision_order BIGINT NOT NULL,",
         "ts_utc TIMESTAMP NOT NULL, instrument_id VARCHAR NOT NULL,",
         "\"target\" DOUBLE NOT NULL, position_before DOUBLE NOT NULL,",
         "decision_price DOUBLE, decision_mark_source VARCHAR NOT NULL,",
-        "decision_mark_age INTEGER, fill_quantity DOUBLE,",
-        "fill_price DOUBLE, execution_ts_utc TIMESTAMP,",
-        "event_seq INTEGER, position_after DOUBLE NOT NULL,",
+        "decision_mark_age INTEGER, fill_quantity DOUBLE NOT NULL,",
+        "fill_price DOUBLE NOT NULL, execution_ts_utc TIMESTAMP NOT NULL,",
+        "event_seq INTEGER NOT NULL, position_after DOUBLE NOT NULL,",
         "PRIMARY KEY(run_id, decision_seq),",
         "UNIQUE(run_id, execution_seq))"
+      ),
+      run_diagnostic_pulses = sql(
+        "CREATE TABLE run_diagnostic_pulses(",
+        "run_id VARCHAR, ts_utc TIMESTAMP, base_seq INTEGER NOT NULL,",
+        "cells INTEGER NOT NULL, holds INTEGER NOT NULL,",
+        "CHECK((base_seq >= 0)), CHECK((cells >= 1)),",
+        "CHECK(((holds >= 0) AND (holds <= cells))),",
+        "PRIMARY KEY(run_id, ts_utc))"
+      ),
+      run_diagnostic_anchors = sql(
+        "CREATE TABLE run_diagnostic_anchors(",
+        "run_id VARCHAR, instrument_id VARCHAR, ts_utc TIMESTAMP,",
+        "phase INTEGER, net DOUBLE NOT NULL, event_seq INTEGER NOT NULL,",
+        "CHECK((phase IN (0, 1, 4))),",
+        "PRIMARY KEY(run_id, instrument_id, ts_utc, phase),",
+        "UNIQUE(run_id, event_seq))"
       ),
       run_diagnostic_coverage = sql(
         "CREATE TABLE run_diagnostic_coverage(",
@@ -398,10 +414,6 @@ ledgr_current_schema_definition <- function() {
       idx_snapshot_bars_ts = paste(
         "CREATE INDEX idx_snapshot_bars_ts ON snapshot_bars",
         "(snapshot_id, ts_utc)"
-      ),
-      idx_run_diagnostic_implicit_instrument = paste(
-        "CREATE INDEX idx_run_diagnostic_implicit_instrument",
-        "ON run_diagnostic_implicit(run_id, instrument_id, decision_seq)"
       )
     )
   )

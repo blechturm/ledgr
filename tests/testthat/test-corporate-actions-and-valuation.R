@@ -175,6 +175,9 @@ test_that("terminal fields after a hundred cash events retain non-midnight mark-
   con <- DBI::dbConnect(duckdb::duckdb(), dbdir = bt$db_path)
   on.exit(DBI::dbDisconnect(con, shutdown = TRUE), add = TRUE)
   DBI::dbExecute(con, "UPDATE ledger_events SET event_seq = 102 WHERE event_type = 'DISPOSITION'")
+  # The disposition's position anchor names its ledger event (codec rule 2),
+  # so the renumbered event takes its anchor along.
+  expect_equal(DBI::dbExecute(con, "UPDATE run_diagnostic_anchors SET event_seq = 102 WHERE phase = 1"), 1)
   padding <- ledgr:::ledgr_accounting_rows(event_id = paste0("padding-", 2:101), run_id = bt$run_id,
     ts_utc = as.POSIXct("2020-01-01 16:00:00", tz = "UTC"), event_type = "CASHFLOW", instrument_id = "A",
     fee = 0, cash_delta = 0, position_delta = 0, source = "corporate_action_cash",

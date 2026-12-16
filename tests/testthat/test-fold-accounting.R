@@ -13,21 +13,38 @@
 # PROVENANCE.md there), and hand arithmetic written beside each assertion.
 
 test_that("non-fill position history retains earlier changes when its typed buffers grow", {
+  # The history is keyed by the position-affecting ledger events a settlement
+  # posted (Cut 43): each settlement here posts one such event per changed
+  # position, numbered in order.
   history <- new.env(parent = emptyenv())
-  history$nmv <- 0L
-  history$mv <- list(pulse = integer(2), pos = integer(2), net = numeric(2))
-  ledgr:::ledgr_facts_moved(history, 1L, c(2, 3), c(0, 3))
-  ledgr:::ledgr_facts_moved(history, 2L, c(0, 3), c(4, 0))
+  history$ids <- c("A", "B")
+  history$nmv <- history$nbm <- history$nb <- 0L
+  history$blocks <- list()
+  history$mv <- list(pulse = integer(2), pos = integer(2), net = numeric(2), evseq = integer(2))
+  posted <- 0L
+  settle <- function(i, before, after) {
+    k <- which(before != after)
+    history$nb <- history$nb + 1L
+    history$blocks[[history$nb]] <- data.frame(instrument_id = history$ids[k], event_type = "DISPOSITION",
+      position_delta = after[k] - before[k], event_seq = posted + seq_along(k))
+    posted <<- posted + length(k)
+    ledgr:::ledgr_facts_moved(history, i, before, after)
+  }
+  settle(1L, c(2, 3), c(0, 3))
+  settle(2L, c(0, 3), c(4, 0))
   expect_identical(history$nmv, 3L)
   expect_identical(history$mv$pulse[1:3], c(1L, 2L, 2L))
   expect_identical(history$mv$pos[1:3], c(1L, 1L, 2L))
   expect_identical(history$mv$net[1:3], c(0, 4, 0))
-  ledgr:::ledgr_facts_moved(history, 3L, c(4, 0), c(0, 5))
-  ledgr:::ledgr_facts_moved(history, 4L, c(0, 5), c(6, 0))
+  settle(3L, c(4, 0), c(0, 5))
+  settle(4L, c(0, 5), c(6, 0))
   expect_identical(history$nmv, 7L)
   expect_identical(history$mv$pulse[1:7], c(1L, 2L, 2L, 3L, 3L, 4L, 4L))
   expect_identical(history$mv$pos[1:7], c(1L, 1L, 2L, 1L, 2L, 1L, 2L))
   expect_identical(history$mv$net[1:7], c(0, 4, 0, 0, 5, 6, 0))
+  expect_identical(history$mv$evseq[1:7], 1:7)
+  # A changed position with no posted event is refused.
+  expect_error(ledgr:::ledgr_facts_moved(history, 5L, c(6, 0), c(6, 1)), class = "ledgr_internal_error")
 })
 
 # LTB-0663/0669/0670: non-fill history growth and mixed acquisition/fill

@@ -184,6 +184,28 @@ ledgr_columnar_diagnostic_writer <- function(run_id,
     if (can_summarize) summary$add_implicit(fields$ts_utc)
     invisible(NULL)
   }
+  # Pulse headers and position anchors arrive in bounded blocks and go to the
+  # store as they come: they are small beside the row buffers.
+  stored_time <- function(x) .POSIXct(as.numeric(x), tz = "UTC")
+  append_pulses <- function(fields) {
+    if (.ledgr_debug && !can_encode) {
+      rlang::abort("Pulse headers require a durable codec writer.", class = "ledgr_internal_error")
+    }
+    if (length(fields$ts_utc) == 0L) return(invisible(NULL))
+    fields$ts_utc <- stored_time(fields$ts_utc)
+    output_handler$write_run_diagnostic_pulses(as.data.frame(fields, stringsAsFactors = FALSE))
+    if (can_summarize) summary$add_holds(fields$ts_utc, fields$holds)
+    invisible(NULL)
+  }
+  append_anchors <- function(fields) {
+    if (.ledgr_debug && !can_encode) {
+      rlang::abort("Position anchors require a durable codec writer.", class = "ledgr_internal_error")
+    }
+    if (length(fields$ts_utc) == 0L) return(invisible(NULL))
+    fields$ts_utc <- stored_time(fields$ts_utc)
+    output_handler$write_run_diagnostic_anchors(as.data.frame(fields, stringsAsFactors = FALSE))
+    invisible(NULL)
+  }
   drain <- function() {
     flush()
     flush_implicit()
@@ -198,6 +220,8 @@ ledgr_columnar_diagnostic_writer <- function(run_id,
     can_encode = can_encode,
     append_block = append_block,
     append_implicit = append_implicit,
+    append_pulses = append_pulses,
+    append_anchors = append_anchors,
     record_coverage = function(n) {
       logical_count <<- as.integer(n)
       invisible(NULL)

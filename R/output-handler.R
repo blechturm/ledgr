@@ -130,6 +130,14 @@ ledgr_output_sink_duckdb <- function(con, run_id, run_wall_start) {
     ledgr_store_append(con, "run_diagnostic_implicit", rows)
     invisible(TRUE)
   }
+  sink$keep_diagnostic_pulses <- function(rows) {
+    ledgr_store_append(con, "run_diagnostic_pulses", rows)
+    invisible(TRUE)
+  }
+  sink$keep_diagnostic_anchors <- function(rows) {
+    ledgr_store_append(con, "run_diagnostic_anchors", rows)
+    invisible(TRUE)
+  }
   sink$write_diagnostic_coverage <- function(logical_count) {
     DBI::dbExecute(
       con,
@@ -545,6 +553,14 @@ ledgr_output_handler <- function(sink, .event_initial_capacity = 1024L) {
   if (is.function(sink$keep_diagnostic_implicit)) {
     handler$write_run_diagnostic_implicit <- function(rows) {
       if (!is.null(rows) && nrow(rows) > 0L) sink$keep_diagnostic_implicit(rows)
+      invisible(TRUE)
+    }
+    handler$write_run_diagnostic_pulses <- function(rows) {
+      if (!is.null(rows) && nrow(rows) > 0L) sink$keep_diagnostic_pulses(rows)
+      invisible(TRUE)
+    }
+    handler$write_run_diagnostic_anchors <- function(rows) {
+      if (!is.null(rows) && nrow(rows) > 0L) sink$keep_diagnostic_anchors(rows)
       invisible(TRUE)
     }
   }

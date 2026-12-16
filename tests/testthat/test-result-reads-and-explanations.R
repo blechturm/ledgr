@@ -74,7 +74,8 @@ test_that("unchanged targets explain as no action and explanations survive reope
   con <- DBI::dbConnect(duckdb::duckdb(), dbdir = bt$db_path)
   on.exit(DBI::dbDisconnect(con, shutdown = TRUE), add = TRUE)
   queries <- c("SELECT * FROM runs ORDER BY run_id", "SELECT * FROM ledger_events ORDER BY event_seq",
-    "SELECT * FROM equity_curve ORDER BY ts_utc", "SELECT * FROM run_diagnostics ORDER BY diagnostic_seq")
+    "SELECT * FROM equity_curve ORDER BY ts_utc", "SELECT * FROM run_diagnostics ORDER BY diagnostic_seq",
+    "SELECT * FROM run_diagnostic_pulses ORDER BY ts_utc", "SELECT * FROM run_diagnostic_anchors ORDER BY event_seq")
   stored <- lapply(queries, function(sql) DBI::dbGetQuery(con, sql))
   expect_identical(ledgr::ledgr_run_explain(reopened, "AAA", "2020-01-01"), explained)
   invisible(ledgr::ledgr_run_compare(snapshot))
@@ -259,7 +260,8 @@ test_that("summary reports each instrument's unreachable warmup and changes no r
     data.frame(feature_id = "sma_20", instrument_id = "AAA", required_bars = 20L, available_bars = 10L))
   con <- ledgr:::get_connection(snapshot)
   queries <- c("SELECT * FROM runs ORDER BY run_id", "SELECT * FROM ledger_events ORDER BY event_seq",
-    "SELECT * FROM equity_curve ORDER BY ts_utc", "SELECT * FROM run_diagnostics ORDER BY diagnostic_seq")
+    "SELECT * FROM equity_curve ORDER BY ts_utc", "SELECT * FROM run_diagnostics ORDER BY diagnostic_seq",
+    "SELECT * FROM run_diagnostic_pulses ORDER BY ts_utc", "SELECT * FROM run_diagnostic_anchors ORDER BY event_seq")
   stored <- lapply(queries, function(sql) DBI::dbGetQuery(con, sql))
   config <- bt$config
   metrics <- ledgr::ledgr_compute_metrics(bt)

@@ -1,6 +1,9 @@
 # The physical diagnostic codec is a store-format rule only. It does not
-# participate in economic run identity.
-ledgr_diagnostic_codec_rule_version <- 1L
+# participate in economic run identity. Rule 2: physical residual rows,
+# certified clean-fill pairs, one header per nonempty instrument decision
+# block and exact position anchors; a clean hold is not stored
+# (diagnostic-decoder.R generates it).
+ledgr_diagnostic_codec_rule_version <- 2L
 
 # Every registered attempt has a valid empty logical trace before execution.
 # This makes CREATED and crash-orphan RUNNING rows readable without inventing
@@ -36,8 +39,10 @@ ledgr_diagnostic_summary_write <- function(con, row) {
 # counts, the sizing rows and the times of the instrument decisions. row()
 # reduces them once. Nothing is read back from the store.
 #   add_explicit(block): one block of stored-form rows (the writer's schema).
-#   add_implicit(ts_utc): the pulse times of one block of compact rows; each
-#     is one instrument decision marked at the current close.
+#   add_implicit(ts_utc): the pulse times of one block of clean-fill pairs;
+#     each is one instrument decision marked at the current close.
+#   add_holds(ts_utc, holds): header pulses and their omitted clean holds;
+#     each hold is one instrument decision marked at the current close.
 ledgr_diagnostic_summary_collector <- function() {
   decisions <- stale <- frozen <- assumed <- 0L
   sizing <- list()
@@ -72,6 +77,13 @@ ledgr_diagnostic_summary_collector <- function() {
     times[[length(times) + 1L]] <<- unique(as.numeric(ts_utc))
     invisible(NULL)
   }
+  add_holds <- function(ts_utc, holds) {
+    held <- holds > 0L
+    if (!any(held)) return(invisible(NULL))
+    decisions <<- decisions + sum(holds[held])
+    times[[length(times) + 1L]] <<- unique(as.numeric(ts_utc[held]))
+    invisible(NULL)
+  }
   row <- function(run_id) {
     column <- function(name) unlist(lapply(sizing, `[[`, name), use.names = FALSE)
     ledgr_diagnostic_summary_reduce(
@@ -85,7 +97,7 @@ ledgr_diagnostic_summary_collector <- function() {
       decision_time = sort(unique(as.numeric(unlist(times, use.names = FALSE))), method = "radix")
     )
   }
-  list(add_explicit = add_explicit, add_implicit = add_implicit, row = row)
+  list(add_explicit = add_explicit, add_implicit = add_implicit, add_holds = add_holds, row = row)
 }
 
 # One terminal reduction over the exact logical rows: the counts, the sizing

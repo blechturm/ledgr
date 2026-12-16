@@ -311,7 +311,51 @@ ledgr_availability_feature_identity_json <- function(config) {
 # over sorted (instrument, event position) keys
 # resolves every instrument and time pair. The preparer refuses a decreasing
 # event timestamp, so no per-time fallback exists.
-ledgr_availability_positions_timeline <- function(con, run_id, times) {
+#
+# `anchors = TRUE` is the explanation's read (the diagnostic-records
+# amendment, Section 2.5): the same lookup over the run's stored position
+# anchors, one per position boundary, in place of the replay. It is used only
+# where each anchor is exactly what the replay gives at its boundary's last
+# event: a P1 or P4 anchor is the book net the kernel left there, and an
+# opening anchor is the configured position, which equals the replay only
+# when the instrument has one opening posting of exactly that quantity. A run
+# with any other opening (a carried window's lots) keeps the replay. Every
+# event of a boundary carries one timestamp, so a time takes each boundary
+# whole. The caller has validated the run's diagnostic evidence, anchors
+# included, before this read.
+ledgr_availability_positions_timeline <- function(con, run_id, times, anchors = FALSE) {
+  n_times <- length(times)
+  if (isTRUE(anchors)) {
+    unproved <- DBI::dbGetQuery(
+      con,
+      paste(
+        "SELECT COUNT(*) AS n FROM (SELECT a.instrument_id, a.net, COUNT(*) AS postings,",
+        "MIN(e.position_delta) AS delta FROM run_diagnostic_anchors a JOIN ledger_events e",
+        "ON e.run_id = a.run_id AND e.instrument_id = a.instrument_id AND e.source = 'opening_position'",
+        "WHERE a.run_id = ? AND a.phase = 0 GROUP BY a.instrument_id, a.net) o",
+        "WHERE postings <> 1 OR delta IS DISTINCT FROM net"
+      ),
+      params = list(run_id)
+    )$n[[1L]]
+    if (unproved == 0) {
+      rows <- DBI::dbGetQuery(
+        con,
+        paste(
+          "SELECT a.instrument_id, a.net, e.ts_utc FROM run_diagnostic_anchors a JOIN ledger_events e",
+          "ON e.run_id = a.run_id AND e.event_seq = a.event_seq WHERE a.run_id = ? ORDER BY a.event_seq"
+        ),
+        params = list(run_id)
+      )
+      if (nrow(rows) == 0L) {
+        return(list(ids = character(), position = matrix(0, 0L, n_times)))
+      }
+      ids <- unique(as.character(rows$instrument_id))
+      return(ledgr_availability_positions_lookup(
+        ids, match(as.character(rows$instrument_id), ids),
+        as.numeric(as.POSIXct(rows$ts_utc, tz = "UTC")), as.numeric(rows$net), times
+      ))
+    }
+  }
   events <- DBI::dbGetQuery(
     con,
     paste(
@@ -322,22 +366,29 @@ ledgr_availability_positions_timeline <- function(con, run_id, times) {
     ),
     params = list(run_id)
   )
-  n_times <- length(times)
   if (nrow(events) == 0L) {
     return(list(ids = character(), position = matrix(0, 0L, n_times)))
   }
   prepared <- ledgr_prepare_accounting_events(events)
-  event_num <- as.numeric(prepared$ts_utc)
   replay <- ledgr_replay_accounting_events(prepared)
-  ids <- prepared$instrument_ids
-  inst <- prepared$instrument_index
+  ledgr_availability_positions_lookup(
+    prepared$instrument_ids, prepared$instrument_index,
+    as.numeric(prepared$ts_utc), replay$position_after, times
+  )
+}
+
+# The position of each of `ids` at each of `times`: `after` of its last row
+# at or before that time. The rows are in event order with nondecreasing
+# times `event_num`; `inst` is each row's index into `ids` (NA for none).
+ledgr_availability_positions_lookup <- function(ids, inst, event_num, after, times) {
+  n_times <- length(times)
   has <- !is.na(inst)
   big <- length(event_num) + 1
   key <- as.numeric(inst[has]) * big + which(has)
   ord <- order(key)
   key <- key[ord]
   key_inst <- inst[has][ord]
-  after <- replay$position_after[has][ord]
+  after <- after[has][ord]
   prefix <- findInterval(as.numeric(as.POSIXct(times, tz = "UTC")), event_num)
   q_inst <- rep(seq_along(ids), times = n_times)
   hit <- findInterval(q_inst * big + rep(prefix, each = length(ids)), key)
@@ -428,7 +479,8 @@ ledgr_availability_marks_state <- function(con,
 ledgr_backtest_availability_declared <- function(bt,
                                                  con,
                                                  diagnostics = NULL,
-                                                 instrument_ids = NULL) {
+                                                 instrument_ids = NULL,
+                                                 anchors = FALSE) {
   if (is.null(diagnostics)) {
     diagnostics <- ledgr_backtest_diagnostics(con, bt$run_id)
   }
@@ -465,7 +517,7 @@ ledgr_backtest_availability_declared <- function(bt,
       class = "ledgr_invalid_run"
     )
   }
-  timeline <- ledgr_availability_positions_timeline(con, bt$run_id, times)
+  timeline <- ledgr_availability_positions_timeline(con, bt$run_id, times, anchors = anchors)
   positions_at <- function(i) {
     timeline$position[, i]
   }
@@ -534,7 +586,8 @@ ledgr_backtest_availability_declared <- function(bt,
 ledgr_backtest_availability_bar_native <- function(bt,
                                                    con,
                                                    instrument_ids = NULL,
-                                                   times = NULL) {
+                                                   times = NULL,
+                                                   anchors = FALSE) {
   ids <- as.character(bt$config$universe$instrument_ids)
   if (!is.null(instrument_ids)) {
     ids <- ids[!is.na(match(ids, instrument_ids))]
@@ -549,7 +602,7 @@ ledgr_backtest_availability_bar_native <- function(bt,
   if (length(ids) == 0L || length(times) == 0L) {
     return(ledgr_availability_result_empty())
   }
-  timeline <- ledgr_availability_positions_timeline(con, bt$run_id, times)
+  timeline <- ledgr_availability_positions_timeline(con, bt$run_id, times, anchors = anchors)
   quantity <- matrix(0, nrow = length(ids), ncol = length(times))
   row <- match(ids, timeline$ids)
   quantity[!is.na(row), ] <- timeline$position[row[!is.na(row)], , drop = FALSE]
@@ -580,6 +633,9 @@ ledgr_backtest_availability <- function(bt, con) {
   }
 }
 
+# The explanation's availability rows. Its position lookup reads the run's
+# stored anchors where they are exact (ledgr_availability_positions_timeline);
+# the standalone availability result above keeps the ledger replay.
 ledgr_backtest_availability_filtered <- function(bt,
                                                  con,
                                                  instrument_ids,
@@ -590,14 +646,16 @@ ledgr_backtest_availability_filtered <- function(bt,
       bt,
       con,
       diagnostics = diagnostics,
-      instrument_ids = instrument_ids
+      instrument_ids = instrument_ids,
+      anchors = TRUE
     )
   } else {
     ledgr_backtest_availability_bar_native(
       bt,
       con,
       instrument_ids = instrument_ids,
-      times = times
+      times = times,
+      anchors = TRUE
     )
   }
 }

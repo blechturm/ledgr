@@ -16839,7 +16839,7 @@ tickets:
   - id: "LDG-3342"
     title: "Store pulse headers and position anchors in place of hold rows, and validate and decode them (codec rule 2)"
     workstream: 72
-    status: "open"
+    status: "complete"
     priority: "P1"
     effort: "L"
     dependencies: ["LDG-3341"]
@@ -16937,10 +16937,133 @@ tickets:
         accepted DDL with PROVENANCE.md updated; no other pin fixture is
         regenerated. A logical expectation that cannot be preserved
         returns to the maintainer.
+    evidence:
+      - >-
+        2026-12-16. Committed together with LDG-3343; every check below
+        ran on that one tree (a library installed from it; Windows R
+        4.6.1, duckdb 2.0.1).
+        [Record](../../../dev/bench/v0_2_3_cut43_diagnostic_records/README.md),
+        section "LDG-3342".
+        What changed under R/. db-schema-current.R,
+        experiment-store-schema.R, diagnostic-codec.R: schema 129, codec
+        rule 2, the two tables, the five NOT NULL fill columns, the
+        dropped index. backtest-runner.R, run-resume.R: one opening anchor
+        per posted instrument is written with the opening postings, in
+        one transaction, at attempt initialization (first attempts
+        included); an attempt's replacement clears both new tables.
+        fold-facts.R: the P1 record keeps one row per position-affecting
+        captured event with the installed net and the event sequence.
+        fold-loop.R: the terminal expansion builds pairs, headers and
+        anchors and no hold row; the hold matrix, the position carry and
+        two helpers of the old hold positions are removed.
+        availability-diagnostic-writer.R, output-handler.R: the two
+        appends; a header's holds enter the summary's decision count.
+        diagnostic-decoder.R: the validation, the axis resolver, the
+        decoder and the sequence allocation are rewritten.
+        Acceptance 1, exact outputs: check.R passes on 987 tables of 50
+        families on a first read and after close and reopen, stopped
+        prefixes included, and on 40 tables of the two private runs both
+        ways.
+        Acceptance 2, omission: no hold row is stored on any run. A full
+        read rebuilds 49,900 holds from 500 headers on the broad family,
+        51,106 from 965 on the 49 families and 3,712,905 from 7,557 on
+        the two private runs; stored rows, two per pair and rebuilt holds
+        add up to the logical count on every run. Rows by table and kind
+        before and after are in the record.
+        Acceptance 3, anchors: anchor keys equal the boundary map's keys
+        in both directions on every run (3,008 and 79,142, none on one
+        side only); 51 opening anchors equal their configured position
+        and 2,957 and 79,142 later anchors the replayed kernel net, bit
+        for bit; the rounding rule refuses no valid run. Its three rules
+        are in one statement of the validation: the chain bound, the
+        opening postings counted with the first later boundary from a
+        start of zero, and the refusal of a non-finite value or a
+        relative step above 2^-9.
+        Acceptance 4, refusals: the earlier witnesses refuse (the suite).
+        Ten new faults refuse on a full read and on a read of another
+        instrument at the last pulse, on a fixed and on a membership
+        universe (test-persistence-fold-evidence.R): a missing header, a
+        header one cell too long, a header with one hold too few, a
+        missing, an extra, a wrong-phase and a wrong-event anchor, a fill
+        anchor and an opening anchor changed by 0.125, and an outside-axis
+        bar for a held instrument's close; a second header or anchor is
+        refused by the key. Four faults planted in the write refuse
+        before commit (ldg3342_witness.R). Without the anchor refusal
+        (ldg3342_gut.R) the suite case fails 12 expectations and two lost
+        anchors commit. A missing header is also the gap and the omitted
+        block of decision (11); no separate fault is planted for those.
+        Acceptance 5, purity and shapes: a read registers two temporary
+        relations for one statement and writes no table; the suite's
+        stored-row comparisons around reads now include the two new
+        tables. The validation has no relation with a row per decision
+        cell: it works per pulse, per membership span, per anchor and per
+        stored decision, and counts the closes of the omitted cells from
+        the bars per pulse. A filtered read builds the asked holds only.
+        Seven shapes: (1) no frame per row: the writer hands typed column
+        lists; the P1 record binds the captured event blocks a settlement
+        accepted, one bind per settlement with events; (2) no subset in a
+        loop over ids; (3) and (4) no per-element parsing and no JSON on
+        the new rows; (5) the hold matrix (instruments by pulses) and the
+        position lookup per hold are removed from the write; (6) no
+        pairwise validator: every check is one grouped statement; (7) the
+        anchors and headers are built by index from the fill and P1
+        records. One loop is added, with its reason stated in place: the
+        validation and the hold generation run once per run of a call,
+        because each run has its own snapshot, axis and universe.
+        Acceptance 6, axis: the validation before commit compares every
+        stored decision's sequence and order with the resolved axis, so a
+        resolver that disagreed with the provider would refuse the run.
+        It refuses none of the 50 families (complete and partial sets,
+        interval facts, an exit, a re-entry, held nonmembers, halted
+        members, empty axes, skips) and neither private run, and the
+        rebuilt holds equal the frozen traces row for row.
+        Acceptance 7, store gate and states: schema-128, newer, unmarked
+        and mismatched stores refuse with ledgr_store_rebuild_required
+        (test-persistence-current-format.R); no code reads codec rule 1.
+        ldg3342_witness.R shows: a strategy error after a fill and a
+        preparation failure keep the opening posting and its anchor and
+        nothing of the fold; a second attempt holds one opening posting,
+        one opening anchor and its own headers only; a fold without a
+        pulse stores no header and no anchor; openings of zero and
+        negative zero post nothing and get no anchor; on a trace cut
+        after a block of holds the next sequence follows the header's
+        tail. The finalization of a committed fold is the family
+        `recovered` (equal, anchors complete), with no new guard.
+        Acceptance 8, tests: the format literals (three files), the two
+        catalogue fixtures with PROVENANCE.md (122 added and 11 removed
+        values, read against decision (2)), the five damages moved to the
+        pair row and the new faults in the fold-evidence case, the
+        position-history helper case of test-fold-accounting.R (it now
+        feeds captured events and expects their sequences), and the two
+        new tables in the read comparisons of
+        test-result-reads-and-explanations.R.
+        Verification: the whole suite with debug on (77 files, 8,296
+        expectations, none failed) and with debug off (77 files, 8,300 expectations with the four added last, none failed; the debug-on run preceded those four, and the two files changed after it pass again with debug on);
+        tools/debug-comparison.R identical on 12 workloads and 57 outputs;
+        the blocking lint without a finding.
+        For the maintainer and the review.
+        (i) A production abort is added: a P1 settlement that changes a
+        net without a position-affecting ledger event on the run axis
+        stops the fold (ledgr_internal_error). No family or private run
+        reaches it.
+        (ii) One test outside LDG-3340's inventory changes its setup
+        (test-corporate-actions-and-valuation.R renumbers a disposition's
+        ledger event; its anchor is now renumbered with it; expectations
+        unchanged): the record's finding 8.
+        (iii) The validation checks the anchors before the axis that reads
+        them (finding 10), and several refusals carry a new cause word in
+        their message ("header evidence", "anchor evidence", "hold
+        evidence"); the class is ledgr_diagnostic_corrupt throughout.
+        (iv) A read of one cell whose decision is a stored row returns
+        that row without resolving the axis.
+        (v) The validation and the hold generation were tuned on the
+        stored unscheduled run before the gate window (merged membership
+        spans, closes counted from the bars, held intervals laid on pulse
+        numbers); informal timings only, the record is LDG-3210's.
   - id: "LDG-3343"
     title: "Read the explanation's position from the anchors where the cutoff takes whole boundaries"
     workstream: 72
-    status: "open"
+    status: "complete"
     priority: "P1"
     effort: "M"
     dependencies: ["LDG-3342"]
@@ -16985,6 +17108,38 @@ tickets:
         survives an explanation read. Preserve the existing diagnostic
         validation proof and its persisted-state/transaction invalidation
         rules; this ticket adds no other cross-read state.
+    evidence:
+      - >-
+        2026-12-16. Committed together with LDG-3342 and verified on that
+        tree (see its evidence).
+        [Record](../../../dev/bench/v0_2_3_cut43_diagnostic_records/README.md),
+        section "LDG-3343". R/availability-results.R: the explanation's
+        position timeline reads the run's anchors through their ledger
+        events where every opening anchor has exactly one opening posting
+        of exactly its quantity, and keeps the ledger replay otherwise;
+        the standalone availability read keeps the replay. The lookup
+        over (instrument, event) is one shared function. Nothing survives
+        a read: no provider, timeline or cursor is kept, and the
+        validation proof and its invalidation rules are untouched.
+        Acceptance 1 and 3: every explanation table (history and single
+        decisions, forward and backward, up to three instruments) and
+        every economic table equals its frozen record on the 50 families
+        and on both private runs, on a first read and after reopen.
+        Acceptance 2, as far as it can be shown. On a scratch build
+        without the eligibility test (ldg3343_gut.R) the carried opening
+        of the frozen family is read from its anchor and the position is
+        the configured one, 164 ulps from the replayed one; on the final
+        build it is the replayed one and the ledger is replayed
+        (ldg3343_witness.R). Two limits, both for the maintainer. First,
+        the other demonstration, a cutoff inside a coalesced boundary,
+        has no reachable case: every event of a boundary carries one
+        timestamp and the cutoff is a timestamp (LDG-3340's finding 7),
+        so the anchor read always takes a boundary whole and no frozen
+        request is answered by the projection for that reason. Second,
+        no frozen record changes on the scratch build: check.R still
+        passes on carried_lot there, because the explanation's outputs do
+        not carry those 164 ulps (finding 9). The eligibility test is
+        shown on the position read itself, not on a public output.
   - id: "LDG-3210"
     title: "Cold diagnostic validation and decode: time, memory and read gates on the new stored form"
     workstream: 72

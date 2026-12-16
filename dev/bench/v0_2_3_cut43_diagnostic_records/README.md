@@ -6,7 +6,9 @@ Entry record of [Cut 43](../../../inst/design/ledgr_v0_2_3_spec_packet/tickets.y
 
 **State.** LDG-3340 is done: items 1 to 5, the registered protocol, and the
 base A/A window with the entry measurements (2026-12-16, below). Three of
-the 50 families were frozen late (finding 5).
+the 50 families were frozen late (finding 5). LDG-3342 and LDG-3343 are
+implemented (codec rule 2, store schema 129; their sections below). The
+gate window of LDG-3210 is open.
 
 ## Files
 
@@ -16,7 +18,7 @@ the 50 families were frozen late (finding 5).
 | `run.R` | Runs every proof family on one installed build through the exported readers and writes its record. |
 | `boundary.R` | The boundary map witnessed on each run; its two tables are part of every record. |
 | `fieldmap.R` | The field map's claims about a clean hold, counted on a store of the base form (`run.R --base-form`); not part of the frozen records. |
-| `check.R` | Reruns `run.R` on a build and diffs against `records/`. |
+| `check.R` | Reruns `run.R` on a build and diffs against `records/`. `--rule2` also writes each run's stored-form table for `storedform_report.R`. |
 | `gut.R` | Shows that the comparison can fail. |
 | `report.R` | One line per family; writes `records/aggregates.csv`. |
 | `records/` | The frozen records of the pinned base build: one file per family, `manifest.csv` with a digest per table and per column, `aggregates.csv`. |
@@ -26,6 +28,10 @@ the 50 families were frozen late (finding 5).
 | `timing/shapes.R` | The made-up scale shapes of the validation memory record (1.5 and 2 million fills, a long held-nonmember case). |
 | `ldg3341_witness.R`, `ldg3341_gut.R` | LDG-3341: where the validation before commit runs, on one build, and the scratch removal of its two calls. |
 | `compare.R` | Diffs two record directories that are not frozen (`run.R --stored` on two builds of one stored form). |
+| `storedform.R`, `storedform_report.R` | LDG-3342: what a run stores under codec rule 2 (rows by table and kind, the holds a read rebuilds) and its anchors against the boundary map, per run (`run.R --rule2`) and summed. Not part of the frozen records. |
+| `ldg3342_witness.R`, `ldg3342_gut.R` | LDG-3342: the store's content in each state of a run and the refusal of planted faults before commit, on one build; and the scratch removal of the anchor refusal. |
+| `ldg3343_witness.R`, `ldg3343_gut.R` | LDG-3343: the explanation's position read against the ledger replay for a plain and a carried opening; and the scratch removal of its eligibility test. |
+| `timing/steps_final.txt` | The phase sampler's steps on the final candidate. |
 
 The base build is product `2fc398a0` (release/v0.2.3 `dfda8552`), installed
 in a pinned library outside the repository; Windows R 4.6.1, duckdb 2.0.1.
@@ -38,6 +44,10 @@ Rscript dev/bench/v0_2_3_cut43_diagnostic_records/report.R
 Rscript dev/bench/v0_2_3_cut43_diagnostic_records/run.R --lib=<library> --out=<new dir> --private=<local input registry> --work=<new dir>
 Rscript dev/bench/v0_2_3_cut43_diagnostic_records/check.R --lib=<library> --scratch=<new dir> --frozen=<private record dir> --private=<local input registry> --work=<new dir>
 Rscript dev/bench/v0_2_3_cut43_diagnostic_records/timing/gates.R --probe
+Rscript dev/bench/v0_2_3_cut43_diagnostic_records/check.R --lib=<library> --scratch=<new dir> --rule2
+Rscript dev/bench/v0_2_3_cut43_diagnostic_records/storedform_report.R --dir=<that dir>
+Rscript dev/bench/v0_2_3_cut43_diagnostic_records/ldg3342_witness.R --lib=<library>
+Rscript dev/bench/v0_2_3_cut43_diagnostic_records/ldg3343_witness.R --lib=<library>
 ```
 
 ## What a record holds
@@ -432,6 +442,26 @@ today and refuse there too.
    no reachable case and returns to the maintainer before that ticket; the
    timing protocol times no such request.
 
+8. **A test outside the inventory changes its setup.**
+   test-corporate-actions-and-valuation.R ("terminal fields after a hundred
+   cash events...") renumbers a disposition's ledger event to 102 and pads
+   the ledger before it. It does not read a trace table, so the inventory
+   did not list it. Under codec rule 2 the disposition's anchor names its
+   ledger event, and the renumbered store is refused as a wrong-event
+   anchor. The test's setup now renumbers the anchor with the event; its
+   expectations are unchanged. For the maintainer's disposition.
+9. **No frozen record shows what the eligibility test of LDG-3343
+   protects.** On the build without that test `check.R` still passes on
+   `carried_lot`: the explanation's outputs do not carry the 164 ulps by
+   which the configured opening differs from its replay. The difference
+   is shown on the position read itself (`ldg3343_witness.R`). With
+   finding 7, neither scratch demonstration of LDG-3343 changes a frozen
+   record.
+10. **The validation checks the anchors before the axis.** The axis reads
+   the anchors for its held nonmembers, so a damaged anchor of a held
+   nonmember would otherwise be reported as a header fault. Synthesis 2.2
+   lists the six checks without an order.
+
 ## Timing protocol
 
 [cut43-diagnostic-records-1](../timing/protocols/cut43-diagnostic-records-1/protocol.md)
@@ -536,6 +566,138 @@ takes about 1,100 MiB in every process.
 | Process at the validation's entry and exit | 344 and 1,117 MiB | 341 and 865 MiB | 351 and 1,033 MiB |
 | One history explanation | 1.64 s, 4,525 rows | 5.97 s, 15,000 rows | 8.15 s, 20,000 rows |
 
+## LDG-3342: pulse headers and anchors in place of hold rows
+
+Codec rule 2, store schema 129. A clean hold is no longer a row. Each pulse
+with instrument decisions stores one header (`run_diagnostic_pulses`: its
+first sequence, its cells and how many of them are holds), and each position
+boundary stores one anchor (`run_diagnostic_anchors`: the exact net its owner
+left, keyed to its last ledger event). A read rebuilds the holds it is asked
+for. All results below are of the final build.
+
+**Outputs are equal.** `check.R` passes on all 987 tables of the 50 families,
+on a first read and after close and reopen, and on all 40 tables of the two
+private runs, both ways. That includes the stopped prefixes
+(`reconcile_stop`, `valuation_stop`, `skip_horizon_stop`, the three
+`signed_zero_*` stops), the explanations and the economic outputs.
+
+**Holds are omitted.** Rows by table and kind (`storedform_report.R`):
+
+| | 49 families | `broad` alone | The two private runs |
+| --- | --- | --- | --- |
+| `run_diagnostics` rows (unchanged) | 1,381 | 501 | 102,291 |
+| of them instrument decisions | 126 | 0 | 997 |
+| Pair rows, `run_diagnostic_implicit` (unchanged) | 2,886 | 100 | 79,096 |
+| Hold rows stored before | 51,106 | 49,900 | 3,712,905 |
+| Hold rows stored now | 0 | 0 | 0 |
+| Headers | 965 | 500 | 7,557 |
+| Decision cells of the headers | 54,118 | 50,000 | 3,792,998 |
+| Holds a full read rebuilds | 51,106 | 49,900 | 3,712,905 |
+| Anchors: opening, P1, P4 | 51, 10, 2,947 | 0, 0, 100 | 0, 43, 79,099 |
+| Logical rows | 58,259 | 50,601 | 3,973,388 |
+
+Stored rows, two per pair and the rebuilt holds add up to the logical count
+on every run (no row unaccounted for). `fold_raises` has no trace read and
+no table here. No saving is claimed from these counts.
+
+**Anchors are the boundaries.** On every run the anchor keys (instrument,
+time, phase, last ledger event) equal the boundary map's keys in both
+directions: 3,008 on the families and 79,142 on the private runs, none on
+one side only. Every opening anchor equals the configured position bit for
+bit (51 of 51, `carried_lot` with its 164 ulps included), and every P1 and
+P4 anchor equals the net the lot kernel gives when the instrument's ledger
+is replayed (2,957 and 79,142, none different). That covers the corporate
+actions and dispositions (`acquisition`, `spin_off`, `dividend`,
+`fill_then_acquisition`, `lifetime_terminal`, `skip_terminal`), the
+continued window's final fill, the recovered publication and the restarts.
+The validation's rounding rule accepts every one of these runs, the deep
+fractional closes of `fractional` and `fractional_to_zero` among them.
+
+**Faults are refused before commit and on a read.** `ldg3342_witness.R`:
+
+| State | Result | What the store holds after |
+| --- | --- | --- |
+| Complete run, clean | returns | DONE; 4 headers, anchors 1 opening and 1 P4 |
+| A header lost in the terminal write | `ledgr_diagnostic_corrupt` (coverage) | FAILED; the opening posting and its anchor, the exception row, nothing of the fold |
+| A pair lost in the write | `ledgr_diagnostic_corrupt` (coverage) | the same |
+| The fill's anchor lost in the write | `ledgr_diagnostic_corrupt` (anchor evidence) | the same |
+| The opening anchor lost at initialization | `ledgr_diagnostic_corrupt` (anchor evidence) | FAILED; the opening posting without its anchor, as planted |
+| Stopped prefix, clean | returns | INCOMPLETE; 1 header, the opening anchor |
+| Stopped prefix, its header lost | `ledgr_diagnostic_corrupt` (coverage) | FAILED |
+| The strategy raises after a fill | its own strategy error | FAILED; the opening posting and its anchor, no header, no P4 anchor, no fill |
+| The same run, second attempt | returns | DONE; one opening posting, one opening anchor, the headers of this attempt only |
+| Preparation fails | its own error | FAILED; the opening posting and its anchor |
+| Openings of zero, three and negative zero | returns | one opening posting and one opening anchor: nothing is made up for a zero |
+| That trace cut after its last block (all holds) | | the next sequence is the last header's tail plus one (13), past the last stored row (9) |
+| A fold without a pulse | returns | no header, no anchor |
+
+The refusals on a read are the suite's (test-persistence-fold-evidence.R,
+"fixed and membership diagnostic decoders refuse..."): on a fixed and on a
+membership universe, the five earlier damages moved to the pair row, and ten
+new faults: a missing header, a header one cell too long (an overlap), a
+header with one hold too few, a missing opening anchor, an extra anchor, an
+anchor with the wrong phase, an anchor tied to another ledger event, a fill
+anchor and an opening anchor changed by 0.125, and an outside-axis bar in
+place of a held instrument's close. Each refuses the whole trace and a read
+of one other instrument at the last pulse. A duplicated header or anchor is
+refused by the table's key. The recovered publication and the finalization
+after a committed fold are the family `recovered` (equal, anchors complete).
+
+**A detector that is removed is missed.** On a scratch build without the
+anchor refusal (`ldg3342_gut.R`) that suite case fails 12 expectations and
+errors once, and the witness reports the two lost anchors as returned runs.
+
+**The axis.** One resolver in SQL serves the validation and the decoder: the
+provider's rule (sets by effective time, knowledge time and set; eligible at
+the later of the two; a member while its latest eligible set is not older
+than the latest eligible complete set; an applicable interval fact
+overrides; then held nonmembers by instrument). It is checked against the
+provider wherever a run commits: the validation before commit compares every
+stored decision's sequence and stored order with the resolved axis, so a
+difference between the two refuses the run. It refuses none of the 50
+families (complete sets with an exit and a re-entry, a partial set, interval
+facts, 30 rotating members with a growing tail of held nonmembers, halted
+members, empty axes, scheduled skips) and neither private run (7,557 headers,
+3.79 million cells), and the rebuilt holds equal the frozen traces row for
+row. Sets and interval facts cannot share a universe (finding 4).
+
+**The store gate.** A schema-128 store is an older store and refuses with
+`ledgr_store_rebuild_required`, as do a newer, an unmarked and a mismatched
+one (test-persistence-current-format.R); no code reads codec rule 1.
+
+**Purity.** A read registers two temporary relations (the run's axis and its
+configured openings) for the length of one statement and writes nothing: the
+suite's stored-row comparisons around reads now include the two new tables
+(test-result-reads-and-explanations.R). The validation builds no hold row:
+its relations are per pulse, per span, per anchor and per stored decision,
+and the closes of the omitted cells are counted from the bars per pulse. A
+filtered read builds the holds of the asked instrument or pulse only; a read
+of one cell whose decision is a stored row resolves no axis.
+
+**Tests.** Changed as mapped in the inventory above: the format literals and
+the two catalogue fixtures (their value diff against the accepted DDL is in
+the fixtures' PROVENANCE.md), the five damages and the ten new faults of the
+fold-evidence case, the position-history helper of test-fold-accounting.R
+(it now records the ledger event of each change), and the two new tables in
+the "a read writes nothing" comparisons. One test was not in the inventory
+(finding 8).
+
+## LDG-3343: the explanation's position from the anchors
+
+The explanation of a decision read its economic-time position by replaying
+the whole ledger. It now reads the run's anchors through their ledger events,
+where every opening anchor has exactly one opening posting of exactly that
+quantity; any other opening (a carried window's lots) keeps the replay. All
+explanation tables of the 50 families and the two private runs equal their
+frozen records. `ldg3343_witness.R`:
+
+| Build | Plain opening | Carried opening (configured 164 ulps from its lot) |
+| --- | --- | --- |
+| Final | the anchors; equal to the replay | the replay |
+| Without the eligibility test (`ldg3343_gut.R`) | the anchors; equal to the replay | the anchors; the configured position in place of the replayed one |
+
+Findings 7 and 9 bound this record.
+
 ## LDG-3341: the summary from the fold
 
 The candidate equals the frozen records on every family and on both private
@@ -556,7 +718,5 @@ build without the two explicit validation calls:
 
 ## Open
 
-- The stored-run witnesses of the rounding rule that need the new anchors
-  (the opening anchor equals the configured position; every later anchor
-  equals the kernel's net) are shown here on the positions the base build's
-  trace shows; LDG-3342 repeats them on the stored anchors.
+- The gate window of LDG-3210 and the phase sampler and scale shapes on the
+  final candidate.

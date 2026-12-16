@@ -231,6 +231,27 @@ ledgr_write_opening_position_events <- function(con,
   if (nrow(rows) > 0L) {
     ledgr_validate_accounting_append(rows)
     ledgr_store_append(con, "ledger_events", rows)
+    # One opening anchor per posted instrument, published with its postings:
+    # the configured opening position (not the sum of its lots) and the
+    # instrument's last opening posting. A configured zero posts nothing and
+    # gets no anchor.
+    last <- !duplicated(rows$instrument_id, fromLast = TRUE)
+    net <- as.numeric(positions[as.character(rows$instrument_id[last])])
+    if (anyNA(net)) {
+      rlang::abort(
+        "An opening posting has no configured opening position.",
+        class = "ledgr_internal_error"
+      )
+    }
+    ledgr_store_append(con, "run_diagnostic_anchors", data.frame(
+      run_id = rep(as.character(run_id), sum(last)),
+      instrument_id = as.character(rows$instrument_id[last]),
+      ts_utc = rows$ts_utc[last],
+      phase = rep(0L, sum(last)),
+      net = net,
+      event_seq = as.integer(rows$event_seq[last]),
+      stringsAsFactors = FALSE
+    ))
   }
   as.integer(event_seq_start) + as.integer(nrow(rows))
 }

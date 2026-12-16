@@ -855,7 +855,6 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
     }
     ca <- ledgr_facts_rows(facts_state)   # accepted corporate-action rows
     cur <- 1L
-    carry <- state0$positions
     cs <- cumsum(lay$rows)
     # `cs` and the accepted rows' event_seq are fixed and increasing, so their
     # searches skip findInterval's whole-vector checks; asserted once here in
@@ -867,8 +866,7 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
     a <- 1L
     while (a <= lay$np) {
       b <- max(a, findInterval(cs[[a]] - lay$rows[[a]] + bound, cs, checkSorted = FALSE, checkNA = FALSE))
-      ex <- loop_expand(a, b, lay, carry)
-      carry <- ex$carry
+      ex <- loop_expand(a, b, lay)
       cur <- ledgr_facts_emit(output_handler, fl, ids, ex$fill_rows, ca, cur, bound, tick)
       for (r in pieces(length(ex$explicit$diagnostic_seq))) {
         tick()
@@ -878,6 +876,15 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
       for (r in pieces(if (is.null(imp)) 0L else imp$n)) {
         tick()
         writer$append_implicit(c(list(n = length(r)), lapply(imp[names(imp) != "n"], `[`, r)))
+      }
+      # The range's pulse headers and position anchors, in the same bound.
+      for (r in pieces(length(ex$pulses$ts_utc))) {
+        tick()
+        writer$append_pulses(lapply(ex$pulses, `[`, r))
+      }
+      for (r in pieces(length(ex$anchors$ts_utc))) {
+        tick()
+        writer$append_anchors(lapply(ex$anchors, `[`, r))
       }
       a <- b + 1L
     }
@@ -905,8 +912,8 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
     if (is.function(output_handler$validate_diagnostics)) output_handler$validate_diagnostics()
     invisible(NULL)
   }
-  # Per pulse: logical rows and sequence offsets, and the rows a pulse can
-  # expand to (an upper bound: every decision cell may be a hold).
+  # Per pulse: logical rows and sequence offsets, and the rows a pulse
+  # expands to in the stored tables (its clean holds are not rows).
   loop_layout <- function() {
     np <- n_done
     p <- seq_len(np)
@@ -928,8 +935,7 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
     fill0 <- rej0 + hd_nrej[p]
     nd_p <- tabulate(dr$pulse[seq_len(nd)], np)
     xf_p <- tabulate(fl$pulse[seq_len(nf)][!fl$clean[seq_len(nf)]], np)
-    rows <- nopen + hd_pre[p] + nd_p + nrisk + hd_nrej[p] + xf_p + nrec + nstop + hd_nfill[p] +
-      if (can_encode) nctx * !hd_all_explicit[p] else 0L
+    rows <- nopen + hd_pre[p] + nd_p + nrisk + hd_nrej[p] + xf_p + nrec + nstop + hd_nfill[p]
     # Each pulse-ordered record's rows before pulse p, prepared once
     # (holistic A H10): pulse p's rows are off[p] + 1 .. off[p + 1], so a
     # range is selected without a search over the record. Rows of a pulse
@@ -945,7 +951,7 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
       xr = c(0L, cumsum(tabulate(xr_pulse, np))), rj = c(0L, cumsum(hd_nrej[p])), fl = c(0L, cumsum(hd_nfill[p])),
       mv = c(0L, cumsum(tabulate(mv_pulse, np))))
     list(np = np, logical_per = logical_per, base = base, pre0 = pre0, dec0 = dec0, risk0 = dec0 + ndec,
-         rej0 = rej0, fill0 = fill0, stop0 = fill0 + hd_nfill[p] + nrec, rows = rows, nctx = nctx, off = off)
+         rej0 = rej0, fill0 = fill0, stop0 = fill0 + hd_nfill[p] + nrec, rows = rows, nctx = nctx, ndec = ndec, off = off)
   }
   # Rows of pulses a..b of a record from its prepared offsets `off`.
   rows_in <- function(off, a, b) {
@@ -954,10 +960,10 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
     if (hi >= lo) seq.int(lo, hi) else integer()
   }
   # Expands pulses a..b of the committed records into the writer's explicit
-  # block (diagnostic sequence order) and implicit block (pulse-major, fills
-  # then holds). `carry` holds each instrument's position entering pulse a;
-  # the returned carry enters pulse b + 1.
-  loop_expand <- function(a, b, lay, carry) {
+  # block (diagnostic sequence order), its clean-fill pairs, its pulse
+  # headers and its position anchors. A clean hold is not a row: the header
+  # counts it and the decoder generates it (diagnostic-decoder.R).
+  loop_expand <- function(a, b, lay) {
     p <- seq.int(a, b)
     parts <- list()
     add <- function(seq, pulse, fields) parts[[length(parts) + 1L]] <<- c(list(seq = seq, pulse = pulse), fields)
@@ -1031,53 +1037,72 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
     # current-close decision row or a fill row, so holds and clean fills are
     # not built for it.
     if (!is.null(keep_fn)) explicit <- loop_keep(explicit)
-    # holds: every decision cell of a..b that is neither explicit nor a clean
-    # fill; a cell is (context ordinal, pulse), its run position ledgr_facts_rpos()
-    # The position changes of a..b: P1 settlements and fills.
-    ev <- ledgr_facts_moves(facts_state, fl, fr, rows_in(lay$off$mv, a, b), a)
-    implicit <- NULL
+    implicit <- pulses <- anchors <- NULL
     if (can_encode) {
-      hold <- outer(seq_len(n), lay$nctx[p], "<=")
-      hold[, hd_all_explicit[p]] <- FALSE
-      if (length(r)) hold[cbind(dr$k[r], dr$pulse[r] - a + 1L)] <- FALSE
+      # Clean fills: one certified pair per fill, in fill order.
       cf <- fr[fl$clean[fr]]
-      if (length(cf)) hold[cbind(fl$k[cf], fl$pulse[cf] - a + 1L)] <- FALSE
-      if (length(rr)) hold[cbind(rj$k[rr], rj$pulse[rr] - a + 1L)] <- FALSE
-      hc <- which(hold)
-      hk <- (hc - 1L) %% n + 1L
-      hp <- (hc - 1L) %/% n + a
-      rk <- ledgr_facts_rpos(facts_state, hk, hp)
-      hpos <- ledgr_facts_positions_at(ev, rk, hp, a, b, carry)
       fk <- fl$k[cf]
       fpl <- fl$pulse[cf]
-      ord <- order(c(fpl, hp), c(rep(0L, length(cf)), rep(1L, length(hc))), method = "radix")
-      kk <- c(fk, hk)[ord]
-      rq <- c(fl$pos[cf], rk)[ord]
-      pp <- c(fpl, hp)[ord]
-      m <- length(ord)
+      rq <- fl$pos[cf]
+      m <- length(cf)
       implicit <- list(
         n = m,
         run_id = rep_len(as.character(run_id), m),
-        decision_seq = as.integer(lay$dec0[pp] + kk),
-        execution_seq = as.integer(c(lay$fill0[fpl] + cf - hd_fill_start[fpl], rep(NA_integer_, length(hc)))[ord]),
-        decision_order = as.numeric((kk - 1) * n + rq),   # (ordinal - 1) x axis size + run position
-        ts_utc = ts_num[pp],
+        decision_seq = as.integer(lay$dec0[fpl] + fk),
+        execution_seq = as.integer(lay$fill0[fpl] + cf - hd_fill_start[fpl]),
+        decision_order = as.numeric((fk - 1) * n + rq),   # (ordinal - 1) x axis size + run position
+        ts_utc = ts_num[fpl],
         instrument_id = ids[rq],
-        target = c(fl$target[cf], hpos)[ord],
-        position_before = c(fl$position_before[cf], hpos)[ord],
-        decision_price = bars$close[cbind(rq, pulse_cols[pp])],
+        target = fl$target[cf],
+        position_before = fl$position_before[cf],
+        decision_price = bars$close[cbind(rq, pulse_cols[fpl])],
         decision_mark_source = rep_len("current_close", m),
         decision_mark_age = rep_len(0L, m),
-        fill_quantity = c(fl$qty[cf], rep(NA_real_, length(hc)))[ord],
-        fill_price = c(fl$price[cf], rep(NA_real_, length(hc)))[ord],
-        execution_ts_utc = c(fl$exec_ts[cf], rep(NA_real_, length(hc)))[ord],
-        event_seq = c(fl$evseq[cf], rep(NA_integer_, length(hc)))[ord],
-        position_after = c(fl$planned_position_after[cf], hpos)[ord]
+        fill_quantity = fl$qty[cf],
+        fill_price = fl$price[cf],
+        execution_ts_utc = fl$exec_ts[cf],
+        event_seq = fl$evseq[cf],
+        position_after = fl$planned_position_after[cf]
+      )
+      # One header per pulse with instrument decisions: the sequence before
+      # its first decision, its cells, and its clean holds, which are not
+      # stored: every cell that is neither an explicit decision, a clean
+      # fill nor a rejection (a cell is a context ordinal on a pulse).
+      width <- b - a + 1L
+      taken <- c((dr$pulse[r] - a) * n + dr$k[r], (fpl - a) * n + fk, (rj$pulse[rr] - a) * n + rj$k[rr])
+      taken <- tabulate((unique(taken) - 1L) %/% n + 1L, width)
+      block <- lay$ndec[p] > 0L
+      holds <- ifelse(block & !hd_all_explicit[p], lay$nctx[p] - taken, 0L)
+      if (any(holds < 0L) || any(!block & !hd_all_explicit[p] & lay$nctx[p] > 0L)) {
+        rlang::abort("A pulse's decision cells do not account for its stored decisions.", class = "ledgr_internal_error")
+      }
+      hp <- p[block]
+      pulses <- list(
+        run_id = rep_len(as.character(run_id), length(hp)),
+        ts_utc = ts_num[hp],
+        base_seq = as.integer(lay$dec0[hp]),
+        cells = as.integer(lay$ndec[hp]),
+        holds = as.integer(holds[block])
+      )
+      # Position anchors of a..b, copied from the exact owner: the net each
+      # P1 settlement installed (its last position-affecting event on the
+      # instrument and pulse) and the book net after a pulse's fills. One
+      # anchor per instrument, pulse and phase, a final zero included.
+      t <- rows_in(lay$off$mv, a, b)
+      mv <- facts_state$mv
+      t <- t[!duplicated((mv$pulse[t] - a) * n + mv$pos[t], fromLast = TRUE)]
+      pf <- fr[fl$position_delta[fr] != 0]
+      pf <- pf[!duplicated((fl$pulse[pf] - a) * n + fl$pos[pf], fromLast = TRUE)]
+      anchors <- list(
+        run_id = rep_len(as.character(run_id), length(t) + length(pf)),
+        instrument_id = ids[c(mv$pos[t], fl$pos[pf])],
+        ts_utc = ts_num[c(mv$pulse[t], fl$pulse[pf])],
+        phase = rep.int(c(1L, 4L), c(length(t), length(pf))),
+        net = c(mv$net[t], fl$net_after[pf]),
+        event_seq = as.integer(c(mv$evseq[t], fl$evseq[pf]))
       )
     }
-    # Positions entering b + 1: the book net after each instrument's last change in a..b.
-    carry[ev$k] <- ev$v
-    list(explicit = explicit, implicit = implicit, fill_rows = fr, carry = carry)
+    list(explicit = explicit, implicit = implicit, pulses = pulses, anchors = anchors, fill_rows = fr)
   }
   loop_keep <- function(block) {
     if (length(block$diagnostic_seq) == 0L) return(block)

@@ -303,13 +303,19 @@ test_that("fixed and membership diagnostic decoders refuse damaged sequence, ord
       cost_model = ledgr::ledgr_cost_zero())
     bt <- ledgr::ledgr_run(exp, run_id = id)
     on.exit(close(bt), add = TRUE)
+    logical <- ledgr:::ledgr_diagnostic_decode(con, id)
+    first <- logical[logical$stage == "decision" & nzchar(logical$instrument_id) &
+      logical$ts_utc == min(logical$ts_utc), ]
+    expect_identical(first$instrument_id, if (dynamic) c("BBB", "AAA") else c("AAA", "BBB"))
     rows <- DBI::dbGetQuery(con, "SELECT * FROM run_diagnostic_implicit WHERE run_id = ? ORDER BY decision_seq",
       params = list(id))
+    # The first pulse stores BBB's clean fill; AAA's clean hold is not a row
+    # (codec rule 2), so the damages below move to the fill's row.
     pulse <- rows[rows$ts_utc == min(rows$ts_utc), ]
-    expect_identical(pulse$instrument_id, if (dynamic) c("BBB", "AAA") else c("AAA", "BBB"))
+    expect_identical(pulse$instrument_id, "BBB")
     # Axis size two: order = (context rank - 1) * 2 + immutable axis rank.
-    expect_equal(as.numeric(pulse$decision_order), if (dynamic) c(2, 3) else c(1, 4), tolerance = 0)
-    expect_no_error(ledgr:::ledgr_diagnostic_decode(con, id))
+    expect_equal(as.numeric(pulse$decision_order), if (dynamic) 2 else 4, tolerance = 0)
+    hold_seq <- first$diagnostic_seq[first$instrument_id == "AAA"]
     for (damage in c("missing", "sequence", "axis", "context_and_sequence", "association")) {
       if (damage == "missing") {
         DBI::dbExecute(con, "DELETE FROM run_diagnostic_implicit WHERE run_id = ? AND decision_seq = ?",
@@ -319,9 +325,9 @@ test_that("fixed and membership diagnostic decoders refuse damaged sequence, ord
           params = list(id))
       } else {
         altered <- pulse
-        if (damage %in% c("sequence", "context_and_sequence")) altered$decision_seq <- rev(pulse$decision_seq)
-        if (damage == "axis") altered$decision_order[[1L]] <- if (dynamic) 1 else 2
-        if (damage == "context_and_sequence") altered$decision_order <- if (dynamic) c(4, 1) else c(3, 2)
+        if (damage %in% c("sequence", "context_and_sequence")) altered$decision_seq <- hold_seq
+        if (damage == "axis") altered$decision_order <- if (dynamic) 1 else 3
+        if (damage == "context_and_sequence") altered$decision_order <- if (dynamic) 4 else 2
         DBI::dbExecute(con, "DELETE FROM run_diagnostic_implicit WHERE run_id = ? AND ts_utc = ?",
           params = list(id, pulse$ts_utc[[1L]]))
         DBI::dbAppendTable(con, "run_diagnostic_implicit", altered)
@@ -336,6 +342,43 @@ test_that("fixed and membership diagnostic decoders refuse damaged sequence, ord
     }
     # The physical primary key separately refuses duplicate sequence evidence.
     expect_error(DBI::dbAppendTable(con, "run_diagnostic_implicit", pulse[1L, ]), class = "duckdb_error")
+    # Pulse headers and position anchors are evidence too. The run has one
+    # opening anchor (AAA) and one fill anchor (BBB, first pulse). Each damage
+    # refuses the whole trace and a read of one instrument at the last pulse,
+    # away from the damage.
+    run <- as.character(DBI::dbQuoteString(con, id))
+    first_header <- paste0("run_id = ", run, " AND ts_utc = (SELECT MIN(ts_utc) FROM run_diagnostic_pulses WHERE run_id = ", run, ")")
+    anchor <- function(phase) paste0("run_id = ", run, " AND phase = ", phase)
+    faults <- list(
+      list("coverage", paste("DELETE FROM run_diagnostic_pulses WHERE", first_header)),
+      list("coverage", paste("UPDATE run_diagnostic_pulses SET cells = cells + 1 WHERE", first_header)),
+      list("header evidence", paste("UPDATE run_diagnostic_pulses SET holds = holds - 1 WHERE", first_header)),
+      list("anchor evidence", paste("DELETE FROM run_diagnostic_anchors WHERE", anchor(0))),
+      list("anchor evidence", paste0("INSERT INTO run_diagnostic_anchors SELECT run_id, 'AAA', ts_utc, phase, net, 99 ",
+        "FROM run_diagnostic_anchors WHERE ", anchor(4))),
+      list("anchor evidence", paste("UPDATE run_diagnostic_anchors SET phase = 1 WHERE", anchor(4))),
+      list("anchor evidence", paste("UPDATE run_diagnostic_anchors SET event_seq = event_seq + 100 WHERE", anchor(4))),
+      list("anchor evidence", paste("UPDATE run_diagnostic_anchors SET net = net + 0.125 WHERE", anchor(4))),
+      list("anchor evidence", paste("UPDATE run_diagnostic_anchors SET net = net + 0.125 WHERE", anchor(0))),
+      # A bar outside the axis cannot stand in for a held instrument's missing close.
+      list("hold evidence", paste0("UPDATE snapshot_bars SET instrument_id = 'ZZZ' WHERE instrument_id = 'AAA' ",
+        "AND ts_utc = (SELECT MAX(ts_utc) FROM run_diagnostic_pulses WHERE run_id = ", run, ")")))
+    for (fault in faults) {
+      DBI::dbBegin(con)
+      expect_equal(DBI::dbExecute(con, fault[[2L]]), 1)
+      for (read in list(function() ledgr:::ledgr_diagnostic_decode(con, id),
+        function() ledgr:::ledgr_diagnostic_decode(con, id, instrument_id = "BBB", explain_ts_utc = max(logical$ts_utc)))) {
+        expect_error(read(), paste0(fault[[1L]], " is corrupt for run `", id, "`"), fixed = TRUE,
+          class = "ledgr_diagnostic_corrupt")
+      }
+      DBI::dbRollback(con)
+    }
+    expect_no_error(ledgr:::ledgr_diagnostic_decode(con, id))
+    # The keys refuse a second header of a pulse and a second anchor of a boundary.
+    for (table in c("run_diagnostic_pulses", "run_diagnostic_anchors")) {
+      expect_error(DBI::dbExecute(con, paste0("INSERT INTO ", table, " SELECT * FROM ", table, " WHERE run_id = ", run,
+        " LIMIT 1")), class = "duckdb_error")
+    }
     close(bt)
   }
 })

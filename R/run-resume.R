@@ -17,6 +17,8 @@ ledgr_run_restart_nonterminal <- function(con,
         "run_telemetry",
         "run_diagnostic_coverage",
         "run_diagnostic_implicit",
+        "run_diagnostic_pulses",
+        "run_diagnostic_anchors",
         "run_diagnostic_summary",
         "run_diagnostics",
         "equity_curve",
@@ -47,10 +49,8 @@ ledgr_run_restart_nonterminal <- function(con,
   # Replacement and opening publication are one boundary. A condition in
   # either half leaves the previous attempt untouched; the run exit guard
   # records the failed invocation without producing mixed attempt output.
-  next_event_seq <- if (isTRUE(is_restart)) {
-    DBI::dbWithTransaction(con, restart())
-  } else {
-    restart()
-  }
+  # A first attempt publishes in one transaction too: its opening postings
+  # and their anchors exist together or not at all.
+  next_event_seq <- DBI::dbWithTransaction(con, restart())
   list(next_event_seq = next_event_seq)
 }
