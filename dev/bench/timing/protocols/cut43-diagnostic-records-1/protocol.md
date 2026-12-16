@@ -79,9 +79,11 @@ inclusive interval it is taken from:
   publication's layout calls) to the return of the fold's commit
   (`DBI::dbCommit`): the layout, the expansion, the appends, the completion
   row and the commit, less the summary calls and the validation calls inside
-  that interval, each once. The few statements of the publication before
-  that first call are not in it. A fold with no layout mark or no commit has
-  no such clock, and none is estimated.
+  that interval, each once. Before this mark, publication checks for no
+  pulses and layout assigns np, constructs p, and extracts and converts
+  hd_has_recon[p] to nrec. This pulse-sized setup is excluded; the clock
+  starts at ledgr_marks_part_counts(), not at loop_layout() entry. A fold
+  with no layout mark or no commit has no such clock, and none is estimated.
 - **After the commit:** from the commit's return to the fold's return, the
   equity record and the returned state, reported apart. The run's
   finalization outside the fold is the named step `ledgr_run_finalize`.

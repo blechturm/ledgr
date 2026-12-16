@@ -48,3 +48,4 @@
 "broad",50601,100,138423,"none",100,100,0,0,100,0,0,0,0,0,0,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA
 "signed_zero_residual",10,0,17601,"none",0,0,0,0,0,0,0,0,0,0,0,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA
 "signed_zero_stopped",5,1,12979,"none",1,1,1,0,0,0,0,0,0,0,0,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA
+"signed_zero_risk_stop",7,0,14414,"none",0,0,0,0,0,0,0,0,0,0,0,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA,NA

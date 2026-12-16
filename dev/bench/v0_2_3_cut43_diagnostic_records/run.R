@@ -426,6 +426,20 @@ families <- list(
     cost_model = zero,
     opening = ledgr::ledgr_opening(cash = 1e16, positions = c(A = 1), cost_basis = c(A = 1))),
     "signed-zero-stopped"),
+  # The third and last stored route: a risk-mark stop keeps the decision
+  # segment before the risk chain, here a current-close target of negative
+  # zero beside a position of positive zero and no post-risk target (close
+  # review of workstream 71, round 3, finding 1).
+  signed_zero_risk_stop = function() run(ledgr::ledgr_experiment(
+    env$availability_snapshot(list(AAA = rep(NA_real_, 4), ZERO = rep(10, 4))),
+    function(ctx, params) {
+      target <- ctx$hold()
+      target[["ZERO"]] <- -0
+      if (ctx$ts_utc == "2020-01-02T16:00:00Z") target[["AAA"]] <- 2
+      target
+    }, opening = ledgr::ledgr_opening(100),
+    risk_chain = ledgr::ledgr_risk_max_weight(0.5), cost_model = zero),
+    "signed-zero-risk-stop"),
   # 8. fractional quantities, a broad book of holds, a sale to zero
   fractional = function() run(ledgr::ledgr_experiment(bars_snapshot(list(AAA = rep(13.37, 48))), function(ctx, params) {
     i <- as.integer(as.Date(substr(ctx$ts_utc, 1L, 10L)) - as.Date("2020-01-01") + 1L)

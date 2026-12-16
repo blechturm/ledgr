@@ -51,3 +51,15 @@ Neither finding is applied: this would be the third correction round on
 workstream 71, which stops for the maintainer's disposition. The README's
 state and LDG-3340's evidence are changed only to say that item 1 is open
 for the missing record.
+
+**Applied (Claude, 2026-12-16).** The maintainer answered "yes" to adding
+the third signed-zero case and the protocol sentence and to a fourth review
+round. Finding 1: `signed_zero_risk_stop` is in `run.R` as written above and
+frozen from the pinned base build (50 families, 987 tables, 58,259 trace
+rows); it reproduces on the base and equals the candidate, on a first read
+and after reopen, and in its stored tables (1,330 compared tables, 294 of
+them stored). Field map on the 50 families: 965 blocks, 54,118 cells, 51,106
+holds, 672 all-hold blocks, 170 with none, every violation count zero.
+Finding 2: the protocol's two sentences are replaced with the report's text.
+This is a third late extraction; the lateness stays for the maintainer's
+disposition.
