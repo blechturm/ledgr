@@ -4,10 +4,9 @@ Entry record of [Cut 43](../../../inst/design/ledgr_v0_2_3_spec_packet/tickets.y
 (stored diagnostic trace redesign, macro WS17). Nothing under `R/`, `src/` or
 `tests/` changes with this folder.
 
-**State.** Items 1 to 5 of LDG-3340 are done and item 6's protocol is
-registered. Three of the 50 families were frozen late (finding 5). The base
-A/A window and entry measurements remain open; they wait for the
-maintainer's word that the machine is free.
+**State.** LDG-3340 is done: items 1 to 5, the registered protocol, and the
+base A/A window with the entry measurements (2026-12-16, below). Three of
+the 50 families were frozen late (finding 5).
 
 ## Files
 
@@ -458,6 +457,85 @@ On the base build the first diagnostic read validates; `ledgr_run_open()`
 does not. The protocol's first-read clock runs from the verified snapshot to
 the first read's return, so it holds both.
 
+## Base A/A window and entry measurements
+
+Run once on 2026-12-16 at the maintainer's word, from a checkout at the
+protocol's commit, on the pinned base library (product `2fc398a0`) in both
+arms. Records, slot copies and logs are outside the repository; the
+figures here are medians and counts.
+
+**The window is a valid record.** 160 slots, none dead; no foreign R
+process (`timing/gates.R`: host clear, `CUT43_AA_RECORDED`). The base
+against itself on the four ratio gates: later full table 1.0003, later
+history 1.0155, first full table 1.0040, first history 1.0009. All four are
+inside the screen of half the gate's margin (0.975 to 1.025 for the 1.05
+gates).
+
+Base medians on the gated cells (unscheduled full-history run unless
+named). The gate window measures its own base arm; these are not its
+denominator.
+
+| Gate | Base | Limit |
+| --- | --- | --- |
+| Validation before commit | 2.76 s | 0.75 s |
+| Validation on a first read | 2.72 s | 0.75 s |
+| Validation peak, unscheduled run | 4,539 MiB | 1,536 MiB |
+| Validation peak, scheduled run | 1,229 MiB | 1,536 MiB |
+| Later full table | 1.84 s | 1.60 of base |
+| Later history | 4.02 s | 1.05 of base |
+| First full table | 4.75 s | 1.05 of base |
+| First history | 7.14 s | 1.05 of base |
+| Later decision | 2.53 s | 1.00 s |
+| First decision | 5.68 s | 2.00 s |
+
+The six invocation cells, recorded and not gated:
+
+| Cell | Median | A/A noise | Peak |
+| --- | --- | --- | --- |
+| `run_sharadar_long` | 12.44 s | 54 ms | 1,815 MiB |
+| `run_sharadar_short` | 8.16 s | 53 ms | 1,641 MiB |
+| `run_dense` | 1.73 s | 10 ms | 411 MiB |
+| `sweep_sharadar_short` | 7.79 s | 45 ms | 1,234 MiB |
+| `sweep_dense` | 2.09 s | 10 ms | 297 MiB |
+| `run_sharadar_long_unscheduled` | 31.30 s | 98 ms | 5,559 MiB |
+
+On the unscheduled run the validation before commit is 2.77 s and lifts
+the process by 3,986 MiB; it sets that run's peak.
+
+**Phase sampler, base build** (`timing/marks.R`, one untimed process
+each):
+
+| | Unscheduled | Month start |
+| --- | --- | --- |
+| Run | 30.8 s, peak 5,105 MiB | 13.3 s, peak 1,814 MiB |
+| Validation in the run | 2.64 s in 3 calls | 0.86 s in 3 calls |
+| Summary, exclusive of validation | 0.31 s | 0.24 s |
+| Terminal build and write, layout to commit | 8.75 s (6.32 s exclusive) | 1.83 s (1.26 s exclusive) |
+| After the commit | 0.01 s | 0.01 s |
+| First full read | 5.0 s for 3,777,701 rows, peak 4,807 MiB | 0.9 s for 195,687 rows, peak 1,230 MiB |
+| Validation in that read | 3.00 s | 0.71 s |
+| Decode, exclusive of validation | 1.96 s | 0.13 s |
+
+The largest single rise is the validation's axis query: 2,714 MiB in the
+unscheduled run and 3,567 MiB in its first read. Snapshot verification
+takes about 1,100 MiB in every process.
+
+**Scale shapes, base build** (`timing/shapes.R`, made-up data, scale 1):
+
+| | `held_nonmembers_long` | `fills_1500k` | `fills_2000k` |
+| --- | --- | --- | --- |
+| Run | 4.9 s | 23.9 s | 31.4 s |
+| Process peak of the run | 1,318 MiB | 1,677 MiB | 1,851 MiB |
+| Store | 134 MiB | 332 MiB | 430 MiB |
+| Stored rows (`run_diagnostics`) | 5,001 | 15,201 | 20,201 |
+| Compact pairs | 200 | 1,499,900 | 1,999,900 |
+| Compact holds | 952,300 | 0 | 0 |
+| Logical rows | 957,701 | 3,015,001 | 4,020,001 |
+| Ledger events | 200 | 1,499,900 | 1,999,900 |
+| Validation on a read | 0.78 s (4 calls) | 0.60 s (2 calls) | 0.88 s (2 calls) |
+| Process at the validation's entry and exit | 344 and 1,117 MiB | 341 and 865 MiB | 351 and 1,033 MiB |
+| One history explanation | 1.64 s, 4,525 rows | 5.97 s, 15,000 rows | 8.15 s, 20,000 rows |
+
 ## LDG-3341: the summary from the fold
 
 The candidate equals the frozen records on every family and on both private
@@ -478,9 +556,6 @@ build without the two explicit validation calls:
 
 ## Open
 
-- The base A/A window of the protocol and the entry measurements (the phase
-  sampler and the scale shapes on the base build): they need the reserved
-  host and the maintainer's word.
 - The stored-run witnesses of the rounding rule that need the new anchors
   (the opening anchor equals the configured position; every later anchor
   equals the kernel's net) are shown here on the positions the base build's

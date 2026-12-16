@@ -16538,7 +16538,7 @@ tickets:
   - id: "LDG-3340"
     title: "Freeze the trace records, the field and boundary maps and the base measurements before any product edit"
     workstream: 71
-    status: "open"
+    status: "complete"
     priority: "P1"
     effort: "L"
     dependencies: []
@@ -16676,6 +16676,30 @@ tickets:
         scratch demonstration of one has no reachable case and returns to
         the maintainer before that ticket. Open: the base A/A window and
         the entry measurements of item 6.
+      - >-
+        2026-12-16, item 6's measurements, at the maintainer's word (two
+        idle IDE R kernels were stopped first, also at his word). The base
+        A/A window ran once from a checkout at 9bf311a1 with the pinned
+        base library in both arms: 160 slots, none dead, no foreign R
+        process; the frozen checker reports the host clear and
+        CUT43_AA_RECORDED. The base against itself on the four ratio gates
+        is 1.0003 (later full table), 1.0155 (later history), 1.0040
+        (first full table) and 1.0009 (first history), all inside the
+        screen. Base medians on the unscheduled full-history run:
+        validation 2.76 s before commit and 2.72 s on a first read (limit
+        0.75 s); validation peak 4,539 MiB, and 1,229 MiB on the scheduled
+        run (limit 1,536 MiB); later full table 1.84 s, later history
+        4.02 s, first full table 4.75 s, first history 7.14 s; later
+        decision 2.53 s (limit 1.00 s) and first decision 5.68 s (limit
+        2.00 s). The six invocation cells are recorded with their A/A
+        noise (10 to 98 ms); the unscheduled run takes 31.30 s at a peak
+        of 5,559 MiB, which its validation sets (a rise of 3,986 MiB).
+        Entry measurements on the base build: the phase sampler on both
+        schedules (run and first full read) and the three scale shapes
+        (run and read), each one process, all exit 0; their figures are
+        in the entry record's section "Base A/A window and entry
+        measurements". These do not supply the denominator of the gate
+        window. Nothing is open on this ticket.
   - id: "LDG-3341"
     title: "Compute the run summary from the fold's records and make the validation before commit an explicit step"
     workstream: 71
