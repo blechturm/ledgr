@@ -27,3 +27,9 @@ until the maintainer has read brief and report together; accepting it is
 his step. Still open and not closed by this report: LDG-3340's base A/A
 window and entry measurements, the three late extractions, and the order of
 review before measurement.
+
+**Accepted (2026-12-16).** The maintainer answered "accepted" to the report
+of this round. Claude's reading: the review is accepted as it stands, with
+the three late extractions and the order it ran in. LDG-3340 stays open for
+the base A/A window and the entry measurements; finding 7 stays the
+maintainer's before LDG-3343.
