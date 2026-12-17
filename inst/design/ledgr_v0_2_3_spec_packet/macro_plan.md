@@ -2294,7 +2294,7 @@ implementation.
   read; stored rows, bytes, publication time and explanation latency
   recorded before and after.
 - **Implemented by [Cut 43](tickets.yml) (workstreams 71 and 72, LDG-3340 to
-  LDG-3344 and LDG-3210; 2026-12-17, close pending).** Diagnostic codec
+  LDG-3344 and LDG-3210; closed 2026-12-17).** Diagnostic codec
   rule 2 and store schema 129: a clean hold is no longer a stored row, each
   decided pulse stores one header and each position boundary one exact
   anchor, the summary comes from the fold's own records, and one validation
@@ -2311,7 +2311,14 @@ implementation.
   [evidence record](../../../dev/bench/v0_2_3_cut43_diagnostic_records/README.md).
   Not built: keeping the prepared provider between reads. LDG-3339 and the
   DuckDB stopgap of Cut 42 are unchanged. No speed, size or memory claim is
-  published from these records.
+  published from these records. Workstream 72's close review found three
+  gaps in the validation after the gate window (a header's time, the summary
+  before commit, one row's recording time); they are closed with witnesses,
+  round 3 passed, and the maintainer kept the timing record for the
+  corrected build. With the close he also had the hold-buffer sentence of
+  the fold-core contract passage replaced. The next choice in this plan is
+  the maintainer's; the final format/data freeze (rule 5) follows this work,
+  and LDG-3339 still waits for its place.
 
 ## 4. Cut strategy
 

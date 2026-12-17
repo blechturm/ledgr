@@ -12,7 +12,9 @@ gate window of LDG-3210 ran on 2026-12-17: a valid record, every gate
 passed (its section below, with what got slower or larger). Rounds 1 and 2
 of workstream 72's close review then found three gaps in the validation;
 they are closed, and the window measured the build before those
-corrections (findings 11 and 12).
+corrections (findings 11 and 12). Round 3 passed. The maintainer accepted
+the review and the close of the cut on 2026-12-17 and kept the window's
+record for the corrected build ("Closed", at the end).
 
 ## Files
 
@@ -475,7 +477,7 @@ today and refuse there too.
    For the maintainer's disposition.
 12. **The gate window measured the build before the close review's
    corrections.** Whether it stands is the maintainer's decision (LDG-3210's
-   section, "After the window").
+   section, "After the window"). On 2026-12-17 he let it stand.
 13. **A physical row's execution time is checked only on a filled
    execution (close review round 3).** The execution time of a sizing,
    reconciliation or no-fill row can be changed in the store and is
@@ -921,7 +923,8 @@ one the summary read takes 0.02 s and the changed interval statement
 0.04 s against 0.01 s. A first read read the summary on the measured build
 too (twice, where a read cache exists; once now); the validation before
 commit gains that read. The decoder is unchanged. These two figures are
-not a gate result.
+not a gate result. On 2026-12-17 the maintainer let the window's record
+stand for the corrected build, without a fresh measurement.
 
 ## LDG-3344: identity and final verification
 
@@ -950,17 +953,26 @@ in `inst/design/contracts.md`. One sentence is not the synthesis's ("It
 binds snapshot hash rule 5 and diagnostic codec rule 2.", because "without
 changing the table catalogue" is false of schema 129). One is not
 installed: private transient preparation or proof reuse, which was not
-built. The fold-core passage that still sends the certified clean pairs
-"and holds" to the codec buffer is outside the three accepted replacements
-and is left for the maintainer.
+built. The fold-core passage that sent the certified clean pairs "and
+holds" to the codec buffer was outside the three accepted replacements; at
+the close the maintainer had it replaced with the review's text.
 
-## Open
+## Closed
 
 Workstream 72's close review passed in round 3 (reports in the packet:
-`ws72_close_review.md`, `_round2.md`, `_round3.md`). With the maintainer:
+`ws72_close_review.md`, `_round2.md`, `_round3.md`). On 2026-12-17 the
+maintainer accepted it and the close of the cut ("all accepted"). Put to
+him and accepted:
 
-- acceptance of that review and the close of the cut;
-- whether the gate window stands for the corrected build (finding 12);
-- the fold-core contract sentence that still names a hold buffer (the
-  review gives its replacement text three times);
-- the dispositions of findings 7 to 11 and 13.
+- the review, with the three gaps it found in the validation and its two
+  stated limits (changes made in step across several stored facts; finding
+  13);
+- the gate window's record stands for the corrected build (finding 12);
+- the fold-core contract sentence is replaced with the review's text;
+- the production abort in `ledgr_facts_moved`, the two changed test setups
+  (findings 8 and 11), the validation's order and cause words (finding 10)
+  and the contract sentence that differs from the synthesis.
+
+Findings 1 to 4 and 6 stay recorded here and were not put to him
+separately; findings 7 and 9 were reported to him and are taken as
+accepted with the review (Claude's reading). Nothing is pushed.

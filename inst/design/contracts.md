@@ -263,9 +263,9 @@ Accepted change pending: [OMS order lifecycle](decisions.md#oms-order-lifecycle)
   staging buffer and no staging-capacity refusal (LR-28). After the loop the
   committed records are expanded by pulse range and written in batches of at
   most 65,536 rows: physical residual rows to the bounded diagnostic writer
-  and, when the sink has a codec, the certified implicit clean pairs and
-  holds to its codec buffer; the memory sink's keep filter and sequence gaps
-  are unchanged. P1 writes one equity row per valued pulse into the fold
+  and, when the sink has a codec, certified clean-fill pairs to its codec
+  buffer, and pulse decision headers and position anchors to their evidence
+  tables; the memory sink's keep filter and sequence gaps are unchanged. P1 writes one equity row per valued pulse into the fold
   equity record, preallocated to the pulse count, which cannot overflow and
   has no capacity refusal (LR-30). E hands its used prefix to finalization
   and to the memory sink's inline summary; the memory sink holds no equity
