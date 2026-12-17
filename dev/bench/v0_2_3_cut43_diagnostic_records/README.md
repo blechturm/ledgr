@@ -8,7 +8,8 @@ Entry record of [Cut 43](../../../inst/design/ledgr_v0_2_3_spec_packet/tickets.y
 base A/A window with the entry measurements (2026-12-16, below). Three of
 the 50 families were frozen late (finding 5). LDG-3342 and LDG-3343 are
 implemented (codec rule 2, store schema 129; their sections below). The
-gate window of LDG-3210 is open.
+gate window of LDG-3210 ran on 2026-12-17: a valid record, every gate
+passed (its section below, with what got slower or larger).
 
 ## Files
 
@@ -716,7 +717,166 @@ build without the two explicit validation calls:
 | Fold raises | its own strategy error; validated after the exception row | its own error; not validated |
 | Fold raises, its row stored under another sequence | its own strategy error; validated | its own error; not validated |
 
+## LDG-3210: the gate window
+
+Run once on 2026-12-17 at the maintainer's word, from a clean checkout at
+the protocol's commit: the pinned base library (product `2fc398a0`) against
+the installed build of commit `48c16211`, so the change of LDG-3341 is in
+the candidate arm too. Records, slot copies and logs are outside the
+repository; the figures here are medians and counts.
+
+**The window is a valid record and every gate passed.** 160 slots, none
+dead; no foreign R process in this window or in the A/A window
+(`timing/gates.R`: host clear, `CUT43_GATES_PASS`, checker exit 0). The four
+ratio gates are judged against the A/A ratios of the base window above, all
+inside the screen.
+
+| Gate | Base | Candidate | Judged | Limit |
+| --- | --- | --- | --- | --- |
+| Validation before commit | 2.69 s | 0.32 s | 0.32 s | 0.75 s |
+| Validation on a first read | 2.75 s | 0.35 s | 0.35 s | 0.75 s |
+| Validation peak, unscheduled run | 4,536 MiB | 1,227 MiB | 1,227 MiB | 1,536 MiB |
+| Validation peak, scheduled run | 1,223 MiB | 1,224 MiB | 1,224 MiB | 1,536 MiB |
+| Later full table | 1.85 s | 2.24 s | 1.21 | 1.60 |
+| Later history | 4.02 s | 2.28 s | 0.57 | 1.05 |
+| First full table | 4.78 s | 2.76 s | 0.58 | 1.05 |
+| First history | 7.13 s | 3.08 s | 0.43 | 1.05 |
+| Later decision | 2.51 s | 0.75 s | 0.75 s | 1.00 s |
+| First decision | 5.65 s | 1.34 s | 1.34 s | 2.00 s |
+
+**What got slower or larger.** None of it is gated; all of it is the cost
+of rebuilding holds on a read and of one anchor per fill.
+
+- A later full-table read of the unscheduled run: 1.85 to 2.24 s (1.21,
+  inside its gate of 1.60).
+- A later full-table read of the month-start run: 0.17 to 0.35 s (2.0
+  times). The gate names the unscheduled run only.
+- The two made-up fill shapes (a fill on every instrument on every pulse):
+  the run is 7% slower, its process peak 19% higher and its store 16% larger,
+  and the validation on a read takes 0.70 and 1.00 s against 0.60 and 0.88 s
+  (table below). The 0.75 s gate is on the real run; on the 2 million fill
+  shape the validation is above that figure, as it was on the base.
+
+**The six invocation cells**, recorded and not gated. No cell is slower
+beyond its A/A noise.
+
+| Cell | Base | Candidate | Paired change | A/A noise | Peak, base to candidate | Validation, candidate |
+| --- | --- | --- | --- | --- | --- | --- |
+| `run_sharadar_long` | 12.39 s | 11.31 s | -1,112 ms | 54 ms | 1,813 to 1,307 MiB | 0.20 s |
+| `run_sharadar_short` | 8.17 s | 7.76 s | -394 ms | 53 ms | 1,660 to 1,303 MiB | 0.19 s |
+| `run_dense` | 1.72 s | 1.38 s | -332 ms | 10 ms | 411 to 339 MiB | 0.05 s |
+| `sweep_sharadar_short` | 7.79 s | 7.74 s | -55 ms | 45 ms | 1,238 to 1,274 MiB | none |
+| `sweep_dense` | 2.08 s | 2.10 s | +6 ms | 10 ms | 298 to 296 MiB | none |
+| `run_sharadar_long_unscheduled` | 31.27 s | 23.33 s | -8,042 ms | 98 ms | 5,532 to 1,405 MiB | 0.32 s |
+
+The sweeps keep no trace; the 36 MiB on `sweep_sharadar_short`'s peak is
+recorded without a noise figure (peaks have none). On the unscheduled run
+the validation before commit lifts the process by 99 MiB (3,986 MiB on the
+base) and is still the last rise to that run's peak. A run validates once
+(three times on the base).
+
+**The four read cells.** The month-start cell is the other read family the
+protocol registers; the proof families are not timed.
+
+| Cell | First read | Later read | Validation | Process peak of the slot |
+| --- | --- | --- | --- | --- |
+| `read_full_unscheduled` | 4.78 to 2.76 s | 1.85 to 2.24 s | 2.75 to 0.35 s | 4,536 to 3,251 MiB |
+| `read_history_unscheduled` | 7.13 to 3.08 s | 4.02 to 2.28 s; the other instrument 4.13 to 2.54 s | 2.74 to 0.36 s | 4,533 to 1,224 MiB |
+| `read_point_unscheduled` | 5.65 to 1.34 s | 2.51 to 0.75 s | 2.74 to 0.36 s | 4,533 to 1,225 MiB |
+| `read_full_scheduled` | 0.71 to 0.60 s | 0.17 to 0.35 s | 0.51 to 0.23 s | 1,223 to 1,224 MiB |
+
+The cold snapshot opening is 3.5 s in both arms and sets about 1,220 MiB of
+every read process before any diagnostic work. The full-result peak is the
+first row: 3,251 MiB with the 3.78 million rows built.
+
+**Phase sampler, final candidate** (`timing/marks.R` with
+`timing/steps_final.txt`, one untimed process each; the base is in the entry
+section above):
+
+| | Unscheduled | Month start |
+| --- | --- | --- |
+| Run | 23.8 s, peak 1,451 MiB | 11.4 s, peak 1,342 MiB |
+| Validation in the run | 0.39 s in 1 call | 0.31 s in 1 call |
+| Summary, exclusive of validation | 0.08 s | 0.06 s |
+| Terminal build and write, layout to commit | 1.86 s (1.43 s exclusive) | 0.90 s (0.58 s exclusive) |
+| After the commit | 0.01 s | 0.01 s |
+| First full read | 3.0 s for 3,777,701 rows, peak 2,526 MiB | 0.8 s for 195,687 rows, peak 1,243 MiB |
+| Validation in that read | 0.56 s | 0.42 s |
+| Decode, exclusive of validation | 2.35 s | 0.30 s |
+| R heap maximum, run and read | 944 and 740 MiB | 944 and 130 MiB |
+
+Where the memory rises: snapshot verification takes about 1,100 MiB in
+every process; the feature series about 107 MiB in a run; the validation's
+axis query 106 MiB in the unscheduled run and nothing above the snapshot's
+level in a read; the decode query 1,281 MiB in the unscheduled full read,
+which sets that read's peak. The validation builds nothing in R. DuckDB's
+own memory was not read apart from the process working set.
+
+**Scale shapes, base to final candidate** (`timing/shapes.R`, made-up data,
+scale 1; one process each):
+
+| | `held_nonmembers_long` | `fills_1500k` | `fills_2000k` |
+| --- | --- | --- | --- |
+| Run | 4.9 to 3.3 s | 23.9 to 25.6 s | 31.4 to 33.6 s |
+| Process peak of the run | 1,318 to 785 MiB | 1,677 to 2,001 MiB | 1,851 to 2,213 MiB |
+| Store | 134 to 87 MiB | 332 to 385 MiB | 430 to 499 MiB |
+| Stored rows (`run_diagnostics`) | 5,001 | 15,201 | 20,201 |
+| Pair rows | 200 | 1,499,900 | 1,999,900 |
+| Hold rows stored | 952,300 to 0 | 0 | 0 |
+| Headers | 5,000 | 15,000 | 20,000 |
+| Anchors | 200 | 1,499,900 | 1,999,900 |
+| Holds a full read rebuilds | 952,300 | 0 | 0 |
+| Logical rows | 957,701 | 3,015,001 | 4,020,001 |
+| Validation on a read | 0.78 to 0.24 s | 0.60 to 0.70 s | 0.88 to 1.00 s |
+| Process at the validation's exit | 1,117 to 559 MiB | 865 to 983 MiB | 1,033 to 1,170 MiB |
+| One history explanation | 1.64 to 1.22 s | 5.97 to 1.26 s | 8.15 to 1.74 s |
+
+Every validation exit is below the 1,536 MiB figure.
+
+**Storage of the two real runs.** Rows by table and kind are the third
+column of the table under LDG-3342 (3,712,905 hold rows before, none now;
+7,557 headers and 79,142 anchors added; stored rows and pair rows
+unchanged). Store file after the run, from the phase sampler's stores (the
+same runs as the read cells'): unscheduled 907 to 626 MiB, month start 621
+to 608 MiB, over a registered input store of about 598 MiB in both forms.
+No saving is claimed from a row ratio.
+
+**Buffers** (read from the code, not measured). The terminal transfer
+expands at most 65,536 rows per batch. The writer holds one chunk for
+stored rows and one for pair rows, each of the smaller of 65,536 rows and
+the rows the fold can write; headers and anchors pass through in pieces of
+at most 65,536 rows without a buffer of their own. Through them on the two
+real runs: 102,291 stored rows, 79,096 pair rows, 7,557 headers and 79,142
+anchors; residual hold rows 0.
+
+## LDG-3344: identity and final verification
+
+**Identity.** On the stored unscheduled full-history run, base against final
+candidate: snapshot ids, snapshot hashes and hash rule (5) equal; run
+configuration hash equal (the configuration JSON differs in its two store
+paths only); feature-engine version equal; ledger event count equal. Every
+economic and explanation table of the 50 families and the two private runs
+equals its frozen base record, on a first read and after reopen (above).
+The store is schema 129 under diagnostic codec rule 2. The store
+fingerprint is the canonical JSON of the format bindings; it differs from
+the base's in exactly two values, `ledgr_diagnostic_codec_rule_version`
+(1 to 2) and `ledgr_experiment_store_schema_version` (128 to 129).
+
+**Final verification**, on a library installed from the product code of
+`48c16211`: the whole suite with debug on and with debug off (77 files,
+8,300 expectations each, none failed); `tools/debug-comparison.R` identical
+on 12 workloads and 57 outputs; package build and `R CMD check` Status: OK;
+the blocking lint on 229 files without a finding.
+
+**Contract text.** The three passages of synthesis Section 3 are installed
+in `inst/design/contracts.md`. One sentence is not the synthesis's ("It
+binds snapshot hash rule 5 and diagnostic codec rule 2.", because "without
+changing the table catalogue" is false of schema 129). One is not
+installed: private transient preparation or proof reuse, which was not
+built. The fold-core passage that still sends the certified clean pairs
+"and holds" to the codec buffer is outside the three accepted replacements
+and is left for the maintainer.
+
 ## Open
 
-- The gate window of LDG-3210 and the phase sampler and scale shapes on the
-  final candidate.
+- Workstream 72's Type 1 close review and the maintainer's close.

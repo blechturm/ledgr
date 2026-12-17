@@ -1667,8 +1667,8 @@ Accepted change pending:
 <a id="contract-persistence-current-format"></a>
 ### Current Store Format
 
-- Experiment-store schema 128 is the sole current store schema. It binds
-  snapshot hash rule 5 without changing the table catalogue. It retains
+- Experiment-store schema 129 is the sole current store schema. It binds
+  snapshot hash rule 5 and diagnostic codec rule 2. It retains
   the accounting event JSON envelope with the typed `ledger_events` columns
   bound by the accounting contract, and retains the canonical
   strategy-schedule declaration and hash in `run_provenance` and
@@ -1676,14 +1676,16 @@ Accepted change pending:
   readers recover and verify the declaration rather than inferring it from
   diagnostics. The store fingerprint also binds
   `ledgr_diagnostic_codec_rule_version`. Physical diagnostic residuals,
-  certified implicit clean pairs and holds, logical coverage and compact
-  exact run summaries are one current representation; missing or mismatched
-  codec evidence refuses and no compatibility reader exists. It stores no
+  compact clean-fill pairs, certified pulse decision headers, exact position
+  anchors, logical coverage and exact run summaries form the sole current
+  diagnostic representation under codec rule 2. Missing or inconsistent
+  evidence refuses; older representations have no compatibility reader. It
+  stores no
   `walk_forward_folds.hydration_start_utc` column, and its sealed
   corporate-action provenance distinguishes assumed from evidenced knowledge
   (Cut 17 LDG-3085). Neither `runs` nor `run_telemetry` has an
   `execution_mode` column (LR-12). Saved sweeps persist both scoring bounds.
-  Schema-127 and earlier stores are older stores. One opener and
+  Schema-128 and earlier stores are older stores. One opener and
   one gate compare its version and canonical format fingerprint before any
   package-owned persistent read or write. `mode = "create"` may initialize an
   empty file transactionally with the marker written last; every non-empty
@@ -1706,11 +1708,20 @@ Accepted change pending:
 
 - Availability-aware direct runs preserve one logical decision trace row per
   invoked axis ID plus ordered risk, execution, reconciliation, and stop
-  evidence. Exact current-close clean decisions and fills/holds may use the
-  certified implicit codec; every difference remains a typed physical
-  residual. Scheduled skips, stops and errors are always physical. Missing,
-  duplicated or corrupt coverage/association evidence refuses with
-  `ledgr_diagnostic_corrupt`; absence never means hold.
+  evidence. Exact current-close clean fills may use certified compact pairs.
+  Clean holds may be represented by pulse decision headers and exact final
+  book-net anchors; every unproved field or path remains physical residual
+  evidence. Headers certify presence, axis extent, omitted-hold count and
+  sequence interval. Anchor keys cover all accepted position-affecting ledger
+  boundaries, including openings, uniquely and without unexplained extras.
+  Whole-trace production validation before fold commit and before diagnostic
+  reads checks stored association/order, interval coverage, axis-conditioned
+  finite closes, anchor completeness and ledger consistency within the cut's
+  fixed arithmetic-derived bound. It neither generates holds nor recomputes
+  anchors. Scheduled skips, stops and errors remain physical. Missing,
+  duplicated or corrupt evidence refuses `ledgr_diagnostic_corrupt`; absence
+  never means hold. Producer summaries preserve the exact terminal reduction
+  values/order; they do not replace publication validation.
   Expected valuation exhaustion, unavailable risk marks, unsupported terminal
   settlement, and reconciliation stops return through the normal fold
   transaction and finalize as `INCOMPLETE`, preserving only accepted prefix
@@ -2999,13 +3010,20 @@ and `AAA` a held nonmember, each holding 5:
   the logical trace. The decoder preserves column order and types, typed
   missing values, exact values and JSON bytes, timestamps, associations,
   row order and `diagnostic_seq`. It executes no strategy, custom indicator,
-  risk or cost callback and writes no table, projection, metadata or cache.
+  risk or cost callback and writes no persistent table, projection, metadata
+  or cache.
   Filtered explanation reads decode only their requested dependency window;
   `availability` is the common execution-state view, using prepared constants
   on a bar-native fixed basket and sealed facts plus the stored effective plan
   on a declared-session clock. Neither
   view executes strategy code, reconstructs a strategy target, writes durable
   rows, or changes run identity.
+  Whole-trace validation, or its valid persisted-state proof, precedes every
+  diagnostic result, including point/filtered reads; only the requested
+  dependency window is decoded.
+  Other result readers retain their existing validation boundaries; damage
+  to diagnostic explanations does not add a refusal to their independent
+  economic tables. The full logical trace remains available by default.
 - Availability result reads derive marks from history starting at the data
   start, as the fold does, so a run's first pulse may report a stale mark from
   before its scoring start. A continued carry window's final decision is

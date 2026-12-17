@@ -1,5 +1,18 @@
 # ledgr (development version)
 
+## Stored diagnostic trace
+
+- Experiment-store schema 129 stores a run's diagnostic trace under codec
+  rule 2. A decision that changes nothing at the current close (a clean hold)
+  is no longer a stored row. Each pulse stores one header for its instrument
+  decisions and each position change one exact position anchor, and
+  `ledgr_results(bt, "diagnostics")` and `ledgr_run_explain()` rebuild the
+  holds they return. Their output is unchanged. The whole trace is validated
+  before a run commits and before a diagnostic read; a damaged header or
+  anchor refuses with `ledgr_diagnostic_corrupt`. Schema-128 and earlier
+  stores must be rebuilt from their sources; there is no migration or
+  compatibility reader.
+
 ## Snapshot verification
 
 - Snapshot hash rule 5 computes the bar and ordinary fact hashes inside

@@ -2293,6 +2293,25 @@ implementation.
   full-history run; the corruption refusals kept; no strategy code run on
   read; stored rows, bytes, publication time and explanation latency
   recorded before and after.
+- **Implemented by [Cut 43](tickets.yml) (workstreams 71 and 72, LDG-3340 to
+  LDG-3344 and LDG-3210; 2026-12-17, close pending).** Diagnostic codec
+  rule 2 and store schema 129: a clean hold is no longer a stored row, each
+  decided pulse stores one header and each position boundary one exact
+  anchor, the summary comes from the fold's own records, and one validation
+  of the whole stored trace runs before commit and before every diagnostic
+  read. Older stores refuse. Discharged: the rounding bound of synthesis 2.3
+  (Cut 43 decision (5)); partial and interval membership, exits and
+  relisting, resolved as the provider resolves them; the gate above (every
+  frozen record of the 50 proof families and of the two private runs is
+  equal on a first read and after reopen, the refusals are kept and
+  extended, no callback runs on a read); and LDG-3210's one valid paired
+  record, on which every gate of the synthesis's Section 5 passed. The
+  figures, what got slower or larger, and the findings returned to the
+  maintainer are in the
+  [evidence record](../../../dev/bench/v0_2_3_cut43_diagnostic_records/README.md).
+  Not built: keeping the prepared provider between reads. LDG-3339 and the
+  DuckDB stopgap of Cut 42 are unchanged. No speed, size or memory claim is
+  published from these records.
 
 ## 4. Cut strategy
 
