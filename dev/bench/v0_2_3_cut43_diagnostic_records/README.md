@@ -474,8 +474,16 @@ today and refuse there too.
    (`ledgr_diagnostic_initialize_run()`); its expectations are unchanged.
    For the maintainer's disposition.
 12. **The gate window measured the build before the close review's
-   correction.** Whether it stands is the maintainer's decision (LDG-3210's
+   corrections.** Whether it stands is the maintainer's decision (LDG-3210's
    section, "After the window").
+13. **A physical row's execution time is checked only on a filled
+   execution (close review round 3).** The execution time of a sizing,
+   reconciliation or no-fill row can be changed in the store and is
+   returned as stored; the review planted one on a "no execution on the
+   final pulse" row and the run committed. A stored physical row is
+   returned as it is; the checks of synthesis 2.2 compare its sequence, its
+   two pulse times and, for a filled execution, its ledger event. The
+   review passed with this stated as a limit, not as a defect.
 
 ## Timing protocol
 
@@ -948,4 +956,11 @@ and is left for the maintainer.
 
 ## Open
 
-- Workstream 72's Type 1 close review and the maintainer's close.
+Workstream 72's close review passed in round 3 (reports in the packet:
+`ws72_close_review.md`, `_round2.md`, `_round3.md`). With the maintainer:
+
+- acceptance of that review and the close of the cut;
+- whether the gate window stands for the corrected build (finding 12);
+- the fold-core contract sentence that still names a hold buffer (the
+  review gives its replacement text three times);
+- the dispositions of findings 7 to 11 and 13.
