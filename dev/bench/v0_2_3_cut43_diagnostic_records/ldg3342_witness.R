@@ -101,19 +101,27 @@ for (fault in names(faults)) local({
   finish(exp$snapshot, "complete", paste0("complete, ", fault), result)
 })
 
-# weekly: a hold decided once a week over ten days; the header's time is moved
-# onto the next day's bar, a scheduled skip, in the write. Every count stays
-# as it was; the stored row after the header's block names its pulse.
-local({
+# weekly: a hold decided once a week over ten days. In the write, the header's
+# time is moved onto the next day's bar (a scheduled skip), or the first
+# stored row's time is moved a day before the run. Every count stays as it
+# was: the stored row after a header's block names its pulse, and a physical
+# row's recording time is its decision time.
+weekly <- list("its header's time moved a day" = function(name, value) {
+  if (identical(name, "run_diagnostic_pulses")) value$ts_utc <- value$ts_utc + 86400
+  value
+}, "its first row's time moved a day back" = function(name, value) {
+  if (identical(name, "run_diagnostics") && any(value$diagnostic_seq == 1L)) {
+    value$ts_utc[value$diagnostic_seq == 1L] <- value$ts_utc[value$diagnostic_seq == 1L] - 86400
+  }
+  value
+})
+for (fault in names(weekly)) local({
   exp <- ledgr::ledgr_experiment(env$availability_snapshot(list(AAA = rep(10, 10))), function(ctx, params) ctx$hold(),
     schedule = ledgr::ledgr_schedule_week_start(), opening = ledgr::ledgr_opening(cash = 1000), cost_model = zero)
   bt <- NULL
-  result <- outcome(planted(function(name, value) {
-    if (identical(name, "run_diagnostic_pulses")) value$ts_utc <- value$ts_utc + 86400
-    value
-  }, bt <<- ledgr::ledgr_run(exp, run_id = "weekly")))
+  result <- outcome(planted(weekly[[fault]], bt <<- ledgr::ledgr_run(exp, run_id = "weekly")))
   if (!is.null(bt)) close(bt)
-  finish(exp$snapshot, "weekly", "weekly hold, its header's time moved a day", result)
+  finish(exp$snapshot, "weekly", paste0("weekly hold, ", fault), result)
 })
 
 # stopped: a valuation stop on the second pulse; clean and with its header lost.

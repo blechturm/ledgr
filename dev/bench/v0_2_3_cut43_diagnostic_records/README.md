@@ -9,10 +9,10 @@ base A/A window with the entry measurements (2026-12-16, below). Three of
 the 50 families were frozen late (finding 5). LDG-3342 and LDG-3343 are
 implemented (codec rule 2, store schema 129; their sections below). The
 gate window of LDG-3210 ran on 2026-12-17: a valid record, every gate
-passed (its section below, with what got slower or larger). Round 1 of
-workstream 72's close review then found two gaps in the validation; they
-are closed, and the window measured the build before that correction
-(findings 11 and 12).
+passed (its section below, with what got slower or larger). Rounds 1 and 2
+of workstream 72's close review then found three gaps in the validation;
+they are closed, and the window measured the build before those
+corrections (findings 11 and 12).
 
 ## Files
 
@@ -640,6 +640,7 @@ fractional closes of `fractional` and `fractional_to_zero` among them.
 | The fold's summary lost in the write | `ledgr_diagnostic_corrupt` (summary evidence missing) | FAILED; the opening posting and its anchor, the exception row, nothing of the fold |
 | The summary's hash changed in the write | `ledgr_diagnostic_corrupt` (summary evidence) | the same |
 | A weekly hold over ten days, its header's time moved onto the next day's bar (a scheduled skip) in the write | `ledgr_diagnostic_corrupt` (header evidence) | FAILED; the exception row, nothing of the fold |
+| The same run, its first stored row's time moved a day before the run in the write | `ledgr_diagnostic_corrupt` (sequence evidence) | the same |
 | Stopped prefix, clean | returns | INCOMPLETE; 1 header, the opening anchor |
 | Stopped prefix, its header lost | `ledgr_diagnostic_corrupt` (coverage) | FAILED |
 | The strategy raises after a fill | its own strategy error | FAILED; the opening posting and its anchor, no header, no P4 anchor, no fill |
@@ -660,10 +661,12 @@ place of a held instrument's close. Each refuses the whole trace and a read
 of one other instrument at the last pulse. A duplicated header or anchor is
 refused by the table's key. In the same case a weekly hold's header is moved
 onto the next day's bar, with every count unchanged, and refuses the whole
-trace and a read of its decision (close review round 1, below). The recovered publication and the finalization
+trace and a read of its decision; so do its first stored row moved a day
+before the run and its last moved a day past it (close review rounds 1 and
+2, below). The recovered publication and the finalization
 after a committed fold are the family `recovered` (equal, anchors complete).
 
-**Two gaps the close review found, closed after the gate window.** Round 1
+**Three gaps the close review found, closed after the gate window.** Round 1
 of workstream 72's close review showed two single faults that the build of
 `48c16211` committed: a header moved to another time (the chronology was
 checked between headers only), and a fold's summary missing or with a
@@ -676,6 +679,19 @@ header's pulse. The summary's presence and hash are checked on every
 validation. The three rows above and the suite case witness them; on the
 build of `48c16211` the two suite expectations fail and the three planted
 runs commit.
+
+Round 2 showed a third fault of the first kind: one physical row's recording
+time changed (the first row to the day before the run, or the last row to
+the day after it) still passed, on a read and before commit. A physical
+row's recording time must now equal its decision time; the fold and the
+exception writer set both from the one pulse. The fourth weekly row above
+and four more suite expectations witness it; those four fail on the build
+of round 1's correction. What this does not catch: the pulses of a run are
+not stored as a list, so a physical row whose two time fields are changed
+together, to a time its neighbours in the sequence allow, passes, and so
+does a header moved together with the stored row after its block. That is
+several stored facts changed in step, which the validation does not claim
+to detect (synthesis 2.2, its last paragraph).
 
 **A detector that is removed is missed.** On a scratch build without the
 anchor refusal (`ldg3342_gut.R`) that suite case fails 12 expectations and
@@ -885,17 +901,19 @@ at most 65,536 rows without a buffer of their own. Through them on the two
 real runs: 102,291 stored rows, 79,096 pair rows, 7,557 headers and 79,142
 anchors; residual hold rows 0.
 
-**After the window.** Round 1 of the close review changed the validation
-(two checks, under LDG-3342 above), so the window measured the build before
-that change. Whether the record stands for the corrected build is the
-maintainer's decision (the protocol's last paragraph); it was not rerun.
-One informal cold validation of the stored unscheduled run on each build,
-with every statement wrapped and other work on the machine: 0.69 s before
-and 0.67 s after, and no rise of the process peak in either. In it the
-summary read takes about 0.05 s and the changed interval statement 0.02 s
-against 0.01 s. A first read read the summary on the measured build too
-(twice, where a read cache exists; once now); the validation before commit
-gains that read. The decoder is unchanged.
+**After the window.** Rounds 1 and 2 of the close review changed the
+validation (three checks, under LDG-3342 above), so the window measured the
+build before those changes. Whether the record stands for the corrected
+build is the maintainer's decision (the protocol's last paragraph); it was
+not rerun. One informal cold validation of the stored unscheduled run on
+the measured build and on the corrected one, in one sitting, with every
+statement wrapped and a package check running beside them: 0.66 s and
+0.69 s, and no rise of the process peak during either. In the corrected
+one the summary read takes 0.02 s and the changed interval statement
+0.04 s against 0.01 s. A first read read the summary on the measured build
+too (twice, where a read cache exists; once now); the validation before
+commit gains that read. The decoder is unchanged. These two figures are
+not a gate result.
 
 ## LDG-3344: identity and final verification
 
@@ -915,9 +933,9 @@ the base's in exactly two values, `ledgr_diagnostic_codec_rule_version`
 8,300 expectations each, none failed); `tools/debug-comparison.R` identical
 on 12 workloads and 57 outputs; package build and `R CMD check` Status: OK;
 the blocking lint on 229 files without a finding. Run again on the tree
-corrected after round 1 of the close review, with the same results (8,304
-expectations in each mode, none failed), and `check.R` on the 50 families
-and the two private runs, on a first read and after reopen.
+corrected after rounds 1 and 2 of the close review, with the same results
+(8,310 expectations in each mode, none failed), and `check.R` on the 50
+families and the two private runs, on a first read and after reopen.
 
 **Contract text.** The three passages of synthesis Section 3 are installed
 in `inst/design/contracts.md`. One sentence is not the synthesis's ("It

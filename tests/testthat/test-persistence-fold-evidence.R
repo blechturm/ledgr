@@ -401,6 +401,20 @@ test_that("fixed and membership diagnostic decoders refuse damaged sequence, ord
       class = "ledgr_diagnostic_corrupt")
   }
   DBI::dbRollback(weekly_con)
+  # A physical row is recorded on its own pulse too: the first row moved
+  # before the run and the last row moved past it refuse the whole trace and
+  # a read of the decided pulse, away from either row.
+  for (moved in c("ts_utc = ts_utc - INTERVAL 1 DAY WHERE diagnostic_seq = 1",
+    "ts_utc = ts_utc + INTERVAL 1 DAY WHERE diagnostic_seq = (SELECT MAX(diagnostic_seq) FROM run_diagnostics)")) {
+    DBI::dbBegin(weekly_con)
+    expect_equal(DBI::dbExecute(weekly_con, paste("UPDATE run_diagnostics SET", moved)), 1)
+    for (read in list(function() ledgr:::ledgr_diagnostic_decode(weekly_con, "weekly-hold"),
+      function() ledgr:::ledgr_diagnostic_decode(weekly_con, "weekly-hold", instrument_id = "AAA", explain_ts_utc = decided))) {
+      expect_error(read(), "sequence evidence is corrupt for run `weekly-hold`", fixed = TRUE,
+        class = "ledgr_diagnostic_corrupt")
+    }
+    DBI::dbRollback(weekly_con)
+  }
   expect_no_error(ledgr:::ledgr_diagnostic_decode(weekly_con, "weekly-hold"))
 })
 

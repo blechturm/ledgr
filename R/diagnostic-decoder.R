@@ -331,7 +331,9 @@ ledgr_diagnostic_abort_corrupt <- function(what, run_id) {
 # amendment, Section 2.2). Grouped DuckDB work only: no hold row is built, no
 # user code runs, no lot is replayed and no anchor is recomputed.
 #   1. the header intervals and the single sequences of every other stored
-#      row partition [1, logical_count]; header pulses rise with their bases;
+#      row partition [1, logical_count]; recording times never fall along the
+#      sequence, a header carries the time of the stored row after its block
+#      and a physical row's recording time is its decision time;
 #   2. stored pairs keep their association, price and execution-order checks,
 #      and a stored fill row names its own ledger fill;
 #   3. anchor keys equal the position-affecting ledger boundaries in both
@@ -352,7 +354,9 @@ ledgr_diagnostic_validate_run <- function(con, run_id, logical_count) {
   # row that follows its block. Every pulse with instrument decisions ends in
   # a reconciliation or a stop row, so that row is the header pulse's own and
   # a header cannot be moved to another time (two headers of one time are
-  # refused by the table's key).
+  # refused by the table's key). A physical row is recorded on its pulse: its
+  # recording time is its decision time, which the fold and the exception
+  # writer set from the one pulse.
   intervals <- get(paste0(
     "WITH iv AS (SELECT base_seq + 1 AS lo, base_seq + cells AS hi, ts_utc, TRUE AS header ",
     "FROM run_diagnostic_pulses WHERE run_id = ", run,
@@ -363,13 +367,16 @@ ledgr_diagnostic_validate_run <- function(con, run_id, logical_count) {
     "LEAD(ts_utc) OVER w AS next_ts, LEAD(header) OVER w AS next_header FROM iv WINDOW w AS (ORDER BY lo, hi)) ",
     "SELECT (SELECT COUNT(*) FROM n WHERE lo <> prev + 1 OR hi < lo) AS bad, ",
     "(SELECT COALESCE(MAX(hi), 0) FROM n) AS total, ",
-    "(SELECT COUNT(*) FROM n WHERE ts_utc < prior OR ",
-    "(header AND (next_header IS DISTINCT FROM FALSE OR next_ts IS DISTINCT FROM ts_utc))) AS disorder"
+    "(SELECT COUNT(*) FROM n WHERE header AND ",
+    "(next_header IS DISTINCT FROM FALSE OR next_ts IS DISTINCT FROM ts_utc)) AS disorder, ",
+    "(SELECT COUNT(*) FROM n WHERE ts_utc < prior) + (SELECT COUNT(*) FROM run_diagnostics WHERE run_id = ", run,
+    " AND ts_utc IS DISTINCT FROM decision_ts_utc) AS misplaced"
   ))
   if (intervals$bad[[1L]] != 0 || intervals$total[[1L]] != logical_count) {
     ledgr_diagnostic_abort_corrupt("coverage", run_id)
   }
   if (intervals$disorder[[1L]] != 0) ledgr_diagnostic_abort_corrupt("header evidence", run_id)
+  if (intervals$misplaced[[1L]] != 0) ledgr_diagnostic_abort_corrupt("sequence evidence", run_id)
 
   association <- get(paste0(
     "SELECT (SELECT COUNT(*) FROM run_diagnostic_implicit i ",
