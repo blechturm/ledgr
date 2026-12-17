@@ -83,7 +83,15 @@ held <- ledgr::ledgr_opening(cash = 1000, positions = c(BBB = 3), cost_basis = c
 faults <- list(clean = NULL, "a header lost in the write" = lose("run_diagnostic_pulses"),
   "a pair lost in the write" = lose("run_diagnostic_implicit"),
   "the fill's anchor lost in the write" = lose("run_diagnostic_anchors", 4L),
-  "the opening anchor lost at initialization" = lose("run_diagnostic_anchors", 0L))
+  "the opening anchor lost at initialization" = lose("run_diagnostic_anchors", 0L),
+  # The fold's own summary (the attempt's empty one has no decision).
+  "the summary lost in the write" = function(name, value) {
+    if (identical(name, "run_diagnostic_summary") && value$decisions[[1L]] > 0) value[0L, , drop = FALSE] else value
+  },
+  "the summary's hash changed in the write" = function(name, value) {
+    if (identical(name, "run_diagnostic_summary") && value$decisions[[1L]] > 0) value$summary_hash <- "damaged"
+    value
+  })
 for (fault in names(faults)) local({
   exp <- ledgr::ledgr_experiment(bars(list(AAA = c(10, 11, 12, 13), BBB = c(5, 5, 5, 5))), buy_one, opening = held, cost_model = zero)
   bt <- NULL
@@ -91,6 +99,21 @@ for (fault in names(faults)) local({
   result <- outcome(if (is.null(faults[[fault]])) run() else planted(faults[[fault]], run()))
   if (!is.null(bt)) close(bt)
   finish(exp$snapshot, "complete", paste0("complete, ", fault), result)
+})
+
+# weekly: a hold decided once a week over ten days; the header's time is moved
+# onto the next day's bar, a scheduled skip, in the write. Every count stays
+# as it was; the stored row after the header's block names its pulse.
+local({
+  exp <- ledgr::ledgr_experiment(env$availability_snapshot(list(AAA = rep(10, 10))), function(ctx, params) ctx$hold(),
+    schedule = ledgr::ledgr_schedule_week_start(), opening = ledgr::ledgr_opening(cash = 1000), cost_model = zero)
+  bt <- NULL
+  result <- outcome(planted(function(name, value) {
+    if (identical(name, "run_diagnostic_pulses")) value$ts_utc <- value$ts_utc + 86400
+    value
+  }, bt <<- ledgr::ledgr_run(exp, run_id = "weekly")))
+  if (!is.null(bt)) close(bt)
+  finish(exp$snapshot, "weekly", "weekly hold, its header's time moved a day", result)
 })
 
 # stopped: a valuation stop on the second pulse; clean and with its header lost.

@@ -347,16 +347,24 @@ ledgr_diagnostic_abort_corrupt <- function(what, run_id) {
 ledgr_diagnostic_validate_run <- function(con, run_id, logical_count) {
   run <- as.character(DBI::dbQuoteString(con, run_id))
   get <- function(sql) ledgr_diagnostic_db_get_query(con, sql)
+  # Chronology, on the same sequence order: a recording time never falls from
+  # one stored item to the next, and a header carries the time of the stored
+  # row that follows its block. Every pulse with instrument decisions ends in
+  # a reconciliation or a stop row, so that row is the header pulse's own and
+  # a header cannot be moved to another time (two headers of one time are
+  # refused by the table's key).
   intervals <- get(paste0(
-    "WITH iv AS (SELECT base_seq + 1 AS lo, base_seq + cells AS hi FROM run_diagnostic_pulses WHERE run_id = ", run,
-    " UNION ALL SELECT diagnostic_seq, diagnostic_seq FROM run_diagnostics WHERE run_id = ", run,
+    "WITH iv AS (SELECT base_seq + 1 AS lo, base_seq + cells AS hi, ts_utc, TRUE AS header ",
+    "FROM run_diagnostic_pulses WHERE run_id = ", run,
+    " UNION ALL SELECT diagnostic_seq, diagnostic_seq, ts_utc, FALSE FROM run_diagnostics WHERE run_id = ", run,
     " AND NOT (stage = 'decision' AND instrument_id <> '') UNION ALL ",
-    "SELECT execution_seq, execution_seq FROM run_diagnostic_implicit WHERE run_id = ", run, "), ",
-    "n AS (SELECT lo, hi, LAG(hi, 1, 0) OVER (ORDER BY lo, hi) AS prev FROM iv), ",
-    "h AS (SELECT ts_utc, LAG(ts_utc) OVER (ORDER BY base_seq) AS prior FROM run_diagnostic_pulses WHERE run_id = ", run, ") ",
+    "SELECT execution_seq, execution_seq, ts_utc, FALSE FROM run_diagnostic_implicit WHERE run_id = ", run, "), ",
+    "n AS (SELECT lo, hi, ts_utc, header, LAG(hi, 1, 0) OVER w AS prev, LAG(ts_utc) OVER w AS prior, ",
+    "LEAD(ts_utc) OVER w AS next_ts, LEAD(header) OVER w AS next_header FROM iv WINDOW w AS (ORDER BY lo, hi)) ",
     "SELECT (SELECT COUNT(*) FROM n WHERE lo <> prev + 1 OR hi < lo) AS bad, ",
     "(SELECT COALESCE(MAX(hi), 0) FROM n) AS total, ",
-    "(SELECT COUNT(*) FROM h WHERE prior IS NOT NULL AND ts_utc <= prior) AS disorder"
+    "(SELECT COUNT(*) FROM n WHERE ts_utc < prior OR ",
+    "(header AND (next_header IS DISTINCT FROM FALSE OR next_ts IS DISTINCT FROM ts_utc))) AS disorder"
   ))
   if (intervals$bad[[1L]] != 0 || intervals$total[[1L]] != logical_count) {
     ledgr_diagnostic_abort_corrupt("coverage", run_id)
@@ -532,8 +540,11 @@ ledgr_diagnostic_require_coverage <- function(con, run_ids) {
   }
   cache_key <- paste(sort(unique(as.character(run_ids)), method = "radix"), collapse = "\r")
   validation_state <- NULL
+  # Each run's summary exists once and carries its own hash: checked on every
+  # call, with or without a read cache, so the validation before commit
+  # checks it too. The cached proof below is keyed on these rows.
+  summaries <- ledgr_diagnostic_summary_read(con, run_ids)
   if (!is.null(cache)) {
-    summaries <- ledgr_diagnostic_summary_read(con, run_ids)
     validation_state <- ledgr_diagnostic_persisted_state(
       con, coverage, summaries
     )
@@ -585,7 +596,6 @@ ledgr_diagnostic_require_coverage <- function(con, run_ids) {
     # Validation registers and removes temporary relations. Capture the
     # store token after that work so the proof describes the persisted state
     # that later public reads will observe.
-    summaries <- ledgr_diagnostic_summary_read(con, run_ids)
     validation_state <- ledgr_diagnostic_persisted_state(
       con, coverage, summaries
     )

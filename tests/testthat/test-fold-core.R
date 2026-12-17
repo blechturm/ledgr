@@ -281,6 +281,9 @@ test_that("an exception diagnostic after a rolled-back pulse continues the durab
   DBI::dbExecute(con, paste("INSERT INTO runs (run_id, created_at_utc, engine_version, config_json, config_hash,",
                             "status) VALUES ('seq', ?, '0', '{}', 'h', 'CREATED')"),
                  params = list(as.POSIXct("2020-01-01", tz = "UTC")))
+  # A registered attempt has its empty summary; the exception evidence is
+  # validated against it.
+  ledgr:::ledgr_diagnostic_initialize_run(con, "seq")
   row <- function(seq, day, stage, outcome, reason) {
     ledgr:::ledgr_availability_diagnostic_row(run_id = "seq", diagnostic_seq = seq,
       ts_utc = as.POSIXct(day, tz = "UTC"), stage = stage, outcome = outcome, reason_code = reason)

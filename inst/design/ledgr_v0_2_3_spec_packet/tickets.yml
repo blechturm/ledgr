@@ -9087,6 +9087,7 @@ workstreams:
     name: "Codec rule 2: headers, anchors and omitted holds (macro WS17, D1, D5, D8)"
     cut: 43
     status: "open"
+    close_review: "Independent clean-context Codex CLI (gpt-6.1-sol/high), Type 1, brief drafted by Claude at the maintainer's instruction; reports in this packet, installed with local paths shortened. Round 1 ([ws72_close_review.md](ws72_close_review.md), at ba2c9f4f, product 48c16211): CHANGES_REQUIRED, two defects in the validation and no Type 2 concern. F1 (high, blocking): the chronology was checked between headers only, so one header moved onto a scheduled skip's bar passed the validation before commit and on a read and misplaced its decisions; now a recording time may not fall from one stored item to the next in sequence order, and a header must carry the time of the stored row after its block. F2 (high, blocking): the summary's presence and hash were checked only where a read cache exists, so a fold whose summary was lost or changed in the write committed; the summary is now read on every validation. Both are witnessed before commit (ldg3342_witness.R) and F1 on a full and a filtered read in the fold-evidence suite case; on the reviewed build those expectations fail and the planted runs commit. F3 (low, advisory): the fold-core contract passage still sends clean pairs 'and holds' to the codec buffer; not applied, because that passage is outside the three accepted replacements; the report's replacement text is with the maintainer. F4 (low, advisory): the record called the gated later full-table read ungated; both sentences replaced with the report's text. One suite case outside the correction changed its setup (test-fold-core.R initializes its hand-made run as registration does; the evidence record's finding 11). The gate window of LDG-3210 measured the build before the correction; whether it stands is the maintainer's decision (finding 12). Found clean by the report: exactness on all 50 families, the producer and hand-off proof, the rounding rule, the opening transaction and the restart, the close-count subtraction and the bar-driven hold generation, the axis resolver against the provider on 192 pulse axes, the sign of zero, the explanation's eligibility test, the test mapping and the catalogue diff, the seven shapes, every gate recomputed with the frozen checker, the contract text and the records."
     depends_on_workstream: 71
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "after LDG-3344's final verification, before the cut closes", reason: "Check exactness against the frozen records on every proof family: full and filtered trace, sequences, explanations, summary and economic outputs, on first read, after close and reopen and on a stopped prefix, with position bits and zero signs compared as bits, and no code that reads both stored forms. Check that anchors are copied from the exact owner on every path of measured input (f), that their keys equal the position-affecting ledger boundaries in both directions, and that the rounding rule in the code is the derivation's three rules and nothing looser. Independently check the per-path producer and hand-off proof of decision (3), with family equality as its witness rather than its substitute. Check opening anchors and their ledger postings publish in the same initialization/replacement transaction; a preparation failure or fold exception retains those openings, a fold rollback retains no P1/P4 anchors, and replacement leaves no earlier header or anchor. Check no-pulse and stopped-fold validation and explicit exception validation after rollback, preserving original-error precedence and the narrow empty-initialization exception of decision (5). Check each of the six validation checks against synthesis 2.2, that it runs in production before commit and before every diagnostic read including filtered ones, builds no hold, calls no user code and replays no lot; rerun the planted faults of decision (11), including damage outside a requested window, and gut one detector in scratch. Check the axis resolver against the provider on partial sets, intervals, exits, relisting and held nonmembers. Check that the explanation uses an anchor only when the economic cutoff takes every coalesced boundary whole and that anchor is proved exact for the accounting-derived economic prefix. Check projection fallback inside boundaries and on unproved producer prefixes, including the frozen carried-opening mismatch and its dependency-net demonstration; preserve standalone availability and its validation boundaries. Check sequence allocation, attempt replacement, recovery and the store gate (older stores refuse, no reader for them). Recompute every gate of decision (9) from the raw records, confirm the host rule and the frozen checker, and confirm that recorded items are reported as recorded. Check that the installed contract text is the synthesis's and true of the code, that the test changes follow decision (12)'s property mapping, preserve input scenarios, logical expectations, refusal classes and required messages, demonstrate the mapped detectors, and change format literals, fingerprint probes and catalogue fixtures only under its explicit exceptions, with the reviewed DDL value diff and extraction command and authority in PROVENANCE.md, and that no private row, value or path is committed. Walk the seven shapes on the writer, the validation and the decoder."}
@@ -17060,6 +17061,35 @@ tickets:
         stored unscheduled run before the gate window (merged membership
         spans, closes counted from the bars, held intervals laid on pulse
         numbers); informal timings only, the record is LDG-3210's.
+      - >-
+        2026-12-17, after round 1 of the close review
+        ([ws72_close_review.md](ws72_close_review.md)): two gaps in the
+        validation closed in R/diagnostic-decoder.R. (1) Chronology: the
+        interval statement carries each stored item's recording time; a
+        time that falls from one stored item to the next in sequence
+        order, or a header that does not carry the time of the stored row
+        after its block, refuses as header evidence. Every pulse with
+        instrument decisions ends in a reconciliation or a stop row, so
+        that row names the header's pulse. (2) The summary's presence and
+        hash are read on every validation, before the proof cache is
+        consulted, so the validation before commit checks them.
+        Witnesses: the fold-evidence suite case moves a weekly hold's
+        header onto the next day's bar and refuses the whole trace and a
+        read of its decision (four expectations; two fail on the build
+        of 48c16211); ldg3342_witness.R plants the moved header, a lost
+        summary and a changed summary hash in the terminal write: each
+        refuses before commit, and each commits on the build of
+        48c16211. One suite case changed its setup: test-fold-core.R's
+        hand-made run is now initialized as registration does, because a
+        run without a summary row is refused; expectations unchanged
+        (finding 11, for the maintainer). Verified on a library
+        installed from the corrected tree: check.R on 987 tables of 50
+        families and on 40 tables of the two private runs, on a first
+        read and after reopen; the whole suite with debug on
+        (77 files, 8,304 expectations, none failed) and with debug off
+        (77 files, 8,304 expectations, none failed); tools/debug-comparison.R
+        identical on 12 workloads and 57 outputs; the blocking lint on
+        229 files without a finding.
   - id: "LDG-3343"
     title: "Read the explanation's position from the anchors where the cutoff takes whole boundaries"
     workstream: 72
@@ -17263,7 +17293,9 @@ tickets:
         pair rows, each of at most 65,536 rows; headers and anchors pass
         through in pieces of that size without a buffer of their own. No
         saving is claimed from a row ratio.
-        Slower or larger, none of it gated, for the maintainer. (i) The
+        Slower or larger, for the maintainer. The unscheduled later
+        full-table read is gated and passes; the other items below are
+        not gated. (i) The
         later full-table read: 1.21 of base on the unscheduled run and
         2.0 times on the month-start run (0.17 to 0.35 s). (ii) The two
         fill shapes, where every cell fills on every pulse and each fill
@@ -17276,6 +17308,22 @@ tickets:
         the pinned product). Persistent bytes are from the sampler's
         stores, the same runs as the read cells'. The proof families'
         read latencies are not timed.
+      - >-
+        2026-12-17, after round 1 of the close review. The window above
+        measured the build of 48c16211; the review's correction then
+        changed R/diagnostic-decoder.R (LDG-3342's second entry). Under
+        this ticket and the protocol, whether the record stands for the
+        corrected build returns to the maintainer; the window was not
+        rerun. What the correction changes on the measured paths: the
+        validation's first statement carries a time column and three
+        more window values, and the validation before commit gains one
+        read of the summary row with its hash; a first read read the
+        summary already; the decoder is unchanged. One informal cold
+        validation of the stored unscheduled run on each build, with
+        every statement wrapped and other work on the machine: 0.69 s
+        before, 0.67 s after, no rise of the process peak in either.
+        The sentence on what is gated is corrected as the review writes
+        it (F4).
   - id: "LDG-3344"
     title: "Install the contract text of the diagnostic event storage, close its records and verify the final build"
     workstream: 72
@@ -17361,3 +17409,17 @@ tickets:
         evidence record has the identity results and LDG-3210's section.
         No private row, value or path is in a committed file: the
         committed figures are medians, counts and file sizes.
+      - >-
+        2026-12-17, after round 1 of the close review. The final
+        candidate is now the corrected tree (LDG-3342's second entry),
+        and acceptance 3 was run again on a library installed from it:
+        the whole suite with debug on (77 files, 8,304 expectations, none failed)
+        and with debug off (77 files, 8,304 expectations, none failed);
+        tools/debug-comparison.R identical on 12 workloads and 57
+        outputs; package build status 0 and R CMD check Status: OK; the
+        blocking lint on 229 files without a finding. Identity is
+        unchanged by the correction (no stored form, schema or codec
+        change). Acceptance 3's last sentence applies: LDG-3210's
+        record is with the maintainer. The review's F3 (the fold-core
+        contract passage) is not applied and is with the maintainer,
+        with the report's replacement text.

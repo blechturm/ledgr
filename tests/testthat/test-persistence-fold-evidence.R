@@ -381,6 +381,27 @@ test_that("fixed and membership diagnostic decoders refuse damaged sequence, ord
     }
     close(bt)
   }
+  # A header carries its own pulse's time. Moved onto the bar of a scheduled
+  # skip it would put its holds on a pulse that decided nothing, with every
+  # count unchanged: the stored row after its block names the pulse.
+  weekly <- availability_snapshot(list(AAA = rep(10, 10)), venue_id = "V", knowledge_time = NULL)
+  on.exit(ledgr::ledgr_snapshot_close(weekly), add = TRUE)
+  weekly_con <- disposable_connection(weekly$db_path)
+  held <- ledgr::ledgr_run(ledgr::ledgr_experiment(weekly, function(ctx, params) ctx$hold(),
+    schedule = ledgr::ledgr_schedule_week_start(), opening = ledgr::ledgr_opening(cash = 100),
+    cost_model = ledgr::ledgr_cost_zero()), run_id = "weekly-hold")
+  on.exit(close(held), add = TRUE)
+  decided <- DBI::dbGetQuery(weekly_con, "SELECT MIN(ts_utc) AS ts FROM run_diagnostic_pulses")$ts
+  DBI::dbBegin(weekly_con)
+  expect_equal(DBI::dbExecute(weekly_con, paste("UPDATE run_diagnostic_pulses SET ts_utc = ts_utc + INTERVAL 1 DAY",
+    "WHERE ts_utc = (SELECT MIN(ts_utc) FROM run_diagnostic_pulses)")), 1)
+  for (read in list(function() ledgr:::ledgr_diagnostic_decode(weekly_con, "weekly-hold"),
+    function() ledgr:::ledgr_diagnostic_decode(weekly_con, "weekly-hold", instrument_id = "AAA", explain_ts_utc = decided))) {
+    expect_error(read(), "header evidence is corrupt for run `weekly-hold`", fixed = TRUE,
+      class = "ledgr_diagnostic_corrupt")
+  }
+  DBI::dbRollback(weekly_con)
+  expect_no_error(ledgr:::ledgr_diagnostic_decode(weekly_con, "weekly-hold"))
 })
 
 test_that("transfer errors and interrupts roll back the attempt and a retry posts the opening once", {
