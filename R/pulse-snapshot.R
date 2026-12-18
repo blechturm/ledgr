@@ -354,10 +354,7 @@ ledgr_simplify_indicator_values <- function(values) {
 # run, no strategy is called and P3 through P5 never run. The memory output
 # handler is discarded, so no event, fill or run row is kept.
 ledgr_pulse_inspection <- function(exp, ts_utc, params, feature_params) {
-  ledgr_quantity_step_refuse_execution(
-    ledgr_quantity_step_policy(exp$quantity_step, "The experiment's `quantity_step`"),
-    "`ledgr_pulse_snapshot()`"
-  )
+  ledgr_quantity_step_policy(exp$quantity_step, "The experiment's `quantity_step`")
   release <- ledgr_snapshot_hold(exp$snapshot)
   on.exit(release(), add = TRUE)
   ledgr_snapshot_ensure_handle(exp$snapshot)

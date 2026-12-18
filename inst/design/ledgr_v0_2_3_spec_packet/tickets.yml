@@ -18767,7 +18767,7 @@ tickets:
   - id: "LDG-3350"
     title: "Size fractional targets in the shared sizing implementation"
     workstream: 74
-    status: "open"
+    status: "complete"
     priority: "P1"
     effort: "L"
     dependencies: ["LDG-3349"]
@@ -18847,6 +18847,43 @@ tickets:
         search runs only over the instruments of one pulse that fail the
         vector check, and the record says how many that was on the
         registered cells.
+    evidence:
+      - >-
+        Fractional sizing is installed
+        (dev/bench/v0_2_3_cut44_precision/README.md, LDG-3350).
+        ledgr_step_size() in R/quantity-step.R is synthesis Section 3 as
+        LDG-3348's prototype states it: a quotient guess, one exact repair
+        step each way, and a bisection over [0, K + 1) only for elements the
+        steps do not bracket, the stated exception, at most 53 passes over
+        those elements of one call (searched on the oracle tables: 72 of
+        20,942 weighted and 7,741 of 48,384 add cases). ledgr_target_size()
+        keeps the whole-unit arithmetic and re-sizes fractional instruments
+        from the same budget with the scale computed once; a request beyond
+        2^52 - 2 steps refuses the call with ledgr_quantity_step_out_of_range
+        (under ledgr_invalid_strategy_result), nothing clamped; step-one
+        instruments get no range check; diagnostics keep their fields and
+        reasons; raw targets stay literal. The temporary refusal and
+        ledgr_quantity_step_not_executable are removed. Evidence on the
+        installed build: sizing_check.R product equals the oracle on all
+        20,942 weighted, 48,384 add and 35 whole-unit cases and on the 615-row
+        frozen table, on Windows and Ubuntu; lifecycle_probe.R 22 checks 0
+        failed on Windows, 20 of 20 on Ubuntu with the two worker checks not
+        run there (mirai not installed): inspection equals the run's first
+        pulse, one and two workers equal, save/open, promotion into
+        experiments with the same, whole-unit and another declaration replays
+        the candidate's steps and fills, reopen, walk-forward records and
+        binds the policy and reproduces on a second call, compiled spot-FIFO
+        equals the R path on the bar-native book and is refused on declared
+        sessions, a raw off-grid target fills as given; the fractional run's
+        36 fills are byte-equal on both platforms; step_policy_probe.R
+        installed mode 211 checks 0 failed on both; control_cases.R omitted,
+        NULL and all-ones byte-equal to workstream 73's record on each
+        platform. Tests in test-strategy-outputs.R (kernel against the frozen
+        table bit for bit; both verbs by hand arithmetic; run, sweep,
+        promotion and inspection); on LDG-3349's build they fail (5 failures,
+        2 errors). Whole suite 8,407 expectations, 0 failed, debug on and off;
+        debug comparison identical (12 workloads, 57 outputs); lint 230 files,
+        0 findings.
   - id: "LDG-3351"
     title: "Replay a daily long-only spot book on the final candidate through a private adapter"
     workstream: 74

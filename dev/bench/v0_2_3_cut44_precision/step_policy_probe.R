@@ -43,7 +43,9 @@ ids <- c("BTC", "ETH", "SHIB")
 ts <- as.POSIXct("2024-01-01", tz = "UTC") + 86400 * 0:11
 bars <- do.call(rbind, lapply(seq_along(ids), function(j) {
   step <- seq_along(ts)
-  px <- c(42000, 2300, 0.00001)[[j]] * (1 + ((step * 7 + j * 3) %% 11 - 5) / 97)
+  # SHIB at about 0.001: a 30,000 budget is about 3e14 steps of 1e-7, within
+  # the 2^52 - 2 range; at 0.00001 it would be 3e16 steps and refuse.
+  px <- c(42000, 2300, 0.001)[[j]] * (1 + ((step * 7 + j * 3) %% 11 - 5) / 97)
   data.frame(instrument_id = ids[[j]], ts_utc = ts, open = px, high = px * 1.001, low = px * 0.999, close = px,
     volume = 1000, stringsAsFactors = FALSE)
 }))
@@ -309,6 +311,30 @@ if (!installed) {
   bt <- ledgr_promote(variants$f1, candidate, run_id = "promoted-whole")
   check("execution", "a whole-unit candidate promotes in whole units into a fractional experiment",
     is.null(bt$config$sizing), paste(names(bt$config), collapse = " "))
+  close(bt)
+}
+if (installed) {
+  executes <- function(name, code) {
+    out <- tryCatch({ force(code); NULL }, error = function(e) e)
+    check("execution", name, is.null(out), if (is.null(out)) "" else paste(class(out)[[1L]], conditionMessage(out)))
+  }
+  # Experiment-derived inspection needs declared sessions; LDG-3350's
+  # lifecycle evidence covers it.
+  for (name in setdiff(names(entries), "ledgr_pulse_snapshot()")) {
+    executes(paste(name, "executes a fractional policy"), entries[[name]](variants$f1))
+  }
+  bt <- ledgr_promote(variants$whole, with_policy(candidate, good), run_id = "promoted-fractional")
+  check("execution", "a fractional candidate promotes with its own policy into a whole-unit experiment",
+    identical(ns$ledgr_quantity_step_policy(bt$config$sizing$quantity_step), good))
+  close(bt)
+  tiny <- ledgr_experiment(snapshot, function(ctx, params) {
+    ledgr_target_rebalance(ctx, weights = c(SHIB = 0.3))
+  }, opening = ledgr_opening(cash = 1e9), cost_model = ledgr_cost_zero(), quantity_step = c(SHIB = 1e-7))
+  refuses("execution", "a request beyond 2^52 - 2 steps refuses the sizing call",
+    close(ledgr_run(tiny, run_id = "out-of-range")), "ledgr_quantity_step_out_of_range")
+  bt <- ledgr_promote(variants$f1, candidate, run_id = "promoted-whole")
+  check("execution", "a whole-unit candidate promotes in whole units into a fractional experiment",
+    is.null(bt$config$sizing))
   close(bt)
 }
 for (bad_exp in list("a malformed carried policy" = { e <- variants$whole; e$quantity_step <- malformed[["digit 8"]]; e })) {

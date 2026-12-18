@@ -121,14 +121,108 @@ ledgr_quantity_step_describe <- function(policy) {
     "Unlisted instruments: whole units.")
 }
 
-# Until fractional sizing is installed (Cut 44 LDG-3350), a fractional
-# policy refuses before anything executes: a committed run, a sweep
-# candidate, a walk-forward execution and experiment-derived inspection. It
-# is never sized in whole units.
-ledgr_quantity_step_refuse_execution <- function(policy, what) {
-  if (is.null(policy)) return(invisible(TRUE))
-  rlang::abort(
-    sprintf("%s cannot execute a fractional `quantity_step` yet: this build records the declaration and does not size on it.", what),
-    class = c("ledgr_quantity_step_not_executable", "ledgr_invalid_experiment")
-  )
+# The largest step count k on the grid of 10^-d affordable from a budget
+# (precision synthesis Section 3; contract-availability-targets). With
+# n = 10^d, K = 2^52 - 2 and g(k) = fl(k / n):
+#
+#   weighted (holding NULL): the largest k in [0, K] with fl(g(k) * P) <= A;
+#     the target is g(k).
+#   add (holding H):          T(k) = fl(H + g(k)), D(k) = fl(T(k) - H); the
+#     largest k with fl(D(k) * P) <= A; the target is T(k), or H itself
+#     when T(k) == H.
+#
+# A of zero sizes nothing: a zero target, or the holding unchanged. An
+# element with A > 0 and fl(A / P) above fl(K / n), or not finite, is
+# refused and has no value; nothing is clamped. Equal-length vectors in,
+# list(value, refuse) out; `digits` are 1 to 7. Callers pass only priced
+# elements (finite P > 0) with finite budgets A >= 0.
+#
+# The search is written on whole vectors: a quotient guess, an exact check
+# of it and of its neighbours, and a bisection over [0, K + 1) only for the
+# elements the neighbours do not bracket. That loop is the stated exception
+# to the optimization style: it runs over those elements of one sizing call,
+# at most 53 times. The number of searched elements is returned as
+# attribute `searched`.
+ledgr_step_size <- function(budget, price, digits, holding = NULL) {
+  m <- length(budget)
+  add <- !is.null(holding)
+  n <- 10^digits
+  k_max <- 2^52 - 2
+  valid <- is.finite(budget) & budget >= 0 & is.finite(price) & price > 0
+  if (add) valid <- valid & is.finite(holding)
+  q <- budget / price
+  refuse <- !valid | (valid & budget > 0 & !(q <= k_max / n))
+  value <- if (add) as.numeric(holding) else numeric(m)
+  value[refuse] <- NA_real_
+  act <- which(!refuse & budget > 0)
+  searched <- 0L
+  if (length(act) > 0L) {
+    b <- budget[act]
+    p <- price[act]
+    nn <- n[act]
+    h <- if (add) holding[act] else NULL
+    cost <- if (add) {
+      function(k, i = TRUE) ((h[i] + k / nn[i]) - h[i]) * p[i]
+    } else {
+      function(k, i = TRUE) (k / nn[i]) * p[i]
+    }
+    k <- pmin(floor(q[act] * nn), k_max)
+    k[!is.finite(k)] <- k_max
+    high <- cost(k) > b
+    k[high] <- k[high] - 1
+    room <- k < k_max & cost(k + 1) <= b
+    k[room] <- k[room] + 1
+    tricky <- which(cost(k) > b | (k < k_max & cost(k + 1) <= b))
+    searched <- length(tricky)
+    if (searched > 0L) {
+      lo <- numeric(searched)
+      hi <- rep(k_max + 1, searched)
+      while (any(hi - lo > 1)) {
+        mid <- lo + floor((hi - lo) / 2)
+        fits <- cost(mid, tricky) <= b[tricky]
+        lo[fits] <- mid[fits]
+        hi[!fits] <- mid[!fits]
+      }
+      k[tricky] <- lo
+    }
+    if (add) {
+      target <- h + k / nn
+      same <- target == h
+      target[same] <- h[same]
+    } else {
+      target <- k / nn
+    }
+    value[act] <- target
+  }
+  structure(list(value = value, refuse = refuse), searched = searched)
+}
+
+# The sizing verbs' use of the kernel: the targets of the fractional
+# instruments `ids` of one call, or the classed refusal of the whole call
+# when any of them is out of range.
+ledgr_target_step <- function(budget, price, digits, holding, ids) {
+  sized <- ledgr_step_size(budget, price, digits, holding)
+  if (any(sized$refuse)) {
+    bad <- ids[which(sized$refuse)[[1L]]]
+    rlang::abort(
+      sprintf(
+        paste("Sizing `%s` on its quantity step of %s needs more than 2^52 - 2 steps;",
+          "the request is out of range for that step and nothing is sized."),
+        bad, .ledgr_quantity_step_labels[digits[which(sized$refuse)[[1L]]]]
+      ),
+      class = c("ledgr_quantity_step_out_of_range", "ledgr_invalid_strategy_result")
+    )
+  }
+  sized$value
+}
+
+# The run's digit counts on a context's decision axis, or NULL for whole
+# units. A marked run's context axis is a subset of the run axis.
+ledgr_target_step_digits <- function(ctx, universe) {
+  digits <- unclass(ctx)[[".quantity_digits"]]
+  if (is.null(digits)) return(NULL)
+  if (identical(names(digits), universe)) return(unname(digits))
+  out <- unname(digits[match(universe, names(digits))])
+  out[is.na(out)] <- 0L
+  out
 }

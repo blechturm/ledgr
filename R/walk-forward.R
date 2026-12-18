@@ -127,10 +127,7 @@ ledgr_walk_forward_impl <- function(exp,
     rlang::abort("`exp` must be a ledgr_experiment object.", class = "ledgr_invalid_args")
   }
   ledgr_refuse_retired_controls(names(exp$control), "in the experiment control")
-  ledgr_quantity_step_refuse_execution(
-    ledgr_quantity_step_policy(exp$quantity_step, "The experiment's `quantity_step`"),
-    "`ledgr_walk_forward()`"
-  )
+  ledgr_quantity_step_policy(exp$quantity_step, "The experiment's `quantity_step`")
   grid <- ledgr_executable_grid_normalize(grid, arg = "grid")
   release <- ledgr_snapshot_hold(exp$snapshot)
   on.exit(release(), add = TRUE)

@@ -825,8 +825,9 @@
 #'   is not a numeric vector named by snapshot instruments with admitted steps.
 #' - `ledgr_invalid_quantity_step_policy` reports a recorded quantity-step
 #'   policy that is not the current stored form.
-#' - `ledgr_quantity_step_not_executable` reports a fractional `quantity_step`
-#'   on a build that records the declaration and does not size on it.
+#' - `ledgr_quantity_step_out_of_range` reports a sizing request that needs
+#'   more than 2^52 - 2 steps of an instrument's quantity step; the sizing
+#'   call is refused and nothing is clamped.
 #' - `ledgr_unknown_context_field` reports an unknown or retired flat context
 #'   field read.
 #' - `ledgr_invalid_pulse_plan` reports invalid pulse plan input.
@@ -1146,7 +1147,7 @@
 #' @aliases ledgr_invalid_pulse_context
 #' @aliases ledgr_invalid_quantity_step
 #' @aliases ledgr_invalid_quantity_step_policy
-#' @aliases ledgr_quantity_step_not_executable
+#' @aliases ledgr_quantity_step_out_of_range
 #' @aliases ledgr_unknown_context_field
 #' @aliases ledgr_invalid_pulse_plan
 #' @aliases ledgr_invalid_pulse_wide_names

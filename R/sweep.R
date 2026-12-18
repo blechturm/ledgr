@@ -168,7 +168,6 @@ ledgr_sweep_impl <- function(exp,
   }
   ledgr_refuse_retired_controls(names(exp$control), "in the experiment control")
   quantity_step <- ledgr_quantity_step_policy(exp$quantity_step, "The experiment's `quantity_step`")
-  ledgr_quantity_step_refuse_execution(quantity_step, "`ledgr_sweep()`")
   param_grid <- ledgr_executable_grid_normalize(param_grid)
   release <- ledgr_snapshot_hold(exp$snapshot)
   on.exit(release(), add = TRUE)

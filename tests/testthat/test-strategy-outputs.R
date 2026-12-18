@@ -588,6 +588,108 @@ test_that("the sizing-notice run publishes the sizing rows, fills, ledger and eq
   for (k in names(frozen_equity)) expect_identical(equity[[k]], frozen_equity[[k]], label = paste("equity", k))
 })
 
+# Quantity steps (contracts.md#contract-availability-targets). Reference: the
+# frozen table fixtures/strategy-outputs/fractional-sizing-cases.csv, from an
+# exact rational oracle of the rule (PROVENANCE.md there), and hand
+# arithmetic on budgets whose grid values are exact in binary.
+hex_double <- function(x) {
+  m <- matrix(sprintf("%02x", as.integer(writeBin(as.numeric(x), raw(), size = 8L, endian = "big"))), nrow = 8L)
+  do.call(paste0, lapply(1:8, function(i) m[i, ]))
+}
+unhex_double <- function(h) {
+  bytes <- as.raw(strtoi(unlist(lapply(h, function(s) substring(s, seq(1L, 15L, 2L), seq(2L, 16L, 2L)))), 16L))
+  readBin(bytes, "double", n = length(h), size = 8L, endian = "big")
+}
+
+test_that("the quantity-step kernel equals the frozen exact-arithmetic table bit for bit", {
+  frozen <- fixture_table("strategy-outputs", "fractional-sizing-cases.csv")
+  for (rule in c("weighted", "add_value")) {
+    rows <- frozen[frozen$rule == rule, ]
+    sized <- ledgr:::ledgr_step_size(unhex_double(rows$budget), unhex_double(rows$price), as.integer(rows$decimals),
+      if (rule == "add_value") unhex_double(rows$holding) else NULL)
+    refused <- rows$status != "ok"
+    expect_identical(sized$refuse, refused, label = paste(rule, "refusals"))
+    expect_identical(hex_double(sized$value[!refused]), rows$target[!refused], label = paste(rule, "targets"))
+  }
+})
+
+test_that("the sizing verbs size a fractional instrument on its grid from the same budget and keep the rest whole", {
+  # Equity 1000, nothing held: AAA at 40 on 0.1 steps, BBB at 30 in whole
+  # units, CCC at 30 on 0.01 steps.
+  ctx <- list(universe = c("AAA", "BBB", "CCC"), cash = 1000, equity = 1000,
+    close = c(AAA = 40, BBB = 30, CCC = 30), position = c(AAA = 0, BBB = 0, CCC = 0),
+    held = c(AAA = FALSE, BBB = FALSE, CCC = FALSE), member = c(AAA = TRUE, BBB = TRUE, CCC = TRUE),
+    buyable = c(AAA = TRUE, BBB = TRUE, CCC = TRUE), holding_value = c(AAA = 0, BBB = 0, CCC = 0),
+    .quantity_digits = c(AAA = 1L, BBB = 0L, CCC = 2L))
+  # AAA 500 / 40 = 12.5 exactly; BBB 250 / 30 = 8.33 -> 8 whole; CCC 250 / 30:
+  # 8.33 * 30 = 249.9 fits and 8.34 * 30 = 250.2 does not.
+  targets <- ledgr::ledgr_target_rebalance(ctx, weights = c(AAA = 0.5, BBB = 0.25, CCC = 0.25))
+  expect_identical(c(targets), c(AAA = 12.5, BBB = 8, CCC = 8.33))
+  evidence <- attr(targets, "sizing_evidence")
+  expect_identical(evidence$rounded_quantity, c(12.5, 8, 8.33))
+  expect_identical(evidence$requested_quantity[[1L]], 12.5)
+  expect_identical(evidence$reason_code, rep("sizing_rounded", 3L))
+
+  # add_value from a held 1.25: 100 / 40 = 2.5 adds 2.5 on 0.1 steps (whole
+  # units would add 2); 1 / 40 = 0.025 adds nothing and keeps 1.25 as
+  # rounded, and from zero it rounds to zero as an addition.
+  held <- ctx
+  held$position[["AAA"]] <- 1.25
+  held$held[["AAA"]] <- TRUE
+  held$holding_value[["AAA"]] <- 50
+  expect_identical(c(ledgr::ledgr_target_adjust(held, add_value = c(AAA = 100)))[["AAA"]], 3.75)
+  small <- ledgr::ledgr_target_adjust(held, add_value = c(AAA = 1))
+  expect_identical(c(small)[["AAA"]], 1.25)
+  expect_identical(attr(small, "sizing_evidence")$reason_code, "sizing_rounded")
+  expect_identical(attr(small, "sizing_evidence")$requested_quantity, 1.25 + 1 / 40)
+  from_zero <- ledgr::ledgr_target_adjust(ctx, add_value = c(AAA = 1))
+  expect_identical(c(from_zero)[["AAA"]], 0)
+  expect_identical(attr(from_zero, "sizing_evidence")$reason_code, "sizing_rounded_to_zero_addition")
+  expect_identical(c(ledgr::ledgr_target_adjust(ctx, add_value = c(AAA = 0)))[["AAA"]], 0)
+
+  # Beyond 2^52 - 2 steps the call refuses; nothing is clamped. The same
+  # budget on a whole-unit instrument has no range check.
+  huge <- ctx
+  huge$equity <- 1e12
+  huge$.quantity_digits[["CCC"]] <- 7L
+  expect_error(ledgr::ledgr_target_rebalance(huge, weights = c(CCC = 1)),
+    "`CCC`", fixed = TRUE, class = "ledgr_quantity_step_out_of_range")
+  expect_error(ledgr::ledgr_target_rebalance(huge, weights = c(CCC = 1)), class = "ledgr_invalid_strategy_result")
+  expect_identical(c(ledgr::ledgr_target_rebalance(huge, weights = c(BBB = 1)))[["BBB"]], floor(1e12 / 30))
+})
+
+test_that("a declared step sizes runs, sweeps, promotion and inspection alike and leaves raw targets literal", {
+  snapshot <- availability_snapshot(prices = list(AAA = rep(40, 4), BBB = rep(30, 4)))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  sized <- function(ctx, params) ledgr::ledgr_target_rebalance(ctx, weights = c(AAA = 0.5, BBB = 0.25))
+  exp <- ledgr::ledgr_experiment(snapshot, sized, opening = ledgr::ledgr_opening(cash = 1000),
+    cost_model = ledgr::ledgr_cost_zero(), quantity_step = c(AAA = 0.1))
+  bt <- ledgr::ledgr_run(exp, run_id = "stepped")
+  on.exit(close(bt), add = TRUE)
+  fills <- as.data.frame(ledgr::ledgr_results(bt, "fills"))
+  # 500 / 40 = 12.5 on 0.1 steps; 250 / 30 -> 8 whole units.
+  expect_identical(fills$instrument_id, c("AAA", "BBB"))
+  expect_identical(fills$qty, c(12.5, 8))
+  equity <- ledgr::ledgr_results(bt, "equity")$equity
+
+  sweep <- ledgr::ledgr_sweep(exp, ledgr::ledgr_grid_named(one = list(strategy = list())))
+  expect_identical(sweep$final_equity, utils::tail(equity, 1L))
+  promoted <- ledgr::ledgr_promote(exp, ledgr::ledgr_candidate(sweep, "one"), run_id = "stepped-promoted")
+  on.exit(close(promoted), add = TRUE)
+  expect_identical(as.data.frame(ledgr::ledgr_results(promoted, "fills"))$qty, c(12.5, 8))
+
+  pulse <- ledgr::ledgr_pulse_snapshot(exp, ts_utc = as.Date("2020-01-01"))
+  on.exit(close(pulse), add = TRUE)
+  expect_identical(c(sized(pulse, list())), c(AAA = 12.5, BBB = 8))
+
+  # A raw target off the declared grid is executed as given.
+  raw <- ledgr::ledgr_experiment(snapshot, function(ctx, params) c(AAA = 0.123456, BBB = 0),
+    opening = ledgr::ledgr_opening(cash = 1000), cost_model = ledgr::ledgr_cost_zero(), quantity_step = c(AAA = 0.1))
+  rb <- ledgr::ledgr_run(raw, run_id = "raw-off-grid")
+  on.exit(close(rb), add = TRUE)
+  expect_identical(as.data.frame(ledgr::ledgr_results(rb, "fills"))$qty, 0.123456)
+})
+
 test_that("an instrument excluded from a history read still receives its target and is not sold", {
   # BBB has no print on sessions 3 and 4, so a strict three-session close
   # window excludes it there; the strategy buys AAA once and leaves BBB's

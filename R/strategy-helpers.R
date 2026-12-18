@@ -421,6 +421,8 @@ ledgr_target_size <- function(ctx,
     rlang::abort("`ctx$close` must cover the decision axis.", class = "ledgr_invalid_strategy_helper")
   }
   names(close) <- universe
+  # The run's quantity steps on this axis; NULL for whole units.
+  step_digits <- ledgr_target_step_digits(ctx, universe)
 
   # The sizing helper carries typed, per-instrument evidence to the fold. The
   # public target remains the ordinary complete quantity vector; these
@@ -676,7 +678,15 @@ ledgr_target_size <- function(ctx,
         valid_pos <- id_match(valid_ids, universe)
         requested_quantity <- requested_value / price[valid]
         pre_floor_quantity <- requested_value * scale / price[valid]
-        target[valid_ids] <- floor(pre_floor_quantity)
+        sized <- floor(pre_floor_quantity)
+        # A fractional instrument takes the largest affordable grid value
+        # from the same budget (quantity-step.R); the scale is not recomputed.
+        fractional <- if (is.null(step_digits)) integer() else which(step_digits[valid_pos] > 0L)
+        if (length(fractional) > 0L) {
+          sized[fractional] <- ledgr_target_step((requested_value * scale)[fractional], price[valid][fractional],
+            step_digits[valid_pos][fractional], NULL, valid_ids[fractional])
+        }
+        target[valid_ids] <- sized
         sizing_used[valid_pos] <- TRUE
         sizing_requested[valid_pos] <- requested_quantity
         sizing_pre_floor[valid_pos] <- pre_floor_quantity
@@ -701,7 +711,13 @@ ledgr_target_size <- function(ctx,
       valid_ids <- addition_ids[valid]
       valid_pos <- id_match(valid_ids, universe)
       requested_quantity <- position[valid_ids] + add_value[valid] / price[valid]
-      target[valid_ids] <- position[valid_ids] + floor(add_value[valid] / price[valid])
+      sized <- position[valid_ids] + floor(add_value[valid] / price[valid])
+      fractional <- if (is.null(step_digits)) integer() else which(step_digits[valid_pos] > 0L)
+      if (length(fractional) > 0L) {
+        sized[fractional] <- ledgr_target_step(add_value[valid][fractional], price[valid][fractional],
+          step_digits[valid_pos][fractional], position[valid_ids][fractional], valid_ids[fractional])
+      }
+      target[valid_ids] <- sized
       sizing_used[valid_pos] <- TRUE
       sizing_requested[valid_pos] <- requested_quantity
       sizing_pre_floor[valid_pos] <- requested_quantity

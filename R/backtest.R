@@ -142,7 +142,6 @@ ledgr_run_experiment <- function(exp,
     rlang::abort("`exp` must be a ledgr_experiment object.", class = "ledgr_invalid_args")
   }
   ledgr_refuse_retired_controls(names(exp$control), "in the experiment control")
-  ledgr_quantity_step_refuse_execution(ledgr_quantity_step_policy(exp$quantity_step, "The experiment's `quantity_step`"), "`ledgr_run()`")
   release <- ledgr_snapshot_hold(exp$snapshot)
   on.exit(release(), add = TRUE)
   compiled_accounting_model <- ledgr_public_compiled_accounting_model(compiled_accounting_model)

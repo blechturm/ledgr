@@ -46,8 +46,9 @@ compare <- function(label, digits, budget, price, holding, status, target) {
   got <- rule(unhex(budget), unhex(price), as.integer(digits), if (is.null(holding)) NULL else unhex(holding))
   got_target <- ifelse(got$refuse, "", hex(got$value))
   bad <- got$refuse != refused | (!refused & got_target != target)
-  cat(sprintf("%-22s cases %6d, differing %5d (refusal %d, value %d)\n", label, length(bad), sum(bad),
-    sum(got$refuse != refused), sum(got$refuse == refused & !refused & got_target != target)))
+  cat(sprintf("%-22s cases %6d, differing %5d (refusal %d, value %d)%s\n", label, length(bad), sum(bad),
+    sum(got$refuse != refused), sum(got$refuse == refused & !refused & got_target != target),
+    if (is.null(attr(got, "searched"))) "" else sprintf(", searched %d", attr(got, "searched"))))
   sum(bad)
 }
 bad <- 0L

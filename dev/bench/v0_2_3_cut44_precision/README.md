@@ -16,7 +16,7 @@ trace that round 1's correction added. Round 3 returned PASS_AFTER_PATCHES
 with two low wording findings; the maintainer accepted the review on
 2026-12-18 and had them applied, and workstream 73 is complete. The three
 rounds are the three sections before workstream 74's. Workstream 74
-(quantity steps): LDG-3348 and LDG-3349 are recorded below. Owed before the
+(quantity steps): LDG-3348, LDG-3349 and LDG-3350 are recorded below. Owed before the
 format and data freeze,
 not run here: the private count of prices the import round changes on the
 full production Sharadar projection (decision (16)); it waits for the
@@ -48,6 +48,7 @@ its arguments at its top.
 | `dir_equal.R` | Two directories hold the same files. |
 | `files_equal.R` | Files equal a reference file, byte for byte. |
 | `step_policy_probe.R` | The quantity-step declaration, its stored form, its identities, carriers, strict reader, refusals and disclosure, as named checks. |
+| `lifecycle_probe.R` | Fractional sizing through runs, inspection, sweeps with workers, save/open, promotion, reopen, walk-forward and the compiled path, as named checks. |
 
 ## LDG-3345: base records, four arms and the inventory
 
@@ -811,3 +812,73 @@ list in `test-verification-store-and-codebase-gates.R` gains the new
 binding; it was the only failure of the whole suite on this build before
 that (8,382 expectations, debug on and off alike). The temporary execution
 refusal has no lasting test; LDG-3350 removes it.
+
+## LDG-3350: fractional sizing
+
+**What changed.** `ledgr_step_size()` (`R/quantity-step.R`) is the rule
+of synthesis Section 3 as LDG-3348's prototype states it, line for line:
+a quotient guess, one exact repair step each way, and a bisection over
+[0, K + 1) only for the elements those steps do not bracket.
+`ledgr_target_size()` reads the run's digits from the context once per
+call; in each sizing branch the whole-unit arithmetic is unchanged, and the
+instruments with a fractional step are re-sized by the kernel from the same
+budget (the scaled weighted value, or `add_value`), with the scale computed
+once as before. A request beyond 2^52 - 2 steps refuses the whole call with
+`ledgr_quantity_step_out_of_range` (under `ledgr_invalid_strategy_result`),
+naming the instrument; nothing is clamped and no note is written. A
+step-one instrument gets no range check. Diagnostics keep their fields and
+reasons: a collapsed held add keeps the holding as `sizing_rounded`, and
+an add from zero that collapses is `sizing_rounded_to_zero_addition`. Raw
+targets are not touched. The temporary refusal of LDG-3349 and its class
+`ledgr_quantity_step_not_executable` are removed.
+
+**Shapes.** No loop over a growing collection was added on the fold path.
+The bisection runs over the searched elements of one sizing call, at most 53
+times; that is the cut's stated exception. Searched elements on the oracle
+tables: 72 of 20,942 weighted and 7,741 of 48,384 add cases (52 and 99 of
+the frozen table's 237 and 378). The tables are built around the hard
+cases, so these counts say nothing about ordinary runs. Aligning the digits to a context's axis is one `match()` per call,
+and only when that axis is not the run axis (marked runs).
+
+**The rule against the oracle.** `sizing_check.R <oracle> product <library>`
+on the installed build: 0 differences on 20,942 weighted and 48,384 add
+cases and on the 35 whole-unit rows, and 0 on the frozen table, on Windows
+and on Ubuntu against each platform's oracle tables.
+
+**Lifecycle.** `lifecycle_probe.R`, 22 checks, 0 failed on Windows; 20, 0
+failed on Ubuntu, where the two worker checks are reported as not run
+(the optional package mirai is not installed there). A declared-session book with
+BTC on 1e-5 steps, ETH on 0.001 and AAA whole, through both verbs under a
+cost chain: targets on each grid; inspection gives the run's first-pulse
+targets; one and two workers give equal sweeps whose candidates record the
+policy; the sweep candidate equals the committed run; save and open keep
+metrics and the key binds the policy; promotion of the reopened candidate
+into experiments with the same declaration, with whole units and with
+another declaration replays the candidate's steps and fills; a reopened
+run keeps policy and fills; walk-forward test runs record the policy and
+fill BTC on its grid, the candidate key binds it, session and candidate
+keys differ from whole units, and a second call on the same session
+reproduces its runs; on the bar-native copy the compiled spot-FIFO sweep
+equals the R path, and declared sessions refuse it; a raw off-grid target
+fills as given. The run's fills (36) are byte-equal on Windows and Ubuntu
+(sha256 `35f26835...`).
+
+`step_policy_probe.R ... installed`: 211 checks, 0 failed on both
+platforms; the execution section now requires that run, sweep and
+walk-forward execute a fractional policy, that a request beyond the range
+refuses, and that promotion carries the candidate's policy either way.
+Whole-unit control on this build, the three spellings: byte-equal to
+workstream 73's record on each platform.
+
+**Tests.** In `test-strategy-outputs.R`, no new file: the kernel against
+the frozen table bit for bit; both verbs on a hand-built context with
+hand arithmetic (mixed steps from one budget, adds from a holding and from
+zero, the range refusal and the whole-unit instrument without one); and one
+declared-session experiment through a run, a sweep, promotion and
+inspection, with a raw off-grid target. On LDG-3349's build these fail
+(5 failures and 2 errors in the three blocks).
+
+**Verification.** Whole suite on the installed build: 8,407 expectations,
+0 failed, with debug on and with debug off. `tools/debug-comparison.R`:
+identical, 12 workloads and 57 outputs. Advisory lint: 230 files, 0
+findings.
