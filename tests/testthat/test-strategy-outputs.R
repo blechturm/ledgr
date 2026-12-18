@@ -689,7 +689,9 @@ test_that("fractional sizing evidence keeps its fields and reasons in a stored r
   held <- sizing[sizing$instrument_id == "BBB" & sizing$ts_utc == sort(unique(sizing$ts_utc))[[2L]], ]
   expect_identical(held$reason_code, "sizing_rounded")
   expect_identical(held$target_before_risk, 1.5 + 0.5 / 10)
+  expect_identical(held$target, 1.5 + 0.5 / 10)
   expect_identical(held$quantity, 1.5)
+  expect_identical(held$price, 10)
   expect_identical(held$position_before, 1.5)
   expect_identical(ledgr::ledgr_results(bt, "fills")$qty, 1.5)
   expect_identical(ledgr:::ledgr_run_sizing_summary(bt)$rounded_to_zero_instructions, 1L)
@@ -700,6 +702,59 @@ test_that("fractional sizing evidence keeps its fields and reasons in a stored r
   zero <- attr(ledgr::ledgr_target_adjust(ctx, add_value = c(AAA = 0)), "sizing_evidence")
   expect_identical(zero$reason_code, "sizing_rounded")
   expect_identical(zero$rounded_quantity, 0)
+})
+
+test_that("fractional weighted evidence keeps its fields, reasons and summary coverage in a stored run", {
+  # AAA 40 on 0.1 steps, BBB 30 on 0.01, CCC 5 on 0.1 with no close on day 2;
+  # equity 1000 throughout (constant prices, zero cost).
+  # Day 1: AAA 0.5 -> 500 / 40 = 12.5; BBB 0.25 -> 250 / 30, 8.33 (249.9 fits,
+  # 8.34 * 30 = 250.2 does not); CCC 0.0001 -> 0.1 / 5 = 0.02, under one step:
+  # rounded to zero from nothing held.
+  # Day 2: AAA weight 0 sells the held 12.5; BBB as on day 1, held at 8.33;
+  # CCC unpriced: unavailable.
+  snapshot <- availability_snapshot(prices = list(AAA = rep(40, 4), BBB = rep(30, 4), CCC = c(5, NA, 5, 5)))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  strategy <- function(ctx, params) {
+    k <- ctx$state$k + 1L
+    targets <- if (k == 1L) {
+      ledgr::ledgr_target_rebalance(ctx, weights = c(AAA = 0.5, BBB = 0.25, CCC = 0.0001))
+    } else if (k == 2L) {
+      ledgr::ledgr_target_rebalance(ctx, weights = c(AAA = 0, BBB = 0.25, CCC = 0.1))
+    } else {
+      ledgr::ledgr_target_adjust(ctx)
+    }
+    ledgr::ledgr_strategy_result(targets, k = k)
+  }
+  exp <- ledgr::ledgr_experiment(snapshot, strategy, opening = ledgr::ledgr_opening(cash = 1000),
+    cost_model = ledgr::ledgr_cost_zero(), portfolio_state = list(k = 0L),
+    quantity_step = c(AAA = 0.1, BBB = 0.01, CCC = 0.1))
+  bt <- ledgr::ledgr_run(exp, run_id = "fractional-weighted")
+  on.exit(close(bt), add = TRUE)
+  d <- as.data.frame(ledgr::ledgr_results(bt, "diagnostics"))
+  sizing <- d[d$stage == "sizing", ]
+  days <- sort(unique(sizing$ts_utc))
+  one <- sizing[sizing$ts_utc == days[[1L]], ]
+  expect_identical(one$instrument_id, c("AAA", "BBB", "CCC"))
+  expect_identical(one$reason_code, c("sizing_rounded", "sizing_rounded", "sizing_rounded_to_zero_addition"))
+  expect_identical(one$target_before_risk, c(500 / 40, 250 / 30, 0.1 / 5))
+  expect_identical(one$target, c(500 / 40, 250 / 30, 0.1 / 5))
+  expect_identical(one$quantity, c(12.5, 8.33, 0))
+  expect_identical(one$price, c(40, 30, 5))
+  expect_identical(one$position_before, c(0, 0, 0))
+  two <- sizing[sizing$ts_utc == days[[2L]], ]
+  expect_identical(two$instrument_id, c("AAA", "BBB", "CCC"))
+  expect_identical(two$reason_code, c("sizing_liquidation", "sizing_rounded", "sizing_unavailable"))
+  expect_identical(two$target_before_risk, c(0, 250 / 30, NA))
+  expect_identical(two$target, c(0, 250 / 30, NA))
+  expect_identical(two$quantity, c(0, 8.33, 0))
+  expect_identical(two$price, c(40, 30, NA))
+  expect_identical(two$position_before, c(12.5, 8.33, 0))
+  # Coverage pools returned over pre-floor value across priced rows:
+  # (500 + 249.9 + 0 + 0 + 249.9) / (500 + 250 + 0.1 + 0 + 250). The sums
+  # are taken in another order than ledgr's, hence the tolerance.
+  summary <- ledgr:::ledgr_run_sizing_summary(bt)
+  expect_identical(summary$rounded_to_zero_instructions, 1L)
+  expect_equal(summary$pooled_coverage, (500 + 8.33 * 30 + 8.33 * 30) / (500 + 250 + 0.1 + 250), tolerance = 1e-14)
 })
 
 test_that("a declared step sizes runs, sweeps, promotion and inspection alike and leaves raw targets literal", {
@@ -722,12 +777,19 @@ test_that("a declared step sizes runs, sweeps, promotion and inspection alike an
   on.exit(close(promoted), add = TRUE)
   expect_identical(as.data.frame(ledgr::ledgr_results(promoted, "fills"))$qty, c(12.5, 8))
 
-  runs_before <- nrow(ledgr::ledgr_run_list(snapshot))
+  # The persistent tables, whole, before and after inspection.
+  con <- ledgr:::get_connection(snapshot)
+  stored <- function() {
+    lapply(c(runs = "runs", ledger = "ledger_events", equity = "equity_curve", diagnostics = "run_diagnostics"),
+      function(table) DBI::dbGetQuery(con, paste("SELECT * FROM", table, "ORDER BY ALL")))
+  }
+  before <- stored()
   pulse <- ledgr::ledgr_pulse_snapshot(exp, ts_utc = as.Date("2020-01-01"))
   on.exit(close(pulse), add = TRUE)
   inspected <- sized(pulse, list())
   expect_identical(c(inspected), c(AAA = 12.5, BBB = 8))
-  # Inspection gives the run's first-pulse sizing evidence and writes nothing.
+  expect_identical(stored(), before)
+  # Inspection gives the run's first-pulse sizing evidence, all seven fields.
   d <- as.data.frame(ledgr::ledgr_results(bt, "diagnostics"))
   first <- d[d$stage == "sizing" & d$ts_utc == min(d$ts_utc[d$stage == "sizing"]), ]
   evidence <- attr(inspected, "sizing_evidence")
@@ -735,8 +797,9 @@ test_that("a declared step sizes runs, sweeps, promotion and inspection alike an
   expect_identical(evidence$requested_quantity, first$target_before_risk)
   expect_identical(evidence$pre_floor_quantity, first$target)
   expect_identical(evidence$rounded_quantity, first$quantity)
+  expect_identical(evidence$price, first$price)
+  expect_identical(evidence$position_before, first$position_before)
   expect_identical(evidence$reason_code, first$reason_code)
-  expect_identical(nrow(ledgr::ledgr_run_list(snapshot)), runs_before)
 
   # A raw target off the declared grid is executed as given.
   raw <- ledgr::ledgr_experiment(snapshot, function(ctx, params) c(AAA = 0.123456, BBB = 0),

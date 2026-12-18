@@ -947,6 +947,27 @@ suite 8,457 expectations, 0 failed, with debug on and with debug off;
 `tools/debug-comparison.R` identical (12 workloads, 57 outputs); advisory
 lint 230 files, 0 findings.
 
+## Workstream 74 close review, round 2
+
+Codex, clean context, on `95b8803e`
+([report](../../../inst/design/ledgr_v0_2_3_spec_packet/ws74_close_review_round2.md)):
+CHANGES_REQUIRED. F1, F2 and F4 closed; the timing record recomputed from
+the raw files and valid. No product defect. Two findings, corrected:
+
+- **R2-1 (evidence).** `test-strategy-outputs.R` gains a stored run of
+  fractional weighted sizing checked field by field on two pulses (a
+  rounded buy, a positive weight rounded to zero, a zero weight selling the
+  holding, an unavailable row, a held position kept), with the summary's
+  rounded-to-zero count and pooled coverage by hand arithmetic; the held
+  add's row is checked in every field; the inspection case compares all
+  seven evidence fields with the run's first pulse and the complete
+  contents of the run, ledger, equity and diagnostic tables before and
+  after inspection. The file: 303 expectations, 0 failed, on the final
+  build.
+- **R2-2 (record).** LDG-3352's evidence takes the reviewer's two
+  replacement sentences: the timing record is recorded; the private replay
+  and the final verification remain owed.
+
 ## LDG-3352: the timing record (decision (15))
 
 Protocol `cut44-precision-1` of the shared harness
@@ -985,3 +1006,74 @@ both windows are in [timing/record.csv](timing/record.csv); the raw
 attempt directories stay outside the repository (they name local library
 paths). No retry was made. If a later review changes a file under `R/` or
 `src/`, whether this record stands returns to the maintainer.
+
+## Decision (16): exact import on the production Sharadar projection
+
+Private run on the maintainer's word (2026-12-18, "sharadar is on"),
+aggregates only; the script and outputs stay in the private research
+checkout and data root. The full production projection of the private
+adapter (the long window, 1994-08-11 to 2026-09-04): 5,502,835 bars over
+1,174 instruments, 22,011,340 open, high, low and close values. Values
+that `round(x, 8)` changes: **0** in each field. The projection sealed once
+with the base build and once with the final candidate gives the **same
+root**: exact import changes nothing stored on this lake, and its rebuild
+after the freeze is not caused by this cut. (The private adoption record
+names 5,503,853 bars for the same window; the 1,018-bar difference is the
+build's, not this rule's.)
+
+## LDG-3351: the private crypto replay
+
+Private run on the maintainer's word (2026-12-18, "crypto replay is on"),
+counts and a verdict only; the adapter, the cached CoinMarketCap records
+and every output stay private. The adapter reads the readiness spike's
+cached stage-1 and stage-2 records with no network call, keeps prices as
+given (no re-quoting), and builds the snapshot through public constructors
+only: 24/7 sessions, a top-100 membership lagged one day, lifetime facts.
+The experiment declares one account of 10,000 USD, a 5 percent cash
+cushion (`invest_fraction = 0.95`), a 10 bps notional fee and one quantity
+step per coin (the largest admitted step worth at most one US cent at the
+coin's first close in the window); it sizes only through
+`ledgr_target_rebalance()` (equal weight on each month's first session,
+leavers sold) and `ledgr_target_adjust()` (25 USD added to each held member
+on the 15th).
+
+| Count | Value |
+| --- | ---: |
+| Coins ever in the top 100 | 484 |
+| Coins with bars | 455 |
+| Ranked coins without any bar (left out of membership) | 29 |
+| Bar rows / rows failing the OHLC checks | 748,494 / 0 |
+| Coins whose series ends inside the window | 56 |
+| Coins by step digits 0 to 6 | 82, 89, 121, 120, 28, 7, 8 |
+
+**Verdict: NOT PASSED; the first failure returns to the maintainer.** On
+the final candidate the run stops with `ledgr_lot_state_invariant`
+("Disposition left live lots after reaching zero position") at a terminal
+disposition: the disposition consumes exactly the held 614.8 units, and one
+lot of 7.39e-13 units stays live. Earlier fractional fills had left the lot
+book's running position and the sum of its lots about 64 ulps apart, more
+than the lot book's dust tolerance (`.Machine$double.eps` times
+`max(1, |quantity|, lot)`, about 1.4e-13 here). It is a lot-accounting
+defect that fractional positions reach and whole units cannot (their
+quantities are exact integers); it matches defect D1 of the readiness
+spike. The quantity-step arithmetic is not involved, and no range refusal
+occurred. The same replay with every step set to 1 completes as a
+comparison (not the cut's replay): 2,192 pulses, 12,090 fills (none
+fractional), 32 cash rejections, 439 rows rounded to zero, pooled coverage
+0.952, one terminal disposition, rereads equal after reopen. Nothing was
+loosened to get past the failure.
+
+Public functions the adapter needed: `ledgr_facts_sessions`,
+`ledgr_facts_membership_snapshots`, `ledgr_facts_lifetime`, `ledgr_facts`,
+`ledgr_snapshot_from_df`, `ledgr_snapshot_info`, `ledgr_snapshot_close`,
+`ledgr_snapshot_open`, `ledgr_experiment`, `ledgr_opening`,
+`ledgr_cost_notional_bps_fee`, `ledgr_universe_members`,
+`ledgr_metric_crypto`, `ledgr_weight_equal`, `ledgr_target_rebalance`,
+`ledgr_target_adjust`, `ledgr_strategy_result`, `ledgr_run`,
+`ledgr_run_open`, `ledgr_results`, `ledgr_run_completion`,
+`ledgr_corporate_action_summary`.
+
+What the replay does not show: ranked coins without bars are missing
+inputs, so its coverage is survivorship-bias-aware, not
+survivorship-bias-free; one account and one cushion are not a capacity
+result.

@@ -9731,17 +9731,17 @@ workstreams:
       from zero lost to quotient underflow had the reason sizing_rounded
       instead of sizing_rounded_to_zero_addition. F3: several LDG-3350
       acceptance items lacked fractional witnesses. F4 (low): the scaled
-      weighted budget was computed twice. No design change asked; the timing
-      record and the private replay were outside the round. Corrections
-      applied by Claude (dev/bench/v0_2_3_cut44_precision/README.md, round
-      1): one strict reader of recorded objects refusing a present null; the
-      add-from-zero reason; contract and record sentences corrected;
-      witnesses in four existing topic files and the two probes; the budget
-      computed once. On the corrected build the F1 and F2 witnesses pass and
-      fail on LDG-3350's build (5 failures); topic files 814 expectations 0
-      failed; step_policy_probe 217/0; lifecycle_probe 28/0; oracle 0
-      differences; whole-unit controls byte-equal to workstream 73. Round 2
-      pending.
+      weighted budget was computed twice. Corrected at eba9e92c (README,
+      round 1). Round 2 (2026-12-18), Codex in a clean context on 95b8803e:
+      CHANGES_REQUIRED (ws74_close_review_round2.md). F1, F2 and F4 closed;
+      the timing record recomputed from the raw files and valid; no product
+      defect. R2-1: part of F3's diagnostic and inspection evidence still
+      missing. R2-2 (low): LDG-3352's evidence still called the timing owed.
+      Both corrected by Claude in the second correction round (README, round
+      2). A further correction round goes to the maintainer. Separately, the
+      private replay of LDG-3351 did not pass (a lot-accounting defect at a
+      terminal disposition of a fractional position) and returns to the
+      maintainer; the workstream cannot close before that disposition.
     depends_on_workstream: 73
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "after LDG-3352's final verification, before the cut closes", reason: "Check the arithmetic against synthesis Section 3 with an oracle that shares no code with the implementation: both rules, every digit count 1 to 7, the bound K = 2^52 - 2 and the quotient refusal, zero budget and underflow, adjacent doubles, the held add whose nominal step overspends, and the cases that need more than one neighbour; rerun the oracle, alter the implementation in scratch (quotient only, one neighbour only, no upper bound, nominal increment) and confirm the frozen table fails. Check the diagnostic mapping apart from the arithmetic, field by field and in the summary, against decision (10), including a collapsed held add, an add from zero that collapses, zero budget and underflow. Check on the same exact-price snapshot content that an omitted declaration, NULL and an all-ones declaration give identical configuration identity, targets, diagnostics, fills, cash and equity, bit for bit, and that the whole-unit code path has no new check. Check a call that mixes step-one and fractional instruments: each step-one instrument's target and sizing evidence equal today's arithmetic for the same context, requested values and scale, bit for bit, and a fractional refusal in that call returns no partial target or sizing note. Check both verbs, both clocks, kept and reserved holdings, index leavers, unavailable prices, scaled budgets, a weighted zero that requests a sale against a collapsed add that keeps the holding, actionable buys, partial exits, FIFO lots, terminal outcomes and reread after reopen. Check that a fractional declaration changes only the two native sizing verbs: a full raw named target off the declared grid stays literal through execution. Check on the existing bar-native fixed-basket sweep path that a fractional-helper case has equal canonical-R and selected spot-FIFO outcomes and retained evidence, and that declared-session compiled admission still refuses at preparation; no compiled code or admission capability was added. Check the declaration's validation and its classed refusals, the stored form of decision (4) and its strict reader, and the quantity-step rule binding in the store fingerprint with the cross-workstream refusal. Check identity with one effective step changed and every other input fixed: run config_hash, sweep candidate reproduction key, walk-forward train and test candidate_key and session_id each change, before and after saved reopen and promotion, while omitted, NULL and explicit ones stay equal. Check every carrier of decision (8): the policy and its resulting targets survive sweep save and open, promotion (also into an experiment with a different declaration, where the candidate's recorded policy is used), walk-forward candidate extraction and promotion, workers, reopen and same-format recovery, and plan and reopened evidence carry the decided wording. Check that the only route from declaration to sizing is the one private hand-off, with no public context field, snapshot column, helper argument or inspection argument, and that experiment-form inspection gives the run's first-pulse target and sizing evidence while the snapshot form sizes in whole units. Check the range refusal is classed, raised before any target is returned, and clamps nothing. Recompute the timing record from the raw files against the bounds frozen beforehand and confirm the host rule and that every attempt is kept. Check that the private replay's committed record holds counts and a verdict only, and that no private row, value or path is in a committed file. Check the installed contract text, help and taught examples against the code. Walk the seven shapes on the sizing helper, and say whether the stated exception (the bounded search over the failing instruments of one pulse) is as small as recorded."}
@@ -18904,6 +18904,22 @@ tickets:
         2 errors). Whole suite 8,407 expectations, 0 failed, debug on and off;
         debug comparison identical (12 workloads, 57 outputs); lint 230 files,
         0 findings.
+      - >-
+        Close review rounds 1 and 2
+        (dev/bench/v0_2_3_cut44_precision/README.md, both round sections): the
+        add-from-zero underflow reason corrected (F2) and the scaled budget
+        computed once (F4). Acceptance pointers added: kept, reserved, leaver,
+        off-grid and unpriced cases and a fractional terminal outcome in
+        test-execution-and-target-semantics.R; stored add and weighted
+        evidence field by field with the summary's rounded-to-zero count and
+        pooled coverage, and inspection's seven evidence fields with unchanged
+        persistent tables, in test-strategy-outputs.R; compiled spot-FIFO
+        parity on complete retained returns and closed trades in
+        test-compiled-accounting.R; workers on retained values, walk-forward
+        promotion, recovery of an interrupted run and an executed one-step
+        identity change in lifecycle_probe.R (28 checks). On the final build
+        the six topic files and the whole suite pass (8,457 expectations
+        before round 2's additions; test-strategy-outputs.R 303 after them).
   - id: "LDG-3351"
     title: "Replay a daily long-only spot book on the final candidate through a private adapter"
     workstream: 74
@@ -18937,6 +18953,32 @@ tickets:
       - >-
         No adapter source, vendor row, value, credential or private path
         is in a committed file; the committed figures are counts.
+    evidence:
+      - >-
+        Run on the maintainer's word (2026-12-18), counts and a verdict only
+        (dev/bench/v0_2_3_cut44_precision/README.md, LDG-3351). Private
+        adapter in the research checkout: the readiness spike's cached records
+        with no network call, prices as given, public constructors only (24/7
+        sessions, top-100 membership lagged one day, lifetime facts); one
+        10,000 USD account, a 5 percent cushion, a 10 bps fee, one declared
+        step per coin; sizing only through ledgr_target_rebalance and
+        ledgr_target_adjust. 484 coins ever ranked, 455 with bars, 29 without
+        (left out of membership), 748,494 bars, 56 series ending in the
+        window. VERDICT NOT PASSED, returned to the maintainer: on the final
+        candidate (eba9e92c code) the run stops with ledgr_lot_state_invariant
+        at a terminal disposition, which consumes exactly the held 614.8 units
+        while one lot of 7.39e-13 units stays live: the lot book's running
+        position and its lot sum had drifted about 64 ulps apart through
+        fractional fills, beyond its dust tolerance (double.eps times max(1,
+        |quantity|, lot)). A lot-accounting defect that fractional positions
+        reach and whole units cannot; it matches the readiness spike's D1. No
+        range refusal occurred and the step arithmetic is not involved. The
+        same replay in whole units completes and rereads equal (2,192 pulses,
+        12,090 fills, 32 cash rejections, 439 rows rounded to zero, coverage
+        0.952), as a comparison only. No rule was loosened. The public
+        functions the adapter needed and what the replay does not show
+        (survivorship-bias-aware coverage only; no capacity result) are in the
+        record. Status stays open pending the maintainer's disposition.
   - id: "LDG-3352"
     title: "Install the sizing contract text, record timing and identity, and verify the final build"
     workstream: 74
@@ -18986,8 +19028,13 @@ tickets:
         with their owners.
     evidence:
       - >-
-        Parts (a), (b), (c) and (e) installed; (d) and the final verification
-        after LDG-3351 are owed. (a) contracts.md: a quantity-step bullet in
+        Parts (a), (b), (c), (d) and (e) are installed or recorded; the final
+        verification after LDG-3351 is owed. Part (d):
+        dev/bench/v0_2_3_cut44_precision/README.md, "LDG-3352: the timing
+        record (decision (15))", and timing/record.csv record the valid A/A
+        and gate windows; all four whole-unit cells pass their frozen 1.03
+        bounds and the fractional cell is reported apart without a verdict.
+        (a) contracts.md: a quantity-step bullet in
         contract-execution-identity (whole units leave no field; the stored
         form; binding in candidate payloads and reproduction keys; the strict
         reader; the store-format binding, rule 7 unchanged) and in
@@ -19003,5 +19050,5 @@ tickets:
         claim. (e) The RFC pipeline row, the decisions bridge and the macro
         plan's WS10 entry record what Cut 44 implemented and what is owed.
         Documentation test files 560 expectations, 0 failed. Status stays
-        open: the private replay (LDG-3351) and the paired timing record wait
-        for the maintainer's word.
+        open: the private replay (LDG-3351) and the subsequent final
+        verification remain owed.
