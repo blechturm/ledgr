@@ -1,0 +1,6 @@
+cell,workload,clock,args,pairs
+run_rebalance_bars,cut44_run,run,verb=rebalance;cycle=run;clock=bars;instruments=200;days=1500;steps=none,8
+run_adjust_bars,cut44_run,run,verb=adjust;cycle=run;clock=bars;instruments=200;days=1500;steps=none,8
+run_rebalance_sessions,cut44_run,run,verb=rebalance;cycle=run;clock=sessions;instruments=200;days=1000;steps=none,8
+sweep_rebalance_bars,cut44_run,sweep,verb=rebalance;cycle=sweep;clock=bars;instruments=200;days=1000;steps=none,8
+run_rebalance_fractional,cut44_run,run,verb=rebalance;cycle=run;clock=bars;instruments=200;days=1500;steps=half,8
