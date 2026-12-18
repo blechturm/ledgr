@@ -847,6 +847,25 @@ Accepted change pending:
   identity input nor a persisted or worker-transported artifact. Candidate
   reproduction keys use version 2, walk-forward candidate and inspection
   provenance use version 2, and older versions refuse rather than migrate.
+- Quantity steps (Cut 44 LDG-3349). An experiment's effective quantity-step
+  policy is execution identity. Whole units, however declared (the argument
+  omitted, `NULL`, steps of 1, or steps for instruments outside the
+  universe), leave no field: the whole-unit config, `config_hash`,
+  `candidate_key` and reproduction key are those of an experiment without
+  the argument. A fractional policy is stored at `sizing.quantity_step` as
+  exactly `rule_version` (the integer 1), `instrument_ids` (the fractional
+  instruments in ID byte order) and `digits` (their digit counts, integers
+  1 to 7), and so enters `config_hash`, the walk-forward `experiment_hash`
+  and `session_id`. It is bound by name in the walk-forward candidate
+  payload and the candidate reproduction key, which do not take new config
+  fields by themselves, and recorded in a sweep's `execution_assumptions`
+  and each candidate's provenance; cost identity is unchanged. Every reader
+  of a recorded policy (config, saved sweep, candidate, linked walk-forward
+  run) accepts only that form and refuses any other with
+  `ledgr_invalid_quantity_step_policy`; nothing is repaired. The codec's
+  version `ledgr_quantity_step_rule_version` is a store-format binding, so
+  a store written without it refuses through the opener with
+  `ledgr_store_rebuild_required`; identity rule 7 is unchanged.
 
 <a id="contract-execution-preflight"></a>
 ### Strategy Preflight
@@ -1551,7 +1570,9 @@ Accepted change pending:
   base, V the sum of `weight * invest_fraction * A` over priced positive-weight
   members and E the sum of `abs(quantity * risk_mark)` over held skipped
   members. Priced targets are `floor(s * weight * invest_fraction * A / close)`
-  with `s = 1` when `V + E <= A` and `s = max(0, A - E) / V` otherwise. A held
+  with `s = 1` when `V + E <= A` and `s = max(0, A - E) / V` otherwise, or,
+  for an instrument with a fractional quantity step, the fractional rule
+  below applied to the budget `s * weight * invest_fraction * A`. A held
   skipped member, or a preserved holding, without a finite mark fails with
   `ledgr_target_sizing_unavailable`. Each skip is written to the fold's
   per-pulse note slot and recorded as the instrument's decision diagnostic
@@ -1559,6 +1580,35 @@ Accepted change pending:
   target; memory sweep candidates and walk-forward training keep these rows in
   their in-memory diagnostics only. The same skip rule applies on bar-native
   and declared-session clocks.
+- Quantity steps (Cut 44, precision synthesis Section 3).
+  `ledgr_experiment(quantity_step = )` names instruments of the snapshot with
+  one of the steps `1`, `0.1`, ..., `1e-7`; an unnamed instrument, and every
+  instrument by default, is sized in whole units by the formulas above, with
+  no new check. Any other declaration refuses with
+  `ledgr_invalid_quantity_step`. A step changes only the two native sizing
+  verbs; a raw full named target stays literal, on the grid or not. For an
+  instrument with digits `d` let `n = 10^d`, `K = 2^52 - 2`,
+  `g(k) = fl(k / n)`, `P` the close and `A` the instrument's budget (the
+  scaled weighted value, or `add_value`). A weighted target is `g(k)` for
+  the largest `k` in `[0, K]` with `fl(g(k) * P) <= A`. An `add_value` from
+  holding `H` takes the largest `k` with `fl((fl(H + g(k)) - H) * P) <= A`
+  and returns `fl(H + g(k))`, or `H` itself when that sum equals `H`. A
+  budget of zero gives a zero weighted target or the unchanged holding. A
+  positive budget with `fl(A / P)` above `fl(K / n)`, or not finite, refuses
+  the whole call with `ledgr_quantity_step_out_of_range` (under
+  `ledgr_invalid_strategy_result`); nothing is clamped and no sizing note
+  is written. Budgets and the scale are computed once for a call that mixes
+  whole-unit and fractional instruments. Sizing evidence keeps its fields and
+  reasons in quantity units: a weighted `requested_quantity` is
+  `requested_value / P` and its `pre_floor_quantity` is
+  `fl(requested_value * s) / P`; for an add both are `fl(H + fl(A / P))`;
+  `rounded_quantity` is the returned target. An add that sizes to nothing
+  keeps a held position as `sizing_rounded` and is
+  `sizing_rounded_to_zero_addition` from zero. The fold's action tolerance
+  (`sqrt(.Machine$double.eps)` units) is unchanged, so not every one-step
+  change at every held position trades.
+  `ledgr_pulse_snapshot(exp, ...)` sizes on the experiment's steps; the
+  snapshot form sizes in whole units.
 
 <a id="contract-availability-valuation"></a>
 ### Valuation And Terminal Outcomes

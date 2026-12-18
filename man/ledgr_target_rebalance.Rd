@@ -51,10 +51,24 @@ members; weights may name buyable instruments only. IDs named by a character
 \code{keep} are also preserved. \code{invest_fraction} applies to the chosen capital
 base; with \code{capital_base = "remaining_equity"}, that base is equity after
 preserved and added exposure has been reserved.
-Share quantities are floored to whole numbers with
+By default share quantities are floored to whole numbers with
 \code{floor(weight * invest_fraction * allocation_equity / close_price)}. An
 exact zero member weight targets zero without consulting that instrument's
 sizing close.
+
+An instrument with a quantity step declared on the experiment
+(\code{ledgr_experiment(quantity_step = )}) is sized on that grid instead: the
+largest number of steps whose cost at the sizing close stays within the
+same budget, and for \code{add_value} the largest addition to the current
+holding whose cost does. Other instruments stay in whole units. A request
+that needs more than 2^52 - 2 steps refuses the whole call; nothing is
+clamped. Not every one-step change trades: the fold does not act on a
+change of at most \code{sqrt(.Machine$double.eps)} units, and at a large holding
+a small step can leave the stored quantity unchanged. Raw named targets a
+strategy returns
+itself are executed as given and are not put on the grid. A context from
+\code{\link[=ledgr_pulse_snapshot]{ledgr_pulse_snapshot()}} built from an experiment sizes on that
+experiment's steps; the snapshot form sizes in whole units.
 
 In an availability-aware run, an eligible member with a positive weight but
 no positive current close is skipped for that rebalance: it keeps its
@@ -76,6 +90,9 @@ Warning and error classes:
 \item \code{ledgr_target_sizing_unavailable} when an availability-aware rebalance
 must keep a held member, or reserve a preserved holding, that has no
 permissible valuation mark.
+\item \code{ledgr_quantity_step_out_of_range} (also \code{ledgr_invalid_strategy_result})
+when an instrument's request needs more than 2^52 - 2 of its quantity
+steps.
 }
 }
 \section{Articles}{

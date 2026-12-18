@@ -23,6 +23,23 @@
   `ledgr_store_rebuild_required`; rebuild them from their sources. There is
   no migration or compatibility reader.
 
+## Quantity steps
+
+- `ledgr_experiment(quantity_step = )` declares a quantity step for named
+  instruments: `0.1`, `0.01`, ..., down to `1e-7` (or `1`). The sizing verbs
+  `ledgr_target_rebalance()` and `ledgr_target_adjust()` then size those
+  instruments to the largest number of steps whose cost at the sizing close
+  fits the budget; every other instrument stays in whole units. Targets a
+  strategy returns itself are executed as given. A request that would need
+  more than 2^52 - 2 steps refuses with `ledgr_quantity_step_out_of_range`;
+  an invalid declaration refuses with `ledgr_invalid_quantity_step`.
+- The steps are part of execution identity and are recorded with runs,
+  sweeps, promoted runs and walk-forward sessions; plans and printed results
+  state them. An experiment with `NULL` or with steps of 1 has the same
+  identity as one without the argument. Stores written without the step
+  codec refuse with `ledgr_store_rebuild_required`; rebuild them from their
+  sources.
+
 ## Stored diagnostic trace
 
 - Experiment-store schema 129 stores a run's diagnostic trace under codec

@@ -299,7 +299,9 @@ target
 
 You can reproduce that sizing yourself. Each chosen instrument receives
 `weight * invest_fraction * equity` in cash, divided by its current close and
-rounded down to whole shares:
+rounded down to whole shares, the default. An experiment that declares
+`quantity_step` for an instrument sizes it on that finer step instead (see
+`?ledgr_target_rebalance`):
 
 ```{r}
 #| label: sizing-check

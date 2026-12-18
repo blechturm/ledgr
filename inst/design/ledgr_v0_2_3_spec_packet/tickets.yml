@@ -18964,3 +18964,24 @@ tickets:
         The RFC pipeline row lists what this cut discharged and what it
         returned; the sizing basis and the affordability decision remain
         with their owners.
+    evidence:
+      - >-
+        Parts (a), (b), (c) and (e) installed; (d) and the final verification
+        after LDG-3351 are owed. (a) contracts.md: a quantity-step bullet in
+        contract-execution-identity (whole units leave no field; the stored
+        form; binding in candidate payloads and reproduction keys; the strict
+        reader; the store-format binding, rule 7 unchanged) and in
+        contract-availability-targets (declaration, whole-unit default, both
+        fractional rules beside the whole-unit formula, the range refusal,
+        evidence units and reasons, the fold's action tolerance, raw targets
+        literal, the inspection distinction). (b) Help:
+        ledgr_experiment(quantity_step =), ledgr_target_rebalance/adjust (grid
+        sizing, the out-of-range condition, that not every one-step change
+        trades, raw targets literal, inspection), ledgr_pulse_snapshot, the
+        two condition classes; strategy-authoring-tools.qmd states whole
+        shares as the default. (c) NEWS "Quantity steps", no speed or crypto
+        claim. (e) The RFC pipeline row, the decisions bridge and the macro
+        plan's WS10 entry record what Cut 44 implemented and what is owed.
+        Documentation test files 560 expectations, 0 failed. Status stays
+        open: the private replay (LDG-3351) and the paired timing record wait
+        for the maintainer's word.
