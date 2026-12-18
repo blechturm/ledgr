@@ -8505,6 +8505,269 @@ cuts:
       and worker obligations; the peer suite; compiled code.
     workstreams: [71, 72]
     cut_review: "Round 1: CHANGES_REQUIRED at ba0cfbce in [cut_review_43.md](cut_review_43.md) (independent clean-context Codex CLI, gpt-6.1-sol/high, Type 1, brief drafted by Claude). Six findings addressed in the draft; the decision remedies retain the review's conditions, while some ticket repetitions are paraphrased or extended; no Type 2 concern and no request to reopen the accepted design. F1 (high): the opening postings are written by attempt initialization before the fold's transaction, so opening anchors written only at the terminal transfer would vanish on a rollback and a valid failed attempt would be refused; the exception path and the no-pulse fold also lost their validation owner once the summary no longer validates. Opening anchors are now published with the opening postings, and decision (5) names every place the validation runs. F2 (medium): equality on a family witnesses a path and does not prove it; omission is now authorized per path by the boundary map's argument, and a missing proof stops the path even when outputs agree. F3 (medium): the explanation's anchor read also needs an anchor that is exact for the accounting-derived prefix; a carried opening whose configured net differs from its lot replay keeps today's projection, and that case is frozen. F4 (medium): the format test pins schema 128, its catalogue and codec rule 1, and one order test damages hold rows that will not exist; decision (12) now names the format exceptions and maps each physical injection to the same property. F5 (medium): base records before implementation and a candidate window later are not a paired record; LDG-3210 now runs one alternating base and candidate record, and entry measurements supply no denominator. F6 (low): 'no process state survives a read' contradicted the retained validation proof; reworded. Found clean: every clause of synthesis 2.1 to 2.6, 3 and 5 has an owner; the three rounding differences match the derivation; no stored ordinal was needed on the inspected paths, with a counterexample returned to the maintainer; the NOT NULL fill columns hold; no fourth position-changing event type was found; the keys cover the named cases; the store token covers the new tables; the summary can move to the fold; every gate figure matches Section 5; the six-cell report is a record, not a gate. It ran one short installed-library probe and no timing job, suite, package check or private-store read. Added by Claude beyond the review's patches: decision (10)'s base-public-reader extraction and frozen-file comparison wording; the ten test files in LDG-3340; the third lifecycle gap and opening call sites in measured input (f); decision (4)'s opening-publication sentence; LDG-3340's reachable-witness or reachability-argument clauses; LDG-3341's no-pulse, stopped-prefix and post-rollback validation acceptance; LDG-3343's carried-case dependency-net scratch demonstration; and LDG-3342's requirement that restart leaves no earlier header. These additions implement the report's conditions and do not change its decisions. Round 2: PASS_AFTER_PATCHES at 429e2346 in [cut_review_43_round2.md](cut_review_43_round2.md) (independent clean-context Codex CLI, gpt-6.1-sol/high, focused Type 1, brief drafted by Claude). It compared each round 1 remedy with the draft after whitespace normalization, found the decision remedies in place and every addition supported by the code and the synthesis, and no design decision to reopen. Three patches, applied as written. R1 (medium): the two workstream review instructions, decision (15) and one out-of-scope phrase still tested the earlier conditions; they now ask for the per-path producer proof, every place the validation runs, both conditions of the explanation's anchor read and decision (12)'s test mapping, and the existing validation proof is named as preserved. R2 (medium): the sequencing text and the ticket dependency blocked the start that LDG-3340's last item permits; the sequencing is replaced and LDG-3341 states its start condition. R3 (low): this record said every finding was applied with the review's text, listed only some of Claude's additions and turned two inspection results into general ones; corrected with its wording. It notes that a fresh initialization is not wrapped in a transaction as a restart is, so LDG-3342's same-transaction requirement must cover both. It ran no R command; no timing job, suite, package check or private-store read."
+  - id: 44
+    name: "Exact prices and per-instrument quantity steps (macro WS10, precision)"
+    cut: "2026-12-18"
+    status: "draft"
+    opening: >-
+      Drafted by Claude on 2026-12-18 at 1ec67747 (branch
+      claude/ws10-records; release/v0.2.3 is the same commit; R/, src/ and
+      tests/ are as at 3e416e78, the closed Cut 43). The precision synthesis
+      was accepted on 2026-12-11 and reached this branch with macro plan
+      revision 31. Told that the two accepted WS10 designs were uncommitted
+      and unbuilt, and given the recommendation to commit the records, cut
+      precision first and the sizing basis after it, the maintainer answered
+      "agreed, please do so". Claude implements; Codex reviews the cut, the
+      implementation and the evidence. Not accepted: no frozen record,
+      protocol, product edit or private run starts before the maintainer
+      accepts this cut. No measurement was run for this draft; its measured
+      inputs are the records of the RFC cycle named below.
+    authority: >-
+      macro_plan.md#ws10-economics-c11-c12a-u2-x2-design-and-implementation
+      (the direction of 2026-12-10, the acceptance of 2026-12-11 and the
+      order of 2026-12-18). The accepted
+      [precision synthesis](../rfc/rfc_asset_precision_tradability_v0_2_3_synthesis.md),
+      Sections 1 to 3 as the design, Section 5 as the gates and Section 6
+      as the questions this cut answers, with the
+      [maintainer decisions](../rfc/rfc_asset_precision_tradability_v0_2_3_maintainer_decisions.md)
+      D1 to D4 and the post-spike resolutions. The cut may not choose a
+      different step set, price rule, cash cap or public context surface
+      (Section 6). Contract rule groups contract-snapshot-bar-validation,
+      contract-execution-cost-model, contract-execution-identity and
+      contract-availability-targets, whose text changes only with passing
+      behavior. AGENTS.md: no backward compatibility before the first CRAN
+      release (a changed format or identity rule bumps its version and
+      older stores refuse); one fold core and no new execution-mode branch;
+      no compiled code; contracted refusals stay in production; the
+      optimization coding style on ingest, fold and sizing paths; tests
+      follow tests/README.md and a failing test is never weakened around a
+      defect.
+    measured_inputs: >-
+      Nothing here is a gate record. (a) The three rounds, read at
+      1ec67747. Import through ledgr_snapshot_from_df(): open, high, low,
+      close and volume are rounded to eight decimals before the bounds
+      check (R/snapshot_adapters.R:123-127), so a raw bounds violation can
+      pass and a positive price below 5e-9 becomes zero. Import with facts:
+      positivity is tested on the rounded value and the accepted rows are
+      stored rounded (R/availability-ingest.R:141,176-180); the bounds
+      check there reads the raw values (:143-145). Direct seal tests the
+      stored doubles without rounding (R/snapshots-seal.R:369). Execution:
+      the cost resolver rounds the transformed price last, to
+      price_round_digits = 8 (R/cost-model.R:368-438); the planner then
+      treats a price that is not positive as a missing execution bar
+      (R/fold-plan.R:138-149). Two test files pass their own digits
+      through that argument (test-affordability-and-reason-codes.R:10,27,41
+      with 16; test-fold-accounting.R:233 with 2). (b) Sizing today: both
+      verbs share one implementation that floors to whole units
+      (R/strategy-helpers.R:653-694 for weights, :697-731 for add_value)
+      and records requested, pre-floor and rounded quantity with a reason
+      code (:744-763). The fold acts on a target only when it differs from
+      the position by more than sqrt(.Machine$double.eps)
+      (R/fold-loop.R:224). (c) Identity today: identity rule 6
+      (R/config-hash.R:67), bound into every config, session and the store
+      fingerprint; store schema 129, saved-sweep schema 7
+      (R/experiment-store-schema.R:1-2). (d) The RFC's probes
+      ([Windows probes](../../../dev/spikes/ws10-precision/probe_findings.md),
+      [numeric spikes](../../../dev/spikes/ws10-precision/rounding_findings.md);
+      release cd056d51, scratch substitutions, not an installed change).
+      Both import lanes refuse a positive 4e-9 bar that direct seal
+      accepts; with a sealed next open of 4e-9 the run records
+      execution_bar_missing and no fill; with an open of 1.4e-8 the fill
+      is booked at 1e-8. On a synthetic equity fixture (16 instruments,
+      500 sessions) removing the import round changes all 8,000 OHLC rows
+      and the root, with a largest equity difference of 8.09e-5 across the
+      four arms. On a short Sharadar projection (552 instruments,
+      363,652 rows) it changes no row and no root; removing the fill round
+      changes the last bits of 92 of 261 spread-adjusted fills, no fee,
+      and equity by at most 9.31e-10. Fill keys and quantities were equal
+      on both controls. The full production projection was not measured.
+      (e) Arithmetic: 39,022 grid cases and 20,980 budget cases equal an
+      independent rational oracle bit for bit on Windows and Ubuntu; the
+      quotient-only rule overspends in 632 and undersizes in 654 cases; 82
+      cases need more than one neighbour. On raw targets 1e-7 is the
+      finest step at which a one-step buy, sale, reduction and exit all
+      trade on both clocks; at 1e-8 a one-step move does not. The held-add
+      rule (represented target minus holding) has an arithmetic witness
+      and no prototype. The executable spike files are in the private
+      research checkout and are not in this repository. (f) Not present:
+      the private crypto adapter as a package. An offline price-range
+      census exists privately; the end-to-end replay does not.
+    decisions: >-
+      Proposed with the cut; accepted with it or changed by the
+      maintainer. (1) Two serial workstreams, each with one Type 1 close
+      review. Workstream 73 makes prices exact (import and fill) and
+      changes the identity rule; workstream 74 adds quantity steps. The
+      price change lands and is reviewed first because every later record
+      is taken on exact prices (synthesis gate 2: the sizing controls run
+      on the same exact-price snapshot). (2) The declaration is one
+      argument, ledgr_experiment(..., quantity_step = NULL): a named
+      numeric vector, names are instrument IDs, each value is exactly one
+      of the eight doubles 1, 0.1, 0.01, 0.001, 1e-4, 1e-5, 1e-6, 1e-7.
+      NULL means whole units for every instrument. An instrument that is
+      not named is sized in whole units. There is no scalar form, no
+      default other than whole units, no ledgr_param() value and no
+      helper-level override. Names must be unique, nonempty and
+      instruments of the snapshot; any other value, name or type refuses
+      at experiment construction with a classed condition (proposed class
+      ledgr_invalid_quantity_step under ledgr_invalid_experiment). (3)
+      Inspection: ledgr_pulse_snapshot() takes the same quantity_step
+      argument with the same validation, so an inspected decision sizes as
+      the run does. Without it an inspection context sizes in whole
+      units. This is one new argument on an inspection constructor, not a
+      context field; the maintainer may strike it, and then the help text
+      says that inspection sizes in whole units. (4) Normalization.
+      Omitted, NULL and a declaration whose values are all 1 give one
+      configuration: it carries no step field. A fractional declaration
+      records only its fractional instruments, in ID byte order, each with
+      its digit count d as an exact integer 1 to 7. Entries of 1 are
+      dropped. Two experiments with the same effective steps have the same
+      identity; a different effective step for any instrument changes it.
+      (5) Identity rule 6 becomes 7 in workstream 73. Rule 7 keeps rule
+      6's fields and means exact-price execution: the booked fill price is
+      the stored next open at zero cost and the final transformed price
+      otherwise. Every config_hash, experiment_hash and session_id
+      changes; the store fingerprint changes with the rule and every
+      older store refuses through the one opener. No migration, old
+      reader or compatibility argument. The step field of decision (4)
+      joins the config in workstream 74 under the same rule 7, because
+      its absence leaves the hash of a whole-unit run unchanged. Store
+      schema 129 and saved-sweep schema 7 stay unless a table or column
+      changes; if the step policy needs a stored column of its own the
+      schema is bumped and the ticket records it. Snapshot hash rule 5
+      and the instrument-field rule are not changed; a snapshot whose
+      stored bits change on re-import gets a new root by the existing
+      rule. (6) Import. Both lanes store the admitted open, high, low and
+      close as given. ledgr_snapshot_from_df() checks bounds on the raw
+      values; the facts lane tests positivity on the raw values. Volume
+      keeps its eight-decimal round in both lanes. Each lane keeps its
+      refusal or quarantine policy and its reasons. For equal admitted
+      doubles the two lanes and direct seal store equal OHLC bits. (7)
+      Execution. The final round is removed, and with it the
+      price_round_digits argument of the three resolver functions; no
+      tick or cash rounding replaces it. The order and bases of spread
+      and fees, price validity and its reasons, risk, affordability and
+      its fixed tolerance, event order and lot ownership do not change.
+      (8) The step reaches sizing through one private hand-off: the
+      effective digits are prepared once per run, aligned to the run's
+      instrument axis, and each pulse context refers to that one vector
+      through a private slot beside the existing private slots. No public
+      context field. Sweeps, promotion, walk-forward and workers carry
+      the policy wherever they carry the cost plan today. (9) Arithmetic
+      is synthesis Section 3 and nothing looser: for digits d, n = 10^d,
+      K = 2^52 - 2, g(k) = fl(k/n). Weighted targets take the largest k in
+      [0, K] with fl(g(k) * P) <= A. add_value takes the largest k with
+      fl((fl(H + g(k)) - H) * P) <= A and returns fl(H + g(k)), or the
+      holding unchanged when that equals H. A is the existing
+      per-instrument budget (the scaled weighted value, or add_value). A
+      of zero gives a zero weighted target and an unchanged holding. A
+      request with fl(A/P) above fl(K/n), or not finite, refuses the
+      sizing call with a classed condition (proposed class
+      ledgr_quantity_step_out_of_range under ledgr_invalid_strategy_result);
+      nothing is clamped. Instruments with step 1 take today's code path,
+      line for line, with no new check. The search is written on whole
+      vectors: a quotient guess, an exact check of the guess and its
+      neighbours, and a bounded search only for the instruments that
+      still fail; that last loop runs over those few instruments of one
+      pulse and is the stated exception to the optimization style. (10)
+      Diagnostics. No new field and no new reason code. A fractional row
+      records the nominal quotient as its pre-floor quantity and the grid
+      target as its rounded quantity, with today's reason codes; a
+      collapsed add keeps the holding and is not a liquidation; a
+      positive weight that sizes to zero requests zero as today. (11)
+      The fold's action threshold is unchanged. A declared step that
+      does not move the position by more than the threshold on some held
+      position is not an error; the help text says that not every
+      one-step change at every position trades. (12) Evidence lives in
+      dev/bench/v0_2_3_cut44_precision/. Price evidence has four arms
+      built from the base and the candidate: baseline, exact import only,
+      exact fill only, both. Each difference in a frozen record or a
+      test expectation is attributed to one arm before it is accepted.
+      (13) Tests. A test that states the eight-decimal round states the
+      old contract and is rewritten to the exact rule in the ticket that
+      changes the behavior, in its existing topic file. A frozen fixture
+      changes only by re-extraction, with a record that shows for every
+      changed fill that the new price is the unrounded transform, that
+      the old price is its eight-decimal round, and that keys, sides,
+      quantities and fees are equal; where a later quantity differs
+      because cash differs, the record traces it to that cash through
+      the sizing arithmetic. A difference the record cannot attribute
+      stops the ticket. No new test file; the arithmetic witnesses are a
+      frozen table of cases with expected bits in the sizing topic file's
+      fixtures, produced by an oracle kept under dev/. (14) Platforms.
+      The price and arithmetic witnesses run on Windows and on Ubuntu;
+      CSV parsing is witnessed apart from the import rule, on the same
+      doubles. (15) Timing. Workstream 73 removes work on the fold path
+      and workstream 74 adds a branch to the sizing helper. One paired
+      record under a protocol folder of the shared harness, base against
+      final candidate, on run and sweep cells with whole-unit sizing and
+      one fractional cell reported apart: no whole-unit cell slower
+      beyond its noise. It is a record, not a speed claim, and it waits
+      for the maintainer's word that the machine is free. (16) Private
+      evidence, aggregates only. Before the freeze: on the full
+      production Sharadar projection, how many OHLC values the import
+      round changes and whether the root changes, so the one lake rebuild
+      is not a surprise. At the end of workstream 74: the replay of
+      synthesis gate 4 on the final candidate through a private adapter
+      in the research checkout. Adapter, data, paths and detailed records
+      stay private; the committed record holds counts and a verdict. A
+      material domain or interoperability failure returns to the
+      maintainer and no rule is loosened. (17) Contract text is written
+      in the ticket that makes it true and is put to the maintainer at
+      the close. (18) Stopping. The cut returns to the maintainer, with
+      what was measured, when a difference cannot be attributed, when an
+      oracle and the implementation differ in one bit, when a whole-unit
+      result changes on the same exact-price snapshot, when a gate of
+      synthesis Section 5 is missed, or when a review asks for a design
+      change (NEEDS_TYPE_2).
+    identity_and_release_impact: >-
+      Identity rule 6 becomes 7; every run, sweep and walk-forward
+      identity changes and every older store refuses. Fill prices, cash
+      and equity change in their last digits wherever a transformed price
+      had more than eight decimals; fees do not. Re-imported snapshots
+      whose prices had more than eight decimals get new stored bits and a
+      new root. Whole-unit sizing is unchanged on equal prices. New
+      surface: the quantity_step argument on ledgr_experiment() and, if
+      kept, on ledgr_pulse_snapshot(); two condition classes. Release
+      impact: NEWS lines for exact prices, the rebuild of older stores
+      and quantity steps; help and the taught examples that state the
+      eight-decimal round or whole-unit sizing; four contract groups. The
+      price changes must land before the final format and data freeze;
+      the production lake is rebuilt once after the freeze, outside this
+      cut. No speed claim and no crypto claim is published from this cut.
+    sequencing: >-
+      Cut 43 is closed; the base is release/v0.2.3 1ec67747. Two serial
+      workstreams. Workstream 73: LDG-3345 (frozen base records, the
+      four-arm comparison and the price witnesses, before any product
+      edit), LDG-3346 (exact import), LDG-3347 (exact fill price, identity
+      rule 7, refreshed records, contract text), then its Type 1 close
+      review. Workstream 74 starts only after that review is accepted:
+      LDG-3348 (the arithmetic oracle and the frozen case table, before
+      the sizing code), LDG-3349 (declaration, normalization, identity
+      and lifecycle), LDG-3350 (fractional sizing), LDG-3351 (private
+      replay), LDG-3352 (contract text, records, timing and final
+      verification), then its Type 1 close review. Ticket dependencies
+      bind. Private runs and the timing window wait for the maintainer's
+      word that the machine is free; everything else may proceed.
+    out_of_scope: >-
+      Volume normalization; tick, lot-multiple, minimum-quantity or
+      minimum-notional rules; any cash rounding; the fold's action
+      threshold; affordability policy and its tolerance; fees, spreads
+      and their order; risk transforms; short sizing; snapshot hash rule
+      5 and the instrument-field rule; a snapshot column or a public
+      context field for steps; a uniform fractional default; arbitrary
+      (non-decimal) steps; steps finer than 1e-7; a step as a sweep
+      parameter; the optional sizing basis (the next WS10 cut, which uses
+      this policy); the affordability RFC; a public crypto adapter, any
+      vendor data and any crypto claim; the production lake rebuild and
+      the format and data freeze; the peer suite; LDG-3339; compiled
+      code.
+    workstreams: [73, 74]
+    review_lifecycle: >-
+      One Codex cut review before acceptance, iterated; then the
+      maintainer accepts the cut. Each workstream gets one Type 1 close
+      review from a clean-context session other than the implementer; a
+      third correction round on one workstream goes to the maintainer.
+      Review reports are files in this packet.
 review_gate:
   status: "retired"
   authority: "inst/design/rfc/rfc_governance_lifecycle_v0_2_2_synthesis.md Section 5, accepted 2026-10-14"
@@ -9162,6 +9425,20 @@ workstreams:
     depends_on_workstream: 71
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "after LDG-3344's final verification, before the cut closes", reason: "Check exactness against the frozen records on every proof family: full and filtered trace, sequences, explanations, summary and economic outputs, on first read, after close and reopen and on a stopped prefix, with position bits and zero signs compared as bits, and no code that reads both stored forms. Check that anchors are copied from the exact owner on every path of measured input (f), that their keys equal the position-affecting ledger boundaries in both directions, and that the rounding rule in the code is the derivation's three rules and nothing looser. Independently check the per-path producer and hand-off proof of decision (3), with family equality as its witness rather than its substitute. Check opening anchors and their ledger postings publish in the same initialization/replacement transaction; a preparation failure or fold exception retains those openings, a fold rollback retains no P1/P4 anchors, and replacement leaves no earlier header or anchor. Check no-pulse and stopped-fold validation and explicit exception validation after rollback, preserving original-error precedence and the narrow empty-initialization exception of decision (5). Check each of the six validation checks against synthesis 2.2, that it runs in production before commit and before every diagnostic read including filtered ones, builds no hold, calls no user code and replays no lot; rerun the planted faults of decision (11), including damage outside a requested window, and gut one detector in scratch. Check the axis resolver against the provider on partial sets, intervals, exits, relisting and held nonmembers. Check that the explanation uses an anchor only when the economic cutoff takes every coalesced boundary whole and that anchor is proved exact for the accounting-derived economic prefix. Check projection fallback inside boundaries and on unproved producer prefixes, including the frozen carried-opening mismatch and its dependency-net demonstration; preserve standalone availability and its validation boundaries. Check sequence allocation, attempt replacement, recovery and the store gate (older stores refuse, no reader for them). Recompute every gate of decision (9) from the raw records, confirm the host rule and the frozen checker, and confirm that recorded items are reported as recorded. Check that the installed contract text is the synthesis's and true of the code, that the test changes follow decision (12)'s property mapping, preserve input scenarios, logical expectations, refusal classes and required messages, demonstrate the mapped detectors, and change format literals, fingerprint probes and catalogue fixtures only under its explicit exceptions, with the reviewed DDL value diff and extraction command and authority in PROVENANCE.md, and that no private row, value or path is committed. Walk the seven shapes on the writer, the validation and the decoder."}
+  - id: 73
+    name: "Exact prices: import, fill price and identity rule 7 (macro WS10, D1, D2)"
+    cut: 44
+    status: "draft"
+    depends_on_workstream: null
+    requires_review_acceptance: true
+    review: {mode: "Type 1", point: "after LDG-3347's verification, before workstream 74 starts", reason: "Check that the base records were frozen from the pinned base build before any product edit and that the comparison reads those files and can fail (alter one price bit, one quantity and one key in scratch). Check both import lanes against direct seal on the same doubles: the 4e-9 and 1.4e-8 witnesses, long valid decimals, a raw bounds violation that the old round hid, positive prices with zero volume, and unchanged volume bits; refusal and quarantine each as its lane did before; CSV parsing apart from the import rule; Windows and Ubuntu. Check that no round of a price remains on the import, seal, execution or accounting path and that the price_round_digits argument is gone with no second rounding path left, by reading the code and not only by search. Check with fixed quantities that the spread and fee bases and their order are unchanged. Check the four arms: every changed stored value, root, fill price, cash and equity value is attributed to the import arm or the fill arm; fees are equal; a changed later quantity is traced to changed cash through the sizing arithmetic; nothing was re-recorded without that attribution. Check identity rule 7: every config, session and sweep carries it as an exact integer, a rule-6 config or store refuses with its classed condition and is not coerced, and snapshot hash rule 5 is untouched. Check that each rewritten test states the exact rule in its existing topic file and that no setup or expectation was weakened. Check that the installed contract text is true of the code. Walk the seven shapes on the touched ingest and fold lines. Say independently whether the frozen cases and the four arms are the right inputs for workstream 74's same-snapshot control."}
+  - id: 74
+    name: "Per-instrument quantity steps in the shared sizing (macro WS10, D3, D4)"
+    cut: 44
+    status: "draft"
+    depends_on_workstream: 73
+    requires_review_acceptance: true
+    review: {mode: "Type 1", point: "after LDG-3352's final verification, before the cut closes", reason: "Check the arithmetic against synthesis Section 3 with an oracle that shares no code with the implementation: both rules, every digit count 1 to 7, the bound K = 2^52 - 2 and the quotient refusal, zero budget and underflow, adjacent doubles, the held add whose nominal step overspends, and the cases that need more than one neighbour; rerun the oracle, alter the implementation in scratch (quotient only, one neighbour only, no upper bound) and confirm the frozen table fails. Check on the same exact-price snapshot that an omitted declaration, NULL and an all-ones declaration give identical configuration identity, targets, diagnostics, fills, cash and equity, bit for bit, and that the whole-unit code path has no new check. Check both verbs, both clocks, kept and reserved holdings, index leavers, unavailable prices, scaled budgets, a weighted zero that requests a sale against a collapsed add that keeps the holding, actionable buys, partial exits, FIFO lots, terminal outcomes and reread after reopen. Check the declaration's validation and its classed refusals, and that a different effective step for one instrument changes run, candidate and session identity while entries of 1 do not. Check that the recorded policy survives sweep save, open and promotion, walk-forward, workers and same-format recovery, and that plan and reopened evidence disclose it. Check that the only route from declaration to sizing is the one private hand-off, with no public context field, snapshot column or helper argument, and that an inspection context sizes as decision (3) says. Check the range refusal is classed, raised before any target is returned, and clamps nothing. Check the diagnostics carry no new field or reason code. Recompute the timing record from the raw files and confirm the host rule. Check that the private replay's committed record holds counts and a verdict only, and that no private row, value or path is in a committed file. Check the installed contract text, help and taught examples against the code. Walk the seven shapes on the sizing helper, and say whether the stated exception (the bounded search over the few failing instruments of one pulse) is as small as claimed."}
 tickets:
   - id: "LDG-3126"
     title: "Activate the v0.2.3 ticket authority"
@@ -17536,3 +17813,353 @@ tickets:
         tools/debug-comparison.R identical on 12 workloads and 57
         outputs; package build status 0 and R CMD check Status: OK; the
         blocking lint on 229 files without a finding.
+  - id: "LDG-3345"
+    title: "Freeze the base price records and build the four-arm comparison before any product edit"
+    workstream: 73
+    status: "open"
+    priority: "P1"
+    effort: "M"
+    dependencies: []
+    scope: >-
+      Cut 44 decisions (12) to (14); synthesis gate 5.1. Edits no file
+      under R/, src/ or tests/. Under dev/bench/v0_2_3_cut44_precision/:
+      (a) a runner that, from the pinned base build installed in its own
+      library, extracts through public readers the stored bars, snapshot
+      root, fills, fees, ledger cash and equity of a registered set of
+      cases, and writes them as files with doubles kept as bits; (b) a
+      checker that compares a later extraction with those files and
+      classifies each difference; (c) the four arms (baseline, exact
+      import only, exact fill only, both), the two single-change arms
+      built as scratch substitutions of the base for attribution only.
+      Registered cases: a synthetic equity book with long decimals under
+      zero cost and under spread with notional fee; the tiny-price
+      witnesses (a positive 4e-9 bar and a 1.4e-8 bar, as import input, as
+      a directly sealed next open and as a mark); a long valid decimal;
+      a raw bounds violation that the eight-decimal round makes pass; a
+      positive price with zero volume; a fixed-quantity spread and fee
+      witness; every existing suite fixture and frozen record whose
+      values come from a fill price or a stored bar, listed by file. Both
+      import lanes and direct seal are run on the same doubles; CSV text
+      is a separate case with the parser result pinned. The list of tests
+      and fixtures that state or depend on the eight-decimal round is
+      written here, each with the arm that will change it.
+    acceptance:
+      - >-
+        The base records exist as files extracted from the pinned base
+        build before any product edit, with the extraction command, the
+        base commit and the library recorded. The checker fails on one
+        altered price bit, one altered quantity and one altered key
+        (shown in scratch).
+      - >-
+        The four arms run on every registered case on Windows and on
+        Ubuntu. For each case the record states which stored values,
+        roots, fill prices, cash and equity values differ in each arm, and
+        that keys, sides, quantities and fees are equal or why they are
+        not.
+      - >-
+        The inventory names every test expectation, fixture and frozen
+        record that will change, the arm that changes it and the ticket
+        that owns the change. A test or record outside the inventory that
+        later changes stops the owning ticket.
+      - >-
+        No private row, value or path is in a committed file.
+  - id: "LDG-3346"
+    title: "Store imported open, high, low and close exactly on both import lanes"
+    workstream: 73
+    status: "open"
+    priority: "P1"
+    effort: "S"
+    dependencies: ["LDG-3345"]
+    scope: >-
+      Cut 44 decision (6); synthesis Section 1, Import.
+      R/snapshot_adapters.R:123-133: remove the four price rounds, keep
+      the volume round, and check bounds on the values as given.
+      R/availability-ingest.R:141,176-179: test positivity on the values
+      as given and store the accepted prices as given; keep the volume
+      round at :180. No other admission rule, reason, order or policy
+      changes: duplicates, chronology, off-session rows, price basis,
+      nonfinite values, and refusal against quarantine stay as they are.
+      Rewrite, in tests/testthat/test-snapshot-bar-validation.R, the
+      cases that state the eight-decimal round (:79-82 and :168-179) to
+      the exact rule, and add the lane-parity case (both lanes and direct
+      seal store equal OHLC bits for equal doubles). Install the changed
+      sentences of contract-snapshot-bar-validation.
+    acceptance:
+      - >-
+        Both lanes admit a positive 4e-9 bar and store 1.4e-8 as given;
+        a raw bounds violation is refused by ledgr_snapshot_from_df() and
+        refused or quarantined by the facts lane according to its policy;
+        a zero or negative price is refused or quarantined as before;
+        zero volume with positive prices stays valid.
+      - >-
+        For equal admitted doubles, both lanes and direct seal store
+        equal open, high, low and close bits; volume bits are what each
+        lane stored before. Shown on Windows and Ubuntu.
+      - >-
+        Against LDG-3345's records, the import arm's differences are the
+        ones its inventory named and no other; a snapshot whose prices
+        had at most eight decimals keeps its root.
+      - >-
+        The rewritten tests fail on the base build and pass on the
+        candidate; no other test changed. The contract sentences are
+        true of the code.
+  - id: "LDG-3347"
+    title: "Book the exact fill price, retire the rounding argument and move to identity rule 7"
+    workstream: 73
+    status: "open"
+    priority: "P1"
+    effort: "M"
+    dependencies: ["LDG-3346"]
+    scope: >-
+      Cut 44 decisions (5), (7), (13) and (17); synthesis Section 1,
+      Execution and Identity. R/cost-model.R:368-444: remove the final
+      round and the price_round_digits argument from
+      ledgr_cost_resolver_from_model(), ledgr_cost_resolver_from_plan_json()
+      and ledgr_cost_model_resolve(), with their callers
+      (R/backtest-runner.R:534, R/sweep.R:1688) and the two test files
+      that pass the argument. R/config-hash.R:67: identity rule 7, with
+      every place that pins the rule (config validation, run
+      registration, sweep persistence, walk-forward sessions, the store
+      fingerprint, the identity reference help). Rewrite the tests that
+      state the round (test-fold-accounting.R:228-236 becomes the
+      fixed-quantity witness that the fee is charged on the
+      spread-adjusted price, :265-266 the exact product) and the
+      rule-number literals. Re-extract the fixtures and frozen records of
+      LDG-3345's inventory under decision (13). Install the changed
+      sentences of contract-execution-cost-model and
+      contract-execution-identity; NEWS lines for exact prices and the
+      rebuild of older stores. Private, aggregates only, when the
+      maintainer releases the machine: the census of decision (16) on the
+      full production Sharadar projection.
+    acceptance:
+      - >-
+        A sealed next open of 4e-9 fills at 4e-9 and one of 1.4e-8 at
+        1.4e-8; at zero cost the booked price equals the stored open bit
+        for bit; under spread it equals the transformed price; fees are
+        equal to the base on every registered case.
+      - >-
+        No function on the import, seal, execution or accounting path
+        rounds a price, and price_round_digits does not occur in R/ or
+        tests/. Price validity and its reasons, affordability and its
+        tolerance, event order and lot ownership are unchanged on the
+        registered cases.
+      - >-
+        Every changed fixture and frozen record carries the attribution
+        of decision (13); no difference is unattributed; a changed later
+        quantity is traced to changed cash.
+      - >-
+        Identity rule 7 is the exact integer in every config, session and
+        saved sweep; a rule-6 config, session, sweep or store refuses
+        with its existing classed condition; snapshot hash rule 5 and the
+        store and saved-sweep schema numbers are as decision (5) says,
+        recorded with the new fingerprint.
+      - >-
+        On the candidate: the whole suite with debug on and with debug
+        off, tools/debug-comparison.R, package build and check and the
+        blocking lint. The Sharadar census, if run, is recorded as counts
+        only; if it is not run before the close review, the record says
+        so and it stays owed before the freeze.
+  - id: "LDG-3348"
+    title: "Bring the arithmetic oracle and a frozen case table into the repository before the sizing code"
+    workstream: 74
+    status: "open"
+    priority: "P1"
+    effort: "M"
+    dependencies: ["LDG-3347"]
+    scope: >-
+      Cut 44 decisions (9) and (13); synthesis Sections 3 and 5.2;
+      [rounding findings](../../../dev/spikes/ws10-precision/rounding_findings.md),
+      whose last paragraph requires repo-native detecting witnesses.
+      Edits no file under R/ or src/. Under
+      dev/bench/v0_2_3_cut44_precision/: an oracle in exact rational
+      arithmetic, independent of R's floating point, for the weighted
+      rule and for the add_value rule including a held position, written
+      from synthesis Section 3 and not copied from a candidate
+      implementation; a generator of cases; and a checker. Cases: every
+      digit count 1 to 7; the bound K = 2^52 - 2 and one above it; the
+      quotient refusal; zero budget and underflow; signed zero; adjacent
+      doubles around each boundary; malformed input; large quantities;
+      held adds, including H = 1, P = 1, A = 0.1 at step 0.1; the cases
+      the spike found to need more than one neighbour. A frozen table of
+      detecting cases with expected result bits goes into the sizing
+      topic file's fixtures; its size is chosen so that each planted
+      fault below fails it.
+    acceptance:
+      - >-
+        The oracle reproduces the spike's counts or the record explains
+        each difference: 39,022 grid cases and 20,980 budget cases, with
+        the held-add rule added. Windows and Ubuntu produce byte-equal
+        results.
+      - >-
+        Three planted candidate rules each fail the frozen table: the
+        quotient alone, the one-neighbour shortcut, and a search without
+        the upper bound. A fourth, testing the nominal increment in place
+        of the represented delta, fails on the held-add cases.
+      - >-
+        The frozen table is plain data with a stated generation command;
+        it adds no test file.
+  - id: "LDG-3349"
+    title: "Declare quantity steps on the experiment: validation, normalization, identity and lifecycle"
+    workstream: 74
+    status: "open"
+    priority: "P1"
+    effort: "M"
+    dependencies: ["LDG-3348"]
+    scope: >-
+      Cut 44 decisions (2) to (5) and (8); synthesis Section 2. The
+      quantity_step argument of ledgr_experiment() and, unless struck, of
+      ledgr_pulse_snapshot(); its validation and classed refusal; the
+      normalized policy in the config (absent for whole units; fractional
+      instruments in ID byte order with integer digits); config
+      validation that refuses a malformed or unsorted stored policy; the
+      one private hand-off to the pulse context; the policy carried
+      wherever the cost plan travels (sweep candidates and workers, saved
+      sweeps, promotion, walk-forward candidates and sessions, reopen and
+      recovery); disclosure on the experiment's print and on reopened
+      run evidence. Sizing itself does not change in this ticket: every
+      instrument still takes the whole-unit path, and a fractional
+      declaration refuses at run start with a classed condition until
+      LDG-3350 lands.
+    acceptance:
+      - >-
+        Each invalid declaration refuses at construction with the
+        classed condition and names the offending entry: a value outside
+        the eight literals, an unknown, duplicated, empty or missing
+        name, a non-numeric or dimensioned input, a scalar without names,
+        a ledgr_param() value.
+      - >-
+        Omitted, NULL and all-ones declarations give byte-equal config
+        JSON and equal config_hash; two orders of one fractional
+        declaration give equal identity; changing one instrument's step
+        changes config_hash, candidate identity and session_id.
+      - >-
+        The recorded policy is equal after sweep save and open, after
+        promotion, in a walk-forward session, in a worker and after
+        reopen and same-format recovery; a stored policy that is
+        malformed refuses and is not repaired.
+      - >-
+        The context has no new public field (the context surface test is
+        unchanged); print and reopened evidence state whole units or the
+        declared steps.
+      - >-
+        On the same exact-price snapshot, a run with no declaration is
+        equal to workstream 73's final candidate in identity, targets,
+        diagnostics, fills, cash and equity, bit for bit.
+  - id: "LDG-3350"
+    title: "Size fractional targets in the shared sizing implementation"
+    workstream: 74
+    status: "open"
+    priority: "P1"
+    effort: "L"
+    dependencies: ["LDG-3349"]
+    scope: >-
+      Cut 44 decisions (9) to (11); synthesis Section 3. In the one
+      sizing implementation behind both verbs
+      (R/strategy-helpers.R:653-731): instruments with digits take the
+      grid rule for weights and the represented-delta rule for add_value;
+      instruments without take today's lines unchanged. The quotient
+      refusal with its classed condition, raised before a target is
+      returned and before any sizing note is written. Diagnostics as
+      decision (10). The run-start refusal of LDG-3349 is removed. Tests
+      in the existing sizing topic file read LDG-3348's frozen table and
+      the behavior cases of the review instruction.
+    acceptance:
+      - >-
+        The implementation equals the oracle on the frozen table and on
+        the full generated case set, bit for bit, on Windows and Ubuntu.
+      - >-
+        On the same exact-price snapshot, omitted, NULL and all-ones
+        declarations give identical targets, diagnostics, fills, cash and
+        equity; the whole-unit lines are unchanged in the diff apart from
+        the branch that selects them.
+      - >-
+        Behavior, on both clocks where they differ: a positive weight
+        that sizes to zero requests zero; a collapsed add keeps the
+        holding with no liquidation reason; an off-grid holding is kept
+        as it is by an add and is sold by a weighted zero; kept and
+        reserved holdings, index leavers, unavailable prices and scaled
+        budgets behave as in whole units; actionable buys, partial exits,
+        FIFO lots and terminal outcomes complete and reread equal after
+        reopen.
+      - >-
+        An out-of-range request refuses with the classed condition and
+        returns no target; nothing is clamped; a zero budget gives a zero
+        weighted target and an unchanged holding.
+      - >-
+        The seven shapes are walked on the changed lines; the bounded
+        search runs only over the instruments of one pulse that fail the
+        vector check, and the record says how many that was on the
+        registered cells.
+  - id: "LDG-3351"
+    title: "Replay a daily long-only spot book on the final candidate through a private adapter"
+    workstream: 74
+    status: "open"
+    priority: "P1"
+    effort: "M"
+    dependencies: ["LDG-3350"]
+    scope: >-
+      Cut 44 decision (16); synthesis gate 5.4. In the private research
+      checkout, not in this repository: an adapter that builds a sealed
+      snapshot through public constructors only, with causal membership,
+      an explicit calendar and a cost context, one modest declared
+      account, a disclosed cash cushion and declared quantity steps;
+      a run through ledgr_run() on the final candidate with the native
+      target verbs and no re-quoting or outside sizing. The committed
+      record under dev/bench/v0_2_3_cut44_precision/ holds counts and a
+      verdict: completion, coverage, zero targets and collapsed adds,
+      range refusals, affordability refusals, and each public function
+      the adapter needed. Runs when the maintainer releases the machine.
+    acceptance:
+      - >-
+        The run completes and rereads equal after reopen, or the first
+        failure is recorded with its classed condition and returned to
+        the maintainer; no rule of the cut is loosened to complete it.
+      - >-
+        The record states what the replay does not show: missing ranked
+        inputs do not establish survivorship-bias-free coverage, and one
+        account and one cushion are not a capacity result.
+      - >-
+        No adapter source, vendor row, value, credential or private path
+        is in a committed file; the committed figures are counts.
+  - id: "LDG-3352"
+    title: "Install the sizing contract text, record timing and identity, and verify the final build"
+    workstream: 74
+    status: "open"
+    priority: "P1"
+    effort: "M"
+    dependencies: ["LDG-3351"]
+    scope: >-
+      Cut 44 decisions (15) and (17); synthesis Sections 5.3 and 6. (a)
+      inst/design/contracts.md: contract-availability-targets (steps and
+      both fractional rules beside the whole-unit formula) and the step
+      policy's place in contract-execution-identity. (b) Help for the new
+      argument and the two conditions, the statement that not every
+      one-step change trades, and the taught examples that state
+      whole-unit sizing. (c) NEWS line for quantity steps, with no speed
+      or crypto claim. (d) The timing record of decision (15) under a
+      protocol folder of the shared harness. (e) The RFC pipeline row,
+      the decisions bridge and the macro plan's WS10 entry. (f) Final
+      verification of the candidate.
+    acceptance:
+      - >-
+        Each installed sentence is true of the final build; nothing is
+        installed for a behavior the cut returned to the maintainer.
+      - >-
+        Timing: one paired base and candidate record, each cell run under
+        the registered protocol with no foreign R process; no whole-unit
+        run or sweep cell is slower beyond its noise; the fractional cell
+        is reported apart and is not a claim.
+      - >-
+        Identity results are recorded: rule 7, the store and saved-sweep
+        schema numbers, the fingerprint, and the equality of the three
+        whole-unit spellings.
+      - >-
+        On the final candidate: the whole suite with debug on and with
+        debug off, tools/debug-comparison.R, package build and check and
+        the blocking lint. If a later review changes a file under R/ or
+        src/, whether the timing record stands returns to the
+        maintainer.
+      - >-
+        The RFC pipeline row lists what this cut discharged and what it
+        returned; the sizing basis and the affordability decision remain
+        with their owners.
