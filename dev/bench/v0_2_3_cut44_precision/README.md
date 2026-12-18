@@ -41,6 +41,10 @@ its arguments at its top.
 | `store_refusal_probe.R` | A store written by one build, opened by another. |
 | `quantity_trace.R`, `quantity_trace_arms.R` | The costed run of one arm recomputed link by link from its stored prices; the four arms and the planted faults. |
 | `plant_identity_coercion.R` | Plants a coerced identity rule in memory and runs one test file against it. |
+| `sizing_oracle.py` | Workstream 74: the fractional sizing rules in exact rational arithmetic, with their case tables. |
+| `sizing_candidates.R`, `sizing_check.R`, `sizing_demo.R`, `sizing_freeze.R` | The rule and four planted faults in plain R; the comparison with the oracle; the demonstration; the selection of the frozen table. |
+| `control_cases.R` | The same-snapshot control: whole-unit runs through both sizing verbs, recorded in full. |
+| `dir_equal.R` | Two directories hold the same files. |
 
 ## LDG-3345: base records, four arms and the inventory
 
@@ -650,3 +654,76 @@ The reviews were run on briefs Claude drafted. The maintainer accepted the
 close review on 2026-12-18 ("accepted, please tackle the next workstream
 in the same way, codex reviews in the end"), and workstream 73 is
 complete.
+
+# Workstream 74: quantity steps
+
+## LDG-3348: the arithmetic oracle, the frozen table and the control
+
+No file under `R/` or `src/` changed with this ticket.
+
+**The oracle.** `sizing_oracle.py` states the two fractional rules of
+synthesis Section 3 in exact rational arithmetic: a double is its exact
+rational value, and `fl()` rounds an exact rational to the nearest
+binary64, ties to even, by integer arithmetic. Each division, addition,
+subtraction and multiplication of Section 3 is one exact operation and one
+`fl()`; the largest affordable step count is found by bisection on that
+exact predicate. It was written from Section 3 before any sizing code
+existed and is not a copy of an implementation.
+
+| Table | Cases | What |
+| --- | ---: | --- |
+| `grid_cases.csv` | 39,022 | the largest grid value no higher than a quantity |
+| `budget_cases.csv` | 20,980 | the weighted rule for digits 1 to 7 (20,942 cases, 682 of them range refusals), 35 whole-unit controls and 3 rows with an invalid digit count |
+| `add_cases.csv` | 48,386 | the `add_value` rule on a held position, new with this ticket: zero and off-grid holdings up to 2^53 and 1e300, budgets at and beside the cost of the represented delta and of the nominal increment, underflow, the range bound, and the synthesis's witness (holding 1, price 1, budget 0.1, step 0.1: no add) |
+
+The grid and budget generators are the numeric spike's, draw for draw,
+and both tables are byte-equal to the tables that spike recorded: the
+spike's counts are reproduced, by an oracle that states the cost
+predicate differently (the spike compared exact costs with a midpoint;
+this one rounds the exact cost and compares). The three tables are
+byte-equal on Windows and Ubuntu (`dir_equal.R`).
+
+**The rule in R and the planted faults.** `sizing_candidates.R` holds the
+rule as the product is to compute it (a quotient guess, one repair step
+each way, and a bounded bisection only for the elements that step does not
+bracket) and four planted faults. `sizing_demo.R`, on both platforms
+([Windows](records/sizing/demo_windows.csv),
+[Ubuntu](records/sizing/demo_ubuntu.csv)):
+
+| Rule | Full tables: weighted (20,942) | Full tables: add_value (48,384) | Frozen table (237 + 378) |
+| --- | ---: | ---: | --- |
+| exact | 0 differ | 0 differ | 0 differ |
+| the quotient alone | 965 | 11,642 | 108 and 192 differ |
+| the one-neighbour shortcut | 72 | 2,040 | 52 and 84 differ |
+| no upper bound | 682 (refusals) | 227 (refusals) | 48 and 57 differ |
+| nominal increment (add only) | 0 | 10,646 | 0 and 136 differ |
+
+The 35 whole-unit rows equal `floor(A / P)` under every rule.
+
+The spike reported other counts for its own planted faults (632 targets
+over budget and 654 undersized for the quotient alone; 82 cases needing
+the search). Those are properties of its prototype: its quotient-only
+rule rebuilt the step count by multiplying the rounded quantity back,
+which adds mismatches of its own near 2^52. Here the quotient alone is
+over budget in 501 cases and undersized in 464, and the one-neighbour
+shortcut fails 72, all with subnormal budgets. The case tables are the
+same; only the planted rules differ.
+
+**The frozen table.** `tests/testthat/fixtures/strategy-outputs/fractional-sizing-cases.csv`,
+615 rows chosen by `sizing_freeze.R` without a random draw (see that
+folder's `PROVENANCE.md`). The exact rule equals it; each of the four
+planted faults differs on it. It adds no test file; LDG-3350's tests read
+it.
+
+**The same-snapshot control.** Round 1 of workstream 73's review asked
+for it before any sizing code changes. `control_cases.R` runs both sizing
+verbs in whole units (a weighted rebalance; `add_value`, weights and an
+exit through `ledgr_target_adjust()`) on a six-instrument book with long
+decimals, without and with facts, at zero cost and under the cost chain,
+and records the config hash, the snapshot root, every diagnostic row with
+its targets, fills, ledger and equity: 72,522 cells. Recorded from
+workstream 73's installed build (`cand-3347-b`, the code of `aa2b7902`):
+twice on Windows and once on Ubuntu, all three equal cell for cell. The
+table stays outside the repository with its digest (`control_ws73` in
+[records/digests.csv](records/digests.csv)). LDG-3349 and LDG-3350 run the
+same script on their builds with the three whole-unit spellings.

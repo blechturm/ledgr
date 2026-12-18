@@ -18563,7 +18563,7 @@ tickets:
   - id: "LDG-3348"
     title: "Bring the arithmetic oracle and a frozen case table into the repository before the sizing code"
     workstream: 74
-    status: "open"
+    status: "complete"
     priority: "P1"
     effort: "M"
     dependencies: ["LDG-3347"]
@@ -18601,6 +18601,52 @@ tickets:
       - >-
         The frozen table is plain data with a stated generation command;
         it adds no test file.
+    evidence:
+      - >-
+        2026-12-18. No file under R/ or src/ changed. Record:
+        dev/bench/v0_2_3_cut44_precision/README.md, section LDG-3348.
+        sizing_oracle.py states the two fractional rules of synthesis
+        Section 3 in exact rational arithmetic (a double is its exact
+        rational value; fl() rounds an exact rational to the nearest
+        binary64, ties to even, by integer arithmetic; the largest step count
+        by bisection on the exact predicate), written from Section 3 before
+        any sizing code existed.
+        Acceptance 1. It reproduces the spike's counts: 39,022 grid cases and
+        20,980 budget cases, from the spike's generators kept draw for draw,
+        and both tables are byte-equal to the tables the spike recorded,
+        although this oracle states the cost predicate differently. The
+        add_value rule is added with 48,386 cases (zero and off-grid holdings
+        up to 2^53 and 1e300, budgets at and beside the cost of the
+        represented delta and of the nominal increment, underflow, the range
+        bound, and the witness holding 1, price 1, budget 0.1, step 0.1). The
+        three tables are byte-equal on Windows and Ubuntu. The spike's counts
+        for its own planted faults (632 over budget, 654 undersized, 82
+        needing the search) are not reproduced and are explained in the
+        record: they belong to its prototype rules; here the quotient alone
+        is over budget in 501 cases and undersized in 464, and the
+        one-neighbour shortcut fails 72.
+        Acceptance 2. sizing_candidates.R holds the rule as the product is
+        to compute it and four planted faults; sizing_demo.R on both
+        platforms: the exact rule equals the oracle on all 20,942 weighted
+        and 48,384 add_value cases and on the frozen table; the quotient
+        alone, the one-neighbour shortcut and the search without the upper
+        bound each differ on the frozen table (108 and 192, 52 and 84, 48
+        and 57 rows of its weighted and add_value parts), and the nominal
+        increment differs on 136 of its add_value rows, the held-add cases.
+        The 35 whole-unit rows equal floor(A / P).
+        Acceptance 3. The frozen table is
+        tests/testthat/fixtures/strategy-outputs/fractional-sizing-cases.csv,
+        615 rows of plain data chosen by sizing_freeze.R without a random
+        draw, with its generation commands and form in that folder's
+        PROVENANCE.md; no test file is added.
+        Also recorded here, as round 1 of workstream 73's review asked,
+        before any sizing code changes: the same-snapshot control
+        (control_cases.R), whole-unit runs through both sizing verbs on
+        exact-price snapshots with the config hash, the snapshot root, every
+        diagnostic row, fills, ledger and equity, 72,522 cells, from
+        workstream 73's installed build; twice on Windows and once on
+        Ubuntu, equal cell for cell; kept outside the repository with its
+        digest.
   - id: "LDG-3349"
     title: "Declare quantity steps on the experiment: validation, stored form, identity and carriers"
     workstream: 74

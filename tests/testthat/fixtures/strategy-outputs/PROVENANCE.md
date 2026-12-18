@@ -50,6 +50,46 @@ case file against `dev/test_cut/pin_refusals/strategy-outputs.digest.csv`
 before it writes `refusals.csv`. The pin refused every case (no `none` row);
 each recorded class chain and message equals the current product's.
 
+## Fractional sizing cases (Cut 44)
+
+`fractional-sizing-cases.csv` is not a pin record. It holds 615 cases of
+the fractional sizing arithmetic of the precision synthesis, Section 3
+(`inst/design/rfc/rfc_asset_precision_tradability_v0_2_3_synthesis.md`),
+with the results of an oracle that works in exact rational arithmetic and
+uses no floating-point operation to decide a result.
+
+**Source.** `dev/bench/v0_2_3_cut44_precision/sizing_oracle.py`, written
+from Section 3 for Cut 44's LDG-3348 before any sizing code existed. It
+generates the cases without any input (fixed seeds) and computes each
+result by bisection on the exact predicate. Its grid and budget tables are
+byte-equal to the tables the RFC's numeric spike recorded, and its three
+tables are byte-equal on Windows and Ubuntu.
+
+**Selection.** `dev/bench/v0_2_3_cut44_precision/sizing_freeze.R` picks
+rows in file order with no random draw: the named witnesses and the
+invalid rows; per planted fault, rule and digit count the first eight rows
+the fault gets wrong; the first four zero-budget rows, range refusals and
+underflow rows per rule and digit count; every 400th remaining row. The
+planted faults only choose rows; every expected value is the oracle's.
+
+```sh
+python dev/bench/v0_2_3_cut44_precision/sizing_oracle.py <new out dir>
+Rscript dev/bench/v0_2_3_cut44_precision/sizing_freeze.R <out dir> <out csv>
+```
+
+**Form.** One row per case: `rule` (`weighted` or `add_value`), the
+oracle's case family, `decimals` (the digit count d, 1 to 7), `budget`,
+`price`, `holding` (empty for the weighted rule), `status` and `target`.
+Doubles are their sixteen hexadecimal digits, most significant byte first,
+so a comparison is bit for bit. A status other than `ok` is a refusal and
+has no target.
+
+**What it catches.** The rule as specified equals it on every row. Each of
+four planted faults differs on it: the quotient alone, the one-neighbour
+shortcut, a search without the upper bound, and (for `add_value`) the
+nominal increment in place of the represented delta
+(`dev/bench/v0_2_3_cut44_precision/sizing_demo.R`).
+
 ## Exact prices (Cut 44)
 
 The files named below no longer hold the pin's cells where a price, or a
