@@ -9677,8 +9677,32 @@ workstreams:
       attributed without a trace of their own; F2's additions and no other
       masked type fault; no product, fixture value or other test change in
       the corrections; all 208 digests; the recorded suite counts and
-      lint. This was the second correction round; a third goes to the
-      maintainer.
+      lint. This was the second correction round. Round 3
+      ([ws73_close_review_round3.md](ws73_close_review_round3.md), at
+      b323da2b): PASS_AFTER_PATCHES. F1, R2-1, R2-2 and R2-3 resolved;
+      round 1's F2 and F3 unchanged and resolved; no product defect, no
+      remaining executable attribution gap and no Type 2 concern. It
+      reran the trace on both fixture sets (four arms passing 958 checks
+      each, every demonstration run ending as required), replanted round
+      2's six faults and six of its own (each rejected), and ran the
+      installed candidate's own lot kernel and leg-fee split over every
+      explained ledger event in the four arms and the candidate: all 225
+      published legs agree in action, quantity, fee and realized P&L. Two
+      low findings with exact replacement text, neither blocking the
+      close: R3-1, the round 2 account says nothing under tests/ changed,
+      while the four fixture PROVENANCE.md files did (their prose only; no
+      test R file and no fixture CSV); R3-2, the README says every cell of
+      the four tables is the fixed arithmetic, while the diagnostic
+      sequence is checked for a strict rise in one arm and for exact
+      equality across the arms, not recomputed. Not applied: a third
+      correction round on a workstream is the maintainer's
+      (rfc_cycle.md), and the report says a further round goes to him.
+      The three reviews are provisional until the maintainer has read
+      brief and response together. Open with the maintainer: acceptance
+      of the review; the two wording patches of round 3. Still owed and
+      recorded: the private Sharadar count before the freeze (decision
+      (16)), and workstream 74's same-snapshot control record before any
+      sizing code changes.
     depends_on_workstream: null
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "after LDG-3347's verification, before workstream 74 starts", reason: "Check that the base records and input doubles were frozen from the pinned base build before any product edit and that the comparison reads those files and can fail (alter one price bit, one quantity and one key in scratch). Check both import lanes against direct seal on the same doubles: the 4e-9 and 1.4e-8 witnesses, long valid decimals, a raw bounds violation that the old round hid, positive prices with zero volume, and unchanged volume bits; refusal and quarantine each as its lane did before; CSV parsing apart from the import rule; Windows and Ubuntu. Check that no round of a price remains on the import, seal, execution or accounting path and that the price_round_digits argument is gone with no second rounding path left, by reading the code and not only by search; the instrument-field encoder's round stays. Check with fixed quantities that the spread and fee bases and their order are unchanged. Check the four arms under decision (13): between arms with equal stored opens, sides and quantities (baseline against fill-only, import-only against combined) no fee changes and the old booked price is the eight-decimal round of the new transformed price; import changes are proved from the frozen raw input doubles; a changed fee is attributed to a changed input price or quantity through the unchanged cost steps; a changed later quantity or fill admission is traced to changed cash through the existing sizing and affordability arithmetic; every unaffected field is equal. Check that no replacement fixture value was recorded from the candidate as its own expectation, that each replaced fixture's PROVENANCE.md names authority, inputs, command, source commit and digests, that unaffected pin cells are kept, and that every changed test or record is in LDG-3345's inventory. Check identity rule 7: every config, session and saved sweep carries it as an exact integer, a rule-6 config, session, sweep or store refuses with its classed condition and is not coerced, decision (5)'s separate key dispositions are true of the code: with other projected inputs fixed the walk-forward candidate_key and ordinary-sweep reproduction key do not change from the rule bump alone, while a walk-forward reproduction key changes through source_sweep.sweep_id because it carries session_id, and snapshot hash rule 5 is untouched. Check that each rewritten test states the exact rule in its existing topic file and that no setup or expectation was weakened. Check that the installed contract text is true of the code. Walk the seven shapes on the touched ingest and fold lines. Say independently whether the frozen cases and the four arms are the right inputs for workstream 74's same-snapshot control."}

@@ -12,8 +12,10 @@ Workstream 73 (exact prices): LDG-3345, LDG-3346 and LDG-3347 are recorded
 below. Its close review returned CHANGES_REQUIRED twice, with no product
 defect either time: round 1 on the attribution of the costed run's
 quantities, a lost identity fault and a count; round 2 on gaps in the
-trace that round 1's correction added. Both sets of corrections are in the
-last two sections; round 3 follows. Owed before the format and data freeze,
+trace that round 1's correction added. Round 3 returned PASS_AFTER_PATCHES
+with two low wording findings, which are not applied and are with the
+maintainer, as is the acceptance of the review; the three rounds are the
+last three sections. Owed before the format and data freeze,
 not run here: the private count of prices the import round changes on the
 full production Sharadar projection (decision (16)); it waits for the
 maintainer's word.
@@ -603,3 +605,40 @@ under `records/quantity_trace/` and the digests are replaced.
 
 This was the second correction round on this workstream. A third goes to
 the maintainer.
+
+## Close review of workstream 73, round 3
+
+[ws73_close_review_round3.md](../../../inst/design/ledgr_v0_2_3_spec_packet/ws73_close_review_round3.md)
+(independent clean-context Codex session, not the author of rounds 1 or 2,
+focused Type 1, at `b323da2b`): PASS_AFTER_PATCHES. F1, R2-1, R2-2 and
+R2-3 are resolved; no product defect, no remaining executable attribution
+gap and no Type 2 concern.
+
+What it did: reran the trace on both fixture sets (958 checks per arm,
+every demonstration run ending as required); replanted round 2's six
+faults and six of its own (nonzero realized P&L on an OPEN leg, a fill's
+instrument changed, a gap in the ledger sequence, a removed decision, a
+changed positions value, a changed fills-table fee), each rejected; and
+ran the installed candidate's own lot kernel and leg-fee split over every
+explained ledger event in the four arms and the candidate, where all 225
+published legs agree in action, quantity, fee and realized P&L.
+
+Two low findings, with exact replacement text, neither blocking the
+close. They are **not applied**: a third correction round on one
+workstream is the maintainer's to dispose.
+
+- **R3-1.** The round 2 section above and two ticket entries say nothing
+  under `tests/` changed with those corrections. The four fixture
+  `PROVENANCE.md` files did change (prose only; no test R file and no
+  fixture CSV).
+- **R3-2.** The trace section above says every cell of the four tables is
+  the fixed arithmetic on stored prices. That holds for the economic
+  values. The diagnostic sequence is checked for a strict rise within an
+  arm and for exact equality across the four arms by
+  `quantity_trace_arms.R`; it is not recomputed. The reviewer moved one
+  sequence value: the single-arm trace passed and the four-arm run
+  rejected it.
+
+Open with the maintainer: acceptance of the review, and those two wording
+patches. The reviews were run on briefs Claude drafted and are provisional
+until he has read brief and response together.
