@@ -18219,7 +18219,7 @@ tickets:
   - id: "LDG-3347"
     title: "Book the exact fill price, retire the rounding argument and move to identity rule 7"
     workstream: 73
-    status: "open"
+    status: "complete"
     priority: "P1"
     effort: "M"
     dependencies: ["LDG-3346"]
@@ -18290,6 +18290,81 @@ tickets:
         blocking lint. The Sharadar census, if run, is recorded as counts
         only; if it is not run before the close review, the record says
         so and it stays owed before the freeze.
+    evidence:
+      - >-
+        2026-12-18. Code at aa2b7902. Product: R/cost-model.R (the final
+        round and the price_round_digits argument removed from the three
+        resolver functions; the two callers never passed it); R/config-hash.R
+        (identity rule 7), with its help text. Record:
+        dev/bench/v0_2_3_cut44_precision/README.md, section LDG-3347.
+        Acceptance 1. The candidate's records equal the scratch combined arm
+        of LDG-3345 cell for cell on Windows and Ubuntu (26,228 cells): a
+        sealed next open of 4e-9 fills at 4e-9 and one of 1.4e-8 at 1.4e-8;
+        at zero cost the booked price is the stored open bit for bit and
+        under spread it is the transformed price. That arm's relation to the
+        exact-import arm is LDG-3345's: with equal stored opens, sides and
+        quantities (408 ledger events) no fee differs and every old price is
+        the eight-decimal round of the new one. Fees that differ elsewhere
+        follow a changed input price or quantity through the unchanged steps
+        (the costed book between baseline and import; the costed run's later
+        fills, whose first differing quantity comes after booked cash
+        differs).
+        Acceptance 2. Every round( under R/ after the change was read in
+        place: volume on the two import lanes, the instrument-field encoder
+        of the snapshot hash, two simulators' generated volume, a timestamp
+        check and display values; none touches a price or a cash amount.
+        price_round_digits does not occur under R/, tests/, tools/,
+        vignettes/, man/ or src/, and src/ has no rounding. Price validity
+        and its reasons, affordability and its tolerance, event order and
+        lot ownership are unchanged on the registered cases and in every
+        suite test that states them.
+        Acceptance 3. The twelve fixture files take the combined arm's cells
+        from records/fixtures/both, produced from the base commit by the
+        scratch substitution before any product edit; each folder's
+        PROVENANCE.md names authority, transformation, inputs, command,
+        digests and changed-cell counts; the candidate reproduces the
+        installed fixtures byte for byte and is not their source. Every
+        planted fault, refusal class and message check of the identity tests
+        is kept; the older rule planted as a fault moves from 5 to 6. No
+        change is outside the inventory. Against the build before this
+        ticket the rewritten economic and identity files have 32 failures
+        and 2 errors, against the candidate none.
+        Acceptance 4. One fixed scenario on the base build and the candidate
+        (records/identity/compare.csv; the base twice is equal throughout):
+        the identity rule is 6 then 7 in the constant and in a run's config;
+        the store fingerprint, a run's config_hash, the walk-forward
+        session_id and its test run's config_hash differ; the walk-forward
+        candidate_key is equal; a saved sweep candidate's reproduction key
+        and each of its thirteen parts are equal; a walk-forward candidate's
+        reproduction key differs in its source_sweep part only. Snapshot
+        hash rule 5, store schema 129 and saved-sweep schema 7 are
+        unchanged. A rule-6 run config, saved sweep and walk-forward session
+        refuse with ledgr_invalid_config (under ledgr_invalid_run),
+        ledgr_sweep_schema_incompatible and
+        ledgr_walk_forward_invalid_session (suite); a store written by the
+        base build is refused by the candidate with
+        ledgr_store_rebuild_required and opens on the base build
+        (store_refusal_probe.R). The walk-forward experiment hash was not
+        read on its own; the session_id that derives from it differs.
+        Acceptance 5, on a library installed from a copy of aa2b7902,
+        Windows R 4.6.1, duckdb 2.0.1: the whole suite with debug on and
+        with debug off, 77 files and 8,318 expectations each, none failed;
+        expectation counts block by block against the LDG-3346 run differ
+        only in the rewritten fee block (2 to 6) and one renamed block;
+        tools/debug-comparison.R identical on 12 workloads and 57 outputs;
+        package build status 0 and R CMD check Status: OK; the blocking lint
+        on 229 files without a finding. Ubuntu (R 4.6.0, duckdb 2.0.1), the
+        eleven affected files: 1,711 expectations and 4 failures, in two
+        blocks that need a second collation locale; the same four fail on
+        the unchanged base build there, which has only the C locale.
+        Contract text of contract-execution-cost-model and
+        contract-execution-identity and the NEWS lines are installed.
+        Corrected before the commit: a fee-before-spread chain added to the
+        fee test is an input ledgr refuses (ledgr_invalid_cost_chain_order);
+        it was replaced by the sell side of the valid chain.
+        Not run: the private count on the full production Sharadar
+        projection (decision (16)). It needs the maintainer's word and stays
+        owed before the format and data freeze.
   - id: "LDG-3348"
     title: "Bring the arithmetic oracle and a frozen case table into the repository before the sizing code"
     workstream: 74

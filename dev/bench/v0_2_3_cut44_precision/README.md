@@ -8,8 +8,11 @@ a speed claim.
 
 ## State
 
-Workstream 73 (exact prices). LDG-3345 and LDG-3346 are recorded below.
-LDG-3347 adds its section as it lands.
+Workstream 73 (exact prices): LDG-3345, LDG-3346 and LDG-3347 are recorded
+below; its close review follows. Owed before the format and data freeze,
+not run here: the private count of prices the import round changes on the
+full production Sharadar projection (decision (16)); it waits for the
+maintainer's word.
 
 ## Tools
 
@@ -26,6 +29,9 @@ its arguments at its top.
 | `run_suite.R`, `suite_inventory.R` | The test suite against one build with every failing expectation, and the three changed arms combined into one inventory. |
 | `fixture_arm.R`, `fixture_arms.R`, `fixture_report.R` | The suite's frozen economic tables as one arm produces them, in the fixture's own text form; the attribution of what changes. |
 | `digest_records.R` | sha256 and size of the record files kept outside the repository. |
+| `identity_probe.R`, `identity_compare.R` | The identities of one fixed scenario under one build, and two builds side by side. |
+| `suite_counts_compare.R` | The number of expectations per test block in two suite runs. |
+| `store_refusal_probe.R` | A store written by one build, opened by another. |
 
 ## LDG-3345: base records, four arms and the inventory
 
@@ -285,3 +291,137 @@ outside the inventory changed.
 tested on the values as given, which are the values stored; prices are
 stored as given with or without facts; volume is rounded to eight
 decimals; both lanes agree with a direct append.
+
+**Expectation counts.** Block by block against the base run
+(`suite_counts_compare.R`): 631 blocks on both sides; only the two
+rewritten blocks differ (13 to 12 and 3 to 8 expectations), 8,310 to 8,314
+in all. No other block lost or gained a check.
+
+## LDG-3347: exact fill price and identity rule 7
+
+**Product.** `R/cost-model.R`: the final round of the resolved price is
+gone, and with it the `price_round_digits` argument of
+`ledgr_cost_resolver_from_model()`, `ledgr_cost_resolver_from_plan_json()`
+and `ledgr_cost_model_resolve()`; the two callers (`R/backtest-runner.R`,
+`R/sweep.R`) never passed it. `R/config-hash.R`: identity rule 7. The rule
+is one constant; config validation, run registration, saved sweeps,
+walk-forward sessions and the store fingerprint read it. Its help text
+(`R/identity-reference.R`, `man/ledgr_identity_fields.Rd`) says what rule 7
+means.
+
+**No price round is left.** Every `round(` under `R/` after the change,
+read in place: volume on the two import lanes (kept by decision (6)); the
+instrument-field number encoder of the snapshot hash (kept, out of scope);
+two simulators that round generated volume; a timestamp check; display
+values in `metric-context.R` and `valuation-summary.R`. None touches an
+open, high, low, close, fill price or cash amount. `price_round_digits`
+does not occur under `R/`, `tests/`, `tools/`, `vignettes/`, `man/` or
+`src/`; `src/` contains no rounding.
+
+**The candidate is the combined arm.** The candidate's records equal the
+scratch `both` arm of LDG-3345 cell for cell, on Windows and on Ubuntu
+(26,228 cells, none differing). So, against the base: a sealed next open
+of 4e-9 fills at 4e-9 and one of 1.4e-8 at 1.4e-8; at zero cost the booked
+price is the stored open bit for bit; under spread it is the transformed
+price; and the fill-round relation of LDG-3345 (no fee differs among fills
+with equal stored open, side and quantity; every old price is the
+eight-decimal round of the new one) is the candidate's relation to the
+exact-import build. Price validity and its reasons, affordability and its
+tolerance, event order and lot ownership: every case and every suite test
+that states them is unchanged and passes.
+
+**Identity** ([records/identity/compare.csv](records/identity/compare.csv)).
+One fixed scenario with whole-number prices and zero cost, so that both
+builds execute the same economics (final equity 1004 on both), on the base
+build and on the candidate; the base twice gives equal values throughout.
+
+| Identity | Base against candidate |
+| --- | --- |
+| `identity_rule_version`, in the constant and in a run's config | 6, then 7 |
+| store fingerprint | differs |
+| a run's `config_hash` | differs |
+| walk-forward `session_id` and its test run's `config_hash` | differ |
+| walk-forward `candidate_key` | equal |
+| a saved sweep candidate's reproduction key, and each of its thirteen parts | equal |
+| a walk-forward candidate's reproduction key | differs, in its `source_sweep` part only (the session's ID); the other twelve parts are equal |
+| snapshot hash | equal (rule 5 untouched) |
+
+That is decision (5)'s disposition, shown on the code. Store schema 129 and
+saved-sweep schema 7 are unchanged. A rule-6 run config, saved sweep and
+walk-forward session each refuse with their existing classed condition
+(`ledgr_invalid_config` under `ledgr_invalid_run`,
+`ledgr_sweep_schema_incompatible`, `ledgr_walk_forward_invalid_session`),
+stated in `test-execution-and-feature-identity.R`; a store whose
+fingerprint names another identity rule refuses through the store gate
+(`test-persistence-current-format.R`). And directly
+(`store_refusal_probe.R`): a store with one sealed snapshot and one run,
+written by the base build, is refused by the candidate at the snapshot
+opener with `ledgr_store_rebuild_required` (under `ledgr_invalid_store`);
+the base build opens the same store and its run.
+
+**Tests.** Rewritten in place, each in its existing topic file:
+
+- `test-fold-accounting.R`: the fee is charged on the spread-adjusted
+  price and that price is booked as it is, on a buy and on a sell; the
+  booked price keeps its decimals past the eighth; without a price step the
+  open itself is booked (4e-9, 1.4e-8). The next-open block expects the
+  unrounded product.
+- `test-cost-model-identity-and-arithmetic.R`: the literal 10.01 becomes
+  the open times one plus half the spread.
+- `test-affordability-and-reason-codes.R`: the three resolver calls drop
+  `price_round_digits = 16`; their inputs and expectations are unchanged.
+- `test-execution-and-feature-identity.R`,
+  `test-persistence-current-format.R`, `test-json-durable-bytes.R`: the
+  current rule's literals and messages move from 6 to 7, and the older rule
+  planted as a fault moves from 5 to 6, so the tests state that a rule-6
+  record refuses. Every planted fault, every refusal class and every
+  message check is kept.
+
+Against the build before this ticket the four economic and identity files
+have 32 failures and 2 errors; against the candidate none.
+
+**Fixtures.** All twelve files take the `both` arm's cells, copied from
+[records/fixtures/both/](records/fixtures/both/), after each folder's
+`PROVENANCE.md` section was rewritten for that arm. `fixture_arm.R` on the
+candidate reproduces the installed fixtures byte for byte. No test or
+fixture outside the inventory changed. One identity message literal
+(`"identity rule 5"` in the saved-sweep refusal) was missed by the first
+edit and found by the first topic run; it is inside the inventoried file.
+
+**A mistake corrected before the commit.** The first rewrite of the fee
+block added a chain with the fee step before the spread, to show that step
+order matters. ledgr refuses that chain (`ledgr_invalid_cost_chain_order`:
+a price transform may not follow a fee), so the case is not a valid input;
+it was replaced by the sell side of the same chain, and the contract
+sentence keeps its existing wording that price transforms come first.
+
+**Final verification**, on the commit of this ticket's code (`aa2b7902`),
+Windows R 4.6.1, duckdb 2.0.1, a library installed from a copy of the tree:
+
+- whole suite with debug on: 77 files, 8,318 expectations, none failed;
+- whole suite with debug off: 77 files, 8,318 expectations, none failed;
+- expectation counts against the LDG-3346 run: 631 blocks on both sides;
+  only the rewritten fee block differs (2 to 6 expectations) and one block
+  is renamed;
+- `tools/debug-comparison.R`: identical on 12 workloads and 57 outputs;
+- blocking lint: 229 files, no finding;
+- package build status 0 and `R CMD check --no-manual --no-build-vignettes`
+  Status: OK.
+
+On Ubuntu (R 4.6.0, duckdb 2.0.1) the eleven affected test files: 1,711
+expectations, 4 failures, all in two blocks that need a second collation
+locale (`test-json-durable-bytes.R`, three expectations, and
+`test-verification-store-and-codebase-gates.R`, one). The same four fail on
+the unchanged base build in that environment, which has only the C locale;
+they do not come from this change.
+
+**Contract and NEWS.** `contract-execution-cost-model`: the booked price is
+the stored next open when no step transforms it and the final transformed
+price otherwise; nothing rounds a price or a cash amount.
+`contract-execution-identity`: rule 7, what it means, which identities
+change with it and which do not. `NEWS.md`: exact prices on import and at
+the fill, rule 7 and the rebuild of older stores; no speed claim.
+
+**Not run.** The private count on the full production Sharadar projection
+(decision (16)). It needs the private lake and the maintainer's word; it
+stays owed before the format and data freeze.
