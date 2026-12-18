@@ -9,3 +9,8 @@ gate,run_adjust_bars,run,8,2.253596,2.297112,1.019310,1.030000,PASS
 gate,run_rebalance_sessions,run,8,2.037506,2.052313,1.007267,1.030000,PASS
 gate,sweep_rebalance_bars,sweep,8,3.296507,3.280154,0.995039,1.030000,PASS
 gate,run_rebalance_fractional,run,8,2.596309,2.720466,1.047821,,reported apart
+gate-lot,run_rebalance_bars,run,8,2.615521,2.605072,0.996005,1.030000,PASS
+gate-lot,run_adjust_bars,run,8,2.291548,2.266594,0.989111,1.030000,PASS
+gate-lot,run_rebalance_sessions,run,8,2.026639,2.040381,1.006781,1.030000,PASS
+gate-lot,sweep_rebalance_bars,sweep,8,3.295797,3.292889,0.999118,1.030000,PASS
+gate-lot,run_rebalance_fractional,run,8,2.597790,2.703340,1.040630,,reported apart

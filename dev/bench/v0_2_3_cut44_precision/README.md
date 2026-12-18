@@ -1077,3 +1077,63 @@ What the replay does not show: ranked coins without bars are missing
 inputs, so its coverage is survivorship-bias-aware, not
 survivorship-bias-free; one account and one cushion are not a capacity
 result.
+
+**After LDG-3353 (below), on the fixed candidate `5a091cae`: PASS.** The
+same replay completes and rereads equal after reopen: 2,192 pulses, 14,493
+sizing rows, 12,618 fills of which 10,827 fractional, no row rounded to
+zero, 1 collapsed add, 7 unavailable rows, pooled coverage 0.9999, one
+terminal disposition, no range refusal. The 1,865 cash rejections are the
+strategy's: it adds 25 USD to each of about a hundred held members every
+month on a 10,000 USD account, more than its cash; affordability stays
+with its own decision.
+
+## LDG-3353: the lot book's position from its live lots
+
+Added at the maintainer's instruction (2026-12-18, "fix it") after the
+replay's failure. The lot kernel updated a consuming row's net as
+`(net - consumed lot) + remainder`, so the position drifted from the sum of
+its lots over the instrument's history, and the dust snap was one machine
+epsilon of the row's scale. A random search over short fractional histories
+(three to eight fills, two to six decimals) found that in 473 of 3,000 a
+disposition of the whole position refused and a sale of the whole position
+left a dust lot or a dust net.
+
+The fix, in the one R lot kernel (`R/lot-accounting.R`; the compiled batch
+has no caller): a row that consumed lots and keeps live lots takes its net
+from the left-to-right sum of those lots, the reduction openings already
+maintain; a close's remainder snaps within
+`(k + 1) * eps * max(1, |quantity|, |lot|)`, `k` its FIFO steps, the bound
+the applied-row check already states. A position's live lots share one
+sign, so a close of the whole position leaves at most that residue. Rows
+that consume nothing, openings, the simple path and every refusal are
+unchanged; a partial or oversized disposition still refuses. The new loop
+runs over the live lots of the rows that sold in a block, as the
+consumption loop does.
+
+- The same search: 0 of 3,000 fail, on Windows and on Ubuntu.
+- `test-fold-accounting.R`: the search's first failing history; a whole
+  disposition and a whole sale both leave the instrument exactly flat, a
+  partial and an oversized disposition still refuse. On the build before
+  the fix it fails (2 failures with the fixture block, 1 error).
+- Pinned fixture: 65 cells of stream `random_conflict_free_1` in
+  `lot-stream-rows.csv` change, positions only.
+  [lot_attribution.R](lot_attribution.R) replays the pinned streams under
+  both builds: identical live lots after all 52 kernel calls, and each of
+  the 36 changed positions is the earlier build's live-lot sum; nothing
+  else changes. Recorded in the fixture's `PROVENANCE.md`.
+- The whole-unit control equals workstream 73's record byte for byte on
+  Windows and Ubuntu; `lifecycle_probe.R` 28 checks on Windows, 25 on
+  Ubuntu (worker checks not run), 0 failed, and the fractional run's 36
+  fills keep their digest on both; `step_policy_probe.R` 217, 0 failed.
+- Whole suite 8,484 expectations, 0 failed, debug on and off;
+  `tools/debug-comparison.R` identical; advisory lint 0 findings.
+- The contract's dust bullet in `contract-execution-fills-and-lots` gains the
+  net-from-lots rule and the step-scaled snap.
+- Timing: the change touches the fold's lot kernel, so the gate window ran
+  again on the fixed candidate under a new label (`gate-lot`, attempt 1,
+  2026-12-18 22:21 to 22:34 UTC; base `717a258e` against `5a091cae`), on the
+  machine the maintainer had released, judged by the bounds frozen before
+  the first gate. Valid under the shared checker and the foreign-R rule;
+  every whole-unit cell passes: 0.996, 0.989, 1.007 and 0.999 against 1.03.
+  The fractional cell, apart, 1.041. All three windows are in
+  [timing/record.csv](timing/record.csv).

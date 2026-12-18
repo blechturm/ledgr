@@ -18923,7 +18923,7 @@ tickets:
   - id: "LDG-3351"
     title: "Replay a daily long-only spot book on the final candidate through a private adapter"
     workstream: 74
-    status: "open"
+    status: "complete"
     priority: "P1"
     effort: "M"
     dependencies: ["LDG-3350"]
@@ -18979,6 +18979,18 @@ tickets:
         functions the adapter needed and what the replay does not show
         (survivorship-bias-aware coverage only; no capacity result) are in the
         record. Status stays open pending the maintainer's disposition.
+      - >-
+        After LDG-3353, on the fixed candidate 5a091cae: VERDICT PASS (README,
+        LDG-3351). The same private replay completes and rereads equal after
+        reopen: 2,192 pulses, 14,493 sizing rows, 12,618 fills of which 10,827
+        fractional, no row rounded to zero, 1 collapsed add, 7 unavailable
+        rows, pooled coverage 0.9999, one terminal disposition, no range
+        refusal. The 1,865 cash rejections follow from the strategy's monthly
+        additions exceeding its cash on a 10,000 USD account; affordability
+        stays with its own decision. Counts only; adapter, data and outputs
+        stay private. The record keeps what the replay does not show
+        (survivorship-bias-aware coverage only; no capacity result) and the
+        public functions the adapter needed.
   - id: "LDG-3352"
     title: "Install the sizing contract text, record timing and identity, and verify the final build"
     workstream: 74
@@ -19055,7 +19067,7 @@ tickets:
   - id: "LDG-3353"
     title: "Keep the lot book's position equal to its live lots so a whole close leaves the instrument flat"
     workstream: 74
-    status: "open"
+    status: "complete"
     priority: "P0"
     effort: "S"
     dependencies: ["LDG-3350"]
@@ -19098,3 +19110,25 @@ tickets:
         the debug comparison and lint pass; whether the recorded timing
         window stands for the changed kernel returns to the maintainer, or a
         new gate window under the same frozen bounds is recorded.
+    evidence:
+      - >-
+        Implemented at 5a091cae (dev/bench/v0_2_3_cut44_precision/README.md,
+        LDG-3353). A row that consumed lots and keeps live lots takes its net
+        from the left-to-right sum of its live lots; a close's remainder snaps
+        within (k + 1) * eps * max(1, |quantity|, |lot|). A random search over
+        3,000 short fractional histories finds 0 failing dispositions and 0
+        dirty whole sales (473 of each before), on Windows and Ubuntu. Witness
+        in test-fold-accounting.R fails on the earlier build. 65 pinned cells
+        of lot-stream-rows.csv change (positions of one stream only),
+        attributed by lot_attribution.R across builds (identical lots after
+        all 52 kernel calls; each of 36 changed positions is the earlier
+        build's live-lot sum) and recorded in PROVENANCE.md. Whole-unit
+        control byte-equal to workstream 73's record on Windows and Ubuntu;
+        lifecycle 28/0 Windows, 25/0 Ubuntu (worker checks not run); policy
+        probe 217/0; whole suite 8,484 expectations, 0 failed, debug on and
+        off; debug comparison identical; lint 0. Private replay of LDG-3351 on
+        this candidate: PASS (completes, rereads equal). Timing: a new gate
+        window (gate-lot, attempt 1) on this candidate under the frozen bounds
+        passes every whole-unit cell (0.996, 0.989, 1.007, 0.999 against
+        1.03). Contract dust bullet in contract-execution-fills-and-lots
+        extended.
