@@ -8509,7 +8509,7 @@ cuts:
     name: "Exact prices and per-instrument quantity steps (macro WS10, precision)"
     cut: "2026-12-18"
     status: "draft"
-    revision: "2, applying cut_review_44.md F1 to F9 (2026-12-18). Not accepted."
+    revision: "3, applying cut_review_44.md F1 to F9 and cut_review_44_round2.md R1 and R2 (2026-12-18). Not accepted."
     opening: >-
       Drafted by Claude on 2026-12-18 at 1ec67747 (branch
       claude/ws10-records; release/v0.2.3 is the same commit; R/, src/ and
@@ -8523,7 +8523,57 @@ cuts:
       protocol, product edit or private run starts before the maintainer
       accepts this cut. No measurement was run for this draft; its measured
       inputs are the records of the RFC cycle named below.
-    cut_review: "Round 1: CHANGES_REQUIRED at 74192ce9 in [cut_review_44.md](cut_review_44.md) (independent clean-context Codex CLI, gpt-6.1-sol/high, Type 1, brief drafted by Claude; the maintainer had not read the brief). Nine findings, no Type 2 concern and no request to change the accepted step set, price rule, cash cap or context surface; all nine applied in revision 2. F1 (high): fees are equal only for equal resolver inputs, and an old fill is the eight-decimal round of the new one only between arms with the same stored open; the fee-equality statements and decision (13)'s attribution rule are replaced with the report's text. F2 (high): LDG-3349 asked for a fractional policy to survive promotion and reopen while it still refused fractional execution; the lifecycle evidence moves to LDG-3350 and the temporary refusal now covers runs, sweep candidates, walk-forward and experiment-derived inspection. F3 (medium): the proposed quantity_step argument on ledgr_pulse_snapshot() was a second declaration; decision (3) is replaced, inspection derives the policy from its experiment and the snapshot form stays whole-unit. F4 (high): the stored step policy needs its own format marker; decision (5) now names a quantity-step rule binding in the store fingerprint, and decision (4) the config field path and its canonical JSON. F5 (medium): following the cost plan is not a complete identity map; decision (8) names every carrier and binds the policy explicitly in the walk-forward candidate payloads and the candidate reproduction key. F6 (medium): the proposed fractional diagnostics mixed increments with target quantities; decision (10) is replaced and a mixed whole-unit and fractional call gets its own acceptance. F7 (medium): fixtures cannot be refreshed by re-running the pin extractors or by recording the candidate; decision (13) names the independent source, the provenance update and the identity and format exceptions, and LDG-3345 inventories them. F8 (medium): compiled admission and literal raw targets under a fractional declaration get an explicit acceptance in LDG-3350. F9 (low): the timing item gets registered cells, frozen bounds and a place in the stopping rule. Found clean by the report: every cited source line; no other price round or user of the rounding argument; rule 7 as the marker and the fingerprint change; the measured inputs with their stated limits; the workstream order. It ran no R process and opened no private data; git refused its status commands, so it read the files and did not establish a clean tree."
+    cut_review: >-
+      Round 1: CHANGES_REQUIRED at 74192ce9 in [cut_review_44.md](cut_review_44.md)
+      (Codex (GPT-6), independent clean-context Type 1 session; brief drafted by
+      Claude, who stated that the maintainer had not read it). Nine findings,
+      no Type 2 concern and no request to change the accepted step set, price
+      rule, cash cap or public context surface. F1 (high): fee equality and the
+      old/new price relation require equal resolver inputs; import and later
+      cash/sizing effects need attribution. F2 (high): LDG-3349 could not supply
+      successful fractional lifecycle evidence before LDG-3350 removed its
+      refusal; move that evidence and cover sweep, walk-forward and inspection
+      in the temporary refusal. F3 (medium): use the existing experiment-owned
+      inspection route without a second declaration. F4 (high): separately
+      version the stored quantity-step codec and name its path, shape, durable
+      carriers and fingerprint binding. F5 (medium): enumerate all carriers and
+      explicitly bind effective steps in walk-forward candidate payloads and
+      reproduction keys; distinguish config-derived identity changes. F6
+      (medium): keep diagnostic quantities in target units and witness mixed
+      whole-unit/fractional calls. F7 (medium): use independent frozen inputs
+      and reviewed transformations for fixture replacements, preserve provenance
+      and corruption properties, and inventory economic and identity/format
+      consumers. F8 (medium): explicitly witness supported compiled admission
+      and literal raw targets under a fractional declaration. F9 (low): make
+      timing reproducible with registered cells, A/A noise, frozen bounds and
+      explicit stops. Revision 2 incorporates these remedies and makes the
+      requested codec and carrier choices; their correctness is subject to the
+      focused round 2 review. Round 1 found the inspected rounding seams, rule-7
+      marker/fingerprint mechanism, measured-input limits and serial workstream
+      structure sound, subject to its findings, including F2's lifecycle
+      dependency correction. It ran no R process and opened no private data;
+      git refused its status commands, so it read files and repository metadata
+      without establishing a clean working tree.
+      Round 2: PASS_AFTER_PATCHES at 28cd12be in
+      [cut_review_44_round2.md](cut_review_44_round2.md) (Codex (GPT-6),
+      independent clean-context session, not the round 1 author, focused Type
+      1; brief drafted by Claude, which the maintainer had not read). F1 to F4
+      and F6 to F9 resolved; F5 partly resolved. Two patches, applied as
+      written in revision 3, with the report's statement that neither needs
+      another cut review. R1 (medium): revision 2's new disposition said no
+      candidate key changes with identity rule 7, but a walk-forward
+      candidate's reproduction key carries session_id as its source sweep and
+      does change; decision (5), LDG-3347's scope and identity acceptance and
+      workstream 73's review instruction are replaced with the report's text.
+      R2 (low): the round 1 record overstated what round 1 found clean and
+      changed the reviewer's attribution; the paragraph above is the report's
+      replacement. Found clean by round 2: the config path and its canonical
+      JSON, checked against the canonical writer's source; the store-format
+      binding entering the fingerprint; the two saved-sweep JSON locations
+      and their round trip; omitting the whole-unit policy from the candidate
+      payloads; no other contradiction between decisions, tickets, review
+      instructions, sequencing and exclusions. It ran no R process and opened
+      no private data.
     authority: >-
       macro_plan.md#ws10-economics-c11-c12a-u2-x2-design-and-implementation
       (the direction of 2026-12-10, the acceptance of 2026-12-11 and the
@@ -8664,10 +8714,15 @@ cuts:
       config: config_hash, the walk-forward experiment hash and
       session_id; the store fingerprint changes with the constant and
       every older store refuses through the one opener with
-      ledgr_store_rebuild_required. The walk-forward candidate_key and the
-      candidate reproduction key do not contain the rule and do not change
-      with it; they are told apart by their session and by the store's
-      fingerprint, and that is the recorded disposition. No migration,
+      ledgr_store_rebuild_required. The walk-forward candidate_key and an
+      ordinary-sweep reproduction key have no direct identity-rule input
+      and, with their other projected inputs fixed, do not change from the
+      rule bump alone. A walk-forward candidate's reproduction key does
+      change: source_sweep.sweep_id carries session_id. Exact-price
+      execution is disambiguated by config-derived identity, the session
+      envelope where present, and the current-only saved-sweep/store
+      gates; saved sweeps also record identity_rule_version on their
+      parent row. This is the recorded disposition. No migration,
       old reader or compatibility argument. Identity rule 7 remains the
       exact-price rule in both workstreams. The whole-unit config omits
       the quantity-step field, so its execution identity stays equal
@@ -9555,7 +9610,7 @@ workstreams:
     status: "draft"
     depends_on_workstream: null
     requires_review_acceptance: true
-    review: {mode: "Type 1", point: "after LDG-3347's verification, before workstream 74 starts", reason: "Check that the base records and input doubles were frozen from the pinned base build before any product edit and that the comparison reads those files and can fail (alter one price bit, one quantity and one key in scratch). Check both import lanes against direct seal on the same doubles: the 4e-9 and 1.4e-8 witnesses, long valid decimals, a raw bounds violation that the old round hid, positive prices with zero volume, and unchanged volume bits; refusal and quarantine each as its lane did before; CSV parsing apart from the import rule; Windows and Ubuntu. Check that no round of a price remains on the import, seal, execution or accounting path and that the price_round_digits argument is gone with no second rounding path left, by reading the code and not only by search; the instrument-field encoder's round stays. Check with fixed quantities that the spread and fee bases and their order are unchanged. Check the four arms under decision (13): between arms with equal stored opens, sides and quantities (baseline against fill-only, import-only against combined) no fee changes and the old booked price is the eight-decimal round of the new transformed price; import changes are proved from the frozen raw input doubles; a changed fee is attributed to a changed input price or quantity through the unchanged cost steps; a changed later quantity or fill admission is traced to changed cash through the existing sizing and affordability arithmetic; every unaffected field is equal. Check that no replacement fixture value was recorded from the candidate as its own expectation, that each replaced fixture's PROVENANCE.md names authority, inputs, command, source commit and digests, that unaffected pin cells are kept, and that every changed test or record is in LDG-3345's inventory. Check identity rule 7: every config, session and saved sweep carries it as an exact integer, a rule-6 config, session, sweep or store refuses with its classed condition and is not coerced, the recorded disposition for the candidate keys is true of the code, and snapshot hash rule 5 is untouched. Check that each rewritten test states the exact rule in its existing topic file and that no setup or expectation was weakened. Check that the installed contract text is true of the code. Walk the seven shapes on the touched ingest and fold lines. Say independently whether the frozen cases and the four arms are the right inputs for workstream 74's same-snapshot control."}
+    review: {mode: "Type 1", point: "after LDG-3347's verification, before workstream 74 starts", reason: "Check that the base records and input doubles were frozen from the pinned base build before any product edit and that the comparison reads those files and can fail (alter one price bit, one quantity and one key in scratch). Check both import lanes against direct seal on the same doubles: the 4e-9 and 1.4e-8 witnesses, long valid decimals, a raw bounds violation that the old round hid, positive prices with zero volume, and unchanged volume bits; refusal and quarantine each as its lane did before; CSV parsing apart from the import rule; Windows and Ubuntu. Check that no round of a price remains on the import, seal, execution or accounting path and that the price_round_digits argument is gone with no second rounding path left, by reading the code and not only by search; the instrument-field encoder's round stays. Check with fixed quantities that the spread and fee bases and their order are unchanged. Check the four arms under decision (13): between arms with equal stored opens, sides and quantities (baseline against fill-only, import-only against combined) no fee changes and the old booked price is the eight-decimal round of the new transformed price; import changes are proved from the frozen raw input doubles; a changed fee is attributed to a changed input price or quantity through the unchanged cost steps; a changed later quantity or fill admission is traced to changed cash through the existing sizing and affordability arithmetic; every unaffected field is equal. Check that no replacement fixture value was recorded from the candidate as its own expectation, that each replaced fixture's PROVENANCE.md names authority, inputs, command, source commit and digests, that unaffected pin cells are kept, and that every changed test or record is in LDG-3345's inventory. Check identity rule 7: every config, session and saved sweep carries it as an exact integer, a rule-6 config, session, sweep or store refuses with its classed condition and is not coerced, decision (5)'s separate key dispositions are true of the code: with other projected inputs fixed the walk-forward candidate_key and ordinary-sweep reproduction key do not change from the rule bump alone, while a walk-forward reproduction key changes through source_sweep.sweep_id because it carries session_id, and snapshot hash rule 5 is untouched. Check that each rewritten test states the exact rule in its existing topic file and that no setup or expectation was weakened. Check that the installed contract text is true of the code. Walk the seven shapes on the touched ingest and fold lines. Say independently whether the frozen cases and the four arms are the right inputs for workstream 74's same-snapshot control."}
   - id: 74
     name: "Per-instrument quantity steps in the shared sizing (macro WS10, D3, D4)"
     cut: 44
@@ -18069,8 +18124,9 @@ tickets:
       inputs and the reviewed attribution arms, each fixture's
       PROVENANCE.md updated first, unaffected pin cells kept. Install the
       changed sentences of contract-execution-cost-model and
-      contract-execution-identity, including the disposition that the
-      candidate keys do not contain the rule; NEWS lines for exact
+      contract-execution-identity, including decision (5)'s separate
+      dispositions for the walk-forward candidate_key and ordinary-sweep
+      and walk-forward reproduction keys; NEWS lines for exact
       prices and the rebuild of older stores. Private, aggregates only,
       when the maintainer releases the machine: the census of decision
       (16) on the full production Sharadar projection.
@@ -18102,11 +18158,14 @@ tickets:
       - >-
         Identity rule 7 is the exact integer in every config, session and
         saved sweep; a rule-6 config, session, sweep or store refuses
-        with its existing classed condition; config_hash, the
-        walk-forward experiment hash and session_id change with the rule
-        and the candidate keys do not, as decision (5) records; snapshot
-        hash rule 5, store schema 129 and saved-sweep schema 7 are
-        unchanged; the new fingerprint is recorded.
+        with its existing classed condition. config_hash, the
+        walk-forward experiment hash and session_id change with the rule.
+        With other projected inputs fixed, the walk-forward candidate_key
+        and ordinary-sweep reproduction key do not change from the rule
+        bump alone; a walk-forward reproduction key changes through
+        source_sweep.sweep_id, which carries session_id. Snapshot hash
+        rule 5, store schema 129 and saved-sweep schema 7 are unchanged;
+        the new fingerprint is recorded.
       - >-
         On the candidate: the whole suite with debug on and with debug
         off, tools/debug-comparison.R, package build and check and the
