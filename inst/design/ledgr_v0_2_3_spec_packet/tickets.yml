@@ -9620,7 +9620,20 @@ workstreams:
   - id: 73
     name: "Exact prices: import, fill price and identity rule 7 (macro WS10, D1, D2)"
     cut: 44
-    status: "open"
+    status: "complete"
+    accepted: >-
+      2026-12-18: the maintainer accepted the close review after round 3
+      (PASS_AFTER_PATCHES). Asked "Do you accept the close review of
+      workstream 73, and do you want me to apply the two wording patches
+      from round 3 to the evidence README and the tickets file, so that
+      workstream 73 is complete and workstream 74 can start?", he answered
+      "accepted, please tackle the next workstream in the same way, codex
+      reviews in the end". Claude's reading: this accepts the three rounds
+      as they stand, with the corrections of rounds 1 and 2, has round 3's
+      two patches (R3-1, R3-2) applied as written, and instructs workstream
+      74's implementation followed by its Codex close review. Owed and
+      unchanged: the private Sharadar count before the freeze (decision
+      (16)). No push.
     close_review: >-
       Independent clean-context Codex sessions (Codex (GPT-6) by their own
       reports), Type 1, a new session each round, briefs drafted by Claude
@@ -9663,7 +9676,8 @@ workstreams:
       passed a removed fill row, an added fill row, a mistimed fill, an
       added decision, a wrong event type and a wrong stage. R2-3 (low):
       the ticket said each arm was read in the wrong rounding mode; two
-      were. Corrected, with no change under R/, src/ or tests/: the trace
+      were. Corrected, with no product source, test R file or fixture CSV
+      change (the four fixture PROVENANCE.md files are updated): the trace
       now requires the four tables to hold exactly the scenario's rows and
       recomputes the lot book, each leg's quantity and fee and the
       realized P&L, so that every column of the four tables is covered;
@@ -9694,13 +9708,11 @@ workstreams:
       test R file and no fixture CSV); R3-2, the README says every cell of
       the four tables is the fixed arithmetic, while the diagnostic
       sequence is checked for a strict rise in one arm and for exact
-      equality across the arms, not recomputed. Not applied: a third
-      correction round on a workstream is the maintainer's
-      (rfc_cycle.md), and the report says a further round goes to him.
-      The three reviews are provisional until the maintainer has read
-      brief and response together. Open with the maintainer: acceptance
-      of the review; the two wording patches of round 3. Still owed and
-      recorded: the private Sharadar count before the freeze (decision
+      equality across the arms, not recomputed. A third correction round
+      on a workstream is the maintainer's (rfc_cycle.md), so both were put
+      to him unapplied; on 2026-12-18 he accepted the review and had them
+      applied, and they are applied as the report writes them. Still owed
+      and recorded: the private Sharadar count before the freeze (decision
       (16)), and workstream 74's same-snapshot control record before any
       sizing code changes.
     depends_on_workstream: null
@@ -18255,7 +18267,8 @@ tickets:
         event type, the decisions' stage, or that the tables hold exactly
         the scenario's rows; the reviewer's planted P&L value and planted
         missing, added, mistimed and mislabelled rows all passed. Corrected
-        in quantity_trace.R, with no change under R/, src/ or tests/. Rows:
+        in quantity_trace.R, with no product source, test R file or fixture
+        CSV change; the four fixture PROVENANCE.md files are updated. Rows:
         the equity curve must be the scenario's 30-pulse clock; the risk
         decisions exactly one row per pulse and instrument, stage decision,
         diagnostic sequence rising; the ledger a gapless sequence of FILL

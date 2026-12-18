@@ -13,9 +13,10 @@ below. Its close review returned CHANGES_REQUIRED twice, with no product
 defect either time: round 1 on the attribution of the costed run's
 quantities, a lost identity fault and a count; round 2 on gaps in the
 trace that round 1's correction added. Round 3 returned PASS_AFTER_PATCHES
-with two low wording findings, which are not applied and are with the
-maintainer, as is the acceptance of the review; the three rounds are the
-last three sections. Owed before the format and data freeze,
+with two low wording findings; the maintainer accepted the review on
+2026-12-18 and had them applied, and workstream 73 is complete. The three
+rounds are the three sections before workstream 74's. Owed before the
+format and data freeze,
 not run here: the private count of prices the import round changes on the
 full production Sharadar projection (decision (16)); it waits for the
 maintainer's word.
@@ -290,9 +291,12 @@ rows). All hold in each of the four arms, on Windows and on Ubuntu
 `import` and `both` tables, and on the installed fixtures as the candidate
 produces them ([trace](records/quantity_trace/trace_candidate.csv)).
 
-So every cell of the costed run's four fixture tables, in every arm, is
-this fixed arithmetic applied to the arm's stored prices, with one switch:
-whether the booked price is rounded. (The first version of this section
+Every economic value in the costed run's four fixture tables is this
+fixed arithmetic applied to the arm's stored prices, with one switch:
+whether the booked price is rounded. Row metadata is checked against
+the scenario's structure; unaffected metadata, including the diagnostic
+sequence, is also compared exactly across arms by `quantity_trace_arms.R`.
+(The first version of this section
 said "every published number" while the trace left realized P&L, the
 fills' times and actions, the event type, the stage and the row sets
 unchecked; round 2 of the close review found that, and the trace now
@@ -569,8 +573,9 @@ to 9 expectations); the blocking lint on 229 files without a finding.
 (independent clean-context Codex session, not round 1's author, focused
 Type 1, at `cf625d2f`): CHANGES_REQUIRED. F2 and F3 resolved; F1 partly
 resolved; three new findings, all in the trace added after round 1, no
-product defect and no Type 2 concern. No file under `R/`, `src/` or
-`tests/` changes with these corrections.
+product defect and no Type 2 concern. No product source, test R file or
+fixture CSV changes with these corrections; the four fixture
+`PROVENANCE.md` files are updated.
 
 **R2-1 (high): changed realized P&L was outside the attribution.** True.
 The trace compared quantity, price, fee, side and instrument of the fills
@@ -624,8 +629,10 @@ explained ledger event in the four arms and the candidate, where all 225
 published legs agree in action, quantity, fee and realized P&L.
 
 Two low findings, with exact replacement text, neither blocking the
-close. They are **not applied**: a third correction round on one
-workstream is the maintainer's to dispose.
+close. A third correction round on one workstream is the maintainer's to
+dispose, so they were put to him unapplied. On 2026-12-18 he accepted the
+review and had them applied; both are applied above as the report writes
+them.
 
 - **R3-1.** The round 2 section above and two ticket entries say nothing
   under `tests/` changed with those corrections. The four fixture
@@ -639,6 +646,7 @@ workstream is the maintainer's to dispose.
   sequence value: the single-arm trace passed and the four-arm run
   rejected it.
 
-Open with the maintainer: acceptance of the review, and those two wording
-patches. The reviews were run on briefs Claude drafted and are provisional
-until he has read brief and response together.
+The reviews were run on briefs Claude drafted. The maintainer accepted the
+close review on 2026-12-18 ("accepted, please tackle the next workstream
+in the same way, codex reviews in the end"), and workstream 73 is
+complete.
