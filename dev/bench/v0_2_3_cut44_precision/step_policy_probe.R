@@ -245,7 +245,9 @@ opened <- ledgr_sweep_open(snapshot, "probe-sweep")
 check("saved sweep", "a whole-unit saved sweep records no policy",
   is.null(attr(opened, "execution_assumptions")$quantity_step) && is.null(opened$provenance[[1L]]$quantity_step))
 ledgr_snapshot_close(snapshot)
-edit_saved <- function(parent_policy, candidate_policy) {
+# `null_in` writes a present JSON null into "parent", "candidate" or "both"
+# instead of the policy.
+edit_saved <- function(parent_policy, candidate_policy, null_in = "none") {
   path <- tempfile(fileext = ".duckdb")
   stopifnot(file.copy(store, path))
   con <- DBI::dbConnect(duckdb::duckdb(), path)
@@ -254,6 +256,8 @@ edit_saved <- function(parent_policy, candidate_policy) {
   record <- ns$ledgr_json_read_nested(DBI::dbGetQuery(con, "SELECT provenance_json AS j FROM sweep_candidates")$j)
   parent$quantity_step <- parent_policy
   record$quantity_step <- candidate_policy
+  if (null_in %in% c("parent", "both")) parent["quantity_step"] <- list(NULL)
+  if (null_in %in% c("candidate", "both")) record["quantity_step"] <- list(NULL)
   DBI::dbExecute(con, "UPDATE sweeps SET execution_assumptions_json = ?", params = list(as.character(ns$canonical_json(parent))))
   DBI::dbExecute(con, "UPDATE sweep_candidates SET provenance_json = ?", params = list(as.character(ns$canonical_json(record))))
   path
@@ -285,6 +289,20 @@ refuses("saved sweep", "open refuses a policy on the candidate only",
   open_saved(edit_saved(NULL, good)), c("ledgr_sweep_schema_incompatible", "ledgr_invalid_store"))
 refuses("saved sweep", "open refuses a policy on the parent only",
   open_saved(edit_saved(good, NULL)), c("ledgr_sweep_schema_incompatible", "ledgr_invalid_store"))
+for (where in c("parent", "candidate", "both")) {
+  refuses("saved sweep", paste("open refuses a present null policy in", where),
+    open_saved(edit_saved(NULL, NULL, null_in = where)), policy_class)
+}
+present_null <- cfg
+present_null$sizing <- list(quantity_step = NULL)
+refuses("reader", "config validation refuses a present null policy", ns$validate_ledgr_config(present_null), policy_class)
+for (where in c("provenance", "sweep metadata")) {
+  edited <- candidate
+  if (identical(where, "provenance")) edited$provenance["quantity_step"] <- list(NULL) else
+    edited$sweep_meta$execution_assumptions["quantity_step"] <- list(NULL)
+  refuses("reader", paste("the candidate reader refuses a present null policy in its", where),
+    ledgr_candidate_reproduction_key(edited), policy_class)
+}
 snapshot <- ledgr_snapshot_open(store, "probe")
 for (name in names(variants)) variants[[name]]$snapshot <- snapshot
 

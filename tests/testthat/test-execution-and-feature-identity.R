@@ -114,6 +114,22 @@ test_that("quantity steps enter execution identity only through the effective fr
   policy_refused(list(rule_version = 1L, instrument_ids = "AAA", digits = 8L))
   policy_refused(list(rule_version = 1L, instrument_ids = c("AAA", "BBB"), digits = c(5, 7)))
   policy_refused(list())
+  # A member present but null is not whole units under another hash: it
+  # refuses, in a config and in a candidate's records (close review F1).
+  present_null <- whole
+  present_null$sizing <- list(quantity_step = NULL)
+  expect_error(ledgr:::validate_ledgr_config(present_null), class = "ledgr_invalid_quantity_step_policy")
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$flat(),
+    opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero())
+  candidate <- ledgr::ledgr_candidate(ledgr::ledgr_sweep(exp, ledgr::ledgr_grid_named(one = list(strategy = list()))), 1L)
+  key <- ledgr::ledgr_candidate_reproduction_key(candidate)
+  in_provenance <- candidate
+  in_provenance$provenance["quantity_step"] <- list(NULL)
+  expect_error(ledgr::ledgr_candidate_reproduction_key(in_provenance), class = "ledgr_invalid_quantity_step_policy")
+  in_sweep <- candidate
+  in_sweep$sweep_meta$execution_assumptions["quantity_step"] <- list(NULL)
+  expect_error(ledgr::ledgr_candidate_reproduction_key(in_sweep), class = "ledgr_invalid_quantity_step_policy")
+  expect_identical(ledgr::ledgr_candidate_reproduction_key(candidate), key)
 })
 
 test_that("direct indicator captures change feature identity and observable fills", {

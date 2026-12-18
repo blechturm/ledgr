@@ -658,6 +658,50 @@ test_that("the sizing verbs size a fractional instrument on its grid from the sa
   expect_identical(c(ledgr::ledgr_target_rebalance(huge, weights = c(BBB = 1)))[["BBB"]], floor(1e12 / 30))
 })
 
+test_that("fractional sizing evidence keeps its fields and reasons in a stored run, an add lost to underflow included", {
+  # AAA at 1e300 and BBB at 10, both on 0.1 steps. Pulse 1 adds 1e-300 of
+  # AAA (the quotient underflows to zero: a positive add from zero that
+  # collapses) and 15 of BBB (1.5 exactly). Pulse 2 adds 0.5 of BBB
+  # (0.05 units, under one step: the held 1.5 is kept as rounded) and 0 of
+  # AAA (a zero budget keeps its reason).
+  snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = rep(1e300, 4), BBB = rep(10, 4))),
+                                            db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  strategy <- function(ctx, params) {
+    k <- ctx$state$k + 1L
+    add <- if (k == 1L) c(AAA = 1e-300, BBB = 15) else c(AAA = 0, BBB = if (k == 2L) 0.5 else 0)
+    ledgr::ledgr_strategy_result(ledgr::ledgr_target_adjust(ctx, add_value = add), k = k)
+  }
+  exp <- ledgr::ledgr_experiment(snapshot, strategy, opening = ledgr::ledgr_opening(cash = 1000),
+    cost_model = ledgr::ledgr_cost_zero(), portfolio_state = list(k = 0L), quantity_step = c(AAA = 0.1, BBB = 0.1))
+  bt <- ledgr::ledgr_run(exp, run_id = "fractional-evidence")
+  on.exit(close(bt), add = TRUE)
+  d <- as.data.frame(ledgr::ledgr_results(bt, "diagnostics"))
+  sizing <- d[d$stage == "sizing", ]
+  first <- sizing[sizing$ts_utc == min(sizing$ts_utc), ]
+  expect_identical(first$instrument_id, c("AAA", "BBB"))
+  expect_identical(first$reason_code, c("sizing_rounded_to_zero_addition", "sizing_rounded"))
+  expect_identical(first$target_before_risk, c(0, 1.5))   # requested: H + fl(A / P)
+  expect_identical(first$target, c(0, 1.5))               # pre-floor: the same for an add
+  expect_identical(first$quantity, c(0, 1.5))             # the returned target
+  expect_identical(first$price, c(1e300, 10))
+  expect_identical(first$position_before, c(0, 0))
+  held <- sizing[sizing$instrument_id == "BBB" & sizing$ts_utc == sort(unique(sizing$ts_utc))[[2L]], ]
+  expect_identical(held$reason_code, "sizing_rounded")
+  expect_identical(held$target_before_risk, 1.5 + 0.5 / 10)
+  expect_identical(held$quantity, 1.5)
+  expect_identical(held$position_before, 1.5)
+  expect_identical(ledgr::ledgr_results(bt, "fills")$qty, 1.5)
+  expect_identical(ledgr:::ledgr_run_sizing_summary(bt)$rounded_to_zero_instructions, 1L)
+
+  # The zero budget on a hand-built context: its existing reason.
+  ctx <- list(universe = "AAA", equity = 1000, close = c(AAA = 3), position = c(AAA = 0), holding_value = c(AAA = 0),
+    member = c(AAA = TRUE), buyable = c(AAA = TRUE), .quantity_digits = c(AAA = 1L))
+  zero <- attr(ledgr::ledgr_target_adjust(ctx, add_value = c(AAA = 0)), "sizing_evidence")
+  expect_identical(zero$reason_code, "sizing_rounded")
+  expect_identical(zero$rounded_quantity, 0)
+})
+
 test_that("a declared step sizes runs, sweeps, promotion and inspection alike and leaves raw targets literal", {
   snapshot <- availability_snapshot(prices = list(AAA = rep(40, 4), BBB = rep(30, 4)))
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
@@ -678,9 +722,21 @@ test_that("a declared step sizes runs, sweeps, promotion and inspection alike an
   on.exit(close(promoted), add = TRUE)
   expect_identical(as.data.frame(ledgr::ledgr_results(promoted, "fills"))$qty, c(12.5, 8))
 
+  runs_before <- nrow(ledgr::ledgr_run_list(snapshot))
   pulse <- ledgr::ledgr_pulse_snapshot(exp, ts_utc = as.Date("2020-01-01"))
   on.exit(close(pulse), add = TRUE)
-  expect_identical(c(sized(pulse, list())), c(AAA = 12.5, BBB = 8))
+  inspected <- sized(pulse, list())
+  expect_identical(c(inspected), c(AAA = 12.5, BBB = 8))
+  # Inspection gives the run's first-pulse sizing evidence and writes nothing.
+  d <- as.data.frame(ledgr::ledgr_results(bt, "diagnostics"))
+  first <- d[d$stage == "sizing" & d$ts_utc == min(d$ts_utc[d$stage == "sizing"]), ]
+  evidence <- attr(inspected, "sizing_evidence")
+  expect_identical(evidence$instrument_id, first$instrument_id)
+  expect_identical(evidence$requested_quantity, first$target_before_risk)
+  expect_identical(evidence$pre_floor_quantity, first$target)
+  expect_identical(evidence$rounded_quantity, first$quantity)
+  expect_identical(evidence$reason_code, first$reason_code)
+  expect_identical(nrow(ledgr::ledgr_run_list(snapshot)), runs_before)
 
   # A raw target off the declared grid is executed as given.
   raw <- ledgr::ledgr_experiment(snapshot, function(ctx, params) c(AAA = 0.123456, BBB = 0),

@@ -937,8 +937,8 @@ print.ledgr_sweep_results <- function(x, ...) {
     visible <- c(visible, "stop_reason", "valuation_state", "assumed_terminal_outcomes")
   }
   hidden <- setdiff(names(display), visible)
-  step_lines <- ledgr_quantity_step_describe(ledgr_quantity_step_policy(
-    attr(x, "execution_assumptions", exact = TRUE)$quantity_step,
+  step_lines <- ledgr_quantity_step_describe(ledgr_quantity_step_recorded(
+    attr(x, "execution_assumptions", exact = TRUE),
     "The sweep's recorded quantity-step policy"
   ))
   ledgr_print_curated_tibble(
@@ -1034,17 +1034,10 @@ ledgr_promote_experiment_with_candidate_risk <- function(exp, candidate) {
 # provenance record, read strictly. A candidate without one was evaluated in
 # whole units. Its sweep's metadata, where present, must say the same.
 ledgr_candidate_quantity_step <- function(candidate) {
-  provenance <- candidate$provenance
-  policy <- ledgr_quantity_step_policy(
-    if (is.list(provenance)) provenance$quantity_step else NULL,
-    "The candidate's recorded quantity-step policy"
-  )
-  meta <- candidate$sweep_meta
-  if (is.list(meta) && is.list(meta$execution_assumptions)) {
-    parent <- ledgr_quantity_step_policy(
-      meta$execution_assumptions$quantity_step,
-      "The sweep's recorded quantity-step policy"
-    )
+  policy <- ledgr_quantity_step_recorded(candidate[["provenance"]], "The candidate's recorded quantity-step policy")
+  meta <- candidate[["sweep_meta"]]
+  if (is.list(meta) && is.list(meta[["execution_assumptions"]])) {
+    parent <- ledgr_quantity_step_recorded(meta[["execution_assumptions"]], "The sweep's recorded quantity-step policy")
     if (!identical(parent, policy)) {
       rlang::abort(
         "The candidate's quantity-step policy does not match its sweep's.",

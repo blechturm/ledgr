@@ -155,6 +155,47 @@ test_that("a spot_fifo sweep accounts multi-lot partial closes exactly as the ca
   expect_identical(ignored$final_equity, r_path$final_equity)
 })
 
+test_that("a spot_fifo sweep with fractional quantity steps equals the R path in retained returns and closed trades", {
+  # A on 0.01 steps, B on 0.001: a weighted buy, an add, a partial
+  # reduction, a full sale with a weighted re-entry, another add, then holds.
+  snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(A = c(10, 12, 11, 13, 9, 10, 11),
+    B = c(5, 5.5, 6, 5, 4, 4.5, 5))), db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  strategy <- function(ctx, params) {
+    k <- ctx$state$k + 1L
+    targets <- switch(as.character(k),
+      "1" = ledgr::ledgr_target_rebalance(ctx, weights = c(A = 0.5, B = 0.3)),
+      "2" = ledgr::ledgr_target_adjust(ctx, add_value = c(A = 100)),
+      "3" = ledgr::ledgr_target_adjust(ctx, weights = c(A = 0.1)),
+      "4" = ledgr::ledgr_target_rebalance(ctx, weights = c(B = 0.5)),
+      "5" = ledgr::ledgr_target_adjust(ctx, add_value = c(B = 50)),
+      ledgr::ledgr_target_adjust(ctx))
+    ledgr::ledgr_strategy_result(targets, k = k)
+  }
+  exp <- ledgr::ledgr_experiment(snapshot, strategy, opening = ledgr::ledgr_opening(cash = 1000),
+    cost_model = ledgr::ledgr_cost_fixed_fee(0.25), portfolio_state = list(k = 0L),
+    quantity_step = c(A = 0.01, B = 0.001))
+  sweep <- function(model) {
+    ledgr::ledgr_sweep(exp, ledgr::ledgr_grid_named(a = list(strategy = list())), seed = 5L,
+                       retain = ledgr::ledgr_sweep_retention(returns = "completed", trades = "closed"),
+                       compiled_accounting_model = model)
+  }
+  r_path <- sweep(NULL)
+  selected <- sweep("spot_fifo")
+  expect_identical(selected$status, "DONE")
+  expect_identical(selected$final_equity, r_path$final_equity)
+  drop_id <- function(x) as.data.frame(x)[setdiff(names(x), "sweep_id")]
+  expect_identical(drop_id(ledgr::ledgr_sweep_returns(selected)), drop_id(ledgr::ledgr_sweep_returns(r_path)))
+  trades <- drop_id(ledgr::ledgr_sweep_trades(selected))
+  expect_identical(trades, drop_id(ledgr::ledgr_sweep_trades(r_path)))
+  expect_gt(nrow(trades), 1L)
+  # The quantities really are fractional: the committed run of the same
+  # experiment fills off whole units.
+  bt <- ledgr::ledgr_run(exp, run_id = "fractional-lots")
+  on.exit(close(bt), add = TRUE)
+  expect_true(any(ledgr::ledgr_results(bt, "fills")$qty %% 1 != 0))
+})
+
 test_that("a spot_fifo sweep under a parameterized weight cap equals the R path, a failing candidate included", {
   # AAA rises one unit a day from 100; 1,000 AAA are wanted on the first day
   # under a cap of 10 or 20 percent of 100,000 equity.

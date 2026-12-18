@@ -827,8 +827,11 @@ once as before. A request beyond 2^52 - 2 steps refuses the whole call with
 `ledgr_quantity_step_out_of_range` (under `ledgr_invalid_strategy_result`),
 naming the instrument; nothing is clamped and no note is written. A
 step-one instrument gets no range check. Diagnostics keep their fields and
-reasons: a collapsed held add keeps the holding as `sizing_rounded`, and
-an add from zero that collapses is `sizing_rounded_to_zero_addition`. Raw
+reasons: a collapsed held add keeps the holding as `sizing_rounded`, a
+positive fractional add from zero that collapses is
+`sizing_rounded_to_zero_addition` (as corrected in close review round 1:
+the first build gave an add lost to quotient underflow `sizing_rounded`),
+and a zero budget keeps `sizing_rounded`. Raw
 targets are not touched. The temporary refusal of LDG-3349 and its class
 `ledgr_quantity_step_not_executable` are removed.
 
@@ -859,7 +862,9 @@ run keeps policy and fills; walk-forward test runs record the policy and
 fill BTC on its grid, the candidate key binds it, session and candidate
 keys differ from whole units, and a second call on the same session
 reproduces its runs; on the bar-native copy the compiled spot-FIFO sweep
-equals the R path, and declared sessions refuse it; a raw off-grid target
+equals the R path on five summary columns (final equity, total return,
+maximum drawdown, trade count, execution seed; the complete retained
+comparison is close review round 1's), and declared sessions refuse it; a raw off-grid target
 fills as given. The run's fills (36) are byte-equal on Windows and Ubuntu
 (sha256 `35f26835...`).
 
@@ -881,4 +886,63 @@ inspection, with a raw off-grid target. On LDG-3349's build these fail
 **Verification.** Whole suite on the installed build: 8,407 expectations,
 0 failed, with debug on and with debug off. `tools/debug-comparison.R`:
 identical, 12 workloads and 57 outputs. Advisory lint: 230 files, 0
-findings.
+findings. Package build and `R CMD check --no-manual --no-build-vignettes`
+of commit `93faefae` (with the LDG-3352 text): status OK.
+
+## Workstream 74 close review, round 1
+
+Codex, clean context, on `93faefae`
+([report](../../../inst/design/ledgr_v0_2_3_spec_packet/ws74_close_review.md)):
+CHANGES_REQUIRED, with two product defects, an evidence gap and one small
+shape finding; no design change. The timing record and the private replay
+were outside the round. The corrections:
+
+- **F1 (product defect).** A recorded `quantity_step` member that was
+  present but null (`sizing = list(quantity_step = NULL)` in a config, or a
+  JSON null in a candidate's provenance or a sweep's assumptions) passed the
+  reader as whole units while changing the hash or key. Every reader of a
+  recorded object now goes through `ledgr_quantity_step_recorded()`, which
+  refuses a present null with `ledgr_invalid_quantity_step_policy` and reads
+  with `[[` (no partial matching); the config validator refuses a `sizing`
+  member without a policy.
+- **F2 (product defect).** A positive fractional add from zero whose
+  quotient underflows to zero (holding 0, price 1e300, add 1e-300) was
+  reported `sizing_rounded`; it is now `sizing_rounded_to_zero_addition`, as
+  decision (10) states, and counts in the summary's rounded-to-zero
+  instructions. A zero budget keeps `sizing_rounded`. The contract sentence
+  and this record's LDG-3350 sentence are corrected to say exactly that.
+- **F3 (evidence).** New witnesses, each with an independent expectation:
+  - `test-execution-and-target-semantics.R`: a kept and reserved off-grid
+    holding, a sold leaver, a collapsed add keeping an off-grid holding, an
+    add onto it, a zero weight selling it, an unpriced member capping the
+    allocation, each on the step grid by hand arithmetic; a fractional
+    holding bought on its step and written off at its terminal outcome.
+  - `test-strategy-outputs.R`: the stored sizing rows field by field for an
+    add lost to underflow, a collapsed held add and the summary count; a
+    zero budget's reason; inspection's sizing evidence equal to the run's
+    first-pulse rows, with no run written.
+  - `test-compiled-accounting.R`: both verbs on fractional steps with a
+    partial reduction, a full sale and re-entry, compiled spot-FIFO against
+    the R path on the complete retained returns and closed trades.
+  - `test-execution-and-feature-identity.R`: the present-null cases of F1.
+  - `lifecycle_probe.R` (28 checks): the compiled comparison on complete
+    retained returns and closed trades; two workers on retained values; a
+    walk-forward candidate extracted and promoted; an interrupted run
+    recovered under its run id equal to an uninterrupted one; one changed
+    step changing the executed `config_hash`, the reopened reproduction
+    key and the promoted `config_hash`, with the three whole-unit spellings
+    giving one executed `config_hash`.
+  - `step_policy_probe.R` (217 checks installed): present nulls in either
+    or both saved JSON columns, a config and a candidate.
+- **F4.** The scaled weighted budget is computed once and used for both the
+  pre-floor evidence and the fractional budget.
+
+On LDG-3350's build the F1 and F2 witnesses fail (5 failures); the other new
+witnesses pass there and here, as they cover behaviour that was already
+right. On the corrected build (`cand-r1-a`): the six affected topic files
+814 expectations, 0 failed; `step_policy_probe.R` 217, 0 failed;
+`lifecycle_probe.R` 28, 0 failed; `sizing_check.R` 0 differences; the
+three whole-unit controls byte-equal to workstream 73's record; the whole
+suite 8,457 expectations, 0 failed, with debug on and with debug off;
+`tools/debug-comparison.R` identical (12 workloads, 57 outputs); advisory
+lint 230 files, 0 findings.

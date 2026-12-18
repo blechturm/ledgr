@@ -95,13 +95,14 @@ validate_ledgr_config <- function(config) {
   # quantity-step policy in it; the strict reader refuses anything else
   # (quantity-step.R).
   if ("sizing" %in% names(config)) {
-    if (!is.list(config$sizing) || !identical(names(config$sizing), "quantity_step")) {
+    sizing <- config[["sizing"]]
+    if (!is.list(sizing) || !identical(names(sizing), "quantity_step") || is.null(sizing[["quantity_step"]])) {
       rlang::abort(
-        "Config field sizing must hold exactly the member quantity_step.",
+        "Config field sizing must hold exactly the member quantity_step, with a policy.",
         class = c("ledgr_invalid_quantity_step_policy", "ledgr_invalid_config")
       )
     }
-    ledgr_quantity_step_policy(config$sizing$quantity_step, "Config field sizing.quantity_step")
+    ledgr_quantity_step_policy(sizing[["quantity_step"]], "Config field sizing.quantity_step")
   }
 
   if (!is.null(config$availability)) {

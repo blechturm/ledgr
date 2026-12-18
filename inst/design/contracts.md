@@ -1602,9 +1602,10 @@ Accepted change pending:
   reasons in quantity units: a weighted `requested_quantity` is
   `requested_value / P` and its `pre_floor_quantity` is
   `fl(requested_value * s) / P`; for an add both are `fl(H + fl(A / P))`;
-  `rounded_quantity` is the returned target. An add that sizes to nothing
-  keeps a held position as `sizing_rounded` and is
-  `sizing_rounded_to_zero_addition` from zero. The fold's action tolerance
+  `rounded_quantity` is the returned target. A collapsed held add keeps `H`
+  with `sizing_rounded`. A positive fractional `add_value` from zero that
+  collapses uses `sizing_rounded_to_zero_addition`; a zero budget retains
+  its existing `sizing_rounded` reason. The fold's action tolerance
   (`sqrt(.Machine$double.eps)` units) is unchanged, so not every one-step
   change at every held position trades.
   `ledgr_pulse_snapshot(exp, ...)` sizes on the experiment's steps; the

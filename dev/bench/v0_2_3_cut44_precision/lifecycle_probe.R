@@ -102,7 +102,15 @@ metric_cols <- c("final_equity", "total_return", "max_drawdown", "n_trades", "ex
 # are reported as not run, never as passed.
 if (requireNamespace("mirai", quietly = TRUE)) {
   two <- ledgr_sweep(exp, grid, seed = 5L, workers = 2L)
-  check("a sweep with two workers equals one worker", identical(as.data.frame(one)[metric_cols], as.data.frame(two)[metric_cols]))
+    check("a sweep with two workers equals one worker", identical(as.data.frame(one)[metric_cols], as.data.frame(two)[metric_cols]))
+  check("two workers retain equal returns and closed trades", {
+    keep <- ledgr_sweep_retention(returns = "completed", trades = "closed")
+    a1 <- ledgr_sweep(exp, grid, seed = 5L, retain = keep)
+    a2 <- ledgr_sweep(exp, grid, seed = 5L, retain = keep, workers = 2L)
+    drop_id <- function(x) as.data.frame(x)[setdiff(names(x), "sweep_id")]
+    identical(drop_id(ledgr_sweep_returns(a1)), drop_id(ledgr_sweep_returns(a2))) &&
+      identical(drop_id(ledgr_sweep_trades(a1)), drop_id(ledgr_sweep_trades(a2)))
+  })
   check("the worker candidates record the policy",
     all(vapply(two$provenance, function(p) identical(policy(p$quantity_step), exp$quantity_step), logical(1))))
 } else {
@@ -156,14 +164,91 @@ check("the walk-forward session and candidate keys differ from whole units",
 again <- ledgr_walk_forward(exp, wf_grid, folds, ledgr_rule_argmax("annualized_return"), seed = 12L)
 check("a second call on the same session reproduces its runs",
   identical(again$session_id, wf$session_id) && identical(do.call(rbind, lapply(again$test_runs, fills_of)), wf_fills))
+# The extracted walk-forward candidate, promoted into a whole-unit
+# experiment, runs on its recorded steps.
+wf_promoted <- suppressWarnings(ledgr_promote(make(declared, NULL), ledgr_candidate(wf, 1L), run_id = "wf-promoted"))
+wf_promoted_fills <- fills_of(wf_promoted)
+check("a promoted walk-forward candidate runs on its recorded steps",
+  identical(policy(wf_promoted$config$sizing$quantity_step), exp$quantity_step) && nrow(wf_promoted_fills) > 0L &&
+    on_grid(wf_promoted_fills$qty[wf_promoted_fills$instrument_id == "BTC"], 5))
+close(wf_promoted)
 invisible(lapply(c(wf$test_runs, whole_wf$test_runs, again$test_runs), close))
+
+# ---- Recovery of an interrupted attempt ---------------------------------------
+# The same experiment, interrupted at its tenth session and then run again
+# under the same run id, against an uninterrupted run.
+# Preflight admits only self-contained strategies, so this one repeats the
+# strategy's body after its interrupt.
+interrupting <- function(ctx, params) {
+  if (isTRUE(getOption("cut44.interrupt")) && identical(ctx$ts_utc, params$stop_at)) rlang::interrupt()
+  k <- ctx$state$k + 1L
+  targets <- switch(as.character(k %% 4L),
+    "1" = ledgr::ledgr_target_rebalance(ctx, weights = c(AAA = 0.3, BTC = params$w, ETH = 0.3), invest_fraction = 0.95),
+    "3" = ledgr::ledgr_target_adjust(ctx, add_value = c(BTC = 1500, ETH = 700, AAA = 400)),
+    ctx$hold())
+  ledgr::ledgr_strategy_result(targets, k = k)
+}
+params_i <- c(params, list(stop_at = format(ts[[10L]], "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")))
+exp_i <- ledgr_experiment(declared, interrupting, opening = ledgr_opening(cash = 250000),
+  cost_model = ledgr_cost_chain(ledgr_cost_spread_bps(10), ledgr_cost_notional_bps_fee(5)),
+  portfolio_state = list(k = 0L), quantity_step = steps)
+old <- options(cut44.interrupt = TRUE)
+interrupted <- tryCatch(ledgr_run(exp_i, params = params_i, run_id = "life-recovered", seed = 5L),
+  interrupt = function(e) "interrupted")
+options(old)
+recovered <- ledgr_run(exp_i, params = params_i, run_id = "life-recovered", seed = 5L)
+fresh <- ledgr_run(exp_i, params = params_i, run_id = "life-fresh", seed = 5L)
+check("an interrupted attempt recovered under its run id equals an uninterrupted run",
+  identical(interrupted, "interrupted") && identical(fills_of(recovered), fills_of(fresh)) &&
+    identical(policy(recovered$config$sizing$quantity_step), exp$quantity_step) &&
+    identical(ledgr_results(recovered, "equity")$equity, ledgr_results(fresh, "equity")$equity))
+close(recovered)
+close(fresh)
+
+# ---- One effective step changed, executed ---------------------------------------
+# BTC on 1e-4 instead of 1e-5, everything else fixed; and the three
+# whole-unit spellings.
+other <- make(declared, c(BTC = 1e-4, ETH = 0.001))
+hash_of <- function(e, id) {
+  r <- ledgr_run(e, params = params, run_id = id, seed = 5L)
+  on.exit(close(r))
+  ledgr:::config_hash(r$config)
+}
+check("one changed step changes the executed run's config_hash",
+  !identical(hash_of(exp, "one-step-a"), hash_of(other, "one-step-b")))
+whole_hashes <- c(
+  omitted = hash_of(ledgr_experiment(declared, strategy, opening = ledgr_opening(cash = 250000),
+    cost_model = ledgr_cost_chain(ledgr_cost_spread_bps(10), ledgr_cost_notional_bps_fee(5)),
+    portfolio_state = list(k = 0L)), "whole-omitted"),
+  null = hash_of(make(declared, NULL), "whole-null"),
+  ones = hash_of(make(declared, c(AAA = 1, BTC = 1, ETH = 1)), "whole-ones"))
+check("the three whole-unit spellings give one executed config_hash", length(unique(whole_hashes)) == 1L)
+saved_key <- function(e, id) {
+  s <- ledgr_sweep(e, ledgr_grid_named(mid = list(strategy = list(w = 0.3))), seed = 5L)
+  ledgr_sweep_save(s, declared, sweep_id = id)
+  cand <- ledgr_candidate(ledgr_sweep_open(declared, id), "mid")
+  p <- suppressWarnings(ledgr_promote(make(declared, NULL), cand, run_id = paste0(id, "-promoted")))
+  on.exit(close(p))
+  list(key = digest::digest(ledgr_candidate_reproduction_key(cand), algo = "sha256"), promoted = ledgr:::config_hash(p$config),
+    policy = policy(p$config$sizing$quantity_step))
+}
+a_saved <- saved_key(exp, "one-step-sweep-a")
+b_saved <- saved_key(other, "one-step-sweep-b")
+check("one changed step changes the reopened reproduction key and the promoted config_hash",
+  !identical(a_saved$key, b_saved$key) && !identical(a_saved$promoted, b_saved$promoted) &&
+    identical(a_saved$policy, exp$quantity_step) && identical(b_saved$policy, other$quantity_step))
 
 # ---- Compiled spot-FIFO and raw targets ---------------------------------------
 native <- make(bar_native)
-r_path <- ledgr_sweep(native, grid, seed = 5L)
-compiled <- ledgr_sweep(native, grid, seed = 5L, compiled_accounting_model = "spot_fifo")
-check("the bar-native compiled spot-FIFO sweep equals the R path",
-  identical(as.data.frame(r_path)[metric_cols], as.data.frame(compiled)[metric_cols]))
+retain_all <- ledgr_sweep_retention(returns = "completed", trades = "closed")
+r_path <- ledgr_sweep(native, grid, seed = 5L, retain = retain_all)
+compiled <- ledgr_sweep(native, grid, seed = 5L, retain = retain_all, compiled_accounting_model = "spot_fifo")
+no_id <- function(x) as.data.frame(x)[setdiff(names(x), "sweep_id")]
+check("the bar-native compiled spot-FIFO sweep equals the R path in metrics, retained returns and closed trades",
+  identical(as.data.frame(r_path)[metric_cols], as.data.frame(compiled)[metric_cols]) &&
+    identical(no_id(ledgr_sweep_returns(r_path)), no_id(ledgr_sweep_returns(compiled))) &&
+    identical(no_id(ledgr_sweep_trades(r_path)), no_id(ledgr_sweep_trades(compiled))) &&
+    nrow(no_id(ledgr_sweep_trades(r_path))) > 0L, nrow(no_id(ledgr_sweep_trades(r_path))))
 refused <- tryCatch(ledgr_sweep(exp, grid, compiled_accounting_model = "spot_fifo"), error = function(e) e)
 check("declared sessions refuse the compiled path", inherits(refused, "ledgr_compiled_availability_unsupported"))
 raw <- ledgr_experiment(declared, function(ctx, params) c(AAA = 0, BTC = 0.1234567891, ETH = 0),

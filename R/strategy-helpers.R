@@ -694,13 +694,14 @@ ledgr_target_size <- function(ctx,
         valid_ids <- positive_ids[valid]
         valid_pos <- id_match(valid_ids, universe)
         requested_quantity <- requested_value / price[valid]
-        pre_floor_quantity <- requested_value * scale / price[valid]
+        scaled_value <- requested_value * scale
+        pre_floor_quantity <- scaled_value / price[valid]
         sized <- floor(pre_floor_quantity)
         # A fractional instrument takes the largest affordable grid value
         # from the same budget (quantity-step.R); the scale is not recomputed.
         fractional <- if (is.null(step_digits)) integer() else which(step_digits[valid_pos] > 0L)
         if (length(fractional) > 0L) {
-          sized[fractional] <- ledgr_target_step((requested_value * scale)[fractional], price[valid][fractional],
+          sized[fractional] <- ledgr_target_step(scaled_value[fractional], price[valid][fractional],
             step_digits[valid_pos][fractional], NULL, valid_ids[fractional])
         }
         target[valid_ids] <- sized
@@ -741,6 +742,13 @@ ledgr_target_size <- function(ctx,
       sizing_price[valid_pos] <- price[valid]
       sizing_reason[valid_pos] <- "sizing_rounded"
       rounded_zero <- target[valid_ids] == 0 & requested_quantity > 0
+      # A positive fractional add from zero whose quotient underflows to zero
+      # still collapses: decision (10) names it by its positive budget.
+      if (length(fractional) > 0L) {
+        rounded_zero[fractional] <- rounded_zero[fractional] |
+          (target[valid_ids[fractional]] == 0 & position[valid_ids[fractional]] == 0 &
+            add_value[valid][fractional] > 0)
+      }
       if (any(rounded_zero)) {
         rounded_zero_pos <- valid_pos[rounded_zero]
         sizing_reason[rounded_zero_pos] <- ifelse(

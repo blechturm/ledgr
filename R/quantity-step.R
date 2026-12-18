@@ -101,6 +101,20 @@ ledgr_quantity_step_policy <- function(policy, where = "The quantity-step policy
   list(rule_version = ledgr_quantity_step_rule_version, instrument_ids = as.character(ids), digits = as.integer(digits))
 }
 
+# The policy a recorded object holds (a config's `sizing`, a sweep's
+# execution assumptions, a candidate's provenance): its `quantity_step`
+# member read exactly, by `[[`. An absent member is whole units; a member
+# that is present but null is not a current record and refuses, so a record
+# cannot carry a whole-unit policy under another identity.
+ledgr_quantity_step_recorded <- function(record, where) {
+  if (!is.list(record)) return(NULL)
+  if ("quantity_step" %in% names(record) && is.null(record[["quantity_step"]])) {
+    rlang::abort(sprintf("%s is not a current quantity-step policy: a present member must not be null.", where),
+      class = c("ledgr_invalid_quantity_step_policy", "ledgr_invalid_config"))
+  }
+  ledgr_quantity_step_policy(record[["quantity_step"]], where)
+}
+
 # The private hand-off to sizing: one digit count per instrument of the run
 # axis (0 is whole units), named by instrument, prepared once per run; every
 # pulse context refers to this one vector. NULL when no instrument of the

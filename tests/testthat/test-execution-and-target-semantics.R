@@ -105,6 +105,82 @@ test_that("sizing skips survive raw target conversion in committed and memory di
   expect_equal(memory$target, 22, tolerance = 0)
 })
 
+# Quantity steps (Cut 44): the book decisions are those of whole units; only
+# the sized quantity moves onto the step grid. Hand arithmetic beside each.
+test_that("fractional steps keep, reserve, sell and skip exactly as whole units and size on their grid", {
+  # A held off its 0.01 grid at 0.123456 (marked 3), B unheld on 0.1 steps
+  # at 7, L a held leaver at 4.
+  ctx <- list(universe = c("A", "B", "L"), equity = 1000, close = c(A = 3, B = 7, L = 4),
+    position = c(A = 0.123456, B = 0, L = 1.5), holding_value = c(A = 0.123456 * 3, B = 0, L = 6),
+    member = c(A = TRUE, B = TRUE, L = FALSE), buyable = c(A = TRUE, B = TRUE, L = FALSE),
+    .quantity_digits = c(A = 2L, B = 1L, L = 1L))
+  whole <- ctx
+  whole$.quantity_digits <- NULL
+  # A kept and reserved once (0.370368); L sold. B: 0.5 * (1000 - 0.370368)
+  # = 499.814816; 71.4 * 7 = 499.8 fits, 71.5 * 7 = 500.5 does not; whole 71.
+  stepped <- ledgr::ledgr_target_rebalance(ctx, weights = c(B = 0.5), keep = "A", index_leavers = "sell",
+    capital_base = "remaining_equity")
+  expect_identical(c(stepped), c(A = 0.123456, B = 71.4, L = 0))
+  expect_identical(c(ledgr::ledgr_target_rebalance(whole, weights = c(B = 0.5), keep = "A", index_leavers = "sell",
+    capital_base = "remaining_equity")), c(A = 0.123456, B = 71, L = 0))
+  expect_identical(attr(stepped, "sizing_evidence")$reason_code[attr(stepped, "sizing_evidence")$instrument_id == "L"],
+    "sizing_liquidation")
+
+  # The off-grid holding: an add of 0.001 (0.00033 units, under one 0.01
+  # step) keeps it exactly as rounded; an add of 1 buys 33 steps
+  # (0.33 * 3 = 0.99 fits, 0.34 * 3 = 1.02 does not) onto H, not onto the grid;
+  # a zero weight sells it all.
+  kept <- ledgr::ledgr_target_adjust(ctx, add_value = c(A = 0.001))
+  expect_identical(c(kept)[["A"]], 0.123456)
+  expect_identical(attr(kept, "sizing_evidence")$reason_code, "sizing_rounded")
+  expect_identical(c(ledgr::ledgr_target_adjust(ctx, add_value = c(A = 1)))[["A"]], 0.123456 + 0.33)
+  zero <- ledgr::ledgr_target_rebalance(ctx, weights = c(A = 0), index_leavers = "sell")
+  expect_identical(c(zero)[["A"]], 0)
+  expect_identical(attr(zero, "sizing_evidence")$reason_code[attr(zero, "sizing_evidence")$instrument_id == "A"],
+    "sizing_liquidation")
+
+  # An unpriced held member keeps its 8 and caps the priced allocation:
+  # E = 80, V = 40, s = (100 - 80) / 40 = 0.5, so A's budget is 20;
+  # 6.6 * 3 = 19.8 fits, 6.7 * 3 = 20.1 does not; whole units give 6.
+  unpriced <- list(universe = c("A", "C"), equity = 100, close = c(A = 3, C = NA_real_),
+    position = c(A = 0, C = 8), holding_value = c(A = 0, C = 80), availability_active = TRUE,
+    members = c("A", "C"), member = c(A = TRUE, C = TRUE), buyable = c(A = TRUE, C = TRUE),
+    .quantity_digits = c(A = 1L, C = 1L))
+  held <- ledgr::ledgr_target_rebalance(unpriced, weights = c(A = 0.4, C = 0.2))
+  expect_identical(c(held), c(A = 6.6, C = 8))
+  evidence <- attr(held, "sizing_evidence")
+  expect_identical(evidence$reason_code, c("sizing_rounded", "sizing_unavailable"))
+  expect_identical(evidence$requested_quantity[[1L]], 40 / 3)
+  expect_identical(evidence$pre_floor_quantity[[1L]], 40 * 0.5 / 3)
+  expect_identical(attr(held, "sizing_skipped"), "C")
+})
+
+test_that("a fractional holding bought on its step meets its terminal outcome at that quantity", {
+  # Day 1 adds 25 of A at 10 on 0.1 steps: 2.5 exactly, filled at day 2's
+  # open. A has no close after day 2 and is known bankrupt at day 4; the
+  # default writes it off at 0, a realized loss of 25.
+  snapshot <- availability_snapshot(list(A = c(10, 10, NA, NA), C = rep(1, 4)),
+    families = list(availability_terminal("A", day = 4L)), venue_id = "XNYS", knowledge_time = NULL)
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  strategy <- function(ctx, params) {
+    if (ctx$ts_utc == "2020-01-01T16:00:00Z") ledgr::ledgr_target_adjust(ctx, add_value = c(A = 25)) else ctx$hold()
+  }
+  exp <- ledgr::ledgr_experiment(snapshot, strategy, opening = ledgr::ledgr_opening(cash = 100),
+    cost_model = ledgr::ledgr_cost_zero(), valuation_policy = ledgr::ledgr_valuation_stale(1),
+    quantity_step = c(A = 0.1))
+  bt <- ledgr::ledgr_run(exp, run_id = "fractional-terminal")
+  on.exit(close(bt), add = TRUE)
+  fills <- ledgr::ledgr_results(bt, "fills")
+  expect_identical(fills$instrument_id, "A")
+  expect_identical(fills$qty, 2.5)
+  ledger <- ledgr::ledgr_results(bt, "ledger")
+  expect_identical(ledger$position_delta[ledger$event_type == "DISPOSITION"], -2.5)
+  outcome <- ledgr::ledgr_corporate_action_summary(bt)$terminal_outcomes
+  expect_identical(outcome$choice, "write_off")
+  expect_identical(outcome$proceeds, 0)
+  expect_identical(outcome$realized_model_pnl, -25)
+})
+
 test_that("a frozen holding remains visible and the rebalance reserves its exposure once", {
   snapshot <- availability_snapshot(list(AAA = c(10, NA, NA, NA), BBB = rep(20, 4)),
     venue_id = "V", knowledge_time = NULL)

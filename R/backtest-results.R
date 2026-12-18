@@ -928,7 +928,7 @@ summary.ledgr_backtest <- function(object,
     cat(sprintf("  Timing Version:      %s\n", as.character(timing_version)))
   }
   cat(paste0("  ", ledgr_quantity_step_describe(
-    ledgr_quantity_step_policy(object$config$sizing$quantity_step, "The run's recorded quantity-step policy")
+    ledgr_quantity_step_recorded(object$config[["sizing"]], "The run's recorded quantity-step policy")
   )), sep = "\n")
 
   ledgr_print_valuation_summary(valuation)
