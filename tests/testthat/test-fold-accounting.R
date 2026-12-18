@@ -342,6 +342,36 @@ test_that("the lot kernel replays the pin's recorded streams row for row", {
   expect_identical(got$rows, rows)
 })
 
+# LDG-3353 (Cut 44): a fractional history left the cached net a few ulps
+# from its lots, so closing the whole position left a dust lot or a dust
+# net. Found by the private crypto replay; this sequence by a random search.
+test_that("closing a fractional position after partial sales leaves the instrument exactly flat", {
+  fills <- data.frame(side = c(1L, 1L, 1L, 1L, -1L, -1L, -1L),
+    qty = c(35.119999999999997, 27.499637, 9.0399999999999991, 11.292, 63.829999999999998, 16.638030000000001,
+            1.85812),
+    price = c(166.773, 48.159500000000001, 170.78290000000001, 132.5488, 30.274699999999999, 2.5777000000000001,
+              57.331699999999998))
+  book <- ledgr:::ledgr_lot_book(1L)
+  for (i in seq_len(nrow(fills))) {
+    book <- ledgr:::ledgr_lot_fill(book, 1L, fills$side[[i]], fills$qty[[i]], fills$price[[i]])$book
+  }
+  # The position is the one remaining lot: 35.12 + 27.499637 + 9.04 + 11.292
+  # - 63.83 - 16.63803 - 1.85812 = 0.625487 up to rounding.
+  live <- book$lot_qty[book$offset[[1L]] + book$head[[1L]]:book$tail[[1L]]]
+  expect_identical(book$net_by_inst[[1L]], sum(live))
+  expect_equal(book$net_by_inst[[1L]], 0.625487, tolerance = 1e-12)
+  flat <- function(b) b$net_by_inst[[1L]] == 0 && b$tail[[1L]] < b$head[[1L]]
+  # A terminal disposition of the whole position, and a sale of all of it.
+  disposed <- ledgr:::ledgr_lot_disposition(book, 1L, -1L, book$net_by_inst[[1L]], 0)
+  expect_true(flat(disposed$book))
+  sold <- ledgr:::ledgr_lot_fill(book, 1L, -1L, book$net_by_inst[[1L]], 1)
+  expect_true(flat(sold$book))
+  expect_identical(sold$applied$open_qty, 0)
+  # A partial or oversized disposition still refuses.
+  expect_error(ledgr:::ledgr_lot_disposition(book, 1L, -1L, 0.5, 0), class = "ledgr_lot_state_invariant")
+  expect_error(ledgr:::ledgr_lot_disposition(book, 1L, -1L, 0.7, 0), class = "ledgr_lot_state_invariant")
+})
+
 test_that("exact closes, over-closes and several live lots give the pin's complete books", {
   # Each row holds a complete input book, the fill's arguments and the
   # complete result, as typed R text.

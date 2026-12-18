@@ -55,16 +55,14 @@ ledgr_lot_book <- function(n = 0L) {
 # opening adds its quantity to the net and quantity times basis to the cost
 # basis, so a book built by openings alone (`reduction = TRUE`) caches the
 # left-to-right sums of its live lots in FIFO order, and the same additions
-# repeated here are equal exactly. A fill or disposition instead updates the
-# net as (net - consumed lot) + remainder, so its rounding error accumulates
-# over every update since the instrument was last flat, including lots that
-# are no longer live: buying 1e9, then 0.1, then selling 1e9 leaves a 0.1 lot
-# under a cached net of 0.10000002384 (the base computes the same value).
-# The error is bounded only by the history, which the book does not hold, so
-# no bound in terms of the live lots is sound, and books reached by
-# transitions (`reduction = FALSE`) are checked only where the arithmetic is
-# exact: a flat instrument's net is 0. Transitions are checked where they
-# happen (V-applied-row).
+# repeated here are equal exactly. A fill or disposition that consumes lots
+# takes its net from the live lots it leaves, the same left-to-right sum
+# (Cut 44, LDG-3353; before, the net was updated as (net - consumed lot) +
+# remainder and carried its rounding over the instrument's history). Its cost
+# basis is still updated by its consumed and appended amounts, which round
+# along the history, so books reached by transitions (`reduction = FALSE`)
+# are checked only where the arithmetic is exact: a flat instrument's net is
+# 0. Transitions are checked where they happen (V-applied-row).
 ledgr_lot_book_problem <- function(book, n = NULL, reduction = TRUE) {
   if (!is.list(book) || !identical(names(book), .ledgr_lot_book_fields)) {
     return("the book does not have exactly the typed book fields")
@@ -743,10 +741,9 @@ ledgr_lot_general <- function(book, input) {
   net <- book$net_by_inst[pos]
   old_basis <- book$cost_basis_by_inst[pos]
   position_before <- net
-  if (debug) {
-    before <- ledgr_lot_head_sign(q, off, pos, head, tail)
-    steps <- integer(m)
-  }
+  # FIFO steps per row: the dust snap's allowance and the debug witness.
+  steps <- integer(m)
+  if (debug) before <- ledgr_lot_head_sign(q, off, pos, head, tail)
 
   # Fills and dispositions consume opposing lots from the segment head while
   # quantity is left and the head lot opposes the row (lot sign * side < 0).
@@ -758,7 +755,7 @@ ledgr_lot_general <- function(book, input) {
   active <- which(consuming & head <= tail & q[base + head] * side < 0)
   while (length(active) > 0L) {
     a <- active
-    if (debug) steps[a] <- steps[a] + 1L
+    steps[a] <- steps[a] + 1L
     slot <- base[a] + head[a]
     old <- q[slot]
     old_price <- p[slot]
@@ -773,10 +770,15 @@ ledgr_lot_general <- function(book, input) {
     current <- current - take
     left <- remaining[a] - take
     close_qty[a] <- close_qty[a] + take
-    # Dust snap: a remainder or lot within eps * scale of zero is zero. The
-    # full scale also takes |take| and |left|; both are at most the row's
-    # quantity (take <= remaining <= quantity), so they never set the max.
-    tol <- ledgr_lot_tol(quantity[a], current)
+    # Dust snap: a remainder or lot within (k + 1) * eps * scale of zero is
+    # zero, k the row's FIFO steps so far. Each step's subtraction rounds by
+    # at most eps/2 of a value no larger than the scale, and the net a full
+    # close consumes is the left-to-right sum of the same-sign live lots
+    # (below), off by at most eps/2 per lot; so a close of the whole position
+    # leaves at most this residue (V-applied-row's bound). The full scale also
+    # takes |take| and |left|; both are at most the row's quantity
+    # (take <= remaining <= quantity), so they never set the max.
+    tol <- (steps[a] + 1) * ledgr_lot_tol(quantity[a], current)
     left[abs(left) <= tol] <- 0
     remaining[a] <- left
     consumed <- current <= tol
@@ -975,6 +977,26 @@ ledgr_lot_general <- function(book, input) {
     q[slot] <- signed
     p[slot] <- price[a]
     tail[a] <- tail[a] + 1L
+  }
+
+  # A row that consumed lots and keeps live lots takes its net from them: the
+  # left-to-right sum of its live lots in FIFO order, the reduction openings
+  # maintain. The update (net - lot) + remainder above would otherwise carry
+  # its rounding over the instrument's whole history, so a later close of the
+  # whole position could leave a lot or a shortfall beyond any dust bound in
+  # the live lots (Cut 44, LDG-3353). Rows that consumed nothing keep their
+  # net + signed, which is that same sum. The depth loop runs over the live
+  # lots of the rows that sold in this block, as the consumption loop does.
+  summed <- which(close_qty > 0 & head <= tail)
+  if (length(summed) > 0L) {
+    first <- off[pos[summed]] + head[summed]
+    depth <- tail[summed] - head[summed] + 1L
+    acc <- numeric(length(summed))
+    for (j in seq_len(max(depth))) {
+      at <- which(depth >= j)
+      acc[at] <- acc[at] + q[first[at] + j - 1L]
+    }
+    net[summed] <- acc
   }
 
   book$offset <- off

@@ -893,7 +893,14 @@ Accepted change pending:
   and replay share. This tolerance is only a representation cleanup for
   arithmetic residue after matched close quantities; it is not a new
   affordability rule, quantity granularity, liquidity policy, or identity
-  component.
+  component. A fill or disposition that consumed lots and keeps live lots
+  takes its position from the left-to-right sum of those lots, the
+  reduction openings maintain, so the position never drifts from its lots
+  over a history; a remainder of a close is dust when it is within
+  `(k + 1) * .Machine$double.eps * max(1, |quantity|, |lot|)`, `k` the
+  close's FIFO steps. A close of the whole position (a terminal disposition,
+  or a fill to a zero target) therefore leaves the instrument exactly flat,
+  while a partial or oversized disposition still refuses (Cut 44, LDG-3353).
 - The typed fill operation (`ledgr_lot_fill()`) accepts only a known side,
   finite positive quantity and finite non-negative fee. Ordinary fills
   require a finite positive price. A terminal `DISPOSITION` alone

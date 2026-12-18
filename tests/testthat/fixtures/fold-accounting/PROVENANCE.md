@@ -139,3 +139,20 @@ mistimed or mislabelled row. For the other scenarios no quantity differs
 between arms with equal stored prices. A cell of these fixtures that
 changes without that attribution fails its block; the attribution of the
 arms themselves is the evidence record's, not this file's.
+
+## Lot net from live lots (Cut 44, LDG-3353)
+
+`lot-stream-rows.csv`: 65 cells of stream `random_conflict_free_1` change,
+on 40 rows, all in `position_before` and `position_after`; no other column
+of either lot-stream file and no refusal changes. The lot kernel now takes
+the net of a row that consumed lots and keeps live lots from the
+left-to-right sum of those lots, where the pin updated it as
+`(net - consumed lot) + remainder` and carried that rounding over the
+instrument's history. `dev/bench/v0_2_3_cut44_precision/lot_attribution.R`
+replays the pinned streams under the build before the change and under the
+fixed build: the two builds' live lots are identical after every kernel
+call, and each of the 36 changed positions after a kernel call equals the
+left-to-right sum of the earlier build's live lots after the same row; the
+changed `position_before` cells are the following rows' copies of those
+positions. The new cells were written as `%.17g`, the file's format, by
+replacing exactly those cells; every other byte is unchanged.

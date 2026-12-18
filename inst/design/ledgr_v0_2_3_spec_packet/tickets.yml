@@ -19052,3 +19052,49 @@ tickets:
         Documentation test files 560 expectations, 0 failed. Status stays
         open: the private replay (LDG-3351) and the subsequent final
         verification remain owed.
+  - id: "LDG-3353"
+    title: "Keep the lot book's position equal to its live lots so a whole close leaves the instrument flat"
+    workstream: 74
+    status: "open"
+    priority: "P0"
+    effort: "S"
+    dependencies: ["LDG-3350"]
+    scope: >-
+      Added 2026-12-18 at the maintainer's instruction ("fix it") after
+      LDG-3351's private replay stopped with ledgr_lot_state_invariant at a
+      terminal disposition of a fractional position. The lot kernel updated
+      a consuming row's net as (net - consumed lot) + remainder, so the
+      position drifted from the sum of its lots over the instrument's
+      history, and its dust snap was one machine epsilon of the row's scale:
+      a disposition or a fill of the whole position could leave a dust lot,
+      a dust net or a refusal. In the one R lot kernel (no compiled code; the
+      compiled batch has no caller), a row that consumed lots and keeps live
+      lots takes its net from the left-to-right sum of those lots, the
+      reduction openings maintain, and a close's remainder snaps within
+      (k + 1) * eps * max(1, |quantity|, |lot|), k its FIFO steps, the bound
+      V-applied-row already states. Fills that consume nothing, openings,
+      the simple path and every refusal (a partial or oversized disposition,
+      opening through an opposing lot, overflow, the replay witness) keep
+      their behaviour. No new tolerance concept, identity field or store
+      format.
+    acceptance:
+      - >-
+        A witness in the lot topic file: a short fractional history whose
+        whole-position disposition refused and whose whole-position sale
+        left dust before the change now leaves the instrument exactly flat
+        both ways, while a partial and an oversized disposition still
+        refuse; it fails on the build before the change.
+      - >-
+        Every changed pinned fixture cell is attributed across builds (the
+        live lots identical, each changed position the earlier build's
+        live-lot sum) and recorded in the fixture's PROVENANCE.md; no other
+        pinned value changes.
+      - >-
+        Whole-unit results are unchanged: the same-snapshot control equals
+        workstream 73's record byte for byte.
+      - >-
+        LDG-3351's private replay completes on the fixed candidate and rereads
+        equal after reopen; the probes, the whole suite with debug on and off,
+        the debug comparison and lint pass; whether the recorded timing
+        window stands for the changed kernel returns to the maintainer, or a
+        new gate window under the same frozen bounds is recorded.
