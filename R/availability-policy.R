@@ -362,6 +362,7 @@ ledgr_experiment_plan <- function(x, ...) {
         hash = x$cost_model_hash,
         description = ledgr_cost_describe(x$cost_model)
       ),
+      quantity_step = ledgr_quantity_step_describe(x$quantity_step),
       checks = tibble::as_tibble(checks),
       assumptions = ledgr_experiment_plan_assumptions(
         x$valuation_policy,
@@ -393,6 +394,7 @@ print.ledgr_experiment_plan <- function(x, ...) {
     "\n",
     sep = ""
   )
+  cat(x$quantity_step, sep = "\n")
   cat(
     "Strategy schedule: ",
     ledgr_strategy_schedule_label(x$strategy_schedule),

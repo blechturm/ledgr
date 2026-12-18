@@ -66,6 +66,56 @@ test_that("content-equivalent snapshots share rule 7 execution identity across I
   expect_false(identical(ledgr:::config_hash(config), hashes[[1]]))
 })
 
+test_that("quantity steps enter execution identity only through the effective fractional policy", {
+  snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = c(10, 11, 12), BBB = c(5, 6, 7))),
+    db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  meta <- ledgr:::ledgr_precompute_snapshot_meta(snapshot)
+  config <- function(...) {
+    exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$flat(),
+      opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero(), ...)
+    ledgr:::ledgr_walk_forward_base_config(exp, meta)
+  }
+  hash <- function(cfg) ledgr:::config_hash(cfg)
+  whole <- config()
+  expect_false("sizing" %in% names(whole))
+  for (same in list(config(quantity_step = NULL), config(quantity_step = c(AAA = 1, BBB = 1)))) {
+    expect_identical(hash(same), hash(whole))
+  }
+  stepped <- config(quantity_step = c(BBB = 1e-7, AAA = 1e-5))
+  # contracts.md#contract-json-durable-bytes: the stored member's canonical bytes.
+  expect_match(as.character(ledgr:::canonical_json(unclass(stepped))),
+    "\"sizing\":{\"quantity_step\":{\"digits\":[5,7],\"instrument_ids\":[\"AAA\",\"BBB\"],\"rule_version\":1}}", fixed = TRUE)
+  expect_identical(hash(config(quantity_step = c(AAA = 1e-5, BBB = 1e-7))), hash(stepped))
+  others <- c(hash(whole), hash(stepped), hash(config(quantity_step = c(AAA = 1e-4, BBB = 1e-7))),
+    hash(config(quantity_step = c(AAA = 1e-5))))
+  expect_false(anyDuplicated(others) > 0L)
+
+  # Walk-forward candidate identity binds the policy; a whole-unit key is the
+  # key without it.
+  h <- strrep("a", 64L)
+  key <- function(...) {
+    ledgr:::ledgr_walk_forward_candidate_identity(h, h, h, h, h, h, h, h,
+      master_seed = 3L, fold_seq = 1L, window = "train", ...)$candidate_key
+  }
+  expect_identical(key(quantity_step = NULL), key())
+  expect_false(identical(key(quantity_step = stepped$sizing$quantity_step), key()))
+
+  # A malformed stored policy refuses, and is not repaired.
+  policy_refused <- function(policy) {
+    cfg <- stepped
+    cfg$sizing$quantity_step <- policy
+    expect_error(ledgr:::validate_ledgr_config(cfg), class = "ledgr_invalid_quantity_step_policy")
+  }
+  good <- stepped$sizing$quantity_step
+  policy_refused(c(good, list(extra = 1L)))
+  policy_refused(list(rule_version = 1L, instrument_ids = c("BBB", "AAA"), digits = c(7L, 5L)))
+  policy_refused(list(rule_version = 2L, instrument_ids = "AAA", digits = 5L))
+  policy_refused(list(rule_version = 1L, instrument_ids = "AAA", digits = 8L))
+  policy_refused(list(rule_version = 1L, instrument_ids = c("AAA", "BBB"), digits = c(5, 7)))
+  policy_refused(list())
+})
+
 test_that("direct indicator captures change feature identity and observable fills", {
   snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = c(10, 10, 12))),
     db_path = tempfile(fileext = ".duckdb"))

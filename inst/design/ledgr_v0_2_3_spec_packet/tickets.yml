@@ -18650,7 +18650,7 @@ tickets:
   - id: "LDG-3349"
     title: "Declare quantity steps on the experiment: validation, stored form, identity and carriers"
     workstream: 74
-    status: "open"
+    status: "complete"
     priority: "P1"
     effort: "M"
     dependencies: ["LDG-3348"]
@@ -18721,6 +18721,49 @@ tickets:
         store, a run with no declaration is equal to workstream 73's
         frozen outputs in config_hash, targets, diagnostics, fills, cash
         and equity, bit for bit. No earlier-store reader is added.
+    evidence:
+      - >-
+        The declaration, its stored form, the store-format binding, the
+        private hand-off and the carriers are installed (R/quantity-step.R and
+        the carrier sites; dev/bench/v0_2_3_cut44_precision/README.md,
+        LDG-3349). ledgr_experiment(quantity_step = ) accepts a vector named
+        by snapshot instruments with the eight admitted doubles; steps of 1
+        and steps for instruments outside the experiment's universe are
+        dropped, so equal effective steps give one experiment; anything else
+        refuses with ledgr_invalid_quantity_step (under
+        ledgr_invalid_experiment) naming the entry. A fractional policy is
+        stored at config sizing.quantity_step (rule_version, instrument_ids in
+        ID byte order, digits) and read only through a strict reader
+        (ledgr_invalid_quantity_step_policy, no repair);
+        ledgr_quantity_step_rule_version = 1L joins the store fingerprint;
+        identity rule 7, store schema 129 and saved-sweep schema 7 are
+        unchanged (no DDL change). The policy is carried by the run config,
+        sweep worker payload, execution_assumptions and candidate provenance
+        (agreeing on open), retained attributes, promotion (candidate policy
+        replaces the experiment's), the walk-forward base config, train/test
+        candidate payloads and linked-run reconstruction, and is bound by name
+        in candidate payloads and reproduction keys, absent for whole units.
+        The run digits reach the context as the private field .quantity_digits
+        (fractional runs only; refused by preflight). Plans, prints and the
+        run summary disclose the policy. Until LDG-3350 a fractional policy
+        refuses before execution with ledgr_quantity_step_not_executable at
+        ledgr_run, ledgr_sweep, ledgr_walk_forward, promotion and
+        experiment-derived ledgr_pulse_snapshot. Evidence on the final build
+        (cand-3349-d): step_policy_probe.R 212 checks, 0 failed, on Windows
+        and Ubuntu; control_cases.R omitted, NULL and all-ones byte-equal to
+        workstream 73's record on each platform (72,522 cells);
+        identity_probe.R 36 of 37 identities equal to workstream 73, only the
+        store fingerprint differs; a workstream 73 store refuses on this build
+        and the reverse with ledgr_store_rebuild_required. Tests extended in
+        test-config-construction.R, test-execution-and-feature-identity.R and
+        test-plan-and-result-disclosure.R; no new file. The suite's exact
+        store-format binding list
+        (test-verification-store-and-codebase-gates.R) gains the new binding;
+        it failed on this build until then, as it must. Whole suite on
+        cand-3349-d: 8,382 expectations with debug on and 8,382 with debug
+        off, the binding-list expectation the only failure in each before that
+        correction; the two corrected files then 205 expectations, 0 failed.
+        Advisory lint 230 files, 0 findings.
   - id: "LDG-3350"
     title: "Size fractional targets in the shared sizing implementation"
     workstream: 74

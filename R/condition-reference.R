@@ -821,6 +821,12 @@
 #' - `ledgr_invalid_promotion_context_summary` reports invalid promotion
 #'   context summary input.
 #' - `ledgr_invalid_pulse_context` reports invalid pulse context input.
+#' - `ledgr_invalid_quantity_step` reports a `quantity_step` declaration that
+#'   is not a numeric vector named by snapshot instruments with admitted steps.
+#' - `ledgr_invalid_quantity_step_policy` reports a recorded quantity-step
+#'   policy that is not the current stored form.
+#' - `ledgr_quantity_step_not_executable` reports a fractional `quantity_step`
+#'   on a build that records the declaration and does not size on it.
 #' - `ledgr_unknown_context_field` reports an unknown or retired flat context
 #'   field read.
 #' - `ledgr_invalid_pulse_plan` reports invalid pulse plan input.
@@ -1138,6 +1144,9 @@
 #' @aliases ledgr_invalid_price_basis
 #' @aliases ledgr_invalid_promotion_context_summary
 #' @aliases ledgr_invalid_pulse_context
+#' @aliases ledgr_invalid_quantity_step
+#' @aliases ledgr_invalid_quantity_step_policy
+#' @aliases ledgr_quantity_step_not_executable
 #' @aliases ledgr_unknown_context_field
 #' @aliases ledgr_invalid_pulse_plan
 #' @aliases ledgr_invalid_pulse_wide_names

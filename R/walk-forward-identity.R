@@ -39,7 +39,8 @@ ledgr_walk_forward_candidate_payload <- function(params_hash,
                                                  cost_model_hash,
                                                  risk_chain_hash,
                                                  execution_seed = NA_integer_,
-                                                 schedule_identity = NULL) {
+                                                 schedule_identity = NULL,
+                                                 quantity_step = NULL) {
   out <- list(
     params_hash = ledgr_walk_forward_hash_scalar(params_hash, "`params_hash`"),
     feature_params_hash = ledgr_walk_forward_hash_scalar(feature_params_hash, "`feature_params_hash`"),
@@ -53,6 +54,11 @@ ledgr_walk_forward_candidate_payload <- function(params_hash,
     candidate_schema_version = ledgr_walk_forward_candidate_schema_version
   )
   if (!is.null(schedule_identity)) out$strategy_schedule <- schedule_identity
+  # The quantity-step policy is bound by name and absent for whole units,
+  # so a whole-unit candidate key is unchanged (quantity-step.R).
+  if (!is.null(quantity_step)) {
+    out$sizing <- list(quantity_step = ledgr_quantity_step_policy(quantity_step, "`quantity_step`"))
+  }
   out
 }
 
@@ -65,7 +71,8 @@ ledgr_walk_forward_candidate_key <- function(params_hash,
                                              cost_model_hash,
                                              risk_chain_hash,
                                              execution_seed = NA_integer_,
-                                             schedule_identity = NULL) {
+                                             schedule_identity = NULL,
+                                             quantity_step = NULL) {
   ledgr_walk_forward_hash_payload(ledgr_walk_forward_candidate_payload(
     params_hash = params_hash,
     feature_params_hash = feature_params_hash,
@@ -76,7 +83,8 @@ ledgr_walk_forward_candidate_key <- function(params_hash,
     cost_model_hash = cost_model_hash,
     risk_chain_hash = risk_chain_hash,
     execution_seed = execution_seed,
-    schedule_identity = schedule_identity
+    schedule_identity = schedule_identity,
+    quantity_step = quantity_step
   ))
 }
 
@@ -115,7 +123,8 @@ ledgr_walk_forward_candidate_identity <- function(params_hash,
                                                   master_seed = NULL,
                                                   fold_seq,
                                                   window,
-                                                  schedule_identity = NULL) {
+                                                  schedule_identity = NULL,
+                                                  quantity_step = NULL) {
   unseeded_candidate_key <- ledgr_walk_forward_candidate_key(
     params_hash = params_hash,
     feature_params_hash = feature_params_hash,
@@ -126,7 +135,8 @@ ledgr_walk_forward_candidate_identity <- function(params_hash,
     cost_model_hash = cost_model_hash,
     risk_chain_hash = risk_chain_hash,
     execution_seed = NA_integer_,
-    schedule_identity = schedule_identity
+    schedule_identity = schedule_identity,
+    quantity_step = quantity_step
   )
   execution_seed <- ledgr_walk_forward_execution_seed(
     master_seed = master_seed,
@@ -144,7 +154,8 @@ ledgr_walk_forward_candidate_identity <- function(params_hash,
     cost_model_hash = cost_model_hash,
     risk_chain_hash = risk_chain_hash,
     execution_seed = execution_seed,
-    schedule_identity = schedule_identity
+    schedule_identity = schedule_identity,
+    quantity_step = quantity_step
   )
   list(
     candidate_key = candidate_key,

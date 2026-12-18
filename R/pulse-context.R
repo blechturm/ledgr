@@ -11,7 +11,8 @@ ledgr_pulse_context_build <- function(run_id, ts_utc, universe, lookup, position
                                       seed = NULL, pulse_seed = NULL, members = universe,
                                       safety_state = "GREEN", schedule_query = NULL, history = NULL,
                                       notes = NULL, feature_vector = NULL, projection = NULL,
-                                      pulse_idx = NULL, feature_ids = NULL, active_alias_map = NULL) {
+                                      pulse_idx = NULL, feature_ids = NULL, active_alias_map = NULL,
+                                      quantity_digits = NULL) {
   if (!is.null(projection)) {
     # The lookup state normalises (and refuses) the alias map once.
     prepared <- ledgr_projection_feature_lookup_state(projection, feature_ids = feature_ids,
@@ -30,6 +31,9 @@ ledgr_pulse_context_build <- function(run_id, ts_utc, universe, lookup, position
     .feature_vector = feature_vector, .notes = notes)
   drop <- c(is.null(schedule_query), is.null(history), is.null(feature_vector), is.null(notes))
   if (any(drop)) ctx <- ctx[setdiff(names(ctx), c(".schedule_query", ".history", ".feature_vector", ".notes")[drop])]
+  # The run's quantity-step digits, read only by the sizing verbs
+  # (quantity-step.R). A whole-unit run has no such field.
+  if (!is.null(quantity_digits)) ctx$.quantity_digits <- quantity_digits
   class(ctx) <- "ledgr_pulse_context"
   ctx
 }

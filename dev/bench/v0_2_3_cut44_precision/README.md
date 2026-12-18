@@ -15,7 +15,8 @@ quantities, a lost identity fault and a count; round 2 on gaps in the
 trace that round 1's correction added. Round 3 returned PASS_AFTER_PATCHES
 with two low wording findings; the maintainer accepted the review on
 2026-12-18 and had them applied, and workstream 73 is complete. The three
-rounds are the three sections before workstream 74's. Owed before the
+rounds are the three sections before workstream 74's. Workstream 74
+(quantity steps): LDG-3348 and LDG-3349 are recorded below. Owed before the
 format and data freeze,
 not run here: the private count of prices the import round changes on the
 full production Sharadar projection (decision (16)); it waits for the
@@ -45,6 +46,8 @@ its arguments at its top.
 | `sizing_candidates.R`, `sizing_check.R`, `sizing_demo.R`, `sizing_freeze.R` | The rule and four planted faults in plain R; the comparison with the oracle; the demonstration; the selection of the frozen table. |
 | `control_cases.R` | The same-snapshot control: whole-unit runs through both sizing verbs, recorded in full. |
 | `dir_equal.R` | Two directories hold the same files. |
+| `files_equal.R` | Files equal a reference file, byte for byte. |
+| `step_policy_probe.R` | The quantity-step declaration, its stored form, its identities, carriers, strict reader, refusals and disclosure, as named checks. |
 
 ## LDG-3345: base records, four arms and the inventory
 
@@ -727,3 +730,84 @@ twice on Windows and once on Ubuntu, all three equal cell for cell. The
 table stays outside the repository with its digest (`control_ws73` in
 [records/digests.csv](records/digests.csv)). LDG-3349 and LDG-3350 run the
 same script on their builds with the three whole-unit spellings.
+
+## LDG-3349: the declaration, its stored form and its carriers
+
+**What changed.** `ledgr_experiment(..., quantity_step = NULL)` takes a
+numeric vector named by instrument ID, each value exactly one of the eight
+admitted doubles (`R/quantity-step.R`). Steps of 1 and steps named for
+snapshot instruments outside the experiment's universe have no effect and
+are dropped, so equal effective steps give one experiment and a whole-unit
+experiment carries no field. Any other value, type, name, repetition or
+non-snapshot instrument refuses with `ledgr_invalid_quantity_step` (under
+`ledgr_invalid_experiment`), naming the entry. A fractional policy is
+stored at `config$sizing$quantity_step` as `rule_version`,
+`instrument_ids` (ID byte order) and `digits`; the strict reader
+`ledgr_quantity_step_policy()` refuses any other form with
+`ledgr_invalid_quantity_step_policy` and repairs nothing. The binding
+`ledgr_quantity_step_rule_version <- 1L` joins the store fingerprint; the
+identity rule stays 7, and no table DDL changed (store schema 129, saved
+sweep schema 7).
+
+The policy travels through the run config, the sweep worker payload, the
+sweep's `execution_assumptions` and every candidate's provenance (the two
+existing JSON columns of a saved sweep, read strictly and required to
+agree on open), retained-attribute copying, promotion (the candidate's
+recorded policy replaces the experiment's before `ledgr_run()`, as its
+cost model does), the walk-forward base config, the train and test
+candidate identity payloads, and the linked-run candidate reconstruction.
+It is bound by name in the walk-forward candidate payload and the
+candidate reproduction key, and absent from both for whole units. The run
+digit vector is prepared once per run on the run axis and reaches the
+pulse context as the private field `.quantity_digits`, present only for a
+fractional run and refused by strategy preflight like the other private
+fields. Plans, experiment, sweep and candidate prints and the run summary
+state "Quantity steps: whole units (default)." or the fractional IDs and
+decimal steps with "Unlisted instruments: whole units.". Until LDG-3350,
+a fractional policy refuses before anything executes with
+`ledgr_quantity_step_not_executable` at `ledgr_run()`, `ledgr_sweep()`,
+`ledgr_walk_forward()`, promotion and experiment-derived
+`ledgr_pulse_snapshot()`; it is never sized in whole units.
+
+The one new per-candidate step is inside the existing loop of
+`ledgr_sweep_validate_reconstructed_identity()` over saved candidates
+(one strict read and one comparison per candidate, on open only). No loop
+was added on a fold, ingest or hydration path.
+
+**Checks.** `step_policy_probe.R` on the final build, 212 named checks,
+0 failed on Windows and on Ubuntu: 25 refused declarations by entry; the
+whole-unit spellings (omitted, `NULL`, all ones, a listed 1, integer
+ones) give byte-equal config JSON and one `config_hash`; the stored
+member is the cut's canonical JSON; `config_hash`, the walk-forward
+experiment hash, `session_id`, the train and test `candidate_key` and
+execution seed, and the reproduction key differ for each effective
+policy, computed from constructed payloads without execution, and a
+whole-unit key equals the key without the argument; 21 malformed
+policies refuse at the policy reader, config validation, the candidate
+reader, promotion (before any run) and the walk-forward payload; a saved
+sweep with a malformed, disagreeing or one-sided policy in either JSON
+column refuses on open; the four execution entries refuse a fractional
+and a malformed policy before writing anything; the disclosure lines;
+the whole-unit pulse context has no step field.
+
+**Whole-unit control.** `control_cases.R` with the argument omitted,
+`NULL` and a step of 1 for every instrument, in a fresh current-format
+store: each table is byte-equal to workstream 73's record on the same
+platform (Windows sha256 `603ac2e2...`, Ubuntu `657b5a5e...`; 72,522
+cells each).
+
+**Identity and stores.** `identity_probe.R`: 36 of 37 identities equal
+to workstream 73's candidate; only the store fingerprint differs
+([records/identity/compare_3349.csv](records/identity/compare_3349.csv)).
+`store_refusal_probe.R`: a store written by workstream 73's build refuses
+on this build with `ledgr_store_rebuild_required`, and the reverse; each
+build opens its own.
+
+**Tests.** Extended, no new file: the declaration and its refusals in
+`test-config-construction.R`; identity, canonical bytes and the strict
+reader in `test-execution-and-feature-identity.R`; the disclosure lines
+in `test-plan-and-result-disclosure.R`. The exact store-format binding
+list in `test-verification-store-and-codebase-gates.R` gains the new
+binding; it was the only failure of the whole suite on this build before
+that (8,382 expectations, debug on and off alike). The temporary execution
+refusal has no lasting test; LDG-3350 removes it.

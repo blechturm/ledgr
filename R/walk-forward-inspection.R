@@ -262,6 +262,13 @@ ledgr_walk_forward_candidate_from_snapshot <- function(snapshot,
     cfg$strategy_params %||% list()
   )
   if (!is.null(schedule_identity)) provenance <- c(provenance, schedule_identity)
+  # The linked test run's recorded quantity steps, read strictly; absent for
+  # whole units (quantity-step.R).
+  quantity_step <- ledgr_quantity_step_policy(
+    cfg$sizing$quantity_step,
+    "The linked walk-forward run's quantity-step policy"
+  )
+  if (!is.null(quantity_step)) provenance$quantity_step <- quantity_step
 
   candidate_row <- tibble::tibble(
     candidate_id = candidate_id,

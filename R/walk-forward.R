@@ -127,6 +127,10 @@ ledgr_walk_forward_impl <- function(exp,
     rlang::abort("`exp` must be a ledgr_experiment object.", class = "ledgr_invalid_args")
   }
   ledgr_refuse_retired_controls(names(exp$control), "in the experiment control")
+  ledgr_quantity_step_refuse_execution(
+    ledgr_quantity_step_policy(exp$quantity_step, "The experiment's `quantity_step`"),
+    "`ledgr_walk_forward()`"
+  )
   grid <- ledgr_executable_grid_normalize(grid, arg = "grid")
   release <- ledgr_snapshot_hold(exp$snapshot)
   on.exit(release(), add = TRUE)
@@ -465,7 +469,8 @@ ledgr_walk_forward_base_config <- function(exp, meta) {
     corporate_action_policy = exp$corporate_action_policy,
     history_policy = exp$history_policy,
     strategy_state = exp$strategy_state,
-    price_basis = exp$data_identity$price_basis
+    price_basis = exp$data_identity$price_basis,
+    quantity_step = exp$quantity_step
   )
 }
 
@@ -478,7 +483,8 @@ ledgr_walk_forward_candidate_identities <- function(param_grid,
                                                     master_seed,
                                                     fold_seq,
                                                     window,
-                                                    strategy_schedule = NULL) {
+                                                    strategy_schedule = NULL,
+                                                    quantity_step = NULL) {
   n <- length(param_grid$params)
   rows <- vector("list", n)
   for (i in seq_len(n)) {
@@ -504,7 +510,8 @@ ledgr_walk_forward_candidate_identities <- function(param_grid,
       master_seed = master_seed,
       fold_seq = fold_seq,
       window = window,
-      schedule_identity = schedule_identity
+      schedule_identity = schedule_identity,
+      quantity_step = quantity_step
     )
     rows[[i]] <- data.frame(
       candidate_key = identity$candidate_key,
@@ -540,7 +547,7 @@ ledgr_walk_forward_alias_map_hash_value <- function(x) {
   digest::digest(as.character(canonical_json(list())), algo = "sha256")
 }
 
-ledgr_walk_forward_test_identity <- function(train_identity, master_seed, fold_seq) {
+ledgr_walk_forward_test_identity <- function(train_identity, master_seed, fold_seq, quantity_step = NULL) {
   schedule_identity <- NULL
   if (!is.na(train_identity$schedule_hash[[1]])) {
     schedule_identity <- list(
@@ -562,7 +569,8 @@ ledgr_walk_forward_test_identity <- function(train_identity, master_seed, fold_s
     master_seed = master_seed,
     fold_seq = fold_seq,
     window = "test",
-    schedule_identity = schedule_identity
+    schedule_identity = schedule_identity,
+    quantity_step = quantity_step
   )
   out <- train_identity
   out$candidate_key <- identity$candidate_key
@@ -620,7 +628,8 @@ ledgr_walk_forward_eval_fold <- function(exp,
           master_seed = seed,
           fold_seq = fold$fold_seq,
           window = "train",
-          strategy_schedule = ledgr_strategy_schedule_declaration(exp$strategy)
+          strategy_schedule = ledgr_strategy_schedule_declaration(exp$strategy),
+          quantity_step = exp$quantity_step
         )
         train_identities$execution_seed
       }
@@ -705,7 +714,8 @@ ledgr_walk_forward_eval_fold <- function(exp,
   test_identity <- ledgr_walk_forward_test_identity(
     train_identity = selected_train_identity,
     master_seed = seed,
-    fold_seq = fold$fold_seq
+    fold_seq = fold$fold_seq,
+    quantity_step = exp$quantity_step
   )
   test_run_id <- ledgr_walk_forward_test_run_id(session_id, fold$fold_seq, test_identity$candidate_key)
   test_run <- tryCatch(

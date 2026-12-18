@@ -17,6 +17,12 @@
 #' dense context from the given universe, features and positions. That form
 #' has no causal history: [ledgr_history_frame()] refuses it.
 #'
+#' Quantity steps follow the same split. There is no `quantity_step` argument
+#' here: with an experiment, the sizing verbs called on the returned context
+#' size on the steps that experiment declares
+#' (`ledgr_experiment(quantity_step = )`), as they do in its run; the snapshot
+#' form always sizes in whole units.
+#'
 #' @param snapshot A `ledgr_snapshot`, or an availability-aware
 #'   `ledgr_experiment` for experiment-derived inspection. With an experiment,
 #'   supply only `ts_utc` (by name), `params` and `feature_params`.
@@ -348,6 +354,10 @@ ledgr_simplify_indicator_values <- function(values) {
 # run, no strategy is called and P3 through P5 never run. The memory output
 # handler is discarded, so no event, fill or run row is kept.
 ledgr_pulse_inspection <- function(exp, ts_utc, params, feature_params) {
+  ledgr_quantity_step_refuse_execution(
+    ledgr_quantity_step_policy(exp$quantity_step, "The experiment's `quantity_step`"),
+    "`ledgr_pulse_snapshot()`"
+  )
   release <- ledgr_snapshot_hold(exp$snapshot)
   on.exit(release(), add = TRUE)
   ledgr_snapshot_ensure_handle(exp$snapshot)

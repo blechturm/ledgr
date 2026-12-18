@@ -249,6 +249,9 @@
 \alias{ledgr_invalid_price_basis}
 \alias{ledgr_invalid_promotion_context_summary}
 \alias{ledgr_invalid_pulse_context}
+\alias{ledgr_invalid_quantity_step}
+\alias{ledgr_invalid_quantity_step_policy}
+\alias{ledgr_quantity_step_not_executable}
 \alias{ledgr_unknown_context_field}
 \alias{ledgr_invalid_pulse_plan}
 \alias{ledgr_invalid_pulse_wide_names}
@@ -1133,6 +1136,12 @@ features input.
 \item \code{ledgr_invalid_promotion_context_summary} reports invalid promotion
 context summary input.
 \item \code{ledgr_invalid_pulse_context} reports invalid pulse context input.
+\item \code{ledgr_invalid_quantity_step} reports a \code{quantity_step} declaration that
+is not a numeric vector named by snapshot instruments with admitted steps.
+\item \code{ledgr_invalid_quantity_step_policy} reports a recorded quantity-step
+policy that is not the current stored form.
+\item \code{ledgr_quantity_step_not_executable} reports a fractional \code{quantity_step}
+on a build that records the declaration and does not size on it.
 \item \code{ledgr_unknown_context_field} reports an unknown or retired flat context
 field read.
 \item \code{ledgr_invalid_pulse_plan} reports invalid pulse plan input.

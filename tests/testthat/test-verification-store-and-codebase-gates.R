@@ -7,13 +7,14 @@ test_that("store fingerprint membership is exact and serialization uses radix or
     "corporate_action_policy_schema", "cost_schema", "diagnostic_codec_rule", "experiment_store_schema",
     "fact_schema", "feature_history_rule", "fold_list_schema", "fold_schema", "history_axis_rule",
     "history_cutoff_rule", "history_policy_schema", "history_treatment_rule", "identity_rule",
-    "objective_criterion_schema", "pulse_seed_rule", "risk_schema", "saved_sweep_schema", "selection_rule_schema",
+    "objective_criterion_schema", "pulse_seed_rule", "quantity_step_rule", "risk_schema", "saved_sweep_schema",
+    "selection_rule_schema",
     "sizing_evidence_rule", "snapshot_content_hash_rule", "strategy_state_rule", "sweep_filter_schema",
     "sweep_retention_schema", "timing_schema", "universe_rule_schema", "valuation_policy_schema",
     "walk_forward_candidate_schema", "walk_forward_schema")
   keys <- paste0("ledgr_", keys, "_version")
-  expected_types <- stats::setNames(rep("integer", 31), keys)
-  expected_types[c(10, 11, 21, 30, 31)] <- "character"
+  expected_types <- stats::setNames(rep("integer", 32), keys)
+  expected_types[c(10, 11, 22, 31, 32)] <- "character"
   bindings <- ledgr:::ledgr_store_format_bindings()
   expect_identical(vapply(bindings, typeof, character(1)), expected_types)
   expect_true(all(lengths(bindings) == 1L))
@@ -21,6 +22,7 @@ test_that("store fingerprint membership is exact and serialization uses radix or
   expect_identical(bindings$ledgr_snapshot_content_hash_rule_version, 5L)
   expect_identical(bindings$ledgr_saved_sweep_schema_version, 7L)
   expect_identical(bindings$ledgr_sizing_evidence_rule_version, 1L)
+  expect_identical(bindings$ledgr_quantity_step_rule_version, 1L)
   expect_identical(bindings$ledgr_diagnostic_codec_rule_version, 2L)
   original <- Sys.getlocale("LC_COLLATE")
   on.exit(suppressWarnings(Sys.setlocale("LC_COLLATE", original)), add = TRUE)

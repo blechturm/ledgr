@@ -91,6 +91,19 @@ validate_ledgr_config <- function(config) {
   ledgr_policy_schema_require_current(config)
   ledgr_validate_corporate_action_policy_identity(config$corporate_actions)
 
+  # A config either has no `sizing` field (whole units) or exactly one current
+  # quantity-step policy in it; the strict reader refuses anything else
+  # (quantity-step.R).
+  if ("sizing" %in% names(config)) {
+    if (!is.list(config$sizing) || !identical(names(config$sizing), "quantity_step")) {
+      rlang::abort(
+        "Config field sizing must hold exactly the member quantity_step.",
+        class = c("ledgr_invalid_quantity_step_policy", "ledgr_invalid_config")
+      )
+    }
+    ledgr_quantity_step_policy(config$sizing$quantity_step, "Config field sizing.quantity_step")
+  }
+
   if (!is.null(config$availability)) {
     availability <- config$availability
     allowed_families <- c("membership", "sessions", "trading_status", "lifetime")

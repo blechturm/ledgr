@@ -70,7 +70,8 @@ ledgr_execution_spec <- function(run_id,
                                  schedule_sessions = NULL,
                                  schedule_params = list(),
                                  decision_due = NULL,
-                                 raw_sizing_notice_written = FALSE) {
+                                 raw_sizing_notice_written = FALSE,
+                                 quantity_digits = NULL) {
   compiled_accounting_model <- ledgr_normalize_compiled_accounting_model(compiled_accounting_model)
   if (is.null(strategy_state_default_scalars)) {
     strategy_state_default_scalars <- ledgr_strategy_state_default_scalars(
@@ -126,6 +127,10 @@ ledgr_execution_spec <- function(run_id,
   }
   if (isTRUE(raw_sizing_notice_written)) {
     spec$raw_sizing_notice_written <- TRUE
+  }
+  # The run's quantity-step digits (quantity-step.R); absent for whole units.
+  if (!is.null(quantity_digits)) {
+    spec$quantity_digits <- quantity_digits
   }
   class(spec) <- c("ledgr_execution_spec", "list")
   ledgr_validate_execution_spec(spec)
@@ -293,6 +298,15 @@ ledgr_validate_execution_spec <- function(spec) {
     is.null(spec$raw_sizing_notice_written) ||
       identical(spec$raw_sizing_notice_written, TRUE),
     "`execution$raw_sizing_notice_written` must be TRUE when present."
+  )
+  ledgr_execution_spec_check(
+    is.null(spec$quantity_digits) ||
+      (is.integer(spec$quantity_digits) &&
+        identical(names(spec$quantity_digits), spec$instrument_ids) &&
+        !anyNA(spec$quantity_digits) &&
+        all(spec$quantity_digits >= 0L & spec$quantity_digits <= 7L) &&
+        any(spec$quantity_digits > 0L)),
+    "`execution$quantity_digits` must be NULL or run-axis digit counts from 0 to 7 with a fractional entry."
   )
   ledgr_execution_spec_check(
     is.environment(spec$telemetry) || is.list(spec$telemetry),

@@ -735,8 +735,20 @@ ledgr_sweep_validate_reconstructed_identity <- function(parent, candidates, out)
   parent_cost_plan <- as.character(parent$cost_plan_json[[1]])
   parent_risk_hash <- attr(out, "risk_chain_hash", exact = TRUE)
   parent_risk_plan <- attr(out, "risk_plan_json", exact = TRUE)
+  # The saved quantity-step policy is read strictly from both JSON columns,
+  # and every candidate must record its sweep's (quantity-step.R).
+  parent_quantity_step <- ledgr_quantity_step_policy(
+    attr(out, "execution_assumptions", exact = TRUE)$quantity_step,
+    "Saved sweep quantity-step policy"
+  )
   for (i in seq_len(nrow(candidates))) {
     provenance <- out$provenance[[i]]
+    if (!identical(
+      ledgr_quantity_step_policy(provenance$quantity_step, "Saved sweep candidate quantity-step policy"),
+      parent_quantity_step
+    )) {
+      rlang::abort("Saved sweep candidate quantity-step policy does not match parent sweep.", class = c("ledgr_sweep_schema_incompatible", "ledgr_invalid_store"))
+    }
     if (!identical(as.character(candidates$feature_set_hash[[i]]), as.character(provenance$feature_set_hash))) {
       rlang::abort("Saved sweep candidate feature_set_hash does not match provenance.", class = c("ledgr_sweep_schema_incompatible", "ledgr_invalid_store"))
     }

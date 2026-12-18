@@ -76,6 +76,12 @@ supports \code{\link[=ledgr_history_frame]{ledgr_history_frame()}}.
 Called with a \code{ledgr_snapshot}, the snapshot-and-universe form builds a
 dense context from the given universe, features and positions. That form
 has no causal history: \code{\link[=ledgr_history_frame]{ledgr_history_frame()}} refuses it.
+
+Quantity steps follow the same split. There is no \code{quantity_step} argument
+here: with an experiment, the sizing verbs called on the returned context
+size on the steps that experiment declares
+(\code{ledgr_experiment(quantity_step = )}), as they do in its run; the snapshot
+form always sizes in whole units.
 }
 \examples{
 bars <- data.frame(

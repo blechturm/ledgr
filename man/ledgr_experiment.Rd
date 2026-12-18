@@ -21,6 +21,7 @@ ledgr_experiment(
   risk_free_rate = NULL,
   corporate_action_policy = ledgr_corporate_actions_research(),
   history_policy = ledgr_history_policy(),
+  quantity_step = NULL,
   ...
 )
 }
@@ -80,6 +81,20 @@ to \code{\link[=ledgr_corporate_actions_research]{ledgr_corporate_actions_resear
 \item{history_policy}{Causal history policy from \code{\link[=ledgr_history_policy]{ledgr_history_policy()}}.
 The default enables five expected sessions of price-input carry, no output
 carry, and the default segment guard. It is part of execution identity.}
+
+\item{quantity_step}{Optional quantity steps: a numeric vector named by
+instrument ID, each value exactly one of \code{1}, \code{0.1}, \code{0.01}, \code{0.001},
+\code{1e-4}, \code{1e-5}, \code{1e-6} or \code{1e-7}. \code{\link[=ledgr_target_rebalance]{ledgr_target_rebalance()}} and
+\code{\link[=ledgr_target_adjust]{ledgr_target_adjust()}} size a named instrument on that grid; an
+instrument that is not named, and every instrument when this is \code{NULL},
+is sized in whole units. A step is a simulation assumption of the
+experiment, not a fact of the data: it is part of execution identity,
+and omitting the argument, \code{NULL} and a step of \code{1} for every instrument
+are the same experiment, as is a step named for an instrument outside
+\code{universe}. There is no unnamed form and no \code{ledgr_param()}
+value. Targets a strategy returns itself are executed as given and are
+not put on the grid. Any other value, an unknown or repeated name
+refuses with \code{ledgr_invalid_quantity_step}.}
 
 \item{...}{Takes no further arguments. The retired controls
 \code{execution_mode}, \code{event_mode}, \code{db_live}, \code{checkpoint_every} and

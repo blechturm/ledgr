@@ -89,6 +89,46 @@ test_that("ledgr_experiment refuses a malformed strategy, universe, feature set 
                class = "ledgr_invalid_experiment")
 })
 
+test_that("quantity_step accepts named admitted steps and refuses every other declaration by entry", {
+  snapshot <- two_instrument_snapshot()
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  make <- function(...) {
+    ledgr::ledgr_experiment(snapshot, flat_strategy, opening = ledgr::ledgr_opening(cash = 1000),
+                            cost_model = ledgr::ledgr_cost_zero(), ...)
+  }
+  # The stored policy: fractional instruments in ID order with their digit
+  # counts; entries of 1 are dropped.
+  expect_identical(make(quantity_step = c(BBB = 1e-7, AAA = 0.1))$quantity_step,
+                   list(rule_version = 1L, instrument_ids = c("AAA", "BBB"), digits = c(1L, 7L)))
+  expect_identical(make(quantity_step = c(AAA = 1, BBB = 0.01))$quantity_step,
+                   list(rule_version = 1L, instrument_ids = "BBB", digits = 2L))
+  # Whole units carry no field, however spelled; so does a step outside the universe.
+  expect_false("quantity_step" %in% names(make()))
+  expect_false("quantity_step" %in% names(make(quantity_step = NULL)))
+  expect_false("quantity_step" %in% names(make(quantity_step = c(AAA = 1, BBB = 1))))
+  expect_false("quantity_step" %in% names(make(universe = "AAA", quantity_step = c(BBB = 0.1))))
+
+  refused <- function(value, detail) {
+    cnd <- tryCatch(make(quantity_step = value), error = identity)
+    expect_s3_class(cnd, "ledgr_invalid_quantity_step")
+    expect_s3_class(cnd, "ledgr_invalid_experiment")
+    expect_match(conditionMessage(cnd), detail, fixed = TRUE)
+  }
+  refused(0.1, "named by instrument ID")
+  refused(ledgr::ledgr_param("step"), "ledgr_param()")
+  refused(c(AAA = "0.1"), "numeric vector")
+  refused(stats::setNames(c(0.1, 0.01), c("AAA", "")), "entry 2")
+  refused(c(AAA = 0.1, AAA = 0.01), "`AAA` more than once")
+  refused(c(AAA = 0.1, CCC = 0.01), "not in the snapshot: CCC")
+  # Exactly the eight doubles: near misses and other powers of ten refuse.
+  refused(c(BBB = 0.5), "`BBB`")
+  refused(c(AAA = 10), "`AAA`")
+  refused(c(AAA = 1e-8), "`AAA`")
+  refused(c(AAA = 0.3 - 0.2), "`AAA`")
+  refused(c(AAA = NA_real_), "`AAA`")
+  expect_identical(nrow(ledgr::ledgr_run_list(snapshot)), 0L)
+})
+
 test_that("a retired run control refuses by name, also as NULL, and any other unused argument refuses", {
   snapshot <- two_instrument_snapshot()
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)

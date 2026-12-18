@@ -116,5 +116,6 @@ for (lane in c("df", "facts")) {
   ledgr_snapshot_close(snapshot)
 }
 out <- do.call(rbind, rows$x)
+dir.create(dirname(a[[2L]]), recursive = TRUE, showWarnings = FALSE)
 utils::write.csv(out, a[[2L]], row.names = FALSE, fileEncoding = "UTF-8")
 cat("CONTROL spelling", spelling, "rows", nrow(out), "cases", length(unique(out$case)), "\n")

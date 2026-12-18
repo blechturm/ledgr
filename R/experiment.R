@@ -203,6 +203,19 @@ print.ledgr_opening <- function(x, ...) {
 #'   annual risk-free rate shorthand. `NULL` uses the default metric context.
 #' @param risk_free_rate Optional shorthand for the annual risk-free rate.
 #'   Supply either `metric_context` or `risk_free_rate`, not both.
+#' @param quantity_step Optional quantity steps: a numeric vector named by
+#'   instrument ID, each value exactly one of `1`, `0.1`, `0.01`, `0.001`,
+#'   `1e-4`, `1e-5`, `1e-6` or `1e-7`. [ledgr_target_rebalance()] and
+#'   [ledgr_target_adjust()] size a named instrument on that grid; an
+#'   instrument that is not named, and every instrument when this is `NULL`,
+#'   is sized in whole units. A step is a simulation assumption of the
+#'   experiment, not a fact of the data: it is part of execution identity,
+#'   and omitting the argument, `NULL` and a step of `1` for every instrument
+#'   are the same experiment, as is a step named for an instrument outside
+#'   `universe`. There is no unnamed form and no `ledgr_param()`
+#'   value. Targets a strategy returns itself are executed as given and are
+#'   not put on the grid. Any other value, an unknown or repeated name
+#'   refuses with `ledgr_invalid_quantity_step`.
 #' @param ... Takes no further arguments. The retired controls
 #'   `execution_mode`, `event_mode`, `db_live`, `checkpoint_every` and
 #'   `telemetry_stride` are refused with class `ledgr_retired_control`: ledgr
@@ -260,6 +273,7 @@ ledgr_experiment <- function(snapshot,
                              risk_free_rate = NULL,
                              corporate_action_policy = ledgr_corporate_actions_research(),
                              history_policy = ledgr_history_policy(),
+                             quantity_step = NULL,
                              ...) {
   ledgr_refuse_dots(...names(), ...length(), "ledgr_experiment()")
   if (missing(opening) || is.null(opening)) {
@@ -344,6 +358,8 @@ ledgr_experiment <- function(snapshot,
     rlang::abort("`opening` must be a ledgr_opening object.", class = "ledgr_invalid_experiment")
   }
   ledgr_experiment_validate_opening(opening, execution_universe)
+  # NULL for whole units; otherwise the normalized policy (quantity-step.R).
+  step_policy <- ledgr_quantity_step_normalize(quantity_step, universe_all, execution_universe)
 
   timing_model <- ledgr_experiment_normalize_timing_model(timing_model)
   cost_model <- ledgr_experiment_normalize_cost_model(cost_model)
@@ -390,6 +406,9 @@ ledgr_experiment <- function(snapshot,
     out$universe_rule <- universe_rule
     out$valuation_policy <- availability$valuation_policy
   }
+  # A whole-unit experiment carries no step field, so it is the experiment it
+  # was before quantity steps existed.
+  if (!is.null(step_policy)) out$quantity_step <- step_policy
   structure(out, class = "ledgr_experiment")
 }
 
@@ -691,6 +710,7 @@ print.ledgr_experiment <- function(x, ...) {
     "\n",
     sep = ""
   )
+  cat(ledgr_quantity_step_describe(x$quantity_step), sep = "\n")
   cat("Clock:       ", if (isTRUE(x$availability$active)) "declared_sessions" else "bar_native", "\n", sep = "")
   cat(
     "Price basis: ",

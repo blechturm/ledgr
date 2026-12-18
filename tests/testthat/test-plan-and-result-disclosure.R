@@ -24,6 +24,18 @@ test_that("plans disclose effective defaults and assumptions without invoking a 
   expect_output(print(exp), "History:", fixed = TRUE)
   expect_output(print(exp), "cash=1234, positions=1", fixed = TRUE)
   expect_output(print(exp), "Costs:       supplied; ledgr cost model: zero cost", fixed = TRUE)
+  # Quantity steps: whole units are stated as the default; a fractional
+  # declaration lists its instruments and decimal steps in ID order.
+  expect_identical(plan$quantity_step, "Quantity steps: whole units (default).")
+  expect_output(print(plan), "Quantity steps: whole units (default).", fixed = TRUE)
+  expect_output(print(exp), "Quantity steps: whole units (default).", fixed = TRUE)
+  stepped <- ledgr::ledgr_experiment(snapshot, function(ctx, params) stop("plan invoked strategy"),
+    opening = ledgr::ledgr_opening(cash = 1234), cost_model = ledgr::ledgr_cost_zero(),
+    quantity_step = c(AAA = 1e-5))
+  expect_identical(ledgr::ledgr_experiment_plan(stepped)$quantity_step,
+    c("Quantity steps: AAA 0.00001.", "Unlisted instruments: whole units."))
+  expect_output(print(stepped), "Quantity steps: AAA 0.00001.", fixed = TRUE)
+  expect_output(print(ledgr::ledgr_experiment_plan(stepped)), "Unlisted instruments: whole units.", fixed = TRUE)
   expect_equal(nrow(ledgr::ledgr_run_list(snapshot)), 0L)
 })
 

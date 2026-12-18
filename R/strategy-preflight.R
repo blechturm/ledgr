@@ -396,7 +396,7 @@ ledgr_pulse_context_private_fields <- function() {
   c(
     ".feature_vector", ".history", ".notes",
     ".schedule_query",
-    ".positions", ".pulse_lookup", ".safety_state"
+    ".positions", ".pulse_lookup", ".quantity_digits", ".safety_state"
   )
 }
 

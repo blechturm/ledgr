@@ -147,6 +147,7 @@ ledgr_config <- function(snapshot,
                           strategy_state = ledgr_strategy_state_normalize(),
                           price_basis = ledgr_snapshot_execution_price_basis(snapshot),
                           snapshot_hash = ledgr_snapshot_stored_hash(snapshot),
+                          quantity_step = NULL,
                          ...) {
   ledgr_refuse_dots(...names(), ...length(), "ledgr_config()")
   if (is.list(control)) ledgr_refuse_retired_controls(names(control), "in `control`")
@@ -325,6 +326,13 @@ ledgr_config <- function(snapshot,
 
   if (!is.null(strat$strategy_schedule)) {
     config$strategy_schedule <- strat$strategy_schedule
+  }
+
+  # The quantity-step policy, present only when some instrument is sized on a
+  # fractional grid: a whole-unit config and its hash carry no step field
+  # (quantity-step.R; contract-execution-identity).
+  if (!is.null(quantity_step)) {
+    config$sizing <- list(quantity_step = ledgr_quantity_step_policy(quantity_step, "`quantity_step`"))
   }
 
   if (!is.null(run_id)) config$run_id <- run_id

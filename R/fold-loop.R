@@ -74,6 +74,7 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
   def_ids <- if (length(feature_defs) > 0L) vapply(feature_defs, function(def) def$id, character(1)) else character()
   active_alias_map <- ledgr_normalize_alias_map(execution$active_alias_map)
   cost_resolver <- execution$cost_resolver
+  quantity_digits <- execution$quantity_digits   # NULL for whole units (quantity-step.R)
   # ledgr_validate_execution_spec() has already accepted the risk plan.
   risk_plan <- execution$risk_plan
   has_risk <- length(risk_plan$steps) > 0L
@@ -274,7 +275,8 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
       ledgr_strategy_state_view(strategy_state), seed = seed,
       pulse_seed = if (is.null(pulse_seeds)) NULL else pulse_seeds[[i]],
       members = if (is.null(marks)) members0 else marks$p2$members, schedule_query = schedule_fn(i),
-      history = history_reader$view(i), notes = pulse_notes, feature_vector = fv)
+      history = history_reader$view(i), notes = pulse_notes, feature_vector = fv,
+      quantity_digits = quantity_digits)
   }
   # Declared-state patch (strategy-state.R,
   # ledgr_strategy_state_apply_values()): the field records

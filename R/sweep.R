@@ -167,6 +167,8 @@ ledgr_sweep_impl <- function(exp,
     rlang::abort("`exp` must be a ledgr_experiment object.", class = "ledgr_invalid_args")
   }
   ledgr_refuse_retired_controls(names(exp$control), "in the experiment control")
+  quantity_step <- ledgr_quantity_step_policy(exp$quantity_step, "The experiment's `quantity_step`")
+  ledgr_quantity_step_refuse_execution(quantity_step, "`ledgr_sweep()`")
   param_grid <- ledgr_executable_grid_normalize(param_grid)
   release <- ledgr_snapshot_hold(exp$snapshot)
   on.exit(release(), add = TRUE)
@@ -440,6 +442,10 @@ ledgr_sweep_impl <- function(exp,
     execution_assumptions$strategy_schedule <- strategy_schedule
     execution_assumptions$schedule_hash <- ledgr_strategy_schedule_hash(strategy_schedule)
   }
+  # The quantity-step policy; absent for whole units (quantity-step.R).
+  if (!is.null(quantity_step)) {
+    execution_assumptions$quantity_step <- quantity_step
+  }
   attr(out, "execution_assumptions") <- execution_assumptions
   attr(out, "ledgr_complete_names") <- names(out)
   class(out) <- c("ledgr_sweep_results", class(out))
@@ -682,6 +688,12 @@ ledgr_candidate_reproduction_key_impl <- function(candidate) {
   if (length(schedule_identity) > 0L) {
     out$strategy_schedule <- schedule_identity
   }
+  # The candidate's quantity-step policy, bound by name; absent for whole
+  # units, so a whole-unit key is unchanged (quantity-step.R).
+  quantity_step <- ledgr_candidate_quantity_step(candidate)
+  if (!is.null(quantity_step)) {
+    out$sizing <- list(quantity_step = quantity_step)
+  }
   structure(out, class = c("ledgr_candidate_reproduction_key", "list"))
 }
 
@@ -801,6 +813,9 @@ ledgr_promote_impl <- function(exp,
   }
   exp <- ledgr_promote_experiment_with_candidate_cost(exp, candidate)
   exp <- ledgr_promote_experiment_with_candidate_risk(exp, candidate)
+  # The candidate's recorded quantity steps replace the experiment's, as its
+  # cost model does: a whole-unit candidate promotes in whole units.
+  exp$quantity_step <- ledgr_candidate_quantity_step(candidate)
   promoting_identities <- ledgr_promotion_identities(exp)
 
   seed <- candidate$execution_seed
@@ -872,6 +887,7 @@ print.ledgr_sweep_candidate <- function(x, ...) {
   cat("Snapshot hash:    ", snapshot_hash, "\n", sep = "")
   cat("Feature-set hash: ", feature_hash, "\n", sep = "")
   cat("Evaluation scope: ", evaluation_scope, "\n", sep = "")
+  cat(ledgr_quantity_step_describe(ledgr_candidate_quantity_step(x)), sep = "\n")
   invisible(x)
 }
 
@@ -922,6 +938,10 @@ print.ledgr_sweep_results <- function(x, ...) {
     visible <- c(visible, "stop_reason", "valuation_state", "assumed_terminal_outcomes")
   }
   hidden <- setdiff(names(display), visible)
+  step_lines <- ledgr_quantity_step_describe(ledgr_quantity_step_policy(
+    attr(x, "execution_assumptions", exact = TRUE)$quantity_step,
+    "The sweep's recorded quantity-step policy"
+  ))
   ledgr_print_curated_tibble(
     sprintf("# ledgr sweep -- %s", attr(x, "sweep_id") %||% "<unknown>"),
     display,
@@ -933,11 +953,12 @@ print.ledgr_sweep_results <- function(x, ...) {
       sprintf("Snapshot hash: %s.", attr(x, "snapshot_hash") %||% "<unknown>"),
       sprintf("Cost model hash: %s.", attr(x, "cost_model_hash") %||% "<unknown>"),
       sprintf("Metric context hash: %s.", attr(x, "metric_context_hash") %||% "<unknown>"),
+      step_lines,
       saved_line,
       "Rows are printed in their current table order; rank or arrange explicitly before selecting candidates.",
       sprintf("Hidden columns (%d): %s", length(hidden), paste(hidden, collapse = ", "))
     ),
-    footer_requires_complete = c(rep(FALSE, 7L + length(count_lines)), TRUE),
+    footer_requires_complete = c(rep(FALSE, 7L + length(count_lines) + length(step_lines)), TRUE),
     ...
   )
 }
@@ -1008,6 +1029,31 @@ ledgr_promote_experiment_with_candidate_risk <- function(exp, candidate) {
   exp$risk_chain_hash <- risk_identity$risk_chain_hash
   exp$risk_plan_json <- risk_identity$risk_plan_json
   exp
+}
+
+# The quantity-step policy a candidate was evaluated under: its own
+# provenance record, read strictly. A candidate without one was evaluated in
+# whole units. Its sweep's metadata, where present, must say the same.
+ledgr_candidate_quantity_step <- function(candidate) {
+  provenance <- candidate$provenance
+  policy <- ledgr_quantity_step_policy(
+    if (is.list(provenance)) provenance$quantity_step else NULL,
+    "The candidate's recorded quantity-step policy"
+  )
+  meta <- candidate$sweep_meta
+  if (is.list(meta) && is.list(meta$execution_assumptions)) {
+    parent <- ledgr_quantity_step_policy(
+      meta$execution_assumptions$quantity_step,
+      "The sweep's recorded quantity-step policy"
+    )
+    if (!identical(parent, policy)) {
+      rlang::abort(
+        "The candidate's quantity-step policy does not match its sweep's.",
+        class = c("ledgr_invalid_quantity_step_policy", "ledgr_invalid_config")
+      )
+    }
+  }
+  policy
 }
 
 ledgr_promote_experiment_with_candidate_cost <- function(exp, candidate) {
@@ -1410,7 +1456,9 @@ ledgr_sweep_exp_payload <- function(exp) {
     corporate_action_policy = exp$corporate_action_policy %||%
       ledgr_corporate_actions_research(),
     history_policy = exp$history_policy,
-    strategy_state = exp$strategy_state
+    strategy_state = exp$strategy_state,
+    # NULL for whole units; a worker reads the policy from this payload.
+    quantity_step = exp$quantity_step
   )
 }
 
@@ -1446,7 +1494,8 @@ ledgr_sweep_eval_candidate_task <- function(task, stop_on_error = FALSE) {
         schedule_identity = ledgr_strategy_schedule_identity_or_authored(
           strategy_schedule,
           task$params
-        )
+        ),
+        quantity_step = task$exp$quantity_step
       ),
       warnings = list()
     )
@@ -1529,7 +1578,8 @@ ledgr_sweep_eval_candidate_task <- function(task, stop_on_error = FALSE) {
             risk_plan_json = task$exp$risk_plan_json,
             master_seed = task$master_seed,
             schedule_identity = schedule_identity %||%
-              ledgr_strategy_schedule_authored_identity(strategy_schedule)
+              ledgr_strategy_schedule_authored_identity(strategy_schedule),
+            quantity_step = task$exp$quantity_step
           ),
           warnings = warnings
         ),
@@ -1743,6 +1793,7 @@ ledgr_sweep_candidate_execution <- function(exp,
     active_alias_map = candidate$alias_map,
     risk_plan = risk_plan,
     cost_resolver = cost_resolver,
+    quantity_digits = ledgr_quantity_step_axis(exp$quantity_step, exp$universe),
     event_seq_start = as.integer(nrow(opening_rows)) + 1L,
     telemetry = telemetry,
     seed = if (is.na(execution_seed)) NULL else execution_seed,
@@ -1887,7 +1938,8 @@ ledgr_sweep_run_candidate <- function(exp,
       risk_chain_hash = exp$risk_chain_hash,
       risk_plan_json = exp$risk_plan_json,
       master_seed = master_seed,
-      schedule_identity = schedule_identity
+      schedule_identity = schedule_identity,
+      quantity_step = exp$quantity_step
     ),
     t_engine = telemetry$t_engine,
     t_results = telemetry$t_results,
@@ -2092,7 +2144,8 @@ ledgr_sweep_provenance <- function(snapshot_hash,
                                    risk_chain_hash = NULL,
                                    risk_plan_json = NULL,
                                    master_seed,
-                                   schedule_identity = NULL) {
+                                   schedule_identity = NULL,
+                                   quantity_step = NULL) {
   out <- list(
     provenance_version = ledgr_sweep_provenance_version,
     snapshot_hash = snapshot_hash,
@@ -2110,6 +2163,8 @@ ledgr_sweep_provenance <- function(snapshot_hash,
   if (!is.null(risk_chain_hash)) out$risk_chain_hash <- risk_chain_hash
   if (!is.null(risk_plan_json)) out$risk_plan_json <- risk_plan_json
   if (!is.null(schedule_identity)) out <- c(out, schedule_identity)
+  # Absent for whole units, as an optional schedule identity is.
+  if (!is.null(quantity_step)) out$quantity_step <- quantity_step
   out
 }
 
