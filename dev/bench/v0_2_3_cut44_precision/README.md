@@ -525,5 +525,10 @@ sizing code changes. That record is to be taken at the start of
 workstream 74, with LDG-3348, which edits no product file; it is not done
 here.
 
-**Verification after the corrections.** Recorded in LDG-3347's evidence in
-`tickets.yml`.
+**Verification after the corrections**, on the tree of `4ca1710e` against
+the same installed candidate (no file under `R/` or `src/` changed, so the
+library, the package check and the debug comparison above stand): the
+whole suite with debug on and with debug off, 77 files and 8,322
+expectations each, none failed; block by block against the run before the
+corrections only the two corrected identity blocks differ (9 to 11 and 7
+to 9 expectations); the blocking lint on 229 files without a finding.

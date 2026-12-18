@@ -18445,6 +18445,14 @@ tickets:
         tests as reviewed all 148 expectations pass and the fault is not
         detected; against the corrected tests 2 of 150 fail. On the
         unfaulted candidate the two files pass (150 and 191 expectations).
+      - >-
+        2026-12-18, verification after the corrections of round 1, on the
+        tree of 4ca1710e against the same installed candidate (no file under
+        R/ or src/ changed, so the library, the package check and the debug
+        comparison of the first entry stand): the whole suite with debug on
+        and with debug off, 77 files and 8,322 expectations each, none
+        failed, four more than before in the two corrected identity blocks;
+        the blocking lint on 229 files without a finding.
   - id: "LDG-3348"
     title: "Bring the arithmetic oracle and a frozen case table into the repository before the sizing code"
     workstream: 74
