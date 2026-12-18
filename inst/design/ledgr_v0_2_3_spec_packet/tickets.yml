@@ -9732,16 +9732,24 @@ workstreams:
       instead of sizing_rounded_to_zero_addition. F3: several LDG-3350
       acceptance items lacked fractional witnesses. F4 (low): the scaled
       weighted budget was computed twice. Corrected at eba9e92c (README,
-      round 1). Round 2 (2026-12-18), Codex in a clean context on 95b8803e:
-      CHANGES_REQUIRED (ws74_close_review_round2.md). F1, F2 and F4 closed;
-      the timing record recomputed from the raw files and valid; no product
-      defect. R2-1: part of F3's diagnostic and inspection evidence still
-      missing. R2-2 (low): LDG-3352's evidence still called the timing owed.
-      Both corrected by Claude in the second correction round (README, round
-      2). A further correction round goes to the maintainer. Separately, the
-      private replay of LDG-3351 did not pass (a lot-accounting defect at a
-      terminal disposition of a fractional position) and returns to the
-      maintainer; the workstream cannot close before that disposition.
+      round 1). Round 2 (2026-12-18), Codex on 95b8803e: CHANGES_REQUIRED
+      (ws74_close_review_round2.md); F1, F2 and F4 closed; timing valid; no
+      product defect; R2-1 (evidence) and R2-2 (record) corrected by Claude
+      in the second correction round. The private replay then failed on a
+      lot-accounting defect; the maintainer ordered the fix ("fix it"),
+      ticket LDG-3353 (5a091cae). Round 3 (2026-12-18), Codex on a05bff2d:
+      CHANGES_REQUIRED (ws74_close_review_round3.md). R2-1 and R2-2 closed;
+      net-from-lots mechanics and the fixture attribution sound. R3-1 (high,
+      product defect, regression of LDG-3353): the step-scaled dust snap
+      scales with the quantity and erases real remainders at large or dyadic
+      quantities, admits partial and oversized dispositions there, and
+      changes a whole-unit result (selling 2^51 of 2^51 + 1 units leaves
+      nothing). R3-2 (medium, product defect): a lot below the position's
+      last bit is not reached by a whole close, so the disposition still
+      refuses. R3-3 (low): the fixture amendment's provenance lacks exact
+      commits, digests and commands. R3-4 (low): one fractional timing row
+      transcribed with rounding slips. Under the third-round rule, further
+      correction work is the maintainer's; none applied.
     depends_on_workstream: 73
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "after LDG-3352's final verification, before the cut closes", reason: "Check the arithmetic against synthesis Section 3 with an oracle that shares no code with the implementation: both rules, every digit count 1 to 7, the bound K = 2^52 - 2 and the quotient refusal, zero budget and underflow, adjacent doubles, the held add whose nominal step overspends, and the cases that need more than one neighbour; rerun the oracle, alter the implementation in scratch (quotient only, one neighbour only, no upper bound, nominal increment) and confirm the frozen table fails. Check the diagnostic mapping apart from the arithmetic, field by field and in the summary, against decision (10), including a collapsed held add, an add from zero that collapses, zero budget and underflow. Check on the same exact-price snapshot content that an omitted declaration, NULL and an all-ones declaration give identical configuration identity, targets, diagnostics, fills, cash and equity, bit for bit, and that the whole-unit code path has no new check. Check a call that mixes step-one and fractional instruments: each step-one instrument's target and sizing evidence equal today's arithmetic for the same context, requested values and scale, bit for bit, and a fractional refusal in that call returns no partial target or sizing note. Check both verbs, both clocks, kept and reserved holdings, index leavers, unavailable prices, scaled budgets, a weighted zero that requests a sale against a collapsed add that keeps the holding, actionable buys, partial exits, FIFO lots, terminal outcomes and reread after reopen. Check that a fractional declaration changes only the two native sizing verbs: a full raw named target off the declared grid stays literal through execution. Check on the existing bar-native fixed-basket sweep path that a fractional-helper case has equal canonical-R and selected spot-FIFO outcomes and retained evidence, and that declared-session compiled admission still refuses at preparation; no compiled code or admission capability was added. Check the declaration's validation and its classed refusals, the stored form of decision (4) and its strict reader, and the quantity-step rule binding in the store fingerprint with the cross-workstream refusal. Check identity with one effective step changed and every other input fixed: run config_hash, sweep candidate reproduction key, walk-forward train and test candidate_key and session_id each change, before and after saved reopen and promotion, while omitted, NULL and explicit ones stay equal. Check every carrier of decision (8): the policy and its resulting targets survive sweep save and open, promotion (also into an experiment with a different declaration, where the candidate's recorded policy is used), walk-forward candidate extraction and promotion, workers, reopen and same-format recovery, and plan and reopened evidence carry the decided wording. Check that the only route from declaration to sizing is the one private hand-off, with no public context field, snapshot column, helper argument or inspection argument, and that experiment-form inspection gives the run's first-pulse target and sizing evidence while the snapshot form sizes in whole units. Check the range refusal is classed, raised before any target is returned, and clamps nothing. Recompute the timing record from the raw files against the bounds frozen beforehand and confirm the host rule and that every attempt is kept. Check that the private replay's committed record holds counts and a verdict only, and that no private row, value or path is in a committed file. Check the installed contract text, help and taught examples against the code. Walk the seven shapes on the sizing helper, and say whether the stated exception (the bounded search over the failing instruments of one pulse) is as small as recorded."}
@@ -19067,7 +19075,7 @@ tickets:
   - id: "LDG-3353"
     title: "Keep the lot book's position equal to its live lots so a whole close leaves the instrument flat"
     workstream: 74
-    status: "complete"
+    status: "open"
     priority: "P0"
     effort: "S"
     dependencies: ["LDG-3350"]
@@ -19132,3 +19140,13 @@ tickets:
         passes every whole-unit cell (0.996, 0.989, 1.007, 0.999 against
         1.03). Contract dust bullet in contract-execution-fills-and-lots
         extended.
+      - >-
+        Reopened after the close review's round 3
+        (ws74_close_review_round3.md): the step-scaled dust snap of 5a091cae
+        erases real remainders at large or dyadic quantities (selling 2^51 of
+        2^51 + 1 units leaves nothing; a partial or oversized disposition
+        there is accepted), which also changes a whole-unit result, contrary
+        to this ticket's claim (R3-1); and a lot below the position's last bit
+        is still not reached by a whole close (R3-2). The net-from-lots part
+        and the fixture attribution were found sound. Further correction is
+        the maintainer's under the third-round rule.
