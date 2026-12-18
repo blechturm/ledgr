@@ -4,7 +4,7 @@
 # Independent reference: the pin's recorded refusals in
 # fixtures/snapshot-validation (inputs as in
 # dev/test_cut/pin_refusals/snapshot-validation.R), the frozen scalar
-# ledgr_utc() results in fixtures/utc-oracle, and hand-rounded literals.
+# ledgr_utc() results in fixtures/utc-oracle, and literals written by hand.
 
 bars_header <- "instrument_id,ts_utc,open,high,low,close,volume"
 
@@ -78,8 +78,14 @@ test_that("no non-positive price becomes a mark, while zero volume with positive
     b[b$instrument_id == "AAA" & b$ts_utc == pulses[[3L]], field] <- value
     b
   }
-  # Zero, negative, and a low that rounds to zero at eight digits.
-  edits <- list(list(c("low", "close"), 0), list(c("open", "low"), -1), list("low", 4e-9))
+  # A positive low of 4e-9 is a price: both lanes admit it and store it as given.
+  for (facts in list(NULL, sessions)) {
+    tiny <- ledgr::ledgr_snapshot_from_df(bars("low", 4e-9), facts = facts, db_path = tempfile(fileext = ".duckdb"))
+    expect_identical(DBI::dbGetQuery(ledgr:::get_connection(tiny), "SELECT MIN(low) AS low FROM snapshot_bars")$low, 4e-9)
+    ledgr::ledgr_snapshot_close(tiny)
+  }
+  # Zero and negative prices.
+  edits <- list(list(c("low", "close"), 0), list(c("open", "low"), -1))
   for (edit in edits) {
     refused <- tryCatch(ledgr::ledgr_snapshot_from_df(bars(edit[[1L]], edit[[2L]]), facts = sessions,
                                                       db_path = tempfile(fileext = ".duckdb")), error = identity)
@@ -165,7 +171,7 @@ test_that("integer-backed and double-backed POSIXct inputs store the same bars, 
                "must be valid POSIXt values", class = "ledgr_invalid_args")
 })
 
-test_that("the adapters store prices rounded to eight decimals and directly appended rows as given", {
+test_that("the adapters store prices as given, round only volume, and agree with directly appended rows", {
   stored_prices <- function(con) {
     unlist(DBI::dbGetQuery(con, "SELECT open, high, low, close, volume FROM snapshot_bars"), use.names = FALSE)
   }
@@ -173,24 +179,44 @@ test_that("the adapters store prices rounded to eight decimals and directly appe
     bars_header, "AAA,2020-01-01T00:00:00Z,1.000000001,1.000000009,1.000000001,1.000000005,10.000000009")),
     db_path = tempfile(fileext = ".duckdb"))
   on.exit(ledgr::ledgr_snapshot_close(csv), add = TRUE)
-  # 1.000000005 is held as a double just below the half, so it rounds down.
-  expect_identical(stored_prices(ledgr:::get_connection(csv)), c(1, 1.00000001, 1, 1, 10.00000001))
+  # The four prices are the parsed doubles; volume is rounded to eight decimals.
+  expect_identical(stored_prices(ledgr:::get_connection(csv)),
+                   c(1.000000001, 1.000000009, 1.000000001, 1.000000005, 10.00000001))
 
-  # Inputs differing only past the eighth decimal store the same bars and root.
+  # Prices differing only past the eighth decimal are different bars with a different root.
   bars <- constant_bars(list(AAA = c(1.1, 1.2, 1.3)))
   nudged <- bars
-  nudged$close <- nudged$close + 1e-10
+  nudged[c("open", "high", "low", "close")] <- nudged[c("open", "high", "low", "close")] + 1e-10
   root <- function(b) {
     snapshot <- ledgr::ledgr_snapshot_from_df(b, db_path = tempfile(fileext = ".duckdb"))
     on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
     ledgr::ledgr_snapshot_info(snapshot)$snapshot_hash
   }
-  expect_identical(root(nudged), root(bars))
+  expect_false(identical(root(nudged), root(bars)))
 
-  direct <- direct_snapshot(instrument_rows("AAA"), data.frame(
-    instrument_id = "AAA", ts_utc = as.POSIXct("2020-01-01", tz = "UTC"), open = 1.000000001, high = 1.000000009,
-    low = 1.000000001, close = 1.000000005, volume = 10.000000009))
-  expect_identical(with_store(direct$path, stored_prices), c(1.000000001, 1.000000009, 1.000000001, 1.000000005, 10.000000009))
+  # The same doubles on both import lanes and appended directly: equal stored
+  # prices on all three; the lanes round volume, a direct append keeps it.
+  bar <- data.frame(instrument_id = "AAA", ts_utc = as.POSIXct("2020-01-01 16:00:00", tz = "UTC"),
+                    open = 1.000000001, high = 1.000000009, low = 1.000000001, close = 1.000000005, volume = 10.000000009)
+  given <- c(1.000000001, 1.000000009, 1.000000001, 1.000000005)
+  for (facts in list(NULL, ledgr::ledgr_facts(session_facts("2020-01-01")))) {
+    lane <- ledgr::ledgr_snapshot_from_df(bar, facts = facts, db_path = tempfile(fileext = ".duckdb"))
+    expect_identical(stored_prices(ledgr:::get_connection(lane)), c(given, 10.00000001))
+    ledgr::ledgr_snapshot_close(lane)
+  }
+  direct <- direct_snapshot(instrument_rows("AAA"), bar)
+  expect_identical(with_store(direct$path, stored_prices), c(given, 10.000000009))
+
+  # A high below the close by 3e-9 is a bounds violation on the values as
+  # given; no rounding makes it pass.
+  hidden <- bar
+  hidden[c("open", "high", "low", "close")] <- list(1, 1.000000001, 1, 1.000000004)
+  expect_error(ledgr::ledgr_snapshot_from_df(hidden, db_path = tempfile(fileext = ".duckdb")),
+               "OHLC violation", class = "ledgr_invalid_args")
+  refused <- tryCatch(ledgr::ledgr_snapshot_from_df(hidden, facts = ledgr::ledgr_facts(session_facts("2020-01-01")),
+                                                    db_path = tempfile(fileext = ".duckdb")), error = identity)
+  expect_s3_class(refused, "ledgr_availability_validation_failed")
+  expect_match(conditionMessage(refused), "ohlc_invalid", fixed = TRUE)
 })
 
 test_that("bars must be chronological per instrument and timestamps normalize to literal ISO-Z text", {

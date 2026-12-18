@@ -8,8 +8,8 @@ a speed claim.
 
 ## State
 
-Workstream 73 (exact prices). LDG-3345 is recorded below. LDG-3346 and
-LDG-3347 add their sections as they land.
+Workstream 73 (exact prices). LDG-3345 and LDG-3346 are recorded below.
+LDG-3347 adds its section as it lands.
 
 ## Tools
 
@@ -237,3 +237,51 @@ Attribution, as decision (13) prescribes:
 
 No private row, value or path is in a committed file: every case is
 synthetic and every path in the committed records is relative.
+
+## LDG-3346: exact import
+
+**Product.** `R/snapshot_adapters.R`: the four price rounds are gone, the
+volume round stays, and the bounds check now reads the values as given.
+`R/availability-ingest.R`: positivity is tested on the values as given and
+the accepted prices are stored as given; the volume round stays. Nothing
+else on either lane changed.
+
+**The candidate is the exact-import arm.** The candidate, installed from
+the tree, run through `run_cases.R` and compared with the scratch `import`
+arm of LDG-3345 (`check_cases.R ... equal`): 26,126 cells, none differing,
+on Windows and on Ubuntu. Its differences from the base are therefore that
+arm's, listed above, and no other. Short-decimal prices keep their bits
+and root: the `zero_volume` case (2.5) has the same root on both lanes in
+every arm.
+
+**Tests.** `tests/testthat/test-snapshot-bar-validation.R`, the two blocks
+of the inventory, rewritten to the exact rule in place:
+
+- a positive 4e-9 low is admitted and stored as given on both lanes; zero
+  and negative prices are refused or quarantined as before;
+- prices are stored as given and only volume is rounded; prices differing
+  past the eighth decimal give different roots; both lanes and a direct
+  append store equal prices for equal doubles; a high below its close by
+  3e-9 is refused on both lanes.
+
+On the base build the rewritten file has 5 failures and 1 error; on the
+candidate none (354 expectations on both platforms).
+
+**Fixtures.** Eight files take the exact-import arm's cells, copied from
+[records/fixtures/import/](records/fixtures/import/), after each folder's
+`PROVENANCE.md` was given its section (authority, transformation, inputs,
+command, digests, changed-cell counts): the costed run's fills, ledger
+events and equity curve; the tight-cash equity curve and diagnostics; the
+sizing-notice diagnostics and equity; the risk decisions. The other four
+inventoried files do not change under this arm. `fixture_arm.R` on the
+candidate, labelled as a baseline, reproduces the installed fixtures byte
+for byte.
+
+**Suite.** The whole suite with debug on against the candidate on
+Windows: 77 files, 8,314 expectations, no failure. No test or fixture
+outside the inventory changed.
+
+**Contract.** `contract-snapshot-bar-validation`: positivity and bounds are
+tested on the values as given, which are the values stored; prices are
+stored as given with or without facts; volume is rounded to eight
+decimals; both lanes agree with a direct append.

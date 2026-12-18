@@ -120,10 +120,8 @@ ledgr_snapshot_from_df <- function(bars_df,
     rep(NA_real_, length(open))
   }
 
-  open <- round(open, digits = 8L)
-  high <- round(high, digits = 8L)
-  low <- round(low, digits = 8L)
-  close <- round(close, digits = 8L)
+  # Open, high, low and close are stored as given and their bounds are checked
+  # on those values (contract-snapshot-bar-validation); only volume is rounded.
   volume <- round(volume, digits = 8L)
 
   max_ohlc <- pmax(open, close, low, na.rm = TRUE)

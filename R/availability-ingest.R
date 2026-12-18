@@ -136,9 +136,10 @@ ledgr_availability_prepare_observations <- function(bars_df,
   bad_numeric <- Reduce(`|`, lapply(numeric_values, function(x) is.na(x) | !is.finite(x)))
   set_reason(bad_numeric, "ohlc_non_finite")
   set_reason(!is.na(volume) & !is.finite(volume), "volume_non_finite")
-  # A price that is zero or negative once stored (rounded to 8 digits) can
-  # never be a mark; zero volume with positive prices stays valid.
-  non_positive <- Reduce(`|`, lapply(numeric_values, function(x) round(x, 8L) <= 0))
+  # A price that is zero or negative can never be a mark; the test reads the
+  # value as given, which is the value stored. Zero volume with positive
+  # prices stays valid.
+  non_positive <- Reduce(`|`, lapply(numeric_values, function(x) x <= 0))
   set_reason(non_positive, "ohlc_non_positive")
   max_ohlc <- pmax(numeric_values$open, numeric_values$close, numeric_values$low, na.rm = TRUE)
   min_ohlc <- pmin(numeric_values$open, numeric_values$close, numeric_values$high, na.rm = TRUE)
@@ -173,10 +174,10 @@ ledgr_availability_prepare_observations <- function(bars_df,
   accepted <- data.frame(
     instrument_id = instrument_id[keep],
     ts_utc = as.POSIXct(ts[keep], tz = "UTC"),
-    open = round(numeric_values$open[keep], 8L),
-    high = round(numeric_values$high[keep], 8L),
-    low = round(numeric_values$low[keep], 8L),
-    close = round(numeric_values$close[keep], 8L),
+    open = numeric_values$open[keep],
+    high = numeric_values$high[keep],
+    low = numeric_values$low[keep],
+    close = numeric_values$close[keep],
     volume = round(volume[keep], 8L),
     stringsAsFactors = FALSE
   )

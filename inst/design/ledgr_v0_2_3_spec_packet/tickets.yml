@@ -18134,7 +18134,7 @@ tickets:
   - id: "LDG-3346"
     title: "Store imported open, high, low and close exactly on both import lanes"
     workstream: 73
-    status: "open"
+    status: "complete"
     priority: "P1"
     effort: "S"
     dependencies: ["LDG-3345"]
@@ -18172,6 +18172,50 @@ tickets:
         The rewritten tests fail on the base build and pass on the
         candidate; no test or fixture outside this ticket's inventoried
         scope changed. The contract sentences are true of the code.
+    evidence:
+      - >-
+        2026-12-18. Product: R/snapshot_adapters.R (the four price rounds
+        removed, the volume round kept, bounds read on the values as given)
+        and R/availability-ingest.R (positivity read on the values as given,
+        accepted prices stored as given, the volume round kept). No other
+        admission rule, reason, order or policy changed. Record:
+        dev/bench/v0_2_3_cut44_precision/README.md, section LDG-3346.
+        Acceptance 1. On the registered cases both lanes admit a positive
+        4e-9 bar and store 1.4e-8 as given; the high below its close by 3e-9
+        is refused by ledgr_snapshot_from_df() (ledgr_invalid_args) and by
+        the facts lane (ohlc_invalid; quarantined under quarantine); a zero
+        low is refused or quarantined as before; zero volume with positive
+        prices stays valid. The same cases are stated in the rewritten suite
+        blocks.
+        Acceptance 2. For equal doubles both lanes and direct seal store
+        equal open, high, low and close bits (1,136, 1,168 and 1,136 stored
+        price cells, each equal to its input bit for bit) and each lane's
+        volume is what it stored before. Windows and Ubuntu.
+        Acceptance 3. The candidate's records equal the scratch exact-import
+        arm of LDG-3345 cell for cell, on Windows and on Ubuntu (26,126
+        cells, none differing): its differences from the base are that arm's
+        and no other. A snapshot whose prices have at most eight decimals
+        keeps its bits and root (case zero_volume, price 2.5: equal root on
+        both lanes in every arm; the suite's recorded roots of short-decimal
+        snapshots are unchanged).
+        Acceptance 4. tests/testthat/test-snapshot-bar-validation.R: the two
+        blocks that stated the round now state the exact rule (a positive
+        4e-9 low is admitted and stored as given on both lanes; prices are
+        stored as given and only volume is rounded; prices differing past the
+        eighth decimal have different roots; both lanes and a direct append
+        store equal prices; the hidden bounds violation is refused on both
+        lanes). On the base build the file has 5 failures and 1 error; on the
+        candidate none. Fixtures: eight files take the exact-import arm's
+        cells (costed-run fills, ledger events and equity curve; tight-cash
+        equity curve and diagnostics; sizing diagnostics and equity; risk
+        decisions), copied from records/fixtures/import, each folder's
+        PROVENANCE.md updated first with authority, transformation, inputs,
+        command and digests; four inventoried files are unchanged by this
+        arm. No test or fixture outside the inventory changed. The contract
+        sentences of contract-snapshot-bar-validation are replaced: positivity
+        and bounds are tested on the values as given, prices are stored as
+        given with or without facts, volume is rounded, and both lanes agree
+        with a direct append.
   - id: "LDG-3347"
     title: "Book the exact fill price, retire the rounding argument and move to identity rule 7"
     workstream: 73

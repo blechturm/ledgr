@@ -1099,17 +1099,21 @@ Accepted change pending:
   timestamp seconds all fail closed; clocks are not rendered as text.
 - Sealing validates referential integrity and OHLC consistency before writing a
   snapshot hash or transitioning to `SEALED`. Every stored open, high, low and
-  close is positive (after rounding to 8 digits): a fact-free snapshot refuses a
+  close is positive: a fact-free snapshot refuses a
   zero or negative price at its seal check (`ledgr_ohlc_non_positive`), and a
   fact-bearing ingest treats the row as an invalid observation with reason
   `ohlc_non_positive` (refused, or quarantined under
   `invalid_observations = "quarantine"`), so no non-positive price becomes a
-  mark. Zero volume with positive prices is valid (Cut 12 LDG-2999).
+  mark. Positivity and the high/low bounds are tested on the values as given,
+  which are the values stored; no rounding admits or refuses a price. Zero
+  volume with positive prices is valid (Cut 12 LDG-2999).
 - `ledgr_snapshot_from_df()`, and through it `ledgr_snapshot_from_csv()` and
-  `ledgr_snapshot_from_yahoo()`, store open, high, low, close and volume
-  rounded to eight decimal places, and execution reads the stored values.
-  Rows appended directly to `snapshot_bars` before `ledgr_snapshot_seal()`
-  are stored as given (LR-09).
+  `ledgr_snapshot_from_yahoo()`, store the admitted open, high, low and close
+  exactly as given, with or without facts, and store volume rounded to eight
+  decimal places; execution reads the stored values. Rows appended directly
+  to `snapshot_bars` before `ledgr_snapshot_seal()` are stored as given
+  (LR-09), so for equal admitted doubles both import lanes and a direct
+  append store equal prices (Cut 44 LDG-3346).
 
 <a id="contract-snapshot-point-in-time-facts"></a>
 ### Point-In-Time Facts
