@@ -115,6 +115,14 @@ written, and WS17 takes reserved LDG-3210 over from WS9b.
 Revision 30 records the maintainer's 2026-12-13 decision that the
 disposition refusal found by WS17's rounding work gets its own fix ticket
 (reserved LDG-3339).
+Revision 31 (recorded 2026-12-18) brings in the maintainer's 2026-12-10
+WS9-11 scope and the two accepted WS10 syntheses (optional sizing basis,
+2026-12-06; price precision and quantity steps, 2026-12-11). They were
+written in planning worktrees on those dates, there under the label
+revision 27, and reached this branch only now: measurements decide WS9;
+bounded spot capability is part of WS10 with a private adapter; WS11
+evidence collection began while Cut 39 ran. It also records the maintainer's
+2026-12-18 order for WS10: the precision cut first, then the sizing basis.
 
 
 Cut 30 (plain test suite) and Cut 31 (product cleanup) are closed. See
@@ -651,6 +659,17 @@ freezes behavior (synthesis Section 6).
 
 ### WS9. Memory and worker budgets (C5, H9, H11; C3 RFC)
 
+**Maintainer direction (2026-12-10):** let the final measurements decide
+WS9's implementation scope. Record dense and Sharadar separately, using
+the retained build and the WS3 sweep workloads where applicable. Report
+time and concurrent parent/worker memory by worker count, and verify the
+large cold-trace limit before deciding whether LDG-3210 must land here.
+Bring back practical worker guidance and any material residual with its
+evidence. Do not select a new default, batch candidates, redesign sweeps
+or commit to reader changes without that decision.
+(Note at the merge, 2026-12-18: LDG-3210 has since landed under WS17 in
+Cut 43; the rest of the direction stands.)
+
 - **WS9a, now:** phase-level memory and worker baselines; the C3 placement RFC.
 - **WS9b, after WS4b:** structural reduction, then the worker-budget decision
   (defaults Type 2 at cut), then H9 daemon reuse and bounded worker-level
@@ -682,6 +701,36 @@ freezes behavior (synthesis Section 6).
   implementation authority before WS17's cut is written and accepted.
 
 ### WS10. Economics (C11, C12a, U2, X2): design and implementation
+
+**Maintainer direction (2026-12-10):** WS10 stays in v0.2.3 scope. Start
+the focused price-precision and quantity-step RFC while Cut 39 runs.
+See the [precision RFC](../rfc/README.md#asset-precision-tradability).
+The core should support daily, long-only spot-crypto research through
+ordinary snapshot, sizing and execution paths. Use a private `crypto2`
+adapter to prove that path on the final core, alongside vendor-neutral
+evidence suitable for the public repository. Keep the adapter, downloader
+and vendor rows private; no sister-package launch or headline crypto
+claim accompanies this release. The accepted optional sizing basis still
+needs its own cut. Affordability stays in scope as a separate policy
+decision; it does not gate the precision design or private adapter proof.
+This direction authorizes design and evidence, not product changes.
+
+**Precision synthesis accepted (2026-12-11).** The
+[accepted synthesis](../rfc/rfc_asset_precision_tradability_v0_2_3_synthesis.md)
+is ready for its own WS10 spec cut on the switched core. Cut Sections 1-3
+with the detecting gates and ticket-cut decisions in Sections 5-6,
+including the private final-core replay. Run the price and sizing
+controls separately; land precision before the final format/data freeze
+and rebuild the production Sharadar lake once after that freeze.
+
+**Order (maintainer, 2026-12-18).** The precision cut comes first, then the
+cut for the [accepted optional sizing basis](../rfc/rfc_portfolio_construction_v0_2_3_synthesis.md)
+(accepted 2026-12-06; no stored-format or identity change, so it does not
+wait on the freeze). Both syntheses cite source lines from before later
+cuts (the sizing basis from before Cut 30, precision from before Cut 39);
+each cut re-reads its cited seams on the current tree. No affordability RFC
+has been started; whether it is written for v0.2.3 or leaves the release
+is the maintainer's open decision.
 
 The three RFCs run now in parallel with two local interfaces: precision feeds
 step-based scaling; fill policy feeds execution-sensitive construction. U2 is
@@ -719,6 +768,16 @@ execution path is authorized. The RFC settles the exact API and examples;
 this input changes neither implementation order nor the WS16 switch rule.
 
 ### WS11. Surface and CRAN preparation (H4, H1, C10, C9, U3)
+
+**Maintainer direction (2026-12-10):** WS11 stays in scope. Start H4/C10
+evidence collection while Cut 39 runs (see the
+[first audit pass](ws11_surface_audit.md)). Use real research workflows to
+identify redundant or confusing public surfaces, and check which adapter
+and recovery seams use only the public API. The private `crypto2` work is
+an input, not a reason to create a public adapter or move code. Bring
+back evidence for the public-surface repairs, the core/sister-package
+boundary and any reusable-helper need. Export tiering remains conditional
+under rule 9. No export or product change follows from the audit alone.
 
 - **WS11a, now:** H4 real-data use audit (per-block decisions); C10 export
   census and coupling map; C9's mechanism as a small Type 2 decision; the
