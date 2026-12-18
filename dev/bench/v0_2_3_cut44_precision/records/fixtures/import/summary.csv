@@ -1,0 +1,13 @@
+"fixture","rows","cells","differ_from_fixture"
+"fold-accounting/costed-run-fills.csv",45,405,120
+"fold-accounting/costed-run-ledger-events.csv",45,450,177
+"fold-accounting/costed-run-equity-curve.csv",30,120,81
+"fold-accounting/cost-resolution.csv",34,272,0
+"fold-carrier/tight-cash-ledger-events.csv",5,50,0
+"fold-carrier/tight-cash-equity-curve.csv",10,40,16
+"fold-carrier/tight-cash-diagnostics.csv",50,550,39
+"strategy-outputs/sizing-diagnostics.csv",24,288,19
+"strategy-outputs/sizing-fills.csv",3,27,0
+"strategy-outputs/sizing-ledger.csv",3,30,0
+"strategy-outputs/sizing-equity.csv",30,120,58
+"risk/risk-decisions.csv",90,630,146

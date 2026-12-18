@@ -1,0 +1,592 @@
+== baseline against baseline_again
+groups 137, cells 25971, differing 0, only in baseline 0, only in baseline_again 0
+
+== baseline against fill
+groups 137, cells 26007, differing 1725, only in baseline 2, only in fill 36
+                                      group cells differ only_a only_b
+                  book_costed / df / equity   180     99      0      0
+               book_costed / df / execution   213     65      0      0
+                   book_costed / df / fills   455     95      0      0
+                  book_costed / df / ledger  1885    130      0      0
+              book_costed / direct / equity   180     99      0      0
+           book_costed / direct / execution   213     65      0      0
+               book_costed / direct / fills   455     95      0      0
+              book_costed / direct / ledger  1885    130      0      0
+               book_costed / facts / equity   180     99      0      0
+            book_costed / facts / execution   213     65      0      0
+                book_costed / facts / fills   455     95      0      0
+               book_costed / facts / ledger  1885    130      0      0
+           book_zero_cost / direct / equity   180     99      0      0
+        book_zero_cost / direct / execution   213     65      0      0
+            book_zero_cost / direct / fills   455     95      0      0
+           book_zero_cost / direct / ledger  1885    130      0      0
+        fixed_quantity_costed / df / equity    40     27      0      0
+     fixed_quantity_costed / df / execution    15      5      0      0
+         fixed_quantity_costed / df / fills    35      7      0      0
+        fixed_quantity_costed / df / ledger   145     10      0      0
+    fixed_quantity_costed / direct / equity    40     27      0      0
+ fixed_quantity_costed / direct / execution    15      5      0      0
+     fixed_quantity_costed / direct / fills    35      7      0      0
+    fixed_quantity_costed / direct / ledger   145     10      0      0
+     fixed_quantity_costed / facts / equity    40     27      0      0
+  fixed_quantity_costed / facts / execution    15      5      0      0
+      fixed_quantity_costed / facts / fills    35      7      0      0
+     fixed_quantity_costed / facts / ledger   145     10      0      0
+         tiny_1.4e-08_buy / direct / equity    20      9      0      0
+      tiny_1.4e-08_buy / direct / execution     3      1      0      0
+          tiny_1.4e-08_buy / direct / fills     7      1      0      0
+         tiny_1.4e-08_buy / direct / ledger    29      2      0      0
+           tiny_4e-09_buy / direct / equity    20      6      0      0
+        tiny_4e-09_buy / direct / execution     3      3      0      0
+            tiny_4e-09_buy / direct / fills     8      0      1      7
+           tiny_4e-09_buy / direct / ledger    30      0      1     29
+outcomes and roots that differ (roots shortened):
+           case   lane     table   field       a      b
+ tiny_4e-09_buy direct execution outcome no_fill filled
+fill-round relation (ledger events with equal side and quantity):
+                          group events same_side_qty price_changed fee_differs
+               book_costed / df     65            65            65           0
+           book_costed / direct     65            65            65           0
+            book_costed / facts     65            65            65           0
+            book_zero_cost / df     65            65             0           0
+        book_zero_cost / direct     65            65            65           0
+         book_zero_cost / facts     65            65             0           0
+     fixed_quantity_costed / df      5             5             5           0
+ fixed_quantity_costed / direct      5             5             5           0
+  fixed_quantity_costed / facts      5             5             5           0
+          tiny_1.4e-08_buy / df      1             1             0           0
+      tiny_1.4e-08_buy / direct      1             1             1           0
+       tiny_1.4e-08_buy / facts      1             1             0           0
+ not_the_round qty_differs
+             0           0
+             0           0
+             0           0
+             0           0
+             0           0
+             0           0
+             0           0
+             0           0
+             0           0
+             0           0
+             0           0
+             0           0
+events only in baseline 0, only in fill 1
+
+== import against both
+groups 149, cells 26234, differing 2547, only in import 6, only in both 108
+                                      group cells differ only_a only_b
+                  book_costed / df / equity   180     99      0      0
+               book_costed / df / execution   213     65      0      0
+                   book_costed / df / fills   455     95      0      0
+                  book_costed / df / ledger  1885    130      0      0
+              book_costed / direct / equity   180     99      0      0
+           book_costed / direct / execution   213     65      0      0
+               book_costed / direct / fills   455     95      0      0
+              book_costed / direct / ledger  1885    130      0      0
+               book_costed / facts / equity   180     99      0      0
+            book_costed / facts / execution   213     65      0      0
+                book_costed / facts / fills   455     95      0      0
+               book_costed / facts / ledger  1885    130      0      0
+               book_zero_cost / df / equity   180     99      0      0
+            book_zero_cost / df / execution   213     65      0      0
+                book_zero_cost / df / fills   455     95      0      0
+               book_zero_cost / df / ledger  1885    130      0      0
+           book_zero_cost / direct / equity   180     99      0      0
+        book_zero_cost / direct / execution   213     65      0      0
+            book_zero_cost / direct / fills   455     95      0      0
+           book_zero_cost / direct / ledger  1885    130      0      0
+            book_zero_cost / facts / equity   180     99      0      0
+         book_zero_cost / facts / execution   213     65      0      0
+             book_zero_cost / facts / fills   455     95      0      0
+            book_zero_cost / facts / ledger  1885    130      0      0
+        fixed_quantity_costed / df / equity    40     27      0      0
+     fixed_quantity_costed / df / execution    15      5      0      0
+         fixed_quantity_costed / df / fills    35      7      0      0
+        fixed_quantity_costed / df / ledger   145     10      0      0
+    fixed_quantity_costed / direct / equity    40     27      0      0
+ fixed_quantity_costed / direct / execution    15      5      0      0
+     fixed_quantity_costed / direct / fills    35      7      0      0
+    fixed_quantity_costed / direct / ledger   145     10      0      0
+     fixed_quantity_costed / facts / equity    40     27      0      0
+  fixed_quantity_costed / facts / execution    15      5      0      0
+      fixed_quantity_costed / facts / fills    35      7      0      0
+     fixed_quantity_costed / facts / ledger   145     10      0      0
+             tiny_1.4e-08_buy / df / equity    20      9      0      0
+          tiny_1.4e-08_buy / df / execution     3      1      0      0
+              tiny_1.4e-08_buy / df / fills     7      1      0      0
+             tiny_1.4e-08_buy / df / ledger    29      2      0      0
+         tiny_1.4e-08_buy / direct / equity    20      9      0      0
+      tiny_1.4e-08_buy / direct / execution     3      1      0      0
+          tiny_1.4e-08_buy / direct / fills     7      1      0      0
+         tiny_1.4e-08_buy / direct / ledger    29      2      0      0
+          tiny_1.4e-08_buy / facts / equity    20      9      0      0
+       tiny_1.4e-08_buy / facts / execution     3      1      0      0
+           tiny_1.4e-08_buy / facts / fills     7      1      0      0
+          tiny_1.4e-08_buy / facts / ledger    29      2      0      0
+               tiny_4e-09_buy / df / equity    20      6      0      0
+            tiny_4e-09_buy / df / execution     3      3      0      0
+                tiny_4e-09_buy / df / fills     8      0      1      7
+               tiny_4e-09_buy / df / ledger    30      0      1     29
+           tiny_4e-09_buy / direct / equity    20      6      0      0
+        tiny_4e-09_buy / direct / execution     3      3      0      0
+            tiny_4e-09_buy / direct / fills     8      0      1      7
+           tiny_4e-09_buy / direct / ledger    30      0      1     29
+            tiny_4e-09_buy / facts / equity    20      6      0      0
+         tiny_4e-09_buy / facts / execution     3      3      0      0
+             tiny_4e-09_buy / facts / fills     8      0      1      7
+            tiny_4e-09_buy / facts / ledger    30      0      1     29
+outcomes and roots that differ (roots shortened):
+           case   lane     table   field       a      b
+ tiny_4e-09_buy     df execution outcome no_fill filled
+ tiny_4e-09_buy  facts execution outcome no_fill filled
+ tiny_4e-09_buy direct execution outcome no_fill filled
+fill-round relation (ledger events with equal side and quantity):
+                          group events same_side_qty price_changed fee_differs
+               book_costed / df     65            65            65           0
+           book_costed / direct     65            65            65           0
+            book_costed / facts     65            65            65           0
+            book_zero_cost / df     65            65            65           0
+        book_zero_cost / direct     65            65            65           0
+         book_zero_cost / facts     65            65            65           0
+     fixed_quantity_costed / df      5             5             5           0
+ fixed_quantity_costed / direct      5             5             5           0
+  fixed_quantity_costed / facts      5             5             5           0
+          tiny_1.4e-08_buy / df      1             1             1           0
+      tiny_1.4e-08_buy / direct      1             1             1           0
+       tiny_1.4e-08_buy / facts      1             1             1           0
+ not_the_round qty_differs
+             0           0
+             0           0
+             0           0
+             0           0
+             0           0
+             0           0
+             0           0
+             0           0
+             0           0
+             0           0
+             0           0
+             0           0
+events only in import 0, only in both 3
+
+== baseline against import
+groups 150, cells 26138, differing 3308, only in baseline 12, only in import 167
+                                     group cells differ only_a only_b
+                          book / df / bars  1080    864      0      0
+                        book / df / import     3      1      0      0
+                       book / facts / bars  1080    864      0      0
+                     book / facts / import     3      1      0      0
+                 book_costed / df / equity   180    132      0      0
+              book_costed / df / execution   213     19      0      0
+                  book_costed / df / fills   455    103      0      0
+                 book_costed / df / ledger  1885    149      0      0
+              book_costed / facts / equity   180    132      0      0
+           book_costed / facts / execution   213     19      0      0
+               book_costed / facts / fills   455    103      0      0
+              book_costed / facts / ledger  1885    149      0      0
+              book_zero_cost / df / equity   180     99      0      0
+           book_zero_cost / facts / equity   180     99      0      0
+                     csv_text / csv / bars    10      0      0     10
+                   csv_text / csv / import     2      1      0      1
+                fixed_quantity / df / bars   240    192      0      0
+              fixed_quantity / df / import     3      1      0      0
+             fixed_quantity / facts / bars   240    192      0      0
+           fixed_quantity / facts / import     3      1      0      0
+       fixed_quantity_costed / df / equity    40     34      0      0
+    fixed_quantity_costed / df / execution    15      2      0      0
+        fixed_quantity_costed / df / fills    35      8      0      0
+       fixed_quantity_costed / df / ledger   145     12      0      0
+    fixed_quantity_costed / facts / equity    40     34      0      0
+ fixed_quantity_costed / facts / execution    15      2      0      0
+     fixed_quantity_costed / facts / fills    35      8      0      0
+    fixed_quantity_costed / facts / ledger   145     12      0      0
+       hidden_bounds_violation / df / bars    10      0     10      0
+     hidden_bounds_violation / df / import     3      1      2      0
+                  long_decimal / df / bars    10      8      0      0
+                long_decimal / df / import     3      1      0      0
+               long_decimal / facts / bars    10      8      0      0
+             long_decimal / facts / import     3      1      0      0
+                  tiny_1.4e-08 / df / bars    40     16      0      0
+                tiny_1.4e-08 / df / import     3      1      0      0
+               tiny_1.4e-08 / facts / bars    40     16      0      0
+             tiny_1.4e-08 / facts / import     3      1      0      0
+            tiny_1.4e-08_buy / df / equity    20      9      0      0
+         tiny_1.4e-08_buy / facts / equity    20      9      0      0
+                    tiny_4e-09 / df / bars    40      0      0     40
+                  tiny_4e-09 / df / import     3      1      0      2
+                 tiny_4e-09 / facts / bars    40      0      0     40
+               tiny_4e-09 / facts / import     3      1      0      2
+              tiny_4e-09_buy / df / equity    20      0      0     20
+           tiny_4e-09_buy / df / execution     3      0      0      3
+               tiny_4e-09_buy / df / fills     1      0      0      1
+              tiny_4e-09_buy / df / ledger     1      0      0      1
+                 tiny_4e-09_buy / df / run     1      0      0      1
+           tiny_4e-09_buy / facts / equity    20      0      0     20
+        tiny_4e-09_buy / facts / execution     3      0      0      3
+            tiny_4e-09_buy / facts / fills     1      0      0      1
+           tiny_4e-09_buy / facts / ledger     1      0      0      1
+              tiny_4e-09_buy / facts / run     1      0      0      1
+      tiny_4e-09_quarantine / facts / bars    40      0      0     20
+    tiny_4e-09_quarantine / facts / import     3      2      0      0
+outcomes and roots that differ (roots shortened):
+                    case  lane     table            field
+                    book    df    import             root
+                    book facts    import             root
+          fixed_quantity    df    import             root
+          fixed_quantity facts    import             root
+              tiny_4e-09    df    import          outcome
+              tiny_4e-09 facts    import          outcome
+            tiny_1.4e-08    df    import             root
+            tiny_1.4e-08 facts    import             root
+            long_decimal    df    import             root
+ hidden_bounds_violation    df    import          outcome
+ hidden_bounds_violation    df    import             root
+ hidden_bounds_violation    df    import quarantined_rows
+            long_decimal facts    import             root
+   tiny_4e-09_quarantine facts    import             root
+   tiny_4e-09_quarantine facts    import quarantined_rows
+                csv_text   csv    import          outcome
+              tiny_4e-09    df    import             root
+              tiny_4e-09    df    import quarantined_rows
+          tiny_4e-09_buy    df       run          outcome
+          tiny_4e-09_buy    df execution          outcome
+              tiny_4e-09 facts    import             root
+              tiny_4e-09 facts    import quarantined_rows
+          tiny_4e-09_buy facts       run          outcome
+          tiny_4e-09_buy facts execution          outcome
+                csv_text   csv    import             root
+                                    a                                    b
+ 7f1baa9a049f48ea9e898d0d560fb780d3f4 e1631132a0b53cd21e366b467950ae3e94b4
+ f8a8971ed6d401cf7d1226bce8cd453b4983 cd8a1b6542dae3d2434af15adcf16002733c
+ d879d2d8c23e1bacc570c5995595c1cb5975 902f69f0520a73332934a7295e10c6ef176e
+ 608477a3df0be6b09a82c3e197060df17b62 8fabdf9fc3223609e2c12ec153b253b6f2b7
+              ledgr_ohlc_non_positive                             admitted
+ ledgr_availability_validation_failed                             admitted
+ 873fb1217914470fec5df6099f2cb6d9729a 2e9285c816de6aa1209890f140a1a8f88118
+ 46254c9dce9d9575d70d89b30adb3dd94ff8 4072fe0ba100ab9acdc57d402ddfad9569da
+ ef5e6f05667be17c57179de27542b36f08f8 f6a43770facc7baac196dd474283ceaac2da
+                             admitted                   ledgr_invalid_args
+ f7ccab06a0993c87cdae385813b907432334                                 <NA>
+                                    0                                 <NA>
+ a5df31e8948cd7dce24ed08eda81b3c30ed8 a48244c4fced6cd3ee7c08a897c7ce39a6ad
+ af61f6142891596eca25299523ddc4c6e3f1 6cad79e53cd38b7c080eec0ca388b624f70d
+                                    4                                    0
+              ledgr_ohlc_non_positive                             admitted
+                                 <NA> f1eea5e66d23c1b8161ad304e4f15d6926d6
+                                 <NA>                                    0
+                                 <NA>                            completed
+                                 <NA>                              no_fill
+                                 <NA> fdee6bf54710b295714e530dee46ea4606c7
+                                 <NA>                                    0
+                                 <NA>                            completed
+                                 <NA>                              no_fill
+                                 <NA> 00539a0eca447f5c9ed5661b9d75e59b0756
+
+== fill against both
+groups 150, cells 26240, differing 4274, only in fill 12, only in both 235
+                                     group cells differ only_a only_b
+                          book / df / bars  1080    864      0      0
+                        book / df / import     3      1      0      0
+                       book / facts / bars  1080    864      0      0
+                     book / facts / import     3      1      0      0
+                 book_costed / df / equity   180    132      0      0
+              book_costed / df / execution   213     65      0      0
+                  book_costed / df / fills   455    160      0      0
+                 book_costed / df / ledger  1885    195      0      0
+              book_costed / facts / equity   180    132      0      0
+           book_costed / facts / execution   213     65      0      0
+               book_costed / facts / fills   455    160      0      0
+              book_costed / facts / ledger  1885    195      0      0
+              book_zero_cost / df / equity   180    132      0      0
+           book_zero_cost / df / execution   213     65      0      0
+               book_zero_cost / df / fills   455     95      0      0
+              book_zero_cost / df / ledger  1885    130      0      0
+           book_zero_cost / facts / equity   180    132      0      0
+        book_zero_cost / facts / execution   213     65      0      0
+            book_zero_cost / facts / fills   455     95      0      0
+           book_zero_cost / facts / ledger  1885    130      0      0
+                     csv_text / csv / bars    10      0      0     10
+                   csv_text / csv / import     2      1      0      1
+                fixed_quantity / df / bars   240    192      0      0
+              fixed_quantity / df / import     3      1      0      0
+             fixed_quantity / facts / bars   240    192      0      0
+           fixed_quantity / facts / import     3      1      0      0
+       fixed_quantity_costed / df / equity    40     34      0      0
+    fixed_quantity_costed / df / execution    15      5      0      0
+        fixed_quantity_costed / df / fills    35     12      0      0
+       fixed_quantity_costed / df / ledger   145     15      0      0
+    fixed_quantity_costed / facts / equity    40     34      0      0
+ fixed_quantity_costed / facts / execution    15      5      0      0
+     fixed_quantity_costed / facts / fills    35     12      0      0
+    fixed_quantity_costed / facts / ledger   145     15      0      0
+       hidden_bounds_violation / df / bars    10      0     10      0
+     hidden_bounds_violation / df / import     3      1      2      0
+                  long_decimal / df / bars    10      8      0      0
+                long_decimal / df / import     3      1      0      0
+               long_decimal / facts / bars    10      8      0      0
+             long_decimal / facts / import     3      1      0      0
+                  tiny_1.4e-08 / df / bars    40     16      0      0
+                tiny_1.4e-08 / df / import     3      1      0      0
+               tiny_1.4e-08 / facts / bars    40     16      0      0
+             tiny_1.4e-08 / facts / import     3      1      0      0
+            tiny_1.4e-08_buy / df / equity    20      6      0      0
+         tiny_1.4e-08_buy / df / execution     3      1      0      0
+             tiny_1.4e-08_buy / df / fills     7      1      0      0
+            tiny_1.4e-08_buy / df / ledger    29      2      0      0
+         tiny_1.4e-08_buy / facts / equity    20      6      0      0
+      tiny_1.4e-08_buy / facts / execution     3      1      0      0
+          tiny_1.4e-08_buy / facts / fills     7      1      0      0
+         tiny_1.4e-08_buy / facts / ledger    29      2      0      0
+                    tiny_4e-09 / df / bars    40      0      0     40
+                  tiny_4e-09 / df / import     3      1      0      2
+                 tiny_4e-09 / facts / bars    40      0      0     40
+               tiny_4e-09 / facts / import     3      1      0      2
+              tiny_4e-09_buy / df / equity    20      0      0     20
+           tiny_4e-09_buy / df / execution     3      0      0      3
+               tiny_4e-09_buy / df / fills     7      0      0      7
+              tiny_4e-09_buy / df / ledger    29      0      0     29
+                 tiny_4e-09_buy / df / run     1      0      0      1
+           tiny_4e-09_buy / facts / equity    20      0      0     20
+        tiny_4e-09_buy / facts / execution     3      0      0      3
+            tiny_4e-09_buy / facts / fills     7      0      0      7
+           tiny_4e-09_buy / facts / ledger    29      0      0     29
+              tiny_4e-09_buy / facts / run     1      0      0      1
+      tiny_4e-09_quarantine / facts / bars    40      0      0     20
+    tiny_4e-09_quarantine / facts / import     3      2      0      0
+outcomes and roots that differ (roots shortened):
+                    case  lane     table            field
+                    book    df    import             root
+                    book facts    import             root
+          fixed_quantity    df    import             root
+          fixed_quantity facts    import             root
+              tiny_4e-09    df    import          outcome
+              tiny_4e-09 facts    import          outcome
+            tiny_1.4e-08    df    import             root
+            tiny_1.4e-08 facts    import             root
+            long_decimal    df    import             root
+ hidden_bounds_violation    df    import          outcome
+ hidden_bounds_violation    df    import             root
+ hidden_bounds_violation    df    import quarantined_rows
+            long_decimal facts    import             root
+   tiny_4e-09_quarantine facts    import             root
+   tiny_4e-09_quarantine facts    import quarantined_rows
+                csv_text   csv    import          outcome
+              tiny_4e-09    df    import             root
+              tiny_4e-09    df    import quarantined_rows
+          tiny_4e-09_buy    df       run          outcome
+          tiny_4e-09_buy    df execution          outcome
+              tiny_4e-09 facts    import             root
+              tiny_4e-09 facts    import quarantined_rows
+          tiny_4e-09_buy facts       run          outcome
+          tiny_4e-09_buy facts execution          outcome
+                csv_text   csv    import             root
+                                    a                                    b
+ 7f1baa9a049f48ea9e898d0d560fb780d3f4 e1631132a0b53cd21e366b467950ae3e94b4
+ f8a8971ed6d401cf7d1226bce8cd453b4983 cd8a1b6542dae3d2434af15adcf16002733c
+ d879d2d8c23e1bacc570c5995595c1cb5975 902f69f0520a73332934a7295e10c6ef176e
+ 608477a3df0be6b09a82c3e197060df17b62 8fabdf9fc3223609e2c12ec153b253b6f2b7
+              ledgr_ohlc_non_positive                             admitted
+ ledgr_availability_validation_failed                             admitted
+ 873fb1217914470fec5df6099f2cb6d9729a 2e9285c816de6aa1209890f140a1a8f88118
+ 46254c9dce9d9575d70d89b30adb3dd94ff8 4072fe0ba100ab9acdc57d402ddfad9569da
+ ef5e6f05667be17c57179de27542b36f08f8 f6a43770facc7baac196dd474283ceaac2da
+                             admitted                   ledgr_invalid_args
+ f7ccab06a0993c87cdae385813b907432334                                 <NA>
+                                    0                                 <NA>
+ a5df31e8948cd7dce24ed08eda81b3c30ed8 a48244c4fced6cd3ee7c08a897c7ce39a6ad
+ af61f6142891596eca25299523ddc4c6e3f1 6cad79e53cd38b7c080eec0ca388b624f70d
+                                    4                                    0
+              ledgr_ohlc_non_positive                             admitted
+                                 <NA> f1eea5e66d23c1b8161ad304e4f15d6926d6
+                                 <NA>                                    0
+                                 <NA>                            completed
+                                 <NA>                               filled
+                                 <NA> fdee6bf54710b295714e530dee46ea4606c7
+                                 <NA>                                    0
+                                 <NA>                            completed
+                                 <NA>                               filled
+                                 <NA> 00539a0eca447f5c9ed5661b9d75e59b0756
+
+== baseline against both
+groups 150, cells 26242, differing 5123, only in baseline 14, only in both 271
+                                      group cells differ only_a only_b
+                           book / df / bars  1080    864      0      0
+                         book / df / import     3      1      0      0
+                        book / facts / bars  1080    864      0      0
+                      book / facts / import     3      1      0      0
+                  book_costed / df / equity   180    132      0      0
+               book_costed / df / execution   213     65      0      0
+                   book_costed / df / fills   455    160      0      0
+                  book_costed / df / ledger  1885    195      0      0
+              book_costed / direct / equity   180     99      0      0
+           book_costed / direct / execution   213     65      0      0
+               book_costed / direct / fills   455     95      0      0
+              book_costed / direct / ledger  1885    130      0      0
+               book_costed / facts / equity   180    132      0      0
+            book_costed / facts / execution   213     65      0      0
+                book_costed / facts / fills   455    160      0      0
+               book_costed / facts / ledger  1885    195      0      0
+               book_zero_cost / df / equity   180    132      0      0
+            book_zero_cost / df / execution   213     65      0      0
+                book_zero_cost / df / fills   455     95      0      0
+               book_zero_cost / df / ledger  1885    130      0      0
+           book_zero_cost / direct / equity   180     99      0      0
+        book_zero_cost / direct / execution   213     65      0      0
+            book_zero_cost / direct / fills   455     95      0      0
+           book_zero_cost / direct / ledger  1885    130      0      0
+            book_zero_cost / facts / equity   180    132      0      0
+         book_zero_cost / facts / execution   213     65      0      0
+             book_zero_cost / facts / fills   455     95      0      0
+            book_zero_cost / facts / ledger  1885    130      0      0
+                      csv_text / csv / bars    10      0      0     10
+                    csv_text / csv / import     2      1      0      1
+                 fixed_quantity / df / bars   240    192      0      0
+               fixed_quantity / df / import     3      1      0      0
+              fixed_quantity / facts / bars   240    192      0      0
+            fixed_quantity / facts / import     3      1      0      0
+        fixed_quantity_costed / df / equity    40     34      0      0
+     fixed_quantity_costed / df / execution    15      5      0      0
+         fixed_quantity_costed / df / fills    35     12      0      0
+        fixed_quantity_costed / df / ledger   145     15      0      0
+    fixed_quantity_costed / direct / equity    40     27      0      0
+ fixed_quantity_costed / direct / execution    15      5      0      0
+     fixed_quantity_costed / direct / fills    35      7      0      0
+    fixed_quantity_costed / direct / ledger   145     10      0      0
+     fixed_quantity_costed / facts / equity    40     34      0      0
+  fixed_quantity_costed / facts / execution    15      5      0      0
+      fixed_quantity_costed / facts / fills    35     12      0      0
+     fixed_quantity_costed / facts / ledger   145     15      0      0
+        hidden_bounds_violation / df / bars    10      0     10      0
+      hidden_bounds_violation / df / import     3      1      2      0
+                   long_decimal / df / bars    10      8      0      0
+                 long_decimal / df / import     3      1      0      0
+                long_decimal / facts / bars    10      8      0      0
+              long_decimal / facts / import     3      1      0      0
+                   tiny_1.4e-08 / df / bars    40     16      0      0
+                 tiny_1.4e-08 / df / import     3      1      0      0
+                tiny_1.4e-08 / facts / bars    40     16      0      0
+              tiny_1.4e-08 / facts / import     3      1      0      0
+             tiny_1.4e-08_buy / df / equity    20      6      0      0
+          tiny_1.4e-08_buy / df / execution     3      1      0      0
+              tiny_1.4e-08_buy / df / fills     7      1      0      0
+             tiny_1.4e-08_buy / df / ledger    29      2      0      0
+         tiny_1.4e-08_buy / direct / equity    20      9      0      0
+      tiny_1.4e-08_buy / direct / execution     3      1      0      0
+          tiny_1.4e-08_buy / direct / fills     7      1      0      0
+         tiny_1.4e-08_buy / direct / ledger    29      2      0      0
+          tiny_1.4e-08_buy / facts / equity    20      6      0      0
+       tiny_1.4e-08_buy / facts / execution     3      1      0      0
+           tiny_1.4e-08_buy / facts / fills     7      1      0      0
+          tiny_1.4e-08_buy / facts / ledger    29      2      0      0
+                     tiny_4e-09 / df / bars    40      0      0     40
+                   tiny_4e-09 / df / import     3      1      0      2
+                  tiny_4e-09 / facts / bars    40      0      0     40
+                tiny_4e-09 / facts / import     3      1      0      2
+               tiny_4e-09_buy / df / equity    20      0      0     20
+            tiny_4e-09_buy / df / execution     3      0      0      3
+                tiny_4e-09_buy / df / fills     7      0      0      7
+               tiny_4e-09_buy / df / ledger    29      0      0     29
+                  tiny_4e-09_buy / df / run     1      0      0      1
+           tiny_4e-09_buy / direct / equity    20      6      0      0
+        tiny_4e-09_buy / direct / execution     3      3      0      0
+            tiny_4e-09_buy / direct / fills     8      0      1      7
+           tiny_4e-09_buy / direct / ledger    30      0      1     29
+            tiny_4e-09_buy / facts / equity    20      0      0     20
+         tiny_4e-09_buy / facts / execution     3      0      0      3
+             tiny_4e-09_buy / facts / fills     7      0      0      7
+            tiny_4e-09_buy / facts / ledger    29      0      0     29
+               tiny_4e-09_buy / facts / run     1      0      0      1
+       tiny_4e-09_quarantine / facts / bars    40      0      0     20
+     tiny_4e-09_quarantine / facts / import     3      2      0      0
+outcomes and roots that differ (roots shortened):
+                    case   lane     table            field
+                    book     df    import             root
+                    book  facts    import             root
+          fixed_quantity     df    import             root
+          fixed_quantity  facts    import             root
+              tiny_4e-09     df    import          outcome
+              tiny_4e-09  facts    import          outcome
+          tiny_4e-09_buy direct execution          outcome
+            tiny_1.4e-08     df    import             root
+            tiny_1.4e-08  facts    import             root
+            long_decimal     df    import             root
+ hidden_bounds_violation     df    import          outcome
+ hidden_bounds_violation     df    import             root
+ hidden_bounds_violation     df    import quarantined_rows
+            long_decimal  facts    import             root
+   tiny_4e-09_quarantine  facts    import             root
+   tiny_4e-09_quarantine  facts    import quarantined_rows
+                csv_text    csv    import          outcome
+              tiny_4e-09     df    import             root
+              tiny_4e-09     df    import quarantined_rows
+          tiny_4e-09_buy     df       run          outcome
+          tiny_4e-09_buy     df execution          outcome
+              tiny_4e-09  facts    import             root
+              tiny_4e-09  facts    import quarantined_rows
+          tiny_4e-09_buy  facts       run          outcome
+          tiny_4e-09_buy  facts execution          outcome
+                csv_text    csv    import             root
+                                    a                                    b
+ 7f1baa9a049f48ea9e898d0d560fb780d3f4 e1631132a0b53cd21e366b467950ae3e94b4
+ f8a8971ed6d401cf7d1226bce8cd453b4983 cd8a1b6542dae3d2434af15adcf16002733c
+ d879d2d8c23e1bacc570c5995595c1cb5975 902f69f0520a73332934a7295e10c6ef176e
+ 608477a3df0be6b09a82c3e197060df17b62 8fabdf9fc3223609e2c12ec153b253b6f2b7
+              ledgr_ohlc_non_positive                             admitted
+ ledgr_availability_validation_failed                             admitted
+                              no_fill                               filled
+ 873fb1217914470fec5df6099f2cb6d9729a 2e9285c816de6aa1209890f140a1a8f88118
+ 46254c9dce9d9575d70d89b30adb3dd94ff8 4072fe0ba100ab9acdc57d402ddfad9569da
+ ef5e6f05667be17c57179de27542b36f08f8 f6a43770facc7baac196dd474283ceaac2da
+                             admitted                   ledgr_invalid_args
+ f7ccab06a0993c87cdae385813b907432334                                 <NA>
+                                    0                                 <NA>
+ a5df31e8948cd7dce24ed08eda81b3c30ed8 a48244c4fced6cd3ee7c08a897c7ce39a6ad
+ af61f6142891596eca25299523ddc4c6e3f1 6cad79e53cd38b7c080eec0ca388b624f70d
+                                    4                                    0
+              ledgr_ohlc_non_positive                             admitted
+                                 <NA> f1eea5e66d23c1b8161ad304e4f15d6926d6
+                                 <NA>                                    0
+                                 <NA>                            completed
+                                 <NA>                               filled
+                                 <NA> fdee6bf54710b295714e530dee46ea4606c7
+                                 <NA>                                    0
+                                 <NA>                            completed
+                                 <NA>                               filled
+                                 <NA> 00539a0eca447f5c9ed5661b9d75e59b0756
+
+== stored bars against the raw input doubles, arm baseline
+           group stored equals_input equals_round8 round_changes_value neither
+       df / ohlc   1112           28          1112                1084       0
+     df / volume    278           94           278                 184       0
+   direct / ohlc   1136         1136            40                1096       0
+ direct / volume    284          284           102                 182       0
+    facts / ohlc   1120           40          1120                1080       0
+  facts / volume    280           98           280                 182       0
+
+== stored bars against the raw input doubles, arm fill
+           group stored equals_input equals_round8 round_changes_value neither
+       df / ohlc   1112           28          1112                1084       0
+     df / volume    278           94           278                 184       0
+   direct / ohlc   1136         1136            40                1096       0
+ direct / volume    284          284           102                 182       0
+    facts / ohlc   1120           40          1120                1080       0
+  facts / volume    280           98           280                 182       0
+
+== stored bars against the raw input doubles, arm import
+           group stored equals_input equals_round8 round_changes_value neither
+       df / ohlc   1136         1136            40                1096       0
+     df / volume    284          102           284                 182       0
+   direct / ohlc   1136         1136            40                1096       0
+ direct / volume    284          284           102                 182       0
+    facts / ohlc   1168         1168            56                1112       0
+  facts / volume    292          110           292                 182       0
+
+== stored bars against the raw input doubles, arm both
+           group stored equals_input equals_round8 round_changes_value neither
+       df / ohlc   1136         1136            40                1096       0
+     df / volume    284          102           284                 182       0
+   direct / ohlc   1136         1136            40                1096       0
+ direct / volume    284          284           102                 182       0
+    facts / ohlc   1168         1168            56                1112       0
+  facts / volume    292          110           292                 182       0
+

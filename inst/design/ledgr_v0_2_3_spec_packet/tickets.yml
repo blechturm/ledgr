@@ -8508,8 +8508,21 @@ cuts:
   - id: 44
     name: "Exact prices and per-instrument quantity steps (macro WS10, precision)"
     cut: "2026-12-18"
-    status: "draft"
+    status: "open"
     revision: "3, applying cut_review_44.md F1 to F9 and cut_review_44_round2.md R1 and R2 (2026-12-18). Not accepted."
+    accepted: >-
+      2026-12-18 by the maintainer. Asked "Do you accept Cut 44 as drafted
+      at commit 717a258e, so that I start with ticket LDG-3345?", he first
+      asked for an overview of the cut and then answered "tackle Workstream
+      73 in one go. once finished start a clean context codex cli agent and
+      task it with code review. iterate until all is green". Claude's
+      reading: this accepts the cut as drafted at 717a258e (revision 3,
+      after the cut review's rounds 1 and 2) with its decisions (1) to
+      (18), and instructs workstream 73's implementation followed by its
+      Codex close review, iterated to PASS; a third correction round still
+      goes to the maintainer. Workstream 74 starts after workstream 73's
+      review is accepted. Private runs and the timing window still wait
+      for his word that the machine is free. No push is authorized.
     opening: >-
       Drafted by Claude on 2026-12-18 at 1ec67747 (branch
       claude/ws10-records; release/v0.2.3 is the same commit; R/, src/ and
@@ -9607,14 +9620,14 @@ workstreams:
   - id: 73
     name: "Exact prices: import, fill price and identity rule 7 (macro WS10, D1, D2)"
     cut: 44
-    status: "draft"
+    status: "open"
     depends_on_workstream: null
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "after LDG-3347's verification, before workstream 74 starts", reason: "Check that the base records and input doubles were frozen from the pinned base build before any product edit and that the comparison reads those files and can fail (alter one price bit, one quantity and one key in scratch). Check both import lanes against direct seal on the same doubles: the 4e-9 and 1.4e-8 witnesses, long valid decimals, a raw bounds violation that the old round hid, positive prices with zero volume, and unchanged volume bits; refusal and quarantine each as its lane did before; CSV parsing apart from the import rule; Windows and Ubuntu. Check that no round of a price remains on the import, seal, execution or accounting path and that the price_round_digits argument is gone with no second rounding path left, by reading the code and not only by search; the instrument-field encoder's round stays. Check with fixed quantities that the spread and fee bases and their order are unchanged. Check the four arms under decision (13): between arms with equal stored opens, sides and quantities (baseline against fill-only, import-only against combined) no fee changes and the old booked price is the eight-decimal round of the new transformed price; import changes are proved from the frozen raw input doubles; a changed fee is attributed to a changed input price or quantity through the unchanged cost steps; a changed later quantity or fill admission is traced to changed cash through the existing sizing and affordability arithmetic; every unaffected field is equal. Check that no replacement fixture value was recorded from the candidate as its own expectation, that each replaced fixture's PROVENANCE.md names authority, inputs, command, source commit and digests, that unaffected pin cells are kept, and that every changed test or record is in LDG-3345's inventory. Check identity rule 7: every config, session and saved sweep carries it as an exact integer, a rule-6 config, session, sweep or store refuses with its classed condition and is not coerced, decision (5)'s separate key dispositions are true of the code: with other projected inputs fixed the walk-forward candidate_key and ordinary-sweep reproduction key do not change from the rule bump alone, while a walk-forward reproduction key changes through source_sweep.sweep_id because it carries session_id, and snapshot hash rule 5 is untouched. Check that each rewritten test states the exact rule in its existing topic file and that no setup or expectation was weakened. Check that the installed contract text is true of the code. Walk the seven shapes on the touched ingest and fold lines. Say independently whether the frozen cases and the four arms are the right inputs for workstream 74's same-snapshot control."}
   - id: 74
     name: "Per-instrument quantity steps in the shared sizing (macro WS10, D3, D4)"
     cut: 44
-    status: "draft"
+    status: "open"
     depends_on_workstream: 73
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "after LDG-3352's final verification, before the cut closes", reason: "Check the arithmetic against synthesis Section 3 with an oracle that shares no code with the implementation: both rules, every digit count 1 to 7, the bound K = 2^52 - 2 and the quotient refusal, zero budget and underflow, adjacent doubles, the held add whose nominal step overspends, and the cases that need more than one neighbour; rerun the oracle, alter the implementation in scratch (quotient only, one neighbour only, no upper bound, nominal increment) and confirm the frozen table fails. Check the diagnostic mapping apart from the arithmetic, field by field and in the summary, against decision (10), including a collapsed held add, an add from zero that collapses, zero budget and underflow. Check on the same exact-price snapshot content that an omitted declaration, NULL and an all-ones declaration give identical configuration identity, targets, diagnostics, fills, cash and equity, bit for bit, and that the whole-unit code path has no new check. Check a call that mixes step-one and fractional instruments: each step-one instrument's target and sizing evidence equal today's arithmetic for the same context, requested values and scale, bit for bit, and a fractional refusal in that call returns no partial target or sizing note. Check both verbs, both clocks, kept and reserved holdings, index leavers, unavailable prices, scaled budgets, a weighted zero that requests a sale against a collapsed add that keeps the holding, actionable buys, partial exits, FIFO lots, terminal outcomes and reread after reopen. Check that a fractional declaration changes only the two native sizing verbs: a full raw named target off the declared grid stays literal through execution. Check on the existing bar-native fixed-basket sweep path that a fractional-helper case has equal canonical-R and selected spot-FIFO outcomes and retained evidence, and that declared-session compiled admission still refuses at preparation; no compiled code or admission capability was added. Check the declaration's validation and its classed refusals, the stored form of decision (4) and its strict reader, and the quantity-step rule binding in the store fingerprint with the cross-workstream refusal. Check identity with one effective step changed and every other input fixed: run config_hash, sweep candidate reproduction key, walk-forward train and test candidate_key and session_id each change, before and after saved reopen and promotion, while omitted, NULL and explicit ones stay equal. Check every carrier of decision (8): the policy and its resulting targets survive sweep save and open, promotion (also into an experiment with a different declaration, where the candidate's recorded policy is used), walk-forward candidate extraction and promotion, workers, reopen and same-format recovery, and plan and reopened evidence carry the decided wording. Check that the only route from declaration to sizing is the one private hand-off, with no public context field, snapshot column, helper argument or inspection argument, and that experiment-form inspection gives the run's first-pulse target and sizing evidence while the snapshot form sizes in whole units. Check the range refusal is classed, raised before any target is returned, and clamps nothing. Recompute the timing record from the raw files against the bounds frozen beforehand and confirm the host rule and that every attempt is kept. Check that the private replay's committed record holds counts and a verdict only, and that no private row, value or path is in a committed file. Check the installed contract text, help and taught examples against the code. Walk the seven shapes on the sizing helper, and say whether the stated exception (the bounded search over the failing instruments of one pulse) is as small as recorded."}
@@ -17995,7 +18008,7 @@ tickets:
   - id: "LDG-3345"
     title: "Freeze the base price records, build the four-arm comparison and inventory what will change, before any product edit"
     workstream: 73
-    status: "open"
+    status: "complete"
     priority: "P1"
     effort: "M"
     dependencies: []
@@ -18057,6 +18070,67 @@ tickets:
         ticket.
       - >-
         No private row, value or path is in a committed file.
+    evidence:
+      - >-
+        2026-12-18. No file under R/, src/ or tests/ changed. Record:
+        dev/bench/v0_2_3_cut44_precision/README.md, section LDG-3345, with the
+        tools beside it. Base: commit 717a258e (R/ and src/ as at 3e416e78),
+        its own worktree, installed from a copy into four libraries per
+        platform (baseline, exact import only, exact fill only, both; the
+        changed arms are exact text substitutions that stop when their text
+        is not found once): Windows R 4.6.1 and Ubuntu 24.04 under WSL,
+        R 4.6.0, both duckdb 2.0.1 (Ubuntu's system duckdb 1.5.2 is refused
+        by ledgr; 2.0.1 went into a scratch library).
+        Acceptance 1, base records. Sixteen registered cases on up to three
+        lanes, written as one row per cell with doubles as their eight
+        bytes, with the raw input doubles of every case; the full tables
+        stay outside the repository (about 2 MB per arm and platform) with
+        their sha256 in records/digests.csv, as Cut 43's frozen records did.
+        The same base build twice: 25,971 cells, none differing. The
+        comparison reports each planted fault: one price bit, one quantity,
+        one key, one stored bar bit; and the fill-round relation one fee bit
+        and one price that is not the round (check_selftest.R).
+        Acceptance 2, four arms on both platforms. Windows and Ubuntu are
+        equal cell for cell on all four arms and byte for byte on all 48
+        fixture files. With equal stored prices (baseline against fill,
+        import against both): 408 ledger events each, all with equal side
+        and quantity; the price changes on 276 and on 408; no fee differs;
+        every old price is the eight-decimal round of the new one. Stored
+        against input: with the import round every stored price on the two
+        import lanes is the round of its input, without it every stored
+        price equals its input, direct seal stores its input in every arm,
+        volume keeps its round. Outcomes: a positive 4e-9 bar is refused by
+        both import lanes and admitted with exact import; a sealed next open
+        of 4e-9 gives no fill and fills at 4e-9 with the exact fill price;
+        1.4e-8 is stored and filled as 1e-8 before and as 1.4e-8 after; a
+        high below its close by 3e-9 is admitted by ledgr_snapshot_from_df()
+        today and refused with exact import; the CSV case stores the
+        parser's own doubles. Fees on the costed book do change between
+        baseline and import, because the imported opens differ.
+        Acceptance 3, inventory. The whole suite with debug on against each
+        Windows arm: baseline 8,310 expectations and no failure; import 24
+        failures and 2 errors, fill 24, both 41 and 2. They sit in ten test
+        blocks of six files and nowhere else
+        (records/suite/inventory.csv): two blocks of
+        test-snapshot-bar-validation.R that state the round (LDG-3346); the
+        pin-backed costed run, tight-cash run, sizing-notice run and risk
+        decisions, twelve fixture files, eleven of which the import arm
+        already changes (LDG-3346, then LDG-3347); the resolver fixture and
+        three literal tests (LDG-3347). Owned by LDG-3347 without an arm
+        showing them: the three calls that pass price_round_digits, and the
+        identity and format pins of rule 6, listed in the record. fixture_arm.R
+        reproduces all twelve fixture files byte for byte from the baseline
+        arm and yields the import and both arms' tables
+        (records/fixtures/), produced from the base commit before any
+        product edit. Attribution of the fixture changes: the three
+        scenarios' stored prices against their traced inputs as above; on
+        fills with equal side and quantity no fee differs and every old
+        price is the round of the new one; in the costed run 70 of 90
+        compared fills differ in quantity (the weight cap sizes them from
+        equity), the first on 2021-01-08, after booked cash differs on
+        2021-01-07; the other scenarios have no differing quantity.
+        Acceptance 4. Every case is synthetic; no private row, value or path
+        is in a committed file.
   - id: "LDG-3346"
     title: "Store imported open, high, low and close exactly on both import lanes"
     workstream: 73

@@ -1,0 +1,13 @@
+"fixture","cells","import","fill","both","fills","same_side_qty","price_changed","fee_differs","not_the_round","qty_differs"
+"fold-accounting/costed-run-fills.csv",405,120,144,156,90,20,20,0,0,70
+"fold-accounting/costed-run-ledger-events.csv",450,177,195,209,90,20,20,0,0,70
+"fold-accounting/costed-run-equity-curve.csv",120,81,80,81,NA,NA,NA,NA,NA,NA
+"fold-accounting/cost-resolution.csv",272,0,12,12,68,68,24,0,0,0
+"fold-carrier/tight-cash-ledger-events.csv",50,0,0,10,10,10,5,0,0,0
+"fold-carrier/tight-cash-equity-curve.csv",40,16,0,24,NA,NA,NA,NA,NA,NA
+"fold-carrier/tight-cash-diagnostics.csv",550,39,0,48,NA,NA,NA,NA,NA,NA
+"strategy-outputs/sizing-diagnostics.csv",288,19,0,22,NA,NA,NA,NA,NA,NA
+"strategy-outputs/sizing-fills.csv",27,0,0,4,6,6,3,0,0,0
+"strategy-outputs/sizing-ledger.csv",30,0,0,6,6,6,3,0,0,0
+"strategy-outputs/sizing-equity.csv",120,58,0,87,NA,NA,NA,NA,NA,NA
+"risk/risk-decisions.csv",630,146,140,146,NA,NA,NA,NA,NA,NA

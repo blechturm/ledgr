@@ -1,0 +1,3 @@
+R version 4.6.0 (2026-04-24)
+platform x86_64-pc-linux-gnu
+duckdb 2.0.1

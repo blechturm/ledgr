@@ -1,0 +1,7 @@
+"ledger","old","new","first_differing_quantity","first_differing_cash","cash_first"
+"fold-accounting/costed-run-ledger-events.csv","baseline","fill","2021-01-08T00:00:00Z","2021-01-07T00:00:00Z",TRUE
+"fold-accounting/costed-run-ledger-events.csv","import","both","2021-01-08T00:00:00Z","2021-01-07T00:00:00Z",TRUE
+"fold-carrier/tight-cash-ledger-events.csv","baseline","fill",NA,NA,TRUE
+"fold-carrier/tight-cash-ledger-events.csv","import","both",NA,"2021-01-06T00:00:00Z",TRUE
+"strategy-outputs/sizing-ledger.csv","baseline","fill",NA,NA,TRUE
+"strategy-outputs/sizing-ledger.csv","import","both",NA,"2021-01-05T00:00:00Z",TRUE
