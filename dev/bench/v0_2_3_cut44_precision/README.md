@@ -946,3 +946,42 @@ three whole-unit controls byte-equal to workstream 73's record; the whole
 suite 8,457 expectations, 0 failed, with debug on and with debug off;
 `tools/debug-comparison.R` identical (12 workloads, 57 outputs); advisory
 lint 230 files, 0 findings.
+
+## LDG-3352: the timing record (decision (15))
+
+Protocol `cut44-precision-1` of the shared harness
+([protocol.md](../timing/protocols/cut44-precision-1/protocol.md)),
+registered at `a524b541` before the first slot: four whole-unit cells (a
+weighted rebalance and an `add_value` adjust on bars, a rebalance on
+declared sessions, a three-candidate sweep) and one fractional cell, each
+slot sealing its own synthetic snapshot outside the clock; eight
+alternating fresh-process pairs per cell; High performance plan,
+affinity 0xFFFF, debug off; the gate rule in
+[timing/gates.R](timing/gates.R). The maintainer released the machine on
+2026-12-18 ("machine is free after codex, run the timing window").
+
+1. **A/A**, base `717a258e` against itself, attempt 1, complete, valid
+   under the shared checker and with no foreign R process in any row or
+   snapshot. Its noise put every whole-unit bound at the floor:
+   `1 + max(0.03, 3 |r_AA - 1|)` = 1.03
+   ([timing/bounds.csv](timing/bounds.csv), committed at `ebc2276e`
+   before the gate window; the gate session's harness commit is
+   `ebc2276e`).
+2. **Gate**, base `717a258e` against the final candidate `eba9e92c`,
+   attempt 1, 2026-12-18 20:30 to 20:44 UTC, complete and valid on the same
+   terms. Every whole-unit cell passes:
+
+| Cell | Base median (s) | Candidate median (s) | Ratio | Bound |
+| --- | ---: | ---: | ---: | ---: |
+| `run_rebalance_bars` | 2.598 | 2.594 | 0.999 | 1.03 |
+| `run_adjust_bars` | 2.254 | 2.297 | 1.019 | 1.03 |
+| `run_rebalance_sessions` | 2.038 | 2.052 | 1.007 | 1.03 |
+| `sweep_rebalance_bars` | 3.297 | 3.280 | 0.995 | 1.03 |
+
+The fractional cell, reported apart with no verdict and no claim: the base
+sizes it in whole units and the candidate on its steps, so the two arms do
+different work; medians 2.596 s and 2.720 s (ratio 1.048). Every cell and
+both windows are in [timing/record.csv](timing/record.csv); the raw
+attempt directories stay outside the repository (they name local library
+paths). No retry was made. If a later review changes a file under `R/` or
+`src/`, whether this record stands returns to the maintainer.

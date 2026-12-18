@@ -1,0 +1,11 @@
+window,cell,clock,pairs,median_base_s,median_candidate_s,ratio,bound,verdict
+aa,run_rebalance_bars,run,8,2.619964,2.601388,0.992910,,noise
+aa,run_adjust_bars,run,8,2.274975,2.295223,1.008901,,noise
+aa,run_rebalance_sessions,run,8,2.059978,2.054533,0.997357,,noise
+aa,sweep_rebalance_bars,sweep,8,3.292870,3.309239,1.004971,,noise
+aa,run_rebalance_fractional,run,8,2.611013,2.616903,1.002256,,noise
+gate,run_rebalance_bars,run,8,2.597672,2.593936,0.998562,1.030000,PASS
+gate,run_adjust_bars,run,8,2.253596,2.297112,1.019310,1.030000,PASS
+gate,run_rebalance_sessions,run,8,2.037506,2.052313,1.007267,1.030000,PASS
+gate,sweep_rebalance_bars,sweep,8,3.296507,3.280154,0.995039,1.030000,PASS
+gate,run_rebalance_fractional,run,8,2.596309,2.720466,1.047821,,reported apart
