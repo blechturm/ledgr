@@ -7,7 +7,7 @@ test_that("affordability credits accepted sales first and scans purchases in sta
     actionable_k = 1:3, member = rep(TRUE, 3), exec_ts = 1577957400, next_open = rep(10, 3),
     execution_view = list(member = rep(TRUE, 3), restricted = rep(FALSE, 3),
       reason_offset = integer(3), reason_count = integer(3), reason_code = integer()), epoch_valid = TRUE,
-    cost_resolver = ledgr:::ledgr_cost_resolver_from_model(ledgr::ledgr_cost_zero(), price_round_digits = 16L),
+    cost_resolver = ledgr:::ledgr_cost_resolver_from_model(ledgr::ledgr_cost_zero()),
     cash = 0, instrument_ids = ids)
   expect_identical(ids[plan$fill$pos], c("Abuy", "Sell"))
   expect_equal(plan$fill$qty, c(10, 10), tolerance = 0)
@@ -24,7 +24,7 @@ test_that("rejected sales fund no purchases and no-bar execution never fabricate
       next_open = c(if (missing) NA_real_ else 10, 10),
       execution_view = list(member = rep(TRUE, 2), restricted = c(!missing, FALSE),
         reason_offset = reasons$offset, reason_count = reasons$count, reason_code = reasons$code), epoch_valid = TRUE,
-      cost_resolver = ledgr:::ledgr_cost_resolver_from_model(ledgr::ledgr_cost_zero(), price_round_digits = 16L),
+      cost_resolver = ledgr:::ledgr_cost_resolver_from_model(ledgr::ledgr_cost_zero()),
       cash = 0, instrument_ids = c("Sell", "Buy"))
     expect_length(plan$fill$k, 0L)
     expect_equal(plan$expected_final_cash, 0, tolerance = 0)
@@ -38,7 +38,7 @@ test_that("the fixed affordability tolerance admits a deficit below 1e-8 and rej
     plan <- ledgr:::ledgr_plan_pulse(context_pos = 1L, target_qty = 1, position = 0, actionable_k = 1L,
       member = TRUE, exec_ts = 1577957400, next_open = price, epoch_valid = TRUE,
       execution_view = list(member = TRUE, restricted = FALSE, reason_offset = 0L, reason_count = 0L, reason_code = integer()),
-      cost_resolver = ledgr:::ledgr_cost_resolver_from_model(ledgr::ledgr_cost_zero(), price_round_digits = 16L),
+      cost_resolver = ledgr:::ledgr_cost_resolver_from_model(ledgr::ledgr_cost_zero()),
       cash = 0, instrument_ids = "Buy")
     if (price == 5e-9) {
       expect_length(plan$fill$k, 1L)

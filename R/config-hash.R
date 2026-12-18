@@ -33,9 +33,9 @@ config_hash_payload <- function(config) {
   payload$sweep_retention <- NULL
   if (is.list(payload$data)) {
     payload$data$snapshot_db_path <- NULL
-    # Identity rule 6 retains content-based snapshot identity from rule 4 and
-    # the unified canonical execution semantics of rule 5, without the
-    # retired execution-mode and checkpoint fields (LR-12, LR-20).
+    # Identity rule 7 keeps rule 6's payload: content-based snapshot identity
+    # from rule 4 and the unified canonical execution semantics of rule 5,
+    # without the retired execution-mode and checkpoint fields (LR-12, LR-20).
     payload$data$snapshot_id <- NULL
   }
   if (is.list(payload$sweep)) {
@@ -63,5 +63,8 @@ config_hash_payload <- function(config) {
 }
 
 
-# Run and session identity bind the sealed snapshot content hash.
-ledgr_identity_rule_version <- 6L
+# Run and session identity bind the sealed snapshot content hash. Rule 7 is
+# rule 6's fields under exact-price execution: the booked fill price is the
+# stored next open at zero cost and the final transformed price otherwise,
+# with no rounding (contract-execution-cost-model).
+ledgr_identity_rule_version <- 7L

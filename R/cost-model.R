@@ -365,7 +365,7 @@ ledgr_cost_step_from_payload <- function(step) {
   )
 }
 
-ledgr_cost_resolver_from_model <- function(cost_model, price_round_digits = 8L) {
+ledgr_cost_resolver_from_model <- function(cost_model) {
   cost_model <- ledgr_cost_validate_model(cost_model)
   # The steps compiled once (deletion-readiness seed v2 Section 4.4): the
   # spread as its buy and sell multipliers, each fee as its amount or rate.
@@ -382,38 +382,33 @@ ledgr_cost_resolver_from_model <- function(cost_model, price_round_digits = 8L) 
     }
   })
   force(steps)
-  force(price_round_digits)
   # A batch resolver: one call prices every fill of a pulse.
   resolver <- function(side, qty, open) {
     ledgr_cost_model_resolve(
       side = side,
       qty = qty,
       open = open,
-      steps = steps,
-      price_round_digits = price_round_digits
+      steps = steps
     )
   }
   structure(resolver, class = c("ledgr_cost_resolver", "function"))
 }
 
-ledgr_cost_resolver_from_plan_json <- function(cost_plan_json, price_round_digits = 8L) {
-  ledgr_cost_resolver_from_model(
-    ledgr_cost_plan_reconstruct(cost_plan_json),
-    price_round_digits = price_round_digits
-  )
+ledgr_cost_resolver_from_plan_json <- function(cost_plan_json) {
+  ledgr_cost_resolver_from_model(ledgr_cost_plan_reconstruct(cost_plan_json))
 }
 
 # The compiled cost steps on a batch of fills (Synthesis 3.3,
 # contract-execution-cost-model): `side` is +1 (buy) or -1 (sell), `qty` the
 # unsigned quantity and `open` the next-open price of each fill. Steps apply
 # in their compiled order to whole columns; the loop runs over the fixed step
-# list, not over fills. The notional fee uses the spread-adjusted, unrounded
-# price; the price is rounded last.
+# list, not over fills. The notional fee uses the spread-adjusted price. The
+# price returned is the transformed price itself, or the open when no step
+# transforms it; nothing rounds it.
 ledgr_cost_model_resolve <- function(side,
                                      qty,
                                      open,
-                                     steps,
-                                     price_round_digits = 8L) {
+                                     steps) {
   # The resolver seam's stable classes (?ledgr_condition_classes): the wrong
   # batch shape is refused before any step applies.
   if (!is.numeric(side) || !is.numeric(qty) || length(side) != length(qty)) {
@@ -430,12 +425,11 @@ ledgr_cost_model_resolve <- function(side,
     } else if (step$kind == 2L) {
       fee <- fee + step$amount
     } else if (step$kind == 3L) {
-      # Notional fees use the spread-adjusted pre-rounding price. The exposed
-      # fill price is rounded separately below for ledger cash arithmetic.
+      # Notional fees use the spread-adjusted price; a chain puts its price
+      # transforms before its fees.
       fee <- fee + abs(as.numeric(qty) * price) * step$bps / 10000
     }
   }
-  price <- round(price, digits = as.integer(price_round_digits))
   # The output shape, a check on ledgr's own resolve (seed v2 Section 4.4).
   if (.ledgr_debug && (length(price) != length(qty) || length(fee) != length(qty))) {
     rlang::abort("The cost resolver must return one price and one fee per fill.",

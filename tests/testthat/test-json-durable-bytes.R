@@ -54,7 +54,7 @@ encode_in_locale <- function(locale) {
     "  quit(save = 'no')",
     "}",
     "params <- list(a_key = 1L, B_key = 2L, `_key` = 3L, weights = c(a_w = 1, B_w = 2, `_w` = 3))",
-    "config <- list(identity_rule_version = 6L, data = list(snapshot_id = 'local', snapshot_hash = 'hash'),",
+    "config <- list(identity_rule_version = 7L, data = list(snapshot_id = 'local', snapshot_hash = 'hash'),",
     "  risk_chain = list(risk_chain_hash = 'risk', risk_plan_json = '{}'),",
     "  history = ledgr:::ledgr_history_policy_identity(ledgr::ledgr_history_policy()), strategy = list(params = params))",
     "cat('ORDER=', paste(sort(c('a_key', 'B_key', '_key')), collapse = ','), '\\n', sep = '')",

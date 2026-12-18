@@ -103,14 +103,14 @@ test_that("saved-sweep reopening validates the current catalogue and refuses an 
   sweep <- ledgr::ledgr_sweep(exp, ledgr::ledgr_grid_named(one = list(strategy = list())))
   ledgr::ledgr_sweep_save(sweep, snapshot, sweep_id = "current-sweep")
   con <- disposable_connection(snapshot$db_path)
-  expect_identical(attr(ledgr::ledgr_sweep_open(snapshot, "current-sweep"), "identity_rule_version"), 6L)
+  expect_identical(attr(ledgr::ledgr_sweep_open(snapshot, "current-sweep"), "identity_rule_version"), 7L)
   DBI::dbExecute(con, "UPDATE sweeps SET sweep_schema_version = 6 WHERE sweep_id = 'current-sweep'")
   expect_error(ledgr::ledgr_sweep_open(snapshot, "current-sweep"), "schema version 6", fixed = TRUE,
     class = "ledgr_sweep_schema_incompatible")
   DBI::dbExecute(con, "UPDATE sweeps SET sweep_schema_version = 7 WHERE sweep_id = 'current-sweep'")
   DBI::dbExecute(con, "UPDATE sweeps SET identity_rule_version = 4 WHERE sweep_id = 'current-sweep'")
   expect_error(ledgr::ledgr_sweep_open(snapshot, "current-sweep"), class = "ledgr_sweep_schema_incompatible")
-  DBI::dbExecute(con, "UPDATE sweeps SET identity_rule_version = 6 WHERE sweep_id = 'current-sweep'")
+  DBI::dbExecute(con, "UPDATE sweeps SET identity_rule_version = 7 WHERE sweep_id = 'current-sweep'")
   before <- DBI::dbReadTable(con, "sweeps")
   DBI::dbExecute(con, "ALTER TABLE sweeps ADD COLUMN surprise INTEGER")
   expect_error(ledgr::ledgr_sweep_open(snapshot, "current-sweep"), "extra column sweeps.surprise", fixed = TRUE,
@@ -133,7 +133,7 @@ test_that("stored runs and walk-forward sessions refuse missing differently type
   con <- disposable_connection(snapshot$db_path)
   meta <- ledgr:::ledgr_json_read_nested(DBI::dbGetQuery(con,
     "SELECT meta_json FROM walk_forward_sessions WHERE session_id = ?", params = list(wf$session_id))$meta_json)
-  expect_identical(meta$identity_rule_version, 6L)
+  expect_identical(meta$identity_rule_version, 7L)
   for (rule in list(NULL, "6", 4L)) {
     config <- bt$config
     config$identity_rule_version <- rule

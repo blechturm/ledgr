@@ -731,10 +731,12 @@ Accepted change pending: [OMS order lifecycle](decisions.md#oms-order-lifecycle)
   consume these fields. Cost-grid sweep composition remains separate future
   work.
 - Cost resolution applies price transforms first. Notional fees use the
-  spread-adjusted, unrounded execution price; the exposed `fill_price` is then
-  rounded separately to eight digits by default for ledger cash arithmetic.
-  Fill price, fee, cash delta and event metadata retain those distinct,
-  deterministic values.
+  spread-adjusted execution price. The booked
+  `fill_price` is the stored next open when no step transforms the price, and
+  the final transformed price otherwise; nothing rounds it, to a tick or to a
+  number of decimals, and no cash amount is rounded. Fill price, fee, cash
+  delta and event metadata retain those distinct, deterministic values
+  (Cut 44 LDG-3347).
 
 <a id="contract-execution-target-risk"></a>
 ### Target-Risk Transformation
@@ -798,27 +800,39 @@ Accepted change pending:
   `config_hash` identifies the logical execution config after removing
   store-local and run-local fields such as DuckDB paths, `run_id`, and
   declaration-order diagnostics. Every run records `identity_rule_version`.
-  Under identity rule 6 the config carries the sealed
+  Under identity rule 7 the config carries the sealed
   `data.snapshot_hash` and `config_hash` drops the store-local
   `data.snapshot_id`, so identical content sealed under two snapshot IDs gives
   equal identity and different content under one reused ID does not; the
   walk-forward `experiment_hash` and `session_id` follow, and each session
-  records the rule in its `meta_json`. Rule 6 retains rule 4's removal of the
+  records the rule in its `meta_json`. Rule 7 carries rule 6's fields and
+  means exact-price execution (see
+  [the cost-model rules](#contract-execution-cost-model)): for the same
+  snapshot, cost plan and sizing, a rule-7 identity is not a rule-6 identity.
+  The bump changes the identities that derive from the config: `config_hash`,
+  the walk-forward `experiment_hash` and `session_id`. The walk-forward
+  `candidate_key` and an ordinary sweep's candidate reproduction key have no
+  identity-rule input and, with their other inputs fixed, do not change from
+  the bump alone; a walk-forward candidate's reproduction key does, because
+  its source sweep is the `session_id`. Exact-price execution is told apart
+  by the config-derived identity, by the session where there is one, and by
+  the current-only store and saved-sweep gates; a saved sweep also records
+  `identity_rule_version` on its parent row (Cut 44 LDG-3347). Rule 6 retained rule 4's removal of the
   feature-retention switch and deterministic direct captures of indicator
   functions and rule 5's binding of the causal-history policy, axis, cutoff
-  and treatment rule versions. It removes the execution-mode and checkpoint
+  and treatment rule versions. It removed the execution-mode and checkpoint
   fields (`engine.execution_mode`, `engine.checkpoint_every`, and an
   execution-mode or checkpoint key in `engine.control`) from the config, and
   the execution mode from the walk-forward experiment payload, so
   `config_hash`, the walk-forward `experiment_hash` and `session_id`, and
-  identities derived from them change; snapshot, feature, cost, risk and
-  policy identities are unchanged (LR-12,
-  LR-20). A config that still carries a retired `engine` field refuses with
+  identities derived from them changed; snapshot, feature, cost, risk and
+  policy identities were unchanged (LR-12,
+  LR-20), and rule 7 keeps all of that. A config that still carries a retired `engine` field refuses with
   `ledgr_invalid_config`, and a retired key in `engine.control` with
   `ledgr_retired_control`; neither is dropped silently. Declared and assumed
   price bases remain distinct; worker and resource controls are excluded.
-  Every config and session carries identity rule 6 as the exact integer
-  `6L`; a missing, differently typed or different rule is refused rather
+  Every config and session carries identity rule 7 as the exact integer
+  `7L`; a missing, differently typed or different rule is refused rather
   than coerced, inferred or migrated.
   `feature_set_hash` identifies resolved
   concrete feature definitions by feature fingerprints. `feature_params_hash`
@@ -2831,7 +2845,7 @@ and `AAA` a held nonmember, each holding 5:
   constructor-owned captured values through `params$data_hash`; public source or
   adapter labels do not authorize that private route.
 - Bar-native indicator fingerprints omit declared-session history
-  declarations. Under identity rule 6, as under rule 5, a declared-session feature fingerprint binds the bar-native
+  declarations. Under identity rule 7, as under rules 5 and 6, a declared-session feature fingerprint binds the bar-native
   fingerprint (functions, captures, `id`, `requires_bars`, `stable_after` and
   `params`, which carry the TTR version and algorithm arguments) together with
   the history class, gap behavior, required fields, input-carry family,

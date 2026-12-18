@@ -27,7 +27,8 @@ test_that("saved candidates, promotion and direct runs preserve cost identity an
   model <- ledgr::ledgr_cost_chain(ledgr::ledgr_cost_spread_bps(20), ledgr::ledgr_cost_fixed_fee(2))
   exp <- ledgr::ledgr_experiment(snapshot, strategy, opening = ledgr::ledgr_opening(1000), cost_model = model)
   sweep <- ledgr::ledgr_sweep(exp, ledgr::ledgr_grid_named(two = list(strategy = list(qty = 2))), seed = 4L)
-  # Buy two at 10.01, fee 2: cash 977.98, marked value 24, equity 1001.98.
+  # Buy two at 10 plus half of 20 bps (about 10.01), fee 2: cash 977.98,
+  # marked value 24, equity 1001.98.
   expect_equal(sweep$final_equity, 1001.98, tolerance = 0)
   ledgr::ledgr_sweep_save(sweep, snapshot, sweep_id = "cost")
   candidate <- ledgr::ledgr_candidate(ledgr::ledgr_sweep_open(snapshot, "cost"), "two")
@@ -44,7 +45,8 @@ test_that("saved candidates, promotion and direct runs preserve cost identity an
   expect_identical(exp$cost_model_hash, hash)
   fills <- ledgr::ledgr_results(promoted, "fills")
   expect_identical(fills$qty, 2)
-  expect_identical(fills$price, 10.01)
+  # The booked price is the open times one plus half the spread, unrounded.
+  expect_identical(fills$price, 10 * (1 + 20 / 20000))
   expect_identical(fills$fee, 2)
   expect_equal(tail(ledgr::ledgr_results(direct, "equity")$equity, 1), 1001.98, tolerance = 0)
   different <- ledgr::ledgr_experiment(snapshot, strategy, opening = ledgr::ledgr_opening(1000),

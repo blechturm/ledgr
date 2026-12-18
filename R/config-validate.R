@@ -428,7 +428,7 @@ validate_ledgr_config <- function(config) {
       class = "ledgr_invalid_config"
     )
   }
-  # Identity rule 6 has no mode or checkpoint field (LR-12, LR-20): a config
+  # The identity rule has no mode or checkpoint field (LR-12, LR-20): a config
   # carrying one is not a current-rule config, and is refused, not trimmed.
   if (is.list(config$engine)) {
     stale <- intersect(names(config$engine), ledgr_retired_control_keys)

@@ -30,7 +30,7 @@ test_that("walk-forward recovery locators stay outside run, candidate and sessio
   expect_identical(identities[[1]], identities[[2]])
 })
 
-test_that("content-equivalent snapshots share rule 6 execution identity across IDs and stores", {
+test_that("content-equivalent snapshots share rule 7 execution identity across IDs and stores", {
   bars <- constant_bars(list(AAA = c(10, 10, 12)))
   strategy <- function(ctx, params) c(AAA = 1)
   configs <- list()
@@ -48,7 +48,7 @@ test_that("content-equivalent snapshots share rule 6 execution identity across I
   hashes <- vapply(configs, ledgr:::config_hash, "")
   expect_identical(hashes[[1]], hashes[[2]])
   expect_false(identical(hashes[[1]], hashes[[3]]))
-  expect_identical(configs[[1]]$identity_rule_version, 6L)
+  expect_identical(configs[[1]]$identity_rule_version, 7L)
   for (bad in list(NULL, 6, 5L, "6")) {
     config <- configs[[1]]
     config$identity_rule_version <- bad
@@ -276,32 +276,32 @@ test_that("stored runs, saved sweeps and walk-forward sessions under another ide
   con <- ledgr:::get_connection(snapshot)
   close(ledgr::ledgr_run(exp, run_id = "rule"))
   json <- DBI::dbGetQuery(con, "SELECT config_json FROM runs WHERE run_id = 'rule'")$config_json
-  expect_match(json, '"identity_rule_version":6,', fixed = TRUE)
+  expect_match(json, '"identity_rule_version":7,', fixed = TRUE)
   # A different rule, a differently typed rule and a missing rule.
-  for (stored in c('"identity_rule_version":5,', '"identity_rule_version":"6",', "")) {
+  for (stored in c('"identity_rule_version":6,', '"identity_rule_version":"7",', "")) {
     DBI::dbExecute(con, "UPDATE runs SET config_json = ? WHERE run_id = 'rule'",
-      params = list(sub('"identity_rule_version":6,', stored, json, fixed = TRUE)))
+      params = list(sub('"identity_rule_version":7,', stored, json, fixed = TRUE)))
     e <- expect_error(ledgr::ledgr_run_open(snapshot, "rule"), class = "ledgr_invalid_run")
     expect_s3_class(e$parent, "ledgr_invalid_config")
-    expect_match(conditionMessage(e$parent), "identity_rule_version must be the integer 6L", fixed = TRUE)
+    expect_match(conditionMessage(e$parent), "identity_rule_version must be the integer 7L", fixed = TRUE)
   }
   DBI::dbExecute(con, "UPDATE runs SET config_json = ? WHERE run_id = 'rule'", params = list(json))
   reopened <- ledgr::ledgr_run_open(snapshot, "rule")
-  expect_identical(reopened$config$identity_rule_version, 6L)
+  expect_identical(reopened$config$identity_rule_version, 7L)
   close(reopened)
   ledgr::ledgr_sweep_save(ledgr::ledgr_sweep(exp, data.frame(row.names = 1)), snapshot, sweep_id = "rule")
-  DBI::dbExecute(con, "UPDATE sweeps SET identity_rule_version = 5")
-  e <- expect_error(ledgr::ledgr_sweep_open(snapshot, "rule"), "identity rule 5", fixed = TRUE,
+  DBI::dbExecute(con, "UPDATE sweeps SET identity_rule_version = 6")
+  e <- expect_error(ledgr::ledgr_sweep_open(snapshot, "rule"), "identity rule 6", fixed = TRUE,
     class = "ledgr_sweep_schema_incompatible")
   expect_s3_class(e, "ledgr_invalid_store")
   folds <- ledgr::ledgr_folds_rolling("2020-01-01", "2020-01-07", train_window = "3 days", test_window = "3 days")
   wf <- ledgr::ledgr_walk_forward(exp, data.frame(row.names = 1), folds, ledgr::ledgr_rule_argmax("annualized_return"))
   lapply(wf$test_runs, close)
   meta <- DBI::dbGetQuery(con, "SELECT meta_json FROM walk_forward_sessions")$meta_json
-  expect_match(meta, '"identity_rule_version":6,', fixed = TRUE)
-  for (stored in c(sub('"identity_rule_version":6,', '"identity_rule_version":5,', meta, fixed = TRUE),
-                   sub('"identity_rule_version":6,', '"identity_rule_version_x":6,', meta, fixed = TRUE),
-                   sub('"identity_rule_version":6,', "", meta, fixed = TRUE))) {
+  expect_match(meta, '"identity_rule_version":7,', fixed = TRUE)
+  for (stored in c(sub('"identity_rule_version":7,', '"identity_rule_version":6,', meta, fixed = TRUE),
+                   sub('"identity_rule_version":7,', '"identity_rule_version_x":7,', meta, fixed = TRUE),
+                   sub('"identity_rule_version":7,', "", meta, fixed = TRUE))) {
     DBI::dbExecute(con, "UPDATE walk_forward_sessions SET meta_json = ?", params = list(stored))
     expect_error(ledgr::ledgr_walk_forward_open(snapshot, wf$session_id), class = "ledgr_walk_forward_invalid_session")
   }
@@ -310,7 +310,7 @@ test_that("stored runs, saved sweeps and walk-forward sessions under another ide
 })
 
 # LDG-3318: a stored config whose identity rule key is only a near-miss name has no
-# identity rule: R's partial `$` matching must not read the near miss as rule 6.
+# identity rule: R's partial `$` matching must not read the near miss as rule 7.
 test_that("a stored config with a near-miss identity rule key refuses as a missing rule", {
   snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = as.numeric(10:13))),
     db_path = tempfile(fileext = ".duckdb"))
@@ -321,10 +321,10 @@ test_that("a stored config with a near-miss identity rule key refuses as a missi
   close(ledgr::ledgr_run(exp, run_id = "near-miss"))
   json <- DBI::dbGetQuery(con, "SELECT config_json FROM runs WHERE run_id = 'near-miss'")$config_json
   DBI::dbExecute(con, "UPDATE runs SET config_json = ? WHERE run_id = 'near-miss'",
-    params = list(sub('"identity_rule_version":6,', '"identity_rule_version_x":6,', json, fixed = TRUE)))
+    params = list(sub('"identity_rule_version":7,', '"identity_rule_version_x":7,', json, fixed = TRUE)))
   e <- expect_error(ledgr::ledgr_run_open(snapshot, "near-miss"), class = "ledgr_invalid_run")
   expect_s3_class(e$parent, "ledgr_invalid_config")
-  expect_match(conditionMessage(e$parent), "identity_rule_version must be the integer 6L", fixed = TRUE)
+  expect_match(conditionMessage(e$parent), "identity_rule_version must be the integer 7L", fixed = TRUE)
   DBI::dbExecute(con, "UPDATE runs SET status = 'RUNNING' WHERE run_id = 'near-miss'")
   expect_error(ledgr::ledgr_run(exp, run_id = "near-miss"), "has an invalid current identity record",
     fixed = TRUE, class = "ledgr_invalid_config")
@@ -332,7 +332,7 @@ test_that("a stored config with a near-miss identity rule key refuses as a missi
     params = list(json))
   reopened <- ledgr::ledgr_run_open(snapshot, "near-miss")
   on.exit(close(reopened), add = TRUE)
-  expect_identical(reopened$config$identity_rule_version, 6L)
+  expect_identical(reopened$config$identity_rule_version, 7L)
 })
 
 # Routed to LDG-3304 (LTB-0309, contracts.md#contract-context-indicator-computation):

@@ -225,16 +225,25 @@ test_that("a cost chain resolves each fill's price and fee as the pin recorded t
   }
 })
 
-test_that("a notional fee is charged on the spread-adjusted price before the price is rounded", {
+test_that("a notional fee is charged on the spread-adjusted price, and that price is booked as it is", {
   # BUY 3 at 100.123456789 under 7 bps of spread (half on each side) and a
-  # 10 bps notional fee, prices rounded to two digits.
+  # 10 bps notional fee.
   resolve <- ledgr:::ledgr_cost_resolver_from_model(
-    ledgr::ledgr_cost_chain(ledgr::ledgr_cost_spread_bps(7), ledgr::ledgr_cost_notional_bps_fee(10)),
-    price_round_digits = 2L)
+    ledgr::ledgr_cost_chain(ledgr::ledgr_cost_spread_bps(7), ledgr::ledgr_cost_notional_bps_fee(10)))
   fill <- resolve(1L, 3, 100.123456789)
   adjusted <- 100.123456789 * (1 + 7 / 20000)
-  expect_equal(fill$price, round(adjusted, 2), tolerance = 0)
+  expect_equal(fill$price, adjusted, tolerance = 0)
   expect_equal(fill$fee, 3 * adjusted * 10 / 10000, tolerance = 0)
+  # The booked price keeps its decimals past the eighth.
+  expect_false(identical(fill$price, round(adjusted, 8)))
+  # A sell takes the half spread off, and its fee follows that lower price.
+  sold <- resolve(-1L, 3, 100.123456789)
+  lowered <- 100.123456789 * (1 - 7 / 20000)
+  expect_equal(sold$price, lowered, tolerance = 0)
+  expect_equal(sold$fee, 3 * lowered * 10 / 10000, tolerance = 0)
+  # Without a price step the open itself is booked, however small.
+  zero <- ledgr:::ledgr_cost_resolver_from_model(ledgr::ledgr_cost_zero())
+  expect_identical(zero(c(1L, -1L), c(5, 5), c(4e-9, 1.4e-8))$price, c(4e-9, 1.4e-8))
 })
 
 test_that("a next-open fill takes its own instrument's next open and resolves its cost there", {
@@ -262,8 +271,8 @@ test_that("a next-open fill takes its own instrument's next open and resolves it
   expect_identical(ledger$instrument_id, c("AAA", "BBB"))
   expect_identical(format(ledger$ts_utc, "%Y-%m-%d", tz = "UTC"), c("2024-01-02", "2024-01-02"))
   expect_equal(ledger$qty, c(10, 4), tolerance = 0)
-  # Half the spread is added to a buy's open, rounded to eight digits.
-  price <- round(c(101, 52) * (1 + 7 / 20000), 8)
+  # Half the spread is added to a buy's open; the product is booked as it is.
+  price <- c(101, 52) * (1 + 7 / 20000)
   expect_equal(ledger$price, price, tolerance = 0)
   expect_equal(ledger$fee, c(1.25, 1.25), tolerance = 0)
   expect_equal(ledger$cash_delta, -(c(10, 4) * price + 1.25), tolerance = 0)

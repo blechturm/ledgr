@@ -88,11 +88,11 @@ every other file and every unchanged cell.
 **Authority.** Cut 44, decision (13), accepted by the maintainer on
 2026-12-18 with the cut (`inst/design/ledgr_v0_2_3_spec_packet/tickets.yml`),
 under the accepted precision synthesis, Section 1: imported prices are
-stored as given and the booked fill price is not rounded. This is the state after LDG-3346 (exact import). LDG-3347 (exact fill price) replaces these cells once more, from the `both` arm, and rewrites this section.
+stored as given and the booked fill price is not rounded. This is the state after LDG-3346 (exact import) and LDG-3347 (exact fill price).
 
 **Transformation.** The cells are those of the same scenario, selection and
 text form, produced by the base build `717a258e` (`R/` as at `3e416e78`)
-with the eight-decimal round of imported open, high, low and close removed on both import lanes (the `import` arm) of
+with the eight-decimal round of imported open, high, low and close removed on both import lanes and the final round of the booked fill price removed (the `both` arm) of
 `dev/bench/v0_2_3_cut44_precision/build_arm.R`. That arm is an exact text
 substitution on a copy of the base, built before any product edit. The
 cells are not recorded from the code under test: the product is compared
@@ -109,7 +109,7 @@ Rscript dev/bench/v0_2_3_cut44_precision/fixture_arm.R <base tree> <arm library>
 On the baseline arm the same command reproduces every file it handles byte
 for byte, which shows that scenario, selection and text form are those of
 the pin's cells. The arm's tables are committed under
-`dev/bench/v0_2_3_cut44_precision/records/fixtures/import/fold-carrier/`; their
+`dev/bench/v0_2_3_cut44_precision/records/fixtures/both/fold-carrier/`; their
 sha256 are in `records/digests.csv` there (set `fixtures_windows`; the
 Ubuntu set is byte-equal).
 
@@ -117,8 +117,9 @@ Ubuntu set is byte-equal).
 
 | File | Cells changed |
 | --- | --- |
-| `tight-cash-equity-curve.csv` | 16 of 40 |
-| `tight-cash-diagnostics.csv` | 39 of 550 |
+| `tight-cash-ledger-events.csv` | 10 of 50 |
+| `tight-cash-equity-curve.csv` | 24 of 40 |
+| `tight-cash-diagnostics.csv` | 48 of 550 |
 
 Every other cell of these files, and every other file of this folder, is
 unchanged. Attribution (the evidence record's section on fixtures): with the

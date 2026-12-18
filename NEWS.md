@@ -1,5 +1,28 @@
 # ledgr (development version)
 
+## Exact prices
+
+- `ledgr_snapshot_from_df()`, `ledgr_snapshot_from_csv()` and
+  `ledgr_snapshot_from_yahoo()` store open, high, low and close exactly as
+  given, with or without facts; they no longer round them to eight decimals.
+  Volume is still rounded to eight decimals. Positivity and the high/low
+  bounds are tested on the values as given: a positive price below `5e-9` is
+  now admitted, and a bounds violation smaller than the old rounding step is
+  now refused (or quarantined on the facts lane). A snapshot whose prices
+  had more than eight decimals gets different stored values and a different
+  hash when it is imported again.
+- A fill is booked at the stored next open, or at that open after the cost
+  model's price steps; the booked price is no longer rounded to eight
+  decimals. Fill prices, cash and equity can differ from earlier results in
+  their last digits, and a next open below `5e-9` now fills instead of being
+  reported as `execution_bar_missing`. Fees are computed as before; a fee
+  changes only where its price or quantity does.
+- Execution identity advances to rule 7 for exact-price execution.
+  `config_hash`, the walk-forward `experiment_hash` and `session_id`
+  change, and stores written under rule 6 refuse with
+  `ledgr_store_rebuild_required`; rebuild them from their sources. There is
+  no migration or compatibility reader.
+
 ## Stored diagnostic trace
 
 - Experiment-store schema 129 stores a run's diagnostic trace under codec
