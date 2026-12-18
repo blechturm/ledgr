@@ -128,9 +128,13 @@ of its input, and without it every stored price equals its input; between
 arms with equal stored prices, among fills with equal side and quantity, no
 fee differs and every old price is the eight-decimal round of the new one.
 The costed run's quantities follow cash through the weight cap; for that
-run `dev/bench/v0_2_3_cut44_precision/quantity_trace.R` recomputes every
-published quantity, price, fee, cash delta, position, cash and equity value
-from the arm's stored opens and closes and the scenario's constants, bit
-for bit, in each of the four arms, and rejects a planted quantity, fee,
-target, cash or stored price. A cell that changes without that attribution
-fails its block.
+run `dev/bench/v0_2_3_cut44_precision/quantity_trace.R` requires its four
+tables (ledger events, fills, equity curve, risk decisions) to hold exactly
+the scenario's rows, and recomputes every quantity, price, fee, realized
+P&L, cash delta, position, cash and equity value in them from the arm's
+stored opens and closes and the scenario's constants, bit for bit, in each
+of the four arms. It rejects a planted value and a planted missing, added,
+mistimed or mislabelled row. For the other scenarios no quantity differs
+between arms with equal stored prices. A cell of these fixtures that
+changes without that attribution fails its block; the attribution of the
+arms themselves is the evidence record's, not this file's.

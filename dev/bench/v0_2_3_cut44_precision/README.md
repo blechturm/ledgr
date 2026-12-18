@@ -9,9 +9,11 @@ a speed claim.
 ## State
 
 Workstream 73 (exact prices): LDG-3345, LDG-3346 and LDG-3347 are recorded
-below. Its close review's round 1 returned CHANGES_REQUIRED with three
-findings and no product defect; the corrections are in the last section
-and round 2 follows. Owed before the format and data freeze,
+below. Its close review returned CHANGES_REQUIRED twice, with no product
+defect either time: round 1 on the attribution of the costed run's
+quantities, a lost identity fault and a count; round 2 on gaps in the
+trace that round 1's correction added. Both sets of corrections are in the
+last two sections; round 3 follows. Owed before the format and data freeze,
 not run here: the private count of prices the import round changes on the
 full production Sharadar projection (decision (16)); it waits for the
 maintainer's word.
@@ -51,7 +53,7 @@ library and the system library was left as it was.
 **Where the records are.** The full record tables are about 2 MB per arm
 and platform and are kept outside the repository, in the shared scratch
 folder of this work under `cut44/` (`cases-win-3`, `cases-ubuntu-3`,
-`fx-win-3`, `fx-ubuntu-3`, `qtrace-win-1`, `qtrace-ubuntu-1`; the fixture
+`fx-win-3`, `fx-ubuntu-3`, `qtrace-win-2`, `qtrace-ubuntu-2`; the fixture
 sets were written again after the close review's round 1 to add each arm's
 stored costed-run prices, and their twelve fixture files are byte-equal to
 the first sets). Their sha256 and sizes are in
@@ -255,9 +257,17 @@ Attribution, as decision (13) prescribes:
 
 `quantity_trace.R` takes one arm's costed-run fixture tables (ledger
 events, fills, equity curve, risk decisions) and that arm's stored opens
-and closes, and recomputes the run link by link in the product's own
+and closes. It first requires that the tables hold exactly the scenario's
+rows, and then recomputes the run link by link in the product's own
 operation order, written out at the top of the script with the product
-function behind each line:
+function behind each line. Every column of the four tables is covered.
+
+| Rows | What must be there, and nothing else |
+| --- | --- |
+| equity curve | one row per pulse of the scenario's 30-pulse clock, in order |
+| risk decisions | one row per pulse and instrument, stage `decision`, diagnostic sequence strictly rising with the pulses |
+| ledger events | event sequence 1, 2, ... without a gap, every event a `FILL` on the clock, every event asked for by a decision and every asked-for fill present |
+| fills | per ledger event its legs and no other row (a buy one `OPEN` leg, a sale one `CLOSE` leg), no event and action twice, each leg with its event's time, instrument, side and price |
 
 | Link | What must hold, bit for bit |
 | --- | --- |
@@ -269,31 +279,48 @@ function behind each line:
 | fee | `(0 + 1) + abs(quantity * price) * 5 / 10000`, on the price before any rounding |
 | cash and position deltas | the publication formula on the booked price |
 | position before, cash path | the position each decision records is the running sum of position deltas; cash is the pulse's cash deltas added one after the other in event order |
+| lots, realized P&L, leg fee | a buy appends a lot at its booked price; a sale consumes lots first in, first out; realized P&L is `((booked - lot price) * 1) * take` added lot after lot, with the product's dust rule; the leg's quantity is the quantity closed or opened and its fee the product's leg split |
 
-719 links per arm (45 ledger events, 90 decisions, 30 equity rows). All
-hold in each of the four arms, on Windows and on Ubuntu
+958 checks per arm (45 ledger events, 45 fill rows, 90 decisions, 30 equity
+rows). All hold in each of the four arms, on Windows and on Ubuntu
 ([Windows](records/quantity_trace/summary_windows.csv),
 [Ubuntu](records/quantity_trace/summary_ubuntu.csv)), on the committed
 `import` and `both` tables, and on the installed fixtures as the candidate
 produces them ([trace](records/quantity_trace/trace_candidate.csv)).
 
-So every published number of the costed run, in every arm, is this fixed
-arithmetic applied to the arm's stored prices, with one switch: whether the
-booked price is rounded. The stored prices are the inputs or their
-eight-decimal rounds (shown above). A quantity, fee or cash value that
+So every cell of the costed run's four fixture tables, in every arm, is
+this fixed arithmetic applied to the arm's stored prices, with one switch:
+whether the booked price is rounded. (The first version of this section
+said "every published number" while the trace left realized P&L, the
+fills' times and actions, the event type, the stage and the row sets
+unchecked; round 2 of the close review found that, and the trace now
+covers them.) The stored prices are the inputs or their eight-decimal
+rounds (shown above). A quantity, fee, cash or realized P&L value that
 differs between two arms therefore differs because a stored price or that
-switch does, through sizing, the cap, the cost steps and the publication
-formula, all unchanged. That is the attribution of all 70 differing
-quantities and of every fee and cash value that follows them. The run has
-no affordability rejection: every wanted fill is present, which the
-presence link checks; a rejected fill would fail it and would need the
-affordability scan added to the trace.
+switch does, through sizing, the cap, the cost steps, the publication
+formula and the lot book, all unchanged. That is the attribution of all 70
+differing quantities, of every fee and cash value that follows them, and
+of the realized P&L that changes in 29 of 45 fill rows. The fields no
+price can move (which rows exist, their times, instruments, sides, stages
+and actions) are equal in the four arms. The run has no affordability
+rejection: every wanted fill is present, which the presence link checks
+(the reviewer of round 2 applied the planner's cash scan to the explained
+deltas and found every candidate affordable, with a lowest virtual cash of
+about 1,353); a rejected fill would fail the presence link and would need
+the affordability scan added to the trace.
 
-The trace can fail (`quantity_trace_arms.R`): the baseline arm read as
-unrounded and the both arm read as rounded each fail 90 links; 1000 added
-to the last ledger quantity (the reviewer's planted fault), one fee, one
-post-risk target, one cash value and one stored close each moved by one
-unit in the last place are each rejected.
+The trace can fail (`quantity_trace_arms.R`, 23 runs, each ending as
+required): the baseline arm read as unrounded and the both arm read as
+rounded each fail 90 checks. Planted in copies of the both arm and each
+rejected: 1000 added to the last ledger quantity (round 1's fault); one
+fee, one post-risk target, one cash value, one stored close and one
+realized P&L each moved by one unit in the last place; 1000 added to the
+last fill's realized P&L; the last fill row removed; a second last fill
+row with the same event and quantity 1000; the last fill's time moved to
+2040; the last fill's action turned; a second last decision with target
+1000; the last ledger event's type turned to `CASHFLOW`; the last
+decision's stage turned to `sizing` (round 2's faults); one equity row
+removed; one diagnostic sequence repeated.
 
 No private row, value or path is in a committed file: every case is
 synthetic and every path in the committed records is relative.
@@ -492,9 +519,10 @@ True. `fixture_report.R` only showed that cash differed before the first
 quantity did, and the reviewer added 1000 to a ledger quantity without the
 report failing. Corrected with `quantity_trace.R` (section "The quantity
 trace of the costed run" above): the whole costed run recomputed link by
-link from the stored prices in each arm, 719 links, all holding bit for
-bit in the four arms on both platforms and on the installed fixtures; the
-reviewer's planted quantity and four other planted faults are rejected.
+link from the stored prices in each arm, at that point 719 links, all
+holding bit for bit in the four arms on both platforms and on the
+installed fixtures; the reviewer's planted quantity and four other planted
+faults were rejected. Round 2 found this trace incomplete (next section).
 `fixture_report.R` no longer names a check it did not have, calls its
 chronology context, and fails on a differing quantity outside the costed
 run. The fixture `PROVENANCE.md` sections and this record say what the
@@ -525,10 +553,53 @@ sizing code changes. That record is to be taken at the start of
 workstream 74, with LDG-3348, which edits no product file; it is not done
 here.
 
-**Verification after the corrections**, on the tree of `4ca1710e` against
+**Verification after the corrections of round 1**, on the tree of `4ca1710e` against
 the same installed candidate (no file under `R/` or `src/` changed, so the
 library, the package check and the debug comparison above stand): the
 whole suite with debug on and with debug off, 77 files and 8,322
 expectations each, none failed; block by block against the run before the
 corrections only the two corrected identity blocks differ (9 to 11 and 7
 to 9 expectations); the blocking lint on 229 files without a finding.
+
+## Close review of workstream 73, round 2
+
+[ws73_close_review_round2.md](../../../inst/design/ledgr_v0_2_3_spec_packet/ws73_close_review_round2.md)
+(independent clean-context Codex session, not round 1's author, focused
+Type 1, at `cf625d2f`): CHANGES_REQUIRED. F2 and F3 resolved; F1 partly
+resolved; three new findings, all in the trace added after round 1, no
+product defect and no Type 2 concern. No file under `R/`, `src/` or
+`tests/` changes with these corrections.
+
+**R2-1 (high): changed realized P&L was outside the attribution.** True.
+The trace compared quantity, price, fee, side and instrument of the fills
+table and never its `realized_pnl`, which changes in 29 of 45 rows between
+arms with equal stored prices; the reviewer added 1000 to one value and
+the trace passed, so "every published number" did not follow. The trace
+now keeps the lot book the product keeps (a buy appends a lot at its
+booked price, a sale consumes lots first in, first out, with the product's
+dust rule) and requires every leg's quantity, fee and realized P&L bit for
+bit.
+
+**R2-2 (medium): a passing trace did not establish that the tables
+correspond.** True. The trace took its clock from the table it checked,
+used the first decision per instrument, dropped repeated fill events and
+matched fills to the ledger in one direction; a removed fill row, an added
+fill row, a mistimed fill, an added decision, a wrong event type and a
+wrong stage each passed. The trace now requires the scenario's own clock,
+exactly one decision per pulse and instrument with stage `decision` and a
+rising sequence, a gapless ledger of `FILL` events on the clock, and the
+fills table to be exactly the legs of the ledger events with their times,
+instruments, sides, prices and actions; and `quantity_trace_arms.R`
+requires the fields no price can move to be equal in the four arms.
+
+**R2-3 (low): the ticket said each arm read in the wrong rounding mode
+fails.** Two arms were run that way; the ticket now says so.
+
+**Result.** 958 checks per arm, all holding in the four arms on Windows
+and Ubuntu, on the committed `import` and `both` tables and on the
+installed fixtures. `quantity_trace_arms.R`: 23 runs, each ending as
+required, among them every fault the two reviews planted. The records
+under `records/quantity_trace/` and the digests are replaced.
+
+This was the second correction round on this workstream. A third goes to
+the maintainer.
