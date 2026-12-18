@@ -134,7 +134,7 @@ test_that("stored runs and walk-forward sessions refuse missing differently type
   meta <- ledgr:::ledgr_json_read_nested(DBI::dbGetQuery(con,
     "SELECT meta_json FROM walk_forward_sessions WHERE session_id = ?", params = list(wf$session_id))$meta_json)
   expect_identical(meta$identity_rule_version, 7L)
-  for (rule in list(NULL, "6", 4L)) {
+  for (rule in list(NULL, "6", 4L, "7")) {
     config <- bt$config
     config$identity_rule_version <- rule
     DBI::dbExecute(con, "UPDATE runs SET config_json = ? WHERE run_id = 'current-rule'",

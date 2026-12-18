@@ -49,7 +49,7 @@ test_that("content-equivalent snapshots share rule 7 execution identity across I
   expect_identical(hashes[[1]], hashes[[2]])
   expect_false(identical(hashes[[1]], hashes[[3]]))
   expect_identical(configs[[1]]$identity_rule_version, 7L)
-  for (bad in list(NULL, 6, 5L, "6")) {
+  for (bad in list(NULL, 6, 5L, "6", 7, "7")) {
     config <- configs[[1]]
     config$identity_rule_version <- bad
     expect_error(ledgr:::config_hash(config), class = "ledgr_invalid_config")

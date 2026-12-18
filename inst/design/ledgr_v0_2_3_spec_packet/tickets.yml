@@ -9621,6 +9621,40 @@ workstreams:
     name: "Exact prices: import, fill price and identity rule 7 (macro WS10, D1, D2)"
     cut: 44
     status: "open"
+    close_review: >-
+      Independent clean-context Codex session (Codex (GPT-6) by its own
+      report), Type 1, brief drafted by Claude at the maintainer's
+      instruction to have the workstream reviewed and to iterate until
+      green; the maintainer had not read the brief. Reports in this
+      packet. Round 1 ([ws73_close_review.md](ws73_close_review.md), at
+      af9bb9a9): CHANGES_REQUIRED, three findings, no product defect and
+      no Type 2 concern. F1 (high, blocking): the costed run's later
+      quantity differences were counted and not attributed; the record's
+      chronology (cash differs first) let a planted quantity pass. Now
+      quantity_trace.R recomputes the whole costed run link by link from
+      each arm's stored prices, 719 links holding bit for bit in the four
+      arms on both platforms and on the installed fixtures, and rejects
+      the reviewer's planted quantity and four other planted faults. F2
+      (medium, blocking): after the rule moved to 7 the identity tests no
+      longer planted the current number with the wrong type; the double 7
+      and the string "7" are planted again, and a coercing comparison
+      planted in memory now fails the corrected file while it passed the
+      reviewed one. F3 (low): LDG-3345's evidence said eleven fixture
+      files change under the import arm; it is eight. Found clean by the
+      report: the product edits and the absence of any other price or
+      cash round, including SQL and src/; the four arms' sources against
+      the stated substitutions and all recorded digests; the fixtures
+      reproduced from the baseline arm and the replacements from the both
+      arm, the candidate being a check and not their source; the cases,
+      lanes and platforms; the fill-round relation on 408 events;
+      identity rule 7, its exact gates, the refusal of a real rule-6
+      store and the key dispositions of decision (5); the contract, help
+      and NEWS text; the other consumers; the seven shapes. It did not
+      rerun the whole suite, the package check or the debug comparison.
+      Its note for workstream 74: the frozen cases do not yet hold the
+      config hash, targets and full diagnostics that LDG-3349 and
+      LDG-3350 compare; they are to be recorded from this workstream's
+      installed build before any sizing code changes.
     depends_on_workstream: null
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "after LDG-3347's verification, before workstream 74 starts", reason: "Check that the base records and input doubles were frozen from the pinned base build before any product edit and that the comparison reads those files and can fail (alter one price bit, one quantity and one key in scratch). Check both import lanes against direct seal on the same doubles: the 4e-9 and 1.4e-8 witnesses, long valid decimals, a raw bounds violation that the old round hid, positive prices with zero volume, and unchanged volume bits; refusal and quarantine each as its lane did before; CSV parsing apart from the import rule; Windows and Ubuntu. Check that no round of a price remains on the import, seal, execution or accounting path and that the price_round_digits argument is gone with no second rounding path left, by reading the code and not only by search; the instrument-field encoder's round stays. Check with fixed quantities that the spread and fee bases and their order are unchanged. Check the four arms under decision (13): between arms with equal stored opens, sides and quantities (baseline against fill-only, import-only against combined) no fee changes and the old booked price is the eight-decimal round of the new transformed price; import changes are proved from the frozen raw input doubles; a changed fee is attributed to a changed input price or quantity through the unchanged cost steps; a changed later quantity or fill admission is traced to changed cash through the existing sizing and affordability arithmetic; every unaffected field is equal. Check that no replacement fixture value was recorded from the candidate as its own expectation, that each replaced fixture's PROVENANCE.md names authority, inputs, command, source commit and digests, that unaffected pin cells are kept, and that every changed test or record is in LDG-3345's inventory. Check identity rule 7: every config, session and saved sweep carries it as an exact integer, a rule-6 config, session, sweep or store refuses with its classed condition and is not coerced, decision (5)'s separate key dispositions are true of the code: with other projected inputs fixed the walk-forward candidate_key and ordinary-sweep reproduction key do not change from the rule bump alone, while a walk-forward reproduction key changes through source_sweep.sweep_id because it carries session_id, and snapshot hash rule 5 is untouched. Check that each rewritten test states the exact rule in its existing topic file and that no setup or expectation was weakened. Check that the installed contract text is true of the code. Walk the seven shapes on the touched ingest and fold lines. Say independently whether the frozen cases and the four arms are the right inputs for workstream 74's same-snapshot control."}
@@ -18114,7 +18148,7 @@ tickets:
         (records/suite/inventory.csv): two blocks of
         test-snapshot-bar-validation.R that state the round (LDG-3346); the
         pin-backed costed run, tight-cash run, sizing-notice run and risk
-        decisions, twelve fixture files, eleven of which the import arm
+        decisions, twelve fixture files, eight of which the import arm
         already changes (LDG-3346, then LDG-3347); the resolver fixture and
         three literal tests (LDG-3347). Owned by LDG-3347 without an arm
         showing them: the three calls that pass price_round_digits, and the
@@ -18131,6 +18165,38 @@ tickets:
         2021-01-07; the other scenarios have no differing quantity.
         Acceptance 4. Every case is synthetic; no private row, value or path
         is in a committed file.
+      - >-
+        2026-12-18, after round 1 of the close review (F1, F3). The first
+        entry's attribution of the costed run's later quantities was a
+        chronology only (cash differs before the first quantity does), and
+        the reviewer's planted quantity passed fixture_report.R. Corrected
+        with quantity_trace.R: the costed run of one arm recomputed link by
+        link from that arm's stored opens and closes and the scenario's
+        constants, in the product's operation order (positions value and
+        equity, the sized target, the capped target of the weight cap, the
+        presence, side and quantity of every fill, its price, its fee on the
+        unrounded price, the publication deltas, the recorded position and
+        the cash path). 719 links per arm (45 ledger events, 90 decisions,
+        30 equity rows); all hold bit for bit in the four arms on Windows
+        and Ubuntu, on the committed import and both tables and on the
+        installed fixtures as the candidate produces them. Every published
+        number of that run is therefore this arithmetic on the arm's stored
+        prices with one switch, whether the booked price is rounded; that
+        attributes all 70 differing quantities and the fees and cash that
+        follow them. The run has no affordability rejection, which the
+        presence link checks. The trace fails when it should
+        (quantity_trace_arms.R): each arm read in the wrong rounding mode
+        fails 90 links; 1000 added to the last ledger quantity, and one
+        fee, one post-risk target, one cash value and one stored close each
+        moved by one unit in the last place, are each rejected.
+        fixture_report.R no longer names a check it did not have, prints
+        its chronology as context and fails on a differing quantity outside
+        the costed run. The fixture sets were written again to add each
+        arm's stored costed-run prices; their twelve fixture files are
+        byte-equal to the first sets on both platforms, and
+        records/digests.csv is rewritten. F3: the first entry said eleven
+        fixture files change under the import arm; it is eight, corrected
+        in place.
   - id: "LDG-3346"
     title: "Store imported open, high, low and close exactly on both import lanes"
     workstream: 73
@@ -18365,6 +18431,20 @@ tickets:
         Not run: the private count on the full production Sharadar
         projection (decision (16)). It needs the maintainer's word and stays
         owed before the format and data freeze.
+      - >-
+        2026-12-18, after round 1 of the close review (F2). No file under
+        R/ or src/ changes. The identity tests had lost a planted fault:
+        with the rule at 7, the double 6 and the string "6" are wrong in
+        value as well as in type, so nothing tested the current number with
+        the wrong type. test-execution-and-feature-identity.R now also
+        plants the double 7 and the string "7", and
+        test-persistence-current-format.R the string "7"; every earlier
+        value, refusal class and message check is kept.
+        plant_identity_coercion.R replaces the exact comparison in
+        config_hash_payload() by a coercing one, in memory: against the
+        tests as reviewed all 148 expectations pass and the fault is not
+        detected; against the corrected tests 2 of 150 fail. On the
+        unfaulted candidate the two files pass (150 and 191 expectations).
   - id: "LDG-3348"
     title: "Bring the arithmetic oracle and a frozen case table into the repository before the sizing code"
     workstream: 74

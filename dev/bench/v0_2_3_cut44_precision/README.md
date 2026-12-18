@@ -9,7 +9,9 @@ a speed claim.
 ## State
 
 Workstream 73 (exact prices): LDG-3345, LDG-3346 and LDG-3347 are recorded
-below; its close review follows. Owed before the format and data freeze,
+below. Its close review's round 1 returned CHANGES_REQUIRED with three
+findings and no product defect; the corrections are in the last section
+and round 2 follows. Owed before the format and data freeze,
 not run here: the private count of prices the import round changes on the
 full production Sharadar projection (decision (16)); it waits for the
 maintainer's word.
@@ -32,6 +34,8 @@ its arguments at its top.
 | `identity_probe.R`, `identity_compare.R` | The identities of one fixed scenario under one build, and two builds side by side. |
 | `suite_counts_compare.R` | The number of expectations per test block in two suite runs. |
 | `store_refusal_probe.R` | A store written by one build, opened by another. |
+| `quantity_trace.R`, `quantity_trace_arms.R` | The costed run of one arm recomputed link by link from its stored prices; the four arms and the planted faults. |
+| `plant_identity_coercion.R` | Plants a coerced identity rule in memory and runs one test file against it. |
 
 ## LDG-3345: base records, four arms and the inventory
 
@@ -47,7 +51,10 @@ library and the system library was left as it was.
 **Where the records are.** The full record tables are about 2 MB per arm
 and platform and are kept outside the repository, in the shared scratch
 folder of this work under `cut44/` (`cases-win-3`, `cases-ubuntu-3`,
-`fx-win-2`, `fx-ubuntu-2`). Their sha256 and sizes are in
+`fx-win-3`, `fx-ubuntu-3`, `qtrace-win-1`, `qtrace-ubuntu-1`; the fixture
+sets were written again after the close review's round 1 to add each arm's
+stored costed-run prices, and their twelve fixture files are byte-equal to
+the first sets). Their sha256 and sizes are in
 [records/digests.csv](records/digests.csv); `baseline.csv` in each cases
 folder is the frozen base record, with the raw input doubles of every case
 in its `input` table. Committed here: the comparison texts, the inventory,
@@ -63,6 +70,7 @@ Rscript run_suite.R <base tree> <lib> 1 all <out csv>         # per arm
 Rscript suite_inventory.R <import csv> <fill csv> <both csv> <out csv>
 Rscript fixture_arms.R <base tree> <out root> baseline=<lib> import=<lib> fill=<lib> both=<lib>
 Rscript fixture_report.R <out root> <out csv>
+Rscript quantity_trace_arms.R <out root> <new out dir>
 Rscript platform_equal.R cases <windows dir> <ubuntu dir>
 Rscript platform_equal.R fixtures <windows root> <ubuntu root>
 ```
@@ -233,13 +241,59 @@ Attribution, as decision (13) prescribes:
 - **Later quantities.** In the costed run 70 of 90 compared fills differ
   in quantity. Its quantities are fractional because the 25 percent
   weight cap sizes them as cap times equity over mark, so they follow
-  cash. [The cash trace](records/fixtures/cash_trace.csv): the first
-  differing quantity is the fill of 2021-01-08 in both pairs, and booked
-  cash already differs on 2021-01-07, after the first three fills, whose
-  quantities are equal and whose prices follow the relation. In the other
-  two scenarios no quantity differs.
+  cash. Their attribution is the quantity trace below (added after the
+  close review's round 1, which found that the first version of this
+  record only showed that cash differed before the first quantity did;
+  that chronology is kept in
+  [records/fixtures/cash_trace.csv](records/fixtures/cash_trace.csv) as
+  context and explains nothing by itself). In the other two scenarios no
+  quantity differs, and `fixture_report.R` now fails if one does.
 - **Unaffected.** Every cell not listed is equal, and the suite's
   identity tests pass on every arm.
+
+### The quantity trace of the costed run
+
+`quantity_trace.R` takes one arm's costed-run fixture tables (ledger
+events, fills, equity curve, risk decisions) and that arm's stored opens
+and closes, and recomputes the run link by link in the product's own
+operation order, written out at the top of the script with the product
+function behind each line:
+
+| Link | What must hold, bit for bit |
+| --- | --- |
+| positions value, equity | sum of held position times stored close; equity is cash plus positions value |
+| sized target | on a rebalance pulse `floor(((w * 0.9) * equity) * 1 / close)`, otherwise the position held |
+| capped target | `sign * pmin(abs(target), (0.25 * equity) / close)` |
+| fill presence and quantity | a fill exists exactly where the capped target differs from the position by more than `sqrt(.Machine$double.eps)`; its quantity is that difference, its side its sign, its time the next pulse; no ledger event is left unexplained |
+| price | the next stored open times `1 + 10/20000` (buy) or `1 - 10/20000` (sell); booked rounded to eight decimals in the baseline and import arms, as it is in the fill and both arms |
+| fee | `(0 + 1) + abs(quantity * price) * 5 / 10000`, on the price before any rounding |
+| cash and position deltas | the publication formula on the booked price |
+| position before, cash path | the position each decision records is the running sum of position deltas; cash is the pulse's cash deltas added one after the other in event order |
+
+719 links per arm (45 ledger events, 90 decisions, 30 equity rows). All
+hold in each of the four arms, on Windows and on Ubuntu
+([Windows](records/quantity_trace/summary_windows.csv),
+[Ubuntu](records/quantity_trace/summary_ubuntu.csv)), on the committed
+`import` and `both` tables, and on the installed fixtures as the candidate
+produces them ([trace](records/quantity_trace/trace_candidate.csv)).
+
+So every published number of the costed run, in every arm, is this fixed
+arithmetic applied to the arm's stored prices, with one switch: whether the
+booked price is rounded. The stored prices are the inputs or their
+eight-decimal rounds (shown above). A quantity, fee or cash value that
+differs between two arms therefore differs because a stored price or that
+switch does, through sizing, the cap, the cost steps and the publication
+formula, all unchanged. That is the attribution of all 70 differing
+quantities and of every fee and cash value that follows them. The run has
+no affordability rejection: every wanted fill is present, which the
+presence link checks; a rejected fill would fail it and would need the
+affordability scan added to the trace.
+
+The trace can fail (`quantity_trace_arms.R`): the baseline arm read as
+unrounded and the both arm read as rounded each fail 90 links; 1000 added
+to the last ledger quantity (the reviewer's planted fault), one fee, one
+post-risk target, one cash value and one stored close each moved by one
+unit in the last place are each rejected.
 
 No private row, value or path is in a committed file: every case is
 synthetic and every path in the committed records is relative.
@@ -425,3 +479,51 @@ the fill, rule 7 and the rebuild of older stores; no speed claim.
 **Not run.** The private count on the full production Sharadar projection
 (decision (16)). It needs the private lake and the maintainer's word; it
 stays owed before the format and data freeze.
+
+## Close review of workstream 73, round 1
+
+[ws73_close_review.md](../../../inst/design/ledgr_v0_2_3_spec_packet/ws73_close_review.md)
+(independent clean-context Codex session, Type 1, at `af9bb9a9`):
+CHANGES_REQUIRED, three findings, no product defect and no Type 2 concern.
+No file under `R/` or `src/` changes with the corrections.
+
+**F1 (high): later quantity differences were counted, not attributed.**
+True. `fixture_report.R` only showed that cash differed before the first
+quantity did, and the reviewer added 1000 to a ledger quantity without the
+report failing. Corrected with `quantity_trace.R` (section "The quantity
+trace of the costed run" above): the whole costed run recomputed link by
+link from the stored prices in each arm, 719 links, all holding bit for
+bit in the four arms on both platforms and on the installed fixtures; the
+reviewer's planted quantity and four other planted faults are rejected.
+`fixture_report.R` no longer names a check it did not have, calls its
+chronology context, and fails on a differing quantity outside the costed
+run. The fixture `PROVENANCE.md` sections and this record say what the
+attribution now is.
+
+**F2 (medium): the identity tests lost the "current number, wrong type"
+fault.** True. After the rule moved to 7, the planted double `6` and
+string `"6"` were wrong in value as well as in type, so a coercing
+comparison would still have been refused for the wrong reason. The two
+loops now also plant the double `7` and the string `"7"`
+(`test-execution-and-feature-identity.R`) and the string `"7"`
+(`test-persistence-current-format.R`), keeping every earlier value.
+`plant_identity_coercion.R` replaces the exact comparison in
+`config_hash_payload()` with a coercing one, in memory: against the tests
+as reviewed all 148 expectations still pass (the fault is not detected);
+against the corrected tests 2 of 150 fail. On the unfaulted candidate the
+two files pass (150 and 191 expectations).
+
+**F3 (low): the ticket said eleven fixture files change under the import
+arm.** It is eight; LDG-3345's evidence is corrected.
+
+**The reviewer's note on workstream 74.** The frozen cases record fills,
+ledger, equity and selected execution diagnostics, not the config hash,
+the targets and all diagnostics that LDG-3349 and LDG-3350 compare on the
+same exact-price snapshot. Those are to be recorded from this workstream's
+installed build (`cand-3347-b`, kept) in current-format stores before any
+sizing code changes. That record is to be taken at the start of
+workstream 74, with LDG-3348, which edits no product file; it is not done
+here.
+
+**Verification after the corrections.** Recorded in LDG-3347's evidence in
+`tickets.yml`.

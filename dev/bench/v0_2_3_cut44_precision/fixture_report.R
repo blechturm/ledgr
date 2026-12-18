@@ -8,9 +8,15 @@
 #   Rscript fixture_report.R <root> <out csv>
 #
 # Exits 1 when, among fills with equal side and quantity, a fee differs or an
-# old price is not the eight-decimal round of the new one, or when the
-# baseline directory differs from another arm in a table the arm cannot
-# reach by its change (see `expect_unchanged`).
+# old price is not the eight-decimal round of the new one; when a quantity
+# differs between two such arms outside the costed run; or when an arm
+# stored something other than its input (or its eight-decimal round).
+#
+# This report counts and relates; it does not explain a changed quantity.
+# The costed run's quantities follow cash through the weight cap, and their
+# attribution is quantity_trace.R, which recomputes every published value
+# of that run from the stored prices. The chronology printed here (cash
+# differs before the first quantity does) is context, not an attribution.
 a <- commandArgs(TRUE)
 stopifnot(length(a) == 2L)
 root <- a[[1L]]
@@ -41,18 +47,20 @@ for (f in files) {
     }
     row[c("fills", "same_side_qty", "price_changed", "fee_differs", "not_the_round", "qty_differs")] <- as.list(unname(tally))
     if (tally[["fee"]] > 0L || tally[["round"]] > 0L) status <- 1L
+    # A differing quantity is admitted only where quantity_trace.R explains it.
+    if (tally[["qty"]] > 0L && !grepl("costed-run", f, fixed = TRUE)) status <- 1L
   }
   rows[[length(rows) + 1L]] <- row
 }
 out <- do.call(rbind, rows)
 utils::write.csv(out, a[[2L]], row.names = FALSE)
 print(out, row.names = FALSE)
-# The cash trace. Where a later quantity differs between two arms with equal
-# stored prices, the booked cash must have differed first: sizing reads
-# equity, so a quantity can only move after cash has. For each ledger and
-# its equity curve: the instant of the first differing quantity and of the
-# first differing cash; a quantity that differs with no earlier cash
-# difference is unexplained and fails.
+# Chronology, as context. Where a later quantity differs between two arms
+# with equal stored prices, booked cash should have differed first, because
+# sizing reads equity. For each ledger and its equity curve: the instant of
+# the first differing quantity and of the first differing cash. A quantity
+# that differs with no earlier cash difference fails here; one that differs
+# after cash did is not thereby explained (see quantity_trace.R).
 ledgers <- list(c("fold-accounting/costed-run-ledger-events.csv", "fold-accounting/costed-run-equity-curve.csv"),
   c("fold-carrier/tight-cash-ledger-events.csv", "fold-carrier/tight-cash-equity-curve.csv"),
   c("strategy-outputs/sizing-ledger.csv", "strategy-outputs/sizing-equity.csv"))
@@ -72,7 +80,7 @@ for (l in ledgers) for (pair in list(c("baseline", "fill"), c("import", "both"))
     first_differing_quantity = first_qty, first_differing_cash = first_cash, cash_first = explained, stringsAsFactors = FALSE)
 }
 cash_trace <- do.call(rbind, trace_rows)
-cat("\ncash trace (a quantity differs only after cash has):\n")
+cat("\nchronology (context only): the first differing quantity and the first differing cash\n")
 print(cash_trace, row.names = FALSE)
 utils::write.csv(cash_trace, sub("[.]csv$", "_cash_trace.csv", a[[2L]]), row.names = FALSE)
 
