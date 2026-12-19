@@ -297,3 +297,37 @@ more than on 8f6b2a4e, all in the new basis blocks; no existing
 expectation changed); `tools/debug-comparison.R` identical (12 workloads,
 57 outputs); advisory lint 230 files, 0 findings; `R CMD build` and
 `R CMD check --no-manual --no-build-vignettes`: Status OK.
+
+## Correction after the close review, round 1
+
+The review (ws75_close_review.md, CHANGES_REQUIRED, no product defect)
+found a required witness missing (F1): the production basis was consumed
+only on the rotation book, and no successful quote kept an unmentioned held
+nonmember. On the maintainer's direction of 2026-12-19 ("yes") the witnesses
+were added, in the existing blocks and with no product change, with the
+review's hand arithmetic:
+
+- test-strategy-outputs.R, on the core and excluded-DROP books with weights
+  AAA 0.75 and BBB 0.25 at closes of 100: remaining equity sizes AAA 540, BBB
+  180, CORE 200 (core, budget 72,000) and AAA 506, BBB 168, CORE 200, DROP 50
+  (drop, 67,500), with the sizing evidence (reasons, positions before,
+  requested quantities), reversed weights and the direct call; total equity
+  quotes 90,000 with current weights 60,000 and 12,000 over it and sizes AAA
+  675 and BBB 225 with CORE and DROP kept, equal to the direct call. On the
+  held-nonmember book a quote of AAA alone keeps OUT (2 at 5): budget 1,000
+  on remaining and 1,010 on total equity, AAA's current weight 0, and
+  consumption at 0.5 sizes AAA floor(500 / 13) = 38 with OUT kept at 2 and
+  10 reserved, equal to the direct call.
+- test-execution-and-target-semantics.R: scheduled runs on the core and
+  drop books of a strategy that builds its basis from the history matrix
+  and of a direct strategy: the basis run sells 60 AAA and buys 60 BBB
+  (core) and sells 94 AAA and buys 48 BBB (drop), CORE and DROP do not
+  trade; fills, equity and diagnostics are identical to the direct run; the
+  matched sweep has the run's final equity and the promoted run reproduces
+  its fills, equity and diagnostics.
+
+F2: "every bare refusal" in the LDG-3355 record is replaced with the
+review's text. On the final product library: the two topic files 565
+expectations, 0 failed, with debug on and with debug off (40 more than at
+round 1); advisory lint 0. R/ is unchanged, so the final verification and
+the package check stand.

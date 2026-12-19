@@ -419,8 +419,16 @@ test_that("a sizing basis quotes its budget and current weights against the kept
   # A native history matrix supplies its admitted IDs from its metadata.
   # core: CORE (20,000) is kept, 0.9 * 80,000 = 72,000; drop: DROP (5,000)
   # fails history admission and is kept as well, 0.9 * 75,000 = 67,500.
-  for (case in list(list(geometry = "core", asked = c("AAA", "BBB"), kept_value = 20000),
-                    list(geometry = "drop", asked = c("AAA", "BBB", "DROP"), kept_value = 25000))) local({
+  # Consumed with AAA 0.75 and BBB 0.25 at closes of 100: core 0.75 * 72,000
+  # / 100 = 540 and 180; drop 0.75 * 67,500 / 100 = 506.25 -> 506 and
+  # 168.75 -> 168. On total equity both size on 90,000: 675 and 225. CORE
+  # and DROP keep their quantities throughout.
+  for (case in list(list(geometry = "core", asked = c("AAA", "BBB"), kept_value = 20000,
+                         remaining = c(AAA = 540, BBB = 180, CORE = 200),
+                         total = c(AAA = 675, BBB = 225, CORE = 200)),
+                    list(geometry = "drop", asked = c("AAA", "BBB", "DROP"), kept_value = 25000,
+                         remaining = c(AAA = 506, BBB = 168, CORE = 200, DROP = 50),
+                         total = c(AAA = 675, BBB = 225, CORE = 200, DROP = 50)))) local({
     book <- basis_book(case$geometry)
     withr::defer(ledgr::ledgr_snapshot_close(book$snapshot))
     turn <- basis_context(book)
@@ -430,6 +438,24 @@ test_that("a sizing basis quotes its budget and current weights against the kept
     expect_identical(basis$instruments, c("AAA", "BBB"))
     expect_identical(basis$budget, 0.9 * (100000 - case$kept_value))
     expect_identical(basis$current_weights, c(AAA = 60000, BBB = 12000) / (0.9 * (100000 - case$kept_value)))
+    w <- ledgr::ledgr_align_weights(c(AAA = 0.75, BBB = 0.25), returns)
+    target <- ledgr::ledgr_target_adjust(turn, weights = w, basis = basis)
+    expect_identical(c(target), case$remaining)
+    evidence <- attr(target, "sizing_evidence")
+    expect_identical(evidence$instrument_id, c("AAA", "BBB"))
+    expect_identical(evidence$reason_code, c("sizing_rounded", "sizing_rounded"))
+    expect_identical(evidence$position_before, c(600, 120))
+    expect_identical(evidence$requested_quantity, c(0.75, 0.25) * 0.9 * (100000 - case$kept_value) / 100)
+    expect_identical(ledgr::ledgr_target_adjust(turn, weights = rev(w), basis = basis), target)
+    expect_identical(target, ledgr::ledgr_target_adjust(turn, weights = w, capital_base = "remaining_equity",
+      invest_fraction = 0.9))
+    total <- ledgr::ledgr_adjust_basis(turn, returns, capital_base = "total_equity", invest_fraction = 0.9)
+    expect_identical(total$budget, 90000)
+    expect_identical(total$current_weights, c(AAA = 60000, BBB = 12000) / 90000)
+    total_target <- ledgr::ledgr_target_adjust(turn, weights = w, basis = total)
+    expect_identical(c(total_target), case$total)
+    expect_identical(total_target, ledgr::ledgr_target_adjust(turn, weights = w, capital_base = "total_equity",
+      invest_fraction = 0.9))
   })
 })
 
@@ -554,6 +580,18 @@ test_that("a sizing basis refuses malformed contexts, instruments and options wi
   expect_false(member_ctx$buyable[["OUT"]])
   expect_basis_refusal(ledgr::ledgr_adjust_basis(member_ctx, c("AAA", "OUT"), capital_base = "total_equity"),
     "ledgr_invalid_strategy_helper", "Sizing requests name instruments that are not buyable: OUT.")
+  # Left unmentioned, the held nonmember is kept and reserved: cash 1,000 and
+  # OUT 2 at 5, equity 1,010; remaining 1,000, total 1,010. AAA 0.5 of the
+  # remaining 1,000 at a close of 13: floor(500 / 13) = 38; OUT stays 2.
+  kept <- ledgr::ledgr_adjust_basis(member_ctx, "AAA", capital_base = "remaining_equity")
+  expect_identical(kept$budget, 1000)
+  expect_identical(kept$current_weights, c(AAA = 0))
+  expect_identical(ledgr::ledgr_adjust_basis(member_ctx, "AAA", capital_base = "total_equity")$budget, 1010)
+  kept_target <- ledgr::ledgr_target_adjust(member_ctx, weights = c(AAA = 0.5), basis = kept)
+  expect_identical(c(kept_target), c(AAA = 38, OUT = 2))
+  expect_identical(attr(kept_target, "sizing")$preserved_value, 10)
+  expect_identical(kept_target, ledgr::ledgr_target_adjust(member_ctx, weights = c(AAA = 0.5),
+    capital_base = "remaining_equity"))
 })
 
 test_that("a basis sizes once like the direct call on the same inputs and binds its exits and base", {

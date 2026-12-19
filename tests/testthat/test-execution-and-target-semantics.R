@@ -280,6 +280,66 @@ test_that("a basis strategy runs, sweeps and promotes to the direct strategy's q
   })
 })
 
+# The synthesis's turnover books: CORE is kept outside the estimation and,
+# on the drop book, held DROP fails the twelve-session history read. Both
+# strategies resize the admitted AAA and BBB to 0.75 and 0.25 of 90 percent
+# of remaining equity; the direct one calls the bare verb.
+basis_turnover <- function(ctx, params) {
+  active <- setdiff(ctx$universe[ctx$buyable], "CORE")
+  returns <- ledgr::ledgr_history_matrix(ctx, feature = "return_1", instruments = active, lookback = 12L,
+    min_instruments = 2L)
+  if (!ledgr::ledgr_passed_warmup(returns)) return(ctx$hold())
+  b <- ledgr::ledgr_adjust_basis(ctx, returns, capital_base = "remaining_equity", invest_fraction = 0.9)
+  if (b$budget == 0) return(ctx$hold())
+  ledgr::ledgr_target_adjust(ctx, weights = ledgr::ledgr_align_weights(c(AAA = 0.75, BBB = 0.25), returns),
+    basis = b)
+}
+
+direct_turnover <- function(ctx, params) {
+  active <- setdiff(ctx$universe[ctx$buyable], "CORE")
+  returns <- ledgr::ledgr_history_matrix(ctx, feature = "return_1", instruments = active, lookback = 12L,
+    min_instruments = 2L)
+  if (!ledgr::ledgr_passed_warmup(returns)) return(ctx$hold())
+  ledgr::ledgr_target_adjust(ctx, weights = ledgr::ledgr_align_weights(c(AAA = 0.75, BBB = 0.25), returns),
+    capital_base = "remaining_equity", invest_fraction = 0.9)
+}
+
+test_that("a history-derived basis keeps CORE and an excluded DROP in runs, sweeps and promotion", {
+  results <- function(bt) {
+    lapply(c(fills = "fills", equity = "equity", diagnostics = "diagnostics"), function(what) {
+      x <- as.data.frame(ledgr::ledgr_results(bt, what))
+      x[setdiff(names(x), "run_id")]
+    })
+  }
+  # Next opens of 100: core 600 -> 540 AAA and 120 -> 180 BBB; drop 600 -> 506
+  # AAA and 120 -> 168 BBB. CORE and DROP do not trade.
+  for (case in list(list(geometry = "core", aaa = 60, bbb = 60), list(geometry = "drop", aaa = 94, bbb = 48))) local({
+    book <- basis_book(case$geometry)
+    withr::defer(ledgr::ledgr_snapshot_close(book$snapshot))
+    experiment <- function(strategy) {
+      ledgr::ledgr_experiment(book$snapshot, strategy, opening = book$opening,
+        features = list(ledgr::ledgr_ind_returns(1L)), cost_model = ledgr::ledgr_cost_zero(),
+        schedule = ledgr::ledgr_schedule_month_start())
+    }
+    basis_exp <- experiment(basis_turnover)
+    with_basis <- ledgr::ledgr_run(basis_exp, run_id = paste0("basis-", case$geometry))
+    withr::defer(close(with_basis))
+    direct <- ledgr::ledgr_run(experiment(direct_turnover), run_id = paste0("direct-", case$geometry))
+    withr::defer(close(direct))
+    fills <- as.data.frame(ledgr::ledgr_results(with_basis, "fills"))
+    expect_identical(fills$instrument_id, c("AAA", "BBB"))
+    expect_identical(fills$side, c("SELL", "BUY"))
+    expect_identical(fills$qty, c(case$aaa, case$bbb))
+    expect_identical(results(with_basis), results(direct))
+    sweep <- ledgr::ledgr_sweep(basis_exp, ledgr::ledgr_grid_named(one = list(strategy = list())))
+    expect_identical(sweep$final_equity, utils::tail(ledgr::ledgr_results(with_basis, "equity")$equity, 1L))
+    promoted <- ledgr::ledgr_promote(basis_exp, ledgr::ledgr_candidate(sweep, "one"),
+      run_id = paste0("promoted-", case$geometry))
+    withr::defer(close(promoted))
+    expect_identical(results(promoted), results(with_basis))
+  })
+})
+
 test_that("a basis kept from an earlier live pulse refuses on the next one", {
   book <- basis_book("rotation")
   withr::defer(ledgr::ledgr_snapshot_close(book$snapshot))
