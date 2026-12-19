@@ -168,15 +168,21 @@ workstream 74's close review, round 3, to the whole-close rule now in
 - Amended file: SHA-256
   `61b946887a82f6794c0ffb109933ea36722e2999a57c43b256bbec0f085f719e`
   (43,297 bytes, as stored in git). `lot-stream-steps.csv` is unchanged.
-- Earlier build: the package at `eba9e92c`. Fixed build: the package at the
-  commit that records this section; any later build whose replay of the
-  pinned streams gives these cells serves.
-- Derivation, from the pin and a library holding the fixed build:
-  `Rscript dev/bench/v0_2_3_cut44_precision/lot_fixture_amend.R <fixed library> <package root> <pinned rows csv> <out csv>`,
+- Earlier build: the package at `eba9e92c`. Fixed build: the package at
+  `e4f46c1d`, the whole-close revision; the close review's round-4
+  correction after it (the position sum moved ahead of the overflow
+  decision) changes no cell.
+- Derivation, from the pin and a library holding the earlier build only:
+  `Rscript dev/bench/v0_2_3_cut44_precision/lot_fixture_amend.R <earlier library> <package root> <pinned rows csv> <out csv>`,
   where `<pinned rows csv>` is
-  `git show 95b8803e:tests/testthat/fixtures/fold-accounting/lot-stream-rows.csv`;
-  its output equals the amended file byte for byte.
-- Attribution, across libraries holding the two builds:
+  `git show 95b8803e:tests/testthat/fixtures/fold-accounting/lot-stream-rows.csv`.
+  The earlier build replays the pinned streams and must reproduce every
+  pinned applied cell, step total and refusal; each replacement position
+  after is the left-to-right sum of that build's live lots after its row,
+  and each position before is the previous derived position after on the
+  same instrument (the script checks both). Its output equals the amended
+  file byte for byte (65 cells). No build with the fix supplies a cell.
+- Attribution, across libraries holding the earlier and the fixed build:
   `Rscript dev/bench/v0_2_3_cut44_precision/lot_attribution.R <earlier library> <fixed library> <package root> <out csv>`:
   52 kernel calls, identical live lots, 36 changed positions after a call,
   all equal to the earlier build's live-lot sums, no other column changed.

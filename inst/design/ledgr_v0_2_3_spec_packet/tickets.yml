@@ -19126,8 +19126,13 @@ tickets:
         live-lot sum) and recorded in the fixture's PROVENANCE.md; no other
         pinned value changes.
       - >-
-        Whole-unit results are unchanged: the same-snapshot control equals
-        workstream 73's record byte for byte.
+        Whole-unit results on the same-snapshot control equal workstream
+        73's record byte for byte. Elsewhere a whole-unit result is
+        unchanged when every sum and difference the old net update made was
+        exact, not merely when its inputs are integers; where one rounded
+        (positions near 2^53 units), the old net had drifted from its lots
+        and the fix reports their exact sum (narrowed on the maintainer's
+        disposition of 2026-12-19 after the close review's round 4, R4-2).
       - >-
         LDG-3351's private replay completes on the fixed candidate and rereads
         equal after reopen; the probes, the whole suite with debug on and off,
@@ -19185,3 +19190,22 @@ tickets:
         identical; lint 0; private replay PASS, counts unchanged. Open: the
         close review's round 4, and the maintainer's word on timing the
         revised kernel.
+      - >-
+        Corrected after the close review's round 4
+        (ws74_close_review_round4.md), all three findings on the
+        maintainer's direction of 2026-12-19 (README, LDG-3353, "Correction
+        after the close review, round 4"). R4-1: the position sum from live
+        lots now precedes the overflow decision, so a fill whose surviving
+        lots of both signs overflow refuses as invalid fill input at its row
+        in both debug modes; the overflow topic case gains it (fails on
+        e4f46c1d with debug off). R4-2: the acceptance item narrowed to the
+        sampled control and the exact-arithmetic condition; the review's two
+        whole-unit differences recorded as corrections. R4-3:
+        lot_fixture_amend.R derives every replacement cell from the earlier
+        build's live lots alone (65 cells, byte-equal); PROVENANCE.md names
+        e4f46c1d as the fixed build. Topic file 335/0 both modes; search 0
+        of 3,000; control byte-equal; lifecycle 28/0; policy probe 217/0;
+        whole suite 8,499 expectations, 0 failed, debug on and off; debug
+        comparison identical; lint 0; private replay PASS, counts unchanged.
+        Open: the close review's round 5, and the maintainer's word on
+        timing the final kernel.

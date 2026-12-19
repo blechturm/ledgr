@@ -1054,8 +1054,8 @@ lot of 7.39e-13 units stays live. Earlier fractional fills had left the lot
 book's running position and the sum of its lots about 64 ulps apart, more
 than the lot book's dust tolerance (`.Machine$double.eps` times
 `max(1, |quantity|, lot)`, about 1.4e-13 here). It is a lot-accounting
-defect that fractional positions reach and whole units cannot (their
-quantities are exact integers); it matches defect D1 of the readiness
+defect that fractional positions reach and whole units below 2^53 do not
+(their sums are exact; see round 4 below); it matches defect D1 of the readiness
 spike. The quantity-step arithmetic is not involved, and no range refusal
 occurred. The same replay with every step set to 1 completes as a
 comparison (not the cut's replay): 2,192 pulses, 12,090 fills (none
@@ -1190,3 +1190,59 @@ Checks on the revised build (`cand-lot-c`, this commit's `R/`):
   runs, is the maintainer's.
 - The contract's dust bullet states the whole-close rule and the
   one-epsilon cleanup in place of the step-scaled snap.
+
+### Correction after the close review, round 4
+
+Round 4 ([ws74_close_review_round4.md](../../../inst/design/ledgr_v0_2_3_spec_packet/ws74_close_review_round4.md))
+found the whole-close rule implemented as chosen and returned three
+findings; the maintainer directed all three corrected on 2026-12-19.
+
+- **R4-1, overflow.** The position sum from live lots ran after the
+  kernel's overflow decision. A valid opening with lots of both signs
+  (`-5e307, 1e308, 1e308, -1.5e308`) bought by `5e307` leaves lots whose
+  sum overflows: with debug off the fill published an infinite position;
+  with debug on it refused. The sum now runs before the decision, so such a
+  fill refuses as invalid fill input at its own row in both modes. Finite
+  results are unchanged: the sum reads the same lots in the same order, an
+  appended lot last, and the basis cleanup still reads the net before it.
+  The overflow topic case in `test-fold-accounting.R` gains the case in a
+  two-row batch whose valid first row precedes it; on `cand-lot-c` it fails
+  with debug off (1 failure, 1 error).
+- **R4-2, the whole-unit claim.** "Whole-unit results are unchanged" holds
+  for the sampled control, not in general. Integer inputs do not make the
+  old update `(net - lot) + remainder` exact: near 2^53 units it rounds.
+  The review's public run (opening cash `2^53 + 2`, one unit held at price
+  1, targets `2^53, 2^53 + 2, 2^53`, zero costs) ends with lots
+  `2^53 - 2` and `2`; the earlier build reports position `2^53 - 1` and
+  equity 9007199254740994, the fixed build their sum `2^53` and equity
+  9007199254740996. An opening with lots `2^53, 1, 1` sold by its position
+  `2^53` now consumes the two tail lots the earlier build left orphaned.
+  Both are corrections, not regressions. The ticket's acceptance now says
+  so; no cap and no return to the old net.
+- **R4-3, fixture derivation.** [lot_fixture_amend.R](lot_fixture_amend.R)
+  now takes its replacement cells from the earlier build (`eba9e92c`)
+  alone: that build must reproduce every pinned applied cell, step total
+  and refusal, and each new position after is the sum of its live lots
+  after the row, each position before the previous derived position after
+  (checked). Its output is the committed file, SHA-256 `61b94688...`, 65
+  cells. The fixed build (`e4f46c1d`) serves only `lot_attribution.R`.
+
+Checks on the corrected build (`cand-lot-d`, this commit's `R/`):
+
+- `test-fold-accounting.R` 335 expectations, 0 failed, debug on and off.
+- The review's public whole-unit run, rerun: fills `2^53 - 1, 2, 2` on
+  both builds; final equity 9007199254740994 on `cand-r1-a`,
+  9007199254740996 on `cand-lot-d`.
+- `lot_fixture_amend.R` on `cand-r1-a`: 65 cells, output byte-equal to the
+  committed file; `lot_attribution.R` against `cand-lot-d`: 52 calls,
+  identical lots, 36 changed positions all equal to the earlier lot sums.
+- Random search 0 of 3,000 (Windows). Whole-unit control byte-equal to
+  workstream 73's record (Windows; Ubuntu not rerun, as the change alters
+  no finite result); lifecycle 28/0, fractional fills digest unchanged;
+  policy probe 217/0.
+- Whole suite 8,499 expectations, 0 failed, debug on and off;
+  `tools/debug-comparison.R` identical (12 workloads, 57 outputs);
+  advisory lint 0 findings.
+- Private replay: PASS, counts unchanged.
+- Timing: not rerun; the maintainer's word on a window for the final
+  kernel is open.

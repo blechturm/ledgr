@@ -857,6 +857,30 @@ ledgr_lot_general <- function(book, input) {
     new_basis[f[abs(new_basis[f]) <= tol]] <- 0
   }
 
+  # A row that consumed lots and keeps live lots takes its net from them: the
+  # left-to-right sum of its live lots in FIFO order, the reduction openings
+  # maintain, with an appended lot last. The update (net - lot) + remainder
+  # above would otherwise carry its rounding over the instrument's whole
+  # history, so a later close of the whole position could leave a lot or a
+  # shortfall beyond any dust bound in the live lots (Cut 44, LDG-3353). Rows
+  # that consumed nothing keep their net + signed, which is that same sum. The
+  # sum precedes the overflow decision below: lots of both signs can overflow
+  # it. The depth loop runs over the live lots of the rows that sold in this
+  # block, as the consumption loop does.
+  summed <- which(close_qty > 0 & (head <= tail | appending))
+  if (length(summed) > 0L) {
+    first <- base[summed] + head[summed]
+    depth <- pmax(tail[summed] - head[summed] + 1L, 0L)
+    acc <- numeric(length(summed))
+    for (j in seq_len(max(depth))) {
+      at <- which(depth >= j)
+      acc[at] <- acc[at] + q[first[at] + j - 1L]
+    }
+    ap <- which(appending[summed])
+    if (length(ap) > 0L) acc[ap] <- acc[ap] + signed[match(summed[ap], a)]
+    net[summed] <- acc
+  }
+
   # Event-order totals: one scalar scan in row order (sum() and cumsum()
   # would add in a different order). Fills and dispositions take one
   # compensated (Kahan) realized step each; openings take none.
@@ -1001,26 +1025,6 @@ ledgr_lot_general <- function(book, input) {
     q[slot] <- signed
     p[slot] <- price[a]
     tail[a] <- tail[a] + 1L
-  }
-
-  # A row that consumed lots and keeps live lots takes its net from them: the
-  # left-to-right sum of its live lots in FIFO order, the reduction openings
-  # maintain. The update (net - lot) + remainder above would otherwise carry
-  # its rounding over the instrument's whole history, so a later close of the
-  # whole position could leave a lot or a shortfall beyond any dust bound in
-  # the live lots (Cut 44, LDG-3353). Rows that consumed nothing keep their
-  # net + signed, which is that same sum. The depth loop runs over the live
-  # lots of the rows that sold in this block, as the consumption loop does.
-  summed <- which(close_qty > 0 & head <= tail)
-  if (length(summed) > 0L) {
-    first <- off[pos[summed]] + head[summed]
-    depth <- tail[summed] - head[summed] + 1L
-    acc <- numeric(length(summed))
-    for (j in seq_len(max(depth))) {
-      at <- which(depth >= j)
-      acc[at] <- acc[at] + q[first[at] + j - 1L]
-    }
-    net[summed] <- acc
   }
 
   book$offset <- off
