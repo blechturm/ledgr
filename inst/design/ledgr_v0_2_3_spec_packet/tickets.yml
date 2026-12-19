@@ -9017,6 +9017,240 @@ cuts:
       review from a clean-context session other than the implementer; a
       third correction round on one workstream goes to the maintainer.
       Review reports are files in this packet.
+  - id: 45
+    name: "Optional sizing basis for selective adjustment (macro WS10, U2)"
+    cut: "2026-12-19"
+    status: "draft"
+    opening: >-
+      Drafted by Claude on 2026-12-19 at 8f6b2a4e (branch
+      claude/cut45-sizing-basis; release/v0.2.3 on origin is the same
+      commit, Cut 44 closed and pushed). The maintainer asked: "please
+      write the seizing cut. when finished start the usual review rounds
+      with codex until all is green". The sizing-basis synthesis was
+      accepted on 2026-12-06 and the order of 2026-12-18 puts this cut
+      after precision. Claude implements; Codex reviews the cut, the
+      implementation and the evidence. Not accepted: no record, product
+      edit or timing window starts before the maintainer accepts this
+      cut. No measurement was run for this draft; its measured inputs are
+      the RFC cycle's records and the current source read on 8f6b2a4e.
+    authority: >-
+      macro_plan.md#ws10-economics-c11-c12a-u2-x2-design-and-implementation
+      (the direction of 2026-12-10 and the order of 2026-12-18). The
+      accepted [sizing-basis synthesis](../rfc/rfc_portfolio_construction_v0_2_3_synthesis.md),
+      Sections 2 and 3 as the design, Section 4 as the evidence the cut
+      must register and Section 6 as the questions this cut answers, with
+      the [maintainer decisions](../rfc/rfc_portfolio_construction_v0_2_3_maintainer_decisions.md)
+      M1 to M3. The cut may not decide again the API spellings, marks,
+      zero handling, context identity or competing inputs (Section 6).
+      Contract rule group contract-availability-targets, whose text
+      changes only with passing behavior; contract-availability-affordability
+      and contract-execution-target-risk keep their owners. AGENTS.md: no
+      backward compatibility before the first CRAN release; one fold core
+      and no new execution path or execution-mode branch; no compiled
+      code; the optimization coding style on the sizing path; tests follow
+      tests/README.md and a failing test is never weakened around a
+      defect.
+    measured_inputs: >-
+      Nothing here is a gate record. (a) The RFC's five exercises and its
+      stage 4 spot checks
+      ([probe.R](../../../dev/spikes/portfolio-sizing-basis/probe.R),
+      [response_review_probe.R](../../../dev/spikes/portfolio-sizing-basis/response_review_probe.R))
+      ran on the installed Cut 30 library, before Cut 44's exact prices
+      and quantity steps; their worked numbers are synthesis Section 1:
+      turnover-aware minimum variance with CORE kept, budget 72,000 and,
+      when held DROP fails history admission, 67,500 with DROP's 50
+      shares kept; the capped rotation, budget 7,020 when EEE exits and
+      6,120 when it is kept, an entrant cap of 2,000 at a close of 100
+      sizing 20 shares on the agreed basis and 17 when the exit set
+      changes after the quote; the missing EEE bar (execution_bar_missing
+      on the exit, insufficient_cash on the uncapped 23-share DDD);
+      equity 10,000, preserved 4,400, addition 5,600, BBB target 0 and DDD
+      target 56 on the bare verb; two ledgr_pulse_snapshot() contexts at
+      one timestamp have distinct lookup environments. Case 1 of probe.R
+      needs NMOF, which is not a ledgr dependency (quadprog is in
+      Suggests). (b) Source on 8f6b2a4e. Both verbs call one private
+      sizing function, ledgr_target_size() (R/strategy-helpers.R:404-806):
+      context fields and amounts are validated first (:413-493), then
+      the verb's classification (rebalance keeps and leavers :498-562;
+      adjust exits :563-590), the preserved IDs and their reservation
+      (:592-607; a held preserved ID without a finite holding_value
+      refuses with ledgr_target_sizing_unavailable), the capital base
+      (:608-638; adjust defaults to total equity, remaining equity is
+      max(0, equity - reserved - additions)), weighted sizing with the
+      unavailable-price guard and the quantity-step branch (:640-724),
+      additions (:725-772), the skip note on the run-long notes
+      environment (:774-777) and the sizing evidence (:793-804). The
+      adjust verb's signature is R/strategy-helpers.R:387-402. Equity
+      must be finite and non-negative (:27-33). History identity:
+      ledgr_history_require_consistent() checks a matrix's class,
+      layout, dimensions and dimnames against its recorded axis and
+      instruments without reading values (R/history-frame.R:1418-1453);
+      ledgr_align_weights() uses it (:1766-1809); the subset method
+      drops the provenance (:1574-1579). Context: the fold builds a new
+      lookup environment for every pulse context
+      (R/fold-loop.R:259-280, list2env at :263-273) and passes the one
+      run-long notes environment (:126, :278);
+      ledgr_pulse_context_build() stores it as .pulse_lookup
+      (R/pulse-context.R:10-39). holding_value is position times the risk
+      mark, zero when unheld and NA when held without a finite mark
+      (R/pulse-context.R:160-169); buyable is member and not
+      target-restricted (:150-159). The strategy preflight has no list of
+      allowed ledgr functions. (c) No stored format, identity rule or
+      store fingerprint reads anything this cut adds.
+    decisions: >-
+      Proposed with the cut; accepted with it or changed by the
+      maintainer. (1) One workstream (75) with serial tickets and one Type
+      1 close review. (2) Spellings are the synthesis's:
+      ledgr_adjust_basis(ctx, instruments, capital_base, invest_fraction =
+      1, exit = NULL), exported, with capital_base required; and basis =
+      NULL appended after the existing arguments of ledgr_target_adjust().
+      ledgr_target_rebalance() is not changed. (3) Resolver placement.
+      ledgr_target_size() is split, in R/strategy-helpers.R, into a
+      private resolver (context fields, amounts, the verb's
+      classification, preserved IDs, reservation and capital base, as
+      lines :413-638 do today) and a private sizer (weighted sizing,
+      additions, the skip note and the sizing evidence, as :640-804). Both
+      bare verbs call the resolver and then the sizer, with their
+      arguments, refusal order, classes, messages, targets and evidence
+      unchanged. ledgr_adjust_basis() calls the same resolver for the
+      adjust classification, with the resize IDs as the weighted IDs, no
+      additions and the given exit mask; consumption hands that
+      resolution to the same sizer. There is no second copy of the
+      classification, reservation or base arithmetic, and preparation
+      calls no sizer. (4) Payload. A basis is a classed list
+      (class ledgr_adjust_basis) with five readable elements: instruments
+      (the resize IDs in their given or admitted order), capital_base,
+      invest_fraction, budget and current_weights. The resolution and a
+      reference to the context's .pulse_lookup environment are held as a
+      private attribute and only they are consumed, so changing a
+      readable element changes nothing. A print method shows the readable
+      elements only. A basis is not stored, serialized or carried across
+      workers; nothing refuses those uses beyond the identity check of
+      decision (6). (5) Quote. budget is invest_fraction times the base:
+      equity for total equity, max(0, equity - reserved) for remaining
+      equity, where reserved is the resolver's sum of the absolute
+      holding_value of every other held ID that is not explicitly exited,
+      kept shorts included. With a positive budget current_weights is
+      holding_value of the resize IDs divided by budget, named and ordered
+      as instruments, an unheld ID reading 0, not normalized, with no
+      cash entry. With budget 0, current_weights is NULL (M2). A held
+      resize ID or a preserved ID without a finite holding_value refuses
+      with ledgr_target_sizing_unavailable; a permitted stale mark values a
+      holding. (6) Native context and identity. ledgr_adjust_basis()
+      requires a ledgr_pulse_context whose .pulse_lookup is an
+      environment (the fold, ledgr_pulse_snapshot() and the
+      ledgr_pulse_context() fixture builder); a plain list context
+      refuses. Consumption requires that the basis's recorded environment
+      is identical() to the consuming context's .pulse_lookup; timestamp,
+      run ID and the notes environment are not used. A later pulse and a
+      second inspection context at the same timestamp therefore refuse.
+      This is eligibility, not authentication of a fabricated object. (7)
+      Instruments (M3). A character vector: nonempty, no NA, no empty
+      string, no duplicate. A ledgr_history_matrix: its IDs are the
+      recorded instrument_ids after ledgr_history_require_consistent();
+      no value cell is read, copied or fetched again. A plain matrix, a
+      ledgr_history frame or any other object refuses. Either input is
+      then checked on the current decision axis: every ID on the axis
+      and buyable, including IDs the author will weight zero, and no
+      selected ID held short. (8) Consumption. With basis supplied,
+      ledgr_target_adjust() requires weights naming exactly the basis
+      instruments, in any order, valid as the bare verb's weights; it
+      refuses when add_value, exit, invest_fraction or capital_base is
+      supplied at all, even as NULL, a default or an equal value (tested
+      with missing()). It refuses a positive weight on a zero budget
+      before any target or sizing note exists. An exact-set all-zero
+      submission with its bound exits gives explicit zero targets and
+      exits through the ordinary zero-weight sizing and evidence. Final
+      sizing is the bare verb's sizer on the stored resolution: its
+      arithmetic, price admission, unavailable-price guard, rounding,
+      quantity steps, notes and evidence, once. A basis's budget is not
+      cash and not exit proceeds; risk and execution keep their owners.
+      (9) Conditions. Reused: ledgr_invalid_strategy_helper (context,
+      capital_base, invest_fraction, empty or malformed instrument sets,
+      ineligible or short-held IDs), ledgr_invalid_strategy_type (IDs off
+      the axis, malformed weights or exit), ledgr_invalid_history_result
+      (a plain, framed or inconsistent history input),
+      ledgr_invalid_strategy_result (an ID both resized and exited),
+      ledgr_target_sizing_unavailable (a required mark). New: one class,
+      ledgr_invalid_adjust_basis (also ledgr_invalid_strategy_helper), for
+      every consumption refusal (not a basis, a basis from another
+      context, a weight set that differs, a competing argument, a positive
+      weight on a zero budget), each with its own message. (10) Evidence
+      and fixtures. The evidence folder is
+      dev/bench/v0_2_3_cut45_sizing_basis/. Before any product edit the
+      RFC probes run again on the base build and their numbers are
+      recorded (decision (11)). Witnesses extend existing topic files
+      (test-strategy-outputs.R for the quote, consumption and refusals;
+      test-execution-and-target-semantics.R for runs, sweeps and
+      promotion) and build their sealed synthetic books through one
+      function added to an existing test helper file; no new test or
+      helper file. The oracle for basis results is the bare verb on the
+      same context with the same resolved inputs, computed in the test,
+      and the hand-checkable figures of synthesis Section 1 as re-run on
+      the base; no expectation is recorded from the candidate. No existing
+      frozen fixture value changes: a changed value is a defect and stops
+      the ticket. Estimator weights in tests are deterministic functions
+      without a solver; the taught minimum-variance example uses quadprog
+      as that article already does. (11) Re-reading the RFC numbers. The
+      synthesis's figures come from a library before exact prices. The
+      first ticket reruns both probes on 8f6b2a4e; a figure that differs
+      is attributed (a price whose round changed, a quantity step) before
+      it is used, and an unexplained difference returns to the
+      maintainer. Case 1 runs with NMOF where installed; otherwise the
+      record says so and runs the same control with a quadprog
+      minimum-variance solution, as a stated substitution. (12) Timing.
+      The synthesis sets no timing gate (Section 4.4). Because the split
+      touches the bare verbs, which run inside the fold's strategy call,
+      one paired record is taken under a protocol folder of the shared
+      harness, base against final candidate: two whole-unit run cells
+      using the bare rebalance and adjust verbs and one basis cell, at
+      least eight alternating fresh-process pairs each, reported and not
+      gated. A bare-verb cell whose ratio exceeds Cut 44's frozen bound of
+      1.03 returns to the maintainer. The window waits for the
+      maintainer's word that the machine is free. (13) Contract text is
+      written in the ticket that makes it true, as one bullet in
+      contract-availability-targets, and is put to the maintainer at the
+      close. (14) Stopping. The cut returns to the maintainer when a bare
+      verb's target, evidence, refusal or message changes, when a basis
+      result differs from the bare verb on the same resolved inputs, when
+      an RFC figure cannot be attributed, or when a review asks for a
+      design change (NEEDS_TYPE_2).
+    identity_and_release_impact: >-
+      No stored format, identity rule, schema or fingerprint changes. A
+      strategy that calls the basis has its own source identity as any
+      strategy does. New surface: ledgr_adjust_basis(), its print method,
+      the basis argument of ledgr_target_adjust() and the condition class
+      ledgr_invalid_adjust_basis. Release impact: help for both functions,
+      the condition reference, the pkgdown reference index, a NEWS entry
+      without a speed claim, one contract bullet, and the taught examples
+      of decision (10) and LDG-3358. The bare verbs are unchanged.
+    sequencing: >-
+      Cut 44 is closed; the base is release/v0.2.3 8f6b2a4e. One
+      workstream, serial: LDG-3354 (the probes rerun on the base and the
+      inventory, before any product edit), LDG-3355 (the resolver and
+      sizer split, no behavior change), LDG-3356 (ledgr_adjust_basis()),
+      LDG-3357 (basis consumption and the run, sweep and promotion
+      witnesses), LDG-3358 (contract text, help, teaching, records,
+      timing and final verification), then the Type 1 close review.
+      Ticket dependencies bind. The timing window waits for the
+      maintainer's word that the machine is free.
+    out_of_scope: >-
+      A basis for ledgr_target_rebalance() or rebalance-with-keep; a
+      basis carrying add_value; short resize; separate-capital sleeves;
+      allocation diagnostics; learned policies; incremental sessions; a
+      transition engine, plan object or mandatory basis; a new context
+      field, execution path, scheduling, accounting or dependency; any
+      change to the bare verbs' behavior (a distinct direct-verb defect
+      gets its own route, M1); affordability and cash-shortfall policy;
+      quantity-step or precision rules; stored, serialized or
+      cross-worker bases; LDG-3339; new compiled code.
+    workstreams: [75]
+    review_lifecycle: >-
+      One Codex cut review before acceptance, iterated; then the
+      maintainer accepts the cut. The workstream gets one Type 1 close
+      review from a clean-context session other than the implementer; a
+      third correction round goes to the maintainer. Review reports are
+      files in this packet.
 review_gate:
   status: "retired"
   authority: "inst/design/rfc/rfc_governance_lifecycle_v0_2_2_synthesis.md Section 5, accepted 2026-10-14"
@@ -9840,6 +10074,13 @@ workstreams:
     depends_on_workstream: 73
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "after LDG-3352's final verification, before the cut closes", reason: "Check the arithmetic against synthesis Section 3 with an oracle that shares no code with the implementation: both rules, every digit count 1 to 7, the bound K = 2^52 - 2 and the quotient refusal, zero budget and underflow, adjacent doubles, the held add whose nominal step overspends, and the cases that need more than one neighbour; rerun the oracle, alter the implementation in scratch (quotient only, one neighbour only, no upper bound, nominal increment) and confirm the frozen table fails. Check the diagnostic mapping apart from the arithmetic, field by field and in the summary, against decision (10), including a collapsed held add, an add from zero that collapses, zero budget and underflow. Check on the same exact-price snapshot content that an omitted declaration, NULL and an all-ones declaration give identical configuration identity, targets, diagnostics, fills, cash and equity, bit for bit, and that the whole-unit code path has no new check. Check a call that mixes step-one and fractional instruments: each step-one instrument's target and sizing evidence equal today's arithmetic for the same context, requested values and scale, bit for bit, and a fractional refusal in that call returns no partial target or sizing note. Check both verbs, both clocks, kept and reserved holdings, index leavers, unavailable prices, scaled budgets, a weighted zero that requests a sale against a collapsed add that keeps the holding, actionable buys, partial exits, FIFO lots, terminal outcomes and reread after reopen. Check that a fractional declaration changes only the two native sizing verbs: a full raw named target off the declared grid stays literal through execution. Check on the existing bar-native fixed-basket sweep path that a fractional-helper case has equal canonical-R and selected spot-FIFO outcomes and retained evidence, and that declared-session compiled admission still refuses at preparation; no compiled code or admission capability was added. Check the declaration's validation and its classed refusals, the stored form of decision (4) and its strict reader, and the quantity-step rule binding in the store fingerprint with the cross-workstream refusal. Check identity with one effective step changed and every other input fixed: run config_hash, sweep candidate reproduction key, walk-forward train and test candidate_key and session_id each change, before and after saved reopen and promotion, while omitted, NULL and explicit ones stay equal. Check every carrier of decision (8): the policy and its resulting targets survive sweep save and open, promotion (also into an experiment with a different declaration, where the candidate's recorded policy is used), walk-forward candidate extraction and promotion, workers, reopen and same-format recovery, and plan and reopened evidence carry the decided wording. Check that the only route from declaration to sizing is the one private hand-off, with no public context field, snapshot column, helper argument or inspection argument, and that experiment-form inspection gives the run's first-pulse target and sizing evidence while the snapshot form sizes in whole units. Check the range refusal is classed, raised before any target is returned, and clamps nothing. Recompute the timing record from the raw files against the bounds frozen beforehand and confirm the host rule and that every attempt is kept. Check that the private replay's committed record holds counts and a verdict only, and that no private row, value or path is in a committed file. Check the installed contract text, help and taught examples against the code. Walk the seven shapes on the sizing helper, and say whether the stated exception (the bounded search over the failing instruments of one pulse) is as small as recorded."}
+  - id: 75
+    name: "The optional sizing basis on the shared adjust resolver (macro WS10, U2, D1 to D3)"
+    cut: 45
+    status: "draft"
+    depends_on_workstream: null
+    requires_review_acceptance: true
+    review: {mode: "Type 1", point: "after LDG-3358's final verification, before the cut closes", reason: "Check that the bare verbs are unchanged: the split moved code without changing argument handling, refusal order, classes, messages, targets, sizing evidence or notes, on both verbs, both clocks, kept and reserved holdings, index leavers, exits, additions, unavailable prices, scaled budgets and quantity steps, and that M1's witnesses (zero remaining base with an addition, zero fraction, explicit zeros and exits) still hold. Check that preparation and consumption use that one resolver and sizer and that nothing restates the classification, reservation or base. Check the quote against synthesis D1 and decision (5) by hand on both fixtures: admitted IDs from a native history matrix, the denominator on both bases, kept history exclusions and unmentioned held nonmembers reserved once, kept shorts reserved by absolute value, explicit exits reserving nothing, unheld zero, a permitted stale mark, and the refusal of a missing required mark; budget 0 with NULL current weights on a zero remaining base and on a zero fraction with held resize exposure. Check the refusals of decisions (7) to (9) one by one with their classes, including a relabeled history matrix that keeps its class, a plain matrix, a frame, duplicate, missing, empty and ineligible IDs, a short-held resize ID, resize and exit overlap, missing and extra weights, each of the four competing arguments supplied as NULL, default or equal value, a non-basis object, a basis from a later live pulse and from a second inspection context at the same timestamp. Check that a positive weight on a zero budget refuses before any target or sizing note, that a mixed positive and zero request with a bound exit refuses whole, and that an all-zero exact submission matches the bare verb's explicit zeros and exits. Check that basis results equal the bare verb on the same resolved inputs for named quantities, fills and diagnostics on both fixtures, including the kept DROP, the entrant cap (20 shares, where the restated exit set gives 17) and the missing EEE bar with the DDD cash refusal, and on a scheduled ledgr_run() against ledgr_sweep() and ledgr_promote(); that walk-forward reaches the basis only through the shared fold route; that a strategy which never calls the basis prepares nothing new; and that the rerun RFC figures and their attribution are right. Walk the seven shapes on the touched sizing path. Recompute the timing record from its raw files. Check the installed contract bullet, help, condition reference, NEWS and the taught examples against the code, and that each taught example executes."}
 tickets:
   - id: "LDG-3126"
     title: "Activate the v0.2.3 ticket authority"
@@ -19316,3 +19557,175 @@ tickets:
         records valid; every whole-unit cell passes (1.004, 1.007, 1.019, 0.994
         against 1.03); the fractional cell, apart, 1.050. Rows in
         timing/record.csv; gate-final supersedes gate-lot.
+  - id: "LDG-3354"
+    title: "Rerun the sizing-basis probes on the base build and inventory what the cut touches, before any product edit"
+    workstream: 75
+    status: "open"
+    priority: "P1"
+    effort: "S"
+    dependencies: []
+    scope: >-
+      Cut 45 decisions (10) and (11); synthesis Section 1. Run
+      dev/spikes/portfolio-sizing-basis/probe.R and response_review_probe.R
+      on an installed build of 8f6b2a4e and record, in
+      dev/bench/v0_2_3_cut45_sizing_basis/README.md, every figure the
+      synthesis cites: budgets, admitted IDs, targets, fills and the two
+      rejection reasons, the 20 and 17 entrant quantities, the bare-verb
+      zero-base witness and the distinct lookup environments. Attribute
+      any figure that differs from the synthesis. Inventory, before
+      product edits: every caller of ledgr_target_size(), the tests that
+      exercise the two verbs and their frozen fixtures, the help pages,
+      vignettes and the pkgdown reference index the cut will touch.
+    acceptance:
+      - >-
+        Each synthesis figure is recorded as reproduced or as changed with
+        its cause; an unexplained difference returns to the maintainer
+        before LDG-3355.
+      - >-
+        Case 1's solver is stated: NMOF as written, or the stated quadprog
+        substitution when NMOF is not installed.
+      - >-
+        The inventory lists each touched file with its owning ticket; no
+        product file changes in this ticket.
+  - id: "LDG-3355"
+    title: "Split the shared sizing into one resolver and one sizer without changing the bare verbs"
+    workstream: 75
+    status: "open"
+    priority: "P1"
+    effort: "M"
+    dependencies: ["LDG-3354"]
+    scope: >-
+      Cut 45 decision (3); synthesis D3. In R/strategy-helpers.R,
+      ledgr_target_size() becomes a private resolver (context fields,
+      amounts, classification, preserved IDs, reservation, capital base)
+      and a private sizer (weighted sizing, additions, skip note, sizing
+      evidence), called in that order by both bare verbs. No public
+      change.
+    acceptance:
+      - >-
+        Every existing test passes unchanged, with debug on and off, and no
+        frozen fixture changes; tools/debug-comparison.R is identical.
+      - >-
+        For both verbs the refusal order, classes and messages are those of
+        8f6b2a4e: an existing or extended topic case passes on both builds
+        for each refusal the resolver now owns.
+      - >-
+        The seven shapes are walked on the split code and the record names
+        any loop over instruments; there is none over pulses or bars.
+  - id: "LDG-3356"
+    title: "Quote a selective adjustment with ledgr_adjust_basis()"
+    workstream: 75
+    status: "open"
+    priority: "P1"
+    effort: "M"
+    dependencies: ["LDG-3355"]
+    scope: >-
+      Cut 45 decisions (2) and (4) to (7) and (9); synthesis D1, M2, M3.
+      Export ledgr_adjust_basis(ctx, instruments, capital_base,
+      invest_fraction = 1, exit = NULL) with its print method; it calls the
+      LDG-3355 resolver with the resize IDs as weighted IDs and no
+      additions, computes budget and current_weights, and records the
+      resolution and the context's lookup environment privately. Help
+      page and the new condition class in the condition reference.
+    acceptance:
+      - >-
+        On both fixtures the quote equals the hand computation: budget,
+        admitted IDs, current_weights by ID and order, with kept history
+        exclusions and unmentioned held nonmembers reserved once, a kept
+        short by absolute value, explicit exits reserving nothing, an
+        unheld ID at 0 and a permitted stale mark used; on both bases.
+      - >-
+        A valid zero remaining base and a valid zero fraction with held
+        resize exposure each give budget 0 and NULL current_weights; a
+        held resize ID or a preserved ID without a finite mark refuses
+        with ledgr_target_sizing_unavailable, also where that state needs
+        a focused boundary fixture, which is labelled as such.
+      - >-
+        Each input refusal of decisions (7) and (9) has a witness with its
+        class: plain context, plain matrix, history frame, relabeled
+        history matrix keeping its class, empty, NA, duplicate,
+        off-axis and ineligible IDs (an intended-zero ID included), a
+        short-held ID, resize and exit overlap, bad capital_base,
+        invest_fraction and exit.
+      - >-
+        Preparation writes no sizing note, creates no target and reads no
+        history value cell; a context that never calls it prepares
+        nothing new.
+  - id: "LDG-3357"
+    title: "Size against a basis in ledgr_target_adjust(basis = )"
+    workstream: 75
+    status: "open"
+    priority: "P1"
+    effort: "M"
+    dependencies: ["LDG-3356"]
+    scope: >-
+      Cut 45 decisions (6), (8) and (9); synthesis D2, D3, M1, M2 and
+      Section 4.2 to 4.4. Append basis = NULL to ledgr_target_adjust();
+      with a basis, check identity, the exact weight set, the competing
+      arguments and the zero budget, then call the LDG-3355 sizer on the
+      stored resolution. Witnesses for pulses, runs, sweeps and
+      promotion.
+    acceptance:
+      - >-
+        Omitted and NULL basis leave every bare-verb result unchanged,
+        including M1's three witnesses (equity 10,000, preserved 4,400,
+        addition 5,600 gives BBB 0 and DDD 56; zero fraction; explicit
+        zeros and exits).
+      - >-
+        Basis results equal the bare verb on the same resolved inputs for
+        named quantities and sizing evidence on both fixtures, including
+        kept DROP and the entrant cap (20 shares; restating the exit set
+        after the quote gives 17), on both bases and with the weights
+        reordered.
+      - >-
+        Each consumption refusal has a witness with class
+        ledgr_invalid_adjust_basis: a non-basis, a basis from a later live
+        pulse and from a second inspection context at the same timestamp,
+        missing and extra weights, each of add_value, exit,
+        invest_fraction and capital_base supplied as NULL, default or equal
+        value, and a positive weight on a zero budget, which refuses before
+        any target or sizing note; a mixed positive and zero request with
+        a bound exit refuses whole; an exact all-zero submission equals
+        the bare verb's explicit zeros and exits.
+      - >-
+        A scheduled ledgr_run() on sealed synthetic inputs, and a matched
+        ledgr_sweep() and ledgr_promote(), give the same named quantities,
+        fills, financial outcomes and diagnostics as the bare-verb
+        strategy at comparable boundaries, including the missing EEE bar
+        (execution_bar_missing) and the DDD cash refusal
+        (insufficient_cash); no source hash of different programs is
+        compared. The record states the walk-forward route.
+  - id: "LDG-3358"
+    title: "Install the contract bullet, help, NEWS and teaching; record timing; verify the final build"
+    workstream: 75
+    status: "open"
+    priority: "P1"
+    effort: "M"
+    dependencies: ["LDG-3357"]
+    scope: >-
+      Cut 45 decisions (12) and (13); synthesis Sections 3, 4.1 and 6. (a)
+      One bullet in contract-availability-targets for the optional basis.
+      (b) Help for ledgr_adjust_basis() and the basis argument, the
+      condition reference, the pkgdown reference index. (c) NEWS entry,
+      no speed claim. (d) Teaching, executed: strategy-authoring-tools.qmd
+      gains a no-trade band, a partial move whose fraction is chosen from
+      causal state in ordinary R, and the capped rotation on a basis;
+      minimum-variance.qmd gains the turnover-aware variant on a basis
+      (quadprog, as that article already guards). The bare verbs remain
+      the taught default. (e) The timing record of decision (12). (f) The
+      RFC pipeline row, the decisions bridge and the macro plan's WS10
+      entry. (g) Final verification.
+    acceptance:
+      - >-
+        Each installed sentence is true of the final build; the taught
+        examples execute in the rendered articles with no eval = FALSE and
+        no mocked output.
+      - >-
+        Timing: the cells and pair count are registered before the first
+        slot; every attempt is kept; a bare-verb ratio above 1.03 is
+        returned to the maintainer; no speed claim.
+      - >-
+        On the final candidate: the whole suite with debug on and off,
+        tools/debug-comparison.R, package build and check and the blocking
+        lint. If a later review changes a file under R/, whether the
+        timing record stands returns to the maintainer.
