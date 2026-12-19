@@ -737,8 +737,14 @@ is the maintainer's open decision.
 declare a quantity step, and a whole close leaves the lot book exactly
 flat. The private crypto replay completes, the private Sharadar count
 found no stored price changed, and the final timing window passed every
-whole-unit cell. Next in this order is the sizing-basis cut, not yet
-written; the affordability decision is still the maintainer's.
+whole-unit cell.
+
+**Cut 45 (accepted 2026-12-19, close pending)** is the sizing-basis cut;
+`tickets.yml` sequences it. `ledgr_adjust_basis()` quotes one selective
+adjustment's budget and current weights from the resolver both target
+verbs share, and `ledgr_target_adjust(basis = )` sizes against exactly
+that quote; the bare verbs are unchanged and the basis is optional. The
+affordability decision is still the maintainer's.
 
 The three RFCs run now in parallel with two local interfaces: precision feeds
 step-based scaling; fill policy feeds execution-sensitive construction. U2 is

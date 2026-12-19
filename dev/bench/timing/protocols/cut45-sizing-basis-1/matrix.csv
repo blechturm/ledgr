@@ -1,0 +1,3 @@
+cell,workload,clock,args,pairs
+run_rebalance_bars,cut45_run,run,verb=rebalance;instruments=200;days=1500,8
+run_adjust_bars,cut45_run,run,verb=adjust;instruments=200;days=1500,8

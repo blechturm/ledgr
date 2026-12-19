@@ -40,6 +40,19 @@
   codec refuse with `ledgr_store_rebuild_required`; rebuild them from their
   sources.
 
+## Optional sizing basis
+
+- `ledgr_adjust_basis()` quotes one `ledgr_target_adjust()` call before its
+  weights are chosen: which positions it resizes, which it exits and which
+  keep their exact quantities, and the resulting `budget` and the resized
+  names' `current_weights` against it. `ledgr_target_adjust(ctx, weights = ,
+  basis = )` then sizes against exactly that quote, so a turnover-aware
+  estimator or a currency cap on an entrant cannot drift from the budget it
+  was computed on. A basis belongs to the pulse context it was prepared
+  from; using it on another context, with other instruments or with
+  competing arguments refuses with `ledgr_invalid_adjust_basis`. The basis
+  is optional: both target verbs without it are unchanged.
+
 ## Stored diagnostic trace
 
 - Experiment-store schema 129 stores a run's diagnostic trace under codec

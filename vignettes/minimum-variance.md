@@ -386,13 +386,101 @@ the evidence. For held-out evaluation, continue with
 > itself validate the choice?
 
 
+## A Turnover-Aware Variant
+
+A turnover-aware estimator needs the current weights before it solves:
+it penalizes moving away from them. Those weights must be measured
+against the same budget the solution will later be sized on, and that
+budget depends on which holdings stay outside the estimation.
+`ledgr_adjust_basis()` reads both from one resolution, and
+`ledgr_target_adjust()` sizes against it.
+
+``` r
+turnover_min_variance <- function(ctx, params) {
+  returns <- ctx |>
+    ledgr_history_matrix(
+      feature = "return_1",
+      lookback = params$lookback,
+      min_instruments = params$min_instruments
+    )
+  if (!ledgr_passed_warmup(returns)) return(ctx$hold())
+  basis <- ledgr_adjust_basis(
+    ctx,
+    returns,
+    capital_base = "remaining_equity",
+    invest_fraction = params$equity_fraction
+  )
+  if (basis$budget == 0) return(ctx$hold())
+
+  sigma <- cov(returns)
+  diagonal <- diag(diag(sigma), nrow = nrow(sigma))
+  sigma <- (1 - params$covariance_shrinkage) * sigma +
+    params$covariance_shrinkage * diagonal
+  n <- ncol(sigma)
+  penalty <- params$turnover_penalty
+  solution <- quadprog::solve.QP(
+    Dmat = 2 * (sigma + penalty * diag(n)),
+    dvec = 2 * penalty * basis$current_weights,
+    Amat = cbind(rep(1, n), diag(n)),
+    bvec = c(1, rep(0, n)),
+    meq = 1L
+  )$solution
+  solution <- pmax(solution, 0)
+
+  ledgr_target_adjust(
+    ctx,
+    weights = ledgr_align_weights(solution / sum(solution), returns),
+    basis = basis
+  )
+}
+```
+
+The basis takes its instruments from the history matrix itself, so the
+admitted columns are not restated. Every other holding, such as an
+instrument the history read excluded or a held index leaver, keeps its
+exact quantity and its value is reserved before the budget is formed:
+this adjusts the admitted names, where the strategy above rebalanced and
+sold leavers. `current_weights` are the admitted names’ marked values
+over that budget, in the matrix’s column order, which is the order
+`solve.QP()` expects.
+
+``` r
+turnover_bt <- ledgr_experiment(
+  snapshot,
+  turnover_min_variance,
+  schedule = ledgr_schedule_month_start(),
+  features = list(ledgr_ind_returns(1L)),
+  universe = ledgr_universe_members("DEMO_UNIVERSE"),
+  cost_model = ledgr_cost_zero(),
+  opening = ledgr_opening(cash = 100000)
+) |>
+  ledgr_run(
+    params = c(strategy_params, turnover_penalty = 1e-4),
+    run_id = "minimum-variance-turnover"
+  )
+
+traded <- function(run) sum(ledgr_results(run, "fills")$qty)
+c(plain = traded(bt), turnover_aware = traded(turnover_bt))
+```
+
+             plain turnover_aware
+              2463           1903
+
+The penalty is an estimator choice on the scale of daily return
+variances, like the shrinkage above. The two runs differ in two ways at
+once, the penalty and keeping leavers, so this count describes the
+variant, not the penalty alone. The basis is optional: the plain
+strategy above needs neither reading and uses the target verb directly.
+
 ## What This Article Deliberately Leaves Elsewhere
 
-This strategy excludes an instrument until its return window is complete
-and assigns zero to an eligible instrument omitted from the allocation.
-More advanced choices—keeping an omitted holding, turnover-aware
-optimization, no-trade bands and richer allocation diagnostics—are
-deliberately outside this introductory method.
+The main strategy excludes an instrument until its return window is
+complete and assigns zero to an eligible instrument omitted from the
+allocation; the variant above keeps such a holding. No-trade bands and
+partial moves are patterns in
+`vignette("strategy-authoring-tools", package = "ledgr")`; richer
+allocation diagnostics are deliberately outside this introductory
+method.
 
 Carried observations and missing-session evidence are taught in
 `vignette("causal-history", package = "ledgr")`. Liquidity and capacity

@@ -266,7 +266,9 @@ target
 
 You can reproduce that sizing yourself. Each chosen instrument receives
 `weight * invest_fraction * equity` in cash, divided by its current
-close and rounded down to whole shares:
+close and rounded down to whole shares, the default. An experiment that
+declares `quantity_step` for an instrument sizes it on that finer step
+instead (see `?ledgr_target_rebalance`):
 
 ``` r
 chosen <- names(weights)
@@ -740,6 +742,7 @@ summary(weekly_run)
 #>   Execution Clock:      declared_sessions
 #>   Fill Timing:         availability_open_v2
 #>   Timing Version:      2
+#>   Quantity steps: whole units (default).
 #>
 #> Valuation Evidence:
 #> Valuation: CURRENT - every held mark was a current close
@@ -823,10 +826,10 @@ empty:
     #> # A tibble: 0 x 1
     #> # i 1 variable: decision_date <date>
 
-## Six Patterns You Can Reuse
+## Patterns You Can Reuse
 
 The momentum example combined several ideas. The following catalogue
-separates the six recurring portfolio patterns. Every function returns a
+separates nine recurring portfolio patterns. Every function returns a
 complete target; none introduces a second strategy language.
 
 ### 1. Fixed Mix
@@ -1027,6 +1030,171 @@ declared field; the `reset_state = TRUE` branch above restores every
 declared field to its default. The optional `intent_reason` is a short
 decision note, not a store for signals, ranks or model predictions.
 
+The last three patterns adjust a book that is already invested. This
+pulse holds three of the four instruments:
+
+``` r
+book_pulse <- ledgr_pulse_snapshot(
+  snapshot,
+  universe = instruments,
+  ts_utc = ledgr_utc("2019-03-12 16:00:00"),
+  features = features,
+  cash = 2000,
+  positions = c(DEMO_01 = 30, DEMO_02 = 40, DEMO_04 = 20)
+)
+
+tibble(
+  instrument_id = book_pulse$universe,
+  held = book_pulse$position,
+  weight = book_pulse$holding_value / book_pulse$equity
+)
+#> # A tibble: 4 x 3
+#>   instrument_id  held weight
+#>   <chr>         <dbl>  <dbl>
+#> 1 DEMO_01          30  0.316
+#> 2 DEMO_02          40  0.270
+#> 3 DEMO_03           0  0
+#> 4 DEMO_04          20  0.214
+```
+
+### 7. Trade Only Outside A Band
+
+A no-trade band compares each holding’s share of the whole account with
+a reference mix and resizes only the names that drifted beyond the band.
+Names inside the band keep their exact quantities.
+
+``` r
+banded_mix <- function(ctx, params) {
+  reference <- params$reference
+  current <- ctx$holding_value[names(reference)] / ctx$equity
+  drifted <- abs(reference - current) > params$band
+  ledgr_target_adjust(
+    ctx,
+    weights = reference[drifted],
+    capital_base = "total_equity"
+  )
+}
+
+reference <- c(DEMO_01 = 0.30, DEMO_02 = 0.30, DEMO_03 = 0.30)
+banded_mix(book_pulse, list(reference = reference, band = 0.05))
+#> <ledgr_target> [4 assets]
+#> origin: helper=ledgr_target_adjust; capital_base=total_equity; capital_base_origin=supplied; invest_fraction=1
+#> non-NA: 4/4
+#> DEMO_01 DEMO_02 DEMO_03 DEMO_04
+#>      30      40      36      20
+```
+
+The reference weights are shares of total equity, so the drifted names
+are sized on `"total_equity"` with their reference weights unchanged.
+Dividing them by their own sum would size them on a different budget
+than the band was measured on.
+
+### 8. Move Part Of The Way
+
+A partial move closes a fraction `alpha` of the gap between the current
+weights and a reference at each decision; `alpha = 1` is a full
+rebalance toward the reference and `alpha = 0` holds. The fraction can
+come from causal state in ordinary R, here a slower move when equity is
+below a floor:
+
+``` r
+partial_move <- function(ctx, params) {
+  alpha <- if (ctx$equity < params$equity_floor) params$slow else params$fast
+  if (alpha == 0) return(ctx$hold())
+  reference <- params$reference
+  current <- ctx$holding_value[names(reference)] / ctx$equity
+  ledgr_target_adjust(
+    ctx,
+    weights = (1 - alpha) * current + alpha * reference,
+    capital_base = "total_equity"
+  )
+}
+
+partial_move(book_pulse, list(
+  reference = c(DEMO_01 = 0.25, DEMO_02 = 0.25, DEMO_03 = 0.25, DEMO_04 = 0.20),
+  equity_floor = 5000, slow = 0.25, fast = 0.5
+))
+#> <ledgr_target> [4 assets]
+#> origin: helper=ledgr_target_adjust; capital_base=total_equity; capital_base_origin=supplied; invest_fraction=1
+#> non-NA: 4/4
+#> DEMO_01 DEMO_02 DEMO_03 DEMO_04
+#>      26      38      15      19
+```
+
+The schedule decides when the strategy is called; the strategy decides
+how far to move at that call. No controller or follow-up order is
+involved.
+
+### 9. Size Against A Budget You Read First
+
+Some weights depend on the budget they will be sized against. A rotation
+that caps a new entrant at a fixed amount of cash needs the budget to
+turn that amount into a weight, and the budget depends on which holdings
+are kept and which are sold. `ledgr_adjust_basis()` resolves that once
+and returns the budget and the current weights of the names to resize;
+`ledgr_target_adjust()` then sizes against exactly that resolution.
+
+``` r
+capped_rotation <- function(ctx, params) {
+  candidates <- setdiff(ctx$universe[ctx$buyable], params$core)
+  picks <- ledgr_select_top(ctx$return_5, n = params$n, within = candidates)
+  exit <- ctx$held & !(ctx$universe %in% c(picks, params$core))
+  if (!length(picks)) return(ledgr_target_adjust(ctx, exit = exit))
+  basis <- ledgr_adjust_basis(
+    ctx,
+    picks,
+    capital_base = "remaining_equity",
+    invest_fraction = params$invested,
+    exit = exit
+  )
+  if (basis$budget == 0) return(ctx$hold())
+  weights <- ledgr_weight_equal(picks)
+  entrant <- !ctx$held[picks]
+  weights[entrant] <- pmin(weights[entrant], params$entrant_cap / basis$budget)
+  ledgr_target_adjust(ctx, weights = weights, basis = basis)
+}
+
+rotation_params <- list(core = "DEMO_01", n = 2, invested = 0.9, entrant_cap = 1000)
+picks <- ledgr_select_top(
+  book_pulse$return_5,
+  n = 2,
+  within = setdiff(book_pulse$universe[book_pulse$buyable], "DEMO_01")
+)
+ledgr_adjust_basis(
+  book_pulse,
+  picks,
+  capital_base = "remaining_equity",
+  invest_fraction = 0.9,
+  exit = book_pulse$held & !(book_pulse$universe %in% c(picks, "DEMO_01"))
+)
+#> <ledgr_adjust_basis>
+#> Capital base:    remaining_equity
+#> Invest fraction: 0.9
+#> Budget:          6169.776
+#> Instruments:     DEMO_02, DEMO_03
+#> Current weights:
+#>   DEMO_02   DEMO_03
+#> 0.4386232 0.0000000
+capped_rotation(book_pulse, rotation_params)
+#> <ledgr_target> [4 assets]
+#> origin: helper=ledgr_target_adjust; capital_base=remaining_equity; capital_base_origin=supplied; invest_fraction=0.9
+#> non-NA: 4/4
+#> DEMO_01 DEMO_02 DEMO_03 DEMO_04
+#>      30      45      12       0
+```
+
+`DEMO_01` is the core holding: it is neither resized nor sold, so its
+value is reserved and the budget is 90% of what remains. `DEMO_04` is
+held but not picked, so it is sold and reserves nothing. `DEMO_03` is
+the entrant: its equal share of the budget would exceed 1,000, so its
+weight is cut to 1,000 over the budget, while the held `DEMO_02` keeps
+its equal share. The same target can be written with the bare verb by
+restating the exits, the capital base and the fraction; the basis makes
+it impossible for those to differ from the ones the cap was computed
+against. A basis belongs to the pulse context it was prepared from and
+is used within the same call. Strategies that need neither reading do
+not need a basis.
+
 ## With A Changing Investment Universe
 
 The examples above are already availability-aware because the snapshot
@@ -1065,6 +1233,7 @@ close(pulse)
 close(first_pulse)
 close(holding_pulse)
 close(keep_pulse)
+close(book_pulse)
 ledgr_snapshot_close(snapshot)
 ```
 
