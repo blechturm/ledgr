@@ -19972,3 +19972,17 @@ tickets:
         tools/debug-comparison.R, package build and check and the blocking
         lint. If a later review changes a file under R/, whether the
         timing record stands returns to the maintainer.
+    evidence:
+      - >-
+        Parts (a) to (d), (f) and (g) done (dev/bench/v0_2_3_cut45_sizing_basis/README.md,
+        LDG-3358). NEWS entry; three executed patterns in
+        strategy-authoring-tools.qmd (band, state-dependent partial move,
+        capped rotation on a basis) and a turnover-aware variant on a basis in
+        minimum-variance.qmd, both rendered with tools/render-vignettes-gfm.R;
+        the RFC pipeline row, decisions bridge and macro plan entry; the
+        contract bullet checked against the final build. Timing protocol
+        cut45-sizing-basis-1 registered before any slot. Final verification on
+        475c376e: whole suite 8,661 expectations, 0 failed, debug on and off;
+        debug comparison identical (12 workloads, 57 outputs); lint 0; package
+        build and check Status OK. Open: the timing window (part (e)), on the
+        maintainer's word that the machine is free.

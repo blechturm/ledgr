@@ -9,7 +9,8 @@ a speed claim.
 ## State
 
 Cut 45 was accepted on 2026-12-19 at 8d95b2f1. LDG-3354 to LDG-3357 are
-recorded below.
+complete and recorded below; LDG-3358's text, teaching and final
+verification are recorded, and its timing window is owed.
 
 ## Tools
 
@@ -271,3 +272,28 @@ On the candidate: test-strategy-outputs.R,
 test-execution-and-target-semantics.R and test-documentation-discovery.R
 574 expectations, 0 failed, with debug on and with debug off; advisory lint
 0.
+
+## LDG-3358: text, teaching, timing and final verification
+
+Installed with 475c376e: NEWS "Optional sizing basis"; in
+strategy-authoring-tools.qmd three new patterns on a held book (a no-trade
+band on total equity, a partial move whose speed comes from causal state,
+and a capped rotation on a basis that keeps a core holding, sells a leaver
+and caps an entrant at 1,000: DEMO_03 12 shares at 81.8); in
+minimum-variance.qmd a turnover-aware variant that builds its basis from the
+history matrix (1,903 shares traded against the plain strategy's 2,463, a
+description of the variant, not of the penalty alone); the RFC pipeline
+row, the decisions bridge and the macro plan's WS10 entry. Both articles
+were rendered with `tools/render-vignettes-gfm.R`, executing every example;
+the committed Markdown changes only where the sources do. The contract
+bullet installed in LDG-3357 is true of the final build (the witnesses
+above). The timing protocol `dev/bench/timing/protocols/cut45-sizing-basis-1`
+is registered; its window waits for the maintainer's word that the machine
+is free.
+
+Final verification on 475c376e (installed from a clean checkout): whole
+suite 8,661 expectations, 0 failed, with debug on and with debug off (158
+more than on 8f6b2a4e, all in the new basis blocks; no existing
+expectation changed); `tools/debug-comparison.R` identical (12 workloads,
+57 outputs); advisory lint 230 files, 0 findings; `R CMD build` and
+`R CMD check --no-manual --no-build-vignettes`: Status OK.
