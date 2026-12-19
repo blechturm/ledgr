@@ -9021,7 +9021,7 @@ cuts:
     name: "Optional sizing basis for selective adjustment (macro WS10, U2)"
     cut: "2026-12-19"
     status: "draft"
-    revision: "2, applying cut_review_45.md F1 to F5 as written (2026-12-19). Not accepted."
+    revision: "3, applying cut_review_45.md F1 to F5 and cut_review_45_round2.md R1 to R3 as written (2026-12-19). Not accepted."
     cut_review: >-
       Round 1: CHANGES_REQUIRED at 5d506658 in [cut_review_45.md](cut_review_45.md)
       (Codex (GPT-6), independent clean-context Type 1 session; brief drafted
@@ -9048,6 +9048,27 @@ cuts:
       without a value scan, the preflight, the measured inputs, the test
       locations, the serial order and the governance. It ran no R process
       and opened no private data.
+      Round 2: PASS_AFTER_PATCHES at 987f075b in
+      [cut_review_45_round2.md](cut_review_45_round2.md) (Codex (GPT-6),
+      independent clean-context session, not the round 1 author, focused
+      Type 1; brief drafted by Claude, which the maintainer had not read).
+      F1 to F5 applied in full. Three patches, applied as written in
+      revision 3, with the report's statement that they need no further cut
+      review. R1 (medium): round 1's added LDG-3355 item required basis
+      consumption, which only LDG-3357 brings; its consumption sentences
+      move to a new LDG-3357 item. R2 (low): LDG-3357's admission item said
+      "each consumption refusal", wider than decision (9); now "each
+      basis-admission refusal". R3 (medium): two preparation refusals had
+      no applicable existing message (a non-matrix instruments input,
+      including a history frame, and a held resize ID without a finite
+      mark); decision (9) gains their classes and messages. The report also
+      noted LDG-3358's title as stale after F5; it now reads "Verify the
+      contract bullet". Found clean: the hand-off against decisions (4) to
+      (8), the identity witness, the history metadata check, the new
+      messages beside the existing ones, the guard, mutation and silence
+      witnesses, the serial order and the owners of teaching, suite, debug
+      comparison and package check. It ran no R process and opened no
+      private data.
     opening: >-
       Drafted by Claude on 2026-12-19 at 8f6b2a4e (branch
       claude/cut45-sizing-basis; release/v0.2.3 on origin is the same
@@ -9223,9 +9244,19 @@ cuts:
       malformed character selection, "`instruments` must contain at least
       one unique, non-missing, nonempty instrument ID."; selected short,
       "Cannot resize short-held instruments: %s." with IDs in selection
-      order. The existing history consistency, axis, eligibility, exit,
-      fraction, overlap and required-mark messages are reused at their
-      owning checks. A missing or NULL capital_base refuses with
+      order. For an instruments input that is neither character IDs nor a
+      native ledgr_history_matrix, refuse with
+      ledgr_invalid_history_result (also ledgr_invalid_args) and
+      "`instruments` must be character instrument IDs or an intact
+      ledgr_history_matrix." On the native matrix path, reuse
+      ledgr_history_require_consistent() and its existing classes and
+      messages. For a held resize ID without a finite holding_value,
+      preparation calls ledgr_target_sizing_abort() with "Cannot quote
+      held resize `%s` without a permissible valuation mark." and
+      instrument_id set to the first such ID in selection order. Existing
+      preserved-mark, axis, eligibility, exit, fraction and overlap checks
+      retain their existing classes and messages. Bare-verb checks remain
+      unchanged. A missing or NULL capital_base refuses with
       ledgr_invalid_strategy_helper and "`capital_base` must be
       "total_equity" or "remaining_equity" for ledgr_adjust_basis()."
       (10) Evidence
@@ -19690,11 +19721,8 @@ tickets:
         liquidations, the plain and fallback ID-matching cases (including
         the 32-ID boundary), and whole-unit and fractional sizing. Compare
         origin and sizing attributes as well as named quantities, notes and
-        refusal order. At basis consumption the actual weights determine
-        zero/positive masks and origin metadata; all-zero consumption with
-        bound exits matches the explicit bare counterpart. Reuse existing
-        witnesses where they detect these properties; do not create
-        per-ticket tests.
+        refusal order. Reuse existing witnesses where they detect these
+        properties; do not create per-ticket tests.
   - id: "LDG-3356"
     title: "Quote a selective adjustment with ledgr_adjust_basis()"
     workstream: 75
@@ -19777,7 +19805,7 @@ tickets:
         after the quote gives 17), on both bases and with the weights
         reordered.
       - >-
-        Each consumption refusal has a witness with class
+        Each basis-admission refusal has a witness with class
         ledgr_invalid_adjust_basis: a non-basis, a basis from a later live
         pulse and from a second inspection context at the same timestamp,
         missing and extra weights, each of add_value, exit,
@@ -19804,6 +19832,13 @@ tickets:
         Mutating each readable basis element leaves consumption on the
         original private resolution.
       - >-
+        At basis consumption the actual weights determine zero/positive
+        masks and origin metadata; all-zero consumption with bound exits
+        matches the explicit bare counterpart, including origin and sizing
+        attributes, named quantities, notes and sizing evidence. Reuse
+        existing witnesses where they detect these properties; do not
+        create per-ticket tests.
+      - >-
         A scheduled ledgr_run() on sealed synthetic inputs, and a matched
         ledgr_sweep() and ledgr_promote(), give the same named quantities,
         fills, financial outcomes and diagnostics as the bare-verb
@@ -19812,7 +19847,7 @@ tickets:
         (insufficient_cash); no source hash of different programs is
         compared. The record states the walk-forward route.
   - id: "LDG-3358"
-    title: "Install the contract bullet, help, NEWS and teaching; record timing; verify the final build"
+    title: "Verify the contract bullet; install help, NEWS and teaching; record timing; verify the final build"
     workstream: 75
     status: "open"
     priority: "P1"
