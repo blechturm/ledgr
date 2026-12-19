@@ -1246,3 +1246,31 @@ Checks on the corrected build (`cand-lot-d`, this commit's `R/`):
 - Private replay: PASS, counts unchanged.
 - Timing: not rerun; the maintainer's word on a window for the final
   kernel is open.
+
+### Correction after the close review, round 5
+
+Round 5 ([ws74_close_review_round5.md](../../../inst/design/ledgr_v0_2_3_spec_packet/ws74_close_review_round5.md))
+closed R4-2 and R4-3 and found one defect in the R4-1 correction, R5-1:
+moving the sum ahead of the overflow decision let it overwrite a net that
+had overflowed when a fill's remainder was appended, although the sum of
+the surviving lots was finite (`.Machine$double.xmax`). Such a fill, which
+refused before, succeeded, and a batch's earliest failing row could move
+to a later row. On the maintainer's direction of 2026-12-19 a net that
+already overflowed, at closing or at the append, is kept, so the overflow
+decision sees it as before; finite rows take the sum as in round 5. The
+overflow topic case gains the review's case in a two-row batch whose later
+row also overflows: the batch refuses at A's row 1. On `cand-lot-d` it
+fails (the earliest row comes out as 2).
+
+Checks on the corrected build (`cand-lot-e`, this commit's `R/`):
+
+- `test-fold-accounting.R` 339 expectations, 0 failed, debug on and off.
+- Random search 0 of 3,000. Whole-unit control byte-equal to workstream
+  73's record (Windows); lifecycle 28/0, fractional fills digest
+  unchanged; policy probe 217/0.
+- Whole suite 8,503 expectations, 0 failed, debug on and off;
+  `tools/debug-comparison.R` identical (12 workloads, 57 outputs);
+  advisory lint 0 findings.
+- Private replay: PASS, counts unchanged.
+- Timing: not rerun; the maintainer's word on a window for the final
+  kernel is open.

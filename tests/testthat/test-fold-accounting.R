@@ -476,6 +476,20 @@ test_that("a fill whose lot accounting overflows refuses as invalid fill input b
   expect_s3_class(refused, "ledgr_invalid_lot_fill")
   expect_identical(conditionMessage(refused), "Invalid fill input for lot accounting.")
   expect_identical(ledgr:::ledgr_lot_first_failure(book, fills, refused)$row, 2L)
+  # The net overflows when the buy's remainder is appended, though the sum of
+  # the surviving lots is finite: A's row still refuses, ahead of B's later
+  # sale whose appended short basis overflows (close review, round 5).
+  u <- 2^970
+  book <- ledgr:::ledgr_lot_book_from_opening(c("A", "B"), lots = list(instrument_id = c(rep("A", 3), "B"),
+    qty = c(-(2^1022 - 6 * u), 2^1022 + 8 * u, 2^1023 - 7 * u, 1), price = c(rep(0, 3), 10)))
+  expect_null(ledgr:::ledgr_lot_book_problem(book))
+  fills <- list(k = 1:2, pos = 1:2, side = c(1L, -1L), qty = c(2^1023 - 8 * u, 3), price = c(1e-308, 1e308),
+                fee = c(0, 0))
+  refused <- tryCatch(ledgr:::ledgr_lot_fill(book, fills$pos, fills$side, fills$qty, fills$price, fills$fee),
+                      error = identity)
+  expect_s3_class(refused, "ledgr_invalid_lot_fill")
+  expect_identical(conditionMessage(refused), "Invalid fill input for lot accounting.")
+  expect_identical(ledgr:::ledgr_lot_first_failure(book, fills, refused)$row, 1L)
 })
 
 # Reads from a run's store with its own connection, closed on every exit.

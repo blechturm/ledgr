@@ -19217,3 +19217,17 @@ tickets:
         comparison identical; lint 0; private replay PASS, counts unchanged.
         Open: the close review's round 5, and the maintainer's word on
         timing the final kernel.
+      - >-
+        Corrected after the close review's round 5
+        (ws74_close_review_round5.md) on the maintainer's direction of
+        2026-12-19 (README, LDG-3353, "Correction after the close review,
+        round 5"). R5-1: a net that already overflowed at closing or at a
+        remainder append is kept rather than replaced by the finite sum of
+        the surviving lots, so such a fill refuses as before and a batch
+        refuses at its earliest failing row; the overflow topic case gains
+        the review's case and its two-row ordering (fails on 5f9ccd14).
+        Topic file 339/0 both modes; search 0 of 3,000; control byte-equal;
+        lifecycle 28/0; policy probe 217/0; whole suite 8,503 expectations,
+        0 failed, debug on and off; debug comparison identical; lint 0;
+        private replay PASS, counts unchanged. Open: the close review's
+        round 6, and the maintainer's word on timing the final kernel.

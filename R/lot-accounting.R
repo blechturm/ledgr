@@ -865,9 +865,10 @@ ledgr_lot_general <- function(book, input) {
   # shortfall beyond any dust bound in the live lots (Cut 44, LDG-3353). Rows
   # that consumed nothing keep their net + signed, which is that same sum. The
   # sum precedes the overflow decision below: lots of both signs can overflow
-  # it. The depth loop runs over the live lots of the rows that sold in this
-  # block, as the consumption loop does.
-  summed <- which(close_qty > 0 & (head <= tail | appending))
+  # it. A net that already overflowed (closing or appending) is kept, so that
+  # decision still sees it. The depth loop runs over the live lots of the
+  # rows that sold in this block, as the consumption loop does.
+  summed <- which(close_qty > 0 & (head <= tail | appending) & is.finite(net))
   if (length(summed) > 0L) {
     first <- base[summed] + head[summed]
     depth <- pmax(tail[summed] - head[summed] + 1L, 0L)
