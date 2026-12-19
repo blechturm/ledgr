@@ -54,6 +54,7 @@
 \alias{ledgr_schedule_no_decision}
 \alias{ledgr_schedule_identity_mismatch}
 \alias{ledgr_target_sizing_unavailable}
+\alias{ledgr_invalid_adjust_basis}
 \alias{ledgr_restricted_target}
 \alias{ledgr_nonmember_exposure_increase}
 \alias{ledgr_post_risk_inadmissible}
@@ -606,7 +607,16 @@ violates the typed state contract.
 rebalance helper needs a permissible mark it cannot obtain: to reserve the
 exposure of a preserved holding, or to keep a held member that has no
 current close. A member without a current close is otherwise skipped for
-that rebalance and recorded, not an error.
+that rebalance and recorded, not an error. It is also raised when
+\code{\link[=ledgr_adjust_basis]{ledgr_adjust_basis()}} cannot quote a held resized or kept position
+without a permissible mark.
+
+\code{ledgr_invalid_adjust_basis} (also \code{ledgr_invalid_strategy_helper}) is
+raised when \code{\link[=ledgr_target_adjust]{ledgr_target_adjust()}} cannot consume its \code{basis}: not a
+basis, prepared from another pulse context, weights that do not name
+exactly its instruments, a competing argument, or a positive weight on a
+zero-budget basis. Malformed weights and sizing refusals keep their own
+classes.
 
 \code{ledgr_restricted_target} and \code{ledgr_nonmember_exposure_increase} are raised
 when availability-aware strategy output violates the decision-time target

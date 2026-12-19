@@ -365,9 +365,27 @@ ledgr_target_rebalance <- function(ctx,
 #' quantity. Named weights replace exposure for those IDs, `add_value` adds
 #' decision-value exposure, and `exit` closes the selected positions.
 #'
+#' With `basis`, a [ledgr_adjust_basis()] prepared from the same pulse
+#' context, the call sizes against that basis's resolution: `weights` must
+#' name exactly its instruments (in any order, zero allowed), and its exit
+#' mask, capital base and investment fraction apply; `add_value`, `exit`,
+#' `invest_fraction` and `capital_base` may not be supplied at all. The
+#' sizing arithmetic, price checks, quantity steps and sizing evidence are
+#' those of the call without a basis. A positive weight on a zero-budget
+#' basis refuses before any target is built; all-zero weights still close
+#' the named positions and apply the exits. Omitting `basis` or passing
+#' `NULL` leaves the call as it is without one.
+#'
+#' Error class `ledgr_invalid_adjust_basis` (also
+#' `ledgr_invalid_strategy_helper`) when `basis` is not a basis, was prepared
+#' from another pulse context, does not match the weights' instruments, is
+#' given with a competing argument, or has a zero budget and a positive
+#' weight.
+#'
 #' @inheritParams ledgr_target_rebalance
 #' @param add_value Optional named finite non-negative currency exposure to add.
 #' @param exit Optional logical mask over the decision axis.
+#' @param basis Optional [ledgr_adjust_basis()] from the same pulse context.
 #' @return A full-universe `ledgr_target` object.
 #' @examples
 #' ctx <- list(
@@ -389,7 +407,13 @@ ledgr_target_adjust <- function(ctx,
                                 add_value = NULL,
                                 exit = NULL,
                                 invest_fraction = 1,
-                                capital_base = NULL) {
+                                capital_base = NULL,
+                                basis = NULL) {
+  if (!is.null(basis)) {
+    supplied <- c(add_value = !missing(add_value), exit = !missing(exit),
+      invest_fraction = !missing(invest_fraction), capital_base = !missing(capital_base))
+    return(ledgr_target_adjust_with_basis(ctx, weights, basis, names(supplied)[supplied]))
+  }
   ledgr_target_size(
     ctx = ctx,
     verb = "adjust",
@@ -539,6 +563,38 @@ ledgr_adjust_basis <- function(ctx, instruments, capital_base, invest_fraction =
   )
 }
 
+# Consumption of a basis (Cut 45 decisions (6), (8) and (9)): admission,
+# then the shared sizer once on the stored resolution, with the masks and
+# origin metadata derived from the actual weights.
+ledgr_target_adjust_with_basis <- function(ctx, weights, basis, competing) {
+  refuse <- function(message) {
+    rlang::abort(message, class = c("ledgr_invalid_adjust_basis", "ledgr_invalid_strategy_helper"))
+  }
+  r <- if (inherits(basis, "ledgr_adjust_basis")) attr(basis, "ledgr_adjust_resolution", exact = TRUE) else NULL
+  if (!is.list(r) || !is.list(r$res)) refuse("`basis` must be a ledgr_adjust_basis object.")
+  if (length(competing) > 0L) {
+    refuse(sprintf("With `basis`, do not supply %s.", paste0("`", competing, "`", collapse = ", ")))
+  }
+  lookup <- if (inherits(ctx, "ledgr_pulse_context")) unclass(ctx)[[".pulse_lookup"]] else NULL
+  if (!is.environment(lookup) || !identical(lookup, r$lookup)) {
+    refuse("`basis` was prepared from a different pulse context.")
+  }
+  res <- r$res
+  weights <- ledgr_target_named_amount(weights, "weights", res$universe, allow_null = TRUE)
+  if (sum(weights) > 1 + sqrt(.Machine$double.eps)) {
+    rlang::abort("`weights` must sum to at most one.", class = "ledgr_invalid_strategy_type")
+  }
+  if (length(weights) != length(r$ids) || anyNA(match(names(weights), r$ids))) {
+    refuse("`weights` must name exactly the basis instruments.")
+  }
+  positive <- any(weights > 0)
+  if (positive && r$budget == 0) refuse("Positive `weights` cannot consume a zero-budget basis.")
+  gate <- ledgr_target_match_gate(res$universe, names(weights), res$addition_ids)
+  ledgr_target_size_apply(res, unclass(ctx)[[".notes"]], "adjust", weights, r$invest_fraction,
+    r$capital_base, if (positive) "supplied" else "not_required", r$base,
+    fast = gate$fast, id_match = gate$id_match)
+}
+
 # The instruments of a basis: unique character IDs, or the included
 # instruments of an intact native history matrix (its metadata only).
 ledgr_adjust_basis_ids <- function(instruments) {
@@ -685,11 +741,9 @@ ledgr_target_resolve <- function(ctx, verb, universe, equity, weighted_ids, add_
   # site keeps the base operation and match(), which dispatches through
   # mtfrm() for classed objects.
   addition_ids <- names(add_value)
-  fast <- is.character(universe) && is.null(attributes(universe)) && is.character(weighted_ids) &&
-    is.null(attributes(weighted_ids)) && is.character(addition_ids) && is.null(attributes(addition_ids)) &&
-    !anyDuplicated(weighted_ids) && !anyDuplicated(addition_ids) &&
-    !("bytes" %in% Encoding(weighted_ids)) && !("bytes" %in% Encoding(addition_ids))
-  id_match <- if (fast && length(universe) >= 32L) collapse::fmatch else match
+  gate <- ledgr_target_match_gate(universe, weighted_ids, addition_ids)
+  fast <- gate$fast
+  id_match <- gate$id_match
   requested_ids <- if (fast) {
     c(weighted_ids, addition_ids[id_match(addition_ids, weighted_ids, 0L) == 0L])
   } else {
@@ -827,6 +881,16 @@ ledgr_target_resolve <- function(ctx, verb, universe, equity, weighted_ids, add_
     sizing_pre_floor = sizing_pre_floor, sizing_price = sizing_price, sizing_reason = sizing_reason,
     reserved = reserved, additions = additions
   )
+}
+
+# The plain-operand matching gate of ledgr_target_resolve() (see the comment
+# there) for an axis and the weighted and addition IDs of one call.
+ledgr_target_match_gate <- function(universe, weighted_ids, addition_ids) {
+  fast <- is.character(universe) && is.null(attributes(universe)) && is.character(weighted_ids) &&
+    is.null(attributes(weighted_ids)) && is.character(addition_ids) && is.null(attributes(addition_ids)) &&
+    !anyDuplicated(weighted_ids) && !anyDuplicated(addition_ids) &&
+    !("bytes" %in% Encoding(weighted_ids)) && !("bytes" %in% Encoding(addition_ids))
+  list(fast = fast, id_match = if (fast && length(universe) >= 32L) collapse::fmatch else match)
 }
 
 # The decision base of a resolution for a chosen capital base: equity, or

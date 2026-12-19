@@ -200,3 +200,103 @@ test_that("a frozen holding remains visible and the rebalance reserves its expos
   expect_identical(fills$qty, 5)
   expect_identical(tail(ledgr::ledgr_results(bt, "equity")$cash, 1), 0)
 })
+
+# The optional sizing basis in scheduled runs, sweeps and promotion (Cut 45),
+# on the synthesis's rotation book (basis_book(), helper-data.R): one
+# month-start decision on 2024-02-01 resizes BBB, CCC and DDD on 90 percent of
+# remaining equity, exits EEE and caps the entrant DDD. The direct strategy
+# computes the same budget by hand and calls the bare verb.
+basis_rotation <- function(ctx, params) {
+  resize <- c("BBB", "CCC", "DDD")
+  b <- ledgr::ledgr_adjust_basis(ctx, resize, capital_base = "remaining_equity",
+    invest_fraction = params$invested, exit = ctx$universe == "EEE")
+  if (b$budget == 0) return(ctx$hold())
+  w <- ledgr::ledgr_weight_equal(resize)
+  entrant <- !ctx$held[resize]
+  w[entrant] <- pmin(w[entrant], params$entrant_cap / b$budget)
+  ledgr::ledgr_target_adjust(ctx, weights = w, basis = b)
+}
+
+direct_rotation <- function(ctx, params) {
+  resize <- c("BBB", "CCC", "DDD")
+  exit <- ctx$universe == "EEE"
+  kept <- setdiff(ctx$universe[ctx$held & !exit], resize)
+  budget <- params$invested * (ctx$equity - sum(abs(ctx$holding_value[kept])))
+  w <- ledgr::ledgr_weight_equal(resize)
+  entrant <- !ctx$held[resize]
+  w[entrant] <- pmin(w[entrant], params$entrant_cap / budget)
+  ledgr::ledgr_target_adjust(ctx, weights = w, exit = exit, capital_base = "remaining_equity",
+    invest_fraction = params$invested)
+}
+
+test_that("a basis strategy runs, sweeps and promotes to the direct strategy's quantities, fills and diagnostics", {
+  results <- function(bt) {
+    lapply(c(fills = "fills", equity = "equity", diagnostics = "diagnostics"), function(what) {
+      x <- as.data.frame(ledgr::ledgr_results(bt, what))
+      x[setdiff(names(x), "run_id")]
+    })
+  }
+  for (case in list(list(absent = FALSE, cap = 2000), list(absent = TRUE, cap = 2000),
+                    list(absent = TRUE, cap = 1e6))) local({
+    book <- basis_book("rotation", absent_sale_bar = case$absent)
+    withr::defer(ledgr::ledgr_snapshot_close(book$snapshot))
+    params <- list(invested = 0.9, entrant_cap = case$cap)
+    experiment <- function(strategy) {
+      ledgr::ledgr_experiment(book$snapshot, strategy, opening = book$opening, cost_model = ledgr::ledgr_cost_zero(),
+        schedule = ledgr::ledgr_schedule_month_start())
+    }
+    tag <- paste0(if (case$absent) "absent" else "present", "-", case$cap)
+    basis_exp <- experiment(basis_rotation)
+    with_basis <- ledgr::ledgr_run(basis_exp, params = params, run_id = paste0("basis-", tag))
+    withr::defer(close(with_basis))
+    direct <- ledgr::ledgr_run(experiment(direct_rotation), params = params, run_id = paste0("direct-", tag))
+    withr::defer(close(direct))
+    expect_identical(results(with_basis), results(direct))
+    fills <- as.data.frame(ledgr::ledgr_results(with_basis, "fills"))
+    diagnostics <- as.data.frame(ledgr::ledgr_results(with_basis, "diagnostics"))
+    rejected <- diagnostics[diagnostics$reason_code %in% c("execution_bar_missing", "insufficient_cash"), ]
+    bought <- function(id) sum(fills$qty[fills$instrument_id == id & fills$side == "BUY"])
+    if (!case$absent) {
+      # BBB 30 -> 23, CCC 12 -> 23, DDD 0 -> 20, EEE 10 -> 0, AAA kept.
+      expect_identical(bought("DDD"), 20)
+      expect_identical(sum(fills$qty[fills$instrument_id == "EEE"]), 10)
+      expect_identical(nrow(rejected), 0L)
+    } else if (case$cap == 2000) {
+      # EEE's sale has no next-open bar; the rest fills as intended.
+      expect_identical(rejected$instrument_id, "EEE")
+      expect_identical(rejected$reason_code, "execution_bar_missing")
+      expect_identical(bought("DDD"), 20)
+    } else {
+      # Uncapped, DDD's 23 shares need EEE's missing proceeds.
+      expect_identical(sort(rejected$instrument_id), c("DDD", "EEE"))
+      expect_identical(rejected$reason_code[rejected$instrument_id == "DDD"], "insufficient_cash")
+      expect_identical(bought("DDD"), 0)
+    }
+    sweep <- ledgr::ledgr_sweep(basis_exp, ledgr::ledgr_grid_named(one = list(strategy = params)))
+    expect_identical(sweep$final_equity, utils::tail(ledgr::ledgr_results(with_basis, "equity")$equity, 1L))
+    promoted <- ledgr::ledgr_promote(basis_exp, ledgr::ledgr_candidate(sweep, "one"), run_id = paste0("promoted-", tag))
+    withr::defer(close(promoted))
+    expect_identical(results(promoted), results(with_basis))
+  })
+})
+
+test_that("a basis kept from an earlier live pulse refuses on the next one", {
+  book <- basis_book("rotation")
+  withr::defer(ledgr::ledgr_snapshot_close(book$snapshot))
+  seen <- new.env()
+  strategy <- function(ctx, params) {
+    if (is.null(seen$basis)) {
+      seen$basis <- ledgr::ledgr_adjust_basis(ctx, "BBB", capital_base = "total_equity")
+    } else if (is.null(seen$class)) {
+      seen$class <- tryCatch({
+        ledgr::ledgr_target_adjust(ctx, weights = c(BBB = 0.1), basis = seen$basis)
+        "accepted"
+      }, error = function(e) class(e)[[1L]])
+    }
+    ctx$hold()
+  }
+  exp <- ledgr::ledgr_experiment(book$snapshot, strategy, opening = book$opening, cost_model = ledgr::ledgr_cost_zero())
+  bt <- ledgr::ledgr_run(exp, run_id = "kept-basis")
+  withr::defer(close(bt))
+  expect_identical(seen$class, "ledgr_invalid_adjust_basis")
+})

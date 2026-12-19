@@ -1619,6 +1619,34 @@ Accepted change pending:
   change at every held position trades.
   `ledgr_pulse_snapshot(exp, ...)` sizes on the experiment's steps; the
   snapshot form sizes in whole units.
+- Optional sizing basis (Cut 45, sizing-basis synthesis Sections 2 and 3).
+  `ledgr_adjust_basis(ctx, instruments, capital_base, invest_fraction = 1,
+  exit = NULL)` resolves one selective adjustment on a prepared pulse
+  context before its weights exist, through the resolver both target verbs
+  use. `instruments` are unique buyable decision-axis IDs, or the included
+  IDs of an intact `ledgr_history_matrix` read from its metadata; no
+  selected ID may be held short or be exited. Every other held position
+  that is not explicitly exited keeps its exact quantity and its absolute
+  marked exposure is reserved once, kept shorts included; exits reserve
+  nothing. `budget` is `invest_fraction` times equity, or times
+  `max(0, equity - reserved)` for remaining equity; with a positive budget
+  `current_weights` are the selected marked values over it, unheld IDs 0,
+  not normalized; a zero budget reads `NULL`. A held selected or kept
+  position without a permissible mark refuses with
+  `ledgr_target_sizing_unavailable`; a permitted stale mark values a
+  holding. Preparation sizes nothing and writes no note.
+  `ledgr_target_adjust(ctx, weights = , basis = )` sizes against that
+  resolution once, with the arithmetic, price admission, unavailable-price
+  guard, quantity steps and sizing evidence of the direct call; the weights
+  name exactly the basis IDs. It refuses with `ledgr_invalid_adjust_basis`
+  a non-basis, a basis from another pulse context (bound to the context's
+  pulse lookup, so a later pulse and a second inspection context refuse),
+  a differing weight set, any supplied `add_value`, `exit`,
+  `invest_fraction` or `capital_base`, and a positive weight on a zero
+  budget, before any target or note. All-zero weights give explicit zero
+  targets and the bound exits. Without `basis`, or with `NULL`, both verbs
+  are unchanged. A basis is not stored, serialized or carried to workers,
+  and its budget is neither cash nor exit proceeds.
 
 <a id="contract-availability-valuation"></a>
 ### Valuation And Terminal Outcomes

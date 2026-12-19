@@ -10,7 +10,8 @@ ledgr_target_adjust(
   add_value = NULL,
   exit = NULL,
   invest_fraction = 1,
-  capital_base = NULL
+  capital_base = NULL,
+  basis = NULL
 )
 }
 \arguments{
@@ -29,6 +30,8 @@ to at most one.}
 \code{"remaining_equity"}. Weighted rebalance requires a choice when preserved
 or added exposure makes the bases differ; weighted adjust defaults to
 \code{"total_equity"}.}
+
+\item{basis}{Optional \code{\link[=ledgr_adjust_basis]{ledgr_adjust_basis()}} from the same pulse context.}
 }
 \value{
 A full-universe \code{ledgr_target} object.
@@ -37,6 +40,24 @@ A full-universe \code{ledgr_target} object.
 \code{ledgr_target_adjust()} keeps every unmentioned position at its current
 quantity. Named weights replace exposure for those IDs, \code{add_value} adds
 decision-value exposure, and \code{exit} closes the selected positions.
+}
+\details{
+With \code{basis}, a \code{\link[=ledgr_adjust_basis]{ledgr_adjust_basis()}} prepared from the same pulse
+context, the call sizes against that basis's resolution: \code{weights} must
+name exactly its instruments (in any order, zero allowed), and its exit
+mask, capital base and investment fraction apply; \code{add_value}, \code{exit},
+\code{invest_fraction} and \code{capital_base} may not be supplied at all. The
+sizing arithmetic, price checks, quantity steps and sizing evidence are
+those of the call without a basis. A positive weight on a zero-budget
+basis refuses before any target is built; all-zero weights still close
+the named positions and apply the exits. Omitting \code{basis} or passing
+\code{NULL} leaves the call as it is without one.
+
+Error class \code{ledgr_invalid_adjust_basis} (also
+\code{ledgr_invalid_strategy_helper}) when \code{basis} is not a basis, was prepared
+from another pulse context, does not match the weights' instruments, is
+given with a competing argument, or has a zero budget and a positive
+weight.
 }
 \section{Articles}{
 

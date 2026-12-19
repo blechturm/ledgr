@@ -8,7 +8,7 @@ a speed claim.
 
 ## State
 
-Cut 45 was accepted on 2026-12-19 at 8d95b2f1. LDG-3354 to LDG-3356 are
+Cut 45 was accepted on 2026-12-19 at 8d95b2f1. LDG-3354 to LDG-3357 are
 recorded below.
 
 ## Tools
@@ -208,3 +208,66 @@ untouched.
 On the candidate: test-strategy-outputs.R 379 expectations, 0 failed, with
 debug on; with debug off it and the export-shape, documentation-discovery
 and event-staging files 620 expectations, 0 failed; advisory lint 0.
+
+## LDG-3357: `ledgr_target_adjust(basis = )`
+
+`basis = NULL` is the last argument of `ledgr_target_adjust()`. With a
+basis, `ledgr_target_adjust_with_basis()` admits it (a basis object; no
+competing argument, tested with `missing()`; the context's `.pulse_lookup`
+`identical()` to the recorded one; the bare weight checks; exactly the
+basis IDs; no positive weight on a zero budget), then calls
+`ledgr_target_size_apply()` once on the stored resolution with the actual
+weights, their zero and positive masks, origin `"supplied"` when a weight is
+positive and `"not_required"` otherwise, the basis's capital base, fraction
+and base, and the matching gate of the actual weight names. The gate is now
+`ledgr_target_match_gate()`, called by the resolver as well;
+`bare_verbs.R` stays identical to 8f6b2a4e on all 75 cases. The new class
+`ledgr_invalid_adjust_basis` is in the condition reference; the argument's
+help is on `ledgr_target_adjust`; the optional-basis bullet is installed
+in contracts.md, contract-availability-targets.
+
+Witnesses, on hand arithmetic and on the direct call as a second witness:
+
+- test-strategy-outputs.R: the capped rotation sizes BBB 23, CCC 23, DDD 20
+  (the 2,000 cap at 100), AAA kept at 22 and EEE exited, with its evidence,
+  origin and base 7,800; it is `identical()` to the direct call with the
+  same exits, base and fraction, and to the basis call with the weights
+  reversed; the direct call with the exit set restated after the quote
+  gives DDD 17; editing every readable element changes nothing. On a zero
+  budget (zero fraction, EEE bound to exit) positive and mixed weights
+  refuse before any note, and exact zeros close BBB and CCC and exit EEE,
+  identical to the direct call, origin `"not_required"`.
+- every admission refusal with class `ledgr_invalid_adjust_basis` and its
+  exact message: three non-bases (a list, the unclassed basis, a string),
+  a second inspection context at the same time, a missing, an extra, a
+  substituted and a NULL weight set, each competing argument supplied as
+  NULL, a default or an equal value, and two at once; negative and levered
+  weights keep `ledgr_invalid_strategy_type`; a quantity-step overflow at
+  consumption keeps `ledgr_quantity_step_out_of_range`; notes unchanged; a
+  NULL basis is the direct call.
+- the no-sizing-close guard: BBB valued at a stale 22 without a close
+  inside a 1,110 total-equity basis, weights 0.95 and 0.05: AAA is scaled
+  from 1,054.5 to 1,110 - 110 = 1,000 and floors to 76, BBB is kept at 5
+  with `sizing_unavailable`, its weight not redistributed and nothing
+  reserved twice; the skip note is written once, by consumption; identical
+  to the direct call.
+- test-execution-and-target-semantics.R: a scheduled `ledgr_run()` of the
+  basis strategy and of a direct strategy that computes the same budget by
+  hand give identical fills, equity and diagnostics on the rotation book,
+  on the book whose EEE sale has no next-open bar (EEE
+  `execution_bar_missing`, DDD still 20) and uncapped on that book (DDD's
+  23 shares `insufficient_cash`); the matched `ledgr_sweep()` has the run's
+  final equity and `ledgr_promote()` reproduces the run's fills, equity and
+  diagnostics. No source hash is compared.
+- a basis kept from the first live pulse of a run refuses on the next with
+  `ledgr_invalid_adjust_basis`.
+
+Walk-forward: training windows run through the sweep fold and test windows
+through the run fold (R/walk-forward.R), the same fold and strategy
+callback as above; a basis is prepared and consumed inside one callback on
+one pulse context, so walk-forward needs and has no basis-specific code.
+
+On the candidate: test-strategy-outputs.R,
+test-execution-and-target-semantics.R and test-documentation-discovery.R
+574 expectations, 0 failed, with debug on and with debug off; advisory lint
+0.

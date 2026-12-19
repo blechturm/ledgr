@@ -19844,7 +19844,7 @@ tickets:
   - id: "LDG-3357"
     title: "Size against a basis in ledgr_target_adjust(basis = )"
     workstream: 75
-    status: "open"
+    status: "complete"
     priority: "P1"
     effort: "M"
     dependencies: ["LDG-3356"]
@@ -19903,6 +19903,29 @@ tickets:
         attributes, named quantities, notes and sizing evidence. Reuse
         existing witnesses where they detect these properties; do not
         create per-ticket tests.
+    evidence:
+      - >-
+        Complete (dev/bench/v0_2_3_cut45_sizing_basis/README.md, LDG-3357).
+        basis = NULL appended to ledgr_target_adjust(); admission then one
+        call of the shared sizer on the stored resolution with masks and
+        origin from the actual weights; matching gate factored into
+        ledgr_target_match_gate() (bare_verbs.R still identical to
+        8f6b2a4e, 75 cases). Condition class ledgr_invalid_adjust_basis in
+        the condition reference, argument help, and the optional-basis
+        bullet in contract-availability-targets installed. Witnesses: the
+        capped rotation (BBB 23, CCC 23, DDD 20, AAA 22, EEE exited)
+        identical to the direct call and to reversed weights, the restated
+        exit set giving 17, edited readable elements changing nothing; zero
+        budget positive and mixed refusals before any note and exact zeros
+        identical to the direct call; every admission refusal with class and
+        message, malformed weights and the quantity-step overflow keeping
+        their classes; the stale held resize scaled by the guard (AAA 76,
+        BBB kept) with the skip note once; scheduled runs of a basis and a
+        direct strategy identical in fills, equity and diagnostics on three
+        books (with execution_bar_missing and insufficient_cash), the
+        matched sweep and promotion equal; a basis from an earlier live
+        pulse refused. The walk-forward route is recorded. Topic files 574
+        expectations, 0 failed, debug on and off; lint 0.
       - >-
         A scheduled ledgr_run() on sealed synthetic inputs, and a matched
         ledgr_sweep() and ledgr_promote(), give the same named quantities,

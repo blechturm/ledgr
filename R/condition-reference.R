@@ -186,7 +186,16 @@
 #' rebalance helper needs a permissible mark it cannot obtain: to reserve the
 #' exposure of a preserved holding, or to keep a held member that has no
 #' current close. A member without a current close is otherwise skipped for
-#' that rebalance and recorded, not an error.
+#' that rebalance and recorded, not an error. It is also raised when
+#' [ledgr_adjust_basis()] cannot quote a held resized or kept position
+#' without a permissible mark.
+#'
+#' `ledgr_invalid_adjust_basis` (also `ledgr_invalid_strategy_helper`) is
+#' raised when [ledgr_target_adjust()] cannot consume its `basis`: not a
+#' basis, prepared from another pulse context, weights that do not name
+#' exactly its instruments, a competing argument, or a positive weight on a
+#' zero-budget basis. Malformed weights and sizing refusals keep their own
+#' classes.
 #'
 #' `ledgr_restricted_target` and `ledgr_nonmember_exposure_increase` are raised
 #' when availability-aware strategy output violates the decision-time target
@@ -583,7 +592,7 @@
 #' @aliases ledgr_schedule_axis_invalid ledgr_schedule_intraday_unsupported
 #' @aliases ledgr_schedule_date_out_of_range ledgr_schedule_param_unresolved
 #' @aliases ledgr_schedule_no_decision ledgr_schedule_identity_mismatch
-#' @aliases ledgr_target_sizing_unavailable ledgr_restricted_target
+#' @aliases ledgr_target_sizing_unavailable ledgr_invalid_adjust_basis ledgr_restricted_target
 #' @aliases ledgr_nonmember_exposure_increase ledgr_post_risk_inadmissible
 #' @aliases ledgr_short_exposure_unsupported
 #' @aliases ledgr_affordability_reconciliation_failed

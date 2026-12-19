@@ -368,11 +368,11 @@ test_that("adjust changes only named positions, reserves held exposure once and 
 # The books are the synthesis's (basis_book() in helper-data.R), inspected at
 # their decision, 2024-02-01; each expected budget and current weight is
 # computed by hand beside it.
-basis_context <- function(book, envir = parent.frame()) {
+basis_context <- function(book, at = "2024-02-01 16:00:00", envir = parent.frame()) {
   exp <- ledgr::ledgr_experiment(book$snapshot, function(ctx, params) ctx$hold(), opening = book$opening,
     features = list(ledgr::ledgr_ind_returns(1L)), cost_model = ledgr::ledgr_cost_zero(),
     schedule = ledgr::ledgr_schedule_month_start())
-  ctx <- ledgr::ledgr_pulse_snapshot(exp, ts_utc = ledgr::ledgr_utc("2024-02-01 16:00:00"))
+  ctx <- ledgr::ledgr_pulse_snapshot(exp, ts_utc = ledgr::ledgr_utc(at))
   withr::defer(close(ctx), envir = envir)
   ctx
 }
@@ -420,7 +420,7 @@ test_that("a sizing basis quotes its budget and current weights against the kept
   # core: CORE (20,000) is kept, 0.9 * 80,000 = 72,000; drop: DROP (5,000)
   # fails history admission and is kept as well, 0.9 * 75,000 = 67,500.
   for (case in list(list(geometry = "core", asked = c("AAA", "BBB"), kept_value = 20000),
-                    list(geometry = "drop", asked = c("AAA", "BBB", "DROP"), kept_value = 25000))) {
+                    list(geometry = "drop", asked = c("AAA", "BBB", "DROP"), kept_value = 25000))) local({
     book <- basis_book(case$geometry)
     withr::defer(ledgr::ledgr_snapshot_close(book$snapshot))
     turn <- basis_context(book)
@@ -430,7 +430,7 @@ test_that("a sizing basis quotes its budget and current weights against the kept
     expect_identical(basis$instruments, c("AAA", "BBB"))
     expect_identical(basis$budget, 0.9 * (100000 - case$kept_value))
     expect_identical(basis$current_weights, c(AAA = 60000, BBB = 12000) / (0.9 * (100000 - case$kept_value)))
-  }
+  })
 })
 
 test_that("a zero basis budget reads no current weights, a stale mark values a held resize and preparation writes no note", {
@@ -554,6 +554,153 @@ test_that("a sizing basis refuses malformed contexts, instruments and options wi
   expect_false(member_ctx$buyable[["OUT"]])
   expect_basis_refusal(ledgr::ledgr_adjust_basis(member_ctx, c("AAA", "OUT"), capital_base = "total_equity"),
     "ledgr_invalid_strategy_helper", "Sizing requests name instruments that are not buyable: OUT.")
+})
+
+test_that("a basis sizes once like the direct call on the same inputs and binds its exits and base", {
+  rotation <- basis_book("rotation")
+  withr::defer(ledgr::ledgr_snapshot_close(rotation$snapshot))
+  ctx <- basis_context(rotation)
+  exit_eee <- ctx$universe == "EEE"
+  b <- ledgr::ledgr_adjust_basis(ctx, c("BBB", "CCC", "DDD"), capital_base = "remaining_equity",
+    invest_fraction = 0.9, exit = exit_eee)
+  # The capped rotation: equal thirds of 7,020, the entrant DDD capped at
+  # 2,000. BBB and CCC 2,340 / 100 -> 23; DDD 2,000 / 100 = 20; AAA kept at
+  # 22; EEE exits.
+  w <- ledgr::ledgr_weight_equal(c("BBB", "CCC", "DDD"))
+  w[["DDD"]] <- min(w[["DDD"]], 2000 / b$budget)
+  target <- ledgr::ledgr_target_adjust(ctx, weights = w, basis = b)
+  expect_identical(c(target), c(AAA = 22, BBB = 23, CCC = 23, DDD = 20, EEE = 0))
+  evidence <- attr(target, "sizing_evidence")
+  expect_identical(evidence$instrument_id, c("BBB", "CCC", "DDD", "EEE"))
+  expect_identical(evidence$reason_code, c("sizing_rounded", "sizing_rounded", "sizing_rounded", "sizing_liquidation"))
+  expect_identical(evidence$position_before, c(30, 12, 0, 10))
+  expect_identical(attr(target, "origin")$capital_base_origin, "supplied")
+  expect_identical(attr(target, "sizing")$capital_base_value, 7800)
+  # The direct call with the same exits, base and fraction is identical, in
+  # values and every attribute; so is the basis call with the weights reordered.
+  direct <- ledgr::ledgr_target_adjust(ctx, weights = w, exit = exit_eee, capital_base = "remaining_equity",
+    invest_fraction = 0.9)
+  expect_identical(target, direct)
+  expect_identical(ledgr::ledgr_target_adjust(ctx, weights = rev(w), basis = b), target)
+  # Restating the exit set after quoting 7,020 sizes the entrant on 6,120:
+  # floor(2,000 / 7,020 * 6,120 / 100) = 17. The basis binds the exits.
+  restated <- ledgr::ledgr_target_adjust(ctx, weights = w, capital_base = "remaining_equity", invest_fraction = 0.9)
+  expect_identical(restated[["DDD"]], 17)
+  # Readable elements are observations: changing them changes nothing sized.
+  edited <- b
+  edited$budget <- 1e9
+  edited$current_weights <- NULL
+  edited$instruments <- "ZZZ"
+  edited$capital_base <- "total_equity"
+  edited$invest_fraction <- 1
+  expect_identical(ledgr::ledgr_target_adjust(ctx, weights = w, basis = edited), target)
+
+  # Zero budget: a valid zero fraction with held resize exposure and EEE bound
+  # to exit. Positive weights refuse whole, before any target or note; an
+  # exact all-zero submission closes BBB and CCC and exits EEE like the direct
+  # call.
+  notes <- unclass(ctx)[[".notes"]]
+  before <- as.list(notes, sorted = TRUE)
+  zero <- ledgr::ledgr_adjust_basis(ctx, c("BBB", "CCC"), capital_base = "total_equity", invest_fraction = 0,
+    exit = exit_eee)
+  positive <- "Positive `weights` cannot consume a zero-budget basis."
+  expect_basis_refusal(ledgr::ledgr_target_adjust(ctx, weights = c(BBB = 0.5, CCC = 0.5), basis = zero),
+    "ledgr_invalid_adjust_basis", positive)
+  expect_basis_refusal(ledgr::ledgr_target_adjust(ctx, weights = c(BBB = 0.5, CCC = 0), basis = zero),
+    "ledgr_invalid_adjust_basis", positive)
+  expect_identical(as.list(notes, sorted = TRUE), before)
+  zeros <- ledgr::ledgr_target_adjust(ctx, weights = c(CCC = 0, BBB = 0), basis = zero)
+  expect_identical(c(zeros), c(AAA = 22, BBB = 0, CCC = 0, DDD = 0, EEE = 0))
+  expect_identical(attr(zeros, "origin")$capital_base_origin, "not_required")
+  expect_identical(zeros, ledgr::ledgr_target_adjust(ctx, weights = c(CCC = 0, BBB = 0), exit = exit_eee,
+    capital_base = "total_equity", invest_fraction = 0))
+})
+
+test_that("a basis refuses foreign contexts, other weight sets and competing arguments, and keeps sizing refusals", {
+  rotation <- basis_book("rotation")
+  withr::defer(ledgr::ledgr_snapshot_close(rotation$snapshot))
+  ctx <- basis_context(rotation)
+  b <- ledgr::ledgr_adjust_basis(ctx, c("BBB", "CCC"), capital_base = "remaining_equity", invest_fraction = 0.9)
+  w <- c(BBB = 0.5, CCC = 0.25)
+  notes <- unclass(ctx)[[".notes"]]
+  before <- as.list(notes, sorted = TRUE)
+  basis_class <- "ledgr_invalid_adjust_basis"
+  for (x in list(list(budget = 1), unclass(b), "basis")) {
+    expect_basis_refusal(ledgr::ledgr_target_adjust(ctx, weights = w, basis = x), basis_class,
+      "`basis` must be a ledgr_adjust_basis object.")
+  }
+  # A second inspection context at the same time has its own pulse lookup.
+  same_time <- basis_context(rotation)
+  expect_basis_refusal(ledgr::ledgr_target_adjust(same_time, weights = w, basis = b), basis_class,
+    "`basis` was prepared from a different pulse context.")
+  set_message <- "`weights` must name exactly the basis instruments."
+  for (x in list(c(BBB = 0.5), c(w, DDD = 0), c(BBB = 0.5, DDD = 0.25), NULL)) {
+    expect_basis_refusal(ledgr::ledgr_target_adjust(ctx, weights = x, basis = b), basis_class, set_message)
+  }
+  expect_basis_refusal(ledgr::ledgr_target_adjust(ctx, weights = w, add_value = NULL, basis = b), basis_class,
+    "With `basis`, do not supply `add_value`.")
+  expect_basis_refusal(ledgr::ledgr_target_adjust(ctx, weights = w, exit = NULL, basis = b), basis_class,
+    "With `basis`, do not supply `exit`.")
+  expect_basis_refusal(ledgr::ledgr_target_adjust(ctx, weights = w, invest_fraction = 0.9, basis = b), basis_class,
+    "With `basis`, do not supply `invest_fraction`.")
+  expect_basis_refusal(ledgr::ledgr_target_adjust(ctx, weights = w, capital_base = "remaining_equity", basis = b),
+    basis_class, "With `basis`, do not supply `capital_base`.")
+  expect_basis_refusal(ledgr::ledgr_target_adjust(ctx, weights = w, basis = b, capital_base = NULL,
+    invest_fraction = 1), basis_class, "With `basis`, do not supply `invest_fraction`, `capital_base`.")
+  # Malformed weights keep their own classes and messages.
+  expect_basis_refusal(ledgr::ledgr_target_adjust(ctx, weights = c(BBB = -0.1, CCC = 0), basis = b),
+    "ledgr_invalid_strategy_type", "`weights` must contain finite non-negative values with unique instrument names.")
+  expect_basis_refusal(ledgr::ledgr_target_adjust(ctx, weights = c(BBB = 0.7, CCC = 0.7), basis = b),
+    "ledgr_invalid_strategy_type", "`weights` must sum to at most one.")
+  expect_identical(as.list(notes, sorted = TRUE), before)
+  # A NULL basis is the direct call.
+  expect_identical(ledgr::ledgr_target_adjust(ctx, weights = w, basis = NULL), ledgr::ledgr_target_adjust(ctx, weights = w))
+
+  # A final sizing refusal keeps its class: 1,000 at a close of 1e-300 is out
+  # of range for a 1e-7 step.
+  tiny <- availability_snapshot(prices = list(AAA = rep(1e-300, 4)))
+  withr::defer(ledgr::ledgr_snapshot_close(tiny))
+  exp <- ledgr::ledgr_experiment(tiny, function(ctx, params) ctx$hold(), opening = ledgr::ledgr_opening(cash = 1000),
+    cost_model = ledgr::ledgr_cost_zero(), quantity_step = c(AAA = 1e-7))
+  stepped <- ledgr::ledgr_pulse_snapshot(exp, ts_utc = as.Date("2020-01-01"))
+  withr::defer(close(stepped))
+  quote <- ledgr::ledgr_adjust_basis(stepped, "AAA", capital_base = "total_equity")
+  expect_error(ledgr::ledgr_target_adjust(stepped, weights = c(AAA = 1), basis = quote),
+    class = "ledgr_quantity_step_out_of_range")
+})
+
+test_that("a basis guards a held resize without a sizing close inside the weighted allocation, once", {
+  # BBB has no print on the decision session and is valued at its stale
+  # close, 22: 5 shares, 110. Total equity 1,110 is the budget; AAA closes
+  # at 13. Weights 0.95 / 0.05: AAA requests 1,054.5, BBB is skipped and kept,
+  # and 1,054.5 + 110 exceeds 1,110, so AAA is scaled to 1,110 - 110 = 1,000:
+  # floor(1,000 / 13) = 76. BBB's weight is not redistributed and nothing is
+  # reserved twice.
+  snapshot <- session_snapshot(list(AAA = c(10, 11, 12, 13), BBB = c(20, 21, 22, NA)))
+  withr::defer(ledgr::ledgr_snapshot_close(snapshot))
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(),
+    universe = ledgr::ledgr_universe_members("u"), history_policy = ledgr::ledgr_history_policy(price_carry = NULL),
+    valuation_policy = ledgr::ledgr_valuation_stale(3),
+    opening = ledgr::ledgr_opening(cash = 1000, positions = c(BBB = 5), cost_basis = c(BBB = 20)),
+    cost_model = ledgr::ledgr_cost_zero())
+  stale <- ledgr::ledgr_pulse_snapshot(exp, ts_utc = "2021-01-07T21:00:00Z")
+  withr::defer(close(stale))
+  notes <- unclass(stale)[[".notes"]]
+  b <- ledgr::ledgr_adjust_basis(stale, c("AAA", "BBB"), capital_base = "total_equity")
+  expect_identical(b$budget, 1110)
+  expect_identical(as.list(notes, sorted = TRUE)$sizing_skipped, character())
+  target <- ledgr::ledgr_target_adjust(stale, weights = c(AAA = 0.95, BBB = 0.05), basis = b)
+  expect_identical(c(target), c(AAA = 76, BBB = 5))
+  evidence <- attr(target, "sizing_evidence")
+  expect_identical(evidence$instrument_id, c("AAA", "BBB"))
+  expect_identical(evidence$reason_code, c("sizing_rounded", "sizing_unavailable"))
+  expect_equal(evidence$requested_quantity[[1L]], 1054.5 / 13)
+  expect_equal(evidence$pre_floor_quantity[[1L]], 1000 / 13)
+  expect_identical(evidence$price, c(13, NA))
+  expect_identical(attr(target, "sizing_skipped"), "BBB")
+  expect_identical(as.list(notes, sorted = TRUE)$sizing_skipped, "BBB")
+  expect_identical(target, ledgr::ledgr_target_adjust(stale, weights = c(AAA = 0.95, BBB = 0.05),
+    capital_base = "total_equity"))
 })
 
 test_that("the four helper value types keep their class, accept an empty universe and refuse malformed values as recorded", {
