@@ -282,3 +282,59 @@ fold_input <- function(exp, pulses = NULL) {
     event_seq_start = 1L, telemetry = new.env(parent = emptyenv()), availability_provider = provider,
     execution_opportunities_posix = pulses[-1L])
 }
+
+# The sizing-basis synthesis's books (dev/spikes/portfolio-sizing-basis/probe.R,
+# make_book; Cut 45): weekday bars from 2024-01-08 to 2024-02-08 on declared
+# UTC sessions closing 16:00, decided on 2024-02-01, whose next open is 100
+# for every instrument. "rotation": AAA to EEE at constant levels until
+# 2024-01-30 and at 100 from 2024-01-31; opening AAA 22, BBB 30, CCC 12,
+# EEE 10 and cash 2,600 (equity 10,000 on 2024-02-01). `absent_sale_bar`
+# removes EEE's 2024-02-02 bar, the next open after the decision. "core"
+# and "drop": AAA, BBB and CORE (and DROP) on fixed return paths through 100
+# on 2024-02-01; opening AAA 600, BBB 120, CORE 200 (and DROP 50) at cost
+# 100 with cash to an equity of 100,000; "drop" removes DROP's 2024-01-23
+# bar, so a twelve-session history read excludes it. Returns the snapshot
+# and the opening.
+basis_book <- function(geometry, absent_sale_bar = FALSE) {
+  dates <- seq(as.Date("2024-01-08"), as.Date("2024-02-08"), by = "day")
+  is_open <- as.POSIXlt(dates)$wday %in% 1:5
+  midnight <- as.POSIXct(dates, tz = "UTC")
+  calendar <- data.frame(session_date = dates, status = ifelse(is_open, "open", "closed"),
+    session_open = midnight + 10 * 3600, session_close = midnight + 16 * 3600)
+  calendar[!is_open, c("session_open", "session_close")] <- NA
+  open_dates <- dates[is_open]
+  k <- which(open_dates == as.Date("2024-02-01"))
+  n <- length(open_dates)
+  if (identical(geometry, "rotation")) {
+    old <- c(AAA = 90, BBB = 80, CCC = 85, DDD = 75, EEE = 105)
+    prices <- lapply(old, function(p) ifelse(open_dates < as.Date("2024-01-31"), p, 100))
+    positions <- c(AAA = 22, BBB = 30, CCC = 12, EEE = 10)
+    cash <- 2600
+  } else {
+    paths <- list(AAA = cumsum(rep(c(1, -1, 1, -1) * 0.008, length.out = n)),
+      BBB = cumsum(rep(c(1, 1, -1, -1) * 0.008, length.out = n)), CORE = numeric(n))
+    positions <- c(AAA = 600, BBB = 120, CORE = 200)
+    if (identical(geometry, "drop")) {
+      paths$DROP <- cumsum(rep(c(1, -1, -1, 1) * 0.008, length.out = n))
+      positions <- c(positions, DROP = 50)
+    }
+    prices <- lapply(paths, function(p) 100 * exp(p - p[k]))
+    cash <- 100000 - sum(positions) * 100
+  }
+  bars <- do.call(rbind, lapply(names(prices), function(id) {
+    p <- prices[[id]]
+    open <- p
+    open[k + 1L] <- 100
+    data.frame(instrument_id = id, ts_utc = midnight[is_open] + 16 * 3600, open = open,
+      high = pmax(p, open), low = pmin(p, open), close = p, volume = 100000)
+  }))
+  drop <- (identical(geometry, "drop") & bars$instrument_id == "DROP" &
+    as.Date(bars$ts_utc, tz = "UTC") == as.Date("2024-01-23")) |
+    (absent_sale_bar & bars$instrument_id == "EEE" & as.Date(bars$ts_utc, tz = "UTC") == as.Date("2024-02-02"))
+  bars <- bars[!drop, ]
+  snapshot <- ledgr::ledgr_snapshot_from_df(bars, db_path = tempfile(fileext = ".duckdb"),
+    facts = ledgr::ledgr_facts(ledgr::ledgr_facts_sessions(calendar, venue_id = "TEST",
+      knowledge = "assume_effective", timezone = "UTC")), price_basis = "split_adjusted")
+  list(snapshot = snapshot, opening = ledgr::ledgr_opening(cash = cash, positions = positions,
+    cost_basis = positions * 0 + 100))
+}

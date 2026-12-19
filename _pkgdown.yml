@@ -256,6 +256,7 @@ reference:
       - ledgr_target_quantity
       - ledgr_target_rebalance
       - ledgr_target_adjust
+      - ledgr_adjust_basis
   - title: Low-Level Utilities
     contents:
       - ledgr_iso_utc

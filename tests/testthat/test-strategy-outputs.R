@@ -364,6 +364,198 @@ test_that("adjust changes only named positions, reserves held exposure once and 
                class = "ledgr_target_sizing_unavailable")
 })
 
+# The optional sizing basis (Cut 45; contracts.md#contract-availability-targets).
+# The books are the synthesis's (basis_book() in helper-data.R), inspected at
+# their decision, 2024-02-01; each expected budget and current weight is
+# computed by hand beside it.
+basis_context <- function(book, envir = parent.frame()) {
+  exp <- ledgr::ledgr_experiment(book$snapshot, function(ctx, params) ctx$hold(), opening = book$opening,
+    features = list(ledgr::ledgr_ind_returns(1L)), cost_model = ledgr::ledgr_cost_zero(),
+    schedule = ledgr::ledgr_schedule_month_start())
+  ctx <- ledgr::ledgr_pulse_snapshot(exp, ts_utc = ledgr::ledgr_utc("2024-02-01 16:00:00"))
+  withr::defer(close(ctx), envir = envir)
+  ctx
+}
+
+# The condition `expr` raises has `class` and exactly `message`.
+expect_basis_refusal <- function(expr, class, message) {
+  e <- tryCatch({
+    force(expr)
+    NULL
+  }, error = identity)
+  expect_s3_class(e, class)
+  expect_identical(if (is.null(e)) NA_character_ else conditionMessage(e), message)
+}
+
+test_that("a sizing basis quotes its budget and current weights against the kept book on both bases", {
+  rotation <- basis_book("rotation")
+  withr::defer(ledgr::ledgr_snapshot_close(rotation$snapshot))
+  ctx <- basis_context(rotation)
+  exit_eee <- ctx$universe == "EEE"
+  # Equity 10,000: AAA 22, BBB 30, CCC 12 and EEE 10 at 100, cash 2,600.
+  # Remaining equity with EEE exiting reserves only the kept AAA, 2,200:
+  # 0.9 * (10,000 - 2,200) = 7,020. The exit reserves nothing.
+  b <- ledgr::ledgr_adjust_basis(ctx, c("BBB", "CCC", "DDD"), capital_base = "remaining_equity",
+    invest_fraction = 0.9, exit = exit_eee)
+  expect_s3_class(b, "ledgr_adjust_basis")
+  expect_identical(names(b), c("instruments", "capital_base", "invest_fraction", "budget", "current_weights"))
+  expect_identical(b$instruments, c("BBB", "CCC", "DDD"))
+  expect_identical(b$capital_base, "remaining_equity")
+  expect_identical(b$invest_fraction, 0.9)
+  expect_identical(b$budget, 7020)
+  # Actual marked values over the budget; unheld DDD reads 0; no cash entry.
+  expect_identical(b$current_weights, c(BBB = 3000, CCC = 1200, DDD = 0) / 7020)
+  expect_output(print(b), "Budget:          7020", fixed = TRUE)
+  # Keeping EEE reserves it too: 0.9 * (10,000 - 3,200) = 6,120.
+  kept <- ledgr::ledgr_adjust_basis(ctx, c("BBB", "CCC", "DDD"), capital_base = "remaining_equity",
+    invest_fraction = 0.9)
+  expect_identical(kept$budget, 0.9 * 6800)
+  # Total equity reserves nothing from its base; the given order is kept.
+  total <- ledgr::ledgr_adjust_basis(ctx, c("DDD", "BBB"), capital_base = "total_equity",
+    invest_fraction = 0.9, exit = exit_eee)
+  expect_identical(total$budget, 9000)
+  expect_identical(total$current_weights, c(DDD = 0, BBB = 3000) / 9000)
+
+  # A native history matrix supplies its admitted IDs from its metadata.
+  # core: CORE (20,000) is kept, 0.9 * 80,000 = 72,000; drop: DROP (5,000)
+  # fails history admission and is kept as well, 0.9 * 75,000 = 67,500.
+  for (case in list(list(geometry = "core", asked = c("AAA", "BBB"), kept_value = 20000),
+                    list(geometry = "drop", asked = c("AAA", "BBB", "DROP"), kept_value = 25000))) {
+    book <- basis_book(case$geometry)
+    withr::defer(ledgr::ledgr_snapshot_close(book$snapshot))
+    turn <- basis_context(book)
+    returns <- ledgr::ledgr_history_matrix(turn, feature = "return_1", instruments = case$asked,
+      lookback = 12L, min_instruments = 2L)
+    basis <- ledgr::ledgr_adjust_basis(turn, returns, capital_base = "remaining_equity", invest_fraction = 0.9)
+    expect_identical(basis$instruments, c("AAA", "BBB"))
+    expect_identical(basis$budget, 0.9 * (100000 - case$kept_value))
+    expect_identical(basis$current_weights, c(AAA = 60000, BBB = 12000) / (0.9 * (100000 - case$kept_value)))
+  }
+})
+
+test_that("a zero basis budget reads no current weights, a stale mark values a held resize and preparation writes no note", {
+  rotation <- basis_book("rotation")
+  withr::defer(ledgr::ledgr_snapshot_close(rotation$snapshot))
+  ctx <- basis_context(rotation)
+  notes <- unclass(ctx)[[".notes"]]
+  expect_true(is.environment(notes))
+  before <- as.list(notes, sorted = TRUE)
+  # A valid zero fraction with held resize exposure (BBB 30).
+  zero_fraction <- ledgr::ledgr_adjust_basis(ctx, "BBB", capital_base = "total_equity", invest_fraction = 0)
+  expect_identical(zero_fraction$budget, 0)
+  expect_null(zero_fraction$current_weights)
+  expect_true("current_weights" %in% names(zero_fraction))
+  expect_output(print(zero_fraction), "NULL (zero budget)", fixed = TRUE)
+  # A valid zero remaining base: cash 0 and AAA 10 at 100, all of it kept.
+  flat <- ledgr::ledgr_pulse_snapshot(rotation$snapshot, universe = c("AAA", "BBB", "CCC", "DDD", "EEE"),
+    ts_utc = ledgr::ledgr_utc("2024-02-01 16:00:00"), cash = 0, positions = c(AAA = 10))
+  withr::defer(close(flat))
+  zero_base <- ledgr::ledgr_adjust_basis(flat, "BBB", capital_base = "remaining_equity")
+  expect_identical(zero_base$budget, 0)
+  expect_null(zero_base$current_weights)
+
+  # BBB has no print on the decision session; the stale-mark policy values
+  # its 5 shares at the last close, 22, without a sizing close. Equity
+  # 1,000 + 110 = 1,110.
+  snapshot <- session_snapshot(list(AAA = c(10, 11, 12, 13), BBB = c(20, 21, 22, NA)))
+  withr::defer(ledgr::ledgr_snapshot_close(snapshot))
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(),
+    universe = ledgr::ledgr_universe_members("u"), history_policy = ledgr::ledgr_history_policy(price_carry = NULL),
+    valuation_policy = ledgr::ledgr_valuation_stale(3),
+    opening = ledgr::ledgr_opening(cash = 1000, positions = c(BBB = 5), cost_basis = c(BBB = 20)),
+    cost_model = ledgr::ledgr_cost_zero())
+  stale <- ledgr::ledgr_pulse_snapshot(exp, ts_utc = "2021-01-07T21:00:00Z")
+  withr::defer(close(stale))
+  expect_true(is.na(stale$close[["BBB"]]))
+  stale_notes <- unclass(stale)[[".notes"]]
+  stale_before <- as.list(stale_notes, sorted = TRUE)
+  quote <- ledgr::ledgr_adjust_basis(stale, c("AAA", "BBB"), capital_base = "total_equity")
+  expect_identical(quote$budget, 1110)
+  expect_identical(quote$current_weights, c(AAA = 0, BBB = 110) / 1110)
+  expect_identical(ledgr::ledgr_adjust_basis(stale, "AAA", capital_base = "remaining_equity")$budget, 1000)
+  # Preparation and its refusals write no sizing note.
+  expect_identical(as.list(notes, sorted = TRUE), before)
+  expect_identical(as.list(stale_notes, sorted = TRUE), stale_before)
+})
+
+test_that("a focused boundary fixture reserves a kept short by absolute value and refuses unquotable resizes", {
+  # Boundary fixture: a live book cannot hold a short (opening shorts and new
+  # short exposure refuse) and a live decision does not reach an unmarked
+  # holding through these books, so the hand-built context of the context
+  # topic is used: AAA 10 at 10, short SHT -4 at 5, cash 920, equity 1,000.
+  ts <- "2020-01-02T00:00:00Z"
+  fixture <- function(ids, close, positions) {
+    ledgr:::ledgr_pulse_context(run_id = "basis", ts_utc = ts, universe = ids,
+      bars = data.frame(instrument_id = ids, ts_utc = ts, close = close, stringsAsFactors = FALSE),
+      positions = positions, cash = 920, equity = 1000)
+  }
+  short <- fixture(c("AAA", "BBB", "SHT"), c(10, 20, 5), c(AAA = 10, BBB = 0, SHT = -4))
+  # Remaining equity reserves |100| + |-20|: 1,000 - 120 = 880.
+  expect_identical(ledgr::ledgr_adjust_basis(short, "BBB", capital_base = "remaining_equity")$budget, 880)
+  expect_basis_refusal(ledgr::ledgr_adjust_basis(short, c("BBB", "SHT"), capital_base = "total_equity"),
+    "ledgr_invalid_strategy_helper", "Cannot resize short-held instruments: SHT.")
+  # MISS is held with no mark.
+  unmarked <- fixture(c("AAA", "BBB", "MISS"), c(10, 20, NA), c(AAA = 10, BBB = 0, MISS = 2))
+  expect_basis_refusal(ledgr::ledgr_adjust_basis(unmarked, "BBB", capital_base = "total_equity"),
+    "ledgr_target_sizing_unavailable", "Cannot preserve `MISS` without a permissible valuation mark.")
+  expect_basis_refusal(ledgr::ledgr_adjust_basis(unmarked, c("BBB", "MISS"), capital_base = "total_equity"),
+    "ledgr_target_sizing_unavailable", "Cannot quote held resize `MISS` without a permissible valuation mark.")
+  e <- tryCatch(ledgr::ledgr_adjust_basis(unmarked, c("BBB", "MISS"), capital_base = "total_equity"), error = identity)
+  expect_identical(e$instrument_id, "MISS")
+})
+
+test_that("a sizing basis refuses malformed contexts, instruments and options with its recorded messages", {
+  rotation <- basis_book("rotation")
+  withr::defer(ledgr::ledgr_snapshot_close(rotation$snapshot))
+  ctx <- basis_context(rotation)
+  native <- "`ctx` must be a native prepared ledgr_pulse_context with a pulse lookup environment."
+  expect_basis_refusal(ledgr::ledgr_adjust_basis(book_context(), "AAA", capital_base = "total_equity"),
+    "ledgr_invalid_strategy_helper", native)
+  plain <- matrix(0, 2, 2, dimnames = list(NULL, c("BBB", "CCC")))
+  framed <- ledgr::ledgr_history_frame(ctx, feature = "return_1", lookback = 3L)
+  for (x in list(plain, framed, factor("BBB"), 1)) {
+    expect_basis_refusal(ledgr::ledgr_adjust_basis(ctx, x, capital_base = "total_equity"),
+      "ledgr_invalid_history_result", "`instruments` must be character instrument IDs or an intact ledgr_history_matrix.")
+  }
+  relabeled <- ledgr::ledgr_history_matrix(ctx, feature = "return_1", lookback = 3L)
+  colnames(relabeled) <- rev(colnames(relabeled))
+  expect_s3_class(relabeled, "ledgr_history_matrix")
+  expect_basis_refusal(ledgr::ledgr_adjust_basis(ctx, relabeled, capital_base = "total_equity"),
+    "ledgr_invalid_history_result", "`x` no longer matches its recorded history axis and instruments.")
+  malformed <- "`instruments` must contain at least one unique, non-missing, nonempty instrument ID."
+  for (x in list(character(), c("BBB", NA), c("BBB", ""), c("BBB", "BBB"))) {
+    expect_basis_refusal(ledgr::ledgr_adjust_basis(ctx, x, capital_base = "total_equity"),
+      "ledgr_invalid_strategy_helper", malformed)
+  }
+  expect_basis_refusal(ledgr::ledgr_adjust_basis(ctx, c("BBB", "ZZZ"), capital_base = "total_equity"),
+    "ledgr_invalid_strategy_type", "`instruments` names instruments outside the decision axis: ZZZ.")
+  expect_basis_refusal(ledgr::ledgr_adjust_basis(ctx, c("BBB", "EEE"), capital_base = "remaining_equity",
+    exit = ctx$universe == "EEE"), "ledgr_invalid_strategy_result", "Instruments cannot be both sized and exited: EEE.")
+  base_message <- "`capital_base` must be \"total_equity\" or \"remaining_equity\" for ledgr_adjust_basis()."
+  expect_basis_refusal(ledgr::ledgr_adjust_basis(ctx, "BBB"), "ledgr_invalid_strategy_helper", base_message)
+  expect_basis_refusal(ledgr::ledgr_adjust_basis(ctx, "BBB", capital_base = NULL), "ledgr_invalid_strategy_helper",
+    base_message)
+  expect_basis_refusal(ledgr::ledgr_adjust_basis(ctx, "BBB", capital_base = "cash"), "ledgr_invalid_strategy_helper",
+    base_message)
+  expect_basis_refusal(ledgr::ledgr_adjust_basis(ctx, "BBB", capital_base = "total_equity", invest_fraction = 2),
+    "ledgr_invalid_strategy_helper", "`invest_fraction` must be a finite numeric scalar between 0 and 1.")
+  expect_basis_refusal(ledgr::ledgr_adjust_basis(ctx, "BBB", capital_base = "total_equity", exit = TRUE),
+    "ledgr_invalid_strategy_type", "Unnamed `exit` must cover the decision axis.")
+
+  # A held nonmember is on the axis but not buyable, also at an intended zero.
+  snapshot <- session_snapshot(list(AAA = c(10, 11, 12, 13), OUT = c(5, 5, 5, 5)), membership = list("AAA"))
+  withr::defer(ledgr::ledgr_snapshot_close(snapshot))
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(),
+    universe = ledgr::ledgr_universe_members("u"),
+    opening = ledgr::ledgr_opening(cash = 1000, positions = c(OUT = 2), cost_basis = c(OUT = 5)),
+    cost_model = ledgr::ledgr_cost_zero())
+  member_ctx <- ledgr::ledgr_pulse_snapshot(exp, ts_utc = "2021-01-07T21:00:00Z")
+  withr::defer(close(member_ctx))
+  expect_false(member_ctx$buyable[["OUT"]])
+  expect_basis_refusal(ledgr::ledgr_adjust_basis(member_ctx, c("AAA", "OUT"), capital_base = "total_equity"),
+    "ledgr_invalid_strategy_helper", "Sizing requests name instruments that are not buyable: OUT.")
+})
+
 test_that("the four helper value types keep their class, accept an empty universe and refuse malformed values as recorded", {
   expect_s3_class(ledgr::ledgr_signal(c(AAA = 0.1, BBB = NA)), "ledgr_signal")
   expect_s3_class(ledgr::ledgr_selection(c(AAA = TRUE, BBB = FALSE)), "ledgr_selection")

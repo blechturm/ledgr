@@ -8,7 +8,7 @@ a speed claim.
 
 ## State
 
-Cut 45 was accepted on 2026-12-19 at 8d95b2f1. LDG-3354 and LDG-3355 are
+Cut 45 was accepted on 2026-12-19 at 8d95b2f1. LDG-3354 to LDG-3356 are
 recorded below.
 
 ## Tools
@@ -151,3 +151,60 @@ On the candidate: the whole suite 8,503 expectations, 0 failed, with
 debug on and with debug off (the same count as on 8f6b2a4e; no test or
 fixture changed); `tools/debug-comparison.R` identical (12 workloads, 57
 outputs); advisory lint 230 files, 0 findings.
+
+## LDG-3356: `ledgr_adjust_basis()`
+
+Exported with a print method, its help page and a pkgdown entry (Strategy
+Development, after `ledgr_target_adjust`). It checks the native context,
+the equity, the required capital base and the fraction, reads the
+instruments (character IDs, or an intact `ledgr_history_matrix` through
+`ledgr_history_require_consistent()`), refuses IDs off the axis, calls
+`ledgr_target_resolve()` with the IDs as the weighted IDs, no additions and
+the exit mask (eligibility, overlap, exit classification, reservation and
+the preserved-mark refusal happen there), refuses short-held and unmarked
+held resizes, and returns the five readable elements with the resolution,
+its base and budget and the context's `.pulse_lookup` in a private
+attribute. The condition class of decision (9) for consumption arrives
+with LDG-3357.
+
+Witnesses, in tests/testthat/test-strategy-outputs.R, on the synthesis's
+books (a new `basis_book()` in helper-data.R) and on hand arithmetic:
+
+- the quote on the rotation book: 7,020 with EEE exiting (AAA's 2,200
+  kept), 6,120 with EEE kept, 9,000 on total equity, current weights by ID
+  and in the given order (BBB 3,000 and CCC 1,200 over the budget, unheld
+  DDD 0); on the core and drop books from a native history matrix:
+  admitted AAA and BBB, 72,000 and 67,500 (CORE kept; DROP excluded by the
+  read and kept);
+- budget 0 and NULL current weights on a zero fraction with held resize
+  exposure and on a zero remaining base; a held resize valued by a
+  permitted stale mark with no sizing close (1,110 and 110 / 1,110);
+  preparation leaves the notes environment unchanged;
+- a labelled boundary fixture (the context topic's hand-built pulse
+  context; live books cannot hold a short): a kept short reserved by
+  absolute value (880), a selected short refused, a preserved and a resized
+  holding without a mark refused with their messages and instrument ID;
+- each preparation refusal with its class and exact message: a plain
+  context, a plain matrix, a history frame, a factor and a number, a
+  relabeled history matrix that keeps its class, empty, NA, empty-string
+  and duplicate IDs, an ID off the axis, resize and exit overlap, a missing,
+  NULL and invalid capital base, a fraction above one, a malformed exit,
+  and a held nonmember that is not buyable.
+
+Source inspection of preparation and its hand-off: it reads the context's
+class and its `.pulse_lookup` reference, the public fields `universe` and
+`equity`, and, in the resolver, `buyable`, `member`, `position`,
+`holding_value`, `close` and the private quantity digits, all lazy context
+reads of decision-axis vectors already used by the bare verbs. A history
+matrix is read through its `ledgr_history` attribute, dimensions and
+dimnames only; its values are neither scanned, copied nor fetched again.
+Book work is `match()` and vector arithmetic over the IDs and the decision
+axis. There is no hash, no snapshot or store access, no new environment or
+other identity witness (the existing per-pulse lookup is referenced), no
+sizing call, no target and no note. A strategy that does not call it runs
+exactly the code it ran before; the fold and the context builders are
+untouched.
+
+On the candidate: test-strategy-outputs.R 379 expectations, 0 failed, with
+debug on; with debug off it and the export-shape, documentation-discovery
+and event-staging files 620 expectations, 0 failed; advisory lint 0.

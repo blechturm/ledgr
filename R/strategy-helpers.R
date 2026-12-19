@@ -401,6 +401,180 @@ ledgr_target_adjust <- function(ctx,
   )
 }
 
+#' Quote a selective adjustment before choosing its weights
+#'
+#' `ledgr_adjust_basis()` prepares one [ledgr_target_adjust()] call whose
+#' weights depend on its own sizing budget or on the current weights of the
+#' names it resizes, such as a turnover-aware estimator or a rotation that
+#' caps an entrant in currency. It resolves, once, which positions are
+#' resized, which are explicitly exited and which keep their exact
+#' quantities, reserves the kept exposure and returns the budget and the
+#' current weights against it. Choose the weights in ordinary R and pass the
+#' basis to `ledgr_target_adjust(ctx, weights = , basis = )`, which sizes
+#' against exactly this resolution. Strategies that need neither reading use
+#' the target verbs directly; the basis is optional.
+#'
+#' The budget is `invest_fraction` times the chosen base: equity for
+#' `"total_equity"`, or equity less the absolute marked exposure of every
+#' other held position that is not explicitly exited for
+#' `"remaining_equity"`, never below zero. Kept positions include held
+#' instruments a history read excluded, held nonmembers and kept shorts;
+#' explicit exits reserve nothing. `current_weights` are the resized
+#' instruments' marked position values divided by the budget, in the order
+#' of `instruments`; an unheld instrument reads 0. They are not normalized
+#' and include no cash entry. With a zero budget `current_weights` is `NULL`,
+#' and consuming the basis with any positive weight refuses.
+#'
+#' A basis belongs to the pulse context it was prepared from: a later pulse,
+#' or a second inspection context at the same time, refuses it. Its readable
+#' elements are observations; changing them changes nothing that is sized.
+#' It is not a plan to store, serialize or send to a worker. The budget is
+#' not cash and not exit proceeds; risk and execution may still refuse
+#' trades.
+#'
+#' Error classes:
+#' - `ledgr_invalid_strategy_helper` for a context that is not a prepared
+#'   ledgr pulse context, an empty or malformed instrument set, an
+#'   instrument that is not buyable, a short-held instrument, or an invalid
+#'   `capital_base` or `invest_fraction`.
+#' - `ledgr_invalid_strategy_type` for an instrument outside the decision
+#'   axis or a malformed `exit`.
+#' - `ledgr_invalid_history_result` for `instruments` that are neither
+#'   instrument IDs nor an intact [ledgr_history_matrix()].
+#' - `ledgr_invalid_strategy_result` for an instrument both resized and
+#'   exited.
+#' - `ledgr_target_sizing_unavailable` for a held resized or kept position
+#'   without a permissible valuation mark.
+#'
+#' @param ctx A ledgr pulse context (a running strategy's context, or one
+#'   from [ledgr_pulse_snapshot()]).
+#' @param instruments The instruments to resize: a character vector of
+#'   unique decision-axis IDs, or an intact [ledgr_history_matrix()], whose
+#'   included instruments are used without reading its values.
+#' @param capital_base The sizing base, `"total_equity"` or
+#'   `"remaining_equity"`; required.
+#' @param invest_fraction Fraction of the base to invest.
+#' @param exit Optional logical mask over the decision axis of positions to
+#'   close; an instrument cannot be both resized and exited.
+#' @return A `ledgr_adjust_basis` object with elements `instruments`,
+#'   `capital_base`, `invest_fraction`, `budget` and `current_weights`.
+#' @seealso [ledgr_target_adjust()]
+#' @examples
+#' \dontrun{
+#' strategy <- function(ctx, params) {
+#'   resize <- c("BBB", "CCC", "DDD")
+#'   b <- ledgr_adjust_basis(ctx, resize, capital_base = "remaining_equity",
+#'                           invest_fraction = 0.9, exit = ctx$universe == "EEE")
+#'   if (b$budget == 0) return(ctx$hold())
+#'   w <- ledgr_weight_equal(resize)
+#'   entrant <- !ctx$held[resize]
+#'   w[entrant] <- pmin(w[entrant], params$entrant_cap / b$budget)
+#'   ledgr_target_adjust(ctx, weights = w, basis = b)
+#' }
+#' }
+#' @section Articles:
+#' Strategy helper pipelines:
+#' `vignette("strategy-authoring-tools", package = "ledgr")`
+#' `system.file("doc", "strategy-authoring-tools.html", package = "ledgr")`
+#' @export
+ledgr_adjust_basis <- function(ctx, instruments, capital_base, invest_fraction = 1, exit = NULL) {
+  lookup <- if (inherits(ctx, "ledgr_pulse_context")) unclass(ctx)[[".pulse_lookup"]] else NULL
+  if (!is.environment(lookup)) {
+    rlang::abort(
+      "`ctx` must be a native prepared ledgr_pulse_context with a pulse lookup environment.",
+      class = "ledgr_invalid_strategy_helper"
+    )
+  }
+  universe <- ledgr_validate_strategy_helper_ctx(ctx, "ledgr_adjust_basis")
+  equity <- ledgr_strategy_helper_context_equity(ctx)
+  if (missing(capital_base) || is.null(capital_base) || !is.character(capital_base) ||
+      length(capital_base) != 1L || is.na(capital_base) ||
+      !capital_base %in% c("total_equity", "remaining_equity")) {
+    rlang::abort(
+      "`capital_base` must be \"total_equity\" or \"remaining_equity\" for ledgr_adjust_basis().",
+      class = c("ledgr_invalid_strategy_helper", "ledgr_invalid_args")
+    )
+  }
+  invest_fraction <- ledgr_strategy_helper_validate_invest_fraction(invest_fraction)
+  ids <- ledgr_adjust_basis_ids(instruments)
+  unknown <- ids[match(ids, universe, 0L) == 0L]
+  if (length(unknown) > 0L) {
+    rlang::abort(
+      sprintf("`instruments` names instruments outside the decision axis: %s.", paste(unknown, collapse = ", ")),
+      class = "ledgr_invalid_strategy_type"
+    )
+  }
+  # The shared resolution, with the resized IDs as the weighted IDs and no
+  # additions (Cut 45 decision (3)); no weight is invented and nothing sized.
+  res <- ledgr_target_resolve(ctx, "adjust", universe, equity, ids,
+    stats::setNames(numeric(), character()), exit = exit)
+  held <- unname(res$position[ids] != 0)
+  short <- ids[unname(res$position[ids] < 0)]
+  if (length(short) > 0L) {
+    rlang::abort(sprintf("Cannot resize short-held instruments: %s.", paste(short, collapse = ", ")),
+      class = "ledgr_invalid_strategy_helper")
+  }
+  value <- unname(res$holding_value[ids])
+  value[!held] <- 0
+  unmarked <- ids[held & !is.finite(value)]
+  if (length(unmarked) > 0L) {
+    ledgr_target_sizing_abort(
+      sprintf("Cannot quote held resize `%s` without a permissible valuation mark.", unmarked[[1L]]),
+      unmarked[[1L]]
+    )
+  }
+  base <- ledgr_target_base(res, capital_base)
+  budget <- invest_fraction * base
+  structure(
+    list(
+      instruments = ids,
+      capital_base = capital_base,
+      invest_fraction = invest_fraction,
+      budget = budget,
+      current_weights = if (budget > 0) stats::setNames(value / budget, ids) else NULL
+    ),
+    class = "ledgr_adjust_basis",
+    ledgr_adjust_resolution = list(lookup = lookup, res = res, ids = ids, base = base, budget = budget,
+      capital_base = capital_base, invest_fraction = invest_fraction)
+  )
+}
+
+# The instruments of a basis: unique character IDs, or the included
+# instruments of an intact native history matrix (its metadata only).
+ledgr_adjust_basis_ids <- function(instruments) {
+  malformed <- function() {
+    rlang::abort("`instruments` must contain at least one unique, non-missing, nonempty instrument ID.",
+      class = "ledgr_invalid_strategy_helper")
+  }
+  if (is.character(instruments) && is.null(dim(instruments))) {
+    ids <- unname(as.character(instruments))
+  } else if (inherits(instruments, "ledgr_history_matrix")) {
+    ids <- as.character(ledgr_history_require_consistent(instruments)$meta$instrument_ids)
+  } else {
+    rlang::abort("`instruments` must be character instrument IDs or an intact ledgr_history_matrix.",
+      class = c("ledgr_invalid_history_result", "ledgr_invalid_args"))
+  }
+  if (length(ids) == 0L || anyNA(ids) || any(!nzchar(ids)) || anyDuplicated(ids)) malformed()
+  ids
+}
+
+#' @export
+print.ledgr_adjust_basis <- function(x, ...) {
+  y <- unclass(x)
+  cat("<ledgr_adjust_basis>\n")
+  cat("Capital base:    ", y$capital_base, "\n", sep = "")
+  cat("Invest fraction: ", format(y$invest_fraction), "\n", sep = "")
+  cat("Budget:          ", format(y$budget), "\n", sep = "")
+  cat("Instruments:     ", paste(y$instruments, collapse = ", "), "\n", sep = "")
+  if (is.null(y$current_weights)) {
+    cat("Current weights: NULL (zero budget)\n")
+  } else {
+    cat("Current weights:\n")
+    print(y$current_weights)
+  }
+  invisible(x)
+}
+
 ledgr_target_size <- function(ctx,
                               verb,
                               weights = NULL,

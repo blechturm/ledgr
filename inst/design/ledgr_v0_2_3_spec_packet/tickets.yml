@@ -19773,7 +19773,7 @@ tickets:
   - id: "LDG-3356"
     title: "Quote a selective adjustment with ledgr_adjust_basis()"
     workstream: 75
-    status: "open"
+    status: "complete"
     priority: "P1"
     effort: "M"
     dependencies: ["LDG-3355"]
@@ -19823,6 +19823,24 @@ tickets:
         callback path adds no context preparation, materialization or
         diagnostic work. Keep behavioral tests within tests/README.md; no
         source-inspecting test or general observer.
+    evidence:
+      - >-
+        Complete (dev/bench/v0_2_3_cut45_sizing_basis/README.md, LDG-3356).
+        ledgr_adjust_basis() exported with a print method, help page and
+        pkgdown entry; it calls ledgr_target_resolve() with the resize IDs
+        and no additions and keeps the resolution and the context's lookup
+        reference privately. Four test blocks in test-strategy-outputs.R
+        on basis_book() (helper-data.R) and hand arithmetic: the quote (7,020,
+        6,120, 9,000; 72,000 and 67,500 from native history matrices, CORE
+        and the excluded DROP kept; current weights by ID and order, unheld
+        0); budget 0 with NULL weights on a zero fraction and a zero
+        remaining base; a permitted stale mark with no sizing close; notes
+        unchanged by preparation; a labelled boundary fixture for the kept
+        short (880), the selected short and both unmarked refusals; each
+        preparation refusal with class and exact message. Source inspection
+        recorded. Topic file 379 expectations, 0 failed, debug on; with the
+        export, documentation and event-staging files 620, 0 failed, debug
+        off; lint 0.
   - id: "LDG-3357"
     title: "Size against a basis in ledgr_target_adjust(basis = )"
     workstream: 75
