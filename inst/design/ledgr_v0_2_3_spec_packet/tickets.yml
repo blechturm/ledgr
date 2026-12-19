@@ -9020,8 +9020,47 @@ cuts:
   - id: 45
     name: "Optional sizing basis for selective adjustment (macro WS10, U2)"
     cut: "2026-12-19"
-    status: "accepted"
+    status: "closed"
     revision: "3, applying cut_review_45.md F1 to F5 and cut_review_45_round2.md R1 to R3 as written (2026-12-19). Accepted 2026-12-19."
+    closeout: >-
+      The maintainer accepted the close of Cut 45 on 2026-12-19 ("yes"),
+      answering "Do you accept the contract bullet and workstream 75, and
+      close Cut 45?". No push. Keep LDG-3354 to LDG-3358.
+      ledgr_adjust_basis(ctx, instruments, capital_base, invest_fraction =
+      1, exit = NULL) quotes one selective adjustment through the resolver
+      both target verbs share: resized, exited and kept positions, the kept
+      exposure reserved once, the budget and the resized names' current
+      weights. ledgr_target_adjust(basis = ) sizes against exactly that
+      resolution once, through the shared sizer; it refuses with
+      ledgr_invalid_adjust_basis a non-basis, a basis from another pulse
+      context, a different weight set, a competing argument and a positive
+      weight on a zero budget. The bare verbs are unchanged (the bare-verb
+      grid identical to 8f6b2a4e on 75 cases; the suite unchanged). No
+      stored format, identity rule, schema or fingerprint changed. Evidence:
+      the RFC probes rerun on the base reproduce every synthesis figure;
+      hand-arithmetic witnesses on the synthesis's rotation, core and
+      excluded-DROP books on both bases, a kept held nonmember, a stale mark
+      without a sizing close, a labelled boundary fixture for shorts and
+      unmarked holdings, every refusal with class and message, scheduled
+      runs, sweeps and promotion equal to direct strategies (including
+      execution_bar_missing and insufficient_cash), a basis from an earlier
+      live pulse refused. Teaching: three patterns in
+      strategy-authoring-tools and a turnover-aware variant in
+      minimum-variance, executed. Timing under cut45-sizing-basis-1,
+      reported and not gated: ratios 0.991 and 0.998 on the bare-verb cells.
+      Final tree: whole suite 8,701 expectations, 0 failed, debug on and
+      off; debug comparison identical; lint 0; package build and check
+      Status OK (on 475c376e, same product). Reviews: the cut review took two
+      rounds (CHANGES_REQUIRED, PASS_AFTER_PATCHES) and the close review two
+      (CHANGES_REQUIRED for missing witnesses, added on the maintainer's
+      "yes"; PASS). Four independent verdicts over five completed tickets
+      (0.800, measured, not gated); no dropped tickets. Contract text
+      accepted as installed: the optional-basis bullet in
+      contract-availability-targets. Maintainer decisions: write the cut and
+      review it until green; the cut's acceptance; adding the missing
+      witnesses after round 1; the timing window after the review; the
+      close. The affordability decision and LDG-3339 remain the
+      maintainer's. No push authorized.
     accepted: >-
       2026-12-19 by the maintainer. Asked "Do you accept Cut 45 as drafted
       at commit 8d95b2f1, so that I start on ticket LDG-3354?", he answered
@@ -10189,7 +10228,11 @@ workstreams:
   - id: 75
     name: "The optional sizing basis on the shared adjust resolver (macro WS10, U2, D1 to D3)"
     cut: 45
-    status: "open"
+    status: "complete"
+    accepted: >-
+      2026-12-19: the maintainer accepted the close review after round 2
+      (PASS), the installed contract bullet and the close of Cut 45
+      ("yes"). No push.
     close_review: >-
       Round 1 (2026-12-19), Codex in a clean context on fe6ef5dd against
       8f6b2a4e, brief drafted by Claude (ws75_close_review.md):

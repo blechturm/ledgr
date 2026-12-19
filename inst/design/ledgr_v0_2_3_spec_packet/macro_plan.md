@@ -739,8 +739,8 @@ flat. The private crypto replay completes, the private Sharadar count
 found no stored price changed, and the final timing window passed every
 whole-unit cell.
 
-**Cut 45 (accepted 2026-12-19, close pending)** is the sizing-basis cut;
-`tickets.yml` sequences it. `ledgr_adjust_basis()` quotes one selective
+**Cut 45 (accepted and closed 2026-12-19)** is the sizing-basis cut;
+`tickets.yml` records it. `ledgr_adjust_basis()` quotes one selective
 adjustment's budget and current weights from the resolver both target
 verbs share, and `ledgr_target_adjust(basis = )` sizes against exactly
 that quote; the bare verbs are unchanged and the basis is optional. The
