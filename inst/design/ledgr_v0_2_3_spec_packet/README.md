@@ -20,7 +20,9 @@ a DuckDB 2.0.1 storage fault out of newly written stores, ordered before
 Cut 41's timing) closed on 2026-12-12. Cut 43 (macro WS17: a run's stored
 diagnostic trace as events, pulse headers and position anchors in place of
 hold rows; diagnostic codec rule 2 and store schema 129, older stores
-refuse) passed its gates and closed on 2026-12-17. The
+refuse) passed its gates and closed on 2026-12-17. Cut 44 (macro WS10:
+exact prices, per-instrument quantity steps and a whole close that leaves
+the lot book flat) closed on 2026-12-19. The
 [macro plan](macro_plan.md#ws14-performance-convergence-checkpoint)
 holds the remaining release choices.
 Authority: routing only. The roadmap owns scope, the macro plan owns uncut

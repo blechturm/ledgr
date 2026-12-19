@@ -732,11 +732,13 @@ each cut re-reads its cited seams on the current tree. No affordability RFC
 has been started; whether it is written for v0.2.3 or leaves the release
 is the maintainer's open decision.
 
-**Cut 44 (accepted 2026-12-18, open)** is the precision cut; `tickets.yml`
-sequences it. Exact prices and quantity steps are implemented and their
-contract text is installed; the private replay, the paired timing record
-and workstream 74's close review remain before it closes. The sizing-basis
-cut and the affordability decision are not part of it.
+**Cut 44 (accepted 2026-12-18, closed 2026-12-19)** is the precision cut;
+`tickets.yml` records it. Prices are stored exactly, an instrument may
+declare a quantity step, and a whole close leaves the lot book exactly
+flat. The private crypto replay completes, the private Sharadar count
+found no stored price changed, and the final timing window passed every
+whole-unit cell. Next in this order is the sizing-basis cut, not yet
+written; the affordability decision is still the maintainer's.
 
 The three RFCs run now in parallel with two local interfaces: precision feeds
 step-based scaling; fill policy feeds execution-sensitive construction. U2 is

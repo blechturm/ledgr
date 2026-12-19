@@ -8508,8 +8508,65 @@ cuts:
   - id: 44
     name: "Exact prices and per-instrument quantity steps (macro WS10, precision)"
     cut: "2026-12-18"
-    status: "open"
-    revision: "3, applying cut_review_44.md F1 to F9 and cut_review_44_round2.md R1 and R2 (2026-12-18). Not accepted."
+    status: "closed"
+    revision: "3, applying cut_review_44.md F1 to F9 and cut_review_44_round2.md R1 and R2 (2026-12-18). Accepted 2026-12-18."
+    closeout: >-
+      The maintainer accepted the close of Cut 44 on 2026-12-19 ("yes"),
+      answering "Do you accept the contract text, workstream 74 and the
+      close of Cut 44?". No push. Keep LDG-3345 to LDG-3353. Exact prices:
+      open, high, low, close and fill prices are stored as given, with no
+      rounding at import or at the fill, under identity rule 7. Quantity
+      steps: an experiment may declare a step per instrument, down to
+      1e-7; whole units stay the default and add no identity field; a step
+      outside the range refuses with ledgr_quantity_step_out_of_range; the
+      fractional add_value cap is the represented one; raw targets execute
+      as given. The quantity-step rule version joins the store fingerprint;
+      store schema 129 and saved-sweep schema 7 are unchanged. Lot
+      accounting (LDG-3353, added at the maintainer's "fix it" after the
+      private replay stopped on lot dust): a row that consumes lots and
+      keeps live lots takes its position from their sum; a whole close
+      takes every lot and leaves exactly zero; every other close keeps its
+      exact remainder and the one-epsilon dust snap. Evidence: the
+      same-snapshot whole-unit control is byte-equal to workstream 73's
+      record; the private Sharadar count of decision (16) found 0 of
+      22,011,340 prices changed and the same sealed root, so the lake's
+      rebuild after the freeze is not caused by this cut; the private
+      crypto replay of LDG-3351 completes and rereads equal on the final
+      kernel (2,192 pulses, 12,618 fills, 10,827 of them fractional; its
+      1,865 cash rejections come from the strategy's additions on a small
+      account, and affordability stays with its own decision). Timing under
+      protocol cut44-precision-1 with bounds frozen at 1.03 from the A/A
+      record: the last window (gate-final, base 717a258e against the kernel
+      of 8af4c52c) passes every whole-unit cell (1.004, 1.007, 1.019,
+      0.994); the fractional cell, 1.050, is reported apart and is no
+      claim. Final build: the whole suite 8,503 expectations, 0 failed,
+      with debug on and off; the debug comparison identical; lint 0;
+      package build and check Status OK. Reviews: the cut review took two
+      rounds, workstream 73's close review three (PASS_AFTER_PATCHES) and
+      workstream 74's six. In workstream 74, round 1 found two product
+      defects in the step readers and reasons; round 3 refused LDG-3353's
+      step-scaled dust snap, and the third-round correction, the
+      whole-close rule, was the maintainer's choice; round 4 found that an
+      overflow of surviving lots was decided too early, and round 5 a
+      defect that round 4's correction introduced; round 6 PASS. Eleven
+      independent verdicts over nine completed tickets (1.222, measured,
+      not gated); no dropped tickets. Contract text accepted as installed:
+      exact prices in the bar-validation, execution-cost and identity
+      passages; the quantity-step bullets in contract-execution-identity
+      and contract-availability-targets; the whole-close bullet in
+      contract-execution-fills-and-lots. Stated limits: a whole-unit result
+      is unchanged only where the old arithmetic was exact (positions near
+      2^53 units can differ, as corrections; R4-2); positions and lots stay
+      doubles (fixed-point quantities are parked in horizon.md,
+      2026-12-19); the replay shows no survivorship-bias-free coverage and
+      no capacity result. No speed or crypto claim is published from these
+      records. Maintainer decisions: the cut's acceptance; workstream 73's
+      review and its two patches; the machine for the private runs and the
+      timing windows; LDG-3353; the whole-close rule; the corrections of
+      rounds 4 and 5 and the reviews that followed; the final timing window;
+      the narrowed whole-unit claim; the close. Next in the macro plan's
+      order is the sizing-basis cut, not yet written; the affordability
+      decision and LDG-3339 remain the maintainer's. No push authorized.
     accepted: >-
       2026-12-18 by the maintainer. Asked "Do you accept Cut 44 as drafted
       at commit 717a258e, so that I start with ticket LDG-3345?", he first
@@ -9721,7 +9778,11 @@ workstreams:
   - id: 74
     name: "Per-instrument quantity steps in the shared sizing (macro WS10, D3, D4)"
     cut: 44
-    status: "open"
+    status: "complete"
+    accepted: >-
+      2026-12-19: the maintainer accepted the close review after round 6
+      (PASS), the installed contract text and the close of Cut 44
+      ("yes"). No push.
     close_review: >-
       Round 1 (2026-12-18), Codex in a clean context on 93faefae against
       1c1ff49c, brief drafted by Claude: CHANGES_REQUIRED

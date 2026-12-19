@@ -16,11 +16,11 @@ trace that round 1's correction added. Round 3 returned PASS_AFTER_PATCHES
 with two low wording findings; the maintainer accepted the review on
 2026-12-18 and had them applied, and workstream 73 is complete. The three
 rounds are the three sections before workstream 74's. Workstream 74
-(quantity steps): LDG-3348, LDG-3349 and LDG-3350 are recorded below. Owed before the
-format and data freeze,
-not run here: the private count of prices the import round changes on the
-full production Sharadar projection (decision (16)); it waits for the
-maintainer's word.
+(quantity steps): LDG-3348 to LDG-3353 are recorded below, with the
+private Sharadar count (decision (16)), the private crypto replay, the
+timing record and the six rounds of its close review (round 6 PASS). The
+maintainer accepted workstream 74, the installed contract text and the
+close of Cut 44 on 2026-12-19.
 
 ## Tools
 
