@@ -19028,7 +19028,7 @@ tickets:
   - id: "LDG-3352"
     title: "Install the sizing contract text, record timing and identity, and verify the final build"
     workstream: 74
-    status: "open"
+    status: "complete"
     priority: "P1"
     effort: "M"
     dependencies: ["LDG-3351"]
@@ -19098,6 +19098,17 @@ tickets:
         Documentation test files 560 expectations, 0 failed. Status stays
         open: the private replay (LDG-3351) and the subsequent final
         verification remain owed.
+      - >-
+        Complete. Final verification on the final candidate, whose R/ and src/
+        are those of 8af4c52c (later commits change records only): whole suite
+        8,503 expectations, 0 failed, debug on and off; tools/debug-comparison.R
+        identical (12 workloads, 57 outputs); advisory lint 0 findings; package
+        build and check on e5b6bc51 (R CMD check --no-manual
+        --no-build-vignettes): Status OK. The close review changed files under
+        R/ after the first gate window; on the maintainer's word the window ran
+        again on the final kernel (gate-final, LDG-3353): every whole-unit cell
+        passes its frozen bound. The installed contract text goes to the
+        maintainer with the cut's close (decision (17)).
   - id: "LDG-3353"
     title: "Keep the lot book's position equal to its live lots so a whole close leaves the instrument flat"
     workstream: 74
