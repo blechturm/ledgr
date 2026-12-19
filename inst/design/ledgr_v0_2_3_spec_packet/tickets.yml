@@ -19101,7 +19101,7 @@ tickets:
   - id: "LDG-3353"
     title: "Keep the lot book's position equal to its live lots so a whole close leaves the instrument flat"
     workstream: 74
-    status: "open"
+    status: "complete"
     priority: "P0"
     effort: "S"
     dependencies: ["LDG-3350"]
@@ -19236,3 +19236,11 @@ tickets:
         0 failed, debug on and off; debug comparison identical; lint 0;
         private replay PASS, counts unchanged. Open: the close review's
         round 6, and the maintainer's word on timing the final kernel.
+      - >-
+        Complete. The close review's round 6 (ws74_close_review_round6.md)
+        passed the R5-1 correction at 8af4c52c. Timing of the final kernel on
+        the maintainer's word of 2026-12-19: a new gate window (gate-final,
+        attempt 1; base 717a258e against 8af4c52c) under the frozen bounds, both
+        records valid; every whole-unit cell passes (1.004, 1.007, 1.019, 0.994
+        against 1.03); the fractional cell, apart, 1.050. Rows in
+        timing/record.csv; gate-final supersedes gate-lot.

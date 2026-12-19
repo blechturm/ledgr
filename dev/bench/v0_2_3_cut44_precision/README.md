@@ -1244,8 +1244,7 @@ Checks on the corrected build (`cand-lot-d`, this commit's `R/`):
   `tools/debug-comparison.R` identical (12 workloads, 57 outputs);
   advisory lint 0 findings.
 - Private replay: PASS, counts unchanged.
-- Timing: not rerun; the maintainer's word on a window for the final
-  kernel is open.
+- Timing: not rerun here; see round 5's correction below.
 
 ### Correction after the close review, round 5
 
@@ -1272,5 +1271,16 @@ Checks on the corrected build (`cand-lot-e`, this commit's `R/`):
   `tools/debug-comparison.R` identical (12 workloads, 57 outputs);
   advisory lint 0 findings.
 - Private replay: PASS, counts unchanged.
-- Timing: not rerun; the maintainer's word on a window for the final
-  kernel is open.
+
+Round 6 ([ws74_close_review_round6.md](../../../inst/design/ledgr_v0_2_3_spec_packet/ws74_close_review_round6.md))
+passed this correction.
+
+Timing of the final kernel: on the maintainer's word (2026-12-19) the gate
+window ran again under a new label (`gate-final`, attempt 1, 2026-12-19
+11:17 to 11:32 UTC; base `717a258e` against `8af4c52c`), pinned to the
+P-cores under High performance, judged by the bounds frozen before the
+first gate. Both records valid under the shared checker and the foreign-R
+rule; every whole-unit cell passes: 1.004, 1.007, 1.019 and 0.994 against
+1.03. The fractional cell, apart, 1.050 (the base sizes it in whole units,
+so it compares unlike work). Rows in [timing/record.csv](timing/record.csv);
+`gate-final` supersedes `gate-lot` for the final kernel.
