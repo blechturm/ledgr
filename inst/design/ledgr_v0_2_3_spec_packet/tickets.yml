@@ -9021,6 +9021,33 @@ cuts:
     name: "Optional sizing basis for selective adjustment (macro WS10, U2)"
     cut: "2026-12-19"
     status: "draft"
+    revision: "2, applying cut_review_45.md F1 to F5 as written (2026-12-19). Not accepted."
+    cut_review: >-
+      Round 1: CHANGES_REQUIRED at 5d506658 in [cut_review_45.md](cut_review_45.md)
+      (Codex (GPT-6), independent clean-context Type 1 session; brief drafted
+      by Claude, which the maintainer had not read). Five findings about the
+      cut text, no product defect and no Type 2 concern. F1 (high): the
+      split did not specify the hand-off of weight-dependent state (amount
+      validation, positive-weight masks, the default capital base and its
+      origin, liquidation masks, quantity-step digits); decision (3)
+      replaced with the report's text and an acceptance item added to
+      LDG-3355. F2 (medium): concrete messages were left to implementation;
+      decision (9)'s new-class part replaced with the report's messages, and
+      LDG-3356 and LDG-3357 check class and message. F3 (medium): soft
+      witnesses for the no-sizing-close guard, silence on every refusal,
+      readable elements as observations and Section 3's resource limits;
+      items added to LDG-3356 and LDG-3357, decision (10)'s oracle made
+      independent of the shared resolver, and decision (14) extended. F4
+      (medium): the timing record was called ungated but returned on Cut
+      44's 1.03 bound, and the basis cell had no base program; decision (12)
+      and LDG-3358's timing item replaced. F5 (low): the contract bullet
+      moves to LDG-3357, which makes it true; LDG-3358 verifies it. Found
+      clean: the cited source ranges, decision (5)'s quote against the bare
+      adjust base, a fresh lookup environment per pulse context in the fold,
+      inspection, sweep workers and walk-forward, history consistency
+      without a value scan, the preflight, the measured inputs, the test
+      locations, the serial order and the governance. It ran no R process
+      and opened no private data.
     opening: >-
       Drafted by Claude on 2026-12-19 at 8f6b2a4e (branch
       claude/cut45-sizing-basis; release/v0.2.3 on origin is the same
@@ -9104,20 +9131,29 @@ cuts:
       ledgr_adjust_basis(ctx, instruments, capital_base, invest_fraction =
       1, exit = NULL), exported, with capital_base required; and basis =
       NULL appended after the existing arguments of ledgr_target_adjust().
-      ledgr_target_rebalance() is not changed. (3) Resolver placement.
-      ledgr_target_size() is split, in R/strategy-helpers.R, into a
-      private resolver (context fields, amounts, the verb's
-      classification, preserved IDs, reservation and capital base, as
-      lines :413-638 do today) and a private sizer (weighted sizing,
-      additions, the skip note and the sizing evidence, as :640-804). Both
-      bare verbs call the resolver and then the sizer, with their
-      arguments, refusal order, classes, messages, targets and evidence
-      unchanged. ledgr_adjust_basis() calls the same resolver for the
-      adjust classification, with the resize IDs as the weighted IDs, no
-      additions and the given exit mask; consumption hands that
-      resolution to the same sizer. There is no second copy of the
-      classification, reservation or base arithmetic, and preparation
-      calls no sizer. (4) Payload. A basis is a classed list
+      ledgr_target_rebalance() is not changed. (3) Resolver placement and
+      hand-off. Keep one private classification, reservation and base
+      resolver in R/strategy-helpers.R, shared by both bare verbs and
+      ledgr_adjust_basis(). Preserve the bare entry's existing validation
+      and refusal order, including amount validation, the
+      positive-weight-dependent default/required capital-base decision and
+      its origin metadata. Preparation supplies validated resize IDs and
+      its required explicit capital base; it does not invent desired
+      weights. The private resolution carries the decision axis,
+      matching/index state, positions, holding values, closes, aligned
+      quantity-step digits, weighted/addition IDs, keep/leaver/exit
+      classification, reservation, additions and resolved base. Carry
+      classification's liquidation masks or equivalent primitive state to
+      the sizer. Consumption validates and aligns the actual weights,
+      derives their zero/positive masks and the corresponding origin
+      metadata, then sizes once from the stored resolution. Do not retain
+      masks or metadata derived from placeholder weights, and do not
+      resolve classification, reservation or base again. Preserve the
+      existing plain-operand matching gates and fallback on the bare
+      paths. Final sizing preserves operation order, including weights *
+      invest_fraction * base, the unavailable-price guard against base,
+      quantity steps, targets, notes and evidence. Preparation calls no
+      sizer and constructs no trial target. (4) Payload. A basis is a classed list
       (class ledgr_adjust_basis) with five readable elements: instruments
       (the resize IDs in their given or admitted order), capital_base,
       invest_fraction, budget and current_weights. The resolution and a
@@ -9171,11 +9207,28 @@ cuts:
       the axis, malformed weights or exit), ledgr_invalid_history_result
       (a plain, framed or inconsistent history input),
       ledgr_invalid_strategy_result (an ID both resized and exited),
-      ledgr_target_sizing_unavailable (a required mark). New: one class,
-      ledgr_invalid_adjust_basis (also ledgr_invalid_strategy_helper), for
-      every consumption refusal (not a basis, a basis from another
-      context, a weight set that differs, a competing argument, a positive
-      weight on a zero budget), each with its own message. (10) Evidence
+      ledgr_target_sizing_unavailable (a required mark). New:
+      ledgr_invalid_adjust_basis (also ledgr_invalid_strategy_helper) for
+      basis admission refusals, with these messages: non-basis,
+      "`basis` must be a ledgr_adjust_basis object."; other context,
+      "`basis` was prepared from a different pulse context."; differing
+      weight set, "`weights` must name exactly the basis instruments.";
+      competing arguments, "With `basis`, do not supply %s." where %s
+      lists the supplied competing argument names in signature order;
+      positive weight on zero budget, "Positive `weights` cannot consume a
+      zero-budget basis." Existing malformed-weight and final sizing
+      refusals keep their existing classes and messages. New preparation
+      messages are: invalid native context, "`ctx` must be a native
+      prepared ledgr_pulse_context with a pulse lookup environment.";
+      malformed character selection, "`instruments` must contain at least
+      one unique, non-missing, nonempty instrument ID."; selected short,
+      "Cannot resize short-held instruments: %s." with IDs in selection
+      order. The existing history consistency, axis, eligibility, exit,
+      fraction, overlap and required-mark messages are reused at their
+      owning checks. A missing or NULL capital_base refuses with
+      ledgr_invalid_strategy_helper and "`capital_base` must be
+      "total_equity" or "remaining_equity" for ledgr_adjust_basis()."
+      (10) Evidence
       and fixtures. The evidence folder is
       dev/bench/v0_2_3_cut45_sizing_basis/. Before any product edit the
       RFC probes run again on the base build and their numbers are
@@ -9184,10 +9237,15 @@ cuts:
       test-execution-and-target-semantics.R for runs, sweeps and
       promotion) and build their sealed synthetic books through one
       function added to an existing test helper file; no new test or
-      helper file. The oracle for basis results is the bare verb on the
-      same context with the same resolved inputs, computed in the test,
-      and the hand-checkable figures of synthesis Section 1 as re-run on
-      the base; no expectation is recorded from the candidate. No existing
+      helper file. Independently computed arithmetic beside the test and
+      unchanged frozen base records establish expected budgets, current
+      weights, named quantities and diagnostic meanings. The bare call on
+      the same public context, explicit resize weights, capital base,
+      fraction and exit mask is an additional differential witness of
+      binding and parity; it is not the sole oracle for the shared
+      resolver or sizer. Tests do not obtain expected resolved inputs by
+      calling the candidate resolver. No expectation is recorded from the
+      candidate. No existing
       frozen fixture value changes: a changed value is a defect and stops
       the ticket. Estimator weights in tests are deterministic functions
       without a solver; the taught minimum-variance example uses quadprog
@@ -9199,22 +9257,34 @@ cuts:
       maintainer. Case 1 runs with NMOF where installed; otherwise the
       record says so and runs the same control with a quadprog
       minimum-variance solution, as a stated substitution. (12) Timing.
-      The synthesis sets no timing gate (Section 4.4). Because the split
-      touches the bare verbs, which run inside the fold's strategy call,
-      one paired record is taken under a protocol folder of the shared
-      harness, base against final candidate: two whole-unit run cells
-      using the bare rebalance and adjust verbs and one basis cell, at
-      least eight alternating fresh-process pairs each, reported and not
-      gated. A bare-verb cell whose ratio exceeds Cut 44's frozen bound of
-      1.03 returns to the maintainer. The window waits for the
-      maintainer's word that the machine is free. (13) Contract text is
+      Record end-to-end timing for the changed bare-verb strategy path
+      under the file-level review_obligations, using one Cut 45 protocol
+      folder in the shared harness. Register the two bare-verb run cells,
+      clock endpoints, input/work identity, repeats and host conditions
+      before the first slot; retain at least eight alternating
+      fresh-process pairs per cell and every attempt. Section 4.4 adds no
+      separate sizing-basis timing gate. Do not import Cut 44's
+      cell-specific 1.03 bound. If a basis cost observation is retained,
+      report it separately with its actual comparator and work difference
+      stated: the base build has no production basis. No speed claim. The
+      window waits for the maintainer's word that the machine is free.
+      Missing or invalid timing evidence returns to the maintainer; no
+      selected subset or silent waiver closes the obligation. Any proposed
+      numerical performance gate beyond existing obligations needs an
+      explicit maintainer disposition and a registered applicable protocol
+      before measurement. (13) Contract text is
       written in the ticket that makes it true, as one bullet in
       contract-availability-targets, and is put to the maintainer at the
       close. (14) Stopping. The cut returns to the maintainer when a bare
       verb's target, evidence, refusal or message changes, when a basis
       result differs from the bare verb on the same resolved inputs, when
       an RFC figure cannot be attributed, or when a review asks for a
-      design change (NEEDS_TYPE_2).
+      design change (NEEDS_TYPE_2). A failed or missing required
+      acceptance witness, a forbidden preparation side effect, or a
+      quote/consumption result that disagrees with its independent
+      arithmetic also stops the cut for maintainer disposition. A distinct
+      bare-verb defect keeps its reproducer and contracted expectation and
+      receives a separate owner under M1.
     identity_and_release_impact: >-
       No stored format, identity rule, schema or fingerprint changes. A
       strategy that calls the basis has its own source identity as any
@@ -9229,9 +9299,10 @@ cuts:
       workstream, serial: LDG-3354 (the probes rerun on the base and the
       inventory, before any product edit), LDG-3355 (the resolver and
       sizer split, no behavior change), LDG-3356 (ledgr_adjust_basis()),
-      LDG-3357 (basis consumption and the run, sweep and promotion
-      witnesses), LDG-3358 (contract text, help, teaching, records,
-      timing and final verification), then the Type 1 close review.
+      LDG-3357 (basis consumption, its contract bullet and argument help,
+      and the run, sweep and promotion witnesses), LDG-3358 (help,
+      teaching, records, timing and final verification), then the Type 1
+      close review.
       Ticket dependencies bind. The timing window waits for the
       maintainer's word that the machine is free.
     out_of_scope: >-
@@ -19612,6 +19683,18 @@ tickets:
       - >-
         The seven shapes are walked on the split code and the record names
         any loop over instruments; there is none over pulses or bars.
+      - >-
+        Record the resolver/sizer fields and their axes. Demonstrate the
+        bare paths against the base build for positive, mixed and all-zero
+        weights, omitted and supplied capital bases, keep/leaver and exit
+        liquidations, the plain and fallback ID-matching cases (including
+        the 32-ID boundary), and whole-unit and fractional sizing. Compare
+        origin and sizing attributes as well as named quantities, notes and
+        refusal order. At basis consumption the actual weights determine
+        zero/positive masks and origin metadata; all-zero consumption with
+        bound exits matches the explicit bare counterpart. Reuse existing
+        witnesses where they detect these properties; do not create
+        per-ticket tests.
   - id: "LDG-3356"
     title: "Quote a selective adjustment with ledgr_adjust_basis()"
     workstream: 75
@@ -19648,9 +19731,23 @@ tickets:
         short-held ID, resize and exit overlap, bad capital_base,
         invest_fraction and exit.
       - >-
+        Check the decision (9) class and message detail for each refusal;
+        distinguish basis admission from ordinary malformed weights and
+        final sizing refusals. The bare path retains its existing
+        messages.
+      - >-
         Preparation writes no sizing note, creates no target and reads no
         history value cell; a context that never calls it prepares
         nothing new.
+      - >-
+        Record a source inspection of preparation and its hand-off: book
+        work is bounded by the current decision axis apart from existing
+        history identity metadata checks; no numeric history scan,
+        value-matrix copy, refetch, hash or snapshot/store access occurs,
+        and no new per-pulse identity witness is allocated. The unused
+        callback path adds no context preparation, materialization or
+        diagnostic work. Keep behavioral tests within tests/README.md; no
+        source-inspecting test or general observer.
   - id: "LDG-3357"
     title: "Size against a basis in ledgr_target_adjust(basis = )"
     workstream: 75
@@ -19663,8 +19760,10 @@ tickets:
       Section 4.2 to 4.4. Append basis = NULL to ledgr_target_adjust();
       with a basis, check identity, the exact weight set, the competing
       arguments and the zero budget, then call the LDG-3355 sizer on the
-      stored resolution. Witnesses for pulses, runs, sweeps and
-      promotion.
+      stored resolution through the hand-off of decision (3). Witnesses
+      for pulses, runs, sweeps and promotion. Install the optional-basis
+      bullet in contract-availability-targets and the consuming verb's
+      argument help with the passing implementation.
     acceptance:
       - >-
         Omitted and NULL basis leave every bare-verb result unchanged,
@@ -19688,6 +19787,23 @@ tickets:
         a bound exit refuses whole; an exact all-zero submission equals
         the bare verb's explicit zeros and exits.
       - >-
+        Check the decision (9) class and message detail for each refusal;
+        distinguish basis admission from ordinary malformed weights and
+        final sizing refusals. The bare path retains its existing
+        messages.
+      - >-
+        Exercise a production basis with a held resize ID valued by a
+        permissible stale mark but lacking a sizing close, alongside a
+        priced resize ID. Check the prepared denominator by hand, then the
+        native skipped-held-exposure scaling against the resolved base,
+        without a second reservation or weight redistribution. Check full
+        named quantities, sizing fields and reason codes independently as
+        well as against the bare call. Preparation and every admission
+        refusal leave sizing notes unchanged; successful consumption
+        produces the ordinary sizing evidence and skip disclosure once.
+        Mutating each readable basis element leaves consumption on the
+        original private resolution.
+      - >-
         A scheduled ledgr_run() on sealed synthetic inputs, and a matched
         ledgr_sweep() and ledgr_promote(), give the same named quantities,
         fills, financial outcomes and diagnostics as the bare-verb
@@ -19704,8 +19820,8 @@ tickets:
     dependencies: ["LDG-3357"]
     scope: >-
       Cut 45 decisions (12) and (13); synthesis Sections 3, 4.1 and 6. (a)
-      One bullet in contract-availability-targets for the optional basis.
-      (b) Help for ledgr_adjust_basis() and the basis argument, the
+      Verify the installed optional-basis contract bullet against the
+      final build and put it to the maintainer at close. (b) Help for ledgr_adjust_basis() and the basis argument, the
       condition reference, the pkgdown reference index. (c) NEWS entry,
       no speed claim. (d) Teaching, executed: strategy-authoring-tools.qmd
       gains a no-trade band, a partial move whose fraction is chosen from
@@ -19721,9 +19837,13 @@ tickets:
         examples execute in the rendered articles with no eval = FALSE and
         no mocked output.
       - >-
-        Timing: the cells and pair count are registered before the first
-        slot; every attempt is kept; a bare-verb ratio above 1.03 is
-        returned to the maintainer; no speed claim.
+        The decision (12) protocol and complete valid end-to-end record
+        exist, identify the actual programs and work compared, and keep
+        every attempt. Any optional basis observation is separate and
+        descriptive. No Cut 44 bound is applied to an unregistered
+        replacement cell, no separate sizing-basis timing gate is
+        introduced, and no speed claim is made. Missing or invalid evidence
+        returns to the maintainer.
       - >-
         On the final candidate: the whole suite with debug on and off,
         tools/debug-comparison.R, package build and check and the blocking
