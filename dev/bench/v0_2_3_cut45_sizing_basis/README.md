@@ -136,7 +136,7 @@ bases (including the rebalance refusal of an omitted base when bases
 differ), character and logical keeps, sold, kept and undecided leavers,
 exits, additions, the zero remaining base with an addition (M1), a zero
 fraction, unavailable prices for weights and additions with the skip note,
-missing marks for a skipped and a preserved holding, every bare refusal,
+missing marks for a skipped and a preserved holding, the listed eligibility, overlap, leaver-policy and capital-base refusals,
 and whole-unit and fractional sizing with the out-of-range refusal. Origin
 and sizing attributes, sizing evidence, notes and refusal class and
 message are compared with `identical()`.
