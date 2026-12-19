@@ -1,0 +1,3 @@
+label,cell,clock,pairs,median_base,median_candidate,ratio,note
+gate,run_rebalance_bars,run,8,2.578894,2.555622,0.990976,reported not gated
+gate,run_adjust_bars,run,8,2.683044,2.678845,0.998435,reported not gated

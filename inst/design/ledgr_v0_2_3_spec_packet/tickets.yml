@@ -19969,7 +19969,7 @@ tickets:
   - id: "LDG-3358"
     title: "Verify the contract bullet; install help, NEWS and teaching; record timing; verify the final build"
     workstream: 75
-    status: "open"
+    status: "complete"
     priority: "P1"
     effort: "M"
     dependencies: ["LDG-3357"]
@@ -20018,3 +20018,15 @@ tickets:
         debug comparison identical (12 workloads, 57 outputs); lint 0; package
         build and check Status OK. Open: the timing window (part (e)), on the
         maintainer's word that the machine is free.
+      - >-
+        Complete. Part (e), after the close review's round 2 on the
+        maintainer's word ("you're allowed to do the run after the review"):
+        protocol cut45-sizing-basis-1, base 8f6b2a4e against f6a174fd, one
+        window, eight alternating pairs per cell, 32 slots, attempt 1, all ok;
+        High performance and P-core affinity in every row, no foreign R
+        process, the shared checker accepts the record; Balanced restored.
+        Ratios of medians (candidate over base): run_rebalance_bars 0.991,
+        run_adjust_bars 0.998; reported, not gated, no speed claim (README,
+        timing/record.csv). On the final tree with the round 1 witnesses: whole
+        suite 8,701 expectations, 0 failed, debug on and off. The contract
+        bullet goes to the maintainer with the cut's close (decision (13)).

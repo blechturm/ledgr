@@ -8,9 +8,9 @@ a speed claim.
 
 ## State
 
-Cut 45 was accepted on 2026-12-19 at 8d95b2f1. LDG-3354 to LDG-3357 are
-complete and recorded below; LDG-3358's text, teaching and final
-verification are recorded, and its timing window is owed.
+Cut 45 was accepted on 2026-12-19 at 8d95b2f1. LDG-3354 to LDG-3358 are
+complete and recorded below. Workstream 75's close review passed in round
+2; the timing record was taken after it.
 
 ## Tools
 
@@ -330,4 +330,31 @@ F2: "every bare refusal" in the LDG-3355 record is replaced with the
 review's text. On the final product library: the two topic files 565
 expectations, 0 failed, with debug on and with debug off (40 more than at
 round 1); advisory lint 0. R/ is unchanged, so the final verification and
-the package check stand.
+the package check stand. The close review's round 2
+(ws75_close_review_round2.md) passed.
+
+## LDG-3358: the timing record (decision (12))
+
+Run after the close review on the maintainer's word (2026-12-19, "you're
+allowed to do the run after the review"), under the registered protocol
+`dev/bench/timing/protocols/cut45-sizing-basis-1`: base `8f6b2a4e` against
+candidate `f6a174fd` (product as at 475c376e), one window, eight
+alternating fresh-process pairs per cell, 32 slots, attempt 1, all `ok`.
+High performance plan and P-core affinity (65535) in every row; no R
+process outside the runner's chain in any `raw.csv` row or `host.csv`
+snapshot; the shared checker accepts the record. Balanced restored after.
+
+| Cell | Median base (s) | Median candidate (s) | Ratio |
+| --- | --- | --- | --- |
+| `run_rebalance_bars` | 2.578894 | 2.555622 | 0.991 |
+| `run_adjust_bars` | 2.683044 | 2.678845 | 0.998 |
+
+Reported, not gated: both ratios are within one percent of 1, so this
+record shows no slowdown of the bare verbs on these cells. No speed claim;
+no basis cell was timed. Rows in
+`timing/record.csv`; the raw record is outside the repository with the
+cut's other records.
+
+After the timing window, on the final tree (f6a174fd, the round 1 witnesses
+included) against the final product library: whole suite 8,701
+expectations, 0 failed, with debug on and with debug off.
