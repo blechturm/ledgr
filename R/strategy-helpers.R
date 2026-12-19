@@ -418,6 +418,47 @@ ledgr_target_size <- function(ctx,
   if (sum(weights) > 1 + sqrt(.Machine$double.eps)) {
     rlang::abort("`weights` must sum to at most one.", class = "ledgr_invalid_strategy_type")
   }
+  res <- ledgr_target_resolve(ctx, verb, universe, equity, names(weights), add_value,
+    keep = keep, index_leavers = index_leavers, exit = exit)
+  # The capital base: its default and requirement depend on the weights.
+  positive_weights <- weights > 0
+  needs_base <- any(positive_weights)
+  bases_differ <- res$reserved + res$additions > 0
+  base_origin <- "not_required"
+  if (needs_base) {
+    if (is.null(capital_base)) {
+      if (identical(verb, "rebalance") && bases_differ) {
+        rlang::abort(
+          "Choose `capital_base = \"total_equity\"` or `\"remaining_equity\"` because preserved or added exposure makes them differ.",
+          class = c("ledgr_invalid_strategy_helper", "ledgr_invalid_args")
+        )
+      }
+      capital_base <- "total_equity"
+      base_origin <- "default"
+    } else {
+      base_origin <- "supplied"
+    }
+  }
+  if (!is.null(capital_base) &&
+      (!is.character(capital_base) || length(capital_base) != 1L ||
+       is.na(capital_base) || !capital_base %in% c("total_equity", "remaining_equity"))) {
+    rlang::abort(
+      "`capital_base` must be NULL, \"total_equity\", or \"remaining_equity\".",
+      class = c("ledgr_invalid_strategy_helper", "ledgr_invalid_args")
+    )
+  }
+  ledgr_target_size_apply(res, unclass(ctx)[[".notes"]], verb, weights, invest_fraction,
+    capital_base, base_origin, ledgr_target_base(res, capital_base))
+}
+
+# The shared resolver (Cut 45 decision (3)): the context's book on the
+# decision axis, the verb's classification (keeps, leavers, exits) with
+# their liquidation evidence, the preserved IDs and their reservation, and
+# the additions. Weighted IDs enter as IDs only; nothing here reads a weight
+# value, sizes a target or writes a note. Both bare verbs and
+# ledgr_adjust_basis() use it; ledgr_target_size_apply() consumes it.
+ledgr_target_resolve <- function(ctx, verb, universe, equity, weighted_ids, add_value,
+                                 keep = NULL, index_leavers = NULL, exit = NULL) {
   buyable <- ledgr_strategy_eligible(ctx, universe)
   member <- as.logical(ctx$member)
   if (length(member) != length(universe) || anyNA(member)) {
@@ -469,7 +510,6 @@ ledgr_target_size <- function(ctx,
   # with identical results (results/collapse_semantics.csv). Otherwise every
   # site keeps the base operation and match(), which dispatches through
   # mtfrm() for classed objects.
-  weighted_ids <- names(weights)
   addition_ids <- names(add_value)
   fast <- is.character(universe) && is.null(attributes(universe)) && is.character(weighted_ids) &&
     is.null(attributes(weighted_ids)) && is.character(addition_ids) && is.null(attributes(addition_ids)) &&
@@ -605,37 +645,51 @@ ledgr_target_size <- function(ctx,
       class = "ledgr_invalid_strategy_type"
     )
   }
-  positive_weights <- weights > 0
-  needs_base <- any(positive_weights)
-  bases_differ <- reserved + additions > 0
-  base_origin <- "not_required"
-  if (needs_base) {
-    if (is.null(capital_base)) {
-      if (identical(verb, "rebalance") && bases_differ) {
-        rlang::abort(
-          "Choose `capital_base = \"total_equity\"` or `\"remaining_equity\"` because preserved or added exposure makes them differ.",
-          class = c("ledgr_invalid_strategy_helper", "ledgr_invalid_args")
-        )
-      }
-      capital_base <- "total_equity"
-      base_origin <- "default"
-    } else {
-      base_origin <- "supplied"
-    }
-  }
-  if (!is.null(capital_base) &&
-      (!is.character(capital_base) || length(capital_base) != 1L ||
-       is.na(capital_base) || !capital_base %in% c("total_equity", "remaining_equity"))) {
-    rlang::abort(
-      "`capital_base` must be NULL, \"total_equity\", or \"remaining_equity\".",
-      class = c("ledgr_invalid_strategy_helper", "ledgr_invalid_args")
-    )
-  }
-  base <- if (identical(capital_base, "remaining_equity")) {
-    max(0, equity - reserved - additions)
+  list(
+    universe = universe, equity = equity, position = position, holding_value = holding_value,
+    close = close, step_digits = step_digits, fast = fast, id_match = id_match,
+    weighted_ids = weighted_ids, addition_ids = addition_ids, add_value = add_value,
+    target = target, sizing_used = sizing_used, sizing_requested = sizing_requested,
+    sizing_pre_floor = sizing_pre_floor, sizing_price = sizing_price, sizing_reason = sizing_reason,
+    reserved = reserved, additions = additions
+  )
+}
+
+# The decision base of a resolution for a chosen capital base: equity, or
+# equity less the reserved and added exposure, never below zero.
+ledgr_target_base <- function(res, capital_base) {
+  if (identical(capital_base, "remaining_equity")) {
+    max(0, res$equity - res$reserved - res$additions)
   } else {
-    equity
+    res$equity
   }
+}
+
+# The shared sizer: weighted sizing with the unavailable-price guard and
+# quantity steps, additions, the skip note and the sizing evidence, once,
+# from a resolution and the actual weights. `weights` must name the
+# resolution's weighted IDs (in any order); `fast` and `id_match` are the
+# matching gate for those names.
+ledgr_target_size_apply <- function(res, notes, verb, weights, invest_fraction, capital_base,
+                                    base_origin, base, fast = res$fast, id_match = res$id_match) {
+  universe <- res$universe
+  equity <- res$equity
+  position <- res$position
+  holding_value <- res$holding_value
+  close <- res$close
+  step_digits <- res$step_digits
+  addition_ids <- res$addition_ids
+  add_value <- res$add_value
+  target <- res$target
+  sizing_used <- res$sizing_used
+  sizing_requested <- res$sizing_requested
+  sizing_pre_floor <- res$sizing_pre_floor
+  sizing_price <- res$sizing_price
+  sizing_reason <- res$sizing_reason
+  reserved <- res$reserved
+  additions <- res$additions
+  weighted_ids <- names(weights)
+  positive_weights <- weights > 0
 
   skipped <- character()
   if (length(weighted_ids) > 0L) {
@@ -771,7 +825,6 @@ ledgr_target_size <- function(ctx,
     }
   }
 
-  notes <- unclass(ctx)[[".notes"]]
   if (is.environment(notes) && length(skipped) > 0L) {
     notes$sizing_skipped <- union(notes$sizing_skipped %||% character(), skipped)
   }

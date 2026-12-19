@@ -19719,7 +19719,7 @@ tickets:
   - id: "LDG-3355"
     title: "Split the shared sizing into one resolver and one sizer without changing the bare verbs"
     workstream: 75
-    status: "open"
+    status: "complete"
     priority: "P1"
     effort: "M"
     dependencies: ["LDG-3354"]
@@ -19750,6 +19750,26 @@ tickets:
         origin and sizing attributes as well as named quantities, notes and
         refusal order. Reuse existing witnesses where they detect these
         properties; do not create per-ticket tests.
+    evidence:
+      - >-
+        Complete (dev/bench/v0_2_3_cut45_sizing_basis/README.md, LDG-3355).
+        ledgr_target_size() keeps the bare entry's validation and the
+        weight-dependent capital-base decision and calls
+        ledgr_target_resolve() (book fields, quantity-step digits, matching
+        gate, eligibility and overlap refusals, classification with its
+        liquidation evidence, preserved IDs and reservation; weighted IDs
+        only, no weight values), ledgr_target_base() and
+        ledgr_target_size_apply() (masks from the actual weights, sizing,
+        additions, skip note, attributes). The resolution's fields and axes
+        are recorded. bare_verbs.R on 75 cases over a 5-ID axis, a 40-ID
+        axis past the fmatch gate and a 5-ID axis taking the fallback
+        matching (39 targets, 36 refusals) is identical to 8f6b2a4e in
+        values, names, origin and sizing attributes, sizing evidence, notes
+        and refusal class and message. Whole suite 8,503 expectations, 0
+        failed, debug on and off, no test or fixture changed; debug
+        comparison identical (12 workloads, 57 outputs); lint 0. The seven
+        shapes: no loop added; the only loop stays the quantity-step
+        kernel's bounded search.
   - id: "LDG-3356"
     title: "Quote a selective adjustment with ledgr_adjust_basis()"
     workstream: 75

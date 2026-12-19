@@ -8,10 +8,16 @@ a speed claim.
 
 ## State
 
-Cut 45 was accepted on 2026-12-19 at 8d95b2f1. LDG-3354 is recorded below.
+Cut 45 was accepted on 2026-12-19 at 8d95b2f1. LDG-3354 and LDG-3355 are
+recorded below.
 
 ## Tools
 
+- `bare_verbs.R <library> <out rds>` and `bare_compare.R <a rds> <b rds>`:
+  the two bare verbs on a fixed grid of hand-built contexts, recorded in
+  full (target values, names, class, every attribute and the notes
+  environment, or the condition's class vector and message), and a
+  case-by-case `identical()` comparison of two builds (LDG-3355).
 - `run_probes.R <library> <checkout root>`: runs the RFC's two probes,
   `dev/spikes/portfolio-sizing-basis/probe.R` and
   `response_review_probe.R`, unchanged, against an installed build. When
@@ -83,3 +89,65 @@ examples that call the verbs and stay as they are: causal-history.qmd,
 execution-semantics.qmd, strategy-development.qmd, survivorship-bias.qmd,
 and the existing examples of strategy-authoring-tools.qmd and
 minimum-variance.qmd. No product file changed in LDG-3354.
+
+## LDG-3355: one resolver and one sizer
+
+`ledgr_target_size()` (R/strategy-helpers.R) now validates the bare entry
+as before (context, equity, fraction, the weights and additions as named
+amounts, the weight sum), calls the resolver, decides the capital base
+from the actual weights exactly as before (the default, the rebalance
+requirement, the origin metadata and the validity check), and hands the
+resolution to the sizer. The code moved; no expression changed apart from
+reading the moved values back out of the resolution.
+
+- `ledgr_target_resolve(ctx, verb, universe, equity, weighted_ids,
+  add_value, keep, index_leavers, exit)`: the book fields and their checks,
+  the quantity-step digits, the matching gate, the eligibility and overlap
+  refusals, the verb's classification (keeps, leavers, exits) with its
+  liquidation targets and evidence, the preserved IDs with the
+  preserved-mark refusal, and the reservation and additions with the
+  finite-total refusal. It takes weighted IDs, never weight values; it
+  sizes nothing and writes no note.
+- `ledgr_target_base(res, capital_base)`: equity, or
+  `max(0, equity - reserved - additions)` for remaining equity.
+- `ledgr_target_size_apply(res, notes, verb, weights, invest_fraction,
+  capital_base, base_origin, base, fast, id_match)`: the zero and positive
+  weight masks from the actual weights, weighted sizing with the
+  unavailable-price guard and the quantity-step branch, additions, the
+  skip note and the target with its origin, sizing and sizing-evidence
+  attributes, once.
+
+The resolution's fields, all on the decision axis unless stated:
+`universe`, `position`, `holding_value`, `close` (named numeric),
+`step_digits` (integer, or NULL for whole units), `target` (the position
+with the classification's liquidations applied), `sizing_used`,
+`sizing_requested`, `sizing_pre_floor`, `sizing_price`, `sizing_reason`
+(the evidence buffers with the liquidation rows filled), and the scalars
+or ID vectors `equity`, `fast`, `id_match` (the matching function),
+`weighted_ids`, `addition_ids`, `add_value`, `reserved`, `additions`.
+
+Base against candidate, with `bare_verbs.R` on 75 cases (25 on each of a
+5-ID axis, a 40-ID axis past the 32-ID fmatch gate, and a 5-ID axis whose
+universe carries a names attribute, which takes the fallback matching):
+39 returned targets and 36 refusals, `BARE_VERBS_IDENTICAL`. The grid
+covers positive, mixed and all-zero weights, omitted and supplied capital
+bases (including the rebalance refusal of an omitted base when bases
+differ), character and logical keeps, sold, kept and undecided leavers,
+exits, additions, the zero remaining base with an addition (M1), a zero
+fraction, unavailable prices for weights and additions with the skip note,
+missing marks for a skipped and a preserved holding, every bare refusal,
+and whole-unit and fractional sizing with the out-of-range refusal. Origin
+and sizing attributes, sizing evidence, notes and refusal class and
+message are compared with `identical()`.
+
+The seven shapes on the split code: no loop was added. The resolver and
+sizer keep the existing whole-vector operations over the decision axis;
+the only loop remains the quantity-step kernel's bounded search over the
+failing fractional instruments of one call (Cut 44's stated exception), and
+there is none over pulses, bars or events. The split adds one function
+call and one list of the resolution per sizing call.
+
+On the candidate: the whole suite 8,503 expectations, 0 failed, with
+debug on and with debug off (the same count as on 8f6b2a4e; no test or
+fixture changed); `tools/debug-comparison.R` identical (12 workloads, 57
+outputs); advisory lint 230 files, 0 findings.
