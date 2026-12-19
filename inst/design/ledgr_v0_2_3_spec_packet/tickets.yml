@@ -9020,8 +9020,18 @@ cuts:
   - id: 45
     name: "Optional sizing basis for selective adjustment (macro WS10, U2)"
     cut: "2026-12-19"
-    status: "draft"
-    revision: "3, applying cut_review_45.md F1 to F5 and cut_review_45_round2.md R1 to R3 as written (2026-12-19). Not accepted."
+    status: "accepted"
+    revision: "3, applying cut_review_45.md F1 to F5 and cut_review_45_round2.md R1 to R3 as written (2026-12-19). Accepted 2026-12-19."
+    accepted: >-
+      2026-12-19 by the maintainer. Asked "Do you accept Cut 45 as drafted
+      at commit 8d95b2f1, so that I start on ticket LDG-3354?", he answered
+      "yes". Claude's reading: this accepts the cut at 8d95b2f1 (revision
+      3, after the cut review's rounds 1 and 2) with its decisions (1) to
+      (14). Together with his earlier instruction to write the cut and have
+      Codex review it until green, Claude implements the workstream and
+      runs its Codex close review; a third correction round still goes to
+      the maintainer. The timing window waits for his word that the
+      machine is free. No push is authorized.
     cut_review: >-
       Round 1: CHANGES_REQUIRED at 5d506658 in [cut_review_45.md](cut_review_45.md)
       (Codex (GPT-6), independent clean-context Type 1 session; brief drafted
@@ -10179,7 +10189,7 @@ workstreams:
   - id: 75
     name: "The optional sizing basis on the shared adjust resolver (macro WS10, U2, D1 to D3)"
     cut: 45
-    status: "draft"
+    status: "open"
     depends_on_workstream: null
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "after LDG-3358's final verification, before the cut closes", reason: "Check that the bare verbs are unchanged: the split moved code without changing argument handling, refusal order, classes, messages, targets, sizing evidence or notes, on both verbs, both clocks, kept and reserved holdings, index leavers, exits, additions, unavailable prices, scaled budgets and quantity steps, and that M1's witnesses (zero remaining base with an addition, zero fraction, explicit zeros and exits) still hold. Check that preparation and consumption use that one resolver and sizer and that nothing restates the classification, reservation or base. Check the quote against synthesis D1 and decision (5) by hand on both fixtures: admitted IDs from a native history matrix, the denominator on both bases, kept history exclusions and unmentioned held nonmembers reserved once, kept shorts reserved by absolute value, explicit exits reserving nothing, unheld zero, a permitted stale mark, and the refusal of a missing required mark; budget 0 with NULL current weights on a zero remaining base and on a zero fraction with held resize exposure. Check the refusals of decisions (7) to (9) one by one with their classes, including a relabeled history matrix that keeps its class, a plain matrix, a frame, duplicate, missing, empty and ineligible IDs, a short-held resize ID, resize and exit overlap, missing and extra weights, each of the four competing arguments supplied as NULL, default or equal value, a non-basis object, a basis from a later live pulse and from a second inspection context at the same timestamp. Check that a positive weight on a zero budget refuses before any target or sizing note, that a mixed positive and zero request with a bound exit refuses whole, and that an all-zero exact submission matches the bare verb's explicit zeros and exits. Check that basis results equal the bare verb on the same resolved inputs for named quantities, fills and diagnostics on both fixtures, including the kept DROP, the entrant cap (20 shares, where the restated exit set gives 17) and the missing EEE bar with the DDD cash refusal, and on a scheduled ledgr_run() against ledgr_sweep() and ledgr_promote(); that walk-forward reaches the basis only through the shared fold route; that a strategy which never calls the basis prepares nothing new; and that the rerun RFC figures and their attribution are right. Walk the seven shapes on the touched sizing path. Recompute the timing record from its raw files. Check the installed contract bullet, help, condition reference, NEWS and the taught examples against the code, and that each taught example executes."}
@@ -19662,7 +19672,7 @@ tickets:
   - id: "LDG-3354"
     title: "Rerun the sizing-basis probes on the base build and inventory what the cut touches, before any product edit"
     workstream: 75
-    status: "open"
+    status: "complete"
     priority: "P1"
     effort: "S"
     dependencies: []
@@ -19689,6 +19699,23 @@ tickets:
       - >-
         The inventory lists each touched file with its owning ticket; no
         product file changes in this ticket.
+    evidence:
+      - >-
+        Complete (dev/bench/v0_2_3_cut45_sizing_basis/README.md, LDG-3354).
+        Both RFC probes ran unchanged through run_probes.R on an installed
+        build of 8f6b2a4e and ended WS10_EXERCISES_OK and
+        WS10_RESPONSE_PROBE_OK. NMOF is not installed, so case 1 used the
+        stated quadprog substitution (targets 450 and 449 on budget 90,000).
+        Every synthesis figure is reproduced and none needed attribution:
+        budgets 72,000, 72,000 and 67,500 with DROP's 50 shares kept; 7,020
+        and 6,120; the entrant 20 shares on the agreed quote and 17 with the
+        exit set changed after it; execution_bar_missing on EEE and
+        insufficient_cash on the 23-share DDD; the bare-verb zero-base
+        witness (10,000, 4,400, 5,600, BBB 0, DDD 56); distinct lookup
+        environments for two inspection contexts at one timestamp; the
+        relabeled matrix refused. The inventory names every touched file
+        with its ticket; ledgr_target_size() has only the two verbs as
+        callers. No product file changed.
   - id: "LDG-3355"
     title: "Split the shared sizing into one resolver and one sizer without changing the bare verbs"
     workstream: 75
