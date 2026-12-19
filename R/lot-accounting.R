@@ -741,27 +741,52 @@ ledgr_lot_general <- function(book, input) {
   net <- book$net_by_inst[pos]
   old_basis <- book$cost_basis_by_inst[pos]
   position_before <- net
-  # FIFO steps per row: the dust snap's allowance and the debug witness.
-  steps <- integer(m)
-  if (debug) before <- ledgr_lot_head_sign(q, off, pos, head, tail)
+  if (debug) {
+    before <- ledgr_lot_head_sign(q, off, pos, head, tail)
+    steps <- integer(m)
+  }
 
   # Fills and dispositions consume opposing lots from the segment head while
   # quantity is left and the head lot opposes the row (lot sign * side < 0).
+  # A whole close, a quantity equal to the position whose live lots all
+  # oppose it, consumes every live lot and leaves the instrument flat
+  # (Cut 44, LDG-3353): the position
+  # is the rounded sum of its lots, so the lots may differ from it by
+  # rounding, and a lot below the position's last bit is never reached by
+  # the remaining quantity. Every other close keeps the exact arithmetic.
   remaining <- quantity
   remaining[opening] <- 0
+  # Openings may leave lots of both signs; a close is whole only when every
+  # live lot opposes it. The scan runs over the lots of the rows whose
+  # quantity equals their position, as the consumption loop does.
+  whole <- consuming & head <= tail & net * side < 0 & abs(net) == quantity
+  whole[is.na(whole)] <- FALSE
+  w0 <- which(whole)
+  if (length(w0) > 0L) {
+    first <- base[w0] + head[w0]
+    depth <- tail[w0] - head[w0] + 1L
+    opposed <- rep(TRUE, length(w0))
+    for (j in seq_len(max(depth))) {
+      at <- which(depth >= j)
+      opposed[at] <- opposed[at] & q[first[at] + j - 1L] * side[w0[at]] < 0
+    }
+    whole[w0] <- opposed %in% TRUE
+  }
   close_qty <- numeric(m)
   realized_close <- numeric(m)
   basis_delta <- numeric(m)
   active <- which(consuming & head <= tail & q[base + head] * side < 0)
   while (length(active) > 0L) {
     a <- active
-    steps[a] <- steps[a] + 1L
+    if (debug) steps[a] <- steps[a] + 1L
     slot <- base[a] + head[a]
     old <- q[slot]
     old_price <- p[slot]
     s <- side[a]
     current <- abs(old)
     take <- pmin(current, remaining[a])
+    w <- whole[a]
+    take[w] <- current[w]
     # Buy closes a short: (old price - price) * take; sell: (price - old) *
     # take. The side (+1 or -1) carries the sign: negation and a product
     # with +-1 are exact, so these equal the per-side formulas bit for bit.
@@ -770,15 +795,11 @@ ledgr_lot_general <- function(book, input) {
     current <- current - take
     left <- remaining[a] - take
     close_qty[a] <- close_qty[a] + take
-    # Dust snap: a remainder or lot within (k + 1) * eps * scale of zero is
-    # zero, k the row's FIFO steps so far. Each step's subtraction rounds by
-    # at most eps/2 of a value no larger than the scale, and the net a full
-    # close consumes is the left-to-right sum of the same-sign live lots
-    # (below), off by at most eps/2 per lot; so a close of the whole position
-    # leaves at most this residue (V-applied-row's bound). The full scale also
-    # takes |take| and |left|; both are at most the row's quantity
-    # (take <= remaining <= quantity), so they never set the max.
-    tol <- (steps[a] + 1) * ledgr_lot_tol(quantity[a], current)
+    # Dust snap: a remainder or lot within eps * scale of zero is zero. The
+    # full scale also takes |take| and |left|; both are at most the row's
+    # quantity (take <= remaining <= quantity), so they never set the max.
+    # A whole close takes each lot entire, so its lots leave no remainder.
+    tol <- ledgr_lot_tol(quantity[a], current)
     left[abs(left) <= tol] <- 0
     remaining[a] <- left
     consumed <- current <= tol
@@ -790,9 +811,12 @@ ledgr_lot_general <- function(book, input) {
     p[slot[consumed]] <- NA_real_
     net[a] <- (net[a] - old) + new_signed
     head[a] <- head[a] + consumed
-    rest <- a[remaining[a] > 0 & head[a] <= tail[a]]
+    rest <- a[(remaining[a] > 0 | whole[a]) & head[a] <= tail[a]]
     active <- rest[which(q[base[rest] + head[rest]] * side[rest] < 0)]
   }
+  # A whole close closes exactly its quantity and opens nothing.
+  remaining[whole] <- 0
+  close_qty[whole] <- quantity[whole]
   open_qty <- as.numeric(remaining)
 
   # A consuming row that emptied its segment restarts it at slot 1.

@@ -19090,9 +19090,12 @@ tickets:
       a dust net or a refusal. In the one R lot kernel (no compiled code; the
       compiled batch has no caller), a row that consumed lots and keeps live
       lots takes its net from the left-to-right sum of those lots, the
-      reduction openings maintain, and a close's remainder snaps within
-      (k + 1) * eps * max(1, |quantity|, |lot|), k its FIFO steps, the bound
-      V-applied-row already states. Fills that consume nothing, openings,
+      reduction openings maintain, and a whole close (a quantity equal to
+      the position, every live lot opposing it) takes every live lot and
+      leaves the instrument flat, while every other close keeps its exact
+      arithmetic and the one-epsilon dust snap (revised after the close
+      review's round 3, which refused a step-scaled snap). Fills that
+      consume nothing, openings,
       the simple path and every refusal (a partial or oversized disposition,
       opening through an opposing lot, overflow, the replay witness) keep
       their behaviour. No new tolerance concept, identity field or store
@@ -19150,3 +19153,22 @@ tickets:
         is still not reached by a whole close (R3-2). The net-from-lots part
         and the fixture attribution were found sound. Further correction is
         the maintainer's under the third-round rule.
+      - >-
+        Revised on the maintainer's choice of 2026-12-19 (README, LDG-3353,
+        "Revision after the close review, round 3"). The step-scaled snap is
+        withdrawn and the one-epsilon snap restored; a whole close (quantity
+        equal to the position, every live lot opposing) takes every lot,
+        closes exactly its quantity and leaves the instrument flat; every
+        other close keeps its exact arithmetic; the net from live lots stays.
+        Witness extended with round 3's integer and dyadic remainders, short
+        and over dispositions, the tiny lot and a public whole-unit run (fails
+        on 5a091cae: 7 failures, 1 error). Search 0 of 3,000 on Windows and
+        Ubuntu; pinned fixture unchanged from the amendment, rebuilt byte for
+        byte from the pin by lot_fixture_amend.R and attributed again;
+        PROVENANCE.md names commits, digests and commands (R3-3); fractional
+        gate-lot row corrected (R3-4). Whole-unit control byte-equal on both
+        platforms; lifecycle 28/0 and 25/0; policy probe 217/0; whole suite
+        8,495 expectations, 0 failed, debug on and off; debug comparison
+        identical; lint 0; private replay PASS, counts unchanged. Open: the
+        close review's round 4, and the maintainer's word on timing the
+        revised kernel.

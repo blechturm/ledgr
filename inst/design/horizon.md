@@ -29,6 +29,28 @@ an architecture note, or a spec packet.
 
 ## Open
 
+<a id="2026-12-19-execution-fixed-point-quantities"></a>
+### 2026-12-19 [execution] Fixed-point quantities per instrument
+
+Parked by the maintainer on 2026-12-19, during Cut 44's lot fix (LDG-3353).
+Positions and lots are doubles, so a fractional history rounds, and the lot
+kernel needs a dust cleanup and a whole-close rule to leave a sold-out
+instrument flat. Holding each quantity as an exact count of the
+instrument's smallest unit would make lot arithmetic exact and remove the
+cleanup. Frameworks built for crypto or live trading do this, with integer
+or decimal quantities and a per-instrument size precision; float-based
+research backtesters mostly do not track lots closely enough to meet the
+problem.
+
+Open questions: R has no native 64-bit integer, so counts held in doubles
+are exact only to 2^53 (about 9e15), which at 8 decimals caps a position
+near 90 million units and so needs a precision per instrument; raw targets
+are executed exactly today and would then round to that precision; the
+stored ledger, lot book and run identity change format. Cut 44's quantity
+steps are a first per-instrument precision. The natural home is the paper
+and live trading arc, where quantities must match venue lot sizes exactly.
+An RFC, not a cut. This entry authorizes no implementation.
+
 <a id="2026-11-27-research-learned-portfolio-transitions"></a>
 ### 2026-11-27 [research] Learned portfolio transition policies
 

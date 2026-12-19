@@ -156,3 +156,27 @@ left-to-right sum of the earlier build's live lots after the same row; the
 changed `position_before` cells are the following rows' copies of those
 positions. The new cells were written as `%.17g`, the file's format, by
 replacing exactly those cells; every other byte is unchanged.
+
+The change is the maintainer's: ordered on 2026-12-18 ("fix it") after the
+private crypto replay of LDG-3351 stopped on it, and revised after
+workstream 74's close review, round 3, to the whole-close rule now in
+`contract-execution-fills-and-lots`; the revision changes no pinned cell.
+
+- Pin before the amendment: the file at commit `95b8803e`, SHA-256
+  `7aa963ad3615726e39982bd3ba660fd8ef4328d2cdbab12a1f4bfbbd89f77929`
+  (43,302 bytes, as stored in git).
+- Amended file: SHA-256
+  `61b946887a82f6794c0ffb109933ea36722e2999a57c43b256bbec0f085f719e`
+  (43,297 bytes, as stored in git). `lot-stream-steps.csv` is unchanged.
+- Earlier build: the package at `eba9e92c`. Fixed build: the package at the
+  commit that records this section; any later build whose replay of the
+  pinned streams gives these cells serves.
+- Derivation, from the pin and a library holding the fixed build:
+  `Rscript dev/bench/v0_2_3_cut44_precision/lot_fixture_amend.R <fixed library> <package root> <pinned rows csv> <out csv>`,
+  where `<pinned rows csv>` is
+  `git show 95b8803e:tests/testthat/fixtures/fold-accounting/lot-stream-rows.csv`;
+  its output equals the amended file byte for byte.
+- Attribution, across libraries holding the two builds:
+  `Rscript dev/bench/v0_2_3_cut44_precision/lot_attribution.R <earlier library> <fixed library> <package root> <out csv>`:
+  52 kernel calls, identical live lots, 36 changed positions after a call,
+  all equal to the earlier build's live-lot sums, no other column changed.

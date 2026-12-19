@@ -1137,3 +1137,56 @@ consumption loop does.
   every whole-unit cell passes: 0.996, 0.989, 1.007 and 0.999 against 1.03.
   The fractional cell, apart, 1.041. All three windows are in
   [timing/record.csv](timing/record.csv).
+
+### Revision after the close review, round 3: the whole-close rule
+
+Round 3 ([ws74_close_review_round3.md](../../../inst/design/ledgr_v0_2_3_spec_packet/ws74_close_review_round3.md))
+showed the step-scaled snap above wrong: it grows with the quantity, so it
+erased exact remainders (selling 2^51 of 2^51 + 1 whole units left
+nothing; 1 less 1 - 3 * 2^-53 left nothing) and admitted a disposition one
+unit short or over (R3-1); and a lot below the position's last bit
+(1 + 2^-53 holds as 1) was never reached by a whole close (R3-2). The
+claim above that a position's live lots share one sign is also false:
+openings may leave lots of both signs (the pinned stream
+`repeated_instruments` holds +5 and -2). The maintainer chose the
+replacement on 2026-12-19.
+
+The snap is back to one epsilon, as before LDG-3353. In its place, a whole
+close, a fill or disposition whose quantity equals the position and whose
+live lots all oppose it, takes every live lot entire, closes exactly its
+quantity, opens nothing, and leaves the instrument flat. Every other close
+keeps its exact arithmetic. The net from live lots stays. The scan that
+confirms every lot opposes runs only over the lots of rows whose quantity
+equals their position. Not changed: a lot of 2^-53 sold by 2^-54 still
+loses its unsold half to the one-epsilon floor (`max(1, ...)`), as before
+LDG-3353 (round 3 calls it pre-existing); quantities that small are far
+below the smallest step (1e-7).
+
+Checks on the revised build (`cand-lot-c`, this commit's `R/`):
+
+- `test-fold-accounting.R` extends its witness with round 3's cases: the
+  integer and dyadic remainders are kept, the short and over dispositions
+  refuse, the tiny lot is consumed by a whole sale and a whole disposition,
+  and a run holding 2^51 + 1 whole units that targets one sells 2^51 and
+  keeps equity 2^51 + 1. On the first LDG-3353 build it fails (7 failures,
+  1 error).
+- Random search: 0 of 3,000 fail, Windows and Ubuntu.
+- Pinned fixtures: unchanged from the LDG-3353 amendment;
+  [lot_fixture_amend.R](lot_fixture_amend.R) rebuilds the amended rows file
+  byte for byte from the pin, and `lot_attribution.R` against the
+  earlier build again finds 52 calls, identical lots and 36 changed
+  positions all equal to the earlier lot sums. `PROVENANCE.md` now names
+  the commits, digests and commands (R3-3).
+- Whole-unit control byte-equal to workstream 73's record on Windows and
+  Ubuntu; lifecycle 28/0 Windows, 25/0 Ubuntu (worker checks not run), the
+  fractional run's fills digest unchanged; policy probe 217/0.
+- Whole suite 8,495 expectations, 0 failed, debug on and off;
+  `tools/debug-comparison.R` identical; advisory lint 0 findings.
+- Private replay: PASS with the counts recorded under LDG-3351 above,
+  unchanged.
+- `timing/record.csv`'s fractional `gate-lot` row now carries the raw
+  medians at six decimals (R3-4). The `gate-lot` window timed the first
+  LDG-3353 build; whether it stands for the revision, or a new window
+  runs, is the maintainer's.
+- The contract's dust bullet states the whole-close rule and the
+  one-epsilon cleanup in place of the step-scaled snap.

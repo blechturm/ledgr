@@ -345,7 +345,9 @@ test_that("the lot kernel replays the pin's recorded streams row for row", {
 # LDG-3353 (Cut 44): a fractional history left the cached net a few ulps
 # from its lots, so closing the whole position left a dust lot or a dust
 # net. Found by the private crypto replay; this sequence by a random search.
-test_that("closing a fractional position after partial sales leaves the instrument exactly flat", {
+# A whole close is a quantity equal to the position; every other close keeps
+# its exact remainder (workstream 74's close review, round 3).
+test_that("a whole close leaves the instrument flat and any other close keeps its exact remainder", {
   fills <- data.frame(side = c(1L, 1L, 1L, 1L, -1L, -1L, -1L),
     qty = c(35.119999999999997, 27.499637, 9.0399999999999991, 11.292, 63.829999999999998, 16.638030000000001,
             1.85812),
@@ -370,6 +372,42 @@ test_that("closing a fractional position after partial sales leaves the instrume
   # A partial or oversized disposition still refuses.
   expect_error(ledgr:::ledgr_lot_disposition(book, 1L, -1L, 0.5, 0), class = "ledgr_lot_state_invariant")
   expect_error(ledgr:::ledgr_lot_disposition(book, 1L, -1L, 0.7, 0), class = "ledgr_lot_state_invariant")
+
+  # Exact remainders, however small against the quantity, are kept: 2^51 + 1
+  # units less 2^51 is one unit, 1 less 1 - 3 * 2^-53 is 3 * 2^-53; and a
+  # disposition one unit short or one unit over refuses.
+  one_lot <- function(qty) ledgr:::ledgr_lot_fill(ledgr:::ledgr_lot_book(1L), 1L, 1L, qty, 1)$book
+  big <- one_lot(2^51 + 1)
+  kept <- ledgr:::ledgr_lot_fill(big, 1L, -1L, 2^51, 1)$book
+  expect_identical(kept$net_by_inst[[1L]], 1)
+  expect_identical(kept$lot_qty[kept$offset[[1L]] + kept$head[[1L]]], 1)
+  expect_error(ledgr:::ledgr_lot_disposition(big, 1L, -1L, 2^51, 0), class = "ledgr_lot_state_invariant")
+  expect_error(ledgr:::ledgr_lot_disposition(one_lot(2^51), 1L, -1L, 2^51 + 1, 0),
+               class = "ledgr_lot_state_invariant")
+  small <- ledgr:::ledgr_lot_fill(one_lot(1), 1L, -1L, 1 - 3 * 2^-53, 1)$book
+  expect_identical(small$net_by_inst[[1L]], 3 * 2^-53)
+  expect_error(ledgr:::ledgr_lot_disposition(one_lot(1), 1L, -1L, 1 - 3 * 2^-53, 0),
+               class = "ledgr_lot_state_invariant")
+
+  # A lot below the position's last bit: 1 + 2^-53 is 1, and a whole close
+  # of 1 consumes both lots, by a sale and by a disposition.
+  tiny <- ledgr:::ledgr_lot_fill(one_lot(1), 1L, 1L, 2^-53, 1)$book
+  expect_identical(tiny$net_by_inst[[1L]], 1)
+  expect_true(flat(ledgr:::ledgr_lot_fill(tiny, 1L, -1L, 1, 1)$book))
+  expect_true(flat(ledgr:::ledgr_lot_disposition(tiny, 1L, -1L, 1, 0)$book))
+
+  # Through a run: holding 2^51 + 1 whole units at price 1 and targeting one
+  # sells 2^51 and keeps one, so equity stays 2^51 + 1.
+  snapshot <- availability_snapshot(list(A = rep(1, 3)))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
+    if (ctx$ts_utc == "2020-01-01T16:00:00Z") c(A = 1) else ctx$hold()
+  }, universe = "A", opening = ledgr::ledgr_opening(cash = 0, positions = c(A = 2^51 + 1), cost_basis = c(A = 1)),
+    cost_model = ledgr::ledgr_cost_zero())
+  bt <- ledgr::ledgr_run(exp)
+  on.exit(close(bt), add = TRUE)
+  expect_identical(ledgr::ledgr_results(bt, "fills")$qty, 2^51)
+  expect_identical(ledgr::ledgr_results(bt, "equity")$equity, rep(2^51 + 1, 3))
 })
 
 test_that("exact closes, over-closes and several live lots give the pin's complete books", {

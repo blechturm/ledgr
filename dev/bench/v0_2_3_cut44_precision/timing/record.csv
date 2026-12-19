@@ -13,4 +13,4 @@ gate-lot,run_rebalance_bars,run,8,2.615521,2.605072,0.996005,1.030000,PASS
 gate-lot,run_adjust_bars,run,8,2.291548,2.266594,0.989111,1.030000,PASS
 gate-lot,run_rebalance_sessions,run,8,2.026639,2.040381,1.006781,1.030000,PASS
 gate-lot,sweep_rebalance_bars,sweep,8,3.295797,3.292889,0.999118,1.030000,PASS
-gate-lot,run_rebalance_fractional,run,8,2.597790,2.703340,1.040630,,reported apart
+gate-lot,run_rebalance_fractional,run,8,2.597791,2.703336,1.040629,,reported apart
