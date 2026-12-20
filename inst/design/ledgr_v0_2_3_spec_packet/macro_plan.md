@@ -835,6 +835,12 @@ retry and large tests. Complete any product corrections before the freeze.
   description in `vignettes/research-to-production.qmd` and its rendered
   article. Preserve version labels on historical measurements.
 
+During the same editorial pass, refresh the rendered run lists in
+`vignettes/sweeps.md` and `vignettes/survivorship-bias.md` from their
+Quarto sources. Cut 48 workstream 79 found both still showing the prefix
+footer for DONE-only lists. Check the cash refusal line on single-run
+displays when refreshing the articles.
+
 After WS11, close the reference-help audit (M5) and the six plots (M7)
 under the [roadmap sign-off rules](../ledgr_roadmap.md#existing-commitments-carried-forward).
 Update the design manual for the switched core. Correct the README's

@@ -11015,6 +11015,8 @@ workstreams:
     name: "Expose recorded cash refusals on a single run"
     cut: 48
     status: "review_pending"
+    close_review: >-
+      Round 1, 2026-12-20, independent Type 1, fresh read-only Claude CLI (Opus 5.5) on 072fef90..b425098d with 7cebab70. PASS with two non-blocking findings in [ws78_close_review.md](ws78_close_review.md). F1 checked against both builds and recorded under LDG-3360. F2 alignment left unchanged. Provisional pending maintainer acceptance of the Codex-drafted brief and response together.
     depends_on_workstream: null
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3360 verification and before Cut 48 closes", reason: "Check that every displayed count agrees with independently expected executions and validated diagnostics across completion states and reopen, without changing economic or other reader answers."}
@@ -11022,6 +11024,8 @@ workstreams:
     name: "Limit the run-list prefix notice to incomplete runs"
     cut: 48
     status: "review_pending"
+    close_review: >-
+      Round 1, 2026-12-20, independent Type 1, fresh read-only Claude CLI (Opus 5.5) on 072fef90..b425098d with 7cebab70. PASS without findings. The supplied status alone controls the footer. Seven base failures, unchanged other output. Corrected evidence pointers and routed stale article output to WS12. Provisional pending maintainer acceptance of the Codex-drafted brief and response together.
     depends_on_workstream: null
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3361 verification and before Cut 48 closes", reason: "Check that the inventory supplied to print alone controls the notice and that projection, truncation and other disclosures still work."}
@@ -21115,6 +21119,14 @@ tickets:
         base then lib on one disposable store matched run info and its
         print, inventory, comparison and saved sweep. R/fold-plan.R,
         execution, identity rules and stored formats are unchanged.
+        After the WS78 review, ran the Cut 43 check.R with --lib=<install>
+        and --scratch=<fresh-dir> for fb7752d1 and b425098d. Both fail
+        against the historical records, with 142 and 236 differences.
+        The 94 added lines are two per completion table. Of 949 manifest
+        entries, 902 match between builds and 47 append only the integer
+        insufficient_cash_count (tight_cash 4, all others 0). All earlier
+        fields match. See ws78_close_review.md for the three families
+        without completion and the comparison method. No records refreshed.
       - >-
         R/availability-results.R:143-160 and man/ledgr_run_completion.Rd
         document the primary reason and missing case. The rendered example
@@ -21162,14 +21174,14 @@ tickets:
         verification.
     evidence:
       - >-
-        On b425098d tests/testthat/test-persistence-run-discovery.R:10,67,97,220
+        On b425098d tests/testthat/test-persistence-run-discovery.R:10,67,92-101,222-248
         covers empty, failed, retained-prefix, incomplete, mixed, truncated,
         filtered, projected, missing-status and archive cases. The footer
         appears once only when at least one listed status is INCOMPLETE.
         The FAILED row retains complete_performance FALSE and its achieved
         end, stop reason and affected ID without supplying a match.
       - >-
-        test-persistence-run-discovery.R:154,220 verifies schedule notices,
+        test-persistence-run-discovery.R:159,182,232-238 verifies schedule notices,
         counts, projected footer rules and invisible return identity.
         Rscript discovery.R base then lib compared the same temporary
         store under both installs. All eight views matched exactly,

@@ -34,7 +34,10 @@ closed on 2026-12-20. Cut 47 aligned the v0.3.0 release identity and
 closed on 2026-12-20. [Cut 48 revision 2](tickets.yml) covers cash refusal
 disclosure and the run-list prefix footer. The maintainer accepted
 revision 2 on 2026-12-20 after the focused review passed all six
-[round-one findings](cut_review_48.md). See the [remaining order](macro_plan.md#remaining-order).
+[round-one findings](cut_review_48.md). Both tickets are implemented.
+The independent close reviews passed. [Workstream 78](ws78_close_review.md)
+had two non-blocking findings. Workstream 79 had none. Both reviews
+await maintainer acceptance. See the [remaining order](macro_plan.md#remaining-order).
 
 ## Start here
 
