@@ -1,15 +1,15 @@
 # ledgr Design Memory
 
-Role: living; current design-memory front door for release `v0.2.3`.
+Role: living; current design-memory front door for release `v0.3.0`.
 Status: working
 Authority: routing map only under the accepted governance-lifecycle synthesis
 [Sections 2 and 7](rfc/rfc_governance_lifecycle_v0_2_2_synthesis.md#2-authority-and-document-lifetime-s-r1-r2).
 This file does not create package behavior, accept a decision or authorize
 implementation.
-Current packet: [ledgr v0.2.3](ledgr_v0_2_3_spec_packet/README.md).
-The packet's [tickets.yml](ledgr_v0_2_3_spec_packet/tickets.yml) is the
-sole authority for cut status and sequencing. Acceptance does not claim
-implementation.
+
+Release `v0.3.0` on `release/v0.3.0` keeps the [v0.2.3 packet](ledgr_v0_2_3_spec_packet/README.md).
+See [tickets.yml](ledgr_v0_2_3_spec_packet/tickets.yml) for Cut 47 (release
+identity), its status and the implementation sequence.
 
 Use this page to identify the shortest authoritative route. Do not infer
 authority from a filename, version number, modification date or proximity to
@@ -22,7 +22,7 @@ the current release.
 | Current package behavior or an internal invariant | [contracts.md](contracts.md) and its H2 topic links |
 | Accepted choice not yet consolidated | [decisions.md](decisions.md), then the exact linked source sections |
 | Active or owed RFC work | [RFC pipeline](rfc/README.md#rfc-pipeline) |
-| Current release goal and dependency order | [v0.2.3 packet](ledgr_v0_2_3_spec_packet/README.md) and [roadmap](ledgr_roadmap.md) |
+| Current release goal and dependency order | [v0.3.0 remaining order](ledgr_v0_2_3_spec_packet/macro_plan.md#remaining-order) and [roadmap](ledgr_roadmap.md) |
 | Executable implementation work | [Current tickets](ledgr_v0_2_3_spec_packet/tickets.yml) |
 | Uncommitted future idea | [horizon.md](horizon.md) |
 | Research, audit or spike evidence | [research](research/README.md), [audits](audits/) or [spikes](spikes/) as cited by its consumer |
@@ -43,7 +43,7 @@ For RFC work, read [rfc_cycle.md](rfc_cycle.md). For a spike, read
    it is not authority itself.
 3. [ledgr_roadmap.md](ledgr_roadmap.md) binds release scope and release
    sequence, not package semantics. An accepted current-release macro plan
-   binds uncut within-release order; v0.2.3's is
+   binds uncut within-release order. For v0.3.0 see
    [ledgr_v0_2_3_spec_packet/macro_plan.md](ledgr_v0_2_3_spec_packet/macro_plan.md).
 4. A versioned packet turns accepted scope into implementation work. Within a
    cut, its `tickets.yml` alone owns ticket detail, state and sequencing.
@@ -77,7 +77,7 @@ Release `v0.2.2` was published on 2026-10-27. Its
 [macro plan](ledgr_v0_2_2_spec_packet/macro_plan.md) and
 [tickets](ledgr_v0_2_2_spec_packet/tickets.yml) are release evidence.
 
-Release `v0.2.3` is the active implementation release. Its
+Release `v0.3.0` is the active implementation release. Its
 [packet front door](ledgr_v0_2_3_spec_packet/README.md) starts from the roadmap
 and RFC pipeline; `tickets.yml` records accepted cuts and implementation state.
 

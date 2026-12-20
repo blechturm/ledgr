@@ -78,15 +78,15 @@ Read before implementing any non-trivial change:
 
 ## Current State
 
-Current planning context (2026-10-28):
+Current planning context (2026-12-20):
 
 - v0.2.2 is published. Its packet at
   `inst/design/ledgr_v0_2_2_spec_packet/` is release evidence, not current
   implementation authority.
-- The active release is v0.2.3 on `release/v0.2.3`; its packet is
-  `inst/design/ledgr_v0_2_3_spec_packet/`. Its accepted `macro_plan.md` binds
-  cuts: measure, cut, Codex cut review, implement; each cut is release-ready
-  and records its identity impact.
+- v0.3.0 on `release/v0.3.0` retains the v0.2.3 packet. See
+  [remaining order](inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md#remaining-order)
+  and [Cut 47 status](inst/design/ledgr_v0_2_3_spec_packet/tickets.yml).
+  Measure, cut, get Codex cut review, then implement. Each cut must be release-ready and record identity impact.
 - `inst/design/contracts.md` binds shipped behavior. Accepted sections bind
   their stated pending scope; incorporated evidence binds only the promoted
   rule. Acceptance does not claim implementation.

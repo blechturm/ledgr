@@ -1,6 +1,10 @@
 # ledgr v0.2.3 Spec Packet
 
-Role: living; current packet front door.
+Role: living. Current packet for **v0.3.0** on `release/v0.3.0`. The packet
+name, key and numbering stay with the original development cycle. The
+latest published release is v0.2.2.
+Authority: routing only. The roadmap owns scope, the macro plan owns uncut
+order, and the tickets file owns accepted cuts and implementation sequence.
 Status: working. Cuts 33 to 38 are closed: the first WS14 pass implemented
 snapshot hash rule 5 and the shared checked snapshot-header read, the
 second appends a durable run's ledger events once per row batch, the
@@ -26,11 +30,9 @@ the lot book flat) closed on 2026-12-19. Cut 45 (macro WS10: the optional
 sizing basis, `ledgr_adjust_basis()` and `ledgr_target_adjust(basis = )`)
 closed on 2026-12-19. Cut 46 (LDG-3339: a carried opening's positions
 equal the nets of its FIFO lots exactly, otherwise configuration refuses)
-closed on 2026-12-20. The
-[macro plan](macro_plan.md#ws14-performance-convergence-checkpoint)
-holds the remaining release choices.
-Authority: routing only. The roadmap owns scope, the macro plan owns uncut
-order, and the tickets file owns accepted cuts and implementation sequence.
+closed on 2026-12-20. The maintainer accepted Cut 47 revision 2 for
+the v0.3.0 release identity on 2026-12-20. See [Cut 47 status and
+evidence](tickets.yml) and the [remaining order](macro_plan.md#remaining-order).
 
 ## Start here
 

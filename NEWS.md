@@ -1,4 +1,4 @@
-# ledgr (development version)
+# ledgr 0.3.0
 
 ## Exact prices
 
@@ -357,6 +357,13 @@ Run, sweep and walk-forward results are unchanged except as listed below.
   guard that requires a seed. Strategy preflight still detects only direct
   `runif()`, `rnorm()` and `sample()` calls; other draws such as
   `sample.int()` are not detected.
+
+## Sharadar data limitation
+
+Halts and untraded sessions that a data source encodes as zero-volume bars
+carrying the previous close, as the reference Sharadar data does, are still
+read as observed prices: they can fill and they bypass valuation ageing and
+freezing.
 
 # ledgr 0.2.2
 

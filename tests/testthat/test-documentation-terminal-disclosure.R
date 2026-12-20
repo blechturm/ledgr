@@ -9,7 +9,7 @@ test_that("source and rendered articles and release notes retain the Sharadar cl
     "vignettes/missing-data-and-sessions.qmd", "vignettes/missing-data-and-sessions.md", "NEWS.md")) {
     lines <- readLines(file.path(root, path), warn = FALSE, encoding = "UTF-8")
     if (path == "NEWS.md") {
-      # 0.2.2 is the current published release; the development section precedes it.
+      # Check the newest numbered release, including a candidate awaiting publication.
       releases <- which(grepl("^# ledgr [0-9]", lines))
       lines <- lines[releases[[1L]]:(releases[[2L]] - 1L)]
     }
