@@ -4,7 +4,7 @@
 # a labeled terminal reached while frozen (default write-off), a declared
 # last_mark terminal, a default last_permissible terminal, a short stale gap
 # and a holding still frozen at the end. The same run is executed straight
-# and interrupted then resumed, and reopened. Its normalized outputs must
+# and interrupted then restarted, and reopened. Its normalized outputs must
 # match each other, independent oracles from the fixture bars and ledger, and
 # the checked-in record. Only run_release.R --release reaches this script.
 #
@@ -102,17 +102,17 @@ on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
 rebalance_at <- lwreg_utc_token(ts[seq(1L, sessions_n, by = 21L)])
 interrupt_at <- lwreg_utc_token(ts[[140L]]) # T05 is frozen here
 strategy <- function(ctx, params) {
-  if (isTRUE(params$interrupt) && identical(ctx$ts_utc, params$interrupt_at)) {
-    options(ledgr.interrupt = TRUE)
+  if (isTRUE(params$interrupt) && isTRUE(getOption("ledgr.probe.interrupt")) && identical(ctx$ts_utc, params$interrupt_at)) {
+    rlang::interrupt()
   }
   if (!ctx$ts_utc %in% params$rebalance_at) return(ctx$hold())
   # Weight only eligible IDs with a current close; a stale mark may be
   # priced without being a sizing close.
-  current <- ctx$vec$admissible & is.finite(ctx$vec$close)
+  current <- ctx$buyable & is.finite(ctx$close)
   eligible <- ctx$universe[current]
   if (!length(eligible)) return(ctx$hold())
   weights <- stats::setNames(rep(1 / length(eligible), length(eligible)), eligible)
-  ledgr_target_rebalance(ledgr_weights(weights), ctx, equity_fraction = 0.98)
+  ledgr_target_rebalance(ctx, weights = weights, invest_fraction = 0.98, capital_base = "remaining_equity")
 }
 exp <- ledgr_experiment(
   snapshot,
@@ -128,14 +128,69 @@ exp <- ledgr_experiment(
 # Normalized outputs -------------------------------------------------------
 
 num <- function(x) sprintf("%.12g", as.numeric(x))
-normalize <- function(bt) {
-  events <- ledgr_results(bt, "ledger")
-  equity <- tibble::as_tibble(bt, what = "equity")
-  diagnostics <- tibble::as_tibble(bt, what = "diagnostics")
+# Capture the public rows before grouping diagnostics or formatting prices.
+capture_result <- function(bt) {
+  on.exit(close(bt))
   valuation <- ledgr_valuation_summary(bt)
   corporate <- ledgr_corporate_action_summary(bt)
-  outcomes <- corporate$terminal_outcomes
-  info <- ledgr_run_info(bt$snapshot %||% snapshot, bt$run_id)
+  info <- ledgr_run_info(snapshot, bt$run_id)
+  stopifnot(identical(info$status, "DONE"))
+  list(
+    identity = lwreg_run_native_identity(snapshot, bt),
+    events = as.data.frame(ledgr_results(bt, "ledger")),
+    equity = as.data.frame(tibble::as_tibble(bt, what = "equity")),
+    diagnostics = as.data.frame(tibble::as_tibble(bt, what = "diagnostics")),
+    valuation = valuation, outcomes = corporate$terminal_outcomes,
+    warning = ledgr:::ledgr_result_assumption_warning(valuation, corporate),
+    status = info$status, stop_reason = info$stop_reason
+  )
+}
+
+params <- list(rebalance_at = rebalance_at, interrupt_at = interrupt_at)
+raw <- capture_result(ledgr_run(exp, params = c(params, interrupt = FALSE),
+                                run_id = "terminal-straight"))
+again <- capture_result(ledgr_run_open(snapshot, "terminal-straight"))
+stopifnot(identical(raw, again))
+
+# Only the fault is invocation-scoped. The retry has the same ID and params.
+retry_id <- "terminal-resumed"
+retry <- function() ledgr_run(exp, params = c(params, interrupt = TRUE), run_id = retry_id)
+first <- withr::with_options(list(ledgr.probe.interrupt = TRUE),
+                             tryCatch(retry(), interrupt = identity))
+stopifnot(inherits(first, "interrupt"))
+failed <- ledgr_run_info(snapshot, retry_id)
+stopifnot(identical(failed$status, "FAILED"),
+          identical(failed$error_msg, "Run interrupted before completion."),
+          identical(failed$completion_evidence_available, FALSE))
+interrupted_identity <- lwreg_run_native_identity(snapshot, failed)
+con <- ledgr:::ledgr_snapshot_connection(snapshot)$con
+# Registration creates a valid empty diagnostic trace even after rollback.
+stopifnot(nrow(ledgr:::ledgr_diagnostic_decode(con, retry_id)) == 0L)
+for (table_name in c("ledger_events", "equity_curve", "run_completion")) {
+  count <- DBI::dbGetQuery(con, paste("SELECT COUNT(*) AS n FROM", table_name,
+                                      "WHERE run_id = ?"), params = list(retry_id))
+  if (count$n != 0) stop("Partial output after interruption in ", table_name)
+}
+cat("Interrupt at", interrupt_at, failed$status, failed$error_msg, "No partial output.\n")
+restart <- withr::with_options(list(ledgr.probe.interrupt = FALSE), capture_result(retry()))
+stopifnot(identical(restart$identity, interrupted_identity),
+          identical(restart$identity$run_id, retry_id),
+          identical(raw$identity$run_id, "terminal-straight"))
+comparable <- function(x) {
+  x$identity <- NULL
+  x$events$event_id <- x$events$run_id <- x$diagnostics$run_id <- NULL
+  x
+}
+stopifnot(identical(comparable(raw), comparable(restart)))
+cat("Exact reopen and restart:", nrow(raw$events), "events,", nrow(raw$equity),
+    "equity rows,", nrow(raw$diagnostics), "diagnostics.\n")
+
+normalize <- function(info) {
+  events <- info$events
+  equity <- info$equity
+  diagnostics <- info$diagnostics
+  valuation <- info$valuation
+  outcomes <- info$outcomes
   diag_key <- paste(diagnostics$stage, diagnostics$outcome, diagnostics$reason_code, sep = "/")
   diag_counts <- table(diag_key)
   list(
@@ -160,31 +215,16 @@ normalize <- function(bt) {
       outcomes$choice, outcomes$assumption_label, num(outcomes$price),
       num(outcomes$quantity), num(outcomes$proceeds), sep = "|"
     ),
-    warning = ledgr:::ledgr_result_assumption_warning(valuation, corporate)
+    warning = info$warning
   )
 }
 
-native_identity <- function(bt) lwreg_run_native_identity(snapshot, bt)
-
-params <- list(rebalance_at = rebalance_at, interrupt_at = interrupt_at)
-options(ledgr.interrupt = FALSE)
-straight_bt <- ledgr_run(exp, params = c(params, interrupt = FALSE), run_id = "terminal-straight")
-straight <- normalize(straight_bt)
-straight_identity <- native_identity(straight_bt)
-close(straight_bt)
-reopened_bt <- ledgr_run_open(snapshot, "terminal-straight")
-reopened <- normalize(reopened_bt)
-reopened_identity <- native_identity(reopened_bt)
-close(reopened_bt)
-first <- ledgr_run(exp, params = c(params, interrupt = TRUE), run_id = "terminal-resumed")
-interrupted_status <- ledgr_run_info(snapshot, "terminal-resumed")$status
-interrupted_identity <- native_identity(first)
-close(first)
-options(ledgr.interrupt = FALSE)
-resumed_bt <- ledgr_run(exp, params = c(params, interrupt = TRUE), run_id = "terminal-resumed")
-resumed <- normalize(resumed_bt)
-resumed_identity <- native_identity(resumed_bt)
-close(resumed_bt)
+straight <- normalize(raw)
+reopened <- normalize(again)
+resumed <- normalize(restart)
+straight_identity <- raw$identity
+reopened_identity <- again$identity
+resumed_identity <- restart$identity
 
 # Checks --------------------------------------------------------------------
 
@@ -192,7 +232,6 @@ failures <- character()
 check <- function(ok, label) {
   if (!isTRUE(ok)) failures <<- c(failures, label)
 }
-check(identical(interrupted_status, "RUNNING"), "the interrupted run did not stop RUNNING")
 check(identical(reopened, straight), "reopened outputs differ from the straight run")
 check(identical(resumed, straight), "resumed outputs differ from the straight run")
 check(identical(reopened_identity, straight_identity),
@@ -235,6 +274,61 @@ check(any(grepl("default: assumed worthless", straight$terminal_outcomes, fixed 
       "the T10 write-off is not labeled as an assumed default")
 check(length(straight$warning) > 0L, "the result warning is missing")
 
+# Independent checks on unformatted quantities, cash and decision clocks.
+ledger <- raw$events
+eq <- raw$equity
+diag_rows <- raw$diagnostics
+fills <- ledger[ledger$event_type == "FILL", ]
+ends <- ledger[ledger$event_type == "DISPOSITION", ]
+held <- function(id, before) {
+  sum(fills$position_delta[fills$instrument_id == id & fills$ts_utc < ts[[before]]])
+}
+units <- unname(mapply(held, names(terminal_at), terminal_at))
+check(all(units > 0) && identical(ends$qty, units) &&
+        identical(ends$position_delta, -units) &&
+        identical(ends$price, unname(expected_prices)) &&
+        identical(ends$cash_delta, units * unname(expected_prices)) &&
+        identical(raw$outcomes$quantity, units) &&
+        identical(raw$outcomes$proceeds, ends$cash_delta), "terminal quantities or proceeds differ")
+check(nrow(ledger) == 678L && !anyDuplicated(ledger$event_id) &&
+        all(ledger$event_seq == seq_len(nrow(ledger))) &&
+        !anyDuplicated(ledger[c("instrument_id", "ts_utc")]), "missing or repeated postings")
+check(identical(lwreg_utc_token(eq$ts_utc), lwreg_utc_token(ts)), "equity clock differs")
+check(identical(raw$valuation$frozen_at_end_value,
+                held("T25", sessions_n) * unname(close[480L, "T25"])), "wrong frozen value")
+check(any(grepl("T10 .*default: assumed worthless", raw$warning)), "missing T10 warning")
+sessions_for <- function(.stage, reason, id) {
+  keep <- with(diag_rows, stage == .stage & reason_code %in% reason & instrument_id %in% id)
+  match(diag_rows$ts_utc[keep], ts)
+}
+check(identical(sessions_for("decision", "valuation_frozen", "T05"), 123:160) &&
+        identical(sessions_for("valuation", "valuation_freeze_exited", "T05"), 161L) &&
+        is.finite(close[161L, "T05"]), "T05 freeze or recovery differs")
+check(identical(sessions_for("risk", "stale_mark_pass_through", "T30"), 200:202) &&
+        !length(sessions_for("decision", "valuation_frozen", "T30")), "T30 gap differs")
+check(identical(sessions_for("decision", "valuation_frozen", "T10"), 254:279) &&
+        identical(sessions_for("decision", "valuation_frozen", "T25"), 484:504),
+      "wrong frozen sessions at write-off or end")
+check(identical(sessions_for("sizing", "sizing_liquidation", "T10"), 253L) &&
+        identical(sessions_for("execution", "execution_bar_missing", "T10"), 253L) &&
+        sum(diag_rows$reason_code %in% "insufficient_cash") == 6L, "wrong execution refusals")
+
+# On 127 T05 is restricted. On 253 T10 is still buyable but has no sizing close.
+for (i in c(1L, 127L)) {
+  eligible <- if (i == 1L) ids else setdiff(ids, "T05")
+  reserved <- if (i == 1L) 0 else held("T05", i) * close[119L, "T05"]
+  budget <- (eq$equity[[i]] - reserved) * 0.98
+  targets <- floor(budget / length(eligible) / close[i, eligible])
+  sizing <- diag_rows[diag_rows$ts_utc == ts[[i]] & diag_rows$stage == "sizing", ]
+  check(setequal(sizing$instrument_id, eligible) && nrow(sizing) == length(eligible) &&
+          identical(sizing$quantity, unname(targets[sizing$instrument_id])),
+        paste("wrong sizing at session", i))
+  cat("Session", i, "eligible", length(eligible), "reserved", num(reserved),
+      "budget", num(budget), "T01 units", targets[["T01"]], "\n")
+}
+open_at <- as.POSIXct(paste(dates, "14:30:00"), tz = "UTC")
+check(all(fills$ts_utc %in% open_at[seq(2L, sessions_n, by = 21L)]), "fill outside next open")
+
 dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
 expected_record <- list(
   snapshot = lwreg_snapshot_info(snapshot),
@@ -252,11 +346,8 @@ record <- c(list(
 ), expected_record)
 jsonlite::write_json(record, file.path(out_dir, "terminal_release.json"),
                      auto_unbox = TRUE, pretty = TRUE, null = "null", digits = NA)
-if (accept) {
-  dir.create(dirname(expected_path), recursive = TRUE, showWarnings = FALSE)
-  jsonlite::write_json(expected_record, expected_path, auto_unbox = TRUE,
-                       pretty = TRUE, null = "null", digits = NA)
-} else if (!file.exists(expected_path)) {
+if (accept) stop("Update disabled during historical comparison")
+if (!file.exists(expected_path)) {
   failures <- c(failures, "no checked-in expected record")
 } else {
   observed <- jsonlite::fromJSON(jsonlite::toJSON(
