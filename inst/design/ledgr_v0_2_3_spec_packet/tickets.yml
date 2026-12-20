@@ -9842,8 +9842,26 @@ cuts:
   - id: 48
     name: "Show cash refusals and limit the prefix footer to incomplete runs"
     cut: "2026-12-20"
-    status: "accepted"
+    status: "closed"
     revision: "2, drafted by Codex on 2026-12-20 against fb7b36fc. Addresses F1-F6 of cut_review_48.md. Focused re-review passed. Accepted 2026-12-20."
+    closeout: >-
+      On 2026-12-20 the maintainer accepted both independent close reviews,
+      including their framing and dispositions, and authorized the push.
+      Cut 48 closes workstreams 78 and 79 (LDG-3360 and LDG-3361).
+      Implementation b425098d, verification 7cebab70 and reviews cda282eb.
+      Cash refusals now appear separately from completion status. Only a
+      listed INCOMPLETE run triggers the prefix footer. No execution,
+      identity or stored-format changes. The two installed suite runs
+      passed 9,008 expectations each. Windows and WSL checks returned OK.
+      Two independent Claude CLI cut reviews (CHANGES_REQUIRED, PASS)
+      and two independent Type 1 close reviews (PASS, PASS) give four
+      verdicts over two completed tickets (2.000, measured only). No
+      dropped tickets or own-session verdicts. Revision 2 resolved the
+      six cut findings. Workstream 78 recorded the expected Cut 43
+      comparison differences and retained the shared display format.
+      Workstream 79 had no findings. The stale rendered examples and
+      existing site issue stay with WS12. Stage B remains open for the
+      WS13 terminal check and WS10 settlement handover review.
     accepted: >-
       The maintainer accepted the focused framing and revision 2 on
       2026-12-20, authorized implementation and requested a separate
@@ -11014,18 +11032,20 @@ workstreams:
   - id: 78
     name: "Expose recorded cash refusals on a single run"
     cut: 48
-    status: "review_pending"
+    status: "complete"
+    accepted: "2026-12-20 by the maintainer, including the close review framing and PASS."
     close_review: >-
-      Round 1, 2026-12-20, independent Type 1, fresh read-only Claude CLI (Opus 5.5) on 072fef90..b425098d with 7cebab70. PASS with two non-blocking findings in [ws78_close_review.md](ws78_close_review.md). F1 checked against both builds and recorded under LDG-3360. F2 alignment left unchanged. Provisional pending maintainer acceptance of the Codex-drafted brief and response together.
+      Round 1, 2026-12-20, independent Type 1, fresh read-only Claude CLI (Opus 5.5) on 072fef90..b425098d with 7cebab70. PASS with two non-blocking findings in [ws78_close_review.md](ws78_close_review.md). F1 checked against both builds and recorded under LDG-3360. F2 alignment left unchanged.
     depends_on_workstream: null
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3360 verification and before Cut 48 closes", reason: "Check that every displayed count agrees with independently expected executions and validated diagnostics across completion states and reopen, without changing economic or other reader answers."}
   - id: 79
     name: "Limit the run-list prefix notice to incomplete runs"
     cut: 48
-    status: "review_pending"
+    status: "complete"
+    accepted: "2026-12-20 by the maintainer, including the close review framing and PASS."
     close_review: >-
-      Round 1, 2026-12-20, independent Type 1, fresh read-only Claude CLI (Opus 5.5) on 072fef90..b425098d with 7cebab70. PASS without findings. The supplied status alone controls the footer. Seven base failures, unchanged other output. Corrected evidence pointers and routed stale article output to WS12. Provisional pending maintainer acceptance of the Codex-drafted brief and response together.
+      Round 1, 2026-12-20, independent Type 1, fresh read-only Claude CLI (Opus 5.5) on 072fef90..b425098d with 7cebab70. PASS without findings. The supplied status alone controls the footer. Seven base failures, unchanged other output. Corrected evidence pointers and routed stale article output to WS12.
     depends_on_workstream: null
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3361 verification and before Cut 48 closes", reason: "Check that the inventory supplied to print alone controls the notice and that projection, truncation and other disclosures still work."}

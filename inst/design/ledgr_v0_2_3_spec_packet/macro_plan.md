@@ -288,7 +288,7 @@ and do not allocate ticket or workstream numbers.
 | Stage | Work and exit condition |
 | --- | --- |
 | A. Release identity and scope | Closed in [Cut 47](tickets.yml) on 2026-12-20. The active indexes, agent notes, RFC routes, release branch, DESCRIPTION and NEWS use v0.3.0. Historical paths and numbering remain in place. Rule 5 still governs final records. |
-| B. Economic transparency and correctness | Start with WS10 disclosure, the run-list warning and the broken terminal release check. Resolve H10 and demonstrated accounting defects before the freeze. |
+| B. Economic transparency and correctness | Disclosure and the run-list footer closed in [Cut 48](tickets.yml). Repair the WS13 terminal release check and resolve H10 and demonstrated accounting defects before the freeze. |
 | D. Research workflow and public API | Alongside B, run WS11's six tasks, resolve the helper and core-boundary decisions, then cut demonstrated repairs. Complete the WS12 code audit here. Close feature work on the existing core. |
 | C. Performance and resources | Prepare the WS3 and WS9 protocols early. Measure the retained product after B and D, settle worker budgets and any justified changes, then repeat affected checks. |
 | Freeze | After the last product and identity change, freeze the API, economics, version, identities and stored formats. Rebuild the production Sharadar lake once. Record integrated results on that build. |
@@ -746,17 +746,15 @@ adjustment's budget and current weights from the resolver both target
 verbs share, and `ledgr_target_adjust(basis = )` sizes against exactly
 that quote. Both verbs remain usable without a basis.
 
+**[Cut 48](tickets.yml) (closed 2026-12-20)** completed C12b and M8a.
+Print, summary and `ledgr_run_completion()` disclose primary
+`insufficient_cash` refusals independently of run status. The run-list
+prefix footer follows the supplied statuses before display truncation.
+The [cash priority, tolerance and whole-fill refusal](../contracts.md#contract-availability-affordability)
+are unchanged.
+
 **Remaining work (2026-12-20)**
 
-- **C12b and M8a.** Keep the [cash priority, tolerance and whole-fill
-  refusal](../contracts.md#contract-availability-affordability). Make
-  `insufficient_cash` visible in print, summary and `ledgr_run_completion()`.
-  Verify counts against the diagnostics for live and reopened runs.
-  A completed run can have rejected purchases. Distinguish it from a
-  strategy that requested nothing and from an incomplete run. Show the
-  run-list prefix warning only when an incomplete run is present.
-  Check next-open gaps and fees without changing fills, cash, equity,
-  completion status or existing explanation answers.
 - **C12a.** Defer the [execution-policy RFC](../rfc/README.md#execution-policy),
   including proportional scaling, partial fills and OMS Q16/Q18. The
   disclosure uses the existing decision and needs no new execution rule.

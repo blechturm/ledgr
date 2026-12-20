@@ -1,10 +1,10 @@
 # Workstream 78 close review (Cut 48, LDG-3360)
 
 Role: record. Independent workstream close review.
-Status: under review
-Authority: provisional under inst/design/rfc_cycle.md, Briefs.
-Mode: Type 1. Codex drafted the brief for the maintainer. The brief and
-response await maintainer acceptance together.
+Status: accepted, 2026-12-20.
+Authority: the maintainer accepted the brief, response and dispositions
+together at [Cut 48 close](tickets.yml).
+Mode: Type 1. Codex drafted the brief for the maintainer.
 Reviewer: Claude CLI (Opus 5.5), fresh read-only session, 2026-12-20.
 Range: 072fef90..b425098d on release/v0.3.0 with verification 7cebab70.
 Evidence: %TEMP%/ledgr-cut48-fb7b36fc/review on the verification host.

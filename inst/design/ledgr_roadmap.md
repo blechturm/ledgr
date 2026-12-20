@@ -187,8 +187,9 @@ reader paths. The original evidence and rejected alternatives still apply.
 - **Affordability (2026-12-20).** Keep the [existing cash priority and
   whole-fill refusal](contracts.md#contract-availability-affordability).
   A next-open gap or fees can prevent a purchase even when the target fit
-  at the decision close. Show these refusals in print, summary and run
-  completion, with the underlying diagnostics available after reopen.
+  at the decision close. [Cut 48](ledgr_v0_2_3_spec_packet/tickets.yml)
+  disclosed primary cash refusals in print, summary and run completion,
+  with the underlying diagnostics available after reopen.
   Completing the window and filling every request are separate facts.
   Defer proportional scaling, partial fills and their order-lifecycle
   vocabulary to the [execution-policy RFC](rfc/README.md#execution-policy)
@@ -287,7 +288,9 @@ records the remaining questions and the evidence for retiring earlier
 proposals. The [RFC pipeline](rfc/README.md#rfc-pipeline) retains accepted
 obligations. This reconciliation changes no release scope. The maintainer closed
 [Cut 47](ledgr_v0_2_3_spec_packet/tickets.yml) on 2026-12-20. The release
-identity is in place. Economic transparency and correctness come next.
+identity is in place. Cut 48 closed the same day with cash refusal
+disclosure and the conditional run-list footer. The terminal release
+check and settlement handover review remain open.
 
 ## Later direction
 

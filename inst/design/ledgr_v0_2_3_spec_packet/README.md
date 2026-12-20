@@ -31,13 +31,12 @@ sizing basis, `ledgr_adjust_basis()` and `ledgr_target_adjust(basis = )`)
 closed on 2026-12-19. Cut 46 (LDG-3339: a carried opening's positions
 equal the nets of its FIFO lots exactly, otherwise configuration refuses)
 closed on 2026-12-20. Cut 47 aligned the v0.3.0 release identity and
-closed on 2026-12-20. [Cut 48 revision 2](tickets.yml) covers cash refusal
-disclosure and the run-list prefix footer. The maintainer accepted
-revision 2 on 2026-12-20 after the focused review passed all six
-[round-one findings](cut_review_48.md). Both tickets are implemented.
-The independent close reviews passed. [Workstream 78](ws78_close_review.md)
-had two non-blocking findings. Workstream 79 had none. Both reviews
-await maintainer acceptance. See the [remaining order](macro_plan.md#remaining-order).
+closed on 2026-12-20. [Cut 48](tickets.yml) closed on 2026-12-20
+after the maintainer accepted both independent reviews. It discloses
+primary cash refusals on a single run and limits the run-list prefix
+footer to lists containing an incomplete run. See the [cut review](cut_review_48.md),
+[workstream 78 findings](ws78_close_review.md) and
+[remaining order](macro_plan.md#remaining-order).
 
 ## Start here
 
