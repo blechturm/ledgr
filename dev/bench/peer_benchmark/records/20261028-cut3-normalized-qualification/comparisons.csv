@@ -1,0 +1,7 @@
+"engine","intent_agreement","score_mask","score_bound","max_score_difference","score_agreement","discrete_above_agreement","fill_order_agreement","quantity_agreement","max_price_difference","price_agreement","holdings_agreement","balance_bound","max_balance_difference","balance_agreement","agreement","reason","ratio_eligible"
+"quantstrat",FALSE,TRUE,1.03489215532102e-11,0,TRUE,TRUE,TRUE,TRUE,0,TRUE,TRUE,1.12911010743377e-06,1.11758708953857e-08,TRUE,"classified residual","Native holdings or balances differ",FALSE
+"pmwr",TRUE,TRUE,1.03489215532102e-11,0,TRUE,TRUE,TRUE,TRUE,3.03996444000001,FALSE,TRUE,1.12911010743377e-06,7.45058059692383e-09,TRUE,"same decisions only","Native reported execution prices differ",FALSE
+"backtrader",FALSE,TRUE,1.03489215532102e-11,9.9475983006414e-14,TRUE,TRUE,TRUE,TRUE,0,TRUE,TRUE,1.12911010743377e-06,0,TRUE,"classified residual","Native holdings or balances differ",FALSE
+"bt",FALSE,TRUE,1.03489215532102e-11,9.9475983006414e-14,TRUE,TRUE,FALSE,FALSE,NA,FALSE,FALSE,1.12911010743377e-06,390.786018485203,FALSE,"classified residual","Native execution sessions differ",FALSE
+"zipline",FALSE,TRUE,1.03489215532102e-11,0.0003576599999775,FALSE,TRUE,TRUE,TRUE,3.04025593,FALSE,TRUE,1.12911010743377e-06,18.6512781791389,FALSE,"classified residual","Native score precision exceeds the fixed bound",FALSE
+"pybroker",FALSE,TRUE,1.03489215532102e-11,9.9475983006414e-14,TRUE,TRUE,FALSE,TRUE,0,TRUE,TRUE,1.12911010743377e-06,1.11758708953857e-08,TRUE,"classified residual","Native within-pulse fill order differs",FALSE
