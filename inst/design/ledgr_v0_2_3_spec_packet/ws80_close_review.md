@@ -1,9 +1,9 @@
 # Workstream 80 close review, round 1
 
 Role: record, independent Type 1 close review of Cut 49.
-Status: under review
-Authority: the Codex-drafted brief and response await maintainer acceptance
-together. See [Cut 49](tickets.yml) for implementation and verification.
+Status: accepted, 2026-12-21.
+Authority: the maintainer accepted the Codex-drafted brief, response and
+F1 correction together at [Cut 49 close](tickets.yml).
 Reviewer: Claude CLI (Opus 5.5), fresh read-only session, 2026-12-21.
 Range: 6850f603..bdf950b9 on release/v0.3.0 with verification 9759f90f.
 Verdict: PASS_AFTER_PATCHES

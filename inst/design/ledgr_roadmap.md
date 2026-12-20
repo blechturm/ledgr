@@ -289,8 +289,11 @@ proposals. The [RFC pipeline](rfc/README.md#rfc-pipeline) retains accepted
 obligations. This reconciliation changes no release scope. The maintainer closed
 [Cut 47](ledgr_v0_2_3_spec_packet/tickets.yml) on 2026-12-20. The release
 identity is in place. Cut 48 closed the same day with cash refusal
-disclosure and the conditional run-list footer. The terminal release
-check and settlement handover review remain open.
+disclosure and the conditional run-list footer. [Cut 49](ledgr_v0_2_3_spec_packet/tickets.yml)
+closed on 2026-12-21. It restored the terminal release check, which
+must run again on the final candidate. The [H10 settlement handover
+review](ledgr_v0_2_3_spec_packet/macro_plan.md#ws10-economics-c11-c12a-u2-x2-design-and-implementation)
+remains open alongside the research workflow audit.
 
 ## Later direction
 

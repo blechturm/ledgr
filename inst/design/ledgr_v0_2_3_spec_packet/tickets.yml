@@ -10084,8 +10084,27 @@ cuts:
   - id: 49
     name: "Restore the release-only terminal and freeze check"
     cut: "2026-12-20"
-    status: "review_pending"
+    status: "closed"
     revision: "2, accepted with N1 and N2 on 2026-12-20 against fd2c2398."
+    closeout: >-
+      On 2026-12-21 the maintainer accepted the independent close review
+      framing, verdict and F1 correction and authorized the push. Cut 49
+      closes workstream 80 (LDG-3362 and LDG-3363). Implementation
+      6850f603..bdf950b9, verification 9759f90f, close review and final
+      evidence f275f501. Two clean builds and standalone checks passed.
+      Only 13 hashes and three sizing counts changed in the fixture.
+      No package execution, identity rule, store or economic change.
+      Windows and WSL checks returned OK. Repeat on the final candidate.
+      Three independent Claude CLI verdicts over two completed tickets
+      (1.500, measured only). No dropped tickets or own-session verdicts.
+      The combined Type 1 and Type 2 cut review returned CHANGES_REQUIRED.
+      Its five findings led to a probe, exact update limits, build and
+      provenance checks, shared caller coverage and update instructions.
+      The focused Type 1 review returned PASS_AFTER_PATCHES. N1 and N2
+      tightened the build and update requirements. The Type 1 close
+      review returned PASS_AFTER_PATCHES. Its one finding changed only
+      the evidence. Three maintainer decision turns covered the initial
+      findings, revised cut and close review. H10 remains open in stage B.
     accepted: >-
       The maintainer accepted the focused review framing and revision 2
       on 2026-12-20, authorized both clarifications and implementation,
@@ -11363,13 +11382,14 @@ workstreams:
   - id: 80
     name: "Restore and verify the terminal release fixture"
     cut: 49
-    status: "review_pending"
+    status: "complete"
+    accepted: "2026-12-21 by the maintainer, including the close review framing and F1 correction."
     close_review: >-
       Round 1, 2026-12-21. Fresh Claude CLI (Opus 5.5) Type 1 on
       6850f603..bdf950b9 with verification 9759f90f. PASS_AFTER_PATCHES in
       [ws80_close_review.md](ws80_close_review.md). F1 corrected the
       refusal pointer and retained the cash replay. No code change.
-      The brief and response await maintainer acceptance together.
+      The maintainer accepted the brief and response together on 2026-12-21.
     depends_on_workstream: null
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3363 on the committed candidate and before Cut 49 closes", reason: "Independently verify that the repaired gate exercises the original economics and a real restart, detects drift and binds the reviewed candidate without accepting its own output as proof."}
@@ -21542,7 +21562,7 @@ tickets:
   - id: "LDG-3362"
     title: "Run the registered terminal scenario through interruption and whole-run restart"
     workstream: 80
-    status: "review_pending"
+    status: "complete"
     priority: "P1"
     effort: "M"
     dependencies: []
@@ -21642,7 +21662,7 @@ tickets:
   - id: "LDG-3363"
     title: "Reconcile the frozen terminal record and prove the repaired release gate"
     workstream: 80
-    status: "review_pending"
+    status: "complete"
     priority: "P1"
     effort: "M"
     dependencies: ["LDG-3362"]

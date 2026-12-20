@@ -38,12 +38,11 @@ footer to lists containing an incomplete run. See the [cut review](cut_review_48
 [workstream 78 findings](ws78_close_review.md) and
 [remaining order](macro_plan.md#remaining-order).
 
-The maintainer accepted [Cut 49 revision 2](tickets.yml) after the
-[first review](cut_review_49.md) and [focused re-review](cut_review_49_rereview_1.md).
-Workstream 80 restored the WS13 terminal check on bdf950b9. Both fresh
-builds passed after the 16 reviewed changes. The [close review](ws80_close_review.md)
-requested a corrected evidence pointer and cash calculation. Both are now
-recorded. Maintainer acceptance is pending. Rerun on the final candidate.
+[Cut 49](tickets.yml) closed on 2026-12-21 after the [cut review](cut_review_49.md),
+[focused re-review](cut_review_49_rereview_1.md) and accepted
+[workstream 80 close review](ws80_close_review.md). Both clean builds of
+bdf950b9 passed the restored WS13 terminal check. Repeat on the final
+candidate. Stage B continues with the [H10 settlement review](macro_plan.md#ws10-economics-c11-c12a-u2-x2-design-and-implementation).
 
 ## Start here
 

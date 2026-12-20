@@ -298,7 +298,7 @@ and do not allocate ticket or workstream numbers.
 | Stage | Work and exit condition |
 | --- | --- |
 | A. Release identity and scope | Closed in [Cut 47](tickets.yml) on 2026-12-20. The active indexes, agent notes, RFC routes, release branch, DESCRIPTION and NEWS use v0.3.0. Historical paths and numbering remain in place. Rule 5 still governs final records. |
-| B. Economic transparency and correctness | Disclosure and the run-list footer closed in [Cut 48](tickets.yml). Repair the WS13 terminal release check and resolve H10 and demonstrated accounting defects before the freeze. |
+| B. Economic transparency and correctness | Disclosure and the run-list footer closed in [Cut 48](tickets.yml). The WS13 terminal check was restored in [Cut 49](tickets.yml). Resolve H10 and demonstrated accounting defects before the freeze. |
 | D. Research workflow and public API | Alongside B, run WS11's six tasks, resolve the helper and core-boundary decisions, then cut demonstrated repairs. Complete the WS12 code audit, including the [fold state review and terminal publication spike](#fold-state-audit). Close feature work on the existing core. |
 | C. Performance and resources | Prepare the WS3 and WS9 protocols early. Measure the retained product after B and D, settle worker budgets and any justified changes, then repeat affected checks. |
 | Freeze | After the last product and identity change, freeze the API, economics, version, identities and stored formats. Rebuild the production Sharadar lake once. Record integrated results on that build. |
@@ -1118,17 +1118,15 @@ from the final publication cut.
 - **Early site check.** After WS12 repairs the reference index flagged
   by [Cut 47](ws77_close_review.md), run `dev/build-site.R` in a clean
   checkout and verify the site before the final rehearsal.
-- **Early release check.** The [required terminal fixture](../release_ci_playbook.md#standing-release-claim-gates)
-  failed at the first decision on `c1935431`. The
-  [strategy](../../../dev/bench/v0_2_2_long_window_regression/terminal_release.R#L103-L116)
-  uses `ctx$vec` and the retired sizing call. Check the related
-  [long-window helpers](../../../dev/bench/v0_2_2_long_window_regression/helpers.R#L268-L309)
-  too. Repair the active checks against the current API and run-level
-  restart contract. Keep independent economic checks for terminal prices,
-  frozen holdings and agreement across straight, reopened and restarted
-  runs. Explain identity or semantic differences separately. Changing a
-  frozen expectation requires an accepted ticket. Rerun the release-only
-  entry point on the committed candidate and record `LEDGR_TERMINAL_RELEASE_OK`.
+- **Early release check.** [Cut 49](tickets.yml) closed on 2026-12-21.
+  Two clean builds of bdf950b9 passed the [required terminal fixture](../release_ci_playbook.md#standing-release-claim-gates)
+  and its standalone checker after the [bounded update](ws80_close_review.md).
+  The historical comparison preserved all economic outputs. On the final
+  committed candidate repeat [both commands](../../../dev/bench/v0_2_2_long_window_regression/README.md#terminal-release-check-ldg-2961-repaired-by-ldg-3362-and-ldg-3363)
+  without `--accept` and retain both success markers. Review the
+  [shared helpers](../../../dev/bench/v0_2_2_long_window_regression/helpers.R#L268-L309)
+  before relying on ordinary, scale or walk-forward profiles. Those
+  profiles remain outside the terminal check.
 - **Before final verification.** Align `release/v0.3.0`, DESCRIPTION,
   NEWS and current routing documents under A. Resolve the certification
   amendment before cutting the tooling. Use the
