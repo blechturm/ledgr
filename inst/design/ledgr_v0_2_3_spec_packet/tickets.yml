@@ -10743,7 +10743,7 @@ workstreams:
   - id: 77
     name: "One v0.3.0 release identity on the existing packet"
     cut: 47
-    status: "planned"
+    status: "in_progress"
     depends_on_workstream: null
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "after LDG-3359 verification and before Cut 47 closes", reason: "Branch, current routing, installed version and release notes must agree while preserving historical evidence and explaining the version-dependent session identity."}
@@ -20648,7 +20648,7 @@ tickets:
   - id: "LDG-3359"
     title: "Align the release branch, active guidance and package metadata for v0.3.0"
     workstream: 77
-    status: "planned"
+    status: "review_pending"
     priority: "P1"
     effort: "S"
     dependencies: []
@@ -20688,3 +20688,66 @@ tickets:
         --no-build-vignettes on the archive. Apply the release-gates
         contract's local Linux and documentation checks before push.
         Route failures to their owners without weakening any witness.
+    evidence:
+      - >-
+        On 2026-12-20 git merge-base release/v0.2.3 release/v0.3.0
+        returned a1c6f253, the accepted plan and Cut 47 commit on the
+        preserved local source branch, directly after e08102ab. Candidate
+        fb7752d1 descends from it. The seven-file diff contains only the
+        four routing files, DESCRIPTION, NEWS.md and the disclosure test
+        comment. The research UX spike remains untracked. No push or tag.
+      - >-
+        AGENTS.md, inst/design/README.md, the packet README.md and
+        inst/design/rfc/README.md route v0.3.0 to the existing packet and
+        revision 32. The changed-link scan passed. Rscript --vanilla
+        tools/governance-report.R on Windows R 4.6.1 (UTF-8), default
+        packet, compared by source, kind and target with duplicates retained.
+        The accepted plans matched e08102ab (1,641 structural findings).
+        Comparing a1c6f253 with fb7752d1 over 587 sources returned 1,638
+        carried findings, zero additions and three resolutions (packet
+        README authority and RFC pipeline state and obligation routing).
+        Prior cut, workstream and ticket records and the v0.2.3 key match.
+      - >-
+        R CMD build on an export of fb7752d1 built ledgr_0.3.0.tar.gz
+        including vignettes. SHA-256
+        379cc9cc81090d204ccf210bc9638d6569156b6f365957cffb5d6ef9b1337174.
+        R CMD INSTALL into an empty library, packageVersion("ledgr"),
+        DESCRIPTION and the newest NEWS.md heading agree. The five
+        disclosure expectations in test-documentation-terminal-disclosure.R
+        passed in both modes. The rendered 0.3.0 NEWS section contains the
+        verbatim boundary. The original development entries and every byte
+        from the 0.2.2 heading onward match a1c6f253.
+      - >-
+        Fresh installed fb7752d1, Windows R 4.6.1, DuckDB 2.0.1. Use
+        constant_bars(list(AAA = 10 + 1:5, BBB = 20 + 1:5)) from
+        tests/testthat/helper-data.R in a new file snapshot. Target params$qty
+        in AAA and zero in BBB, with opening cash 10000 and zero costs,
+        run qty 2 and save a sweep of qty 2 and 1 with seed 4. Both candidates
+        completed. runs.engine_version, ledgr_run_strategy() version and
+        dependency and ledgr_sweep_list() engine_version all returned 0.3.0.
+        The Cut 47 identity probe returned identical IDs for the default
+        twice and explicit 0.3.0 (15b5b0db), distinct from 0.2.2 (6b64b15a).
+        Git diff confirmed unchanged R/, src/, NAMESPACE, contracts.md,
+        schema, identity rules and frozen fixtures.
+      - >-
+        On fb7752d1 the entire installed suite (testthat::test_dir with
+        load_package = "installed", 77 files) passed 8,741 expectations
+        with zero failures, warnings or skips in each fresh Windows R 4.6.1
+        session, LEDGR_INTERNAL_DEBUG=1 and 0. tools/debug-comparison.R
+        returned identical results for 12 workloads and 57 outputs.
+        tools/run-advisory-lint.R --fail-on-findings=true with the full
+        candidate SHA passed in a clean clone (230 files, zero findings).
+        R CMD check --no-manual --no-build-vignettes on the same archive
+        returned Status OK on Windows 11 (R 4.6.1, 8,741 expectations)
+        and WSL Ubuntu 24.04 (R 4.6.0, 8,740), both DuckDB 2.0.1. Ubuntu
+        first failed four expectations in test-json-durable-bytes.R:97-99
+        and test-verification-store-and-codebase-gates.R:36 with only C,
+        C.utf8 and POSIX installed. Following .github/workflows/R-CMD-check.yaml,
+        provisioned en_US.UTF-8 with localedef in a private LOCPATH. Both
+        topic files and the full rerun passed without changes to the archive.
+        dev/build-site.R with pkgdown 2.2.1 stopped at the pre-existing
+        retired LEDGR_LAST_BAR_NO_FILL entry in _pkgdown.yml:157. That
+        file and man/ are identical to the accepted base. WS12 must repair
+        the reference index (also check retired ledgr_backtest at line 160)
+        and rerun the full site before certification. pkgdown::build_news()
+        passed separately. The full site remains unverified.
