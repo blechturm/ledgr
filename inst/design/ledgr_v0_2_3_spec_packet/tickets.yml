@@ -9716,6 +9716,105 @@ cuts:
       review from a clean-context session other than the implementer; a
       third correction round goes to the maintainer. Review reports are
       files in this packet.
+  - id: 47
+    name: "Set the release identity to v0.3.0"
+    cut: "2026-12-20"
+    status: "accepted"
+    revision: "2, drafted by Codex on 2026-12-20. Restored the planning headers and specified the governance comparison for F1. Focused re-review passed. Accepted 2026-12-20."
+    accepted: >-
+      On 2026-12-20 the maintainer accepted the review framing and Cut 47
+      revision 2, authorized implementation and requested a fresh Claude CLI
+      agent for the independent close review. No push. Acceptance covers
+      both provisional cut reviews below. The reviewed plans and revision
+      2 introduced no structural findings against e08102ab (1,641 on each
+      side, compared by source, kind and target with duplicates retained).
+    opening: >-
+      The maintainer chose v0.3.0 as the next release after v0.2.2.
+      The v0.2.3 development cycle continues in the same packet. This
+      draft covers stage A only. The checkout was fast-forwarded to
+      e08102ab (Cut 46 plus one regression test). The roadmap and macro
+      plan revision 32 were reviewed with the draft before acceptance.
+    authority: >-
+      inst/design/ledgr_roadmap.md#next-release and #next-release-scope-dispositions,
+      macro_plan.md#remaining-order stage A, #revision-32 and rules 5, 6,
+      9 and 16. inst/design/contracts.md groups contract-execution-identity,
+      contract-strategy-provenance, contract-documentation-terminal-disclosure
+      and contract-verification-release-gates. The current release CI
+      playbook remains in force.
+    measured_inputs: >-
+      At e08102ab, DESCRIPTION:3 says 0.2.2. NEWS.md:1 opens development,
+      line 361 opens 0.2.2 and line 407 starts the required Sharadar
+      disclosure. tests/testthat/test-documentation-terminal-disclosure.R:11-18
+      reads the first numbered section. Applying its section selection
+      in memory found the disclosure there before a heading-only change
+      and missed it afterwards. AGENTS.md:86, inst/design/README.md:3-10
+      and this packet's README.md:1-34 still direct current work to
+      v0.2.3 or WS14. Both defaults in tools/governance-report.R:1420,1549
+      already select the correct packet. The workflow branch rules in
+      .github/workflows/R-CMD-check.yaml and pkgdown.yaml do not name
+      release/v0.2.3. The packet's highest cut, workstream and LDG numbers
+      are 46, 76 and 3358. Cut 46 used the reserved LDG-3339.
+    decisions: >-
+      (1) After acceptance, branch locally as release/v0.3.0 from the
+      reviewed release/v0.2.3 line including the planning records and
+      accepted cut. Verify ancestry from e08102ab and preserve the source
+      ref. Reconcile any intervening upstream work or existing destination
+      before proceeding. No reset, remote deletion, push or tag.
+      (2) In AGENTS.md, inst/design/README.md and the packet README.md,
+      distinguish the active release and branch from the historical
+      packet name. Point to the remaining order, this cut and its status.
+      Keep v0.2.2 as the latest published release. In inst/design/rfc/README.md
+      reconcile live routes with revision 32, including execution-policy,
+      benchmark-methodology, spot-crypto-readiness and release-candidate-ci-evidence.
+      Keep disclosure in scope, preserve the later policy triggers and
+      external claim prerequisites, and leave the WS13 amendment open.
+      The release number triggers neither OMS nor paper trading. Keep
+      historical decisions, paths, anchors and evidence intact. A global
+      version replacement would mislabel prior work and break provenance.
+      (3) Set DESCRIPTION Version to 0.3.0 and head the existing development
+      notes with "# ledgr 0.3.0". Include the exact contract disclosure
+      in that section. Preserve the development entries and every published
+      section. Keep adding subsequent cut notes there until publication.
+      Update only the stale explanatory comment in the disclosure test
+      if needed. Its selection and expectations stand.
+    identity_and_release_impact: >-
+      Package metadata, documentation and release routing. Snapshot content
+      identity, run configuration identity, store format fingerprint and
+      schema rules stay unchanged. New run registration, strategy provenance
+      and saved sweeps record the new package version (R/run-registration.R:29,
+      R/strategy-provenance.R:165-167, R/sweep-persistence-schema.R:31,66).
+      Walk-forward also hashes it into session_id (R/walk-forward.R:413-425
+      and R/walk-forward-identity.R:222-270). On Windows R 4.6.1 at e08102ab,
+      source the R files config-canonical-json.R, rng.R,
+      walk-forward-folds.R and walk-forward-identity.R
+      in that order and call ledgr_walk_forward_session_id("s","e","p","f",
+      "r","m","c","k", master_seed=1L, ledgr_version=v). For v of "0.2.2",
+      "0.3.0", "0.3.0" the IDs began 6b64b15a, 15b5b0db, 15b5b0db.
+      Use fresh fixtures. Separate expected version effects from economic
+      differences. Keep prior records attributed to their original builds.
+      Reserve the production lake rebuild for the final freeze. No hot
+      path changes or performance claim, so no paired timing window.
+    sequencing: >-
+      One workstream, one ticket. Establish the local ref, align routing
+      and metadata together, then verify the installed result before
+      closing stage A. Record the base and candidate commits and the
+      evidence for each acceptance item in this ticket.
+    out_of_scope: >-
+      Runtime, schema, compatibility or contract edits, renaming the packet
+      or changing its key, renumbering, rewriting historical RFCs or
+      regenerating benchmarks. Cash disclosure, the run-list warning, the
+      long-window terminal fixture and H10 stay in B. Research UX stays
+      in D. No CI redesign, certification, publication or CRAN work.
+    workstreams: [77]
+    review_lifecycle: >-
+      Independent Codex cut review under inst/design/rfc_cycle.md before
+      maintainer acceptance. The maintainer owns the operative brief.
+      One independent Type 1 close review for workstream 77. Apply the
+      standing findings and correction rules in rfc_cycle.md. Count
+      independent verdicts at close. The ratio has no threshold.
+    cut_review: >-
+      Round 1, 2026-12-20, independent Codex review of revision 1 over e08102ab. CHANGES_REQUIRED in [cut_review_47.md](cut_review_47.md). F1 remains open for five new planning header findings. No corrections applied. Provisional pending maintainer review of the brief and response together.
+      Round 2, 2026-12-20. PASS, independent Type 1 focused re-review of revision 2 over e08102ab (roadmap 98223d75, macro plan 6c64a045, tickets ad1961f9, review c44d044c). F1 resolved. Both plans had zero header findings. Including the round-one report, all 1,641 existing structural findings matched by source, kind and target with duplicates retained. No new findings. Provisional pending maintainer acceptance of the Codex-drafted brief and response together.
 review_gate:
   status: "retired"
   authority: "inst/design/rfc/rfc_governance_lifecycle_v0_2_2_synthesis.md Section 5, accepted 2026-10-14"
@@ -10641,6 +10740,13 @@ workstreams:
     depends_on_workstream: null
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "after LDG-3339's final verification, before the cut closes", reason: "Check the cause against the source: that the runner installs positions from the configured opening and the lot book from the carried lots, that the whole close compares the quantity with the book's net exactly, and that the old entry check accepted differences far wider than the dust bound. Check that the new check compares each opening position with the net of the book the run builds, by the same reduction, exactly; that names must agree both ways; that the class and message are unchanged; and that it refuses before any store write. Check that nothing else changed: the lot kernel, the whole close, the dust bound, the disposition, the runner and walk-forward. Check the base record against decision (4), and that each witness of decision (5) can fail: the ticket's witness would refuse on a build before Cut 44, the hand-over witness would fail if the hand-over were not exact, and the refusal witness would pass through on the base. Check the three-lot c(.1, .2, .3) witness (0.6000000000000001 accepted, 0.6 refused, also after a canonical configuration JSON round trip), names in both directions, an explicitly named zero position accepted and a carried record with NULL lots keeping position-based construction, with expected numbers not derived from package functions. Walk, verbatim, the seven shapes of the optimization coding style over the changed check and the reduction it calls, and review decision (7)'s registered timing record from its raw files, or the maintainer's recorded disposition of that obligation. Check that walk-forward's hand-over is exact on every path that builds a carried opening, so the check refuses no session ledgr's own producers create. Check the contract sentence and the NEWS line against the code. Recompute the verification counts from their logs."}
+  - id: 77
+    name: "One v0.3.0 release identity on the existing packet"
+    cut: 47
+    status: "planned"
+    depends_on_workstream: null
+    requires_review_acceptance: true
+    review: {mode: "Type 1", point: "after LDG-3359 verification and before Cut 47 closes", reason: "Branch, current routing, installed version and release notes must agree while preserving historical evidence and explaining the version-dependent session identity."}
 tickets:
   - id: "LDG-3126"
     title: "Activate the v0.2.3 ticket authority"
@@ -20539,3 +20645,46 @@ tickets:
         tools/debug-comparison.R and the blocking lint pass. The contract
         sentence is true of the final build and goes to the maintainer at
         the close.
+  - id: "LDG-3359"
+    title: "Align the release branch, active guidance and package metadata for v0.3.0"
+    workstream: 77
+    status: "planned"
+    priority: "P1"
+    effort: "S"
+    dependencies: []
+    scope: >-
+      Cut 47 decisions (1) to (3). Keep the existing packet and one
+      ticket history. Verify from a clean build in a fresh library.
+      Use the existing checks and a version probe. No new test framework.
+    acceptance:
+      - >-
+        Record source and destination refs and the common base. The new
+        local branch contains the accepted planning changes and e08102ab.
+        The source ref survives. No unrelated local files enter the cut.
+      - >-
+        Active guidance reaches the v0.3.0 plan and the same v0.2.3
+        packet. Verify changed links, preserved packet key and prior IDs,
+        and run tools/governance-report.R with its default packet. Compare
+        structural findings by source, kind and target, retaining duplicate
+        counts. Check the planning inputs against e08102ab before acceptance
+        and the candidate against the accepted base at close. Neither
+        comparison may introduce a finding. Record existing findings
+        separately so unrelated fixes cannot mask a regression.
+      - >-
+        DESCRIPTION, built ledgr_0.3.0.tar.gz, installed packageVersion("ledgr")
+        and the first numbered NEWS section agree. The verbatim Sharadar
+        boundary passes the existing documentation test in that section.
+        Diff the published notes from 0.2.2 onward against the base.
+      - >-
+        In a fresh installed session verify the new version on a run,
+        its stored strategy and a saved sweep. Repeat the cut's session
+        probe with fixed inputs. The default matches explicit 0.3.0,
+        repeats exactly and differs from explicit 0.2.2. Confirm by diff
+        that code under R/ and src/, existing identity rules, schema and
+        frozen records are unchanged.
+      - >-
+        Record the whole suite with debug on and off, debug comparison,
+        blocking lint, package build and R CMD check --no-manual
+        --no-build-vignettes on the archive. Apply the release-gates
+        contract's local Linux and documentation checks before push.
+        Route failures to their owners without weakening any witness.

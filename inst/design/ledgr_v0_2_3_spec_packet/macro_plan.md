@@ -1,10 +1,24 @@
-# ledgr v0.2.3 Macro Plan
+# ledgr v0.3.0 Macro Plan
 
-Role: living; v0.2.3 release sequencing.
-**Status:** Accepted by the maintainer on 2026-10-28 (revision 8, written by
-Claude and amended by the maintainer).
-Authority: within-release order for uncut work; [tickets.yml](tickets.yml)
-alone sequences work once cut. The [roadmap](../ledgr_roadmap.md) owns scope.
+<a id="ledgr-v023-macro-plan"></a>
+
+**Role:** living. Within-release planning.
+**Status:** accepted 2026-10-28 (revision 8, drafted by Claude and amended
+by the maintainer).
+**Authority:** [Remaining order](#remaining-order) binds uncut work within
+this release. The [roadmap](../ledgr_roadmap.md#next-release) owns release
+scope and sequence. [tickets.yml](tickets.yml) alone sequences an accepted cut.
+
+On 2026-12-20 the maintainer chose v0.3.0 for the
+existing v0.2.3 cycle and accepted [revision 32](#revision-32).
+See the [release criteria](#7-release-definition-of-done).
+
+Keep `ledgr_v0_2_3_spec_packet/`, `packet: "v0.2.3"`, the RFC and evidence
+paths, and every cut, workstream and LDG identifier. Continue the existing
+numbering. Older version labels identify the development cycle. This
+amendment opens no cut and changes no contract, code, package version or ref.
+
+### Revision history
 
 Revision 2 applies
 the [Type 2 review](https://github.com/blechturm/ledgr/blob/ea580bc6b1d345f7aae9e6836b4f12fe94e18afe/inst/design/ledgr_v0_2_3_spec_packet/macro_plan_review.md) (RESTRUCTURE) as dispositioned in
@@ -124,17 +138,19 @@ bounded spot capability is part of WS10 with a private adapter; WS11
 evidence collection began while Cut 39 ran. It also records the maintainer's
 2026-12-18 order for WS10: the precision cut first, then the sizing basis.
 
+Revision 32 (2026-12-20) sets the remaining order from the
+[Cut 46 close](https://github.com/blechturm/ledgr/blob/c19354310e7a7b6d04c684fa56f9cc8a73dd1af7/inst/design/ledgr_v0_2_3_spec_packet/tickets.yml#L9405-L9439).
+Cuts 28-32 switched to one fold and closed the test, cleanup and governance
+work. WS14 ended with Cut 41. Cut 42 protects newly written stores from the
+DuckDB fault. Cuts 43-46 closed diagnostic storage, precision and lot
+accounting, the optional sizing basis and the carried-opening check.
+The [revision map](#revision-32) identifies the changed decisions.
 
-Cut 30 (plain test suite) and Cut 31 (product cleanup) are closed. See
-[tickets.yml](tickets.yml) for Cut 32 (governance), the Cut 31 evidence and
-the handoff to WS14 to measure the cleaned core. This does not change the
-sequence.
 Inputs: the roadmap and the [inventory reconciliation](https://github.com/blechturm/ledgr/blob/ea580bc6b1d345f7aae9e6836b4f12fe94e18afe/inst/design/ledgr_v0_2_3_spec_packet/inventory_reconciliation.md).
 
-**Release goal:** a coherent, readable path from declared features to
-portfolio targets and inspectable results, on one consolidated and faster
-execution core, with the debt deferred to this release paid and a release
-process that certifies one candidate once.
+**Release goal** A researcher can build a causal strategy, see why it
+traded or did not trade, evaluate alternatives and reproduce a stored
+result. Finish that workflow on the existing core and certify one candidate.
 
 This plan records dependency order and workstream boundaries. It does not
 override contracts or accepted RFCs and authorizes no production change. Once
@@ -142,6 +158,8 @@ a cut is accepted, `tickets.yml` alone sequences it. Inventory IDs (C1, X3,
 ...) refer to the reconciliation.
 
 ## 1. Planning rules
+
+[Revision 32](#revision-32) updates rules 5, 9 and 16 for release completion.
 
 > Pulse-plumbing amendment (2026-11-06): For the pending WS16 lean core only,
 > the pulse-plumbing amendment supersedes the addressed clauses below. Shipped
@@ -172,7 +190,11 @@ a cut is accepted, `tickets.yml` alone sequences it. Inventory IDs (C1, X3,
    fingerprint, and refuses incompatible artifacts when it lands. No reader
    keeps an old store usable. Development uses fresh fixtures; the private
    Sharadar lake is rebuilt once, at the final format/data freeze after the
-   last identity-changing cut.
+   last identity-changing cut. Set `Version: 0.3.0` before the final
+   identity-sensitive records. Run registration, strategy provenance and
+   saved sweeps record the package version. Walk-forward includes it in
+   [session identity](../../../R/walk-forward-identity.R#L222-L236).
+   Account for that change when comparing records across versions.
 6. **Every cut is release-ready.** Each cut records its release-impact class
    (product tests, documentation, schema/identity, dependencies, performance
    records, none) and updates tests, examples, teaching and `NEWS.md` in the
@@ -185,11 +207,11 @@ a cut is accepted, `tickets.yml` alone sequences it. Inventory IDs (C1, X3,
    rehearsal runs before the final cut. The final cut contains only
    candidate preparation, certification and promotion; a product defect
    after certification rejects the candidate.
-9. **CRAN is not assumed.** Work that only matters for the CRAN release
-   (NEWS collapse, export-tiering timing) is conditional on v0.2.3 becoming
-   that release (maintainer, 2026-10-28). Whether ledgr goes to CRAN at all
-   is undecided (maintainer, 2026-11-26); CRAN-only work waits for that
-   decision, and "after CRAN" below marks a sequence, not a commitment.
+9. **v0.3.0 is pre-CRAN.** Defer export tiering (C9), the first-release
+   NEWS collapse (M6) and submission-only work until CRAN is chosen. Keep
+   Windows checks, the R floor, minimum dependencies and the
+   [pre-CRAN policy](../rfc_cycle.md#pre-cran-compatibility-policy).
+   Rebuild incompatible stores from source. Add no compatibility path.
 10. **Measure what is unknown, once.** Probes and spikes measure effects
     nobody knows yet. A cut cites an effect a spike already measured instead
     of measuring it again (maintainer, 2026-10-29, after cut 4).
@@ -221,25 +243,17 @@ a cut is accepted, `tickets.yml` alone sequences it. Inventory IDs (C1, X3,
     cold-read item: a clean-context reviewer explains each changed stage
     from its code and the carrier contract alone, and a stage that cannot
     be explained is a finding (maintainer, 2026-10-30).
-16. **Performance is checked at milestones, not gated per workstream.** The
-    fold is rewritten across WS4a, WS4b, WS5 and WS7/WS8, so a timing or
-    memory gate on one workstream measures a state the next one replaces.
-    For the rest of v0.2.3, no workstream has a timing or memory gate; this
-    replaces the timing parts of rules 2 and 13. Performance is checked
-    against v0.2.2 after big milestones: after core unification (WS4b),
-    after the WS7/WS8 cut, and at release certification, using the peer
-    suite and the shared timing harness. A cut may still measure something
-    to settle a design choice; that measurement is evidence, not a gate.
-    Correctness oracles, cases and the real-data oracle run as before
-    (maintainer, 2026-10-31, after workstream 12 timed twice). After the
-    surviving core is measured, WS14 provides a staged, bounded response to a
-    material miss; milestone deferral is not permission to ship an
-    uninvestigated performance result. **WS16 is excepted (maintainer,
-    2026-11-05):** speed and maintainability are the point of the lean
-    core. WS16 uses frozen floor v1 and stage isolation under R11: each cut
-    sets cost-above-floor budgets on both reference workloads, a pinned
-    matched no-regression bar and a line budget; close reports all three,
-    profile samples and subtraction; any miss is fixed or explicitly accepted.
+16. **Measure performance at milestones.** The 2026-10-31 decision
+    replaced the timing parts of rules 2 and 13 because intermediate
+    representations changed repeatedly. Retain the WS4b and WS7/WS8
+    comparisons and the accepted WS16, WS14 and cut-specific gates.
+    WS16's 2026-11-05 exception used floor v1, stage isolation, matched
+    regression and line budgets to assess the replacement core. Those
+    results stand. WS3 and WS9 own the final matched ledgr comparison
+    under the shared timing harness. Explain any material miss and obtain
+    a correction or an explicit disposition before certification. The
+    [resource contract](../contracts.md#contract-verification-release-gates)
+    continues to apply to changes that trigger it.
 17. **Hot-path bans are enforced by a test, not by prose.** Agents copy the
     nearest existing code more readily than they follow written rules, so
     one surviving instance of a banned pattern becomes the template for the
@@ -265,48 +279,31 @@ a cut is accepted, `tickets.yml` alone sequences it. Inventory IDs (C1, X3,
 
 ## 2. Dependency structure
 
-```text
-Phase A (now, parallel)
-|-- A0 record current native outputs (before WS1)
-|-- WS1 one output handler ................ first cut
-|-- WS2 RNG reproducibility
-|-- WS3 peer suite seed -> dense lane -> baseline timing on the current tree
-|-- WS13 release-candidate CI RFC -> install floor -> CI jobs -> rehearsal
-|-- WS9a memory and worker baselines; C3 placement RFC
-|-- C4 pulse-seed counter (own Type 2 cut)
-|-- RFC track: typed fold carrier, frame retirement, asset precision,
-|   execution policy,
-|   portfolio construction, docs roles, helper bundles, C9 mechanism,
-|   typed-accounting boundary (field census, then focused RFC)
-|-- WS11a H4 real-data audit; C10 census and coupling map
-|-- WS5 preparation: spec cut, schema, selection, article drafts
-`-- chores: roxygen pin, UX-brief reconcile, M8a, C12b,
-    ledgr_utc() vectorisation (WS12)
-                              |
-Phase B   WS4a typed fold carrier -> WS4b minimal C1 consolidation
-                              |
-Phase C   WS5 runtime ---> WS6 frame retirement --.
-          WS7 -> WS8 -> WS15 ordered cut ---------+--> J: disclosures,
-          H10 settlement state                         pattern article,
-                                                       cold read
-                              |
-Phase D   WS9b structural memory -> worker budgets -> H9 daemon reuse
-          WS10 economics implementation (as each RFC is accepted)
-          WS3 full suite timing after WS4b and WS8
-          WS16 lean core under dev/lean_core/: skeleton, memory and kernel,
-          then families
-          completed hot-path cuts and WS16 -> WS14a holistic review -> switch
-          cut (product subtraction) -> test cut (Cut 29, closed) -> test
-          rebuild cut (plain suite) -> product cleanup cut -> governance
-          cut -> WS14 convergence
-          diagnostic-records amendment (open decisions) -> WS17 stored
-          diagnostic trace redesign, cut after WS14's last pass
-                              |
-Phase E   WS11b C10 ADR, H1, C9   WS12 documentation and debt
-          final format/data freeze -> one lake rebuild -> integrated record
-          -> teaching editorial pass (after WS11b and WS14) -> rehearsal
-          -> final cut: certify, promote
-```
+### Remaining order
+
+**Maintainer decision, 2026-12-20, [revision 32](#revision-32).** The
+following order governs the remaining work. The letters group outcomes
+and do not allocate ticket or workstream numbers.
+
+| Stage | Work and exit condition |
+| --- | --- |
+| A. Release identity and scope | The roadmap sets v0.3.0. In a later cut align the active indexes, packet introduction, agent notes, RFC routes and release branch with this decision. Keep historical paths. Set DESCRIPTION and NEWS before final records under rule 5. |
+| B. Economic transparency and correctness | Start with WS10 disclosure, the run-list warning and the broken terminal release check. Resolve H10 and demonstrated accounting defects before the freeze. |
+| D. Research workflow and public API | Alongside B, run WS11's six tasks, resolve the helper and core-boundary decisions, then cut demonstrated repairs. Complete the WS12 code audit here. Close feature work on the existing core. |
+| C. Performance and resources | Prepare the WS3 and WS9 protocols early. Measure the retained product after B and D, settle worker budgets and any justified changes, then repeat affected checks. |
+| Freeze | After the last product and identity change, freeze the API, economics, version, identities and stored formats. Rebuild the production Sharadar lake once. Record integrated results on that build. |
+| E. Documentation and onboarding | Start the R2 decision and roxygen work early. Once the API is settled, finish the WS12 editorial pass on the frozen product alongside integrated verification. Execute the retained material and obtain the cold read. |
+| F. Certification and publication | Prepare WS13 alongside B-D. After integrated evidence and E, rehearse end to end. Reserve the final cut for candidate preparation, certification and maintainer-approved promotion. |
+
+A finding that changes the product returns to its owning cut. Refresh
+affected evidence before proceeding. No general optimization pass follows
+C. An accepted cut continues to own its own tests, help, teaching and NEWS.
+
+### Dependency record
+
+The [earlier phase diagram](https://github.com/blechturm/ledgr/blob/c19354310e7a7b6d04c684fa56f9cc8a73dd1af7/inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md#2-dependency-structure)
+records the path from A0 through the switch. Retain these edges for the
+work they govern. The remaining order above replaces the old critical path.
 
 | Edge | Kind |
 | --- | --- |
@@ -322,9 +319,9 @@ Phase E   WS11b C10 ADR, H1, C9   WS12 documentation and debt
 | frozen full-trace baseline -> WS7, WS8 and WS15 | evidence prerequisite: record the canonical trace before any reader or writer in the cut changes |
 | WS5 -> WS6 | technical prerequisite (synthesis D1 fixes the input layout) |
 | WS5, WS6, WS7 -> J | evidence prerequisite for WS5 acceptance |
-| WS9b budget decision -> H9 | technical prerequisite (inventory H9) |
+| WS9b budget decision -> H9 if justified | technical prerequisite for daemon reuse |
 | WS4b, WS5, WS6, WS7/WS8/WS15 and execution-sensitive WS10 cuts -> WS14 | evidence prerequisite: optimize the surviving core, not an intermediate representation |
-| WS3 post-consolidation record -> WS14 | evidence prerequisite: the peer suite supplies the attribution and comparison |
+| WS14 close -> WS3 and WS9 final record | evidence prerequisite for certification, using retained ledgr workloads |
 | WS6 and the WS7/WS8/WS15 cut -> WS14a review | evidence prerequisite: review the surviving core once, not intermediate shapes |
 | WS7/WS8/WS15 cut accepted -> WS16 | binding constraint: its close is the pinned reference build (lean-fold-core synthesis Q2) |
 | WS16 families accepted, memory and worker evidence (WS9b) -> WS14a switch cut | binding constraint: lean-fold-core synthesis Section 5 switch gate |
@@ -341,13 +338,14 @@ Phase E   WS11b C10 ADR, H1, C9   WS12 documentation and debt
 | WS14's last pass (Cut 41) closed -> WS17 cut | preference: one change at a time on the publication path; the RFC work needs no cut and starts earlier |
 | WS17 cut -> final format/data freeze | binding constraint (rule 5): it changes the diagnostic codec rule and the store version |
 | R2 -> M5, M7; H4 -> M5 | binding constraint |
-| H4 -> C10 ADR -> C9 | binding constraint (inventory chain 2) |
+| H4 -> C10 ADR -> C9 | binding order, with C9 deferred to a CRAN release |
 | last identity-changing cut -> lake rebuild | binding constraint (rule 5) |
 
-The critical path is A0 -> WS3 dense lane -> WS4a typed carrier -> WS4b one
-execution path -> WS5 -> J. WS1 precedes WS4a by preference.
-
 ## 3. Workstreams
+
+Descriptions of closed workstreams preserve their design and evidence.
+Use [remaining order](#remaining-order) for open work and
+[tickets.yml](tickets.yml) for cut status.
 
 ### WS1. One output handler (C6, R3; H6 measured after)
 
@@ -366,29 +364,39 @@ Pin the RNG kind wherever ledgr seeds; restore the caller's RNG with
   leaves WS2 and is parked in the horizon ("Ambient RNG detection for
   strategies"); cut 4 decision (11) records why (accepted as cut 3, renumbered).
 
-### WS3. Peer benchmark suite (X4, full scope)
+<a id="ws3-peer-benchmark-suite-x4-full-scope"></a>
 
-Suite seed (lanes, workload contracts, parity oracles, timing boundaries,
-deletion witnesses for C1). Then: dense parity lane and a **baseline timing on
-the current tree**; authoring lane; scaling geometry, whole-universe portfolio
-and the point-in-time demonstration row. All lanes are timed again after WS4b
-and WS8 so the release can see where it stands (maintainer, 2026-10-28). The
-post-WS7/WS8 record includes warm result reads and full run-plus-results time,
-so eliminating accounting representations is measured end to end.
-- **Amendment (maintainer, 2026-10-31, observed scaling record):** add one
-  ledgr parameter-grid lane on the same prepared experiment at 10, 100 and
-  1,000 candidates, with 1, 2 and 4 workers where admissible. It separates
-  preparation, warm book lifecycle, feature/indicator preparation, candidate
-  engine, worker dispatch/collection and retained output. This complements,
-  and is not pooled with, the report's repeated one-candidate session lane.
-  The existing strategy-first engine remains authoritative; the RED
-  pulse-first spike is not reopened.
-- **Current status (2026-10-30):** Cut 2 is closed. The accepted dense oracle
-  at `cbf25359` and the accepted current-tree descriptive record discharge
-  C1's prerequisite. Full peer-lane replacement and post-WS4/WS8 reruns remain
-  WS3 work; product deletion starts only in an accepted WS4 cut.
-- **Route:** RFC, then direct tickets per lane. **Rule:** no public
-  performance claim until the suite exists and its results are accepted.
+### WS3. Integrated ledgr performance and parity (X4)
+
+[Revision 32](#revision-32) keeps the ledgr evidence in v0.3.0. Cut 2
+closed the dense prerequisite with oracle `cbf25359` and a descriptive
+baseline. Keep A0 independent, using the recorded pin outcomes since
+Cut 27. Use matched builds for ratios. Preserve the earlier records.
+
+- Compare the retained core with v0.2.2 on equivalent workloads. Reproduce
+  the dense oracle, pin outcomes and private real-data reference, or bring
+  each difference to the maintainer with its cause and owning decision.
+  Distinguish changed execution rules from numerical drift.
+- Measure fixed baskets and point-in-time Sharadar separately. Include
+  cold preparation, warm independent books, feature preparation, a durable
+  run through results, reopening, full diagnostics, a single explanation
+  and repeated reads. Separate sweep work from durable publication.
+- Keep the 2026-10-31 parameter-grid commitment. On one prepared experiment
+  run 10, 100 and 1,000 candidates with 1, 2 and 4 workers where admissible.
+  Record dispatch, computation, collection and retained output separately.
+  Preserve strategy-first execution. Repeated one-candidate sessions answer
+  a different question from a grid.
+- Share workloads with WS9, report wall time and process peaks together,
+  and refresh affected records after changes. Keep the protocol and
+  comparison labels in the [benchmark manual](../manual/benchmark_methodology.qmd)
+  current when clocks or labels change.
+
+The [separate peer project](../rfc/rfc_peer_benchmark_suite_v0_2_3_synthesis.md#6-future-obligations-and-routes)
+owns peer provisioning, the full post-consolidation reruns, authoring
+comparisons, the Quarto report and eventual driver retirement. Preserve
+D1-D11 and Amendment 1 for that work. No peer installation or report gates
+v0.3.0. No external performance claims until the complete suite and
+reproducible report are accepted.
 
 ### WS4. Typed carrier, then minimal execution-core consolidation (C1, M8b)
 
@@ -501,8 +509,8 @@ current producers are compared; WS4b does not redesign it.
   not authority to restore the deleted dense path. WS5 owns the already-bound
   eager context removal; WS14 must reproduce all three red bar-native cells and
   profile the surviving P1/P2 loop before choosing any further optimization.
-- C4 (pulse seed) and H10 (settlement state) have their own cuts; H9 waits
-  for WS9b's budget decision.
+- Cut 4 closed C4. [Revision 32](#revision-32) routes the H10 settlement
+  review to WS10 and makes H9 conditional on WS9's measurements.
 
 ### WS5. Strategy authoring API (X3; accepted synthesis)
 
@@ -577,8 +585,8 @@ execution/event carrier rather than defining another one. WS7 is the first
 workstream of one cut with WS8: it leaves one typed replay projection, may
 temporarily extract typed evidence from current JSON, and may not leave parsed
 metadata as a second authority. Gate: every public table and print is
-byte-identical or each difference is decided. M8a and C12b may land earlier on
-the current path.
+byte-identical or each difference is decided. [Revision 32](#revision-32)
+routes M8a and C12b through WS10 on the merged reader.
 - **Amendment (maintainer, 2026-10-30, JSON audit):** terminal recovery
   rebuilds positions with one `ledgr_state_asof()` replay per pulse
   (`R/run-finalize.R:164-172`; audit row H10c), which is quadratic in pulses
@@ -659,27 +667,34 @@ freezes behavior (synthesis Section 6).
 
 ### WS9. Memory and worker budgets (C5, H9, H11; C3 RFC)
 
-**Maintainer direction (2026-12-10):** let the final measurements decide
-WS9's implementation scope. Record dense and Sharadar separately, using
-the retained build and the WS3 sweep workloads where applicable. Report
-time and concurrent parent/worker memory by worker count, and verify the
-large cold-trace limit before deciding whether LDG-3210 must land here.
-Bring back practical worker guidance and any material residual with its
-evidence. Do not select a new default, batch candidates, redesign sweeps
-or commit to reader changes without that decision.
-(Note at the merge, 2026-12-18: LDG-3210 has since landed under WS17 in
-Cut 43; the rest of the direction stands.)
+[Revision 32](#revision-32) confirms the 2026-12-10 direction. Measure
+before proposing changes. LDG-3210 closed in Cut 43 under WS17. The final
+worker budgets and the cost of reading results on the retained build still
+belong here.
 
-- **WS9a, now:** phase-level memory and worker baselines; the C3 placement RFC.
-- **WS9b, after WS4b:** structural reduction, then the worker-budget decision
-  (defaults Type 2 at cut), then H9 daemon reuse and bounded worker-level
-  candidate batching in the existing strategy-first dispatcher. The batching
-  decision uses a minimum-work threshold, preserves candidate isolation and
-  failure semantics, and records dispatch savings against its additional
-  live-state and worker RSS. Final memory evidence follows WS6 and H9. The
-  typed-accounting work must also prove that shared result reconstruction is
-  chunk-bounded and report its peak RSS. Evidence:
-  `dev/spikes/pulse-first-batch/` (batching helped; pulse-first did not).
+- **WS9a.** Resolve [C3](../rfc/README.md#persisted-data-execution-placement)
+  with the current preparation, retrieval and validation evidence. State
+  what stays in R, when DuckDB work is justified, and how parity, identity
+  and refusal behavior will be checked. No broad migration follows from
+  this decision alone.
+- **WS9b.** On the WS3 workloads measure phase peaks for the parent and
+  concurrent workers, including private commit and working set. Verify
+  chunk-bounded result reconstruction, large cold reads, worker parity,
+  RNG equivalence and the supported worker envelope. Record admissible
+  counts, workload sizes, limits and practical worker guidance. Apply the
+  [paired H1 gate and shared-memory trigger](../contracts.md#contract-verification-release-gates)
+  where required. A four-worker measurement alone does not extend support.
+- Measure staging and dispatch before deciding on daemon reuse across
+  folds (H9), candidate batching or a default change. Retain the current
+  architecture unless a material residual justifies a separate decision
+  and cut. A default change requires Type 2 review. Preserve candidate
+  isolation, failure handling and the existing dispatcher. Weigh any
+  dispatch saving against additional live memory and rerun affected cells.
+  The [batching spike](../../../dev/spikes/pulse-first-batch/) found a
+  saving from batching and none from pulse-first execution.
+
+**Prior measurements and routing**
+
 - **Lean core (2026-11-03).** WS9b measures parent and worker peak memory
   on the WS16 lean core before the switch, including whether sweep workers
   share prepared planes ([lean core skeleton RFC](../rfc/README.md#lean-core-skeleton),
@@ -702,35 +717,13 @@ Cut 43; the rest of the direction stands.)
 
 ### WS10. Economics (C11, C12a, U2, X2): design and implementation
 
-**Maintainer direction (2026-12-10):** WS10 stays in v0.2.3 scope. Start
-the focused price-precision and quantity-step RFC while Cut 39 runs.
-See the [precision RFC](../rfc/README.md#asset-precision-tradability).
-The core should support daily, long-only spot-crypto research through
-ordinary snapshot, sizing and execution paths. Use a private `crypto2`
-adapter to prove that path on the final core, alongside vendor-neutral
-evidence suitable for the public repository. Keep the adapter, downloader
-and vendor rows private; no sister-package launch or headline crypto
-claim accompanies this release. The accepted optional sizing basis still
-needs its own cut. Affordability stays in scope as a separate policy
-decision; it does not gate the precision design or private adapter proof.
-This direction authorizes design and evidence, not product changes.
-
-**Precision synthesis accepted (2026-12-11).** The
-[accepted synthesis](../rfc/rfc_asset_precision_tradability_v0_2_3_synthesis.md)
-is ready for its own WS10 spec cut on the switched core. Cut Sections 1-3
-with the detecting gates and ticket-cut decisions in Sections 5-6,
-including the private final-core replay. Run the price and sizing
-controls separately; land precision before the final format/data freeze
-and rebuild the production Sharadar lake once after that freeze.
-
-**Order (maintainer, 2026-12-18).** The precision cut comes first, then the
-cut for the [accepted optional sizing basis](../rfc/rfc_portfolio_construction_v0_2_3_synthesis.md)
-(accepted 2026-12-06; no stored-format or identity change, so it does not
-wait on the freeze). Both syntheses cite source lines from before later
-cuts (the sizing basis from before Cut 30, precision from before Cut 39);
-each cut re-reads its cited seams on the current tree. No affordability RFC
-has been started; whether it is written for v0.2.3 or leaves the release
-is the maintainer's open decision.
+[Revision 32](#revision-32) settles affordability for this release. The
+private spot-crypto replay in Cut 44 used the ordinary snapshot, sizing
+and execution paths. Keep the adapter, downloader and vendor rows private.
+The maintainer
+ordered [precision](../rfc/rfc_asset_precision_tradability_v0_2_3_synthesis.md)
+before the [sizing basis](../rfc/rfc_portfolio_construction_v0_2_3_synthesis.md)
+on 2026-12-18. Both are closed.
 
 **Cut 44 (accepted 2026-12-18, closed 2026-12-19)** is the precision cut;
 `tickets.yml` records it. Prices are stored exactly, an instrument may
@@ -743,19 +736,31 @@ whole-unit cell.
 `tickets.yml` records it. `ledgr_adjust_basis()` quotes one selective
 adjustment's budget and current weights from the resolver both target
 verbs share, and `ledgr_target_adjust(basis = )` sizes against exactly
-that quote; the bare verbs are unchanged and the basis is optional. The
-affordability decision is still the maintainer's.
+that quote. Both verbs remain usable without a basis.
 
-The three RFCs run now in parallel with two local interfaces: precision feeds
-step-based scaling; fill policy feeds execution-sensitive construction. U2 is
-narrowed to what the strategy synthesis left open (current weights, bands,
-separate capital, NMOF as reference estimator). Each implementation follows
-its accepted RFC after WS4b, in its own cut (maintainer, 2026-10-28: in
-scope). A cut that changes helper granularity, sizing or results updates the
-affected taught examples and parity rows in the same cut.
-While WS16 is open, an execution-sensitive WS10 cut waits for the switch, or
-the lean core is rebased and reproved against it before WS16 continues
-(lean-fold-core synthesis Section 6).
+**Remaining work (2026-12-20)**
+
+- **C12b and M8a.** Keep the [cash priority, tolerance and whole-fill
+  refusal](../contracts.md#contract-availability-affordability). Make
+  `insufficient_cash` visible in print, summary and `ledgr_run_completion()`.
+  Verify counts against the diagnostics for live and reopened runs.
+  A completed run can have rejected purchases. Distinguish it from a
+  strategy that requested nothing and from an incomplete run. Show the
+  run-list prefix warning only when an incomplete run is present.
+  Check next-open gaps and fees without changing fills, cash, equity,
+  completion status or existing explanation answers.
+- **C12a.** Defer the [execution-policy RFC](../rfc/README.md#execution-policy),
+  including proportional scaling, partial fills and OMS Q16/Q18. The
+  disclosure uses the existing decision and needs no new execution rule.
+  The RFC remains due before a default change or first CRAN release.
+- **H10.** Review the ledger reconstruction of pending corporate actions
+  in `ledgr_walk_forward_pending_entitlements()` against the
+  [continuous-carry contract](../contracts.md#contract-execution-walk-forward-folds).
+  Compare a window handover with a single run, including posting time and
+  bound quantity. Record why reconstruction suffices or route a measured
+  problem for correction. Changing fold output or opening identity requires
+  its own Type 2 decision before the freeze. Cut 46 settled FIFO agreement,
+  a separate question.
 
 **Portfolio transition policies (maintainer, 2026-11-27; U2 design
 scenario).** In addition to the existing Momento and NMOF cases, the
@@ -783,34 +788,48 @@ this input changes neither implementation order nor the WS16 switch rule.
 
 ### WS11. Surface and CRAN preparation (H4, H1, C10, C9, U3)
 
-**Maintainer direction (2026-12-10):** WS11 stays in scope. Start H4/C10
-evidence collection while Cut 39 runs (see the
-[first audit pass](ws11_surface_audit.md)). Use real research workflows to
-identify redundant or confusing public surfaces, and check which adapter
-and recovery seams use only the public API. The private `crypto2` work is
-an input, not a reason to create a public adapter or move code. Bring
-back evidence for the public-surface repairs, the core/sister-package
-boundary and any reusable-helper need. Export tiering remains conditional
-under rule 9. No export or product change follows from the audit alone.
+[Revision 32](#revision-32) continues the [first audit](ws11_surface_audit.md).
+Use the six [research tasks](../ledgr_roadmap.md#research-ux-completion)
+with actual callers, including a Sharadar sweep, promotion and recovery.
+Trace one rejected trade from the decision close to the next open. Check
+what a second researcher can recover using public functions alone.
 
-- **WS11a, now:** H4 real-data use audit (per-block decisions); C10 export
-  census and coupling map; C9's mechanism as a small Type 2 decision; the
-  helper-bundles RFC (U3, keeping R4's proof obligations).
-  **Design input (maintainer, 2026-11-27):** include a reusable ordinary-R
-  portfolio transition function with declared parameters alongside the
-  existing substantial-estimator case. Exercise source/dependency capture,
-  recursive preflight, strategy identity, recovery and parallel-worker
-  reconstruction. No opaque model handle, mutable environment escape hatch,
-  fitted-model lifecycle or new callback contract is implied.
-- **WS11b, after J:** C10 ADR on the surviving API; H1 export repairs; C9
-  tiering, its timing conditional on the CRAN release (rule 9).
+- **WS11a.** Reconcile the export census, coupling map and private adapter
+  evidence with the current API. For each H4 area record what to keep,
+  simplify, retire or defer, with a working replacement for any removal.
+  Check indicator development, result readers and selection inspection.
+  A count of tutorial uses alone cannot justify removal.
+- **U3 and R4.** Try an ordinary R transition function with declared
+  parameters and a substantial estimator. Check source and dependency
+  capture, recursive preflight, strategy identity, recovery and worker
+  reconstruction. Record whether ordinary composition suffices. Require
+  a demonstrated gap and an accepted [helper-bundles RFC](../rfc/README.md#strategy-helper-bundles)
+  before implementation. Preserve mutable-state rejection.
+- **WS11b.** Use H4 to settle the core and sister-package boundary (C10)
+  and cut justified export repairs (H1). Keep the one-way public API
+  boundary for private adapters. The boundary decision moves no code.
+  Defer the export-tier mechanism and rollout (C9) to the CRAN decision.
 
 ### WS12. Documentation and debt (R2, M1, M5, M7, H5b, U1, M6)
 
-Roxygen pin (H5b) and UX-brief reconcile (U1) now. R2 opens with the first
-cut and precedes M5 and M7; M5 also waits for H4's decisions. M7: six plots,
-each signed off. M1 audit after WS1 and WS4b. M6 NEWS collapse only for the
-CRAN release.
+[Revision 32](#revision-32) retains the teaching and debt commitments.
+Resolve [R2](../rfc/README.md#documentation-roles-pin-reset) on the current
+article roles, reconcile the research UX brief (U1) and pin roxygen
+collation (H5b) before regenerating help. Credit existing work in the
+defensive-code and complexity audit (M1), including tolerances, store-open
+retry and large tests. Complete any product corrections before the freeze.
+
+After WS11, close the reference-help audit (M5) and the six plots (M7)
+under the [roadmap sign-off rules](../ledgr_roadmap.md#existing-commitments-carried-forward).
+Update the design manual for the switched core. Correct the README's
+obsolete claims about shorting and overspending in fixed baskets. Teach
+how to find a refusal, compare candidates, read a held-out result and
+reopen the same evidence. Execute every retained article, verify installed
+help and site links, and obtain the maintainer's cold read described below.
+Include upgrade and rebuild guidance and the
+[required Sharadar disclosure](../contracts.md#contract-documentation-terminal-disclosure)
+in the numbered v0.3.0 NEWS entry. M6 waits for CRAN.
+
 - **`ledgr_utc()` vectorisation chore (maintainer, 2026-11-03).** The
   exported parser handles character input one element at a time: a
   `vapply()` over a closure that calls `grepl()`, `ledgr_iso_utc()` and
@@ -970,16 +989,39 @@ CRAN release.
 
 ### WS13. Release-candidate certification (R1, M4)
 
-The focused release-candidate RFC, seeded from the 2026-10-28 proposal: one
-candidate = one commit SHA, one tarball hash, one declared toolchain; one
-build fanning out to independent checks (lint, Ubuntu current and minimum
-dependencies, Windows/CRAN check, coverage, documentation and pkgdown,
-and registered-record validation) and ending in a candidate certificate;
-promotion of that exact SHA to `main` and the tag without rebuilding; site
-deployed from the built artifact. Before cutting WS13, route the disputed
-certification gates in the [decision bridge](../decisions.md#release-candidate-ci-evidence)
-to a maintainer amendment. Do not rely on the retired profile and threshold
-clauses. The current platform and minimal-dependency checks remain in force.
+[Revision 32](#revision-32) separates early repair of the release checks
+from the final publication cut.
+
+- **Early release check.** The [required terminal fixture](../release_ci_playbook.md#standing-release-claim-gates)
+  failed at the first decision on `c1935431`. The
+  [strategy](../../../dev/bench/v0_2_2_long_window_regression/terminal_release.R#L103-L116)
+  uses `ctx$vec` and the retired sizing call. Check the related
+  [long-window helpers](../../../dev/bench/v0_2_2_long_window_regression/helpers.R#L268-L309)
+  too. Repair the active checks against the current API and run-level
+  restart contract. Keep independent economic checks for terminal prices,
+  frozen holdings and agreement across straight, reopened and restarted
+  runs. Explain identity or semantic differences separately. Changing a
+  frozen expectation requires an accepted ticket. Rerun the release-only
+  entry point on the committed candidate and record `LEDGR_TERMINAL_RELEASE_OK`.
+- **Before final verification.** Align `release/v0.3.0`, DESCRIPTION,
+  NEWS and current routing documents under A. Resolve the certification
+  amendment before cutting the tooling. Use the
+  [accepted certification design](../rfc/rfc_release_candidate_ci_evidence_v0_2_3_synthesis.md#3-bound-design)
+  for the rehearsal, artifact checks and publication approval. Keep the
+  [current playbook](../release_ci_playbook.md) in force until replaced.
+
+Settle the [disputed gates](../decisions.md#release-candidate-ci-evidence)
+with the maintainer against the plain suite. Retain the current platform,
+minimum-dependency and coverage rules. Retired test profiles and thresholds
+cannot certify a candidate. Build the source archive and site once from
+one commit with a declared toolchain. Check that archive on Ubuntu with
+current and minimum dependencies, at the R floor and on Windows. Bind lint,
+coverage, documentation, pkgdown and registered records to that commit.
+Certify the commit, tarball and site bundle together. Rehearse a non-public
+promotion and rejection of a changed artifact. With maintainer approval,
+promote that exact SHA to `main` and `v0.3.0` and publish the verified
+artifacts without rebuilding.
+
 - Registered-host timings and Sharadar real-data checks run locally when
   their declared invalidation set changes; CI validates their committed
   records, not their timings.
@@ -1829,17 +1871,14 @@ execution-sensitive economics cuts are held to rule 17 instead.
 > accepted by the maintainer on 2026-11-06 after the Type 1 final review
 > (PASS_AFTER_PATCHES, patches applied in 0f531a04).
 
-After the execution paths, strategy context, context frames, accounting
-readers and typed persistence have reached their surviving v0.2.3 shape and
-the WS14a subtraction cut has landed, run
-the shared timing harness and full peer suite as one attributed performance
-checkpoint. Separate cold setup, warm no-fill pulse cost, strategy work,
-warm book construction/finalisation/teardown, feature and indicator
-preparation, candidate dispatch, marginal fill cost, durable publication and
-result reads. Report ephemeral and durable ledgr separately and compare only
-semantically qualified peer cells. Attribute the durable premium with internal
-phase clocks; do not add a public full-output ephemeral mode merely to create
-a benchmark counterfactual.
+**Closed with Cut 41.** [Revision 32](#revision-32) assigns final ledgr
+measurements to WS3 and WS9. Keep the shared timing harness and separate
+cold setup, warm no-fill pulse cost, strategy work, book construction and
+teardown, feature preparation, candidate dispatch, fill cost, publication
+and reads. Report ephemeral and durable costs separately. Attribute the
+difference with internal clocks. Keep a single fold for runs, sweeps and
+walk-forward. The rest of this section records the completed passes and
+their design inputs.
 
 Keep two separate workload records: Sharadar point-in-time workloads and
 dense fixed-basket workloads on the same core. Profile cold and warm runs,
@@ -2105,7 +2144,7 @@ record. Evidence:
 [README](../../../dev/bench/v0_2_3_cut41_reading_removals/evidence/README.md).
 WS14 ends with this cut. The list's section 2 is input to the
 sweep-architecture RFC and its section 3 needs a contract or amendment
-change. The next choice in this plan is the maintainer's.
+change. See the [remaining order](#remaining-order) for subsequent work.
 
 **DuckDB follow-ups for the reprofile (2026-12-07; not ticketed).** Keep
 the first pass above unchanged. Use separate Sharadar and dense records;
@@ -2149,9 +2188,9 @@ implementation. The R implementation remains the executable oracle. Neither
 pass may create a second execution path, relax point-in-time or accounting
 rules, or weaken evidence and reproducibility.
 
-WS3 reruns the affected peer cells after any product change. Release
-certification records the final targets, results and any consciously accepted
-semantic premium; it may not describe an uninvestigated miss as unavoidable.
+WS3 reruns the affected ledgr measurements after product changes. Record
+the final targets, results and explicitly accepted costs at certification.
+The historical PMwR comparison remains with the separate peer study.
 
 **Sharadar stage profile (2026-11-29).** Use the Cut 28 H1 profile
 (ledgr-research commit 8d65a09,
@@ -2195,11 +2234,10 @@ Recheck the attribution on a real-data minimum-variance run and include it
 in the existing cold, warm and sweep comparisons before choosing work for
 the first bounded pass.
 
-Publish the final peer benchmark on [blechturm.com](https://blechturm.com/)
-alongside the v0.2.3 release, and feature it in the release announcement. Use
-the final WS14 record after any affected peer cells have been rerun. Explain
-which workloads are comparable, distinguish end-to-end and warm timings, and
-link the methodology and reproducible records.
+[Revision 32](#revision-32) supersedes the earlier direction to publish
+the peer benchmark on blechturm.com with the release announcement. Keep
+the methodology, comparability and reproducibility requirements for the
+separate study. The background essays in WS12 remain in scope.
 
 - **Amendment (maintainer, 2026-11-02, ID matching):** no per-pulse ID
   matching inside the fold. Internal reads use integer positions prepared once
@@ -2322,11 +2360,9 @@ implementation.
   on ten daily sessions at a price of 10 complete without a terminal fact
   and abort with one on day 9
   (`dev/spikes/diagnostic_records/rounding_bound/review_round1.md`, item 5).
-  It is older than WS17 and WS17 does not fix it. The fix is not designed.
-  It keeps the disposition's cash, quantity and realization rules
-  ([accounting events](../contracts.md#contract-execution-accounting-events))
-  and keeps this witness. Its cut and its place in the order are the
-  maintainer's to set. **Placed as Cut 46 (accepted and closed 2026-12-20).** Measured
+  This predated WS17. The correction retains the disposition's
+  [cash, quantity and realization rules](../contracts.md#contract-execution-accounting-events).
+  **Placed as Cut 46 (accepted and closed 2026-12-20).** Measured
   on 85fbbd32: Cut 44's lot-derived position and whole close already fixed
   this witness (no test held it); a carried opening whose stated position
   differs from its lots' net still refused at a delisting or left a short
@@ -2395,14 +2431,17 @@ implementation.
   before commit, one row's recording time); they are closed with witnesses,
   round 3 passed, and the maintainer kept the timing record for the
   corrected build. With the close he also had the hold-buffer sentence of
-  the fold-core contract passage replaced. The next choice in this plan is
-  the maintainer's; the final format/data freeze (rule 5) follows this work,
-  and LDG-3339 still waits for its place.
+  the fold-core contract passage replaced. Cut 46 subsequently closed
+  LDG-3339. See [remaining order](#remaining-order) for the freeze.
 
 ## 4. Cut strategy
 
-- First cut: WS1, after A0. WS2, C4 and the Phase A chores may form a second
-  small cut.
+[Revision 32](#revision-32) continues the same packet after Cut 46.
+Follow [remaining order](#remaining-order) and the existing measure, cut,
+review and acceptance process. Only accepted tickets authorize implementation.
+The earlier cut structure below explains the existing numbering.
+
+- WS1 followed A0. Cut 4 combined WS2 and C4.
 - Each later workstream gets its own cut; a cut may split one when its
   evidence is independent. The accepted typed-accounting synthesis is the
   named exception: WS7 and WS8 are two reviewed workstreams in one ordered
@@ -2430,15 +2469,15 @@ implementation.
   own; none changes `R/` until the switch cut.
 - Cut 12 is WS16's first checkpoint: workstreams 26-28 and
   LDG-3211-LDG-3217, accepted by the maintainer on 2026-11-06.
-- WS14 is conditional on its checkpoint: measure Sharadar and dense
-  separately, take the straightforward wins in the first bounded pass, then
-  reprofile both. Before final release rehearsal, a second bounded pass is
-  allowed only if the residual evidence and scope justify it.
-- WS17 gets its own cut once the synthesis of the diagnostic-records
-  amendment's open decisions is accepted, after Cut 41 and before the final
-  format/data freeze.
+- Cut 41 closed WS14. Cut 43 closed WS17 before the format and data
+  freeze. Neither requires a further optimization cut.
 
 ## 5. Explicit non-goals
+
+[Revision 32](#revision-32) keeps proportional scaling, partial fills,
+the external benchmark project and CRAN-only work outside v0.3.0.
+Shared memory and further compiled acceleration stay with later measured
+needs. The release number does not bring paper or live trading forward.
 
 Shorting and leverage; orders and the OMS (after PIT fundamentals); trained
 model lifecycle; derivatives and FX; compiled-default changes; PIT
@@ -2450,11 +2489,28 @@ The 2026-11-27 transition-policy scenarios do not add RL algorithms, a torch
 dependency, fitted-policy artifact support, interactive simulation sessions,
 or an additional execution mode. These remain outside this release.
 
-The compiled-default non-goal remains binding unless WS14's post-consolidation
-profile triggers and the maintainer accepts the focused Type 2 escalation
-defined there.
-
 ## 6. Maintainer decisions recorded in this revision
+
+<a id="revision-32"></a>
+
+### Revision 32, 2026-12-20
+
+The maintainer accepted v0.3.0 and the release-completion recommendations.
+This map replaces only the named scope and sequencing clauses. Earlier
+decisions below explain the work already done. The [roadmap dispositions](../ledgr_roadmap.md#next-release-scope-dispositions)
+record the cross-release effects.
+
+| Target artifact | Addressed section or group | Disposition | Replacement or retained address |
+| --- | --- | --- | --- |
+| Macro plan | Title, rules 5 and 9, Sections 2, 4 and 7 | amended | [Remaining order](#remaining-order) and [release criteria](#7-release-definition-of-done) for the existing packet |
+| Macro plan | Rule 16, WS3, WS14, Section 6 scope of 2026-10-28 and peer timing and publication directions | amended | [WS3](#ws3-peer-benchmark-suite-x4-full-scope) and WS9 retain internal parity, scaling and resource evidence. External comparisons and publication move together. |
+| Macro plan | WS4 H10, WS7 M8a and C12b, WS10 C12a and open December affordability choice | superseded | [WS10](#ws10-economics-c11-c12a-u2-x2-design-and-implementation) keeps the economics and requires disclosure and a settlement review |
+| Macro plan | WS9 H9 and batching, WS11 U3 and C9 | amended | [WS9](#ws9-memory-and-worker-budgets-c5-h9-h11-c3-rfc) and [WS11](#ws11-surface-and-cran-preparation-h4-h1-c10-c9-u3) require evidence before new machinery. C9 waits for CRAN. |
+| Macro plan | WS12, WS13 and Section 5 | amended | [Remaining order](#remaining-order) stages E and F, with release-check repair starting in B |
+| [Contracts](../contracts.md) | [Affordability](../contracts.md#contract-availability-affordability), [continuous carry](../contracts.md#contract-execution-walk-forward-folds) and [release gates](../contracts.md#contract-verification-release-gates) | unchanged | Those contract groups and the current playbook remain binding. The WS13 amendment is still due. |
+| [Ticket authority](tickets.yml) | Packet key, numbering, accepted cuts and evidence | unchanged | [tickets.yml](tickets.yml) |
+
+### Earlier decisions
 
 - **A.** Consolidation precedes the strategy API runtime (dense freeze and
   synthesis D3); preparation starts earlier.
@@ -2629,29 +2685,37 @@ per-pulse durable records routing was accepted on 2026-11-03; the test-lanes rou
 
 ## 7. Release definition of done
 
-- Every accepted cut closed with its evidence in `tickets.yml`.
-- One execution core, one output handler, one typed fold carrier, one result
-  reader and one typed durable accounting batch.
-- The strategy API implemented, its pattern article executed and cold-read.
-- Economics RFCs accepted and implemented.
-- RNG equivalence passing; memory and worker budgets set.
-- Dense parity lane, A0 (since Cut 27: the recorded pin outcomes that
-  replace it as an anchor) and the v0.2.2 reference reproduced or each
-  difference decided; full peer suite timed after the consolidations; WS14's
-  targets met or each remaining premium measured and consciously accepted;
-  warm independent-book and actual parameter-grid scaling both recorded.
-- WS14a review dispositioned and its cuts closed; the rule-17 baseline
-  empty or each remaining entry carrying an accepted reason.
-- The test rebuild cut closed under the plain-test-suite synthesis: the
-  old suite and its machinery deleted; every contract rule group read once
-  with its gaps recorded; the registered faults detected by the new suite in
-  its fault run, each miss corrected or the fault retired as obsolete with an accepted reason; R CMD check and CI green on Linux,
-  Windows and the R floor with debug parity. No time gate.
-- The R2 documentation decision accepted and the editorial pass closed; the
-  strategy-authoring teaching examples render and pass the cold read, and
-  the background articles are moved to blechturm.com and linked.
-- WS17 closed: the stored diagnostic trace redesigned under its accepted
-  synthesis, with the logical trace and every public read unchanged.
-- Debt M1, M5, H5b closed; plots signed off.
-- Final format/data freeze, one lake rebuild, an integrated release record.
-- A certified candidate promoted under the WS13 process.
+Apply [revision 32](#revision-32). Credit accepted closeouts for completed
+work and refresh evidence whose inputs changed.
+
+- **Product.** Every accepted cut is closed with evidence in `tickets.yml`.
+  Retain one execution core, output handler, typed carrier, result reader
+  and durable accounting batch. Preserve snapshot verification, causal
+  decisions, run-level idempotence, RNG equivalence, exact logical
+  diagnostics and explanations without strategy execution on read.
+  WS14a, the plain-suite rebuild and WS17 remain closed. Retain the
+  contract review, fault-campaign decisions and accepted reasons for
+  remaining rule-17 findings.
+- **Research workflow.** Verify cash refusals and the run-list warning.
+  Record the H10 decision and resolve findings from the six workflows.
+  Record the C3 placement, U3 helper and C10 boundary decisions, and
+  close justified API repairs and the M1 audit.
+- **Integrated evidence.** Freeze the v0.3.0 product and formats, rebuild
+  the production lake once and verify the resulting stores. Reproduce
+  the dense oracle, recorded pin outcomes and v0.2.2 reference or record
+  explicit dispositions. Accept the WS3 and WS9 record, including warm
+  books, real grids, read costs, worker budgets and any remaining material
+  costs. Check the terminal fixture on the committed candidate.
+- **Teaching.** Close R2, U1, M5 and H5b, the six signed-off plots,
+  reference and manual updates, and background moves to blechturm.com.
+  Verify the README, rendered articles, site and installed links,
+  v0.3.0 NEWS and standing claim limits. Pass the maintainer's cold read
+  on the executed strategy examples.
+- **Release.** Resolve the WS13 amendment and pass the full rehearsal.
+  Verify the whole suite in both debug modes and debug parity, blocking
+  lint, package build and checks, Linux, Windows, R floor, minimum
+  dependencies, coverage reporting, documentation and registered records.
+  No suite time gate. Reconcile live design indexes and outstanding
+  obligations under the [playbook](../release_ci_playbook.md#release-closeout-design-memory-duties).
+  Certify one commit and archive, obtain maintainer approval, promote
+  that exact candidate to `main` and `v0.3.0` and verify publication.

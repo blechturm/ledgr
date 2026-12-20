@@ -1,12 +1,15 @@
 # ledgr Roadmap
 
-**Role:** living; release-scope front door.
+**Role:** living. Release roadmap.
 **Status:** working
-**Authority:** Release scope only. Once an active cut exists, its packet's
-`tickets.yml` is the sole within-release sequencing authority.
-**Scope update, 2026-10-16:** Maintainer-selected next-release goal and
-[scope dispositions](#next-release-scope-dispositions); no package semantics
-or implementation tickets are changed.
+**Authority:** The roadmap binds release scope and release sequence.
+The [macro plan](ledgr_v0_2_3_spec_packet/macro_plan.md#remaining-order)
+orders uncut work within a release. [tickets.yml](ledgr_v0_2_3_spec_packet/tickets.yml)
+alone sequences an accepted cut.
+
+The maintainer chose v0.3.0 on 2026-12-20 and accepted the
+[remaining scope](#next-release) and [dispositions](#next-release-scope-dispositions).
+This decision changes no package behavior.
 
 This page answers which releases exist, what each release delivered or owns,
 and where its packet lives. It does not duplicate ticket order, RFC
@@ -61,33 +64,50 @@ name commit `7539be45`; its packet is the durable release record.
 | v0.2.0.1 | Released | Availability performance, resume repair, and benchmark closeout. | [packet](ledgr_v0_2_0_1_spec_packet/) |
 | v0.2.1.0 | Released 2026-10-01 | Accounting consolidation, equity events, strategy context, and release hardening. | [packet](ledgr_v0_2_0_2_spec_packet/) |
 | v0.2.2 | Released 2026-10-27 | Long-window point-in-time research, causal history, recursive indicators, scheduling, current-only persistence, and release evidence. | [packet](ledgr_v0_2_2_spec_packet/); [tickets](ledgr_v0_2_2_spec_packet/tickets.yml) |
-| v0.2.3 | Active planning | Research-authoring completion, availability-only execution consolidation, structural memory reduction, and cleanup. | [packet](ledgr_v0_2_3_spec_packet/) |
+| v0.3.0 | In development | One execution core for causal research and results that another researcher can reopen and explain. | [existing v0.2.3 packet](ledgr_v0_2_3_spec_packet/) |
 
 <a id="next-release"></a>
 
 ## Current planning release
 
-**Maintainer decision, 2026-10-16; activated 2026-10-27:** v0.2.3 will complete
-the ordinary research-authoring workflow, consolidate execution onto the
-availability path, and resolve the accumulated maintenance work explicitly
-deferred to this release. Its active packet is
-`inst/design/ledgr_v0_2_3_spec_packet/`; no cut or executable ticket is
-accepted yet.
+**v0.3.0 is the next release after v0.2.2.** On 2026-12-20 the maintainer
+chose this shipping version for the work opened as v0.2.3 on 2026-10-27.
+There is no intervening v0.2.3 release. The packet directory, its
+`packet: "v0.2.3"` key, RFCs, review and benchmark paths, cut numbers,
+workstream IDs and LDG sequence stay intact. Continue in the same packet.
 
-The intended user outcome is a coherent path from declared features and causal
-history, through reusable ordinary-R strategy code and explicit scheduling,
-to portfolio targets and inspectable results. Structural memory reduction and
-practical parallel-worker budgets remain major release outcomes alongside
-that UX goal, retaining the memory direction recorded in the
-[history-wave register's Resume here section](rfc/rfc_history_wave_v0_2_2_decisions.md#resume-here).
+The release is ready when a researcher can import and seal data, write a
+causal strategy, understand a fill or a refusal, test a selection on
+held-out data and hand a run to someone else to reopen and explain.
 
-This decision replaces the former theme-selection wording, with the
-[dispositions below](#next-release-scope-dispositions). It binds release scope,
-not exact APIs, package behavior or within-release order. The owning RFCs
-settle design; the next packet's macro plan and `tickets.yml` settle uncut
-order and cut implementation respectively.
+| Release outcome | What remains for v0.3.0 |
+| --- | --- |
+| Economic evidence | Make cash refusals visible, correct the incomplete-run warning, restore the terminal release check and review how unsettled entitlements cross walk-forward windows. |
+| Research workflow | Test the public API on real tasks, repair demonstrated gaps and decide the core and adapter boundary. |
+| Resource guidance | Compare ledgr with v0.2.2, verify parity and report time and memory by workload and worker count. |
+| Teaching | Finish the documentation and maintenance work below. Execute the retained examples and pass the maintainer's cold read. |
+| Publication | Freeze product and data formats, rebuild the Sharadar lake once, rehearse and promote one certified v0.3.0 candidate. |
+
+The [remaining order](ledgr_v0_2_3_spec_packet/macro_plan.md#remaining-order)
+and [release criteria](ledgr_v0_2_3_spec_packet/macro_plan.md#7-release-definition-of-done)
+apply to this scope. The original theme decision and the changes to its
+commitments are listed in the [dispositions](#next-release-scope-dispositions).
 
 ### Research UX completion
+
+Use six tasks to decide where the public workflow needs repair.
+
+1. Write a simple indicator strategy and inspect its first trade.
+2. Validate a custom indicator against an independent calculation.
+3. Rebalance a portfolio and explain the resulting positions.
+4. Explain a missing or rejected trade from the stored evidence.
+5. Compare candidates on training data and evaluate the selection on
+   held-out data.
+6. Reopen a colleague's run and reproduce the result.
+
+Check whether ordinary R and the public API suffice before adding a
+helper. A new helper surface requires both a demonstrated gap and the
+[helper-bundles decision](rfc/README.md#strategy-helper-bundles).
 
 - Use the [Research Strategy UX Brief](ledgr_v0_2_2_spec_packet/research_strategy_ux_brief.md)
   as design input, not as a wholesale accepted API. Reconcile its goals with
@@ -99,79 +119,40 @@ order and cut implementation respectively.
   Address the remaining demonstrated gaps rather than repeating the broad
   design exercise. History interoperability and interactive inspection checks
   stay with their owning workstreams.
-- Address the remaining reusable strategy-helper, scheduling and bounded
-  portfolio-construction gaps exposed by real research workflows. Keep their
-  separate design routes; this scope does not authorize an optimizer catalogue
-  or trained-model lifecycle.
-- **Teaching the strategy grammar is a top priority (maintainer,
-  2026-10-28).** Once the [strategy authoring RFC](rfc/README.md#strategy-authoring-api)
-  settles the grammar, it is taught by pattern, not by function: fixed mix,
-  filter, rank and rotate, slots, position rules, memory and preservation.
+- **Teaching the strategy grammar** remains a priority from 2026-10-28.
+  Teach the [accepted API](rfc/README.md#strategy-authoring-api) through
+  fixed mix, filtering, ranking and rotation, slots, position rules,
+  memory and preservation.
   - One patterns article gives each pattern its plain-English rule, the
     economics of why it is traded, the executed code and what happens to
     holdings it does not mention. The cold-read strategies are its core.
   - Teaching is an acceptance criterion of the implementation cut, not a
     follow-up: a pattern is done when its article example executes and
     passes the maintainer's cold read.
-  - Guides for users coming from backtrader, bt and zipline follow from the
-    peer suite's authoring lane.
+  - Guides for users of backtrader, bt and zipline follow the deferred
+    peer authoring study.
 
 ### Existing commitments carried forward
 
-- **Committed before the first CRAN release:** consolidate the execution core
-  onto the availability path. Dense mode is frozen meanwhile. The later
-  accepted release-line decision in commit `4397f58f` supersedes Cut 15's
-  earlier both-modes wording; the current owner is
-  [macro-plan execution-core consolidation](ledgr_v0_2_2_spec_packet/macro_plan.md#execution-core-consolidation).
-- **Scheduled surface work:** context-frame views are retired by v0.2.3 Cut 9;
-  current behavior is consolidated in the
-  [context-frame retirement RFC row](rfc/README.md#ctx-frame-retirement).
-  Persisted-data execution placement remains open through its
-  [focused RFC row](rfc/README.md#persisted-data-execution-placement).
-- **Pulse-seed hot path (maintainer, 2026-10-21):** replace per-pulse canonical
-  JSON plus SHA-256 derivation with a cheap, versioned and platform-independent
-  counter rule while preserving deterministic resume, sweep, promotion and
-  parallel behavior and isolation from the caller's RNG. Gate the work on
-  total-run improvement, not merely moving the same hash work into preparation.
-  The exact mapping belongs to the owning cut. Source: the horizon note
-  ["Cheap, versioned pulse-seed derivation"](horizon.md#2026-10-21-execution-cheap-versioned-pulse-seed-derivation).
-- **Memory:** structural memory reduction, phase-level measurements and
-  parallel-worker budgets remain in scope. The persisted-data placement
-  decision above is substantive design work, not a documentation chore.
-- **One output handler (maintainer, 2026-10-20):** replace the persistent and
-  memory output handlers, which stage the same fill events, equity and
-  diagnostics and are held equal by parity tests, with one handler behind a
-  sink interface (DuckDB or memory). This removes the second implementation and
-  its parity suite and closes most of the committed-run-versus-sweep gap,
-  because the sweep stops being a separately optimized engine. It is
-  independent of execution-core consolidation and may go first. Source: lever 2
-  of the horizon entry
-  ["Where the package's weight is"](horizon.md#2026-10-12-architecture-where-the-packages-weight-is-and-the-four-levers-that-reduce-it).
-- **Typed P3-P5 execution batch (maintainer, 2026-10-21):** after the one-output-
-  handler work and execution-core consolidation, remove representation churn
-  across target-delta planning, fill and affordability resolution, accounting
-  application and event publication on the surviving availability path. Start
-  from a bounded comparison of no-fill pulse-heavy, sparse-rebalance and wide
-  all-fill workloads. Candidate changes are reuse of prepared indices, a
-  no-action fast path, one typed pulse batch, one cash/position delta
-  computation, prepared built-in cost resolution and direct typed sink writes.
-  The next macro plan must name the workstream and an end-to-end runtime plus
-  allocation/memory gate; an isolated microbenchmark is not sufficient.
-  Canonical economic output remains exact. An internal typed-R rewrite consumes
-  the existing [fold-phase obligations](rfc/README.md#fold-execution-phase-ownership)
-  without a new RFC. A persistent compiled carrier, fused P3-plus-P4 kernel,
-  new compiled call site or compiled-default change remains with the
-  [compiled-execution-envelope RFC](rfc/README.md#compiled-execution-envelope).
-  Source:
-  ["Typed P3-P5 execution batch"](horizon.md#2026-10-21-execution-typed-p3-p5-execution-batch).
-- **One result reader (maintainer, 2026-10-20):** after execution-core
-  consolidation leaves one run shape, merge the three result-reader families
-  (`R/backtest-results.R`, `R/availability-results.R`,
-  `R/corporate-action-results.R`), which each read the ledger and equity with
-  their own helpers and print paths, into one reader with one print path.
-  Acceptance: every public result table and print is byte-identical or each
-  difference is decided by the maintainer, and no reader re-derives state
-  another already provides. Source: lever 4 of the same horizon entry.
+**Baseline through Cut 46** (2026-12-20, [release record at `c1935431`](https://github.com/blechturm/ledgr/blob/c19354310e7a7b6d04c684fa56f9cc8a73dd1af7/inst/design/ledgr_v0_2_3_spec_packet/tickets.yml)).
+Keep the single execution path for fixed baskets and declared sessions,
+one output handler, the typed fold and accounting records, one reader,
+flat strategy contexts and deterministic pulse seeds. Cuts 43-46 closed
+diagnostic storage, price precision and quantity steps, selective sizing
+and exact FIFO agreement at carried openings. Preserve the logical trace
+and strategy-free reads. Reopen this work for a demonstrated defect.
+
+The [earlier scope](https://github.com/blechturm/ledgr/blob/c19354310e7a7b6d04c684fa56f9cc8a73dd1af7/inst/design/ledgr_roadmap.md#existing-commitments-carried-forward)
+records the reasons for removing the duplicate execution, storage and
+reader paths. The original evidence and rejected alternatives still apply.
+
+- **Memory and placement.** Retain the [history-wave resource commitments](rfc/rfc_history_wave_v0_2_2_decisions.md#resume-here).
+  Set practical worker budgets from concurrent parent and worker peaks.
+  Change worker defaults, daemon reuse or batching only for a material,
+  measured problem and a separate decision. Resolve the
+  [R and DuckDB placement RFC](rfc/README.md#persisted-data-execution-placement)
+  before any broad move of work into DuckDB. The decision is in scope.
+  A subsystem migration would need its own evidence and cut.
 - **Explicit export tiering (maintainer, 2026-10-26):** after this release's
   cleanup work (the prove-or-retire pass over thin surfaces, the
   one-result-reader merge and the export-shape repairs) and before the first
@@ -195,80 +176,42 @@ order and cut implementation respectively.
 
   Source: the horizon entry
   ["Core boundary and incubated sister packages"](horizon.md#2026-10-26-architecture-core-boundary-and-incubated-sister-packages).
-- **Still-live chores:** phase-level memory and parallel-worker budgets, plus
-  the plotting, print/result-reader, and symbol-surface work retained by
-  [macro-plan Section 5](ledgr_v0_2_2_spec_packet/macro_plan.md#5-explicit-non-goals)
-  and the horizon. These remain scoped inputs, not an invented bundle.
-- **Explicitly deferred:** the remaining Section 5 items stay with their
-  named RFC or horizon route until a packet accepts them.
-- **Cross-asset precision design:** after v0.2.2, run the focused
-  [asset-precision and tradability RFC](rfc/README.md#asset-precision-tradability)
-  before changing fixed-decimal price normalization or target quantity
-  granularity. The crypto-readiness evidence is the trigger, not a reason for
-  crypto-specific execution rules.
-- **Affordability and execution policy (maintainer, 2026-10-27):** decide what
-  fills when targets sized at the decision close cannot be afforded at the
-  execution price.
-  - Today the whole cash-consuming fill is rejected, in stable-ID order, and
-    the rejection appears only in diagnostics.
-  - The focused [execution-policy RFC](rfc/README.md#execution-policy)
-    decides the default (rejection or proportional scaling), how it is
-    disclosed, and its OMS lifecycle vocabulary.
-  - It belongs before the first CRAN release because it changes default
-    results for strategies that invest close to fully.
-  - Reporting existing refusals in `print()`, the summary and run completion
-    needs no RFC and may land earlier.
-
-  Source: strategy-grammar spike stage 1 (`spike/strategy-grammar` at
-  `55511d2f`).
-- **Peer benchmark suite (maintainer, 2026-10-28):** the peer benchmark grows
-  from one workload into the suite parked in horizon "A suite of peer
-  workloads, not one" (2026-10-01, with its memory, parity and PyBroker
-  addenda), in this release.
-  - Lanes: dense conventional parity; scaling geometry, including narrow and
-    long intraday; whole-universe portfolio construction; one point-in-time
-    demonstration that is never ranked; and an authoring lane, the same
-    strategy written for each peer, which the strategy-grammar benchmark
-    (bt, PMwR) started.
-  - Peers, chosen by authoring model (maintainer, 2026-10-28): quantstrat,
-    PMwR, backtrader, bt, zipline-reloaded and PyBroker v2, each in the
-    lanes where it is informative rather than in every lane. TradeStation,
-    Pine and AmiBroker enter only as a non-executed reference table in the
-    authoring lane. vectorbt is rejected: it is a vectorized whole-history
-    engine, so its rows would measure that architectural difference rather
-    than ledgr's parity, cost map or grammar. LEAN stays out on setup cost.
-  - The dense parity lane is the byte-for-byte regression oracle for
-    execution-core consolidation (horizon, 2026-10-12), so it lands before
-    dense mode is removed.
-  - Route: the [accepted peer-suite synthesis](rfc/rfc_peer_benchmark_suite_v0_2_3_synthesis.md)
-    (2026-10-28), then WS3 lane cuts. The
-    [benchmark-methodology row](rfc/README.md#benchmark-methodology) tracks
-    remaining obligations; synthesis Sections 5-6 own their cut routes.
-  - The publication rule is unchanged: no public performance claim until the
-    suite exists and its results are accepted.
+- **Affordability (2026-12-20).** Keep the [existing cash priority and
+  whole-fill refusal](contracts.md#contract-availability-affordability).
+  A next-open gap or fees can prevent a purchase even when the target fit
+  at the decision close. Show these refusals in print, summary and run
+  completion, with the underlying diagnostics available after reopen.
+  Completing the window and filling every request are separate facts.
+  Defer proportional scaling, partial fills and their order-lifecycle
+  vocabulary to the [execution-policy RFC](rfc/README.md#execution-policy)
+  before changing defaults or making a first CRAN release. A new allocation
+  rule would change which trades execute.
+- **Performance evidence (2026-12-20).** Keep the dense parity oracle,
+  the recorded pre-switch outcomes, the v0.2.2 comparison, separate
+  fixed-basket and Sharadar results, real parameter grids, warm independent
+  books, and durable read and memory measurements. They answer what
+  ledgr can reproduce and what a researcher can run on a given machine.
+  The six-engine comparison, peer provisioning, authoring study and
+  public report move to a separate [benchmark project](rfc/README.md#benchmark-methodology).
+  The [accepted suite design](rfc/rfc_peer_benchmark_suite_v0_2_3_synthesis.md#6-future-obligations-and-routes)
+  retains the peer selection, evidence requirements and publication rule.
+  No public performance claim until the complete suite and reproducible
+  report are accepted.
 - **Inventory decisions (maintainer, 2026-10-27):** these come from the
   [inventory reconciliation](https://github.com/blechturm/ledgr/blob/ea580bc6b1d345f7aae9e6836b4f12fe94e18afe/inst/design/ledgr_v0_2_3_spec_packet/inventory_reconciliation.md).
-  - **First CRAN release:** a version below 0.3.0. No version number is
-    committed. Work bound to "the first CRAN release" keys on that release,
-    not on v0.2.3. Whether ledgr goes to CRAN at all is undecided
-    (maintainer, 2026-11-26); until then such work waits, and the
-    no-backward-compatibility rule holds.
-  - **Caller RNG:** with `seed = NULL`, save and restore the caller's RNG
-    around worker start and stop. This is the 2026-10-22 decision that missed
-    its cut.
-  - **RNG reproducibility bug (2026-10-27):**
-    - A stochastic strategy seeded from `ctx$pulse_seed`, as the contract
-      advises, differs between one and two workers. ledgr seeds without
-      pinning the RNG kind, and the workers use another generator.
-    - One workstream fixes it together with the caller-RNG item: pin the RNG
-      kind wherever ledgr seeds; widen preflight's RNG detection; document one
-      recipe for stochastic strategies; test 1-worker against 2-worker
-      equivalence.
-
-    Source: [NMOF probe](../../dev/spikes/nmof-probe/probe_findings.md).
-  - **Stale RFC states:** persisted-data execution placement and
-    portfolio-construction move from Parked to Due and are taken up in this
-    release.
+  - **CRAN (amended 2026-12-20).** v0.3.0 is a pre-CRAN release.
+    The former below-0.3.0 target lapses. Whether to submit remains open.
+    Export tiering, the first-release NEWS collapse and CRAN-only preparation
+    wait for that decision. Keep the [pre-CRAN policy](rfc_cycle.md#pre-cran-compatibility-policy)
+    and the existing platform and minimum-dependency checks.
+  - **RNG.** Cut 4 closed the pulse-seed and caller-RNG work. Retain the
+    one- and two-worker equivalence check and documented stochastic recipe.
+    Wider ambient RNG detection remains parked under Cut 4 decision (11).
+  - **Walk-forward settlement.** Review how the next window receives
+    unsettled entitlements. Record whether to keep reconstruction from
+    the ledger or address a demonstrated problem before the freeze.
+    Preserve [continuous carry](contracts.md#contract-execution-walk-forward-folds)
+    and its agreement with a single run.
   - **Debt:**
     - the defensive-code and complexity audit, including the large test
       files;
@@ -296,25 +239,19 @@ order and cut implementation respectively.
     and keeps the article's source length flat. Excluded: a first-run equity
     plot in the README or Quickstart, a Sweeps parameter heatmap, and a
     Walk-Forward degradation chart while the example has two folds.
-- **Promotion proof after the next core release:** keep the completed crypto2
-  readiness work private through v0.2.2 and the next release's performance,
-  memory, execution-core and cleanup work. Once those outcomes are accepted,
-  open a separately versioned public `ledgr.crypto2` sister package with a
+- **Private spot-crypto proof.** Keep the adapter, downloader and vendor
+  data private for v0.3.0. After the core release, the separate
+  `ledgr.crypto2` packet owns a public sister package with a
   user-run downloader, local cache, native snapshot adapter, synthetic tests
   and one point-in-time top-100 article. It publishes no provider rows and is
   release-adjacent promotion evidence, not a blocker for the core tag.
 
 ### Deferred maintenance inventory
 
-Carry forward the plotting, print/result-reader and symbol-surface work, and
-every item explicitly deferred to this release in
-[macro-plan Section 5](ledgr_v0_2_2_spec_packet/macro_plan.md#5-explicit-non-goals)
-and the horizon. At packet preparation, reconcile each against the completed
-v0.2.2 tree and record one disposition: already completed, included,
-superseded with a named replacement, or explicitly deferred again by the
-maintainer with a reason and route. Inclusion in the inventory does not turn
-a design question into a cleanup ticket. Other v0.2.2 non-goals and parked
-horizon ideas are not automatically promoted.
+Use the [original inventory](https://github.com/blechturm/ledgr/blob/ea580bc6b1d345f7aae9e6836b4f12fe94e18afe/inst/design/ledgr_v0_2_3_spec_packet/inventory_reconciliation.md)
+and the accepted cuts to close the remaining debt. Credit completed work
+once. Give any further deferral a maintainer decision, reason and receiving
+workstream. Other parked ideas retain their existing triggers.
 
 The [export shape audit](audits/v0_2_2_export_shape_audit.md) of 2026-10-26
 is a named input to this inventory. Its nine findings carry their routes in
@@ -331,24 +268,32 @@ commitment above.
 | `ledgr_roadmap.md` | Next release: selection from themes | amended | Next release: dated goal, UX scope, carried commitments and maintenance inventory above |
 | `ledgr_roadmap.md` | Later direction: portfolio construction | amended | Next release owns bounded research-authoring gaps; Later direction retains broader portfolio construction |
 | `rfc/rfc_history_wave_v0_2_2_decisions.md` | Resume here: structural memory reduction and Session E budget work | unchanged | Resume here; memory remains a major next-release outcome and the WS3/WS4 budget decisions stay with Session E |
+| `ledgr_roadmap.md` | Active release, first CRAN target and prior v0.2.3 scope | amended | [Current planning release](#next-release) and [carried commitments](#existing-commitments-carried-forward), maintainer 2026-12-20 |
+| [OMS synthesis](rfc/rfc_ledgr_oms_seed_synthesis.md#2-roadmap-sequencing) | Section 2 version assignments for OMS, execution policy and paper trading | superseded | [Later direction](#later-direction) retains the dependency order |
+| [Peer synthesis](rfc/rfc_peer_benchmark_suite_v0_2_3_synthesis.md#6-future-obligations-and-routes) | D1, D11 and Sections 6 and 8, scheduling of external lanes | amended | [WS3](ledgr_v0_2_3_spec_packet/macro_plan.md#ws3-peer-benchmark-suite-x4-full-scope) retains internal evidence and defers the comparison |
+| [Peer synthesis](rfc/rfc_peer_benchmark_suite_v0_2_3_synthesis.md#6-future-obligations-and-routes) | Qualification, completeness and publication requirements | unchanged | D1-D11, Section 6 and Amendment 1 |
+| [Execution policy](rfc/README.md#execution-policy) | v0.2.3 delivery of the policy RFC | amended | [Affordability](#existing-commitments-carried-forward) retains disclosure and defers policy design |
 
 The [horizon](horizon.md) retains non-binding questions and the
 [RFC pipeline](rfc/README.md) retains accepted obligations.
 
 ## Later direction
 
-The [2026-10-16 scope decision](#next-release-scope-dispositions) promotes only
-the bounded portfolio-authoring work named above from this later direction.
+**Maintainer amendment, 2026-12-20.** The version labels in
+[OMS sequencing](rfc/rfc_ledgr_oms_seed_synthesis.md#2-roadmap-sequencing)
+no longer schedule the OMS or its public liquidity and execution API for
+v0.2.x, or a paper adapter for v0.3.0. Keep the economic prerequisites and
+coordinate the execution policy with the order lifecycle. The OMS precedes
+a paper adapter, which precedes a live adapter. Small-scale live trading
+remains a v1.0.0 direction. No additional trading capability follows from
+the release number.
 
-Later releases may take exact equity quantity settlement, opt-in factor or
-prediction evidence (LFB-028), fitted-transform and ML lifecycle work,
-broader portfolio construction, external point-in-time regressors, liquidity and
-capacity, OMS/paper trading, and production observability. The accepted
-[OMS synthesis sequencing](rfc/rfc_ledgr_oms_seed_synthesis.md#2-roadmap-sequencing)
-still places a paper adapter before a live adapter and small-scale live trading
-at v1.0.0; no calendar date is currently bound. These are directions, not
-promises. Promotion starts in the RFC pipeline or an accepted packet; until
-then the horizon remains non-binding.
+Short selling and leverage, new asset classes, exact equity quantity
+settlement, broader portfolio construction, point-in-time regressors,
+optional prediction evidence (LFB-028), fitted models and production
+observability stay with their future designs. Revisit shared memory or
+further compiled acceleration only on measured need. A separate public
+crypto adapter and the peer study can proceed independently after v0.3.0.
 
 ## Boundary
 
