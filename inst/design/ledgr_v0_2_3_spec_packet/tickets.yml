@@ -9791,7 +9791,12 @@ cuts:
       "r","m","c","k", master_seed=1L, ledgr_version=v). For v of "0.2.2",
       "0.3.0", "0.3.0" the IDs began 6b64b15a, 15b5b0db, 15b5b0db.
       Use fresh fixtures. Separate expected version effects from economic
-      differences. Keep prior records attributed to their original builds.
+      differences. Cut 47 close-review clarification (F2): the session ID
+      also supplies the prefix of fold test run IDs (R/walk-forward.R:1143-1144)
+      and the source sweep of walk-forward candidate reproduction keys
+      (R/walk-forward-inspection.R:295, contract-execution-identity). WS3
+      owns the session input wording follow-up. Keep prior records attributed
+      to their original builds.
       Reserve the production lake rebuild for the final freeze. No hot
       path changes or performance claim, so no paired timing window.
     sequencing: >-
@@ -10744,6 +10749,14 @@ workstreams:
     name: "One v0.3.0 release identity on the existing packet"
     cut: 47
     status: "in_progress"
+    close_review: >-
+      Round 1 (2026-12-20), fresh Claude CLI (Opus 5.5) on a1c6f253..fb7752d1
+      plus 7becfde2, brief drafted by Codex. CHANGES_REQUIRED in
+      [ws77_close_review.md](ws77_close_review.md). F1 corrected the
+      execution-policy state to Obligations open. F2 recorded the derived
+      IDs and routed wording to WS3. F3 and F4 route the reference index
+      and article to WS12 with an early WS13 site check. Provisional
+      pending maintainer review of the brief and response together.
     depends_on_workstream: null
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "after LDG-3359 verification and before Cut 47 closes", reason: "Branch, current routing, installed version and release notes must agree while preserving historical evidence and explaining the version-dependent session identity."}

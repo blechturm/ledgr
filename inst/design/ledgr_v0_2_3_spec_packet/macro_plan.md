@@ -377,6 +377,12 @@ Cut 27. Use matched builds for ratios. Preserve the earlier records.
   the dense oracle, pin outcomes and private real-data reference, or bring
   each difference to the maintainer with its cause and owning decision.
   Distinguish changed execution rules from numerical drift.
+  For walk-forward, isolate the package-version effect on the session ID,
+  derived fold test run IDs and candidate reproduction keys. Before the
+  comparison, WS3 owns reconciliation of the session input list in
+  [execution identity](../contracts.md#contract-execution-identity) with
+  [the version input](../../../R/walk-forward-identity.R#L222-L236).
+  Bring the wording to the maintainer. Keep the existing identity rule.
 - Measure fixed baskets and point-in-time Sharadar separately. Include
   cold preparation, warm independent books, feature preparation, a durable
   run through results, reopening, full diagnostics, a single explanation
@@ -819,6 +825,14 @@ collation (H5b) before regenerating help. Credit existing work in the
 defensive-code and complexity audit (M1), including tolerances, store-open
 retry and large tests. Complete any product corrections before the freeze.
 
+[Cut 47 review](ws77_close_review.md) follow-ups for WS12:
+- Repair the pkgdown reference index before the early WS13 site check.
+  Check the retired `LEDGR_LAST_BAR_NO_FILL` and `ledgr_backtest` topics
+  in `_pkgdown.yml` against current help and retain the result methods.
+- During the stage E editorial pass, update the current research layer
+  description in `vignettes/research-to-production.qmd` and its rendered
+  article. Preserve version labels on historical measurements.
+
 After WS11, close the reference-help audit (M5) and the six plots (M7)
 under the [roadmap sign-off rules](../ledgr_roadmap.md#existing-commitments-carried-forward).
 Update the design manual for the switched core. Correct the README's
@@ -992,6 +1006,9 @@ in the numbered v0.3.0 NEWS entry. M6 waits for CRAN.
 [Revision 32](#revision-32) separates early repair of the release checks
 from the final publication cut.
 
+- **Early site check.** After WS12 repairs the reference index flagged
+  by [Cut 47](ws77_close_review.md), run `dev/build-site.R` in a clean
+  checkout and verify the site before the final rehearsal.
 - **Early release check.** The [required terminal fixture](../release_ci_playbook.md#standing-release-claim-gates)
   failed at the first decision on `c1935431`. The
   [strategy](../../../dev/bench/v0_2_2_long_window_regression/terminal_release.R#L103-L116)
