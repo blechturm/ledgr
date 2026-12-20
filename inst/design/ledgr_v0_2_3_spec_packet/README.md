@@ -26,7 +26,7 @@ the lot book flat) closed on 2026-12-19. Cut 45 (macro WS10: the optional
 sizing basis, `ledgr_adjust_basis()` and `ledgr_target_adjust(basis = )`)
 closed on 2026-12-19. Cut 46 (LDG-3339: a carried opening's positions
 equal the nets of its FIFO lots exactly, otherwise configuration refuses)
-was accepted on 2026-12-20 and is in implementation. The
+closed on 2026-12-20. The
 [macro plan](macro_plan.md#ws14-performance-convergence-checkpoint)
 holds the remaining release choices.
 Authority: routing only. The roadmap owns scope, the macro plan owns uncut

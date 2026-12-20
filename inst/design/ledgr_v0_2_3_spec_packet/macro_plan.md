@@ -2326,7 +2326,7 @@ implementation.
   It keeps the disposition's cash, quantity and realization rules
   ([accounting events](../contracts.md#contract-execution-accounting-events))
   and keeps this witness. Its cut and its place in the order are the
-  maintainer's to set. **Placed as Cut 46 (accepted 2026-12-20).** Measured
+  maintainer's to set. **Placed as Cut 46 (accepted and closed 2026-12-20).** Measured
   on 85fbbd32: Cut 44's lot-derived position and whole close already fixed
   this witness (no test held it); a carried opening whose stated position
   differs from its lots' net still refused at a delisting or left a short

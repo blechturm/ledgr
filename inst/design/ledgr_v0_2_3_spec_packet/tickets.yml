@@ -9405,8 +9405,38 @@ cuts:
   - id: 46
     name: "A carried opening's positions equal its lots exactly (LDG-3339)"
     cut: "2026-12-20"
-    status: "accepted"
+    status: "closed"
     revision: "3, applying cut_review_46.md F1 to F4 and cut_review_46_round2.md R1 as written (2026-12-20). Accepted 2026-12-20."
+    closeout: >-
+      The maintainer accepted the close of Cut 46 on 2026-12-20 ("yes"),
+      answering "Do you accept the contract sentence and workstream 76, and
+      close Cut 46?". No push. Keep LDG-3339. A carried opening that
+      supplies FIFO lots must name exactly its nonzero opening positions in
+      them, and each position must equal its lots' FIFO-order net exactly
+      (the reduction ledgr_lot_book_from_opening() uses, not sum()); a
+      duplicated position name or lots whose book overflows cannot match;
+      anything else refuses with ledgr_invalid_config before any store
+      write, also when a stored run is reopened. Only R/config-validate.R
+      changed under R/; the kernel, whole close, disposition, runner and
+      walk-forward are unchanged; no stored format, identity rule or schema
+      changed. Measured: Cut 44 had already fixed the ticket's delisting
+      witness; the remaining exposure was a hand-set carried opening, which
+      refused at a delisting or left a short lot on a sale to zero.
+      Walk-forward's hand-over is exact and accepted unchanged. Witnesses:
+      the ticket's delisting after fractional trading, a two-window carry
+      session delisted in window 2, and nine refusals with the exact
+      three-lot opening accepted and reopened. Final tree: whole suite 8,738
+      expectations, 0 failed, debug on and off; debug comparison identical;
+      lint 0. Timing: not run, by the maintainer's disposition. Reviews:
+      the cut review took two rounds (CHANGES_REQUIRED, PASS_AFTER_PATCHES)
+      and the close review two (CHANGES_REQUIRED for two check gaps and a
+      witness, corrected; PASS). Four independent verdicts over one
+      completed ticket (4.000, measured, not gated); no dropped tickets.
+      Contract text accepted as installed: the carried-opening sentence in
+      the continuous carry bullet (contract-execution-walk-forward-folds).
+      Maintainer decisions: fix LDG-3339 now as a cut; the cut's
+      acceptance; skipping the timing run; the close. The affordability
+      decision remains the maintainer's. No push authorized.
     accepted: >-
       2026-12-20 by the maintainer. Asked "Do you accept Cut 46 as drafted
       at commit f436171f, so I can start on ticket LDG-3339? And should I
@@ -10555,7 +10585,11 @@ workstreams:
   - id: 76
     name: "A carried opening's positions equal its lots exactly (LDG-3339)"
     cut: 46
-    status: "in_progress"
+    status: "complete"
+    accepted: >-
+      2026-12-20: the maintainer accepted the close review after round 2
+      (PASS), the installed contract sentence and the close of Cut 46
+      ("yes"). No push.
     close_review: >-
       Round 1 (2026-12-20), Codex in a clean context on 2cbcfadc against
       85fbbd32, brief drafted by Claude ([ws76_close_review.md](ws76_close_review.md)):
