@@ -8,8 +8,8 @@ This file does not create package behavior, accept a decision or authorize
 implementation.
 
 Release `v0.3.0` on `release/v0.3.0` keeps the [v0.2.3 packet](ledgr_v0_2_3_spec_packet/README.md).
-See [tickets.yml](ledgr_v0_2_3_spec_packet/tickets.yml) for Cut 47 (release
-identity), its status and the implementation sequence.
+See [tickets.yml](ledgr_v0_2_3_spec_packet/tickets.yml) for cut status,
+review records and the implementation sequence.
 
 Use this page to identify the shortest authoritative route. Do not infer
 authority from a filename, version number, modification date or proximity to

@@ -30,9 +30,9 @@ the lot book flat) closed on 2026-12-19. Cut 45 (macro WS10: the optional
 sizing basis, `ledgr_adjust_basis()` and `ledgr_target_adjust(basis = )`)
 closed on 2026-12-19. Cut 46 (LDG-3339: a carried opening's positions
 equal the nets of its FIFO lots exactly, otherwise configuration refuses)
-closed on 2026-12-20. The maintainer accepted Cut 47 revision 2 for
-the v0.3.0 release identity on 2026-12-20. See [Cut 47 status and
-evidence](tickets.yml) and the [remaining order](macro_plan.md#remaining-order).
+closed on 2026-12-20. Cut 47 aligned the v0.3.0 release identity and
+closed on 2026-12-20. See [cut status and evidence](tickets.yml) and the
+[remaining order](macro_plan.md#remaining-order).
 
 ## Start here
 

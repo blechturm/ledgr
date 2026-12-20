@@ -9719,8 +9719,27 @@ cuts:
   - id: 47
     name: "Set the release identity to v0.3.0"
     cut: "2026-12-20"
-    status: "accepted"
+    status: "closed"
     revision: "2, drafted by Codex on 2026-12-20. Restored the planning headers and specified the governance comparison for F1. Focused re-review passed. Accepted 2026-12-20."
+    closeout: >-
+      On 2026-12-20 the maintainer accepted the close review and closed
+      Cut 47. Workstream 77 and LDG-3359 complete stage A. No push.
+      The branch, active routes, DESCRIPTION and NEWS agree on v0.3.0.
+      The packet retains v0.2.3 and v0.2.2 remains the last publication.
+      Version-dependent records and walk-forward IDs are accounted for
+      below. No change to snapshot or run configuration identity, store
+      format, execution or historical evidence. See LDG-3359 for fb7752d1
+      and 7becfde2. Both Windows suite runs passed 8,741 expectations,
+      debug comparison agreed and Windows and WSL checks passed. The
+      existing site failure remains with WS12 and WS13.
+      Two independent Codex cut reviews (CHANGES_REQUIRED, PASS) and two
+      independent Claude CLI Type 1 close reviews (CHANGES_REQUIRED, PASS)
+      give four verdicts over one completed ticket (4.000, measured only).
+      No dropped tickets or own-session verdicts. The cut finding repaired
+      planning headers. Close findings corrected RFC routing and identity
+      accounting and assigned the site and teaching follow-ups (dc231faa,
+      focused PASS recorded in f99b4d00). The maintainer accepted the
+      revision 2 framing and implementation, then the close review.
     accepted: >-
       On 2026-12-20 the maintainer accepted the review framing and Cut 47
       revision 2, authorized implementation and requested a fresh Claude CLI
@@ -10748,7 +10767,8 @@ workstreams:
   - id: 77
     name: "One v0.3.0 release identity on the existing packet"
     cut: 47
-    status: "review_pending"
+    status: "complete"
+    accepted: "2026-12-20 by the maintainer, including the close review framing and focused PASS."
     close_review: >-
       Round 1 (2026-12-20), fresh Claude CLI (Opus 5.5) on a1c6f253..fb7752d1
       plus 7becfde2, brief drafted by Codex. CHANGES_REQUIRED in
@@ -10763,8 +10783,7 @@ workstreams:
       read the source, diff, probes and logs. The second checked the diff
       and sources. WS3 should include both ledgr_version and
       walk_forward_schema_version in the wording reconciliation.
-      The close reviews remain provisional pending maintainer acceptance
-      of their framing and the workstream close.
+      The maintainer accepted both rounds on 2026-12-20.
     depends_on_workstream: null
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "after LDG-3359 verification and before Cut 47 closes", reason: "Branch, current routing, installed version and release notes must agree while preserving historical evidence and explaining the version-dependent session identity."}

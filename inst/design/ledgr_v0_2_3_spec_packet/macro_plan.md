@@ -287,7 +287,7 @@ and do not allocate ticket or workstream numbers.
 
 | Stage | Work and exit condition |
 | --- | --- |
-| A. Release identity and scope | The roadmap sets v0.3.0. In a later cut align the active indexes, packet introduction, agent notes, RFC routes and release branch with this decision. Keep historical paths. Set DESCRIPTION and NEWS before final records under rule 5. |
+| A. Release identity and scope | Closed in [Cut 47](tickets.yml) on 2026-12-20. The active indexes, agent notes, RFC routes, release branch, DESCRIPTION and NEWS use v0.3.0. Historical paths and numbering remain in place. Rule 5 still governs final records. |
 | B. Economic transparency and correctness | Start with WS10 disclosure, the run-list warning and the broken terminal release check. Resolve H10 and demonstrated accounting defects before the freeze. |
 | D. Research workflow and public API | Alongside B, run WS11's six tasks, resolve the helper and core-boundary decisions, then cut demonstrated repairs. Complete the WS12 code audit here. Close feature work on the existing core. |
 | C. Performance and resources | Prepare the WS3 and WS9 protocols early. Measure the retained product after B and D, settle worker budgets and any justified changes, then repeat affected checks. |

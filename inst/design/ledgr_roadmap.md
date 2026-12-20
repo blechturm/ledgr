@@ -285,9 +285,9 @@ commitment above.
 The [2026-12-20 horizon audit](ledgr_v0_2_3_spec_packet/horizon_open_classification.md)
 records the remaining questions and the evidence for retiring earlier
 proposals. The [RFC pipeline](rfc/README.md#rfc-pipeline) retains accepted
-obligations. This reconciliation changes no release scope. Cut 47 aligned
-the release identity. Its [workstream 77 record](ledgr_v0_2_3_spec_packet/tickets.yml)
-still awaits maintainer acceptance of the close review.
+obligations. This reconciliation changes no release scope. The maintainer closed
+[Cut 47](ledgr_v0_2_3_spec_packet/tickets.yml) on 2026-12-20. The release
+identity is in place. Economic transparency and correctness come next.
 
 ## Later direction
 

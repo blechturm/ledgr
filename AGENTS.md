@@ -85,7 +85,7 @@ Current planning context (2026-12-20):
   implementation authority.
 - v0.3.0 on `release/v0.3.0` retains the v0.2.3 packet. See
   [remaining order](inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md#remaining-order)
-  and [Cut 47 status](inst/design/ledgr_v0_2_3_spec_packet/tickets.yml).
+  and [current cut status](inst/design/ledgr_v0_2_3_spec_packet/tickets.yml).
   Measure, cut, get Codex cut review, then implement. Each cut must be release-ready and record identity impact.
 - `inst/design/contracts.md` binds shipped behavior. Accepted sections bind
   their stated pending scope; incorporated evidence binds only the promoted
