@@ -10081,6 +10081,232 @@ cuts:
       clarifications address both optional notes by naming the shared
       printer and dating the round 1 disposition. The maintainer accepted
       the focused framing and response on 2026-12-20.
+  - id: 49
+    name: "Restore the release-only terminal and freeze check"
+    cut: "2026-12-20"
+    status: "open"
+    revision: "2, accepted with N1 and N2 on 2026-12-20 against fd2c2398."
+    accepted: >-
+      The maintainer accepted the focused review framing and revision 2
+      on 2026-12-20, authorized both clarifications and implementation,
+      and requested a fresh Claude CLI close review. No push.
+    opening: >-
+      Stage B, macro WS13 early release check. Can the committed v0.3.0
+      build reproduce the registered terminal scenario, including an
+      interruption during a freeze, and detect a wrong answer? A passing
+      package suite does not answer this. Restore the existing release-only
+      command and its independent record check. This is a rehearsal of one
+      standing gate. Repeat it on the final committed release candidate.
+    authority: >-
+      inst/design/ledgr_roadmap.md#next-release, macro_plan.md#remaining-order,
+      revisions 32-33, WS13:1063-1073 and rules 2, 4-6, 9-11 and 16.
+      inst/design/release_ci_playbook.md:245-250 (LDG-2961) remains in force.
+      inst/design/contracts.md groups contract-verification-terminal-and-snapshot-gates,
+      contract-verification-release-gates, contract-snapshot-identity-and-verification,
+      contract-execution-identity, contract-strategy-decision-axis,
+      contract-availability-targets, contract-availability-valuation,
+      contract-strategy-outputs, contract-persistence-fold-evidence,
+      contract-persistence-completion-evidence, contract-persistence-run-discovery
+      and contract-result-completion-and-valuation. Direct repair of this
+      gate only. The current release playbook still governs certification.
+    measured_inputs: >-
+      Windows 11 x64, R 4.6.1, DuckDB 2.0.1, LEDGR_INTERNAL_DEBUG=1.
+      Below D is dev/bench/v0_2_2_long_window_regression and H is
+      dev/bench/v0_2_2_release_closeout/evidence/release_gate_terminal_5fb8aad8.
+      Use absolute paths, an unchanged product tree and a new output directory.
+      (1) On fd2c2398, Rscript --vanilla D/run_release.R --release terminal
+      <repo> <out> exited 1 in 5.31 s at terminal-straight's first decision,
+      1998-01-05T21:00:00Z. D/terminal_release.R:111 requests ctx$vec,
+      refused at R/pulse-context.R:224. No output directory. Without
+      --release the wrapper refused before dispatch (D/run_release.R:1-14).
+      The child loads source with compilation disabled
+      (D/terminal_release.R:29-34). This is a failure observation only.
+      (2) In a fresh session with the installed Cut 48 build b425098d
+      (R, src, DESCRIPTION, NAMESPACE and tests unchanged through fd2c2398),
+      testthat::test_dir("tests/testthat", package="ledgr", load_package="installed",
+      filter="^(persistence-completion-evidence|verification-terminal-and-snapshot-gates)$")
+      passed 70 and 22 expectations, zero failures, errors, warnings or skips.
+      The interruption test at test-persistence-completion-evidence.R:84-112
+      and the transfer-failure test at test-verification-terminal-and-snapshot-gates.R:14-51
+      exercise different failures. Neither runs this 504-session fixture.
+      (3) Rscript --vanilla D/check_terminal_record.R H/terminal_release.json
+      --self-test printed LWREG_TERMINAL_CHECK_OK. The same command on
+      D/evidence/ws54_terminal/terminal_release.json exited 1. Comparing the
+      parsed objects to D/evidence/terminal_release/expected.json (Git blob
+      d2f5c5752a17d014ca90491812d13ab701467ca3), the WS54 outputs and
+      snapshot hash agree. Only snapshot_id differs in the snapshot and
+      four identity arms. Commit 5fb8aad8 fixed the ID to terminal-release-v1.
+      Use H as the passing historical control despite D/README.md:131-136.
+      (4) In separate temporary copies of H's JSON, replace one value with
+      "gutted", write with jsonlite (simplifyVector FALSE on read, auto_unbox
+      TRUE, null "null", digits NA on write), then run the checker. Changing
+      outputs.equity[42] or native_identities.interrupted.config_hash failed.
+      Changing commit or package_version passed. D/check_terminal_record.R:12-19
+      compares only snapshot, native identities and outputs. Verify enclosing
+      provenance independently against the candidate at evidence capture.
+      Neither value belongs in a fixed cross-commit economic comparison.
+    revision_2_probe: >-
+      F1-F2, 2026-12-20. Same Windows/R/DuckDB/debug settings as above,
+      Rtools45 GCC 14.2.0. Disposable clean clone of fd2c2398 with no
+      objects or DLL. R CMD INSTALL --preclean -l <empty-lib> <clone>
+      left tracked sources clean. The SHA-256 of src/ledgr.dll was
+      9be5576e3f47d71f52946068006215f443548f3ddf0dc3ae3e813aa976e6adeb.
+      pkgload loaded a temporary copy. Its path differed and its bytes
+      matched on both runs. Never require the two paths to be identical.
+      For reproduction, copy D/run_release.R, helpers.R, terminal_release.R
+      and evidence/terminal_release/expected.json outside the clone,
+      preserving relative paths. Change only the scratch fixture. In the
+      original strategy, change line 105's condition to
+      isTRUE(params$interrupt) && isTRUE(getOption("ledgr.probe.interrupt"))
+      && identical(ctx$ts_utc, params$interrupt_at), signal rlang::interrupt()
+      there, use ctx$buyable & is.finite(ctx$close) at 111 and call
+      ledgr_target_rebalance(ctx, weights = weights, invest_fraction = 0.98,
+      capital_base = "remaining_equity") at 115. Leave params unchanged.
+      Set that option TRUE only around the first terminal-resumed call,
+      catch interrupt, read the failed identity fields by run ID and expect
+      FAILED. Keep every other historical check. Compare the loaded DLL
+      digest with the fresh build. Run Rscript --vanilla <copy>/run_release.R
+      --release terminal <clone> <new-out> twice in separate processes.
+      Both attempts interrupted at session 140 and reported FAILED,
+      "Run interrupted before completion." and no completion evidence.
+      Each retry reached DONE. Both commands exited 1 only at comparison
+      with the historical expectation (14.71 and 15.31 s). The second
+      probe also compared unformatted public tables. Reopen was identical.
+      After restart only ledger event_id and run_id and diagnostic run_id
+      differed (678 ledger, 504 equity, 17,017 diagnostic rows).
+      Both output files had SHA-256
+      12a035e0f6eb849930ffce18f1e02bbb357666f39ecd2dc00c30d75d06ac7fed.
+      D/check_terminal_record.R <out>/terminal_release.json --self-test
+      also exited 1 on each, before its self-tests, with "Terminal record
+      differs from its oracle". Local probe logs and delta.csv are under
+      %TEMP%/ledgr-cut49-fd2c2398-7202065d on the verification host.
+      Recursively compare keys, arrays in order and typed scalar values
+      under snapshot, native_identities and outputs against the original
+      expectation and H. Both yield the 16 paths below. Changing T10's
+      write-off from 0 to 1 in an output copy added exactly /outputs/events/403
+      (zero-based) with equity unchanged. The probe never used --accept.
+      Its comparison demonstrates the proposed correction, not a gate pass.
+    measured_delta: >-
+      F1 and F5. The reference is the historical Git blob in measured_inputs
+      (3). A ranges over exactly straight, reopened, interrupted and resumed.
+      Values below are the observed replacements or additions, not new
+      values for every future build. Paths use JSON Pointer escaping.
+      (a) /snapshot/snapshot_hash and /native_identities/A/snapshot_hash
+      become 871b5668471f4a0655de06f87bf9c648b1d95f19e26d0ed40a9c99d4aff84bed
+      under snapshot rule 5 (contracts.md:1099-1107). Same fixture and ID.
+      (b) /native_identities/A/strategy_source_hash becomes
+      42b0662cfe89dc3cd4635f89550152d2a8c25d7450d03416e1aca51c33654658
+      for the corrected function above (R/strategy-provenance.R:59-77).
+      (c) /native_identities/A/config_hash becomes
+      9fcd4065b56a0f4eeea2b29314fafcb8a9b3f24fccee2a31fa375fe3c3f1a431
+      for straight and reopened, and
+      b928111b12ea8fe75630e42029a9e07792b2a1e48b45f90ed4bbc2f792f053dd
+      for interrupted and resumed. Rule 7 binds current snapshot content
+      and strategy provenance with distinct interrupt parameter values
+      (contracts.md:815-825, R/backtest-config.R:38-51,287-294,
+      R/config-hash.R:1-40). Neither parameter hash changed.
+      (d) Add /outputs/diagnostics/sizing~1recorded~1sizing_rounded = 688,
+      /outputs/diagnostics/sizing~1recorded~1sizing_liquidation = 1 and
+      /outputs/diagnostics/sizing~1unavailable~1sizing_intent_unavailable = 1.
+      The rounded rows span 24 rebalance pulses. At session 253 T10's
+      omitted buyable position goes from 778 to target zero with no close.
+      The missing execution bar prevents that sale. Session 2's raw hold
+      supplies the one unavailable notice (contracts.md:2180-2193,
+      R/fold-loop.R:975-985). No other paths changed, including the warning,
+      every existing diagnostic count, economic outputs and all IDs.
+    decisions: >-
+      (1) Preserve D/terminal_release.R:38-103,117-126. Same seed, bars,
+      clocks, lifetime knowledge, snapshot ID, 30 instruments, 504 sessions,
+      opening cash, zero costs, 21-session cadence and policies. At the close
+      use buyable IDs with a finite current close, equal weights and 98% of
+      remaining equity, hold otherwise. The old admissible plane was member
+      and unrestricted (v0.2.2 R/pulse-context.R:960). The old sizer reserved
+      ineligible holdings before applying the fraction (v0.2.2
+      R/strategy-types.R:80-81 and R/strategy-helpers.R:356,397-418,435).
+      Use ctx$buyable, ctx$close and ledgr_target_rebalance with ctx first,
+      capital_base = "remaining_equity" and invest_fraction = 0.98
+      (R/pulse-context.R:142-159, R/strategy-helpers.R:345-358,658-677,898-904).
+      Total equity would include reserved exposure in the budget. Keep
+      restricted holdings and target omitted buyable IDs at zero. Never
+      size from a stale mark or future bar. Check gaps as well as day one.
+      (2) Exercise a real interrupt at session 140 while T05 is frozen.
+      D/terminal_release.R:103-107,169-201 sets a ledgr.interrupt
+      option, expects a returned handle and RUNNING, then repeats the same
+      trigger. No current R/ code reads that option. The interrupt must
+      reach the caller and the run must record FAILED after rollback.
+      Read the failed row by snapshot and run ID. Retry from
+      pulse one with the same identity and inputs. Arm the fault for the
+      first invocation only, outside the identity, and restore caller state.
+      Keep freeze recovery at session 161 separate from run restart.
+      (3) Retain straight, reopened, interrupted and restarted identities
+      and exact normalized record comparison. Preserve the historical
+      baseline and explain every difference before pinning a current one.
+      The maintainer authorized only the bounded changes under
+      LDG-3363, restricted to measured_delta. Matching three runs alone
+      could repeat the same mistake.
+      A changed economic answer, unexplained difference or proposed weaker
+      check stops the cut. Report it with the first differing input and
+      output. A semantic rebaseline requires its own accepted disposition
+      naming the affected fields and ticket. Route changes to contracts,
+      authority or evidence boundaries through the RFC cycle.
+    scope_and_identity: >-
+      Release verification tooling and its operator documentation only.
+      Fixture strategy source, derived config and sealed snapshot hashes
+      can differ from v0.2.2 under current rules. No change to package
+      code, economic policy, version, dependencies, product tests, public
+      teaching, NEWS, identity algorithms, schema or store fingerprint.
+      No migration, compatibility reader, new engine, timing gate, lake
+      rebuild, hosted fixture, release certification or promotion.
+      D/helpers.R:248-310,398-430 still uses state_prev, state_update,
+      vector access, retired sizing and a per-pulse strategy_state query.
+      D/run_case.R:51-52 and D/check_record.R:397 belong to other profiles.
+      The terminal path uses session dates, UTC tokens, Git checks, snapshot
+      info and run identity, not those strategies or that state read.
+      F4. D/run_case.R:13,51,154 and D/run_suite.R:32-33 share the
+      product guard, commit or identity helpers. The memory benchmark
+      dev/bench/v0_2_2_durable_run_memory/helpers.R:9,14,101-102 also
+      sources D/helpers.R and calls lwreg_product_tree_status and
+      lwreg_git_commit. Preserve signatures and behavior for all callers.
+      Keep terminal-only checks and failed-row handling local to the
+      terminal scripts. Route ordinary, scale and walk-forward repairs
+      to WS13 before those profiles are next relied on.
+      Do not weaken their checks or refresh their records here. H10, WS11,
+      the WS12 site repair and the certification amendment stay separate.
+    sequencing: >-
+      One workstream, two serial tickets. LDG-3362 restores execution and
+      produces a comparison against the untouched historical expectation.
+      LDG-3363 reconciles that comparison and proves the gate on a committed
+      build. An expected mismatch is evidence for the second ticket, never
+      a release pass. Neither ticket alone closes the workstream.
+    workstreams: [80]
+    review_lifecycle: >-
+      One independent cut review, Type 1 on inputs and ownership then
+      Type 2 on grouping, review points and the proposed limits on updating
+      the oracle before any pin changes. Maintainer acceptance precedes
+      implementation. One independent Type 1 close review of workstream 80
+      against the historical control, candidate and field-level differences.
+      A design concern returns NEEDS_TYPE_2. Apply the standing findings,
+      correction and verdict accounting rules. The maintainer owns the briefs.
+      Focused re-review checks F1-F5 and any new defect in revision 2,
+      including its exact update limits, before maintainer acceptance.
+    cut_review: >-
+      Round 1, 2026-12-20. CHANGES_REQUIRED in [cut_review_49.md](cut_review_49.md).
+      Independent Claude CLI (Opus 5.5) on fd2c2398 with tickets 3e42807c
+      and packet README 76cc90a1. The reviewer supported the two serial
+      tickets and requested evidence before updating the frozen record,
+      native build and provenance checks, shared caller coverage and an
+      explicit update procedure. The maintainer accepted the brief and
+      response together on 2026-12-20. Revision 2 records the scratch
+      comparison (F1), requires a clean native build (F2), assigns candidate
+      verification to the checker (F3), names the shared callers (F4) and
+      confines the replacement to the measured diff (F5).
+      Round 2, 2026-12-20. PASS_AFTER_PATCHES in
+      [cut_review_49_rereview_1.md](cut_review_49_rereview_1.md).
+      Fresh read-only Claude CLI (Opus 5.5) Type 1 focused re-review over
+      fd2c2398 (tickets b1a4c608, packet README 1b418da2, round 1 record
+      59176107). F1-F5 resolved. The maintainer accepted the brief and response
+      together on 2026-12-20. LDG-3363 now specifies the build-time digest
+      check (N1) and the update-only path list and prior-blob refusal (N2).
 review_gate:
   status: "retired"
   authority: "inst/design/rfc/rfc_governance_lifecycle_v0_2_2_synthesis.md Section 5, accepted 2026-10-14"
@@ -11049,6 +11275,13 @@ workstreams:
     depends_on_workstream: null
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3361 verification and before Cut 48 closes", reason: "Check that the inventory supplied to print alone controls the notice and that projection, truncation and other disclosures still work."}
+  - id: 80
+    name: "Restore and verify the terminal release fixture"
+    cut: 49
+    status: "planned"
+    depends_on_workstream: null
+    requires_review_acceptance: true
+    review: {mode: "Type 1", point: "After LDG-3363 on the committed candidate and before Cut 49 closes", reason: "Independently verify that the repaired gate exercises the original economics and a real restart, detects drift and binds the reviewed candidate without accepting its own output as proof."}
 tickets:
   - id: "LDG-3126"
     title: "Activate the v0.2.3 ticket authority"
@@ -21215,3 +21448,168 @@ tickets:
         DONE runs show TRUE and 2019-06-28 UTC. The refreshed display
         in experiment-store.md has no prefix footer. See Cut 48
         reader_review for timing and the seven shapes.
+  - id: "LDG-3362"
+    title: "Run the registered terminal scenario through interruption and whole-run restart"
+    workstream: 80
+    status: "planned"
+    priority: "P1"
+    effort: "M"
+    dependencies: []
+    scope: >-
+      Cut 49 decisions (1)-(2). Repair D/terminal_release.R and only the
+      supporting code reached by D/run_release.R --release terminal. D and H
+      are defined in the cut. Keep the existing entry, product-tree guard,
+      normalizer, independent checks and frozen comparison active. No write
+      to expected.json. Inspect D/helpers.R separately for shared callers.
+    acceptance:
+      - >-
+        Reproduce the first-decision failure from measured_inputs. Run the
+        same fixture with the current public context and sizing interface.
+        Verify the buyable set, denominator, remaining budget and whole-unit
+        targets from the fixture and holdings at the first rebalance and
+        during T05's freeze (session 127). Show the reserved holding and
+        distinguish missing closes from restrictions. Preserve the empty
+        eligible case, non-rebalance holds and next-open execution.
+      - >-
+        Observe a propagated interrupt at session 140 and FAILED with
+        "Run interrupted before completion." via ledgr_run_info before
+        retry. No fabricated backtest handle, partial economics or terminal
+        completion. Prove the same run ID and unchanged configuration
+        restart at the first pulse and pass 140 without another interrupt.
+        Use an invocation-scoped fault, not parameter or strategy changes
+        between attempts. See R/backtest-runner.R:291-305,514-525 and
+        tests/testthat/test-persistence-completion-evidence.R:84-112.
+      - >-
+        Require DONE on the straight, reopened and restarted results.
+        Compare the complete ordered ledger, equity and logical diagnostic
+        rows exactly between completed arms after removing only documented
+        run-specific identifiers (ledger event_id and run_id, diagnostics
+        run_id only). Preserve event_seq and compare all columns on reopen.
+        Also compare the same valuation, terminal outcomes
+        and warning. Do this before the 12-digit formatting and diagnostic
+        grouping at D/terminal_release.R:130-164. Verify the native identity
+        of straight against reopen and failed against restart separately
+        using D/helpers.R:433-448 and R/run-store.R:1002-1021. Do not equate
+        different run IDs. Distinguish the failed attempt from a restart
+        that silently returned a completed run.
+      - >-
+        Preserve D/terminal_release.R:203-236. Independently reconcile the
+        three dispositions in order at sessions 280, 301 and 332 against
+        the fixture and ledger. T10 is the assumed zero write-off while
+        frozen, T15 the declared last mark at session 300 and T20 the last
+        permissible close at 330. Verify quantities and proceeds. Check
+        T05 frozen 123-160 and current again at 161, T30 stale only,
+        85 frozen instrument-sessions (38 + 26 + 21), T25 alone still
+        frozen at its ledger position times close 480, and the assumption
+        warning. Verify all 504 equity rows and no duplicate postings.
+      - >-
+        Produce terminal_release.json in fresh scratch without --accept
+        and record the full comparison with the historical control before
+        any update. Require exactly measured_delta and a nonzero exit
+        for the historical mismatch. All independent checks must pass.
+        Verify unchanged shared helpers against the callers in
+        scope_and_identity (F4). The other profiles remain uncertified.
+  - id: "LDG-3363"
+    title: "Reconcile the frozen terminal record and prove the repaired release gate"
+    workstream: 80
+    status: "planned"
+    priority: "P1"
+    effort: "M"
+    dependencies: ["LDG-3362"]
+    scope: >-
+      Cut 49 decision (3). D/terminal_release.R:238-274,
+      D/check_terminal_record.R, D/evidence/terminal_release/expected.json
+      and D/README.md. Keep the independent checker and the four identity
+      arms. The historical resumed label denotes a whole-run restart.
+      Preserve H and the prior expectation by exact Git reference. No second
+      accepted baseline at runtime. No blanket regeneration or fallback.
+    acceptance:
+      - >-
+        Compare all fields to the frozen expectation before any update.
+        Record old and new values or digests, counts, first differences
+        and contract causes, separating identity, diagnostics, disclosures
+        and economics. Require the original ordered 678 events, all equity
+        values, terminal outcomes, freeze measures and status. Reconcile
+        the original six cash refusals and one missing-bar refusal. No
+        filtering out failed comparisons, tolerance widening or dropping
+        keys. The old JSON constrains normalized values, not unseen bits.
+      - >-
+        F1 and F5. Acceptance authorizes only the 13 replacements
+        and three additions in measured_delta, with those exact values.
+        Preserve the measured strategy body. Keep additional instrumentation
+        outside it. Require unchanged run and snapshot IDs, parameter,
+        feature-set and risk-chain hashes, existing diagnostic keys and
+        counts, warnings and all other fields. Verify the four arms and
+        every immutable field, including field presence and scalar types.
+        If any other value or path changes, stop and report before writing.
+        Source changes that alter a measured digest need renewed review.
+      - >-
+        F5. Retain the explicit --accept path only for the authorized
+        update. Start from the exact prior blob in measured_inputs (3).
+        Run on a clean commit containing the repaired scripts and the old
+        expectation. Run all independent checks and the provenance check
+        without requiring equality to the old record in update mode.
+        Compare the observed payload to that blob and H before writing. Require
+        the exact measured_delta. Write a temporary candidate next to the
+        expectation, read it back, verify the same diff and exact equality
+        to the observation, then replace the file atomically. Retain the
+        old and new blob IDs and full path diff in evidence. Never use
+        --accept to certify a build. On scratch copies show an independent
+        failure and an unexpected difference each leave the old file
+        byte-identical. Ordinary runs never write the expectation.
+        N2. Only update mode reads D/evidence/terminal_release/rebaseline.csv,
+        the authorized old and new values keyed to the exact prior Git blob.
+        Once that pin changes, --accept refuses. Document this limit.
+      - >-
+        F2. Use a disposable clean checkout at the named commit, with
+        no inherited objects, coverage files or shared libraries. Always
+        compile from its tracked sources with R CMD INSTALL --preclean
+        -l <empty-lib> <checkout> before loading. Record the command,
+        compiler, build path and SHA-256 of the resulting native library.
+        D/terminal_release.R must record the loaded version, loaded library
+        path and its SHA-256 in the output alongside commit and package_version,
+        outside the frozen payload. Require the loaded bytes to match that
+        build. Refuse missing evidence or a mismatch. Neither Git status
+        nor a previous build's digest establishes what was loaded.
+        N1. Before building, reject every untracked or ignored file in src.
+        Afterwards allow only that build's recorded outputs. The checker
+        verifies both loaded and current bytes against the SHA-256 captured
+        independently at build time. Test a post-build library swap.
+      - >-
+        F3. LDG-3363 owns the separate provenance check in
+        D/check_terminal_record.R. Require --repo=<checkout> for candidate
+        verification. Expose that same provenance check to the update
+        path before writing. Compare the record's commit with git rev-parse HEAD,
+        recorded and loaded versions with DESCRIPTION, and the loaded
+        digest with the fresh build file in that checkout. Verify both
+        the authorized update and the two independent candidate reads.
+        Bind the wrapper, child, helpers, checker and expectation to that
+        checkout. Require clean tracked and untracked source inputs under
+        D, R, src, DESCRIPTION and NAMESPACE before execution and at
+        verification. Keep output outside the checkout. The current guard
+        (D/helpers.R:341-354) alone misses D and ignored binaries. Keep
+        the historical comparison separate from current build provenance.
+        Scratch self-tests must reject altered commit, version or DLL hash,
+        dirty product or runner files and a mismatched checkout.
+      - >-
+        After committing the authorized expectation, repeat the clean build
+        and run the release-only command twice in fresh processes and output
+        directories without --accept. Require exit zero, LEDGR_TERMINAL_RELEASE_OK,
+        identical frozen payloads and no tracked changes. Run Rscript
+        D/check_terminal_record.R <out>/terminal_release.json --repo=<checkout>
+        --self-test on each, require exit zero and LWREG_TERMINAL_CHECK_OK.
+        Retain refusal without --release. Prove rejection of corrupted native
+        identity and economics, including a changed terminal price even
+        with unchanged final equity. Document the two required commands
+        for the final candidate under the existing playbook.
+      - >-
+        Update the operator instructions with current restart semantics,
+        commands, pin provenance, the superseded WS54 example, helper
+        limits and final-candidate rerun. Record the implementation and
+        verification commits, environment, commands, output identities,
+        elapsed times and results per item. Recheck both installed topics
+        and run the applicable local Windows and WSL package checks under
+        contract-verification-release-gates. Reuse unchanged product evidence
+        where applicable and identify the tested commits. Keep release-only
+        execution out of tests and hosted CI. Record the seven-shape review
+        and descriptive end-to-end clock at close. No timing threshold.

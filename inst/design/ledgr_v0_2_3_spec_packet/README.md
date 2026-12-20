@@ -38,6 +38,11 @@ footer to lists containing an incomplete run. See the [cut review](cut_review_48
 [workstream 78 findings](ws78_close_review.md) and
 [remaining order](macro_plan.md#remaining-order).
 
+The maintainer accepted [Cut 49 revision 2](tickets.yml) after the
+[first review](cut_review_49.md) and [focused re-review](cut_review_49_rereview_1.md).
+Workstream 80 restores the WS13 terminal check. The authorized update is
+limited to the 16 measured differences. The final candidate must rerun the gate.
+
 ## Start here
 
 - [Tickets](tickets.yml) for current status, decisions, reviews and evidence.
