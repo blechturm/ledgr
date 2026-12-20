@@ -496,7 +496,11 @@ On every eligible initial scheduled-skip view, debug compares the full-path and 
   positions, its FIFO lots (one opening row per lot), every corporate-action
   row the previous window bound but one run would settle later (cash
   entitlements, dispositions and quantity effects, with the bound quantity),
-  and the holdings frozen at the previous window's last pulse. The carried
+  and the holdings frozen at the previous window's last pulse. A carried
+  opening that supplies FIFO lots must name exactly its nonzero opening
+  positions in those lots, and each position must equal its FIFO-order lot
+  net exactly; otherwise configuration validation refuses with
+  `ledgr_invalid_config` before any store write (Cut 46, LDG-3339). The carried
   rows come from the previous window's own settlement plan, rebuilt from its
   ledger over its pulses and the next window's first pulse; in the next
   window a passed posting or effective clock counts as reached on its first

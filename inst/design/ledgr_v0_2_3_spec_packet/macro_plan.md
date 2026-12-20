@@ -2326,7 +2326,13 @@ implementation.
   It keeps the disposition's cash, quantity and realization rules
   ([accounting events](../contracts.md#contract-execution-accounting-events))
   and keeps this witness. Its cut and its place in the order are the
-  maintainer's to set.
+  maintainer's to set. **Placed as Cut 46 (accepted 2026-12-20).** Measured
+  on 85fbbd32: Cut 44's lot-derived position and whole close already fixed
+  this witness (no test held it); a carried opening whose stated position
+  differs from its lots' net still refused at a delisting or left a short
+  lot on a sale to zero, because entry validation allowed a 1e-12 relative
+  difference. Cut 46 makes that check exact at entry and holds both
+  witnesses; the kernel and disposition are unchanged.
 - **Route.** The open decisions of the
   [diagnostic-records amendment](../rfc/README.md#diagnostic-records): D1
   (clean holds stored as counts), D2, D4 (the summary from the fold's own

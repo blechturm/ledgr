@@ -94,6 +94,97 @@ test_that("continuous carry executes a boundary decision and carries its separat
   expect_identical(DBI::dbGetQuery(ledgr:::get_connection(snapshot), "SELECT * FROM run_telemetry ORDER BY run_id"), before)
 })
 
+# LDG-3339 (Cut 46): the next window opens from positions that are exactly
+# the nets of its carried lots, so a delisting before its first trade
+# disposes of the whole carried position. The net is the left-to-right sum
+# of the lots in FIFO order, computed here with Reduce().
+test_that("a carried position after fractional trading equals its lots and a later delisting disposes all of it", {
+  snapshot <- availability_snapshot(list(AAA = rep(10, 14)),
+    families = list(availability_terminal(day = 12L, label = "delisted")))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  targets <- c(.1, 1000.1, .1, .3, 10.1, 1000.1, .3)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
+    z <- ctx$hold()
+    k <- as.integer(as.Date(substr(ctx$ts_utc, 1, 10)) - as.Date("2020-01-04")) + 1L
+    if (k >= 1L && k <= length(targets)) z[["AAA"]] <- targets[[k]]
+    z
+  }, opening = ledgr::ledgr_opening(1e6), cost_model = ledgr::ledgr_cost_zero())
+  folds <- ledgr:::ledgr_fold_list(list(
+    ledgr::ledgr_fold("2020-01-01", "2020-01-03", "2020-01-04", "2020-01-10T16:00:00Z", fold_seq = 1L),
+    ledgr::ledgr_fold("2020-01-04", "2020-01-10T16:00:00Z", "2020-01-11", "2020-01-14T23:59:59Z", fold_seq = 2L)),
+    constructor = list(type_id = "explicit"))
+  wf <- ledgr::ledgr_walk_forward(exp, data.frame(row.names = 1), folds, ledgr::ledgr_rule_argmax("annualized_return"))
+  on.exit(lapply(wf$test_runs, close), add = TRUE)
+  second <- wf$test_runs[[2]]
+  lots <- second$config$opening$carried$lots
+  expect_identical(unname(unlist(second$config$opening$positions)), Reduce(`+`, unlist(lots$qty)))
+  expect_identical(ledgr::ledgr_run_completion(second)$completion_status, "DONE")
+  expect_identical(nrow(ledgr::ledgr_results(second, "fills")), 0L)
+  ledger <- ledgr::ledgr_results(second, "ledger")
+  disposed <- ledger[ledger$event_type == "DISPOSITION", ]
+  expect_identical(nrow(disposed), 1L)
+  expect_identical(disposed$qty, disposed$position_before)
+  expect_equal(disposed$qty, 0.3, tolerance = 1e-12)
+  expect_identical(tail(ledgr::ledgr_results(second, "equity")$positions_value, 1L), 0)
+})
+
+# LDG-3339 (Cut 46): a carried opening that supplies FIFO lots names exactly
+# its nonzero positions in them, and each position equals its lots' FIFO-order
+# net exactly; anything else refuses before a run row is written. Three lots
+# .1, .2, .3 have the net (.1 + .2) + .3 = 0.6000000000000001, while sum()
+# gives 0.6. One unit in the last place at 100.5 is 64 * .Machine$double.eps.
+test_that("a carried opening refuses positions that are not exactly the nets of its lots", {
+  snapshot <- availability_snapshot(list(AAA = rep(10, 4), BBB = rep(10, 4)),
+    families = list(availability_terminal(day = 2L, label = "delisted")))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  carried <- function(positions, lots) {
+    opening <- ledgr::ledgr_opening(cash = 1000, positions = positions, cost_basis = positions * 0 + 10)
+    opening$carried <- list(lots = if (!is.null(lots)) {
+      list(instrument_id = names(lots), qty = unname(lots), price = rep(10, length(lots)))
+    })
+    opening
+  }
+  run_rows <- function() DBI::dbGetQuery(ledgr:::get_connection(snapshot), "SELECT COUNT(*) AS n FROM runs")$n
+  run <- function(opening, run_id) {
+    ledgr::ledgr_run(ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(), opening = opening,
+      cost_model = ledgr::ledgr_cost_zero()), run_id = run_id)
+  }
+  refused <- list(
+    three_lots_sum = carried(c(AAA = 0.6), c(AAA = .1, AAA = .2, AAA = .3)),
+    one_ulp = carried(c(AAA = 100.5 + 64 * .Machine$double.eps), c(AAA = 100.5)),
+    two_ulp = carried(c(AAA = 100.5 + 128 * .Machine$double.eps), c(AAA = 100.5)),
+    lot_without_position = carried(c(AAA = 0.5), c(AAA = .5, BBB = .25)),
+    lot_against_zero = carried(c(AAA = 0.5, BBB = 0), c(AAA = .5, BBB = .25)),
+    position_without_lot = carried(c(AAA = 0.5, BBB = 0.25), c(AAA = .5)))
+  for (case in names(refused)) {
+    expect_error(run(refused[[case]], case), "Config field opening.carried.lots must sum to opening.positions.",
+      fixed = TRUE, class = "ledgr_invalid_config")
+  }
+  expect_identical(run_rows(), 0)
+
+  # Accepted: the exact three-lot net, also after the stored configuration's
+  # JSON round trip; an extra explicitly named zero; NULL lots, whose book is
+  # built from the positions.
+  bt <- run(carried(c(AAA = 0.6000000000000001), c(AAA = .1, AAA = .2, AAA = .3)), "three-lots")
+  on.exit(close(bt), add = TRUE)
+  disposed <- ledgr::ledgr_results(bt, "ledger")
+  expect_identical(disposed$qty[disposed$event_type == "DISPOSITION"], 0.6000000000000001)
+  stored <- DBI::dbGetQuery(ledgr:::get_connection(snapshot), "SELECT config_json FROM runs WHERE run_id = ?",
+    params = list("three-lots"))$config_json
+  opening <- ledgr:::ledgr_json_read_config(stored)$opening
+  expect_identical(unname(unlist(opening$positions)), 0.6000000000000001)
+  expect_identical(unlist(opening$carried$lots$qty), c(.1, .2, .3))
+  zero <- run(carried(c(AAA = 0.5, BBB = 0), c(AAA = .5)), "explicit-zero")
+  on.exit(close(zero), add = TRUE)
+  expect_identical(ledgr::ledgr_run_completion(zero)$completion_status, "DONE")
+  null_lots <- run(carried(c(AAA = 0.5), NULL), "null-lots")
+  on.exit(close(null_lots), add = TRUE)
+  ledger <- ledgr::ledgr_results(null_lots, "ledger")
+  expect_identical(ledger$position_delta[ledger$event_type == "CASHFLOW"], 0.5)
+  expect_identical(ledger$qty[ledger$event_type == "DISPOSITION"], 0.5)
+  expect_identical(run_rows(), 3)
+})
+
 test_that("no-selection folds reuse the latest selection and none folds create no test run", {
   snapshot <- availability_snapshot(list(AAA = c(10, 10, 20, 20, 10, 10, rep(10, 6)),
     BBB = c(30, 30, 20, 10, 20, 30, rep(30, 6))),

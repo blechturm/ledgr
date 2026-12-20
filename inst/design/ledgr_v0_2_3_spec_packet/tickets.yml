@@ -9405,8 +9405,20 @@ cuts:
   - id: 46
     name: "A carried opening's positions equal its lots exactly (LDG-3339)"
     cut: "2026-12-20"
-    status: "draft"
-    revision: "3, applying cut_review_46.md F1 to F4 and cut_review_46_round2.md R1 as written (2026-12-20). Not accepted."
+    status: "accepted"
+    revision: "3, applying cut_review_46.md F1 to F4 and cut_review_46_round2.md R1 as written (2026-12-20). Accepted 2026-12-20."
+    accepted: >-
+      2026-12-20 by the maintainer. Asked "Do you accept Cut 46 as drafted
+      at commit f436171f, so I can start on ticket LDG-3339? And should I
+      skip the timing run (my recommendation) or set it up?", he answered
+      "accepted, please implement it. once finished do the usual code
+      review rounds with codex". Claude's reading: this accepts the cut at
+      f436171f (revision 3) with its decisions (1) to (9); Claude
+      implements LDG-3339 and runs the workstream's Codex close review; a
+      third correction round still goes to the maintainer. The timing
+      question was not answered, so no disposition of decision (7)'s
+      obligation exists: the protocol is registered, and the window waits
+      for his word that the machine is free. No push is authorized.
     cut_review: >-
       Round 1: CHANGES_REQUIRED at d6aaa60c in [cut_review_46.md](cut_review_46.md)
       (Codex (GPT-6), independent clean-context Type 1 session; brief
@@ -10531,7 +10543,7 @@ workstreams:
   - id: 76
     name: "A carried opening's positions equal its lots exactly (LDG-3339)"
     cut: 46
-    status: "planned"
+    status: "in_progress"
     depends_on_workstream: null
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "after LDG-3339's final verification, before the cut closes", reason: "Check the cause against the source: that the runner installs positions from the configured opening and the lot book from the carried lots, that the whole close compares the quantity with the book's net exactly, and that the old entry check accepted differences far wider than the dust bound. Check that the new check compares each opening position with the net of the book the run builds, by the same reduction, exactly; that names must agree both ways; that the class and message are unchanged; and that it refuses before any store write. Check that nothing else changed: the lot kernel, the whole close, the dust bound, the disposition, the runner and walk-forward. Check the base record against decision (4), and that each witness of decision (5) can fail: the ticket's witness would refuse on a build before Cut 44, the hand-over witness would fail if the hand-over were not exact, and the refusal witness would pass through on the base. Check the three-lot c(.1, .2, .3) witness (0.6000000000000001 accepted, 0.6 refused, also after a canonical configuration JSON round trip), names in both directions, an explicitly named zero position accepted and a carried record with NULL lots keeping position-based construction, with expected numbers not derived from package functions. Walk, verbatim, the seven shapes of the optimization coding style over the changed check and the reduction it calls, and review decision (7)'s registered timing record from its raw files, or the maintainer's recorded disposition of that obligation. Check that walk-forward's hand-over is exact on every path that builds a carried opening, so the check refuses no session ledgr's own producers create. Check the contract sentence and the NEWS line against the code. Recompute the verification counts from their logs."}
@@ -20343,7 +20355,7 @@ tickets:
   - id: "LDG-3339"
     title: "Refuse a carried opening whose positions are not exactly the nets of its lots, and hold the delisting witness"
     workstream: 76
-    status: "planned"
+    status: "in_progress"
     priority: "P1"
     effort: "S"
     dependencies: []
@@ -20394,6 +20406,33 @@ tickets:
         Decision (7)'s registered timing record and verbatim seven-shape
         review exist and are reviewed, or the cut records the maintainer's
         explicit disposition of that obligation.
+    evidence:
+      - >-
+        Parts (a) to (g) done (dev/bench/v0_2_3_cut46_carried_opening/README.md,
+        LDG-3339). Base record before the product edit, installed build of
+        85fbbd32, debug on and off identical, as decision (4) expects: the
+        ticket's witness disposes 0.29999999999984084 whole, the three
+        hand-overs are exact and the two-window session completes; the
+        1-unit carried lot and the 0.6 opening are accepted, the 2-unit lot
+        refuses at the delisting with ledgr_lot_state_invariant and its sale
+        to zero leaves a live lot of -2.8421709430404007e-14. Product:
+        validate_ledgr_config() compares each opening position exactly with
+        the net of ledgr_lot_book_from_opening() over the carried lots,
+        names agreeing both ways, zero positions removed first, NULL lots
+        unchanged; class and message unchanged; no other file under R/.
+        Candidate record: every mismatch refuses with ledgr_invalid_config
+        and no run row; all other rows equal the base. Witnesses: one block
+        in test-valuation-and-terminal-outcomes.R, two in
+        test-walk-forward-fold-lifecycle.R; the refusal block fails on the
+        base build (two openings accepted, one refusing at the delisting).
+        Contract sentence in the continuous carry bullet; NEWS line under
+        Other changes; macro plan WS17 entry and packet README updated.
+        Verification: whole suite 8,734 expectations, 0 failed, debug on and
+        off; debug comparison identical (12 workloads, 57 outputs); lint 0.
+        Part (h): protocol cut46-carried-opening-1 registered (cells
+        carried_run and carried_reopen), workloads run once on both builds
+        as a functional check (not a record); the window waits for the
+        maintainer's word that the machine is free.
       - >-
         No file under R/ other than R/config-validate.R changes; no
         existing test, frozen fixture or debug comparison output changes.

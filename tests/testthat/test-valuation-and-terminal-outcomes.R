@@ -308,6 +308,44 @@ test_that("terminal labels match exactly and default, haircut, write-off and str
   expect_identical(length(unique(hashes)), 6L)
 })
 
+# LDG-3339 (Cut 46): fractional trading leaves the position a few hundred
+# units in the last place away from 0.3; a delisting disposes of all of it.
+# Before Cut 44 this refused with ledgr_lot_state_invariant.
+test_that("a delisting after fractional trading disposes the whole position and leaves the instrument flat", {
+  targets <- c(.1, 1000.1, .1, .3, 10.1, 1000.1, .3)
+  strategy <- function(ctx, params) {
+    z <- ctx$hold()
+    k <- as.integer(as.Date(substr(ctx$ts_utc, 1, 10)) - as.Date("2020-01-01")) + 1L
+    if (k <= length(targets)) z[["AAA"]] <- targets[[k]]
+    z
+  }
+  for (terminal in c(FALSE, TRUE)) local({
+    snapshot <- availability_snapshot(list(AAA = rep(10, 10)),
+      families = if (terminal) list(availability_terminal(day = 9L, label = "delisted")) else list())
+    on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+    bt <- ledgr::ledgr_run(ledgr::ledgr_experiment(snapshot, strategy, opening = ledgr::ledgr_opening(cash = 1e6),
+      cost_model = ledgr::ledgr_cost_zero()))
+    on.exit(close(bt), add = TRUE)
+    expect_identical(ledgr::ledgr_run_completion(bt)$completion_status, "DONE")
+    ledger <- ledgr::ledgr_results(bt, "ledger")
+    disposed <- ledger[ledger$event_type == "DISPOSITION", ]
+    expect_identical(nrow(disposed), as.integer(terminal))
+    if (terminal) {
+      # Bought and disposed at 10 with zero cost: proceeds are the quantity
+      # times 10 and the realized P&L is zero.
+      expect_identical(disposed$qty, disposed$position_before)
+      expect_identical(disposed$position_delta, -disposed$qty)
+      expect_identical(disposed$cash_delta, disposed$qty * 10)
+      expect_equal(disposed$qty, 0.3, tolerance = 1e-12)
+      expect_identical(ledgr::ledgr_corporate_action_summary(bt)$terminal_outcomes$realized_model_pnl, 0)
+      expect_identical(tail(ledgr::ledgr_results(bt, "equity")$positions_value, 1L), 0)
+      book <- ledgr:::ledgr_lot_book_from_events(ledger, "AAA")
+      expect_identical(book$net_by_inst, 0)
+      expect_length(ledgr:::ledgr_lot_book_live(book, 1L)$qty, 0L)
+    }
+  })
+})
+
 test_that("unlabeled inactivity and an unavailable terminal mark stop before any terminal transaction", {
   for (label in c("", NA_character_, "bankruptcy")) local({
     snapshot <- availability_snapshot(list(AAA = c(10, NA, NA, 12), CLOCK = rep(1, 4)),

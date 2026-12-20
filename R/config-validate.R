@@ -239,15 +239,18 @@ validate_ledgr_config <- function(config) {
       )
     }
   }
+  # A carried opening's positions are the nets of its FIFO lots exactly, by
+  # the reduction the run's opening book uses (left to right in FIFO order;
+  # sum() accumulates in extended precision and can differ). A position the
+  # lots do not reproduce would evade the whole close of Cut 44 and leave a
+  # live lot at a disposition or a sale to zero (Cut 46, LDG-3339).
   carried <- ledgr_opening_carried_normalize(config$opening$carried)
   if (!is.null(carried$lots)) {
-    lot_positions <- tapply(carried$lots$qty, carried$lots$instrument_id, sum)
-    if (!setequal(names(lot_positions), names(opening_positions)) ||
-        !isTRUE(all.equal(
-          as.numeric(lot_positions[names(opening_positions)]),
-          as.numeric(opening_positions),
-          tolerance = 1e-12
-        ))) {
+    lot_ids <- unique(carried$lots$instrument_id)
+    exact <- setequal(lot_ids, names(opening_positions)) &&
+      all(ledgr_lot_book_from_opening(lot_ids, lots = carried$lots)$net_by_inst ==
+            as.numeric(opening_positions[lot_ids]))
+    if (!isTRUE(exact)) {
       rlang::abort(
         "Config field opening.carried.lots must sum to opening.positions.",
         class = "ledgr_invalid_config"

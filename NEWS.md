@@ -156,6 +156,13 @@ Run, sweep and walk-forward results are unchanged except as listed below.
   Stored values and identities are unchanged; newly written stores can be
   slightly larger. The workaround goes when ledgr requires a DuckDB release
   that fixes the fault.
+- A delisting after fractional trading no longer stops a run with
+  `ledgr_lot_state_invariant`: the position now always equals its FIFO lots,
+  so the terminal disposition closes all of it. A walk-forward window that
+  opens from carried FIFO lots now requires its opening positions to equal
+  those lots exactly (the left-to-right sum in FIFO order); a carried opening
+  that differs, which ledgr's own walk-forward never produces, refuses with
+  `ledgr_invalid_config` instead of leaving a tiny live lot behind.
 - The test suite is rebuilt from the contracts as plain testthat, with one file per topic and coverage reported for review.
 - An indicator's `series_fn`, and a TTR-backed indicator, may now return `NA`
   after warmup where the indicator is undefined, as the scalar `fn` already
