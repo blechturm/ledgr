@@ -1,0 +1,3 @@
+"instrument","slow_bars","decision_date","sma_fast","sma_slow","target_shares","fill_date","side","filled_shares","fill_price","final_equity"
+"DEMO_01",8,2019-01-22,87.2164170466667,87.09424568875,1,2019-01-23,"BUY",1,87.9905514,10014.14079251
+"DEMO_01",15,2019-01-24,89.3711651066667,88.1610832373333,1,2019-01-25,"BUY",1,90.73615096,10010.30974698

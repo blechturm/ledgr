@@ -14,6 +14,15 @@ only redundant or misleading entry points with a demonstrated replacement.
 Measure the package seam before proposing a package split. Do not equate
 few tutorial uses with no research value.
 
+## Prior research for the six WS11 tasks
+
+The [Cut 39 persona findings and task map](../../../dev/spikes/research_ux/design_inputs.md)
+link all six tasks to runnable R scripts, saved results and a comparison of
+two inspection recipes. Use the two reopened, zero-fill runs as a starting
+case for tasks 4 and 6. Cut 48 added cash-refusal disclosure after this
+study. Check what the current display answers before assessing the remaining
+work to trace a decision to its execution.
+
 ## Executed evidence and inspection so far
 
 - The current `NAMESPACE` declares 182 explicit exports. All 182 have an

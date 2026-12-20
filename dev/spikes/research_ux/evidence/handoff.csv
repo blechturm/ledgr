@@ -1,0 +1,9 @@
+"run_id","instrument","decision_utc","cash","equity","decision_mark","target_before_risk","target_after_risk","intent_reason","outcome","reason","execution_utc","execution_price","position","run_fills"
+"run_f","ABC","2024-01-08T21:00:00Z",100,100,45,0,0,NA,"no_action","no_target_change",NA,NA,0,0
+"run_f","ABC","2024-01-09T21:00:00Z",100,100,45,0,0,NA,"no_action","no_target_change",NA,NA,0,0
+"run_f","ABC","2024-01-10T21:00:00Z",100,100,60,0,0,NA,"no_action","no_target_change",NA,NA,0,0
+"run_f","ABC","2024-01-11T21:00:00Z",100,100,60,0,0,NA,"no_action","no_target_change",NA,NA,0,0
+"run_m","ABC","2024-01-08T21:00:00Z",100,100,45,0,0,NA,"no_action","no_target_change",NA,NA,0,0
+"run_m","ABC","2024-01-09T21:00:00Z",100,100,45,2,2,NA,"no_fill","insufficient_cash","2024-01-10T21:00:00Z",60,0,0
+"run_m","ABC","2024-01-10T21:00:00Z",100,100,60,0,0,NA,"no_action","no_target_change",NA,NA,0,0
+"run_m","ABC","2024-01-11T21:00:00Z",100,100,60,0,0,NA,"no_action","no_target_change",NA,NA,0,0

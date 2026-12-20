@@ -1,0 +1,5 @@
+"policy","instrument_id","tue_member","wed_member","wed_shares","target","execution_outcome","side","qty","price","resulting_position","friday_equity"
+"keep","AAA",TRUE,FALSE,40,40,"no_action",NA,NA,NA,40,8000
+"keep","BBB",TRUE,TRUE,40,48,"filled","BUY",8,100,48,8000
+"sell","AAA",TRUE,FALSE,40,0,"filled","SELL",40,100,0,10000
+"sell","BBB",TRUE,TRUE,40,80,"filled","BUY",40,100,80,10000
