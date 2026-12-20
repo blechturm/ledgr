@@ -9406,7 +9406,32 @@ cuts:
     name: "A carried opening's positions equal its lots exactly (LDG-3339)"
     cut: "2026-12-20"
     status: "draft"
-    revision: "1, drafted by Claude on 2026-12-20. Not accepted."
+    revision: "2, applying cut_review_46.md F1 to F4 as written (2026-12-20). Not accepted."
+    cut_review: >-
+      Round 1: CHANGES_REQUIRED at d6aaa60c in [cut_review_46.md](cut_review_46.md)
+      (Codex (GPT-6), independent clean-context Type 1 session; brief
+      drafted by Claude, which the maintainer had not read). Four findings
+      about the cut text, no product defect and no Type 2 concern. F1
+      (medium): zero positions and the null-lot case were unspecified;
+      decision (2) and decision (6)'s sentence replaced with the report's
+      text. F2 (medium): no witness told the required reduction from
+      sum(); the three-lot c(.1, .2, .3) witness (0.6000000000000001
+      accepted, 0.6 refused), the JSON round trip and the name, zero and
+      NULL-lot cases added to decision (5)(iii), LDG-3339's acceptance
+      and workstream 76's review. F3 (medium): the changed validator also
+      runs on the stored-run and walk-forward configuration reader paths,
+      so the file-level review obligations apply; decision (7) replaced
+      (a seven-shape walk and a registered timing record, or the
+      maintainer's explicit disposition). F4 (low): the out-of-scope
+      observation now names both reductions. Found clean: the cause, no
+      other disagreement route for constructor-valid openings, the
+      walk-forward hand-over exact on every probed path (boundary fill,
+      disposition, untouched multi-lot opening, explicit zero, tiny
+      positions dropped with their lots, frozen holdings, JSON round
+      trip), refusal over the rejected alternatives, the reopen impact
+      without a compatibility reader, the witnesses' failure signals, the
+      scope and stopping rules. It reproduced every measured input,
+      including a two-window session that refuses on the pre-Cut 44 build.
     opening: >-
       Drafted by Claude on 2026-12-20 at 85fbbd32 (branch
       claude/cut46-ldg3339; release/v0.2.3 on origin is the same commit,
@@ -9476,19 +9501,26 @@ cuts:
       Proposed with the cut; accepted with it or changed by the
       maintainer. (1) One workstream (76) with one ticket, LDG-3339 (the
       reserved number), and one Type 1 close review. (2) The fix is at
-      entry. In ledgr_validate_config()'s carried-lots check
-      (R/config-validate.R:242-256), replace the all.equal() comparison
-      at tolerance 1e-12 with exact equality: every instrument named by
-      opening.positions or by the carried lots is named by both, and each
-      opening position is identical to the net of the book the run builds
-      from those lots, the left-to-right FIFO-order reduction that
-      ledgr_lot_book_from_opening() computes. The check obtains that net
-      from the same reduction, not from a second summation rule (R's sum()
-      accumulates in extended precision and can differ). A mismatch keeps
-      the existing class ledgr_invalid_config and message "Config field
-      opening.carried.lots must sum to opening.positions." The refusal
-      comes before any store write. The fold, the lot kernel, the runner,
-      walk-forward and the disposition are not changed. (3) Rejected
+      entry, in validate_ledgr_config()'s carried-lots check
+      (R/config-validate.R:242-256). Keep the existing normalization of
+      carried input and opening positions, including removal of zero
+      opening positions. If normalized carried$lots is NULL, retain the
+      existing path that constructs the opening book from positions; this
+      includes empty lot input and a carried record containing only other
+      carried fields. Otherwise the unique instrument names in the
+      supplied lots and the names of the nonzero opening positions must
+      agree both ways. An extra lot instrument or a nonzero position
+      without a supplied lot is a mismatch. For each matched instrument,
+      compare its numeric opening position exactly, without names or a
+      tolerance, with the left-to-right FIFO-order net computed by the
+      same reduction that ledgr_lot_book_from_opening() uses. Do not use
+      sum(), a different reduction, or a tolerance. Explicit zero
+      positions require no lots; a positive supplied lot against a zero or
+      absent position is a mismatch. A mismatch keeps class
+      ledgr_invalid_config and message "Config field opening.carried.lots
+      must sum to opening.positions." Refuse before any store write. The
+      fold, lot kernel, runner, walk-forward and disposition are
+      unchanged. (3) Rejected
       alternatives. Installing the run's positions from the lots instead
       would make the run's shown opening positions differ from its stored
       configuration, which the diagnostic reader uses as the opening
@@ -9521,15 +9553,39 @@ cuts:
       units in the last place refuses at ledgr_run() with
       ledgr_invalid_config and the message above, and writes no run row;
       the same opening with the position equal to the lot is accepted.
-      (6) Contract text, written in the ticket that makes it true and put
-      to the maintainer at the close: one sentence added to the continuous
-      carry bullet, that a carried opening's positions equal the nets of
-      its FIFO lots exactly and a carried opening whose positions differ
-      refuses with ledgr_invalid_config before any write. (7) Timing. The
-      change is a once-per-run entry check over the carried lots, not on
-      the fold, hydration, finalisation or result-reader paths, so the
-      cut registers no timing protocol and records no timing; the review
-      may challenge this. (8) Verification: the touched topic files with
+      Also use three FIFO lots c(.1, .2, .3), each at 10. The literal
+      opening position 0.6000000000000001, independently given by (.1 +
+      .2) + .3, is accepted; the literal position 0.6 refuses with the
+      same class and message before a run row is written. Do not derive
+      either expected number with a package lot or validation function.
+      Check the accepted opening after a canonical configuration JSON
+      round trip too. Cover names in both directions: a supplied lot
+      without a nonzero opening position and a nonzero opening position
+      without a supplied lot both refuse. A matching carried opening with
+      an additional explicitly named zero position is accepted, and a
+      carried record with NULL lots retains position-based construction.
+      Keep these cases beside the carried-opening refusal case in
+      test-walk-forward-fold-lifecycle.R. (6) Contract text, written in
+      the ticket that makes it true and put to the maintainer at the
+      close: one sentence added to the continuous carry bullet: "A
+      carried opening that supplies FIFO lots must name exactly its
+      nonzero opening positions in those lots, and each position must
+      equal its FIFO-order lot net exactly; otherwise configuration
+      validation refuses with ledgr_invalid_config before any store
+      write." (7) Timing and shape review. This is entry validation and
+      also runs on the stored-run and walk-forward configuration reader
+      paths. The workstream's close review walks, verbatim, the seven
+      shapes in inst/design/manual/optimization_coding_style.qmd over the
+      changed check and the reduction it calls. Before measurement,
+      register a local protocol in the shared dev/bench/timing/ harness
+      for an end-to-end carried-opening run and stored-run reopen, on the
+      base and candidate with identical inputs, including a multi-lot
+      opening. Record the results under that protocol on the registered
+      local host. This cut introduces no timing threshold. Any exemption
+      from the file-level review obligations requires an explicit
+      maintainer disposition recorded in this cut before it is relied on.
+      The timing window waits for the maintainer's word that the machine
+      is free. (8) Verification: the touched topic files with
       debug on and off while editing; at the end the whole suite with
       debug on and off, tools/debug-comparison.R, the blocking lint; no
       package check (no API, runner, snapshot or CI change), unless the
@@ -9554,8 +9610,9 @@ cuts:
     sequencing: >-
       Cut 45 is closed and pushed; the base is release/v0.2.3 85fbbd32.
       One workstream, one ticket (LDG-3339: base record, then the entry
-      check, witnesses, contract sentence, NEWS and verification), then
-      the Type 1 close review. Where this cut stands relative to the
+      check, witnesses, contract sentence, NEWS, verification and decision
+      (7)'s timing protocol), then the Type 1 close review. The timing
+      window waits for the maintainer's word that the machine is free. Where this cut stands relative to the
       macro plan's other open work is the maintainer's choice; the draft
       proposes it next because it is small and independent.
     out_of_scope: >-
@@ -9563,12 +9620,14 @@ cuts:
       the disposition's quantity, cash or realization, or the runner's
       installation of positions; carried openings in sweeps; walk-forward's
       hand-over; a public carried-opening argument. One observation from
-      the measurement is not addressed: after the ticket's witness, the
-      ledger's position_delta column summed in event order leaves
-      6.7e-14 rather than 0, because fills post their quantity while
-      positions follow the lots (Cut 44). No contract states that the
-      column sums to the position; whether it should is the maintainer's
-      to route.
+      the measurement is not addressed: after the ticket's terminal
+      witness, R's sum() of ledger position_delta gives
+      6.7112981838590713e-14, and a left-to-right double scan in
+      event_seq order gives 1.1368683772161603e-13, while the position
+      and lot book are flat. Fills publish their signed quantity while
+      positions follow the lots (Cut 44). No contract requires either
+      reduction of that column to equal the position exactly; any new
+      such requirement is the maintainer's to route.
     workstreams: [76]
     review_lifecycle: >-
       One Codex cut review before acceptance, iterated; then the
@@ -10448,7 +10507,7 @@ workstreams:
     status: "planned"
     depends_on_workstream: null
     requires_review_acceptance: true
-    review: {mode: "Type 1", point: "after LDG-3339's final verification, before the cut closes", reason: "Check the cause against the source: that the runner installs positions from the configured opening and the lot book from the carried lots, that the whole close compares the quantity with the book's net exactly, and that the old entry check accepted differences far wider than the dust bound. Check that the new check compares each opening position with the net of the book the run builds, by the same reduction, exactly; that names must agree both ways; that the class and message are unchanged; and that it refuses before any store write. Check that nothing else changed: the lot kernel, the whole close, the dust bound, the disposition, the runner and walk-forward. Check the base record against decision (4), and that each witness of decision (5) can fail: the ticket's witness would refuse on a build before Cut 44, the hand-over witness would fail if the hand-over were not exact, and the refusal witness would pass through on the base. Check that walk-forward's hand-over is exact on every path that builds a carried opening, so the check refuses no session ledgr's own producers create. Check the contract sentence and the NEWS line against the code. Recompute the verification counts from their logs."}
+    review: {mode: "Type 1", point: "after LDG-3339's final verification, before the cut closes", reason: "Check the cause against the source: that the runner installs positions from the configured opening and the lot book from the carried lots, that the whole close compares the quantity with the book's net exactly, and that the old entry check accepted differences far wider than the dust bound. Check that the new check compares each opening position with the net of the book the run builds, by the same reduction, exactly; that names must agree both ways; that the class and message are unchanged; and that it refuses before any store write. Check that nothing else changed: the lot kernel, the whole close, the dust bound, the disposition, the runner and walk-forward. Check the base record against decision (4), and that each witness of decision (5) can fail: the ticket's witness would refuse on a build before Cut 44, the hand-over witness would fail if the hand-over were not exact, and the refusal witness would pass through on the base. Check the three-lot c(.1, .2, .3) witness (0.6000000000000001 accepted, 0.6 refused, also after a canonical configuration JSON round trip), names in both directions, an explicitly named zero position accepted and a carried record with NULL lots keeping position-based construction, with expected numbers not derived from package functions. Walk, verbatim, the seven shapes of the optimization coding style over the changed check and the reduction it calls, and review decision (7)'s registered timing record from its raw files, or the maintainer's recorded disposition of that obligation. Check that walk-forward's hand-over is exact on every path that builds a carried opening, so the check refuses no session ledgr's own producers create. Check the contract sentence and the NEWS line against the code. Recompute the verification counts from their logs."}
 tickets:
   - id: "LDG-3126"
     title: "Activate the v0.2.3 ticket authority"
@@ -20273,7 +20332,13 @@ tickets:
       decision (2) in R/config-validate.R. (c) The witnesses of decision
       (5). (d) The contract sentence of decision (6). (e) A NEWS line
       under fixes. (f) Verification of decision (8). (g) The macro plan's
-      WS17 entry for LDG-3339 and the packet README.
+      WS17 entry for LDG-3339 and the packet README. (h) Decision (7):
+      a timing protocol folder under dev/bench/timing/protocols/,
+      registered before the first slot, for an end-to-end carried-opening
+      run and stored-run reopen with a multi-lot opening, base 85fbbd32
+      against the candidate on identical inputs; the record after the
+      maintainer's word that the machine is free; or the maintainer's
+      explicit disposition of that obligation, recorded in the cut.
     acceptance:
       - >-
         The base record exists before any product edit and matches
@@ -20287,7 +20352,21 @@ tickets:
       - >-
         The witnesses of decision (5) pass on the candidate with debug on
         and off. The refusal witness fails on the base (it is accepted
-        there), and the record shows it.
+        there), and the record shows it. They include three FIFO lots
+        c(.1, .2, .3), each at 10: the literal opening position
+        0.6000000000000001, independently given by (.1 + .2) + .3, is
+        accepted, also after a canonical configuration JSON round trip;
+        the literal position 0.6 refuses with the same class and message
+        before a run row is written; neither expected number is derived
+        with a package lot or validation function. A supplied lot without
+        a nonzero opening position and a nonzero opening position without
+        a supplied lot both refuse; a matching carried opening with an
+        additional explicitly named zero position is accepted; a carried
+        record with NULL lots retains position-based construction.
+      - >-
+        Decision (7)'s registered timing record and verbatim seven-shape
+        review exist and are reviewed, or the cut records the maintainer's
+        explicit disposition of that obligation.
       - >-
         No file under R/ other than R/config-validate.R changes; no
         existing test, frozen fixture or debug comparison output changes.
