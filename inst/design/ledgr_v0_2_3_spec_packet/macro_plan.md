@@ -12,6 +12,7 @@ scope and sequence. [tickets.yml](tickets.yml) alone sequences an accepted cut.
 On 2026-12-20 the maintainer chose v0.3.0 for the
 existing v0.2.3 cycle and accepted [revision 32](#revision-32).
 [Revision 33](#revision-33) adds examples within that scope.
+[Revision 34](#revision-34) adds a fold review and a publication spike to M1.
 See the [release criteria](#7-release-definition-of-done).
 
 Keep `ledgr_v0_2_3_spec_packet/`, `packet: "v0.2.3"`, the RFC and evidence
@@ -150,6 +151,10 @@ The [revision map](#revision-32) identifies the changed decisions.
 [Revision 33](#revision-33) (2026-12-20) connects the WS10 settlement
 review, the WS11 research tasks and the WS12 teaching pass to specific
 cases drawn from the ML4T Backtest comparison.
+
+[Revision 34](#revision-34) (2026-12-21) places the
+[fold state audit and terminal publication spike](#fold-state-audit)
+in stage D, before WS3 and WS9 measure the retained product.
 
 Inputs: the roadmap and the [inventory reconciliation](https://github.com/blechturm/ledgr/blob/ea580bc6b1d345f7aae9e6836b4f12fe94e18afe/inst/design/ledgr_v0_2_3_spec_packet/inventory_reconciliation.md).
 
@@ -294,7 +299,7 @@ and do not allocate ticket or workstream numbers.
 | --- | --- |
 | A. Release identity and scope | Closed in [Cut 47](tickets.yml) on 2026-12-20. The active indexes, agent notes, RFC routes, release branch, DESCRIPTION and NEWS use v0.3.0. Historical paths and numbering remain in place. Rule 5 still governs final records. |
 | B. Economic transparency and correctness | Disclosure and the run-list footer closed in [Cut 48](tickets.yml). Repair the WS13 terminal release check and resolve H10 and demonstrated accounting defects before the freeze. |
-| D. Research workflow and public API | Alongside B, run WS11's six tasks, resolve the helper and core-boundary decisions, then cut demonstrated repairs. Complete the WS12 code audit here. Close feature work on the existing core. |
+| D. Research workflow and public API | Alongside B, run WS11's six tasks, resolve the helper and core-boundary decisions, then cut demonstrated repairs. Complete the WS12 code audit, including the [fold state review and terminal publication spike](#fold-state-audit). Close feature work on the existing core. |
 | C. Performance and resources | Prepare the WS3 and WS9 protocols early. Measure the retained product after B and D, settle worker budgets and any justified changes, then repeat affected checks. |
 | Freeze | After the last product and identity change, freeze the API, economics, version, identities and stored formats. Rebuild the production Sharadar lake once. Record integrated results on that build. |
 | E. Documentation and onboarding | Start the R2 decision and roxygen work early. Once the API is settled, finish the WS12 editorial pass on the frozen product alongside integrated verification. Execute the retained material and obtain the cold read. |
@@ -859,6 +864,59 @@ article roles, reconcile the research UX brief (U1) and pin roxygen
 collation (H5b) before regenerating help. Credit existing work in the
 defensive-code and complexity audit (M1), including tolerances, store-open
 retry and large tests. Complete any product corrections before the freeze.
+
+<a id="fold-state-audit"></a>
+
+**M1 fold state audit (stage D).** Keep the
+[hashed execution frame](../../../dev/spikes/hashed_frame/closeout.md)
+and the fold’s ownership of run-long buffers. The
+[Cut 27 experiments](../../../dev/spikes/explicit_state/README.md)
+found repeated copies when stages passed those buffers in a list or
+updated them through environment fields. Review the following candidates
+against the current [fold](../../../R/fold-loop.R).
+
+- Adapt the [stage analysis](../../../dev/lean_core/parity/stage_state.R)
+  to the production envelope. Refresh the stage headers from a map of
+  reads and writes, including conditional reads, calls through local
+  helpers and mutations of environment fields. Use it for development
+  review only. Keep source inspection out of the product test suite.
+- Check whether the local aliases `pre_events` and `retains`, the empty
+  `tick()` callback and its plumbing, and the `n_committed` counter can
+  be removed. Preserve the sink’s entry events, capacity checks and the
+  point at which P5 commits fills before reconciliation.
+- Consider sharing the exceptional stop handling in P1–P3. Keep each
+  stage’s evidence and preserve the [counting rules](../contracts.md#contract-execution-fold-core).
+  A P1 stop precedes the equity row and does not count as processed.
+  P2 and P3 stops count. Add no call on successful pulses.
+- Measure whether the cumulative fill offsets in `loop_layout()` can
+  replace `hd_fill_start` for both explicit and implicit fill sequences.
+  Check exact ordering across empty pulses and publication batches.
+
+**Terminal publication spike (stage D, v0.3.0).** Can publication leave
+the shared execution frame without changing results or costing time or
+memory? Follow the [spike protocol](../spike_protocol.md). Probe the
+current package before writing a charter. First establish whether a
+publisher can receive a read-only view of the completed records once
+after the loop without copying whole buffers or retaining the execution
+frame.
+
+Compare the existing path with one isolated extraction. Keep the hashed
+pulse loop and P1–P5 unchanged. Move layout, diagnostic expansion and
+bounded writes together, still inside the fold’s single transaction.
+Preserve [event staging](../contracts.md#contract-execution-event-staging),
+including the 65,536-row batch bound, event order and rollback. Check
+durable runs and sweeps for exact parity in the evidence each retains,
+including stops and runs limited by `max_pulses`. Use paired measurements
+of publication time, end-to-end time, allocations and peak memory to
+distinguish regressions from baseline variation. Assess whether the
+extraction reduces shared dependencies.
+
+Record the verdict in the M1 audit. Retain the current implementation
+if outputs differ, performance regresses or the result is inconclusive.
+A green result can inform a separately reviewed cut. Any product change
+needs accepted tickets and the applicable parity and performance checks
+before the integrated measurements.
+[H104](../horizon.md#h104) keeps incremental stage results separate.
 
 [Cut 47 review](ws77_close_review.md) follow-ups for WS12:
 - Repair the pkgdown reference index before the early WS13 site check.
@@ -2558,6 +2616,15 @@ dependency, fitted-policy artifact support, interactive simulation sessions,
 or an additional execution mode. These remain outside this release.
 
 ## 6. Maintainer decisions recorded in this revision
+
+<a id="revision-34"></a>
+
+### Revision 34, 2026-12-21
+
+Stage D includes the [M1 fold state audit and terminal publication
+spike](#fold-state-audit). The spike is part of v0.3.0. Shipping the
+extraction is optional. [Revision 32](#revision-32) still governs the
+release sequence and criteria. WS14 and WS17 remain closed.
 
 <a id="revision-33"></a>
 
