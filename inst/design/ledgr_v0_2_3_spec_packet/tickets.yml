@@ -9402,6 +9402,180 @@ cuts:
       review from a clean-context session other than the implementer; a
       third correction round goes to the maintainer. Review reports are
       files in this packet.
+  - id: 46
+    name: "A carried opening's positions equal its lots exactly (LDG-3339)"
+    cut: "2026-12-20"
+    status: "draft"
+    revision: "1, drafted by Claude on 2026-12-20. Not accepted."
+    opening: >-
+      Drafted by Claude on 2026-12-20 at 85fbbd32 (branch
+      claude/cut46-ldg3339; release/v0.2.3 on origin is the same commit,
+      Cut 45 closed and pushed). The maintainer asked whether LDG-3339 was
+      fixed, then: "okay, lets fix this now. do we need a cut for this?".
+      Claude answered that it needs a small cut with a Codex review. The
+      macro plan reserved LDG-3339 on 2026-12-13 (revision 30) and left its
+      cut and place in the order to the maintainer; this draft proposes
+      them. Claude implements; Codex reviews the cut and the
+      implementation. Not accepted: no product edit starts before the
+      maintainer accepts this cut.
+    authority: >-
+      macro_plan.md, WS17's "Second related defect, its own ticket"
+      (revision 30): the fix keeps the disposition's cash, quantity and
+      realization rules (contract-execution-accounting-events) and keeps
+      the ticket's witness. Contract rule groups: the whole-close rule of
+      Cut 44 (LDG-3353) in the lot-accounting bullets, and the continuous
+      carry bullet (Cut 16, LDG-3064) in the walk-forward section, which
+      says the next window opens from the resulting positions and their
+      FIFO lots. AGENTS.md: validate external entry and keep contracted
+      refusals in production; no backward compatibility before the first
+      CRAN release; one fold core; tests follow tests/README.md.
+    measured_inputs: >-
+      Not a gate record; scratch runs by Claude on 2026-12-20 with the
+      installed Cut 45 library cand-final (its R/, src/, NAMESPACE and
+      DESCRIPTION are identical to 85fbbd32) and Cut 44's lib-baseline
+      (before Cut 44), debug on and off with the same results. (a) The
+      ticket's witness, targets c(.1, 1000.1, .1, .3, 10.1, 1000.1, .3) on
+      ten daily sessions at 10, cash 1e6, zero cost, then hold: without a
+      terminal fact both builds complete; with a known-inactive delisting
+      on day 9 the pre-Cut 44 build refuses with ledgr_lot_state_invariant
+      ("Disposition left live lots after reaching zero position.") and the
+      current build completes with one DISPOSITION of the whole position
+      (quantity 0.29999999999984084, the position before it). Cut 44's
+      rule that a consuming row takes its net from its live lots
+      (R/lot-accounting.R:860-883) and its whole close (:751-774, :817-819)
+      fixed this route; no test holds it. (b) The derivation's second
+      exposure (dev/spikes/diagnostic_records/rounding_bound/derivation.md,
+      "Found on the way"), a carried opening whose stated position is not
+      the net of its lots: a lot of 100.5 with the position 100.5 plus
+      one unit in the last place completes a day 2 delisting on both
+      builds (the dust snap absorbs it); with two units it refuses on
+      both. With two units and no terminal fact, a sale to a zero target
+      on day 2 completes and leaves a live short lot of
+      -2.8421709430404007e-14 in the ledger's lot book, silently. (c)
+      Cause, read on 85fbbd32: the runner installs the run's positions from
+      the configured opening positions (R/backtest-runner.R:554-558) and
+      the lot book from the carried lots (:545-550); the whole close
+      requires the quantity to equal the book's net exactly
+      (R/lot-accounting.R:762); entry validation accepts carried lots whose
+      R sum() is all.equal() to the positions at tolerance 1e-12
+      (R/config-validate.R:242-256), far wider than the dust bound. A
+      disposition takes the run's position as its quantity
+      (R/terminal-outcomes.R:151-176), and a fill to a zero target takes
+      its quantity from the same position. (d) Walk-forward's hand-over
+      (R/walk-forward.R:1301-1347) takes positions from the replay, whose
+      positions are the lot book's nets (R/accounting-replay.R:553-571).
+      For three drifted target histories (the ticket's; 1.7, 1000.3,
+      3.1, 0.7, 77.9, 0.2, 13.3; 0.1, 0.4, 1000.7, 0.3, 2000.1, 5.5, 0.9)
+      the handed position is identical() to the net of the book
+      ledgr_lot_book_from_opening() builds from the handed lots. So the
+      mismatch is reachable today only through a hand-set opening$carried,
+      which ledgr_opening() does not expose. (e) Sweep openings carry no
+      lots; their book is built from the positions (R/sweep.R:1706-1728),
+      so they cannot disagree.
+    decisions: >-
+      Proposed with the cut; accepted with it or changed by the
+      maintainer. (1) One workstream (76) with one ticket, LDG-3339 (the
+      reserved number), and one Type 1 close review. (2) The fix is at
+      entry. In ledgr_validate_config()'s carried-lots check
+      (R/config-validate.R:242-256), replace the all.equal() comparison
+      at tolerance 1e-12 with exact equality: every instrument named by
+      opening.positions or by the carried lots is named by both, and each
+      opening position is identical to the net of the book the run builds
+      from those lots, the left-to-right FIFO-order reduction that
+      ledgr_lot_book_from_opening() computes. The check obtains that net
+      from the same reduction, not from a second summation rule (R's sum()
+      accumulates in extended precision and can differ). A mismatch keeps
+      the existing class ledgr_invalid_config and message "Config field
+      opening.carried.lots must sum to opening.positions." The refusal
+      comes before any store write. The fold, the lot kernel, the runner,
+      walk-forward and the disposition are not changed. (3) Rejected
+      alternatives. Installing the run's positions from the lots instead
+      would make the run's shown opening positions differ from its stored
+      configuration, which the diagnostic reader uses as the opening
+      anchor (R/diagnostic-decoder.R:151-158). Loosening the whole close
+      to a tolerance would undo Cut 44's exact rule, which the maintainer
+      chose after workstream 74's close review, round 3. (4) Base record
+      before any product edit: the witnesses of decision (5) run on an
+      installed build of 85fbbd32 and the record states which pass (the
+      ticket's witness and the walk-forward hand-over are expected to
+      pass, fixed by Cut 44) and which fail (the mismatched carried
+      opening is expected to be accepted, then to refuse at the delisting
+      or to leave a short lot). A different base result returns to the
+      maintainer before the product edit. (5) Witnesses, in existing topic
+      files, no new test or helper file, expectations from hand
+      arithmetic and relations, none recorded from the candidate. (i) In
+      test-valuation-and-terminal-outcomes.R: the ticket's witness through
+      ledgr_run() completes with and without the day 9 delisting; with
+      it there is exactly one DISPOSITION, its qty is identical to its
+      position_before, its cash_delta is qty times 10, its
+      realized_model_pnl is 0 (bought and disposed at 10), and after it
+      the instrument has no live lot and a zero position; the position it
+      closes equals 0.3 within 1e-12. (ii) In
+      test-walk-forward-fold-lifecycle.R: a two-window carry session whose
+      first window trades the ticket's sequence and whose second window
+      holds and meets a delisting before any trade; the second window's
+      opening positions are identical to the nets of its opening lots,
+      the session completes, the second window disposes the whole carried
+      position and ends flat. (iii) In the same file: a hand-set carried
+      opening (one lot of 100.5) whose position differs by one and by two
+      units in the last place refuses at ledgr_run() with
+      ledgr_invalid_config and the message above, and writes no run row;
+      the same opening with the position equal to the lot is accepted.
+      (6) Contract text, written in the ticket that makes it true and put
+      to the maintainer at the close: one sentence added to the continuous
+      carry bullet, that a carried opening's positions equal the nets of
+      its FIFO lots exactly and a carried opening whose positions differ
+      refuses with ledgr_invalid_config before any write. (7) Timing. The
+      change is a once-per-run entry check over the carried lots, not on
+      the fold, hydration, finalisation or result-reader paths, so the
+      cut registers no timing protocol and records no timing; the review
+      may challenge this. (8) Verification: the touched topic files with
+      debug on and off while editing; at the end the whole suite with
+      debug on and off, tools/debug-comparison.R, the blocking lint; no
+      package check (no API, runner, snapshot or CI change), unless the
+      review asks for one. (9) Stopping. The cut returns to the maintainer
+      when a base result differs from decision (4), when any existing test
+      or frozen fixture changes, when walk-forward's hand-over is found
+      not to be exact on some path (the fix would then refuse valid
+      sessions, which is a design change, NEEDS_TYPE_2), or when a review
+      asks for a design change.
+    identity_and_release_impact: >-
+      No stored format, schema, identity rule or fingerprint changes. A
+      configuration that ledgr's own producers write is unchanged and
+      still accepted; a hand-set carried opening whose positions differ
+      from its lots, accepted before, now refuses. The same check runs
+      when the configuration is built (R/backtest-config.R:346, before any
+      store write) and when a stored run is reopened
+      (R/run-store.R:1189-1194), so a stored run whose carried opening
+      differs from its lots no longer reopens (ledgr_invalid_run, with
+      the refusal as parent); no compatibility reader is added (AGENTS.md).
+      No new function, argument or condition class. Release impact: one contract sentence
+      and a NEWS line under fixes.
+    sequencing: >-
+      Cut 45 is closed and pushed; the base is release/v0.2.3 85fbbd32.
+      One workstream, one ticket (LDG-3339: base record, then the entry
+      check, witnesses, contract sentence, NEWS and verification), then
+      the Type 1 close review. Where this cut stands relative to the
+      macro plan's other open work is the maintainer's choice; the draft
+      proposes it next because it is small and independent.
+    out_of_scope: >-
+      Any change to the lot kernel, the whole-close rule, the dust bound,
+      the disposition's quantity, cash or realization, or the runner's
+      installation of positions; carried openings in sweeps; walk-forward's
+      hand-over; a public carried-opening argument. One observation from
+      the measurement is not addressed: after the ticket's witness, the
+      ledger's position_delta column summed in event order leaves
+      6.7e-14 rather than 0, because fills post their quantity while
+      positions follow the lots (Cut 44). No contract states that the
+      column sums to the position; whether it should is the maintainer's
+      to route.
+    workstreams: [76]
+    review_lifecycle: >-
+      One Codex cut review before acceptance, iterated; then the
+      maintainer accepts the cut. The workstream gets one Type 1 close
+      review from a clean-context session other than the implementer; a
+      third correction round goes to the maintainer. Review reports are
+      files in this packet.
 review_gate:
   status: "retired"
   authority: "inst/design/rfc/rfc_governance_lifecycle_v0_2_2_synthesis.md Section 5, accepted 2026-10-14"
@@ -10268,6 +10442,13 @@ workstreams:
     depends_on_workstream: null
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "after LDG-3358's final verification, before the cut closes", reason: "Check that the bare verbs are unchanged: the split moved code without changing argument handling, refusal order, classes, messages, targets, sizing evidence or notes, on both verbs, both clocks, kept and reserved holdings, index leavers, exits, additions, unavailable prices, scaled budgets and quantity steps, and that M1's witnesses (zero remaining base with an addition, zero fraction, explicit zeros and exits) still hold. Check that preparation and consumption use that one resolver and sizer and that nothing restates the classification, reservation or base. Check the quote against synthesis D1 and decision (5) by hand on both fixtures: admitted IDs from a native history matrix, the denominator on both bases, kept history exclusions and unmentioned held nonmembers reserved once, kept shorts reserved by absolute value, explicit exits reserving nothing, unheld zero, a permitted stale mark, and the refusal of a missing required mark; budget 0 with NULL current weights on a zero remaining base and on a zero fraction with held resize exposure. Check the refusals of decisions (7) to (9) one by one with their classes, including a relabeled history matrix that keeps its class, a plain matrix, a frame, duplicate, missing, empty and ineligible IDs, a short-held resize ID, resize and exit overlap, missing and extra weights, each of the four competing arguments supplied as NULL, default or equal value, a non-basis object, a basis from a later live pulse and from a second inspection context at the same timestamp. Check that a positive weight on a zero budget refuses before any target or sizing note, that a mixed positive and zero request with a bound exit refuses whole, and that an all-zero exact submission matches the bare verb's explicit zeros and exits. Check that basis results equal the bare verb on the same resolved inputs for named quantities, fills and diagnostics on both fixtures, including the kept DROP, the entrant cap (20 shares, where the restated exit set gives 17) and the missing EEE bar with the DDD cash refusal, and on a scheduled ledgr_run() against ledgr_sweep() and ledgr_promote(); that walk-forward reaches the basis only through the shared fold route; that a strategy which never calls the basis prepares nothing new; and that the rerun RFC figures and their attribution are right. Walk the seven shapes on the touched sizing path. Recompute the timing record from its raw files. Check the installed contract bullet, help, condition reference, NEWS and the taught examples against the code, and that each taught example executes."}
+  - id: 76
+    name: "A carried opening's positions equal its lots exactly (LDG-3339)"
+    cut: 46
+    status: "planned"
+    depends_on_workstream: null
+    requires_review_acceptance: true
+    review: {mode: "Type 1", point: "after LDG-3339's final verification, before the cut closes", reason: "Check the cause against the source: that the runner installs positions from the configured opening and the lot book from the carried lots, that the whole close compares the quantity with the book's net exactly, and that the old entry check accepted differences far wider than the dust bound. Check that the new check compares each opening position with the net of the book the run builds, by the same reduction, exactly; that names must agree both ways; that the class and message are unchanged; and that it refuses before any store write. Check that nothing else changed: the lot kernel, the whole close, the dust bound, the disposition, the runner and walk-forward. Check the base record against decision (4), and that each witness of decision (5) can fail: the ticket's witness would refuse on a build before Cut 44, the hand-over witness would fail if the hand-over were not exact, and the refusal witness would pass through on the base. Check that walk-forward's hand-over is exact on every path that builds a carried opening, so the check refuses no session ledgr's own producers create. Check the contract sentence and the NEWS line against the code. Recompute the verification counts from their logs."}
 tickets:
   - id: "LDG-3126"
     title: "Activate the v0.2.3 ticket authority"
@@ -20073,3 +20254,45 @@ tickets:
         timing/record.csv). On the final tree with the round 1 witnesses: whole
         suite 8,701 expectations, 0 failed, debug on and off. The contract
         bullet goes to the maintainer with the cut's close (decision (13)).
+  - id: "LDG-3339"
+    title: "Refuse a carried opening whose positions are not exactly the nets of its lots, and hold the delisting witness"
+    workstream: 76
+    status: "planned"
+    priority: "P1"
+    effort: "S"
+    dependencies: []
+    scope: >-
+      Cut 46 decisions (2) to (8). (a) Base record: commit a runner under
+      dev/bench/v0_2_3_cut46_carried_opening/ that runs the measured cases
+      of the cut (the ticket's witness with and without the day 9
+      delisting, the hand-set carried openings at zero, one and two units
+      in the last place with a delisting and with a sale to zero, and the
+      walk-forward hand-over on the three target histories) on an
+      installed build of 85fbbd32, and record the results in that folder's
+      README.md, before any product edit. (b) The exact entry check of
+      decision (2) in R/config-validate.R. (c) The witnesses of decision
+      (5). (d) The contract sentence of decision (6). (e) A NEWS line
+      under fixes. (f) Verification of decision (8). (g) The macro plan's
+      WS17 entry for LDG-3339 and the packet README.
+    acceptance:
+      - >-
+        The base record exists before any product edit and matches
+        decision (4); a different result returns to the maintainer.
+      - >-
+        A carried opening whose position differs from the net of its lots
+        by one or two units in the last place refuses with
+        ledgr_invalid_config and the existing message before any store
+        write; an exactly matching carried opening and every walk-forward
+        carry session in the suite are accepted unchanged.
+      - >-
+        The witnesses of decision (5) pass on the candidate with debug on
+        and off. The refusal witness fails on the base (it is accepted
+        there), and the record shows it.
+      - >-
+        No file under R/ other than R/config-validate.R changes; no
+        existing test, frozen fixture or debug comparison output changes.
+      - >-
+        On the final candidate: the whole suite with debug on and off,
+        tools/debug-comparison.R and the blocking lint pass. The contract
+        sentence is true of the final build and goes to the maintainer at
+        the close.
