@@ -39,11 +39,28 @@ The [roadmap](ledgr_roadmap.md#next-release) sets scope. The
 H numbers identify notes independently of the macro plan's inventory codes.
 The classification table covers H001–H100.
 
-H101–H103 and the dated ML4T Backtest follow-ups below came after the
-audit. The linked examples illustrate ML4T’s approach. The questions
-concern ledgr.
+H101–H104 and the dated ML4T Backtest follow-ups below came after the
+audit. The ML4T links illustrate that engine’s approach to the questions
+raised for ledgr.
 
 ## Open
+
+<a id="h104"></a>
+<a id="2026-12-21-execution-incremental-stage-results"></a>
+### 2026-12-21 [execution] Incremental stage results in the fold
+
+Could a stage return only the value it computed for this pulse while
+the envelope keeps sole ownership of the run-long buffers? For example,
+P5 could return one reconciliation row for the envelope to write by
+index. Would that make ownership clearer without adding per-pulse copies
+or moving economic decisions into the driver?
+
+The [Cut 27 experiments](../../dev/spikes/explicit_state/README.md)
+found repeated copies when passing the entire record through P5 or
+writing through grouped environments. The row-only alternative remains
+untested. It concerns work on every pulse, distinct from the
+[terminal publication spike](ledgr_v0_2_3_spec_packet/macro_plan.md#fold-state-audit)
+after the loop.
 
 <a id="h101"></a>
 <a id="2026-12-20-execution-deferred-portfolio-weight-execution"></a>
