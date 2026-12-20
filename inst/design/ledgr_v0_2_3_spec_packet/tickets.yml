@@ -10593,6 +10593,17 @@ workstreams:
       topic files 212 and 176 expectations, 0 failed, debug on and off;
       whole suite 8,738 expectations, 0 failed, debug on and off; debug
       comparison identical (12 workloads, 57 outputs); lint 0 (233 files).
+      Round 2 (2026-12-20, a new Codex session, not the round 1 author, on
+      9f70a93b; [ws76_close_review_round2.md](ws76_close_review_round2.md)):
+      PASS, no new product defect and no Type 2 concern. F1 to F3
+      resolved; both deviations judged sound (no other input-driven
+      condition class escapes the builder for finite normalized carried
+      lots; the reopen exercises the real reader preparation). The timing
+      disposition is recorded consistently and no timing record is
+      claimed. R1 (low, not blocking): an extra blank line at the end of
+      the evidence README, removed as written. It reran both touched topic
+      files (388 expectations, 0 failed, each debug mode) and recounted the
+      suite logs (8,738 each).
     depends_on_workstream: null
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "after LDG-3339's final verification, before the cut closes", reason: "Check the cause against the source: that the runner installs positions from the configured opening and the lot book from the carried lots, that the whole close compares the quantity with the book's net exactly, and that the old entry check accepted differences far wider than the dust bound. Check that the new check compares each opening position with the net of the book the run builds, by the same reduction, exactly; that names must agree both ways; that the class and message are unchanged; and that it refuses before any store write. Check that nothing else changed: the lot kernel, the whole close, the dust bound, the disposition, the runner and walk-forward. Check the base record against decision (4), and that each witness of decision (5) can fail: the ticket's witness would refuse on a build before Cut 44, the hand-over witness would fail if the hand-over were not exact, and the refusal witness would pass through on the base. Check the three-lot c(.1, .2, .3) witness (0.6000000000000001 accepted, 0.6 refused, also after a canonical configuration JSON round trip), names in both directions, an explicitly named zero position accepted and a carried record with NULL lots keeping position-based construction, with expected numbers not derived from package functions. Walk, verbatim, the seven shapes of the optimization coding style over the changed check and the reduction it calls, and review decision (7)'s registered timing record from its raw files, or the maintainer's recorded disposition of that obligation. Check that walk-forward's hand-over is exact on every path that builds a carried opening, so the check refuses no session ledgr's own producers create. Check the contract sentence and the NEWS line against the code. Recompute the verification counts from their logs."}

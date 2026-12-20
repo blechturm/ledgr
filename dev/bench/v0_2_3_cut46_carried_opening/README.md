@@ -110,4 +110,3 @@ fresh library, temporary directory on another drive: whole suite 8,738
 expectations, 0 failed, 0 errors, 0 skipped, 77 files, debug on and off;
 debug comparison identical (12 workloads, 57 outputs); blocking lint 233
 files, 0 findings.
-
