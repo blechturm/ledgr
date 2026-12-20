@@ -9968,6 +9968,64 @@ cuts:
       Run the installed suite in both debug modes, tools/debug-comparison.R,
       advisory lint and package checks on Windows and WSL. Execute affected
       examples and teaching. Retain the WS12 site issue separately.
+    verification_results: >-
+      Implementation b425098d over accepted 072fef90. Windows 11 x64,
+      R 4.6.1 and DuckDB 2.0.1. Baseline fb7752d1 has identical R, src,
+      DESCRIPTION and NAMESPACE to 072fef90. With LEDGR_INTERNAL_DEBUG=1,
+      run the six testthat topics in measured_inputs against the installed
+      base with the added witnesses. The base missed 114 cash assertions
+      and seven footer assertions, with zero errors, warnings or skips.
+      The installed b425098d candidate passed all 1,152 expectations
+      with zero failures, errors, warnings or skips. Local logs and probe
+      scripts are under %TEMP%/ledgr-cut48-fb7b36fc on the verification host.
+      R CMD build from git archive b425098d built the vignettes.
+      R CMD INSTALL to a fresh library passed. Windows and Ubuntu used
+      ledgr_0.3.0.tar.gz with identical SHA-256
+      11f7dfdfe383b9bdd4c9f4fcae29a3b19b67b0439c6a58f74e8d889dffdc1f2a.
+      On Windows with NOT_CRAN=true, testthat::test_dir on the full
+      installed suite with LEDGR_INTERNAL_DEBUG=0 and 1 passed 9,008
+      expectations each with no failures, errors, skips or warnings.
+      Rscript tools/debug-comparison.R --lib=<library> matched 57 outputs
+      across 12 workloads. Rscript tools/run-advisory-lint.R with
+      --fail-on-findings=true found zero issues in 230 files.
+      R CMD check --no-manual --no-build-vignettes returned OK on Windows
+      (9,008 passes) and WSL Ubuntu 24.04.4, R 4.6.0 (9,007 passes).
+      Both had zero test failures, warnings or skips. The temporary
+      Windows Python launcher failed echoing Unicode after the R jobs
+      returned zero. Rechecked the suite totals, check statuses, debug
+      and lint directly from the saved logs.
+      The affected help examples and both Quarto articles ran successfully.
+      The four changed help pages and NEWS rendered separately. The full
+      dev/build-site.R build still stops at the known LEDGR_LAST_BAR_NO_FILL
+      reference in _pkgdown.yml:157. This stays with WS12.
+    reader_review: >-
+      Manual walk on b425098d of the seven shapes in
+      inst/design/manual/optimization_coding_style.qmd:94-143, covering
+      workstreams 78 and 79.
+      (1) One-row frame per element, bound at the end. The validated
+      decoder returns one filtered table. The footer adds one string.
+      (2) Full-table subset inside a loop over ids. The decoder takes one
+      run and three predicates. Inventory printing tests membership in
+      the supplied status vector once without looping over runs.
+      (3) Per-element parsing or formatting where a vectorised call exists.
+      Both displays format scalars only.
+      (4) Per-row JSON on repetitive strings. Neither change parses JSON.
+      (5) Work computed and discarded, or recomputed on every call.
+      R/availability-results.R:173-197 reuses the completion row, counts
+      once with the decoder's existing validation and persisted-state
+      proof rules and does not expand holds. The filtered query still
+      returns matching refusal rows to R. Metrics and inventory do not
+      pay for it. R/run-store.R:929-966 adds no store read.
+      (6) Quadratic validators. Neither path adds a validator or compares
+      pairs. (7) Scalar writes into an environment-held vector. Neither
+      path adds mutable buffers.
+      For both reviews, Rscript extended.R base and then extended.R lib
+      on fresh stores with the inputs above timed captured print, summary,
+      printed completion and printed inventory on reopened handles with
+      system.time. Elapsed seconds for the gap and mixed inventory were
+      0.44 and 0.58 on the base, 0.62 and 0.73 on the candidate. Single
+      observations under concurrent checks, no speed claim.
+
     remaining_stage_b: >-
       The WS13 terminal release check needs its own repair and review.
       On 7b31ea47, Windows R 4.6.1 with debug on, Rscript
@@ -10956,14 +11014,14 @@ workstreams:
   - id: 78
     name: "Expose recorded cash refusals on a single run"
     cut: 48
-    status: "planned"
+    status: "review_pending"
     depends_on_workstream: null
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3360 verification and before Cut 48 closes", reason: "Check that every displayed count agrees with independently expected executions and validated diagnostics across completion states and reopen, without changing economic or other reader answers."}
   - id: 79
     name: "Limit the run-list prefix notice to incomplete runs"
     cut: 48
-    status: "planned"
+    status: "review_pending"
     depends_on_workstream: null
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3361 verification and before Cut 48 closes", reason: "Check that the inventory supplied to print alone controls the notice and that projection, truncation and other disclosures still work."}
@@ -20976,7 +21034,7 @@ tickets:
   - id: "LDG-3360"
     title: "Count insufficient_cash refusals in completion, print and summary"
     workstream: 78
-    status: "planned"
+    status: "complete"
     priority: "P1"
     effort: "M"
     dependencies: []
@@ -21032,10 +21090,42 @@ tickets:
         an affordability example in vignettes/execution-semantics.qmd
         showing a DONE run, its refusal and the underlying diagnostic.
         Update NEWS and record Cut 48 verification.
+    evidence:
+      - >-
+        On b425098d tests/testthat/test-completion-and-valuation-disclosure.R:176
+        and test-strategy-outputs.R:924 confirm gap, fee, hold, repeated,
+        mixed-fill and stopped counts of 1, 1, 0, 4, 2 and 2, live and
+        reopened. The halt with secondary cash reason counts zero. Only
+        AAA is affected by the valuation stop. The missing sale bar
+        in test-execution-and-target-semantics.R:258 contributes zero.
+      - >-
+        test-completion-and-valuation-disclosure.R:209 verifies each count,
+        diagnostic directions, invisible returns and unchanged run info.
+        test-persistence-completion-evidence.R:66 confirms NA_integer_
+        without completion. test-result-reads-and-explanations.R:75,241
+        verifies reads preserve stored evidence and callback counts, and
+        that a corrupt diagnostic trace refuses completion while the
+        independent fills table remains readable.
+      - >-
+        Rscript extended.R base then lib on the six cases in measured_inputs
+        matched all seven result tables as data frames, position timelines,
+        cash, metrics, every instrument's ledgr_run_explain() rows and
+        the previous 14 completion fields via identical(), both live and
+        reopened. The new field was checked separately. Rscript discovery.R
+        base then lib on one disposable store matched run info and its
+        print, inventory, comparison and saved sweep. R/fold-plan.R,
+        execution, identity rules and stored formats are unchanged.
+      - >-
+        R/availability-results.R:143-160 and man/ledgr_run_completion.Rd
+        document the primary reason and missing case. The rendered example
+        in vignettes/execution-semantics.md:194 shows DONE and two rejected
+        purchases on January 9 and 10. NEWS.md and
+        contracts.md#contract-result-completion-and-valuation record the
+        disclosure. See Cut 48 verification_results and reader_review.
   - id: "LDG-3361"
     title: "Condition the achieved-prefix footer on the listed run statuses"
     workstream: 79
-    status: "planned"
+    status: "complete"
     priority: "P1"
     effort: "S"
     dependencies: []
@@ -21070,3 +21160,26 @@ tickets:
         list has no prefix footer. Execute the example, refresh its rendered
         output and check the prose against the actual rows. Record Cut 48
         verification.
+    evidence:
+      - >-
+        On b425098d tests/testthat/test-persistence-run-discovery.R:10,67,97,220
+        covers empty, failed, retained-prefix, incomplete, mixed, truncated,
+        filtered, projected, missing-status and archive cases. The footer
+        appears once only when at least one listed status is INCOMPLETE.
+        The FAILED row retains complete_performance FALSE and its achieved
+        end, stop reason and affected ID without supplying a match.
+      - >-
+        test-persistence-run-discovery.R:154,220 verifies schedule notices,
+        counts, projected footer rules and invisible return identity.
+        Rscript discovery.R base then lib compared the same temporary
+        store under both installs. All eight views matched exactly,
+        including their captured n=1 output after checking and removing
+        only the expected prefix line. Seven new assertions failed on
+        the unconditional base. See Cut 48 verification_results.
+      - >-
+        R/run-store.R:856 and man/ledgr_run_list.Rd document the status
+        rule alongside NEWS.md and contracts.md#contract-persistence-run-discovery.
+        Rendering vignettes/experiment-store.qmd:138-150 confirmed both
+        DONE runs show TRUE and 2019-06-28 UTC. The refreshed display
+        in experiment-store.md has no prefix footer. See Cut 48
+        reader_review for timing and the seven shapes.
