@@ -10556,6 +10556,43 @@ workstreams:
     name: "A carried opening's positions equal its lots exactly (LDG-3339)"
     cut: 46
     status: "in_progress"
+    close_review: >-
+      Round 1 (2026-12-20), Codex in a clean context on 2cbcfadc against
+      85fbbd32, brief drafted by Claude ([ws76_close_review.md](ws76_close_review.md)):
+      CHANGES_REQUIRED, no Type 2 concern; the timing record was not
+      reviewed (later disposed of by the maintainer). F1 (medium,
+      blocking): finite carried lots whose book overflows (qty 1e308 at
+      10; qty 2 at 1e308) escaped the check as ledgr_lot_state_invariant
+      ("Invalid applied lot rows.") instead of the configuration refusal
+      the base gave. F2 (high, blocking): duplicated opening-position
+      names (AAA = .5 and .75 against one .5 lot) passed setequal() and
+      first-name indexing, so a configuration the base refused was
+      admitted and the run later failed. F3 (medium, blocking): the
+      three-lot JSON witness checked preservation but not acceptance of
+      the stored configuration. Seven-shape walk: shape 5 present (the
+      check builds and discards a full opening book that the runner builds
+      again; stated as entry/reader work, not measured), the other six
+      absent. Found clean: the cause, the name, zero and NULL-lot rules,
+      lots outside the universe or with empty IDs, negative positions,
+      refusal before any write, both reader wrappers, nothing else changed
+      under R/, the own-producer hand-over, the witnesses' failure signals,
+      the records, the protocol registration, contract sentence, NEWS,
+      macro plan and README, and the suite, debug comparison and lint
+      counts. Correction (Claude, under the maintainer's instruction to run
+      the usual review rounds): the check refuses a duplicated nonzero
+      position name and treats a ledgr_lot_state_invariant from building
+      the book as a mismatch (the report's replacement caught every
+      error; narrowed to that class so another failure still surfaces);
+      the refusal block gains overflow_qty, overflow_price and
+      duplicate_position; F3 is met by the report's alternative, an actual
+      ledgr_run_open() of the stored three-lot run (the report's first
+      replacement, validate_ledgr_config() on the raw decoded JSON, fails
+      on alias_map_order because the reopen path prepares the decoded
+      configuration first). The new refusals fail on the first candidate
+      (ledgr_lot_state_invariant at overflow_qty). Corrected build: touched
+      topic files 212 and 176 expectations, 0 failed, debug on and off;
+      whole suite 8,738 expectations, 0 failed, debug on and off; debug
+      comparison identical (12 workloads, 57 outputs); lint 0 (233 files).
     depends_on_workstream: null
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "after LDG-3339's final verification, before the cut closes", reason: "Check the cause against the source: that the runner installs positions from the configured opening and the lot book from the carried lots, that the whole close compares the quantity with the book's net exactly, and that the old entry check accepted differences far wider than the dust bound. Check that the new check compares each opening position with the net of the book the run builds, by the same reduction, exactly; that names must agree both ways; that the class and message are unchanged; and that it refuses before any store write. Check that nothing else changed: the lot kernel, the whole close, the dust bound, the disposition, the runner and walk-forward. Check the base record against decision (4), and that each witness of decision (5) can fail: the ticket's witness would refuse on a build before Cut 44, the hand-over witness would fail if the hand-over were not exact, and the refusal witness would pass through on the base. Check the three-lot c(.1, .2, .3) witness (0.6000000000000001 accepted, 0.6 refused, also after a canonical configuration JSON round trip), names in both directions, an explicitly named zero position accepted and a carried record with NULL lots keeping position-based construction, with expected numbers not derived from package functions. Walk, verbatim, the seven shapes of the optimization coding style over the changed check and the reduction it calls, and review decision (7)'s registered timing record from its raw files, or the maintainer's recorded disposition of that obligation. Check that walk-forward's hand-over is exact on every path that builds a carried opening, so the check refuses no session ledgr's own producers create. Check the contract sentence and the NEWS line against the code. Recompute the verification counts from their logs."}

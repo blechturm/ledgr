@@ -243,13 +243,18 @@ validate_ledgr_config <- function(config) {
   # the reduction the run's opening book uses (left to right in FIFO order;
   # sum() accumulates in extended precision and can differ). A position the
   # lots do not reproduce would evade the whole close of Cut 44 and leave a
-  # live lot at a disposition or a sale to zero (Cut 46, LDG-3339).
+  # live lot at a disposition or a sale to zero (Cut 46, LDG-3339). A
+  # duplicated position name, or lots whose book overflows, cannot match.
   carried <- ledgr_opening_carried_normalize(config$opening$carried)
   if (!is.null(carried$lots)) {
     lot_ids <- unique(carried$lots$instrument_id)
-    exact <- setequal(lot_ids, names(opening_positions)) &&
-      all(ledgr_lot_book_from_opening(lot_ids, lots = carried$lots)$net_by_inst ==
-            as.numeric(opening_positions[lot_ids]))
+    exact <- !anyDuplicated(names(opening_positions)) &&
+      setequal(lot_ids, names(opening_positions)) &&
+      tryCatch(
+        all(ledgr_lot_book_from_opening(lot_ids, lots = carried$lots)$net_by_inst ==
+              as.numeric(opening_positions[lot_ids])),
+        ledgr_lot_state_invariant = function(e) FALSE
+      )
     if (!isTRUE(exact)) {
       rlang::abort(
         "Config field opening.carried.lots must sum to opening.positions.",

@@ -64,8 +64,11 @@ witness, the hand-overs and the session are unchanged from the base rows.
   after fractional trading equals its lots and a later delisting disposes
   all of it" (the hand-over checked against `Reduce()` over the lots), and
   "a carried opening refuses positions that are not exactly the nets of its
-  lots" (six refusals, no run row; the exact three-lot opening, also after
-  the stored configuration's JSON round trip; an explicit zero; NULL lots).
+  lots" (nine refusals, no run row: six quantity and name mismatches plus, after the close
+  review's round 1, two finite lots whose book overflows and a duplicated
+  position name; the exact three-lot opening, also reopened from its
+  stored configuration with `ledgr_run_open()`; an explicit zero; NULL
+  lots).
 
 On the base build the refusal witness fails (the 0.6 and 1-unit openings
 are accepted, the 2-unit opening refuses at the delisting with
@@ -93,3 +96,18 @@ into a fresh library, with R's temporary directory on another drive:
 
 No package check: the change touches no API, runner, snapshot or CI path
 (decision (8)).
+
+### After the close review's round 1
+
+The check also refuses a duplicated nonzero position name and treats a
+`ledgr_lot_state_invariant` from building the opening book (finite lots
+whose arithmetic overflows) as a mismatch. Three refusal cases were added
+and the three-lot witness now reopens its stored run. On the first
+candidate the new cases fail (`ledgr_lot_state_invariant` at
+`overflow_qty`); on the corrected build both touched topic files pass with
+debug on and off (212 and 176 expectations, 0 failed). Corrected build,
+fresh library, temporary directory on another drive: whole suite 8,738
+expectations, 0 failed, 0 errors, 0 skipped, 77 files, debug on and off;
+debug comparison identical (12 workloads, 57 outputs); blocking lint 233
+files, 0 findings.
+

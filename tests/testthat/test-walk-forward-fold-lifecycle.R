@@ -155,7 +155,21 @@ test_that("a carried opening refuses positions that are not exactly the nets of 
     two_ulp = carried(c(AAA = 100.5 + 128 * .Machine$double.eps), c(AAA = 100.5)),
     lot_without_position = carried(c(AAA = 0.5), c(AAA = .5, BBB = .25)),
     lot_against_zero = carried(c(AAA = 0.5, BBB = 0), c(AAA = .5, BBB = .25)),
-    position_without_lot = carried(c(AAA = 0.5, BBB = 0.25), c(AAA = .5)))
+    position_without_lot = carried(c(AAA = 0.5, BBB = 0.25), c(AAA = .5)),
+    # Finite lots whose book overflows (1e308 * 10, 2 * 1e308) cannot match.
+    overflow_qty = carried(c(AAA = 1), c(AAA = 1e308)),
+    overflow_price = local({
+      opening <- carried(c(AAA = 2), c(AAA = 2))
+      opening$carried$lots$price <- 1e308
+      opening
+    }),
+    # A duplicated position name is not a position of its lots.
+    duplicate_position = local({
+      opening <- carried(c(AAA = 0.5), c(AAA = .5))
+      opening$positions <- c(AAA = 0.5, AAA = 0.75)
+      opening$cost_basis <- c(AAA = 10, AAA = 10)
+      opening
+    }))
   for (case in names(refused)) {
     expect_error(run(refused[[case]], case), "Config field opening.carried.lots must sum to opening.positions.",
       fixed = TRUE, class = "ledgr_invalid_config")
@@ -171,6 +185,10 @@ test_that("a carried opening refuses positions that are not exactly the nets of 
   expect_identical(disposed$qty[disposed$event_type == "DISPOSITION"], 0.6000000000000001)
   stored <- DBI::dbGetQuery(ledgr:::get_connection(snapshot), "SELECT config_json FROM runs WHERE run_id = ?",
     params = list("three-lots"))$config_json
+  # Reopening validates the stored configuration again (its carried check).
+  reopened <- ledgr::ledgr_run_open(snapshot, "three-lots")
+  on.exit(close(reopened), add = TRUE)
+  expect_identical(reopened$run_id, "three-lots")
   opening <- ledgr:::ledgr_json_read_config(stored)$opening
   expect_identical(unname(unlist(opening$positions)), 0.6000000000000001)
   expect_identical(unlist(opening$carried$lots$qty), c(.1, .2, .3))
