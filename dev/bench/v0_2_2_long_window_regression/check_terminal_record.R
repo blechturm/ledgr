@@ -92,7 +92,12 @@ replace_terminal_pin <- function(record, build, expected, path, failures) {
   temp <- tempfile("candidate-", tmpdir = dirname(path))
   on.exit(unlink(temp))
   observed <- terminal_payload(record)
-  jsonlite::write_json(observed, temp, auto_unbox = TRUE, pretty = TRUE,
+  # Keep the original one-line vectors so unchanged arrays stay out of the diff.
+  formatted <- observed
+  for (field in c("events", "equity", "terminal_outcomes", "warning")) {
+    formatted$outputs[[field]] <- unlist(observed$outputs[[field]], use.names = FALSE)
+  }
+  jsonlite::write_json(formatted, temp, auto_unbox = TRUE, pretty = TRUE,
                        null = "null", digits = NA)
   saved <- jsonlite::read_json(temp)
   stopifnot(identical(saved, expected), identical(saved, observed))
