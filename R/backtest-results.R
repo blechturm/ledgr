@@ -617,6 +617,7 @@ ledgr_print_run_schedule_evidence <- function(evidence, indent = "") {
 #' @return The input object, invisibly.
 #' @details The ordinary print includes the headline corporate-action fidelity
 #'   and declares when the execution-bar price basis was not supplied.
+#'   The cash refusal count comes from [ledgr_run_completion()].
 #'   Availability-aware runs add one valuation headline: current, stale or
 #'   frozen. When any holding froze or any terminal outcome rested on an
 #'   assumption rather than settlement evidence, one warning precedes the
@@ -661,7 +662,7 @@ print.ledgr_backtest <- function(x, ...) {
   corporate_actions <- ledgr_corporate_action_summary(x, con = con)
   valuation <- ledgr_valuation_summary(x, con = con)
   sizing <- ledgr_run_sizing_summary(x, con = con)
-  completion <- ledgr_run_completion_info(con, x$run_id)
+  completion <- ledgr_completion_details(con, x$run_id)
   schedule_evidence <- if (!is.null(cfg$strategy_schedule)) {
     ledgr_run_schedule_evidence(con, x$run_id)
   } else {
@@ -690,6 +691,7 @@ print.ledgr_backtest <- function(x, ...) {
   cat(sprintf("%-34s %.2f%%\n", return_label, headline$total_return * 100))
   cat(sprintf("%-34s %.2f%%\n", drawdown_label, headline$max_drawdown * 100))
   cat(sprintf("%-34s %d\n", "Closed Trades:", headline$n_trades))
+  ledgr_print_cash_refusals(completion)
   ledgr_print_sizing_summary(sizing, compact = TRUE)
   ledgr_print_run_schedule_evidence(schedule_evidence)
   cat(sprintf(
@@ -777,7 +779,8 @@ ledgr_summary_prefix_only <- function(completion) {
 #' become usable because an instrument has fewer bars than the feature contract
 #' requires, the summary prints a compact Warmup Diagnostics section naming the
 #' feature ID, instrument ID, required bars, and available bars.
-#' Availability-aware runs also print their recorded completion evidence:
+#' The cash refusal count comes from [ledgr_run_completion()].
+#' Runs also print their recorded completion evidence:
 #' requested and achieved windows, stop reason, last fully valued and executed
 #' times, complete or incomplete performance, and affected identifiers.
 #' When that evidence says performance is incomplete, the achieved-window block
@@ -860,7 +863,7 @@ summary.ledgr_backtest <- function(object,
   sizing <- ledgr_run_sizing_summary(object)
   ledgr_print_result_assumption_warning(valuation, corporate_actions)
 
-  completion <- ledgr_backtest_completion_info(object)
+  completion <- ledgr_run_completion(object)
   prefix_only <- ledgr_summary_prefix_only(completion)
   withheld_reason <- "withheld (achieved window is shorter than requested)"
   if (prefix_only) {
@@ -908,6 +911,7 @@ summary.ledgr_backtest <- function(object,
 
   cat("\nExposure:\n")
   cat(sprintf("  Time in Market:      %.2f%%\n", computed$time_in_market * 100))
+  ledgr_print_cash_refusals(completion)
   ledgr_print_sizing_summary(sizing)
 
   diagnostics <- tryCatch(

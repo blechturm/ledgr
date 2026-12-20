@@ -74,11 +74,14 @@ test_that("unchanged targets explain as no action and explanations survive reope
   con <- DBI::dbConnect(duckdb::duckdb(), dbdir = bt$db_path)
   on.exit(DBI::dbDisconnect(con, shutdown = TRUE), add = TRUE)
   queries <- c("SELECT * FROM runs ORDER BY run_id", "SELECT * FROM ledger_events ORDER BY event_seq",
+    "SELECT * FROM run_completion", "SELECT * FROM run_diagnostic_summary", "SELECT * FROM run_diagnostic_coverage",
     "SELECT * FROM equity_curve ORDER BY ts_utc", "SELECT * FROM run_diagnostics ORDER BY diagnostic_seq",
     "SELECT * FROM run_diagnostic_pulses ORDER BY ts_utc", "SELECT * FROM run_diagnostic_anchors ORDER BY event_seq")
   stored <- lapply(queries, function(sql) DBI::dbGetQuery(con, sql))
   expect_identical(ledgr::ledgr_run_explain(reopened, "AAA", "2020-01-01"), explained)
   invisible(ledgr::ledgr_run_compare(snapshot))
+  invisible(capture.output(print(reopened)))
+  invisible(capture.output(print(ledgr::ledgr_run_completion(reopened))))
   invisible(capture.output(summary(reopened)))
   expect_identical(lapply(queries, function(sql) DBI::dbGetQuery(con, sql)), stored)
   expect_identical(calls$n, n)
@@ -235,6 +238,8 @@ test_that("a run in its own store reads over a separate snapshot store and refus
   first_close <- "UPDATE snapshot_bars SET close = close %s 1 WHERE ts_utc = (SELECT MIN(ts_utc) FROM snapshot_bars)"
   damage(snapshot_path, sprintf(first_close, "+"))
   expect_error(ledgr::ledgr_results(bt, "diagnostics"), class = "ledgr_diagnostic_corrupt")
+  expect_error(ledgr::ledgr_run_completion(bt), class = "ledgr_diagnostic_corrupt")
+  expect_identical(ledgr::ledgr_results(bt, "fills"), fills)
   damage(snapshot_path, sprintf(first_close, "-"))
   expect_identical(ledgr::ledgr_results(bt, "diagnostics"), diagnostics)
   damage(run_path, paste("UPDATE run_diagnostic_implicit SET decision_price = decision_price + 1",

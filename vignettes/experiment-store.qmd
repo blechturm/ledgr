@@ -143,10 +143,11 @@ bt_large <- exp |>
 ledgr_run_list(snapshot)
 ```
 
-Both runs finished with status `DONE`. `complete_performance` and
-`achieved_end_utc` are `NA` because these runs had no point-in-time rules that
-could stop them early, and the footer's note about `INCOMPLETE` metrics applies
-only to runs whose status says so; neither run here does.
+Both runs finished with status `DONE`. Each shows `TRUE` for
+`complete_performance` and June 28, 2019 UTC for `achieved_end_utc`.
+The list has no achieved-prefix footer because neither run has status
+`INCOMPLETE`. The footer considers all listed rows, even those hidden
+by the print limit.
 
 Use labels and tags for mutable human-facing organization.
 

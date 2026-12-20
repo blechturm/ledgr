@@ -921,7 +921,12 @@ test_that("a binding risk cap and a later cash rejection leave the helper's sizi
   short <- ledgr::ledgr_run(ledgr::ledgr_experiment(snapshot, strategy, opening = ledgr::ledgr_opening(cash = 50),
     cost_model = ledgr::ledgr_cost_zero()), run_id = "cash")
   d <- as.data.frame(ledgr::ledgr_results(short, "diagnostics"))
+  expect_identical(ledgr::ledgr_run_completion(short)$insufficient_cash_count, 1L)
   close(short)
+  reopened <- ledgr::ledgr_run_open(snapshot, "cash")
+  on.exit(close(reopened), add = TRUE)
+  expect_identical(ledgr::ledgr_run_completion(reopened)$insufficient_cash_count, 1L)
+  expect_identical(as.data.frame(ledgr::ledgr_results(reopened, "diagnostics")), d)
   day1 <- d[d$ts_utc == min(d$ts_utc), ]
   expect_identical(day1$reason_code[day1$stage == "sizing"], "sizing_rounded")
   expect_identical(day1$quantity[day1$stage == "sizing"], 4)

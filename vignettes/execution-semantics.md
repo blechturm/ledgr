@@ -191,10 +191,47 @@ a target decided on one pulse fills at the next executable pulse’s open.
 
 ## Targets Must Be Affordable
 
-Every run applies the same affordability rule. A cash-consuming fill
-that the account cannot fund is rejected and recorded with reason
-`insufficient_cash`. Size targets from `ctx$cash` and `ctx$equity`, or
-use `ledgr_target_rebalance()` to express a portfolio allocation.
+Try the same strategy with only USD 800 in cash. The January 9 purchase
+would cost USD 884 for ten shares. The account cannot fund it, so ledgr
+refuses the whole purchase. The strategy asks again at the next close.
+
+``` r
+small_exp <- ledgr_experiment(
+  snapshot,
+  hold_then_flat,
+  opening = ledgr_opening(cash = 800),
+  cost_model = ledgr_cost_zero()
+)
+small_bt <- ledgr_run(small_exp, run_id = "small_account")
+completion <- ledgr_run_completion(small_bt)
+completion[c("completion_status", "insufficient_cash_count")]
+#> $completion_status
+#> [1] "DONE"
+#>
+#> $insufficient_cash_count
+#> [1] 2
+
+ledgr_results(small_bt, "diagnostics") |>
+  filter(stage == "execution", outcome == "no_fill", reason_code == "insufficient_cash") |>
+  select(instrument_id, decision_ts_utc, execution_ts_utc, reason_code)
+#> # A tibble: 2 x 4
+#>   instrument_id decision_ts_utc     execution_ts_utc    reason_code
+#>   <chr>         <dttm>              <dttm>              <chr>
+#> 1 DEMO_01       2019-01-08 00:00:00 2019-01-09 00:00:00 insufficient_cash
+#> 2 DEMO_01       2019-01-09 00:00:00 2019-01-10 00:00:00 insufficient_cash
+close(small_bt)
+```
+
+`DONE` means the run covered its window. Both attempts failed for lack
+of cash. Each contributes one to the count shown by `print(small_bt)`
+and `summary(small_bt)`. Only the primary reason counts. If a trading
+halt already prevented execution, a secondary cash shortfall contributes
+zero.
+
+Size targets from `ctx$cash` and `ctx$equity`, or use
+`ledgr_target_rebalance()` to express a portfolio allocation. A gap at
+the next open or a fee can still put a purchase beyond the account’s
+reach.
 
 ## A Target On The Final Bar Cannot Fill
 

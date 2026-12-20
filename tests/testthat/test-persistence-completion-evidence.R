@@ -63,6 +63,12 @@ test_that("incomplete terminal evidence reopens and repeats unchanged without re
     "DELETE FROM run_diagnostics WHERE outcome = 'stopped'",
     "DELETE FROM run_completion")) {
     DBI::dbExecute(con, sql)
+    if (sql == "DELETE FROM run_completion") {
+      missing <- ledgr::ledgr_run_completion(bt)
+      expect_false(missing$completion_evidence_available)
+      expect_identical(missing$insufficient_cash_count, NA_integer_)
+      expect_output(print(missing), "not available")
+    }
     refusal <- if (grepl("run_diagnostics", sql, fixed = TRUE)) "ledgr_diagnostic_corrupt" else "ledgr_run_terminal_evidence_invalid"
     expect_error(ledgr::ledgr_run(exp, run_id = "prefix"), class = refusal)
     expect_error(ledgr::ledgr_run_open(snapshot, "prefix"), class = refusal)

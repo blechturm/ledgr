@@ -1996,8 +1996,12 @@ Accepted change pending:
   diagnostics in one grouped query. Status does not gate real completion evidence,
   including evidence retained by a `FAILED` run. Missing evidence stays typed
   unknown. The affected-ID list column distinguishes unavailable, known-empty,
-  and known sets. Inventory printing places completion beside raw metrics and
-  labels an `INCOMPLETE` row's metrics as achieved-prefix evidence only.
+  and known sets. Inventory printing places completion beside raw metrics.
+  Print the achieved-prefix footer once when the supplied `status` column
+  contains `INCOMPLETE`, after filtering and before print truncation.
+  Missing values and an absent column supply no match. A `FAILED` run with
+  retained `completion_status` of `INCOMPLETE` keeps its evidence but does
+  not itself trigger the footer.
 - `summary.ledgr_backtest()` follows recorded completion evidence rather than
   run status. When complete performance is false, the metrics heading names
   the achieved window, total return and maximum drawdown remain visible as
@@ -3165,6 +3169,20 @@ and `AAA` a held nonmember, each holding 5:
 <a id="contract-result-completion-and-valuation"></a>
 ### Completion And Valuation Disclosure
 
+- `ledgr_run_completion(bt)$insufficient_cash_count` counts validated
+  logical diagnostics for that run with stage `execution`, outcome
+  `no_fill` and primary `reason_code` of `insufficient_cash`. Count each
+  such row once, including repeated attempts and recorded executions on
+  a stop session or at a carried window's execution boundary. A secondary
+  reason in `trading_halted|insufficient_cash` contributes zero because
+  the halt independently prevents the fill. Return a scalar integer,
+  `0L` for no matches and `NA_integer_` without completion evidence.
+  Corrupt required diagnostics retain their existing refusal.
+  `print(bt)`, `summary(bt)` and printed completion disclose the count
+  once when available, including zero, and direct positive cases to the
+  diagnostics. Keep unavailable evidence explicit. Cash refusals leave
+  window completion, stop evidence and affected IDs unchanged. Run info,
+  metrics and inventory do not acquire the count.
 - `ledgr_run_info()` and `summary()` project existing terminal completion
   evidence read-only. Every run exposes requested and achieved
   windows, terminal status and stop reason, last fully valued and executed

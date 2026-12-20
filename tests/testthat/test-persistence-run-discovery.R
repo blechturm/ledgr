@@ -7,6 +7,7 @@ test_that("empty and unfinished inventories retain typed unknown completion and 
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   empty <- ledgr::ledgr_run_list(snapshot)
   expect_identical(nrow(empty), 0L)
+  expect_false(any(grepl("INCOMPLETE metrics", capture.output(print(empty)))))
   expect_type(empty$tags, "character")
   expect_type(empty$completion_evidence_available, "logical")
   expect_s3_class(empty$requested_start_utc, "POSIXct")
@@ -63,6 +64,7 @@ test_that("a preparation failure remains discoverable with unknown completion ev
   rows <- ledgr::ledgr_run_list(snapshot)
   expect_identical(rows$run_id, "unfinished")
   expect_identical(rows$status, "FAILED")
+  expect_false(any(grepl("INCOMPLETE metrics", capture.output(print(rows)))))
   expect_identical(unname(rows$complete_performance), NA)
   expect_identical(rows$affected_instrument_ids[[1L]], NA_character_)
 })
@@ -95,6 +97,8 @@ test_that("FAILED inventory rows expose retained real completion and run info re
     expect_identical(unname(surface$achieved_end_utc), as.POSIXct("2020-01-01 16:00:00", tz = "UTC"))
   }
   expect_identical(inventory$affected_instrument_ids[[1L]], "AAA")
+  # Retained evidence does not make the failed run an INCOMPLETE inventory row.
+  expect_false(any(grepl("INCOMPLETE metrics", capture.output(print(inventory)))))
   expect_identical(info$error_msg, "publication failed")
   expect_identical(calls$n, invoked)
   after <- lapply(stats::setNames(tables, tables), function(table) DBI::dbReadTable(con, table))
@@ -214,4 +218,32 @@ test_that("an incomplete drawdown retains prefix metrics and prints completion b
   expect_lt(min(status), min(identity))
   inventory <- capture.output(print(ledgr::ledgr_run_list(snapshot)))
   expect_true(any(grepl("achieved.prefix", inventory, ignore.case = TRUE)))
+
+  # LDG-3361: the footer used to appear even when no listed run was incomplete.
+  note <- "# i INCOMPLETE metrics describe the achieved prefix only."
+  expect_identical(sum(inventory == note), 1L)
+  done <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(),
+    opening = ledgr::ledgr_opening(100), cost_model = ledgr::ledgr_cost_zero(),
+    valuation_policy = ledgr::ledgr_valuation_stale(0, exhausted = "refuse"))
+  close(ledgr::ledgr_run(done, run_id = "done"))
+  mixed <- ledgr::ledgr_run_list(snapshot)
+  mixed <- mixed[match(c("done", "drawdown-prefix"), mixed$run_id), ]
+  lines <- capture.output(out <- withVisible(print(mixed, n = 1L)))
+  expect_identical(out, list(value = mixed, visible = FALSE))
+  expect_identical(sum(lines == note), 1L)
+  expect_true(any(grepl("1 done, 1 incomplete", lines, fixed = TRUE)))
+  expect_true(any(grepl("Full identity", lines, fixed = TRUE)))
+  projected <- capture.output(print(mixed["status"]))
+  expect_identical(sum(projected == note), 1L)
+  expect_false(any(grepl("Full identity", projected, fixed = TRUE)))
+  expect_false(note %in% capture.output(print(mixed["run_id"])))
+  expect_false(note %in% capture.output(print(mixed[mixed$status == "DONE", ])))
+  unknown <- mixed
+  unknown$status[2L] <- NA_character_
+  expect_false(note %in% capture.output(print(unknown)))
+  ledgr::ledgr_run_archive(snapshot, "drawdown-prefix")
+  expect_false(note %in% capture.output(print(ledgr::ledgr_run_list(snapshot))))
+  archived <- ledgr::ledgr_run_list(snapshot, include_archived = TRUE)
+  expect_identical(sum(capture.output(print(archived)) == note), 1L)
+  expect_true(archived$archived[archived$run_id == "drawdown-prefix"])
 })

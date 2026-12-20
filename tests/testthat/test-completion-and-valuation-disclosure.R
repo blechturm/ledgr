@@ -172,3 +172,74 @@ test_that("missing and ambiguous fill associations remain typed UTC missing inst
   expect_identical(ledgr:::ledgr_fill_recording_pulses_from_sessions(fills, ambiguous, timing), missing)
   expect_identical(ledgr:::ledgr_fill_recording_pulses_from_sessions(fills, sessions[FALSE, ], timing), missing)
 })
+
+# LDG-3360: a completed window could hide rejected purchases in every headline.
+test_that("cash refusals count primary execution reasons on live and reopened runs", {
+  check <- function(snapshot, strategy, expected_ids, id, fee = 0, stopped = FALSE) {
+    on.exit(ledgr::ledgr_snapshot_close(snapshot))
+    opening <- if (stopped) {
+      ledgr::ledgr_opening(50, positions = c(AAA = 2), cost_basis = c(AAA = 10))
+    } else {
+      ledgr::ledgr_opening(50)
+    }
+    exp <- ledgr::ledgr_experiment(snapshot, strategy, opening = opening,
+      cost_model = if (fee > 0) ledgr::ledgr_cost_fixed_fee(fee) else ledgr::ledgr_cost_zero(),
+      valuation_policy = ledgr::ledgr_valuation_stale(0, exhausted = "refuse"))
+    bt <- ledgr::ledgr_run(exp, run_id = id)
+    on.exit(close(bt), add = TRUE, after = FALSE)
+    expected <- length(expected_ids)
+    for (reopen in c(FALSE, TRUE)) {
+      if (reopen) {
+        close(bt)
+        bt <- ledgr::ledgr_run_open(snapshot, id)
+      }
+      d <- ledgr::ledgr_results(bt, "diagnostics")
+      if (!reopen) original <- d else expect_identical(d, original)
+      rejected <- d$stage == "execution" & d$outcome == "no_fill"
+      expect_identical(d$instrument_id[rejected & d$reason_code == "insufficient_cash"], expected_ids)
+      if (id == "halt") {
+        expect_identical(d$reason_code[rejected], "trading_halted")
+        expect_identical(d$reasons[rejected], "trading_halted|insufficient_cash")
+      }
+      if (id == "mixed") expect_identical(ledgr::ledgr_results(bt, "fills")$instrument_id, "AAA")
+      co <- ledgr::ledgr_run_completion(bt)
+      expect_identical(co$completion_status, if (stopped) "INCOMPLETE" else "DONE")
+      expect_identical(co$affected_instrument_ids, if (stopped) "AAA" else character())
+      expect_identical(co$insufficient_cash_count, expected)
+      check_display <- function(display, object) {
+        lines <- capture.output(result <- withVisible(display))
+        expect_false(result$visible)
+        expect_identical(result$value, object)
+        line <- grep("insufficient_cash", lines, value = TRUE, fixed = TRUE)
+        expect_length(line, 1L)
+        expect_match(line, paste0("\\b", expected, "\\b"))
+        if (expected > 0L) expect_match(line, "diagnostics")
+      }
+      check_display(print(bt), bt)
+      check_display(summary(bt), bt)
+      check_display(print(co), co)
+    }
+    info <- ledgr::ledgr_run_info(snapshot, id)
+    expect_false("insufficient_cash_count" %in% names(info))
+    expect_false(any(grepl("insufficient_cash", capture.output(print(info)), fixed = TRUE)))
+  }
+
+  # 5 * 10 fits exactly until the fee. Holding requests no purchase.
+  check(availability_snapshot(list(AAA = c(10, 10))), function(ctx, params) c(AAA = 5), "AAA", "fee", fee = 1)
+  check(availability_snapshot(list(AAA = rep(10, 3))), function(ctx, params) ctx$hold(), character(), "hold")
+  # Two executions. At six each neither fits. At four, AAA fills once and BBB fails twice.
+  pair <- function() availability_snapshot(list(AAA = rep(10, 3), BBB = rep(10, 3)))
+  check(pair(), function(ctx, params) c(AAA = 6, BBB = 6), rep(c("AAA", "BBB"), 2), "repeated")
+  check(pair(), function(ctx, params) c(AAA = 4, BBB = 4), c("BBB", "BBB"), "mixed")
+  # The second refusal executes on the session where AAA exhausts its valuation horizon.
+  check(availability_snapshot(list(AAA = c(10, 10, NA, 10), BBB = rep(10, 4))),
+    function(ctx, params) c(AAA = 2, BBB = 6), c("BBB", "BBB"), "stop", stopped = TRUE)
+
+  day <- as.POSIXct("2020-01-01", tz = "UTC")
+  status <- ledgr::ledgr_facts_trading_status(data.frame(instrument_id = "AAA", source = "venue",
+    status = c("active", "halted"), effective_from = day + c(0, 86400),
+    effective_to = day + c(86400, NA_real_), knowledge_time = day + c(-86400, 86400)))
+  check(availability_snapshot(list(AAA = c(10, 100)), families = list(status)),
+    function(ctx, params) if (ctx$ts_utc == "2020-01-01T16:00:00Z") c(AAA = 4) else ctx$hold(),
+    character(), "halt")
+})

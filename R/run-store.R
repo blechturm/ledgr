@@ -853,7 +853,10 @@ print.ledgr_comparison <- function(x, ...) {
 #'   `assumed_terminal_outcomes`; [ledgr_valuation_summary()] gives the full
 #'   evidence for one run. Typed missing values mean that completion or
 #'   availability evidence is unavailable.
-#'   Print adds attempted, done, incomplete, and failed counts. See
+#'   Print adds attempted, done, incomplete, and failed counts. The prefix
+#'   footer appears if the supplied `status` column contains `INCOMPLETE`,
+#'   even beyond the displayed rows. A `FAILED` run can retain incomplete
+#'   completion evidence without triggering the footer. See
 #'   [ledgr_identity_fields] for hash-field semantics.
 #' @examples
 #' bars <- subset(ledgr_demo_bars, instrument_id == "DEMO_01")
@@ -929,6 +932,9 @@ print.ledgr_run_list <- function(x, ...) {
   if (length(flagged)) {
     count_lines <- c(count_lines, paste("Invalid schedule evidence:", paste(flagged, collapse = ", ")))
   }
+  if ("INCOMPLETE" %in% x[["status"]]) {
+    count_lines <- c(count_lines, "INCOMPLETE metrics describe the achieved prefix only.")
+  }
   cols <- c(
     "run_id", "label", "tags", "status", "final_equity",
     "total_return", "complete_performance", "achieved_end_utc",
@@ -947,11 +953,10 @@ print.ledgr_run_list <- function(x, ...) {
       cols = cols,
       footer = c(
         count_lines,
-        "INCOMPLETE metrics describe the achieved prefix only.",
         "Full identity and telemetry columns remain available on this tibble.",
         "Inspect one run with ledgr_run_info(snapshot, run_id)."
       ),
-      footer_requires_complete = c(rep(FALSE, length(count_lines) + 1L), TRUE, FALSE)
+      footer_requires_complete = c(rep(FALSE, length(count_lines)), TRUE, FALSE)
     ),
     list(...)
   )

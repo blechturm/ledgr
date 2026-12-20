@@ -1,5 +1,15 @@
 # ledgr 0.3.0
 
+## Cash refusals and run completion
+
+- A run can finish with `DONE` even when the account could not fund a
+  purchase. Print and summary now show the number of fills refused primarily
+  for `insufficient_cash`. Read it with
+  `ledgr_run_completion(bt)$insufficient_cash_count`.
+- The run list prints its achieved-prefix footer only when the listed
+  runs include a status of `INCOMPLETE`, even if that row is beyond the
+  display limit.
+
 ## Exact prices
 
 - `ledgr_snapshot_from_df()`, `ledgr_snapshot_from_csv()` and

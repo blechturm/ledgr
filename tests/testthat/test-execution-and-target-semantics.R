@@ -255,6 +255,8 @@ test_that("a basis strategy runs, sweeps and promotes to the direct strategy's q
     fills <- as.data.frame(ledgr::ledgr_results(with_basis, "fills"))
     diagnostics <- as.data.frame(ledgr::ledgr_results(with_basis, "diagnostics"))
     rejected <- diagnostics[diagnostics$reason_code %in% c("execution_bar_missing", "insufficient_cash"), ]
+    expect_identical(ledgr::ledgr_run_completion(with_basis)$insufficient_cash_count,
+      if (case$absent && case$cap > 2000) 1L else 0L)
     bought <- function(id) sum(fills$qty[fills$instrument_id == id & fills$side == "BUY"])
     if (!case$absent) {
       # BBB 30 -> 23, CCC 12 -> 23, DDD 0 -> 20, EEE 10 -> 0, AAA kept.

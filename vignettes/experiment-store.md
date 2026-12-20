@@ -116,15 +116,14 @@ ledgr_run_list(snapshot)
     2 2019-06-28 00:00:00 current         tier_1
 
     # i 2 runs attempted: 2 done, 0 incomplete, 0 failed.
-    # i INCOMPLETE metrics describe the achieved prefix only.
     # i Full identity and telemetry columns remain available on this tibble.
     # i Inspect one run with ledgr_run_info(snapshot, run_id).
 
-Both runs finished with status `DONE`. `complete_performance` and
-`achieved_end_utc` are `NA` because these runs had no point-in-time
-rules that could stop them early, and the footer’s note about
-`INCOMPLETE` metrics applies only to runs whose status says so; neither
-run here does.
+Both runs finished with status `DONE`. Each shows `TRUE` for
+`complete_performance` and June 28, 2019 UTC for `achieved_end_utc`. The
+list has no achieved-prefix footer because neither run has status
+`INCOMPLETE`. The footer considers all listed rows, even those hidden by
+the print limit.
 
 Use labels and tags for mutable human-facing organization.
 
@@ -149,7 +148,6 @@ ledgr_run_list(snapshot)
     2 TRUE                 2019-06-28 00:00:00 current         tier_1
 
     # i 2 runs attempted: 2 done, 0 incomplete, 0 failed.
-    # i INCOMPLETE metrics describe the achieved prefix only.
     # i Full identity and telemetry columns remain available on this tibble.
     # i Inspect one run with ledgr_run_info(snapshot, run_id).
 
@@ -371,6 +369,7 @@ summary(reopened)
 
     Exposure:
       Time in Market:      66.67%
+      Cash refusals (insufficient_cash): 0
 
     Sizing Evidence:
       Decision clock:                    accepted decision mark
@@ -393,6 +392,7 @@ summary(reopened)
     Execution Evidence:
       Execution Clock:      bar_native
       Fill Timing:         dense_bar_timestamp
+      Quantity steps: whole units (default).
 
     Completion Evidence:
       Status:           DONE
@@ -493,7 +493,6 @@ ledgr_run_list(snapshot)
     1 TRUE                 2019-06-28 00:00:00 current         tier_1
 
     # i 1 runs attempted: 1 done, 0 incomplete, 0 failed.
-    # i INCOMPLETE metrics describe the achieved prefix only.
     # i Full identity and telemetry columns remain available on this tibble.
     # i Inspect one run with ledgr_run_info(snapshot, run_id).
 

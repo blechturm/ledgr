@@ -65,8 +65,8 @@ ledgr_run_completion_info_empty <- function() {
   )
 }
 
-ledgr_run_completion_info <- function(con, run_id) {
-  completion <- ledgr_run_completion_read(con, run_id, required = FALSE)
+ledgr_run_completion_info <- function(con, run_id,
+                                      completion = ledgr_run_completion_read(con, run_id, required = FALSE)) {
   if (is.null(completion) || nrow(completion) == 0L) {
     return(ledgr_run_completion_info_empty())
   }
@@ -149,7 +149,15 @@ ledgr_backtest_completion_info <- function(bt) {
 #' @param bt A `ledgr_backtest` object.
 #' @return A `ledgr_run_completion` list. When the run has no completion row,
 #'   `completion_evidence_available` is `FALSE` and every evidence field carries
-#'   a typed missing value.
+#'   a typed missing value. The print method returns `x` invisibly.
+#'
+#'   `insufficient_cash_count` is the integer number of execution no-fills
+#'   whose primary `reason_code` is `insufficient_cash`. Each rejected fill
+#'   counts once, including repeated attempts for one instrument. A halt
+#'   already prevents execution, so `trading_halted|insufficient_cash` in
+#'   `reasons` contributes zero. The count is `0L` with no matches and
+#'   `NA_integer_` without completion evidence. A run can finish with
+#'   status `DONE` even when some purchases were refused.
 #' @export
 ledgr_run_completion <- function(bt) {
   if (!inherits(bt, "ledgr_backtest")) {
@@ -159,13 +167,20 @@ ledgr_run_completion <- function(bt) {
   on.exit(release_validation(), add = TRUE)
   opened <- ledgr_backtest_read_connection(bt)
   on.exit(opened$close(), add = TRUE)
-  info <- ledgr_run_completion_info(opened$con, bt$run_id)
-  completion <- ledgr_run_completion_read(opened$con, bt$run_id, required = FALSE)
+  ledgr_completion_details(opened$con, bt$run_id)
+}
+
+# Only the three single-run displays need cash refusals. Keep this read
+# separate from the completion fields shared with metrics and run info.
+ledgr_completion_details <- function(con, run_id) {
+  completion <- ledgr_run_completion_read(con, run_id, required = FALSE)
+  info <- ledgr_run_completion_info(con, run_id, completion)
   missing_time <- as.POSIXct(NA_real_, origin = "1970-01-01", tz = "UTC")
   if (is.null(completion) || nrow(completion) == 0L) {
     info$affected_exposure <- NA_real_
     info$affected_exposure_ts_utc <- missing_time
     info$affected_exposure_basis <- NA_character_
+    info$insufficient_cash_count <- NA_integer_
   } else {
     info$affected_exposure <- as.numeric(completion$affected_exposure[[1L]])
     info$affected_exposure_ts_utc <- as.POSIXct(
@@ -175,10 +190,22 @@ ledgr_run_completion <- function(bt) {
     info$affected_exposure_basis <- as.character(
       completion$affected_exposure_basis[[1L]]
     )
+    info$insufficient_cash_count <- nrow(ledgr_diagnostic_decode(
+      con, run_id, stage = "execution", outcome = "no_fill", reason_code = "insufficient_cash"
+    ))
   }
   structure(info, class = c("ledgr_run_completion", "list"))
 }
 
+ledgr_print_cash_refusals <- function(completion) {
+  count <- completion$insufficient_cash_count
+  cat("  Cash refusals (insufficient_cash): ", if (is.na(count)) "unavailable" else count,
+      if (isTRUE(count > 0L)) '  See ledgr_results(bt, "diagnostics").' else "", "\n", sep = "")
+}
+
+#' @rdname ledgr_run_completion
+#' @param x A `ledgr_run_completion` object.
+#' @param ... Unused.
 #' @export
 print.ledgr_run_completion <- function(x, ...) {
   if (!inherits(x, "ledgr_run_completion")) {
@@ -189,6 +216,7 @@ print.ledgr_run_completion <- function(x, ...) {
     return(invisible(x))
   }
   ledgr_print_completion_info(x)
+  ledgr_print_cash_refusals(x)
   exposure <- if (is.finite(x$affected_exposure)) {
     format(x$affected_exposure, scientific = FALSE, trim = TRUE)
   } else {

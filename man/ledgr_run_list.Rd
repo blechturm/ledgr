@@ -30,7 +30,10 @@ flag declared valuation assumptions: \code{valuation_state} (\code{"current"},
 \code{assumed_terminal_outcomes}; \code{\link[=ledgr_valuation_summary]{ledgr_valuation_summary()}} gives the full
 evidence for one run. Typed missing values mean that completion or
 availability evidence is unavailable.
-Print adds attempted, done, incomplete, and failed counts. See
+Print adds attempted, done, incomplete, and failed counts. The prefix
+footer appears if the supplied \code{status} column contains \code{INCOMPLETE},
+even beyond the displayed rows. A \code{FAILED} run can retain incomplete
+completion evidence without triggering the footer. See
 \link{ledgr_identity_fields} for hash-field semantics.
 }
 \description{
