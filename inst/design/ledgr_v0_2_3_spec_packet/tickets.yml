@@ -10084,7 +10084,7 @@ cuts:
   - id: 49
     name: "Restore the release-only terminal and freeze check"
     cut: "2026-12-20"
-    status: "open"
+    status: "review_pending"
     revision: "2, accepted with N1 and N2 on 2026-12-20 against fd2c2398."
     accepted: >-
       The maintainer accepted the focused review framing and revision 2
@@ -10307,6 +10307,75 @@ cuts:
       59176107). F1-F5 resolved. The maintainer accepted the brief and response
       together on 2026-12-20. LDG-3363 now specifies the build-time digest
       check (N1) and the update-only path list and prior-blob refusal (N2).
+    verification_results: >-
+      Reviewed range fd2c2398..bdf950b9. Windows 11 x64, R 4.6.1,
+      Rtools45 GCC 14.2.0, DuckDB 2.0.1, LEDGR_INTERNAL_DEBUG=1.
+      Scratch root %TEMP%/ledgr49-mxwft85z. In fresh disposable local
+      clones use the two absolute Rscript --vanilla commands in D/README.md
+      with LEDGR_INTERNAL_DEBUG=1. Each wrapper run includes the preclean
+      install into an empty library. Each sibling <name>-out/build.json
+      retains compiler, command, build path and SHA-256 per native output.
+      The records below give SHA-256 for terminal_release.json then DLL.
+      Each DLL matched both its loaded digest and its own build-time
+      digest. Temp paths and enclosing provenance vary across builds.
+      (1) hist on 533de34e, 56.84 s, exit 1 only at comparison to the
+      original pin. Standalone checker also refused the prior mismatch.
+      b640eba8071e9191f954440e31725e25d6fa8578e7d1e5c6c6223b17a61d5fa4
+      and 1be36767c4ffe0f958dcdc65c5f368586f513a13671e88c1120487e24d8ed13e.
+      Compare recursively by key, ordered index and scalar type to H
+      and fd2c2398:D/evidence/terminal_release/expected.json. Exactly
+      rebaseline.csv. Rscript --vanilla negative.R on hist passed 18
+      refusal checks and restored its scratch changes. trace.R ran a
+      scratch copy of the 87c1cd79 fixture with trace on ledgr_call_strategy_fn
+      at sessions 1, 127, 140, 141 and 253 against hist's product build.
+      The option changed only around the fault. The strategy was unchanged.
+      (2) --accept in update on 533de34e took 57.70 s. Its parsed output
+      was correct but it reformatted the arrays. Excluded from the pin.
+      6a54f88a preserved their layout. A shared-object clone failed Git
+      inspection before build. Use a self-contained clone. The retained
+      --accept run in replay on 6a54f88a took 57.53 s. It returned only
+      the update marker, with the old->new diff in rebaseline.csv.
+      e2f5cf5a3d7d78502bb9e494fdcd13427470bf46c014d9a2e8f2ae0e4d20f59c
+      and 335d5e87db02c4724726577d2b86faebb14465f2ccb292422828927e760739ea.
+      (3) Candidate bdf950b9 without --accept. Clones one and two ran
+      concurrently. Both commands exited zero in each clone, with both
+      documented success markers, identical frozen payloads to each
+      other and (1)-(2), and clean Git status. No timing threshold.
+      One 57.04 s plus 1.16 s for the checker,
+      2075595651bb7d8a0c49e544b0c8ff40e5dec84d63cf1e6bfd3484bb85dea34e
+      and 67c675303064c28e7d847f045e16d8a3e64aa3eca4ddabbe5969b532258a7a55.
+      Two 56.62 s plus 1.11 s,
+      14be1cf5378b5f966b8bc007bafb13af9a4c287d99490eea2d0513a3be1d384c
+      and 8542132157c0975cbd367350dd1d479d7dd08d0c1e5474ed8bbe4a65049881dc.
+      Crossed clones and missing --repo both refused. Repeating --accept
+      at the child refused the changed pin. Unmodified record rechecked OK.
+      (4) Package sources outside build-excluded dev and inst/design are
+      unchanged from b425098d through bdf950b9. Used the Cut 48 source
+      archive with built vignettes (SHA-256
+      11f7dfdfe383b9bdd4c9f4fcae29a3b19b67b0439c6a58f74e8d889dffdc1f2a).
+      On its Windows check install the two measured_inputs (2) topics
+      passed 70 and 22 expectations again, zero skips, warnings or failures.
+      Rechecked Cut 48 logs for that exact archive. Windows passed
+      9008 expectations and Ubuntu 24.04 under WSL (R 4.6.0) passed 9007.
+      Both returned OK. Supplemental local reruns of R CMD check --no-manual
+      --no-build-vignettes with debug on and NOT_CRAN=true are in progress. Initial environment retries used
+      a Windows UTF-8 locale and the Ubuntu library with DuckDB 2.0.1 and
+      Quarto. Exploratory builds without vignettes omit inst/doc.
+    shape_review: >-
+      D/terminal_release.R on bdf950b9. No package hot path changed.
+      (1) One-row frame per element, bound at the end. Whole public tables
+      and vector operations. (2) Full-table subset inside a loop over ids.
+      The independent fixture checks use a bounded three-disposition
+      reconciliation and two named sizing sessions, never a scan per
+      instrument in the package. (3) Per-element parsing or formatting
+      where a vectorised call exists. The existing normalizer formats
+      full vectors. (4) Per-row JSON on repetitive strings. One record
+      per run group. (5) Work computed and discarded, or recomputed on
+      every call. Capture each arm once and normalize the same rows.
+      Separate checker reads and builds deliberately test independence.
+      (6) Quadratic validators. Ordered equality and duplicate checks.
+      (7) Scalar writes into an environment-held vector. None. End-to-end
+      clocks above include compilation. No performance claim.
 review_gate:
   status: "retired"
   authority: "inst/design/rfc/rfc_governance_lifecycle_v0_2_2_synthesis.md Section 5, accepted 2026-10-14"
@@ -11278,7 +11347,7 @@ workstreams:
   - id: 80
     name: "Restore and verify the terminal release fixture"
     cut: 49
-    status: "planned"
+    status: "review_pending"
     depends_on_workstream: null
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3363 on the committed candidate and before Cut 49 closes", reason: "Independently verify that the repaired gate exercises the original economics and a real restart, detects drift and binds the reviewed candidate without accepting its own output as proof."}
@@ -21451,7 +21520,7 @@ tickets:
   - id: "LDG-3362"
     title: "Run the registered terminal scenario through interruption and whole-run restart"
     workstream: 80
-    status: "planned"
+    status: "review_pending"
     priority: "P1"
     effort: "M"
     dependencies: []
@@ -21509,10 +21578,49 @@ tickets:
         for the historical mismatch. All independent checks must pass.
         Verify unchanged shared helpers against the callers in
         scope_and_identity (F4). The other profiles remain uncertified.
+    evidence:
+      - >-
+        87c1cd79 D/terminal_release.R:109-126,313-335 repaired the
+        first-pulse failure in measured_inputs (1). The scratch trace
+        in verification_results showed 30/30 buyable/current on day one,
+        budget 980000, T01 653 units. On 127 T05's 819 units at 38.6204
+        reserved 31630.1076, leaving 29/29 and a 955900.466122 budget,
+        T01 547. All whole-unit targets matched. On 253 there were 30/29
+        and T10 targeted zero. Empty eligibility returned hold. Only
+        next opens after scheduled rebalances had fills.
+      - >-
+        D/terminal_release.R:158-183 and trace.R in verification_results
+        showed the first call reached 140 armed during T05's freeze, signalled
+        interrupt, recorded FAILED and the required message, zero ledger,
+        equity, completion and decoded diagnostic rows. Registration keeps
+        an empty coverage and summary pair (R/diagnostic-codec.R:8-27).
+        The same terminal-resumed ID, parameters and native identity ran
+        from session 1 through 140 and 141 disarmed and finished DONE.
+      - >-
+        D/terminal_release.R:135-225 passed the unformatted comparisons.
+        All three DONE arms matched on 678 postings, 504 equity rows,
+        17017 diagnostic rows, valuation, terminal outcomes and warnings.
+        Reopen matched every column. Restart excluded only the three named
+        ID columns. Both native identity pairs matched independently.
+      - >-
+        D/terminal_release.R:247-319 verified unique postings and the
+        full equity clock. T10, T15 and T20 disposed 778, 523 and 748
+        units at 0, 60.8431 and 45.6066 on 280, 301 and 332. Cash and
+        reported proceeds matched quantity times price. T05 recovered
+        at 161 after 38 frozen sessions. T30 was stale only. T10 added
+        26 and T25 added 21 frozen sessions. T25 alone remained frozen
+        at 879 times 42.7395. All seven warning lines matched.
+      - >-
+        The 87c1cd79 child on the verified fd2c2398 probe build returned
+        only the expected mismatch, identical output SHA-256 to revision_2_probe.
+        On 533de34e the committed gate also refused before the pin update.
+        See verification_results and rebaseline.csv. Git diff against
+        fd2c2398 confirmed unchanged D/helpers.R, run_case.R, run_suite.R
+        and the memory benchmark helpers. Only terminal dispatch changed.
   - id: "LDG-3363"
     title: "Reconcile the frozen terminal record and prove the repaired release gate"
     workstream: 80
-    status: "planned"
+    status: "review_pending"
     priority: "P1"
     effort: "M"
     dependencies: ["LDG-3362"]
@@ -21613,3 +21721,55 @@ tickets:
         where applicable and identify the tested commits. Keep release-only
         execution out of tests and hosted CI. Record the seven-shape review
         and descriptive end-to-end clock at close. No timing threshold.
+    evidence:
+      - >-
+        On 533de34e the complete historical comparison matched H and
+        d2f5c575 except for exactly the paths and old/new values in
+        D/evidence/terminal_release/rebaseline.csv. See measured_delta for
+        each cause. Zero changed events, equity values, terminal outcomes,
+        freeze measures, warnings, IDs or prior counts. At 253 T10's
+        missing sale left 778 units. The six insufficient_cash rows were
+        T22, T23, T24, T27, T29 and T30 on that decision. The next open
+        had 23 fills. Replaying signed quantities times prices from opening
+        cash leaves 166.4950 after those fills, below even T24's 656.0368
+        for 17 units, the smallest of the six refused buys. See D/terminal_release.R:314-318 and inspect.log.
+      - >-
+        D/check_terminal_record.R:19-85 reconstructed the permitted target
+        from the exact prior blob and checked H (blob 6155cb7e), then applied
+        the 16 edits. Candidate and both historical comparisons matched
+        every other field, including types and the null stop reason.
+        The independent recursive comparison also matched all four arms.
+      - >-
+        D/check_terminal_record.R:87-110 verified the temporary file
+        and its replacement on 6a54f88a. Only expected.json changed.
+        Blob f2563a8c7822d37390eaf62149a9eda002f3ed49 in bdf950b9
+        has 13 lines replaced and three added. negative.R verified
+        byte-identical scratch pins after an independent failure,
+        an altered T10 price with unchanged equity, changed count type
+        and a missing null field. The update guard refused bdf950b9.
+      - >-
+        D/terminal_build.R and D/terminal_release.R:28-42,347-360
+        recorded fresh GCC 14.2.0 builds, checkout and temporary loaded
+        paths. All loaded SHA-256 values matched the respective build
+        records. See verification_results. The pre-build check refused
+        an already built tree. A post-build DLL swap failed even when
+        the supplied loaded digest matched the substituted file.
+      - >-
+        D/check_terminal_record.R:6-17 and D/terminal_build.R:13-72
+        verified the update and both candidate records. The scratch
+        probes refused dirty DESCRIPTION and wrapper, new R and D files,
+        ignored coverage output, wrong checkout, wrong commit, either
+        wrong version or a changed library digest. The standalone checker
+        refused the old pin with valid build provenance.
+      - >-
+        Both fresh bdf950b9 runs and both D/check_terminal_record.R
+        --self-test reads passed with the required markers. Frozen payloads
+        matched exactly and inputs stayed clean. The checker rejected
+        native, event and T10 price changes. D/run_release.R refused
+        without --release. See verification_results for clocks and digests.
+      - >-
+        D/README.md:31-74 records the two commands, retry, build and
+        pin rules, superseded WS54 example, helper limits and mandatory
+        final rerun. See Cut 49 verification_results for the installed
+        topics, package checks and seven-shape review. No package,
+        hosted CI or test suite changes.

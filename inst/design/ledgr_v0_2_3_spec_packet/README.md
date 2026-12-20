@@ -40,8 +40,9 @@ footer to lists containing an incomplete run. See the [cut review](cut_review_48
 
 The maintainer accepted [Cut 49 revision 2](tickets.yml) after the
 [first review](cut_review_49.md) and [focused re-review](cut_review_49_rereview_1.md).
-Workstream 80 restores the WS13 terminal check. The authorized update is
-limited to the 16 measured differences. The final candidate must rerun the gate.
+Workstream 80 restored the WS13 terminal check on bdf950b9. Both fresh
+builds passed after the 16 reviewed changes. Close review and maintainer
+acceptance remain pending. The final candidate must rerun the gate.
 
 ## Start here
 
