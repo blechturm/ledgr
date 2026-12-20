@@ -9406,7 +9406,7 @@ cuts:
     name: "A carried opening's positions equal its lots exactly (LDG-3339)"
     cut: "2026-12-20"
     status: "draft"
-    revision: "2, applying cut_review_46.md F1 to F4 as written (2026-12-20). Not accepted."
+    revision: "3, applying cut_review_46.md F1 to F4 and cut_review_46_round2.md R1 as written (2026-12-20). Not accepted."
     cut_review: >-
       Round 1: CHANGES_REQUIRED at d6aaa60c in [cut_review_46.md](cut_review_46.md)
       (Codex (GPT-6), independent clean-context Type 1 session; brief
@@ -9432,6 +9432,21 @@ cuts:
       without a compatibility reader, the witnesses' failure signals, the
       scope and stopping rules. It reproduced every measured input,
       including a two-window session that refuses on the pre-Cut 44 build.
+      Round 2: PASS_AFTER_PATCHES at e0052ffa in
+      [cut_review_46_round2.md](cut_review_46_round2.md) (Codex (GPT-6),
+      independent clean-context session, not the round 1 author, focused
+      Type 1; brief drafted by Claude, which the maintainer had not read).
+      F1 to F4 applied in every named place. One patch, applied as written
+      in revision 3, with the report's statement that it needs no further
+      review. R1 (medium): decision (7) did not say whether the run and
+      the reopen are separate cells or what the reopen clock covers; it
+      now registers two cells, carried_run around ledgr_run() and
+      carried_reopen around ledgr_run_open(), with the three-lot opening,
+      snapshot and experiment construction outside both clocks. Found
+      clean: decision (2) against the normalization and NULL-lot code, the
+      witnesses and their acceptance, the discriminator against the
+      kernel's reduction, both reader call sites, the stopping conditions,
+      the identity paragraph and the observation. It ran no R process.
     opening: >-
       Drafted by Claude on 2026-12-20 at 85fbbd32 (branch
       claude/cut46-ldg3339; release/v0.2.3 on origin is the same commit,
@@ -9578,10 +9593,22 @@ cuts:
       shapes in inst/design/manual/optimization_coding_style.qmd over the
       changed check and the reduction it calls. Before measurement,
       register a local protocol in the shared dev/bench/timing/ harness
-      for an end-to-end carried-opening run and stored-run reopen, on the
-      base and candidate with identical inputs, including a multi-lot
-      opening. Record the results under that protocol on the registered
-      local host. This cut introduces no timing threshold. Any exemption
+      with two separate cells: carried_run, whose wall clock surrounds the
+      complete ledgr_run() call through its return, and carried_reopen,
+      whose wall clock surrounds the complete ledgr_run_open(snapshot,
+      run_id) call through its return. The base is 85fbbd32 and the
+      candidate is the final candidate commit recorded by the harness.
+      Both arms use identical synthetic inputs, including decision
+      (5)(iii)'s accepted opening: three FIFO lots c(.1, .2, .3), each at
+      10, with opening position 0.6000000000000001. Snapshot creation and
+      sealing and experiment construction are outside both clocks. For
+      carried_reopen, create the matching DONE run and close its original
+      backtest handle before the clock, then time reopening it with the
+      existing snapshot handle. Close each returned backtest handle after
+      its clock. Register the remaining synthetic input details and any
+      fixed repetition count before measurement, identically in both arms;
+      record the reopen lifecycle explicitly. Record both cells under that
+      protocol on the registered local host. This cut introduces no timing threshold. Any exemption
       from the file-level review obligations requires an explicit
       maintainer disposition recorded in this cut before it is relied on.
       The timing window waits for the maintainer's word that the machine
