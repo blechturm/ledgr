@@ -10748,15 +10748,23 @@ workstreams:
   - id: 77
     name: "One v0.3.0 release identity on the existing packet"
     cut: 47
-    status: "in_progress"
+    status: "review_pending"
     close_review: >-
       Round 1 (2026-12-20), fresh Claude CLI (Opus 5.5) on a1c6f253..fb7752d1
       plus 7becfde2, brief drafted by Codex. CHANGES_REQUIRED in
       [ws77_close_review.md](ws77_close_review.md). F1 corrected the
       execution-policy state to Obligations open. F2 recorded the derived
       IDs and routed wording to WS3. F3 and F4 route the reference index
-      and article to WS12 with an early WS13 site check. Provisional
-      pending maintainer review of the brief and response together.
+      and article to WS12 with an early WS13 site check.
+      Round 2 (2026-12-20), fresh Claude CLI (Opus 5.5) on 7becfde2..dc231faa,
+      Codex-drafted Type 1 brief asking whether the correction resolved the
+      prior findings or introduced a new problem. PASS. F1-F4 resolved,
+      no new findings. Both reviews used read-only inspection. The first
+      read the source, diff, probes and logs. The second checked the diff
+      and sources. WS3 should include both ledgr_version and
+      walk_forward_schema_version in the wording reconciliation.
+      The close reviews remain provisional pending maintainer acceptance
+      of their framing and the workstream close.
     depends_on_workstream: null
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "after LDG-3359 verification and before Cut 47 closes", reason: "Branch, current routing, installed version and release notes must agree while preserving historical evidence and explaining the version-dependent session identity."}
@@ -20661,7 +20669,7 @@ tickets:
   - id: "LDG-3359"
     title: "Align the release branch, active guidance and package metadata for v0.3.0"
     workstream: 77
-    status: "review_pending"
+    status: "complete"
     priority: "P1"
     effort: "S"
     dependencies: []
@@ -20719,6 +20727,8 @@ tickets:
         Comparing a1c6f253 with fb7752d1 over 587 sources returned 1,638
         carried findings, zero additions and three resolutions (packet
         README authority and RFC pipeline state and obligation routing).
+        Repeated after the review corrections at dc231faa including the
+        review file. The same 1,638 findings remained and none were added.
         Prior cut, workstream and ticket records and the v0.2.3 key match.
       - >-
         R CMD build on an export of fb7752d1 built ledgr_0.3.0.tar.gz
