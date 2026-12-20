@@ -29,18 +29,56 @@ construction. Release-only EXP-0003 scale and walk-forward cases require the
 separate `run_release.R --release` entry point. Neither `tests/` nor hosted CI
 may invoke it.
 
-`run_release.R --release terminal <repo> <out_dir>` runs the single-arm
-terminal-outcome fixture owned by LDG-2961 (`terminal_release.R`). A two-year,
-30-instrument availability run crosses a freeze that resumes, a bankruptcy
-reached while frozen (default write-off), a declared `last_mark` terminal, a
-default `last_permissible` terminal, a short stale gap and a holding still
-frozen at the end. The run is executed straight, reopened, and interrupted
-during the freeze then resumed; all three must agree exactly, independent
-oracles check the disposition prices and the frozen-at-end value against the
-fixture bars and ledger, and the normalized outputs must equal
-`evidence/terminal_release/expected.json`. `--accept` rewrites that record and
-needs the accepted ticket that authorizes the semantic change. It runs in
-about 11 seconds and refuses a dirty product tree.
+## Terminal release check (LDG-2961, repaired by LDG-3362 and LDG-3363)
+
+Use a fresh disposable clone of the committed candidate with R, build tools,
+pkgload and package dependencies available. Run these two commands from
+PowerShell with absolute paths. Repeat in a second fresh clone and fresh
+output directory. Retain the logs and both output directories. Repeat this
+gate on the final release candidate under the release CI playbook.
+
+```powershell
+$env:LEDGR_INTERNAL_DEBUG = "1"
+$repo = "C:/tmp/ledgr-candidate"
+$out = "C:/tmp/terminal-check"
+$d = "$repo/dev/bench/v0_2_2_long_window_regression"
+Rscript --vanilla "$d/run_release.R" --release terminal "$repo" "$out"
+Rscript --vanilla "$d/check_terminal_record.R" "$out/terminal_release.json" "--repo=$repo" --self-test
+```
+
+Require both exit codes zero, LEDGR_TERMINAL_RELEASE_OK and
+LWREG_TERMINAL_CHECK_OK, identical snapshot, native identities and outputs
+in the two records, and clean tracked inputs. The parent of the new output
+directory must exist outside the checkout. Before execution the wrapper
+rejects stale build files and runs R CMD INSTALL --preclean into an empty
+library. It records the command, compiler and native output digests in
+build.json beside build.log. Keep these files with terminal_release.json.
+The checker needs that exact checkout with its build outputs still in place.
+It compares the loaded library and current files with the build-time digests.
+A temporary pkgload path can differ. The commit and versions are checked
+separately from the fixed economic record.
+
+The 504-session fixture runs 30 instruments straight, reopened and after a
+real interruption at session 140 during T05's freeze. The failed attempt
+must have no partial results. The historical resumed label means a whole-run
+retry from pulse one under the same ID. T05 becomes current again at 161.
+The independent checks cover sizing, next-open execution, three dispositions,
+a stale gap and the holding still frozen at the end. Completed runs must
+agree before rounding, then match evidence/terminal_release/expected.json.
+Other profiles still use the shared historical helpers. This check gives
+no evidence for ordinary, scale, walk-forward or memory benchmarks.
+
+Only the accepted Cut 49 transition uses the additional --accept flag on
+the first command. It requires the repaired scripts with the original
+expected.json Git blob d2f5c5752a17d014ca90491812d13ab701467ca3 and the
+historical control in ../v0_2_2_release_closeout/evidence/release_gate_terminal_5fb8aad8/.
+Only update mode reads evidence/terminal_release/rebaseline.csv. It allows
+13 hash replacements and three new sizing counts, with every other field
+unchanged. A verified temporary file replaces the pin atomically. This
+prints LEDGR_TERMINAL_PIN_UPDATED and cannot certify a build. Once the new
+pin is committed, --accept refuses. Ordinary runs never rewrite the pin.
+
+## Ordinary and scale profiles
 
 Run from the ledgr repository root:
 
@@ -127,10 +165,7 @@ peak. The single-pair release clocks are descriptive, as declared by the
 manifest; exact native identities, statuses, counts and economic hashes are
 binding.
 
-`evidence/ws54_terminal/terminal_release.json` is the maintained straight,
-reopened and interrupted/resumed terminal fixture. It passes with 678 events
-and three dispositions. `check_record.R` accepts both declared profiles,
-recomputes every summary clock and peak from raw records, and its self-test
-detects native-identity, economic-output, status/count, timing, provenance and
-summary-resource drift. `check_terminal_record.R --self-test` independently
-binds the four terminal run/config identities and its economic oracle.
+The historical evidence/ws54_terminal/terminal_release.json predates the
+fixed snapshot ID in 5fb8aad8. The control for the Cut 49 comparison is
+the later release closeout record named above. The WS54 ordinary and
+scale results remain historical.

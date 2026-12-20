@@ -16,22 +16,28 @@ if (!length(args) || !identical(args[[1L]], "--release")) {
 }
 args <- args[-1L]
 accept <- "--accept" %in% args
-args <- setdiff(args, "--accept")
+args <- args[args != "--accept"]
 if (length(args) != 2L) {
   stop("Usage: terminal_release.R --release <repo> <out_dir> [--accept]")
 }
 repo <- normalizePath(args[[1L]], winslash = "/")
-out_dir <- normalizePath(args[[2L]], winslash = "/", mustWork = FALSE)
+out_dir <- normalizePath(args[[2L]], winslash = "/", mustWork = TRUE)
 script <- dirname(normalizePath(sub("^--file=", "", grep(
   "^--file=", commandArgs(FALSE), value = TRUE
 )[[1L]]), winslash = "/"))
+source(file.path(script, "terminal_build.R"), local = TRUE)
+build <- terminal_verify_build(repo, script, out_dir)
+source(file.path(script, "check_terminal_record.R"), local = TRUE)
 source(file.path(script, "helpers.R"), local = TRUE)
+if (accept) invisible(terminal_update_target(repo, script))
 product_tree_status <- lwreg_product_tree_status(repo)
 if (nzchar(product_tree_status)) {
   stop("Product tree is dirty:\n", product_tree_status)
 }
 suppressMessages(pkgload::load_all(repo, quiet = TRUE, compile = FALSE))
-expected_path <- file.path(script, "evidence", "terminal_release", "expected.json")
+dll <- terminal_path(getLoadedDLLs()[["ledgr"]][["path"]])
+stopifnot(identical(terminal_sha(dll), terminal_sha(build$library)))
+expected_path <- file.path(script, terminal_pin)
 
 # Fixture -------------------------------------------------------------------
 
@@ -329,7 +335,6 @@ for (i in c(1L, 127L)) {
 open_at <- as.POSIXct(paste(dates, "14:30:00"), tz = "UTC")
 check(all(fills$ts_utc %in% open_at[seq(2L, sessions_n, by = 21L)]), "fill outside next open")
 
-dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
 expected_record <- list(
   snapshot = lwreg_snapshot_info(snapshot),
   native_identities = list(
@@ -341,25 +346,25 @@ expected_record <- list(
   outputs = straight
 )
 record <- c(list(
-  commit = lwreg_git_commit(repo),
-  package_version = as.character(utils::packageVersion("ledgr"))
+  commit = lwreg_git_commit(repo), checkout = repo,
+  package_version = as.character(utils::packageVersion("ledgr")),
+  loaded_version = as.character(getNamespaceVersion("ledgr")),
+  loaded_library = dll, loaded_sha256 = terminal_sha(dll)
 ), expected_record)
-jsonlite::write_json(record, file.path(out_dir, "terminal_release.json"),
-                     auto_unbox = TRUE, pretty = TRUE, null = "null", digits = NA)
-if (accept) stop("Update disabled during historical comparison")
-if (!file.exists(expected_path)) {
-  failures <- c(failures, "no checked-in expected record")
+record_path <- file.path(out_dir, "terminal_release.json")
+jsonlite::write_json(record, record_path, auto_unbox = TRUE, pretty = TRUE,
+                     null = "null", digits = NA)
+saved <- jsonlite::read_json(record_path)
+verified <- terminal_verify_build(repo, script, out_dir)
+stopifnot(identical(build, verified))
+check_provenance(saved, verified)
+if (accept) {
+  replace_terminal_pin(saved, verified, terminal_update_target(repo, script),
+                       expected_path, failures)
+  cat("LEDGR_TERMINAL_PIN_UPDATED (rerun on the committed candidate)\n")
 } else {
-  observed <- jsonlite::fromJSON(jsonlite::toJSON(
-    expected_record, auto_unbox = TRUE, null = "null", digits = NA
-  ), simplifyVector = FALSE)
-  expected <- jsonlite::read_json(expected_path, simplifyVector = FALSE)
-  check(identical(observed, expected), "outputs differ from the checked-in expected record")
+  failures <- c(failures, check_terminal(saved, jsonlite::read_json(expected_path)))
+  if (length(failures)) stop(paste(failures, collapse = "\n"))
+  cat("LEDGR_TERMINAL_RELEASE_OK events=", length(straight$events),
+      " dispositions=", nrow(dispositions), "\n", sep = "")
 }
-
-if (length(failures)) {
-  cat(paste0("FAIL: ", failures), sep = "\n")
-  quit(status = 1L)
-}
-cat("LEDGR_TERMINAL_RELEASE_OK events=", length(straight$events),
-    " dispositions=", nrow(dispositions), "\n", sep = "")
