@@ -10357,10 +10357,26 @@ cuts:
       passed 70 and 22 expectations again, zero skips, warnings or failures.
       Rechecked Cut 48 logs for that exact archive. Windows passed
       9008 expectations and Ubuntu 24.04 under WSL (R 4.6.0) passed 9007.
-      Both returned OK. Supplemental local reruns of R CMD check --no-manual
-      --no-build-vignettes with debug on and NOT_CRAN=true are in progress. Initial environment retries used
-      a Windows UTF-8 locale and the Ubuntu library with DuckDB 2.0.1 and
-      Quarto. Exploratory builds without vignettes omit inst/doc.
+      Both returned OK. Cut 49 reran R CMD check --no-manual
+      --no-build-vignettes with LEDGR_INTERNAL_DEBUG=1 and NOT_CRAN=true
+      on the same tarball. Both checks returned OK on 2026-12-21.
+      Windows 9008 passes in 1209.60 s of testthat, WSL Ubuntu 9007
+      in 1085.96 s. Zero test failures, warnings or skips on either.
+      Windows used English_United States.utf8. Ubuntu used DuckDB 2.0.1
+      and Quarto from /root/ledgr-cut47-a1c6f253/lib with /root/R/gate-lib
+      and LOCPATH=/root/ledgr-cut47-a1c6f253/locales. With only C locales,
+      Ubuntu failed four assertions at test-json-durable-bytes.R:97-99
+      and test-verification-store-and-codebase-gates.R:36. The unchanged
+      topics passed 28 and 40 expectations when en_US.UTF-8 was available,
+      then the full check passed. A trailing CR in the host launcher
+      returned nonzero after the successful check. Verified 00check.log
+      and tests/testthat.Rout directly in the WSL scratch directory
+      /tmp/ledgr49-mxwft85z-locale/ledgr.Rcheck. Earlier exploratory
+      archives without built vignettes had two missing inst/doc warnings
+      on both platforms and the same Ubuntu locale failures. Excluded.
+      (5) After close review, negative-final.R repeated the 18 refusal
+      cases using the bdf950b9 writer with the pre-update hist evidence.
+      All passed. See ws80_close_review.md for F1 and the cash replay.
     shape_review: >-
       D/terminal_release.R on bdf950b9. No package hot path changed.
       (1) One-row frame per element, bound at the end. Whole public tables
@@ -11348,6 +11364,12 @@ workstreams:
     name: "Restore and verify the terminal release fixture"
     cut: 49
     status: "review_pending"
+    close_review: >-
+      Round 1, 2026-12-21. Fresh Claude CLI (Opus 5.5) Type 1 on
+      6850f603..bdf950b9 with verification 9759f90f. PASS_AFTER_PATCHES in
+      [ws80_close_review.md](ws80_close_review.md). F1 corrected the
+      refusal pointer and retained the cash replay. No code change.
+      The brief and response await maintainer acceptance together.
     depends_on_workstream: null
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3363 on the committed candidate and before Cut 49 closes", reason: "Independently verify that the repaired gate exercises the original economics and a real restart, detects drift and binds the reviewed candidate without accepting its own output as proof."}
@@ -21730,9 +21752,13 @@ tickets:
         freeze measures, warnings, IDs or prior counts. At 253 T10's
         missing sale left 778 units. The six insufficient_cash rows were
         T22, T23, T24, T27, T29 and T30 on that decision. The next open
-        had 23 fills. Replaying signed quantities times prices from opening
-        cash leaves 166.4950 after those fills, below even T24's 656.0368
-        for 17 units, the smallest of the six refused buys. See D/terminal_release.R:314-318 and inspect.log.
+        had 23 fills. D/terminal_release.R:318-320 checks the refusal
+        counts and missing sale. See inspect.log and the retained
+        [cash replay](ws80_close_review.md#cash-replay-at-session-254).
+        Both original and candidate expected.json yield 20651.0076
+        before the open plus 15740.9793 of sales less 36225.4919
+        of purchases, leaving 166.4950. Even the smallest refused buy,
+        T24's 17 units at 38.5904, cost 656.0368.
       - >-
         D/check_terminal_record.R:19-85 reconstructed the permitted target
         from the exact prior blob and checked H (blob 6155cb7e), then applied
