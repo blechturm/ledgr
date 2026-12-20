@@ -9419,6 +9419,18 @@ cuts:
       question was not answered, so no disposition of decision (7)'s
       obligation exists: the protocol is registered, and the window waits
       for his word that the machine is free. No push is authorized.
+    timing_disposition: >-
+      2026-12-20 by the maintainer, under decision (7)'s disposition route.
+      Asked "Should I record that you skip the Cut 46 timing run, so the
+      timing protocol stays unrun and the cut can close without it?", he
+      answered "yes, skip it". Claude had recommended the skip: the change
+      builds the opening lot book from the carried lots once per run build
+      or reopen, a correction on a reader path rather than performance
+      work, and a recorded-not-gated window would decide nothing. The
+      registered protocol cut46-carried-opening-1 stays in the tree unrun;
+      no timing record exists for this cut and none is claimed. The
+      verbatim seven-shape walk of decision (7) still belongs to the close
+      review.
     cut_review: >-
       Round 1: CHANGES_REQUIRED at d6aaa60c in [cut_review_46.md](cut_review_46.md)
       (Codex (GPT-6), independent clean-context Type 1 session; brief
@@ -20355,7 +20367,7 @@ tickets:
   - id: "LDG-3339"
     title: "Refuse a carried opening whose positions are not exactly the nets of its lots, and hold the delisting witness"
     workstream: 76
-    status: "in_progress"
+    status: "complete"
     priority: "P1"
     effort: "S"
     dependencies: []
@@ -20433,6 +20445,10 @@ tickets:
         carried_run and carried_reopen), workloads run once on both builds
         as a functional check (not a record); the window waits for the
         maintainer's word that the machine is free.
+      - >-
+        Part (h) closed by the maintainer's disposition of 2026-12-20 ("yes,
+        skip it"; cut 46 timing_disposition): no timing window is run and no
+        timing record exists; the registered protocol stays unrun.
       - >-
         No file under R/ other than R/config-validate.R changes; no
         existing test, frozen fixture or debug comparison output changes.

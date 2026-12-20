@@ -76,8 +76,9 @@ files pass with debug on and off (212 and 172 expectations, 0 failed).
 ## Timing
 
 Protocol `dev/bench/timing/protocols/cut46-carried-opening-1/`, registered
-before any slot: cells `carried_run` and `carried_reopen`. The window waits
-for the maintainer's word that the machine is free.
+before any slot: cells `carried_run` and `carried_reopen`. Not run: on
+2026-12-20 the maintainer disposed of the timing obligation ("yes, skip
+it"; cut 46 `timing_disposition`). No timing record exists for this cut.
 
 ## Verification
 

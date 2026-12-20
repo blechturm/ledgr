@@ -1,5 +1,9 @@
 # Cut 46: a carried opening's positions equal its lots exactly (decision (7), LDG-3339)
 
+Status: registered, not run. On 2026-12-20 the maintainer disposed of the
+timing obligation ("yes, skip it"; cut 46 `timing_disposition` in the
+v0.2.3 tickets file). No window was run and no record exists.
+
 Registered before the first timing slot. The changed configuration check
 runs when a run is built and when a stored run is reopened, so the
 file-level review obligation for reader paths applies (cut review round 1,
