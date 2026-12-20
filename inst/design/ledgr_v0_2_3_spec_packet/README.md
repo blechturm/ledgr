@@ -31,8 +31,10 @@ sizing basis, `ledgr_adjust_basis()` and `ledgr_target_adjust(basis = )`)
 closed on 2026-12-19. Cut 46 (LDG-3339: a carried opening's positions
 equal the nets of its FIFO lots exactly, otherwise configuration refuses)
 closed on 2026-12-20. Cut 47 aligned the v0.3.0 release identity and
-closed on 2026-12-20. See [cut status and evidence](tickets.yml) and the
-[remaining order](macro_plan.md#remaining-order).
+closed on 2026-12-20. [Cut 48 revision 2](tickets.yml) covers cash refusal
+disclosure and the run-list prefix footer. The maintainer accepted
+revision 2 on 2026-12-20 after the focused review passed all six
+[round-one findings](cut_review_48.md). See the [remaining order](macro_plan.md#remaining-order).
 
 ## Start here
 

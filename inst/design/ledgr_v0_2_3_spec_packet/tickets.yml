@@ -9839,6 +9839,172 @@ cuts:
     cut_review: >-
       Round 1, 2026-12-20, independent Codex review of revision 1 over e08102ab. CHANGES_REQUIRED in [cut_review_47.md](cut_review_47.md). F1 remains open for five new planning header findings. No corrections applied. Provisional pending maintainer review of the brief and response together.
       Round 2, 2026-12-20. PASS, independent Type 1 focused re-review of revision 2 over e08102ab (roadmap 98223d75, macro plan 6c64a045, tickets ad1961f9, review c44d044c). F1 resolved. Both plans had zero header findings. Including the round-one report, all 1,641 existing structural findings matched by source, kind and target with duplicates retained. No new findings. Provisional pending maintainer acceptance of the Codex-drafted brief and response together.
+  - id: 48
+    name: "Show cash refusals and limit the prefix footer to incomplete runs"
+    cut: "2026-12-20"
+    status: "accepted"
+    revision: "2, drafted by Codex on 2026-12-20 against fb7b36fc. Addresses F1-F6 of cut_review_48.md. Focused re-review passed. Accepted 2026-12-20."
+    accepted: >-
+      The maintainer accepted the focused framing and revision 2 on
+      2026-12-20, authorized implementation and requested a separate
+      fresh Claude CLI close review for each workstream. No push.
+    opening: >-
+      Start stage B of v0.3.0. Did the run cover the requested window?
+      How many fills did cash constraints prevent? A DONE run can have
+      cash refusals, even alongside fills. Answer these questions separately
+      using the existing run status and recorded execution diagnostics.
+    authority: >-
+      inst/design/ledgr_roadmap.md#next-release-scope-dispositions,
+      the affordability decision in inst/design/ledgr_roadmap.md:187-196,
+      macro_plan.md#remaining-order stage B, revision 32, WS7 and WS10
+      (C12b and M8a), rules 2, 5-7, 9-16. inst/design/contracts.md groups
+      contract-availability-affordability, contract-persistence-completion-evidence,
+      contract-persistence-run-discovery, contract-result-read-surfaces,
+      contract-result-completion-and-valuation and contract-verification-release-gates.
+      Direct tickets for accepted disclosure. Any new execution rule,
+      evidence authority or unresolved public semantics require Type 2
+      before implementation. C12a remains with the execution-policy RFC.
+    measured_inputs: >-
+      Windows R 4.6.1, DuckDB 2.0.1, LEDGR_INTERNAL_DEBUG=1 before loading
+      installed 0.3.0 (fb7752d1, same package and tests through fb7b36fc).
+      On 7b31ea47 use tests/testthat/helper-data.R, fresh stores, opening
+      cash 50, zero costs except the fee case, default timing. Run each
+      ledgr_experiment with ledgr_run, inspect fills and diagnostics, print
+      the backtest, summary and completion, close and ledgr_run_open.
+      Diagnostics and all 14 completion fields agreed after reopen. There
+      was no cash refusal count in those fields or displays.
+      (1) ledgr_snapshot_from_df on constant_bars with AAA closes and
+      opens c(10,100,100). ledgr_target_rebalance(ctx, weights=c(AAA=.8),
+      capital_base="total_equity") requests four units at the first close.
+      Next open costs 400. DONE, zero fills, one insufficient_cash row.
+      (2) AAA c(10,10), target c(AAA=5), ledgr_cost_fixed_fee(1). The
+      purchase costs 51. DONE, zero fills, one refusal. A separate three-bar
+      flat AAA run with ctx$hold() gave DONE, zero fills, zero refusals.
+      (3) availability_snapshot, ledgr_valuation_stale(0, exhausted="refuse"),
+      AAA and BBB both 10 for three sessions. Targets of six each gave
+      DONE, zero fills, four refusals across two decisions. Four each gave
+      DONE, one AAA fill and two BBB refusals.
+      (4) Same declared clock and policy with AAA c(10,10,NA,10), BBB
+      rep(10,4), opening two AAA at basis 10, targets AAA=2 and BBB=6.
+      INCOMPLETE at valuation_horizon_exhausted, zero fills, two BBB
+      refusals. Only AAA is affected by the stop. One refusal executes
+      on the stop session. Do not truncate by last fully valued time.
+      (5) print(ledgr_run_list(snapshot)) gave the achieved-prefix note
+      even on an empty store and a DONE-only store. Add a cash-only hold
+      run to (4). The mixed list, DONE-only row subset and run_id-only
+      projection all printed it with n=1.
+      The six installed testthat topics named in the tickets passed 885
+      expectations in total with no failures, warnings or skips. They
+      leave these omissions undetected. Reproduce in a fresh session with
+      testthat::test_dir("tests/testthat", package="ledgr", load_package="installed",
+      filter="^(strategy-outputs|persistence-run-discovery|completion-and-valuation-disclosure|result-reads-and-explanations|execution-and-target-semantics|persistence-completion-evidence)$").
+      For the probes use source("tests/testthat/helper-data.R") and count
+      with sum(with(ledgr_results(bt, "diagnostics"), stage %in% "execution"
+      & outcome %in% "no_fill" & reason_code %in% "insufficient_cash")).
+    revision_2_probes: >-
+      On fb7b36fc with the same installed build and debug setting, the
+      halted next open in cut_review_48.md (Recorder's checks, F1) gave
+      one execution no-fill with reason_code trading_halted and reasons
+      trading_halted|insufficient_cash. The primary cash count is zero
+      live and reopened. For F2 run the retained-prefix fixture in
+      tests/testthat/test-persistence-run-discovery.R:70-102 and print
+      inventory. All 16 expectations passed. The base printed the prefix
+      footer alongside zero incomplete and one failed run, with final
+      equity 120, complete_performance FALSE and achieved_end_utc
+      2020-01-01 16:00:00 UTC. The stored completion_status is INCOMPLETE.
+    decisions: >-
+      (1) Append insufficient_cash_count to ledgr_run_completion(bt).
+      Use a scalar integer like the sizing counts (R/sizing-evidence.R:170-173),
+      0L for validated evidence with no matches and NA_integer_ when
+      completion evidence is unavailable. Count each recorded logical row
+      with stage execution, outcome no_fill and primary reason_code
+      insufficient_cash once for this run, including a carried window's
+      own boundary execution. An execution restriction such as trading_halted
+      already blocks the fill. Exclude a secondary cash shortfall in reasons
+      because funding the purchase would not remove that restriction.
+      Count by row, never by instrument or pulse. Preserve the existing
+      failure for invalid diagnostic evidence. No inference from trades,
+      fills, cash or targets.
+      (2) print(bt), summary(bt) and print(ledgr_run_completion(bt)) each
+      show one plain labelled count including zero when available. Name
+      insufficient_cash and direct positive cases to the diagnostics.
+      Keep unavailable evidence explicit. Zero says only that no such
+      refusal was recorded. Preserve the separate sizing, stop, valuation,
+      prefix and trade disclosures. No new warning condition.
+      (3) In print.ledgr_run_list, show the existing achieved-prefix line
+      once iff the supplied status column contains INCOMPLETE. Evaluate
+      after archive selection and row subsetting, before display truncation.
+      Missing status values or a projection without status provide no match.
+      The footer describes the same run statuses as the inventory counts.
+      A FAILED row with retained completion_status INCOMPLETE therefore
+      does not trigger it. Preserve its completion evidence, including
+      complete_performance FALSE and achieved_end_utc. Preserve the return
+      object, other footer rules and schedule notices.
+    identity_and_release_impact: >-
+      Result presentation, one appended completion field, product tests,
+      help, teaching and v0.3.0 NEWS. No change to snapshot content, run
+      configuration or walk-forward identity, package version, dependencies,
+      schema, store fingerprint, persisted summaries, economics or clocks.
+      No migrations, compatibility paths, rerunning strategy code on read,
+      lake rebuild or frozen record updates. The Cut 43 runner captures
+      completion (dev/bench/v0_2_3_cut43_diagnostic_records/run.R:121).
+      Compare every old field exactly and test the addition separately.
+    sequencing: >-
+      Independent workstreams, one ticket each. Neither consumes the other's
+      output. Coordinate shared documentation and run final checks once on
+      the combined candidate. Record per-item evidence in the owning ticket.
+    workstreams: [78, 79]
+    verification: >-
+      For both tickets show the new witnesses detecting the base defect,
+      then passing on the installed candidate. Reuse existing topic fixtures.
+      Compare live and reopened answers on fresh stores. Record the base
+      and candidate commits, commands, environment and results. Walk the
+      seven shapes verbatim at each close. Record descriptive end-to-end
+      elapsed reads with output captured, from print(reopened) through
+      summary, printed completion and printed ledgr_run_list(snapshot).
+      Single observations on the base were 0.44 s for (1) and 0.56 s for
+      (4) with the hold run. No speed claim or timing threshold. No change
+      to history preparation, worker transport or fold memory under rule 16.
+      Run the installed suite in both debug modes, tools/debug-comparison.R,
+      advisory lint and package checks on Windows and WSL. Execute affected
+      examples and teaching. Retain the WS12 site issue separately.
+    remaining_stage_b: >-
+      The WS13 terminal release check needs its own repair and review.
+      On 7b31ea47, Windows R 4.6.1 with debug on, Rscript
+      dev/bench/v0_2_2_long_window_regression/run_release.R --release
+      terminal <repo> <fresh-output> failed at terminal-straight's first
+      decision (1998-01-05T21:00:00Z, ctx$vec). Inspect terminal_release.R:104-116
+      and 169-201 for the old sizing call and interruption that may re-arm
+      on whole-run retry. Check helpers.R:268-309,398-430 separately.
+      Preserve independent economic checks and frozen evidence. Rerun on
+      the committed candidate per WS13. H10 settlement handover remains
+      with WS10 before freeze. Neither is resolved by these reader changes.
+      Research UX stays in D. No allocation, partial fills or OMS work.
+    review_lifecycle: >-
+      The maintainer selected independent Claude CLI for this cut review
+      and its focused re-review. Type 1 on inputs and coverage then Type 2
+      on grouping and review points at cut review. The maintainer owns
+      the operative brief. After acceptance and implementation, one
+      independent Type 1 close review per workstream. Apply the standing
+      findings, correction and verdict accounting rules at cut close.
+    cut_review: >-
+      Round 1, 2026-12-20, independent Claude CLI (Opus 5.5) at the
+      maintainer's request for revision 1 over fb7b36fc (tickets 6bd4f3fb,
+      README 454b4c25). CHANGES_REQUIRED in [cut_review_48.md](cut_review_48.md).
+      The maintainer accepted the round 1 framing on 2026-12-20 and
+      requested all six corrections and a fresh focused review. Revision 2
+      specifies primary reasons and retained evidence (F1-F2), protects
+      shared readers (F3), names the vignette corrections (F4), uses an
+      integer count (F5) and names the footer in the title (F6).
+      Round 2, 2026-12-20. PASS from a fresh Claude CLI (Opus 5.5) Type 1
+      focused re-review of revision 2 over fb7b36fc (tickets cc543735,
+      README 6152528a, round 1 record 1cd495e2). F1-F6 resolved. No
+      blocking findings. The Codex-drafted brief asked whether the six
+      corrections resolved the findings or introduced a new problem.
+      Read-only source review without rerunning probes. Post-review
+      clarifications address both optional notes by naming the shared
+      printer and dating the round 1 disposition. The maintainer accepted
+      the focused framing and response on 2026-12-20.
 review_gate:
   status: "retired"
   authority: "inst/design/rfc/rfc_governance_lifecycle_v0_2_2_synthesis.md Section 5, accepted 2026-10-14"
@@ -10787,6 +10953,20 @@ workstreams:
     depends_on_workstream: null
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "after LDG-3359 verification and before Cut 47 closes", reason: "Branch, current routing, installed version and release notes must agree while preserving historical evidence and explaining the version-dependent session identity."}
+  - id: 78
+    name: "Expose recorded cash refusals on a single run"
+    cut: 48
+    status: "planned"
+    depends_on_workstream: null
+    requires_review_acceptance: true
+    review: {mode: "Type 1", point: "After LDG-3360 verification and before Cut 48 closes", reason: "Check that every displayed count agrees with independently expected executions and validated diagnostics across completion states and reopen, without changing economic or other reader answers."}
+  - id: 79
+    name: "Limit the run-list prefix notice to incomplete runs"
+    cut: 48
+    status: "planned"
+    depends_on_workstream: null
+    requires_review_acceptance: true
+    review: {mode: "Type 1", point: "After LDG-3361 verification and before Cut 48 closes", reason: "Check that the inventory supplied to print alone controls the notice and that projection, truncation and other disclosures still work."}
 tickets:
   - id: "LDG-3126"
     title: "Activate the v0.2.3 ticket authority"
@@ -20793,3 +20973,100 @@ tickets:
         the reference index (also check retired ledgr_backtest at line 160)
         and rerun the full site before certification. pkgdown::build_news()
         passed separately. The full site remains unverified.
+  - id: "LDG-3360"
+    title: "Count insufficient_cash refusals in completion, print and summary"
+    workstream: 78
+    status: "planned"
+    priority: "P1"
+    effort: "M"
+    dependencies: []
+    scope: >-
+      Cut 48 decisions (1) and (2). R/availability-results.R:51-96,137-254
+      and R/backtest-results.R:645-708,827-954 have different display paths.
+      Use the existing validated diagnostic reader and its filter support
+      (R/diagnostic-decoder.R:532-563,679-712,728-756). Share the count
+      within each public read. Avoid duplicate validation, expansion of
+      clean holds, materialising the full trace, new per-row R loops or a
+      second physical reader. Keep stopped IDs separate. Limit the count
+      to the three requested surfaces. ledgr_run_info copies the single-run
+      helper's fields (R/run-store.R:1013-1014). Its print method calls
+      ledgr_print_completion_info (R/run-store.R:1047), shared with printed
+      completion and summary (R/availability-results.R:191,212-254 and
+      R/backtest-results.R:950). Keep both the returned run info and its
+      printed output unchanged. ledgr_compute_metrics
+      reaches that helper via ledgr_backtest_completion_info
+      (R/backtest-results.R:439, R/availability-results.R:137-140).
+      ledgr_run_list uses the separate bulk ledgr_run_completion_info_many
+      (R/run-store.R:890-914, R/availability-results.R:98-135). Both paths
+      share the empty and from-rows constructors. Keep the count and its
+      query out of run info, metrics and inventory reads.
+    acceptance:
+      - >-
+        Extend the relevant cases in test-completion-and-valuation-disclosure.R,
+        test-execution-and-target-semantics.R and test-strategy-outputs.R.
+        Show the measured gap, fee, hold, repeated, mixed-fill and stopped
+        cases with independently expected counts 1L, 1L, 0L, 4L, 2L and 2L.
+        Include the F1 halted next-open run from revision_2_probes. Require
+        the primary trading_halted code, both ordered reasons and 0L cash
+        refusals. Match the exact public diagnostic rows and integer counts
+        live and reopened. Exclude final-pulse and missing-bar no-fills,
+        risk and sizing outcomes.
+        A cash refusal changes neither status nor affected exposure.
+      - >-
+        Check the field, all three displays and their return conventions.
+        With unavailable completion retain the unavailable answer and
+        require NA_integer_. With damaged required diagnostic coverage retain
+        the classed refusal. Exercise test-persistence-completion-evidence.R
+        and test-result-reads-and-explanations.R. Verify no callbacks or
+        writes on read and no new dependency for independent economic tables.
+      - >-
+        Preserve stable-ID priority, tolerance and whole-fill refusal.
+        Compare fills, cash, positions, equity, metrics, all previous
+        completion fields, diagnostics and ledgr_run_explain() answers
+        against the unchanged base on matched inputs. Keep ledgr_run_info(),
+        inventory columns, comparison and sweep answers unchanged.
+      - >-
+        Document the integer count, availability and primary reason rule
+        in the completion help, generated Rd and contract-result-completion-and-valuation.
+        Explain why trading_halted|insufficient_cash contributes zero. Execute
+        an affordability example in vignettes/execution-semantics.qmd
+        showing a DONE run, its refusal and the underlying diagnostic.
+        Update NEWS and record Cut 48 verification.
+  - id: "LDG-3361"
+    title: "Condition the achieved-prefix footer on the listed run statuses"
+    workstream: 79
+    status: "planned"
+    priority: "P1"
+    effort: "S"
+    dependencies: []
+    scope: >-
+      Cut 48 decision (3). R/run-store.R:926-961 currently appends the
+      line unconditionally. Keep the footer and visibility flags aligned
+      (R/run-store.R:576-605). Column completeness there controls the
+      curated view. It says nothing about run status. No store lookup,
+      diagnostic read, inventory schema or selection change.
+    acceptance:
+      - >-
+        Extend test-persistence-run-discovery.R:190-216. Capture the exact
+        line once for INCOMPLETE alone and mixed rows, including a match
+        beyond n=1. It is absent for empty, DONE-only, failed-only and
+        DONE after filtering away the incomplete run. Extend the retained-prefix
+        fixture in the same file at lines 70-102. A FAILED row alone gives
+        no prefix footer even with completion_status INCOMPLETE. Preserve
+        its complete_performance FALSE, achieved end, stop reason and
+        affected IDs. Check archived inclusion and exclusion, projected
+        columns with and without status, and missing status values.
+      - >-
+        Check invisible return identity, counts, invalid schedule notice,
+        curated and projected footer text and archived presentation.
+        Preserve all other output and demonstrate the negative cases fail
+        against the unconditional base.
+      - >-
+        Align run-list help, generated Rd, contract-persistence-run-discovery,
+        vignettes/experiment-store.qmd and NEWS with the status-based footer.
+        Correct the paragraph at lines 146-149. Both DONE runs show
+        complete_performance TRUE and populated achieved_end_utc values
+        (2019-06-28 UTC in experiment-store.md:109-127). Explain why this
+        list has no prefix footer. Execute the example, refresh its rendered
+        output and check the prose against the actual rows. Record Cut 48
+        verification.
