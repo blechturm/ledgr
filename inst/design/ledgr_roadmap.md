@@ -105,6 +105,14 @@ Use six tasks to decide where the public workflow needs repair.
    held-out data.
 6. Reopen a colleague's run and reproduce the result.
 
+For tasks 4 and 6 start from the executed [missing trim and reopened
+explanation](../../vignettes/survivorship-bias.qmd) and its
+[reader tests](../../tests/testthat/test-result-reads-and-explanations.R).
+The article already distinguishes a missed fill, a hold and a later
+request. Check whether a researcher can find and use that evidence for
+a cash refusal. For task 5, use `ledgr_results(bt, what = "returns")`
+for a single run and the retained sweep returns for candidates.
+
 Check whether ordinary R and the public API suffice before adding a
 helper. A new helper surface requires both a demonstrated gap and the
 [helper-bundles decision](rfc/README.md#strategy-helper-bundles).
@@ -274,8 +282,12 @@ commitment above.
 | [Peer synthesis](rfc/rfc_peer_benchmark_suite_v0_2_3_synthesis.md#6-future-obligations-and-routes) | Qualification, completeness and publication requirements | unchanged | D1-D11, Section 6 and Amendment 1 |
 | [Execution policy](rfc/README.md#execution-policy) | v0.2.3 delivery of the policy RFC | amended | [Affordability](#existing-commitments-carried-forward) retains disclosure and defers policy design |
 
-The [horizon](horizon.md) retains non-binding questions and the
-[RFC pipeline](rfc/README.md) retains accepted obligations.
+The [2026-12-20 horizon audit](ledgr_v0_2_3_spec_packet/horizon_open_classification.md)
+records the remaining questions and the evidence for retiring earlier
+proposals. The [RFC pipeline](rfc/README.md#rfc-pipeline) retains accepted
+obligations. This reconciliation changes no release scope. Cut 47 aligned
+the release identity. Its [workstream 77 record](ledgr_v0_2_3_spec_packet/tickets.yml)
+still awaits maintainer acceptance of the close review.
 
 ## Later direction
 
@@ -294,6 +306,26 @@ optional prediction evidence (LFB-028), fitted models and production
 observability stay with their future designs. Revisit shared memory or
 further compiled acceleration only on measured need. A separate public
 crypto adapter and the peer study can proceed independently after v0.3.0.
+
+The following dependencies clarify the later direction without assigning
+another release or committing the [parked designs](horizon.md#open).
+
+- **Research evidence.** A stored explanation answers what happened to
+  a request. Recovering arbitrary factors or a model decision graph needs
+  a [recording decision](rfc/README.md#strategy-authoring-api). External
+  predictors need [vintage-aware inputs](rfc/README.md#instrument-master-data).
+  Fitting and refitting add a [separate training boundary](rfc/README.md#ml-architecture).
+- **Portfolio accounting.** The selective sizing basis leaves capital
+  ownership across mandates open. [Separate sleeves](horizon.md#h011)
+  need an ownership decision. A quantity step, a fixed-point lot and
+  [recipient quantity settlement](rfc/README.md#exact-equity-quantity-settlement)
+  solve different problems. Cut 46 settled exact agreement of supplied
+  lots with public opening positions. H10 still concerns unpaid entitlements.
+- **Scale and execution.** Worker and intraday measurements can identify
+  a bottleneck. They confer no broader execution capability. A new
+  [native kernel](rfc/README.md#compiled-execution-envelope) needs fresh
+  evidence against the current R kernel. The historical compiled sweep
+  numbers cannot qualify it.
 
 ## Boundary
 

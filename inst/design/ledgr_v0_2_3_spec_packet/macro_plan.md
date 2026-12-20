@@ -404,6 +404,8 @@ D1-D11 and Amendment 1 for that work. No peer installation or report gates
 v0.3.0. No external performance claims until the complete suite and
 reproducible report are accepted.
 
+<a id="ws4-minimal-execution-core-consolidation-c1-m8b"></a>
+
 ### WS4. Typed carrier, then minimal execution-core consolidation (C1, M8b)
 
 **WS4a, typed fold carrier.** Before deleting either current execution path,

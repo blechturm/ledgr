@@ -1,6 +1,7 @@
 # ledgr Horizon
 
-**Status:** Active parking lot.
+**Role:** living. Active parking lot.
+**Status:** working
 **Authority:** Non-binding design memory.
 
 This file holds design observations that are not ready for the roadmap, an ADR,
@@ -27,10 +28,28 @@ Do not add owners, due dates, priorities, acceptance criteria, or ticket
 statuses. If an item becomes planned work, promote it into the roadmap, an RFC,
 an architecture note, or a spec packet.
 
+The [2026-12-20 audit](ledgr_v0_2_3_spec_packet/horizon_open_classification.md)
+checked the open questions against the v0.3.0 development tree. Read the
+paragraph below each dated heading for the remaining question. Expand the
+original note for its rationale and alternatives. Its version estimates,
+API sketches and descriptions of earlier builds are historical.
+
+The [roadmap](ledgr_roadmap.md#next-release) sets scope. The
+[RFC pipeline](rfc/README.md#rfc-pipeline) records accepted obligations.
+H numbers here identify notes in the classification table, independently
+of the macro plan's inventory codes.
+
 ## Open
 
+<a id="h087"></a>
 <a id="2026-12-19-execution-fixed-point-quantities"></a>
 ### 2026-12-19 [execution] Fixed-point quantities per instrument
+
+Would venue reconciliation require fixed-point quantity units? Sizing steps and
+exact whole closes still operate on doubles.
+
+<details>
+<summary>Original note (H087)</summary>
 
 Parked by the maintainer on 2026-12-19, during Cut 44's lot fix (LDG-3353).
 Positions and lots are doubles, so a fractional history rounds, and the lot
@@ -51,8 +70,17 @@ steps are a first per-instrument precision. The natural home is the paper
 and live trading arc, where quantities must match venue lot sizes exactly.
 An RFC, not a cut. This entry authorizes no implementation.
 
+</details>
+
+<a id="h088"></a>
 <a id="2026-11-27-research-learned-portfolio-transitions"></a>
 ### 2026-11-27 [research] Learned portfolio transition policies
+
+Can a learned transition from current holdings to a reference portfolio improve
+on a fixed policy after costs and out-of-sample testing?
+
+<details>
+<summary>Original note (H088)</summary>
 
 The maintainer discussion of 2026-11-27 separates learning about the market
 from learning how to act given a forecast or reference allocation. A
@@ -86,8 +114,17 @@ learned policy improves ledgr's out-of-sample results.
 
 This entry authorizes no implementation.
 
+</details>
+
+<a id="h089"></a>
 <a id="2026-11-27-execution-incremental-simulation-sessions"></a>
 ### 2026-11-27 [execution] Incrementally controlled simulation sessions
+
+Would externally stepped sessions justify a lifecycle for isolated mutable
+books over shared causal inputs? The current run drives the fold to completion.
+
+<details>
+<summary>Original note (H089)</summary>
 
 A possible future consumer of the common fold is a simulation session that
 prepares immutable causal market inputs once, owns isolated mutable portfolio
@@ -128,8 +165,18 @@ session, exact economic parity, reset overhead and memory isolation.
 [Gymnasium's environment API](https://gymnasium.farama.org/main/api/env/)
 is interoperability prior art. No session API is authorized by this entry.
 
+</details>
+
+<a id="h090"></a>
 <a id="2026-11-27-research-financial-rl-methodology"></a>
 ### 2026-11-27 [research] Financial RL methodology and R-native training
+
+How could repeated episodes be evaluated without treating reused market paths
+as independent observations? Training libraries and an R-native interface
+remain exploratory.
+
+<details>
+<summary>Original note (H090)</summary>
 
 Repeated historical episodes generate new portfolio states and action
 outcomes, not new independent observations of the market. A small
@@ -175,8 +222,18 @@ in ledgr-research is a possibility, not a package commitment.
 
 This entry authorizes no implementation or dependency.
 
+</details>
+
+<a id="h091"></a>
 <a id="2026-11-17-ux-instrument-inspection-charts"></a>
 ### 2026-11-17 [ux] Instrument inspection: price, indicators and fills on one chart
+
+Should one instrument chart combine prices, indicators and fills? Distinguish
+recorded values from indicators reconstructed later and specify warm-up and
+fill placement.
+
+<details>
+<summary>Original note (H091)</summary>
 
 A maintainer discussion (2026-11-17) asked how a user plots one
 instrument from a run: NVDA's bars, the strategy's own `sma_20`, its fills,
@@ -239,8 +296,18 @@ New user-facing semantics (run feature retrieval, retained versus rebuilt
 values, window warm-up, fill placement on a candle) need an RFC first. This
 is not v0.2.3 work, and it waits behind the fold-core cleanup and CRAN.
 
+</details>
+
+<a id="h092"></a>
 <a id="2026-11-05-adapters-mizu-python-bridge"></a>
 ### 2026-11-05 [adapters] mizu: shared-memory sweep staging and a Python model bridge
+
+Do measured worker copies justify shared memory? A Python model bridge is a
+separate adapter and provenance question. Neither follows from worker
+benchmarking.
+
+<details>
+<summary>Original note (H092)</summary>
 
 mizu 0.1.0 (Posit, 2026-11-05) is a same-machine process pool for R and
 Python over lock-free shared memory, by the author of mirai. It is
@@ -284,8 +351,18 @@ CRAN, not in the core.
 
 This entry authorizes no implementation.
 
+</details>
+
+<a id="h093"></a>
 <a id="2026-11-04-research-snapshot-trial-accounting"></a>
 ### 2026-11-04 [research] Snapshot-scoped trial accounting and snapshot-chain holdout
+
+Should trials be counted across a snapshot or snapshot chain? H038 first asks
+what constitutes one selection session and what recording changes are
+acceptable.
+
+<details>
+<summary>Original note (H093)</summary>
 
 Maintainer direction (2026-11-04): extend selection-integrity evidence from one
 sweep or walk-forward family to all experiments on a snapshot, and later across
@@ -317,8 +394,17 @@ entry; its warnings still apply.
 Entry point is an RFC after the lean core and CRAN, starting from the archive
 entry's session-identity framing.
 
+</details>
+
+<a id="h094"></a>
 <a id="2026-11-03-execution-quickr-kernel-generator"></a>
 ### 2026-11-03 [execution] quickr as a build-time generator for numerical kernels
+
+Would generating numerical kernels at build time justify the toolchain and
+reproducibility costs? The spike supplies evidence only. The fold uses R FIFO.
+
+<details>
+<summary>Original note (H094)</summary>
 
 The lean-FIFO spike (`dev/spikes/lean_fifo/`) compiled the lot kernel's
 arithmetic core with quickr 0.3.0: bit-identical to `ledgr_lot_fill()` on
@@ -340,35 +426,18 @@ C++ remains the production default.
 
 This entry authorizes no implementation.
 
-<a id="2026-11-03-ux-showcase-exact-decision-explanations"></a>
-### 2026-11-03 [ux] Showcase exact decision explanations with a worked example
+</details>
 
-ledgr can explain any decision of a finished run after the fact, exactly
-and without re-running strategy code: `ledgr_run_explain(bt, instrument_id,
-ts_utc)` answers "why did (or didn't) it trade X on day Y" from stored
-evidence. Nothing user-facing shows this yet, although it is one of the
-clearest demonstrations of the "backtest that can't lie to you" pitch. The
-maintainer wants it shown at some point with a good example (2026-11-03).
-
-A good example lets a reader see an explanation they could not get from a
-naive backtest: an instrument that was not yet an index member on the day a
-naive run bought it, a held former member valued at a stale mark, an order
-blocked or cut for cash, a quantity rounded away. Each answer should name
-the reason in plain words and point at the evidence. The example must run
-for real (executed chunks), on data anyone can use, so no vendor rows.
-
-Show it after the per-pulse durable records RFC
-([accepted synthesis](rfc/rfc_per_pulse_durable_records_v0_2_3_synthesis.md)) settles
-what a run stores, so the example teaches the final behaviour, and after the
-explanation read cost is fixed: on the private Sharadar reference one
-explanation took 9.3 s at a 2.6 GB R heap (history-proof Phase B closeout,
-routed to WS8). Natural homes are the survivorship-bias article the
-asset-availability synthesis asked for, or the README.
-
-This entry authorizes no implementation.
-
+<a id="h096"></a>
 <a id="2026-11-02-execution-intraday-speed-and-memory-readiness"></a>
 ### 2026-11-02 [execution] Intraday speed and memory readiness
+
+How many instruments and minute bars fit in memory at a useful speed? An
+intraday measurement cell informs this question without certifying general
+intraday support.
+
+<details>
+<summary>Original note (H096)</summary>
 
 A maintainer stretch goal: the engine should be fast and lean enough for
 minute-bar research. This is the performance side of the
@@ -405,24 +474,18 @@ cell is the natural scoreboard for the speed half.
 
 This entry authorizes no implementation.
 
-<a id="2026-10-31-infrastructure-coverage-collection-fails-on-windows"></a>
-### 2026-10-31 [infrastructure] Coverage collection fails on the Windows host
+</details>
 
-LDG-3169 (v0.2.3 cut 5) could not obtain a coverage figure on the local
-Windows host. `tools/check-coverage.R` exits 1 after the tests pass: covr's
-`ledgr_collect_coverage()` stops in `readRDS(f)` with "error reading from
-connection" while reading child-process trace files. A kept install showed
-20 of 22 `covr_trace_*` files unreadable, written in pairs about a second
-apart, which matches two-worker mirai daemons. Several worker-backed blocks
-(test-rng-isolation.R, test-pulse-seed-v2.R and test-sweep-parallel.R among
-them) start daemons without `ledgr_test_skip_workers_in_coverage()`; that
-link is not proven. By maintainer decision (2026-10-31) this is
-coverage tooling, not a package defect, and does not block LDG-3169.
-Coverage must be re-obtained before release certification, either on CI or
-with a fixed collector. This entry authorizes no implementation.
-
+<a id="h098"></a>
 <a id="2026-10-30-execution-imported-positions-versus-lot-net"></a>
 ### 2026-10-30 [execution] Imported positions versus the lot-derived net
+
+Supplied public lots must match positions exactly. The fold still imports
+positions independently. Should lots ever become the sole internal authority,
+including openings without supplied lots? H10 concerns unsettled entitlements.
+
+<details>
+<summary>Original note (H098)</summary>
 
 LDG-3164 (v0.2.3 cut 5) found that the fold admits positions that differ
 from the lot-derived net at import: an execution spec may hold positions
@@ -437,8 +500,17 @@ lots should be the sole position authority from import onward belongs with
 the typed-accounting work (WS7/WS8). This entry authorizes no
 implementation.
 
+</details>
+
+<a id="h099"></a>
 <a id="2026-10-30-data-per-row-json-loops-on-the-seal-path"></a>
 ### 2026-10-30 [data] Per-row JSON loops on the snapshot seal path
+
+Some checks deduplicate JSON, but quarantine and provenance still do row-wise
+work. Measure ingest and seal cost before choosing a replacement.
+
+<details>
+<summary>Original note (H099)</summary>
 
 The 2026-10-30 JSON hot-path audit (`dev/spikes/json-hot-path-audit/`, "Cold
 / once-per-run") found R loops on the ingest and seal path that run once per
@@ -452,8 +524,18 @@ covers. Code comments route them to v0.2.2 LDG-3080/F05, which no v0.2.3
 workstream owns. Revisit when seal time matters at Sharadar scale. This
 entry authorizes no implementation.
 
+</details>
+
+<a id="h100"></a>
 <a id="2026-10-29-execution-typed-accounting-companion-layout"></a>
 ### 2026-10-29 [execution] Companion layout for typed accounting evidence
+
+Would a corporate-action-heavy book justify physical companion tables after
+join and ordering costs? Preserve one typed logical ledger and replay
+authority.
+
+<details>
+<summary>Original note (H100)</summary>
 
 The accepted typed-accounting synthesis binds one wide typed logical event
 carrier and one wide DuckDB table because the executed fill-heavy comparison
@@ -464,8 +546,18 @@ and ordering. Such evidence may change physical storage but not create a
 second logical carrier, event vocabulary or replay authority. This entry does
 not authorize another layout or add work to v0.2.3.
 
+</details>
+
+<a id="h086"></a>
 <a id="2026-10-29-execution-ambient-rng-detection-for-strategies"></a>
 ### 2026-10-29 [execution] Ambient RNG detection for strategies
+
+How can detection cover more draws than runif, rnorm and sample without
+rejecting properly seeded scopes? Check restart and worker behavior. H060
+supplies extra examples.
+
+<details>
+<summary>Original note (H086)</summary>
 
 The v0.2.3 RNG cut (cut 4, accepted as cut 3 and renumbered) dropped ambient-RNG detection on the maintainer's
 decision of 2026-10-29, after its cut review (`ledgr_v0_2_3_spec_packet/cut_review_3.md`
@@ -488,33 +580,17 @@ Two obstacles a future design must solve:
 The contract's position stays: ambient RNG is not certified for resume or
 parallel equivalence. This entry authorizes no implementation.
 
-<a id="2026-10-25-adapters-public-ledgrcrypto2-after-the-promotion-ready-core"></a>
-### 2026-10-25 [adapters] Public `ledgr.crypto2` after the promotion-ready core
+</details>
 
-The three-stage spike on `spike/crypto-readiness` shows that ledgr can already
-run daily, unlevered, long-only spot research with fractional quantities, a
-complete 24/7 calendar, point-in-time membership, lifetime terminals and
-explicit 365-day metrics. Its 2020-2025 CMC exercise covered 484 historical
-top-100 identifiers, 455 with bars, and measured a 2.73 percentage-point annual
-CAGR difference between point-in-time and survivor-only equal-weight universes.
-Because 29 ranked identifiers had no served history, the honest public claim is
-survivorship-bias-aware coverage, not survivorship-bias-free data.
-
-Keep the adapter private through v0.2.2 and the next release's performance,
-memory, execution-core and cleanup work. Then open a separately versioned
-public `ledgr.crypto2` sister package with a user-run resumable downloader,
-local cache, coverage diagnostics, native sealed-snapshot adapter, synthetic
-fixtures and one point-in-time top-100 article. Publish no provider rows. Review
-the upstream endpoints and terms before release, and do not create a generic
-adapter package until multiple public adapters demonstrate the same boundary.
-
-Token unlocks are supply information, not holder accounting events unless the
-simulated portfolio owns the locked allocation. Airdrops, forks, staking,
-rebases, migrations, venue/lifetime changes and non-spot funding remain with
-the cross-asset accounting-critical-events route; this adapter does not invent
-their semantics.
-
+<a id="h085"></a>
 ### 2026-10-25 [ux] Advanced portfolio-construction teaching arc
+
+The turnover example uses a selective budget and current weights. Is a separate
+advanced article needed for data screens, excluded holdings, allocation
+constraints and resulting intent?
+
+<details>
+<summary>Original note (H085)</summary>
 
 The minimum-variance article now keeps one primary job: causal returns to a
 ready sample, an ordinary R estimator, identified weights and rebalance
@@ -545,7 +621,17 @@ remain LFB-028. Numerical covariance repair is ordinary estimator practice and
 needs no ledgr abstraction unless repeated methods expose a product boundary.
 This entry authorizes no API, RFC, article or release scope.
 
+</details>
+
+<a id="h079"></a>
 ### 2026-10-21 [infrastructure] Execution extension guide after consolidation
+
+After the switch and subsequent changes, which extension practices are stable
+enough for a maintainer guide? Distinguish current invariants from earlier
+implementation notes.
+
+<details>
+<summary>Original note (H079)</summary>
 
 Once execution-core consolidation, output-handler unification, context cleanup
 and the typed P3-P5 representation have landed, survived profiling and carried
@@ -567,7 +653,16 @@ freezing the transitional architecture. Do not begin this documentation pass
 until the unification work and its first extension demonstrate that the
 boundary is stable.
 
+</details>
+
+<a id="h078"></a>
 ### 2026-10-21 [execution] Cutoff-bound context internals or a strategy sandbox
+
+What isolation is needed if untrusted callbacks become a requirement? Static
+checks and causal public accessors cannot sandbox arbitrary R.
+
+<details>
+<summary>Original note (H078)</summary>
 
 Strategy preflight is a best-effort static check, not a sandbox (Cut 16
 decision 30). The private context carriers, the closures behind public
@@ -580,7 +675,16 @@ ledgr needs to run untrusted strategies. Raised by the WS44 phase A close
 review and its re-review (2026-10-20/21). This entry authorizes no RFC, API
 or release scope.
 
+</details>
+
+<a id="h076"></a>
 ### 2026-10-20 [data] Raw bars with point-in-time adjustment
+
+How should as-traded prices, splits and decision-time adjustments coexist?
+Exact stored prices do not undo retrospective split adjustment.
+
+<details>
+<summary>Original note (H076)</summary>
 
 ledgr accounts in split-adjusted share units (contracts, Units, Price Basis
 And Universe): back-adjusted price levels encode later splits, so price
@@ -591,7 +695,16 @@ distribution adjustments as known at the decision time, with splits acting
 on positions as events. Raised by an external review of the WS44 API demo
 (2026-10-20). This entry authorizes no RFC, API or release scope.
 
+</details>
+
+<a id="h077"></a>
 ### 2026-10-15 [execution] Fused plan-plus-apply compiled kernel and a unified stop-or-abort type
+
+Would measured costs justify a fused planner and lot kernel? Separately, would
+a common stop/abort type preserve reconciliation failures and their evidence?
+
+<details>
+<summary>Original note (H077)</summary>
 
 Parked at acceptance of the fold-phase RFC synthesis
 (rfc/rfc_fold_execution_phase_ownership_v0_2_2_synthesis.md, Section 11). Two
@@ -601,7 +714,17 @@ against keeping P4 alone as the seam; and one typed stop-or-abort result that
 also covers the P5 reconciliation mismatch, today a fold exception rather than
 a stop. Both wait for the measured stage profile LDG-3054 records.
 
+</details>
+
+<a id="h001"></a>
 ### 2026-10-14 [ux] Compress the conceptual surface without erasing semantics
+
+Which distinctions still confuse researchers after the two target verbs and the
+single results reader? Use the six workflows to find examples. A broader API
+redesign remains open.
+
+<details>
+<summary>Original note (H001)</summary>
 
 Ledgr's concepts are individually defensible, but the ordinary research path
 still exposes too many neighboring distinctions at once. The future design
@@ -638,7 +761,17 @@ removes repeated explanation or boilerplate across several workflows while
 retaining the underlying contract boundaries and an escape hatch for advanced
 inspection. This entry authorizes no API, deprecation, RFC or release scope.
 
+</details>
+
+<a id="h002"></a>
 ### 2026-10-13 [adapters] Exchange archives as a free, survivorship-complete real-data source
+
+Can a free venue archive establish coverage and venue-specific delistings? The
+private top-100 proof used another source and cannot establish completeness for
+an exchange.
+
+<details>
+<summary>Original note (H002)</summary>
 
 ledgr has no users (maintainer, 2026-10-13), and a newcomer cannot reproduce a
 point-in-time result without paid survivorship-free data: free US equity
@@ -667,7 +800,17 @@ fractional accounting, 24/7 sessions, one venue, one quote currency); the
 one-execution-mode probe's implied calendar may already cover the session
 side. This entry authorizes no adapter, API, data commitment or release scope.
 
+</details>
+
+<a id="h007"></a>
 ### 2026-10-12 [execution] Close the gap between the committed run and the ephemeral sweep
+
+Would one store connection per composite call still help? Measure on the
+current fold with terminal writes. The old run versus compiled sweep timings no
+longer describe either path.
+
+<details>
+<summary>Original note (H007)</summary>
 
 On the v0.2.1.0 peer record (500 instruments, 1,260 sessions, 630,000 bars)
 the committed `ledgr_run()` row took 57.9 s cold with a 45.5 s engine phase,
@@ -706,7 +849,16 @@ which lever is worth a cycle. The maintainer parked this on 2026-10-12 for
 the release after v0.2.2 because v0.2.2 is full. This entry authorizes no
 API, schema, ticket or release commitment.
 
+</details>
+
+<a id="h008"></a>
 ### 2026-10-11 [data] Derive off-session bar evidence live instead of storing it
+
+Off-session rows are still stored. Would deriving them on read save enough
+space to justify losing original fields or reconstructing them separately?
+
+<details>
+<summary>Original note (H008)</summary>
 
 Cut 12 LDG-3011 records each sealed bar that falls on no declared open-session
 close as a row in `snapshot_observation_quarantine` (reason `off_session_bar`).
@@ -726,7 +878,17 @@ read time) and whether the supplied row's extra columns, which only the stored
 record keeps, matter to anyone. This entry authorizes no API, schema, ticket
 or release commitment.
 
+</details>
+
+<a id="h010"></a>
 ### 2026-10-10 [research] Durable factor and decision evidence
+
+Intent notes and stored outcomes explain an order. LFB-028 asks which factors,
+ranks, forecasts and intermediate allocations to retain. A general decision
+graph needs a provenance RFC.
+
+<details>
+<summary>Original note (H010)</summary>
 
 External practitioner feedback from an integrated research, paper and live
 platform identified a traceability gap. ledgr durably records target intent,
@@ -761,7 +923,17 @@ this question also applies to ordinary non-ML factors. Research-side evidence
 is `LFB-028` in `ledgr-research/docs/governance/ledgr-feedback.md`. This entry
 authorizes no API, schema, ticket or release commitment.
 
+</details>
+
+<a id="h011"></a>
 ### 2026-10-05 [ux] Non-fungible portfolio sleeves and mandate attribution
+
+A local budget cannot assign parts of one position to different mandates.
+Revisit ownership and attribution on a second real use case or a
+separate-capital accounting claim.
+
+<details>
+<summary>Original note (H011)</summary>
 
 The Momento application case distinguishes an active stock book, a benchmark
 sleeve and a risk-free sleeve. Ordinary ledgr positions are sufficient when
@@ -788,7 +960,17 @@ Evidence and routing:
 "Momento cross-sectional momentum", inspected at upstream commit
 `b7264cd290d717b7bb3fe4f7f8a861c09529a4f4`.
 
+</details>
+
+<a id="h013"></a>
 ### 2026-10-04 [research] Sweeping experiment assumptions, not only strategy parameters
+
+Can one comparison vary experiment assumptions such as costs or terminal
+treatment while keeping distinct identities? Today an experiment supplies the
+policy for its grid.
+
+<details>
+<summary>Original note (H013)</summary>
 
 Parked by the maintainer while scoping the terminal-outcome RFC. Sweeps and
 walk-forward vary strategy and feature parameters. They cannot vary the
@@ -811,7 +993,16 @@ Design work is needed before any API. The terminal-outcome seed
 (`rfc/rfc_terminal_outcomes_v0_2_2_seed.md`) compares scenarios by separate
 runs and does not depend on this. This entry authorizes no implementation.
 
+</details>
+
+<a id="h014"></a>
 ### 2026-10-04 [ux] Experiment templates that carry opinionated defaults
+
+Would named experiment presets help beyond individual policies and the plan
+display? Keep the effective settings visible and reproducible.
+
+<details>
+<summary>Original note (H014)</summary>
 
 Raised by the maintainer while deciding the terminal-outcome defaults. ledgr
 must stay usable with opinionated defaults, while every default used is
@@ -830,7 +1021,17 @@ Open questions:
 The terminal-outcome seed must not block templates but does not design them.
 This entry authorizes no implementation.
 
+</details>
+
+<a id="h017"></a>
 ### 2026-09-29 [execution] Design homework: where intent meets the universe and the market
+
+Leaver choices and exposure checks exist. Which remaining mandate rules should
+be configurable, visible to a strategy or user-defined? A deferred order would
+require lifecycle semantics.
+
+<details>
+<summary>Original note (H017)</summary>
 
 The maintainer wants this done soon. It is RFC work, a continuation of
 `rfc/rfc_execution_policy_pipeline_audit_signal_north_star.md` (a 2026-05-16
@@ -909,7 +1110,16 @@ universe or on a restricted holding fail with an error.
 
 This entry authorizes no implementation.
 
+</details>
+
+<a id="h018"></a>
 ### 2026-09-29 [ux] Sensible defaults versus required configuration
+
+Which identity-bearing choices warrant required arguments? Revisit when a
+concrete default changes, including how users see and override it.
+
+<details>
+<summary>Original note (H018)</summary>
 
 Parked on purpose: a full pass could grow into a large change, and nothing
 changes before the tag.
@@ -952,7 +1162,16 @@ inventory. Route the surviving defaults rule through the next RFC that proposes
 changing an identity-bearing required argument or default. This entry
 authorizes no implementation and no argument change.
 
+</details>
+
+<a id="h019"></a>
 ### 2026-09-28 [ux] Pilot runtime estimates for large experiments
+
+Would a measured pilot predict a large grid well enough to help? A pilot needs
+sampling, state and side-effect rules beyond reporting elapsed work.
+
+<details>
+<summary>Original note (H019)</summary>
 
 Large sweeps, walk-forward studies, portfolio optimizers and ML-adjacent
 strategies may eventually justify a public runtime-estimation command. The
@@ -977,7 +1196,16 @@ when real large experiments show that an up-front pilot would save material
 time or compute. Because it defines execution, state and side-effect semantics,
 promotion requires an RFC rather than a small convenience ticket.
 
+</details>
+
+<a id="h020"></a>
 ### 2026-09-27 [data] Interval facts cannot express per-endpoint knowledge
+
+An interval assertion has one knowledge clock. What evidence should represent a
+start learned before its end without leaking the later endpoint?
+
+<details>
+<summary>Original note (H020)</summary>
 
 An interval fact carries one `knowledge_time` for the whole assertion, so it
 cannot express that a start was known earlier while the end was learned later.
@@ -1072,7 +1300,16 @@ Route: its own cycle, once a capture-based or fundamentals-bearing snapshot
 exists to exercise it. Until then the release should state the limitation among
 its non-claims rather than imply a retrospective point-in-time guarantee.
 
+</details>
+
+<a id="h021"></a>
 ### 2026-09-26 [research] Fitted imputers after the simple missingness policy
+
+Causal treatment and missingness evidence exist. A fitted imputer still needs a
+training boundary, fit identity and leakage tests when a workflow requires one.
+
+<details>
+<summary>Original note (H021)</summary>
 
 The maintainer's
 [historical-projection missingness amendment](rfc/rfc_point_in_time_historical_projection_v0_2_x_missingness_amendment.md)
@@ -1131,7 +1368,16 @@ they are not deferred here. Any probe or comparative work follows
 `spike_protocol.md`; this entry records direction and authorizes neither a
 spike nor implementation.
 
+</details>
+
+<a id="h023"></a>
 ### 2026-09-18 [ux] Public single-evaluation memory surface
+
+Would a single in-memory evaluation need richer results than a one-row sweep?
+Decide what users could inspect and reproduce without creating a durable run.
+
+<details>
+<summary>Original note (H023)</summary>
 
 The benchmark-boundary review exposed a product-level gap rather than a missing
 engine. `ledgr_sweep()` already runs candidates through the shared fold with the
@@ -1157,7 +1403,17 @@ faster. Until it exists, peer-comparable memory timing uses the public
 one-candidate `ledgr_sweep()` workflow; private fold timings remain internal
 diagnostics. This entry is non-binding and is not part of v0.2.0.1.
 
+</details>
+
+<a id="h024"></a>
 ### 2026-09-15 [infrastructure] Containerized reproducible benchmark laboratory
+
+Would a separately provisioned container improve reproducibility across hosts?
+The shared timing protocol and deferred peer study leave that packaging choice
+open.
+
+<details>
+<summary>Original note (H024)</summary>
 
 After the v0.2.0.1 benchmark closeout stabilizes the workload definitions and
 phase clocks, consider moving repeatable performance testing into a separate
@@ -1212,7 +1468,17 @@ entry records a direction only; it does not authorize creating the repository or
 publishing cross-engine rankings before the current benchmark methodology and
 v0.2.0.1 closeout have been reviewed.
 
+</details>
+
+<a id="h025"></a>
 ### 2026-09-14 [research] Spot-crypto readiness and Austrian tax handoff
+
+The private daily spot exercise ran. Which additional event, lot, currency and
+reporting evidence would a tax design need? Austrian tax treatment remains
+parked.
+
+<details>
+<summary>Original note (H025)</summary>
 
 The old v0.1.9.x crypto-readiness plan was never executed and predates the
 v0.2.0.0 point-in-time availability surface. The
@@ -1243,7 +1509,17 @@ reporting. The crypto spike may report missing inputs for that work, but it must
 not implement Austrian KESt or define tax policy. This entry authorizes neither
 cycle.
 
+</details>
+
+<a id="h026"></a>
 ### 2026-09-13 [research] Minimum evidence for annualized summary metrics
+
+Which minimum sample should a completed short window need for annualized
+metrics? Completion and arithmetic validity alone do not set a statistical
+threshold.
+
+<details>
+<summary>Original note (H026)</summary>
 
 Batch 15 of v0.2.0.0 withholds annualized return, annualized volatility, and
 Sharpe when recorded completion evidence says a run covers only an achieved
@@ -1257,7 +1533,17 @@ withhold, warn, or disclose the observed period count and annualization factor.
 That decision must remain separate from completion status and metric-context
 cadence. It is not part of the v0.2.0.0 print-honesty correction.
 
+</details>
+
+<a id="h027"></a>
 ### 2026-06-26 [evaluation] Business-objective completion and robustness arc (deferred from v0.1.9.7)
+
+Eligibility filtering exists. Broader robustness tests, third-party criteria
+and weighted composition remain open. Using objectives for walk-forward
+selection first requires a session identity decision.
+
+<details>
+<summary>Original note (H027)</summary>
 
 v0.1.9.7 ships the business-objective eligibility layer (`ledgr_business_objective()`
 plus the evidence-only, all-candidates `ledgr_sweep_filter()`) with the seven Pardo
@@ -1298,7 +1584,17 @@ remain later execution-policy work. The talib adapter, crypto-readiness spike,
 target-helper Pass 2, and strategy schedule decorator retain their separately
 planned homes rather than entering this release.
 
+</details>
+
+<a id="h028"></a>
 ### 2026-06-14 [architecture] General ML-strategy preparedness (QRF ranking as the motivating spike)
+
+Can a ranking model reproduce fits across delayed labels, embargoes, refits and
+inference? Causal panels and candidate selection provide inputs. See H039 for
+the general model lifecycle.
+
+<details>
+<summary>Original note (H028)</summary>
 
 Goal: a general architectural substrate for supervised-ML trading strategies,
 not a single model. The motivating case is a cross-sectional
@@ -1471,7 +1767,17 @@ identity pattern; the walk-forward machinery (v0.1.9.4, candidate selection --
 not model refit); the standing leakage discipline and the "research-loop
 leakage" non-guarantee in the leakage vignette.
 
+</details>
+
+<a id="h029"></a>
 ### 2026-06-13 [architecture] Async I/O belongs at the live edge, not the kernel
+
+How should a paper or live adapter handle streams, backpressure and recovery
+while preserving deterministic event order? Worker dispatch solves a different
+problem.
+
+<details>
+<summary>Original note (H029)</summary>
 
 Live and paper execution introduce concurrent external I/O for the first time:
 market data, order acknowledgements, fills, rejects, and heartbeats all arrive
@@ -1503,45 +1809,16 @@ Non-commitments: no package selection is fixed; no live or paper work is
 authorized; the candidate stack is an evaluation list for the v0.2.x/v0.3.0
 window, not a dependency decision.
 
-### 2026-06-13 [execution] Decide whether compiled spot-FIFO should become the default
+</details>
 
-**Status update 2026-06-15:** v0.1.9.6 did not flip the default and the
-current-surface peer benchmark redo did not authorize a default change. The
-compiled spot-FIFO path remains an explicit opt-in pending a separate spike and
-RFC cycle.
-
-The compiled spot-FIFO path is currently an explicit opt-in, not default
-execution. That is the right state until a fresh measurement spike and RFC
-cycle decide otherwise. The default path is user-facing semantics, not merely a
-performance toggle: even if the event stream is intended to remain identical,
-changing the default accounting implementation changes the path most users
-exercise, the failures they see, and the platform matrix that must be trusted.
-
-Candidate next-packet shape:
-
-- run a focused measurement spike comparing canonical R accounting versus
-  `compiled_accounting_model = "spot_fifo"` on current v0.1.9.x workloads;
-- include parity checks for fills, ledger events, trades, equity, metrics,
-  sweep summaries, retained return panels, saved/reopened sweeps, walk-forward
-  sessions, and promotion-ready candidates;
-- measure failure and fallback behavior when compiled symbols are unavailable,
-  unsupported accounting shapes appear, or the workload is non-spot;
-- separate three possible defaults: keep opt-in; default only for ephemeral
-  spot sweeps; default for all supported spot execution surfaces;
-- assess Windows/macOS/Linux CI confidence, CRAN/installation consequences,
-  package-size or toolchain risks, and whether the default would still preserve
-  one execution semantics rather than creating a second practical engine;
-- use the RFC synthesis to bind the default, fallback, error-class,
-  documentation, release-gate, and rollback rules before any implementation
-  ticket changes defaults.
-
-The spike should be measurement-first. The RFC may decide that the right answer
-is "do not make it default yet." Default compiled execution, durable compiled
-integration beyond the already scoped surface, non-spot accounting, and a
-general compiled fold core remain unauthorized until that RFC is accepted and a
-versioned packet cuts implementation tickets.
-
+<a id="h031"></a>
 ### 2026-06-13 [risk] User-defined cost and risk steps: extensibility against the identity and bounded-stance constraints
+
+Built-in chains compose today. What identity, dependency and safety constraints
+would permit user-defined steps?
+
+<details>
+<summary>Original note (H031)</summary>
 
 Raised during the v0.1.9.5 risk-and-cost vignette work: should ledgr give
 users tooling to build their own cost and risk steps, beyond composing the
@@ -1602,7 +1879,16 @@ Non-commitments:
 - the risk-first / cost-built-ins-first sequencing is a recommendation, not a
   resolved fork.
 
+</details>
+
+<a id="h032"></a>
 ### 2026-06-13 [risk] Portfolio optimization placement: optimizers emit intent, but optimization is risk-flavored
+
+Ordinary R can optimize in a strategy with a selective budget. How should
+shared helpers, solver adapters and risk steps divide that work?
+
+<details>
+<summary>Original note (H032)</summary>
 
 Maintainer note (2026-06-13) while reviewing the risk-and-cost vignette.
 Portfolio optimization is planned as a first-class capability (see the
@@ -1702,7 +1988,16 @@ the implementation can cap it. External runtime provenance belongs to the
 research adapter. None of this makes Schur, a Python bridge or a generic method
 catalogue a v0.2.2 commitment.
 
+</details>
+
+<a id="h034"></a>
 ### 2026-06-13 [ux] Walk-forward fold visualization helper and plotting dependency posture
+
+Does the article timeline justify a reusable fold plot or another plotting
+dependency? A general chart API is outside the release article pass.
+
+<details>
+<summary>Original note (H034)</summary>
 
 The v0.1.9.5 walk-forward article added an article-local ggplot timeline that
 made the train/test window contract much easier to inspect: blue train sweep
@@ -1743,7 +2038,17 @@ table output and the existing external-package adapter plan.
 Continued 2026-11-17: instrument inspection charts (price, indicators and
 fills), see the 2026-11-17 [ux] entry above.
 
+</details>
+
+<a id="h035"></a>
 ### 2026-06-12 [evaluation] Per-fold train-sweep PBO column in the walk-forward degradation table
+
+How should each training fold retain candidate returns and report the
+probability of backtest overfitting? Scores and a standalone panel calculation
+alone are insufficient.
+
+<details>
+<summary>Original note (H035)</summary>
 
 Parked at maintainer request during the validation-toolkit D1 resolution
 (2026-06-12): "honestly pretty interesting in its own right."
@@ -1793,7 +2098,17 @@ bound; the sketch is illustrative; per-fold PBO interpretation caveats
 (few folds, short train windows -> wide PBO uncertainty) are a design
 question for the eventual cycle, not assumed away here.
 
+</details>
+
+<a id="h036"></a>
 ### 2026-06-11 [strategy] Unscheduled strategy-family gaps: intra-bar exits, lot-selection policies, time-accrual costs, and the unscoped shorting contract
+
+Next-open execution and FIFO leave intrabar exits, alternative lot selection
+and accruals open. Protective orders, financing and short exposure have
+separate prerequisites.
+
+<details>
+<summary>Original note (H036)</summary>
 
 A 2026-06-11 sweep of the horizon, roadmap, and RFC corpus against a
 strategy-family taxonomy asked: which strategy classes are neither
@@ -1891,57 +2206,16 @@ the Gap 3 dependency explicitly in that seed.
 - "not scheduled" claims are as of 2026-06-11; sweep this entry against
   the corpus before citing it in a future packet.
 
-### 2026-06-11 [adapters] Canonical run return stream before reporting adapters
+</details>
 
-The v0.1.9.2 retained-sweep surface gives sweeps a canonical return-series
-projection through `ledgr_sweep_returns()` and `ledgr_sweep_returns_wide()`.
-Single committed runs do not yet have the symmetric result view; users derive
-adjacent returns manually from `ledgr_results(bt, what = "equity")`.
-
-This is an API ergonomics gap, not an execution gap. Preferred shape as of
-2026-06-14 is a `ledgr_results()` result-table extension, not a standalone
-helper:
-
-```r
-ledgr_results(bt, what = "returns")
-```
-
-It should return the canonical single-run portfolio stream:
-
-```text
-ts_utc
-equity
-period_return
-```
-
-Design constraints if promoted:
-
-- do not invent a second return formula; consume the same equity / adjacent
-  return semantics used by `ledgr_compute_metrics()` and retained sweep
-  returns;
-- keep metrics out of the result-table surface: `ledgr_results()` remains
-  evidence tables, `ledgr_compute_metrics()` remains metric values, and this
-  view is only the canonical return stream;
-- use `period_return` to match sweep retention naming;
-- keep standalone helpers such as `ledgr_returns(bt)` or
-  `ledgr_run_returns(bt)` deferred unless a later UX review finds a stronger
-  reason than result-table symmetry;
-- keep this separate from first-class position / exposure time-series helpers,
-  which imply larger semantics around weights, shorts, leverage, margin,
-  missing prices, multi-currency, and later derivatives;
-- keep this out of v0.1.9.4 unless a walk-forward ticket explicitly promotes
-  it. Walk-forward can continue to use internal score rows and retained test
-  run artifacts without adding a new public return API.
-
-Relationship to existing roadmap entries:
-
-- this is a likely predecessor seam for the v0.2.x PerformanceAnalytics /
-  external-package adapter work, where adapters should consume ledgr's own
-  canonical return stream rather than reimplementing return math;
-- this does not commit to a tear sheet, charting API, `what = "metrics"`,
-  position-level result table, standalone returns helper, or adapter package.
-
+<a id="h038"></a>
 ### 2026-06-09 [research] Selection-session archive / evaluation registry is parked, not committed
+
+Saved sweeps and promotion lineage exist. What defines a selection session
+across discarded experiments, and would recording it require automatic writes?
+
+<details>
+<summary>Original note (H038)</summary>
 
 Discussion around a snapshot-scoped "candidate graveyard" surfaced a real
 future substrate idea but not a current product commitment. The strong version
@@ -1981,7 +2255,17 @@ sweep / walk-forward artifacts or a new always-on write path. Until then,
 existing packets should only preserve identities and promotion lineage that keep
 such an archive possible later.
 
+</details>
+
+<a id="h039"></a>
 ### 2026-06-09 [research] ML-first capability shape for v0.2.x
+
+Causal history is available. Model-artifact identity, fitting hooks, prediction
+vintages and label checks still need a concrete learning workflow. H028
+supplies a ranking case.
+
+<details>
+<summary>Original note (H039)</summary>
 
 A 2026-06-09 review of whether ledgr is usable with ML models concluded the
 existing strategy contract, walk-forward windowing, sweep candidate identity,
@@ -2068,7 +2352,16 @@ Non-commitments:
 - if v0.2.x sequencing pulls PIT data tables later than expected, the ML-first
   capability cycle slides with it.
 
+</details>
+
+<a id="h040"></a>
 ### 2026-06-09 [research] Post-sweep candidate clustering as selection-integrity input
+
+Would clustering retained return paths reveal redundant candidates? Method,
+stability and implications for multiple testing remain speculative.
+
+<details>
+<summary>Original note (H040)</summary>
 
 A 2026-06-09 conversation about cross-sectional features surfaced a low-risk
 immediate-value capability worth naming separately from the harder
@@ -2131,7 +2424,16 @@ Non-commitments:
 - clustering method selection (kmeans vs hierarchical vs Gaussian mixture)
   is a v0.2.x design choice, not a horizon commitment.
 
+</details>
+
+<a id="h041"></a>
 ### 2026-06-09 [research] Cross-sectional indicators are a v0.2.x capability cluster
+
+Strategies can rank across a causal panel. A reusable cross-sectional indicator
+still needs universe, refit, dependency, seed and artifact semantics.
+
+<details>
+<summary>Original note (H041)</summary>
 
 A 2026-06-09 conversation about clustering as a strategy feature surfaced
 that ledgr's feature engine is instrument-local: one instrument's series in,
@@ -2226,7 +2528,17 @@ Non-commitments:
 - the cluster-as-risk-step note is a downstream application, not a separate
   cycle.
 
+</details>
+
+<a id="h042"></a>
 ### 2026-06-09 [risk] Risk-chain constraint expansion RFC family (Palomar-anchored)
+
+Which additional portfolio constraints belong in a risk chain or solver?
+Long-only and maximum-weight steps exist. Short or leveraged helpers require
+their own contract.
+
+<details>
+<summary>Original note (H042)</summary>
 
 A 2026-06-09 review of Palomar (2024) Chapter 6 against ledgr's current
 risk-chain step set found that ledgr ships 1.5 of 10 canonical portfolio
@@ -2344,7 +2656,16 @@ Non-commitments:
 - which constraint cycle opens first is a v0.2.x scoping decision, not a
   horizon commitment.
 
+</details>
+
+<a id="h043"></a>
 ### 2026-06-09 [ux] Weight-strategy wrapper as alternative authoring surface
+
+Schedules and explicit weight-to-target helpers exist. Is a weight-returning
+callback useful enough to define cash, omissions and price handling separately?
+
+<details>
+<summary>Original note (H043)</summary>
 
 **Status update 2026-06-12: rebalancing schedule policy -- generalized
 to ALL strategies, not wrapper-only.** A 2026-06-12 design conversation
@@ -2552,18 +2873,16 @@ identity-bytes change.
 - which packet this lands in (helpers, scaffolding, or its own cycle) is a
   v0.2.x scoping decision.
 
-### 2026-06-02 [verification] macOS parity gate for B2 spot-FIFO opt-in
+</details>
 
-LDG-2526 can expose the scoped B2 spot-FIFO accelerator as a public
-memory-backed sweep opt-in on the platforms verified in the current workspace,
-but this Windows workspace cannot close Apple hardware parity. Before any
-future default-promotion or CRAN-readiness decision, rerun the small FIFO parity
-suite and the peer/workload-grid smoke with
-`compiled_accounting_model = "spot_fifo"` on macOS, including a source install
-with the local C++ toolchain. Failure UX should also be checked on a macOS
-install where the compiled kernel is unavailable.
-
+<a id="h046"></a>
 ### 2026-06-07 [research] MAE / MFE per-trade excursion analytics
+
+How should adverse and favorable excursions be attributed to partial lots and
+timed against bar extremes? Trade rows alone do not define the price path.
+
+<details>
+<summary>Original note (H046)</summary>
 
 Peterson (2017) treats Maximum Adverse Excursion and Maximum Favorable
 Excursion as core per-trade analytics: empirical-risk-stop calibration,
@@ -2591,7 +2910,16 @@ semantics would shift.
 
 This entry is non-authorizing.
 
+</details>
+
+<a id="h047"></a>
 ### 2026-05-29 [research] Snapshot administration and research-loop helpers deferred
+
+Ranked review and promotion context exist. Which recovery summaries or snapshot
+administration tools still add value? H070 covers metadata ownership.
+
+<details>
+<summary>Original note (H047)</summary>
 
 The v0.1.8.6 `LDG-2451` gate for snapshot administration, ETL provenance,
 sweep-review helpers, and promotion-recovery-summary helpers was deferred by
@@ -2609,14 +2937,33 @@ selection or validation.
 
 This entry records direction, not committed work.
 
+</details>
+
+<a id="h048"></a>
 ### 2026-05-13 [ux] Future tune-wrapper naming
+
+Does an explicit review and promotion workflow leave a repeated task for a
+tuning wrapper? Settle its purpose before its name.
+
+<details>
+<summary>Original note (H048)</summary>
 
 After `ledgr_sweep()` exists and the fold core is stable, revisit whether a
 convenience wrapper such as `ledgr_tune()` is useful. This should remain parked
 until sweep result shape, objective/ranking ownership, and candidate promotion
 are stable.
 
+</details>
+
+<a id="h050"></a>
 ### 2026-05-13 [ux] Research workflow scaffolds and companion templates
+
+Which repeated research workflows deserve reusable project templates beyond the
+existing walkthrough and grids? Keep strategy examples distinct from experiment
+presets.
+
+<details>
+<summary>Original note (H050)</summary>
 
 ledgr may eventually benefit from templates, but the first core-owned template
 surface should be research workflow scaffolding rather than alpha/strategy
@@ -2713,7 +3060,16 @@ acceptance criteria:
 - the spec should make visible that point-in-time regressor design is a
   prerequisite for broad ML/factor strategy workflows.
 
+</details>
+
+<a id="h051"></a>
 ### 2026-05-26 [storage] Snapshot lineage and live data logs
+
+How should corrections and descendant snapshots link to prior seals, and how
+could an append-only live observation log produce a replayable snapshot?
+
+<details>
+<summary>Original note (H051)</summary>
 
 Long-running research and production use different data lifecycle contracts.
 Research snapshots are immutable replay inputs. New historical data, vendor
@@ -2746,7 +3102,17 @@ Do not implement this in v0.1.8.4. Keep it as production/paper-trading and
 long-horizon storage design input. The important near-term rule is the
 boundary: immutable snapshots for replay, append-only logs for live observation.
 
+</details>
+
+<a id="h052"></a>
 ### 2026-05-26 [data] External point-in-time regressor snapshots
+
+Dated market facts and history do not supply a general vintage-aware regressor
+store. Revisit publication, revision and as-of lookup when a real external
+series is needed.
+
+<details>
+<summary>Original note (H052)</summary>
 
 Serious quant research eventually needs point-in-time external data beyond
 OHLCV bars: fundamentals, macro releases, analyst estimates, vendor factors,
@@ -2786,7 +3152,16 @@ This should precede broad ML/factor strategy workflows. Those workflows depend
 on vintage-correct external inputs, so model artifact provenance alone is not
 enough.
 
+</details>
+
+<a id="h053"></a>
 ### 2026-05-25 [education] Strategy family field guides
+
+Which strategy families merit field guides with economic motivation, validation
+and failure modes beyond the agreed strategy-pattern teaching?
+
+<details>
+<summary>Original note (H053)</summary>
 
 Future documentation should include literature-informed field guides for major
 EOD trading strategy families. These are broader than reference strategy
@@ -2837,7 +3212,17 @@ integrity diagnostics, liquidity/capacity policy, point-in-time data tables,
 corporate actions/instrument master, and reference strategy templates. It is
 therefore a v0.2.x+ documentation/education arc, not near-term v0.1.8 work.
 
+</details>
+
+<a id="h054"></a>
 ### 2026-05-13 [research] Deferred strategy and integration families
+
+Scheduling and indicator adapters cover parts of the old list. Pairs, event
+strategies, additional backends and model-serving integrations still need
+individual use cases.
+
+<details>
+<summary>Original note (H054)</summary>
 
 The shortened roadmap no longer carries detailed scope for portfolio
 optimization support, calendar/event-driven strategies, pairs and spread
@@ -2910,7 +3295,16 @@ when ML workflows become active scope. For now, workflow/artifact-topology RFCs
 may mention pins/vetiver as future-compatible tools, but should not lock a
 production API around them.
 
+</details>
+
+<a id="h055"></a>
 ### 2026-05-16 [research] Randomized and blocked slice diagnostics
+
+Which additional blocked or randomized protocols preserve temporal order and
+address a demonstrated evaluation gap?
+
+<details>
+<summary>Original note (H055)</summary>
 
 Walk-forward should ship before randomized slice protocols. For time series,
 "random slices" must not mean arbitrary row-level train/test splits that violate
@@ -2954,7 +3348,16 @@ Route: a study that needs randomized or blocked windows opens an evaluation
 RFC over the shipped walk-forward and PBO artifacts; no generic protocol is
 scheduled now.
 
+</details>
+
+<a id="h056"></a>
 ### 2026-05-13 [infrastructure] Parallel interrupt and partial-result semantics
+
+Should an interrupted sweep retain partial results? This would require explicit
+completion, identity, persistence and promotion rules.
+
+<details>
+<summary>Original note (H056)</summary>
 
 The v0.1.8 architecture currently recommends discard-all interrupt semantics
 for the first sweep implementation. Returning partial sweep results later would
@@ -2970,7 +3373,17 @@ Evidence:
 Route: any retained partial result requires a sweep output/identity RFC before
 the parallel collector changes.
 
+</details>
+
+<a id="h057"></a>
 ### 2026-05-13 [cost] Broker and exchange cost templates
+
+Can adapters express real venue fee schedules using the built-in cost
+primitives? A concrete schedule should expose missing assignment, tier or
+maker/taker semantics.
+
+<details>
+<summary>Original note (H057)</summary>
 
 Core ledgr should own stable cost primitives before any broker/exchange-like
 templates are considered. Real fee schedules are account-specific,
@@ -2980,7 +3393,17 @@ should likely live in adapter packages or be clearly labelled approximations.
 Route: the first real fee schedule is owned by its vendor adapter and opens a
 cost/adapter RFC if core primitives prove insufficient.
 
+</details>
+
+<a id="h058"></a>
 ### 2026-05-25 [execution] Liquidity and capacity are not transaction cost
+
+Execution policy owns clipping and participation decisions. Which liquidity
+screens, capacity estimates or turnover diagnostics are useful still depends on
+a concrete strategy.
+
+<details>
+<summary>Original note (H058)</summary>
 
 Future liquidity and capacity policy should be named separately from
 transaction-cost modeling. Cost models answer "what price and fee did this
@@ -3000,7 +3423,16 @@ change quantities. They therefore belong in execution/liquidity policy, not in
 cost application. Route the first strategy needing those bounds through a
 focused execution/liquidity RFC.
 
+</details>
+
+<a id="h059"></a>
 ### 2026-05-14 [execution] Structured RNG preflight metadata
+
+Preflight exposes ambient symbols and analyzes mutation symbols internally.
+Should public or persisted evidence also expose the latter as structured data?
+
+<details>
+<summary>Original note (H059)</summary>
 
 LDG-2104 added human-readable strategy preflight notes for RNG state mutation
 and ambient RNG use. Future sweep audit/provenance work may want structured
@@ -3009,16 +3441,17 @@ parsing notes or reasons.
 
 Source: LDG-2104 code review.
 
-### 2026-05-14 [execution] Broader ambient RNG detection
+</details>
 
-LDG-2104 classifies `runif()`, `rnorm()`, and `sample()` as ambient RNG Tier 2
-calls. Future preflight hardening should consider the broader `stats` RNG
-family, such as `rbinom()`, `rpois()`, `rexp()`, and `rgamma()`, so stochastic
-strategies are not accidentally classified Tier 1.
-
-Source: LDG-2104 code review.
-
+<a id="h061"></a>
 ### 2026-05-25 [strategy] Target construction helper extensions
+
+Selection, equal weights, selective adjustment and sizing reasons exist. Rank
+weighting, inverse volatility, normalization and no-trade bands remain separate
+helper ideas.
+
+<details>
+<summary>Original note (H061)</summary>
 
 The public helper pipeline already includes `signal_return()`,
 `select_top_n()`, `weight_equal()`, and `target_rebalance()`. Future work should
@@ -3043,7 +3476,16 @@ The additions above did not all ship. They remain parked here and route through
 the [portfolio-construction pipeline row](rfc/README.md#portfolio-construction)
 after the public historical surface ships; there is no surviving roadmap row.
 
+</details>
+
+<a id="h062"></a>
 ### 2026-05-24 [research] Beta as three distinct uses
+
+Beta as a report, a causal feature and a risk constraint require different
+alignment and timing rules. Benchmark and factor providers are still reserved.
+
+<details>
+<summary>Original note (H062)</summary>
 
 Beta is semantically important and architecturally complex partly because the
 "same" beta means three different things at different layers:
@@ -3086,7 +3528,17 @@ benchmark-only.
 Route: a concrete diagnostic, feature, or constraint use starts from the
 benchmark substrate and opens only the RFC for that one use.
 
+</details>
+
+<a id="h063"></a>
 ### 2026-05-24 [data] External benchmark first, universe-derived later
+
+How should external benchmark returns be aligned before considering a
+universe-derived series? The performance comparison project concerns engine
+timing.
+
+<details>
+<summary>Original note (H063)</summary>
 
 Future benchmark reference-return support should start with explicit external
 series (for example SPY total returns, Fama-French market return, or a CRSP
@@ -3114,7 +3566,17 @@ comparison workflow opens its focused RFC. The pipeline's
 [benchmark-methodology row](rfc/README.md#benchmark-methodology) governs public
 performance claims, not this provider implementation.
 
+</details>
+
+<a id="h064"></a>
 ### 2026-06-28 [data] Cross-asset accounting-critical economic events
+
+Equity cash dividends now have an explicit path. Which other events and sources
+should each asset family support? New economics require the corresponding
+accounting design.
+
+<details>
+<summary>Original note (H064)</summary>
 
 Vendor-ingestion work in the separate `ledgr-research` monorepo surfaced a
 specific upstream feedback item:
@@ -3185,7 +3647,16 @@ implementation. Likely implementation starts with equities (cash distributions
 crypto/futures/options/FX/fixed-income families follow only after their
 accounting assumptions are separately scoped. This entry authorizes nothing.
 
+</details>
+
+<a id="h065"></a>
 ### 2026-05-24 [adapters] External reference-data adapter provenance pattern
+
+Which acquisition, version and interpretation fields should an external
+reference adapter preserve beyond the aligned values?
+
+<details>
+<summary>Original note (H065)</summary>
 
 Any future external reference-data adapter (tidyfinance, FRED, central-bank
 providers, broker APIs) should record provenance fields beyond the
@@ -3223,7 +3694,17 @@ with aligned-provider contracts) is stable.
 Route: the first external provider owns acquisition and interpretation in an
 adapter RFC; ledgr records only the stable aligned-provider contract.
 
+</details>
+
+<a id="h066"></a>
 ### 2026-05-25 [infrastructure] DuckDB-backed feature storage and out-of-core projection
+
+Would an out-of-core feature projection help under measured pressure? The
+placement decision precedes a new store. The retired features table stays
+retired.
+
+<details>
+<summary>Original note (H066)</summary>
 
 The v0.1.8.3 grid-level feature artifacts synthesis intentionally starts with
 an R-memory runtime projection because the measured hot path is per-pulse R
@@ -3265,7 +3746,16 @@ not preserve either surface. Route any new feature store through the
 [persisted-data execution-placement RFC](rfc/README.md#persisted-data-execution-placement),
 with explicit new schema and identity decisions.
 
+</details>
+
+<a id="h067"></a>
 ### 2026-05-26 [ui] Shiny research-store exploration UI (opt-in companion package)
+
+Promotion notes and read APIs now exist. Would a read-only research-store UI
+justify a companion package, and what decision history is still missing?
+
+<details>
+<summary>Original note (H067)</summary>
 
 ledgr's store is a DuckDB file containing snapshots, sweeps, runs, promotion
 context, and metrics. A read-only Shiny UI over that store is the obvious
@@ -3314,7 +3804,16 @@ v0.1.x is fine and may be useful for the author; a release-quality companion
 package belongs after the workflow has stabilized and after promotion notes
 have an API home.
 
+</details>
+
+<a id="h068"></a>
 ### 2026-05-26 [ui] Shiny operations dashboard for production deployments
+
+Reopening and labeling research runs provide no broker operations surface.
+Revisit an operations dashboard with actual paper or live telemetry.
+
+<details>
+<summary>Original note (H068)</summary>
 
 Much further out than the research-store UI. Once ledgr has live trading or
 paper trading via OMS adapters, a separate Shiny operations dashboard becomes
@@ -3339,7 +3838,16 @@ Until those pieces exist, the operations dashboard is a sketch, not a design.
 Record it here so the eventual UI work has a target shape rather than being
 invented under deployment pressure.
 
+</details>
+
+<a id="h069"></a>
 ### 2026-05-27 [evaluation] Baseline strategies and opinionated comparison
+
+A demonstration strategy, baseline grid rows and run comparison exist. Which
+reference strategies and opinionated comparisons should be maintained?
+
+<details>
+<summary>Original note (H069)</summary>
 
 The current roadmap retains reference strategies only as a later direction.
 This horizon entry is the non-binding detailed owner so an eventual RFC author
@@ -3478,7 +3986,16 @@ This horizon entry does not authorize any of the above. It records the
 direction so that when each follow-up cycle opens, the seed author starts
 from a known shape rather than re-deriving the boundary.
 
+</details>
+
+<a id="h070"></a>
 ### 2026-05-27 [infrastructure] Snapshot administration surface and ETL provenance metadata
+
+Snapshot inspection exists. Which ETL provenance, mutable labels and lifecycle
+operations belong on snapshots while leaving sealed identity intact?
+
+<details>
+<summary>Original note (H070)</summary>
 
 ledgr today stores a small set of snapshot fields plus a free-form
 `meta_json` envelope on the `snapshots` DuckDB table
@@ -3641,7 +4158,17 @@ direction so that when the snapshot administration RFC cycle opens, the
 seed author starts from a known shape rather than re-deriving the
 boundary.
 
+</details>
+
+<a id="h071"></a>
 ### 2026-05-27 [execution] Intraday support arc and pre-v0.2.x architectural footguns
+
+Sessions and schedules exist. Intraday execution claims still need evidence for
+timing, gaps, liquidity and scale. Separate order-lifecycle design from the
+performance question in H096.
+
+<details>
+<summary>Original note (H071)</summary>
 
 ledgr's roadmap permanently excludes high-frequency, sub-millisecond, and
 tick-by-tick execution. It does not exclude minute-to-hour bar resolution.
@@ -3987,7 +4514,16 @@ from a known shape rather than re-deriving the boundary, and it
 constrains the in-progress v0.1.x cycles to avoid footguns that would
 make the eventual flip a rewrite.
 
+</details>
+
+<a id="h072"></a>
 ### 2026-05-28 [data] Live bad-data resilience and sim-to-real backtest fidelity
+
+Quarantine and missing-session policies cover historical inputs. Which live
+gaps, duplicates, delays and revisions should be represented and replayed?
+
+<details>
+<summary>Original note (H072)</summary>
 
 The overall arc is backtest -> paper -> live. Live data is structurally
 different from backtest data, and the difference is a fault line the
@@ -4112,7 +4648,16 @@ universal invariant.
 This horizon entry does not authorize the work. It records the direction and
 the chosen approach (B) so the eventual RFC starts from a known shape.
 
+</details>
+
+<a id="h073"></a>
 ### 2026-05-28 [adapters] External-package output adapters (PerformanceAnalytics first)
+
+Run and sweep returns now supply the input. Which reporting consumer merits an
+adapter, and where should it live under the core-boundary decision?
+
+<details>
+<summary>Original note (H073)</summary>
 
 ledgr's stable public result tables (equity, fills, trades, ledger) plus the
 stored metric context are the right substrate for thin, optional, output-only
@@ -4177,11 +4722,72 @@ proposal.
 
 This entry records direction, not committed work.
 
+</details>
+
 ## Historical redirects
 
 These exact headings preserve links into bodies moved to
 `horizon_archive.md`. Redirects are navigation, not active parking or
-authority.
+authority. Earlier redirects record the destination at the time of the
+move. Consult the [classification](ledgr_v0_2_3_spec_packet/horizon_open_classification.md#classification-table)
+for present routes, including the later peer study and CRAN tiering decision.
+
+<a id="h095"></a>
+<a id="2026-11-03-ux-showcase-exact-decision-explanations"></a>
+### 2026-11-03 [ux] Showcase exact decision explanations with a worked example
+
+A worked example explains a missed trim, a hold and a later fill, then compares
+an explanation after reopen. WS11 can test discoverability without
+commissioning another showcase.
+[Worked example](../../vignettes/survivorship-bias.qmd). [Original note](horizon_archive.md#v030-h095).
+
+<a id="h097"></a>
+<a id="2026-10-31-infrastructure-coverage-collection-fails-on-windows"></a>
+### 2026-10-31 [infrastructure] Coverage collection fails on the Windows host
+
+Later local and hosted coverage succeeded at 82.70% and 82.83% on different
+builds. The earlier failure no longer blocks collection. Its cause is unproven
+and candidate evidence is still required.
+[Certification](rfc/README.md#release-candidate-ci-evidence). [Original note](horizon_archive.md#v030-h097).
+
+<a id="h084"></a>
+<a id="2026-10-25-adapters-public-ledgrcrypto2-after-the-promotion-ready-core"></a>
+### 2026-10-25 [adapters] Public `ledgr.crypto2` after the promotion-ready core
+
+The roadmap assigns the public adapter and top-100 study to a separate
+ledgr.crypto2 packet after v0.3.0. Keep the current proof private and provider
+rows unpublished.
+[Public adapter](rfc/README.md#spot-crypto-readiness). [Original note](horizon_archive.md#v030-h084).
+
+<a id="h030"></a>
+### 2026-06-13 [execution] Decide whether compiled spot-FIFO should become the default
+
+The old B2 accounting arm no longer executes. The admitted sweep selector uses
+the same R lot kernel. A future native default requires fresh measurements and
+an envelope decision.
+[Compiled execution](rfc/README.md#compiled-execution-envelope). [Original note](horizon_archive.md#v030-h030).
+
+<a id="h037"></a>
+### 2026-06-11 [adapters] Canonical run return stream before reporting adapters
+
+The returns view supplies time, equity and adjacent period returns with an
+initial missing value. Reporting adapters can consume it directly.
+[Result reads](contracts.md#contract-result-read-surfaces). [Original note](horizon_archive.md#v030-h037).
+
+<a id="h045"></a>
+### 2026-06-02 [verification] macOS parity gate for B2 spot-FIFO opt-in
+
+A selector run on macOS cannot prove parity of the removed B2 arithmetic.
+Preserve platform and unavailable-symbol checks for any future native proposal.
+Keep ordinary release checks.
+[Compiled execution](rfc/README.md#compiled-execution-envelope). [Original note](horizon_archive.md#v030-h045).
+
+<a id="h060"></a>
+### 2026-05-14 [execution] Broader ambient RNG detection
+
+H086 covers this wider draw list together with seeded scopes, hidden draws and
+worker behavior. The detection gap survives there.
+[Wider detection](horizon.md#h086). [Original note](horizon_archive.md#v030-h060).
 
 <a id="2026-11-01-execution-split-progress-and-typed-strategy-state"></a>
 ### 2026-11-01 [execution] Split run progress from typed strategy state

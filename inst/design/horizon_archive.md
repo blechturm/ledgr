@@ -1,6 +1,8 @@
 # ledgr Horizon Archive
 
-**Status:** Historical evidence only.
+**Role:** record. Historical evidence only.
+**Status:** consolidated
+**Receiver:** [Historical redirects](horizon.md#historical-redirects) link each heading to its disposition.
 **Authority:** None. This file is neither current design authority nor a
 backlog.
 
@@ -7346,3 +7348,210 @@ paper/live workflow justifies the schema and recovery work. Keep the Cut 7
 codec and persistence seams private so the carrier can change later. This
 entry makes the split the preferred future direction but authorizes no schema,
 API or v0.2.3 implementation.
+
+## v0.3.0 planning reconciliation
+
+The [classification](ledgr_v0_2_3_spec_packet/horizon_open_classification.md#classification-table)
+records the evidence. The following seven notes retain their original wording.
+
+<a id="v030-h095"></a>
+
+**Disposition:** shipped in the 2026-12-20 audit. [Worked example](../../vignettes/survivorship-bias.qmd).
+
+### 2026-11-03 [ux] Showcase exact decision explanations with a worked example
+
+ledgr can explain any decision of a finished run after the fact, exactly
+and without re-running strategy code: `ledgr_run_explain(bt, instrument_id,
+ts_utc)` answers "why did (or didn't) it trade X on day Y" from stored
+evidence. Nothing user-facing shows this yet, although it is one of the
+clearest demonstrations of the "backtest that can't lie to you" pitch. The
+maintainer wants it shown at some point with a good example (2026-11-03).
+
+A good example lets a reader see an explanation they could not get from a
+naive backtest: an instrument that was not yet an index member on the day a
+naive run bought it, a held former member valued at a stale mark, an order
+blocked or cut for cash, a quantity rounded away. Each answer should name
+the reason in plain words and point at the evidence. The example must run
+for real (executed chunks), on data anyone can use, so no vendor rows.
+
+Show it after the per-pulse durable records RFC
+([accepted synthesis](rfc/rfc_per_pulse_durable_records_v0_2_3_synthesis.md)) settles
+what a run stores, so the example teaches the final behaviour, and after the
+explanation read cost is fixed: on the private Sharadar reference one
+explanation took 9.3 s at a 2.6 GB R heap (history-proof Phase B closeout,
+routed to WS8). Natural homes are the survivorship-bias article the
+asset-availability synthesis asked for, or the README.
+
+This entry authorizes no implementation.
+
+<a id="v030-h097"></a>
+
+**Disposition:** superseded in the 2026-12-20 audit. [Certification](rfc/README.md#release-candidate-ci-evidence).
+
+### 2026-10-31 [infrastructure] Coverage collection fails on the Windows host
+
+LDG-3169 (v0.2.3 cut 5) could not obtain a coverage figure on the local
+Windows host. `tools/check-coverage.R` exits 1 after the tests pass: covr's
+`ledgr_collect_coverage()` stops in `readRDS(f)` with "error reading from
+connection" while reading child-process trace files. A kept install showed
+20 of 22 `covr_trace_*` files unreadable, written in pairs about a second
+apart, which matches two-worker mirai daemons. Several worker-backed blocks
+(test-rng-isolation.R, test-pulse-seed-v2.R and test-sweep-parallel.R among
+them) start daemons without `ledgr_test_skip_workers_in_coverage()`; that
+link is not proven. By maintainer decision (2026-10-31) this is
+coverage tooling, not a package defect, and does not block LDG-3169.
+Coverage must be re-obtained before release certification, either on CI or
+with a fixed collector. This entry authorizes no implementation.
+
+<a id="v030-h084"></a>
+
+**Disposition:** promoted in the 2026-12-20 audit. [Public adapter](rfc/README.md#spot-crypto-readiness).
+
+### 2026-10-25 [adapters] Public `ledgr.crypto2` after the promotion-ready core
+
+The three-stage spike on `spike/crypto-readiness` shows that ledgr can already
+run daily, unlevered, long-only spot research with fractional quantities, a
+complete 24/7 calendar, point-in-time membership, lifetime terminals and
+explicit 365-day metrics. Its 2020-2025 CMC exercise covered 484 historical
+top-100 identifiers, 455 with bars, and measured a 2.73 percentage-point annual
+CAGR difference between point-in-time and survivor-only equal-weight universes.
+Because 29 ranked identifiers had no served history, the honest public claim is
+survivorship-bias-aware coverage, not survivorship-bias-free data.
+
+Keep the adapter private through v0.2.2 and the next release's performance,
+memory, execution-core and cleanup work. Then open a separately versioned
+public `ledgr.crypto2` sister package with a user-run resumable downloader,
+local cache, coverage diagnostics, native sealed-snapshot adapter, synthetic
+fixtures and one point-in-time top-100 article. Publish no provider rows. Review
+the upstream endpoints and terms before release, and do not create a generic
+adapter package until multiple public adapters demonstrate the same boundary.
+
+Token unlocks are supply information, not holder accounting events unless the
+simulated portfolio owns the locked allocation. Airdrops, forks, staking,
+rebases, migrations, venue/lifetime changes and non-spot funding remain with
+the cross-asset accounting-critical-events route; this adapter does not invent
+their semantics.
+
+<a id="v030-h030"></a>
+
+**Disposition:** superseded in the 2026-12-20 audit. [Compiled execution](rfc/README.md#compiled-execution-envelope).
+
+### 2026-06-13 [execution] Decide whether compiled spot-FIFO should become the default
+
+**Status update 2026-06-15:** v0.1.9.6 did not flip the default and the
+current-surface peer benchmark redo did not authorize a default change. The
+compiled spot-FIFO path remains an explicit opt-in pending a separate spike and
+RFC cycle.
+
+The compiled spot-FIFO path is currently an explicit opt-in, not default
+execution. That is the right state until a fresh measurement spike and RFC
+cycle decide otherwise. The default path is user-facing semantics, not merely a
+performance toggle: even if the event stream is intended to remain identical,
+changing the default accounting implementation changes the path most users
+exercise, the failures they see, and the platform matrix that must be trusted.
+
+Candidate next-packet shape:
+
+- run a focused measurement spike comparing canonical R accounting versus
+  `compiled_accounting_model = "spot_fifo"` on current v0.1.9.x workloads;
+- include parity checks for fills, ledger events, trades, equity, metrics,
+  sweep summaries, retained return panels, saved/reopened sweeps, walk-forward
+  sessions, and promotion-ready candidates;
+- measure failure and fallback behavior when compiled symbols are unavailable,
+  unsupported accounting shapes appear, or the workload is non-spot;
+- separate three possible defaults: keep opt-in; default only for ephemeral
+  spot sweeps; default for all supported spot execution surfaces;
+- assess Windows/macOS/Linux CI confidence, CRAN/installation consequences,
+  package-size or toolchain risks, and whether the default would still preserve
+  one execution semantics rather than creating a second practical engine;
+- use the RFC synthesis to bind the default, fallback, error-class,
+  documentation, release-gate, and rollback rules before any implementation
+  ticket changes defaults.
+
+The spike should be measurement-first. The RFC may decide that the right answer
+is "do not make it default yet." Default compiled execution, durable compiled
+integration beyond the already scoped surface, non-spot accounting, and a
+general compiled fold core remain unauthorized until that RFC is accepted and a
+versioned packet cuts implementation tickets.
+
+<a id="v030-h037"></a>
+
+**Disposition:** shipped in the 2026-12-20 audit. [Result reads](contracts.md#contract-result-read-surfaces).
+
+### 2026-06-11 [adapters] Canonical run return stream before reporting adapters
+
+The v0.1.9.2 retained-sweep surface gives sweeps a canonical return-series
+projection through `ledgr_sweep_returns()` and `ledgr_sweep_returns_wide()`.
+Single committed runs do not yet have the symmetric result view; users derive
+adjacent returns manually from `ledgr_results(bt, what = "equity")`.
+
+This is an API ergonomics gap, not an execution gap. Preferred shape as of
+2026-06-14 is a `ledgr_results()` result-table extension, not a standalone
+helper:
+
+```r
+ledgr_results(bt, what = "returns")
+```
+
+It should return the canonical single-run portfolio stream:
+
+```text
+ts_utc
+equity
+period_return
+```
+
+Design constraints if promoted:
+
+- do not invent a second return formula; consume the same equity / adjacent
+  return semantics used by `ledgr_compute_metrics()` and retained sweep
+  returns;
+- keep metrics out of the result-table surface: `ledgr_results()` remains
+  evidence tables, `ledgr_compute_metrics()` remains metric values, and this
+  view is only the canonical return stream;
+- use `period_return` to match sweep retention naming;
+- keep standalone helpers such as `ledgr_returns(bt)` or
+  `ledgr_run_returns(bt)` deferred unless a later UX review finds a stronger
+  reason than result-table symmetry;
+- keep this separate from first-class position / exposure time-series helpers,
+  which imply larger semantics around weights, shorts, leverage, margin,
+  missing prices, multi-currency, and later derivatives;
+- keep this out of v0.1.9.4 unless a walk-forward ticket explicitly promotes
+  it. Walk-forward can continue to use internal score rows and retained test
+  run artifacts without adding a new public return API.
+
+Relationship to existing roadmap entries:
+
+- this is a likely predecessor seam for the v0.2.x PerformanceAnalytics /
+  external-package adapter work, where adapters should consume ledgr's own
+  canonical return stream rather than reimplementing return math;
+- this does not commit to a tear sheet, charting API, `what = "metrics"`,
+  position-level result table, standalone returns helper, or adapter package.
+
+<a id="v030-h045"></a>
+
+**Disposition:** superseded in the 2026-12-20 audit. [Compiled execution](rfc/README.md#compiled-execution-envelope).
+
+### 2026-06-02 [verification] macOS parity gate for B2 spot-FIFO opt-in
+
+LDG-2526 can expose the scoped B2 spot-FIFO accelerator as a public
+memory-backed sweep opt-in on the platforms verified in the current workspace,
+but this Windows workspace cannot close Apple hardware parity. Before any
+future default-promotion or CRAN-readiness decision, rerun the small FIFO parity
+suite and the peer/workload-grid smoke with
+`compiled_accounting_model = "spot_fifo"` on macOS, including a source install
+with the local C++ toolchain. Failure UX should also be checked on a macOS
+install where the compiled kernel is unavailable.
+
+<a id="v030-h060"></a>
+
+**Disposition:** superseded in the 2026-12-20 audit. [Wider detection](horizon.md#h086).
+
+### 2026-05-14 [execution] Broader ambient RNG detection
+
+LDG-2104 classifies `runif()`, `rnorm()`, and `sample()` as ambient RNG Tier 2
+calls. Future preflight hardening should consider the broader `stats` RNG
+family, such as `rbinom()`, `rpois()`, `rexp()`, and `rgamma()`, so stochastic
+strategies are not accidentally classified Tier 1.
+
+Source: LDG-2104 code review.

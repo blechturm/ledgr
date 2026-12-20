@@ -396,19 +396,27 @@ On every eligible initial scheduled-skip view, debug compares the full-path and 
   written again. The lot
   kernel copies on modify and writes no book column by reference.
   Candidates and workers never share a book.
-- Accepted validation limits. Imported positions are kept as given: the
-  state rule that positions equal the lot-derived net is not enforced at
-  import, because opening positions without lots and carried walk-forward
-  positions that differ from their re-summed lots in the last bits are
-  valid inputs; positions of instruments a fill or disposition touches come
-  from the book (cut 5 amendment of 2026-10-30, synthesis F4.01). The cached
-  net and cost basis equal the exact left-to-right reductions of the live
-  lots only for a book built by openings, where that is checked; a book
-  reached by fills or dispositions carries history-dependent rounding, so
-  book validation checks only that a flat instrument's net is exactly 0,
-  and each transition's applied rows refuse a non-finite value in
-  production, their split and slack being checked in debug only (workstream
-  12 close review F3, accepted residual; LR-22).
+- When a carried opening supplies FIFO lots, the lots must name exactly
+  the instruments with nonzero opening positions. Each position must
+  equal the sum of its lots computed left to right in FIFO order.
+  Configuration validation rejects even a last-bit mismatch with
+  `ledgr_invalid_config` before any store write (Cut 46, LDG-3339,
+  [continuous carry](#contract-execution-walk-forward-folds)). Without
+  supplied lots, each nonzero opening position with a usable cost basis
+  forms one opening lot.
+- Fold entry validates the imported lot book and keeps the supplied
+  positions. It does not recompute positions or repeat the configuration
+  check (Cut 5 amendment of 2026-10-30, synthesis F4.01). A fill or
+  disposition takes each affected position from the book.
+- At construction, the cached net and cost basis must
+  equal the left-to-right FIFO reductions of the opening lots. Subsequent
+  [fills and dispositions](#contract-execution-fills-and-lots) maintain
+  the exact FIFO net (Cut 44, LDG-3353). Cost basis updates can still
+  accumulate rounding over the history. For a book reached by transitions,
+  the validator checks that a flat instrument's net is exactly zero
+  without repeating the full reductions. Production refuses non-finite
+  applied values. Debug mode also checks the split and slack of each
+  applied row (workstream 12 close review F3, accepted residual, LR-22).
 
 <a id="contract-execution-window-start"></a>
 ### Scoring And Feature Start
