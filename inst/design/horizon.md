@@ -36,10 +36,49 @@ API sketches and descriptions of earlier builds are historical.
 
 The [roadmap](ledgr_roadmap.md#next-release) sets scope. The
 [RFC pipeline](rfc/README.md#rfc-pipeline) records accepted obligations.
-H numbers here identify notes in the classification table, independently
-of the macro plan's inventory codes.
+H numbers identify notes independently of the macro plan's inventory codes.
+The classification table covers H001–H100.
+
+H101–H103 and the dated ML4T Backtest follow-ups below came after the
+audit. The linked examples illustrate ML4T’s approach. The questions
+concern ledgr.
 
 ## Open
+
+<a id="h101"></a>
+<a id="2026-12-20-execution-deferred-portfolio-weight-execution"></a>
+### 2026-12-20 [execution] Deferred portfolio-weight execution
+
+Could a strategy freeze weights at the close and leave quantities to a
+later execution step, as in [ML4T’s opening intent tests](https://github.com/ml4t/backtest/blob/5b796f69eaf4e04164afa8e97ef04b558d7b0052/tests/test_preopen_intents.py)?
+Which venue or broker could accept that instruction before the auction
+cutoff if the opening price is known only afterwards? What happens to the
+basket when one open is missing or an order arrives late or goes unfilled?
+[H043](#h043) asks how to author weights. This question concerns when
+they become executable quantities.
+
+<a id="h102"></a>
+<a id="2026-12-20-research-portfolio-wide-discrete-allocation"></a>
+### 2026-12-20 [research] Portfolio-wide discrete allocation
+
+When would choosing lots jointly reduce allocation error enough to justify
+a solver over rounding down or distributing spare cash by largest remainder?
+Compare mixed quantity steps, fees and a shared budget using the same
+decision prices. [ML4T’s rounding example](https://github.com/ml4t/backtest/blob/5b796f69eaf4e04164afa8e97ef04b558d7b0052/docs/user-guide/rebalancing.md)
+illustrates the difference between a weight limit and realised exposure.
+Even a feasible allocation at the close can be unaffordable at the open.
+See [H032](#h032) for where a solver might live.
+
+<a id="h103"></a>
+<a id="2026-12-20-infrastructure-portable-experiment-archives"></a>
+### 2026-12-20 [infrastructure] Portable experiment archives
+
+What could a colleague inspect read-only after the working store schema
+changes? Could a verified, versioned manifest like
+[ML4T’s result manifest](https://github.com/ml4t/backtest/blob/5b796f69eaf4e04164afa8e97ef04b558d7b0052/docs/user-guide/results.md)
+distinguish a licensed input deliberately omitted from an empty table or
+a damaged export? Which additional inputs and environment details would
+make a rerun possible? Inspection alone need not imply store migration.
 
 <a id="h087"></a>
 <a id="2026-12-19-execution-fixed-point-quantities"></a>
@@ -231,6 +270,12 @@ This entry authorizes no implementation or dependency.
 Should one instrument chart combine prices, indicators and fills? Distinguish
 recorded values from indicators reconstructed later and specify warm-up and
 fill placement.
+
+**ML4T follow-up, 2026-12-20.**
+Could an instrument view align a [recorded prediction, observed holding and fill](https://github.com/ml4t/backtest/blob/5b796f69eaf4e04164afa8e97ef04b558d7b0052/docs/user-guide/results.md)
+at their respective decision, observation and execution times? How should
+it show gaps without plotting zero, and distinguish supplied observations
+from later reconstructions?
 
 <details>
 <summary>Original note (H091)</summary>
@@ -589,6 +634,12 @@ The turnover example uses a selective budget and current weights. Is a separate
 advanced article needed for data screens, excluded holdings, allocation
 constraints and resulting intent?
 
+**ML4T follow-up, 2026-12-20.**
+Would a worked comparison of [rebalancing policies](https://github.com/ml4t/backtest/blob/5b796f69eaf4e04164afa8e97ef04b558d7b0052/docs/user-guide/rebalancing.md)
+help separate a deliberate no-trade band or minimum trade value from
+quantity rounding? Hold the reference weights fixed and compare residual
+cash, turnover and realised allocation error.
+
 <details>
 <summary>Original note (H085)</summary>
 
@@ -887,6 +938,13 @@ Intent notes and stored outcomes explain an order. LFB-028 asks which factors,
 ranks, forecasts and intermediate allocations to retain. A general decision
 graph needs a provenance RFC.
 
+**ML4T follow-up, 2026-12-20.**
+Could [recorded strategy values](https://github.com/ml4t/backtest/blob/5b796f69eaf4e04164afa8e97ef04b558d7b0052/docs/user-guide/results.md)
+show which supplied prediction the strategy actually used, how it
+transformed and ranked it, and why an instrument was selected? Where do
+reference and intended weights diverge? Can a reader distinguish a
+missing value from a value that was never recorded?
+
 <details>
 <summary>Original note (H010)</summary>
 
@@ -969,6 +1027,12 @@ Can one comparison vary experiment assumptions such as costs or terminal
 treatment while keeping distinct identities? Today an experiment supplies the
 policy for its grid.
 
+**ML4T follow-up, 2026-12-20.**
+With inputs held fixed as in a [retained strategy comparison](https://github.com/ml4t/backtest/blob/5b796f69eaf4e04164afa8e97ef04b558d7b0052/validation/REAL_STRATEGY_RESULTS.json),
+how much of a result changes when frozen decisions are replayed under
+different execution assumptions? How much more changes when the strategy
+responds to different fills? Neither comparison establishes peer parity.
+
 <details>
 <summary>Original note (H013)</summary>
 
@@ -1029,6 +1093,12 @@ This entry authorizes no implementation.
 Leaver choices and exposure checks exist. Which remaining mandate rules should
 be configurable, visible to a strategy or user-defined? A deferred order would
 require lifecycle semantics.
+
+**ML4T follow-up, 2026-12-20.**
+If a sale fails or fills only in part, should the next target cancel any
+outstanding order or net its remaining quantity against the new intent?
+Compare [cancellation before rebalancing](https://github.com/ml4t/backtest/blob/5b796f69eaf4e04164afa8e97ef04b558d7b0052/docs/user-guide/rebalancing.md).
+A refused fill in ledgr today creates no automatic retry.
 
 <details>
 <summary>Original note (H017)</summary>
@@ -1412,6 +1482,15 @@ Would a separately provisioned container improve reproducibility across hosts?
 The shared timing protocol and deferred peer study leave that packaging choice
 open.
 
+**ML4T follow-up, 2026-12-20.**
+For a post-release study, could a machine-readable manifest freeze the
+workload and mark each capability native, reconstructed or unavailable?
+Could [published claims](https://github.com/ml4t/backtest/blob/5b796f69eaf4e04164afa8e97ef04b558d7b0052/validation/generate_parity_claims.py)
+come only from accepted [comparison records](https://github.com/ml4t/backtest/blob/5b796f69eaf4e04164afa8e97ef04b558d7b0052/validation/REAL_STRATEGY_RESULTS.json)?
+Would deliberately corrupting a fill price, timestamp or holding break
+the corresponding check even if final equity still matched? ML4T could
+be an optional peer alongside the six already named.
+
 <details>
 <summary>Original note (H024)</summary>
 
@@ -1592,6 +1671,13 @@ planned homes rather than entering this release.
 Can a ranking model reproduce fits across delayed labels, embargoes, refits and
 inference? Causal panels and candidate selection provide inputs. See H039 for
 the general model lifecycle.
+
+**ML4T follow-up, 2026-12-20.**
+Can a [prepared score panel](https://github.com/ml4t/backtest/blob/5b796f69eaf4e04164afa8e97ef04b558d7b0052/tests/test_prepared_features.py)
+and in-process inference produce the same eligible ranks and selections
+for the same fitted model, input vintage and decision cutoff? What would
+a second researcher need to reproduce inference? See [H052](#h052) for
+when an input becomes available.
 
 <details>
 <summary>Original note (H028)</summary>
@@ -2106,6 +2192,12 @@ question for the eventual cycle, not assumed away here.
 Next-open execution and FIFO leave intrabar exits, alternative lot selection
 and accruals open. Protective orders, financing and short exposure have
 separate prerequisites.
+
+**ML4T follow-up, 2026-12-20.**
+A bar spans both a stop and a profit target. Which prices could have
+occurred after entry and in what order? When the bar cannot tell us,
+should the engine refuse, use a declared path or report the worst
+feasible outcome? Compare [stop and take-profit rules](https://github.com/ml4t/backtest/blob/5b796f69eaf4e04164afa8e97ef04b558d7b0052/docs/user-guide/execution-semantics.md).
 
 <details>
 <summary>Original note (H036)</summary>
@@ -3111,6 +3203,12 @@ Dated market facts and history do not supply a general vintage-aware regressor
 store. Revisit publication, revision and as-of lookup when a real external
 series is needed.
 
+**ML4T follow-up, 2026-12-20.**
+For each instrument and observation, which vintage was published by the
+decision cutoff? Could [feature eligibility checks](https://github.com/ml4t/backtest/blob/5b796f69eaf4e04164afa8e97ef04b558d7b0052/tests/test_prepared_features.py)
+exclude a later correction and preserve the original producer, model
+version and eligibility mask even when a score is supplied externally?
+
 <details>
 <summary>Original note (H052)</summary>
 
@@ -3401,6 +3499,13 @@ cost/adapter RFC if core primitives prove insufficient.
 Execution policy owns clipping and participation decisions. Which liquidity
 screens, capacity estimates or turnover diagnostics are useful still depends on
 a concrete strategy.
+
+**ML4T follow-up, 2026-12-20.**
+Would buy and sell orders share one [participation limit](https://github.com/ml4t/backtest/blob/5b796f69eaf4e04164afa8e97ef04b558d7b0052/src/ml4t/backtest/execution/fill_executor.py)
+per instrument and bar? If available volume cuts the quantity, how should
+[quantity-dependent impact and fees](https://github.com/ml4t/backtest/blob/5b796f69eaf4e04164afa8e97ef04b558d7b0052/tests/test_final_execution_affordability.py)
+be recomputed before checking cash? Can the evidence separate a liquidity
+constraint from an affordability refusal?
 
 <details>
 <summary>Original note (H058)</summary>
@@ -4166,6 +4271,12 @@ boundary.
 Sessions and schedules exist. Intraday execution claims still need evidence for
 timing, gaps, liquidity and scale. Separate order-lifecycle design from the
 performance question in H096.
+
+**ML4T follow-up, 2026-12-20.**
+Across venues with different hours, when can a pre-open or closing
+decision use a complete cross-section? How would a caller distinguish
+one venue’s close from [the last close of the group](https://github.com/ml4t/backtest/blob/5b796f69eaf4e04164afa8e97ef04b558d7b0052/docs/user-guide/data-feed.md)
+without interpreting a missing instrument as an instruction to sell?
 
 <details>
 <summary>Original note (H071)</summary>

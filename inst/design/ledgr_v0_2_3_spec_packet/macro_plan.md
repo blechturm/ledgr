@@ -11,6 +11,7 @@ scope and sequence. [tickets.yml](tickets.yml) alone sequences an accepted cut.
 
 On 2026-12-20 the maintainer chose v0.3.0 for the
 existing v0.2.3 cycle and accepted [revision 32](#revision-32).
+[Revision 33](#revision-33) adds examples within that scope.
 See the [release criteria](#7-release-definition-of-done).
 
 Keep `ledgr_v0_2_3_spec_packet/`, `packet: "v0.2.3"`, the RFC and evidence
@@ -145,6 +146,10 @@ work. WS14 ended with Cut 41. Cut 42 protects newly written stores from the
 DuckDB fault. Cuts 43-46 closed diagnostic storage, precision and lot
 accounting, the optional sizing basis and the carried-opening check.
 The [revision map](#revision-32) identifies the changed decisions.
+
+[Revision 33](#revision-33) (2026-12-20) connects the WS10 settlement
+review, the WS11 research tasks and the WS12 teaching pass to specific
+cases drawn from the ML4T Backtest comparison.
 
 Inputs: the roadmap and the [inventory reconciliation](https://github.com/blechturm/ledgr/blob/ea580bc6b1d345f7aae9e6836b4f12fe94e18afe/inst/design/ledgr_v0_2_3_spec_packet/inventory_reconciliation.md).
 
@@ -768,6 +773,14 @@ are unchanged.
   its own Type 2 decision before the freeze. Cut 46 settled FIFO agreement,
   a separate question.
 
+  Adapt [ML4T’s entitlement examples](https://github.com/ml4t/backtest/blob/5b796f69eaf4e04164afa8e97ef04b558d7b0052/docs/user-guide/corporate-actions.md)
+  to ledgr’s existing clocks. Bind a cash entitlement in one test window,
+  sell the entire holding at the handover open and let late knowledge
+  make the cash due in the next window. With the same decisions in one
+  continuous run, check that the original quantity earns exactly one
+  credit on the same pulse even though the position is flat. Compare cash
+  and equity across the boundary.
+
 **Portfolio transition policies (maintainer, 2026-11-27; U2 design
 scenario).** In addition to the existing Momento and NMOF cases, the
 portfolio-construction RFC demonstrates full adjustment, partial adjustment,
@@ -799,6 +812,28 @@ Use the six [research tasks](../ledgr_roadmap.md#research-ux-completion)
 with actual callers, including a Sharadar sweep, promotion and recovery.
 Trace one rejected trade from the decision close to the next open. Check
 what a second researcher can recover using public functions alone.
+
+Use one portfolio across tasks 3, 4 and 6. The distinction between
+requested and realised weights in [ML4T’s rebalancing guide](https://github.com/ml4t/backtest/blob/5b796f69eaf4e04164afa8e97ef04b558d7b0052/docs/user-guide/rebalancing.md)
+suggests the following checks within the existing audit.
+
+- **Task 3.** Start with the estimator’s reference weights and the
+  strategy’s intended weights. Reconcile the sizing budget and closing
+  prices with rounded target quantities, actual holdings and spare cash.
+  Compare exposures at a common mark so price moves and rounding can be
+  explained separately.
+- **Task 4.** Vary one fact at a time. A purchase sized at the close may
+  fail because the open gaps up, costs consume the headroom or a sale
+  fails to release cash. Trace proceeds actually received and cash left
+  when the purchase is evaluated. Distinguish a primary cash refusal from a
+  secondary shortfall on an order already blocked for another reason.
+- **Task 6.** Have a colleague reopen the run and identify the effective
+  execution settings, their sources and which source takes precedence.
+  Check equivalent calls for agreement and explain intentional differences
+  such as how rebalance and adjust treat omitted holdings. Check run
+  identity against the contract for both equivalent settings and changed
+  assumptions. Record what the public evidence establishes and what
+  needs the original strategy.
 
 - **WS11a.** Reconcile the export census, coupling map and private adapter
   evidence with the current API. For each H4 area record what to keep,
@@ -838,6 +873,16 @@ During the same editorial pass, refresh the rendered run lists in
 Quarto sources. Cut 48 workstream 79 found both still showing the prefix
 footer for DONE-only lists. Check the cash refusal line on single-run
 displays when refreshing the articles.
+
+Extend the Cut 48 single-instrument example in
+[How Targets Become Fills](../../../vignettes/execution-semantics.qmd)
+with one reproducible multi-asset case from WS11. Show the example’s
+input weights, rounded targets, realised weights and residual cash on
+the same valuation basis. Follow a failed sale through to the refused
+purchase. Explain why `ledgr_run_completion(bt)` can report `DONE` and
+a positive `insufficient_cash_count` together. Reopen the run and use
+`ledgr_results(bt, "diagnostics")` to explain the same refusal. Label
+weights supplied by the example separately from facts read back.
 
 After WS11, close the reference-help audit (M5) and the six plots (M7)
 under the [roadmap sign-off rules](../ledgr_roadmap.md#existing-commitments-carried-forward).
@@ -2513,6 +2558,16 @@ dependency, fitted-policy artifact support, interactive simulation sessions,
 or an additional execution mode. These remain outside this release.
 
 ## 6. Maintainer decisions recorded in this revision
+
+<a id="revision-33"></a>
+
+### Revision 33, 2026-12-20
+
+These examples refine H10 in WS10, three of the six research tasks in
+WS11 and one existing article in WS12. [Revision 32](#revision-32) still
+governs scope, order and release criteria. Cut 48 remains closed, C12a
+stays deferred and external peer comparisons stay after release.
+[Horizon](../horizon.md#open) holds the longer-term questions.
 
 <a id="revision-32"></a>
 
