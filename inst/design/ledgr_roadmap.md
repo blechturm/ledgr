@@ -206,6 +206,11 @@ reader paths. The original evidence and rejected alternatives still apply.
   retains the peer selection, evidence requirements and publication rule.
   No public performance claim until the complete suite and reproducible
   report are accepted.
+  **Amended 2026-12-21 ([macro plan revision 35](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-35)).**
+  The benchmark project is the public repository `blechturm/ledgr-bench`.
+  One recorded, non-gating slice runs in v0.3.0: ledgr against PMwR on
+  four synthetic workloads, with side-by-side clocks. The other peers,
+  lanes and the report follow the release.
 - **Inventory decisions (maintainer, 2026-10-27):** these come from the
   [inventory reconciliation](https://github.com/blechturm/ledgr/blob/ea580bc6b1d345f7aae9e6836b4f12fe94e18afe/inst/design/ledgr_v0_2_3_spec_packet/inventory_reconciliation.md).
   - **CRAN (amended 2026-12-20).** v0.3.0 is a pre-CRAN release.
@@ -282,6 +287,7 @@ commitment above.
 | [Peer synthesis](rfc/rfc_peer_benchmark_suite_v0_2_3_synthesis.md#6-future-obligations-and-routes) | D1, D11 and Sections 6 and 8, scheduling of external lanes | amended | [WS3](ledgr_v0_2_3_spec_packet/macro_plan.md#ws3-peer-benchmark-suite-x4-full-scope) retains internal evidence and defers the comparison |
 | [Peer synthesis](rfc/rfc_peer_benchmark_suite_v0_2_3_synthesis.md#6-future-obligations-and-routes) | Qualification, completeness and publication requirements | unchanged | D1-D11, Section 6 and Amendment 1 |
 | [Execution policy](rfc/README.md#execution-policy) | v0.2.3 delivery of the policy RFC | amended | [Affordability](#existing-commitments-carried-forward) retains disclosure and defers policy design |
+| [Peer synthesis](rfc/rfc_peer_benchmark_suite_v0_2_3_synthesis.md#6-future-obligations-and-routes) | Location and v0.3.0 scheduling of the peer study (maintainer, 2026-12-21) | amended | [Macro plan revision 35](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-35): `blechturm/ledgr-bench`, with one PMwR slice in v0.3.0 |
 
 The [2026-12-20 horizon audit](ledgr_v0_2_3_spec_packet/horizon_open_classification.md)
 records the remaining questions and the evidence for retiring earlier
@@ -312,7 +318,9 @@ settlement, broader portfolio construction, point-in-time regressors,
 optional prediction evidence (LFB-028), fitted models and production
 observability stay with their future designs. Revisit shared memory or
 further compiled acceleration only on measured need. A separate public
-crypto adapter and the peer study can proceed independently after v0.3.0.
+crypto adapter and the peer study can proceed independently after v0.3.0;
+the peer study's PMwR slice starts earlier under
+[macro plan revision 35](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-35).
 
 The following dependencies clarify the later direction without assigning
 another release or committing the [parked designs](horizon.md#open).

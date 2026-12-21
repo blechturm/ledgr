@@ -13,6 +13,8 @@ On 2026-12-20 the maintainer chose v0.3.0 for the
 existing v0.2.3 cycle and accepted [revision 32](#revision-32).
 [Revision 33](#revision-33) adds examples within that scope.
 [Revision 34](#revision-34) adds a fold review and a publication spike to M1.
+[Revision 35](#revision-35) moves the peer study to `blechturm/ledgr-bench`
+and adds a recorded PMwR slice to WS3.
 See the [release criteria](#7-release-definition-of-done).
 
 Keep `ledgr_v0_2_3_spec_packet/`, `packet: "v0.2.3"`, the RFC and evidence
@@ -155,6 +157,10 @@ cases drawn from the ML4T Backtest comparison.
 [Revision 34](#revision-34) (2026-12-21) places the
 [fold state audit and terminal publication spike](#fold-state-audit)
 in stage D, before WS3 and WS9 measure the retained product.
+
+[Revision 35](#revision-35) (2026-12-21) places the peer study in the
+public repository `blechturm/ledgr-bench` and starts it inside v0.3.0
+with one recorded, non-gating slice: ledgr against PMwR.
 
 Inputs: the roadmap and the [inventory reconciliation](https://github.com/blechturm/ledgr/blob/ea580bc6b1d345f7aae9e6836b4f12fe94e18afe/inst/design/ledgr_v0_2_3_spec_packet/inventory_reconciliation.md).
 
@@ -300,7 +306,7 @@ and do not allocate ticket or workstream numbers.
 | A. Release identity and scope | Closed in [Cut 47](tickets.yml) on 2026-12-20. The active indexes, agent notes, RFC routes, release branch, DESCRIPTION and NEWS use v0.3.0. Historical paths and numbering remain in place. Rule 5 still governs final records. |
 | B. Economic transparency and correctness | Disclosure and the run-list footer closed in [Cut 48](tickets.yml). The WS13 terminal check was restored in [Cut 49](tickets.yml). [Cut 50](tickets.yml) closed H10 on 2026-12-21. Resolve any further demonstrated accounting defects before the freeze. |
 | D. Research workflow and public API | Run WS11's six tasks, resolve the helper and core-boundary decisions, then cut demonstrated repairs. Complete the WS12 code audit, including the [fold state review and terminal publication spike](#fold-state-audit). Close feature work on the existing core. |
-| C. Performance and resources | Prepare the WS3 and WS9 protocols early. Measure the retained product after B and D, settle worker budgets and any justified changes, then repeat affected checks. |
+| C. Performance and resources | Prepare the WS3 and WS9 protocols early. Measure the retained product after B and D, settle worker budgets and any justified changes, then repeat affected checks. Run [revision 35](#revision-35)'s PMwR slice with these measurements and again on the frozen build. |
 | Freeze | After the last product and identity change, freeze the API, economics, version, identities and stored formats. Rebuild the production Sharadar lake once. Record integrated results on that build. |
 | E. Documentation and onboarding | Start the R2 decision and roxygen work early. Once the API is settled, finish the WS12 editorial pass on the frozen product alongside integrated verification. Execute the retained material and obtain the cold read. |
 | F. Certification and publication | Prepare WS13 alongside B-D. After integrated evidence and E, rehearse end to end. Reserve the final cut for candidate preparation, certification and maintainer-approved promotion. |
@@ -413,6 +419,12 @@ comparisons, the Quarto report and eventual driver retirement. Preserve
 D1-D11 and Amendment 1 for that work. No peer installation or report gates
 v0.3.0. No external performance claims until the complete suite and
 reproducible report are accepted.
+
+**Amended by [revision 35](#revision-35) (maintainer, 2026-12-21).** The
+peer project lives in the public repository `blechturm/ledgr-bench`.
+WS3 owns one recorded, non-gating slice in v0.3.0: ledgr against PMwR on
+the four workloads revision 35 defines. The full study and publication
+remain after the release.
 
 <a id="ws4-minimal-execution-core-consolidation-c1-m8b"></a>
 
@@ -2314,6 +2326,8 @@ rules, or weaken evidence and reproducibility.
 WS3 reruns the affected ledgr measurements after product changes. Record
 the final targets, results and explicitly accepted costs at certification.
 The historical PMwR comparison remains with the separate peer study.
+[Revision 35](#revision-35) (2026-12-21) places that study in
+`blechturm/ledgr-bench`; its v0.3.0 PMwR slice reports to WS3.
 
 **Sharadar stage profile (2026-11-29).** Use the Cut 28 H1 profile
 (ledgr-research commit 8d65a09,
@@ -2599,6 +2613,8 @@ The earlier cut structure below explains the existing numbering.
 
 [Revision 32](#revision-32) keeps proportional scaling, partial fills,
 the external benchmark project and CRAN-only work outside v0.3.0.
+[Revision 35](#revision-35) admits one exception: the recorded PMwR slice
+in WS3.
 Shared memory and further compiled acceleration stay with later measured
 needs. The release number does not bring paper or live trading forward.
 
@@ -2613,6 +2629,146 @@ dependency, fitted-policy artifact support, interactive simulation sessions,
 or an additional execution mode. These remain outside this release.
 
 ## 6. Maintainer decisions recorded in this revision
+
+<a id="revision-35"></a>
+
+### Revision 35, 2026-12-21
+
+Drafted by Claude as "revision 33" on 2026-12-20 and reviewed by Codex
+(Type 1: round 1 CHANGES_REQUIRED, all patches applied; round 2
+PASS_AFTER_PATCHES, one source pin applied). The maintainer chose the
+repository name and side-by-side PMwR clocks without a comparable ratio
+on 2026-12-20, and accepted the revision on 2026-12-21. It is numbered 35
+because revisions 33 and 34 were accepted meanwhile; the row for revision
+33 below is the only change from the reviewed text.
+
+Revision 32 moved every external comparison out of v0.3.0. That left the
+release without a measure of the gap the maintainer still intends to close,
+and left the separate peer project without a home. This revision places the
+peer study in its own public repository, `blechturm/ledgr-bench`, and starts
+it with one slice inside v0.3.0: ledgr against PMwR. PMwR is the
+maintainer-selected R peer for this slice and needs no Python environment.
+This revision changes no execution contract, adds no peer-performance
+threshold, and leaves the publication rule intact.
+
+| Target artifact | Addressed section or group | Disposition | Replacement or retained address |
+| --- | --- | --- | --- |
+| Macro plan | WS3; WS14's historical PMwR route; Remaining order stages C, Freeze and F; Section 5 external-project exclusion; revision 32's peer scheduling; Section 7 integrated evidence | amended | [Revision 35](#revision-35): the PMwR slice runs in the bench repository and reports to WS3; the full study and publication remain separate |
+| Macro plan | [Revision 33](#revision-33), "external peer comparisons stay after release" | amended | [Revision 35](#revision-35): one recorded PMwR slice in v0.3.0; the other external comparisons stay after release |
+| Macro plan | WS13 registered-record integration | amended | [Revision 35](#revision-35), Record, not gate; retain [WS13](#ws13-release-candidate-certification-r1-m4)'s candidate and record checks |
+| Macro plan | Rules 4 and 16; no general optimization pass after C | unchanged | [Planning rules](#1-planning-rules) and [Remaining order](#remaining-order); peer ratios add no threshold or automatic optimization work |
+| [Roadmap](../ledgr_roadmap.md) | Performance evidence; peer scheduling in scope dispositions; Later direction's post-release peer route | amended | [Revision 35](#revision-35): one PMwR slice in v0.3.0, remaining peer study after it |
+| [Peer synthesis](../rfc/rfc_peer_benchmark_suite_v0_2_3_synthesis.md) | D1 scheduling, D5 provisioning location, D10 report/record location, D11 delivery ownership; Sections 4, 5, 6 items 2, 3 and 5, and 8 delivery routes | amended | [Revision 35](#revision-35): peer provisioning, records and report move to the bench repository; WS3 owns the v0.3.0 slice and ledgr integration; full native-row completion stays owned by the separate study; update the ledgr benchmark manual with the first changed clocks or labels |
+| [Peer synthesis](../rfc/rfc_peer_benchmark_suite_v0_2_3_synthesis.md#3-bound-design) | D1 peer set and completion; D2-D3, D6-D9; D10 evidence and rendering requirements; Section 6 item 4 | unchanged | Those named clauses retain their scope, agreement, clocks, memory, budgets and publication requirements |
+| [Peer synthesis](../rfc/rfc_peer_benchmark_suite_v0_2_3_synthesis.md#d4-internal-deletion-oracle-full-native-evidence-fail-closed-differences) | D4 and Section 6 item 1 | unchanged | D4 and [Section 6 item 1](../rfc/rfc_peer_benchmark_suite_v0_2_3_synthesis.md#6-future-obligations-and-routes); dense oracle and A0 remain in ledgr |
+| [Peer synthesis](../rfc/rfc_peer_benchmark_suite_v0_2_3_synthesis.md#peer-suite-amendment-1) | Amendment 1 replacement/retirement ownership | amended | [Revision 35](#revision-35): a ledgr retirement cut follows bench replacement coverage and consumer review; retain the inventory, equivalent/improved coverage or reviewed retirement reason, caller/documentation redirects, historical records and independent A0; no permanent second peer driver |
+| [RFC index](../rfc/README.md#benchmark-methodology) | Benchmark-methodology trigger, routes and outstanding owners | amended | [Revision 35](#revision-35): v0.3.0 PMwR slice under WS3, full study in the bench repository; preserve every unowned obligation until transferred or explicitly dropped |
+| [Benchmark manual](../manual/benchmark_methodology.qmd) | Peer-driver commands, result locations, clocks and labels | amended | [Revision 35](#revision-35): current peer commands and records belong to the bench repository; identify old ledgr commands and reports as historical when retired |
+| [Benchmark manual](../manual/benchmark_methodology.qmd), Before/After Regression Gates; [AGENTS.md](../../../AGENTS.md), optimization-work entry | Shared ledgr before/after harness | unchanged | Retain `dev/bench/timing/` and one protocol folder per cut, never a copy |
+| [Horizon](../horizon.md), H016 and H024 | Suite destination and separate-repository proposal | amended | [Revision 35](#revision-35): H016 points peer work to the bench repository and internal evidence to WS3; only H024's repository separation is promoted, with container packaging still parked |
+| [Release playbook](../release_ci_playbook.md), release-gate and standing claim checks; [release-gates contract](../contracts.md#contract-verification-release-gates) | Existing verification and claim limits | unchanged | Retain those checks; [Revision 35](#revision-35) supplies the external record reference without a peer-performance threshold |
+
+On acceptance, apply the dated notices and affected-section links required
+by the RFC cycle. Keep the peer synthesis's unchanged requirements and
+consequential rejection reasons. Acceptance records this direction;
+implementation still needs the accepted ticket cut.
+
+**Two homes.**
+
+- **ledgr keeps internal evidence:** the dense oracle and A0, the shared
+  timing harness `dev/bench/timing/`, and WS3 and WS9's ledgr-only
+  measurements. Rule 4 and D4 still read the dense oracle here.
+- **A public bench repository, `blechturm/ledgr-bench`, holds the peer
+  study.** It installs ledgr at a tag or commit and uses only the public
+  API. It never loads ledgr from source. It holds no Sharadar or other
+  private data; real-data comparisons stay in ledgr-research.
+
+**Bench repository shape.**
+
+- Keep the existing fresh harness's process isolation, lossless native
+  captures, comparison checks, dependency pins and offline report rendering
+  where they fit. Add only what the PMwR slice needs. No new layout,
+  universal CSV capture format or environment manager is required.
+- Commit D10's compact inputs, assignments, classifications, decisive
+  residuals, raw timing repetitions, memory and environment evidence under a
+  unique record ID. Preserve every attempt and its disposition; retain bulky
+  native traces separately as D10 allows. Each record identifies both the
+  harness and measured ledgr commits.
+- CI checks small native qualifications and evidence integrity; it does not
+  time. Host measurements enforce High performance and inherited P-core
+  affinity and observe background load and other R sessions without vetoing
+  them, following the active host policy. The self-contained Quarto report
+  reads one explicit record offline. Preliminary slice records confer no
+  external performance or comparative-memory claim readiness.
+- Preserve the peer history and October records from
+  `16cd4c1f5018cc7388204f37fd4b89cc02a4cae8` on `codex/ws3-peer-oracle`,
+  with their original source identities and limitations. Port only the
+  needed fresh-suite code and helpers to the current installed public API,
+  and requalify it. Replace retired context access and schema-dependent
+  extraction with public surfaces; any missing public capability is a
+  separate finding. Keep ledgr's dense oracle and A0 independently owned in
+  ledgr. Historical vectorbt rows remain evidence; they add no peer,
+  workload, source allowance or implementation authority to this revision.
+
+**v0.3.0 slice: ledgr against PMwR.**
+
+- **Engines.** ledgr at the commit WS3 measures; PMwR from CRAN at a
+  pinned version. The cut records its exact PMwR version and native
+  workflow before qualification. The existing qualification pin is 1.3-0;
+  a different pin needs fresh qualification and cannot inherit an assumed
+  journal fix. The cut also records D6's field bounds and D9's total host
+  budget before comparative outcomes or timing. These choices do not change
+  D2's ratio rule.
+- **Workloads.** Use the three scaling cases 10x7200, 1166x252 and
+  20x23400, and the session case 12x90_N100, defined by
+  `e29407b1:dev/bench/peer_benchmark/suite/geometry.R`,
+  `suite/assignments.csv` and the 2026-10-31 section of
+  `suite/protocol.md`. Preserve the seed 20260530, scaling low-price repair
+  and 100+log(price) transform, eight-decimal common normalization, and
+  input content hashes. The minute case has 60 synthetic 390-minute
+  sessions, 14:31-21:00 UTC; it tests geometry only. Use SMA5/10 on closes,
+  initially flat, USD10m cash, zero costs and risk, and zero/one-share
+  targets. The first usable pair seeds state; later usable transitions
+  trade; unknown scores hold. Signals execute at the next input open, with
+  no final-pulse fill or forced liquidation. Compare decision intent through
+  the penultimate pulse and final native holdings and balances separately.
+  N100 means 100 fresh independent public runs on one reusable preparation
+  per arm, not a 100-candidate sweep. Requalify timing and balance alignment
+  on the current ledgr commit without relabelling native evidence.
+- **Agreement first.** Qualify each pinned native workflow under D5 before
+  timing, then classify its outputs under D2 and D6. The October PMwR 1.3-0
+  records show matching decisions, quantities, holdings and balances within
+  the declared checks, but different native journal prices. Recheck that
+  limitation on the selected versions. A decision-only or classified row may
+  report absolute cold and warm workflow clocks with its difference beside
+  them; only a same-trades-and-balances row may give a comparable ratio.
+  Preserve native prices and accounting. No adapter correction, restamping
+  or wider tolerance creates agreement.
+- **Clocks.** Use D7's cold public end-to-end and warm public iteration,
+  ledgr through public `ledgr_run()`, with five fresh process repetitions
+  and the warm arm in its warmed process. Each independent ledgr book has a
+  distinct run ID and verified execution. Recompute strategy-dependent
+  preparation inside the warm clock and materialize fills, cash, holdings
+  and equity inside both clocks. Report median, min and max; apply D8's
+  per-engine memory sampling. Before timing, the cut declares the PMwR
+  version, warmup, commands and total host budget under D5, D7 and D9.
+  Failed, unavailable, censored and unrun rows remain explicit.
+- **Record, not gate.** WS3 owns the four attempted rows and links each
+  record by bench repository, full evidence commit and record path. The
+  record names the measured ledgr commit, pinned engine/environment, input
+  hashes, reproduction command, outcomes, clocks and checker result.
+  Register its owner and invalidation set in the owning cut; certification
+  validates the committed record without running timings. At stage C and
+  certification, record rerun or justified reuse under WS13; an undeclared
+  changed dependency requires rerun. Missing or non-equivalent peer rows
+  retain their status and no ratio, and do not block certification merely
+  for that status. Existing evidence-integrity checks remain binding. No
+  peer ratio has a pass threshold or opens optimization work; rule 16 and
+  no general optimization pass after C remain in force.
+
+**After v0.3.0.** The other five peers, the remaining lanes and the report
+proceed in the bench repository under the peer synthesis. The old peer
+driver in ledgr retires through Amendment 1's gate, as amended above.
 
 <a id="revision-34"></a>
 
@@ -2631,6 +2787,7 @@ These examples refine H10 in WS10, three of the six research tasks in
 WS11 and one existing article in WS12. [Revision 32](#revision-32) still
 governs scope, order and release criteria. Cut 48 remains closed, C12a
 stays deferred and external peer comparisons stay after release.
+[Revision 35](#revision-35) admits one recorded PMwR slice in WS3.
 [Horizon](../horizon.md#open) holds the longer-term questions.
 
 <a id="revision-32"></a>
@@ -2651,6 +2808,11 @@ record the cross-release effects.
 | Macro plan | WS12, WS13 and Section 5 | amended | [Remaining order](#remaining-order) stages E and F, with release-check repair starting in B |
 | [Contracts](../contracts.md) | [Affordability](../contracts.md#contract-availability-affordability), [continuous carry](../contracts.md#contract-execution-walk-forward-folds) and [release gates](../contracts.md#contract-verification-release-gates) | unchanged | Those contract groups and the current playbook remain binding. The WS13 amendment is still due. |
 | [Ticket authority](tickets.yml) | Packet key, numbering, accepted cuts and evidence | unchanged | [tickets.yml](tickets.yml) |
+
+[Revision 35](#revision-35) (2026-12-21) amends this revision's peer
+scheduling: one recorded PMwR slice runs in v0.3.0 from
+`blechturm/ledgr-bench`; the other external comparisons and publication
+stay after release.
 
 ### Earlier decisions
 
@@ -2848,6 +3010,8 @@ work and refresh evidence whose inputs changed.
   explicit dispositions. Accept the WS3 and WS9 record, including warm
   books, real grids, read costs, worker budgets and any remaining material
   costs. Check the terminal fixture on the committed candidate.
+  Validate [revision 35](#revision-35)'s PMwR record; it sets no
+  threshold.
 - **Teaching.** Close R2, U1, M5 and H5b, the six signed-off plots,
   reference and manual updates, and background moves to blechturm.com.
   Verify the README, rendered articles, site and installed links,

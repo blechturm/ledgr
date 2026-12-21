@@ -21,6 +21,12 @@ Samples for the pending WS16 lean core only; see the local notices there and
 the [appended skeleton
 amendment](../rfc/rfc_lean_core_skeleton_v0_2_3_synthesis.md#amendment-maintainer-2026-11-06-pulse-plumbing).
 
+**Amended 2026-12-21 ([macro plan revision 35](../ledgr_v0_2_3_spec_packet/macro_plan.md#revision-35)):**
+current peer commands and records belong to the public repository
+`blechturm/ledgr-bench`. The peer-driver commands in this article stay
+until the ledgr retirement cut marks them historical. Before/After
+Regression Gates and the shared harness `dev/bench/timing/` are unchanged.
+
 This article explains how ledgr's local benchmark records are generated,
 checked, and used for release decisions. It complements
 `performance_arc_v0_1_8_x.qmd`: that article explains what the v0.1.8.7 to

@@ -42,6 +42,16 @@ Section 9 lists the patches and subsequent acceptance record.
 maintainer's 2026-10-28 direction: fresh peer harness, independent A0 and
 later retirement of the old peer driver. It supersedes the affected D11
 construction guidance only; implementation still requires an accepted cut.
+**Accepted amendment (2026-12-21):** [macro plan revision 35](../ledgr_v0_2_3_spec_packet/macro_plan.md#revision-35),
+accepted by the maintainer after Codex Type 1 review (round 2
+PASS_AFTER_PATCHES), moves peer provisioning, records and the report to the
+public repository `blechturm/ledgr-bench` and adds one recorded, non-gating
+ledgr-versus-PMwR slice under WS3 in v0.3.0. It amends D1 scheduling, D5
+provisioning location, D10 report and record location, D11 delivery
+ownership, Sections 4, 5, 6 items 2, 3 and 5, and 8 delivery routes, and
+Amendment 1's retirement ownership. D2-D4, D6-D9, D10's evidence and
+rendering requirements and Section 6 items 1 and 4 are unchanged; D4 and
+the dense oracle stay in ledgr.
 
 ## 1. Decision
 
@@ -148,6 +158,8 @@ performance result.
 
 ### D1. Fixed scope and completion
 
+> Amended 2026-12-21 by [macro plan revision 35](../ledgr_v0_2_3_spec_packet/macro_plan.md#revision-35): scheduling only. The peer set and completion rule are unchanged; one PMwR slice runs in v0.3.0.
+
 Five lanes: dense conventional, scaling geometry, whole-universe portfolio,
 point-in-time demonstration, authoring. Six executed peers: quantstrat, PMwR,
 backtrader, bt, zipline-reloaded, PyBroker v2; TradeStation, Pine and
@@ -237,6 +249,8 @@ economics cuts declare their own changed fields and receiving contracts.
 
 ### D5. Native qualification before timing
 
+> Amended 2026-12-21 by [macro plan revision 35](../ledgr_v0_2_3_spec_packet/macro_plan.md#revision-35): peers are provisioned from the public bench repository `blechturm/ledgr-bench`, not from the ledgr repository. Qualification is unchanged.
+
 Before a row is timed, its smallest native correctness example runs through
 official documented public APIs with pinned documentation or source cited.
 The Section 2 adapter hypotheses are not parity. No adapter-owned fills,
@@ -325,6 +339,8 @@ rescue a row; a shape C1 loses routes through D4.
 
 ### D10. Report and records
 
+> Amended 2026-12-21 by [macro plan revision 35](../ledgr_v0_2_3_spec_packet/macro_plan.md#revision-35): the report and records live in `blechturm/ledgr-bench`. The evidence and rendering requirements are unchanged.
+
 `dev/bench/peer_benchmark/peer_suite.qmd` renders a portable self-contained
 `peer_suite.html` from one explicit accepted record (`-P record:<id>`,
 `embed-resources: true`); no latest-file fallback; old reports are preserved.
@@ -353,6 +369,8 @@ missing peers never disappear from scope.
 
 ### D11. Delivery, generations and budgets
 
+> Amended 2026-12-21 by [macro plan revision 35](../ledgr_v0_2_3_spec_packet/macro_plan.md#revision-35): delivery ownership moves to the bench repository; WS3 owns the v0.3.0 PMwR slice and its ledgr integration.
+
 Construction and retirement guidance is amended by
 [Amendment 1](#peer-suite-amendment-1); other D11 obligations remain intact.
 
@@ -379,6 +397,8 @@ layer or research-specific provenance subsystem.
 
 ## 4. Contract and accepted-decision impacts
 
+> Amended 2026-12-21 by [macro plan revision 35](../ledgr_v0_2_3_spec_packet/macro_plan.md#revision-35): routes that name the ledgr repository for peer work read the bench repository.
+
 - **`contracts.md`:** none. No rule group is added, amended or consolidated.
   History start (`contract-execution-window-start`) is consumed to classify
   the late-opening witness and is not reopened.
@@ -403,6 +423,8 @@ layer or research-specific provenance subsystem.
   is cut, as a release-gate item rather than a dense-oracle deliverable.
 
 ## 5. Open questions promoted to the bounded cuts
+
+> Amended 2026-12-21 by [macro plan revision 35](../ledgr_v0_2_3_spec_packet/macro_plan.md#revision-35): peer-lane cuts are delivered in the bench repository; the dense oracle cut stays in ledgr.
 
 Each item binds its D-rule constraint and any default; the owner resolves it
 at ticket cut, not by a new RFC.
@@ -465,6 +487,8 @@ at ticket cut, not by a new RFC.
 
 ## 6. Future obligations and routes
 
+> Amended 2026-12-21 by [macro plan revision 35](../ledgr_v0_2_3_spec_packet/macro_plan.md#revision-35): items 2, 3 and 5 move with the study to the bench repository; full native-row completion stays with the separate study. Items 1 and 4 are unchanged.
+
 Accepted obligations (RFC pipeline, state Obligations open, until a cut owns
 each or the maintainer drops it with a reason):
 
@@ -518,6 +542,8 @@ initial rule families. This synthesis authorizes none of them.
 | Whole-suite framework budget or automatic per-file budget reset (response F11) | Rejected: budgets per bounded cut; stop and recharter at the limits. |
 
 ## 8. Sequence
+
+> Amended 2026-12-21 by [macro plan revision 35](../ledgr_v0_2_3_spec_packet/macro_plan.md#revision-35): the PMwR slice runs at stage C and on the frozen build; the rest of the sequence follows the release.
 
 1. Completed: Codex Type 1 final review (round 1 returned CHANGES_REQUIRED;
    patched in place, Section 9); focused re-review PASS (round 2).
@@ -583,6 +609,8 @@ general-purpose framework, manifest registry or old-format reader is required.
 The first cut still supplies only the dense oracle and current-tree baseline.
 Other lanes, native peer qualification and the Quarto report remain later
 suite work. Their absence does not become a new C1 prerequisite.
+
+> Amended 2026-12-21 by [macro plan revision 35](../ledgr_v0_2_3_spec_packet/macro_plan.md#revision-35): a ledgr retirement cut follows replacement coverage and consumer review in the bench repository. The inventory, coverage or reviewed retirement reason, redirects, historical records and independent A0 are unchanged; no permanent second peer driver.
 
 **Retirement gate and route:** the maintainer holds this obligation in the
 pipeline until the final WS3 replacement/retirement cut owns it. Inventory

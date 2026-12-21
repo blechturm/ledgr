@@ -1499,6 +1499,10 @@ Would a separately provisioned container improve reproducibility across hosts?
 The shared timing protocol and deferred peer study leave that packaging choice
 open.
 
+**Partly promoted, 2026-12-21:** [macro plan revision 35](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-35)
+promotes the separate repository: the peer study lives in the public
+repository `blechturm/ledgr-bench`. Container packaging stays parked here.
+
 **ML4T follow-up, 2026-12-20.**
 For a post-release study, could a machine-readable manifest freeze the
 workload and mark each capability native, reconstructed or unavailable?
@@ -4943,6 +4947,8 @@ Promoted: [v0.2.3 macro plan WS9](ledgr_v0_2_3_spec_packet/macro_plan.md#ws9-mem
 Promoted: [v0.2.3 macro plan WS3](ledgr_v0_2_3_spec_packet/macro_plan.md#ws3-peer-benchmark-suite-x4-full-scope) owns the suite seed and its lanes (inventory X4), routed through [benchmark methodology](rfc/README.md#benchmark-methodology). [Historical body](horizon_archive.md#v023-h016).
 
 **Promoted, 2026-10-28:** [accepted peer-suite synthesis](rfc/rfc_peer_benchmark_suite_v0_2_3_synthesis.md); remaining implementation obligations are tracked in the [RFC pipeline](rfc/README.md#benchmark-methodology). The archived notes and addenda are historical inputs; the synthesis governs accepted scope.
+
+**Amended, 2026-12-21:** [macro plan revision 35](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-35) places peer work in the public repository `blechturm/ledgr-bench`; WS3 keeps the internal evidence and owns one recorded PMwR slice in v0.3.0.
 
 ### 2026-10-05 [strategy] Declared source bundles for reusable user strategy helpers
 
