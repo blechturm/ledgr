@@ -81,7 +81,7 @@ ledgr_corporate_action_fact_state <- function(con, snapshot_id) {
   supplied <- DBI::dbGetQuery(
     con,
     paste(
-      "SELECT COUNT(*) AS n FROM snapshot_fact_families",
+      ledgr_sql(con, "SELECT COUNT(*) AS n FROM {source}snapshot_fact_families"),
       "WHERE snapshot_id = ? AND family = 'equity_corporate_actions'"
     ),
     params = list(snapshot_id)
@@ -92,7 +92,7 @@ ledgr_corporate_action_fact_state <- function(con, snapshot_id) {
       con,
       paste(
         "SELECT refusal_reason, COUNT(*) AS n",
-        "FROM snapshot_equity_corporate_actions",
+        ledgr_sql(con, "FROM {source}snapshot_equity_corporate_actions"),
         "WHERE snapshot_id = ? AND refusal_reason IS NOT NULL",
         "AND refusal_reason <> ''",
         "GROUP BY refusal_reason ORDER BY refusal_reason"
@@ -125,7 +125,7 @@ ledgr_corporate_action_result_events <- function(con,
   DBI::dbGetQuery(
     con,
     paste0(
-      "SELECT * FROM ledger_events WHERE run_id = ? ",
+      ledgr_sql(con, "SELECT * FROM {run}ledger_events WHERE run_id = ? "),
       "AND event_type IN ('FILL','CASHFLOW','DISPOSITION') ",
       "AND instrument_id IN (", placeholders, ") ORDER BY event_seq"
     ),
@@ -143,7 +143,7 @@ ledgr_corporate_action_summary_events <- function(con,
   event_ids <- DBI::dbGetQuery(
     con,
     paste(
-      "SELECT DISTINCT instrument_id FROM ledger_events",
+      ledgr_sql(con, "SELECT DISTINCT instrument_id FROM {run}ledger_events"),
       "WHERE run_id = ? AND event_type IN ('CASHFLOW','DISPOSITION')",
       "ORDER BY instrument_id"
     ),
@@ -160,7 +160,7 @@ ledgr_corporate_action_run_quantities <- function(con, snapshot_id, run_id, rows
   instrument_ids <- DBI::dbGetQuery(
     con,
     paste(
-      "SELECT instrument_id FROM snapshot_instruments",
+      ledgr_sql(con, "SELECT instrument_id FROM {source}snapshot_instruments"),
       "WHERE snapshot_id = ? ORDER BY instrument_id"
     ),
     params = list(snapshot_id)
@@ -170,7 +170,7 @@ ledgr_corporate_action_run_quantities <- function(con, snapshot_id, run_id, rows
   # entitled outside its pulses, so neither does the report.
   pulses <- as.numeric(as.POSIXct(DBI::dbGetQuery(
     con,
-    "SELECT ts_utc FROM equity_curve WHERE run_id = ? ORDER BY ts_utc",
+    ledgr_sql(con, "SELECT ts_utc FROM {run}equity_curve WHERE run_id = ? ORDER BY ts_utc"),
     params = list(run_id)
   )$ts_utc, tz = "UTC"))
   # Those pulses span the run unless it stopped: an INCOMPLETE run binds
@@ -309,7 +309,7 @@ ledgr_corporate_action_composition_report <- function(con,
   bar_rows <- DBI::dbGetQuery(
     con,
     paste(
-      "SELECT instrument_id, ts_utc, close FROM snapshot_bars",
+      ledgr_sql(con, "SELECT instrument_id, ts_utc, close FROM {source}snapshot_bars"),
       "WHERE snapshot_id = ? ORDER BY instrument_id, ts_utc"
     ),
     params = list(snapshot_id)
@@ -435,14 +435,9 @@ ledgr_corporate_action_summary <- function(bt, con = NULL) {
   }
   release_validation <- ledgr_backtest_diagnostic_validation_scope(bt)
   on.exit(release_validation(), add = TRUE)
-  opened <- NULL
-  if (is.null(con)) {
-    opened <- ledgr_backtest_read_connection(bt)
-    con <- opened$con
-    on.exit(opened$close(), add = TRUE)
-  }
-  ledgr_store_assert_current(con, bt$db_path)
-  ledgr_backtest_ensure_snapshot(bt, con)
+  opened <- ledgr_backtest_read_connection(bt, supplied = con)
+  on.exit(opened$close(), add = TRUE)
+  con <- ledgr_backtest_ensure_snapshot(opened$con)
   config <- bt$config
   snapshot_id <- config$data$snapshot_id
   facts <- ledgr_corporate_action_fact_state(con, snapshot_id)

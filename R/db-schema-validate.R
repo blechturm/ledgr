@@ -385,18 +385,19 @@ ledgr_schema_validation_signature <- function(con) {
     paste0(
       "SELECT ",
       "(SELECT md5(string_agg(table_name || ':' || sql, ',' ",
-      "ORDER BY table_name)) FROM duckdb_tables() ",
-      "WHERE database_name = current_database() ",
+      "ORDER BY table_name)) FROM system.main.duckdb_tables() ",
+      "WHERE database_name = ? ",
       "AND schema_name = 'main') AS tables, ",
       "(SELECT md5(string_agg(",
       "index_name || ':' || sql, ',' ORDER BY index_name)) ",
-      "FROM duckdb_indexes() WHERE database_name = current_database() ",
+      "FROM system.main.duckdb_indexes() WHERE database_name = ? ",
       "AND schema_name = 'main') AS indexes, ",
       "(SELECT md5(string_agg(",
       "view_name || ':' || coalesce(sql, ''), ',' ORDER BY view_name)) ",
-      "FROM duckdb_views() WHERE database_name = current_database() ",
+      "FROM system.main.duckdb_views() WHERE database_name = ? ",
       "AND schema_name = 'main' AND NOT internal AND NOT temporary) AS views"
-    )
+    ),
+    params = rep(list(ledgr_run_database(con)$name), 3L)
   )
   paste(unname(unlist(row[1L, ], use.names = FALSE)), collapse = "\r")
 }

@@ -185,9 +185,10 @@ ledgr_run_sizing_summary <- function(bt, con = NULL) {
   out$rounding_difference_diagnostic <-
     out$post_guard_value_diagnostic - out$rounded_value_diagnostic
   snapshot_id <- bt$config$data$snapshot_id
+  opened$con <- ledgr_backtest_ensure_snapshot(opened$con)
   currencies <- DBI::dbGetQuery(
     opened$con,
-    "SELECT DISTINCT currency FROM snapshot_instruments WHERE snapshot_id = ? ORDER BY currency",
+    ledgr_sql(opened$con, "SELECT DISTINCT currency FROM {source}snapshot_instruments WHERE snapshot_id = ? ORDER BY currency"),
     params = list(snapshot_id)
   )$currency
   currencies <- currencies[!is.na(currencies) & nzchar(currencies)]
@@ -199,7 +200,7 @@ ledgr_run_sizing_summary <- function(bt, con = NULL) {
   final <- DBI::dbGetQuery(
     opened$con,
     paste(
-      "SELECT positions_value, equity FROM equity_curve WHERE run_id = ?",
+      ledgr_sql(opened$con, "SELECT positions_value, equity FROM {run}equity_curve WHERE run_id = ?"),
       "ORDER BY ts_utc DESC LIMIT 1"
     ),
     params = list(bt$run_id)

@@ -37,8 +37,7 @@ ledgr_snapshot_quarantine <- function(snapshot) {
   }
   ledgr_snapshot_ensure_verified(
     opened$con,
-    snapshot$snapshot_id,
-    snapshot_db_path = snapshot$db_path
+    snapshot$snapshot_id
   )
 
   rows <- DBI::dbGetQuery(
@@ -46,7 +45,7 @@ ledgr_snapshot_quarantine <- function(snapshot) {
     paste(
       "SELECT quarantine_id, supplied_instrument_id, supplied_ts_utc,",
       "reason, original_row_json, provenance_json",
-      "FROM snapshot_observation_quarantine",
+      ledgr_sql(opened$con, "FROM {source}snapshot_observation_quarantine"),
       "WHERE snapshot_id = ? ORDER BY quarantine_id"
     ),
     params = list(snapshot$snapshot_id)

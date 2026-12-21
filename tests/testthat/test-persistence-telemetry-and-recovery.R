@@ -49,7 +49,7 @@ test_that("a post-fold error survives telemetry failure and committed completion
     testthat::with_mocked_bindings({
       expect_error(ledgr::ledgr_run(exp, run_id = "recover"), "publication failed", fixed = TRUE)
     }, dbExecute = function(conn, statement, ...) {
-      if (grepl("DELETE FROM equity_curve", statement, fixed = TRUE)) {
+      if (grepl("DELETE FROM .*equity_curve WHERE run_id =", statement)) {
         finalization_failed <<- TRUE
         stop("publication failed")
       }

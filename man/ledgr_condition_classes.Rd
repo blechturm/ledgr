@@ -323,6 +323,8 @@
 \alias{ledgr_risk_application_error}
 \alias{ledgr_risk_plan_parameter_missing}
 \alias{ledgr_run_hash_mismatch}
+\alias{ledgr_run_snapshot_mismatch}
+\alias{ledgr_snapshot_source_unavailable}
 \alias{ledgr_run_lookup_mismatch}
 \alias{ledgr_run_not_complete}
 \alias{ledgr_run_registration_failed}
@@ -1091,7 +1093,8 @@ detected boundary.
 \item \code{ledgr_invalid_alias_map} reports invalid alias map input.
 \item \code{ledgr_invalid_args} reports invalid args input.
 \item \code{ledgr_invalid_backtest} reports invalid backtest input.
-\item \code{ledgr_invalid_con} reports invalid con input.
+\item \code{ledgr_invalid_con} reports an invalid connection or an active or aborted
+caller transaction during explicit state reconstruction.
 \item \code{ledgr_invalid_config} reports invalid config input.
 \item \code{ledgr_invalid_corporate_action_event} reports invalid corporate action
 event input.
@@ -1259,7 +1262,11 @@ missing candidate ids boundary.
 boundary.
 \item \code{ledgr_risk_plan_parameter_missing} reports the risk plan parameter
 missing boundary.
-\item \code{ledgr_run_hash_mismatch} reports the run hash mismatch boundary.
+\item \code{ledgr_run_hash_mismatch} means the request conflicts with the registered run.
+\item \code{ledgr_run_snapshot_mismatch} means the run, config, handle or source
+disagrees on snapshot identity, or the bound snapshot is absent.
+\item \code{ledgr_snapshot_source_unavailable} means the external snapshot file
+is missing or cannot be attached for reading.
 \item \code{ledgr_run_lookup_mismatch} reports the run lookup mismatch boundary.
 \item \code{ledgr_run_not_complete} reports the run not complete boundary.
 \item \code{ledgr_run_registration_failed} reports the run registration failed

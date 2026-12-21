@@ -29,13 +29,13 @@ test_that("an incomplete close map refuses missing bars before nonfinite values 
   con <- disposable_connection()
   at <- as.POSIXct("2020-01-01", tz = "UTC")
   for (ids in list("A", c("A", "A"))) {
-    DBI::dbWriteTable(con, "bars", data.frame(instrument_id = ids, ts_utc = at, close = NaN), overwrite = TRUE)
+    DBI::dbWriteTable(con, "snapshot_bars", data.frame(snapshot_id = "bound", instrument_id = ids, ts_utc = at, close = NaN), overwrite = TRUE)
     message <- if (length(ids) == 1L) "Missing bars.close for universe" else "Missing bars.close for some instruments"
-    expect_error(ledgr:::ledgr_derived_state_dense_close_map(con, "'A','B'", c("A", "B"), at, at, at),
+    expect_error(ledgr:::ledgr_derived_state_dense_close_map(con, "'A','B'", c("A", "B"), at, at, at, "bound"),
       message, fixed = TRUE, class = "ledgr_missing_bars")
   }
-  DBI::dbWriteTable(con, "bars", data.frame(instrument_id = c("A", "B"), ts_utc = at, close = c(NaN, 20)), overwrite = TRUE)
-  expect_error(ledgr:::ledgr_derived_state_dense_close_map(con, "'A','B'", c("A", "B"), at, at, at),
+  DBI::dbWriteTable(con, "snapshot_bars", data.frame(snapshot_id = "bound", instrument_id = c("A", "B"), ts_utc = at, close = c(NaN, 20)), overwrite = TRUE)
+  expect_error(ledgr:::ledgr_derived_state_dense_close_map(con, "'A','B'", c("A", "B"), at, at, at, "bound"),
     "bars.close must be finite", fixed = TRUE, class = "ledgr_missing_bars")
 })
 
@@ -86,15 +86,17 @@ test_that("bar-native close maps preserve instrument order and refuse the earlie
   times <- as.POSIXct("2020-01-01", tz = "UTC") + 86400 * 0:2
   bars <- data.frame(instrument_id = c("B", "A", "B", "A", "B", "A"),
     ts_utc = times[c(3, 1, 1, 2, 2, 3)], close = c(23, 10, 20, 11, 21, 12))
-  DBI::dbWriteTable(con, "bars", bars)
-  map <- ledgr:::ledgr_derived_state_dense_close_map(con, "'A','B'", c("A", "B"), times, times[[1L]], times[[3L]])
+  DBI::dbWriteTable(con, "snapshot_bars", rbind(
+    transform(bars, snapshot_id = "other", close = 42),
+    transform(bars, snapshot_id = "bound")))
+  map <- ledgr:::ledgr_derived_state_dense_close_map(con, "'A','B'", c("A", "B"), times, times[[1L]], times[[3L]], "bound")
   expect_identical(map, matrix(c(10, 20, 11, 21, 12, 23), 2L, dimnames = list(c("A", "B"), NULL)))
-  DBI::dbExecute(con, "DELETE FROM bars WHERE instrument_id = 'B' AND ts_utc = TIMESTAMP '2020-01-02'")
-  DBI::dbExecute(con, "UPDATE bars SET close = 'NaN'::DOUBLE WHERE ts_utc = TIMESTAMP '2020-01-03'")
-  expect_error(ledgr:::ledgr_derived_state_dense_close_map(con, "'A','B'", c("A", "B"), times, times[[1L]], times[[3L]]),
+  DBI::dbExecute(con, "DELETE FROM snapshot_bars WHERE snapshot_id = 'bound' AND instrument_id = 'B' AND ts_utc = TIMESTAMP '2020-01-02'")
+  DBI::dbExecute(con, "UPDATE snapshot_bars SET close = 'NaN'::DOUBLE WHERE snapshot_id = 'bound' AND ts_utc = TIMESTAMP '2020-01-03'")
+  expect_error(ledgr:::ledgr_derived_state_dense_close_map(con, "'A','B'", c("A", "B"), times, times[[1L]], times[[3L]], "bound"),
     "2020-01-02T00:00:00Z", class = "ledgr_missing_bars")
-  DBI::dbExecute(con, "INSERT INTO bars VALUES ('B', TIMESTAMP '2020-01-02', 21)")
-  expect_error(ledgr:::ledgr_derived_state_dense_close_map(con, "'A','B'", c("A", "B"), times, times[[1L]], times[[3L]]),
+  DBI::dbExecute(con, "INSERT INTO snapshot_bars VALUES ('B', TIMESTAMP '2020-01-02', 21, 'bound')")
+  expect_error(ledgr:::ledgr_derived_state_dense_close_map(con, "'A','B'", c("A", "B"), times, times[[1L]], times[[3L]], "bound"),
     "2020-01-03T00:00:00Z", class = "ledgr_missing_bars")
 })
 
@@ -117,4 +119,281 @@ test_that("declared-session reconstruction uses carried marks and stops at the l
     c("2020-01-01T16:00:00Z", "2020-01-02T16:00:00Z"))
   expect_identical(ledgr::ledgr_results(bt, "equity")$equity, c(120, 120))
   expect_identical(ledgr::ledgr_run_fills(bt)$price, 2)
+})
+
+test_that("a caller's catalogue, aliases and temporary tables cannot redirect a run or its reconstruction", {
+  path <- tempfile(pattern = "study%{source}", fileext = ".duckdb")
+  s <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = c(10, 11, 12))),
+    snapshot_id = "study", db_path = path)
+  on.exit(ledgr::ledgr_snapshot_close(s), add = TRUE)
+  exp <- ledgr::ledgr_experiment(s, function(ctx, params) c(AAA = 1),
+    opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero())
+  bt <- ledgr::ledgr_run(exp, run_id = "embedded")
+  cfg <- bt$config
+  substrate <- ledgr:::ledgr_history_substrate_for_experiment(exp)
+  reference <- ledgr::ledgr_results(bt, "diagnostics")
+  close(bt)
+  ledgr::ledgr_snapshot_close(s)
+  cfg$db_path <- tempfile(fileext = ".duckdb")
+  external <- function(id) ledgr:::ledgr_run_config(cfg, run_id = id, history_substrate = substrate,
+    snapshot_source = path)
+  external("split")
+  # Same ID at a different root. Neither connection state nor a proof
+  # retained for the first file can answer for the second.
+  second <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = c(20, 21, 25))),
+    snapshot_id = "study", db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(second), add = TRUE)
+  other <- ledgr::ledgr_experiment(second, function(ctx, params) c(AAA = 1),
+    opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero())
+  local_run <- ledgr::ledgr_run(other, run_id = "local")
+  other_cfg <- local_run$config
+  close(local_run)
+  other_cfg$db_path <- cfg$db_path
+  other_substrate <- ledgr:::ledgr_history_substrate_for_experiment(other)
+  ledgr::ledgr_snapshot_close(second)
+  ledgr:::ledgr_run_config(other_cfg, run_id = "other", history_substrate = other_substrate,
+    snapshot_source = second$db_path)
+  for (split in c(FALSE, TRUE)) {
+    local({
+      db <- if (split) cfg$db_path else path
+      id <- if (split) "split" else "embedded"
+      con <- DBI::dbConnect(duckdb::duckdb(), dbdir = db)
+      on.exit(DBI::dbDisconnect(con, shutdown = TRUE), add = TRUE)
+      catalog <- DBI::dbGetQuery(con, "SELECT current_database() db")$db
+      prefix <- paste0(DBI::dbQuoteIdentifier(con, catalog), ".main.")
+      tables <- DBI::dbGetQuery(con, "SELECT table_name FROM duckdb_tables() WHERE NOT internal")$table_name
+      expect_length(tables, 35L)
+      for (table in tables) {
+        DBI::dbExecute(con, paste("CREATE TEMP TABLE", table, "AS SELECT 73 AS sentinel"))
+        expect_equal(DBI::dbGetQuery(con, paste("SELECT * FROM", table))$sentinel, 73)
+      }
+      DBI::dbExecute(con, "ATTACH ':memory:' AS ledgr_snapshot_src")
+      DBI::dbExecute(con, "CREATE TABLE ledgr_snapshot_src.main.sentinel AS SELECT 42 AS n")
+      DBI::dbExecute(con, "USE ledgr_snapshot_src")
+      unregister <- ledgr:::ledgr_store_register(db, con)
+      on.exit(unregister(), add = TRUE)
+      if (split) {
+        external("new")
+      } else {
+        close(ledgr::ledgr_run(exp, run_id = "new"))
+        expect_setequal(ledgr::ledgr_run_list(s)$run_id, c(id, "new"))
+      }
+      run <- ledgr:::new_ledgr_backtest(id, db, cfg)
+      on.exit(close(run), add = TRUE)
+      expect_identical(ledgr::ledgr_results(run, "equity")$equity, c(1000, 1000, 1001))
+      expect_identical(ledgr::ledgr_results(run, "fills")$price, 11)
+      decoded <- ledgr::ledgr_results(run, "diagnostics")
+      expect_identical(decoded$price, reference$price)
+      expect_identical(decoded$outcome, reference$outcome)
+      expect_identical(ledgr::ledgr_state_reconstruct(id, con)$equity_curve$equity, c(1000, 1000, 1001))
+      expect_identical(DBI::dbGetQuery(con, paste0("SELECT equity FROM ", prefix,
+        "equity_curve WHERE run_id = 'new' ORDER BY ts_utc"))$equity, c(1000, 1000, 1001))
+      expect_identical(DBI::dbGetQuery(con, "SELECT current_database() db")$db, "ledgr_snapshot_src")
+      expect_equal(DBI::dbGetQuery(con, "SELECT n FROM ledgr_snapshot_src.main.sentinel")$n, 42)
+      for (table in tables) {
+        expect_identical(DBI::dbGetQuery(con, paste("SELECT * FROM temp.main.", table, sep = "")),
+          data.frame(sentinel = 73L))
+      }
+      if (split) {
+        expect_identical(ledgr::ledgr_state_reconstruct("other", con)$equity_curve$equity, c(1000, 1000, 1004))
+        expect_identical(ledgr::ledgr_state_reconstruct(id, con)$equity_curve$equity, c(1000, 1000, 1001))
+        for (access in c("READ_ONLY", "READ_WRITE")) {
+          DBI::dbExecute(con, paste("ATTACH", DBI::dbQuoteString(con, path), "AS caller", paste0("(", access, ")")))
+          if (access == "READ_ONLY") {
+            expect_identical(ledgr::ledgr_state_reconstruct(id, con)$equity_curve$equity, c(1000, 1000, 1001))
+          } else {
+            expect_error(ledgr::ledgr_state_reconstruct(id, con), class = "ledgr_snapshot_source_unavailable")
+          }
+          expect_identical(DBI::dbGetQuery(con, "SELECT run_id FROM caller.main.runs ORDER BY run_id")$run_id,
+            c("embedded", "new"))
+          DBI::dbExecute(con, "DETACH caller")
+        }
+        expect_identical(ledgr::ledgr_state_reconstruct(id, con)$equity_curve$equity, c(1000, 1000, 1001))
+      }
+      expect_setequal(DBI::dbGetQuery(con, "SELECT database_name FROM duckdb_databases() WHERE NOT internal")$database_name,
+        c(catalog, "ledgr_snapshot_src"))
+    })
+  }
+})
+
+recovery_store_rows <- function(copy) {
+  con <- disposable_connection(copy)
+  lapply(sort(DBI::dbListTables(con)), function(table) DBI::dbGetQuery(con,
+    paste("SELECT rowid, * FROM", DBI::dbQuoteIdentifier(con, table), "ORDER BY rowid")))
+}
+
+# LDG-3371: recovery used to rewrite equal rows and trust a warm seal on writes.
+test_that("reconstruction repairs only a different projection and rolls back an interrupted replacement", {
+  bt <- result_backtest(list(AAA = c(10, 11, 12)), function(ctx, params) c(AAA = 1))
+  path <- bt$db_path
+  close(bt)
+  sql <- "SELECT rowid, * FROM equity_curve ORDER BY ts_utc"
+  original <- store_rows(path, sql)
+  expect_identical(original$equity, c(1000, 1000, 1001))
+  recover <- function() {
+    con <- disposable_connection(path)
+    ledgr::ledgr_state_reconstruct("result", con)
+  }
+  expect_identical(recover()$equity_curve$equity, original$equity)
+  expect_identical(store_rows(path, sql), original)
+  for (change in c("DELETE FROM equity_curve", "DELETE FROM equity_curve WHERE equity > 1000",
+                   "UPDATE equity_curve SET cash = cash + 0.0000000001")) {
+    local({
+      con <- disposable_connection(path)
+      DBI::dbExecute(con, change)
+    })
+    damaged <- store_rows(path, sql)
+    expect_false(identical(damaged[-1L], original[-1L]))
+    testthat::with_mocked_bindings({
+      expect_error(recover(), "append failed")
+    }, ledgr_store_append = function(...) stop("append failed"), .package = "ledgr")
+    expect_identical(store_rows(path, sql), damaged)
+    expect_identical(recover()$equity_curve$equity, original$equity)
+    expect_identical(store_rows(path, sql)[-1L], original[-1L])
+  }
+  # The snapshot authenticates no ledger. A coherent change to the purchase
+  # price and debit leaves a valid seal and adds one dollar to ending wealth.
+  local({
+    con <- disposable_connection(path)
+    DBI::dbExecute(con, "UPDATE ledger_events SET price = 10, cash_delta = -10 WHERE event_type = 'FILL'")
+  })
+  expect_identical(recover()$equity_curve$equity, c(1000, 1001, 1002))
+  expect_identical(store_rows(path, sql)$equity, c(1000, 1001, 1002))
+})
+
+test_that("an active or aborted transaction belongs to the caller, even before the store gate", {
+  con <- disposable_connection()
+  DBI::dbExecute(con, "CREATE TABLE mine (i INTEGER)")
+  DBI::dbBegin(con)
+  DBI::dbExecute(con, "INSERT INTO mine VALUES (73)")
+  expect_error(ledgr::ledgr_state_reconstruct("x", con), class = "ledgr_invalid_con")
+  expect_identical(DBI::dbGetQuery(con, "SELECT i FROM mine")$i, 73L)
+  expect_error(DBI::dbExecute(con, "INSERT INTO mine VALUES ('bad')"), class = "duckdb_error")
+  expect_error(ledgr::ledgr_state_reconstruct("x", con), class = "ledgr_invalid_con")
+  expect_error(DBI::dbGetQuery(con, "SELECT i FROM mine"), class = "duckdb_error")
+  DBI::dbRollback(con)
+  expect_identical(DBI::dbGetQuery(con, "SELECT i FROM mine")$i, integer())
+})
+
+test_that("a verified original cannot authorise a damaged copy or an ambiguous terminal prefix", {
+  bt <- result_backtest(list(AAA = c(10, 11, 12)), function(ctx, params) c(AAA = 1))
+  close(bt)
+  original <- bt$db_path
+  snapshot <- ledgr::ledgr_snapshot_open(original, bt$config$data$snapshot_id, verify = TRUE)
+  ledgr::ledgr_snapshot_close(snapshot)
+  for (damage in c("cold", "warm", "root", "completion", "status")) {
+    for (destination in c("intact", "absent", "partial")) {
+      copy <- tempfile(fileext = ".duckdb")
+      expect_true(file.copy(original, copy))
+      local({
+        con <- disposable_connection(copy)
+        if (damage == "warm") {
+          expect_identical(ledgr::ledgr_state_reconstruct("result", con)$equity_curve$equity, c(1000, 1000, 1001))
+        }
+        if (destination == "absent") DBI::dbExecute(con, "DELETE FROM equity_curve")
+        if (destination == "partial") DBI::dbExecute(con, "DELETE FROM equity_curve WHERE equity = 1001")
+        DBI::dbExecute(con, switch(damage,
+          root = "UPDATE runs SET snapshot_hash = 'wrong'",
+          completion = "DELETE FROM run_completion",
+          status = "UPDATE runs SET status = 'INCOMPLETE'",
+          "UPDATE snapshot_bars SET close = 42 WHERE ts_utc = (SELECT max(ts_utc) FROM snapshot_bars)"))
+      })
+      before <- recovery_store_rows(copy)
+      local({
+        con <- disposable_connection(copy)
+        expect_error(ledgr::ledgr_state_reconstruct("result", con), class = switch(damage,
+          root = "ledgr_run_snapshot_mismatch", completion = , status = "ledgr_run_terminal_evidence_invalid",
+          "LEDGR_SNAPSHOT_CORRUPTED"))
+      })
+      expect_identical(recovery_store_rows(copy), before)
+    }
+  }
+})
+
+# LDG-3371: external and embedded rows can coexist in the same run file.
+test_that("a substituted split source cannot change any destination or redirect the next recovery", {
+  make <- function(last) ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = c(10, 11, last))),
+    snapshot_id = "same", db_path = tempfile(fileext = ".duckdb"))
+  study <- function(s) ledgr::ledgr_experiment(s, function(ctx, params) c(AAA = 1),
+    opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero())
+  source <- make(12)
+  local_store <- make(15)
+  wrong <- make(42)
+  ledgr::ledgr_snapshot_close(wrong)
+  exp <- study(source)
+  bt <- ledgr::ledgr_run(exp, run_id = "source")
+  cfg <- bt$config
+  close(bt)
+  substrate <- ledgr:::ledgr_history_substrate_for_experiment(exp)
+  ledgr::ledgr_snapshot_close(source)
+  close(ledgr::ledgr_run(study(local_store), run_id = "embedded"))
+  ledgr::ledgr_snapshot_close(local_store)
+  path <- local_store$db_path
+  cfg$db_path <- path
+  ledgr:::ledgr_run_config(cfg, run_id = "split", history_substrate = substrate,
+    snapshot_source = source$db_path)
+  check <- function(con, id, final) {
+    expect_identical(ledgr::ledgr_state_reconstruct(id, con)$equity_curve$equity, c(1000, 1000, final))
+  }
+  projection <- "SELECT rowid, * FROM equity_curve ORDER BY rowid"
+  local({
+    con <- disposable_connection(path)
+    DBI::dbExecute(con, "DELETE FROM equity_curve WHERE run_id = 'split' AND equity > 1000")
+  })
+  partial <- store_rows(path, projection)
+  expect_identical(sum(partial$run_id == "split"), 2L)
+  local({
+    con <- disposable_connection(path)
+    DBI::dbExecute(con, "CREATE TEMP VIEW snapshot_bars AS SELECT 42 AS close")
+    prior <- DBI::dbGetQuery(con, "SELECT database_name FROM duckdb_databases() ORDER BY 1")
+    testthat::with_mocked_bindings({
+      interrupted <- tryCatch(ledgr::ledgr_state_reconstruct("split", con), interrupt = identity)
+      expect_s3_class(interrupted, "interrupt")
+    }, ledgr_store_append = function(...) rlang::interrupt(), .package = "ledgr")
+    expect_identical(DBI::dbGetQuery(con, "SELECT database_name FROM duckdb_databases() ORDER BY 1"), prior)
+    expect_identical(DBI::dbGetQuery(con, projection), partial)
+  })
+  expect_identical(store_rows(path, projection), partial)
+  local({
+    con <- disposable_connection(path)
+    DBI::dbExecute(con, "CREATE TEMP VIEW snapshot_bars AS SELECT 42 AS close")
+    DBI::dbExecute(con, "DELETE FROM equity_curve")
+    check(con, "split", 1001)
+    check(con, "embedded", 1004)
+    expect_equal(DBI::dbGetQuery(con, "SELECT close FROM snapshot_bars")$close, 42)
+  })
+  good <- tempfile(fileext = ".duckdb")
+  expect_true(file.rename(source$db_path, good))
+  expect_true(file.copy(wrong$db_path, source$db_path))
+  for (fault in c("wrong", "corrupt", "missing")) {
+    if (fault == "corrupt") {
+      expect_true(file.copy(good, source$db_path, overwrite = TRUE))
+      local({
+        con <- disposable_connection(source$db_path)
+        DBI::dbExecute(con, "UPDATE snapshot_bars SET volume = volume + 1")
+      })
+    }
+    if (fault == "missing") expect_true(file.rename(source$db_path, tempfile(fileext = ".duckdb")))
+    for (destination in c("intact", "partial", "absent")) {
+      copy <- tempfile(fileext = ".duckdb")
+      expect_true(file.copy(path, copy))
+      local({
+        con <- disposable_connection(copy)
+        if (destination != "intact") DBI::dbExecute(con, paste("DELETE FROM equity_curve WHERE run_id = 'split'",
+          if (destination == "partial") "AND equity > 1000" else ""))
+      })
+      before <- recovery_store_rows(copy)
+      local({
+        con <- disposable_connection(copy)
+        aliases <- function() DBI::dbGetQuery(con, "SELECT database_name FROM duckdb_databases() ORDER BY 1")
+        prior <- aliases()
+        expect_error(ledgr::ledgr_state_reconstruct("split", con), class = switch(fault,
+          wrong = "ledgr_run_snapshot_mismatch", missing = "ledgr_snapshot_source_unavailable",
+          corrupt = "LEDGR_SNAPSHOT_CORRUPTED"))
+        expect_identical(aliases(), prior)
+        check(con, "embedded", 1004)
+      })
+      expect_identical(recovery_store_rows(copy), before)
+    }
+  }
 })

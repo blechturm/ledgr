@@ -53,6 +53,29 @@ workstream 81 retained the handover and identity rule 7 and changed live
 settlement to book each credit in ledger order. The maintainer accepted
 the [independent close review](ws81_close_review.md) and N1 field comparison.
 
+[Cut 51](tickets.yml) covers [portable experiments](../rfc/rfc_snapshot_portability_v0_2_3_synthesis.md).
+It covers source binding, inspection and explicit recovery, followed by
+the moved-file exercise. Revision 3 addresses the [first review](cut_review_51.md)
+and [focused review](cut_review_51_rereview_1.md). The final focused
+confirmation passed without findings. The maintainer accepted the briefs, reviews
+and revision 3 on 2026-12-21. Workstream 82 implements the common
+source binding and admission checks. Its [close review](ws82_close_review.md)
+and [focused re-review](ws82_close_review_rereview_1.md) were accepted
+with both briefs on 2026-12-21. Workstream 83 covers discovery and
+reader dependencies. Its [close review](ws83_close_review.md) found a
+split-run sizing currency error. A fresh focused review passed the
+correction. The maintainer accepted both briefs and reviews on 2026-12-21.
+Workstream 84 covers explicit recovery and the closed-file handoff.
+Its [close review](ws84_close_review.md) found a missing bar-native
+continuation and an interrupt that did not propagate after rollback.
+The [focused review](ws84_close_review_rereview_1.md) verified the fixes
+and requested two evidence corrections. Independent confirmation passed.
+The maintainer accepted the briefs and reviews, including the independent
+lock fixture check, and closed workstream 84 and Cut 51 on 2026-12-21.
+Windows and Ubuntu WSL passed on one host. [WS11](macro_plan.md#ws11-portability)
+repeats with helpers. [WS13](macro_plan.md#ws13-portability) verifies the
+handoff on a second machine.
+
 ## Start here
 
 - [Tickets](tickets.yml) for current status, decisions, reviews and evidence.

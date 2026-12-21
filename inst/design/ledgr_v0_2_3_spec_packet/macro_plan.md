@@ -316,7 +316,7 @@ and do not allocate ticket or workstream numbers.
 | --- | --- |
 | A. Release identity and scope | Closed in [Cut 47](tickets.yml) on 2026-12-20. The active indexes, agent notes, RFC routes, release branch, DESCRIPTION and NEWS use v0.3.0. Historical paths and numbering remain in place. Rule 5 still governs final records. |
 | B. Economic transparency and correctness | Disclosure and the run-list footer closed in [Cut 48](tickets.yml). The WS13 terminal check was restored in [Cut 49](tickets.yml). [Cut 50](tickets.yml) closed H10 on 2026-12-21. Resolve any further demonstrated accounting defects before the freeze. |
-| D. Research workflow and public API | Complete WS11's six tasks. Deliver the accepted [portability design](#ws11-portability) through a reviewed cut. Resolve the separate [helper bundles RFC](#ws11-helpers) and deliver it through a reviewed cut. Complete the [inspection and reporting audit](#ws11-inspection-reporting), decide the core boundary, repair demonstrated gaps and complete the WS12 code audit, including the [fold state review and terminal publication spike](#fold-state-audit). |
+| D. Research workflow and public API | Complete WS11's six tasks. [Cut 51](tickets.yml) delivered the [portability repair](#ws11-portability). Repeat the handoff with helpers before freeze. Resolve the separate [helper bundles RFC](#ws11-helpers) and deliver it through a reviewed cut. Complete the [inspection and reporting audit](#ws11-inspection-reporting), decide the core boundary, repair demonstrated gaps and complete the WS12 code audit, including the [fold state review and terminal publication spike](#fold-state-audit). |
 | C. Performance and resources | Prepare the WS3 and WS9 protocols early. Measure the retained product after B and D, settle worker budgets and any justified changes, then repeat affected checks. Run [revision 35](#revision-35)'s PMwR slice with these measurements and again on the frozen build. |
 | Freeze | After the last product and identity change, freeze the API, economics, version, identities and stored formats. Rebuild the production Sharadar lake once. Record integrated results on that build. |
 | E. Documentation, onboarding and marketing | Start R2 and roxygen work early. Finish WS12 on the frozen product alongside integrated verification. [Demonstrate the recorded decision](#ws12-portability), execute the handoff and helper examples and obtain the maintainer's cold read. |
@@ -736,6 +736,32 @@ belong here.
 
 **Prior measurements and routing**
 
+- **Cut 51, WS82 (2026-12-21).** The maintainer routed both
+  [H1 observations](tickets.yml) here. WS9b reopens the
+  [mori feasibility question](../spikes/history_mori_feasibility/closeout.md)
+  with the current fold and mirai. At two workers the staged object was
+  494,773,720 bytes, one extra copy estimated at 11.16% of summed peak
+  private commit. This crosses the 10% trigger. It measures neither wire
+  bytes nor attainable savings. Compare staging and shared immutable
+  inputs at two, four and, where feasible, eight workers with enough
+  candidates to use them. Check private peaks, shared pages, elapsed time,
+  materialisation during lookup, interruption cleanup and exact results.
+  No dependency, support or default change is authorised.
+- **Inspection (same decision).** WS9a investigates repeated preparation
+  of availability data and selective retrieval. WS9b measures cold and
+  repeated reads. Full diagnostics took 0.588 s for 204,405 rows, one
+  decision 1.073 s and its instrument history 0.973 s. Use LDG-3370's
+  final repeat as well. On corrected WS83 the same calls took 0.677,
+  1.099 and 0.996 s with observed private peaks of 650, 554 and 696 MiB.
+  These individual samples do not establish a regression.
+  A separate warm profile on the corrected WS82 build put
+  about 0.74 s of a 1.005 s point call in availability reconstruction
+  (four traced calls, inclusive medians). Treat that as a lead only.
+  Retain point-in-time semantics, source proof, invalidation and whole-trace
+  validation even for one decision. Price inventory discovery against
+  the number of runs and stored slots too. One H1 run listed in 0.30 s
+  on both the WS82 and corrected WS83 installs during concurrent checks.
+  The grouped interval check sorts slots even without frozen positions.
 - **Lean core (2026-11-03).** WS9b measures parent and worker peak memory
   on the WS16 lean core before the switch, including whether sweep workers
   share prepared planes ([lean core skeleton RFC](../rfc/README.md#lean-core-skeleton),
@@ -876,9 +902,9 @@ suggests the following checks within the existing audit.
 
 **Task 6. [Portable experiments](../ledgr_roadmap.md#portable-experiments).**
 The maintainer accepted [synthesis revision 2](../rfc/rfc_snapshot_portability_v0_2_3_synthesis.md)
-on 2026-12-21. The [repair](../rfc/README.md#snapshot-portability) awaits
-a cut. Carry Sections 6–8 into that cut and repeat the combined handoff
-after helper bundles land, before the format freeze.
+on 2026-12-21. [Cut 51](tickets.yml) closed the same day. It delivered the
+[repair](../rfc/README.md#snapshot-portability) and recorded local evidence for Sections 6–8.
+Repeat the combined handoff after helper bundles land, before the format freeze.
 On Cut 50, a verified copy could list old runs and
 execute a new one while completion and explanations consulted the author's
 path. Changing the working directory alone broke a relative-path case.
@@ -1064,6 +1090,17 @@ During the same editorial pass, refresh the rendered run lists in
 Quarto sources. Cut 48 workstream 79 found both still showing the prefix
 footer for DONE-only lists. Check the cash refusal line on single-run
 displays when refreshing the articles.
+
+Cut 51 compared both installed builds with the same article sources.
+The 14 remaining stale Markdown renders also differed on fcf2cab1.
+Refresh them together during WS12 and rerun
+`Rscript --vanilla tools/render-vignettes-gfm.R --check --all`.
+They cover causal history, corporate-action cash, custom indicators,
+data input and snapshots, metric contexts and conventions, minimum
+variance, missing data and sessions, quickstart, research workflow,
+strategy authoring tools, strategy development, survivorship bias,
+sweeps and walk-forward. Cut 51 refreshed Experiment Store and
+Reproducibility, which display the new run information.
 
 Extend the Cut 48 single-instrument example in
 [How Targets Become Fills](../../../vignettes/execution-semantics.qmd)

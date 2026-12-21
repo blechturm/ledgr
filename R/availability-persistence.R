@@ -6,7 +6,7 @@ ledgr_snapshot_write_availability <- function(con,
                                               off_session = NULL) {
   status <- DBI::dbGetQuery(
     con,
-    "SELECT status FROM snapshots WHERE snapshot_id = ?",
+    ledgr_sql(con, "SELECT status FROM {source}snapshots WHERE snapshot_id = ?"),
     params = list(snapshot_id)
   )$status
   if (length(status) != 1L || !identical(status[[1L]], "CREATED")) {
@@ -76,7 +76,7 @@ ledgr_snapshot_write_availability <- function(con,
 
   DBI::dbExecute(
     con,
-    "UPDATE snapshots SET hash_rule_version = ? WHERE snapshot_id = ? AND status = 'CREATED'",
+    ledgr_sql(con, "UPDATE {source}snapshots SET hash_rule_version = ? WHERE snapshot_id = ? AND status = 'CREATED'"),
     params = list(ledgr_snapshot_content_hash_rule_version, snapshot_id)
   )
   invisible(TRUE)
@@ -151,7 +151,7 @@ ledgr_snapshot_write_fact_family <- function(con, snapshot_id, family) {
 ledgr_snapshot_hash_rule_version <- function(con, snapshot_id) {
   value <- DBI::dbGetQuery(
     con,
-    "SELECT hash_rule_version FROM snapshots WHERE snapshot_id = ?",
+    ledgr_sql(con, "SELECT hash_rule_version FROM {source}snapshots WHERE snapshot_id = ?"),
     params = list(snapshot_id)
   )$hash_rule_version
   if (length(value) == 0L || is.na(value[[1L]])) {
@@ -202,7 +202,9 @@ ledgr_snapshot_availability_read <- function(con, snapshot_id) {
   existing <- DBI::dbGetQuery(
     con,
     paste0(
-      "SELECT table_name FROM information_schema.tables WHERE table_schema = 'main' AND table_name IN (",
+      "SELECT table_name FROM system.information_schema.tables WHERE table_catalog = ",
+      DBI::dbQuoteString(con, ledgr_source_database(con)$name),
+      " AND table_schema = 'main' AND table_name IN (",
       paste(DBI::dbQuoteString(con, names(tables)), collapse = ", "),
       ")"
     )
@@ -213,7 +215,7 @@ ledgr_snapshot_availability_read <- function(con, snapshot_id) {
       con,
       sprintf(
         "SELECT * EXCLUDE (snapshot_id) FROM %s WHERE snapshot_id = ? ORDER BY %s",
-        table_name,
+        ledgr_relation(con, table_name),
         tables[[table_name]]
       ),
       params = list(snapshot_id)
@@ -536,7 +538,7 @@ ledgr_snapshot_validate_availability_for_seal <- function(con, snapshot_id) {
   instrument_tables <- c("snapshot_membership", "snapshot_trading_status", "snapshot_lifetime")
   known <- DBI::dbGetQuery(
     con,
-    "SELECT instrument_id FROM snapshot_instruments WHERE snapshot_id = ?",
+    ledgr_sql(con, "SELECT instrument_id FROM {source}snapshot_instruments WHERE snapshot_id = ?"),
     params = list(snapshot_id)
   )$instrument_id
   for (table_name in instrument_tables) {

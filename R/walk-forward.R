@@ -135,7 +135,7 @@ ledgr_walk_forward_impl <- function(exp,
   selection_rule <- ledgr_validate_selection_rule(selection_rule)
   seed <- ledgr_seed_normalize(seed)
   opening_state_policy <- ledgr_walk_forward_opening_state_policy(opening_state_policy)
-  ledgr_snapshot_ensure_handle(exp$snapshot)
+  ledgr_snapshot_ensure_handle(exp$snapshot, expected_root = exp$snapshot_hash)
   fold_windows <- lapply(folds, function(fold) {
     ledgr_walk_forward_fold_windows(
       exp, fold, opening_state_policy, validate_pulses = FALSE
@@ -804,16 +804,9 @@ ledgr_walk_forward_eval_fold <- function(exp,
 
   next_opening <- carried_opening
   if (identical(opening_state_policy, "carry_test_state")) {
-    next_opening <- if (is.null(history_substrate)) {
-      ledgr_walk_forward_opening_from_run(test_exp, test_run$run_id)
-    } else {
-      ledgr_walk_forward_carried_opening(
-        test_exp,
-        test_run$run_id,
-        test_window,
-        history_substrate
-      )
-    }
+    next_opening <- ledgr_walk_forward_carried_opening(
+      test_exp, test_run$run_id, test_window, history_substrate
+    )
   }
   list(
     status = "DONE",
@@ -1126,9 +1119,9 @@ ledgr_walk_forward_write_session <- function(exp, session_row, fold_rows, score_
   on.exit(ledgr_run_store_close(opened), add = TRUE)
   session_id <- session_row$session_id[[1]]
   DBI::dbWithTransaction(opened$con, {
-    DBI::dbExecute(opened$con, "DELETE FROM walk_forward_scores WHERE session_id = ?", params = list(session_id))
-    DBI::dbExecute(opened$con, "DELETE FROM walk_forward_folds WHERE session_id = ?", params = list(session_id))
-    DBI::dbExecute(opened$con, "DELETE FROM walk_forward_sessions WHERE session_id = ?", params = list(session_id))
+    DBI::dbExecute(opened$con, ledgr_sql(opened$con, "DELETE FROM {run}walk_forward_scores WHERE session_id = ?"), params = list(session_id))
+    DBI::dbExecute(opened$con, ledgr_sql(opened$con, "DELETE FROM {run}walk_forward_folds WHERE session_id = ?"), params = list(session_id))
+    DBI::dbExecute(opened$con, ledgr_sql(opened$con, "DELETE FROM {run}walk_forward_sessions WHERE session_id = ?"), params = list(session_id))
     ledgr_store_append(opened$con, "walk_forward_sessions", session_row)
     if (nrow(fold_rows) > 0L) {
       ledgr_store_append(opened$con, "walk_forward_folds", as.data.frame(fold_rows))
@@ -1185,56 +1178,10 @@ ledgr_walk_forward_run_status <- function(exp, run_id) {
   on.exit(ledgr_run_store_close(opened), add = TRUE)
   row <- DBI::dbGetQuery(
     opened$con,
-    "SELECT status FROM runs WHERE run_id = ? LIMIT 1",
+    ledgr_sql(opened$con, "SELECT status FROM {run}runs WHERE run_id = ? LIMIT 1"),
     params = list(run_id)
   )
   if (nrow(row) == 1L) as.character(row$status[[1L]]) else NA_character_
-}
-
-ledgr_walk_forward_opening_from_run <- function(exp, run_id) {
-  opened <- ledgr_run_store_open(exp$snapshot$db_path)
-  on.exit(ledgr_run_store_close(opened), add = TRUE)
-  state <- NULL
-  if (isTRUE(exp$availability$active)) {
-    equity <- ledgr_backtest_equity(opened$con, run_id)
-  } else {
-    state <- ledgr_state_reconstruct(run_id, opened$con)
-    equity <- state$equity_curve
-  }
-  if (nrow(equity) < 1L) {
-    return(exp$opening)
-  }
-  final_cash <- as.numeric(equity$cash[[nrow(equity)]])
-  final_ts <- as.POSIXct(equity$ts_utc[[nrow(equity)]], tz = "UTC")
-  if (isTRUE(exp$availability$active)) {
-    timeline <- ledgr_availability_positions_timeline(opened$con, run_id, final_ts)
-    held <- if (length(timeline$ids) == 0L) {
-      numeric()
-    } else {
-      stats::setNames(timeline$position[, 1L], timeline$ids)
-    }
-  } else {
-    positions <- state$positions
-    held <- positions$qty
-    names(held) <- positions$instrument_id
-  }
-  held <- held[is.finite(held) & abs(held) > 1e-12]
-  if (length(held) < 1L) {
-    return(ledgr_opening(cash = final_cash))
-  }
-  if (any(held < 0)) {
-    rlang::abort(
-      "Carry-test-state opening cannot represent short terminal positions in v1.",
-      class = "ledgr_walk_forward_invalid_opening_state"
-    )
-  }
-  # The as-of book's axis starts with the universe, so a held ID's book
-  # position is its universe position.
-  book <- ledgr_lot_book_asof(opened$con, run_id, exp$universe, final_ts)
-  total_basis <- book$cost_basis_by_inst[match(names(held), exp$universe)]
-  cost_basis <- as.numeric(total_basis) / as.numeric(held)
-  names(cost_basis) <- names(held)
-  ledgr_opening(cash = final_cash, positions = held, cost_basis = cost_basis)
 }
 
 # carry_test_state is one economic chain (v12 Section 8, LDG-3064). Every test
@@ -1274,7 +1221,7 @@ ledgr_walk_forward_carried_opening <- function(exp, run_id, window, history_subs
   events <- DBI::dbGetQuery(
     opened$con,
     paste(
-      "SELECT * FROM ledger_events WHERE run_id = ?",
+      ledgr_sql(opened$con, "SELECT * FROM {run}ledger_events WHERE run_id = ?"),
       "ORDER BY event_seq"
     ),
     params = list(run_id)

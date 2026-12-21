@@ -88,7 +88,8 @@ ledgr_checkpoint_duckdb <- function(con, strict = FALSE) {
   }
   out <- tryCatch(
     {
-      DBI::dbExecute(con, "CHECKPOINT")
+      catalog <- ledgr_run_database(con)$name
+      DBI::dbExecute(con, paste("CHECKPOINT", DBI::dbQuoteIdentifier(con, catalog)))
       TRUE
     },
     error = function(e) {
@@ -134,19 +135,23 @@ ledgr_db_init <- function(db_path) {
   con
 }
 
-#' Reconstruct derived state for a run (v0.1.0)
+#' Reconstruct derived state for a run
 #'
-#' Rebuilds derived tables from the event-sourced ledger and bars, and returns
-#' the reconstructed state artifacts.
+#' Recomputes one run's equity curve from its recorded ledger and verified
+#' snapshot, repairing missing, partial or incorrect equity rows atomically.
 #'
 #' @param run_id Run identifier.
-#' @param con A DBI connection to DuckDB.
+#' @param con A writable DuckDB connection outside a transaction.
 #' @return A list with `positions`, `cash`, `pnl`, and `equity_curve`.
 #' @details
-#' This is the low-level reconstruction API. User-facing helpers such as
-#' `ledgr_results(bt, "equity")` and `as_tibble(bt, what = "equity")` delegate
-#' to the same ledger-derived state model without requiring users to manage a
-#' raw DBI connection.
+#' This operation can write to the run store. For inspection use
+#' `ledgr_results(bt, "equity")`. Recovery always recomputes the complete
+#' snapshot hash, even after verification. It checks the recorded source,
+#' replays the ledger and compares ordered rows within one transaction.
+#' Equal rows are left untouched. A refusal leaves the projection unchanged.
+#' An active or aborted caller transaction raises `ledgr_invalid_con`.
+#' Recovery never runs strategy code. Snapshot verification cannot detect
+#' a consistent edit to ledger events, config or results.
 #'
 #' An availability-aware run is rebuilt on its session calendar up to its last
 #' fully valued pulse, valuing each holding at its last observed close, which
@@ -193,34 +198,39 @@ ledgr_state_reconstruct <- function(run_id, con) {
   if (missing(con)) {
     rlang::abort("`con` must be supplied. Use ledgr_state_reconstruct(run_id, con).", class = "ledgr_invalid_con")
   }
-  if (!DBI::dbIsValid(con)) {
+  if (!inherits(con, "DBIConnection") || !DBI::dbIsValid(con)) {
     rlang::abort("`con` must be a valid DBI connection.", class = "ledgr_invalid_con")
   }
-  ledgr_store_assert_current(con)
-  if (!is.character(run_id) || length(run_id) != 1 || is.na(run_id) || !nzchar(run_id)) {
+  if (!ledgr_binding_text(run_id)) {
     rlang::abort("`run_id` must be a non-empty character scalar.", class = "ledgr_invalid_args")
   }
-
-  row <- DBI::dbGetQuery(con, "SELECT config_json FROM runs WHERE run_id = ?", params = list(run_id))
-  if (nrow(row) != 1) {
-    rlang::abort(sprintf("run_id not found in runs table: %s", run_id), class = "ledgr_invalid_args")
+  # A trial BEGIN would abort the caller's transaction. An already aborted
+  # transaction also refuses the two read-only transaction ID queries.
+  active <- tryCatch(ledgr_diagnostic_explicit_transaction(con), error = function(e) TRUE)
+  if (active) {
+    rlang::abort("Recovery requires a connection outside a transaction.", class = "ledgr_invalid_con")
   }
-  if (is.null(row$config_json[[1]]) || is.na(row$config_json[[1]]) || !nzchar(row$config_json[[1]])) {
-    rlang::abort("runs.config_json is required for reconstruction.", class = "ledgr_invalid_run")
-  }
+  ledgr_store_assert_current(con)
+  # ATTACH and DETACH surround the transaction. This first lookup only
+  # selects an attachment. Re-read the authoritative record inside it.
+  preliminary <- ledgr_recovery_input(con, run_id)
+  bound <- ledgr_bind_source(con, preliminary$record)
+  on.exit(bound$release(), add = TRUE)
+  ledgr_store_transaction(bound$con, function() {
+    ledgr_store_assert_current(bound$con)
+    if (preliminary$record$kind == "external") {
+      ledgr_store_assert_current(bound$con, preliminary$record$locator,
+                                 catalog = ledgr_source_database(bound$con)$name)
+    }
+    input <- ledgr_recovery_input(bound$con, run_id)
+    if (!identical(input$record, preliminary$record)) ledgr_snapshot_mismatch()
+    ledgr_prove_source(bound$con, force = TRUE)
+    rebuilt <- ledgr_rebuild_derived_state(bound$con, run_id, input)
+    ledgr_reconstructed_state(rebuilt, input$config$universe$instrument_ids)
+  })
+}
 
-  cfg <- ledgr_json_read_config(row$config_json[[1]])
-  universe <- cfg$universe$instrument_ids
-  initial_cash <- cfg$backtest$initial_cash
-  if (!is.numeric(initial_cash) || length(initial_cash) != 1 || is.na(initial_cash) || !is.finite(initial_cash)) {
-    rlang::abort("runs.config_json must include backtest.initial_cash as a finite numeric scalar.", class = "ledgr_invalid_run")
-  }
-  if (!is.character(universe) || length(universe) < 1 || anyNA(universe) || any(!nzchar(universe))) {
-    rlang::abort("runs.config_json must include universe.instrument_ids as a non-empty character vector.", class = "ledgr_invalid_run")
-  }
-
-  rebuilt <- ledgr_rebuild_derived_state(con, run_id, as.numeric(initial_cash))
-
+ledgr_reconstructed_state <- function(rebuilt, universe) {
   eq <- rebuilt$equity_curve
   if (nrow(eq) > 0) {
     eq$ts_utc <- ledgr_projection_pulse_names(eq$ts_utc)

@@ -279,7 +279,8 @@ test_that("an exception diagnostic after a rolled-back pulse continues the durab
   on.exit(DBI::dbDisconnect(con, shutdown = TRUE), add = TRUE)
   ledgr:::ledgr_create_schema(con)
   DBI::dbExecute(con, paste("INSERT INTO runs (run_id, created_at_utc, engine_version, config_json, config_hash,",
-                            "status) VALUES ('seq', ?, '0', '{}', 'h', 'CREATED')"),
+                            "status, snapshot_id, snapshot_hash, snapshot_source)",
+                            "VALUES ('seq', ?, '0', '{}', 'h', 'CREATED', 'id', 'root', 'embedded')"),
                  params = list(as.POSIXct("2020-01-01", tz = "UTC")))
   # A registered attempt has its empty summary; the exception evidence is
   # validated against it.

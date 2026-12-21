@@ -260,7 +260,7 @@ test_that("a failed test run restarts through the ordinary runner without duplic
   local({
     append <- DBI::dbAppendTable
     local_mocked_bindings(dbAppendTable = function(conn, name, value, ...) {
-      if (identical(name, "ledger_events") && any(value$event_type == "FILL")) {
+      if (inherits(name, "Id") && identical(name@name[["table"]], "ledger_events") && any(value$event_type == "FILL")) {
         reached <<- TRUE
         stop("test write interrupted")
       }
@@ -499,7 +499,7 @@ test_that("same-pulse dividends give identical cash and decisions through the ne
   expect_identical(chain("availability"), ledgr::ledgr_results(single, "availability")[4:12, ])
   expect_identical(decisions(chain("diagnostics")), decisions(ledgr::ledgr_results(single, "diagnostics")))
 
-  # Recovery replaces the stored curve. Save the original before rebuilding.
+  # Save the original before recovery to compare every rebuilt window.
   for (bt in c(list(single), runs)) {
     original <- ledgr::ledgr_results(bt, "equity")
     reopened <- ledgr::ledgr_run_open(snapshot, bt$run_id)
@@ -660,6 +660,17 @@ test_that("an incomplete test run marks fold and session PARTIAL, ends the carry
   expect_identical(unlist(reopened$test_runs), vapply(wf$test_runs, `[[`, "", "run_id"))
   expect_identical(count(), before)
   expect_error(ledgr::ledgr_walk_forward_open(snapshot, "no-such-session"), class = "ledgr_walk_forward_session_not_found")
+  # LDG-3370: an intact first fold and matching session hash cannot vouch for
+  # the second link if its registered binding changes.
+  con <- disposable_connection(snapshot$db_path)
+  id <- wf$test_runs[[2L]]$run_id
+  DBI::dbExecute(con, "UPDATE runs SET snapshot_source = 'external', snapshot_locator = ? WHERE run_id = ?",
+    params = list(normalizePath(tempdir(), winslash = "/"), id))
+  expect_error(ledgr::ledgr_walk_forward_open(snapshot, wf$session_id), class = "ledgr_run_snapshot_mismatch")
+  DBI::dbExecute(con, paste("UPDATE runs SET snapshot_source = 'embedded', snapshot_locator = NULL,",
+    "snapshot_hash = 'other' WHERE run_id = ?"), params = list(id))
+  expect_error(ledgr::ledgr_walk_forward_scores(snapshot, wf$session_id), class = "ledgr_run_snapshot_mismatch")
+  expect_error(ledgr::ledgr_walk_forward_folds(snapshot, wf$session_id), class = "ledgr_run_snapshot_mismatch")
 })
 
 test_that("an interrupted session reopens PARTIAL with its completed fold", {
@@ -680,4 +691,46 @@ test_that("an interrupted session reopens PARTIAL with its completed fold", {
   expect_identical(reopened$folds$fold_seq, 1L)
   expect_identical(reopened$folds$status, "DONE")
   expect_identical(as.vector(table(reopened$scores$window)), c(9L, 9L))
+})
+
+# A continued window's last trade executes at the next open, outside equity.
+test_that("recovery keeps a boundary fill outside the valued prefix on both clocks", {
+  for (declared in c(FALSE, TRUE)) local({
+    prices <- list(AAA = 10 + 1:10)
+    s <- if (declared) availability_snapshot(prices) else
+      ledgr::ledgr_snapshot_from_df(constant_bars(prices))
+    on.exit(ledgr::ledgr_snapshot_close(s), add = TRUE)
+    exp <- ledgr::ledgr_experiment(s, function(ctx, params) {
+      c(AAA = as.numeric(substr(ctx$ts_utc, 1, 10) >= "2020-01-07"))
+    }, opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero())
+    day <- function(k) as.POSIXct("2020-01-01", tz = "UTC") + 86400 * (k - 1) + 57600 * declared
+    folds <- ledgr:::ledgr_fold_list(list(
+      ledgr::ledgr_fold(day(1), day(3), day(4), day(7), fold_seq = 1L),
+      ledgr::ledgr_fold(day(4), day(7), day(8), day(10), fold_seq = 2L)
+    ), constructor = list(type_id = "explicit"))
+    wf <- ledgr::ledgr_walk_forward(exp, data.frame(row.names = 1), folds,
+      ledgr::ledgr_rule_argmax("annualized_return"))
+    on.exit(lapply(wf$test_runs, close), add = TRUE)
+    bt <- wf$test_runs[[1L]]
+    con <- ledgr:::get_connection(s)
+    id <- bt$run_id
+    fills <- ledgr::ledgr_run_fills(bt)
+    expect_identical(fills$price, 18)
+    expect_identical(ledgr::ledgr_run_completion(bt)$last_executed_ts_utc, day(8) - 23400 * declared)
+    expect_identical(wf$test_runs[[2L]]$config$opening$cash, 982)
+    read <- function() DBI::dbGetQuery(con,
+      "SELECT rowid, * FROM equity_curve WHERE run_id = ? ORDER BY ts_utc", params = list(id))
+    original <- read()
+    expect_identical(original$equity, rep(1000, 4))
+    for (damage in c("equal", "absent", "partial")) {
+      if (damage != "equal") DBI::dbExecute(con, paste("DELETE FROM equity_curve WHERE run_id = ?",
+        if (damage == "partial") "AND ts_utc >= TIMESTAMP '2020-01-07'" else ""), params = list(id))
+      state <- ledgr::ledgr_state_reconstruct(id, con)
+      expect_identical(state$positions$qty, 0)
+      expect_identical(state$cash$cash, rep(1000, 4))
+      expect_identical(read()[-1L], original[-1L])
+      if (damage == "equal") expect_identical(read(), original)
+      expect_identical(ledgr::ledgr_run_fills(bt), fills)
+    }
+  })
 })

@@ -10725,6 +10725,244 @@ cuts:
       (6) Quadratic validators. No new validation or pair comparisons.
       (7) Scalar writes into an environment-held vector. The existing
       scan fills a local vector and P1 installs one cash scalar.
+  - id: 51
+    name: "Portable experiments and verified run sources"
+    cut: "2026-12-21"
+    status: "closed"
+    revision: "3, accepted 2026-12-21 against release/v0.3.0 at fcf2cab1."
+    closeout: >-
+      Closed 2026-12-21 after the maintainer accepted workstream 84 and its
+      independent reviews. Workstreams 82-84 completed LDG-3366 to LDG-3372.
+      Schema 130 records the source kind, snapshot ID and expected root.
+      Embedded runs use the opened file. Recovery proves the source afresh
+      in the transaction that can replace the equity curve. Snapshot rule 5,
+      execution rule 7 and recorded economics stand. No old-format reader.
+      All eight moves passed on each OS, including controls for the old path.
+      A Windows file also passed under Ubuntu WSL on the same host. Both
+      package checks passed. Repeat with helpers in WS11. WS12 owns teaching
+      and the article refresh. WS13 verifies on a second machine. WS9 retains
+      the performance observations.
+      Eleven independent Claude CLI verdicts over seven completed tickets
+      (1.571, measured only). Three cut reviews, two each for workstreams
+      82 and 83, four for 84 including the lock fixture review. No dropped
+      tickets or own-session verdicts. Type 1 findings changed the H1 and
+      terminal checks, proof failure handling, sizing currency, the final
+      execution calendar, rollback and evidence. Type 2 changed refusal
+      order, ticket boundaries and disclosure. Four maintainer decisions
+      accepted the revised cut and each of the three workstream reviews.
+    opening: >-
+      Stage D, macro WS11 task 6. Can a colleague inspect a closed DuckDB
+      file under a different name, explain the recorded decisions and run
+      a variation without access to the author's computer? Can recovery
+      write from the wrong rows even when a seal verifies? Bind a run to
+      the source it used. Keep independent answers available. Make recovery
+      prove its inputs before changing anything.
+    authority: >-
+      inst/design/rfc/rfc_snapshot_portability_v0_2_3_synthesis.md revision 2
+      accepted 2026-12-21, Sections 1 and 3, evidence and amendments in 6-8,
+      limits in 9. macro_plan.md#ws11-portability and rules 2, 4-6, 9-17.
+      inst/design/contracts.md groups contract-snapshot-identity-and-verification,
+      contract-snapshot-open-and-trust, contract-persistence-current-format,
+      contract-persistence-run-discovery, contract-persistence-run-lifecycle,
+      contract-result-read-surfaces, contract-result-reconstruction and
+      contract-verification-store-and-codebase-gates receive the pending
+      changes. Preserve contract-execution-identity, contract-persistence-fold-evidence,
+      contract-persistence-completion-evidence, contract-execution-walk-forward-folds,
+      contract-result-completion-and-valuation and contract-verification-release-gates.
+    baseline: >-
+      2026-12-21, Windows x64, R 4.6.1, DuckDB 2.0.1. Installed ledgr 0.3.0
+      b9fa01ad, unchanged R, src, tests, NAMESPACE and DESCRIPTION through
+      fcf2cab1. LEDGR_INTERNAL_DEBUG=1 before load. Rscript --vanilla on
+      dev/spikes/snapshot_portability/probe.R and response_review_probe.R
+      reproduced synthesis Section 2 W1-W13 in disposable stores. These
+      print observations, so exit zero alone proves nothing. One AAA at
+      11, closes 10/11/12, cash 1000, no costs. Equity 1000/1000/1001.
+      With the original absent a verified renamed copy lists and opens
+      but equity fails. Replacement at the old path can break explanation.
+      A valid same-ID split replacement (close 42), a caller's shadow view
+      or warm damage can persist 1031 after recovery. A calendar edit moves
+      alignment from 16:00 to 17:00. A coherent ledger edit yields 1002
+      despite a valid seal. Two valid config shapes fail decoded rehash.
+      Keep those scripts as historical evidence. Exercise new private
+      signatures in current topic tests. Do not prescribe faulty answers.
+    baseline_checks: >-
+      From the root with that installation on R_LIBS, testthat::test_dir
+      on tests/testthat with package="ledgr", load_package="installed"
+      and filter="^(persistence-current-format|verification-store-and-codebase-gates|persistence-run-discovery|persistence-run-lifecycle|result-reads-and-explanations|state-reconstruction|snapshot-identity-and-verification|snapshot-open-and-trust|persistence-completion-evidence)$"
+      passed 872 expectations, no errors, skips or warnings. Rscript --vanilla
+      tools/debug-comparison.R --lib=<installed library> matched 57 outputs
+      over 12 workloads. These checks miss the failures above. No timing
+      threshold or private data. A DBI control on two disposable DuckDB
+      files read 7 from a read-only attachment and appended 7 by qualified
+      DBI::Id to main.dst in one transaction, leaving temp.dst empty.
+      Two successive current_transaction_id() queries differed in autocommit
+      and agreed within dbBegin. Check the actual recovery boundary including
+      caller state and rollback on each supported platform.
+    revision_2_checks: >-
+      Same installed build and environment. Use the INCOMPLETE fixture
+      at tests/testthat/test-result-reads-and-explanations.R:185-195
+      with the split setup at 205-223, run ID separate, retained substrate.
+      Rename the closed source away and repeat the same private invocation.
+      Reconnected status changed from INCOMPLETE to FAILED after
+      LEDGR_SNAPSHOT_SOURCE_ERROR. R/backtest-runner.R:401-430 calls
+      R/output-handler.R:528-536,109-115 before the return at 487-495.
+      In separate DBI ATTACH READ_ONLY controls the missing path, a short
+      text file, 65536 bytes of byte 77 and an open locked DuckDB file all
+      returned duckdb_error type IO with empty extra_info. The closed
+      control attached. Reading its first 12 bytes showed DUCK at offset 8.
+      The text lacked it. The locked file denied even the header read.
+      The transaction check at R/diagnostic-decoder.R:80-90 returned TRUE
+      after dbBegin and raised type TRANSACTION after an invalid integer
+      cast aborted the transaction. Caller rollback succeeded.
+    revision_3_check: >-
+      Windows, DuckDB 2.0.1 and DBI as above. Close a disposable file
+      with table t holding 73. On a second database ATTACH that file AS
+      caller (READ_ONLY), then AS nested (READ_ONLY). Both aliases read 73.
+      DETACH nested leaves caller readable at 73. Repeat with caller
+      read-write. The second read-only attach fails with RESOURCE_IN_USE.
+      Only caller remains, still reading 73. Alias collision and same-file
+      attachment are different controls.
+    format_and_identity: >-
+      Product tests, public behaviour, help, teaching, NEWS and schema.
+      Store schema 129 to 130, update the fingerprint. No migration, old
+      reader or missing-marker inference. In runs (R/db-schema-current.R:39-52)
+      make snapshot_id VARCHAR NOT NULL. Immediately after it add snapshot_hash
+      VARCHAR NOT NULL, snapshot_source VARCHAR NOT NULL and snapshot_locator
+      VARCHAR nullable, no defaults. CHECK admits only embedded with NULL or
+      external with a non-NULL nonblank absolute locator (rooted POSIX,
+      drive-rooted or UNC form). Validate usable native file paths at the
+      private boundary, reject relative stored values, empty IDs and roots.
+      Leave the runs.schema_version column default alone. No other DDL
+      unless LDG-3366 demonstrates a missing projection and a reviewed
+      amendment defines its minimum representation before this bump.
+      Removing db_path and data.snapshot_db_path from durable config changes
+      its bytes. Neither belongs to the identity payload (R/config-hash.R:30,35).
+      Keep snapshot rule 5, execution rule 7, diagnostic codec 2, saved sweep
+      schema 7, candidate and walk-forward identities, seeds, economics,
+      no-lookahead and all recorded times. No new dependency or public entry.
+      Helper bundles can bump separately. Rebuild the private lake once at freeze.
+    public_decisions: >-
+      Section 8 items 1-2, proposed for Type 2 review. In list keep snapshot_hash
+      in place as the registered root. Before schedule_evidence_invalid insert
+      snapshot_source (character) and snapshot_evidence_invalid (logical)
+      so the schedule flag still immediately precedes the completion and
+      valuation tail (test-persistence-run-discovery.R:157-158). In info
+      insert both before completion. Print them with identity after status
+      and completion (contracts.md:2028-2029). Preserve schedule checks.
+      TRUE means run/config ID or root disagreement, missing or malformed
+      config when a discovery row can be returned, or an absent, unsealed or mismatched
+      embedded header. FALSE requires matching embedded evidence. A consistent
+      external record yields NA logical, even when a same-ID local snapshot
+      exists. Do not expose the locator. Distinguish invalid from unchecked
+      in print. This local check covers ID, root and sealed status only.
+      Preserve DONE reopen and durable reads over an unsupported rule marker.
+      For ledgr_run_compare require local agreement on the completed rows
+      actually selected. Refuse a known mismatch by name before ranking.
+      Unchecked external evidence alone is not a mismatch.
+    refusal_order: >-
+      Preserve argument, format and specific config, schedule and terminal
+      checks. For an existing request reject differing declared inputs
+      including a different requested ID for the snapshot even at the same
+      root, source kind or locator with ledgr_run_hash_mismatch. Use
+      ledgr_run_snapshot_mismatch for disagreement within stored evidence
+      or between a read handle and the record,
+      absent bound snapshot ID or root disagreement. Never hide a conflict
+      by falling through to a local source. Only when rows are required,
+      distinguish an absent external file from an inaccessible or locked
+      file in the message under ledgr_snapshot_source_unavailable.
+      A demonstrable non-store retains ledgr_store_rebuild_required.
+      After ambiguous attachment IO failure, a readable short regular file
+      or one lacking DuckDB's signature is a negative format witness only.
+      Never admit a source by signature. If unreadable or indeterminate,
+      report unavailable. Other attachment failures including RESOURCE_IN_USE
+      are unavailable without guessing a lock or parsing messages. Do not
+      translate later store, identity or proof failures. A successful attach always
+      goes through the normal marker gate. Reject non-stores, older, newer,
+      malformed and incompatible stores there with ledgr_store_rebuild_required.
+      Keep specific unsealed and unsupported-rule errors on proof. Distinguish
+      wrong expected root from matching header with corrupt rows (existing
+      verification class, including LEDGR_SNAPSHOT_CORRUPTED). Keep specific
+      diagnostic errors. Test each branch and retire LEDGR_SNAPSHOT_SOURCE_ERROR.
+    sequencing: >-
+      One release-ready cut, three serial workstreams. 82 establishes the
+      common binding, format and admission order. 83 separates reader
+      dependencies. 84 makes explicit recovery atomic and proves the whole
+      handoff. No intermediate release or dual reader. Carry each caller
+      onto the common resolver when removing its old path. Keep existing
+      valid cases working throughout. Each ticket inherits its workstream's
+      review mode, point and reason. Dependent work waits for accepted close.
+    review_lifecycle: >-
+      Independent Claude CLI ticket-cut review at maintainer request,
+      Type 1 coverage and inputs then Type 2 grouping and review points.
+      Include the substantive Type 2 challenge to the proposed public fields,
+      refusals, recovery transaction and evidence choices before implementation.
+      The maintainer accepts the framing and decisions. Each workstream
+      then gets its own fresh Type 1 close. A design concern stops Type 1
+      with NEEDS_TYPE_2. Apply the packet findings and third-round rules.
+    cut_review: >-
+      Round 1, fresh Claude CLI Opus 5.5 on revision 1 (b0dacfed, packet
+      README 6eaeed47), CHANGES_REQUIRED in [cut_review_51.md](cut_review_51.md).
+      Revision 2 addresses F1-F10 including H1, comparison, terminal
+      protection, refusal order and the ticket split.
+    focused_review: >-
+      Round 2, fresh Claude CLI Opus 5.5 on revision 2 (395fd22f, packet
+      README 802f5dc0), PASS_AFTER_PATCHES in
+      [cut_review_51_rereview_1.md](cut_review_51_rereview_1.md).
+      F1-F10 resolved. Revision 3 addresses N1-N5 on attachment lifetime,
+      refusal precedence, terminal protection, read peaks and disclosure.
+      The maintainer owns acceptance.
+    confirmation_brief: |-
+      Mode: Type 1 focused confirmation. Brief drafted by Codex for the maintainer, who requested fresh Claude CLI review and iteration.
+
+      Are the inputs independently right and are revision 2's N1-N5 resolved without introducing a blocker? Verify against relevant contracts, code and accepted snapshot portability synthesis. Respect the NEEDS_TYPE_2 stop rule. Review the corrections only.
+      In C:/Users/maxth/Documents/GitHub/ledgr, release/v0.3.0 at fcf2cab1, see AGENTS.md, inst/design/rfc_cycle.md, inst/design/ledgr_v0_2_3_spec_packet/cut_review_51_rereview_1.md (e5ab9c82) and sibling tickets.yml Cut 51 revision 3 (13790c74, lines 10728-10934, 11932-11952, 22511-22838), README.md (f7383386).
+      Use only read-only file and search tools inside this repo. No shell, edits, implementation, delegation, commit or push. Return a concise single verdict, reasons with file:line evidence for any findings and verification limits. Do not write a file.
+    confirmation: >-
+      Round 3, 2026-12-21. PASS, fresh read-only Claude CLI Opus 5.5,
+      Type 1 on revision 3 at fcf2cab1 (tickets 13790c74, README f7383386).
+      Inputs confirmed and N1-N5 resolved. No new finding or correction.
+      Source review only. The reviewer did not rerun probes or H1.
+      The maintainer accepted all three review framings and revision 3 on 2026-12-21.
+    workstreams: [82, 83, 84]
+    verification: >-
+      Keep behaviour in plain topics per tests/README.md:59-67. No source
+      inspection, statement probes or general observers there. Use a one-off
+      development probe under dev/ outside the suite for proof and entry counts, path
+      access and write observation with positive controls. No production
+      hooks. Record inspection and probe evidence separately. Mocks in
+      tests may only provoke failure at an existing dependency boundary.
+      Show the old failure or an independent adverse control for each new
+      guarantee. Record one result and pointer per acceptance item, source
+      and environment, commands, reviewed range and test changes. Never
+      weaken a fixture or use the candidate as its own oracle. Each close
+      walks the seven shapes verbatim and records end-to-end time for its
+      path. No new per-pulse work, per-event JSON or R iteration over growing
+      evidence. Use grouped queries, typed projections and bounded proof
+      reuse.
+    resource_gate: >-
+      Apply the paired H1 gate. Qualification changes preparation queries
+      (R/history-prepare.R:29-34, R/precompute-features.R:483-495).
+      LDG-3368 owns it before workstream 82 close. Use the registered
+      Windows i9-12900K host and private Sharadar workload, High performance,
+      P-core mask 0xFFFF, idle host, outside a ledgr source tree. Fresh
+      fcf2cab1 and candidate installs with isolated schema-129 and 130
+      test stores built from identical frozen Sharadar build W1 inputs. Require identical
+      rule-5 roots and census, record daemon library origin. Do not rebuild
+      the production lake. Follow contracts.md:3791-3813 and ledgr-research
+      experiments/v0_2_2-reference/README.md (Cut 11 protocol and corrected
+      Cut 28 rerun). Register current arms and expected root before comparison.
+      On the base, Rscript h1/h1_check.R check <scratch> cut28 on copies
+      of data/h1_cut28_rerun's resource and summary CSVs reproduced
+      H1_GATE_PASS (checker 8b91b73). This only checks the historical
+      protocol. Its fixed old hashes and rounded ratios cannot certify
+      this cut. Retain the five limits on unrounded ratios. Do not waive
+      or weaken the gate. Rerun affected checks after downstream changes.
+    out_of_scope: >-
+      No shared repository, incremental storage, selective export, path
+      search, external rebinding, public split API, session-object portability,
+      compatibility layer, ledger authentication, helper bundles, inspection
+      redesign or new execution engine. No claim of whole-file safety or
+      cross-machine success from local tests. Section 9 stays conditional.
 review_gate:
   status: "retired"
   authority: "inst/design/rfc/rfc_governance_lifecycle_v0_2_2_synthesis.md Section 5, accepted 2026-10-14"
@@ -11722,6 +11960,461 @@ workstreams:
     depends_on_workstream: null
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3365 and before Cut 50 closes", reason: "Independently verify the original entitlement, ordered cash and resulting trade across the shared fold, replay and handover against arithmetic computed outside ledgr."}
+  - id: 82
+    name: "A run admits and retains exactly its bound source"
+    cut: 51
+    status: "complete"
+    depends_on_workstream: null
+    requires_review_acceptance: true
+    review: {mode: "Type 1", point: "After LDG-3368 and before workstream 83", reason: "Verify schema and proof authority independently before readers rely on the new record, including the first query and repeated attempts."}
+    preparation_diff: >-
+      R/db-schema-current.R, R/store-gate.R, R/snapshot-source.R and
+      R/run-registration.R implement the common boundary. Preparation
+      in R/experiment.R, R/history-prepare.R, R/precompute-features.R,
+      R/sweep.R and R/walk-forward.R now qualifies the selected data
+      and checks the expected root before dependent reads. R/backtest.R
+      defers substrate construction until admission. No new fold, pricing,
+      history cutoff, data field on the hot path or rule version. The
+      code-derived feature engine marker moves with the bound preparation
+      helpers. dev/feature_parity/census.R --lib=<candidate> --out=<scratch>
+      --census=dev/feature_parity/census.csv passed all 328 replacements,
+      162 bound and 166 excluded. Seven new storage helpers replace two
+      retired path helpers in the inventory.
+    relation_inventory: >-
+      Audited the 35 table names from ledgr_current_schema_definition
+      against R SQL literals, dynamic table expressions, view creation,
+      markers, system catalogues and writes. No bare persistent DML
+      target or source found. ledgr_sql expands package tokens before
+      values, ledgr_relation quotes dynamic facts, COPY and restart
+      deletes, R/rng.R:227-240 uses DBI::Id for persistent appends.
+      Temporary registrations keep private names. No shadowing views.
+      R/snapshot-hash-sql.R uses the same catalogue for the envelope's
+      data and proof. Traced run metadata, telemetry, completion, summary,
+      linked config and diagnostic axes through R/run-store.R,
+      R/walk-forward-inspection.R, R/backtest-handle.R and
+      R/diagnostic-decoder.R. Checkpoints and DDL target the run file.
+      WS83 owns reader dependency changes, including retiring the
+      temporary discovery decoder grouping. WS84 owns forced recovery
+      proof and its transaction.
+    shape_review: >-
+      One-row frame per element, bound at the end. No new row construction
+      over market or ledger data. Discovery binds existing decoder batches
+      per distinct source file.
+      Full-table subset inside a loop over ids. Group indices once by locator.
+      Per-element parsing or formatting where a vectorised call exists.
+      Quote catalogue names and resolve package SQL at statement boundaries.
+      Per-row JSON on repetitive strings. One config per run, no per-event
+      or diagnostic JSON. Repeated admission also checks the metric record.
+      Work computed and discarded, or recomputed on every call. Reuse an
+      eligible proof, skip preparation on DONE and use the substrate in carry.
+      Quadratic validators. No new pair comparison.
+      Scalar writes into an environment-held vector. Connection and proof
+      lifetime only, no growing vector updates.
+    verification_results: >-
+      Windows x64, R 4.6.1, DuckDB 2.0.1, ledgr 0.3.0. Local scratch
+      ws82-fcf2cab1 outside the checkout. Baseline fcf2cab1, candidate
+      dd8f291d (disposable install-source pin, same R files as the working
+      tree). R CMD INSTALL --no-multiarch into separate libraries.
+      Set LEDGR_INTERNAL_DEBUG=1 before load and NOT_CRAN=true for
+      testthat::test_dir("tests/testthat", package="ledgr",
+      load_package="installed", reporter="summary"). 9,418 passed
+      in 967.81 s, no failures, errors, warnings or skips. The previous
+      install accepted damaged metric JSON and changed RUNNING to DONE.
+      The new refusal and unchanged row are witnessed at
+      test-persistence-run-lifecycle.R:93-100. Rscript --vanilla
+      tools/debug-comparison.R --lib=<candidate> matched 57 outputs
+      over 12 workloads with debug off and on. Updated real row inserts
+      and failure injections for qualified DBI identifiers and DDL.
+      Initial runs exposed an unbound split INCOMPLETE decode and mocks
+      that no longer fired. Repaired both, retaining rollback and telemetry
+      checks. No change to execution entry, rule 7, rule 5, diagnostic codec
+      2 or saved sweep 7. The schema-130 bump requires rebuilding older stores.
+      R CMD build with RStudio Quarto and Pandoc, then R CMD check
+      --no-manual --no-build-vignettes --no-tests returned Status OK
+      including examples and vignette code. Full installed tests above.
+    probe_results: >-
+      Run Rscript --vanilla dev/bench/v0_2_3_cut51_portability/admission.R
+      with baseline <new.rds>, then candidate <same.rds>, from the root with
+      the corresponding installed library on R_LIBS. Same run outputs,
+      sweep result columns 1-28, test-fold answers and IDs and run/config
+      hash pairs, excluding container attributes and clocks. The pre-DDL
+      projection reference used the same AAA/CLOCK fixture now specified in
+      test-persistence-fold-evidence.R:530ff. The candidate statement trace
+      saw one ATTACH READ_ONLY and DETACH for each of fresh, DONE and nested
+      summary. Fresh had 70 change statements including schema setup.
+      DONE, conflict and summary had zero after accounting for the matched
+      create, populate and drop of summary's temporary fills table. A
+      conflict never referenced the source path. Checkpoints were counted
+      separately, including the run-store checkpoint on conflict.
+    paired_setup: >-
+      Private Sharadar build W1 (canonical-20260906T055922734354Z-78941588416a97c6,
+      adapter package f3d2ee84), 1998-01-02 through 2026-09-04.
+      Run ledgr-research experiments/dividend-build-v004/run_build.R
+      <arm-lib> <research-root> <arm-state> <arm-aggregates> build,witness,census
+      per arm. Separate schema-129 and 130 files, identical rule-5 root
+      d65c4e98e7d4a97402386aa6b63759b99152535f65f42558ca940197135b4e03,
+      5,481,906 bars, 1,166 instruments and 7,213 sessions.
+      The production lake was not rebuilt.
+    paired_protocol: >-
+      Windows i9-12900K, High performance, P-core mask 0xFFFF,
+      debug off, neutral cwd. In ledgr-research experiments/v0_2_2-reference
+      use Rscript --vanilla h1/h1_launcher.R <lib> <build-state.json>
+      <run|sweep> <new-dir> with separate R_LIBS and LEDGR_EXT_LIB.
+      For each stage run base then candidate, reverse, then base first.
+      h1_check.R collect <root> <aggregates>, then check <aggregates> cut28
+      with registered arm pins and root substituted and ratio rounding
+      removed. Also compare medians of peaks in raw resource-samples.csv.gz
+      bytes. R/parallel-workers.R:343-357 checks daemon namespace path and
+      build against each installed parent. The historical H1 summaries
+      do not report independent worker paths.
+    paired_results: >-
+      All 12 stages passed with origin checks, no other R processes
+      observed, 0.2 s requested and 0.284-0.312 s effective. Matching
+      canonical fills (8,798) and equity (7,213) digests, DONE, same
+      candidate outcomes and trade counts (4,870 and 9,385). Run elapsed
+      median 18.44 to 18.42 s, sweep 20.60 to 20.82 s. Working set and
+      private commit medians in MiB, baseline then candidate. Run parent
+      1323.42 to 1383.02 and 1347.74 to 1407.62. Sweep parent 2428.90
+      to 2413.33 and 2455.96 to 2440.83. Sweep summed private 4246.49
+      to 4228.11. Raw ratios 1.045030, 1.044429, 0.993588, 0.993840
+      and 0.995671 shown rounded, all pass before rounding. Summed working
+      set lower bound 3957.56 to 3968.19 MiB. H1_GATE_PASS and RAW_GATE_PASS.
+    dispatch_and_reads: >-
+      Same candidate and H1 experiment, seed 1. Apply history-wave-h6
+      h6_worker.R:255-308 to the H1 worker, compare final equity unrounded
+      and omit only the generated sweep ID from the reproduction key.
+      Sequential, staged and current dispatch matched on both candidates,
+      status, final equity, trades, execution seeds and snapshot, strategy,
+      feature union and reproduction-key hashes. Staged bytes 494,773,720
+      on both arms. One extra copy divided by summed private gives 11.11%
+      base and 11.16% candidate. Route shared-memory transport to the
+      maintainer under contract-verification-release-gates. No transport
+      change or memory exception in this workstream.
+      Reopen a copy of candidate run r1 with verify=TRUE and read h1-run.
+      The process-tree sampler missed a short read window. A fresh worker
+      sampled directly with ps_memory_info at requested 5 ms, with gc()
+      between reads, gave these observed private/working peaks in MiB.
+      Full diagnostics 204,405 rows, 0.588 s, 678/468 (29 samples).
+      Explain the middle nonempty instrument decision at its timestamp,
+      1 row, 1.073 s, 514/490 (67). Same instrument history 228 rows,
+      0.973 s, 652/623 (57). These are process peaks during each call,
+      not allocation deltas. Route the one-second explanation cost to WS9
+      and remeasure in LDG-3370 without weakening the trace.
+    close_review: >-
+      Round 1, fresh Claude CLI Opus 5.5, 2026-12-21, PASS_AFTER_PATCHES
+      in [ws82_close_review.md](ws82_close_review.md). F1 preserves the
+      original interrupt while invalidating a failed proof. N1 removes
+      the test-only unbound bars branch.
+    correction_checks: >-
+      Reviewed delta dd8f291d to disposable source pin 26a7224d,
+      R/snapshot-verification.R and R/derived-state.R only. Uncaught child
+      interrupt reproduced the old substitute error, then persisted the
+      contracted FAILED message on reconnect. Same installed debug command
+      with filter matching persistence-run-lifecycle, persistence-telemetry-and-recovery,
+      snapshot-identity-and-verification, snapshot-open-and-trust,
+      snapshot-trust-boundary and state-reconstruction passed 685
+      expectations in 58.26 s with no skips, warnings or failures.
+      Reran tools/debug-comparison.R on this pin (57 identical outputs)
+      and admission.R against the saved fcf2cab1 record (PROBE_PASS
+      and STATEMENTS_PASS). The paired gate and full suite above are
+      from before these corrections. The forced-failure control and
+      direct close-map cases are outside the H1 success workload.
+    focused_review: >-
+      Round 2, fresh Claude CLI Opus 5.5, 2026-12-21, PASS in
+      [ws82_close_review_rereview_1.md](ws82_close_review_rereview_1.md).
+      F1 and N1 resolved. Route optional N2, the unreachable availability
+      marks fallback, to the LDG-3371 recovery review. The maintainer accepted
+      both briefs and reviews on 2026-12-21. Workstream 82 is complete.
+      The maintainer routed both H1 observations to macro plan WS9
+      for measurement, including mori with mirai. No adoption decision.
+  - id: 83
+    name: "Inspection uses only the evidence each answer needs"
+    cut: 51
+    status: "complete"
+    depends_on_workstream: 82
+    requires_review_acceptance: true
+    review: {mode: "Type 1", point: "After LDG-3370 and before workstream 84", reason: "Verify disclosure, exact projections and proof placement against independent rows and adversarial reads before using them to judge the handoff."}
+    reader_changes: >-
+      Windows x64, R 4.6.1 and DuckDB 2.0.1. Reviewed range from accepted
+      workstream 82 on fcf2cab1 to the local reader patch. No schema,
+      economic, preparation, codec, strategy, root, run or config identity
+      change. R/run-store.R reports local agreement and checks the selected
+      inventory. R/diagnostic-decoder.R and R/availability-results.R
+      project run-side evidence. R/backtest-handle.R acquires a binding
+      on demand within an operation, R/snapshot-verification.R proves it.
+      R/walk-forward-inspection.R checks the embedded session link.
+      Updated contract-persistence-run-discovery, contract-result-read-surfaces,
+      related binding rules, Rd and NEWS. No additional public entry point.
+    shape_review: >-
+      One-row frame per element, bound at the end. Grouped SQL returns
+      counts, first stops and held frozen rows. No new row builder.
+      Full-table subset inside a loop over ids. Group once by run, split
+      frozen rows and equity before the existing per-run reducer.
+      Per-element parsing or formatting where a vectorised call exists.
+      Use vector matches for selection, time and summary lookup.
+      Per-row JSON on repetitive strings. Decode distinct configs once
+      for local agreement and feature identity. The independent schedule
+      check still verifies its own config per run. No event JSON added.
+      Work computed and discarded, or recomputed on every call. No market
+      or decoder work for discovery. Reuse an attachment for nested reads
+      and only eligible market and trace proofs. WS9 owns explanation cost.
+      Quadratic validators. Use a partitioned window for interval coverage
+      and a grouped minimum for first occurrences.
+      Scalar writes into an environment-held vector. Operation state holds
+      a connection and cleanup, no growing vector updates.
+    verification_results: >-
+      R CMD INSTALL --no-multiarch. Same installed test command and debug
+      settings as workstream 82. Sixteen installed topics from completion
+      through walk-forward, including the touched topics, 2,328 assertions
+      in 273.36 s, zero failures, errors, warnings or skips. After tightening
+      interval coverage, tools/debug-comparison.R matched all 57 outputs
+      over 12 workloads and the census passed all 328 replacements (162
+      bound). On that build,
+      persistence-fold-evidence, persistence-run-discovery,
+      persistence-run-lifecycle and result-reads-and-explanations passed
+      771 assertions in 98.95 s without errors, skips or warnings. The
+      original adverse cases exposed delayed verification inside DBI
+      dispatch wrapping named errors. Force proof before dispatch.
+    probe_results: >-
+      Run Rscript --vanilla dev/bench/v0_2_3_cut51_portability/readers.R
+      before on accepted 82 and after on first review build 83 in separate
+      installed processes.
+      Same-ID local decoy and external session run. All seven local calls
+      attached before. List, info, compare and metrics also decoded.
+      After, list/info/compare took 0.10/0.09/0.09 s, ledger/equity/returns/
+      metrics 0.07/0.04/0.05/0.08 s. No attach, path in prepared SQL,
+      market proof, hash, validation or decode. Session fills/trades,
+      diagnostics, explanation, detailed completion and summary took
+      0.12/0.11/0.16/0.20/0.06/0.14 s with one owned attach, proof and
+      detach each. One cold hash across the six and one full validation
+      before filtered reuse. No observed persistent writes. Label control
+      detected. Single traced calls, not timing gates.
+    reader_peaks: >-
+      Repeat LDG-3368 on the same host, disposable copy of candidate H1
+      run r1, verified root, fresh installed process, debug off, Balanced.
+      Use the same middle decision, GC and direct Windows process sampling
+      at requested 5 ms. Full trace 204,405 rows, 0.628 s, 736/503 MiB
+      private/working (31 samples). Point 1 row, 1.124 s, 574/530 (71).
+      Instrument 228 rows, 1.005 s, 681/648 (61). Each observed peak is
+      higher than the single WS82 observation. Point and history still
+      exceed full trace wall time. These unpaired process samples cannot
+      isolate an allocation or establish a regression. Both costs go to
+      WS9. Subsequent discovery-only interval checks do not run on these
+      paths. No change to paired preparation or worker inputs.
+    close_review: >-
+      Round 1, fresh Claude CLI Opus 5.5, 2026-12-21, PASS_AFTER_PATCHES
+      in [ws83_close_review.md](ws83_close_review.md). F1 corrected the
+      sizing currency source and closed unbound external catalogue fallback.
+      N1 one-run inventory timing routed to WS9. N2 made the discovery
+      coverage refusal explicit for consolidation in workstream 84.
+    correction_results: >-
+      First candidate diff dc2f0a81 (SHA-256 prefix against accepted 82).
+      Four new failures on that build include EUR for USD in the same-ID
+      split case. Corrected R/sizing-evidence.R, R/backtest-results.R and
+      R/snapshot-source.R. Rerun persistence-run-lifecycle, strategy-outputs
+      and result-reads-and-explanations. 772 passed in 92.86 s with no
+      failures, errors, warnings or skips. readers.R after passed with the
+      same counts, including one attach and proof for summary (0.21 s).
+      Separate fresh R processes with the accepted and corrected installs
+      opened a verified copy of H1 r1. Read the trace and the same middle
+      decision and instrument, completion, valuation, metrics, equity, fills,
+      trades and comparison, saveRDS on 82 then identical against readRDS
+      on 83. All ten answers identical including attributes. After GC,
+      ledgr_run_list on the one-run store took 0.30 s in each process
+      under concurrent checks. This is not a scaling test.
+    focused_review: >-
+      Round 2, fresh Claude CLI Opus 5.5, 2026-12-21, PASS on corrected
+      diff 828ebe4a. F1 resolved and N1 and N2 dispositions verified.
+      The maintainer accepted both framings and responses on 2026-12-21.
+      Workstream 83 is complete.
+    final_checks: >-
+      On the corrected install, tools/debug-comparison.R again matched
+      57 outputs over 12 workloads and dev/feature_parity/census.R
+      passed all 328 replacements. No new shape, fold or preparation
+      work. The source guard returns an existing binding immediately.
+      Rerun the full installed debug suite as for 82. First review build
+      with new F1 assertions, four failures only. Corrected build 828ebe4a,
+      9,579 passed in 901.57 s, zero failures, errors, warnings or skips.
+      Windows R CMD build then R CMD check --no-manual --no-build-vignettes
+      --no-tests returned Status OK including examples and vignette code.
+      In a separate fresh process use readers.R setup with the local AAA
+      instrument in EUR. Capture print(bt) and summary(bt) with observe.
+      The summary reports USD. One attach, proof and detach per call,
+      no persistent writes, one cold hash in total.
+    final_reader_peaks: >-
+      Repeat reader_peaks on corrected 828ebe4a after the other checks
+      exited. Same H1 copy protocol and order. Full trace 204,405 rows,
+      0.677 s, 650/516 MiB private/working (35 samples). Point 1 row,
+      1.099 s, 554/520 (68). History 228 rows, 0.996 s, 696/664 (63).
+      Against LDG-3368 the full read was slower with lower sampled private
+      memory. Both explanations took longer with higher observed peaks.
+      Single unpaired observations only. WS9 retains the investigation.
+      Remeasure after any later change on these paths.
+  - id: 84
+    name: "Recovery and the closed-file handoff preserve recorded economics"
+    cut: 51
+    status: "complete"
+    depends_on_workstream: 83
+    requires_review_acceptance: true
+    review: {mode: "Type 1", point: "After LDG-3372 and before Cut 51 closes", reason: "Check proof and write consistency against a reconnected store and independently reproduce the moved-file workflow before claiming portability."}
+    implementation: >-
+      Against accepted 83 on fcf2cab1. R/public-api.R owns the transaction,
+      R/derived-state.R rebuilds through the validated valued prefix and
+      compares before writing. R/run-finalize.R shares the INCOMPLETE stop
+      check. The ledger remains authoritative. No new identity, public
+      surface, dependency or fold change. The schema change belongs to 82.
+      The four amendments and all eight receiving groups are consolidated.
+      The decisions bridge remains through release closeout.
+    shape_review: >-
+      One-row frame per element, bound at the end. Replace per-pulse frames
+      with one typed equity projection and column sums in instrument order.
+      Full-table subset inside a loop over ids. Index marks and replay
+      upfront. Existing per-instrument net checks index grouped sums.
+      Per-element parsing or formatting where a vectorised call exists.
+      Compare timestamp vectors as instants and format the return once.
+      Per-row JSON on repetitive strings. Decode one config at preliminary
+      binding and again for the authoritative read, never per event.
+      Work computed and discarded, or recomputed on every call. P3 requires
+      one fresh proof even on equality. Avoid the rewrite in that case.
+      Quadratic validators. Use existing grouped checks and interval
+      matching, no pairwise scan.
+      Scalar writes into an environment-held vector. Build local typed
+      columns and append once only on change.
+    probes: >-
+      Windows x64, R 4.6.1, DuckDB 2.0.1. From the root with installed
+      arm first on R_LIBS and LEDGR_INTERNAL_DEBUG=1 before load, use
+      Rscript --vanilla on dev/bench/v0_2_3_cut51_portability scripts.
+      Pre-84 four-close AAA control, equity 1002, equal rebuild changed
+      row IDs 0-3 to 4-7, warm close 42 wrote 1031. On 84, recovery.R
+      observed four hashes. Two equal calls, no deletes or appends.
+      With a missing row a competing close 42 committed after proof.
+      One delete and append restored 1001, next proof refused. Reconnect
+      unchanged. readers.R after passed, as did admission.R baseline then
+      candidate with one fresh common RDS against clean fcf2cab1.
+    handoff: >-
+      handoff.R <new-directory> <fcf2cab1-library>. Synthetic bars, declared
+      sessions and partial completion, three IDs. All eight moves passed.
+      For original intact, absent, valid substitute and text respectively,
+      first/repeated inspection/three explicit recoveries took seconds
+      5.93/6.08/0.30, 5.65/5.58/0.38, 5.91/5.96/0.35 and 5.88/5.75/0.33.
+      Bare first/repeated inspection 0.50/0.45, 0.53/0.45, 0.53/0.47 and
+      0.53/0.53. Traced, schema template primed, concurrent checks, no gate.
+      Before/after public values and every original table agree exactly.
+      Across builds retain even generated IDs and links. Exclude clocks,
+      elapsed time, snapshot metadata log, format version and new discovery
+      fields from common columns. Compare those within the build. No claim
+      about a second machine. WS11 repeats with helpers before freeze,
+      WS12 owns teaching and WS13 independent verification.
+    verification_results: >-
+      Fresh installed testthat::test_dir processes from the root as in
+      baseline_checks. State reconstruction with completion evidence, 348
+      passed in 26.88 s. With result reads and snapshot identity and trust,
+      836 in 78.27 s. With fold accounting, walk-forward lifecycle, fills
+      and sweep restoration and corporate actions and valuation, 1005 in
+      104.77 s. No failures, errors, warnings or skips. Rscript --vanilla
+      tools/debug-comparison.R --lib=<library> matched 57 outputs across
+      12 workloads. Rscript --vanilla dev/feature_parity/census.R
+      --lib=<library> --out=<scratch> --census=dev/feature_parity/census.csv
+      passed all 328 entries. Windows R CMD build <root> passed. Both
+      R CMD check --no-manual --no-build-vignettes ledgr_0.3.0.tar.gz
+      commands include the full debug suite. See final_checks below.
+    extended_controls: >-
+      Windows installed arm. testthat::test_dir with baseline_checks and
+      diagnostic-input-gates, fills-and-sweep-restoration, promotion-commit-and-audit,
+      selection-status-and-eligibility and walk-forward-fold-lifecycle added
+      to its anchored filter. All 1905 passed in 221.76 s, no warnings or
+      skips. Includes both literal rule-5 pins and reopened W13 answers.
+      Both affected Rd files match roxygen output byte for byte.
+      On Ubuntu 24.04 WSL, R 4.6.0, DuckDB 2.0.1, installed check library
+      first on R_LIBS, rerun recovery.R and handoff.R <new-directory>.
+      Same proof and write counts. Eight moves passed with zero old-path
+      hits. Also copy the Windows populated author file alone as
+      receive/study.duckdb and keep the comparison and session RDS files
+      in a separate populated directory under the same scratch parent.
+      In receive run Rscript --vanilla <handoff.R> <parent> <repo> inspect
+      populated windows-to-wsl. Exact Windows history, same repeat, conflict
+      and variation checks, 6.015/5.907/0.354 s. This is one physical host.
+    close_review: >-
+      Round 1, fresh Claude CLI Opus 5.5, 2026-12-21, CHANGES_REQUIRED
+      in [ws84_close_review.md](ws84_close_review.md). F1 next-bar
+      carry calendar, F2 interrupt propagation, F3 amendment notices and
+      F4 rendered teaching corrected.
+    corrections: >-
+      Diff 315e7a05 against accepted 83 reproduced F1 and F2 with new
+      tests in test-walk-forward-fold-lifecycle.R and test-state-reconstruction.R.
+      The last decision executes at 18 on day eight. Both clocks now retain
+      four unchanged equity values of 1000 and carry 982. The split append
+      interrupt reaches the caller after rollback and alias cleanup.
+      Corrected diff 852d2b28 including the Quarto GFM rendering, excluding
+      routing and RFC notices. The sink and recovery now share one transaction
+      helper. No extra per-pulse work. The bar-native clock validates the
+      next opportunity with the same calendar helper as declared sessions.
+      Rerun baseline_checks command with state-reconstruction, walk-forward-fold-lifecycle,
+      persistence-completion-evidence and persistence-fold-evidence.
+      1006 passed in 151.10 s, no errors, warnings or skips.
+    focused_review: >-
+      Round 2, fresh Claude CLI Opus 5.5, 2026-12-21, PASS_AFTER_PATCHES
+      in [ws84_close_review_rereview_1.md](ws84_close_review_rereview_1.md).
+      Product fixes accepted by the reviewer. R1 restored the repository
+      renderer and R2 proves rollback with two surviving split rows.
+      Run Rscript --vanilla tools/render-vignettes-gfm.R
+      vignettes/experiment-store.qmd, then repeat with --check. Verified.
+      State reconstruction and walk-forward lifecycle, 611 passed in
+      78.11 s, no warnings or skips.
+    confirmation: >-
+      Round 3, fresh Claude CLI Opus 5.5, 2026-12-21, PASS on 7bf0c4dc.
+      Independently reran recovery.R and both topics. R1 and R2 closed
+      with no further findings.
+    integration: >-
+      First archive 3cc32e30, Windows check OK with 9712 passes.
+      Linux reported one failure, test-snapshot-open-and-trust.R:193.
+      The LDG-3367 fixture used a second connection in the same process.
+      DuckDB on Linux could attach the file and correctly refused the
+      missing snapshot ID. Reproduced in isolation. Keep the inaccessible
+      message and exact class on a real lock. Use one parallel PSOCK
+      writer, then verify both committed sentinel rows and the original
+      missing-ID refusal after release. No product, dependency or skip
+      change. Rerun snapshot-open-and-trust on both systems as in
+      baseline_checks. All 69 assertions passed on each OS.
+    integration_review: >-
+      Fresh Claude CLI Opus 5.5, 2026-12-21, PASS on the fixture-only
+      delta 7bf0c4dc to 6c0120c1. Independent inspection of the original
+      failure, corrected test and both logs confirmed that the writer
+      lock is real, the refusal unchanged and cleanup checked.
+      The maintainer accepted all four review framings and responses
+      on 2026-12-21. Workstream 84 is complete.
+    final_checks: >-
+      Corrected recovery.R, readers.R after, debug comparison and census
+      passed with unchanged counts. All eight corrected handoff.R moves
+      passed against fcf2cab1. Populated first/repeat/three recovery
+      checks in seconds, same state order, 7.12/7.09/0.42,
+      7.20/6.84/0.42, 7.09/6.89/0.36, 6.98/6.55/0.36. No persistent
+      writes on equal comparisons. Repeated recovery.R and handoff.R
+      with the corrected Ubuntu check install. All eight moves passed.
+      Windows-file-to-WSL repeat, 6.750/6.829/0.371 s with no old-path hits.
+      R CMD build <root> and R CMD check --no-manual --no-build-vignettes
+      ledgr_0.3.0.tar.gz with NOT_CRAN=true and LEDGR_INTERNAL_DEBUG=1.
+      Same archive on both systems, SHA-256
+      d1e35f2b3e7b0f776e4c4b8628c1edc4de379fb06bf1b3226abecba99c8e6a3b.
+      Both checks OK with DuckDB 2.0.1. Windows R 4.6.1 passed 9752
+      assertions in 949.56 s. Ubuntu 24.04 WSL R 4.6.0 passed 9751 in
+      1340.23 s. Neither suite reported failures, warnings or skips.
+      Compared archive sources with the checkout after the documentation
+      checks. Code, tests, help and Quarto sources match. Only the separately
+      checked reproducibility.md render changed after the build.
+    documentation_checks: >-
+      Rscript --vanilla tools/check-readme-example.R passed. Run
+      Rscript --vanilla tools/render-vignettes-gfm.R --check --all.
+      Experiment Store passed. Fifteen other articles differed. Use
+      git archive fcf2cab1 for vignettes, _quarto.yml and that renderer
+      in two scratch directories. Render the fifteen sources there
+      against clean fcf2cab1 and corrected installed libraries. Compare
+      with the renderer's freshness normalization. All fifteen were
+      stale on the baseline. Only reproducibility.md gained a difference
+      between builds, the source and evidence lines. Render it in the
+      checkout and repeat --check on that file. Verified. The fourteen
+      unrelated stale outputs remain with the WS12 editorial refresh in
+      macro_plan.md. The global freshness gate remains open.
 tickets:
   - id: "LDG-3126"
     title: "Activate the v0.2.3 ticket authority"
@@ -22280,3 +22973,463 @@ tickets:
         scope. The paired H1 resource gate does not apply.
         The final integrated gate retains the reference comparisons and
         disposition of any differences. No historical record was changed.
+  - id: "LDG-3366"
+    title: "Fix the schema and the immutable source record"
+    workstream: 82
+    status: "complete"
+    priority: "P1"
+    effort: "L"
+    dependencies: []
+    scope: >-
+      G1-G2, Section 3.1-3.3. Before changing storage, save the baseline
+      run, sweep and walk-forward answers for the handoff fixtures using
+      fresh synthetic inputs. Compare outputs across builds, never open
+      a schema-129 file as current. Check the Section 3.4 projection gate
+      before fixing the DDL. Own the stored fields and registration.
+      Land together with LDG-3367 in one build. Dropping paths without
+      switching consumers breaks R/derived-state.R:35-38 and silently
+      misroutes split readers (R/snapshot-source.R:14-21).
+    acceptance:
+      - >-
+        Compare ordered stored stopped and frozen_close evidence and its
+        projections with independent expected rows and the complete validated
+        decode on clean holds, compact pairs, stops and a held freeze.
+        Neither implicit form contributes those rows. Fix extraction errors.
+        Only a proven gap in valid evidence reopens the DDL decision.
+      - >-
+        Apply format_and_identity in both constructors. Review the normalized
+        value diff and ordinals against that DDL and the schema-129 golden
+        rows. Update both persistence-current-format CSVs, PROVENANCE.md,
+        the independent fingerprint literal and marker/refusal tests.
+        Exercise invalid combinations and missing, stale, newer and forged
+        markers, including attachments. Adapt real row inserts in fold-core,
+        persistence and split fixtures. Keep deliberate malformed stores.
+        Confirm refusal before mutation and old files unchanged on reconnect.
+      - >-
+        Insert all four binding fields with config and config hash in
+        R/run-registration.R:56-99. Remove the update at R/run-snapshot.R:99-103.
+        Public calls are embedded. Only private split creation takes an
+        explicit external input, resolved once to an absolute locator.
+        Refuse ambiguous, same-file or unusable split declarations. Obtain
+        runtime paths from the actual store and binding, never stored config.
+        Check JSON field absence and fieldwise agreement, never rehash decoded
+        JSON. Preserve all W13 identities and results including list(1L)
+        and list(1L, 2.1). Keep binding out of the config hash.
+    evidence:
+      - >-
+        tests/testthat/test-persistence-fold-evidence.R:530-565 and the pre-DDL fcf2cab1
+        probe match across all 22 fields. AAA stops at sequence 9 or
+        freezes at 9 and 10. Only one held session weighs 11/1011,
+        ending at zero. Neither holds nor the compact pair supplied it.
+      - >-
+        test-persistence-current-format.R, test-verification-store-and-codebase-gates.R,
+        test-snapshot-open-and-trust.R and fixtures/persistence-current-format/PROVENANCE.md.
+        Both constructors match all 3,008 properties and the literal marker.
+        Invalid declarations and incompatible stores refuse without mutation.
+      - >-
+        test-persistence-run-lifecycle.R and dev/bench/v0_2_3_cut51_portability/admission.R.
+        Registration writes one path-free config plus its separate binding.
+        All six parameter cases, including both W13 cases, preserve the
+        original config hash and generated or explicit ID on repeat.
+  - id: "LDG-3367"
+    title: "Resolve and qualify both catalogues for every run operation"
+    workstream: 82
+    status: "complete"
+    priority: "P1"
+    effort: "L"
+    dependencies: ["LDG-3366"]
+    scope: >-
+      Sections 3.2-3.3. Replace R/snapshot-source.R's path comparisons
+      and temporary views with one operation-scoped resolver for declared
+      and recorded sources. Move all callers including readers and recovery
+      mechanically in this workstream. Preserve the existing valid cases.
+      Workstreams 83 and 84 own dependency and recovery policy respectively.
+    acceptance:
+      - >-
+        Gate opened, supplied, borrowed, cached and attached persistent
+        catalogues. Resolve the actual run database independently of a
+        caller's USE or search path or refuse ambiguity. Qualify relations
+        on both sides, including the first run lookup, metadata, facts,
+        envelope, hash, bars, ledger, links, appends and write targets.
+        Embedded uses only the run database. External attaches read-only
+        under a fresh alias once per distinct binding in the outer operation.
+        Nested work reuses that binding. Release only owned aliases on every
+        exit. This mechanical switch permits a split reader to attach once
+        per operation until LDG-3370 restricts it to dependent reads.
+        No binding held on a handle or pooled connection. Preserve caller
+        objects and aliases. Test temp shadows on both sides, a colliding
+        alias, a changed current catalogue, alternating bindings and a
+        forced failure followed by another operation on that connection.
+        Repeat revision_3_check with the source under another caller alias.
+        Verify the recorded source through a fresh alias where permitted.
+        Otherwise refuse as unavailable. Never borrow or detach the caller
+        alias. Verify caller data and attachment survival in both cases.
+      - >-
+        On supplied and split connections shadow every current persistent
+        table with misleading temporary relations from the catalogue.
+        Check controls resolve the shadows unqualified. Require exact
+        answers, writes to the intended targets only and surviving caller
+        objects. At close record a one-off relation inventory for owned
+        connections too, tracing dynamic SQL, appends, views, and both
+        catalogues through nested and linked operations. Exercise the
+        refusal_order controls including readable junk, a locked source,
+        an unmarked database and a valid store lacking the bound ID.
+      - >-
+        Run-bound proof requires expected root on hits and misses. Match
+        ID, sealed status, rule and actual source key. Preserve invalidation,
+        PID isolation, forced open and no cache for unresolved or memory
+        stores. Count proofs on original, copy, warm repeat, wrong expected
+        root and restored header after failure. Prove a copy cannot inherit
+        the original's entry. No binding derived from stored paths.
+    evidence:
+      - >-
+        test-state-reconstruction.R:122ff and test-persistence-current-format.R.
+        Supplied connections with USE redirected keep caller objects, aliases
+        and current database. Two files named study return 1001, 1004,
+        then 1001. Caller read-only permits a fresh attachment, read-write
+        refuses. The next operation succeeds with no leaked alias.
+      - >-
+        relation_inventory and test-snapshot-open-and-trust.R:153ff.
+        All 35 temporary controls survive both shadow runs. Persistent
+        writes and reads agree. Junk, missing, locked, unmarked, stale,
+        incompatible and absent-ID cases preserve distinct refusals.
+      - >-
+        admission.R and test-snapshot-identity-and-verification.R.
+        A copy hashes once then hits. Wrong expectation invalidates
+        without hashing. Restoring the header after a second mismatch
+        requires another proof. Memory, PID and forced-open controls pass.
+  - id: "LDG-3368"
+    title: "Admit new and repeated runs against the right facts before execution"
+    workstream: 82
+    status: "complete"
+    priority: "P1"
+    effort: "M"
+    dependencies: ["LDG-3367"]
+    scope: >-
+      Section 3.3 and Section 8 items 4-5. Trace preparation through
+      R/experiment.R, R/history-prepare.R, R/backtest.R, R/backtest-runner.R,
+      registration, restart and walk-forward. Keep one fold and the existing
+      substrate-owner guard. Delete the null-substrate carry branch and its
+      unused recovery helper at R/walk-forward.R:807-816,1194ff.
+    acceptance:
+      - >-
+        Establish the intended source and expected root before the first
+        dependent read including preparation and the pre-registration
+        fact-knowledge check. Use opposing fact evidence in the split stores
+        in both directions. Count entry to the fold and full proofs. No
+        unproved run or sweep, extra hash per candidate, fold or pulse,
+        or forced recovery in carry. Reuse an eligible outer proof. Check
+        production debug off and on, seeded results and continuous carry
+        including the Cut 50 late-credit case.
+      - >-
+        A new ID failing proof or knowledge leaves no row or artifacts.
+        ledgr_fact_knowledge_missing precedes every side effect even on a
+        matching unfinished run (contracts.md:1495-1498). Its row and
+        evidence remain unchanged. Test a repeat naming a different
+        snapshot ID at the same root as a request conflict.
+        Identify an existing request without mutating it. Reconcile row,
+        config, handle or request, locator, metric context and identity
+        before reuse, deletion or replacement. Preserve generated and
+        explicit IDs, conflicts and the FAILED guard on matched unfinished
+        attempts on source proof failure, distinct from knowledge refusal.
+        A conflicting request or a
+        terminal row stays untouched. Observe status and artifacts after
+        reconnect and exercise errors and interrupts. Reverse the measured
+        split INCOMPLETE failure in revision_2_checks, including unchanged
+        telemetry and provenance. Retire the obsolete source wrapper at
+        R/run-snapshot.R:11-19. New post-registration universe or window
+        coverage failures still record FAILED.
+      - >-
+        DONE returns after admission without another proof or execution.
+        INCOMPLETE repeat and reopen prove the calendar and validate exact
+        prefix and stop evidence. Valid committed completion on RUNNING or
+        FAILED finalises alone. Refuse contradictions. Otherwise restart
+        matching unfinished work atomically at pulse one, exactly one opening.
+        Compare original, repeated and restarted evidence including schedule,
+        provenance, ledger, diagnostics and completion. Retain all specific
+        refusals. No pulse resume.
+      - >-
+        Run the full debug suite on this common layer and the resource_gate
+        before close. Alternate three repetitions per arm for the full
+        monthly momentum run and two-worker n=20/40 sweep. Sample the tree
+        about every 0.2 s. Require all five median ratios at most 1.10,
+        disclose summed working set and elapsed. Record dispatch parity,
+        transport ratio and routing at 10 percent, diagnostic and explanation
+        peaks and the final preparation diff. A miss needs correction or
+        explicit maintainer exception, visible limit and routed follow-up.
+    evidence:
+      - >-
+        test-provider-knowledge-and-timing.R:332ff and admission.R.
+        Opposing split facts select only the source. Cold run one hash,
+        warm repeat none, sweep two folds and walk-forward six with no
+        extra full hash. Wrong root never enters the fold. The carry and
+        Cut 50 witnesses pass on the shared substrate.
+      - >-
+        test-persistence-run-lifecycle.R, test-provider-knowledge-and-timing.R
+        and test-persistence-fold-evidence.R:177ff. No new attempt on
+        proof or knowledge refusal. Matching unfinished proof failure
+        persists FAILED. Conflicts, knowledge refusal and split terminal
+        repeat or reopen leave the row and its evidence intact.
+      - >-
+        test-persistence-completion-evidence.R, test-persistence-telemetry-and-recovery.R
+        and test-persistence-fold-evidence.R:258ff,421ff. DONE skips execution,
+        INCOMPLETE validates its prefix, valid committed completions only
+        finalise and contradictions refuse. Rollback and restart give one
+        opening and the original economics.
+      - >-
+        Workstream 82 verification_results, paired_results and
+        dispatch_and_reads. Full debug suite and all five H1 gates passed.
+        The 11.16% transport share goes to the maintainer. Reader cost
+        goes to WS9 with the LDG-3370 repeat.
+  - id: "LDG-3369"
+    title: "Report the registered root and exact local discovery evidence"
+    workstream: 83
+    status: "complete"
+    priority: "P1"
+    effort: "M"
+    dependencies: ["LDG-3368"]
+    scope: >-
+      G5, P4 and W11. Replace the header substitution at R/run-store.R:138-149
+      and indirect trace reads at R/run-store.R:1018 and R/valuation-summary.R:637-643
+      with codec-owned, grouped run-side projections. Apply public_decisions.
+    acceptance:
+      - >-
+        Check list and info names, types, order, printed meaning and root
+        on empty and mixed inventories with healthy, flagged and archived
+        neighbours. Substitute a valid same-ID different-root snapshot,
+        disagree on config ID and root separately, and remove a header.
+        Flag unreadable config where otherwise listable, without suppressing
+        independent refusals. Preserve snapshot scoping. Exercise external
+        discovery with a local
+        snapshot of the same ID and independently exercise the private
+        split store with no local snapshot. No new public lookup. No locator,
+        external contact, market proof or whole-trace decode for discovery.
+        Open refuses embedded disagreement before returning a handle.
+      - >-
+        Compare completion and valuation projections exactly to the
+        LDG-3366 controls. Order stopped IDs by diagnostic sequence before
+        taking distinct nonempty IDs. Keep unknown, empty and known lists,
+        FAILED with retained completion, schedule errors and flags, telemetry
+        missingness and the filtered INCOMPLETE footer. Check coverage,
+        summary hash and completion integrity. Preserve held quantity,
+        decision or marked-valuation filters, time and instrument order
+        and reducer. A notice alone contributes no session. A held frozen
+        decision without equity counts a session but supplies no weight.
+      - >-
+        Exercise ledgr_run_compare (R/run-store.R:733-790) with default
+        and explicit selection, archives and mixed statuses. After normal
+        missing-ID and non-DONE handling, refuse any selected flagged run
+        with ledgr_run_snapshot_mismatch naming every selected mismatched
+        run in one refusal. Test two mismatches. No silent omission.
+        Healthy IDs still compare exactly. Preserve order, counts, timing
+        disclosure, valuation flags and raw metrics. No external contact.
+    evidence:
+      - >-
+        test-persistence-run-discovery.R:254ff, test-result-reads-and-explanations.R
+        and test-persistence-run-lifecycle.R:119ff. Empty, mixed and archived
+        disclosure, same-ID substitution, malformed config, missing header,
+        flag meaning and both split cases. Embedded open refuses disagreement.
+        readers.R supplies the positive attachment and decode controls.
+      - >-
+        test-persistence-fold-evidence.R:353ff,542ff compares physical and
+        logical evidence with pairs and holds. One session, exact 11/1011,
+        zero weight without equity, zero ending value, nonempty sequence
+        order despite duplicates. Damaged extent, count and summary refuse.
+        Existing discovery, completion and schedule tests retain missingness,
+        filtered footer and refused-read checks.
+      - >-
+        test-persistence-run-discovery.R exercises default, explicit,
+        archived, missing and unfinished selection, two named mismatches
+        together and unchanged healthy rows including duplicates. External
+        comparison succeeds without its source in test-result-reads-and-explanations.R.
+  - id: "LDG-3370"
+    title: "Prove only the snapshot-dependent answers, including linked runs"
+    workstream: 83
+    status: "complete"
+    priority: "P1"
+    effort: "L"
+    dependencies: ["LDG-3369"]
+    scope: >-
+      G2-G3, P2, W4 and W9-W10. Trace the entire Section 3.4 reader table
+      from public calls and private split handles. Remove eager attachment
+      in R/backtest-handle.R:186-199 and the independent unverified opens in
+      R/availability-results.R:301-311,517-532. Check each linked run's
+      binding and each diagnostic proof against the actual inputs.
+    acceptance:
+      - >-
+        With the external source absent, repeat the regression at
+        tests/testthat/test-result-reads-and-explanations.R:205-248.
+        Verify exact ledger, equity, returns, metrics, bar-native fills and
+        trades after local agreement. No alignment for empty fills. Use
+        completion presence and complete_performance for withholding
+        annualised metrics. Cover missing evidence, incomplete and complete.
+        No market or diagnostic proof for independent reads. Guard against
+        external contact even if a same-ID local snapshot is available.
+      - >-
+        Calendar-aligned fills and trades, detailed completion with evidence,
+        diagnostic results, explanations, snapshot-backed availability,
+        valuation, corporate actions and warmup, backtest print and summary
+        and INCOMPLETE open prove before use. Check fresh verify=FALSE
+        after changing only volume or the session close. A missing required
+        source refuses by name. A valid but ambiguous or absent association
+        stays typed missing. Keep booked time separate. Require whole-trace
+        validation or its valid proof even on a filtered explanation.
+        Corrupt outside the filter, test dynamic membership, cached handles
+        and a changed linked source. Never execute user code, write back
+        results or silently recover. Check callbacks and persistent rows.
+        Propagate named refusals through summary including the warmup catch
+        at R/backtest-results.R:917-920. Preserve the marker contrast in
+        test-result-reads-and-explanations.R:160-200.
+      - >-
+        LDG-3370 owns final reader measurements. Repeat the H1 full
+        ledgr_results(bt, "diagnostics") and ledgr_run_explain() read
+        peaks on these readers before workstream 83 closes. Report against
+        LDG-3368 and route material cost to WS9 without weakening evidence.
+        Repeat if later cuts change the measured path. A reader-only change
+        does not trigger the five paired preparation and worker ratios.
+    evidence:
+      - >-
+        test-result-reads-and-explanations.R:205ff and
+        test-persistence-run-lifecycle.R:119ff. Rename the source after
+        warming both proofs. Identical local results, no empty alignment and
+        missing, complete and truncated metrics. INCOMPLETE prefix equity
+        1010 and 1011, three annualised metrics withheld. See reader probe.
+      - >-
+        test-result-reads-and-explanations.R:160ff covers marker contrast,
+        absent source, redirected warm handle, mutated volume and session
+        close on unverified reopen, warmup failure and persistent rows.
+        test-persistence-fold-evidence.R checks fixed and dynamic filtered
+        reads after damage outside the answer. test-walk-forward-fold-lifecycle.R
+        refuses changed linked source and root. Existing timing, calendar,
+        callback and telemetry controls retained.
+      - >-
+        See workstream 83 final_reader_peaks for three H1 calls and LDG-3368
+        dispatch_and_reads for controls. Macro plan WS9 tracks the measured
+        transport and inspection costs. No preparation or worker change.
+  - id: "LDG-3371"
+    title: "Make explicit reconstruction prove and replace one consistent state"
+    workstream: 84
+    status: "complete"
+    priority: "P1"
+    effort: "L"
+    dependencies: ["LDG-3370"]
+    scope: >-
+      G4, P3 and Section 8 item 3. At R/public-api.R:183-222 and
+      R/derived-state.R:1-209 move the transaction boundary ahead of the
+      authoritative reads. Use one owned transaction spanning run lookup,
+      complete fresh proof, source reads, ledger replay, comparison and
+      replacement. Recheck any preliminary binding inside it. Attach and
+      release outside if needed. Refuse a caller transaction with ledgr_invalid_con
+      before reading store markers. Check transaction state without a trial
+      BEGIN (R/diagnostic-decoder.R:80-90). Refuse an already aborted
+      transaction under the same class. Never commit or roll back caller work.
+    acceptance:
+      - >-
+        W3-W8. Recompute the bound root even on a warm hit and even if
+        equity appears equal. Check valid split then embedded on the same
+        connection, caller shadows and attachment cleanup on success and
+        error. An intact cold copy recovers independently. Wrong source,
+        damaged rows warm and cold (also with a verified original), ambiguous
+        state and detected contradictions refuse before replacement.
+        Cross each damage case with intact, missing and partial destinations.
+        Check all stored rows again after reconnect.
+      - >-
+        Compare exact ordered values against saved correct outputs. Prove
+        no write on equality by observing the write boundary. Repair absent,
+        partial and wrong projections atomically. Force an error between
+        deletion and append and verify rollback. Exercise a competing edit
+        between proof and use, requiring a consistent view or refusal.
+        Verify active and aborted caller states separately. Caller data
+        survives and only the caller rolls back. Check unchanged row IDs
+        as well as values on equality.
+        Preserve cash and position identities, valued prefix, later executed
+        fills outside that prefix, and empty-prefix refusal without invention.
+        W12 remains a limit. A coherent ledger edit can still change 1001
+        to 1002. Do not equate snapshot proof with ledger authentication.
+    evidence:
+      - >-
+        test-state-reconstruction.R, test-persistence-completion-evidence.R
+        and recovery.R. Five embedded and three external damage cases each
+        crossed with three destinations. Compare all tables and row IDs
+        after reconnect. Wrong source, caller shadows and alias lifetime
+        checked. Split followed by embedded uses its own marks.
+      - >-
+        test-state-reconstruction.R and recovery.R verify an exact no-op,
+        missing and partial repairs, a small cash difference, rollback
+        after a failed append, active and aborted caller transactions,
+        competing edit and valued prefix including no-valued refusal.
+        A coherent ledger edit still moves 1001 to 1002 with a valid seal.
+  - id: "LDG-3372"
+    title: "Demonstrate the moved-file workflow and consolidate the contracts"
+    workstream: 84
+    status: "complete"
+    priority: "P1"
+    effort: "M"
+    dependencies: ["LDG-3371"]
+    scope: >-
+      G1 and Section 6, W1-W2 and integration. Run the entire WS11 move
+      matrix and retain reproducible evidence. Update all eight receiving
+      groups, reconcile Section 7's four amendments and pending notices,
+      decisions.md and RFC routing at implementation. Retain historical
+      decisions. Update roxygen and generated help, condition aliases and
+      prose, examples, affected teaching and v0.3.0 NEWS in this cut.
+    acceptance:
+      - >-
+        From fresh processes create, close, copy, rename and reopen under
+        another directory and working directory, including relative creation.
+        Cover both clocks, bare and populated files, multiple IDs, DONE,
+        INCOMPLETE, archive, saved sweep, promotion note and walk-forward
+        links. Leave the old path intact, missing, replaced by a valid
+        same-ID store or a non-store. Instrument path tests, normalization,
+        opens and attachment SQL independently of output, with a positive
+        control that consults the old path. Require zero such accesses.
+      - >-
+        Compare to pre-move evidence and the clean baseline controls
+        exactly for roots, identities, completion, ledger, fills, cash,
+        fees, equity, diagnostics, explanations and selection. Check links
+        within each build and account explicitly for generated IDs, paths
+        and volatile telemetry across builds. Verify no callbacks or writes
+        on inspection, repeat and conflict semantics, then run a distinct
+        variation on the copy. Recheck sealed inputs and original history.
+        Measure first and repeated reads separately from explicit recovery.
+      - >-
+        Execute a redistributable example with a fill and missed purchase.
+        Explain closing before copying to a writable folder, compatible
+        builds, inventory of all snapshots including archives, whole-file
+        disclosure of other work,
+        code, notes and data, redistribution rights, trust limits and the
+        stronger recovery check. WS11 repeats with helpers before freeze.
+        WS12 teaches it. WS13 independently repeats with installed candidate
+        and rendered instructions on a second machine, preferably another OS.
+      - >-
+        Rerun baseline topics plus affected lifecycle, split, diagnostic,
+        selection and carry cases in fresh processes. Run the full debug
+        suite, tools/debug-comparison.R, package build and check on Windows,
+        Linux tests and check under WSL before push, installed rule-5 pins,
+        governance and documentation checks. Report exact commands and
+        results. Keep the integrated references, final resource measurements
+        and release-only terminal check with their existing owners.
+    evidence:
+      - >-
+        handoff.R creates relative stores, closes, copies, renames and
+        inspects in separate working directories and processes. All eight
+        cells include verified opens. Zero author-path hits after positive
+        file, normalization, open and ATTACH controls.
+      - >-
+        handoff.R and admission.R matched cross-build results and selection
+        including promotion and walk-forward links, six parameter shapes,
+        full within-build history. No observed writes, folds or callbacks
+        during inspection, repeat, conflict or equal recovery. A distinct
+        variation entered the fold, called strategy and ended at 1013.75
+        on each populated copy. Sealed inputs and other rows unchanged.
+      - >-
+        vignettes/experiment-store.qmd, experiment with cash 25, one
+        share filled at 11 and ten requested next, insufficient_cash.
+        Executed in a fresh installed R process. Whole-file disclosure,
+        trust, redistribution and compatible writable copies covered.
+        Roxygen, generated help, NEWS and contract routes updated.
+      - >-
+        See tickets.yml workstream 84 verification_results and handoff.
+        Installed checks cover the rule-5 pins and the affected topics.
+        WS9 retains integrated measurements. The terminal check remains
+        a release gate.

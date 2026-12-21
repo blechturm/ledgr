@@ -1,7 +1,8 @@
 ledgr_run_config <- function(config,
                              run_id = NULL,
                              metric_context = NULL,
-                             history_substrate) {
+                             history_substrate,
+                             snapshot_source = NULL) {
   control <- list()
   if (is.list(config) &&
     is.list(config$engine) &&
@@ -13,7 +14,8 @@ ledgr_run_config <- function(config,
     run_id = run_id,
     control = control,
     metric_context = metric_context,
-    history_substrate = history_substrate
+    history_substrate = history_substrate,
+    snapshot_source = snapshot_source
   )
 }
 
@@ -41,6 +43,14 @@ ledgr_run_config <- function(config,
 #'   only by memory-backed sweep execution ([ledgr_sweep()]); committed
 #'   durable runs fail closed with `ledgr_compiled_spot_fifo_unavailable`.
 #' @return A `ledgr_backtest` object.
+#' @section Run storage:
+#' A public run records its snapshot ID and sealed content hash in the
+#' same DuckDB file as the snapshot. Its stored configuration contains no
+#' database paths. After closing all connections, you can copy the file
+#' and reopen it with [ledgr_snapshot_open()] and [ledgr_run_open()].
+#' Reusing a run ID with another snapshot ID is a conflict even when
+#' both snapshots have identical content. A failed source check creates
+#' no run. Missing fact knowledge leaves an existing attempt unchanged.
 #' @section Early exit:
 #' If a run stops by an error or an interrupt after its row was created, for
 #' example during feature computation or under an R time limit, its status is
@@ -187,15 +197,6 @@ ledgr_run_experiment <- function(exp,
     rlang::abort("Experiment snapshot must provide start/end metadata, or opening$date must provide start.", class = "ledgr_invalid_experiment")
   }
 
-  if (is.null(history_substrate)) {
-    history_substrate <- ledgr_history_substrate_for_experiment(
-      exp,
-      meta = ledgr_precompute_snapshot_meta(exp$snapshot),
-      end = if (!isTRUE(exp$availability$active) && !is.null(final_execution)) max(end, final_execution) else end,
-      coverage_start = start
-    )
-  }
-
   config <- ledgr_config(
     snapshot = exp$snapshot,
     universe = exp$universe,
@@ -229,14 +230,20 @@ ledgr_run_experiment <- function(exp,
     history_policy = exp$history_policy,
     strategy_state = exp$strategy_state,
     price_basis = exp$data_identity$price_basis,
-    snapshot_hash = exp$snapshot_hash %||% ledgr_snapshot_stored_hash(exp$snapshot),
+    snapshot_hash = exp$snapshot_hash,
     quantity_step = exp$quantity_step
   )
 
+  # Leave preparation lazy until admission identifies a repeated request
+  # and proves its source. No market data is read to construct the config.
   result <- ledgr_run_config(
     config,
     metric_context = exp$metric_context,
-    history_substrate = history_substrate
+    history_substrate = history_substrate %||% ledgr_history_substrate_for_experiment(
+      exp,
+      end = if (!isTRUE(exp$availability$active) && !is.null(final_execution)) max(end, final_execution) else end,
+      coverage_start = start
+    )
   )
   new_ledgr_backtest(
     run_id = result$run_id,

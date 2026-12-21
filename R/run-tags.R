@@ -71,11 +71,11 @@ ledgr_run_tag <- function(snapshot, run_id, tags) {
   for (tag in tags) {
     DBI::dbExecute(
       opened$con,
-      "
-      INSERT INTO run_tags (run_id, \"tag\", created_at_utc)
+      ledgr_sql(opened$con, "
+      INSERT INTO {run}run_tags (run_id, \"tag\", created_at_utc)
       VALUES (?, ?, ?)
       ON CONFLICT DO NOTHING
-      ",
+      "),
       params = list(run_id, tag, created_at)
     )
   }
@@ -123,12 +123,12 @@ ledgr_run_untag <- function(snapshot, run_id, tags = NULL) {
   ledgr_run_store_assert_run_exists(opened$con, run_id, snapshot_id = snapshot_id)
 
   if (is.null(tags)) {
-    DBI::dbExecute(opened$con, "DELETE FROM run_tags WHERE run_id = ?", params = list(run_id))
+    DBI::dbExecute(opened$con, ledgr_sql(opened$con, "DELETE FROM {run}run_tags WHERE run_id = ?"), params = list(run_id))
   } else {
     placeholders <- paste(rep("?", length(tags)), collapse = ", ")
     DBI::dbExecute(
       opened$con,
-      sprintf("DELETE FROM run_tags WHERE run_id = ? AND \"tag\" IN (%s)", placeholders),
+      sprintf(ledgr_sql(opened$con, "DELETE FROM {run}run_tags WHERE run_id = ? AND \"tag\" IN (%s)", format = TRUE), placeholders),
       params = c(list(run_id), as.list(tags))
     )
   }
@@ -176,25 +176,25 @@ ledgr_run_tags <- function(snapshot, run_id = NULL) {
   if (is.null(run_id)) {
     out <- DBI::dbGetQuery(
       opened$con,
-      "
+      ledgr_sql(opened$con, "
       SELECT rt.run_id, rt.tag, rt.created_at_utc
-      FROM run_tags rt
-      INNER JOIN runs r ON r.run_id = rt.run_id
+      FROM {run}run_tags rt
+      INNER JOIN {run}runs r ON r.run_id = rt.run_id
       WHERE r.snapshot_id = ?
       ORDER BY rt.tag, rt.run_id
-      ",
+      "),
       params = list(snapshot_id)
     )
   } else {
     out <- DBI::dbGetQuery(
       opened$con,
-      "
+      ledgr_sql(opened$con, "
       SELECT rt.run_id, rt.tag, rt.created_at_utc
-      FROM run_tags rt
-      INNER JOIN runs r ON r.run_id = rt.run_id
+      FROM {run}run_tags rt
+      INNER JOIN {run}runs r ON r.run_id = rt.run_id
       WHERE rt.run_id = ? AND r.snapshot_id = ?
       ORDER BY rt.tag, rt.run_id
-      ",
+      "),
       params = list(run_id, snapshot_id)
     )
   }

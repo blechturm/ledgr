@@ -83,14 +83,19 @@ ledgr_run_store_fetch <- function(con, include_archived = FALSE, run_id = NULL, 
     where <- c(where, "COALESCE(r.archived, FALSE) = FALSE")
   }
   if (!is.null(run_id)) {
-    where <- c(where, sprintf("r.run_id = %s", quote_string(run_id)))
+    where <- c(where, if (length(run_id)) sprintf("r.run_id IN (%s)", quote_values(run_id)) else "FALSE")
   }
   if (!is.null(snapshot_id)) {
     where <- c(where, sprintf("r.snapshot_id = %s", quote_string(snapshot_id)))
   }
   where_sql <- if (length(where) > 0L) paste("WHERE", paste(where, collapse = " AND ")) else ""
   sql <- sprintf(
-    "SELECT r.* FROM runs r %s ORDER BY r.created_at_utc, r.run_id",
+    ledgr_sql(con, paste(
+      "SELECT r.*, s.status AS header_status, s.snapshot_hash AS header_root",
+      "FROM {run}runs r LEFT JOIN {run}snapshots s",
+      "ON r.snapshot_source = 'embedded' AND s.snapshot_id = r.snapshot_id",
+      "%s ORDER BY r.created_at_utc, r.run_id"
+    ), format = TRUE),
     where_sql
   )
   out <- DBI::dbGetQuery(con, sql)
@@ -121,13 +126,23 @@ ledgr_run_store_fetch <- function(con, include_archived = FALSE, run_id = NULL, 
   for (col in setdiff(canonical_cols, names(out))) {
     ensure_col(col, NA)
   }
-  if ("config_json" %in% names(out) && nrow(out) > 0L) {
-    out$feature_set_hash <- vapply(
-      out$config_json,
-      ledgr_run_store_config_feature_set_hash,
-      character(1)
-    )
-  }
+  # Inspect each distinct config once, including malformed neighbours.
+  # A local snapshot with the same ID says nothing about an external run.
+  json <- unique(out$config_json)
+  configs <- lapply(json, function(x) {
+    if (!ledgr_binding_text(x)) return(NULL)
+    tryCatch(ledgr_json_read_config(x), error = function(e) NULL)
+  })
+  at <- match(out$config_json, json)
+  out$feature_set_hash <- vapply(configs, ledgr_run_store_config_feature_set_hash, character(1))[at]
+  out$snapshot_evidence_invalid <- vapply(seq_len(nrow(out)), function(i) {
+    cfg <- configs[[at[[i]]]]
+    if (!ledgr_snapshot_config_agrees(cfg, out$snapshot_id[[i]], out$snapshot_hash[[i]])) return(TRUE)
+    if (out$snapshot_source[[i]] == "external") return(NA)
+    !identical(out$header_status[[i]], "SEALED") ||
+      !identical(out$header_root[[i]], out$snapshot_hash[[i]])
+  }, logical(1))
+  canonical_cols <- c(canonical_cols, "snapshot_source", "snapshot_evidence_invalid")
   out$archived[is.na(out$archived)] <- FALSE
   out$n_trades <- rep(0L, nrow(out))
 
@@ -135,23 +150,10 @@ ledgr_run_store_fetch <- function(con, include_archived = FALSE, run_id = NULL, 
   if (length(run_ids) > 0L) {
     run_id_sql <- quote_values(run_ids)
 
-    snap_ids <- unique(as.character(stats::na.omit(out$snapshot_id)))
-    if (length(snap_ids) > 0L) {
-      snapshots <- DBI::dbGetQuery(
-        con,
-        sprintf(
-          "SELECT snapshot_id, snapshot_hash FROM snapshots WHERE snapshot_id IN (%s)",
-          quote_values(snap_ids)
-        )
-      )
-      snap_idx <- match(as.character(out$snapshot_id), as.character(snapshots$snapshot_id))
-      out$snapshot_hash <- snapshots$snapshot_hash[snap_idx]
-    }
-
     tags <- DBI::dbGetQuery(
       con,
       sprintf(
-        "SELECT run_id, tag FROM run_tags WHERE run_id IN (%s) ORDER BY run_id, tag",
+        ledgr_sql(con, "SELECT run_id, tag FROM {run}run_tags WHERE run_id IN (%s) ORDER BY run_id, tag", format = TRUE),
         run_id_sql
       )
     )
@@ -177,7 +179,7 @@ ledgr_run_store_fetch <- function(con, include_archived = FALSE, run_id = NULL, 
     provenance <- DBI::dbGetQuery(
       con,
       sprintf(
-        "SELECT %s FROM run_provenance WHERE run_id IN (%s)",
+        ledgr_sql(con, "SELECT %s FROM {run}run_provenance WHERE run_id IN (%s)", format = TRUE),
         paste(prov_cols, collapse = ", "),
         run_id_sql
       )
@@ -194,7 +196,7 @@ ledgr_run_store_fetch <- function(con, include_archived = FALSE, run_id = NULL, 
     telemetry <- DBI::dbGetQuery(
       con,
       sprintf(
-        "SELECT %s FROM run_telemetry WHERE run_id IN (%s)",
+        ledgr_sql(con, "SELECT %s FROM {run}run_telemetry WHERE run_id IN (%s)", format = TRUE),
         paste(telem_cols, collapse = ", "),
         run_id_sql
       )
@@ -207,7 +209,7 @@ ledgr_run_store_fetch <- function(con, include_archived = FALSE, run_id = NULL, 
     equity <- DBI::dbGetQuery(
       con,
       sprintf(
-        "SELECT run_id, ts_utc, equity FROM equity_curve WHERE run_id IN (%s) ORDER BY run_id, ts_utc",
+        ledgr_sql(con, "SELECT run_id, ts_utc, equity FROM {run}equity_curve WHERE run_id IN (%s) ORDER BY run_id, ts_utc", format = TRUE),
         run_id_sql
       )
     )
@@ -277,16 +279,8 @@ ledgr_run_store_equity_stats <- function(equity, run_ids) {
   )
 }
 
-ledgr_run_store_config_feature_set_hash <- function(config_json) {
-  # Read-time projection from stored config_json; no DB column in v0.1.9.1.
-  # If this becomes a hot filter dimension, promote it through a schema change.
-  if (is.null(config_json) || length(config_json) != 1L || is.na(config_json) || !nzchar(config_json)) {
-    return(NA_character_)
-  }
-  cfg <- tryCatch(
-    ledgr_json_read_config(config_json),
-    error = function(e) NULL
-  )
+ledgr_run_store_config_feature_set_hash <- function(cfg) {
+  if (!is.list(cfg) || !is.list(cfg$features)) return(NA_character_)
   value <- cfg$features$feature_set_hash
   if (is.character(value) && length(value) == 1L && !is.na(value) && nzchar(value)) {
     return(value)
@@ -305,6 +299,7 @@ ledgr_run_store_config_risk_chain_hash <- function(config_json) {
     ledgr_json_read_config(config_json),
     error = function(e) NULL
   )
+  if (!is.list(cfg) || !is.list(cfg$risk_chain)) return(NA_character_)
   value <- cfg$risk_chain$risk_chain_hash
   if (is.character(value) && length(value) == 1L && !is.na(value) && nzchar(value)) {
     return(value)
@@ -339,7 +334,7 @@ ledgr_run_store_assert_run_exists <- function(con, run_id, snapshot_id = NULL) {
   }
   row <- DBI::dbGetQuery(
     con,
-    paste("SELECT run_id FROM runs WHERE", where),
+    paste(ledgr_sql(con, "SELECT run_id FROM {run}runs WHERE"), where),
     params = params
   )
   if (nrow(row) != 1L) {
@@ -363,12 +358,12 @@ ledgr_compare_runs_fill_stats <- function(con, run_ids) {
   rows <- DBI::dbGetQuery(
     con,
     sprintf(
-      "
+      ledgr_sql(con, "
       SELECT *
-      FROM ledger_events
+      FROM {run}ledger_events
       WHERE run_id IN (%s) AND event_type IN ('CASHFLOW', 'DISPOSITION', 'FILL')
       ORDER BY run_id, event_seq
-      ",
+      ", format = TRUE),
       placeholders
     ),
     params = as.list(run_ids)
@@ -417,7 +412,7 @@ ledgr_compare_runs_metric_stats <- function(con, run_ids, metric_kernel) {
   rows <- DBI::dbGetQuery(
     con,
     sprintf(
-      "SELECT %s FROM equity_curve WHERE run_id IN (%s) ORDER BY run_id, ts_utc",
+      ledgr_sql(con, "SELECT %s FROM {run}equity_curve WHERE run_id IN (%s) ORDER BY run_id, ts_utc", format = TRUE),
       paste(select_cols, collapse = ", "),
       placeholders
     ),
@@ -644,6 +639,10 @@ ledgr_run_info_from_row <- function(row, db_path) {
 #' Reads stored run metadata, provenance, telemetry, and result artifacts from a
 #' durable DuckDB experiment store. Strategies are not rerun, recovered source
 #' is not evaluated, and the database is not mutated.
+#' If selected completed runs have inconsistent local snapshot evidence,
+#' `ledgr_run_snapshot_mismatch` names them together. Inspect
+#' [ledgr_run_list()] and pass the IDs you want to compare. An unchecked
+#' external source alone does not exclude a run.
 #'
 #' @param snapshot A sealed `ledgr_snapshot` object. Use
 #'   `ledgr_snapshot_open(db_path, snapshot_id)` to resume from a durable
@@ -737,11 +736,8 @@ ledgr_run_compare <- function(snapshot,
     rows <- rows[rows$status == "DONE", , drop = FALSE]
   } else {
     unique_ids <- unique(run_ids)
-    row_list <- lapply(
-      unique_ids,
-      function(id) ledgr_run_store_fetch(opened$con, include_archived = TRUE, run_id = id, snapshot_id = snapshot_id)
-    )
-    rows <- do.call(rbind, row_list)
+    rows <- ledgr_run_store_fetch(opened$con, include_archived = TRUE,
+                                  run_id = unique_ids, snapshot_id = snapshot_id)
     found <- as.character(rows$run_id)
     missing <- setdiff(unique_ids, found)
     if (length(missing) > 0L) {
@@ -750,6 +746,7 @@ ledgr_run_compare <- function(snapshot,
         class = "ledgr_run_not_found"
       )
     }
+    rows <- rows[match(unique_ids, rows$run_id), , drop = FALSE]
     bad <- rows[is.na(rows$status) | rows$status != "DONE", , drop = FALSE]
     if (nrow(bad) > 0L) {
       rlang::abort(
@@ -764,6 +761,13 @@ ledgr_run_compare <- function(snapshot,
     rows <- rows[match(run_ids, rows$run_id), , drop = FALSE]
   }
 
+  invalid <- unique(rows$run_id[rows$snapshot_evidence_invalid %in% TRUE])
+  if (length(invalid)) {
+    rlang::abort(
+      sprintf("Inconsistent snapshot evidence for runs: %s", paste(invalid, collapse = ", ")),
+      class = "ledgr_run_snapshot_mismatch"
+    )
+  }
   if (nrow(rows) == 0L) {
     out <- ledgr_compare_runs_select(
       rows,
@@ -832,6 +836,14 @@ print.ledgr_comparison <- function(x, ...) {
 #'
 #' Discovers stored runs in a DuckDB experiment-store file without recomputing
 #' or mutating runs. Archived runs are hidden by default.
+#'
+#' `snapshot_hash` is the hash recorded when the run was registered.
+#' `snapshot_source` is `"embedded"` or `"external"`. A
+#' `snapshot_evidence_invalid` value of `TRUE` flags inconsistent or
+#' missing local evidence. `FALSE` means the recorded ID and hash agree
+#' with the config and embedded sealed header. `NA` means the record and
+#' config agree but the external source was not checked. Listing never
+#' contacts that source or verifies market rows.
 #'
 #' @param snapshot A sealed `ledgr_snapshot` object. Use
 #'   `ledgr_snapshot_open(db_path, snapshot_id)` to resume from a durable
@@ -928,6 +940,15 @@ ledgr_run_list <- function(snapshot, include_archived = FALSE) {
 #' @export
 print.ledgr_run_list <- function(x, ...) {
   count_lines <- ledgr_selection_table_lines(x, noun = "runs")
+  evidence <- x[["snapshot_evidence_invalid"]]
+  invalid <- x[["run_id"]][evidence %in% TRUE]
+  unchecked <- x[["run_id"]][is.na(evidence)]
+  if (length(invalid)) {
+    count_lines <- c(count_lines, paste("Invalid snapshot evidence:", paste(invalid, collapse = ", ")))
+  }
+  if (length(unchecked)) {
+    count_lines <- c(count_lines, paste("External snapshot unchecked:", paste(unchecked, collapse = ", ")))
+  }
   flagged <- x[["run_id"]][x[["schedule_evidence_invalid"]] %in% TRUE]
   if (length(flagged)) {
     count_lines <- c(count_lines, paste("Invalid schedule evidence:", paste(flagged, collapse = ", ")))
@@ -967,7 +988,10 @@ print.ledgr_run_list <- function(x, ...) {
 #' Inspect one run in a ledgr experiment store
 #'
 #' Returns a structured `ledgr_run_info` object for a stored run. This function
-#' reads run metadata and diagnostics only; it does not execute strategy code.
+#' reads local run evidence without executing strategy code. The registered
+#' `snapshot_hash`, `snapshot_source` and `snapshot_evidence_invalid` have
+#' the same meaning as in [ledgr_run_list()]. A local match does not
+#' certify the snapshot contents.
 #'
 #' @param snapshot A sealed `ledgr_snapshot` object. Use
 #'   `ledgr_snapshot_open(db_path, snapshot_id)` to resume from a durable
@@ -1013,8 +1037,11 @@ ledgr_run_info <- function(snapshot, run_id) {
     rlang::abort(sprintf("Run not found: %s", run_id), class = "ledgr_run_not_found")
   }
 
-  info <- ledgr_run_info_from_row(row, db_path)
+  fields <- c("snapshot_source", "snapshot_evidence_invalid")
+  info <- ledgr_run_info_from_row(row[setdiff(names(row), fields)], db_path)
   info$promotion_context <- ledgr_fetch_promotion_context(opened$con, run_id)
+  info[fields] <- as.list(row[fields])
+  ledgr_diagnostic_discovery_summary(opened$con, run_id)
   completion <- ledgr_run_completion_info(opened$con, run_id)
   info[names(completion)] <- completion
   info
@@ -1053,6 +1080,9 @@ print.ledgr_run_info <- function(x, ...) {
   }
   line("Snapshot", value("snapshot_id"))
   line("Snapshot Hash", value("snapshot_hash"))
+  line("Snapshot source", value("snapshot_source"))
+  line("Snapshot evidence", if (is.na(x$snapshot_evidence_invalid)) "unchecked" else
+    if (x$snapshot_evidence_invalid) "invalid" else "local match")
   line("Feature Set Hash", value("feature_set_hash"))
   line("Risk Chain Hash", value("risk_chain_hash"))
   line("Config Hash", value("config_hash"))
@@ -1099,6 +1129,9 @@ print.ledgr_run_info <- function(x, ...) {
 #' Returns a `ledgr_backtest`-compatible handle over an existing `DONE` or
 #' `INCOMPLETE` run. The run is not recomputed and strategy code is not
 #' executed. `INCOMPLETE` runs retain only their achieved evidence prefix.
+#' Opening checks the registered snapshot ID and hash against the config
+#' and, for an embedded run, the sealed header. An incomplete run also
+#' needs a verified calendar to validate its prefix.
 #'
 #' @param snapshot A sealed `ledgr_snapshot` object. Use
 #'   `ledgr_snapshot_open(db_path, snapshot_id)` to resume from a durable
@@ -1132,10 +1165,11 @@ ledgr_run_open <- function(snapshot, run_id) {
     opened$con,
     paste(
       "SELECT r.run_id, r.status, r.config_json, p.schedule_json, p.schedule_hash,",
+      "r.snapshot_id, r.snapshot_hash, r.snapshot_source, r.snapshot_locator,",
       "t.decision_pulse_count, t.scheduled_skip_count",
-      "FROM runs r",
-      "LEFT JOIN run_provenance p ON p.run_id = r.run_id",
-      "LEFT JOIN run_telemetry t ON t.run_id = r.run_id",
+      ledgr_sql(opened$con, "FROM {run}runs r"),
+      ledgr_sql(opened$con, "LEFT JOIN {run}run_provenance p ON p.run_id = r.run_id"),
+      ledgr_sql(opened$con, "LEFT JOIN {run}run_telemetry t ON t.run_id = r.run_id"),
       "WHERE r.run_id = ? AND r.snapshot_id = ?"
     ),
     params = list(run_id, snapshot_id)
@@ -1172,7 +1206,9 @@ ledgr_run_open <- function(snapshot, run_id) {
       row$scheduled_skip_count[[1]]
     )
   }
-  cfg$db_path <- db_path
+  record <- ledgr_recorded_source(row, cfg)
+  cfg$db_path <- ledgr_store_path(opened$con)
+  cfg$data$snapshot_db_path <- if (record$kind == "external") record$locator else cfg$db_path
   if (is.list(cfg$alias_map_order) && length(cfg$alias_map_order) == 0L) {
     cfg$alias_map_order <- character()
   }
@@ -1197,28 +1233,23 @@ ledgr_run_open <- function(snapshot, run_id) {
       rlang::abort(sprintf("Run '%s' has invalid config_json and cannot be reopened.", run_id), class = "ledgr_invalid_run", parent = e)
     }
   )
+  if (identical(status, "DONE")) ledgr_check_embedded_header(opened$con, record)
   if (identical(status, "INCOMPLETE")) {
     if (!ledgr_availability_config_active(cfg)) {
       ledgr_run_terminal_evidence_abort(
         sprintf("Run '%s' is INCOMPLETE without an availability-aware terminal contract.", run_id)
       )
     }
-    snapshot_opened <- ledgr_snapshot_connection(snapshot)
-    if (isTRUE(snapshot_opened$opened_new)) {
-      on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
-    }
-    ledgr_snapshot_ensure_verified(
-      snapshot_opened$con,
-      snapshot_id,
-      snapshot_db_path = snapshot$db_path
-    )
+    bound <- ledgr_bind_source(opened$con, record)
+    on.exit(bound$release(), add = TRUE, after = FALSE)
+    ledgr_prove_source(bound$con)
     calendar <- ledgr_availability_run_calendar(
-      ledgr_availability_session_source(snapshot_opened$con, cfg$data$snapshot_id),
+      ledgr_availability_session_source(bound$con, record$id),
       cfg$backtest$start_ts_utc,
       cfg$backtest$end_ts_utc,
       cfg$backtest$final_execution_ts_utc
     )
-    completion <- ledgr_run_completion_read(opened$con, run_id, required = TRUE)
+    completion <- ledgr_run_completion_read(bound$con, run_id, required = TRUE)
     completion <- ledgr_run_completion_validate(
       completion,
       run_id,
@@ -1226,7 +1257,7 @@ ledgr_run_open <- function(snapshot, run_id) {
       stored_status = status
     )
     ledgr_run_completion_validate_finalized(
-      opened$con,
+      bound$con,
       completion,
       run_id,
       calendar
@@ -1270,7 +1301,7 @@ ledgr_run_label <- function(snapshot, run_id, label = NULL) {
 
   DBI::dbExecute(
     opened$con,
-    "UPDATE runs SET label = ? WHERE run_id = ? AND snapshot_id = ?",
+    ledgr_sql(opened$con, "UPDATE {run}runs SET label = ? WHERE run_id = ? AND snapshot_id = ?"),
     params = list(label, run_id, snapshot_id)
   )
   ledgr_checkpoint_duckdb(opened$con, strict = TRUE)
@@ -1313,8 +1344,8 @@ ledgr_run_archive <- function(snapshot, run_id, reason = NULL) {
 
   DBI::dbExecute(
     opened$con,
-    "
-    UPDATE runs
+    ledgr_sql(opened$con, "
+    UPDATE {run}runs
     SET archived = TRUE,
         archived_at_utc = CASE
           WHEN COALESCE(archived, FALSE) = TRUE THEN archived_at_utc
@@ -1325,7 +1356,7 @@ ledgr_run_archive <- function(snapshot, run_id, reason = NULL) {
           ELSE ?
         END
     WHERE run_id = ? AND snapshot_id = ?
-    ",
+    "),
     params = list(as.POSIXct(Sys.time(), tz = "UTC"), reason, run_id, snapshot_id)
   )
   ledgr_checkpoint_duckdb(opened$con, strict = TRUE)

@@ -2,27 +2,31 @@
 % Please edit documentation in R/public-api.R
 \name{ledgr_state_reconstruct}
 \alias{ledgr_state_reconstruct}
-\title{Reconstruct derived state for a run (v0.1.0)}
+\title{Reconstruct derived state for a run}
 \usage{
 ledgr_state_reconstruct(run_id, con)
 }
 \arguments{
 \item{run_id}{Run identifier.}
 
-\item{con}{A DBI connection to DuckDB.}
+\item{con}{A writable DuckDB connection outside a transaction.}
 }
 \value{
 A list with \code{positions}, \code{cash}, \code{pnl}, and \code{equity_curve}.
 }
 \description{
-Rebuilds derived tables from the event-sourced ledger and bars, and returns
-the reconstructed state artifacts.
+Recomputes one run's equity curve from its recorded ledger and verified
+snapshot, repairing missing, partial or incorrect equity rows atomically.
 }
 \details{
-This is the low-level reconstruction API. User-facing helpers such as
-\code{ledgr_results(bt, "equity")} and \code{as_tibble(bt, what = "equity")} delegate
-to the same ledger-derived state model without requiring users to manage a
-raw DBI connection.
+This operation can write to the run store. For inspection use
+\code{ledgr_results(bt, "equity")}. Recovery always recomputes the complete
+snapshot hash, even after verification. It checks the recorded source,
+replays the ledger and compares ordered rows within one transaction.
+Equal rows are left untouched. A refusal leaves the projection unchanged.
+An active or aborted caller transaction raises \code{ledgr_invalid_con}.
+Recovery never runs strategy code. Snapshot verification cannot detect
+a consistent edit to ledger events, config or results.
 
 An availability-aware run is rebuilt on its session calendar up to its last
 fully valued pulse, valuing each holding at its last observed close, which

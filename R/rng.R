@@ -224,7 +224,7 @@ ledgr_rng_force_args <- function(lazy = character(), env = parent.frame()) {
 # dbAppendTable() names a temporary view with sample(), so the append keeps
 # `.Random.seed`, or its absence, on normal and error exits. An append never
 # changes the kind.
-ledgr_store_append <- function(con, name, value) {
+ledgr_store_append <- function(con, name, value, temporary = FALSE) {
   had <- exists(".Random.seed", envir = globalenv(), inherits = FALSE)
   old <- if (had) get(".Random.seed", envir = globalenv(), inherits = FALSE)
   on.exit(
@@ -235,5 +235,6 @@ ledgr_store_append <- function(con, name, value) {
     },
     add = TRUE
   )
+  if (!temporary) name <- DBI::Id(catalog = ledgr_run_database(con)$name, schema = "main", table = name)
   DBI::dbAppendTable(con, name, value)
 }

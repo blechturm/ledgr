@@ -286,7 +286,6 @@ ledgr_facts_inspection_source <- function(x) {
     ledgr_snapshot_ensure_verified(
       opened$con,
       x$snapshot_id,
-      snapshot_db_path = x$db_path,
       corruption_class = c(
         "ledgr_facts_snapshot_hash_mismatch",
         "ledgr_invalid_snapshot"
@@ -307,7 +306,7 @@ ledgr_facts_inspection_source <- function(x) {
     opened$con,
     paste(
       "SELECT family, scope_id, family_schema_version, metadata_json",
-      "FROM snapshot_fact_families WHERE snapshot_id = ?",
+      ledgr_sql(opened$con, "FROM {source}snapshot_fact_families WHERE snapshot_id = ?"),
       "ORDER BY family, scope_id"
     ),
     params = list(x$snapshot_id)

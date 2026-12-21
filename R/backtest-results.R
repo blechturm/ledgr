@@ -1,12 +1,12 @@
 ledgr_backtest_equity <- function(con, run_id) {
   DBI::dbGetQuery(
     con,
-    "
+    ledgr_sql(con, "
     SELECT ts_utc, equity, cash, positions_value
-    FROM equity_curve
+    FROM {run}equity_curve
     WHERE run_id = ?
     ORDER BY ts_utc
-    ",
+    "),
     params = list(run_id)
   )
 }
@@ -436,7 +436,10 @@ ledgr_compute_metrics <- function(bt,
   )
   # Annualized figures follow completion evidence, as summary() does: a run
   # whose achieved window is shorter than requested withholds them.
-  if (ledgr_summary_prefix_only(ledgr_backtest_completion_info(bt))) {
+  opened <- ledgr_backtest_read_connection(bt)
+  on.exit(opened$close(), add = TRUE)
+  completion <- ledgr_run_completion_read(opened$con, bt$run_id)
+  if (!is.null(completion) && identical(completion$complete_performance[[1L]], FALSE)) {
     withheld <- c("annualized_return", "volatility", "sharpe_ratio")
     for (field in withheld) out[[field]] <- NA_real_
     attr(out, "withheld") <- withheld
@@ -516,7 +519,7 @@ ledgr_headline_closed_trade_count <- function(events) {
 ledgr_backtest_headline_metrics <- function(con, run_id) {
   bounds <- DBI::dbGetQuery(
     con,
-    "
+    ledgr_sql(con, "
     WITH curve AS (
       SELECT
         ts_utc,
@@ -524,7 +527,7 @@ ledgr_backtest_headline_metrics <- function(con, run_id) {
         MAX(equity) OVER (
           ORDER BY ts_utc ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
         ) AS running_max
-      FROM equity_curve
+      FROM {run}equity_curve
       WHERE run_id = ?
     )
     SELECT
@@ -534,7 +537,7 @@ ledgr_backtest_headline_metrics <- function(con, run_id) {
       ARG_MAX(equity, ts_utc) AS final_equity,
       MIN(equity / NULLIF(running_max, 0) - 1) AS max_drawdown
     FROM curve
-    ",
+    "),
     params = list(run_id)
   )
   initial_equity <- as.numeric(bounds$initial_equity[[1]])
@@ -547,13 +550,13 @@ ledgr_backtest_headline_metrics <- function(con, run_id) {
   }
   events <- DBI::dbGetQuery(
     con,
-    "
+    ledgr_sql(con, "
     SELECT *
-    FROM ledger_events
+    FROM {run}ledger_events
     WHERE run_id = ?
       AND event_type IN ('CASHFLOW', 'DISPOSITION', 'FILL')
     ORDER BY event_seq
-    ",
+    "),
     params = list(run_id)
   )
   list(
@@ -572,9 +575,9 @@ ledgr_run_schedule_evidence <- function(con, run_id) {
     paste(
       "SELECT p.schedule_json, p.schedule_hash, r.config_json,",
       "t.decision_pulse_count, t.scheduled_skip_count",
-      "FROM runs r",
-      "LEFT JOIN run_provenance p ON p.run_id = r.run_id",
-      "LEFT JOIN run_telemetry t ON t.run_id = r.run_id",
+      ledgr_sql(con, "FROM {run}runs r"),
+      ledgr_sql(con, "LEFT JOIN {run}run_provenance p ON p.run_id = r.run_id"),
+      ledgr_sql(con, "LEFT JOIN {run}run_telemetry t ON t.run_id = r.run_id"),
       "WHERE r.run_id = ?"
     ),
     params = list(run_id)
@@ -656,11 +659,11 @@ print.ledgr_backtest <- function(x, ...) {
   opened <- ledgr_backtest_read_connection(x)
   con <- opened$con
   on.exit(opened$close(), add = TRUE)
-  ledgr_backtest_ensure_snapshot(x, con)
+  con <- ledgr_backtest_ensure_snapshot(con)
   headline <- ledgr_backtest_headline_metrics(con, x$run_id)
   metric_context <- ledgr_run_metric_context_from_db(con, x$run_id)
-  corporate_actions <- ledgr_corporate_action_summary(x, con = con)
-  valuation <- ledgr_valuation_summary(x, con = con)
+  corporate_actions <- ledgr_corporate_action_summary(x)
+  valuation <- ledgr_valuation_summary(x)
   sizing <- ledgr_run_sizing_summary(x, con = con)
   completion <- ledgr_completion_details(con, x$run_id)
   schedule_evidence <- if (!is.null(cfg$strategy_schedule)) {
@@ -728,9 +731,10 @@ ledgr_result_period_label <- function(start, end) {
 ledgr_backtest_off_session_bar_count <- function(bt) {
   opened <- ledgr_backtest_read_connection(bt)
   on.exit(opened$close(), add = TRUE)
+  con <- ledgr_backtest_ensure_snapshot(opened$con)
   as.integer(DBI::dbGetQuery(
-    opened$con,
-    "SELECT COUNT(*) AS n FROM snapshot_observation_quarantine WHERE snapshot_id = ? AND reason = ?",
+    con,
+    ledgr_sql(con, "SELECT COUNT(*) AS n FROM {source}snapshot_observation_quarantine WHERE snapshot_id = ? AND reason = ?"),
     params = list(bt$config$data$snapshot_id, ledgr_off_session_reason)
   )$n[[1L]])
 }
@@ -839,7 +843,9 @@ summary.ledgr_backtest <- function(object,
   on.exit(release_validation(), add = TRUE)
   release <- ledgr_backtest_hold(object)
   on.exit(release(), add = TRUE)
-  ledgr_backtest_ensure_snapshot(object)
+  opened <- ledgr_backtest_read_connection(object)
+  on.exit(opened$close(), add = TRUE)
+  con <- ledgr_backtest_ensure_snapshot(opened$con)
 
   computed <- ledgr_compute_metrics(
     object,
@@ -852,15 +858,13 @@ summary.ledgr_backtest <- function(object,
   cat("ledgr Backtest Summary\n")
   cat("======================\n\n")
   if (!is.null(object$config$strategy_schedule)) {
-    opened <- ledgr_backtest_read_connection(object)
-    on.exit(opened$close(), add = TRUE)
     ledgr_print_run_schedule_evidence(
-      ledgr_run_schedule_evidence(opened$con, object$run_id)
+      ledgr_run_schedule_evidence(con, object$run_id)
     )
   }
   corporate_actions <- ledgr_corporate_action_summary(object)
   valuation <- ledgr_valuation_summary(object)
-  sizing <- ledgr_run_sizing_summary(object)
+  sizing <- ledgr_run_sizing_summary(object, con = con)
   ledgr_print_result_assumption_warning(valuation, corporate_actions)
 
   completion <- ledgr_run_completion(object)
@@ -914,10 +918,7 @@ summary.ledgr_backtest <- function(object,
   ledgr_print_cash_refusals(completion)
   ledgr_print_sizing_summary(sizing)
 
-  diagnostics <- tryCatch(
-    ledgr_backtest_warmup_diagnostics(object),
-    error = function(e) NULL
-  )
+  diagnostics <- ledgr_backtest_warmup_diagnostics(object)
   ledgr_print_warmup_diagnostics(diagnostics)
 
   timing <- ledgr_execution_timing_provenance(object$config)
@@ -1045,43 +1046,28 @@ ledgr_backtest_bar_counts <- function(bt, con = NULL) {
   }
 
   snapshot_id <- cfg$data$snapshot_id
-  snapshot_db_path <- ledgr_snapshot_db_path_from_config(cfg, bt$db_path)
-  use_existing <- !is.null(con) && DBI::dbIsValid(con)
-  query_con <- con
-  close_query <- function() invisible(FALSE)
-  if (!isTRUE(use_existing)) {
-    opened <- ledgr_store_open(bt$db_path, mode = "open")
-    query_con <- opened$con
-    close_query <- function() ledgr_close_duckdb(opened$con, opened$drv)
+  if (is.null(con)) {
+    opened <- ledgr_backtest_read_connection(bt)
+    on.exit(opened$close(), add = TRUE)
+    con <- opened$con
   }
-  on.exit(close_query(), add = TRUE)
 
+  con <- ledgr_backtest_ensure_snapshot(con)
   start_iso <- ledgr_normalize_ts_utc(cfg$backtest$start_ts_utc)
   end_iso <- ledgr_normalize_ts_utc(cfg$backtest$end_ts_utc)
   start_str <- sub("Z$", "", sub("T", " ", start_iso))
   end_str <- sub("Z$", "", sub("T", " ", end_iso))
-  ids_sql <- paste(DBI::dbQuoteString(query_con, instrument_ids), collapse = ", ")
-
-  if (!is.null(snapshot_id) && is.character(snapshot_id) && length(snapshot_id) == 1L && !is.na(snapshot_id) && nzchar(snapshot_id)) {
-    ledgr_prepare_snapshot_source_tables(query_con, snapshot_db_path, bt$db_path)
-    ledgr_prepare_snapshot_runtime_views(
-      query_con,
-      snapshot_id = snapshot_id,
-      instrument_ids = instrument_ids,
-      start_ts_utc = cfg$backtest$start_ts_utc,
-      end_ts_utc = cfg$backtest$end_ts_utc
-    )
-  }
+  ids_sql <- paste(DBI::dbQuoteString(con, instrument_ids), collapse = ", ")
   counts <- DBI::dbGetQuery(
-    query_con,
+    con,
     paste0(
       "SELECT instrument_id, COUNT(*) AS available_bars ",
-      "FROM bars ",
-      "WHERE instrument_id IN (", ids_sql, ") ",
+      ledgr_sql(con, "FROM {source}snapshot_bars "),
+      "WHERE snapshot_id = ? AND instrument_id IN (", ids_sql, ") ",
       "AND ts_utc >= CAST(? AS TIMESTAMP) AND ts_utc <= CAST(? AS TIMESTAMP) ",
       "GROUP BY instrument_id"
     ),
-    params = list(start_str, end_str)
+    params = list(snapshot_id, start_str, end_str)
   )
 
   out <- data.frame(instrument_id = instrument_ids, stringsAsFactors = FALSE)
@@ -1234,17 +1220,20 @@ as_tibble.ledgr_backtest <- function(x, what = "equity", ...) {
     returns = ledgr_backtest_returns(con, x$run_id),
     fills = ledgr_extract_fills_impl(x, con = con),
     trades = ledgr_extract_trades(x, con = con),
-    diagnostics = ledgr_backtest_diagnostics(con, x$run_id),
+    diagnostics = {
+      con <- ledgr_backtest_ensure_snapshot(con)
+      ledgr_backtest_diagnostics(con, x$run_id)
+    },
     availability = ledgr_backtest_availability(x, con),
     ledger = tibble::as_tibble(
       DBI::dbGetQuery(
         con,
-        "
+        ledgr_sql(con, "
         SELECT *
-        FROM ledger_events
+        FROM {run}ledger_events
         WHERE run_id = ?
         ORDER BY event_seq
-        ",
+        "),
         params = list(x$run_id)
       )
     )
@@ -1289,7 +1278,11 @@ as_tibble.ledgr_backtest <- function(x, what = "equity", ...) {
 #' ledger surface and contains no JSON accounting envelope.
 #'
 #' `what = "diagnostics"` returns ordered durable decision, risk, execution,
-#' reconciliation, and stop evidence. A structured strategy result may add
+#' reconciliation, and stop evidence. This read and [ledgr_run_explain()]
+#' require the verified snapshot even for one decision. The ledger, equity,
+#' returns and [ledgr_compute_metrics()] use stored run evidence alone.
+#' Nonempty session fills and trades also need the verified calendar.
+#' A structured strategy result may add
 #' `intent_reason`, one non-empty character scalar; when supplied it is
 #' retained once at portfolio level for that invoked pulse. Runs without such
 #' evidence return the same typed zero-row schema.

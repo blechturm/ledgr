@@ -71,7 +71,7 @@ ledgr_snapshot_list <- function(con, status = NULL) {
   df <- DBI::dbGetQuery(
     con,
     paste0(
-      "
+      ledgr_sql(con, "
       SELECT
         s.snapshot_id,
         s.status,
@@ -82,20 +82,20 @@ ledgr_snapshot_list <- function(con, status = NULL) {
         COALESCE(i.instrument_count, 0) AS instrument_count,
         s.meta_json,
         s.error_msg
-      FROM snapshots s
+      FROM {source}snapshots s
       LEFT JOIN (
         SELECT snapshot_id, COUNT(*) AS bar_count
-        FROM snapshot_bars
+        FROM {source}snapshot_bars
         GROUP BY snapshot_id
       ) b
         ON s.snapshot_id = b.snapshot_id
       LEFT JOIN (
         SELECT snapshot_id, COUNT(*) AS instrument_count
-        FROM snapshot_instruments
+        FROM {source}snapshot_instruments
         GROUP BY snapshot_id
       ) i
         ON s.snapshot_id = i.snapshot_id
-      ",
+      "),
       where_sql,
       "
       ORDER BY s.created_at_utc, s.snapshot_id
@@ -229,7 +229,6 @@ ledgr_snapshot_open <- function(db_path, snapshot_id = NULL, verify = FALSE) {
     ledgr_snapshot_ensure_verified(
       con,
       snapshot_id,
-      snapshot_db_path = db_path,
       force = TRUE,
       corruption_class = "ledgr_invalid_snapshot",
       corruption_message = "Snapshot hash mismatch; snapshot may be corrupted."

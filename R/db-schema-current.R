@@ -40,13 +40,19 @@ ledgr_current_schema_definition <- function() {
         "CREATE TABLE runs(",
         "run_id VARCHAR PRIMARY KEY, created_at_utc TIMESTAMP NOT NULL,",
         "engine_version VARCHAR, config_json VARCHAR, config_hash VARCHAR,",
-        "snapshot_id VARCHAR, status VARCHAR NOT NULL, error_msg VARCHAR,",
+        "snapshot_id VARCHAR NOT NULL, snapshot_hash VARCHAR NOT NULL,",
+        "snapshot_source VARCHAR NOT NULL, snapshot_locator VARCHAR,",
+        "status VARCHAR NOT NULL, error_msg VARCHAR,",
         "\"label\" VARCHAR,",
         "archived BOOLEAN DEFAULT(CAST('f' AS BOOLEAN)) NOT NULL,",
         "archived_at_utc TIMESTAMP, archive_reason VARCHAR,",
         "schema_version INTEGER DEFAULT(109) NOT NULL,",
         "metric_context_json VARCHAR, metric_context_hash VARCHAR,",
         "metric_context_version INTEGER,",
+        "CHECK ((snapshot_source = 'embedded' AND snapshot_locator IS NULL)",
+        "OR (snapshot_source = 'external' AND snapshot_locator IS NOT NULL",
+        "AND regexp_matches(replace(snapshot_locator, chr(92), '/'),",
+        "'^(/[^/]|[A-Za-z]:/|//[^/]+/[^/]+)'))),",
         "CHECK((status IN",
         "('CREATED', 'RUNNING', 'DONE', 'INCOMPLETE', 'FAILED'))))"
       ),
@@ -425,8 +431,15 @@ ledgr_current_schema_statements <- function(definition = ledgr_current_schema_de
 
 ledgr_schema_render_current <- function(con,
                                         definition = ledgr_current_schema_definition()) {
+  # All definitions are package literals. Qualify the table in each DDL
+  # statement, including the target after ON (DuckDB infers the index schema).
   statements <- ledgr_current_schema_statements(definition)
-  vapply(statements, DBI::dbExecute, numeric(1), conn = con)
+  target <- regexpr("^(CREATE TABLE |CREATE INDEX [a-z_]+ ON )", statements)
+  stopifnot(all(target == 1L))
+  ends <- attr(target, "match.length")
+  qualified <- paste0(substr(statements, 1L, ends), ledgr_run_database(con)$prefix,
+                      substring(statements, ends + 1L))
+  vapply(qualified, DBI::dbExecute, numeric(1), conn = con)
   invisible(TRUE)
 }
 
@@ -436,19 +449,17 @@ ledgr_schema_normalized_catalogue <- function(con, schema = "main",
     x[is.na(x)] <- ""
     trimws(gsub("[[:space:]]+", " ", x))
   }
-  catalog <- ledgr_store_catalog(catalog)
-  catalog_predicate <- if (is.null(catalog)) "current_database()" else "?"
+  catalog <- ledgr_store_catalog(catalog) %||% ledgr_run_database(con)$name
+  catalog_predicate <- "?"
   query <- function(sql) {
     DBI::dbGetQuery(
-      con,
-      sql,
-      params = if (is.null(catalog)) list(schema) else list(catalog, schema)
+      con, sql, params = list(catalog, schema)
     )
   }
 
   tables <- query(
     "SELECT table_name
-     FROM information_schema.tables
+     FROM system.information_schema.tables
      WHERE table_catalog = %s AND table_schema = ?
        AND table_type = 'BASE TABLE'
      ORDER BY table_name" |>
@@ -457,7 +468,7 @@ ledgr_schema_normalized_catalogue <- function(con, schema = "main",
   columns <- query(
     "SELECT table_name, column_name, ordinal_position, data_type,
             is_nullable, coalesce(column_default, '') AS column_default
-     FROM information_schema.columns
+     FROM system.information_schema.columns
      WHERE table_catalog = %s AND table_schema = ?
      ORDER BY table_name, ordinal_position" |>
       sprintf(catalog_predicate)
@@ -471,7 +482,7 @@ ledgr_schema_normalized_catalogue <- function(con, schema = "main",
               AS referenced_column_names,
             coalesce(expression, '') AS expression,
             coalesce(constraint_text, '') AS constraint_text
-     FROM duckdb_constraints()
+     FROM system.main.duckdb_constraints()
      WHERE database_name = %s AND schema_name = ?
        AND constraint_type <> 'NOT NULL'
      ORDER BY table_name, constraint_type, column_names, referenced_table,
@@ -482,7 +493,7 @@ ledgr_schema_normalized_catalogue <- function(con, schema = "main",
     "SELECT index_name, table_name, is_unique, is_primary,
             coalesce(expressions, '') AS expressions,
             coalesce(sql, '') AS sql
-     FROM duckdb_indexes()
+     FROM system.main.duckdb_indexes()
      WHERE database_name = %s AND schema_name = ?
      ORDER BY index_name" |>
       sprintf(catalog_predicate)

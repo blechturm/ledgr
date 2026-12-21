@@ -122,7 +122,7 @@ ledgr_sweep_list <- function(snapshot) {
 
   rows <- DBI::dbGetQuery(
     opened$con,
-    "
+    ledgr_sql(opened$con, "
     SELECT
       s.sweep_id,
       s.created_at_utc,
@@ -132,15 +132,15 @@ ledgr_sweep_list <- function(snapshot) {
       SUM(CASE WHEN c.status = 'DONE' THEN 1 ELSE 0 END) AS n_completed,
       s.retention_json,
       s.note
-    FROM sweeps s
-    LEFT JOIN sweep_candidates c
+    FROM {run}sweeps s
+    LEFT JOIN {run}sweep_candidates c
       ON s.sweep_id = c.sweep_id
     WHERE s.snapshot_id = ?
     GROUP BY
       s.sweep_id, s.created_at_utc, s.engine_version,
       s.sweep_schema_version, s.retention_json, s.note
     ORDER BY s.created_at_utc DESC, s.sweep_id DESC
-    ",
+    "),
     params = list(ledgr_run_store_snapshot_id(snapshot))
   )
   if (nrow(rows) == 0L) {
@@ -305,7 +305,7 @@ ledgr_sweep_normalize_note <- function(note) {
 ledgr_sweep_assert_id_available <- function(con, sweep_id) {
   existing <- DBI::dbGetQuery(
     con,
-    "SELECT sweep_id FROM sweeps WHERE sweep_id = ?",
+    ledgr_sql(con, "SELECT sweep_id FROM {run}sweeps WHERE sweep_id = ?"),
     params = list(sweep_id)
   )
   if (nrow(existing) > 0L) {
@@ -355,7 +355,7 @@ ledgr_sweep_assert_parent_snapshot <- function(parent, snapshot, con) {
 ledgr_sweep_assert_snapshot_row <- function(con, snapshot_id, snapshot_hash) {
   row <- DBI::dbGetQuery(
     con,
-    "SELECT snapshot_id, snapshot_hash FROM snapshots WHERE snapshot_id = ?",
+    ledgr_sql(con, "SELECT snapshot_id, snapshot_hash FROM {source}snapshots WHERE snapshot_id = ?"),
     params = list(snapshot_id)
   )
   if (nrow(row) != 1L) {
@@ -399,7 +399,7 @@ ledgr_sweep_assert_parent_schema_version <- function(parent) {
 }
 
 ledgr_sweep_fetch_parent <- function(con, sweep_id) {
-  row <- DBI::dbGetQuery(con, "SELECT * FROM sweeps WHERE sweep_id = ?", params = list(sweep_id))
+  row <- DBI::dbGetQuery(con, ledgr_sql(con, "SELECT * FROM {run}sweeps WHERE sweep_id = ?"), params = list(sweep_id))
   if (nrow(row) != 1L) {
     rlang::abort(sprintf("Saved sweep not found: %s", sweep_id), class = c("ledgr_sweep_not_found", "ledgr_invalid_args"))
   }
@@ -409,7 +409,7 @@ ledgr_sweep_fetch_parent <- function(con, sweep_id) {
 ledgr_sweep_fetch_candidates <- function(con, sweep_id) {
   rows <- DBI::dbGetQuery(
     con,
-    "SELECT * FROM sweep_candidates WHERE sweep_id = ? ORDER BY candidate_row",
+    ledgr_sql(con, "SELECT * FROM {run}sweep_candidates WHERE sweep_id = ? ORDER BY candidate_row"),
     params = list(sweep_id)
   )
   if (nrow(rows) == 0L) {
@@ -424,15 +424,15 @@ ledgr_sweep_fetch_candidates <- function(con, sweep_id) {
 ledgr_sweep_fetch_returns <- function(con, sweep_id, candidates) {
   returns <- DBI::dbGetQuery(
     con,
-    "
+    ledgr_sql(con, "
     SELECT r.*, c.candidate_id, c.status
-    FROM sweep_returns r
-    INNER JOIN sweep_candidates c
+    FROM {run}sweep_returns r
+    INNER JOIN {run}sweep_candidates c
       ON r.sweep_id = c.sweep_id
      AND r.candidate_row = c.candidate_row
     WHERE r.sweep_id = ?
     ORDER BY r.candidate_row, r.pulse_index
-    ",
+    "),
     params = list(sweep_id)
   )
   if (nrow(returns) == 0L) {
@@ -452,15 +452,15 @@ ledgr_sweep_fetch_returns <- function(con, sweep_id, candidates) {
 ledgr_sweep_fetch_trades <- function(con, sweep_id, candidates) {
   trades <- DBI::dbGetQuery(
     con,
-    "
+    ledgr_sql(con, "
     SELECT t.*, c.candidate_id
-    FROM sweep_trades t
-    INNER JOIN sweep_candidates c
+    FROM {run}sweep_trades t
+    INNER JOIN {run}sweep_candidates c
       ON t.sweep_id = c.sweep_id
      AND t.candidate_row = c.candidate_row
     WHERE t.sweep_id = ?
     ORDER BY t.candidate_row, t.trade_seq
-    ",
+    "),
     params = list(sweep_id)
   )
   if (nrow(trades) == 0L) {
@@ -480,7 +480,7 @@ ledgr_sweep_fetch_trades <- function(con, sweep_id, candidates) {
 ledgr_sweep_fetch_universe <- function(con, snapshot_id) {
   rows <- DBI::dbGetQuery(
     con,
-    "SELECT instrument_id FROM snapshot_instruments WHERE snapshot_id = ? ORDER BY instrument_id",
+    ledgr_sql(con, "SELECT instrument_id FROM {source}snapshot_instruments WHERE snapshot_id = ? ORDER BY instrument_id"),
     params = list(snapshot_id)
   )
   as.character(rows$instrument_id)

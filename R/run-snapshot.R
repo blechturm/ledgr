@@ -1,34 +1,10 @@
 ledgr_run_snapshot_guard <- function(con,
-                                     snapshot_db_path,
-                                     db_path,
                                      snapshot_id,
                                      instrument_ids,
                                      start_ts_utc,
                                      end_ts_utc,
-                                     run_id,
                                      fail_run,
                                      availability_active = FALSE) {
-  tryCatch(
-    ledgr_prepare_snapshot_source_tables(con, snapshot_db_path, db_path),
-    error = function(e) {
-      fail_run(
-        conditionMessage(e),
-        class = "LEDGR_SNAPSHOT_SOURCE_ERROR"
-      )
-    }
-  )
-
-  stored_snapshot_hash <- tryCatch(
-    ledgr_snapshot_ensure_verified(
-      con,
-      snapshot_id,
-      snapshot_db_path = snapshot_db_path
-    ),
-    error = function(e) {
-      fail_run(conditionMessage(e), class = class(e)[[1L]])
-    }
-  )
-
   ids_sql <- paste(
     DBI::dbQuoteString(con, instrument_ids),
     collapse = ", "
@@ -38,7 +14,7 @@ ledgr_run_snapshot_guard <- function(con,
     paste0(
       "SELECT u.instrument_id FROM ",
       "(SELECT UNNEST([", ids_sql, "]) AS instrument_id) u ",
-      "LEFT JOIN snapshot_instruments si ",
+      ledgr_sql(con, "LEFT JOIN {source}snapshot_instruments si "),
       "ON si.instrument_id = u.instrument_id AND si.snapshot_id = ? ",
       "WHERE si.instrument_id IS NULL"
     ),
@@ -62,7 +38,7 @@ ledgr_run_snapshot_guard <- function(con,
   pulses <- DBI::dbGetQuery(
     con,
     paste0(
-      "SELECT DISTINCT ts_utc FROM snapshot_bars ",
+      ledgr_sql(con, "SELECT DISTINCT ts_utc FROM {source}snapshot_bars "),
       "WHERE snapshot_id = ? AND instrument_id IN (", ids_sql, ") ",
       "AND ts_utc >= CAST(? AS TIMESTAMP) ",
       "AND ts_utc <= CAST(? AS TIMESTAMP) ",
@@ -89,18 +65,5 @@ ledgr_run_snapshot_guard <- function(con,
     )
   }
 
-  ledgr_prepare_snapshot_runtime_views(
-    con,
-    snapshot_id,
-    instrument_ids,
-    start_ts_utc,
-    end_ts_utc
-  )
-  DBI::dbExecute(
-    con,
-    "UPDATE runs SET snapshot_id = ? WHERE run_id = ?",
-    params = list(snapshot_id, run_id)
-  )
-
-  list(snapshot_hash = stored_snapshot_hash)
+  invisible(TRUE)
 }

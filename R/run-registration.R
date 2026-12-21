@@ -3,12 +3,18 @@ ledgr_run_registration <- function(con,
                                    run_id,
                                    seed,
                                    snapshot_id,
-                                   metric_context) {
+                                   metric_context,
+                                   source = ledgr_declared_source(cfg, NULL),
+                                   exit_state = NULL,
+                                   preparation = NULL) {
   # The experiment's indicator objects travel with the config for dispatch
   # only; they are not part of the stored config.
   stored <- cfg
   attr(stored, "ledgr_feature_indicators") <- NULL
+  stored$db_path <- NULL
+  stored$data$snapshot_db_path <- NULL
   config_json <- canonical_json(stored)
+  if (!identical(snapshot_id, source$id)) ledgr_snapshot_mismatch()
   cfg_hash <- config_hash(cfg)
 
   if (is.null(run_id)) {
@@ -32,7 +38,9 @@ ledgr_run_registration <- function(con,
 
   run_row <- DBI::dbGetQuery(
     con,
-    "SELECT run_id, status, config_hash, config_json, snapshot_id, metric_context_hash FROM runs WHERE run_id = ?",
+    ledgr_sql(con, "SELECT run_id, status, config_hash, config_json, snapshot_id, snapshot_hash,
+            snapshot_source, snapshot_locator, metric_context_hash, metric_context_version,
+            metric_context_json FROM {run}runs WHERE run_id = ?"),
     params = list(run_id)
   )
   if (nrow(run_row) > 0) {
@@ -51,54 +59,7 @@ ledgr_run_registration <- function(con,
 
   is_resume <- nrow(run_row) > 0
 
-  if (!is_resume) {
-    run_created_at_utc <- as.POSIXct(Sys.time(), tz = "UTC")
-    DBI::dbWithTransaction(con, {
-      DBI::dbExecute(
-        con,
-        "
-      INSERT INTO runs (
-        run_id,
-        created_at_utc,
-        engine_version,
-        config_json,
-        config_hash,
-        snapshot_id,
-        metric_context_json,
-        metric_context_hash,
-        metric_context_version,
-        status,
-        error_msg
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        ",
-        params = list(
-          run_id,
-          run_created_at_utc,
-          engine_version,
-          config_json,
-          cfg_hash,
-          snapshot_id,
-          metric_context_storage$json,
-          metric_context_storage$hash,
-          metric_context_storage$version,
-          "CREATED",
-          NA_character_
-        )
-      )
-      ledgr_diagnostic_initialize_run(con, run_id)
-      inserted_run <- DBI::dbGetQuery(
-        con,
-        "SELECT run_id FROM runs WHERE run_id = ?",
-        params = list(run_id)
-      )
-      if (nrow(inserted_run) != 1L || !identical(as.character(inserted_run$run_id[[1]]), run_id)) {
-        rlang::abort(
-          sprintf("Run registration verification failed for run_id=%s.", run_id),
-          class = "ledgr_run_registration_failed"
-        )
-      }
-    })
-  } else {
+  if (is_resume) {
     stored_cfg <- ledgr_json_read_config(run_row$config_json[[1]])
     stored_snapshot_hash <- stored_cfg[["data"]][["snapshot_hash"]]
     if (!identical(
@@ -116,28 +77,100 @@ ledgr_run_registration <- function(con,
     ledgr_policy_schema_require_current(stored_cfg, run_id = run_id)
     ledgr_execution_timing_require_current(stored_cfg)
     ledgr_history_identity_require_current(stored_cfg$history)
+    record <- ledgr_recorded_source(run_row, stored_cfg)
     stored_cfg_hash <- run_row$config_hash[[1]]
     if (!identical(stored_cfg_hash, cfg_hash)) {
       rlang::abort("Existing run config_hash does not match this invocation.", class = "ledgr_run_hash_mismatch")
     }
-    stored_snapshot_id <- run_row$snapshot_id[[1]]
     stored_metric_context_hash <- run_row$metric_context_hash[[1]]
     # Metric context is not execution identity, but a repeated call that supplies a
     # conflicting context is ambiguous. Fail loudly rather than silently ignoring it.
-    if (is.character(stored_metric_context_hash) && length(stored_metric_context_hash) == 1L &&
-      !is.na(stored_metric_context_hash) && nzchar(stored_metric_context_hash) &&
-      !identical(stored_metric_context_hash, metric_context_storage$hash)) {
+    if (!identical(stored_metric_context_hash, metric_context_storage$hash)) {
       rlang::abort("Existing run metric_context_hash does not match this invocation.", class = "ledgr_run_hash_mismatch")
     }
-    if (!is.character(stored_snapshot_id) || length(stored_snapshot_id) != 1 || is.na(stored_snapshot_id) || !nzchar(stored_snapshot_id)) {
-      rlang::abort("Existing run has no snapshot_id.", class = "ledgr_run_hash_mismatch")
+    if (!identical(run_row$metric_context_version[[1L]], metric_context_storage$version) ||
+        !ledgr_binding_text(run_row$metric_context_json[[1L]])) {
+      rlang::abort("Existing run metric context is incomplete or invalid.", class = "ledgr_invalid_metric_context")
     }
-    if (!identical(stored_snapshot_id, snapshot_id)) {
-      rlang::abort("Existing run snapshot_id does not match this invocation.", class = "ledgr_run_hash_mismatch")
+    # Labels can differ without changing metric identity. Validate the
+    # stored metric record against its own hash, not the invocation's JSON.
+    ledgr_run_metric_context_from_row(run_row)
+    if (!identical(record, source)) {
+      rlang::abort("Existing run snapshot binding does not match this invocation.",
+                   class = "ledgr_run_hash_mismatch")
     }
   }
 
+  # Only an identified, matching unfinished attempt can acquire a failure.
+  # Knowledge refusal is a precondition, even for an existing attempt.
+  bound <- NULL
+  admitted <- FALSE
+  on.exit({
+    if (!admitted) {
+      if (is_resume && !is.null(exit_state) &&
+          !inherits(exit_state$condition, "ledgr_fact_knowledge_missing")) {
+        ledgr_run_fold_exit_guard(exit_state, con, run_id)
+      }
+      if (!is.null(bound)) bound$release()
+    }
+  }, add = TRUE)
+  bound <- ledgr_bind_source(con, source)
+  con <- bound$con
+  ledgr_prove_source(con)
+  ledgr_availability_require_fact_knowledge(con, snapshot_id)
+  if (!is_resume || !identical(run_row$status[[1L]], "DONE")) force(preparation)
+
+  if (!is_resume) {
+    run_created_at_utc <- as.POSIXct(Sys.time(), tz = "UTC")
+    DBI::dbWithTransaction(con, {
+      DBI::dbExecute(
+        con,
+        ledgr_sql(con, "
+      INSERT INTO {run}runs (
+        run_id,
+        created_at_utc,
+        engine_version,
+        config_json,
+        config_hash,
+        snapshot_id, snapshot_hash, snapshot_source, snapshot_locator,
+        metric_context_json,
+        metric_context_hash,
+        metric_context_version,
+        status,
+        error_msg
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        "),
+        params = list(
+          run_id,
+          run_created_at_utc,
+          engine_version,
+          config_json,
+          cfg_hash,
+          snapshot_id, source$root, source$kind, source$locator,
+          metric_context_storage$json,
+          metric_context_storage$hash,
+          metric_context_storage$version,
+          "CREATED",
+          NA_character_
+        )
+      )
+      ledgr_diagnostic_initialize_run(con, run_id)
+      inserted_run <- DBI::dbGetQuery(
+        con,
+        ledgr_sql(con, "SELECT run_id FROM {run}runs WHERE run_id = ?"),
+        params = list(run_id)
+      )
+      if (nrow(inserted_run) != 1L || !identical(as.character(inserted_run$run_id[[1]]), run_id)) {
+        rlang::abort(
+          sprintf("Run registration verification failed for run_id=%s.", run_id),
+          class = "ledgr_run_registration_failed"
+        )
+      }
+    })
+  }
+  admitted <- TRUE
   list(
+    con = con, release = bound$release,
     run_id = run_id,
     is_resume = is_resume,
     is_done = is_resume && identical(run_row$status[[1]], "DONE"),
@@ -161,7 +194,7 @@ ledgr_run_registration_provenance <- function(con,
 
   run_created_at <- DBI::dbGetQuery(
     con,
-    "SELECT created_at_utc FROM runs WHERE run_id = ?",
+    ledgr_sql(con, "SELECT created_at_utc FROM {run}runs WHERE run_id = ?"),
     params = list(run_id)
   )$created_at_utc[[1]]
   tryCatch(

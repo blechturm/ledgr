@@ -1,75 +1,64 @@
-ledgr_rebuild_derived_state <- function(con, run_id, initial_cash, use_transaction = TRUE) {
-  if (!DBI::dbIsValid(con)) {
-    rlang::abort("`con` must be a valid DBI connection.", class = "ledgr_invalid_con")
-  }
-  if (!is.character(run_id) || length(run_id) != 1 || is.na(run_id) || !nzchar(run_id)) {
-    rlang::abort("`run_id` must be a non-empty character scalar.", class = "ledgr_invalid_args")
-  }
-  if (!is.numeric(initial_cash) || length(initial_cash) != 1 || is.na(initial_cash) || !is.finite(initial_cash)) {
-    rlang::abort("`initial_cash` must be a finite numeric scalar.", class = "ledgr_invalid_args")
-  }
-
-  run_cfg <- DBI::dbGetQuery(con, "SELECT config_json FROM runs WHERE run_id = ?", params = list(run_id))
-  if (nrow(run_cfg) != 1) {
+ledgr_recovery_input <- function(con, run_id) {
+  row <- ledgr_run_source_row(con, run_id)
+  if (nrow(row) != 1L) {
     rlang::abort(sprintf("run_id not found in runs table: %s", run_id), class = "ledgr_invalid_args")
   }
-  if (is.null(run_cfg$config_json[[1]]) || is.na(run_cfg$config_json[[1]]) || !nzchar(run_cfg$config_json[[1]])) {
-    rlang::abort("runs.config_json is required for deterministic derived-state reconstruction.", class = "ledgr_invalid_run")
+  json <- row$config_json[[1L]]
+  cfg <- if (ledgr_binding_text(json)) tryCatch(ledgr_json_read_config(json), error = function(e) NULL)
+  if (!is.list(cfg) || !is.list(cfg$backtest) || !is.list(cfg$universe)) {
+    rlang::abort("Reconstruction requires a stored run config.", class = "ledgr_invalid_run")
   }
+  cash <- cfg$backtest$initial_cash
+  ids <- cfg$universe$instrument_ids
+  if (!is.numeric(cash) || length(cash) != 1L || !is.finite(cash) ||
+      !is.character(ids) || !length(ids) || anyNA(ids) || any(!nzchar(ids)) || anyDuplicated(ids)) {
+    rlang::abort("Reconstruction requires finite initial cash and unique instrument IDs.", class = "ledgr_invalid_run")
+  }
+  list(record = ledgr_recorded_source(row, cfg), config = cfg, status = row$status[[1L]])
+}
 
-  cfg <- ledgr_json_read_config(run_cfg$config_json[[1]])
+# Called only within the recovery transaction, after proof of the bound source.
+ledgr_rebuild_derived_state <- function(con, run_id, input) {
+  cfg <- input$config
+  record <- input$record
   instrument_ids <- cfg$universe$instrument_ids
+  initial_cash <- as.numeric(cfg$backtest$initial_cash)
   start_ts_utc <- cfg$backtest$start_ts_utc
   end_ts_utc <- cfg$backtest$end_ts_utc
-  if (!is.character(instrument_ids) || length(instrument_ids) < 1 || anyNA(instrument_ids) || any(!nzchar(instrument_ids))) {
-    rlang::abort("runs.config_json must include universe.instrument_ids as a non-empty character vector.", class = "ledgr_invalid_run")
-  }
   availability_active <- ledgr_availability_config_active(cfg)
-  stored_snapshot_hash <- NULL
-
-  if (!is.null(cfg$data) && is.list(cfg$data) && identical(cfg$data$source, "snapshot")) {
-    snapshot_id <- cfg$data$snapshot_id
-    if (!is.character(snapshot_id) || length(snapshot_id) != 1 || is.na(snapshot_id) || !nzchar(snapshot_id)) {
-      rlang::abort("runs.config_json must include data.snapshot_id for snapshot-backed reconstruction.", class = "ledgr_invalid_run")
-    }
-    run_db_path <- cfg$db_path
-    if (!is.character(run_db_path) || length(run_db_path) != 1 || is.na(run_db_path) || !nzchar(run_db_path)) {
-      rlang::abort("runs.config_json must include db_path for snapshot-backed reconstruction.", class = "ledgr_invalid_run")
-    }
-    snapshot_db_path <- ledgr_snapshot_db_path_from_config(cfg, run_db_path)
-    ledgr_prepare_snapshot_source_tables(con, snapshot_db_path, run_db_path)
-
-    stored_snapshot_hash <- ledgr_snapshot_ensure_verified(
-      con,
-      snapshot_id,
-      snapshot_db_path = snapshot_db_path
-    )
-
-    ledgr_prepare_snapshot_runtime_views(con, snapshot_id, instrument_ids, start_ts_utc, end_ts_utc)
-  }
-
-  # An availability-aware run pulses on its session calendar, where a member
-  # may have no bar, and values holdings at availability marks; a dense run
-  # pulses on bar timestamps and requires every close.
   if (availability_active) {
-    if (is.null(stored_snapshot_hash)) {
-      rlang::abort("Availability-aware reconstruction requires a snapshot-backed run.", class = "ledgr_invalid_run")
-    }
-    pulses <- ledgr_derived_state_availability_pulses(
-      con, run_id, ledgr_availability_session_source(con, cfg$data$snapshot_id), start_ts_utc, end_ts_utc
-    )
+    provider <- ledgr_availability_session_source(con, record$id)
   } else {
-    pulses <- ledgr_pulse_timestamps(con, instrument_ids, start_ts_utc, end_ts_utc)
+    # Carry windows can execute the final decision on the next bar. Include
+    # that bar in the proven clock, never in the valued window or its marks.
+    axis <- ledgr_pulse_timestamps(con, record$id, instrument_ids, start_ts_utc,
+      cfg$backtest$final_execution_ts_utc %||% end_ts_utc)
+    provider <- list(sessions = ledgr_bar_native_sessions(axis))
   }
+  calendar <- ledgr_availability_run_calendar(
+    provider, start_ts_utc, end_ts_utc, cfg$backtest$final_execution_ts_utc
+  )
+  completion <- ledgr_run_completion_validate(
+    ledgr_run_completion_read(con, run_id, required = TRUE), run_id, calendar, input$status
+  )
+  terminal <- completion$intended_terminal_status[[1L]]
+  if (input$status %in% c("DONE", "INCOMPLETE") && !identical(input$status, terminal)) {
+    ledgr_run_terminal_evidence_abort("Run status disagrees with terminal completion evidence.")
+  }
+  pulses <- ledgr_run_equity_prefix_expected(calendar, completion$achieved_end_utc[[1L]])
+  if (!length(pulses)) {
+    rlang::abort("The run has no fully valued pulse to reconstruct.", class = "ledgr_invalid_run")
+  }
+  if (terminal == "INCOMPLETE") ledgr_run_completion_require_stop(con, completion, run_id)
 
   events <- DBI::dbGetQuery(
     con,
-    "
+    ledgr_sql(con, "
     SELECT *
-    FROM ledger_events
+    FROM {run}ledger_events
     WHERE run_id = ?
     ORDER BY event_seq
-    ",
+    "),
     params = list(run_id)
   )
 
@@ -85,24 +74,24 @@ ledgr_rebuild_derived_state <- function(con, run_id, initial_cash, use_transacti
   if (availability_active) {
     # Marks come from history starting at the data start, as in the fold.
     history_pulses <- ledgr_availability_calendar(
-      ledgr_availability_session_source(con, cfg$data$snapshot_id),
+      provider,
       ledgr_run_snapshot_history_start(con, cfg$data$snapshot_id),
       end_ts_utc
     )$pulses_posix
     marks <- ledgr_derived_state_availability_marks(
-      con, ids_sql, instrument_ids, pulses, start_ts, end_ts,
+      con, ids_sql, instrument_ids, pulses, end_ts,
       snapshot_id = cfg$data$snapshot_id,
       history_pulses = history_pulses
     )
   } else {
-    marks <- ledgr_derived_state_dense_close_map(con, ids_sql, instrument_ids, pulses, start_ts, end_ts)
+    marks <- ledgr_derived_state_dense_close_map(con, ids_sql, instrument_ids, pulses, start_ts, end_ts, record$id)
   }
 
   # The rebuild covers events through its last pulse. An INCOMPLETE run can hold
   # a fill executed after its last fully valued pulse (disclosed as
   # last_executed_ts_utc) that no equity row values; the identities and the
-  # returned state describe the valued prefix. DONE and dense runs execute
-  # nothing after their last pulse, so nothing is dropped for them.
+  # returned state describe the valued prefix. A continued test window can
+  # also execute its last decision after the last valued close.
   last_pulse <- as.numeric(as.POSIXct(pulses[[length(pulses)]], tz = "UTC"))
   events <- events[as.numeric(as.POSIXct(events$ts_utc, tz = "UTC")) <= last_pulse, , drop = FALSE]
 
@@ -127,46 +116,17 @@ ledgr_rebuild_derived_state <- function(con, run_id, initial_cash, use_transacti
     instrument_ids
   )
 
-  eq_rows <- vector("list", length(pulses))
-  eq_idx <- 1L
-
-  for (i in seq_along(pulses)) {
-    t <- pulses[i]
-    positions <- stats::setNames(positions_mat[, i], instrument_ids)
-    held <- positions[abs(positions) > 0]
-    close_by_id <- marks[, i]
-    positions_value <- 0
-    if (length(held) > 0) {
-      ids <- names(held)
-      if (availability_active && anyNA(close_by_id[ids])) {
-        rlang::abort(
-          sprintf("A held instrument has no observed close at ts_utc=%s.", format(t, "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")),
-          class = "ledgr_invalid_run"
-        )
-      }
-      positions_value <- sum(as.numeric(held) * close_by_id[ids])
-    }
-
-    eq_rows[[eq_idx]] <- list(
-      run_id = run_id,
-      ts_utc = t,
-      cash = cash_at[[i]],
-      positions_value = positions_value,
-      equity = cash_at[[i]] + positions_value,
-      realized_pnl = realized_at[[i]],
-      unrealized_pnl = positions_value - basis_at[[i]]
-    )
-    eq_idx <- eq_idx + 1L
+  # Preserve run-axis summation order. Only unheld cells may lack a mark.
+  held <- positions_mat != 0
+  if (any(held & !is.finite(marks))) {
+    rlang::abort("A held instrument has no finite close on a valued pulse.", class = "ledgr_invalid_run")
   }
-
+  marks[!held] <- 0
+  positions_value <- colSums(positions_mat * marks)
   eq_df <- data.frame(
-    run_id = vapply(eq_rows, `[[`, character(1), "run_id"),
-    ts_utc = as.POSIXct(vapply(eq_rows, function(x) format(x$ts_utc, "%Y-%m-%d %H:%M:%S", tz = "UTC"), character(1)), tz = "UTC"),
-    cash = vapply(eq_rows, `[[`, numeric(1), "cash"),
-    positions_value = vapply(eq_rows, `[[`, numeric(1), "positions_value"),
-    equity = vapply(eq_rows, `[[`, numeric(1), "equity"),
-    realized_pnl = vapply(eq_rows, `[[`, numeric(1), "realized_pnl"),
-    unrealized_pnl = vapply(eq_rows, `[[`, numeric(1), "unrealized_pnl"),
+    run_id = rep(run_id, length(pulses)), ts_utc = pulses,
+    cash = cash_at, positions_value = positions_value, equity = cash_at + positions_value,
+    realized_pnl = realized_at, unrealized_pnl = positions_value - basis_at,
     stringsAsFactors = FALSE
   )
 
@@ -195,16 +155,14 @@ ledgr_rebuild_derived_state <- function(con, run_id, initial_cash, use_transacti
     }
   }
 
-  if (!is.logical(use_transaction) || length(use_transaction) != 1 || is.na(use_transaction)) {
-    rlang::abort("`use_transaction` must be TRUE or FALSE.", class = "ledgr_invalid_args")
-  }
-  if (isTRUE(use_transaction)) {
-    DBI::dbWithTransaction(con, {
-      DBI::dbExecute(con, "DELETE FROM equity_curve WHERE run_id = ?", params = list(run_id))
-      ledgr_store_append(con, "equity_curve", eq_df)
-    })
-  } else {
-    DBI::dbExecute(con, "DELETE FROM equity_curve WHERE run_id = ?", params = list(run_id))
+  stored <- ledgr_run_equity_prefix_read(con, run_id)
+  # DuckDB timestamps can carry different display zones. Compare instants
+  # and all values in run order, without tolerance or presentation metadata.
+  stored$ts_utc <- as.numeric(stored$ts_utc)
+  expected <- eq_df
+  expected$ts_utc <- as.numeric(expected$ts_utc)
+  if (!identical(stored, expected)) {
+    DBI::dbExecute(con, ledgr_sql(con, "DELETE FROM {run}equity_curve WHERE run_id = ?"), params = list(run_id))
     ledgr_store_append(con, "equity_curve", eq_df)
   }
 
@@ -225,17 +183,18 @@ ledgr_rebuild_derived_state <- function(con, run_id, initial_cash, use_transacti
 
 # Dense reconstruction requires a finite close for every instrument at every
 # pulse and returns them as an instrument x pulse matrix.
-ledgr_derived_state_dense_close_map <- function(con, ids_sql, instrument_ids, pulses, start_ts, end_ts) {
+ledgr_derived_state_dense_close_map <- function(con, ids_sql, instrument_ids, pulses, start_ts, end_ts,
+                                                snapshot_id) {
   bars_close <- DBI::dbGetQuery(
     con,
     paste0(
       "SELECT instrument_id, ts_utc, close ",
-      "FROM bars ",
-      "WHERE instrument_id IN (", ids_sql, ") ",
+      ledgr_sql(con, "FROM {source}snapshot_bars WHERE snapshot_id = ? "),
+      "AND instrument_id IN (", ids_sql, ") ",
       "AND ts_utc >= ? AND ts_utc <= ? ",
       "ORDER BY ts_utc, instrument_id"
     ),
-    params = list(start_ts, end_ts)
+    params = list(snapshot_id, start_ts, end_ts)
   )
 
   if (nrow(bars_close) == 0) {
@@ -273,57 +232,19 @@ ledgr_derived_state_dense_close_map <- function(con, ids_sql, instrument_ids, pu
   close_mat
 }
 
-# The pulses an availability-aware run valued: its open-session calendar up to
-# the last fully valued pulse recorded at completion. The fold writes an equity
-# row exactly at those pulses, so a run that stopped early is rebuilt only as
-# far as it went.
-ledgr_derived_state_availability_pulses <- function(con, run_id, provider, start_ts_utc, end_ts_utc) {
-  pulses <- as.POSIXct(ledgr_availability_calendar(provider, start_ts_utc, end_ts_utc)$pulses_posix, tz = "UTC")
-  completion <- DBI::dbGetQuery(
+# The last observed close on or before each valued session, including
+# history before a continued window. Never use a later observation.
+ledgr_derived_state_availability_marks <- function(con, ids_sql, instrument_ids, run_pulses,
+                                                   end_ts, snapshot_id, history_pulses) {
+  pulses <- history_pulses
+  rows <- DBI::dbGetQuery(
     con,
-    "SELECT last_fully_valued_ts_utc FROM run_completion WHERE run_id = ?",
-    params = list(run_id)
+    paste0(
+      ledgr_sql(con, "SELECT instrument_id, ts_utc, close FROM {source}snapshot_bars "),
+      "WHERE snapshot_id = ? AND instrument_id IN (", ids_sql, ") AND ts_utc <= ?"
+    ),
+    params = list(snapshot_id, end_ts)
   )
-  if (nrow(completion) == 1L) {
-    valued <- as.POSIXct(completion$last_fully_valued_ts_utc[[1L]], tz = "UTC")
-    pulses <- if (is.na(valued)) pulses[0L] else pulses[pulses <= valued]
-  }
-  if (length(pulses) == 0L) {
-    rlang::abort("The availability-aware run has no fully valued pulse to reconstruct.", class = "ledgr_invalid_run")
-  }
-  pulses
-}
-
-# Availability marks for reconstruction, instruments by pulses. On every pulse
-# the fold valued, a held instrument's mark is its last observed close in the
-# run window: current or stale within the policy, or frozen at that close, and
-# a holding with no permissible mark stops the run before that pulse is valued.
-# The last observation is carried forward by one cummax over the column-major
-# pulse-by-instrument index, so no loop runs over pulses or instruments.
-ledgr_derived_state_availability_marks <- function(con, ids_sql, instrument_ids, pulses, start_ts, end_ts,
-                                                   snapshot_id = NULL,
-                                                   history_pulses = NULL) {
-  run_pulses <- pulses
-  rows <- if (is.null(history_pulses)) {
-    DBI::dbGetQuery(
-      con,
-      paste0(
-        "SELECT instrument_id, ts_utc, close FROM bars ",
-        "WHERE instrument_id IN (", ids_sql, ") AND ts_utc >= ? AND ts_utc <= ?"
-      ),
-      params = list(start_ts, end_ts)
-    )
-  } else {
-    pulses <- history_pulses
-    DBI::dbGetQuery(
-      con,
-      paste0(
-        "SELECT instrument_id, ts_utc, close FROM snapshot_bars ",
-        "WHERE snapshot_id = ? AND instrument_id IN (", ids_sql, ") AND ts_utc <= ?"
-      ),
-      params = list(snapshot_id, end_ts)
-    )
-  }
   n_pulse <- length(pulses)
   n_inst <- length(instrument_ids)
   close <- matrix(NA_real_, nrow = n_pulse, ncol = n_inst)
@@ -339,9 +260,7 @@ ledgr_derived_state_availability_marks <- function(con, ids_sql, instrument_ids,
   seen <- last > 0L
   marks[seen] <- close[cbind(last[seen], col(close)[seen])]
   marks <- t(marks)
-  if (!is.null(history_pulses)) {
-    marks <- marks[, match(as.numeric(as.POSIXct(run_pulses, tz = "UTC")), as.numeric(as.POSIXct(history_pulses, tz = "UTC"))), drop = FALSE]
-  }
+  marks <- marks[, match(as.numeric(run_pulses), as.numeric(history_pulses)), drop = FALSE]
   dimnames(marks) <- list(instrument_ids, NULL)
   marks
 }

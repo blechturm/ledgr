@@ -394,7 +394,7 @@ ledgr_walk_forward_read_session <- function(snapshot, session_id, verify_runs = 
 
   session <- DBI::dbGetQuery(
     opened$con,
-    "SELECT * FROM walk_forward_sessions WHERE session_id = ?",
+    ledgr_sql(opened$con, "SELECT * FROM {run}walk_forward_sessions WHERE session_id = ?"),
     params = list(session_id)
   )
   if (nrow(session) != 1L) {
@@ -404,12 +404,12 @@ ledgr_walk_forward_read_session <- function(snapshot, session_id, verify_runs = 
   meta <- ledgr_walk_forward_parse_session_meta(session$meta_json[[1]])
   folds <- tibble::as_tibble(DBI::dbGetQuery(
     opened$con,
-    "SELECT * FROM walk_forward_folds WHERE session_id = ? ORDER BY fold_seq",
+    ledgr_sql(opened$con, "SELECT * FROM {run}walk_forward_folds WHERE session_id = ? ORDER BY fold_seq"),
     params = list(session_id)
   ))
   scores <- tibble::as_tibble(DBI::dbGetQuery(
     opened$con,
-    "SELECT * FROM walk_forward_scores WHERE session_id = ? ORDER BY fold_seq, \"window\", candidate_key, metric_name",
+    ledgr_sql(opened$con, "SELECT * FROM {run}walk_forward_scores WHERE session_id = ? ORDER BY fold_seq, \"window\", candidate_key, metric_name"),
     params = list(session_id)
   ))
   scores <- ledgr_add_completion_columns(scores)
@@ -494,7 +494,8 @@ ledgr_walk_forward_read_run_config <- function(con, snapshot, run_id) {
     con,
     paste(
       "SELECT run_id, status, config_json, metric_context_hash,",
-      "metric_context_version FROM runs WHERE run_id = ? AND snapshot_id = ?"
+      "snapshot_id, snapshot_hash, snapshot_source, snapshot_locator,",
+      ledgr_sql(con, "metric_context_version FROM {run}runs WHERE run_id = ? AND snapshot_id = ?")
     ),
     params = list(run_id, ledgr_run_store_snapshot_id(snapshot))
   )
@@ -510,7 +511,13 @@ ledgr_walk_forward_read_run_config <- function(con, snapshot, run_id) {
       rlang::abort(sprintf("Linked walk-forward run '%s' has invalid config_json.", run_id), class = "ledgr_walk_forward_invalid_session", parent = e)
     }
   )
-  cfg$db_path <- ledgr_run_store_snapshot_path(snapshot)
+  record <- ledgr_recorded_source(row, cfg)
+  # Session test runs are committed by ledgr_run_window in the session
+  # file. A changed link cannot redirect inspection to an external store.
+  if (record$kind != "embedded") ledgr_snapshot_mismatch()
+  ledgr_check_embedded_header(con, record)
+  cfg$db_path <- ledgr_store_path(con)
+  cfg$data$snapshot_db_path <- cfg$db_path
   if (is.list(cfg$alias_map_order) && length(cfg$alias_map_order) == 0L) {
     cfg$alias_map_order <- character()
   }
@@ -549,6 +556,7 @@ ledgr_walk_forward_verify_linked_runs <- function(con, snapshot, session, folds)
 }
 
 ledgr_walk_forward_verify_run_identity <- function(session, run, cost_identity, risk_identity) {
+  if (!identical(run$config$data$snapshot_hash, session$snapshot_hash[[1L]])) ledgr_snapshot_mismatch()
   if (!identical(cost_identity$cost_model_hash, session$cost_model_hash[[1]])) {
     rlang::abort("Linked walk-forward run cost identity does not match session identity.", class = "ledgr_walk_forward_invalid_session")
   }

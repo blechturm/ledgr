@@ -6,11 +6,11 @@ Authority: accepted synthesis as amended; binds only its stated scope.
 Amendments: 2026-10-13 [pre-CRAN legacy removal](rfc_pre_cran_legacy_removal_v0_2_2_synthesis.md) replaced the temporary legacy-readability boundary.
 2026-12-07 [snapshot hash rule 5](rfc_snapshot_hash_rule_5_v0_2_3_amendment.md),
 accepted by the maintainer after focused confirmation and P1-P4, supersedes
-only the placements, bytes and gates named in its Section 5. Pending Cut 33;
-this notice does not change shipped rule 4 or the accepted proof boundary.
+only the placements, bytes and gates named in its Section 5. Cut 33
+implemented rule 5 without changing the proof boundary.
 Amendments: 2026-12-21 [portable experiments, Section 7](rfc_snapshot_portability_v0_2_3_synthesis.md#7-amendments-to-accepted-texts).
-The maintainer accepted revision 2 for WS11. Sections 3.2–3.4 change only
-as mapped there when the repair lands.
+The maintainer accepted revision 2 for WS11. Cut 51 implements the amendments
+to Sections 3.2–3.4 as mapped there. The original text follows each notice.
 
 **Status:** Accepted by the maintainer on 2026-10-12 after Codex's Type 1
 final review returned PASS_AFTER_PATCHES and all three patches were applied.
@@ -123,7 +123,8 @@ marker column records it; the pair is the hash-rule version.
 
 ### 3.2 The verified set
 
-Accepted amendment 2026-12-21, pending WS11. See [source binding](rfc_snapshot_portability_v0_2_3_synthesis.md#source-binding)
+Accepted amendment 2026-12-21, [implemented by Cut 51](../contracts.md#contract-snapshot-identity-and-verification).
+See [source binding](rfc_snapshot_portability_v0_2_3_synthesis.md#source-binding)
 for the actual catalogue key and expected-root comparison.
 
 A namespace-private environment holds one generation record (PID and an
@@ -153,7 +154,8 @@ experiment, result, worker payload or store.
 
 ### 3.3 Trust boundary
 
-Accepted amendment 2026-12-21, pending WS11. See [explicit recovery](rfc_snapshot_portability_v0_2_3_synthesis.md#explicit-recovery)
+Accepted amendment 2026-12-21, [implemented by Cut 51](../contracts.md#contract-result-reconstruction).
+See [explicit recovery](rfc_snapshot_portability_v0_2_3_synthesis.md#explicit-recovery)
 for the fresh proof required before writing. Ordinary proof reuse remains unchanged.
 
 The proof covers corruption present when it was established and every
@@ -170,7 +172,8 @@ are outside the contract and the contract text says so.
 
 ### 3.4 Read classes
 
-Accepted amendment 2026-12-21, pending WS11. See [read dependencies and recovery](rfc_snapshot_portability_v0_2_3_synthesis.md#reader-dependencies)
+Accepted amendment 2026-12-21, [implemented by Cut 51](../contracts.md#contract-result-read-surfaces).
+See [read dependencies and recovery](rfc_snapshot_portability_v0_2_3_synthesis.md#reader-dependencies)
 for embedded reopen and explicit recovery.
 
 | Class | Rule | Examples at baseline |

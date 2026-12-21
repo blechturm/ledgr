@@ -160,16 +160,18 @@ ledgr_run_info(snapshot, "qty_10")
       Affected IDs:      none recorded
 
     Snapshot:         research_snapshot
-    Snapshot Hash:    1f315cc620d0849849114d32cb44b042ec567f9512db99ad802c4ac89efe3a43
+    Snapshot Hash:    cdaadbfa3fbadc0110447aeca24257f96787105f9e37e1e4f3ae9c7ed0b67b98
+    Snapshot source:  embedded
+    Snapshot evidence:local match
     Feature Set Hash: de5d1af37415a1f7423cff4e673f917b944231a8767977d28edd092a775c9097
     Risk Chain Hash:  71863d276abfadf01e5451b8feb3ae38690b42c350db22b2740bf990358c0a11
-    Config Hash:      20658af2a580df186aae13d383626e3ad026287b92680a6aa0c7aa67fddfa769
+    Config Hash:      8caaf06e938711a3655281b32ad4ca2aff28825ab5cad8f455e329d295b98488
     Strategy Hash:    bacaf6e70817b64d2a9221bc85f88607caed1e47d1da0e4a1bad4f61567f2989
     Params Hash:      3220f4b13aab31b2d35b6044d9d6e143ac6a8c9de9edd3353936006a683abdb9
     Reproducibility:  tier_1
     Fill Timing:      dense_bar_timestamp
     Timing Version:   N/A
-    Elapsed Sec:      1.670
+    Elapsed Sec:      2.440
 
 ## Extract Stored Strategy Source
 
@@ -269,6 +271,7 @@ ledgr_run(
     Total Return:                      1.20%
     Max Drawdown:                      -0.82%
     Closed Trades:                     20
+      Cash refusals (insufficient_cash): 0
     Sizing coverage (pooled):          N/A
     Final actual invested exposure:    8.52%
     Sizing intent coverage:            unavailable (raw quantity targets)

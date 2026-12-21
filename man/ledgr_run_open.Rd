@@ -21,6 +21,9 @@ A \code{ledgr_backtest} object.
 Returns a \code{ledgr_backtest}-compatible handle over an existing \code{DONE} or
 \code{INCOMPLETE} run. The run is not recomputed and strategy code is not
 executed. \code{INCOMPLETE} runs retain only their achieved evidence prefix.
+Opening checks the registered snapshot ID and hash against the config
+and, for an embedded run, the sealed header. An incomplete run also
+needs a verified calendar to validate its prefix.
 }
 \examples{
 bars <- subset(ledgr_demo_bars, instrument_id == "DEMO_01")

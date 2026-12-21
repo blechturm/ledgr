@@ -170,6 +170,11 @@ ledgr_backtest_hold <- function(bt) {
   state$held <- TRUE
   function() {
     state$held <- FALSE
+    if (!is.null(state$operation)) {
+      operation <- state$operation
+      state$operation <- NULL
+      operation$close()
+    }
     if (isTRUE(state$held_open)) {
       state$held_open <- FALSE
       ledgr_backtest_disconnect_state(state)
@@ -178,74 +183,68 @@ ledgr_backtest_hold <- function(bt) {
   }
 }
 
-ledgr_backtest_read_connection <- function(bt) {
+ledgr_backtest_read_connection <- function(bt, supplied = NULL) {
   if (!inherits(bt, "ledgr_backtest")) {
     rlang::abort("`bt` must be a ledgr_backtest object.", class = "ledgr_invalid_backtest")
   }
-
-  prepare_snapshot <- function(con) {
-    snapshot_path <- ledgr_snapshot_db_path_from_config(bt$config, bt$db_path)
-    if (!ledgr_same_db_path(snapshot_path, bt$db_path)) {
-      attached <- DBI::dbGetQuery(
-        con,
-        "SELECT database_name FROM duckdb_databases() WHERE database_name = 'ledgr_snapshot_src'"
-      )
-      if (nrow(attached) == 0L) {
-        ledgr_prepare_snapshot_source_tables(con, snapshot_path, bt$db_path)
-      }
-    }
-    attr(con, "ledgr_diagnostic_validation_state") <- backtest_state(bt)
-    con
-  }
-
   state <- backtest_state(bt)
-  if (!is.null(state$con) && DBI::dbIsValid(state$con)) {
-    ledgr_store_assert_current(state$con, bt$db_path)
-    return(list(
-      con = prepare_snapshot(state$con),
-      temporary = FALSE,
-      close = function() invisible(FALSE)
-    ))
+  if (!is.null(state$operation)) {
+    record <- attr(state$operation$con, "ledgr_source_record", exact = TRUE)
+    if (!identical(bt$run_id, state$operation$id) ||
+        !ledgr_snapshot_config_agrees(bt$config, record$id, record$root) ||
+        (!is.null(supplied) && !identical(supplied, state$operation$con))) {
+      ledgr_snapshot_mismatch()
+    }
+    return(list(con = state$operation$con, temporary = FALSE, close = function() invisible(FALSE)))
   }
-
-  if (identical(bt$db_path, ":memory:")) {
+  if (!is.null(supplied) && (!DBI::dbIsValid(supplied) ||
+      !ledgr_same_db_path(ledgr_store_path(supplied), bt$db_path))) ledgr_snapshot_mismatch()
+  con <- supplied %||% state$con
+  if (is.null(con) || !DBI::dbIsValid(con)) con <- ledgr_held_store(bt$db_path)
+  temporary <- is.null(con) && !isTRUE(state$held) && !identical(bt$db_path, ":memory:")
+  if (temporary) {
+    opened <- ledgr_store_open(bt$db_path, mode = "open")
+    con <- opened$con
+  } else if (is.null(con)) {
     opened <- ledgr_backtest_open(bt)
-    return(list(
-      con = prepare_snapshot(opened$con),
-      temporary = FALSE,
-      close = function() invisible(FALSE)
-    ))
+    con <- opened$con
+    if (isTRUE(state$held)) state$held_open <- opened$opened_new
   }
-
-  held_store <- ledgr_held_store(bt$db_path)
-  if (!is.null(held_store)) {
-    ledgr_store_assert_current(held_store, bt$db_path)
-    return(list(
-      con = prepare_snapshot(held_store),
-      temporary = FALSE,
-      close = function() invisible(FALSE)
-    ))
-  }
-
-  if (isTRUE(state$held)) {
-    state$held_open <- TRUE
-    return(list(
-      con = prepare_snapshot(ledgr_backtest_open(bt)$con),
-      temporary = FALSE,
-      close = function() invisible(FALSE)
-    ))
-  }
-
-  opened <- ledgr_store_open(bt$db_path, mode = "open")
   ok <- FALSE
-  on.exit(if (!ok) ledgr_close_duckdb(opened$con, opened$drv), add = TRUE)
-  prepared <- prepare_snapshot(opened$con)
+  on.exit(if (!ok && temporary) ledgr_close_duckdb(con, opened$drv), add = TRUE)
+  ledgr_store_assert_current(con)
+  row <- ledgr_run_source_row(con, bt$run_id)
+  if (nrow(row) != 1L) rlang::abort("Run not found.", class = "ledgr_run_not_found")
+  json <- row$config_json[[1L]]
+  cfg <- if (ledgr_binding_text(json)) tryCatch(ledgr_json_read_config(json), error = function(e) NULL)
+  record <- ledgr_recorded_source(row, cfg, bt$config)
+
+  # Local results never acquire a source. The first dependent reader binds
+  # and proves it, and nested readers borrow that same scoped connection.
+  attr(con, "ledgr_diagnostic_validation_state") <- state
+  attr(con, "ledgr_source_record") <- record
+  bound <- NULL
+  attr(con, "ledgr_read_source") <- function() {
+    if (is.null(bound)) {
+      binding <- ledgr_bind_source(con, record)
+      proved <- FALSE
+      on.exit(if (!proved) binding$release(), add = TRUE)
+      ledgr_prove_source(binding$con)
+      bound <<- binding
+      proved <- TRUE
+    }
+    bound$con
+  }
+  close <- function() {
+    if (temporary) on.exit(ledgr_close_duckdb(con, opened$drv), add = TRUE)
+    if (!is.null(bound)) bound$release()
+  }
+  if (isTRUE(state$held)) {
+    state$operation <- list(id = bt$run_id, con = con, close = close)
+    close <- function() invisible(FALSE)
+  }
   ok <- TRUE
-  list(
-    con = prepared,
-    temporary = TRUE,
-    close = function() ledgr_close_duckdb(opened$con, opened$drv)
-  )
+  list(con = con, temporary = temporary, close = close)
 }
 
 # Public result surfaces share one exact diagnostic validation per opened run
@@ -253,6 +252,7 @@ ledgr_backtest_read_connection <- function(bt) {
 # this scope, so corruption probes remain cold validations.
 ledgr_backtest_diagnostic_validation_scope <- function(bt) {
   state <- backtest_state(bt)
+  release <- ledgr_backtest_hold(bt)
   state$diagnostic_validation_depth <-
     as.integer(state$diagnostic_validation_depth %||% 0L) + 1L
   released <- FALSE
@@ -262,6 +262,7 @@ ledgr_backtest_diagnostic_validation_scope <- function(bt) {
         0L,
         as.integer(state$diagnostic_validation_depth %||% 0L) - 1L
       )
+      release()
       released <<- TRUE
     }
     invisible(TRUE)

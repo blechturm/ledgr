@@ -26,7 +26,7 @@ ledgr_run_restart_nonterminal <- function(con,
       )) {
         DBI::dbExecute(
           con,
-          paste("DELETE FROM", table, "WHERE run_id = ?"),
+          paste("DELETE FROM", ledgr_relation(con, table), "WHERE run_id = ?"),
           params = list(run_id)
         )
       }

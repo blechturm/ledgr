@@ -97,9 +97,7 @@ ledgr_store_catalog <- function(catalog = NULL) {
 
 ledgr_store_read_markers <- function(con, catalog = NULL) {
   catalog <- ledgr_store_catalog(catalog)
-  if (is.null(catalog)) {
-    catalog <- DBI::dbGetQuery(con, "SELECT current_database() AS catalog")$catalog[[1L]]
-  }
+  if (is.null(catalog)) catalog <- ledgr_run_database(con)$name
   metadata_id <- DBI::Id(catalog = catalog, schema = "main", table = "ledgr_schema_metadata")
   metadata <- DBI::dbQuoteIdentifier(con, metadata_id)
   rows <- tryCatch(
@@ -205,23 +203,22 @@ ledgr_store_create_current <- function(con, path = NULL) {
   tables <- DBI::dbGetQuery(
     con,
     paste0(
-      "SELECT table_name FROM information_schema.tables ",
-      "WHERE table_catalog = current_database() ",
-      "AND table_schema = 'main'"
-    )
+      "SELECT table_name FROM system.information_schema.tables ",
+      "WHERE table_catalog = ? AND table_schema = 'main'"
+    ),
+    params = list(ledgr_run_database(con)$name)
   )$table_name
   if (length(tables) > 0L) {
     ledgr_store_assert_current(con, path)
     return(invisible(FALSE))
   }
-  statements <- ledgr_current_schema_statements()
   now <- as.POSIXct(Sys.time(), tz = "UTC")
   DBI::dbWithTransaction(con, {
-    for (statement in statements) DBI::dbExecute(con, statement)
+    ledgr_schema_render_current(con)
     DBI::dbExecute(
       con,
       paste0(
-        "INSERT INTO ledgr_schema_metadata (key, value, updated_at_utc) ",
+        ledgr_sql(con, "INSERT INTO {run}ledgr_schema_metadata (key, value, updated_at_utc) "),
         "VALUES ('experiment_store_schema_version', ?, ?)"
       ),
       params = list(as.character(ledgr_experiment_store_schema_version), now)
@@ -229,7 +226,7 @@ ledgr_store_create_current <- function(con, path = NULL) {
     DBI::dbExecute(
       con,
       paste0(
-        "INSERT INTO ledgr_schema_metadata (key, value, updated_at_utc) ",
+        ledgr_sql(con, "INSERT INTO {run}ledgr_schema_metadata (key, value, updated_at_utc) "),
         "VALUES ('format_fingerprint', ?, ?)"
       ),
       params = list(ledgr_store_current_fingerprint(), now)
@@ -251,6 +248,7 @@ ledgr_store_open <- function(path, mode = c("open", "create"),
   opened <- ledgr_open_duckdb_with_retry(path, attempts, sleep_s)
   ok <- FALSE
   on.exit(if (!ok) ledgr_close_duckdb(opened$con, opened$drv), add = TRUE)
+  attr(opened$con, "ledgr_database") <- ledgr_database(opened$con)
   # Stopgap for a DuckDB 2.0.1 fault: it can write a Roaring-compressed
   # null-marker segment that it then rejects as corrupt. Add Roaring to the
   # instance's disabled compression methods, keeping any a caller disabled.

@@ -28,13 +28,6 @@ ledgr_run_prepare_config <- function(config) {
   )
 }
 
-ledgr_run_prepare_engine <- function(cfg, db_path) {
-  list(
-    snapshot_id = cfg$data$snapshot_id,
-    snapshot_db_path = ledgr_snapshot_db_path_from_config(cfg, db_path)
-  )
-}
-
 ledgr_run_prepare_control <- function(control) {
   max_pulses <- control$max_pulses
   if (is.null(max_pulses)) max_pulses <- Inf

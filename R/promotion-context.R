@@ -80,8 +80,8 @@ ledgr_write_promotion_context <- function(bt, candidate, note = NULL, identity_c
   con <- opened$con
   DBI::dbExecute(
     con,
-    "
-    INSERT OR REPLACE INTO run_promotion_context (
+    ledgr_sql(con, "
+    INSERT OR REPLACE INTO {run}run_promotion_context (
       run_id,
       promotion_context_version,
       source,
@@ -91,7 +91,7 @@ ledgr_write_promotion_context <- function(bt, candidate, note = NULL, identity_c
       source_sweep_json,
       candidate_summary_json
     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-    ",
+    "),
     params = list(
       bt$run_id,
       ledgr_promotion_context_version,
@@ -337,11 +337,11 @@ ledgr_fetch_promotion_context <- function(con, run_id) {
   ledgr_store_assert_current(con)
   row <- DBI::dbGetQuery(
     con,
-    "
+    ledgr_sql(con, "
     SELECT *
-    FROM run_promotion_context
+    FROM {run}run_promotion_context
     WHERE run_id = ?
-    ",
+    "),
     params = list(run_id)
   )
   if (nrow(row) == 0L) {

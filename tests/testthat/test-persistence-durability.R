@@ -58,10 +58,12 @@ test_that("uninterpretable constraint metadata refuses instead of changing durab
   DBI::dbExecute(con, "DROP TABLE runs")
   DBI::dbExecute(con, paste("CREATE TABLE runs(run_id VARCHAR PRIMARY KEY, created_at_utc TIMESTAMP,",
     "engine_version VARCHAR, config_json VARCHAR, config_hash VARCHAR, snapshot_id VARCHAR,",
+    "snapshot_hash VARCHAR NOT NULL, snapshot_source VARCHAR NOT NULL, snapshot_locator VARCHAR,",
     "status VARCHAR CHECK(length(status) > 0), error_msg VARCHAR, label VARCHAR, archived BOOLEAN,",
     "archived_at_utc TIMESTAMP, archive_reason VARCHAR, schema_version INTEGER, metric_context_json VARCHAR,",
     "metric_context_hash VARCHAR, metric_context_version INTEGER)"))
-  DBI::dbExecute(con, "INSERT INTO runs(run_id, created_at_utc, status) VALUES ('kept', CURRENT_TIMESTAMP, 'DONE')")
+  DBI::dbExecute(con, "INSERT INTO runs(run_id, created_at_utc, status, snapshot_id, snapshot_hash, snapshot_source)
+    VALUES ('kept', CURRENT_TIMESTAMP, 'DONE', 'id', 'root', 'embedded')")
   before <- DBI::dbReadTable(con, "runs")
   expect_error(ledgr:::ledgr_validate_schema(con), "runs.status", fixed = TRUE)
   expect_identical(DBI::dbReadTable(con, "runs"), before)

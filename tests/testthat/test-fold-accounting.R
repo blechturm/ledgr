@@ -551,7 +551,7 @@ test_that("a rerun after a failed attempt starts at pulse one and realizes the o
   local({
     append <- DBI::dbAppendTable
     testthat::local_mocked_bindings(dbAppendTable = function(conn, name, value, ...) {
-      if (identical(name, "ledger_events") && any(value$event_type == "FILL")) {
+      if (inherits(name, "Id") && identical(name@name[["table"]], "ledger_events") && any(value$event_type == "FILL")) {
         seen$fill_write <- TRUE
         stop("disk full")
       }

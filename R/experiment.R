@@ -432,7 +432,7 @@ ledgr_snapshot_resolve_civil_boundary <- function(snapshot,
     get_connection(snapshot),
     sprintf(
       paste(
-        "SELECT venue_id, %s AS boundary FROM snapshot_sessions",
+        ledgr_sql(get_connection(snapshot), "SELECT venue_id, %s AS boundary FROM {source}snapshot_sessions", format = TRUE),
         "WHERE snapshot_id = ? AND session_date = ? AND status = 'open'",
         "AND %s IS NOT NULL"
       ),
@@ -469,8 +469,7 @@ ledgr_experiment_validate_snapshot <- function(snapshot) {
   }
   snapshot_hash <- ledgr_snapshot_ensure_verified(
     opened$con,
-    snapshot$snapshot_id,
-    snapshot_db_path = snapshot$db_path
+    snapshot$snapshot_id
   )
   invisible(list(
     price_basis = ledgr_snapshot_execution_price_basis(snapshot),
@@ -485,7 +484,7 @@ ledgr_experiment_snapshot_universe <- function(snapshot) {
   }
   universe <- DBI::dbGetQuery(
     opened$con,
-    "SELECT instrument_id FROM snapshot_instruments WHERE snapshot_id = ? ORDER BY instrument_id",
+    ledgr_sql(opened$con, "SELECT instrument_id FROM {source}snapshot_instruments WHERE snapshot_id = ? ORDER BY instrument_id"),
     params = list(snapshot$snapshot_id)
   )$instrument_id
   universe <- as.character(universe)

@@ -133,8 +133,8 @@ ledgr_write_strategy_provenance <- function(con, run_id, cfg, created_at_utc = N
 
   DBI::dbExecute(
     con,
-    "
-    INSERT OR REPLACE INTO run_provenance (
+    ledgr_sql(con, "
+    INSERT OR REPLACE INTO {run}run_provenance (
       run_id,
       strategy_type,
       strategy_source,
@@ -150,7 +150,7 @@ ledgr_write_strategy_provenance <- function(con, run_id, cfg, created_at_utc = N
       dependency_versions_json,
       created_at_utc
     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    ",
+    "),
     params = list(
       run_id,
       provenance$strategy_type,

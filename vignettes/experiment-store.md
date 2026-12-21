@@ -196,16 +196,18 @@ info
       Affected IDs:      none recorded
 
     Snapshot:         store_demo_snapshot
-    Snapshot Hash:    1f315cc620d0849849114d32cb44b042ec567f9512db99ad802c4ac89efe3a43
+    Snapshot Hash:    cdaadbfa3fbadc0110447aeca24257f96787105f9e37e1e4f3ae9c7ed0b67b98
+    Snapshot source:  embedded
+    Snapshot evidence:local match
     Feature Set Hash: 790156753ee13f87911742cd1a70cfcf05124271e95c0f352b4ca10370601860
     Risk Chain Hash:  71863d276abfadf01e5451b8feb3ae38690b42c350db22b2740bf990358c0a11
-    Config Hash:      5ddda9dfa29268b1e101c3cdc3fbf266e397da45f87c1cea9260158a5944ceb3
+    Config Hash:      cb5b6e79b5827b76206ac46356d08d872bd2a688907f65770800afb14a0be3de
     Strategy Hash:    9a45781308ca40a59b51ee10b4a4039f520322cc511b5dfa3e11ba34b5fb5b87
     Params Hash:      69e7ad01d1e85237d7f1593f9505f7c45d29bb55766b05abe6c067f0324ba47e
     Reproducibility:  tier_1
     Fill Timing:      dense_bar_timestamp
     Timing Version:   N/A
-    Elapsed Sec:      1.770
+    Elapsed Sec:      2.170
 
 `ledgr_run_info()` is the detailed metadata view. It includes compact
 telemetry, status, identity hashes, and reproducibility tier. The hashes
@@ -218,7 +220,8 @@ Useful fields include:
 | Field | Meaning |
 |----|----|
 | `run_id`, `status`, `label`, `tags`, `archived` | mutable and immutable run organization fields |
-| `snapshot_id`, `snapshot_hash` | sealed data identity |
+| `snapshot_id`, `snapshot_hash` | snapshot identity registered with the run |
+| `snapshot_source`, `snapshot_evidence_invalid` | embedded or external source and local evidence check. TRUE flags disagreement, FALSE means a local match, and NA means unchecked external data |
 | `strategy_source_hash`, `strategy_params_hash`, `config_hash` | strategy, parameter, and run-configuration identity |
 | `strategy_schedule`, `schedule_hash` | canonical decision schedule and its identity |
 | `reproducibility_level` | strategy preflight tier recorded with the run |
@@ -450,12 +453,16 @@ and ensures the ledgr schema exists. In normal workflows, ordinary users
 usually do not need it because snapshot and run helpers open, verify,
 and close the required connections for their own operations.
 
-`ledgr_state_reconstruct(run_id, con)` reconstructs ledgr’s expected
-simulated state for one stored run from ledger-backed evidence. It
-returns a list of positions, cash, profit and loss (`pnl`) and an equity
-curve (`equity_curve`) rebuilt from the stored run records. It is useful
-when you are inspecting a restart boundary, debugging stored evidence,
-or building a low-level tool that already owns a DBI connection.
+Use `ledgr_results(bt, "equity")` for ordinary inspection. **Explicit
+recovery can replace stored equity.** Give
+`ledgr_state_reconstruct(run_id, con)` a writable connection outside a
+transaction. It recomputes the full sealed snapshot hash every time,
+replays the recorded ledger, and returns positions, cash, profit and
+loss and the equity curve through the last fully valued pulse. It leaves
+equal rows alone and replaces a missing, partial or incorrect curve in
+one transaction. A failed check leaves the curve unchanged. A valid
+snapshot cannot establish that nobody edited the ledger. A consistent
+edit can change the rebuilt result.
 
 ``` r
 con <- ledgr_db_init(db_path)
@@ -467,12 +474,8 @@ names(state)
 
     [1] "positions"    "cash"         "pnl"          "equity_curve"
 
-This pair is intentionally not a broker or migration layer. It does not
-perform broker reconciliation, prove live restart safety, migrate old
-schemas, repair a sealed snapshot, or recover strategy dependencies that
-were never captured in the run provenance. Treat it as low-level
-inspection over ledgr’s own stored evidence, not as an escape hatch
-around the sealed-data and provenance contracts.
+Recovery cannot repair a sealed snapshot, migrate an old store, recover
+missing strategy dependencies or reconcile a broker account.
 
 ## Archive Without Deleting
 
@@ -532,6 +535,100 @@ ordinary result inspection opens and closes read connections per
 operation. Use `close(bt)` as explicit resource cleanup in long
 sessions, tests, and explicit-open workflows. Close snapshot handles
 when the workflow is finished.
+
+## Share A Closed Experiment
+
+Use a separate project file for work you intend to share. Copying sends
+**every snapshot and experiment in the file**, including archived runs,
+other studies, saved sweeps, captured code, notes and data. Inventory
+all snapshots, review each study and check redistribution rights before
+sending it. Archiving a run only hides it from the default list. A run
+list covers one snapshot. A local match checks the recorded identity and
+sealed header. An unchecked external source still needs its separate
+file for some answers.
+
+This example uses invented prices. Close all handles and connections in
+every process before copying. Use a writable destination and compatible
+ledgr and DuckDB builds. Only open files from a trusted source.
+Verifying the sealed inputs checks their content against the recorded
+hash. It cannot certify a file’s safety, authorship, results or
+permission to share it.
+
+``` r
+path <- tempfile(fileext = ".duckdb")
+bars <- data.frame(
+  ts_utc = as.POSIXct("2020-01-01", tz = "UTC") + 86400 * 0:3,
+  instrument_id = "AAA", open = 10:13, high = 10:13, low = 10:13,
+  close = 10:13, volume = 1000
+)
+s <- ledgr_snapshot_from_df(bars, db_path = path, snapshot_id = "prices")
+strategy <- function(ctx, params) {
+  if (ctx$ts_utc == "2020-01-01T00:00:00Z") return(c(AAA = 1))
+  if (ctx$ts_utc == "2020-01-02T00:00:00Z") return(c(AAA = 10))
+  ctx$hold()
+}
+study <- ledgr_experiment(s, strategy, opening = ledgr_opening(25),
+                          cost_model = ledgr_cost_zero())
+run <- ledgr_run(study, run_id = "cash_limit")
+close(run)
+ledgr_snapshot_close(s)
+
+inventory <- ledgr_snapshot_list(path)
+for (id in inventory$snapshot_id[inventory$status == "SEALED"]) {
+  item <- ledgr_snapshot_open(path, id)
+  print(ledgr_run_list(item, include_archived = TRUE))
+  ledgr_snapshot_close(item)
+}
+```
+
+    # ledgr run list
+    # A tibble: 1 x 10
+      run_id     label tags  status final_equity total_return complete_performance
+      <chr>      <chr> <chr> <chr>         <dbl> <chr>        <lgl>
+    1 cash_limit <NA>  <NA>  DONE             27 +8.0%        TRUE
+      achieved_end_utc    valuation_state reproducibility_level
+      <dttm>              <chr>           <chr>
+    1 2020-01-04 00:00:00 current         tier_1
+
+    # i 1 runs attempted: 1 done, 0 incomplete, 0 failed.
+    # i Full identity and telemetry columns remain available on this tibble.
+    # i Inspect one run with ledgr_run_info(snapshot, run_id).
+
+``` r
+folder <- tempfile()
+dir.create(folder)
+copy <- file.path(folder, "shared.duckdb")
+stopifnot(file.copy(path, copy))
+
+received <- ledgr_snapshot_open(copy, "prices", verify = TRUE)
+record <- ledgr_run_open(received, "cash_limit")
+fills <- ledgr_run_fills(record)
+why <- ledgr_run_explain(record, "AAA")
+print(why[c("ts_utc", "target_after_risk", "execution_outcome", "execution_reason")])
+```
+
+    # A tibble: 4 x 4
+      ts_utc              target_after_risk execution_outcome execution_reason
+      <dttm>                          <dbl> <chr>             <chr>
+    1 2020-01-01 00:00:00                 1 filled            ""
+    2 2020-01-02 00:00:00                10 no_fill           "insufficient_cash"
+    3 2020-01-03 00:00:00                 1 no_action         "no_target_change"
+    4 2020-01-04 00:00:00                 1 no_action         "no_target_change"
+
+``` r
+stopifnot(nrow(fills) == 1L, fills$price == 11,
+          "insufficient_cash" %in% why$execution_reason)
+close(record)
+ledgr_snapshot_close(received)
+```
+
+The first order bought one share at 11, leaving 14 in cash. Reaching ten
+shares would have cost another 108 at the next open. The explanation
+shows the cash refusal on the decision that requested the purchase.
+
+The recipient needs only the new file and compatible software to inspect
+these recorded answers. A new experiment needs its own strategy and
+dependencies. Review any supplied code before choosing to execute it.
 
 ## Where Next
 

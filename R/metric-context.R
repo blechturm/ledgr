@@ -650,26 +650,18 @@ ledgr_run_metric_context_from_db <- function(con, run_id) {
   if (!is.character(run_id) || length(run_id) != 1L || is.na(run_id) || !nzchar(run_id)) {
     rlang::abort("`run_id` must be a non-empty character scalar.", class = "ledgr_invalid_args")
   }
-  cols <- DBI::dbGetQuery(
-    con,
-    "
-    SELECT column_name
-    FROM information_schema.columns
-    WHERE table_schema = 'main'
-      AND table_name = 'runs'
-    "
-  )$column_name
-  if (!("metric_context_json" %in% cols)) {
-    return(ledgr_metric_context_resolve(NULL))
-  }
   row <- DBI::dbGetQuery(
     con,
-    "SELECT metric_context_json, metric_context_hash, metric_context_version FROM runs WHERE run_id = ?",
+    ledgr_sql(con, "SELECT metric_context_json, metric_context_hash, metric_context_version FROM {run}runs WHERE run_id = ?"),
     params = list(run_id)
   )
   if (nrow(row) != 1L) {
     rlang::abort(sprintf("Run not found: %s", run_id), class = "ledgr_run_not_found")
   }
+  ledgr_run_metric_context_from_row(row)
+}
+
+ledgr_run_metric_context_from_row <- function(row) {
   json <- row$metric_context_json[[1]]
   if (is.null(json) || is.na(json) || !nzchar(json)) {
     return(ledgr_metric_context_resolve(NULL))

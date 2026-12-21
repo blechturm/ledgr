@@ -1101,7 +1101,11 @@ Accepted change pending:
 <a id="contract-snapshot-identity-and-verification"></a>
 ### Identity And Verification
 
-Accepted change pending: [Portable experiments and run source integrity](decisions.md#snapshot-portability).
+- Run-bound verification checks the expected content root against the
+  sealed header before a cache hit or recomputation. A missing bound ID or
+  different root raises `ledgr_run_snapshot_mismatch`. Matching headers with
+  damaged rows retain the specific content verification failure. A failed
+  check invalidates the source entry, including after a header is restored.
 
 - Backtests run against sealed snapshots.
 - Snapshot hash rule 5 is the sole executable content-identity rule. The
@@ -1136,6 +1140,13 @@ Accepted change pending: [Portable experiments and run source integrity](decisio
   check removes every entry for the matching snapshot store and snapshot ID,
   so restoring an older root cannot reactivate a stale proof. The entry is
   never serialized. In-memory or unresolved stores are never entered.
+- Cut 51 applies [the four portability amendments](rfc/rfc_snapshot_portability_v0_2_3_synthesis.md#7-amendments-to-accepted-texts).
+  Verification policy 3.2 keys the actual source catalogue and checks the
+  expected root even on hits. Sections 3.3 and 3.4 retain ordinary proof
+  reuse and require the embedded header check on reopen and fresh proof for
+  [explicit reconstruction](#contract-result-reconstruction). Rule-5 amendment
+  3 changes only that recovery proof boundary. Bytes, key fields and
+  invalidation stay unchanged.
 
 <a id="contract-snapshot-off-session-bars"></a>
 ### Off-Session Bars
@@ -1263,7 +1274,17 @@ Accepted change pending: [Portable experiments and run source integrity](decisio
 <a id="contract-snapshot-open-and-trust"></a>
 ### Open, List And Trust Boundary
 
-Accepted change pending: [Portable experiments and run source integrity](decisions.md#snapshot-portability).
+- The opened file supplies the embedded source. The private split
+  binding attaches its recorded file read-only under an owned alias for
+  one operation. A missing or inaccessible file raises
+  `ledgr_snapshot_source_unavailable`. A demonstrable non-store or an
+  incompatible marker requires a rebuild. No fallback to a local row or
+  a caller's alias is allowed. Release only owned aliases on every exit.
+- Close all handles before copying a current-format file. Open the copy
+  with a compatible build in a writable location. Inventory every snapshot
+  including archived runs. Copying discloses all stored code, notes, data
+  and other work. Check redistribution rights and trust separately. A
+  verified snapshot does not authenticate run evidence or third-party code.
 
 - Split snapshot/run DB mode must ensure the source snapshot from the snapshot
   DB while writing run artifacts to the run DB. Any reusable entry is keyed by
@@ -1795,9 +1816,16 @@ Accepted change pending: [Portable experiments and run source integrity](decisio
 <a id="contract-persistence-current-format"></a>
 ### Current Store Format
 
-Accepted change pending: [Portable experiments and run source integrity](decisions.md#snapshot-portability).
+- Registration writes `runs.snapshot_id`, `snapshot_hash`, `snapshot_source`
+  and `snapshot_locator` once with config and config hash. The ID, root and
+  kind are required. The locator is NULL for embedded runs and an absolute
+  file path for external runs. Public creation is always embedded. Only
+  the private runner accepts a distinct, explicit external source.
+  Durable config omits both `db_path` and `data.snapshot_db_path`. Neither
+  location nor source kind changes execution identity. Check the recorded
+  ID and root against decoded fields, never by hashing the decoded JSON.
 
-- Experiment-store schema 129 is the sole current store schema. It binds
+- Experiment-store schema 130 is the sole current store schema. It binds
   snapshot hash rule 5 and diagnostic codec rule 2. It retains
   the accounting event JSON envelope with the typed `ledger_events` columns
   bound by the accounting contract, and retains the canonical
@@ -1977,7 +2005,26 @@ Accepted change pending: [Portable experiments and run source integrity](decisio
 <a id="contract-persistence-run-discovery"></a>
 ### Run Discovery And Summaries
 
-Accepted change pending: [Portable experiments and run source integrity](decisions.md#snapshot-portability).
+- Run list and info report the registered `snapshot_hash`. In list,
+  `snapshot_source` (character) and `snapshot_evidence_invalid` (logical)
+  precede `schedule_evidence_invalid`. In info they precede completion.
+  TRUE signals a missing or inconsistent config ID or root, unreadable
+  config where otherwise listable, or a missing, unsealed or mismatched
+  embedded header. FALSE requires a matching embedded sealed header.
+  A consistent external record yields typed NA even with a same-ID local
+  snapshot. Do not expose a locator, contact the external source, verify
+  market rows or decode the trace. Print distinguishes invalid evidence
+  from an unchecked source. Preserve independent schedule refusals.
+- After missing-ID and non-DONE handling, `ledgr_run_compare()` refuses
+  all selected mismatches together by run ID with
+  `ledgr_run_snapshot_mismatch`. Unchecked external rows remain eligible.
+- Codec 2 discovery checks coverage and the stored summary hash. Damaged
+  coverage refuses the listing and names the run even without freezes. Stopped
+  IDs come from nonempty stored IDs in first diagnostic sequence order.
+  Only held frozen decisions and marked valuations enter the frozen
+  reducer, in instrument and time order. Notices contribute nothing.
+  A held frozen decision without matching equity counts a session but
+  supplies no weight.
 
 - `ledgr_run_list()` and `ledgr_run_info()` are read-only experiment-store
   discovery APIs. In a current store, row absence for unfinished telemetry is
@@ -2007,7 +2054,7 @@ Accepted change pending: [Portable experiments and run source integrity](decisio
   `affected_instrument_ids`, then the valuation flags `valuation_state`,
   `frozen_instrument_sessions`, `max_frozen_equity_weight`,
   `frozen_at_end_value`, and `assumed_terminal_outcomes`, read from stored
-  diagnostics in one grouped query. Status does not gate real completion evidence,
+  diagnostics in grouped queries. Status does not gate real completion evidence,
   including evidence retained by a `FAILED` run. Missing evidence stays typed
   unknown. The affected-ID list column distinguishes unavailable, known-empty,
   and known sets. Inventory printing places completion beside raw metrics.
@@ -2062,7 +2109,20 @@ Accepted change pending: [Portable experiments and run source integrity](decisio
 <a id="contract-persistence-run-lifecycle"></a>
 ### Run Open And Metadata Lifecycle
 
-Accepted change pending: [Portable experiments and run source integrity](decisions.md#snapshot-portability).
+- Reopen checks the registered snapshot ID and root against the config.
+  Embedded DONE additionally requires a matching sealed header before a
+  handle is returned. A disagreement raises `ledgr_run_snapshot_mismatch`.
+  This local check does not require the current hash rule or market proof.
+  Walk-forward session inspection checks each test run against its own
+  config, embedded source and the session identity.
+
+- On a repeat, reconcile the requested identity, snapshot ID, source kind,
+  locator and metric context before changing the attempt. A conflict raises
+  `ledgr_run_hash_mismatch`. Check the expected root and source fact
+  knowledge before registration or reuse. A failed source proof marks only
+  a matching unfinished attempt FAILED. A knowledge refusal changes nothing.
+  DONE returns after admission. INCOMPLETE repeat and reopen validate the
+  exact committed prefix against the bound calendar without rewriting it.
 
 - `ledgr_run_open()` returns a `ledgr_backtest` handle for terminal `DONE` and
   availability-aware `INCOMPLETE` runs. Opening validates incomplete bounds
@@ -3124,7 +3184,19 @@ and `AAA` a held nonmember, each holding 5:
 <a id="contract-result-read-surfaces"></a>
 ### Result Reads And Explanations
 
-Accepted change pending: [Portable experiments and run source integrity](decisions.md#snapshot-portability).
+- Check handle, config and registered snapshot identity on each operation.
+  Ledger, equity, returns, metrics, bar-native fills and trades use local
+  evidence alone. Metrics consult the completion row directly and withhold
+  annualised fields only for present evidence with incomplete performance.
+  No fills means no alignment. For session fills and trades, verify the
+  bound calendar before alignment. Missing or ambiguous associations in
+  a valid calendar remain typed missing. A missing required source refuses.
+- Prove the bound snapshot with the registered root before diagnostic
+  decoding, explanations, detailed completion with evidence, snapshot-backed
+  availability, valuation, sizing currency, corporate-action and warmup reads, backtest
+  print and summary. Reuse an eligible proof and release any attachment
+  at operation end. Never recover, persist answers or execute callbacks
+  during inspection.
 
 - Results are derived from ledger and equity tables.
 - `print()`, `summary()`, `plot()`, and `tibble::as_tibble()` must not mutate the
@@ -3322,21 +3394,28 @@ Accepted change pending: [Portable experiments and run source integrity](decisio
 <a id="contract-result-reconstruction"></a>
 ### State Reconstruction
 
-Accepted change pending: [Portable experiments and run source integrity](decisions.md#snapshot-portability).
-
-- `ledgr_state_reconstruct()` is the public reconstruction entry point for a
-  run id and DBI connection. It delegates to the shared derived-state rebuild
-  path, which ensures snapshot-backed sources before rebuilding derived
-  artifacts. A bar-native run is rebuilt on its prepared bar timestamps and
-  requires every close. A declared-session run (Cut 11, LDG-2978) is rebuilt on its
-  open-session calendar through its last fully valued pulse, with each held
-  instrument valued at its last observed close in the run window, which is
-  the current, stale or frozen mark the fold used; members may miss bars. The
-  rebuilt equity equals the stored equity exactly. The rebuild and its cash
-  and position identities cover the ledger events at or before that pulse; a
-  fill an INCOMPLETE run executed after its last fully valued pulse
-  (disclosed by `last_executed_ts_utc`) stays in the ledger and the fills
-  reader but outside the rebuilt state (Cut 12 LDG-2995).
+- `ledgr_state_reconstruct(run_id, con)` requires an idle DuckDB connection.
+  Refuse an active or aborted caller transaction with `ledgr_invalid_con`
+  before reading markers. Never end the caller's transaction. Resolve any
+  preliminary binding and manage owned attachments outside the transaction.
+  Inside one owned transaction recheck the store, run and source agreement,
+  recompute the complete rule-5 root of that source against the registered
+  root even on a warm hit, read its marks and the run ledger, rebuild and
+  compare, and finish any repair. If a consistent view cannot be established,
+  refuse. A failure leaves persistent rows unchanged, including on reconnect.
+- Validate terminal evidence against the run calendar. Refuse an empty valued
+  prefix. Use all required closes on the prepared bar timestamps for bar-native
+  runs. On declared sessions, use each held instrument's last observed close
+  through the pulse, including eligible pre-window history, as in the fold.
+  Never look ahead, re-execute strategy code or change execution times.
+  The state and cash and position checks end at the last fully valued pulse.
+  A later fill, including one on an INCOMPLETE run, stays in ledger and fills.
+- Compare all ordered equity values and timestamp instants exactly. On
+  equality write nothing. Otherwise replace only the run's equity rows
+  atomically, including a missing or partial projection. Refuse detected
+  contradictions. The ledger remains authoritative. Snapshot proof does
+  not authenticate ledger events. A coherent edit to those events can
+  therefore change reconstructed results.
 - `ledgr_run_fills()` and `ledgr_results(bt, "equity")` are user-facing
   read helpers over existing run artifacts; they must not become alternate
   reconstruction implementations.
@@ -3848,7 +3927,11 @@ Accepted change pending:
 <a id="contract-verification-store-and-codebase-gates"></a>
 ### Store And Codebase Gates
 
-Accepted change pending: [Portable experiments and run source integrity](decisions.md#snapshot-portability).
+- Use the connection's own database for run evidence and writes,
+  independently of the caller's current catalogue and temporary relations.
+  Qualify the envelope, hash, facts and bars against the selected source.
+  The source binding cannot outlive the operation. Neither paths in config
+  nor caller views select a catalogue.
 
 - Package code obtains a persistent store connection through
   `ledgr_store_open(path, mode)` or passes a borrowed, cached or

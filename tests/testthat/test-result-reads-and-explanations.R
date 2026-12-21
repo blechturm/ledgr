@@ -219,7 +219,8 @@ test_that("a run in its own store reads over a separate snapshot store and refus
   ledgr::ledgr_snapshot_close(snapshot)
   config$db_path <- run_path
   expect_identical(config$data$snapshot_db_path, snapshot_path)
-  ledgr:::ledgr_run_config(config, run_id = "split-run", history_substrate = substrate)
+  ledgr:::ledgr_run_config(config, run_id = "split-run", history_substrate = substrate,
+    snapshot_source = snapshot_path)
   bt <- ledgr:::new_ledgr_backtest("split-run", run_path, config)
   on.exit(close(bt), add = TRUE)
   # Day 1's target of one share fills at day 2's open of 11 and marks at 12.
@@ -235,6 +236,46 @@ test_that("a run in its own store reads over a separate snapshot store and refus
     on.exit(DBI::dbDisconnect(con, shutdown = TRUE), add = TRUE)
     DBI::dbExecute(con, sql)
   }
+  # A warmed reader must follow the actual binding, even with an unchanged run ID.
+  other <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = c(17, 18, 19))),
+    db_path = tempfile(fileext = ".duckdb"), snapshot_id = "split")
+  ledgr::ledgr_snapshot_close(other)
+  redirect <- function(path) {
+    con <- disposable_connection(run_path)
+    DBI::dbExecute(con, "UPDATE runs SET snapshot_locator = ?",
+      params = list(normalizePath(path, winslash = "/")))
+  }
+  redirect(other$db_path)
+  expect_error(ledgr::ledgr_results(bt, "diagnostics"), class = "ledgr_run_snapshot_mismatch")
+  expect_identical(ledgr::ledgr_results(bt, "fills"), fills)
+  redirect(snapshot_path)
+  expect_identical(ledgr::ledgr_results(bt, "diagnostics"), diagnostics)
+  # LDG-3370: exercise a genuinely absent source after warming both proofs.
+  local_tables <- c("equity", "returns", "ledger", "fills", "trades", "availability")
+  local_results <- lapply(local_tables, function(key) ledgr::ledgr_results(bt, key))
+  metrics <- ledgr::ledgr_compute_metrics(bt)
+  expect_null(attr(metrics, "withheld"))
+  moved <- tempfile(fileext = ".duckdb")
+  expect_true(file.rename(snapshot_path, moved))
+  expect_identical(lapply(local_tables, function(key) ledgr::ledgr_results(bt, key)), local_results)
+  expect_identical(ledgr::ledgr_compute_metrics(bt), metrics)
+  expect_error(ledgr::ledgr_results(bt, "diagnostics"), class = "ledgr_snapshot_source_unavailable")
+  expect_error(ledgr::ledgr_run_completion(bt), class = "ledgr_snapshot_source_unavailable")
+  expect_error(ledgr::ledgr_run_explain(bt, "AAA"), class = "ledgr_snapshot_source_unavailable")
+  expect_error(summary(bt), class = "ledgr_snapshot_source_unavailable")
+  expect_error(print(bt), class = "ledgr_snapshot_source_unavailable")
+  expect_error(ledgr::ledgr_corporate_action_summary(bt), class = "ledgr_snapshot_source_unavailable")
+  local({
+    runs <- disposable_connection(run_path)
+    row <- ledgr:::ledgr_run_store_fetch(runs, snapshot_id = "split")
+    expect_identical(row$snapshot_source, "external")
+    expect_identical(row$snapshot_evidence_invalid, NA)
+    expect_false("snapshot_locator" %in% names(row))
+    expect_identical(ledgr:::ledgr_run_completion_info(runs, "split-run")$affected_instrument_ids, character())
+    expect_identical(ledgr:::ledgr_run_assumption_flags_many(runs, "split-run")$valuation_state, "current")
+  })
+  expect_true(file.rename(moved, snapshot_path))
+  expect_identical(ledgr::ledgr_results(bt, "diagnostics"), diagnostics)
   first_close <- "UPDATE snapshot_bars SET close = close %s 1 WHERE ts_utc = (SELECT MIN(ts_utc) FROM snapshot_bars)"
   damage(snapshot_path, sprintf(first_close, "+"))
   expect_error(ledgr::ledgr_results(bt, "diagnostics"), class = "ledgr_diagnostic_corrupt")
@@ -277,6 +318,11 @@ test_that("summary reports each instrument's unreachable warmup and changes no r
   expect_identical(as.integer(sub(".*required bars[[:space:]]+([0-9]+).*", "\\1", line)), 20L)
   expect_identical(as.integer(sub(".*available bars[[:space:]]+([0-9]+).*", "\\1", line)), 10L)
   expect_length(grep("BBB|sma_5", out), 0L)
+  testthat::with_mocked_bindings({
+    expect_error(capture.output(summary(bt)), class = "ledgr_snapshot_source_unavailable")
+  }, ledgr_backtest_bar_counts = function(...) {
+    rlang::abort("Warmup source unavailable", class = "ledgr_snapshot_source_unavailable")
+  }, .package = "ledgr")
   expect_identical(lapply(queries, function(sql) DBI::dbGetQuery(con, sql)), stored)
   expect_identical(bt$config, config)
   expect_identical(ledgr::ledgr_compute_metrics(bt), metrics)
@@ -336,4 +382,122 @@ test_that("diagnostic query failures retain caller memory settings and classify 
     "SELECT list(i) FROM range(1000000) AS x(i)")), "exhausted DuckDB's available memory",
     class = "ledgr_diagnostic_resource_exhausted")
   expect_identical(DBI::dbGetQuery(con, "SELECT current_setting('memory_limit') AS value")$value, before)
+})
+
+# LDG-3370: a local same-ID calendar must never fill in for a missing binding.
+test_that("session alignment needs its own source only when there are fills", {
+  source <- availability_snapshot(list(AAA = c(10, 11, 12, 13)))
+  on.exit(ledgr::ledgr_snapshot_close(source), add = TRUE)
+  local <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = rep(42, 4))),
+    instruments_df = data.frame(instrument_id = "AAA", currency = "EUR"),
+    snapshot_id = source$snapshot_id)
+  on.exit(ledgr::ledgr_snapshot_close(local), add = TRUE)
+  ledgr::ledgr_snapshot_close(local)
+  for (id in c("traded", "empty")) {
+    exp <- ledgr::ledgr_experiment(source, function(ctx, params) c(AAA = params$qty),
+      opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero())
+    original <- ledgr::ledgr_run(exp, params = list(qty = as.numeric(id == "traded")), run_id = id)
+    cfg <- original$config
+    close(original)
+    substrate <- ledgr:::ledgr_history_substrate_for_experiment(exp)
+    ledgr::ledgr_snapshot_close(source)
+    cfg$db_path <- local$db_path
+    ledgr:::ledgr_run_config(cfg, run_id = id, history_substrate = substrate, snapshot_source = source$db_path)
+  }
+  bt <- ledgr::ledgr_run_open(local, "traded")
+  on.exit(close(bt), add = TRUE)
+  fills <- ledgr::ledgr_run_fills(bt)
+  expect_identical(fills$ts_utc, as.POSIXct("2020-01-02 09:30:00", tz = "UTC"))
+  expect_identical(fills$recording_pulse_ts_utc, as.POSIXct("2020-01-02 16:00:00", tz = "UTC"))
+  expect_identical(ledgr::ledgr_run_explain(bt, "AAA")$target_after_risk, rep(1, 4L))
+  # LDG-3370 F1: the source is USD. The local same-ID instrument is EUR.
+  expect_output(summary(bt), "Currency: +USD")
+  expect_identical(ledgr:::ledgr_run_sizing_summary(bt)$currency, "USD")
+  unbound <- ledgr:::ledgr_backtest_read_connection(bt)
+  expect_error(ledgr:::ledgr_source_database(unbound$con), class = "ledgr_run_snapshot_mismatch")
+  unbound$close()
+  expect_true(file.rename(source$db_path, tempfile(fileext = ".duckdb")))
+  listed <- ledgr::ledgr_run_list(local)
+  expect_identical(listed$snapshot_evidence_invalid, rep(NA, 2L))
+  expect_identical(listed$snapshot_hash, rep(exp$snapshot_hash, 2L))
+  expect_output(print(listed), "External snapshot unchecked")
+  info <- ledgr::ledgr_run_info(local, "traded")
+  expect_false("snapshot_locator" %in% names(info))
+  expect_identical(info$snapshot_evidence_invalid, NA)
+  expect_identical(info$snapshot_source, "external")
+  expect_output(print(info), "Snapshot evidence.*unchecked")
+  expect_identical(ledgr::ledgr_run_compare(local, c("empty", "traded"))$final_equity, c(1000, 1002))
+  empty <- ledgr::ledgr_run_open(local, "empty")
+  on.exit(close(empty), add = TRUE)
+  for (key in c("fills", "trades")) {
+    expect_identical(nrow(ledgr::ledgr_results(empty, key)), 0L)
+    expect_error(ledgr::ledgr_results(bt, key), class = "ledgr_snapshot_source_unavailable")
+  }
+  expect_error(ledgr::ledgr_run_fills(bt), class = "ledgr_snapshot_source_unavailable")
+  expect_error(ledgr:::ledgr_run_sizing_summary(bt), class = "ledgr_snapshot_source_unavailable")
+  expect_error(ledgr::ledgr_results(bt, "availability"), class = "ledgr_snapshot_source_unavailable")
+  expect_error(ledgr::ledgr_valuation_summary(bt), class = "ledgr_snapshot_source_unavailable")
+  expect_error(ledgr::ledgr_run_explain(bt, "AAA"), class = "ledgr_snapshot_source_unavailable")
+  expect_error(ledgr::ledgr_run_completion(bt), class = "ledgr_snapshot_source_unavailable")
+  expect_identical(ledgr::ledgr_results(bt, "equity")$equity, c(1000, 1000, 1001, 1002))
+  expect_identical(ledgr::ledgr_compute_metrics(bt)$total_return, 1002 / 1000 - 1)
+  con <- disposable_connection(local$db_path)
+  DBI::dbExecute(con, "DELETE FROM run_completion WHERE run_id = 'traded'")
+  DBI::dbExecute(con, "DELETE FROM run_diagnostic_coverage WHERE run_id = 'traded'")
+  expect_false(ledgr::ledgr_run_completion(bt)$completion_evidence_available)
+  expect_null(attr(ledgr::ledgr_compute_metrics(bt), "withheld"))
+  expect_error(ledgr::ledgr_run_info(local, "traded"), class = "ledgr_diagnostic_corrupt")
+})
+
+test_that("cold dependent readers prove volume and session closes before using snapshot rows", {
+  s <- availability_snapshot(list(AAA = c(10, 11, 12, 13)))
+  on.exit(ledgr::ledgr_snapshot_close(s), add = TRUE)
+  exp <- ledgr::ledgr_experiment(s, function(ctx, params) c(AAA = 1),
+    features = list(ledgr::ledgr_ind_sma(2)), opening = ledgr::ledgr_opening(1000),
+    cost_model = ledgr::ledgr_cost_zero())
+  close(ledgr::ledgr_run(exp, run_id = "cold"))
+  ledgr::ledgr_snapshot_close(s)
+  con <- disposable_connection(s$db_path)
+  for (sql in c("UPDATE snapshot_bars SET volume = volume + 1",
+    "UPDATE snapshot_sessions SET session_close = session_close + INTERVAL '1 hour'")) {
+    DBI::dbExecute(con, sql)
+    ledgr:::ledgr_snapshot_verified_reset()
+    snap <- ledgr::ledgr_snapshot_open(s$db_path, s$snapshot_id, verify = FALSE)
+    on.exit(ledgr::ledgr_snapshot_close(snap), add = TRUE)
+    bt <- ledgr::ledgr_run_open(snap, "cold")
+    on.exit(close(bt), add = TRUE)
+    expect_false(ledgr::ledgr_run_info(snap, "cold")$snapshot_evidence_invalid)
+    expect_identical(ledgr::ledgr_results(bt, "equity")$equity, c(1000, 1000, 1001, 1002))
+    expect_null(attr(ledgr::ledgr_compute_metrics(bt), "withheld"))
+    for (key in c("fills", "trades", "availability", "diagnostics")) {
+      expect_error(ledgr::ledgr_results(bt, key), class = "LEDGR_SNAPSHOT_CORRUPTED")
+    }
+    expect_error(ledgr::ledgr_run_explain(bt, "AAA"), class = "LEDGR_SNAPSHOT_CORRUPTED")
+    expect_error(ledgr::ledgr_run_completion(bt), class = "LEDGR_SNAPSHOT_CORRUPTED")
+    expect_error(ledgr::ledgr_valuation_summary(bt), class = "LEDGR_SNAPSHOT_CORRUPTED")
+    expect_error(ledgr::ledgr_corporate_action_summary(bt, con), class = "LEDGR_SNAPSHOT_CORRUPTED")
+    expect_error(ledgr:::ledgr_backtest_warmup_diagnostics(bt), class = "LEDGR_SNAPSHOT_CORRUPTED")
+    expect_error(print(bt), class = "LEDGR_SNAPSHOT_CORRUPTED")
+    expect_error(summary(bt), class = "LEDGR_SNAPSHOT_CORRUPTED")
+    close(bt)
+    ledgr::ledgr_snapshot_close(snap)
+    DBI::dbExecute(con, sub("+", "-", sql, fixed = TRUE))
+  }
+})
+
+# LDG-3372: the old path used to be consulted even after a verified reopen.
+test_that("a renamed closed file explains its original fill after the old location disappears", {
+  bt <- result_backtest(list(AAA = c(10, 11, 12)), function(ctx, params) c(AAA = 1))
+  why <- ledgr::ledgr_run_explain(bt, "AAA")
+  expect_identical(why$execution_outcome[[1L]], "filled")
+  close(bt)
+  copy <- tempfile(fileext = ".duckdb")
+  expect_true(file.rename(bt$db_path, copy))
+  s <- ledgr::ledgr_snapshot_open(copy, bt$config$data$snapshot_id, verify = TRUE)
+  on.exit(ledgr::ledgr_snapshot_close(s), add = TRUE)
+  moved <- ledgr::ledgr_run_open(s, bt$run_id)
+  on.exit(close(moved), add = TRUE)
+  expect_identical(ledgr::ledgr_run_explain(moved, "AAA"), why)
+  expect_identical(ledgr::ledgr_results(moved, "equity")$equity, c(1000, 1000, 1001))
+  expect_false(file.exists(bt$db_path))
 })

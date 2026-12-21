@@ -400,7 +400,7 @@ ledgr_snapshot_stored_hash <- function(snapshot) {
   on.exit(release(), add = TRUE)
   stored <- DBI::dbGetQuery(
     get_connection(snapshot),
-    "SELECT snapshot_hash FROM snapshots WHERE snapshot_id = ?",
+    ledgr_sql(get_connection(snapshot), "SELECT snapshot_hash FROM {source}snapshots WHERE snapshot_id = ?"),
     params = list(snapshot$snapshot_id)
   )$snapshot_hash
   if (length(stored) != 1L || is.na(stored) || !nzchar(stored)) {

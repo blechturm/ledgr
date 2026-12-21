@@ -2,7 +2,7 @@ ledgr_corporate_action_rows <- function(con, snapshot_id) {
   DBI::dbGetQuery(
     con,
     paste(
-      "SELECT * FROM snapshot_equity_corporate_actions",
+      ledgr_sql(con, "SELECT * FROM {source}snapshot_equity_corporate_actions"),
       "WHERE snapshot_id = ? ORDER BY entitlement_time, fact_id"
     ),
     params = list(snapshot_id)

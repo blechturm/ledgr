@@ -40,6 +40,15 @@ completion evidence without triggering the footer. See
 Discovers stored runs in a DuckDB experiment-store file without recomputing
 or mutating runs. Archived runs are hidden by default.
 }
+\details{
+\code{snapshot_hash} is the hash recorded when the run was registered.
+\code{snapshot_source} is \code{"embedded"} or \code{"external"}. A
+\code{snapshot_evidence_invalid} value of \code{TRUE} flags inconsistent or
+missing local evidence. \code{FALSE} means the recorded ID and hash agree
+with the config and embedded sealed header. \code{NA} means the record and
+config agree but the external source was not checked. Listing never
+contacts that source or verifies market rows.
+}
 \examples{
 bars <- subset(ledgr_demo_bars, instrument_id == "DEMO_01")
 snapshot <- ledgr_snapshot_from_df(utils::head(bars, 10))

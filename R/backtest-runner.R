@@ -161,8 +161,8 @@ ledgr_write_run_telemetry <- function(con,
                                       scheduled_skip_count = NA_integer_) {
   DBI::dbExecute(
     con,
-    "
-    INSERT OR REPLACE INTO run_telemetry (
+    ledgr_sql(con, "
+    INSERT OR REPLACE INTO {run}run_telemetry (
       run_id,
       status,
       elapsed_sec,
@@ -171,7 +171,7 @@ ledgr_write_run_telemetry <- function(con,
       scheduled_skip_count,
       updated_at_utc
     ) VALUES (?, ?, ?, ?, ?, ?, ?)
-    ",
+    "),
     params = list(
       run_id,
       status,
@@ -263,7 +263,8 @@ ledgr_run_fold <- function(config,
                            run_id = NULL,
                            control = list(),
                            metric_context = NULL,
-                           history_substrate) {
+                           history_substrate,
+                           snapshot_source = NULL) {
   exit_state <- new.env(parent = emptyenv())
   exit_state$condition <- NULL
   exit_state$returned <- FALSE
@@ -271,7 +272,7 @@ ledgr_run_fold <- function(config,
   withCallingHandlers(
     ledgr_run_fold_impl(
       config, run_id, control, metric_context, exit_state,
-      history_substrate = history_substrate
+      history_substrate = history_substrate, snapshot_source = snapshot_source
     ),
     error = observe,
     interrupt = observe
@@ -306,7 +307,7 @@ ledgr_run_fold_exit_guard <- function(exit_state, con, run_id, output_handler = 
   try(
     DBI::dbExecute(
       con,
-      "UPDATE runs SET status = 'FAILED', error_msg = ? WHERE run_id = ? AND status IN ('CREATED', 'RUNNING', 'FAILED')",
+      ledgr_sql(con, "UPDATE {run}runs SET status = 'FAILED', error_msg = ? WHERE run_id = ? AND status IN ('CREATED', 'RUNNING', 'FAILED')"),
       params = list(msg, run_id)
     ),
     silent = TRUE
@@ -319,7 +320,7 @@ ledgr_run_snapshot_history_start <- function(con, snapshot_id) {
     con,
     paste(
       "SELECT epoch(MIN(ts_utc)) AS epoch_seconds",
-      "FROM snapshot_bars WHERE snapshot_id = ?"
+      ledgr_sql(con, "FROM {source}snapshot_bars WHERE snapshot_id = ?")
     ),
     params = list(snapshot_id)
   )$epoch_seconds[[1L]]
@@ -331,13 +332,9 @@ ledgr_run_fold_impl <- function(config,
                                 control,
                                 metric_context,
                                 exit_state,
-                                history_substrate) {
+                                history_substrate,
+                                snapshot_source) {
   prepared <- ledgr_run_prepare_config(config)
-  # The private runner consumes a prepared substrate and builds none
-  # (holistic A H4, B H7): ledgr_run_experiment() prepares it through
-  # ledgr_history_substrate_for_experiment(); its owner check follows the
-  # snapshot verification below.
-  ledgr_history_substrate_require(history_substrate)
   cfg <- prepared$config
   db_path <- prepared$db_path
   instrument_ids <- prepared$instrument_ids
@@ -353,10 +350,8 @@ ledgr_run_fold_impl <- function(config,
   declared_sessions <- ledgr_availability_config_active(cfg)
   run_wall_start <- ledgr_time_now()
 
-  engine <- ledgr_run_prepare_engine(cfg, db_path)
-  snapshot_id <- engine$snapshot_id
-  snapshot_db_path <- engine$snapshot_db_path
-  snapshot_hash_for_features <- NULL
+  snapshot_id <- cfg$data$snapshot_id
+  source <- ledgr_declared_source(cfg, snapshot_source)
 
   held <- ledgr_held_store(db_path)
   opened <- if (is.null(held)) {
@@ -373,18 +368,19 @@ ledgr_run_fold_impl <- function(config,
   }, add = TRUE)
 
   ledgr_validate_schema_once(con)
-  # Refused on the run's own connection before the run is registered (Cut 16
-  # decision 23).
-  ledgr_availability_require_fact_knowledge(con, snapshot_id)
-
   registration <- ledgr_run_registration(
     con = con,
     cfg = cfg,
     run_id = run_id,
     seed = seed,
     snapshot_id = snapshot_id,
-    metric_context = metric_context
+    metric_context = metric_context,
+    source = source,
+    exit_state = exit_state,
+    preparation = ledgr_history_substrate_require(history_substrate)
   )
+  con <- registration$con
+  on.exit(registration$release(), add = TRUE, after = FALSE)
   run_id <- registration$run_id
   is_resume <- registration$is_resume
   metric_context <- registration$metric_context
@@ -401,7 +397,9 @@ ledgr_run_fold_impl <- function(config,
     run_wall_start = run_wall_start
   ))
   guard_handler <- output_handler
-  fail_run <- output_handler$abort_run
+  fail_run <- if (identical(registration$status, "INCOMPLETE")) {
+    function(message, class) rlang::abort(message, class = class)
+  } else output_handler$abort_run
 
   ledgr_run_registration_provenance(
     con = con,
@@ -411,24 +409,17 @@ ledgr_run_fold_impl <- function(config,
     is_resume = is_resume
   )
 
-  # Snapshot integration:
-  # - verify snapshot status SEALED
-  # - ensure one PID-bound complete current-rule verification
-  # - enforce universe subset and inclusive start/end coverage
-  # - create TEMP VIEW instruments/bars so the fold reads sealed snapshot data
-  snapshot <- ledgr_run_snapshot_guard(
+  # Coverage failures after successful registration belong to the attempt.
+  ledgr_run_snapshot_guard(
     con = con,
-    snapshot_db_path = snapshot_db_path,
-    db_path = db_path,
     snapshot_id = snapshot_id,
     instrument_ids = instrument_ids,
     start_ts_utc = start_ts_utc,
     end_ts_utc = end_ts_utc,
-    run_id = run_id,
     fail_run = fail_run,
     availability_active = declared_sessions
   )
-  snapshot_hash_for_features <- snapshot$snapshot_hash
+  snapshot_hash_for_features <- source$root
   history_policy <- ledgr_history_identity_require_current(cfg$history)
   corporate_action_rows <- ledgr_corporate_action_rows(con, snapshot_id)
   # A continued carry window executes its final decision at the next session
@@ -507,7 +498,7 @@ ledgr_run_fold_impl <- function(config,
   }
   DBI::dbExecute(
     con,
-    "UPDATE runs SET schema_version = ? WHERE run_id = ?",
+    ledgr_sql(con, "UPDATE {run}runs SET schema_version = ? WHERE run_id = ?"),
     params = list(ledgr_experiment_store_schema_version, run_id)
   )
 
@@ -812,7 +803,7 @@ ledgr_run_fold_impl <- function(config,
   ledgr_run_fold_return(exit_state, run_id, db_path)
 }
 
-ledgr_pulse_timestamps <- function(con, instrument_ids, start_ts_utc, end_ts_utc) {
+ledgr_pulse_timestamps <- function(con, snapshot_id, instrument_ids, start_ts_utc, end_ts_utc) {
   start_iso <- ledgr_normalize_ts_utc(start_ts_utc)
   end_iso <- ledgr_normalize_ts_utc(end_ts_utc)
   start_str <- sub("Z$", "", sub("T", " ", start_iso))
@@ -822,17 +813,17 @@ ledgr_pulse_timestamps <- function(con, instrument_ids, start_ts_utc, end_ts_utc
   res <- DBI::dbGetQuery(
     con,
     paste0(
-      "WITH inst AS (",
+      ledgr_sql(con, "WITH prices AS (SELECT * FROM {source}snapshot_bars WHERE snapshot_id = ?), inst AS ("),
       "  SELECT UNNEST([", ids_sql, "]) AS instrument_id",
       "), pulses AS (",
-      "  SELECT DISTINCT ts_utc FROM bars ",
+      "  SELECT DISTINCT ts_utc FROM prices ",
       "  WHERE instrument_id IN (", ids_sql, ") ",
       "  AND ts_utc >= CAST(? AS TIMESTAMP) AND ts_utc <= CAST(? AS TIMESTAMP)",
       "), missing AS (",
       "  SELECT COUNT(*) AS missing_count FROM (",
       "    SELECT i.instrument_id, p.ts_utc ",
       "    FROM inst i CROSS JOIN pulses p ",
-      "    LEFT JOIN bars b ",
+      "    LEFT JOIN prices b ",
       "      ON b.instrument_id = i.instrument_id AND b.ts_utc = p.ts_utc ",
       "    WHERE b.ts_utc IS NULL",
       "  ) sub",
@@ -841,7 +832,7 @@ ledgr_pulse_timestamps <- function(con, instrument_ids, start_ts_utc, end_ts_utc
       "FROM pulses p CROSS JOIN missing m ",
       "ORDER BY p.ts_utc"
     ),
-    params = list(start_str, end_str)
+    params = list(snapshot_id, start_str, end_str)
   )
 
   ts_raw <- res$ts_utc
@@ -868,12 +859,12 @@ ledgr_state_asof <- function(con, run_id, initial_cash, ts_utc,
                              initial_position_facts = NULL) {
   rows <- DBI::dbGetQuery(
     con,
-    "
+    ledgr_sql(con, "
     SELECT *
-    FROM ledger_events
+    FROM {run}ledger_events
     WHERE run_id = ? AND ts_utc <= ?
     ORDER BY event_seq
-    ",
+    "),
     params = list(run_id, ts_utc)
   )
 
@@ -890,7 +881,7 @@ ledgr_state_asof <- function(con, run_id, initial_cash, ts_utc,
     bars <- DBI::dbGetQuery(
       con,
       paste0(
-        "SELECT instrument_id, close FROM bars WHERE instrument_id IN (",
+        ledgr_sql(con, "SELECT instrument_id, close FROM {run}bars WHERE instrument_id IN ("),
         ids_sql,
         ") AND ts_utc = ?"
       ),

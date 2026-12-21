@@ -61,6 +61,10 @@ tibble operations when exporting report-ready numeric columns.
 Reads stored run metadata, provenance, telemetry, and result artifacts from a
 durable DuckDB experiment store. Strategies are not rerun, recovered source
 is not evaluated, and the database is not mutated.
+If selected completed runs have inconsistent local snapshot evidence,
+\code{ledgr_run_snapshot_mismatch} names them together. Inspect
+\code{\link[=ledgr_run_list]{ledgr_run_list()}} and pass the IDs you want to compare. An unchecked
+external source alone does not exclude a run.
 }
 \section{Articles}{
 

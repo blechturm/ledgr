@@ -1,7 +1,7 @@
 # Schema catalogue reference
 
 `schema-current-golden-rows.csv` and `schema-current-golden.csv` are the
-schema-129 catalogue reference. Its baseline is the accepted schema-126
+schema-130 catalogue reference. Its baseline is the accepted schema-126
 catalogue frozen at `a603b657` (LDG-3291). LDG-3320 adds two non-null
 `TIMESTAMP` columns to `sweeps` at ordinals 22 and 23: `scoring_start_utc`
 and `scoring_end_utc`, with no defaults. The normalized diff against the
@@ -11,6 +11,21 @@ of following column properties shift, and the fixture version becomes 127.
 Schema 128 changes no catalogue value.
 The recorded DuckDB version is 2.0.1. They moved unchanged from the archived
 suite for LDG-3309. The original files had no provenance note.
+
+## Schema 130 (Cut 51, LDG-3366)
+
+The reference is the accepted Cut 51 revision 3 DDL applied to the
+schema-129 rows at `fcf2cab1`. We compared the normalized published
+values by dimension, object and attribute, independently of global row
+position and digest. All 2,983 old properties remain. In `runs` only,
+`snapshot_id` at ordinal 6 becomes non-null, and ordinals 7 through 16
+move to 10 through 19. The 18 new column properties describe three
+VARCHARs in order, required `snapshot_hash`, required `snapshot_source`
+and nullable `snapshot_locator`, with no defaults. Seven new constraint
+properties describe one CHECK for embedded with NULL or external with
+an absolute path. There is no other change, including the default 109.
+Both constructors reproduce 3,008 properties on DuckDB 2.0.1. The
+extraction below used 130L in place of 129L. The earlier account follows.
 
 ## Schema 129 (Cut 43, LDG-3342)
 

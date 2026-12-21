@@ -7,9 +7,10 @@ ledgr_backtest_terminal_evidence <- function(bt, con = NULL) {
     close = function() invisible(FALSE)
   )
   on.exit(opened$close(), add = TRUE)
+  opened$con <- ledgr_backtest_ensure_snapshot(opened$con)
   status <- DBI::dbGetQuery(
     opened$con,
-    "SELECT status FROM runs WHERE run_id = ?",
+    ledgr_sql(opened$con, "SELECT status FROM {run}runs WHERE run_id = ?"),
     params = list(bt$run_id)
   )
   completion <- ledgr_run_completion_read(opened$con, bt$run_id, required = FALSE)
@@ -70,9 +71,7 @@ ledgr_run_completion_info <- function(con, run_id,
   if (is.null(completion) || nrow(completion) == 0L) {
     return(ledgr_run_completion_info_empty())
   }
-  stopped <- ledgr_diagnostic_decode(con, run_id, outcome = "stopped")
-  affected_ids <- unique(as.character(stopped$instrument_id))
-  affected_ids <- affected_ids[!is.na(affected_ids) & nzchar(affected_ids)]
+  affected_ids <- ledgr_diagnostic_stopped_ids(con, run_id)[[run_id]] %||% character()
   ledgr_run_completion_info_from_rows(completion, affected_ids)
 }
 
@@ -108,36 +107,23 @@ ledgr_run_completion_info_many <- function(con, run_ids) {
   completion <- DBI::dbGetQuery(
     con,
     sprintf(
-      "SELECT * FROM run_completion WHERE run_id IN (%s) ORDER BY run_id",
+      ledgr_sql(con, "SELECT * FROM {run}run_completion WHERE run_id IN (%s) ORDER BY run_id", format = TRUE),
       quoted_ids
     )
   )
-  stopped <- DBI::dbGetQuery(
-    con,
-    sprintf(
-      "SELECT run_id, instrument_id FROM run_diagnostics WHERE outcome = 'stopped' AND run_id IN (%s)",
-      quoted_ids
+  if (anyDuplicated(completion$run_id)) {
+    id <- completion$run_id[anyDuplicated(completion$run_id)]
+    ledgr_run_terminal_evidence_abort(sprintf("Run '%s' has ambiguous completion evidence.", id))
+  }
+  if (!nrow(completion)) return(out)
+  stopped <- ledgr_diagnostic_stopped_ids(con, completion$run_id)
+  for (i in seq_len(nrow(completion))) {
+    id <- completion$run_id[[i]]
+    out[[id]] <- ledgr_run_completion_info_from_rows(
+      completion[i, , drop = FALSE], stopped[[id]] %||% character()
     )
-  )
-  for (run_id in unique(run_ids)) {
-    row <- completion[completion$run_id == run_id, , drop = FALSE]
-    if (nrow(row) == 0L) next
-    if (nrow(row) != 1L) {
-      ledgr_run_terminal_evidence_abort(
-        sprintf("Run '%s' has ambiguous completion evidence.", run_id)
-      )
-    }
-    affected <- unique(as.character(stopped$instrument_id[stopped$run_id == run_id]))
-    affected <- affected[!is.na(affected) & nzchar(affected)]
-    out[[run_id]] <- ledgr_run_completion_info_from_rows(row, affected)
   }
   out
-}
-
-ledgr_backtest_completion_info <- function(bt) {
-  opened <- ledgr_backtest_read_connection(bt)
-  on.exit(opened$close(), add = TRUE)
-  ledgr_run_completion_info(opened$con, bt$run_id)
 }
 
 #' Read one run's completion evidence
@@ -174,6 +160,7 @@ ledgr_run_completion <- function(bt) {
 # separate from the completion fields shared with metrics and run info.
 ledgr_completion_details <- function(con, run_id) {
   completion <- ledgr_run_completion_read(con, run_id, required = FALSE)
+  if (!is.null(completion)) con <- ledgr_backtest_ensure_snapshot(con)
   info <- ledgr_run_completion_info(con, run_id, completion)
   missing_time <- as.POSIXct(NA_real_, origin = "1970-01-01", tz = "UTC")
   if (is.null(completion) || nrow(completion) == 0L) {
@@ -298,18 +285,6 @@ ledgr_availability_result_empty <- function() {
   )
 }
 
-ledgr_availability_snapshot_connection <- function(bt, run_con) {
-  path <- ledgr_snapshot_db_path_from_config(bt$config, bt$db_path)
-  if (identical(path, ":memory:") || ledgr_same_db_path(path, bt$db_path)) {
-    return(list(con = run_con, close = function() invisible(FALSE)))
-  }
-  opened <- ledgr_store_open(path, mode = "open")
-  list(
-    con = opened$con,
-    close = function() ledgr_close_duckdb(opened$con, opened$drv)
-  )
-}
-
 ledgr_availability_feature_identity_json <- function(config) {
   defs <- config$features$defs
   if (is.null(defs) || !is.list(defs) || length(defs) == 0L) {
@@ -358,7 +333,7 @@ ledgr_availability_positions_timeline <- function(con, run_id, times, anchors = 
       con,
       paste(
         "SELECT COUNT(*) AS n FROM (SELECT a.instrument_id, a.net, COUNT(*) AS postings,",
-        "MIN(e.position_delta) AS delta FROM run_diagnostic_anchors a JOIN ledger_events e",
+        ledgr_sql(con, "MIN(e.position_delta) AS delta FROM {run}run_diagnostic_anchors a JOIN {run}ledger_events e"),
         "ON e.run_id = a.run_id AND e.instrument_id = a.instrument_id AND e.source = 'opening_position'",
         "WHERE a.run_id = ? AND a.phase = 0 GROUP BY a.instrument_id, a.net) o",
         "WHERE postings <> 1 OR delta IS DISTINCT FROM net"
@@ -369,7 +344,7 @@ ledgr_availability_positions_timeline <- function(con, run_id, times, anchors = 
       rows <- DBI::dbGetQuery(
         con,
         paste(
-          "SELECT a.instrument_id, a.net, e.ts_utc FROM run_diagnostic_anchors a JOIN ledger_events e",
+          ledgr_sql(con, "SELECT a.instrument_id, a.net, e.ts_utc FROM {run}run_diagnostic_anchors a JOIN {run}ledger_events e"),
           "ON e.run_id = a.run_id AND e.event_seq = a.event_seq WHERE a.run_id = ? ORDER BY a.event_seq"
         ),
         params = list(run_id)
@@ -388,7 +363,7 @@ ledgr_availability_positions_timeline <- function(con, run_id, times, anchors = 
     con,
     paste(
       paste(
-        "SELECT * FROM ledger_events"
+        ledgr_sql(con, "SELECT * FROM {run}ledger_events")
       ),
       "WHERE run_id = ? ORDER BY event_seq"
     ),
@@ -444,7 +419,7 @@ ledgr_availability_marks_rows <- function(con,
   DBI::dbGetQuery(
     con,
     paste0(
-      "SELECT instrument_id, ts_utc, close FROM snapshot_bars ",
+      ledgr_sql(con, "SELECT instrument_id, ts_utc, close FROM {source}snapshot_bars "),
       "WHERE snapshot_id = ? AND instrument_id IN (", placeholders, ") ",
       "AND ts_utc <= ? ORDER BY instrument_id, ts_utc"
     ),
@@ -514,22 +489,8 @@ ledgr_backtest_availability_declared <- function(bt,
   }
   if (nrow(diagnostics) == 0L) return(ledgr_availability_result_empty())
 
-  snapshot <- ledgr_availability_snapshot_connection(bt, con)
-  on.exit(snapshot$close(), add = TRUE)
   snapshot_id <- as.character(bt$config$data$snapshot_id)
-  hash <- DBI::dbGetQuery(
-    snapshot$con,
-    "SELECT snapshot_hash FROM snapshots WHERE snapshot_id = ?",
-    params = list(snapshot_id)
-  )
-  if (nrow(hash) != 1L) {
-    rlang::abort("The run snapshot is unavailable for availability inspection.", class = "ledgr_invalid_snapshot")
-  }
-  provider <- ledgr_availability_provider(
-    snapshot$con,
-    bt$config,
-    as.character(hash$snapshot_hash[[1L]])
-  )
+  provider <- ledgr_availability_provider(con, bt$config, bt$config$data$snapshot_hash)
   calendar <- ledgr_availability_calendar(
     provider,
     bt$config$backtest$start_ts_utc,
@@ -561,12 +522,12 @@ ledgr_backtest_availability_declared <- function(bt,
   # runs on the session calendar from the snapshot's first bar.
   history_calendar <- ledgr_availability_calendar(
     provider,
-    ledgr_run_snapshot_history_start(snapshot$con, snapshot_id),
+    ledgr_run_snapshot_history_start(con, snapshot_id),
     bt$config$backtest$end_ts_utc
   )
   history_idx <- match(as.numeric(times), as.numeric(history_calendar$pulses_posix))
   valuation_state <- ledgr_availability_marks_state(
-    snapshot$con,
+    con,
     snapshot_id,
     unlist(axes, use.names = FALSE),
     history_calendar,
@@ -653,8 +614,8 @@ ledgr_backtest_availability_bar_native <- function(bt,
 }
 
 ledgr_backtest_availability <- function(bt, con) {
-  ledgr_backtest_ensure_snapshot(bt, con)
   if (identical(ledgr_execution_clock_kind_from_config(bt$config), "declared_sessions")) {
+    con <- ledgr_backtest_ensure_snapshot(con)
     ledgr_backtest_availability_declared(bt, con)
   } else {
     ledgr_backtest_availability_bar_native(bt, con)
@@ -743,7 +704,7 @@ ledgr_run_explain <- function(bt, instrument_id, ts_utc = NULL) {
   }
   opened <- ledgr_backtest_read_connection(bt)
   on.exit(opened$close(), add = TRUE)
-  ledgr_backtest_ensure_snapshot(bt, opened$con)
+  opened$con <- ledgr_backtest_ensure_snapshot(opened$con)
   diagnostics <- ledgr_backtest_diagnostics_filtered(
     opened$con,
     bt$run_id,

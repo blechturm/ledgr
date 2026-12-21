@@ -469,7 +469,7 @@ ledgr_strategy_schedule_from_json <- function(json, hash = NULL) {
 ledgr_strategy_schedule_from_record <- function(json, hash, config_json) {
   schedule <- ledgr_strategy_schedule_from_json(json, hash)
   stored_config <- tryCatch(
-    ledgr_json_read_config(config_json),
+    if (ledgr_binding_text(config_json)) ledgr_json_read_config(config_json) else NULL,
     error = function(e) {
       ledgr_schedule_abort(
         "Stored run configuration could not be parsed while verifying its strategy schedule.",
@@ -478,6 +478,9 @@ ledgr_strategy_schedule_from_record <- function(json, hash, config_json) {
       )
     }
   )
+  if (!is.list(stored_config)) {
+    ledgr_schedule_abort("Stored run configuration is not an object.", "ledgr_schedule_identity_mismatch")
+  }
   config_schedule <- stored_config$strategy_schedule %||% NULL
   if (!is.null(config_schedule)) {
     config_schedule <- tryCatch(

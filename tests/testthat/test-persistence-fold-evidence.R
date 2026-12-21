@@ -315,6 +315,14 @@ test_that("fixed and membership diagnostic decoders refuse damaged sequence, ord
     expect_identical(pulse$instrument_id, "BBB")
     # Axis size two: order = (context rank - 1) * 2 + immutable axis rank.
     expect_equal(as.numeric(pulse$decision_order), if (dynamic) 2 else 4, tolerance = 0)
+    # LDG-3370: a cached, filtered AAA hold must still notice a bad BBB pair.
+    at <- min(first$ts_utc)
+    expect_identical(ledgr::ledgr_run_explain(bt, "AAA", at)$member, !dynamic)
+    DBI::dbExecute(con, "UPDATE run_diagnostic_implicit SET fill_price = 73 WHERE run_id = ? AND instrument_id = 'BBB'",
+      params = list(id))
+    expect_error(ledgr::ledgr_run_explain(bt, "AAA", at), class = "ledgr_diagnostic_corrupt")
+    DBI::dbExecute(con, "DELETE FROM run_diagnostic_implicit WHERE run_id = ?", params = list(id))
+    DBI::dbAppendTable(con, "run_diagnostic_implicit", rows)
     hold_seq <- first$diagnostic_seq[first$instrument_id == "AAA"]
     for (damage in c("missing", "sequence", "axis", "context_and_sequence", "association")) {
       if (damage == "missing") {
@@ -366,6 +374,10 @@ test_that("fixed and membership diagnostic decoders refuse damaged sequence, ord
     for (fault in faults) {
       DBI::dbBegin(con)
       expect_equal(DBI::dbExecute(con, fault[[2L]]), 1)
+      if (fault[[1L]] %in% c("coverage", "header evidence")) {
+        expect_error(ledgr:::ledgr_run_assumption_flags_many(con, id),
+          "coverage", class = "ledgr_diagnostic_corrupt")
+      }
       for (read in list(function() ledgr:::ledgr_diagnostic_decode(con, id),
         function() ledgr:::ledgr_diagnostic_decode(con, id, instrument_id = "BBB", explain_ts_utc = max(logical$ts_utc)))) {
         expect_error(read(), paste0(fault[[1L]], " is corrupt for run `", id, "`"), fixed = TRUE,
@@ -525,4 +537,74 @@ test_that("decisions after a fill and a cash acquisition record the holding each
   expect_identical(c(disposed$position_delta, disposed$price, disposed$cash_delta), c(-3, 10, 30))
   # Cash 100 - 10 + 3 * 10 = 120 after the acquisition.
   expect_identical(ledgr::ledgr_results(bt, "equity")$equity, rep(120, 5L))
+})
+
+test_that("a clean fill and clean holds cannot supply a freeze or a stop", {
+  s <- availability_snapshot(list(AAA = c(10, 11, NA_real_, 13), CLOCK = rep(1, 4)),
+    venue_id = "V", knowledge_time = as.POSIXct("2019-12-31", tz = "UTC"))
+  on.exit(ledgr::ledgr_snapshot_close(s), add = TRUE)
+  for (mode in c("freeze", "refuse")) {
+    exp <- ledgr::ledgr_experiment(s, function(ctx, params) c(AAA = 1, CLOCK = 1),
+      opening = ledgr::ledgr_opening(1000, positions = c(AAA = 1), cost_basis = c(AAA = 10)),
+      cost_model = ledgr::ledgr_cost_zero(), valuation_policy = ledgr::ledgr_valuation_stale(0, exhausted = mode))
+    bt <- ledgr::ledgr_run(exp, run_id = mode)
+    d <- ledgr::ledgr_results(bt, "diagnostics")
+    stored <- store_rows(bt$db_path, paste("SELECT * FROM run_diagnostics WHERE run_id = ?",
+      "AND (outcome = 'stopped' OR mark_source = 'frozen_close') ORDER BY diagnostic_seq"), list(mode))
+    expect_equal(store_rows(bt$db_path, "SELECT count(*) n FROM run_diagnostic_implicit WHERE run_id = ?", list(mode))$n, 1)
+    expect_gt(store_rows(bt$db_path, "SELECT sum(holds) n FROM run_diagnostic_pulses WHERE run_id = ?", list(mode))$n, 0)
+    decoded <- d[d$outcome == "stopped" | d$mark_source == "frozen_close", ]
+    expect_identical(lapply(stored, identity), lapply(decoded, identity))
+    expect_identical(unique(stored$instrument_id), "AAA")
+    expect_identical(unique(stored$ts_utc), as.POSIXct("2020-01-03 16:00:00", tz = "UTC"))
+    summary <- ledgr::ledgr_valuation_summary(bt)
+    if (mode == "freeze") {
+      expect_equal(stored$diagnostic_seq, 9:10)
+      expect_identical(stored$stage, c("valuation", "decision"))
+      expect_identical(stored$outcome, c("frozen", "recorded"))
+      expect_identical(stored$mark_source, rep("frozen_close", 2))
+      expect_equal(summary$frozen_instrument_sessions, 1)
+      expect_equal(summary$max_frozen_equity_weight, 11 / 1011, tolerance = 0)
+      for (rows in list(ledgr::ledgr_run_list(s), ledgr::ledgr_run_compare(s))) {
+        expect_identical(rows$frozen_instrument_sessions, 1L)
+        expect_identical(rows$max_frozen_equity_weight, 11 / 1011)
+        expect_identical(rows$frozen_at_end_value, 0)
+      }
+      expect_equal(summary$frozen_at_end_value, 0)
+      local({
+        con <- disposable_connection(s$db_path)
+        DBI::dbBegin(con)
+        DBI::dbExecute(con, "DELETE FROM equity_curve WHERE run_id = ? AND ts_utc = ?",
+          params = list(mode, stored$ts_utc[1L]))
+        flags <- ledgr:::ledgr_run_assumption_flags_many(con, mode)
+        expect_identical(flags$frozen_instrument_sessions, 1L)
+        expect_identical(flags$max_frozen_equity_weight, 0)
+        expect_identical(flags$frozen_at_end_value, 0)
+        DBI::dbRollback(con)
+      })
+    } else {
+      expect_equal(stored$diagnostic_seq, 9)
+      expect_identical(stored$outcome, "stopped")
+      expect_identical(stored$mark_source, "expired_close")
+      expect_identical(ledgr::ledgr_run_info(s, mode)$affected_instrument_ids, "AAA")
+      rows <- ledgr::ledgr_run_list(s)
+      expect_identical(rows$affected_instrument_ids[[match(mode, rows$run_id)]], "AAA")
+      expect_identical(summary$valuation_stop_instruments, "AAA")
+      expect_equal(summary$frozen_instrument_sessions, 0)
+      # Exercise the projection alone with physical order opposite to sequence.
+      local({
+        con <- disposable_connection(s$db_path)
+        DBI::dbBegin(con)
+        extra <- stored[rep(1L, 3L), ]
+        extra$diagnostic_seq <- c(12L, 11L, 8L)
+        extra$instrument_id <- c("ZZZ", "", "ZZZ")
+        DBI::dbExecute(con, "DELETE FROM run_diagnostics WHERE run_id = ? AND diagnostic_seq = 8",
+          params = list(mode))
+        DBI::dbAppendTable(con, "run_diagnostics", extra)
+        expect_identical(ledgr:::ledgr_diagnostic_stopped_ids(con, mode)[[mode]], c("ZZZ", "AAA"))
+        DBI::dbRollback(con)
+      })
+    }
+    close(bt)
+  }
 })

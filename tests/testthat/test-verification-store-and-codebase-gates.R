@@ -15,10 +15,14 @@ test_that("store fingerprint membership is exact and serialization uses radix or
   keys <- paste0("ledgr_", keys, "_version")
   expected_types <- stats::setNames(rep("integer", 32), keys)
   expected_types[c(10, 11, 22, 31, 32)] <- "character"
+  values <- c(2, 1, 1, 2, 1, 2, 130, 1, 1, '"v2"', '"v2"', 1, 1, 1, 1, 7,
+              1, 2, 1, 1, 7, '"v1"', 1, 5, 1, 1, 2, 1, 1, 2, '"v2"', '"v1"')
+  literal <- paste0("{", paste0('"', keys, '":', values, collapse = ","), "}")
+  expect_identical(ledgr:::ledgr_store_current_fingerprint(), literal)
   bindings <- ledgr:::ledgr_store_format_bindings()
   expect_identical(vapply(bindings, typeof, character(1)), expected_types)
   expect_true(all(lengths(bindings) == 1L))
-  expect_identical(bindings$ledgr_experiment_store_schema_version, 129L)
+  expect_identical(bindings$ledgr_experiment_store_schema_version, 130L)
   expect_identical(bindings$ledgr_snapshot_content_hash_rule_version, 5L)
   expect_identical(bindings$ledgr_saved_sweep_schema_version, 7L)
   expect_identical(bindings$ledgr_sizing_evidence_rule_version, 1L)
@@ -44,11 +48,11 @@ test_that("a split run-store snapshot attachment refuses a damaged snapshot mark
   run_path <- tempfile(fileext = ".duckdb")
   con <- ledgr::ledgr_db_init(run_path)
   on.exit(DBI::dbDisconnect(con, shutdown = TRUE), add = TRUE)
-  err <- expect_error(ledgr:::ledgr_prepare_snapshot_source_tables(con, snapshot_path, run_path),
+  err <- expect_error(ledgr:::ledgr_bind_source(con, list(kind = "external", locator = snapshot_path)),
     class = "ledgr_store_rebuild_required")
   expect_identical(err$cause, "missing_marker")
   expect_equal(DBI::dbGetQuery(con,
-    "SELECT COUNT(*) AS n FROM duckdb_databases() WHERE database_name = 'ledgr_snapshot_src'")$n, 0)
+    "SELECT COUNT(*) AS n FROM duckdb_databases() WHERE NOT internal AND database_name <> current_database()")$n, 0)
   expect_identical(nrow(DBI::dbReadTable(con, "runs")), 0L)
 })
 

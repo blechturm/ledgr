@@ -146,7 +146,7 @@ ledgr_r5_require_engine <- function(con) {
 
 ledgr_r5_store <- function(con, catalog) {
   if (is.null(catalog)) {
-    catalog <- ledgr_r5_query(con, "SELECT system.main.current_database() AS catalog")$catalog[[1L]]
+    catalog <- ledgr_source_database(con)$name
   }
   tables <- c(names(ledgr_r5_layout), "snapshot_instruments", "snapshot_observation_quarantine", "snapshots")
   # Only the catalogue is connection-dependent; schema and table names are

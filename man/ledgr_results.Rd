@@ -58,7 +58,11 @@ event kind are typed missing values. The table is the direct \verb{SELECT *}
 ledger surface and contains no JSON accounting envelope.
 
 \code{what = "diagnostics"} returns ordered durable decision, risk, execution,
-reconciliation, and stop evidence. A structured strategy result may add
+reconciliation, and stop evidence. This read and \code{\link[=ledgr_run_explain]{ledgr_run_explain()}}
+require the verified snapshot even for one decision. The ledger, equity,
+returns and \code{\link[=ledgr_compute_metrics]{ledgr_compute_metrics()}} use stored run evidence alone.
+Nonempty session fills and trades also need the verified calendar.
+A structured strategy result may add
 \code{intent_reason}, one non-empty character scalar; when supplied it is
 retained once at portfolio level for that invoked pulse. Runs without such
 evidence return the same typed zero-row schema.

@@ -59,13 +59,9 @@ ledgr_valuation_summary <- function(bt, con = NULL) {
   if (!ledgr_availability_config_active(bt$config)) {
     return(ledgr_valuation_summary_object(list(valuation_state = "not_applicable")))
   }
-  if (is.null(con)) {
-    opened <- ledgr_backtest_read_connection(bt)
-    con <- opened$con
-    on.exit(opened$close(), add = TRUE)
-  }
-  ledgr_store_assert_current(con, bt$db_path)
-  ledgr_backtest_ensure_snapshot(bt, con)
+  opened <- ledgr_backtest_read_connection(bt, supplied = con)
+  on.exit(opened$close(), add = TRUE)
+  con <- ledgr_backtest_ensure_snapshot(opened$con)
   out <- ledgr_valuation_summary_evidence(bt, con)
   out <- ledgr_valuation_summary_add_stop(out, bt$run_id, con)
   ledgr_valuation_summary_add_basis(out, bt$config, con)
@@ -119,7 +115,7 @@ ledgr_valuation_summary_evidence <- function(bt, con) {
   frozen <- frozen[order(frozen$instrument_id, frozen$ts_utc), , drop = FALSE]
   equity <- DBI::dbGetQuery(
     con,
-    "SELECT ts_utc, equity FROM equity_curve WHERE run_id = ? ORDER BY ts_utc",
+    ledgr_sql(con, "SELECT ts_utc, equity FROM {run}equity_curve WHERE run_id = ? ORDER BY ts_utc"),
     params = list(bt$run_id)
   )
 
@@ -619,7 +615,7 @@ ledgr_run_assumption_flags_many <- function(con, run_ids) {
   if (length(run_ids) == 0L) {
     return(out)
   }
-  grouped <- ledgr_diagnostic_flag_counts(con, unique(run_ids))
+  grouped <- ledgr_diagnostic_discovery_summary(con, run_ids)
   grouped <- grouped[grouped$decisions > 0, , drop = FALSE]
   if (nrow(grouped) == 0L) return(out)
   # Map every output row, so a run ID repeated by ledgr_run_compare() gets
@@ -636,25 +632,13 @@ ledgr_run_assumption_flags_many <- function(con, run_ids) {
   out$assumed_terminal_outcomes[hit] <- as.integer(g$assumed)
   frozen_runs <- as.character(grouped$run_id[grouped$frozen > 0])
   if (length(frozen_runs) > 0L) {
-    frozen <- ledgr_diagnostic_decode(
-      con,
-      frozen_runs,
-      mark_source = "frozen_close"
-    )
-    frozen <- frozen[
-      !is.na(frozen$quantity) & frozen$quantity != 0 &
-        (frozen$stage == "decision" |
-           (frozen$stage == "valuation" & frozen$outcome == "marked")),
-      c("run_id", "ts_utc", "instrument_id", "quantity", "price"),
-      drop = FALSE
-    ]
-    frozen <- frozen[order(frozen$run_id, frozen$instrument_id, frozen$ts_utc), , drop = FALSE]
+    frozen <- ledgr_diagnostic_frozen_marks(con, frozen_runs)
     frozen_quoted <- paste(DBI::dbQuoteString(con, frozen_runs), collapse = ", ")
     equity <- DBI::dbGetQuery(
       con,
       sprintf(
         paste(
-          "SELECT run_id, ts_utc, equity FROM equity_curve",
+          ledgr_sql(con, "SELECT run_id, ts_utc, equity FROM {run}equity_curve", format = TRUE),
           "WHERE run_id IN (%s) ORDER BY run_id, ts_utc"
         ),
         frozen_quoted

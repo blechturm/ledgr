@@ -1,5 +1,27 @@
 # ledgr 0.3.0
 
+## Run storage
+
+- Public runs now record the snapshot ID and sealed hash alongside their
+  results. Reopening a closed copy uses the file you opened, even if the
+  original still exists. Reusing an ID with a different snapshot is refused.
+- Run lists and run info show the registered snapshot hash, its source
+  and whether local evidence disagrees. Comparison names all selected
+  runs with mismatches. An unchecked external source is marked as unknown.
+- Reading equity, returns, the ledger or metrics needs only the run record.
+  Diagnostics, explanations and session alignment verify the recorded
+  snapshot before using its data.
+- To share a project, close every connection and copy the DuckDB file to
+  a writable folder. The whole file travels, including archived runs, code,
+  notes and data. Check redistribution rights and use compatible builds.
+  See the worked example in the Experiment Store article.
+- Explicit state reconstruction now verifies the complete snapshot on every
+  call and repairs equity atomically. It refuses active or aborted caller
+  transactions. The seal does not authenticate the ledger or results.
+- Store schema 130 replaces schema 129. Rebuild older stores from their
+  inputs. There is no migration. The snapshot hash and execution identity
+  rules are unchanged.
+
 ## Dividend cash and ledger replay
 
 - When several dividends post on the same pulse, runs and sweeps now

@@ -588,6 +588,7 @@ ledgr_experiment_window <- function(exp,
   opening_state_policy <- match.arg(opening_state_policy)
   release <- ledgr_snapshot_hold(exp$snapshot)
   on.exit(release(), add = TRUE)
+  ledgr_snapshot_ensure_handle(exp$snapshot, expected_root = exp$snapshot_hash)
   meta <- ledgr_precompute_snapshot_meta(exp$snapshot)
   if (isTRUE(exp$availability$active)) {
     start_utc <- ledgr_snapshot_resolve_civil_boundary(
@@ -639,7 +640,6 @@ ledgr_experiment_window <- function(exp,
   scoring_start <- sealed$start
   scoring_end <- sealed$end
   execution_start <- scoring_start
-  ledgr_snapshot_ensure_handle(exp$snapshot)
 
   out <- structure(
     list(

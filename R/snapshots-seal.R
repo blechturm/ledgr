@@ -89,7 +89,7 @@ ledgr_snapshot_seal <- function(con, snapshot_id) {
     con,
     paste(
       "SELECT status, snapshot_hash, sealed_at_utc, hash_rule_version",
-      "FROM snapshots WHERE snapshot_id = ?"
+      ledgr_sql(con, "FROM {source}snapshots WHERE snapshot_id = ?")
     ),
     params = list(snapshot_id)
   )
@@ -101,9 +101,7 @@ ledgr_snapshot_seal <- function(con, snapshot_id) {
   if (identical(status, "SEALED")) {
     hash <- ledgr_snapshot_ensure_verified(
       con,
-      snapshot_id,
-      snapshot_db_path = if (is.null(snapshot_obj)) NULL else snapshot_obj$db_path,
-      connection_is_snapshot_store = is.null(snapshot_obj)
+      snapshot_id
     )
     if (!is.null(snapshot_obj)) {
       snapshot_obj$metadata$snapshot_hash <- hash
@@ -120,12 +118,12 @@ ledgr_snapshot_seal <- function(con, snapshot_id) {
 
   bar_count <- DBI::dbGetQuery(
     con,
-    "SELECT COUNT(*) AS n FROM snapshot_bars WHERE snapshot_id = ?",
+    ledgr_sql(con, "SELECT COUNT(*) AS n FROM {source}snapshot_bars WHERE snapshot_id = ?"),
     params = list(snapshot_id)
   )$n[[1]]
   inst_count <- DBI::dbGetQuery(
     con,
-    "SELECT COUNT(*) AS n FROM snapshot_instruments WHERE snapshot_id = ?",
+    ledgr_sql(con, "SELECT COUNT(*) AS n FROM {source}snapshot_instruments WHERE snapshot_id = ?"),
     params = list(snapshot_id)
   )$n[[1]]
 
@@ -147,15 +145,15 @@ ledgr_snapshot_seal <- function(con, snapshot_id) {
     try(
       DBI::dbExecute(
         con,
-        "
-        UPDATE snapshots
+        ledgr_sql(con, "
+        UPDATE {source}snapshots
         SET status = 'FAILED',
             error_msg = ?,
             sealed_at_utc = NULL,
             snapshot_hash = NULL
         WHERE snapshot_id = ?
           AND status = 'CREATED'
-        ",
+        "),
         params = list(msg, snapshot_id)
       ),
       silent = TRUE
@@ -172,7 +170,7 @@ ledgr_snapshot_seal <- function(con, snapshot_id) {
     error = function(e) {
       msg <- sprintf("LEDGR_SNAPSHOT_SEAL_FAILED: %s", conditionMessage(e))
       try(DBI::dbExecute(con, "ROLLBACK"), silent = TRUE)
-      ledgr_snapshot_verified_remove(ledgr_snapshot_connection_store_key(con), snapshot_id)
+      ledgr_snapshot_verified_remove(ledgr_source_database(con)$key, snapshot_id)
       if (inherits(e, "ledgr_snapshot_hash_engine_incompatible")) stop(e)
       seal_failed(msg)
       rlang::abort(msg, class = "LEDGR_SNAPSHOT_SEAL_FAILED", parent = e)
@@ -183,8 +181,8 @@ ledgr_snapshot_seal <- function(con, snapshot_id) {
 
   DBI::dbExecute(
     con,
-    "
-    UPDATE snapshots
+    ledgr_sql(con, "
+    UPDATE {source}snapshots
     SET status = 'SEALED',
         sealed_at_utc = CAST(? AS TIMESTAMP),
         snapshot_hash = ?,
@@ -192,13 +190,13 @@ ledgr_snapshot_seal <- function(con, snapshot_id) {
         error_msg = NULL
     WHERE snapshot_id = ?
       AND status = 'CREATED'
-    ",
+    "),
     params = list(sealed_at_iso, hash, meta_json, snapshot_id)
   )
 
   check <- DBI::dbGetQuery(
     con,
-    "SELECT status, sealed_at_utc, snapshot_hash FROM snapshots WHERE snapshot_id = ?",
+    ledgr_sql(con, "SELECT status, sealed_at_utc, snapshot_hash FROM {source}snapshots WHERE snapshot_id = ?"),
     params = list(snapshot_id)
   )
   if (nrow(check) != 1 || !identical(check$status[[1]], "SEALED") || !identical(check$snapshot_hash[[1]], hash) || is.na(check$sealed_at_utc[[1]])) {
@@ -211,11 +209,7 @@ ledgr_snapshot_seal <- function(con, snapshot_id) {
   DBI::dbExecute(con, "COMMIT")
   on.exit(NULL, add = FALSE)
   ledgr_snapshot_verified_register(
-    if (is.null(snapshot_obj)) {
-      ledgr_snapshot_connection_store_key(con)
-    } else {
-      ledgr_store_key(snapshot_obj$db_path)
-    },
+    ledgr_run_database(con)$key,
     snapshot_id,
     hash,
     ledgr_snapshot_content_hash_rule_version
@@ -234,7 +228,7 @@ ledgr_snapshot_seal <- function(con, snapshot_id) {
 ledgr_snapshot_metadata_for_seal <- function(con, snapshot_id) {
   raw <- DBI::dbGetQuery(
     con,
-    "SELECT meta_json FROM snapshots WHERE snapshot_id = ?",
+    ledgr_sql(con, "SELECT meta_json FROM {source}snapshots WHERE snapshot_id = ?"),
     params = list(snapshot_id)
   )$meta_json[[1]]
 
@@ -251,19 +245,19 @@ ledgr_snapshot_metadata_for_seal <- function(con, snapshot_id) {
 
   bar_stats <- DBI::dbGetQuery(
     con,
-    "
+    ledgr_sql(con, "
     SELECT
       COUNT(*) AS n_bars,
       MIN(ts_utc) AS start_date,
       MAX(ts_utc) AS end_date
-    FROM snapshot_bars
+    FROM {source}snapshot_bars
     WHERE snapshot_id = ?
-    ",
+    "),
     params = list(snapshot_id)
   )
   instrument_count <- DBI::dbGetQuery(
     con,
-    "SELECT COUNT(*) AS n_instruments FROM snapshot_instruments WHERE snapshot_id = ?",
+    ledgr_sql(con, "SELECT COUNT(*) AS n_instruments FROM {source}snapshot_instruments WHERE snapshot_id = ?"),
     params = list(snapshot_id)
   )$n_instruments[[1]]
 
@@ -312,16 +306,16 @@ ledgr_snapshot_metadata_for_seal <- function(con, snapshot_id) {
 ledgr_snapshot_validate_for_seal <- function(con, snapshot_id) {
   missing_inst <- DBI::dbGetQuery(
     con,
-    "
+    ledgr_sql(con, "
     SELECT DISTINCT b.instrument_id
-    FROM snapshot_bars b
-    LEFT JOIN snapshot_instruments i
+    FROM {source}snapshot_bars b
+    LEFT JOIN {source}snapshot_instruments i
       ON i.snapshot_id = b.snapshot_id
      AND i.instrument_id = b.instrument_id
     WHERE b.snapshot_id = ?
       AND i.instrument_id IS NULL
     ORDER BY b.instrument_id
-    ",
+    "),
     params = list(snapshot_id)
   )$instrument_id
 
@@ -337,14 +331,14 @@ ledgr_snapshot_validate_for_seal <- function(con, snapshot_id) {
 
   bad_subsecond <- DBI::dbGetQuery(
     con,
-    "
+    ledgr_sql(con, "
     SELECT instrument_id, ts_utc
-    FROM snapshot_bars
+    FROM {source}snapshot_bars
     WHERE snapshot_id = ?
       AND ts_utc != date_trunc('second', ts_utc)
     ORDER BY instrument_id, ts_utc
     LIMIT 5
-    ",
+    "),
     params = list(snapshot_id)
   )
 
@@ -365,9 +359,9 @@ ledgr_snapshot_validate_for_seal <- function(con, snapshot_id) {
 
   bad_ohlc <- DBI::dbGetQuery(
     con,
-    "
+    ledgr_sql(con, "
     SELECT instrument_id, ts_utc, (LEAST(open, high, low, close) <= 0) AS non_positive
-    FROM snapshot_bars
+    FROM {source}snapshot_bars
     WHERE snapshot_id = ?
       AND NOT (
         high >= open
@@ -380,7 +374,7 @@ ledgr_snapshot_validate_for_seal <- function(con, snapshot_id) {
       )
     ORDER BY non_positive DESC, instrument_id, ts_utc
     LIMIT 5
-    ",
+    "),
     params = list(snapshot_id)
   )
 

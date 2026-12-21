@@ -146,7 +146,7 @@ ledgr_fact_headers_read <- function(con, snapshot_id) {
     con,
     paste(
       "SELECT family, scope_id, metadata_json",
-      "FROM snapshot_fact_families",
+      ledgr_sql(con, "FROM {source}snapshot_fact_families"),
       "WHERE snapshot_id = ? ORDER BY family, scope_id"
     ),
     params = list(snapshot_id)

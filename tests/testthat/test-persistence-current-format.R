@@ -3,6 +3,7 @@
 # schema-127 sweep range columns (LDG-3320), unchanged in schema 128, and the
 # diagnostic tables of codec rule 2 in schema 129 (Cut 43, LDG-3342; the
 # accepted DDL is the cut's decision (2), PROVENANCE.md beside the fixtures).
+# Schema 130 adds the immutable run source (LDG-3366).
 
 test_that("both schema constructors produce the frozen current catalogue and typed storage", {
   memory <- disposable_connection()
@@ -12,7 +13,7 @@ test_that("both schema constructors produce the frozen current catalogue and typ
   golden <- utils::read.csv(testthat::test_path("fixtures", "persistence-current-format", "schema-current-golden-rows.csv"),
     colClasses = c("integer", rep("character", 3), "integer", "character", "character"),
     na.strings = character(), check.names = FALSE)
-  expect_identical(unique(golden$schema_version), 129L)
+  expect_identical(unique(golden$schema_version), 130L)
   counts <- utils::read.csv(testthat::test_path("fixtures", "persistence-current-format", "schema-current-golden.csv"),
     colClasses = c("integer", "character", "character", "integer", "character"), na.strings = character())
   for (con in list(memory, file)) {
@@ -20,7 +21,7 @@ test_that("both schema constructors produce the frozen current catalogue and typ
     expect_identical(rows, golden[c("dimension", "object", "position", "attribute", "value")])
     expect_identical(as.integer(table(factor(rows$dimension, levels = counts$dimension))), counts$rows)
     expect_true(ledgr:::ledgr_validate_schema(con))
-    expect_identical(ledgr:::ledgr_experiment_store_version(con), 129L)
+    expect_identical(ledgr:::ledgr_experiment_store_version(con), 130L)
     expect_false("execution_mode" %in% DBI::dbListFields(con, "runs"))
     expect_false("execution_mode" %in% DBI::dbListFields(con, "run_telemetry"))
     expect_false("hydration_start_utc" %in% DBI::dbListFields(con, "walk_forward_folds"))
@@ -79,7 +80,8 @@ test_that("catalogue validation refuses changed defaults types and extra columns
   for (case in cases) local({
     con <- disposable_connection()
     ledgr:::ledgr_create_schema(con)
-    DBI::dbExecute(con, "INSERT INTO runs(run_id, created_at_utc, status) VALUES ('kept', CURRENT_TIMESTAMP, 'CREATED')")
+    DBI::dbExecute(con, "INSERT INTO runs(run_id, created_at_utc, status, snapshot_id, snapshot_hash, snapshot_source)
+    VALUES ('kept', CURRENT_TIMESTAMP, 'CREATED', 'id', 'root', 'embedded')")
     DBI::dbExecute(con, case[[1L]])
     expect_error(ledgr:::ledgr_validate_schema(con), case[[2L]], fixed = TRUE, class = "simpleError")
     expect_identical(DBI::dbGetQuery(con, "SELECT run_id, status FROM runs"), data.frame(run_id = "kept", status = "CREATED"))
@@ -153,7 +155,7 @@ test_that("noncurrent markers refuse with their cause and never repair a populat
     list("120", "older", 120L), list("121", "older", 121L), list("122", "older", 122L),
     list("123", "older", 123L), list("124", "older", 124L), list("125", "older", 125L),
     list("126", "older", 126L), list("127", "older", 127L), list("128", "older", 128L),
-    list("999", "newer", 999L), list("129", "missing_marker", 129L))
+    list("999", "newer", 999L), list("129", "older", 129L), list("130", "missing_marker", 130L))
   for (case in cases) {
     local({
       con <- disposable_connection()
@@ -212,7 +214,7 @@ test_that("store creation is empty-only and a dependency failure rolls its DDL b
   testthat::with_mocked_bindings({
     expect_error(ledgr:::ledgr_create_schema(con), "creation interrupted", fixed = TRUE)
   }, dbExecute = function(conn, statement, ...) {
-    if (grepl("CREATE TABLE run_tags", statement, fixed = TRUE)) {
+    if (startsWith(statement, "CREATE TABLE ") && grepl(".run_tags(", statement, fixed = TRUE)) {
       reached <<- TRUE
       stop("creation interrupted")
     }
@@ -237,7 +239,8 @@ test_that("validation detects a changed catalogue after a successful open and le
       con <- disposable_connection()
       ledgr:::ledgr_create_schema(con)
       expect_true(ledgr:::ledgr_validate_schema(con))
-      DBI::dbExecute(con, "INSERT INTO runs(run_id, created_at_utc, status) VALUES ('kept', CURRENT_TIMESTAMP, 'CREATED')")
+      DBI::dbExecute(con, "INSERT INTO runs(run_id, created_at_utc, status, snapshot_id, snapshot_hash, snapshot_source)
+    VALUES ('kept', CURRENT_TIMESTAMP, 'CREATED', 'id', 'root', 'embedded')")
       DBI::dbExecute(con, case[[1L]])
       expect_error(ledgr:::ledgr_validate_schema(con), case[[2L]], fixed = TRUE)
       expect_identical(DBI::dbGetQuery(con, "SELECT run_id, status FROM runs"),
@@ -246,7 +249,8 @@ test_that("validation detects a changed catalogue after a successful open and le
   }
   con <- disposable_connection()
   ledgr:::ledgr_create_schema(con)
-  DBI::dbExecute(con, "INSERT INTO runs(run_id, created_at_utc, status) VALUES ('kept', CURRENT_TIMESTAMP, 'CREATED')")
+  DBI::dbExecute(con, "INSERT INTO runs(run_id, created_at_utc, status, snapshot_id, snapshot_hash, snapshot_source)
+    VALUES ('kept', CURRENT_TIMESTAMP, 'CREATED', 'id', 'root', 'embedded')")
   before <- DBI::dbReadTable(con, "runs")
   expect_true(ledgr:::ledgr_create_schema(con))
   expect_true(ledgr:::ledgr_validate_schema(con))
@@ -264,7 +268,8 @@ test_that("validation detects a changed catalogue after a successful open and le
 test_that("DuckDB enforces current status, not-null, primary and event sequence constraints", {
   con <- disposable_connection()
   ledgr:::ledgr_create_schema(con)
-  insert <- "INSERT INTO runs(run_id, created_at_utc, status) VALUES (?, CURRENT_TIMESTAMP, ?)"
+  insert <- "INSERT INTO runs(run_id, created_at_utc, status, snapshot_id, snapshot_hash, snapshot_source)
+    VALUES (?, CURRENT_TIMESTAMP, ?, 'id', 'root', 'embedded')"
   for (status in c("CREATED", "RUNNING", "DONE", "INCOMPLETE", "FAILED")) {
     expect_equal(DBI::dbExecute(con, insert, params = list(status, status)), 1)
   }
@@ -276,4 +281,44 @@ test_that("DuckDB enforces current status, not-null, primary and event sequence 
     "VALUES (?, 'DONE', CURRENT_TIMESTAMP, 'FILL', 'AAA', 'BUY', 1, 10, 0, 1, -10, 1)")
   expect_equal(DBI::dbExecute(con, event, params = list("one")), 1)
   expect_error(DBI::dbExecute(con, event, params = list("two")), class = "duckdb_error")
+})
+
+test_that("schema creation targets its own database even when USE selects another", {
+  con <- DBI::dbConnect(duckdb::duckdb(shared_home = FALSE), dbdir = tempfile(fileext = ".duckdb"))
+  on.exit(DBI::dbDisconnect(con, shutdown = TRUE), add = TRUE)
+  DBI::dbExecute(con, "ATTACH ':memory:' AS caller")
+  DBI::dbExecute(con, "USE caller")
+  DBI::dbExecute(con, "CREATE TABLE sentinel AS SELECT 73 AS n")
+  DBI::dbExecute(con, "CREATE TEMP TABLE runs AS SELECT 42 AS n")
+  expect_true(ledgr:::ledgr_create_schema(con))
+  expect_true(ledgr::ledgr_validate_schema(con))
+  expect_true(ledgr:::ledgr_create_schema(con))
+  expect_identical(DBI::dbGetQuery(con, "SELECT current_database() db")$db, "caller")
+  expect_identical(DBI::dbGetQuery(con, "SELECT table_name FROM duckdb_tables()
+    WHERE database_name = 'caller' AND NOT internal")$table_name, "sentinel")
+  expect_identical(DBI::dbGetQuery(con, "SELECT n FROM runs")$n, 42L)
+})
+
+test_that("a durable run has exactly one source with the right locator shape", {
+  con <- disposable_connection()
+  ledgr:::ledgr_create_schema(con)
+  insert <- function(id, source, path, snapshot = "s", root = "h") {
+    DBI::dbExecute(con, paste(
+      "INSERT INTO runs (run_id, created_at_utc, status, snapshot_id, snapshot_hash, snapshot_source, snapshot_locator)",
+      "VALUES (?, CURRENT_TIMESTAMP, 'CREATED', ?, ?, ?, ?)"
+    ), params = list(id, snapshot, root, source, path))
+  }
+  expect_equal(insert("local", "embedded", NA_character_), 1)
+  for (path in c("/tmp/a", "D:/a", "C:\\a", "\\\\server\\share\\a")) {
+    expect_equal(insert(path, "external", path), 1)
+    expect_error(insert("bad", "embedded", path), class = "duckdb_error")
+  }
+  for (path in c(NA_character_, "", " ", "a", "../a", "C:a", "\\\\host")) {
+    expect_error(insert("bad", "external", path), class = "duckdb_error")
+  }
+  expect_error(insert("bad", "other", NA_character_), class = "duckdb_error")
+  expect_error(insert("bad", NA_character_, NA_character_), class = "duckdb_error")
+  expect_error(insert("bad", "embedded", NA_character_, snapshot = NA_character_), class = "duckdb_error")
+  expect_error(insert("bad", "embedded", NA_character_, root = NA_character_), class = "duckdb_error")
+  expect_equal(DBI::dbGetQuery(con, "SELECT count(*) n FROM runs")$n, 5)
 })

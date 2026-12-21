@@ -72,6 +72,26 @@ ledgr_fill_leg_block <- function(block, applied) {
   if (.ledgr_debug) ledgr_carrier_new(legs, "leg", NA_integer_) else legs
 }
 
+# DBI::dbWithTransaction() rolls back on an interrupt but then returns
+# normally, which could report success after a rolled-back fold or repair.
+# Re-raise the interrupt after rollback instead.
+ledgr_store_transaction <- function(con, fn) {
+  interrupted <- FALSE
+  primary <- NULL
+  result <- tryCatch(
+    DBI::dbWithTransaction(con, withCallingHandlers(
+      fn(),
+      # Both the append and its own exit handler may signal before DBI's
+      # transaction cleanup runs. Keep the first cause in either case.
+      error = function(cnd) if (is.null(primary)) primary <<- cnd,
+      interrupt = function(cnd) interrupted <<- TRUE
+    )),
+    error = function(cnd) stop(primary %||% cnd)
+  )
+  if (interrupted) rlang::interrupt()
+  result
+}
+
 # DuckDB sink: the run store of one run. Durable appends, transactions with
 # interrupt re-raise, diagnostic sequence seeding from the store and telemetry
 # persistence.
@@ -87,35 +107,17 @@ ledgr_output_sink_duckdb <- function(con, run_id, run_wall_start) {
   # leave certified holes which the decoder fills from implicit evidence.
   # The durable sink keeps every row, so it declares no keep rule.
 
-  # DBI::dbWithTransaction() rolls back on an interrupt but then returns
-  # normally, which would let a run finalize as if its rolled-back pulses had
-  # never existed. Re-raise the interrupt after the rollback instead.
-  sink$transaction <- function(fn) {
-    interrupted <- FALSE
-    primary <- NULL
-    result <- tryCatch(
-      DBI::dbWithTransaction(con, withCallingHandlers(
-        fn(),
-        # Both the append and its own exit handler may signal before DBI's
-        # transaction cleanup runs. Keep the first cause in either case.
-        error = function(cnd) if (is.null(primary)) primary <<- cnd,
-        interrupt = function(cnd) interrupted <<- TRUE
-      )),
-      error = function(cnd) stop(primary %||% cnd)
-    )
-    if (interrupted) rlang::interrupt()
-    result
-  }
+  sink$transaction <- function(fn) ledgr_store_transaction(con, fn)
   sink$write_status <- function(status, error_msg) {
     DBI::dbExecute(
       con,
-      "UPDATE runs SET status = ?, error_msg = ? WHERE run_id = ?",
+      ledgr_sql(con, "UPDATE {run}runs SET status = ?, error_msg = ? WHERE run_id = ?"),
       params = list(status, error_msg, run_id)
     )
     invisible(TRUE)
   }
   sink$write_completion <- function(completion) {
-    DBI::dbExecute(con, "DELETE FROM run_completion WHERE run_id = ?", params = list(run_id))
+    DBI::dbExecute(con, ledgr_sql(con, "DELETE FROM {run}run_completion WHERE run_id = ?"), params = list(run_id))
     ledgr_store_append(con, "run_completion", completion)
     invisible(TRUE)
   }
@@ -142,7 +144,7 @@ ledgr_output_sink_duckdb <- function(con, run_id, run_wall_start) {
     DBI::dbExecute(
       con,
       paste(
-        "INSERT INTO run_diagnostic_coverage",
+        ledgr_sql(con, "INSERT INTO {run}run_diagnostic_coverage"),
         "(run_id, logical_count, codec_rule_version) VALUES (?, ?, ?)",
         "ON CONFLICT(run_id) DO UPDATE SET",
         "logical_count = excluded.logical_count,",

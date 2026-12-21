@@ -27,8 +27,8 @@ ledgr_bar_axis <- function(snapshot, universe, start, end, distinct = TRUE) {
   on.exit(release(), add = TRUE)
   con <- get_connection(snapshot)
   rows <- DBI::dbGetQuery(con, sprintf(
-    "SELECT %s ts_utc FROM snapshot_bars WHERE snapshot_id = ? AND instrument_id IN (%s)
-     AND ts_utc >= ? AND ts_utc <= ? %s",
+    ledgr_sql(con, "SELECT %s ts_utc FROM {source}snapshot_bars WHERE snapshot_id = ? AND instrument_id IN (%s)
+     AND ts_utc >= ? AND ts_utc <= ? %s", format = TRUE),
     if (distinct) "DISTINCT" else "", paste(rep("?", length(universe)), collapse = ", "),
     if (distinct) "ORDER BY ts_utc" else "LIMIT 1"),
     params = c(list(snapshot$snapshot_id), as.list(universe), list(start, end)))
@@ -111,7 +111,7 @@ ledgr_history_substrate_for_experiment <- function(exp, meta = NULL, end = NULL,
     rlang::abort("Execution-substrate preparation requires one ledgr experiment.",
                  class = c("ledgr_invalid_history_substrate", "ledgr_invalid_experiment"))
   }
-  ledgr_snapshot_ensure_handle(exp$snapshot)
+  ledgr_snapshot_ensure_handle(exp$snapshot, expected_root = exp$snapshot_hash)
   if (is.null(meta)) meta <- ledgr_precompute_snapshot_meta(exp$snapshot)
   if (is.null(end)) end <- meta$end
   if (is.null(coverage_start)) coverage_start <- meta$start

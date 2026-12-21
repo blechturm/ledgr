@@ -163,13 +163,12 @@ ledgr_run_fill_recording_pulses <- function(bt, fills, con) {
     return(rep(as.POSIXct(NA_real_, origin = "1970-01-01", tz = "UTC"), nrow(fills)))
   }
 
-  snapshot <- ledgr_availability_snapshot_connection(bt, con)
-  on.exit(snapshot$close(), add = TRUE)
+  con <- ledgr_backtest_ensure_snapshot(con)
   snapshot_id <- as.character(bt$config$data$snapshot_id)
   sessions <- DBI::dbGetQuery(
-    snapshot$con,
+    con,
     paste(
-      "SELECT status, session_open, session_close FROM snapshot_sessions",
+      ledgr_sql(con, "SELECT status, session_open, session_close FROM {source}snapshot_sessions"),
       "WHERE snapshot_id = ? AND status = 'open' ORDER BY session_close"
     ),
     params = list(snapshot_id)

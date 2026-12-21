@@ -55,16 +55,13 @@
 #' DBI::dbDisconnect(con, shutdown = TRUE)
 #' @export
 ledgr_snapshot_info <- function(con, snapshot_id) {
-  store_key <- NULL
   if (inherits(con, "ledgr_snapshot")) {
-    store_key <- ledgr_store_key(con$db_path)
     snapshot_id <- con$snapshot_id
     release <- ledgr_snapshot_hold(con)
     on.exit(release(), add = TRUE)
     con <- get_connection(con)
-  } else {
-    store_key <- ledgr_snapshot_connection_store_key(con)
   }
+  store_key <- ledgr_source_database(con)$key
   df <- ledgr_snapshot_read_header(con, snapshot_id, with_counts = TRUE)
   df$created_at_utc <- ledgr_normalize_ts_utc(df$created_at_utc[[1]])
   df$sealed_at_utc <- {
@@ -86,7 +83,7 @@ ledgr_snapshot_info <- function(con, snapshot_id) {
   )
   df$off_session_bar_count <- as.integer(DBI::dbGetQuery(
     con,
-    "SELECT COUNT(*) AS n FROM snapshot_observation_quarantine WHERE snapshot_id = ? AND reason = ?",
+    ledgr_sql(con, "SELECT COUNT(*) AS n FROM {source}snapshot_observation_quarantine WHERE snapshot_id = ? AND reason = ?"),
     params = list(snapshot_id, ledgr_off_session_reason)
   )$n[[1L]])
   metadata <- ledgr_snapshot_info_parse_meta(df$meta_json[[1]])
@@ -119,7 +116,7 @@ ledgr_snapshot_read_header <- function(con, snapshot_id, with_counts = FALSE) {
     rlang::abort("`snapshot_id` must be a non-empty character scalar.", class = "ledgr_invalid_args")
   }
   statement <- if (with_counts) {
-    "
+    ledgr_sql(con, "
     SELECT
       s.snapshot_id,
       s.status,
@@ -131,23 +128,23 @@ ledgr_snapshot_read_header <- function(con, snapshot_id, with_counts = FALSE) {
       COALESCE(i.instrument_count, 0) AS instrument_count,
       s.meta_json,
       s.error_msg
-    FROM snapshots s
+    FROM {source}snapshots s
     LEFT JOIN (
       SELECT snapshot_id, COUNT(*) AS bar_count
-      FROM snapshot_bars
+      FROM {source}snapshot_bars
       GROUP BY snapshot_id
     ) b
       ON s.snapshot_id = b.snapshot_id
     LEFT JOIN (
       SELECT snapshot_id, COUNT(*) AS instrument_count
-      FROM snapshot_instruments
+      FROM {source}snapshot_instruments
       GROUP BY snapshot_id
     ) i
       ON s.snapshot_id = i.snapshot_id
     WHERE s.snapshot_id = ?
-    "
+    ")
   } else {
-    "SELECT status, snapshot_hash, meta_json FROM snapshots WHERE snapshot_id = ?"
+    ledgr_sql(con, "SELECT status, snapshot_hash, meta_json FROM {source}snapshots WHERE snapshot_id = ?")
   }
   row <- DBI::dbGetQuery(con, statement, params = list(snapshot_id))
   if (nrow(row) != 1L) {
@@ -181,7 +178,7 @@ ledgr_snapshot_bar_range <- function(con, snapshot_id, start_ts_utc, end_ts_utc)
   as_utc <- function(x) as.POSIXct(ledgr_normalize_ts_utc(x), tz = "UTC", format = "%Y-%m-%dT%H:%M:%SZ")
   out <- DBI::dbGetQuery(
     con,
-    "SELECT MIN(ts_utc) AS first, MAX(ts_utc) AS last FROM snapshot_bars WHERE snapshot_id = ? AND ts_utc >= ? AND ts_utc <= ?",
+    ledgr_sql(con, "SELECT MIN(ts_utc) AS first, MAX(ts_utc) AS last FROM {source}snapshot_bars WHERE snapshot_id = ? AND ts_utc >= ? AND ts_utc <= ?"),
     params = list(snapshot_id, as_utc(start_ts_utc), as_utc(end_ts_utc))
   )
   list(first = as.POSIXct(out$first[[1L]], tz = "UTC"), last = as.POSIXct(out$last[[1L]], tz = "UTC"))

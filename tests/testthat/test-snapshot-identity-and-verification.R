@@ -483,10 +483,12 @@ test_that("a failed check removes every proof for the snapshot, so restoring the
   root <- ledgr::ledgr_snapshot_info(snapshot)$snapshot_hash[[1L]]
   expect_true(verified())
 
-  # A changed stored root and close: the run boundary recomputes and refuses.
+  # The bound run refuses a different root. A plain content check still detects corruption.
   sql("UPDATE snapshots SET snapshot_hash = ? WHERE snapshot_id = 'n1-verification'", strrep("0", 64L))
   sql("UPDATE snapshot_bars SET close = close + 1 WHERE snapshot_id = 'n1-verification'")
-  expect_recorded_refusal(tryCatch(ledgr::ledgr_run(exp, run_id = "a"), error = identity),
+  expect_error(ledgr::ledgr_run(exp, run_id = "a"), class = "ledgr_run_snapshot_mismatch")
+  expect_false(verified())
+  expect_recorded_refusal(tryCatch(ledgr:::ledgr_snapshot_ensure_handle(snapshot), error = identity),
                           "snapshot-evidence", "ensure_changed_root")
   # The old root restored with the close still changed: the old proof is gone.
   sql("UPDATE snapshots SET snapshot_hash = ? WHERE snapshot_id = 'n1-verification'", root)
@@ -677,9 +679,10 @@ test_that("borrowed and attached verification keep canonical order and the actua
     sibling <- DBI::dbConnect(con@driver, dbdir = run_path)
     on.exit(DBI::dbDisconnect(sibling), add = TRUE)
     shadow_r5_operators(con)
-    ledgr:::ledgr_prepare_snapshot_source_tables(con, candidate$path, run_path)
-    expect_identical(ledgr:::ledgr_snapshot_ensure_verified(con, candidate$snapshot_id,
-      snapshot_db_path = candidate$path, force = TRUE), baseline$root)
+    bound <- ledgr:::ledgr_bind_source(con, list(kind = "external", locator = candidate$path,
+      id = candidate$snapshot_id, root = baseline$root))
+    on.exit(bound$release(), add = TRUE)
+    expect_identical(ledgr:::ledgr_prove_source(bound$con, force = TRUE), baseline$root)
     expect_equal(threads(con), 2)
     expect_equal(threads(sibling), 2)
   })

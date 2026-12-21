@@ -178,18 +178,18 @@ ledgr_snapshot_bar_counts <- function(snapshot) {
   con <- get_connection(snapshot)
   rows <- DBI::dbGetQuery(
     con,
-    "
+    ledgr_sql(con, "
     SELECT
       i.instrument_id,
       COALESCE(COUNT(b.ts_utc), 0) AS available_bars
-    FROM snapshot_instruments i
-    LEFT JOIN snapshot_bars b
+    FROM {source}snapshot_instruments i
+    LEFT JOIN {source}snapshot_bars b
       ON i.snapshot_id = b.snapshot_id
      AND i.instrument_id = b.instrument_id
     WHERE i.snapshot_id = ?
     GROUP BY i.instrument_id
     ORDER BY i.instrument_id
-    ",
+    "),
     params = list(snapshot$snapshot_id)
   )
   tibble::tibble(

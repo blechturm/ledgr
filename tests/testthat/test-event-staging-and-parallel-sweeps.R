@@ -63,7 +63,7 @@ test_that("public runs and sweeps transfer every committed fill once across the 
     cost_model = ledgr::ledgr_cost_fixed_fee(1))
   append <- DBI::dbAppendTable
   local_mocked_bindings(dbAppendTable = function(conn, name, value, ...) {
-    if (identical(name, "ledger_events") && nrow(value) > 65536L) stop("oversized event batch")
+    if (inherits(name, "Id") && identical(name@name[["table"]], "ledger_events") && nrow(value) > 65536L) stop("oversized event batch")
     append(conn, name, value, ...)
   }, .package = "DBI")
   run <- ledgr::ledgr_run(exp, run_id = "batched")
@@ -93,7 +93,7 @@ test_that("public runs and sweeps transfer every committed fill once across the 
   # The fold transaction must discard the whole attempt, including batch 1.
   reached <- FALSE
   local_mocked_bindings(dbAppendTable = function(conn, name, value, ...) {
-    if (identical(name, "ledger_events") && any(value$event_seq > 65536L)) {
+    if (inherits(name, "Id") && identical(name@name[["table"]], "ledger_events") && any(value$event_seq > 65536L)) {
       reached <<- TRUE
       stop("later event batch failed")
     }
@@ -136,7 +136,7 @@ test_that("a store append preserves a constraint error when rollback also faults
   append <- DBI::dbAppendTable
   local_mocked_bindings(dbAppendTable = function(conn, name, value, ...) {
     saved <- append(conn, name, value, ...)
-    if (identical(name, "ledger_events")) {
+    if (inherits(name, "Id") && identical(name@name[["table"]], "ledger_events")) {
       id <- unique(value$run_id)
       if (identical(id, "broken-append")) {
         # A second native append hits the PK; DuckDB then unregisters its

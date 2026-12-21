@@ -41,8 +41,7 @@ ledgr_indicator_dev <- function(snapshot, instrument_id, ts_utc, lookback = 50L)
   con <- opened$con
   ledgr_snapshot_ensure_verified(
     con,
-    snapshot$snapshot_id,
-    snapshot_db_path = snapshot$db_path
+    snapshot$snapshot_id
   )
 
   e <- new.env(parent = emptyenv())
@@ -55,13 +54,13 @@ ledgr_indicator_dev <- function(snapshot, instrument_id, ts_utc, lookback = 50L)
     {
       DBI::dbGetQuery(
         con,
-        "
+        ledgr_sql(con, "
         SELECT instrument_id, ts_utc, open, high, low, close, volume
-        FROM snapshot_bars
+        FROM {source}snapshot_bars
         WHERE snapshot_id = ? AND instrument_id = ? AND ts_utc <= ?
         ORDER BY ts_utc DESC
         LIMIT ?
-        ",
+        "),
         params = list(snapshot$snapshot_id, instrument_id, ts_norm, as.integer(lookback))
       )
     },
@@ -130,13 +129,13 @@ ledgr_indicator_dev_test_dates <- function(e, fn, dates) {
   values <- lapply(dates_norm, function(date_norm) {
     window_i <- DBI::dbGetQuery(
       con,
-      "
+      ledgr_sql(con, "
       SELECT instrument_id, ts_utc, open, high, low, close, volume
-      FROM snapshot_bars
+      FROM {source}snapshot_bars
       WHERE snapshot_id = ? AND instrument_id = ? AND ts_utc <= ?
       ORDER BY ts_utc DESC
       LIMIT ?
-      ",
+      "),
       params = list(e$.snapshot$snapshot_id, e$instrument_id, date_norm, e$lookback)
     )
     if (nrow(window_i) == 0) return(NA_real_)

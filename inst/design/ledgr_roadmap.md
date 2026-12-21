@@ -93,7 +93,7 @@ this release. See the [product review decisions](ledgr_v0_2_3_spec_packet/macro_
 | Release outcome | v0.3.0 scope |
 | --- | --- |
 | Economic evidence | Preserve the Cut 48–50 disclosures, terminal check and settlement decision. |
-| Research workflow | Deliver [portable experiments](#portable-experiments) and [reusable R functions](#reusable-r-functions), complete the [inspection and reporting UX audit](#inspection-reporting-ux), repair demonstrated gaps and decide the core and adapter boundary. |
+| Research workflow | Deliver [reusable R functions](#reusable-r-functions), repeat the [portable experiments](#portable-experiments) handoff with them, complete the [inspection and reporting UX audit](#inspection-reporting-ux), repair demonstrated gaps and decide the core and adapter boundary. |
 | Resource guidance | Compare ledgr with v0.2.2, verify parity and report time and memory by workload and worker count. |
 | Teaching and marketing | Start with a recorded decision. Teach the handoff, the helper script and the personal package path. Execute the retained examples and pass the maintainer's cold read. |
 | Publication | Freeze product and data formats, rebuild the Sharadar lake once, rehearse and promote one certified v0.3.0 candidate. |
@@ -125,8 +125,9 @@ Keep the sealed inputs immutable. Protect existing separate-store use against
 source substitution. Public binding of external sources and repository
 management are outside v0.3.0. The maintainer accepted the
 [portability design](rfc/rfc_snapshot_portability_v0_2_3_synthesis.md)
-on 2026-12-21. The [WS11 repair](rfc/README.md#snapshot-portability)
-and independent handoff remain due.
+on 2026-12-21. [Cut 51](ledgr_v0_2_3_spec_packet/tickets.yml) delivered the
+[WS11 repair](rfc/README.md#snapshot-portability). Repeat the handoff with
+helper bundles before freeze. Independent verification remains due.
 
 Use one redistributable example to show what data was used, why a trade
 filled and why another did not. Teach one file per project intended for
@@ -356,8 +357,11 @@ closed on 2026-12-21. It restored the terminal release check, which
 must run again on the final candidate. [Cut 50](ledgr_v0_2_3_spec_packet/tickets.yml)
 closed H10 on 2026-12-21. It preserved the handover and aligned live cash
 credits with ledger reconstruction. The first independent exercises informed
-[WS11](ledgr_v0_2_3_spec_packet/macro_plan.md#ws11-portability). The two
-design decisions and remaining workflow checks are next.
+[WS11](ledgr_v0_2_3_spec_packet/macro_plan.md#ws11-portability).
+[Cut 51](ledgr_v0_2_3_spec_packet/tickets.yml) closed on 2026-12-21.
+It made embedded runs independent of the original path and verified recovery
+against the recorded snapshot. Helper bundles and the remaining workflow
+checks are still due.
 
 ## Later direction
 

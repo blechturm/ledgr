@@ -304,7 +304,7 @@ ledgr_snapshot_from_df <- function(bars_df,
     )
     DBI::dbExecute(
       con,
-      sprintf("COPY %s FROM '%s' (FORMAT PARQUET)", table, tmp_path)
+      sprintf("COPY %s FROM '%s' (FORMAT PARQUET)", ledgr_relation(con, table), tmp_path)
     )
   }
 
@@ -363,21 +363,9 @@ ledgr_snapshot_from_df <- function(bars_df,
     }
   })
 
-  DBI::dbExecute(
-    con,
-    paste0(
-      "CREATE OR REPLACE TEMP VIEW bars AS ",
-      "SELECT instrument_id, ts_utc, open, high, low, close, volume ",
-      "FROM snapshot_bars ",
-      "WHERE snapshot_id = ",
-      DBI::dbQuoteString(con, snapshot_id)
-    )
-  )
-  on.exit(suppressWarnings(try(DBI::dbExecute(con, "DROP VIEW bars"), silent = TRUE)), add = TRUE)
-
   created_at <- DBI::dbGetQuery(
     con,
-    "SELECT created_at_utc FROM snapshots WHERE snapshot_id = ?",
+    ledgr_sql(con, "SELECT created_at_utc FROM {source}snapshots WHERE snapshot_id = ?"),
     params = list(snapshot_id)
   )$created_at_utc[[1]]
 
@@ -403,7 +391,7 @@ ledgr_snapshot_from_df <- function(bars_df,
 
   DBI::dbExecute(
     con,
-    "UPDATE snapshots SET meta_json = ? WHERE snapshot_id = ?",
+    ledgr_sql(con, "UPDATE {source}snapshots SET meta_json = ? WHERE snapshot_id = ?"),
     params = list(canonical_json(metadata), snapshot_id)
   )
 

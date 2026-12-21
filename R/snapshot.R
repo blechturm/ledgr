@@ -339,16 +339,16 @@ summary.ledgr_snapshot <- function(object, ...) {
 
   stats <- DBI::dbGetQuery(
     con,
-    "
+    ledgr_sql(con, "
     SELECT
       instrument_id,
       COUNT(*) AS n_bars,
       MIN(ts_utc) AS start_date,
       MAX(ts_utc) AS end_date
-    FROM snapshot_bars
+    FROM {source}snapshot_bars
     WHERE snapshot_id = ?
     GROUP BY instrument_id
-    ",
+    "),
     params = list(object$snapshot_id)
   )
 

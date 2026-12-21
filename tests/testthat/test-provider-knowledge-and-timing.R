@@ -326,3 +326,57 @@ test_that("the penultimate close fills at the final open and a target change at 
   expect_true(is.na(terminal$execution_ts_utc))
   expect_true(is.na(terminal$price))
 })
+
+# LDG-3368. Before source binding the knowledge check read the run store
+# even when the fold consumed a separate file.
+test_that("a private split run checks knowledge in the proved source before any attempt writes", {
+  at <- as.POSIXct("2020-01-01", tz = "UTC")
+  family <- ledgr::ledgr_facts_lifetime(data.frame(instrument_id = "AAA", effective_from = at,
+    assertion = "known_active"))
+  clean <- availability_snapshot()
+  unknown <- availability_snapshot(families = list(family))
+  on.exit(ledgr::ledgr_snapshot_close(clean), add = TRUE)
+  on.exit(ledgr::ledgr_snapshot_close(unknown), add = TRUE)
+  exp <- ledgr::ledgr_experiment(clean, function(ctx, params) c(AAA = 1),
+    opening = ledgr::ledgr_opening(100), cost_model = ledgr::ledgr_cost_zero())
+  bt <- ledgr::ledgr_run(exp, run_id = "control")
+  cfg <- bt$config
+  close(bt)
+  substrate <- ledgr:::ledgr_history_substrate_for_experiment(exp)
+  unknown_root <- ledgr::ledgr_snapshot_info(unknown)$snapshot_hash
+  ledgr::ledgr_snapshot_close(clean)
+  ledgr::ledgr_snapshot_close(unknown)
+  cfg$db_path <- tempfile(fileext = ".duckdb")
+  cfg$data$snapshot_db_path <- unknown$db_path
+  cfg$data$snapshot_id <- unknown$snapshot_id
+  cfg$data$snapshot_hash <- unknown_root
+  invoke <- function(id) ledgr:::ledgr_run_config(cfg, run_id = id, history_substrate = substrate,
+    snapshot_source = cfg$data$snapshot_db_path)
+  expect_error(invoke("new"), class = "ledgr_fact_knowledge_missing")
+  expect_equal(store_rows(cfg$db_path, "SELECT count(*) n FROM runs")$n, 0)
+  # A conflicting same-ID fact in the destination must not veto a valid source.
+  cfg$data <- bt$config$data
+  with_store(cfg$db_path, function(con) {
+    DBI::dbExecute(con, paste("INSERT INTO snapshot_lifetime VALUES",
+      "(?, 'f', 'AAA', CURRENT_TIMESTAMP, NULL, NULL, 'known_active', NULL, '{}', '{}')"),
+      params = list(clean$snapshot_id))
+  })
+  invoke("live")
+  expect_identical(store_rows(cfg$db_path, "SELECT status FROM runs")$status, "DONE")
+  with_store(cfg$db_path, function(con) {
+    DBI::dbExecute(con, "UPDATE runs SET status = 'RUNNING'")
+  })
+  # Warm proof is deliberately retained. The fact guard still runs, even
+  # for a matching unfinished request with committed completion evidence.
+  with_store(clean$db_path, function(con) {
+    DBI::dbExecute(con, paste("INSERT INTO snapshot_lifetime VALUES",
+      "(?, 'f', 'AAA', CURRENT_TIMESTAMP, NULL, NULL, 'known_active', NULL, '{}', '{}')"),
+      params = list(clean$snapshot_id))
+  })
+  evidence <- function() lapply(c("runs", "run_provenance", "ledger_events", "run_telemetry",
+    "run_completion", "run_diagnostics", "run_diagnostic_summary", "equity_curve"),
+    function(table) store_rows(cfg$db_path, paste("SELECT * FROM", table)))
+  before <- evidence()
+  expect_error(invoke("live"), class = "ledgr_fact_knowledge_missing")
+  expect_identical(evidence(), before)
+})

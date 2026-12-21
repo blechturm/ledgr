@@ -12,7 +12,9 @@ ledgr_run_fills(bt)
 \value{
 A tibble of fill rows. \code{ts_utc} is the economic execution time.
 \code{recording_pulse_ts_utc} is the close of the uniquely associated execution
-session and is \code{NA} when that association is unavailable or ambiguous.
+session and is \code{NA} when that association is unavailable or ambiguous
+in a verified calendar. A missing required calendar raises an error.
+Bar-native fills and empty results need no calendar lookup.
 }
 \description{
 Extract fill events from a backtest

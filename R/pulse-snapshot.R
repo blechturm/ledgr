@@ -357,7 +357,7 @@ ledgr_pulse_inspection <- function(exp, ts_utc, params, feature_params) {
   ledgr_quantity_step_policy(exp$quantity_step, "The experiment's `quantity_step`")
   release <- ledgr_snapshot_hold(exp$snapshot)
   on.exit(release(), add = TRUE)
-  ledgr_snapshot_ensure_handle(exp$snapshot)
+  ledgr_snapshot_ensure_handle(exp$snapshot, expected_root = exp$snapshot_hash)
   meta <- ledgr_precompute_snapshot_meta(exp$snapshot)
   params_info <- ledgr_strategy_params_info(params)
   feature_params_info <- ledgr_strategy_params_info(feature_params)

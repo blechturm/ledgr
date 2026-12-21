@@ -140,10 +140,75 @@ test_that("a run store over a separate snapshot store keys its verification by t
   root <- ledgr::ledgr_snapshot_info(snapshot)$snapshot_hash
   ledgr:::ledgr_snapshot_verified_reset()
   with_store(run_path, function(run_con) {
-    ledgr:::ledgr_prepare_snapshot_source_tables(run_con, snapshot_path, run_path)
-    ledgr:::ledgr_snapshot_ensure_verified(run_con, "split", snapshot_db_path = snapshot_path)
+    bound <- ledgr:::ledgr_bind_source(run_con, list(kind = "external", locator = snapshot_path,
+      id = "split", root = root))
+    on.exit(bound$release(), add = TRUE)
+    ledgr:::ledgr_prove_source(bound$con)
   })
   expect_true(ledgr::ledgr_snapshot_info(snapshot)$verified_in_process)
   expect_true(ledgr:::ledgr_snapshot_verified_contains(ledgr:::ledgr_store_key(snapshot_path), "split", root, 5L))
   expect_false(ledgr:::ledgr_snapshot_verified_contains(ledgr:::ledgr_store_key(run_path), "split", root, 5L))
+})
+
+test_that("external attachment distinguishes missing, inaccessible, invalid and incompatible files", {
+  run <- ledgr::ledgr_db_init(tempfile(fileext = ".duckdb"))
+  on.exit(DBI::dbDisconnect(run, shutdown = TRUE), add = TRUE)
+  path <- tempfile(fileext = ".duckdb")
+  check <- function() {
+    bound <- ledgr:::ledgr_bind_source(run, list(id = "absent", root = "expected",
+      kind = "external", locator = path))
+    on.exit(bound$release(), add = TRUE)
+    ledgr:::ledgr_prove_source(bound$con)
+  }
+  expect_error(check(), "missing", class = "ledgr_snapshot_source_unavailable")
+  expect_false(file.exists(path))
+  for (n in c(3L, 65536L)) {
+    writeBin(rep(as.raw(77), n), path)
+    expect_error(check(), class = "ledgr_store_rebuild_required")
+    expect_identical(readBin(path, "raw", n), rep(as.raw(77), n))
+  }
+  path <- tempfile(fileext = ".duckdb")
+  con <- DBI::dbConnect(duckdb::duckdb(), dbdir = path)
+  DBI::dbExecute(con, "CREATE TABLE sentinel AS SELECT 42 AS n")
+  DBI::dbDisconnect(con, shutdown = TRUE)
+  expect_error(check(), class = "ledgr_store_rebuild_required")
+  expect_equal(store_rows(path, "SELECT n FROM sentinel")$n, 42)
+  for (version in c("129", "131", "bad", "130")) {
+    path <- tempfile(fileext = ".duckdb")
+    with_store(path, function(con) {
+      if (version == "130") {
+        DBI::dbExecute(con, "UPDATE ledgr_schema_metadata SET value = '{}' WHERE key = 'format_fingerprint'")
+      } else {
+        DBI::dbExecute(con, "UPDATE ledgr_schema_metadata SET value = ? WHERE key = 'experiment_store_schema_version'",
+          params = list(version))
+      }
+    })
+    before <- store_rows(path, "SELECT * FROM ledgr_schema_metadata ORDER BY key")
+    expect_error(check(), class = "ledgr_store_rebuild_required")
+    expect_identical(store_rows(path, "SELECT * FROM ledgr_schema_metadata ORDER BY key"), before)
+  }
+  # A second connection in this process can still attach the file on
+  # Linux. Hold a real writer lock in a separate process on both systems.
+  path <- tempfile(fileext = ".duckdb")
+  with_store(path, function(con) {
+    DBI::dbExecute(con, "INSERT INTO instruments (instrument_id) VALUES ('caller')")
+  })
+  local({
+    worker <- parallel::makePSOCKcluster(1L)
+    on.exit(parallel::stopCluster(worker), add = TRUE)
+    libs <- .libPaths()
+    parallel::clusterExport(worker, c("path", "libs"), envir = environment())
+    parallel::clusterEvalQ(worker, {
+      .libPaths(libs)
+      writer <- DBI::dbConnect(duckdb::duckdb(shared_home = FALSE), dbdir = path)
+      DBI::dbExecute(writer, "INSERT INTO instruments (instrument_id) VALUES ('worker')")
+    })
+    on.exit(parallel::clusterEvalQ(worker, DBI::dbDisconnect(writer, shutdown = TRUE)),
+      add = TRUE, after = FALSE)
+    expect_error(check(), "inaccessible", class = "ledgr_snapshot_source_unavailable")
+  })
+  expect_identical(store_rows(path, "SELECT instrument_id FROM instruments ORDER BY 1")$instrument_id,
+    c("caller", "worker"))
+  expect_error(check(), class = "ledgr_run_snapshot_mismatch")
+  expect_equal(DBI::dbGetQuery(run, "SELECT count(*) n FROM duckdb_databases() WHERE NOT internal")$n, 1)
 })

@@ -15,7 +15,7 @@ ledgr_diagnostic_initialize_run <- function(con, run_id) {
   DBI::dbExecute(
     con,
     paste(
-      "INSERT INTO run_diagnostic_coverage",
+      ledgr_sql(con, "INSERT INTO {run}run_diagnostic_coverage"),
       "(run_id, logical_count, codec_rule_version) VALUES (?, 0, ?)",
       "ON CONFLICT(run_id) DO UPDATE SET logical_count = 0,",
       "codec_rule_version = excluded.codec_rule_version"
@@ -29,7 +29,7 @@ ledgr_diagnostic_initialize_run <- function(con, run_id) {
 ledgr_diagnostic_summary_write <- function(con, row) {
   run_id <- as.character(row$run_id[[1L]])
   row$summary_hash <- ledgr_diagnostic_summary_hash(row)
-  DBI::dbExecute(con, "DELETE FROM run_diagnostic_summary WHERE run_id = ?", params = list(run_id))
+  DBI::dbExecute(con, ledgr_sql(con, "DELETE FROM {run}run_diagnostic_summary WHERE run_id = ?"), params = list(run_id))
   ledgr_store_append(con, "run_diagnostic_summary", row)
   invisible(TRUE)
 }
@@ -198,7 +198,7 @@ ledgr_diagnostic_summary_read <- function(con, run_ids) {
   marks <- paste(rep("?", length(run_ids)), collapse = ", ")
   rows <- ledgr_diagnostic_db_get_query(
     con,
-    paste0("SELECT * FROM run_diagnostic_summary WHERE run_id IN (", marks, ")"),
+    paste0(ledgr_sql(con, "SELECT * FROM {run}run_diagnostic_summary WHERE run_id IN ("), marks, ")"),
     params = as.list(run_ids)
   )
   if (nrow(rows) != length(run_ids) || !setequal(as.character(rows$run_id), run_ids)) {

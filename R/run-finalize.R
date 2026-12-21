@@ -8,7 +8,7 @@ ledgr_run_terminal_evidence_abort <- function(message) {
 ledgr_run_completion_read <- function(con, run_id, required = FALSE) {
   rows <- DBI::dbGetQuery(
     con,
-    "SELECT * FROM run_completion WHERE run_id = ?",
+    ledgr_sql(con, "SELECT * FROM {run}run_completion WHERE run_id = ?"),
     params = list(run_id)
   )
   if (nrow(rows) == 0L && !isTRUE(required)) return(NULL)
@@ -112,7 +112,7 @@ ledgr_run_completion_validate_finalized <- function(con, completion, run_id, cal
   }
   equity <- DBI::dbGetQuery(
     con,
-    "SELECT ts_utc FROM equity_curve WHERE run_id = ? ORDER BY ts_utc",
+    ledgr_sql(con, "SELECT ts_utc FROM {run}equity_curve WHERE run_id = ? ORDER BY ts_utc"),
     params = list(run_id)
   )
   actual <- as.POSIXct(equity$ts_utc, tz = "UTC")
@@ -122,6 +122,10 @@ ledgr_run_completion_validate_finalized <- function(con, completion, run_id, cal
     )
   }
 
+  ledgr_run_completion_require_stop(con, completion, run_id)
+}
+
+ledgr_run_completion_require_stop <- function(con, completion, run_id) {
   stop_reason <- as.character(completion$stop_reason[[1L]])
   stop_rows <- ledgr_diagnostic_decode(
     con,
@@ -162,7 +166,7 @@ ledgr_run_terminal_recovery_equity <- function(con,
   events <- DBI::dbGetQuery(
     con,
     paste(
-      "SELECT * FROM ledger_events",
+      ledgr_sql(con, "SELECT * FROM {run}ledger_events"),
       "WHERE run_id = ? ORDER BY event_seq"
     ),
     params = list(run_id)
@@ -260,7 +264,7 @@ ledgr_run_equity_prefix_read <- function(con, run_id) {
     con,
     paste(
       "SELECT run_id, ts_utc, cash, positions_value, equity,",
-      "realized_pnl, unrealized_pnl FROM equity_curve",
+      ledgr_sql(con, "realized_pnl, unrealized_pnl FROM {run}equity_curve"),
       "WHERE run_id = ? ORDER BY ts_utc"
     ),
     params = list(run_id)
@@ -424,7 +428,7 @@ ledgr_run_equity_prefix_commit <- function(con,
     )
     DBI::dbExecute(
       con,
-      "DELETE FROM equity_curve WHERE run_id = ?",
+      ledgr_sql(con, "DELETE FROM {run}equity_curve WHERE run_id = ?"),
       params = list(run_id)
     )
     if (nrow(merged) > 0L) {

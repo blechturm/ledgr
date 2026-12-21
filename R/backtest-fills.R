@@ -17,7 +17,9 @@ ledgr_empty_fills_table <- function() {
 #' @param bt A `ledgr_backtest` object.
 #' @return A tibble of fill rows. `ts_utc` is the economic execution time.
 #'   `recording_pulse_ts_utc` is the close of the uniquely associated execution
-#'   session and is `NA` when that association is unavailable or ambiguous.
+#'   session and is `NA` when that association is unavailable or ambiguous
+#'   in a verified calendar. A missing required calendar raises an error.
+#'   Bar-native fills and empty results need no calendar lookup.
 #' @details Fill rows describe execution events and may include both opening and
 #'   closing actions. Closed trades are exposed by `ledgr_results(bt, what =
 #'   "trades")`. To align fills with close-stamped equity, first aggregate fills
@@ -70,11 +72,11 @@ ledgr_extract_fills_impl <- function(bt, con = NULL, recording_pulse = TRUE) {
   }
   total_rows <- DBI::dbGetQuery(
     con,
-    "
+    ledgr_sql(con, "
     SELECT COUNT(*) AS n
-    FROM ledger_events
+    FROM {run}ledger_events
     WHERE run_id = ? AND event_type = 'FILL'
-    ",
+    "),
     params = list(bt$run_id)
   )$n[[1]]
   total_rows <- as.integer(total_rows)
@@ -84,7 +86,6 @@ ledgr_extract_fills_impl <- function(bt, con = NULL, recording_pulse = TRUE) {
 
   # Temp-table accumulation handles dynamic sizing; no R-side caps needed.
   temp_table <- basename(tempfile(pattern = "temp_fills_"))
-  DBI::dbExecute(con, sprintf("DROP TABLE IF EXISTS %s", temp_table))
   DBI::dbExecute(
     con,
     sprintf(
@@ -111,13 +112,13 @@ ledgr_extract_fills_impl <- function(bt, con = NULL, recording_pulse = TRUE) {
 
   ledger_res <- DBI::dbSendQuery(
     con,
-    "
+    ledgr_sql(con, "
     SELECT *
-    FROM ledger_events
+    FROM {run}ledger_events
     WHERE run_id = ?
       AND event_type IN ('CASHFLOW', 'DISPOSITION', 'FILL')
     ORDER BY event_seq
-    ",
+    "),
     params = list(bt$run_id)
   )
   on.exit(DBI::dbClearResult(ledger_res), add = TRUE)
@@ -161,7 +162,7 @@ ledgr_extract_fills_impl <- function(bt, con = NULL, recording_pulse = TRUE) {
     if (nrow(block_fills) > 0L) {
       ledgr_store_append(
         con,
-        temp_table,
+        temp_table, temporary = TRUE,
         as.data.frame(block_fills[, setdiff(names(block_fills), "recording_pulse_ts_utc")])
       )
     }

@@ -379,13 +379,13 @@ ledgr_lot_book_from_events <- function(events, instrument_ids = character()) {
 ledgr_lot_book_asof <- function(con, run_id, instrument_ids, ts_utc) {
   rows <- DBI::dbGetQuery(
     con,
-    "
+    ledgr_sql(con, "
     SELECT *
-    FROM ledger_events
+    FROM {run}ledger_events
     WHERE run_id = ? AND ts_utc <= ?
       AND event_type IN ('CASHFLOW', 'DISPOSITION', 'FILL')
     ORDER BY event_seq
-    ",
+    "),
     params = list(run_id, ts_utc)
   )
   ledgr_lot_book_from_events(rows, instrument_ids = instrument_ids)

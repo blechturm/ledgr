@@ -21,13 +21,6 @@ ledgr_snapshot_verified_reset <- function() {
   invisible(ledgr_snapshot_verified_generation()$nonce)
 }
 
-ledgr_snapshot_connection_store_key <- function(con) {
-  info <- tryCatch(DBI::dbGetInfo(con), error = function(e) NULL)
-  if (!is.list(info)) return(NULL)
-  db_path <- info$dbname %||% info$database %||% NULL
-  ledgr_store_key(db_path)
-}
-
 ledgr_snapshot_verified_key <- function(store_key, snapshot_id, root, rule) {
   if (is.null(store_key)) return(NULL)
   digest::digest(
@@ -86,22 +79,12 @@ ledgr_snapshot_verified_remove <- function(store_key, snapshot_id,
   invisible(any(remove))
 }
 
-ledgr_snapshot_verified_store_key <- function(snapshot_db_path = NULL,
-                                              con = NULL,
-                                              connection_is_snapshot_store = FALSE) {
-  if (!is.null(snapshot_db_path)) return(ledgr_store_key(snapshot_db_path))
-  if (isTRUE(connection_is_snapshot_store) && !is.null(con)) {
-    return(ledgr_snapshot_connection_store_key(con))
-  }
-  NULL
-}
-
 ledgr_snapshot_verification_envelope <- function(con, snapshot_id) {
   row <- DBI::dbGetQuery(
     con,
     paste(
       "SELECT status, snapshot_hash, hash_rule_version",
-      "FROM snapshots WHERE snapshot_id = ?"
+      ledgr_sql(con, "FROM {source}snapshots WHERE snapshot_id = ?")
     ),
     params = list(snapshot_id)
   )
@@ -116,8 +99,7 @@ ledgr_snapshot_verification_envelope <- function(con, snapshot_id) {
 
 ledgr_snapshot_ensure_verified <- function(con,
                                            snapshot_id,
-                                           snapshot_db_path = NULL,
-                                           connection_is_snapshot_store = FALSE,
+                                           expected_root = NULL,
                                            force = FALSE,
                                            corruption_class = "LEDGR_SNAPSHOT_CORRUPTED",
                                            corruption_message = paste(
@@ -134,22 +116,24 @@ ledgr_snapshot_ensure_verified <- function(con,
       class = "ledgr_invalid_args"
     )
   }
-  store_key <- ledgr_snapshot_verified_store_key(
-    snapshot_db_path,
-    con,
-    connection_is_snapshot_store
-  )
+  source <- ledgr_source_database(con)
+  store_key <- source$key
+  # Invalidate on any failed exit, including an interrupt during a forced
+  # recheck of a warm entry. Let the original condition unwind unchanged.
+  verified <- FALSE
+  on.exit(if (!verified) ledgr_snapshot_verified_remove(store_key, snapshot_id), add = TRUE)
   envelope <- tryCatch(
     ledgr_snapshot_verification_envelope(con, snapshot_id),
     error = function(e) {
-      ledgr_snapshot_verified_remove(store_key, snapshot_id)
+      if (!is.null(expected_root) && inherits(e, "LEDGR_SNAPSHOT_NOT_FOUND")) {
+        ledgr_snapshot_mismatch()
+      }
       stop(e)
     }
   )
   root <- envelope$snapshot_hash[[1L]]
   rule <- envelope$hash_rule_version[[1L]]
   if (!identical(envelope$status[[1L]], "SEALED")) {
-    ledgr_snapshot_verified_remove(store_key, snapshot_id)
     rlang::abort(
       sprintf(
         "LEDGR_SNAPSHOT_NOT_SEALED: snapshot status must be SEALED (got %s).",
@@ -159,45 +143,31 @@ ledgr_snapshot_ensure_verified <- function(con,
     )
   }
   if (!is.character(root) || length(root) != 1L || is.na(root) || !nzchar(root)) {
-    ledgr_snapshot_verified_remove(store_key, snapshot_id)
     rlang::abort(
       "LEDGR_SNAPSHOT_NOT_SEALED: SEALED snapshot is missing snapshot_hash.",
       class = "LEDGR_SNAPSHOT_NOT_SEALED"
     )
   }
-  tryCatch(
-    ledgr_snapshot_require_current_hash_rule(rule),
-    error = function(e) {
-      ledgr_snapshot_verified_remove(store_key, snapshot_id)
-      stop(e)
-    }
-  )
+  ledgr_snapshot_require_current_hash_rule(rule)
+  if (!is.null(expected_root) && !identical(root, expected_root)) {
+    ledgr_snapshot_mismatch()
+  }
   if (!isTRUE(force) &&
       ledgr_snapshot_verified_contains(store_key, snapshot_id, root, rule)) {
+    verified <- TRUE
     return(root)
   }
-  computed <- tryCatch({
-    # Split-mode callers have already attached and gated the source. Bind
-    # the hash to that catalogue rather than the run-store tables or TEMP.
-    catalog <- if (!is.null(store_key) && !is.null(snapshot_db_path) &&
-      !identical(store_key, ledgr_snapshot_connection_store_key(con))) "ledgr_snapshot_src"
-    if (is.null(catalog)) ledgr_snapshot_hash(con, snapshot_id) else
-      ledgr_snapshot_hash(con, snapshot_id, catalog = catalog)
-  },
-    error = function(e) {
-      ledgr_snapshot_verified_remove(store_key, snapshot_id)
-      stop(e)
-    }
-  )
+  computed <- ledgr_snapshot_hash(con, snapshot_id, catalog = source$name)
   if (!identical(computed, root)) {
-    ledgr_snapshot_verified_remove(store_key, snapshot_id)
     rlang::abort(corruption_message, class = corruption_class)
   }
   ledgr_snapshot_verified_register(store_key, snapshot_id, root, rule)
+  verified <- TRUE
   root
 }
 
 ledgr_snapshot_ensure_handle <- function(snapshot, force = FALSE,
+                                         expected_root = NULL,
                                          corruption_class = "LEDGR_SNAPSHOT_CORRUPTED",
                                          corruption_message = paste(
                                            "LEDGR_SNAPSHOT_CORRUPTED: stored",
@@ -214,33 +184,15 @@ ledgr_snapshot_ensure_handle <- function(snapshot, force = FALSE,
   ledgr_snapshot_ensure_verified(
     get_connection(snapshot),
     snapshot$snapshot_id,
-    snapshot_db_path = snapshot$db_path,
+    expected_root = expected_root,
     force = force,
     corruption_class = corruption_class,
     corruption_message = corruption_message
   )
 }
 
-ledgr_backtest_ensure_snapshot <- function(bt, con = NULL) {
-  if (!inherits(bt, "ledgr_backtest")) {
-    rlang::abort("`bt` must be a ledgr_backtest object.", class = "ledgr_invalid_backtest")
-  }
-  cfg <- bt$config
-  if (!is.list(cfg$data) || !identical(cfg$data$source, "snapshot")) {
-    return(invisible(NULL))
-  }
-  opened <- NULL
-  if (is.null(con)) {
-    opened <- ledgr_backtest_read_connection(bt)
-    con <- opened$con
-    on.exit(opened$close(), add = TRUE)
-  }
-  run_db_path <- cfg$db_path
-  snapshot_db_path <- ledgr_snapshot_db_path_from_config(cfg, run_db_path)
-  ledgr_prepare_snapshot_source_tables(con, snapshot_db_path, run_db_path)
-  ledgr_snapshot_ensure_verified(
-    con,
-    cfg$data$snapshot_id,
-    snapshot_db_path = snapshot_db_path
-  )
+ledgr_backtest_ensure_snapshot <- function(con) {
+  read_source <- attr(con, "ledgr_read_source", exact = TRUE)
+  if (is.null(read_source)) ledgr_snapshot_mismatch()
+  read_source()
 }

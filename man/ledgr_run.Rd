@@ -45,6 +45,17 @@ A \code{ledgr_backtest} object.
 experiment-first workflow. It evaluates run-time feature definitions,
 builds the canonical backtest config, and delegates to the shared runner.
 }
+\section{Run storage}{
+
+A public run records its snapshot ID and sealed content hash in the
+same DuckDB file as the snapshot. Its stored configuration contains no
+database paths. After closing all connections, you can copy the file
+and reopen it with \code{\link[=ledgr_snapshot_open]{ledgr_snapshot_open()}} and \code{\link[=ledgr_run_open]{ledgr_run_open()}}.
+Reusing a run ID with another snapshot ID is a conflict even when
+both snapshots have identical content. A failed source check creates
+no run. Missing fact knowledge leaves an existing attempt unchanged.
+}
+
 \section{Early exit}{
 
 If a run stops by an error or an interrupt after its row was created, for

@@ -20,7 +20,7 @@ ledgr_strategy_extract_fetch <- function(con, run_id, snapshot_id = NULL) {
   }
 
   sql <- sprintf(
-    "
+    ledgr_sql(con, "
     SELECT
       r.run_id,
       r.status,
@@ -37,10 +37,10 @@ ledgr_strategy_extract_fetch <- function(con, run_id, snapshot_id = NULL) {
       p.R_version,
       p.dependency_versions_json,
       r.config_json
-    FROM runs r
-    LEFT JOIN run_provenance p ON p.run_id = r.run_id
+    FROM {run}runs r
+    LEFT JOIN {run}run_provenance p ON p.run_id = r.run_id
     WHERE %s
-    ",
+    ", format = TRUE),
     where
   )
   tibble::as_tibble(DBI::dbGetQuery(con, sql, params = params))

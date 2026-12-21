@@ -29,7 +29,10 @@ Runs without that evidence report those fields as unknown. See
 }
 \description{
 Returns a structured \code{ledgr_run_info} object for a stored run. This function
-reads run metadata and diagnostics only; it does not execute strategy code.
+reads local run evidence without executing strategy code. The registered
+\code{snapshot_hash}, \code{snapshot_source} and \code{snapshot_evidence_invalid} have
+the same meaning as in \code{\link[=ledgr_run_list]{ledgr_run_list()}}. A local match does not
+certify the snapshot contents.
 }
 \section{Articles}{
 

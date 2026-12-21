@@ -17,7 +17,7 @@ ledgr_availability_read_table <- function(con, table, snapshot_id, order_by) {
     con,
     sprintf(
       "SELECT * EXCLUDE (snapshot_id) FROM %s WHERE snapshot_id = ? ORDER BY %s",
-      table,
+      ledgr_relation(con, table),
       order_by
     ),
     params = list(snapshot_id)
@@ -314,7 +314,7 @@ ledgr_availability_require_fact_knowledge <- function(con, snapshot_id) {
   sql <- paste(
     sprintf(
       "SELECT '%s' AS family, COUNT(*) AS n FROM %s WHERE snapshot_id = ? AND knowledge_time IS NULL",
-      names(tables), tables
+      names(tables), ledgr_relation(con, tables)
     ),
     collapse = " UNION ALL "
   )

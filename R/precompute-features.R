@@ -71,6 +71,7 @@ ledgr_precompute_features_impl <- function(exp, param_grid, start, end) {
   release <- ledgr_snapshot_hold(exp$snapshot)
   on.exit(release(), add = TRUE)
 
+  ledgr_snapshot_ensure_handle(exp$snapshot, expected_root = exp$snapshot_hash)
   meta <- ledgr_precompute_snapshot_meta(exp$snapshot)
   range <- ledgr_precompute_scoring_range(
     meta,
@@ -78,7 +79,6 @@ ledgr_precompute_features_impl <- function(exp, param_grid, start, end) {
     end = end,
     exp = exp
   )
-  ledgr_snapshot_ensure_handle(exp$snapshot)
   resolved <- ledgr_precompute_resolve_grid(exp, param_grid)
   unique_defs <- ledgr_precompute_unique_feature_defs(resolved$candidates)
   feature_engine_version <- ledgr_feature_engine_version()
@@ -483,15 +483,15 @@ ledgr_precompute_fetch_bars_frame <- function(snapshot, universe, start, end) {
   rows <- DBI::dbGetQuery(
     con,
     sprintf(
-      "
+      ledgr_sql(con, "
       SELECT instrument_id, ts_utc, open, high, low, close, volume
-      FROM snapshot_bars
+      FROM {source}snapshot_bars
       WHERE snapshot_id = ?
         AND instrument_id IN (%s)
         AND ts_utc >= ?
         AND ts_utc <= ?
       ORDER BY instrument_id, ts_utc
-      ",
+      ", format = TRUE),
       placeholders
     ),
     params = c(list(snapshot$snapshot_id), as.list(universe), list(start, end))

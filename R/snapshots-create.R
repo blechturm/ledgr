@@ -57,7 +57,7 @@ ledgr_snapshot_create <- function(con, snapshot_id = NULL, meta = NULL) {
 
   exists <- DBI::dbGetQuery(
     con,
-    "SELECT COUNT(*) AS n FROM snapshots WHERE snapshot_id = ?",
+    ledgr_sql(con, "SELECT COUNT(*) AS n FROM {source}snapshots WHERE snapshot_id = ?"),
     params = list(snapshot_id)
   )$n[[1]] > 0
   if (isTRUE(exists)) {
@@ -69,8 +69,8 @@ ledgr_snapshot_create <- function(con, snapshot_id = NULL, meta = NULL) {
 
   DBI::dbExecute(
     con,
-    "
-    INSERT INTO snapshots (
+    ledgr_sql(con, "
+    INSERT INTO {source}snapshots (
       snapshot_id,
       status,
       created_at_utc,
@@ -80,7 +80,7 @@ ledgr_snapshot_create <- function(con, snapshot_id = NULL, meta = NULL) {
       meta_json,
       error_msg
     ) VALUES (?, 'CREATED', ?, NULL, NULL, ?, ?, NULL)
-    ",
+    "),
     params = list(
       snapshot_id,
       created_at_ts,
