@@ -369,7 +369,10 @@ On every eligible initial scheduled-skip view, debug compares the full-path and 
   total cost basis and the Kahan-compensated realized P&L follow one scalar
   scan in event order. The kernel computes no cash: cash is a separate
   ordered scan of already computed effects, and replay adds each published
-  effect exactly once. Replay applies consecutive conflict-free blocks
+  effect exactly once. When several corporate-action cash credits post
+  at one pulse, P1 starts from incoming cash and adds each published
+  `cash_delta` separately in `event_seq` order, just as replay does.
+  Replay applies consecutive conflict-free blocks
   without reordering. Each ordered scan (the
   cash scan, the affordability scan and the kernel's event-order cost-basis
   total) adds one already computed value at a time in double precision, in

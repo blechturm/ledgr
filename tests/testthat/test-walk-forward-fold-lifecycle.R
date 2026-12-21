@@ -2,6 +2,7 @@
 # contracts.md#contract-result-return-panels (PARTIAL folds and sessions),
 # contracts.md#contract-persistence-run-discovery (inherited metric withholding) and
 # contracts.md#contract-result-read-surfaces (carry-window final execution)
+# contracts.md#contract-result-reconstruction and contracts.md#contract-execution-fold-carrier
 # Reference: civil calendar boundaries and cash/quantity arithmetic below.
 
 test_that("monthly and yearly boundaries derive from the original anchor without clamp drift", {
@@ -375,6 +376,157 @@ test_that("continuous carry settles a previously bound dividend once in the next
   expect_identical(posting$cash_delta, 1)
   # Knowledge delays acceptance to day 8, when the cash becomes postable.
   expect_identical(posting$ts_utc, as.POSIXct("2020-01-08 16:00:00", tz = "UTC"))
+})
+
+late_dividend_snapshot <- function(day, entitled, amount) {
+  facts <- ledgr::ledgr_facts_equity_corporate_actions(data.frame(
+    fact_id = paste0("div-", entitled), subtype = "ordinary_cash_dividend", parent_instrument_id = "AAA",
+    entitlement_time = day[entitled], effective_time = day[entitled],
+    knowledge_time = as.POSIXct("2020-01-08 09:00:00", tz = "UTC"), complete = TRUE,
+    provenance_tier = "snapshot_bound", gross_cash_per_parent_unit = amount,
+    gross_cash_validated = TRUE, source = "declared"))
+  availability_snapshot(list(AAA = 9 + seq_along(day)), families = list(facts),
+    venue_id = "V", knowledge_time = day[1] - 86400)
+}
+
+# LDG-3364: a sale at the handover must not erase a previously bound dividend.
+test_that("a flat successor receives the original dividend after the boundary sale", {
+  day <- as.POSIXct("2020-01-01 16:00:00", tz = "UTC") + 86400 * 0:8
+  snapshot <- late_dividend_snapshot(day, 5L, 0.5)
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
+    if (ctx$ts_utc == "2020-01-06T16:00:00Z") c(AAA = 0) else ctx$hold()
+  }, opening = ledgr::ledgr_opening(1000, positions = c(AAA = 2), cost_basis = c(AAA = 10)),
+    cost_model = ledgr::ledgr_cost_zero())
+  single <- ledgr::ledgr_run(exp, seed = 8L)
+  on.exit(close(single), add = TRUE)
+  folds <- ledgr::ledgr_folds_rolling("2020-01-01", "2020-01-10", train_window = "3 days", test_window = "3 days")
+  wf <- ledgr::ledgr_walk_forward(exp, data.frame(row.names = 1), folds,
+    ledgr::ledgr_rule_argmax("annualized_return"), seed = 8L)
+  on.exit(lapply(wf$test_runs, close), add = TRUE)
+  first <- wf$test_runs[[1L]]
+  second <- wf$test_runs[[2L]]
+  sale <- ledgr::ledgr_results(first, "fills")
+  expect_identical(sale$ts_utc, as.POSIXct("2020-01-07 09:30:00", tz = "UTC"))
+  expect_identical(sale$side, "SELL")
+  expect_identical(sale$qty, 2)
+  expect_identical(sale$price, 16)
+  expect_identical(ledgr::ledgr_run_explain(first, "AAA", day[6])$execution_outcome, "filled")
+  expect_identical(nrow(ledgr::ledgr_results(second, "fills")), 0L)
+  opening <- second$config$opening
+  expect_length(opening$positions, 0L)
+  expect_identical(opening$cash, 1032)
+  pending <- opening$carried$pending
+  expect_identical(pending$quantity, 2)
+  expect_identical(pending$posting_ts_utc, "2020-01-05T16:00:00Z")
+  ledger <- ledgr::ledgr_results(second, "ledger")
+  credit <- ledger[ledger$source %in% "corporate_action_cash", ]
+  expect_identical(credit$source_fact_id, pending$fact_id)
+  expect_identical(credit$entitled_quantity, 2)
+  expect_identical(credit$late_arrival, TRUE)
+  expect_identical(credit$ts_utc, day[8])
+  expect_identical(credit$cash_delta, 1)
+  equity <- do.call(rbind, lapply(wf$test_runs, ledgr::ledgr_results, "equity"))
+  expect_identical(equity$cash, c(1000, 1000, 1000, 1032, 1033, 1033))
+  expect_identical(equity$equity, c(1026, 1028, 1030, 1032, 1033, 1033))
+  expect_identical(equity, ledgr::ledgr_results(single, "equity")[4:9, ])
+})
+
+# LDG-3364: adding a batch total instead of each credit changed the next window's trade.
+test_that("same-pulse dividends give identical cash and decisions through the next handover", {
+  day <- as.POSIXct("2020-01-01 16:00:00", tz = "UTC") + 86400 * 0:11
+  snapshot <- late_dividend_snapshot(day, 4:5, c(0.1, 0.2))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
+    if (ctx$ts_utc == "2020-01-10T16:00:00Z" && ctx$cash > 1000.3) c(AAA = 2) else ctx$hold()
+  }, opening = ledgr::ledgr_opening(1000, positions = c(AAA = 1), cost_basis = c(AAA = 10)),
+    cost_model = ledgr::ledgr_cost_zero())
+  single <- ledgr::ledgr_run(exp, seed = 8L)
+  on.exit(close(single), add = TRUE)
+  grid <- ledgr::ledgr_grid_named(only = list(strategy = list()))
+  folds <- ledgr::ledgr_folds_rolling("2020-01-01", "2020-01-13", train_window = "3 days", test_window = "3 days")
+  wf <- ledgr::ledgr_walk_forward(exp, grid, folds, ledgr::ledgr_rule_argmax("annualized_return"), seed = 8L)
+  on.exit(lapply(wf$test_runs, close), add = TRUE)
+  runs <- wf$test_runs
+  ledger <- ledgr::ledgr_results(single, "ledger")
+  credit <- ledger[ledger$source %in% "corporate_action_cash", ]
+  expect_identical(credit$source_fact_id, runs[[2]]$config$opening$carried$pending$fact_id)
+  expect_identical(credit$ts_utc, day[c(8, 8)])
+  expect_identical(credit$late_arrival, c(TRUE, TRUE))
+  expect_identical(credit$entitled_quantity, c(1, 1))
+  expect_identical(credit$cash_delta, c(0.1, 0.2))
+
+  # Each effect rounds to double before the next addition. Only the ordered
+  # result exceeds the threshold, so the day 10 decision buys at day 11 open.
+  paid <- (1000 + 0.1) + 0.2
+  cash <- c(rep(1000, 7), rep(paid, 3), rep(paid - 20, 2))
+  equity <- ledgr::ledgr_results(single, "equity")
+  expect_identical(equity$cash[8], paid)
+  expect_identical(equity$cash, cash)
+  expect_identical(equity$equity, cash + c(10:19, 40, 42))
+  expect_identical(ledgr::ledgr_results(runs[[2]], "equity")$cash, c(1000, paid, paid))
+  expect_identical(runs[[3]]$config$opening$cash, paid)
+  expect_identical(ledgr::ledgr_sweep(exp, grid, seed = 8L)$final_equity, (paid - 20) + 42)
+
+  for (bt in list(single, runs[[3]])) {
+    events <- ledgr::ledgr_results(bt, "ledger")
+    buy <- events[events$event_type == "FILL", ]
+    diag <- ledgr::ledgr_results(bt, "diagnostics")
+    expect_identical(diag$target[diag$stage == "decision" & diag$ts_utc == day[10]], 2)
+    expect_identical(buy$side, "BUY")
+    expect_identical(buy$qty, 1)
+    expect_identical(buy$price, 20)
+    expect_identical(buy$ts_utc, as.POSIXct("2020-01-11 09:30:00", tz = "UTC"))
+    execution <- diag[diag$stage == "execution", ]
+    expect_identical(execution$decision_ts_utc, day[10])
+    expect_identical(execution$execution_ts_utc, buy$ts_utc)
+    expect_identical(execution$event_seq, buy$event_seq)
+  }
+
+  # Openings and identifiers are local to each run. Keep the financial rows
+  # in their original order and compare the entire test suffix.
+  chain <- function(what) do.call(rbind, lapply(runs, ledgr::ledgr_results, what))
+  financial <- function(x) {
+    x[x$event_type == "FILL" | x$source %in% "corporate_action_cash",
+      setdiff(names(x), c("run_id", "event_id", "event_seq"))]
+  }
+  decisions <- function(x) {
+    x[x$stage == "decision" & x$ts_utc >= day[4],
+      setdiff(names(x), c("run_id", "diagnostic_seq", "event_seq"))]
+  }
+  expect_identical(financial(chain("ledger")), financial(ledger))
+  expect_identical(chain("equity"), equity[4:12, ])
+  expect_identical(chain("availability"), ledgr::ledgr_results(single, "availability")[4:12, ])
+  expect_identical(decisions(chain("diagnostics")), decisions(ledgr::ledgr_results(single, "diagnostics")))
+
+  # Recovery replaces the stored curve. Save the original before rebuilding.
+  for (bt in c(list(single), runs)) {
+    original <- ledgr::ledgr_results(bt, "equity")
+    reopened <- ledgr::ledgr_run_open(snapshot, bt$run_id)
+    tryCatch(expect_identical(ledgr::ledgr_results(reopened, "equity"), original),
+      finally = close(reopened))
+    rebuilt <- ledgr::ledgr_state_reconstruct(bt$run_id, ledgr:::get_connection(snapshot))$equity_curve
+    expect_identical(rebuilt$cash, original$cash)
+    expect_identical(rebuilt$equity, original$equity)
+  }
+})
+
+# LDG-3364: a reversed scan and a batch total both round down at this boundary.
+test_that("a late credit crossing 1024 follows the earlier credit in ledger order", {
+  day <- as.POSIXct("2020-01-01 16:00:00", tz = "UTC") + 86400 * 0:11
+  snapshot <- late_dividend_snapshot(day, 4:5, c(0.07, 24))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(),
+    opening = ledgr::ledgr_opening(1000, positions = c(AAA = 1), cost_basis = c(AAA = 10)),
+    cost_model = ledgr::ledgr_cost_zero())
+  bt <- ledgr::ledgr_run(exp, seed = 8L)
+  on.exit(close(bt), add = TRUE)
+  ledger <- ledgr::ledgr_results(bt, "ledger")
+  expect_identical(ledger$cash_delta[ledger$source %in% "corporate_action_cash"], c(0.07, 24))
+  forward <- (1000 + 0.07) + 24
+  expect_gt(forward, (1000 + 24) + 0.07)
+  expect_gt(forward, 1000 + (0.07 + 24))
+  expect_identical(ledgr::ledgr_results(bt, "equity")$cash[8], forward)
 })
 
 # Routed by LDG-3307 (LTB-1161, contracts.md#contract-context-pulse-data):

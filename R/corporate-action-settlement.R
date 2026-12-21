@@ -511,7 +511,8 @@ ledgr_corporate_action_plan <- function(rows,
       affected_marked_exposure = affected_exposure
     )
     output_handler$append_event_rows(event_rows)
-    state_value$cash <- as.numeric(state_value$cash) + sum(cash_delta)
+    # Match ledger replay: rounding once per credit can change the next decision.
+    state_value$cash <- ledgr_cash_scan(state_value$cash, cash_delta)[[length(held)]]
     set_rows("cash_posted", selected, TRUE)
     list(
       state = state_value,

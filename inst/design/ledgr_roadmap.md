@@ -291,9 +291,10 @@ obligations. This reconciliation changes no release scope. The maintainer closed
 identity is in place. Cut 48 closed the same day with cash refusal
 disclosure and the conditional run-list footer. [Cut 49](ledgr_v0_2_3_spec_packet/tickets.yml)
 closed on 2026-12-21. It restored the terminal release check, which
-must run again on the final candidate. The [H10 settlement handover
-review](ledgr_v0_2_3_spec_packet/macro_plan.md#ws10-economics-c11-c12a-u2-x2-design-and-implementation)
-remains open alongside the research workflow audit.
+must run again on the final candidate. [Cut 50](ledgr_v0_2_3_spec_packet/tickets.yml)
+closed H10 on 2026-12-21. It preserved the handover and aligned live cash
+credits with ledger reconstruction. The [six research tasks](#research-ux-completion)
+are next.
 
 ## Later direction
 
@@ -326,7 +327,8 @@ another release or committing the [parked designs](horizon.md#open).
   need an ownership decision. A quantity step, a fixed-point lot and
   [recipient quantity settlement](rfc/README.md#exact-equity-quantity-settlement)
   solve different problems. Cut 46 settled exact agreement of supplied
-  lots with public opening positions. H10 still concerns unpaid entitlements.
+  lots with public opening positions. Cut 50 confirmed that unpaid
+  entitlements survive a handover even when the holding is sold.
 - **Scale and execution.** Worker and intraday measurements can identify
   a bottleneck. They confer no broader execution capability. A new
   [native kernel](rfc/README.md#compiled-execution-envelope) needs fresh

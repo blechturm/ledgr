@@ -1,4 +1,5 @@
 # contracts.md#contract-result-corporate-actions
+# contracts.md#contract-result-reconstruction and contracts.md#contract-execution-fold-carrier
 # Literal fact inputs and hand cash/quantity arithmetic.
 
 # One supplied fact; a missing amount makes it refused. No output is computed.
@@ -12,6 +13,37 @@ result_cash_fact <- function(id, parent, amount = NA_real_, subtype = "ordinary_
     provenance_tier = "snapshot_bound", gross_cash_per_parent_unit = amount,
     gross_cash_validated = !is.na(amount), source = "result-test")
 }
+
+# LDG-3364: on-time dividends from different parents also used one batch sum.
+test_that("two on-time dividends agree with ledger reconstruction on both clocks", {
+  rows <- rbind(result_cash_fact("div-A", "AAA", 0.1), result_cash_fact("div-B", "BBB", 0.2))
+  rows$knowledge_time <- as.POSIXct("2020-01-01 16:00:00", tz = "UTC")
+  facts <- ledgr::ledgr_facts_equity_corporate_actions(rows)
+  for (sessions in list(NULL, availability_sessions(4L))) local({
+    snapshot <- availability_snapshot(list(AAA = rep(10, 4), BBB = rep(20, 4)),
+      families = list(facts), sessions = sessions)
+    on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+    exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(),
+      opening = ledgr::ledgr_opening(1000, positions = c(AAA = 1, BBB = 1), cost_basis = c(AAA = 10, BBB = 20)),
+      cost_model = ledgr::ledgr_cost_zero())
+    bt <- ledgr::ledgr_run(exp, seed = 8L)
+    on.exit(close(bt), add = TRUE)
+    ledger <- ledgr::ledgr_results(bt, "ledger")
+    credits <- ledger[ledger$source %in% "corporate_action_cash", ]
+    expect_identical(credits$ts_utc, rep(as.POSIXct("2020-01-03 16:00:00", tz = "UTC"), 2))
+    expect_identical(credits$late_arrival, c(FALSE, FALSE))
+    expect_identical(credits$entitled_quantity, c(1, 1))
+    expect_identical(credits$cash_delta[match(c("AAA", "BBB"), credits$instrument_id)], c(0.1, 0.2))
+    # Both orders of these two effects give the same result.
+    cash <- c(1000, 1000, rep((1000 + 0.1) + 0.2, 2))
+    original <- ledgr::ledgr_results(bt, "equity")
+    expect_identical(original$cash, cash)
+    expect_identical(original$equity, cash + 30)
+    rebuilt <- ledgr::ledgr_state_reconstruct(bt$run_id, ledgr:::get_connection(snapshot))$equity_curve
+    expect_identical(rebuilt$cash, original$cash)
+    expect_identical(rebuilt$equity, original$equity)
+  })
+})
 
 # LDG-3089 / LDG-3091: held refused facts used to disappear from fidelity
 # and exercised report-only choice counts (archived named regression).

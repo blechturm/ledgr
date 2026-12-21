@@ -10411,6 +10411,320 @@ cuts:
       (6) Quadratic validators. Ordered equality and duplicate checks.
       (7) Scalar writes into an environment-held vector. None. End-to-end
       clocks above include compilation. No performance claim.
+  - id: 50
+    name: "Keep late entitlements and book each cash credit in ledger order"
+    cut: "2026-12-21"
+    status: "closed"
+    revision: "2, accepted on 2026-12-21 against release/v0.3.0 at 0d8fd659."
+    closeout: >-
+      On 2026-12-21 the maintainer accepted the independent close review
+      brief, PASS and N1 evidence follow-up. Cut 50 closes workstream 81
+      (LDG-3364 and LDG-3365) and WS10 H10. The handover preserves unpaid
+      claims after sale. Live settlement now adds credits in ledger order
+      to match reconstruction. Rounding can change a later trade. Identity
+      rule 7 and stored formats stand. Windows and Linux package checks
+      passed. Repeat the dense, pin, private and terminal references at
+      the integrated gate and investigate any differences.
+      Three independent Claude CLI verdicts over two completed tickets
+      (1.500, measured only). No dropped tickets or own-session verdicts.
+      The initial review returned PASS_AFTER_PATCHES. Revision 2 resolved
+      F1-F6. The focused review returned PASS and its N1 extended the
+      sweep inventory. The close review's N1 added a field comparison.
+      Two maintainer decisions covered the reviewed cut and H10 decision,
+      then the close review.
+    accepted: >-
+      The maintainer accepted both review briefs and responses, revision 2
+      including the N1 inventory follow-up, and the H10 Type 2 decision on
+      2026-12-21. The maintainer subsequently requested implementation
+      and independent close review. No push.
+    opening: >-
+      Stage B, macro WS10 H10. Does a window preserve an unpaid claim
+      after the shares are sold, and does it start its successor with the
+      cash a continuous run would have? The sale passes. Two credits on
+      one pulse can change a later trade. Ordinary on-time dividends in
+      a standalone run also expose the mismatch. Retain the settlement
+      plan and correct how the shared fold books its cash under the
+      Type 2 decision below. Keep H10 open through workstream close.
+    authority: >-
+      inst/design/ledgr_roadmap.md#next-release, macro_plan.md#remaining-order,
+      WS10:772-788 and rules 2, 4-6, 9-11 and 14-17. inst/design/contracts.md
+      groups contract-execution-walk-forward-folds (especially 487-522),
+      contract-persistence-fold-evidence, contract-config-policies,
+      contract-execution-fold-carrier (368-380, LR-04),
+      contract-execution-accounting-events (665-693, LR-31),
+      contract-result-reconstruction (3304-3327), contract-result-corporate-actions,
+      contract-execution-identity and contract-verification-release-gates.
+      Continuous carry and exact reconstruction both bind. LR-04 describes
+      the existing ordered scans. Applying that order to P1 cash can change
+      public results. The H10 decision below records that disposition.
+    measured_inputs: >-
+      2026-12-21, Windows x64, R 4.6.1, DuckDB 2.0.1. Fresh Rscript
+      --vanilla sessions, installed v0.3.0 from b425098d (package sources
+      and tests unchanged through 0d8fd659), temporary stores, internal
+      debug on unless noted. Reproduce with tests/testthat/helper-data.R:23-59
+      availability_snapshot, AAA price 9 + day for every OHLC, UTC daily
+      sessions in January 2020, venue V known Dec 31 at 16:00, open 09:30,
+      close 16:00, split_adjusted. Start day 1 with 1000 cash, basis 10,
+      zero costs. Use distinct declared, complete, snapshot-bound
+      ordinary_cash_dividend facts with validated gross cash per parent,
+      entitlement and effective at the stated close, effective_close policy.
+      Compare ledgr_run on the full history with ledgr_walk_forward on the
+      same snapshot, seed 8, rolling from Jan 1 to the day after the last
+      session (exclusive), three days train and three days test, one named
+      candidate, argmax annualized_return, carry_test_state. Hold through
+      days 1-3. Use identical stateless decisions on the test pulses.
+      (A) Nine days, two shares, 0.5 due day 5 but known day 8 at 09:00.
+      Target zero at day 6 close, otherwise hold. Window 1 sells both at
+      day 7 open for 32. Window 2 starts flat with 1032, the original fact,
+      quantity 2 and day 5 posting clock. Both arms post 1 exactly once on
+      day 8 at 16:00, late. Days 4-9 cash 1000,1000,1000,1032,1033,1033
+      and equity 1026,1028,1030,1032,1033,1033. Ten single-dividend cases
+      including A agreed on fills, postings, test equity rows and decision
+      values after dropping local identifiers and sequences. Controls
+      included a purchase at the entitlement day's open (no entitlement
+      from that purchase), next_open, payment before the boundary and
+      delayed knowledge on day 11 across two handovers. Six more probes
+      covered cash acquisition held, sold and delayed, and spin-off refusal
+      with bound and zero quantities. Both arms refused a bound spin-off
+      on day 8 even after sale. These controls support retaining the plan.
+      (B) Twelve days, one share. Credits 0.1 and 0.2 with clocks on
+      days 4 and 5, both known day 8 at 09:00. Both arms emit the same
+      two late rows in that order at day 8 close. Live cash is 1000.3.
+      Ledger order gives (1000 + 0.1) + 0.2 = 1000.3000000000001.
+      Hold throughout and the first chain difference appears on day 10,
+      when window 3 opens at the replayed value. Now target two only at
+      day 10 close if ctx$cash > 1000.3, otherwise hold. The continuous
+      run holds one and ends at 1021.3, as does a one-candidate sweep.
+      The chain buys one at 20 on day 11 at 09:30 and ends at
+      1022.3000000000001. The trade split reproduced with debug off.
+      Reopen preserved the continuous result. In a separate recovery
+      check, ledgr_state_reconstruct changed stored continuous equity on
+      days 8-12, starting at 1017.3 versus 1017.3000000000001. Window 3
+      alone reopened and rebuilt at its exact carried cash.
+      (C) Substitute 0.07 and 24, threshold 1024.07. Same trade split.
+      Forward cash 1024.0700000000002 differs from both reverse and batch
+      cash 1024.0699999999999. Unlike B this detects reversed addition.
+      Values shown to 17 significant digits. The installed testthat topics
+      corporate-actions-and-valuation, fold-accounting, fold-core,
+      persistence-fold-evidence, walk-forward-fold-lifecycle and
+      state-reconstruction passed 134, 339, 289, 280, 176 and 34 expectations
+      respectively, no failures, errors, warnings or skips.
+    revision_2_probe: >-
+      (D) F1, same build and debug settings, no walk-forward. Four days
+      of constant prices (AAA 10, BBB 20), one share each at cost, 1000
+      cash, seed 8, zero costs, hold throughout. One dividend per parent
+      (AAA 0.1, BBB 0.2), both known day 1 close and entitled and effective
+      day 3 close. Run once with declared sessions and separately with
+      sessions=NULL (bar-native). Both ledgers posted two on-time credits
+      on Jan 3 at 16:00 UTC, BBB then AAA in sealed fact order. Days 3-4
+      cash was 1000.3 live and 1000.3000000000001 rebuilt, equity 1030.3
+      and 1030.3000000000002 respectively. Either addition order yields
+      the same sequential result here. Only C distinguishes reversal.
+      Scratch runs plain50.R (2.69 s) and checkA.R (4.15 s) via Rscript
+      --vanilla, 2026-12-21. The latter confirmed exact reconstruction of
+      A's continuous run and both windows through each last valued pulse.
+      The deciding window ends at 1030 equity before its boundary sale.
+    reference_inventory: >-
+      F2, base inspection only. The nine native.rds ledgers under
+      dev/bench/peer_benchmark/dense/oracles/20261030-pre-ws4 have only
+      fills. The terminal fixture supplies sessions and lifetimes only
+      (dev/bench/v0_2_2_long_window_regression/terminal_release.R:94-103).
+      Verified all 236 Cut 27 file hashes against the pin manifest at
+      dev/lean_core/parity/evidence/ldg3282/oracle_records.csv.
+      Across the 235 gate records,
+      inspect each path's ledger_events, filter source corporate_action_cash
+      and count by run_id and stored UTC timestamp within each table.
+      Of 176 ledgers and 29 such rows, just two groups contain multiple
+      credits. In s4_dividend_mixed (Jan 3, eight credits totalling 36)
+      both reductions give 100195.60000000001. In s4_wrap_drain_run
+      (Jan 1, two credits of 5) both give 10010.
+      N1 follow-up. The same count on all 68 sweep memory_events tables
+      found four corporate cash rows and no same-run, same-pulse pair.
+      Of these tables 44 are empty. They cannot establish what posted
+      before a failure. The s4_capacity_fill and s4_wrap_plan_p1_eq inputs
+      use exact credits of 5 on 10000, so either order agrees there
+      (dev/lean_core/parity/loop_workloads_slice4.R:168,300-303,1191-1194).
+      This inspection cannot clear unrecorded effects, a candidate build
+      or the private v0.2.2 reference. See LDG-3365 for disposition.
+    diagnosis: >-
+      R/walk-forward.R:1271-1348,1356-1392 replays events by event_seq
+      for cash and lots even when flat. It rebuilds the same plan over
+      the prior pulses plus the first successor pulse with existing pending
+      rows. The plan recounts at the preceding pulse, excluding the new
+      open's fill, and carries the bound fact, quantity and clock
+      (R/corporate-action-settlement.R:1-54,340-370,623-668). The successor
+      still waits for knowledge. The old hold-through test at
+      tests/testthat/test-walk-forward-fold-lifecycle.R:349-377 could also
+      pass if quantity were read from current holdings.
+      The error precedes the second handover.
+      R/corporate-action-settlement.R:464-518 emits separate ordered
+      effects but line 514 adds their sum once.
+      R/fold-facts.R:141-146 passes the opening cash for the pulse and
+      R/fold-loop.R:319-337 installs the result before the decision.
+      R/accounting-replay.R:489 uses ledgr_cash_scan (R/lot-accounting.R:231-243),
+      as do fills and dispositions (R/fold-loop.R:668, R/terminal-outcomes.R:181).
+      Runs and sweeps share the plan (R/backtest-runner.R:685, R/sweep.R:1749).
+      Multiple credits in one posting batch suffice on either execution
+      clock, even across parents, without delayed knowledge or a handover.
+      Terminal recovery also takes cash from replay (R/run-finalize.R:170-189),
+      so it can disagree with uninterrupted valuation. The tolerance in
+      R/derived-state.R:174-176 checks an aggregate identity.
+      It cannot establish exact stored versus rebuilt equity.
+    decisions: >-
+      Keep ledger reconstruction, the existing fact order, and all binding,
+      posting and knowledge rules. In the shared P1 post_cash step use the
+      existing ordered double scan from incoming cash over exactly the
+      published deltas, once each in event_seq order. Keep the existing
+      empty, zero-quantity and refusal paths. Clarify P1's inclusion in
+      the fold-carrier rule. Grouping replay by timestamp loses event order
+      and changes other producers. Copying end-of-window equity misses the
+      following open's fill and leaves standalone recovery wrong. Rounding
+      or tolerance cannot undo a different decision. Persisting a second
+      pending record would duplicate the plan and leave B unresolved.
+    identity_and_release_impact: >-
+      Align live cash with ledger replay for runs and sweeps on both
+      clocks. Multiple on-time or late credits can change low bits, with
+      consequences for decisions, fills, equity, scores and selection.
+      This restores agreement under the existing rule and makes no claim
+      about decimal accuracy. A carried opening already uses replay.
+      With the same prior events and opening it stays the same, including
+      B's third opening. Changed upstream events can in turn change a later
+      opening and its config hash.
+      Keep identity rule 7. Cut 44 changed the price semantics
+      (contracts.md:820-832). This corrects a producer that departs from
+      the accepted cash order. Rule 7 has shipped in no published release.
+      The cost is that development runs on opposite sides of this fix can
+      share a config_hash yet differ in cash and even trades. No change to
+      snapshot content identity, version, schema, store fingerprint,
+      opening fields, policy, API or dependencies. No compatibility reader,
+      migration or lake rebuild.
+      Completed windows can be reused as recorded (R/walk-forward.R:1160-1166).
+      Use fresh development stores and rerun affected evidence from source.
+      Never repair historical runs in place or treat a reused result as a
+      fresh execution. Require Type 2 reconsideration if identity or format
+      changes prove necessary. No FIFO, affordability, reconciliation,
+      diagnostic codec, release fixture or general optimization work.
+    sequencing: >-
+      One workstream with two serial tickets. LDG-3364 establishes the
+      handover control and the failing numerical witness before LDG-3365
+      changes production. Keep them together for review and release.
+      Do not push an intermediate failing suite.
+    workstreams: [81]
+    review_lifecycle: >-
+      The independent cut review checked inputs and ownership (Type 1),
+      then grouping and review points (Type 2). It separately assessed
+      the H10 booking order, evidence, output changes and identity.
+      Workstream 81 requires an independent Type 1 close review after
+      LDG-3365 and before cut closure and the freeze. A design concern
+      returns NEEDS_TYPE_2.
+      The maintainer owns the briefs. Standing findings and review rules apply.
+    cut_review: >-
+      Round 1, 2026-12-21. PASS_AFTER_PATCHES in
+      [cut_review_50.md](cut_review_50.md). Fresh Claude CLI (Opus 5.5)
+      on 0d8fd659, tickets 3e338195 and packet README cd0222c3. Revision 2
+      adds the on-time case (F1), reference inventory and routing (F2),
+      identity rationale (F3), impact limits (F4), terminal recovery (F5)
+      and resource classification (F6).
+      Round 2, 2026-12-21. PASS in
+      [cut_review_50_rereview_1.md](cut_review_50_rereview_1.md).
+      Fresh Claude CLI (Opus 5.5) Type 1 on 0d8fd659, tickets 1231922d,
+      packet README 0b10d7cb and round 1 b7c50b6e. F1-F6 resolved.
+      Non-blocking N1 led to the sweep inventory above. The maintainer
+      accepted each brief and response together on 2026-12-21.
+    h10_decision: >-
+      On 2026-12-21 the maintainer accepted the separate WS10 H10 Type 2
+      recommendation. Retain the entitlement handover and identity rule 7.
+      Book each P1 cash effect once in ledger order. Use fresh development
+      stores. This restores the existing exact reconstruction and continuous
+      carry obligations. Proceed by direct ticket with a contract clarification,
+      without a new RFC. A change to semantics or identity would reopen
+      the decision route.
+    verification_results: >-
+      2026-12-21. Local working tree on release/v0.3.0 at 0d8fd659.
+      Candidate Git blobs R/corporate-action-settlement.R dca36395,
+      tests/testthat/test-walk-forward-fold-lifecycle.R a3b61b62,
+      tests/testthat/test-corporate-actions-and-valuation.R f39fec43,
+      NEWS.md 83b7befe and inst/design/contracts.md 0d59660b. Logs and
+      probes in %TEMP%/ledgr50-0d8fd659-92791603-final on the Windows host.
+      All comparisons used fresh stores. Windows 11 x64, R 4.6.1,
+      DuckDB 2.0.1, English_United States.utf8, Rtools45.
+      (1) Base install b425098d, package inputs unchanged to 0d8fd659.
+      Before the production edit, saved B's native results and ran the
+      four new blocks on the base in the sibling directory without
+      the -final suffix (peek.R, baseB.rds and red.log). A passed.
+      B, C and D failed 26 assertions. Added an explicit standalone
+      day 8 assertion and wrapped two test helper bodies in braces after
+      lint. Rscript --vanilla focus.R <base-library> ran those final blocks
+      on the same base with debug on. It failed 27 assertions (base-final.log,
+      16.69 s), no errors, warnings or skips. No expectation was relaxed.
+      (2) R CMD build on an archive of HEAD with the above files overlaid
+      built the vignettes. R CMD INSTALL to an empty library succeeded.
+      Source archive ledgr_0.3.0.tar.gz SHA-256
+      41c35c3cb3baf1c755de75aa5b94bb7b19995c698000365f3d1e9ec7a15ffc4e.
+      source-match.log confirms the packaged R and test sources against
+      the working tree. Rscript --vanilla focus.R <candidate-library>
+      in fresh processes with LEDGR_INTERNAL_DEBUG=0 then 1 passed all
+      81 assertions (17.95 and 17.65 s). Rscript tools/debug-comparison.R
+      --lib=<candidate-library> agreed on all 57 outputs in 12 workloads.
+      (3) Rscript --vanilla native.R <library> <label> timed the three
+      public run, walk-forward and sweep cases A-C including snapshot
+      creation, reopen, reconstruction, comparison and local output.
+      Base debug on 21.36 s (base-native), candidate off 20.81 s
+      (candidate-off), on 20.98 s (candidate-on). Other checks ran
+      concurrently. No performance inference. Rscript --vanilla diff.R
+      compared saved native results. The two candidate modes agreed
+      including IDs. A agreed with base after excluding local IDs.
+      B and C kept the opening and both credit rows. Day 8 cash became
+      1000.3000000000001 and 1024.0700000000002. Window 2 changed only
+      equity data and the cash fields in reconciliation details. The
+      third window already opened from replay and stayed unchanged.
+      N1 follow-up in ws81_close_review.md. Rscript --vanilla details.R
+      compared the saved second windows. In B and C, only cash_before,
+      recorded_final_cash and virtual_final_cash changed within diagnostic
+      detail_json, on the day 8 and 9 reconciliation rows (details.log).
+      Continuous execution now also buys one at 20 on day 11. Both
+      candidate paths agree on ordered events, marks, equity and decision
+      rows. The joins, reopened equity and recovery through the last
+      valued pulse agree in every run. Rscript --vanilla controls.R
+      repeated all ten single-dividend cases (47.47 s) with exact
+      event, decision and equity agreement.
+      (4) Rscript --vanilla topics.R on the installed candidate, debug on,
+      passed 1,333 assertions in the six measured_inputs topics (topics.log).
+      Rscript tools/run-advisory-lint.R --fail-on-findings=true reported
+      zero findings across 230 files. Checked vignettes/corporate-action-cash.qmd
+      (one distribution), metrics-and-accounting.qmd (per-event effects)
+      and walk-forward.qmd (continuous carry). No example assumes batch
+      cash addition. NEWS.md:3-9 and contracts.md:369-377 now describe
+      the behavior. No public API change.
+      (5) R CMD check --no-manual --no-build-vignettes on that archive,
+      LEDGR_INTERNAL_DEBUG=1 and NOT_CRAN=true, returned OK on both
+      platforms. Windows passed 9,089 assertions in 832.34 s of testthat
+      (ledgr.Rcheck/tests/testthat.Rout). Ubuntu 24.04.4 under WSL,
+      R 4.6.0 and DuckDB 2.0.1, passed 9,088 in 1198.24 s
+      (linux-testthat.Rout). Zero failures, warnings or skips in either
+      suite. The WSL shell warned while setting the locale. R used UTF-8
+      with the Cut 49 LOCPATH and libraries (linux.sh, linux-00check.log).
+      The earlier archive before the lint edit also passed on both hosts.
+      Reference handoff. The two exposed retained ledger groups in
+      reference_inventory have unchanged arithmetic. The same inspection
+      is not evidence for unrecorded effects or private data. Reproduce
+      the dense, pin, private and terminal references at the integrated
+      gate and disposition each difference there. No oracle refreshed.
+    shape_review: >-
+      R/corporate-action-settlement.R:464-519 and R/lot-accounting.R:231-243.
+      (1) One-row frame per element, bound at the end. P1 still creates
+      one typed batch. (2) Full-table subset inside a loop over ids.
+      The scan reads indexed deltas without searching or subsetting.
+      (3) Per-element parsing or formatting where a vectorised call exists.
+      No added formatting or parsing. (4) Per-row JSON on repetitive
+      strings. No JSON work. (5) Work computed and discarded, or recomputed
+      on every call. The plan computes deltas once and reuses them after
+      publication. Only the last prefix is needed here. The shared scan
+      allocates a temporary double per credit and retains no new fold
+      state. Its scalar additions preserve event order and rounding.
+      (6) Quadratic validators. No new validation or pair comparisons.
+      (7) Scalar writes into an environment-held vector. The existing
+      scan fills a local vector and P1 installs one cash scalar.
 review_gate:
   status: "retired"
   authority: "inst/design/rfc/rfc_governance_lifecycle_v0_2_2_synthesis.md Section 5, accepted 2026-10-14"
@@ -11393,6 +11707,21 @@ workstreams:
     depends_on_workstream: null
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3363 on the committed candidate and before Cut 49 closes", reason: "Independently verify that the repaired gate exercises the original economics and a real restart, detects drift and binds the reviewed candidate without accepting its own output as proof."}
+  - id: 81
+    name: "Exact cash across live settlement, reconstruction and continuous carry"
+    cut: 50
+    status: "complete"
+    accepted: "2026-12-21 by the maintainer, including the independent close review and N1 follow-up."
+    close_review: >-
+      Round 1, 2026-12-21. PASS in [ws81_close_review.md](ws81_close_review.md).
+      Fresh read-only Claude CLI (Opus 5.5) Type 1 on the working tree at
+      0d8fd659, tickets db3e138b and product blobs in verification_results.
+      N1 requested finer evidence for changed diagnostics. The retained
+      field comparison confirms the stated scope. No product change.
+      The maintainer accepted the brief and review together on 2026-12-21.
+    depends_on_workstream: null
+    requires_review_acceptance: true
+    review: {mode: "Type 1", point: "After LDG-3365 and before Cut 50 closes", reason: "Independently verify the original entitlement, ordered cash and resulting trade across the shared fold, replay and handover against arithmetic computed outside ledgr."}
 tickets:
   - id: "LDG-3126"
     title: "Activate the v0.2.3 ticket authority"
@@ -21819,3 +22148,135 @@ tickets:
         final rerun. See Cut 49 verification_results for the installed
         topics, package checks and seven-shape review. No package,
         hosted CI or test suite changes.
+  - id: "LDG-3364"
+    title: "Pin the flat handover and expose a same-pulse cash divergence"
+    workstream: 81
+    status: "complete"
+    priority: "P1"
+    effort: "M"
+    dependencies: []
+    scope: >-
+      Before production edits, capture native results on the cut base and
+      add small behavior tests in existing topics under tests/testthat
+      following tests/README.md. Preserve the existing strategy-reset,
+      late-payment and boundary-fill assertions. Use A and B from Cut 50,
+      C for an order-sensitive arithmetic check and D for on-time credits.
+      Keep expected values independent of ledgr. No new harness or
+      reference engine.
+    acceptance:
+      - >-
+        A passes on the base. Assert window 1 owns the single joined
+        boundary sale, window 2 starts flat with the original pending
+        fact, quantity and clock, no early cash, exactly one late posting
+        on the stated pulse and no duplicate fill. Compare cash and equity
+        to A and the continuous test suffix exactly. Retain a control that
+        a buyer on the entitlement day's open does not earn that payment.
+      - >-
+        B fails on the base for the documented reason. Check both late
+        facts, bound quantities, amounts and order before testing cash.
+        Pin the first live error on day 8 and the day 10 decision and
+        day 11 fill split separately. C must distinguish a reversed scan
+        and a batched addition from the required two scalar additions.
+        Record base observations separately from the required correct
+        results. In D use a plain two-parent ledgr_run and check both
+        on-time rows and exact live versus independent cash and rebuilt
+        equity on both clocks. Never assert the defect as expected behavior
+        or skip it.
+      - >-
+        Save the original equity rows and check reopen before invoking
+        recovery on a disposable store. ledgr_state_reconstruct replaces
+        equity_curve (R/public-api.R:223-237, R/derived-state.R:198-210).
+        Demonstrate B's standalone mismatch against the saved rows.
+        Exercise the same strategy and parameters in a full-span sweep.
+        Keep all comparisons unrounded and close all temporary resources.
+    evidence:
+      - >-
+        test-walk-forward-fold-lifecycle.R:381-433 and
+        test-persistence-fold-evidence.R:470-491. A passed all 18 checks
+        on base and candidate. The day 6 sale decision filled at 16 next
+        open, and the flat successor received 1 exactly once on day 8.
+        controls.log also shows no credit to a new day 7 buyer.
+      - >-
+        test-walk-forward-fold-lifecycle.R:435-530 and
+        test-corporate-actions-and-valuation.R:17-47. base-final.log
+        records 18 failures in B, one in C and eight in D. The day 8
+        cash mismatch preceded the missing day 10 target change and
+        day 11 buy. The candidate passed the same cases in both modes.
+      - >-
+        test-walk-forward-fold-lifecycle.R:459-512 and Cut 50
+        verification_results. On base, reopen retained the live curve
+        but reconstruction changed B and C. The candidate recovered
+        both curves exactly and matched the independent sweep result.
+  - id: "LDG-3365"
+    title: "Book P1 cash effects once each in published order"
+    workstream: 81
+    status: "complete"
+    priority: "P1"
+    effort: "S"
+    dependencies: ["LDG-3364"]
+    scope: >-
+      Apply the accepted Cut 50 decision only at the shared cash posting
+      site in R/corporate-action-settlement.R. Reuse ledgr_cash_scan.
+      Preserve event construction, sequence, finite-delta checks, stops,
+      other stages, readers and handover. Clarify the ordered booking rule
+      in contracts.md. Explain in NEWS.md that booking multiple credits in
+      ledger order can change last digits and subsequent trades even on
+      ordinary dividend days. Avoid claiming improved decimal accuracy.
+      Check affected teaching and record H10 in the packet at close.
+    acceptance:
+      - >-
+        A is unchanged. For B and C the first affected live cash equals
+        the independent forward result at the day 8 posting, before the
+        next handover.
+        For B the continuous and carried runs target two on day 10,
+        buy exactly one at 20 next open and finish with cash
+        980.30000000000007 and equity 1022.3000000000001. Verify the
+        sweep's available summary against the independent final equity.
+        Check exact stored, reopened and reconstructed cash and equity
+        at every valued pulse, with the original rows saved before recovery.
+      - >-
+        Compare ordered fills and corporate-action rows, marks, cash,
+        equity and decision diagnostics across the continuous test suffix
+        and concatenated windows. Exclude synthetic opening rows and
+        local IDs and sequence offsets only, checking joins in each run.
+        Respect window-local realized P&L and strategy reset. No changed
+        source fact, amount, order, timing, duplicate, early knowledge
+        or unrelated drift. Keep refusal classes and stages on run and
+        sweep, including non-finite P1 deltas. Route any further defect.
+      - >-
+        Run the six named topics, repeat the threshold comparison in
+        fresh debug-off and debug-on processes, run the full debug suite,
+        tools/debug-comparison.R and package build and check on Windows.
+        Run Linux tests and check under WSL before push. Record
+        candidate, environment, outcomes, an end-to-end timing and the
+        seven-shape review including the existing sequential cash scan.
+        The existing scan's pulse-local result changes no retained fold
+        storage, history preparation or worker transport. The paired H1
+        resource gate does not apply to this scope. No new per-event loop,
+        hot-path exemption, timing gate or oracle refresh. Summarize changed
+        outputs and identity impact. List exposed references using the
+        inventory above and route unresolved coverage and any differences
+        to integrated verification (macro_plan.md:2846-2851). Cut 50 owns
+        that handoff. The later integrated gate owns reproduction of the
+        dense oracle, pin outcomes, private v0.2.2 reference and terminal
+        check on the frozen build, with explicit disposition of differences
+        including low bits and downstream trades. No private rerun here.
+    evidence:
+      - >-
+        R/corporate-action-settlement.R:464-519 and candidate-on.log.
+        A remains unchanged. The shared ordered scan gives B and C the
+        expected cash from day 8. B buys one at 20 in both paths and
+        finishes at 980.30000000000007 cash and 1022.3000000000001
+        equity, also the sweep's final equity. Reopen and rebuild agree.
+      - >-
+        native.R, diff.log and controls.log in verification_results.
+        A-C agree on the test suffix, with local joins checked. The
+        original credit rows are unchanged. test-fold-accounting.R:799-826
+        retains the run and sweep overflow refusals. No change to FIFO,
+        posting clocks, handover, schema or identity rule 7.
+      - >-
+        Cut 50 verification_results in tickets.yml records both package
+        checks passing. See shape_review and reference_inventory for
+        scope. The paired H1 resource gate does not apply.
+        The final integrated gate retains the reference comparisons and
+        disposition of any differences. No historical record was changed.

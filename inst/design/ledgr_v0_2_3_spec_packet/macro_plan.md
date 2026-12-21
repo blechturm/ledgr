@@ -298,8 +298,8 @@ and do not allocate ticket or workstream numbers.
 | Stage | Work and exit condition |
 | --- | --- |
 | A. Release identity and scope | Closed in [Cut 47](tickets.yml) on 2026-12-20. The active indexes, agent notes, RFC routes, release branch, DESCRIPTION and NEWS use v0.3.0. Historical paths and numbering remain in place. Rule 5 still governs final records. |
-| B. Economic transparency and correctness | Disclosure and the run-list footer closed in [Cut 48](tickets.yml). The WS13 terminal check was restored in [Cut 49](tickets.yml). Resolve H10 and demonstrated accounting defects before the freeze. |
-| D. Research workflow and public API | Alongside B, run WS11's six tasks, resolve the helper and core-boundary decisions, then cut demonstrated repairs. Complete the WS12 code audit, including the [fold state review and terminal publication spike](#fold-state-audit). Close feature work on the existing core. |
+| B. Economic transparency and correctness | Disclosure and the run-list footer closed in [Cut 48](tickets.yml). The WS13 terminal check was restored in [Cut 49](tickets.yml). [Cut 50](tickets.yml) closed H10 on 2026-12-21. Resolve any further demonstrated accounting defects before the freeze. |
+| D. Research workflow and public API | Run WS11's six tasks, resolve the helper and core-boundary decisions, then cut demonstrated repairs. Complete the WS12 code audit, including the [fold state review and terminal publication spike](#fold-state-audit). Close feature work on the existing core. |
 | C. Performance and resources | Prepare the WS3 and WS9 protocols early. Measure the retained product after B and D, settle worker budgets and any justified changes, then repeat affected checks. |
 | Freeze | After the last product and identity change, freeze the API, economics, version, identities and stored formats. Rebuild the production Sharadar lake once. Record integrated results on that build. |
 | E. Documentation and onboarding | Start the R2 decision and roxygen work early. Once the API is settled, finish the WS12 editorial pass on the frozen product alongside integrated verification. Execute the retained material and obtain the cold read. |
@@ -769,22 +769,21 @@ are unchanged.
   including proportional scaling, partial fills and OMS Q16/Q18. The
   disclosure uses the existing decision and needs no new execution rule.
   The RFC remains due before a default change or first CRAN release.
-- **H10.** Review the ledger reconstruction of pending corporate actions
-  in `ledgr_walk_forward_pending_entitlements()` against the
+- **H10. Closed in [Cut 50](tickets.yml) on 2026-12-21.**
+  `ledgr_walk_forward_pending_entitlements()` preserves the bound quantity
+  and posting time after a sale under the
   [continuous-carry contract](../contracts.md#contract-execution-walk-forward-folds).
-  Compare a window handover with a single run, including posting time and
-  bound quantity. Record why reconstruction suffices or route a measured
-  problem for correction. Changing fold output or opening identity requires
-  its own Type 2 decision before the freeze. Cut 46 settled FIFO agreement,
-  a separate question.
+  The Type 2 decision retained that handover and identity rule 7. Live
+  settlement now adds credits in ledger order to match reconstruction,
+  including on-time dividends. See the [close review](ws81_close_review.md).
+  Cut 46 settled FIFO agreement, a separate question.
 
-  Adapt [ML4T’s entitlement examples](https://github.com/ml4t/backtest/blob/5b796f69eaf4e04164afa8e97ef04b558d7b0052/docs/user-guide/corporate-actions.md)
-  to ledgr’s existing clocks. Bind a cash entitlement in one test window,
-  sell the entire holding at the handover open and let late knowledge
-  make the cash due in the next window. With the same decisions in one
-  continuous run, check that the original quantity earns exactly one
-  credit on the same pulse even though the position is flat. Compare cash
-  and equity across the boundary.
+  The review adapted [ML4T’s entitlement examples](https://github.com/ml4t/backtest/blob/5b796f69eaf4e04164afa8e97ef04b558d7b0052/docs/user-guide/corporate-actions.md)
+  to ledgr’s clocks. A cash entitlement binds in one test window. The
+  entire holding sells at the handover open and late knowledge makes cash
+  due in the next window. The original quantity earns exactly one credit
+  on the same pulse as in a continuous run, even though the position is
+  flat. The comparison covers cash and equity across the boundary.
 
 **Portfolio transition policies (maintainer, 2026-11-27; U2 design
 scenario).** In addition to the existing Momento and NMOF cases, the
@@ -2840,7 +2839,7 @@ work and refresh evidence whose inputs changed.
   contract review, fault-campaign decisions and accepted reasons for
   remaining rule-17 findings.
 - **Research workflow.** Verify cash refusals and the run-list warning.
-  Record the H10 decision and resolve findings from the six workflows.
+  The H10 decision is recorded in [Cut 50](tickets.yml). Resolve findings from the six workflows.
   Record the C3 placement, U3 helper and C10 boundary decisions, and
   close justified API repairs and the M1 audit.
 - **Integrated evidence.** Freeze the v0.3.0 product and formats, rebuild

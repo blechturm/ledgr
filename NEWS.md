@@ -1,5 +1,13 @@
 # ledgr 0.3.0
 
+## Dividend cash and ledger replay
+
+- When several dividends post on the same pulse, runs and sweeps now
+  add each credit in ledger order. This keeps cash consistent with
+  reconstruction and walk-forward handovers. Even when two companies
+  pay on time, the last digits of cash can change. A strategy that
+  trades at a cash threshold can consequently place a different order.
+
 ## Cash refusals and run completion
 
 - A run can finish with `DONE` even when the account could not fund a

@@ -42,7 +42,16 @@ footer to lists containing an incomplete run. See the [cut review](cut_review_48
 [focused re-review](cut_review_49_rereview_1.md) and accepted
 [workstream 80 close review](ws80_close_review.md). Both clean builds of
 bdf950b9 passed the restored WS13 terminal check. Repeat on the final
-candidate. Stage B continues with the [H10 settlement review](macro_plan.md#ws10-economics-c11-c12a-u2-x2-design-and-implementation).
+candidate.
+
+[Cut 50](tickets.yml) closed on 2026-12-21. The [H10 settlement review](macro_plan.md#ws10-economics-c11-c12a-u2-x2-design-and-implementation)
+found that a sale at the handover open preserves the unpaid dividend.
+Multiple credits on one pulse could make live cash differ from replay,
+even for on-time dividends in a standalone run, and change a later trade.
+After the [first review](cut_review_50.md) and [focused review](cut_review_50_rereview_1.md),
+workstream 81 retained the handover and identity rule 7 and changed live
+settlement to book each credit in ledger order. The maintainer accepted
+the [independent close review](ws81_close_review.md) and N1 field comparison.
 
 ## Start here
 
