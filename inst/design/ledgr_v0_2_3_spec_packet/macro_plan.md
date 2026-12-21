@@ -19,6 +19,8 @@ and adds a recorded PMwR slice to WS3.
 scope and reusable R functions in WS11–13.
 [Revision 37](#revision-37) adds the package-wide inspection and reporting
 UX audit to WS11 and its teaching follow-up to WS12.
+[Revision 38](#revision-38) adds two research evidence checks and a
+measurement spike to M1.
 See the [release criteria](#7-release-definition-of-done).
 
 Keep `ledgr_v0_2_3_spec_packet/`, `packet: "v0.2.3"`, the RFC and evidence
@@ -172,6 +174,10 @@ decision and keeps portability and reusable helpers in v0.3.0.
 [Revision 37](#revision-37) (2026-12-21) adds the inspection audit before
 the public API is frozen.
 
+[Revision 38](#revision-38) (2026-12-22) places the
+[research evidence checks and measurement spike](#research-validation)
+in stage D before integrated measurement.
+
 Inputs: the roadmap and the [inventory reconciliation](https://github.com/blechturm/ledgr/blob/ea580bc6b1d345f7aae9e6836b4f12fe94e18afe/inst/design/ledgr_v0_2_3_spec_packet/inventory_reconciliation.md).
 
 **Release goal.** A researcher can build a causal strategy with reusable
@@ -316,7 +322,7 @@ and do not allocate ticket or workstream numbers.
 | --- | --- |
 | A. Release identity and scope | Closed in [Cut 47](tickets.yml) on 2026-12-20. The active indexes, agent notes, RFC routes, release branch, DESCRIPTION and NEWS use v0.3.0. Historical paths and numbering remain in place. Rule 5 still governs final records. |
 | B. Economic transparency and correctness | Disclosure and the run-list footer closed in [Cut 48](tickets.yml). The WS13 terminal check was restored in [Cut 49](tickets.yml). [Cut 50](tickets.yml) closed H10 on 2026-12-21. Resolve any further demonstrated accounting defects before the freeze. |
-| D. Research workflow and public API | Complete WS11's six tasks. [Cut 51](tickets.yml) delivered the [portability repair](#ws11-portability). Repeat the handoff with helpers before freeze. Resolve the separate [helper bundles RFC](#ws11-helpers) and deliver it through a reviewed cut. Complete the [inspection and reporting audit](#ws11-inspection-reporting), decide the core boundary, repair demonstrated gaps and complete the WS12 code audit, including the [fold state review and terminal publication spike](#fold-state-audit). |
+| D. Research workflow and public API | Complete WS11's six tasks. [Cut 51](tickets.yml) delivered the [portability repair](#ws11-portability). Repeat the handoff with helpers before freeze. Resolve the separate [helper bundles RFC](#ws11-helpers) and deliver it through a reviewed cut. Complete the [inspection and reporting audit](#ws11-inspection-reporting), decide the core boundary, repair demonstrated gaps and complete the WS12 code audit, including the [fold state review and terminal publication spike](#fold-state-audit) and the [research evidence checks and measurement spike](#research-validation). |
 | C. Performance and resources | Prepare the WS3 and WS9 protocols early. Measure the retained product after B and D, settle worker budgets and any justified changes, then repeat affected checks. Run [revision 35](#revision-35)'s PMwR slice with these measurements and again on the frozen build. |
 | Freeze | After the last product and identity change, freeze the API, economics, version, identities and stored formats. Rebuild the production Sharadar lake once. Record integrated results on that build. |
 | E. Documentation, onboarding and marketing | Start R2 and roxygen work early. Finish WS12 on the frozen product alongside integrated verification. [Demonstrate the recorded decision](#ws12-portability), execute the handoff and helper examples and obtain the maintainer's cold read. |
@@ -1076,6 +1082,65 @@ A green result can inform a separately reviewed cut. Any product change
 needs accepted tickets and the applicable parity and performance checks
 before the integrated measurements.
 [H104](../horizon.md#h104) keeps incremental stage results separate.
+
+<a id="research-validation"></a>
+
+**M1 research evidence checks and measurement spike (stage D, v0.3.0).**
+Resolve two open correctness questions independently of timing. Both
+come from source inspection. Neither has a recorded reproduction yet.
+
+1. **Panel candidate order.** Starting with a valid two-candidate panel,
+   change only `candidate_ids` (swap the IDs), leaving matrix columns,
+   labels and hash intact. Does a public diagnostic accept contradictory
+   IDs or report a statistic against the wrong candidate? Trace
+   [panel validation](../../../R/sweep-retention.R) and check an unchanged
+   panel and a legitimate reordered subset as controls. Require agreement
+   with the ordered matrix columns at entry.
+2. **Mixed diagnostic sources.** Change only a later summary row's
+   `panel_hash` to a different valid panel's hash. Can
+   [a diagnostic threshold](../../../R/business-objective.R) record the
+   first hash and pass [filtering](../../../R/sweep-filter.R) against
+   that first panel? Exercise DSR and minimum track record, including
+   missing hashes and a valid single-source control. Require one
+   non-empty, non-missing panel identity across the rows before taking
+   the snapshot. Keep the separate comparison with the sweep's actual panel.
+
+Record the public calls and observed results for each question. For a
+confirmed defect, add a failing regression case and route the smallest
+correction through a reviewed cut before freeze. Otherwise record what
+rules it out or what remains unresolved. Preserve the [panel identity
+definition](../contracts.md#contract-result-return-panels) and
+[objective provenance](../contracts.md#contract-result-business-objectives).
+Repeat affected measurements on the corrected build.
+
+**Measurement question.** Can preparing verified diagnostic evidence once
+per `ledgr_sweep_filter()` call reduce time or allocation without changing
+results or refusals? Follow the [spike protocol](../spike_protocol.md).
+Probe the installed package before a charter. First count full snapshot
+validations, serializations, hashes and candidate ID scans as the number
+of completed candidates grows. Time retained row extraction, panel
+construction, DSR with automatic clustering and filtering separately.
+Check whether clustering revalidates the same panel and whether grouping
+repeats a full scan or sort for each candidate. Stop the optimization
+experiment if repeated work is absent or immaterial. The two correctness
+checks still stand.
+
+- Use the same retained evidence for paired runs. Start with 100 candidates
+  by 500 observations, then 500 and 1,000 by 2,500. Isolate threshold
+  evaluation at 10,000 candidates with precomputed diagnostic evidence.
+  Record elapsed time, allocations and peak memory separately from
+  instrumented call counts. Include preparation in the full filter time.
+- Compare the current path with one private variant. Verify the objective,
+  reconstruct its trusted evaluators and align diagnostic records to
+  completed IDs once per call. Keep candidate-specific value and verdict
+  checks. Compare every result row in order, including reasons, eligibility,
+  identities and provenance. Check error classes and affected IDs on
+  malformed or changed evidence. Never trust a supplied closure or reuse
+  validation across public calls.
+- Record a green, red or inconclusive verdict in M1 before WS3 and WS9.
+  Keep the existing path on a mismatch, resource regression or unclear
+  benefit. A useful result can inform a separately reviewed cut.
+  [H110](../horizon.md#h110) holds the broader simplification questions.
 
 [Cut 47 review](ws77_close_review.md) follow-ups for WS12:
 - Repair the pkgdown reference index before the early WS13 site check.
@@ -2865,6 +2930,15 @@ or an additional execution mode. These remain outside this release.
 
 ## 6. Maintainer decisions recorded in this revision
 
+<a id="revision-38"></a>
+
+### Revision 38, 2026-12-22
+
+Stage D adds [two correctness probes and a measurement spike](#research-validation)
+to the WS12 audit. Resolve the evidence questions before freeze regardless
+of the timing verdict. This revision opens no cut and changes no public
+API, format, identity or performance threshold.
+
 <a id="revision-37"></a>
 
 ### Revision 37, 2026-12-21
@@ -3280,7 +3354,7 @@ per-pulse durable records routing was accepted on 2026-11-03; the test-lanes rou
 ## 7. Release definition of done
 
 Apply [revision 32](#revision-32) with the amendments through
-[revision 37](#revision-37). Credit accepted closeouts for completed work
+[revision 38](#revision-38). Credit accepted closeouts for completed work
 and refresh evidence whose inputs changed.
 
 - **Product.** Every accepted cut is closed with evidence in `tickets.yml`.
@@ -3298,7 +3372,9 @@ and refresh evidence whose inputs changed.
   Deliver [reusable R functions](#ws11-helpers) with the accepted identity
   and recovery checks. Complete the [inspection audit](#ws11-inspection-reporting)
   and record the RFC disposition. Record C3 placement and C10 boundary
-  decisions and close justified API repairs and the M1 audit.
+  decisions and close justified API repairs and the M1 audit. Record the outcome
+  of [each evidence check and the measurement spike](#research-validation).
+  Close confirmed defects with regression evidence before freeze.
 - **Integrated evidence.** Freeze the v0.3.0 product and formats, rebuild
   the production lake once and verify the resulting stores. Reproduce
   the dense oracle, recorded pin outcomes and v0.2.2 reference or record

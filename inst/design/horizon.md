@@ -39,10 +39,27 @@ The [roadmap](ledgr_roadmap.md#next-release) sets scope. The
 H numbers identify notes independently of the macro plan's inventory codes.
 The original classification covers H001–H100. The
 [supplement](ledgr_v0_2_3_spec_packet/horizon_open_classification.md#supplement-2026-12-21)
-records H101–H109 separately. The dated ML4T links illustrate that engine’s
-approach to the questions raised for ledgr.
+records H101–H109. The [next supplement](ledgr_v0_2_3_spec_packet/horizon_open_classification.md#supplement-2026-12-22)
+records H110. The dated ML4T links illustrate that engine’s approach to
+the questions raised for ledgr.
 
 ## Open
+
+<a id="h110"></a>
+### 2026-12-22 [research] Reuse verified evidence within one operation
+
+Beyond the [v0.3.0 probes and filter spike](ledgr_v0_2_3_spec_packet/macro_plan.md#research-validation),
+where would preparing evidence once simplify the code or save measurable
+work? Could retained equity and trades share candidate row boundaries?
+Could DSR pass its verified panel directly to clustering while preserving
+each diagnostic's own sample limits, numerical checks and errors?
+
+For walk-forward research, could fold payloads use already checked fields,
+task construction consume normalized seeds and candidate extraction reuse
+the selected run verified in the same consistent database read? Keep
+checks on new windows, scores, worker inputs and every linked run. A new
+public call or store read needs fresh verification. Avoid shared caches
+and public switches that bypass validation.
 
 <a id="h109"></a>
 ### 2026-12-21 [research] External feedback and university teaching

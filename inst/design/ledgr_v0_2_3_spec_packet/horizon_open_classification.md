@@ -171,3 +171,9 @@ related, narrower outcome belongs to [v0.3.0](../ledgr_roadmap.md#next-release).
 | H107 | 2026-12-21 [research] Re-evaluate old experiments on a new data vintage | genuine | [Updating data](macro_plan.md#ws12-portability) leaves attribution across revisions and periods open. | [Question](../horizon.md#h107) |
 | H108 | 2026-12-21 [infrastructure] Shared inputs and incremental snapshots | genuine | [Storage observations](macro_plan.md#revision-36) establish overlap without measuring the cost of alternative layouts. | [Question](../horizon.md#h108) |
 | H109 | 2026-12-21 [research] External feedback and university teaching | genuine | [Product review](macro_plan.md#revision-36) supplies hypotheses about adoption, with no external study committed. | [Question](../horizon.md#h109) |
+
+## Supplement, 2026-12-22
+
+| ID | Original heading | Class | Post-audit evidence | Destination |
+| --- | --- | --- | --- | --- |
+| H110 | 2026-12-22 [research] Reuse verified evidence within one operation | genuine | [Revision 38](macro_plan.md#revision-38) covers two correctness probes and a filter measurement spike. Wider changes to retained evidence, diagnostics and walk-forward processing remain open. | [Question](../horizon.md#h110) |
