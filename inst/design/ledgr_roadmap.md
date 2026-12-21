@@ -93,7 +93,7 @@ this release. See the [product review decisions](ledgr_v0_2_3_spec_packet/macro_
 | Release outcome | v0.3.0 scope |
 | --- | --- |
 | Economic evidence | Preserve the Cut 48–50 disclosures, terminal check and settlement decision. |
-| Research workflow | Deliver [portable experiments](#portable-experiments) and [reusable R functions](#reusable-r-functions), repair demonstrated gaps and decide the core and adapter boundary. |
+| Research workflow | Deliver [portable experiments](#portable-experiments) and [reusable R functions](#reusable-r-functions), complete the [inspection and reporting UX audit](#inspection-reporting-ux), repair demonstrated gaps and decide the core and adapter boundary. |
 | Resource guidance | Compare ledgr with v0.2.2, verify parity and report time and memory by workload and worker count. |
 | Teaching and marketing | Start with a recorded decision. Teach the handoff, the helper script and the personal package path. Execute the retained examples and pass the maintainer's cold read. |
 | Publication | Freeze product and data formats, rebuild the Sharadar lake once, rehearse and promote one certified v0.3.0 candidate. |
@@ -154,6 +154,23 @@ as a separate progression, including package source and version management.
 A package is optional. The [helper RFC](rfc/README.md#strategy-helper-bundles)
 must settle the interface, identity and recovery rules before implementation.
 No automatic script execution or capture of the user's session is implied.
+
+<a id="inspection-reporting-ux"></a>
+**Package-wide inspection and reporting UX audit (maintainer, 2026-12-21).**
+Researchers should be able to tell what an object represents, what happened
+and which caveats matter from a concise display. When a result needs
+investigation, show how to reach and reuse the underlying evidence.
+Apply this to every `print()` and `summary()` method, public objects that
+use R's defaults and the inspection functions behind them.
+
+[WS11](ledgr_v0_2_3_spec_packet/macro_plan.md#ws11-inspection-reporting)
+will assess whether specialised functions, focused summary options or
+structured reports best serve each task. Include the distinction between
+interpreting a result, extracting a table and explaining one decision.
+[WS12](ledgr_v0_2_3_spec_packet/macro_plan.md#ws12-inspection-reporting)
+will teach the resulting workflow. The audit is committed to v0.3.0.
+An [inspection API RFC](rfc/README.md#inspection-reporting-api) depends
+on the findings. No interface or export removal has been selected.
 
 - Use the [Research Strategy UX Brief](ledgr_v0_2_2_spec_packet/research_strategy_ux_brief.md)
   as design input, not as a wholesale accepted API. Reconcile its goals with

@@ -17,6 +17,8 @@ existing v0.2.3 cycle and accepted [revision 32](#revision-32).
 and adds a recorded PMwR slice to WS3.
 [Revision 36](#revision-36) records the product review, the single-file
 scope and reusable R functions in WS11–13.
+[Revision 37](#revision-37) adds the package-wide inspection and reporting
+UX audit to WS11 and its teaching follow-up to WS12.
 See the [release criteria](#7-release-definition-of-done).
 
 Keep `ledgr_v0_2_3_spec_packet/`, `packet: "v0.2.3"`, the RFC and evidence
@@ -167,6 +169,9 @@ with one recorded, non-gating slice: ledgr against PMwR.
 [Revision 36](#revision-36) (2026-12-21) leads with explaining a recorded
 decision and keeps portability and reusable helpers in v0.3.0.
 
+[Revision 37](#revision-37) (2026-12-21) adds the inspection audit before
+the public API is frozen.
+
 Inputs: the roadmap and the [inventory reconciliation](https://github.com/blechturm/ledgr/blob/ea580bc6b1d345f7aae9e6836b4f12fe94e18afe/inst/design/ledgr_v0_2_3_spec_packet/inventory_reconciliation.md).
 
 **Release goal.** A researcher can build a causal strategy with reusable
@@ -311,7 +316,7 @@ and do not allocate ticket or workstream numbers.
 | --- | --- |
 | A. Release identity and scope | Closed in [Cut 47](tickets.yml) on 2026-12-20. The active indexes, agent notes, RFC routes, release branch, DESCRIPTION and NEWS use v0.3.0. Historical paths and numbering remain in place. Rule 5 still governs final records. |
 | B. Economic transparency and correctness | Disclosure and the run-list footer closed in [Cut 48](tickets.yml). The WS13 terminal check was restored in [Cut 49](tickets.yml). [Cut 50](tickets.yml) closed H10 on 2026-12-21. Resolve any further demonstrated accounting defects before the freeze. |
-| D. Research workflow and public API | Complete WS11's six tasks. Deliver the accepted [portability design](#ws11-portability) through a reviewed cut. Resolve the separate [helper bundles RFC](#ws11-helpers) and deliver it through a reviewed cut. Decide the core boundary, repair demonstrated gaps and complete the WS12 code audit, including the [fold state review and terminal publication spike](#fold-state-audit). |
+| D. Research workflow and public API | Complete WS11's six tasks. Deliver the accepted [portability design](#ws11-portability) through a reviewed cut. Resolve the separate [helper bundles RFC](#ws11-helpers) and deliver it through a reviewed cut. Complete the [inspection and reporting audit](#ws11-inspection-reporting), decide the core boundary, repair demonstrated gaps and complete the WS12 code audit, including the [fold state review and terminal publication spike](#fold-state-audit). |
 | C. Performance and resources | Prepare the WS3 and WS9 protocols early. Measure the retained product after B and D, settle worker budgets and any justified changes, then repeat affected checks. Run [revision 35](#revision-35)'s PMwR slice with these measurements and again on the frozen build. |
 | Freeze | After the last product and identity change, freeze the API, economics, version, identities and stored formats. Rebuild the production Sharadar lake once. Record integrated results on that build. |
 | E. Documentation, onboarding and marketing | Start R2 and roxygen work early. Finish WS12 on the frozen product alongside integrated verification. [Demonstrate the recorded decision](#ws12-portability), execute the handoff and helper examples and obtain the maintainer's cold read. |
@@ -906,6 +911,60 @@ store can assess discoverability but cannot verify the portability claim.
   Check indicator development, result readers and selection inspection.
   A count of tutorial uses alone cannot justify removal.
 
+<a id="ws11-inspection-reporting"></a>
+
+**WS11a. Package-wide inspection and reporting UX audit.** Extend the
+[surface audit](ws11_surface_audit.md) across the six research tasks.
+Give this audit its own [Type 2 brief](../rfc_cycle.md#review-modes-workstreams-and-routes).
+Ask what a researcher needs to notice, which public call answers their
+next question and how they obtain the evidence in R. Review the API as well
+as the console output.
+
+1. Inventory all `print()`, `summary()` and related formatting methods,
+   public objects that fall back to default display, and specialised
+   inspection exports. Recount at audit time. Cut 50 registers 61 print,
+   two summary and one format method in [NAMESPACE](../../../NAMESPACE).
+   Include inputs, strategies, experiments, snapshots, runs, result tables,
+   sweeps, walk-forward and validation objects.
+2. Capture actual output and return values at 80 columns and wider.
+   Include ordinary, empty, large, filtered and truncated examples, failures,
+   incomplete runs and reopened results. Check which facts disappear at
+   narrow widths and which sections grow with instruments or candidates.
+   Revisit a three-bar run without supplied corporate actions and compare
+   a flat target, an open holding and a cash refusal. All three can have
+   zero closed trades. Can a reader tell them apart and find out why?
+3. Map each research question to the default display, focused detail,
+   retained evidence and public extraction path. Record return class,
+   visibility, units, ordering, missingness and the cost and source
+   dependencies of each read. Check that the user can reuse values
+   without parsing console text. Prefer short, relevant guidance when
+   an exception warrants investigation. Keep large tables, identifiers
+   and detailed provenance accessible without crowding the first view.
+4. Compare dedicated readers with selectable summary sections, reusable
+   structured reports and combinations of these. Trace completion,
+   valuation, corporate actions, sizing and metrics alongside
+   `ledgr_results()` and `ledgr_run_explain()`. Assess discoverability,
+   naming, autocomplete, programmatic use and unnecessary reads.
+   A focused request should not load unrelated evidence. Check actual
+   callers and distinctive semantics before recommending consolidation.
+   Use the [spike protocol](../spike_protocol.md) for any runnable comparison.
+
+Preserve [selection disclosures](../contracts.md#contract-promotion-selection-status),
+[completion and valuation evidence](../contracts.md#contract-result-completion-and-valuation),
+and [result and explanation semantics](../contracts.md#contract-result-read-surfaces).
+Keep zero, unknown, withheld and inapplicable values distinct. Check that
+material warnings survive display truncation and reflect the filtered
+object. Apply the [accepted source rules](../rfc/rfc_snapshot_portability_v0_2_3_synthesis.md#reader-dependencies).
+Inspection executes no user code and changes no persistent evidence.
+
+Return a findings table with representative before-and-after displays,
+reasons to keep, simplify, consolidate or defer each surface, and proposed
+tickets. Recheck the portable and helper workflows before WS11b settles
+the API. Route presentation fixes within existing contracts through
+reviewed cuts. If public semantics, a contract or an evidence boundary
+would change, take the [focused RFC route](../rfc/README.md#inspection-reporting-api)
+before cutting that change. Record the reason if no RFC is needed.
+
 <a id="ws11-helpers"></a>
 
 **U3 and R4. Reusable R functions.** Cut 50 preflight accepted an inline
@@ -1114,6 +1173,17 @@ in the numbered v0.3.0 NEWS entry. M6 waits for CRAN.
   first-time learner, gives each kept page one role and keeps all code
   executed. Cuts before it still teach what they change (rule 7); the pass
   reorganizes and prunes rather than re-teaching each cut.
+
+<a id="ws12-inspection-reporting"></a>
+
+**Teach inspection through the research examples.** Use the
+[WS11 findings](#ws11-inspection-reporting) and the final public API.
+Show the ordinary console view first. Follow a material warning or
+surprising result to its explanation, then extract the underlying values
+for analysis. Include a reopened run and a filtered candidate table.
+Execute the advertised calls and check their return values, rendered
+output and help links. Keep specialist detail in focused examples and
+reference help. Check the path in the maintainer's cold read.
 
 <a id="ws12-portability"></a>
 
@@ -2758,6 +2828,17 @@ or an additional execution mode. These remain outside this release.
 
 ## 6. Maintainer decisions recorded in this revision
 
+<a id="revision-37"></a>
+
+### Revision 37, 2026-12-21
+
+The maintainer added the [package-wide inspection and reporting UX audit](../ledgr_roadmap.md#inspection-reporting-ux)
+to v0.3.0. Stage D owns [the audit and API assessment](#ws11-inspection-reporting).
+Stage E owns [teaching the retained paths](#ws12-inspection-reporting).
+The [possible RFC](../rfc/README.md#inspection-reporting-api) stays parked
+until the audit establishes a design question. This decision opens no cut
+and selects no new `summary()` behaviour, dispatcher or export changes.
+
 <a id="revision-36"></a>
 
 ### Revision 36, 2026-12-21
@@ -3162,7 +3243,7 @@ per-pulse durable records routing was accepted on 2026-11-03; the test-lanes rou
 ## 7. Release definition of done
 
 Apply [revision 32](#revision-32) with the amendments through
-[revision 36](#revision-36). Credit accepted closeouts for completed work
+[revision 37](#revision-37). Credit accepted closeouts for completed work
 and refresh evidence whose inputs changed.
 
 - **Product.** Every accepted cut is closed with evidence in `tickets.yml`.
@@ -3178,8 +3259,9 @@ and refresh evidence whose inputs changed.
   Demonstrate the [portable handoff](#ws11-portability) without the original
   path and refusal of mismatched reconstruction without changing results.
   Deliver [reusable R functions](#ws11-helpers) with the accepted identity
-  and recovery checks. Record C3 placement and C10 boundary decisions and
-  close justified API repairs and the M1 audit.
+  and recovery checks. Complete the [inspection audit](#ws11-inspection-reporting)
+  and record the RFC disposition. Record C3 placement and C10 boundary
+  decisions and close justified API repairs and the M1 audit.
 - **Integrated evidence.** Freeze the v0.3.0 product and formats, rebuild
   the production lake once and verify the resulting stores. Reproduce
   the dense oracle, recorded pin outcomes and v0.2.2 reference or record
@@ -3193,7 +3275,8 @@ and refresh evidence whose inputs changed.
   Verify the README, rendered articles, site and installed links,
   v0.3.0 NEWS and standing claim limits. Pass the maintainer's cold read
   on the executed strategy examples and [portable experiment](#ws12-portability).
-  Verify the helper script and personal package examples and the whole-file
+  Verify the [inspection examples](#ws12-inspection-reporting), helper
+  script and personal package examples and the whole-file
   disclosure. Check the [headline and release copy](#ws13-portability) in rehearsal.
 - **Release.** Resolve the WS13 amendment and pass the full rehearsal.
   Verify the whole suite in both debug modes and debug parity, blocking
