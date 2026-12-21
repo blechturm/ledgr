@@ -9,7 +9,8 @@ alone sequences an accepted cut.
 
 The maintainer chose v0.3.0 on 2026-12-20 and accepted the
 [remaining scope](#next-release) and [dispositions](#next-release-scope-dispositions).
-This decision changes no package behavior.
+On 2026-12-21 the maintainer chose self-contained files and committed
+reusable R functions to v0.3.0. These decisions change no package behavior.
 
 This page answers which releases exist, what each release delivered or owns,
 and where its packet lives. It does not duplicate ticket order, RFC
@@ -64,7 +65,7 @@ name commit `7539be45`; its packet is the durable release record.
 | v0.2.0.1 | Released | Availability performance, resume repair, and benchmark closeout. | [packet](ledgr_v0_2_0_1_spec_packet/) |
 | v0.2.1.0 | Released 2026-10-01 | Accounting consolidation, equity events, strategy context, and release hardening. | [packet](ledgr_v0_2_0_2_spec_packet/) |
 | v0.2.2 | Released 2026-10-27 | Long-window point-in-time research, causal history, recursive indicators, scheduling, current-only persistence, and release evidence. | [packet](ledgr_v0_2_2_spec_packet/); [tickets](ledgr_v0_2_2_spec_packet/tickets.yml) |
-| v0.3.0 | In development | Portable backtesting experiments in R. Share sealed data and experiment history so a colleague can verify the inputs, explain a trade and continue the research. | [existing v0.2.3 packet](ledgr_v0_2_3_spec_packet/) |
+| v0.3.0 | In development | Reopen a daily equity backtest and explain a trade or a missed purchase from the record. Keep sealed data, experiments and declared R helpers together in one portable file. | [existing v0.2.3 packet](ledgr_v0_2_3_spec_packet/) |
 
 <a id="next-release"></a>
 
@@ -76,18 +77,25 @@ There is no intervening v0.2.3 release. The packet directory, its
 `packet: "v0.2.3"` key, RFCs, review and benchmark paths, cut numbers,
 workstream IDs and LDG sequence stay intact. Continue in the same packet.
 
-**Portable experiments are a headline feature of v0.3.0** (maintainer,
-2026-12-21). A researcher can import and seal data, write a causal strategy,
-understand a fill or a refusal and test a selection on held-out data.
-The demonstration ends when a colleague opens a copy of the experiment
-on another machine, verifies the inputs and explains the same trade.
+**Lead with what the researcher can explain.** A daily, long-only equity
+strategy decides at the close for the next open. Show how to reopen a
+result, check the inputs and explain a fill or a missed purchase without
+running strategy code. Single-file portability remains a headline feature.
+The researcher can revisit their own work or hand a copy to an authorised
+colleague. A rerun needs compatible code, data and runtime dependencies.
 
-| Release outcome | What remains for v0.3.0 |
+Build for the maintainer's research first. Use real-data work, independent
+agent exercises, adversarial product review and the maintainer's cold read
+to find problems. These cannot establish demand or human usability.
+External interviews, university sessions and adoption targets do not gate
+this release. See the [product review decisions](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-36).
+
+| Release outcome | v0.3.0 scope |
 | --- | --- |
-| Economic evidence | Make cash refusals visible, correct the incomplete-run warning, restore the terminal release check and review how unsettled entitlements cross walk-forward windows. |
-| Research workflow | Test the public API on real tasks, repair demonstrated gaps and decide the core and adapter boundary. |
+| Economic evidence | Preserve the Cut 48–50 disclosures, terminal check and settlement decision. |
+| Research workflow | Deliver [portable experiments](#portable-experiments) and [reusable R functions](#reusable-r-functions), repair demonstrated gaps and decide the core and adapter boundary. |
 | Resource guidance | Compare ledgr with v0.2.2, verify parity and report time and memory by workload and worker count. |
-| Teaching and marketing | Lead the README, pkgdown homepage and release notes with the [portable handoff](#portable-experiments). Teach it in Quickstart, execute the retained examples and pass the maintainer's cold read. |
+| Teaching and marketing | Start with a recorded decision. Teach the handoff, the helper script and the personal package path. Execute the retained examples and pass the maintainer's cold read. |
 | Publication | Freeze product and data formats, rebuild the Sharadar lake once, rehearse and promote one certified v0.3.0 candidate. |
 
 The [remaining order](ledgr_v0_2_3_spec_packet/macro_plan.md#remaining-order)
@@ -105,30 +113,27 @@ Use six tasks to decide where the public workflow needs repair.
 4. Explain a missing or rejected trade from the stored evidence.
 5. Compare candidates on training data and evaluate the selection on
    held-out data.
-6. Copy a colleague's closed experiment store to a new location, reopen
-   the run there and reproduce the result.
+6. Move a closed store, verify the inputs and explain the same decision
+   without running code from the store. Separately reproduce the example
+   with its dependencies and add a new experiment on the copy.
 
 <a id="portable-experiments"></a>
-**Portable experiments (maintainer, 2026-12-21).** A researcher can share
-a sealed snapshot on its own or with the experiment history in its store.
-For v0.3.0 a self-contained, current-format copy must work without the
-original machine or path. The recipient can verify the snapshot, inspect
-the recorded research and run a new experiment on the copy. The sealed
-inputs remain immutable. A rerun still needs any external dependencies.
+**Portable experiments (Option A, 2026-12-21).** A current-format DuckDB
+file holds a sealed snapshot alone or together with many experiments.
+A closed copy must work without the original machine, directory or filename.
+Keep the sealed inputs immutable. Protect existing separate-store use against
+source substitution. Public binding of external sources and repository
+management are outside v0.3.0. The [portability RFC](rfc/README.md#snapshot-portability)
+owns the trust and relocation decisions before a cut.
 
-Use one redistributable example to connect causal decisions, verified
-inputs, trade explanations and portability. The README and site should
-show what a colleague can do with one closed DuckDB file and point to
-the executable Quickstart. [WS12](ledgr_v0_2_3_spec_packet/macro_plan.md#ws12-portability)
-owns the teaching and release copy. [WS13](ledgr_v0_2_3_spec_packet/macro_plan.md#ws13-portability)
-checks the headline against an independent handoff before publication.
-
-For large or licensed data, distinguish sharing a file from granting
-access to a centrally held snapshot. Teach and advertise a shared-source
-workflow only once the public API demonstrates it against the same verified inputs.
-[WS11](ledgr_v0_2_3_spec_packet/macro_plan.md#ws11-portability) owns the
-handoff checks and the boundary with separate stores. Repository services
-and [long-lived archives](horizon.md#h103) are separate design questions.
+Use one redistributable example to show what data was used, why a trade
+filled and why another did not. Teach one file per project intended for
+sharing. Copying discloses the whole store, including other experiments,
+data and code. Explain permissions, current-format limits and the difference
+between inspection and running someone else's code before the copy step.
+[WS12](ledgr_v0_2_3_spec_packet/macro_plan.md#ws12-portability) owns the
+teaching and launch copy. [WS13](ledgr_v0_2_3_spec_packet/macro_plan.md#ws13-portability)
+checks the claims against an independent handoff.
 
 For tasks 4 and 6 start from the executed [missing trim and reopened
 explanation](../../vignettes/survivorship-bias.qmd) and its
@@ -138,9 +143,15 @@ request. Check whether a researcher can find and use that evidence for
 a cash refusal. For task 5, use `ledgr_results(bt, what = "returns")`
 for a single run and the retained sweep returns for candidates.
 
-Check whether ordinary R and the public API suffice before adding a
-helper. A new helper surface requires both a demonstrated gap and the
-[helper-bundles decision](rfc/README.md#strategy-helper-bundles).
+<a id="reusable-r-functions"></a>
+**Reusable R functions (maintainer, 2026-12-21).** Ship a way to reuse
+declared functions across strategies and preserve the versions that ran.
+Teach sourcing a trusted script locally, explicitly bundling its functions
+and inspecting them with a stored result. Teach a small personal R package
+as a separate progression, including package source and version management.
+A package is optional. The [helper RFC](rfc/README.md#strategy-helper-bundles)
+must settle the interface, identity and recovery rules before implementation.
+No automatic script execution or capture of the user's session is implied.
 
 - Use the [Research Strategy UX Brief](ledgr_v0_2_2_spec_packet/research_strategy_ux_brief.md)
   as design input, not as a wholesale accepted API. Reconcile its goals with
@@ -313,21 +324,29 @@ commitment above.
 | [Peer synthesis](rfc/rfc_peer_benchmark_suite_v0_2_3_synthesis.md#6-future-obligations-and-routes) | Qualification, completeness and publication requirements | unchanged | D1-D11, Section 6 and Amendment 1 |
 | [Execution policy](rfc/README.md#execution-policy) | v0.2.3 delivery of the policy RFC | amended | [Affordability](#existing-commitments-carried-forward) retains disclosure and defers policy design |
 | [Peer synthesis](rfc/rfc_peer_benchmark_suite_v0_2_3_synthesis.md#6-future-obligations-and-routes) | Location and v0.3.0 scheduling of the peer study (maintainer, 2026-12-21) | amended | [Macro plan revision 35](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-35): `blechturm/ledgr-bench`, with one PMwR slice in v0.3.0 |
+| [Product review decisions](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-36) | Portable handoff, strategy composition and validation (maintainer, 2026-12-21) | amended | [Research UX completion](#research-ux-completion) commits both outcomes and limits the release to the single-file workflow. |
 
 The [2026-12-20 horizon audit](ledgr_v0_2_3_spec_packet/horizon_open_classification.md)
 records the remaining questions and the evidence for retiring earlier
 proposals. The [RFC pipeline](rfc/README.md#rfc-pipeline) retains accepted
-obligations. This reconciliation changes no release scope. The maintainer closed
+obligations. That audit changed no release scope. The maintainer closed
 [Cut 47](ledgr_v0_2_3_spec_packet/tickets.yml) on 2026-12-20. The release
 identity is in place. Cut 48 closed the same day with cash refusal
 disclosure and the conditional run-list footer. [Cut 49](ledgr_v0_2_3_spec_packet/tickets.yml)
 closed on 2026-12-21. It restored the terminal release check, which
 must run again on the final candidate. [Cut 50](ledgr_v0_2_3_spec_packet/tickets.yml)
 closed H10 on 2026-12-21. It preserved the handover and aligned live cash
-credits with ledger reconstruction. The [six research tasks](#research-ux-completion)
-are next.
+credits with ledger reconstruction. The first independent exercises informed
+[WS11](ledgr_v0_2_3_spec_packet/macro_plan.md#ws11-portability). The two
+design decisions and remaining workflow checks are next.
 
 ## Later direction
+
+Keep [research organisation](horizon.md#h105), [selective sharing and
+import](horizon.md#h106), the [research browser](horizon.md#h067),
+[re-evaluation on new vintages](horizon.md#h107), [shared storage](horizon.md#h108),
+[long-lived archives](horizon.md#h103) and [external research sessions](horizon.md#h109)
+open without assigning a release.
 
 **Maintainer amendment, 2026-12-20.** The version labels in
 [OMS sequencing](rfc/rfc_ledgr_oms_seed_synthesis.md#2-roadmap-sequencing)

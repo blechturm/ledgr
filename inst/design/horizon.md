@@ -37,13 +37,79 @@ API sketches and descriptions of earlier builds are historical.
 The [roadmap](ledgr_roadmap.md#next-release) sets scope. The
 [RFC pipeline](rfc/README.md#rfc-pipeline) records accepted obligations.
 H numbers identify notes independently of the macro plan's inventory codes.
-The classification table covers H001–H100.
-
-H101–H104 and the dated ML4T Backtest follow-ups below came after the
-audit. The ML4T links illustrate that engine’s approach to the questions
-raised for ledgr.
+The original classification covers H001–H100. The
+[supplement](ledgr_v0_2_3_spec_packet/horizon_open_classification.md#supplement-2026-12-21)
+records H101–H109 separately. The dated ML4T links illustrate that engine’s
+approach to the questions raised for ledgr.
 
 ## Open
+
+<a id="h109"></a>
+### 2026-12-21 [research] External feedback and university teaching
+
+When there is access to interested researchers, could a university exercise
+use a redistributable file to teach selection bias, costs and missed trades?
+Ask people what they last struggled to explain. Watch them inspect a result
+without running a strategy, bring their own R functions and describe what
+the file lets them share. Does that experience change how they would choose
+a tool? Compare the appeal of reviewing a colleague's work with reopening
+one's own. The [product review](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-36)
+suggests hypotheses. External recruitment, timed tests and adoption targets
+are outside v0.3.0.
+
+<a id="h108"></a>
+### 2026-12-21 [infrastructure] Shared inputs and incremental snapshots
+
+When would separate experiment stores, a local catalogue or shared,
+read-only data justify the extra setup? Could each logical snapshot name
+a complete set of immutable parts, reuse unchanged history and still travel
+as one independent file? Compare whole files with partition reuse across
+several qualified vintages, including corrections and removals. Measure
+physical bytes, index costs, verification, concurrency and recovery before
+choosing a layout. How would retention protect every referenced version?
+Keep provider acquisition and canonical-build retention separate from the
+choice of when to publish a research snapshot. See [H103](#h103) for
+long-lived archives and [H107](#h107) for using a new vintage.
+
+<a id="h107"></a>
+### 2026-12-21 [research] Re-evaluate old experiments on a new data vintage
+
+Could a researcher select a collection, resolve the latest eligible data
+once and create linked runs without changing old results? First reproduce
+the original. Then hold code, parameters, warm-up, scoring interval and
+execution boundaries fixed against revised history. Show incompatible inputs
+and the first changed decision, fill or mark. Measure an extended window
+separately. Selecting a new winner asks another question. A correction and
+an extra session can cancel in final equity. How would the comparison
+distinguish what the vendor supplied at the time from what a strategy
+could know at each pulse?
+
+<a id="h106"></a>
+### 2026-12-21 [ux] Selective research export, import and consolidation
+
+Could a researcher send one run, several studies or a collection in a
+clean, self-contained file with the full verified snapshot? Preview which
+data, helpers, notes, linked sweeps and promotion evidence would travel.
+What can be omitted without misleading the recipient or leaving recoverable
+unrelated records? A reduced dataset raises a separate identity question.
+Instruments never traded and earlier warm-up rows can affect decisions.
+
+For matching verified inputs, how could a colleague's results be brought
+back without losing provenance or overwriting colliding IDs? For different
+data, see [H107](#h107). Copying the [current file](ledgr_roadmap.md#portable-experiments)
+includes everything in it.
+
+<a id="h105"></a>
+### 2026-12-21 [ux] Organising and comparing a research workspace
+
+When labels, tags, archive and run comparison become awkward, would
+collections and a queryable R catalogue help? One benchmark could belong
+to several collections without duplication. Renaming a folder should leave
+execution identity alone. Which questions need lineage across a sweep,
+a promotion and subsequent studies? Could users compare settings and find
+the first different decision while recognising incomparable windows and
+incomplete outcomes? See [H067](#h067) for an optional browser and
+[H106](#h106) for sharing a selection.
 
 <a id="h104"></a>
 <a id="2026-12-21-execution-incremental-stage-results"></a>
@@ -92,7 +158,9 @@ See [H032](#h032) for where a solver might live.
 
 **Scope clarified, 2026-12-21.** [Current-format portability](ledgr_roadmap.md#portable-experiments)
 belongs to WS11. This question concerns what survives a schema change or
-the deliberate omission of inputs.
+the deliberate omission of inputs. Would a plain-format record remain
+useful without a compatible reader? See [H106](#h106) for selecting
+research from a current store.
 
 What could a colleague inspect read-only after the working store schema
 changes? Could a verified, versioned manifest like
@@ -423,9 +491,30 @@ This entry authorizes no implementation.
 <a id="2026-11-04-research-snapshot-trial-accounting"></a>
 ### 2026-11-04 [research] Snapshot-scoped trial accounting and snapshot-chain holdout
 
-Should trials be counted across a snapshot or snapshot chain? H038 first asks
-what constitutes one selection session and what recording changes are
-acceptable.
+Should trials be counted across a snapshot or snapshot chain? [H038](#h038)
+first asks what constitutes one selection session and what recording changes
+are acceptable.
+
+**2026-12-21 follow-up. PBO across experiments.** Suppose a researcher
+tries three ranking rules in separate sweeps, tests a hand-written variant
+and chooses the best of all the alternatives by Sharpe ratio. A PBO
+calculation on the final sweep alone misses part of that search. Could
+ledgr use the snapshot's history to reconstruct the alternatives that
+actually competed for that decision, including discarded candidates?
+
+[Bailey, Borwein, López de Prado and Zhu, sections 2 and 5.2](https://www.davidhbailey.com/dhbpapers/backtest-prob.pdf)
+describe a selection process over comparable trials. A shared file helps
+find trials but cannot establish which competed. How would we distinguish
+genuine alternatives from unrelated studies, repeat executions, promotions
+of the same candidate and intermediate steps of a guided search?
+
+Could the researcher inspect the proposed set, its selection criterion and
+any omissions before forming a common, time-aligned return panel for
+[`ledgr_pbo()`](contracts.md#contract-result-validation-diagnostics)?
+What should remain unestimated when discarded trials, unsaved work or
+missing returns leave gaps? A [selective export](#h106) of finalists alone
+could conceal the search. Keep the broader history of data reuse visible
+even when it cannot support one PBO estimate.
 
 <details>
 <summary>Original note (H093)</summary>
@@ -2330,6 +2419,7 @@ the Gap 3 dependency explicitly in that seed.
 
 Saved sweeps and promotion lineage exist. What defines a selection session
 across discarded experiments, and would recording it require automatic writes?
+See [H093](#h093) for a selection spanning several sweeps and individual runs.
 
 <details>
 <summary>Original note (H038)</summary>
@@ -3883,6 +3973,8 @@ with explicit new schema and identity decisions.
 
 Promotion notes and read APIs now exist. Would a read-only research-store UI
 justify a companion package, and what decision history is still missing?
+Could it expose [collections and comparisons](#h105) while keeping writes
+in explicit R workflows?
 
 <details>
 <summary>Original note (H067)</summary>
@@ -4956,7 +5048,10 @@ Promoted: [v0.2.3 macro plan WS3](ledgr_v0_2_3_spec_packet/macro_plan.md#ws3-pee
 
 ### 2026-10-05 [strategy] Declared source bundles for reusable user strategy helpers
 
-Promoted: [v0.2.3 macro plan WS11](ledgr_v0_2_3_spec_packet/macro_plan.md#ws11-surface-and-cran-preparation-h4-h1-c10-c9-u3) owns the helper-bundles RFC (inventory U3) through [strategy-helper bundles](rfc/README.md#strategy-helper-bundles). [Historical body](horizon_archive.md#v023-h033).
+Promoted. [WS11 U3 and R4](ledgr_v0_2_3_spec_packet/macro_plan.md#ws11-helpers)
+owns the [v0.3.0 commitment](ledgr_roadmap.md#reusable-r-functions) through
+the [helper-bundles RFC](rfc/README.md#strategy-helper-bundles). The
+[historical body](horizon_archive.md#v023-h033) retains the original proposal.
 
 ### 2026-10-21 [execution] Cheap, versioned pulse-seed derivation
 

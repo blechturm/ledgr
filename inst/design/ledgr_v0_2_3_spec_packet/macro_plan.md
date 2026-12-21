@@ -15,6 +15,8 @@ existing v0.2.3 cycle and accepted [revision 32](#revision-32).
 [Revision 34](#revision-34) adds a fold review and a publication spike to M1.
 [Revision 35](#revision-35) moves the peer study to `blechturm/ledgr-bench`
 and adds a recorded PMwR slice to WS3.
+[Revision 36](#revision-36) records the product review, the single-file
+scope and reusable R functions in WS11–13.
 See the [release criteria](#7-release-definition-of-done).
 
 Keep `ledgr_v0_2_3_spec_packet/`, `packet: "v0.2.3"`, the RFC and evidence
@@ -162,11 +164,15 @@ in stage D, before WS3 and WS9 measure the retained product.
 public repository `blechturm/ledgr-bench` and starts it inside v0.3.0
 with one recorded, non-gating slice: ledgr against PMwR.
 
+[Revision 36](#revision-36) (2026-12-21) leads with explaining a recorded
+decision and keeps portability and reusable helpers in v0.3.0.
+
 Inputs: the roadmap and the [inventory reconciliation](https://github.com/blechturm/ledgr/blob/ea580bc6b1d345f7aae9e6836b4f12fe94e18afe/inst/design/ledgr_v0_2_3_spec_packet/inventory_reconciliation.md).
 
-**Release goal** A researcher can build a causal strategy, see why it
-traded or did not trade, evaluate alternatives and reproduce a stored
-result. Finish that workflow on the existing core and certify one candidate.
+**Release goal.** A researcher can build a causal strategy with reusable
+R functions, evaluate alternatives and reopen a portable file to explain
+why a trade happened or did not. Demonstrate a rerun with the stated
+dependencies and certify one candidate on the existing core.
 
 This plan records dependency order and workstream boundaries. It does not
 override contracts or accepted RFCs and authorizes no production change. Once
@@ -305,10 +311,10 @@ and do not allocate ticket or workstream numbers.
 | --- | --- |
 | A. Release identity and scope | Closed in [Cut 47](tickets.yml) on 2026-12-20. The active indexes, agent notes, RFC routes, release branch, DESCRIPTION and NEWS use v0.3.0. Historical paths and numbering remain in place. Rule 5 still governs final records. |
 | B. Economic transparency and correctness | Disclosure and the run-list footer closed in [Cut 48](tickets.yml). The WS13 terminal check was restored in [Cut 49](tickets.yml). [Cut 50](tickets.yml) closed H10 on 2026-12-21. Resolve any further demonstrated accounting defects before the freeze. |
-| D. Research workflow and public API | Run WS11's six tasks, resolve the helper and core-boundary decisions, then cut demonstrated repairs. Complete the WS12 code audit, including the [fold state review and terminal publication spike](#fold-state-audit). Close feature work on the existing core. |
+| D. Research workflow and public API | Complete WS11's six tasks. Resolve [portability](#ws11-portability) and [helper bundles](#ws11-helpers) through separate RFCs, then deliver each through reviewed cuts. Decide the core boundary, repair demonstrated gaps and complete the WS12 code audit, including the [fold state review and terminal publication spike](#fold-state-audit). |
 | C. Performance and resources | Prepare the WS3 and WS9 protocols early. Measure the retained product after B and D, settle worker budgets and any justified changes, then repeat affected checks. Run [revision 35](#revision-35)'s PMwR slice with these measurements and again on the frozen build. |
 | Freeze | After the last product and identity change, freeze the API, economics, version, identities and stored formats. Rebuild the production Sharadar lake once. Record integrated results on that build. |
-| E. Documentation, onboarding and marketing | Start the R2 decision and roxygen work early. Finish the WS12 editorial pass on the frozen product alongside integrated verification. Lead with the [portable experiment](#ws12-portability), execute the handoff and obtain the cold read. |
+| E. Documentation, onboarding and marketing | Start R2 and roxygen work early. Finish WS12 on the frozen product alongside integrated verification. [Demonstrate the recorded decision](#ws12-portability), execute the handoff and helper examples and obtain the maintainer's cold read. |
 | F. Certification and publication | Prepare WS13 alongside B-D. After integrated evidence and E, rehearse end to end. Reserve the final cut for candidate preparation, certification and maintainer-approved promotion. |
 
 A finding that changes the product returns to its owning cut. Refresh
@@ -829,6 +835,16 @@ with actual callers, including a Sharadar sweep, promotion and recovery.
 Trace one rejected trade from the decision close to the next open. Check
 what a second researcher can recover using public functions alone.
 
+The [research exercise](ws11_research_exercise.md) describes the initial
+assignments. Agents distinguished no request from an unaffordable purchase,
+explained the five rotation cases and reproduced the portfolio results on
+fresh inputs. The reader could identify the winning candidate but could
+only infer the author's reason. Show where a promotion note records it.
+Recreating the author's directory layout let the reader proceed. That
+workaround failed the portability requirement. Continue the settings,
+composition and independent move checks below. These observations establish
+neither human usability nor market demand.
+
 Use one portfolio across tasks 3, 4 and 6. The distinction between
 requested and realised weights in [ML4T’s rebalancing guide](https://github.com/ml4t/backtest/blob/5b796f69eaf4e04164afa8e97ef04b558d7b0052/docs/user-guide/rebalancing.md)
 suggests the following checks within the existing audit.
@@ -853,24 +869,28 @@ suggests the following checks within the existing audit.
 
 <a id="ws11-portability"></a>
 
-**Task 6. [Portable experiments](../ledgr_roadmap.md#portable-experiments)
-(maintainer, 2026-12-21).** Use a closed current-format store. Test a
-snapshot alone and a snapshot with runs, saved sweeps, promotion and
-walk-forward evidence. Copy to a different directory and filename. In a
-fresh process verify the copy with the original absent, then with an
-unrelated store at the old path. Neither read may depend on that path.
-Compare identities, completion, fills, cash, equity, explanations and
-selection evidence with the original. Inspect without executing strategy
-code. Separately run a new experiment on the copy and confirm isolation
-from the original and unchanged sealed inputs.
+**Task 6. [Portable experiments](../ledgr_roadmap.md#portable-experiments).**
+Resolve the [portability RFC](../rfc/README.md#snapshot-portability) before
+cutting the repair. On Cut 50, a verified copy could list old runs and
+execute a new one while completion and explanations consulted the author's
+path. Changing the working directory alone broke a relative-path case.
 
-For a genuinely separate snapshot, exercise the
-[split-store trust boundary](../contracts.md#contract-snapshot-open-and-trust).
-Keep a large shared input in place. Establish how a recipient can identify
-and explicitly supply the verified source without copying it per experiment.
-Refuse unavailable, damaged or mismatched inputs when required. Never guess
-by filename or silently switch sources. Bring any new public binding or
-stored-format choice to Type 2 before cutting it.
+- Test a closed current-format snapshot alone and with completed and
+  incomplete runs, a saved sweep, promotion and walk-forward evidence.
+  Change both directory and filename. In fresh processes leave the original
+  present, remove it and substitute an unrelated valid store at the old path.
+  An embedded source must never consult that location.
+- Compare identities, completion, fills, cash, equity, diagnostics,
+  explanations and selection evidence without strategy execution. Check
+  same-ID idempotence and conflicting requests. Run a variation separately.
+  Verify unchanged sealed inputs and original history.
+- Protect the existing internal [split-store boundary](../contracts.md#contract-snapshot-open-and-trust).
+  In a synthetic control, replacing the source with a valid same-ID snapshot
+  of different content changed persisted ending equity from 1,001 to 1,031
+  on reconstruction, even in a fresh process. Preserve the valid case and
+  independent result reads. Refuse missing, damaged or wrongly identified
+  inputs when required, before changing results. Check again after reconnect.
+  No public shared-store API, file search, migration or compatibility path.
 
 Give [WS12](#ws12-portability) the smallest redistributable example that
 passes both the move and the independent read. Keep the failed relocation
@@ -882,12 +902,26 @@ store can assess discoverability but cannot verify the portability claim.
   simplify, retire or defer, with a working replacement for any removal.
   Check indicator development, result readers and selection inspection.
   A count of tutorial uses alone cannot justify removal.
-- **U3 and R4.** Try an ordinary R transition function with declared
-  parameters and a substantial estimator. Check source and dependency
-  capture, recursive preflight, strategy identity, recovery and worker
-  reconstruction. Record whether ordinary composition suffices. Require
-  a demonstrated gap and an accepted [helper-bundles RFC](../rfc/README.md#strategy-helper-bundles)
-  before implementation. Preserve mutable-state rejection.
+
+<a id="ws11-helpers"></a>
+
+**U3 and R4. Reusable R functions.** Cut 50 preflight accepted an inline
+helper, refused a sourced function called by name and a captured function,
+and classified an external package call as Tier 2. Repeat those checks
+with a transition function and a substantial estimator such as Schur.
+Record where ordinary composition breaks down and what a package adds.
+Use that evidence in the [helper RFC](../rfc/README.md#strategy-helper-bundles).
+The outcome is committed. The interface still requires an accepted design.
+
+After the decision, demonstrate two strategies reusing an explicitly
+declared bundle. Change a nested function and remove the author's script.
+Check that old code remains inspectable, changes to effective code affect
+identity and fresh sessions and workers use the intended definitions.
+Test dependency reporting, recursive preflight, mutable-state rejection,
+causal access, recovery, run restart, sweeps and walk-forward. Preserve
+identical economics for unchanged inputs and code. Neither inspection nor
+reopening may execute user code. No wholesale environment capture.
+
 - **WS11b.** Use H4 to settle the core and sister-package boundary (C10)
   and cut justified export repairs (H1). Keep the one-way public API
   boundary for private adapters. The boundary decision moves no code.
@@ -1077,44 +1111,50 @@ in the numbered v0.3.0 NEWS entry. M6 waits for CRAN.
   first-time learner, gives each kept page one role and keeps all code
   executed. Cuts before it still teach what they change (rule 7); the pass
   reorganizes and prunes rather than re-teaching each cut.
+
 <a id="ws12-portability"></a>
 
-**Portable experiments in teaching and marketing (maintainer, 2026-12-21).**
-Lead v0.3.0 with the [research handoff](../ledgr_roadmap.md#portable-experiments).
-Use the same small public dataset, strategy and first fill throughout.
-The implementing cut supplies working help, examples and NEWS under rule 6.
-The editorial pass takes these roles into R2 on the final API.
+**Teach the recorded decision first.** Use one redistributable example
+throughout the [portable handoff](../ledgr_roadmap.md#portable-experiments).
+The implementing cuts supply working help, examples and NEWS under rule 6.
+The editorial pass applies R2 on the final API.
 
-- **README and pkgdown homepage.** Put the benefit in the opening lines.
-  One closed DuckDB file can carry the sealed data and the recorded
-  experiments. Show what the recipient can verify and explain. Link
-  directly to Quickstart and check the rendered homepage and Start Here
-  navigation. Keep the causal decision and its next-open fill visible.
-- **Quickstart.** End the first backtest with a handoff. Close the handles,
-  copy the file under a new name and start a fresh R session without the
-  original. Verify the snapshot, find the run by ID and explain the same
-  first fill from stored evidence. Show the decision and execution times,
-  quantity and price. Keep sweeps and promotion in their own guide.
-- **Experiment Store.** Teach what travels with a snapshot alone and with
-  its experiment history. Have the recipient add a run on the copy and
-  show that the original history and sealed inputs are unchanged. Explain
-  the separate-source boundary for large datasets. Include a shared
-  repository recipe only after [WS11](#ws11-portability) proves it publicly.
-- **Reproducibility and article index.** Explain inspection without running
-  strategy code, the additional source, packages and environment needed
-  for a rerun, current-format limits and the right to redistribute data.
-  Warn that the file can include strategy source and other experiments.
-  Route the research workflow map to the handoff, both guides and the
-  existing selection material. Preserve R2's single home for each topic.
-- **Launch copy.** Prepare the v0.3.0 NEWS lead and GitHub Release summary
-  before rehearsal. Link the headline to the worked handoff. Limit claims
-  to the verified configuration. Omit unproved repository services,
-  simultaneous editing, cross-version archives and automatic recovery
-  of external dependencies.
+- **README and pkgdown homepage.** Lead with reopening a backtest and
+  explaining a trade or missed purchase. Name daily long-only equity
+  research in R, close decisions and next-open execution. Show the data,
+  decision and outcome in one portable DuckDB file. Point authors and
+  reviewers to the same worked example. Check rendered Start Here links.
+- **Quickstart.** First let the reader inspect an existing example without
+  running its strategy. What inputs were used? Why did one purchase fill
+  and another fail? Show decision and execution times, quantity and price.
+  Then construct the backtest. Close the handles, rename and copy the file
+  and recover the same answers in a fresh session without the original.
+  Keep sweeps and promotion in their own guide.
+- **Experiment Store.** Before copying, show how to inventory what travels
+  using existing public readers. Distinguish a snapshot alone from a file
+  with runs, source, helpers, notes and other studies. Explain what the
+  inventory cannot establish. Teach a separate file per shareable project,
+  rights to redistribute the data, backing up a closed store and using a
+  compatible version. Archiving a run does not remove it. Investigate a
+  missing disclosure before proposing a new summary API. Add a run to the
+  copy and verify isolation. Show how to create a fresh snapshot after a
+  data update and rerun an explicit recipe. Explain why changed history and
+  an extended period can both change the result.
+- **Authoring and reproducibility.** Show a trusted local script, explicit
+  helper declaration, reuse and inspection of the version that ran. In a
+  separate advanced example teach a small personal package, qualified
+  functions, tests, installation and version or source preservation.
+  Explain what ledgr records, which dependencies the reader supplies and
+  when code executes. Link both routes from the article index.
+- **Launch copy.** Align NEWS and the draft GitHub Release with this example.
+  Say what a stored decision establishes and what remains unknown, including
+  author intent and investment merit. Avoid claims of universal replay,
+  arbitrary R support, safe execution of others' code, indefinite archives,
+  selective sharing, shared services or automatic dependency restoration.
 
-In the maintainer's cold read, start at the homepage. Can the reader
-find the example, explain the trade from the copy and identify what
-they may share and what they would need to rerun it?
+For the maintainer's cold read, start at the homepage. Find both outcomes,
+explain them from the copy and identify what would be disclosed and what
+is needed for a rerun.
 
 - **Dedicated teaching editorial pass (maintainer, 2026-11-27).** WS12 owns
   a continuous first-reader pass through Quickstart, Strategy Basics,
@@ -1193,12 +1233,14 @@ from the final publication cut.
 
 <a id="ws13-portability"></a>
 
-**Verify the portability headline.** During rehearsal, give an independent
-reader on another supported machine the closed public example, the installed
-candidate and the published instructions as rendered for review. With no
-access to the sender's paths or R session, have them verify the snapshot,
-locate the run, explain the first fill and add a separate run. Compare
-the original identity and trade evidence with [WS11](#ws11-portability).
+**Verify the product claims.** Rehearse on another supported machine
+with a clean session, installed candidate, closed public example and
+rendered instructions. An independent agent may perform this check.
+Without the sender's paths, scripts or R session, verify the inputs, locate
+the run and explain both the fill and missed purchase before any execution.
+Inspect the declared helpers. Then explicitly rerun the trusted example
+with its stated dependencies and add a separate run. Compare identity,
+trade evidence and source isolation with [WS11](#ws11-portability).
 Check the README, built homepage, installed guides, NEWS and draft GitHub
 Release against that demonstration. Record the outcome with the existing
 candidate evidence. A failed handoff returns to its owning cut before
@@ -2696,6 +2738,11 @@ in WS3.
 Shared memory and further compiled acceleration stay with later measured
 needs. The release number does not bring paper or live trading forward.
 
+[Revision 36](#revision-36) keeps shared repositories, incremental
+snapshots, selective export and import, collections, a browser and
+cross-vintage re-evaluation in [later direction](../ledgr_roadmap.md#later-direction).
+The one-file handoff includes all research in the store.
+
 Shorting and leverage; orders and the OMS (after PIT fundamentals); trained
 model lifecycle; derivatives and FX; compiled-default changes; PIT
 fundamentals (after CRAN, which is undecided: rule 9); public `ledgr.crypto2` (separate packet); a cash
@@ -2707,6 +2754,50 @@ dependency, fitted-policy artifact support, interactive simulation sessions,
 or an additional execution mode. These remain outside this release.
 
 ## 6. Maintainer decisions recorded in this revision
+
+<a id="revision-36"></a>
+
+### Revision 36, 2026-12-21
+
+The maintainer chose self-contained current-format files and reusable R
+functions for [v0.3.0](../ledgr_roadmap.md#next-release). This amends
+stages D and E and their verification. No cut, API or contract is accepted
+here. Two independent design cycles are due. Take source integrity first.
+Helper research can proceed in parallel. Recheck the combined handoff
+after both land and before the format freeze.
+
+**Product review disposition.** Claude Fable 5.2 reviewed the concept in
+one Type 2 round using a Codex-drafted brief. The review remains advisory.
+It did not inspect code or establish customer demand. Its strongest
+audience hypothesis is an R researcher who needs to justify a result to
+someone else. Teach both sides of that exchange, starting with a reader
+revisiting their own work. The roadmap governs scope.
+
+The working note and review are in `dev/notes/portable_research_v0_3_0.md`
+and `dev/notes/portable_research_v0_3_0_product_review.md`. The measurements
+are in `dev/spikes/snapshot_storage/probe_findings.md`.
+
+| Finding | Direction and reason |
+| --- | --- |
+| 1. The pitch hides the strongest benefit | Lead with explaining a trade or its absence from stored evidence. Show the answer before asking a newcomer to port a strategy. Keep portability prominent as the way the evidence travels. |
+| 2. Sharing can disclose unrelated work | Teach the whole-file boundary and a contents check at the copy step. Share only authorised data. Defer selective export because preserving linked evidence and controlling disclosure need their own design. |
+| 3. Ordinary R can hide dependencies | Commit explicit reusable helpers. Teach scripts first and personal packages separately. A package name alone cannot recreate a runtime. |
+| 4. The trading scope is easy to miss | Name the daily long-only use case and execution clock near the headline. |
+| 5. Longevity depends on the reader | Retain current-format guarantees and backup guidance. Reject a one-year promise and defer archival export under [H103](../horizon.md#h103). |
+| 6. Inputs change | Teach an explicit fresh-snapshot recipe within today's capabilities. Keep attribution and batch re-evaluation under [H107](../horizon.md#h107). |
+| 7. Internal vocabulary obscures the workflow | Write the example around what was requested, what happened and why. Introduce terms where readers use them. |
+
+The storage probe found that adding one month to an eleven-year research
+slice produced two files of about 209 MiB each, with every earlier bar
+unchanged. Much of the local footprint came from development copies.
+This supports reusing one snapshot within a file and measuring more
+vintages before taking on [repository infrastructure](../horizon.md#h108).
+
+The maintainer's research, real-data exercises, agent handoffs, product
+challenge and editorial cold read supply the present feedback. External
+interviews, timed usability studies, university access, pitch tests and
+adoption thresholds are [future opportunities](../horizon.md#h109).
+None is a release gate. Retain the independent technical rehearsal.
 
 <a id="revision-35"></a>
 
@@ -3067,8 +3158,9 @@ per-pulse durable records routing was accepted on 2026-11-03; the test-lanes rou
 
 ## 7. Release definition of done
 
-Apply [revision 32](#revision-32). Credit accepted closeouts for completed
-work and refresh evidence whose inputs changed.
+Apply [revision 32](#revision-32) with the amendments through
+[revision 36](#revision-36). Credit accepted closeouts for completed work
+and refresh evidence whose inputs changed.
 
 - **Product.** Every accepted cut is closed with evidence in `tickets.yml`.
   Retain one execution core, output handler, typed carrier, result reader
@@ -3080,8 +3172,10 @@ work and refresh evidence whose inputs changed.
   remaining rule-17 findings.
 - **Research workflow.** Verify cash refusals and the run-list warning.
   The H10 decision is recorded in [Cut 50](tickets.yml). Resolve findings from the six workflows.
-  Demonstrate the [portable handoff](#ws11-portability) without the original path.
-  Record the C3 placement, U3 helper and C10 boundary decisions, and
+  Demonstrate the [portable handoff](#ws11-portability) without the original
+  path and refusal of mismatched reconstruction without changing results.
+  Deliver [reusable R functions](#ws11-helpers) with the accepted identity
+  and recovery checks. Record C3 placement and C10 boundary decisions and
   close justified API repairs and the M1 audit.
 - **Integrated evidence.** Freeze the v0.3.0 product and formats, rebuild
   the production lake once and verify the resulting stores. Reproduce
@@ -3096,7 +3190,8 @@ work and refresh evidence whose inputs changed.
   Verify the README, rendered articles, site and installed links,
   v0.3.0 NEWS and standing claim limits. Pass the maintainer's cold read
   on the executed strategy examples and [portable experiment](#ws12-portability).
-  Verify the [headline and release copy](#ws13-portability) in rehearsal.
+  Verify the helper script and personal package examples and the whole-file
+  disclosure. Check the [headline and release copy](#ws13-portability) in rehearsal.
 - **Release.** Resolve the WS13 amendment and pass the full rehearsal.
   Verify the whole suite in both debug modes and debug parity, blocking
   lint, package build and checks, Linux, Windows, R floor, minimum

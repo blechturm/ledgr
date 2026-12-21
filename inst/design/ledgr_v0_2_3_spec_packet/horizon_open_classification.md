@@ -153,3 +153,21 @@ receiving work has since closed.
 | H098 | 2026-10-30 [execution] Imported positions versus the lot-derived net | genuine | `R/config-validate.R:249-260`, `R/fold-engine.R:158-172` and Cut 46 | [Question](../horizon.md#h098) |
 | H099 | 2026-10-30 [data] Per-row JSON loops on the snapshot seal path | genuine | `R/availability-ingest.R:230-235` and `R/availability-persistence.R:491,612,628` | [Question](../horizon.md#h099) / [Placement](../rfc/README.md#persisted-data-execution-placement) |
 | H100 | 2026-10-29 [execution] Companion layout for typed accounting evidence | genuine | `R/accounting-replay.R` and `R/ledger-writer.R` | [Question](../horizon.md#h100) / [Ledger](../rfc/README.md#typed-accounting-event-boundary) |
+
+## Supplement, 2026-12-21
+
+These headings arrived after the 100-row audit. Its baseline and counts
+above stand. Each row covers only the open question, including where a
+related, narrower outcome belongs to [v0.3.0](../ledgr_roadmap.md#next-release).
+
+| ID | Original heading | Class | Post-audit evidence | Destination |
+| --- | --- | --- | --- | --- |
+| H101 | 2026-12-20 [execution] Deferred portfolio-weight execution | genuine | Current close decision and next-open timing leave auction feasibility open. | [Question](../horizon.md#h101) |
+| H102 | 2026-12-20 [research] Portfolio-wide discrete allocation | genuine | Independent quantity steps do not settle joint lot selection. | [Question](../horizon.md#h102) |
+| H103 | 2026-12-20 [infrastructure] Portable experiment archives | genuine | [Current-format copies](macro_plan.md#ws11-portability) do not address long-term reading or omitted inputs. | [Question](../horizon.md#h103) |
+| H104 | 2026-12-21 [execution] Incremental stage results in the fold | genuine | [Cut 27 experiments](../../../dev/spikes/explicit_state/README.md) leave a row-only return untested. | [Question](../horizon.md#h104) |
+| H105 | 2026-12-21 [ux] Organising and comparing a research workspace | genuine | Existing run management in `R/run-store.R` and `R/run-tags.R` leaves collection and lineage questions open. | [Question](../horizon.md#h105) |
+| H106 | 2026-12-21 [ux] Selective research export, import and consolidation | genuine | [Whole-file disclosure](macro_plan.md#revision-36) leaves selective transfer unresolved. | [Question](../horizon.md#h106) |
+| H107 | 2026-12-21 [research] Re-evaluate old experiments on a new data vintage | genuine | [Updating data](macro_plan.md#ws12-portability) leaves attribution across revisions and periods open. | [Question](../horizon.md#h107) |
+| H108 | 2026-12-21 [infrastructure] Shared inputs and incremental snapshots | genuine | [Storage observations](macro_plan.md#revision-36) establish overlap without measuring the cost of alternative layouts. | [Question](../horizon.md#h108) |
+| H109 | 2026-12-21 [research] External feedback and university teaching | genuine | [Product review](macro_plan.md#revision-36) supplies hypotheses about adoption, with no external study committed. | [Question](../horizon.md#h109) |
