@@ -311,7 +311,7 @@ and do not allocate ticket or workstream numbers.
 | --- | --- |
 | A. Release identity and scope | Closed in [Cut 47](tickets.yml) on 2026-12-20. The active indexes, agent notes, RFC routes, release branch, DESCRIPTION and NEWS use v0.3.0. Historical paths and numbering remain in place. Rule 5 still governs final records. |
 | B. Economic transparency and correctness | Disclosure and the run-list footer closed in [Cut 48](tickets.yml). The WS13 terminal check was restored in [Cut 49](tickets.yml). [Cut 50](tickets.yml) closed H10 on 2026-12-21. Resolve any further demonstrated accounting defects before the freeze. |
-| D. Research workflow and public API | Complete WS11's six tasks. Resolve [portability](#ws11-portability) and [helper bundles](#ws11-helpers) through separate RFCs, then deliver each through reviewed cuts. Decide the core boundary, repair demonstrated gaps and complete the WS12 code audit, including the [fold state review and terminal publication spike](#fold-state-audit). |
+| D. Research workflow and public API | Complete WS11's six tasks. Deliver the accepted [portability design](#ws11-portability) through a reviewed cut. Resolve the separate [helper bundles RFC](#ws11-helpers) and deliver it through a reviewed cut. Decide the core boundary, repair demonstrated gaps and complete the WS12 code audit, including the [fold state review and terminal publication spike](#fold-state-audit). |
 | C. Performance and resources | Prepare the WS3 and WS9 protocols early. Measure the retained product after B and D, settle worker budgets and any justified changes, then repeat affected checks. Run [revision 35](#revision-35)'s PMwR slice with these measurements and again on the frozen build. |
 | Freeze | After the last product and identity change, freeze the API, economics, version, identities and stored formats. Rebuild the production Sharadar lake once. Record integrated results on that build. |
 | E. Documentation, onboarding and marketing | Start R2 and roxygen work early. Finish WS12 on the frozen product alongside integrated verification. [Demonstrate the recorded decision](#ws12-portability), execute the handoff and helper examples and obtain the maintainer's cold read. |
@@ -870,8 +870,11 @@ suggests the following checks within the existing audit.
 <a id="ws11-portability"></a>
 
 **Task 6. [Portable experiments](../ledgr_roadmap.md#portable-experiments).**
-Resolve the [portability RFC](../rfc/README.md#snapshot-portability) before
-cutting the repair. On Cut 50, a verified copy could list old runs and
+The maintainer accepted [synthesis revision 2](../rfc/rfc_snapshot_portability_v0_2_3_synthesis.md)
+on 2026-12-21. The [repair](../rfc/README.md#snapshot-portability) awaits
+a cut. Carry Sections 6–8 into that cut and repeat the combined handoff
+after helper bundles land, before the format freeze.
+On Cut 50, a verified copy could list old runs and
 execute a new one while completion and explanations consulted the author's
 path. Changing the working directory alone broke a relative-path case.
 

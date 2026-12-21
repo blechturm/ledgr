@@ -1,8 +1,11 @@
 # ledgr Contracts
 
-This file is the normative current-release source for shipped public behavior
-and preserved internal invariants. Code and tests are implementation evidence;
-they do not silently change these rules. When code disagrees with a clause,
+Role: living, current-release contracts.
+Status: working.
+Authority: normative for shipped public behavior and preserved internal invariants.
+
+Code and tests provide implementation evidence. They do not silently
+change these rules. When code disagrees with a clause,
 the clause stands provisionally while the defect or an authorized contract
 change is routed.
 
@@ -1098,6 +1101,8 @@ Accepted change pending:
 <a id="contract-snapshot-identity-and-verification"></a>
 ### Identity And Verification
 
+Accepted change pending: [Portable experiments and run source integrity](decisions.md#snapshot-portability).
+
 - Backtests run against sealed snapshots.
 - Snapshot hash rule 5 is the sole executable content-identity rule. The
   [rule-5 amendment](rfc/rfc_snapshot_hash_rule_5_v0_2_3_amendment.md#2-proposed-bytes-and-execution)
@@ -1257,6 +1262,8 @@ Accepted change pending:
 
 <a id="contract-snapshot-open-and-trust"></a>
 ### Open, List And Trust Boundary
+
+Accepted change pending: [Portable experiments and run source integrity](decisions.md#snapshot-portability).
 
 - Split snapshot/run DB mode must ensure the source snapshot from the snapshot
   DB while writing run artifacts to the run DB. Any reusable entry is keyed by
@@ -1788,6 +1795,8 @@ Accepted change pending:
 <a id="contract-persistence-current-format"></a>
 ### Current Store Format
 
+Accepted change pending: [Portable experiments and run source integrity](decisions.md#snapshot-portability).
+
 - Experiment-store schema 129 is the sole current store schema. It binds
   snapshot hash rule 5 and diagnostic codec rule 2. It retains
   the accounting event JSON envelope with the typed `ledger_events` columns
@@ -1968,6 +1977,8 @@ Accepted change pending:
 <a id="contract-persistence-run-discovery"></a>
 ### Run Discovery And Summaries
 
+Accepted change pending: [Portable experiments and run source integrity](decisions.md#snapshot-portability).
+
 - `ledgr_run_list()` and `ledgr_run_info()` are read-only experiment-store
   discovery APIs. In a current store, row absence for unfinished telemetry is
   missing/`NA`, not corruption.
@@ -2050,6 +2061,8 @@ Accepted change pending:
 
 <a id="contract-persistence-run-lifecycle"></a>
 ### Run Open And Metadata Lifecycle
+
+Accepted change pending: [Portable experiments and run source integrity](decisions.md#snapshot-portability).
 
 - `ledgr_run_open()` returns a `ledgr_backtest` handle for terminal `DONE` and
   availability-aware `INCOMPLETE` runs. Opening validates incomplete bounds
@@ -3111,6 +3124,8 @@ and `AAA` a held nonmember, each holding 5:
 <a id="contract-result-read-surfaces"></a>
 ### Result Reads And Explanations
 
+Accepted change pending: [Portable experiments and run source integrity](decisions.md#snapshot-portability).
+
 - Results are derived from ledger and equity tables.
 - `print()`, `summary()`, `plot()`, and `tibble::as_tibble()` must not mutate the
   backtest object or persistent run state.
@@ -3306,6 +3321,8 @@ and `AAA` a held nonmember, each holding 5:
 
 <a id="contract-result-reconstruction"></a>
 ### State Reconstruction
+
+Accepted change pending: [Portable experiments and run source integrity](decisions.md#snapshot-portability).
 
 - `ledgr_state_reconstruct()` is the public reconstruction entry point for a
   run id and DBI connection. It delegates to the shared derived-state rebuild
@@ -3830,6 +3847,8 @@ Accepted change pending:
 
 <a id="contract-verification-store-and-codebase-gates"></a>
 ### Store And Codebase Gates
+
+Accepted change pending: [Portable experiments and run source integrity](decisions.md#snapshot-portability).
 
 - Package code obtains a persistent store connection through
   `ledgr_store_open(path, mode)` or passes a borrowed, cached or

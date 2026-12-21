@@ -123,8 +123,10 @@ file holds a sealed snapshot alone or together with many experiments.
 A closed copy must work without the original machine, directory or filename.
 Keep the sealed inputs immutable. Protect existing separate-store use against
 source substitution. Public binding of external sources and repository
-management are outside v0.3.0. The [portability RFC](rfc/README.md#snapshot-portability)
-owns the trust and relocation decisions before a cut.
+management are outside v0.3.0. The maintainer accepted the
+[portability design](rfc/rfc_snapshot_portability_v0_2_3_synthesis.md)
+on 2026-12-21. The [WS11 repair](rfc/README.md#snapshot-portability)
+and independent handoff remain due.
 
 Use one redistributable example to show what data was used, why a trade
 filled and why another did not. Teach one file per project intended for
@@ -257,11 +259,11 @@ reader paths. The original evidence and rejected alternatives still apply.
   - **RNG.** Cut 4 closed the pulse-seed and caller-RNG work. Retain the
     one- and two-worker equivalence check and documented stochastic recipe.
     Wider ambient RNG detection remains parked under Cut 4 decision (11).
-  - **Walk-forward settlement.** Review how the next window receives
-    unsettled entitlements. Record whether to keep reconstruction from
-    the ledger or address a demonstrated problem before the freeze.
-    Preserve [continuous carry](contracts.md#contract-execution-walk-forward-folds)
-    and its agreement with a single run.
+  - **Walk-forward settlement.** [Cut 50](ledgr_v0_2_3_spec_packet/tickets.yml)
+    closed H10 on 2026-12-21. Keep the existing handover of unpaid
+    entitlements after sale and book cash credits in ledger order.
+    Recheck [continuous carry](contracts.md#contract-execution-walk-forward-folds)
+    against a single run during integrated verification.
   - **Debt:**
     - the defensive-code and complexity audit, including the large test
       files;

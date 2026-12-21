@@ -1,6 +1,12 @@
 # Focused Amendment: Snapshot Hash Rule 5
 
-**Status:** Revised after [Type 2 review](rfc_snapshot_hash_rule_5_v0_2_3_amendment_review.md);
+Role: record, focused rule-5 amendment.
+Status: amended 2026-12-21.
+Authority: accepted rule 5, with a pending WS11 change to Section 3 only.
+Amendments: 2026-12-21 [portable experiments, Section 7](rfc_snapshot_portability_v0_2_3_synthesis.md#7-amendments-to-accepted-texts).
+The maintainer accepted revision 2. The recovery change takes effect with the repair cut.
+
+**Original decision.** Revised after [Type 2 review](rfc_snapshot_hash_rule_5_v0_2_3_amendment_review.md).
 [focused confirmation](rfc_snapshot_hash_rule_5_v0_2_3_amendment_confirmation.md)
 returned `PASS_AFTER_PATCHES`; the four document patches are applied.
 Accepted by the maintainer on 2026-12-07; implemented by Cut 33 /
@@ -238,6 +244,9 @@ Time parent verification separately from sweep worker execution.
 
 
 ## 3. Proof and format boundary
+
+Accepted amendment 2026-12-21, pending WS11. See [explicit recovery](rfc_snapshot_portability_v0_2_3_synthesis.md#explicit-recovery)
+for the fresh proof required before writing. Rule-5 bytes and ordinary verification remain unchanged.
 
 The current hash-rule marker becomes 5 and the store schema moves to its
 next version (128 from this baseline); refresh the format fingerprint
