@@ -1,0 +1,17 @@
+"path","id","candidates","differences","same_seeds","same_params","same_returns","same_trades"
+"serial vs workers","base-clash-hand",TRUE,"",TRUE,TRUE,TRUE,TRUE
+"serial forms","base-clash-hand",TRUE,"",TRUE,TRUE,TRUE,TRUE
+"workers forms","base-clash-hand",TRUE,"",TRUE,TRUE,TRUE,TRUE
+"serial vs workers","base-clash-composed",TRUE,"",TRUE,TRUE,TRUE,TRUE
+"serial vs workers","base-plain-hand",TRUE,"",TRUE,TRUE,TRUE,TRUE
+"serial forms","base-plain-hand",TRUE,"",TRUE,TRUE,TRUE,TRUE
+"workers forms","base-plain-hand",TRUE,"",TRUE,TRUE,TRUE,TRUE
+"serial vs workers","base-plain-composed",TRUE,"",TRUE,TRUE,TRUE,TRUE
+"serial vs workers","edit-clash-hand",TRUE,"",TRUE,TRUE,TRUE,TRUE
+"serial forms","edit-clash-hand",TRUE,"",TRUE,TRUE,TRUE,TRUE
+"workers forms","edit-clash-hand",TRUE,"",TRUE,TRUE,TRUE,TRUE
+"serial vs workers","edit-clash-composed",TRUE,"",TRUE,TRUE,TRUE,TRUE
+"serial vs workers","edit-plain-hand",TRUE,"",TRUE,TRUE,TRUE,TRUE
+"serial forms","edit-plain-hand",TRUE,"",TRUE,TRUE,TRUE,TRUE
+"workers forms","edit-plain-hand",TRUE,"",TRUE,TRUE,TRUE,TRUE
+"serial vs workers","edit-plain-composed",TRUE,"",TRUE,TRUE,TRUE,TRUE

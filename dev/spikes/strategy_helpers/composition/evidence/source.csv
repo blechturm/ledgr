@@ -1,0 +1,77 @@
+"id","verified","warnings","text"
+"base-clash-hand",TRUE,"","function (ctx, params)
+{
+    target <- min(4, params$goal)
+    held <- ctx$hold()
+    held[1] <- held[1] + min(2, max(-2, target - held[1]))
+    held
+}"
+"base-clash-composed",TRUE,"","function (ctx, params)
+{
+    move_book <- (function() {
+        limit_step <- function(gap) min(2, max(-2, gap))
+        function(ctx, goal) {
+            q <- ctx$hold()
+            q[1] <- q[1] + limit_step(goal - q[1])
+            q
+        }
+    })()
+    limit_step <- function(x) min(4, x)
+    move_book(ctx, limit_step(params$goal))
+}"
+"base-plain-hand",TRUE,"","function (ctx, params)
+{
+    held <- ctx$hold()
+    held[1] <- held[1] + min(2, max(-2, params$goal - held[1]))
+    held
+}"
+"base-plain-composed",TRUE,"","function (ctx, params)
+{
+    move_book <- (function() {
+        limit_step <- function(gap) min(2, max(-2, gap))
+        function(ctx, goal) {
+            q <- ctx$hold()
+            q[1] <- q[1] + limit_step(goal - q[1])
+            q
+        }
+    })()
+    move_book(ctx, params$goal)
+}"
+"edit-clash-hand",TRUE,"","function (ctx, params)
+{
+    target <- min(4, params$goal)
+    held <- ctx$hold()
+    held[1] <- held[1] + min(1, max(-2, target - held[1]))
+    held
+}"
+"edit-clash-composed",TRUE,"","function (ctx, params)
+{
+    move_book <- (function() {
+        limit_step <- function(gap) min(1, max(-2, gap))
+        function(ctx, goal) {
+            q <- ctx$hold()
+            q[1] <- q[1] + limit_step(goal - q[1])
+            q
+        }
+    })()
+    limit_step <- function(x) min(4, x)
+    move_book(ctx, limit_step(params$goal))
+}"
+"edit-plain-hand",TRUE,"","function (ctx, params)
+{
+    held <- ctx$hold()
+    held[1] <- held[1] + min(1, max(-2, params$goal - held[1]))
+    held
+}"
+"edit-plain-composed",TRUE,"","function (ctx, params)
+{
+    move_book <- (function() {
+        limit_step <- function(gap) min(1, max(-2, gap))
+        function(ctx, goal) {
+            q <- ctx$hold()
+            q[1] <- q[1] + limit_step(goal - q[1])
+            q
+        }
+    })()
+    move_book(ctx, params$goal)
+}"
