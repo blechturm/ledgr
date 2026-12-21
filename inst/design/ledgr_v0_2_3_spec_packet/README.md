@@ -57,6 +57,8 @@ the [independent close review](ws81_close_review.md) and N1 field comparison.
 
 - [Tickets](tickets.yml) for current status, decisions, reviews and evidence.
 - [Macro plan](macro_plan.md) for the remaining release sequence.
+- [WS11 research exercise](ws11_research_exercise.md) for the draft assignments
+  and handoff supporting the [public surface audit](ws11_surface_audit.md).
 - [Lean-core interface](lean_core_interface.md) and [rules ledger](lean_core_rules_ledger.md)
   for the lean-core implementation and switch.
 - [Horizon classification](horizon_open_classification.md) for the active

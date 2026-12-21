@@ -90,6 +90,10 @@ See [H032](#h032) for where a solver might live.
 <a id="2026-12-20-infrastructure-portable-experiment-archives"></a>
 ### 2026-12-20 [infrastructure] Portable experiment archives
 
+**Scope clarified, 2026-12-21.** [Current-format portability](ledgr_roadmap.md#portable-experiments)
+belongs to WS11. This question concerns what survives a schema change or
+the deliberate omission of inputs.
+
 What could a colleague inspect read-only after the working store schema
 changes? Could a verified, versioned manifest like
 [ML4T’s result manifest](https://github.com/ml4t/backtest/blob/5b796f69eaf4e04164afa8e97ef04b558d7b0052/docs/user-guide/results.md)

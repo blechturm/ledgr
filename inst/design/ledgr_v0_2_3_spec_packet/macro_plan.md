@@ -308,7 +308,7 @@ and do not allocate ticket or workstream numbers.
 | D. Research workflow and public API | Run WS11's six tasks, resolve the helper and core-boundary decisions, then cut demonstrated repairs. Complete the WS12 code audit, including the [fold state review and terminal publication spike](#fold-state-audit). Close feature work on the existing core. |
 | C. Performance and resources | Prepare the WS3 and WS9 protocols early. Measure the retained product after B and D, settle worker budgets and any justified changes, then repeat affected checks. Run [revision 35](#revision-35)'s PMwR slice with these measurements and again on the frozen build. |
 | Freeze | After the last product and identity change, freeze the API, economics, version, identities and stored formats. Rebuild the production Sharadar lake once. Record integrated results on that build. |
-| E. Documentation and onboarding | Start the R2 decision and roxygen work early. Once the API is settled, finish the WS12 editorial pass on the frozen product alongside integrated verification. Execute the retained material and obtain the cold read. |
+| E. Documentation, onboarding and marketing | Start the R2 decision and roxygen work early. Finish the WS12 editorial pass on the frozen product alongside integrated verification. Lead with the [portable experiment](#ws12-portability), execute the handoff and obtain the cold read. |
 | F. Certification and publication | Prepare WS13 alongside B-D. After integrated evidence and E, rehearse end to end. Reserve the final cut for candidate preparation, certification and maintainer-approved promotion. |
 
 A finding that changes the product returns to its owning cut. Refresh
@@ -851,6 +851,32 @@ suggests the following checks within the existing audit.
   assumptions. Record what the public evidence establishes and what
   needs the original strategy.
 
+<a id="ws11-portability"></a>
+
+**Task 6. [Portable experiments](../ledgr_roadmap.md#portable-experiments)
+(maintainer, 2026-12-21).** Use a closed current-format store. Test a
+snapshot alone and a snapshot with runs, saved sweeps, promotion and
+walk-forward evidence. Copy to a different directory and filename. In a
+fresh process verify the copy with the original absent, then with an
+unrelated store at the old path. Neither read may depend on that path.
+Compare identities, completion, fills, cash, equity, explanations and
+selection evidence with the original. Inspect without executing strategy
+code. Separately run a new experiment on the copy and confirm isolation
+from the original and unchanged sealed inputs.
+
+For a genuinely separate snapshot, exercise the
+[split-store trust boundary](../contracts.md#contract-snapshot-open-and-trust).
+Keep a large shared input in place. Establish how a recipient can identify
+and explicitly supply the verified source without copying it per experiment.
+Refuse unavailable, damaged or mismatched inputs when required. Never guess
+by filename or silently switch sources. Bring any new public binding or
+stored-format choice to Type 2 before cutting it.
+
+Give [WS12](#ws12-portability) the smallest redistributable example that
+passes both the move and the independent read. Keep the failed relocation
+case as a regression test. A reader given a stable path to the original
+store can assess discoverability but cannot verify the portability claim.
+
 - **WS11a.** Reconcile the export census, coupling map and private adapter
   evidence with the current API. For each H4 area record what to keep,
   simplify, retire or defer, with a working replacement for any removal.
@@ -1051,6 +1077,45 @@ in the numbered v0.3.0 NEWS entry. M6 waits for CRAN.
   first-time learner, gives each kept page one role and keeps all code
   executed. Cuts before it still teach what they change (rule 7); the pass
   reorganizes and prunes rather than re-teaching each cut.
+<a id="ws12-portability"></a>
+
+**Portable experiments in teaching and marketing (maintainer, 2026-12-21).**
+Lead v0.3.0 with the [research handoff](../ledgr_roadmap.md#portable-experiments).
+Use the same small public dataset, strategy and first fill throughout.
+The implementing cut supplies working help, examples and NEWS under rule 6.
+The editorial pass takes these roles into R2 on the final API.
+
+- **README and pkgdown homepage.** Put the benefit in the opening lines.
+  One closed DuckDB file can carry the sealed data and the recorded
+  experiments. Show what the recipient can verify and explain. Link
+  directly to Quickstart and check the rendered homepage and Start Here
+  navigation. Keep the causal decision and its next-open fill visible.
+- **Quickstart.** End the first backtest with a handoff. Close the handles,
+  copy the file under a new name and start a fresh R session without the
+  original. Verify the snapshot, find the run by ID and explain the same
+  first fill from stored evidence. Show the decision and execution times,
+  quantity and price. Keep sweeps and promotion in their own guide.
+- **Experiment Store.** Teach what travels with a snapshot alone and with
+  its experiment history. Have the recipient add a run on the copy and
+  show that the original history and sealed inputs are unchanged. Explain
+  the separate-source boundary for large datasets. Include a shared
+  repository recipe only after [WS11](#ws11-portability) proves it publicly.
+- **Reproducibility and article index.** Explain inspection without running
+  strategy code, the additional source, packages and environment needed
+  for a rerun, current-format limits and the right to redistribute data.
+  Warn that the file can include strategy source and other experiments.
+  Route the research workflow map to the handoff, both guides and the
+  existing selection material. Preserve R2's single home for each topic.
+- **Launch copy.** Prepare the v0.3.0 NEWS lead and GitHub Release summary
+  before rehearsal. Link the headline to the worked handoff. Limit claims
+  to the verified configuration. Omit unproved repository services,
+  simultaneous editing, cross-version archives and automatic recovery
+  of external dependencies.
+
+In the maintainer's cold read, start at the homepage. Can the reader
+find the example, explain the trade from the copy and identify what
+they may share and what they would need to rerun it?
+
 - **Dedicated teaching editorial pass (maintainer, 2026-11-27).** WS12 owns
   a continuous first-reader pass through Quickstart, Strategy Basics,
   Strategy Authoring Tools and their handoffs to Causal History, Minimum
@@ -1125,6 +1190,19 @@ in the numbered v0.3.0 NEWS entry. M6 waits for CRAN.
 
 [Revision 32](#revision-32) separates early repair of the release checks
 from the final publication cut.
+
+<a id="ws13-portability"></a>
+
+**Verify the portability headline.** During rehearsal, give an independent
+reader on another supported machine the closed public example, the installed
+candidate and the published instructions as rendered for review. With no
+access to the sender's paths or R session, have them verify the snapshot,
+locate the run, explain the first fill and add a separate run. Compare
+the original identity and trade evidence with [WS11](#ws11-portability).
+Check the README, built homepage, installed guides, NEWS and draft GitHub
+Release against that demonstration. Record the outcome with the existing
+candidate evidence. A failed handoff returns to its owning cut before
+certification. Publish only through the approved release process.
 
 - **Early site check.** After WS12 repairs the reference index flagged
   by [Cut 47](ws77_close_review.md), run `dev/build-site.R` in a clean
@@ -3002,6 +3080,7 @@ work and refresh evidence whose inputs changed.
   remaining rule-17 findings.
 - **Research workflow.** Verify cash refusals and the run-list warning.
   The H10 decision is recorded in [Cut 50](tickets.yml). Resolve findings from the six workflows.
+  Demonstrate the [portable handoff](#ws11-portability) without the original path.
   Record the C3 placement, U3 helper and C10 boundary decisions, and
   close justified API repairs and the M1 audit.
 - **Integrated evidence.** Freeze the v0.3.0 product and formats, rebuild
@@ -3016,7 +3095,8 @@ work and refresh evidence whose inputs changed.
   reference and manual updates, and background moves to blechturm.com.
   Verify the README, rendered articles, site and installed links,
   v0.3.0 NEWS and standing claim limits. Pass the maintainer's cold read
-  on the executed strategy examples.
+  on the executed strategy examples and [portable experiment](#ws12-portability).
+  Verify the [headline and release copy](#ws13-portability) in rehearsal.
 - **Release.** Resolve the WS13 amendment and pass the full rehearsal.
   Verify the whole suite in both debug modes and debug parity, blocking
   lint, package build and checks, Linux, Windows, R floor, minimum

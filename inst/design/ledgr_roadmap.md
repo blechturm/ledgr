@@ -64,7 +64,7 @@ name commit `7539be45`; its packet is the durable release record.
 | v0.2.0.1 | Released | Availability performance, resume repair, and benchmark closeout. | [packet](ledgr_v0_2_0_1_spec_packet/) |
 | v0.2.1.0 | Released 2026-10-01 | Accounting consolidation, equity events, strategy context, and release hardening. | [packet](ledgr_v0_2_0_2_spec_packet/) |
 | v0.2.2 | Released 2026-10-27 | Long-window point-in-time research, causal history, recursive indicators, scheduling, current-only persistence, and release evidence. | [packet](ledgr_v0_2_2_spec_packet/); [tickets](ledgr_v0_2_2_spec_packet/tickets.yml) |
-| v0.3.0 | In development | One execution core for causal research and results that another researcher can reopen and explain. | [existing v0.2.3 packet](ledgr_v0_2_3_spec_packet/) |
+| v0.3.0 | In development | Portable backtesting experiments in R. Share sealed data and experiment history so a colleague can verify the inputs, explain a trade and continue the research. | [existing v0.2.3 packet](ledgr_v0_2_3_spec_packet/) |
 
 <a id="next-release"></a>
 
@@ -76,16 +76,18 @@ There is no intervening v0.2.3 release. The packet directory, its
 `packet: "v0.2.3"` key, RFCs, review and benchmark paths, cut numbers,
 workstream IDs and LDG sequence stay intact. Continue in the same packet.
 
-The release is ready when a researcher can import and seal data, write a
-causal strategy, understand a fill or a refusal, test a selection on
-held-out data and hand a run to someone else to reopen and explain.
+**Portable experiments are a headline feature of v0.3.0** (maintainer,
+2026-12-21). A researcher can import and seal data, write a causal strategy,
+understand a fill or a refusal and test a selection on held-out data.
+The demonstration ends when a colleague opens a copy of the experiment
+on another machine, verifies the inputs and explains the same trade.
 
 | Release outcome | What remains for v0.3.0 |
 | --- | --- |
 | Economic evidence | Make cash refusals visible, correct the incomplete-run warning, restore the terminal release check and review how unsettled entitlements cross walk-forward windows. |
 | Research workflow | Test the public API on real tasks, repair demonstrated gaps and decide the core and adapter boundary. |
 | Resource guidance | Compare ledgr with v0.2.2, verify parity and report time and memory by workload and worker count. |
-| Teaching | Finish the documentation and maintenance work below. Execute the retained examples and pass the maintainer's cold read. |
+| Teaching and marketing | Lead the README, pkgdown homepage and release notes with the [portable handoff](#portable-experiments). Teach it in Quickstart, execute the retained examples and pass the maintainer's cold read. |
 | Publication | Freeze product and data formats, rebuild the Sharadar lake once, rehearse and promote one certified v0.3.0 candidate. |
 
 The [remaining order](ledgr_v0_2_3_spec_packet/macro_plan.md#remaining-order)
@@ -103,7 +105,30 @@ Use six tasks to decide where the public workflow needs repair.
 4. Explain a missing or rejected trade from the stored evidence.
 5. Compare candidates on training data and evaluate the selection on
    held-out data.
-6. Reopen a colleague's run and reproduce the result.
+6. Copy a colleague's closed experiment store to a new location, reopen
+   the run there and reproduce the result.
+
+<a id="portable-experiments"></a>
+**Portable experiments (maintainer, 2026-12-21).** A researcher can share
+a sealed snapshot on its own or with the experiment history in its store.
+For v0.3.0 a self-contained, current-format copy must work without the
+original machine or path. The recipient can verify the snapshot, inspect
+the recorded research and run a new experiment on the copy. The sealed
+inputs remain immutable. A rerun still needs any external dependencies.
+
+Use one redistributable example to connect causal decisions, verified
+inputs, trade explanations and portability. The README and site should
+show what a colleague can do with one closed DuckDB file and point to
+the executable Quickstart. [WS12](ledgr_v0_2_3_spec_packet/macro_plan.md#ws12-portability)
+owns the teaching and release copy. [WS13](ledgr_v0_2_3_spec_packet/macro_plan.md#ws13-portability)
+checks the headline against an independent handoff before publication.
+
+For large or licensed data, distinguish sharing a file from granting
+access to a centrally held snapshot. Teach and advertise a shared-source
+workflow only once the public API demonstrates it against the same verified inputs.
+[WS11](ledgr_v0_2_3_spec_packet/macro_plan.md#ws11-portability) owns the
+handoff checks and the boundary with separate stores. Repository services
+and [long-lived archives](horizon.md#h103) are separate design questions.
 
 For tasks 4 and 6 start from the executed [missing trim and reopened
 explanation](../../vignettes/survivorship-bias.qmd) and its
