@@ -90,7 +90,11 @@ The maintainer closed WS85 on 2026-12-22 after the third correction.
 places D1 outside supported use. WS86 closed after the
 [initial review](ws86_close_review_1.md) and a [focused pass](ws86_close_review_2.md).
 WS87 closed after the [initial review](ws87_close_review_1.md) and a
-[focused pass](ws87_close_review_2.md). WS88 is next. The 2026-12-22
+[focused pass](ws87_close_review_2.md). WS88 closed after the
+[initial review](ws88_close_review_1.md) and focused passes at 8f0055a0 and
+[d89ef2a2](ws88_close_review_3.md). The second pass covered the restored
+Cut 51 admission rule.
+WS89 is next. The 2026-12-22
 [measurement amendment](tickets.yml) retains the failed wide-fold result
 and moves the full timing and memory gates to WS90 at cut close.
 

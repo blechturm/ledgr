@@ -12985,10 +12985,31 @@ workstreams:
   - id: 88
     name: "Finish verified publication without research code"
     cut: 52
-    status: "planned"
+    status: "complete"
     depends_on_workstream: 87
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3381 and before workstream 89", reason: "One transaction, terminal proof, exact state including the opening book, rollback and idempotence without strategy admission."}
+    close_review: >-
+      Round 1, fresh Claude CLI Fable 5.2 high, Type 1 REVISE at
+      fe318121. See [ws88_close_review_1.md](ws88_close_review_1.md).
+      Corrected mixed indicator identity and matched live retry counts
+      in 8f0055a0. Round 2, fresh Claude CLI Fable 5.2 high, focused
+      Type 1 PASS at 8f0055a0. The suite caught a live admission
+      regression in the additional split-source change. Restored LDG-3368
+      and verified both entry points in d89ef2a2. Round 3, fresh Claude
+      CLI Fable 5.2 high, focused Type 1 PASS at d89ef2a2.
+      See [ws88_close_review_3.md](ws88_close_review_3.md). Added the
+      requested supersession note and recorded the final installed result.
+    acceptance: >-
+      Accepted 2026-12-22 under the maintainer's intermediate workstream
+      delegation. LDG-3381 complete. WS89 is next. Timing and H1 remain
+      open for LDG-3385, including warm live retry proof costs.
+    verification: >-
+      Windows R 4.6.1, installed d89ef2a2, debug on, all 77 topics.
+      10,708 passed, zero failures, errors, skips or warnings.
+      1,148 focused expectations passed. The package check with examples
+      and the separate article check passed. See the WS88 sections in
+      dev/bench/v0_2_3_cut52_helpers/README.md for commands and limits.
   - id: 89
     name: "Compose declared helpers into an ordinary executable strategy"
     cut: 52
@@ -24620,7 +24641,7 @@ tickets:
   - id: "LDG-3381"
     title: "Publish a proven terminal fold without strategy execution"
     workstream: 88
-    status: "planned"
+    status: "complete"
     priority: "P1"
     effort: "L"
     dependencies: []
@@ -24649,7 +24670,27 @@ tickets:
         refusal and missing-proof controls. Repeat from a new connection.
         Inject failure before commit and verify full rollback and caller transaction
         safety. Retain the Cut 51 adversarial source and zero-write controls.
-    evidence: []
+    evidence:
+      - >-
+        fe318121, 8f0055a0 and d89ef2a2. See dev/bench/v0_2_3_cut52_helpers/README.md
+        WS88 and corrections 1 and 2 for installed commands and results. The
+        moved-file handoff without the author package verified eight calls,
+        one transaction and fresh root each, zero folds, research code or
+        ledgr clocks. The live retry counts compare the pinned base, WS87
+        and WS88. Both entries reproduced exact equity for the mixed
+        indicator and refused misplaced stops without writes. No change
+        to snapshot or run identity, stored format or execution semantics.
+      - >-
+        Under S15 and U1, replaced only the empty-prefix refusal in
+        test-persistence-completion-evidence.R. The original fixture failed
+        on fc18de5c and now returns the opening book and typed empty
+        tables. test-state-reconstruction.R crosses FAILED and RUNNING
+        with both prefix shapes, verifies later fills, missing and corrupt
+        proof, split-source removal and return, repeat repair, scheduled
+        reopening and rollback at commit. Caller transactions and Cut 51
+        source substitution and zero-write controls passed. The full installed
+        suite on d89ef2a2 passed 10,708 checks. See the
+        contract-result-reconstruction rule group.
   - id: "LDG-3382"
     title: "Declare and compose reachable helper definitions once"
     workstream: 89

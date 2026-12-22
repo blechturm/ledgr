@@ -61,6 +61,13 @@ Read-only repository files and searches only. No shell, external services, deleg
 
 ## Author verification and routing
 
+**Supersession, 2026-12-22.** The split-source disposition below describes
+8f0055a0. The suite exposed a conflict with LDG-3368. At d89ef2a2 a failed
+live source check again records FAILED before publication. Store-only
+refusal and refusal inside publication still leave every row unchanged.
+See [correction 2](../../../dev/bench/v0_2_3_cut52_helpers/README.md#ws88-correction-2)
+and the [final review](ws88_close_review_3.md). F1 and F2 stand.
+
 - F1 reproduced on fe318121 through both entries with an admitted custom
   indicator. Both falsely refused an unchanged config. The ordinary nested
   reader stays in place. If the stored bytes do not round-trip, preserve
