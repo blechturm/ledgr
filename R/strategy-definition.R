@@ -94,7 +94,7 @@ ledgr_strategy_prepare_definition <- function(fn, label = "strategy", recorded =
                         !ledgr_strategy_same_definition(utils::removeSource(original), expr))) {
     problems$source <- sprintf("%s cannot round-trip exactly. Use an exactly representable expression or params.",label)
   }
-  scope <- ledgr_strategy_scope(if (is.null(expr)) original else expr)
+  scope <- ledgr_strategy_scope(if (length(problems)) original else expr)
   # Also include private fields inside a default even when the name is
   # hidden from all.names() by the pairlist of formals.
   reason <- ledgr_strategy_policy(original, scope)

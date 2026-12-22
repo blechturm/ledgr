@@ -2,9 +2,9 @@
 # the current statement. Function arguments are promises: seeing a formal
 # does not by itself prove that R will stop there in function position.
 ledgr_strategy_scope <- function(definition) {
-  calls <- values <- ambiguous <- dynamic <- strings <- setters <- character()
+  calls <- values <- ambiguous <- dynamic <- strings <- character()
   packages <- exports <- operators <- character()
-  functions <- list()
+  obligations <- list()
   qualified_functions <- list()
   functionals <- ledgr_strategy_functionals()
   mutations <- character()
@@ -21,7 +21,10 @@ ledgr_strategy_scope <- function(definition) {
           else child$sites <- c(child$sites, list(site))
         } else if (call) {
           if (name %in% frame$args && !name %in% frame$written) {
-            frame$required <- unique(c(frame$required, name))
+            if (!name %in% frame$required) {
+              frame$required <- c(frame$required, name)
+              obligations[[length(obligations) + 1L]] <<- list(frame = frame, name = name)
+            }
           } else ambiguous <<- c(ambiguous, name)
         }
         return(invisible(NULL))
@@ -56,7 +59,7 @@ ledgr_strategy_scope <- function(definition) {
     f$escaped <- !assigned && is.null(site)
     f$sites <- if (is.null(site)) list() else list(site)
     f$expr <- expr
-    functions[[length(functions) + 1L]] <<- f
+    f$prior <- character()
     for (i in seq_along(expr[[2L]])) {
       if (!identical(expr[[2L]][[i]], quote(expr = ))) visit(expr[[2L]][[i]], f)
     }
@@ -67,8 +70,7 @@ ledgr_strategy_scope <- function(definition) {
   write <- function(name, f, certain, child = NULL) {
     if (name %in% f$prior || name %in% f$required) ambiguous <<- c(ambiguous, name)
     if (!is.null(f$functions[[name]])) {
-      # A previously proved local call cannot fall through after rebinding.
-      ambiguous <<- c(ambiguous, name)
+      if (!certain || is.null(child)) ambiguous <<- c(ambiguous, name)
       f$functions[[name]] <- NULL
     }
     if (certain) {
@@ -143,15 +145,15 @@ ledgr_strategy_scope <- function(definition) {
       if (is.call(lhs)) {
         # Replacement reads the object and invokes the setter, not just
         # the getter. A subassignment can invalidate a callable formal.
-        target <- ledgr_strategy_call_head_name(lhs)
-        if (ledgr_strategy_is_attr_ctx_call(lhs)) mutations <<- c(mutations, "attr(ctx, ...) <- ...")
-        if (!is.na(target) && !grepl("::", target, fixed = TRUE)) {
-          setter <- paste0(target, "<-")
-          use(setter, f, TRUE)
-          setters <<- c(setters, setter)
-        }
         visit(lhs, f)
-        while (is.call(lhs) && length(lhs) >= 2L) lhs <- lhs[[2L]]
+        while (is.call(lhs) && length(lhs) >= 2L) {
+          target <- ledgr_strategy_call_head_name(lhs)
+          if (ledgr_strategy_is_attr_ctx_call(lhs)) mutations <<- c(mutations, "attr(ctx, ...) <- ...")
+          if (!is.na(target) && !grepl("::", target, fixed = TRUE)) {
+            use(paste0(target, "<-"), f, TRUE)
+          }
+          lhs <- lhs[[2L]]
+        }
         if (is.symbol(lhs) && as.character(lhs) %in% f$locals) write(as.character(lhs), f, FALSE)
       } else if (is.symbol(lhs) && head != "<<-") {
         write(as.character(lhs), f, certain, child)
@@ -202,27 +204,30 @@ ledgr_strategy_scope <- function(definition) {
   scope(definition, NULL)
   # A call site's binding evidence must dominate every call, including
   # omitted arguments. Reject indirection when we cannot enumerate calls.
-  for (f in rev(functions)) {
-    if (!length(f$required)) next
-    if (f$escaped || !length(f$sites)) {
-      ambiguous <- c(ambiguous, f$required)
+  # Passing a formal through another function adds a new obligation.
+  # Each (frame, formal) is enqueued once, regardless of declaration order.
+  index <- 0L
+  while (index < length(obligations)) {
+    index <- index + 1L
+    f <- obligations[[index]]$frame
+    name <- obligations[[index]]$name
+    if (f$escaped || !length(f$sites) || name %in% f$written) {
+      ambiguous <- c(ambiguous, name)
       next
     }
     template <- eval(f$expr, baseenv())
     for (site in f$sites) {
       matched <- tryCatch(match.call(template, site$node), error = function(e) NULL)
-      for (name in f$required) {
-        supplied <- name %in% names(matched)
-        if (is.null(matched) || name %in% f$written ||
-            (!supplied && identical(f$expr[[2L]][[name]], quote(expr = ))) ||
-            !if (supplied) prove(matched[[name]], site$frame) else prove(f$expr[[2L]][[name]], f)) {
-          ambiguous <- c(ambiguous, name)
-        }
+      ok <- if (is.null(matched)) FALSE else if (name %in% names(matched)) {
+        prove(matched[[name]], site$frame)
+      } else {
+        !identical(f$expr[[2L]][[name]], quote(expr = )) && prove(f$expr[[2L]][[name]], f)
       }
+      if (!ok) ambiguous <- c(ambiguous, name)
     }
   }
   list(calls = unique(calls), values = unique(values), ambiguous = unique(ambiguous),
-       dynamic = unique(dynamic), strings = unique(strings), setters = setters,
+       dynamic = unique(dynamic), strings = unique(strings),
        mutations = mutations, supers = supers, qualified_functions = qualified_functions,
        qualified = list(package = packages, name = exports, operator = operators))
 }

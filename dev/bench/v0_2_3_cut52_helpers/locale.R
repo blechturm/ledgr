@@ -1,6 +1,7 @@
 # Rscript --vanilla locale.R write|read <directory> utf8|ascii
-# Fresh sessions, same R version within each direction. Serializing the input
-# language object here (never in ledgr) preserves identifiers for the C reader.
+# Fresh sessions, same R version within each direction. R's C-locale RDS
+# reader itself transliterates symbol names. Transport text only. Build
+# original symbols under UTF-8 before testing admission in a C session.
 library(ledgr)
 args <- commandArgs(TRUE)
 utf8 <- args[3]=="utf8"
@@ -36,8 +37,8 @@ if (args[1]=="write") {
       stopifnot(x$preflight$allowed,identical(read_fn(x$source)(NULL,NULL),fn(NULL,NULL)))
     }
   } else unicode <- list()
-  saveRDS(list(ascii=lapply(ascii,`[[`,"source"),unicode=unicode,
-               text=lapply(unicode,function(f) prepare(f)$source)),path)
+  saveRDS(list(ascii=lapply(ascii,`[[`,"source"),
+               text=lapply(unicode,function(f) charToRaw(enc2utf8(prepare(f)$source)))),path)
 } else {
   a <- readRDS(file.path(box,"ascii.rds"))
   u <- readRDS(file.path(box,"utf8.rds"))
@@ -47,15 +48,24 @@ if (args[1]=="write") {
     stopifnot(identical(f(NULL,NULL),plain[[i]](NULL,NULL)),
               identical(prepare(f,recorded=list())$source,u$ascii[[i]]))
   }
-  for (i in seq_along(u$unicode)) {
-    fn <- u$unicode[[i]]
+  texts <- lapply(u$text,function(raw) {
+    value <- rawToChar(raw)
+    Encoding(value) <- "UTF-8"
+    value
+  })
+  if (!utf8) {
+    for (text in texts) refuse(read_fn(text))
+    loc <- if (.Platform$OS.type=="windows") "English_United States.utf8" else "C.UTF-8"
+    stopifnot(nzchar(Sys.setlocale("LC_CTYPE",loc)), l10n_info()[["UTF-8"]])
+  }
+  inputs <- lapply(texts,function(s) eval(parse(text=s,keep.source=FALSE)[[1]],baseenv()))
+  if (!utf8) stopifnot(Sys.setlocale("LC_CTYPE","C")=="C", !l10n_info()[["UTF-8"]])
+  for (i in seq_along(inputs)) {
+    fn <- inputs[[i]]
     if (utf8) {
-      stopifnot(identical(prepare(fn)$source,u$text[[i]]),
-                identical(read_fn(u$text[[i]])(NULL,NULL),fn(NULL,NULL)))
-    } else {
-      refuse(prepare(fn))
-      refuse(read_fn(u$text[[i]]))
-    }
+      stopifnot(identical(prepare(fn)$source,texts[[i]]),
+                identical(read_fn(texts[[i]])(NULL,NULL),fn(NULL,NULL)))
+    } else refuse(prepare(fn))
   }
   if (!utf8) refuse(read_fn(escape))
   file <- tempfile()
