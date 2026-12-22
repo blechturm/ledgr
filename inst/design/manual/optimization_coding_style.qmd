@@ -313,6 +313,14 @@ still asks whether a one-caller extraction reduces risk or only adds surface.
      carrier and returns it; no hidden mutation across stages.
   6. **Explain the indexing.** Every non-obvious mask, offset or segment
      expression carries a one-line comment saying why.
+- **Preserve future acceleration options.** Where it also improves clarity,
+  testability or current R performance, separate numerical operations from
+  economic policy. Keep inputs, outputs and state ownership explicit. Use
+  typed representations and preserve deterministic operation order. For
+  example, keep the rule that determines fill order separate from the
+  arithmetic that consumes fills in that order. Avoid speculative wrappers,
+  duplicate implementations and restrictions imposed solely by a prospective
+  compiler.
 - **Compute at the frequency of change** (maintainer, 2026-10-30). Compute
   an expensive value at the lowest frequency at which its inputs can change
   (per run, per pulse, per fill, per event) and carry it forward, rather

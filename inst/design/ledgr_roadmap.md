@@ -435,6 +435,29 @@ another release or committing the [parked designs](horizon.md#open).
   evidence against the current R kernel. The historical compiled sweep
   numbers cannot qualify it.
 
+### Canonical R and native acceleration
+
+Keep one economic fold. Contracts define behaviour and canonical R remains
+the executable oracle. Developers must be able to implement, test and ship
+every new economic capability in R without waiting for accelerator support.
+[Execution policy](rfc/rfc_core_extension_architecture_v0_2_3_synthesis.md#3-mechanisms-and-their-limits)
+stays in the fold. A new capability may narrow where an accelerator applies.
+
+Assess [maturity](horizon.md#h118) for each numerical operation. For example,
+the arithmetic for consuming an ordered lot can remain stable while rules
+for borrowing, settlement or corporate actions evolve. Check the assumptions
+about inputs, state and ordering against foreseeable extensions before
+committing to a native implementation.
+
+First remove redundant work, share immutable preparation where safe and
+improve representation and allocation in R. Pursue a native kernel only
+when a measured bottleneck limits a real research workflow and the expected
+end-to-end benefit justifies ongoing maintenance and verification. Use the
+[compiled execution review](rfc/README.md#compiled-execution-review)
+to weigh those costs and plan for withdrawal. [Generation from R](horizon.md#h094)
+remains an open question. This direction schedules no implementation and
+changes no dependency or runtime default.
+
 ## Boundary
 
 The design tree stays under `inst/design` as source-checkout evidence and is

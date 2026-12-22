@@ -40,10 +40,30 @@ H numbers identify notes independently of the macro plan's inventory codes.
 The original classification covers H001–H100. The
 [supplement](ledgr_v0_2_3_spec_packet/horizon_open_classification.md#supplement-2026-12-21)
 records H101–H109. The [next supplement](ledgr_v0_2_3_spec_packet/horizon_open_classification.md#supplement-2026-12-22)
-records H110–H117. The dated ML4T links illustrate that engine’s approach to
+records H110–H118. The dated ML4T links illustrate that engine’s approach to
 the questions raised for ledgr.
 
 ## Open
+
+<a id="h118"></a>
+### 2026-12-22 [execution] Economic maturity and selective native acceleration
+
+Which operations stay stable as ledgr adds short selling, leverage,
+outstanding orders, intraday execution, corporate actions or new asset
+classes? Could lot arithmetic, valuation, ordered cash scans, affordability
+checks or reconciliation be accelerated independently of the policies
+that supply their inputs?
+
+Would the time saved after data transfers justify ongoing verification?
+Could a new capability narrow an accelerator's use, or make it worth
+retiring, while the same fold continues to work in canonical R? The
+[former spot-FIFO implementation](horizon_archive.md#open-036) required
+changes across eleven R files and assertions across eight test files.
+
+See [H094](#h094) for generation from R, [H077](#h077) for combining
+planning and application, [H117](#h117) for shared preparation and the
+[compiled execution route](rfc/README.md#compiled-execution-envelope)
+for any implementation proposal.
 
 <a id="h117"></a>
 ### 2026-12-22 [execution] Shared preparation and partial batching across independent books
@@ -663,8 +683,23 @@ entry's session-identity framing.
 <a id="2026-11-03-execution-quickr-kernel-generator"></a>
 ### 2026-11-03 [execution] quickr as a build-time generator for numerical kernels
 
-Would generating numerical kernels at build time justify the toolchain and
-reproducibility costs? The spike supplies evidence only. The fold uses R FIFO.
+Could one readable R function serve as the independently executable oracle
+and the source for a generated native kernel? When a [measured need](#h118)
+arises, how would ahead-of-time generation during package development or
+build, runtime compilation and improvements in GNU R compare?
+
+Consider language restrictions, missing values, numerical equivalence,
+state ownership, debugging and reproducible builds across platforms.
+Would reduced source duplication justify compilation latency, generated
+code review and dependence on the toolchain? Compare whole calls. In the
+[quickr FIFO experiment](../../dev/spikes/lean_fifo/README.md#compiled-with-quickr)
+the larger workload took 7.5 microseconds per block for arithmetic alone,
+81 with the wrapper and 190 in lean R.
+
+Keep ordinary R independently runnable and avoid adopting a compiler's
+subset in advance. The [compiler experiments](../../dev/spikes/compiler-native-functions/REPORT.md)
+supply evidence only. The fold uses R FIFO and the existing decision
+against a new compiler dependency stands.
 
 <details>
 <summary>Original note (H094)</summary>
