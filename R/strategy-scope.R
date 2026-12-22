@@ -116,24 +116,30 @@ ledgr_strategy_scope <- function(definition) {
   }
 
   # A default or nested closure may be forced after a later assignment.
-  # Look for shadowing before giving a bare name special syntax.
-  binds <- function(x, name) {
-    if (is.call(x)) {
-      op <- x[[1L]]
-      if (identical(op, quote(`function`))) return(FALSE)
-      if (is.symbol(op) && as.character(op) %in% c("<-", "=", "for") &&
-          length(x) >= 2L && identical(x[[2L]], as.name(name))) return(TRUE)
-      if (identical(op, quote(quote)) || identical(op, quote(base::quote))) return(FALSE)
-    } else if (!is.pairlist(x)) return(FALSE)
-    for (i in seq_along(x)) {
-      if (!identical(x[[i]], quote(expr = )) && binds(x[[i]], name)) return(TRUE)
+  # Collect potential shadowing once per lexical frame, including writes
+  # in defaults. Nested functions have their own frames.
+  potential_bindings <- function(expr) {
+    found <- names(expr[[2L]])
+    scan <- function(x) {
+      if (is.call(x)) {
+        op <- x[[1L]]
+        if (identical(op, quote(`function`)) || identical(op, quote(quote)) ||
+            identical(op, quote(base::quote))) return(invisible(NULL))
+        if (is.symbol(op) && as.character(op) %in% c("<-", "=", "for") &&
+            length(x) >= 2L && is.symbol(x[[2L]])) found <<- c(found, as.character(x[[2L]]))
+      } else if (!is.pairlist(x)) return(invisible(NULL))
+      for (i in seq_along(x)) {
+        if (!identical(x[[i]], quote(expr = ))) scan(x[[i]])
+      }
     }
-    FALSE
+    scan(expr[[2L]])
+    scan(expr[[3L]])
+    unique(c(found, character()))
   }
   is_local <- function(name, f) {
     while (!is.null(f)) {
-      if (name %in% c(f$locals, f$uncertain) || binds(f$expr[[2L]], name) ||
-          binds(f$expr[[3L]], name)) return(TRUE)
+      if (is.null(f$potential)) f$potential <- potential_bindings(f$expr)
+      if (name %in% f$potential) return(TRUE)
       f <- f$parent
     }
     FALSE
@@ -195,9 +201,14 @@ ledgr_strategy_scope <- function(definition) {
       # Formula construction does not execute assignments in the model.
       certain <- FALSE
     }
+    # A locally defined control operator can ignore any of its promises.
+    # Keep analysing its arguments, without assuming base control flow.
+    if (head %in% c("if", "while", "for", "repeat", "{", "<-", "=") && is_local(head, f)) {
+      head <- ""
+    }
     # A promise need not be forced. Its block is sequential if entered,
     # but a write cannot establish a definite binding outside that block.
-    if (!certain && head %in% c("{", "if")) {
+    if (!certain && head %in% c("{", "if", "while", "for", "repeat")) {
       branch(x, f, formula)
       return(invisible(NULL))
     }
@@ -242,7 +253,7 @@ ledgr_strategy_scope <- function(definition) {
       return(invisible(NULL))
     }
     if (head == "for" && n == 4L) {
-      visit(x[[3L]], f, formula = formula)
+      visit(x[[3L]], f, TRUE, formula)
       name <- as.character(x[[2L]])
       locals <- f$locals
       write(name, f, TRUE)
@@ -252,7 +263,7 @@ ledgr_strategy_scope <- function(definition) {
       return(invisible(NULL))
     }
     if (head %in% c("while", "repeat")) {
-      if (head == "while") visit(x[[2L]], f, formula = formula)
+      if (head == "while") visit(x[[2L]], f, TRUE, formula)
       branch(x[[n]], f, formula)
       return(invisible(NULL))
     }
@@ -269,10 +280,19 @@ ledgr_strategy_scope <- function(definition) {
         dynamic <<- c(dynamic, functional)
       }
     }
-    # Only propagate definite writes through strict primitives. Ordinary
-    # calls can ignore promises, and && and || can skip the second one.
-    strict <- certain && !formula && head %in% c("(", "length", "!", ">", ">=", "<", "<=", "==", "!=") &&
-      !is_local(head, f)
+    # Base builtins evaluate their arguments. A closure need not, except
+    # for the known strict .Internal wrapper inherits(). Do not consult a
+    # user's bindings here. Resolution still checks each unqualified head.
+    strict <- first <- FALSE
+    if (certain && !formula && nzchar(head)) {
+      qualified <- startsWith(head, "base::")
+      key <- if (qualified) substring(head, 7L) else head
+      if ((qualified || !is_local(key, f)) && exists(key, baseenv(), inherits = FALSE) &&
+          !bindingIsActive(key, baseenv())) {
+        strict <- key == "inherits" || typeof(get(key, baseenv(), inherits = FALSE)) == "builtin"
+        first <- key %in% c("&&", "||")
+      }
+    }
     if (n > 1L) for (i in 2:n) {
       if (identical(x[[i]], quote(expr = ))) next
       if (i == 3L && head %in% c("$", "@", "$<-", "@<-")) {
@@ -281,7 +301,7 @@ ledgr_strategy_scope <- function(definition) {
         }
         next
       }
-      visit(x[[i]], f, strict, formula)
+      visit(x[[i]], f, strict || (first && i == 2L), formula)
     }
     invisible(NULL)
   }

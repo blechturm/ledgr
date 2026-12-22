@@ -92,7 +92,8 @@ ledgr_strategy_policy <- function(expr, scope) {
     return(paste("Use an explicit function instead of dynamic lookup in", paste(scope$dynamic, collapse = ", ")))
   }
   if (length(scope$ambiguous)) {
-    return(paste("Uncertain local binding. Rename or qualify",paste(scope$ambiguous, collapse = ", ")))
+    return(paste("Uncertain local binding:", paste(scope$ambiguous, collapse = ", "),
+                 "Assign it before the condition or call, or qualify an external name."))
   }
   NULL
 }

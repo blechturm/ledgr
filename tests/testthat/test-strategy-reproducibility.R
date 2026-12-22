@@ -969,3 +969,52 @@ test_that("user masks and unknown promises refuse without reading their values",
   expect_identical(prepare(fn)$fn(NULL, NULL), 1)
   expect_identical(prepare(function(ctx, params) pi)$fn(NULL, NULL), base::pi)
 })
+
+test_that("only guaranteed evaluations establish bindings for later reads", {
+  prepare <- ledgr:::ledgr_strategy_prepare_definition
+  ctx <- list(hold = function() c(1, NA_real_))
+  params <- list(v = 3)
+  for (fn in list(
+    function(ctx, params) { w <- ctx$hold(); if (any(bad <- !is.finite(w))) w[bad] <- 0; w },
+    function(ctx, params) { if (!is.null(v <- params$v) && v > 0) c(AAA = v) else c(AAA = 0) },
+    function(ctx, params) { if (is.null(v <- params$v) || v < 1) 0 else v },
+    function(ctx, params) { if (inherits(fit <- try(params$v), "try-error")) 0 else fit },
+    function(ctx, params) { while ((x <- params$v) < 0) break; x },
+    function(ctx, params) { for (i in seq_along(x <- params$v)) break; x },
+    function(ctx, params) { base::sum(x <- params$v); x },
+    function(ctx, params) { any <- function(...) FALSE; base::any(x <- TRUE); x }
+  )) {
+    a <- prepare(fn)
+    expect_true(a$preflight$allowed, info = a$preflight$reason)
+    expect_identical(a$fn(ctx, params), fn(ctx, params))
+  }
+  masked <- local({
+    x <- 9
+    list(
+      function(ctx, params) { `if` <- function(...) 0; if (x <- 1) 2; x },
+      function(ctx, params) { `if` <- function(...) 0; if (TRUE) x <- 1 else x <- 2; x },
+      function(ctx, params) { `while` <- function(...) 0; while (x <- FALSE) 2; x },
+      function(ctx, params) { any <- function(...) FALSE; any(x <- 1); x },
+      function(ctx, params) { `&&` <- function(...) FALSE; (x <- 1) && TRUE; x },
+      function(ctx, params) { TRUE || (x <- 1); x },
+      function(ctx, params) { FALSE && (x <- 1); x },
+      function(ctx, params) { g <- function(y) TRUE; g(while (x <- FALSE) 2); x }
+    )
+  })
+  for (fn in masked) {
+    expect_identical(fn(ctx, params), 9)
+    result <- prepare(fn)
+    expect_null(result$fn)
+    expect_match(result$preflight$reason, "Assign it before the condition or call", fixed = TRUE)
+  }
+  for (fn in local({
+    x <- 9
+    list(
+      function(ctx, params) { `<-` <- function(...) 0; x <- 1; x },
+      function(ctx, params) { `=` <- function(...) 0; x = 1; x }
+    )
+  })) {
+    expect_identical(fn(ctx, params), 9)
+    expect_null(prepare(fn)$fn)
+  }
+})
